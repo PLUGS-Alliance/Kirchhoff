@@ -627,9 +627,9 @@ pub fn check_voltages(design: &Design) -> Result<Voltages, String> {
     let mut levels = Vec::new();
     for net in &nets {
         levels.push(match net {
-            Some(reach) => Level { low: above(reach.low), high: above(reach.high), held: !reach.free },
+            Some(reach) => Level { low: above(reach.low), high: above(reach.high), held: !reach.free, feed: 0 },
             // Nothing is known, so nothing is claimed.
-            None => Level { low: 0, high: u32::MAX, held: true },
+            None => Level { low: 0, high: u32::MAX, held: true, feed: 0 },
         });
     }
     let mut plain = Vec::new();

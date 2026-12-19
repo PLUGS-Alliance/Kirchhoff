@@ -6,7 +6,7 @@ mod invariants {𝓁} ⦃this_target : ThisTarget⦄ where
 from Prim.Native.Nat use ℕ, ◌*◌, ◌+◌, ◌-◌, ◌<◌, ◌≤◌
 use Rattle.circuit.crate.given {𝓁} as given
 from Rattle.circuit.specs use
-    AreReached, At, Clash, Company, Falls, OnNet, Reached, Rises, asks, flow, high_at, least_of, low_at, most_of
+    AreReached, At, Clash, Company, Falls, OnNet, Reached, Rises, asks, feed_at, flow, high_at, least_of, low_at, most_of
 from Rattle.circuit.types use
     Unused, volts-Level, volts-Rating, volts-Resistor, wiring-Need, wiring-Terminal
 from native.List use drop, length
@@ -106,7 +106,7 @@ volts-check_resistors = record {
 abbrev pub volts-bounded : given.volts-bounded-given
 volts-bounded = record {
   loop-n = λ now. (n : ℕ) (level : volts-Level) → n < now.n → At now.levels.now n level → level.held ≡ false
-      → Falls least_of most_of (high_at now.levels.now) n now.resistors.now
+      → Falls least_of most_of (high_at now.levels.now) (feed_at now.levels.now n) n now.resistors.now
         × Rises least_of most_of (low_at now.levels.now) n now.resistors.now;
   loop-n-measure = λ now. length now.levels - now.n;
 }

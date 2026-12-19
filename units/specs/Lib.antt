@@ -1,0 +1,74 @@
+-- The shared list of units, and what it means to multiply with it.
+
+from Prim.Native.Nat use ℕ, ◌*◌, ◌+◌, ◌-◌, ◌<◌, ◌^◌, ◌≤◌
+from Rattle.units.types use
+    Area, Capacitance, Charge, Conductivity, Count, Current, Density, Energy, Force, Frequency, HeatCapacity, Inductance,
+    Length, Made, Mass, Power, Pressure, Quantity, Resistance, Share, SpecificHeat, Sunlight, Temperature,
+    ThermalResistance, Time, Voltage, Volume, Warming
+from std.Path use ◌≡◌
+
+-- The powers of the metre, kilogram, second, ampere and kelvin, each 8 more than it is. Then the step: one step is 10 to
+-- the power of 24 less than this number.
+abbrev pub made : (metre kilogram second ampere kelvin step : ℕ) → Made
+made metre kilogram second ampere kelvin step = record {
+  metre = metre; kilogram = kilogram; second = second; ampere = ampere; kelvin = kelvin; step = step;
+}
+
+abbrev pub made_of : Quantity → Made
+made_of Length = made 9 8 8 8 8 15              -- nm
+made_of Area = made 10 8 8 8 8 6                -- nm²
+made_of Volume = made 11 8 8 8 8 15             -- mm³
+made_of Mass = made 8 9 8 8 8 18                -- mg
+made_of Time = made 8 8 9 8 8 15                -- ns
+made_of Frequency = made 8 8 7 8 8 18           -- µHz
+made_of Voltage = made 10 9 5 7 8 18            -- µV
+made_of Current = made 8 8 8 9 8 18             -- µA
+made_of Resistance = made 10 9 5 6 8 18         -- µΩ
+made_of Capacitance = made 6 7 12 10 8 9        -- fF
+made_of Inductance = made 10 9 6 6 8 12         -- pH
+made_of Power = made 10 9 5 8 8 18              -- µW
+made_of Energy = made 10 9 6 8 8 18             -- µJ
+made_of Temperature = made 8 8 8 8 9 18         -- µK above absolute zero
+made_of Warming = made 8 8 8 8 9 18             -- µK between two temperatures
+made_of ThermalResistance = made 6 7 11 8 9 21  -- mK/W
+made_of HeatCapacity = made 10 9 6 8 7 18       -- µJ/K
+made_of SpecificHeat = made 10 8 6 8 7 21       -- mJ/(kg·K)
+made_of Conductivity = made 9 9 5 8 7 18        -- µW/(m·K)
+made_of Density = made 5 9 8 8 8 21             -- g/m³
+made_of Force = made 9 9 6 8 8 21               -- mN
+made_of Pressure = made 7 9 6 8 8 24            -- Pa
+made_of Sunlight = made 8 9 5 8 8 21            -- mW/m²
+made_of Share = made 8 8 8 8 8 18               -- parts per million
+made_of Count = made 8 8 8 8 8 24               -- 1
+made_of Charge = made 8 8 9 9 8 15              -- nC
+
+abbrev pub SameKind : Made → Made → Type 0
+SameKind a b =
+    (a.metre ≡ b.metre) × (a.kilogram ≡ b.kilogram) × (a.second ≡ b.second) × (a.ampere ≡ b.ampere)
+    × (a.kelvin ≡ b.kelvin)
+
+abbrev pub Multiplies : (a b c : Made) → Type 0
+Multiplies a b c =
+    (a.metre + b.metre ≡ c.metre + 8) × (a.kilogram + b.kilogram ≡ c.kilogram + 8)
+    × (a.second + b.second ≡ c.second + 8) × (a.ampere + b.ampere ≡ c.ampere + 8)
+    × (a.kelvin + b.kelvin ≡ c.kelvin + 8)
+
+-- A whole number `n` that is at least `x / y`, by less than 1, and one that is at most it.
+abbrev pub IsOver : (x y n : ℕ) → Type 0
+IsOver x y n = (x ≤ n * y) × (n * y < x + y)
+
+abbrev pub IsUnder : (x y n : ℕ) → Type 0
+IsUnder x y n = (n * y ≤ x) × (x < n * y + y)
+
+-- `a` steps of one quantity times `b` of another are `a * b * raise / lower` steps of the third. One of the two is 1.
+abbrev pub raise : (a b c : Quantity) → ℕ
+raise a b c = 10 ^ ((made_of a).step + (made_of b).step - ((made_of c).step + 24))
+
+abbrev pub lower : (a b c : Quantity) → ℕ
+lower a b c = 10 ^ ((made_of c).step + 24 - ((made_of a).step + (made_of b).step))
+
+abbrev pub Covers : (a : ℕ) → Quantity → (b : ℕ) → Quantity → (n : ℕ) → Quantity → Type 0
+Covers a of_a b of_b n of_c = IsOver (a * b * raise of_a of_b of_c) (lower of_a of_b of_c) n
+
+abbrev pub Within : (a : ℕ) → Quantity → (b : ℕ) → Quantity → (n : ℕ) → Quantity → Type 0
+Within a of_a b of_b n of_c = IsUnder (a * b * raise of_a of_b of_c) (lower of_a of_b of_c) n

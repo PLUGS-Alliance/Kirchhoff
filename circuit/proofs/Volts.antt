@@ -5,7 +5,8 @@
 
 from Prim.Native.Nat use suc, zero, ℕ, ◌*◌, ◌+◌, ◌-◌, ◌<◌, ◌≤◌
 from Rattle.circuit.specs use
-    AllJoined, AreOpen, At, Falls, IsBounded, IsInRange, Rises, Solves, far, flow, high_at, high_of, low_at, low_of, one, times
+    AllJoined, AreOpen, At, Falls, IsBounded, IsInRange, Rises, Solves, far, feed_at, feed_of, flow, high_at, high_of, low_at,
+    low_of, one, times
 from Rattle.circuit.types use volts-Level, volts-Rating, volts-Resistor
 from native.Bool use eqb
 from native.List use length
@@ -125,14 +126,18 @@ at_one c e d lo mo a b less more = elim cases [ inl down ↦ falls down | inr up
         let nothing : lo * ((a - b) * (e * d)) ≡ 0 = ap (λ x. lo * (x * (e * d))) none_left ∙ zeros lo (e * d) in
         omega only (this, nothing)
 
+split : (x y d : ℕ) → (x + y) * d ≡ x * d + y * d
+split x y d = grind
+
 -- ## One net
 
--- If the currents of `p` and `q` are the same, and `p + a` is nowhere more than `q + b`, then `a` is no more than `b`.
-drift : (c p q a b : ℕ → ℕ) (net : ℕ) (rs : List volts-Resistor)
-    → flow (λ k _. c k) p net 0 rs ≡ flow (λ k _. c k) q net 0 rs
+-- If the current of `q` is at most that of `p` and `j`, and `p + a` is nowhere more than `q + b`, then `a` is at most `b`
+-- and `j`.
+drift : (c p q a b : ℕ → ℕ) (j net : ℕ) (rs : List volts-Resistor)
+    → flow (λ k _. c k) q net 0 rs ≤ flow (λ k _. c k) p net 0 rs + j
     → ((i o : ℕ) (r : volts-Resistor) → At rs i r → far r net ≡ some o → p o + a o ≤ q o + b o)
-    → flow (λ k _. c k) a net 0 rs ≤ flow (λ k _. c k) b net 0 rs
-drift c p q a b net rs same each =
+    → flow (λ k _. c k) a net 0 rs ≤ flow (λ k _. c k) b net 0 rs + j
+drift c p q a b j net rs same each =
     let sum = all_summed (λ k _. c k) (λ k _. c k) (λ k _. c k) (λ k _. c k) p a q b net rs
         (λ i o r at is. spread (c i) (p o) (a o) (q o) (b o) (each i o r at is)) in
     omega only (sum, same)
@@ -144,13 +149,23 @@ drift c p q a b net rs same each =
         let right : c * (q + b) ≡ c * q + c * b = grind in
         omega only (this, left, right)
 
--- If the limits `a` bring no more current than `b`, then the limits can't say that the net loses by them.
-surplus : (lo mo : volts-Resistor → ℕ) (c a b : ℕ → ℕ) (d e net : ℕ) (rs : List volts-Resistor)
-    → AreOpen lo mo rs → 0 < d → 0 < e
+-- What comes to a net from outside, in the unit of the check.
+from_outside : (j feed d e : ℕ) → j * 1000 ≤ feed * (d * e) → j * one ≤ feed * 1000000000000 * (e * d)
+from_outside j feed d e small =
+    let more : j * 1000 * 1000000000000 ≤ feed * (d * e) * 1000000000000 =
+        mul-le-mul small (le_refl 1000000000000) in
+    let left : j * 1000 * 1000000000000 ≡ j * one = grind in
+    let right : feed * (d * e) * 1000000000000 ≡ feed * 1000000000000 * (e * d) = grind in
+    omega only (more, left, right)
+
+-- If the limits `a` bring no more current than `b` and the feed, then the limits can't say that the net loses by them.
+surplus : (lo mo : volts-Resistor → ℕ) (c a b : ℕ → ℕ) (j feed d e net : ℕ) (rs : List volts-Resistor)
+    → AreOpen lo mo rs → 0 < d → 0 < e → j * 1000 ≤ feed * (d * e)
     → ((k : ℕ) (r : volts-Resistor) → At rs k r → (r.least * c k ≤ e) × (e ≤ r.most * c k))
-    → flow (λ k _. c k) (λ o. a o * d) net 0 rs ≤ flow (λ k _. c k) (λ o. b o * d) net 0 rs
-    → flow (λ _ r. lo r) (λ o. a o - b o) net 0 rs ≤ flow (λ _ r. mo r) (λ o. b o - a o) net 0 rs
-surplus lo mo c a b d e net rs opens d_pos e_pos within less =
+    → flow (λ k _. c k) (λ o. a o * d) net 0 rs ≤ flow (λ k _. c k) (λ o. b o * d) net 0 rs + j
+    → flow (λ _ r. lo r) (λ o. a o - b o) net 0 rs
+      ≤ flow (λ _ r. mo r) (λ o. b o - a o) net 0 rs + feed * 1000000000000
+surplus lo mo c a b j feed d e net rs opens d_pos e_pos small within less =
     let sum = all_summed (λ _ r. lo r) (λ k _. c k) (λ _ r. mo r) (λ k _. c k)
         (λ o. (a o - b o) * (e * d)) (λ o. b o * d * one) (λ o. (b o - a o) * (e * d)) (λ o. a o * d * one) net rs
         (λ i o r at is. at_one (c i) e d (lo r) (mo r) (a o) (b o)
@@ -161,8 +176,11 @@ surplus lo mo c a b d e net rs opens d_pos e_pos within less =
     let s3 = scaled (λ _ r. mo r) (λ o. b o - a o) (e * d) net 0 rs in
     let s4 = scaled (λ k _. c k) (λ o. a o * d) one net 0 rs in
     let big : 0 < e * d = mul-pos e_pos d_pos in
+    let outside = from_outside j feed d e small in
+    let both = split (flow (λ _ r. mo r) (λ o. b o - a o) net 0 rs) (feed * 1000000000000) (e * d) in
     let enough : flow (λ _ r. lo r) (λ o. a o - b o) net 0 rs * (e * d)
-        ≤ flow (λ _ r. mo r) (λ o. b o - a o) net 0 rs * (e * d) = omega only (sum, s1, s2, s3, s4, less) in
+        ≤ (flow (λ _ r. mo r) (λ o. b o - a o) net 0 rs + feed * 1000000000000) * (e * d) =
+        omega only (sum, s1, s2, s3, s4, less, outside, both) in
     le_of_mul-le-mul_right enough big
 
 -- ## The furthest net
@@ -228,45 +246,54 @@ high_is levels net level at = ap high_of at
 pub low_is : (levels : List volts-Level) (net : ℕ) (level : volts-Level) → At levels net level → low_at levels net ≡ level.low
 low_is levels net level at = ap low_of at
 
+feed_is : (levels : List volts-Level) (net : ℕ) (level : volts-Level) → At levels net level → feed_at levels net ≡ level.feed
+feed_is levels net level at = ap feed_of at
+
 -- What `bounded` has checked.
 abbrev pub IsChecked : (lo mo : volts-Resistor → ℕ) (levels : List volts-Level) (resistors : List volts-Resistor) → Type 0
 IsChecked lo mo levels resistors =
     (net : ℕ) (level : volts-Level) → At levels net level → level.held ≡ false
-    → Falls lo mo (high_at levels) net resistors × Rises lo mo (low_at levels) net resistors
+    → Falls lo mo (high_at levels) (feed_at levels net) net resistors × Rises lo mo (low_at levels) net resistors
 
 -- A net that nothing holds isn't the furthest above its limit.
-not_highest : (lo mo : volts-Resistor → ℕ) (levels : List volts-Level) (rs : List volts-Resistor) (v c : ℕ → ℕ) (d e : ℕ)
-    → AreOpen lo mo rs → AllJoined (length levels) rs → IsChecked lo mo levels rs → Solves levels rs v c d e
+not_highest : (lo mo : volts-Resistor → ℕ) (levels : List volts-Level) (rs : List volts-Resistor) (v c j : ℕ → ℕ) (d e : ℕ)
+    → AreOpen lo mo rs → AllJoined (length levels) rs → IsChecked lo mo levels rs → Solves levels rs v c j d e
     → (net : ℕ) (level : volts-Level) → At levels net level → level.held ≡ false
     → ((o : ℕ) → o < length levels → v o + high_at levels net * d ≤ v net + high_at levels o * d) → ⊥
-not_highest lo mo levels rs v c d e opens joined checked solves net level at free most =
-    let less = drift c v (λ _. v net) (λ _. high_at levels net * d) (λ o. high_at levels o * d) net rs
-        (solves.balanced net level at free)
+not_highest lo mo levels rs v c j d e opens joined checked solves net level at free most =
+    let feed = subst (λ x. j net * 1000 ≤ x * (d * e)) (sym (feed_is levels net level at)) (solves.fed net level at free) in
+    let less = drift c v (λ _. v net) (λ _. high_at levels net * d) (λ o. high_at levels o * d) (j net) net rs
+        (comes (solves.balanced net level at free))
         (λ i o r at_r is. most o (far_joined (length levels) net o r (joined i r at_r) is)) in
-    let this = surplus lo mo c (λ _. high_at levels net) (high_at levels) d e net rs opens (solves.parts.0) (solves.parts.1)
-        solves.within less in
+    let this = surplus lo mo c (λ _. high_at levels net) (high_at levels) (j net) (feed_at levels net) d e net rs opens
+        (solves.parts.0) (solves.parts.1) feed solves.within less in
     omega only (this, (checked net level at free).0)
+  where
+    comes : {w x y : ℕ} → w + x ≡ y → y ≤ w + x
+    comes same = omega only (same)
 
 -- Nor the furthest below it.
-not_lowest : (lo mo : volts-Resistor → ℕ) (levels : List volts-Level) (rs : List volts-Resistor) (v c : ℕ → ℕ) (d e : ℕ)
-    → AreOpen lo mo rs → AllJoined (length levels) rs → IsChecked lo mo levels rs → Solves levels rs v c d e
+not_lowest : (lo mo : volts-Resistor → ℕ) (levels : List volts-Level) (rs : List volts-Resistor) (v c j : ℕ → ℕ) (d e : ℕ)
+    → AreOpen lo mo rs → AllJoined (length levels) rs → IsChecked lo mo levels rs → Solves levels rs v c j d e
     → (net : ℕ) (level : volts-Level) → At levels net level → level.held ≡ false
     → ((o : ℕ) → o < length levels → low_at levels o * d + v net ≤ low_at levels net * d + v o) → ⊥
-not_lowest lo mo levels rs v c d e opens joined checked solves net level at free most =
-    let less = drift c (λ _. v net) v (λ o. low_at levels o * d) (λ _. low_at levels net * d) net rs
-        (sym (solves.balanced net level at free))
+not_lowest lo mo levels rs v c j d e opens joined checked solves net level at free most =
+    let less = drift c (λ _. v net) v (λ o. low_at levels o * d) (λ _. low_at levels net * d) 0 net rs
+        (goes (solves.balanced net level at free))
         (λ i o r at_r is. turn (most o (far_joined (length levels) net o r (joined i r at_r) is))) in
-    let this = surplus lo mo c (low_at levels) (λ _. low_at levels net) d e net rs opens (solves.parts.0) (solves.parts.1)
-        solves.within less in
+    let this = surplus lo mo c (low_at levels) (λ _. low_at levels net) 0 0 d e net rs opens (solves.parts.0)
+        (solves.parts.1) omega solves.within less in
     omega only (this, (checked net level at free).1)
   where
+    goes : {w x y : ℕ} → w + x ≡ y → w ≤ y + 0
+    goes same = omega only (same)
     turn : {w x y z : ℕ} → w + x ≤ y + z → x + w ≤ z + y
     turn less = omega only (less)
 
-never_above : (lo mo : volts-Resistor → ℕ) (levels : List volts-Level) (rs : List volts-Resistor) (v c : ℕ → ℕ) (d e : ℕ)
-    → AreOpen lo mo rs → AllJoined (length levels) rs → IsChecked lo mo levels rs → Solves levels rs v c d e
+never_above : (lo mo : volts-Resistor → ℕ) (levels : List volts-Level) (rs : List volts-Resistor) (v c j : ℕ → ℕ) (d e : ℕ)
+    → AreOpen lo mo rs → AllJoined (length levels) rs → IsChecked lo mo levels rs → Solves levels rs v c j d e
     → (net : ℕ) → net < length levels → v net ≤ high_at levels net * d
-never_above lo mo levels rs v c d e opens joined checked solves net here =
+never_above lo mo levels rs v c j d e opens joined checked solves net here =
     from_top (furthest v (λ o. high_at levels o * d) (length levels - 1))
   where
     from_top : (m : ℕ) × (m ≤ length levels - 1)
@@ -280,14 +307,14 @@ never_above lo mo levels rs v c d e opens joined checked solves net here =
               let limit : v m ≤ high_at levels m * d =
                 subst (λ x. v m ≤ x * d) (sym (high_is levels m top at)) ((solves.held m top at held).1) in
               omega only (limit, most net (omega only (here)))
-          | inr free ↦ absurd (not_highest lo mo levels rs v c d e opens joined checked solves m top at free
+          | inr free ↦ absurd (not_highest lo mo levels rs v c j d e opens joined checked solves m top at free
               (λ o less. most o (omega only (less))))
           ]
 
-never_below : (lo mo : volts-Resistor → ℕ) (levels : List volts-Level) (rs : List volts-Resistor) (v c : ℕ → ℕ) (d e : ℕ)
-    → AreOpen lo mo rs → AllJoined (length levels) rs → IsChecked lo mo levels rs → Solves levels rs v c d e
+never_below : (lo mo : volts-Resistor → ℕ) (levels : List volts-Level) (rs : List volts-Resistor) (v c j : ℕ → ℕ) (d e : ℕ)
+    → AreOpen lo mo rs → AllJoined (length levels) rs → IsChecked lo mo levels rs → Solves levels rs v c j d e
     → (net : ℕ) → net < length levels → low_at levels net * d ≤ v net
-never_below lo mo levels rs v c d e opens joined checked solves net here =
+never_below lo mo levels rs v c j d e opens joined checked solves net here =
     from_bottom (furthest (λ o. low_at levels o * d) v (length levels - 1))
   where
     from_bottom : (m : ℕ) × (m ≤ length levels - 1)
@@ -301,20 +328,17 @@ never_below lo mo levels rs v c d e opens joined checked solves net here =
               let limit : low_at levels m * d ≤ v m =
                 subst (λ x. x * d ≤ v m) (sym (low_is levels m low at)) ((solves.held m low at held).0) in
               omega only (limit, most net (omega only (here)))
-          | inr free ↦ absurd (not_lowest lo mo levels rs v c d e opens joined checked solves m low at free
+          | inr free ↦ absurd (not_lowest lo mo levels rs v c j d e opens joined checked solves m low at free
               (λ o less. most o (omega only (less))))
           ]
 
 pub bounded : (lo mo : volts-Resistor → ℕ) (levels : List volts-Level) (rs : List volts-Resistor)
     → AreOpen lo mo rs → AllJoined (length levels) rs → IsChecked lo mo levels rs → IsBounded levels rs
-bounded lo mo levels rs opens joined checked v c d e solves net level at =
+bounded lo mo levels rs opens joined checked v c j d e solves net level at =
     ( subst (λ x. x * d ≤ v net) (low_is levels net level at)
-        (never_below lo mo levels rs v c d e opens joined checked solves net (at_bound levels net level at))
+        (never_below lo mo levels rs v c j d e opens joined checked solves net (at_bound levels net level at))
     , subst (λ x. v net ≤ x * d) (high_is levels net level at)
-        (never_above lo mo levels rs v c d e opens joined checked solves net (at_bound levels net level at)))
-
-split : (x y d : ℕ) → (x + y) * d ≡ x * d + y * d
-split x y d = grind
+        (never_above lo mo levels rs v c j d e opens joined checked solves net (at_bound levels net level at)))
 
 -- If each pin's rating covers the limits of its net, less those of its ground's net, then no state strains the pin.
 pub in_range : (levels : List volts-Level) (rs : List volts-Resistor) (ratings : List volts-Rating)
@@ -323,14 +347,14 @@ pub in_range : (levels : List volts-Level) (rs : List volts-Resistor) (ratings :
       → (net : volts-Level) × (ground : volts-Level) × At levels r.net net × At levels r.ground ground
       × (r.low + ground.high ≤ net.low + 1000000000) × (net.high + 1000000000 ≤ r.high + ground.low))
     → IsInRange levels rs ratings
-in_range levels rs ratings limits covered v c d e solves k r at = measure (covered k r at)
+in_range levels rs ratings limits covered v c j d e solves k r at = measure (covered k r at)
   where
     measure : (net : volts-Level) × (ground : volts-Level) × At levels r.net net × At levels r.ground ground
         × (r.low + ground.high ≤ net.low + 1000000000) × (net.high + 1000000000 ≤ r.high + ground.low)
         → (r.low * d + v r.ground ≤ v r.net + 1000000000 * d) × (v r.net + 1000000000 * d ≤ r.high * d + v r.ground)
     measure (net, ground, at_net, at_ground, under, over) =
-        let of_net = limits v c d e solves r.net net at_net in
-        let of_ground = limits v c d e solves r.ground ground at_ground in
+        let of_net = limits v c j d e solves r.net net at_net in
+        let of_ground = limits v c j d e solves r.ground ground at_ground in
         let under_d : (r.low + ground.high) * d ≤ (net.low + 1000000000) * d = mul-le-mul under (le_refl d) in
         let over_d : (net.high + 1000000000) * d ≤ (r.high + ground.low) * d = mul-le-mul over (le_refl d) in
         (omega (of_net, of_ground, split r.low ground.high d, split net.low 1000000000 d, under_d),

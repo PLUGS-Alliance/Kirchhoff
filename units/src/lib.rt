@@ -1,0 +1,194 @@
+//! The shared list of units. Every room of the twin counts each quantity in the whole steps that stand here, so no
+//! figure is rounded where it passes from one room to another.
+//!
+//! The list knows what each quantity is made of: volts times amperes are watts. So a product of two amounts can be
+//! taken only if the list has a place for it, and the proved code says on which side it was rounded.
+//!
+//! A quantity's place in the list is for life. A new one goes at the end.
+
+#![targets("x86_64-linux")]
+#![total]
+
+/// What an amount is an amount of.
+#[derive(Clone, Copy)]
+pub enum Quantity {
+    Length,
+    Area,
+    Volume,
+    Mass,
+    Time,
+    Frequency,
+    Voltage,
+    Current,
+    Resistance,
+    Capacitance,
+    Inductance,
+    Power,
+    Energy,
+    /// Above absolute zero.
+    Temperature,
+    /// Between two temperatures.
+    Warming,
+    ThermalResistance,
+    HeatCapacity,
+    SpecificHeat,
+    Conductivity,
+    Density,
+    Force,
+    Pressure,
+    Sunlight,
+    /// A part of a whole, in parts per million.
+    Share,
+    /// What a chip counts, such as the steps of its converter.
+    Count,
+    Charge,
+}
+
+/// The powers of the five base units in a quantity's unit, each 8 more than it is, so that none is negative. One step
+/// of the quantity is 10 to the power of `step - 24` of that unit.
+#[derive(Clone, Copy)]
+pub struct Made {
+    pub metre: u8,
+    pub kilogram: u8,
+    pub second: u8,
+    pub ampere: u8,
+    pub kelvin: u8,
+    pub step: u8,
+}
+
+const fn made(metre: u8, kilogram: u8, second: u8, ampere: u8, kelvin: u8, step: u8) -> Made
+    ensures { result ≡ specs.made metre kilogram second ampere kelvin step }
+{
+    Made { metre, kilogram, second, ampere, kelvin, step }
+}
+
+/// The list itself. `specs/Lib.antt` has the same one, and the proofs read it there.
+pub fn made_of(quantity: Quantity) -> Made
+    ensures { result ≡ specs.made_of quantity }
+{
+    match quantity {
+        Quantity::Length => made(9, 8, 8, 8, 8, 15),
+        Quantity::Area => made(10, 8, 8, 8, 8, 6),
+        Quantity::Volume => made(11, 8, 8, 8, 8, 15),
+        Quantity::Mass => made(8, 9, 8, 8, 8, 18),
+        Quantity::Time => made(8, 8, 9, 8, 8, 15),
+        Quantity::Frequency => made(8, 8, 7, 8, 8, 18),
+        Quantity::Voltage => made(10, 9, 5, 7, 8, 18),
+        Quantity::Current => made(8, 8, 8, 9, 8, 18),
+        Quantity::Resistance => made(10, 9, 5, 6, 8, 18),
+        Quantity::Capacitance => made(6, 7, 12, 10, 8, 9),
+        Quantity::Inductance => made(10, 9, 6, 6, 8, 12),
+        Quantity::Power => made(10, 9, 5, 8, 8, 18),
+        Quantity::Energy => made(10, 9, 6, 8, 8, 18),
+        Quantity::Temperature => made(8, 8, 8, 8, 9, 18),
+        Quantity::Warming => made(8, 8, 8, 8, 9, 18),
+        Quantity::ThermalResistance => made(6, 7, 11, 8, 9, 21),
+        Quantity::HeatCapacity => made(10, 9, 6, 8, 7, 18),
+        Quantity::SpecificHeat => made(10, 8, 6, 8, 7, 21),
+        Quantity::Conductivity => made(9, 9, 5, 8, 7, 18),
+        Quantity::Density => made(5, 9, 8, 8, 8, 21),
+        Quantity::Force => made(9, 9, 6, 8, 8, 21),
+        Quantity::Pressure => made(7, 9, 6, 8, 8, 24),
+        Quantity::Sunlight => made(8, 9, 5, 8, 8, 21),
+        Quantity::Share => made(8, 8, 8, 8, 8, 18),
+        Quantity::Count => made(8, 8, 8, 8, 8, 24),
+        Quantity::Charge => made(8, 8, 9, 9, 8, 15),
+    }
+}
+
+/// Whether two units are made of the same base units. Their steps can still differ.
+pub fn same_kind(a: Made, b: Made) -> bool
+    ensures { result ≡ true → specs.SameKind a b }
+{
+    a.metre == b.metre && a.kilogram == b.kilogram && a.second == b.second && a.ampere == b.ampere && a.kelvin == b.kelvin
+}
+
+/// Whether the product of the first two quantities is the third, such as volts and amperes and watts.
+pub fn multiplies(a: Made, b: Made, c: Made) -> bool
+    ensures { result ≡ true → specs.Multiplies a b c }
+{
+    a.metre as u32 + b.metre as u32 == c.metre as u32 + 8
+        && a.kilogram as u32 + b.kilogram as u32 == c.kilogram as u32 + 8
+        && a.second as u32 + b.second as u32 == c.second as u32 + 8
+        && a.ampere as u32 + b.ampere as u32 == c.ampere as u32 + 8
+        && a.kelvin as u32 + b.kelvin as u32 == c.kelvin as u32 + 8
+}
+
+/// Ten to a power of at most 30.
+fn ten(power: u32) -> Option<u128>
+    ensures { (n : ℕ) → result ≡ Some n → n ≡ 10 ^ power }
+{
+    if 30 < power {
+        return None;
+    }
+    let mut n: u128 = 1;
+    let mut k = 0;
+    while k < power {
+        n *= 10;
+        k += 1;
+    }
+    Some(n)
+}
+
+/// `amount * 10^power / 10^under`, if that is a whole number that fits. Nothing is rounded.
+pub fn whole(amount: u64, power: u32, under: u32) -> Option<u64>
+    ensures { (n : ℕ) → result ≡ Some n → n * 10 ^ under ≡ amount * 10 ^ power }
+{
+    let over = ten(power)?;
+    let below = ten(under)?;
+    if over > 1000000000000000000 {
+        return None;
+    }
+    let raised = amount as u128 * over;
+    if raised % below != 0 {
+        return None;
+    }
+    let n = raised / below;
+    if n > u64::MAX as u128 {
+        return None;
+    }
+    Some(n as u64)
+}
+
+/// How much more the first is, or 0.
+fn above(a: u8, b: u8) -> u32
+    ensures { result ≡ a - b }
+{
+    if b < a { (a - b) as u32 } else { 0 }
+}
+
+/// `x / y`, rounded up or down as asked, if it fits.
+fn rounded(x: u128, y: u128, up: bool) -> Option<u64>
+    requires { 0 < y }
+    ensures over { (n : ℕ) → result ≡ Some n → up ≡ true → specs.IsOver x y n }
+    ensures under { (n : ℕ) → result ≡ Some n → up ≡ false → specs.IsUnder x y n }
+{
+    let part = x / y;
+    let rest = x % y;
+    let more = up && rest > 0;
+    if part >= 18446744073709551615 {
+        return None;
+    }
+    let n = part as u64;
+    if more { Some(n + 1) } else { Some(n) }
+}
+
+/// The product of two amounts, in whole steps of a third quantity. It is rounded up or down as asked, by less than a
+/// step. There is none if the list says that the third quantity isn't their product, or if it doesn't fit.
+pub fn product(a: u64, of_a: Quantity, b: u64, of_b: Quantity, of_c: Quantity, up: bool) -> Option<u64>
+    ensures kinds { (n : ℕ) → result ≡ Some n → specs.Multiplies (specs.made_of of_a) (specs.made_of of_b) (specs.made_of of_c) }
+    ensures over { (n : ℕ) → result ≡ Some n → up ≡ true → specs.Covers a of_a b of_b n of_c }
+    ensures under { (n : ℕ) → result ≡ Some n → up ≡ false → specs.Within a of_a b of_b n of_c }
+{
+    let (x, y, z) = (made_of(of_a), made_of(of_b), made_of(of_c));
+    if !multiplies(x, y, z) {
+        return None;
+    }
+    let (have, need) = (x.step + y.step, z.step + 24);
+    let raise = ten(above(have, need))?;
+    let lower = ten(above(need, have))?;
+    if raise > 1 && raise > 340282366920938463463374607431768211455 / (a as u128 * b as u128 + 1) {
+        return None;
+    }
+    rounded(a as u128 * b as u128 * raise, lower, up)
+}

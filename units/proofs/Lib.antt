@@ -1,0 +1,21 @@
+-- Why the code keeps its contracts.
+
+from RattleGenerated.Prelude use ThisTarget
+mod proofs {𝓁} ⦃this_target : ThisTarget⦄ where
+
+from Prim.Native.Nat use ℕ, ◌*◌, ◌+◌, ◌<◌, ◌^◌, ◌≤◌
+use Rattle.units.crate.needs {𝓁} as needs
+from native.Nat use pow-le-pow_right
+from std.Path use ◌≡◌
+
+pub mod Laws
+pub from Rattle.core.specs.Lemmas.Auto use with_powers as default_tactic
+
+small : (n k power : ℕ) → n ≡ 10 ^ k → k < power → power ≤ 30 → n * 10 < 2 ^ 128
+small n k power is less most =
+    let this : 10 ^ k ≤ 10 ^ 30 = pow-le-pow_right {n = 10} omega {i = k} {j = 30} (omega only (less, most)) in
+    omega only (this, is)
+
+pub ten-overflow_mul-n : needs.ten-overflow_mul-n-goal
+ten-overflow_mul-n known =
+    small known.loop-k.n known.loop-k.k known.args.power (known.loop-k.invariant.1) known.loop-k-test.is known.if-power.is
