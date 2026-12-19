@@ -1,0 +1,22 @@
+//! The proved half of the board designer: which boards may exist, and which may be released.
+//!
+//! A board reaches this crate as a `Flat`: each piece of copper as two boxes and a radius in whole nanometres, so that every
+//! point of the copper is within the radius of a point in both boxes, with the schematic's pins, links, fuses and mains input as numbers.
+//! `specs/Rules.antt` holds the class's numbers and
+//! `specs/Lib.antt` says what each check means. Read those two, and the `ensures` below. The proofs are
+//! in `proofs/`, and AnTT checks them.
+
+#![targets("x86_64-linux")]
+#![total]
+
+mod class;
+mod copper;
+mod current;
+mod route;
+mod space;
+
+pub use class::{distance, edge, see_through, Kind};
+pub use copper::{Fault, Flat, Fuse, Item, Link, Pin, Rect, Slant};
+pub use current::{limits, width_for};
+pub use space::{admit, Draft};
+pub use route::{release, Released};

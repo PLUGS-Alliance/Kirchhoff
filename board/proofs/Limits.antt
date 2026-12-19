@@ -1,0 +1,16 @@
+-- Adding up the fuses round an area.
+
+from Prim.Native.Nat use suc, zero, ℕ, ◌+◌
+from Rattle.board.specs use At, adds, crossing
+from Rattle.board.types use copper-Fuse
+from native.List use drop
+from std.Bool use Bool
+from std.List use List, [], ◌∷◌
+from std.Path use ◌≡◌
+
+-- The sum from one fuse on is that fuse, and the sum from the next one on.
+pub next_fuse : (area : List Bool) (fuses : List copper-Fuse) (k : ℕ) (fuse : copper-Fuse) → At fuses k fuse
+    → crossing area (drop k fuses) ≡ adds area fuse + crossing area (drop (suc k) fuses)
+next_fuse area [] k fuse found = absurd cc
+next_fuse area (first ∷ rest) zero fuse found = cc
+next_fuse area (first ∷ rest) (suc k) fuse found = next_fuse area rest k fuse found

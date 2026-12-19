@@ -1,0 +1,324 @@
+-- What a released board means. `Rules` has the class's numbers.
+--
+-- Lengths are whole nanometres. A point is a pair of them, and a box includes its sides.
+
+from Prim.Native.Nat use max, min, suc, zero, ℕ, ◌*◌, ◌+◌, ◌-◌, ◌<◌, ◌≤◌
+from Rattle.board.types use
+    Contact, Divided, Earth, Hot, Live, Low, Neutral, Rectified, class-Kind, copper-Flat, copper-Fuse, copper-Item,
+    copper-Link, copper-Pin, copper-Rect, copper-Slant
+from native.List use get_elem?, get_or, length
+from std.Bool use Bool, cond, false, true
+from std.List use List, [], ◌∷◌
+from std.Logic use ◌↔◌, ◌≢◌, ◌⊎◌
+from std.Option use none, some
+from std.Path use ◌≡◌
+
+pub mod Rules
+pub from Rules use *
+
+-- The element at a place in a list.
+abbrev pub At : {A : Type 0} → List A → ℕ → A → Type 0
+At list i x = get_elem? list i ≡ some x
+
+-- A way from one number to another, each step of which `Step` allows.
+abbrev pub Along : (Step : ℕ → ℕ → Type 0) → ℕ → List ℕ → ℕ → Type 0
+Along Step i [] j = i ≡ j
+Along Step i (k ∷ rest) j = Step i k × Along Step k rest j
+
+abbrev pub Route : (Step : ℕ → ℕ → Type 0) → ℕ → ℕ → Type 0
+Route Step i j = (way : List ℕ) × Along Step i way j
+
+-- ## Space
+
+abbrev pub gap : (a0 a1 b0 b1 : ℕ) → ℕ
+gap a0 a1 b0 b1 = (b0 - a1) + (a0 - b1)
+
+-- The square of the distance between two boxes.
+abbrev pub between : (a b : copper-Rect) → ℕ
+between a b =
+    gap a.x0 a.x1 b.x0 b.x1 * gap a.x0 a.x1 b.x0 b.x1
+    + gap a.y0 a.y1 b.y0 b.y1 * gap a.y0 a.y1 b.y0 b.y1
+
+abbrev pub Holds : copper-Rect → (x y : ℕ) → Type 0
+Holds a x y = (a.x0 ≤ x) × (x ≤ a.x1) × (a.y0 ≤ y) × (y ≤ a.y1)
+
+-- The same for a box at 45 degrees, where x + y and x - y + 10^9 are the axes.
+abbrev pub Leans : copper-Slant → (x y : ℕ) → Type 0
+Leans s x y = (s.p0 ≤ x + y) × (x + y ≤ s.p1) × (s.q0 + y ≤ x + 1000000000) × (x + 1000000000 ≤ s.q1 + y)
+
+-- Twice the square of the distance between two boxes at 45 degrees, since a step along x or y is a step along both axes.
+abbrev pub aslant : (a b : copper-Slant) → ℕ
+aslant a b =
+    gap a.p0 a.p1 b.p0 b.p1 * gap a.p0 a.p1 b.p0 b.p1
+    + gap a.q0 a.q1 b.q0 b.q1 * gap a.q0 a.q1 b.q0 b.q1
+
+-- How far apart two points are along one axis.
+abbrev pub off : ℕ → ℕ → ℕ
+off p q = (p - q) + (q - p)
+
+-- The square of the distance between two points.
+abbrev pub far : (px py qx qy : ℕ) → ℕ
+far px py qx qy = off px qx * off px qx + off py qy * off py qy
+
+-- The copper of an item can be at this point: it is within the item's radius of a point in both of its boxes. For a
+-- plate, a round, oval or rounded pad and a straight track, these are exactly the points of its copper.
+abbrev pub Covers : copper-Item → (x y : ℕ) → Type 0
+Covers a x y =
+    (cx : ℕ) × (cy : ℕ) × Holds a.core cx cy × Leans a.slant cx cy × (far x y cx cy ≤ a.radius * a.radius)
+
+-- Every point of one item is at least `least` from every point of the other.
+abbrev pub Clear : (least : ℕ) (a b : copper-Item) → Type 0
+Clear least a b = (px py qx qy : ℕ) → Covers a px py → Covers b qx qy → least * least ≤ far px py qx qy
+
+abbrev pub SameFace : (a b : copper-Item) → Type 0
+SameFace a b = ((a.front ≡ true) × (b.front ≡ true)) ⊎ ((a.back ≡ true) × (b.back ≡ true))
+
+-- The distance between two items, on one face, or on any two if the class asks for it through the board.
+abbrev pub Apart : (a_kind b_kind : class-Kind) (a b : copper-Item) → Type 0
+Apart a_kind b_kind a b =
+    (see_through a_kind b_kind ≡ true) ⊎ SameFace a b → Clear (distance a_kind b_kind) a b
+
+-- Copper on any two different nets keeps the class's distance.
+abbrev pub AllApart : copper-Flat → Type 0
+AllApart flat =
+    (i j : ℕ) (a b : copper-Item) (a_kind b_kind : class-Kind)
+    → At flat.items i a → At flat.items j b → At flat.nets a.net a_kind → At flat.nets b.net b_kind
+    → a.net ≢ b.net → Apart a_kind b_kind a b
+
+-- Every point of an item is at least `least` from the board's edge.
+abbrev pub Inside : (width height least : ℕ) → copper-Item → Type 0
+Inside width height least a =
+    (x y : ℕ) → Covers a x y → (least ≤ x) × (least ≤ y) × (x + least ≤ width) × (y + least ≤ height)
+
+-- All copper is on a net that the board has, and keeps the class's distance from the edge.
+abbrev pub AllInside : copper-Flat → Type 0
+AllInside flat =
+    (i : ℕ) (a : copper-Item) → At flat.items i a
+    → (kind : class-Kind) × At flat.nets a.net kind × Inside flat.width flat.height (edge kind) a
+
+-- ## Connection
+
+abbrev pub shared : (a0 a1 b0 b1 : ℕ) → ℕ
+shared a0 a1 b0 b1 = min a1 b1 - max a0 b0
+
+abbrev pub across : (a b : copper-Rect) → ℕ
+across a b = shared a.x0 a.x1 b.x0 b.x1
+
+abbrev pub along : (a b : copper-Rect) → ℕ
+along a b = shared a.y0 a.y1 b.y0 b.y1
+
+-- The sure parts of two items overlap on one face by enough to count on, so the real copper is joined there.
+abbrev pub Overlap : (a b : copper-Item) → Type 0
+Overlap a b = SameFace a b × (least_joint ≤ across a.inner b.inner) × (least_joint ≤ along a.inner b.inner)
+
+-- Two items share a point on one face. Real copper can touch only there.
+abbrev pub CanTouch : (a b : copper-Item) → Type 0
+CanTouch a b = SameFace a b × (x : ℕ) × (y : ℕ) × Covers a x y × Covers b x y
+
+-- `touch` says which items are in contact on the real board. We don't ask for it exactly: items have to touch if their
+-- sure parts overlap, and can't if they share no point.
+pub record IsContact (items : List copper-Item) (touch : ℕ → ℕ → Bool) : Type 0 where
+  pub sure : (i j : ℕ) (a b : copper-Item) → At items i a → At items j b → Overlap a b → touch i j ≡ true
+  pub only : (i j : ℕ) → touch i j ≡ true
+      → (a : copper-Item) × (b : copper-Item) × At items i a × At items j b × CanTouch a b
+
+-- A way through copper from one item to another.
+abbrev pub Reaches : (touch : ℕ → ℕ → Bool) → (i j : ℕ) → Type 0
+Reaches touch = Route (λ i j. touch i j ≡ true)
+
+-- Some item is the pad of this pin.
+abbrev pub HasPad : List copper-Item → ℕ → Type 0
+HasPad items k = (i : ℕ) × (a : copper-Item) × At items i a × (a.pin ≡ suc k)
+
+-- The copper joins exactly the pins that the schematic joins.
+pub record MatchesSchematic (flat : copper-Flat) : Type 0 where
+  -- Every pin of the schematic has a pad, and every pad is a pin of the schematic.
+  pub padded : (k : ℕ) (pin : copper-Pin) → At flat.pins k pin → HasPad flat.items k
+  pub known : (i k : ℕ) (a : copper-Item) → At flat.items i a → a.pin ≡ suc k
+      → (pin : copper-Pin) × At flat.pins k pin
+  -- Copper leads from one pad to another if and only if the schematic has their pins on one net.
+  -- This doesn't mention the labels that tracks carry.
+  pub same : (touch : ℕ → ℕ → Bool) → IsContact flat.items touch
+      → (i j k l : ℕ) (a b : copper-Item) (p q : copper-Pin)
+      → At flat.items i a → At flat.items j b → a.pin ≡ suc k → b.pin ≡ suc l
+      → At flat.pins k p → At flat.pins l q
+      → Reaches touch i j ↔ (p.net ≡ q.net)
+  -- No copper floats: each piece is joined to a pad.
+  pub none_loose : (touch : ℕ → ℕ → Bool) → IsContact flat.items touch
+      → (i : ℕ) (a : copper-Item) → At flat.items i a
+      → (j : ℕ) × (b : copper-Item) × At flat.items j b × (b.pin ≢ 0) × Reaches touch i j
+
+-- ## Current
+
+-- An area is a set of nets, with one entry for each net. A fuse or a link crosses it if one end is in it and the other
+-- isn't.
+abbrev pub in_area : List Bool → ℕ → Bool
+in_area area net = get_or area net false
+
+-- What one fuse lets into an area: its rating if it crosses the area, and nothing otherwise.
+abbrev pub adds : List Bool → copper-Fuse → ℕ
+adds area fuse =
+    cond (in_area area fuse.a) (cond (in_area area fuse.b) 0 fuse.milliamps) (cond (in_area area fuse.b) fuse.milliamps 0)
+
+-- The ratings of the fuses that cross an area, added up.
+abbrev pub crossing : List Bool → List copper-Fuse → ℕ
+crossing area [] = 0
+crossing area (fuse ∷ rest) = adds area fuse + crossing area rest
+
+abbrev pub Among : List ℕ → ℕ → Type 0
+Among nets net = (k : ℕ) × At nets k net
+
+abbrev pub NoneIn : List ℕ → List Bool → Type 0
+NoneIn nets area = (k net : ℕ) → At nets k net → in_area area net ≡ false
+
+abbrev pub OneIn : List ℕ → List Bool → Type 0
+OneIn nets area = (k l m n : ℕ) → At nets k m → At nets l n → in_area area m ≡ true → in_area area n ≡ true → m ≡ n
+
+-- Each link that crosses the area leads out of it to one of these nets.
+abbrev pub LeadsTo : List ℕ → List copper-Link → List Bool → Type 0
+LeadsTo ends links area = (k : ℕ) (link : copper-Link) → At links k link
+    → (in_area area link.a ≡ true → in_area area link.b ≡ false → Among ends link.b)
+      × (in_area area link.a ≡ false → in_area area link.b ≡ true → Among ends link.a)
+
+-- Nothing but the fuses round it feeds this area. Either the mains doesn't come in there, and whatever else leads out of
+-- it leads back to the mains. Or the mains comes in there at one net, and only fuses lead out.
+--
+-- So by Kirchhoff's law, no copper in the area carries more than the fuses round it add up to. That step is an argument
+-- about circuits, and isn't proved here. It leaves out what resistors of 1 kilohm or more and capacitors pass.
+abbrev pub IsFed : copper-Flat → List Bool → Type 0
+IsFed flat area =
+    (NoneIn flat.sources area × LeadsTo flat.returns flat.links area)
+    ⊎ (OneIn flat.sources area × NoneIn flat.returns area × LeadsTo [] flat.links area)
+
+-- This net can't carry more than `limit` milliamperes for long.
+abbrev pub Bounded : copper-Flat → (net limit : ℕ) → Type 0
+Bounded flat net limit =
+    (area : List Bool) × (in_area area net ≡ true) × IsFed flat area × (crossing area flat.fuses ≡ limit)
+
+-- An unused contact has one pin, so no current can flow through its copper.
+abbrev pub needs_fuse : class-Kind → Bool
+needs_fuse Live = true
+needs_fuse Rectified = true
+needs_fuse Divided = false
+needs_fuse Neutral = true
+needs_fuse Hot = false
+needs_fuse Earth = false
+needs_fuse Low = false
+needs_fuse Contact = false
+
+abbrev pub narrow : copper-Rect → ℕ
+narrow a = min (a.x1 - a.x0) (a.y1 - a.y0)
+
+-- The longer side of what two items surely share.
+abbrev pub stretch : (a b : copper-Item) → ℕ
+stretch a b = max (across a.inner b.inner) (along a.inner b.inner)
+
+-- Every point of an item is in a box.
+abbrev pub Within : (a : copper-Item) (b : copper-Rect) → Type 0
+Within a b = (x y : ℕ) → Covers a x y → Holds b x y
+
+-- Two plates or tracks pass a current on: they share a long enough stretch.
+abbrev pub PassesOn : List copper-Item → (milliamps : ℕ) → (i j : ℕ) → Type 0
+PassesOn items milliamps i j =
+    (a : copper-Item) × (b : copper-Item) × At items i a × At items j b × (a.pin ≡ 0) × (b.pin ≡ 0) × Overlap a b
+    × Carries milliamps (stretch a b * thickness)
+
+-- A pad takes its current from a plate or a track: it lies within it, or shares a long enough stretch with it.
+abbrev pub TakesFrom : List copper-Item → (milliamps : ℕ) → (i j : ℕ) → Type 0
+TakesFrom items milliamps i j =
+    (a : copper-Item) × (b : copper-Item) × At items i a × At items j b × (b.pin ≡ 0) × Overlap a b
+    × (Within a b.inner ⊎ Carries milliamps (stretch a b * thickness))
+
+abbrev pub OneFace : copper-Item → Type 0
+OneFace a = (a.front ≡ false) ⊎ (a.back ≡ false)
+
+-- Every current path is sized for its fuses.
+pub record SizedForFuses (flat : copper-Flat) : Type 0 where
+  -- The most that each net with copper carries for long, in milliamperes.
+  pub limit : ℕ → ℕ
+  pub bounded : (i : ℕ) (a : copper-Item) → At flat.items i a → Bounded flat a.net (limit a.net)
+  -- A live or neutral net with copper has a fuse, and the board says where the mains comes in.
+  pub fused : (i : ℕ) (a : copper-Item) (kind : class-Kind) → At flat.items i a → At flat.nets a.net kind
+      → needs_fuse kind ≡ true → (0 < limit a.net) × (0 < length flat.sources)
+  -- Every track and plate carries its net's current, and there is no via on such a net.
+  pub wide : (i : ℕ) (a : copper-Item) → At flat.items i a → a.pin ≡ 0 → 0 < limit a.net
+      → Carries (limit a.net) (narrow a.inner * thickness) × OneFace a
+  -- Any two pads of such a net take their current from plates or tracks, and a way leads from one to the other whose
+  -- joints all carry it. The way doesn't go through other pads.
+  pub joined : (i j : ℕ) (a b : copper-Item) → 0 < limit a.net → At flat.items i a → At flat.items j b
+      → a.pin ≢ 0 → b.pin ≢ 0 → a.net ≡ b.net
+      → (u : ℕ) × (v : ℕ) × TakesFrom flat.items (limit a.net) i u × Route (PassesOn flat.items (limit a.net)) u v
+        × TakesFrom flat.items (limit a.net) j v
+  -- No copper is thinner than the class allows, whatever it carries.
+  pub least : (i : ℕ) (a : copper-Item) → At flat.items i a → a.pin ≡ 0 → least_width ≤ narrow a.inner
+
+-- ## What the checks inside this crate promise each other. You needn't read on to know what a released board means.
+
+abbrev pub limit_at : List ℕ → ℕ → ℕ
+limit_at limits net = get_or limits net 0
+
+abbrev pub AreLimits : copper-Flat → List ℕ → Type 0
+AreLimits flat limits =
+    (length limits ≡ length flat.nets) × ((net limit : ℕ) → At limits net limit → Bounded flat net limit)
+
+abbrev pub AreWidths : (limits wide : List ℕ) → Type 0
+AreWidths limits wide =
+    (length wide ≡ length limits)
+    × ((net limit : ℕ) → At limits net limit → (width : ℕ) × At wide net width
+      × (((limit ≡ 0) × (width ≡ 0))
+        ⊎ ((0 < width) × ((real : ℕ) → width ≤ real → Carries limit (real * thickness)))))
+
+abbrev pub Broad : (wide : ℕ) (a b : copper-Item) → Type 0
+Broad wide a b = (wide ≡ 0) ⊎ ((a.pin ≡ 0) × (b.pin ≡ 0) × (wide ≤ stretch a b))
+
+abbrev pub Joined : (wide : ℕ) (a b : copper-Item) → Type 0
+Joined wide a b = (a.net ≡ b.net) × Overlap a b × Broad wide a b
+
+abbrev pub JoinedAt : List copper-Item → (wide : List ℕ) → (i j : ℕ) → Type 0
+JoinedAt items wide i j =
+    (a : copper-Item) × (b : copper-Item) × At items i a × At items j b × Joined (limit_at wide a.net) a b
+
+abbrev pub AreLed : List copper-Item → (wide lead : List ℕ) → Type 0
+AreLed items wide lead = (i to : ℕ) → At lead i to → Route (JoinedAt items wide) i to
+
+abbrev pub Taps : (wide : ℕ) (a b : copper-Item) → Type 0
+Taps wide a b = (a.net ≡ b.net) × Overlap a b × (b.pin ≡ 0) × (Within a b.inner ⊎ (wide ≤ stretch a b))
+
+abbrev pub TapAt : List copper-Item → (wide : ℕ) → (a : copper-Item) (j : ℕ) → Type 0
+TapAt items wide a j = (b : copper-Item) × At items j b × Taps wide a b
+
+-- Where an item leads. A pad on a fused net starts from the plate that it takes its current from.
+abbrev pub Lands : List copper-Item → (wide : List ℕ) → (i : ℕ) (a : copper-Item) (to : ℕ) → Type 0
+Lands items wide i a to =
+    (((a.pin ≡ 0) ⊎ (limit_at wide a.net ≡ 0)) × Route (JoinedAt items wide) i to)
+    ⊎ ((u : ℕ) × TapAt items (limit_at wide a.net) a u × Route (JoinedAt items wide) u to)
+
+abbrev pub AreLanded : List copper-Item → (wide lands : List ℕ) → Type 0
+AreLanded items wide lands =
+    (i to : ℕ) (a : copper-Item) → At lands i to → At items i a → Lands items wide i a to
+
+abbrev pub PadsMatch : copper-Flat → Type 0
+PadsMatch flat = (i k : ℕ) (a : copper-Item) → At flat.items i a → a.pin ≡ suc k
+    → (pin : copper-Pin) × At flat.pins k pin × (pin.net ≡ a.net)
+
+abbrev pub AllPadded : copper-Flat → Type 0
+AllPadded flat = (k : ℕ) (pin : copper-Pin) → At flat.pins k pin → HasPad flat.items k
+
+abbrev pub AllLimited : List ℕ → copper-Flat → Type 0
+AllLimited limits flat = (i : ℕ) (a : copper-Item) (kind : class-Kind) → At flat.items i a → At flat.nets a.net kind
+    → needs_fuse kind ≡ true → (0 < limit_at limits a.net) × (0 < length flat.sources)
+
+abbrev pub AllWide : List ℕ → copper-Flat → Type 0
+AllWide wide flat = (i : ℕ) (a : copper-Item) → At flat.items i a → a.pin ≡ 0
+    → (least_width ≤ narrow a.inner) × (limit_at wide a.net ≤ narrow a.inner)
+      × ((limit_at wide a.net ≡ 0) ⊎ OneFace a)
+
+abbrev pub PadsAgree : List copper-Item → List ℕ → Type 0
+PadsAgree items lead = (i j u v : ℕ) (a b : copper-Item) → At items i a → At items j b → a.pin ≢ 0 → b.pin ≢ 0
+    → a.net ≡ b.net → At lead i u → At lead j v → u ≡ v
+
+abbrev pub PadLeads : List copper-Item → (lead : List ℕ) → (to : ℕ) → Type 0
+PadLeads items lead to = (j : ℕ) × (b : copper-Item) × At items j b × (b.pin ≢ 0) × At lead j to
+
+abbrev pub NoneLoose : List copper-Item → List ℕ → Type 0
+NoneLoose items lead = (i to : ℕ) → At lead i to → PadLeads items lead to

@@ -1,0 +1,9 @@
+"""The board designer. It needs a built copy of Rattle beside this repository: see README.md."""
+
+module(name = "kirchhoff")
+
+bazel_dep(name = "rattle")
+local_path_override(
+    module_name = "rattle",
+    path = "../rattle/rattle",  # .bazelrc has this path too.
+)

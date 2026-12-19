@@ -1,0 +1,356 @@
+-- Distances between boxes, and between all that lies within a radius of them.
+
+from Prim.Native.Nat use suc, ℕ, ◌*◌, ◌+◌, ◌-◌, ◌<◌, ◌≤◌
+from Rattle.board.crate.proofs.Board use swap_face
+from Rattle.board.crate.proofs.Lists use order
+from Rattle.board.specs use
+    AllApart, Apart, At, Clear, Covers, Holds, Leans, SameFace, aslant, between, distance, far, gap, off, see_through
+from Rattle.board.types use
+    Contact, Divided, Earth, Hot, Live, Low, Neutral, Rectified, class-Kind, copper-Flat, copper-Item, copper-Rect,
+    copper-Slant
+from native.Nat use mul-le-mul, mul_comm
+from std.Bool use true
+from std.Logic use inl, inr, ◌≢◌, ◌⊎◌
+from std.Option use some, some-injective
+from std.Path use refl, subst, sym, ◌∙◌, ◌≡◌
+
+gap_is_least : (a0 a1 b0 b1 p q : ℕ) → a0 ≤ p → p ≤ a1 → b0 ≤ q → q ≤ b1 → gap a0 a1 b0 b1 ≤ off p q
+gap_is_least a0 a1 b0 b1 p q al ah bl bh = omega
+
+sum_of_squares : (g h d e : ℕ) → g ≤ d → h ≤ e → g * g + h * h ≤ d * d + e * e
+sum_of_squares g h d e x y =
+    let first : g * g ≤ d * d = mul-le-mul x x in
+    let second : h * h ≤ e * e = mul-le-mul y y in
+    omega only (first, second)
+
+between_is_least : (a b : copper-Rect) (px py qx qy : ℕ) → Holds a px py → Holds b qx qy → between a b ≤ far px py qx qy
+between_is_least a b px py qx qy (ax0, ax1, ay0, ay1) (bx0, bx1, by0, by1) =
+    sum_of_squares (gap a.x0 a.x1 b.x0 b.x1) (gap a.y0 a.y1 b.y0 b.y1) (off px qx) (off py qy)
+        (gap_is_least a.x0 a.x1 b.x0 b.x1 px qx ax0 ax1 bx0 bx1)
+        (gap_is_least a.y0 a.y1 b.y0 b.y1 py qy ay0 ay1 by0 by1)
+
+-- ## Boxes at 45 degrees
+
+-- Turned by 45 degrees, the sum of the squares is twice what it was.
+doubled : (x y : ℕ) → (x + y) * (x + y) + off x y * off x y ≡ 2 * (x * x + y * y)
+doubled x y = elim cases [ inl less ↦ up x y less | inr more ↦ down more ]
+  where
+    cases : (x ≤ y) ⊎ (y ≤ x)
+    cases = omega
+    added : (a t : ℕ) → (a + (a + t)) * (a + (a + t)) + t * t ≡ 2 * (a * a + (a + t) * (a + t))
+    added a t = grind
+    up : (a b : ℕ) → a ≤ b → (a + b) * (a + b) + off a b * off a b ≡ 2 * (a * a + b * b)
+    up a b less =
+        let same : a + (b - a) ≡ b = omega in
+        let gone : b - a ≡ off a b = omega in
+        subst (λ t. (a + b) * (a + b) + t * t ≡ 2 * (a * a + b * b)) gone
+          (subst (λ c. (a + c) * (a + c) + (b - a) * (b - a) ≡ 2 * (a * a + c * c)) same (added a (b - a)))
+    down : y ≤ x → (x + y) * (x + y) + off x y * off x y ≡ 2 * (x * x + y * y)
+    down more =
+        let turned = up y x more in
+        let sum : y + x ≡ x + y = omega in
+        let same : off y x ≡ off x y = omega in
+        let one = subst (λ n. n * n + off y x * off y x ≡ 2 * (y * y + x * x)) sum turned in
+        let two = subst (λ n. (x + y) * (x + y) + n * n ≡ 2 * (y * y + x * x)) same one in
+        omega only (two)
+
+-- Seen along the two axes at 45 degrees, two points are as far apart as their sum and their difference along x and y.
+turned : (px py qx qy : ℕ)
+    → off (px + py) (qx + qy) * off (px + py) (qx + qy) + off (px + qy) (qx + py) * off (px + qy) (qx + py)
+      ≡ 2 * far px py qx qy
+turned px py qx qy = elim cases [
+      inl (sum, rest) ↦
+        subst (λ n. n * n + off (px + qy) (qx + py) * off (px + qy) (qx + py) ≡ 2 * far px py qx qy) (sym sum)
+          (subst (λ n. (x + y) * (x + y) + n * n ≡ 2 * far px py qx qy) (sym rest) (doubled x y))
+    | inr (rest, sum) ↦
+        subst (λ n. n * n + off (px + qy) (qx + py) * off (px + qy) (qx + py) ≡ 2 * far px py qx qy) (sym rest)
+          (subst (λ n. off x y * off x y + n * n ≡ 2 * far px py qx qy) (sym sum) (omega only (doubled x y)))
+    ]
+  where
+    x : ℕ
+    x = off px qx
+    y : ℕ
+    y = off py qy
+    cases : ((off (px + py) (qx + qy) ≡ off px qx + off py qy) × (off (px + qy) (qx + py) ≡ off (off px qx) (off py qy)))
+      ⊎ ((off (px + py) (qx + qy) ≡ off (off px qx) (off py qy)) × (off (px + qy) (qx + py) ≡ off px qx + off py qy))
+    cases = omega
+
+aslant_is_least : (a b : copper-Slant) (px py qx qy : ℕ) → Leans a px py → Leans b qx qy
+    → aslant a b ≤ 2 * far px py qx qy
+aslant_is_least a b px py qx qy (a0, a1, a2, a3) (b0, b1, b2, b3) =
+    let rising : gap a.p0 a.p1 b.p0 b.p1 ≤ off (px + py) (qx + qy) =
+      gap_is_least a.p0 a.p1 b.p0 b.p1 (px + py) (qx + qy) a0 a1 b0 b1 in
+    let falling : gap a.q0 a.q1 b.q0 b.q1 ≤ off (px + qy) (qx + py) = omega in
+    let both = sum_of_squares (gap a.p0 a.p1 b.p0 b.p1) (gap a.q0 a.q1 b.q0 b.q1) (off (px + py) (qx + qy))
+      (off (px + qy) (qx + py)) rising falling in
+    omega only (both, turned px py qx qy)
+
+-- ## The triangle inequality, with no roots
+
+twice : (m n : ℕ) → 2 * (m * n) ≤ m * m + n * n
+twice m n = elim cases [ inl less ↦ up m n less | inr more ↦ subst (λ x. 2 * x ≤ m * m + n * n) (mul_comm n m) (flip (up n m more)) ]
+  where
+    cases : (m ≤ n) ⊎ (n ≤ m)
+    cases = omega
+    flip : 2 * (n * m) ≤ n * n + m * m → 2 * (n * m) ≤ m * m + n * n
+    flip less = omega only (less)
+    up : (a b : ℕ) → a ≤ b → 2 * (a * b) ≤ a * a + b * b
+    up a b less =
+        let same : a + (b - a) ≡ b = omega in
+        subst (λ x. 2 * (a * x) ≤ a * a + x * x) same (apart a (b - a))
+      where
+        apart : (a t : ℕ) → 2 * (a * (a + t)) ≤ a * a + (a + t) * (a + t)
+        apart a t =
+            let left : 2 * (a * (a + t)) ≡ 2 * (a * a) + 2 * (a * t) = grind in
+            let right : a * a + (a + t) * (a + t) ≡ 2 * (a * a) + 2 * (a * t) + t * t = grind in
+            omega only (left, right)
+
+root : (a b : ℕ) → a * a ≤ b * b → a ≤ b
+root a b less = elim cases [ inl small ↦ small | inr big ↦ absurd (never big) ]
+  where
+    cases : (a ≤ b) ⊎ (b < a)
+    cases = omega
+    never : b < a → ⊥
+    never big =
+        let this : suc b * suc b ≤ a * a = mul-le-mul big big in
+        let more : suc b * suc b ≡ b * b + 2 * b + 1 = grind in
+        omega only (this, more, less)
+
+-- Two lengths `r` and `s` are at least what their sides give when multiplied.
+across_is_less : (x y u v r s : ℕ) → x * x + y * y ≤ r * r → u * u + v * v ≤ s * s → x * u + y * v ≤ r * s
+across_is_less x y u v r s first second = root (x * u + y * v) (r * s) squares
+  where
+    squares : (x * u + y * v) * (x * u + y * v) ≤ r * s * (r * s)
+    squares =
+        let both : (x * x + y * y) * (u * u + v * v) ≤ r * r * (s * s) = mul-le-mul first second in
+        let middle = twice (x * v) (y * u) in
+        let left : (x * u + y * v) * (x * u + y * v) ≡ x * x * (u * u) + y * y * (v * v) + 2 * (x * v * (y * u)) = grind in
+        let right : (x * x + y * y) * (u * u + v * v)
+            ≡ x * x * (u * u) + y * y * (v * v) + (x * v * (x * v) + y * u * (y * u)) = grind in
+        let end : r * s * (r * s) ≡ r * r * (s * s) = grind in
+        omega only (both, middle, left, right, end)
+
+triangle : (x y u v r s : ℕ) → x * x + y * y ≤ r * r → u * u + v * v ≤ s * s
+    → (x + u) * (x + u) + (y + v) * (y + v) ≤ (r + s) * (r + s)
+triangle x y u v r s first second =
+    let middle = across_is_less x y u v r s first second in
+    let left : (x + u) * (x + u) + (y + v) * (y + v) ≡ x * x + y * y + (u * u + v * v) + 2 * (x * u + y * v) = grind in
+    let right : (r + s) * (r + s) ≡ r * r + s * s + 2 * (r * s) = grind in
+    omega only (first, second, middle, left, right)
+
+short_triangle : (x y u v r s : ℕ) → x * x + y * y ≤ r * r → u * u + v * v < s * s
+    → (x + u) * (x + u) + (y + v) * (y + v) < (r + s) * (r + s)
+short_triangle x y u v r s first second =
+    let middle = across_is_less x y u v r s first (omega only (second)) in
+    let left : (x + u) * (x + u) + (y + v) * (y + v) ≡ x * x + y * y + (u * u + v * v) + 2 * (x * u + y * v) = grind in
+    let right : (r + s) * (r + s) ≡ r * r + s * s + 2 * (r * s) = grind in
+    omega only (first, second, middle, left, right)
+
+-- If two cores are far enough apart, so is all that lies within the radius of each.
+pub cores_apart : (least : ℕ) (a b : copper-Item)
+    → ((least + a.radius + b.radius) * (least + a.radius + b.radius) ≤ between a.core b.core)
+      ⊎ (2 * ((least + a.radius + b.radius) * (least + a.radius + b.radius)) ≤ aslant a.slant b.slant)
+    → Clear least a b
+cores_apart least a b enough px py qx qy (cx, cy, in_a, lean_a, near_a) (dx, dy, in_b, lean_b, near_b) =
+    elim cases [ inl fine ↦ fine | inr short ↦ absurd (never short) ]
+  where
+    cases : (least * least ≤ far px py qx qy) ⊎ (far px py qx qy < least * least)
+    cases = omega
+    cores : (least + a.radius + b.radius) * (least + a.radius + b.radius) ≤ far cx cy dx dy
+    cores = elim enough [
+          inl flat ↦ omega only (flat, between_is_least a.core b.core cx cy dx dy in_a in_b)
+        | inr slant ↦ omega only (slant, aslant_is_least a.slant b.slant cx cy dx dy lean_a lean_b)
+        ]
+    never : far px py qx qy < least * least → ⊥
+    never short =
+        let one_side = short_triangle (off px cx) (off py cy) (off px qx) (off py qy) a.radius least near_a short in
+        let both = short_triangle (off qx dx) (off qy dy) (off px cx + off px qx) (off py cy + off py qy)
+            b.radius (a.radius + least) near_b one_side in
+        let sides = sum_of_squares (off cx dx) (off cy dy) (off qx dx + (off px cx + off px qx)) (off qy dy + (off py cy + off py qy))
+            (turn cx px qx dx) (turn cy py qy dy) in
+        let same : b.radius + (a.radius + least) ≡ least + a.radius + b.radius = omega in
+        let whole = subst (λ x. (off qx dx + (off px cx + off px qx)) * (off qx dx + (off px cx + off px qx))
+            + (off qy dy + (off py cy + off py qy)) * (off qy dy + (off py cy + off py qy)) < x * x) same both in
+        omega only (cores, sides, whole)
+      where
+        turn : (c p q d : ℕ) → off c d ≤ off q d + (off p c + off p q)
+        turn c p q d = omega
+
+-- A point within the radius of a core is within the radius along each axis too.
+side_of : (x y r : ℕ) → x * x + y * y ≤ r * r → (x ≤ r) × (y ≤ r)
+side_of x y r near = (root x r (omega only (near)), root y r (omega only (near)))
+
+-- So an item whose core keeps its radius from the sides of a box is in the box.
+pub in_box : (a : copper-Item) (x0 y0 x1 y1 : ℕ) → x0 + a.radius ≤ a.core.x0 → y0 + a.radius ≤ a.core.y0
+    → a.core.x1 + a.radius ≤ x1 → a.core.y1 + a.radius ≤ y1
+    → (x y : ℕ) → Covers a x y → (x0 ≤ x) × (x ≤ x1) × (y0 ≤ y) × (y ≤ y1)
+in_box a x0 y0 x1 y1 left top right bottom x y (cx, cy, (h0, h1, h2, h3), _, near) =
+    let sides = side_of (off x cx) (off y cy) a.radius near in
+    let across : off x cx ≤ a.radius = sides.0 in
+    let along : off y cy ≤ a.radius = sides.1 in
+    (omega, omega, omega, omega)
+
+-- The class asks for the same from either side.
+pub same_distance : (a b : class-Kind) → distance a b ≡ distance b a
+same_distance Live Live = refl
+same_distance Live Rectified = refl
+same_distance Live Divided = refl
+same_distance Live Neutral = refl
+same_distance Live Hot = refl
+same_distance Live Earth = refl
+same_distance Live Low = refl
+same_distance Live Contact = refl
+same_distance Rectified Live = refl
+same_distance Rectified Rectified = refl
+same_distance Rectified Divided = refl
+same_distance Rectified Neutral = refl
+same_distance Rectified Hot = refl
+same_distance Rectified Earth = refl
+same_distance Rectified Low = refl
+same_distance Rectified Contact = refl
+same_distance Divided Live = refl
+same_distance Divided Rectified = refl
+same_distance Divided Divided = refl
+same_distance Divided Neutral = refl
+same_distance Divided Hot = refl
+same_distance Divided Earth = refl
+same_distance Divided Low = refl
+same_distance Divided Contact = refl
+same_distance Neutral Live = refl
+same_distance Neutral Rectified = refl
+same_distance Neutral Divided = refl
+same_distance Neutral Neutral = refl
+same_distance Neutral Hot = refl
+same_distance Neutral Earth = refl
+same_distance Neutral Low = refl
+same_distance Neutral Contact = refl
+same_distance Hot Live = refl
+same_distance Hot Rectified = refl
+same_distance Hot Divided = refl
+same_distance Hot Neutral = refl
+same_distance Hot Hot = refl
+same_distance Hot Earth = refl
+same_distance Hot Low = refl
+same_distance Hot Contact = refl
+same_distance Earth Live = refl
+same_distance Earth Rectified = refl
+same_distance Earth Divided = refl
+same_distance Earth Neutral = refl
+same_distance Earth Hot = refl
+same_distance Earth Earth = refl
+same_distance Earth Low = refl
+same_distance Earth Contact = refl
+same_distance Low Live = refl
+same_distance Low Rectified = refl
+same_distance Low Divided = refl
+same_distance Low Neutral = refl
+same_distance Low Hot = refl
+same_distance Low Earth = refl
+same_distance Low Low = refl
+same_distance Low Contact = refl
+same_distance Contact Live = refl
+same_distance Contact Rectified = refl
+same_distance Contact Divided = refl
+same_distance Contact Neutral = refl
+same_distance Contact Hot = refl
+same_distance Contact Earth = refl
+same_distance Contact Low = refl
+same_distance Contact Contact = refl
+
+pub same_see_through : (a b : class-Kind) → see_through a b ≡ see_through b a
+same_see_through Live Live = refl
+same_see_through Live Rectified = refl
+same_see_through Live Divided = refl
+same_see_through Live Neutral = refl
+same_see_through Live Hot = refl
+same_see_through Live Earth = refl
+same_see_through Live Low = refl
+same_see_through Live Contact = refl
+same_see_through Rectified Live = refl
+same_see_through Rectified Rectified = refl
+same_see_through Rectified Divided = refl
+same_see_through Rectified Neutral = refl
+same_see_through Rectified Hot = refl
+same_see_through Rectified Earth = refl
+same_see_through Rectified Low = refl
+same_see_through Rectified Contact = refl
+same_see_through Divided Live = refl
+same_see_through Divided Rectified = refl
+same_see_through Divided Divided = refl
+same_see_through Divided Neutral = refl
+same_see_through Divided Hot = refl
+same_see_through Divided Earth = refl
+same_see_through Divided Low = refl
+same_see_through Divided Contact = refl
+same_see_through Neutral Live = refl
+same_see_through Neutral Rectified = refl
+same_see_through Neutral Divided = refl
+same_see_through Neutral Neutral = refl
+same_see_through Neutral Hot = refl
+same_see_through Neutral Earth = refl
+same_see_through Neutral Low = refl
+same_see_through Neutral Contact = refl
+same_see_through Hot Live = refl
+same_see_through Hot Rectified = refl
+same_see_through Hot Divided = refl
+same_see_through Hot Neutral = refl
+same_see_through Hot Hot = refl
+same_see_through Hot Earth = refl
+same_see_through Hot Low = refl
+same_see_through Hot Contact = refl
+same_see_through Earth Live = refl
+same_see_through Earth Rectified = refl
+same_see_through Earth Divided = refl
+same_see_through Earth Neutral = refl
+same_see_through Earth Hot = refl
+same_see_through Earth Earth = refl
+same_see_through Earth Low = refl
+same_see_through Earth Contact = refl
+same_see_through Low Live = refl
+same_see_through Low Rectified = refl
+same_see_through Low Divided = refl
+same_see_through Low Neutral = refl
+same_see_through Low Hot = refl
+same_see_through Low Earth = refl
+same_see_through Low Low = refl
+same_see_through Low Contact = refl
+same_see_through Contact Live = refl
+same_see_through Contact Rectified = refl
+same_see_through Contact Divided = refl
+same_see_through Contact Neutral = refl
+same_see_through Contact Hot = refl
+same_see_through Contact Earth = refl
+same_see_through Contact Low = refl
+same_see_through Contact Contact = refl
+
+-- So two items are apart whichever comes first.
+pub swap_apart : (a_kind b_kind : class-Kind) (a b : copper-Item) → Apart a_kind b_kind a b → Apart b_kind a_kind b a
+swap_apart a_kind b_kind a b apart near px py qx qy on_b on_a =
+    subst (λ d. d * d ≤ far px py qx qy) (same_distance a_kind b_kind)
+      (subst (λ z. distance a_kind b_kind * distance a_kind b_kind ≤ z) (turn_far qx qy px py)
+        (apart turned qx qy px py on_a on_b))
+  where
+    turned : (see_through a_kind b_kind ≡ true) ⊎ SameFace a b
+    turned = elim near
+      [ inl through ↦ inl (same_see_through a_kind b_kind ∙ through)
+      | inr face ↦ inr (swap_face b a face) ]
+    turn_far : (p q r s : ℕ) → far p q r s ≡ far r s p q
+    turn_far p q r s =
+        let across : off p r ≡ off r p = omega in
+        let along : off q s ≡ off s q = omega in
+        cc
+
+-- If each item is apart from those before it, then any two are.
+pub all_apart : (flat : copper-Flat)
+    → ((m n : ℕ) (a b : copper-Item) (a_kind b_kind : class-Kind) → n < m → At flat.items m a → At flat.items n b
+      → At flat.nets a.net a_kind → At flat.nets b.net b_kind → a.net ≢ b.net → Apart a_kind b_kind a b)
+    → AllApart flat
+all_apart flat earlier i j a b a_kind b_kind at_a at_b at_ak at_bk differ =
+    elim (order i j)
+      [ inl before ↦ swap_apart b_kind a_kind b a
+          (earlier j i b a b_kind a_kind before at_b at_a at_bk at_ak (λ same. differ (sym same)))
+      | inr (inl same) ↦ absurd (differ (one same))
+      | inr (inr after) ↦ earlier i j a b a_kind b_kind after at_a at_b at_ak at_bk differ ]
+  where
+    one : i ≡ j → a.net ≡ b.net
+    one same = cc

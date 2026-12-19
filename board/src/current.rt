@@ -1,0 +1,255 @@
+//! Current: the fuses that feed each net, and how wide that makes its copper.
+
+use crate::copper::{Fault, Flat, Fuse, Link};
+use std::vec::Vec;
+
+/// The least width, in nanometres of 2 oz copper, for a current in milliamperes, or `None` above 20 A.
+pub fn width_for(milliamps: u32) -> Option<u32>
+    ensures some { (w : ℕ) → result ≡ Some w → 0 < w }
+    ensures enough { (w : ℕ) → result ≡ Some w → (wide : ℕ) → w ≤ wide → specs.Carries milliamps (wide * specs.thickness) }
+{
+    if milliamps <= 250 {
+        return Some(100000);
+    }
+    if milliamps <= 1000 {
+        return Some(150000);
+    }
+    if milliamps <= 2000 {
+        return Some(300000);
+    }
+    if milliamps <= 5000 {
+        return Some(1000000);
+    }
+    if milliamps <= 10000 {
+        return Some(2400000);
+    }
+    if milliamps <= 15000 {
+        return Some(4140000);
+    }
+    if milliamps <= 16000 {
+        return Some(4520000);
+    }
+    if milliamps <= 20000 {
+        return Some(6150000);
+    }
+    None
+}
+
+/// The limit of a net, or 0 for a net that has none.
+pub fn limit_of(limits: &[u32], net: usize) -> u32
+    ensures { result ≡ specs.limit_at limits.now net }
+{
+    if net < limits.len() {
+        return limits[net];
+    }
+    0
+}
+
+/// The most that the copper table covers, in milliamperes.
+const MOST: u64 = 20_000;
+
+/// Whether a net is in an area, which has one entry for each net.
+fn is_in(area: &[bool], net: usize) -> bool
+    ensures { result ≡ specs.in_area area.now net }
+{
+    if net < area.len() {
+        return area[net];
+    }
+    false
+}
+
+/// Whether a net is one of these.
+fn among(nets: &[usize], net: usize) -> bool
+    ensures { result ≡ true → specs.Among nets.now net }
+{
+    let mut k = 0;
+    while k < nets.len() {
+        if nets[k] == net {
+            return true;
+        }
+        k += 1;
+    }
+    false
+}
+
+/// Whether none of these nets is in the area.
+fn none_in(nets: &[usize], area: &[bool]) -> bool
+    ensures { result ≡ true → specs.NoneIn nets.now area.now }
+{
+    let mut k = 0;
+    while k < nets.len() {
+        if is_in(area, nets[k]) {
+            return false;
+        }
+        k += 1;
+    }
+    true
+}
+
+/// Whether at most one of these nets is in the area. The list may name it more than once.
+fn one_in(nets: &[usize], area: &[bool]) -> bool
+    ensures { result ≡ true → specs.OneIn nets.now area.now }
+{
+    let mut k = 0;
+    while k < nets.len() {
+        if is_in(area, nets[k]) {
+            let mut l = 0;
+            while l < nets.len() {
+                if nets[l] != nets[k] && is_in(area, nets[l]) {
+                    return false;
+                }
+                l += 1;
+            }
+        }
+        k += 1;
+    }
+    true
+}
+
+/// Whether each link that crosses the area leads out of it to one of these nets.
+fn leads_to(ends: &[usize], links: &[Link], area: &[bool]) -> bool
+    ensures { result ≡ true → specs.LeadsTo ends.now links.now area.now }
+{
+    let mut k = 0;
+    while k < links.len() {
+        let link = links[k];
+        if is_in(area, link.a) {
+            if !is_in(area, link.b) && !among(ends, link.b) {
+                return false;
+            }
+        } else {
+            if is_in(area, link.b) && !among(ends, link.a) {
+                return false;
+            }
+        }
+        k += 1;
+    }
+    true
+}
+
+/// What a fuse adds to the current that can get into an area.
+fn adds(area: &[bool], fuse: &Fuse) -> u32
+    ensures { result ≡ specs.adds area.now fuse.now }
+{
+    if is_in(area, fuse.a) {
+        if is_in(area, fuse.b) { 0 } else { fuse.milliamps }
+    } else {
+        if is_in(area, fuse.b) { fuse.milliamps } else { 0 }
+    }
+}
+
+/// The ratings of the fuses round an area, added up, or `None` if that is more than the copper table covers.
+fn crossing(area: &[bool], fuses: &[Fuse]) -> Option<u32>
+    ensures { (sum : ℕ) → result ≡ Some sum → specs.crossing area.now fuses.now ≡ sum }
+{
+    let mut sum: u64 = 0;
+    let mut k = 0;
+    while k < fuses.len() {
+        sum += adds(area, &fuses[k]) as u64;
+        if sum > MOST {
+            return None;
+        }
+        k += 1;
+    }
+    Some(sum as u32)
+}
+
+/// Whether nothing but the fuses round it feeds an area.
+fn is_fed(flat: &Flat, area: &[bool]) -> bool
+    ensures { result ≡ true → specs.IsFed flat.now area.now }
+{
+    if none_in(&flat.sources, area) {
+        return leads_to(&flat.returns, &flat.links, area);
+    }
+    let no_ends: Vec<usize> = Vec::new();
+    one_in(&flat.sources, area) && none_in(&flat.returns, area) && leads_to(&no_ends, &flat.links, area)
+}
+
+fn put(area: &mut Vec<bool>, net: usize) {
+    if net < area.len() {
+        area[net] = true;
+    }
+}
+
+/// Takes in whatever links lead to, but for the nets that lead back to the mains.
+fn grow(flat: &Flat, area: &mut Vec<bool>) {
+    let mut round = 0;
+    while round < flat.nets.len() {
+        let mut changed = false;
+        let mut k = 0;
+        while k < flat.links.len() {
+            let link = flat.links[k];
+            let (a, b) = (is_in(area, link.a), is_in(area, link.b));
+            if a && !b && !among(&flat.returns, link.b) {
+                put(area, link.b);
+                changed = true;
+            }
+            if b && !a && !among(&flat.returns, link.a) {
+                put(area, link.a);
+                changed = true;
+            }
+            k += 1;
+        }
+        if !changed {
+            return;
+        }
+        round += 1;
+    }
+}
+
+/// Looks for an area round a net with few fuses round it. Nothing is promised about it, so `limits` checks it.
+fn area_round(flat: &Flat, net: usize) -> Vec<bool> {
+    let mut area: Vec<bool> = Vec::new();
+    let mut n = 0;
+    while n < flat.nets.len() {
+        area.push(n == net);
+        n += 1;
+    }
+    grow(flat, &mut area);
+    if !none_in(&flat.sources, &area) {
+        return area;
+    }
+    // Past a fuse that leads away from the mains, the area has one fuse fewer round it.
+    let mut k = 0;
+    while k < flat.fuses.len() {
+        let fuse = flat.fuses[k];
+        if is_in(&area, fuse.a) != is_in(&area, fuse.b) {
+            let mut wider = area.clone();
+            put(&mut wider, fuse.a);
+            put(&mut wider, fuse.b);
+            grow(flat, &mut wider);
+            if none_in(&flat.sources, &wider) {
+                let better = match (crossing(&wider, &flat.fuses), crossing(&area, &flat.fuses)) {
+                    (Some(new), Some(old)) => new < old,
+                    (Some(_), None) => true,
+                    (None, _) => false,
+                };
+                if better {
+                    area = wider;
+                }
+            }
+        }
+        k += 1;
+    }
+    area
+}
+
+/// For each net, the most that the fuses let its copper carry, in milliamperes.
+pub fn limits(flat: &Flat) -> Result<Vec<u32>, Fault>
+    ensures { (limits : List ℕ) → result ≡ Ok limits → specs.AreLimits flat.now limits }
+{
+    let mut limits: Vec<u32> = Vec::new();
+    let mut net = 0;
+    while net < flat.nets.len() {
+        let area = area_round(flat, net);
+        if !is_in(&area, net) || !is_fed(flat, &area) {
+            return Err(Fault::Unfused(net));
+        }
+        match crossing(&area, &flat.fuses) {
+            Some(limit) => limits.push(limit),
+            None => return Err(Fault::BigFuse(net)),
+        }
+        net += 1;
+    }
+    Ok(limits)
+}

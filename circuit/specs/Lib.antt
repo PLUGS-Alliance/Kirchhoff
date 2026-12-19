@@ -1,0 +1,282 @@
+-- What a checked circuit means.
+
+from Prim.Native.Nat use suc, ℕ, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌<◌, ◌≤◌
+from Rattle.circuit.types use
+    Asked, Both, Fed, Input, Output, Passive, PowerIn, PowerOut, Pulled, Pulls, Return, Set, Signal, Spoken, Supply, TriState, Unused, Weak,
+    volts-Level, volts-Rating, volts-Resistor, wiring-Need, wiring-Pass, wiring-Role, wiring-Terminal, wiring-Through, wiring-Wiring
+from native.Bool use eqb
+from native.List use get_elem?, length
+
+from std.Bool use Bool, cond, false, true
+from std.List use List, [], ◌∷◌
+from std.Logic use ◌≢◌, ◌⊎◌
+from std.Option use Option, none, some
+from std.Path use ◌≡◌
+
+-- The element at a place in a list.
+abbrev pub At : {A : Type 0} → List A → ℕ → A → Type 0
+At list i x = get_elem? list i ≡ some x
+
+-- A way from one number to another, each step of which `Step` allows.
+abbrev pub Along : (Step : ℕ → ℕ → Type 0) → ℕ → List ℕ → ℕ → Type 0
+Along Step i [] j = i ≡ j
+Along Step i (k ∷ rest) j = Step i k × Along Step k rest j
+
+abbrev pub Route : (Step : ℕ → ℕ → Type 0) → ℕ → ℕ → Type 0
+Route Step i j = (way : List ℕ) × Along Step i way j
+
+-- ## Wiring: what each pin does
+
+-- Always drives its net, so two of them fight.
+abbrev pub pushes : wiring-Role → Bool
+pushes Output = true
+pushes Pulled = false
+pushes PowerOut = true
+pushes Return = false
+pushes Input = false
+pushes Asked = false
+pushes Both = false
+pushes TriState = false
+pushes Pulls = false
+pushes PowerIn = false
+pushes Passive = false
+pushes Unused = false
+
+-- Gives its net a level. An open drain doesn't by itself: something else has to pull the other way. Nor does the end
+-- of a resistor or a capacitor: the level has to come from its other end.
+abbrev pub sets : wiring-Role → Bool
+sets Output = true
+sets Pulled = true
+sets Both = true
+sets TriState = true
+sets PowerOut = true
+sets Return = true
+sets Passive = false
+sets Input = false
+sets Asked = false
+sets Pulls = false
+sets PowerIn = false
+sets Unused = false
+
+-- Can say something, such as a serial output.
+abbrev pub speaks : wiring-Role → Bool
+speaks Output = true
+speaks Pulled = false
+speaks Both = true
+speaks TriState = true
+speaks Pulls = true
+speaks PowerOut = false
+speaks Return = false
+speaks Passive = false
+speaks Input = false
+speaks Asked = false
+speaks PowerIn = false
+speaks Unused = false
+
+-- Supplies its net.
+abbrev pub feeds : wiring-Role → Bool
+feeds PowerOut = true
+feeds Return = true
+feeds Output = false
+feeds Pulled = false
+feeds Both = false
+feeds TriState = false
+feeds Pulls = false
+feeds Passive = false
+feeds Input = false
+feeds Asked = false
+feeds PowerIn = false
+feeds Unused = false
+
+abbrev pub gives : wiring-Need → wiring-Role → Bool
+gives Set role = sets role
+gives Spoken role = speaks role
+gives Fed role = feeds role
+
+-- What a pin asks of its net. One that has to be spoken to also needs a level while nobody speaks.
+abbrev pub asks : wiring-Role → wiring-Need → Bool
+asks Input Set = true
+asks Input Spoken = false
+asks Input Fed = false
+asks Asked Set = true
+asks Asked Spoken = true
+asks Asked Fed = false
+asks PowerIn Set = false
+asks PowerIn Spoken = false
+asks PowerIn Fed = true
+asks Output _ = false
+asks Pulled _ = false
+asks Both _ = false
+asks TriState _ = false
+asks Pulls _ = false
+asks PowerOut _ = false
+asks Return _ = false
+asks Passive _ = false
+asks Unused _ = false
+
+-- A fuse passes anything on. A series resistor passes a signal and a level. A pull-up passes a level alone.
+abbrev pub carries : wiring-Need → wiring-Through → Bool
+carries _ Supply = true
+carries Set Signal = true
+carries Spoken Signal = true
+carries Fed Signal = false
+carries Set Weak = true
+carries Spoken Weak = false
+carries Fed Weak = false
+
+abbrev pub OnNet : List wiring-Terminal → (i : ℕ) → wiring-Terminal → (net : ℕ) → Type 0
+OnNet terminals i a net = At terminals i a × (a.net ≡ some net)
+
+-- A part passes this on from one net to another, either way round.
+abbrev pub Passes : List wiring-Pass → wiring-Need → (m n : ℕ) → Type 0
+Passes passes need m n =
+    (k : ℕ) × (pass : wiring-Pass) × At passes k pass × (carries need pass.through ≡ true)
+    × (((pass.a ≡ m) × (pass.b ≡ n)) ⊎ ((pass.a ≡ n) × (pass.b ≡ m)))
+
+-- Some pin gives what is needed, and it gets to this net.
+abbrev pub Reached : wiring-Wiring → wiring-Need → (net : ℕ) → Type 0
+Reached w need net =
+    (i : ℕ) × (a : wiring-Terminal) × (m : ℕ) × OnNet w.terminals i a m × (gives need a.role ≡ true)
+    × Route (Passes w.passes need) m net
+
+abbrev pub Company : List wiring-Terminal → (i net : ℕ) → Type 0
+Company terminals i net = (j : ℕ) × (b : wiring-Terminal) × OnNet terminals j b net × (j ≢ i)
+
+-- Every net that a pin is on is there, and has another pin. A pin that isn't joined to anything inside is left open.
+abbrev pub AllPlaced : wiring-Wiring → Type 0
+AllPlaced w = (i net : ℕ) (a : wiring-Terminal) → OnNet w.terminals i a net
+    → (net < length w.insulated) × (a.role ≢ Unused) × Company w.terminals i net
+
+-- Two pins that can't share a net: two that drive it, an output and the return of a supply, or both ends of one supply.
+-- The return of one supply may meet the output of another, as when two are in series.
+abbrev pub Clash : (a b : wiring-Terminal) → Type 0
+Clash a b =
+    ((pushes a.role ≡ true) × (pushes b.role ≡ true))
+    ⊎ ((b.role ≡ Return) × ((a.role ≡ Output) ⊎ ((a.role ≡ PowerOut) × (a.side ≡ b.side))))
+
+abbrev pub NoFight : wiring-Wiring → Type 0
+NoFight w = (i j net : ℕ) (a b : wiring-Terminal) → OnNet w.terminals i a net → OnNet w.terminals j b net
+    → Clash a b → i ≡ j
+
+-- Every pin that asks for this gets it.
+abbrev pub AllMet : wiring-Wiring → wiring-Need → Type 0
+AllMet w need = (i : ℕ) (a : wiring-Terminal) → At w.terminals i a → asks a.role need ≡ true
+    → (net : ℕ) × (a.net ≡ some net) × Reached w need net
+
+-- A part conducts between two nets if it has pins on both that aren't insulated from each other inside it.
+abbrev pub Conducts : List wiring-Terminal → (m n : ℕ) → Type 0
+Conducts terminals m n =
+    (i : ℕ) × (j : ℕ) × (a : wiring-Terminal) × (b : wiring-Terminal)
+    × OnNet terminals i a m × OnNet terminals j b n × (a.side ≡ b.side)
+
+-- No way through any parts leads from the mains to the insulated side.
+abbrev pub IsInsulated : wiring-Wiring → Type 0
+IsInsulated w = (m n : ℕ) (x y : Bool) → Route (Conducts w.terminals) m n
+    → At w.insulated m x → At w.insulated n y → x ≡ y
+
+pub record IsWired (w : wiring-Wiring) : Type 0 where
+  pub placed : AllPlaced w
+  pub peace : NoFight w
+  pub met : (need : wiring-Need) → AllMet w need
+  pub insulated : IsInsulated w
+
+-- ## Voltages
+
+-- The net at the other end of a resistor, if one of its ends is this net.
+abbrev pub far : volts-Resistor → (net : ℕ) → Option ℕ
+far r net = cond (eqb r.a net) (some r.b) (cond (eqb r.b net) (some r.a) none)
+
+abbrev pub times : (weight : ℕ) → (of : ℕ → ℕ) → Option ℕ → ℕ
+times weight of none = 0
+times weight of (some net) = weight * of net
+
+-- Over the resistors at one net: the sum of each one's weight times a value at its other end. `k` counts them.
+abbrev pub flow : (weight : ℕ → volts-Resistor → ℕ) → (of : ℕ → ℕ) → (net k : ℕ) → List volts-Resistor → ℕ
+flow weight of net k [] = 0
+flow weight of net k (r ∷ rest) = times (weight k r) of (far r net) + flow weight of net (suc k) rest
+
+-- One state that the network can be in. The voltage of a net is `v net / d` microvolts above -1000 V, and the
+-- conductance of resistor `k` is `c k / e` per milliohm, so any state in fractions can be written so.
+pub record Solves (levels : List volts-Level) (resistors : List volts-Resistor) (v c : ℕ → ℕ) (d e : ℕ) : Type 0 where
+  pub parts : (0 < d) × (0 < e)
+  -- What holds a net keeps it in its limits.
+  pub held : (net : ℕ) (level : volts-Level) → At levels net level → level.held ≡ true
+      → (level.low * d ≤ v net) × (v net ≤ level.high * d)
+  -- Each resistor is within its tolerance.
+  pub within : (k : ℕ) (r : volts-Resistor) → At resistors k r → (r.least * c k ≤ e) × (e ≤ r.most * c k)
+  -- As much current flows into every other net as out of it.
+  pub balanced : (net : ℕ) (level : volts-Level) → At levels net level → level.held ≡ false
+      → flow (λ k _. c k) v net 0 resistors ≡ flow (λ k _. c k) (λ _. v net) net 0 resistors
+
+-- In every state, each net is within its limits.
+abbrev pub IsBounded : List volts-Level → List volts-Resistor → Type 0
+IsBounded levels resistors =
+    (v c : ℕ → ℕ) (d e : ℕ) → Solves levels resistors v c d e
+    → (net : ℕ) (level : volts-Level) → At levels net level → (level.low * d ≤ v net) × (v net ≤ level.high * d)
+
+-- In every state, each pin's net is within what the pin can take, measured from its ground's net.
+abbrev pub IsInRange : List volts-Level → List volts-Resistor → List volts-Rating → Type 0
+IsInRange levels resistors ratings =
+    (v c : ℕ → ℕ) (d e : ℕ) → Solves levels resistors v c d e
+    → (k : ℕ) (r : volts-Rating) → At ratings k r
+    → (r.low * d + v r.ground ≤ v r.net + 1000000000 * d) × (v r.net + 1000000000 * d ≤ r.high * d + v r.ground)
+
+-- ## What the checks inside this crate promise each other. You needn't read on to know what a checked circuit means.
+
+abbrev pub AreReached : wiring-Wiring → wiring-Need → List Bool → Type 0
+AreReached w need reached = (net : ℕ) → At reached net true → Reached w need net
+
+abbrev pub NoBridge : wiring-Wiring → Type 0
+NoBridge w = (i j m n : ℕ) (a b : wiring-Terminal) (x y : Bool)
+    → OnNet w.terminals i a m → OnNet w.terminals j b n → a.side ≡ b.side
+    → At w.insulated m x → At w.insulated n y → x ≡ y
+
+abbrev pub low_of : Option volts-Level → ℕ
+low_of none = 0
+low_of (some level) = level.low
+
+abbrev pub high_of : Option volts-Level → ℕ
+high_of none = 0
+high_of (some level) = level.high
+
+abbrev pub low_at : List volts-Level → ℕ → ℕ
+low_at levels net = low_of (get_elem? levels net)
+
+abbrev pub high_at : List volts-Level → ℕ → ℕ
+high_at levels net = high_of (get_elem? levels net)
+
+-- The unit of conductance that the check counts in.
+abbrev pub one : ℕ
+one = 1000000000000000
+
+-- The least and the greatest conductance of a resistor, rounded outwards.
+pub record AreOpen (least most : volts-Resistor → ℕ) (resistors : List volts-Resistor) : Type 0 where
+  pub low : (k : ℕ) (r : volts-Resistor) → At resistors k r → least r * r.most ≤ one
+  pub high : (k : ℕ) (r : volts-Resistor) → At resistors k r → one ≤ most r * r.least
+
+abbrev pub most_open : (least : ℕ) → ℕ
+most_open least = (one - 1) / least + 1
+
+abbrev pub least_open : (most : ℕ) → ℕ
+least_open most = one / most
+
+abbrev pub most_of : volts-Resistor → ℕ
+most_of r = most_open r.least
+
+abbrev pub least_of : volts-Resistor → ℕ
+least_of r = least_open r.most
+
+abbrev pub AllReal : List volts-Resistor → Type 0
+AllReal resistors = (k : ℕ) (r : volts-Resistor) → At resistors k r → (0 < r.least) × (0 < r.most)
+
+abbrev pub AllJoined : (nets : ℕ) → List volts-Resistor → Type 0
+AllJoined nets resistors = (k : ℕ) (r : volts-Resistor) → At resistors k r → (r.a < nets) × (r.b < nets)
+
+-- At its upper limit a net loses more than it can gain, and at its lower limit it gains more than it can lose.
+abbrev pub Falls : (least most : volts-Resistor → ℕ) → (of : ℕ → ℕ) → (net : ℕ) → List volts-Resistor → Type 0
+Falls least most of net resistors =
+    flow (λ _ r. most r) (λ o. of o - of net) net 0 resistors < flow (λ _ r. least r) (λ o. of net - of o) net 0 resistors
+
+abbrev pub Rises : (least most : volts-Resistor → ℕ) → (of : ℕ → ℕ) → (net : ℕ) → List volts-Resistor → Type 0
+Rises least most of net resistors =
+    flow (λ _ r. most r) (λ o. of net - of o) net 0 resistors < flow (λ _ r. least r) (λ o. of o - of net) net 0 resistors

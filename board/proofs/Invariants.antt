@@ -1,0 +1,196 @@
+-- What each loop keeps, and what shrinks in it.
+
+from RattleGenerated.Prelude use ThisTarget
+mod invariants {𝓁} ⦃this_target : ThisTarget⦄ where
+
+from Prim.Native.Nat use suc, ℕ, ◌*◌, ◌+◌, ◌-◌, ◌<◌, ◌≤◌
+use Rattle.board.crate.given {𝓁} as given
+from Rattle.board.specs use
+    Among, Apart, AreLed, At, Bounded, Carries, HasPad, Inside, Lands, OneFace, PadLeads, crossing, edge, in_area,
+    least_width, limit_at, narrow, needs_fuse, thickness
+from Rattle.board.types use class-Kind, copper-Item, copper-Link, copper-Pin
+from native.List use drop, length
+from std.Bool use false, true
+from std.List use List
+from std.Logic use ◌≢◌, ◌⊎◌
+from std.Path use ◌≡◌
+
+-- ## Space
+
+abbrev pub space-check_edges : given.space-check_edges-given
+space-check_edges = record {
+  loop-i = λ now. (n : ℕ) (a : copper-Item) → n < now.i → At now.flat.now.items n a
+      → (kind : class-Kind) × At now.flat.now.nets a.net kind
+        × Inside now.flat.now.width now.flat.now.height (edge kind) a;
+  loop-i-measure = λ now. length now.flat.items - now.i;
+}
+
+abbrev pub space-check_spacing : given.space-check_spacing-given
+space-check_spacing = record {
+  loop-i = λ now. (m n : ℕ) (a b : copper-Item) (a_kind b_kind : class-Kind) → m < now.i → n < m
+      → At now.flat.now.items m a → At now.flat.now.items n b
+      → At now.flat.now.nets a.net a_kind → At now.flat.now.nets b.net b_kind
+      → a.net ≢ b.net → Apart a_kind b_kind a b;
+  loop-i-measure = λ now. length now.flat.items - now.i;
+  loop-j = λ now. (n : ℕ) (b : copper-Item) (a_kind b_kind : class-Kind) → n < now.j
+      → At now.flat.now.items n b
+      → At now.flat.now.nets now.a.now.net a_kind → At now.flat.now.nets b.net b_kind
+      → now.a.now.net ≢ b.net → Apart a_kind b_kind now.a.now b;
+  loop-j-measure = λ now. now.i - now.j;
+}
+
+-- ## Current
+
+abbrev pub current-among : given.current-among-given
+current-among = record {
+  loop-k = λ _. Unit {0};
+  loop-k-measure = λ now. length now.nets - now.k;
+}
+
+abbrev pub current-none_in : given.current-none_in-given
+current-none_in = record {
+  loop-k = λ now. (n net : ℕ) → n < now.k → At now.nets.now n net → in_area now.area.now net ≡ false;
+  loop-k-measure = λ now. length now.nets - now.k;
+}
+
+abbrev pub current-one_in : given.current-one_in-given
+current-one_in = record {
+  loop-k = λ now. (i l m n : ℕ) → i < now.k → At now.nets.now i m → At now.nets.now l n
+      → in_area now.area.now m ≡ true → in_area now.area.now n ≡ true → m ≡ n;
+  loop-k-measure = λ now. length now.nets - now.k;
+  loop-l = λ now. (i m n : ℕ) → i < now.l → At now.nets.now now.k m → At now.nets.now i n
+      → in_area now.area.now n ≡ true → m ≡ n;
+  loop-l-measure = λ now. length now.nets - now.l;
+}
+
+abbrev pub current-leads_to : given.current-leads_to-given
+current-leads_to = record {
+  loop-k = λ now. (n : ℕ) (link : copper-Link) → n < now.k → At now.links.now n link
+      → (in_area now.area.now link.a ≡ true → in_area now.area.now link.b ≡ false → Among now.ends.now link.b)
+        × (in_area now.area.now link.a ≡ false → in_area now.area.now link.b ≡ true → Among now.ends.now link.a);
+  loop-k-measure = λ now. length now.links - now.k;
+}
+
+-- The sum so far, with the fuses that are left, is the whole sum.
+abbrev pub current-crossing : given.current-crossing-given
+current-crossing = record {
+  loop-k = λ now. (now.sum ≤ 20000)
+      × (now.sum + crossing now.area.now (drop now.k now.fuses.now) ≡ crossing now.area.now now.fuses.now);
+  loop-k-measure = λ now. length now.fuses - now.k;
+}
+
+abbrev pub current-grow : given.current-grow-given
+current-grow = record {
+  loop-round = λ _. Unit {0};
+  loop-round-measure = λ now. length now.flat.nets - now.round;
+  loop-k = λ _. Unit {0};
+  loop-k-measure = λ now. length now.flat.links - now.k;
+}
+
+abbrev pub current-area_round : given.current-area_round-given
+current-area_round = record {
+  loop-n = λ _. Unit {0};
+  loop-n-measure = λ now. length now.flat.nets - now.n;
+  loop-k = λ _. Unit {0};
+  loop-k-measure = λ now. length now.flat.fuses - now.k;
+}
+
+abbrev pub current-limits : given.current-limits-given
+current-limits = record {
+  loop-net = λ now. (length now.limits ≡ now.net) × (now.net ≤ length now.flat.now.nets)
+      × ((n limit : ℕ) → At now.limits n limit → Bounded now.flat.now n limit);
+  loop-net-measure = λ now. length now.flat.nets - now.net;
+}
+
+-- ## Connection
+
+abbrev pub route-widths : given.route-widths-given
+route-widths = record {
+  loop-n = λ now. (length now.wide ≡ now.n) × (now.n ≤ length now.limits.now)
+      × ((net limit : ℕ) → net < now.n → At now.limits.now net limit → (width : ℕ) × At now.wide net width
+        × (((limit ≡ 0) × (width ≡ 0))
+          ⊎ ((0 < width) × ((real : ℕ) → width ≤ real → Carries limit (real * thickness)))));
+  loop-n-measure = λ now. length now.limits - now.n;
+}
+
+abbrev pub route-leaders : given.route-leaders-given
+route-leaders = record {
+  loop-n = λ now. (length now.lead ≡ now.n) × (now.n ≤ length now.items.now)
+      × ((i to : ℕ) → At now.lead i to → to ≡ i);
+  loop-n-measure = λ now. length now.items - now.n;
+  loop-round = λ now. (length now.lead ≡ length now.items.now) × AreLed now.items.now now.wide.now now.lead;
+  loop-round-measure = λ now. length now.items - now.round;
+}
+
+abbrev pub route-follow : given.route-follow-given
+route-follow = record {
+  loop-i = λ now. (length now.lead.old ≡ length now.items.now) × AreLed now.items.now now.wide.now now.lead.old;
+  loop-i-measure = λ now. length now.items - now.i;
+  loop-j = λ now. (length now.lead.old ≡ length now.items.now) × AreLed now.items.now now.wide.now now.lead.old;
+  loop-j-measure = λ now. length now.items - now.j;
+}
+
+abbrev pub route-check_pins : given.route-check_pins-given
+route-check_pins = record {
+  loop-i = λ now. (n k : ℕ) (a : copper-Item) → n < now.i → At now.flat.now.items n a → a.pin ≡ suc k
+      → (pin : copper-Pin) × At now.flat.now.pins k pin × (pin.net ≡ a.net);
+  loop-i-measure = λ now. length now.flat.items - now.i;
+  loop-k = λ now. (n : ℕ) (pin : copper-Pin) → n < now.k → At now.flat.now.pins n pin → HasPad now.flat.now.items n;
+  loop-k-measure = λ now. length now.flat.pins - now.k;
+}
+
+abbrev pub route-has_pad : given.route-has_pad-given
+route-has_pad = record {
+  loop-i = λ _. Unit {0};
+  loop-i-measure = λ now. length now.items - now.i;
+}
+
+abbrev pub route-tap : given.route-tap-given
+route-tap = record {
+  loop-j = λ _. Unit {0};
+  loop-j-measure = λ now. length now.items - now.j;
+}
+
+abbrev pub route-landings : given.route-landings-given
+route-landings = record {
+  loop-i = λ now. (length now.lands ≡ now.i) × (now.i ≤ length now.items.now)
+      × ((n to : ℕ) (a : copper-Item) → At now.lands n to → At now.items.now n a
+        → Lands now.items.now now.wide.now n a to);
+  loop-i-measure = λ now. length now.items - now.i;
+}
+
+abbrev pub route-check_sizes : given.route-check_sizes-given
+route-check_sizes = record {
+  loop-i = λ now.
+      ((n : ℕ) (a : copper-Item) (kind : class-Kind) → n < now.i → At now.flat.now.items n a
+        → At now.flat.now.nets a.net kind → needs_fuse kind ≡ true
+        → (0 < limit_at now.limits.now a.net) × (0 < length now.flat.now.sources))
+      × ((n : ℕ) (a : copper-Item) → n < now.i → At now.flat.now.items n a → a.pin ≡ 0
+        → (least_width ≤ narrow a.inner) × (limit_at now.wide.now a.net ≤ narrow a.inner)
+          × ((limit_at now.wide.now a.net ≡ 0) ⊎ OneFace a));
+  loop-i-measure = λ now. length now.flat.items - now.i;
+}
+
+abbrev pub route-check_pads : given.route-check_pads-given
+route-check_pads = record {
+  loop-i = λ now. (m n u v : ℕ) (a b : copper-Item) → m < now.i → n < m
+      → At now.items.now m a → At now.items.now n b → a.pin ≢ 0 → b.pin ≢ 0 → a.net ≡ b.net
+      → At now.lead.now m u → At now.lead.now n v → u ≡ v;
+  loop-i-measure = λ now. length now.items - now.i;
+  loop-j = λ now. (n u v : ℕ) (a b : copper-Item) → n < now.j
+      → At now.items.now now.i a → At now.items.now n b → b.pin ≢ 0 → a.net ≡ b.net
+      → At now.lead.now now.i u → At now.lead.now n v → u ≡ v;
+  loop-j-measure = λ now. now.i - now.j;
+}
+
+abbrev pub route-check_loose : given.route-check_loose-given
+route-check_loose = record {
+  loop-i = λ now. (n to : ℕ) → n < now.i → At now.lead.now n to → PadLeads now.items.now now.lead.now to;
+  loop-i-measure = λ now. length now.items - now.i;
+}
+
+abbrev pub route-leads_to_pad : given.route-leads_to_pad-given
+route-leads_to_pad = record {
+  loop-j = λ _. Unit {0};
+  loop-j-measure = λ now. length now.items - now.j;
+}

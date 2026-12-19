@@ -1,0 +1,182 @@
+//! Voltages: what each net can reach between resistors, and whether the pins can take it.
+//!
+//! Nobody has to trust how the limits were found. `bounded` checks them against Kirchhoff's law, for every value that
+//! each resistor can have within its tolerance.
+
+use std::vec::Vec;
+
+/// The least and the greatest voltage of a net, in microvolts above -1000 V, so that no number here is negative.
+#[derive(Clone, Copy)]
+pub struct Level {
+    pub low: u32,
+    pub high: u32,
+    /// Whether something holds the net in these limits, such as the mains or a supply. If not, resistors alone set it.
+    pub held: bool,
+}
+
+/// A resistor between two nets, and the least and the greatest that it can be, in milliohms.
+#[derive(Clone, Copy)]
+pub struct Resistor {
+    pub a: usize,
+    pub b: usize,
+    pub least: u64,
+    pub most: u64,
+}
+
+/// What a pin can take: its net less its ground's net, in microvolts above -1000 V.
+#[derive(Clone, Copy)]
+pub struct Rating {
+    pub net: usize,
+    pub ground: usize,
+    pub low: u32,
+    pub high: u32,
+}
+
+/// Why voltages were refused. The numbers are places in the lists.
+#[derive(Clone, Copy)]
+pub enum Strain {
+    /// A resistor names a net that isn't there, or has an impossible value.
+    BadResistor(usize),
+    /// The limits of a net don't follow from its resistors. This is a fault of the tool.
+    Unproved(usize),
+    /// A pin's net can go below what the pin can take.
+    TooLow(usize),
+    /// A pin's net can go above what the pin can take.
+    TooHigh(usize),
+}
+
+/// The unit that conductances are counted in: one per milliohm is this many.
+const ONE: u64 = 1000000000000000;
+
+/// So that no sum here can overflow.
+const MOST_RESISTORS: usize = 1000000;
+
+/// The greatest conductance that a resistor can have, rounded up.
+fn most_open(least: u64) -> u64
+    requires { 0 < least }
+    ensures lets { specs.one ≤ result * least }
+    ensures small { result ≤ 1000000000000000 }
+    ensures same { result ≡ specs.most_open least }
+{
+    (ONE - 1) / least + 1
+}
+
+/// The least, rounded down.
+fn least_open(most: u64) -> u64
+    requires { 0 < most }
+    ensures lets { result * most ≤ specs.one }
+    ensures small { result ≤ 1000000000000000 }
+    ensures same { result ≡ specs.least_open most }
+{
+    ONE / most
+}
+
+/// The net at the other end of a resistor, if one of its ends is this net.
+fn far(r: &Resistor, net: usize) -> Option<usize>
+    ensures { result ≡ specs.far r.now net }
+{
+    if r.a == net {
+        return Some(r.b);
+    }
+    if r.b == net {
+        return Some(r.a);
+    }
+    None
+}
+
+fn above(a: u32, b: u32) -> u32
+    ensures { result ≡ a - b }
+{
+    if b < a { a - b } else { 0 }
+}
+
+/// Whether the limits of a net that nothing holds follow from the limits round it: at its upper limit it loses more
+/// current than it can gain, and at its lower limit it gains more than it can lose.
+fn follows(levels: &[Level], resistors: &[Resistor], net: usize) -> bool
+    requires known { net < length levels.now }
+    requires few { length resistors.now ≤ 1000000 }
+    requires joined { specs.AllJoined (length levels.now) resistors.now }
+    requires real { specs.AllReal resistors.now }
+    ensures falls { result ≡ true → specs.Falls specs.least_of specs.most_of (specs.high_at levels.now) net resistors.now }
+    ensures rises { result ≡ true → specs.Rises specs.least_of specs.most_of (specs.low_at levels.now) net resistors.now }
+{
+    let here = levels[net];
+    // What can come in and what must go out, at the upper limit and at the lower one.
+    let mut high_in: u128 = 0;
+    let mut high_out: u128 = 0;
+    let mut low_in: u128 = 0;
+    let mut low_out: u128 = 0;
+    let mut k = 0;
+    while k < resistors.len() {
+        let r = &resistors[k];
+        if let Some(o) = far(r, net) {
+            let there = levels[o];
+            let most = most_open(r.least) as u128;
+            let least = least_open(r.most) as u128;
+            high_in += most * above(there.high, here.high) as u128;
+            high_out += least * above(here.high, there.high) as u128;
+            low_in += least * above(there.low, here.low) as u128;
+            low_out += most * above(here.low, there.low) as u128;
+        }
+        k += 1;
+    }
+    high_in < high_out && low_out < low_in
+}
+
+fn check_resistors(levels: &[Level], resistors: &[Resistor]) -> Result<(), Strain>
+    ensures joined { result ≡ Ok tt → specs.AllJoined (length levels.now) resistors.now }
+    ensures real { result ≡ Ok tt → specs.AllReal resistors.now }
+{
+    let mut k = 0;
+    while k < resistors.len() {
+        let r = &resistors[k];
+        if levels.len() <= r.a || levels.len() <= r.b || r.least == 0 || r.most == 0 {
+            return Err(Strain::BadResistor(k));
+        }
+        k += 1;
+    }
+    Ok(())
+}
+
+/// Takes limits for every net if they follow from the nets that something holds.
+fn bounded(levels: &[Level], resistors: &[Resistor]) -> Result<(), Strain>
+    ensures { result ≡ Ok tt → specs.IsBounded levels.now resistors.now }
+{
+    if MOST_RESISTORS < resistors.len() {
+        return Err(Strain::BadResistor(MOST_RESISTORS));
+    }
+    check_resistors(levels, resistors)?;
+    let mut n = 0;
+    while n < levels.len() {
+        if !levels[n].held && !follows(levels, resistors, n) {
+            return Err(Strain::Unproved(n));
+        }
+        n += 1;
+    }
+    Ok(())
+}
+
+/// Takes the voltages if every pin can take what its net can reach, whatever the resistors are within their tolerance.
+pub fn in_range(levels: &[Level], resistors: &[Resistor], ratings: &[Rating]) -> Result<(), Strain>
+    ensures bounded { result ≡ Ok tt → specs.IsBounded levels.now resistors.now }
+    ensures safe { result ≡ Ok tt → specs.IsInRange levels.now resistors.now ratings.now }
+{
+    bounded(levels, resistors)?;
+    let mut k = 0;
+    while k < ratings.len() {
+        let r = ratings[k];
+        if levels.len() <= r.net || levels.len() <= r.ground {
+            return Err(Strain::Unproved(k));
+        }
+        let net = levels[r.net];
+        let ground = levels[r.ground];
+        if (net.low as u64) + 1000000000 < r.low as u64 + ground.high as u64 {
+            return Err(Strain::TooLow(k));
+        }
+        if r.high as u64 + (ground.low as u64) < net.high as u64 + 1000000000 {
+            return Err(Strain::TooHigh(k));
+        }
+        k += 1;
+    }
+    Ok(())
+}

@@ -1,0 +1,70 @@
+-- Adding up what flows through the resistors at a net, one resistor at a time.
+
+from Prim.Native.Nat use suc, zero, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌<◌, ◌≤◌
+from Rattle.circuit.specs use AllReal, AreOpen, At, far, flow, least_of, most_of, one, times
+from Rattle.circuit.types use volts-Resistor
+from native.List use drop
+from native.Nat use mul-le-mul
+from std.List use List, [], ◌∷◌
+from std.Option use none, some
+from std.Path use ap, subst, sym, ◌∙◌, ◌≡◌
+
+-- The sum from one resistor on is that one, and the sum from the next one on.
+next_flow : (weight : volts-Resistor → ℕ) (of : ℕ → ℕ) (net c k : ℕ) (rs : List volts-Resistor) (r : volts-Resistor)
+    → At rs k r
+    → flow (λ _. weight) of net c (drop k rs)
+      ≡ times (weight r) of (far r net) + flow (λ _. weight) of net (suc c) (drop (suc k) rs)
+next_flow weight of net c k [] r found = absurd cc
+next_flow weight of net c zero (first ∷ rest) r found = cc
+next_flow weight of net c (suc k) (first ∷ rest) r found = next_flow weight of net c k rest r found
+
+-- A sum so far, with a resistor that has this net at one end.
+pub add_flow : (weight : volts-Resistor → ℕ) (of : ℕ → ℕ) (net k next : ℕ) (rs : List volts-Resistor) (r : volts-Resistor)
+    (o sum new w x whole : ℕ)
+    → At rs k r → far r net ≡ some o → next ≡ k + 1 → w ≡ weight r → x ≡ of o → new ≡ sum + w * x
+    → sum + flow (λ _. weight) of net k (drop k rs) ≡ whole
+    → new + flow (λ _. weight) of net next (drop next rs) ≡ whole
+add_flow weight of net k next rs r o sum new w x whole at there step is_w is_x is_new so_far =
+    let here = next_flow weight of net k k rs r at in
+    let passes : times (weight r) of (far r net) ≡ w * x =
+        ap (times (weight r) of) there ∙ ap (λ z. z * of o) (sym is_w) ∙ ap (λ z. w * z) (sym is_x) in
+    subst (λ z. new + flow (λ _. weight) of net z (drop z rs) ≡ whole) (sym (step ∙ one_on k))
+      (omega only (here, passes, is_new, so_far))
+  where
+    one_on : (k : ℕ) → k + 1 ≡ suc k
+    one_on k = omega
+
+-- And with one that hasn't.
+pub skip_flow : (weight : volts-Resistor → ℕ) (of : ℕ → ℕ) (net k next : ℕ) (rs : List volts-Resistor) (r : volts-Resistor)
+    (sum new whole : ℕ)
+    → At rs k r → far r net ≡ none → next ≡ k + 1 → new ≡ sum
+    → sum + flow (λ _. weight) of net k (drop k rs) ≡ whole
+    → new + flow (λ _. weight) of net next (drop next rs) ≡ whole
+skip_flow weight of net k next rs r sum new whole at there step is_new so_far =
+    let here = next_flow weight of net k k rs r at in
+    let passes : times (weight r) of (far r net) ≡ 0 = ap (times (weight r) of) there in
+    subst (λ z. new + flow (λ _. weight) of net z (drop z rs) ≡ whole) (sym (step ∙ one_on k))
+      (omega only (here, passes, is_new, so_far))
+  where
+    one_on : (k : ℕ) → k + 1 ≡ suc k
+    one_on k = omega
+
+-- No sum gets too large for its integer.
+pub still_small : (k next sum new w x : ℕ) → next ≡ k + 1 → sum ≤ k * (1000000000000000 * 4294967295)
+    → w ≤ 1000000000000000 → x < 4294967296 → new ≡ sum + w * x → new ≤ next * (1000000000000000 * 4294967295)
+still_small k next sum new w x step small less_w less_x is_new =
+    let below : x ≤ 4294967295 = omega only less_x in
+    let less : w * x ≤ 1000000000000000 * 4294967295 = mul-le-mul less_w below in
+    omega only (step, small, less, is_new)
+
+-- The rounded conductances are on the safe side.
+pub all_open : (rs : List volts-Resistor) → AllReal rs → AreOpen least_of most_of rs
+all_open rs real = record {
+  low = λ k r at. under r.most (real k r at).1;
+  high = λ k r at. over r.least (real k r at).0;
+}
+  where
+    under : (m : ℕ) → 0 < m → one / m * m ≤ one
+    under m more = grind
+    over : (m : ℕ) → 0 < m → one ≤ ((one - 1) / m + 1) * m
+    over m more = grind

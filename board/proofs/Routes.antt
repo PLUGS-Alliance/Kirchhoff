@@ -1,0 +1,63 @@
+-- Ways from one number to another, whatever their steps are.
+
+from Prim.Native.Nat use ℕ
+from Rattle.board.specs use Along, Route
+from std.List use List, [], ◌∷◌
+from std.Path use refl, subst, sym
+
+pub here : {Step : ℕ → ℕ → Type 0} (i : ℕ) → Route Step i i
+here i = ([], refl)
+
+pub step : {Step : ℕ → ℕ → Type 0} (i j k : ℕ) → Step i j → Route Step j k → Route Step i k
+step i j k first (way, rest) = (j ∷ way, (first, rest))
+
+along_join : {Step : ℕ → ℕ → Type 0} (way : List ℕ) (i j k : ℕ) → Along Step i way j → Route Step j k
+    → Route Step i k
+along_join {Step} [] i j k same rest = subst (λ x. Route Step x k) (sym same) rest
+along_join (x ∷ way) i j k (first, more) rest = step i x k first (along_join way x j k more rest)
+
+pub join : {Step : ℕ → ℕ → Type 0} (i j k : ℕ) → Route Step i j → Route Step j k → Route Step i k
+join i j k (way, first) rest = along_join way i j k first rest
+
+along_back : {Step : ℕ → ℕ → Type 0} → ((i j : ℕ) → Step i j → Step j i)
+    → (way : List ℕ) (i j : ℕ) → Along Step i way j → Route Step j i
+along_back {Step} turn [] i j same = ([], sym same)
+along_back turn (x ∷ way) i j (first, more) =
+    join j x i (along_back turn way x j more) (step x i i (turn i x first) (here i))
+
+-- If each step can be taken back, so can a route.
+pub back : {Step : ℕ → ℕ → Type 0} → ((i j : ℕ) → Step i j → Step j i)
+    → (i j : ℕ) → Route Step i j → Route Step j i
+back turn i j (way, steps) = along_back turn way i j steps
+
+along_map : {Step Other : ℕ → ℕ → Type 0} → ((i j : ℕ) → Step i j → Other i j)
+    → (way : List ℕ) (i j : ℕ) → Along Step i way j → Along Other i way j
+along_map f [] i j same = same
+along_map f (x ∷ way) i j (first, more) = (f i x first, along_map f way x j more)
+
+pub map_route : {Step Other : ℕ → ℕ → Type 0} → ((i j : ℕ) → Step i j → Other i j)
+    → (i j : ℕ) → Route Step i j → Route Other i j
+map_route f i j (way, steps) = (way, along_map f way i j steps)
+
+along_keeps : {Step : ℕ → ℕ → Type 0} (Holds : ℕ → Type 0) → ((i j : ℕ) → Step i j → Holds i → Holds j)
+    → (way : List ℕ) (i j : ℕ) → Along Step i way j → Holds i → Holds j
+along_keeps Holds keep [] i j same at_i = subst Holds same at_i
+along_keeps Holds keep (x ∷ way) i j (first, more) at_i = along_keeps Holds keep way x j more (keep i x first at_i)
+
+-- What each step keeps, a route keeps.
+pub keeps : {Step : ℕ → ℕ → Type 0} (Holds : ℕ → Type 0) → ((i j : ℕ) → Step i j → Holds i → Holds j)
+    → (i j : ℕ) → Route Step i j → Holds i → Holds j
+keeps Holds keep i j (way, steps) at_i = along_keeps Holds keep way i j steps at_i
+
+along_while : {Step Other : ℕ → ℕ → Type 0} (Holds : ℕ → Type 0) → ((i j : ℕ) → Step i j → Holds i → Holds j)
+    → ((i j : ℕ) → Holds i → Step i j → Other i j)
+    → (way : List ℕ) (i j : ℕ) → Holds i → Along Step i way j → Along Other i way j
+along_while Holds keep f [] i j at_i same = same
+along_while Holds keep f (x ∷ way) i j at_i (first, more) =
+    (f i x at_i first, along_while Holds keep f way x j (keep i x first at_i) more)
+
+-- As `map_route`, where what holds at the start, and is kept, helps with each step.
+pub map_while : {Step Other : ℕ → ℕ → Type 0} (Holds : ℕ → Type 0) → ((i j : ℕ) → Step i j → Holds i → Holds j)
+    → ((i j : ℕ) → Holds i → Step i j → Other i j)
+    → (i j : ℕ) → Holds i → Route Step i j → Route Other i j
+map_while Holds keep f i j at_i (way, steps) = (way, along_while Holds keep f way i j at_i steps)

@@ -1,0 +1,349 @@
+-- Why the code keeps its contracts.
+
+from RattleGenerated.Prelude use ThisTarget
+mod proofs {𝓁} ⦃this_target : ThisTarget⦄ where
+
+from Prim.Native.Nat use suc, zero, ℕ, ◌*◌, ◌+◌, ◌-◌, ◌<◌, ◌≤◌
+use Rattle.board.crate.needs {𝓁} as needs
+from Rattle.board.crate.proofs.Board use entry, matches, one_entry, sized
+from Rattle.board.crate.proofs.Limits use next_fuse
+from Rattle.board.crate.proofs.Lists use each_pushed, follow_on, get_found, get_missing, order, paired_pushed
+from Rattle.board.crate.proofs.Space use all_apart, cores_apart
+from Rattle.board.crate.proofs.Table use
+    up_to_250, up_to_1000, up_to_2000, up_to_5000, up_to_10000, up_to_15000, up_to_16000, up_to_20000
+from Rattle.board.specs use
+    AllLimited, AllWide, AreLanded, AreLed, AreLimits, AreWidths, At, Bounded, Carries, IsFed, Joined, Lands, NoneLoose,
+    PadsAgree, TapAt, aslant, between, crossing, distance, in_area, limit_at, thickness
+from Rattle.board.types use class-Kind, copper-Item, copper-Pin
+from Rattle.core.specs.Lemmas.Unsafe.Elements use at_bound, at_end
+from native.List use drop, length, lengths, set
+from std.Bool use false, true
+from std.List use List, [], ◌++◌, ◌∷◌
+from std.Logic use inl, inr, ◌≢◌, ◌⊎◌
+from std.Option use some, some-injective
+from std.Path use ap, refl, subst, sym, ◌∙◌, ◌≡◌
+
+pub mod Board
+pub mod Limits
+pub mod Lists
+pub mod Routes
+pub mod Space
+pub mod Table
+pub from Rattle.core.specs.Lemmas.Auto use with_lists as default_tactic
+
+-- ## Current
+
+pub current-width_for-returns-then-milliamps-le250-clause-enough : needs.current-width_for-returns-then-milliamps-le250-clause-enough-goal
+current-width_for-returns-then-milliamps-le250-clause-enough it w same wide more =
+    up_to_250 it.args.milliamps wide it.if-milliamps-le250.is (subst (λ z. z ≤ wide) (sym (some-injective _ _ same)) more)
+
+pub current-width_for-returns-then-milliamps-le1000-clause-enough : needs.current-width_for-returns-then-milliamps-le1000-clause-enough-goal
+current-width_for-returns-then-milliamps-le1000-clause-enough it w same wide more =
+    up_to_1000 it.args.milliamps wide it.if-milliamps-le1000.is (subst (λ z. z ≤ wide) (sym (some-injective _ _ same)) more)
+
+pub current-width_for-returns-then-milliamps-le2000-clause-enough : needs.current-width_for-returns-then-milliamps-le2000-clause-enough-goal
+current-width_for-returns-then-milliamps-le2000-clause-enough it w same wide more =
+    up_to_2000 it.args.milliamps wide it.if-milliamps-le2000.is (subst (λ z. z ≤ wide) (sym (some-injective _ _ same)) more)
+
+pub current-width_for-returns-then-milliamps-le5000-clause-enough : needs.current-width_for-returns-then-milliamps-le5000-clause-enough-goal
+current-width_for-returns-then-milliamps-le5000-clause-enough it w same wide more =
+    up_to_5000 it.args.milliamps wide it.if-milliamps-le5000.is (subst (λ z. z ≤ wide) (sym (some-injective _ _ same)) more)
+
+pub current-width_for-returns-then-milliamps-le10000-clause-enough : needs.current-width_for-returns-then-milliamps-le10000-clause-enough-goal
+current-width_for-returns-then-milliamps-le10000-clause-enough it w same wide more =
+    up_to_10000 it.args.milliamps wide it.if-milliamps-le10000.is (subst (λ z. z ≤ wide) (sym (some-injective _ _ same)) more)
+
+pub current-width_for-returns-then-milliamps-le15000-clause-enough : needs.current-width_for-returns-then-milliamps-le15000-clause-enough-goal
+current-width_for-returns-then-milliamps-le15000-clause-enough it w same wide more =
+    up_to_15000 it.args.milliamps wide it.if-milliamps-le15000.is (subst (λ z. z ≤ wide) (sym (some-injective _ _ same)) more)
+
+pub current-width_for-returns-then-milliamps-le16000-clause-enough : needs.current-width_for-returns-then-milliamps-le16000-clause-enough-goal
+current-width_for-returns-then-milliamps-le16000-clause-enough it w same wide more =
+    up_to_16000 it.args.milliamps wide it.if-milliamps-le16000.is (subst (λ z. z ≤ wide) (sym (some-injective _ _ same)) more)
+
+pub current-width_for-returns-then-milliamps-le20000-clause-enough : needs.current-width_for-returns-then-milliamps-le20000-clause-enough-goal
+current-width_for-returns-then-milliamps-le20000-clause-enough it w same wide more =
+    up_to_20000 it.args.milliamps wide it.if-milliamps-le20000.is (subst (λ z. z ≤ wide) (sym (some-injective _ _ same)) more)
+
+pub current-limit_of-returns-then-net-len : needs.current-limit_of-returns-then-net-len-goal
+current-limit_of-returns-then-net-len it = sym (get_found it.args.limits.now it.args.net 0 it.element-limits.is)
+
+pub current-limit_of-returns : needs.current-limit_of-returns-goal
+current-limit_of-returns it = sym (get_missing it.args.limits.now it.args.net 0 (omega only (it.len.ensures.value, it.if-net-len.is)))
+
+pub current-is_in-returns-then-net-len : needs.current-is_in-returns-then-net-len-goal
+current-is_in-returns-then-net-len it = sym (get_found it.args.area.now it.args.net false it.element-area.is)
+
+pub current-is_in-returns : needs.current-is_in-returns-goal
+current-is_in-returns it = sym (get_missing it.args.area.now it.args.net false (omega only (it.len.ensures.value, it.if-net-len.is)))
+
+pub current-none_in-returns : needs.current-none_in-returns-goal
+current-none_in-returns it _ k net at =
+    it.loop-k.invariant k net (omega only (at_bound _ k at, it.len.ensures.value, it.loop-k-test.is)) at
+
+pub current-one_in-returns : needs.current-one_in-returns-goal
+current-one_in-returns it _ k l m n at =
+    it.loop-k.invariant k l m n (omega only (at_bound _ k at, it.len.ensures.value, it.loop-k-test.is)) at
+
+pub current-one_in-loop-k-preserved : needs.current-one_in-loop-k-preserved-goal
+current-one_in-loop-k-preserved it i l m n before at_m at_n in_m in_n =
+    elim (order i it.loop-k.k)
+      [ inl less ↦ it.loop-k.invariant i l m n less at_m at_n in_m in_n
+      | inr (inl same) ↦
+          let at_k : At it.args.nets.now it.loop-k.k m = subst (λ z. At it.args.nets.now z m) same at_m in
+          elim it.if-is_in.branch
+            [ inl way ↦ way.loop-l.invariant l m n
+                (omega only (at_bound _ l at_n, way.len-then-is_in.ensures.value, way.loop-l-test.is)) at_k at_n in_n
+            | inr way ↦ absurd (grind only (at_k, it.element-nets.is, it.is_in.ensures.value, way.if-is_in.is, in_m)) ]
+      | inr (inr more) ↦ absurd (omega only (before, more, it.k.is)) ]
+
+pub current-leads_to-returns : needs.current-leads_to-returns-goal
+current-leads_to-returns it _ k link at =
+    it.loop-k.invariant k link (omega only (at_bound _ k at, it.len.ensures.value, it.loop-k-test.is)) at
+
+pub current-crossing-loop-k-preserved : needs.current-crossing-loop-k-preserved-goal
+current-crossing-loop-k-preserved it =
+    let area = it.args.area.now in
+    let fuses = it.args.fuses.now in
+    let next = next_fuse area fuses it.loop-k.k it.element-fuses.value it.element-fuses.is in
+    let (_, so_far) = it.loop-k.invariant in
+    let there : it.k.result ≡ suc it.loop-k.k = omega only it.k.is in
+    ( it.if-sum-gt20000.is
+    , subst (λ z. it.sum.result + crossing area (drop z fuses) ≡ crossing area fuses) (sym there)
+        (omega only (it.sum.is, it.adds.ensures.value, next, so_far)) )
+
+pub current-limits-loop-net-preserved : needs.current-limits-loop-net-preserved-goal
+current-limits-loop-net-preserved it =
+    let flat = it.args.flat.now in
+    let area = it.area_round-area.result in
+    let (long, _, each) = it.loop-net.invariant in
+    let grown = it.push.ensures.value in
+    ( grind only (grown, long, it.net.is, lengths)
+    , omega only (it.loop-net-test.is, it.len.ensures.value, it.net.is)
+    , subst (λ list. (n limit : ℕ) → At list n limit → Bounded flat n limit) (sym grown)
+        (each_pushed (Bounded flat) it.loop-net.limits it.in-Some.field-0 each
+          (subst (λ z. Bounded flat z it.in-Some.field-0) (sym long)
+            ( area
+            , ap (λ z. in_area z it.loop-net.net) (sym it.deref.ensures.value) ∙ sym it.is_in.ensures.value
+                ∙ it.if-not-is_in.is
+            , subst (λ z. IsFed flat z) it.deref-else-not-is_in.ensures.value
+                (it.is_fed.ensures.value it.if-not-is_fed.is)
+            , ap (λ z. crossing z flat.fuses) (sym it.deref-2.ensures.value)
+                ∙ ap (crossing it.deref-2.result.now) (sym it.deref-3.ensures.value)
+                ∙ it.crossing.ensures.value it.in-Some.field-0 it.in-Some.is ))) )
+
+-- ## Connection
+
+pub route-taps-returns : needs.route-taps-returns-goal
+route-taps-returns it found =
+    elim it.match-stretch.branch
+      [ inl way ↦
+          let (net, over) = it.stretch.ensures.same way.in-Some.field-0 way.in-Some.is in
+          elim way.after-if-pin-eq0.branch
+            [ inl pin ↦
+                ( net, over, pin.if-pin-eq0.is
+                , elim pin.after-if-wide-long.branch
+                    [ inl long ↦ inr (subst (λ z. it.args.wide ≤ z)
+                        (it.stretch.ensures.long way.in-Some.field-0 way.in-Some.is) long.if-wide-long.is)
+                    | inr inner ↦ inl (inner.within.ensures.value inner.if-within.is) ] )
+            | inr pin ↦ absurd (grind only (found, way.value-is, pin.value-is)) ]
+      | inr way ↦ absurd (grind only (found, way.value-is)) ]
+
+pub route-widths-loop-n-preserved : needs.route-widths-loop-n-preserved-goal
+route-widths-loop-n-preserved it =
+    let limits = it.args.limits.now in
+    let (long, _, each) = it.loop-n.invariant in
+    let Fits = λ (limit width : ℕ). ((limit ≡ 0) × (width ≡ 0))
+        ⊎ ((0 < width) × ((real : ℕ) → width ≤ real → Carries limit (real * thickness))) in
+    let next : (width : ℕ) → Fits it.element-limits.value width → (net limit : ℕ)
+            → net < it.n.result → At limits net limit
+            → (v : ℕ) × At (it.loop-n.wide ++ [ width ]) net v × Fits limit v
+        = λ width fits net limit less. paired_pushed Fits limits it.loop-n.wide it.element-limits.value width
+            (λ n u before. each n u (omega only (before, long)))
+            (subst (λ z. At limits z it.element-limits.value) (sym long) it.element-limits.is) fits net limit
+            (omega only (less, long, it.n.is)) in
+    elim it.if-limit-eq0.branch
+      [ inl way ↦
+          let grown = way.wide-is ∙ way.push.ensures.value in
+          ( grind only (grown, long, it.n.is, lengths)
+          , omega only (it.loop-n-test.is, it.len.ensures.value, it.n.is)
+          , subst (λ wide. (net limit : ℕ) → net < it.n.result → At limits net limit
+                → (v : ℕ) × At wide net v × Fits limit v) (sym grown) (next 0 (inl (way.if-limit-eq0.is, refl))) )
+      | inr way ↦
+          let grown = way.wide-is ∙ way.push-in-Some.ensures.value in
+          let holds = way.width_for.ensures.enough way.in-Some.field-0 way.in-Some.is in
+          ( grind only (grown, long, it.n.is, lengths)
+          , omega only (it.loop-n-test.is, it.len.ensures.value, it.n.is)
+          , subst (λ wide. (net limit : ℕ) → net < it.n.result → At limits net limit
+                → (v : ℕ) × At wide net v × Fits limit v) (sym grown)
+              (next way.in-Some.field-0 (inr (way.width_for.ensures.some way.in-Some.field-0 way.in-Some.is, holds))) ) ]
+
+pub route-widths-returns : needs.route-widths-returns-goal
+route-widths-returns it wide same =
+    let (long, within, each) = it.loop-n.invariant in
+    let all : it.loop-n.n ≡ length it.args.limits.now =
+        omega only (within, it.loop-n-test.is, it.len.ensures.value) in
+    subst (λ z. AreWidths it.args.limits.now z) (grind only same)
+      (long ∙ all, λ net limit at. each net limit (omega only (at_bound _ net at, all)) at)
+
+pub route-leaders-loop-n-preserved : needs.route-leaders-loop-n-preserved-goal
+route-leaders-loop-n-preserved it =
+    let (long, _, each) = it.loop-n.invariant in
+    let grown = it.push.ensures.value in
+    ( grind only (grown, long, it.n.is, lengths)
+    , omega only (it.loop-n-test.is, it.len.ensures.value, it.n.is)
+    , subst (λ list. (i to : ℕ) → At list i to → to ≡ i) (sym grown)
+        (each_pushed (λ i to. to ≡ i) it.loop-n.lead it.loop-n.n each (sym long)) )
+
+pub route-follow-loop-j-preserved : needs.route-follow-loop-j-preserved-goal
+route-follow-loop-j-preserved it =
+    let items = it.args.items.now in
+    let wide = it.args.wide.now in
+    let (long, led) = it.loop-j.invariant in
+    elim it.if-to-deref.branch
+      [ inl way ↦ elim way.if-joined.branch
+          [ inl joined ↦
+              let before = joined.deref_mut.ensures.before in
+              let after = joined.deref_mut.ensures.after in
+              let new = way.lead-is ∙ joined.lead-is in
+              let written : joined.borrow-deref_mut.new ≡ set it.loop-j.lead it.loop-i.i it.element-value.value =
+                  sym after ∙ joined.end-value ∙ ap (λ z. set z it.loop-i.i it.element-value.value) before in
+              ( ap length (new ∙ written) ∙ grind only (long, lengths)
+              , subst (AreLed items wide) (sym (new ∙ written))
+                  (follow_on items wide it.loop-j.lead it.loop-i.i it.loop-j.j it.element-value.value
+                    way.element-items.value way.element-items-2.value led
+                    (subst (λ z. At z it.loop-j.j it.element-value.value) it.deref-to.ensures.value it.element-value.is)
+                    way.element-items.is way.element-items-2.is
+                    (subst (λ z. Joined z way.element-items.value way.element-items-2.value)
+                      way.limit_of.ensures.value (way.joined.ensures.value joined.if-joined.is))) )
+          | inr joined ↦
+              let new = way.lead-is ∙ joined.lead-is in
+              (ap length new ∙ long, subst (AreLed items wide) (sym new) led) ]
+      | inr way ↦ (ap length way.lead-is ∙ long, subst (AreLed items wide) (sym way.lead-is) led) ]
+
+pub route-landings-loop-i-preserved : needs.route-landings-loop-i-preserved-goal
+route-landings-loop-i-preserved it =
+    let items = it.args.items.now in
+    let wide = it.args.wide.now in
+    let i = it.loop-i.i in
+    let item = it.element-items.value in
+    let (long, _, each) = it.loop-i.invariant in
+    let Holds = λ (n to : ℕ). (a : copper-Item) → At items n a → Lands items wide n a to in
+    let next : (to : ℕ) → Lands items wide i item to
+            → (n y : ℕ) → At (it.loop-i.lands ++ [ to ]) n y → Holds n y
+        = λ to lands. each_pushed Holds it.loop-i.lands to (λ n y at a. each n y a at)
+            (λ a at. subst (λ z. Lands items wide (length it.loop-i.lands) z to)
+              (one_entry items i item a it.element-items.is (subst (λ z. At items z a) long at))
+              (subst (λ z. Lands items wide z item to) (sym long) lands)) in
+    elim it.after-if-pin-eq0.branch
+      [ inl way ↦
+          let grown = way.lands-is ∙ way.push.ensures.value in
+          let free : (item.pin ≡ 0) ⊎ (limit_at wide item.net ≡ 0) = elim way.after-if-pin-eq0-2.branch
+              [ inl pin ↦ inl pin.if-pin-eq0.is
+              | inr none ↦ inr (sym it.limit_of-wide.ensures.value ∙ none.if-wide-eq0.is) ] in
+          ( grind only (grown, long, it.i.is, lengths)
+          , omega only (it.loop-i-test.is, it.len.ensures.value, it.i.is)
+          , subst (λ lands. (n to : ℕ) (a : copper-Item) → At lands n to → At items n a → Lands items wide n a to)
+              (sym grown)
+              (λ n to a at. next way.element-lead.value
+                (inl (free, it.requires.sound i way.element-lead.value way.element-lead.is)) n to at a) )
+      | inr way ↦
+          let grown = way.lands-is ∙ way.push-else-wide-eq0.ensures.value in
+          let from = way.in-Some.field-0 in
+          ( grind only (grown, long, it.i.is, lengths)
+          , omega only (it.loop-i-test.is, it.len.ensures.value, it.i.is)
+          , subst (λ lands. (n to : ℕ) (a : copper-Item) → At lands n to → At items n a → Lands items wide n a to)
+              (sym grown)
+              (λ n to a at. next way.element-lead.value
+                (inr ( from
+                     , subst (λ z. TapAt items z item from) it.limit_of-wide.ensures.value
+                         (way.tap.ensures.value from way.in-Some.is)
+                     , it.requires.sound from way.element-lead.value way.element-lead.is )) n to at a) ) ]
+
+pub route-check_pins-returns : needs.route-check_pins-returns-goal
+route-check_pins-returns it _ =
+    ( λ i k a at. it.loop-i.invariant i k a (omega only (at_bound _ i at, it.len.ensures.value, it.loop-i-test.is)) at
+    , λ k pin at. it.loop-k.invariant k pin
+        (omega only (at_bound _ k at, it.len-2.ensures.value, it.loop-k-test.is)) at )
+
+pub route-check_sizes-returns-clause-fused : needs.route-check_sizes-returns-clause-fused-goal
+route-check_sizes-returns-clause-fused it _ i a kind at =
+    it.loop-i.invariant.0 i a kind (omega only (at_bound _ i at, it.len.ensures.value, it.loop-i-test.is)) at
+
+pub route-check_sizes-returns-clause-sized : needs.route-check_sizes-returns-clause-sized-goal
+route-check_sizes-returns-clause-sized it _ i a at =
+    it.loop-i.invariant.1 i a (omega only (at_bound _ i at, it.len.ensures.value, it.loop-i-test.is)) at
+
+pub route-check_pads-returns : needs.route-check_pads-returns-goal
+route-check_pads-returns it _ i j u v a b at_a at_b pad_a pad_b net at_u at_v =
+    let before : (n : ℕ) (x : copper-Item) → At it.args.items.now n x → n < it.loop-i.i = λ n x at.
+        omega only (at_bound _ n at, it.len.ensures.value, it.loop-i-test.is) in
+    elim (order i j)
+      [ inl less ↦ sym (it.loop-i.invariant j i v u b a (before j b at_b) less at_b at_a pad_b pad_a (sym net) at_v at_u)
+      | inr (inl same) ↦ one_entry it.args.lead.now j u v (subst (λ z. At it.args.lead.now z u) same at_u) at_v
+      | inr (inr more) ↦ it.loop-i.invariant i j u v a b (before i a at_a) more at_a at_b pad_a pad_b net at_u at_v ]
+
+pub route-check_loose-returns : needs.route-check_loose-returns-goal
+route-check_loose-returns it _ i to at =
+    it.loop-i.invariant i to
+      (omega only (at_bound _ i at, it.requires.long, it.len.ensures.value, it.loop-i-test.is)) at
+
+pub route-release-invariant_of-result : needs.route-release-invariant_of-result-goal
+route-release-invariant_of-result it =
+    let flat = it.into_flat-flat.result in
+    let limits = it.in_ok-limits.field-0 in
+    let wide = it.in_ok-wide.field-0 in
+    let lands = it.in_ok-lands.field-0 in
+    let apart = it.into_flat-flat.ensures.apart in
+    let inside = it.into_flat-flat.ensures.inside in
+    let (pads, padded) = it.check_pins.ensures.value it.in_ok-check_pins.is in
+    let are_limits : AreLimits flat limits = it.limits-limits.ensures.value limits it.in_ok-limits.is in
+    let are_widths : AreWidths limits wide = subst (λ z. AreWidths z wide) it.deref.ensures.value
+        (it.widths-wide.ensures.value wide it.in_ok-wide.is) in
+    let limited : AllLimited limits flat = subst (λ z. AllLimited z flat) it.deref-2.ensures.value
+        (it.check_sizes.ensures.fused it.in_ok-check_sizes.is) in
+    let broad : AllWide wide flat = subst (λ z. AllWide z flat) it.deref-3.ensures.value
+        (it.check_sizes.ensures.sized it.in_ok-check_sizes.is) in
+    let long : length lands ≡ length flat.items =
+        it.landings-lands.ensures.long lands it.in_ok-lands.is ∙ ap length it.deref-6.ensures.value in
+    let landed : AreLanded flat.items wide lands = subst (λ z. AreLanded z wide lands) it.deref-6.ensures.value
+        (subst (λ z. AreLanded it.deref-6.result.now z lands) it.deref-7.ensures.value
+          (it.landings-lands.ensures.sound lands it.in_ok-lands.is)) in
+    let agree : PadsAgree flat.items lands = subst (λ z. PadsAgree z lands) it.deref-9.ensures.value
+        (subst (λ z. PadsAgree it.deref-9.result.now z) it.deref-10.ensures.value
+          (it.check_pads.ensures.value it.in_ok-check_pads.is)) in
+    let loose : NoneLoose flat.items lands = subst (λ z. NoneLoose z lands) it.deref-11.ensures.value
+        (subst (λ z. NoneLoose it.deref-11.result.now z) it.deref-12.ensures.value
+          (it.check_loose.ensures.value it.in_ok-check_loose.is)) in
+    record {
+      apart = apart;
+      inside = inside;
+      netlist = matches flat wide lands apart inside pads padded long landed agree loose;
+      current = sized flat limits wide lands inside are_limits are_widths limited broad long landed agree;
+    }
+
+-- ## Space
+
+pub space-apart-returns : needs.space-apart-returns-goal
+space-apart-returns it found _ =
+    let a = it.args.a.now in
+    let b = it.args.b.now in
+    let sum : it.least.result ≡ distance it.args.a_kind it.args.b_kind + a.radius + b.radius =
+        it.least.is ∙ ap (λ z. z + a.radius + b.radius) it.distance.ensures.value in
+    cores_apart (distance it.args.a_kind it.args.b_kind) a b
+      (elim it.after-if-clear.branch
+        [ inl way ↦ elim way.after-if-clear-2.branch
+            [ inl flat ↦ inl (subst (λ z. z * z ≤ between a.core b.core) sum (it.clear.ensures.value flat.if-clear.is))
+            | inr slant ↦ inr (subst (λ z. 2 * (z * z) ≤ aslant a.slant b.slant) sum
+                (slant.clear_aslant.ensures.value slant.if-clear_aslant.is)) ]
+        | inr way ↦ absurd (grind only (found, way.value-is)) ])
+
+pub space-check_edges-returns : needs.space-check_edges-returns-goal
+space-check_edges-returns it _ i a at =
+    it.loop-i.invariant i a (omega only (at_bound _ i at, it.len.ensures.value, it.loop-i-test.is)) at
+
+pub space-check_spacing-returns : needs.space-check_spacing-returns-goal
+space-check_spacing-returns it _ =
+    all_apart it.args.flat.now (λ m n a b a_kind b_kind less at_a.
+      it.loop-i.invariant m n a b a_kind b_kind
+        (omega only (at_bound _ m at_a, it.len.ensures.value, it.loop-i-test.is)) less at_a)

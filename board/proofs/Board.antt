@@ -1,0 +1,329 @@
+-- Why a board that passes the checks is what `specs` calls released.
+
+from Prim.Native.Nat use max, min, suc, zero, ℕ, ◌*◌, ◌+◌, ◌-◌, ◌<◌, ◌≤◌
+from Rattle.board.crate.proofs.Routes use back, here, join, keeps, map_route, map_while, step
+from Rattle.board.crate.proofs.Table use easier
+from Rattle.board.specs use
+    AllApart, AllInside, AllLimited, AllPadded, AllWide, Along, Bounded, AreLanded, AreLed, AreLimits, AreWidths, At, Broad,
+    CanTouch, Carries, Clear, Covers, HasPad, IsContact, Joined, JoinedAt, Lands, MatchesSchematic, NoneLoose, OneFace,
+    Overlap, PadLeads, PadsAgree, PadsMatch, PassesOn, Reaches, Route, SameFace, SizedForFuses, TakesFrom, TapAt,
+    Within, across, along, distance, edge, least_joint, least_width, limit_at, narrow, needs_fuse, off, see_through,
+    stretch, thickness
+from Rattle.board.types use
+    Contact, Divided, Earth, Hot, Live, Low, Neutral, Rectified, class-Kind, copper-Flat, copper-Fuse, copper-Item, copper-Link, copper-Pin, copper-Rect
+from native.Decide use ℕ_discrete
+from native.Nat use mul-le-mul
+from native.List use get_elem?, get_or, length
+from std.Bool use Bool, false, true
+from std.List use List, [], ◌∷◌
+from std.Logic use inl, inr, ◌↔◌, ◌≢◌, ◌⊎◌
+from std.Option use none, some
+from std.Path use ap, refl, subst, sym, ◌∙◌, ◌≡◌
+
+-- ## Entries of lists
+
+pub one_entry : {A : Type 0} (list : List A) (i : ℕ) (a b : A) → At list i a → At list i b → a ≡ b
+one_entry list i a b at_a at_b = cc
+
+-- A place before the end has an entry.
+pub entry : {A : Type 0} (list : List A) (i : ℕ) → i < length list → (a : A) × At list i a
+entry [] i before = absurd omega
+entry (a ∷ rest) zero before = (a, refl)
+entry (a ∷ rest) (suc i) before = entry rest i omega
+
+pub before_end : {A : Type 0} (list : List A) (i : ℕ) (a : A) → At list i a → i < length list
+before_end [] i a found = absurd cc
+before_end (b ∷ rest) zero a found = omega
+before_end (b ∷ rest) (suc i) a found = omega (before_end rest i a found)
+
+pub limit_entry : (list : List ℕ) (i a : ℕ) → At list i a → limit_at list i ≡ a
+limit_entry [] i a found = absurd cc
+limit_entry (b ∷ rest) zero a found = cc
+limit_entry (b ∷ rest) (suc i) a found = limit_entry rest i a found
+
+pub positive_entry : (list : List ℕ) (i : ℕ) → 0 < limit_at list i → At list i (limit_at list i)
+positive_entry [] i more = absurd omega
+positive_entry (b ∷ rest) zero more = refl
+positive_entry (b ∷ rest) (suc i) more = positive_entry rest i more
+
+-- ## Contact
+
+-- Every distance of the class is more than nothing.
+pub some_distance : (a b : class-Kind) → 250000 ≤ distance a b
+some_distance Live Live = omega
+some_distance Live Rectified = omega
+some_distance Live Divided = omega
+some_distance Live Neutral = omega
+some_distance Live Hot = omega
+some_distance Live Earth = omega
+some_distance Live Low = omega
+some_distance Live Contact = omega
+some_distance Rectified Live = omega
+some_distance Rectified Rectified = omega
+some_distance Rectified Divided = omega
+some_distance Rectified Neutral = omega
+some_distance Rectified Hot = omega
+some_distance Rectified Earth = omega
+some_distance Rectified Low = omega
+some_distance Rectified Contact = omega
+some_distance Divided Live = omega
+some_distance Divided Rectified = omega
+some_distance Divided Divided = omega
+some_distance Divided Neutral = omega
+some_distance Divided Hot = omega
+some_distance Divided Earth = omega
+some_distance Divided Low = omega
+some_distance Divided Contact = omega
+some_distance Neutral Live = omega
+some_distance Neutral Rectified = omega
+some_distance Neutral Divided = omega
+some_distance Neutral Neutral = omega
+some_distance Neutral Hot = omega
+some_distance Neutral Earth = omega
+some_distance Neutral Low = omega
+some_distance Neutral Contact = omega
+some_distance Hot Live = omega
+some_distance Hot Rectified = omega
+some_distance Hot Divided = omega
+some_distance Hot Neutral = omega
+some_distance Hot Hot = omega
+some_distance Hot Earth = omega
+some_distance Hot Low = omega
+some_distance Hot Contact = omega
+some_distance Earth Live = omega
+some_distance Earth Rectified = omega
+some_distance Earth Divided = omega
+some_distance Earth Neutral = omega
+some_distance Earth Hot = omega
+some_distance Earth Earth = omega
+some_distance Earth Low = omega
+some_distance Earth Contact = omega
+some_distance Low Live = omega
+some_distance Low Rectified = omega
+some_distance Low Divided = omega
+some_distance Low Neutral = omega
+some_distance Low Hot = omega
+some_distance Low Earth = omega
+some_distance Low Low = omega
+some_distance Low Contact = omega
+some_distance Contact Live = omega
+some_distance Contact Rectified = omega
+some_distance Contact Divided = omega
+some_distance Contact Neutral = omega
+some_distance Contact Hot = omega
+some_distance Contact Earth = omega
+some_distance Contact Low = omega
+some_distance Contact Contact = omega
+
+-- An item is at this place, and its label is this net.
+abbrev pub OnNet : List copper-Item → ℕ → ℕ → Type 0
+OnNet items net i = (a : copper-Item) × At items i a × (a.net ≡ net)
+
+no_squares : (d e : ℕ) → d ≡ 0 → e ≡ 0 → d * d + e * e ≡ 0
+no_squares zero zero _ _ = refl
+no_squares (suc d) e this _ = absurd omega
+no_squares zero (suc e) _ this = absurd omega
+
+-- A point has no distance to itself.
+no_way : (least x y : ℕ) → 250000 ≤ least → least * least ≤ off x x * off x x + off y y * off y y → ⊥
+no_way least x y more less =
+    let big : 250000 * 250000 ≤ least * least = mul-le-mul more more in
+    let nothing : off x x * off x x + off y y * off y y ≡ 0 = no_squares (off x x) (off y y) omega omega in
+    omega only (big, nothing, less)
+
+-- Copper in contact is on one net, since copper on two nets keeps apart.
+pub touching : (flat : copper-Flat) (touch : ℕ → ℕ → Bool) → AllApart flat → AllInside flat
+    → IsContact flat.items touch → (i j : ℕ) (a b : copper-Item) → At flat.items i a → At flat.items j b
+    → touch i j ≡ true → a.net ≡ b.net
+touching flat touch apart inside contact i j a b at_a at_b met = go (ℕ_discrete a.net b.net) (contact.only i j met)
+  where
+    go : Dec (a.net ≡ b.net)
+        → ((c : copper-Item) × (d : copper-Item) × At flat.items i c × At flat.items j d × CanTouch c d)
+        → a.net ≡ b.net
+    go (yes same) _ = same
+    go (no differ) (c, d, at_c, at_d, (face, x, y, in_c, in_d)) =
+        let is_c : c ≡ a = one_entry flat.items i c a at_c at_a in
+        let is_d : d ≡ b = one_entry flat.items j d b at_d at_b in
+        let (a_kind, a_is, _) = inside i a at_a in
+        let (b_kind, b_is, _) = inside j b at_b in
+        let far = apart i j a b a_kind b_kind at_a at_b a_is b_is differ
+            (inr (subst (λ it. SameFace it b) is_c (subst (SameFace c) is_d face)))
+            x y x y (subst (λ it. Covers it x y) is_c in_c) (subst (λ it. Covers it x y) is_d in_d) in
+        absurd (no_way (distance a_kind b_kind) x y (some_distance a_kind b_kind) far)
+
+-- ## Joints
+
+pub swap_face : (a b : copper-Item) → SameFace a b → SameFace b a
+swap_face a b (inl (x, y)) = inl (y, x)
+swap_face a b (inr (x, y)) = inr (y, x)
+
+swap_overlap : (a b : copper-Item) → Overlap a b → Overlap b a
+swap_overlap a b (face, x, y) = (swap_face a b face, omega, omega)
+
+swap_broad : (wide : ℕ) (a b : copper-Item) → Broad wide a b → Broad wide b a
+swap_broad wide a b (inl free) = inl free
+swap_broad wide a b (inr (x, y, long)) = inr (y, x, omega)
+
+swap_joined : (items : List copper-Item) (wide : List ℕ) (i j : ℕ) → JoinedAt items wide i j → JoinedAt items wide j i
+swap_joined items wide i j (a, b, at_a, at_b, (same, over, broad)) =
+    (b, a, at_b, at_a, (sym same, swap_overlap a b over,
+      subst (λ n. Broad (limit_at wide n) b a) same (swap_broad (limit_at wide a.net) a b broad)))
+
+-- A joint is contact.
+joint_touches : (items : List copper-Item) (wide : List ℕ) (touch : ℕ → ℕ → Bool) → IsContact items touch
+    → (i j : ℕ) → JoinedAt items wide i j → touch i j ≡ true
+joint_touches items wide touch contact i j (a, b, at_a, at_b, (same, over, broad)) =
+    contact.sure i j a b at_a at_b over
+
+-- A pad touches the plate that it takes its current from, and the plate touches it.
+tap_touches : (items : List copper-Item) (wide : ℕ) (touch : ℕ → ℕ → Bool) → IsContact items touch
+    → (i u : ℕ) (a : copper-Item) → At items i a → TapAt items wide a u → (touch i u ≡ true) × (touch u i ≡ true)
+tap_touches items wide touch contact i u a at_a (b, at_b, (_, over, _, _)) =
+    (contact.sure i u a b at_a at_b over, contact.sure u i b a at_b at_a (swap_overlap a b over))
+
+-- Copper leads from an item to where it lands, and back.
+lands_there : (items : List copper-Item) (wide : List ℕ) (touch : ℕ → ℕ → Bool) → IsContact items touch
+    → (i to : ℕ) (a : copper-Item) → At items i a → Lands items wide i a to → Reaches touch i to × Reaches touch to i
+lands_there items wide touch contact i to a at_a (inl (_, route)) =
+    ( map_route (joint_touches items wide touch contact) i to route
+    , map_route (joint_touches items wide touch contact) to i (back (swap_joined items wide) i to route) )
+lands_there items wide touch contact i to a at_a (inr (u, tap, route)) =
+    let (there, again) = tap_touches items (limit_at wide a.net) touch contact i u a at_a tap in
+    ( step i u to there (map_route (joint_touches items wide touch contact) u to route)
+    , join to u i (map_route (joint_touches items wide touch contact) to u (back (swap_joined items wide) u to route))
+        (step u i i again (here i)) )
+
+leads : (items : List copper-Item) (lead : List ℕ) → length lead ≡ length items
+    → (i : ℕ) (a : copper-Item) → At items i a → (to : ℕ) × At lead i to
+leads items lead long i a at_a = entry lead i (omega (before_end items i a at_a, long))
+
+-- ## The netlist
+
+pub matches : (flat : copper-Flat) (wide lands : List ℕ) → AllApart flat → AllInside flat → PadsMatch flat
+    → AllPadded flat → length lands ≡ length flat.items → AreLanded flat.items wide lands → PadsAgree flat.items lands
+    → NoneLoose flat.items lands → MatchesSchematic flat
+matches flat wide lands apart inside pads padded long landed agree loose = record {
+  padded = padded;
+  known = λ i k a at_a is. let (pin, at_pin, _) = pads i k a at_a is in (pin, at_pin);
+  same = same;
+  none_loose = none_loose;
+}
+  where
+    keep : (touch : ℕ → ℕ → Bool) → IsContact flat.items touch → (net i j : ℕ) → touch i j ≡ true
+        → OnNet flat.items net i → OnNet flat.items net j
+    keep touch contact net i j met (a, at_a, is) =
+        let (c, d, at_c, at_d, _) = contact.only i j met in
+        (d, at_d, sym (touching flat touch apart inside contact i j a d at_a at_d met) ∙ is)
+    pin_net : (i k : ℕ) (a : copper-Item) (p : copper-Pin) → At flat.items i a → a.pin ≡ suc k → At flat.pins k p
+        → p.net ≡ a.net
+    pin_net i k a p at_a is at_p =
+        let (q, at_q, net) = pads i k a at_a is in
+        ap (λ it. it.net) (one_entry flat.pins k p q at_p at_q) ∙ net
+    same : (touch : ℕ → ℕ → Bool) → IsContact flat.items touch
+        → (i j k l : ℕ) (a b : copper-Item) (p q : copper-Pin)
+        → At flat.items i a → At flat.items j b → a.pin ≡ suc k → b.pin ≡ suc l
+        → At flat.pins k p → At flat.pins l q
+        → Reaches touch i j ↔ (p.net ≡ q.net)
+    same touch contact i j k l a b p q at_a at_b a_is b_is at_p at_q =
+        let p_net = pin_net i k a p at_a a_is at_p in
+        let q_net = pin_net j l b q at_b b_is at_q in
+        ( (λ route.
+            let (d, at_d, is) = keeps (OnNet flat.items a.net) (keep touch contact a.net) i j route (a, at_a, refl) in
+            p_net ∙ sym is ∙ ap (λ it. it.net) (one_entry flat.items j d b at_d at_b) ∙ sym q_net),
+          (λ nets.
+            let (u, at_u) = leads flat.items lands long i a at_a in
+            let (v, at_v) = leads flat.items lands long j b at_b in
+            let met = agree i j u v a b at_a at_b (omega a_is) (omega b_is) (sym p_net ∙ nets ∙ q_net) at_u at_v in
+            join i u j (lands_there flat.items wide touch contact i u a at_a (landed i u a at_u at_a)).0
+              (subst (λ n. Reaches touch n j) (sym met)
+                (lands_there flat.items wide touch contact j v b at_b (landed j v b at_v at_b)).1)) )
+    none_loose : (touch : ℕ → ℕ → Bool) → IsContact flat.items touch
+        → (i : ℕ) (a : copper-Item) → At flat.items i a
+        → (j : ℕ) × (b : copper-Item) × At flat.items j b × (b.pin ≢ 0) × Reaches touch i j
+    none_loose touch contact i a at_a =
+        let (to, at_to) = leads flat.items lands long i a at_a in
+        let (j, b, at_b, is_pad, at_j) = loose i to at_to in
+        (j, b, at_b, is_pad, join i to j
+          (lands_there flat.items wide touch contact i to a at_a (landed i to a at_to at_a)).0
+          (lands_there flat.items wide touch contact j to b at_b (landed j to b at_j at_b)).1)
+
+-- ## Current
+
+-- The width that a net's copper needs, if it has a limit, and what copper of that width carries.
+width_holds : (limits wide : List ℕ) → AreWidths limits wide → (net : ℕ) → 0 < limit_at limits net
+    → (0 < limit_at wide net)
+      × ((real : ℕ) → limit_at wide net ≤ real → Carries (limit_at limits net) (real * thickness))
+width_holds limits wide (long, widths) net more =
+    let (width, at_width, cases) = widths net (limit_at limits net) (positive_entry limits net more) in
+    let is : limit_at wide net ≡ width = limit_entry wide net width at_width in
+    elim cases [
+      inl (zero_limit, _) ↦ absurd omega
+    | inr (some_width, carries) ↦ (omega, λ real enough. carries real omega)
+    ]
+
+pub sized : (flat : copper-Flat) (limits wide lands : List ℕ)
+    → AllInside flat → AreLimits flat limits → AreWidths limits wide → AllLimited limits flat → AllWide wide flat
+    → length lands ≡ length flat.items → AreLanded flat.items wide lands → PadsAgree flat.items lands
+    → SizedForFuses flat
+sized flat limits wide lands inside (as_long, sound) widths limited broad long landed agree = record {
+  limit = λ net. limit_at limits net;
+  bounded = bounded;
+  fused = limited;
+  wide = all_wide;
+  joined = joined;
+  least = λ i a at_a no_pad. (broad i a at_a no_pad).0;
+}
+  where
+    bounded : (i : ℕ) (a : copper-Item) → At flat.items i a → Bounded flat a.net (limit_at limits a.net)
+    bounded i a at_a =
+        let (kind, at_kind, _) = inside i a at_a in
+        let (limit, at_limit) = entry limits a.net (omega (before_end flat.nets a.net kind at_kind, as_long)) in
+        subst (λ n. Bounded flat a.net n) (sym (limit_entry limits a.net limit at_limit)) (sound a.net limit at_limit)
+    all_wide : (i : ℕ) (a : copper-Item) → At flat.items i a → a.pin ≡ 0 → 0 < limit_at limits a.net
+        → Carries (limit_at limits a.net) (narrow a.inner * thickness) × OneFace a
+    all_wide i a at_a no_pad more =
+        let (some_width, carries) = width_holds limits wide widths a.net more in
+        let (_, enough, face) = broad i a at_a no_pad in
+        (carries (narrow a.inner) enough, elim face [ inl free ↦ absurd omega | inr one ↦ one ])
+    keep : (net i j : ℕ) → JoinedAt flat.items wide i j → OnNet flat.items net i → OnNet flat.items net j
+    keep net i j (c, d, at_c, at_d, (same, _, _)) (a, at_a, is) =
+        (d, at_d, sym same ∙ ap (λ it. it.net) (one_entry flat.items i c a at_c at_a) ∙ is)
+    joined : (i j : ℕ) (a b : copper-Item) → 0 < limit_at limits a.net → At flat.items i a → At flat.items j b
+        → a.pin ≢ 0 → b.pin ≢ 0 → a.net ≡ b.net
+        → (u : ℕ) × (v : ℕ) × TakesFrom flat.items (limit_at limits a.net) i u
+          × Route (PassesOn flat.items (limit_at limits a.net)) u v × TakesFrom flat.items (limit_at limits a.net) j v
+    joined i j a b more at_a at_b a_pad b_pad same =
+        let (to, at_to) = leads flat.items lands long i a at_a in
+        let (end, at_end) = leads flat.items lands long j b at_b in
+        let met : to ≡ end = agree i j to end a b at_a at_b a_pad b_pad same at_to at_end in
+        let (some_width, carries) = width_holds limits wide widths a.net more in
+        let same_wide : limit_at wide a.net ≡ limit_at wide b.net = ap (λ n. limit_at wide n) same in
+        let (u, tap, from) = fused_pad i to a a_pad some_width (landed i to a at_to at_a) in
+        let (v, other, onward) = fused_pad j end b b_pad (omega (some_width, same_wide)) (landed j end b at_end at_b) in
+        let (c, at_c, (a_net, _, _, _)) = tap in
+        ( u, v, takes carries i u a at_a tap
+        , map_while (OnNet flat.items a.net) (keep a.net) (passes carries some_width) u v (c, at_c, sym a_net)
+            (join u to v from (subst (λ n. Route (JoinedAt flat.items wide) n v) (sym met)
+              (back (swap_joined flat.items wide) v end onward)))
+        , takes carries j v b at_b (subst (λ n. TapAt flat.items n b v) (sym same_wide) other) )
+      where
+        fused_pad : (i to : ℕ) (a : copper-Item) → a.pin ≢ 0 → 0 < limit_at wide a.net → Lands flat.items wide i a to
+            → (u : ℕ) × TapAt flat.items (limit_at wide a.net) a u × Route (JoinedAt flat.items wide) u to
+        fused_pad i to a pad wider (inl (inl no_pad, _)) = absurd (pad no_pad)
+        fused_pad i to a pad wider (inl (inr free, _)) = absurd omega
+        fused_pad i to a pad wider (inr found) = found
+        takes : ((real : ℕ) → limit_at wide a.net ≤ real → Carries (limit_at limits a.net) (real * thickness))
+            → (i u : ℕ) (c : copper-Item) → At flat.items i c → TapAt flat.items (limit_at wide a.net) c u
+            → TakesFrom flat.items (limit_at limits a.net) i u
+        takes carries i u c at_c (d, at_d, (_, over, no_pad, how)) =
+            (c, d, at_c, at_d, no_pad, over, elim how [ inl in_it ↦ inl in_it | inr enough ↦ inr (carries (stretch c d) enough) ])
+        passes : ((real : ℕ) → limit_at wide a.net ≤ real → Carries (limit_at limits a.net) (real * thickness))
+            → 0 < limit_at wide a.net → (i j : ℕ) → OnNet flat.items a.net i → JoinedAt flat.items wide i j
+            → PassesOn flat.items (limit_at limits a.net) i j
+        passes carries some_width i j (e, at_e, is) (c, d, at_c, at_d, (_, over, joint)) =
+            let on : c.net ≡ a.net = ap (λ it. it.net) (one_entry flat.items i c e at_c at_e) ∙ is in
+            let here_wide : limit_at wide c.net ≡ limit_at wide a.net = ap (λ n. limit_at wide n) on in
+            elim joint [
+              inl free ↦ absurd omega
+            | inr (x, y, enough) ↦ (c, d, at_c, at_d, x, y, over, carries (stretch c d) omega)
+            ]

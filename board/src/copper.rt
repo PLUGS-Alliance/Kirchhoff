@@ -1,0 +1,145 @@
+//! What a board is, as plain numbers.
+
+use crate::class::Kind;
+
+/// A box in nanometres, its sides included. A box that is inside out, or larger than a metre, can't exist.
+#[derive(Clone, Copy)]
+pub struct Rect {
+    pub x0: u32,
+    pub y0: u32,
+    pub x1: u32,
+    pub y1: u32,
+    ghost ordered: { x0 ≤ x1 × y0 ≤ y1 },
+    ghost small: { x1 ≤ 1000000000 × y1 ≤ 1000000000 },
+}
+
+impl Rect {
+    pub fn new(x0: u32, y0: u32, x1: u32, y1: u32) -> Option<Rect>
+    {
+        if x0 <= x1 && y0 <= y1 && x1 <= 1000000000 && y1 <= 1000000000 {
+            return Some(Rect { x0, y0, x1, y1 });
+        }
+        None
+    }
+}
+
+/// A box whose sides are at 45 degrees. The point x, y is at x + y along one axis and at x - y + 10^9 along the other.
+#[derive(Clone, Copy)]
+pub struct Slant {
+    pub p0: u32,
+    pub p1: u32,
+    pub q0: u32,
+    pub q1: u32,
+    ghost ordered: { p0 ≤ p1 × q0 ≤ q1 },
+    ghost small: { p1 ≤ 2000000000 × q1 ≤ 2000000000 },
+}
+
+impl Slant {
+    pub fn new(p0: u32, p1: u32, q0: u32, q1: u32) -> Option<Slant>
+    {
+        if p0 <= p1 && q0 <= q1 && p1 <= 2000000000 && q1 <= 2000000000 {
+            return Some(Slant { p0, p1, q0, q1 });
+        }
+        None
+    }
+}
+
+/// One piece of copper. Every point of it is within `radius` of a point that is in both `core` and `slant`, and it
+/// covers `inner`.
+///
+/// For a plate, `core` and `inner` are the plate and `radius` is 0. For a round pad, `core` is its centre. For a
+/// straight track, `core` is the line down its middle. `slant` matters for a track at 45 degrees, whose middle line is
+/// where the two boxes meet. So for all of these, the shape is exact.
+#[derive(Clone, Copy)]
+pub struct Item {
+    /// The net that it is labelled with.
+    pub net: usize,
+    /// 0 for a track, a plate or a via. A pad has the number of its pin in `pins`, plus one.
+    pub pin: usize,
+    pub front: bool,
+    pub back: bool,
+    pub core: Rect,
+    pub slant: Slant,
+    pub radius: u32,
+    pub inner: Rect,
+}
+
+/// A pin of the schematic, and the net that the schematic puts it on.
+#[derive(Clone, Copy)]
+pub struct Pin {
+    pub net: usize,
+}
+
+/// A fuse between two nets.
+#[derive(Clone, Copy)]
+pub struct Fuse {
+    pub a: usize,
+    pub b: usize,
+    pub milliamps: u32,
+}
+
+/// Two nets that a part other than a fuse can join for a current, such as a relay's contact or a load.
+#[derive(Clone, Copy)]
+pub struct Link {
+    pub a: usize,
+    pub b: usize,
+}
+
+#[derive(Drop)]
+pub struct Flat {
+    /// The board reaches from 0, 0 to here.
+    pub width: u32,
+    pub height: u32,
+    /// What each net is.
+    pub nets: Vec<Kind>,
+    pub pins: Vec<Pin>,
+    pub fuses: Vec<Fuse>,
+    pub links: Vec<Link>,
+    /// The nets where the mains comes in, and the nets where it goes back, such as neutral and earth.
+    pub sources: Vec<usize>,
+    pub returns: Vec<usize>,
+    pub items: Vec<Item>,
+}
+
+/// Why a board was refused. The numbers are places in `Flat`'s lists.
+#[derive(Clone, Copy)]
+pub enum Fault {
+    /// Two items on different nets are too close.
+    TooClose(usize, usize),
+    /// An item is too near the board's edge, or off the board.
+    NearEdge(usize),
+    /// An item names a net that isn't there.
+    NoNet(usize),
+    /// A pad names a pin that isn't there, or is on another net than its pin.
+    WrongNet(usize),
+    /// A pin has no pad.
+    NoPad(usize),
+    /// Two pads of one net aren't joined by copper that is good enough for that net.
+    Open(usize, usize),
+    /// An item is joined to no pad.
+    Loose(usize),
+    /// An item is too narrow for the fuse that protects its net.
+    Thin(usize),
+    /// A via is on a net that a fuse feeds. How much its thin wall carries isn't covered.
+    Via(usize),
+    /// A pad on a net that a fuse feeds takes its current from no plate or track.
+    Bare(usize),
+    /// An item is on a live or neutral net that no fuse feeds.
+    NoFuse(usize),
+    /// The mains can get to this net without going through a fuse.
+    Unfused(usize),
+    /// The fuses that feed this net add up to more than the copper table covers.
+    BigFuse(usize),
+    /// There is live copper, and nothing says where the mains comes in.
+    NoSource,
+}
+
+/// Whether two boxes share a face of the board.
+pub fn same_face(a: &Item, b: &Item) -> bool
+    ensures { result ≡ true ↔ specs.SameFace a.now b.now }
+{
+    if a.front && b.front {
+        return true;
+    }
+    a.back && b.back
+}

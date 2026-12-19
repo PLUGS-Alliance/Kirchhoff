@@ -1,0 +1,42 @@
+-- The copper table: each row is worked out with whole numbers of about 2,300 digits, and holds for less current and more copper.
+
+from Prim.Native.Nat use ℕ, ◌*◌, ◌^◌, ◌≤◌
+from Rattle.board.specs use Carries
+from native.Nat use le_refl, le_trans, mul-le-mul, pow-le-pow_left
+
+-- Less current, and more copper.
+scaled : (K C p q m M s a : ℕ) → m ≤ M → s ≤ a → M ^ p * K ≤ C * s ^ q → m ^ p * K ≤ C * a ^ q
+scaled K C p q m M s a less more row =
+    le_trans (mul-le-mul (pow-le-pow_left less p) (le_refl K))
+      (le_trans row (mul-le-mul (le_refl C) (pow-le-pow_left more q)))
+
+pub easier : (m M s a : ℕ) → m ≤ M → s ≤ a → Carries M s → Carries m a
+easier m M s a less more row = scaled (645160000 ^ 145) (48 ^ 200 * 20 ^ 88) 200 145 m M s a less more row
+
+-- A row of the table: fuses of up to `most`, on 70,000 nanometres of copper that is at least `least` wide.
+row : (most least : ℕ) → Carries most (least * 70000) → (m w : ℕ) → m ≤ most → least ≤ w → Carries m (w * 70000)
+row most least this m w less more = easier m most (least * 70000) (w * 70000) less (mul-le-mul more (le_refl 70000)) this
+
+pub up_to_250 : (m w : ℕ) → m ≤ 250 → 100000 ≤ w → Carries m (w * 70000)
+up_to_250 = row 250 100000 omega
+
+pub up_to_1000 : (m w : ℕ) → m ≤ 1000 → 150000 ≤ w → Carries m (w * 70000)
+up_to_1000 = row 1000 150000 omega
+
+pub up_to_2000 : (m w : ℕ) → m ≤ 2000 → 300000 ≤ w → Carries m (w * 70000)
+up_to_2000 = row 2000 300000 omega
+
+pub up_to_5000 : (m w : ℕ) → m ≤ 5000 → 1000000 ≤ w → Carries m (w * 70000)
+up_to_5000 = row 5000 1000000 omega
+
+pub up_to_10000 : (m w : ℕ) → m ≤ 10000 → 2400000 ≤ w → Carries m (w * 70000)
+up_to_10000 = row 10000 2400000 omega
+
+pub up_to_15000 : (m w : ℕ) → m ≤ 15000 → 4140000 ≤ w → Carries m (w * 70000)
+up_to_15000 = row 15000 4140000 omega
+
+pub up_to_16000 : (m w : ℕ) → m ≤ 16000 → 4520000 ≤ w → Carries m (w * 70000)
+up_to_16000 = row 16000 4520000 omega
+
+pub up_to_20000 : (m w : ℕ) → m ≤ 20000 → 6150000 ≤ w → Carries m (w * 70000)
+up_to_20000 = row 20000 6150000 omega

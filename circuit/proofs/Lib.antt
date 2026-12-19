@@ -1,0 +1,226 @@
+-- Why the code keeps its contracts.
+
+from RattleGenerated.Prelude use ThisTarget
+mod proofs {𝓁} ⦃this_target : ThisTarget⦄ where
+
+from Prim.Native.Nat use ℕ, ◌-◌, ◌<◌, ◌≤◌
+use Rattle.circuit.crate.needs {𝓁} as needs
+from Rattle.circuit.crate.proofs.Flow use add_flow, all_open, skip_flow, still_small
+from Rattle.circuit.crate.proofs.Lists use each_pushed, one_entry, order
+from Rattle.circuit.crate.proofs.Volts use bounded, high_is, in_range, low_is
+from Rattle.circuit.crate.proofs.Wiring use marked_on, no_way_across, reached_next
+from Rattle.circuit.specs use
+    AllMet, AreReached, At, Clash, OnNet, Reached, carries, high_at, least_of, low_at, most_of
+from Rattle.circuit.types use Fed, Set, Spoken, wiring-Need, wiring-Terminal
+from Rattle.core.specs.Lemmas.Unsafe.Elements use at_bound, at_set
+from native.List use length, set
+from std.Bool use Bool, false, true
+from std.List use List
+from std.Logic use inl, inr, ◌⊎◌
+from std.Option use some, some-injective
+from std.Path use ap, refl, subst, sym, ◌∙◌, ◌≡◌
+
+pub mod Flow
+pub mod Lists
+pub mod Routes
+pub mod Volts
+pub mod Wiring
+pub from Rattle.core.specs.Lemmas.Auto use with_lists as default_tactic
+
+-- ## Voltages
+
+pub volts-follows-loop-k-preserved : needs.volts-follows-loop-k-preserved-goal
+volts-follows-loop-k-preserved it =
+    let levels = it.args.levels.now in
+    let rs = it.args.resistors.now in
+    let net = it.args.net in
+    let k = it.loop-k.k in
+    let r = it.element-resistors.value in
+    let here = it.element-levels.value in
+    let at = it.element-resistors.is in
+    let step = it.k.is in
+    let high = high_at levels in
+    let low = low_at levels in
+    let high_here = high_is levels net here it.element-levels.is in
+    let low_here = low_is levels net here it.element-levels.is in
+    let (_, small_hi, small_ho, small_li, small_lo, sum_hi, sum_ho, sum_li, sum_lo) = it.loop-k.invariant in
+    let within : it.k.result ≤ length rs = omega only (it.loop-k-test.is, it.len.ensures.value, step) in
+    elim it.after-match-far.branch
+      [ inl way ↦
+          let o = way.in-Some.field-0 in
+          let there = way.element-levels-2.value in
+          let far_is = sym it.far.ensures.value ∙ way.in-Some.is in
+          let high_there = high_is levels o there way.element-levels-2.is in
+          let low_there = low_is levels o there way.element-levels-2.is in
+          let most = way.most.is ∙ way.most_open.ensures.same in
+          let least = way.least.is ∙ way.least_open.ensures.same in
+          let most_small = subst (λ z. z ≤ 1000000000000000) (sym way.most.is) way.most_open.ensures.small in
+          let least_small = subst (λ z. z ≤ 1000000000000000) (sym way.least.is) way.least_open.ensures.small in
+          ( within
+          , still_small k it.k.result it.loop-k.high_in _ way.most.result way.above.result step small_hi most_small
+              way.above.range (way.high_in-is ∙ way.high_in.is)
+          , still_small k it.k.result it.loop-k.high_out _ way.least.result way.above-in-Some.result step small_ho
+              least_small way.above-in-Some.range (way.high_out-is ∙ way.high_out.is)
+          , still_small k it.k.result it.loop-k.low_in _ way.least.result way.above-in-Some-2.result step small_li
+              least_small way.above-in-Some-2.range (way.low_in-is ∙ way.low_in.is)
+          , still_small k it.k.result it.loop-k.low_out _ way.most.result way.above-in-Some-3.result step small_lo
+              most_small way.above-in-Some-3.range (way.low_out-is ∙ way.low_out.is)
+          , add_flow most_of (λ o. high o - high net) net k it.k.result rs r o it.loop-k.high_in _ way.most.result
+              way.above.result _ at far_is step most
+              (omega only (way.above.ensures.value, high_there, high_here)) (way.high_in-is ∙ way.high_in.is) sum_hi
+          , add_flow least_of (λ o. high net - high o) net k it.k.result rs r o it.loop-k.high_out _ way.least.result
+              way.above-in-Some.result _ at far_is step least
+              (omega only (way.above-in-Some.ensures.value, high_there, high_here))
+              (way.high_out-is ∙ way.high_out.is) sum_ho
+          , add_flow least_of (λ o. low o - low net) net k it.k.result rs r o it.loop-k.low_in _ way.least.result
+              way.above-in-Some-2.result _ at far_is step least
+              (omega only (way.above-in-Some-2.ensures.value, low_there, low_here))
+              (way.low_in-is ∙ way.low_in.is) sum_li
+          , add_flow most_of (λ o. low net - low o) net k it.k.result rs r o it.loop-k.low_out _ way.most.result
+              way.above-in-Some-3.result _ at far_is step most
+              (omega only (way.above-in-Some-3.ensures.value, low_there, low_here))
+              (way.low_out-is ∙ way.low_out.is) sum_lo )
+      | inr way ↦
+          let far_is = sym it.far.ensures.value ∙ way.in-None.is in
+          ( within
+          , omega only (small_hi, way.high_in-is, step)
+          , omega only (small_ho, way.high_out-is, step)
+          , omega only (small_li, way.low_in-is, step)
+          , omega only (small_lo, way.low_out-is, step)
+          , skip_flow most_of (λ o. high o - high net) net k it.k.result rs r it.loop-k.high_in _ _ at far_is step
+              way.high_in-is sum_hi
+          , skip_flow least_of (λ o. high net - high o) net k it.k.result rs r it.loop-k.high_out _ _ at far_is step
+              way.high_out-is sum_ho
+          , skip_flow least_of (λ o. low o - low net) net k it.k.result rs r it.loop-k.low_in _ _ at far_is step
+              way.low_in-is sum_li
+          , skip_flow most_of (λ o. low net - low o) net k it.k.result rs r it.loop-k.low_out _ _ at far_is step
+              way.low_out-is sum_lo ) ]
+
+pub volts-check_resistors-returns-clause-joined : needs.volts-check_resistors-returns-clause-joined-goal
+volts-check_resistors-returns-clause-joined it _ k r at =
+    let (less_a, less_b, _, _) = it.loop-k.invariant k r
+        (omega only (at_bound _ k at, it.len.ensures.value, it.loop-k-test.is)) at in
+    (less_a, less_b)
+
+pub volts-check_resistors-returns-clause-real : needs.volts-check_resistors-returns-clause-real-goal
+volts-check_resistors-returns-clause-real it _ k r at =
+    let (_, _, least, most) = it.loop-k.invariant k r
+        (omega only (at_bound _ k at, it.len.ensures.value, it.loop-k-test.is)) at in
+    (least, most)
+
+pub volts-bounded-returns : needs.volts-bounded-returns-goal
+volts-bounded-returns it _ =
+    let levels = it.args.levels.now in
+    let rs = it.args.resistors.now in
+    bounded least_of most_of levels rs
+      (all_open rs (it.check_resistors.ensures.real it.in_ok-check_resistors.is))
+      (it.check_resistors.ensures.joined it.in_ok-check_resistors.is)
+      (λ n level at. it.loop-n.invariant n level
+        (omega only (at_bound _ n at, it.len-2.ensures.value, it.loop-n-test.is)) at)
+
+pub volts-in_range-returns-clause-safe : needs.volts-in_range-returns-clause-safe-goal
+volts-in_range-returns-clause-safe it _ =
+    in_range it.args.levels.now it.args.resistors.now it.args.ratings.now
+      (it.bounded.ensures.value it.in_ok-bounded.is)
+      (λ k r at. it.loop-k.invariant k r
+        (omega only (at_bound _ k at, it.len.ensures.value, it.loop-k-test.is)) at)
+
+-- ## Wiring
+
+pub wiring-mark-returns-then-not-deref-clause-only : needs.wiring-mark-returns-then-not-deref-clause-only-goal
+wiring-mark-returns-then-not-deref-clause-only it n at =
+    let old = it.args.reached.old in
+    let net = it.args.net in
+    let written : it.args.reached.new ≡ set old net true =
+        sym it.deref_mut.ensures.after ∙ it.end-value ∙ ap (λ z. set z net true) it.deref_mut.ensures.before in
+    elim (at_set old net n true (subst (λ z. At z n true) written at))
+      [ inl (here, _) ↦ inr here
+      | inr (_, before) ↦ inl before ]
+
+pub wiring-spread-loop-k-preserved : needs.wiring-spread-loop-k-preserved-goal
+wiring-spread-loop-k-preserved it =
+    let w = it.args.wiring.now in
+    let need = it.args.need in
+    let pass = it.element-value.value in
+    let sound = it.loop-k.invariant in
+    let at : At w.passes it.loop-k.k pass =
+        subst (λ z. At z it.loop-k.k pass) it.deref-pass.ensures.value it.element-value.is in
+    elim it.if-carries.branch
+      [ inl way ↦
+          let passes : carries need pass.through ≡ true = sym it.carries.ensures.value ∙ way.if-carries.is in
+          let middle : AreReached w need way.if-marked.reached = elim way.if-marked.branch
+              [ inl first ↦ subst (AreReached w need) (sym first.reached-is)
+                  (marked_on w need pass.b it.loop-k.reached first.borrow-mark.new sound
+                    (reached_next w need pass.a pass.b
+                      (sound pass.a (subst (λ z. At z pass.a true) way.deref.ensures.value
+                        (way.marked.ensures.value first.if-marked.is)))
+                      (it.loop-k.k, pass, at, passes, inl (refl, refl)))
+                    first.mark.ensures.only)
+              | inr first ↦ subst (AreReached w need) (sym first.reached-is) sound ] in
+          subst (AreReached w need) (sym way.reached-is)
+            (elim way.if-marked-then-carries.branch
+              [ inl second ↦ subst (AreReached w need) (sym second.reached-is)
+                  (marked_on w need pass.a way.if-marked.reached second.borrow-mark-then-marked.new middle
+                    (reached_next w need pass.b pass.a
+                      (middle pass.b (subst (λ z. At z pass.b true) way.deref-then-carries.ensures.value
+                        (way.marked-then-carries.ensures.value second.if-marked-then-carries.is)))
+                      (it.loop-k.k, pass, at, passes, inr (refl, refl)))
+                    second.mark-then-marked.ensures.only)
+              | inr second ↦ subst (AreReached w need) (sym second.reached-is) middle ])
+      | inr way ↦ subst (AreReached w need) (sym way.reached-is) sound ]
+
+pub wiring-reach-loop-n-preserved : needs.wiring-reach-loop-n-preserved-goal
+wiring-reach-loop-n-preserved it =
+    subst (λ list. (net : ℕ) (x : Bool) → At list net x → x ≡ false) (sym it.push.ensures.value)
+      (each_pushed (λ x. x ≡ false) it.loop-n.reached false it.loop-n.invariant refl)
+
+pub wiring-check_places-returns : needs.wiring-check_places-returns-goal
+wiring-check_places-returns it _ i net a (at, on) =
+    it.loop-i.invariant i net a (omega only (at_bound _ i at, it.len.ensures.value, it.loop-i-test.is)) (at, on)
+
+pub wiring-check_pairs-returns-clause-peace : needs.wiring-check_pairs-returns-clause-peace-goal
+wiring-check_pairs-returns-clause-peace it _ i j net a b (at_a, on_a) (at_b, on_b) clash =
+    let before : (n : ℕ) (x : wiring-Terminal) → At it.args.wiring.now.terminals n x → n < it.loop-i.i = λ n x at.
+        omega only (at_bound _ n at, it.len.ensures.value, it.loop-i-test.is) in
+    elim (order i j)
+      [ inl less ↦ absurd
+          (((it.loop-i.invariant j i net net b a (before j b at_b) less (at_b, on_b) (at_a, on_a)).0 refl).1 clash)
+      | inr (inl same) ↦ same
+      | inr (inr more) ↦ absurd
+          (((it.loop-i.invariant i j net net a b (before i a at_a) more (at_a, on_a) (at_b, on_b)).0 refl).0 clash) ]
+
+pub wiring-check_pairs-returns-clause-apart : needs.wiring-check_pairs-returns-clause-apart-goal
+wiring-check_pairs-returns-clause-apart it _ i j m n a b x y (at_a, on_a) (at_b, on_b) side at_x at_y =
+    let w = it.args.wiring.now in
+    let before : (n : ℕ) (x : wiring-Terminal) → At w.terminals n x → n < it.loop-i.i = λ n x at.
+        omega only (at_bound _ n at, it.len.ensures.value, it.loop-i-test.is) in
+    elim (order i j)
+      [ inl less ↦ sym
+          ((it.loop-i.invariant j i n m b a (before j b at_b) less (at_b, on_b) (at_a, on_a)).1 (sym side) y x at_y at_x)
+      | inr (inl same) ↦
+          let one : a ≡ b = one_entry w.terminals j a b (subst (λ z. At w.terminals z a) same at_a) at_b in
+          let net : m ≡ n = some-injective m n (sym on_a ∙ ap (λ z. z.net) one ∙ on_b) in
+          one_entry w.insulated n x y (subst (λ z. At w.insulated z x) net at_x) at_y
+      | inr (inr more) ↦
+          (it.loop-i.invariant i j m n a b (before i a at_a) more (at_a, on_a) (at_b, on_b)).1 side x y at_x at_y ]
+
+pub wiring-check_need-returns : needs.wiring-check_need-returns-goal
+wiring-check_need-returns it _ i a at =
+    it.loop-i.invariant i a (omega only (at_bound _ i at, it.len.ensures.value, it.loop-i-test.is)) at
+
+pub wiring-wired-invariant_of-result : needs.wiring-wired-invariant_of-result-goal
+wiring-wired-invariant_of-result it =
+    let w = it.args.wiring in
+    let placed = it.check_places.ensures.value it.in_ok-check_places.is in
+    let met : (need : wiring-Need) → AllMet w need = elim
+        [ Fed ↦ it.check_need.ensures.value it.in_ok-check_need.is
+        | Spoken ↦ it.check_need-2.ensures.value it.in_ok-check_need-2.is
+        | Set ↦ it.check_need-3.ensures.value it.in_ok-check_need-3.is ] in
+    record {
+      sound = record {
+        placed = placed;
+        peace = it.check_pairs.ensures.peace it.in_ok-check_pairs.is;
+        met = met;
+        insulated = no_way_across w placed (it.check_pairs.ensures.apart it.in_ok-check_pairs.is);
+      };
+    }

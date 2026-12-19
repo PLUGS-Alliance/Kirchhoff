@@ -1,0 +1,31 @@
+-- Places in lists, and lists that grow by one entry.
+
+from Prim.Native.Nat use suc, zero, ℕ, ◌<◌
+from Rattle.circuit.specs use At
+from native.List use length
+from std.List use List, [], ◌++◌, ◌∷◌
+from std.Logic use inl, inr, ◌⊎◌
+from std.Option use some, some-injective
+from std.Path use refl, subst, sym, ◌∙◌, ◌≡◌
+
+pub order : (i j : ℕ) → (i < j) ⊎ ((i ≡ j) ⊎ (j < i))
+order zero zero = inr (inl refl)
+order zero (suc j) = inl omega
+order (suc i) zero = inr (inr omega)
+order (suc i) (suc j) =
+    elim (order i j)
+      [ inl less ↦ inl (omega only less)
+      | inr (inl same) ↦ inr (inl (omega only same))
+      | inr (inr more) ↦ inr (inr (omega only more)) ]
+
+pub one_entry : {A : Type 0} (list : List A) (i : ℕ) (a b : A) → At list i a → At list i b → a ≡ b
+one_entry list i a b at_a at_b = some-injective a b (sym at_a ∙ at_b)
+
+-- What holds of each entry, and of one more, holds of each entry of the longer list.
+pub each_pushed : {A : Type 0} (Holds : A → Type 0) (list : List A) (x : A)
+    → ((n : ℕ) (y : A) → At list n y → Holds y) → Holds x
+    → (n : ℕ) (y : A) → At (list ++ [ x ]) n y → Holds y
+each_pushed Holds [] x each last zero y found = subst Holds (some-injective x y found) last
+each_pushed Holds [] x each last (suc n) y found = absurd cc
+each_pushed Holds (z ∷ list) x each last zero y found = each zero y found
+each_pushed Holds (z ∷ list) x each last (suc n) y found = each_pushed Holds list x (λ n. each (suc n)) last n y found

@@ -1,0 +1,141 @@
+# Kirchhoff
+
+Kirchhoff is a circuit board designer with no editor. An agent draws the schematic and the copper through an MCP server, and a person looks at the picture. The server takes an edit only if the checks accept it, and it writes KiCad files only for a board that passes every check. The checks are in [Rattle](https://github.com/anthropics/rattle), a research-preview language that proves code against a written specification.
+
+**Don't order a board from this.** It is a research tool and a first slice. The distances are targets for a test (`rules.json`), not a standard's figures. No qualified person has reviewed the rules or the example.
+
+## What is here
+
+| Folder | What it holds | Proved? |
+|---|---|---|
+| `board/` | Distances, copper against schematic, copper against fuse | Proved in Rattle: the code keeps `board/specs/` |
+| `circuit/` | Wiring, insulation and voltage limits of the schematic | Proved in Rattle: the code keeps `circuit/specs/` |
+| `server/` | The MCP tools, the translation to what the two crates check, the KiCad and SVG output | Tested |
+| `example/` | A switched 120 V, 15 A outlet, drawn as an agent would | Tested |
+| `tests/` | What the server has to refuse and has to accept, whether KiCad agrees, and whether Rattle refuses planted bugs | Tests |
+| `rules.json` | Where each number in the rules comes from | |
+
+Read `board/specs/` and `circuit/specs/` to know what "passes" means. That is the part a person has to agree with: a wrong specification still proves.
+
+## Units
+
+| Quantity | Unit | Why |
+|---|---|---|
+| Length | whole nanometres | KiCad's own unit. 1 mil is 25,400 nm exactly |
+| Current | milliamperes | |
+| Voltage | microvolts | An input of a metering chip can have a limit of tens of millivolts |
+| Resistance | milliohms | |
+
+The tools take millimetres, volts, amperes and ohms as exact decimals, and refuse a number with more digits than the unit holds. Nothing is rounded, and there is no floating point.
+
+## A part
+
+A part is one chip in one package, keyed by the numbers on the package. For each pin it says the name, what the pin does, the voltages it can stand from its own ground, and which side of the part's insulation it is on. It has to name its source, such as a datasheet and page. Every pin has to be mentioned, and a pin that is left open has to be left open on purpose.
+
+## What sizes the copper
+
+For each net with copper, the board has to show an area of the schematic round it that only fuses feed. The ratings of those fuses, added up, are the most that the net carries, and its tracks, its plates and their joints have to be wide enough for that. The server works out the area, and the proved crate checks it. So two fuses that share a neutral add up, and a load or an earth can't be left out: the server links every net that a part joins, unless it is a capacitor or a resistor of 1 kilohm or more.
+
+On such a net a via is refused, and the current has to stay on one face between two pads, because nothing here says how much a hole's wall carries.
+
+## What "proved" means here
+
+If the code in `board/` or `circuit/` says yes, the board or the circuit meets the specification, for any input and not only for those we tried. That rests on these:
+
+- **Our specification.** About 750 lines in the two `specs/` folders. A wrong one still proves.
+- **Rattle.** It is a research preview: not maintained, not audited, and for x86-64 Linux alone. Its [threat model](https://github.com/anthropics/rattle/blob/main/rattle/docs/THREAT_MODEL.md) says what it trusts. Its front end, which turns source into the form that the proofs are about, is known to get some programs wrong without a warning. No person has read its proof checker's kernel line by line.
+- **Kirchhoff's law.** We prove that only fuses feed an area of the schematic. That the copper in it then carries no more than those fuses add up to is an argument, and isn't proved.
+
+**The proofs run one way.** They say that a board which passes keeps the rules. They don't say that a board which keeps the rules passes. We built a version that refuses every board, and Rattle proved it. So whether a good board gets through is only tested, as the next part says.
+
+The server is proved to have no undefined behaviour. That it hands the checks what the agent drew, and releases only what they accept, is tested.
+
+## Misses and false alarms
+
+A miss is a bad board that passes. A false alarm is a good board that is refused. Every score here is 1, less the share of misses, less the share of false alarms, and never under 0. So a checker that refuses everything scores 0, and one that accepts everything scores 0 too.
+
+| Test | Good | Bad | Misses | False alarms | Score |
+|---|---|---|---|---|---|
+| `score.py`: two pieces of copper exactly at their limit, and 1 nm closer | 128 | 62 | 0 | 0 | 1.000 |
+| `score.py`: random pairs near their limit | 1,000 | 1,000 | 0 | 1 | 0.999 |
+| `score.py`: the example turned, mirrored and moved, and with one fault put in | 36 | 52 | 0 | 4 | 0.889 |
+| `score.py`: the example with mains plates nudged at random | 300 | 300 | 0 | 0 | 1.000 |
+| `planted.py`: harmless changes to the proved code, and bugs in it | 12 | 24 | 0 | 2 | 0.833 |
+| `kicad.py`: tracks on either side of where the server draws the line, judged by KiCad | 17 | 13 | 0 | 2 | 0.882 |
+
+The labels of `score.py` don't come from the server. It works the distances, widths and joints out by itself, and a good board that is turned stays good. They do rest on our reading of the rules. The version that refuses every board scores 0 there. No such score covers the wiring and voltage checks yet: `refusals.py` has one good schematic, and `score.py` has a few faults of that kind.
+
+These false alarms are known:
+
+- **Corners.** Where a 45 degree track ends near a plate's corner, the check can ask for 0.031 mm more than the distance. Of 300 tracks refused within 0.01 mm of where the server draws the line, 17 were refused for this.
+- **Holes.** Copper on a fused net that only a part's hole joins to its pad is refused, even where it carries nothing.
+- **KiCad's rounding.** One of its two is a corner. In the other the gap is 0.2497 mm where the rule is 0.25, so the server is right, and KiCad lets it go.
+- **Code.** Two of the harmless changes break a proof that we wrote by hand. That costs somebody a proof to mend.
+
+## What it doesn't know
+
+- The pinouts, the limits, the kinds of the nets and the stated voltages are claims. A wrong one passes.
+- A path that a part joins counts as closed, with no drop. An inductor's or a relay coil's kick isn't worked out: a net with an open drain and a coil needs a stated voltage.
+- An input draws no current. A pin that can be an input or an output counts as one that sets a level, though a processor lets go of it while it starts.
+- A hole through a plate takes copper away, and the width check doesn't see that. Nor is a pad's own size compared with its current.
+- Insulation made of two resistors in series across the barrier is refused, though a standard can allow it.
+- A supply made from a capacitor in series with the mains is refused: its copper has no fuse's current to be sized for.
+- The table has distances for one class of test board, and no altitude, pollution or coating.
+
+## Build and test
+
+You need a built copy of [Rattle](https://github.com/anthropics/rattle) in a folder beside this one, so that `../rattle/rattle` exists. We used commit `3237c149`. Its compiler needs about 32 GB of memory and took us a bit over 3 hours to build, once. `MODULE.bazel` and `.bazelrc` hold the path.
+
+```bash
+bazel build //board //circuit //server
+```
+
+A build of a crate is the verdict on it: it fails if one proof is missing. While you work, `bazel run //board:board.dev` gives the same answer about our own code in seconds, without the last checks.
+
+```bash
+python3 tests/refusals.py bazel-bin/server/server
+```
+
+```bash
+python3 tests/score.py bazel-bin/server/server
+```
+
+```bash
+bazel build //board:board.dev //circuit:circuit.dev && python3 tests/planted.py
+```
+
+```bash
+python3 tests/kicad.py bazel-bin/server/server 40
+```
+
+`tests/kicad.py` needs Docker and the image `kicad/kicad:10.0.9-full`. It has no network in the container.
+
+## Use it
+
+```bash
+python3 example/switched_load.py bazel-bin/server/server /tmp/switched-load.jsonl
+```
+
+This draws the example, and writes the picture and the KiCad files beside the log. To let an agent draw, give its host this command as an MCP server over standard input and output:
+
+```bash
+bazel-bin/server/server my-board.jsonl
+```
+
+Every accepted edit is one line of that file. Opening it again replays the lines through the same checks.
+
+## Why Kirchhoff
+
+In 1845 Gustav Kirchhoff turned 21, still a student in Königsberg. That year he wrote down the two laws that every circuit obeys: the currents into a joint add up to the currents out of it, and the voltages round a loop add up to nothing.
+
+Most people stop there. He didn't. In 1858 he showed how the heat of a chemical reaction changes with temperature, by keeping account of the heat that goes in and the heat that comes out. Then, in Heidelberg with Robert Bunsen, he held substances in a flame and read the coloured lines in its light. Each element has lines of its own, so the light names what is burning. They founded spectral analysis on that, and it showed them two elements that nobody had known: caesium in 1860 and rubidium in 1861.
+
+The same lines, seen dark in sunlight, led him to his law of thermal radiation. At a steady temperature a good absorber is a good emitter, in exact proportion. To say it cleanly he needed a body that absorbs everything, and in 1860 he gave it the name that physics still uses: a black body.
+
+One idea runs through all of it. Things balance. What flows in flows out, and what a body takes in it gives back. Kirchhoff wasn't only a circuit man. He was a bookkeeper of energy, and this project tries to work in that spirit: add up what comes in and what goes out, and don't accept a design until the books balance.
+
+Sources: [MacTutor biography](https://mathshistory.st-andrews.ac.uk/Biographies/Kirchhoff/), [Gustav Kirchhoff on Wikipedia](https://en.wikipedia.org/wiki/Gustav_Kirchhoff), [German Patent and Trade Mark Office](https://www.dpma.de/english/our_office/publications/milestones/greatinventors/gustavrobertkirchhoff/index.html). MacTutor dates the term "black body" to 1862. It is in his paper of 1860, and Newton had used the plain words in 1704.
+
+## Licence
+
+[Apache 2.0](LICENSE). Copyright 2026 PLUGS Alliance Canada. The code was written by Claude, an AI model, for PLUGS Alliance Canada. KiCad's file format comes from its public documentation, and no KiCad code is in here.

@@ -1,0 +1,369 @@
+//! Connection: the copper joins exactly the pads that the schematic joins, and is wide enough for its fuse.
+
+use crate::class::{Kind, LEAST_JOINT, LEAST_WIDTH};
+use crate::copper::{same_face, Fault, Flat, Item, Rect};
+use crate::current::{limit_of, limits, width_for};
+use crate::space::Draft;
+use std::vec::Vec;
+
+fn least(a: u32, b: u32) -> u32
+    ensures { result ≡ min a b }
+{
+    if a < b { a } else { b }
+}
+
+fn most(a: u32, b: u32) -> u32
+    ensures { result ≡ max a b }
+{
+    if a < b { b } else { a }
+}
+
+/// How long a stretch two spans share, or 0.
+fn shared(a0: u32, a1: u32, b0: u32, b1: u32) -> u32
+    ensures { result ≡ specs.shared a0 a1 b0 b1 }
+{
+    let from = most(a0, b0);
+    let to = least(a1, b1);
+    if from < to {
+        return to - from;
+    }
+    0
+}
+
+/// Whether a whole item lies within a box.
+fn within(a: &Item, b: &Rect) -> bool
+    ensures { result ≡ true → specs.Within a.now b.now }
+{
+    if b.x0 > a.core.x0 || b.y0 > a.core.y0 || a.core.x1 > b.x1 || a.core.y1 > b.y1 {
+        return false;
+    }
+    a.radius <= a.core.x0 - b.x0 && a.radius <= a.core.y0 - b.y0 && a.radius <= b.x1 - a.core.x1
+        && a.radius <= b.y1 - a.core.y1
+}
+
+/// The longer side of what two items of one net surely share on one face, or `None` if they don't share enough to count.
+fn stretch(a: &Item, b: &Item) -> Option<u32>
+    ensures same { (long : ℕ) → result ≡ Some long → (a.now.net ≡ b.now.net) × specs.Overlap a.now b.now }
+    ensures long { (long : ℕ) → result ≡ Some long → long ≡ specs.stretch a.now b.now }
+{
+    if a.net != b.net || !same_face(a, b) {
+        return None;
+    }
+    let across = shared(a.inner.x0, a.inner.x1, b.inner.x0, b.inner.x1);
+    let along = shared(a.inner.y0, a.inner.y1, b.inner.y0, b.inner.y1);
+    if across < LEAST_JOINT || along < LEAST_JOINT {
+        return None;
+    }
+    Some(most(across, along))
+}
+
+/// Whether two items of one net are joined by copper at least `wide` across. With `wide` at 0 they only have to overlap.
+/// Otherwise neither may be a pad: `taps` says where a pad takes its current from.
+fn joined(a: &Item, b: &Item, wide: u32) -> bool
+    ensures { result ≡ true → specs.Joined wide a.now b.now }
+{
+    match stretch(a, b) {
+        Some(long) => wide == 0 || (a.pin == 0 && b.pin == 0 && wide <= long),
+        None => false,
+    }
+}
+
+/// Whether a pad can take the current of a net that needs `wide` from this plate or track.
+fn taps(a: &Item, b: &Item, wide: u32) -> bool
+    ensures { result ≡ true → specs.Taps wide a.now b.now }
+{
+    match stretch(a, b) {
+        Some(long) => b.pin == 0 && (wide <= long || within(a, &b.inner)),
+        None => false,
+    }
+}
+
+/// The first plate or track that a pad can take its net's current from.
+fn tap(items: &[Item], a: &Item, wide: u32) -> Option<usize>
+    ensures { (j : ℕ) → result ≡ Some j → specs.TapAt items.now wide a.now j }
+{
+    let mut j = 0;
+    while j < items.len() {
+        if taps(a, &items[j], wide) {
+            return Some(j);
+        }
+        j += 1;
+    }
+    None
+}
+
+/// The width that each net's copper needs, or 0 for a net that no fuse feeds.
+fn widths(limits: &[u32]) -> Result<Vec<u32>, Fault>
+    ensures { (wide : List ℕ) → result ≡ Ok wide → specs.AreWidths limits.now wide }
+{
+    let mut wide: Vec<u32> = Vec::new();
+    let mut n = 0;
+    while n < limits.len() {
+        let limit = limits[n];
+        if limit == 0 {
+            wide.push(0);
+        } else {
+            match width_for(limit) {
+                Some(width) => wide.push(width),
+                None => return Err(Fault::BigFuse(n)),
+            }
+        }
+        n += 1;
+    }
+    Ok(wide)
+}
+
+/// For each item, the first item found that joined copper leads to from it.
+fn leaders(items: &[Item], wide: &[u32]) -> Vec<usize>
+    ensures long { length result ≡ length items.now }
+    ensures sound { specs.AreLed items.now wide.now result }
+{
+    let mut lead: Vec<usize> = Vec::new();
+    let mut n = 0;
+    while n < items.len() {
+        lead.push(n);
+        n += 1;
+    }
+    let mut round = 0;
+    while round < items.len() {
+        if !follow(items, wide, &mut lead) {
+            return lead;
+        }
+        round += 1;
+    }
+    lead
+}
+
+fn follow(items: &[Item], wide: &[u32], lead: &mut Vec<usize>) -> bool
+    requires long { length lead.old ≡ length items.now }
+    requires sound { specs.AreLed items.now wide.now lead.old }
+    ensures long { length lead.new ≡ length items.now }
+    ensures sound { specs.AreLed items.now wide.now lead.new }
+{
+    let mut changed = false;
+    let mut i = 0;
+    while i < items.len() {
+        let mut j = 0;
+        while j < items.len() {
+            let to = lead[j];
+            if to < lead[i] {
+                if joined(&items[i], &items[j], limit_of(wide, items[i].net)) {
+                    lead[i] = to;
+                    changed = true;
+                }
+            }
+            j += 1;
+        }
+        i += 1;
+    }
+    changed
+}
+
+/// Where each item leads, once each pad on a net with a fuse starts from the copper that it takes its current from.
+fn landings(items: &[Item], wide: &[u32], lead: &[usize]) -> Result<Vec<usize>, Fault>
+    requires long { length lead.now ≡ length items.now }
+    requires sound { specs.AreLed items.now wide.now lead.now }
+    ensures long { (lands : List ℕ) → result ≡ Ok lands → length lands ≡ length items.now }
+    ensures sound { (lands : List ℕ) → result ≡ Ok lands → specs.AreLanded items.now wide.now lands }
+{
+    let mut lands: Vec<usize> = Vec::new();
+    let mut i = 0;
+    while i < items.len() {
+        let item = &items[i];
+        let wide = limit_of(wide, item.net);
+        if item.pin == 0 || wide == 0 {
+            lands.push(lead[i]);
+        } else {
+            let from = match tap(items, item, wide) {
+                Some(from) => from,
+                None => return Err(Fault::Bare(i)),
+            };
+            if lead.len() <= from {
+                return Err(Fault::Bare(i));
+            }
+            lands.push(lead[from]);
+        }
+        i += 1;
+    }
+    Ok(lands)
+}
+
+/// Every pad is on its pin's net, and every pin has a pad.
+fn check_pins(flat: &Flat) -> Result<(), Fault>
+    ensures { result ≡ Ok tt → specs.PadsMatch flat.now × specs.AllPadded flat.now }
+{
+    let mut i = 0;
+    while i < flat.items.len() {
+        let item = &flat.items[i];
+        if item.pin != 0 {
+            let k = item.pin - 1;
+            if flat.pins.len() <= k {
+                return Err(Fault::WrongNet(i));
+            }
+            if flat.pins[k].net != item.net {
+                return Err(Fault::WrongNet(i));
+            }
+        }
+        i += 1;
+    }
+    let mut k = 0;
+    while k < flat.pins.len() {
+        if !has_pad(&flat.items, k) {
+            return Err(Fault::NoPad(k));
+        }
+        k += 1;
+    }
+    Ok(())
+}
+
+fn has_pad(items: &[Item], k: usize) -> bool
+    ensures { result ≡ true → specs.HasPad items.now k }
+{
+    let mut i = 0;
+    while i < items.len() {
+        if items[i].pin != 0 {
+            if items[i].pin - 1 == k {
+                return true;
+            }
+        }
+        i += 1;
+    }
+    false
+}
+
+/// Whether a net of this kind has to have a fuse.
+fn needs_fuse(kind: Kind) -> bool
+    ensures { result ≡ specs.needs_fuse kind }
+{
+    match kind {
+        Kind::Live => true,
+        Kind::Rectified => true,
+        Kind::Divided => false,
+        Kind::Neutral => true,
+        Kind::Hot => false,
+        Kind::Earth => false,
+        Kind::Low => false,
+        Kind::Contact => false,
+    }
+}
+
+/// The narrower side of a box.
+fn narrow(a: &Rect) -> u32
+    ensures { result ≡ specs.narrow a.now }
+{
+    least(a.x1 - a.x0, a.y1 - a.y0)
+}
+
+/// Every live or neutral net with copper has a fuse, and every track and plate is as wide as its net needs.
+fn check_sizes(flat: &Flat, limits: &[u32], wide: &[u32]) -> Result<(), Fault>
+    ensures fused { result ≡ Ok tt → specs.AllLimited limits.now flat.now }
+    ensures sized { result ≡ Ok tt → specs.AllWide wide.now flat.now }
+{
+    let mut i = 0;
+    while i < flat.items.len() {
+        let item = &flat.items[i];
+        if flat.nets.len() <= item.net {
+            return Err(Fault::NoNet(i));
+        }
+        if needs_fuse(flat.nets[item.net]) {
+            if flat.sources.len() == 0 {
+                return Err(Fault::NoSource);
+            }
+            if limit_of(limits, item.net) == 0 {
+                return Err(Fault::NoFuse(i));
+            }
+        }
+        if item.pin == 0 {
+            let needs = limit_of(wide, item.net);
+            let has = narrow(&item.inner);
+            if needs != 0 && item.front && item.back {
+                return Err(Fault::Via(i));
+            }
+            if has < LEAST_WIDTH || has < needs {
+                return Err(Fault::Thin(i));
+            }
+        }
+        i += 1;
+    }
+    Ok(())
+}
+
+/// Any two pads on one net lead to the same item.
+fn check_pads(items: &[Item], lead: &[usize]) -> Result<(), Fault>
+    requires long { length lead.now ≡ length items.now }
+    ensures { result ≡ Ok tt → specs.PadsAgree items.now lead.now }
+{
+    let mut i = 0;
+    while i < items.len() {
+        if items[i].pin != 0 {
+            let mut j = 0;
+            while j < i {
+                if items[j].pin != 0 && items[j].net == items[i].net && lead[i] != lead[j] {
+                    return Err(Fault::Open(i, j));
+                }
+                j += 1;
+            }
+        }
+        i += 1;
+    }
+    Ok(())
+}
+
+/// Each item leads where some pad leads.
+fn check_loose(items: &[Item], lead: &[usize]) -> Result<(), Fault>
+    requires long { length lead.now ≡ length items.now }
+    ensures { result ≡ Ok tt → specs.NoneLoose items.now lead.now }
+{
+    let mut i = 0;
+    while i < items.len() {
+        if !leads_to_pad(items, lead, lead[i]) {
+            return Err(Fault::Loose(i));
+        }
+        i += 1;
+    }
+    Ok(())
+}
+
+fn leads_to_pad(items: &[Item], lead: &[usize], to: usize) -> bool
+    requires long { length lead.now ≡ length items.now }
+    ensures { result ≡ true → specs.PadLeads items.now lead.now to }
+{
+    let mut j = 0;
+    while j < items.len() {
+        if items[j].pin != 0 && lead[j] == to {
+            return true;
+        }
+        j += 1;
+    }
+    false
+}
+
+/// A board that meets every rule of the class. There is no other way to make one.
+#[derive(Drop)]
+pub struct Released {
+    flat: Flat,
+    ghost apart: { specs.AllApart flat },
+    ghost inside: { specs.AllInside flat },
+    ghost netlist: { specs.MatchesSchematic flat },
+    ghost current: { specs.SizedForFuses flat },
+}
+
+impl Released {
+    pub fn flat(&self) -> &Flat {
+        &self.flat
+    }
+}
+
+/// Releases a draft if it meets every rule of the class, and refuses it with the first fault otherwise.
+pub fn release(draft: Draft) -> Result<Released, Fault> {
+    let flat = draft.into_flat();
+    check_pins(&flat)?;
+    let limits = limits(&flat)?;
+    let wide = widths(&limits)?;
+    check_sizes(&flat, &limits, &wide)?;
+    let lead = leaders(&flat.items, &wide);
+    let lands = landings(&flat.items, &wide, &lead)?;
+    check_pads(&flat.items, &lands)?;
+    check_loose(&flat.items, &lands)?;
+    Ok(Released { flat })
+}

@@ -1,0 +1,14 @@
+//! The circuit's checks. Each one is proved to mean what `specs` says.
+//!
+//! `wiring` looks at what each pin does: two outputs don't fight, every input is set, every supply pin is fed, and
+//! nothing but an insulated part stands between the mains and the low-voltage side. `volts` bounds the voltage of
+//! each net between resistors, by Kirchhoff's law, and compares it with what the pins can take.
+
+#![targets("x86_64-linux")]
+#![total]
+
+mod volts;
+mod wiring;
+
+pub use volts::{in_range, Level, Rating, Resistor, Strain};
+pub use wiring::{wired, Flaw, Pass, Role, Terminal, Through, Wired, Wiring};

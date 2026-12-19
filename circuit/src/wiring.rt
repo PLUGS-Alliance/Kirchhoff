@@ -1,0 +1,463 @@
+//! Wiring: what each pin does, and what its net has to do for it.
+
+use std::vec::Vec;
+
+/// What a pin does.
+#[derive(Clone, Copy)]
+pub enum Role {
+    /// Reads a level, which something on its net has to set. A resistor can do that.
+    Input,
+    /// An input that has to be spoken to, such as a serial line that starts each reply. A resistor can't do that.
+    Asked,
+    /// An input that its own part pulls to a level, so it may be left open.
+    Pulled,
+    /// Drives its net high and low.
+    Output,
+    /// Input or output, as the program decides.
+    Both,
+    /// Drives its net, or lets go of it.
+    TriState,
+    /// Drives its net one way only, such as an open drain or the transistor of an optocoupler.
+    Pulls,
+    /// Takes its supply from its net.
+    PowerIn,
+    /// Supplies its net.
+    PowerOut,
+    /// The return of a supply, such as its ground or the neutral. It feeds the grounds on its net, and two may meet.
+    Return,
+    /// Does nothing by itself, such as the end of a resistor.
+    Passive,
+    /// Isn't joined to anything inside the part.
+    Unused,
+}
+
+/// What a pin asks of its net.
+#[derive(Clone, Copy)]
+pub enum Need {
+    Set,
+    Spoken,
+    Fed,
+}
+
+/// One pin of one part.
+#[derive(Clone, Copy)]
+pub struct Terminal {
+    /// The place of its net, or `None` for a pin that is left open on purpose.
+    pub net: Option<usize>,
+    pub role: Role,
+    /// The side of its part that it is on. Pins on two sides are insulated from each other inside the part.
+    /// Each side of each part has a number of its own.
+    pub side: usize,
+}
+
+/// What a part passes on between two of its pins.
+#[derive(Clone, Copy)]
+pub enum Through {
+    /// A supply, and so a signal and a level too. A fuse does this, or a closed contact.
+    Supply,
+    /// A signal and a level, such as through a series resistor.
+    Signal,
+    /// A level alone, such as through a pull-up.
+    Weak,
+}
+
+/// Two nets that a part joins.
+#[derive(Clone, Copy)]
+pub struct Pass {
+    pub a: usize,
+    pub b: usize,
+    pub through: Through,
+}
+
+#[derive(Drop)]
+pub struct Wiring {
+    /// For each net, whether it is on the side that is insulated from the mains.
+    pub insulated: Vec<bool>,
+    pub terminals: Vec<Terminal>,
+    pub passes: Vec<Pass>,
+}
+
+/// Why a wiring was refused. The numbers are places in `terminals`.
+#[derive(Clone, Copy)]
+pub enum Flaw {
+    /// A pin names a net that isn't there.
+    NoNet(usize),
+    /// Two pins drive one net against each other, or one of them shorts the other.
+    Fight(usize, usize),
+    /// A pin that isn't joined to anything inside its part is on a net.
+    Idle(usize),
+    /// A pin is the only one on its net.
+    Alone(usize),
+    /// An input that nothing sets.
+    Unset(usize),
+    /// An input that nothing speaks to.
+    Unasked(usize),
+    /// A supply pin that nothing feeds.
+    Unfed(usize),
+    /// One side of a part joins the mains to the insulated side.
+    Bridged(usize, usize),
+}
+
+/// Whether a pin always drives its net, so that two of them would fight.
+fn pushes(role: Role) -> bool
+    ensures { result ≡ specs.pushes role }
+{
+    match role {
+        Role::Input => false,
+        Role::Asked => false,
+        Role::Pulled => false,
+        Role::Output => true,
+        Role::Both => false,
+        Role::TriState => false,
+        Role::Pulls => false,
+        Role::PowerIn => false,
+        Role::PowerOut => true,
+        Role::Return => false,
+        Role::Passive => false,
+        Role::Unused => false,
+    }
+}
+
+/// Whether a pin asks this of its net. One that has to be spoken to also needs a level while nobody speaks.
+fn asks(role: Role, need: Need) -> bool
+    ensures { result ≡ specs.asks role need }
+{
+    match role {
+        Role::Input => match need {
+            Need::Set => true,
+            Need::Spoken => false,
+            Need::Fed => false,
+        },
+        Role::Asked => match need {
+            Need::Set => true,
+            Need::Spoken => true,
+            Need::Fed => false,
+        },
+        Role::PowerIn => match need {
+            Need::Set => false,
+            Need::Spoken => false,
+            Need::Fed => true,
+        },
+        Role::Pulled => false,
+        Role::Output => false,
+        Role::Both => false,
+        Role::TriState => false,
+        Role::Pulls => false,
+        Role::PowerOut => false,
+        Role::Return => false,
+        Role::Passive => false,
+        Role::Unused => false,
+    }
+}
+
+/// Whether a pin gives its net a level. An open drain doesn't by itself: something else has to pull the other way.
+/// Nor does the end of a resistor or a capacitor: the level has to come from its other end. An input with a pull of
+/// its own does, for itself and for the rest of its net.
+fn sets(role: Role) -> bool
+    ensures { result ≡ specs.sets role }
+{
+    match role {
+        Role::Input => false,
+        Role::Asked => false,
+        Role::Pulled => true,
+        Role::Output => true,
+        Role::Both => true,
+        Role::TriState => true,
+        Role::Pulls => false,
+        Role::PowerIn => false,
+        Role::PowerOut => true,
+        Role::Return => true,
+        Role::Passive => false,
+        Role::Unused => false,
+    }
+}
+
+/// Whether a pin can say something, such as a serial output.
+fn speaks(role: Role) -> bool
+    ensures { result ≡ specs.speaks role }
+{
+    match role {
+        Role::Input => false,
+        Role::Asked => false,
+        Role::Pulled => false,
+        Role::Output => true,
+        Role::Both => true,
+        Role::TriState => true,
+        Role::Pulls => true,
+        Role::PowerIn => false,
+        Role::PowerOut => false,
+        Role::Return => false,
+        Role::Passive => false,
+        Role::Unused => false,
+    }
+}
+
+/// Whether a pin supplies its net.
+fn feeds(role: Role) -> bool
+    ensures { result ≡ specs.feeds role }
+{
+    match role {
+        Role::Input => false,
+        Role::Asked => false,
+        Role::Pulled => false,
+        Role::Output => false,
+        Role::Both => false,
+        Role::TriState => false,
+        Role::Pulls => false,
+        Role::PowerIn => false,
+        Role::PowerOut => true,
+        Role::Return => true,
+        Role::Passive => false,
+        Role::Unused => false,
+    }
+}
+
+/// Whether a pin gives what another pin asks for.
+fn gives(need: Need, role: Role) -> bool
+    ensures { result ≡ specs.gives need role }
+{
+    match need {
+        Need::Set => sets(role),
+        Need::Spoken => speaks(role),
+        Need::Fed => feeds(role),
+    }
+}
+
+/// Whether a part passes it on.
+fn carries(need: Need, through: Through) -> bool
+    ensures { result ≡ specs.carries need through }
+{
+    match through {
+        Through::Supply => true,
+        Through::Signal => match need {
+            Need::Set => true,
+            Need::Spoken => true,
+            Need::Fed => false,
+        },
+        Through::Weak => match need {
+            Need::Set => true,
+            Need::Spoken => false,
+            Need::Fed => false,
+        },
+    }
+}
+
+/// Marks a net, and says whether that is news.
+fn mark(reached: &mut Vec<bool>, net: usize) -> bool
+    ensures only { (n : ℕ) → specs.At reached.new n true → specs.At reached.old n true ⊎ (n ≡ net) }
+{
+    if net < reached.len() {
+        if !reached[net] {
+            reached[net] = true;
+            return true;
+        }
+    }
+    false
+}
+
+fn marked(reached: &[bool], net: usize) -> bool
+    ensures { result ≡ true → specs.At reached.now net true }
+{
+    if net < reached.len() {
+        return reached[net];
+    }
+    false
+}
+
+fn spread(wiring: &Wiring, need: Need, reached: &mut Vec<bool>) -> bool
+    requires { specs.AreReached wiring.now need reached.old }
+    ensures sound { specs.AreReached wiring.now need reached.new }
+{
+    let mut changed = false;
+    let mut k = 0;
+    while k < wiring.passes.len() {
+        let pass = wiring.passes[k];
+        if carries(need, pass.through) {
+            if marked(reached, pass.a) {
+                changed = mark(reached, pass.b) || changed;
+            }
+            if marked(reached, pass.b) {
+                changed = mark(reached, pass.a) || changed;
+            }
+        }
+        k += 1;
+    }
+    changed
+}
+
+/// Which nets get what `need` asks for, from a pin that gives it and through the parts that pass it on.
+fn reach(wiring: &Wiring, need: Need) -> Vec<bool>
+    ensures sound { specs.AreReached wiring.now need result }
+{
+    let mut reached: Vec<bool> = Vec::new();
+    let mut n = 0;
+    while n < wiring.insulated.len() {
+        reached.push(false);
+        n += 1;
+    }
+    let mut i = 0;
+    while i < wiring.terminals.len() {
+        let terminal = wiring.terminals[i];
+        if let Some(net) = terminal.net {
+            if gives(need, terminal.role) {
+                let _ = mark(&mut reached, net);
+            }
+        }
+        i += 1;
+    }
+    let mut round = 0;
+    while round < wiring.insulated.len() {
+        if !spread(wiring, need, &mut reached) {
+            return reached;
+        }
+        round += 1;
+    }
+    reached
+}
+
+/// Whether another pin is on the net of pin `i`.
+fn company(terminals: &[Terminal], i: usize, net: usize) -> bool
+    ensures { result ≡ true → specs.Company terminals.now i net }
+{
+    let mut j = 0;
+    while j < terminals.len() {
+        if let Some(other) = terminals[j].net {
+            if other == net && j != i {
+                return true;
+            }
+        }
+        j += 1;
+    }
+    false
+}
+
+/// Every pin is on a net that is there and that has another pin, or is left open, and unused pins are open.
+fn check_places(wiring: &Wiring) -> Result<(), Flaw>
+    ensures { result ≡ Ok tt → specs.AllPlaced wiring.now }
+{
+    let mut i = 0;
+    while i < wiring.terminals.len() {
+        let terminal = wiring.terminals[i];
+        if let Some(net) = terminal.net {
+            if wiring.insulated.len() <= net {
+                return Err(Flaw::NoNet(i));
+            }
+            if let Role::Unused = terminal.role {
+                return Err(Flaw::Idle(i));
+            }
+            if !company(&wiring.terminals, i, net) {
+                return Err(Flaw::Alone(i));
+            }
+        }
+        i += 1;
+    }
+    Ok(())
+}
+
+/// Whether two pins can't share a net, taken in this order.
+fn clash(a: &Terminal, b: &Terminal) -> bool
+    ensures { (specs.Clash a.now b.now) → result ≡ true }
+{
+    if pushes(a.role) && pushes(b.role) {
+        return true;
+    }
+    match b.role {
+        Role::Return => match a.role {
+            Role::Output => true,
+            Role::PowerOut => a.side == b.side,
+            _ => false,
+        },
+        _ => false,
+    }
+}
+
+/// No two pins short each other or drive one net, and no side of a part joins the mains to the insulated side.
+fn check_pairs(wiring: &Wiring) -> Result<(), Flaw>
+    ensures peace { result ≡ Ok tt → specs.NoFight wiring.now }
+    ensures apart { result ≡ Ok tt → specs.NoBridge wiring.now }
+{
+    let nets = wiring.insulated.len();
+    let mut i = 0;
+    while i < wiring.terminals.len() {
+        let a = wiring.terminals[i];
+        if let Some(m) = a.net {
+            let mut j = 0;
+            while j < i {
+                let b = wiring.terminals[j];
+                if let Some(n) = b.net {
+                    if m == n && (clash(&a, &b) || clash(&b, &a)) {
+                        return Err(Flaw::Fight(i, j));
+                    }
+                    if a.side == b.side {
+                        if nets <= m {
+                            return Err(Flaw::NoNet(i));
+                        }
+                        if nets <= n {
+                            return Err(Flaw::NoNet(j));
+                        }
+                        if wiring.insulated[m] != wiring.insulated[n] {
+                            return Err(Flaw::Bridged(i, j));
+                        }
+                    }
+                }
+                j += 1;
+            }
+        }
+        i += 1;
+    }
+    Ok(())
+}
+
+fn unmet(need: Need, i: usize) -> Flaw {
+    match need {
+        Need::Set => Flaw::Unset(i),
+        Need::Spoken => Flaw::Unasked(i),
+        Need::Fed => Flaw::Unfed(i),
+    }
+}
+
+/// Every pin with this need is on a net that meets it.
+fn check_need(wiring: &Wiring, need: Need) -> Result<(), Flaw>
+    ensures { result ≡ Ok tt → specs.AllMet wiring.now need }
+{
+    let reached = reach(wiring, need);
+    let mut i = 0;
+    while i < wiring.terminals.len() {
+        let terminal = wiring.terminals[i];
+        if asks(terminal.role, need) {
+            match terminal.net {
+                None => return Err(unmet(need, i)),
+                Some(net) => {
+                    if !marked(&reached, net) {
+                        return Err(unmet(need, i));
+                    }
+                }
+            }
+        }
+        i += 1;
+    }
+    Ok(())
+}
+
+/// A wiring that meets every rule. There is no other way to make one.
+#[derive(Drop)]
+pub struct Wired {
+    wiring: Wiring,
+    ghost sound: { specs.IsWired wiring },
+}
+
+impl Wired {
+    pub fn wiring(&self) -> &Wiring {
+        &self.wiring
+    }
+}
+
+/// Takes a wiring if every pin gets what it needs, and refuses it with the first flaw otherwise.
+pub fn wired(wiring: Wiring) -> Result<Wired, Flaw> {
+    check_places(&wiring)?;
+    check_pairs(&wiring)?;
+    check_need(&wiring, Need::Fed)?;
+    check_need(&wiring, Need::Spoken)?;
+    check_need(&wiring, Need::Set)?;
+    Ok(Wired { wiring })
+}

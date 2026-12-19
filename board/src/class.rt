@@ -1,0 +1,190 @@
+//! The class's numbers, as code. `specs/Rules.antt` states them, and each `ensures` ties the two together.
+
+/// What a net is, for spacing and for current.
+#[derive(Clone, Copy)]
+pub enum Kind {
+    /// Joined to live, before or after a fuse or a switch.
+    Live,
+    /// Live after a rectifier.
+    Rectified,
+    /// Part-way down a chain of resistors from live.
+    Divided,
+    Neutral,
+    /// Low voltage that isn't insulated from the mains, such as a meter that stands on neutral.
+    Hot,
+    Earth,
+    /// Low voltage that is insulated from the mains.
+    Low,
+    /// A switch's unused contact, which the switch can join to live.
+    Contact,
+}
+
+/// The least distance between copper on two nets, in nanometres.
+pub fn distance(a: Kind, b: Kind) -> u32
+    ensures { result ≡ specs.distance a b }
+{
+    match a {
+        Kind::Live => from_live(b),
+        Kind::Rectified => from_rectified(b),
+        Kind::Divided => from_divided(b),
+        Kind::Neutral => from_neutral(b),
+        Kind::Hot => from_hot(b),
+        Kind::Earth => from_earth(b),
+        Kind::Low => from_low(b),
+        Kind::Contact => from_contact(b),
+    }
+}
+
+fn from_live(b: Kind) -> u32
+    ensures { result ≡ specs.from_live b }
+{
+    match b {
+        Kind::Live => 3000000,
+        Kind::Rectified => 1500000,
+        Kind::Divided => 1500000,
+        Kind::Neutral => 3000000,
+        Kind::Hot => 3000000,
+        Kind::Earth => 3000000,
+        Kind::Low => 6000000,
+        Kind::Contact => 3000000,
+    }
+}
+
+fn from_rectified(b: Kind) -> u32
+    ensures { result ≡ specs.from_rectified b }
+{
+    match b {
+        Kind::Live => 1500000,
+        Kind::Rectified => 1500000,
+        Kind::Divided => 1500000,
+        Kind::Neutral => 3000000,
+        Kind::Hot => 1500000,
+        Kind::Earth => 3000000,
+        Kind::Low => 6000000,
+        Kind::Contact => 1500000,
+    }
+}
+
+fn from_divided(b: Kind) -> u32
+    ensures { result ≡ specs.from_divided b }
+{
+    match b {
+        Kind::Live => 1500000,
+        Kind::Rectified => 1500000,
+        Kind::Divided => 1500000,
+        Kind::Neutral => 1500000,
+        Kind::Hot => 1500000,
+        Kind::Earth => 3000000,
+        Kind::Low => 6000000,
+        Kind::Contact => 1500000,
+    }
+}
+
+fn from_neutral(b: Kind) -> u32
+    ensures { result ≡ specs.from_neutral b }
+{
+    match b {
+        Kind::Live => 3000000,
+        Kind::Rectified => 3000000,
+        Kind::Divided => 1500000,
+        Kind::Neutral => 250000,
+        Kind::Hot => 250000,
+        Kind::Earth => 3000000,
+        Kind::Low => 6000000,
+        Kind::Contact => 3000000,
+    }
+}
+
+fn from_hot(b: Kind) -> u32
+    ensures { result ≡ specs.from_hot b }
+{
+    match b {
+        Kind::Live => 3000000,
+        Kind::Rectified => 1500000,
+        Kind::Divided => 1500000,
+        Kind::Neutral => 250000,
+        Kind::Hot => 250000,
+        Kind::Earth => 3000000,
+        Kind::Low => 6000000,
+        Kind::Contact => 3000000,
+    }
+}
+
+fn from_earth(b: Kind) -> u32
+    ensures { result ≡ specs.from_earth b }
+{
+    match b {
+        Kind::Live => 3000000,
+        Kind::Rectified => 3000000,
+        Kind::Divided => 3000000,
+        Kind::Neutral => 3000000,
+        Kind::Hot => 3000000,
+        Kind::Earth => 3000000,
+        Kind::Low => 6000000,
+        Kind::Contact => 3000000,
+    }
+}
+
+fn from_low(b: Kind) -> u32
+    ensures { result ≡ specs.from_low b }
+{
+    match b {
+        Kind::Live => 6000000,
+        Kind::Rectified => 6000000,
+        Kind::Divided => 6000000,
+        Kind::Neutral => 6000000,
+        Kind::Hot => 6000000,
+        Kind::Earth => 6000000,
+        Kind::Low => 250000,
+        Kind::Contact => 6000000,
+    }
+}
+
+fn from_contact(b: Kind) -> u32
+    ensures { result ≡ specs.from_contact b }
+{
+    match b {
+        Kind::Live => 3000000,
+        Kind::Rectified => 1500000,
+        Kind::Divided => 1500000,
+        Kind::Neutral => 3000000,
+        Kind::Hot => 3000000,
+        Kind::Earth => 3000000,
+        Kind::Low => 6000000,
+        Kind::Contact => 3000000,
+    }
+}
+
+fn is_low(a: Kind) -> bool
+    ensures { result ≡ specs.is_low a }
+{
+    match a {
+        Kind::Live => false,
+        Kind::Rectified => false,
+        Kind::Divided => false,
+        Kind::Neutral => false,
+        Kind::Hot => false,
+        Kind::Earth => false,
+        Kind::Low => true,
+        Kind::Contact => false,
+    }
+}
+
+/// Whether that distance also holds between copper on opposite faces, as seen through the board.
+/// It does between a net that is insulated from the mains and one that isn't.
+pub fn see_through(a: Kind, b: Kind) -> bool
+    ensures { result ≡ specs.see_through a b }
+{
+    if is_low(a) { !is_low(b) } else { is_low(b) }
+}
+
+/// The least distance from copper to the board's edge.
+pub fn edge(a: Kind) -> u32
+    ensures { result ≡ specs.edge a }
+{
+    if is_low(a) { 1000000 } else { 3000000 }
+}
+
+/// The least width of copper, and the least that two pieces have to share to count as joined, in nanometres.
+pub const LEAST_WIDTH: u32 = 50_000;
+pub const LEAST_JOINT: u32 = 10_000;

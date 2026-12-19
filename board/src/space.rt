@@ -1,0 +1,139 @@
+//! Spacing: copper on different nets keeps its distance, and all copper keeps off the edge.
+
+use crate::class::{distance, edge, see_through, Kind};
+use crate::copper::{same_face, Fault, Flat, Item, Rect, Slant};
+
+/// A round piece of copper wider than this is refused: 200 mm.
+const MOST_RADIUS: u32 = 100000000;
+
+/// How far apart two spans are, or 0 if they meet.
+fn gap(a0: u32, a1: u32, b0: u32, b1: u32) -> u32
+    requires { a0 ≤ a1 × b0 ≤ b1 }
+    ensures { result ≡ specs.gap a0 a1 b0 b1 }
+{
+    if a1 < b0 {
+        return b0 - a1;
+    }
+    if b1 < a0 {
+        return a0 - b1;
+    }
+    0
+}
+
+/// Whether two boxes are at least `least` apart.
+fn clear(a: &Rect, b: &Rect, least: u64) -> bool
+    requires { least ≤ 1000000000 }
+    ensures { result ≡ true → least * least ≤ specs.between a.now b.now }
+{
+    let across = gap(a.x0, a.x1, b.x0, b.x1) as u64;
+    let along = gap(a.y0, a.y1, b.y0, b.y1) as u64;
+    least * least <= across * across + along * along
+}
+
+/// The same for two boxes at 45 degrees, where each distance counts 1.41 times.
+fn clear_aslant(a: &Slant, b: &Slant, least: u64) -> bool
+    requires { least ≤ 1000000000 }
+    ensures { result ≡ true → 2 * (least * least) ≤ specs.aslant a.now b.now }
+{
+    let rising = gap(a.p0, a.p1, b.p0, b.p1) as u64;
+    let falling = gap(a.q0, a.q1, b.q0, b.q1) as u64;
+    2 * (least * least) <= rising * rising + falling * falling
+}
+
+/// Whether two items on different nets keep the distance that their kinds ask for.
+fn apart(a: &Item, b: &Item, a_kind: Kind, b_kind: Kind) -> bool
+    ensures { result ≡ true → specs.Apart a_kind b_kind a.now b.now }
+{
+    if MOST_RADIUS < a.radius || MOST_RADIUS < b.radius {
+        return false;
+    }
+    if !see_through(a_kind, b_kind) && !same_face(a, b) {
+        return true;
+    }
+    let least = distance(a_kind, b_kind) as u64 + a.radius as u64 + b.radius as u64;
+    clear(&a.core, &b.core, least) || clear_aslant(&a.slant, &b.slant, least)
+}
+
+/// Whether an item keeps `least` from the edge of a board of this size.
+fn inside(a: &Item, width: u32, height: u32, least: u32) -> bool
+    requires { least ≤ 100000000 }
+    ensures { result ≡ true → specs.Inside width height least a.now }
+{
+    if MOST_RADIUS < a.radius {
+        return false;
+    }
+    let off = least + a.radius;
+    off <= a.core.x0 && off <= a.core.y0 && a.core.x1 + off <= width && a.core.y1 + off <= height
+}
+
+fn check_edges(flat: &Flat) -> Result<(), Fault>
+    ensures { result ≡ Ok tt → specs.AllInside flat.now }
+{
+    let mut i = 0;
+    while i < flat.items.len() {
+        let item = &flat.items[i];
+        if flat.nets.len() <= item.net {
+            return Err(Fault::NoNet(i));
+        }
+        if !inside(item, flat.width, flat.height, edge(flat.nets[item.net])) {
+            return Err(Fault::NearEdge(i));
+        }
+        i += 1;
+    }
+    Ok(())
+}
+
+fn check_spacing(flat: &Flat) -> Result<(), Fault>
+    ensures { result ≡ Ok tt → specs.AllApart flat.now }
+{
+    let mut i = 0;
+    while i < flat.items.len() {
+        let a = &flat.items[i];
+        if flat.nets.len() <= a.net {
+            return Err(Fault::NoNet(i));
+        }
+        let mut j = 0;
+        while j < i {
+            let b = &flat.items[j];
+            if flat.nets.len() <= b.net {
+                return Err(Fault::NoNet(j));
+            }
+            if a.net != b.net && !apart(a, b, flat.nets[a.net], flat.nets[b.net]) {
+                return Err(Fault::TooClose(i, j));
+            }
+            j += 1;
+        }
+        i += 1;
+    }
+    Ok(())
+}
+
+/// A board whose copper keeps its distances. There is no other way to make one.
+#[derive(Drop)]
+pub struct Draft {
+    flat: Flat,
+    ghost apart: { specs.AllApart flat },
+    ghost inside: { specs.AllInside flat },
+}
+
+impl Draft {
+    pub fn flat(&self) -> &Flat {
+        &self.flat
+    }
+
+    /// The board, with what is known of it.
+    pub fn into_flat(self) -> Flat
+        ensures apart { specs.AllApart result }
+        ensures inside { specs.AllInside result }
+    {
+        let Draft { flat } = self;
+        flat
+    }
+}
+
+/// Takes a board if its copper keeps its distances, and refuses it otherwise.
+pub fn admit(flat: Flat) -> Result<Draft, Fault> {
+    check_edges(&flat)?;
+    check_spacing(&flat)?;
+    Ok(Draft { flat })
+}

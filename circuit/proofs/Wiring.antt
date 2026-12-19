@@ -1,0 +1,48 @@
+-- Why no way leads from the mains to the insulated side, if no single part does.
+
+from Prim.Native.Nat use suc, zero, ℕ, ◌<◌
+from Rattle.circuit.crate.proofs.Routes use here, join, keeps, step
+from Rattle.circuit.specs use
+    AllPlaced, AreReached, At, Conducts, IsInsulated, NoBridge, OnNet, Passes, Reached, Route, carries, gives
+from Rattle.circuit.types use wiring-Need, wiring-Pass, wiring-Terminal, wiring-Wiring
+from native.List use get_elem?, length
+from std.Bool use Bool, true
+from std.List use List, [], ◌∷◌
+from std.Logic use inl, inr, ◌⊎◌
+from std.Option use Option, none, some, some-injective
+from std.Path use ap, refl, subst, sym, ◌∙◌, ◌≡◌
+
+at_place : (list : List Bool) (i : ℕ) → i < length list → (x : Bool) × At list i x
+at_place [] i less = absurd omega
+at_place (y ∷ list) zero less = (y, refl)
+at_place (y ∷ list) (suc i) less = at_place list i (omega only (less))
+
+-- Each net that a way through parts leads to is on the same side as the first.
+pub no_way_across : (w : wiring-Wiring) → AllPlaced w → NoBridge w → IsInsulated w
+no_way_across w placed no_bridge m n x y way at_m at_n =
+    some-injective x y (sym (keeps (λ net. At w.insulated net x) next m n way at_m) ∙ at_n)
+  where
+    next : (i j : ℕ) → Conducts w.terminals i j → At w.insulated i x → At w.insulated j x
+    next i j (k, l, a, b, on_i, on_j, side) at_i =
+        let found = at_place w.insulated j ((placed l j b on_j).0) in
+        subst (λ z. At w.insulated j z) (sym (no_bridge k l i j a b x (found.0) on_i on_j side at_i (found.1))) (found.1)
+
+-- A net that a pin gives to has it.
+pub reached_here : (w : wiring-Wiring) (need : wiring-Need) (i net : ℕ) (a : wiring-Terminal)
+    → OnNet w.terminals i a net → gives need a.role ≡ true → Reached w need net
+reached_here w need i net a on good = (i, a, net, on, good, here net)
+
+-- And so does a net that a part passes it on to.
+pub reached_next : (w : wiring-Wiring) (need : wiring-Need) (m n : ℕ)
+    → Reached w need m → Passes w.passes need m n → Reached w need n
+reached_next w need m n (i, a, from_net, on, good, way) pass =
+    (i, a, from_net, on, good, join from_net m n way (step m n n pass (here n)))
+
+-- Marking one more net keeps the marks right.
+pub marked_on : (w : wiring-Wiring) (need : wiring-Need) (n : ℕ) (old new : List Bool)
+    → AreReached w need old → Reached w need n
+    → ((k : ℕ) → At new k true → At old k true ⊎ (k ≡ n)) → AreReached w need new
+marked_on w need n old new sound good only k at =
+    elim (only k at)
+      [ inl before ↦ sound k before
+      | inr here ↦ subst (Reached w need) (sym here) good ]

@@ -1,0 +1,71 @@
+-- Lists that grow by one entry, or change in one place.
+
+from Prim.Native.Nat use suc, zero, ℕ, ◌+◌, ◌<◌, ◌≤◌
+from Rattle.board.crate.proofs.Routes use step
+from Rattle.board.specs use Along, AreLed, At, Joined, JoinedAt, Route, limit_at
+from Rattle.board.types use copper-Item
+from Rattle.core.specs.Lemmas.Unsafe.Elements use at_end, at_front, at_set, same_or_not
+from native.List use get_or, length, set
+from std.List use List, [], ◌++◌, ◌∷◌
+from std.Logic use inl, inr, ◌⊎◌
+from std.Option use some, some-injective
+from std.Path use refl, subst, sym, ◌∙◌, ◌≡◌
+
+-- What `get_or` gives, if there is such an entry and if there isn't.
+pub get_found : {A : Type 0} (list : List A) (i : ℕ) (other : A) {x : A} → At list i x → get_or list i other ≡ x
+get_found [] i other found = absurd cc
+get_found (y ∷ list) zero other found = some-injective _ _ found
+get_found (y ∷ list) (suc i) other found = get_found list i other found
+
+pub get_missing : {A : Type 0} (list : List A) (i : ℕ) (other : A) → length list ≤ i → get_or list i other ≡ other
+get_missing [] i other past = refl
+get_missing (y ∷ list) zero other past = absurd omega
+get_missing (y ∷ list) (suc i) other past = get_missing list i other (omega only past)
+
+pub order : (i j : ℕ) → (i < j) ⊎ ((i ≡ j) ⊎ (j < i))
+order zero zero = inr (inl refl)
+order zero (suc j) = inl omega
+order (suc i) zero = inr (inr omega)
+order (suc i) (suc j) =
+    elim (order i j)
+      [ inl less ↦ inl (omega only less)
+      | inr (inl same) ↦ inr (inl (omega only same))
+      | inr (inr more) ↦ inr (inr (omega only more)) ]
+
+-- What holds of each entry, and of one more, holds of each entry of the longer list.
+pub each_pushed : (Holds : ℕ → ℕ → Type 0) (list : List ℕ) (x : ℕ)
+    → ((n y : ℕ) → At list n y → Holds n y) → Holds (length list) x
+    → (n y : ℕ) → At (list ++ [ x ]) n y → Holds n y
+each_pushed Holds [] x each last zero y found = subst (Holds 0) (some-injective x y found) last
+each_pushed Holds [] x each last (suc n) y found = absurd cc
+each_pushed Holds (z ∷ list) x each last zero y found = each zero y found
+each_pushed Holds (z ∷ list) x each last (suc n) y found =
+    each_pushed (λ n. Holds (suc n)) list x (λ n. each (suc n)) last n y found
+
+-- The same for a second list that keeps pace with a first.
+pub paired_pushed : (Holds : ℕ → ℕ → Type 0) (first second : List ℕ) (x y : ℕ)
+    → ((n u : ℕ) → n < length second → At first n u → (v : ℕ) × At second n v × Holds u v)
+    → At first (length second) x → Holds x y
+    → (n u : ℕ) → n < length second + 1 → At first n u → (v : ℕ) × At (second ++ [ y ]) n v × Holds u v
+paired_pushed Holds first second x y each at_x holds n u less at_u =
+    elim (same_or_not n (length second))
+      [ inl same ↦
+          ( y
+          , subst (λ z. At (second ++ [ y ]) z y) (sym same) (at_end second y)
+          , subst (λ z. Holds z y) (some-injective x u (sym at_x ∙ subst (λ z. At first z u) same at_u)) holds )
+      | inr differs ↦
+          let before : n < length second = omega only (less, differs) in
+          let (v, at_v, holds_v) = each n u before at_u in
+          (v, at_front second [ y ] n before ∙ at_v, holds_v) ]
+
+-- An item that is joined to another leads wherever that one does.
+pub follow_on : (items : List copper-Item) (wide lead : List ℕ) (i j to : ℕ) (a b : copper-Item)
+    → AreLed items wide lead → At lead j to → At items i a → At items j b → Joined (limit_at wide a.net) a b
+    → AreLed items wide (set lead i to)
+follow_on items wide lead i j to a b led at_j at_a at_b joined k goal found =
+    elim (at_set lead i k to found)
+      [ inl (here, there) ↦
+          subst (λ z. Route (JoinedAt items wide) z goal) (sym here)
+            (subst (λ z. Route (JoinedAt items wide) i z) (sym there)
+              (step i j to (a, b, at_a, at_b, joined) (led j to at_j)))
+      | inr (_, before) ↦ led k goal before ]
