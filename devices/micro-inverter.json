@@ -1,0 +1,104 @@
+{
+  "name": "micro-inverter-250",
+  "about": "A 250 W, 120 V, 60 Hz plug-in micro-inverter for one solar panel. It is a test subject for the twin and not a product: nothing was built or measured, and nobody qualified has reviewed it.",
+  "sources": {
+    "dgtir": "BC Hydro, DGTIR-100 Rev 3, 15 July 2026, https://www.bchydro.com/content/dam/BCHydro/customer-portal/documents/distribution/standards/ds-dgi-100kw-and-below-requirements.pdf",
+    "sandia": "Sandia, SAND2019-6655C, https://www.osti.gov/servlets/purl/1640766",
+    "gonzalez": "Gonzalez, Kern and Ropp, https://www.osti.gov/servlets/purl/1648671",
+    "phono": "Phono Solar, PS285M-20/U data sheet, a 60-cell panel",
+    "stm32": "STMicroelectronics, DS12589 Rev 6, STM32G431x6/x8/xB",
+    "design": "chosen or worked out for this device",
+    "typical": "a usual value for such a part or place, not read from a data sheet"
+  },
+  "rating": {
+    "power": ["250 W", "K", "design"],
+    "voltage": ["120 V", "K", "dgtir, App D.1"],
+    "frequency": ["60 Hz", "K", "dgtir, App D.1"]
+  },
+  "rules": {
+    "island": ["160 ms", "K", "dgtir, cl 4.1.9.3, p. 23: from when the island forms"],
+    "far_time": ["160 ms", "K", "dgtir, Tables 2 and 3, p. 35"],
+    "near_time": ["2 s", "K", "dgtir, Table 2, p. 35"],
+    "least_voltage": ["50 %", "K", "dgtir, Table 2, p. 35"],
+    "low_voltage": ["88 %", "K", "dgtir, Table 2, p. 35"],
+    "high_voltage": ["110 %", "K", "dgtir, Table 2, p. 35"],
+    "most_voltage": ["120 %", "K", "dgtir, Table 2, p. 35"],
+    "low_frequency": ["59 Hz", "K", "dgtir, Table 3, p. 35, fixed set point"],
+    "high_frequency": ["61 Hz", "K", "dgtir, Table 3, p. 35"],
+    "wait": ["300 s", "K", "dgtir, cl 4.1.9.4, p. 23"],
+    "quality": ["100 %", "K", "sandia, Table I: the load's quality factor is 1"],
+    "reactive_sweep": ["5 %", "K", "gonzalez, Table I: the load's reactive power is off by up to this, both ways"],
+    "distortion": ["5 %", "E", "typical, IEEE 1547's limit for the current's total distortion"],
+    "nuisance": ["0.5 %", "?", "design, the share of healthy events that may cut the inverter off. No rule sets one"]
+  },
+  "stage": {
+    "switching": ["100 kHz", "K", "design"],
+    "phases": ["2 pieces", "K", "design"],
+    "magnetising": ["5.4 uH", "E", "design"],
+    "primary": ["5 turns", "K", "design"],
+    "secondary": ["18 turns", "K", "design"],
+    "share": ["93 %", "E", "design, what leaves of what is taken, checked by the circuit room"],
+    "link": ["680 nF", "K", "design"]
+  },
+  "filter": {
+    "coil": ["47 uH", "K", "design"],
+    "choke_leak": ["20 uH", "?", "typical, 0.6 % of the choke's 3.3 mH"],
+    "resistance": ["130 mohm", "E", "design, coil, choke, fuse and shunt"],
+    "capacitor": ["200 nF", "K", "design, two of 0.1 uF"],
+    "bridge_resistance": ["480 mohm", "E", "design, two switches at 100 degC"]
+  },
+  "panel": {
+    "open_voltage": ["38.6 V", "K", "phono"],
+    "short_current": ["9.2 A", "K", "phono"],
+    "best_voltage": ["31.81 V", "K", "phono"],
+    "best_current": ["8.96 A", "K", "phono"],
+    "store": ["8.8 mF", "K", "design, four of 2200 uF"]
+  },
+  "mains": {
+    "resistance": ["300 mohm", "E", "typical, a branch circuit and its transformer"],
+    "inductance": ["200 uH", "E", "typical, a branch circuit and its transformer"]
+  },
+  "sense": {
+    "reference": ["3.3 V", "K", "design"],
+    "levels": ["4096 steps", "K", "stm32, p. 1: 12 bits"],
+    "line_top": ["998 kohm", "K", "design, two of 499 kohm"],
+    "line_bottom": ["8.06 kohm", "K", "design"],
+    "panel_top": ["182 kohm", "K", "design"],
+    "panel_bottom": ["8.06 kohm", "K", "design"],
+    "shunt": ["20 mohm", "K", "design"],
+    "gain": ["32 pieces", "K", "stm32, Table 74"],
+    "noise": ["1 steps", "E", "typical"]
+  },
+  "control": {
+    "tick": ["50 us", "K", "design"],
+    "timer": ["1700 steps", "K", "design, 170 MHz over 100 kHz"],
+    "most_on": ["60 %", "K", "design"],
+    "blank": ["6 ms", "K", "design"],
+    "late": ["11 ms", "K", "design"],
+    "rest": ["100 us", "K", "design"],
+    "push": ["1.6 %", "E", "design"],
+    "swap": ["12 half-cycles", "E", "design"],
+    "gain": ["1300 %", "E", "design"],
+    "most_push": ["30 %", "E", "design"],
+    "follow": ["32 half-cycles", "E", "design"],
+    "most_current": ["3.4 A", "E", "design"],
+    "low_frequency": ["59 Hz", "K", "design, at the rule's limit"],
+    "high_frequency": ["61 Hz", "K", "design, at the rule's limit"],
+    "least_voltage": ["51 %", "E", "design, inside the rule's limit by the error of the reading"],
+    "low_voltage": ["89 %", "E", "design, inside the rule's limit by the error of the reading"],
+    "high_voltage": ["109 %", "E", "design, inside the rule's limit by the error of the reading"],
+    "most_voltage": ["119 %", "E", "design, inside the rule's limit by the error of the reading"],
+    "far": ["3 readings", "E", "design, one more in a row than this trips it"],
+    "near": ["190 readings", "E", "design, one more in a row than this trips it"],
+    "wait": ["36660 readings", "E", "design, five minutes at the highest frequency that counts as good"]
+  },
+  "tolerance": {
+    "divider": ["1 %", "E", "typical, resistors of 1 % and the chip's own calibrated reference"],
+    "sense": ["3 %", "E", "typical, shunt 1 %, amplifier 2 %"],
+    "coil": ["10 %", "E", "typical, for a gapped core"],
+    "filter_coil": ["20 %", "E", "typical"],
+    "capacitor": ["10 %", "K", "typical, for film, grade K"],
+    "clock": ["50 ppm", "E", "typical, for a crystal"],
+    "offset": ["4 steps", "E", "typical"]
+  }
+}

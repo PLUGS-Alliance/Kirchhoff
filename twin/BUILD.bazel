@@ -1,0 +1,16 @@
+load("@rattle//bazel:rules.bzl", "rattle_binary")
+
+rattle_binary(
+    name = "twin",
+    o3 = True,
+    deps = [
+        "//board",
+        "//circuit",
+        "//control",
+        "//device",
+        "//drawing",
+        "//json",
+        "//units",
+        "@rattle//library/std",
+    ],
+)

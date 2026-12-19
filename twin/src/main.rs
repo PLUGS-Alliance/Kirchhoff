@@ -1,0 +1,51 @@
+//! The twin: carries one device through every room, from one device file.
+//!
+//! `twin DEVICE.json ROOM [OUT]` runs one room, writes what it found to the folder `OUT`, and prints it in short. The
+//! answer is in the exit code: 0 for a pass, 1 for a fail, 2 if the room couldn't work.
+
+mod plan;
+mod rig;
+mod trip;
+mod verdict;
+
+use device::Device;
+
+fn room(device: &Device, name: &str, out: &str) -> Result<bool, String> {
+    match name {
+        "trip" => trip::room(device, out, 10000),
+        "trip-quick" => trip::room(device, out, 1000),
+        "trip-planted" => trip::planted(device, out),
+        _ => Err(format!("there is no room {}", name)),
+    }
+}
+
+fn main() {
+    let args: Vec<String> = std::env::args().collect();
+    if args.len() < 3 {
+        eprintln!("usage: twin DEVICE.json ROOM [OUT]");
+        std::process::exit(2);
+    }
+    let out = if args.len() > 3 { args[3].clone() } else { String::from("out") };
+    let text = match std::fs::read_to_string(&args[1]) {
+        Ok(text) => text,
+        Err(_) => {
+            eprintln!("twin: couldn't read {}", args[1]);
+            std::process::exit(2);
+        }
+    };
+    let result = match Device::parse(&text) {
+        Ok(device) => match device.check() {
+            Ok(_) => room(&device, &args[2], &out),
+            Err(faults) => Err(faults.join("\n")),
+        },
+        Err(fault) => Err(fault),
+    };
+    match result {
+        Ok(true) => {}
+        Ok(false) => std::process::exit(1),
+        Err(fault) => {
+            eprintln!("twin: {}", fault);
+            std::process::exit(2);
+        }
+    }
+}

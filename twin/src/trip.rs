@@ -1,0 +1,130 @@
+//! The room for the trip: runs the search, prints the answer, and writes the runs' counts and the worst islands.
+
+use crate::plan;
+use crate::rig::{self, Case, Event};
+use crate::verdict::{everything, judge_all, planted as plants, tally, Found, GROUPS};
+use device::amount::round;
+use device::Device;
+use std::sync::Arc;
+
+pub fn save(out: &str, name: &str, text: &str) -> Result<(), String> {
+    let _ = std::fs::create_dir_all(out);
+    let path = format!("{}/{}", out, name);
+    match std::fs::write(&path, text) {
+        Ok(_) => Ok(()),
+        Err(_) => Err(format!("couldn't write {}", path)),
+    }
+}
+
+fn opens(case: &Case) -> f64 {
+    match case.event {
+        Event::Opens(at) => at,
+        _ => 0.0,
+    }
+}
+
+/// The islands that lived longest, the longest first.
+fn worst(found: &Vec<Found>) -> Vec<Found> {
+    let mut all = Vec::new();
+    for one in found {
+        if one.trial.group < 2 || one.trial.group == 10 {
+            all.push(*one);
+        }
+    }
+    all.sort_by(|a: &Found, b: &Found| b.took.unwrap_or(9.0).total_cmp(&a.took.unwrap_or(9.0)));
+    all
+}
+
+pub fn room(device: &Device, out: &str, size: usize) -> Result<bool, String> {
+    let plan = Arc::new(plan::read(device)?);
+    let set = plan::settings(device, &plan)?;
+    let found = everything(&plan, &set, size, 1);
+    let v = judge_all(&plan, &found);
+    let limit = plan.rules.island * 1000.0;
+    let pass = v.faults.is_empty();
+    println!(
+        "{}: the longest of {} islands lived {} ms, and the rule allows {} ms.",
+        if pass { "PASS" } else { "FAIL" }, v.islands, round(v.longest * 1000.0, 1), round(limit, 0)
+    );
+    println!("  missed islands {} of {}, missed bad mains {} of {}, false alarms {} of {}, distortion {} %",
+        v.island_misses, v.islands, v.bad_misses, v.bad, v.alarms, v.healthy, round(v.distortion * 100.0, 2));
+    for fault in &v.faults {
+        println!("  fault: {}", fault);
+    }
+    let mut text = String::from("{\n");
+    text.push_str(&format!("  \"pass\": {},\n  \"limit_ms\": {},\n  \"longest_ms\": {},\n", pass, round(limit, 1), round(v.longest * 1000.0, 1)));
+    text.push_str(&format!("  \"distortion_percent\": {},\n  \"groups\": [\n", round(v.distortion * 100.0, 2)));
+    for group in 0..GROUPS.len() {
+        let t = tally(&found, group);
+        println!("  {:40} {:6} runs, {:4} wrong, longest {:7} ms, mean {:7} ms", GROUPS[group], t.runs, t.wrong, round(t.longest * 1000.0, 1), round(t.mean * 1000.0, 1));
+        text.push_str(&format!(
+            "    {{\"name\": \"{}\", \"runs\": {}, \"wrong\": {}, \"longest_ms\": {}, \"mean_ms\": {}}}{}\n",
+            GROUPS[group], t.runs, t.wrong, round(t.longest * 1000.0, 1), round(t.mean * 1000.0, 1), if group + 1 < GROUPS.len() { "," } else { "" }
+        ));
+    }
+    text.push_str("  ],\n  \"worst_islands\": [\n");
+    let list = worst(&found);
+    let mut k = 0;
+    while k < 10 && k < list.len() {
+        let c = &list[k].trial.case;
+        text.push_str(&format!(
+            "    {{\"lived_ms\": {}, \"power\": {}, \"load_over_power\": {}, \"reactive\": {}, \"quality\": {}, \"hertz\": {}, \"volts\": {}, \"opens_s\": {}, \"fifth\": {}, \"seventh\": {}, \"weak\": {}, \"peak_volts\": {}}}{}\n",
+            round(list[k].took.unwrap_or(9.0) * 1000.0, 1), round(c.power, 4), round(c.real, 4), round(c.reactive, 4), round(c.quality, 4),
+            round(c.hertz, 4), round(c.volts, 2), round(opens(c), 5), round(c.fifth, 4), round(c.seventh, 4), round(c.weak, 3), round(list[k].peak, 1),
+            if k < 9 { "," } else { "" }
+        ));
+        k += 1;
+    }
+    text.push_str("  ]\n}\n");
+    save(out, "trip.json", &text)?;
+
+    // The worst island and the standard one, traced for a picture and for ngspice.
+    let mut names = Vec::new();
+    names.push(("trip-worst.csv", list[0].trial.case));
+    for one in &found {
+        if one.trial.group == 0 && one.trial.case.power == 1.0 && one.trial.case.reactive.abs() < 1.0e-9 {
+            names.push(("trip-standard.csv", one.trial.case));
+            break;
+        }
+    }
+    for (name, case) in names {
+        let done = rig::run(&plan, &set, &case, true);
+        let mut rows = String::from("milliseconds after the switch opened,volts,amperes,hertz\n");
+        for row in &done.trace {
+            let since = (row[0] - opens(&case)) * 1000.0;
+            if since > -50.0 && since < 250.0 {
+                rows.push_str(&format!("{},{},{},{}\n", round(since, 2), round(row[1], 1), round(row[2], 3), round(row[3], 3)));
+            }
+        }
+        save(out, name, &rows)?;
+    }
+    Ok(pass)
+}
+
+/// Scores the room itself on controls with a planted fault, and on controls with none.
+pub fn planted(device: &Device, out: &str) -> Result<bool, String> {
+    let set = plan::settings(device, &plan::read(device)?)?;
+    let (mut faulty, mut missed, mut sound, mut alarms) = (0, 0, 0, 0);
+    let mut rows = String::new();
+    for (name, wrong, other, clock) in plants(&set) {
+        let mut plan = plan::read(device)?;
+        plan.tolerance.clock = clock;
+        let plan = Arc::new(plan);
+        let v = judge_all(&plan, &everything(&plan, &other, 1000, 5));
+        let refused = !v.faults.is_empty();
+        if wrong {
+            faulty += 1;
+            if !refused { missed += 1; }
+        } else {
+            sound += 1;
+            if refused { alarms += 1; }
+        }
+        println!("{} {:48} {}", if refused == wrong { "right" } else { "WRONG" }, name, if refused { v.faults.join("; ") } else { String::from("passed") });
+        rows.push_str(&format!("    {{\"name\": \"{}\", \"faulty\": {}, \"refused\": {}, \"longest_ms\": {}, \"why\": \"{}\"}},\n", name, wrong, refused, round(v.longest * 1000.0, 1), v.faults.join("; ")));
+    }
+    println!("missed {} of {} planted faults, refused {} of {} sound controls", missed, faulty, alarms, sound);
+    rows.pop();
+    rows.pop();
+    save(out, "trip-planted.json", &format!("{{\n  \"faulty\": {}, \"missed\": {}, \"sound\": {}, \"false_alarms\": {},\n  \"cases\": [\n{}\n  ]\n}}\n", faulty, missed, sound, alarms, rows))?;
+    Ok(missed == 0 && alarms == 0)
+}

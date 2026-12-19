@@ -63,6 +63,7 @@ pub struct Settings {
     pub most_duty: u32,
 }
 
+#[derive(Drop)]
 pub struct Controller {
     pub guard: Guard,
     /// Which side of zero the mains is on, as far as the code has seen.
@@ -71,6 +72,9 @@ pub struct Controller {
     since: u32,
     /// The last tick's voltage, in steps.
     last: i32,
+    /// How long before the last tick the voltage changed sides, if it has and one more tick has to confirm it. The time
+    /// lies between two ticks, by their two voltages. 0 if it hasn't.
+    seen: u32,
     /// The last half-cycle, and the mains' own, followed slowly.
     half: u32,
     own: u32,
@@ -163,6 +167,7 @@ impl Controller {
             positive: true,
             since: 0,
             last: 0,
+            seen: 0,
             half: 8333333,
             own: 8333333,
             squares: 0,
@@ -183,9 +188,21 @@ impl Controller {
         let volts = (read.line & 4095) as i32 - (read.neutral & 4095) as i32;
         let size = volts.unsigned_abs();
         self.since = self.since.saturating_add(set.tick);
-        let crossed = self.positive != (volts >= 0) && set.blank <= self.since;
-        if crossed || set.late <= self.since {
-            self.cross(set, size, crossed);
+        // A crossing counts once two ticks in a row stand on the new side, so that a short notch in the voltage isn't one.
+        // Its time is that of the first of them.
+        let other = self.positive != (volts >= 0) && set.blank <= self.since;
+        if other && self.seen != 0 {
+            self.cross(set, self.seen.saturating_add(set.tick), true);
+            self.seen = 0;
+        } else if set.late <= self.since {
+            self.cross(set, 0, false);
+            self.seen = 0;
+        } else if other {
+            let past = self.last.unsigned_abs();
+            let same_side = (self.last >= 0) != self.positive;
+            self.seen = if same_side { 1 } else { part(set.tick, size, size.saturating_add(past)).saturating_add(1) };
+        } else {
+            self.seen = 0;
         }
         self.last = volts;
         self.squares = self.squares.saturating_add(size as u64 * size as u64);
@@ -215,12 +232,14 @@ impl Controller {
         }
     }
 
-    /// Ends a half-cycle: judges it, and shapes the next.
-    fn cross(&mut self, set: &Settings, size: u32, crossed: bool) {
-        // The crossing lies between the last tick and this one, and how far back follows from the two voltages.
-        let past = self.last.unsigned_abs();
-        let same_side = (self.last >= 0) != self.positive;
-        let back = if !crossed || same_side { 0 } else { part(set.tick, size, size.saturating_add(past)) };
+    /// The frequency of the last half-cycle in hertz, for a trace. The chip doesn't need it.
+    #[partial]
+    pub fn hertz(&self) -> f64 {
+        if self.half == 0 { 0.0 } else { 500000000.0 / self.half as f64 }
+    }
+
+    /// Ends a half-cycle that was over `back` nanoseconds ago: judges it, and shapes the next.
+    fn cross(&mut self, set: &Settings, back: u32, crossed: bool) {
         let half = self.since.saturating_sub(back);
         let cycle = half.saturating_add(self.half);
         let mean = if self.ticks == 0 { 0 } else { self.squares / self.ticks as u64 };
@@ -239,8 +258,11 @@ impl Controller {
         } else {
             self.left -= 1;
         }
-        let short = half < self.own;
-        let change = part(part(if short { self.own - half } else { half - self.own }, 1000000, self.own), set.gain, 1000);
+        // The change is that of the last two half-cycles together. One alone would let an island hide: a short one and a
+        // long one by turns, whose mean looks healthy.
+        let mean = cycle / 2;
+        let short = mean < self.own;
+        let change = part(part(if short { self.own - mean } else { mean - self.own }, 1000000, self.own), set.gain, 1000);
         // Ahead means that the current ends early.
         let (ahead, push) = if short == self.ahead {
             (short, change.saturating_add(set.push))
