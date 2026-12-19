@@ -1,0 +1,13 @@
+-- What each loop keeps, and what shrinks in it.
+
+from RattleGenerated.Prelude use ThisTarget
+mod invariants {𝓁} ⦃this_target : ThisTarget⦄ where
+
+from Prim.Native.Nat use ℕ, ◌<◌
+use Rattle.control.crate.given {𝓁} as given
+
+abbrev pub wave-root : given.wave-root-given
+wave-root = record {
+  loop-bit = λ now. (now.found < 65536) × (now.bit < 65536);
+  loop-bit-measure = λ now. now.bit;
+}

@@ -1,0 +1,51 @@
+-- What the guard promises over any run of readings.
+
+from Prim.Native.Nat use suc, zero, ℕ, ◌+◌, ◌-◌, ◌<◌, ◌≤◌
+from Rattle.control.specs use ForgivesShort, NeverCriesWolf, NeverMisses, StaysOff, after, next, times
+from Rattle.control.types use Far, Good, Near, guard-Class, guard-Guard, guard-Limits
+from native.Bool use leb
+from std.Bool use Bool, cond, false, true
+from std.List use List, [], ◌++◌, ◌∷◌
+from std.Path use ap, refl, sym, ◌∙◌, ◌≡◌
+
+-- Readings in two parts.
+after_both : (l : guard-Limits) (g : guard-Guard) (a b : List guard-Class) → after l g (a ++ b) ≡ after l (after l g a) b
+after_both l g [] b = refl
+after_both l g (c ∷ a) b = after_both l (next l g c) a b
+
+-- Far readings keep it tripped.
+still : (l : guard-Limits) (g : guard-Guard) (n : ℕ) → g.tripped ≡ true → (after l g (times n Far)).tripped ≡ true
+still l g zero is = is
+still l g (suc n) is = still l (next l g Far) n grind_qf
+
+-- With `left` far readings to go before the limit, one more than that trips it.
+counts : (l : guard-Limits) (g : guard-Guard) (left : ℕ) → l.far ≤ g.far + left
+    → (after l g (times (suc left) Far)).tripped ≡ true
+counts l g zero near = grind_qf
+counts l g (suc left) near = counts l (next l g Far) left grind_qf
+
+-- The guard's count can stand above the limit only from before, and then it trips sooner. `l.far` readings suffice.
+pub never_misses : NeverMisses
+never_misses l g before =
+    ap (λ z. z.tripped) (after_both l g before (times (suc l.far) Far))
+      ∙ counts l (after l g before) l.far omega
+
+pub never_cries_wolf : NeverCriesWolf
+never_cries_wolf l g zero is = is
+never_cries_wolf l g (suc n) is = never_cries_wolf l (next l g Good) n grind_qf
+
+short : (l : guard-Limits) (g : guard-Guard) (n : ℕ)
+    → g.tripped ≡ false → g.far + n ≤ l.far → g.near + n ≤ l.near → (after l g (times n Far)).tripped ≡ false
+short l g zero is far near = is
+short l g (suc n) is far near = short l (next l g Far) n grind_qf grind_qf grind_qf
+
+pub forgives_short : ForgivesShort
+forgives_short l g n is far near = short l (next l g Good) n grind_qf (omega only (far)) (omega only (near))
+
+waits : (l : guard-Limits) (g : guard-Guard) (n : ℕ)
+    → g.tripped ≡ true → g.good + n ≤ l.wait → (after l g (times n Good)).tripped ≡ true
+waits l g zero is less = is
+waits l g (suc n) is less = waits l (next l g Good) n grind_qf grind_qf
+
+pub stays_off : StaysOff
+stays_off l g n is none less = waits l g n is (omega only (none, less))

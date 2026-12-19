@@ -1,0 +1,12 @@
+load("@rattle//bazel:rules.bzl", "rattle_library")
+
+rattle_library(
+    name = "drawing",
+    visibility = ["//visibility:public"],
+    deps = [
+        "//board",
+        "//circuit",
+        "//json",
+        "@rattle//library/std",
+    ],
+)

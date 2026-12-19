@@ -4,7 +4,7 @@ use crate::design::{
     explain, Copper, Design, Device, DevicePin, Footprint, Held, Names, Net, Pad, Part, Path, Place, Shape, Side, LEAST_VOLTS,
     MOST_VOLTS,
 };
-use crate::json::Json;
+use json::Json;
 use crate::schematic::{check_voltages, check_wiring, Voltages};
 use crate::units::{amps, decimal, millimetres, ohms, volts};
 use board::{admit, release, Draft, Kind, Released};

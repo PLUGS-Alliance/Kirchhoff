@@ -2,7 +2,7 @@
 
 use crate::api::{kind_name, role_name, try_release, try_schematic, Admitted, Sound};
 use crate::design::{Design, Shape};
-use crate::json::{object, text, Json};
+use json::{object, text, Json};
 use crate::schematic::{check_voltages, Reach};
 use crate::units::{amps, millimetres, volts};
 use board::{limits, width_for, Released};

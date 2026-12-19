@@ -1,0 +1,103 @@
+//! The trip decision. One reading comes with each half-cycle of the mains.
+
+/// What a reading says. The classes are those of the utility's tables: one has to end in 0.16 s, the other in 2 s.
+#[derive(Clone, Copy)]
+pub enum Class {
+    /// Inside the window where the inverter must stay.
+    Good,
+    /// Out of it, by so little that 2 s may pass.
+    Near,
+    /// Out of it, by so much that 0.16 s may pass.
+    Far,
+}
+
+/// The window. Times are the length of a whole cycle in nanoseconds, and voltages are mean squares, in the converter's
+/// steps squared.
+#[derive(Clone, Copy)]
+pub struct Limits {
+    pub shortest: u32,
+    pub longest: u32,
+    /// Below `least` and from `most` on is far out. Below `low` and from `high` on is near.
+    pub least: u32,
+    pub low: u32,
+    pub high: u32,
+    pub most: u32,
+    /// How many far readings in a row trip it, and how many near or far ones.
+    pub far: u16,
+    pub near: u16,
+    /// How many good readings in a row let it start again.
+    pub wait: u32,
+}
+
+#[derive(Clone, Copy)]
+pub struct Guard {
+    pub tripped: bool,
+    /// How many far readings came in a row, how many near or far ones, and how many good ones since it tripped.
+    pub far: u16,
+    pub near: u16,
+    pub good: u32,
+}
+
+/// Puts one reading in its class.
+pub fn judge(limits: &Limits, cycle: u32, square: u32) -> Class
+    ensures { result ≡ specs.class_of limits.now cycle square }
+{
+    if cycle < limits.shortest || limits.longest < cycle || square < limits.least || limits.most <= square {
+        return Class::Far;
+    }
+    if square < limits.low || limits.high <= square {
+        return Class::Near;
+    }
+    Class::Good
+}
+
+impl Guard {
+    /// It starts tripped, so the inverter waits for good mains before its first start too.
+    pub fn new() -> Guard
+        ensures { result ≡ specs.start }
+    {
+        Guard { tripped: true, far: 0, near: 0, good: 0 }
+    }
+
+    /// Takes one more reading.
+    pub fn take(&mut self, limits: &Limits, class: Class)
+        ensures { self.new ≡ specs.next limits.now self.old class }
+    {
+        match class {
+            Class::Good => {
+                self.far = 0;
+                self.near = 0;
+                if self.tripped {
+                    if limits.wait <= self.good {
+                        self.tripped = false;
+                        self.good = 0;
+                    } else {
+                        self.good += 1;
+                    }
+                }
+            }
+            Class::Near => {
+                self.far = 0;
+                self.good = 0;
+                if limits.near <= self.near {
+                    self.tripped = true;
+                } else {
+                    self.near += 1;
+                }
+            }
+            Class::Far => {
+                self.good = 0;
+                if limits.near > self.near {
+                    self.near += 1;
+                } else {
+                    self.tripped = true;
+                }
+                if limits.far <= self.far {
+                    self.tripped = true;
+                } else {
+                    self.far += 1;
+                }
+            }
+        }
+    }
+}

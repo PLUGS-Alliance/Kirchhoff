@@ -1,0 +1,13 @@
+//! The inverter's control code: whole numbers alone, as a small chip would run it, 20,000 times a second.
+//!
+//! `guard` decides when the inverter has to let go of the wires. Its contract says when it must trip and when it must
+//! not, for any readings. `wave` measures the mains and shapes the current, and its code can't panic or overflow.
+
+#![targets("x86_64-linux")]
+#![total]
+
+mod guard;
+mod wave;
+
+pub use guard::{judge, Class, Guard, Limits};
+pub use wave::{Command, Controller, Reading, Settings};

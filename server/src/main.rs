@@ -4,18 +4,9 @@
 //! and opening the file replays the lines through the same API. So a log that was changed by hand
 //! gets the same checks as an agent does.
 
-mod api;
-mod design;
-mod facts;
-mod json;
-mod kicad;
-mod schematic;
-mod tools;
-mod units;
-mod view;
-
-use crate::design::Design;
-use crate::json::{object, parse, text, Json};
+use drawing::design::Design;
+use drawing::{api, facts, kicad, tools, view};
+use json::{object, parse, text, Json};
 use std::fs;
 use std::io::{self, BufRead, Write};
 

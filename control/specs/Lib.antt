@@ -1,0 +1,67 @@
+-- When the inverter must let go of the wires, and when it must not.
+
+from Prim.Native.Nat use suc, zero, ℕ, ◌+◌, ◌<◌, ◌≤◌
+from Rattle.control.types use Far, Good, Near, guard-Class, guard-Guard, guard-Limits
+from native.Bool use leb, ltb
+from std.Bool use Bool, cond, false, true
+from std.List use List, [], ◌∷◌, ◌++◌
+from std.Path use ◌≡◌
+
+-- The class of a reading. `cycle` is a time in nanoseconds, and `square` a mean square.
+abbrev pub class_of : guard-Limits → (cycle square : ℕ) → guard-Class
+class_of l cycle square =
+    cond (ltb cycle l.shortest) Far (cond (ltb l.longest cycle) Far (cond (ltb square l.least) Far
+      (cond (leb l.most square) Far (cond (ltb square l.low) Near (cond (leb l.high square) Near Good)))))
+
+abbrev pub start : guard-Guard
+start = record { tripped = true; far = 0; near = 0; good = 0; }
+
+abbrev pub next : guard-Limits → guard-Guard → guard-Class → guard-Guard
+next l g Good = record {
+  tripped = cond g.tripped (cond (leb l.wait g.good) false true) false;
+  far = 0;
+  near = 0;
+  good = cond g.tripped (cond (leb l.wait g.good) 0 (g.good + 1)) g.good;
+}
+next l g Near = record {
+  tripped = cond (leb l.near g.near) true g.tripped;
+  far = 0;
+  near = cond (leb l.near g.near) g.near (g.near + 1);
+  good = 0;
+}
+next l g Far = record {
+  tripped = cond (leb l.far g.far) true (cond (leb l.near g.near) true g.tripped);
+  far = cond (leb l.far g.far) g.far (g.far + 1);
+  near = cond (leb l.near g.near) g.near (g.near + 1);
+  good = 0;
+}
+
+-- The guard after a list of readings, the oldest first.
+abbrev pub after : guard-Limits → guard-Guard → List guard-Class → guard-Guard
+after l g [] = g
+after l g (c ∷ rest) = after l (next l g c) rest
+
+abbrev pub times : ℕ → guard-Class → List guard-Class
+times zero c = []
+times (suc n) c = c ∷ times n c
+
+-- It never misses: after `far + 1` far readings in a row it has tripped, whatever came before them.
+abbrev pub NeverMisses : Type 0
+NeverMisses = (l : guard-Limits) (g : guard-Guard) (before : List guard-Class)
+    → (after l g (before ++ times (suc l.far) Far)).tripped ≡ true
+
+-- It never cries wolf: while readings are good, a guard that hasn't tripped doesn't trip.
+abbrev pub NeverCriesWolf : Type 0
+NeverCriesWolf = (l : guard-Limits) (g : guard-Guard) (n : ℕ)
+    → g.tripped ≡ false → (after l g (times n Good)).tripped ≡ false
+
+-- Nor for fewer than `far + 1` far readings, if good ones stand before them and the near limit is not shorter.
+abbrev pub ForgivesShort : Type 0
+ForgivesShort = (l : guard-Limits) (g : guard-Guard) (n : ℕ)
+    → g.tripped ≡ false → n ≤ l.far → n ≤ l.near
+    → (after l (next l g Good) (times n Far)).tripped ≡ false
+
+-- It stays off: from any reading that isn't good, it takes more than `wait` good ones in a row to start again.
+abbrev pub StaysOff : Type 0
+StaysOff = (l : guard-Limits) (g : guard-Guard) (n : ℕ)
+    → g.tripped ≡ true → g.good ≡ 0 → n ≤ l.wait → (after l g (times n Good)).tripped ≡ true

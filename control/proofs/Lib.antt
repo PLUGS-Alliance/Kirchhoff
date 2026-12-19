@@ -1,0 +1,9 @@
+-- Why the code keeps its contracts.
+
+from RattleGenerated.Prelude use ThisTarget
+mod proofs {𝓁} ⦃this_target : ThisTarget⦄ where
+
+use Rattle.control.crate.needs {𝓁} as needs
+
+pub mod Trip
+pub from Rattle.core.specs.Lemmas.Auto use with_powers as default_tactic
