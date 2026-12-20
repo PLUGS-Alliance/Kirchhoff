@@ -50,7 +50,7 @@ The control code in `control/` is whole numbers alone, and the chip runs it 20,0
 
 The island that lived longest was solved twice, in the trip room's own model and in ngspice. The last power leaves after 73.5 ms by the one and 73.9 ms by the other. The program gives no more power from there on, and says 39 ms later that it has tripped. That is the 112.7 ms above.
 
-Two more things are read from the same file, and neither is a gate: [`materials/`](../materials/README.md) weighs what the device is made of, and [`requirements/`](../requirements/README.md) lists what the class asks of it, Secure and Circular too, with the room that checks each. The viewer shows both under Scores.
+Three more things come from the same file, and none is a gate: [`papers/`](../papers/build.py) draws the box and writes the label, the declaration and the repair guide, [`materials/`](../materials/README.md) weighs what the device is made of, and [`requirements/`](../requirements/README.md) lists what the class asks of it, Secure and Circular too, with the room that checks each. The viewer shows both under Scores.
 
 ## What it found
 
@@ -111,7 +111,7 @@ We chose the other cases ourselves, so a score of 1 means that a room catches wh
 
 - **The test is ours.** The house is resistors, coils and capacitors in parallel. The room `house` adds one motor or one more inverter, and a street with many was never tried. The search for the worst island tries many, and proves no limit.
 - **The program never ran on a real chip.** The model of the chip is our own, and the same hands wrote the program. A fact about the clocks, the timers or the converters that we got wrong is wrong in both. [`chip/README.md`](../chip/README.md) says what is checked and what isn't.
-- **A motor keeps an island alive.** In about 2 % of the houses with a motor that takes most of the power, the inverter feeds on for longer than 160 ms. The longest that a search found lived 0.75 s. Before the program looked at the voltage's own movement, it was 56 %, and up to 1.5 s. The rule's usual test has no motor in it. [`results/gaps/control.md`](../results/gaps/control.md) has the figures.
+- **The motor is one motor.** None of 74,000 islands with it went over 160 ms, and the longest was 142 ms. With a rotor that holds three times the energy it was 157 ms, and at five times 36 of 7,200 went over. No other kind of motor was tried. The rule's usual test has none in it. [`GAPS.md`](../GAPS.md) says what the program does about it and what didn't work.
 - **The panel is one curve.** It follows the light, but not shade on a part of it or its own heat. The tracker finds the one best point there is.
 - **The relays' contacts don't bounce, and their own spread is a guess.** Their sheet gives the longest times only.
 - **ngspice replays the program's orders.** The program and the circuit answer each other, step by step, in the trip room's own circuit model. ngspice then solves the same island with the orders that the program gave, so it checks the circuit and not the loop. The two voltages stay 0.11 % apart.
