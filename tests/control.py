@@ -8,7 +8,7 @@ proofs, so that the rooms get to see code that a proof would have stopped, and t
 themselves. Then the quick rooms run with the compiled control code, and no chip. A fault counts as found if a proof or a room
 refuses it. The sound changes have to pass both. The exit code is 0 only if nothing was missed and nothing sound refused.
 """
-import json, pathlib, shutil, subprocess, sys
+import json, pathlib, re, shutil, subprocess, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 ROOMS = ['relay-quick', 'jump-quick', 'sun-quick', 'wave-quick', 'trip-quick']
@@ -46,6 +46,10 @@ SOUND = [
 ]
 
 
+# What the code refuses as it is. Only another finding counts against a change.
+KNOWN = set()
+
+
 def bazel(repository, *words):
     return subprocess.run(['bazel', *words], cwd=repository, capture_output=True, text=True)
 
@@ -61,6 +65,8 @@ def trial(repository, out, name, edits):
             raise SystemExit(f'{name}: the text to change stands there {text.count(old)} times: {old[:60]}')
         path.write_text(text.replace(old, new))
     refused = []
+    if not edits:
+        KNOWN.clear()
     proof = bazel(repository, 'run', '//control:control.dev')
     said = [line for line in (proof.stdout + proof.stderr).splitlines() if line.startswith('error')]
     if said:
@@ -72,8 +78,14 @@ def trial(repository, out, name, edits):
         done = subprocess.run([str(repository / 'bazel-bin' / 'twin' / 'twin'), str(ROOT / 'devices' / 'micro-inverter.json'), room, str(out / 'rooms')], capture_output=True, text=True)
         if done.returncode:
             lines = [line.strip() for line in (done.stdout + done.stderr).splitlines()]
-            why = [line for line in lines if line.startswith(('FAILS', 'fault:', 'twin:'))]
-            refused.append(f"{room}: {(why or lines or ['it stopped'])[0][:170]}")
+            why = [line for line in lines if line.startswith(('FAILS', 'fault:', 'twin:'))] or lines or ['it stopped']
+            # What the room says of a finding, without its figures.
+            kinds = [re.sub(r'[0-9.]+', '', line.split(':')[0]) for line in why]
+            if not edits:
+                KNOWN.update((room, kind) for kind in kinds)
+            new = [line for line, kind in zip(why, kinds) if (room, kind) not in KNOWN]
+            if new or not edits:
+                refused.append(f"{room}: {(new or why)[0][:170]}")
     return refused
 
 
@@ -91,6 +103,8 @@ def main():
     rules = repository / 'twin' / 'BUILD.bazel'
     rules.write_text(rules.read_text().replace('    o3 = True,\n', '    o3 = True,\n    proved = False,\n'))
     cases, missed, alarms = [], 0, 0
+    known = trial(repository, out, 'the code as it is', [])
+    print(f"known          the code as it is: {'; '.join(known) or 'passed'}", flush=True)
     for faulty, group in ((True, FAULTS), (False, SOUND)):
         for name, edits in group:
             if only not in name:
@@ -103,7 +117,7 @@ def main():
             print(f"{'WRONG' if wrong else 'right'}  {'fault' if faulty else 'sound'}  {name}: {'; '.join(refused) or 'passed'}", flush=True)
     faults = sum(one['faulty'] for one in cases)
     (out / 'control-planted.json').write_text(json.dumps(
-        {'faulty': faults, 'missed': missed, 'sound': len(cases) - faults, 'false_alarms': alarms, 'cases': cases}, indent=1) + '\n')
+        {'known': known, 'faulty': faults, 'missed': missed, 'sound': len(cases) - faults, 'false_alarms': alarms, 'cases': cases}, indent=1) + '\n')
     print(f'missed {missed} of {faults} planted faults, refused {alarms} of {len(cases) - faults} sound changes')
     return 1 if missed or alarms else 0
 

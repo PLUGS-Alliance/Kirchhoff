@@ -373,7 +373,9 @@ pub fn read(device: &Device) -> Result<Plan, String> {
     let (line_top, line_bottom) = (ohms("sense.line_top")?, ohms("sense.line_bottom")?);
     // Without this figure the dividers rest at the chip's ground, as they do when nothing joins them to the supply.
     let middle = if device.has("sense.line_middle") { volts("sense.line_middle")? } else { 0.0 };
-    let (link_top, link_bottom) = (ohms("sense.link_top")?, ohms("sense.link_bottom")?);
+    // A design that does not read its link has no divider there, and the program reads nothing.
+    let reads_link = device.has("sense.link_top");
+    let (link_top, link_bottom) = if reads_link { (ohms("sense.link_top")?, ohms("sense.link_bottom")?) } else { (1.0e12, 1.0) };
     let (panel_top, panel_bottom) = (ohms("sense.panel_top")?, ohms("sense.panel_bottom")?);
     // The winding shows the panel's voltage by its turns, less what its diode keeps.
     let ratio = count("stage.primary")? / count("sense.panel_turns")?;
@@ -441,8 +443,8 @@ pub fn read(device: &Device) -> Result<Plan, String> {
             offset: count("tolerance.offset")?,
             drop: share("tolerance.drop")?,
             middle: if middle > 0.0 { share("tolerance.middle")? } else { 0.0 },
-            relay: share("tolerance.relay")?,
-            again: device.si("tolerance.relay_again", Quantity::Time)?,
+            relay: if device.has("tolerance.relay") { share("tolerance.relay")? } else { 1.0 },
+            again: if device.has("tolerance.relay_again") { device.si("tolerance.relay_again", Quantity::Time)? } else { 0.0 },
         },
         bleed_ohms: bleed(device, &contacts)?,
         motor: motor(device)?,
@@ -502,7 +504,7 @@ pub fn settings(device: &Device, plan: &Plan) -> Result<Settings, String> {
     };
     let bounds = if device.has("control.jump_voltage") {
         let peak = share("control.jump_voltage")? * plan.volts * 1.4142135623730951;
-        Bounds { mains: (peak / plan.line_step) as u32, link: (peak / plan.link_step) as u32, ticks: count("control.jump_ticks")? }
+        Bounds { mains: (peak / plan.line_step) as u32, link: if device.has("sense.link_top") { (peak / plan.link_step) as u32 } else { 4096 }, ticks: count("control.jump_ticks")? }
     } else {
         Bounds { mains: 4096, link: 4096, ticks: 0 }
     };
@@ -518,7 +520,7 @@ pub fn settings(device: &Device, plan: &Plan) -> Result<Settings, String> {
         }
     }
     let after = |path: &str, most: f64| -> Result<u32, String> { Ok(((device.si(path, Quantity::Time)? + most) / plan.tick + 0.5) as u32) };
-    let contacts = if fitted {
+    let contacts = if fitted && device.has("sense.link_top") {
         Contacts {
             check: ticks("control.weld_check")?,
             volts: (device.si("control.weld_volts", Quantity::Voltage)? / plan.link_step) as u32,

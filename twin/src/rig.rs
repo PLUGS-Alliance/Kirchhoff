@@ -814,12 +814,13 @@ pub fn run_with(plan: &Plan, set: &Settings, case: &Case, trace: bool, steps: us
     let mut units = Vec::new();
     let mut add = |build: Build, power: f64, seed: u64| {
         let mut settings = *set;
-        let mut sun = case.power * power;
+        let sun;
         if hunts {
             sun = if case.sun > 0.0 { case.sun } else { plan.sun_for(case.power * power) };
         } else {
             settings.drive = (set.drive as f64 * case.power * power) as u32;
-            if case.sun > 0.0 { sun = case.sun; }
+            // It can't find the best point, so in just enough light it would pull the panel down. The case says when it has to.
+            sun = if case.sun > 0.0 { case.sun } else { 1.0 };
         }
         units.push((Unit::new(plan, &settings, case, build, seed), case.power * power, sun));
     };

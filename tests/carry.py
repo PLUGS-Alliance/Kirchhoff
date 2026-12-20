@@ -21,9 +21,9 @@ def main():
     circuit, firmware = out / 'circuit', out / 'firmware'
     results = []
 
-    def room(name, folder=out, title=None):
+    def room(name, folder=out, title=None, chip=True):
         began = time.time()
-        done = subprocess.run([twin, str(DEVICE), name, str(folder), str(firmware)], capture_output=True, text=True)
+        done = subprocess.run([twin, str(DEVICE), name, str(folder), *([str(firmware)] if chip else [])], capture_output=True, text=True)
         said = (done.stdout + done.stderr).strip()
         (out / f'{name}.txt').write_text(said + '\n')
         if title:
@@ -45,6 +45,9 @@ def main():
     print(f'      (firmware, outside   {made.stdout.strip()})', flush=True)
     room('firmware', title='firmware')
     room('trip-quick' if quick else 'trip', title='trip, in the rig')
+    for name, title in (('relay', 'relays'), ('jump', 'voltage jumps'), ('sun', 'sun and ramp'), ('house', 'harder houses'), ('wave', 'shape of the current')):
+        # These run the control code as it is compiled for this computer. On the chip's model, the ramp alone would take hours.
+        room(name + '-quick' if quick else name, title=title, chip=False)
     circuit.mkdir(exist_ok=True)
     (circuit / 'worst-island.json').write_text((out / 'worst-island.json').read_text())
     room('circuit-decks', circuit)
