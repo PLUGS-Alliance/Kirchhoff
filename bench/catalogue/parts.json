@@ -4922,7 +4922,72 @@
     "K",
     "p. 2, electrical table, greatest at rated current"
    ],
-   "note": "Good choice: ceramic body, 1500 A breaking at 250 V AC. Opens in 0.15 s to 5 s at 4 times rated current (p. 1) so it rides through the start-up surge."
+   "note": "Ceramic body, 1500 A breaking. Trap: a surge of 6 kV through a varistor behind it passes about 90 A2s, and it melts at 47."
+  },
+  "fuse-6A3-ceramic-021506.3": {
+   "kind": "fuse",
+   "part": "021506.3MXP",
+   "maker": "Littelfuse",
+   "source": "https://static.chipdip.ru/lib/571/DOC016571120.pdf (copy of the Littelfuse 215 series sheet, revised GD 10/13/21)",
+   "land": "5 x 20 mm cartridge, ceramic",
+   "size": [
+    [
+     "20.5 mm",
+     "K",
+     "p. 4, dimensions, 20 +/- 0.5 mm"
+    ],
+    [
+     "5.3 mm",
+     "K",
+     "p. 4, dimensions, diameter 5.2 +0.1/-0.2 mm"
+    ],
+    [
+     "5.3 mm",
+     "K",
+     "p. 4, dimensions, round body"
+    ]
+   ],
+   "mass": [
+    "0.8 g",
+    "E",
+    "not on sheet; typical for a 5 x 20 mm ceramic cartridge"
+   ],
+   "price": [
+    "0.75 USD",
+    "?",
+    "a guess from the 4 A part of the same series"
+   ],
+   "ceiling": [
+    "125 degC",
+    "K",
+    "ambient, p. 2, product characteristics, operating temperature -55 to +125 degC"
+   ],
+   "rated": [
+    "6.3 A",
+    "K",
+    "p. 2, electrical table, 250 V AC"
+   ],
+   "melt": [
+    "128.75 A2s",
+    "K",
+    "p. 2, electrical table, nominal melting I2t, test at 10 times rated current"
+   ],
+   "breaking": [
+    "1500 A at 250 V AC",
+    "K",
+    "p. 2, electrical table, interrupting rating (4 A to 6.3 A lower under some agency marks: 100 A at 305 V AC, see footnote p. 2)"
+   ],
+   "series": [
+    "10.8 mohm",
+    "K",
+    "p. 2, electrical table, nominal cold resistance"
+   ],
+   "drop": [
+    "100 mV",
+    "K",
+    "p. 2, electrical table, greatest at rated current"
+   ],
+   "note": "Outlasts the combination wave of 6 kV behind a varistor, about 90 A2s, which the 4 A part doesn't."
   },
   "fuse-3p15A-ceramic-S505": {
    "kind": "fuse",

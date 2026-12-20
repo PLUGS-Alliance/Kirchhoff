@@ -85,6 +85,7 @@ def surge(circuit, out, workers):
                 decks[name] = runs[name][1].text(5e-8, run.stop)
     answers = solve(decks, out, workers)
     worst, figures = {}, {}
+    fuses = [ref for ref in circuit.of('fuse') if circuit.parts[ref]['type'] != 'chip-fuse' and set(circuit.ends(ref)) <= circuit.power]
     for name, (kv, deck) in runs.items():
         answer = need(answers, name)
         keep = answer.time >= at
@@ -97,12 +98,17 @@ def surge(circuit, out, workers):
             if what == 'R' and circuit.kind(part) in ('varistor', 'tvs') if part in circuit.parts else False:
                 amps = answer.v(a, b) / value
                 taken[part] = {'amps': round(float(np.max(np.abs(amps[keep])))), 'volts': round(float(np.max(np.abs((answer.v(a, low(circuit.ends(part)[1]).replace('pgnd', '0')))[keep]))))}
+        for ref in fuses:
+            amps = next(answer.v(a, b) / value for part, what, a, b, value, *more in deck.elements if part == ref and what == 'R')
+            square = float(np.trapezoid((amps ** 2)[keep], answer.time[keep]))
+            if square > worst.get((kv, ref, 'square of the current over time'), (0,))[0]:
+                worst[(kv, ref, 'square of the current over time')] = (square, circuit.figure(ref, 'melt', 46.96), 'A2s')
         link = float(np.max(answer.v('link', 'hret')[keep]))
         figures[name] = {'link': round(link), 'plug': round(float(np.max(np.abs(answer.v('l', 'n')[keep])))), 'taken': taken}
     findings = [finding(f'part:{ref}', f'{what} in a surge of {kv} kV', value, round(limit, 1), unit)
-                for (kv, ref, what), (value, limit, unit) in worst.items() if what == 'voltage' and value > 0.4 * limit]
+                for (kv, ref, what), (value, limit, unit) in worst.items() if what != 'peak current' and value > 0.4 * limit]
     top = max((f for f in findings), key=lambda f: f['value'] / f['limit'], default=None)
-    return room('surge', f'the hardest hit is {top["on"][0][5:]}, {top["what"]}: {top["value"]:.0f} of {top["limit"]:.0f} V' if top else 'nothing is hit', findings, figures)
+    return room('surge', f'the hardest hit is {top["on"][0][5:]}, {top["what"]}: {top["value"]:.0f} of {top["limit"]:.0f} {top["unit"]}' if top else 'nothing is hit', findings, figures)
 
 
 def closing(circuit, out, workers):
@@ -177,7 +183,7 @@ def sensing(circuit, out, workers):
         # The converter reads nothing below its ground or above its supply.
         reads[name] = float(np.max(np.clip(a, 0, 3.3) - np.clip(b, 0, 3.3)))
         figures[name] = {'line': [round(float(a.min()), 3), round(float(a.max()), 3)], 'neutral': [round(float(b.min()), 3), round(float(b.max()), 3)], 'difference': round(reads[name], 4)}
-    share = reads['open'] / reads['closed']
+    share = reads['open'] / reads['closed'] if reads['closed'] > 0.01 else 0.0
     findings = [finding([f'net:{circuit.pins(chip)["PA0"]}', f'net:{circuit.pins(chip)["PA4"]}'], 'what the chip reads of the mains with the relays open, as a share of what there is', share * 100, 98.0, '%', 'at least')]
     return room('sensing', f'with the relays open the chip reads {share:.0%} of the mains', findings, figures)
 
@@ -279,11 +285,13 @@ def broken(circuit, out, workers):
         figures[key[7:]] = row
     tracks = [row['let_through'] for row in figures.values() if 'let_through' in row]
     if tracks:
-        # Onderdonk's formula: 1 mm of copper of 70 um (rules.json), from 80 to 1083 degC. The fuse's arc would lower what it lets
-        # through, and no deck has the arc, so this is the most.
-        square = 1.0 * 0.070 * 1973.5
+        # Onderdonk's formula, from 80 to 1083 degC, for 70 um of copper as wide as rules.json makes it for the fuse's rating. The
+        # fuse's arc would lower what it lets through, and no deck has the arc, so this is the most.
+        rated = circuit.figure(fuses[0], 'rated', 4.0)
+        wide = (rated / 0.048 / 20 ** 0.44) ** (1 / 0.725) * 645.16e-6 / 0.070
+        square = wide * 0.070 * 1973.5
         stands_ = square ** 2 * math.log10((1083 - 80) / (234 + 80) + 1) / 33
-        findings.append(finding('net:LG', 'square of the current over time that the fuse lets through, beside what a track of 1 mm stands', max(tracks), round(stands_), 'A2s'))
+        findings.append(finding('net:LG', 'square of the current over time that the fuse lets through, beside what its track stands', max(tracks), round(stands_), 'A2s'))
     slow = {}
     for ref in circuit.of('res'):
         a, b = circuit.ends(ref)

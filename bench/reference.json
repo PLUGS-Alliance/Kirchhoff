@@ -329,7 +329,7 @@
    }
   },
   "F1": {
-   "type": "fuse-4A-ceramic-0215004",
+   "type": "fuse-6A3-ceramic-021506.3",
    "pins": {
     "1": "L",
     "2": "LG"

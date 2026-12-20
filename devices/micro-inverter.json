@@ -973,14 +973,17 @@
       ]
     },
     "fuse": {
-      "part": "0215004.MXEP, 4 A time-lag",
+      "part": "021506.3MXP, 6.3 A time-lag",
       "maker": "Littelfuse",
       "source": "littelfuse",
       "mark": "K",
       "land": "axial-fuse",
       "pins": [{"pin": "1", "name": "1", "role": "passive"}, {"pin": "2", "name": "2", "role": "passive"}],
       "heat": {"inside": ["20 K/W", "?", "typical"], "ceiling": ["100 degC", "?", "typical"], "mass": ["1 g", "?", "typical"]},
-      "model": {"series": ["20 mohm", "?", "typical, a 4 A fuse when cold"]}
+      "model": {"series": ["10.8 mohm", "K", "littelfuse, p. 2, when cold"],
+        "rated": ["6.3 A", "K", "littelfuse, p. 2"],
+        "melt": "128.75 A2s",
+        "breaking": ["1500 A", "K", "littelfuse, p. 2, at 250 V AC"]}
     },
     "chip-fuse": {
       "part": "a 1 A 63 V chip fuse",
@@ -1495,7 +1498,7 @@
     "L3": {"type": "choke", "value": "3.3 mH", "pins": {"A1": "LE", "A2": "LC", "B1": "NE", "B2": "NC"}},
     "C24": {"type": "film-x2-330", "value": "330 nF", "pins": {"1": "LF", "2": "NF"}},
     "RV1": {"type": "varistor", "value": "150 VAC", "pins": {"1": "LG", "2": "N"}},
-    "F1": {"type": "fuse", "value": "4 A", "pins": {"1": "L", "2": "LG"}},
+    "F1": {"type": "fuse", "value": "6.3 A", "pins": {"1": "L", "2": "LG"}},
     "J2": {"type": "mains-terminal", "value": "120 V", "pins": {"L": "L", "N": "N"}},
     "R24": {"type": "chip-1206", "value": "9.1 kohm", "ohms": "9.1 kohm", "tolerance": "1 %", "pins": {"1": "LF", "2": "XA"}},
     "R25": {"type": "chip-1206", "value": "9.1 kohm", "ohms": "9.1 kohm", "tolerance": "1 %", "pins": {"1": "XB", "2": "NF"}},
@@ -1632,7 +1635,7 @@
     "RV2": {"type": "varistor", "value": "150 VAC", "pins": {"1": "LINK", "2": "HRET"}}
   },
   "paths": [
-    {"part": "F1", "a": "1", "b": "2", "fuse": "4 A"},
+    {"part": "F1", "a": "1", "b": "2", "fuse": "6.3 A"},
     {"part": "F2", "a": "1", "b": "2", "fuse": "1 A"},
     {"part": "L1", "a": "1", "b": "2"},
     {"part": "L2", "a": "1", "b": "2"},
