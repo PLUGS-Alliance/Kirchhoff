@@ -76,6 +76,7 @@ We chose the cases ourselves, so a score of 1 means that a room catches what we 
 - **The test is ours.** The house is resistors, coils and capacitors in parallel. It has no motors and no other inverters. The search for the worst island tries many, and proves no limit.
 - **The program never ran on a real chip.** The model of the chip is our own, and the same hands wrote the program. A fact about the clocks, the timers or the converters that we got wrong is wrong in both. [`chip/README.md`](../chip/README.md) says what is checked and what isn't.
 - **Nothing follows the sun yet.** The program sends out a fixed current, which the twin sets for each run.
+- **ngspice replays the program's orders.** The program and the circuit answer each other, step by step, in the trip room's own circuit model. ngspice then solves the same island with the orders that the program gave, so it checks the circuit and not the loop. The two voltages stay 0.09 % apart.
 - **Many figures are typical ones.** Of the 252 that carry a mark in the device file, 120 are known from a source, 81 are estimates and 51 are guesses. The transformer's leak, its stray capacitance and the diodes' recovery matter most.
 - **The circuit room allows 5 %** between a part's law and ngspice's answer. That is loose, because summing the fastest ringing is the hard part.
 - **The heat rests on the lid.** It has to stand in open air. Against a hot panel the same board fails. The films of air come from textbook formulas.
