@@ -338,13 +338,14 @@ pub fn room(device: &Device, out: &str, firmware: &str) -> Result<bool, String> 
     let mut stacks = Vec::new();
     let deepest = if calm.deepest < quiet.joined.seen.deepest { calm.deepest } else { quiet.joined.seen.deepest };
     stacks.push((String::from("handlers"), symbols.top - deepest, symbols.top - symbols.low));
+    let words = symbols.places[5];
     for k in 0..TASKS {
-        let base = symbols.stacks + k * 4 * WORDS;
+        let base = symbols.stacks + k * 4 * words;
         let mut free = 1;
-        while free < WORDS && chip.peek(base + 4 * free) == 0 {
+        while free < words && chip.peek(base + 4 * free) == 0 {
             free += 1;
         }
-        stacks.push((format!("task {}", k + 1), 4 * (WORDS - free), 4 * WORDS));
+        stacks.push((format!("task {}", k + 1), 4 * (words - free), 4 * words));
     }
     for (name, used, size) in &stacks {
         if (*size - *used) as f64 <= spare * *size as f64 {
@@ -361,7 +362,7 @@ pub fn room(device: &Device, out: &str, firmware: &str) -> Result<bool, String> 
     rows.push((String::from("ticks_unlike_the_code_beside"), format!("{}", calm.odd)));
 
     for note in &quiet.joined.chip.notes {
-        faults.push(format!("misuse: {}", note));
+        faults.insert(0, format!("misuse: {}", note));
     }
     let pass = faults.is_empty();
     println!(
@@ -390,6 +391,5 @@ pub fn room(device: &Device, out: &str, firmware: &str) -> Result<bool, String> 
     Ok(pass)
 }
 
-/// The kernel's tasks and the words of each one's stack, as `kernel.rs` has them.
+/// The kernel's tasks, the one that only sleeps among them.
 const TASKS: u32 = 4;
-const WORDS: u32 = 128;

@@ -35,15 +35,17 @@ static CONTROLLER: Own<Controller> = Own(UnsafeCell::new(MaybeUninit::uninit()))
 #[no_mangle]
 static SETUP: Own<Settings> = Own(UnsafeCell::new(MaybeUninit::uninit()));
 
-/// Where the guard's fields lie in `CONTROLLER`, and the drive in `SETUP`, for whoever looks at the program from outside.
+/// Where the guard's fields lie in `CONTROLLER`, and the drive in `SETUP`, and how many words each task's stack has, for
+/// whoever looks at the program from outside.
 #[no_mangle]
 #[used]
-static WHERE: [u32; 5] = [
+static WHERE: [u32; 6] = [
     (offset_of!(Controller, guard) + offset_of!(Guard, tripped)) as u32,
     (offset_of!(Controller, guard) + offset_of!(Guard, far)) as u32,
     (offset_of!(Controller, guard) + offset_of!(Guard, near)) as u32,
     (offset_of!(Controller, guard) + offset_of!(Guard, good)) as u32,
     offset_of!(Settings, drive) as u32,
+    kernel::WORDS as u32,
 ];
 
 /// Passes of the control interrupt, and what keeps the inverter off, one bit for each reason.

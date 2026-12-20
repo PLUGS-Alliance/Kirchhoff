@@ -92,8 +92,8 @@ pub struct Symbols {
     pub stacks: u32,
     pub low: u32,
     pub top: u32,
-    /// Where the guard's fields lie in the controller, and the drive in the setup.
-    pub places: [u32; 5],
+    /// Where the guard's fields lie in the controller, and the drive in the setup. Last, the words of a task's stack.
+    pub places: [u32; 6],
 }
 
 pub struct Joined {
@@ -179,9 +179,9 @@ pub fn load(device: &Device, plan: &Plan, folder: &str) -> Result<Booted, String
     let places = at("WHERE")?;
     let mut symbols = Symbols {
         controller: at("CONTROLLER")?, setup: at("SETUP")?, hold: at("HOLD")?, stacks: at("STACKS")?, low: at("__stack_low")?,
-        top: at("__stack_top")?, places: [0; 5],
+        top: at("__stack_top")?, places: [0; 6],
     };
-    for k in 0..5 {
+    for k in 0..6 {
         symbols.places[k] = chip.peek(places + 4 * k as u32);
     }
     let above = ohms(device, "R41")?;
