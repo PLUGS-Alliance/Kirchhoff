@@ -8,7 +8,7 @@ firmware for the chip, and ngspice solves the circuit: `spice.py` runs it in a c
 room and the circuit room, the firmware on the chip's model gives every order. The exit code is 0 only if every room
 passes. With --quick the trip room runs a tenth of its islands.
 """
-import pathlib, subprocess, sys, time
+import concurrent.futures, pathlib, subprocess, sys, time
 
 HERE = pathlib.Path(__file__).resolve().parent
 DEVICE = HERE.parent / 'devices' / 'micro-inverter.json'
@@ -43,20 +43,31 @@ def main():
     if made.returncode:
         raise SystemExit(f'the firmware does not build: {made.stderr[-2000:]}')
     print(f'      (firmware, outside   {made.stdout.strip()})', flush=True)
-    room('firmware', title='firmware')
-    room('trip-quick' if quick else 'trip', title='trip, in the rig')
-    for name, title in (('relay', 'relays'), ('jump', 'voltage jumps'), ('sun', 'sun and ramp'), ('house', 'harder houses'), ('wave', 'shape of the current')):
+
+    def on_the_chip():
+        room('firmware', title='firmware')
+        room('trip-quick' if quick else 'trip', title='trip, in the rig')
+        circuit.mkdir(exist_ok=True)
+        (circuit / 'worst-island.json').write_text((out / 'worst-island.json').read_text())
+        room('circuit-decks', circuit)
+        spice(circuit)
+        room('circuit', circuit, 'circuit, by ngspice')
+        for name in ('losses.json', 'losses-clamp.json'):
+            (out / name).write_text((circuit / name).read_text())
+
+    def as_compiled():
         # These run the control code as it is compiled for this computer. On the chip's model, the ramp alone would take hours.
-        room(name + '-quick' if quick else name, title=title, chip=False)
-    circuit.mkdir(exist_ok=True)
-    (circuit / 'worst-island.json').write_text((out / 'worst-island.json').read_text())
-    room('circuit-decks', circuit)
-    spice(circuit)
-    room('circuit', circuit, 'circuit, by ngspice')
-    for name in ('losses.json', 'losses-clamp.json'):
-        (out / name).write_text((circuit / name).read_text())
-    room('board', title='board')
-    room('factory', title='factory files')
+        for name, title in (('relay', 'relays'), ('jump', 'voltage jumps'), ('sun', 'sun and ramp'), ('house', 'harder houses'), ('wave', 'shape of the current')):
+            room(name + '-quick' if quick else name, title=title, chip=False)
+
+    def on_the_board():
+        room('board', title='board')
+        room('factory', title='factory files')
+
+    # None of the three needs anything of the others, so they run beside each other.
+    with concurrent.futures.ThreadPoolExecutor() as side:
+        for done in [side.submit(one) for one in (on_the_chip, as_compiled, on_the_board)]:
+            done.result()
     room('heat', title='heat')
     room('heat-deck')
     spice(out / 'heat')
