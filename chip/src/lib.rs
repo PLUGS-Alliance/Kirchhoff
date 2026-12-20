@@ -48,8 +48,8 @@ pub struct Tick {
     pub started: u64,
     pub entered: u64,
     pub done: u64,
-    /// What the program read: the three voltages and the current.
-    pub read: [u32; 4],
+    /// What the program read: the two lines, the panel, the current and the link.
+    pub read: [u32; 5],
     pub out: Out,
     /// What the two timers will take at their next period.
     pub next: [u32; 2],
@@ -64,6 +64,8 @@ pub struct Out {
     pub on: [f64; 2],
     /// The bridge's four switches: the first leg's high and low one, then the second's.
     pub legs: [bool; 4],
+    /// The relays in the line and in the neutral.
+    pub relays: [bool; 2],
     pub lamp: bool,
 }
 
@@ -130,7 +132,7 @@ pub struct Chip {
     lowest: [u32; 2],
 }
 
-pub const NOTHING: Out = Out { run: false, on: [0.0, 0.0], legs: [false; 4], lamp: false };
+pub const NOTHING: Out = Out { run: false, on: [0.0, 0.0], legs: [false; 4], relays: [false; 2], lamp: false };
 
 impl Chip {
     /// A chip with this in its flash, at the moment when power comes on. Each pin that reads has the resistance and the
@@ -190,7 +192,7 @@ impl Chip {
             resets: 0,
             instructions: 0,
             ticks: 0,
-            last: Tick { started: 0, entered: 0, done: 0, read: [0; 4], out: NOTHING, next: [0; 2] },
+            last: Tick { started: 0, entered: 0, done: 0, read: [0; 5], out: NOTHING, next: [0; 2] },
             late: 0,
             busy: 0,
             stuck: false,

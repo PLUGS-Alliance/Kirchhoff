@@ -119,7 +119,7 @@ def main():
     work.mkdir(parents=True)
     for file in sorted(pathlib.Path(given.source).glob('*.rs')):
         shutil.copy(file, work / file.name)
-    for name in ('guard', 'wave'):
+    for name in ('guard', 'relay', 'wave'):
         (work / f'{name}.rs').write_text(leave_out_contracts((pathlib.Path(given.control) / f'{name}.rt').read_text()))
     run([str(pathlib.Path(given.twin).resolve()), str(given.device), 'firmware-settings', str(work)])
 

@@ -5,7 +5,7 @@
 
 use crate::plan::Plan;
 use chip::{Chip, Facts, Tick};
-use control::{Command, Controller, Guard, Reading, Settings};
+use control::{Command, Controller, Flaw, Guard, Reading, Relays, Settings, Step};
 use device::amount::{read, round, si};
 use device::Device;
 use json::Json;
@@ -92,8 +92,48 @@ pub struct Symbols {
     pub stacks: u32,
     pub low: u32,
     pub top: u32,
-    /// Where the guard's fields lie in the controller, and the drive in the setup. Last, the words of a task's stack.
-    pub places: [u32; 6],
+    /// Where the guard's fields lie in the controller, the drive in the setup, the words of a task's stack, and where the
+    /// relays' step and its ticks lie in the controller.
+    pub places: [u32; 8],
+}
+
+/// What the five pins read, in steps of the converter.
+pub struct Pins {
+    pub line: f64,
+    pub neutral: f64,
+    pub current: f64,
+    pub panel: f64,
+    pub link: f64,
+}
+
+/// Where the rig sets the program when the five minutes are over, as a debugger would.
+#[derive(Clone, Copy)]
+pub struct Start {
+    pub tripped: bool,
+    pub good: u32,
+    pub step: Step,
+}
+
+impl Start {
+    pub fn give(&self, controller: &mut Controller) {
+        controller.guard = Guard { tripped: self.tripped, far: 0, near: 0, good: self.good };
+        controller.relays = Relays { step: self.step, left: 0, flaw: Flaw::Nothing };
+    }
+}
+
+/// The number by which the chip knows a step.
+fn number(step: Step) -> u8 {
+    match step {
+        Step::Rest => 0,
+        Step::Look => 1,
+        Step::Second => 2,
+        Step::Between => 3,
+        Step::First => 4,
+        Step::Aim => 5,
+        Step::Close => 6,
+        Step::Feed => 7,
+        Step::Stuck => 8,
+    }
 }
 
 pub struct Joined {
@@ -131,6 +171,15 @@ pub fn facts(device: &Device, plan: &Plan) -> Result<Facts, String> {
     })
 }
 
+/// One resistor beside another, if that one is there.
+fn with(device: &Device, value: f64, part: &str) -> Result<f64, String> {
+    if !device.has(&format!("parts.{}", part)) {
+        return Ok(value);
+    }
+    let other = ohms(device, part)?;
+    Ok(value * other / (value + other))
+}
+
 fn ohms(device: &Device, part: &str) -> Result<f64, String> {
     Ok(si(read(device.text(&format!("parts.{}.ohms", part))?, Quantity::Resistance)?, Quantity::Resistance))
 }
@@ -144,10 +193,11 @@ fn sources(device: &Device) -> Result<[(f64, f64); 8], String> {
     let beside = |a: f64, b: f64| a * b / (a + b);
     let line = 2.0 * ohms(device, "R28")?;
     let mut all = [(0.0, 0.0); 8];
-    all[0] = (beside(line, ohms(device, "R29")?), farads(device, "C26")?);
+    all[0] = (with(device, beside(line, ohms(device, "R29")?), "R44")?, farads(device, "C26")?);
     all[1] = (ohms(device, "R26")?, farads(device, "C25")?);
-    all[4] = (beside(2.0 * ohms(device, "R31")?, ohms(device, "R32")?), farads(device, "C27")?);
+    all[4] = (with(device, beside(2.0 * ohms(device, "R31")?, ohms(device, "R32")?), "R45")?, farads(device, "C27")?);
     all[5] = (beside(ohms(device, "R36")?, ohms(device, "R37")?), farads(device, "C30")?);
+    all[6] = (beside(ohms(device, "R33")? + ohms(device, "R34")?, ohms(device, "R35")?), farads(device, "C28")?);
     // The thermistor at 50 degrees, beside its resistor to the supply.
     all[7] = (beside(WARM, ohms(device, "R41")?), farads(device, "C37")?);
     Ok(all)
@@ -179,9 +229,9 @@ pub fn load(device: &Device, plan: &Plan, folder: &str) -> Result<Booted, String
     let places = at("WHERE")?;
     let mut symbols = Symbols {
         controller: at("CONTROLLER")?, setup: at("SETUP")?, hold: at("HOLD")?, stacks: at("STACKS")?, low: at("__stack_low")?,
-        top: at("__stack_top")?, places: [0; 6],
+        top: at("__stack_top")?, places: [0; 8],
     };
-    for k in 0..6 {
+    for k in 0..8 {
         symbols.places[k] = chip.peek(places + 4 * k as u32);
     }
     let above = ohms(device, "R41")?;
@@ -198,7 +248,7 @@ pub fn load(device: &Device, plan: &Plan, folder: &str) -> Result<Booted, String
     // It starts with no mains at the wires. Each run begins from here.
     let mut joined = Joined::new(&cold, &set, 1);
     for _ in 0..STARTS {
-        joined.run(0.000002, 0.0, 0.0, 0.0, 0.0);
+        joined.run(0.000002, &Pins { line: plan.line_rest, neutral: plan.line_rest, current: 0.0, panel: 0.0, link: 0.0 });
     }
     if joined.chip.ticks < 100 {
         return Err(format!("the firmware doesn't start: {}", joined.chip.notes.join("; ")));
@@ -234,11 +284,12 @@ impl Joined {
     }
 
     /// Runs the chip on, with these readings at its pins, in steps of its converter.
-    pub fn run(&mut self, seconds: f64, line: f64, neutral: f64, current: f64, panel: f64) {
-        self.chip.drive(0, line * self.step);
-        self.chip.drive(4, neutral * self.step);
-        self.chip.drive(5, panel * self.step);
-        self.chip.drive(1, current * self.step / 32.0);
+    pub fn run(&mut self, seconds: f64, pins: &Pins) {
+        self.chip.drive(0, pins.line * self.step);
+        self.chip.drive(4, pins.neutral * self.step);
+        self.chip.drive(5, pins.panel * self.step);
+        self.chip.drive(6, pins.link * self.step);
+        self.chip.drive(1, pins.current * self.step / 32.0);
         self.chip.drive(7, self.warm * self.step);
         self.chip.run(seconds);
         self.fresh = self.chip.ticks != self.ticks;
@@ -260,7 +311,10 @@ impl Joined {
         if took > self.seen.longest {
             self.seen.longest = took;
         }
-        let reading = Reading { line: tick.read[0] as u16, neutral: tick.read[1] as u16, panel: tick.read[2] as u16, current: tick.read[3] as u16 };
+        let reading = Reading {
+            line: tick.read[0] as u16, neutral: tick.read[1] as u16, panel: tick.read[2] as u16, current: tick.read[3] as u16,
+            link: tick.read[4] as u16,
+        };
         let want = self.beside.tick(&self.set, reading);
         let legs = if !want.run || !want.bridge {
             [false; 4]
@@ -269,7 +323,7 @@ impl Joined {
         } else {
             [false, true, true, false]
         };
-        let same = tick.out.run == want.run && tick.out.legs == legs && tick.next == [want.duty, want.duty];
+        let same = tick.out.run == want.run && tick.out.legs == legs && tick.next == [want.duty, want.duty] && tick.out.relays == [want.first, want.second];
         if !same && !self.apart {
             self.seen.odd += 1;
         }
@@ -284,19 +338,24 @@ impl Joined {
             duty: if out.run { ((out.on[0] + out.on[1]) / 2.0 * top as f64 + 0.5) as u32 } else { 0 },
             bridge: out.run && (ahead || back),
             positive: ahead,
+            first: out.relays[0],
+            second: out.relays[1],
         }
     }
 
-    /// Five minutes of good mains have passed, says the twin, as a debugger would.
-    pub fn waited(&mut self) {
+    /// Sets the program where the rig wants it, in the chip's memory and in the code beside it.
+    pub fn begin(&mut self, start: &Start) {
         let (base, places) = (self.symbols.controller, self.symbols.places);
-        self.chip.poke(base + places[0], 0);
-        for (place, size) in [(1, 2), (2, 2), (3, 4)] {
-            for k in 0..size {
+        self.chip.poke(base + places[0], if start.tripped { 1 } else { 0 });
+        for place in [1, 2] {
+            for k in 0..2 {
                 self.chip.poke(base + places[place] + k, 0);
             }
         }
-        self.beside.guard = Guard { tripped: false, far: 0, near: 0, good: 0 };
+        self.write(base + places[3], start.good);
+        self.chip.poke(base + places[6], number(start.step));
+        self.write(base + places[7], 0);
+        start.give(&mut self.beside);
     }
 
     /// Whether the guard in the chip's own memory has tripped.

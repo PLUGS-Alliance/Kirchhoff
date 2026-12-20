@@ -2,8 +2,9 @@
 //! control code gets its whole numbers.
 
 use crate::soc::{self, Booted};
-use control::{Limits, Settings};
+use control::{Contacts, Limits, Settings};
 use device::Device;
+use json::Json;
 use units::Quantity;
 
 pub struct Tolerance {
@@ -15,6 +16,30 @@ pub struct Tolerance {
     pub clock: f64,
     pub offset: f64,
     pub drop: f64,
+    /// How far apart the resting points of the two pins that read the mains can be, as a part of the supply's half.
+    pub middle: f64,
+    /// The least that a relay takes to close or to let go, as a part of the most that its sheet states.
+    pub relay: f64,
+}
+
+/// A relay at the mains. Times in seconds, and the most that its sheet states.
+#[derive(Clone)]
+pub struct Relay {
+    pub part: String,
+    /// The nets at its contact.
+    pub nets: Vec<String>,
+    pub close: f64,
+    pub open: f64,
+    pub contact: f64,
+}
+
+/// What holds a surge at the outlet: the volts at which it passes 1 mA, and those at which it passes so many amperes.
+#[derive(Clone, Copy)]
+pub struct Surge {
+    pub knee: f64,
+    pub clamp: f64,
+    pub amps: f64,
+    pub farads: f64,
 }
 
 pub struct Rules {
@@ -54,21 +79,111 @@ pub struct Plan {
     pub panel_volts: f64,
     pub panel_bend: f64,
     pub panel_farads: f64,
+    /// What is left of the reading of the panel's voltage after one period in which no switch is on.
+    pub panel_fades: f64,
     pub mains_ohms: f64,
     pub mains_henries: f64,
     pub tick: f64,
     pub top: u32,
     /// One step of the converter, in volts of the mains, volts of the panel and amperes.
     pub line_step: f64,
+    /// Where the two pins that read the mains rest with no voltage across them, in steps, and the same point in volts of
+    /// the mains above the chip's ground.
+    pub line_rest: f64,
+    pub line_lift: f64,
+    /// All the resistance from one line through its divider to the chip's ground.
+    pub line_ohms: f64,
+    pub link_step: f64,
+    pub link_ohms: f64,
     pub panel_step: f64,
     /// How much lower than the panel's voltage the reading is, in volts of the panel.
     pub panel_lost: f64,
     pub current_step: f64,
     pub noise: f64,
     pub tolerance: Tolerance,
+    /// The relays in the line and in the neutral, if they are there.
+    pub relays: [Option<Relay>; 2],
+    pub surge: Option<Surge>,
     /// The chip with its firmware, if the rig is to run that. Without it, the rig runs the control code as it's compiled
     /// for this computer.
     pub chip: Option<Booted>,
+}
+
+/// The relays whose contacts stand in the two lines. A relay is a part whose type says how long it takes to operate.
+fn relays(device: &Device) -> Result<[Option<Relay>; 2], String> {
+    let (mut line, mut neutral) = (None, None);
+    let returns = match mains_pins(device)? {
+        Some((_, net)) => net,
+        None => String::from("N"),
+    };
+    for (name, part) in device.fields("parts")? {
+        let kind = match part.get("type") {
+            Some(Json::Text(kind)) => kind.as_str(),
+            _ => return Err(format!("the part {} has no type", name)),
+        };
+        let at = |figure: &str| format!("types.{}.model.{}", kind, figure);
+        if !device.has(&at("operate")) {
+            continue;
+        }
+        let mut nets = Vec::new();
+        if let Some(Json::Object(pins)) = part.get("pins") {
+            for (pin, net) in pins {
+                if let (true, Json::Text(net)) = (pin.starts_with("C"), net) {
+                    nets.push(net.clone());
+                }
+            }
+        }
+        let neutral_side = nets.contains(&returns);
+        let relay = Relay {
+            part: name.clone(), nets,
+            close: device.si(&at("operate"), Quantity::Time)?,
+            open: device.si(&at("release"), Quantity::Time)?,
+            contact: device.si(&at("contact"), Quantity::Resistance)?,
+        };
+        let place = if neutral_side { &mut neutral } else { &mut line };
+        if place.is_some() {
+            return Err(format!("{} is a second relay in the same line, and the rig knows one in each", name));
+        }
+        *place = Some(relay);
+    }
+    Ok([line, neutral])
+}
+
+/// The nets at the two pins of the mains' terminal.
+fn mains_pins(device: &Device) -> Result<Option<(String, String)>, String> {
+    for (_, part) in device.fields("parts")? {
+        if let (Some(Json::Text(kind)), Some(pins)) = (part.get("type"), part.get("pins")) {
+            if let ("mains-terminal", Some(Json::Text(line)), Some(Json::Text(neutral))) = (kind.as_str(), pins.get("L"), pins.get("N")) {
+                return Ok(Some((line.clone(), neutral.clone())));
+            }
+        }
+    }
+    Ok(None)
+}
+
+/// The part that holds a surge, if its type says how.
+fn surge(device: &Device) -> Result<Option<Surge>, String> {
+    for (kind, _) in device.fields("types")? {
+        let at = |figure: &str| format!("types.{}.model.{}", kind, figure);
+        if device.has(&at("knee")) && device.has(&at("clamp_amps")) {
+            // A catalogue can give the least, the nominal and the greatest.
+            let knee = if device.has(&at("knee.nominal")) { at("knee.nominal") } else { at("knee") };
+            return Ok(Some(Surge {
+                knee: device.si(&knee, Quantity::Voltage)?,
+                clamp: device.si(&at("clamp"), Quantity::Voltage)?,
+                amps: device.si(&at("clamp_amps"), Quantity::Current)?,
+                farads: if device.has(&at("farads")) { device.si(&at("farads"), Quantity::Capacitance)? } else { 0.0 },
+            }));
+        }
+    }
+    Ok(None)
+}
+
+impl Plan {
+    /// The length of one period of the switches.
+    pub fn period(&self) -> f64 {
+        1.0 / self.switching
+    }
 }
 
 pub fn read(device: &Device) -> Result<Plan, String> {
@@ -83,6 +198,9 @@ pub fn read(device: &Device) -> Result<Plan, String> {
     let count = |path: &str| device.si(path, Quantity::Count);
     let step = volts("sense.reference")? / count("sense.levels")?;
     let (line_top, line_bottom) = (ohms("sense.line_top")?, ohms("sense.line_bottom")?);
+    // Without this figure the dividers rest at the chip's ground, as they do when nothing joins them to the supply.
+    let middle = if device.has("sense.line_middle") { volts("sense.line_middle")? } else { 0.0 };
+    let (link_top, link_bottom) = (ohms("sense.link_top")?, ohms("sense.link_bottom")?);
     let (panel_top, panel_bottom) = (ohms("sense.panel_top")?, ohms("sense.panel_bottom")?);
     // The winding shows the panel's voltage by its turns, less what its diode keeps.
     let ratio = count("stage.primary")? / count("sense.panel_turns")?;
@@ -124,11 +242,17 @@ pub fn read(device: &Device) -> Result<Plan, String> {
         // The bend is where the panel's curve passes through its best point.
         panel_bend: (open - best) / -(1.0 - best_amps / short).ln(),
         panel_farads: farads("panel.store")?,
+        panel_fades: if device.has("sense.panel_hold") { (-1.0 / hertz("stage.switching")? / seconds("sense.panel_hold")?).exp() } else { 1.0 },
         mains_ohms: ohms("mains.resistance")?,
         mains_henries: henries("mains.inductance")?,
         tick: seconds("control.tick")?,
         top: device.count("control.timer")? as u32,
         line_step: step * (line_top + line_bottom) / line_bottom,
+        line_rest: middle * line_top / (line_top + line_bottom) / step,
+        line_lift: middle,
+        line_ohms: line_top + line_bottom,
+        link_step: step * (link_top + link_bottom) / link_bottom,
+        link_ohms: link_top + link_bottom,
         panel_step: step * (panel_top + panel_bottom) / panel_bottom * ratio,
         panel_lost: volts("sense.panel_drop")? * ratio,
         current_step: step / (count("sense.gain")? * ohms("sense.shunt")?),
@@ -142,7 +266,11 @@ pub fn read(device: &Device) -> Result<Plan, String> {
             clock: share("tolerance.clock")?,
             offset: count("tolerance.offset")?,
             drop: share("tolerance.drop")?,
+            middle: if middle > 0.0 { share("tolerance.middle")? } else { 0.0 },
+            relay: share("tolerance.relay")?,
         },
+        relays: relays(device)?,
+        surge: surge(device)?,
         chip: None,
     })
 }
@@ -167,7 +295,22 @@ pub fn settings(device: &Device, plan: &Plan) -> Result<Settings, String> {
         let steps = device.si(path, Quantity::Share)? * plan.volts / plan.line_step;
         Ok((steps * steps) as u32)
     };
+    // With no relay in either line there is nothing to check and nothing to wait for.
+    let fitted = plan.relays.iter().any(|one| one.is_some());
+    let ticks = |path: &str| -> Result<u32, String> { Ok((device.si(path, Quantity::Time)? / plan.tick + 0.5) as u32) };
+    let contacts = if fitted {
+        Contacts {
+            check: ticks("control.weld_check")?,
+            volts: (device.si("control.weld_volts", Quantity::Voltage)? / plan.link_step) as u32,
+            close: ticks("control.relay_close")?,
+            open: ticks("control.relay_open")?,
+            usual: nanoseconds("control.relay_usual")?,
+        }
+    } else {
+        Contacts { check: 0, volts: 0, close: 0, open: 0, usual: 0 }
+    };
     Ok(Settings {
+        contacts,
         limits: Limits {
             shortest: cycle("control.high_frequency")? as u32,
             longest: cycle("control.low_frequency")? as u32,
@@ -192,6 +335,8 @@ pub fn settings(device: &Device, plan: &Plan) -> Result<Settings, String> {
         most_current: (device.si("control.most_current", Quantity::Current)? * 1000.0) as u32,
         line_step: (plan.line_step * 1.0e6) as u32,
         // The scale is right at the panel's best voltage, where it matters most.
+        panel_least: (0.4 * plan.panel_volts / plan.panel_step) as u32,
+        panel_open: (plan.panel_open / plan.panel_step) as u32,
         panel_step: (plan.panel_step * plan.panel_volts / (plan.panel_volts - plan.panel_lost) * 1.0e6) as u32,
         current_step: (plan.current_step * 1.0e6) as u32,
         stage: (2.0 * plan.coil_henries * plan.switching / (plan.phases * plan.stage_share) * 1000.0) as u32,

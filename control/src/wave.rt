@@ -8,6 +8,7 @@
 //! recent frequency, so that slow drifts of the mains don't distort the current.
 
 use crate::guard::{judge, Class, Guard, Limits};
+use crate::relay::{Contacts, Relays};
 
 /// What the chip's converter reads at one tick, each from 0 to 4095.
 #[derive(Clone, Copy)]
@@ -16,6 +17,8 @@ pub struct Reading {
     pub neutral: u16,
     pub current: u16,
     pub panel: u16,
+    /// The link's voltage, between the power stage and the bridge.
+    pub link: u16,
 }
 
 /// What goes to the power stage until the next tick.
@@ -28,12 +31,16 @@ pub struct Command {
     /// Whether the bridge at the mains is on, and which way round.
     pub bridge: bool,
     pub positive: bool,
+    /// Whether the relay in the line is closed, and the one in the neutral.
+    pub first: bool,
+    pub second: bool,
 }
 
 /// Whole numbers that are worked out once, from the device file.
 #[derive(Clone, Copy)]
 pub struct Settings {
     pub limits: Limits,
+    pub contacts: Contacts,
     /// Nanoseconds between two ticks.
     pub tick: u32,
     /// A half-cycle isn't believed before `blank` nanoseconds, and not waited for after `late`.
@@ -56,6 +63,10 @@ pub struct Settings {
     pub line_step: u32,
     pub panel_step: u32,
     pub current_step: u32,
+    /// The panel's voltage shows only while the switches run. A reading under the first of these, in steps, says nothing, and
+    /// then the second counts, the panel's voltage with no load. So the first pulses are too short and not too long.
+    pub panel_least: u32,
+    pub panel_open: u32,
     /// The power stage: the square of on-time share times panel voltage is the power times this, in milliohms.
     pub stage: u32,
     /// The timer's steps in a period, and the most of them that a switch may be on.
@@ -66,6 +77,7 @@ pub struct Settings {
 #[derive(Clone, Copy)]
 pub struct Controller {
     pub guard: Guard,
+    pub relays: Relays,
     /// Which side of zero the mains is on, as far as the code has seen.
     positive: bool,
     /// Nanoseconds since the last crossing.
@@ -156,14 +168,18 @@ fn towards(now: u32, aim: u32, parts: u32) -> u32 {
     if now < aim { now + (aim - now - 1) / parts + 1 } else if aim < now { now - (now - aim - 1) / parts - 1 } else { now }
 }
 
-fn off(positive: bool) -> Command {
-    Command { run: false, duty: 0, bridge: false, positive }
+/// Everything off, and both relays open.
+fn off(positive: bool) -> Command
+    ensures { result ≡ specs.all_off positive }
+{
+    Command { run: false, duty: 0, bridge: false, positive, first: false, second: false }
 }
 
 impl Controller {
     pub fn new(set: &Settings) -> Controller {
         Controller {
             guard: Guard::new(),
+            relays: Relays::new(),
             positive: true,
             since: 0,
             last: 0,
@@ -184,7 +200,10 @@ impl Controller {
     }
 
     /// Takes one set of readings, and says what the power stage does until the next.
-    pub fn tick(&mut self, set: &Settings, read: Reading) -> Command {
+    pub fn tick(&mut self, set: &Settings, read: Reading) -> Command
+        ensures off { self.new.guard.tripped ≡ true → specs.Off result }
+        ensures closed { result.run ≡ true → specs.Closed result }
+    {
         let volts = (read.line & 4095) as i32 - (read.neutral & 4095) as i32;
         let size = volts.unsigned_abs();
         self.since = self.since.saturating_add(set.tick);
@@ -210,7 +229,13 @@ impl Controller {
         self.ticks = self.ticks.saturating_add(1);
         if self.guard.tripped {
             self.peak = 0;
+            self.relays.rest();
             return off(self.positive);
+        }
+        let orders = self.relays.take(&set.contacts, (read.link & 4095) as u32, self.since, self.half);
+        if !orders.run {
+            self.peak = 0;
+            return Command { run: false, duty: 0, bridge: false, positive: self.positive, first: orders.first, second: orders.second };
         }
         // Where the current's own half-sine stands.
         let asks = if self.since < self.start || self.lasts <= self.since - self.start {
@@ -222,13 +247,17 @@ impl Controller {
         // The power to take from the panel now, in milliwatts.
         let millivolts = part(size, set.line_step, 1000);
         let power = part(part(asks, millivolts, 1000), self.trim, 1000);
-        let duty = part(root(part(power, set.stage, 1)), set.top, part((read.panel & 4095) as u32, set.panel_step, 1000));
+        let shown = (read.panel & 4095) as u32;
+        let panel = if shown < set.panel_least { set.panel_open } else { shown };
+        let duty = part(root(part(power, set.stage, 1)), set.top, part(panel, set.panel_step, 1000));
         let bridge = set.rest <= self.since && self.since < self.half.saturating_sub(set.rest);
         Command {
             run: true,
             duty: if !bridge { 0 } else if set.most_duty < duty { set.most_duty } else { duty },
             bridge,
             positive: self.positive,
+            first: orders.first,
+            second: orders.second,
         }
     }
 

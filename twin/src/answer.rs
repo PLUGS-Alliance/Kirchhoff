@@ -603,6 +603,15 @@ fn agreement(device: &Device, findings: &mut Vec<Finding>) -> Result<(), String>
     let ohms = |name: &str| -> Result<f64, String> {
         Ok(si(read(device.text(&format!("parts.{}.ohms", name))?, Quantity::Resistance)?, Quantity::Resistance))
     };
+    // Two resistors to two supplies count as one beside the other.
+    let beside = |one: &str, other: &str| -> Result<f64, String> {
+        let first = ohms(one)?;
+        if !device.has(&format!("parts.{}", other)) {
+            return Ok(first);
+        }
+        let second = ohms(other)?;
+        Ok(first * second / (first + second))
+    };
     let series = |kind: &str| device.si(&format!("types.{}.model.series", kind), Quantity::Resistance);
     let mut store = 0.0;
     for name in ["C1", "C2", "C3", "C4"] {
@@ -619,7 +628,9 @@ fn agreement(device: &Device, findings: &mut Vec<Finding>) -> Result<(), String>
         ("sense.panel_top", device.si("sense.panel_top", Quantity::Resistance)?, ohms("R36")?),
         ("sense.panel_bottom", device.si("sense.panel_bottom", Quantity::Resistance)?, ohms("R37")?),
         ("sense.line_top", device.si("sense.line_top", Quantity::Resistance)?, ohms("R27")? + ohms("R28")?),
-        ("sense.line_bottom", device.si("sense.line_bottom", Quantity::Resistance)?, ohms("R29")?),
+        ("sense.line_bottom", device.si("sense.line_bottom", Quantity::Resistance)?, beside("R29", "R44")?),
+        ("sense.link_top", device.si("sense.link_top", Quantity::Resistance)?, ohms("R33")? + ohms("R34")?),
+        ("sense.link_bottom", device.si("sense.link_bottom", Quantity::Resistance)?, ohms("R35")?),
     ];
     let mut bad = String::new();
     for (name, says, parts) in &rows {

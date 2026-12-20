@@ -1,0 +1,176 @@
+//! The two relays at the mains, one in each line. The guard decides, and the relays only follow.
+//!
+//! While the guard has tripped, both are open. When good mains have lasted, each one is closed alone for a moment. With one
+//! line open nothing can flow, so the link stays empty. If it fills, the other contact is welded, and both stay open for
+//! good. Then both close, so that they meet near a crossing of the mains, and the link has to fill. Only then may the power
+//! stage run.
+
+/// Times in ticks, and the link's voltage in steps of the converter.
+#[derive(Clone, Copy)]
+pub struct Contacts {
+    /// How long the link is watched with both open, and with each closed alone. 0 if no relays are there.
+    pub check: u32,
+    /// From here on the link counts as filled by the mains.
+    pub volts: u32,
+    /// The longest that a relay takes to close, and to let go, with some to spare.
+    pub close: u32,
+    pub open: u32,
+    /// How long one usually takes to close, in nanoseconds.
+    pub usual: u32,
+}
+
+/// What the relays do now.
+#[derive(Clone, Copy)]
+pub enum Step {
+    /// Both open, since the guard has tripped.
+    Rest,
+    /// Both open, and the link has to stay empty.
+    Look,
+    /// The neutral's alone. If the link fills, the line's is welded.
+    Second,
+    /// Both open again, until the neutral's has let go.
+    Between,
+    /// The line's alone. If the link fills, the neutral's is welded.
+    First,
+    /// Both open again, until the line's has let go and the mains is at the right place.
+    Aim,
+    /// Both ordered to close, until they have.
+    Close,
+    /// Both closed, and the power stage may run.
+    Feed,
+    /// Something is wrong with a contact. Both stay open until the chip starts anew.
+    Stuck,
+}
+
+/// What is wrong with the contacts: nothing, one or both of them welded, or one that doesn't close.
+#[derive(Clone, Copy)]
+pub enum Flaw {
+    Nothing,
+    LineWelded,
+    NeutralWelded,
+    BothWelded,
+    StaysOpen,
+}
+
+#[derive(Clone, Copy)]
+pub struct Relays {
+    pub step: Step,
+    /// Ticks until the step may end.
+    pub left: u32,
+    pub flaw: Flaw,
+}
+
+/// What goes to the two relays and to the power stage.
+#[derive(Clone, Copy)]
+pub struct Orders {
+    /// The relay in the line, and the one in the neutral.
+    pub first: bool,
+    pub second: bool,
+    pub run: bool,
+}
+
+/// What each step orders. The power stage runs in one step alone, and there both relays are closed.
+fn orders(step: Step) -> Orders
+    ensures { result ≡ specs.orders_of step }
+{
+    match step {
+        Step::Second => Orders { first: false, second: true, run: false },
+        Step::First => Orders { first: true, second: false, run: false },
+        Step::Close => Orders { first: true, second: true, run: false },
+        Step::Feed => Orders { first: true, second: true, run: true },
+        Step::Rest => Orders { first: false, second: false, run: false },
+        Step::Look => Orders { first: false, second: false, run: false },
+        Step::Between => Orders { first: false, second: false, run: false },
+        Step::Aim => Orders { first: false, second: false, run: false },
+        Step::Stuck => Orders { first: false, second: false, run: false },
+    }
+}
+
+impl Relays {
+    pub fn new() -> Relays {
+        Relays { step: Step::Rest, left: 0, flaw: Flaw::Nothing }
+    }
+
+    /// Lets go of both, since the guard has tripped. A flaw stays known.
+    pub fn rest(&mut self) {
+        if let Step::Stuck = self.step {
+            return;
+        }
+        self.step = Step::Rest;
+    }
+
+    fn go(&mut self, step: Step, left: u32) {
+        self.step = step;
+        self.left = left;
+    }
+
+    fn stick(&mut self, flaw: Flaw) {
+        self.step = Step::Stuck;
+        self.flaw = flaw;
+    }
+
+    /// One tick on good mains. `link` is the link's voltage in steps. `since` is the time since the mains crossed zero, and
+    /// `half` how long it takes from one crossing to the next.
+    pub fn take(&mut self, set: &Contacts, link: u32, since: u32, half: u32) -> Orders
+        ensures { result ≡ specs.orders_of self.new.step }
+    {
+        let filled = set.volts <= link;
+        let done = self.left == 0;
+        if self.left > 0 {
+            self.left -= 1;
+        }
+        match self.step {
+            Step::Rest => self.go(if set.check == 0 { Step::Feed } else { Step::Look }, set.check),
+            Step::Look => {
+                if filled {
+                    self.stick(Flaw::BothWelded);
+                } else if done {
+                    self.go(Step::Second, set.close.saturating_add(set.check));
+                }
+            }
+            Step::Second => {
+                if filled {
+                    self.stick(Flaw::LineWelded);
+                } else if done {
+                    self.go(Step::Between, set.open);
+                }
+            }
+            Step::Between => {
+                if done {
+                    self.go(Step::First, set.close.saturating_add(set.check));
+                }
+            }
+            Step::First => {
+                if filled {
+                    self.stick(Flaw::NeutralWelded);
+                } else if done {
+                    self.go(Step::Aim, set.open);
+                }
+            }
+            Step::Aim => {
+                // So long before a crossing that a usual contact meets its other half just there.
+                let early = if set.usual < half {
+                    half - set.usual
+                } else {
+                    half.saturating_mul(2).saturating_sub(set.usual)
+                };
+                // A moment that is already over isn't the right one. The next half-cycle has another.
+                if done && early <= since && since - early < 100000 {
+                    self.go(Step::Close, set.close);
+                }
+            }
+            Step::Close => {
+                if done {
+                    if filled {
+                        self.step = Step::Feed;
+                    } else {
+                        self.stick(Flaw::StaysOpen);
+                    }
+                }
+            }
+            Step::Feed => {}
+            Step::Stuck => {}
+        }
+        orders(self.step)
+    }
+}

@@ -5,7 +5,7 @@
 
 use crate::draw::{field, must};
 use crate::plan::{self, Plan};
-use crate::rig::{self, Build, Case, Event, Order, AS_DESIGNED};
+use crate::rig::{self, Begins, Build, Case, Contact, Event, Order, AS_DESIGNED};
 use crate::trip::save;
 use device::amount::{read, round, si};
 use device::Device;
@@ -385,6 +385,10 @@ pub fn deck(device: &Device, plan: &Plan, drive: &Drive, title: &str) -> Result<
                     }
                 }
             }
+            "relay" => {
+                // Closed, as it is whenever the power stage runs.
+                deck.ohms(name, name, on("C1"), on("C2"), figures.of(kind, "contact", Quantity::Resistance)?);
+            }
             "varistor" => continue,
             _ => return Err(format!("{} is of type {}, and the circuit room has no model of that", name, kind)),
         }
@@ -427,10 +431,7 @@ pub fn deck(device: &Device, plan: &Plan, drive: &Drive, title: &str) -> Result<
 /// The control code's orders over a run on good mains, and where a half-cycle starts in it.
 fn steady(device: &Device, plan: &Plan, build: Build) -> Result<(Vec<Order>, Case), String> {
     let set = plan::settings(device, plan)?;
-    let case = Case {
-        power: 1.0, real: 1.0, reactive: 0.0, quality: 1.0, hertz: plan.hertz, volts: plan.volts, fifth: 0.0, seventh: 0.0,
-        phase: 0.0, event: Event::None, ends: 0.6, seed: 1, build, weak: 1.0,
-    };
+    let case = rig::plain(plan, Event::None, 0.6, 1, build);
     let done = rig::run(plan, &set, &case, true);
     if done.tripped.is_some() {
         return Err(String::from("the control code tripped on good mains, so there is nothing to solve"));
@@ -482,6 +483,11 @@ fn at(value: &Json, key: &str) -> Result<f64, String> {
     }
 }
 
+/// A figure that older files don't have, and that is 0 there.
+fn later(value: &Json, key: &str) -> Result<f64, String> {
+    if value.get(key).is_none() { Ok(0.0) } else { at(value, key) }
+}
+
 /// The island that lived longest in the trip room, as that room wrote it down.
 fn worst(out: &str) -> Result<(Case, f64), String> {
     let path = format!("{}/worst-island.json", out);
@@ -502,6 +508,7 @@ pub fn read_case(found: &Json) -> Result<(Case, f64), String> {
         line_gain: at(found, "line_gain")?, neutral_gain: at(found, "neutral_gain")?, current_gain: at(found, "current_gain")?,
         panel_gain: at(found, "panel_gain")?, coil: at(found, "coil")?, filter_coil: at(found, "filter_coil")?,
         capacitor: at(found, "capacitor")?, clock: at(found, "clock")?, offset: at(found, "offset")?, drop: at(found, "drop")?,
+        line_rest: later(found, "line_rest")?, neutral_rest: later(found, "neutral_rest")?, close: [1.0, 1.0], open: [1.0, 1.0],
     };
     let opens = at(found, "opens")?;
     let seed = match found.get("seed") {
@@ -515,7 +522,7 @@ pub fn read_case(found: &Json) -> Result<(Case, f64), String> {
         power: at(found, "power")?, real: at(found, "real")?, reactive: at(found, "reactive")?, quality: at(found, "quality")?,
         hertz: at(found, "hertz")?, volts: at(found, "volts")?, fifth: at(found, "fifth")?, seventh: at(found, "seventh")?,
         phase: at(found, "phase")?, event: Event::Opens(opens), ends: at(found, "ends")?, seed, build,
-        weak: at(found, "weak")?,
+        weak: at(found, "weak")?, begins: Begins::Feeding, contacts: [Contact::Good, Contact::Good], cycles: 6.0, after: 0.02,
     }, opens))
 }
 

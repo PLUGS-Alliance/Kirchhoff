@@ -1,13 +1,17 @@
 //! The inverter's control code: whole numbers alone, as a small chip would run it, 20,000 times a second.
 //!
 //! `guard` decides when the inverter has to let go of the wires. Its contract says when it must trip and when it must
-//! not, for any readings. `wave` measures the mains and shapes the current, and its code can't panic or overflow.
+//! not, for any readings. `relay` opens and closes the contacts at the mains as the guard says. `wave` measures the mains and
+//! shapes the current. Its code can't panic or overflow, and while the guard has tripped it neither runs the power stage nor
+//! holds a relay closed.
 
 #![targets("x86_64-linux")]
 #![total]
 
 mod guard;
+mod relay;
 mod wave;
 
 pub use guard::{judge, Class, Guard, Limits};
+pub use relay::{Contacts, Flaw, Relays, Step};
 pub use wave::{Command, Controller, Reading, Settings};

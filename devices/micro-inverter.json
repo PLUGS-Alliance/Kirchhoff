@@ -59,7 +59,8 @@
     "quality": ["100 %", "K", "sandia, Table I: the load's quality factor is 1"],
     "reactive_sweep": ["5 %", "K", "gonzalez, Table I: the load's reactive power is off by up to this, both ways"],
     "distortion": ["5 %", "E", "typical, IEEE 1547's limit for the current's total distortion"],
-    "nuisance": ["0.5 %", "?", "design, the share of healthy events that may cut the inverter off. No rule sets one"]
+    "nuisance": ["0.5 %", "?", "design, the share of healthy events that may cut the inverter off. No rule sets one"],
+    "apart": ["100 ms", "E", "design, the longest from a trip until the contacts are open. No rule that we read sets one"]
   },
   "stage": {
     "switching": ["100 kHz", "K", "design"],
@@ -96,13 +97,16 @@
     "line_top": ["998 kohm", "K", "design, two of 499 kohm"],
     "line_bottom": ["4.655 kohm", "K", "design, 9.31 kohm to the chip's ground beside 9.31 kohm to its supply"],
     "line_middle": ["1.65 V", "K", "design, where both pins rest, so that they stay above 0 V while the relays are open and the chip's ground floats between the two lines"],
+    "link_top": ["998 kohm", "K", "design, two of 499 kohm"],
+    "link_bottom": ["8.06 kohm", "K", "design"],
     "panel_top": ["68 kohm", "K", "design"],
     "panel_bottom": ["8.06 kohm", "K", "design"],
     "shunt": ["20 mohm", "K", "design"],
     "gain": ["32 pieces", "K", "stm32, Table 74"],
     "noise": ["1 steps", "E", "typical"],
     "panel_turns": ["2 turns", "K", "design, a sense winding on the first transformer"],
-    "panel_drop": ["700 mV", "E", "typical, ES1J at a few milliamperes"]
+    "panel_drop": ["700 mV", "E", "typical, ES1J at a few milliamperes"],
+    "panel_hold": ["7.6 ms", "K", "design, C29 of 100 nF and its divider of 76 kohm: so long does the reading last when no switch runs"]
   },
   "control": {
     "tick": ["50 us", "K", "design"],
@@ -127,6 +131,11 @@
     "far": ["3 readings", "E", "design, one more in a row than this trips it"],
     "near": ["190 readings", "E", "design, one more in a row than this trips it"],
     "wait": ["36660 readings", "E", "design, five minutes at the highest frequency that counts as good"],
+    "weld_check": ["50 ms", "E", "design, three cycles of the mains with one contact alone closed"],
+    "weld_volts": ["60 V", "E", "design, far over what the dividers leak into the link and far under the 149 V of peak at 88 % of the mains"],
+    "relay_close": ["15 ms", "E", "design, after this a relay counts as closed. Its sheet says 10 ms at most"],
+    "relay_open": ["25 ms", "E", "design, after this a relay counts as open. Its sheet says 6 ms with no diode at the coil, and this board has one"],
+    "relay_usual": ["8 ms", "E", "design, the middle of the time that a relay takes to close, so that its contacts meet near a crossing of the mains"],
     "hot": ["974 ohm", "E", "typical, the thermistor at 100 degC. From here on the firmware holds the inverter off"],
     "loose": ["1 Mohm", "E", "design, colder than any place here, so the thermistor has come off"]
   },
@@ -156,7 +165,9 @@
     "capacitor": ["10 %", "K", "typical, for film, grade K"],
     "clock": ["50 ppm", "E", "typical, for a crystal"],
     "offset": ["4 steps", "E", "typical"],
-    "drop": ["30 %", "E", "typical, a diode over its current and temperature"]
+    "drop": ["30 %", "E", "typical, a diode over its current and temperature"],
+    "middle": ["1 %", "E", "typical, two resistors of 1 % that halve the supply, each off its own way"],
+    "relay": ["60 %", "?", "typical, the least time that a relay takes, as a part of the most that its sheet states"]
   },
   "lands": {
     "TO-263": {
@@ -981,7 +992,14 @@
       "source": "littelfuse-mov",
       "mark": "K",
       "land": "disc-7.5",
-      "pins": [{"pin": "1", "name": "1", "role": "passive"}, {"pin": "2", "name": "2", "role": "passive"}]
+      "pins": [{"pin": "1", "name": "1", "role": "passive"}, {"pin": "2", "name": "2", "role": "passive"}],
+      "model": {
+        "knee": ["240 V", "E", "littelfuse-mov, p. 2, where it passes 1 mA, the middle of its 216 to 264 V"],
+        "clamp": ["395 V", "K", "littelfuse-mov, p. 2, the most that stays across it at the current below"],
+        "clamp_amps": ["50 A", "K", "littelfuse-mov, p. 2"],
+        "farads": ["800 pF", "K", "littelfuse-mov, p. 2, typical at 1 MHz"],
+        "energy": ["60 J", "K", "littelfuse-mov, p. 2, one pulse of 2 ms"]
+      }
     },
     "controller": {
       "part": "STM32G431KBT6",

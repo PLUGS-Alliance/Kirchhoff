@@ -2,7 +2,7 @@
 //! it misses. A search looks for the worst island; nobody picks it.
 
 use crate::plan::Plan;
-use crate::rig::{any_build, lived, run, Build, Case, Dice, Event, AS_DESIGNED};
+use crate::rig::{any_build, lived, plain, run, starts, Case, Dice, Event, AS_DESIGNED};
 use crate::soc::{Seen, UNSEEN};
 use control::Settings;
 use std::sync::Arc;
@@ -69,15 +69,7 @@ impl Found {
 const THREADS: usize = 16;
 
 fn event_time(case: &Case) -> f64 {
-    match case.event {
-        Event::Opens(at) => at,
-        Event::Sags(at, _, _) => at,
-        Event::Jumps(at, _) => at,
-        Event::Slides(at, _, _) => at,
-        Event::Notches(at, _) => at,
-        Event::Rings(at, _, _) => at,
-        Event::None => 0.0,
-    }
+    starts(case.event, 0.0)
 }
 
 /// Runs every trial, several at a time. The order stays.
@@ -138,13 +130,6 @@ pub fn run_all(plan: &Arc<Plan>, set: &Settings, trials: &Vec<Trial>) -> Vec<Fou
     all
 }
 
-fn plain(event: Event, ends: f64, seed: u64, build: Build) -> Case {
-    Case {
-        power: 1.0, real: 1.0, reactive: 0.0, quality: 1.0, hertz: 60.0, volts: 120.0, fifth: 0.0, seventh: 0.0, phase: 0.0,
-        event, ends, seed, build, weak: 1.0,
-    }
-}
-
 /// When the runs' events start. The run before that lets the current settle.
 const START: f64 = 0.5;
 
@@ -158,7 +143,7 @@ pub fn standard(plan: &Plan, set: &Settings, moments: usize) -> Vec<Trial> {
         for step in 0..11 {
             for moment in 0..moments {
                 let opens = START + 2.0 * swap * moment as f64 / moments as f64;
-                let mut case = plain(Event::Opens(opens), opens + 2.0, seed, AS_DESIGNED);
+                let mut case = plain(plan, Event::Opens(opens), opens + 2.0, seed, AS_DESIGNED);
                 case.power = power;
                 case.reactive = plan.rules.reactive * (step as f64 - 5.0) / 5.0;
                 case.volts = plan.volts;
@@ -182,7 +167,7 @@ pub fn any_island(plan: &Plan, set: &Settings, dice: &mut Dice, seed: u64) -> Tr
     let swap = set.swap as f64 / (2.0 * plan.hertz);
     let opens = START + dice.from(0.0, 2.0 * swap);
     let build = any_build(plan, dice);
-    let mut case = plain(Event::Opens(opens), opens + 2.0, seed, build);
+    let mut case = plain(plan, Event::Opens(opens), opens + 2.0, seed, build);
     case.power = dice.from(0.1, 1.0);
     case.real = dice.from(0.85, 1.2);
     case.reactive = dice.from(-0.2, 0.2);
@@ -288,7 +273,7 @@ pub fn bad(plan: &Plan, dice: &mut Dice, each: usize) -> Vec<Trial> {
                     (Event::Slides(start, if up { 1.0e6 } else { -1.0e6 }, out), Want::Within(rules.far_time), start + 0.5)
                 }
             };
-            let mut case = plain(event, ends, (dice.next() * 1.0e15) as u64, build);
+            let mut case = plain(plan, event, ends, (dice.next() * 1.0e15) as u64, build);
             case.power = dice.from(0.1, 1.0);
             case.phase = dice.next();
             case.weak = weakness(dice);
@@ -305,7 +290,7 @@ pub fn healthy(plan: &Plan, dice: &mut Dice, each: usize) -> Vec<Trial> {
         for group in 5..10 {
             let build = any_build(plan, dice);
             let start = START + dice.from(0.0, 0.3);
-            let mut case = plain(Event::None, start + 1.0, (dice.next() * 1.0e15) as u64, build);
+            let mut case = plain(plan, Event::None, start + 1.0, (dice.next() * 1.0e15) as u64, build);
             case.volts = plan.volts * dice.from(0.94, 1.06);
             case.hertz = dice.from(59.7, 60.3);
             case.fifth = dice.from(-0.03, 0.03);
