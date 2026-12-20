@@ -545,7 +545,7 @@ pub fn read_case(found: &Json) -> Result<(Case, f64), String> {
         hertz: at(found, "hertz")?, volts: at(found, "volts")?, fifth: at(found, "fifth")?, seventh: at(found, "seventh")?,
         phase: at(found, "phase")?, event: Event::Opens(opens), ends: at(found, "ends")?, seed, build,
         weak: at(found, "weak")?, begins: Begins::Feeding, contacts: [Contact::Good, Contact::Good], cycles: 6.0, after: 0.02,
-        risen: if found.get("risen").is_none() { 1.0 } else { at(found, "risen")? }, sun: later(found, "sun")?, motor: false, second: None,
+        risen: if found.get("risen").is_none() { 1.0 } else { at(found, "risen")? }, sun: later(found, "sun")?, fresh: false, motor: false, second: None,
     }, opens))
 }
 

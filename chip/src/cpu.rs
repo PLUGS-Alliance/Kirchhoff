@@ -663,6 +663,15 @@ impl Chip {
             }
             Kind::Rbit => self.set(op.d, self.r[op.m as usize].reverse_bits()),
             Kind::Clz => self.set(op.d, self.r[op.m as usize].leading_zeros()),
+            // The sum or the difference of two numbers with a sign, held at the ends of what 32 bits can tell.
+            Kind::Qadd => {
+                let word = (self.r[op.m as usize] as i32).saturating_add(self.r[n] as i32) as u32;
+                self.set(op.d, word);
+            }
+            Kind::Qsub => {
+                let word = (self.r[op.m as usize] as i32).saturating_sub(self.r[n] as i32) as u32;
+                self.set(op.d, word);
+            }
             Kind::Pkh => {
                 let other = self.r[op.m as usize];
                 let word = if op.flags {

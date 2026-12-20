@@ -14,7 +14,7 @@ pub enum Kind {
     Turn,
     Mul, Mla, Mls, Smull, Umull, Smlal, Umlal, Umaal, Sdiv, Udiv, SmlaHalf, Smmla,
     Ubfx, Sbfx, Bfi, Ssat, Usat,
-    Sxtb, Sxth, Uxtb, Uxth, Rev, Rev16, Revsh, Rbit, Clz, Pkh,
+    Sxtb, Sxth, Uxtb, Uxth, Rev, Rev16, Revsh, Rbit, Clz, Qadd, Qsub, Pkh,
     Ldr, Ldrb, Ldrh, Ldrsb, Ldrsh, Str, Strb, Strh, Ldrd, Strd, Ldm, Stm, Ldrex, Strex,
     B, Bl, Blx, Bx, Cbz, Cbnz, Tbb, Tbh,
     It, Nop, Wfi, Cps, Mrs, Msr, Svc, Trap,
@@ -576,6 +576,8 @@ fn single(h: u32, k: u32, n: u32, t: u32, d: u32, m: u32) -> Op {
                 (9, 10) => Kind::Rbit,
                 (9, 11) => Kind::Revsh,
                 (11, 8) => Kind::Clz,
+                (8, 8) => Kind::Qadd,
+                (8, 10) => Kind::Qsub,
                 _ => Kind::Unknown,
             };
         }

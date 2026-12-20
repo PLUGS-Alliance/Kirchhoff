@@ -57,8 +57,10 @@ pub enum Event {
     Notches(f64, f64),
     /// A capacitor bank is switched on nearby: a ringing of this many volts at this many hertz.
     Rings(f64, f64, f64),
-    /// The light goes to this part of full light, by so much a second.
-    Clouds(f64, f64, f64),
+    /// The light goes to this part of full light, by so much a second, stays there for so long, and comes back as fast.
+    Clouds(f64, f64, f64, f64),
+    /// The contact in the line falls open by itself, whatever its coil does.
+    Drops(f64),
     /// The plug comes out of the wall. Behind the blades there is no mains and no house.
     Unplugged(f64),
 }
@@ -73,7 +75,8 @@ pub fn starts(event: Event, ends: f64) -> f64 {
         Event::Notches(at, _) => at,
         Event::Rings(at, _, _) => at,
         Event::Unplugged(at) => at,
-        Event::Clouds(at, _, _) => at,
+        Event::Clouds(at, _, _, _) => at,
+        Event::Drops(at) => at,
         Event::None => ends,
     }
 }
@@ -129,6 +132,8 @@ pub struct Case {
     pub risen: f64,
     /// The light on the panel, as a part of full light. 0 is as much as the power of the run needs.
     pub sun: f64,
+    /// Whether the tracker starts anew when the run begins, and has yet to find its place.
+    pub fresh: bool,
     /// Whether the house has a motor.
     pub motor: bool,
     /// Another inverter in the same house: how it's built, and what its power is as a part of the first one's.
@@ -140,7 +145,7 @@ pub fn plain(plan: &Plan, event: Event, ends: f64, seed: u64, build: Build) -> C
     Case {
         power: 1.0, real: 1.0, reactive: 0.0, quality: 1.0, hertz: plan.hertz, volts: plan.volts, fifth: 0.0, seventh: 0.0,
         phase: 0.0, event, ends, seed, build, weak: 1.0, begins: Begins::Feeding, contacts: [Contact::Good, Contact::Good],
-        cycles: 6.0, after: 0.02, risen: 1.0, sun: 0.0, motor: false, second: None,
+        cycles: 6.0, after: 0.02, risen: 1.0, sun: 0.0, fresh: false, motor: false, second: None,
     }
 }
 
@@ -234,6 +239,9 @@ pub struct Outcome {
     /// What the panel gave over the same cycles, and the most that it could have given within the inverter's rating, in watts.
     pub taken: f64,
     pub possible: f64,
+    /// The lowest voltage at the panel after the event, and the power sent in each tenth of a second, in watts.
+    pub panel_low: f64,
+    pub powers: Vec<f64>,
     /// The trace, if it was asked for: time, outlet volts, current, frequency as the guard sees it, the current in the
     /// house's coil, the link's volts, the panel's volts, and the contacts that are closed, 1 for the line's and 2 for the
     /// neutral's.
@@ -455,8 +463,8 @@ impl Unit {
             good: if feeding { 0 } else { self.set.limits.wait.saturating_sub(SEES) },
             step: if feeding { Step::Feed } else { Step::Rest },
             risen: if feeding { (self.set.ramp as f64 * case.risen) as u32 } else { 0 },
-            aim: (plan.best(sun).1 / scale) as u32,
-            base: if feeding { (65536.0 * share) as u32 } else { 0 },
+            aim: if case.fresh { self.set.hunt.first } else { (plan.best(sun).1 / scale) as u32 },
+            base: if feeding && !case.fresh { (65536.0 * share) as u32 } else { 0 },
         };
         match &mut self.chip {
             Some(joined) => joined.begin(&start),
@@ -781,9 +789,11 @@ impl House {
 /// The light at a time, as a part of full light.
 fn light(case: &Case, sun: f64, time: f64) -> f64 {
     match case.event {
-        Event::Clouds(at, rate, to) if time >= at => {
-            let moved = rate * (time - at);
-            if to < sun { if sun - moved < to { to } else { sun - moved } } else if sun + moved > to { to } else { sun + moved }
+        Event::Clouds(at, rate, to, long) if time >= at => {
+            let gone = rate * (time - at);
+            let back = rate * (time - at - long) - (sun - to);
+            let down = if sun - gone < to { to } else { sun - gone };
+            if back <= 0.0 { down } else if to + back > sun { sun } else { to + back }
         }
         _ => sun,
     }
@@ -831,14 +841,15 @@ pub fn run_with(plan: &Plan, set: &Settings, case: &Case, trace: bool, steps: us
     let mut result = Outcome {
         tripped: None, last_power: 0.0, began: None, opened: None, closings: Vec::new(), flaw: Flaw::Nothing, link_alone: 0.0,
         distortion: 0.0, sent: 0.0, power_factor: 0.0, direct: 0.0, peak: 0.0, link_peak: 0.0, last_volts: 0.0, taken: 0.0,
-        possible: 0.0, trace: Vec::new(), orders: Vec::new(), chip: UNSEEN, notes: Vec::new(),
+        possible: 0.0, panel_low: plan.panel_open, powers: Vec::new(), trace: Vec::new(), orders: Vec::new(), chip: UNSEEN, notes: Vec::new(),
     };
     // The current over the last whole cycles before the event, for its harmonics.
-    let window = if let Event::Clouds(_, _, _) = case.event { opens } else { opens - case.cycles / case.hertz };
-    let until = if let Event::Clouds(_, _, _) = case.event { case.ends } else { opens };
+    let window = if let Event::Clouds(_, _, _, _) = case.event { opens } else { opens - case.cycles / case.hertz };
+    let until = if let Event::Clouds(_, _, _, _) = case.event { case.ends } else { opens };
     let rated = plan.draws(1.0);
     let (mut c1, mut s1, mut squares, mut volt_squares, mut work, mut sum, mut taken) = (0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0usize);
     let mut periods = 0usize;
+    let (mut tenth, mut sums) = (0.1, 0.0);
     let mut kept = 0usize;
     let feeding = match case.begins {
         Begins::Feeding => true,
@@ -887,6 +898,12 @@ pub fn run_with(plan: &Plan, set: &Settings, case: &Case, trace: bool, steps: us
                 }
             }
             let unit = &mut units[k].0;
+            if let (Event::Drops(at), 0) = (case.event, k) {
+                if time >= at && unit.blades[0].closed {
+                    unit.contacts[0] = Contact::Dead;
+                    unit.blades[0].moves = time;
+                }
+            }
             if unit.waited || !feeding {
                 unit.relays(plan, time, &mut house.volts, others);
             }
@@ -934,6 +951,12 @@ pub fn run_with(plan: &Plan, set: &Settings, case: &Case, trace: bool, steps: us
             house.volts = held(&plan.surge, (volts + h / node * (sent + grid - takes)) / (1.0 + h / (node * house.ohms)), h / node);
 
             let volts = house.volts;
+            sums += sent * volts * h;
+            if time >= tenth {
+                result.powers.push(sums * 10.0);
+                sums = 0.0;
+                tenth += 0.1;
+            }
             if time >= window && time < until {
                 let angle = 2.0 * PI * case.hertz * time;
                 c1 += sent * angle.cos();
@@ -945,6 +968,9 @@ pub fn run_with(plan: &Plan, set: &Settings, case: &Case, trace: bool, steps: us
                 taken += 1;
             }
             if time >= opens {
+                if units[0].0.panel < result.panel_low {
+                    result.panel_low = units[0].0.panel;
+                }
                 let size = if volts < 0.0 { -volts } else { volts };
                 if size > result.peak {
                     result.peak = size;

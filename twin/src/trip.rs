@@ -3,7 +3,7 @@
 use crate::plan;
 use crate::rig::{self, Case, Event};
 use crate::circuit::read_case;
-use crate::verdict::{deep as search, everything, everything_and, judge_all, scout, planted as plants, tally, Found, Trial, Want, GROUPS};
+use crate::verdict::{deep as search, Kind, everything, everything_and, judge_all, scout, planted as plants, tally, Found, Trial, Want, GROUPS};
 use device::amount::round;
 use device::Device;
 use json::Json;
@@ -79,11 +79,11 @@ const MARKS: [f64; 6] = [60.0, 80.0, 100.0, 120.0, 140.0, 160.0];
 
 /// The deep search: several hundred thousand islands, with the control code as it's compiled for this computer. It tells how
 /// the long ones thin out, since the longest of a sample alone says more of the sample's size than of the inverter.
-pub fn deep(device: &Device, out: &str, seeds: u64, draws: usize, starts: usize) -> Result<bool, String> {
+pub fn deep(device: &Device, out: &str, kind: Kind, seeds: u64, draws: usize, starts: usize) -> Result<bool, String> {
     let plan = Arc::new(plan::read(device)?);
     let set = plan::settings(device, &plan)?;
     let limit = plan.rules.island;
-    let (drawn, climbed) = search(&plan, &set, seeds, draws, starts, &known(out, limit)?);
+    let (drawn, climbed) = search(&plan, &set, kind, seeds, draws, starts, &known(out, limit)?);
     let over = |found: &Vec<Found>, mark: f64| -> usize {
         let mut count = 0;
         for one in found {

@@ -72,6 +72,7 @@
     "touch_time": ["100 ms", "E", "typical, from when the plug comes out"],
     "direct": ["0.5 %", "E", "ieee-1547, read second-hand: the direct current in the output as a part of the rated current"],
     "direct_smooth": ["5 mA", "E", "typical, a figure of the United Kingdom for smooth direct current"],
+    "tracked": ["99 %", "E", "design, the share of the panel's best that the tracker has to take in steady light. No rule sets one"],
     "apart": ["100 ms", "E", "design, the longest from a trip until the contacts are open. No rule that we read sets one"]
   },
   "stage": {
