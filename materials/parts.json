@@ -1999,30 +1999,14 @@
   "notes": "Package not specified; 3.2x2.5 assumed."
  },
  "header": {
-  "part": "4-pin 2.54 mm header",
+  "part": "nothing: four bare holes",
   "mass_mg": [
-   286,
-   "?",
-   "pins 4x42 mg + housing"
+   0,
+   "K",
+   "design"
   ],
-  "materials": {
-   "copper": [
-    159,
-    "?",
-    "phosphor-bronze pins 0.64 sq x 11.5 mm"
-   ],
-   "tin": [
-    17,
-    "?",
-    "bronze alloy + plating"
-   ],
-   "plastic": [
-    110,
-    "?",
-    "housing"
-   ]
-  },
+  "materials": {},
   "doc": "none",
-  "notes": "Generic."
+  "notes": "The factory's probe touches the holes, and no part is fitted."
  }
 }

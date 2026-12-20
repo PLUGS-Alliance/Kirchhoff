@@ -1278,7 +1278,7 @@
       "pins": [{"pin": "1", "name": "K", "role": "passive"}, {"pin": "2", "name": "A", "role": "passive"}]
     },
     "header": {
-      "part": "a 4-pin header, for the factory alone: it is at mains voltage",
+      "part": "no part: four bare holes for the factory's probe, under the lid. They are at mains voltage",
       "maker": "any",
       "source": "kicad-lands",
       "mark": "E",
@@ -1944,6 +1944,26 @@
     "track": ["200 um", "E", "typical, for copper of 70 um"],
     "gap": ["200 um", "E", "typical, for copper of 70 um"],
     "between": ["250 um", "E", "typical, between two plated holes"]
+  },
+  "case": {
+    "flange": ["12 mm", "K", "design, the rim outside the walls that the lid is screwed to, on the base and on the lid"],
+    "rim": ["3 mm", "K", "design, how thick the rim is"],
+    "screws": ["8 pieces", "K", "design, M4 x 10 of stainless steel into threads in the rim. They come undone with one 3 mm key and go back in"],
+    "screw": ["1.7 g", "E", "typical"],
+    "gasket": ["1.5 mm", "K", "design, a ring of silicone foam that lies loose in the rim, so that the box closes again without glue"],
+    "window": ["5 mm", "K", "design, a sealed light pipe over the lamp"],
+    "cord": ["2 m", "K", "design, three wires of 14 AWG to a plug with an earth pin"],
+    "cord_wire": ["8.3 mohm", "E", "typical, a metre of 14 AWG copper"],
+    "bond": ["100 mohm", "E", "design, the most between the earth pin and any point of the box, for the factory to measure on each unit"],
+    "house_wire": ["150 mohm", "E", "typical, 18 m of 14 AWG from the panel of the house to the outlet, one way"],
+    "breaker": ["15 A", "K", "design, the branch that it is plugged into"],
+    "breaker_trips": ["1000 %", "E", "typical, the current at which such a breaker opens at once, against its rating"],
+    "recycled": ["75 %", "E", "design, the share of recycled metal that the box's 6063 is bought with, on the mill's certificate"],
+    "wears": {
+      "C1": "the electrolyte dries out", "C2": "the electrolyte dries out", "C3": "the electrolyte dries out", "C4": "the electrolyte dries out",
+      "K1": "the contacts weld or burn", "K2": "the contacts weld or burn", "RV1": "each surge takes a little of it", "RV2": "each surge takes a little of it",
+      "F1": "it melts once"
+    }
   },
   "box": {
     "cell": ["1.25 mm", "K", "design, the side of one cell of the grid. With 2.5 mm the parts come out up to 5 K too cool"],

@@ -160,6 +160,11 @@ def weigh(device, board):
     inside = (board['w'] + 2 * side, board['h'] + 2 * side, amount(box['below']) + base + tall + amount(box['above']))
     shell = np.prod([d + 2 * wall for d in inside]) - np.prod(inside)
     pile.add('box', 'walls, floor and lid', 'aluminium', g(shell, 'aluminium 6063'), 'E', f'{inside[0]:.0f} x {inside[1]:.0f} x {inside[2]:.0f} mm inside, walls of {wall:.0f} mm')
+    if 'case' in device:
+        case, outer = device['case'], (inside[0] + 2 * wall, inside[1] + 2 * wall)
+        rim = 2 * ((outer[0] + 2 * amount(case['flange'])) * (outer[1] + 2 * amount(case['flange'])) - outer[0] * outer[1]) * amount(case['rim'])
+        pile.add('box', 'the rims that the lid is screwed to', 'aluminium', g(rim, 'aluminium 6063'), 'E', 'case.flange and case.rim')
+        pile.add('box', 'screws', 'iron', float(case['screws'][0].split()[0]) * float(case['screw'][0].split()[0]), 'E', 'case.screws')
     blocks = block_area(device, board, box['blocks']['parts'] + box['blocks'].get('floor', []))
     gap = amount(box['blocks']['gap'])
     pile.add('box', 'blocks on the floor', 'aluminium', g(blocks * (amount(box['below']) - gap), 'aluminium 6063'), 'E', f'{blocks / 100:.0f} cm2')

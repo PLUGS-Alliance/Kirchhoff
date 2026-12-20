@@ -393,7 +393,7 @@ pub fn room(device: &Device, out: &str, firmware: &str) -> Result<bool, String> 
     rows.push((String::from("unlocked_chips_that_feed"), format!("{}", opens)));
 
     // What the lamp says. A person counts the flashes, and the number has to be the right one.
-    let mut codes = Vec::new();
+    let (mut codes, mut misread) = (Vec::new(), 0);
     for (name, want, harm, locks) in [
         ("at full power, a wink for each tenth", 10, None, shut), ("too hot", 5, Some(Harm::Hot(hot * 0.5)), shut),
         ("a damaged program", 6, Some(Harm::Spoiled), shut), ("a chip that isn't locked", 7, None, chip::Chip::NEW),
@@ -411,18 +411,39 @@ pub fn room(device: &Device, out: &str, firmware: &str) -> Result<bool, String> 
         while quiet.time < 1.0 {
             quiet.step(&plan);
         }
-        // Two rounds of the lamp.
-        let (from, mut lit, mut count) = (quiet.time, quiet.joined.chip.out().lamp, 0);
-        while quiet.time < from + 9.6 {
+        // Somebody looks on for long enough to see two pauses, and counts the flashes between them.
+        let (from, mut lit, mut rises) = (quiet.time, quiet.joined.chip.out().lamp, Vec::new());
+        while quiet.time < from + 11.0 {
             quiet.step(&plan);
             let now = quiet.joined.chip.out().lamp;
-            count += (now && !lit) as u32;
+            if now && !lit {
+                rises.push(quiet.time);
+            }
             lit = now;
         }
-        if count != 2 * want {
-            faults.push(format!("the lamp gives {} flashes in two rounds and not {}: {}", count, 2 * want, name));
+        let mut short = 100.0;
+        for k in 1..rises.len() {
+            if rises[k] - rises[k - 1] < short {
+                short = rises[k] - rises[k - 1];
+            }
         }
-        codes.push(format!("    {{\"what\": \"{}\", \"flashes\": {}}}", name, count / 2));
+        let (mut count, mut counted) = (0, 0);
+        let mut began = false;
+        for k in 1..rises.len() {
+            count += 1;
+            if rises[k] - rises[k - 1] > 1.4 * short {
+                if began {
+                    counted = count;
+                }
+                began = true;
+                count = 0;
+            }
+        }
+        if counted != want {
+            misread += 1;
+            faults.push(format!("the lamp gives {} flashes and not {}: {}", counted, want, name));
+        }
+        codes.push(format!("    {{\"what\": \"{}\", \"flashes\": {}}}", name, counted));
     }
 
     // One that is only just cool enough has to go on.
@@ -472,6 +493,7 @@ pub fn room(device: &Device, out: &str, firmware: &str) -> Result<bool, String> 
     let pass = faults.is_empty();
     let mut all = Vec::new();
     all.push(most(&["part:U6"], "longest run of the control's interrupt", calm.longest * 1.0e6, booted.most_busy * 1.0e6, "us"));
+    all.push(most(&["part:U6"], "numbers that the lamp gives wrong, of four: the power in tenths, heat, a damaged program, an unlocked chip", misread as f64, 0.0, ""));
     all.push(most(&["part:J3", "part:U6"], "chips that the factory hasn't locked and that feed the wires, of six", opens as f64, 0.0, ""));
     for (name, took, held, coils) in &harms {
         let within = 1000.0 * if name.starts_with("the thermistor") { 10.0 * most_off } else if name.starts_with("a bit") { 100.0 * most_off } else { most_off };

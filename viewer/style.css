@@ -192,6 +192,7 @@ pre{font:13px/19px ui-monospace,SFMono-Regular,Menlo,monospace;margin:0 0 8px;ov
 .gate>p{max-width:70ch;font-size:15px;line-height:21px;margin-bottom:4px}
 .chip{border-radius:999px;border:1.5px solid var(--ink);padding:3px 11px;font-size:14px;line-height:20px;font-weight:600;text-align:center;flex:none;max-width:10em}
 .chip.designed{border-style:dashed}
+.chip.outside{border-style:dotted}
 .chip.open{border-color:var(--glow);background:var(--glow-soft)}
 .chip.broken{background:var(--button);border-color:var(--button);color:var(--white)}
 .chip.none{border-color:var(--line);color:var(--ink-muted);font-weight:400}
@@ -207,6 +208,7 @@ pre{font:13px/19px ui-monospace,SFMono-Regular,Menlo,monospace;margin:0 0 8px;ov
 .stack{display:flex;gap:2px;height:12px;border-radius:4px;overflow:hidden;margin:6px 0 8px}
 .stack i.checked,.dot.checked{background:var(--ink)}
 .stack i.designed,.dot.designed{background:var(--ink-muted)}
+.stack i.outside,.dot.outside{background:repeating-linear-gradient(45deg,var(--ink-muted) 0 2px,transparent 2px 5px)}
 .stack i.open,.dot.open{background:var(--glow)}
 .stack i.broken,.dot.broken{background:var(--button)}
 .dot{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:7px}

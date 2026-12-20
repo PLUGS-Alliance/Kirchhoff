@@ -59,7 +59,7 @@ function Scores({ M, el, icon, num, withUnit, percent, several, roomName, verdic
         el("div", { class: "near" }, el("h3", {}, "What each room caught"), el("p", { class: "hint" }, "Planted faults that a room stopped, over all three sets. A room that was never tested by a fault hasn't shown that it can fail."),
           ...caught.map(([name, r]) => el("div", { class: "merit" }, el("p", { class: "line" }, el("span", {}, CALLED[name] || roomName(name)), el("b", {}, `${r.caught}${r.alone ? `, ${r.alone} of them alone` : ""}`)), bar(r.caught / peak)))))];
     }]);
-    const STATE = { checked: "Checked", broken: "Fails", designed: "Designed to", open: "Not covered" }, PART = { safe: "Safe", secure: "Secure", connected: "Connected", circular: "Circular" };
+    const STATE = { checked: "Checked", broken: "Fails", designed: "Designed to", outside: "Needs a lab, a maker or a real unit", open: "Not covered" }, PART = { safe: "Safe", secure: "Secure", connected: "Connected", circular: "Circular" };
     PAGES.push(["asks", "Requirements", () => {
       const Q = S.requirements, order = Object.keys(PART).filter(p => Q.parts[p]), all = order.reduce((n, p) => n + Q.parts[p].asked, 0), held = order.reduce((n, p) => n + Q.parts[p].checked, 0);
       const state = r => r.state === "not asked" ? "none" : r.holds === false ? "broken" : r.state;
@@ -69,10 +69,10 @@ function Scores({ M, el, icon, num, withUnit, percent, several, roomName, verdic
         r.to_do ? el("p", {}, el("b", {}, "To do: "), r.to_do) : null,
         el("p", { class: "hint" }, "Source: ", link(r.source.url, [r.source.standard, r.source.clause].filter(Boolean).join(", ")), r.source.read ? `. ${{ "own text": "We read its own text", secondary: "We read it second-hand", "not read": "We haven't read it", proposal: "A proposal of PLUGS" }[r.source.read]}.` : "."));
       return [el("h2", {}, `${held} of ${all} requirements are checked and hold`), el("p", {}, Q.about),
-        el("div", { class: "parts4" }, order.map(p => { const c = Q.parts[p], kinds = ["checked", "designed", "open", "broken"].filter(k => c[k]);
+        el("div", { class: "parts4" }, order.map(p => { const c = Q.parts[p], kinds = ["checked", "designed", "outside", "open", "broken"].filter(k => c[k]);
           const row = el("div", { class: "stack", role: "img", "aria-label": kinds.map(k => `${c[k]} ${STATE[k]}`).join(", ") }, kinds.map(k => { const i = el("i", { class: k }); i.style.flexGrow = c[k]; return i; }));
           return el("button", { class: "near part", on: () => document.getElementById("asks-" + p).scrollIntoView({ block: "start" }) }, el("h3", {}, PART[p]), row, ...kinds.map(k => el("p", { class: "line" }, el("span", {}, el("i", { class: "dot " + k }), STATE[k]), el("b", {}, String(c[k]))))); })),
-        ...order.map(p => el("section", { class: "near", id: "asks-" + p }, el("h3", {}, PART[p]), Q.rows.filter(r => r.part === p).sort((a, b) => ["broken", "open", "designed", "checked", "none"].indexOf(state(a)) - ["broken", "open", "designed", "checked", "none"].indexOf(state(b))).map(item)))];
+        ...order.map(p => el("section", { class: "near", id: "asks-" + p }, el("h3", {}, PART[p]), Q.rows.filter(r => r.part === p).sort((a, b) => ["broken", "open", "outside", "designed", "checked", "none"].indexOf(state(a)) - ["broken", "open", "outside", "designed", "checked", "none"].indexOf(state(b))).map(item)))];
     }]);
   }
 

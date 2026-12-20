@@ -13,7 +13,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 MERITS = {'loss': ('M1', 'Energy lost', '%', 100, 'loads'), 'margin': ('M7', 'Least margin on a hard limit', '%', 100, None), 'heat': ('M4', 'Room under the hottest part\'s limit', '%', 100, 'heat'),
           'price': ('M9', 'Price of the parts', 'US$', 1, 'catalogue'), 'mass': ('M10', 'Mass of the parts', 'g', 1, 'catalogue')}
 PEOPLE = {'claude-opus-5-5': 'Claude Opus 5.5', 'claude-sonnet-5-5': 'Claude Sonnet 5.5', 'claude-haiku-5-5': 'Claude Haiku 5.5', 'claude-fable-5-2': 'Claude Fable 5.2'}
-STATES = ('checked', 'designed', 'open', 'not asked')
+STATES = ('checked', 'designed', 'outside', 'open', 'not asked')
 
 
 def design(path, base):
@@ -114,7 +114,7 @@ def demands(path, found, kept):
         rows.append({**{k: v for k, v in row.items() if k != 'checks'}, 'checks': checks, 'holds': all(c.get('holds', c['verdict'] == 'pass') for c in checks) if checks else None})
     parts = {}
     for row in rows:
-        cell = parts.setdefault(row['part'], {'asked': 0, 'checked': 0, 'broken': 0, 'designed': 0, 'open': 0})
+        cell = parts.setdefault(row['part'], {'asked': 0, 'checked': 0, 'broken': 0, 'designed': 0, 'outside': 0, 'open': 0})
         if row['state'] != 'not asked':
             cell['asked'] += 1
             cell['broken' if row['holds'] is False else row['state']] += 1
@@ -132,6 +132,8 @@ def main():
     designs = sorted((design(path, base) for path in folder.glob('*.json')), key=lambda d: (-d['score'], -d['progress'], d['name']))
     found = json.loads((said.results / 'findings.json').read_text())['rooms']
     kept = {'device': json.loads((ROOT / f'devices/{said.requirements.name}').read_text()), **{p.stem: json.loads(p.read_text()) for p in said.results.glob('*.json') if p.stem in ('firmware', 'release', 'materials')}}
+    if (said.results / 'papers/box.json').exists():
+        kept['box'] = json.loads((said.results / 'papers/box.json').read_text())
     card = {'designs': designs, 'first_under_any_weights': steady(designs), 'trust': trust(ROOT / 'results/faults'), 'requirements': demands(said.requirements, found, kept)}
     out = said.out or said.results / 'scorecard.json'
     out.write_text(json.dumps(card, indent=1) + '\n')
