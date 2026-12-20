@@ -251,10 +251,13 @@ pub fn deck(device: &Device, plan: &Plan, drive: &Drive, title: &str) -> Result<
             _ => continue,
         };
         let mut inside = true;
+        let relay = device.text(&format!("parts.{}.type", name))? == "relay";
         for (pin, net) in pins {
             match net {
                 // The winding that reads the panel carries a few milliamperes, so the deck leaves it out.
                 _ if pin.as_str() == "AR" || pin.as_str() == "AS" || pin.as_str() == "G" => {}
+                // A relay's coil belongs to the control board. Its contact is what the deck needs.
+                _ if relay && pin.as_str().starts_with('A') => {}
                 Json::Text(net) => inside = inside && nets.contains(net),
                 _ => {}
             }
