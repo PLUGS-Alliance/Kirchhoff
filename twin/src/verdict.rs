@@ -2,7 +2,7 @@
 //! it misses. A search looks for the worst island; nobody picks it.
 
 use crate::plan::Plan;
-use crate::rig::{any_build, lived, plain, run, starts, Case, Dice, Event, AS_DESIGNED};
+use crate::rig::{any_build, lived, plain, run, starts, Case, Dice, Event, Outcome, AS_DESIGNED};
 use crate::soc::{Seen, UNSEEN};
 use control::Settings;
 use std::sync::Arc;
@@ -126,6 +126,40 @@ pub fn run_all(plan: &Arc<Plan>, set: &Settings, trials: &Vec<Trial>) -> Vec<Fou
     while i < trials.len() {
         all.push(parts[i % THREADS][i / THREADS]);
         i += 1;
+    }
+    all
+}
+
+/// Runs each of the cases, and gives all that came of it.
+pub fn each(plan: &Arc<Plan>, set: &Settings, cases: &Vec<Case>) -> Vec<Outcome> {
+    let mut handles = Vec::new();
+    for k in 0..THREADS {
+        let plan = plan.clone();
+        let set = *set;
+        let mut mine = Vec::new();
+        let mut i = k;
+        while i < cases.len() {
+            mine.push(cases[i]);
+            i += THREADS;
+        }
+        handles.push(thread::spawn(move || {
+            let mut found = Vec::new();
+            for case in mine {
+                found.push(run(&plan, &set, &case, false));
+            }
+            found
+        }));
+    }
+    let mut parts = Vec::new();
+    for handle in handles {
+        match handle.join() {
+            Ok(part) => parts.push(part),
+            Err(never) => match never {},
+        }
+    }
+    let mut all = Vec::new();
+    for i in 0..cases.len() {
+        all.push(parts[i % THREADS][i / THREADS].clone());
     }
     all
 }

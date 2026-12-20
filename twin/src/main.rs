@@ -10,9 +10,11 @@ mod build;
 mod circuit;
 mod draw;
 mod factory;
+mod findings;
 mod firmware;
 mod heat;
 mod plan;
+mod relay;
 mod rig;
 mod soc;
 mod trip;
@@ -41,6 +43,8 @@ fn room(device: &Device, name: &str, out: &str, firmware: &str) -> Result<bool, 
         "firmware-settings" => firmware::settings(device, out),
         "firmware-boot" => firmware::boot(device, firmware),
         "firmware" => firmware::room(device, out, firmware),
+        "relay" => relay::room(device, out, 400, firmware),
+        "relay-quick" => relay::room(device, out, 80, firmware),
         "trip" => trip::room(device, out, 10000, firmware),
         "trip-quick" => trip::room(device, out, 1000, firmware),
         "trip-deep" => trip::deep(device, out, 10, 20000, 120),

@@ -205,8 +205,9 @@ pub struct Outcome {
     pub opened: Option<f64>,
     /// When each contact closed: the time, 0 for the line's and 1 for the neutral's, and the volts between the two lines.
     pub closings: Vec<(f64, usize, f64)>,
-    /// What the program says of the contacts.
+    /// What the program says of the contacts, and the highest voltage on the link while one or both of them were open.
     pub flaw: Flaw,
+    pub link_alone: f64,
     /// Everything but the fundamental in the current, as a part of the rated current, over the last whole cycles before
     /// the event, and the power sent out.
     pub distortion: f64,
@@ -499,6 +500,7 @@ impl Unit {
             if closes == self.blades[k].closed {
                 continue;
             }
+            let was = self.joined();
             self.blades[k].closed = closes;
             if closes {
                 self.closings.push((time, k, *house));
@@ -507,7 +509,9 @@ impl Unit {
                     *house = (*house * house_farads + self.volts * self.out_farads) / (house_farads + self.out_farads);
                 }
             } else {
-                self.volts = *house;
+                if was {
+                    self.volts = *house;
+                }
                 if self.tripped.is_some() && self.opened.is_none() {
                     self.opened = Some(time);
                 }
@@ -673,7 +677,7 @@ pub fn run_with(plan: &Plan, set: &Settings, case: &Case, trace: bool, steps: us
     let tick = plan.tick * case.build.clock;
     let mut time = 0.0;
     let mut result = Outcome {
-        tripped: None, last_power: 0.0, began: None, opened: None, closings: Vec::new(), flaw: Flaw::Nothing, distortion: 0.0,
+        tripped: None, last_power: 0.0, began: None, opened: None, closings: Vec::new(), flaw: Flaw::Nothing, link_alone: 0.0, distortion: 0.0,
         sent: 0.0, power_factor: 0.0, direct: 0.0, peak: 0.0, link_peak: 0.0, trace: Vec::new(), orders: Vec::new(), chip: UNSEEN,
         notes: Vec::new(),
     };
@@ -695,6 +699,9 @@ pub fn run_with(plan: &Plan, set: &Settings, case: &Case, trace: bool, steps: us
             }
             unit.tick(plan, volts);
             unit.watch(time);
+        }
+        if !unit.joined() && unit.began.is_none() && unit.link > result.link_alone {
+            result.link_alone = unit.link;
         }
         if unit.command.run && unit.began.is_none() {
             unit.began = Some(time);
