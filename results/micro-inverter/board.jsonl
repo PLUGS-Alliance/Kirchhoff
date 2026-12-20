@@ -1,0 +1,1660 @@
+{"tool":"new_board","args":{"name":"micro-inverter-250","width":200,"height":110}}
+{"tool":"add_net","args":{"name":"PV","kind":"low","why":"phono: its short-circuit current is 9.2 A, and each phase takes 8.5 A rms","amps":10}}
+{"tool":"add_net","args":{"name":"PGND","kind":"low","why":"phono: its short-circuit current is 9.2 A, and each phase takes 8.5 A rms","amps":10}}
+{"tool":"add_net","args":{"name":"SW1","kind":"swing","why":"design, 8.5 A rms in each phase at full power","amps":10}}
+{"tool":"add_net","args":{"name":"SW2","kind":"swing","why":"design, 8.5 A rms in each phase at full power","amps":10}}
+{"tool":"add_net","args":{"name":"CL1","kind":"swing","why":"design, the clamp passes 0.2 A on average","amps":1}}
+{"tool":"add_net","args":{"name":"CL2","kind":"swing","why":"design, the clamp passes 0.2 A on average","amps":1}}
+{"tool":"add_net","args":{"name":"PVA","kind":"low"}}
+{"tool":"add_net","args":{"name":"P12","kind":"low"}}
+{"tool":"add_net","args":{"name":"FB12","kind":"low"}}
+{"tool":"add_net","args":{"name":"GNDP","kind":"low"}}
+{"tool":"add_net","args":{"name":"OG1","kind":"low"}}
+{"tool":"add_net","args":{"name":"OG2","kind":"low"}}
+{"tool":"add_net","args":{"name":"G1","kind":"low"}}
+{"tool":"add_net","args":{"name":"G2","kind":"low"}}
+{"tool":"add_net","args":{"name":"L","kind":"live"}}
+{"tool":"add_net","args":{"name":"LF","kind":"live"}}
+{"tool":"add_net","args":{"name":"LC","kind":"live"}}
+{"tool":"add_net","args":{"name":"N","kind":"neutral"}}
+{"tool":"add_net","args":{"name":"NC","kind":"neutral"}}
+{"tool":"add_net","args":{"name":"HRET","kind":"rectified"}}
+{"tool":"add_net","args":{"name":"LINK","kind":"rectified"}}
+{"tool":"add_net","args":{"name":"AC1","kind":"rectified"}}
+{"tool":"add_net","args":{"name":"AC2","kind":"rectified"}}
+{"tool":"add_net","args":{"name":"SA1","kind":"rectified"}}
+{"tool":"add_net","args":{"name":"SA2","kind":"rectified"}}
+{"tool":"add_net","args":{"name":"BRET","kind":"rectified","stands_on":"HRET"}}
+{"tool":"add_net","args":{"name":"XM","kind":"divided"}}
+{"tool":"add_net","args":{"name":"LM","kind":"divided"}}
+{"tool":"add_net","args":{"name":"NM","kind":"divided"}}
+{"tool":"add_net","args":{"name":"KM","kind":"divided"}}
+{"tool":"add_net","args":{"name":"GNDM","kind":"riding","stands_on":"HRET"}}
+{"tool":"add_net","args":{"name":"M12","kind":"riding","stands_on":"HRET"}}
+{"tool":"add_net","args":{"name":"M33","kind":"riding","stands_on":"HRET"}}
+{"tool":"add_net","args":{"name":"IN1","kind":"riding","stands_on":"HRET"}}
+{"tool":"add_net","args":{"name":"IN2","kind":"riding","stands_on":"HRET"}}
+{"tool":"add_net","args":{"name":"AH","kind":"riding","stands_on":"HRET"}}
+{"tool":"add_net","args":{"name":"AL","kind":"riding","stands_on":"HRET"}}
+{"tool":"add_net","args":{"name":"BH","kind":"riding","stands_on":"HRET"}}
+{"tool":"add_net","args":{"name":"BL","kind":"riding","stands_on":"HRET"}}
+{"tool":"add_net","args":{"name":"DIS","kind":"riding","stands_on":"HRET"}}
+{"tool":"add_net","args":{"name":"DTA","kind":"riding","stands_on":"HRET"}}
+{"tool":"add_net","args":{"name":"DTB","kind":"riding","stands_on":"HRET"}}
+{"tool":"add_net","args":{"name":"OAL","kind":"riding","stands_on":"HRET"}}
+{"tool":"add_net","args":{"name":"OBL","kind":"riding","stands_on":"HRET"}}
+{"tool":"add_net","args":{"name":"GAL","kind":"riding","stands_on":"HRET"}}
+{"tool":"add_net","args":{"name":"GBL","kind":"riding","stands_on":"HRET"}}
+{"tool":"add_net","args":{"name":"VL","kind":"riding","stands_on":"HRET"}}
+{"tool":"add_net","args":{"name":"VN","kind":"riding","stands_on":"HRET"}}
+{"tool":"add_net","args":{"name":"VK","kind":"riding","stands_on":"HRET"}}
+{"tool":"add_net","args":{"name":"VP","kind":"riding","stands_on":"HRET"}}
+{"tool":"add_net","args":{"name":"VI","kind":"riding","stands_on":"HRET"}}
+{"tool":"add_net","args":{"name":"TH","kind":"riding","stands_on":"HRET"}}
+{"tool":"add_net","args":{"name":"AUX","kind":"riding","stands_on":"HRET"}}
+{"tool":"add_net","args":{"name":"PK","kind":"riding","stands_on":"HRET"}}
+{"tool":"add_net","args":{"name":"OSC1","kind":"riding","stands_on":"HRET"}}
+{"tool":"add_net","args":{"name":"OSC2","kind":"riding","stands_on":"HRET"}}
+{"tool":"add_net","args":{"name":"NRST","kind":"riding","stands_on":"HRET"}}
+{"tool":"add_net","args":{"name":"BOOT","kind":"riding","stands_on":"HRET"}}
+{"tool":"add_net","args":{"name":"SWDIO","kind":"riding","stands_on":"HRET"}}
+{"tool":"add_net","args":{"name":"SWCLK","kind":"riding","stands_on":"HRET"}}
+{"tool":"add_net","args":{"name":"LED","kind":"riding","stands_on":"HRET"}}
+{"tool":"add_net","args":{"name":"LEDA","kind":"riding","stands_on":"HRET"}}
+{"tool":"add_net","args":{"name":"KA","kind":"riding","stands_on":"AC1"}}
+{"tool":"add_net","args":{"name":"VA","kind":"riding","stands_on":"AC1"}}
+{"tool":"add_net","args":{"name":"OAH","kind":"riding","stands_on":"AC1"}}
+{"tool":"add_net","args":{"name":"GAH","kind":"riding","stands_on":"AC1"}}
+{"tool":"add_net","args":{"name":"KB","kind":"riding","stands_on":"AC2"}}
+{"tool":"add_net","args":{"name":"VB","kind":"riding","stands_on":"AC2"}}
+{"tool":"add_net","args":{"name":"OBH","kind":"riding","stands_on":"AC2"}}
+{"tool":"add_net","args":{"name":"GBH","kind":"riding","stands_on":"AC2"}}
+{"tool":"define_footprint","args":{"name":"TO-263","body":{"x0":-8.1,"y0":-5.4,"x1":8.1,"y1":5.4},"pads":[{"pin":"1","x":5.775,"y":-2.54,"w":4.6,"h":3.75},{"pin":"2","x":-3.375,"y":0,"w":9.4,"h":10.8},{"pin":"3","x":5.775,"y":2.54,"w":4.6,"h":3.75}]}}
+{"tool":"define_footprint","args":{"name":"TO-252","body":{"x0":-3.4,"y0":-5.2,"x1":3.4,"y1":5.2},"pads":[{"pin":"1","x":-2.285,"y":4.175,"w":1.3,"h":2},{"pin":"2","x":0,"y":-2.25,"w":5.6,"h":5.85},{"pin":"3","x":2.285,"y":4.175,"w":1.3,"h":2}]}}
+{"tool":"define_footprint","args":{"name":"TO-252-diode","body":{"x0":-3.4,"y0":-5.2,"x1":3.4,"y1":5.2},"pads":[{"pin":"1","x":-2.285,"y":4.175,"w":1.3,"h":2},{"pin":"1","x":0,"y":-2.25,"w":5.6,"h":5.85},{"pin":"2","x":2.285,"y":4.175,"w":1.3,"h":2}]}}
+{"tool":"define_footprint","args":{"name":"SMA","body":{"x0":-3.3,"y0":-1.3,"x1":3.3,"y1":1.3},"pads":[{"pin":"1","x":-2.4,"y":0,"w":1.7,"h":1.8},{"pin":"2","x":2.4,"y":0,"w":1.7,"h":1.8}]}}
+{"tool":"define_footprint","args":{"name":"radial-18","body":{"x0":-9,"y0":-9,"x1":9,"y1":9},"pads":[{"pin":"1","x":-3.75,"y":0,"w":2.6,"h":3,"drill":1.2,"round":false},{"pin":"2","x":3.75,"y":0,"w":2.6,"h":3,"drill":1.2,"round":false}]}}
+{"tool":"define_footprint","args":{"name":"1210","body":{"x0":-1.65,"y0":-1.25,"x1":1.65,"y1":1.25},"pads":[{"pin":"1","x":-1.75,"y":0,"w":1.1,"h":2.2},{"pin":"2","x":1.75,"y":0,"w":1.1,"h":2.2}]}}
+{"tool":"define_footprint","args":{"name":"0603","body":{"x0":-0.8,"y0":-0.4,"x1":0.8,"y1":0.4},"pads":[{"pin":"1","x":-0.75,"y":0,"w":0.75,"h":1},{"pin":"2","x":0.75,"y":0,"w":0.75,"h":1}]}}
+{"tool":"define_footprint","args":{"name":"0805","body":{"x0":-1,"y0":-0.65,"x1":1,"y1":0.65},"pads":[{"pin":"1","x":-0.975,"y":0,"w":0.95,"h":1.45},{"pin":"2","x":0.975,"y":0,"w":0.95,"h":1.45}]}}
+{"tool":"define_footprint","args":{"name":"1206","body":{"x0":-1.6,"y0":-0.8,"x1":1.6,"y1":0.8},"pads":[{"pin":"1","x":-1.4625,"y":0,"w":1.125,"h":1.75},{"pin":"2","x":1.4625,"y":0,"w":1.125,"h":1.75}]}}
+{"tool":"define_footprint","args":{"name":"2512","body":{"x0":-3.2,"y0":-1.6,"x1":3.2,"y1":1.6},"pads":[{"pin":"1","x":-2.415,"y":0,"w":1.65,"h":4.06},{"pin":"2","x":2.415,"y":0,"w":1.65,"h":4.06}]}}
+{"tool":"define_footprint","args":{"name":"axial-3W","body":{"x0":-8.4,"y0":-2.6,"x1":8.4,"y1":2.6},"pads":[{"pin":"1","x":-10,"y":0,"w":2.4,"h":2.4,"drill":1.2,"round":true},{"pin":"2","x":10,"y":0,"w":2.4,"h":2.4,"drill":1.2,"round":true}]}}
+{"tool":"define_footprint","args":{"name":"SOIC-16W","body":{"x0":-3.75,"y0":-5.15,"x1":3.75,"y1":5.15},"pads":[{"pin":"1","x":-4.65,"y":-4.445,"w":2,"h":0.6},{"pin":"2","x":-4.65,"y":-3.175,"w":2,"h":0.6},{"pin":"3","x":-4.65,"y":-1.905,"w":2,"h":0.6},{"pin":"4","x":-4.65,"y":-0.635,"w":2,"h":0.6},{"pin":"5","x":-4.65,"y":0.635,"w":2,"h":0.6},{"pin":"6","x":-4.65,"y":1.905,"w":2,"h":0.6},{"pin":"7","x":-4.65,"y":3.175,"w":2,"h":0.6},{"pin":"8","x":-4.65,"y":4.445,"w":2,"h":0.6},{"pin":"9","x":4.65,"y":4.445,"w":2,"h":0.6},{"pin":"10","x":4.65,"y":3.175,"w":2,"h":0.6},{"pin":"11","x":4.65,"y":1.905,"w":2,"h":0.6},{"pin":"14","x":4.65,"y":-1.905,"w":2,"h":0.6},{"pin":"15","x":4.65,"y":-3.175,"w":2,"h":0.6},{"pin":"16","x":4.65,"y":-4.445,"w":2,"h":0.6}]}}
+{"tool":"define_footprint","args":{"name":"HVSSOP-8","body":{"x0":-1.5,"y0":-1.5,"x1":1.5,"y1":1.5},"pads":[{"pin":"1","x":-2.2,"y":-0.975,"w":1.4,"h":0.4},{"pin":"2","x":-2.2,"y":-0.325,"w":1.4,"h":0.4},{"pin":"3","x":-2.2,"y":0.325,"w":1.4,"h":0.4},{"pin":"4","x":-2.2,"y":0.975,"w":1.4,"h":0.4},{"pin":"5","x":2.2,"y":0.975,"w":1.4,"h":0.4},{"pin":"6","x":2.2,"y":0.325,"w":1.4,"h":0.4},{"pin":"7","x":2.2,"y":-0.325,"w":1.4,"h":0.4},{"pin":"8","x":2.2,"y":-0.975,"w":1.4,"h":0.4},{"pin":"9","x":0,"y":0,"w":1.88,"h":1.98}]}}
+{"tool":"define_footprint","args":{"name":"DIP-24-THM","body":{"x0":-15.9,"y0":-10.15,"x1":15.9,"y1":10.15},"pads":[{"pin":"2","x":11.36,"y":-7.62,"w":1.8,"h":1.8,"drill":1,"round":true},{"pin":"22","x":8.82,"y":7.62,"w":1.8,"h":1.8,"drill":1,"round":true},{"pin":"23","x":11.36,"y":7.62,"w":1.8,"h":1.8,"drill":1,"round":true},{"pin":"16","x":-6.42,"y":7.62,"w":1.8,"h":1.8,"drill":1,"round":true},{"pin":"14","x":-11.5,"y":7.62,"w":1.8,"h":1.8,"drill":1,"round":true}]}}
+{"tool":"define_footprint","args":{"name":"PQ-32-30","body":{"x0":-16.5,"y0":-17.5,"x1":16.5,"y1":17.5},"pads":[{"pin":"1","x":-12.5,"y":-15,"w":2.6,"h":3,"drill":1.1,"round":false},{"pin":"2","x":-7.5,"y":-15,"w":2.6,"h":3,"drill":1.1,"round":false},{"pin":"3","x":-2.5,"y":-15,"w":2.6,"h":3,"drill":1.1,"round":false},{"pin":"4","x":2.5,"y":-15,"w":2.6,"h":3,"drill":1.1,"round":false},{"pin":"5","x":7.5,"y":-15,"w":2.6,"h":3,"drill":1.1,"round":false},{"pin":"6","x":12.5,"y":-15,"w":2.6,"h":3,"drill":1.1,"round":false},{"pin":"7","x":12.5,"y":15,"w":1.8,"h":1.8,"drill":1.1,"round":true},{"pin":"8","x":7.5,"y":15,"w":1.8,"h":1.8,"drill":1.1,"round":true},{"pin":"9","x":2.5,"y":15,"w":1.8,"h":1.8,"drill":1.1,"round":true},{"pin":"11","x":-7.5,"y":15,"w":1.8,"h":1.8,"drill":1.1,"round":true},{"pin":"12","x":-12.5,"y":15,"w":1.8,"h":1.8,"drill":1.1,"round":true}]}}
+{"tool":"define_footprint","args":{"name":"MKDSN-2","body":{"x0":-5.08,"y0":-4.75,"x1":5.08,"y1":4.75},"pads":[{"pin":"1","x":-2.54,"y":0,"w":2.6,"h":3,"drill":1.3,"round":false},{"pin":"2","x":2.54,"y":0,"w":2.6,"h":3,"drill":1.3,"round":false}]}}
+{"tool":"define_footprint","args":{"name":"X2-22","body":{"x0":-13.25,"y0":-5.5,"x1":13.25,"y1":5.5},"pads":[{"pin":"1","x":-11.25,"y":0,"w":2,"h":2,"drill":1.1,"round":true},{"pin":"2","x":11.25,"y":0,"w":2,"h":2,"drill":1.1,"round":true}]}}
+{"tool":"define_footprint","args":{"name":"X2-15-small","body":{"x0":-9,"y0":-2.5,"x1":9,"y1":2.5},"pads":[{"pin":"1","x":-7.5,"y":0,"w":2,"h":2,"drill":1.1,"round":true},{"pin":"2","x":7.5,"y":0,"w":2,"h":2,"drill":1.1,"round":true}]}}
+{"tool":"define_footprint","args":{"name":"choke","body":{"x0":-13.75,"y0":-9.25,"x1":13.75,"y1":9.25},"pads":[{"pin":"1","x":-5,"y":6,"w":2.5,"h":2.5,"drill":1.3,"round":true},{"pin":"2","x":5,"y":6,"w":2.5,"h":2.5,"drill":1.3,"round":true},{"pin":"3","x":5,"y":-6,"w":2.5,"h":2.5,"drill":1.3,"round":true},{"pin":"4","x":-5,"y":-6,"w":2.5,"h":2.5,"drill":1.3,"round":true}]}}
+{"tool":"define_footprint","args":{"name":"disc-7.5","body":{"x0":-8.5,"y0":-3,"x1":8.5,"y1":3},"pads":[{"pin":"1","x":-3.75,"y":0,"w":2.2,"h":2.2,"drill":1.2,"round":true},{"pin":"2","x":3.75,"y":0,"w":2.2,"h":2.2,"drill":1.2,"round":true}]}}
+{"tool":"define_footprint","args":{"name":"block-7.62","body":{"x0":-7.62,"y0":-4.9,"x1":7.62,"y1":4.9},"pads":[{"pin":"1","x":-3.81,"y":0,"w":2.6,"h":2.6,"drill":1.5,"round":true},{"pin":"2","x":3.81,"y":0,"w":2.6,"h":2.6,"drill":1.5,"round":true}]}}
+{"tool":"define_footprint","args":{"name":"axial-fuse","body":{"x0":-10,"y0":-2.6,"x1":10,"y1":2.6},"pads":[{"pin":"1","x":-11.25,"y":0,"w":2,"h":2,"drill":1,"round":true},{"pin":"2","x":11.25,"y":0,"w":2,"h":2,"drill":1,"round":true}]}}
+{"tool":"define_footprint","args":{"name":"coil-12","body":{"x0":-6,"y0":-6,"x1":6,"y1":6},"pads":[{"pin":"1","x":0,"y":4.95,"w":5.4,"h":2.9},{"pin":"2","x":0,"y":-4.95,"w":5.4,"h":2.9}]}}
+{"tool":"define_footprint","args":{"name":"LQFP-32","body":{"x0":-3.5,"y0":-3.5,"x1":3.5,"y1":3.5},"pads":[{"pin":"1","x":-4.25,"y":-2.8,"w":1.2,"h":0.5},{"pin":"2","x":-4.25,"y":-2,"w":1.2,"h":0.5},{"pin":"3","x":-4.25,"y":-1.2,"w":1.2,"h":0.5},{"pin":"4","x":-4.25,"y":-0.4,"w":1.2,"h":0.5},{"pin":"5","x":-4.25,"y":0.4,"w":1.2,"h":0.5},{"pin":"6","x":-4.25,"y":1.2,"w":1.2,"h":0.5},{"pin":"7","x":-4.25,"y":2,"w":1.2,"h":0.5},{"pin":"8","x":-4.25,"y":2.8,"w":1.2,"h":0.5},{"pin":"9","x":-2.8,"y":4.25,"w":0.5,"h":1.2},{"pin":"10","x":-2,"y":4.25,"w":0.5,"h":1.2},{"pin":"11","x":-1.2,"y":4.25,"w":0.5,"h":1.2},{"pin":"12","x":-0.4,"y":4.25,"w":0.5,"h":1.2},{"pin":"13","x":0.4,"y":4.25,"w":0.5,"h":1.2},{"pin":"14","x":1.2,"y":4.25,"w":0.5,"h":1.2},{"pin":"15","x":2,"y":4.25,"w":0.5,"h":1.2},{"pin":"16","x":2.8,"y":4.25,"w":0.5,"h":1.2},{"pin":"17","x":4.25,"y":2.8,"w":1.2,"h":0.5},{"pin":"18","x":4.25,"y":2,"w":1.2,"h":0.5},{"pin":"19","x":4.25,"y":1.2,"w":1.2,"h":0.5},{"pin":"20","x":4.25,"y":0.4,"w":1.2,"h":0.5},{"pin":"21","x":4.25,"y":-0.4,"w":1.2,"h":0.5},{"pin":"22","x":4.25,"y":-1.2,"w":1.2,"h":0.5},{"pin":"23","x":4.25,"y":-2,"w":1.2,"h":0.5},{"pin":"24","x":4.25,"y":-2.8,"w":1.2,"h":0.5},{"pin":"25","x":2.8,"y":-4.25,"w":0.5,"h":1.2},{"pin":"26","x":2,"y":-4.25,"w":0.5,"h":1.2},{"pin":"27","x":1.2,"y":-4.25,"w":0.5,"h":1.2},{"pin":"28","x":0.4,"y":-4.25,"w":0.5,"h":1.2},{"pin":"29","x":-0.4,"y":-4.25,"w":0.5,"h":1.2},{"pin":"30","x":-1.2,"y":-4.25,"w":0.5,"h":1.2},{"pin":"31","x":-2,"y":-4.25,"w":0.5,"h":1.2},{"pin":"32","x":-2.8,"y":-4.25,"w":0.5,"h":1.2}]}}
+{"tool":"define_footprint","args":{"name":"SOT-223","body":{"x0":-1.75,"y0":-3.25,"x1":1.75,"y1":3.25},"pads":[{"pin":"1","x":-3.15,"y":-2.3,"w":2,"h":1.5},{"pin":"2","x":-3.15,"y":0,"w":2,"h":1.5},{"pin":"3","x":-3.15,"y":2.3,"w":2,"h":1.5},{"pin":"2","x":3.15,"y":0,"w":2,"h":3.8}]}}
+{"tool":"define_footprint","args":{"name":"header-4","body":{"x0":-1.27,"y0":-5.08,"x1":1.27,"y1":5.08},"pads":[{"pin":"1","x":0,"y":-3.81,"w":1.7,"h":1.7,"drill":1,"round":true},{"pin":"2","x":0,"y":-1.27,"w":1.7,"h":1.7,"drill":1,"round":true},{"pin":"3","x":0,"y":1.27,"w":1.7,"h":1.7,"drill":1,"round":true},{"pin":"4","x":0,"y":3.81,"w":1.7,"h":1.7,"drill":1,"round":true}]}}
+{"tool":"define_footprint","args":{"name":"crystal-5032","body":{"x0":-2.5,"y0":-1.6,"x1":2.5,"y1":1.6},"pads":[{"pin":"1","x":-1.85,"y":0,"w":2,"h":2.4},{"pin":"2","x":1.85,"y":0,"w":2,"h":2.4}]}}
+{"tool":"define_footprint","args":{"name":"0603-LED","body":{"x0":-0.8,"y0":-0.4,"x1":0.8,"y1":0.4},"pads":[{"pin":"1","x":-0.75,"y":0,"w":0.75,"h":1},{"pin":"2","x":0.75,"y":0,"w":0.75,"h":1}]}}
+{"tool":"define_device","args":{"name":"fet-200","source":"IPB107N20N3 G: infineon","ground":"S","pins":[{"number":"1","name":"G","role":"input","min_v":-20,"max_v":20},{"number":"2","name":"D","role":"pulls","max_v":200},{"number":"3","name":"S","role":"passive"}]}}
+{"tool":"define_device","args":{"name":"fet-600","source":"IPD60R180P7: infineon-p7","ground":"S","pins":[{"number":"1","name":"G","role":"input","min_v":-20,"max_v":20},{"number":"2","name":"D","role":"passive","max_v":600},{"number":"3","name":"S","role":"passive"}]}}
+{"tool":"define_device","args":{"name":"diode-sic","source":"C4D02120E: wolfspeed","ground":"K","pins":[{"number":"1","name":"K","role":"passive"},{"number":"2","name":"A","role":"passive","min_v":-1000}]}}
+{"tool":"define_device","args":{"name":"diode-fast","source":"ES1J: onsemi","ground":"K","pins":[{"number":"1","name":"K","role":"passive"},{"number":"2","name":"A","role":"passive","min_v":-600}]}}
+{"tool":"define_device","args":{"name":"bulk","source":"UPW1J222MHD: nichicon","capacitor":true,"ground":"-","pins":[{"number":"1","name":"+","role":"passive","min_v":-1,"max_v":63},{"number":"2","name":"-","role":"passive"}]}}
+{"tool":"define_device","args":{"name":"mlcc-100V","source":"C3225X7S2A475K200AB: tdk-4u7","capacitor":true,"ground":"2","pins":[{"number":"1","name":"1","role":"passive","min_v":-100,"max_v":100},{"number":"2","name":"2","role":"passive"}]}}
+{"tool":"define_device","args":{"name":"mlcc-250V","source":"C3225X7R2E104M200AE: tdk-100n","capacitor":true,"ground":"2","pins":[{"number":"1","name":"1","role":"passive","min_v":-250,"max_v":250},{"number":"2","name":"2","role":"passive"}]}}
+{"tool":"define_device","args":{"name":"mlcc-25V","source":"a 25 V X7R ceramic: typical","capacitor":true,"ground":"2","pins":[{"number":"1","name":"1","role":"passive","min_v":-25,"max_v":25},{"number":"2","name":"2","role":"passive"}]}}
+{"tool":"define_device","args":{"name":"mlcc-50V","source":"a 50 V X7R or C0G ceramic: typical","capacitor":true,"ground":"2","pins":[{"number":"1","name":"1","role":"passive","min_v":-50,"max_v":50},{"number":"2","name":"2","role":"passive"}]}}
+{"tool":"define_device","args":{"name":"film-x2","source":"B32923C3105K000: tdk-x2","capacitor":true,"ground":"2","pins":[{"number":"1","name":"1","role":"passive","min_v":-630,"max_v":630},{"number":"2","name":"2","role":"passive"}]}}
+{"tool":"define_device","args":{"name":"film-x2-small","source":"B32922C3104K000: tdk-x2","capacitor":true,"ground":"2","pins":[{"number":"1","name":"1","role":"passive","min_v":-630,"max_v":630},{"number":"2","name":"2","role":"passive"}]}}
+{"tool":"define_device","args":{"name":"chip-0603","source":"CRCW0603: vishay-crcw","pins":[{"number":"1","name":"1","role":"passive"},{"number":"2","name":"2","role":"passive"}]}}
+{"tool":"define_device","args":{"name":"chip-0805","source":"CRCW0805: vishay-crcw","pins":[{"number":"1","name":"1","role":"passive"},{"number":"2","name":"2","role":"passive"}]}}
+{"tool":"define_device","args":{"name":"chip-1206","source":"CRCW1206: vishay-crcw","pins":[{"number":"1","name":"1","role":"passive"},{"number":"2","name":"2","role":"passive"}]}}
+{"tool":"define_device","args":{"name":"shunt","source":"WSL2512R0200FEA: vishay-wsl","pins":[{"number":"1","name":"1","role":"passive"},{"number":"2","name":"2","role":"passive"}]}}
+{"tool":"define_device","args":{"name":"resistor-3W","source":"PR03: vishay-pr","pins":[{"number":"1","name":"1","role":"passive"},{"number":"2","name":"2","role":"passive"}]}}
+{"tool":"define_device","args":{"name":"driver","source":"UCC21520DW: ti-ucc","sides":[{"name":"in","ground":"GND","supply":"VCCI"},{"name":"b","ground":"VSSB","supply":"VDDB"},{"name":"a","ground":"VSSA","supply":"VDDA"}],"pins":[{"number":"1","name":"INA","role":"input","side":"in","min_v":-0.5,"max_v":18},{"number":"2","name":"INB","role":"input","side":"in","min_v":-0.5,"max_v":18},{"number":"3","name":"VCCI","role":"power_in","side":"in","min_v":3,"max_v":18},{"number":"4","name":"GND","role":"passive","side":"in"},{"number":"5","name":"DIS","role":"input","side":"in","min_v":-0.5,"max_v":18},{"number":"6","name":"DT","role":"passive","side":"in","min_v":-0.5,"max_v":18},{"number":"7","name":"NC","role":"unused","side":"in"},{"number":"8","name":"VCCI","role":"power_in","side":"in","min_v":3,"max_v":18},{"number":"9","name":"VSSB","role":"passive","side":"b"},{"number":"10","name":"OUTB","role":"output","side":"b"},{"number":"11","name":"VDDB","role":"power_in","side":"b","min_v":9.2,"max_v":25},{"number":"14","name":"VSSA","role":"passive","side":"a"},{"number":"15","name":"OUTA","role":"output","side":"a"},{"number":"16","name":"VDDA","role":"power_in","side":"a","min_v":9.2,"max_v":25}]}}
+{"tool":"define_device","args":{"name":"ldo-100V","source":"TPS7A4001DGN: ti-tps","ground":"4","supply":"IN","pins":[{"number":"1","name":"OUT","role":"power_out","min_v":11.6,"max_v":12.6},{"number":"2","name":"FB","role":"input","min_v":-0.3,"max_v":3},{"number":"3","name":"NC1","role":"unused"},{"number":"4","name":"GND","role":"passive"},{"number":"5","name":"EN","role":"input","min_v":-0.3,"max_v":100},{"number":"6","name":"NC2","role":"unused"},{"number":"7","name":"NC3","role":"unused"},{"number":"8","name":"IN","role":"power_in","min_v":14,"max_v":100},{"number":"9","name":"GND","role":"passive"}]}}
+{"tool":"define_device","args":{"name":"module-12V","source":"THM 3-4812WI: traco","sides":[{"name":"in","ground":"-IN","supply":"+IN"},{"name":"out","ground":"-OUT"}],"pins":[{"number":"2","name":"-IN","role":"passive","side":"in"},{"number":"22","name":"+IN","role":"power_in","side":"in","min_v":18,"max_v":75},{"number":"23","name":"+IN","role":"power_in","side":"in","min_v":18,"max_v":75},{"number":"16","name":"-OUT","role":"passive","side":"out"},{"number":"14","name":"+OUT","role":"power_out","side":"out","min_v":11.4,"max_v":12.6}]}}
+{"tool":"define_device","args":{"name":"flyback-sense","source":"PQ 32/30 in N97, gapped, with a sense winding: tdk-pq","sides":[{"name":"primary"},{"name":"secondary"},{"name":"sense"}],"pins":[{"number":"1","name":"PV","role":"passive","side":"primary"},{"number":"2","name":"PV","role":"passive","side":"primary"},{"number":"3","name":"PV","role":"passive","side":"primary"},{"number":"4","name":"SW","role":"passive","side":"primary"},{"number":"5","name":"SW","role":"passive","side":"primary"},{"number":"6","name":"SW","role":"passive","side":"primary"},{"number":"12","name":"SA","role":"passive","side":"secondary"},{"number":"11","name":"SA","role":"passive","side":"secondary"},{"number":"9","name":"SR","role":"passive","side":"secondary"},{"number":"8","name":"AR","role":"passive","side":"sense"},{"number":"7","name":"AS","role":"passive","side":"sense"}]}}
+{"tool":"define_device","args":{"name":"flyback","source":"PQ 32/30 in N97, gapped: tdk-pq","sides":[{"name":"primary"},{"name":"secondary"},{"name":"sense"}],"pins":[{"number":"1","name":"PV","role":"passive","side":"primary"},{"number":"2","name":"PV","role":"passive","side":"primary"},{"number":"3","name":"PV","role":"passive","side":"primary"},{"number":"4","name":"SW","role":"passive","side":"primary"},{"number":"5","name":"SW","role":"passive","side":"primary"},{"number":"6","name":"SW","role":"passive","side":"primary"},{"number":"12","name":"SA","role":"passive","side":"secondary"},{"number":"11","name":"SA","role":"passive","side":"secondary"},{"number":"9","name":"SR","role":"passive","side":"secondary"},{"number":"8","name":"AR","role":"unused","side":"sense"},{"number":"7","name":"AS","role":"unused","side":"sense"}]}}
+{"tool":"define_device","args":{"name":"panel-terminal","source":"MKDSN 2,5/2-5,08: phoenix","ground":"PV-","pins":[{"number":"1","name":"PV+","role":"power_out","min_v":26,"max_v":45},{"number":"2","name":"PV-","role":"power_return"}]}}
+{"tool":"define_device","args":{"name":"mains-terminal","source":"691216410002: wurth-block","ground":"N","pins":[{"number":"1","name":"L","role":"power_out","min_v":-187,"max_v":187},{"number":"2","name":"N","role":"power_return"}]}}
+{"tool":"define_device","args":{"name":"fuse","source":"0215004.MXEP, 4 A time-lag: littelfuse","pins":[{"number":"1","name":"1","role":"passive"},{"number":"2","name":"2","role":"passive"}]}}
+{"tool":"define_device","args":{"name":"chip-fuse","source":"a 1 A 63 V chip fuse: typical","pins":[{"number":"1","name":"1","role":"passive"},{"number":"2","name":"2","role":"passive"}]}}
+{"tool":"define_device","args":{"name":"choke","source":"744824433, 3.3 mH 4 A: wurth-choke","sides":[{"name":"a"},{"name":"b"}],"pins":[{"number":"1","name":"A1","role":"passive","side":"a"},{"number":"4","name":"A2","role":"passive","side":"a"},{"number":"2","name":"B1","role":"passive","side":"b"},{"number":"3","name":"B2","role":"passive","side":"b"}]}}
+{"tool":"define_device","args":{"name":"coil","source":"7447709470, 47 uH: wurth-coil","pins":[{"number":"1","name":"1","role":"passive"},{"number":"2","name":"2","role":"passive"}]}}
+{"tool":"define_device","args":{"name":"varistor","source":"V14E150P: littelfuse-mov","pins":[{"number":"1","name":"1","role":"passive"},{"number":"2","name":"2","role":"passive"}]}}
+{"tool":"define_device","args":{"name":"controller","source":"STM32G431KBT6: stm32, Table 12 and the use that the code makes of each pin","ground":"16","supply":"1","pins":[{"number":"1","name":"VDD","role":"power_in","min_v":1.71,"max_v":3.6},{"number":"2","name":"OSC_IN","role":"passive"},{"number":"3","name":"OSC_OUT","role":"passive"},{"number":"4","name":"NRST","role":"pulled_input"},{"number":"5","name":"PA0","role":"input","min_v":-0.3,"max_v":3.6},{"number":"6","name":"PA1","role":"input","min_v":-0.3,"max_v":3.6},{"number":"7","name":"PA2","role":"unused"},{"number":"8","name":"PA3","role":"unused"},{"number":"9","name":"PA4","role":"input","min_v":-0.3,"max_v":3.6},{"number":"10","name":"PA5","role":"input","min_v":-0.3,"max_v":3.6},{"number":"11","name":"PA6","role":"input","min_v":-0.3,"max_v":3.6},{"number":"12","name":"PA7","role":"input","min_v":-0.3,"max_v":3.6},{"number":"13","name":"PB0","role":"output"},{"number":"14","name":"VSSA","role":"passive"},{"number":"15","name":"VDDA","role":"power_in","min_v":2,"max_v":3.6},{"number":"16","name":"VSS","role":"passive"},{"number":"17","name":"VDD","role":"power_in","min_v":1.71,"max_v":3.6},{"number":"18","name":"PA8","role":"output"},{"number":"19","name":"PA9","role":"output"},{"number":"20","name":"PA10","role":"pulls"},{"number":"21","name":"PA11","role":"output"},{"number":"22","name":"PA12","role":"output"},{"number":"23","name":"SWDIO","role":"both"},{"number":"24","name":"SWCLK","role":"pulled_input"},{"number":"25","name":"PA15","role":"output"},{"number":"26","name":"PB3","role":"output"},{"number":"27","name":"PB4","role":"unused"},{"number":"28","name":"PB5","role":"unused"},{"number":"29","name":"PB6","role":"unused"},{"number":"30","name":"PB7","role":"unused"},{"number":"31","name":"BOOT0","role":"input","min_v":-0.3,"max_v":5.5},{"number":"32","name":"VSS","role":"passive"}]}}
+{"tool":"define_device","args":{"name":"ldo-3V3","source":"MCP1703AT-3302E/DB: microchip","ground":"GND","pins":[{"number":"1","name":"IN","role":"power_in","min_v":3.9,"max_v":16},{"number":"2","name":"GND","role":"passive"},{"number":"3","name":"OUT","role":"power_out","min_v":3.234,"max_v":3.366}]}}
+{"tool":"define_device","args":{"name":"crystal","source":"an 8 MHz crystal, 50 ppm: typical","pins":[{"number":"1","name":"1","role":"passive"},{"number":"2","name":"2","role":"passive"}]}}
+{"tool":"define_device","args":{"name":"thermistor","source":"NCU18XH103F60RB: murata","pins":[{"number":"1","name":"1","role":"passive"},{"number":"2","name":"2","role":"passive"}]}}
+{"tool":"define_device","args":{"name":"led","source":"LTST-C190KGKT: lite-on","pins":[{"number":"1","name":"K","role":"passive"},{"number":"2","name":"A","role":"passive"}]}}
+{"tool":"define_device","args":{"name":"header","source":"a 4-pin header, for the factory alone: it is at mains voltage: kicad-lands","pins":[{"number":"1","name":"V","role":"passive"},{"number":"2","name":"IO","role":"passive"},{"number":"3","name":"CK","role":"passive"},{"number":"4","name":"G","role":"passive"}]}}
+{"tool":"add_part","args":{"name":"J1","device":"panel-terminal","footprint":"MKDSN-2","value":"panel","pins":{"PV+":"PV","PV-":"PGND"}}}
+{"tool":"add_part","args":{"name":"C1","device":"bulk","footprint":"radial-18","value":"2200 uF","pins":{"+":"PV","-":"PGND"}}}
+{"tool":"add_part","args":{"name":"C2","device":"bulk","footprint":"radial-18","value":"2200 uF","pins":{"+":"PV","-":"PGND"}}}
+{"tool":"add_part","args":{"name":"C3","device":"bulk","footprint":"radial-18","value":"2200 uF","pins":{"+":"PV","-":"PGND"}}}
+{"tool":"add_part","args":{"name":"C4","device":"bulk","footprint":"radial-18","value":"2200 uF","pins":{"+":"PV","-":"PGND"}}}
+{"tool":"add_part","args":{"name":"C5","device":"mlcc-100V","footprint":"1210","value":"4.7 uF","pins":{"1":"PV","2":"PGND"}}}
+{"tool":"add_part","args":{"name":"C6","device":"mlcc-100V","footprint":"1210","value":"4.7 uF","pins":{"1":"PV","2":"PGND"}}}
+{"tool":"add_part","args":{"name":"C7","device":"mlcc-100V","footprint":"1210","value":"4.7 uF","pins":{"1":"PV","2":"PGND"}}}
+{"tool":"add_part","args":{"name":"C8","device":"mlcc-100V","footprint":"1210","value":"4.7 uF","pins":{"1":"PV","2":"PGND"}}}
+{"tool":"add_part","args":{"name":"F2","device":"chip-fuse","footprint":"1206","value":"1 A","pins":{"1":"PV","2":"PVA"}}}
+{"tool":"add_part","args":{"name":"T1","device":"flyback-sense","footprint":"PQ-32-30","value":"5 : 18 : 2, 5.4 uH","pins":{"PV":"PV","SW":"SW1","SA":"SA1","SR":"HRET","AR":"GNDM","AS":"AUX"}}}
+{"tool":"add_part","args":{"name":"Q1","device":"fet-200","footprint":"TO-263","pins":{"G":"G1","D":"SW1","S":"PGND"}}}
+{"tool":"add_part","args":{"name":"D1","device":"diode-fast","footprint":"SMA","pins":{"K":"CL1","A":"SW1"}}}
+{"tool":"add_part","args":{"name":"C9","device":"mlcc-250V","footprint":"1210","value":"100 nF","pins":{"1":"CL1","2":"PV"}}}
+{"tool":"add_part","args":{"name":"R1","device":"resistor-3W","footprint":"axial-3W","value":"3.9 kohm","ohms":3900,"tolerance":5,"pins":{"1":"CL1","2":"PV"}}}
+{"tool":"add_part","args":{"name":"R3","device":"chip-0805","footprint":"0805","value":"2.2 ohm","ohms":2.2,"tolerance":1,"pins":{"1":"OG1","2":"G1"}}}
+{"tool":"add_part","args":{"name":"R5","device":"chip-0603","footprint":"0603","value":"10 kohm","ohms":10000,"tolerance":1,"pins":{"1":"G1","2":"GNDP"}}}
+{"tool":"add_part","args":{"name":"T2","device":"flyback","footprint":"PQ-32-30","value":"5 : 18, 5.4 uH","pins":{"PV":"PV","SW":"SW2","SA":"SA2","SR":"HRET","AR":null,"AS":null}}}
+{"tool":"add_part","args":{"name":"Q2","device":"fet-200","footprint":"TO-263","pins":{"G":"G2","D":"SW2","S":"PGND"}}}
+{"tool":"add_part","args":{"name":"D2","device":"diode-fast","footprint":"SMA","pins":{"K":"CL2","A":"SW2"}}}
+{"tool":"add_part","args":{"name":"C10","device":"mlcc-250V","footprint":"1210","value":"100 nF","pins":{"1":"CL2","2":"PV"}}}
+{"tool":"add_part","args":{"name":"R2","device":"resistor-3W","footprint":"axial-3W","value":"3.9 kohm","ohms":3900,"tolerance":5,"pins":{"1":"CL2","2":"PV"}}}
+{"tool":"add_part","args":{"name":"R4","device":"chip-0805","footprint":"0805","value":"2.2 ohm","ohms":2.2,"tolerance":1,"pins":{"1":"OG2","2":"G2"}}}
+{"tool":"add_part","args":{"name":"R6","device":"chip-0603","footprint":"0603","value":"10 kohm","ohms":10000,"tolerance":1,"pins":{"1":"G2","2":"GNDP"}}}
+{"tool":"add_part","args":{"name":"U1","device":"driver","footprint":"SOIC-16W","pins":{"INA":"IN1","INB":"IN2","VCCI":"M33","GND":"GNDM","DIS":"DIS","DT":"M33","NC":null,"VSSB":"GNDP","OUTB":"OG2","VDDB":"P12","VSSA":"GNDP","OUTA":"OG1","VDDA":"P12"}}}
+{"tool":"add_part","args":{"name":"C11","device":"mlcc-25V","footprint":"1210","value":"10 uF","pins":{"1":"P12","2":"GNDP"}}}
+{"tool":"add_part","args":{"name":"C12","device":"mlcc-50V","footprint":"0603","value":"100 nF","pins":{"1":"P12","2":"GNDP"}}}
+{"tool":"add_part","args":{"name":"C13","device":"mlcc-50V","footprint":"0603","value":"100 nF","pins":{"1":"M33","2":"GNDM"}}}
+{"tool":"add_part","args":{"name":"U2","device":"ldo-100V","footprint":"HVSSOP-8","value":"12 V","pins":{"OUT":"P12","FB":"FB12","NC1":null,"GND":"GNDP","EN":"PVA","NC2":null,"NC3":null,"IN":"PVA"}}}
+{"tool":"add_part","args":{"name":"R7","device":"chip-0603","footprint":"0603","value":"93.1 kohm","ohms":93100,"tolerance":1,"pins":{"1":"P12","2":"FB12"}}}
+{"tool":"add_part","args":{"name":"R8","device":"chip-0603","footprint":"0603","value":"10 kohm","ohms":10000,"tolerance":1,"pins":{"1":"FB12","2":"GNDP"}}}
+{"tool":"add_part","args":{"name":"C14","device":"mlcc-100V","footprint":"1210","value":"4.7 uF","pins":{"1":"PVA","2":"GNDP"}}}
+{"tool":"add_part","args":{"name":"U3","device":"module-12V","footprint":"DIP-24-THM","value":"12 V, 3 W","pins":{"-IN":"GNDP","+IN":"PVA","-OUT":"GNDM","+OUT":"M12"}}}
+{"tool":"add_part","args":{"name":"C15","device":"mlcc-25V","footprint":"1210","value":"10 uF","pins":{"1":"M12","2":"GNDM"}}}
+{"tool":"add_part","args":{"name":"R9","device":"chip-1206","footprint":"1206","value":"a tie","ohms":0.01,"tolerance":5,"pins":{"1":"PGND","2":"GNDP"}}}
+{"tool":"add_part","args":{"name":"D3","device":"diode-sic","footprint":"TO-252-diode","pins":{"K":"LINK","A":"SA1"}}}
+{"tool":"add_part","args":{"name":"D4","device":"diode-sic","footprint":"TO-252-diode","pins":{"K":"LINK","A":"SA2"}}}
+{"tool":"add_part","args":{"name":"C16","device":"film-x2","footprint":"X2-22","value":"1 uF","pins":{"1":"LINK","2":"HRET"}}}
+{"tool":"add_part","args":{"name":"Q3","device":"fet-600","footprint":"TO-252","pins":{"G":"GAH","D":"LINK","S":"AC1"}}}
+{"tool":"add_part","args":{"name":"Q4","device":"fet-600","footprint":"TO-252","pins":{"G":"GAL","D":"AC1","S":"BRET"}}}
+{"tool":"add_part","args":{"name":"Q5","device":"fet-600","footprint":"TO-252","pins":{"G":"GBH","D":"LINK","S":"AC2"}}}
+{"tool":"add_part","args":{"name":"Q6","device":"fet-600","footprint":"TO-252","pins":{"G":"GBL","D":"AC2","S":"BRET"}}}
+{"tool":"add_part","args":{"name":"U4","device":"driver","footprint":"SOIC-16W","pins":{"INA":"AH","INB":"AL","VCCI":"M33","GND":"GNDM","DIS":"DIS","DT":"DTA","NC":null,"VSSB":"GNDM","OUTB":"OAL","VDDB":"M12","VSSA":"KA","OUTA":"OAH","VDDA":"VA"}}}
+{"tool":"add_part","args":{"name":"U5","device":"driver","footprint":"SOIC-16W","pins":{"INA":"BH","INB":"BL","VCCI":"M33","GND":"GNDM","DIS":"DIS","DT":"DTB","NC":null,"VSSB":"GNDM","OUTB":"OBL","VDDB":"M12","VSSA":"KB","OUTA":"OBH","VDDA":"VB"}}}
+{"tool":"add_part","args":{"name":"R10","device":"chip-0805","footprint":"0805","value":"47 ohm","ohms":47,"tolerance":1,"pins":{"1":"OAH","2":"GAH"}}}
+{"tool":"add_part","args":{"name":"R11","device":"chip-0603","footprint":"0603","value":"10 kohm","ohms":10000,"tolerance":1,"pins":{"1":"GAH","2":"KA"}}}
+{"tool":"add_part","args":{"name":"R12","device":"chip-0805","footprint":"0805","value":"47 ohm","ohms":47,"tolerance":1,"pins":{"1":"OAL","2":"GAL"}}}
+{"tool":"add_part","args":{"name":"R13","device":"chip-0603","footprint":"0603","value":"10 kohm","ohms":10000,"tolerance":1,"pins":{"1":"GAL","2":"GNDM"}}}
+{"tool":"add_part","args":{"name":"R14","device":"chip-0805","footprint":"0805","value":"47 ohm","ohms":47,"tolerance":1,"pins":{"1":"OBH","2":"GBH"}}}
+{"tool":"add_part","args":{"name":"R15","device":"chip-0603","footprint":"0603","value":"10 kohm","ohms":10000,"tolerance":1,"pins":{"1":"GBH","2":"KB"}}}
+{"tool":"add_part","args":{"name":"R16","device":"chip-0805","footprint":"0805","value":"47 ohm","ohms":47,"tolerance":1,"pins":{"1":"OBL","2":"GBL"}}}
+{"tool":"add_part","args":{"name":"R17","device":"chip-0603","footprint":"0603","value":"10 kohm","ohms":10000,"tolerance":1,"pins":{"1":"GBL","2":"GNDM"}}}
+{"tool":"add_part","args":{"name":"R18","device":"chip-1206","footprint":"1206","value":"a tie","ohms":0.01,"tolerance":5,"pins":{"1":"AC1","2":"KA"}}}
+{"tool":"add_part","args":{"name":"R19","device":"chip-1206","footprint":"1206","value":"a tie","ohms":0.01,"tolerance":5,"pins":{"1":"AC2","2":"KB"}}}
+{"tool":"add_part","args":{"name":"D5","device":"diode-fast","footprint":"SMA","pins":{"K":"VA","A":"M12"}}}
+{"tool":"add_part","args":{"name":"D6","device":"diode-fast","footprint":"SMA","pins":{"K":"VB","A":"M12"}}}
+{"tool":"add_part","args":{"name":"C17","device":"mlcc-25V","footprint":"1210","value":"22 uF","pins":{"1":"VA","2":"KA"}}}
+{"tool":"add_part","args":{"name":"C18","device":"mlcc-25V","footprint":"1210","value":"22 uF","pins":{"1":"VB","2":"KB"}}}
+{"tool":"add_part","args":{"name":"C19","device":"mlcc-25V","footprint":"1210","value":"10 uF","pins":{"1":"M12","2":"GNDM"}}}
+{"tool":"add_part","args":{"name":"C20","device":"mlcc-25V","footprint":"1210","value":"10 uF","pins":{"1":"M12","2":"GNDM"}}}
+{"tool":"add_part","args":{"name":"C21","device":"mlcc-50V","footprint":"0603","value":"100 nF","pins":{"1":"M33","2":"GNDM"}}}
+{"tool":"add_part","args":{"name":"C22","device":"mlcc-50V","footprint":"0603","value":"100 nF","pins":{"1":"M33","2":"GNDM"}}}
+{"tool":"add_part","args":{"name":"R20","device":"chip-0603","footprint":"0603","value":"100 kohm","ohms":100000,"tolerance":1,"pins":{"1":"DTA","2":"GNDM"}}}
+{"tool":"add_part","args":{"name":"R21","device":"chip-0603","footprint":"0603","value":"100 kohm","ohms":100000,"tolerance":1,"pins":{"1":"DTB","2":"GNDM"}}}
+{"tool":"add_part","args":{"name":"R22","device":"shunt","footprint":"2512","value":"20 mohm","ohms":0.02,"tolerance":1,"pins":{"1":"BRET","2":"HRET"}}}
+{"tool":"add_part","args":{"name":"R23","device":"chip-1206","footprint":"1206","value":"a tie","ohms":0.01,"tolerance":5,"pins":{"1":"HRET","2":"GNDM"}}}
+{"tool":"add_part","args":{"name":"L1","device":"coil","footprint":"coil-12","value":"47 uH","pins":{"1":"AC1","2":"LC"}}}
+{"tool":"add_part","args":{"name":"L2","device":"coil","footprint":"coil-12","value":"47 uH","pins":{"1":"AC2","2":"NC"}}}
+{"tool":"add_part","args":{"name":"C23","device":"film-x2-small","footprint":"X2-15-small","value":"100 nF","pins":{"1":"LC","2":"NC"}}}
+{"tool":"add_part","args":{"name":"L3","device":"choke","footprint":"choke","value":"3.3 mH","pins":{"A1":"LF","A2":"LC","B1":"N","B2":"NC"}}}
+{"tool":"add_part","args":{"name":"C24","device":"film-x2-small","footprint":"X2-15-small","value":"100 nF","pins":{"1":"LF","2":"N"}}}
+{"tool":"add_part","args":{"name":"RV1","device":"varistor","footprint":"disc-7.5","value":"150 VAC","pins":{"1":"LF","2":"N"}}}
+{"tool":"add_part","args":{"name":"F1","device":"fuse","footprint":"axial-fuse","value":"4 A","pins":{"1":"L","2":"LF"}}}
+{"tool":"add_part","args":{"name":"J2","device":"mains-terminal","footprint":"block-7.62","value":"120 V","pins":{"L":"L","N":"N"}}}
+{"tool":"add_part","args":{"name":"R24","device":"chip-1206","footprint":"1206","value":"150 kohm","ohms":150000,"tolerance":1,"pins":{"1":"LF","2":"XM"}}}
+{"tool":"add_part","args":{"name":"R25","device":"chip-1206","footprint":"1206","value":"150 kohm","ohms":150000,"tolerance":1,"pins":{"1":"XM","2":"N"}}}
+{"tool":"add_part","args":{"name":"R26","device":"chip-0603","footprint":"0603","value":"2.2 kohm","ohms":2200,"tolerance":1,"pins":{"1":"BRET","2":"VI"}}}
+{"tool":"add_part","args":{"name":"C25","device":"mlcc-50V","footprint":"0603","value":"470 pF","pins":{"1":"VI","2":"GNDM"}}}
+{"tool":"add_part","args":{"name":"R27","device":"chip-1206","footprint":"1206","value":"499 kohm","ohms":499000,"tolerance":1,"pins":{"1":"LF","2":"LM"}}}
+{"tool":"add_part","args":{"name":"R28","device":"chip-1206","footprint":"1206","value":"499 kohm","ohms":499000,"tolerance":1,"pins":{"1":"LM","2":"VL"}}}
+{"tool":"add_part","args":{"name":"R29","device":"chip-0603","footprint":"0603","value":"8.06 kohm","ohms":8060,"tolerance":1,"pins":{"1":"VL","2":"GNDM"}}}
+{"tool":"add_part","args":{"name":"C26","device":"mlcc-50V","footprint":"0603","value":"1 nF","pins":{"1":"VL","2":"GNDM"}}}
+{"tool":"add_part","args":{"name":"R30","device":"chip-1206","footprint":"1206","value":"499 kohm","ohms":499000,"tolerance":1,"pins":{"1":"N","2":"NM"}}}
+{"tool":"add_part","args":{"name":"R31","device":"chip-1206","footprint":"1206","value":"499 kohm","ohms":499000,"tolerance":1,"pins":{"1":"NM","2":"VN"}}}
+{"tool":"add_part","args":{"name":"R32","device":"chip-0603","footprint":"0603","value":"8.06 kohm","ohms":8060,"tolerance":1,"pins":{"1":"VN","2":"GNDM"}}}
+{"tool":"add_part","args":{"name":"C27","device":"mlcc-50V","footprint":"0603","value":"1 nF","pins":{"1":"VN","2":"GNDM"}}}
+{"tool":"add_part","args":{"name":"R33","device":"chip-1206","footprint":"1206","value":"499 kohm","ohms":499000,"tolerance":1,"pins":{"1":"LINK","2":"KM"}}}
+{"tool":"add_part","args":{"name":"R34","device":"chip-1206","footprint":"1206","value":"499 kohm","ohms":499000,"tolerance":1,"pins":{"1":"KM","2":"VK"}}}
+{"tool":"add_part","args":{"name":"R35","device":"chip-0603","footprint":"0603","value":"8.06 kohm","ohms":8060,"tolerance":1,"pins":{"1":"VK","2":"GNDM"}}}
+{"tool":"add_part","args":{"name":"C28","device":"mlcc-50V","footprint":"0603","value":"1 nF","pins":{"1":"VK","2":"GNDM"}}}
+{"tool":"add_part","args":{"name":"D7","device":"diode-fast","footprint":"SMA","pins":{"K":"PK","A":"AUX"}}}
+{"tool":"add_part","args":{"name":"C29","device":"mlcc-50V","footprint":"0603","value":"100 nF","pins":{"1":"PK","2":"GNDM"}}}
+{"tool":"add_part","args":{"name":"R36","device":"chip-0603","footprint":"0603","value":"68 kohm","ohms":68000,"tolerance":1,"pins":{"1":"PK","2":"VP"}}}
+{"tool":"add_part","args":{"name":"R37","device":"chip-0603","footprint":"0603","value":"8.06 kohm","ohms":8060,"tolerance":1,"pins":{"1":"VP","2":"GNDM"}}}
+{"tool":"add_part","args":{"name":"C30","device":"mlcc-50V","footprint":"0603","value":"1 nF","pins":{"1":"VP","2":"GNDM"}}}
+{"tool":"add_part","args":{"name":"U6","device":"controller","footprint":"LQFP-32","pins":{"VDD":"M33","OSC_IN":"OSC1","OSC_OUT":"OSC2","NRST":"NRST","PA0":"VL","PA1":"VI","PA2":null,"PA3":null,"PA4":"VN","PA5":"VP","PA6":"VK","PA7":"TH","PB0":"LED","VSSA":"GNDM","VDDA":"M33","VSS":"GNDM","PA8":"IN1","PA9":"IN2","PA10":"DIS","PA11":"AH","PA12":"AL","SWDIO":"SWDIO","SWCLK":"SWCLK","PA15":"BH","PB3":"BL","PB4":null,"PB5":null,"PB6":null,"PB7":null,"BOOT0":"BOOT"}}}
+{"tool":"add_part","args":{"name":"C31","device":"mlcc-50V","footprint":"0603","value":"100 nF","pins":{"1":"M33","2":"GNDM"}}}
+{"tool":"add_part","args":{"name":"C32","device":"mlcc-50V","footprint":"0603","value":"100 nF","pins":{"1":"M33","2":"GNDM"}}}
+{"tool":"add_part","args":{"name":"C33","device":"mlcc-50V","footprint":"0603","value":"100 nF","pins":{"1":"M33","2":"GNDM"}}}
+{"tool":"add_part","args":{"name":"C34","device":"mlcc-50V","footprint":"0603","value":"100 nF","pins":{"1":"NRST","2":"GNDM"}}}
+{"tool":"add_part","args":{"name":"Y1","device":"crystal","footprint":"crystal-5032","value":"8 MHz","pins":{"1":"OSC1","2":"OSC2"}}}
+{"tool":"add_part","args":{"name":"C35","device":"mlcc-50V","footprint":"0603","value":"18 pF","pins":{"1":"OSC1","2":"GNDM"}}}
+{"tool":"add_part","args":{"name":"C36","device":"mlcc-50V","footprint":"0603","value":"18 pF","pins":{"1":"OSC2","2":"GNDM"}}}
+{"tool":"add_part","args":{"name":"R38","device":"chip-0603","footprint":"0603","value":"10 kohm","ohms":10000,"tolerance":1,"pins":{"1":"BOOT","2":"GNDM"}}}
+{"tool":"add_part","args":{"name":"R39","device":"chip-0603","footprint":"0603","value":"10 kohm","ohms":10000,"tolerance":1,"pins":{"1":"DIS","2":"M33"}}}
+{"tool":"add_part","args":{"name":"R40","device":"chip-0603","footprint":"0603","value":"1 kohm","ohms":1000,"tolerance":1,"pins":{"1":"LED","2":"LEDA"}}}
+{"tool":"add_part","args":{"name":"D8","device":"led","footprint":"0603","value":"green","pins":{"K":"GNDM","A":"LEDA"}}}
+{"tool":"add_part","args":{"name":"R41","device":"chip-0603","footprint":"0603","value":"33 kohm","ohms":33000,"tolerance":1,"pins":{"1":"M33","2":"TH"}}}
+{"tool":"add_part","args":{"name":"RT1","device":"thermistor","footprint":"0603","value":"10 kohm","pins":{"1":"TH","2":"GNDM"}}}
+{"tool":"add_part","args":{"name":"C37","device":"mlcc-50V","footprint":"0603","value":"100 nF","pins":{"1":"TH","2":"GNDM"}}}
+{"tool":"add_part","args":{"name":"J3","device":"header","footprint":"header-4","value":"factory only","pins":{"V":"M33","IO":"SWDIO","CK":"SWCLK","G":"GNDM"}}}
+{"tool":"add_part","args":{"name":"U7","device":"ldo-3V3","footprint":"SOT-223","value":"3.3 V","pins":{"IN":"M12","GND":"GNDM","OUT":"M33"}}}
+{"tool":"add_part","args":{"name":"C38","device":"mlcc-25V","footprint":"1210","value":"10 uF","pins":{"1":"M33","2":"GNDM"}}}
+{"tool":"add_path","args":{"part":"F1","a":"1","b":"2","fuse_amps":4}}
+{"tool":"add_path","args":{"part":"F2","a":"1","b":"2","fuse_amps":1}}
+{"tool":"add_path","args":{"part":"L1","a":"1","b":"2"}}
+{"tool":"add_path","args":{"part":"L2","a":"1","b":"2"}}
+{"tool":"add_path","args":{"part":"L3","a":"1","b":"4"}}
+{"tool":"add_path","args":{"part":"L3","a":"2","b":"3"}}
+{"tool":"add_path","args":{"part":"R22","a":"1","b":"2"}}
+{"tool":"add_path","args":{"part":"D5","a":"1","b":"2"}}
+{"tool":"add_path","args":{"part":"D6","a":"1","b":"2"}}
+{"tool":"set_level","args":{"net":"PGND","min_v":0,"max_v":0,"why":"the zero of the panel side"}}
+{"tool":"set_level","args":{"net":"N","min_v":0,"max_v":0,"why":"the zero of the mains side"}}
+{"tool":"set_level","args":{"net":"HRET","min_v":-395,"max_v":6,"why":"the bridge puts it on the lower of the two lines, and its diodes and coils drop some volts as it turns over. RV1 holds a surge to 395 V, and the mains peak is 187 V"}}
+{"tool":"set_level","args":{"net":"LINK","min_v":-10,"max_v":395,"why":"the bridge puts it on the upper of the two lines. RV1 holds a surge to 395 V, and the mains peak is 187 V"}}
+{"tool":"set_level","args":{"net":"AC1","min_v":-395,"max_v":395,"why":"the bridge joins it to the line. RV1 holds a surge to 395 V, and the mains peak is 187 V"}}
+{"tool":"set_level","args":{"net":"AC2","min_v":-395,"max_v":395,"why":"the bridge joins it to the line. RV1 holds a surge to 395 V, and the mains peak is 187 V"}}
+{"tool":"set_level","args":{"net":"LF","min_v":-395,"max_v":395,"why":"RV1 holds a surge to 395 V, and the mains peak is 187 V"}}
+{"tool":"set_level","args":{"net":"LC","min_v":-395,"max_v":395,"why":"RV1 holds a surge to 395 V, and the mains peak is 187 V"}}
+{"tool":"set_level","args":{"net":"NC","min_v":-2,"max_v":2,"why":"the choke and the coil drop less than 2 V"}}
+{"tool":"set_level","args":{"net":"SA1","min_v":-815,"max_v":400,"why":"the winding takes it 3.6 times the panel below HRET and it rings to twice that as the switch closes, and D3 and D4 hold it to LINK"}}
+{"tool":"set_level","args":{"net":"SA2","min_v":-815,"max_v":400,"why":"the winding takes it 3.6 times the panel below HRET and it rings to twice that as the switch closes, and D3 and D4 hold it to LINK"}}
+{"tool":"set_level","args":{"net":"SW1","min_v":-1.5,"max_v":180,"why":"the clamp holds it to the panel and 135 V. The circuit room checks this"}}
+{"tool":"set_level","args":{"net":"SW2","min_v":-1.5,"max_v":180,"why":"the clamp holds it to the panel and 135 V. The circuit room checks this"}}
+{"tool":"set_level","args":{"net":"CL1","min_v":0,"max_v":180,"why":"R1 and R2 hold the clamp to 135 V above the panel. The circuit room checks this"}}
+{"tool":"set_level","args":{"net":"CL2","min_v":0,"max_v":180,"why":"R1 and R2 hold the clamp to 135 V above the panel. The circuit room checks this"}}
+{"tool":"set_level","args":{"net":"BRET","min_v":-0.1,"max_v":0.5,"why":"the shunt drops 80 mV at 4 A, and for less than a nanosecond the capacitance of the bridge makes more as a pair closes"}}
+{"tool":"set_level","args":{"net":"LF","min_v":-10,"max_v":395,"why":"HRET is the lowest line of the bridge. RV1 holds a surge to 395 V, and the mains peak is 187 V","from":"HRET"}}
+{"tool":"set_level","args":{"net":"N","min_v":-10,"max_v":395,"why":"HRET is the lowest line of the bridge. RV1 holds a surge to 395 V, and the mains peak is 187 V","from":"HRET"}}
+{"tool":"set_level","args":{"net":"LINK","min_v":-10,"max_v":395,"why":"HRET is the lowest line of the bridge. RV1 holds a surge to 395 V, and the mains peak is 187 V","from":"HRET"}}
+{"tool":"set_level","args":{"net":"AC1","min_v":-10,"max_v":395,"why":"HRET is the lowest line of the bridge. RV1 holds a surge to 395 V, and the mains peak is 187 V","from":"HRET"}}
+{"tool":"set_level","args":{"net":"AC2","min_v":-10,"max_v":395,"why":"HRET is the lowest line of the bridge. RV1 holds a surge to 395 V, and the mains peak is 187 V","from":"HRET"}}
+{"tool":"set_level","args":{"net":"SA1","min_v":-420,"max_v":400,"why":"the winding takes it 3.6 times the panel below HRET and it rings to twice that as the switch closes, and D3 and D4 hold it to LINK","from":"HRET"}}
+{"tool":"set_level","args":{"net":"SA2","min_v":-420,"max_v":400,"why":"the winding takes it 3.6 times the panel below HRET and it rings to twice that as the switch closes, and D3 and D4 hold it to LINK","from":"HRET"}}
+{"tool":"set_level","args":{"net":"M12","min_v":11.4,"max_v":12.6,"why":"U3 holds it, traco, p. 1"}}
+{"tool":"set_level","args":{"net":"VA","min_v":9.4,"max_v":12.6,"why":"D5 and D6 fill C17 and C18 from M12, which lose 1 V in a half-cycle"}}
+{"tool":"set_level","args":{"net":"LINK","min_v":-10,"max_v":395,"why":"RV1 holds a surge to 395 V, and the mains peak is 187 V","from":"AC1"}}
+{"tool":"set_level","args":{"net":"VB","min_v":9.4,"max_v":12.6,"why":"D5 and D6 fill C17 and C18 from M12, which lose 1 V in a half-cycle"}}
+{"tool":"set_level","args":{"net":"LINK","min_v":-10,"max_v":395,"why":"RV1 holds a surge to 395 V, and the mains peak is 187 V","from":"AC2"}}
+{"tool":"set_level","args":{"net":"AUX","min_v":-25,"max_v":20,"why":"the sense winding has 2 turns to the 5 of the panel side and the 18 of the mains side"}}
+{"tool":"set_level","args":{"net":"PK","min_v":0,"max_v":20,"why":"D7 fills it from AUX"}}
+{"tool":"set_level","args":{"net":"AC1","min_v":-10,"max_v":395,"why":"the bridge. RV1 holds a surge to 395 V, and the mains peak is 187 V","from":"HRET"}}
+{"tool":"set_level","args":{"net":"AC2","min_v":-10,"max_v":395,"why":"the bridge. RV1 holds a surge to 395 V, and the mains peak is 187 V","from":"HRET"}}
+{"tool":"set_level","args":{"net":"GNDP","min_v":0,"max_v":0,"why":"R9 ties it to PGND, to within 1 mV at 100 mA"}}
+{"tool":"set_level","args":{"net":"GNDM","min_v":0,"max_v":0,"why":"R23 ties it there, to within 1 mV at 100 mA"}}
+{"tool":"set_level","args":{"net":"KA","min_v":0,"max_v":0,"why":"R18 ties it there, to within 1 mV at 100 mA"}}
+{"tool":"set_level","args":{"net":"KB","min_v":0,"max_v":0,"why":"R19 ties it there, to within 1 mV at 100 mA"}}
+{"tool":"set_level","args":{"net":"DTA","min_v":0,"max_v":3.4,"why":"U4 and U5 hold it at about 0.8 V, inside their own supply"}}
+{"tool":"set_level","args":{"net":"DTB","min_v":0,"max_v":3.4,"why":"U4 and U5 hold it at about 0.8 V, inside their own supply"}}
+{"tool":"set_level","args":{"net":"TH","min_v":0,"max_v":3.37,"why":"R41 and RT1 divide M33"}}
+{"tool":"set_level","args":{"net":"OSC1","min_v":-0.3,"max_v":3.6,"why":"the oscillator stays inside the supply of U6"}}
+{"tool":"set_level","args":{"net":"OSC2","min_v":-0.3,"max_v":3.6,"why":"the oscillator stays inside the supply of U6"}}
+{"tool":"set_level","args":{"net":"SWDIO","min_v":-0.3,"max_v":3.6,"why":"U6 and the factory programmer, which has the same supply"}}
+{"tool":"set_level","args":{"net":"SWCLK","min_v":-0.3,"max_v":3.6,"why":"U6 and the factory programmer, which has the same supply"}}
+{"tool":"set_level","args":{"net":"LEDA","min_v":0,"max_v":3.37,"why":"R40 and D8 between PB0 and GNDM"}}
+{"tool":"set_level","args":{"net":"VA","min_v":0,"max_v":408,"why":"it stands 12.6 V above AC1 or AC2 at most","from":"HRET"}}
+{"tool":"set_level","args":{"net":"VB","min_v":0,"max_v":408,"why":"it stands 12.6 V above AC1 or AC2 at most","from":"HRET"}}
+{"tool":"place_part","args":{"part":"J1","x":5.5,"y":42.9,"turn":180}}
+{"tool":"place_part","args":{"part":"C1","x":32.8,"y":28.4,"turn":90}}
+{"tool":"place_part","args":{"part":"C2","x":12.1,"y":28.3,"turn":90}}
+{"tool":"place_part","args":{"part":"C3","x":12.8,"y":76.5,"turn":180}}
+{"tool":"place_part","args":{"part":"C4","x":13.3,"y":57.5,"turn":180}}
+{"tool":"place_part","args":{"part":"C5","x":26.4,"y":55.3,"turn":90}}
+{"tool":"place_part","args":{"part":"C6","x":39,"y":47.8,"turn":180}}
+{"tool":"place_part","args":{"part":"C7","x":23.5,"y":42,"turn":270}}
+{"tool":"place_part","args":{"part":"C8","x":19.5,"y":42.5,"turn":270}}
+{"tool":"place_part","args":{"part":"F2","x":26.2,"y":72.6,"turn":0}}
+{"tool":"place_part","args":{"part":"T1","x":84.5,"y":36.1,"turn":90}}
+{"tool":"place_part","args":{"part":"Q1","x":58.1,"y":24.4,"turn":180}}
+{"tool":"place_part","args":{"part":"D1","x":62,"y":33.9,"turn":90}}
+{"tool":"place_part","args":{"part":"C9","x":61.9,"y":46,"turn":270}}
+{"tool":"place_part","args":{"part":"R1","x":51.9,"y":40.5,"turn":180}}
+{"tool":"place_part","args":{"part":"R3","x":73.5,"y":54.1,"turn":180}}
+{"tool":"place_part","args":{"part":"R5","x":52.4,"y":54.8,"turn":270}}
+{"tool":"place_part","args":{"part":"T2","x":84,"y":82.9,"turn":90}}
+{"tool":"place_part","args":{"part":"Q2","x":56.4,"y":79.1,"turn":180}}
+{"tool":"place_part","args":{"part":"D2","x":62.4,"y":69.8,"turn":0}}
+{"tool":"place_part","args":{"part":"C10","x":67.3,"y":64.3,"turn":0}}
+{"tool":"place_part","args":{"part":"R2","x":51.1,"y":64.6,"turn":180}}
+{"tool":"place_part","args":{"part":"R4","x":74.4,"y":57.6,"turn":180}}
+{"tool":"place_part","args":{"part":"R6","x":71.5,"y":59.6,"turn":90}}
+{"tool":"place_part","args":{"part":"U1","x":83,"y":59.3,"turn":180}}
+{"tool":"place_part","args":{"part":"C11","x":43.8,"y":57,"turn":90}}
+{"tool":"place_part","args":{"part":"C12","x":37,"y":65.3,"turn":180}}
+{"tool":"place_part","args":{"part":"C13","x":105.6,"y":31.3,"turn":90}}
+{"tool":"place_part","args":{"part":"U2","x":35.5,"y":72.3,"turn":180}}
+{"tool":"place_part","args":{"part":"R7","x":40,"y":71.3,"turn":270}}
+{"tool":"place_part","args":{"part":"R8","x":40.7,"y":73.7,"turn":0}}
+{"tool":"place_part","args":{"part":"C14","x":27.8,"y":80.8,"turn":90}}
+{"tool":"place_part","args":{"part":"U3","x":38.8,"y":99.4,"turn":180}}
+{"tool":"place_part","args":{"part":"C15","x":140.8,"y":75.4,"turn":270}}
+{"tool":"place_part","args":{"part":"R9","x":31.2,"y":78,"turn":270}}
+{"tool":"place_part","args":{"part":"D3","x":106.2,"y":52.7,"turn":180}}
+{"tool":"place_part","args":{"part":"D4","x":110.2,"y":90.7,"turn":270}}
+{"tool":"place_part","args":{"part":"C16","x":115.8,"y":81,"turn":180}}
+{"tool":"place_part","args":{"part":"Q3","x":141.8,"y":42.3,"turn":180}}
+{"tool":"place_part","args":{"part":"Q4","x":137.1,"y":32.4,"turn":270}}
+{"tool":"place_part","args":{"part":"Q5","x":150.3,"y":52.8,"turn":90}}
+{"tool":"place_part","args":{"part":"Q6","x":150.1,"y":42.4,"turn":180}}
+{"tool":"place_part","args":{"part":"U4","x":118.5,"y":47.2,"turn":90}}
+{"tool":"place_part","args":{"part":"U5","x":130.2,"y":54.9,"turn":0}}
+{"tool":"place_part","args":{"part":"R10","x":128.8,"y":42.3,"turn":0}}
+{"tool":"place_part","args":{"part":"R11","x":131.6,"y":42.5,"turn":270}}
+{"tool":"place_part","args":{"part":"R12","x":121.7,"y":38.8,"turn":90}}
+{"tool":"place_part","args":{"part":"R13","x":122.3,"y":30,"turn":90}}
+{"tool":"place_part","args":{"part":"R14","x":141.3,"y":51.6,"turn":0}}
+{"tool":"place_part","args":{"part":"R15","x":141.5,"y":53.6,"turn":180}}
+{"tool":"place_part","args":{"part":"R16","x":146.3,"y":58.8,"turn":0}}
+{"tool":"place_part","args":{"part":"R17","x":149,"y":59.5,"turn":270}}
+{"tool":"place_part","args":{"part":"R18","x":144.3,"y":33.8,"turn":270}}
+{"tool":"place_part","args":{"part":"R19","x":157.6,"y":50.2,"turn":270}}
+{"tool":"place_part","args":{"part":"D5","x":108.8,"y":40.7,"turn":270}}
+{"tool":"place_part","args":{"part":"D6","x":140.8,"y":58.2,"turn":270}}
+{"tool":"place_part","args":{"part":"C17","x":114.9,"y":36.4,"turn":0}}
+{"tool":"place_part","args":{"part":"C18","x":157.6,"y":55.3,"turn":90}}
+{"tool":"place_part","args":{"part":"C19","x":120.3,"y":90.8,"turn":0}}
+{"tool":"place_part","args":{"part":"C20","x":124.6,"y":89.1,"turn":270}}
+{"tool":"place_part","args":{"part":"C21","x":116.1,"y":30.7,"turn":90}}
+{"tool":"place_part","args":{"part":"C22","x":103.2,"y":31.1,"turn":90}}
+{"tool":"place_part","args":{"part":"R20","x":119.6,"y":54.7,"turn":180}}
+{"tool":"place_part","args":{"part":"R21","x":122.1,"y":56.8,"turn":180}}
+{"tool":"place_part","args":{"part":"R22","x":127.3,"y":37,"turn":180}}
+{"tool":"place_part","args":{"part":"R23","x":121.3,"y":33.2,"turn":0}}
+{"tool":"place_part","args":{"part":"L1","x":156.3,"y":30.4,"turn":270}}
+{"tool":"place_part","args":{"part":"L2","x":165.8,"y":43.3,"turn":270}}
+{"tool":"place_part","args":{"part":"C23","x":175.1,"y":37.7,"turn":270}}
+{"tool":"place_part","args":{"part":"L3","x":173.4,"y":59.4,"turn":0}}
+{"tool":"place_part","args":{"part":"C24","x":184.9,"y":85.3,"turn":90}}
+{"tool":"place_part","args":{"part":"RV1","x":175.6,"y":72.5,"turn":0}}
+{"tool":"place_part","args":{"part":"F1","x":183.3,"y":97.7,"turn":180}}
+{"tool":"place_part","args":{"part":"J2","x":194.6,"y":85.4,"turn":90}}
+{"tool":"place_part","args":{"part":"R24","x":180.8,"y":88.8,"turn":90}}
+{"tool":"place_part","args":{"part":"R25","x":180.8,"y":82.8,"turn":90}}
+{"tool":"place_part","args":{"part":"R26","x":135.3,"y":38.1,"turn":180}}
+{"tool":"place_part","args":{"part":"C25","x":134.5,"y":74.9,"turn":270}}
+{"tool":"place_part","args":{"part":"R27","x":166.9,"y":77.1,"turn":180}}
+{"tool":"place_part","args":{"part":"R28","x":146,"y":74.4,"turn":90}}
+{"tool":"place_part","args":{"part":"R29","x":145.5,"y":70.5,"turn":90}}
+{"tool":"place_part","args":{"part":"C26","x":143.5,"y":72.1,"turn":90}}
+{"tool":"place_part","args":{"part":"R30","x":176.9,"y":77.1,"turn":180}}
+{"tool":"place_part","args":{"part":"R31","x":151,"y":70.3,"turn":180}}
+{"tool":"place_part","args":{"part":"R32","x":142,"y":69,"turn":90}}
+{"tool":"place_part","args":{"part":"C27","x":147.7,"y":69.1,"turn":90}}
+{"tool":"place_part","args":{"part":"R33","x":112.8,"y":70,"turn":0}}
+{"tool":"place_part","args":{"part":"R34","x":118.9,"y":70,"turn":0}}
+{"tool":"place_part","args":{"part":"R35","x":122.6,"y":70.4,"turn":270}}
+{"tool":"place_part","args":{"part":"C28","x":121.5,"y":67.9,"turn":180}}
+{"tool":"place_part","args":{"part":"D7","x":106.1,"y":23.8,"turn":180}}
+{"tool":"place_part","args":{"part":"C29","x":108.7,"y":27.8,"turn":270}}
+{"tool":"place_part","args":{"part":"R36","x":111.1,"y":27.2,"turn":0}}
+{"tool":"place_part","args":{"part":"R37","x":114.4,"y":28.1,"turn":270}}
+{"tool":"place_part","args":{"part":"C30","x":112,"y":29.5,"turn":180}}
+{"tool":"place_part","args":{"part":"U6","x":132.7,"y":66.7,"turn":90}}
+{"tool":"place_part","args":{"part":"C31","x":107.5,"y":30.8,"turn":90}}
+{"tool":"place_part","args":{"part":"C32","x":103.5,"y":36.1,"turn":270}}
+{"tool":"place_part","args":{"part":"C33","x":109.4,"y":31.5,"turn":90}}
+{"tool":"place_part","args":{"part":"C34","x":125.1,"y":71.7,"turn":270}}
+{"tool":"place_part","args":{"part":"Y1","x":131.6,"y":76.6,"turn":90}}
+{"tool":"place_part","args":{"part":"C35","x":134.8,"y":77.9,"turn":0}}
+{"tool":"place_part","args":{"part":"C36","x":128.4,"y":74.3,"turn":180}}
+{"tool":"place_part","args":{"part":"R38","x":125.1,"y":68,"turn":90}}
+{"tool":"place_part","args":{"part":"R39","x":112.9,"y":54.9,"turn":180}}
+{"tool":"place_part","args":{"part":"R40","x":136.6,"y":74.9,"turn":270}}
+{"tool":"place_part","args":{"part":"D8","x":138.3,"y":74.9,"turn":270}}
+{"tool":"place_part","args":{"part":"R41","x":140.3,"y":66,"turn":270}}
+{"tool":"place_part","args":{"part":"RT1","x":142,"y":66,"turn":90}}
+{"tool":"place_part","args":{"part":"C37","x":140.3,"y":69,"turn":270}}
+{"tool":"place_part","args":{"part":"J3","x":120.9,"y":62.5,"turn":270}}
+{"tool":"place_part","args":{"part":"U7","x":105.9,"y":63.5,"turn":0}}
+{"tool":"place_part","args":{"part":"C38","x":125.5,"y":30.6,"turn":90}}
+{"tool":"add_plate","args":{"net":"PV","x0":15.8,"y0":55.8,"x1":18.2,"y1":58.4,"side":"front"}}
+{"tool":"add_plate","args":{"net":"PV","x0":15.8,"y0":55.8,"x1":27.6,"y1":58.2,"side":"front"}}
+{"tool":"add_plate","args":{"net":"PV","x0":15.75,"y0":56,"x1":18.35,"y1":59,"side":"front"}}
+{"tool":"add_plate","args":{"net":"PV","x0":25.2,"y0":55.8,"x1":27.6,"y1":58.2,"side":"front"}}
+{"tool":"add_plate","args":{"net":"PV","x0":39.6,"y0":39.4,"x1":43.2,"y1":41.8,"side":"front"}}
+{"tool":"add_plate","args":{"net":"PV","x0":39.6,"y0":39.4,"x1":42,"y1":49,"side":"front"}}
+{"tool":"add_plate","args":{"net":"PV","x0":39.6,"y0":46.6,"x1":42,"y1":49,"side":"front"}}
+{"tool":"add_plate","args":{"net":"PV","x0":40.7,"y0":39.3,"x1":43.2,"y1":41.8,"side":"front"}}
+{"tool":"add_plate","args":{"net":"PV","x0":18.4,"y0":39.6,"x1":24.8,"y1":42,"side":"front"}}
+{"tool":"add_plate","args":{"net":"PV","x0":22.4,"y0":39,"x1":24.8,"y1":42,"side":"front"}}
+{"tool":"add_plate","args":{"net":"PV","x0":22.4,"y0":39,"x1":24.8,"y1":41.4,"side":"front"}}
+{"tool":"add_plate","args":{"net":"PV","x0":18.4,"y0":39.6,"x1":20.8,"y1":42,"side":"front"}}
+{"tool":"add_plate","args":{"net":"PV","x0":15.4,"y0":75,"x1":26,"y1":77.4,"side":"front"}}
+{"tool":"add_plate","args":{"net":"PV","x0":23.6,"y0":71.4,"x1":26,"y1":77.4,"side":"front"}}
+{"tool":"add_plate","args":{"net":"PV","x0":15.25,"y0":75,"x1":17.85,"y1":78,"side":"front"}}
+{"tool":"add_plate","args":{"net":"PV","x0":23.6,"y0":71.4,"x1":26,"y1":73.8,"side":"front"}}
+{"tool":"add_plate","args":{"net":"PV","x0":60.8,"y0":47.4,"x1":70.4,"y1":49.8,"side":"front"}}
+{"tool":"add_plate","args":{"net":"PV","x0":60.8,"y0":46.6,"x1":63.2,"y1":49.8,"side":"front"}}
+{"tool":"add_plate","args":{"net":"PV","x0":68,"y0":47.3,"x1":71,"y1":49.9,"side":"front"}}
+{"tool":"add_plate","args":{"net":"PV","x0":60.8,"y0":46.6,"x1":63.2,"y1":49,"side":"front"}}
+{"tool":"add_plate","args":{"net":"PV","x0":67.8,"y0":47.4,"x1":70.2,"y1":65.6,"side":"front"}}
+{"tool":"add_plate","args":{"net":"PV","x0":67.8,"y0":63.2,"x1":70.2,"y1":65.6,"side":"front"}}
+{"tool":"add_plate","args":{"net":"PV","x0":39.6,"y0":46.6,"x1":42.4,"y1":49,"side":"front"}}
+{"tool":"add_plate","args":{"net":"PV","x0":40,"y0":46.6,"x1":42.4,"y1":65.8,"side":"front"}}
+{"tool":"add_plate","args":{"net":"PV","x0":39.6,"y0":46.6,"x1":42,"y1":49,"side":"front"}}
+{"tool":"add_plate","args":{"net":"PV","x0":39.9,"y0":63.4,"x1":42.4,"y1":65.8,"side":"front"}}
+{"tool":"add_plate","args":{"net":"PV","x0":31.8,"y0":39.4,"x1":42,"y1":41.8,"side":"front"}}
+{"tool":"add_plate","args":{"net":"PV","x0":31.8,"y0":31,"x1":34.2,"y1":41.8,"side":"front"}}
+{"tool":"add_plate","args":{"net":"PV","x0":31.3,"y0":30.85,"x1":34.3,"y1":33.45,"side":"front"}}
+{"tool":"add_plate","args":{"net":"PV","x0":68,"y0":89.2,"x1":70.4,"y1":96.6,"side":"back"}}
+{"tool":"add_plate","args":{"net":"PV","x0":67.5,"y0":94.1,"x1":70.5,"y1":96.7,"side":"back"}}
+{"tool":"add_plate","args":{"net":"PV","x0":67.5,"y0":89.1,"x1":70.5,"y1":91.7,"side":"back"}}
+{"tool":"add_plate","args":{"net":"PV","x0":67.6,"y0":84.2,"x1":70,"y1":91.6,"side":"front"}}
+{"tool":"add_plate","args":{"net":"PV","x0":67.5,"y0":89.1,"x1":70.5,"y1":91.7,"side":"front"}}
+{"tool":"add_plate","args":{"net":"PV","x0":67.5,"y0":84.1,"x1":70.5,"y1":86.7,"side":"front"}}
+{"tool":"add_plate","args":{"net":"PV","x0":15.6,"y0":39.6,"x1":20.8,"y1":42,"side":"front"}}
+{"tool":"add_plate","args":{"net":"PV","x0":15.6,"y0":39.6,"x1":18,"y1":43.8,"side":"front"}}
+{"tool":"add_plate","args":{"net":"PV","x0":6.8,"y0":41.4,"x1":18,"y1":43.8,"side":"front"}}
+{"tool":"add_plate","args":{"net":"PV","x0":6.74,"y0":41.4,"x1":9.34,"y1":44.4,"side":"front"}}
+{"tool":"add_plate","args":{"net":"PV","x0":18.4,"y0":39.6,"x1":20.8,"y1":42,"side":"front"}}
+{"tool":"add_plate","args":{"net":"PV","x0":11.2,"y0":30.8,"x1":13.6,"y1":43.8,"side":"front"}}
+{"tool":"add_plate","args":{"net":"PV","x0":10.6,"y0":30.75,"x1":13.6,"y1":33.35,"side":"front"}}
+{"tool":"add_plate","args":{"net":"PV","x0":68,"y0":37.4,"x1":70.4,"y1":44.8,"side":"front"}}
+{"tool":"add_plate","args":{"net":"PV","x0":68,"y0":42.3,"x1":71,"y1":44.9,"side":"front"}}
+{"tool":"add_plate","args":{"net":"PV","x0":68,"y0":37.3,"x1":71,"y1":39.9,"side":"front"}}
+{"tool":"add_plate","args":{"net":"PV","x0":68,"y0":42.4,"x1":70.4,"y1":49.8,"side":"back"}}
+{"tool":"add_plate","args":{"net":"PV","x0":68,"y0":47.3,"x1":71,"y1":49.9,"side":"back"}}
+{"tool":"add_plate","args":{"net":"PV","x0":68,"y0":42.3,"x1":71,"y1":44.9,"side":"back"}}
+{"tool":"add_plate","args":{"net":"PV","x0":23.6,"y0":55.8,"x1":26,"y1":73.8,"side":"front"}}
+{"tool":"add_plate","args":{"net":"PV","x0":23.6,"y0":71.4,"x1":26,"y1":73.8,"side":"front"}}
+{"tool":"add_plate","args":{"net":"PV","x0":67.8,"y0":63.2,"x1":74.4,"y1":65.6,"side":"front"}}
+{"tool":"add_plate","args":{"net":"PV","x0":72,"y0":63.2,"x1":74.4,"y1":85.6,"side":"front"}}
+{"tool":"add_plate","args":{"net":"PV","x0":68,"y0":83.2,"x1":74.4,"y1":85.6,"side":"front"}}
+{"tool":"add_plate","args":{"net":"PV","x0":68,"y0":83.2,"x1":70.4,"y1":86.6,"side":"front"}}
+{"tool":"add_plate","args":{"net":"PV","x0":67.5,"y0":84.1,"x1":70.5,"y1":86.7,"side":"front"}}
+{"tool":"add_plate","args":{"net":"PV","x0":67.8,"y0":63.2,"x1":70.2,"y1":65.6,"side":"front"}}
+{"tool":"add_plate","args":{"net":"PV","x0":31.4,"y0":30.8,"x1":33.8,"y1":33.4,"side":"back"}}
+{"tool":"add_plate","args":{"net":"PV","x0":11.2,"y0":30.8,"x1":33.8,"y1":33.2,"side":"back"}}
+{"tool":"add_plate","args":{"net":"PV","x0":31.3,"y0":30.85,"x1":34.3,"y1":33.45,"side":"back"}}
+{"tool":"add_plate","args":{"net":"PV","x0":10.6,"y0":30.75,"x1":13.6,"y1":33.35,"side":"back"}}
+{"tool":"add_plate","args":{"net":"PV","x0":6.8,"y0":42,"x1":18.2,"y1":44.4,"side":"back"}}
+{"tool":"add_plate","args":{"net":"PV","x0":15.8,"y0":42,"x1":18.2,"y1":58.4,"side":"back"}}
+{"tool":"add_plate","args":{"net":"PV","x0":6.74,"y0":41.4,"x1":9.34,"y1":44.4,"side":"back"}}
+{"tool":"add_plate","args":{"net":"PV","x0":15.75,"y0":56,"x1":18.35,"y1":59,"side":"back"}}
+{"tool":"add_plate","args":{"net":"PV","x0":40,"y0":46.6,"x1":63.2,"y1":49,"side":"front"}}
+{"tool":"add_plate","args":{"net":"PV","x0":60.8,"y0":46.6,"x1":63.2,"y1":49,"side":"front"}}
+{"tool":"add_plate","args":{"net":"PGND","x0":22.4,"y0":42.6,"x1":27.6,"y1":45,"side":"front"}}
+{"tool":"add_plate","args":{"net":"PGND","x0":25.2,"y0":42.6,"x1":27.6,"y1":54.8,"side":"front"}}
+{"tool":"add_plate","args":{"net":"PGND","x0":25.2,"y0":52.4,"x1":27.6,"y1":54.8,"side":"front"}}
+{"tool":"add_plate","args":{"net":"PGND","x0":22.4,"y0":42.6,"x1":24.8,"y1":45,"side":"front"}}
+{"tool":"add_plate","args":{"net":"PGND","x0":25.2,"y0":46.6,"x1":38.4,"y1":49,"side":"front"}}
+{"tool":"add_plate","args":{"net":"PGND","x0":36,"y0":46.6,"x1":38.4,"y1":49,"side":"front"}}
+{"tool":"add_plate","args":{"net":"PGND","x0":18.4,"y0":42.6,"x1":24.8,"y1":45,"side":"front"}}
+{"tool":"add_plate","args":{"net":"PGND","x0":18.4,"y0":42.6,"x1":20.8,"y1":45.4,"side":"front"}}
+{"tool":"add_plate","args":{"net":"PGND","x0":22.4,"y0":42.6,"x1":24.8,"y1":45,"side":"front"}}
+{"tool":"add_plate","args":{"net":"PGND","x0":18.4,"y0":43,"x1":20.8,"y1":45.4,"side":"front"}}
+{"tool":"add_plate","args":{"net":"PGND","x0":30,"y0":75.4,"x1":50.8,"y1":77.8,"side":"front"}}
+{"tool":"add_plate","args":{"net":"PGND","x0":48.325,"y0":74.685,"x1":52.925,"y1":78.435,"side":"front"}}
+{"tool":"add_plate","args":{"net":"PGND","x0":30,"y0":75.4,"x1":32.4,"y1":77.8,"side":"front"}}
+{"tool":"add_plate","args":{"net":"PGND","x0":11.2,"y0":23.4,"x1":33.8,"y1":25.8,"side":"front"}}
+{"tool":"add_plate","args":{"net":"PGND","x0":31.3,"y0":23.35,"x1":34.3,"y1":25.95,"side":"front"}}
+{"tool":"add_plate","args":{"net":"PGND","x0":10.6,"y0":23.25,"x1":13.6,"y1":25.85,"side":"front"}}
+{"tool":"add_plate","args":{"net":"PGND","x0":4,"y0":56,"x1":10.8,"y1":58.4,"side":"back"}}
+{"tool":"add_plate","args":{"net":"PGND","x0":4,"y0":42,"x1":6.4,"y1":58.4,"side":"back"}}
+{"tool":"add_plate","args":{"net":"PGND","x0":1.8,"y0":42,"x1":6.4,"y1":44.4,"side":"back"}}
+{"tool":"add_plate","args":{"net":"PGND","x0":1.66,"y0":41.4,"x1":4.26,"y1":44.4,"side":"back"}}
+{"tool":"add_plate","args":{"net":"PGND","x0":8.25,"y0":56,"x1":10.85,"y1":59,"side":"back"}}
+{"tool":"add_plate","args":{"net":"PGND","x0":7.8,"y0":56,"x1":10.2,"y1":77.4,"side":"back"}}
+{"tool":"add_plate","args":{"net":"PGND","x0":7.75,"y0":75,"x1":10.35,"y1":78,"side":"back"}}
+{"tool":"add_plate","args":{"net":"PGND","x0":31.8,"y0":22.4,"x1":34.2,"y1":25.8,"side":"front"}}
+{"tool":"add_plate","args":{"net":"PGND","x0":31.8,"y0":22.4,"x1":52.6,"y1":24.8,"side":"front"}}
+{"tool":"add_plate","args":{"net":"PGND","x0":50.2,"y0":21.2,"x1":52.6,"y1":24.8,"side":"front"}}
+{"tool":"add_plate","args":{"net":"PGND","x0":31.3,"y0":23.35,"x1":34.3,"y1":25.95,"side":"front"}}
+{"tool":"add_plate","args":{"net":"PGND","x0":50.025,"y0":19.985,"x1":54.625,"y1":23.735,"side":"front"}}
+{"tool":"add_plate","args":{"net":"PGND","x0":25.2,"y0":23.4,"x1":27.6,"y1":45,"side":"front"}}
+{"tool":"add_plate","args":{"net":"PGND","x0":25.2,"y0":52.4,"x1":31,"y1":54.8,"side":"front"}}
+{"tool":"add_plate","args":{"net":"PGND","x0":28.6,"y0":52.4,"x1":31,"y1":76.2,"side":"front"}}
+{"tool":"add_plate","args":{"net":"PGND","x0":28.6,"y0":73.8,"x1":32.4,"y1":76.2,"side":"front"}}
+{"tool":"add_plate","args":{"net":"PGND","x0":30,"y0":73.8,"x1":32.4,"y1":77.8,"side":"front"}}
+{"tool":"add_plate","args":{"net":"PGND","x0":25.2,"y0":52.4,"x1":27.6,"y1":54.8,"side":"front"}}
+{"tool":"add_plate","args":{"net":"PGND","x0":30,"y0":75.4,"x1":32.4,"y1":77.8,"side":"front"}}
+{"tool":"add_plate","args":{"net":"PGND","x0":13,"y0":52.4,"x1":27.6,"y1":54.8,"side":"front"}}
+{"tool":"add_plate","args":{"net":"PGND","x0":13,"y0":52.4,"x1":15.4,"y1":58.4,"side":"front"}}
+{"tool":"add_plate","args":{"net":"PGND","x0":8.4,"y0":56,"x1":15.4,"y1":58.4,"side":"front"}}
+{"tool":"add_plate","args":{"net":"PGND","x0":8.25,"y0":56,"x1":10.85,"y1":59,"side":"front"}}
+{"tool":"add_plate","args":{"net":"PGND","x0":25.2,"y0":52.4,"x1":27.6,"y1":54.8,"side":"front"}}
+{"tool":"add_plate","args":{"net":"SW1","x0":60.8,"y0":27.4,"x1":63.2,"y1":32.8,"side":"front"}}
+{"tool":"add_plate","args":{"net":"SW1","x0":56.775,"y0":19,"x1":66.175,"y1":29.8,"side":"front"}}
+{"tool":"add_plate","args":{"net":"SW1","x0":60.8,"y0":30.4,"x1":63.2,"y1":32.8,"side":"front"}}
+{"tool":"add_plate","args":{"net":"SW1","x0":68,"y0":27.4,"x1":70.4,"y1":34.8,"side":"front"}}
+{"tool":"add_plate","args":{"net":"SW1","x0":68,"y0":32.3,"x1":71,"y1":34.9,"side":"front"}}
+{"tool":"add_plate","args":{"net":"SW1","x0":68,"y0":27.3,"x1":71,"y1":29.9,"side":"front"}}
+{"tool":"add_plate","args":{"net":"SW1","x0":63.6,"y0":22.4,"x1":70.4,"y1":24.8,"side":"front"}}
+{"tool":"add_plate","args":{"net":"SW1","x0":68,"y0":22.3,"x1":71,"y1":24.9,"side":"front"}}
+{"tool":"add_plate","args":{"net":"SW1","x0":56.775,"y0":19,"x1":66.175,"y1":29.8,"side":"front"}}
+{"tool":"add_plate","args":{"net":"SW1","x0":63.6,"y0":27.4,"x1":70.4,"y1":29.8,"side":"front"}}
+{"tool":"add_plate","args":{"net":"SW1","x0":68,"y0":27.3,"x1":71,"y1":29.9,"side":"front"}}
+{"tool":"add_plate","args":{"net":"SW1","x0":56.775,"y0":19,"x1":66.175,"y1":29.8,"side":"front"}}
+{"tool":"add_plate","args":{"net":"SW2","x0":63.6,"y0":69.2,"x1":70,"y1":71.6,"side":"front"}}
+{"tool":"add_plate","args":{"net":"SW2","x0":63.6,"y0":68.6,"x1":66,"y1":71.6,"side":"front"}}
+{"tool":"add_plate","args":{"net":"SW2","x0":67.5,"y0":69.1,"x1":70.5,"y1":71.7,"side":"front"}}
+{"tool":"add_plate","args":{"net":"SW2","x0":63.6,"y0":68.6,"x1":66,"y1":71,"side":"front"}}
+{"tool":"add_plate","args":{"net":"SW2","x0":67.6,"y0":74.2,"x1":70,"y1":81.6,"side":"front"}}
+{"tool":"add_plate","args":{"net":"SW2","x0":67.5,"y0":79.1,"x1":70.5,"y1":81.7,"side":"front"}}
+{"tool":"add_plate","args":{"net":"SW2","x0":67.5,"y0":74.1,"x1":70.5,"y1":76.7,"side":"front"}}
+{"tool":"add_plate","args":{"net":"SW2","x0":67.6,"y0":69.2,"x1":70,"y1":76.6,"side":"front"}}
+{"tool":"add_plate","args":{"net":"SW2","x0":67.5,"y0":74.1,"x1":70.5,"y1":76.7,"side":"front"}}
+{"tool":"add_plate","args":{"net":"SW2","x0":67.5,"y0":69.1,"x1":70.5,"y1":71.7,"side":"front"}}
+{"tool":"add_plate","args":{"net":"SW2","x0":62,"y0":73.8,"x1":70,"y1":76.2,"side":"front"}}
+{"tool":"add_plate","args":{"net":"SW2","x0":55.075,"y0":73.7,"x1":64.475,"y1":84.5,"side":"front"}}
+{"tool":"add_plate","args":{"net":"CL1","x0":62.675,"y0":41.275,"x1":62.925,"y1":44.125,"side":"front"}}
+{"tool":"add_plate","args":{"net":"CL1","x0":60.8,"y0":43.7,"x1":63,"y1":44.8,"side":"front"}}
+{"tool":"add_plate","args":{"net":"CL1","x0":60.7,"y0":39.3,"x1":63.1,"y1":41.7,"side":"front"}}
+{"tool":"add_plate","args":{"net":"CL1","x0":62.475,"y0":36.875,"x1":62.725,"y1":39.725,"side":"front"}}
+{"tool":"add_plate","args":{"net":"CL1","x0":61.1,"y0":35.45,"x1":62.9,"y1":37.15,"side":"front"}}
+{"tool":"add_plate","args":{"net":"CL1","x0":60.7,"y0":39.3,"x1":63.1,"y1":41.7,"side":"front"}}
+{"tool":"add_plate","args":{"net":"CL2","x0":61.875,"y0":65.075,"x1":65.325,"y1":65.325,"side":"front"}}
+{"tool":"add_plate","args":{"net":"CL2","x0":65,"y0":63.2,"x1":66.1,"y1":65.4,"side":"front"}}
+{"tool":"add_plate","args":{"net":"CL2","x0":59.9,"y0":63.4,"x1":62.3,"y1":65.8,"side":"front"}}
+{"tool":"add_plate","args":{"net":"CL2","x0":60.475,"y0":65.475,"x1":60.725,"y1":69.325,"side":"front"}}
+{"tool":"add_plate","args":{"net":"CL2","x0":59.15,"y0":68.9,"x1":60.85,"y1":70.7,"side":"front"}}
+{"tool":"add_plate","args":{"net":"CL2","x0":59.9,"y0":63.4,"x1":62.3,"y1":65.8,"side":"front"}}
+{"tool":"add_plate","args":{"net":"PVA","x0":32.7125,"y0":73.1125,"x1":32.8875,"y1":73.2875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"PVA","x0":32.7125,"y0":71.3125,"x1":32.8875,"y1":71.4875,"side":"front"}}
+{"tool":"add_track","args":{"net":"PVA","x0":32.8,"y0":73.2,"x1":32.2,"y1":73.2,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"PVA","x0":32.2,"y0":73.2,"x1":32.2,"y1":71.4,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"PVA","x0":32.2,"y0":71.4,"x1":32.8,"y1":71.4,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"PVA","x0":26.9125,"y0":82.1125,"x1":27.0875,"y1":82.2875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"PVA","x0":27.3125,"y0":73.1125,"x1":27.4875,"y1":73.2875,"side":"front"}}
+{"tool":"add_track","args":{"net":"PVA","x0":27,"y0":82.2,"x1":26.2,"y1":82.2,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"PVA","x0":26.2,"y0":82.2,"x1":26.2,"y1":78,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"PVA","x0":26.2,"y0":78,"x1":27.4,"y1":78,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"PVA","x0":27.4,"y0":78,"x1":27.4,"y1":73.2,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"PVA","x0":27.9125,"y0":71.9125,"x1":28.0875,"y1":72.0875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"PVA","x0":32.1125,"y0":71.9125,"x1":32.2875,"y1":72.0875,"side":"front"}}
+{"tool":"add_via","args":{"net":"PVA","x":28,"y":72,"size":0.6,"drill":0.3}}
+{"tool":"add_track","args":{"net":"PVA","x0":28,"y0":72,"x1":31.6,"y1":72,"width":0.25,"side":"back"}}
+{"tool":"add_via","args":{"net":"PVA","x":31.6,"y":72,"size":0.6,"drill":0.3}}
+{"tool":"add_track","args":{"net":"PVA","x0":31.6,"y0":72,"x1":32.2,"y1":72,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"PVA","x0":27.7125,"y0":91.3125,"x1":27.8875,"y1":91.4875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"PVA","x0":29.5125,"y0":91.3125,"x1":29.6875,"y1":91.4875,"side":"front"}}
+{"tool":"add_track","args":{"net":"PVA","x0":27.8,"y0":91.4,"x1":29.6,"y1":91.4,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"PVA","x0":28.5125,"y0":82.7125,"x1":28.6875,"y1":82.8875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"PVA","x0":28.5125,"y0":91.3125,"x1":28.6875,"y1":91.4875,"side":"front"}}
+{"tool":"add_track","args":{"net":"PVA","x0":28.6,"y0":82.8,"x1":28.6,"y1":91.4,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"P12","x0":38.9125,"y0":70.7125,"x1":39.0875,"y1":70.8875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"P12","x0":37.9125,"y0":65.5125,"x1":38.0875,"y1":65.6875,"side":"front"}}
+{"tool":"add_track","args":{"net":"P12","x0":39,"y0":70.8,"x1":39,"y1":70.6,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"P12","x0":39,"y0":70.6,"x1":38,"y1":70.6,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"P12","x0":38,"y0":70.6,"x1":38,"y1":65.6,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"P12","x0":37.9125,"y0":66.1125,"x1":38.0875,"y1":66.2875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"P12","x0":42.9125,"y0":58.9125,"x1":43.0875,"y1":59.0875,"side":"front"}}
+{"tool":"add_track","args":{"net":"P12","x0":38,"y0":66.2,"x1":43,"y1":66.2,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"P12","x0":43,"y0":66.2,"x1":43,"y1":59,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"P12","x0":44.5125,"y0":58.3125,"x1":44.6875,"y1":58.4875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"P12","x0":77.5125,"y0":57.3125,"x1":77.6875,"y1":57.4875,"side":"front"}}
+{"tool":"add_track","args":{"net":"P12","x0":44.6,"y0":58.4,"x1":44.6,"y1":57.4,"width":0.25,"side":"front"}}
+{"tool":"add_via","args":{"net":"P12","x":44.6,"y":57.4,"size":0.6,"drill":0.3}}
+{"tool":"add_track","args":{"net":"P12","x0":44.6,"y0":57.4,"x1":76.4,"y1":57.4,"width":0.25,"side":"back"}}
+{"tool":"add_via","args":{"net":"P12","x":76.4,"y":57.4,"size":0.6,"drill":0.3}}
+{"tool":"add_track","args":{"net":"P12","x0":76.4,"y0":57.4,"x1":77.6,"y1":57.4,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"P12","x0":38.9125,"y0":70.7125,"x1":39.0875,"y1":70.8875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"P12","x0":39.7125,"y0":70.7125,"x1":39.8875,"y1":70.8875,"side":"front"}}
+{"tool":"add_track","args":{"net":"P12","x0":39,"y0":70.8,"x1":39.8,"y1":70.8,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"P12","x0":76.3125,"y0":57.3125,"x1":76.4875,"y1":57.4875,"side":"back"}}
+{"tool":"add_plate","args":{"net":"P12","x0":77.5125,"y0":63.5125,"x1":77.6875,"y1":63.6875,"side":"front"}}
+{"tool":"add_track","args":{"net":"P12","x0":76.4,"y0":57.4,"x1":76.4,"y1":63.6,"width":0.25,"side":"back"}}
+{"tool":"add_via","args":{"net":"P12","x":76.4,"y":63.6,"size":0.6,"drill":0.3}}
+{"tool":"add_track","args":{"net":"P12","x0":76.4,"y0":63.6,"x1":77.6,"y1":63.6,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"P12","x0":37.9125,"y0":70.3125,"x1":38.0875,"y1":70.4875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"P12","x0":37.9125,"y0":73.1125,"x1":38.0875,"y1":73.2875,"side":"front"}}
+{"tool":"add_via","args":{"net":"P12","x":38,"y":70.4,"size":0.6,"drill":0.3}}
+{"tool":"add_track","args":{"net":"P12","x0":38,"y0":70.4,"x1":38,"y1":73.4,"width":0.25,"side":"back"}}
+{"tool":"add_via","args":{"net":"P12","x":38,"y":73.4,"size":0.6,"drill":0.3}}
+{"tool":"add_track","args":{"net":"P12","x0":38,"y0":73.4,"x1":38,"y1":73.2,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"FB12","x0":39.7125,"y0":72.5125,"x1":39.8875,"y1":72.6875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"FB12","x0":39.7125,"y0":73.3125,"x1":39.8875,"y1":73.4875,"side":"front"}}
+{"tool":"add_track","args":{"net":"FB12","x0":39.8,"y0":72.6,"x1":39.8,"y1":73.4,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"FB12","x0":39.7125,"y0":72.5125,"x1":39.8875,"y1":72.6875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"FB12","x0":39.7125,"y0":72.1125,"x1":39.8875,"y1":72.2875,"side":"front"}}
+{"tool":"add_track","args":{"net":"FB12","x0":39.8,"y0":72.6,"x1":39.8,"y1":72.2,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"FB12","x0":39.7125,"y0":72.5125,"x1":39.8875,"y1":72.6875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"FB12","x0":38.1125,"y0":72.5125,"x1":38.2875,"y1":72.6875,"side":"front"}}
+{"tool":"add_track","args":{"net":"FB12","x0":39.8,"y0":72.6,"x1":38.2,"y1":72.6,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GNDP","x0":36.1125,"y0":71.5125,"x1":36.2875,"y1":71.6875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GNDP","x0":37.1125,"y0":71.3125,"x1":37.2875,"y1":71.4875,"side":"front"}}
+{"tool":"add_track","args":{"net":"GNDP","x0":36.2,"y0":71.6,"x1":36.2,"y1":71.4,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"GNDP","x0":36.2,"y0":71.4,"x1":37.2,"y1":71.4,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GNDP","x0":44.5125,"y0":55.5125,"x1":44.6875,"y1":55.6875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GNDP","x0":52.1125,"y0":55.5125,"x1":52.2875,"y1":55.6875,"side":"front"}}
+{"tool":"add_track","args":{"net":"GNDP","x0":44.6,"y0":55.6,"x1":52.2,"y1":55.6,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GNDP","x0":79.1125,"y0":54.9125,"x1":79.2875,"y1":55.0875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GNDP","x0":78.5125,"y0":61.1125,"x1":78.6875,"y1":61.2875,"side":"front"}}
+{"tool":"add_track","args":{"net":"GNDP","x0":79.2,"y0":55,"x1":79.8,"y1":55,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"GNDP","x0":79.8,"y0":55,"x1":79.8,"y1":58.2,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"GNDP","x0":79.8,"y0":58.2,"x1":78.6,"y1":58.2,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"GNDP","x0":78.6,"y0":58.2,"x1":78.6,"y1":61.2,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GNDP","x0":77.5125,"y0":54.7125,"x1":77.6875,"y1":54.8875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GNDP","x0":71.7125,"y0":58.5125,"x1":71.8875,"y1":58.6875,"side":"front"}}
+{"tool":"add_track","args":{"net":"GNDP","x0":77.6,"y0":54.8,"x1":77.6,"y1":53,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"GNDP","x0":77.6,"y0":53,"x1":73.6,"y1":53,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"GNDP","x0":73.6,"y0":53,"x1":73.6,"y1":55.2,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"GNDP","x0":73.6,"y0":55.2,"x1":71.8,"y1":55.2,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"GNDP","x0":71.8,"y0":55.2,"x1":71.8,"y1":58.6,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GNDP","x0":36.1125,"y0":71.3125,"x1":36.2875,"y1":71.4875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GNDP","x0":36.1125,"y0":65.5125,"x1":36.2875,"y1":65.6875,"side":"front"}}
+{"tool":"add_track","args":{"net":"GNDP","x0":36.2,"y0":71.4,"x1":36.2,"y1":65.6,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GNDP","x0":36.1125,"y0":72.9125,"x1":36.2875,"y1":73.0875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GNDP","x0":41.1125,"y0":73.9125,"x1":41.2875,"y1":74.0875,"side":"front"}}
+{"tool":"add_track","args":{"net":"GNDP","x0":36.2,"y0":73,"x1":36.2,"y1":74.6,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"GNDP","x0":36.2,"y0":74.6,"x1":41.2,"y1":74.6,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"GNDP","x0":41.2,"y0":74.6,"x1":41.2,"y1":74,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GNDP","x0":28.5125,"y0":79.3125,"x1":28.6875,"y1":79.4875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GNDP","x0":30.5125,"y0":79.3125,"x1":30.6875,"y1":79.4875,"side":"front"}}
+{"tool":"add_track","args":{"net":"GNDP","x0":28.6,"y0":79.4,"x1":30.6,"y1":79.4,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GNDP","x0":31.3125,"y0":79.7125,"x1":31.4875,"y1":79.8875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GNDP","x0":27.7125,"y0":106.5125,"x1":27.8875,"y1":106.6875,"side":"front"}}
+{"tool":"add_track","args":{"net":"GNDP","x0":31.4,"y0":79.8,"x1":31.4,"y1":93.2,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"GNDP","x0":31.4,"y0":93.2,"x1":27.8,"y1":93.2,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"GNDP","x0":27.8,"y0":93.2,"x1":27.8,"y1":106.6,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GNDP","x0":41.5125,"y0":73.3125,"x1":41.6875,"y1":73.4875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GNDP","x0":45.3125,"y0":55.5125,"x1":45.4875,"y1":55.6875,"side":"front"}}
+{"tool":"add_track","args":{"net":"GNDP","x0":41.6,"y0":73.4,"x1":45.4,"y1":73.4,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"GNDP","x0":45.4,"y0":73.4,"x1":45.4,"y1":55.6,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GNDP","x0":52.5125,"y0":55.7125,"x1":52.6875,"y1":55.8875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GNDP","x0":71.7125,"y0":55.7125,"x1":71.8875,"y1":55.8875,"side":"front"}}
+{"tool":"add_via","args":{"net":"GNDP","x":52.6,"y":55.8,"size":0.6,"drill":0.3}}
+{"tool":"add_track","args":{"net":"GNDP","x0":52.6,"y0":55.8,"x1":70.8,"y1":55.8,"width":0.25,"side":"back"}}
+{"tool":"add_via","args":{"net":"GNDP","x":70.8,"y":55.8,"size":0.6,"drill":0.3}}
+{"tool":"add_track","args":{"net":"GNDP","x0":70.8,"y0":55.8,"x1":71.8,"y1":55.8,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GNDP","x0":36.1125,"y0":74.5125,"x1":36.2875,"y1":74.6875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GNDP","x0":31.7125,"y0":79.1125,"x1":31.8875,"y1":79.2875,"side":"front"}}
+{"tool":"add_via","args":{"net":"GNDP","x":36.2,"y":74.6,"size":0.6,"drill":0.3}}
+{"tool":"add_track","args":{"net":"GNDP","x0":36.2,"y0":74.6,"x1":36.2,"y1":79.2,"width":0.25,"side":"back"}}
+{"tool":"add_via","args":{"net":"GNDP","x":36.2,"y":79.2,"size":0.6,"drill":0.3}}
+{"tool":"add_track","args":{"net":"GNDP","x0":36.2,"y0":79.2,"x1":31.8,"y1":79.2,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"OG1","x0":74.3125,"y0":54.5125,"x1":74.4875,"y1":54.6875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"OG1","x0":77.5125,"y0":62.3125,"x1":77.6875,"y1":62.4875,"side":"front"}}
+{"tool":"add_track","args":{"net":"OG1","x0":74.4,"y0":54.6,"x1":74.4,"y1":62.4,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"OG1","x0":74.4,"y0":62.4,"x1":77.6,"y1":62.4,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"OG2","x0":75.5125,"y0":56.9125,"x1":75.6875,"y1":57.0875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"OG2","x0":77.5125,"y0":56.1125,"x1":77.6875,"y1":56.2875,"side":"front"}}
+{"tool":"add_track","args":{"net":"OG2","x0":75.6,"y0":57,"x1":75.6,"y1":56.2,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"OG2","x0":75.6,"y0":56.2,"x1":77.6,"y1":56.2,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"G1","x0":72.1125,"y0":54.1125,"x1":72.2875,"y1":54.2875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"G1","x0":52.5125,"y0":54.1125,"x1":52.6875,"y1":54.2875,"side":"front"}}
+{"tool":"add_via","args":{"net":"G1","x":72.2,"y":54.2,"size":0.6,"drill":0.3}}
+{"tool":"add_track","args":{"net":"G1","x0":72.2,"y0":54.2,"x1":67.2,"y1":54.2,"width":0.25,"side":"back"}}
+{"tool":"add_via","args":{"net":"G1","x":67.2,"y":54.2,"size":0.6,"drill":0.3}}
+{"tool":"add_track","args":{"net":"G1","x0":67.2,"y0":54.2,"x1":52.6,"y1":54.2,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"G1","x0":52.5125,"y0":28.5125,"x1":52.6875,"y1":28.6875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"G1","x0":52.5125,"y0":53.7125,"x1":52.6875,"y1":53.8875,"side":"front"}}
+{"tool":"add_via","args":{"net":"G1","x":52.6,"y":28.6,"size":0.6,"drill":0.3}}
+{"tool":"add_track","args":{"net":"G1","x0":52.6,"y0":28.6,"x1":52.6,"y1":49.6,"width":0.25,"side":"back"}}
+{"tool":"add_via","args":{"net":"G1","x":52.6,"y":49.6,"size":0.6,"drill":0.3}}
+{"tool":"add_track","args":{"net":"G1","x0":52.6,"y0":49.6,"x1":52.6,"y1":53.8,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"G2","x0":73.1125,"y0":58.1125,"x1":73.2875,"y1":58.2875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"G2","x0":71.7125,"y0":60.1125,"x1":71.8875,"y1":60.2875,"side":"front"}}
+{"tool":"add_track","args":{"net":"G2","x0":73.2,"y0":58.2,"x1":73.2,"y1":59.6,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"G2","x0":73.2,"y0":59.6,"x1":71.8,"y1":59.6,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"G2","x0":71.8,"y0":59.6,"x1":71.8,"y1":60.2,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"G2","x0":52.7125,"y0":79.9125,"x1":52.8875,"y1":80.0875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"G2","x0":71.1125,"y0":60.5125,"x1":71.2875,"y1":60.6875,"side":"front"}}
+{"tool":"add_via","args":{"net":"G2","x":52.8,"y":80,"size":0.6,"drill":0.3}}
+{"tool":"add_track","args":{"net":"G2","x0":52.8,"y0":80,"x1":52.8,"y1":60.6,"width":0.25,"side":"back"}}
+{"tool":"add_track","args":{"net":"G2","x0":52.8,"y0":60.6,"x1":70.8,"y1":60.6,"width":0.25,"side":"back"}}
+{"tool":"add_via","args":{"net":"G2","x":70.8,"y":60.6,"size":0.6,"drill":0.3}}
+{"tool":"add_track","args":{"net":"G2","x0":70.8,"y0":60.6,"x1":71.2,"y1":60.6,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"L","x0":194.5,"y0":89.5,"x1":195.5,"y1":97.7,"side":"back"}}
+{"tool":"add_plate","args":{"net":"L","x0":193.55,"y0":96.7,"x1":195.55,"y1":98.7,"side":"back"}}
+{"tool":"add_plate","args":{"net":"L","x0":193.3,"y0":87.91,"x1":195.9,"y1":90.51,"side":"back"}}
+{"tool":"add_plate","args":{"net":"LF","x0":180.5,"y0":91.9,"x1":184.9,"y1":92.9,"side":"front"}}
+{"tool":"add_plate","args":{"net":"LF","x0":180.5,"y0":89.7,"x1":181.5,"y1":92.9,"side":"front"}}
+{"tool":"add_plate","args":{"net":"LF","x0":183.9,"y0":91.8,"x1":185.9,"y1":93.8,"side":"front"}}
+{"tool":"add_plate","args":{"net":"LF","x0":179.925,"y0":89.7,"x1":181.675,"y1":90.825,"side":"front"}}
+{"tool":"add_plate","args":{"net":"LF","x0":167.9,"y0":72.5,"x1":171.9,"y1":73.5,"side":"front"}}
+{"tool":"add_plate","args":{"net":"LF","x0":167.9,"y0":72.5,"x1":168.9,"y1":77.3,"side":"front"}}
+{"tool":"add_plate","args":{"net":"LF","x0":170.75,"y0":71.4,"x1":172.95,"y1":73.6,"side":"front"}}
+{"tool":"add_plate","args":{"net":"LF","x0":167.8,"y0":76.225,"x1":168.925,"y1":77.975,"side":"front"}}
+{"tool":"add_plate","args":{"net":"LF","x0":171.9,"y0":91.9,"x1":181.5,"y1":92.9,"side":"front"}}
+{"tool":"add_plate","args":{"net":"LF","x0":171.9,"y0":91.9,"x1":172.9,"y1":97.7,"side":"front"}}
+{"tool":"add_plate","args":{"net":"LF","x0":171.05,"y0":96.7,"x1":173.05,"y1":98.7,"side":"front"}}
+{"tool":"add_plate","args":{"net":"LF","x0":167.9,"y0":65.5,"x1":168.9,"y1":73.5,"side":"front"}}
+{"tool":"add_plate","args":{"net":"LF","x0":167.15,"y0":64.15,"x1":169.65,"y1":66.65,"side":"front"}}
+{"tool":"add_plate","args":{"net":"LF","x0":167.9,"y0":76.9,"x1":172.9,"y1":77.9,"side":"front"}}
+{"tool":"add_plate","args":{"net":"LF","x0":171.9,"y0":76.9,"x1":172.9,"y1":92.9,"side":"front"}}
+{"tool":"add_plate","args":{"net":"LF","x0":167.8,"y0":76.225,"x1":168.925,"y1":77.975,"side":"front"}}
+{"tool":"add_plate","args":{"net":"LC","x0":161.7,"y0":30.1,"x1":175.1,"y1":31.1,"side":"front"}}
+{"tool":"add_plate","args":{"net":"LC","x0":159.8,"y0":27.7,"x1":162.7,"y1":33.1,"side":"front"}}
+{"tool":"add_plate","args":{"net":"LC","x0":174.1,"y0":29.2,"x1":176.1,"y1":31.2,"side":"front"}}
+{"tool":"add_plate","args":{"net":"LC","x0":165.3,"y0":30.1,"x1":166.3,"y1":49.9,"side":"front"}}
+{"tool":"add_plate","args":{"net":"LC","x0":165.3,"y0":48.9,"x1":168.3,"y1":49.9,"side":"front"}}
+{"tool":"add_plate","args":{"net":"LC","x0":167.3,"y0":48.9,"x1":168.3,"y1":53.3,"side":"front"}}
+{"tool":"add_plate","args":{"net":"LC","x0":167.15,"y0":52.15,"x1":169.65,"y1":54.65,"side":"front"}}
+{"tool":"add_plate","args":{"net":"N","x0":177.9,"y0":76.9,"x1":181.1,"y1":77.9,"side":"front"}}
+{"tool":"add_plate","args":{"net":"N","x0":180.1,"y0":76.9,"x1":181.1,"y1":81.9,"side":"front"}}
+{"tool":"add_plate","args":{"net":"N","x0":179.925,"y0":80.775,"x1":181.675,"y1":81.9,"side":"front"}}
+{"tool":"add_plate","args":{"net":"N","x0":177.8,"y0":76.225,"x1":178.925,"y1":77.975,"side":"front"}}
+{"tool":"add_plate","args":{"net":"N","x0":180.1,"y0":76.9,"x1":184.9,"y1":77.9,"side":"front"}}
+{"tool":"add_plate","args":{"net":"N","x0":183.9,"y0":76.8,"x1":185.9,"y1":78.8,"side":"front"}}
+{"tool":"add_plate","args":{"net":"N","x0":177.9,"y0":76.3,"x1":179.3,"y1":77.3,"side":"front"}}
+{"tool":"add_plate","args":{"net":"N","x0":178.3,"y0":72.5,"x1":179.3,"y1":77.3,"side":"front"}}
+{"tool":"add_plate","args":{"net":"N","x0":178.25,"y0":71.4,"x1":180.45,"y1":73.6,"side":"front"}}
+{"tool":"add_plate","args":{"net":"N","x0":177.8,"y0":76.225,"x1":178.925,"y1":77.975,"side":"front"}}
+{"tool":"add_plate","args":{"net":"N","x0":178.5,"y0":65.5,"x1":179.5,"y1":72.5,"side":"back"}}
+{"tool":"add_plate","args":{"net":"N","x0":177.15,"y0":64.15,"x1":179.65,"y1":66.65,"side":"back"}}
+{"tool":"add_plate","args":{"net":"N","x0":178.25,"y0":71.4,"x1":180.45,"y1":73.6,"side":"back"}}
+{"tool":"add_plate","args":{"net":"N","x0":184.9,"y0":77.7,"x1":185.9,"y1":81.3,"side":"front"}}
+{"tool":"add_plate","args":{"net":"N","x0":184.9,"y0":80.3,"x1":194.3,"y1":81.3,"side":"front"}}
+{"tool":"add_plate","args":{"net":"N","x0":183.9,"y0":76.8,"x1":185.9,"y1":78.8,"side":"front"}}
+{"tool":"add_plate","args":{"net":"N","x0":193.3,"y0":80.29,"x1":195.9,"y1":82.89,"side":"front"}}
+{"tool":"add_plate","args":{"net":"NC","x0":171.1,"y0":44.3,"x1":175.1,"y1":45.3,"side":"front"}}
+{"tool":"add_plate","args":{"net":"NC","x0":169.3,"y0":40.6,"x1":172.2,"y1":46,"side":"front"}}
+{"tool":"add_plate","args":{"net":"NC","x0":174.1,"y0":44.2,"x1":176.1,"y1":46.2,"side":"front"}}
+{"tool":"add_plate","args":{"net":"NC","x0":175.1,"y0":45.1,"x1":176.1,"y1":53.3,"side":"front"}}
+{"tool":"add_plate","args":{"net":"NC","x0":175.1,"y0":52.3,"x1":178.3,"y1":53.3,"side":"front"}}
+{"tool":"add_plate","args":{"net":"NC","x0":174.1,"y0":44.2,"x1":176.1,"y1":46.2,"side":"front"}}
+{"tool":"add_plate","args":{"net":"NC","x0":177.15,"y0":52.15,"x1":179.65,"y1":54.65,"side":"front"}}
+{"tool":"add_plate","args":{"net":"HRET","x0":119.3,"y0":35.1,"x1":125.1,"y1":36.1,"side":"front"}}
+{"tool":"add_plate","args":{"net":"HRET","x0":119.3,"y0":32.9,"x1":120.3,"y1":36.1,"side":"front"}}
+{"tool":"add_plate","args":{"net":"HRET","x0":124.06,"y0":34.97,"x1":125.71,"y1":39.03,"side":"front"}}
+{"tool":"add_plate","args":{"net":"HRET","x0":119.275,"y0":32.325,"x1":120.4,"y1":34.075,"side":"front"}}
+{"tool":"add_plate","args":{"net":"HRET","x0":110.9,"y0":32.7,"x1":120.3,"y1":33.7,"side":"front"}}
+{"tool":"add_plate","args":{"net":"HRET","x0":110.9,"y0":32.7,"x1":111.9,"y1":33.9,"side":"front"}}
+{"tool":"add_plate","args":{"net":"HRET","x0":99.3,"y0":32.9,"x1":111.9,"y1":33.9,"side":"front"}}
+{"tool":"add_plate","args":{"net":"HRET","x0":98.6,"y0":32.7,"x1":100.4,"y1":34.5,"side":"front"}}
+{"tool":"add_plate","args":{"net":"HRET","x0":119.275,"y0":32.325,"x1":120.4,"y1":34.075,"side":"front"}}
+{"tool":"add_plate","args":{"net":"HRET","x0":98.9,"y0":80.3,"x1":104.7,"y1":81.3,"side":"back"}}
+{"tool":"add_plate","args":{"net":"HRET","x0":98.1,"y0":79.5,"x1":99.9,"y1":81.3,"side":"back"}}
+{"tool":"add_plate","args":{"net":"HRET","x0":103.55,"y0":80,"x1":105.55,"y1":82,"side":"back"}}
+{"tool":"add_plate","args":{"net":"HRET","x0":99.3,"y0":33.5,"x1":102.9,"y1":34.5,"side":"back"}}
+{"tool":"add_plate","args":{"net":"HRET","x0":101.9,"y0":33.5,"x1":102.9,"y1":81.3,"side":"back"}}
+{"tool":"add_plate","args":{"net":"HRET","x0":98.6,"y0":32.7,"x1":100.4,"y1":34.5,"side":"back"}}
+{"tool":"add_plate","args":{"net":"LINK","x0":105.9,"y0":87.9,"x1":110.7,"y1":88.9,"side":"front"}}
+{"tool":"add_plate","args":{"net":"LINK","x0":105.025,"y0":87.765,"x1":107.025,"y1":89.065,"side":"front"}}
+{"tool":"add_plate","args":{"net":"LINK","x0":109.525,"y0":87.9,"x1":115.375,"y1":93.5,"side":"front"}}
+{"tool":"add_plate","args":{"net":"LINK","x0":114.3,"y0":84.3,"x1":115.3,"y1":88.9,"side":"front"}}
+{"tool":"add_plate","args":{"net":"LINK","x0":114.3,"y0":84.3,"x1":127.1,"y1":85.3,"side":"front"}}
+{"tool":"add_plate","args":{"net":"LINK","x0":126.1,"y0":80.9,"x1":127.1,"y1":85.3,"side":"front"}}
+{"tool":"add_plate","args":{"net":"LINK","x0":109.525,"y0":87.9,"x1":115.375,"y1":93.5,"side":"front"}}
+{"tool":"add_plate","args":{"net":"LINK","x0":126.05,"y0":80,"x1":128.05,"y1":82,"side":"front"}}
+{"tool":"add_plate","args":{"net":"LINK","x0":110.9,"y0":84.3,"x1":115.3,"y1":85.3,"side":"front"}}
+{"tool":"add_plate","args":{"net":"LINK","x0":110.9,"y0":69.7,"x1":111.9,"y1":85.3,"side":"front"}}
+{"tool":"add_plate","args":{"net":"LINK","x0":110.775,"y0":69.125,"x1":111.9,"y1":70.875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"LINK","x0":107.9,"y0":48.5,"x1":108.9,"y1":53.1,"side":"front"}}
+{"tool":"add_plate","args":{"net":"LINK","x0":107.835,"y0":47.525,"x1":109.135,"y1":49.525,"side":"front"}}
+{"tool":"add_plate","args":{"net":"LINK","x0":103.4,"y0":52.025,"x1":109,"y1":57.875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"LINK","x0":107.9,"y0":56.7,"x1":108.9,"y1":57.9,"side":"front"}}
+{"tool":"add_plate","args":{"net":"LINK","x0":107.9,"y0":56.9,"x1":112.7,"y1":57.9,"side":"front"}}
+{"tool":"add_plate","args":{"net":"LINK","x0":111.7,"y0":56.9,"x1":112.7,"y1":67.7,"side":"front"}}
+{"tool":"add_plate","args":{"net":"LINK","x0":110.9,"y0":66.7,"x1":112.7,"y1":67.7,"side":"front"}}
+{"tool":"add_plate","args":{"net":"LINK","x0":110.9,"y0":66.7,"x1":111.9,"y1":70.3,"side":"front"}}
+{"tool":"add_plate","args":{"net":"LINK","x0":103.4,"y0":52.025,"x1":109,"y1":57.875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"LINK","x0":110.775,"y0":69.125,"x1":111.9,"y1":70.875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"LINK","x0":145.1,"y0":50.1,"x1":146.3,"y1":51.1,"side":"front"}}
+{"tool":"add_plate","args":{"net":"LINK","x0":145.1,"y0":48.5,"x1":146.1,"y1":51.1,"side":"front"}}
+{"tool":"add_plate","args":{"net":"LINK","x0":143.5,"y0":48.5,"x1":146.1,"y1":49.5,"side":"front"}}
+{"tool":"add_plate","args":{"net":"LINK","x0":143.5,"y0":46.3,"x1":144.5,"y1":49.5,"side":"front"}}
+{"tool":"add_plate","args":{"net":"LINK","x0":139,"y0":41.625,"x1":144.6,"y1":47.475,"side":"front"}}
+{"tool":"add_plate","args":{"net":"LINK","x0":145.125,"y0":50,"x1":150.975,"y1":55.6,"side":"front"}}
+{"tool":"add_plate","args":{"net":"LINK","x0":108.1,"y0":46.3,"x1":109.1,"y1":48.7,"side":"front"}}
+{"tool":"add_plate","args":{"net":"LINK","x0":108.1,"y0":46.3,"x1":140.1,"y1":47.3,"side":"front"}}
+{"tool":"add_plate","args":{"net":"LINK","x0":107.835,"y0":47.525,"x1":109.135,"y1":49.525,"side":"front"}}
+{"tool":"add_plate","args":{"net":"LINK","x0":139,"y0":41.625,"x1":144.6,"y1":47.475,"side":"front"}}
+{"tool":"add_plate","args":{"net":"AC1","x0":144.1,"y0":31.9,"x1":150.9,"y1":32.9,"side":"front"}}
+{"tool":"add_plate","args":{"net":"AC1","x0":143.425,"y0":31.775,"x1":145.175,"y1":32.9,"side":"front"}}
+{"tool":"add_plate","args":{"net":"AC1","x0":149.9,"y0":27.7,"x1":152.8,"y1":33.1,"side":"front"}}
+{"tool":"add_plate","args":{"net":"AC1","x0":139.1,"y0":34.1,"x1":140.1,"y1":38.3,"side":"front"}}
+{"tool":"add_plate","args":{"net":"AC1","x0":138.865,"y0":37.125,"x1":140.165,"y1":39.125,"side":"front"}}
+{"tool":"add_plate","args":{"net":"AC1","x0":136.425,"y0":29.6,"x1":142.275,"y1":35.2,"side":"front"}}
+{"tool":"add_plate","args":{"net":"AC1","x0":141.1,"y0":31.9,"x1":144.5,"y1":32.9,"side":"front"}}
+{"tool":"add_plate","args":{"net":"AC1","x0":136.425,"y0":29.6,"x1":142.275,"y1":35.2,"side":"front"}}
+{"tool":"add_plate","args":{"net":"AC1","x0":143.425,"y0":31.775,"x1":145.175,"y1":32.9,"side":"front"}}
+{"tool":"add_plate","args":{"net":"AC2","x0":154.3,"y0":49.7,"x1":155.3,"y1":50.9,"side":"front"}}
+{"tool":"add_plate","args":{"net":"AC2","x0":154.3,"y0":49.7,"x1":157.9,"y1":50.7,"side":"front"}}
+{"tool":"add_plate","args":{"net":"AC2","x0":156.9,"y0":48.3,"x1":157.9,"y1":50.7,"side":"front"}}
+{"tool":"add_plate","args":{"net":"AC2","x0":153.475,"y0":49.865,"x1":155.475,"y1":51.165,"side":"front"}}
+{"tool":"add_plate","args":{"net":"AC2","x0":156.725,"y0":48.175,"x1":158.475,"y1":49.3,"side":"front"}}
+{"tool":"add_plate","args":{"net":"AC2","x0":151.9,"y0":46.5,"x1":154.5,"y1":47.5,"side":"front"}}
+{"tool":"add_plate","args":{"net":"AC2","x0":153.5,"y0":46.5,"x1":154.5,"y1":50.9,"side":"front"}}
+{"tool":"add_plate","args":{"net":"AC2","x0":153.475,"y0":49.865,"x1":155.475,"y1":51.165,"side":"front"}}
+{"tool":"add_plate","args":{"net":"AC2","x0":147.3,"y0":41.725,"x1":152.9,"y1":47.575,"side":"front"}}
+{"tool":"add_plate","args":{"net":"AC2","x0":157.3,"y0":44.9,"x1":158.3,"y1":49.3,"side":"front"}}
+{"tool":"add_plate","args":{"net":"AC2","x0":157.3,"y0":44.9,"x1":160.5,"y1":45.9,"side":"front"}}
+{"tool":"add_plate","args":{"net":"AC2","x0":156.725,"y0":48.175,"x1":158.475,"y1":49.3,"side":"front"}}
+{"tool":"add_plate","args":{"net":"AC2","x0":159.4,"y0":40.6,"x1":162.3,"y1":46,"side":"front"}}
+{"tool":"add_plate","args":{"net":"SA1","x0":99.3,"y0":48.5,"x1":104.3,"y1":49.5,"side":"front"}}
+{"tool":"add_plate","args":{"net":"SA1","x0":98.6,"y0":47.7,"x1":100.4,"y1":49.5,"side":"front"}}
+{"tool":"add_plate","args":{"net":"SA1","x0":103.265,"y0":47.525,"x1":104.565,"y1":49.525,"side":"front"}}
+{"tool":"add_plate","args":{"net":"SA1","x0":99.3,"y0":43.5,"x1":100.3,"y1":48.7,"side":"back"}}
+{"tool":"add_plate","args":{"net":"SA1","x0":98.6,"y0":42.7,"x1":100.4,"y1":44.5,"side":"back"}}
+{"tool":"add_plate","args":{"net":"SA1","x0":98.6,"y0":47.7,"x1":100.4,"y1":49.5,"side":"back"}}
+{"tool":"add_plate","args":{"net":"SA2","x0":98.9,"y0":92.5,"x1":99.9,"y1":95.5,"side":"front"}}
+{"tool":"add_plate","args":{"net":"SA2","x0":98.9,"y0":92.5,"x1":106.1,"y1":93.5,"side":"front"}}
+{"tool":"add_plate","args":{"net":"SA2","x0":98.1,"y0":94.5,"x1":99.9,"y1":96.3,"side":"front"}}
+{"tool":"add_plate","args":{"net":"SA2","x0":105.025,"y0":92.335,"x1":107.025,"y1":93.635,"side":"front"}}
+{"tool":"add_plate","args":{"net":"SA2","x0":98.9,"y0":90.3,"x1":99.9,"y1":93.5,"side":"front"}}
+{"tool":"add_plate","args":{"net":"SA2","x0":98.1,"y0":89.5,"x1":99.9,"y1":91.3,"side":"front"}}
+{"tool":"add_plate","args":{"net":"BRET","x0":130.5,"y0":25.1,"x1":131.5,"y1":35.1,"side":"front"}}
+{"tool":"add_plate","args":{"net":"BRET","x0":130.5,"y0":25.1,"x1":155.3,"y1":26.1,"side":"front"}}
+{"tool":"add_plate","args":{"net":"BRET","x0":154.3,"y0":25.1,"x1":155.3,"y1":35.7,"side":"front"}}
+{"tool":"add_plate","args":{"net":"BRET","x0":147.3,"y0":34.7,"x1":155.3,"y1":35.7,"side":"front"}}
+{"tool":"add_plate","args":{"net":"BRET","x0":147.3,"y0":34.7,"x1":148.3,"y1":38.3,"side":"front"}}
+{"tool":"add_plate","args":{"net":"BRET","x0":147.165,"y0":37.225,"x1":148.465,"y1":39.225,"side":"front"}}
+{"tool":"add_plate","args":{"net":"BRET","x0":130.5,"y0":34.3,"x1":133.1,"y1":35.3,"side":"front"}}
+{"tool":"add_plate","args":{"net":"BRET","x0":131.925,"y0":34.035,"x1":133.925,"y1":35.335,"side":"front"}}
+{"tool":"add_plate","args":{"net":"BRET","x0":130.5,"y0":34.1,"x1":131.5,"y1":35.3,"side":"front"}}
+{"tool":"add_plate","args":{"net":"BRET","x0":129.5,"y0":37.9,"x1":133.7,"y1":38.9,"side":"front"}}
+{"tool":"add_plate","args":{"net":"BRET","x0":132.7,"y0":37.9,"x1":133.7,"y1":39.9,"side":"front"}}
+{"tool":"add_plate","args":{"net":"BRET","x0":132.7,"y0":38.9,"x1":136.3,"y1":39.9,"side":"front"}}
+{"tool":"add_plate","args":{"net":"BRET","x0":135.3,"y0":37.9,"x1":136.3,"y1":39.9,"side":"front"}}
+{"tool":"add_plate","args":{"net":"BRET","x0":135.3,"y0":37.9,"x1":136.5,"y1":38.9,"side":"front"}}
+{"tool":"add_plate","args":{"net":"BRET","x0":135.5,"y0":37.7,"x1":136.5,"y1":38.9,"side":"front"}}
+{"tool":"add_plate","args":{"net":"BRET","x0":128.89,"y0":34.97,"x1":130.54,"y1":39.03,"side":"front"}}
+{"tool":"add_plate","args":{"net":"BRET","x0":135.5,"y0":37.6,"x1":136.5,"y1":38.7,"side":"front"}}
+{"tool":"add_plate","args":{"net":"BRET","x0":130.5,"y0":34.3,"x1":131.5,"y1":36.1,"side":"front"}}
+{"tool":"add_plate","args":{"net":"BRET","x0":129.5,"y0":35.1,"x1":131.5,"y1":36.1,"side":"front"}}
+{"tool":"add_plate","args":{"net":"BRET","x0":128.89,"y0":34.97,"x1":130.54,"y1":39.03,"side":"front"}}
+{"tool":"add_plate","args":{"net":"XM","x0":181.3125,"y0":84.5125,"x1":181.4875,"y1":84.6875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"XM","x0":181.3125,"y0":86.9125,"x1":181.4875,"y1":87.0875,"side":"front"}}
+{"tool":"add_track","args":{"net":"XM","x0":181.4,"y0":84.6,"x1":181.4,"y1":87,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"LM","x0":164.9125,"y0":76.3125,"x1":165.0875,"y1":76.4875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"LM","x0":146.5125,"y0":76.1125,"x1":146.6875,"y1":76.2875,"side":"front"}}
+{"tool":"add_track","args":{"net":"LM","x0":165,"y0":76.4,"x1":165,"y1":76.2,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"LM","x0":165,"y0":76.2,"x1":146.6,"y1":76.2,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"NM","x0":174.9125,"y0":76.3125,"x1":175.0875,"y1":76.4875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"NM","x0":152.7125,"y0":70.9125,"x1":152.8875,"y1":71.0875,"side":"front"}}
+{"tool":"add_via","args":{"net":"NM","x":175,"y":76.4,"size":0.6,"drill":0.3}}
+{"tool":"add_track","args":{"net":"NM","x0":175,"y0":76.4,"x1":169,"y1":76.4,"width":0.25,"side":"back"}}
+{"tool":"add_track","args":{"net":"NM","x0":169,"y0":76.4,"x1":169,"y1":71,"width":0.25,"side":"back"}}
+{"tool":"add_track","args":{"net":"NM","x0":169,"y0":71,"x1":166,"y1":71,"width":0.25,"side":"back"}}
+{"tool":"add_via","args":{"net":"NM","x":166,"y":71,"size":0.6,"drill":0.3}}
+{"tool":"add_track","args":{"net":"NM","x0":166,"y0":71,"x1":152.8,"y1":71,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"KM","x0":116.9125,"y0":70.5125,"x1":117.0875,"y1":70.6875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"KM","x0":114.5125,"y0":70.5125,"x1":114.6875,"y1":70.6875,"side":"front"}}
+{"tool":"add_track","args":{"net":"KM","x0":117,"y0":70.6,"x1":114.6,"y1":70.6,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GNDM","x0":107.1125,"y0":30.1125,"x1":107.2875,"y1":30.2875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GNDM","x0":105.7125,"y0":30.3125,"x1":105.8875,"y1":30.4875,"side":"front"}}
+{"tool":"add_track","args":{"net":"GNDM","x0":107.2,"y0":30.2,"x1":107.2,"y1":30.4,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"GNDM","x0":107.2,"y0":30.4,"x1":105.8,"y1":30.4,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GNDM","x0":147.9125,"y0":68.1125,"x1":148.0875,"y1":68.2875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GNDM","x0":148.7125,"y0":60.3125,"x1":148.8875,"y1":60.4875,"side":"front"}}
+{"tool":"add_track","args":{"net":"GNDM","x0":148,"y0":68.2,"x1":148,"y1":60.4,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"GNDM","x0":148,"y0":60.4,"x1":148.8,"y1":60.4,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GNDM","x0":105.3125,"y0":30.5125,"x1":105.4875,"y1":30.6875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GNDM","x0":103.3125,"y0":30.5125,"x1":103.4875,"y1":30.6875,"side":"front"}}
+{"tool":"add_track","args":{"net":"GNDM","x0":105.4,"y0":30.6,"x1":103.4,"y1":30.6,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GNDM","x0":118.9125,"y0":54.9125,"x1":119.0875,"y1":55.0875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GNDM","x0":121.1125,"y0":56.5125,"x1":121.2875,"y1":56.6875,"side":"front"}}
+{"tool":"add_track","args":{"net":"GNDM","x0":119,"y0":55,"x1":119,"y1":56.2,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"GNDM","x0":119,"y0":56.2,"x1":121.2,"y1":56.2,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"GNDM","x0":121.2,"y0":56.2,"x1":121.2,"y1":56.6,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GNDM","x0":142.1125,"y0":65.3125,"x1":142.2875,"y1":65.4875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GNDM","x0":142.1125,"y0":67.9125,"x1":142.2875,"y1":68.0875,"side":"front"}}
+{"tool":"add_track","args":{"net":"GNDM","x0":142.2,"y0":65.4,"x1":143,"y1":65.4,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"GNDM","x0":143,"y0":65.4,"x1":143,"y1":67.6,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"GNDM","x0":143,"y0":67.6,"x1":142.2,"y1":67.6,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"GNDM","x0":142.2,"y0":67.6,"x1":142.2,"y1":68,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GNDM","x0":124.7125,"y0":72.1125,"x1":124.8875,"y1":72.2875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GNDM","x0":122.7125,"y0":71.3125,"x1":122.8875,"y1":71.4875,"side":"front"}}
+{"tool":"add_track","args":{"net":"GNDM","x0":124.8,"y0":72.2,"x1":122.8,"y1":72.2,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"GNDM","x0":122.8,"y0":72.2,"x1":122.8,"y1":71.4,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GNDM","x0":115.7125,"y0":29.7125,"x1":115.8875,"y1":29.8875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GNDM","x0":114.5125,"y0":28.9125,"x1":114.6875,"y1":29.0875,"side":"front"}}
+{"tool":"add_track","args":{"net":"GNDM","x0":115.8,"y0":29.8,"x1":114.6,"y1":29.8,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"GNDM","x0":114.6,"y0":29.8,"x1":114.6,"y1":29,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GNDM","x0":107.7125,"y0":30.1125,"x1":107.8875,"y1":30.2875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GNDM","x0":109.1125,"y0":30.5125,"x1":109.2875,"y1":30.6875,"side":"front"}}
+{"tool":"add_track","args":{"net":"GNDM","x0":107.8,"y0":30.2,"x1":109.2,"y1":30.2,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"GNDM","x0":109.2,"y0":30.2,"x1":109.2,"y1":30.6,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GNDM","x0":141.7125,"y0":65.3125,"x1":141.8875,"y1":65.4875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GNDM","x0":137.3125,"y0":65.5125,"x1":137.4875,"y1":65.6875,"side":"front"}}
+{"tool":"add_track","args":{"net":"GNDM","x0":141.8,"y0":65.4,"x1":141.8,"y1":66,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"GNDM","x0":141.8,"y0":66,"x1":139.4,"y1":66,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"GNDM","x0":139.4,"y0":66,"x1":139.4,"y1":65.6,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"GNDM","x0":139.4,"y0":65.6,"x1":137.4,"y1":65.6,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GNDM","x0":141.7125,"y0":64.9125,"x1":141.8875,"y1":65.0875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GNDM","x0":137.3125,"y0":63.9125,"x1":137.4875,"y1":64.0875,"side":"front"}}
+{"tool":"add_track","args":{"net":"GNDM","x0":141.8,"y0":65,"x1":141.8,"y1":64,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"GNDM","x0":141.8,"y0":64,"x1":137.4,"y1":64,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GNDM","x0":124.5125,"y0":29.1125,"x1":124.6875,"y1":29.2875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GNDM","x0":122.5125,"y0":29.1125,"x1":122.6875,"y1":29.2875,"side":"front"}}
+{"tool":"add_track","args":{"net":"GNDM","x0":124.6,"y0":29.2,"x1":122.6,"y1":29.2,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GNDM","x0":135.3125,"y0":77.5125,"x1":135.4875,"y1":77.6875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GNDM","x0":134.7125,"y0":75.7125,"x1":134.8875,"y1":75.8875,"side":"front"}}
+{"tool":"add_track","args":{"net":"GNDM","x0":135.4,"y0":77.6,"x1":134.8,"y1":77.6,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"GNDM","x0":134.8,"y0":77.6,"x1":134.8,"y1":75.8,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GNDM","x0":117.3125,"y0":62.7125,"x1":117.4875,"y1":62.8875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GNDM","x0":120.5125,"y0":67.5125,"x1":120.6875,"y1":67.6875,"side":"front"}}
+{"tool":"add_track","args":{"net":"GNDM","x0":117.4,"y0":62.8,"x1":117.4,"y1":63.8,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"GNDM","x0":117.4,"y0":63.8,"x1":120.6,"y1":63.8,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"GNDM","x0":120.6,"y0":63.8,"x1":120.6,"y1":67.6,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GNDM","x0":108.3125,"y0":30.1125,"x1":108.4875,"y1":30.2875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GNDM","x0":108.3125,"y0":28.7125,"x1":108.4875,"y1":28.8875,"side":"front"}}
+{"tool":"add_track","args":{"net":"GNDM","x0":108.4,"y0":30.2,"x1":108.4,"y1":28.8,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GNDM","x0":109.1125,"y0":30.1125,"x1":109.2875,"y1":30.2875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GNDM","x0":110.9125,"y0":29.7125,"x1":111.0875,"y1":29.8875,"side":"front"}}
+{"tool":"add_track","args":{"net":"GNDM","x0":109.2,"y0":30.2,"x1":111,"y1":30.2,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"GNDM","x0":111,"y0":30.2,"x1":111,"y1":29.8,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GNDM","x0":98.9125,"y0":28.9125,"x1":99.0875,"y1":29.0875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GNDM","x0":103.1125,"y0":36.5125,"x1":103.2875,"y1":36.6875,"side":"front"}}
+{"tool":"add_track","args":{"net":"GNDM","x0":99,"y0":29,"x1":97.6,"y1":29,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"GNDM","x0":97.6,"y0":29,"x1":97.6,"y1":36.2,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"GNDM","x0":97.6,"y0":36.2,"x1":103.2,"y1":36.2,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"GNDM","x0":103.2,"y0":36.2,"x1":103.2,"y1":36.6,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GNDM","x0":125.3125,"y0":72.5125,"x1":125.4875,"y1":72.6875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GNDM","x0":127.3125,"y0":73.9125,"x1":127.4875,"y1":74.0875,"side":"front"}}
+{"tool":"add_track","args":{"net":"GNDM","x0":125.4,"y0":72.6,"x1":127.4,"y1":72.6,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"GNDM","x0":127.4,"y0":72.6,"x1":127.4,"y1":74,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GNDM","x0":139.9125,"y0":69.9125,"x1":140.0875,"y1":70.0875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GNDM","x0":138.5125,"y0":73.9125,"x1":138.6875,"y1":74.0875,"side":"front"}}
+{"tool":"add_track","args":{"net":"GNDM","x0":140,"y0":70,"x1":138.6,"y1":70,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"GNDM","x0":138.6,"y0":70,"x1":138.6,"y1":74,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GNDM","x0":101.9125,"y0":62.9125,"x1":102.0875,"y1":63.0875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GNDM","x0":88.3125,"y0":59.9125,"x1":88.4875,"y1":60.0875,"side":"front"}}
+{"tool":"add_track","args":{"net":"GNDM","x0":102,"y0":63,"x1":101.2,"y1":63,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"GNDM","x0":101.2,"y0":63,"x1":101.2,"y1":60.4,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"GNDM","x0":101.2,"y0":60.4,"x1":88.4,"y1":60.4,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"GNDM","x0":88.4,"y0":60.4,"x1":88.4,"y1":60,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GNDM","x0":118.5125,"y0":54.3125,"x1":118.6875,"y1":54.4875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GNDM","x0":117.9125,"y0":52.5125,"x1":118.0875,"y1":52.6875,"side":"front"}}
+{"tool":"add_track","args":{"net":"GNDM","x0":118.6,"y0":54.4,"x1":118,"y1":54.4,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"GNDM","x0":118,"y0":54.4,"x1":118,"y1":52.6,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GNDM","x0":121.1125,"y0":56.1125,"x1":121.2875,"y1":56.2875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GNDM","x0":124.7125,"y0":54.3125,"x1":124.8875,"y1":54.4875,"side":"front"}}
+{"tool":"add_track","args":{"net":"GNDM","x0":121.2,"y0":56.2,"x1":121.2,"y1":54.8,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"GNDM","x0":121.2,"y0":54.8,"x1":124.8,"y1":54.8,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"GNDM","x0":124.8,"y0":54.8,"x1":124.8,"y1":54.4,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GNDM","x0":136.5125,"y0":63.7125,"x1":136.6875,"y1":63.8875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GNDM","x0":135.5125,"y0":59.3125,"x1":135.6875,"y1":59.4875,"side":"front"}}
+{"tool":"add_track","args":{"net":"GNDM","x0":136.6,"y0":63.8,"x1":136.4,"y1":63.8,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"GNDM","x0":136.4,"y0":63.8,"x1":136.4,"y1":61.4,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"GNDM","x0":136.4,"y0":61.4,"x1":135.6,"y1":61.4,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"GNDM","x0":135.6,"y0":61.4,"x1":135.6,"y1":59.4,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GNDM","x0":110.9125,"y0":30.1125,"x1":111.0875,"y1":30.2875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GNDM","x0":114.5125,"y0":29.7125,"x1":114.6875,"y1":29.8875,"side":"front"}}
+{"tool":"add_track","args":{"net":"GNDM","x0":111,"y0":30.2,"x1":111,"y1":30.6,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"GNDM","x0":111,"y0":30.6,"x1":114.6,"y1":30.6,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"GNDM","x0":114.6,"y0":30.6,"x1":114.6,"y1":29.8,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GNDM","x0":143.1125,"y0":71.5125,"x1":143.2875,"y1":71.6875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GNDM","x0":141.5125,"y0":76.7125,"x1":141.6875,"y1":76.8875,"side":"front"}}
+{"tool":"add_track","args":{"net":"GNDM","x0":143.2,"y0":71.6,"x1":142.6,"y1":71.6,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"GNDM","x0":142.6,"y0":71.6,"x1":142.6,"y1":74.6,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"GNDM","x0":142.6,"y0":74.6,"x1":141.6,"y1":74.6,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"GNDM","x0":141.6,"y0":74.6,"x1":141.6,"y1":76.8,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GNDM","x0":123.7125,"y0":90.5125,"x1":123.8875,"y1":90.6875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GNDM","x0":122.3125,"y0":90.5125,"x1":122.4875,"y1":90.6875,"side":"front"}}
+{"tool":"add_track","args":{"net":"GNDM","x0":123.8,"y0":90.6,"x1":122.4,"y1":90.6,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GNDM","x0":138.5125,"y0":73.3125,"x1":138.6875,"y1":73.4875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GNDM","x0":134.7125,"y0":75.3125,"x1":134.8875,"y1":75.4875,"side":"front"}}
+{"tool":"add_track","args":{"net":"GNDM","x0":138.6,"y0":73.4,"x1":135.6,"y1":73.4,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"GNDM","x0":135.6,"y0":73.4,"x1":135.6,"y1":75,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"GNDM","x0":135.6,"y0":75,"x1":134.8,"y1":75,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"GNDM","x0":134.8,"y0":75,"x1":134.8,"y1":75.4,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GNDM","x0":127.3125,"y0":72.5125,"x1":127.4875,"y1":72.6875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GNDM","x0":127.3125,"y0":69.3125,"x1":127.4875,"y1":69.4875,"side":"front"}}
+{"tool":"add_track","args":{"net":"GNDM","x0":127.4,"y0":72.6,"x1":127.4,"y1":69.4,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GNDM","x0":121.7125,"y0":91.5125,"x1":121.8875,"y1":91.6875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GNDM","x0":45.5125,"y0":92.1125,"x1":45.6875,"y1":92.2875,"side":"front"}}
+{"tool":"add_track","args":{"net":"GNDM","x0":121.8,"y0":91.6,"x1":121.8,"y1":103.6,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"GNDM","x0":121.8,"y0":103.6,"x1":49,"y1":103.6,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"GNDM","x0":49,"y0":103.6,"x1":49,"y1":92.2,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"GNDM","x0":49,"y0":92.2,"x1":45.6,"y1":92.2,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GNDM","x0":116.3125,"y0":29.7125,"x1":116.4875,"y1":29.8875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GNDM","x0":121.9125,"y0":29.3125,"x1":122.0875,"y1":29.4875,"side":"front"}}
+{"tool":"add_track","args":{"net":"GNDM","x0":116.4,"y0":29.8,"x1":116.4,"y1":29.4,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"GNDM","x0":116.4,"y0":29.4,"x1":122,"y1":29.4,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GNDM","x0":142.9125,"y0":65.3125,"x1":143.0875,"y1":65.4875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GNDM","x0":147.9125,"y0":65.3125,"x1":148.0875,"y1":65.4875,"side":"front"}}
+{"tool":"add_track","args":{"net":"GNDM","x0":143,"y0":65.4,"x1":148,"y1":65.4,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GNDM","x0":140.5125,"y0":69.9125,"x1":140.6875,"y1":70.0875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GNDM","x0":142.5125,"y0":71.5125,"x1":142.6875,"y1":71.6875,"side":"front"}}
+{"tool":"add_track","args":{"net":"GNDM","x0":140.6,"y0":70,"x1":141,"y1":70,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"GNDM","x0":141,"y0":70,"x1":141,"y1":70.6,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"GNDM","x0":141,"y0":70.6,"x1":142.6,"y1":70.6,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"GNDM","x0":142.6,"y0":70.6,"x1":142.6,"y1":71.6,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GNDM","x0":117.3125,"y0":62.1125,"x1":117.4875,"y1":62.2875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GNDM","x0":118.9125,"y0":56.1125,"x1":119.0875,"y1":56.2875,"side":"front"}}
+{"tool":"add_track","args":{"net":"GNDM","x0":117.4,"y0":62.2,"x1":117.4,"y1":61.2,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"GNDM","x0":117.4,"y0":61.2,"x1":119,"y1":61.2,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"GNDM","x0":119,"y0":61.2,"x1":119,"y1":56.2,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GNDM","x0":120.5125,"y0":66.9125,"x1":120.6875,"y1":67.0875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GNDM","x0":122.7125,"y0":70.9125,"x1":122.8875,"y1":71.0875,"side":"front"}}
+{"tool":"add_track","args":{"net":"GNDM","x0":120.6,"y0":67,"x1":123.6,"y1":67,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"GNDM","x0":123.6,"y0":67,"x1":123.6,"y1":70.4,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"GNDM","x0":123.6,"y0":70.4,"x1":122.8,"y1":70.4,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"GNDM","x0":122.8,"y0":70.4,"x1":122.8,"y1":71,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GNDM","x0":102.9125,"y0":30.1125,"x1":103.0875,"y1":30.2875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GNDM","x0":99.9125,"y0":28.9125,"x1":100.0875,"y1":29.0875,"side":"front"}}
+{"tool":"add_track","args":{"net":"GNDM","x0":103,"y0":30.2,"x1":100,"y1":30.2,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"GNDM","x0":100,"y0":30.2,"x1":100,"y1":29,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GNDM","x0":108.1125,"y0":62.9125,"x1":108.2875,"y1":63.0875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GNDM","x0":103.5125,"y0":62.9125,"x1":103.6875,"y1":63.0875,"side":"front"}}
+{"tool":"add_track","args":{"net":"GNDM","x0":108.2,"y0":63,"x1":103.6,"y1":63,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GNDM","x0":147.3125,"y0":68.3125,"x1":147.4875,"y1":68.4875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GNDM","x0":145.7125,"y0":69.5125,"x1":145.8875,"y1":69.6875,"side":"front"}}
+{"tool":"add_track","args":{"net":"GNDM","x0":147.4,"y0":68.4,"x1":145.8,"y1":68.4,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"GNDM","x0":145.8,"y0":68.4,"x1":145.8,"y1":69.6,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GNDM","x0":127.7125,"y0":74.5125,"x1":127.8875,"y1":74.6875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GNDM","x0":134.1125,"y0":75.7125,"x1":134.2875,"y1":75.8875,"side":"front"}}
+{"tool":"add_track","args":{"net":"GNDM","x0":127.8,"y0":74.6,"x1":127.8,"y1":76.2,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"GNDM","x0":127.8,"y0":76.2,"x1":133.2,"y1":76.2,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"GNDM","x0":133.2,"y0":76.2,"x1":133.2,"y1":75.8,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"GNDM","x0":133.2,"y0":75.8,"x1":134.2,"y1":75.8,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GNDM","x0":127.7125,"y0":76.1125,"x1":127.8875,"y1":76.2875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GNDM","x0":124.3125,"y0":90.5125,"x1":124.4875,"y1":90.6875,"side":"front"}}
+{"tool":"add_track","args":{"net":"GNDM","x0":127.8,"y0":76.2,"x1":124.4,"y1":76.2,"width":0.25,"side":"front"}}
+{"tool":"add_via","args":{"net":"GNDM","x":124.4,"y":76.2,"size":0.6,"drill":0.3}}
+{"tool":"add_track","args":{"net":"GNDM","x0":124.4,"y0":76.2,"x1":124.4,"y1":88.6,"width":0.25,"side":"back"}}
+{"tool":"add_via","args":{"net":"GNDM","x":124.4,"y":88.6,"size":0.6,"drill":0.3}}
+{"tool":"add_track","args":{"net":"GNDM","x0":124.4,"y0":88.6,"x1":124.4,"y1":90.6,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GNDM","x0":127.3125,"y0":69.3125,"x1":127.4875,"y1":69.4875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GNDM","x0":127.9125,"y0":69.3125,"x1":128.0875,"y1":69.4875,"side":"front"}}
+{"tool":"add_track","args":{"net":"GNDM","x0":127.4,"y0":69.4,"x1":128,"y1":69.4,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GNDM","x0":123.5125,"y0":67.3125,"x1":123.6875,"y1":67.4875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GNDM","x0":124.7125,"y0":67.3125,"x1":124.8875,"y1":67.4875,"side":"front"}}
+{"tool":"add_track","args":{"net":"GNDM","x0":123.6,"y0":67.4,"x1":124.8,"y1":67.4,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GNDM","x0":143.7125,"y0":71.1125,"x1":143.8875,"y1":71.2875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GNDM","x0":145.1125,"y0":69.9125,"x1":145.2875,"y1":70.0875,"side":"front"}}
+{"tool":"add_track","args":{"net":"GNDM","x0":143.8,"y0":71.2,"x1":144,"y1":71.2,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"GNDM","x0":144,"y0":71.2,"x1":144,"y1":70,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"GNDM","x0":144,"y0":70,"x1":145.2,"y1":70,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GNDM","x0":116.7125,"y0":62.7125,"x1":116.8875,"y1":62.8875,"side":"back"}}
+{"tool":"add_plate","args":{"net":"GNDM","x0":109.7125,"y0":62.7125,"x1":109.8875,"y1":62.8875,"side":"front"}}
+{"tool":"add_track","args":{"net":"GNDM","x0":116.8,"y0":62.8,"x1":109.8,"y1":62.8,"width":0.25,"side":"back"}}
+{"tool":"add_via","args":{"net":"GNDM","x":109.8,"y":62.8,"size":0.6,"drill":0.3}}
+{"tool":"add_plate","args":{"net":"GNDM","x0":122.9125,"y0":33.7125,"x1":123.0875,"y1":33.8875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GNDM","x0":122.9125,"y0":41.7125,"x1":123.0875,"y1":41.8875,"side":"front"}}
+{"tool":"add_via","args":{"net":"GNDM","x":123,"y":33.8,"size":0.6,"drill":0.3}}
+{"tool":"add_track","args":{"net":"GNDM","x0":123,"y0":33.8,"x1":123,"y1":36.8,"width":0.25,"side":"back"}}
+{"tool":"add_via","args":{"net":"GNDM","x":123,"y":36.8,"size":0.6,"drill":0.3}}
+{"tool":"add_track","args":{"net":"GNDM","x0":123,"y0":36.8,"x1":123,"y1":41.8,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GNDM","x0":126.3125,"y0":54.1125,"x1":126.4875,"y1":54.2875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GNDM","x0":122.9125,"y0":43.3125,"x1":123.0875,"y1":43.4875,"side":"front"}}
+{"tool":"add_track","args":{"net":"GNDM","x0":126.4,"y0":54.2,"x1":128,"y1":54.2,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"GNDM","x0":128,"y0":54.2,"x1":128,"y1":51,"width":0.25,"side":"front"}}
+{"tool":"add_via","args":{"net":"GNDM","x":128,"y":51,"size":0.6,"drill":0.3}}
+{"tool":"add_track","args":{"net":"GNDM","x0":128,"y0":51,"x1":123,"y1":51,"width":0.25,"side":"back"}}
+{"tool":"add_track","args":{"net":"GNDM","x0":123,"y0":51,"x1":123,"y1":44.4,"width":0.25,"side":"back"}}
+{"tool":"add_via","args":{"net":"GNDM","x":123,"y":44.4,"size":0.6,"drill":0.3}}
+{"tool":"add_track","args":{"net":"GNDM","x0":123,"y0":44.4,"x1":123,"y1":43.4,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GNDM","x0":123.1125,"y0":33.3125,"x1":123.2875,"y1":33.4875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GNDM","x0":126.3125,"y0":29.1125,"x1":126.4875,"y1":29.2875,"side":"front"}}
+{"tool":"add_track","args":{"net":"GNDM","x0":123.2,"y0":33.4,"x1":127,"y1":33.4,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"GNDM","x0":127,"y0":33.4,"x1":127,"y1":31.4,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"GNDM","x0":127,"y0":31.4,"x1":126.4,"y1":31.4,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"GNDM","x0":126.4,"y0":31.4,"x1":126.4,"y1":29.2,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"M12","x0":140.1125,"y0":59.9125,"x1":140.2875,"y1":60.0875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"M12","x0":135.5125,"y0":56.7125,"x1":135.6875,"y1":56.8875,"side":"front"}}
+{"tool":"add_via","args":{"net":"M12","x":140.2,"y":60,"size":0.6,"drill":0.3}}
+{"tool":"add_track","args":{"net":"M12","x0":140.2,"y0":60,"x1":136.6,"y1":60,"width":0.25,"side":"back"}}
+{"tool":"add_track","args":{"net":"M12","x0":136.6,"y0":60,"x1":136.6,"y1":56.8,"width":0.25,"side":"back"}}
+{"tool":"add_via","args":{"net":"M12","x":136.6,"y":56.8,"size":0.6,"drill":0.3}}
+{"tool":"add_track","args":{"net":"M12","x0":136.6,"y0":56.8,"x1":135.6,"y1":56.8,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"M12","x0":140.1125,"y0":59.9125,"x1":140.2875,"y1":60.0875,"side":"back"}}
+{"tool":"add_plate","args":{"net":"M12","x0":140.1125,"y0":73.3125,"x1":140.2875,"y1":73.4875,"side":"front"}}
+{"tool":"add_track","args":{"net":"M12","x0":140.2,"y0":60,"x1":140.2,"y1":70.8,"width":0.25,"side":"back"}}
+{"tool":"add_via","args":{"net":"M12","x":140.2,"y":70.8,"size":0.6,"drill":0.3}}
+{"tool":"add_track","args":{"net":"M12","x0":140.2,"y0":70.8,"x1":140.2,"y1":73.4,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"M12","x0":123.7125,"y0":87.5125,"x1":123.8875,"y1":87.6875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"M12","x0":118.7125,"y0":89.9125,"x1":118.8875,"y1":90.0875,"side":"front"}}
+{"tool":"add_track","args":{"net":"M12","x0":123.8,"y0":87.6,"x1":118.8,"y1":87.6,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"M12","x0":118.8,"y0":87.6,"x1":118.8,"y1":90,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"M12","x0":118.1125,"y0":91.5125,"x1":118.2875,"y1":91.6875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"M12","x0":50.7125,"y0":92.1125,"x1":50.8875,"y1":92.2875,"side":"front"}}
+{"tool":"add_track","args":{"net":"M12","x0":118.2,"y0":91.6,"x1":118.2,"y1":103,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"M12","x0":118.2,"y0":103,"x1":61.2,"y1":103,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"M12","x0":61.2,"y0":103,"x1":61.2,"y1":92.2,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"M12","x0":61.2,"y0":92.2,"x1":50.8,"y1":92.2,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"M12","x0":125.3125,"y0":86.9125,"x1":125.4875,"y1":87.0875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"M12","x0":139.9125,"y0":73.9125,"x1":140.0875,"y1":74.0875,"side":"front"}}
+{"tool":"add_track","args":{"net":"M12","x0":125.4,"y0":87,"x1":139.2,"y1":87,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"M12","x0":139.2,"y0":87,"x1":139.2,"y1":74,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"M12","x0":139.2,"y0":74,"x1":140,"y1":74,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"M12","x0":108.1125,"y0":42.5125,"x1":108.2875,"y1":42.6875,"side":"back"}}
+{"tool":"add_plate","args":{"net":"M12","x0":108.1125,"y0":42.5125,"x1":108.2875,"y1":42.6875,"side":"front"}}
+{"tool":"add_via","args":{"net":"M12","x":108.2,"y":42.6,"size":0.6,"drill":0.3}}
+{"tool":"add_plate","args":{"net":"M12","x0":106.7125,"y0":51.1125,"x1":106.8875,"y1":51.2875,"side":"back"}}
+{"tool":"add_plate","args":{"net":"M12","x0":120.3125,"y0":43.3125,"x1":120.4875,"y1":43.4875,"side":"front"}}
+{"tool":"add_track","args":{"net":"M12","x0":106.8,"y0":51.2,"x1":120.4,"y1":51.2,"width":0.25,"side":"back"}}
+{"tool":"add_track","args":{"net":"M12","x0":120.4,"y0":51.2,"x1":120.4,"y1":44.4,"width":0.25,"side":"back"}}
+{"tool":"add_via","args":{"net":"M12","x":120.4,"y":44.4,"size":0.6,"drill":0.3}}
+{"tool":"add_track","args":{"net":"M12","x0":120.4,"y0":44.4,"x1":120.4,"y1":43.4,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"M12","x0":133.9125,"y0":56.7125,"x1":134.0875,"y1":56.8875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"M12","x0":120.3125,"y0":51.1125,"x1":120.4875,"y1":51.2875,"side":"back"}}
+{"tool":"add_via","args":{"net":"M12","x":134,"y":56.8,"size":0.6,"drill":0.3}}
+{"tool":"add_track","args":{"net":"M12","x0":134,"y0":56.8,"x1":134,"y1":51.8,"width":0.25,"side":"back"}}
+{"tool":"add_track","args":{"net":"M12","x0":134,"y0":51.8,"x1":120.4,"y1":51.8,"width":0.25,"side":"back"}}
+{"tool":"add_track","args":{"net":"M12","x0":120.4,"y0":51.8,"x1":120.4,"y1":51.2,"width":0.25,"side":"back"}}
+{"tool":"add_plate","args":{"net":"M12","x0":108.1125,"y0":51.1125,"x1":108.2875,"y1":51.2875,"side":"back"}}
+{"tool":"add_plate","args":{"net":"M12","x0":108.1125,"y0":42.5125,"x1":108.2875,"y1":42.6875,"side":"back"}}
+{"tool":"add_track","args":{"net":"M12","x0":108.2,"y0":51.2,"x1":108.2,"y1":42.6,"width":0.25,"side":"back"}}
+{"tool":"add_plate","args":{"net":"M12","x0":106.7125,"y0":51.1125,"x1":106.8875,"y1":51.2875,"side":"back"}}
+{"tool":"add_plate","args":{"net":"M12","x0":103.5125,"y0":60.5125,"x1":103.6875,"y1":60.6875,"side":"front"}}
+{"tool":"add_track","args":{"net":"M12","x0":106.8,"y0":51.2,"x1":106.8,"y1":60.6,"width":0.25,"side":"back"}}
+{"tool":"add_via","args":{"net":"M12","x":106.8,"y":60.6,"size":0.6,"drill":0.3}}
+{"tool":"add_track","args":{"net":"M12","x0":106.8,"y0":60.6,"x1":103.6,"y1":60.6,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"M33","x0":86.7125,"y0":57.3125,"x1":86.8875,"y1":57.4875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"M33","x0":86.7125,"y0":61.1125,"x1":86.8875,"y1":61.2875,"side":"front"}}
+{"tool":"add_track","args":{"net":"M33","x0":86.8,"y0":57.4,"x1":86.2,"y1":57.4,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"M33","x0":86.2,"y0":57.4,"x1":86.2,"y1":60.8,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"M33","x0":86.2,"y0":60.8,"x1":86.8,"y1":60.8,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"M33","x0":86.8,"y0":60.8,"x1":86.8,"y1":61.2,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"M33","x0":107.1125,"y0":31.7125,"x1":107.2875,"y1":31.8875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"M33","x0":105.7125,"y0":31.7125,"x1":105.8875,"y1":31.8875,"side":"front"}}
+{"tool":"add_track","args":{"net":"M33","x0":107.2,"y0":31.8,"x1":105.8,"y1":31.8,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"M33","x0":122.7125,"y0":50.9125,"x1":122.8875,"y1":51.0875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"M33","x0":116.5125,"y0":50.9125,"x1":116.6875,"y1":51.0875,"side":"front"}}
+{"tool":"add_track","args":{"net":"M33","x0":122.8,"y0":51,"x1":122.8,"y1":50.4,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"M33","x0":122.8,"y0":50.4,"x1":116.6,"y1":50.4,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"M33","x0":116.6,"y0":50.4,"x1":116.6,"y1":51,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"M33","x0":105.3125,"y0":31.9125,"x1":105.4875,"y1":32.0875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"M33","x0":103.3125,"y0":31.9125,"x1":103.4875,"y1":32.0875,"side":"front"}}
+{"tool":"add_track","args":{"net":"M33","x0":105.4,"y0":32,"x1":103.4,"y1":32,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"M33","x0":107.7125,"y0":31.7125,"x1":107.8875,"y1":31.8875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"M33","x0":109.1125,"y0":31.9125,"x1":109.2875,"y1":32.0875,"side":"front"}}
+{"tool":"add_track","args":{"net":"M33","x0":107.8,"y0":31.8,"x1":107.8,"y1":32,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"M33","x0":107.8,"y0":32,"x1":109.2,"y1":32,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"M33","x0":135.5125,"y0":62.7125,"x1":135.6875,"y1":62.8875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"M33","x0":136.5125,"y0":64.5125,"x1":136.6875,"y1":64.6875,"side":"front"}}
+{"tool":"add_track","args":{"net":"M33","x0":135.6,"y0":62.8,"x1":135.6,"y1":64.6,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"M33","x0":135.6,"y0":64.6,"x1":136.6,"y1":64.6,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"M33","x0":109.5125,"y0":31.9125,"x1":109.6875,"y1":32.0875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"M33","x0":115.7125,"y0":31.5125,"x1":115.8875,"y1":31.6875,"side":"front"}}
+{"tool":"add_track","args":{"net":"M33","x0":109.6,"y0":32,"x1":115.8,"y1":32,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"M33","x0":115.8,"y0":32,"x1":115.8,"y1":31.6,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"M33","x0":102.9125,"y0":31.9125,"x1":103.0875,"y1":32.0875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"M33","x0":103.1125,"y0":35.1125,"x1":103.2875,"y1":35.2875,"side":"front"}}
+{"tool":"add_track","args":{"net":"M33","x0":103,"y0":32,"x1":98.2,"y1":32,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"M33","x0":98.2,"y0":32,"x1":98.2,"y1":35.2,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"M33","x0":98.2,"y0":35.2,"x1":103.2,"y1":35.2,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"M33","x0":116.5125,"y0":50.3125,"x1":116.6875,"y1":50.4875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"M33","x0":112.3125,"y0":54.5125,"x1":112.4875,"y1":54.6875,"side":"front"}}
+{"tool":"add_track","args":{"net":"M33","x0":116.6,"y0":50.4,"x1":112.4,"y1":50.4,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"M33","x0":112.4,"y0":50.4,"x1":112.4,"y1":54.6,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"M33","x0":137.3125,"y0":64.7125,"x1":137.4875,"y1":64.8875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"M33","x0":139.9125,"y0":64.9125,"x1":140.0875,"y1":65.0875,"side":"front"}}
+{"tool":"add_track","args":{"net":"M33","x0":137.4,"y0":64.8,"x1":138,"y1":64.8,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"M33","x0":138,"y0":64.8,"x1":138,"y1":65,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"M33","x0":138,"y0":65,"x1":140,"y1":65,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"M33","x0":86.1125,"y0":57.3125,"x1":86.2875,"y1":57.4875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"M33","x0":86.7125,"y0":54.9125,"x1":86.8875,"y1":55.0875,"side":"front"}}
+{"tool":"add_track","args":{"net":"M33","x0":86.2,"y0":57.4,"x1":86.2,"y1":55.4,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"M33","x0":86.2,"y0":55.4,"x1":86.8,"y1":55.4,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"M33","x0":86.8,"y0":55.4,"x1":86.8,"y1":55,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"M33","x0":124.9125,"y0":62.1125,"x1":125.0875,"y1":62.2875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"M33","x0":124.9125,"y0":59.3125,"x1":125.0875,"y1":59.4875,"side":"front"}}
+{"tool":"add_track","args":{"net":"M33","x0":125,"y0":62.2,"x1":125,"y1":59.4,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"M33","x0":116.3125,"y0":31.1125,"x1":116.4875,"y1":31.2875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"M33","x0":124.5125,"y0":31.9125,"x1":124.6875,"y1":32.0875,"side":"front"}}
+{"tool":"add_track","args":{"net":"M33","x0":116.4,"y0":31.2,"x1":117,"y1":31.2,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"M33","x0":117,"y0":31.2,"x1":117,"y1":30,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"M33","x0":117,"y0":30,"x1":124.6,"y1":30,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"M33","x0":124.6,"y0":30,"x1":124.6,"y1":32,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"M33","x0":88.3125,"y0":61.1125,"x1":88.4875,"y1":61.2875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"M33","x0":101.9125,"y0":65.1125,"x1":102.0875,"y1":65.2875,"side":"front"}}
+{"tool":"add_track","args":{"net":"M33","x0":88.4,"y0":61.2,"x1":89.8,"y1":61.2,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"M33","x0":89.8,"y0":61.2,"x1":89.8,"y1":64.8,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"M33","x0":89.8,"y0":64.8,"x1":102,"y1":64.8,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"M33","x0":102,"y0":64.8,"x1":102,"y1":65.2,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"M33","x0":124.9125,"y0":59.1125,"x1":125.0875,"y1":59.2875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"M33","x0":124.9125,"y0":52.9125,"x1":125.0875,"y1":53.0875,"side":"front"}}
+{"tool":"add_via","args":{"net":"M33","x":125,"y":59.2,"size":0.6,"drill":0.3}}
+{"tool":"add_track","args":{"net":"M33","x0":125,"y0":59.2,"x1":125,"y1":53.4,"width":0.25,"side":"back"}}
+{"tool":"add_via","args":{"net":"M33","x":125,"y":53.4,"size":0.6,"drill":0.3}}
+{"tool":"add_track","args":{"net":"M33","x0":125,"y0":53.4,"x1":125,"y1":53,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"M33","x0":112.3125,"y0":50.3125,"x1":112.4875,"y1":50.4875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"M33","x0":112.3125,"y0":31.9125,"x1":112.4875,"y1":32.0875,"side":"front"}}
+{"tool":"add_via","args":{"net":"M33","x":112.4,"y":50.4,"size":0.6,"drill":0.3}}
+{"tool":"add_track","args":{"net":"M33","x0":112.4,"y0":50.4,"x1":112.4,"y1":32,"width":0.25,"side":"back"}}
+{"tool":"add_via","args":{"net":"M33","x":112.4,"y":32,"size":0.6,"drill":0.3}}
+{"tool":"add_plate","args":{"net":"M33","x0":124.9125,"y0":62.7125,"x1":125.0875,"y1":62.8875,"side":"back"}}
+{"tool":"add_plate","args":{"net":"M33","x0":135.5125,"y0":63.5125,"x1":135.6875,"y1":63.6875,"side":"front"}}
+{"tool":"add_track","args":{"net":"M33","x0":125,"y0":62.8,"x1":130.4,"y1":62.8,"width":0.25,"side":"back"}}
+{"tool":"add_track","args":{"net":"M33","x0":130.4,"y0":62.8,"x1":130.4,"y1":63.6,"width":0.25,"side":"back"}}
+{"tool":"add_track","args":{"net":"M33","x0":130.4,"y0":63.6,"x1":134.6,"y1":63.6,"width":0.25,"side":"back"}}
+{"tool":"add_via","args":{"net":"M33","x":134.6,"y":63.6,"size":0.6,"drill":0.3}}
+{"tool":"add_track","args":{"net":"M33","x0":134.6,"y0":63.6,"x1":135.6,"y1":63.6,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"M33","x0":124.9125,"y0":62.7125,"x1":125.0875,"y1":62.8875,"side":"back"}}
+{"tool":"add_plate","args":{"net":"M33","x0":124.9125,"y0":63.5125,"x1":125.0875,"y1":63.6875,"side":"back"}}
+{"tool":"add_track","args":{"net":"M33","x0":125,"y0":62.8,"x1":125,"y1":63.6,"width":0.25,"side":"back"}}
+{"tool":"add_plate","args":{"net":"M33","x0":124.9125,"y0":53.3125,"x1":125.0875,"y1":53.4875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"M33","x0":122.9125,"y0":52.5125,"x1":123.0875,"y1":52.6875,"side":"front"}}
+{"tool":"add_track","args":{"net":"M33","x0":125,"y0":53.4,"x1":123,"y1":53.4,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"M33","x0":123,"y0":53.4,"x1":123,"y1":52.6,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"M33","x0":131.3125,"y0":63.5125,"x1":131.4875,"y1":63.6875,"side":"back"}}
+{"tool":"add_plate","args":{"net":"M33","x0":129.7125,"y0":70.5125,"x1":129.8875,"y1":70.6875,"side":"front"}}
+{"tool":"add_track","args":{"net":"M33","x0":131.4,"y0":63.6,"x1":131.4,"y1":68.2,"width":0.25,"side":"back"}}
+{"tool":"add_via","args":{"net":"M33","x":131.4,"y":68.2,"size":0.6,"drill":0.3}}
+{"tool":"add_track","args":{"net":"M33","x0":131.4,"y0":68.2,"x1":129.8,"y1":68.2,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"M33","x0":129.8,"y0":68.2,"x1":129.8,"y1":70.6,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"M33","x0":124.9125,"y0":63.5125,"x1":125.0875,"y1":63.6875,"side":"back"}}
+{"tool":"add_plate","args":{"net":"M33","x0":103.5125,"y0":65.1125,"x1":103.6875,"y1":65.2875,"side":"front"}}
+{"tool":"add_track","args":{"net":"M33","x0":125,"y0":63.6,"x1":125,"y1":63.8,"width":0.25,"side":"back"}}
+{"tool":"add_track","args":{"net":"M33","x0":125,"y0":63.8,"x1":107,"y1":63.8,"width":0.25,"side":"back"}}
+{"tool":"add_track","args":{"net":"M33","x0":107,"y0":63.8,"x1":107,"y1":65.2,"width":0.25,"side":"back"}}
+{"tool":"add_via","args":{"net":"M33","x":107,"y":65.2,"size":0.6,"drill":0.3}}
+{"tool":"add_track","args":{"net":"M33","x0":107,"y0":65.2,"x1":103.6,"y1":65.2,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"IN1","x0":88.3125,"y0":63.7125,"x1":88.4875,"y1":63.8875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"IN1","x0":134.7125,"y0":61.9125,"x1":134.8875,"y1":62.0875,"side":"front"}}
+{"tool":"add_track","args":{"net":"IN1","x0":88.4,"y0":63.8,"x1":88.4,"y1":67,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"IN1","x0":88.4,"y0":67,"x1":104.2,"y1":67,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"IN1","x0":104.2,"y0":67,"x1":104.2,"y1":66.8,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"IN1","x0":104.2,"y0":66.8,"x1":104.4,"y1":66.8,"width":0.25,"side":"front"}}
+{"tool":"add_via","args":{"net":"IN1","x":104.4,"y":66.8,"size":0.6,"drill":0.3}}
+{"tool":"add_track","args":{"net":"IN1","x0":104.4,"y0":66.8,"x1":104.4,"y1":70.8,"width":0.25,"side":"back"}}
+{"tool":"add_track","args":{"net":"IN1","x0":104.4,"y0":70.8,"x1":133,"y1":70.8,"width":0.25,"side":"back"}}
+{"tool":"add_track","args":{"net":"IN1","x0":133,"y0":70.8,"x1":133,"y1":67.6,"width":0.25,"side":"back"}}
+{"tool":"add_track","args":{"net":"IN1","x0":133,"y0":67.6,"x1":135.4,"y1":67.6,"width":0.25,"side":"back"}}
+{"tool":"add_track","args":{"net":"IN1","x0":135.4,"y0":67.6,"x1":135.4,"y1":62.8,"width":0.25,"side":"back"}}
+{"tool":"add_track","args":{"net":"IN1","x0":135.4,"y0":62.8,"x1":134.8,"y1":62.8,"width":0.25,"side":"back"}}
+{"tool":"add_track","args":{"net":"IN1","x0":134.8,"y0":62.8,"x1":134.8,"y1":61.4,"width":0.25,"side":"back"}}
+{"tool":"add_via","args":{"net":"IN1","x":134.8,"y":61.4,"size":0.6,"drill":0.3}}
+{"tool":"add_track","args":{"net":"IN1","x0":134.8,"y0":61.4,"x1":134.8,"y1":62,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"IN2","x0":86.7125,"y0":62.5125,"x1":86.8875,"y1":62.6875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"IN2","x0":133.7125,"y0":62.7125,"x1":133.8875,"y1":62.8875,"side":"front"}}
+{"tool":"add_track","args":{"net":"IN2","x0":86.8,"y0":62.6,"x1":86.2,"y1":62.6,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"IN2","x0":86.2,"y0":62.6,"x1":86.2,"y1":67.6,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"IN2","x0":86.2,"y0":67.6,"x1":107.6,"y1":67.6,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"IN2","x0":107.6,"y0":67.6,"x1":107.6,"y1":66,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"IN2","x0":107.6,"y0":66,"x1":107.8,"y1":66,"width":0.25,"side":"front"}}
+{"tool":"add_via","args":{"net":"IN2","x":107.8,"y":66,"size":0.6,"drill":0.3}}
+{"tool":"add_track","args":{"net":"IN2","x0":107.8,"y0":66,"x1":107.8,"y1":65.4,"width":0.25,"side":"back"}}
+{"tool":"add_track","args":{"net":"IN2","x0":107.8,"y0":65.4,"x1":129.6,"y1":65.4,"width":0.25,"side":"back"}}
+{"tool":"add_via","args":{"net":"IN2","x":129.6,"y":65.4,"size":0.6,"drill":0.3}}
+{"tool":"add_track","args":{"net":"IN2","x0":129.6,"y0":65.4,"x1":133.8,"y1":65.4,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"IN2","x0":133.8,"y0":65.4,"x1":133.8,"y1":62.8,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"AH","x0":113.9125,"y0":51.9125,"x1":114.0875,"y1":52.0875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"AH","x0":132.1125,"y0":61.9125,"x1":132.2875,"y1":62.0875,"side":"front"}}
+{"tool":"add_via","args":{"net":"AH","x":114,"y":52,"size":0.6,"drill":0.3}}
+{"tool":"add_track","args":{"net":"AH","x0":114,"y0":52,"x1":111.6,"y1":52,"width":0.25,"side":"back"}}
+{"tool":"add_via","args":{"net":"AH","x":111.6,"y":52,"size":0.6,"drill":0.3}}
+{"tool":"add_track","args":{"net":"AH","x0":111.6,"y0":52,"x1":111.6,"y1":49.6,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"AH","x0":111.6,"y0":49.6,"x1":128.8,"y1":49.6,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"AH","x0":128.8,"y0":49.6,"x1":128.8,"y1":56,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"AH","x0":128.8,"y0":56,"x1":132.2,"y1":56,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"AH","x0":132.2,"y0":56,"x1":132.2,"y1":62,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"AL","x0":115.3125,"y0":52.5125,"x1":115.4875,"y1":52.6875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"AL","x0":131.3125,"y0":61.9125,"x1":131.4875,"y1":62.0875,"side":"front"}}
+{"tool":"add_track","args":{"net":"AL","x0":115.4,"y0":52.6,"x1":115.4,"y1":60,"width":0.25,"side":"front"}}
+{"tool":"add_via","args":{"net":"AL","x":115.4,"y":60,"size":0.6,"drill":0.3}}
+{"tool":"add_track","args":{"net":"AL","x0":115.4,"y0":60,"x1":131.4,"y1":60,"width":0.25,"side":"back"}}
+{"tool":"add_via","args":{"net":"AL","x":131.4,"y":60,"size":0.6,"drill":0.3}}
+{"tool":"add_track","args":{"net":"AL","x0":131.4,"y0":60,"x1":131.4,"y1":62,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"BH","x0":126.3125,"y0":50.5125,"x1":126.4875,"y1":50.6875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"BH","x0":127.9125,"y0":63.7125,"x1":128.0875,"y1":63.8875,"side":"front"}}
+{"tool":"add_track","args":{"net":"BH","x0":126.4,"y0":50.6,"x1":127,"y1":50.6,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"BH","x0":127,"y0":50.6,"x1":127,"y1":53.4,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"BH","x0":127,"y0":53.4,"x1":127.2,"y1":53.4,"width":0.25,"side":"front"}}
+{"tool":"add_via","args":{"net":"BH","x":127.2,"y":53.4,"size":0.6,"drill":0.3}}
+{"tool":"add_track","args":{"net":"BH","x0":127.2,"y0":53.4,"x1":127.2,"y1":55.2,"width":0.25,"side":"back"}}
+{"tool":"add_via","args":{"net":"BH","x":127.2,"y":55.2,"size":0.6,"drill":0.3}}
+{"tool":"add_track","args":{"net":"BH","x0":127.2,"y0":55.2,"x1":127.2,"y1":63.8,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"BH","x0":127.2,"y0":63.8,"x1":128,"y1":63.8,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"BL","x0":124.7125,"y0":51.7125,"x1":124.8875,"y1":51.8875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"BL","x0":127.9125,"y0":64.5125,"x1":128.0875,"y1":64.6875,"side":"front"}}
+{"tool":"add_track","args":{"net":"BL","x0":124.8,"y0":51.8,"x1":124,"y1":51.8,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"BL","x0":124,"y0":51.8,"x1":124,"y1":52.6,"width":0.25,"side":"front"}}
+{"tool":"add_via","args":{"net":"BL","x":124,"y":52.6,"size":0.6,"drill":0.3}}
+{"tool":"add_track","args":{"net":"BL","x0":124,"y0":52.6,"x1":124,"y1":53,"width":0.25,"side":"back"}}
+{"tool":"add_track","args":{"net":"BL","x0":124,"y0":53,"x1":123.4,"y1":53,"width":0.25,"side":"back"}}
+{"tool":"add_track","args":{"net":"BL","x0":123.4,"y0":53,"x1":123.4,"y1":58,"width":0.25,"side":"back"}}
+{"tool":"add_via","args":{"net":"BL","x":123.4,"y":58,"size":0.6,"drill":0.3}}
+{"tool":"add_track","args":{"net":"BL","x0":123.4,"y0":58,"x1":123.4,"y1":64.6,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"BL","x0":123.4,"y0":64.6,"x1":128,"y1":64.6,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"DIS","x0":126.1125,"y0":55.5125,"x1":126.2875,"y1":55.6875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"DIS","x0":132.9125,"y0":61.9125,"x1":133.0875,"y1":62.0875,"side":"front"}}
+{"tool":"add_via","args":{"net":"DIS","x":126.2,"y":55.6,"size":0.6,"drill":0.3}}
+{"tool":"add_track","args":{"net":"DIS","x0":126.2,"y0":55.6,"x1":126.2,"y1":56.6,"width":0.25,"side":"back"}}
+{"tool":"add_track","args":{"net":"DIS","x0":126.2,"y0":56.6,"x1":133,"y1":56.6,"width":0.25,"side":"back"}}
+{"tool":"add_via","args":{"net":"DIS","x":133,"y":56.6,"size":0.6,"drill":0.3}}
+{"tool":"add_track","args":{"net":"DIS","x0":133,"y0":56.6,"x1":133,"y1":62,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"DIS","x0":118.9125,"y0":52.5125,"x1":119.0875,"y1":52.6875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"DIS","x0":113.7125,"y0":54.5125,"x1":113.8875,"y1":54.6875,"side":"front"}}
+{"tool":"add_track","args":{"net":"DIS","x0":119,"y0":52.6,"x1":119,"y1":53.4,"width":0.25,"side":"front"}}
+{"tool":"add_via","args":{"net":"DIS","x":119,"y":53.4,"size":0.6,"drill":0.3}}
+{"tool":"add_track","args":{"net":"DIS","x0":119,"y0":53.4,"x1":114.6,"y1":53.4,"width":0.25,"side":"back"}}
+{"tool":"add_track","args":{"net":"DIS","x0":114.6,"y0":53.4,"x1":114.6,"y1":54.6,"width":0.25,"side":"back"}}
+{"tool":"add_via","args":{"net":"DIS","x":114.6,"y":54.6,"size":0.6,"drill":0.3}}
+{"tool":"add_track","args":{"net":"DIS","x0":114.6,"y0":54.6,"x1":113.8,"y1":54.6,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"DIS","x0":114.5125,"y0":54.5125,"x1":114.6875,"y1":54.6875,"side":"back"}}
+{"tool":"add_plate","args":{"net":"DIS","x0":88.3125,"y0":58.7125,"x1":88.4875,"y1":58.8875,"side":"front"}}
+{"tool":"add_track","args":{"net":"DIS","x0":114.6,"y0":54.6,"x1":112.4,"y1":54.6,"width":0.25,"side":"back"}}
+{"tool":"add_track","args":{"net":"DIS","x0":112.4,"y0":54.6,"x1":112.4,"y1":59.8,"width":0.25,"side":"back"}}
+{"tool":"add_track","args":{"net":"DIS","x0":112.4,"y0":59.8,"x1":109.8,"y1":59.8,"width":0.25,"side":"back"}}
+{"tool":"add_via","args":{"net":"DIS","x":109.8,"y":59.8,"size":0.6,"drill":0.3}}
+{"tool":"add_track","args":{"net":"DIS","x0":109.8,"y0":59.8,"x1":109.8,"y1":59.6,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"DIS","x0":109.8,"y0":59.6,"x1":102,"y1":59.6,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"DIS","x0":102,"y0":59.6,"x1":102,"y1":58.8,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"DIS","x0":102,"y0":58.8,"x1":88.4,"y1":58.8,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"DIS","x0":118.9125,"y0":53.3125,"x1":119.0875,"y1":53.4875,"side":"back"}}
+{"tool":"add_plate","args":{"net":"DIS","x0":124.7125,"y0":55.5125,"x1":124.8875,"y1":55.6875,"side":"front"}}
+{"tool":"add_track","args":{"net":"DIS","x0":119,"y0":53.4,"x1":119,"y1":55.6,"width":0.25,"side":"back"}}
+{"tool":"add_track","args":{"net":"DIS","x0":119,"y0":55.6,"x1":122,"y1":55.6,"width":0.25,"side":"back"}}
+{"tool":"add_via","args":{"net":"DIS","x":122,"y":55.6,"size":0.6,"drill":0.3}}
+{"tool":"add_track","args":{"net":"DIS","x0":122,"y0":55.6,"x1":124.8,"y1":55.6,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"DTA","x0":120.3125,"y0":54.3125,"x1":120.4875,"y1":54.4875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"DTA","x0":120.3125,"y0":52.5125,"x1":120.4875,"y1":52.6875,"side":"front"}}
+{"tool":"add_track","args":{"net":"DTA","x0":120.4,"y0":54.4,"x1":120.4,"y1":52.6,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"DTB","x0":122.9125,"y0":56.7125,"x1":123.0875,"y1":56.8875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"DTB","x0":124.7125,"y0":56.7125,"x1":124.8875,"y1":56.8875,"side":"front"}}
+{"tool":"add_track","args":{"net":"DTB","x0":123,"y0":56.8,"x1":124.8,"y1":56.8,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"OAL","x0":121.7125,"y0":39.9125,"x1":121.8875,"y1":40.0875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"OAL","x0":121.7125,"y0":41.7125,"x1":121.8875,"y1":41.8875,"side":"front"}}
+{"tool":"add_track","args":{"net":"OAL","x0":121.8,"y0":40,"x1":121.8,"y1":41.8,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"OBL","x0":144.9125,"y0":59.3125,"x1":145.0875,"y1":59.4875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"OBL","x0":135.5125,"y0":58.1125,"x1":135.6875,"y1":58.2875,"side":"front"}}
+{"tool":"add_track","args":{"net":"OBL","x0":145,"y0":59.4,"x1":145,"y1":62,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"OBL","x0":145,"y0":62,"x1":137,"y1":62,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"OBL","x0":137,"y0":62,"x1":137,"y1":58.2,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"OBL","x0":137,"y0":58.2,"x1":135.6,"y1":58.2,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GAL","x0":122.1125,"y0":31.5125,"x1":122.2875,"y1":31.6875,"side":"back"}}
+{"tool":"add_plate","args":{"net":"GAL","x0":132.1125,"y0":30.5125,"x1":132.2875,"y1":30.6875,"side":"front"}}
+{"tool":"add_track","args":{"net":"GAL","x0":122.2,"y0":31.6,"x1":132.2,"y1":31.6,"width":0.25,"side":"back"}}
+{"tool":"add_via","args":{"net":"GAL","x":132.2,"y":31.6,"size":0.6,"drill":0.3}}
+{"tool":"add_track","args":{"net":"GAL","x0":132.2,"y0":31.6,"x1":132.2,"y1":30.6,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GAL","x0":122.1125,"y0":31.5125,"x1":122.2875,"y1":31.6875,"side":"back"}}
+{"tool":"add_plate","args":{"net":"GAL","x0":121.9125,"y0":37.5125,"x1":122.0875,"y1":37.6875,"side":"front"}}
+{"tool":"add_track","args":{"net":"GAL","x0":122.2,"y0":31.6,"x1":122,"y1":31.6,"width":0.25,"side":"back"}}
+{"tool":"add_track","args":{"net":"GAL","x0":122,"y0":31.6,"x1":122,"y1":36.8,"width":0.25,"side":"back"}}
+{"tool":"add_via","args":{"net":"GAL","x":122,"y":36.8,"size":0.6,"drill":0.3}}
+{"tool":"add_track","args":{"net":"GAL","x0":122,"y0":36.8,"x1":122,"y1":37.6,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GAL","x0":122.5125,"y0":31.5125,"x1":122.6875,"y1":31.6875,"side":"back"}}
+{"tool":"add_plate","args":{"net":"GAL","x0":122.5125,"y0":30.9125,"x1":122.6875,"y1":31.0875,"side":"front"}}
+{"tool":"add_via","args":{"net":"GAL","x":122.6,"y":31.6,"size":0.6,"drill":0.3}}
+{"tool":"add_track","args":{"net":"GAL","x0":122.6,"y0":31.6,"x1":122.6,"y1":31,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GBL","x0":147.5125,"y0":58.9125,"x1":147.6875,"y1":59.0875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GBL","x0":148.7125,"y0":58.9125,"x1":148.8875,"y1":59.0875,"side":"front"}}
+{"tool":"add_track","args":{"net":"GBL","x0":147.6,"y0":59,"x1":148.8,"y1":59,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GBL","x0":152.7125,"y0":38.9125,"x1":152.8875,"y1":39.0875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GBL","x0":149.1125,"y0":58.9125,"x1":149.2875,"y1":59.0875,"side":"front"}}
+{"tool":"add_via","args":{"net":"GBL","x":152.8,"y":39,"size":0.6,"drill":0.3}}
+{"tool":"add_track","args":{"net":"GBL","x0":152.8,"y0":39,"x1":160.4,"y1":39,"width":0.25,"side":"back"}}
+{"tool":"add_track","args":{"net":"GBL","x0":160.4,"y0":39,"x1":160.4,"y1":59.6,"width":0.25,"side":"back"}}
+{"tool":"add_track","args":{"net":"GBL","x0":160.4,"y0":59.6,"x1":150,"y1":59.6,"width":0.25,"side":"back"}}
+{"tool":"add_track","args":{"net":"GBL","x0":150,"y0":59.6,"x1":150,"y1":59,"width":0.25,"side":"back"}}
+{"tool":"add_via","args":{"net":"GBL","x":150,"y":59,"size":0.6,"drill":0.3}}
+{"tool":"add_track","args":{"net":"GBL","x0":150,"y0":59,"x1":149.2,"y1":59,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"VL","x0":145.7125,"y0":72.5125,"x1":145.8875,"y1":72.6875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"VL","x0":145.7125,"y0":71.3125,"x1":145.8875,"y1":71.4875,"side":"front"}}
+{"tool":"add_track","args":{"net":"VL","x0":145.8,"y0":72.6,"x1":145.8,"y1":71.4,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"VL","x0":143.7125,"y0":72.9125,"x1":143.8875,"y1":73.0875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"VL","x0":145.3125,"y0":72.9125,"x1":145.4875,"y1":73.0875,"side":"front"}}
+{"tool":"add_track","args":{"net":"VL","x0":143.8,"y0":73,"x1":145.4,"y1":73,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"VL","x0":143.3125,"y0":72.9125,"x1":143.4875,"y1":73.0875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"VL","x0":133.1125,"y0":71.3125,"x1":133.2875,"y1":71.4875,"side":"front"}}
+{"tool":"add_via","args":{"net":"VL","x":143.4,"y":73,"size":0.6,"drill":0.3}}
+{"tool":"add_track","args":{"net":"VL","x0":143.4,"y0":73,"x1":143.4,"y1":75,"width":0.25,"side":"back"}}
+{"tool":"add_track","args":{"net":"VL","x0":143.4,"y0":75,"x1":136.4,"y1":75,"width":0.25,"side":"back"}}
+{"tool":"add_track","args":{"net":"VL","x0":136.4,"y0":75,"x1":136.4,"y1":73.2,"width":0.25,"side":"back"}}
+{"tool":"add_track","args":{"net":"VL","x0":136.4,"y0":73.2,"x1":133.2,"y1":73.2,"width":0.25,"side":"back"}}
+{"tool":"add_via","args":{"net":"VL","x":133.2,"y":73.2,"size":0.6,"drill":0.3}}
+{"tool":"add_track","args":{"net":"VL","x0":133.2,"y0":73.2,"x1":133.2,"y1":71.4,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"VN","x0":141.7125,"y0":69.5125,"x1":141.8875,"y1":69.6875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"VN","x0":137.3125,"y0":69.3125,"x1":137.4875,"y1":69.4875,"side":"front"}}
+{"tool":"add_track","args":{"net":"VN","x0":141.8,"y0":69.6,"x1":141.8,"y1":69,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"VN","x0":141.8,"y0":69,"x1":139.4,"y1":69,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"VN","x0":139.4,"y0":69,"x1":139.4,"y1":69.4,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"VN","x0":139.4,"y0":69.4,"x1":137.4,"y1":69.4,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"VN","x0":147.9125,"y0":69.9125,"x1":148.0875,"y1":70.0875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"VN","x0":149.1125,"y0":69.9125,"x1":149.2875,"y1":70.0875,"side":"front"}}
+{"tool":"add_track","args":{"net":"VN","x0":148,"y0":70,"x1":149.2,"y1":70,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"VN","x0":147.3125,"y0":69.7125,"x1":147.4875,"y1":69.8875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"VN","x0":142.1125,"y0":69.7125,"x1":142.2875,"y1":69.8875,"side":"front"}}
+{"tool":"add_via","args":{"net":"VN","x":147.4,"y":69.8,"size":0.6,"drill":0.3}}
+{"tool":"add_track","args":{"net":"VN","x0":147.4,"y0":69.8,"x1":143.2,"y1":69.8,"width":0.25,"side":"back"}}
+{"tool":"add_via","args":{"net":"VN","x":143.2,"y":69.8,"size":0.6,"drill":0.3}}
+{"tool":"add_track","args":{"net":"VN","x0":143.2,"y0":69.8,"x1":142.2,"y1":69.8,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"VK","x0":122.3125,"y0":68.1125,"x1":122.4875,"y1":68.2875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"VK","x0":122.3125,"y0":69.3125,"x1":122.4875,"y1":69.4875,"side":"front"}}
+{"tool":"add_track","args":{"net":"VK","x0":122.4,"y0":68.2,"x1":122.4,"y1":69.4,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"VK","x0":122.3125,"y0":69.7125,"x1":122.4875,"y1":69.8875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"VK","x0":120.7125,"y0":69.7125,"x1":120.8875,"y1":69.8875,"side":"front"}}
+{"tool":"add_track","args":{"net":"VK","x0":122.4,"y0":69.8,"x1":120.8,"y1":69.8,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"VK","x0":122.3125,"y0":67.7125,"x1":122.4875,"y1":67.8875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"VK","x0":136.5125,"y0":67.7125,"x1":136.6875,"y1":67.8875,"side":"front"}}
+{"tool":"add_via","args":{"net":"VK","x":122.4,"y":67.8,"size":0.6,"drill":0.3}}
+{"tool":"add_track","args":{"net":"VK","x0":122.4,"y0":67.8,"x1":122.4,"y1":67.4,"width":0.25,"side":"back"}}
+{"tool":"add_track","args":{"net":"VK","x0":122.4,"y0":67.4,"x1":129.6,"y1":67.4,"width":0.25,"side":"back"}}
+{"tool":"add_via","args":{"net":"VK","x":129.6,"y":67.4,"size":0.6,"drill":0.3}}
+{"tool":"add_track","args":{"net":"VK","x0":129.6,"y0":67.4,"x1":135.8,"y1":67.4,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"VK","x0":135.8,"y0":67.4,"x1":135.8,"y1":67.8,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"VK","x0":135.8,"y0":67.8,"x1":136.6,"y1":67.8,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"VP","x0":114.1125,"y0":27.3125,"x1":114.2875,"y1":27.4875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"VP","x0":111.9125,"y0":27.3125,"x1":112.0875,"y1":27.4875,"side":"front"}}
+{"tool":"add_track","args":{"net":"VP","x0":114.2,"y0":27.4,"x1":112,"y1":27.4,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"VP","x0":112.5125,"y0":29.1125,"x1":112.6875,"y1":29.2875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"VP","x0":112.5125,"y0":27.3125,"x1":112.6875,"y1":27.4875,"side":"front"}}
+{"tool":"add_track","args":{"net":"VP","x0":112.6,"y0":29.2,"x1":112.6,"y1":27.4,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"VP","x0":112.5125,"y0":29.7125,"x1":112.6875,"y1":29.8875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"VP","x0":136.5125,"y0":68.7125,"x1":136.6875,"y1":68.8875,"side":"front"}}
+{"tool":"add_via","args":{"net":"VP","x":112.6,"y":29.8,"size":0.6,"drill":0.3}}
+{"tool":"add_track","args":{"net":"VP","x0":112.6,"y0":29.8,"x1":106,"y1":29.8,"width":0.25,"side":"back"}}
+{"tool":"add_track","args":{"net":"VP","x0":106,"y0":29.8,"x1":106,"y1":66.8,"width":0.25,"side":"back"}}
+{"tool":"add_track","args":{"net":"VP","x0":106,"y0":66.8,"x1":108.8,"y1":66.8,"width":0.25,"side":"back"}}
+{"tool":"add_track","args":{"net":"VP","x0":108.8,"y0":66.8,"x1":108.8,"y1":66.6,"width":0.25,"side":"back"}}
+{"tool":"add_track","args":{"net":"VP","x0":108.8,"y0":66.6,"x1":130.6,"y1":66.6,"width":0.25,"side":"back"}}
+{"tool":"add_track","args":{"net":"VP","x0":130.6,"y0":66.6,"x1":130.6,"y1":69.2,"width":0.25,"side":"back"}}
+{"tool":"add_via","args":{"net":"VP","x":130.6,"y":69.2,"size":0.6,"drill":0.3}}
+{"tool":"add_track","args":{"net":"VP","x0":130.6,"y0":69.2,"x1":134.6,"y1":69.2,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"VP","x0":134.6,"y0":69.2,"x1":134.6,"y1":69,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"VP","x0":134.6,"y0":69,"x1":136,"y1":69,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"VP","x0":136,"y0":69,"x1":136,"y1":68.8,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"VP","x0":136,"y0":68.8,"x1":136.6,"y1":68.8,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"VI","x0":134.1125,"y0":73.9125,"x1":134.2875,"y1":74.0875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"VI","x0":133.9125,"y0":71.3125,"x1":134.0875,"y1":71.4875,"side":"front"}}
+{"tool":"add_track","args":{"net":"VI","x0":134.2,"y0":74,"x1":134,"y1":74,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"VI","x0":134,"y0":74,"x1":134,"y1":71.4,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"VI","x0":133.9125,"y0":70.5125,"x1":134.0875,"y1":70.6875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"VI","x0":134.7125,"y0":37.7125,"x1":134.8875,"y1":37.8875,"side":"front"}}
+{"tool":"add_track","args":{"net":"VI","x0":134,"y0":70.6,"x1":134,"y1":70,"width":0.25,"side":"front"}}
+{"tool":"add_via","args":{"net":"VI","x":134,"y":70,"size":0.6,"drill":0.3}}
+{"tool":"add_track","args":{"net":"VI","x0":134,"y0":70,"x1":136,"y1":70,"width":0.25,"side":"back"}}
+{"tool":"add_track","args":{"net":"VI","x0":136,"y0":70,"x1":136,"y1":60.2,"width":0.25,"side":"back"}}
+{"tool":"add_track","args":{"net":"VI","x0":136,"y0":60.2,"x1":135.6,"y1":60.2,"width":0.25,"side":"back"}}
+{"tool":"add_track","args":{"net":"VI","x0":135.6,"y0":60.2,"x1":135.6,"y1":48,"width":0.25,"side":"back"}}
+{"tool":"add_track","args":{"net":"VI","x0":135.6,"y0":48,"x1":136.6,"y1":48,"width":0.25,"side":"back"}}
+{"tool":"add_track","args":{"net":"VI","x0":136.6,"y0":48,"x1":136.6,"y1":44.4,"width":0.25,"side":"back"}}
+{"tool":"add_track","args":{"net":"VI","x0":136.6,"y0":44.4,"x1":137.2,"y1":44.4,"width":0.25,"side":"back"}}
+{"tool":"add_via","args":{"net":"VI","x":137.2,"y":44.4,"size":0.6,"drill":0.3}}
+{"tool":"add_track","args":{"net":"VI","x0":137.2,"y0":44.4,"x1":137.2,"y1":37,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"VI","x0":137.2,"y0":37,"x1":134.8,"y1":37,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"VI","x0":134.8,"y0":37,"x1":134.8,"y1":37.8,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"TH","x0":140.5125,"y0":66.9125,"x1":140.6875,"y1":67.0875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"TH","x0":141.7125,"y0":66.9125,"x1":141.8875,"y1":67.0875,"side":"front"}}
+{"tool":"add_track","args":{"net":"TH","x0":140.6,"y0":67,"x1":141.8,"y1":67,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"TH","x0":139.9125,"y0":66.9125,"x1":140.0875,"y1":67.0875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"TH","x0":139.9125,"y0":67.9125,"x1":140.0875,"y1":68.0875,"side":"front"}}
+{"tool":"add_track","args":{"net":"TH","x0":140,"y0":67,"x1":140,"y1":68,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"TH","x0":139.9125,"y0":67.1125,"x1":140.0875,"y1":67.2875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"TH","x0":137.3125,"y0":67.1125,"x1":137.4875,"y1":67.2875,"side":"front"}}
+{"tool":"add_track","args":{"net":"TH","x0":140,"y0":67.2,"x1":137.4,"y1":67.2,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"AUX","x0":99.9125,"y0":23.9125,"x1":100.0875,"y1":24.0875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"AUX","x0":102.9125,"y0":23.9125,"x1":103.0875,"y1":24.0875,"side":"front"}}
+{"tool":"add_track","args":{"net":"AUX","x0":100,"y0":24,"x1":103,"y1":24,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"PK","x0":108.9125,"y0":26.9125,"x1":109.0875,"y1":27.0875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"PK","x0":110.1125,"y0":26.9125,"x1":110.2875,"y1":27.0875,"side":"front"}}
+{"tool":"add_track","args":{"net":"PK","x0":109,"y0":27,"x1":110.2,"y1":27,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"PK","x0":108.9125,"y0":24.3125,"x1":109.0875,"y1":24.4875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"PK","x0":108.9125,"y0":26.7125,"x1":109.0875,"y1":26.8875,"side":"front"}}
+{"tool":"add_track","args":{"net":"PK","x0":109,"y0":24.4,"x1":109,"y1":26.8,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"OSC1","x0":132.5125,"y0":78.1125,"x1":132.6875,"y1":78.2875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"OSC1","x0":133.7125,"y0":78.1125,"x1":133.8875,"y1":78.2875,"side":"front"}}
+{"tool":"add_track","args":{"net":"OSC1","x0":132.6,"y0":78.2,"x1":133.8,"y1":78.2,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"OSC1","x0":130.5125,"y0":77.5125,"x1":130.6875,"y1":77.6875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"OSC1","x0":130.5125,"y0":71.3125,"x1":130.6875,"y1":71.4875,"side":"front"}}
+{"tool":"add_via","args":{"net":"OSC1","x":130.6,"y":77.6,"size":0.6,"drill":0.3}}
+{"tool":"add_track","args":{"net":"OSC1","x0":130.6,"y0":77.6,"x1":130.6,"y1":73.2,"width":0.25,"side":"back"}}
+{"tool":"add_via","args":{"net":"OSC1","x":130.6,"y":73.2,"size":0.6,"drill":0.3}}
+{"tool":"add_track","args":{"net":"OSC1","x0":130.6,"y0":73.2,"x1":130.6,"y1":71.4,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"OSC2","x0":131.3125,"y0":73.9125,"x1":131.4875,"y1":74.0875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"OSC2","x0":131.3125,"y0":71.3125,"x1":131.4875,"y1":71.4875,"side":"front"}}
+{"tool":"add_track","args":{"net":"OSC2","x0":131.4,"y0":74,"x1":131.4,"y1":71.4,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"OSC2","x0":130.5125,"y0":74.5125,"x1":130.6875,"y1":74.6875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"OSC2","x0":129.3125,"y0":74.5125,"x1":129.4875,"y1":74.6875,"side":"front"}}
+{"tool":"add_track","args":{"net":"OSC2","x0":130.6,"y0":74.6,"x1":129.4,"y1":74.6,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"NRST","x0":125.3125,"y0":70.7125,"x1":125.4875,"y1":70.8875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"NRST","x0":132.1125,"y0":70.5125,"x1":132.2875,"y1":70.6875,"side":"front"}}
+{"tool":"add_track","args":{"net":"NRST","x0":125.4,"y0":70.8,"x1":125.4,"y1":70,"width":0.25,"side":"front"}}
+{"tool":"add_via","args":{"net":"NRST","x":125.4,"y":70,"size":0.6,"drill":0.3}}
+{"tool":"add_track","args":{"net":"NRST","x0":125.4,"y0":70,"x1":132.2,"y1":70,"width":0.25,"side":"back"}}
+{"tool":"add_via","args":{"net":"NRST","x":132.2,"y":70,"size":0.6,"drill":0.3}}
+{"tool":"add_track","args":{"net":"NRST","x0":132.2,"y0":70,"x1":132.2,"y1":70.6,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"BOOT","x0":125.3125,"y0":68.7125,"x1":125.4875,"y1":68.8875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"BOOT","x0":127.9125,"y0":68.7125,"x1":128.0875,"y1":68.8875,"side":"front"}}
+{"tool":"add_track","args":{"net":"BOOT","x0":125.4,"y0":68.8,"x1":128,"y1":68.8,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"SWDIO","x0":122.5125,"y0":62.7125,"x1":122.6875,"y1":62.8875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"SWDIO","x0":130.5125,"y0":62.7125,"x1":130.6875,"y1":62.8875,"side":"front"}}
+{"tool":"add_track","args":{"net":"SWDIO","x0":122.6,"y0":62.8,"x1":122.6,"y1":64.6,"width":0.25,"side":"front"}}
+{"tool":"add_via","args":{"net":"SWDIO","x":122.6,"y":64.6,"size":0.6,"drill":0.3}}
+{"tool":"add_track","args":{"net":"SWDIO","x0":122.6,"y0":64.6,"x1":130.6,"y1":64.6,"width":0.25,"side":"back"}}
+{"tool":"add_via","args":{"net":"SWDIO","x":130.6,"y":64.6,"size":0.6,"drill":0.3}}
+{"tool":"add_track","args":{"net":"SWDIO","x0":130.6,"y0":64.6,"x1":130.6,"y1":62.8,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"SWCLK","x0":119.9125,"y0":62.1125,"x1":120.0875,"y1":62.2875,"side":"back"}}
+{"tool":"add_plate","args":{"net":"SWCLK","x0":129.7125,"y0":61.9125,"x1":129.8875,"y1":62.0875,"side":"front"}}
+{"tool":"add_track","args":{"net":"SWCLK","x0":120,"y0":62.2,"x1":120,"y1":61.2,"width":0.25,"side":"back"}}
+{"tool":"add_track","args":{"net":"SWCLK","x0":120,"y0":61.2,"x1":126,"y1":61.2,"width":0.25,"side":"back"}}
+{"tool":"add_track","args":{"net":"SWCLK","x0":126,"y0":61.2,"x1":126,"y1":62,"width":0.25,"side":"back"}}
+{"tool":"add_track","args":{"net":"SWCLK","x0":126,"y0":62,"x1":128.2,"y1":62,"width":0.25,"side":"back"}}
+{"tool":"add_via","args":{"net":"SWCLK","x":128.2,"y":62,"size":0.6,"drill":0.3}}
+{"tool":"add_track","args":{"net":"SWCLK","x0":128.2,"y0":62,"x1":129.8,"y1":62,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"LED","x0":137.3125,"y0":66.3125,"x1":137.4875,"y1":66.4875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"LED","x0":136.7125,"y0":74.1125,"x1":136.8875,"y1":74.2875,"side":"front"}}
+{"tool":"add_track","args":{"net":"LED","x0":137.4,"y0":66.4,"x1":138,"y1":66.4,"width":0.25,"side":"front"}}
+{"tool":"add_via","args":{"net":"LED","x":138,"y":66.4,"size":0.6,"drill":0.3}}
+{"tool":"add_track","args":{"net":"LED","x0":138,"y0":66.4,"x1":137.2,"y1":66.4,"width":0.25,"side":"back"}}
+{"tool":"add_track","args":{"net":"LED","x0":137.2,"y0":66.4,"x1":137.2,"y1":74.2,"width":0.25,"side":"back"}}
+{"tool":"add_via","args":{"net":"LED","x":137.2,"y":74.2,"size":0.6,"drill":0.3}}
+{"tool":"add_track","args":{"net":"LED","x0":137.2,"y0":74.2,"x1":136.8,"y1":74.2,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"LEDA","x0":137.9125,"y0":75.7125,"x1":138.0875,"y1":75.8875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"LEDA","x0":136.7125,"y0":75.7125,"x1":136.8875,"y1":75.8875,"side":"front"}}
+{"tool":"add_track","args":{"net":"LEDA","x0":138,"y0":75.8,"x1":136.8,"y1":75.8,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"KA","x0":116.5125,"y0":37.1125,"x1":116.6875,"y1":37.2875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"KA","x0":116.5125,"y0":41.7125,"x1":116.6875,"y1":41.8875,"side":"front"}}
+{"tool":"add_track","args":{"net":"KA","x0":116.6,"y0":37.2,"x1":116.6,"y1":41.8,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"KA","x0":131.7125,"y0":42.3125,"x1":131.8875,"y1":42.4875,"side":"back"}}
+{"tool":"add_plate","args":{"net":"KA","x0":131.7125,"y0":42.9125,"x1":131.8875,"y1":43.0875,"side":"front"}}
+{"tool":"add_track","args":{"net":"KA","x0":131.8,"y0":42.4,"x1":131.8,"y1":42.8,"width":0.25,"side":"back"}}
+{"tool":"add_via","args":{"net":"KA","x":131.8,"y":42.8,"size":0.6,"drill":0.3}}
+{"tool":"add_track","args":{"net":"KA","x0":131.8,"y0":42.8,"x1":131.8,"y1":43,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"KA","x0":143.5125,"y0":35.5125,"x1":143.6875,"y1":35.6875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"KA","x0":131.7125,"y0":42.3125,"x1":131.8875,"y1":42.4875,"side":"back"}}
+{"tool":"add_via","args":{"net":"KA","x":143.6,"y":35.6,"size":0.6,"drill":0.3}}
+{"tool":"add_track","args":{"net":"KA","x0":143.6,"y0":35.6,"x1":131.8,"y1":35.6,"width":0.25,"side":"back"}}
+{"tool":"add_track","args":{"net":"KA","x0":131.8,"y0":35.6,"x1":131.8,"y1":42.4,"width":0.25,"side":"back"}}
+{"tool":"add_plate","args":{"net":"KA","x0":135.7125,"y0":35.5125,"x1":135.8875,"y1":35.6875,"side":"back"}}
+{"tool":"add_plate","args":{"net":"KA","x0":116.9125,"y0":35.5125,"x1":117.0875,"y1":35.6875,"side":"front"}}
+{"tool":"add_track","args":{"net":"KA","x0":135.8,"y0":35.6,"x1":135.8,"y1":28,"width":0.25,"side":"back"}}
+{"tool":"add_track","args":{"net":"KA","x0":135.8,"y0":28,"x1":121.6,"y1":28,"width":0.25,"side":"back"}}
+{"tool":"add_track","args":{"net":"KA","x0":121.6,"y0":28,"x1":121.6,"y1":28.2,"width":0.25,"side":"back"}}
+{"tool":"add_track","args":{"net":"KA","x0":121.6,"y0":28.2,"x1":118.6,"y1":28.2,"width":0.25,"side":"back"}}
+{"tool":"add_track","args":{"net":"KA","x0":118.6,"y0":28.2,"x1":118.6,"y1":35.6,"width":0.25,"side":"back"}}
+{"tool":"add_track","args":{"net":"KA","x0":118.6,"y0":35.6,"x1":117.4,"y1":35.6,"width":0.25,"side":"back"}}
+{"tool":"add_via","args":{"net":"KA","x":117.4,"y":35.6,"size":0.6,"drill":0.3}}
+{"tool":"add_track","args":{"net":"KA","x0":117.4,"y0":35.6,"x1":117,"y1":35.6,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"VA","x0":113.3125,"y0":37.1125,"x1":113.4875,"y1":37.2875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"VA","x0":113.9125,"y0":41.7125,"x1":114.0875,"y1":41.8875,"side":"front"}}
+{"tool":"add_track","args":{"net":"VA","x0":113.4,"y0":37.2,"x1":113.4,"y1":41.8,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"VA","x0":113.4,"y0":41.8,"x1":114,"y1":41.8,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"VA","x0":112.7125,"y0":37.1125,"x1":112.8875,"y1":37.2875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"VA","x0":109.3125,"y0":37.5125,"x1":109.4875,"y1":37.6875,"side":"front"}}
+{"tool":"add_track","args":{"net":"VA","x0":112.8,"y0":37.2,"x1":112.8,"y1":37.6,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"VA","x0":112.8,"y0":37.6,"x1":109.4,"y1":37.6,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"OAH","x0":127.5125,"y0":41.7125,"x1":127.6875,"y1":41.8875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"OAH","x0":115.3125,"y0":43.3125,"x1":115.4875,"y1":43.4875,"side":"front"}}
+{"tool":"add_track","args":{"net":"OAH","x0":127.6,"y0":41.8,"x1":127.6,"y1":40.8,"width":0.25,"side":"front"}}
+{"tool":"add_via","args":{"net":"OAH","x":127.6,"y":40.8,"size":0.6,"drill":0.3}}
+{"tool":"add_track","args":{"net":"OAH","x0":127.6,"y0":40.8,"x1":116.8,"y1":40.8,"width":0.25,"side":"back"}}
+{"tool":"add_track","args":{"net":"OAH","x0":116.8,"y0":40.8,"x1":116.8,"y1":44.2,"width":0.25,"side":"back"}}
+{"tool":"add_via","args":{"net":"OAH","x":116.8,"y":44.2,"size":0.6,"drill":0.3}}
+{"tool":"add_track","args":{"net":"OAH","x0":116.8,"y0":44.2,"x1":115.8,"y1":44.2,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"OAH","x0":115.8,"y0":44.2,"x1":115.8,"y1":43.4,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"OAH","x0":115.8,"y0":43.4,"x1":115.4,"y1":43.4,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GAH","x0":129.9125,"y0":41.7125,"x1":130.0875,"y1":41.8875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GAH","x0":131.3125,"y0":41.7125,"x1":131.4875,"y1":41.8875,"side":"front"}}
+{"tool":"add_track","args":{"net":"GAH","x0":130,"y0":41.8,"x1":131.4,"y1":41.8,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GAH","x0":143.5125,"y0":38.9125,"x1":143.6875,"y1":39.0875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GAH","x0":131.7125,"y0":41.7125,"x1":131.8875,"y1":41.8875,"side":"front"}}
+{"tool":"add_via","args":{"net":"GAH","x":143.6,"y":39,"size":0.6,"drill":0.3}}
+{"tool":"add_track","args":{"net":"GAH","x0":143.6,"y0":39,"x1":134.4,"y1":39,"width":0.25,"side":"back"}}
+{"tool":"add_track","args":{"net":"GAH","x0":134.4,"y0":39,"x1":134.4,"y1":41.8,"width":0.25,"side":"back"}}
+{"tool":"add_track","args":{"net":"GAH","x0":134.4,"y0":41.8,"x1":133.2,"y1":41.8,"width":0.25,"side":"back"}}
+{"tool":"add_via","args":{"net":"GAH","x":133.2,"y":41.8,"size":0.6,"drill":0.3}}
+{"tool":"add_track","args":{"net":"GAH","x0":133.2,"y0":41.8,"x1":131.8,"y1":41.8,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"KB","x0":140.5125,"y0":53.3125,"x1":140.6875,"y1":53.4875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"KB","x0":135.5125,"y0":52.9125,"x1":135.6875,"y1":53.0875,"side":"front"}}
+{"tool":"add_track","args":{"net":"KB","x0":140.6,"y0":53.4,"x1":140.6,"y1":53,"width":0.25,"side":"front"}}
+{"tool":"add_track","args":{"net":"KB","x0":140.6,"y0":53,"x1":135.6,"y1":53,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"KB","x0":156.9125,"y0":53.1125,"x1":157.0875,"y1":53.2875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"KB","x0":156.9125,"y0":51.9125,"x1":157.0875,"y1":52.0875,"side":"front"}}
+{"tool":"add_track","args":{"net":"KB","x0":157,"y0":53.2,"x1":157,"y1":52,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"KB","x0":156.7125,"y0":53.1125,"x1":156.8875,"y1":53.2875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"KB","x0":140.9125,"y0":53.3125,"x1":141.0875,"y1":53.4875,"side":"front"}}
+{"tool":"add_track","args":{"net":"KB","x0":156.8,"y0":53.2,"x1":156.8,"y1":53,"width":0.25,"side":"front"}}
+{"tool":"add_via","args":{"net":"KB","x":156.8,"y":53,"size":0.6,"drill":0.3}}
+{"tool":"add_track","args":{"net":"KB","x0":156.8,"y0":53,"x1":142.4,"y1":53,"width":0.25,"side":"back"}}
+{"tool":"add_track","args":{"net":"KB","x0":142.4,"y0":53,"x1":142.4,"y1":53.4,"width":0.25,"side":"back"}}
+{"tool":"add_track","args":{"net":"KB","x0":142.4,"y0":53.4,"x1":141.2,"y1":53.4,"width":0.25,"side":"back"}}
+{"tool":"add_via","args":{"net":"KB","x":141.2,"y":53.4,"size":0.6,"drill":0.3}}
+{"tool":"add_track","args":{"net":"KB","x0":141.2,"y0":53.4,"x1":141,"y1":53.4,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"VB","x0":140.1125,"y0":55.1125,"x1":140.2875,"y1":55.2875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"VB","x0":135.5125,"y0":50.5125,"x1":135.6875,"y1":50.6875,"side":"front"}}
+{"tool":"add_via","args":{"net":"VB","x":140.2,"y":55.2,"size":0.6,"drill":0.3}}
+{"tool":"add_track","args":{"net":"VB","x0":140.2,"y0":55.2,"x1":140.2,"y1":50.6,"width":0.25,"side":"back"}}
+{"tool":"add_track","args":{"net":"VB","x0":140.2,"y0":50.6,"x1":139.2,"y1":50.6,"width":0.25,"side":"back"}}
+{"tool":"add_via","args":{"net":"VB","x":139.2,"y":50.6,"size":0.6,"drill":0.3}}
+{"tool":"add_track","args":{"net":"VB","x0":139.2,"y0":50.6,"x1":135.6,"y1":50.6,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"VB","x0":140.1125,"y0":55.1125,"x1":140.2875,"y1":55.2875,"side":"back"}}
+{"tool":"add_plate","args":{"net":"VB","x0":156.7125,"y0":56.7125,"x1":156.8875,"y1":56.8875,"side":"front"}}
+{"tool":"add_track","args":{"net":"VB","x0":140.2,"y0":55.2,"x1":156.8,"y1":55.2,"width":0.25,"side":"back"}}
+{"tool":"add_via","args":{"net":"VB","x":156.8,"y":55.2,"size":0.6,"drill":0.3}}
+{"tool":"add_track","args":{"net":"VB","x0":156.8,"y0":55.2,"x1":156.8,"y1":56.8,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"OBH","x0":139.9125,"y0":51.7125,"x1":140.0875,"y1":51.8875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"OBH","x0":135.5125,"y0":51.7125,"x1":135.6875,"y1":51.8875,"side":"front"}}
+{"tool":"add_track","args":{"net":"OBH","x0":140,"y0":51.8,"x1":135.6,"y1":51.8,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GBH","x0":142.3125,"y0":52.1125,"x1":142.4875,"y1":52.2875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GBH","x0":142.3125,"y0":53.3125,"x1":142.4875,"y1":53.4875,"side":"front"}}
+{"tool":"add_track","args":{"net":"GBH","x0":142.4,"y0":52.2,"x1":142.4,"y1":53.4,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GBH","x0":153.5125,"y0":54.5125,"x1":153.6875,"y1":54.6875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GBH","x0":142.3125,"y0":53.7125,"x1":142.4875,"y1":53.8875,"side":"front"}}
+{"tool":"add_track","args":{"net":"GBH","x0":153.6,"y0":54.6,"x1":153.6,"y1":53.8,"width":0.25,"side":"front"}}
+{"tool":"add_via","args":{"net":"GBH","x":153.6,"y":53.8,"size":0.6,"drill":0.3}}
+{"tool":"add_track","args":{"net":"GBH","x0":153.6,"y0":53.8,"x1":143.2,"y1":53.8,"width":0.25,"side":"back"}}
+{"tool":"add_via","args":{"net":"GBH","x":143.2,"y":53.8,"size":0.6,"drill":0.3}}
+{"tool":"add_track","args":{"net":"GBH","x0":143.2,"y0":53.8,"x1":142.4,"y1":53.8,"width":0.25,"side":"front"}}
+{"tool":"add_plate","args":{"net":"SW1","x0":56.275,"y0":16,"x1":69.175,"y1":32.8,"side":"front"}}
+{"tool":"add_plate","args":{"net":"SW2","x0":55.075,"y0":72.2,"x1":65.975,"y1":86,"side":"front"}}
+{"tool":"add_plate","args":{"net":"SW2","x0":54.575,"y0":72.2,"x1":67.475,"y1":79.6,"side":"front"}}
+{"tool":"add_plate","args":{"net":"LINK","x0":103.4,"y0":51.025,"x1":109.5,"y1":57.875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"LINK","x0":103.4,"y0":51.025,"x1":109.7,"y1":57.875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"LINK","x0":95.4,"y0":51.025,"x1":109.5,"y1":56.95,"side":"front"}}
+{"tool":"add_plate","args":{"net":"LINK","x0":103.4,"y0":52.95,"x1":110,"y1":57.875,"side":"front"}}
+{"tool":"add_plate","args":{"net":"LINK","x0":108.525,"y0":79.9,"x1":116.375,"y1":101,"side":"front"}}
+{"tool":"add_plate","args":{"net":"LINK","x0":108.525,"y0":79.9,"x1":116.45,"y1":101,"side":"front"}}
+{"tool":"add_plate","args":{"net":"CL1","x0":53.1,"y0":34.45,"x1":66.4,"y1":44.65,"side":"front"}}
+{"tool":"add_plate","args":{"net":"CL1","x0":53.1,"y0":34.45,"x1":66.5,"y1":44.65,"side":"front"}}
+{"tool":"add_plate","args":{"net":"CL1","x0":53.1,"y0":34.3,"x1":66.4,"y1":44.65,"side":"front"}}
+{"tool":"add_plate","args":{"net":"CL2","x0":51.15,"y0":60.9,"x1":61.85,"y1":70.7,"side":"front"}}
+{"tool":"add_plate","args":{"net":"CL2","x0":51.15,"y0":60.9,"x1":62,"y1":70.7,"side":"front"}}
+{"tool":"add_plate","args":{"net":"LINK","x0":139,"y0":41.125,"x1":145.6,"y1":48.475,"side":"front"}}
+{"tool":"add_plate","args":{"net":"LINK","x0":139,"y0":40.625,"x1":142.8,"y1":48.475,"side":"front"}}
+{"tool":"add_plate","args":{"net":"LINK","x0":140.3,"y0":41.125,"x1":145.6,"y1":48.975,"side":"front"}}
+{"tool":"add_plate","args":{"net":"LINK","x0":139,"y0":41.125,"x1":145.6,"y1":48.55,"side":"front"}}
+{"tool":"add_plate","args":{"net":"LINK","x0":139,"y0":41.05,"x1":145.6,"y1":48.475,"side":"front"}}
+{"tool":"add_plate","args":{"net":"AC1","x0":135.425,"y0":27.6,"x1":142.775,"y1":35.2,"side":"front"}}
+{"tool":"add_plate","args":{"net":"AC1","x0":135.425,"y0":27.6,"x1":142.85,"y1":35.2,"side":"front"}}
+{"tool":"add_plate","args":{"net":"AC1","x0":138.35,"y0":27.6,"x1":142.775,"y1":35.7,"side":"front"}}
+{"tool":"add_plate","args":{"net":"AC1","x0":135.425,"y0":27.6,"x1":145.775,"y1":34.4,"side":"front"}}
+{"tool":"add_plate","args":{"net":"LINK","x0":145.125,"y0":49.5,"x1":151.475,"y1":56.1,"side":"front"}}
+{"tool":"add_plate","args":{"net":"LINK","x0":145.125,"y0":49.5,"x1":151.55,"y1":56.1,"side":"front"}}
+{"tool":"add_plate","args":{"net":"LINK","x0":145.05,"y0":49.5,"x1":151.475,"y1":56.1,"side":"front"}}
+{"tool":"add_plate","args":{"net":"LINK","x0":145.125,"y0":49.5,"x1":151.475,"y1":56.3,"side":"front"}}
+{"tool":"add_plate","args":{"net":"LINK","x0":145.125,"y0":49.3,"x1":151.475,"y1":56.1,"side":"front"}}
+{"tool":"add_plate","args":{"net":"AC2","x0":147.3,"y0":41.225,"x1":160.9,"y1":47.575,"side":"front"}}
+{"tool":"add_plate","args":{"net":"AC2","x0":147.3,"y0":40.725,"x1":152.1,"y1":47.575,"side":"front"}}
+{"tool":"add_plate","args":{"net":"AC2","x0":147.3,"y0":41.15,"x1":160.9,"y1":47.575,"side":"front"}}
+{"tool":"add_via","args":{"net":"GNDP","x":35.5,"y":72.3,"size":0.6,"drill":0.3}}
+{"tool":"add_plate","args":{"net":"GNDP","x0":34.56,"y0":63.31,"x1":36.44,"y1":74.79,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GNDP","x0":34.56,"y0":63.31,"x1":36.5,"y1":74.79,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GNDP","x0":34.5,"y0":63.31,"x1":36.44,"y1":74.79,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GNDP","x0":34.56,"y0":63.31,"x1":36.44,"y1":74.8,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GNDP","x0":32.56,"y0":63.31,"x1":37.44,"y1":81.29,"side":"back"}}
+{"tool":"add_plate","args":{"net":"GNDP","x0":32.5,"y0":63.31,"x1":37.44,"y1":81.29,"side":"back"}}
+{"tool":"add_plate","args":{"net":"GNDM","x0":107.55,"y0":60.6,"x1":110.05,"y1":65.4,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GNDM","x0":107.05,"y0":61.1,"x1":110.05,"y1":64.5,"side":"front"}}
+{"tool":"add_plate","args":{"net":"GNDM","x0":107.55,"y0":60.5,"x1":110.05,"y1":65.4,"side":"front"}}

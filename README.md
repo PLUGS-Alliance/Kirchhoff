@@ -20,6 +20,7 @@ On this branch the same checks carry a whole device: one file says everything ab
 | `layout/` | The search for places and for ways of the copper. The proved crate judges what it finds | Tested |
 | `twin/` | The rooms | Tested |
 | `devices/` | The micro-inverter, with a source for each figure | |
+| `results/` | What the rooms gave for it: the verdicts, the board and the factory files. Don't order it | |
 | `example/` | A switched 120 V, 15 A outlet, drawn as an agent would | Tested |
 | `tests/` | What the server has to refuse and has to accept, whether KiCad agrees, and whether Rattle refuses planted bugs | Tests |
 | `rules.json` | Where each number in the rules comes from | |
