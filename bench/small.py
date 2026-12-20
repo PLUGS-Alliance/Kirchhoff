@@ -43,6 +43,7 @@ def small(circuit, finding, room):
     # 1. Each ground of a chip leads to the return of its side, or to the switched net that its driver stands on.
     ties = [row for row in resistors if ohms(row[0]) <= TIES]
     feet = {circuit.ends(ref)[1] for ref in circuit.of('fet-high', 'fet-low')}
+    swinging = feet - {'PGND', 'BRET', 'HRET', 'GNDM', 'GNDP'}
     returns = set()
     for net in {'PGND', 'HRET', 'BRET'} | feet:
         returns |= walk(circuit, net, ties)
@@ -72,7 +73,7 @@ def small(circuit, finding, room):
     for ref in chips:
         pins = circuit.pins(ref)
         for high, foot in (('VDDA', 'VSSA'), ('VDDB', 'VSSB')):
-            if pins.get(high) and pins.get(foot) in feet - returns | {net for net in feet if net not in ('PGND', 'BRET', 'HRET')}:
+            if pins.get(high) and pins.get(foot) in swinging:
                 holds = sum(farads(c) for c, a, b in caps if {a, b} == {pins[high], pins[foot]})
                 takes = GATE['fet-high'] + 1.5e-3 / 120       # the gate, and 1.5 mA of the driver for a half-cycle
                 add([f'part:{ref}', f'net:{pins[high]}'], f'what the supply of its {high} loses in a half-cycle', takes / holds if holds else 99.0, 1.5, 'V')
@@ -95,7 +96,7 @@ def small(circuit, finding, room):
         add(on, 'what the current amplifier gives at the most current that the program allows', reads, supply, 'V')
         add(on, 'the same, as a share of its range', reads / supply * 100, 25.0, '%', 'at least')
         peak = si(device['rating']['voltage']) * math.sqrt(2)
-        for name, pin, volts, middle in (('line', 'PA0', peak * 1.25, True), ('neutral', 'PA4', peak * 1.25, True), ('link', 'PA6', peak * 1.25, False), ('panel', 'PA5', si(device['panel']['open_voltage']) * si(device['stage']['secondary']) / si(device['stage']['secondary']), False)):
+        for name, pin, volts, middle in (('line', 'PA0', peak * 1.25, True), ('neutral', 'PA4', peak * 1.25, True), ('link', 'PA6', peak * 1.25, False), ('panel', 'PA5', si(device['panel']['open_voltage']), False)):
             net = pins.get(pin)
             below = [ohms(ref) for ref, a, b in resistors if {a, b} == {net, 'GNDM'}]
             above = [ohms(ref) for ref, a, b in resistors if {a, b} == {net, 'M33'}]

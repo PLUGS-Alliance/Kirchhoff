@@ -132,7 +132,7 @@ def judge(device, out, twin, workers=8, tell=print, drawn=False):
     for got in found:
         tell(f'{got["room"]:10} {got["verdict"]:8} {got["says"]}')
         [tell(f'    {" ".join(f["on"])}: {f["what"]}: {f["value"]:g} {f["unit"]}, {f["sense"]} {f["limit"]:g}') for f in got['findings'] if not f['holds']]
-    found += rooms.judge(device, out / 'decks', workers=workers, tell=tell)['rooms']
+    found += rooms.judge(device, out / 'decks', only=rooms.ROOMS + rooms.MORE if drawn else rooms.ROOMS, workers=workers, tell=tell)['rooms']
     got = trip(device, out, twin)
     tell(f'trip       {got["verdict"]:8} {got["says"]}')
     found.append(got)

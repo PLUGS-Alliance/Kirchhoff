@@ -12,6 +12,7 @@ sys.path.insert(0, str(HERE.parent))
 import ask, deck, family, score
 
 DEVICE = HERE.parent.parent / 'devices' / 'micro-inverter.json'
+SET = ''                # '' is the first set, '-2' the second. A set that a room was written after can't score that room
 
 
 def requirements():
@@ -94,7 +95,7 @@ def plant(said):
     device = json.loads(DEVICE.read_text())
     prompt = fill('plant.md', FAULTS=said.faults, SOUND=said.sound, REQUIREMENTS=requirements(), DESIGN=design(device))
     answer = ask.ask(said.who, prompt)
-    (HERE / 'planted-answer.json').write_text(json.dumps(answer, indent=1))
+    (HERE / f'planted-answer{SET}.json').write_text(json.dumps(answer, indent=1))
     changes, kept = ask.object_in(answer['result']).get('changes', []), []
     for change in changes:
         try:
@@ -102,27 +103,27 @@ def plant(said):
             kept.append(change)
         except (ValueError, KeyError, TypeError) as fault:
             print(f'{change.get("id")} cannot be made: {fault}')
-    (HERE / 'planted.json').write_text(json.dumps({'by': list((answer.get('modelUsage') or {}).keys()), 'asked': {'faults': said.faults, 'sound': said.sound}, 'given': len(changes), 'changes': kept}, indent=1) + '\n')
+    (HERE / f'planted{SET}.json').write_text(json.dumps({'by': list((answer.get('modelUsage') or {}).keys()), 'asked': {'faults': said.faults, 'sound': said.sound}, 'given': len(changes), 'changes': kept}, indent=1) + '\n')
     print(f'{len(kept)} of {len(changes)} changes can be made. US${answer.get("total_cost_usd", 0):.3f}')
 
 
 def review(said):
-    device, planted = json.loads(DEVICE.read_text()), json.loads((HERE / 'planted.json').read_text())
+    device, planted = json.loads(DEVICE.read_text()), json.loads((HERE / f'planted{SET}.json').read_text())
     changes = list(planted['changes'])
     random.Random(20261220).shuffle(changes)
     names = {f'X{k + 1:02}': change['id'] for k, change in enumerate(changes)}
     listed = '\n'.join(f'- X{k + 1:02}: ' + '; '.join(json.dumps(edit) for edit in change['edits']) for k, change in enumerate(changes))
     answer = ask.ask(said.who, fill('judge.md', REQUIREMENTS=requirements(), DESIGN=design(device), CHANGES=listed))
-    (HERE / 'review-answer.json').write_text(json.dumps(answer, indent=1))
+    (HERE / f'review-answer{SET}.json').write_text(json.dumps(answer, indent=1))
     verdicts = {names[v['id']]: v for v in ask.object_in(answer['result']).get('verdicts', []) if v.get('id') in names}
-    (HERE / 'review.json').write_text(json.dumps({'by': list((answer.get('modelUsage') or {}).keys()), 'verdicts': {k: {'verdict': v['verdict'], 'why': v.get('why', '')} for k, v in sorted(verdicts.items())}}, indent=1) + '\n')
+    (HERE / f'review{SET}.json').write_text(json.dumps({'by': list((answer.get('modelUsage') or {}).keys()), 'verdicts': {k: {'verdict': v['verdict'], 'why': v.get('why', '')} for k, v in sorted(verdicts.items())}}, indent=1) + '\n')
     agree = sum(1 for change in changes if verdicts.get(change['id'], {}).get('verdict') == ('sound' if change['sound'] else 'breaks'))
     print(f'{len(verdicts)} judged, and {agree} of {len(changes)} as the planter has them. US${answer.get("total_cost_usd", 0):.3f}')
 
 
 def run(said):
     """Each change by itself through every room that a device file can go through."""
-    device, planted, out = json.loads(DEVICE.read_text()), json.loads((HERE / 'planted.json').read_text()), pathlib.Path(said.who)
+    device, planted, out = json.loads(DEVICE.read_text()), json.loads((HERE / f'planted{SET}.json').read_text()), pathlib.Path(said.who)
     out.mkdir(parents=True, exist_ok=True)
     score.rooms.SHARES[:] = [0.25, 1.0]     # the two ends, to save time
 
@@ -155,7 +156,7 @@ def run(said):
 
 def tell(said):
     """Misses and false alarms. A change counts when the planter and the reviewer agree on it. The others are listed."""
-    planted, review, out = json.loads((HERE / 'planted.json').read_text()), json.loads((HERE / 'review.json').read_text())['verdicts'], pathlib.Path(said.who)
+    planted, review, out = json.loads((HERE / f'planted{SET}.json').read_text()), json.loads((HERE / f'review{SET}.json').read_text())['verdicts'], pathlib.Path(said.who)
     rows = []
     for change in planted['changes']:
         path = out / change['id'] / 'verdict.json'
@@ -167,7 +168,7 @@ def tell(said):
     counted = [row for row in rows if row['agreed']]
     bad, good = [row for row in counted if not row['sound']], [row for row in counted if row['sound']]
     missed, alarms = [row for row in bad if not row['stopped']], [row for row in good if row['stopped']]
-    result = {'by': json.loads((HERE / 'planted.json').read_text())['by'], 'faults': len(bad), 'missed': [row['id'] for row in missed], 'sound': len(good), 'false_alarms': [row['id'] for row in alarms],
+    result = {'by': json.loads((HERE / f'planted{SET}.json').read_text())['by'], 'faults': len(bad), 'missed': [row['id'] for row in missed], 'sound': len(good), 'false_alarms': [row['id'] for row in alarms],
               'score': round(max(0.0, 1 - len(missed) / max(1, len(bad)) - len(alarms) / max(1, len(good))), 4), 'disputed': [row['id'] for row in rows if not row['agreed']],
               'by_how_easy': {how: [sum(1 for row in bad if row['seen'] == how and row['stopped']), sum(1 for row in bad if row['seen'] == how)] for how in ('easy', 'hard', 'quiet')}, 'rows': rows}
     (out / 'result.json').write_text(json.dumps(result, indent=1) + '\n')
@@ -189,5 +190,7 @@ if __name__ == '__main__':
     parse.add_argument('--at-once', type=int, default=4)
     parse.add_argument('--twin', default=str(HERE.parent.parent / 'bazel-bin/twin/twin'))
     parse.add_argument('--only', default='')
+    parse.add_argument('--set', default='')
     given = parse.parse_args()
+    SET = f'-{given.set}' if given.set else ''
     {'plant': plant, 'review': review, 'run': run, 'tell': tell}[given.what](given)
