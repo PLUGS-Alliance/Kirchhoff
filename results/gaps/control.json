@@ -609,7 +609,8 @@
  },
  "planted_faults": {
   "faulty": 20,
-  "missed": 6,
+  "missed_at_first": 6,
+  "missed": 4,
   "sound": 2,
   "false_alarms": 0,
   "not_run": [
@@ -617,6 +618,9 @@
    "the fold leaves a tenth, and not an eighth"
   ],
   "cases": [
+   {"name": "the current does not fall with the voltage", "faulty": true, "refused_by": "house-quick: FAILS longest island with a motor in the house: 952.81 ms (at most 160) on net:LG"},
+   {"name": "no try after the voltage rises", "faulty": true, "refused_by": null},
+   {"name": "a try that never ends", "faulty": true, "refused_by": "jump-quick: FAILS power two seconds after a small rise of the mains' voltage, as a part of what it was: 27.03 % (at least 95) on net:LF"},
    {"name": "the contacts ordered at the crossing, and not before it", "faulty": true, "refused_by": "relay-quick: FAILS how far from a crossing of the mains the contacts meet: 4.15 ms (at most 1.2) on part:K1 part:K2"},
    {"name": "no new ramp after a trip", "faulty": true, "refused_by": "relay-quick: FAILS inverters with both contacts welded that are held off and say so: 80 % (at least 100) on part:K1 part:K2"},
    {"name": "the jump check adds up ticks that are not in a row", "faulty": true, "refused_by": "proof: error: `jump-impl-Jump-take` has goals that its tactic doesn't prove"},
@@ -629,9 +633,6 @@
    {"name": "the jump check never looks at the link", "faulty": true, "refused_by": "jump-quick: FAILS time from a contact falling open under power until the power stage stops: 8499.91 ms (at most 17) on part:K1 net:LINK"},
    {"name": "a tracker that runs away from the best point", "faulty": true, "refused_by": "sun-quick: FAILS share of the panel's best taken at 75 % light: 81.43 % (at least 99) on net:PV"},
    {"name": "the two sides of the current driven apart", "faulty": true, "refused_by": "wave-quick: FAILS distortion of the current at 75 % of full load, against the rated current: 5.12 % (at most 5) on net:LF"},
-   {"name": "the current does not fall with the voltage", "faulty": true, "refused_by": null},
-   {"name": "no try after the voltage rises", "faulty": true, "refused_by": null},
-   {"name": "a try that never ends", "faulty": true, "refused_by": null},
    {"name": "each side held against the other one", "faulty": true, "refused_by": null},
    {"name": "the tracker looks the other way first", "faulty": false, "refused_by": null},
    {"name": "the program waits a little longer before it aims", "faulty": false, "refused_by": null},
@@ -639,7 +640,8 @@
    {"name": "the check for a welded line contact always says good", "faulty": true, "refused_by": "relay-quick: FAILS inverters whose line contact is welded that are held off and say so: 0 % (at least 100) on part:K1"},
    {"name": "the check for a welded neutral contact always says good", "faulty": true, "refused_by": "relay-quick: FAILS inverters whose neutral contact is welded that are held off and say so: 0 % (at least 100) on part:K2"},
    {"name": "a contact that never closes not noticed", "faulty": true, "refused_by": "relay-quick: FAILS inverters whose line contact never closes that are held off and say so: 0 % (at least 100) on part:K1"}
-  ]
+  ],
+  "note": "Run in four parts while the control code and the rooms changed. The first five faults ran on commit 4db5e9f, the later ones on the states after it. The two that were mended ran again on the last state."
  },
  "what_fails": [
   {"room": "house", "what": "a motor in the house keeps an island alive for too long", "worst_ms": 747.2, "worst_found_by": "climbing", "over_the_limit": "35 of 2000 draws in the room house, 95 of 4000 draws in the deep search"},

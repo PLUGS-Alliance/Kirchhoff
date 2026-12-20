@@ -66,6 +66,7 @@ A miss is a faulty case that passes. A false alarm is a sound case that is refus
 | `schematic` | 1 of 14 | 0 of 6 | 0.929 |
 | `firmware`, then `trip` | 2 of 29 | 1 of 12 | 0.848 |
 | `trip`, with the control code alone | 1 of 14 | 0 of 10 | 0.929 |
+| `relay`, `jump`, `sun`, `wave`, `house` and the short `trip`, with the control code alone | 4 of 20 | 0 of 2 | 0.800 |
 | `circuit`, with ngspice's answers spoiled | 0 of 8 | 0 of 4 | 1.000 |
 | `circuit`, with faulty devices | 0 of 6 | 1 of 4 | 0.750 |
 | `board` | 0 of 12 | 0 of 6 | 1.000 |

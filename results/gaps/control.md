@@ -134,10 +134,13 @@ The room `wave` looks at four loads. It found two faults.
 
 ## Faults planted in the control code
 
-`tests/control.py` changes one thing in a copy of the control code, tries its proofs, and asks the short rooms without the chip. Of 20 faults, 6 got past. Of 2 sound changes, 0 were refused.
+`tests/control.py` changes one thing in a copy of the control code, tries its proofs, and asks the short rooms without the chip. Of 20 faults, 4 got past. Of 2 sound changes, 0 were refused.
 
 | Planted | Refused by |
 |---|---|
+| the current does not fall with the voltage | house-quick |
+| no try after the voltage rises | **nothing: a miss** |
+| a try that never ends | jump-quick |
 | the contacts ordered at the crossing, and not before it | relay-quick |
 | no new ramp after a trip | relay-quick |
 | the jump check adds up ticks that are not in a row | proof |
@@ -150,9 +153,6 @@ The room `wave` looks at four loads. It found two faults.
 | the jump check never looks at the link | jump-quick |
 | a tracker that runs away from the best point | sun-quick |
 | the two sides of the current driven apart | wave-quick |
-| the current does not fall with the voltage | **nothing: a miss** |
-| no try after the voltage rises | **nothing: a miss** |
-| a try that never ends | **nothing: a miss** |
 | each side held against the other one | **nothing: a miss** |
 | Sound: the tracker looks the other way first | nothing, as it should |
 | Sound: the program waits a little longer before it aims | nothing, as it should |
@@ -163,11 +163,11 @@ The room `wave` looks at four loads. It found two faults.
 
 Not tried in time: a jump counts from a strictly greater voltage; the fold leaves a tenth, and not an eighth.
 
-What the misses mean:
+At first 6 of the 20 got past. Two of these were mended, and the table shows them after that. What they mean:
 
 - **The jump check that looks at one half of the cycle** still stops within the 17 ms that the rule gives, so no room has a reason to refuse it. It is slower.
-- **No fall with the voltage, and no try after a rise:** both make the motor's islands longer, and the room `house` fails because of a motor already. The script now also refuses a known failure that gets worse by a quarter. The table says what it did on the second run, if there was one.
-- **A try that never ends** leaves the power at a fifth after the mains rise a little. No room looked at that. The room `jump` does now.
+- **No fall with the voltage (mended), and no try after a rise (still a miss):** both make the motor's islands longer, and the room `house` fails because of a motor already. The script now also refuses a known failure that gets worse by a quarter. That catches the first one: 953 ms and not 413. Without the try, the longest island in the short room grows by less than that.
+- **A try that never ends (mended)** leaves the power at about a quarter after the mains rise a little. No room looked at that. The room `jump` does now, and refuses it.
 - **Each side held against the other one** should do its harm on the chip, where the two pins' errors are larger. These rooms run without the chip, and we didn't try it there. An earlier state with one mean for both sides had 5.91 % of distortion on the chip, over the limit, and 3.8 % without it.
 - **A tracker that doesn't fold back** stayed on and took enough in the short room `sun`. So the rooms don't show what the fold is good for. With it, the panel's lowest voltage was 23.8 V when nine tenths of the light went at once. No room sets a limit for that voltage.
 
