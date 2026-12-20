@@ -12,6 +12,9 @@ import json, math, re
 UNITS = {'p': 1e-12, 'n': 1e-9, 'u': 1e-6, 'm': 1e-3, '': 1.0, 'k': 1e3, 'M': 1e6, 'G': 1e9}
 BASES = ('ohm', 'mm2', 'mm3', 'degC', 'K/W', 'Hz', 'VAC', 'VDC', 'ppm', 'V', 'A', 'F', 'H', 'W', 'C', 's', 'T', 'g', 'J', '%')
 
+# Units whose number is taken as it stands. A unit that is in no list is an error, so that no figure is read a million times too large.
+COUNTS = ('', 'turns', 'pieces', 'steps', 'half-cycles', 'readings', 'operations', 'bytes', 'USD', 'h', 'A2s', 'V/us', 'W/(m')
+
 
 def si(figure):
     """A figure of a device file in SI units: `[amount, mark, source]` or the amount alone."""
@@ -24,8 +27,8 @@ def si(figure):
         return number * 1e-6
     if unit == 'mm3':
         return number * 1e-9
-    if unit == 'mm':
-        return number * 1e-3
+    if unit in ('mm', 'um'):
+        return number * (1e-3 if unit == 'mm' else 1e-6)
     if unit == 'g':
         return number * 1e-3
     if unit == 'kg':
@@ -37,7 +40,9 @@ def si(figure):
     for base in BASES:
         if unit.endswith(base) and unit[:-len(base)] in UNITS:
             return number * UNITS[unit[:-len(base)]]
-    return number
+    if unit in COUNTS:
+        return number
+    raise ValueError(f'{text!r} has a unit that nobody here knows')
 
 
 # What a type of the reference does. A type of the catalogue says it itself, under `kind`.
@@ -64,7 +69,8 @@ class Circuit:
     def kind(self, ref):
         name = self.parts[ref]['type']
         said = self.types.get(name, {}).get('kind')
-        return CATALOGUE_KINDS.get(said, said) if said else KINDS.get(name, 'other')
+        said = said or name
+        return CATALOGUE_KINDS.get(said) or KINDS.get(said) or (said if said in KINDS.values() else 'other')
 
     def of(self, *kinds):
         return [ref for ref in self.parts if self.kind(ref) in kinds]

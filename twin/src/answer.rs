@@ -385,7 +385,7 @@ fn limits(device: &Device, plan: &Plan, judged: &mut Judged) -> Result<(), Strin
                         volts = larger(volts, told.most_volts);
                     }
                 }
-                "diode-sic" | "diode-fast" => volts = larger(volts, -told.least_volts),
+                "diode-sic" | "diode-fast" | "diode-clamp" => volts = larger(volts, -told.least_volts),
                 "coil" => {
                     volts = larger(volts, larger(told.most_volts, -told.least_volts));
                     amps = larger(amps, told.most_amps);
@@ -411,7 +411,7 @@ fn limits(device: &Device, plan: &Plan, judged: &mut Judged) -> Result<(), Strin
             }
         }
         match kind {
-            "fet-200" | "fet-600" | "diode-sic" | "diode-fast" | "coil" | "bulk" => {
+            "fet-200" | "fet-600" | "diode-sic" | "diode-fast" | "diode-clamp" | "coil" | "bulk" => {
                 if let Some(limit) = most("most_volts", Quantity::Voltage) {
                     rows.push((name.clone(), volts, limit, "V"));
                 }

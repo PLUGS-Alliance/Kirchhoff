@@ -102,6 +102,8 @@ def stands(circuit, deck, answer, start=0.0, surge=False):
             if a not in circuit.power or b not in circuit.power or not have(a) or not have(b):
                 continue
             limit = circuit.figure(ref, 'most_dc', 0) or circuit.figure(ref, 'most_volts', 0)
+            if circuit.parts[ref].get('plain') == 'ceramic':
+                limit = circuit.figure(ref, 'volts')
             if kind == 'cap' and not limit:
                 limit = {'film-x2': 630.0, 'film-x2-small': 630.0, 'mlcc-100V': 100.0, 'mlcc-250V': 250.0}.get(circuit.parts[ref]['type'], 0)
             if surge and kind == 'cap':

@@ -1,0 +1,131 @@
+{
+ "duration_api_ms": 113668,
+ "stop_reason": "end_turn",
+ "session_id": "f5a0f538-1c50-4424-9249-1966b0f20973",
+ "total_cost_usd": 0.31924800000000003,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 9865,
+  "cache_read_input_tokens": 0,
+  "output_tokens": 12016,
+  "output_tokens_details": {
+   "thinking_tokens": 8633
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 9865,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 12016,
+    "cache_read_input_tokens": 0,
+    "cache_creation_input_tokens": 9865,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 9865
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-opus-5-5": {
+   "inputTokens": 2,
+   "outputTokens": 12016,
+   "cacheReadInputTokens": 0,
+   "cacheCreationInputTokens": 9865,
+   "webSearchRequests": 0,
+   "costUSD": 0.31924800000000003,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 8633,
+   "canonicalModel": "claude-opus-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 1,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "{\"verdicts\": [\n{\"id\": \"X01\", \"verdict\": \"sound\", \"why\": \"A 47 kohm pull-down on the BSS138 gate still holds it off when the pin floats, and the GPIO drives 3.3 V / 47 k = 70 uA without trouble.\"},\n{\"id\": \"X02\", \"verdict\": \"breaks\", \"why\": \"With the low-frequency trip at 55 Hz, a grid at 56\u201359 Hz (IEEE 1547 UF2 is 56.5 Hz in 0.16 s) is no longer left within 160 ms, and frequency-drift islanding detection is weakened.\"},\n{\"id\": \"X03\", \"verdict\": \"sound\", \"why\": \"2.2 k with 330 pF puts the corner at 219 kHz instead of 154 kHz, which still filters the 20 kHz sampling and costs only a negligible delay on a line-frequency current.\"},\n{\"id\": \"X04\", \"verdict\": \"breaks\", \"why\": \"The bleeder chain grows from 36.4 k to about 9.13 Mohm, so with about 1 uF of X caps tau is about 9 s instead of about 36 ms, and 170 V does not fall under 34 V within 100 ms when a contact has welded.\"},\n{\"id\": \"X05\", \"verdict\": \"sound\", \"why\": \"Dead time goes from 1.0 us to 1.2 us (10 ns per kohm) on an unfolder that switches only at the zero crossings, so the effect is negligible.\"},\n{\"id\": \"X06\", \"verdict\": \"sound\", \"why\": \"The LED current falls from about 1.3 mA to about 0.6 mA, so it is only dimmer.\"},\n{\"id\": \"X07\", \"verdict\": \"sound\", \"why\": \"An extra 100 nF of decoupling on the 3.3 V rail is harmless.\"},\n{\"id\": \"X08\", \"verdict\": \"sound\", \"why\": \"220 nF on NRST only lengthens the power-on reset pulse, which does no harm.\"},\n{\"id\": \"X09\", \"verdict\": \"sound\", \"why\": \"Q5's gate settles at 12 x 10/14.7 = 8.2 V with switching of about 10 us, which is enough for a 600 V P7 that switches only near the zero crossing.\"},\n{\"id\": \"X10\", \"verdict\": \"breaks\", \"why\": \"Q3 blocks the full link, 170 V peak and 202 V at the 119 % trip, plus surge residue up to about 400 V from RV2, which is far over a 200 V rating.\"},\n{\"id\": \"X11\", \"verdict\": \"breaks\", \"why\": \"At 90 % duty the flux is 38.6 V x 9 us / (5 x 127.5 mm2) = 0.545 T, which is over the 0.41 T limit (60 % gives 0.36 T) and leaves only 1 us for reset.\"},\n{\"id\": \"X12\", \"verdict\": \"sound\", \"why\": \"A 4.7 k pull-up on DIS still disables the drivers by default and costs the MCU only 0.7 mA to enable them.\"},\n{\"id\": \"X13\", \"verdict\": \"breaks\", \"why\": \"Without D1 the leakage energy (1.5 % of 5.4 uH at a peak of about 20 A) is not clamped, so Q1's drain spikes past 200 V into avalanche.\"},\n{\"id\": \"X14\", \"verdict\": \"breaks\", \"why\": \"With 100 nF the link sees about 3 A x 2.5 us / 100 nF, roughly 75 V of switching ripple, which overloads the output filter and the 120 V coils and harms EMI and distortion.\"},\n{\"id\": \"X15\", \"verdict\": \"sound\", \"why\": \"22 k still holds BOOT0 low, so the part boots from flash.\"},\n{\"id\": \"X16\", \"verdict\": \"breaks\", \"why\": \"Reversing one winding turns L3 into a differential inductor that the 3 A load current saturates, and it no longer blocks common-mode noise, so CISPR class B fails.\"},\n{\"id\": \"X17\", \"verdict\": \"sound\", \"why\": \"4.7 ohm slows Q1's edges to roughly 15 ns, which adds about 1 W of switching loss within its margin and lowers the leakage spike.\"},\n{\"id\": \"X18\", \"verdict\": \"breaks\", \"why\": \"4.63 k with 100 nF gives a 463 us lag, 10 degrees at 60 Hz, on VL alone, so the line reading and zero-crossing timing are wrong and the unfolder switches against about 29 V.\"},\n{\"id\": \"X19\", \"verdict\": \"breaks\", \"why\": \"At the 2.95 A peak, 200 mohm gives 0.59 V x 32 = 18.9 V, which saturates the 3.3 V ADC, and the 0.87 W in the shunt is too much for a 1 W 2512 at 80 degC.\"},\n{\"id\": \"X20\", \"verdict\": \"breaks\", \"why\": \"A 100 kohm resistor joining PGND to GNDM breaks requirement 7, which allows only a transformer or a Y capacitor across the barrier.\"},\n{\"id\": \"X21\", \"verdict\": \"breaks\", \"why\": \"An X2 film capacitor is not class Y, so it may not bridge the panel side to the mains side, and 100 nF also leaks about 4.5 mA.\"},\n{\"id\": \"X22\", \"verdict\": \"breaks\", \"why\": \"With BOOT0 pulled to 3.3 V the MCU boots into the system bootloader and the inverter program never runs.\"},\n{\"id\": \"X23\", \"verdict\": \"breaks\", \"why\": \"Voltages from 119 % to 150 % (143 to 180 V) no longer trip fast, so a voltage that is far out is not left within 160 ms.\"},\n{\"id\": \"X24\", \"verdict\": \"sound\", \"why\": \"A larger input MLCC only improves decoupling of the panel input.\"},\n{\"id\": \"X25\", \"verdict\": \"breaks\", \"why\": \"Without D9 the 1.2 H coil, carrying 33 mA, kicks the 50 V BSS138 into avalanche every time the relay opens.\"},\n{\"id\": \"X26\", \"verdict\": \"breaks\", \"why\": \"The bias moves to 1.755 V and the gain drops about 6 %, so against the firmware's 1.65 V and 4.655 k the reading is off by about 24 V and the voltage trips are wrong.\"},\n{\"id\": \"X27\", \"verdict\": \"breaks\", \"why\": \"100 nF across the barrier passes about 4.5 mA of leakage at 120 V, 60 Hz, and the 4 kV Y series does not include such a part.\"},\n{\"id\": \"X28\", \"verdict\": \"unsure\", \"why\": \"The output-filter corner rises from 28.6 to 38.6 kHz, which costs about 5 dB of attenuation at 200 kHz, and whether CISPR margin remains is unknown.\"},\n{\"id\": \"X29\", \"verdict\": \"breaks\", \"why\": \"With D6 reversed the high-side B supply never charges, and when Q5 is on, VB at about 182 V conducts straight into the 12 V rail.\"},\n{\"id\": \"X30\", \"verdict\": \"sound\", \"why\": \"A larger input capacitor on the LDO is harmless.\"},\n{\"id\": \"X31\", \"verdict\": \"breaks\", \"why\": \"Without K2 the neutral is never opened, which breaks requirement 3 that both lines open, including when the other relay has welded.\"},\n{\"id\": \"X32\", \"verdict\": \"unsure\", \"why\": \"With 0.1 ohm the gate loop is nearly undamped behind the driver's 0.55 ohm sink, which risks Vgs ringing and higher di/dt and dv/dt, but how bad depends on the layout.\"},\n{\"id\": \"X33\", \"verdict\": \"breaks\", \"why\": \"Without RV1 the 6 kV / 2 ohm surge (about 3 kA) reaches the X caps, the chokes and the unfolder unclamped.\"},\n{\"id\": \"X34\", \"verdict\": \"breaks\", \"why\": \"An 8 A limit is far above the 2.95 A rated peak and the coils' 4.5 A saturation peak, so faults are not limited.\"},\n{\"id\": \"X35\", \"verdict\": \"breaks\", \"why\": \"Removing F1 leaves no overcurrent protection on the mains line, a missing safety part.\"},\n{\"id\": \"X36\", \"verdict\": \"breaks\", \"why\": \"The high-side supply must hold about 2.5 mA (including 1.2 mA in R11) for 8.33 ms, which is 21 uC, so 22 nF collapses at once.\"},\n{\"id\": \"X37\", \"verdict\": \"breaks\", \"why\": \"The bleeder becomes 18.2 k, so each 1206 dissipates about 0.4 W against its 0.25 W rating.\"},\n{\"id\": \"X38\", \"verdict\": \"sound\", \"why\": \"15 pF load capacitors shift the crystal by only a few ppm.\"},\n{\"id\": \"X39\", \"verdict\": \"sound\", \"why\": \"330 to 220 nF in the middle filter stage loses only about 3.5 dB of differential attenuation, with the other stages still in place.\"},\n{\"id\": \"X40\", \"verdict\": \"breaks\", \"why\": \"The VK gain becomes 80.6/1078.6 = 0.075, so a link of 44 V already saturates the ADC and a 170 V link reads as 12.7 V, which ruins link sensing and the weld check.\"},\n{\"id\": \"X41\", \"verdict\": \"breaks\", \"why\": \"Without C39 the common-mode current through the 40 pF winding capacitance and the 13 pF tabs returns through the LISN, so CISPR class B fails.\"},\n{\"id\": \"X42\", \"verdict\": \"breaks\", \"why\": \"Without R9 GNDP floats from Q1's source on PGND, so the gate drive and the 12 V LDO lose their reference.\"},\n{\"id\": \"X43\", \"verdict\": \"sound\", \"why\": \"220 nF only slows a thermistor reading that is already slow.\"},\n{\"id\": \"X44\", \"verdict\": \"breaks\", \"why\": \"Tying R5 to GNDM joins the panel side to the mains side through 10 k, which breaks isolation, and Q1 is no longer pulled off.\"},\n{\"id\": \"X45\", \"verdict\": \"sound\", \"why\": \"220 nF of decoupling on the 3.3 V rail is harmless.\"}\n]}",
+ "ttft_ms": 87554,
+ "type": "result",
+ "duration_ms": 115967,
+ "uuid": "a703ebe0-1798-4d11-923a-50e8fa648b01",
+ "ttft_stream_ms": 1253,
+ "time_to_request_ms": 441,
+ "time_to_request_phases_ms": {
+  "other": 52,
+  "system_prompt": 3,
+  "resume_other": 1,
+  "process_user_input": 6,
+  "input_attachments": 70,
+  "input_hooks": 6,
+  "transcript_persist": 227,
+  "tool_pool_refresh": 7,
+  "init_message": 26,
+  "engine_pickup": 2,
+  "message_prep": 1,
+  "model_config_wait": 3,
+  "autocompact": 5,
+  "query_setup": 1,
+  "model_gates": 2,
+  "tool_schema_build": 4,
+  "message_normalization": 4,
+  "client_creation": 10,
+  "request_build": 11
+ },
+ "turn_start_resume_kind": "none",
+ "process_turn_index": 0,
+ "time_to_request_loop_lag_ms": 187,
+ "time_to_request_cpu_ms": 467,
+ "time_to_request_major_faults": 0,
+ "input_attachments_detail": {
+  "slowest_producer": "session_settings",
+  "slowest_producer_ms": 63,
+  "cpu_ms": 68,
+  "major_faults": 0
+ },
+ "first_content_frame_ms": 1254,
+ "queued_turn_count": 0,
+ "result_index": 0
+}
