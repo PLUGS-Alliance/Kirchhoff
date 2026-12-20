@@ -148,14 +148,15 @@ fn apply(command: Command) {
     }
     TIM1_CCR1.set(command.duty);
     TIM2_CCR3.set(command.duty);
+    // The power stage runs only with both contacts closed. Each tick says so anew, whatever became of a pin.
     if !command.bridge {
-        pins!([], [DISABLE, A_HIGH, A_LOW, B_HIGH, B_LOW]);
+        pins!([RELAY_LINE, RELAY_NEUTRAL], [DISABLE, A_HIGH, A_LOW, B_HIGH, B_LOW]);
     } else if command.positive {
         pins!([], [A_LOW, B_HIGH]);
-        pins!([A_HIGH, B_LOW], [DISABLE]);
+        pins!([A_HIGH, B_LOW, RELAY_LINE, RELAY_NEUTRAL], [DISABLE]);
     } else {
         pins!([], [A_HIGH, B_LOW]);
-        pins!([B_HIGH, A_LOW], [DISABLE]);
+        pins!([B_HIGH, A_LOW, RELAY_LINE, RELAY_NEUTRAL], [DISABLE]);
     }
 }
 

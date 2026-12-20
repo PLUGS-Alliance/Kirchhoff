@@ -4,6 +4,7 @@ use crate::plan;
 use crate::rig::{self, Case, Event};
 use crate::circuit::read_case;
 use crate::verdict::{deep as search, Kind, everything, everything_and, judge_all, scout, planted as plants, tally, Found, Trial, Want, GROUPS};
+use crate::findings::{most, note};
 use device::amount::round;
 use device::Device;
 use json::Json;
@@ -152,6 +153,12 @@ pub fn room(device: &Device, out: &str, size: usize, firmware: &str) -> Result<b
     let v = judge_all(&plan, &found);
     let limit = plan.rules.island * 1000.0;
     let pass = v.faults.is_empty();
+    let mut all = Vec::new();
+    all.push(most(&["net:LG"], "longest island", v.longest * 1000.0, limit, "ms"));
+    all.push(most(&["net:LG"], "runs on bad mains that went on for too long", 100.0 * v.bad_misses as f64 / v.bad as f64, 0.0, "%"));
+    all.push(most(&["device"], "healthy mains that cut the inverter off", 100.0 * v.alarms as f64 / v.healthy as f64, plan.rules.nuisance * 100.0, "%"));
+    all.push(most(&["net:LF"], "distortion of the current at full load", v.distortion * 100.0, plan.rules.distortion * 100.0, "%"));
+    note(out, "trip", pass, &format!("the longest of {} islands lived {} ms", v.islands, round(v.longest * 1000.0, 1)), &all)?;
     println!(
         "{}: the longest of {} islands lived {} ms, and the rule allows {} ms.",
         if pass { "PASS" } else { "FAIL" }, v.islands, round(v.longest * 1000.0, 1), round(limit, 0)

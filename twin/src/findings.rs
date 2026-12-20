@@ -66,6 +66,15 @@ pub fn report(out: &str, room: &str, says: &str, all: &Vec<Finding>, figures: &s
     Ok(pass)
 }
 
+/// The same file for a room that says the rest itself, with its own verdict.
+pub fn note(out: &str, room: &str, pass: bool, says: &str, all: &Vec<Finding>) -> Result<(), String> {
+    let mut rows = Vec::new();
+    for one in all {
+        rows.push(one.written());
+    }
+    write(out, room, if pass { "pass" } else { "fail" }, says, &rows, "")
+}
+
 /// For a design that has nothing which the room looks at.
 pub fn not_run(out: &str, room: &str, why: &str) -> Result<bool, String> {
     println!("not run: {}", why);
