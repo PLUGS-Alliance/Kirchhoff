@@ -45,7 +45,7 @@
   "price": 1.3059,
   "mass": 1.2427
  },
- "least_margin": "surge, part:Q5: voltage in a surge of 6 kV: 924.591 of 600 V",
+ "least_margin": "noise, net:L: noise over the limit for homes, at 1602 kHz: 37.7 of 0 dB",
  "rooms": [
   {
    "room": "stage",

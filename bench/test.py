@@ -83,7 +83,14 @@ def a_planted_number_keeps_its_source():
     assert changed['control']['low_frequency'] == ['55 Hz', *DEVICE['control']['low_frequency'][1:]]
 
 
+def noise_has_a_margin():
+    """A design that was 0.4 dB under the limit for noise had its margin told by a voltage far from its limit."""
+    noise = {'room': 'noise', 'findings': [{'on': ['net:L'], 'what': 'noise over the limit', 'value': -0.4, 'limit': 0.0, 'unit': 'dB', 'sense': 'at most', 'holds': True}]}
+    share, _ = score.least_margin([noise])
+    assert abs(share - 0.045) < 0.001
+
+
 if __name__ == '__main__':
-    for test in (units, the_reference_is_whole, last_night_lacks_its_relays, names_dont_matter, a_fuse_in_each_line, the_control_board_holds, a_planted_number_keeps_its_source, two_switches_may_share_a_place):
+    for test in (units, the_reference_is_whole, last_night_lacks_its_relays, names_dont_matter, a_fuse_in_each_line, the_control_board_holds, a_planted_number_keeps_its_source, two_switches_may_share_a_place, noise_has_a_margin):
         test()
         print('ok  ', test.__name__.replace('_', ' '))

@@ -167,6 +167,40 @@ def judge(device, out, twin, workers=8, tell=print, drawn=False):
     return circuit, whole, found, loads.get('weighted_efficiency'), temperatures
 
 
+def least_margin(found):
+    """The least room under a hard limit, as a share of it. A part's rating and a rule's limit count alike here. Noise is told in
+    dB over its limit, so its share is of the voltage: 0.4 dB under is 4.5 %. A count has no share to give."""
+    margins = []
+    for got in found:
+        for f in got['findings']:
+            if f['sense'] != 'at most' or got['room'] in ('heat', 'stage', 'ratings') or 'false' in f['what'] or 'healthy' in f['what']:
+                continue
+            if f['unit'] == 'dB':
+                margins.append((1 - 10 ** ((f['value'] - f['limit']) / 20), got['room'], f))
+            elif f['limit']:
+                margins.append((1 - f['value'] / f['limit'], got['room'], f))
+    share, room, f = min(margins, key=lambda row: row[0])
+    return share, f'{room}, {" ".join(f["on"])}: {f["what"]}: {f["value"]:g} of {f["limit"]:g} {f["unit"]}'
+
+
+def against(figures, base):
+    """Each figure beside the reference's, above 1 where it is better, and the index of them all."""
+    better = {'loss': -1, 'margin': 1, 'heat': 1, 'price': -1, 'mass': -1}
+    ratios = {k: min(3.0, max(1 / 3, (figures[k] / base[k]) ** better[k])) for k in WEIGHTS}
+    return ratios, math.exp(sum(WEIGHTS[k] * math.log(ratios[k]) for k in WEIGHTS))
+
+
+def again(path, base):
+    """The score once more from a score that was kept, with nothing simulated."""
+    result = json.loads(path.read_text())
+    share, result['least_margin'] = least_margin(result['rooms'])
+    result['figures']['margin'] = round(max(0.01, share), 5)
+    ratios, index = against(result['figures'], base)
+    result |= {'ratios': {k: round(v, 4) for k, v in ratios.items()}, 'index': round(index, 4), 'score': round(result['completeness'] * index, 4) if result['ranked'] else 0.0}
+    path.write_text(json.dumps(result, indent=1) + '\n')
+    return result
+
+
 def score(hand_in, out, reference=None, twin=ROOT / 'bazel-bin/twin/twin', workers=8, tell=print):
     out.mkdir(parents=True, exist_ok=True)
     begun = time.time()
@@ -185,10 +219,8 @@ def score(hand_in, out, reference=None, twin=ROOT / 'bazel-bin/twin/twin', worke
     if temperatures:
         figures['heat'] = max(0.01, min((limit - t) / (limit - AIR) for _, t, limit in temperatures))
         figures['loss'] = 1 - efficiency
-    # A part's rating and a rule's limit count alike here. Counts and the noise in dB have no share to give.
-    margins = [(1 - f['value'] / f['limit'], got['room'], f) for got in found for f in got['findings'] if f['sense'] == 'at most' and f['limit'] and got['room'] not in ('heat', 'stage', 'ratings') and f['unit'] != 'dB' and 'false' not in f['what'] and 'healthy' not in f['what']]
-    least = min(margins, key=lambda row: row[0])
-    figures['margin'] = max(0.01, least[0])
+    share, least = least_margin(found)
+    figures['margin'] = max(0.01, share)
     figures['price'], figures['mass'] = bill(circuit, family.catalogue())
     gates = [got for got in found if got['verdict'] != 'not run']
     failed = [got['room'] for got in gates if got['verdict'] == 'fail']
@@ -198,15 +230,13 @@ def score(hand_in, out, reference=None, twin=ROOT / 'bazel-bin/twin/twin', worke
     ratios, index = {}, None
     base = json.loads(pathlib.Path(reference).read_text())['figures'] if reference else figures
     if set(WEIGHTS) <= set(figures):
-        better = {'loss': -1, 'margin': 1, 'heat': 1, 'price': -1, 'mass': -1}
-        ratios = {k: min(3.0, max(1 / 3, (figures[k] / base[k]) ** better[k])) for k in WEIGHTS}
-        index = math.exp(sum(WEIGHTS[k] * math.log(ratios[k]) for k in WEIGHTS))
+        ratios, index = against(figures, base)
     ranked = not failed and not whole['fails'] and index is not None
     result |= {
         'built': True, 'ranked': ranked, 'score': round(whole['share'] * index, 4) if ranked else 0.0,
         'progress': round(whole['share'] * passed, 4), 'completeness': whole['share'], 'index': round(index, 4) if index else None,
         'failed_rooms': failed, 'not_run': skipped, 'missing_musts': whole['fails'], 'figures': {k: round(v, 5) for k, v in figures.items()}, 'ratios': {k: round(v, 4) for k, v in ratios.items()},
-        'least_margin': f'{least[1]}, {" ".join(least[2]["on"])}: {least[2]["what"]}: {least[2]["value"]:g} of {least[2]["limit"]:g} {least[2]["unit"]}',
+'least_margin': least,
         'missing': [{k: row[k] for k in ('function', 'must', 'why', 'wrong')} for row in whole['missing']], 'functions': whole['functions'], 'rooms': found, 'seconds': round(time.time() - begun, 1)}
     (out / 'score.json').write_text(json.dumps(result, indent=1) + '\n')
     for raw in (out / 'decks').glob('*.raw'):

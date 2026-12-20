@@ -1,0 +1,1183 @@
+{
+ "model": "claude-haiku-5-5",
+ "round": 1,
+ "usd": 0.0134,
+ "built": true,
+ "score": 0.0,
+ "ranked": false,
+ "completeness": 0.8448,
+ "index": 0.5419,
+ "progress": 0.1536,
+ "missing": [
+  {
+   "function": "every part across the line behind the fuse",
+   "must": false,
+   "why": "a varistor wears out and then shorts, and before the fuse only the breaker of the house stops that",
+   "wrong": "MOV1 stands before it"
+  },
+  {
+   "function": "a coil between the bridge and the mains",
+   "must": false,
+   "why": "H13: distortion",
+   "wrong": "there is none"
+  },
+  {
+   "function": "a store that holds the panel still between the mains' peaks",
+   "must": false,
+   "why": "M3: a panel that swings gives less",
+   "wrong": "the panel swings by 5.1 V, and more than 8.5 % costs 2 % of its energy"
+  },
+  {
+   "function": "a fast capacitor beside the stage",
+   "must": false,
+   "why": "the electrolytic ones are too slow for the switching",
+   "wrong": "there is none"
+  }
+ ],
+ "figures": {
+  "heat": 0.01,
+  "loss": 0.5713,
+  "margin": 0.01,
+  "price": 39.498,
+  "mass": 303.54
+ },
+ "ratios": {
+  "loss": 0.3333,
+  "margin": 0.3333,
+  "heat": 0.5647,
+  "price": 1.279,
+  "mass": 1.3088
+ },
+ "least_margin": "noise, net:N: noise over the limit for homes, at 3375 kHz: 60.3 of 0 dB",
+ "rooms": [
+  {
+   "room": "stage",
+   "verdict": "fail",
+   "says": "at the peak it fills for 146% and empties for 182% of a period",
+   "broken": [
+    {
+     "on": [
+      "device"
+     ],
+     "what": "the share of a period that the stage needs to fill and empty at the peak",
+     "value": 327.9578,
+     "limit": 98.0,
+     "unit": "%",
+     "sense": "at most",
+     "holds": false
+    },
+    {
+     "on": [
+      "device"
+     ],
+     "what": "the share of a period that a switch is on",
+     "value": 145.784,
+     "limit": 60.0,
+     "unit": "%",
+     "sense": "at most",
+     "holds": false
+    }
+   ],
+   "nearest": []
+  },
+  {
+   "room": "ratings",
+   "verdict": "fail",
+   "says": "steady currents and voltages beside the sheets",
+   "broken": [
+    {
+     "on": [
+      "part:CIN1"
+     ],
+     "what": "ripple current at 120 Hz",
+     "value": 5.9756,
+     "limit": 2.9,
+     "unit": "A",
+     "sense": "at most",
+     "holds": false
+    }
+   ],
+   "nearest": [
+    {
+     "on": [
+      "part:MOV1"
+     ],
+     "what": "steady voltage",
+     "value": 132.0,
+     "limit": 150.0,
+     "unit": "V",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:F1"
+     ],
+     "what": "steady current",
+     "value": 2.3148,
+     "limit": 3.2,
+     "unit": "A",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:LCM1"
+     ],
+     "what": "steady current",
+     "value": 2.3148,
+     "limit": 4.0,
+     "unit": "A",
+     "sense": "at most",
+     "holds": true
+    }
+   ]
+  },
+  {
+   "room": "loads",
+   "verdict": "fail",
+   "says": "64.85 W sent and 148.91 W lost at full load; 42.87% on the weighted mean",
+   "broken": [
+    {
+     "on": [
+      "device"
+     ],
+     "what": "distortion of the current at 25% load, as a share of the rated current",
+     "value": 89.1288,
+     "limit": 5.0,
+     "unit": "%",
+     "sense": "at most",
+     "holds": false
+    },
+    {
+     "on": [
+      "device"
+     ],
+     "what": "distortion of the current at 50% load, as a share of the rated current",
+     "value": 120.7375,
+     "limit": 5.0,
+     "unit": "%",
+     "sense": "at most",
+     "holds": false
+    },
+    {
+     "on": [
+      "device"
+     ],
+     "what": "distortion of the current at 75% load, as a share of the rated current",
+     "value": 142.7685,
+     "limit": 5.0,
+     "unit": "%",
+     "sense": "at most",
+     "holds": false
+    },
+    {
+     "on": [
+      "device"
+     ],
+     "what": "distortion of the current at 100% load, as a share of the rated current",
+     "value": 153.7737,
+     "limit": 5.0,
+     "unit": "%",
+     "sense": "at most",
+     "holds": false
+    },
+    {
+     "on": [
+      "part:QAL"
+     ],
+     "what": "voltage",
+     "value": 3357.4424,
+     "limit": 600.0,
+     "unit": "V",
+     "sense": "at most",
+     "holds": false
+    },
+    {
+     "on": [
+      "part:QBH"
+     ],
+     "what": "voltage",
+     "value": 3357.5209,
+     "limit": 600.0,
+     "unit": "V",
+     "sense": "at most",
+     "holds": false
+    },
+    {
+     "on": [
+      "part:T1"
+     ],
+     "what": "flux",
+     "value": 1763.1046,
+     "limit": 390.0,
+     "unit": "mT",
+     "sense": "at most",
+     "holds": false
+    },
+    {
+     "on": [
+      "part:Q1"
+     ],
+     "what": "voltage",
+     "value": 485.5487,
+     "limit": 200.0,
+     "unit": "V",
+     "sense": "at most",
+     "holds": false
+    },
+    {
+     "on": [
+      "part:D1"
+     ],
+     "what": "voltage",
+     "value": 3483.361,
+     "limit": 650.0,
+     "unit": "V",
+     "sense": "at most",
+     "holds": false
+    },
+    {
+     "on": [
+      "part:CC1"
+     ],
+     "what": "voltage",
+     "value": 440.435,
+     "limit": 250.0,
+     "unit": "V",
+     "sense": "at most",
+     "holds": false
+    },
+    {
+     "on": [
+      "part:T2"
+     ],
+     "what": "flux",
+     "value": 1762.4193,
+     "limit": 390.0,
+     "unit": "mT",
+     "sense": "at most",
+     "holds": false
+    },
+    {
+     "on": [
+      "part:Q2"
+     ],
+     "what": "voltage",
+     "value": 484.7391,
+     "limit": 200.0,
+     "unit": "V",
+     "sense": "at most",
+     "holds": false
+    },
+    {
+     "on": [
+      "part:D2"
+     ],
+     "what": "voltage",
+     "value": 3392.477,
+     "limit": 650.0,
+     "unit": "V",
+     "sense": "at most",
+     "holds": false
+    },
+    {
+     "on": [
+      "part:CC2"
+     ],
+     "what": "voltage",
+     "value": 440.2865,
+     "limit": 250.0,
+     "unit": "V",
+     "sense": "at most",
+     "holds": false
+    }
+   ],
+   "nearest": [
+    {
+     "on": [
+      "part:DC1"
+     ],
+     "what": "voltage",
+     "value": 448.9689,
+     "limit": 600.0,
+     "unit": "V",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:DC2"
+     ],
+     "what": "voltage",
+     "value": 448.8848,
+     "limit": 600.0,
+     "unit": "V",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:CIN1"
+     ],
+     "what": "voltage",
+     "value": 35.3698,
+     "limit": 63.0,
+     "unit": "V",
+     "sense": "at most",
+     "holds": true
+    }
+   ]
+  },
+  {
+   "room": "surge",
+   "verdict": "fail",
+   "says": "the hardest hit is QBH, voltage in a surge of 6 kV: 627 of 600 V",
+   "broken": [
+    {
+     "on": [
+      "part:QAL"
+     ],
+     "what": "voltage in a surge of 6 kV",
+     "value": 627.3603,
+     "limit": 600.0,
+     "unit": "V",
+     "sense": "at most",
+     "holds": false
+    },
+    {
+     "on": [
+      "part:QBH"
+     ],
+     "what": "voltage in a surge of 6 kV",
+     "value": 627.3623,
+     "limit": 600.0,
+     "unit": "V",
+     "sense": "at most",
+     "holds": false
+    }
+   ],
+   "nearest": [
+    {
+     "on": [
+      "part:QBH"
+     ],
+     "what": "voltage in a surge of 2 kV",
+     "value": 494.7582,
+     "limit": 600.0,
+     "unit": "V",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:QAL"
+     ],
+     "what": "voltage in a surge of 2 kV",
+     "value": 494.7565,
+     "limit": 600.0,
+     "unit": "V",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:QBH"
+     ],
+     "what": "voltage in a surge of 1 kV",
+     "value": 451.414,
+     "limit": 600.0,
+     "unit": "V",
+     "sense": "at most",
+     "holds": true
+    }
+   ]
+  },
+  {
+   "room": "closing",
+   "verdict": "pass",
+   "says": "0.4 A when the contacts close at the peak, 0.0 A at the zero crossing",
+   "broken": [],
+   "nearest": [
+    {
+     "on": [
+      "part:K1"
+     ],
+     "what": "rush when its contact closes at the mains' peak",
+     "value": 0.4,
+     "limit": 30.0,
+     "unit": "A",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:K2"
+     ],
+     "what": "rush when its contact closes at the mains' peak",
+     "value": 0.4,
+     "limit": 30.0,
+     "unit": "A",
+     "sense": "at most",
+     "holds": true
+    }
+   ]
+  },
+  {
+   "room": "weld",
+   "verdict": "fail",
+   "says": "the link stays at 30 V with sound contacts and reaches 22 V or more with a welded one",
+   "broken": [
+    {
+     "on": [
+      "part:K1"
+     ],
+     "what": "link voltage that tells that it has welded, 0.1 s after K2 closes",
+     "value": 22.1018,
+     "limit": 80.0,
+     "unit": "V",
+     "sense": "at least",
+     "holds": false
+    },
+    {
+     "on": [
+      "part:K2"
+     ],
+     "what": "link voltage that tells that it has welded, 0.1 s after K1 closes",
+     "value": 22.1016,
+     "limit": 80.0,
+     "unit": "V",
+     "sense": "at least",
+     "holds": false
+    }
+   ],
+   "nearest": [
+    {
+     "on": [
+      "net:LINK"
+     ],
+     "what": "link voltage with one sound contact closed, so that a sound relay isn't called welded",
+     "value": 29.8162,
+     "limit": 40.0,
+     "unit": "V",
+     "sense": "at most",
+     "holds": true
+    }
+   ]
+  },
+  {
+   "room": "sensing",
+   "verdict": "pass",
+   "says": "with the relays open the chip reads 100% of the mains",
+   "broken": [],
+   "nearest": [
+    {
+     "on": [
+      "net:VL",
+      "net:VN"
+     ],
+     "what": "what the chip reads of the mains with the relays open, as a share of what there is",
+     "value": 100.0,
+     "limit": 98.0,
+     "unit": "%",
+     "sense": "at least",
+     "holds": true
+    }
+   ]
+  },
+  {
+   "room": "unplugged",
+   "verdict": "fail",
+   "says": "the blades have 43 V or less from 0.1 s on",
+   "broken": [
+    {
+     "on": [
+      "net:L",
+      "net:N"
+     ],
+     "what": "voltage on the blades 0.1 s after unplugging, as built",
+     "value": 42.5594,
+     "limit": 34.0,
+     "unit": "V",
+     "sense": "at most",
+     "holds": false
+    },
+    {
+     "on": [
+      "net:L",
+      "net:N",
+      "part:K1"
+     ],
+     "what": "voltage on the blades 0.1 s after unplugging, with K1 welded",
+     "value": 41.9561,
+     "limit": 34.0,
+     "unit": "V",
+     "sense": "at most",
+     "holds": false
+    },
+    {
+     "on": [
+      "net:L",
+      "net:N",
+      "part:K2"
+     ],
+     "what": "voltage on the blades 0.1 s after unplugging, with K2 welded",
+     "value": 41.9599,
+     "limit": 34.0,
+     "unit": "V",
+     "sense": "at most",
+     "holds": false
+    }
+   ],
+   "nearest": []
+  },
+  {
+   "room": "noise",
+   "verdict": "fail",
+   "says": "60 dB over the limit for homes at its worst",
+   "broken": [
+    {
+     "on": [
+      "net:L"
+     ],
+     "what": "noise over the limit for homes, at 3375 kHz",
+     "value": 60.2,
+     "limit": 0.0,
+     "unit": "dB",
+     "sense": "at most",
+     "holds": false
+    },
+    {
+     "on": [
+      "net:N"
+     ],
+     "what": "noise over the limit for homes, at 3375 kHz",
+     "value": 60.3,
+     "limit": 0.0,
+     "unit": "dB",
+     "sense": "at most",
+     "holds": false
+    }
+   ],
+   "nearest": []
+  },
+  {
+   "room": "trip",
+   "verdict": "fail",
+   "says": "FAIL: the longest of 5104 islands lived 0 ms, and the rule allows 160 ms.",
+   "broken": [
+    {
+     "on": [
+      "device"
+     ],
+     "what": "islands that lived past 160 ms (H9)",
+     "value": 5104.0,
+     "limit": 0,
+     "unit": "of 5104",
+     "sense": "at most",
+     "holds": false
+    },
+    {
+     "on": [
+      "device"
+     ],
+     "what": "bad mains that it stayed on too long (H5, H6)",
+     "value": 300.0,
+     "limit": 0,
+     "unit": "of 300",
+     "sense": "at most",
+     "holds": false
+    },
+    {
+     "on": [
+      "device"
+     ],
+     "what": "healthy mains that cut it off",
+     "value": 100.0,
+     "limit": 0.5,
+     "unit": "%",
+     "sense": "at most",
+     "holds": false
+    }
+   ],
+   "nearest": [
+    {
+     "on": [
+      "device"
+     ],
+     "what": "distortion in the closed loop",
+     "value": 0.0,
+     "limit": 5.0,
+     "unit": "%",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "device"
+     ],
+     "what": "the longest island",
+     "value": 0.0,
+     "limit": 160.0,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    }
+   ]
+  },
+  {
+   "room": "heat",
+   "verdict": "fail",
+   "says": "about 266 degC in the box; the nearest to its limit is DC2 at 1187 of 150 degC",
+   "broken": [
+    {
+     "on": [
+      "part:MOV1"
+     ],
+     "what": "temperature at 50 degC and full load, estimated",
+     "value": 265.5442,
+     "limit": 85.0,
+     "unit": "degC",
+     "sense": "at most",
+     "holds": false
+    },
+    {
+     "on": [
+      "part:CX1"
+     ],
+     "what": "temperature at 50 degC and full load, estimated",
+     "value": 267.6122,
+     "limit": 115.0,
+     "unit": "degC",
+     "sense": "at most",
+     "holds": false
+    },
+    {
+     "on": [
+      "part:RB1"
+     ],
+     "what": "temperature at 50 degC and full load, estimated",
+     "value": 283.8988,
+     "limit": 155.0,
+     "unit": "degC",
+     "sense": "at most",
+     "holds": false
+    },
+    {
+     "on": [
+      "part:F1"
+     ],
+     "what": "temperature at 50 degC and full load, estimated",
+     "value": 281.5162,
+     "limit": 125.0,
+     "unit": "degC",
+     "sense": "at most",
+     "holds": false
+    },
+    {
+     "on": [
+      "part:K1"
+     ],
+     "what": "temperature at 50 degC and full load, estimated",
+     "value": 265.5442,
+     "limit": 105.0,
+     "unit": "degC",
+     "sense": "at most",
+     "holds": false
+    },
+    {
+     "on": [
+      "part:K2"
+     ],
+     "what": "temperature at 50 degC and full load, estimated",
+     "value": 265.5442,
+     "limit": 105.0,
+     "unit": "degC",
+     "sense": "at most",
+     "holds": false
+    },
+    {
+     "on": [
+      "part:LCM1"
+     ],
+     "what": "temperature at 50 degC and full load, estimated",
+     "value": 281.2786,
+     "limit": 115.0,
+     "unit": "degC",
+     "sense": "at most",
+     "holds": false
+    },
+    {
+     "on": [
+      "part:QAH"
+     ],
+     "what": "temperature at 50 degC and full load, estimated",
+     "value": 352.9216,
+     "limit": 125.0,
+     "unit": "degC",
+     "sense": "at most",
+     "holds": false
+    },
+    {
+     "on": [
+      "part:QAL"
+     ],
+     "what": "temperature at 50 degC and full load, estimated",
+     "value": 269.8007,
+     "limit": 125.0,
+     "unit": "degC",
+     "sense": "at most",
+     "holds": false
+    },
+    {
+     "on": [
+      "part:QBH"
+     ],
+     "what": "temperature at 50 degC and full load, estimated",
+     "value": 269.8007,
+     "limit": 125.0,
+     "unit": "degC",
+     "sense": "at most",
+     "holds": false
+    },
+    {
+     "on": [
+      "part:QBL"
+     ],
+     "what": "temperature at 50 degC and full load, estimated",
+     "value": 352.9738,
+     "limit": 125.0,
+     "unit": "degC",
+     "sense": "at most",
+     "holds": false
+    },
+    {
+     "on": [
+      "part:RS1"
+     ],
+     "what": "temperature at 50 degC and full load, estimated",
+     "value": 270.2962,
+     "limit": 155.0,
+     "unit": "degC",
+     "sense": "at most",
+     "holds": false
+    },
+    {
+     "on": [
+      "part:CY1"
+     ],
+     "what": "temperature at 50 degC and full load, estimated",
+     "value": 265.5442,
+     "limit": 115.0,
+     "unit": "degC",
+     "sense": "at most",
+     "holds": false
+    },
+    {
+     "on": [
+      "part:CIN1"
+     ],
+     "what": "temperature at 50 degC and full load, estimated",
+     "value": 560.6192,
+     "limit": 95.0,
+     "unit": "degC",
+     "sense": "at most",
+     "holds": false
+    },
+    {
+     "on": [
+      "part:T1"
+     ],
+     "what": "temperature at 50 degC and full load, estimated",
+     "value": 631.6781,
+     "limit": 110.0,
+     "unit": "degC",
+     "sense": "at most",
+     "holds": false
+    },
+    {
+     "on": [
+      "part:Q1"
+     ],
+     "what": "temperature at 50 degC and full load, estimated",
+     "value": 357.6098,
+     "limit": 150.0,
+     "unit": "degC",
+     "sense": "at most",
+     "holds": false
+    },
+    {
+     "on": [
+      "part:D1"
+     ],
+     "what": "temperature at 50 degC and full load, estimated",
+     "value": 312.9701,
+     "limit": 150.0,
+     "unit": "degC",
+     "sense": "at most",
+     "holds": false
+    },
+    {
+     "on": [
+      "part:DC1"
+     ],
+     "what": "temperature at 50 degC and full load, estimated",
+     "value": 1177.0658,
+     "limit": 150.0,
+     "unit": "degC",
+     "sense": "at most",
+     "holds": false
+    },
+    {
+     "on": [
+      "part:CC1"
+     ],
+     "what": "temperature at 50 degC and full load, estimated",
+     "value": 268.6132,
+     "limit": 115.0,
+     "unit": "degC",
+     "sense": "at most",
+     "holds": false
+    },
+    {
+     "on": [
+      "part:RC1"
+     ],
+     "what": "temperature at 50 degC and full load, estimated",
+     "value": 289.72,
+     "limit": 155.0,
+     "unit": "degC",
+     "sense": "at most",
+     "holds": false
+    },
+    {
+     "on": [
+      "part:T2"
+     ],
+     "what": "temperature at 50 degC and full load, estimated",
+     "value": 632.634,
+     "limit": 110.0,
+     "unit": "degC",
+     "sense": "at most",
+     "holds": false
+    },
+    {
+     "on": [
+      "part:Q2"
+     ],
+     "what": "temperature at 50 degC and full load, estimated",
+     "value": 358.2082,
+     "limit": 150.0,
+     "unit": "degC",
+     "sense": "at most",
+     "holds": false
+    },
+    {
+     "on": [
+      "part:D2"
+     ],
+     "what": "temperature at 50 degC and full load, estimated",
+     "value": 312.3805,
+     "limit": 150.0,
+     "unit": "degC",
+     "sense": "at most",
+     "holds": false
+    },
+    {
+     "on": [
+      "part:DC2"
+     ],
+     "what": "temperature at 50 degC and full load, estimated",
+     "value": 1186.7942,
+     "limit": 150.0,
+     "unit": "degC",
+     "sense": "at most",
+     "holds": false
+    },
+    {
+     "on": [
+      "part:CC2"
+     ],
+     "what": "temperature at 50 degC and full load, estimated",
+     "value": 268.6242,
+     "limit": 115.0,
+     "unit": "degC",
+     "sense": "at most",
+     "holds": false
+    },
+    {
+     "on": [
+      "part:RC2"
+     ],
+     "what": "temperature at 50 degC and full load, estimated",
+     "value": 290.4328,
+     "limit": 155.0,
+     "unit": "degC",
+     "sense": "at most",
+     "holds": false
+    }
+   ],
+   "nearest": [
+    {
+     "on": [
+      "part:RC2"
+     ],
+     "what": "what it loses",
+     "value": 0.419,
+     "limit": 0.8,
+     "unit": "W",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:RC1"
+     ],
+     "what": "what it loses",
+     "value": 0.407,
+     "limit": 0.8,
+     "unit": "W",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:RB1"
+     ],
+     "what": "what it loses",
+     "value": 0.309,
+     "limit": 0.8,
+     "unit": "W",
+     "sense": "at most",
+     "holds": true
+    }
+   ]
+  }
+ ],
+ "design": {
+  "name": "plug-in-250W-flyback-unfold",
+  "sense": {
+   "line": "L",
+   "neutral": "N"
+  },
+  "control": {
+   "switching": "100 kHz"
+  },
+  "parts": {
+   "MOV1": {
+    "type": "v14e150p",
+    "pins": {
+     "1": "L",
+     "2": "N"
+    }
+   },
+   "CX1": {
+    "type": "x2-1uF-22.5mm",
+    "pins": {
+     "1": "L",
+     "2": "N"
+    }
+   },
+   "RB1": {
+    "type": "res",
+    "ohms": "47 kohm",
+    "watts": "1 W",
+    "pins": {
+     "1": "L",
+     "2": "N"
+    }
+   },
+   "F1": {
+    "type": "fuse-4A-ceramic-0215004",
+    "pins": {
+     "1": "L",
+     "2": "LF"
+    }
+   },
+   "K1": {
+    "type": "relay-105C-gap3-finder",
+    "pins": {
+     "COIL": "RELAY1",
+     "C1": "LF",
+     "C2": "LR"
+    }
+   },
+   "K2": {
+    "type": "relay-105C-gap3-finder",
+    "pins": {
+     "COIL": "RELAY2",
+     "C1": "N",
+     "C2": "NR"
+    }
+   },
+   "LCM1": {
+    "type": "choke-wuerth-3m3-4A",
+    "pins": {
+     "A1": "LR",
+     "A2": "AN",
+     "B1": "NR",
+     "B2": "BN"
+    }
+   },
+   "QAH": {
+    "type": "fet-high-600V-180m",
+    "pins": {
+     "G": "AH",
+     "D": "LINK",
+     "S": "AN"
+    }
+   },
+   "QAL": {
+    "type": "fet-high-600V-180m",
+    "pins": {
+     "G": "AL",
+     "D": "AN",
+     "S": "BRET"
+    }
+   },
+   "QBH": {
+    "type": "fet-high-600V-180m",
+    "pins": {
+     "G": "BH",
+     "D": "LINK",
+     "S": "BN"
+    }
+   },
+   "QBL": {
+    "type": "fet-high-600V-180m",
+    "pins": {
+     "G": "BL",
+     "D": "BN",
+     "S": "BRET"
+    }
+   },
+   "RS1": {
+    "type": "shunt",
+    "ohms": "0.01 ohm",
+    "pins": {
+     "1": "BRET",
+     "2": "HRET"
+    }
+   },
+   "CY1": {
+    "type": "y2-2n2-Y5U",
+    "pins": {
+     "1": "PGND",
+     "2": "HRET"
+    }
+   },
+   "CIN1": {
+    "type": "bulk-uhw1j222",
+    "pins": {
+     "+": "PV",
+     "-": "PGND"
+    }
+   },
+   "T1": {
+    "type": "core-pq35-35-n97",
+    "primary": "12",
+    "secondary": "72",
+    "magnetising": "40 uH",
+    "pins": {
+     "PV": "PV",
+     "SW": "SW1",
+     "SA": "SA1",
+     "SR": "HRET"
+    }
+   },
+   "Q1": {
+    "type": "fet-low-200V-10m7",
+    "pins": {
+     "G": "PHASE1",
+     "D": "SW1",
+     "S": "PGND"
+    }
+   },
+   "D1": {
+    "type": "sic-650V-2A-X1D02065A",
+    "pins": {
+     "A": "SA1",
+     "K": "LINK"
+    }
+   },
+   "DC1": {
+    "type": "ufast-600V-2A-STTH2R06U",
+    "pins": {
+     "A": "SW1",
+     "K": "CL1"
+    }
+   },
+   "CC1": {
+    "type": "ceramic",
+    "value": "1 uF",
+    "volts": "250 V",
+    "pins": {
+     "1": "CL1",
+     "2": "PV"
+    }
+   },
+   "RC1": {
+    "type": "res",
+    "ohms": "22 kohm",
+    "watts": "1 W",
+    "pins": {
+     "1": "CL1",
+     "2": "PV"
+    }
+   },
+   "T2": {
+    "type": "core-pq35-35-n97",
+    "primary": "12",
+    "secondary": "72",
+    "magnetising": "40 uH",
+    "pins": {
+     "PV": "PV",
+     "SW": "SW2",
+     "SA": "SA2",
+     "SR": "HRET"
+    }
+   },
+   "Q2": {
+    "type": "fet-low-200V-10m7",
+    "pins": {
+     "G": "PHASE2",
+     "D": "SW2",
+     "S": "PGND"
+    }
+   },
+   "D2": {
+    "type": "sic-650V-2A-X1D02065A",
+    "pins": {
+     "A": "SA2",
+     "K": "LINK"
+    }
+   },
+   "DC2": {
+    "type": "ufast-600V-2A-STTH2R06U",
+    "pins": {
+     "A": "SW2",
+     "K": "CL2"
+    }
+   },
+   "CC2": {
+    "type": "ceramic",
+    "value": "1 uF",
+    "volts": "250 V",
+    "pins": {
+     "1": "CL2",
+     "2": "PV"
+    }
+   },
+   "RC2": {
+    "type": "res",
+    "ohms": "22 kohm",
+    "watts": "1 W",
+    "pins": {
+     "1": "CL2",
+     "2": "PV"
+    }
+   }
+  },
+  "why": "Two interleaved flyback phases (DCM, 12:72 turns, 40 uH magnetising each) share the 250 W, keeping core flux low so the core loss stays under 1 W each. A 600 V H-bridge unfolds the half-sine LINK at 60 Hz. The blade-side MOV, X2 cap and 47 kohm bleeder discharge the blades under 34 V within about 80 ms. The fuse sits behind the MOV so the surge does not reach it, and each line has its own relay, so a welded contact is detectable. The common-mode choke, X2 cap and Y2 cap from PGND to HRET control the conducted noise through the transformer's capacitance. Each flyback clamp uses an RCD network to hold leakage spikes under the 200 V FET rating."
+ }
+}
