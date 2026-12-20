@@ -43,7 +43,7 @@ def fill(name, **what):
 def apply(device, edits):
     """The device with a change made. Raises ValueError when an edit fits nothing."""
     device = copy.deepcopy(device)
-    parts = device['parts']
+    parts, known = device['parts'], len(device['nets'])
     for edit in edits:
         op, ref = edit['op'], edit.get('part')
         if op not in ('add', 'control') and ref not in parts:
@@ -63,7 +63,7 @@ def apply(device, edits):
                 raise ValueError(f'{ref} has no pin {edit["pin"]}')
             parts[ref]['pins'][edit['pin']] = edit['net']
             if edit['net'] and edit['net'] not in {net['name'] for net in device['nets']}:
-                device['nets'].append({'name': edit['net'], 'kind': 'signal'})
+                device['nets'].append({'name': edit['net'], 'kind': 'low'})
         elif op == 'remove':
             del parts[ref]
             # The file lists what joins two pins inside a part. That goes with the part, or the checker stops at the list and not at the fault.
@@ -88,6 +88,14 @@ def apply(device, edits):
             device['control'][edit['name']] = [edit['value'], *device['control'][edit['name']][1:]]
         else:
             raise ValueError(f'there is no edit {op}')
+    # A net that the file doesn't have yet stands where the one stands that a resistor joins it to.
+    for new in device['nets'][known:]:
+        for part in parts.values():
+            ends = list(part['pins'].values())
+            beside = next((net for net in device['nets'][:known] if len(ends) == 2 and 'ohms' in part and new['name'] in ends and net['name'] in ends), None)
+            if beside:
+                new |= {key: value for key, value in beside.items() if key != 'name'}
+                break
     return device
 
 

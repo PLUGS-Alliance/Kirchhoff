@@ -153,6 +153,19 @@ def low(name):
     return name.lower().replace('-', '_').replace('+', 'p')
 
 
+def beside(circuit, net, power):
+    """The net itself if the deck has it, or the one that a tie joins it to. A part on the control board's ground hangs on the bridge's return."""
+    if net in power:
+        return net
+    for ref in circuit.of('res'):
+        ends = circuit.ends(ref)
+        if net in ends and circuit.figure(ref, 'ohms', 99.0) <= 1.0:
+            other = ends[0] if ends[1] == net else ends[1]
+            if other in power:
+                return other
+    return net
+
+
 class Deck:
     def __init__(self, title):
         self.lines = [f'* {title}']
@@ -387,7 +400,7 @@ def write(circuit, run, title):
             if run.earth:
                 d.c('panel', 'frame', node('PGND'), 'earth', 15e-9, 0.0)
         elif kind == 'cap':
-            a, b = circuit.ends(ref)
+            a, b = (beside(circuit, net, power) for net in circuit.ends(ref))
             if a not in power or b not in power:
                 continue
             on_panel = {a, b} <= {'PV', 'PGND'} or any(net in ('PV', 'PGND') for net in (a, b)) and not ({a, b} & {'LINK', 'HRET', 'LF', 'NF'})

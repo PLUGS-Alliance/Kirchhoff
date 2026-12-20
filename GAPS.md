@@ -22,7 +22,7 @@ shows the gap, and the design still has it. **Scoped** means that we know what t
 | 9 | One bleeder resistor that fails open | Nothing else empties the filter | 147 V on the blades after 0.1 s | 8 V | closed |
 | 10 | The clamp diode's heat | On the sheet's greatest figures it loses twice what typical ones say | 124.5 of 125 degC in the heat room, and over the limit on a finer grid | A diode of 2 A that may reach 150 | closed |
 | 11 | The relay in the heat | The old relay was for air of 85 degC, and the air in the box is at about 81 | 4 degrees to spare | One for 105 degC. It may take 15 ms to close, so the program waits longer | closed |
-| 12 | The control board | No room looked at it: grounds that hang on nothing, a divider past the chip's range, a driver's two inputs swapped | 10 of 27 planted faults got through, all of them on or beside this board | 175 rules, which also follow each order of the program to its switch and each reading to its source | closed for what is known, and scored by new planted faults |
+| 12 | The control board | No room looked at it: grounds that hang on nothing, a divider past the chip's range, a driver's two inputs swapped | 10 of 27 planted faults got through, all of them on or beside this board | 199 rules, which also follow each order of the program to its switch and each reading to its source. Newly planted faults that get through: 8 of 27, then 5 of 28 | closed for what is known |
 | 13 | Loss from all of that | The contacts, the second choke and the bleeder take power, and the two coils hold 0.8 W for as long as it runs | 19.2 W lost at full load, 93.5 % on the weighted mean | 20.0 W and 93.2 %, and 0.8 W for the coils on top | measured |
 | 14 | No ramp (H1) | After an outage, every inverter of a street comes back at once | Full power within a second | 300 s, and 2.7 % of the rated power in any second, where 20 % is allowed | closed |
 | 15 | No fast stop (H12) | Mains that jump to 137 % have to end the power within 17 ms | 37 ms | 9.2 ms | closed |
@@ -54,15 +54,16 @@ shows the gap, and the design still has it. **Scoped** means that we know what t
 
 ## Why gaps get in
 
-Ten causes came up again and again. Each has a fix that works for the next device too.
+Eleven causes came up again and again. Each has a fix that works for the next device too.
 
 1. **The rooms test what the builder thought of.** No room read the requirements, so nothing said that a relay was missing. Fix: `bench/complete.py` has the functions that the class needs, and looks for a part for each.
 2. **Figures stand beside the parts, typed by hand.** The filter's 200 nF was a line of text. A changed capacitor would not have changed it. Fix: `family.derive` works them out from the parts.
 3. **Rooms know this design by name.** The circuit room looked for `C24`. A new part was an error, or took an old part's figures. Fix: `bench/deck.py` reads what a part is and where it stands. The twin's own rooms are partly moved over.
-4. **One author for the device, the rooms and the faults.** The blind spot of one is the blind spot of all. Fix: faults by another model that never sees the rooms, and a second model that judges them blind.
+4. **One author for the device, the rooms and the faults.** The blind spot of one is the blind spot of all. Fix: faults by another model that never sees the rooms, and a second model that judges them blind. Three sets scored the twin 0.63, 0.70 and 0.55. It catches more each time, and in the last one it also refused 4 of 15 sound changes ([`twin/README.md`](twin/README.md)).
 5. **Typical figures where the worst decides.** The clamp diode passed on a typical figure and fails on the sheet's greatest. Fix: the catalogue gives the greatest where the sheet has it.
 6. **A pass without an error bar.** The clamp diode passed at 124.5 of 125 degC, and a finer grid gives 125.5. The longest island was 102, 121 or 148 ms, by the seed of the search. Fix: run the room again finer, or with other seeds, and ask for a margin larger than the difference.
 7. **A part is checked by itself, and it changes the others.** The relay broke the sensing, the noise filter broke the discharge, the surge part moved the voltage for every distance on the board. Fix: after each change, all rooms run again.
 8. **Silence where a figure is missing.** A unit that the reader didn't know came out as a plain number. A loss that couldn't be read counted as 0 W. A part under an old name was skipped. Each of these made a room pass. Fix: what a room can't read stops it. `bench/test.py` holds the cases from this run.
 9. **A rule that finds nothing to judge.** The rule for the drivers' supply looked for a ground by its name, and a small tie stood between. It never ran, and it looked like a pass. Fix: each rule has to have judged something, or the room fails.
 10. **Two halves that are right, and nobody follows the wire between them.** The program was checked against a model of the power stage, and the power stage against the sums. A driver with its two inputs swapped passed both. Fix: `bench/small.py` follows each order from the chip to the switch that moves, and each reading back to what it measures.
+11. **A rule that fits this design too closely.** A rule took a relay's coil to have a plus and a minus, and refused a sound board. Fix: plant sound changes beside the faults, and count what is refused.

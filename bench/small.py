@@ -28,6 +28,47 @@ def walk(circuit, start, through):
     return seen
 
 
+# What a body stands, and gives off with the board at 85 degC: V and W. Vishay CRCW up to 70 degC and on its line to 155, and a 3 W film part.
+BODY = {'chip-0402': (50.0, 0.063 * 0.82), 'chip-0603': (75.0, 0.1 * 0.82), 'chip-0805': (150.0, 0.125 * 0.82), 'chip-1206': (200.0, 0.25 * 0.82), 'resistor-3W': (500.0, 3.0 * 0.82)}
+
+
+def spread(circuit, burns, resistors):
+    """The peak voltage across each resistor between the mains or the link and their return, and its mean heat, with the mains at their highest."""
+    top = si(circuit.device['rating']['voltage']) * 1.1 * math.sqrt(2)
+    way = ('fuse', 'relay', 'coil', 'choke')
+    fixed = {}
+    for net in circuit.power:
+        if net == 'L' or circuit.series(way, net, 'L') is not None:
+            fixed[net] = top
+        elif net == 'N' or circuit.series(way, net, 'N') is not None or net in ('HRET', 'BRET'):
+            fixed[net] = 0.0
+    fixed |= {'LINK': top, 'GNDM': 0.0}
+    rows = [(ref, a, b) for ref, a, b in resistors if circuit.figure(ref, 'ohms') > TIES]
+    reach = {net for net, volts in fixed.items() if volts}
+    seen = set()
+    for start in reach:
+        queue = [start]
+        while queue:
+            net = queue.pop()
+            for ref, a, b in rows:
+                if net in (a, b) and ref not in seen:
+                    seen.add(ref)
+                    other = b if net == a else a
+                    if other not in fixed:
+                        queue.append(other)
+    rows = [row for row in rows if row[0] in seen]
+    volts = dict(fixed)
+    loose = {net for _, a, b in rows for net in (a, b)} - set(fixed)
+    volts |= {net: 0.0 for net in loose}
+    for _ in range(4000):
+        for net in loose:
+            near = [(volts[b if net == a else a], 1 / circuit.figure(ref, 'ohms')) for ref, a, b in rows if net in (a, b)]
+            volts[net] = sum(v * g for v, g in near) / sum(g for _, g in near)
+    for ref, a, b in rows:
+        over = abs(volts[a] - volts[b])
+        burns[ref] = (over, over ** 2 / 2 / circuit.figure(ref, 'ohms'))
+
+
 def small(circuit, finding, room):
     device, findings = circuit.device, []
     parts, types = circuit.parts, circuit.types
@@ -83,6 +124,10 @@ def small(circuit, finding, room):
     for ref in circuit.of('relay'):
         top, bottom = circuit.pins(ref).get('A1'), circuit.pins(ref).get('A2')
         if top and bottom:
+            # The coil has no plus and no minus. The transistor stands at the one end, and that is where the diode begins.
+            switched = {circuit.pins(q)['D'] for q in circuit.of('fet-small')}
+            if top in switched and bottom not in switched:
+                top, bottom = bottom, top
             add([f'part:{ref}', f'net:{bottom}'], 'diodes beside its coil', sum(1 for d in circuit.of('diode') if circuit.ends(d) == (bottom, top)), 1, '', 'at least')
 
     # 5. What the chip reads: inside its range at the most that can come, and not so small that its steps show.
@@ -234,6 +279,7 @@ def small(circuit, finding, room):
 
     # 22. The clamp's resistor takes what the leak of each transformer holds, over a half-cycle of the mains, and the switch stands
     # the voltage at which it does. Half of the energy at the peak, since the power goes with the square of the sine.
+    burns = {}
     stage, panel = device['stage'], si(device['panel']['best_voltage'])
     for ref in circuit.of('fet-low') if 'leak' in stage else []:
         drain = circuit.pins(ref)['D']
@@ -249,12 +295,35 @@ def small(circuit, finding, room):
                 for _ in range(60):
                     volts = math.sqrt(0.25 * leak * peak ** 2 * rate * volts / max(volts - back, 1.0) / sum(1 / ohms(r) for r in rows))
                     volts = max(volts, back * 1.05)
+                for r in rows:
+                    burns[r] = (volts, 0.25 * leak * peak ** 2 * rate / ohms(r) / sum(1 / ohms(q) for q in rows))     # ngspice gives 1.7 W where this says 1.8
                 add([f'part:{ref}', *(f'part:{r}' for r in rows), f'net:{k}'], 'the voltage at which its clamp takes the energy of the leak', volts + panel, circuit.figure(ref, 'most_volts', 200.0), 'V')
+
+    # 24. A chip that can be told to stop has to be told to run.
+    for ref in chips:
+        net = circuit.pins(ref).get('EN')
+        if net:
+            add([f'part:{ref}', f'net:{net}'], 'whether its pin EN is held up', int(bool(walk(circuit, net, resistors) & fed) and net not in returns), 1, '', 'at least')
+
+    # 25. Each resistor stands the voltage across it and the heat in it, as small as its body is.
+    spread(circuit, burns, resistors)
+    for ref, (volts, watts) in sorted(burns.items()):
+        body = next((row for name, row in BODY.items() if name in parts[ref]['type']), None)
+        if body and volts > 20:
+            add([f'part:{ref}'], 'the highest voltage across it', volts, body[0], 'V')
+            add([f'part:{ref}'], 'the heat in it, beside what its body gives off at 85 degC', watts * 1e3, body[1] * 1e3, 'mW')
+
+    # 26. A winding that fills a store through a diode: the diode points at the store.
+    wound = {net for ref in circuit.of('transformer') for pin, net in circuit.pins(ref).items() if pin in ('AS',)}
+    for ref in circuit.of('diode'):
+        a, k = circuit.ends(ref)
+        if len({a, k} & wound) == 1:
+            add([f'part:{ref}', f'net:{k}'], 'whether it points from its winding to the store', int(a in wound), 1, '', 'at least')
 
     # 23. A rule that finds nothing to judge says nothing, and that looks like a pass. So each of these has to have judged something.
     if chip and circuit.of('fet-high') and circuit.of('relay'):
         for said in ('leads to a return', 'whether something feeds', 'loses in a half-cycle', 'diodes beside its coil', 'the current amplifier gives', 'a divider leads' if any('whether a divider' in f['what'] for f in findings) else 'the most that comes to the pin',
-                     'hold its gate off', 'how long its gate takes', 'drivers off while the chip starts', 'the pause between its two', 'capacitance at its pin', 'what it gives', 'lowest voltage that comes', 'takes the energy of the leak'):
+                     'hold its gate off', 'how long its gate takes', 'drivers off while the chip starts', 'the pause between its two', 'capacitance at its pin', 'what it gives', 'lowest voltage that comes', 'takes the energy of the leak', 'the highest voltage across it', 'from its winding to the store'):
             add('device', f'places where the rule "{said}" had something to judge', sum(1 for f in findings if said in f['what']), 1, '', 'at least')
     worst = [f for f in findings if not f['holds']]
     return room('small', f'{len(findings)} rules for the control board, and {len(worst)} broken' + (f', the first at {worst[0]["on"][0][5:]}' if worst else ''), findings)
@@ -308,7 +377,7 @@ def trace(circuit, add, chip, resistors, ties):
                 middle = p['S'] if role == 'high' else p['D']
                 right += [(ref, side)] if terminal[side] in walk(circuit, middle, power + contacts) else []
             if role == 'relay' and circuit.kind(ref) == 'fet-small':
-                right += [(ref, r) for r in circuit.of('relay') if circuit.pins(r).get('A2') == p['D'] and terminal[side] in walk(circuit, circuit.pins(r)['C1'], power) | walk(circuit, circuit.pins(r)['C2'], power)]
+                right += [(ref, r) for r in circuit.of('relay') if p['D'] in (circuit.pins(r).get('A1'), circuit.pins(r).get('A2')) and terminal[side] in walk(circuit, circuit.pins(r)['C1'], power) | walk(circuit, circuit.pins(r)['C2'], power)]
         name = {'phase': f'the switch of phase {side + 1 if role == "phase" else ""}', 'high': f'the upper switch on the side of {side}', 'low': f'the lower switch on the side of {side}', 'relay': f'the relay of {side}'}[role]
         add([f'part:{chip}', *([f'net:{net}'] if net else []), *(f'part:{ref}' for ref in moved)], f'switches that its order for {name} moves, and no other', len(right) if len(moved) <= max(1, len(right)) else 0, 1, '', 'at least')
     phases = [tuple(reached(p)) for p in ('IN1', 'IN2') if has(p)]

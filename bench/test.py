@@ -91,8 +91,8 @@ def noise_has_a_margin():
 
 
 def the_faults_that_got_through_once():
-    """Every planted fault that the rooms missed in the first two sets, and every sound change of both. No simulation: the rules of the control board alone."""
-    for path in sorted((HERE.parent / 'results' / 'faults').glob('set-[12].json')):
+    """Every planted fault that the rooms missed in three sets, and every sound change of them. No simulation: the rules of the control board alone."""
+    for path in sorted((HERE.parent / 'results' / 'faults').glob('set-[123].json')):
         kept = json.loads(path.read_text())
         for row in kept['rows']:
             if row['sound'] or row['id'] in kept['missed']:
@@ -101,7 +101,16 @@ def the_faults_that_got_through_once():
                 assert bool(broken) != row['sound'], (path.name, row['id'], broken)
 
 
+def a_part_on_the_controls_ground_is_in_the_deck():
+    """C39 moved from HRET to GNDM, which a tie joins. The noise deck left it out, and refused a sound design."""
+    from deck import Run, write
+    moved = copy.deepcopy(DEVICE)
+    moved['parts']['C39']['pins']['2'] = 'GNDM'
+    decks = [write(Circuit(family.derive(device)), Run(stage='mean'), 'a run').text(2e-6, 0.01).split('\n') for device in (DEVICE, moved)]
+    assert [row for row in decks[0] if 'c39' in row.lower()] == [row for row in decks[1] if 'c39' in row.lower()] != []
+
+
 if __name__ == '__main__':
-    for test in (units, the_reference_is_whole, last_night_lacks_its_relays, names_dont_matter, a_fuse_in_each_line, the_control_board_holds, a_planted_number_keeps_its_source, two_switches_may_share_a_place, noise_has_a_margin, the_faults_that_got_through_once):
+    for test in (units, the_reference_is_whole, last_night_lacks_its_relays, names_dont_matter, a_fuse_in_each_line, the_control_board_holds, a_planted_number_keeps_its_source, two_switches_may_share_a_place, noise_has_a_margin, the_faults_that_got_through_once, a_part_on_the_controls_ground_is_in_the_deck):
         test()
         print('ok  ', test.__name__.replace('_', ' '))

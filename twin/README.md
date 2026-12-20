@@ -89,8 +89,16 @@ Faults that another model planted, and a third one judged blind, say more. The r
 |---|---|---|---|---|
 | [1](../results/faults/set-1.json) | Claude Sonnet 5.5 | 10 of 27 | 0 of 15 | 0.63 |
 | [2](../results/faults/set-2.json) | Claude Fable 5.2 | 8 of 27 | 0 of 15 | 0.70 |
-SET3
-All 18 misses lay on or beside the control board, or in the program's settings. Each is caught now, by rules that were written after it, so that says nothing about the next fault.
+| [3](../results/faults/set-3.json) | Claude Fable 5.2 | 5 of 28 | 4 of 15 | 0.55 |
+
+The share of faults caught went from 63 % to 70 % to 82 %, and the price came in the last set: rules that had grown tighter refused four sound changes. After each set we wrote rules for what had got through.
+
+- **The 18 misses of the first two sets** lay on or beside the control board, or in the program's settings. No room looked there.
+- **The 5 of the third** were three resistors with a body too small for their heat or voltage, a regulator that is told to stay off, and a diode the wrong way round in the circuit that reads the panel.
+- **Two of the four false alarms are mended.** The noise deck left out a capacitor that hangs on the control board's ground, and a rule took a relay's coil to have a plus and a minus.
+- **The other two stand.** The schematic room says that a supply pin behind a 10 ohm filter has no supply. And it refuses a pin that can see 4.5 V in a surge, behind 998 kohm, which holds the current under half a milliamp.
+
+All 23 misses are caught now, and 2 of the 45 sound changes are still refused. The rules were written after the faults, so that says nothing about the next one. A fourth set would.
 
 We chose the other cases ourselves, so a score of 1 means that a room catches what we thought of. Some rooms were mended after a case got past them, and scored again: the circuit room missed the clamp's resistor and an answer that was no number, the firmware room missed a dead crystal and a crash that leaves the drivers on, and the heat room refused better potting because its solver didn't come to rest.
 

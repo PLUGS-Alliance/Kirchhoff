@@ -325,7 +325,7 @@ def judge(device, out, only=ROOMS, workers=8, tell=print):
             got = how(circuit, out, workers, trim) if name == 'noise' else how(circuit, out, workers)
             if got is None:
                 got = {'room': name, 'verdict': 'not run', 'says': 'the design has no relay in both lines, so there is nothing to run', 'findings': [], 'figures': {}}
-        except Bad as fault:
+        except (Bad, ValueError, ArithmeticError) as fault:     # a circuit that no sum fits has no answer, and that is a fail
             got = {'room': name, 'verdict': 'fail', 'says': f'no answer: {fault}', 'findings': [finding('device', 'runs that ended', 0, 1, 'run', 'at least')], 'figures': {}}
         if name == 'loads' and 'trim' in got['figures']:
             trim = got['figures']['trim']

@@ -2208,7 +2208,7 @@
   {
    "room": "small",
    "verdict": "pass",
-   "says": "175 rules for the control board, and 0 broken",
+   "says": "199 rules for the control board, and 0 broken",
    "findings": [
     {
      "on": [
@@ -4131,6 +4131,250 @@
     },
     {
      "on": [
+      "part:U2",
+      "net:PVA"
+     ],
+     "what": "whether its pin EN is held up",
+     "value": 1.0,
+     "limit": 1,
+     "unit": "",
+     "sense": "at least",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:R1"
+     ],
+     "what": "the highest voltage across it",
+     "value": 115.3224,
+     "limit": 500.0,
+     "unit": "V",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:R1"
+     ],
+     "what": "the heat in it, beside what its body gives off at 85 degC",
+     "value": 2016.129,
+     "limit": 2460.0,
+     "unit": "mW",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:R2"
+     ],
+     "what": "the highest voltage across it",
+     "value": 115.3224,
+     "limit": 500.0,
+     "unit": "V",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:R2"
+     ],
+     "what": "the heat in it, beside what its body gives off at 85 degC",
+     "value": 2016.129,
+     "limit": 2460.0,
+     "unit": "mW",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:R24"
+     ],
+     "what": "the highest voltage across it",
+     "value": 46.669,
+     "limit": 200.0,
+     "unit": "V",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:R24"
+     ],
+     "what": "the heat in it, beside what its body gives off at 85 degC",
+     "value": 119.6703,
+     "limit": 205.0,
+     "unit": "mW",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:R25"
+     ],
+     "what": "the highest voltage across it",
+     "value": 46.669,
+     "limit": 200.0,
+     "unit": "V",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:R25"
+     ],
+     "what": "the heat in it, beside what its body gives off at 85 degC",
+     "value": 119.6703,
+     "limit": 205.0,
+     "unit": "mW",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:R27"
+     ],
+     "what": "the highest voltage across it",
+     "value": 92.6901,
+     "limit": 200.0,
+     "unit": "V",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:R27"
+     ],
+     "what": "the heat in it, beside what its body gives off at 85 degC",
+     "value": 8.6087,
+     "limit": 205.0,
+     "unit": "mW",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:R28"
+     ],
+     "what": "the highest voltage across it",
+     "value": 92.6901,
+     "limit": 200.0,
+     "unit": "V",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:R28"
+     ],
+     "what": "the heat in it, beside what its body gives off at 85 degC",
+     "value": 8.6087,
+     "limit": 205.0,
+     "unit": "mW",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:R33"
+     ],
+     "what": "the highest voltage across it",
+     "value": 92.5903,
+     "limit": 200.0,
+     "unit": "V",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:R33"
+     ],
+     "what": "the heat in it, beside what its body gives off at 85 degC",
+     "value": 8.5901,
+     "limit": 205.0,
+     "unit": "mW",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:R34"
+     ],
+     "what": "the highest voltage across it",
+     "value": 92.5903,
+     "limit": 200.0,
+     "unit": "V",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:R34"
+     ],
+     "what": "the heat in it, beside what its body gives off at 85 degC",
+     "value": 8.5901,
+     "limit": 205.0,
+     "unit": "mW",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:R46"
+     ],
+     "what": "the highest voltage across it",
+     "value": 46.669,
+     "limit": 200.0,
+     "unit": "V",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:R46"
+     ],
+     "what": "the heat in it, beside what its body gives off at 85 degC",
+     "value": 119.6703,
+     "limit": 205.0,
+     "unit": "mW",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:R47"
+     ],
+     "what": "the highest voltage across it",
+     "value": 46.669,
+     "limit": 200.0,
+     "unit": "V",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:R47"
+     ],
+     "what": "the heat in it, beside what its body gives off at 85 degC",
+     "value": 119.6703,
+     "limit": 205.0,
+     "unit": "mW",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:D7",
+      "net:PK"
+     ],
+     "what": "whether it points from its winding to the store",
+     "value": 1.0,
+     "limit": 1,
+     "unit": "",
+     "sense": "at least",
+     "holds": true
+    },
+    {
+     "on": [
       "device"
      ],
      "what": "places where the rule \"leads to a return\" had something to judge",
@@ -4282,10 +4526,32 @@
      "unit": "",
      "sense": "at least",
      "holds": true
+    },
+    {
+     "on": [
+      "device"
+     ],
+     "what": "places where the rule \"the highest voltage across it\" had something to judge",
+     "value": 10.0,
+     "limit": 1,
+     "unit": "",
+     "sense": "at least",
+     "holds": true
+    },
+    {
+     "on": [
+      "device"
+     ],
+     "what": "places where the rule \"from its winding to the store\" had something to judge",
+     "value": 1.0,
+     "limit": 1,
+     "unit": "",
+     "sense": "at least",
+     "holds": true
     }
    ],
    "figures": {},
-   "seconds": 0.0
+   "seconds": 0.6
   },
   {
    "room": "broken",
