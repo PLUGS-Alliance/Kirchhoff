@@ -1685,47 +1685,47 @@
     {"net": "N", "min": "0 V", "max": "0 V", "why": "the zero of the mains side"},
     {
       "net": "HRET",
-      "min": "-650 V",
-      "max": "650 V",
-      "why": "the bridge puts it on the lower of the two lines, and the filter takes both to 647 V in a surge of 6 kV, by bench/rooms.py"
+      "min": "-395 V",
+      "max": "6 V",
+      "why": "the bridge puts it on the lower of the two lines, and its diodes and coils drop some volts as it turns over. RV1 leaves 395 V at 50 A, and the mains peak is 187 V"
     },
     {
       "net": "LINK",
-      "min": "-350 V",
-      "max": "850 V",
-      "why": "the bridge puts it on the upper of the two lines. 847 V in a surge of 6 kV, by bench/rooms.py"
+      "min": "-10 V",
+      "max": "395 V",
+      "why": "the bridge puts it on the upper of the two lines. RV1 leaves 395 V at 50 A, and the mains peak is 187 V"
     },
     {
       "net": "AC1",
-      "min": "-850 V",
-      "max": "850 V",
-      "why": "the bridge joins it to the line. 849 V in a surge of 6 kV, by bench/rooms.py"
+      "min": "-395 V",
+      "max": "395 V",
+      "why": "the bridge joins it to the line. RV1 leaves 395 V at 50 A, and the mains peak is 187 V"
     },
     {
       "net": "AC2",
-      "min": "-850 V",
-      "max": "850 V",
-      "why": "the bridge joins it to the line. 645 V in a surge of 6 kV, by bench/rooms.py"
+      "min": "-395 V",
+      "max": "395 V",
+      "why": "the bridge joins it to the line. RV1 leaves 395 V at 50 A, and the mains peak is 187 V"
     },
-    {"net": "LF", "min": "-700 V", "max": "700 V", "why": "it follows LG while K1 is closed, to 700 V in a surge of 6 kV, by bench/rooms.py"},
-    {"net": "LC", "min": "-1000 V", "max": "1080 V", "why": "the filter rings past the 700 V of RV1, to 1073 V in a surge of 6 kV, by bench/rooms.py. The drawing takes no less than -1000 V"},
-    {"net": "LG", "min": "-700 V", "max": "700 V", "why": "RV1 holds the plug to 700 V in a surge of 6 kV, by bench/rooms.py"},
-    {"net": "NC", "min": "-700 V", "max": "700 V", "why": "695 V in a surge of 6 kV, by bench/rooms.py"},
+    {"net": "LF", "min": "-395 V", "max": "395 V", "why": "RV1 leaves 395 V at 50 A, and the mains peak is 187 V"},
+    {"net": "LC", "min": "-395 V", "max": "395 V", "why": "RV1 leaves 395 V at 50 A, and the mains peak is 187 V"},
+    {"net": "LG", "min": "-395 V", "max": "395 V", "why": "RV1 leaves 395 V at 50 A, and the mains peak is 187 V"},
+    {"net": "NC", "min": "-395 V", "max": "395 V", "why": "with K1 closed and K2 open, as in the check for a welded contact, the line comes through the filter to here"},
     {"net": "KD1", "from": "HRET", "min": "-500 mV", "max": "14 V", "why": "D9 holds it one diode above the 12 V while the coil lets go"},
     {"net": "KD2", "from": "HRET", "min": "-500 mV", "max": "14 V", "why": "D10 holds it one diode above the 12 V while the coil lets go"},
-    {"net": "LE", "min": "-900 V", "max": "900 V", "why": "the filter rings past the 700 V of RV1, to 891 V in a surge of 6 kV, by bench/rooms.py"},
-    {"net": "NE", "min": "-700 V", "max": "700 V", "why": "417 V in a surge of 6 kV, by bench/rooms.py, and with K1 closed and K2 open the line comes through the filter to here"},
-    {"net": "NF", "min": "-700 V", "max": "700 V", "why": "with K1 closed and K2 open, as in the check for a welded contact, the line comes through the filter to here"},
+    {"net": "LE", "min": "-395 V", "max": "395 V", "why": "between the two chokes, so it goes where the lines go"},
+    {"net": "NE", "min": "-395 V", "max": "395 V", "why": "between the two chokes, so it goes where the lines go"},
+    {"net": "NF", "min": "-395 V", "max": "395 V", "why": "with K1 closed and K2 open, as in the check for a welded contact, the line comes through the filter to here"},
     {
       "net": "SA1",
-      "min": "-1000 V",
-      "max": "850 V",
+      "min": "-815 V",
+      "max": "400 V",
       "why": "the winding takes it 3.6 times the panel below HRET and it rings to twice that as the switch closes, and D3 and D4 hold it to LINK"
     },
     {
       "net": "SA2",
-      "min": "-1000 V",
-      "max": "850 V",
+      "min": "-815 V",
+      "max": "400 V",
       "why": "the winding takes it 3.6 times the panel below HRET and it rings to twice that as the switch closes, and D3 and D4 hold it to LINK"
     },
     {
@@ -1761,57 +1761,57 @@
     {
       "net": "LF",
       "from": "HRET",
-      "min": "-270 V",
-      "max": "810 V",
-      "why": "HRET is the lowest line of the bridge. RV2 holds the link to 440 V in a surge of 6 kV, by bench/rooms.py, and the mains peak is 187 V"
+      "min": "-10 V",
+      "max": "395 V",
+      "why": "HRET is the lowest line of the bridge. RV1 leaves 395 V at 50 A, and the mains peak is 187 V"
     },
     {
       "net": "LG",
       "from": "HRET",
-      "min": "-270 V",
-      "max": "810 V",
-      "why": "with the relays closed, HRET is the lowest line of the bridge. With them open, the two dividers hold HRET halfway between the lines. RV2 holds the link to 440 V in a surge of 6 kV, by bench/rooms.py"
+      "min": "-200 V",
+      "max": "395 V",
+      "why": "with the relays closed, HRET is the lowest line of the bridge. With them open, the two dividers hold HRET halfway between the lines. RV1 leaves 395 V at 50 A"
     },
     {
       "net": "N",
       "from": "HRET",
-      "min": "-650 V",
-      "max": "810 V",
-      "why": "with the relays closed, HRET is the lowest line of the bridge. With them open, it is halfway between the lines. 805 V for a line in a surge of 6 kV, by bench/rooms.py"
+      "min": "-200 V",
+      "max": "395 V",
+      "why": "with the relays closed, HRET is the lowest line of the bridge. With them open, it is halfway between the lines. RV1 leaves 395 V at 50 A, and the mains peak is 187 V"
     },
     {
       "net": "LINK",
       "from": "HRET",
       "min": "-10 V",
-      "max": "440 V",
-      "why": "HRET is the lowest line of the bridge. RV2 holds the link to 440 V in a surge of 6 kV, by bench/rooms.py, and the mains peak is 187 V"
+      "max": "395 V",
+      "why": "HRET is the lowest line of the bridge. RV1 leaves 395 V at 50 A, and the mains peak is 187 V"
     },
     {
       "net": "AC1",
       "from": "HRET",
       "min": "-10 V",
-      "max": "440 V",
-      "why": "HRET is the lowest line of the bridge. RV2 holds the link to 440 V in a surge of 6 kV, by bench/rooms.py, and the mains peak is 187 V"
+      "max": "395 V",
+      "why": "HRET is the lowest line of the bridge. RV1 leaves 395 V at 50 A, and the mains peak is 187 V"
     },
     {
       "net": "AC2",
       "from": "HRET",
       "min": "-10 V",
-      "max": "440 V",
-      "why": "HRET is the lowest line of the bridge. RV2 holds the link to 440 V in a surge of 6 kV, by bench/rooms.py, and the mains peak is 187 V"
+      "max": "395 V",
+      "why": "HRET is the lowest line of the bridge. RV1 leaves 395 V at 50 A, and the mains peak is 187 V"
     },
     {
       "net": "SA1",
       "from": "HRET",
       "min": "-420 V",
-      "max": "445 V",
+      "max": "400 V",
       "why": "the winding takes it 3.6 times the panel below HRET and it rings to twice that as the switch closes, and D3 and D4 hold it to LINK"
     },
     {
       "net": "SA2",
       "from": "HRET",
       "min": "-420 V",
-      "max": "445 V",
+      "max": "400 V",
       "why": "the winding takes it 3.6 times the panel below HRET and it rings to twice that as the switch closes, and D3 and D4 hold it to LINK"
     },
     {"net": "M12", "min": "11.4 V", "max": "12.6 V", "why": "U3 holds it, traco, p. 1"},
@@ -1825,8 +1825,8 @@
       "net": "LINK",
       "from": "AC1",
       "min": "-10 V",
-      "max": "440 V",
-      "why": "RV2 holds the link to 440 V in a surge of 6 kV, by bench/rooms.py, and the mains peak is 187 V"
+      "max": "395 V",
+      "why": "RV1 leaves 395 V at 50 A, and the mains peak is 187 V"
     },
     {
       "net": "VB",
@@ -1838,8 +1838,8 @@
       "net": "LINK",
       "from": "AC2",
       "min": "-10 V",
-      "max": "440 V",
-      "why": "RV2 holds the link to 440 V in a surge of 6 kV, by bench/rooms.py, and the mains peak is 187 V"
+      "max": "395 V",
+      "why": "RV1 leaves 395 V at 50 A, and the mains peak is 187 V"
     },
     {
       "net": "AUX",
@@ -1852,15 +1852,15 @@
       "net": "AC1",
       "from": "HRET",
       "min": "-10 V",
-      "max": "440 V",
-      "why": "the bridge. RV2 holds the link to 440 V in a surge of 6 kV, by bench/rooms.py, and the mains peak is 187 V"
+      "max": "395 V",
+      "why": "the bridge. RV1 leaves 395 V at 50 A, and the mains peak is 187 V"
     },
     {
       "net": "AC2",
       "from": "HRET",
       "min": "-10 V",
-      "max": "440 V",
-      "why": "the bridge. RV2 holds the link to 440 V in a surge of 6 kV, by bench/rooms.py, and the mains peak is 187 V"
+      "max": "395 V",
+      "why": "the bridge. RV1 leaves 395 V at 50 A, and the mains peak is 187 V"
     },
     {"net": "GNDP", "min": "0 V", "max": "0 V", "why": "R9 ties it to PGND, to within 1 mV at 100 mA"},
     {"net": "GNDM", "min": "0 V", "max": "0 V", "why": "R23 ties it there, to within 1 mV at 100 mA"},
