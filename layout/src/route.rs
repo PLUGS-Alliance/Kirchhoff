@@ -404,6 +404,13 @@ impl Search {
 /// A way on the grid as pieces of copper.
 fn pieces(grid: &Grid, net: &Net, way: &Vec<(usize, bool)>, out: &mut Vec<Piece>) {
     let point = |cell: usize| ((cell % grid.across) as i64 * GRID, (cell / grid.across) as i64 * GRID);
+    if !net.heavy {
+        // Two tracks that meet end to end share no area but their round ends. So a square inside the end joins them.
+        for (cell, back) in [way[0], way[way.len() - 1]] {
+            let ((x, y), half) = (point(cell), net.width * 7 / 20);
+            out.push(Piece::Plate(Shape { x0: x - half, y0: y - half, x1: x + half, y1: y + half, front: !back, back }));
+        }
+    }
     let mut k = 0;
     while k + 1 < way.len() {
         let ((a, back), (b, other)) = (way[k], way[k + 1]);
