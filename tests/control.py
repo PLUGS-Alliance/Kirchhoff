@@ -32,6 +32,10 @@ FAULTS = [
     ('the jump check looks at one half of the cycle only', [('wave.rt', 'set.bounds.mains <= size ||', 'volts > 0 && set.bounds.mains <= size ||')]),
     ('the jump check never looks at the link', [('wave.rt', ' || self.risen > 0 && set.bounds.link <= link;', ';')]),
     ('the jump check adds up ticks that are not in a row', [('jump.rt', '            self.run = 0;\n', '')]),
+    ('no pause when the voltage stands over the second bound', [('jump.rt', 'if held { 0 } else { duty }', 'duty')]),
+    ('power comes back before a half-cycle was good', [('wave.rt', 'if let Class::Good = class {\n            self.held = false;\n        }', 'self.held = false;')]),
+    ('power goes on after a half-cycle with no crossing', [('wave.rt', '        if !crossed {\n            self.held = true;\n        }\n', '')]),
+    ('a second time over the second bound does not stop it', [('wave.rt', ' || again {', ' {')]),
     ('a tracker that runs away from the best point', [('track.rt', 'if grew < self.drift {', 'if self.drift < grew {')]),
     ('a tracker that does not fold back when the sun goes', [('track.rt', 'if set.gain == 0 || low <= volts {', 'if set.gain == 0 || low <= volts || true {')]),
     ('a tracker that goes over its ceiling', [('track.rt', 'self.forget(set);\n            return ceiling;', 'self.forget(set);\n            return share;')]),
@@ -48,6 +52,7 @@ SOUND = [
     ('the tracker looks the other way first', [('track.rt', 'moved: false, up: false }', 'moved: false, up: true }')]),
     ('the program waits a little longer before it aims', [('relay.rt', 'self.go(Step::Aim, set.open);', 'self.go(Step::Aim, set.open.saturating_add(200));')]),
     ('a jump counts from a strictly greater voltage', [('wave.rt', 'set.bounds.mains <= size ||', 'set.bounds.mains < size ||')]),
+    ('the pause begins from a strictly greater voltage', [('wave.rt', 'set.bounds.top <= size', 'set.bounds.top < size')]),
     ('the fold leaves a tenth, and not an eighth', [('track.rt', 'share / 8', 'share / 10')]),
 ]
 

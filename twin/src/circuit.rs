@@ -544,7 +544,7 @@ pub fn read_case(found: &Json) -> Result<(Case, f64), String> {
         _ => return Err(String::from("the trip room's file has no seed")),
     };
     Ok((Case {
-        power: at(found, "power")?, real: at(found, "real")?, reactive: at(found, "reactive")?, quality: at(found, "quality")?,
+        power: at(found, "power")?, real: at(found, "real")?, reactive: at(found, "reactive")?, iron: false, quality: at(found, "quality")?,
         hertz: at(found, "hertz")?, volts: at(found, "volts")?, fifth: at(found, "fifth")?, seventh: at(found, "seventh")?,
         phase: at(found, "phase")?, event: Event::Opens(opens), ends: at(found, "ends")?, seed, build,
         weak: at(found, "weak")?, begins: Begins::Feeding, contacts: [Contact::Good, Contact::Good], cycles: 6.0, after: 0.02,

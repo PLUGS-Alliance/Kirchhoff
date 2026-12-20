@@ -8,7 +8,7 @@
 //! recent frequency, so that slow drifts of the mains don't distort the current.
 
 use crate::guard::{judge, Class, Guard, Limits};
-use crate::jump::{Bounds, Jump};
+use crate::jump::{paused, Bounds, Jump};
 use crate::relay::{Contacts, Relays};
 use crate::track::{Hunt, Track};
 
@@ -96,6 +96,10 @@ pub struct Controller {
     pub guard: Guard,
     pub relays: Relays,
     pub jump: Jump,
+    /// Whether the voltage stood over the second bound, or missed a crossing of zero, since the last good half-cycle, and whether
+    /// it had before this one.
+    pub held: bool,
+    pub was_held: bool,
     pub track: Track,
     /// Which side of zero the mains is on, as far as the code has seen.
     positive: bool,
@@ -262,6 +266,8 @@ impl Controller {
             guard: Guard::new(),
             relays: Relays::new(),
             jump: Jump::new(),
+            held: false,
+            was_held: false,
             track: Track::new(&set.hunt),
             positive: true,
             since: 0,
@@ -340,7 +346,14 @@ impl Controller {
         let link = (read.link & 4095) as u32;
         // Before the bridge runs, the link holds the highest peak that came, and that says nothing.
         let over = set.bounds.mains <= size || self.risen > 0 && set.bounds.link <= link;
-        if self.jump.take(set.bounds.ticks, over) {
+        // The link alone doesn't count here. If a contact falls open, only the link rises, and a pause would hide that from the count.
+        let high = set.bounds.top <= size;
+        // Mains that ring do it once. Without the mains it comes back with the next half-cycle's current.
+        let again = high && self.was_held;
+        if high {
+            self.held = true;
+        }
+        if self.jump.take(set.bounds.ticks, over) || again {
             self.guard = Guard::new();
         }
         // The mains' own voltage is learnt only while the power stage runs. With the contacts open the pins see it another way.
@@ -388,7 +401,7 @@ impl Controller {
         let bridge = set.rest <= self.since && self.since < self.half.saturating_sub(set.rest);
         Command {
             run: true,
-            duty: if !bridge { 0 } else if set.most_duty < duty { set.most_duty } else { duty },
+            duty: paused(self.held, if !bridge { 0 } else if set.most_duty < duty { set.most_duty } else { duty }),
             bridge,
             positive: self.positive,
             first: orders.first,
@@ -424,6 +437,16 @@ impl Controller {
         let square = if mean < 4294967296 { mean as u32 } else { 4294967295 };
         let class = judge(&set.limits, cycle, square);
         self.guard.take(&set.limits, class);
+        // Power comes back with the first half-cycle that looks like healthy mains.
+        self.was_held = self.held || !crossed;
+        if let Class::Good = class {
+            self.held = false;
+        }
+        // Healthy mains always cross zero in time. If they didn't, a second half-cycle of current on the same side would fill the
+        // iron in the house's motors, and that throws the voltage up when it empties.
+        if !crossed {
+            self.held = true;
+        }
         if let Class::Far = class {
         } else {
             self.apart = zero(self.apart, self.sum.saturating_add(self.before), self.ticks.saturating_add(self.passed), self.guard.tripped);

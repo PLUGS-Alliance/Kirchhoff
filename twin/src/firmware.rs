@@ -117,7 +117,7 @@ pub fn settings(device: &Device, out: &str) -> Result<bool, String> {
     }
     text.push_str("    },\n    bounds: Bounds {\n");
     let b = &set.bounds;
-    for (name, value) in [("mains", b.mains), ("link", b.link), ("ticks", b.ticks)] {
+    for (name, value) in [("mains", b.mains), ("link", b.link), ("ticks", b.ticks), ("top", b.top)] {
         text.push_str(&format!("        {}: {},\n", name, value));
     }
     text.push_str("    },\n    hunt: Hunt {\n");

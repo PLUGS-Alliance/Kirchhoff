@@ -107,6 +107,8 @@ pub struct Case {
     pub power: f64,
     pub real: f64,
     pub reactive: f64,
+    /// Whether the house's coil has iron, which can't hold what a steady voltage brings. A laboratory's load has none.
+    pub iron: bool,
     pub quality: f64,
     pub hertz: f64,
     pub volts: f64,
@@ -143,7 +145,7 @@ pub struct Case {
 /// A case at full power on the mains as they should be, with nothing wrong.
 pub fn plain(plan: &Plan, event: Event, ends: f64, seed: u64, build: Build) -> Case {
     Case {
-        power: 1.0, real: 1.0, reactive: 0.0, quality: 1.0, hertz: plan.hertz, volts: plan.volts, fifth: 0.0, seventh: 0.0,
+        power: 1.0, real: 1.0, reactive: 0.0, iron: false, quality: 1.0, hertz: plan.hertz, volts: plan.volts, fifth: 0.0, seventh: 0.0,
         phase: 0.0, event, ends, seed, build, weak: 1.0, begins: Begins::Feeding, contacts: [Contact::Good, Contact::Good],
         cycles: 6.0, after: 0.02, risen: 1.0, sun: 0.0, fresh: false, motor: false, second: None,
     }
@@ -239,6 +241,12 @@ pub struct Outcome {
     /// When the outlet first and last stood over the voltage at which the power has to end at once.
     pub first_high: Option<f64>,
     pub last_high: f64,
+    /// How long the outlet stood over each bound of `plan.surges` after the event, all its moments added up.
+    pub high_for: Vec<f64>,
+    /// The fundamental of the outlet's voltage, over the cycle before: when it first stood over `rules.jump` after the event,
+    /// and for how long at a stretch. A grid rule's voltages are those, and not the voltage of a moment.
+    pub first_swell: Option<f64>,
+    pub swell: f64,
     /// What the panel gave over the same cycles, and the most that it could have given within the inverter's rating, in watts.
     pub taken: f64,
     pub possible: f64,
@@ -747,8 +755,15 @@ struct House {
     henries: f64,
     farads: f64,
     coil: f64,
+    /// Over this current its iron is full, and the coil holds much less.
+    full: f64,
     motor: Option<Motor>,
 }
+
+/// The iron of a house's motors and transformers is full at this many times the peak that the mains bring it to. Then a coil
+/// has this part of its henries left. Both are guesses: sheets say 1.2 to 2, and a hundredth or less.
+const FULL: f64 = 1.5;
+const LEFT: f64 = 0.02;
 
 /// Nothing is without some capacitance, if only that of the varistor and the wires.
 fn least_farads(plan: &Plan) -> f64 {
@@ -773,13 +788,16 @@ impl House {
         }
         // What the motor takes by itself is already more than the load should be: then it is all there is.
         let mut farads = swing / (round * square);
-        if coil < 0.01 * watts {
+        // At -1 there is no coil at all. A tiny one would be a coil of many henries, which no house has, and it would swing.
+        let none = case.reactive <= -1.0 && !case.motor;
+        if coil < 0.01 * watts && !none {
             farads += (0.01 * watts - coil) / (round * square);
             coil = 0.01 * watts;
         }
         House {
-            volts: 0.0, ohms: if real > 1.0 { square / real } else { square }, henries: square / (round * coil),
+            volts: 0.0, ohms: if real > 1.0 { square / real } else { square }, henries: if none { 1.0e12 } else { square / (round * coil) },
             farads: farads + least_farads(plan), coil: 0.0, motor,
+            full: if case.iron { FULL * 1.4142135623730951 * coil / case.volts } else { 1.0e12 },
         }
     }
 
@@ -848,7 +866,7 @@ pub fn run_with(plan: &Plan, set: &Settings, case: &Case, trace: bool, steps: us
     let mut time = 0.0;
     let mut result = Outcome {
         tripped: None, last_power: 0.0, began: None, opened: None, closings: Vec::new(), flaw: Flaw::Nothing, link_alone: 0.0,
-        distortion: 0.0, sent: 0.0, power_factor: 0.0, direct: 0.0, peak: 0.0, link_peak: 0.0, last_volts: 0.0, first_high: None, last_high: 0.0, taken: 0.0,
+        distortion: 0.0, sent: 0.0, power_factor: 0.0, direct: 0.0, peak: 0.0, link_peak: 0.0, last_volts: 0.0, first_high: None, last_high: 0.0, high_for: vec![0.0; plan.surges.len()], first_swell: None, swell: 0.0, taken: 0.0,
         possible: 0.0, panel_low: plan.panel_open, powers: Vec::new(), trace: Vec::new(), orders: Vec::new(), chip: UNSEEN, notes: Vec::new(),
     };
     // The current over the last whole cycles before the event, for its harmonics.
@@ -859,6 +877,9 @@ pub fn run_with(plan: &Plan, set: &Settings, case: &Case, trace: bool, steps: us
     let mut periods = 0usize;
     let (mut tenth, mut sums) = (0.1, 0.0);
     let mut kept = 0usize;
+    // The last cycle of the outlet's voltage, against a sine and a cosine of the rated frequency.
+    let cycle = (1.0 / (plan.hertz * period) + 0.5) as usize;
+    let (mut ring, mut place, mut along, mut across, mut swells) = (vec![(0.0f64, 0.0f64); cycle], 0usize, 0.0f64, 0.0f64, 0.0f64);
     let feeding = match case.begins {
         Begins::Feeding => true,
         Begins::Waiting => false,
@@ -948,7 +969,8 @@ pub fn run_with(plan: &Plan, set: &Settings, case: &Case, trace: bool, steps: us
                     unit.chip_step(plan, case, *power, light(case, *full, time), h, time, volts, drawn);
                 }
             }
-            house.coil += h / house.henries * volts;
+            let full = house.coil > house.full || house.coil < -house.full;
+            house.coil += h / (if full { house.henries * LEFT } else { house.henries }) * volts;
             let mut takes = house.coil;
             if let Some(motor) = &mut house.motor {
                 takes += motor.step(h, volts);
@@ -986,6 +1008,11 @@ pub fn run_with(plan: &Plan, set: &Settings, case: &Case, trace: bool, steps: us
                 if size > TOUCH {
                     result.last_volts = time;
                 }
+                for (bound, long) in plan.surges.iter().zip(result.high_for.iter_mut()) {
+                    if size > bound.0 {
+                        *long += h;
+                    }
+                }
                 if size > plan.rules.jump * plan.volts * std::f64::consts::SQRT_2 {
                     result.last_high = time;
                     if result.first_high.is_none() {
@@ -999,6 +1026,24 @@ pub fn run_with(plan: &Plan, set: &Settings, case: &Case, trace: bool, steps: us
                 }
             }
             time += h;
+        }
+        let turn = 2.0 * PI * place as f64 / cycle as f64;
+        let now = (house.volts * turn.cos(), house.volts * turn.sin());
+        along += now.0 - ring[place].0;
+        across += now.1 - ring[place].1;
+        ring[place] = now;
+        place = if place + 1 == cycle { 0 } else { place + 1 };
+        let fundamental = 1.4142135623730951 * (along * along + across * across).sqrt() / cycle as f64;
+        if time >= opens && fundamental >= plan.rules.jump * plan.volts {
+            if result.first_swell.is_none() {
+                result.first_swell = Some(time);
+            }
+            swells += period;
+            if swells > result.swell {
+                result.swell = swells;
+            }
+        } else {
+            swells = 0.0;
         }
         let unit = &units[0].0;
         if trace {

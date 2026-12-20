@@ -84,6 +84,8 @@ pub struct Plan {
     pub watts: f64,
     pub volts: f64,
     pub hertz: f64,
+    /// How long the outlet may stand over each voltage in an outage, all its moments added up: volts and seconds.
+    pub surges: Vec<(f64, f64)>,
     pub rules: Rules,
     pub switching: f64,
     pub phases: f64,
@@ -383,10 +385,19 @@ pub fn read(device: &Device) -> Result<Plan, String> {
     let ratio = count("stage.primary")? / count("sense.panel_turns")?;
     let (open, best) = (volts("panel.open_voltage")?, volts("panel.best_voltage")?);
     let (short, best_amps) = (amps("panel.short_current")?, amps("panel.best_current")?);
+    let peak = 1.4142135623730951 * volts("rating.voltage")?;
+    let mut surges = Vec::new();
+    for name in ["first", "second", "third", "fourth"] {
+        let over = format!("rules.surge_{}_voltage", name);
+        if device.has(&over) {
+            surges.push((share(&over)? * peak, seconds(&format!("rules.surge_{}_time", name))?));
+        }
+    }
     let mut plan = Plan {
         watts: device.si("rating.power", Quantity::Power)?,
         volts: volts("rating.voltage")?,
         hertz: hertz("rating.frequency")?,
+        surges,
         rules: Rules {
             island: seconds("rules.island")?,
             far_time: seconds("rules.far_time")?,
@@ -505,12 +516,19 @@ pub fn settings(device: &Device, plan: &Plan) -> Result<Settings, String> {
     } else {
         Hunt { gain: 0, time: 0, step: 0, window: 0, first: 0, least: 0, most: 0, slack: 0, fold: 0 }
     };
-    let bounds = if device.has("control.jump_voltage") {
+    let mut bounds = Bounds { mains: 4096, link: 4096, ticks: 0, top: 4096 };
+    if device.has("control.jump_voltage") {
         let peak = share("control.jump_voltage")? * plan.volts * 1.4142135623730951;
-        Bounds { mains: (peak / plan.line_step) as u32, link: if device.has("sense.link_top") { (peak / plan.link_step) as u32 } else { 4096 }, ticks: count("control.jump_ticks")? }
-    } else {
-        Bounds { mains: 4096, link: 4096, ticks: 0 }
-    };
+        bounds.mains = (peak / plan.line_step) as u32;
+        bounds.ticks = count("control.jump_ticks")?;
+        if device.has("sense.link_top") {
+            bounds.link = (peak / plan.link_step) as u32;
+        }
+    }
+    if device.has("control.pause_voltage") {
+        let peak = share("control.pause_voltage")? * plan.volts * 1.4142135623730951;
+        bounds.top = (peak / plan.line_step) as u32;
+    }
     let ramp = if device.has("control.ramp") { (device.si("control.ramp", Quantity::Time)? * 2.0 * plan.hertz + 0.5) as u32 } else { 0 };
     let fitted = plan.relays.iter().any(|one| one.is_some());
     let ticks = |path: &str| -> Result<u32, String> { Ok((device.si(path, Quantity::Time)? / plan.tick + 0.5) as u32) };

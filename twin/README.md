@@ -14,7 +14,7 @@ The last question is one rule. If the mains go away, the inverter has to stop. B
 | `firmware` | Does the real program start, wait its five minutes, keep its time and fail safe? | The program's own bytes, on a model of the chip |
 | `trip` | Does the inverter let go in time in every island that we can find, and hold on when the mains are healthy? | The same program on the same chip, against a model of the house in Rattle |
 | `relay` | Does a sound inverter start, is a welded or a dead contact caught first, do the contacts meet near a crossing of the mains, and are they open soon after a trip? | The control code against the same model of the house |
-| `jump` | Is the power gone within 17 ms of a voltage jump, are the blades safe soon after the plug is pulled, and how high does the voltage go when little load stays? | The same |
+| `jump` | Is the power gone within 17 ms of a voltage jump, are the blades safe soon after the plug is pulled, and how high does the voltage go in the house, and for how long, when the mains go and little load stays? | The same. The limits for the house are IEEE 1547's, as a talk quotes them |
 | `sun` | Does it take what the panel can give, in any light and under clouds, and does it start slowly? | The same, with a panel that follows the light |
 | `house` | Does it let go with a second inverter or a motor in the house? | The same |
 | `wave` | Is the current clean from a quarter load to full, and how much direct current is in it? | The same |
@@ -39,7 +39,7 @@ The control code in `control/` is whole numbers alone, and the chip runs it 20,0
 | `firmware` | Pass: 10.1 KB, the whole wait of 305.8 s, five faults inside the chip, 6.1 million ticks and none unlike the proved code | |
 | `trip` | Pass: 15,232 islands, none missed. 2 false trips in 5,000 healthy runs, both with notches and ringing on the mains. 455 million ticks and none unlike the proved code | 113.2 of 160 ms. Distortion 4.33 of 5 %. A tick takes 34.1 of the 35 µs that we allow, and 50 is the end |
 | `relay` | Pass: a welded or a dead contact is caught each time | The contacts meet 0.83 ms from a crossing of the mains, and 1.2 is allowed |
-| `jump` | Pass: the power ends 9.2 ms after a jump to 137 %, and 6.2 ms after it when the mains go and little load stays | 9.2 of 17 ms. 334 of 395 V at the outlet |
+| `jump` | Pass: the power ends 7.7 ms after a jump to 137 %. When the mains go and little load stays, the outlet reaches 292 V and is over 238 V for 0.8 ms | 7.7 of 17 ms. 292 of 339 V |
 | `sun` | Pass: 99 % or more of the panel's best at each of five lights | 99.4 %, and 99 is asked |
 | `house` | **Fail**: 64 ms with a second inverter, and 413 ms with a motor | 160 ms |
 | `wave` | Pass: clean from a quarter load to full | Distortion 3.9 of 5 % |
@@ -56,6 +56,7 @@ Two more things are read from the same file, and neither is a gate: [`materials/
 
 The rooms changed the design. Each of these was in the device file until a room refused it:
 
+- The program fed the same side twice. If the mains go and almost nothing is on in the house, the voltage doesn't cross zero in time, and the program began a new half-cycle on the side where it already was. That fills the iron in the house's motors, which then throws the voltage up: over 238 V for 14 ms, where IEEE 1547 allows 3. The room had passed, for its limit was the varistor's own figure. Now no power is given after a missed crossing until the mains look healthy again.
 - The output diodes rang to 550 V, and stood 600 V with no margin. They are 1,200 V parts now.
 - The output diodes ran away in the heat. The board is 1.0 mm thick now, with pads to the floor of the box and more copper round the hot parts.
 - The clamp held the switches on the panel's side only because the diodes in the model were slow. With quick ones, a switch saw 180 V, all that it was allowed. The clamp's resistors are 3.9 kohm now and not 5.6, and the switch sees 161 V. We found this because a planted fault, a resistor ten times too large, got past the room. Now it runs both kinds of diode, and so does the heat room.

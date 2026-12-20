@@ -192,8 +192,8 @@
    "asks": "It stops within a cycle at 137 % of the mains or more.",
    "source": {
     "standard": "Hydro-Québec E.12-07",
-    "clause": "6.1",
-    "read": "secondary",
+    "clause": "7.1, Table 3 with its note 3",
+    "read": "own text",
     "url": "https://pannes.hydroquebec.com/data/transenergie/pdf/E_12-07_10juil2025.pdf"
    },
    "state": "checked",

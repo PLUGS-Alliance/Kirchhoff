@@ -153,39 +153,71 @@ pub fn jump(device: &Device, out: &str, size: usize, firmware: &str) -> Result<b
     figures.push(format!("    \"unplugged\": [\n{}\n    ]", rows.join(",\n")));
 
     // The mains go and only a little load stays. The trip room draws loads near the inverter's power, for those live longest.
-    // With less, the current has nowhere to go, and the voltage rises for everything in the house.
+    // With less, the current has nowhere to go, and the voltage rises for everything in the house. So has the
+    // charge: nothing but the load takes it away.
     let mut other = Dice::new(23);
-    let (mut rows, mut summit, mut slow, mut charged) = (Vec::new(), 0.0, 0.0, 0.0);
+    let (mut rows, mut summit, mut late, mut swell, mut charged) = (Vec::new(), 0.0, 0.0, 0.0, 0.0);
+    let mut over = vec![0.0; plan.surges.len()];
     for (low, high) in [(0.02, 0.1), (0.1, 0.3), (0.3, 0.6), (0.6, 0.85)] {
         let mut cases = Vec::new();
-        for _ in 0..size * 5 {
+        for k in 0..size * 15 {
             let seed = (other.next() * 1.0e15) as u64;
             let mut case = any_island(&plan, &set, &mut other, seed).case;
             case.real = other.from(low, high);
+            let watts = plan.watts * case.power;
+            if k % 2 == 0 {
+                // What swings in the load goes with the load, as in the rule's own test, and not with the inverter's power.
+                case.quality = other.from(0.0, 1.0) * plan.rules.quality * case.real;
+            } else {
+                // The capacitors of lamps and chargers that take next to nothing, and no coil: up to 20 of 0.5 uF.
+                case.quality = 6.283185307179586 * plan.hertz * plan.volts * plan.volts * other.from(0.0, 1.0e-5) / watts;
+                case.reactive = -1.0;
+            }
+            case.after = 0.15;
+            case.iron = true;
             cases.push(case);
         }
         let found = each(&plan, &set, &cases);
-        let (mut peak, mut long, mut stored, mut lives, mut feeds, mut count) = (0.0, 0.0, 0.0, 0.0, 0.0, 0);
+        let (mut peak, mut long, mut stored, mut lives, mut feeds, mut count, mut slow) = (0.0, 0.0, 0.0, 0.0, 0.0, 0, 0);
+        let (mut swells, mut swelled, mut sums) = (0.0, 0.0, vec![0.0; plan.surges.len()]);
         for k in 0..found.len() {
             let (one, from) = (&found[k], opens(&cases[k]));
+            let ends = match one.tripped { Some(at) => larger(one.last_power, at), None => 9.0 + from };
             peak = larger(peak, one.peak);
             stored = larger(stored, one.link_peak);
-            lives = larger(lives, match one.tripped { Some(at) => larger(one.last_power, at) - from, None => 9.0 });
+            lives = larger(lives, ends - from);
             if let Some(first) = one.first_high {
                 count += 1;
                 long = larger(long, one.last_high - first);
-                feeds = larger(feeds, if one.tripped.is_some() { one.last_power - first } else { 9.0 });
+                feeds = larger(feeds, ends - first);
+                if ends - first > within {
+                    slow += 1;
+                }
+            }
+            if let Some(first) = one.first_swell {
+                swelled = larger(swelled, ends - first);
+            }
+            swells = larger(swells, one.swell);
+            for (most, took) in sums.iter_mut().zip(one.high_for.iter()) {
+                *most = larger(*most, *took);
             }
         }
         summit = larger(summit, peak);
-        slow = larger(slow, feeds);
+        late = larger(late, swelled);
+        swell = larger(swell, swells);
         charged = larger(charged, stored);
-        rows.push(format!("      {{\"load_over_power\": [{}, {}], \"runs\": {}, \"most_volts_at_the_outlet\": {}, \"runs_over_137_percent\": {}, \"ms_from_137_percent_to_the_last_power\": {}, \"ms_from_the_first_to_the_last_moment_over_it\": {}, \"most_volts_on_the_link\": {}, \"lives_ms\": {}}}",
-            low, high, cases.len(), round(peak, 0), count, round(feeds * 1000.0, 2), round(long * 1000.0, 2), round(stored, 0), round(lives * 1000.0, 1)));
+        for (most, took) in over.iter_mut().zip(sums.iter()) {
+            *most = larger(*most, *took);
+        }
+        let sums: Vec<String> = sums.iter().map(|long| format!("{}", round(long * 1000.0, 2))).collect();
+        rows.push(format!("      {{\"load_over_power\": [{}, {}], \"runs\": {}, \"most_volts_at_the_outlet\": {}, \"ms_over_each_bound\": [{}], \"ms_of_fundamental_over_137_percent\": {}, \"ms_from_there_to_the_last_power\": {}, \"runs_with_a_moment_over_137_percent\": {}, \"ms_from_such_a_moment_to_the_last_power\": {}, \"runs_where_that_is_over_17\": {}, \"ms_from_the_first_to_the_last_moment_over_it\": {}, \"most_volts_on_the_link\": {}, \"lives_ms\": {}}}",
+            low, high, cases.len(), round(peak, 0), sums.join(", "), round(swells * 1000.0, 2), round(swelled * 1000.0, 2), count, round(feeds * 1000.0, 2), slow, round(long * 1000.0, 2), round(stored, 0), round(lives * 1000.0, 1)));
     }
-    all.push(most(&["net:LG"], "time from 137 % at the outlet until the power ends, when the mains go and little load stays", slow * 1000.0, within * 1000.0, "ms"));
-    if let Some(surge) = &plan.surge {
-        all.push(most(&["net:LG"], "highest voltage at the outlet when the mains go and little load stays", summit, surge.clamp, "V"));
+    all.push(most(&["net:LG"], "time from 137 % at the outlet until the power ends, when the mains go and little load stays", late * 1000.0, within * 1000.0, "ms"));
+    all.push(most(&["net:LG"], "longest time with 137 % at the outlet, when the mains go and little load stays", swell * 1000.0, 1000.0 / plan.hertz, "ms"));
+    for (bound, long) in plan.surges.iter().zip(over.iter()) {
+        let name = if bound.1 > 0.0 { format!("time with more than {} V at the outlet, all moments added up, when the mains go and little load stays", round(bound.0, 0)) } else { String::from("highest voltage at the outlet when the mains go and little load stays") };
+        all.push(if bound.1 > 0.0 { most(&["net:LG"], &name, long * 1000.0, bound.1 * 1000.0, "ms") } else { most(&["net:LG"], &name, summit, bound.0, "V") });
     }
     if let Some(surge) = &plan.link_surge {
         all.push(most(&["net:LINK"], "highest voltage on the link when the mains go and little load stays", charged, surge.clamp, "V"));
@@ -195,7 +227,7 @@ pub fn jump(device: &Device, out: &str, size: usize, firmware: &str) -> Result<b
     // A contact that falls open by itself: the house's mains stays healthy, and only the link tells.
     if plan.relays[0].is_some() {
         let (mut cases, mut starts) = (Vec::new(), Vec::new());
-        for _ in 0..size / 2 {
+        for _ in 0..size * 2 {
             let at = 0.5 + dice.from(0.0, 0.0167);
             let power = dice.from(0.1, 1.0);
             cases.push(any_run(&plan, &mut dice, Event::Drops(at), at + 0.4, power));

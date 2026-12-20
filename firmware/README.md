@@ -27,7 +27,7 @@ python3 firmware/build.py bazel-bin/twin/twin out/firmware
 | The two relays | Off at reset, after a crash and while anything is wrong. After the wait, each contact closes alone for a moment. If the link fills, the other has welded, and the program stays off. Then both close just before a crossing of the mains |
 | A start | Five minutes of slow rise to full power |
 | The sun | A tracker holds the panel at a voltage and moves it a little at a time to where more power goes out |
-| A voltage jump | 33 readings in a row over 120 % of the peak, at the mains or at the link, and the power stage stops |
+| A voltage jump | 33 readings in a row over 120 % of the peak, at the mains or at the link, and the power stage stops. One reading of the mains over 122 %, or a half-cycle with no crossing of zero, and no power is given until a half-cycle was good. A second time before that, and it stops |
 | The two switches at the panel | Two timers, half a period apart |
 | `watch`, each millisecond | Reads the thermistor, and feeds the watchdog if the control interrupt and the slowest task are alive |
 | `read_over` | Reads the whole program about eight times a second, and holds the drivers off if a bit of it or a stack's end changed |
