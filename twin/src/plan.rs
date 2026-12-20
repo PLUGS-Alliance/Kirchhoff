@@ -13,6 +13,7 @@ pub struct Tolerance {
     pub capacitor: f64,
     pub clock: f64,
     pub offset: f64,
+    pub drop: f64,
 }
 
 pub struct Rules {
@@ -59,6 +60,8 @@ pub struct Plan {
     /// One step of the converter, in volts of the mains, volts of the panel and amperes.
     pub line_step: f64,
     pub panel_step: f64,
+    /// How much lower than the panel's voltage the reading is, in volts of the panel.
+    pub panel_lost: f64,
     pub current_step: f64,
     pub noise: f64,
     pub tolerance: Tolerance,
@@ -77,6 +80,8 @@ pub fn read(device: &Device) -> Result<Plan, String> {
     let step = volts("sense.reference")? / count("sense.levels")?;
     let (line_top, line_bottom) = (ohms("sense.line_top")?, ohms("sense.line_bottom")?);
     let (panel_top, panel_bottom) = (ohms("sense.panel_top")?, ohms("sense.panel_bottom")?);
+    // The winding shows the panel's voltage by its turns, less what its diode keeps.
+    let ratio = count("stage.primary")? / count("sense.panel_turns")?;
     let (open, best) = (volts("panel.open_voltage")?, volts("panel.best_voltage")?);
     let (short, best_amps) = (amps("panel.short_current")?, amps("panel.best_current")?);
     Ok(Plan {
@@ -120,7 +125,8 @@ pub fn read(device: &Device) -> Result<Plan, String> {
         tick: seconds("control.tick")?,
         top: device.count("control.timer")? as u32,
         line_step: step * (line_top + line_bottom) / line_bottom,
-        panel_step: step * (panel_top + panel_bottom) / panel_bottom,
+        panel_step: step * (panel_top + panel_bottom) / panel_bottom * ratio,
+        panel_lost: volts("sense.panel_drop")? * ratio,
         current_step: step / (count("sense.gain")? * ohms("sense.shunt")?),
         noise: count("sense.noise")?,
         tolerance: Tolerance {
@@ -131,6 +137,7 @@ pub fn read(device: &Device) -> Result<Plan, String> {
             capacitor: share("tolerance.capacitor")?,
             clock: share("tolerance.clock")?,
             offset: count("tolerance.offset")?,
+            drop: share("tolerance.drop")?,
         },
     })
 }
@@ -169,7 +176,8 @@ pub fn settings(device: &Device, plan: &Plan) -> Result<Settings, String> {
         drive: (1.4142135623730951 * plan.watts / plan.line_step * 1000.0) as u32,
         most_current: (device.si("control.most_current", Quantity::Current)? * 1000.0) as u32,
         line_step: (plan.line_step * 1.0e6) as u32,
-        panel_step: (plan.panel_step * 1.0e6) as u32,
+        // The scale is right at the panel's best voltage, where it matters most.
+        panel_step: (plan.panel_step * plan.panel_volts / (plan.panel_volts - plan.panel_lost) * 1.0e6) as u32,
         current_step: (plan.current_step * 1.0e6) as u32,
         stage: (2.0 * plan.coil_henries * plan.switching / (plan.phases * plan.stage_share) * 1000.0) as u32,
         top: plan.top,

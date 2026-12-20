@@ -63,14 +63,16 @@
     "primary": ["5 turns", "K", "design"],
     "secondary": ["18 turns", "K", "design"],
     "share": ["93 %", "E", "design, what leaves of what is taken, checked by the circuit room"],
-    "link": ["680 nF", "K", "design"]
+    "link": ["1 uF", "K", "design, the circuit room and the trip room chose it over 0.68 uF: less distortion"],
+    "leak": ["1.5 %", "?", "typical, windings in three layers"],
+    "between": ["40 pF", "?", "typical, from the primary to the secondary of one transformer"]
   },
   "filter": {
     "coil": ["94 uH", "K", "design, two of 47 uH, one in each leg"],
     "choke_leak": ["20 uH", "?", "typical, 0.6 % of the choke's 3.3 mH"],
-    "resistance": ["180 mohm", "E", "design, two coils, choke, fuse and shunt"],
+    "resistance": ["230 mohm", "E", "design, two coils, both windings of the choke, fuse and shunt"],
     "capacitor": ["200 nF", "K", "design, two of 0.1 uF"],
-    "bridge_resistance": ["480 mohm", "E", "design, two switches at 100 degC"]
+    "bridge_resistance": ["500 mohm", "E", "design, two switches at 100 degC"]
   },
   "panel": {
     "open_voltage": ["38.6 V", "K", "phono"],
@@ -126,7 +128,8 @@
     "filter_coil": ["20 %", "E", "typical"],
     "capacitor": ["10 %", "K", "typical, for film, grade K"],
     "clock": ["50 ppm", "E", "typical, for a crystal"],
-    "offset": ["4 steps", "E", "typical"]
+    "offset": ["4 steps", "E", "typical"],
+    "drop": ["30 %", "E", "typical, a diode over its current and temperature"]
   },
   "lands": {
     "TO-263": {
@@ -180,11 +183,11 @@
       ]
     },
     "1210": {
-      "source": "tdk-100n",
+      "source": "tdk-100n, the widest gap that it allows",
       "mark": "K",
       "body": ["-1.65 mm", "-1.25 mm", "1.65 mm", "1.25 mm"],
       "height": "2.5 mm",
-      "pads": [["1", "-1.65 mm", "0 mm", "1.1 mm", "2.2 mm"], ["2", "1.65 mm", "0 mm", "1.1 mm", "2.2 mm"]]
+      "pads": [["1", "-1.75 mm", "0 mm", "1.1 mm", "2.2 mm"], ["2", "1.75 mm", "0 mm", "1.1 mm", "2.2 mm"]]
     },
     "0603": {
       "source": "vishay-crcw",
@@ -201,11 +204,11 @@
       "pads": [["1", "-0.975 mm", "0 mm", "0.95 mm", "1.45 mm"], ["2", "0.975 mm", "0 mm", "0.95 mm", "1.45 mm"]]
     },
     "1206": {
-      "source": "vishay-crcw",
-      "mark": "K",
+      "source": "kicad-lands",
+      "mark": "E",
       "body": ["-1.6 mm", "-0.8 mm", "1.6 mm", "0.8 mm"],
       "height": "0.6 mm",
-      "pads": [["1", "-1.275 mm", "0 mm", "1.05 mm", "1.8 mm"], ["2", "1.275 mm", "0 mm", "1.05 mm", "1.8 mm"]]
+      "pads": [["1", "-1.4625 mm", "0 mm", "1.125 mm", "1.75 mm"], ["2", "1.4625 mm", "0 mm", "1.125 mm", "1.75 mm"]]
     },
     "2512": {
       "source": "vishay-wsl",
@@ -303,12 +306,12 @@
         ["2", "2.54 mm", "0 mm", "2.4 mm", "2.4 mm", "1.3 mm"]
       ]
     },
-    "X2-15-big": {
+    "X2-22": {
       "source": "tdk-x2",
       "mark": "K",
-      "body": ["-9 mm", "-5.5 mm", "9 mm", "5.5 mm"],
-      "height": "18.5 mm",
-      "pads": [["1", "-7.5 mm", "0 mm", "2 mm", "2 mm", "1.1 mm"], ["2", "7.5 mm", "0 mm", "2 mm", "2 mm", "1.1 mm"]]
+      "body": ["-13.25 mm", "-5.5 mm", "13.25 mm", "5.5 mm"],
+      "height": "20.5 mm",
+      "pads": [["1", "-11.25 mm", "0 mm", "2 mm", "2 mm", "1.1 mm"], ["2", "11.25 mm", "0 mm", "2 mm", "2 mm", "1.1 mm"]]
     },
     "X2-15-small": {
       "source": "tdk-x2",
@@ -463,9 +466,11 @@
       "model": {
         "on": ["15.5 mohm", "E", "infineon, Figure 9, at 100 degC"],
         "charge": ["65 nC", "K", "infineon, p. 3"],
-        "output": ["401 pF", "K", "infineon, p. 3, at 100 V"],
+        "output": ["4 nF", "E", "infineon, p. 3, so at 0 V that its 401 pF at 100 V comes out"],
         "most_volts": ["200 V", "K", "infineon, p. 2"],
-        "most_peak": ["352 A", "K", "infineon, p. 1"]
+        "most_peak": ["352 A", "K", "infineon, p. 1"],
+        "body": ["1 V", "K", "infineon, p. 3, typical"],
+        "fall": ["11 ns", "K", "infineon, p. 3, typical, at 44 A"]
       }
     },
     "fet-600": {
@@ -487,7 +492,9 @@
       },
       "model": {
         "on": ["250 mohm", "E", "infineon-p7, between its figures at 25 and 150 degC"],
-        "most_volts": ["600 V", "K", "infineon-p7"]
+        "most_volts": ["600 V", "K", "infineon-p7"],
+        "output": ["600 pF", "E", "infineon-p7, so at 0 V that its 19 pF at 400 V comes out"],
+        "body": ["900 mV", "K", "infineon-p7, typical"]
       }
     },
     "diode-sic": {
@@ -564,7 +571,8 @@
       "pins": [
         {"pin": "1", "name": "1", "role": "passive", "min": "-100 V", "max": "100 V"},
         {"pin": "2", "name": "2", "role": "passive"}
-      ]
+      ],
+      "model": {"series": ["4 mohm", "?", "typical, at 100 kHz"]}
     },
     "mlcc-250V": {
       "part": "C3225X7R2E104M200AE",
@@ -577,7 +585,8 @@
       "pins": [
         {"pin": "1", "name": "1", "role": "passive", "min": "-250 V", "max": "250 V"},
         {"pin": "2", "name": "2", "role": "passive"}
-      ]
+      ],
+      "model": {"series": ["20 mohm", "?", "typical, at 100 kHz"]}
     },
     "mlcc-25V": {
       "part": "a 25 V X7R ceramic",
@@ -606,17 +615,18 @@
       ]
     },
     "film-x2": {
-      "part": "B32922C3684K000",
+      "part": "B32923C3105K000",
       "maker": "TDK",
       "source": "tdk-x2",
       "mark": "E",
-      "land": "X2-15-big",
+      "land": "X2-22",
       "ground": "2",
       "capacitor": "yes",
       "pins": [
         {"pin": "1", "name": "1", "role": "passive", "min": "-630 V", "max": "630 V"},
         {"pin": "2", "name": "2", "role": "passive"}
-      ]
+      ],
+      "model": {"series": ["20 mohm", "?", "typical, at 100 kHz"]}
     },
     "film-x2-small": {
       "part": "B32922C3104K000",
@@ -629,7 +639,8 @@
       "pins": [
         {"pin": "1", "name": "1", "role": "passive", "min": "-630 V", "max": "630 V"},
         {"pin": "2", "name": "2", "role": "passive"}
-      ]
+      ],
+      "model": {"series": ["50 mohm", "?", "typical, at 100 kHz"]}
     },
     "chip-0603": {
       "part": "CRCW0603",
@@ -786,6 +797,16 @@
         "inside": ["4 K/W", "?", "typical, winding to its face"],
         "ceiling": ["110 degC", "K", "design, the core loses least near 100 degC"],
         "mass": ["80 g", "E", "tdk-pq, core set and an estimate for copper"]
+      },
+      "model": {
+        "primary_ohms": ["4 mohm", "?", "typical, 5 turns of litz with what the frequency adds"],
+        "secondary_ohms": ["60 mohm", "?", "typical, 18 turns of litz with what the frequency adds"],
+        "core": ["3 kohm", "?", "typical, across the primary"],
+        "winding": ["60 pF", "?", "typical, across the secondary"],
+        "area": ["127.5 mm2", "K", "tdk-pq, its smallest section"],
+        "most_flux": ["410 mT", "?", "typical, N97 at 100 degC"],
+        "core_loss": ["5.8 W", "K", "tdk-pq, at most, for a set at 200 mT, 100 kHz and 100 degC"],
+        "steep": ["250 %", "E", "typical, how the loss grows with the flux"]
       }
     },
     "flyback": {
@@ -812,6 +833,16 @@
         "inside": ["4 K/W", "?", "typical, winding to its face"],
         "ceiling": ["110 degC", "K", "design, the core loses least near 100 degC"],
         "mass": ["80 g", "E", "tdk-pq, core set and an estimate for copper"]
+      },
+      "model": {
+        "primary_ohms": ["4 mohm", "?", "typical, 5 turns of litz with what the frequency adds"],
+        "secondary_ohms": ["60 mohm", "?", "typical, 18 turns of litz with what the frequency adds"],
+        "core": ["3 kohm", "?", "typical, across the primary"],
+        "winding": ["60 pF", "?", "typical, across the secondary"],
+        "area": ["127.5 mm2", "K", "tdk-pq, its smallest section"],
+        "most_flux": ["410 mT", "?", "typical, N97 at 100 degC"],
+        "core_loss": ["5.8 W", "K", "tdk-pq, at most, for a set at 200 mT, 100 kHz and 100 degC"],
+        "steep": ["250 %", "E", "typical, how the loss grows with the flux"]
       }
     },
     "panel-terminal": {
@@ -845,7 +876,8 @@
       "mark": "K",
       "land": "axial-fuse",
       "pins": [{"pin": "1", "name": "1", "role": "passive"}, {"pin": "2", "name": "2", "role": "passive"}],
-      "heat": {"inside": ["20 K/W", "?", "typical"], "ceiling": ["100 degC", "?", "typical"], "mass": ["1 g", "?", "typical"]}
+      "heat": {"inside": ["20 K/W", "?", "typical"], "ceiling": ["100 degC", "?", "typical"], "mass": ["1 g", "?", "typical"]},
+      "model": {"series": ["20 mohm", "?", "typical, a 4 A fuse when cold"]}
     },
     "chip-fuse": {
       "part": "a 1 A 63 V chip fuse",
@@ -872,6 +904,10 @@
         "inside": ["5 K/W", "?", "typical"],
         "ceiling": ["115 degC", "E", "typical, class B less 15 degrees"],
         "mass": ["30 g", "?", "typical"]
+      },
+      "model": {
+        "series": ["35 mohm", "K", "wurth-choke, its greatest for each winding"],
+        "core": ["10 kohm", "?", "typical, its core as a resistor beside the leakage"]
       }
     },
     "coil": {
@@ -889,7 +925,8 @@
       "model": {
         "series": ["60 mohm", "K", "wurth-coil, its greatest at 20 degC"],
         "most_peak": ["4.5 A", "K", "wurth-coil, its saturation current"],
-        "most_volts": ["120 V", "K", "wurth-coil, its operating voltage"]
+        "most_volts": ["120 V", "K", "wurth-coil, its operating voltage"],
+        "core": ["10 kohm", "?", "typical, its core as a resistor beside it"]
       }
     },
     "varistor": {
@@ -1177,7 +1214,7 @@
     "R9": {"type": "chip-1206", "value": "a tie", "ohms": "10 mohm", "tolerance": "5 %", "pins": {"1": "PGND", "2": "GNDP"}},
     "D3": {"type": "diode-sic", "pins": {"K": "LINK", "A": "SA1"}},
     "D4": {"type": "diode-sic", "pins": {"K": "LINK", "A": "SA2"}},
-    "C16": {"type": "film-x2", "value": "680 nF", "pins": {"1": "LINK", "2": "HRET"}},
+    "C16": {"type": "film-x2", "value": "1 uF", "pins": {"1": "LINK", "2": "HRET"}},
     "Q3": {"type": "fet-600", "pins": {"G": "GAH", "D": "LINK", "S": "AC1"}},
     "Q4": {"type": "fet-600", "pins": {"G": "GAL", "D": "AC1", "S": "BRET"}},
     "Q5": {"type": "fet-600", "pins": {"G": "GBH", "D": "LINK", "S": "AC2"}},
@@ -1274,8 +1311,14 @@
     "J2": {"type": "mains-terminal", "value": "120 V", "pins": {"L": "L", "N": "N"}},
     "R24": {"type": "chip-1206", "value": "150 kohm", "ohms": "150 kohm", "tolerance": "1 %", "pins": {"1": "LF", "2": "XM"}},
     "R25": {"type": "chip-1206", "value": "150 kohm", "ohms": "150 kohm", "tolerance": "1 %", "pins": {"1": "XM", "2": "N"}},
-    "R26": {"type": "chip-0603", "value": "100 ohm", "ohms": "100 ohm", "tolerance": "1 %", "pins": {"1": "BRET", "2": "VI"}},
-    "C25": {"type": "mlcc-50V", "value": "1 nF", "pins": {"1": "VI", "2": "GNDM"}},
+    "R26": {
+      "type": "chip-0603",
+      "value": "2.2 kohm",
+      "ohms": "2.2 kohm",
+      "tolerance": "1 %",
+      "pins": {"1": "BRET", "2": "VI"}
+    },
+    "C25": {"type": "mlcc-50V", "value": "470 pF", "pins": {"1": "VI", "2": "GNDM"}},
     "R27": {"type": "chip-1206", "value": "499 kohm", "ohms": "499 kohm", "tolerance": "1 %", "pins": {"1": "LF", "2": "LM"}},
     "R28": {"type": "chip-1206", "value": "499 kohm", "ohms": "499 kohm", "tolerance": "1 %", "pins": {"1": "LM", "2": "VL"}},
     "R29": {
@@ -1582,5 +1625,15 @@
     {"net": "VA", "from": "HRET", "min": "0 V", "max": "408 V", "why": "it stands 12.6 V above AC1 or AC2 at most"},
     {"net": "VB", "from": "HRET", "min": "0 V", "max": "408 V", "why": "it stands 12.6 V above AC1 or AC2 at most"}
   ],
-  "board": {"width": "200 mm", "height": "110 mm"}
+  "board": {
+    "width": "200 mm",
+    "height": "110 mm",
+    "edges": {"J1": "left", "J2": "right"}
+  },
+  "circuit": {
+    "nets": ["PV", "PGND", "SW1", "SW2", "CL1", "CL2", "SA1", "SA2", "LINK", "HRET", "AC1", "AC2", "BRET", "LC", "NC", "LF", "N", "L", "XM"],
+    "warm": ["8.333333 ms", "K", "design, half a cycle before the figures count"],
+    "agree": ["0.5 %", "K", "design, how well the sums of ngspice have to close"],
+    "same": ["3 %", "E", "design, how near the trip room and ngspice have to be to each other"]
+  }
 }

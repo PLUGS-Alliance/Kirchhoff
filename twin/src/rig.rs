@@ -93,6 +93,8 @@ pub struct Build {
     pub capacitor: f64,
     pub clock: f64,
     pub offset: f64,
+    /// The drop of the diode that reads the panel.
+    pub drop: f64,
 }
 
 pub const AS_DESIGNED: Build = Build {
@@ -105,6 +107,7 @@ pub const AS_DESIGNED: Build = Build {
     capacitor: 1.0,
     clock: 1.0,
     offset: 0.0,
+    drop: 1.0,
 };
 
 /// A build with each part somewhere in its tolerance.
@@ -120,6 +123,7 @@ pub fn any_build(plan: &Plan, dice: &mut Dice) -> Build {
         capacitor: 1.0 + t.capacitor * dice.from(-1.0, 1.0),
         clock: 1.0 + t.clock * dice.from(-1.0, 1.0),
         offset: t.offset * dice.from(-1.0, 1.0),
+        drop: 1.0 + t.drop * dice.from(-1.0, 1.0),
     }
 }
 
@@ -139,6 +143,21 @@ pub struct Outcome {
     pub link_peak: f64,
     /// The trace, if it was asked for: time, outlet volts, current, frequency as the guard sees it.
     pub trace: Vec<[f64; 4]>,
+    /// What the control code ordered in each period of the switches, if a trace was asked for.
+    pub orders: Vec<Order>,
+}
+
+/// One period: when it starts, how long the switches are on, which way round the bridge is, and what the averaged stage
+/// gives: so many watts, and no more than so many amperes.
+#[derive(Clone, Copy)]
+pub struct Order {
+    pub time: f64,
+    pub on: f64,
+    /// 1, -1, or 0 for a bridge that is off.
+    pub side: i8,
+    pub watts: f64,
+    pub most: f64,
+    pub panel: f64,
 }
 
 /// The angle and size of the mains at a time, under the event.
@@ -251,7 +270,7 @@ pub fn run_with(plan: &Plan, set: &Settings, case: &Case, trace: bool, steps: us
     let mut time = 0.0;
     let mut result = Outcome {
         tripped: None, last_power: 0.0, distortion: 0.0, sent: 0.0, power_factor: 0.0, peak: 0.0, link_peak: 0.0,
-        trace: Vec::new(),
+        trace: Vec::new(), orders: Vec::new(),
     };
     // The current over the last six whole cycles before the event, for its harmonics.
     let cycles = 6.0;
@@ -270,7 +289,7 @@ pub fn run_with(plan: &Plan, set: &Settings, case: &Case, trace: bool, steps: us
                 line: counts(volts * build.line_gain + (build.offset + noise * dice.bell()) * plan.line_step, plan.line_step),
                 neutral: counts(-volts * build.neutral_gain + noise * dice.bell() * plan.line_step, plan.line_step),
                 current: counts(current * build.current_gain + noise * dice.bell() * plan.current_step, plan.current_step),
-                panel: counts(panel * build.panel_gain + noise * dice.bell() * plan.panel_step, plan.panel_step),
+                panel: counts((panel - plan.panel_lost * build.drop) * build.panel_gain + noise * dice.bell() * plan.panel_step, plan.panel_step),
             };
             if !waited && time >= WAITS {
                 // Five minutes of good mains have passed. It starts here.
@@ -290,6 +309,10 @@ pub fn run_with(plan: &Plan, set: &Settings, case: &Case, trace: bool, steps: us
         let most = plan.phases * peak / plan.turns * 0.5;
         let into = energy * plan.switching / (if link > 1.0 { link } else { 1.0 } + 1.5);
         let into = if into > most { most } else { into };
+        if trace {
+            let side = if !command.bridge { 0 } else if command.positive { 1 } else { -1 };
+            result.orders.push(Order { time, on, side, watts: energy * plan.switching, most, panel });
+        }
         // The panel gives what it can at its voltage, and the capacitors beside it hold the rest.
         let given = plan.panel_amps * (1.0 - ((panel - plan.panel_open) / plan.panel_bend).exp()) * case.power;
         panel += (given - plan.phases * 0.5 * peak * on * plan.switching) * period / plan.panel_farads;

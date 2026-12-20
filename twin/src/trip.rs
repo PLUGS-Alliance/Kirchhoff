@@ -78,6 +78,21 @@ pub fn room(device: &Device, out: &str, size: usize) -> Result<bool, String> {
     text.push_str("  ]\n}\n");
     save(out, "trip.json", &text)?;
 
+    let c = &list[0].trial.case;
+    let b = &c.build;
+    let mut text = String::from("{\n");
+    for (name, value) in [
+        ("power", c.power), ("real", c.real), ("reactive", c.reactive), ("quality", c.quality), ("hertz", c.hertz), ("volts", c.volts),
+        ("fifth", c.fifth), ("seventh", c.seventh), ("phase", c.phase), ("opens", opens(c)), ("ends", c.ends), ("weak", c.weak),
+        ("line_gain", b.line_gain), ("neutral_gain", b.neutral_gain), ("current_gain", b.current_gain), ("panel_gain", b.panel_gain),
+        ("coil", b.coil), ("filter_coil", b.filter_coil), ("capacitor", b.capacitor), ("clock", b.clock), ("offset", b.offset),
+        ("drop", b.drop), ("lived", list[0].took.unwrap_or(9.0)),
+    ] {
+        text.push_str(&format!("  \"{}\": {},\n", name, value));
+    }
+    text.push_str(&format!("  \"seed\": {}\n}}\n", c.seed));
+    save(out, "worst-island.json", &text)?;
+
     // The worst island and the standard one, traced for a picture and for ngspice.
     let mut names = Vec::new();
     names.push(("trip-worst.csv", list[0].trial.case));
