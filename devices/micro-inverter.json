@@ -760,6 +760,7 @@
       "maker": "TDK",
       "source": "tdk-x2",
       "mark": "E",
+      "heat": {"inside": ["20 K/W", "?", "typical"], "ceiling": ["110 degC", "E", "tdk-x2, less 15 degrees for its life"], "mass": ["5 g", "?", "typical"]},
       "land": "X2-22",
       "ground": "2",
       "capacitor": "yes",
@@ -774,6 +775,7 @@
       "maker": "TDK",
       "source": "tdk-x2",
       "mark": "E",
+      "heat": {"inside": ["20 K/W", "?", "typical"], "ceiling": ["110 degC", "E", "tdk-x2, less 15 degrees for its life"], "mass": ["5 g", "?", "typical"]},
       "land": "X2-15-small",
       "ground": "2",
       "capacitor": "yes",
@@ -1079,6 +1081,7 @@
       "maker": "Littelfuse",
       "source": "littelfuse-mov",
       "mark": "K",
+      "heat": {"inside": ["20 K/W", "?", "typical"], "ceiling": ["85 degC", "K", "littelfuse-mov, p. 1, the hottest air round it without derating"], "mass": ["1.8 g", "?", "typical"]},
       "land": "disc-7.5",
       "pins": [{"pin": "1", "name": "1", "role": "passive"}, {"pin": "2", "name": "2", "role": "passive"}],
       "model": {
@@ -1168,6 +1171,7 @@
       "maker": "TDK",
       "source": "tdk-x2",
       "mark": "E",
+      "heat": {"inside": ["20 K/W", "?", "typical"], "ceiling": ["110 degC", "E", "tdk-x2, less 15 degrees for its life"], "mass": ["5 g", "?", "typical"]},
       "land": "X2-15",
       "ground": "2",
       "capacitor": "yes",
@@ -1956,11 +1960,15 @@
     "losses": {
       "U1": ["240 mW", "E", "design, two gates of 65 nC at 12 V and 100 kHz, and 80 mW of its own"],
       "U2": ["420 mW", "E", "design, 16 mA across 26 V"],
-      "U3": ["300 mW", "E", "typical, a 3 W module that gives 600 mW"],
+      "U3": ["420 mW", "E", "typical, a 3 W module that gives 1.4 W, of which the two relays' coils take 800 mW"],
       "U4": ["100 mW", "E", "ti-ucc, its own current"],
       "U5": ["100 mW", "E", "ti-ucc, its own current"],
       "U6": ["100 mW", "E", "typical, 30 mA at 3.3 V"],
-      "U7": ["350 mW", "E", "design, 40 mA across 8.7 V"]
+      "U7": ["350 mW", "E", "design, 40 mA across 8.7 V"],
+      "K1": ["400 mW", "K", "omron-relay, p. 2, its coil"],
+      "K2": ["400 mW", "K", "omron-relay, p. 2, its coil"],
+      "RV1": ["5 mW", "E", "typical, its leakage at the peak of the mains"],
+      "RV2": ["5 mW", "E", "typical, its leakage at the voltage of the link"]
     }
   }
 }

@@ -46,6 +46,7 @@ Two more rooms judge a whole device file. The brief doesn't name them, so no han
 ## What a score doesn't say
 
 - The hand-in is the power circuit. The control board, the program and the layout are given. A resistor in series with a gate is on that board already, so one in a hand-in is left out, and the score's file says so.
+- The loss is that of the power circuit and the filter. The relays' coils (0.8 W for two) and the control board (about 1.7 W) are left out. They are the same for every hand-in with two relays of 400 mW.
 - Heat is an estimate, for a hand-in has no board. Noise ends at 5 MHz, for the layout decides above that.
 - There is no model of avalanche. A voltage past a rating means "past its rating", and not "destroyed".
 - The designs of 20 December 2026 were made from a brief that didn't say that a relay also has to close at the mains' peak. One model's second design failed on that alone. The brief says it now.
