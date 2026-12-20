@@ -1703,8 +1703,8 @@
     {
       "net": "HRET",
       "min": "-395 V",
-      "max": "6 V",
-      "why": "the bridge puts it on the lower of the two lines, and its diodes and coils drop some volts as it turns over. RV1 leaves 395 V at 50 A, and the mains peak is 187 V"
+      "max": "20 V",
+      "why": "the bridge puts it on the lower of the two lines, and its diodes and coils drop some volts as it turns over, 11 V for 9 us at most. RV1 leaves 395 V at 50 A, and the mains peak is 187 V"
     },
     {
       "net": "LINK",
@@ -1772,8 +1772,8 @@
     {
       "net": "BRET",
       "min": "-100 mV",
-      "max": "500 mV",
-      "why": "the shunt drops 80 mV at 4 A, and for less than a nanosecond the capacitance of the bridge makes more as a pair closes"
+      "max": "1 V",
+      "why": "the shunt drops 80 mV at 4 A, and for less than a nanosecond the capacitance of the bridge makes up to 0.6 V as a pair closes"
     },
     {
       "net": "LF",
