@@ -3,7 +3,8 @@
 use crate::plan;
 use crate::rig::{self, Case, Event};
 use crate::circuit::read_case;
-use crate::verdict::{deep as search, everything, everything_and, judge_all, scout, planted as plants, tally, Found, Trial, Want, GROUPS};
+use crate::verdict::{deep as search, Kind, everything, everything_and, judge_all, scout, planted as plants, tally, Found, Trial, Want, GROUPS};
+use crate::findings::{most, note};
 use device::amount::round;
 use device::Device;
 use json::Json;
@@ -18,7 +19,7 @@ pub fn save(out: &str, name: &str, text: &str) -> Result<(), String> {
     }
 }
 
-fn opens(case: &Case) -> f64 {
+pub fn opens(case: &Case) -> f64 {
     match case.event {
         Event::Opens(at) => at,
         _ => 0.0,
@@ -47,7 +48,7 @@ fn written(one: &Found) -> String {
         ("fifth", c.fifth), ("seventh", c.seventh), ("phase", c.phase), ("opens", opens(c)), ("ends", c.ends), ("weak", c.weak),
         ("line_gain", b.line_gain), ("neutral_gain", b.neutral_gain), ("current_gain", b.current_gain), ("panel_gain", b.panel_gain),
         ("coil", b.coil), ("filter_coil", b.filter_coil), ("capacitor", b.capacitor), ("clock", b.clock), ("offset", b.offset),
-        ("drop", b.drop), ("line_rest", b.line_rest), ("neutral_rest", b.neutral_rest), ("lived", one.took.unwrap_or(9.0)),
+        ("drop", b.drop), ("line_rest", b.line_rest), ("neutral_rest", b.neutral_rest), ("risen", c.risen), ("sun", c.sun), ("lived", one.took.unwrap_or(9.0)),
     ] {
         text.push_str(&format!("  \"{}\": {},\n", name, value));
     }
@@ -79,11 +80,11 @@ const MARKS: [f64; 6] = [60.0, 80.0, 100.0, 120.0, 140.0, 160.0];
 
 /// The deep search: several hundred thousand islands, with the control code as it's compiled for this computer. It tells how
 /// the long ones thin out, since the longest of a sample alone says more of the sample's size than of the inverter.
-pub fn deep(device: &Device, out: &str, seeds: u64, draws: usize, starts: usize) -> Result<bool, String> {
+pub fn deep(device: &Device, out: &str, kind: Kind, seeds: u64, draws: usize, starts: usize) -> Result<bool, String> {
     let plan = Arc::new(plan::read(device)?);
     let set = plan::settings(device, &plan)?;
     let limit = plan.rules.island;
-    let (drawn, climbed) = search(&plan, &set, seeds, draws, starts, &known(out, limit)?);
+    let (drawn, climbed) = search(&plan, &set, kind, seeds, draws, starts, &known(out, limit)?);
     let over = |found: &Vec<Found>, mark: f64| -> usize {
         let mut count = 0;
         for one in found {
@@ -152,6 +153,12 @@ pub fn room(device: &Device, out: &str, size: usize, firmware: &str) -> Result<b
     let v = judge_all(&plan, &found);
     let limit = plan.rules.island * 1000.0;
     let pass = v.faults.is_empty();
+    let mut all = Vec::new();
+    all.push(most(&["net:LG"], "longest island", v.longest * 1000.0, limit, "ms"));
+    all.push(most(&["net:LG"], "runs on bad mains that went on for too long", 100.0 * v.bad_misses as f64 / v.bad as f64, 0.0, "%"));
+    all.push(most(&["device"], "healthy mains that cut the inverter off", 100.0 * v.alarms as f64 / v.healthy as f64, plan.rules.nuisance * 100.0, "%"));
+    all.push(most(&["net:LF"], "distortion of the current at full load", v.distortion * 100.0, plan.rules.distortion * 100.0, "%"));
+    note(out, "trip", pass, &format!("the longest of {} islands lived {} ms", v.islands, round(v.longest * 1000.0, 1)), &all)?;
     println!(
         "{}: the longest of {} islands lived {} ms, and the rule allows {} ms.",
         if pass { "PASS" } else { "FAIL" }, v.islands, round(v.longest * 1000.0, 1), round(limit, 0)

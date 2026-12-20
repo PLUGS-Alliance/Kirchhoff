@@ -15,8 +15,11 @@ pub struct Contacts {
     /// The longest that a relay takes to close, and to let go, with some to spare.
     pub close: u32,
     pub open: u32,
-    /// How long one usually takes to close, in nanoseconds.
+    /// How long one usually takes to close, in nanoseconds. It counts until the program has seen how long these two take.
     pub usual: u32,
+    /// With one contact alone closed, the chip's ground moves from halfway between the lines to that line. From so many steps
+    /// on, in both readings together, the contact has closed.
+    pub moved: u32,
 }
 
 /// What the relays do now.
@@ -58,6 +61,10 @@ pub struct Relays {
     /// Ticks until the step may end.
     pub left: u32,
     pub flaw: Flaw,
+    /// Ticks since the order to close one alone, until it was seen to close, and the longer time of the two.
+    since: u32,
+    waits: bool,
+    met: u32,
 }
 
 /// What goes to the two relays and to the power stage.
@@ -88,7 +95,7 @@ fn orders(step: Step) -> Orders
 
 impl Relays {
     pub fn new() -> Relays {
-        Relays { step: Step::Rest, left: 0, flaw: Flaw::Nothing }
+        Relays { step: Step::Rest, left: 0, flaw: Flaw::Nothing, since: 0, waits: false, met: 0 }
     }
 
     /// Lets go of both, since the guard has tripped. A flaw stays known.
@@ -104,14 +111,38 @@ impl Relays {
         self.left = left;
     }
 
+    /// Orders one contact alone to close, and starts to time it.
+    fn one(&mut self, step: Step, set: &Contacts) {
+        self.go(step, set.close.saturating_add(set.check));
+        self.since = 0;
+        self.waits = true;
+    }
+
+    /// One tick of that time. `moved` is by how many steps the ground stands off the middle.
+    fn watch(&mut self, set: &Contacts, moved: u32)
+        ensures { self.new.step ≡ self.old.step }
+    {
+        if !self.waits {
+            return;
+        }
+        if set.moved <= moved {
+            self.waits = false;
+            if self.met < self.since {
+                self.met = self.since;
+            }
+        }
+        self.since = self.since.saturating_add(1);
+    }
+
     fn stick(&mut self, flaw: Flaw) {
         self.step = Step::Stuck;
         self.flaw = flaw;
     }
 
     /// One tick on good mains. `link` is the link's voltage in steps. `since` is the time since the mains crossed zero, and
-    /// `half` how long it takes from one crossing to the next.
-    pub fn take(&mut self, set: &Contacts, link: u32, since: u32, half: u32) -> Orders
+    /// `half` how long it takes from one crossing to the next. `moved` is by how many steps the ground stands off the middle of
+    /// the two lines, and `tick` is the time between two ticks.
+    pub fn take(&mut self, set: &Contacts, link: u32, moved: u32, since: u32, half: u32, tick: u32) -> Orders
         ensures { result ≡ specs.orders_of self.new.step }
     {
         let filled = set.volts <= link;
@@ -120,15 +151,19 @@ impl Relays {
             self.left -= 1;
         }
         match self.step {
-            Step::Rest => self.go(if set.check == 0 { Step::Feed } else { Step::Look }, set.check),
+            Step::Rest => {
+                self.met = 0;
+                self.go(if set.check == 0 { Step::Feed } else { Step::Look }, set.check);
+            }
             Step::Look => {
                 if filled {
                     self.stick(Flaw::BothWelded);
                 } else if done {
-                    self.go(Step::Second, set.close.saturating_add(set.check));
+                    self.one(Step::Second, set);
                 }
             }
             Step::Second => {
+                self.watch(set, moved);
                 if filled {
                     self.stick(Flaw::LineWelded);
                 } else if done {
@@ -137,10 +172,11 @@ impl Relays {
             }
             Step::Between => {
                 if done {
-                    self.go(Step::First, set.close.saturating_add(set.check));
+                    self.one(Step::First, set);
                 }
             }
             Step::First => {
+                self.watch(set, moved);
                 if filled {
                     self.stick(Flaw::NeutralWelded);
                 } else if done {
@@ -148,11 +184,12 @@ impl Relays {
                 }
             }
             Step::Aim => {
-                // So long before a crossing that a usual contact meets its other half just there.
-                let early = if set.usual < half {
-                    half - set.usual
+                // So long before a crossing that the slower of the two contacts meets its other half just there.
+                let takes = if self.met == 0 { set.usual } else { self.met.saturating_mul(tick) };
+                let early = if takes < half {
+                    half - takes
                 } else {
-                    half.saturating_mul(2).saturating_sub(set.usual)
+                    half.saturating_mul(2).saturating_sub(takes)
                 };
                 // A moment that is already over isn't the right one. The next half-cycle has another.
                 if done && early <= since && since - early < 100000 {

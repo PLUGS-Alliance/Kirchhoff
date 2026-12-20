@@ -1,0 +1,132 @@
+//! The tracker. It holds the panel at the voltage that it aims for, and moves that aim a little at a time to where more power
+//! goes out. It gives a share of the rated current, and never more than the ceiling that it is given.
+
+/// Voltages are in steps of the converter, shares in 65536ths, and times in half-cycles of the mains.
+#[derive(Clone, Copy)]
+pub struct Hunt {
+    /// How much of the share there is for each step by which the panel stands over the aim. 0 leaves the tracker out.
+    pub gain: u32,
+    /// After so long, a steady difference has added as much again.
+    pub time: u32,
+    /// How far the aim moves at once, and how long it then stays. The first half of that is for settling.
+    pub step: u32,
+    pub window: u32,
+    /// The aim at the start, and its bounds.
+    pub first: u32,
+    pub least: u32,
+    pub most: u32,
+    /// So far under the aim the current begins to fold back at once, by so much of the share for each step.
+    pub slack: u32,
+    pub fold: u32,
+}
+
+#[derive(Clone, Copy)]
+pub struct Track {
+    pub aim: u32,
+    /// The slow part of the share.
+    pub base: u32,
+    /// Half-cycles left in this window, and the power added up in its second half.
+    left: u32,
+    sum: u64,
+    /// The power in the window before, and by how much it grew while the aim stood still.
+    last: u64,
+    drift: i64,
+    /// Whether there is a window before, whether the aim moved at the start of this one, and which way it moves.
+    known: bool,
+    moved: bool,
+    up: bool,
+}
+
+/// The same number with room for a sign.
+fn signed(n: u64) -> i64 {
+    if n < 4611686018427387904 { n as i64 } else { 4611686018427387904 }
+}
+
+impl Track {
+    pub fn new(set: &Hunt) -> Track {
+        Track { aim: set.first, base: 0, left: set.window, sum: 0, last: 0, drift: 0, known: false, moved: false, up: false }
+    }
+
+    fn forget(&mut self, set: &Hunt) {
+        self.left = set.window;
+        self.sum = 0;
+        self.known = false;
+        self.moved = false;
+    }
+
+    /// Moves the aim one step, and turns round at a bound.
+    fn step(&mut self, set: &Hunt) {
+        if self.up && set.most <= self.aim {
+            self.up = false;
+        } else if !self.up && self.aim <= set.least {
+            self.up = true;
+        }
+        self.aim = if self.up { self.aim.saturating_add(set.step) } else { self.aim.saturating_sub(set.step) };
+        self.moved = true;
+    }
+
+    /// One window is over. What the move brought is what grew, less what grows without a move: a cloud's edge would fool it.
+    fn look(&mut self, set: &Hunt) {
+        let grew = signed(self.sum).saturating_sub(signed(self.last));
+        if !self.known {
+            self.known = true;
+            self.drift = 0;
+            self.step(set);
+        } else if self.moved {
+            if grew < self.drift {
+                self.up = !self.up;
+            }
+            self.moved = false;
+        } else {
+            self.drift = grew;
+            self.step(set);
+        }
+        self.last = self.sum;
+        self.sum = 0;
+        self.left = set.window;
+    }
+
+    /// One half-cycle is over, with this voltage at the panel and this power sent.
+    pub fn take(&mut self, set: &Hunt, ceiling: u32, volts: u32, power: u64) -> u32
+        ensures { result ≤ ceiling }
+    {
+        if set.gain == 0 {
+            return ceiling;
+        }
+        let over = self.aim <= volts;
+        let off = if over { volts - self.aim } else { self.aim - volts };
+        let now = off.saturating_mul(set.gain);
+        let slow = if set.time == 0 { 0 } else { now / set.time };
+        let base = if over { self.base.saturating_add(slow) } else { self.base.saturating_sub(slow) };
+        self.base = if ceiling < base { ceiling } else { base };
+        let share = if over { self.base.saturating_add(now) } else { self.base.saturating_sub(now) };
+        if ceiling <= share {
+            // The panel has more than may go out, so there is nothing to look for.
+            self.forget(set);
+            return ceiling;
+        }
+        if self.left <= set.window / 2 {
+            self.sum = self.sum.saturating_add(power);
+        }
+        if self.left <= 1 {
+            self.look(set);
+        } else {
+            self.left -= 1;
+        }
+        share
+    }
+
+    /// What of the share holds right now, with the panel at `volts`. If the sun goes, the panel's voltage falls faster than
+    /// a half-cycle can tell. An eighth always goes on, for with no pulses at all nothing shows the panel's voltage.
+    pub fn folded(&self, set: &Hunt, share: u32, volts: u32) -> u32
+        ensures { result ≤ share }
+    {
+        let low = self.aim.saturating_sub(set.slack);
+        if set.gain == 0 || low <= volts {
+            return share;
+        }
+        let less = (low - volts).saturating_mul(set.fold);
+        let floor = share / 8;
+        if less < share && floor < share - less { share - less } else { floor }
+    }
+}

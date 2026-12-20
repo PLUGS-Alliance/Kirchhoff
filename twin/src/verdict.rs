@@ -2,7 +2,7 @@
 //! it misses. A search looks for the worst island; nobody picks it.
 
 use crate::plan::Plan;
-use crate::rig::{any_build, lived, plain, run, starts, Case, Dice, Event, AS_DESIGNED};
+use crate::rig::{any_build, lived, plain, run, starts, Case, Dice, Event, Outcome, AS_DESIGNED};
 use crate::soc::{Seen, UNSEEN};
 use control::Settings;
 use std::sync::Arc;
@@ -130,6 +130,40 @@ pub fn run_all(plan: &Arc<Plan>, set: &Settings, trials: &Vec<Trial>) -> Vec<Fou
     all
 }
 
+/// Runs each of the cases, and gives all that came of it.
+pub fn each(plan: &Arc<Plan>, set: &Settings, cases: &Vec<Case>) -> Vec<Outcome> {
+    let mut handles = Vec::new();
+    for k in 0..THREADS {
+        let plan = plan.clone();
+        let set = *set;
+        let mut mine = Vec::new();
+        let mut i = k;
+        while i < cases.len() {
+            mine.push(cases[i]);
+            i += THREADS;
+        }
+        handles.push(thread::spawn(move || {
+            let mut found = Vec::new();
+            for case in mine {
+                found.push(run(&plan, &set, &case, false));
+            }
+            found
+        }));
+    }
+    let mut parts = Vec::new();
+    for handle in handles {
+        match handle.join() {
+            Ok(part) => parts.push(part),
+            Err(never) => match never {},
+        }
+    }
+    let mut all = Vec::new();
+    for i in 0..cases.len() {
+        all.push(parts[i % THREADS][i / THREADS].clone());
+    }
+    all
+}
+
 /// When the runs' events start. The run before that lets the current settle.
 const START: f64 = 0.5;
 
@@ -162,6 +196,51 @@ fn weakness(dice: &mut Dice) -> f64 {
     3.0f64.powf(dice.from(-1.0, 1.0))
 }
 
+/// What kind of house and of moment a search looks at.
+#[derive(Clone, Copy, PartialEq)]
+pub enum Kind {
+    /// One inverter, and a load of resistors, a coil and a capacitor.
+    One,
+    /// Two inverters, each with its own build and its own clock.
+    Two,
+    /// One inverter, and a motor among the loads.
+    Motor,
+    /// One inverter in full sun that is still on its ramp, from a fiftieth of its power on.
+    Rising,
+}
+
+impl Kind {
+    /// The least power, as a part of the rated one, at which this kind is looked at.
+    fn least(self) -> f64 {
+        match self {
+            Kind::Rising => 0.02,
+            Kind::Motor => 0.8,
+            _ => 0.1,
+        }
+    }
+}
+
+/// One island of this kind.
+pub fn island(plan: &Plan, set: &Settings, dice: &mut Dice, seed: u64, kind: Kind) -> Trial {
+    let mut trial = any_island(plan, set, dice, seed);
+    let case = &mut trial.case;
+    match kind {
+        Kind::One => {}
+        Kind::Two => case.second = Some((any_build(plan, dice), dice.from(0.3, 1.0))),
+        Kind::Motor => {
+            case.motor = true;
+            case.power = dice.from(kind.least(), 1.0);
+        }
+        Kind::Rising => {
+            // As often near the start of the ramp as near its end.
+            case.power = kind.least().powf(dice.next());
+            case.risen = case.power;
+            case.sun = 1.0;
+        }
+    }
+    trial
+}
+
 /// One island with everything left to chance: the load, the mains before it, the moment and the build.
 pub fn any_island(plan: &Plan, set: &Settings, dice: &mut Dice, seed: u64) -> Trial {
     let swap = set.swap as f64 / (2.0 * plan.hertz);
@@ -189,7 +268,15 @@ fn near(plan: &Plan, set: &Settings, from: &Trial, size: f64, dice: &mut Dice) -
         let moved = value + (high - low) * size * dice.bell();
         if moved < low { low } else if moved > high { high } else { moved }
     };
-    case.power = nudge(case.power, 0.1, 1.0, dice);
+    let least = if case.motor { Kind::Motor.least() } else if case.risen < 1.0 { Kind::Rising.least() } else { 0.1 };
+    case.power = nudge(case.power, least, 1.0, dice);
+    if case.risen < 1.0 {
+        case.risen = case.power;
+    }
+    if let Some((build, part)) = case.second {
+        let build = if dice.next() < 0.3 { any_build(plan, dice) } else { build };
+        case.second = Some((build, nudge(part, 0.3, 1.0, dice)));
+    }
     case.real = nudge(case.real, 0.85, 1.2, dice);
     case.reactive = nudge(case.reactive, -0.2, 0.2, dice);
     case.quality = nudge(case.quality, 0.2 * plan.rules.quality, plan.rules.quality, dice);
@@ -465,14 +552,14 @@ fn climbers(plan: &Arc<Plan>, set: &Settings, starts: &Vec<Found>, rounds: usize
 
 /// The deep search, with the control code alone. For each seed it draws its own islands, and then climbs from the worst of
 /// them, each climber by itself. Gives the islands drawn by chance and those that the climbers tried.
-pub fn deep(plan: &Arc<Plan>, set: &Settings, seeds: u64, draws: usize, starts: usize, first: &Vec<Trial>) -> (Vec<Found>, Vec<Found>) {
+pub fn deep(plan: &Arc<Plan>, set: &Settings, kind: Kind, seeds: u64, draws: usize, starts: usize, first: &Vec<Trial>) -> (Vec<Found>, Vec<Found>) {
     let (mut drawn, mut climbed) = (Vec::new(), Vec::new());
     for seed in 1..seeds + 1 {
         let mut dice = Dice::new(seed.wrapping_mul(1000003));
         let mut trials = Vec::new();
         for _ in 0..draws {
             let seed = (dice.next() * 1.0e15) as u64;
-            trials.push(any_island(plan, set, &mut dice, seed));
+            trials.push(island(plan, set, &mut dice, seed, kind));
         }
         let mut found = run_all(plan, set, &trials);
         let mut best = Vec::new();

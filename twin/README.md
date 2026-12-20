@@ -13,6 +13,11 @@ The last question is one rule. If the mains go away, the inverter has to stop. B
 | `schematic` | Is everything wired, insulated, and inside its voltage limits? | The proved `circuit` crate |
 | `firmware` | Does the real program start, wait its five minutes, keep its time and fail safe? | The program's own bytes, on a model of the chip |
 | `trip` | Does the inverter let go in time in every island that we can find, and hold on when the mains are healthy? | The same program on the same chip, against a model of the house in Rattle |
+| `relay` | Does a sound inverter start, is a welded or a dead contact caught first, do the contacts meet near a crossing of the mains, and are they open soon after a trip? | The control code against the same model of the house |
+| `jump` | Is the power gone within 17 ms of a voltage jump, and are the blades safe soon after the plug is pulled? | The same |
+| `sun` | Does it take what the panel can give, in any light and under clouds, and does it start slowly? | The same, with a panel that follows the light |
+| `house` | Does it let go with a second inverter or a motor in the house? | The same |
+| `wave` | Is the current clean from a quarter load to full, and how much direct current is in it? | The same |
 | `circuit` | Do the real part values do what the other rooms took as given? | ngspice, outside the stack. The room checks its answers |
 | `board` | Can it be placed and routed with every distance, width and joint? | A search finds a board. The proved `board` crate takes it or refuses it |
 | `factory` | Do the Gerber, drill, parts and placement files say the same board? | The room reads its own files back and measures them |
@@ -73,14 +78,16 @@ We chose the cases ourselves, so a score of 1 means that a room catches what we 
 
 ## What it doesn't know
 
-- **The test is ours.** The house is resistors, coils and capacitors in parallel. It has no motors and no other inverters. The search for the worst island tries many, and proves no limit.
+- **The test is ours.** The house is resistors, coils and capacitors in parallel. The room `house` adds one motor or one more inverter, and a street with many was never tried. The search for the worst island tries many, and proves no limit.
 - **The program never ran on a real chip.** The model of the chip is our own, and the same hands wrote the program. A fact about the clocks, the timers or the converters that we got wrong is wrong in both. [`chip/README.md`](../chip/README.md) says what is checked and what isn't.
-- **Nothing follows the sun yet.** The program sends out a fixed current, which the twin sets for each run.
+- **A motor keeps an island alive.** In about half of the houses with a motor that takes most of the power, the inverter feeds on for longer than 160 ms, and up to 1.4 s. The rule's usual test has no motor in it. [`results/gaps/control.md`](../results/gaps/control.md) has the figures.
+- **The panel is one curve.** It follows the light, but not shade on a part of it or its own heat. The tracker finds the one best point there is.
+- **The relays' contacts don't bounce, and their own spread is a guess.** Their sheet gives the longest times only.
 - **ngspice replays the program's orders.** The program and the circuit answer each other, step by step, in the trip room's own circuit model. ngspice then solves the same island with the orders that the program gave, so it checks the circuit and not the loop. The two voltages stay 0.09 % apart.
 - **Many figures are typical ones.** Of the 252 that carry a mark in the device file, 120 are known from a source, 81 are estimates and 51 are guesses. The transformer's leak, its stray capacitance and the diodes' recovery matter most.
 - **The circuit room allows 5 %** between a part's law and ngspice's answer. That is loose, because summing the fastest ringing is the hard part.
 - **The heat rests on the lid.** It has to stand in open air. Against a hot panel the same board fails. The films of air come from textbook formulas.
-- **No relay, no filter for radio noise, no surge test and no fire test.** A real inverter needs all of them.
+- **No fire test.** A real inverter needs one.
 - **The copper is fine for its thickness:** 0.25 mm tracks and 0.3 mm holes in 70 µm copper. Ask the factory first.
 
 ## Run it
@@ -105,10 +112,12 @@ The rooms `firmware`, `trip` and the two for the circuit take the program's fold
 bazel-bin/twin/twin devices/micro-inverter.json trip-quick out out/firmware
 ```
 
+The rooms `relay`, `jump`, `sun`, `house` and `wave` each have a short form, such as `relay-quick`. `trip-deep` looks for long islands from ten seeds and without the chip, and `trip-deep-two`, `trip-deep-motor` and `trip-deep-ramp` do so in harder houses. Each room writes what it found to `findings-ROOM.json`: the part or net, the figure and its limit.
+
 The exit code is 0 for a pass, 1 for a fail, and 2 if the room couldn't work. To plant faults in the rooms:
 
 ```bash
 python3 tests/rooms.py bazel-bin/twin/twin schematic
 ```
 
-The same script takes `board`, `circuit` and `devices`. `tests/firmware.py` plants faults in the program, and takes about an hour. The rooms `trip-planted`, `factory-planted` and `heat-planted` plant their own.
+The same script takes `board`, `circuit` and `devices`. `tests/firmware.py` plants faults in the program, and takes about an hour. `tests/control.py` plants them in the control code, and builds a twin for each. The rooms `trip-planted`, `factory-planted` and `heat-planted` plant their own.

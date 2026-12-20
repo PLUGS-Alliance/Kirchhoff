@@ -251,10 +251,13 @@ pub fn deck(device: &Device, plan: &Plan, drive: &Drive, title: &str) -> Result<
             _ => continue,
         };
         let mut inside = true;
+        let relay = device.text(&format!("parts.{}.type", name))? == "relay";
         for (pin, net) in pins {
             match net {
                 // The winding that reads the panel carries a few milliamperes, so the deck leaves it out.
                 _ if pin.as_str() == "AR" || pin.as_str() == "AS" || pin.as_str() == "G" => {}
+                // A relay's coil belongs to the control board. Its contact is what the deck needs.
+                _ if relay && pin.as_str().starts_with('A') => {}
                 Json::Text(net) => inside = inside && nets.contains(net),
                 _ => {}
             }
@@ -487,6 +490,7 @@ fn hardest(plan: &Plan) -> Build {
 fn house(plan: &Plan, case: &Case) -> (f64, f64, f64) {
     let watts = plan.watts * case.power;
     let round = 2.0 * PI * case.hertz;
+    // The varistor's own capacitance is too small to count here.
     (
         case.volts * case.volts / (watts * case.real),
         case.volts * case.volts / (round * case.quality * watts * (1.0 + case.reactive)),
@@ -544,6 +548,7 @@ pub fn read_case(found: &Json) -> Result<(Case, f64), String> {
         hertz: at(found, "hertz")?, volts: at(found, "volts")?, fifth: at(found, "fifth")?, seventh: at(found, "seventh")?,
         phase: at(found, "phase")?, event: Event::Opens(opens), ends: at(found, "ends")?, seed, build,
         weak: at(found, "weak")?, begins: Begins::Feeding, contacts: [Contact::Good, Contact::Good], cycles: 6.0, after: 0.02,
+        risen: if found.get("risen").is_none() { 1.0 } else { at(found, "risen")? }, sun: later(found, "sun")?, fresh: false, motor: false, second: None,
     }, opens))
 }
 

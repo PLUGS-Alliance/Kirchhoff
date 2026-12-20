@@ -1,0 +1,37 @@
+//! The fast stop. The guard judges whole half-cycles, and that is too slow when the voltage jumps. So this counts the ticks in
+//! a row at which the mains or the link stands over a bound that healthy mains reach only for a moment.
+
+/// `mains` and `link` are in steps of the converter. From `ticks` in a row on, the inverter stops. 0 leaves this out.
+#[derive(Clone, Copy)]
+pub struct Bounds {
+    pub mains: u32,
+    pub link: u32,
+    pub ticks: u32,
+}
+
+#[derive(Clone, Copy)]
+pub struct Jump {
+    /// Ticks in a row over a bound, counted up to the number that stops the inverter.
+    pub run: u32,
+}
+
+impl Jump {
+    pub fn new() -> Jump {
+        Jump { run: 0 }
+    }
+
+    /// Takes one more tick, and says whether to stop.
+    pub fn take(&mut self, most: u32, over: bool) -> bool
+        ensures count { self.new.run ≡ specs.run_next most self.old.run over }
+        ensures stop { result ≡ specs.run_stops most self.new.run }
+    {
+        if over {
+            if self.run < most {
+                self.run += 1;
+            }
+        } else {
+            self.run = 0;
+        }
+        0 < most && most <= self.run
+    }
+}

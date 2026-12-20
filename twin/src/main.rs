@@ -10,15 +10,19 @@ mod build;
 mod circuit;
 mod draw;
 mod factory;
+mod findings;
 mod firmware;
 mod heat;
+mod more;
 mod plan;
+mod relay;
 mod rig;
 mod soc;
 mod trip;
 mod verdict;
 
 use device::Device;
+use crate::verdict::Kind;
 
 fn room(device: &Device, name: &str, out: &str, firmware: &str) -> Result<bool, String> {
     match name {
@@ -41,12 +45,40 @@ fn room(device: &Device, name: &str, out: &str, firmware: &str) -> Result<bool, 
         "firmware-settings" => firmware::settings(device, out),
         "firmware-boot" => firmware::boot(device, firmware),
         "firmware" => firmware::room(device, out, firmware),
+        "relay" => asked(relay::room(device, out, 400, firmware), out, "relay"),
+        "relay-quick" => asked(relay::room(device, out, 80, firmware), out, "relay"),
         "trip" => trip::room(device, out, 10000, firmware),
         "trip-quick" => trip::room(device, out, 1000, firmware),
-        "trip-deep" => trip::deep(device, out, 10, 20000, 120),
-        "trip-deep-short" => trip::deep(device, out, 2, 4000, 40),
+        "trip-deep" => trip::deep(device, out, Kind::One, 10, 20000, 120),
+        "trip-deep-half" => trip::deep(device, out, Kind::One, 10, 10000, 60),
+        "trip-deep-short" => trip::deep(device, out, Kind::One, 2, 4000, 40),
+        "trip-deep-two" => trip::deep(device, out, Kind::Two, 5, 20000, 60),
+        "trip-deep-two-half" => trip::deep(device, out, Kind::Two, 5, 8000, 40),
+        "trip-deep-two-short" => trip::deep(device, out, Kind::Two, 2, 4000, 40),
+        "trip-deep-motor" => trip::deep(device, out, Kind::Motor, 5, 10000, 60),
+        "trip-deep-motor-half" => trip::deep(device, out, Kind::Motor, 5, 4000, 20),
+        "trip-deep-motor-short" => trip::deep(device, out, Kind::Motor, 2, 2000, 20),
+        "trip-deep-ramp" => trip::deep(device, out, Kind::Rising, 5, 20000, 60),
+        "trip-deep-ramp-half" => trip::deep(device, out, Kind::Rising, 5, 8000, 40),
+        "trip-deep-ramp-short" => trip::deep(device, out, Kind::Rising, 2, 4000, 40),
+        "jump" => asked(more::jump(device, out, 400, firmware), out, "jump"),
+        "jump-quick" => asked(more::jump(device, out, 80, firmware), out, "jump"),
+        "sun" => asked(more::sun(device, out, 20, true, firmware), out, "sun"),
+        "sun-quick" => asked(more::sun(device, out, 8, false, firmware), out, "sun"),
+        "house" => more::house(device, out, 2000, firmware),
+        "house-quick" => more::house(device, out, 300, firmware),
+        "wave" => asked(more::wave(device, out, 100, firmware), out, "wave"),
+        "wave-quick" => asked(more::wave(device, out, 24, firmware), out, "wave"),
         "trip-planted" => trip::planted(device, out),
         _ => Err(format!("there is no room {}", name)),
+    }
+}
+
+/// A room whose limit the device file doesn't state has nothing to judge by, so it says that it did not run.
+fn asked(found: Result<bool, String>, out: &str, room: &str) -> Result<bool, String> {
+    match found {
+        Err(why) if why.contains("has no rules.") => findings::not_run(out, room, &why),
+        _ => found,
     }
 }
 

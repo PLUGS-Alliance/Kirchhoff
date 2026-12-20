@@ -1,5 +1,6 @@
 //! The firmware room: the real program for the chip, run on the chip's model, in the rig.
 
+use crate::findings::{most, note};
 use crate::plan::{self, Plan};
 use crate::soc::{self, Booted, Joined, Pins, Start};
 use crate::trip::save;
@@ -57,7 +58,7 @@ pub fn settings(device: &Device, out: &str) -> Result<bool, String> {
     let set = plan::settings(device, &plan)?;
     let hertz = device.si("chip.clock", Quantity::Frequency)?;
     let crystal = device.si("chip.crystal", Quantity::Frequency)?;
-    let mut text = String::from("//! Written by the twin, from the device file. Don't edit it.\n\nuse crate::guard::Limits;\nuse crate::relay::Contacts;\nuse crate::wave::Settings;\n\n");
+    let mut text = String::from("//! Written by the twin, from the device file. Don't edit it.\n\nuse crate::guard::Limits;\nuse crate::jump::Bounds;\nuse crate::relay::Contacts;\nuse crate::track::Hunt;\nuse crate::wave::Settings;\n\n");
     text.push_str("#[derive(Clone, Copy)]\npub struct Pin {\n    pub port: usize,\n    pub number: u32,\n}\n\n");
     for (name, net) in [
         ("FIRST", "IN1"), ("SECOND", "IN2"), ("DISABLE", "DIS"), ("A_HIGH", "AH"), ("A_LOW", "AL"), ("B_HIGH", "BH"), ("B_LOW", "BL"),
@@ -111,13 +112,26 @@ pub fn settings(device: &Device, out: &str) -> Result<bool, String> {
     }
     text.push_str("    },\n    contacts: Contacts {\n");
     let c = &set.contacts;
-    for (name, value) in [("check", c.check), ("volts", c.volts), ("close", c.close), ("open", c.open), ("usual", c.usual)] {
+    for (name, value) in [("check", c.check), ("volts", c.volts), ("close", c.close), ("open", c.open), ("usual", c.usual), ("moved", c.moved)] {
+        text.push_str(&format!("        {}: {},\n", name, value));
+    }
+    text.push_str("    },\n    bounds: Bounds {\n");
+    let b = &set.bounds;
+    for (name, value) in [("mains", b.mains), ("link", b.link), ("ticks", b.ticks)] {
+        text.push_str(&format!("        {}: {},\n", name, value));
+    }
+    text.push_str("    },\n    hunt: Hunt {\n");
+    let h = &set.hunt;
+    for (name, value) in [
+        ("gain", h.gain), ("time", h.time), ("step", h.step), ("window", h.window), ("first", h.first), ("least", h.least),
+        ("most", h.most), ("slack", h.slack), ("fold", h.fold),
+    ] {
         text.push_str(&format!("        {}: {},\n", name, value));
     }
     text.push_str("    },\n");
     for (name, value) in [
-        ("tick", set.tick), ("blank", set.blank), ("late", set.late), ("rest", set.rest), ("push", set.push), ("swap", set.swap),
-        ("gain", set.gain), ("most_push", set.most_push), ("follow", set.follow), ("drive", set.drive), ("most_current", set.most_current),
+        ("ramp", set.ramp), ("tick", set.tick), ("blank", set.blank), ("late", set.late), ("rest", set.rest), ("push", set.push), ("swap", set.swap),
+        ("gain", set.gain), ("most_push", set.most_push), ("follow", set.follow), ("calm", set.calm), ("free", set.free), ("lean", set.lean), ("drive", set.drive), ("most_current", set.most_current),
         ("line_step", set.line_step), ("panel_least", set.panel_least), ("panel_open", set.panel_open), ("panel_step", set.panel_step), ("current_step", set.current_step), ("stage", set.stage),
         ("top", set.top), ("most_duty", set.most_duty),
     ] {
@@ -191,7 +205,10 @@ impl Quiet {
         while !self.joined.fresh {
             self.step(plan);
         }
-        self.joined.begin(&Start { tripped: false, good: 0, step: Step::Feed });
+        // At full power, with the panel at the aim.
+        let ramp = self.joined.ramp();
+        let aim = self.joined.aim();
+        self.joined.begin(&Start { tripped: false, good: 0, step: Step::Feed, risen: ramp, aim, base: 65536 });
     }
 
     /// Runs on until the drivers are on or off, or the time is up. Gives the time that it took.
@@ -269,7 +286,7 @@ pub fn room(device: &Device, out: &str, firmware: &str) -> Result<bool, String> 
     // Then the faults inside the chip. Each starts while the inverter feeds the wires.
     let above = ohms_of(device, "R41")?;
     let hot = device.si("control.hot", Quantity::Resistance)?;
-    let most = device.si("chip.off_in", Quantity::Time)?;
+    let most_off = device.si("chip.off_in", Quantity::Time)?;
     // How long a switch may stay on until the transformer's core is full, at the voltage at which the panel gives most.
     let kind = device.text("parts.T1.type")?;
     let turns = device.si("stage.primary", Quantity::Count)?;
@@ -277,14 +294,16 @@ pub fn room(device: &Device, out: &str, firmware: &str) -> Result<bool, String> 
     let bears = device.si(&format!("types.{}.model.most_flux", kind), Quantity::Field)? * turns * area / plan.panel_volts;
     let mut harms = Vec::new();
     for (name, harm, within) in [
-        ("the program hangs", Harm::Hangs, most),
-        ("the crystal stops", Harm::CrystalStops, most),
-        ("a bit of the flash flips", Harm::Spoiled, 100.0 * most),
-        ("the thermistor says 5 % over the limit", Harm::Hot(hot * 0.95), 10.0 * most),
-        ("the thermistor comes off", Harm::Hot(1.0e9), 10.0 * most),
+        ("the program hangs", Harm::Hangs, most_off),
+        ("the crystal stops", Harm::CrystalStops, most_off),
+        ("a bit of the flash flips", Harm::Spoiled, 100.0 * most_off),
+        ("the thermistor says 5 % over the limit", Harm::Hot(hot * 0.95), 10.0 * most_off),
+        ("the thermistor comes off", Harm::Hot(1.0e9), 10.0 * most_off),
     ] {
         let mut longest: f64 = 0.0;
         let mut held: f64 = 0.0;
+        // From the harm until both coils are off.
+        let mut coils: f64 = 0.0;
         for k in 0..100 {
             let mut quiet = Quiet::new(&plan, &set, &booted, 100 + k);
             quiet.waited(&plan);
@@ -306,11 +325,22 @@ pub fn room(device: &Device, out: &str, firmware: &str) -> Result<bool, String> 
                 Harm::Spoiled => quiet.joined.chip.spoil(chip::FLASH + 4 * (40 + (k as u32 % 10)), k as u32),
                 Harm::Hot(ohms) => quiet.joined.heat(ohms, above),
             }
+            let start = quiet.time;
             let took = quiet.until(&plan, false, 1.0);
+            while quiet.time < start + 1.0 && (quiet.joined.chip.out().relays[0] || quiet.joined.chip.out().relays[1]) {
+                quiet.step(&plan);
+            }
+            if quiet.time - start > coils {
+                coils = quiet.time - start;
+            }
             if quiet.held > held {
                 held = quiet.held;
             }
             let stays = quiet.stays_off(&plan, 1.0);
+            if quiet.joined.chip.out().relays[0] || quiet.joined.chip.out().relays[1] {
+                // Five minutes have to pass first.
+                coils = 1.0;
+            }
             match took {
                 None => longest = 1.0,
                 Some(at) => {
@@ -330,7 +360,10 @@ pub fn room(device: &Device, out: &str, firmware: &str) -> Result<bool, String> 
         if held > bears {
             faults.push(format!("{}, and a switch at the panel stays on for {} us, where the transformer bears {} us", name, round(held * 1.0e6, 1), round(bears * 1.0e6, 1)));
         }
-        harms.push((name, longest, held));
+        if coils > within + FINE {
+            faults.push(format!("{}, and a relay's coil is off only after {} ms", name, round(coils * 1000.0, 1)));
+        }
+        harms.push((name, longest, held, coils));
     }
     // One that is only just cool enough has to go on.
     let mut quiet = Quiet::new(&plan, &set, &booted, 7);
@@ -377,13 +410,22 @@ pub fn room(device: &Device, out: &str, firmware: &str) -> Result<bool, String> 
         faults.insert(0, format!("misuse: {}", note));
     }
     let pass = faults.is_empty();
+    let mut all = Vec::new();
+    all.push(most(&["part:U6"], "longest run of the control's interrupt", calm.longest * 1.0e6, booted.most_busy * 1.0e6, "us"));
+    for (name, took, held, coils) in &harms {
+        let within = 1000.0 * if name.starts_with("the thermistor") { 10.0 * most_off } else if name.starts_with("a bit") { 100.0 * most_off } else { most_off };
+        all.push(most(&["part:U6"], &format!("{}: time until the drivers are off", name), *took * 1000.0, within, "ms"));
+        all.push(most(&["part:K1", "part:K2"], &format!("{}: time until both relays' coils are off", name), *coils * 1000.0, within + 1000.0 * FINE, "ms"));
+        all.push(most(&["part:T1"], &format!("{}: longest that a switch at the panel stays on", name), *held * 1.0e6, bears * 1.0e6, "us"));
+    }
+    note(out, "firmware", pass, &format!("the longest run of the control's interrupt takes {} us, and {} of {} ticks gave other orders than the proved code", round(calm.longest * 1.0e6, 2), calm.odd, calm.ticks), &all)?;
     println!(
         "{}: the program waits {} s before it feeds the wires, and its longest tick takes {} of {} us.", if pass { "PASS" } else { "FAIL" },
         round(came.unwrap_or(0.0), 1), round(calm.longest * 1.0e6, 2), round(booted.most_busy * 1.0e6, 1)
     );
     println!("  {} bytes of flash, {} ticks, {} unlike the proved code beside it", image, calm.ticks, calm.odd);
-    for (name, took, held) in &harms {
-        println!("  {}: drivers off within {} ms, a switch on for {} us of the {} us that the transformer bears", name, round(*took * 1000.0, 3), round(*held * 1.0e6, 1), round(bears * 1.0e6, 1));
+    for (name, took, held, coils) in &harms {
+        println!("  {}: drivers off within {} ms, both relays' coils within {} ms, a switch on for {} us of the {} us that the transformer bears", name, round(*took * 1000.0, 3), round(*coils * 1000.0, 3), round(*held * 1.0e6, 1), round(bears * 1.0e6, 1));
     }
     for (name, used, size) in &stacks {
         println!("  stack of {}: {} of {} bytes", name, used, size);
@@ -395,7 +437,7 @@ pub fn room(device: &Device, out: &str, firmware: &str) -> Result<bool, String> 
     for (name, value) in &rows {
         text.push_str(&format!("  \"{}\": {},\n", name, value));
     }
-    let list: Vec<String> = harms.iter().map(|one: &(&str, f64, f64)| format!("    {{\"what\": \"{}\", \"off_in_ms\": {}, \"switch_on_us\": {}}}", one.0, round(one.1 * 1000.0, 3), round(one.2 * 1.0e6, 1))).collect();
+    let list: Vec<String> = harms.iter().map(|one: &(&str, f64, f64, f64)| format!("    {{\"what\": \"{}\", \"off_in_ms\": {}, \"coils_off_in_ms\": {}, \"switch_on_us\": {}}}", one.0, round(one.1 * 1000.0, 3), round(one.3 * 1000.0, 3), round(one.2 * 1.0e6, 1))).collect();
     text.push_str(&format!("  \"harms\": [\n{}\n  ],\n", list.join(",\n")));
     let list: Vec<String> = stacks.iter().map(|one: &(String, u32, u32)| format!("    {{\"of\": \"{}\", \"used\": {}, \"size\": {}}}", one.0, one.1, one.2)).collect();
     text.push_str(&format!("  \"stacks\": [\n{}\n  ]\n}}\n", list.join(",\n")));
