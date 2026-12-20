@@ -33,6 +33,7 @@
     "microchip": "Microchip, MCP1703A data sheet DS20005122B, https://ww1.microchip.com/downloads/en/DeviceDoc/20005122B.pdf",
     "murata": "Murata, NCU18 data sheet, https://mouser.com/pdfDocs/ncu18.pdf",
     "te-rt": "TE Connectivity, Schrack RT1 power relay, 12 V coil, https://static.rapidonline.com/pdf/504255_da_en_01.pdf",
+    "murata-y": "Murata, DE1 series safety capacitors, class X1 and Y1, distributor listing https://uk.rs-online.com/web/p/single-layer-ceramic-capacitors/9131096",
     "bss138": "onsemi, BSS138 data sheet, https://www.onsemi.com/pdf/datasheet/bss138-d.pdf",
     "lite-on": "Lite-On, LTST-C190KGKT listing, https://www.digikey.com/en/products/detail/liteon/LTST-C190KGKT/386815",
     "kicad-lands": "the KiCad footprint library, https://gitlab.com/kicad/libraries/kicad-footprints",
@@ -74,9 +75,9 @@
   },
   "filter": {
     "coil": ["94 uH", "K", "design, two of 47 uH, one in each leg"],
-    "choke_leak": ["20 uH", "?", "typical, 0.6 % of the choke's 3.3 mH"],
-    "resistance": ["230 mohm", "E", "design, two coils, both windings of the choke, fuse and shunt"],
-    "capacitor": ["200 nF", "K", "design, two of 0.1 uF"],
+    "choke_leak": ["40 uH", "?", "typical, 0.6 % of 3.3 mH for each of the two chokes"],
+    "resistance": ["340 mohm", "E", "design, two coils, both windings of two chokes, two relays, fuse and shunt"],
+    "capacitor": ["990 nF", "K", "design, three of 0.33 uF"],
     "bridge_resistance": ["500 mohm", "E", "design, two switches at 100 degC"]
   },
   "panel": {
@@ -333,6 +334,20 @@
       "body": ["-13.25 mm", "-5.5 mm", "13.25 mm", "5.5 mm"],
       "height": "20.5 mm",
       "pads": [["1", "-11.25 mm", "0 mm", "2 mm", "2 mm", "1.1 mm"], ["2", "11.25 mm", "0 mm", "2 mm", "2 mm", "1.1 mm"]]
+    },
+    "X2-15": {
+      "source": "tdk-x2",
+      "mark": "E",
+      "body": ["-9 mm", "-4.25 mm", "9 mm", "4.25 mm"],
+      "height": "14.5 mm",
+      "pads": [["1", "-7.5 mm", "0 mm", "2 mm", "2 mm", "1.1 mm"], ["2", "7.5 mm", "0 mm", "2 mm", "2 mm", "1.1 mm"]]
+    },
+    "disc-10": {
+      "source": "murata-y, with the greatest pitch that its leads allow",
+      "mark": "E",
+      "body": ["-6 mm", "-3.5 mm", "6 mm", "3.5 mm"],
+      "height": "15 mm",
+      "pads": [["1", "-5 mm", "0 mm", "1.8 mm", "1.8 mm", "1 mm"], ["2", "5 mm", "0 mm", "1.8 mm", "1.8 mm", "1 mm"]]
     },
     "X2-15-small": {
       "source": "tdk-x2",
@@ -1057,6 +1072,33 @@
       "land": "crystal-5032",
       "pins": [{"pin": "1", "name": "1", "role": "passive"}, {"pin": "2", "name": "2", "role": "passive"}]
     },
+    "film-x2-330": {
+      "part": "B32922C3334K000",
+      "maker": "TDK",
+      "source": "tdk-x2",
+      "mark": "E",
+      "land": "X2-15",
+      "ground": "2",
+      "capacitor": "yes",
+      "pins": [
+        {"pin": "1", "name": "1", "role": "passive", "min": "-630 V", "max": "630 V"},
+        {"pin": "2", "name": "2", "role": "passive"}
+      ],
+      "kind": "film-x2",
+      "model": {"series": ["40 mohm", "?", "typical, at 100 kHz"], "most_volts": ["630 V", "K", "tdk-x2"]}
+    },
+    "cap-y": {
+      "part": "DE1E3KX222MA4BN01F, and DE1E3KX472M for 4.7 nF",
+      "maker": "Murata",
+      "source": "murata-y",
+      "mark": "E",
+      "land": "disc-10",
+      "capacitor": "yes",
+      "kind": "cap-y",
+      "sides": [{"name": "a"}, {"name": "b"}],
+      "pins": [{"pin": "1", "name": "1", "role": "passive", "side": "a"}, {"pin": "2", "name": "2", "role": "passive", "side": "b"}],
+      "model": {"series": ["100 mohm", "?", "typical"], "most_volts": ["4000 V", "E", "typical, what a Y1 capacitor is tested with for a minute"]}
+    },
     "relay": {
       "part": "RTD14012F, 16 A, 12 V coil",
       "maker": "TE Connectivity",
@@ -1159,6 +1201,8 @@
     {"name": "LC", "kind": "live"},
     {"name": "N", "kind": "neutral"},
     {"name": "NF", "kind": "live"},
+    {"name": "LE", "kind": "live"},
+    {"name": "NE", "kind": "live"},
     {"name": "NC", "kind": "live"},
     {"name": "HRET", "kind": "rectified"},
     {"name": "LINK", "kind": "rectified"},
@@ -1168,6 +1212,8 @@
     {"name": "SA2", "kind": "rectified"},
     {"name": "BRET", "kind": "rectified", "stands_on": "HRET"},
     {"name": "XM", "kind": "divided"},
+    {"name": "XA", "kind": "divided"},
+    {"name": "XB", "kind": "divided"},
     {"name": "LM", "kind": "divided"},
     {"name": "NM", "kind": "divided"},
     {"name": "KM", "kind": "divided"},
@@ -1396,14 +1442,16 @@
     "R23": {"type": "chip-1206", "value": "a tie", "ohms": "10 mohm", "tolerance": "5 %", "pins": {"1": "HRET", "2": "GNDM"}},
     "L1": {"type": "coil", "value": "47 uH", "pins": {"1": "AC1", "2": "LC"}},
     "L2": {"type": "coil", "value": "47 uH", "pins": {"1": "AC2", "2": "NC"}},
-    "C23": {"type": "film-x2-small", "value": "100 nF", "pins": {"1": "LC", "2": "NC"}},
-    "L3": {"type": "choke", "value": "3.3 mH", "pins": {"A1": "LF", "A2": "LC", "B1": "NF", "B2": "NC"}},
-    "C24": {"type": "film-x2-small", "value": "100 nF", "pins": {"1": "LF", "2": "NF"}},
+    "C23": {"type": "film-x2-330", "value": "330 nF", "pins": {"1": "LC", "2": "NC"}},
+    "L3": {"type": "choke", "value": "3.3 mH", "pins": {"A1": "LE", "A2": "LC", "B1": "NE", "B2": "NC"}},
+    "C24": {"type": "film-x2-330", "value": "330 nF", "pins": {"1": "LF", "2": "NF"}},
     "RV1": {"type": "varistor", "value": "150 VAC", "pins": {"1": "LG", "2": "N"}},
     "F1": {"type": "fuse", "value": "4 A", "pins": {"1": "L", "2": "LG"}},
     "J2": {"type": "mains-terminal", "value": "120 V", "pins": {"L": "L", "N": "N"}},
-    "R24": {"type": "chip-1206", "value": "150 kohm", "ohms": "150 kohm", "tolerance": "1 %", "pins": {"1": "LF", "2": "XM"}},
-    "R25": {"type": "chip-1206", "value": "150 kohm", "ohms": "150 kohm", "tolerance": "1 %", "pins": {"1": "XM", "2": "NF"}},
+    "R24": {"type": "chip-1206", "value": "9.1 kohm", "ohms": "9.1 kohm", "tolerance": "1 %", "pins": {"1": "LF", "2": "XA"}},
+    "R25": {"type": "chip-1206", "value": "9.1 kohm", "ohms": "9.1 kohm", "tolerance": "1 %", "pins": {"1": "XB", "2": "NF"}},
+    "R46": {"type": "chip-1206", "value": "9.1 kohm", "ohms": "9.1 kohm", "tolerance": "1 %", "pins": {"1": "XA", "2": "XM"}},
+    "R47": {"type": "chip-1206", "value": "9.1 kohm", "ohms": "9.1 kohm", "tolerance": "1 %", "pins": {"1": "XM", "2": "XB"}},
     "R26": {
       "type": "chip-0603",
       "value": "2.2 kohm",
@@ -1526,7 +1574,13 @@
     "R42": {"type": "chip-0603", "value": "10 kohm", "ohms": "10 kohm", "tolerance": "1 %", "pins": {"1": "RL1", "2": "GNDM"}},
     "R43": {"type": "chip-0603", "value": "10 kohm", "ohms": "10 kohm", "tolerance": "1 %", "pins": {"1": "RL2", "2": "GNDM"}},
     "R44": {"type": "chip-0603", "value": "9.31 kohm", "ohms": "9.31 kohm", "tolerance": "1 %", "pins": {"1": "M33", "2": "VL"}},
-    "R45": {"type": "chip-0603", "value": "9.31 kohm", "ohms": "9.31 kohm", "tolerance": "1 %", "pins": {"1": "M33", "2": "VN"}}
+    "R45": {"type": "chip-0603", "value": "9.31 kohm", "ohms": "9.31 kohm", "tolerance": "1 %", "pins": {"1": "M33", "2": "VN"}},
+    "L4": {"type": "choke", "value": "3.3 mH", "pins": {"A1": "LF", "A2": "LE", "B1": "NF", "B2": "NE"}},
+    "C42": {"type": "film-x2-330", "value": "330 nF", "pins": {"1": "LE", "2": "NE"}},
+    "C39": {"type": "cap-y", "value": "4.7 nF", "pins": {"1": "PGND", "2": "HRET"}},
+    "C40": {"type": "cap-y", "value": "2.2 nF", "pins": {"1": "PGND", "2": "LE"}},
+    "C41": {"type": "cap-y", "value": "2.2 nF", "pins": {"1": "PGND", "2": "NE"}},
+    "RV2": {"type": "varistor", "value": "150 VAC", "pins": {"1": "LINK", "2": "HRET"}}
   },
   "paths": [
     {"part": "F1", "a": "1", "b": "2", "fuse": "4 A"},
@@ -1535,6 +1589,8 @@
     {"part": "L2", "a": "1", "b": "2"},
     {"part": "L3", "a": "1", "b": "4"},
     {"part": "L3", "a": "2", "b": "3"},
+    {"part": "L4", "a": "1", "b": "4"},
+    {"part": "L4", "a": "2", "b": "3"},
     {"part": "K1", "a": "11", "b": "14"},
     {"part": "K2", "a": "11", "b": "14"},
     {"part": "R22", "a": "1", "b": "2"},
@@ -1574,6 +1630,8 @@
     {"net": "NC", "min": "-395 V", "max": "395 V", "why": "with K1 closed and K2 open, as in the check for a welded contact, the line comes through the filter to here"},
     {"net": "KD1", "from": "HRET", "min": "-500 mV", "max": "14 V", "why": "D9 holds it one diode above the 12 V while the coil lets go"},
     {"net": "KD2", "from": "HRET", "min": "-500 mV", "max": "14 V", "why": "D10 holds it one diode above the 12 V while the coil lets go"},
+    {"net": "LE", "min": "-395 V", "max": "395 V", "why": "between the two chokes, so it goes where the lines go"},
+    {"net": "NE", "min": "-395 V", "max": "395 V", "why": "between the two chokes, so it goes where the lines go"},
     {"net": "NF", "min": "-395 V", "max": "395 V", "why": "with K1 closed and K2 open, as in the check for a welded contact, the line comes through the filter to here"},
     {
       "net": "SA1",
@@ -1752,7 +1810,7 @@
     "edges": {"J1": "left", "J2": "right"}
   },
   "circuit": {
-    "nets": ["PV", "PGND", "SW1", "SW2", "CL1", "CL2", "SA1", "SA2", "LINK", "HRET", "AC1", "AC2", "BRET", "LC", "NC", "LF", "NF", "LG", "N", "L", "XM"],
+    "nets": ["PV", "PGND", "SW1", "SW2", "CL1", "CL2", "SA1", "SA2", "LINK", "HRET", "AC1", "AC2", "BRET", "LC", "NC", "LE", "NE", "LF", "NF", "LG", "N", "L", "XM", "XA", "XB"],
     "warm": ["8.333333 ms", "K", "design, half a cycle before the figures count"],
     "agree": ["0.5 %", "K", "design, how well the sums of ngspice have to close"],
     "law": ["5 %", "E", "design, how well each part has to keep its own law when its curve is summed again by trapeziums. The fastest ringing is the hardest to sum"],
