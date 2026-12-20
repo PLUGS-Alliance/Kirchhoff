@@ -137,6 +137,7 @@ pub fn deep(device: &Device, out: &str, kind: Kind, seeds: u64, draws: usize, st
     save(out, "trip-deep.json", &format!("{}{}\n}}\n", text, list.len()))?;
     save(out, "long-islands.json", &format!("[\n{}\n]\n", list.join(",\n")))?;
     save(out, "worst-island.json", &format!("{}\n", written(&all[0])))?;
+    save(out, "worst-island.csv", &crate::more::picture(&plan, &set, &all[0].trial.case))?;
     Ok(missed == 0)
 }
 

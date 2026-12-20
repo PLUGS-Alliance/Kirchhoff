@@ -102,6 +102,38 @@ pub fn jump(device: &Device, out: &str, size: usize, firmware: &str) -> Result<b
     all.push(least(&["net:LF"], "power two seconds after a small rise of the mains' voltage, as a part of what it was", back, 95.0, "%"));
     figures.push(format!("    \"small_rises\": {},\n    \"power_after_a_small_rise_percent\": {}", size / 8, round(back, 2)));
 
+    // The grid loses a power station, and its frequency slides. It needs its power most then. The program may ask whether the mains are
+    // there, which costs a little of the power, and no more.
+    let mut kept = 100.0;
+    let mut other = Dice::new(24);
+    let mut rows = Vec::new();
+    for rate in [0.1, 0.3, 1.0, 3.0] {
+        let (mut least_kept, mut mean_kept) = (100.0, 0.0);
+        let mut cases = Vec::new();
+        for k in 0..size / 4 {
+            let mut case = any_run(&plan, &mut other, Event::None, 2.0, 1.0);
+            case.hertz = plan.hertz + other.from(-0.1, 0.1);
+            case.event = Event::Slides(1.0, if k % 2 == 0 { -rate } else { rate }, 0.7);
+            case.power = other.from(0.5, 1.0);
+            cases.push(case);
+        }
+        for one in each(&plan, &set, &cases) {
+            let powers = &one.powers;
+            let (mut before, mut during) = (0.0, 0.0);
+            for k in 0..8 {
+                before += powers[2 + k];
+                during += powers[10 + k];
+            }
+            let kept = if before <= 0.0 { 0.0 } else { 100.0 * during / before };
+            least_kept = if kept < least_kept { kept } else { least_kept };
+            mean_kept += kept / cases.len() as f64;
+        }
+        rows.push(format!("      {{\"hertz_a_second\": {}, \"runs\": {}, \"least_kept_percent\": {}, \"mean_kept_percent\": {}}}", rate, cases.len(), round(least_kept, 2), round(mean_kept, 2)));
+        kept = if least_kept < kept { least_kept } else { kept };
+    }
+    all.push(least(&["net:LF"], "power while the grid's frequency slides by up to 3 Hz a second, as a part of what it was", kept, 90.0, "%"));
+    figures.push(format!("    \"slides\": [\n{}\n    ]", rows.join(",\n")));
+
     // The plug comes out, at several powers, with sound relays and with either one welded.
     let safe = device.si("rules.touch_time", Quantity::Time)?;
     let mut rows = Vec::new();
@@ -345,6 +377,19 @@ pub fn sun(device: &Device, out: &str, size: usize, whole: bool, firmware: &str)
     report(out, "sun", &says, &all, &figures.join(",\n"))
 }
 
+/// One island, traced for a picture.
+pub fn picture(plan: &Plan, set: &Settings, case: &Case) -> String {
+    let mut text = String::from("milliseconds after the mains went,volts,amperes,hertz of the control,motor's turns a minute\n");
+    let traced = run(plan, set, case, true);
+    for k in 0..traced.trace.len() {
+        let row = &traced.trace[k];
+        if k % 8 == 0 && row[0] > opens(case) - 0.05 {
+            text.push_str(&format!("{},{},{},{},{}\n", round((row[0] - opens(case)) * 1000.0, 2), round(row[1], 1), round(row[2], 3), round(row[3], 3), round(row[8] * 60.0 / 6.283185307179586, 1)));
+        }
+    }
+    text
+}
+
 /// Harder houses: two inverters, a motor, and an inverter that is still on its ramp.
 pub fn house(device: &Device, out: &str, size: usize, firmware: &str) -> Result<bool, String> {
     let plan = Arc::new(plan::read_with(device, firmware)?);
@@ -377,16 +422,7 @@ pub fn house(device: &Device, out: &str, size: usize, firmware: &str) -> Result<
             if one.wrong() { missed += 1; }
         }
         // The longest one, traced for a picture.
-        let case = &trials[which].case;
-        let mut text = String::from("milliseconds after the mains went,volts,amperes,hertz of the control,motor's turns a minute\n");
-        let traced = run(&plan, &set, case, true);
-        for k in 0..traced.trace.len() {
-            let row = &traced.trace[k];
-            if k % 8 == 0 && row[0] > opens(case) - 0.05 {
-                text.push_str(&format!("{},{},{},{},{}\n", round((row[0] - opens(case)) * 1000.0, 2), round(row[1], 1), round(row[2], 3), round(row[3], 3), round(row[8] * 60.0 / 6.283185307179586, 1)));
-            }
-        }
-        save(out, &format!("house-{}.csv", name.replace(" ", "-")), &text)?;
+        save(out, &format!("house-{}.csv", name.replace(" ", "-")), &picture(&plan, &set, &trials[which].case))?;
         all.push(most(&["net:LG"], &format!("longest island with {}", name), worst * 1000.0, limit * 1000.0, "ms"));
         parts.push(format!("{} ms with {}", round(worst * 1000.0, 1), name));
         rows.push(format!("      {{\"with\": \"{}\", \"islands\": {}, \"longest_ms\": {}, \"mean_ms\": {}, \"over_100_ms\": {}, \"over_the_limit\": {}}}", name, size, round(worst * 1000.0, 1), round(mean * 1000.0, 1), over, missed));

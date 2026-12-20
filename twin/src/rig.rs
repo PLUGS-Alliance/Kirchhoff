@@ -479,6 +479,7 @@ impl Unit {
             risen: (self.set.ramp as f64 * case.risen) as u32,
             aim: if case.fresh { self.set.hunt.first } else { (plan.best(sun).1 / scale) as u32 },
             base: if feeding && !case.fresh { (65536.0 * share) as u32 } else { 0 },
+            own: (5.0e8 / case.hertz / self.build.clock) as u32,
         };
         match &mut self.chip {
             Some(joined) => joined.begin(&start),
@@ -884,18 +885,25 @@ pub fn run_with(plan: &Plan, set: &Settings, case: &Case, trace: bool, steps: us
         Begins::Feeding => true,
         Begins::Waiting => false,
     };
+    // The house's voltage when the last period of the switches began.
+    let mut was = house.volts;
     while time < case.ends {
         let mut node = house.farads;
+        let before = was;
+        was = house.volts;
         for (unit, power, full) in &mut units {
             let sun = light(case, *full, time);
             if let Some(joined) = &unit.chip {
                 unit.command = joined.command(plan.top);
             } else if time >= unit.next_tick {
+                // The chip's timer reads the pins between two of the rig's steps, and not at the next of them.
+                let late = (time - unit.next_tick) / period;
+                let volts = if late < 1.0 { house.volts + (before - house.volts) * late } else { house.volts };
                 unit.next_tick += plan.tick * unit.build.clock;
                 if !unit.waited && time >= WAITS {
                     unit.begin(plan, case, *power, sun);
                 }
-                unit.tick(plan, house.volts);
+                unit.tick(plan, volts);
                 unit.watch(time);
             }
             if !unit.joined() && unit.began.is_none() && unit.link > result.link_alone {

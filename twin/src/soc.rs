@@ -94,7 +94,7 @@ pub struct Symbols {
     pub top: u32,
     /// Where the guard's fields lie in the controller, the drive in the setup, the words of a task's stack, and where the
     /// relays' step and its ticks, the ramp, and the tracker's aim and its share lie in the controller.
-    pub places: [u32; 11],
+    pub places: [u32; 13],
 }
 
 /// What the five pins read, in steps of the converter.
@@ -116,6 +116,8 @@ pub struct Start {
     pub risen: u32,
     pub aim: u32,
     pub base: u32,
+    /// The mains' own half-cycle in nanoseconds of the chip's clock, which the program learns while it waits.
+    pub own: u32,
 }
 
 impl Start {
@@ -126,6 +128,8 @@ impl Start {
         controller.risen = self.risen;
         controller.track.aim = self.aim;
         controller.track.base = self.base;
+        controller.own = self.own;
+        controller.pace = self.own;
     }
 }
 
@@ -237,9 +241,9 @@ pub fn load(device: &Device, plan: &Plan, folder: &str) -> Result<Booted, String
     let places = at("WHERE")?;
     let mut symbols = Symbols {
         controller: at("CONTROLLER")?, setup: at("SETUP")?, hold: at("HOLD")?, stacks: at("STACKS")?, low: at("__stack_low")?,
-        top: at("__stack_top")?, places: [0; 11],
+        top: at("__stack_top")?, places: [0; 13],
     };
-    for k in 0..11 {
+    for k in 0..13 {
         symbols.places[k] = chip.peek(places + 4 * k as u32);
     }
     let above = ohms(device, "R41")?;
@@ -375,6 +379,8 @@ impl Joined {
         self.write(base + places[8], start.risen);
         self.write(base + places[9], start.aim);
         self.write(base + places[10], start.base);
+        self.write(base + places[11], start.own);
+        self.write(base + places[12], start.own);
         start.give(&mut self.beside);
     }
 

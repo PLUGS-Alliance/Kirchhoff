@@ -73,6 +73,16 @@ pub struct Settings {
     pub try_cut: u32,
     pub try_for: u32,
     pub try_rest: u32,
+    /// How late or early the crossings come by the mains' own time is added up, and a sixteenth of it forgotten at each one. A drift
+    /// too small to see in one cycle shows in this. Past `drift` nanoseconds the program asks whether the mains are there: the current is
+    /// smaller by `ask_cut` of 65536ths for `ask_for` half-cycles, and not again for `ask_rest` of them. 0 leaves this out. If three cycles
+    /// in a row are then longer by more than `grows` nanoseconds each, the frequency follows the inverter's power. So the mains are gone,
+    /// and it stops. The grid's own frequency slides too, and the grid needs the power most then. So a drift alone never stops it.
+    pub drift: u32,
+    pub ask_cut: u32,
+    pub ask_for: u32,
+    pub ask_rest: u32,
+    pub grows: u32,
     /// The peak current to send out, in milliamperes times the converter's steps of the mains voltage.
     pub drive: u32,
     pub most_current: u32,
@@ -100,6 +110,20 @@ pub struct Controller {
     /// it had before this one.
     pub held: bool,
     pub was_held: bool,
+    /// How late the crossings have come, in nanoseconds. Half-cycles left of a question, in which the current is smaller, and
+    /// of the rest after it. How many cycles in a row have grown during it, and the last two cycles.
+    lag: i32,
+    asking: u32,
+    grown: u32,
+    cycle: u32,
+    last_cycle: i32,
+    /// The last sixteen voltages and the place of the oldest, and how far the finer times of the last two crossings lie after the rough ones.
+    kept: [i32; 16],
+    oldest: usize,
+    finer: i32,
+    was_finer: i32,
+    /// The mains' own half-cycle by the finer times, followed more slowly.
+    pub pace: u32,
     pub track: Track,
     /// Which side of zero the mains is on, as far as the code has seen.
     positive: bool,
@@ -112,7 +136,7 @@ pub struct Controller {
     seen: u32,
     /// The last half-cycle, and the mains' own, followed slowly.
     half: u32,
-    own: u32,
+    pub own: u32,
     /// The mains' own voltage on each side, followed slowly, in eighths of a step.
     steady_up: u32,
     steady_down: u32,
@@ -226,6 +250,9 @@ fn towards(now: u32, aim: u32, parts: u32) -> u32 {
 /// The most by which the two pins at the mains may rest apart, in 256ths of a step of the converter.
 const MOST_APART: i32 = 64 * 256;
 
+/// The finer pace of the mains is followed by one part in this many at each half-cycle.
+const PACE: u32 = 128;
+
 /// The most that one side's half-cycles may be made smaller, in 65536ths.
 const MOST_TILT: i32 = 3276;
 
@@ -268,6 +295,16 @@ impl Controller {
             jump: Jump::new(),
             held: false,
             was_held: false,
+            lag: 0,
+            asking: 0,
+            grown: 0,
+            cycle: 0,
+            last_cycle: 0,
+            kept: [0; 16],
+            oldest: 0,
+            finer: 0,
+            was_finer: 0,
+            pace: 8333333,
             track: Track::new(&set.hunt),
             positive: true,
             since: 0,
@@ -340,6 +377,8 @@ impl Controller {
             self.seen = 0;
         }
         self.last = volts;
+        self.kept[self.oldest & 15] = volts;
+        self.oldest = (self.oldest & 15) + 1;
         self.squares = self.squares.saturating_add(size as u64 * size as u64);
         self.flowed = self.flowed.saturating_add((read.current & 4095) as u64);
         self.ticks = self.ticks.saturating_add(1);
@@ -355,6 +394,9 @@ impl Controller {
         }
         if self.jump.take(set.bounds.ticks, over) || again {
             self.guard = Guard::new();
+        }
+        if self.ticks == 7 {
+            self.watch(set);
         }
         // The mains' own voltage is learnt only while the power stage runs. With the contacts open the pins see it another way.
         if self.guard.tripped {
@@ -391,6 +433,8 @@ impl Controller {
         let asks = scaled(asks, self.track.folded(&set.hunt, self.share, panel));
         let tilt = if self.positive { 65536i32.saturating_sub(self.tilt) } else { 65536i32.saturating_add(self.tilt) };
         let asks = scaled(asks, tilt.unsigned_abs());
+        // A question leaves the peak as it is, so the current is back at once after it.
+        let asks = if set.ask_rest < self.asking { scaled(asks, 65536u32.saturating_sub(set.ask_cut)) } else { asks };
         self.leaned = self.leaned.saturating_add(asks as u64 * panel as u64);
         self.sent = self.sent.saturating_add((read.current & 4095) as u64 * size as u64);
         self.asked = self.asked.saturating_add(asks as u64);
@@ -413,6 +457,58 @@ impl Controller {
     #[partial]
     pub fn hertz(&self) -> f64 {
         if self.half == 0 { 0.0 } else { 500000000.0 / self.half as f64 }
+    }
+
+    /// Adds up how late the crossings come, and says whether to ask for the mains, or whether the answer is that they are gone. With a motor
+    /// in the house the voltage hardly follows the power. The motor's speed does, and the frequency with it.
+    ///
+    /// The rough time of a crossing comes from two readings, and a step of the converter moves it by 3 microseconds. This one comes from
+    /// eight on each side.
+    fn watch(&mut self, set: &Settings)
+        ensures jump { self.new.jump ≡ self.old.jump }
+        ensures stays { self.old.guard.tripped ≡ true → self.new.guard.tripped ≡ true }
+    {
+        let (mut before, mut after) = (0i32, 0i32);
+        let first = self.oldest & 15;
+        for k in 0..8usize {
+            before = before.saturating_add(self.kept[(first + k) & 15]);
+            after = after.saturating_add(self.kept[(first + k + 8) & 15]);
+        }
+        // The two sums lie eight ticks apart, so a tick brings a 64th of their difference. The middle of them all lies seven and a half
+        // ticks back.
+        let (all, rise) = (before.saturating_add(after), after.saturating_sub(before));
+        let past = part(all.unsigned_abs(), set.tick.saturating_mul(4), rise.unsigned_abs());
+        let past = if past < 400000 { past as i32 } else { 400000 };
+        let past = if (all >= 0) == (rise >= 0) { past } else { -past };
+        let middle = if self.since < 2000000 { self.since as i32 } else { 2000000 }.saturating_sub(if set.tick < 1000000 { (set.tick * 15 / 2) as i32 } else { 0 });
+        let finer = middle.saturating_sub(past);
+        let cycle = if self.cycle < 100000000 { self.cycle as i32 } else { 100000000 };
+        let cycle = cycle.saturating_add(finer).saturating_sub(self.was_finer);
+        self.was_finer = self.finer;
+        self.finer = finer;
+        let off = (cycle / 2).saturating_sub(if self.pace < 50000000 { self.pace as i32 } else { 50000000 });
+        self.pace = towards(self.pace, (cycle / 2).unsigned_abs(), PACE);
+        let off = if off > 100000 { 100000 } else if off < -100000 { -100000 } else { off };
+        if self.guard.tripped {
+            self.lag = 0;
+            self.asking = 0;
+            return;
+        }
+        self.lag = self.lag.saturating_sub(self.lag / 16).saturating_add(off);
+        if self.asking > 0 {
+            self.asking -= 1;
+        }
+        if set.ask_rest <= self.asking && self.asking > 0 {
+            // Mains that jump or ring make one cycle longer and the next one shorter. A motor that slows down makes each longer.
+            self.grown = if self.last_cycle.saturating_add((set.grows & 1048575) as i32) < cycle { self.grown.saturating_add(1) } else { 0 };
+            if 3 <= self.grown {
+                self.guard = Guard::new();
+            }
+        } else if self.asking == 0 && set.drift != 0 && set.drift < self.lag.unsigned_abs() {
+            self.asking = set.ask_for.saturating_add(set.ask_rest);
+            self.grown = 0;
+        }
+        self.last_cycle = cycle;
     }
 
     /// Ends a half-cycle that was over `back` nanoseconds ago: judges it, and shapes the next.
@@ -470,6 +566,7 @@ impl Controller {
         } else if steady < fine && set.try_free < away {
             self.tries = set.try_for.saturating_add(set.try_rest);
         }
+        self.cycle = cycle;
         let cut = if set.try_rest < self.tries && cut < set.try_cut { set.try_cut } else { cut };
         if let Class::Good = class {
             let next = if steady == 0 { fine } else { towards(steady, fine, set.calm) };
