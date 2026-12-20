@@ -1,0 +1,79 @@
+"""What went wrong in this harness before, kept from going wrong again. No simulation, a few seconds.
+
+    python3 bench/test.py
+"""
+import copy, json, pathlib, sys
+
+HERE = pathlib.Path(__file__).resolve().parent
+sys.path[:0] = [str(HERE), str(HERE / 'faults')]
+import complete, family, faults, rooms, score, small
+from deck import Circuit, si
+
+REFERENCE = json.loads((HERE / 'reference.json').read_text())
+DEVICE = json.loads((HERE.parent / 'devices' / 'micro-inverter.json').read_text())
+
+
+def renamed(hand_in, names):
+    """The same hand-in with other names for its parts."""
+    other = copy.deepcopy(hand_in)
+    other['parts'] = {names.get(ref, ref): part for ref, part in other['parts'].items()}
+    return other
+
+
+def units():
+    assert abs(si('-700 um') + 700e-6) < 1e-12 and si('4.7 uF') == 4.7e-6 and si('15 ms') == 0.015
+    try:
+        si('12 parsecs')
+    except ValueError:
+        return
+    raise AssertionError('a unit that nobody knows was taken for a figure')
+
+
+def the_reference_is_whole():
+    whole = complete.completeness(Circuit(family.build(REFERENCE)))
+    assert whole['share'] == 1.0 and not whole['fails'], whole['missing']
+
+
+def last_night_lacks_its_relays():
+    whole = complete.completeness(Circuit(family.build(json.loads((HERE / 'last-night.json').read_text()))))
+    assert any('contact' in name for name in whole['fails']), whole['fails']
+
+
+def names_dont_matter():
+    """A hand-in may use a name that the control board uses too. The twin reads a dot in a name as a path."""
+    board = [ref[:-2] if ref.endswith('_B') else ref for ref in family.build(REFERENCE)['parts'] if ref not in REFERENCE['parts']]
+    taken = dict(zip([ref for ref in REFERENCE['parts'] if ref.startswith('R')], [ref for ref in board if ref.startswith('R')]))
+    built = family.build(renamed(REFERENCE, taken))
+    assert len(built['parts']) == len(family.build(REFERENCE)['parts']) and not any('.' in ref for ref in built['parts'])
+
+
+def a_fuse_in_each_line():
+    """The trip room knows the neutral's relay by the terminal's net, so a fuse before it has to go."""
+    hand_in = copy.deepcopy(REFERENCE)
+    parts = hand_in['parts']
+    parts['F9'] = {'type': parts['F1']['type'], 'pins': {'1': 'N', '2': 'NG'}}
+    for ref in ('K2', 'RV1'):
+        parts[ref]['pins'] = {pin: 'NG' if net == 'N' else net for pin, net in parts[ref]['pins'].items()}
+    parts['K1']['pins']['C1'], parts['K1']['pins']['C2'] = parts['K1']['pins']['C2'], parts['K1']['pins']['C1']
+    hand_in['sense']['neutral'] = 'NG'
+    told = score.told_to_the_twin(family.build(hand_in))
+    assert told['parts']['K1']['pins']['C1'] == 'L' and told['parts']['K2']['pins']['C1'] == 'N' and 'F9' not in told['parts']
+
+
+def the_control_board_holds():
+    got = small.small(Circuit(DEVICE), rooms.finding, rooms.room)
+    assert got['verdict'] == 'pass', got['says']
+    for edit in ({'op': 'remove', 'part': 'R9'}, {'op': 'remove', 'part': 'D9'}, {'op': 'value', 'part': 'R22', 'value': '200 mohm'}):
+        broken = small.small(Circuit(faults.apply(DEVICE, [edit])), rooms.finding, rooms.room)
+        assert broken['verdict'] == 'fail', edit
+
+
+def a_planted_number_keeps_its_source():
+    changed = faults.apply(DEVICE, [{'op': 'control', 'name': 'low_frequency', 'value': '55 Hz'}])
+    assert changed['control']['low_frequency'] == ['55 Hz', *DEVICE['control']['low_frequency'][1:]]
+
+
+if __name__ == '__main__':
+    for test in (units, the_reference_is_whole, last_night_lacks_its_relays, names_dont_matter, a_fuse_in_each_line, the_control_board_holds, a_planted_number_keeps_its_source):
+        test()
+        print('ok  ', test.__name__.replace('_', ' '))

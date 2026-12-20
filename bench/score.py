@@ -30,7 +30,7 @@ def heat(circuit, lost):
     total, rows = sum(lost.values()) * 1.1 + BOARD_WATTS, []
     box = AIR + BOX * total
     for ref in circuit.parts:
-        if ref.endswith('.b'):
+        if ref.endswith('_B'):
             continue
         kind, own = circuit.kind(ref), circuit.types[circuit.parts[ref]['type']]
         watts = lost.get(ref, 0.0) * 1.1
@@ -51,7 +51,7 @@ def bill(circuit, offer):
     """Price and mass of what the hand-in brings. The control board is the same for everybody, so it isn't here."""
     price = mass = 0.0
     for ref, part in circuit.parts.items():
-        if ref.endswith('.b'):
+        if ref.endswith('_B'):
             continue
         plain = part.get('plain')
         if plain:
