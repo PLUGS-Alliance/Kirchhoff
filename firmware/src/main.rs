@@ -10,16 +10,19 @@
 #![no_main]
 
 mod guard;
+mod jump;
 mod kernel;
 mod registers;
 mod relay;
 mod settings;
+mod track;
 mod wave;
 
 use crate::guard::Guard;
 use crate::registers::*;
 use crate::relay::{Flaw, Relays};
 use crate::settings::*;
+use crate::track::Track;
 use crate::wave::{Command, Controller, Reading, Settings};
 use core::arch::{asm, global_asm};
 use core::cell::UnsafeCell;
@@ -33,15 +36,15 @@ unsafe impl<T> Sync for Own<T> {}
 
 #[no_mangle]
 static CONTROLLER: Own<Controller> = Own(UnsafeCell::new(MaybeUninit::uninit()));
-/// In RAM, because the current to send out will follow the sun. Nothing sets it yet: the tracker isn't written.
+/// In RAM, so that the rig can ask for less power.
 #[no_mangle]
 static SETUP: Own<Settings> = Own(UnsafeCell::new(MaybeUninit::uninit()));
 
 /// Where the guard's fields lie in `CONTROLLER`, the drive in `SETUP`, how many words each task's stack has, and where the
-/// relays' step lies in `CONTROLLER`, for whoever looks at the program from outside.
+/// relays' step, the ramp and the tracker lie in `CONTROLLER`, for whoever looks at the program from outside.
 #[no_mangle]
 #[used]
-static WHERE: [u32; 8] = [
+static WHERE: [u32; 11] = [
     (offset_of!(Controller, guard) + offset_of!(Guard, tripped)) as u32,
     (offset_of!(Controller, guard) + offset_of!(Guard, far)) as u32,
     (offset_of!(Controller, guard) + offset_of!(Guard, near)) as u32,
@@ -50,6 +53,9 @@ static WHERE: [u32; 8] = [
     kernel::WORDS as u32,
     (offset_of!(Controller, relays) + offset_of!(Relays, step)) as u32,
     (offset_of!(Controller, relays) + offset_of!(Relays, left)) as u32,
+    offset_of!(Controller, risen) as u32,
+    (offset_of!(Controller, track) + offset_of!(Track, aim)) as u32,
+    (offset_of!(Controller, track) + offset_of!(Track, base)) as u32,
 ];
 
 /// Passes of the control interrupt, and what keeps the inverter off, one bit for each reason.

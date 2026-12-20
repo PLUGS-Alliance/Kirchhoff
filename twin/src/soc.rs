@@ -93,8 +93,8 @@ pub struct Symbols {
     pub low: u32,
     pub top: u32,
     /// Where the guard's fields lie in the controller, the drive in the setup, the words of a task's stack, and where the
-    /// relays' step and its ticks lie in the controller.
-    pub places: [u32; 8],
+    /// relays' step and its ticks, the ramp, and the tracker's aim and its share lie in the controller.
+    pub places: [u32; 11],
 }
 
 /// What the five pins read, in steps of the converter.
@@ -112,12 +112,19 @@ pub struct Start {
     pub tripped: bool,
     pub good: u32,
     pub step: Step,
+    /// Half-cycles of the ramp that are over, and the tracker's aim and the slow part of its share.
+    pub risen: u32,
+    pub aim: u32,
+    pub base: u32,
 }
 
 impl Start {
     pub fn give(&self, controller: &mut Controller) {
         controller.guard = Guard { tripped: self.tripped, far: 0, near: 0, good: self.good };
         controller.relays = Relays { step: self.step, left: 0, flaw: Flaw::Nothing };
+        controller.risen = self.risen;
+        controller.track.aim = self.aim;
+        controller.track.base = self.base;
     }
 }
 
@@ -229,9 +236,9 @@ pub fn load(device: &Device, plan: &Plan, folder: &str) -> Result<Booted, String
     let places = at("WHERE")?;
     let mut symbols = Symbols {
         controller: at("CONTROLLER")?, setup: at("SETUP")?, hold: at("HOLD")?, stacks: at("STACKS")?, low: at("__stack_low")?,
-        top: at("__stack_top")?, places: [0; 8],
+        top: at("__stack_top")?, places: [0; 11],
     };
-    for k in 0..8 {
+    for k in 0..11 {
         symbols.places[k] = chip.peek(places + 4 * k as u32);
     }
     let above = ohms(device, "R41")?;
@@ -343,6 +350,15 @@ impl Joined {
         }
     }
 
+    /// How long the ramp is, and the tracker's first aim.
+    pub fn ramp(&self) -> u32 {
+        self.set.ramp
+    }
+
+    pub fn aim(&self) -> u32 {
+        self.set.hunt.first
+    }
+
     /// Sets the program where the rig wants it, in the chip's memory and in the code beside it.
     pub fn begin(&mut self, start: &Start) {
         let (base, places) = (self.symbols.controller, self.symbols.places);
@@ -355,6 +371,9 @@ impl Joined {
         self.write(base + places[3], start.good);
         self.chip.poke(base + places[6], number(start.step));
         self.write(base + places[7], 0);
+        self.write(base + places[8], start.risen);
+        self.write(base + places[9], start.aim);
+        self.write(base + places[10], start.base);
         start.give(&mut self.beside);
     }
 

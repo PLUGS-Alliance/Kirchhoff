@@ -6,4 +6,5 @@ mod proofs {𝓁} ⦃this_target : ThisTarget⦄ where
 use Rattle.control.crate.needs {𝓁} as needs
 
 pub mod Trip
+pub mod Jump
 pub from Rattle.core.specs.Lemmas.Auto use with_powers as default_tactic

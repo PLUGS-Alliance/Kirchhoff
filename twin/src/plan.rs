@@ -2,7 +2,7 @@
 //! control code gets its whole numbers.
 
 use crate::soc::{self, Booted};
-use control::{Contacts, Limits, Settings};
+use control::{Bounds, Contacts, Hunt, Limits, Settings};
 use device::amount::{read as read_amount, si};
 use device::Device;
 use json::Json;
@@ -32,6 +32,22 @@ pub struct Relay {
     pub close: f64,
     pub open: f64,
     pub contact: f64,
+}
+
+/// A single-phase induction motor in the house. Ohms, henries, and its load at the shaft.
+#[derive(Clone, Copy)]
+pub struct MotorPlan {
+    pub stator: f64,
+    pub rotor: f64,
+    /// The stator's own inductance, the rotor's, and the one that they share.
+    pub stator_henries: f64,
+    pub rotor_henries: f64,
+    pub shared: f64,
+    pub pairs: f64,
+    /// The speed at which the load is stated, in radians a second, the load there in newton metres, and the inertia.
+    pub speed: f64,
+    pub torque: f64,
+    pub inertia: f64,
 }
 
 /// What holds a surge at the outlet: the volts at which it passes 1 mA, and those at which it passes so many amperes.
@@ -70,6 +86,8 @@ pub struct Plan {
     pub coil_henries: f64,
     pub turns: f64,
     pub stage_share: f64,
+    /// The current asked for, over the rated one.
+    pub trim: f64,
     pub link_farads: f64,
     pub filter_henries: f64,
     pub filter_ohms: f64,
@@ -109,9 +127,33 @@ pub struct Plan {
     pub link_surge: Option<Surge>,
     /// The resistance that empties the filter's capacitors when the relays are open.
     pub bleed_ohms: f64,
+    pub motor: Option<MotorPlan>,
+    /// The most that the panel can give at each four hundredth of full light, in watts, and the voltage at which it does.
+    pub bests: Vec<(f64, f64)>,
     /// The chip with its firmware, if the rig is to run that. Without it, the rig runs the control code as it's compiled
     /// for this computer.
     pub chip: Option<Booted>,
+}
+
+fn motor(device: &Device) -> Result<Option<MotorPlan>, String> {
+    if !device.has("house.motor_stator") {
+        return Ok(None);
+    }
+    let ohms = |name: &str| device.si(&format!("house.{}", name), Quantity::Resistance);
+    let henries = |name: &str| device.si(&format!("house.{}", name), Quantity::Inductance);
+    let shared = henries("motor_shared")?;
+    let speed = device.count("house.motor_turns")? as f64 * 2.0 * 3.141592653589793 / 60.0;
+    Ok(Some(MotorPlan {
+        stator: ohms("motor_stator")?,
+        rotor: ohms("motor_rotor")?,
+        stator_henries: shared + henries("motor_stator_leak")?,
+        rotor_henries: shared + henries("motor_rotor_leak")?,
+        shared,
+        pairs: device.count("house.motor_pole_pairs")? as f64,
+        speed,
+        torque: device.si("house.motor_shaft", Quantity::Power)? / speed,
+        inertia: 2.0 * device.si("house.motor_energy", Quantity::Energy)? / (speed * speed),
+    }))
 }
 
 /// The relays whose contacts stand in the two lines. A relay is a part whose type says how long it takes to operate.
@@ -244,6 +286,48 @@ fn surge(device: &Device, outlet: bool) -> Result<Option<Surge>, String> {
 }
 
 impl Plan {
+    /// What the panel gives at so many volts, in amperes, with this part of full light. Its current goes with the light, and
+    /// the voltage at which it gives nothing goes with the light's logarithm.
+    pub fn panel_gives(&self, volts: f64, sun: f64) -> f64 {
+        let amps = self.panel_amps * (sun - ((volts - self.panel_open) / self.panel_bend).exp());
+        if amps < 0.0 { 0.0 } else { amps }
+    }
+
+    /// The voltage at which the panel gives most in this light, and how many watts.
+    fn search(&self, sun: f64) -> (f64, f64) {
+        let (mut low, mut high) = (1.0, self.panel_open);
+        for _ in 0..60 {
+            let (a, b) = (low + (high - low) / 3.0, high - (high - low) / 3.0);
+            if a * self.panel_gives(a, sun) < b * self.panel_gives(b, sun) { low = a; } else { high = b; }
+        }
+        (low, low * self.panel_gives(low, sun))
+    }
+
+    /// The same from the table, which is quick. Gives the watts and the volts.
+    pub fn best(&self, sun: f64) -> (f64, f64) {
+        let at = if sun < 0.0 { 0.0 } else if sun > 1.0 { 400.0 } else { sun * 400.0 };
+        let k = if at >= 399.0 { 399 } else { at as usize };
+        let part = at - k as f64;
+        let (one, other) = (self.bests[k], self.bests[k + 1]);
+        (one.0 + part * (other.0 - one.0), one.1 + part * (other.1 - one.1))
+    }
+
+    /// What the stage takes from the panel to send this part of the rated power.
+    pub fn draws(&self, power: f64) -> f64 {
+        self.watts * self.trim * power / self.stage_share
+    }
+
+    /// The light in which the panel can give just enough for this part of the rated power, or full light.
+    pub fn sun_for(&self, power: f64) -> f64 {
+        let wants = self.draws(power);
+        let (mut low, mut high) = (0.0, 1.0);
+        for _ in 0..40 {
+            let middle = 0.5 * (low + high);
+            if self.best(middle).0 < wants { low = middle; } else { high = middle; }
+        }
+        high
+    }
+
     /// The length of one period of the switches.
     pub fn period(&self) -> f64 {
         1.0 / self.switching
@@ -293,7 +377,7 @@ pub fn read(device: &Device) -> Result<Plan, String> {
     let ratio = count("stage.primary")? / count("sense.panel_turns")?;
     let (open, best) = (volts("panel.open_voltage")?, volts("panel.best_voltage")?);
     let (short, best_amps) = (amps("panel.short_current")?, amps("panel.best_current")?);
-    Ok(Plan {
+    let mut plan = Plan {
         watts: device.si("rating.power", Quantity::Power)?,
         volts: volts("rating.voltage")?,
         hertz: hertz("rating.frequency")?,
@@ -318,6 +402,7 @@ pub fn read(device: &Device) -> Result<Plan, String> {
         coil_henries: henries("stage.magnetising")?,
         turns: count("stage.secondary")? / count("stage.primary")?,
         stage_share: share("stage.share")?,
+        trim: share("control.trim")?,
         link_farads: farads("stage.link")?,
         filter_henries: henries("filter.coil")? + henries("filter.choke_leak")?,
         filter_ohms: ohms("filter.resistance")?,
@@ -357,11 +442,18 @@ pub fn read(device: &Device) -> Result<Plan, String> {
             relay: share("tolerance.relay")?,
         },
         bleed_ohms: bleed(device, &contacts)?,
+        motor: motor(device)?,
+        bests: Vec::new(),
         relays: contacts,
         surge: surge(device, true)?,
         link_surge: surge(device, false)?,
         chip: None,
-    })
+    };
+    for k in 0..401 {
+        let (volts, watts) = plan.search(k as f64 / 400.0);
+        plan.bests.push((watts, volts));
+    }
+    Ok(plan)
 }
 
 /// The control code's own whole numbers.
@@ -385,6 +477,33 @@ pub fn settings(device: &Device, plan: &Plan) -> Result<Settings, String> {
         Ok((steps * steps) as u32)
     };
     // With no relay in either line there is nothing to check and nothing to wait for.
+    let panel_steps = |path: &str| -> Result<u32, String> {
+        let scale = plan.panel_step * plan.panel_volts / (plan.panel_volts - plan.panel_lost);
+        Ok((device.si(path, Quantity::Voltage)? / scale + 0.5) as u32)
+    };
+    // With the keys for it left out, the program holds its current and looks for nothing.
+    let hunt = if device.has("control.track_width") {
+        Hunt {
+            gain: 65536 / panel_steps("control.track_width")?,
+            time: count("control.track_time")?,
+            step: panel_steps("control.track_step")?,
+            window: count("control.track_window")?,
+            first: panel_steps("panel.best_voltage")?,
+            least: panel_steps("control.track_least")?,
+            most: panel_steps("control.track_most")?,
+            slack: panel_steps("control.track_slack")?,
+            fold: 65536 / panel_steps("control.track_fold")?,
+        }
+    } else {
+        Hunt { gain: 0, time: 0, step: 0, window: 0, first: 0, least: 0, most: 0, slack: 0, fold: 0 }
+    };
+    let bounds = if device.has("control.jump_voltage") {
+        let peak = share("control.jump_voltage")? * plan.volts * 1.4142135623730951;
+        Bounds { mains: (peak / plan.line_step) as u32, link: (peak / plan.link_step) as u32, ticks: count("control.jump_ticks")? }
+    } else {
+        Bounds { mains: 4096, link: 4096, ticks: 0 }
+    };
+    let ramp = if device.has("control.ramp") { (device.si("control.ramp", Quantity::Time)? * 2.0 * plan.hertz + 0.5) as u32 } else { 0 };
     let fitted = plan.relays.iter().any(|one| one.is_some());
     let ticks = |path: &str| -> Result<u32, String> { Ok((device.si(path, Quantity::Time)? / plan.tick + 0.5) as u32) };
     let contacts = if fitted {
@@ -400,6 +519,9 @@ pub fn settings(device: &Device, plan: &Plan) -> Result<Settings, String> {
     };
     Ok(Settings {
         contacts,
+        bounds,
+        hunt,
+        ramp,
         limits: Limits {
             shortest: cycle("control.high_frequency")? as u32,
             longest: cycle("control.low_frequency")? as u32,

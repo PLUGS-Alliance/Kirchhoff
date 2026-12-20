@@ -57,7 +57,7 @@ pub fn settings(device: &Device, out: &str) -> Result<bool, String> {
     let set = plan::settings(device, &plan)?;
     let hertz = device.si("chip.clock", Quantity::Frequency)?;
     let crystal = device.si("chip.crystal", Quantity::Frequency)?;
-    let mut text = String::from("//! Written by the twin, from the device file. Don't edit it.\n\nuse crate::guard::Limits;\nuse crate::relay::Contacts;\nuse crate::wave::Settings;\n\n");
+    let mut text = String::from("//! Written by the twin, from the device file. Don't edit it.\n\nuse crate::guard::Limits;\nuse crate::jump::Bounds;\nuse crate::relay::Contacts;\nuse crate::track::Hunt;\nuse crate::wave::Settings;\n\n");
     text.push_str("#[derive(Clone, Copy)]\npub struct Pin {\n    pub port: usize,\n    pub number: u32,\n}\n\n");
     for (name, net) in [
         ("FIRST", "IN1"), ("SECOND", "IN2"), ("DISABLE", "DIS"), ("A_HIGH", "AH"), ("A_LOW", "AL"), ("B_HIGH", "BH"), ("B_LOW", "BL"),
@@ -114,9 +114,22 @@ pub fn settings(device: &Device, out: &str) -> Result<bool, String> {
     for (name, value) in [("check", c.check), ("volts", c.volts), ("close", c.close), ("open", c.open), ("usual", c.usual)] {
         text.push_str(&format!("        {}: {},\n", name, value));
     }
+    text.push_str("    },\n    bounds: Bounds {\n");
+    let b = &set.bounds;
+    for (name, value) in [("mains", b.mains), ("link", b.link), ("ticks", b.ticks)] {
+        text.push_str(&format!("        {}: {},\n", name, value));
+    }
+    text.push_str("    },\n    hunt: Hunt {\n");
+    let h = &set.hunt;
+    for (name, value) in [
+        ("gain", h.gain), ("time", h.time), ("step", h.step), ("window", h.window), ("first", h.first), ("least", h.least),
+        ("most", h.most), ("slack", h.slack), ("fold", h.fold),
+    ] {
+        text.push_str(&format!("        {}: {},\n", name, value));
+    }
     text.push_str("    },\n");
     for (name, value) in [
-        ("tick", set.tick), ("blank", set.blank), ("late", set.late), ("rest", set.rest), ("push", set.push), ("swap", set.swap),
+        ("ramp", set.ramp), ("tick", set.tick), ("blank", set.blank), ("late", set.late), ("rest", set.rest), ("push", set.push), ("swap", set.swap),
         ("gain", set.gain), ("most_push", set.most_push), ("follow", set.follow), ("drive", set.drive), ("most_current", set.most_current),
         ("line_step", set.line_step), ("panel_least", set.panel_least), ("panel_open", set.panel_open), ("panel_step", set.panel_step), ("current_step", set.current_step), ("stage", set.stage),
         ("top", set.top), ("most_duty", set.most_duty),
@@ -191,7 +204,10 @@ impl Quiet {
         while !self.joined.fresh {
             self.step(plan);
         }
-        self.joined.begin(&Start { tripped: false, good: 0, step: Step::Feed });
+        // At full power, with the panel at the aim.
+        let ramp = self.joined.ramp();
+        let aim = self.joined.aim();
+        self.joined.begin(&Start { tripped: false, good: 0, step: Step::Feed, risen: ramp, aim, base: 65536 });
     }
 
     /// Runs on until the drivers are on or off, or the time is up. Gives the time that it took.

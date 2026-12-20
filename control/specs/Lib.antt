@@ -82,5 +82,25 @@ all_off side = record { run = false; duty = 0; bridge = false; positive = side; 
 abbrev pub Off : wave-Command → Type 0
 Off c = (c.run ≡ false) × (c.bridge ≡ false) × (c.duty ≡ 0) × (c.first ≡ false) × (c.second ≡ false)
 
+-- The count of ticks in a row over a bound. It stands still once it has come to `most`.
+abbrev pub run_next : (most run : ℕ) → Bool → ℕ
+run_next most run true = cond (ltb run most) (run + 1) run
+run_next most run false = 0
+
+abbrev pub run_stops : (most run : ℕ) → Bool
+run_stops most run = cond (ltb 0 most) (leb most run) false
+
+abbrev pub run_after : (most run n : ℕ) → ℕ
+run_after most run zero = run
+run_after most run (suc n) = run_after most (run_next most run true) n
+
+-- `most` ticks in a row over a bound stop the inverter, whatever came before them.
+abbrev pub AlwaysStops : Type 0
+AlwaysStops = (most run : ℕ) → 1 ≤ most → run_stops most (run_after most run most) ≡ true
+
+-- And after one tick under it, fewer than `most` don't.
+abbrev pub NeverTooSoon : Type 0
+NeverTooSoon = (most run n : ℕ) → n < most → run_stops most (run_after most (run_next most run false) n) ≡ false
+
 abbrev pub Closed : wave-Command → Type 0
 Closed c = (c.first ≡ true) × (c.second ≡ true)

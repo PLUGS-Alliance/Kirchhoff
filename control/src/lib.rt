@@ -1,17 +1,21 @@
 //! The inverter's control code: whole numbers alone, as a small chip would run it, 20,000 times a second.
 //!
 //! `guard` decides when the inverter has to let go of the wires. Its contract says when it must trip and when it must
-//! not, for any readings. `relay` opens and closes the contacts at the mains as the guard says. `wave` measures the mains and
-//! shapes the current. Its code can't panic or overflow, and while the guard has tripped it neither runs the power stage nor
+//! not, for any readings. `jump` trips it at once when the voltage jumps. `relay` opens and closes the contacts at the mains as
+//! the guard says. `track` finds the voltage at which the panel gives most. `wave` measures the mains and shapes the current. Its code can't panic or overflow, and while the guard has tripped it neither runs the power stage nor
 //! holds a relay closed.
 
 #![targets("x86_64-linux")]
 #![total]
 
 mod guard;
+mod jump;
 mod relay;
+mod track;
 mod wave;
 
 pub use guard::{judge, Class, Guard, Limits};
+pub use jump::{Bounds, Jump};
 pub use relay::{Contacts, Flaw, Relays, Step};
+pub use track::{Hunt, Track};
 pub use wave::{Command, Controller, Reading, Settings};
