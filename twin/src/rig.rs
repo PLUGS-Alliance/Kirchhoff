@@ -424,7 +424,9 @@ impl Unit {
     /// and the link over it.
     fn above_ground(&self, plan: &Plan, volts: f64) -> (f64, f64) {
         let rests = 0.5 * volts - plan.line_lift;
-        let (low, high) = match (self.blades[0].closed, self.blades[1].closed) {
+        // Until the rig says that the wait is over, the program has both contacts open, and learns where its pins rest.
+        let waits = !self.waited && plan.relays[0].is_some() && plan.relays[1].is_some();
+        let (low, high) = match (self.blades[0].closed && !waits, self.blades[1].closed && !waits) {
             (true, true) => if volts < 0.0 { (volts, 0.0) } else { (0.0, volts) },
             (true, false) => (volts, volts),
             (false, true) => (0.0, 0.0),

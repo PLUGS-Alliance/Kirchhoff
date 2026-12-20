@@ -133,6 +133,10 @@ pub struct Controller {
     /// The peak current in milliamperes, and the correction of the power stage in thousandths.
     peak: u32,
     trim: u32,
+    /// How much less to ask for in the half-cycles on the positive side, and more on the other, in 65536ths, and what flowed in
+    /// the half-cycle before.
+    tilt: i32,
+    was_flowed: u32,
     /// Half-cycles since the power stage began, and the share of the peak that the ramp and the tracker allow, in 65536ths.
     pub risen: u32,
     share: u32,
@@ -203,9 +207,24 @@ fn towards(now: u32, aim: u32, parts: u32) -> u32 {
 /// The most by which the two pins at the mains may rest apart, in 256ths of a step of the converter.
 const MOST_APART: i32 = 64 * 256;
 
+/// The most that one side's half-cycles may be made smaller, in 65536ths.
+const MOST_TILT: i32 = 3276;
+
+/// Keeps the two sides alike. `up` flowed in a half-cycle on the positive side and `down` in the one beside it, and one
+/// amplifier has measured both. If one side has more, the current has a steady part, whatever made it. This takes a sixteenth
+/// of it away.
+fn level(now: i32, up: u32, down: u32) -> i32 {
+    let whole = up / 2 + down / 2;
+    let step = part(if down < up { up - down } else { down - up }, 2048, whole);
+    let step = if step < 64 { step as i32 } else { 64 };
+    let next = if down < up { now.saturating_add(step) } else { now.saturating_sub(step) };
+    if next > MOST_TILT { MOST_TILT } else if next < -MOST_TILT { -MOST_TILT } else { next }
+}
+
 /// Where the mains' zero lies, in 256ths of a step. The resting points of the two pins are a little apart, and over a whole
 /// cycle the mains has no mean of its own, so what is left is theirs. `sum` is that of the readings of one cycle. It's learnt
-/// fast while the inverter waits, and slowly while it feeds.
+/// fast while the inverter waits, and slowly while it feeds: the converter reads a pin that moves a little differently from
+/// one that rests. A difference between the two dividers passes for an offset here, and `level` makes good for that.
 fn zero(now: i32, sum: i32, ticks: u32, waits: bool) -> i32 {
     if ticks == 0 || ticks > 1000 {
         return now;
@@ -258,6 +277,8 @@ impl Controller {
             ahead: true,
             peak: 0,
             trim: 1000,
+            tilt: 0,
+            was_flowed: 0,
         }
     }
 
@@ -333,6 +354,8 @@ impl Controller {
             part(self.peak, sine(part(self.since - self.start, 16384, self.lasts)), 32768)
         };
         let asks = part(asks, self.track.folded(&set.hunt, self.share, panel), 65536);
+        let tilt = if self.positive { 65536i32.saturating_sub(self.tilt) } else { 65536i32.saturating_add(self.tilt) };
+        let asks = part(asks, tilt.unsigned_abs(), 65536);
         self.leaned = self.leaned.saturating_add(asks as u64 * panel as u64);
         self.sent = self.sent.saturating_add((read.current & 4095) as u64 * size as u64);
         self.asked = self.asked.saturating_add(asks as u64);
@@ -439,6 +462,13 @@ impl Controller {
             if flowed > self.asked && self.trim > 800 {
                 self.trim -= 1;
             }
+            let flowed = if flowed < 4294967296 { flowed as u32 } else { 4294967295 };
+            if crossed && self.was_flowed > 0 {
+                self.tilt = if self.positive { level(self.tilt, flowed, self.was_flowed) } else { level(self.tilt, self.was_flowed, flowed) };
+            }
+            self.was_flowed = flowed;
+        } else {
+            self.was_flowed = 0;
         }
         self.half = half;
         self.positive = if crossed { !self.positive } else { self.positive };
