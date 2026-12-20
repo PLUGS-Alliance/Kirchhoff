@@ -43,6 +43,8 @@ fn room(device: &Device, name: &str, out: &str, firmware: &str) -> Result<bool, 
         "firmware" => firmware::room(device, out, firmware),
         "trip" => trip::room(device, out, 10000, firmware),
         "trip-quick" => trip::room(device, out, 1000, firmware),
+        "trip-deep" => trip::deep(device, out, 10, 20000, 120),
+        "trip-deep-short" => trip::deep(device, out, 2, 4000, 40),
         "trip-planted" => trip::planted(device, out),
         _ => Err(format!("there is no room {}", name)),
     }

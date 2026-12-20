@@ -493,12 +493,17 @@ fn worst(out: &str) -> Result<(Case, f64), String> {
         Ok(found) => found,
         Err(fault) => return Err(format!("{}: {}", path, fault)),
     };
+    read_case(&found)
+}
+
+/// An island as the trip room writes it down, and when its switch opens.
+pub fn read_case(found: &Json) -> Result<(Case, f64), String> {
     let build = Build {
-        line_gain: at(&found, "line_gain")?, neutral_gain: at(&found, "neutral_gain")?, current_gain: at(&found, "current_gain")?,
-        panel_gain: at(&found, "panel_gain")?, coil: at(&found, "coil")?, filter_coil: at(&found, "filter_coil")?,
-        capacitor: at(&found, "capacitor")?, clock: at(&found, "clock")?, offset: at(&found, "offset")?, drop: at(&found, "drop")?,
+        line_gain: at(found, "line_gain")?, neutral_gain: at(found, "neutral_gain")?, current_gain: at(found, "current_gain")?,
+        panel_gain: at(found, "panel_gain")?, coil: at(found, "coil")?, filter_coil: at(found, "filter_coil")?,
+        capacitor: at(found, "capacitor")?, clock: at(found, "clock")?, offset: at(found, "offset")?, drop: at(found, "drop")?,
     };
-    let opens = at(&found, "opens")?;
+    let opens = at(found, "opens")?;
     let seed = match found.get("seed") {
         Some(Json::Number(text)) => match text.parse::<u64>() {
             Ok(seed) => seed,
@@ -507,10 +512,10 @@ fn worst(out: &str) -> Result<(Case, f64), String> {
         _ => return Err(String::from("the trip room's file has no seed")),
     };
     Ok((Case {
-        power: at(&found, "power")?, real: at(&found, "real")?, reactive: at(&found, "reactive")?, quality: at(&found, "quality")?,
-        hertz: at(&found, "hertz")?, volts: at(&found, "volts")?, fifth: at(&found, "fifth")?, seventh: at(&found, "seventh")?,
-        phase: at(&found, "phase")?, event: Event::Opens(opens), ends: at(&found, "ends")?, seed, build,
-        weak: at(&found, "weak")?,
+        power: at(found, "power")?, real: at(found, "real")?, reactive: at(found, "reactive")?, quality: at(found, "quality")?,
+        hertz: at(found, "hertz")?, volts: at(found, "volts")?, fifth: at(found, "fifth")?, seventh: at(found, "seventh")?,
+        phase: at(found, "phase")?, event: Event::Opens(opens), ends: at(found, "ends")?, seed, build,
+        weak: at(found, "weak")?,
     }, opens))
 }
 
