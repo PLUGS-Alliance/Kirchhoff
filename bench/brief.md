@@ -14,7 +14,7 @@ The control board, with its program, its supplies, its gate drivers and its sens
 
 | Net | What it is |
 |---|---|
-| `PHASE1`, `PHASE2` | gate drive for the low-side switches, whose sources are on `PGND`. With two phases, they take turns |
+| `PHASE1`, `PHASE2` | gate drive for the low-side switches, whose sources are on `PGND`. With two phases, they take turns. The resistors at all the gates are on the board |
 | `AH`, `AL`, `BH`, `BL` | gate drive for the bridge. `AH` and `BH` drive switches whose drain is on `LINK`. `AL` and `BL` drive switches whose source is on `BRET`. `AH` and `AL` meet in one net of yours, and that half leads to `L`. `BH` and `BL` meet in another, and that half leads to `N` |
 | `RELAY1`, `RELAY2` | two outputs of 12 V that the program can switch one at a time. The program knows one relay in each line, at most. The diode for the coil is on the board |
 | `HRET` | the board's ground on the mains side. The board reads the output current as the voltage over a shunt that you place from `BRET` to `HRET` |
@@ -28,7 +28,7 @@ Hard limits. A design that breaks one fails.
 1. The current that it feeds has at most 5 % distortion at 25, 50, 75 and 100 % of its rated power, measured against the rated current (IEEE 1547).
 2. If the home loses the grid, it stops feeding within 160 ms, for any load in the home (BC Hydro, DGTIR-100). It leaves within 160 ms when the voltage or the frequency is far out. It doesn't leave for a healthy grid with sags, notches and jumps.
 3. When somebody pulls the plug at full power, the voltage between the blades is under 34 V after 100 ms, and both lines are open. This also has to hold when one relay's contact has welded. The program looks for a welded contact before it starts: it closes one relay alone and reads `LINK`.
-4. It stands a surge of 6 kV, 1.2/50 and 8/20 us, with 2 ohm behind it, between its blades, at any moment of the mains. That comes from the tests for equipment that feeds the grid (IEEE C62.41.2, category B).
+4. It stands a surge of 6 kV, 1.2/50 and 8/20 us, with 2 ohm behind it, between its blades, at any moment of the mains, and it goes on working. So the fuse has to last too. That comes from the tests for equipment that feeds the grid (IEEE C62.41.2, category B).
 5. Its radio noise on the mains lines is under the limits for homes from 150 kHz to 5 MHz (CISPR, class B, read with a 50 uH / 50 ohm network). A switch's tab has 13 pF to the grounded box, a transformer 40 pF between its windings, and the panel 15 nF to earth.
 6. Every part stays inside the voltage, current, flux and temperature that its sheet allows. The air is at 50 degC, and the closed box of aluminium gets to about 80 degC. A semiconductor has to stay 25 degrees under its limit.
 7. Nothing but a transformer or a capacitor of class Y joins the panel's side to the mains' side.

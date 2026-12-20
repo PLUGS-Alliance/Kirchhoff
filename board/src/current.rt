@@ -21,6 +21,9 @@ pub fn width_for(milliamps: u32) -> Option<u32>
     if milliamps <= 5000 {
         return Some(1000000);
     }
+    if milliamps <= 6300 {
+        return Some(1300000);
+    }
     if milliamps <= 10000 {
         return Some(2400000);
     }

@@ -70,9 +70,9 @@ def functions(circuit):
     if first:
         rated, breaks = figure(first[0], 'rated', 4.0), figure(first[0], 'breaking', 1500.0)
         wrong = f'{first[0]} is rated at {rated:g} A, and the current is {amps:.2f} A' if rated < 1.25 * amps else f'{first[0]} breaks {breaks:g} A, and a home outlet can give 1500 A or more' if breaks < 1500 else ''
-        if not wrong and any('L' in ends(ref) for ref in c.parts if ref not in first and c.kind(ref) not in ('mains', 'res') and 'L' in c.pins(ref).values()):
-            wrong = f'a part stands on the line before {first[0]}'
-    add('a fuse, first on the line', True, 2, 'H17: the product standard asks what a short inside does', wrong, first)
+    add('a fuse between the line and the inverter', True, 2, 'H17: the product standard asks what a short inside does', wrong, first)
+    before = [ref for ref in c.parts if ref not in first and c.kind(ref) not in ('mains', 'res') and 'L' in c.pins(ref).values()]
+    add('every part across the line behind the fuse', False, 1.5, 'a varistor wears out and then shorts, and before the fuse only the breaker of the house stops that', f'{before[0]} stands before it' if first and before else '' if first else 'there is no fuse', before)
 
     mov = [ref for ref in of('varistor') if across(ref)]
     outside = [ref for ref in mov if ends(ref) & (cut(c, relays, 'L') | cut(c, fuses, 'L')) and ends(ref) & cut(c, relays, 'N')]

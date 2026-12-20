@@ -499,17 +499,17 @@
       ]
     },
     "relay-rt": {
-      "source": "te-rt, its drawing, with the pins in their usual 5 mm grid",
+      "source": "te-rt, its drawing, with the pins in their usual 5 mm grid, and pads that leave 3.1 mm between the contacts",
       "mark": "E",
       "body": ["-14.5 mm", "-6.35 mm", "14.5 mm", "6.35 mm"],
       "height": "15.7 mm",
       "pads": [
         ["A1", "-12.5 mm", "3.75 mm", "2.2 mm", "2.2 mm", "1.3 mm"],
         ["A2", "-12.5 mm", "-3.75 mm", "2.2 mm", "2.2 mm", "1.3 mm"],
-        ["11", "7.5 mm", "3.75 mm", "2.4 mm", "2.4 mm", "1.3 mm"],
-        ["11", "7.5 mm", "-3.75 mm", "2.4 mm", "2.4 mm", "1.3 mm"],
-        ["14", "12.5 mm", "3.75 mm", "2.4 mm", "2.4 mm", "1.3 mm"],
-        ["14", "12.5 mm", "-3.75 mm", "2.4 mm", "2.4 mm", "1.3 mm"]
+        ["11", "7.5 mm", "3.75 mm", "1.9 mm", "3 mm", "1.3 mm"],
+        ["11", "7.5 mm", "-3.75 mm", "1.9 mm", "3 mm", "1.3 mm"],
+        ["14", "12.5 mm", "3.75 mm", "1.9 mm", "3 mm", "1.3 mm"],
+        ["14", "12.5 mm", "-3.75 mm", "1.9 mm", "3 mm", "1.3 mm"]
       ]
     },
     "SOT-23": {
@@ -943,7 +943,7 @@
         "core": ["3 kohm", "?", "typical, across the primary"],
         "winding": ["60 pF", "?", "typical, across the secondary"],
         "area": ["127.5 mm2", "K", "tdk-pq, its smallest section"],
-        "most_flux": ["410 mT", "?", "typical, N97 at 100 degC"],
+        "most_flux": ["390 mT", "K", "tdk-pq, N97 at 100 degC"],
         "core_loss": ["5.8 W", "K", "tdk-pq, at most, for a set at 200 mT, 100 kHz and 100 degC"],
         "steep": ["250 %", "E", "typical, how the loss grows with the flux"]
       }
@@ -979,7 +979,7 @@
         "core": ["3 kohm", "?", "typical, across the primary"],
         "winding": ["60 pF", "?", "typical, across the secondary"],
         "area": ["127.5 mm2", "K", "tdk-pq, its smallest section"],
-        "most_flux": ["410 mT", "?", "typical, N97 at 100 degC"],
+        "most_flux": ["390 mT", "K", "tdk-pq, N97 at 100 degC"],
         "core_loss": ["5.8 W", "K", "tdk-pq, at most, for a set at 200 mT, 100 kHz and 100 degC"],
         "steep": ["250 %", "E", "typical, how the loss grows with the flux"]
       }
@@ -1009,14 +1009,17 @@
       ]
     },
     "fuse": {
-      "part": "0215004.MXEP, 4 A time-lag",
+      "part": "021506.3MXP, 6.3 A time-lag",
       "maker": "Littelfuse",
       "source": "littelfuse",
       "mark": "K",
       "land": "axial-fuse",
       "pins": [{"pin": "1", "name": "1", "role": "passive"}, {"pin": "2", "name": "2", "role": "passive"}],
       "heat": {"inside": ["20 K/W", "?", "typical"], "ceiling": ["100 degC", "?", "typical"], "mass": ["1 g", "?", "typical"]},
-      "model": {"series": ["20 mohm", "?", "typical, a 4 A fuse when cold"]}
+      "model": {"series": ["10.8 mohm", "K", "littelfuse, p. 2, when cold"],
+        "rated": ["6.3 A", "K", "littelfuse, p. 2"],
+        "melt": "128.75 A2s",
+        "breaking": ["1500 A", "K", "littelfuse, p. 2, at 250 V AC"]}
     },
     "chip-fuse": {
       "part": "a 1 A 63 V chip fuse",
@@ -1185,9 +1188,9 @@
       "model": {"series": ["100 mohm", "?", "typical"], "most_volts": ["4000 V", "E", "typical, what a Y1 capacitor is tested with for a minute"]}
     },
     "relay": {
-      "part": "RTD14012F, 16 A, 12 V coil",
-      "maker": "TE Connectivity",
-      "source": "te-rt",
+      "part": "G2RL-1A-E-CV, 16 A, 12 V coil",
+      "maker": "Omron",
+      "source": "omron-relay",
       "mark": "E",
       "land": "relay-rt",
       "pins": [
@@ -1198,18 +1201,18 @@
       ],
       "heat": {
         "inside": ["55 K/W", "E", "typical, coil to air for a relay of this size"],
-        "ceiling": ["85 degC", "K", "te-rt, p. 2, the hottest air round it"],
-        "mass": ["14 g", "E", "te-rt"]
+        "ceiling": ["105 degC", "K", "omron-relay, p. 2, the hottest air round it, for this type only"],
+        "mass": ["12 g", "K", "omron-relay, p. 2"]
       },
       "model": {
-        "coil": ["360 ohm", "K", "te-rt, a 12 V coil of 400 mW"],
+        "coil": ["360 ohm", "K", "omron-relay, p. 2, a 12 V coil of 400 mW"],
         "coil_henries": ["1.2 H", "?", "typical, for a coil of this size with its armature closed"],
-        "operate": ["10 ms", "E", "te-rt, 7 ms typical, and this is the most taken"],
-        "release": ["6 ms", "E", "te-rt, 3 ms typical without a diode, and this is the most taken with none"],
+        "operate": ["15 ms", "K", "omron-relay, p. 2, the most"],
+        "release": ["5 ms", "K", "omron-relay, p. 2, the most, and its sheet doesn't say whether with a diode"],
         "contact": ["20 mohm", "E", "typical, at the current here. Its sheet allows 100"],
-        "most_amps": ["16 A", "K", "te-rt"],
-        "most_rush": ["30 A", "E", "te-rt, what it makes at 250 V"],
-        "gap_stands": ["1000 V", "K", "te-rt, across the open contact, rms"]
+        "most_amps": ["16 A", "K", "omron-relay, p. 2"],
+        "most_rush": ["30 A", "?", "typical, what a relay of the same size by another maker stands, since this one's sheet doesn't say"],
+        "gap_stands": ["1000 V", "E", "te-rt, across the open contact, rms, for a relay of the same size"]
       }
     },
     "fet-small": {
@@ -1531,7 +1534,7 @@
     "L3": {"type": "choke", "value": "3.3 mH", "pins": {"A1": "LE", "A2": "LC", "B1": "NE", "B2": "NC"}},
     "C24": {"type": "film-x2-330", "value": "330 nF", "pins": {"1": "LF", "2": "NF"}},
     "RV1": {"type": "varistor", "value": "150 VAC", "pins": {"1": "LG", "2": "N"}},
-    "F1": {"type": "fuse", "value": "4 A", "pins": {"1": "L", "2": "LG"}},
+    "F1": {"type": "fuse", "value": "6.3 A", "pins": {"1": "L", "2": "LG"}},
     "J2": {"type": "mains-terminal", "value": "120 V", "pins": {"L": "L", "N": "N"}},
     "R24": {"type": "chip-1206", "value": "9.1 kohm", "ohms": "9.1 kohm", "tolerance": "1 %", "pins": {"1": "LF", "2": "XA"}},
     "R25": {"type": "chip-1206", "value": "9.1 kohm", "ohms": "9.1 kohm", "tolerance": "1 %", "pins": {"1": "XB", "2": "NF"}},
@@ -1668,7 +1671,7 @@
     "RV2": {"type": "varistor", "value": "150 VAC", "pins": {"1": "LINK", "2": "HRET"}}
   },
   "paths": [
-    {"part": "F1", "a": "1", "b": "2", "fuse": "4 A"},
+    {"part": "F1", "a": "1", "b": "2", "fuse": "6.3 A"},
     {"part": "F2", "a": "1", "b": "2", "fuse": "1 A"},
     {"part": "L1", "a": "1", "b": "2"},
     {"part": "L2", "a": "1", "b": "2"},

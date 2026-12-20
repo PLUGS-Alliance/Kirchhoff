@@ -10,7 +10,7 @@ from Rattle.board.crate.proofs.Limits use next_fuse
 from Rattle.board.crate.proofs.Lists use each_pushed, follow_on, get_found, get_missing, order, paired_pushed
 from Rattle.board.crate.proofs.Space use all_apart, cores_apart
 from Rattle.board.crate.proofs.Table use
-    up_to_250, up_to_1000, up_to_2000, up_to_5000, up_to_10000, up_to_15000, up_to_16000, up_to_20000
+    up_to_250, up_to_1000, up_to_2000, up_to_5000, up_to_6300, up_to_10000, up_to_15000, up_to_16000, up_to_20000
 from Rattle.board.specs use
     AllLimited, AllWide, AreLanded, AreLed, AreLimits, AreWidths, At, Bounded, Carries, IsFed, Joined, Lands, NoneLoose,
     PadsAgree, TapAt, aslant, between, crossing, in_area, limit_at, needs_fuse, spacing, stated_at, thickness
@@ -48,6 +48,10 @@ current-width_for-returns-then-milliamps-le2000-clause-enough it w same wide mor
 pub current-width_for-returns-then-milliamps-le5000-clause-enough : needs.current-width_for-returns-then-milliamps-le5000-clause-enough-goal
 current-width_for-returns-then-milliamps-le5000-clause-enough it w same wide more =
     up_to_5000 it.args.milliamps wide it.if-milliamps-le5000.is (subst (λ z. z ≤ wide) (sym (some-injective _ _ same)) more)
+
+pub current-width_for-returns-then-milliamps-le6300-clause-enough : needs.current-width_for-returns-then-milliamps-le6300-clause-enough-goal
+current-width_for-returns-then-milliamps-le6300-clause-enough it w same wide more =
+    up_to_6300 it.args.milliamps wide it.if-milliamps-le6300.is (subst (λ z. z ≤ wide) (sym (some-injective _ _ same)) more)
 
 pub current-width_for-returns-then-milliamps-le10000-clause-enough : needs.current-width_for-returns-then-milliamps-le10000-clause-enough-goal
 current-width_for-returns-then-milliamps-le10000-clause-enough it w same wide more =

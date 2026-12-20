@@ -82,6 +82,30 @@ def a_type(key, entry, faults):
     return {'part': entry['part'], 'maker': entry.get('maker', ''), 'kind': kind, 'model': model, 'catalogue': key}
 
 
+def without_gate_parts(given):
+    """The parts without resistors in and at the gates. The board has those already, and a designer who adds his own isn't wrong."""
+    drives, given = set(GATES + PHASES), copy.deepcopy(given)
+    pins = lambda said: said.get('pins') if isinstance(said, dict) and isinstance(said.get('pins'), dict) else {}
+    small = lambda ref: isinstance(given[ref], dict) and given[ref].get('type') == 'res' and len(pins(given[ref])) == 2
+    gates = {str(said_net) for said in given.values() for pin, said_net in pins(said).items() if pin == 'G'}
+    left = []
+    for ref in [ref for ref in given if small(ref)]:
+        a, b = (str(net) for net in pins(given[ref]).values())
+        drive, gate = (a, b) if a in drives else (b, a)
+        if drive in drives and gate in gates - drives:
+            for said in given.values():
+                for pin, net in pins(said).items():
+                    if net == gate:
+                        said['pins'][pin] = drive
+            left.append(ref)
+            del given[ref]
+    for ref in [ref for ref in given if small(ref)]:
+        if set(map(str, pins(given[ref]).values())) & drives:
+            left.append(ref)
+            del given[ref]
+    return given, left
+
+
 def build(hand_in):
     """The device file of a hand-in. Raises Wrong with all the reasons why there is none."""
     offer, faults = catalogue(), []
@@ -90,6 +114,7 @@ def build(hand_in):
     given = hand_in.get('parts')
     if not isinstance(given, dict) or not given:
         raise Wrong(['there are no parts'])
+    given, ignored = without_gate_parts(given)
 
     # What stays of PLUGS's file is the control board: the parts that touch none of the power nets, and what senses them.
     board = {}
@@ -248,6 +273,7 @@ def build(hand_in):
     summed(device, circuit, touched)
     device['name'] = re.sub(r'[^A-Za-z0-9 _-]', '', str(hand_in.get('name', 'hand-in')))[:60]
     device['about'] = 'A hand-in to the Bench. Nothing was built or measured.'
+    device['ignored'] = ignored
     return device
 
 

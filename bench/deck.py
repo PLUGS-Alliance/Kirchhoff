@@ -244,6 +244,8 @@ class Run:
         self.earth = False
         self.hold = None            # a steady voltage for the dividers' supply
         self.trim = None
+        self.broken = None          # (net, net, ohms, time): a part that has failed shorted, from this time on
+        self.lost = ()              # parts that have failed open
         self.saturated = False      # coils far past the current at which their cores give in
         self.__dict__.update(how)
 
@@ -291,15 +293,22 @@ def write(circuit, run, title):
             d.c('mains', f'{side}x', side, f'{side}_50', 0.1e-6, 0.0)
             d.r('mains', f'{side}x', f'{side}_50', 'earth', 50.0)
     else:
-        source = 'mains'
+        d.r('mains', 'mains', 'mains', 'mains_l', si(device['mains']['resistance']))
+        # A test house keeps the surge out of the mains with a coil of 1.5 mH.
+        d.l('mains', 'mains', 'mains_l', plug_l, 1.5e-3 if run.surge else si(device['mains']['inductance']))
         if run.surge:
+            # The generator of the combination wave (IEC 61000-4-5), coupled to the line through 18 uF. Run alone in ngspice, it
+            # gives 1.5/51 us on an open end and 6.8/17 us into a short, with 2.2 ohm between the two. The standard asks for 1.2/50
+            # and 8/20 us within 30 and 20 %, and 2 ohm within 10 %.
             volts, at = run.surge
-            # The combination wave: 1.2/50 us on an open end, 8/20 us into a short, 2 ohm between the two.
-            d.line(f'Bsurge surge mains V={volts * 1.037:.6g}*u(time-{at:.9g})*(exp(-max(time-{at:.9g},0)/68.2e-6)-exp(-max(time-{at:.9g},0)/0.4074e-6))')
-            source = 'surge'
-        d.r('mains', 'mains', source, 'mains_l', (2.0 if run.surge else si(device['mains']['resistance'])))
-        # A surge comes from the wires, and they carry its front no further than their own inductance lets them.
-        d.l('mains', 'mains', 'mains_l', plug_l, 8e-6 if run.surge else si(device['mains']['inductance']))
+            d.line(f'Cgen gen_a plug_n 6.04e-6 IC={volts / 0.9242:.6g}')
+            d.line(f'Vgen gen_g 0 {pieces([(0, 0), (at, 0), (at + 1e-9, 1)])}')
+            d.line('Sgen gen_a gen_b gen_g 0 switch')
+            d.line('Rgen1 gen_b plug_n 25.1')
+            d.line('Rgen gen_b gen_c 0.941')
+            d.line('Lgen gen_c gen_d 10.4e-6 IC=0')
+            d.line('Rgen2 gen_d plug_n 19.8')
+            d.line(f'Cgenx gen_d {plug_l} 18e-6 IC={-mains_now:.6g}')
         d.r('mains', 'mainsn', 'earth', plug_n, 0.0001)
     if run.pulled is not None:
         d.line(f'Vplug plug 0 {pieces([(0, 1), (run.pulled, 1), (run.pulled + 1e-7, 0)])}')
@@ -367,6 +376,8 @@ def write(circuit, run, title):
     for ref in circuit.parts:
         kind, pins, name = circuit.kind(ref), circuit.pins(ref), low(ref)
         whole = run.stage == 'whole'
+        if ref in run.lost:
+            continue
         if kind == 'panel' and whole:
             panel = device['panel']
             open_, best = si(panel['open_voltage']), si(panel['best_voltage'])
@@ -518,6 +529,10 @@ def write(circuit, run, title):
         angle = f'sin({turn:.9g}*time+{2 * math.pi * run.angle:.9g})'
         live = 1 if runs else 0
         d.line(f'Bstage hret link I={live}*(time<{off:.9g} ? 1 : 0)*min({2 * watts:.6g}*{angle}*{angle}/(max(v(link)-v(hret),1)+1.5),{2 * watts / peak * 1.6:.6g})')
+    if run.broken:
+        one, other, ohms, at = run.broken
+        d.line(f'Vbroken broken 0 {pieces([(0, 0), (at, 0), (at + 1e-6, 1)])}')
+        d.switch('broken', 'broken', node(one), node(other), 'broken', ohms)
     # Both sides have to hang on the zero somehow.
     d.r('zero', 'float', 'hret', '0', 100e6)
     if run.earth:
