@@ -1,49 +1,63 @@
 == schematic
 schematic: PASS. 113 parts, 70 nets, 98 pins' voltages checked against their limits
+== firmware
+PASS: the program waits 305.6 s before it feeds the wires, and its longest tick takes 21.05 of 35 us.
+  7508 bytes of flash, 6111004 ticks, 0 unlike the proved code beside it
+  the program hangs: drivers off within 4.332 ms, a switch on for 4.2 us of the 8.2 us that the transformer bears
+  the crystal stops: drivers off within 0.005 ms, a switch on for 4.5 us of the 8.2 us that the transformer bears
+  a bit of the flash flips: drivers off within 192.56 ms, a switch on for 4.4 us of the 8.2 us that the transformer bears
+  the thermistor says 5 % over the limit: drivers off within 7.673 ms, a switch on for 4.4 us of the 8.2 us that the transformer bears
+  the thermistor comes off: drivers off within 7.26 ms, a switch on for 4.4 us of the 8.2 us that the transformer bears
+  stack of handlers: 224 of 20240 bytes
+  stack of task 1: 80 of 512 bytes
+  stack of task 2: 72 of 512 bytes
+  stack of task 3: 68 of 512 bytes
+  stack of task 4: 64 of 512 bytes
 == trip
-PASS: the longest of 14632 islands lived 117.3 ms, and the rule allows 160 ms.
-  missed islands 0 of 14632, missed bad mains 0 of 3000, false alarms 5 of 5000, distortion 3.61 %
-  island, the standard test's loads           792 runs,    0 wrong, longest 75.4    ms, mean 37.5    ms
-  island, any load and any build            10000 runs,    0 wrong, longest 117.3   ms, mean 36.2    ms
-  voltage far out                            1000 runs,    0 wrong, longest 40      ms, mean 33.6    ms
+PASS: the longest of 15232 islands lived 101.8 ms, and the rule allows 160 ms.
+  missed islands 0 of 15232, missed bad mains 0 of 3000, false alarms 3 of 5000, distortion 3.89 %
+  the chip ran 456916185 ticks, 0 of them unlike the code beside it, 0 late, the longest 25.66 us
+  island, the standard test's loads           792 runs,    0 wrong, longest 82      ms, mean 37.8    ms
+  island, any load and any build            10000 runs,    0 wrong, longest 91.9    ms, mean 37.2    ms
+  voltage far out                            1000 runs,    0 wrong, longest 40      ms, mean 33.7    ms
   voltage near out                           1000 runs,    0 wrong, longest 1597.1  ms, mean 1591.8  ms
-  frequency far out                          1000 runs,    0 wrong, longest 49.4    ms, mean 38.3    ms
+  frequency far out                          1000 runs,    0 wrong, longest 48.3    ms, mean 38.4    ms
   healthy, steady                            1000 runs,    0 wrong, longest 0       ms, mean 0       ms
   healthy, frequency slides                  1000 runs,    0 wrong, longest 0       ms, mean 0       ms
   healthy, angle jumps                       1000 runs,    0 wrong, longest 0       ms, mean 0       ms
-  healthy, notches and ringing               1000 runs,    5 wrong, longest 239.7   ms, mean 101.5   ms
+  healthy, notches and ringing               1000 runs,    3 wrong, longest 531.3   ms, mean 269.4   ms
   healthy, short sags                        1000 runs,    0 wrong, longest 0       ms, mean 0       ms
-  island, the worst found by climbing        3840 runs,    0 wrong, longest 117.2   ms, mean 44.9    ms
+  island, the worst found by climbing        4440 runs,    0 wrong, longest 101.8   ms, mean 40.4    ms
 == circuit
 parts  holds the rooms' figures are the parts' figures: 11 of them agree
-  steady holds Kirchhoff's current law: the currents at 68 nodes close within 0.008 % at 5262273 moments, worst at 0
-  steady holds each part's own law: 106 branches keep theirs within 3.524 %, worst T2 between t2_1 and t2_2
+  steady holds Kirchhoff's current law: the currents at 68 nodes close within 0.009 % at 5309326 moments, worst at 0
+  steady holds each part's own law: 106 branches keep theirs within 3.489 %, worst T1 between t1_1 and t1_2
   steady holds the voltages that the schematic room took as given: 27 of them hold
-  steady holds what the parts stand: 29 limits hold, the nearest is T1 at 356.3 of 410 mT
+  steady holds what the parts stand: 29 limits hold, the nearest is T1 at 359.1 of 410 mT
   steady holds the stage's share, as the trip room took it: 93.9 % by ngspice, and 93 % in the device file
-  steady holds the power sent: 235.9 W into the mains at 250 W rated, and 18.8 W lost in the parts
-  steady holds the current's distortion: 4.37 % by ngspice over one cycle, and the rule allows 5 %
-  clamp  holds Kirchhoff's current law: the currents at 68 nodes close within 0.007 % at 2827481 moments, worst at 0
-  clamp  holds each part's own law: 106 branches keep theirs within 0.592 %, worst T2 between t2_1 and t2_2
+  steady holds the power sent: 240.3 W into the mains at 250 W rated, and 19.3 W lost in the parts
+  steady holds the current's distortion: 3.99 % by ngspice over one cycle, and the rule allows 5 %
+  clamp  holds Kirchhoff's current law: the currents at 68 nodes close within 0.001 % at 2823203 moments, worst at 0
+  clamp  holds each part's own law: 106 branches keep theirs within 0.651 %, worst T2 between t2_1 and t2_2
   clamp  holds the voltages that the schematic room took as given: 27 of them hold
-  clamp  holds what the parts stand: 29 limits hold, the nearest is Q1 at 161.6 of 200 V
-  hard   holds Kirchhoff's current law: the currents at 68 nodes close within 0.001 % at 643587 moments, worst at 0
-  hard   holds each part's own law: 106 branches keep theirs within 3.17 %, worst T2 between t2_1 and t2_2
+  clamp  holds what the parts stand: 29 limits hold, the nearest is Q1 at 161.4 of 200 V
+  hard   holds Kirchhoff's current law: the currents at 68 nodes close within 0.001 % at 647420 moments, worst at 0
+  hard   holds each part's own law: 106 branches keep theirs within 3.247 %, worst T1 between t1_1 and t1_2
   hard   holds the voltages that the schematic room took as given: 27 of them hold
-  hard   holds what the parts stand: 25 limits hold, the nearest is T2 at 335.8 of 410 mT
-  quick  holds Kirchhoff's current law: the currents at 68 nodes close within 0.015 % at 368354 moments, worst at 0
-  quick  holds each part's own law: 106 branches keep theirs within 0.511 %, worst T1 between t1_1 and t1_2
+  hard   holds what the parts stand: 25 limits hold, the nearest is T2 at 353.5 of 410 mT
+  quick  holds Kirchhoff's current law: the currents at 68 nodes close within 0 % at 370098 moments, worst at 0
+  quick  holds each part's own law: 106 branches keep theirs within 0.493 %, worst T1 between t1_1 and t1_2
   quick  holds the voltages that the schematic room took as given: 27 of them hold
-  quick  holds what the parts stand: 25 limits hold, the nearest is Q1 at 143.3 of 200 V
-  island holds Kirchhoff's current law: the currents at 32 nodes close within 0.279 % at 175304 moments, worst at hret
-  island holds each part's own law: 48 branches keep theirs within 0.789 %, worst L3 between l3_l and lf
+  quick  holds what the parts stand: 25 limits hold, the nearest is Q2 at 144.2 of 200 V
+  island holds Kirchhoff's current law: the currents at 32 nodes close within 0.078 % at 205628 moments, worst at hret
+  island holds each part's own law: 48 branches keep theirs within 0.733 %, worst L3 between l3_l and lf
   island holds the voltages that the schematic room took as given: 18 of them hold
-  island holds the longest island by ngspice: power goes out for 117.1 ms after the switch opens, and the rule allows 160 ms
-  island holds the trip room's own rig against ngspice: 116.9 ms by the rig and 117.1 ms by ngspice, and the voltage is 0.28 % apart
+  island holds the longest island by ngspice: power goes out for 101.5 ms after the switch opens, and the rule allows 160 ms
+  island holds the trip room's own rig against ngspice: 101.5 ms by the rig and 101.5 ms by ngspice, and the voltage is 0.09 % apart
 circuit: PASS
 == board
 nets whose current sets their width, in mm: PV 2.40 PGND 2.40 SW1 2.40 SW2 2.40 CL1 0.15 CL2 0.15 L 1.00 LF 1.00 LC 1.00 N 1.00 NC 1.00 HRET 1.00 LINK 1.00 AC1 1.00 AC2 1.00 SA1 1.00 SA2 1.00 BRET 1.00
-  seed 19: 0 joints open after 164 routes, 2721 mm of nets, 0 crossings, 376 s, pads 22.0 mm in the way, parts 0.1
+  seed 19: 0 joints open after 164 routes, 2721 mm of nets, 0 crossings, 260 s, pads 22.0 mm in the way, parts 0.1
   seed 19: released
   for the heat: 1 plated holes under tabs, and 40 plates of copper round them
 board: PASS. Every distance, joint and width holds
@@ -56,84 +70,84 @@ board: PASS. Every distance, joint and width holds
   the least wall between holes is 0.700 mm, and has to be 0.250
   the least distance from the mains to the panel's side is 6.075 mm, and has to be 6.000
   113 parts are in the parts list and in the placement file
-factory: PASS. The files are in out/factory
+factory: PASS. The files are in factory
 == heat
 with slow clamp diodes:
-  56883 points and 190349 joints: 23.35 W go in and 23.35 W come out, with the air at 50 degC
-  the box's floor is at 79.5 degC, its lid at 77.2, and the board at 121.9 at most
-  C1     0.12 W      81 degC inside, and 95 at most
-  C2     0.12 W    79.7 degC inside, and 95 at most
-  C3     0.12 W    79.8 degC inside, and 95 at most
-  C4     0.12 W    79.9 degC inside, and 95 at most
-  T1      1.9 W   101.4 degC inside, and 110 at most
-  Q1     3.22 W   106.6 degC inside, and 150 at most
-  D1     0.54 W   122.1 degC inside, and 125 at most
-  R1     0.48 W   106.6 degC inside, and 180 at most
-  T2     1.88 W    98.9 degC inside, and 110 at most
-  Q2     3.34 W   111.5 degC inside, and 150 at most
-  D2     0.54 W   121.6 degC inside, and 125 at most
-  R2     0.48 W   105.7 degC inside, and 180 at most
-  U1     0.26 W    96.3 degC inside, and 125 at most
-  U2     0.46 W     100 degC inside, and 110 at most
-  U3     0.33 W    84.6 degC inside, and 105 at most
-  D3     2.69 W   128.6 degC inside, and 150 at most
-  D4     2.67 W   125.7 degC inside, and 150 at most
-  Q3      0.5 W    92.4 degC inside, and 125 at most
-  Q4     0.56 W    90.5 degC inside, and 125 at most
-  Q5     0.56 W    93.2 degC inside, and 125 at most
-  Q6      0.5 W    90.9 degC inside, and 125 at most
-  U4     0.11 W    87.9 degC inside, and 125 at most
-  U5     0.11 W    85.9 degC inside, and 125 at most
-  D5        0 W    82.3 degC inside, and 125 at most
-  D6        0 W    80.4 degC inside, and 125 at most
-  R22    0.08 W    88.9 degC inside, and 145 at most
-  L1     0.25 W    87.5 degC inside, and 115 at most
-  L2     0.25 W    88.5 degC inside, and 115 at most
-  L3      0.3 W    82.1 degC inside, and 115 at most
-  F1     0.08 W    81.5 degC inside, and 100 at most
-  D7        0 W    85.7 degC inside, and 125 at most
-  U6     0.11 W      85 degC inside, and 105 at most
-  U7     0.39 W    97.9 degC inside, and 110 at most
-  with quick clamp diodes:
-  56883 points and 190349 joints: 23.91 W go in and 23.91 W come out, with the air at 50 degC
-  the box's floor is at 80.2 degC, its lid at 77.8, and the board at 121.6 at most
-  C1     0.12 W      82 degC inside, and 95 at most
-  C2     0.12 W    80.5 degC inside, and 95 at most
-  C3     0.12 W    80.5 degC inside, and 95 at most
-  C4     0.12 W    80.6 degC inside, and 95 at most
-  T1     1.89 W   101.7 degC inside, and 110 at most
-  Q1     2.75 W   104.9 degC inside, and 150 at most
-  D1     0.08 W   105.6 degC inside, and 125 at most
-  R1     1.83 W   150.2 degC inside, and 180 at most
-  T2     1.87 W    98.9 degC inside, and 110 at most
-  Q2     2.82 W   108.3 degC inside, and 150 at most
-  D2     0.08 W     105 degC inside, and 125 at most
-  R2     1.83 W   150.9 degC inside, and 180 at most
-  U1     0.26 W    96.9 degC inside, and 125 at most
-  U2     0.46 W   101.5 degC inside, and 110 at most
+  56883 points and 190349 joints: 24.01 W go in and 24.01 W come out, with the air at 50 degC
+  the box's floor is at 80.3 degC, its lid at 77.9, and the board at 123.9 at most
+  C1     0.13 W    81.7 degC inside, and 95 at most
+  C2     0.13 W    80.4 degC inside, and 95 at most
+  C3     0.13 W    80.5 degC inside, and 95 at most
+  C4     0.13 W    80.6 degC inside, and 95 at most
+  T1     1.96 W   102.8 degC inside, and 110 at most
+  Q1     3.32 W   108.2 degC inside, and 150 at most
+  D1     0.57 W   124.5 degC inside, and 125 at most
+  R1     0.49 W   107.7 degC inside, and 180 at most
+  T2     1.92 W     100 degC inside, and 110 at most
+  Q2     3.44 W   113.2 degC inside, and 150 at most
+  D2     0.57 W   123.9 degC inside, and 125 at most
+  R2     0.49 W   106.8 degC inside, and 180 at most
+  U1     0.26 W    97.1 degC inside, and 125 at most
+  U2     0.46 W   100.8 degC inside, and 110 at most
   U3     0.33 W    85.3 degC inside, and 105 at most
-  D3     2.63 W   128.2 degC inside, and 150 at most
-  D4     2.61 W   125.2 degC inside, and 150 at most
-  Q3      0.5 W    92.9 degC inside, and 125 at most
-  Q4     0.56 W      91 degC inside, and 125 at most
-  Q5     0.56 W    93.7 degC inside, and 125 at most
-  Q6      0.5 W    91.4 degC inside, and 125 at most
-  U4     0.11 W    88.4 degC inside, and 125 at most
-  U5     0.11 W    86.4 degC inside, and 125 at most
-  D5        0 W    82.8 degC inside, and 125 at most
-  D6        0 W    80.9 degC inside, and 125 at most
-  R22    0.08 W    89.4 degC inside, and 145 at most
-  L1     0.25 W      88 degC inside, and 115 at most
-  L2     0.25 W      89 degC inside, and 115 at most
-  L3      0.3 W    82.6 degC inside, and 115 at most
-  F1     0.08 W    81.9 degC inside, and 100 at most
-  D7        0 W    86.1 degC inside, and 125 at most
-  U6     0.11 W    85.4 degC inside, and 105 at most
-  U7     0.39 W    98.4 degC inside, and 110 at most
+  D3     2.77 W   130.8 degC inside, and 150 at most
+  D4     2.75 W   127.8 degC inside, and 150 at most
+  Q3     0.53 W    93.8 degC inside, and 125 at most
+  Q4     0.57 W    91.5 degC inside, and 125 at most
+  Q5     0.57 W    94.3 degC inside, and 125 at most
+  Q6     0.53 W    92.2 degC inside, and 125 at most
+  U4     0.11 W    88.7 degC inside, and 125 at most
+  U5     0.11 W    86.6 degC inside, and 125 at most
+  D5        0 W      83 degC inside, and 125 at most
+  D6        0 W    81.2 degC inside, and 125 at most
+  R22    0.09 W    89.9 degC inside, and 145 at most
+  L1     0.26 W    88.6 degC inside, and 115 at most
+  L2     0.26 W    89.6 degC inside, and 115 at most
+  L3     0.31 W      83 degC inside, and 115 at most
+  F1     0.09 W    82.3 degC inside, and 100 at most
+  D7        0 W    86.6 degC inside, and 125 at most
+  U6     0.11 W    85.7 degC inside, and 105 at most
+  U7     0.39 W    98.7 degC inside, and 110 at most
+  with quick clamp diodes:
+  56883 points and 190349 joints: 24.55 W go in and 24.55 W come out, with the air at 50 degC
+  the box's floor is at 80.9 degC, its lid at 78.4, and the board at 123.5 at most
+  C1     0.13 W    82.7 degC inside, and 95 at most
+  C2     0.13 W    81.2 degC inside, and 95 at most
+  C3     0.13 W    81.2 degC inside, and 95 at most
+  C4     0.13 W    81.3 degC inside, and 95 at most
+  T1     1.94 W   102.9 degC inside, and 110 at most
+  Q1     2.83 W   106.3 degC inside, and 150 at most
+  D1     0.08 W   106.9 degC inside, and 125 at most
+  R1     1.87 W   152.4 degC inside, and 180 at most
+  T2      1.9 W     100 degC inside, and 110 at most
+  Q2     2.91 W   109.8 degC inside, and 150 at most
+  D2     0.08 W   106.3 degC inside, and 125 at most
+  R2     1.87 W   153.2 degC inside, and 180 at most
+  U1     0.26 W    97.7 degC inside, and 125 at most
+  U2     0.46 W   102.3 degC inside, and 110 at most
+  U3     0.33 W      86 degC inside, and 105 at most
+  D3     2.71 W   130.3 degC inside, and 150 at most
+  D4     2.69 W   127.3 degC inside, and 150 at most
+  Q3     0.53 W    94.2 degC inside, and 125 at most
+  Q4     0.57 W      92 degC inside, and 125 at most
+  Q5     0.57 W    94.8 degC inside, and 125 at most
+  Q6     0.53 W    92.7 degC inside, and 125 at most
+  U4     0.11 W    89.2 degC inside, and 125 at most
+  U5     0.11 W    87.1 degC inside, and 125 at most
+  D5        0 W    83.5 degC inside, and 125 at most
+  D6        0 W    81.6 degC inside, and 125 at most
+  R22    0.09 W    90.4 degC inside, and 145 at most
+  L1     0.26 W    89.1 degC inside, and 115 at most
+  L2     0.26 W    90.1 degC inside, and 115 at most
+  L3     0.31 W    83.4 degC inside, and 115 at most
+  F1     0.09 W    82.7 degC inside, and 100 at most
+  D7        0 W      87 degC inside, and 125 at most
+  U6     0.11 W    86.2 degC inside, and 105 at most
+  U7     0.39 W    99.2 degC inside, and 110 at most
 heat: PASS. The proved check takes every temperature, and each part is below its ceiling
 == heat-answer
-heat-answer: PASS. 33 parts are within 0 K of ngspice, the farthest D4, 67.853 K above the air by ngspice
+heat-answer: PASS. 33 parts are within 0 K of ngspice, the farthest D4, 69.621 K above the air by ngspice
 
 0.16 s trip: PASS
-  PASS: the longest of 14632 islands lived 117.3 ms, and the rule allows 160 ms.
-  island holds the longest island by ngspice: power goes out for 117.1 ms after the switch opens, and the rule allows 160 ms
+  PASS: the longest of 15232 islands lived 101.8 ms, and the rule allows 160 ms.
+  island holds the longest island by ngspice: power goes out for 101.5 ms after the switch opens, and the rule allows 160 ms

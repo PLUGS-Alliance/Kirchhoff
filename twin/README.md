@@ -26,18 +26,19 @@ The control code in `control/` is whole numbers alone, and the chip runs it 20,0
 
 ## What came out
 
-**Pass, in the model.** The longest island that we found kept power on the wires for 117 ms, and the rule allows 160. The full output is in [`results/micro-inverter/verdicts.txt`](../results/micro-inverter/verdicts.txt), beside the factory files, the board and the heat map.
+**Pass, in the model.** With the real program on the chip's model, the longest of 15,232 islands kept power on the wires for 102 ms, and the rule allows 160. Every search is a little different: the worst that any of them found was 119 ms, with the control code alone. The full output is in [`results/micro-inverter/verdicts.txt`](../results/micro-inverter/verdicts.txt), beside the factory files, the board and the heat map.
 
 | Room | Verdict | Nearest limit |
 |---|---|---|
 | `schematic` | Pass: 98 voltages at pins checked | |
-| `trip` | Pass: 14,632 islands, none missed. 5 false trips in 5,000 healthy runs, all with notches and ringing on the mains | 117.3 of 160 ms. Distortion 3.61 of 5 % |
-| `circuit` | Pass: five runs of ngspice. The currents at each node close within 0.28 % | 117.1 of 160 ms. Distortion 4.37 of 5 %. The transformer's flux, 356 of 410 mT |
+| `firmware` | Pass: 7.5 KB, the whole wait of 305.6 s, five faults inside the chip, 6.1 million ticks and none unlike the proved code | A tick takes 25.7 of the 50 µs that it has, and 35 are allowed |
+| `trip` | Pass: 15,232 islands, none missed. 3 false trips in 5,000 healthy runs, all with notches and ringing on the mains. 457 million ticks and none unlike the proved code | 101.8 of 160 ms. Distortion 3.89 of 5 % |
+| `circuit` | Pass: five runs of ngspice. The currents at each node close within 0.08 % | 101.5 of 160 ms. Distortion 3.99 of 5 %. The transformer's flux, 359 of 410 mT |
 | `board` | Pass: 200 x 110 mm, two faces, 0 open joints | The distances are the rules |
 | `factory` | Pass: 10 files, read back piece by piece | Smallest hole 0.300 of 0.300 mm |
-| `heat` | Pass: full power and 10 % more, at 50 °C | A clamp diode, 122.1 of 125 °C |
+| `heat` | Pass: full power and 10 % more, at 50 °C | A clamp diode, 124.5 of 125 °C. That is no margin |
 
-The island that lived longest was solved twice, in the trip room's own model and in ngspice. They give 116.9 and 117.1 ms.
+The island that lived longest was solved twice, in the trip room's own model and in ngspice. Both give 101.5 ms.
 
 ## What it found
 
@@ -45,7 +46,7 @@ The rooms changed the design. Each of these was in the device file until a room 
 
 - The output diodes rang to 550 V, and stood 600 V with no margin. They are 1,200 V parts now.
 - The output diodes ran away in the heat. The board is 1.0 mm thick now, with pads to the floor of the box and more copper round the hot parts.
-- The clamp held the switches on the panel's side only because the diodes in the model were slow. With quick ones, a switch saw 180 V, all that it was allowed. The clamp's resistors are 3.9 kohm now and not 5.6, and the switch sees 162 V. We found this because a planted fault, a resistor ten times too large, got past the room. Now it runs both kinds of diode, and so does the heat room.
+- The clamp held the switches on the panel's side only because the diodes in the model were slow. With quick ones, a switch saw 180 V, all that it was allowed. The clamp's resistors are 3.9 kohm now and not 5.6, and the switch sees 161 V. We found this because a planted fault, a resistor ten times too large, got past the room. Now it runs both kinds of diode, and so does the heat room.
 - The filter and the bridge had more resistance than the trip room had taken as given.
 - The firmware's first build crashed before it did anything: its start code copied past the end of an empty list. And the firmware room couldn't see a switch at the panel that stays on. A planted fault, a program that doesn't watch its crystal, got past it: when the clock stops, such a switch stays on for 4.3 ms, where the transformer bears 8.2 µs. The room measures that now. The program as it is keeps it to 4.5 µs.
 - With the chip in the loop, the inverter sent 234.8 W, and the circuit room asks for at least 235 of the rated 250. The converter's sampling takes a little charge from each pin, which costs 0.4 % of the power. The control code asks for 2 % more current now.
@@ -58,16 +59,17 @@ A miss is a faulty case that passes. A false alarm is a sound case that is refus
 | Room | Faulty cases missed | Sound cases refused | Score |
 |---|---|---|---|
 | `schematic` | 1 of 14 | 0 of 6 | 0.929 |
-| `trip` | 1 of 14 | 0 of 10 | 0.929 |
+| `firmware`, then `trip` | 2 of 29 | 1 of 12 | 0.848 |
+| `trip`, with the control code alone | 1 of 14 | 0 of 10 | 0.929 |
 | `circuit`, with ngspice's answers spoiled | 0 of 8 | 0 of 4 | 1.000 |
-| `circuit`, with faulty devices | 0 of 6 | 0 of 4 | 1.000 |
+| `circuit`, with faulty devices | 0 of 6 | 1 of 4 | 0.750 |
 | `board` | 0 of 12 | 0 of 6 | 1.000 |
 | `factory` | 0 of 12 | 0 of 4 | 1.000 |
 | `heat` | 0 of 10 | 0 of 5 | 1.000 |
 
-The schematic room misses an output diode the wrong way round, which the circuit room catches. The trip room misses code that follows the mains' timing at once, with no smoothing.
+The schematic room misses an output diode the wrong way round, which the circuit room catches. The trip room misses code that follows the mains' timing at once, with no smoothing. The firmware's two misses do no harm that the model can see: too little time to sample, where 1 nF at each pin feeds the converter, and the bridge's switches turned on before the others are off, in a program that always waits between the two. The sound change that it refuses is the program built for size, whose tick takes 36.2 µs. The circuit room refuses a transformer with a fifth less inductance: in an island, one net reaches 7.2 V, and the schematic room was told 6.
 
-We chose the cases ourselves, so a score of 1 means that a room catches what we thought of. Some rooms were mended after a case got past them, and scored again: the circuit room missed the clamp's resistor and an answer that was no number, and the heat room refused better potting because its solver didn't come to rest.
+We chose the cases ourselves, so a score of 1 means that a room catches what we thought of. Some rooms were mended after a case got past them, and scored again: the circuit room missed the clamp's resistor and an answer that was no number, the firmware room missed a dead crystal and a crash that leaves the drivers on, and the heat room refused better potting because its solver didn't come to rest.
 
 ## What it doesn't know
 
@@ -90,7 +92,7 @@ bazel build //twin
 python3 tests/carry.py bazel-bin/twin/twin out
 ```
 
-This took us 15 minutes on 20 cores, with 12 GB of disk. ngspice can need about 20 GB of memory. ngspice runs in the image `kicad/kicad:10.0.9-full` with no network. To run one room:
+This took us about 30 minutes on 20 cores, with 12 GB of disk. It needs Rust with its component `rust-src`. ngspice can need about 20 GB of memory. ngspice runs in the image `kicad/kicad:10.0.9-full` with no network. To run one room:
 
 ```bash
 bazel-bin/twin/twin devices/micro-inverter.json heat out

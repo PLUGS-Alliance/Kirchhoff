@@ -1,0 +1,23 @@
+{
+  "pass": true,
+  "ready_ms": 2.55,
+  "waits_s": 305.55,
+  "flash_bytes": 7508,
+  "longest_tick_us": 21.05,
+  "ticks": 6111004,
+  "ticks_unlike_the_code_beside": 0,
+  "harms": [
+    {"what": "the program hangs", "off_in_ms": 4.332, "switch_on_us": 4.2},
+    {"what": "the crystal stops", "off_in_ms": 0.005, "switch_on_us": 4.5},
+    {"what": "a bit of the flash flips", "off_in_ms": 192.56, "switch_on_us": 4.4},
+    {"what": "the thermistor says 5 % over the limit", "off_in_ms": 7.673, "switch_on_us": 4.4},
+    {"what": "the thermistor comes off", "off_in_ms": 7.26, "switch_on_us": 4.4}
+  ],
+  "stacks": [
+    {"of": "handlers", "used": 224, "size": 20240},
+    {"of": "task 1", "used": 80, "size": 512},
+    {"of": "task 2", "used": 72, "size": 512},
+    {"of": "task 3", "used": 68, "size": 512},
+    {"of": "task 4", "used": 64, "size": 512}
+  ]
+}

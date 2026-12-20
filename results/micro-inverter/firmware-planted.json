@@ -1,0 +1,255 @@
+{
+ "faulty": 29,
+ "missed": 2,
+ "sound": 12,
+ "false_alarms": 1,
+ "score": 0.848,
+ "cases": [
+  {
+   "name": "built without any optimisation",
+   "faulty": true,
+   "refused": true,
+   "why": "firmware: 3 ticks began before the last was done"
+  },
+  {
+   "name": "the clock stays at 16 MHz",
+   "faulty": true,
+   "refused": true,
+   "why": "firmware: twin: the firmware doesn't start:"
+  },
+  {
+   "name": "three waits too few for the flash",
+   "faulty": true,
+   "refused": true,
+   "why": "firmware: misuse: the flash is read with 1 waits at 170 MHz, which is too fast for it"
+  },
+  {
+   "name": "the converter at twice the clock that it bears",
+   "faulty": true,
+   "refused": true,
+   "why": "firmware: misuse: the converter's clock is 170 MHz, and 52 is the most"
+  },
+  {
+   "name": "no time for the converter to sample",
+   "faulty": true,
+   "refused": false,
+   "why": ""
+  },
+  {
+   "name": "the converter not calibrated",
+   "faulty": true,
+   "refused": true,
+   "why": "firmware: misuse: converter 2 isn't calibrated"
+  },
+  {
+   "name": "the two voltages of the wires swapped",
+   "faulty": true,
+   "refused": true,
+   "why": "trip-quick: 148 of 5304 islands lived longer than the rule allows"
+  },
+  {
+   "name": "both switches at the panel on together",
+   "faulty": true,
+   "refused": true,
+   "why": "firmware: the second switch follows the first by 0.994 of a period, and not by half"
+  },
+  {
+   "name": "the second timer never started",
+   "faulty": true,
+   "refused": true,
+   "why": "firmware: the second switch follows the first by 0 of a period, and not by half"
+  },
+  {
+   "name": "a port used before its clock is on",
+   "faulty": true,
+   "refused": true,
+   "why": "firmware: misuse: the firmware uses the part at 0x48000418 before its clock is on"
+  },
+  {
+   "name": "the wrong way round in the bridge",
+   "faulty": true,
+   "refused": true,
+   "why": "trip-quick: 71248001 of 88011888 ticks on the chip gave other orders than the proved code beside it"
+  },
+  {
+   "name": "a leg’s old switch left on as the new one comes",
+   "faulty": true,
+   "refused": false,
+   "why": ""
+  },
+  {
+   "name": "the drivers stay on after a trip",
+   "faulty": true,
+   "refused": true,
+   "why": "firmware: a bit of the flash flips, and the drivers stay on"
+  },
+  {
+   "name": "no watchdog",
+   "faulty": true,
+   "refused": true,
+   "why": "firmware: the program hangs, and the drivers stay on"
+  },
+  {
+   "name": "a watchdog of half a second",
+   "faulty": true,
+   "refused": true,
+   "why": "firmware: the program hangs, and the drivers are off only after 542.4 ms, where the design allows 10 ms"
+  },
+  {
+   "name": "nobody watches the crystal",
+   "faulty": true,
+   "refused": true,
+   "why": "firmware: the crystal stops, and a switch at the panel stays on for 4309.9 us, where the transformer bears 8.2 us"
+  },
+  {
+   "name": "a crash that leaves the drivers on",
+   "faulty": true,
+   "refused": true,
+   "why": "firmware: the crystal stops, and a switch at the panel stays on for 44 us, where the transformer bears 8.2 us"
+  },
+  {
+   "name": "the watchdog fed while the control stands still",
+   "faulty": true,
+   "refused": true,
+   "why": "firmware: the drivers are still off after 309 s of good mains"
+  },
+  {
+   "name": "the thermistor not looked at",
+   "faulty": true,
+   "refused": true,
+   "why": "firmware: the thermistor says 5 % over the limit, and the drivers stay on"
+  },
+  {
+   "name": "a thermistor that comes off not noticed",
+   "faulty": true,
+   "refused": true,
+   "why": "firmware: the thermistor comes off, and the drivers stay on"
+  },
+  {
+   "name": "the program not read over",
+   "faulty": true,
+   "refused": true,
+   "why": "firmware: a bit of the flash flips, and the drivers stay on"
+  },
+  {
+   "name": "the kernel’s beat above the control interrupt",
+   "faulty": true,
+   "refused": true,
+   "why": "firmware: 135 ticks began before the last was done"
+  },
+  {
+   "name": "a task that turns interrupts off for 60 us",
+   "faulty": true,
+   "refused": true,
+   "why": "firmware: 81 ticks began before the last was done"
+  },
+  {
+   "name": "stacks of 24 words",
+   "faulty": true,
+   "refused": true,
+   "why": "firmware: the stack of task 1 is used up to 80 of 96 bytes"
+  },
+  {
+   "name": "the control’s wait cut to a minute",
+   "faulty": true,
+   "refused": true,
+   "why": "firmware: the drivers came on after 61.2 s of good mains, and the rule asks for 300 s"
+  },
+  {
+   "name": "the readings’ noise cleaned by a filter of 64 ticks",
+   "faulty": true,
+   "refused": true,
+   "why": "firmware: the drivers are still off after 309 s of good mains"
+  },
+  {
+   "name": "the current read without its amplifier",
+   "faulty": true,
+   "refused": true,
+   "why": "firmware: misuse: the converter reads the amplifier, which isn't on and joined to it"
+  },
+  {
+   "name": "the ticks at 100 us, with the numbers for 50",
+   "faulty": true,
+   "refused": true,
+   "why": "firmware: the drivers are still off after 309 s of good mains"
+  },
+  {
+   "name": "a crystal of 8.4 MHz in the place of 8 MHz",
+   "faulty": true,
+   "refused": true,
+   "why": "firmware: misuse: the clock is 178 MHz, and 170 is the most"
+  },
+  {
+   "name": "built for size",
+   "faulty": false,
+   "refused": true,
+   "why": "trip-quick: a tick took 36.2 us, and the design allows 35 us"
+  },
+  {
+   "name": "built at the highest level",
+   "faulty": false,
+   "refused": false,
+   "why": ""
+  },
+  {
+   "name": "built at level 1",
+   "faulty": false,
+   "refused": false,
+   "why": ""
+  },
+  {
+   "name": "a watchdog one beat longer",
+   "faulty": false,
+   "refused": false,
+   "why": ""
+  },
+  {
+   "name": "the watchdog’s clock at its fastest",
+   "faulty": false,
+   "refused": false,
+   "why": ""
+  },
+  {
+   "name": "a crystal that starts in 5 ms",
+   "faulty": false,
+   "refused": false,
+   "why": ""
+  },
+  {
+   "name": "the converter samples twice as long",
+   "faulty": false,
+   "refused": false,
+   "why": ""
+  },
+  {
+   "name": "the lamp blinks at another rate",
+   "faulty": false,
+   "refused": false,
+   "why": ""
+  },
+  {
+   "name": "the program read over twice as fast",
+   "faulty": false,
+   "refused": false,
+   "why": ""
+  },
+  {
+   "name": "one wait more for the flash",
+   "faulty": false,
+   "refused": false,
+   "why": ""
+  },
+  {
+   "name": "the two timers start in the other order",
+   "faulty": false,
+   "refused": false,
+   "why": ""
+  },
+  {
+   "name": "the heat looked at by ten readings",
+   "faulty": false,
+   "refused": false,
+   "why": ""
+  }
+ ]
+}
