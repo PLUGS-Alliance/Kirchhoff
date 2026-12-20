@@ -3,10 +3,10 @@
  "round": 3,
  "usd": 1.0771,
  "built": true,
- "score": 1.2247,
+ "score": 1.14,
  "ranked": true,
  "completeness": 1.0,
- "index": 1.2247,
+ "index": 1.14,
  "progress": 1.0,
  "missing": [],
  "figures": {
@@ -18,7 +18,7 @@
  },
  "ratios": {
   "loss": 1.0698,
-  "margin": 0.9974,
+  "margin": 0.6968,
   "heat": 3.0,
   "price": 1.0713,
   "mass": 1.0306
@@ -325,7 +325,7 @@
   {
    "room": "trip",
    "verdict": "pass",
-   "says": "PASS: the longest of 5104 islands lived 94.6 ms, and the rule allows 160 ms.",
+   "says": "PASS: the longest of 5104 islands lived 96.1 ms, and the rule allows 160 ms.",
    "broken": [],
    "nearest": [
     {
@@ -344,7 +344,7 @@
       "device"
      ],
      "what": "the longest island",
-     "value": 94.6,
+     "value": 96.1,
      "limit": 160.0,
      "unit": "ms",
      "sense": "at most",

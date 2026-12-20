@@ -297,7 +297,7 @@
 {"tool":"add_path","args":{"part":"D6","a":"1","b":"2"}}
 {"tool":"set_level","args":{"net":"PGND","min_v":0,"max_v":0,"why":"the zero of the panel side"}}
 {"tool":"set_level","args":{"net":"N","min_v":0,"max_v":0,"why":"the zero of the mains side"}}
-{"tool":"set_level","args":{"net":"HRET","min_v":-395,"max_v":6,"why":"the bridge puts it on the lower of the two lines, and its diodes and coils drop some volts as it turns over. RV1 leaves 395 V at 50 A, and the mains peak is 187 V"}}
+{"tool":"set_level","args":{"net":"HRET","min_v":-395,"max_v":20,"why":"the bridge puts it on the lower of the two lines, and its diodes and coils drop some volts as it turns over, 11 V for 9 us at most. RV1 leaves 395 V at 50 A, and the mains peak is 187 V"}}
 {"tool":"set_level","args":{"net":"LINK","min_v":-10,"max_v":395,"why":"the bridge puts it on the upper of the two lines. RV1 leaves 395 V at 50 A, and the mains peak is 187 V"}}
 {"tool":"set_level","args":{"net":"AC1","min_v":-395,"max_v":395,"why":"the bridge joins it to the line. RV1 leaves 395 V at 50 A, and the mains peak is 187 V"}}
 {"tool":"set_level","args":{"net":"AC2","min_v":-395,"max_v":395,"why":"the bridge joins it to the line. RV1 leaves 395 V at 50 A, and the mains peak is 187 V"}}
@@ -316,8 +316,8 @@
 {"tool":"set_level","args":{"net":"SW2","min_v":-1.5,"max_v":180,"why":"the clamp holds it to the panel and 135 V. The circuit room checks this"}}
 {"tool":"set_level","args":{"net":"CL1","min_v":0,"max_v":180,"why":"R1 and R2 hold the clamp to 135 V above the panel. The circuit room checks this"}}
 {"tool":"set_level","args":{"net":"CL2","min_v":0,"max_v":180,"why":"R1 and R2 hold the clamp to 135 V above the panel. The circuit room checks this"}}
-{"tool":"set_level","args":{"net":"BRET","min_v":-0.1,"max_v":0.5,"why":"the shunt drops 80 mV at 4 A, and for less than a nanosecond the capacitance of the bridge makes more as a pair closes"}}
-{"tool":"set_level","args":{"net":"LF","min_v":-10,"max_v":395,"why":"HRET is the lowest line of the bridge. RV1 leaves 395 V at 50 A, and the mains peak is 187 V","from":"HRET"}}
+{"tool":"set_level","args":{"net":"BRET","min_v":-0.1,"max_v":1,"why":"the shunt drops 80 mV at 4 A, and for less than a nanosecond the capacitance of the bridge makes up to 0.6 V as a pair closes"}}
+{"tool":"set_level","args":{"net":"LF","min_v":-20,"max_v":395,"why":"HRET is the lowest line of the bridge, and as the bridge turns off in an island the filter rings to 13 V under it for 35 us. RV1 leaves 395 V at 50 A, and the mains peak is 187 V","from":"HRET"}}
 {"tool":"set_level","args":{"net":"LG","min_v":-200,"max_v":395,"why":"with the relays closed, HRET is the lowest line of the bridge. With them open, the two dividers hold HRET halfway between the lines. RV1 leaves 395 V at 50 A","from":"HRET"}}
 {"tool":"set_level","args":{"net":"N","min_v":-200,"max_v":395,"why":"with the relays closed, HRET is the lowest line of the bridge. With them open, it is halfway between the lines. RV1 leaves 395 V at 50 A, and the mains peak is 187 V","from":"HRET"}}
 {"tool":"set_level","args":{"net":"LINK","min_v":-10,"max_v":395,"why":"HRET is the lowest line of the bridge. RV1 leaves 395 V at 50 A, and the mains peak is 187 V","from":"HRET"}}

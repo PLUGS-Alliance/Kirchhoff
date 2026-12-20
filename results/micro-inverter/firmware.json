@@ -2,16 +2,16 @@
   "pass": true,
   "ready_ms": 2.6,
   "waits_s": 305.78,
-  "flash_bytes": 10076,
-  "longest_tick_us": 22.97,
+  "flash_bytes": 10172,
+  "longest_tick_us": 23.51,
   "ticks": 6115663,
   "ticks_unlike_the_code_beside": 0,
   "harms": [
-    {"what": "the program hangs", "off_in_ms": 4.33, "coils_off_in_ms": 4.33, "switch_on_us": 4.2},
+    {"what": "the program hangs", "off_in_ms": 4.331, "coils_off_in_ms": 4.331, "switch_on_us": 4.2},
     {"what": "the crystal stops", "off_in_ms": 0.005, "coils_off_in_ms": 0.015, "switch_on_us": 4.8},
-    {"what": "a bit of the flash flips", "off_in_ms": 195.6, "coils_off_in_ms": 195.61, "switch_on_us": 4.4},
-    {"what": "the thermistor says 5 % over the limit", "off_in_ms": 7.636, "coils_off_in_ms": 7.646, "switch_on_us": 4.3},
-    {"what": "the thermistor comes off", "off_in_ms": 7.213, "coils_off_in_ms": 7.223, "switch_on_us": 4.3}
+    {"what": "a bit of the flash flips", "off_in_ms": 199.61, "coils_off_in_ms": 199.61, "switch_on_us": 4.4},
+    {"what": "the thermistor says 5 % over the limit", "off_in_ms": 7.713, "coils_off_in_ms": 7.723, "switch_on_us": 4.3},
+    {"what": "the thermistor comes off", "off_in_ms": 7.224, "coils_off_in_ms": 7.234, "switch_on_us": 4.4}
   ],
   "stacks": [
     {"of": "handlers", "used": 304, "size": 19976},

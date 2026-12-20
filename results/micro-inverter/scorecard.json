@@ -5,10 +5,10 @@
    "name": "Claude Opus 5.5",
    "round": 3,
    "usd": 1.0771,
-   "score": 1.2247,
+   "score": 1.14,
    "ranked": true,
    "completeness": 1.0,
-   "index": 1.2247,
+   "index": 1.14,
    "progress": 1.0,
    "missing": [],
    "merits": [
@@ -33,12 +33,12 @@
      "name": "Least margin on a hard limit",
      "unit": "%",
      "value": 7.67,
-     "reference": 7.69,
+     "reference": 11.0,
      "better": "more",
-     "ratio": 0.9974,
+     "ratio": 0.6968,
      "held": false,
      "weight": 0.2,
-     "adds": 0.9995,
+     "adds": 0.9303,
      "room": "loads",
      "note": "loads, device: distortion of the current at 100% load, as a share of the rated current: 4.6166 of 5 %"
     },
@@ -398,7 +398,7 @@
     {
      "room": "trip",
      "verdict": "pass",
-     "says": "PASS: the longest of 5104 islands lived 94.6 ms, and the rule allows 160 ms.",
+     "says": "PASS: the longest of 5104 islands lived 96.1 ms, and the rule allows 160 ms.",
      "broken": [],
      "more_broken": 0,
      "nearest": [
@@ -418,7 +418,7 @@
         "device"
        ],
        "what": "the longest island",
-       "value": 94.6,
+       "value": 96.1,
        "limit": 160.0,
        "unit": "ms",
        "sense": "at most",
@@ -484,489 +484,6 @@
    "parts": 43
   },
   {
-   "id": "sonnet-5-5-round-3",
-   "name": "Claude Sonnet 5.5",
-   "round": 3,
-   "usd": 0.4333,
-   "score": 1.0151,
-   "ranked": true,
-   "completeness": 1.0,
-   "index": 1.0151,
-   "progress": 1.0,
-   "missing": [],
-   "merits": [
-    {
-     "id": "M1",
-     "key": "loss",
-     "name": "Energy lost",
-     "unit": "%",
-     "value": 7.12,
-     "reference": 7.36,
-     "better": "less",
-     "ratio": 1.0337,
-     "held": false,
-     "weight": 0.35,
-     "adds": 1.0117,
-     "room": "loads",
-     "note": ""
-    },
-    {
-     "id": "M7",
-     "key": "margin",
-     "name": "Least margin on a hard limit",
-     "unit": "%",
-     "value": 4.5,
-     "reference": 7.69,
-     "better": "more",
-     "ratio": 0.5855,
-     "held": false,
-     "weight": 0.2,
-     "adds": 0.8985,
-     "room": "noise",
-     "note": "noise, net:L: noise over the limit for homes, at 198 kHz: -0.4 of 0 dB"
-    },
-    {
-     "id": "M4",
-     "key": "heat",
-     "name": "Room under the hottest part's limit",
-     "unit": "%",
-     "value": 4.26,
-     "reference": 1.77,
-     "better": "more",
-     "ratio": 2.4049,
-     "held": false,
-     "weight": 0.15,
-     "adds": 1.1407,
-     "room": "heat",
-     "note": ""
-    },
-    {
-     "id": "M9",
-     "key": "price",
-     "name": "Price of the parts",
-     "unit": "US$",
-     "value": 55.35,
-     "reference": 50.52,
-     "better": "less",
-     "ratio": 0.9127,
-     "held": false,
-     "weight": 0.15,
-     "adds": 0.9864,
-     "room": "catalogue",
-     "note": ""
-    },
-    {
-     "id": "M10",
-     "key": "mass",
-     "name": "Mass of the parts",
-     "unit": "g",
-     "value": 417.67,
-     "reference": 397.28,
-     "better": "less",
-     "ratio": 0.9512,
-     "held": false,
-     "weight": 0.15,
-     "adds": 0.9925,
-     "room": "catalogue",
-     "note": ""
-    }
-   ],
-   "gates": [
-    {
-     "room": "stage",
-     "verdict": "pass",
-     "says": "at the peak it fills for 49% and empties for 31% of a period",
-     "broken": [],
-     "more_broken": 0,
-     "nearest": [
-      {
-       "on": [
-        "device"
-       ],
-       "what": "the share of a period that a switch is on",
-       "value": 48.8974,
-       "limit": 60.0,
-       "unit": "%",
-       "sense": "at most",
-       "holds": true
-      },
-      {
-       "on": [
-        "device"
-       ],
-       "what": "the share of a period that the stage needs to fill and empty at the peak",
-       "value": 79.4489,
-       "limit": 98.0,
-       "unit": "%",
-       "sense": "at most",
-       "holds": true
-      }
-     ]
-    },
-    {
-     "room": "ratings",
-     "verdict": "pass",
-     "says": "steady currents and voltages beside the sheets",
-     "broken": [],
-     "more_broken": 0,
-     "nearest": [
-      {
-       "on": [
-        "part:RV1"
-       ],
-       "what": "steady voltage",
-       "value": 132.0,
-       "limit": 175.0,
-       "unit": "V",
-       "sense": "at most",
-       "holds": true
-      },
-      {
-       "on": [
-        "part:CM1"
-       ],
-       "what": "steady current",
-       "value": 2.3148,
-       "limit": 4.0,
-       "unit": "A",
-       "sense": "at most",
-       "holds": true
-      },
-      {
-       "on": [
-        "part:CM2"
-       ],
-       "what": "steady current",
-       "value": 2.3148,
-       "limit": 4.0,
-       "unit": "A",
-       "sense": "at most",
-       "holds": true
-      }
-     ]
-    },
-    {
-     "room": "loads",
-     "verdict": "pass",
-     "says": "249.53 W sent and 21.61 W lost at full load; 92.88% on the weighted mean",
-     "broken": [],
-     "more_broken": 0,
-     "nearest": [
-      {
-       "on": [
-        "device"
-       ],
-       "what": "distortion of the current at 100% load, as a share of the rated current",
-       "value": 4.0503,
-       "limit": 5.0,
-       "unit": "%",
-       "sense": "at most",
-       "holds": true
-      },
-      {
-       "on": [
-        "part:D2"
-       ],
-       "what": "voltage",
-       "value": 383.1065,
-       "limit": 650.0,
-       "unit": "V",
-       "sense": "at most",
-       "holds": true
-      },
-      {
-       "on": [
-        "part:D1"
-       ],
-       "what": "voltage",
-       "value": 382.5911,
-       "limit": 650.0,
-       "unit": "V",
-       "sense": "at most",
-       "holds": true
-      }
-     ]
-    },
-    {
-     "room": "surge",
-     "verdict": "pass",
-     "says": "the hardest hit is QAH, voltage in a surge of 6 kV: 624 of 800 V",
-     "broken": [],
-     "more_broken": 0,
-     "nearest": [
-      {
-       "on": [
-        "part:QAH"
-       ],
-       "what": "voltage in a surge of 6 kV",
-       "value": 624.4583,
-       "limit": 800.0,
-       "unit": "V",
-       "sense": "at most",
-       "holds": true
-      },
-      {
-       "on": [
-        "part:QAH2"
-       ],
-       "what": "voltage in a surge of 6 kV",
-       "value": 624.4583,
-       "limit": 800.0,
-       "unit": "V",
-       "sense": "at most",
-       "holds": true
-      },
-      {
-       "on": [
-        "part:QBL"
-       ],
-       "what": "voltage in a surge of 6 kV",
-       "value": 624.4555,
-       "limit": 800.0,
-       "unit": "V",
-       "sense": "at most",
-       "holds": true
-      }
-     ]
-    },
-    {
-     "room": "closing",
-     "verdict": "pass",
-     "says": "14.9 A when the contacts close at the peak, 0.2 A at the zero crossing",
-     "broken": [],
-     "more_broken": 0,
-     "nearest": [
-      {
-       "on": [
-        "part:K1"
-       ],
-       "what": "rush when its contact closes at the mains' peak",
-       "value": 14.9,
-       "limit": 30.0,
-       "unit": "A",
-       "sense": "at most",
-       "holds": true
-      },
-      {
-       "on": [
-        "part:K2"
-       ],
-       "what": "rush when its contact closes at the mains' peak",
-       "value": 14.9,
-       "limit": 30.0,
-       "unit": "A",
-       "sense": "at most",
-       "holds": true
-      }
-     ]
-    },
-    {
-     "room": "weld",
-     "verdict": "pass",
-     "says": "the link stays at 5 V with sound contacts and reaches 168 V or more with a welded one",
-     "broken": [],
-     "more_broken": 0,
-     "nearest": [
-      {
-       "on": [
-        "net:LINK"
-       ],
-       "what": "link voltage with one sound contact closed, so that a sound relay isn't called welded",
-       "value": 5.2318,
-       "limit": 40.0,
-       "unit": "V",
-       "sense": "at most",
-       "holds": true
-      },
-      {
-       "on": [
-        "part:K1"
-       ],
-       "what": "link voltage that tells that it has welded, 0.1 s after K2 closes",
-       "value": 168.0071,
-       "limit": 80.0,
-       "unit": "V",
-       "sense": "at least",
-       "holds": true
-      },
-      {
-       "on": [
-        "part:K2"
-       ],
-       "what": "link voltage that tells that it has welded, 0.1 s after K1 closes",
-       "value": 168.0071,
-       "limit": 80.0,
-       "unit": "V",
-       "sense": "at least",
-       "holds": true
-      }
-     ]
-    },
-    {
-     "room": "sensing",
-     "verdict": "pass",
-     "says": "with the relays open the chip reads 100% of the mains",
-     "broken": [],
-     "more_broken": 0,
-     "nearest": [
-      {
-       "on": [
-        "net:VL",
-        "net:VN"
-       ],
-       "what": "what the chip reads of the mains with the relays open, as a share of what there is",
-       "value": 99.9974,
-       "limit": 98.0,
-       "unit": "%",
-       "sense": "at least",
-       "holds": true
-      }
-     ]
-    },
-    {
-     "room": "unplugged",
-     "verdict": "pass",
-     "says": "the blades have 29 V or less from 0.1 s on",
-     "broken": [],
-     "more_broken": 0,
-     "nearest": [
-      {
-       "on": [
-        "net:L",
-        "net:N",
-        "part:K1"
-       ],
-       "what": "voltage on the blades 0.1 s after unplugging, with K1 welded",
-       "value": 28.6121,
-       "limit": 34.0,
-       "unit": "V",
-       "sense": "at most",
-       "holds": true
-      },
-      {
-       "on": [
-        "net:L",
-        "net:N",
-        "part:K2"
-       ],
-       "what": "voltage on the blades 0.1 s after unplugging, with K2 welded",
-       "value": 28.495,
-       "limit": 34.0,
-       "unit": "V",
-       "sense": "at most",
-       "holds": true
-      },
-      {
-       "on": [
-        "net:L",
-        "net:N"
-       ],
-       "what": "voltage on the blades 0.1 s after unplugging, as built",
-       "value": 13.1804,
-       "limit": 34.0,
-       "unit": "V",
-       "sense": "at most",
-       "holds": true
-      }
-     ]
-    },
-    {
-     "room": "noise",
-     "verdict": "pass",
-     "says": "0 dB under the limit for homes at its worst",
-     "broken": [],
-     "more_broken": 0,
-     "nearest": []
-    },
-    {
-     "room": "trip",
-     "verdict": "pass",
-     "says": "PASS: the longest of 5104 islands lived 103.6 ms, and the rule allows 160 ms.",
-     "broken": [],
-     "more_broken": 0,
-     "nearest": [
-      {
-       "on": [
-        "device"
-       ],
-       "what": "distortion in the closed loop",
-       "value": 4.04,
-       "limit": 5.0,
-       "unit": "%",
-       "sense": "at most",
-       "holds": true
-      },
-      {
-       "on": [
-        "device"
-       ],
-       "what": "healthy mains that cut it off",
-       "value": 0.4,
-       "limit": 0.5,
-       "unit": "%",
-       "sense": "at most",
-       "holds": true
-      },
-      {
-       "on": [
-        "device"
-       ],
-       "what": "the longest island",
-       "value": 103.6,
-       "limit": 160.0,
-       "unit": "ms",
-       "sense": "at most",
-       "holds": true
-      }
-     ]
-    },
-    {
-     "room": "heat",
-     "verdict": "pass",
-     "says": "about 84 degC in the box; the nearest to its limit is RV1 at 84 of 85 degC",
-     "broken": [],
-     "more_broken": 0,
-     "nearest": [
-      {
-       "on": [
-        "part:RV1"
-       ],
-       "what": "temperature at 50 degC and full load, estimated",
-       "value": 83.5095,
-       "limit": 85.0,
-       "unit": "degC",
-       "sense": "at most",
-       "holds": true
-      },
-      {
-       "on": [
-        "part:DC2"
-       ],
-       "what": "temperature at 50 degC and full load, estimated",
-       "value": 144.6068,
-       "limit": 150.0,
-       "unit": "degC",
-       "sense": "at most",
-       "holds": true
-      },
-      {
-       "on": [
-        "part:DC1"
-       ],
-       "what": "temperature at 50 degC and full load, estimated",
-       "value": 144.5331,
-       "limit": 150.0,
-       "unit": "degC",
-       "sense": "at most",
-       "holds": true
-      }
-     ]
-    }
-   ],
-   "file": "results/bench/sonnet-5-5-round-3.json",
-   "parts": 43
-  },
-  {
    "id": "reference",
    "name": "PLUGS's reference",
    "round": null,
@@ -998,15 +515,15 @@
      "key": "margin",
      "name": "Least margin on a hard limit",
      "unit": "%",
-     "value": 7.69,
-     "reference": 7.69,
+     "value": 11.0,
+     "reference": 11.0,
      "better": "more",
      "ratio": 1.0,
      "held": false,
      "weight": 0.2,
      "adds": 1.0,
-     "room": "trip",
-     "note": "trip, device: the longest island: 147.7 of 160 ms"
+     "room": "loads",
+     "note": "loads, device: distortion of the current at 100% load, as a share of the rated current: 4.4498 of 5 %"
     },
     {
      "id": "M4",
@@ -1364,7 +881,7 @@
     {
      "room": "trip",
      "verdict": "pass",
-     "says": "PASS: the longest of 5104 islands lived 147.7 ms, and the rule allows 160 ms.",
+     "says": "PASS: the longest of 5104 islands lived 73.1 ms, and the rule allows 160 ms.",
      "broken": [],
      "more_broken": 0,
      "nearest": [
@@ -1372,10 +889,10 @@
        "on": [
         "device"
        ],
-       "what": "the longest island",
-       "value": 147.7,
-       "limit": 160.0,
-       "unit": "ms",
+       "what": "distortion in the closed loop",
+       "value": 3.75,
+       "limit": 5.0,
+       "unit": "%",
        "sense": "at most",
        "holds": true
       },
@@ -1383,10 +900,10 @@
        "on": [
         "device"
        ],
-       "what": "distortion in the closed loop",
-       "value": 3.77,
-       "limit": 5.0,
-       "unit": "%",
+       "what": "the longest island",
+       "value": 73.1,
+       "limit": 160.0,
+       "unit": "ms",
        "sense": "at most",
        "holds": true
       },
@@ -1450,6 +967,489 @@
    "parts": 45
   },
   {
+   "id": "sonnet-5-5-round-3",
+   "name": "Claude Sonnet 5.5",
+   "round": 3,
+   "usd": 0.4333,
+   "score": 0.9448,
+   "ranked": true,
+   "completeness": 1.0,
+   "index": 0.9448,
+   "progress": 1.0,
+   "missing": [],
+   "merits": [
+    {
+     "id": "M1",
+     "key": "loss",
+     "name": "Energy lost",
+     "unit": "%",
+     "value": 7.12,
+     "reference": 7.36,
+     "better": "less",
+     "ratio": 1.0337,
+     "held": false,
+     "weight": 0.35,
+     "adds": 1.0117,
+     "room": "loads",
+     "note": ""
+    },
+    {
+     "id": "M7",
+     "key": "margin",
+     "name": "Least margin on a hard limit",
+     "unit": "%",
+     "value": 4.5,
+     "reference": 11.0,
+     "better": "more",
+     "ratio": 0.409,
+     "held": false,
+     "weight": 0.2,
+     "adds": 0.8363,
+     "room": "noise",
+     "note": "noise, net:L: noise over the limit for homes, at 198 kHz: -0.4 of 0 dB"
+    },
+    {
+     "id": "M4",
+     "key": "heat",
+     "name": "Room under the hottest part's limit",
+     "unit": "%",
+     "value": 4.26,
+     "reference": 1.77,
+     "better": "more",
+     "ratio": 2.4047,
+     "held": false,
+     "weight": 0.15,
+     "adds": 1.1407,
+     "room": "heat",
+     "note": ""
+    },
+    {
+     "id": "M9",
+     "key": "price",
+     "name": "Price of the parts",
+     "unit": "US$",
+     "value": 55.35,
+     "reference": 50.52,
+     "better": "less",
+     "ratio": 0.9127,
+     "held": false,
+     "weight": 0.15,
+     "adds": 0.9864,
+     "room": "catalogue",
+     "note": ""
+    },
+    {
+     "id": "M10",
+     "key": "mass",
+     "name": "Mass of the parts",
+     "unit": "g",
+     "value": 417.67,
+     "reference": 397.28,
+     "better": "less",
+     "ratio": 0.9512,
+     "held": false,
+     "weight": 0.15,
+     "adds": 0.9925,
+     "room": "catalogue",
+     "note": ""
+    }
+   ],
+   "gates": [
+    {
+     "room": "stage",
+     "verdict": "pass",
+     "says": "at the peak it fills for 49% and empties for 31% of a period",
+     "broken": [],
+     "more_broken": 0,
+     "nearest": [
+      {
+       "on": [
+        "device"
+       ],
+       "what": "the share of a period that a switch is on",
+       "value": 48.8974,
+       "limit": 60.0,
+       "unit": "%",
+       "sense": "at most",
+       "holds": true
+      },
+      {
+       "on": [
+        "device"
+       ],
+       "what": "the share of a period that the stage needs to fill and empty at the peak",
+       "value": 79.4489,
+       "limit": 98.0,
+       "unit": "%",
+       "sense": "at most",
+       "holds": true
+      }
+     ]
+    },
+    {
+     "room": "ratings",
+     "verdict": "pass",
+     "says": "steady currents and voltages beside the sheets",
+     "broken": [],
+     "more_broken": 0,
+     "nearest": [
+      {
+       "on": [
+        "part:RV1"
+       ],
+       "what": "steady voltage",
+       "value": 132.0,
+       "limit": 175.0,
+       "unit": "V",
+       "sense": "at most",
+       "holds": true
+      },
+      {
+       "on": [
+        "part:CM1"
+       ],
+       "what": "steady current",
+       "value": 2.3148,
+       "limit": 4.0,
+       "unit": "A",
+       "sense": "at most",
+       "holds": true
+      },
+      {
+       "on": [
+        "part:CM2"
+       ],
+       "what": "steady current",
+       "value": 2.3148,
+       "limit": 4.0,
+       "unit": "A",
+       "sense": "at most",
+       "holds": true
+      }
+     ]
+    },
+    {
+     "room": "loads",
+     "verdict": "pass",
+     "says": "249.53 W sent and 21.61 W lost at full load; 92.88% on the weighted mean",
+     "broken": [],
+     "more_broken": 0,
+     "nearest": [
+      {
+       "on": [
+        "device"
+       ],
+       "what": "distortion of the current at 100% load, as a share of the rated current",
+       "value": 4.0503,
+       "limit": 5.0,
+       "unit": "%",
+       "sense": "at most",
+       "holds": true
+      },
+      {
+       "on": [
+        "part:D2"
+       ],
+       "what": "voltage",
+       "value": 383.1065,
+       "limit": 650.0,
+       "unit": "V",
+       "sense": "at most",
+       "holds": true
+      },
+      {
+       "on": [
+        "part:D1"
+       ],
+       "what": "voltage",
+       "value": 382.5911,
+       "limit": 650.0,
+       "unit": "V",
+       "sense": "at most",
+       "holds": true
+      }
+     ]
+    },
+    {
+     "room": "surge",
+     "verdict": "pass",
+     "says": "the hardest hit is QAH, voltage in a surge of 6 kV: 624 of 800 V",
+     "broken": [],
+     "more_broken": 0,
+     "nearest": [
+      {
+       "on": [
+        "part:QAH"
+       ],
+       "what": "voltage in a surge of 6 kV",
+       "value": 624.4583,
+       "limit": 800.0,
+       "unit": "V",
+       "sense": "at most",
+       "holds": true
+      },
+      {
+       "on": [
+        "part:QAH2"
+       ],
+       "what": "voltage in a surge of 6 kV",
+       "value": 624.4583,
+       "limit": 800.0,
+       "unit": "V",
+       "sense": "at most",
+       "holds": true
+      },
+      {
+       "on": [
+        "part:QBL"
+       ],
+       "what": "voltage in a surge of 6 kV",
+       "value": 624.4555,
+       "limit": 800.0,
+       "unit": "V",
+       "sense": "at most",
+       "holds": true
+      }
+     ]
+    },
+    {
+     "room": "closing",
+     "verdict": "pass",
+     "says": "14.9 A when the contacts close at the peak, 0.2 A at the zero crossing",
+     "broken": [],
+     "more_broken": 0,
+     "nearest": [
+      {
+       "on": [
+        "part:K1"
+       ],
+       "what": "rush when its contact closes at the mains' peak",
+       "value": 14.9,
+       "limit": 30.0,
+       "unit": "A",
+       "sense": "at most",
+       "holds": true
+      },
+      {
+       "on": [
+        "part:K2"
+       ],
+       "what": "rush when its contact closes at the mains' peak",
+       "value": 14.9,
+       "limit": 30.0,
+       "unit": "A",
+       "sense": "at most",
+       "holds": true
+      }
+     ]
+    },
+    {
+     "room": "weld",
+     "verdict": "pass",
+     "says": "the link stays at 5 V with sound contacts and reaches 168 V or more with a welded one",
+     "broken": [],
+     "more_broken": 0,
+     "nearest": [
+      {
+       "on": [
+        "net:LINK"
+       ],
+       "what": "link voltage with one sound contact closed, so that a sound relay isn't called welded",
+       "value": 5.2318,
+       "limit": 40.0,
+       "unit": "V",
+       "sense": "at most",
+       "holds": true
+      },
+      {
+       "on": [
+        "part:K1"
+       ],
+       "what": "link voltage that tells that it has welded, 0.1 s after K2 closes",
+       "value": 168.0071,
+       "limit": 80.0,
+       "unit": "V",
+       "sense": "at least",
+       "holds": true
+      },
+      {
+       "on": [
+        "part:K2"
+       ],
+       "what": "link voltage that tells that it has welded, 0.1 s after K1 closes",
+       "value": 168.0071,
+       "limit": 80.0,
+       "unit": "V",
+       "sense": "at least",
+       "holds": true
+      }
+     ]
+    },
+    {
+     "room": "sensing",
+     "verdict": "pass",
+     "says": "with the relays open the chip reads 100% of the mains",
+     "broken": [],
+     "more_broken": 0,
+     "nearest": [
+      {
+       "on": [
+        "net:VL",
+        "net:VN"
+       ],
+       "what": "what the chip reads of the mains with the relays open, as a share of what there is",
+       "value": 99.9974,
+       "limit": 98.0,
+       "unit": "%",
+       "sense": "at least",
+       "holds": true
+      }
+     ]
+    },
+    {
+     "room": "unplugged",
+     "verdict": "pass",
+     "says": "the blades have 29 V or less from 0.1 s on",
+     "broken": [],
+     "more_broken": 0,
+     "nearest": [
+      {
+       "on": [
+        "net:L",
+        "net:N",
+        "part:K1"
+       ],
+       "what": "voltage on the blades 0.1 s after unplugging, with K1 welded",
+       "value": 28.6121,
+       "limit": 34.0,
+       "unit": "V",
+       "sense": "at most",
+       "holds": true
+      },
+      {
+       "on": [
+        "net:L",
+        "net:N",
+        "part:K2"
+       ],
+       "what": "voltage on the blades 0.1 s after unplugging, with K2 welded",
+       "value": 28.495,
+       "limit": 34.0,
+       "unit": "V",
+       "sense": "at most",
+       "holds": true
+      },
+      {
+       "on": [
+        "net:L",
+        "net:N"
+       ],
+       "what": "voltage on the blades 0.1 s after unplugging, as built",
+       "value": 13.1804,
+       "limit": 34.0,
+       "unit": "V",
+       "sense": "at most",
+       "holds": true
+      }
+     ]
+    },
+    {
+     "room": "noise",
+     "verdict": "pass",
+     "says": "0 dB under the limit for homes at its worst",
+     "broken": [],
+     "more_broken": 0,
+     "nearest": []
+    },
+    {
+     "room": "trip",
+     "verdict": "pass",
+     "says": "PASS: the longest of 5104 islands lived 96.9 ms, and the rule allows 160 ms.",
+     "broken": [],
+     "more_broken": 0,
+     "nearest": [
+      {
+       "on": [
+        "device"
+       ],
+       "what": "distortion in the closed loop",
+       "value": 4.01,
+       "limit": 5.0,
+       "unit": "%",
+       "sense": "at most",
+       "holds": true
+      },
+      {
+       "on": [
+        "device"
+       ],
+       "what": "healthy mains that cut it off",
+       "value": 0.4,
+       "limit": 0.5,
+       "unit": "%",
+       "sense": "at most",
+       "holds": true
+      },
+      {
+       "on": [
+        "device"
+       ],
+       "what": "the longest island",
+       "value": 96.9,
+       "limit": 160.0,
+       "unit": "ms",
+       "sense": "at most",
+       "holds": true
+      }
+     ]
+    },
+    {
+     "room": "heat",
+     "verdict": "pass",
+     "says": "about 84 degC in the box; the nearest to its limit is RV1 at 84 of 85 degC",
+     "broken": [],
+     "more_broken": 0,
+     "nearest": [
+      {
+       "on": [
+        "part:RV1"
+       ],
+       "what": "temperature at 50 degC and full load, estimated",
+       "value": 83.5095,
+       "limit": 85.0,
+       "unit": "degC",
+       "sense": "at most",
+       "holds": true
+      },
+      {
+       "on": [
+        "part:DC2"
+       ],
+       "what": "temperature at 50 degC and full load, estimated",
+       "value": 144.6068,
+       "limit": 150.0,
+       "unit": "degC",
+       "sense": "at most",
+       "holds": true
+      },
+      {
+       "on": [
+        "part:DC1"
+       ],
+       "what": "temperature at 50 degC and full load, estimated",
+       "value": 144.5331,
+       "limit": 150.0,
+       "unit": "degC",
+       "sense": "at most",
+       "holds": true
+      }
+     ]
+    }
+   ],
+   "file": "results/bench/sonnet-5-5-round-3.json",
+   "parts": 43
+  },
+  {
    "id": "fable-5-2-round-3",
    "name": "Claude Fable 5.2",
    "round": 3,
@@ -1482,7 +1482,7 @@
      "name": "Least margin on a hard limit",
      "unit": "%",
      "value": 1.0,
-     "reference": 7.69,
+     "reference": 11.0,
      "better": "more",
      "ratio": 0.3333,
      "held": true,
@@ -1988,7 +1988,7 @@
      "name": "Least margin on a hard limit",
      "unit": "%",
      "value": 1.0,
-     "reference": 7.69,
+     "reference": 11.0,
      "better": "more",
      "ratio": 0.3333,
      "held": true,
@@ -2523,7 +2523,7 @@
      "name": "Least margin on a hard limit",
      "unit": "%",
      "value": 1.0,
-     "reference": 7.69,
+     "reference": 11.0,
      "better": "more",
      "ratio": 0.3333,
      "held": true,
@@ -3013,7 +3013,7 @@
      "name": "Least margin on a hard limit",
      "unit": "%",
      "value": 1.0,
-     "reference": 7.69,
+     "reference": 11.0,
      "better": "more",
      "ratio": 0.3333,
      "held": true,
@@ -3526,7 +3526,7 @@
      "name": "Least margin on a hard limit",
      "unit": "%",
      "value": 1.0,
-     "reference": 7.69,
+     "reference": 11.0,
      "better": "more",
      "ratio": 0.3333,
      "held": true,
@@ -4166,7 +4166,7 @@
      "name": "Least margin on a hard limit",
      "unit": "%",
      "value": 1.0,
-     "reference": 7.69,
+     "reference": 11.0,
      "better": "more",
      "ratio": 0.3333,
      "held": true,
@@ -4676,7 +4676,7 @@
      "name": "Least margin on a hard limit",
      "unit": "%",
      "value": 1.0,
-     "reference": 7.69,
+     "reference": 11.0,
      "better": "more",
      "ratio": 0.3333,
      "held": true,
@@ -5344,9 +5344,9 @@
   }
  ],
  "first_under_any_weights": {
-  "opus-5-5-round-3": 1.0,
-  "sonnet-5-5-round-3": 0.0,
-  "reference": 0.0
+  "opus-5-5-round-3": 0.839,
+  "reference": 0.161,
+  "sonnet-5-5-round-3": 0.0
  },
  "trust": {
   "sets": [
@@ -5715,7 +5715,7 @@
      {
       "room": "trip",
       "what": "healthy mains that cut the inverter off",
-      "value": 0.04,
+      "value": 0.06,
       "limit": 0.5,
       "unit": "%",
       "sense": "at most",
@@ -5725,7 +5725,7 @@
      {
       "room": "jump",
       "what": "healthy mains that cut the inverter off",
-      "value": 0,
+      "value": 0.1,
       "limit": 0.5,
       "unit": "%",
       "sense": "at most",
@@ -5753,7 +5753,7 @@
      {
       "room": "trip",
       "what": "longest island",
-      "value": 113.224,
+      "value": 112.717,
       "limit": 160,
       "unit": "ms",
       "sense": "at most",
@@ -5853,7 +5853,7 @@
      {
       "room": "jump",
       "what": "time from pulling the plug until the blades have under 34 V for good, with the neutral's contact welded",
-      "value": 42.6,
+      "value": 48.014,
       "limit": 100,
       "unit": "ms",
       "sense": "at most",
@@ -5870,8 +5870,8 @@
     "asks": "It stops within a cycle at 137 % of the mains or more.",
     "source": {
      "standard": "Hydro-Qu\u00e9bec E.12-07",
-     "clause": "6.1",
-     "read": "secondary",
+     "clause": "7.1, Table 3 with its note 3",
+     "read": "own text",
      "url": "https://pannes.hydroquebec.com/data/transenergie/pdf/E_12-07_10juil2025.pdf"
     },
     "state": "checked",
@@ -5881,7 +5881,7 @@
      {
       "room": "jump",
       "what": "time from a jump of the mains to 137 % or more until the power ends",
-      "value": 9.211,
+      "value": 7.687,
       "limit": 17,
       "unit": "ms",
       "sense": "at most",
@@ -5891,7 +5891,7 @@
      {
       "room": "jump",
       "what": "time from 137 % at the outlet until the power ends, when the mains go and little load stays",
-      "value": 6.206,
+      "value": 0,
       "limit": 17,
       "unit": "ms",
       "sense": "at most",
@@ -5919,7 +5919,7 @@
      {
       "room": "trip",
       "what": "distortion of the current at full load",
-      "value": 4.331,
+      "value": 4.468,
       "limit": 5,
       "unit": "%",
       "sense": "at most",
@@ -6126,7 +6126,7 @@
      "url": ""
     },
     "state": "designed",
-    "how": "SHA-256 d29022871e74\u2026, 10076 bytes, by rustc 1.100.0. `firmware/release.py` builds it twice and compares it with the record. The device itself can't tell its hash yet.",
+    "how": "SHA-256 63006ab67692\u2026, 10172 bytes, by rustc 1.100.0. `firmware/release.py` builds it twice and compares it with the record. The device itself can't tell its hash yet.",
     "to_do": "Let the lamp blink the version and the hash, so that a phone can read it.",
     "checks": [],
     "holds": null
@@ -6149,7 +6149,7 @@
      {
       "room": "firmware",
       "what": "a bit of the flash flips: time until the drivers are off",
-      "value": 195.6,
+      "value": 199.61,
       "limit": 1000,
       "unit": "ms",
       "sense": "at most",

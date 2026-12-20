@@ -30,11 +30,11 @@ python3 bench/scorecard.py results/micro-inverter        writes results/micro-in
 
 It scores nothing itself. It puts three things side by side, each with the run that it's from:
 
-1. **Each design**: its gates, what is missing, and what each figure of merit adds. For the first on the list: 1.024 for loss, 1.000 for margin, 1.179 for heat, 1.010 for price and 1.005 for mass, which multiply to 1.22.
+1. **Each design**: its gates, what is missing, and what each figure of merit adds. For the first on the list: 1.024 for loss, 0.930 for margin, 1.179 for heat, 1.010 for price and 1.005 for mass, which multiply to 1.14.
 2. **The twin itself**: how many planted faults it let through, and which room caught each. This qualifies every pass. Of the newest 28 faults it let 5 through, so the true share can be anywhere from 8 to 36 % (95 %, Wilson). It also refused 4 of 15 sound changes.
 3. **Each requirement** of the class, from [`requirements/`](../requirements/README.md), for Safe, Secure, Connected and Circular.
 
-The weights are a placeholder. Over 20,000 other sets of weights, drawn at random, Claude Opus 5.5's third answer comes first in each one. It has the better figure than the reference on four of five, and the fifth is the same within 0.3 %.
+The weights are a placeholder. Over 20,000 other sets of weights, drawn at random, Claude Opus 5.5's third answer comes first in 84 % and the reference in 16 %. Opus has the better figure on four of five, and the reference has more margin.
 
 | Room | What it asks | How |
 |---|---|---|
@@ -63,14 +63,18 @@ Four models answered the brief, and each could try again twice. The designs and 
 
 | Design | Score | Complete | Rooms that fail | Cost of its answers |
 |---|---|---|---|---|
-| Claude Opus 5.5, third answer | **1.22** | 100 % | none | US$1.08 |
-| Claude Sonnet 5.5, third answer | **1.02** | 100 % | none | US$0.43 |
+| Claude Opus 5.5, third answer | **1.14** | 100 % | none | US$1.08 |
 | PLUGS's reference | 1.00 | 100 % | none | |
+| Claude Sonnet 5.5, third answer | **0.94** | 100 % | none | US$0.43 |
 | Claude Fable 5.2, third answer | 0 | 100 % | closing at the peak 32.4 A of 30, noise 0.6 dB over | US$2.91 |
 | Claude Haiku 5.5, third answer | 0 | 95 % | five rooms | US$0.03 |
 | The inverter before its relays | 0 | 69 % | surge, unplugged, noise, heat, and three that could not be run | |
 
-No first answer passed. Read the order of the models with care: each has one run, and the harness was mended while they answered. Sonnet had 1.31 until the margin under the noise limit counted. Opus gains most on heat, where its ratio is at the cap of 3.
+No first answer passed. Read the order of the models with care: each has one run, and the harness was mended while they answered.
+
+These three were scored again after the control code changed on 20 December. Every hand-in gets the same code, and the new one ends an outage sooner: the reference's longest went from 148 to 73 ms. That gave the reference more margin, so Opus went from 1.22 to 1.14 and Sonnet from 1.02 to 0.94. The designs with a score of 0 weren't run again, for each fails a room that doesn't depend on the code.
+
+Sonnet had 1.31 until the margin under the noise limit counted. Opus gains most on heat, where its ratio is at the cap of 3.
 
 ## What a score doesn't say
 

@@ -9,7 +9,7 @@
  "figures": {
   "heat": 0.01771,
   "loss": 0.0736,
-  "margin": 0.07688,
+  "margin": 0.11004,
   "price": 50.518,
   "mass": 397.28
  },
@@ -20,7 +20,7 @@
   "price": 1.0,
   "mass": 1.0
  },
- "least_margin": "trip, device: the longest island: 147.7 of 160 ms",
+ "least_margin": "loads, device: distortion of the current at 100% load, as a share of the rated current: 4.4498 of 5 %",
  "rooms": [
   {
    "room": "stage",
@@ -322,17 +322,17 @@
   {
    "room": "trip",
    "verdict": "pass",
-   "says": "PASS: the longest of 5104 islands lived 147.7 ms, and the rule allows 160 ms.",
+   "says": "PASS: the longest of 5104 islands lived 73.1 ms, and the rule allows 160 ms.",
    "broken": [],
    "nearest": [
     {
      "on": [
       "device"
      ],
-     "what": "the longest island",
-     "value": 147.7,
-     "limit": 160.0,
-     "unit": "ms",
+     "what": "distortion in the closed loop",
+     "value": 3.75,
+     "limit": 5.0,
+     "unit": "%",
      "sense": "at most",
      "holds": true
     },
@@ -340,10 +340,10 @@
      "on": [
       "device"
      ],
-     "what": "distortion in the closed loop",
-     "value": 3.77,
-     "limit": 5.0,
-     "unit": "%",
+     "what": "the longest island",
+     "value": 73.1,
+     "limit": 160.0,
+     "unit": "ms",
      "sense": "at most",
      "holds": true
     },
