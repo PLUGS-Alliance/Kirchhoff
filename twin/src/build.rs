@@ -170,7 +170,7 @@ fn put(drawn: &mut Drawn, placed: &Placed) -> Result<(), String> {
 }
 
 /// What the router has to join, once the parts are in place.
-fn routing(device: &Device, design: &Design, nets: &Nets, tries: usize) -> Result<Routing, String> {
+fn routing(device: &Device, design: &Design, nets: &Nets, tries: usize, turns: u64) -> Result<Routing, String> {
     let (flat, _) = design.flat()?;
     let mut all = Vec::new();
     let mut n = 0;
@@ -220,7 +220,7 @@ fn routing(device: &Device, design: &Design, nets: &Nets, tries: usize) -> Resul
             quiet.push(Shape { x0: place.x + x0, y0: place.y + y0, x1: place.x + x1, y1: place.y + y1, front: true, back: false });
         }
     }
-    Ok(Routing { width: design.width, height: design.height, nets: all, quiet, tries, turns: 24 })
+    Ok(Routing { width: design.width, height: design.height, nets: all, quiet, tries, turns })
 }
 
 /// Puts the router's copper into the drawing.
@@ -275,7 +275,7 @@ pub struct Try {
 }
 
 /// Places the parts from several seeds at once, and routes the best of them.
-pub fn search(device: &Device, seeds: &Vec<u64>, moves: usize, tries: usize, enough: usize) -> Result<(Drawn, Option<String>), String> {
+pub fn search(device: &Device, seeds: &Vec<u64>, moves: usize, tries: usize, turns: u64, enough: usize) -> Result<(Drawn, Option<String>), String> {
     let drawn = schematic(device)?;
     let known = nets(drawn.design()?)?;
     let mut wide = String::new();
@@ -306,7 +306,7 @@ pub fn search(device: &Device, seeds: &Vec<u64>, moves: usize, tries: usize, eno
                     return found;
                 }
                 let began = Instant::now();
-                match build(&device, mine[k], moves, tries) {
+                match build(&device, mine[k], moves, tries, turns) {
                     Ok((placed, drawn, routed)) => {
                         println!("  seed {}: {} joints open after {} routes, {:.0} mm of nets, {} crossings, {:.0} s, pads {:.1} mm in the way, parts {:.1}", mine[k], routed.left(), routed.tries, placed.length, placed.crossed, began.elapsed().as_secs_f64(), placed.tight, placed.clash);
                         if routed.left() == 0 {
@@ -374,7 +374,7 @@ pub fn cool(device: &Device, drawn: &mut Drawn) -> Result<(usize, usize), String
     let long = |name: &str| device.get(&format!("box.blocks.{}", name), Quantity::Length);
     let (grow, swinging, pitch) = (long("grow")?, long("grow_swinging")?, long("pitch")?);
     let known = nets(drawn.design()?)?;
-    let quiet = routing(device, drawn.design()?, &known, 1)?.quiet;
+    let quiet = routing(device, drawn.design()?, &known, 1, 1)?.quiet;
     let mut tabs = Vec::new();
     for name in device.list("box.blocks.parts")? {
         let Json::Text(name) = name else {
@@ -575,12 +575,12 @@ pub fn judge(design: &Design) -> Option<String> {
 }
 
 /// Places the parts and routes the copper, all from one seed.
-fn build(device: &Device, seed: u64, moves: usize, tries: usize) -> Result<(Placed, Drawn, Routed), String> {
+fn build(device: &Device, seed: u64, moves: usize, tries: usize, turns: u64) -> Result<(Placed, Drawn, Routed), String> {
     let mut drawn = schematic(device)?;
     let known = nets(drawn.design()?)?;
     let placed = place(&placing(device, drawn.design()?, &known, moves)?, seed);
     put(&mut drawn, &placed)?;
-    let routed = route(&routing(device, drawn.design()?, &known, tries)?);
+    let routed = route(&routing(device, drawn.design()?, &known, tries, turns)?);
     Ok((placed, drawn, routed))
 }
 
@@ -590,6 +590,14 @@ fn pieces(routed: &Routed) -> usize {
         count += copper.len();
     }
     count
+}
+
+/// The seed that the device file keeps for its board. `board-search` finds one.
+pub fn seed(device: &Device) -> Result<u64, String> {
+    match device.text("board.seed")?.parse::<u64>() {
+        Ok(seed) => Ok(seed),
+        Err(_) => Err("board.seed is not a whole number".to_string()),
+    }
 }
 
 /// The seeds from one to another.
@@ -603,9 +611,10 @@ pub fn span(first: u64, last: u64) -> Vec<u64> {
     seeds
 }
 
-/// The room.
-pub fn room(device: &Device, out: &str, seeds: &Vec<u64>) -> Result<bool, String> {
-    let (mut drawn, fault) = search(device, seeds, 1_500_000, 4000, 3)?;
+/// The room. A board that can be routed takes a few hundred routes. One that can't takes all the tries and turns it's given,
+/// so a search over many seeds gives each of them few.
+pub fn room(device: &Device, out: &str, seeds: &Vec<u64>, tries: usize, turns: u64, enough: usize) -> Result<bool, String> {
+    let (mut drawn, fault) = search(device, seeds, 1_500_000, tries, turns, enough)?;
     super::trip::save(out, "board-routed.jsonl", &drawn.log)?;
     if let Some(fault) = fault {
         super::trip::save(out, "board.svg", &drawing::view::draw(drawn.design()?, ""))?;
