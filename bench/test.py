@@ -84,6 +84,6 @@ def a_planted_number_keeps_its_source():
 
 
 if __name__ == '__main__':
-    for test in (units, the_reference_is_whole, last_night_lacks_its_relays, names_dont_matter, a_fuse_in_each_line, the_control_board_holds, a_planted_number_keeps_its_source):
+    for test in (units, the_reference_is_whole, last_night_lacks_its_relays, names_dont_matter, a_fuse_in_each_line, the_control_board_holds, a_planted_number_keeps_its_source, two_switches_may_share_a_place):
         test()
         print('ok  ', test.__name__.replace('_', ' '))
