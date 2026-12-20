@@ -231,6 +231,8 @@ pub struct Outcome {
     pub distortion: f64,
     pub sent: f64,
     pub power_factor: f64,
+    /// The current into the house, root mean square.
+    pub amps: f64,
     /// The mean of the current over those cycles, in amperes.
     pub direct: f64,
     /// The highest voltage at the outlet and on the link after the event, and the last time at which the outlet had more than
@@ -867,7 +869,7 @@ pub fn run_with(plan: &Plan, set: &Settings, case: &Case, trace: bool, steps: us
     let mut time = 0.0;
     let mut result = Outcome {
         tripped: None, last_power: 0.0, began: None, opened: None, closings: Vec::new(), flaw: Flaw::Nothing, link_alone: 0.0,
-        distortion: 0.0, sent: 0.0, power_factor: 0.0, direct: 0.0, peak: 0.0, link_peak: 0.0, last_volts: 0.0, first_high: None, last_high: 0.0, high_for: vec![0.0; plan.surges.len()], first_swell: None, swell: 0.0, taken: 0.0,
+        distortion: 0.0, sent: 0.0, power_factor: 0.0, amps: 0.0, direct: 0.0, peak: 0.0, link_peak: 0.0, last_volts: 0.0, first_high: None, last_high: 0.0, high_for: vec![0.0; plan.surges.len()], first_swell: None, swell: 0.0, taken: 0.0,
         possible: 0.0, panel_low: plan.panel_open, powers: Vec::new(), trace: Vec::new(), orders: Vec::new(), chip: UNSEEN, notes: Vec::new(),
     };
     // The current over the last whole cycles before the event, for its harmonics.
@@ -1110,6 +1112,7 @@ pub fn run_with(plan: &Plan, set: &Settings, case: &Case, trace: bool, steps: us
         result.distortion = if all > first { (all - first).sqrt() / rated } else { 0.0 };
         result.sent = work / n;
         result.power_factor = work / n / (all * volt_squares / n).sqrt();
+        result.amps = all.sqrt();
         result.direct = sum / n;
     }
     if periods > 0 {

@@ -370,7 +370,8 @@ pub fn sun(device: &Device, out: &str, size: usize, whole: bool, firmware: &str)
     all.push(most(&["device"], "greatest rise of the power in one second after a start, as a part of the rated one", jump, step, "%"));
     if whole {
         all.push(least(&["device"], "time from the first power to 95 % of the rated power", quick, 0.9 * long, "s"));
-        all.push(least(&["device"], "power at the end of the ramp, as a part of the rated one", full, 97.0, "%"));
+        all.push(most(&["net:PV"], "voltage of the open panel on the coldest day", device.si("panel.open_voltage", Quantity::Voltage)? * device.si("panel.cold", Quantity::Share)?, device.si("rules.panel_most", Quantity::Voltage)?, "V"));
+    all.push(least(&["device"], "power at the end of the ramp, as a part of the rated one", full, 97.0, "%"));
     }
     figures.push(format!("    \"ramp\": {{\"greatest_rise_in_a_second_percent\": {}, \"seconds_to_95_percent\": {}, \"power_at_the_end_percent\": {}}}", round(jump, 2), if whole { round(quick, 0) } else { String::from("null") }, round(full, 1)));
     let says = format!("the tracker takes {} % of the panel's best on the mean of five lights, and after a start the power rises by {} % a second at most", round(total, 1), round(jump, 1));
@@ -443,7 +444,7 @@ pub fn wave(device: &Device, out: &str, size: usize, firmware: &str) -> Result<b
     let mut dice = Dice::new(51);
     let mut all: Vec<Finding> = Vec::new();
     let mut rows = Vec::new();
-    let (mut bent, mut flows) = (0.0, 0.0);
+    let (mut bent, mut flows, mut least_factor) = (0.0, 0.0, 1.0);
     for power in [0.25, 0.5, 0.75, 1.0] {
         let mut cases = Vec::new();
         for _ in 0..size {
@@ -466,6 +467,10 @@ pub fn wave(device: &Device, out: &str, size: usize, firmware: &str) -> Result<b
         }
         bent = larger(bent, most_bent);
         flows = larger(flows, most_flows);
+        // Below half power the noise of a small current counts for more, and no rule asks for it.
+        if power >= 0.5 && factor < least_factor {
+            least_factor = factor;
+        }
         all.push(most(&["net:LF"], &format!("distortion of the current at {} % of full load, against the rated current", round(power * 100.0, 0)), most_bent * 100.0, plan.rules.distortion * 100.0, "%"));
         rows.push(format!(
             "      {{\"load_percent\": {}, \"distortion_percent\": {{\"mean\": {}, \"most\": {}}}, \"direct_mA\": {{\"mean\": {}, \"most\": {}}}, \"least_power_factor\": {}}}",
@@ -474,6 +479,41 @@ pub fn wave(device: &Device, out: &str, size: usize, firmware: &str) -> Result<b
     }
     all.push(most(&["net:LF"], "direct current in the output, as a part of the rated current", flows / rated * 100.0, direct, "%"));
     all.push(most(&["net:LF"], "direct current in the output, against the figure of the United Kingdom", flows * 1000.0, smooth * 1000.0, "mA"));
+    all.push(least(&["net:LF"], "power factor from half power up", least_factor, device.si("rules.power_factor", Quantity::Share)?, ""));
+    // What it declares: the most power and the most current, at any voltage of the mains that counts as good. And then the same with a
+    // program gone wrong: it asks for all that the power stage can give, has forgotten the limits, and the sun is stronger than the test's.
+    let declared = device.si("rating.most_current", Quantity::Current)?;
+    let bright = device.si("rules.bright", Quantity::Share)?;
+    let mut wild = set;
+    wild.drive = 4000000000;
+    wild.most_current = 1000000;
+    wild.lean = 0;
+    wild.drift = 0;
+    wild.hunt.gain = 0;
+    let (mut powers, mut amps, mut wild_amps) = (0.0, 0.0, 0.0);
+    for (which, setting) in [(0, &set), (1, &wild)] {
+        let mut cases = Vec::new();
+        for k in 0..size {
+            let mut case = any_run(&plan, &mut dice, Event::None, 3.0, 1.0);
+            case.volts = plan.volts * (0.89 + 0.2 * k as f64 / size as f64);
+            case.weak = 1.0;
+            case.cycles = 60.0;
+            case.sun = if k % 2 == 0 { bright } else { 1.0 };
+            cases.push(case);
+        }
+        for one in each(&plan, setting, &cases) {
+            if which == 0 {
+                powers = larger(powers, one.sent);
+                amps = larger(amps, one.amps);
+            } else {
+                wild_amps = larger(wild_amps, one.amps);
+            }
+        }
+    }
+    all.push(most(&["net:LF"], "power at full sun, as a part of the rated one", powers / plan.watts * 100.0, device.si("rules.over", Quantity::Share)? * 100.0, "%"));
+    all.push(most(&["net:LF"], "current into the house, against the declared one", amps, declared, "A"));
+    all.push(most(&["net:LF"], "current into the house from a program that has forgotten its limits, against the declared one", wild_amps, declared, "A"));
+    rows.push(format!("      {{\"most_power_W\": {}, \"most_amps\": {}, \"most_amps_with_a_wild_program\": {}}}", round(powers, 1), round(amps, 2), round(wild_amps, 2)));
     let says = format!("the current has {} % of distortion and {} mA of direct current at most, over {} builds", round(bent * 100.0, 2), round(flows * 1000.0, 1), 4 * size);
     report(out, "wave", &says, &all, &format!("    \"loads\": [\n{}\n    ]", rows.join(",\n")))
 }

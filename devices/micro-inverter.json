@@ -49,6 +49,7 @@
   },
   "rating": {
     "power": ["250 W", "K", "design"],
+    "most_current": ["3 A", "E", "design, the most that it ever sends into the house, also with a program that has forgotten its limits"],
     "voltage": ["120 V", "K", "dgtir, App D.1"],
     "frequency": ["60 Hz", "K", "dgtir, App D.1"]
   },
@@ -81,6 +82,10 @@
     "ramp_step": ["20 %", "E", "ieee-1547, cl 4.10.3, read second-hand: the most that the power may rise by in one second, as a part of the rated one"],
     "touch_voltage": ["34 V", "E", "typical, what a person may touch at the blades of a plug"],
     "touch_time": ["100 ms", "E", "typical, from when the plug comes out"],
+    "over": ["100 %", "E", "design, the most that any build may send, against the rated power"],
+    "panel_most": ["64 V", "E", "typical, UL 3700 1.3, read second-hand: the most that an open panel may give"],
+    "bright": ["125 %", "E", "typical, sun at the edge of a cloud, against the light that the panel is rated at"],
+    "power_factor": ["98 %", "E", "design, the rules ask for 1.0 and name no tolerance that we read"],
     "direct": ["0.5 %", "E", "ieee-1547, read second-hand: the direct current in the output as a part of the rated current"],
     "direct_smooth": ["5 mA", "E", "typical, a figure of the United Kingdom for smooth direct current"],
     "tracked": ["99 %", "E", "design, the share of the panel's best that the tracker has to take in steady light. No rule sets one"],
@@ -108,6 +113,7 @@
   "panel": {
     "open_voltage": ["38.6 V", "K", "phono"],
     "short_current": ["9.2 A", "K", "phono"],
+    "cold": ["118 %", "E", "typical, the open voltage at -40 °C against that at 25 °C, for a silicon panel"],
     "best_voltage": ["31.81 V", "K", "phono"],
     "best_current": ["8.96 A", "K", "phono"],
     "store": ["8.8 mF", "K", "design, four of 2200 uF"]
@@ -158,7 +164,7 @@
     "ask_rest": ["20 half-cycles", "E", "design, the least time between two questions"],
     "grows": ["16 us", "E", "design, so much longer three cycles in a row have to get during the question. The grid at 3 Hz a second makes them 7 us longer, and a motor on its own makes them 30 us or more"],
     "most_current": ["3.4 A", "E", "design"],
-    "trim": ["102 %", "E", "design, the current asked for over the rated one, for a part of what the bridge and the filter lose"],
+    "trim": ["97.5 %", "E", "design, the current asked for against the rated one, so that no build sends more than its rating at full sun"],
     "low_frequency": ["59 Hz", "K", "design, at the rule's limit"],
     "high_frequency": ["61 Hz", "K", "design, at the rule's limit"],
     "least_voltage": ["51 %", "E", "design, inside the rule's limit by the error of the reading"],
