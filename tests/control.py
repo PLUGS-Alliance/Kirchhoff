@@ -11,7 +11,7 @@ refuses it. The sound changes have to pass both. The exit code is 0 only if noth
 import json, pathlib, re, shutil, subprocess, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-ROOMS = ['relay-quick', 'jump-quick', 'sun-quick', 'wave-quick', 'trip-quick']
+ROOMS = ['relay-quick', 'jump-quick', 'sun-quick', 'wave-quick', 'house-quick', 'trip-quick']
 
 FAULTS = [
     ('the contacts stay closed after a trip', [
@@ -35,6 +35,9 @@ FAULTS = [
     ('a tracker that runs away from the best point', [('track.rt', 'if grew < self.drift {', 'if self.drift < grew {')]),
     ('a tracker that does not fold back when the sun goes', [('track.rt', 'if set.gain == 0 || low <= volts {', 'if set.gain == 0 || low <= volts || true {')]),
     ('a tracker that goes over its ceiling', [('track.rt', 'self.forget(set);\n            return ceiling;', 'self.forget(set);\n            return share;')]),
+    ('the two sides of the current driven apart', [
+        ('wave.rt', 'let next = if down < up { now.saturating_add(step) } else { now.saturating_sub(step) };', 'let next = if down < up { now.saturating_sub(step) } else { now.saturating_add(step) };')]),
+    ('the current does not fall with the voltage', [('wave.rt', 'if cut > 0 && most < self.peak {', 'if cut > 0 && most < self.peak && false {')]),
     ('the resting points of the two pins taken as equal', [('wave.rt', 'apart.saturating_sub(self.apart / 256)', 'apart')]),
 ]
 
