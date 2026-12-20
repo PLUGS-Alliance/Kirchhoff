@@ -78,7 +78,11 @@ impl Deck {
     }
 
     fn henries(&mut self, part: &str, name: &str, a: &str, b: &str, value: f64) {
-        self.line(format!("L{} {} {} {} IC=0", name, a, b, value));
+        self.henries_from(part, name, a, b, value, 0.0);
+    }
+
+    fn henries_from(&mut self, part: &str, name: &str, a: &str, b: &str, value: f64, start: f64) {
+        self.line(format!("L{} {} {} {} IC={}", name, a, b, value, start));
         self.branch(part, a, b, Law::Henries(value), low(&format!("l{}#branch", name)), 1.0);
     }
 
@@ -142,8 +146,9 @@ pub struct Drive<'a> {
     pub seventh: f64,
     pub weak: f64,
     pub build: Build,
-    /// A house load in ohms, henries and farads, and when the switch upstream opens, in the deck's time.
-    pub house: Option<(f64, f64, f64, f64)>,
+    /// A house load in ohms, henries and farads, when the switch upstream opens, in the deck's time, and the current in
+    /// the henries at the start.
+    pub house: Option<(f64, f64, f64, f64, f64)>,
     /// What of the panel's current the sun gives.
     pub sun: f64,
     pub step: f64,
@@ -356,12 +361,12 @@ pub fn deck(device: &Device, plan: &Plan, drive: &Drive, title: &str) -> Result<
                 deck.volts("zero", "zero2", on("N"), "0", "0");
                 deck.branch("mains", "0", "mains", Law::Free, String::from("vmains#branch"), 1.0);
                 match drive.house {
-                    Some((ohms, henries, farads, opens)) => {
+                    Some((ohms, henries, farads, opens, start)) => {
                         deck.line(format!("Vopen open 0 PWL(0 1 {} 1 {} 0)", opens, opens + 1.0e-7));
                         deck.switch("mains", "open", "mains_l", on("L"), "open", 0.0001);
                         deck.ohms("house", "house", on("L"), on("N"), ohms);
                         deck.ohms("house", "housel", on("L"), "house_l", 0.001);
-                        deck.henries("house", "house", "house_l", on("N"), henries);
+                        deck.henries_from("house", "house", "house_l", on("N"), henries, start);
                         deck.farads("house", "house", on("L"), on("N"), farads, 0.0);
                     }
                     None => {
@@ -529,9 +534,15 @@ pub fn runs(device: &Device, out: &str, short: bool) -> Result<Vec<Run>, String>
     let to = last + 0.03;
     let angle = case.phase + from * case.hertz;
     let (ohms, henries, farads) = house(&plan, &case);
+    let mut start = 0.0;
+    for row in &done.trace {
+        if row[0] <= from {
+            start = row[4];
+        }
+    }
     let drive = Drive {
         orders: &done.orders, from, to, whole: false, volts: case.volts, hertz: case.hertz, angle: angle - (angle as i64) as f64,
-        fifth: case.fifth, seventh: case.seventh, weak: case.weak, build: case.build, house: Some((ohms, henries, farads, opens - from)), sun: 1.0,
+        fifth: case.fifth, seventh: case.seventh, weak: case.weak, build: case.build, house: Some((ohms, henries, farads, opens - from, start)), sun: 1.0,
         step: 2.0e-6, record: 0.0,
     };
     let mut rows = Vec::new();

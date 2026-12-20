@@ -141,8 +141,9 @@ pub struct Outcome {
     /// The highest voltage at the outlet and on the link after the event.
     pub peak: f64,
     pub link_peak: f64,
-    /// The trace, if it was asked for: time, outlet volts, current, frequency as the guard sees it.
-    pub trace: Vec<[f64; 4]>,
+    /// The trace, if it was asked for: time, outlet volts, current, frequency as the guard sees it, and the current in
+    /// the house's coil.
+    pub trace: Vec<[f64; 5]>,
     /// What the control code ordered in each period of the switches, if a trace was asked for.
     pub orders: Vec<Order>,
 }
@@ -386,7 +387,7 @@ pub fn run_with(plan: &Plan, set: &Settings, case: &Case, trace: bool, steps: us
         if trace {
             kept += 1;
             if kept % 10 == 0 {
-                result.trace.push([time, volts, sent_current, controller.hertz()]);
+                result.trace.push([time, volts, sent_current, controller.hertz(), coil]);
             }
         }
         if let Some(at) = result.tripped {
