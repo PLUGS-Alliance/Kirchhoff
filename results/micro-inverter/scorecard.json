@@ -398,7 +398,7 @@
     {
      "room": "trip",
      "verdict": "pass",
-     "says": "PASS: the longest of 5104 islands lived 96.1 ms, and the rule allows 160 ms.",
+     "says": "PASS: the longest of 5104 islands lived 63.1 ms, and the rule allows 160 ms.",
      "broken": [],
      "more_broken": 0,
      "nearest": [
@@ -407,7 +407,7 @@
         "device"
        ],
        "what": "distortion in the closed loop",
-       "value": 4.38,
+       "value": 3.87,
        "limit": 5.0,
        "unit": "%",
        "sense": "at most",
@@ -417,10 +417,10 @@
        "on": [
         "device"
        ],
-       "what": "the longest island",
-       "value": 96.1,
-       "limit": 160.0,
-       "unit": "ms",
+       "what": "healthy mains that cut it off",
+       "value": 0.2,
+       "limit": 0.5,
+       "unit": "%",
        "sense": "at most",
        "holds": true
       },
@@ -428,10 +428,10 @@
        "on": [
         "device"
        ],
-       "what": "healthy mains that cut it off",
-       "value": 0.0,
-       "limit": 0.5,
-       "unit": "%",
+       "what": "the longest island",
+       "value": 63.1,
+       "limit": 160.0,
+       "unit": "ms",
        "sense": "at most",
        "holds": true
       }
@@ -881,7 +881,7 @@
     {
      "room": "trip",
      "verdict": "pass",
-     "says": "PASS: the longest of 5104 islands lived 73.1 ms, and the rule allows 160 ms.",
+     "says": "PASS: the longest of 5104 islands lived 84.7 ms, and the rule allows 160 ms.",
      "broken": [],
      "more_broken": 0,
      "nearest": [
@@ -890,7 +890,7 @@
         "device"
        ],
        "what": "distortion in the closed loop",
-       "value": 3.75,
+       "value": 3.81,
        "limit": 5.0,
        "unit": "%",
        "sense": "at most",
@@ -901,7 +901,7 @@
         "device"
        ],
        "what": "the longest island",
-       "value": 73.1,
+       "value": 84.7,
        "limit": 160.0,
        "unit": "ms",
        "sense": "at most",
@@ -1364,7 +1364,7 @@
     {
      "room": "trip",
      "verdict": "pass",
-     "says": "PASS: the longest of 5104 islands lived 96.9 ms, and the rule allows 160 ms.",
+     "says": "PASS: the longest of 5104 islands lived 89 ms, and the rule allows 160 ms.",
      "broken": [],
      "more_broken": 0,
      "nearest": [
@@ -1373,7 +1373,7 @@
         "device"
        ],
        "what": "distortion in the closed loop",
-       "value": 4.01,
+       "value": 4.1,
        "limit": 5.0,
        "unit": "%",
        "sense": "at most",
@@ -1383,10 +1383,10 @@
        "on": [
         "device"
        ],
-       "what": "healthy mains that cut it off",
-       "value": 0.4,
-       "limit": 0.5,
-       "unit": "%",
+       "what": "the longest island",
+       "value": 89.0,
+       "limit": 160.0,
+       "unit": "ms",
        "sense": "at most",
        "holds": true
       },
@@ -1394,10 +1394,10 @@
        "on": [
         "device"
        ],
-       "what": "the longest island",
-       "value": 96.9,
-       "limit": 160.0,
-       "unit": "ms",
+       "what": "healthy mains that cut it off",
+       "value": 0.2,
+       "limit": 0.5,
+       "unit": "%",
        "sense": "at most",
        "holds": true
       }
@@ -5569,31 +5569,35 @@
   "parts": {
    "safe": {
     "asked": 18,
-    "checked": 9,
-    "broken": 1,
+    "checked": 13,
+    "broken": 0,
     "designed": 3,
-    "open": 5
+    "outside": 2,
+    "open": 0
    },
    "secure": {
     "asked": 13,
-    "checked": 1,
+    "checked": 4,
     "broken": 0,
-    "designed": 3,
-    "open": 9
+    "designed": 6,
+    "outside": 2,
+    "open": 1
    },
    "connected": {
-    "asked": 5,
-    "checked": 1,
+    "asked": 4,
+    "checked": 2,
     "broken": 0,
     "designed": 0,
-    "open": 4
+    "outside": 2,
+    "open": 0
    },
    "circular": {
     "asked": 15,
-    "checked": 0,
+    "checked": 1,
     "broken": 0,
-    "designed": 8,
-    "open": 7
+    "designed": 10,
+    "outside": 4,
+    "open": 0
    }
   },
   "rows": [
@@ -5615,7 +5619,7 @@
      {
       "room": "sun",
       "what": "greatest rise of the power in one second after a start, as a part of the rated one",
-      "value": 2.584,
+      "value": 1.872,
       "limit": 20,
       "unit": "%",
       "sense": "at most",
@@ -5625,7 +5629,7 @@
      {
       "room": "sun",
       "what": "time from the first power to 95 % of the rated power",
-      "value": 273.833,
+      "value": 286.533,
       "limit": 270,
       "unit": "s",
       "sense": "at least",
@@ -5646,11 +5650,32 @@
      "read": "proposal",
      "url": ""
     },
-    "state": "open",
-    "how": "Nothing judges this. At the end of the ramp the twin sends 103.8 % of 250 W, and nothing in the design says what the most is.",
-    "to_do": "Declare the greatest current, hold the program under it, and let a room judge both that and a program that asks for too much.",
-    "checks": [],
-    "holds": null
+    "state": "checked",
+    "how": "It declares 250 W and 3 A. No build sends more than its rating at full sun. A program that has forgotten its limits, in sun a quarter stronger than the test's, still stays under the declared current, for the panel has no more to give.",
+    "to_do": "",
+    "checks": [
+     {
+      "room": "wave",
+      "what": "power at full sun, as a part of the rated one",
+      "value": 99.701,
+      "limit": 100,
+      "unit": "%",
+      "sense": "at most",
+      "holds": true,
+      "verdict": "pass"
+     },
+     {
+      "room": "wave",
+      "what": "current into the house from a program that has forgotten its limits, against the declared one",
+      "value": 2.825,
+      "limit": 3,
+      "unit": "A",
+      "sense": "at most",
+      "holds": true,
+      "verdict": "pass"
+     }
+    ],
+    "holds": true
    },
    {
     "part": "safe",
@@ -5715,7 +5740,7 @@
      {
       "room": "trip",
       "what": "healthy mains that cut the inverter off",
-      "value": 0.06,
+      "value": 0.28,
       "limit": 0.5,
       "unit": "%",
       "sense": "at most",
@@ -5753,7 +5778,7 @@
      {
       "room": "trip",
       "what": "longest island",
-      "value": 112.717,
+      "value": 73.687,
       "limit": 160,
       "unit": "ms",
       "sense": "at most",
@@ -5763,25 +5788,25 @@
      {
       "room": "house",
       "what": "longest island with two inverters",
-      "value": 64.365,
+      "value": 58.979,
       "limit": 160,
       "unit": "ms",
       "sense": "at most",
       "holds": true,
-      "verdict": "fail"
+      "verdict": "pass"
      },
      {
       "room": "house",
       "what": "longest island with a motor in the house",
-      "value": 412.664,
+      "value": 93.388,
       "limit": 160,
       "unit": "ms",
       "sense": "at most",
-      "holds": false,
-      "verdict": "fail"
+      "holds": true,
+      "verdict": "pass"
      }
     ],
-    "holds": false
+    "holds": true
    },
    {
     "part": "safe",
@@ -5853,7 +5878,7 @@
      {
       "room": "jump",
       "what": "time from pulling the plug until the blades have under 34 V for good, with the neutral's contact welded",
-      "value": 48.014,
+      "value": 45.53,
       "limit": 100,
       "unit": "ms",
       "sense": "at most",
@@ -5919,7 +5944,7 @@
      {
       "room": "trip",
       "what": "distortion of the current at full load",
-      "value": 4.468,
+      "value": 4.029,
       "limit": 5,
       "unit": "%",
       "sense": "at most",
@@ -5929,7 +5954,7 @@
      {
       "room": "wave",
       "what": "direct current in the output, as a part of the rated current",
-      "value": 0.039,
+      "value": 0.03,
       "limit": 0.5,
       "unit": "%",
       "sense": "at most",
@@ -5950,11 +5975,22 @@
      "read": "secondary",
      "url": ""
     },
-    "state": "designed",
-    "how": "The current follows the shape of the mains. The rig works the power factor out, and no room judges it.",
-    "to_do": "One line in the room `wave`.",
-    "checks": [],
-    "holds": null
+    "state": "checked",
+    "how": "The current follows the shape of the mains.",
+    "to_do": "",
+    "checks": [
+     {
+      "room": "wave",
+      "what": "power factor from half power up",
+      "value": 0.996,
+      "limit": 0.98,
+      "unit": "",
+      "sense": "at least",
+      "holds": true,
+      "verdict": "pass"
+     }
+    ],
+    "holds": true
    },
    {
     "part": "safe",
@@ -5967,11 +6003,22 @@
      "read": "secondary",
      "url": ""
     },
-    "state": "designed",
-    "how": "The panel in the device file gives 38.6 V when open.",
-    "to_do": "A rule that refuses a panel of more.",
-    "checks": [],
-    "holds": null
+    "state": "checked",
+    "how": "On the coldest day.",
+    "to_do": "",
+    "checks": [
+     {
+      "room": "sun",
+      "what": "voltage of the open panel on the coldest day",
+      "value": 45.548,
+      "limit": 64,
+      "unit": "V",
+      "sense": "at most",
+      "holds": true,
+      "verdict": "pass"
+     }
+    ],
+    "holds": true
    },
    {
     "part": "safe",
@@ -5991,7 +6038,7 @@
      {
       "room": "wave",
       "what": "direct current in the output, against the figure of the United Kingdom",
-      "value": 0.804,
+      "value": 0.617,
       "limit": 5,
       "unit": "mA",
       "sense": "at most",
@@ -6012,9 +6059,9 @@
      "read": "not read",
      "url": ""
     },
-    "state": "open",
-    "how": "Nobody here has read it, and no laboratory has seen the design. We can never say \"certified\" of a paper device.",
-    "to_do": "Buy the standard and make a room of each figure in it. Then a laboratory.",
+    "state": "outside",
+    "how": "Only a laboratory can give this, for a real unit. Nobody here has read the standard, so we don't say \"designed to\" either. What we can say is which of its kinds of test a room copies: single faults in the power parts, surges, a welded relay, heat and the grid functions.",
+    "to_do": "Buy the standard, check the rooms against it, build a unit, and take it to a laboratory.",
     "checks": [],
     "holds": null
    },
@@ -6029,9 +6076,9 @@
      "read": "not read",
      "url": ""
     },
-    "state": "open",
-    "how": "Not tested. The version is named by its hash, which is what such a certificate needs.",
-    "to_do": "The same: read it, then a laboratory.",
+    "state": "outside",
+    "how": "Only a laboratory can give this, for a real unit with exactly this program. The program is fixed by its hash, and the unit is locked to it. The rooms test the limits of BC Hydro's guide, the fast stop, the island and the slow return, and they aren't the standard's own procedure, which we haven't read.",
+    "to_do": "The same: read it, build it, then a laboratory.",
     "checks": [],
     "holds": null
    },
@@ -6074,9 +6121,9 @@
      "read": "proposal",
      "url": ""
     },
-    "state": "open",
-    "how": "The box is metal, and the plug has no earth pin. One broken wire inside could put mains on the box.",
-    "to_do": "An earth pin and a bond, or double insulation throughout. Then the noise room again.",
+    "state": "designed",
+    "how": "The cord has an earth pin, and the earth goes to a stud on the metal box. If a wire inside comes off and touches the box, 277 A flow, and a 15 A breaker opens at once from 150 A. The noise room already had the box at earth. No part opens without a key.",
+    "to_do": "Measure the bond and the insulation on a real unit.",
     "checks": [],
     "holds": null
    },
@@ -6091,9 +6138,9 @@
      "read": "proposal",
      "url": ""
     },
-    "state": "open",
-    "how": "The device file has the figures and their sources. No label or data sheet is made from them.",
-    "to_do": "Make the declaration from the device file, so that it can't go out of step.",
+    "state": "designed",
+    "how": "`papers/declaration.md` and the label are made from the device file: the ratings, each limit, and the source of each. A check refuses papers that are out of step.",
+    "to_do": "",
     "checks": [],
     "holds": null
    },
@@ -6126,8 +6173,8 @@
      "url": ""
     },
     "state": "designed",
-    "how": "SHA-256 63006ab67692\u2026, 10172 bytes, by rustc 1.100.0. `firmware/release.py` builds it twice and compares it with the record. The device itself can't tell its hash yet.",
-    "to_do": "Let the lamp blink the version and the hash, so that a phone can read it.",
+    "how": "SHA-256 678cec1ed3c3\u2026, 11444 bytes, by rustc 1.100.0. `firmware/release.py` builds it twice and compares it with the record. The label has the first 16 digits. A locked chip can't be read, so a unit in the hand shows its hash only by its label.",
+    "to_do": "",
     "checks": [],
     "holds": null
    },
@@ -6149,7 +6196,7 @@
      {
       "room": "firmware",
       "what": "a bit of the flash flips: time until the drivers are off",
-      "value": 199.61,
+      "value": 259.74,
       "limit": 1000,
       "unit": "ms",
       "sense": "at most",
@@ -6170,11 +6217,22 @@
      "read": "own text",
      "url": "https://www.etsi.org/deliver/etsi_en/303600_303699/303645/03.01.03_60/en_303645v030103p.pdf"
     },
-    "state": "open",
-    "how": "Reset goes straight into the program. EN 303 645 covers things on a network, and this one has no link, so here it is a yardstick.",
-    "to_do": "Write protection, a fixed boot entry and read-out protection, set in the factory.",
-    "checks": [],
-    "holds": null
+    "state": "checked",
+    "how": "The factory locks the chip: it starts from its own flash and nowhere else, and no page can be written. The program looks at these locks at each start, and without them it never feeds the wires. Six kinds of unlocked chip were tried. What the lock bits mean is from memory, and the manual has to confirm it. EN 303 645 covers things on a network, so here it is a yardstick.",
+    "to_do": "Read ST's manual RM0440 on the option bytes, and try it on a real chip.",
+    "checks": [
+     {
+      "room": "firmware",
+      "what": "chips that the factory hasn't locked and that feed the wires, of six",
+      "value": 0,
+      "limit": 0,
+      "unit": "",
+      "sense": "at most",
+      "holds": true,
+      "verdict": "pass"
+     }
+    ],
+    "holds": true
    },
    {
     "part": "secure",
@@ -6187,11 +6245,22 @@
      "read": "own text",
      "url": "https://www.etsi.org/deliver/etsi_en/303600_303699/303645/03.01.03_60/en_303645v030103p.pdf"
     },
-    "state": "open",
-    "how": "J3 brings out the chip's debug wires, and nothing sets the read-out protection. Whoever opens the box can load any program. EN 303 645 covers things on a network, and this one has no link, so here it is a yardstick.",
-    "to_do": "Set the protection in the factory, and let the program refuse to start without it. The highest level can't be undone, and then nobody can read the program to check its hash.",
-    "checks": [],
-    "holds": null
+    "state": "checked",
+    "how": "The factory shuts the debug port for good, at the chip's highest level. A chip with the port open, or half shut, never feeds the wires. The price: nobody can read the program back out of a unit, so its hash stands on the label. EN 303 645 covers things on a network, so here it is a yardstick.",
+    "to_do": "Try it on a real chip. The level can't be undone, so the test costs the chip.",
+    "checks": [
+     {
+      "room": "firmware",
+      "what": "chips that the factory hasn't locked and that feed the wires, of six",
+      "value": 0,
+      "limit": 0,
+      "unit": "",
+      "sense": "at most",
+      "holds": true,
+      "verdict": "pass"
+     }
+    ],
+    "holds": true
    },
    {
     "part": "secure",
@@ -6204,9 +6273,9 @@
      "read": "own text",
      "url": "https://nvlpubs.nist.gov/nistpubs/ir/2022/NIST.IR.8425.pdf"
     },
-    "state": "open",
-    "how": "J3 is a header on the board, at mains voltage. There is no drawing of the box that shows it covered.",
-    "to_do": "Bare pads under the lid in place of the header.",
+    "state": "designed",
+    "how": "J3 is four bare holes now, with no part in them, under a lid that 8 screws hold. The drawing of the box shows it.",
+    "to_do": "",
     "checks": [],
     "holds": null
    },
@@ -6221,11 +6290,22 @@
      "read": "proposal",
      "url": ""
     },
-    "state": "open",
-    "how": "There is no app to keep out. But the lamp's task could write over the limits, for the chip's memory protection is off.",
-    "to_do": "Turn it on, with the settings read-only after the start.",
-    "checks": [],
-    "holds": null
+    "state": "checked",
+    "how": "The chip's memory protection is on. After the start, nothing in the program can write to the limits, and only the control interrupt can write to the controller. A write to a limit stops the inverter.",
+    "to_do": "",
+    "checks": [
+     {
+      "room": "firmware",
+      "what": "something else in the program writes over a limit: time until the drivers are off",
+      "value": 0.035,
+      "limit": 10,
+      "unit": "ms",
+      "sense": "at most",
+      "holds": true,
+      "verdict": "pass"
+     }
+    ],
+    "holds": true
    },
    {
     "part": "secure",
@@ -6238,9 +6318,9 @@
      "read": "own text",
      "url": "https://www.etsi.org/deliver/etsi_en/303600_303699/303645/03.01.03_60/en_303645v030103p.pdf"
     },
-    "state": "open",
-    "how": "It has no update, on purpose: no link means no way in, and in Quebec an update ends the certificate. Nobody has published that or a period.",
-    "to_do": "The maker publishes the reason, a date and a free swap for a flaw in the firmware.",
+    "state": "designed",
+    "how": "The declaration says why there is no update and that a unit with a fault in its program is swapped. How long, only a maker can say.",
+    "to_do": "A maker fills in the date.",
     "checks": [],
     "holds": null
    },
@@ -6255,9 +6335,9 @@
      "read": "own text",
      "url": "https://www.etsi.org/deliver/etsi_en/303600_303699/303645/03.01.03_60/en_303645v030103p.pdf"
     },
-    "state": "open",
-    "how": "There is no maker and no date.",
-    "to_do": "A date on the label and in the record.",
+    "state": "outside",
+    "how": "Only a maker can promise a date. The label and the declaration have the line for it, and it is blank.",
+    "to_do": "A maker.",
     "checks": [],
     "holds": null
    },
@@ -6272,9 +6352,9 @@
      "read": "own text",
      "url": "https://www.etsi.org/deliver/etsi_en/303600_303699/303645/03.01.03_60/en_303645v030103p.pdf"
     },
-    "state": "open",
-    "how": "No label, and the program has no version but its hash.",
-    "to_do": "A label, with the first 16 digits of the hash.",
+    "state": "designed",
+    "how": "The label has the model, the first 16 digits of the program's hash and a line for the serial number.",
+    "to_do": "",
     "checks": [],
     "holds": null
    },
@@ -6289,9 +6369,9 @@
      "read": "own text",
      "url": "https://www.etsi.org/deliver/etsi_en/303600_303699/303645/03.01.03_60/en_303645v030103p.pdf"
     },
-    "state": "open",
-    "how": "There is none.",
-    "to_do": "One page, and its address on the label.",
+    "state": "outside",
+    "how": "Only a maker can promise to answer. The declaration has the line for the address and the number of days, and both are blank.",
+    "to_do": "A maker, or PLUGS for the open design.",
     "checks": [],
     "holds": null
    },
@@ -6341,8 +6421,8 @@
      "url": "https://pannes.hydroquebec.com/data/transenergie/pdf/E_12-07_10juil2025.pdf"
     },
     "state": "open",
-    "how": "The lock is there, for the settings are built in. Only BC Hydro's profile is.",
-    "to_do": "One program for each province from the same device file, each with its own hash.",
+    "how": "Locked: the settings are built in, read-only, and no page of the chip can be written. But only BC Hydro's are there. Quebec's can't be had by changing numbers. Its Tables 2 to 5 want the inverter to pause and stay ready for a second under 50 % of the voltage, and to go on from 55.5 to 61.7 Hz. This program stops in both.",
+    "to_do": "A program with a pause, and a wider band of frequency. Then each test of the island again, for a wide band makes an island harder to see.",
     "checks": [],
     "holds": null
    },
@@ -6408,9 +6488,9 @@
      "read": "own text",
      "url": "https://pannes.hydroquebec.com/data/transenergie/pdf/E_12-07_10juil2025.pdf"
     },
-    "state": "open",
-    "how": "No port, radio or network. The text names no lower limit of size and doesn't mention plug-in units.",
-    "to_do": "Ask Hydro-Qu\u00e9bec in writing whether a 250 W plug-in unit falls under it. Until then, don't say \"for Quebec\".",
+    "state": "outside",
+    "how": "It has no link, on purpose. The text names no lower limit of size and doesn't mention plug-in units, so only Hydro-Qu\u00e9bec can say whether a 250 W unit falls under it.",
+    "to_do": "Ask Hydro-Qu\u00e9bec in writing. Until then, don't say \"for Quebec\". If the answer is yes, the link is a second chip.",
     "checks": [],
     "holds": null
    },
@@ -6425,9 +6505,9 @@
      "read": "own text",
      "url": "https://pannes.hydroquebec.com/data/transenergie/pdf/E_12-07_10juil2025.pdf"
     },
-    "state": "open",
-    "how": "There is no port. A Wi-Fi module wouldn't do.",
-    "to_do": "An isolated port to a gateway, if the answer is yes.",
+    "state": "outside",
+    "how": "The same question. If it falls under the rule, the link has to be a wire, and a Wi-Fi module wouldn't do.",
+    "to_do": "The same letter.",
     "checks": [],
     "holds": null
    },
@@ -6442,9 +6522,9 @@
      "read": "proposal",
      "url": ""
     },
-    "state": "open",
-    "how": "It takes no command. The ramp after a start is there, and could serve.",
-    "to_do": "Build it with the link.",
+    "state": "not asked",
+    "how": "It takes no command from anybody, so none can move the power too fast. If a link comes, this has to be asked again.",
+    "to_do": "",
     "checks": [],
     "holds": null
    },
@@ -6466,7 +6546,7 @@
      {
       "room": "sun",
       "what": "greatest rise of the power in one second after a start, as a part of the rated one",
-      "value": 2.584,
+      "value": 1.872,
       "limit": 20,
       "unit": "%",
       "sense": "at most",
@@ -6497,11 +6577,22 @@
      "read": "proposal",
      "url": ""
     },
-    "state": "open",
-    "how": "One lamp that blinks. There is no meter, and no figure for what it draws at night.",
-    "to_do": "A meter chip, or a way to read the figures that the control already has.",
-    "checks": [],
-    "holds": null
+    "state": "checked",
+    "how": "The lamp winks once for each tenth of the rated power. It gives a number for each fault. It isn't a meter: nothing keeps the energy of a day, and no figure says what it draws at night.",
+    "to_do": "A meter in the plug, if the owner wants the energy.",
+    "checks": [
+     {
+      "room": "firmware",
+      "what": "numbers that the lamp gives wrong, of four: the power in tenths, heat, a damaged program, an unlocked chip",
+      "value": 0,
+      "limit": 0,
+      "unit": "",
+      "sense": "at most",
+      "holds": true,
+      "verdict": "pass"
+     }
+    ],
+    "holds": true
    },
    {
     "part": "connected",
@@ -6583,7 +6674,7 @@
      "url": ""
     },
     "state": "designed",
-    "how": "96% of 1574.2 g. Before this, silicone filled the box: 3.2 kg, and 28% of it had a place to go. A place to go isn't the same as recovered: from the board, a smelter gets the copper, silver, gold and tin, and burns the rest.",
+    "how": "97% of 1749.7 g. Before this, silicone filled the box: 3.2 kg, and 28% of it had a place to go. A place to go isn't the same as recovered: from the board, a smelter gets the copper, silver, gold and tin, and burns the rest.",
     "to_do": "A least share in the class, for it has none. And a trial: one person, one box, and a clock.",
     "checks": [],
     "holds": null
@@ -6599,9 +6690,9 @@
      "read": "secondary",
      "url": "https://cdn.standards.iteh.ai/samples/65685/bcc0c40cb38c4c32aa56efb3d0176819/SIST-EN-45554-2020.pdf"
     },
-    "state": "open",
-    "how": "Nothing fills the box now, so each part can be reached with the lid off. But they're all soldered, and no list names the ones that wear: the four large capacitors, the relays, the fuse and the varistors.",
-    "to_do": "The list, with the steps to each.",
+    "state": "designed",
+    "how": "The guide names nine: the four large capacitors, the two relays, the two varistors and the fuse, with the steps to each. The shortest way is six steps and the longest is ten.",
+    "to_do": "One person, one box, and a clock.",
     "checks": [],
     "holds": null
    },
@@ -6616,9 +6707,9 @@
      "read": "secondary",
      "url": "https://www.energimyndigheten.se/globalassets/energieffektivisering_/jag-ar-saljare-eller-tillverkare/ekodesign-energimarkning-och-ce-markning/jrc114337_report_repair_scoring_2019.pdf"
     },
-    "state": "open",
-    "how": "The box has no drawing, so it has no fasteners yet.",
-    "to_do": "Screws and a gasket, in a drawing of the box.",
+    "state": "designed",
+    "how": "8 screws and one 3 mm key, into threads that take them again, and a loose ring of foam. No glue.",
+    "to_do": "",
     "checks": [],
     "holds": null
    },
@@ -6634,8 +6725,8 @@
      "url": "https://www.energimyndigheten.se/globalassets/energieffektivisering_/jag-ar-saljare-eller-tillverkare/ekodesign-energimarkning-och-ce-markning/jrc114337_report_repair_scoring_2019.pdf"
     },
     "state": "designed",
-    "how": "Soft pads and solder, and nothing that a common bench can't undo. The box has no drawing yet, so this is what we mean and not what we can show.",
-    "to_do": "A repair guide of one page. It has to warn that the capacitors and J3 are at mains voltage.",
+    "how": "One key, a small screwdriver, a soldering iron and a meter. The guide has the way in, and the warning that the capacitors are at mains voltage.",
+    "to_do": "",
     "checks": [],
     "holds": null
    },
@@ -6650,11 +6741,22 @@
      "read": "secondary",
      "url": "https://www.energimyndigheten.se/globalassets/energieffektivisering_/jag-ar-saljare-eller-tillverkare/ekodesign-energimarkning-och-ce-markning/jrc114337_report_repair_scoring_2019.pdf"
     },
-    "state": "designed",
-    "how": "The lamp blinks 1 to 4 for a fault of the relays. Heat and a damaged program look the same.",
-    "to_do": "A number for each, and a window for the lamp.",
-    "checks": [],
-    "holds": null
+    "state": "checked",
+    "how": "1 to 4 for the relays, 5 for heat, 6 for a damaged program, 7 for an unlocked chip. The table is in the guide.",
+    "to_do": "",
+    "checks": [
+     {
+      "room": "firmware",
+      "what": "numbers that the lamp gives wrong, of four: the power in tenths, heat, a damaged program, an unlocked chip",
+      "value": 0,
+      "limit": 0,
+      "unit": "",
+      "sense": "at most",
+      "holds": true,
+      "verdict": "pass"
+     }
+    ],
+    "holds": true
    },
    {
     "part": "circular",
@@ -6667,9 +6769,9 @@
      "read": "own text",
      "url": "https://www.publicationsduquebec.gouv.qc.ca/fileadmin/Fichiers_client/lois_et_reglements/LoisAnnuelles/en/2023/2023C21A.PDF"
     },
-    "state": "open",
-    "how": "There is no guide and no list of spare parts. Whether an inverter counts isn't settled.",
-    "to_do": "Say before the sale what can be had. At first that is the whole unit.",
+    "state": "outside",
+    "how": "The guide is there, and each part that wears has a maker and a number. Whether the parts are to be had for years, only whoever sells it can promise. Whether an inverter counts under this law isn't settled.",
+    "to_do": "A maker.",
     "checks": [],
     "holds": null
    },
@@ -6685,8 +6787,8 @@
      "url": "https://www.publicationsduquebec.gouv.qc.ca/fileadmin/Fichiers_client/lois_et_reglements/LoisAnnuelles/en/2023/2023C21A.PDF"
     },
     "state": "designed",
-    "how": "The silicone is gone, which was the worst of it. Read-out protection on the chip, if we set it, would be a new one.",
-    "to_do": "Write down why. A lawyer looks at it before a sale in Quebec.",
+    "how": "Nothing is glued, and no part is paired with the program. The lock on the chip is the one thing that stops a repair: a new chip needs the factory. It shuts the debug port, and the declaration says why.",
+    "to_do": "A lawyer looks at it before a sale in Quebec.",
     "checks": [],
     "holds": null
    },
@@ -6702,8 +6804,8 @@
      "url": "https://www.legislation.gov.uk/eudr/2012/19/pdfs/eudr_20120019_2018-07-04_en.pdf"
     },
     "state": "designed",
-    "how": "It is 305.5 cm\u00b2 and lies on soft pads. Until 20 December it was set in silicone.",
-    "to_do": "The drawing of the box.",
+    "how": "It is 305.5 cm\u00b2 and lies on soft pads. The guide has the way in: 8 screws, four wires, and lift.",
+    "to_do": "",
     "checks": [],
     "holds": null
    },
@@ -6736,7 +6838,7 @@
      "url": "https://knowledge.bsigroup.com/products/general-method-to-declare-the-use-of-critical-raw-materials-in-energy-related-products"
     },
     "state": "designed",
-    "how": "`materials/` lists 38 elements and stuffs, with the source of each gram. 27% of the mass is a guess.",
+    "how": "`materials/` lists 38 elements and stuffs, with the source of each gram. 25% of the mass is a guess.",
     "to_do": "Weigh one of each part, beginning with the heaviest.",
     "checks": [],
     "holds": null
@@ -6752,9 +6854,9 @@
      "read": "not read",
      "url": "https://www.electronics.org/materials-declaration-data-exchange-standards-homepage"
     },
-    "state": "open",
-    "how": "One of 38 kinds of part has a full declaration that we could open, the 600 V switch. Others ask for a sign-in or give none.",
-    "to_do": "Choose parts that have one, and make it count in the Bench.",
+    "state": "outside",
+    "how": "Only the makers of the parts can say it. One of 38 kinds of part has a full declaration that we could open, the 600 V switch. Others ask for a sign-in or give none.",
+    "to_do": "Ask each maker, or choose parts that have one.",
     "checks": [],
     "holds": null
    },
@@ -6769,9 +6871,9 @@
      "read": "own text",
      "url": "https://eur-lex.europa.eu/eli/dir/2011/65/oj/eng"
     },
-    "state": "open",
-    "how": "The solder is free of lead. Some parts have lead inside, as the exemptions allow, and no file says so for each.",
-    "to_do": "A field for each part.",
+    "state": "outside",
+    "how": "The solder is free of lead. Some parts have lead inside, as the exemptions allow. Only the makers' declarations or a test of the real parts can show the rest.",
+    "to_do": "A declaration for each part.",
     "checks": [],
     "holds": null
    },
@@ -6786,9 +6888,9 @@
      "read": "own text",
      "url": "https://kings-printer.alberta.ca/documents/Regs/2004_094.pdf"
     },
-    "state": "open",
-    "how": "Alberta names electronics and solar panels, and not inverters. No province that we read names them.",
-    "to_do": "Ask Alberta's recycling authority. Until then the maker takes it back.",
+    "state": "outside",
+    "how": "Alberta names electronics and solar panels, and not inverters. No province that we read names them. So only a maker can promise it, and the declaration has a blank line for the address.",
+    "to_do": "A maker, and a question to Alberta's recycling authority.",
     "checks": [],
     "holds": null
    },
@@ -6820,9 +6922,9 @@
      "read": "not read",
      "url": "https://knowledge.bsigroup.com/products/general-method-for-assessing-the-proportion-of-recycled-material-content-in-energy-related-products"
     },
-    "state": "open",
-    "how": "No figure. The box is the one part whose metal we choose.",
-    "to_do": "Ask for recycled 6063 with a stated share.",
+    "state": "designed",
+    "how": "The box is bought with 75 % recycled 6063, on the mill's certificate: 52% of the whole mass. Worked out by us, and not by the standard, which we haven't read.",
+    "to_do": "The certificate, for a real box.",
     "checks": [],
     "holds": null
    },

@@ -332,6 +332,8 @@ def main():
         if (results / name).exists():
             kept = {k: v for k, v in json.loads((results / name).read_text(encoding="utf-8")).items() if k not in gone}
             check(f"{key} on the page are those of the run", [k for k in kept if made[key].get(k) != kept[k]], name)
+    if (results / "papers/box.json").exists():
+        check("the box on the page is the one that papers/build.py drew", [] if made["papers"]["box"] == json.loads((results / "papers/box.json").read_text(encoding="utf-8")) else ["box.json"])
     check("no figure names a part or net that isn't there", [f"{f['what']}: {o}" for f in made["findings"] for o in f["on"]
           if o != "device" and o.split(":", 1)[1] not in ({p["ref"] for p in made["parts"]} if o.startswith("part:") else {n["name"] for n in made["nets"]})])
     outside = re.sub(r'<script type="application/json".*?</script>', "", page, flags=re.S)

@@ -1,7 +1,7 @@
 {
  "device": "micro-inverter-250",
  "about": "Grams in one device. K is read from a maker, E worked out, ? a guess. least and most add the errors up as if all were wrong the same way.",
- "mass": 1574.2,
+ "mass": 1749.7,
  "count": 38,
  "measured": {
   "copper_area_cm2": {
@@ -26,11 +26,11 @@
  },
  "places": {
   "box": {
-   "grams": 1058.9712,
-   "least": 847.177,
-   "most": 1270.7655,
+   "grams": 1234.7008,
+   "least": 987.7606,
+   "most": 1481.641,
    "marks": {
-    "E": 1058.9712
+    "E": 1234.7008
    },
    "stream": "aluminium extrusion scrap"
   },
@@ -45,11 +45,11 @@
    "stream": "copper and ferrite, by hand"
   },
   "board": {
-   "grams": 140.7108,
-   "least": 90.846,
-   "most": 190.5756,
+   "grams": 140.4248,
+   "least": 90.703,
+   "most": 190.1466,
    "marks": {
-    "?": 75.2415,
+    "?": 74.9555,
     "E": 60.4704,
     "K": 4.9988
    },
@@ -76,41 +76,41 @@
  },
  "stuffs": {
   "aluminium": {
-   "grams": 1083.1834,
-   "least": 859.2949,
-   "most": 1307.0718,
+   "grams": 1245.313,
+   "least": 988.9986,
+   "most": 1501.6273,
    "marks": {
     "?": 24.178,
-    "E": 1058.9959,
+    "E": 1221.1255,
     "K": 0.0095
    }
   },
-  "copper": {
-   "grams": 88.4802,
-   "least": 52.9619,
-   "most": 123.9985,
+  "iron": {
+   "grams": 101.8902,
+   "least": 55.026,
+   "most": 148.7544,
    "marks": {
-    "?": 61.9059,
+    "?": 88.2876,
+    "E": 13.6018,
+    "K": 0.0007
+   }
+  },
+  "copper": {
+   "grams": 88.3212,
+   "least": 52.8824,
+   "most": 123.76,
+   "marks": {
+    "?": 61.7469,
     "E": 22.1653,
     "K": 4.409
    }
   },
-  "iron": {
-   "grams": 88.2902,
-   "least": 44.146,
-   "most": 132.4344,
-   "marks": {
-    "?": 88.2876,
-    "E": 0.0018,
-    "K": 0.0007
-   }
-  },
   "plastic": {
-   "grams": 63.5503,
-   "least": 31.8689,
-   "most": 95.2318,
+   "grams": 63.4403,
+   "least": 31.8139,
+   "most": 95.0668,
    "marks": {
-    "?": 63.2733,
+    "?": 63.1633,
     "E": 0.2147,
     "K": 0.0624
    }
@@ -202,11 +202,11 @@
    }
   },
   "tin": {
-   "grams": 2.4505,
-   "least": 1.4413,
-   "most": 3.4597,
+   "grams": 2.4335,
+   "least": 1.4328,
+   "most": 3.4342,
    "marks": {
-    "?": 1.7393,
+    "?": 1.7223,
     "E": 0.6956,
     "K": 0.0156
    }
@@ -405,12 +405,12 @@
  },
  "metals": {
   "aluminium": {
-   "grams": 1083.1834,
-   "least": 859.2949,
-   "most": 1307.0718,
+   "grams": 1245.313,
+   "least": 988.9986,
+   "most": 1501.6273,
    "marks": {
     "?": 24.178,
-    "E": 1058.9959,
+    "E": 1221.1255,
     "K": 0.0095
    },
    "lists": [
@@ -425,25 +425,54 @@
      "grams": 869.2596
     },
     {
+     "what": "the rims that the lid is screwed to",
+     "grams": 162.1296
+    },
+    {
      "what": "blocks on the floor",
      "grams": 82.7091
     },
     {
      "what": "a block from the lid to T1",
      "grams": 24.948
+    }
+   ]
+  },
+  "iron": {
+   "grams": 101.8902,
+   "least": 55.026,
+   "most": 148.7544,
+   "marks": {
+    "?": 88.2876,
+    "E": 13.6018,
+    "K": 0.0007
+   },
+   "lists": [],
+   "most_in": [
+    {
+     "what": "T1",
+     "grams": 28.5278
     },
     {
-     "what": "a block from the lid to T2",
-     "grams": 24.948
+     "what": "T2",
+     "grams": 28.5278
+    },
+    {
+     "what": "screws",
+     "grams": 13.6
+    },
+    {
+     "what": "L3",
+     "grams": 10.472
     }
    ]
   },
   "copper": {
-   "grams": 88.4802,
-   "least": 52.9619,
-   "most": 123.9985,
+   "grams": 88.3212,
+   "least": 52.8824,
+   "most": 123.76,
    "marks": {
-    "?": 61.9059,
+    "?": 61.7469,
     "E": 22.1653,
     "K": 4.409
    },
@@ -469,35 +498,6 @@
     {
      "what": "T2",
      "grams": 9.9716
-    }
-   ]
-  },
-  "iron": {
-   "grams": 88.2902,
-   "least": 44.146,
-   "most": 132.4344,
-   "marks": {
-    "?": 88.2876,
-    "E": 0.0018,
-    "K": 0.0007
-   },
-   "lists": [],
-   "most_in": [
-    {
-     "what": "T1",
-     "grams": 28.5278
-    },
-    {
-     "what": "T2",
-     "grams": 28.5278
-    },
-    {
-     "what": "L3",
-     "grams": 10.472
-    },
-    {
-     "what": "L4",
-     "grams": 10.472
     }
    ]
   },
@@ -564,11 +564,11 @@
    ]
   },
   "tin": {
-   "grams": 2.4505,
-   "least": 1.4413,
-   "most": 3.4597,
+   "grams": 2.4335,
+   "least": 1.4328,
+   "most": 3.4342,
    "marks": {
-    "?": 1.7393,
+    "?": 1.7223,
     "E": 0.6956,
     "K": 0.0156
    },
@@ -1065,16 +1065,16 @@
   }
  },
  "sure": {
-  "K": 0.0032,
-  "E": 0.724,
-  "?": 0.2728
+  "K": 0.0029,
+  "E": 0.7518,
+  "?": 0.2453
  },
  "critical": {
   "canada": {
    "list": "Canada critical minerals list (34)",
    "date": "2024-06-11 (update; page checked 2026-12-20, no newer list seen)",
    "url": "https://www.canada.ca/en/campaign/critical-minerals-in-canada/critical-minerals-an-opportunity-for-canada.html",
-   "grams": 1216.64,
+   "grams": 1378.6,
    "metals": [
     "aluminium",
     "copper",
@@ -1100,7 +1100,7 @@
    "list": "USGS/DOI final 2025 List of Critical Minerals (60)",
    "date": "2025-11-07 (90 FR 50494)",
    "url": "https://www.govinfo.gov/content/pkg/FR-2025-11-07/html/2025-19813.htm",
-   "grams": 1217.92,
+   "grams": 1379.88,
    "metals": [
     "aluminium",
     "copper",
@@ -1129,7 +1129,7 @@
    "list": "EU critical raw materials, Reg. (EU) 2024/1252 Annex II Section 1 (34 as read; includes the strategic ones)",
    "date": "2024-04-11 (OJ 2024-05-03)",
    "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=OJ:L_202401252",
-   "grams": 1203.34,
+   "grams": 1365.31,
    "metals": [
     "aluminium",
     "copper",
@@ -1152,7 +1152,7 @@
    "list": "EU strategic raw materials, Reg. (EU) 2024/1252 Annex I Section 1 (17)",
    "date": "2024-04-11 (OJ 2024-05-03)",
    "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=OJ:L_202401252",
-   "grams": 1202.53,
+   "grams": 1364.5,
    "metals": [
     "aluminium",
     "copper",
@@ -1170,31 +1170,31 @@
   }
  },
  "stream": {
-  "share": 0.9614,
+  "share": 0.9653,
   "places": [
    "box",
    "windings",
    "board",
    "capacitors"
   ],
-  "if_it_opens": 0.9614
+  "if_it_opens": 0.9653
  },
  "worth": {
   "rate": 1.4426,
   "metals": [
    {
     "metal": "copper",
-    "grams": 88.4802,
-    "cad": 1.5146,
+    "grams": 88.3212,
+    "cad": 1.5119,
     "share": 0.98,
-    "cad_back": 1.4843,
+    "cad_back": 1.4816,
     "price_mark": "K",
     "date": "2026-12-18"
    },
    {
     "metal": "aluminium",
-    "grams": 1083.1834,
-    "cad": 4.5706,
+    "grams": 1245.313,
+    "cad": 5.2547,
     "share": 0.0,
     "cad_back": 0.0,
     "price_mark": "K",
@@ -1202,10 +1202,10 @@
    },
    {
     "metal": "tin",
-    "grams": 2.4505,
-    "cad": 0.1455,
+    "grams": 2.4335,
+    "cad": 0.1445,
     "share": 0.7913,
-    "cad_back": 0.1151,
+    "cad_back": 0.1143,
     "price_mark": "K",
     "date": "2026-12-18"
    },
@@ -1312,9 +1312,9 @@
   "paid": [
    {
     "place": "box",
-    "grams": 1058.9712,
+    "grams": 1234.7008,
     "as": "Aluminium extrusion scrap, Canada national average (ScrapMonster)",
-    "cad": 3.6038,
+    "cad": 4.2018,
     "date": "2026-12-04",
     "mark": "K",
     "url": "https://www.scrapmonster.com/scrap-yard-prices/",
@@ -1332,29 +1332,29 @@
    },
    {
     "place": "board",
-    "grams": 140.7108,
+    "grams": 140.4248,
     "as": "Circuit boards, low grade (power boards, populated)",
-    "cad": 0.179,
+    "cad": 0.1787,
     "date": "2026-04-03",
     "mark": "K",
     "url": "https://www.scrapmycomputer.com/prices/circuit-boards.html",
     "reached": true
    }
   ],
-  "metals_cad": 8.53,
-  "paid_cad": 4.27,
-  "paid_if_it_opens_cad": 4.27
+  "metals_cad": 9.21,
+  "paid_cad": 4.87,
+  "paid_if_it_opens_cad": 4.87
  },
  "per": {
   "device": 1,
   "watts": 250.0,
   "grams_per_watt": {
-   "aluminium": 4.332734,
-   "copper": 0.353921,
-   "iron": 0.353161,
+   "aluminium": 4.981252,
+   "iron": 0.407561,
+   "copper": 0.353285,
    "manganese": 0.118215,
    "zinc": 0.046357,
-   "tin": 0.009802,
+   "tin": 0.009734,
    "nickel": 0.003397,
    "barium": 0.002962,
    "silver": 0.002069,
@@ -1377,12 +1377,12 @@
  "fleet": {
   "count": 1000000.0,
   "tonnes": {
-   "aluminium": 1083.183,
-   "copper": 88.48,
-   "iron": 88.29,
+   "aluminium": 1245.313,
+   "iron": 101.89,
+   "copper": 88.321,
    "manganese": 29.554,
    "zinc": 11.589,
-   "tin": 2.45,
+   "tin": 2.433,
    "nickel": 0.849,
    "barium": 0.741,
    "silver": 0.517,
@@ -4834,30 +4834,6 @@
    "grams": 3.235,
    "mark": "?",
    "source": "PA66 housing"
-  },
-  {
-   "place": "board",
-   "what": "J3",
-   "stuff": "copper",
-   "grams": 0.159,
-   "mark": "?",
-   "source": "phosphor-bronze pins 0.64 sq x 11.5 mm"
-  },
-  {
-   "place": "board",
-   "what": "J3",
-   "stuff": "tin",
-   "grams": 0.017,
-   "mark": "?",
-   "source": "bronze alloy + plating"
-  },
-  {
-   "place": "board",
-   "what": "J3",
-   "stuff": "plastic",
-   "grams": 0.11,
-   "mark": "?",
-   "source": "housing"
   },
   {
    "place": "board",
@@ -9882,6 +9858,22 @@
    "grams": 869.2596,
    "mark": "E",
    "source": "243 x 138 x 46 mm inside, walls of 3 mm"
+  },
+  {
+   "place": "box",
+   "what": "the rims that the lid is screwed to",
+   "stuff": "aluminium",
+   "grams": 162.1296,
+   "mark": "E",
+   "source": "case.flange and case.rim"
+  },
+  {
+   "place": "box",
+   "what": "screws",
+   "stuff": "iron",
+   "grams": 13.6,
+   "mark": "E",
+   "source": "case.screws"
   },
   {
    "place": "box",

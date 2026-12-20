@@ -98,6 +98,19 @@ function Scores({ M, el, icon, num, withUnit, percent, several, roomName, verdic
         el("table", {}, el("thead", {}, el("tr", {}, ...["", "Home", "Feeder", "Country"].map(t => el("th", { scope: "col" }, t)))), el("tbody", {}, ...["aluminium", "copper", "manganese", "tin", "silver", "gold"].filter(m => W.metals[m]).map(m => el("tr", {}, el("th", { scope: "row" }, m), ...[1, 1e3, 1e6].map(n => el("td", {}, heap(W.metals[m].grams * n)))))))))];
   }]);
 
+  const B = M.papers;
+  if (B) PAGES.push(["box", "Box", () => {
+    const picture = text => { const d = new DOMParser().parseFromString(text, "image/svg+xml").documentElement; d.setAttribute("role", "img"); return el("div", { class: "paper" }, document.importNode(d, true)); }, b = B.box;
+    return [el("h2", {}, `${b.outside_mm.join(" × ")} mm, ${b.screws} screws, and nothing glued`),
+      el("p", {}, "Drawn from the device file by papers/build.py, beside the label, a declaration and a repair guide. The parts in orange wear, and the guide has the way to each."),
+      el("div", { class: "two" }, el("div", { class: "near" }, picture(B.drawing)),
+        el("div", { class: "near" }, el("h3", {}, "The label"), picture(B.label),
+          el("h3", {}, "What the papers work out"),
+          el("div", { class: "merit" }, el("p", { class: "line" }, el("span", {}, "A wire inside touches the box"), el("b", {}, `${b.earth_fault_A} A`)), el("p", { class: "hint" }, `Through the earth pin. A 15 A breaker opens at once from ${b.breaker_opens_at_A} A. The resistances are typical ones.`)),
+          el("div", { class: "merit" }, el("p", { class: "line" }, el("span", {}, "Recycled metal"), el("b", {}, `${Math.round(b.recycled_share * 100)} %`)), el("p", { class: "hint" }, `${b.recycled_g} g in the box, of the whole mass, if the mill's certificate says so.`)),
+          el("div", { class: "merit" }, el("p", { class: "line" }, el("span", {}, "Blanks that only a maker can fill"), el("b", {}, String(b.blanks_for_a_maker))), el("p", { class: "hint" }, "Who answers a report of a weakness, how soon, until when, who takes it back, and the serial number.")))) ];
+  }]);
+
   let now = "";
   function show(name) {
     const page = PAGES.find(p => p[0] === name) || PAGES[0];

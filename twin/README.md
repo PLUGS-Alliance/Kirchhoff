@@ -31,22 +31,22 @@ The control code in `control/` is whole numbers alone, and the chip runs it 20,0
 
 ## What came out
 
-**One room fails, in the model.** With a motor in the house, about 2 % of the islands keep power on the wires for longer than the 160 ms that the rule allows. The other rooms pass. With the real program on the chip's model and no motor, the longest of 15,232 islands lived 113 ms. Every search is a little different: the worst that any of them found was 119 ms. The full output is in [`results/micro-inverter/verdicts.txt`](../results/micro-inverter/verdicts.txt), beside the factory files, the board and the heat map. [`viewer/`](../viewer/README.md) makes one page of all of it, to look through on a phone.
+**All 21 rooms pass, in the model.** The 12 rooms here and the 9 of the Bench passed one full run on 20 December 2026, with the real program on the chip's model. With a motor in the house, the longest island lived 93.4 ms. The deep search, without the chip, found none of 74,000 over the 160 ms that the rule allows, and 141.9 ms at the longest. The full output is in [`results/micro-inverter/verdicts.txt`](../results/micro-inverter/verdicts.txt), beside the factory files, the board and the heat map. [`viewer/`](../viewer/README.md) makes one page of all of it, to look through on a phone.
 
 | Room | Verdict | Nearest limit |
 |---|---|---|
 | `schematic` | Pass: 105 voltages at pins checked | |
-| `firmware` | Pass: 10.1 KB, the whole wait of 305.8 s, five faults inside the chip, 6.1 million ticks and none unlike the proved code | |
-| `trip` | Pass: 15,232 islands, none missed. 3 false trips in 5,000 healthy runs, all with notches and ringing on the mains. 453 million ticks and none unlike the proved code | 112.7 of 160 ms. Distortion 4.47 of 5 %. A tick takes 34.6 of the 35 µs that we allow, and 50 is the end |
-| `relay` | Pass: a welded or a dead contact is caught each time | The contacts meet 0.83 ms from a crossing of the mains, and 1.2 is allowed |
-| `jump` | Pass: the power ends 7.7 ms after a jump to 137 %. When the mains go and little load stays, the outlet reaches 292 V and is over 238 V for 0.8 ms | 7.7 of 17 ms. 292 of 339 V |
-| `sun` | Pass: 99 % or more of the panel's best at each of five lights | 99.4 %, and 99 is asked |
-| `house` | **Fail**: 64 ms with a second inverter, and 413 ms with a motor | 160 ms |
-| `wave` | Pass: clean from a quarter load to full | Distortion 3.9 of 5 % |
-| `circuit` | Pass: five runs of ngspice. The currents at each node close within 0.11 % | Distortion 4.16 of 5 %. The transformer's flux, 330 of 390 mT |
+| `firmware` | Pass: 11.2 KB, the whole wait of 305.8 s, six faults inside the chip, 6.1 million ticks and none unlike the proved code. None of six chips that the factory didn't lock feeds the wires. The lamp gives each number right | A write to a limit stops the drivers in 0.04 ms |
+| `trip` | Pass: 15,232 islands, none missed. 14 false trips in 5,000 healthy runs: 11 with notches and ringing, 3 after a jump of the mains' angle. 459 million ticks and none unlike the proved code | 73.7 of 160 ms. False trips 0.28 of 0.5 %. A tick takes 30.2 of the 35 µs that we allow, and 50 is the end |
+| `relay` | Pass: a welded or a dead contact is caught each time | The contacts meet 0.79 ms from a crossing of the mains, and 1.2 is allowed |
+| `jump` | Pass: the power ends 7.7 ms after a jump to 137 %. When the mains go and little load stays, the outlet reaches 285 V and is over 238 V for 0.6 ms | Where the grid's frequency slides by 3 Hz a second, 91.2 % of the power stays, and 90 is asked |
+| `sun` | Pass: 99 % or more of the panel's best at each of five lights. The open panel on the coldest day: 45.6 of 64 V | 99.4 %, and 99 is asked |
+| `house` | Pass: 56.5 ms with one inverter, 59 ms with two, 93.4 ms with a motor, 52.9 ms with one on its ramp | 160 ms |
+| `wave` | Pass: clean from a quarter load to full. Power factor 1.00. At most 99.7 % of the rated 250 W. 2.86 A at most into the house, of the declared 3 A, with a program that has forgotten its limits | Distortion 3.71 of 5 %. Power 99.7 of 100 % |
+| `circuit` | Pass: five runs of ngspice. The currents at each node close within 0.09 % | Distortion 4.6 of 5 %. The transformer's flux, 332 of 390 mT |
 | `board` | Pass: 235 x 130 mm, two faces, 0 open joints | The distances are the rules |
-| `factory` | Pass: 10 files, read back piece by piece | Smallest hole 0.300 of 0.300 mm |
-| `heat` | Pass: full power and 10 % more, at 50 °C, in a box that can be opened | The panel side's 12 V supply, 100.9 of 110 °C. The board, 104.2 of 130 |
+| `factory` | Pass: 7 files, read back piece by piece | Smallest hole 0.300 of 0.300 mm |
+| `heat` | Pass: full power and 10 % more, at 50 °C, in a box that can be opened | The panel side's 12 V supply, 100.5 of 110 °C. The board, 102.8 of 130 |
 
 The island that lived longest was solved twice, in the trip room's own model and in ngspice. The last power leaves after 73.5 ms by the one and 73.9 ms by the other. The program gives no more power from there on, and says 39 ms later that it has tripped. That is the 112.7 ms above.
 
@@ -75,18 +75,18 @@ A miss is a faulty case that passes. A false alarm is a sound case that is refus
 | Room | Faulty cases missed | Sound cases refused | Score |
 |---|---|---|---|
 | `schematic` | 1 of 14 | 0 of 6 | 0.929 |
-| `firmware`, then `trip` | 2 of 29 | 1 of 12 | 0.848 |
+| `firmware`, then `trip` | 2 of 39 | 1 of 12 | 0.865 |
 | `trip`, with the control code alone | 1 of 14 | 0 of 10 | 0.929 |
-| `relay`, `jump`, `sun`, `wave`, `house` and the short `trip`, with the control code alone | 7 of 24 | 1 of 5 | 0.508 |
+| `relay`, `jump`, `sun`, `wave`, `house` and the short `trip`, with the control code alone | 8 of 29 | 0 of 5 | 0.724 |
 | `circuit`, with ngspice's answers spoiled | 0 of 8 | 0 of 4 | 1.000 |
 | `circuit`, with faulty devices | 0 of 6 | 1 of 4 | 0.750 |
 | `board` | 0 of 12 | 0 of 6 | 1.000 |
 | `factory` | 0 of 12 | 0 of 4 | 1.000 |
 | `heat` | 0 of 10 | 0 of 7 | 1.000 |
 
-The rooms with the control code alone do worst. Three of their seven misses are in the code that stops the power after a missed crossing or over 122 %: with any one of its three rules taken out, the standard run still passes, though other draws of the same room failed without the first of them. The room needs a search that climbs towards the worst case. The sound change that they refuse makes the motor's island longer, in a room that fails already.
+The rooms with the control code alone do worst. Three of their eight misses are in the code that stops the power after a missed crossing or over 122 %: with any one of its three rules taken out, the standard run still passes, though other draws of the same room failed without the first of them. One more is the motor's own check: with its last step taken out, the quick rooms pass. The deep search does catch it, with 1 of 7,200 islands at 165.6 ms, but the planted runs use the quick rooms alone. The room needs a search that climbs towards the worst case.
 
-The schematic room misses an output diode the wrong way round, which the circuit room catches. The trip room misses code that follows the mains' timing at once, with no smoothing. The firmware's two misses do no harm that the model can see: too little time to sample, where 1 nF at each pin feeds the converter, and the bridge's switches turned on before the others are off, in a program that always waits between the two. The sound change that it refuses is the program built for size, whose tick takes 36.2 µs. The circuit room refuses a transformer with a fifth less inductance: in an island, one net reaches 7.2 V, and the schematic room was told 6.
+The schematic room misses an output diode the wrong way round, which the circuit room catches. The trip room misses code that follows the mains' timing at once, with no smoothing. The firmware's two misses do no harm that the model can see: too little time to sample, where 1 nF at each pin feeds the converter, and the bridge's switches turned on before the others are off, in a program that always waits between the two. The sound change that it refuses is the program built for size, whose tick takes 35.1 µs. A crash that left the relays closed got past it on 20 December: the drivers were off, and the relays waited 4.3 ms for the watchdog. Now the relays have to open within 1 ms of the drivers, and both cases of a crash are caught. The circuit room refuses a transformer with a fifth less inductance: in an island, one net reaches 7.2 V, and the schematic room was told 6.
 
 Faults that another model planted, and a third one judged blind, say more. The rooms were frozen before each set was run. Here the Bench's rooms, the schematic room, the trip room and the rules for the control board judge together:
 

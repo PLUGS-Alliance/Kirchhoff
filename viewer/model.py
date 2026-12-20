@@ -590,6 +590,13 @@ def build(device_path, results, sheets, root, inputs):
             return None
         return {k: v for k, v in json.loads(inputs.text(path)).items() if k != "rows"}
 
+    def papers():
+        """The box and the label that papers/build.py drew, as they are."""
+        folder = results / "papers"
+        if not (folder / "box.json").exists():
+            return None
+        return {"box": json.loads(inputs.text(folder / "box.json")), "drawing": inputs.text(folder / "box.svg"), "label": inputs.text(folder / "label.svg")}
+
     for p in parts:
         p.pop("shown")
         p.pop("sides")
@@ -599,6 +606,6 @@ def build(device_path, results, sheets, root, inputs):
         "name": name, "title": re.sub(r"-(?=\d)", " ", name).capitalize(), "about": nice(device.get("about", "")),
         "rating": " ".join(nice(v[0]) for v in device.get("rating", {}).values()).replace(" V ", " V, ").replace(" W ", " W, "),
         "parts": parts, "nets": nets, "board": board, "off": off, "changed": changed, "gone": gone,
-        "rooms": rooms, "findings": findings, "marks": MARKS, "scores": beside("scorecard.json"), "materials": beside("materials.json"),
+        "rooms": rooms, "findings": findings, "marks": MARKS, "scores": beside("scorecard.json"), "materials": beside("materials.json"), "papers": papers(),
         "sheet": {"blocks": blocks, "wide": wide_rows, "flow": [b for b in hints.get("flow", []) if b in placed]},
     }

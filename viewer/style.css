@@ -253,3 +253,4 @@ pre{font:13px/19px ui-monospace,SFMono-Regular,Menlo,monospace;margin:0 0 8px;ov
 }
 @media (max-width:420px){.top .icon span{display:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.paper svg{width:100%;height:auto;display:block;border-radius:8px;fill:#1c2b2a;stroke:none;stroke-width:1}

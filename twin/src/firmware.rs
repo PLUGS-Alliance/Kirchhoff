@@ -308,6 +308,7 @@ pub fn room(device: &Device, out: &str, firmware: &str) -> Result<bool, String> 
         let mut held: f64 = 0.0;
         // From the harm until both coils are off.
         let mut coils: f64 = 0.0;
+        let mut after: f64 = 0.0;
         for k in 0..100 {
             let mut quiet = Quiet::new(&plan, &set, &booted, 100 + k);
             quiet.waited(&plan);
@@ -338,6 +339,12 @@ pub fn room(device: &Device, out: &str, firmware: &str) -> Result<bool, String> 
             if quiet.time - start > coils {
                 coils = quiet.time - start;
             }
+            // Whatever stops the drivers opens the relays too, and leaves nothing for the watchdog to do.
+            if let Some(at) = took {
+                if quiet.time - start - at > after {
+                    after = quiet.time - start - at;
+                }
+            }
             if quiet.held > held {
                 held = quiet.held;
             }
@@ -367,6 +374,9 @@ pub fn room(device: &Device, out: &str, firmware: &str) -> Result<bool, String> 
         }
         if coils > within + FINE {
             faults.push(format!("{}, and a relay's coil is off only after {} ms", name, round(coils * 1000.0, 1)));
+        }
+        if after > 1.0e-3 {
+            faults.push(format!("{}, and the relays stay closed for {} ms after the drivers are off", name, round(after * 1000.0, 2)));
         }
         harms.push((name, longest, held, coils));
     }

@@ -322,7 +322,7 @@
   {
    "room": "trip",
    "verdict": "pass",
-   "says": "PASS: the longest of 5104 islands lived 73.1 ms, and the rule allows 160 ms.",
+   "says": "PASS: the longest of 5104 islands lived 84.7 ms, and the rule allows 160 ms.",
    "broken": [],
    "nearest": [
     {
@@ -330,7 +330,7 @@
       "device"
      ],
      "what": "distortion in the closed loop",
-     "value": 3.75,
+     "value": 3.81,
      "limit": 5.0,
      "unit": "%",
      "sense": "at most",
@@ -341,7 +341,7 @@
       "device"
      ],
      "what": "the longest island",
-     "value": 73.1,
+     "value": 84.7,
      "limit": 160.0,
      "unit": "ms",
      "sense": "at most",

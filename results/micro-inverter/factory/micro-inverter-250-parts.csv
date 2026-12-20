@@ -47,7 +47,7 @@ Count,Parts,Number,Maker,Value,Land
 1,"D8",LTST-C190KGKT,Lite-On,"green",0603
 1,"R41",CRCW0603,Vishay,"33 kohm",0603
 1,"RT1",NCU18XH103F60RB,Murata,"10 kohm",0603
-1,"J3",a 4-pin header, for the factory alone: it is at mains voltage,any,"factory only",header-4
+1,"J3",no part: four bare holes for the factory's probe, under the lid. They are at mains voltage,any,"factory only",header-4
 1,"U7",MCP1703AT-3302E/DB,Microchip,"3.3 V",SOT-223
 1,"K1",G2RL-1A-E-CV, 16 A, 12 V coil,Omron,"line, 12 V coil",relay-rt
 1,"K2",G2RL-1A-E-CV, 16 A, 12 V coil,Omron,"neutral, 12 V coil",relay-rt

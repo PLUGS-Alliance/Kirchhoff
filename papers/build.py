@@ -99,7 +99,8 @@ def drawing(device, size, places, found):
           f'<path d="M0 {y + wall} V{y} H{w} V{y + wall} Z"/>', f'<path d="M{rim} {y + wall} V{y + deep} H{w - rim} V{y + wall} H{w} V{y + 2 * wall} H{w - rim - wall} V{y + deep - wall} H{rim + wall} V{y + 2 * wall} H0 V{y + wall} Z"/>', '</g>',
           f'<rect x="{off}" y="{y + deep - wall - amount(shell["below"]) - amount(shell["board"]):.1f}" width="{size["width"]}" height="{amount(shell["board"])}" fill="{LINE}"/>',
           f'<text x="-4" y="{y + deep / 2:.0f}" text-anchor="end">{deep:.0f}</text>', f'<text x="{w / 2:.0f}" y="{y + 18}" text-anchor="middle">the lid, with blocks that press the board down</text>',
-          f'<text x="0" y="{y + deep + 12}" fill="{LINE}">{found["screws"]} screws M4, one 3 mm key. A loose ring of foam. The parts in orange wear, and their joints are on the back of the board.</text>', '</svg>']
+          f'<text x="0" y="{y + deep + 12}" fill="{LINE}">{found["screws"]} screws M4, one 3 mm key, and a loose ring of foam.</text>',
+          f'<text x="0" y="{y + deep + 21}" fill="{LINE}">The parts in orange wear. Their joints are on the back of the board.</text>', '</svg>']
     return '\n'.join(s) + '\n'
 
 

@@ -1,15 +1,15 @@
 {
- "faulty": 29,
+ "faulty": 39,
  "missed": 2,
  "sound": 12,
  "false_alarms": 1,
- "score": 0.848,
+ "score": 0.865,
  "cases": [
   {
    "name": "built without any optimisation",
    "faulty": true,
    "refused": true,
-   "why": "firmware: 3 ticks began before the last was done"
+   "why": "firmware: 7 ticks began before the last was done"
   },
   {
    "name": "the clock stays at 16 MHz",
@@ -45,13 +45,13 @@
    "name": "the two voltages of the wires swapped",
    "faulty": true,
    "refused": true,
-   "why": "trip-quick: 148 of 5304 islands lived longer than the rule allows"
+   "why": "trip-quick: 251 of 5304 islands lived longer than the rule allows"
   },
   {
    "name": "both switches at the panel on together",
    "faulty": true,
    "refused": true,
-   "why": "firmware: the second switch follows the first by 0.994 of a period, and not by half"
+   "why": "firmware: the second switch follows the first by 0.997 of a period, and not by half"
   },
   {
    "name": "the second timer never started",
@@ -69,7 +69,7 @@
    "name": "the wrong way round in the bridge",
    "faulty": true,
    "refused": true,
-   "why": "trip-quick: 71248001 of 88011888 ticks on the chip gave other orders than the proved code beside it"
+   "why": "firmware: 1 of 6115663 ticks on the chip gave other orders than the proved code beside it"
   },
   {
    "name": "a leg’s old switch left on as the new one comes",
@@ -81,7 +81,32 @@
    "name": "the drivers stay on after a trip",
    "faulty": true,
    "refused": true,
-   "why": "firmware: a bit of the flash flips, and the drivers stay on"
+   "why": "firmware: the drivers are still off after 309 s of good mains"
+  },
+  {
+   "name": "a relay that the program never releases",
+   "faulty": true,
+   "refused": true,
+   "why": "firmware: the drivers are still off after 309 s of good mains"
+  },
+  {
+   "name": "a crash that leaves the relays closed",
+   "faulty": true,
+   "refused": true,
+   "why": "firmware: the crystal stops, and the relays stay closed for 4.33 ms after the drivers are off",
+   "again": "run again after the firmware room asked that the relays open within 1 ms of the drivers"
+  },
+  {
+   "name": "the two relays swapped",
+   "faulty": true,
+   "refused": true,
+   "why": "firmware: 2802 of 6115663 ticks on the chip gave other orders than the proved code beside it"
+  },
+  {
+   "name": "the link read in the place of the panel",
+   "faulty": true,
+   "refused": true,
+   "why": "firmware: the drivers are still off after 309 s of good mains"
   },
   {
    "name": "no watchdog",
@@ -99,13 +124,13 @@
    "name": "nobody watches the crystal",
    "faulty": true,
    "refused": true,
-   "why": "firmware: the crystal stops, and a switch at the panel stays on for 4309.9 us, where the transformer bears 8.2 us"
+   "why": "firmware: the crystal stops, and a switch at the panel stays on for 4332.3 us, where the transformer bears 7.8 us"
   },
   {
    "name": "a crash that leaves the drivers on",
    "faulty": true,
    "refused": true,
-   "why": "firmware: the crystal stops, and a switch at the panel stays on for 44 us, where the transformer bears 8.2 us"
+   "why": "firmware: the crystal stops, and a switch at the panel stays on for 43 us, where the transformer bears 7.8 us"
   },
   {
    "name": "the watchdog fed while the control stands still",
@@ -126,6 +151,42 @@
    "why": "firmware: the thermistor comes off, and the drivers stay on"
   },
   {
+   "name": "an unlocked chip is taken like a locked one",
+   "faulty": true,
+   "refused": true,
+   "why": "firmware: a chip as it is sold feeds the wires"
+  },
+  {
+   "name": "only the debug port is looked at, and not where the chip starts",
+   "faulty": true,
+   "refused": true,
+   "why": "firmware: a chip that starts where a pin says feeds the wires"
+  },
+  {
+   "name": "a debug port that is half shut counts as shut",
+   "faulty": true,
+   "refused": true,
+   "why": "firmware: a chip with its debug port half shut feeds the wires"
+  },
+  {
+   "name": "the memory protection never turned on",
+   "faulty": true,
+   "refused": true,
+   "why": "firmware: something else in the program writes over a limit, and the drivers stay on"
+  },
+  {
+   "name": "the lamp winks once too few",
+   "faulty": true,
+   "refused": true,
+   "why": "firmware: the lamp gives 9 flashes and not 10: at full power, a wink for each tenth"
+  },
+  {
+   "name": "the lamp gives heat the number of a damaged program",
+   "faulty": true,
+   "refused": true,
+   "why": "firmware: the lamp gives 6 flashes and not 5: too hot"
+  },
+  {
    "name": "the program not read over",
    "faulty": true,
    "refused": true,
@@ -135,13 +196,13 @@
    "name": "the kernel’s beat above the control interrupt",
    "faulty": true,
    "refused": true,
-   "why": "firmware: 135 ticks began before the last was done"
+   "why": "firmware: 81 ticks began before the last was done"
   },
   {
    "name": "a task that turns interrupts off for 60 us",
    "faulty": true,
    "refused": true,
-   "why": "firmware: 81 ticks began before the last was done"
+   "why": "firmware: 54 ticks began before the last was done"
   },
   {
    "name": "stacks of 24 words",
@@ -153,7 +214,7 @@
    "name": "the control’s wait cut to a minute",
    "faulty": true,
    "refused": true,
-   "why": "firmware: the drivers came on after 61.2 s of good mains, and the rule asks for 300 s"
+   "why": "firmware: the drivers came on after 61.4 s of good mains, and the rule asks for 300 s"
   },
   {
    "name": "the readings’ noise cleaned by a filter of 64 ticks",
@@ -183,7 +244,7 @@
    "name": "built for size",
    "faulty": false,
    "refused": true,
-   "why": "trip-quick: a tick took 36.2 us, and the design allows 35 us"
+   "why": "trip-quick: a tick took 35.1 us, and the design allows 35 us"
   },
   {
    "name": "built at the highest level",

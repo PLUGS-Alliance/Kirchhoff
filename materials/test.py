@@ -41,7 +41,8 @@ def the_board_agrees_with_another_count():
 def each_part_closes():
     for kind, entry in PARTS.items():
         total = sum(v[0] for v in entry['materials'].values())
-        assert abs(total / entry['mass_mg'][0] - 1) < 0.05, (kind, total, entry['mass_mg'])
+        # A place on the board with nothing fitted weighs nothing, and holds nothing.
+        assert abs(total - entry['mass_mg'][0]) <= 0.05 * entry['mass_mg'][0], (kind, total, entry['mass_mg'])
         assert all(v[0] >= 0 and v[1] in room.OFF and v[2] for v in entry['materials'].values()), kind
 
 
