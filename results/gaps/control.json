@@ -1,12 +1,12 @@
 {
- "what": "What the parts of a real device change in the control code, the program and the test rig of the micro-inverter. Before is the design of 19 December with its own control code in the rig of today. After is the code of this branch.",
+ "what": "What the parts of a real device change in the control code, the program and the test rig of the micro-inverter. Before is the first version of the design, in commit 6625db3, with its own control code in the rig of today. After is the code of this branch.",
  "units": "Each figure names its draws and its seed. Only independent draws give rates.",
  "steps": [
   {
    "step": 1,
    "name": "the rig knows the bias and the relays",
    "figures": [
-    {"what": "inverters that start without the bias of 1.65 V at the two voltage pins", "unit": "%", "limit": 0, "sense": "at most", "before": null, "after": 0, "draws": 80, "seed": 11, "note": "The rig of 19 December took the bias as given, so there is no figure from before."}
+    {"what": "inverters that start without the bias of 1.65 V at the two voltage pins", "unit": "%", "limit": 0, "sense": "at most", "before": null, "after": 0, "draws": 80, "seed": 11, "note": "The rig of the first version took the bias as given, so there is no figure from before."}
    ]
   },
   {
@@ -257,7 +257,7 @@
     ]
    },
    "deep_search": {
-    "one inverter, the design of 19 December": {
+    "one inverter, the first version": {
      "draws": 200000,
      "parts": 10,
      "per_100000_draws": {"over_60_ms": 1491.0, "over_80_ms": 65.0, "over_100_ms": 3.0, "over_120_ms": 0.0, "over_140_ms": 0.0, "over_160_ms": 0.0},
