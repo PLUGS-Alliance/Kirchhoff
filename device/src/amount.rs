@@ -5,12 +5,13 @@
 
 use units::{made_of, same_kind, whole, Made, Quantity};
 
-pub const ALL: [Quantity; 26] = [
+pub const ALL: [Quantity; 27] = [
     Quantity::Length, Quantity::Area, Quantity::Volume, Quantity::Mass, Quantity::Time, Quantity::Frequency,
     Quantity::Voltage, Quantity::Current, Quantity::Resistance, Quantity::Capacitance, Quantity::Inductance,
     Quantity::Power, Quantity::Energy, Quantity::Temperature, Quantity::Warming, Quantity::ThermalResistance,
     Quantity::HeatCapacity, Quantity::SpecificHeat, Quantity::Conductivity, Quantity::Density, Quantity::Force,
     Quantity::Pressure, Quantity::Sunlight, Quantity::Share, Quantity::Count, Quantity::Charge,
+    Quantity::Field,
 ];
 
 pub fn name(quantity: Quantity) -> &'static str {
@@ -41,6 +42,7 @@ pub fn name(quantity: Quantity) -> &'static str {
         Quantity::Share => "share",
         Quantity::Count => "count",
         Quantity::Charge => "charge",
+        Quantity::Field => "magnetic field",
     }
 }
 
@@ -73,6 +75,7 @@ pub fn step(quantity: Quantity) -> &'static str {
         Quantity::Share => "ppm",
         Quantity::Count => "steps",
         Quantity::Charge => "nC",
+        Quantity::Field => "uT",
     }
 }
 
@@ -140,6 +143,7 @@ fn base_unit(symbol: &str) -> Option<Written> {
         "N" => unit(Quantity::Force, 0),
         "Pa" => unit(Quantity::Pressure, 0),
         "C" => unit(Quantity::Charge, 0),
+        "T" => unit(Quantity::Field, 0),
         _ => None,
     }
 }
@@ -289,6 +293,7 @@ pub fn show(steps: i64, quantity: Quantity) -> String {
         Quantity::Force => "N",
         Quantity::Pressure => "Pa",
         Quantity::Charge => "C",
+        Quantity::Field => "T",
         Quantity::Warming => return format!("{} K", round(value, 2)),
         _ => return format!("{} {}", steps, step(quantity)),
     };

@@ -2,10 +2,11 @@
 
 from Rattle.units.specs use Multiplies, SameKind, made_of
 from Rattle.units.types use
-    Area, Capacitance, Charge, Conductivity, Count, Current, Density, Energy, Force, Frequency, HeatCapacity, Inductance,
+    Area, Capacitance, Charge, Conductivity, Count, Current, Density, Energy, Field, Force, Frequency, HeatCapacity, Inductance,
     Length, Mass, Power, Pressure, Quantity, Resistance, Share, SpecificHeat, Sunlight, Temperature, ThermalResistance,
     Time, Voltage, Volume, Warming
-from std.Path use refl
+from Prim.Native.Nat use ◌+◌
+from std.Path use refl, ◌≡◌
 
 abbrev Law : (a b c : Quantity) → Type 0
 Law a b c = Multiplies (made_of a) (made_of b) (made_of c)
@@ -53,6 +54,19 @@ weighs = (refl, refl, refl, refl, refl)
 sun : Law Sunlight Area Power
 sun = (refl, refl, refl, refl, refl)
 
+-- A field through an area, so many times a second, is a voltage. The list has no place for the flux between them.
+winding : (made_of Field).metre + (made_of Area).metre + (made_of Frequency).metre ≡ (made_of Voltage).metre + 16
+winding = refl
+
+winding_seconds : (made_of Field).second + (made_of Area).second + (made_of Frequency).second ≡ (made_of Voltage).second + 16
+winding_seconds = refl
+
+winding_kilogram : (made_of Field).kilogram + (made_of Area).kilogram + (made_of Frequency).kilogram ≡ (made_of Voltage).kilogram + 16
+winding_kilogram = refl
+
+winding_ampere : (made_of Field).ampere + (made_of Area).ampere + (made_of Frequency).ampere ≡ (made_of Voltage).ampere + 16
+winding_ampere = refl
+
 part : (q : Quantity) → Law Share q q
 part Length = (refl, refl, refl, refl, refl)
 part Area = (refl, refl, refl, refl, refl)
@@ -80,3 +94,4 @@ part Sunlight = (refl, refl, refl, refl, refl)
 part Share = (refl, refl, refl, refl, refl)
 part Count = (refl, refl, refl, refl, refl)
 part Charge = (refl, refl, refl, refl, refl)
+part Field = (refl, refl, refl, refl, refl)

@@ -42,6 +42,8 @@ pub enum Quantity {
     /// What a chip counts, such as the steps of its converter.
     Count,
     Charge,
+    /// How dense the magnetic flux is.
+    Field,
 }
 
 /// The powers of the five base units in a quantity's unit, each 8 more than it is, so that none is negative. One step
@@ -93,6 +95,7 @@ pub fn made_of(quantity: Quantity) -> Made
         Quantity::Share => made(8, 8, 8, 8, 8, 18),
         Quantity::Count => made(8, 8, 8, 8, 8, 24),
         Quantity::Charge => made(8, 8, 9, 9, 8, 15),
+        Quantity::Field => made(8, 9, 6, 7, 8, 18),
     }
 }
 

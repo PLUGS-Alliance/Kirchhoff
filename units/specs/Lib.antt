@@ -2,7 +2,7 @@
 
 from Prim.Native.Nat use ℕ, ◌*◌, ◌+◌, ◌-◌, ◌<◌, ◌^◌, ◌≤◌
 from Rattle.units.types use
-    Area, Capacitance, Charge, Conductivity, Count, Current, Density, Energy, Force, Frequency, HeatCapacity, Inductance,
+    Area, Capacitance, Charge, Conductivity, Count, Current, Density, Energy, Field, Force, Frequency, HeatCapacity, Inductance,
     Length, Made, Mass, Power, Pressure, Quantity, Resistance, Share, SpecificHeat, Sunlight, Temperature,
     ThermalResistance, Time, Voltage, Volume, Warming
 from std.Path use ◌≡◌
@@ -41,6 +41,7 @@ made_of Sunlight = made 8 9 5 8 8 21            -- mW/m²
 made_of Share = made 8 8 8 8 8 18               -- parts per million
 made_of Count = made 8 8 8 8 8 24               -- 1
 made_of Charge = made 8 8 9 9 8 15              -- nC
+made_of Field = made 8 9 6 7 8 18               -- µT
 
 abbrev pub SameKind : Made → Made → Type 0
 SameKind a b =
