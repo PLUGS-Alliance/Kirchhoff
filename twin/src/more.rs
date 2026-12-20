@@ -83,6 +83,25 @@ pub fn jump(device: &Device, out: &str, size: usize, firmware: &str) -> Result<b
     all.push(most(&["net:LG"], "healthy mains that cut the inverter off", 100.0 * wrong as f64 / count as f64, plan.rules.nuisance * 100.0, "%"));
     figures.push(format!("    \"healthy_runs\": {},\n    \"healthy_runs_cut_off\": {}", count, wrong));
 
+    // A neighbour's load goes, and the mains' voltage is a little higher from then on. The power may dip, and has to come back.
+    let mut cases = Vec::new();
+    let mut other = Dice::new(22);
+    for _ in 0..size / 8 {
+        let to = other.from(1.03, 1.06);
+        let mut case = any_run(&plan, &mut other, Event::Sags(1.0, 9.0, to), 3.0, 1.0);
+        case.power = other.from(0.1, 1.0);
+        case.volts = plan.volts * other.from(0.96, 1.0);
+        cases.push(case);
+    }
+    let mut back = 100.0;
+    for one in each(&plan, &set, &cases) {
+        let powers = &one.powers;
+        let share = if powers.len() < 25 || powers[8] <= 0.0 { 0.0 } else { 100.0 * powers[powers.len() - 2] / powers[8] };
+        back = if share < back { share } else { back };
+    }
+    all.push(least(&["net:LF"], "power two seconds after a small rise of the mains' voltage, as a part of what it was", back, 95.0, "%"));
+    figures.push(format!("    \"small_rises\": {},\n    \"power_after_a_small_rise_percent\": {}", size / 8, round(back, 2)));
+
     // The plug comes out, at several powers, with sound relays and with either one welded.
     let safe = device.si("rules.touch_time", Quantity::Time)?;
     let mut rows = Vec::new();
