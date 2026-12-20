@@ -152,5 +152,79 @@ def small(circuit, finding, room):
             area = circuit.figure(ref, 'area')
             flux = si(device['panel']['best_voltage']) * on / si(device['stage']['primary']) / area
             add(f'part:{ref}', 'flux at the longest pulse that the program allows', flux * 1e3, round(circuit.figure(ref, 'most_flux') * 1e3), 'mT')
+
+    # 10. Each gate that switches has a resistor that holds it off, and one in series that its driver can feed.
+    nets_of_outputs = {circuit.pins(ref).get(pin['name']) for ref in parts for pin in listed(ref) if pin['role'] == 'output'} - {None}
+    for ref in circuit.of('fet-low', 'fet-high', 'fet-small'):
+        gate, foot = circuit.pins(ref)['G'], circuit.pins(ref)['S']
+        home = walk(circuit, foot, ties)
+        add([f'part:{ref}', f'net:{gate}'], 'resistors that hold its gate off', sum(1 for r, a, b in resistors if gate in (a, b) and (b if a == gate else a) in home and 1e3 <= ohms(r) <= 1e5), 1, '', 'at least')
+        series = [ohms(r) for r, a, b in resistors if gate in (a, b) and (b if a == gate else a) in nets_of_outputs]
+        if circuit.kind(ref) != 'fet-small' and series:
+            add([f'part:{ref}', f'net:{gate}'], 'what its driver gives at first', 12 / (series[0] + 1.0), 6.0, 'A')
+            charge = GATE[circuit.kind(ref)]
+            add([f'part:{ref}', f'net:{gate}'], 'how long its gate takes to fill', 2 * charge * (series[0] + 1.0) / 12 * 1e9, 100.0 if circuit.kind(ref) == 'fet-low' else 1000.0, 'ns')
+
+    # 11. Nothing drives the gates until the program says so.
+    if chip and circuit.pins(chip).get('PA10'):
+        stop = circuit.pins(chip)['PA10']
+        add([f'net:{stop}'], 'resistors that hold the drivers off while the chip starts', sum(1 for r, a, b in resistors if {a, b} == {stop, 'M33'} and ohms(r) <= 1e5), 1, '', 'at least')
+        add([f'net:{stop}'], 'drivers that this line can stop', sum(1 for ref in chips if circuit.pins(ref).get('DIS') == stop), sum(1 for ref in chips if 'DIS' in circuit.pins(ref)), '', 'at least')
+
+    # 12. Between the two switches of a leg there is a pause, and it is longer than a gate takes to empty.
+    for ref in chips:
+        pause = circuit.pins(ref).get('DT')
+        if pause and pause != 'M33':
+            kohm = sum(ohms(r) for r, a, b in resistors if pause in (a, b)) / 1e3
+            add([f'part:{ref}', f'net:{pause}'], 'the pause between its two switches', kohm * 10, 300.0, 'ns', 'at least')
+            add([f'part:{ref}', f'net:{pause}'], 'the pause between its two switches, so that it stays under the program\'s own', kohm * 10, 5000.0, 'ns')
+
+    # 13. Each chip has a capacitor of 100 nF or more at each supply pin, and nothing pulls its reset down for good.
+    for ref in chips:
+        for pin, ground in (('VCCI', 'GND'), ('VDDA', 'VSSA'), ('VDDB', 'VSSB'), ('VDD', 'VSS'), ('IN', 'GND'), ('+IN', '-IN')):
+            high, foot = circuit.pins(ref).get(pin), circuit.pins(ref).get(ground)
+            if high and foot:
+                add([f'part:{ref}', f'net:{high}'], f'capacitance at its pin {pin}', sum(farads(c) for c, a, b in caps if {a, b} == {high, foot}) * 1e9, 90.0, 'nF', 'at least')
+    if chip and circuit.pins(chip).get('NRST'):
+        reset = circuit.pins(chip)['NRST']
+        add([f'net:{reset}'], 'resistors that pull the reset down', sum(1 for r, a, b in resistors if reset in (a, b) and 'GNDM' in (a, b)), 0, '')
+
+    # 14. The crystal's two capacitors suit it.
+    for ref in (ref for ref in parts if parts[ref]['type'] == 'crystal'):
+        sides = [sum(farads(c) for c, a, b in caps if net in (a, b) and 'GNDM' in (a, b)) for net in circuit.pins(ref).values() if net]
+        for net, side in zip([net for net in circuit.pins(ref).values() if net], sides):
+            add([f'part:{ref}', f'net:{net}'], 'capacitance at this side', side * 1e12, 33.0, 'pF')
+            add([f'part:{ref}', f'net:{net}'], 'capacitance at this side, at least', side * 1e12, 8.0, 'pF', 'at least')
+
+    # 15. A regulator with a divider gives the voltage that its net is called after.
+    for ref in chips:
+        back, out = circuit.pins(ref).get('FB'), circuit.pins(ref).get('OUT')
+        if back and out:
+            top = sum(ohms(r) for r, a, b in resistors if {a, b} == {back, out})
+            low = [ohms(r) for r, a, b in resistors if {a, b} == {back, circuit.pins(ref).get('GND')}]
+            gives = 1.173 * (1 + top / low[0]) if low else 99.0
+            add([f'part:{ref}', f'net:{out}'], 'what it gives', gives, 13.5, 'V')
+            add([f'part:{ref}', f'net:{out}'], 'what it gives, at least', gives, 10.5, 'V', 'at least')
+
+    # 16. The program's numbers beside the parts that they speak of.
+    control, plain = device['control'], lambda name: float(device['control'][name][0].split()[0])
+    if 'relay_close' in control:
+        for ref in circuit.of('relay'):
+            add(f'part:{ref}', 'how long the program waits for it to close', si(control['relay_close']) * 1e3, round(circuit.figure(ref, 'operate') * 1e3, 1), 'ms', 'at least')
+            add(f'part:{ref}', 'how long the program waits for it to open', si(control['relay_open']) * 1e3, round(circuit.figure(ref, 'release') * 1e3, 1), 'ms', 'at least')
+    if 'weld_volts' in control:
+        add('net:LINK', 'the link voltage from which the program calls a contact welded', si(control['weld_volts']), 45.0, 'V', 'at least')
+        add('net:LINK', 'the same, well under what a welded one gives in a low mains', si(control['weld_volts']), 100.0, 'V')
+    if 'wait' in control:
+        add('device', 'how long it waits after a fault, at the highest frequency that counts as good (H10)', plain('wait') / (2 * si(control['high_frequency'])), 300.0, 's', 'at least')
+    if 'timer' in control and 'clock' in device['chip']:
+        add('device', 'how far the timer is from the switching frequency', abs(si(device['chip']['clock']) / plain('timer') / si(device['stage']['switching']) - 1) * 100, 1.0, '%')
+    if 'trim' in control:
+        add('device', 'the current that the program asks for over the rated one (H3)', plain('trim'), 105.0, '%')
+    if 'hot' in control and 'loose' in control:
+        # 10 kohm at 25 degC. At 60 degC it has about 3 kohm, and at 110 about 750 ohm.
+        add('device', 'the thermistor at which the program stops for heat, so that a hot day does not', si(control['hot']), 2500.0, 'ohm')
+        add('device', 'the same, so that it stops before the parts are past their limits', si(control['hot']), 750.0, 'ohm', 'at least')
+        add('device', 'the thermistor that counts as fallen off, so that a cold day does not', si(control['loose']) / 1e3, 250.0, 'kohm', 'at least')
     worst = [f for f in findings if not f['holds']]
     return room('small', f'{len(findings)} rules for the control board, and {len(worst)} broken' + (f', the first at {worst[0]["on"][0][5:]}' if worst else ''), findings)
