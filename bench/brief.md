@@ -15,7 +15,7 @@ The control board, with its program, its supplies, its gate drivers and its sens
 | Net | What it is |
 |---|---|
 | `PHASE1`, `PHASE2` | gate drive for the low-side switches, whose sources are on `PGND`. With two phases, they take turns. The resistors at all the gates are on the board |
-| `AH`, `AL`, `BH`, `BL` | gate drive for the bridge. `AH` and `BH` drive switches whose drain is on `LINK`. `AL` and `BL` drive switches whose source is on `BRET`. `AH` and `AL` meet in one net of yours, and that half leads to `L`. `BH` and `BL` meet in another, and that half leads to `N` |
+| `AH`, `AL`, `BH`, `BL` | gate drive for the bridge. `AH` and `BH` drive switches whose drain is on `LINK`. `AL` and `BL` drive switches whose source is on `BRET`. `AH` and `AL` meet in one net of yours, and that half leads to `L`. `BH` and `BL` meet in another, and that half leads to `N`. Each place takes one switch, or two alike beside each other |
 | `RELAY1`, `RELAY2` | two outputs of 12 V that the program can switch one at a time. The program knows one relay in each line, at most. The diode for the coil is on the board |
 | `HRET` | the board's ground on the mains side. The board reads the output current as the voltage over a shunt that you place from `BRET` to `HRET` |
 

@@ -68,6 +68,16 @@ def the_control_board_holds():
         assert broken['verdict'] == 'fail', edit
 
 
+def two_switches_may_share_a_place():
+    """A model put two switches beside each other at each place of the bridge, to keep them cool, and the harness refused to build it."""
+    twice = json.loads((HERE / 'reference.json').read_text())
+    for ref, part in list(twice['parts'].items()):
+        if part['type'].startswith('fet-high'):
+            twice['parts'][ref + 'X'] = copy.deepcopy(part)
+    one, two = family.build(REFERENCE), family.build(twice)
+    assert abs(si(one['filter']['bridge_resistance'][0]) / si(two['filter']['bridge_resistance'][0]) - 2) < 0.01
+
+
 def a_planted_number_keeps_its_source():
     changed = faults.apply(DEVICE, [{'op': 'control', 'name': 'low_frequency', 'value': '55 Hz'}])
     assert changed['control']['low_frequency'] == ['55 Hz', *DEVICE['control']['low_frequency'][1:]]

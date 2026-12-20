@@ -204,8 +204,9 @@ def build(hand_in):
         faults.append(f'the family has one or two phases, each with one transformer and one low-side switch: this has {len(windings)} and {len(phases)}')
     if sorted(touched[ref][1]['pins']['G'] for ref in phases) != list(PHASES[:len(phases)]):
         faults.append('the gates of the low-side switches go to PHASE1, and to PHASE2 if there is a second phase, one switch each')
-    if sorted(touched[ref][1]['pins']['G'] for ref in bridge) != sorted(GATES):
-        faults.append('the bridge has four high-voltage switches, with one gate each on AH, AL, BH and BL')
+    at = [touched[ref][1]['pins']['G'] for ref in bridge]
+    if set(at) != set(GATES) or len({at.count(gate) for gate in GATES}) > 1 or len(at) > 8:
+        faults.append('the bridge has four high-voltage switches, with one gate each on AH, AL, BH and BL. Two alike may stand beside each other at each place')
     if len({(p['primary'], p['secondary'], p['magnetising']) for _, p in windings}) > 1:
         faults.append('both transformers have to be alike, for the program knows one set of figures')
     if faults:
@@ -376,7 +377,7 @@ def summed(device, circuit, touched):
     device['stage']['link'] = k(max(link, 1e-9), 'F')
     device['panel']['store'] = k(max(store, 1e-6), 'F')
     device['filter'] = {'coil': k(max(sum(coils), 1e-6), 'H'), 'choke_leak': k(max(sum(circuit.figure(ref, 'leak') for ref in chokes), 1e-7), 'H'), 'resistance': k(ohms, 'ohm'),
-                        'capacitor': k(max(filter_, 1e-9), 'F'), 'bridge_resistance': k(2 * max(circuit.figure(ref, 'on_hot') for ref in bridge), 'ohm')}
+                        'capacitor': k(max(filter_, 1e-9), 'F'), 'bridge_resistance': k(2 * max(circuit.figure(ref, 'on_hot') for ref in bridge) / max(1, len(bridge) // 4), 'ohm')}
     shunt = next(ref for ref, part in of('shunt') if set(part['pins'].values()) == {'BRET', 'HRET'})
     device['sense']['shunt'] = k(circuit.figure(shunt, 'ohms'), 'ohm')
 
