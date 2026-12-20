@@ -1,7 +1,8 @@
 -- When the inverter must let go of the wires, and when it must not.
 
 from Prim.Native.Nat use suc, zero, ℕ, ◌+◌, ◌<◌, ◌≤◌
-from Rattle.control.types use Far, Good, Near, guard-Class, guard-Guard, guard-Limits
+from Rattle.control.types use
+    Close, Far, Feed, First, Good, Near, Second, guard-Class, guard-Guard, guard-Limits, relay-Orders, relay-Step, wave-Command
 from native.Bool use leb, ltb
 from std.Bool use Bool, cond, false, true
 from std.List use List, [], ◌∷◌, ◌++◌
@@ -65,3 +66,21 @@ ForgivesShort = (l : guard-Limits) (g : guard-Guard) (n : ℕ)
 abbrev pub StaysOff : Type 0
 StaysOff = (l : guard-Limits) (g : guard-Guard) (n : ℕ)
     → g.tripped ≡ true → g.good ≡ 0 → n ≤ l.wait → (after l g (times n Good)).tripped ≡ true
+
+-- What each step of the relays orders. The power stage runs in one step alone, with both relays closed.
+abbrev pub orders_of : relay-Step → relay-Orders
+orders_of Second = record { first = false; second = true; run = false; }
+orders_of First = record { first = true; second = false; run = false; }
+orders_of Close = record { first = true; second = true; run = false; }
+orders_of Feed = record { first = true; second = true; run = true; }
+orders_of _ = record { first = false; second = false; run = false; }
+
+-- Everything off: the power stage, the bridge and both relays. This is all that a tripped guard lets through.
+abbrev pub all_off : Bool → wave-Command
+all_off side = record { run = false; duty = 0; bridge = false; positive = side; first = false; second = false; }
+
+abbrev pub Off : wave-Command → Type 0
+Off c = (c.run ≡ false) × (c.bridge ≡ false) × (c.duty ≡ 0) × (c.first ≡ false) × (c.second ≡ false)
+
+abbrev pub Closed : wave-Command → Type 0
+Closed c = (c.first ≡ true) × (c.second ≡ true)

@@ -482,6 +482,7 @@ impl Chip {
             run: self.level(0, 10) == Some(false),
             on: [first, second],
             legs: [high(0, 11), high(0, 12), high(0, 15), high(1, 3)],
+            relays: [high(1, 5), high(1, 7)],
             lamp: high(1, 0),
         }
     }
@@ -639,8 +640,8 @@ impl Chip {
                     0x80 | 0x84 | 0x88 | 0x8C => {
                         let item = (low as usize - 0x80) / 4;
                         let value = self.adc[k].results[item];
-                        if k == 1 && item < 3 {
-                            self.last.read[item] = value;
+                        if k == 1 {
+                            self.last.read[if item < 3 { item } else { 4 }] = value;
                         }
                         value
                     }

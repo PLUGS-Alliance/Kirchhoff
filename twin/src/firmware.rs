@@ -1,12 +1,12 @@
 //! The firmware room: the real program for the chip, run on the chip's model, in the rig.
 
 use crate::plan::{self, Plan};
-use crate::soc::{self, Booted, Joined};
+use crate::soc::{self, Booted, Joined, Pins, Start};
 use crate::trip::save;
 use device::amount::{read, round, si};
 use device::Device;
 use json::Json;
-use control::Settings;
+use control::{Settings, Step};
 use units::Quantity;
 
 /// The port, as a number, and the pin of the chip that a net ends at.
@@ -57,11 +57,11 @@ pub fn settings(device: &Device, out: &str) -> Result<bool, String> {
     let set = plan::settings(device, &plan)?;
     let hertz = device.si("chip.clock", Quantity::Frequency)?;
     let crystal = device.si("chip.crystal", Quantity::Frequency)?;
-    let mut text = String::from("//! Written by the twin, from the device file. Don't edit it.\n\nuse crate::guard::Limits;\nuse crate::wave::Settings;\n\n");
+    let mut text = String::from("//! Written by the twin, from the device file. Don't edit it.\n\nuse crate::guard::Limits;\nuse crate::relay::Contacts;\nuse crate::wave::Settings;\n\n");
     text.push_str("#[derive(Clone, Copy)]\npub struct Pin {\n    pub port: usize,\n    pub number: u32,\n}\n\n");
     for (name, net) in [
         ("FIRST", "IN1"), ("SECOND", "IN2"), ("DISABLE", "DIS"), ("A_HIGH", "AH"), ("A_LOW", "AL"), ("B_HIGH", "BH"), ("B_LOW", "BL"),
-        ("LAMP", "LED"),
+        ("RELAY_LINE", "RL1"), ("RELAY_NEUTRAL", "RL2"), ("LAMP", "LED"),
     ] {
         let (port, number) = pin_of(device, net)?;
         text.push_str(&format!("pub const {}: Pin = Pin {{ port: {}, number: {} }};\n", name, port, number));
@@ -69,7 +69,7 @@ pub fn settings(device: &Device, out: &str) -> Result<bool, String> {
     if pin_of(device, "IN1")? != (0, 8) || pin_of(device, "IN2")? != (0, 9) || pin_of(device, "VI")? != (0, 1) {
         return Err(String::from("the firmware needs the two switches at PA8 and PA9, and the current at PA1"));
     }
-    for (name, net) in [("CHANNEL_LINE", "VL"), ("CHANNEL_NEUTRAL", "VN"), ("CHANNEL_PANEL", "VP"), ("CHANNEL_HEAT", "TH")] {
+    for (name, net) in [("CHANNEL_LINE", "VL"), ("CHANNEL_NEUTRAL", "VN"), ("CHANNEL_PANEL", "VP"), ("CHANNEL_LINK", "VK"), ("CHANNEL_HEAT", "TH")] {
         text.push_str(&format!("pub const {}: u32 = {};\n", name, channel(net, pin_of(device, net)?)?));
     }
     // Inside the first converter, the amplifier's output is channel 13.
@@ -109,11 +109,16 @@ pub fn settings(device: &Device, out: &str) -> Result<bool, String> {
     ] {
         text.push_str(&format!("        {}: {},\n", name, value));
     }
+    text.push_str("    },\n    contacts: Contacts {\n");
+    let c = &set.contacts;
+    for (name, value) in [("check", c.check), ("volts", c.volts), ("close", c.close), ("open", c.open), ("usual", c.usual)] {
+        text.push_str(&format!("        {}: {},\n", name, value));
+    }
     text.push_str("    },\n");
     for (name, value) in [
         ("tick", set.tick), ("blank", set.blank), ("late", set.late), ("rest", set.rest), ("push", set.push), ("swap", set.swap),
         ("gain", set.gain), ("most_push", set.most_push), ("follow", set.follow), ("drive", set.drive), ("most_current", set.most_current),
-        ("line_step", set.line_step), ("panel_step", set.panel_step), ("current_step", set.current_step), ("stage", set.stage),
+        ("line_step", set.line_step), ("panel_least", set.panel_least), ("panel_open", set.panel_open), ("panel_step", set.panel_step), ("current_step", set.current_step), ("stage", set.stage),
         ("top", set.top), ("most_duty", set.most_duty),
     ] {
         text.push_str(&format!("    {}: {},\n", name, value));
@@ -165,9 +170,16 @@ impl Quiet {
     }
 
     fn fine(&mut self, plan: &Plan, long: f64) {
+        // With its relays open, the chip's ground floats halfway between the lines. Closed, it lies on the lower one, and the
+        // link has the mains' peak. The contacts move with the order here: how long they take is the rig's.
         let now = self.line * (self.round * self.time).sin();
+        let closed = self.joined.chip.out().relays;
+        let fed = closed[0] && closed[1] || plan.relays[0].is_none() && plan.relays[1].is_none();
+        let lift = plan.line_lift / plan.line_step;
+        let ground = if fed { if now < 0.0 { now } else { 0.0 } } else { 0.5 * now - lift };
         let panel = (plan.panel_volts - plan.panel_lost) / plan.panel_step;
-        self.joined.run(long, now, -now, 0.0, panel);
+        let link = if fed { self.line * plan.line_step / plan.link_step } else { 0.0 };
+        self.joined.run(long, &Pins { line: now - ground + plan.line_rest, neutral: plan.line_rest - ground, current: 0.0, panel, link });
         self.time += long;
     }
 
@@ -179,7 +191,7 @@ impl Quiet {
         while !self.joined.fresh {
             self.step(plan);
         }
-        self.joined.waited();
+        self.joined.begin(&Start { tripped: false, good: 0, step: Step::Feed });
     }
 
     /// Runs on until the drivers are on or off, or the time is up. Gives the time that it took.

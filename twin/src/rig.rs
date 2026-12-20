@@ -4,9 +4,9 @@
 //! stage is averaged over each period of its switches, and everything after it is solved every two microseconds.
 //! None of this is proved. The circuit room has ngspice solve the worst runs again, as a second opinion.
 
-use crate::plan::Plan;
-use crate::soc::{Joined, Seen, UNSEEN};
-use control::{Command, Controller, Guard, Reading, Settings};
+use crate::plan::{Plan, Surge};
+use crate::soc::{Joined, Pins, Seen, Start, UNSEEN};
+use control::{Command, Controller, Flaw, Reading, Settings, Step};
 use std::f64::consts::PI;
 
 /// A small random number generator, so that each run can be repeated from its seed.
@@ -57,6 +57,41 @@ pub enum Event {
     Notches(f64, f64),
     /// A capacitor bank is switched on nearby: a ringing of this many volts at this many hertz.
     Rings(f64, f64, f64),
+    /// The plug comes out of the wall. Behind the blades there is no mains and no house.
+    Unplugged(f64),
+}
+
+/// When an event starts, or the end of the run if there is none.
+pub fn starts(event: Event, ends: f64) -> f64 {
+    match event {
+        Event::Opens(at) => at,
+        Event::Sags(at, _, _) => at,
+        Event::Jumps(at, _) => at,
+        Event::Slides(at, _, _) => at,
+        Event::Notches(at, _) => at,
+        Event::Rings(at, _, _) => at,
+        Event::Unplugged(at) => at,
+        Event::None => ends,
+    }
+}
+
+/// How a run begins.
+#[derive(Clone, Copy)]
+pub enum Begins {
+    /// The relays are closed and the program feeds the wires.
+    Feeding,
+    /// The five minutes of good mains are just over. The program tries its relays, closes them and starts.
+    Waiting,
+}
+
+/// How one contact is.
+#[derive(Clone, Copy)]
+pub enum Contact {
+    Good,
+    /// It stays closed, whatever its coil does.
+    Welded,
+    /// It stays open.
+    Dead,
 }
 
 /// One run. The load's numbers are those of the standard island test: how its power and its reactive power stand to the
@@ -80,6 +115,22 @@ pub struct Case {
     pub build: Build,
     /// The mains' own resistance and inductance, as a part of the usual. Weak wiring has more.
     pub weak: f64,
+    pub begins: Begins,
+    /// The contact in the line and the one in the neutral.
+    pub contacts: [Contact; 2],
+    /// How many cycles before the event the current is looked at, for its harmonics.
+    pub cycles: f64,
+    /// How long a run goes on after the program has tripped, in seconds.
+    pub after: f64,
+}
+
+/// A case at full power on the mains as they should be, with nothing wrong.
+pub fn plain(plan: &Plan, event: Event, ends: f64, seed: u64, build: Build) -> Case {
+    Case {
+        power: 1.0, real: 1.0, reactive: 0.0, quality: 1.0, hertz: plan.hertz, volts: plan.volts, fifth: 0.0, seventh: 0.0,
+        phase: 0.0, event, ends, seed, build, weak: 1.0, begins: Begins::Feeding, contacts: [Contact::Good, Contact::Good],
+        cycles: 6.0, after: 0.02,
+    }
 }
 
 /// How one built inverter differs from the design, as parts of each value.
@@ -96,6 +147,12 @@ pub struct Build {
     pub offset: f64,
     /// The drop of the diode that reads the panel.
     pub drop: f64,
+    /// How far the resting points of the two pins that read the mains are off, as parts of them.
+    pub line_rest: f64,
+    pub neutral_rest: f64,
+    /// How long each relay takes to close and to let go, as parts of the most that its sheet states.
+    pub close: [f64; 2],
+    pub open: [f64; 2],
 }
 
 pub const AS_DESIGNED: Build = Build {
@@ -109,6 +166,10 @@ pub const AS_DESIGNED: Build = Build {
     clock: 1.0,
     offset: 0.0,
     drop: 1.0,
+    line_rest: 0.0,
+    neutral_rest: 0.0,
+    close: [1.0, 1.0],
+    open: [1.0, 1.0],
 };
 
 /// A build with each part somewhere in its tolerance.
@@ -125,6 +186,11 @@ pub fn any_build(plan: &Plan, dice: &mut Dice) -> Build {
         clock: 1.0 + t.clock * dice.from(-1.0, 1.0),
         offset: t.offset * dice.from(-1.0, 1.0),
         drop: 1.0 + t.drop * dice.from(-1.0, 1.0),
+        // Half of the difference between two resistors.
+        line_rest: t.middle * 0.5 * (dice.from(-1.0, 1.0) + dice.from(-1.0, 1.0)),
+        neutral_rest: t.middle * 0.5 * (dice.from(-1.0, 1.0) + dice.from(-1.0, 1.0)),
+        close: [dice.from(t.relay, 1.0), dice.from(t.relay, 1.0)],
+        open: [dice.from(t.relay, 1.0), dice.from(t.relay, 1.0)],
     }
 }
 
@@ -134,17 +200,27 @@ pub struct Outcome {
     /// When the guard tripped, and when the last power went out, from the start of the run.
     pub tripped: Option<f64>,
     pub last_power: f64,
+    /// When the power stage first ran, and when the first contact opened after the trip.
+    pub began: Option<f64>,
+    pub opened: Option<f64>,
+    /// When each contact closed: the time, 0 for the line's and 1 for the neutral's, and the volts between the two lines.
+    pub closings: Vec<(f64, usize, f64)>,
+    /// What the program says of the contacts.
+    pub flaw: Flaw,
     /// Everything but the fundamental in the current, as a part of the rated current, over the last whole cycles before
     /// the event, and the power sent out.
     pub distortion: f64,
     pub sent: f64,
     pub power_factor: f64,
+    /// The mean of the current over those cycles, in amperes.
+    pub direct: f64,
     /// The highest voltage at the outlet and on the link after the event.
     pub peak: f64,
     pub link_peak: f64,
-    /// The trace, if it was asked for: time, outlet volts, current, frequency as the guard sees it, and the current in
-    /// the house's coil.
-    pub trace: Vec<[f64; 5]>,
+    /// The trace, if it was asked for: time, outlet volts, current, frequency as the guard sees it, the current in the
+    /// house's coil, the link's volts, the panel's volts, and the contacts that are closed, 1 for the line's and 2 for the
+    /// neutral's.
+    pub trace: Vec<[f64; 8]>,
     /// What the control code ordered in each period of the switches, if a trace was asked for.
     pub orders: Vec<Order>,
     /// How the chip did, if the rig ran one, and what it did wrong.
@@ -218,9 +294,348 @@ impl Mains {
 /// The run starts at the end of the five minutes that the inverter waits, with this long still to go.
 const WAITS: f64 = 0.1;
 
-fn counts(volts: f64, step: f64) -> u16 {
-    let n = volts / step + 0.5;
+fn counts(steps: f64) -> u16 {
+    let n = steps + 0.5;
     if n < 0.0 { 0 } else if n > 4095.0 { 4095 } else { n as u16 }
+}
+
+fn between(value: f64, low: f64, high: f64) -> f64 {
+    if value > high { high } else if value < low { low } else { value }
+}
+
+/// One contact of a relay: what its coil was last told, and when its contact follows.
+#[derive(Clone, Copy)]
+struct Blade {
+    closed: bool,
+    told: bool,
+    moves: f64,
+}
+
+const OPEN: f64 = 1.0e9;
+
+/// One inverter in the rig: its program, its power stage, its filter and its relays.
+struct Unit {
+    build: Build,
+    set: Settings,
+    controller: Controller,
+    chip: Option<Joined>,
+    dice: Dice,
+    command: Command,
+    /// Whether the five minutes are over, and whether the guard has let the program start since.
+    waited: bool,
+    armed: bool,
+    next_tick: f64,
+    blades: [Blade; 2],
+    contacts: [Contact; 2],
+    /// The voltage on its own output capacitor. It's the house's voltage while both contacts are closed.
+    volts: f64,
+    /// The current out of its filter, and the voltage on the link.
+    amps: f64,
+    link: f64,
+    panel: f64,
+    /// The panel's voltage as the winding last showed it.
+    shown: f64,
+    /// What the stage puts into the link in this period.
+    into: f64,
+    sensed: f64,
+    sensed_for: usize,
+    out_farads: f64,
+    link_farads: f64,
+    filter: f64,
+    filter_ohms: f64,
+    tripped: Option<f64>,
+    last_power: f64,
+    began: Option<f64>,
+    opened: Option<f64>,
+    closings: Vec<(f64, usize, f64)>,
+}
+
+impl Unit {
+    fn new(plan: &Plan, set: &Settings, case: &Case, build: Build, seed: u64) -> Unit {
+        let chip = match &plan.chip {
+            Some(booted) => Some(Joined::new(booted, set, seed)),
+            None => None,
+        };
+        let closed = match case.begins {
+            Begins::Feeding => true,
+            Begins::Waiting => false,
+        };
+        let mut blades = [Blade { closed, told: closed, moves: OPEN }; 2];
+        for k in 0..2 {
+            if plan.relays[k].is_none() {
+                blades[k].closed = true;
+            }
+            match case.contacts[k] {
+                Contact::Welded => blades[k].closed = true,
+                Contact::Dead => blades[k].closed = false,
+                Contact::Good => {}
+            }
+        }
+        Unit {
+            build, set: *set, controller: Controller::new(set), chip, dice: Dice::new(seed),
+            command: Command { run: false, duty: 0, bridge: false, positive: true, first: false, second: false },
+            waited: false, armed: false, next_tick: 0.0, blades, contacts: case.contacts, volts: 0.0, amps: 0.0,
+            link: match case.begins { Begins::Feeding => 20.0, Begins::Waiting => 0.0 },
+            panel: plan.panel_volts, shown: 0.0, into: 0.0, sensed: 0.0, sensed_for: 0,
+            out_farads: plan.out_farads * build.capacitor, link_farads: plan.link_farads * build.capacitor,
+            filter: plan.filter_henries * build.filter_coil, filter_ohms: plan.filter_ohms,
+            tripped: None, last_power: 0.0, began: None, opened: None, closings: Vec::new(),
+        }
+    }
+
+    /// Whether its filter is joined to the house.
+    fn joined(&self) -> bool {
+        self.blades[0].closed && self.blades[1].closed
+    }
+
+    /// How far the two lines stand above the chip's ground, with so many volts between them.
+    ///
+    /// The dividers alone would hold the ground halfway between the lines, and below that by as much as their pins rest
+    /// above it. But a closed contact joins its line to the bridge, and the bridge's diodes hold the ground under that line,
+    /// and the link over it.
+    fn above_ground(&self, plan: &Plan, volts: f64) -> (f64, f64) {
+        let rests = 0.5 * volts - plan.line_lift;
+        let (low, high) = match (self.blades[0].closed, self.blades[1].closed) {
+            (true, true) => if volts < 0.0 { (volts, 0.0) } else { (0.0, volts) },
+            (true, false) => (volts, volts),
+            (false, true) => (0.0, 0.0),
+            (false, false) => (rests, rests),
+        };
+        let ground = if self.command.bridge { low } else { between(rests, high - self.link - 1.8, low + 0.9) };
+        (volts - ground, -ground)
+    }
+
+    /// The steps that the two pins at the mains would read with no noise.
+    fn at_mains(&self, plan: &Plan, volts: f64) -> (f64, f64) {
+        let (line, neutral) = self.above_ground(plan, volts);
+        let build = &self.build;
+        (
+            line * build.line_gain / plan.line_step + plan.line_rest * (1.0 + build.line_rest) + build.offset,
+            neutral * build.neutral_gain / plan.line_step + plan.line_rest * (1.0 + build.neutral_rest),
+        )
+    }
+
+    fn at_panel(&self, plan: &Plan) -> f64 {
+        (self.shown - plan.panel_lost * self.build.drop) * self.build.panel_gain / plan.panel_step
+    }
+
+    /// The five minutes are over, says the rig, as a debugger would.
+    fn begin(&mut self, case: &Case) {
+        self.waited = true;
+        let feeding = match case.begins {
+            Begins::Feeding => true,
+            Begins::Waiting => false,
+        };
+        let start = begun(&self.set, feeding);
+        match &mut self.chip {
+            Some(joined) => joined.begin(&start),
+            None => start.give(&mut self.controller),
+        }
+    }
+
+    /// The control code reads, and gives its orders.
+    fn tick(&mut self, plan: &Plan, volts: f64) {
+        let current = if self.sensed_for == 0 { 0.0 } else { self.sensed / self.sensed_for as f64 };
+        self.sensed = 0.0;
+        self.sensed_for = 0;
+        let noise = plan.noise;
+        let (line, neutral) = self.at_mains(plan, volts);
+        let panel = self.at_panel(plan);
+        let dice = &mut self.dice;
+        let reading = Reading {
+            line: counts(line + noise * dice.bell()),
+            neutral: counts(neutral + noise * dice.bell()),
+            current: counts(current * self.build.current_gain / plan.current_step + noise * dice.bell()),
+            panel: counts(panel + noise * dice.bell()),
+            link: counts(self.link / plan.link_step + noise * dice.bell()),
+        };
+        self.command = self.controller.tick(&self.set, reading);
+    }
+
+    /// What a period of the switches takes from the panel, and what it brings to the link.
+    fn stage(&mut self, plan: &Plan, sun: f64, period: f64) -> (f64, f64, f64) {
+        let on = if self.command.run { self.command.duty as f64 / plan.top as f64 * period } else { 0.0 };
+        let henry = plan.coil_henries * self.build.coil;
+        let peak = self.panel * on / henry;
+        let energy = plan.phases * 0.5 * henry * peak * peak * plan.stage_share;
+        let most = plan.phases * peak / plan.turns * 0.5;
+        let into = energy * plan.switching / (if self.link > 1.0 { self.link } else { 1.0 } + 1.5);
+        self.into = if into > most { most } else { into };
+        // The winding shows the panel's voltage only while a switch is on. In between, its capacitor empties.
+        if on > 3.0e-7 {
+            self.shown = self.panel;
+        } else {
+            self.shown *= plan.panel_fades;
+        }
+        // The panel gives what it can at its voltage, and the capacitors beside it hold the rest.
+        let given = plan.panel_amps * (1.0 - ((self.panel - plan.panel_open) / plan.panel_bend).exp()) * sun;
+        self.panel += (given - plan.phases * 0.5 * peak * on * plan.switching) * period / plan.panel_farads;
+        self.link -= period * self.link / (plan.link_ohms * self.link_farads);
+        (on, energy * plan.switching, most)
+    }
+
+    /// Passes the orders on to the relays, and moves the contacts whose time has come. `house` is the house's voltage and
+    /// what holds it.
+    fn relays(&mut self, plan: &Plan, time: f64, house: &mut f64, house_farads: f64) {
+        let told = [self.command.first, self.command.second];
+        for k in 0..2 {
+            let relay = match &plan.relays[k] {
+                Some(relay) => relay,
+                None => continue,
+            };
+            if told[k] != self.blades[k].told {
+                self.blades[k].told = told[k];
+                self.blades[k].moves = time + if told[k] { relay.close * self.build.close[k] } else { relay.open * self.build.open[k] };
+            }
+            if time < self.blades[k].moves {
+                continue;
+            }
+            self.blades[k].moves = OPEN;
+            let closes = match self.contacts[k] {
+                Contact::Welded => true,
+                Contact::Dead => false,
+                Contact::Good => self.blades[k].told,
+            };
+            if closes == self.blades[k].closed {
+                continue;
+            }
+            self.blades[k].closed = closes;
+            if closes {
+                self.closings.push((time, k, *house));
+                if self.joined() {
+                    // Two capacitors share their charge at once. The rush between them is the circuit room's.
+                    *house = (*house * house_farads + self.volts * self.out_farads) / (house_farads + self.out_farads);
+                }
+            } else {
+                self.volts = *house;
+                if self.tripped.is_some() && self.opened.is_none() {
+                    self.opened = Some(time);
+                }
+            }
+        }
+        if !self.joined() {
+            // What the dividers pass while the bridge's diodes hold the ground up ends in the link.
+            let (line, neutral) = self.above_ground(plan, *house);
+            let leak = (line + neutral - 2.0 * plan.line_lift) / plan.line_ohms;
+            if leak > 0.0 {
+                self.link += leak * plan.period() / self.link_farads;
+            }
+        }
+    }
+
+    /// One short step of the bridge and the filter against this voltage. Gives what flows through the bridge's shunt.
+    fn step(&mut self, plan: &Plan, h: f64, volts: f64) -> f64 {
+        let side = if self.command.positive { 1.0 } else { -1.0 };
+        let on = self.command.bridge;
+        // The bridge: its switches join the link to the filter either way round. With them off, its diodes let current only
+        // back into the link.
+        let applied = if on {
+            side * self.link - plan.bridge_ohms * self.amps
+        } else if self.amps > 0.0 {
+            -self.link - 1.8
+        } else if self.amps < 0.0 {
+            self.link + 1.8
+        } else if volts > self.link + 1.8 {
+            self.link + 1.8
+        } else if volts < -self.link - 1.8 {
+            -self.link - 1.8
+        } else {
+            volts
+        };
+        let was = self.amps;
+        self.amps += h / self.filter * (applied - self.filter_ohms * self.amps - volts);
+        if !on && was * self.amps < 0.0 {
+            self.amps = 0.0;
+        }
+        let drawn = if on { side * self.amps } else if self.amps < 0.0 { self.amps } else { -self.amps };
+        self.link += h / self.link_farads * (self.into - drawn);
+        if self.link < -0.7 {
+            self.link = -0.7;
+        }
+        self.link = held(&plan.link_surge, self.link, h / self.link_farads);
+        self.sensed += drawn;
+        self.sensed_for += 1;
+        drawn
+    }
+
+    /// The chip runs on for one short step, and what it drives counts from the next step on.
+    fn chip_step(&mut self, plan: &Plan, case: &Case, h: f64, time: f64, volts: f64, drawn: f64) {
+        let (line, neutral) = self.at_mains(plan, volts);
+        let panel = self.at_panel(plan);
+        let current = drawn * self.build.current_gain / plan.current_step;
+        let link = self.link / plan.link_step;
+        let begins = !self.waited && time >= WAITS;
+        let mut now = false;
+        if let Some(joined) = &mut self.chip {
+            joined.run(h / self.build.clock, &Pins { line, neutral, current, panel, link });
+            now = begins && joined.fresh;
+        }
+        if now {
+            self.begin(case);
+        }
+        if let Some(joined) = &self.chip {
+            let order = joined.command(plan.top);
+            self.command = Command { duty: self.command.duty, ..order };
+        }
+        self.watch(time);
+    }
+
+    /// Notes the moment at which the guard trips, once it has let the program start.
+    fn watch(&mut self, time: f64) {
+        let tripped = match &self.chip {
+            Some(joined) => joined.tripped(),
+            None => self.controller.guard.tripped,
+        };
+        if self.waited && !tripped {
+            self.armed = true;
+        }
+        if self.armed && tripped && self.tripped.is_none() {
+            self.tripped = Some(time);
+        }
+    }
+
+    fn hertz(&self) -> f64 {
+        match &self.chip {
+            Some(joined) => joined.beside.hertz(),
+            None => self.controller.hertz(),
+        }
+    }
+}
+
+/// Where a program stands that has fed the wires for a while, or that has just waited long enough.
+fn begun(set: &Settings, feeding: bool) -> Start {
+    Start {
+        tripped: !feeding,
+        good: if feeding { 0 } else { set.limits.wait },
+        step: if feeding { Step::Feed } else { Step::Rest },
+    }
+}
+
+/// The volts that are left of `volts` once the varistor has taken its part of a capacitor's charge, over a step of `share`
+/// seconds for each farad.
+fn held(surge: &Option<Surge>, volts: f64, share: f64) -> f64 {
+    let surge = match surge {
+        Some(surge) => surge,
+        None => return volts,
+    };
+    let size = if volts < 0.0 { -volts } else { volts };
+    if size < 0.7 * surge.knee {
+        return volts;
+    }
+    let steep = (surge.amps / 0.001).ln() / (surge.clamp / surge.knee).ln();
+    // v + share * i(v) = size. The curve bends one way only, so Newton's steps from above never overshoot.
+    let mut v = size;
+    for _ in 0..40 {
+        let amps = surge.amps * (v / surge.clamp).powf(steep);
+        let off = v + share * amps - size;
+        let next = v - off / (1.0 + share * amps * steep / v);
+        if v - next < 1.0e-6 * size {
+            v = next;
+            break;
+        }
+        v = next;
+    }
+    if volts < 0.0 { -v } else { v }
 }
 
 /// Runs one case. `steps` is how many solver steps there are in a period of the switches.
@@ -229,174 +644,107 @@ pub fn run(plan: &Plan, set: &Settings, case: &Case, trace: bool) -> Outcome {
 }
 
 pub fn run_with(plan: &Plan, set: &Settings, case: &Case, trace: bool, steps: usize) -> Outcome {
-    let build = &case.build;
-    let period = 1.0 / plan.switching;
+    let period = plan.period();
     let h = period / steps as f64;
-    let mut dice = Dice::new(case.seed);
     let mut settings = *set;
     settings.drive = (set.drive as f64 * case.power) as u32;
 
     // The load is tuned for the power that the inverter sends out, at the voltage of the mains.
     let watts = plan.watts * case.power;
     let round = 2.0 * PI * case.hertz;
-    let ohms = case.volts * case.volts / (watts * case.real);
-    let farads = case.quality * watts / (round * case.volts * case.volts);
-    let henries = case.volts * case.volts / (round * case.quality * watts * (1.0 + case.reactive));
-
-    let out_farads = plan.out_farads * build.capacitor;
-    let node = out_farads + farads;
-    let link_farads = plan.link_farads * build.capacitor;
-    let filter = plan.filter_henries * build.filter_coil;
+    let mut ohms = case.volts * case.volts / (watts * case.real);
+    // Nothing is without some capacitance, if only that of the varistor and the wires.
+    let least_farads = 1.0e-10 + match &plan.surge { Some(surge) => surge.farads, None => 0.0 };
+    let mut farads = case.quality * watts / (round * case.volts * case.volts) + least_farads;
+    let mut henries = case.volts * case.volts / (round * case.quality * watts * (1.0 + case.reactive));
 
     let mut mains = Mains { angle: case.phase, hertz: case.hertz };
-    let mut controller = Controller::new(&settings);
-    let mut chip = match &plan.chip {
-        Some(booted) => Some(Joined::new(booted, &settings, case.seed)),
-        None => None,
-    };
-    let mut waited = false;
-    let mut command = Command { run: false, duty: 0, bridge: false, positive: true };
-
-    let (mut volts, mut coil, mut grid, mut sent_current, mut link) = (0.0f64, 0.0f64, 0.0f64, 0.0f64, 20.0f64);
-    let mut panel = plan.panel_volts;
+    let mut unit = Unit::new(plan, &settings, case, case.build, case.seed);
+    // The house: its voltage, and the currents in its coil and in from the mains.
+    let (mut volts, mut coil, mut grid) = (0.0f64, 0.0f64, 0.0f64);
     let mut closed = true;
-    let opens = match case.event {
-        Event::Opens(at) => at,
-        Event::Sags(at, _, _) => at,
-        Event::Jumps(at, _) => at,
-        Event::Slides(at, _, _) => at,
-        Event::Notches(at, _) => at,
-        Event::Rings(at, _, _) => at,
-        Event::None => case.ends,
-    };
-    let islands = match case.event {
-        Event::Opens(_) => true,
-        _ => false,
+    let opens = starts(case.event, case.ends);
+    let (islands, unplugs) = match case.event {
+        Event::Opens(_) => (true, false),
+        Event::Unplugged(_) => (true, true),
+        _ => (false, false),
     };
 
-    let tick = plan.tick * build.clock;
-    let mut next_tick = 0.0;
+    let tick = plan.tick * case.build.clock;
     let mut time = 0.0;
     let mut result = Outcome {
-        tripped: None, last_power: 0.0, distortion: 0.0, sent: 0.0, power_factor: 0.0, peak: 0.0, link_peak: 0.0,
-        trace: Vec::new(), orders: Vec::new(), chip: UNSEEN, notes: Vec::new(),
+        tripped: None, last_power: 0.0, began: None, opened: None, closings: Vec::new(), flaw: Flaw::Nothing, distortion: 0.0,
+        sent: 0.0, power_factor: 0.0, direct: 0.0, peak: 0.0, link_peak: 0.0, trace: Vec::new(), orders: Vec::new(), chip: UNSEEN,
+        notes: Vec::new(),
     };
-    // The current over the last six whole cycles before the event, for its harmonics.
-    let cycles = 6.0;
-    let window = opens - cycles / case.hertz;
-    let (mut c1, mut s1, mut squares, mut volt_squares, mut work, mut taken) = (0.0, 0.0, 0.0, 0.0, 0.0, 0usize);
-    let (mut sensed, mut sensed_for) = (0.0f64, 0usize);
+    // The current over the last whole cycles before the event, for its harmonics.
+    let window = opens - case.cycles / case.hertz;
+    let (mut c1, mut s1, mut squares, mut volt_squares, mut work, mut sum, mut taken) = (0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0usize);
     let mut kept = 0usize;
+    let feeding = match case.begins {
+        Begins::Feeding => true,
+        Begins::Waiting => false,
+    };
     while time < case.ends {
-        if let Some(joined) = &mut chip {
-            command = joined.command(plan.top);
-        } else if time >= next_tick {
-            next_tick += tick;
-            let noise = plan.noise;
-            let current = if sensed_for == 0 { 0.0 } else { sensed / sensed_for as f64 };
-            sensed = 0.0;
-            sensed_for = 0;
-            let reading = Reading {
-                line: counts(volts * build.line_gain + (build.offset + noise * dice.bell()) * plan.line_step, plan.line_step),
-                neutral: counts(-volts * build.neutral_gain + noise * dice.bell() * plan.line_step, plan.line_step),
-                current: counts(current * build.current_gain + noise * dice.bell() * plan.current_step, plan.current_step),
-                panel: counts((panel - plan.panel_lost * build.drop) * build.panel_gain + noise * dice.bell() * plan.panel_step, plan.panel_step),
-            };
-            if !waited && time >= WAITS {
-                // Five minutes of good mains have passed. It starts here.
-                waited = true;
-                controller.guard = Guard { tripped: false, far: 0, near: 0, good: 0 };
+        if let Some(joined) = &unit.chip {
+            unit.command = joined.command(plan.top);
+        } else if time >= unit.next_tick {
+            unit.next_tick += tick;
+            if !unit.waited && time >= WAITS {
+                unit.begin(case);
             }
-            command = controller.tick(&settings, reading);
-            if waited && controller.guard.tripped && result.tripped.is_none() {
-                result.tripped = Some(time);
-            }
+            unit.tick(plan, volts);
+            unit.watch(time);
         }
-        // One period of the switches: what they take from the panel comes to the link.
-        let on = if command.run { command.duty as f64 / plan.top as f64 * period } else { 0.0 };
-        let henry = plan.coil_henries * build.coil;
-        let peak = panel * on / henry;
-        let energy = plan.phases * 0.5 * henry * peak * peak * plan.stage_share;
-        let most = plan.phases * peak / plan.turns * 0.5;
-        let into = energy * plan.switching / (if link > 1.0 { link } else { 1.0 } + 1.5);
-        let into = if into > most { most } else { into };
+        if unit.command.run && unit.began.is_none() {
+            unit.began = Some(time);
+        }
+        let (on, gives, most) = unit.stage(plan, case.power, period);
         if trace {
-            let side = if !command.bridge { 0 } else if command.positive { 1 } else { -1 };
-            result.orders.push(Order { time, on, side, watts: energy * plan.switching, most, panel });
+            let side = if !unit.command.bridge { 0 } else if unit.command.positive { 1 } else { -1 };
+            result.orders.push(Order { time, on, side, watts: gives, most, panel: unit.panel });
         }
-        // The panel gives what it can at its voltage, and the capacitors beside it hold the rest.
-        let given = plan.panel_amps * (1.0 - ((panel - plan.panel_open) / plan.panel_bend).exp()) * case.power;
-        panel += (given - plan.phases * 0.5 * peak * on * plan.switching) * period / plan.panel_farads;
-
-        let opened = islands && time >= opens;
-        if opened && closed {
+        // A run that begins in the middle holds its relays closed until the program knows of it.
+        if unit.waited || !feeding {
+            unit.relays(plan, time, &mut volts, farads);
+        }
+        if islands && closed && time >= opens {
             closed = false;
             grid = 0.0;
+            if unplugs {
+                // What is left at the blades: the dividers and the varistor.
+                ohms = 2.0 * plan.line_ohms;
+                henries = 1.0e12;
+                farads = least_farads;
+                coil = 0.0;
+            }
         }
+        let joined = unit.joined();
+        let node = farads + if joined { unit.out_farads } else { 0.0 };
         for _ in 0..steps {
             let source = mains.volts(case, time, h);
-            let side = if command.positive { 1.0 } else { -1.0 };
-            let on = command.bridge;
-            // The bridge: its switches join the link to the filter either way round. With them off, its diodes let
-            // current only back into the link.
-            let drop = plan.bridge_ohms * sent_current;
-            let applied = if on {
-                side * link - drop
-            } else if sent_current > 0.0 {
-                -link - 1.8
-            } else if sent_current < 0.0 {
-                link + 1.8
-            } else if volts > link + 1.8 {
-                link + 1.8
-            } else if volts < -link - 1.8 {
-                -link - 1.8
-            } else {
-                volts
-            };
-            let was = sent_current;
-            sent_current += h / filter * (applied - plan.filter_ohms * sent_current - volts);
-            if !on && was * sent_current < 0.0 {
-                sent_current = 0.0;
-            }
-            let drawn = if on { side * sent_current } else if sent_current < 0.0 { sent_current } else { -sent_current };
-            link += h / link_farads * (into - drawn);
-            if link < -0.7 {
-                link = -0.7;
-            }
+            let drawn = unit.step(plan, h, if joined { volts } else { unit.volts });
             coil += h / henries * volts;
             if closed {
                 grid += h / (plan.mains_henries * case.weak) * (source - plan.mains_ohms * case.weak * grid - volts);
             }
-            volts = (volts + h / node * (sent_current + grid - coil)) / (1.0 + h / (node * ohms));
-            sensed += drawn;
-            sensed_for += 1;
-            if let Some(joined) = &mut chip {
-                // The chip sees its pins, and what it drives counts from the next step on.
-                let seen = (panel - plan.panel_lost * build.drop) * build.panel_gain / plan.panel_step;
-                joined.run(
-                    h / build.clock, volts * build.line_gain / plan.line_step + build.offset, -volts * build.neutral_gain / plan.line_step,
-                    drawn * build.current_gain / plan.current_step, seen,
-                );
-                if !waited && time >= WAITS && joined.fresh {
-                    waited = true;
-                    joined.waited();
-                }
-                let order = joined.command(plan.top);
-                command.run = order.run;
-                command.bridge = order.bridge;
-                command.positive = order.positive;
-                if waited && result.tripped.is_none() && joined.tripped() {
-                    result.tripped = Some(time);
-                }
+            let sent = if joined { unit.amps } else { 0.0 };
+            volts = held(&plan.surge, (volts + h / node * (sent + grid - coil)) / (1.0 + h / (node * ohms)), h / node);
+            if !joined {
+                unit.volts += h / unit.out_farads * (unit.amps - unit.volts / plan.bleed_ohms);
+            }
+            if unit.chip.is_some() {
+                unit.chip_step(plan, case, h, time, volts, drawn);
             }
 
             if time >= window && time < opens {
                 let angle = 2.0 * PI * case.hertz * time;
-                c1 += sent_current * angle.cos();
-                s1 += sent_current * angle.sin();
-                squares += sent_current * sent_current;
+                c1 += sent * angle.cos();
+                s1 += sent * angle.sin();
+                squares += sent * sent;
                 volt_squares += volts * volts;
-                work += sent_current * volts;
+                work += sent * volts;
+                sum += sent;
                 taken += 1;
             }
             if time >= opens {
@@ -404,32 +752,38 @@ pub fn run_with(plan: &Plan, set: &Settings, case: &Case, trace: bool, steps: us
                 if size > result.peak {
                     result.peak = size;
                 }
-                if link > result.link_peak {
-                    result.link_peak = link;
+                if unit.link > result.link_peak {
+                    result.link_peak = unit.link;
                 }
             }
-            if sent_current * volts > 0.5 {
-                result.last_power = time;
+            if sent * volts > 0.5 {
+                unit.last_power = time;
             }
             time += h;
         }
         if trace {
             kept += 1;
             if kept % 10 == 0 {
-                let hertz = match &chip {
-                    Some(joined) => joined.beside.hertz(),
-                    None => controller.hertz(),
-                };
-                result.trace.push([time, volts, sent_current, hertz, coil]);
+                let contacts = if unit.blades[0].closed { 1.0 } else { 0.0 } + if unit.blades[1].closed { 2.0 } else { 0.0 };
+                result.trace.push([time, volts, unit.amps, unit.hertz(), coil, unit.link, unit.panel, contacts]);
             }
         }
-        if let Some(at) = result.tripped {
-            if time > at + 0.02 && !trace {
+        if let Some(at) = unit.tripped {
+            if time > at + case.after && !trace {
                 break;
             }
         }
     }
-    if let Some(joined) = chip {
+    result.tripped = unit.tripped;
+    result.last_power = unit.last_power;
+    result.began = unit.began;
+    result.opened = unit.opened;
+    result.flaw = match &unit.chip {
+        Some(joined) => joined.beside.relays.flaw,
+        None => unit.controller.relays.flaw,
+    };
+    result.closings = unit.closings;
+    if let Some(joined) = unit.chip {
         result.chip = joined.seen;
         result.notes = joined.chip.notes.clone();
     }
@@ -442,6 +796,7 @@ pub fn run_with(plan: &Plan, set: &Settings, case: &Case, trace: bool, steps: us
         result.distortion = if all > first { (all - first).sqrt() / rated } else { 0.0 };
         result.sent = work / n;
         result.power_factor = work / n / (all * volt_squares / n).sqrt();
+        result.direct = sum / n;
     }
     result
 }
@@ -450,6 +805,7 @@ pub fn run_with(plan: &Plan, set: &Settings, case: &Case, trace: bool, steps: us
 pub fn lived(case: &Case, outcome: &Outcome) -> Option<f64> {
     let opens = match case.event {
         Event::Opens(at) => at,
+        Event::Unplugged(at) => at,
         _ => return None,
     };
     match outcome.tripped {

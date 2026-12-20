@@ -12,11 +12,13 @@
 mod guard;
 mod kernel;
 mod registers;
+mod relay;
 mod settings;
 mod wave;
 
 use crate::guard::Guard;
 use crate::registers::*;
+use crate::relay::{Flaw, Relays};
 use crate::settings::*;
 use crate::wave::{Command, Controller, Reading, Settings};
 use core::arch::{asm, global_asm};
@@ -35,23 +37,28 @@ static CONTROLLER: Own<Controller> = Own(UnsafeCell::new(MaybeUninit::uninit()))
 #[no_mangle]
 static SETUP: Own<Settings> = Own(UnsafeCell::new(MaybeUninit::uninit()));
 
-/// Where the guard's fields lie in `CONTROLLER`, and the drive in `SETUP`, and how many words each task's stack has, for
-/// whoever looks at the program from outside.
+/// Where the guard's fields lie in `CONTROLLER`, the drive in `SETUP`, how many words each task's stack has, and where the
+/// relays' step lies in `CONTROLLER`, for whoever looks at the program from outside.
 #[no_mangle]
 #[used]
-static WHERE: [u32; 6] = [
+static WHERE: [u32; 8] = [
     (offset_of!(Controller, guard) + offset_of!(Guard, tripped)) as u32,
     (offset_of!(Controller, guard) + offset_of!(Guard, far)) as u32,
     (offset_of!(Controller, guard) + offset_of!(Guard, near)) as u32,
     (offset_of!(Controller, guard) + offset_of!(Guard, good)) as u32,
     offset_of!(Settings, drive) as u32,
     kernel::WORDS as u32,
+    (offset_of!(Controller, relays) + offset_of!(Relays, step)) as u32,
+    (offset_of!(Controller, relays) + offset_of!(Relays, left)) as u32,
 ];
 
 /// Passes of the control interrupt, and what keeps the inverter off, one bit for each reason.
 static TICKS: AtomicU32 = AtomicU32::new(0);
 #[no_mangle]
 static HOLD: AtomicU32 = AtomicU32::new(0);
+/// What is wrong with the relays' contacts: 1 for the line's welded, 2 for the neutral's, 3 for both, 4 for one that stays open.
+#[no_mangle]
+static FLAW: AtomicU32 = AtomicU32::new(0);
 /// The last time at which the slow task had looked at something.
 static SEEN: AtomicU32 = AtomicU32::new(0);
 
@@ -107,13 +114,28 @@ macro_rules! pins {
 
 /// Everything off, whatever else is wrong.
 fn safe() {
+    pins!([DISABLE], [A_HIGH, A_LOW, B_HIGH, B_LOW, RELAY_LINE, RELAY_NEUTRAL]);
+}
+
+/// The power stage off, and the relays as ordered.
+fn rest(command: Command) {
     pins!([DISABLE], [A_HIGH, A_LOW, B_HIGH, B_LOW]);
+    if command.first {
+        pins!([RELAY_LINE], []);
+    } else {
+        pins!([], [RELAY_LINE]);
+    }
+    if command.second {
+        pins!([RELAY_NEUTRAL], []);
+    } else {
+        pins!([], [RELAY_NEUTRAL]);
+    }
 }
 
 /// Gives the power stage its orders until the next tick.
 fn apply(command: Command) {
     if !command.run {
-        safe();
+        rest(command);
         TIM1_CCR1.set(0);
         TIM2_CCR3.set(0);
         return;
@@ -140,6 +162,7 @@ extern "C" fn control() {
         neutral: Register(ADC2 + JDR1 + 4).get() as u16,
         panel: Register(ADC2 + JDR1 + 8).get() as u16,
         current: Register(ADC1 + DR).get() as u16,
+        link: Register(ADC2 + JDR1 + 12).get() as u16,
     };
     let controller = unsafe { (*CONTROLLER.0.get()).assume_init_mut() };
     if HOLD.load(Relaxed) != 0 {
@@ -147,6 +170,13 @@ extern "C" fn control() {
     }
     let setup = unsafe { (*SETUP.0.get()).assume_init_ref() };
     apply(controller.tick(setup, reading));
+    FLAW.store(match controller.relays.flaw {
+        Flaw::Nothing => 0,
+        Flaw::LineWelded => 1,
+        Flaw::NeutralWelded => 2,
+        Flaw::BothWelded => 3,
+        Flaw::StaysOpen => 4,
+    }, Relaxed);
     TICKS.store(TICKS.load(Relaxed).wrapping_add(1), Relaxed);
 }
 
@@ -184,14 +214,25 @@ extern "C" fn watch() -> ! {
     }
 }
 
-/// Blinks: steady while it feeds the wires, slow while it waits, fast while something holds it.
+/// Blinks: steady while it feeds the wires, slow while it waits, fast while something holds it. If a contact is wrong, so
+/// many short flashes as its number, and then a pause.
 extern "C" fn lamp() -> ! {
     let mut count = 0u32;
     loop {
         kernel::sleep(100);
         count = count.wrapping_add(1);
         let waits = Register(PORTS[DISABLE.port] + 0x14).get() >> DISABLE.number & 1 == 1;
-        let lit = if HOLD.load(Relaxed) != 0 { count & 1 == 0 } else if waits { count % 10 < 5 } else { true };
+        let flaw = FLAW.load(Relaxed);
+        let lit = if HOLD.load(Relaxed) != 0 {
+            count & 1 == 0
+        } else if flaw != 0 {
+            let place = count % 32;
+            place & 3 < 2 && place >> 2 < flaw
+        } else if waits {
+            count % 10 < 5
+        } else {
+            true
+        };
         if lit {
             pins!([LAMP], []);
         } else {
@@ -327,13 +368,13 @@ fn converters() {
     Register(ADC1 + CFGR2).set(1 | 4 << 2 | 5 << 5);
     Register(ADC1 + CFGR).set(13 << 5 | 1 << 10 | 1 << 12);
     Register(ADC1 + CR).on(1 << 2);
-    // The three voltages that the control code needs, and an interrupt when the last is there.
-    for channel in [CHANNEL_LINE, CHANNEL_NEUTRAL, CHANNEL_PANEL, CHANNEL_HEAT] {
+    // The four voltages that the control code needs, and an interrupt when the last is there.
+    for channel in [CHANNEL_LINE, CHANNEL_NEUTRAL, CHANNEL_PANEL, CHANNEL_LINK, CHANNEL_HEAT] {
         sampling(ADC2, channel, SAMPLING);
     }
     Register(ADC2 + SQR1).set(CHANNEL_HEAT << 6);
     Register(ADC2 + CFGR).set(1 << 12);
-    Register(ADC2 + JSQR).set(2 | 14 << 2 | 1 << 7 | CHANNEL_LINE << 9 | CHANNEL_NEUTRAL << 15 | CHANNEL_PANEL << 21);
+    Register(ADC2 + JSQR).set(3 | 14 << 2 | 1 << 7 | CHANNEL_LINE << 9 | CHANNEL_NEUTRAL << 15 | CHANNEL_PANEL << 21 | CHANNEL_LINK << 27);
     Register(ADC2 + IER).set(1 << 6);
     Register(ADC2 + CR).on(1 << 3);
 }
@@ -342,7 +383,7 @@ fn converters() {
 extern "C" fn main() -> ! {
     RCC_AHB2ENR.on(1 << 0 | 1 << 1);
     safe();
-    for pin in [DISABLE, A_HIGH, A_LOW, B_HIGH, B_LOW, LAMP] {
+    for pin in [DISABLE, A_HIGH, A_LOW, B_HIGH, B_LOW, RELAY_LINE, RELAY_NEUTRAL, LAMP] {
         output(pin);
     }
     clocks();

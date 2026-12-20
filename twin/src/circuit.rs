@@ -5,7 +5,7 @@
 
 use crate::draw::{field, must};
 use crate::plan::{self, Plan};
-use crate::rig::{self, Build, Case, Event, Order, AS_DESIGNED};
+use crate::rig::{self, Begins, Build, Case, Contact, Event, Order, AS_DESIGNED};
 use crate::trip::save;
 use device::amount::{read, round, si};
 use device::Device;
@@ -217,6 +217,19 @@ fn gate(drive: &Drive, late: f64) -> String {
     text
 }
 
+/// Whether capacitors join the two sides, so that neither zero can be tied to the other.
+fn floats(device: &Device) -> Result<bool, String> {
+    for (_, part) in device.fields("parts")? {
+        if let Some(Json::Text(kind)) = part.get("type") {
+            let place = format!("types.{}.kind", kind);
+            if kind.as_str() == "cap-y" || device.has(&place) && device.text(&place)? == "cap-y" {
+                return Ok(true);
+            }
+        }
+    }
+    Ok(false)
+}
+
 /// Writes the deck. It has each part of the schematic whose nets are all in the list of the device file.
 pub fn deck(device: &Device, plan: &Plan, drive: &Drive, title: &str) -> Result<Deck, String> {
     let figures = Figures { device };
@@ -254,9 +267,12 @@ pub fn deck(device: &Device, plan: &Plan, drive: &Drive, title: &str) -> Result<
             None => continue,
         };
         let on = |pin: &str| field(wired, pin).unwrap_or("0");
-        let kind = must(part, "type", name)?;
+        let typed = must(part, "type", name)?;
+        // A type can say what it's a kind of.
+        let place = format!("types.{}.kind", typed);
+        let kind = if device.has(&place) { device.text(&place)? } else { typed };
         let stage = match kind {
-            "bulk" | "mlcc-100V" | "flyback" | "flyback-sense" | "fet-200" | "resistor-3W" | "mlcc-250V" | "panel-terminal" => true,
+            "bulk" | "mlcc-100V" | "flyback" | "flyback-sense" | "fet-200" | "resistor-3W" | "mlcc-250V" | "panel-terminal" | "cap-y" => true,
             "diode-fast" | "diode-sic" => true,
             _ => false,
         };
@@ -271,10 +287,15 @@ pub fn deck(device: &Device, plan: &Plan, drive: &Drive, title: &str) -> Result<
                 ));
                 let current = low(&format!("@b{}[i]", name));
                 deck.branch(name, on("PV-"), on("PV+"), Law::Free, current, 1.0);
-                // The panel's side has its own zero.
-                deck.volts("zero", "zero1", on("PV-"), "0", "0");
+                if floats(device)? {
+                    // Nothing but a few capacitors joins the panel's side to the mains' side.
+                    deck.ohms("zero", "zero1", on("PV-"), "0", 1.0e7);
+                } else {
+                    // The panel's side has its own zero.
+                    deck.volts("zero", "zero1", on("PV-"), "0", "0");
+                }
             }
-            "bulk" | "mlcc-100V" | "mlcc-250V" | "film-x2" | "film-x2-small" => {
+            "bulk" | "mlcc-100V" | "mlcc-250V" | "film-x2" | "film-x2-small" | "cap-y" => {
                 let (a, b) = if kind == "bulk" { (on("+"), on("-")) } else { (on("1"), on("2")) };
                 let value = amount(part, "value", Quantity::Capacitance)?;
                 let value = match kind {
@@ -284,11 +305,11 @@ pub fn deck(device: &Device, plan: &Plan, drive: &Drive, title: &str) -> Result<
                 let start = match kind {
                     "bulk" | "mlcc-100V" => panel,
                     "mlcc-250V" => 110.0,
-                    "film-x2" => 2.0,
+                    "film-x2" if on("1") == "LINK" => 2.0,
                     _ => 0.0,
                 };
                 let middle = format!("{}_c", name);
-                deck.ohms(name, name, a, &middle, figures.of(kind, "series", Quantity::Resistance)?);
+                deck.ohms(name, name, a, &middle, figures.of(typed, "series", Quantity::Resistance)?);
                 deck.farads(name, name, &middle, b, value, start);
             }
             "flyback" | "flyback-sense" => {
@@ -385,6 +406,10 @@ pub fn deck(device: &Device, plan: &Plan, drive: &Drive, title: &str) -> Result<
                     }
                 }
             }
+            "relay" => {
+                // Closed, as it is whenever the power stage runs.
+                deck.ohms(name, name, on("C1"), on("C2"), figures.of(kind, "contact", Quantity::Resistance)?);
+            }
             "varistor" => continue,
             _ => return Err(format!("{} is of type {}, and the circuit room has no model of that", name, kind)),
         }
@@ -427,10 +452,7 @@ pub fn deck(device: &Device, plan: &Plan, drive: &Drive, title: &str) -> Result<
 /// The control code's orders over a run on good mains, and where a half-cycle starts in it.
 fn steady(device: &Device, plan: &Plan, build: Build) -> Result<(Vec<Order>, Case), String> {
     let set = plan::settings(device, plan)?;
-    let case = Case {
-        power: 1.0, real: 1.0, reactive: 0.0, quality: 1.0, hertz: plan.hertz, volts: plan.volts, fifth: 0.0, seventh: 0.0,
-        phase: 0.0, event: Event::None, ends: 0.6, seed: 1, build, weak: 1.0,
-    };
+    let case = rig::plain(plan, Event::None, 0.6, 1, build);
     let done = rig::run(plan, &set, &case, true);
     if done.tripped.is_some() {
         return Err(String::from("the control code tripped on good mains, so there is nothing to solve"));
@@ -482,6 +504,11 @@ fn at(value: &Json, key: &str) -> Result<f64, String> {
     }
 }
 
+/// A figure that older files don't have, and that is 0 there.
+fn later(value: &Json, key: &str) -> Result<f64, String> {
+    if value.get(key).is_none() { Ok(0.0) } else { at(value, key) }
+}
+
 /// The island that lived longest in the trip room, as that room wrote it down.
 fn worst(out: &str) -> Result<(Case, f64), String> {
     let path = format!("{}/worst-island.json", out);
@@ -493,12 +520,18 @@ fn worst(out: &str) -> Result<(Case, f64), String> {
         Ok(found) => found,
         Err(fault) => return Err(format!("{}: {}", path, fault)),
     };
+    read_case(&found)
+}
+
+/// An island as the trip room writes it down, and when its switch opens.
+pub fn read_case(found: &Json) -> Result<(Case, f64), String> {
     let build = Build {
-        line_gain: at(&found, "line_gain")?, neutral_gain: at(&found, "neutral_gain")?, current_gain: at(&found, "current_gain")?,
-        panel_gain: at(&found, "panel_gain")?, coil: at(&found, "coil")?, filter_coil: at(&found, "filter_coil")?,
-        capacitor: at(&found, "capacitor")?, clock: at(&found, "clock")?, offset: at(&found, "offset")?, drop: at(&found, "drop")?,
+        line_gain: at(found, "line_gain")?, neutral_gain: at(found, "neutral_gain")?, current_gain: at(found, "current_gain")?,
+        panel_gain: at(found, "panel_gain")?, coil: at(found, "coil")?, filter_coil: at(found, "filter_coil")?,
+        capacitor: at(found, "capacitor")?, clock: at(found, "clock")?, offset: at(found, "offset")?, drop: at(found, "drop")?,
+        line_rest: later(found, "line_rest")?, neutral_rest: later(found, "neutral_rest")?, close: [1.0, 1.0], open: [1.0, 1.0],
     };
-    let opens = at(&found, "opens")?;
+    let opens = at(found, "opens")?;
     let seed = match found.get("seed") {
         Some(Json::Number(text)) => match text.parse::<u64>() {
             Ok(seed) => seed,
@@ -507,10 +540,10 @@ fn worst(out: &str) -> Result<(Case, f64), String> {
         _ => return Err(String::from("the trip room's file has no seed")),
     };
     Ok((Case {
-        power: at(&found, "power")?, real: at(&found, "real")?, reactive: at(&found, "reactive")?, quality: at(&found, "quality")?,
-        hertz: at(&found, "hertz")?, volts: at(&found, "volts")?, fifth: at(&found, "fifth")?, seventh: at(&found, "seventh")?,
-        phase: at(&found, "phase")?, event: Event::Opens(opens), ends: at(&found, "ends")?, seed, build,
-        weak: at(&found, "weak")?,
+        power: at(found, "power")?, real: at(found, "real")?, reactive: at(found, "reactive")?, quality: at(found, "quality")?,
+        hertz: at(found, "hertz")?, volts: at(found, "volts")?, fifth: at(found, "fifth")?, seventh: at(found, "seventh")?,
+        phase: at(found, "phase")?, event: Event::Opens(opens), ends: at(found, "ends")?, seed, build,
+        weak: at(found, "weak")?, begins: Begins::Feeding, contacts: [Contact::Good, Contact::Good], cycles: 6.0, after: 0.02,
     }, opens))
 }
 

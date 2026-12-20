@@ -2,9 +2,11 @@
 
 use crate::plan;
 use crate::rig::{self, Case, Event};
-use crate::verdict::{everything, everything_and, judge_all, scout, planted as plants, tally, Found, GROUPS};
+use crate::circuit::read_case;
+use crate::verdict::{deep as search, everything, everything_and, judge_all, scout, planted as plants, tally, Found, Trial, Want, GROUPS};
 use device::amount::round;
 use device::Device;
+use json::Json;
 use std::sync::Arc;
 
 pub fn save(out: &str, name: &str, text: &str) -> Result<(), String> {
@@ -33,6 +35,108 @@ fn worst(found: &Vec<Found>) -> Vec<Found> {
     }
     all.sort_by(|a: &Found, b: &Found| b.took.unwrap_or(9.0).total_cmp(&a.took.unwrap_or(9.0)));
     all
+}
+
+/// One island with all that it takes to run it again.
+fn written(one: &Found) -> String {
+    let c = &one.trial.case;
+    let b = &c.build;
+    let mut text = String::from("{\n");
+    for (name, value) in [
+        ("power", c.power), ("real", c.real), ("reactive", c.reactive), ("quality", c.quality), ("hertz", c.hertz), ("volts", c.volts),
+        ("fifth", c.fifth), ("seventh", c.seventh), ("phase", c.phase), ("opens", opens(c)), ("ends", c.ends), ("weak", c.weak),
+        ("line_gain", b.line_gain), ("neutral_gain", b.neutral_gain), ("current_gain", b.current_gain), ("panel_gain", b.panel_gain),
+        ("coil", b.coil), ("filter_coil", b.filter_coil), ("capacitor", b.capacitor), ("clock", b.clock), ("offset", b.offset),
+        ("drop", b.drop), ("line_rest", b.line_rest), ("neutral_rest", b.neutral_rest), ("lived", one.took.unwrap_or(9.0)),
+    ] {
+        text.push_str(&format!("  \"{}\": {},\n", name, value));
+    }
+    text.push_str(&format!("  \"seed\": {}\n}}", c.seed));
+    text
+}
+
+/// The islands of an earlier search, if its file lies in the folder as `known-islands.json`.
+fn known(out: &str, limit: f64) -> Result<Vec<Trial>, String> {
+    let text = match std::fs::read_to_string(&format!("{}/known-islands.json", out)) {
+        Ok(text) => text,
+        Err(_) => return Ok(Vec::new()),
+    };
+    let mut trials = Vec::new();
+    let list = json::parse(&text)?;
+    let empty = Vec::new();
+    let items = match &list {
+        Json::List(items) => items,
+        _ => &empty,
+    };
+    for one in items {
+        trials.push(Trial { case: read_case(one)?.0, want: Want::Within(limit), group: 10 });
+    }
+    Ok(trials)
+}
+
+/// How many of so many islands lived longer than each of these, in milliseconds.
+const MARKS: [f64; 6] = [60.0, 80.0, 100.0, 120.0, 140.0, 160.0];
+
+/// The deep search: several hundred thousand islands, with the control code as it's compiled for this computer. It tells how
+/// the long ones thin out, since the longest of a sample alone says more of the sample's size than of the inverter.
+pub fn deep(device: &Device, out: &str, seeds: u64, draws: usize, starts: usize) -> Result<bool, String> {
+    let plan = Arc::new(plan::read(device)?);
+    let set = plan::settings(device, &plan)?;
+    let limit = plan.rules.island;
+    let (drawn, climbed) = search(&plan, &set, seeds, draws, starts, &known(out, limit)?);
+    let over = |found: &Vec<Found>, mark: f64| -> usize {
+        let mut count = 0;
+        for one in found {
+            if one.early || one.took.unwrap_or(9.0) * 1000.0 > mark {
+                count += 1;
+            }
+        }
+        count
+    };
+    let missed = over(&drawn, limit * 1000.0) + over(&climbed, limit * 1000.0);
+    let mut all = Vec::new();
+    for found in [&drawn, &climbed] {
+        for one in found {
+            all.push(*one);
+        }
+    }
+    all.sort_by(|a: &Found, b: &Found| b.took.unwrap_or(9.0).total_cmp(&a.took.unwrap_or(9.0)));
+    let longest = all[0].took.unwrap_or(9.0) * 1000.0;
+    println!("{}: the longest of {} islands lived {} ms, {} of them over the {} ms that the rule allows.", if missed == 0 { "PASS" } else { "FAIL" },
+        all.len(), round(longest, 1), missed, round(limit * 1000.0, 0));
+    let mut text = format!("{{\n  \"pass\": {},\n  \"limit_ms\": {},\n  \"longest_ms\": {},\n  \"seeds\": {},\n", missed == 0, round(limit * 1000.0, 0), round(longest, 1), seeds);
+    for (name, found) in [("drawn", &drawn), ("climbed", &climbed)] {
+        let mut row = Vec::new();
+        for mark in MARKS {
+            row.push(format!("\"over_{}\": {}", round(mark, 0), over(found, mark)));
+            println!("  {:8} over {:4} ms: {:6} of {:7}, {:8} in 100,000", name, round(mark, 0), over(found, mark), found.len(), round(over(found, mark) as f64 * 1.0e5 / found.len() as f64, 1));
+        }
+        let each = found.len() / seeds as usize;
+        let mut tops = Vec::new();
+        for seed in 0..seeds as usize {
+            let mut top: f64 = 0.0;
+            for one in found.iter().skip(seed * each).take(each) {
+                let took = one.took.unwrap_or(9.0) * 1000.0;
+                if took > top {
+                    top = took;
+                }
+            }
+            tops.push(round(top, 1));
+        }
+        println!("  {:8} the longest of each part of {}: {}", name, each, tops.join(", "));
+        text.push_str(&format!("  \"{}\": {{\"runs\": {}, {}, \"longest_of_each_part_ms\": [{}]}},\n", name, found.len(), row.join(", "), tops.join(", ")));
+    }
+    text.push_str("  \"over_100_ms\": ");
+    let mut list = Vec::new();
+    for one in &all {
+        if one.took.unwrap_or(9.0) > 0.1 && list.len() < 3000 {
+            list.push(written(one));
+        }
+    }
+    save(out, "trip-deep.json", &format!("{}{}\n}}\n", text, list.len()))?;
+    save(out, "long-islands.json", &format!("[\n{}\n]\n", list.join(",\n")))?;
+    save(out, "worst-island.json", &format!("{}\n", written(&all[0])))?;
+    Ok(missed == 0)
 }
 
 pub fn room(device: &Device, out: &str, size: usize, firmware: &str) -> Result<bool, String> {
@@ -92,20 +196,7 @@ pub fn room(device: &Device, out: &str, size: usize, firmware: &str) -> Result<b
     text.push_str("  ]\n}\n");
     save(out, "trip.json", &text)?;
 
-    let c = &list[0].trial.case;
-    let b = &c.build;
-    let mut text = String::from("{\n");
-    for (name, value) in [
-        ("power", c.power), ("real", c.real), ("reactive", c.reactive), ("quality", c.quality), ("hertz", c.hertz), ("volts", c.volts),
-        ("fifth", c.fifth), ("seventh", c.seventh), ("phase", c.phase), ("opens", opens(c)), ("ends", c.ends), ("weak", c.weak),
-        ("line_gain", b.line_gain), ("neutral_gain", b.neutral_gain), ("current_gain", b.current_gain), ("panel_gain", b.panel_gain),
-        ("coil", b.coil), ("filter_coil", b.filter_coil), ("capacitor", b.capacitor), ("clock", b.clock), ("offset", b.offset),
-        ("drop", b.drop), ("lived", list[0].took.unwrap_or(9.0)),
-    ] {
-        text.push_str(&format!("  \"{}\": {},\n", name, value));
-    }
-    text.push_str(&format!("  \"seed\": {}\n}}\n", c.seed));
-    save(out, "worst-island.json", &text)?;
+    save(out, "worst-island.json", &format!("{}\n", written(&list[0])))?;
 
     // The worst island and the standard one, traced for a picture and for ngspice.
     let mut names = Vec::new();

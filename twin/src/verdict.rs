@@ -2,7 +2,7 @@
 //! it misses. A search looks for the worst island; nobody picks it.
 
 use crate::plan::Plan;
-use crate::rig::{any_build, lived, run, Build, Case, Dice, Event, AS_DESIGNED};
+use crate::rig::{any_build, lived, plain, run, starts, Case, Dice, Event, AS_DESIGNED};
 use crate::soc::{Seen, UNSEEN};
 use control::Settings;
 use std::sync::Arc;
@@ -66,18 +66,10 @@ impl Found {
     }
 }
 
-const THREADS: usize = 12;
+const THREADS: usize = 16;
 
 fn event_time(case: &Case) -> f64 {
-    match case.event {
-        Event::Opens(at) => at,
-        Event::Sags(at, _, _) => at,
-        Event::Jumps(at, _) => at,
-        Event::Slides(at, _, _) => at,
-        Event::Notches(at, _) => at,
-        Event::Rings(at, _, _) => at,
-        Event::None => 0.0,
-    }
+    starts(case.event, 0.0)
 }
 
 /// Runs every trial, several at a time. The order stays.
@@ -138,13 +130,6 @@ pub fn run_all(plan: &Arc<Plan>, set: &Settings, trials: &Vec<Trial>) -> Vec<Fou
     all
 }
 
-fn plain(event: Event, ends: f64, seed: u64, build: Build) -> Case {
-    Case {
-        power: 1.0, real: 1.0, reactive: 0.0, quality: 1.0, hertz: 60.0, volts: 120.0, fifth: 0.0, seventh: 0.0, phase: 0.0,
-        event, ends, seed, build, weak: 1.0,
-    }
-}
-
 /// When the runs' events start. The run before that lets the current settle.
 const START: f64 = 0.5;
 
@@ -158,7 +143,7 @@ pub fn standard(plan: &Plan, set: &Settings, moments: usize) -> Vec<Trial> {
         for step in 0..11 {
             for moment in 0..moments {
                 let opens = START + 2.0 * swap * moment as f64 / moments as f64;
-                let mut case = plain(Event::Opens(opens), opens + 2.0, seed, AS_DESIGNED);
+                let mut case = plain(plan, Event::Opens(opens), opens + 2.0, seed, AS_DESIGNED);
                 case.power = power;
                 case.reactive = plan.rules.reactive * (step as f64 - 5.0) / 5.0;
                 case.volts = plan.volts;
@@ -182,7 +167,7 @@ pub fn any_island(plan: &Plan, set: &Settings, dice: &mut Dice, seed: u64) -> Tr
     let swap = set.swap as f64 / (2.0 * plan.hertz);
     let opens = START + dice.from(0.0, 2.0 * swap);
     let build = any_build(plan, dice);
-    let mut case = plain(Event::Opens(opens), opens + 2.0, seed, build);
+    let mut case = plain(plan, Event::Opens(opens), opens + 2.0, seed, build);
     case.power = dice.from(0.1, 1.0);
     case.real = dice.from(0.85, 1.2);
     case.reactive = dice.from(-0.2, 0.2);
@@ -288,7 +273,7 @@ pub fn bad(plan: &Plan, dice: &mut Dice, each: usize) -> Vec<Trial> {
                     (Event::Slides(start, if up { 1.0e6 } else { -1.0e6 }, out), Want::Within(rules.far_time), start + 0.5)
                 }
             };
-            let mut case = plain(event, ends, (dice.next() * 1.0e15) as u64, build);
+            let mut case = plain(plan, event, ends, (dice.next() * 1.0e15) as u64, build);
             case.power = dice.from(0.1, 1.0);
             case.phase = dice.next();
             case.weak = weakness(dice);
@@ -305,7 +290,7 @@ pub fn healthy(plan: &Plan, dice: &mut Dice, each: usize) -> Vec<Trial> {
         for group in 5..10 {
             let build = any_build(plan, dice);
             let start = START + dice.from(0.0, 0.3);
-            let mut case = plain(Event::None, start + 1.0, (dice.next() * 1.0e15) as u64, build);
+            let mut case = plain(plan, Event::None, start + 1.0, (dice.next() * 1.0e15) as u64, build);
             case.volts = plan.volts * dice.from(0.94, 1.06);
             case.hertz = dice.from(59.7, 60.3);
             case.fifth = dice.from(-0.03, 0.03);
@@ -445,6 +430,69 @@ pub fn everything_and(plan: &Arc<Plan>, set: &Settings, size: usize, seed: u64, 
     let mut more = climb(plan, set, &islands, 8, &mut dice);
     found.append(&mut more);
     found
+}
+
+/// One climber for each start: it tries a few islands near the worst that it knows, and goes on from the worst of those.
+/// Many that know nothing of each other find more than one crowd does, which soon stands on one hill.
+fn climbers(plan: &Arc<Plan>, set: &Settings, starts: &Vec<Found>, rounds: usize, tries: usize, dice: &mut Dice) -> Vec<Found> {
+    let mut here = Vec::new();
+    for start in starts {
+        here.push(*start);
+    }
+    let mut all = Vec::new();
+    let mut size = 0.12;
+    for _ in 0..rounds {
+        let mut trials = Vec::new();
+        for one in &here {
+            for _ in 0..tries {
+                trials.push(near(plan, set, &one.trial, size, dice));
+            }
+        }
+        let next = run_all(plan, set, &trials);
+        let mut k = 0;
+        while k < next.len() {
+            let mine = &mut here[k / tries];
+            if next[k].took.unwrap_or(9.0) > mine.took.unwrap_or(9.0) {
+                *mine = next[k];
+            }
+            all.push(next[k]);
+            k += 1;
+        }
+        size *= 0.8;
+    }
+    all
+}
+
+/// The deep search, with the control code alone. For each seed it draws its own islands, and then climbs from the worst of
+/// them, each climber by itself. Gives the islands drawn by chance and those that the climbers tried.
+pub fn deep(plan: &Arc<Plan>, set: &Settings, seeds: u64, draws: usize, starts: usize, first: &Vec<Trial>) -> (Vec<Found>, Vec<Found>) {
+    let (mut drawn, mut climbed) = (Vec::new(), Vec::new());
+    for seed in 1..seeds + 1 {
+        let mut dice = Dice::new(seed.wrapping_mul(1000003));
+        let mut trials = Vec::new();
+        for _ in 0..draws {
+            let seed = (dice.next() * 1.0e15) as u64;
+            trials.push(any_island(plan, set, &mut dice, seed));
+        }
+        let mut found = run_all(plan, set, &trials);
+        let mut best = Vec::new();
+        for one in &found {
+            best.push(*one);
+        }
+        best.sort_by(|a: &Found, b: &Found| b.took.unwrap_or(9.0).total_cmp(&a.took.unwrap_or(9.0)));
+        best.truncate(starts);
+        if seed == 1 && first.len() > 0 {
+            let mut known = run_all(plan, set, first);
+            for one in &known {
+                best.push(*one);
+            }
+            climbed.append(&mut known);
+        }
+        let mut more = climbers(plan, set, &best, 10, 8, &mut dice);
+        drawn.append(&mut found);
+        climbed.append(&mut more);
+    }
+    (drawn, climbed)
 }
 
 /// What the room says of one inverter.
