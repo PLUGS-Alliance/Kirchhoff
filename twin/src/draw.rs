@@ -209,6 +209,14 @@ pub fn schematic(device: &Device) -> Result<Drawn, String> {
         }
         drawn.edit("add_net", object(args))?;
     }
+    // A room finds a figure by a path with dots in it, such as `types.relay.heat`. A name with a dot of its own sends it elsewhere.
+    for list in ["types", "parts", "lands"] {
+        for (name, _) in device.fields(list)? {
+            if name.as_str().contains('.') {
+                return Err(format!("{} in {} has a dot in its name", name, list));
+            }
+        }
+    }
     lands(device, &mut drawn)?;
     types(device, &mut drawn)?;
     for (name, part) in device.fields("parts")? {

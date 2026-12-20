@@ -123,7 +123,12 @@ fn read_with(device: &Device, out: &str, list: &str) -> Result<Set, String> {
             let Json::Number(value) = value else {
                 return Err(format!("{} has no number for {}", path, name));
             };
-            losses.push((name.clone(), value.parse::<f64>().unwrap_or(0.0), true));
+            // A loss that can't be read isn't a loss of nothing.
+            let watts = match value.parse::<f64>() {
+                Ok(watts) if watts >= 0.0 && watts < 1.0e6 => watts,
+                _ => return Err(format!("{} gives {} W for {}, and that can't be", path, value, name)),
+            };
+            losses.push((name.clone(), watts, true));
         }
     }
     for (name, _) in device.fields("box.losses")? {
