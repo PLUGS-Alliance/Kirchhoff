@@ -3,7 +3,7 @@
 
 use crate::findings::{least, most, not_run, report, Finding};
 use crate::plan::{self, Plan};
-use crate::trip::save;
+use crate::trip::{opens, save};
 use crate::rig::{any_build, plain, run, Begins, Case, Contact, Dice, Event, Outcome};
 use crate::verdict::{each, healthy, island, run_all, Kind, Trial};
 use control::Settings;
@@ -291,8 +291,8 @@ pub fn house(device: &Device, out: &str, size: usize, firmware: &str) -> Result<
         let traced = run(&plan, &set, case, true);
         for k in 0..traced.trace.len() {
             let row = &traced.trace[k];
-            if k % 8 == 0 && row[0] > case.event.at() - 0.05 {
-                text.push_str(&format!("{},{},{},{},{}\n", round((row[0] - case.event.at()) * 1000.0, 2), round(row[1], 1), round(row[2], 3), round(row[3], 3), round(row[8] * 60.0 / 6.283185307179586, 1)));
+            if k % 8 == 0 && row[0] > opens(case) - 0.05 {
+                text.push_str(&format!("{},{},{},{},{}\n", round((row[0] - opens(case)) * 1000.0, 2), round(row[1], 1), round(row[2], 3), round(row[3], 3), round(row[8] * 60.0 / 6.283185307179586, 1)));
             }
         }
         save(out, &format!("house-{}.csv", name.replace(" ", "-")), &text)?;

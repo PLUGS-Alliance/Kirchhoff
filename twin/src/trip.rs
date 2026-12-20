@@ -18,7 +18,7 @@ pub fn save(out: &str, name: &str, text: &str) -> Result<(), String> {
     }
 }
 
-fn opens(case: &Case) -> f64 {
+pub fn opens(case: &Case) -> f64 {
     match case.event {
         Event::Opens(at) => at,
         _ => 0.0,

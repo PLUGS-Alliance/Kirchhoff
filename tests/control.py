@@ -1,0 +1,112 @@
+#!/usr/bin/env python3
+"""Plants faults in the control code, one at a time, and looks whether a proof or a room refuses them.
+
+    python3 tests/control.py OUT [PART OF A NAME]
+
+Each one is a change to a file of control/src, in a copy of this repository in the folder OUT. The copy's twin is built without
+proofs, so that the rooms get to see code that a proof would have stopped, and the control crate's proofs are tried by
+themselves. Then the quick rooms run with the compiled control code, and no chip. A fault counts as found if a proof or a room
+refuses it. The sound changes have to pass both. The exit code is 0 only if nothing was missed and nothing sound refused.
+"""
+import json, pathlib, shutil, subprocess, sys
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+ROOMS = ['relay-quick', 'jump-quick', 'sun-quick', 'wave-quick', 'trip-quick']
+
+FAULTS = [
+    ('the contacts stay closed after a trip', [
+        ('wave.rt', 'run: false, duty: 0, bridge: false, positive, first: false, second: false', 'run: false, duty: 0, bridge: false, positive, first: true, second: true')]),
+    ('the check for a welded line contact always says good', [
+        ('relay.rt', 'if filled {\n                    self.stick(Flaw::LineWelded);', 'if false {\n                    self.stick(Flaw::LineWelded);')]),
+    ('the check for a welded neutral contact always says good', [
+        ('relay.rt', 'if filled {\n                    self.stick(Flaw::NeutralWelded);', 'if false {\n                    self.stick(Flaw::NeutralWelded);')]),
+    ('a contact that never closes not noticed', [
+        ('relay.rt', 'if filled {\n                        self.step = Step::Feed;', 'if true {\n                        self.step = Step::Feed;')]),
+    ('the contacts ordered at the crossing, and not before it', [
+        ('relay.rt', 'half - takes\n', 'half\n'), ('relay.rt', '.saturating_sub(takes)', '.saturating_sub(half)')]),
+    ('a ramp that jumps to full after five seconds', [('wave.rt', 'if set.ramp <= self.risen { 65536 }', 'if 600 <= self.risen { 65536 }')]),
+    ('no new ramp after a trip', [
+        ('wave.rt', 'if self.guard.tripped {\n            self.peak = 0;\n            self.risen = 0;', 'if self.guard.tripped {\n            self.peak = 0;'),
+        ('wave.rt', 'if !orders.run {\n            self.peak = 0;\n            self.risen = 0;', 'if !orders.run {\n            self.peak = 0;')]),
+    ('the jump check with the wrong sign', [('wave.rt', 'set.bounds.mains <= size ||', 'size <= set.bounds.mains ||')]),
+    ('the jump check looks at one half of the cycle only', [('wave.rt', 'set.bounds.mains <= size ||', 'volts > 0 && set.bounds.mains <= size ||')]),
+    ('the jump check never looks at the link', [('wave.rt', ' || self.risen > 0 && set.bounds.link <= link;', ';')]),
+    ('the jump check adds up ticks that are not in a row', [('jump.rt', '            self.run = 0;\n', '')]),
+    ('a tracker that runs away from the best point', [('track.rt', 'if grew < self.drift {', 'if self.drift < grew {')]),
+    ('a tracker that does not fold back when the sun goes', [('track.rt', 'if set.gain == 0 || low <= volts {', 'if set.gain == 0 || low <= volts || true {')]),
+    ('a tracker that goes over its ceiling', [('track.rt', 'self.forget(set);\n            return ceiling;', 'self.forget(set);\n            return share;')]),
+    ('the resting points of the two pins taken as equal', [('wave.rt', 'apart.saturating_sub(self.apart / 256)', 'apart')]),
+]
+
+SOUND = [
+    ('the tracker looks the other way first', [('track.rt', 'moved: false, up: false }', 'moved: false, up: true }')]),
+    ('the program waits a little longer before it aims', [('relay.rt', 'self.go(Step::Aim, set.open);', 'self.go(Step::Aim, set.open.saturating_add(200));')]),
+    ('a jump counts from a strictly greater voltage', [('wave.rt', 'set.bounds.mains <= size ||', 'set.bounds.mains < size ||')]),
+    ('the fold leaves a tenth, and not an eighth', [('track.rt', 'share / 8', 'share / 10')]),
+]
+
+
+def bazel(repository, *words):
+    return subprocess.run(['bazel', *words], cwd=repository, capture_output=True, text=True)
+
+
+def trial(repository, out, name, edits):
+    """What refuses this change: the proofs, or the first room that does."""
+    shutil.rmtree(repository / 'control' / 'src')
+    shutil.copytree(ROOT / 'control' / 'src', repository / 'control' / 'src')
+    for file, old, new in edits:
+        path = repository / 'control' / 'src' / file
+        text = path.read_text()
+        if text.count(old) != 1:
+            raise SystemExit(f'{name}: the text to change stands there {text.count(old)} times: {old[:60]}')
+        path.write_text(text.replace(old, new))
+    refused = []
+    proof = bazel(repository, 'run', '//control:control.dev')
+    said = [line for line in (proof.stdout + proof.stderr).splitlines() if line.startswith('error')]
+    if said:
+        refused.append('proof: ' + said[0][:110])
+    made = bazel(repository, 'build', '//twin')
+    if made.returncode:
+        raise SystemExit(f'{name}: the changed program does not compile, which shows nothing\n{made.stderr[-2000:]}')
+    for room in ROOMS:
+        done = subprocess.run([str(repository / 'bazel-bin' / 'twin' / 'twin'), str(ROOT / 'devices' / 'micro-inverter.json'), room, str(out / 'rooms')], capture_output=True, text=True)
+        if done.returncode:
+            lines = [line.strip() for line in (done.stdout + done.stderr).splitlines()]
+            why = [line for line in lines if line.startswith(('FAILS', 'fault:', 'twin:'))]
+            refused.append(f"{room}: {(why or lines or ['it stopped'])[0][:170]}")
+    return refused
+
+
+def main():
+    out = pathlib.Path(sys.argv[1]).resolve()
+    only = sys.argv[2] if len(sys.argv) > 2 else ''
+    repository = out / 'repository'
+    out.mkdir(parents=True, exist_ok=True)
+    (out / 'rooms').mkdir(exist_ok=True)
+    shutil.rmtree(repository, ignore_errors=True)
+    shutil.copytree(ROOT, repository, ignore=shutil.ignore_patterns('.git', 'bazel-*', 'results', 'runs', 'bench'))
+    # The copy finds Rattle where this repository does.
+    if not (out / 'rattle').exists():
+        (out / 'rattle').symlink_to((ROOT.parent / 'rattle').resolve())
+    rules = repository / 'twin' / 'BUILD.bazel'
+    rules.write_text(rules.read_text().replace('    o3 = True,\n', '    o3 = True,\n    proved = False,\n'))
+    cases, missed, alarms = [], 0, 0
+    for faulty, group in ((True, FAULTS), (False, SOUND)):
+        for name, edits in group:
+            if only not in name:
+                continue
+            refused = trial(repository, out, name, edits)
+            wrong = bool(refused) != faulty
+            missed += wrong and faulty
+            alarms += wrong and not faulty
+            cases.append({'name': name, 'faulty': faulty, 'refused_by': refused})
+            print(f"{'WRONG' if wrong else 'right'}  {'fault' if faulty else 'sound'}  {name}: {'; '.join(refused) or 'passed'}", flush=True)
+    faults = sum(one['faulty'] for one in cases)
+    (out / 'control-planted.json').write_text(json.dumps(
+        {'faulty': faults, 'missed': missed, 'sound': len(cases) - faults, 'false_alarms': alarms, 'cases': cases}, indent=1) + '\n')
+    print(f'missed {missed} of {faults} planted faults, refused {alarms} of {len(cases) - faults} sound changes')
+    return 1 if missed or alarms else 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

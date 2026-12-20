@@ -462,7 +462,8 @@ impl Unit {
             tripped: !feeding,
             good: if feeding { 0 } else { self.set.limits.wait.saturating_sub(SEES) },
             step: if feeding { Step::Feed } else { Step::Rest },
-            risen: if feeding { (self.set.ramp as f64 * case.risen) as u32 } else { 0 },
+            // One that waits fed before, and its ramp has to begin anew.
+            risen: (self.set.ramp as f64 * case.risen) as u32,
             aim: if case.fresh { self.set.hunt.first } else { (plan.best(sun).1 / scale) as u32 },
             base: if feeding && !case.fresh { (65536.0 * share) as u32 } else { 0 },
         };
