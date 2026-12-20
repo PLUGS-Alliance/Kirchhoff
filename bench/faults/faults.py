@@ -94,6 +94,10 @@ def apply(device, edits):
 def plant(said):
     device = json.loads(DEVICE.read_text())
     prompt = fill('plant.md', FAULTS=said.faults, SOUND=said.sound, REQUIREMENTS=requirements(), DESIGN=design(device))
+    if said.beside:
+        # A set that repeats what a room was written after would flatter it.
+        made = [json.dumps(change['edits']) for name in said.beside.split(',') for change in json.loads((HERE / f'planted{"" if name == "1" else "-" + name}.json').read_text())['changes']]
+        prompt += '\n\nOther testers have already made the changes below. Make different ones: another part, another pin or another mechanism, not only another value.\n\n' + '\n'.join('- ' + one for one in made) + '\n'
     answer = ask.ask(said.who, prompt)
     (HERE / f'planted-answer{SET}.json').write_text(json.dumps(answer, indent=1))
     changes, kept = ask.object_in(answer['result']).get('changes', []), []
@@ -191,6 +195,7 @@ if __name__ == '__main__':
     parse.add_argument('--twin', default=str(HERE.parent.parent / 'bazel-bin/twin/twin'))
     parse.add_argument('--only', default='')
     parse.add_argument('--set', default='')
+    parse.add_argument('--beside', default='', help='for plant: sets whose changes the new one may not repeat, such as 1,2')
     given = parse.parse_args()
     SET = f'-{given.set}' if given.set else ''
     {'plant': plant, 'review': review, 'run': run, 'tell': tell}[given.what](given)

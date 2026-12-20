@@ -70,10 +70,11 @@ def small(circuit, finding, room):
                 add([f'part:{ref}', f'net:{net}'], f'whether something feeds its pin {pin["name"]}', int(net in fed), 1, '', 'at least')
 
     # 3. A driver that stands on a switched net lives from a capacitor. It has to hold a half-cycle of the mains and fill the gate.
+    tied = set().union(*(walk(circuit, net, ties) for net in swinging)) if swinging else set()
     for ref in chips:
         pins = circuit.pins(ref)
         for high, foot in (('VDDA', 'VSSA'), ('VDDB', 'VSSB')):
-            if pins.get(high) and pins.get(foot) in swinging:
+            if pins.get(high) and pins.get(foot) in tied:
                 holds = sum(farads(c) for c, a, b in caps if {a, b} == {pins[high], pins[foot]})
                 takes = GATE['fet-high'] + 1.5e-3 / 120       # the gate, and 1.5 mA of the driver for a half-cycle
                 add([f'part:{ref}', f'net:{pins[high]}'], f'what the supply of its {high} loses in a half-cycle', takes / holds if holds else 99.0, 1.5, 'V')
@@ -174,8 +175,8 @@ def small(circuit, finding, room):
     # 12. Between the two switches of a leg there is a pause, and it is longer than a gate takes to empty.
     for ref in chips:
         pause = circuit.pins(ref).get('DT')
-        if pause and pause != 'M33':
-            kohm = sum(ohms(r) for r, a, b in resistors if pause in (a, b)) / 1e3
+        if pause and pause != circuit.pins(ref).get('VCCI'):
+            kohm = sum(ohms(r) for r, a, b in resistors if {a, b} == {pause, circuit.pins(ref).get('GND')}) / 1e3
             add([f'part:{ref}', f'net:{pause}'], 'the pause between its two switches', kohm * 10, 300.0, 'ns', 'at least')
             add([f'part:{ref}', f'net:{pause}'], 'the pause between its two switches, so that it stays under the program\'s own', kohm * 10, 5000.0, 'ns')
 
@@ -228,5 +229,151 @@ def small(circuit, finding, room):
         add('device', 'the thermistor at which the program stops for heat, so that a hot day does not', si(control['hot']), 2500.0, 'ohm')
         add('device', 'the same, so that it stops before the parts are past their limits', si(control['hot']), 750.0, 'ohm', 'at least')
         add('device', 'the thermistor that counts as fallen off, so that a cold day does not', si(control['loose']) / 1e3, 250.0, 'kohm', 'at least')
+    if chip and circuit.of('fet-high') and circuit.of('relay'):
+        trace(circuit, add, chip, resistors, ties)
+
+    # 22. The clamp's resistor takes what the leak of each transformer holds, over a half-cycle of the mains, and the switch stands
+    # the voltage at which it does. Half of the energy at the peak, since the power goes with the square of the sine.
+    stage, panel = device['stage'], si(device['panel']['best_voltage'])
+    for ref in circuit.of('fet-low') if 'leak' in stage else []:
+        drain = circuit.pins(ref)['D']
+        for d in circuit.of('diode'):
+            a, k = circuit.ends(d)
+            rows = [r for r, x, y in resistors if {x, y} == {k, 'PV'}] if a == drain else []
+            if rows:
+                rate, coil = si(stage['switching']), si(stage['magnetising'])
+                peak = math.sqrt(2 * 2 * si(device['rating']['power']) / si(stage['share']) * 100 / si(stage['phases']) / (coil * rate)) if si(stage['share']) > 1 else math.sqrt(2 * 2 * si(device['rating']['power']) / si(stage['share']) / si(stage['phases']) / (coil * rate))
+                leak = si(stage['leak']) / (100 if si(stage['leak']) > 1 else 1) * coil
+                back = si(device['rating']['voltage']) * math.sqrt(2) * si(stage['primary']) / si(stage['secondary'])
+                volts = back * 1.5
+                for _ in range(60):
+                    volts = math.sqrt(0.25 * leak * peak ** 2 * rate * volts / max(volts - back, 1.0) / sum(1 / ohms(r) for r in rows))
+                    volts = max(volts, back * 1.05)
+                add([f'part:{ref}', *(f'part:{r}' for r in rows), f'net:{k}'], 'the voltage at which its clamp takes the energy of the leak', volts + panel, circuit.figure(ref, 'most_volts', 200.0), 'V')
+
+    # 23. A rule that finds nothing to judge says nothing, and that looks like a pass. So each of these has to have judged something.
+    if chip and circuit.of('fet-high') and circuit.of('relay'):
+        for said in ('leads to a return', 'whether something feeds', 'loses in a half-cycle', 'diodes beside its coil', 'the current amplifier gives', 'a divider leads' if any('whether a divider' in f['what'] for f in findings) else 'the most that comes to the pin',
+                     'hold its gate off', 'how long its gate takes', 'drivers off while the chip starts', 'the pause between its two', 'capacitance at its pin', 'what it gives', 'lowest voltage that comes', 'takes the energy of the leak'):
+            add('device', f'places where the rule "{said}" had something to judge', sum(1 for f in findings if said in f['what']), 1, '', 'at least')
     worst = [f for f in findings if not f['holds']]
     return room('small', f'{len(findings)} rules for the control board, and {len(worst)} broken' + (f', the first at {worst[0]["on"][0][5:]}' if worst else ''), findings)
+
+
+# What the program takes each net of the chip for. `twin/src/firmware.rs` gives the firmware its pins by the same names, so two
+# orders may trade pins of the chip and still come to the right switch.
+ORDERS = {'IN1': ('phase', 0), 'IN2': ('phase', 1), 'AH': ('high', 'L'), 'AL': ('low', 'L'), 'BH': ('high', 'N'), 'BL': ('low', 'N'), 'RL1': ('relay', 'L'), 'RL2': ('relay', 'N')}
+READS = {'VL': ('the line', 'L'), 'VN': ('neutral', 'N'), 'VK': ('the link', 'LINK')}
+
+
+def trace(circuit, add, chip, resistors, ties):
+    """Follows each order of the program from the chip to the switch that it moves, and each reading back to what it measures.
+
+    The trip room runs the program against a model of the power stage that takes for granted that the two are joined as they should be.
+    """
+    parts, types, pins = circuit.parts, circuit.types, circuit.pins(chip)
+    ohms = lambda ref: circuit.figure(ref, 'ohms', 0.0)
+    listed = lambda ref: types[parts[ref]['type']].get('pins', [])
+    small_ones = [row for row in resistors if ohms(row[0]) <= 1e3]
+    power = [(ref, *circuit.ends(ref)) for ref in parts if circuit.kind(ref) in ('coil', 'fuse')]
+    for ref in parts:
+        if circuit.kind(ref) == 'choke':
+            p = circuit.pins(ref)
+            power += [(ref, p['A1'], p['A2']), (ref, p['B1'], p['B2'])]
+    contacts = [(ref, circuit.pins(ref)['C1'], circuit.pins(ref)['C2']) for ref in circuit.of('relay')]
+    shunts = [ref for ref in parts if parts[ref]['type'] == 'shunt' or types[parts[ref]['type']].get('kind') == 'shunt']
+    terminal = {name: next((circuit.pins(ref).get(name) for ref in parts if parts[ref]['type'] == 'mains-terminal'), name) for name in ('L', 'N')}
+
+    def reached(net):
+        """Every gate that an order on this net comes to, through drivers and small resistors."""
+        nets = walk(circuit, net, small_ones)
+        for ref in parts:
+            for going, coming in (('INA', 'OUTA'), ('INB', 'OUTB')):
+                if circuit.pins(ref).get(going) in nets and circuit.pins(ref).get(coming):
+                    nets = nets | walk(circuit, circuit.pins(ref)[coming], small_ones)
+        return [ref for ref in circuit.of('fet-low', 'fet-high', 'fet-small') if circuit.pins(ref)['G'] in nets]
+
+    # 17. Each order comes to one switch, the right one.
+    has = lambda name: name if name in pins.values() else None
+    ground = walk(circuit, 'GNDM', [row for row in ties if row[0] not in shunts])
+    for order, (role, side) in ORDERS.items():
+        net = has(order)
+        moved = reached(net) if net else []
+        right = []
+        for ref in moved:
+            p = circuit.pins(ref)
+            if role == 'phase' and circuit.kind(ref) == 'fet-low':
+                right += [(ref, t) for t in circuit.of('transformer') if circuit.pins(t)['SW'] == p['D']]
+            if role in ('high', 'low') and circuit.kind(ref) == 'fet-high' and (p['D'] == 'LINK') == (role == 'high'):
+                middle = p['S'] if role == 'high' else p['D']
+                right += [(ref, side)] if terminal[side] in walk(circuit, middle, power + contacts) else []
+            if role == 'relay' and circuit.kind(ref) == 'fet-small':
+                right += [(ref, r) for r in circuit.of('relay') if circuit.pins(r).get('A2') == p['D'] and terminal[side] in walk(circuit, circuit.pins(r)['C1'], power) | walk(circuit, circuit.pins(r)['C2'], power)]
+        name = {'phase': f'the switch of phase {side + 1 if role == "phase" else ""}', 'high': f'the upper switch on the side of {side}', 'low': f'the lower switch on the side of {side}', 'relay': f'the relay of {side}'}[role]
+        add([f'part:{chip}', *([f'net:{net}'] if net else []), *(f'part:{ref}' for ref in moved)], f'switches that its order for {name} moves, and no other', len(right) if len(moved) <= max(1, len(right)) else 0, 1, '', 'at least')
+    phases = [tuple(reached(p)) for p in ('IN1', 'IN2') if has(p)]
+    if len(phases) == 2 and len(circuit.of('fet-low')) > 1:
+        add(f'part:{chip}', 'phases that have an order of their own', len(set(phases)), 2, '', 'at least')
+
+    # 18. Each reading comes from what the program takes it for.
+    rows = [row for row in resistors if ohms(row[0]) > 1e3]
+    for reading, (name, net) in READS.items():
+        begin, home = has(reading), ground | {'M33'}
+        seen, queue = {begin}, [begin]
+        while queue:
+            at = queue.pop()
+            for ref, a, b in rows:
+                other = b if a == at else a if b == at else None
+                if other and other not in seen | home:
+                    seen.add(other)
+                    if circuit.nets[other]['kind'] == 'divided':
+                        queue.append(other)
+        ends = {n for n in seen if n != begin and circuit.nets[n]['kind'] != 'divided'}
+        asks = terminal.get(net, net)
+        add([f'part:{chip}', f'net:{begin}'], f'whether it reads {name} on the house\'s side of the relays' if net in terminal else f'whether it reads {name}', int(any(asks in walk(circuit, end, [row for row in power if circuit.kind(row[0]) == 'fuse']) for end in ends)), 1, '', 'at least')
+    current, shunted = has('VI'), {net for ref in shunts for net in circuit.ends(ref)}
+    far = {b if a == current else a for _, a, b in resistors if current in (a, b)} - ground
+    add([f'part:{chip}', f'net:{current}'], 'whether it reads the current at the far end of the shunt', int(bool(far & (shunted - ground)) or current in shunted - ground), 1, '', 'at least')
+    heat = has('TH')
+    both = [ref for ref in parts if 'thermistor' in parts[ref]['type'] and heat in circuit.pins(ref).values() and ground & set(circuit.pins(ref).values())]
+    add([f'part:{chip}', f'net:{heat}'], 'thermistors between the pin for heat and ground, with a resistor above them', min(len(both), sum(1 for _, a, b in resistors if {a, b} == {heat, 'M33'})), 1, '', 'at least')
+
+    # 19. What feeds a supply pin has a voltage that the pin can use.
+    volts = {}
+    for ref in parts:
+        for p in listed(ref):
+            if p['role'] == 'power_out' and circuit.pins(ref).get(p['name']):
+                volts[circuit.pins(ref)[p['name']]] = si(p['min'])
+    if 'PV' in circuit.nets:
+        volts['PV'] = 22.0
+    near = [row for row in resistors if ohms(row[0]) <= 100] + [(ref, *circuit.ends(ref)) for ref in parts if 'fuse' in parts[ref]['type'] or circuit.kind(ref) == 'fuse']
+    for net, v in list(volts.items()):
+        for other in walk(circuit, net, near):
+            volts[other] = max(v, volts.get(other, 0.0))
+    for ref in circuit.of('diode'):
+        a, k = circuit.ends(ref)
+        if a in volts and k not in volts:
+            volts[k] = volts[a] - 1.0
+    for ref in parts:
+        for p in listed(ref):
+            net = circuit.pins(ref).get(p['name'])
+            if p['role'] == 'power_in' and p.get('min') and net in volts:
+                add([f'part:{ref}', f'net:{net}'], f'the lowest voltage that comes to its pin {p["name"]}', volts[net], si(p['min']), 'V', 'at least')
+
+    # 20. A driver keeps the two switches of one leg apart, and lets the two phases overlap, which they do at more than half a period.
+    for ref in parts:
+        p = circuit.pins(ref)
+        if p.get('OUTA') and p.get('OUTB') and 'DT' in p:
+            kinds = {circuit.kind(m) for pin in ('INA', 'INB') for m in reached(p.get(pin))}
+            if kinds == {'fet-low'}:
+                add([f'part:{ref}', f'net:{p["DT"]}'], 'whether it lets its two phases overlap', int(p['DT'] == p.get('VCCI')), 1, '', 'at least')
+            if kinds == {'fet-high'}:
+                add([f'part:{ref}', f'net:{p["DT"]}'], 'whether it keeps the two switches of its leg apart', int(p['DT'] != p.get('VCCI')), 1, '', 'at least')
+
+    # 21. The program may ask for enough current for the rated power at the lowest mains that counts as good, and it looks for a
+    # welded contact for as long as the link takes to fill.
+    control, rating = circuit.device['control'], circuit.device['rating']
+    if 'most_current' in control:
+        add('device', 'the most current that the program allows, beside the peak at rated power in the lowest good mains', si(control['most_current']), round(si(rating['power']) / (0.88 * si(rating['voltage'])) * math.sqrt(2), 2), 'A', 'at least')
+    if 'weld_check' in control:
+        add('device', 'how long the program looks for a welded contact: two cycles of the mains', si(control['weld_check']) * 1e3, 33.3, 'ms', 'at least')

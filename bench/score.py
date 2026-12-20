@@ -153,6 +153,9 @@ def judge(device, out, twin, workers=8, tell=print, drawn=False):
     got = trip(device, out, twin)
     tell(f'trip       {got["verdict"]:8} {got["says"]}')
     found.append(got)
+    for got in program(device, out, twin) if drawn else []:
+        tell(f'{got["room"]:10} {got["verdict"]:8} {got["says"]}')
+        found.append(got)
     loads, temperatures = next(got for got in found if got['room'] == 'loads')['figures'], None
     full = loads.get('loads', {}).get('1.00')
     if full:
@@ -165,6 +168,18 @@ def judge(device, out, twin, workers=8, tell=print, drawn=False):
         tell(f'heat       {got["verdict"]:8} {got["says"]}')
         found.append(got)
     return circuit, whole, found, loads.get('weighted_efficiency'), temperatures
+
+
+def program(device, out, twin):
+    """The twin's rooms for the program beside the trip: the relays' timing, the fast stop, the sun and the ramp, the shape of the
+    current. Each takes seconds. The house with a motor isn't here, for the reference fails it."""
+    path, found = out / 'program-device.json', []
+    path.write_text(json.dumps(told_to_the_twin(device)))
+    for name in ('relay', 'jump', 'sun', 'wave'):
+        done = subprocess.run([str(twin), str(path), f'{name}-quick', str(out)], capture_output=True, text=True, timeout=900)
+        said = ((done.stdout + done.stderr).strip().splitlines() or ['it said nothing'])[0][:300]
+        found.append(rooms.room(name, said, [rooms.finding('device', f'the {name} room holds', int(done.returncode == 0), 1, '', 'at least')]))
+    return found
 
 
 def least_margin(found):

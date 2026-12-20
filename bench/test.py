@@ -90,7 +90,18 @@ def noise_has_a_margin():
     assert abs(share - 0.045) < 0.001
 
 
+def the_faults_that_got_through_once():
+    """Every planted fault that the rooms missed in the first two sets, and every sound change of both. No simulation: the rules of the control board alone."""
+    for path in sorted((HERE.parent / 'results' / 'faults').glob('set-[12].json')):
+        kept = json.loads(path.read_text())
+        for row in kept['rows']:
+            if row['sound'] or row['id'] in kept['missed']:
+                got = small.small(Circuit(family.derive(faults.apply(DEVICE, row['edits']))), rooms.finding, rooms.room)
+                broken = [f['what'] for f in got['findings'] if not f['holds']]
+                assert bool(broken) != row['sound'], (path.name, row['id'], broken)
+
+
 if __name__ == '__main__':
-    for test in (units, the_reference_is_whole, last_night_lacks_its_relays, names_dont_matter, a_fuse_in_each_line, the_control_board_holds, a_planted_number_keeps_its_source, two_switches_may_share_a_place, noise_has_a_margin):
+    for test in (units, the_reference_is_whole, last_night_lacks_its_relays, names_dont_matter, a_fuse_in_each_line, the_control_board_holds, a_planted_number_keeps_its_source, two_switches_may_share_a_place, noise_has_a_margin, the_faults_that_got_through_once):
         test()
         print('ok  ', test.__name__.replace('_', ' '))
