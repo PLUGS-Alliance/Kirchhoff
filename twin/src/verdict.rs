@@ -3,6 +3,7 @@
 
 use crate::plan::Plan;
 use crate::rig::{any_build, lived, run, Build, Case, Dice, Event, AS_DESIGNED};
+use crate::soc::{Seen, UNSEEN};
 use control::Settings;
 use std::sync::Arc;
 use std::thread;
@@ -48,6 +49,7 @@ pub struct Found {
     pub peak: f64,
     pub link_peak: f64,
     pub sent: f64,
+    pub chip: Seen,
 }
 
 impl Found {
@@ -113,6 +115,7 @@ pub fn run_all(plan: &Arc<Plan>, set: &Settings, trials: &Vec<Trial>) -> Vec<Fou
                 };
                 found.push(Found {
                     trial, took, early, distortion: out.distortion, peak: out.peak, link_peak: out.link_peak, sent: out.sent,
+                    chip: out.chip,
                 });
             }
             found
@@ -389,6 +392,36 @@ pub fn tally(found: &Vec<Found>, group: usize) -> Tally {
 
 /// Every run of one inverter, from the standard test to the climb.
 pub fn everything(plan: &Arc<Plan>, set: &Settings, size: usize, seed: u64) -> Vec<Found> {
+    everything_and(plan, set, size, seed, &Vec::new())
+}
+
+/// The worst islands of searches with the code compiled for this computer, which is many times faster than the chip. Each
+/// comes back with its own noise and with three others.
+pub fn scout(plan: &Arc<Plan>, set: &Settings, size: usize, seeds: u64) -> Vec<Trial> {
+    let mut worst = Vec::new();
+    for seed in 1..seeds + 1 {
+        let mut islands = Vec::new();
+        for one in everything(plan, set, size, seed) {
+            if one.trial.group < 2 || one.trial.group == 10 {
+                islands.push(one);
+            }
+        }
+        islands.sort_by(|a: &Found, b: &Found| b.took.unwrap_or(9.0).total_cmp(&a.took.unwrap_or(9.0)));
+        islands.truncate(50);
+        for one in &islands {
+            for other in 0..4 {
+                let mut trial = one.trial;
+                trial.case.seed = trial.case.seed.wrapping_add(other * 7919);
+                trial.group = 10;
+                worst.push(trial);
+            }
+        }
+    }
+    worst
+}
+
+/// The same, with more islands to begin with.
+pub fn everything_and(plan: &Arc<Plan>, set: &Settings, size: usize, seed: u64, first: &Vec<Trial>) -> Vec<Found> {
     let mut dice = Dice::new(seed);
     let mut trials = standard(plan, set, if size > 4000 { 24 } else { 8 });
     for _ in 0..size {
@@ -399,10 +432,13 @@ pub fn everything(plan: &Arc<Plan>, set: &Settings, size: usize, seed: u64) -> V
     trials.append(&mut more);
     let mut more = healthy(plan, &mut dice, size / 10);
     trials.append(&mut more);
+    for trial in first {
+        trials.push(*trial);
+    }
     let mut found = run_all(plan, set, &trials);
     let mut islands = Vec::new();
     for one in &found {
-        if one.trial.group < 2 {
+        if one.trial.group < 2 || one.trial.group == 10 {
             islands.push(*one);
         }
     }
@@ -421,6 +457,8 @@ pub struct Verdict {
     pub healthy: usize,
     pub alarms: usize,
     pub distortion: f64,
+    /// What the chip did in all the runs together, if the rig ran one.
+    pub chip: Seen,
     pub faults: Vec<String>,
 }
 
@@ -428,7 +466,7 @@ pub struct Verdict {
 pub fn judge_all(plan: &Plan, found: &Vec<Found>) -> Verdict {
     let mut v = Verdict {
         islands: 0, island_misses: 0, longest: 0.0, bad: 0, bad_misses: 0, healthy: 0, alarms: 0, distortion: 0.0,
-        faults: Vec::new(),
+        chip: UNSEEN, faults: Vec::new(),
     };
     for group in 0..GROUPS.len() {
         let t = tally(found, group);
@@ -452,6 +490,12 @@ pub fn judge_all(plan: &Plan, found: &Vec<Found>) -> Verdict {
         if group == 0 {
             v.distortion = t.distortion;
         }
+    }
+    for one in found {
+        v.chip.add(&one.chip);
+    }
+    if let Some(booted) = &plan.chip {
+        v.chip.judge(booted, &mut v.faults);
     }
     if v.island_misses > 0 {
         v.faults.push(format!("{} of {} islands lived longer than the rule allows", v.island_misses, v.islands));

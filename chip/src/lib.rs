@@ -1,0 +1,373 @@
+//! An STM32G431 as the twin needs it: the processor, its interrupts, and the parts that the firmware uses.
+//!
+//! It runs the very bytes that would go into the chip's flash, and counts the cycles. Outside are only voltages at the
+//! pins that read, and levels at the pins that drive. What the firmware does wrong on the way, such as writing to a part
+//! whose clock is off, goes on a list, because the real chip would say nothing.
+//!
+//! None of this is proved. The firmware room runs each tick of the control code a second time, as Rattle compiles it for
+//! this computer, and both have to say the same.
+
+mod cpu;
+mod decode;
+mod parts;
+
+use crate::decode::{Op, FRESH};
+use crate::parts::{Adc, Clocks, Core, Node, Pads, Timer, Watchdog, FIVE};
+
+pub const FLASH: u32 = 0x0800_0000;
+pub const RAM: u32 = 0x2000_0000;
+
+/// What RAM holds before a program writes to it, so that a look later shows how far the stacks went.
+pub const PAINT: u8 = 0xA5;
+
+/// What the twin has to know of the chip, from the device file.
+#[derive(Clone, Copy)]
+pub struct Facts {
+    pub crystal: f64,
+    pub inner: f64,
+    pub crystal_starts: f64,
+    pub loop_locks: f64,
+    /// The watchdog's own oscillator.
+    pub slow: f64,
+    pub flash: usize,
+    pub ram: usize,
+    /// The highest clock that each number of waits allows is this many hertz for each step.
+    pub flash_step: f64,
+    pub most_clock: f64,
+    pub most_converter: f64,
+    /// The converter's sampling capacitor, in farads.
+    pub hold: f64,
+    pub reference: f64,
+    /// Steps of noise at each conversion.
+    pub noise: f64,
+}
+
+/// One pass of the control interrupt, from the timer that starts the converter to the last write.
+#[derive(Clone, Copy)]
+pub struct Tick {
+    pub started: u64,
+    pub entered: u64,
+    pub done: u64,
+    /// What the program read: the three voltages and the current.
+    pub read: [u32; 4],
+    pub out: Out,
+    /// What the two timers will take at their next period.
+    pub next: [u32; 2],
+}
+
+/// The levels at the pins that drive something.
+#[derive(Clone, Copy)]
+pub struct Out {
+    /// Whether the drivers are let run. A pin that drives nothing leaves them off, by the resistor beside them.
+    pub run: bool,
+    /// The share of a period for which each switch at the panel is on.
+    pub on: [f64; 2],
+    /// The bridge's four switches: the first leg's high and low one, then the second's.
+    pub legs: [bool; 4],
+    pub lamp: bool,
+}
+
+#[derive(Clone)]
+pub struct Chip {
+    pub facts: Facts,
+    flash: Vec<u8>,
+    ram: Vec<u8>,
+    ops: Vec<Op>,
+
+    r: [u32; 16],
+    /// The two stack pointers, one for handlers and one for tasks. The one in use is in `r`, and the other here.
+    other_sp: u32,
+    on_process: bool,
+    negative: bool,
+    zero: bool,
+    carry: bool,
+    over: bool,
+    masked: bool,
+    base: u32,
+    main_sp: u32,
+    /// The exceptions that run now, the innermost last.
+    active: Vec<u32>,
+    sleeping: bool,
+    line: u32,
+
+    /// Cycles since power came on, and when something happens next that isn't an instruction.
+    pub cycle: u64,
+    soon: u64,
+    until: u64,
+    /// Femtoseconds: the length of a cycle, and the moment at which it last changed.
+    long: u64,
+    since: u64,
+    since_cycle: u64,
+    goal: u64,
+
+    clocks: Clocks,
+    core: Core,
+    pads: Pads,
+    one: Timer,
+    two: Timer,
+    six: Timer,
+    adc: [Adc; 2],
+    /// What both converters share, such as their clock.
+    common: u32,
+    amp: u32,
+    dog: Watchdog,
+    nodes: [Node; 8],
+    dice: u64,
+
+    /// What the firmware did wrong, in words, each thing once.
+    pub notes: Vec<String>,
+    /// Set if the chip met something that this model doesn't know. Nothing after it counts.
+    pub lost: bool,
+    pub resets: u32,
+    pub instructions: u64,
+    pub ticks: u64,
+    pub last: Tick,
+    /// Starts of the converter that came before the last tick was done.
+    pub late: u64,
+    pub busy: u64,
+    stuck: bool,
+    stopped: bool,
+    lowest: [u32; 2],
+}
+
+pub const NOTHING: Out = Out { run: false, on: [0.0, 0.0], legs: [false; 4], lamp: false };
+
+impl Chip {
+    /// A chip with this in its flash, at the moment when power comes on. Each pin that reads has the resistance and the
+    /// capacitance of what drives it.
+    pub fn new(facts: Facts, image: &[u8], sources: &[(f64, f64); 8]) -> Result<Chip, String> {
+        if image.len() > facts.flash {
+            return Err(format!("the firmware has {} bytes, and the flash has room for {}", image.len(), facts.flash));
+        }
+        let mut flash = image.to_vec();
+        while flash.len() % 8 != 0 {
+            flash.push(0xFF);
+        }
+        let slots = flash.len() / 2;
+        let mut nodes = [parts::QUIET; 8];
+        for k in 0..8 {
+            nodes[k] = Node { volts: 0.0, source: 0.0, ohms: sources[k].0, farads: sources[k].1 };
+        }
+        let mut chip = Chip {
+            facts,
+            flash,
+            ram: vec![PAINT; facts.ram],
+            ops: vec![FRESH; slots],
+            r: [0; 16],
+            other_sp: 0,
+            on_process: false,
+            negative: false,
+            zero: false,
+            carry: false,
+            over: false,
+            masked: false,
+            base: 0,
+            main_sp: 0,
+            active: Vec::new(),
+            sleeping: false,
+            line: 0,
+            cycle: 0,
+            soon: 0,
+            until: 0,
+            long: (FIVE / facts.inner) as u64,
+            since: 0,
+            since_cycle: 0,
+            goal: 0,
+            clocks: parts::COLD,
+            core: parts::CORE,
+            pads: parts::PADS,
+            one: parts::TIMER,
+            two: parts::TIMER,
+            six: parts::TIMER,
+            adc: [parts::ADC, parts::ADC],
+            common: 0,
+            amp: 0,
+            dog: parts::DOG,
+            nodes,
+            dice: 1,
+            notes: Vec::new(),
+            lost: false,
+            resets: 0,
+            instructions: 0,
+            ticks: 0,
+            last: Tick { started: 0, entered: 0, done: 0, read: [0; 4], out: NOTHING, next: [0; 2] },
+            late: 0,
+            busy: 0,
+            stuck: false,
+            stopped: false,
+            lowest: [0xFFFF_FFFF; 2],
+        };
+        chip.start();
+        Ok(chip)
+    }
+
+    /// Adds a line to the list of what went wrong, once.
+    fn note(&mut self, text: String) {
+        for old in &self.notes {
+            if *old == text {
+                return;
+            }
+        }
+        if self.notes.len() < 20 {
+            self.notes.push(text);
+        }
+    }
+
+    /// Stops the chip for good, since the model can't follow it.
+    fn lose(&mut self, text: String) {
+        self.note(text);
+        self.lost = true;
+    }
+
+    /// The femtoseconds since power came on.
+    fn now(&self) -> u64 {
+        self.since + (self.cycle - self.since_cycle) * self.long
+    }
+
+    pub fn seconds(&self) -> f64 {
+        self.now() as f64 / FIVE
+    }
+
+    /// The seconds between two counts of cycles, at the clock of now.
+    pub fn lasts(&self, cycles: u64) -> f64 {
+        cycles as f64 * self.long as f64 / FIVE
+    }
+
+    /// The length of a cycle changes now. What waits for a time, and not for a count of cycles, is moved.
+    fn clock(&mut self, hertz: f64) {
+        let now = self.now();
+        let old = self.long;
+        self.since = now;
+        self.since_cycle = self.cycle;
+        self.long = (FIVE / hertz) as u64;
+        let cycle = self.cycle;
+        let long = self.long;
+        let moved = |at: u64| -> u64 {
+            if at == u64::MAX || at < cycle { at } else { cycle + (at - cycle) * old / long }
+        };
+        self.clocks.crystal_at = moved(self.clocks.crystal_at);
+        self.clocks.loop_at = moved(self.clocks.loop_at);
+        self.dog.bites = moved(self.dog.bites);
+        self.adc[0].supply = moved(self.adc[0].supply);
+        self.adc[1].supply = moved(self.adc[1].supply);
+        self.aim();
+        self.plan();
+    }
+
+    fn aim(&mut self) {
+        self.until = self.since_cycle + (if self.goal > self.since { self.goal - self.since } else { 0 }) / self.long;
+    }
+
+    /// The cycles that a time takes now.
+    fn cycles(&self, seconds: f64) -> u64 {
+        (seconds * FIVE / self.long as f64) as u64 + 1
+    }
+
+    /// Seeds the noise.
+    pub fn seed(&mut self, seed: u64) {
+        self.dice = seed.wrapping_mul(0x9E3779B97F4A7C15) ^ 0x3C6EF372FE94F82B;
+        if self.dice == 0 {
+            self.dice = 1;
+        }
+    }
+
+    /// The voltage that drives a pin of port A, past its resistance.
+    pub fn drive(&mut self, pin: usize, volts: f64) {
+        self.nodes[pin].source = volts;
+    }
+
+    /// Lets every pin that reads settle at what drives it.
+    pub fn settle(&mut self) {
+        for node in &mut self.nodes {
+            node.volts = node.source;
+        }
+    }
+
+    /// Runs on for so many seconds.
+    pub fn run(&mut self, seconds: f64) {
+        self.goal += (seconds * FIVE) as u64;
+        for k in 0..8 {
+            let node = &mut self.nodes[k];
+            let slow = node.ohms * node.farads;
+            if slow > 0.0 {
+                node.volts += (node.source - node.volts) * (1.0 - (-seconds / slow).exp());
+            } else {
+                node.volts = node.source;
+            }
+        }
+        if self.stopped {
+            self.frozen();
+        } else {
+            self.aim();
+            self.go();
+        }
+    }
+
+    /// What the pins drive now.
+    pub fn out(&self) -> Out {
+        self.levels()
+    }
+
+    /// The processor stops taking instructions from here on, and everything else goes on: a crash as bad as it gets.
+    pub fn hang(&mut self) {
+        self.stuck = true;
+    }
+
+    /// One bit of the flash is the other way round from here on.
+    pub fn spoil(&mut self, at: u32, bit: u32) {
+        if at >= FLASH && ((at - FLASH) as usize) < self.flash.len() {
+            let k = (at - FLASH) as usize;
+            self.flash[k] ^= 1 << (bit & 7);
+            // What was read as an instruction here and just before is read anew.
+            self.ops[k / 2] = FRESH;
+            if k >= 2 {
+                self.ops[k / 2 - 1] = FRESH;
+            }
+        }
+    }
+
+    /// The crystal stops from here on.
+    pub fn crack(&mut self) {
+        self.lose_crystal();
+    }
+
+    /// A word of RAM or flash, for the twin's own look at the program. 0 if there is none.
+    pub fn peek(&self, at: u32) -> u32 {
+        let mut word = 0;
+        for k in 0..4 {
+            word |= (self.byte(at.wrapping_add(k)) as u32) << (8 * k);
+        }
+        word
+    }
+
+    pub fn byte(&self, at: u32) -> u8 {
+        if at >= RAM && ((at - RAM) as usize) < self.ram.len() {
+            self.ram[(at - RAM) as usize]
+        } else if at >= FLASH && ((at - FLASH) as usize) < self.flash.len() {
+            self.flash[(at - FLASH) as usize]
+        } else {
+            0
+        }
+    }
+
+    /// Writes a byte of RAM, as a debugger would.
+    pub fn poke(&mut self, at: u32, value: u8) {
+        if at >= RAM && ((at - RAM) as usize) < self.ram.len() {
+            self.ram[(at - RAM) as usize] = value;
+        }
+    }
+
+    /// The speed of the clock now.
+    pub fn hertz(&self) -> f64 {
+        FIVE / self.long as f64
+    }
+
+    /// By what part of a period the second switch follows the first.
+    pub fn apart(&self) -> f64 {
+        if self.one.length() == 0 || self.one.next == u64::MAX || self.two.next == u64::MAX {
+            return 0.0;
+        }
+        let period = self.one.length();
+        ((self.one.next + period - self.two.next % period) % period) as f64 / period as f64
+    }
+}

@@ -2,7 +2,7 @@
 
 use crate::plan;
 use crate::rig::{self, Case, Event};
-use crate::verdict::{everything, judge_all, planted as plants, tally, Found, GROUPS};
+use crate::verdict::{everything, everything_and, judge_all, scout, planted as plants, tally, Found, GROUPS};
 use device::amount::round;
 use device::Device;
 use std::sync::Arc;
@@ -35,10 +35,16 @@ fn worst(found: &Vec<Found>) -> Vec<Found> {
     all
 }
 
-pub fn room(device: &Device, out: &str, size: usize) -> Result<bool, String> {
-    let plan = Arc::new(plan::read(device)?);
+pub fn room(device: &Device, out: &str, size: usize, firmware: &str) -> Result<bool, String> {
+    let plan = Arc::new(plan::read_with(device, firmware)?);
     let set = plan::settings(device, &plan)?;
-    let found = everything(&plan, &set, size, 1);
+    // The chip is slow to run. The code for this computer looks first, and the chip starts from what that found.
+    let first = if plan.chip.is_some() {
+        scout(&Arc::new(plan::read(device)?), &set, size, if size > 4000 { 3 } else { 1 })
+    } else {
+        Vec::new()
+    };
+    let found = everything_and(&plan, &set, size, 1, &first);
     let v = judge_all(&plan, &found);
     let limit = plan.rules.island * 1000.0;
     let pass = v.faults.is_empty();
@@ -48,10 +54,18 @@ pub fn room(device: &Device, out: &str, size: usize) -> Result<bool, String> {
     );
     println!("  missed islands {} of {}, missed bad mains {} of {}, false alarms {} of {}, distortion {} %",
         v.island_misses, v.islands, v.bad_misses, v.bad, v.alarms, v.healthy, round(v.distortion * 100.0, 2));
+    if v.chip.ticks > 0 {
+        println!("  the chip ran {} ticks, {} of them unlike the code beside it, {} late, the longest {} us",
+            v.chip.ticks, v.chip.odd, v.chip.late, round(v.chip.longest * 1.0e6, 2));
+    }
     for fault in &v.faults {
         println!("  fault: {}", fault);
     }
     let mut text = String::from("{\n");
+    if v.chip.ticks > 0 {
+        text.push_str(&format!("  \"chip\": {{\"ticks\": {}, \"odd\": {}, \"late\": {}, \"longest_us\": {}}},\n",
+            v.chip.ticks, v.chip.odd, v.chip.late, round(v.chip.longest * 1.0e6, 2)));
+    }
     text.push_str(&format!("  \"pass\": {},\n  \"limit_ms\": {},\n  \"longest_ms\": {},\n", pass, round(limit, 1), round(v.longest * 1000.0, 1)));
     text.push_str(&format!("  \"distortion_percent\": {},\n  \"groups\": [\n", round(v.distortion * 100.0, 2)));
     for group in 0..GROUPS.len() {

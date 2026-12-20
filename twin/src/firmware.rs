@@ -1,0 +1,395 @@
+//! The firmware room: the real program for the chip, run on the chip's model, in the rig.
+
+use crate::plan::{self, Plan};
+use crate::soc::{self, Booted, Joined};
+use crate::trip::save;
+use device::amount::{read, round, si};
+use device::Device;
+use json::Json;
+use control::Settings;
+use units::Quantity;
+
+/// The port, as a number, and the pin of the chip that a net ends at.
+fn pin_of(device: &Device, net: &str) -> Result<(usize, u32), String> {
+    for (name, on) in device.fields("parts.U6.pins")? {
+        if let Json::Text(text) = on {
+            if text.as_str() == net && name.len() >= 3 && name.starts_with('P') {
+                let port = match &name[1..2] {
+                    "A" => 0,
+                    "B" => 1,
+                    _ => continue,
+                };
+                if let Ok(number) = name[2..].parse::<u32>() {
+                    return Ok((port, number));
+                }
+            }
+        }
+    }
+    Err(format!("no pin of the chip is on the net {}", net))
+}
+
+/// The second converter's channel at a pin, from ST's pin data.
+fn channel(net: &str, pin: (usize, u32)) -> Result<u32, String> {
+    match pin {
+        (0, 0) => Ok(1),
+        (0, 4) => Ok(17),
+        (0, 5) => Ok(13),
+        (0, 6) => Ok(3),
+        (0, 7) => Ok(4),
+        _ => Err(format!("the second converter can't read the net {}", net)),
+    }
+}
+
+/// A resistor's value.
+fn ohms_of(device: &Device, part: &str) -> Result<f64, String> {
+    Ok(si(read(device.text(&format!("parts.{}.ohms", part))?, Quantity::Resistance)?, Quantity::Resistance))
+}
+
+/// The steps of the converter for the thermistor at so many ohms, below its resistor to the supply.
+fn steps_at(device: &Device, ohms: f64) -> Result<u32, String> {
+    let above = ohms_of(device, "R41")?;
+    Ok((4096.0 * ohms / (ohms + above)) as u32)
+}
+
+/// Writes what the firmware takes from the device file, as Rust: the pins, the clocks and the control code's numbers.
+pub fn settings(device: &Device, out: &str) -> Result<bool, String> {
+    let plan = plan::read(device)?;
+    let set = plan::settings(device, &plan)?;
+    let hertz = device.si("chip.clock", Quantity::Frequency)?;
+    let crystal = device.si("chip.crystal", Quantity::Frequency)?;
+    let mut text = String::from("//! Written by the twin, from the device file. Don't edit it.\n\nuse crate::guard::Limits;\nuse crate::wave::Settings;\n\n");
+    text.push_str("#[derive(Clone, Copy)]\npub struct Pin {\n    pub port: usize,\n    pub number: u32,\n}\n\n");
+    for (name, net) in [
+        ("FIRST", "IN1"), ("SECOND", "IN2"), ("DISABLE", "DIS"), ("A_HIGH", "AH"), ("A_LOW", "AL"), ("B_HIGH", "BH"), ("B_LOW", "BL"),
+        ("LAMP", "LED"),
+    ] {
+        let (port, number) = pin_of(device, net)?;
+        text.push_str(&format!("pub const {}: Pin = Pin {{ port: {}, number: {} }};\n", name, port, number));
+    }
+    if pin_of(device, "IN1")? != (0, 8) || pin_of(device, "IN2")? != (0, 9) || pin_of(device, "VI")? != (0, 1) {
+        return Err(String::from("the firmware needs the two switches at PA8 and PA9, and the current at PA1"));
+    }
+    for (name, net) in [("CHANNEL_LINE", "VL"), ("CHANNEL_NEUTRAL", "VN"), ("CHANNEL_PANEL", "VP"), ("CHANNEL_HEAT", "TH")] {
+        text.push_str(&format!("pub const {}: u32 = {};\n", name, channel(net, pin_of(device, net)?)?));
+    }
+    // Inside the first converter, the amplifier's output is channel 13.
+    text.push_str("pub const CHANNEL_CURRENT: u32 = 13;\n");
+
+    // The loop multiplies half the crystal's clock, and halves what comes out.
+    let times = (hertz * 2.0 / (crystal / 2.0) + 0.5) as u32;
+    if crystal / 2.0 * times as f64 / 2.0 != hertz {
+        return Err(String::from("the clock's loop can't make that clock from this crystal"));
+    }
+    let tick = (device.si("control.tick", Quantity::Time)? * hertz + 0.5) as u32;
+    let half_cycles = device.count("chip.sampling")?;
+    let code = match [5, 13, 25, 49, 95, 185, 495, 1281].iter().position(|one| *one == half_cycles) {
+        Some(code) => code,
+        None => return Err(format!("the converter can't sample for {} half-cycles", half_cycles)),
+    };
+    for (name, value) in [
+        ("LOOP_DIVIDE", 2),
+        ("LOOP_TIMES", times),
+        ("FLASH_WAITS", (hertz / device.si("chip.flash_step", Quantity::Frequency)? - 0.001) as u32),
+        ("CYCLES_IN_MICROSECOND", (hertz / 1.0e6) as u32),
+        ("TOP", set.top),
+        ("TICK_CYCLES", tick),
+        ("TICKS_LEAST", (hertz / 1000.0) as u32 / tick / 2),
+        ("SAMPLING", code as u32),
+        ("DOG_BEATS", device.count("chip.watchdog")? as u32),
+        ("HOT_STEPS", steps_at(device, device.si("control.hot", Quantity::Resistance)?)?),
+        ("LOOSE_STEPS", steps_at(device, device.si("control.loose", Quantity::Resistance)?)?),
+    ] {
+        text.push_str(&format!("pub const {}: u32 = {};\n", name, value));
+    }
+    let l = &set.limits;
+    text.push_str("\npub const SETTINGS: Settings = Settings {\n    limits: Limits {\n");
+    for (name, value) in [
+        ("shortest", l.shortest), ("longest", l.longest), ("least", l.least), ("low", l.low), ("high", l.high), ("most", l.most),
+        ("far", l.far as u32), ("near", l.near as u32), ("wait", l.wait),
+    ] {
+        text.push_str(&format!("        {}: {},\n", name, value));
+    }
+    text.push_str("    },\n");
+    for (name, value) in [
+        ("tick", set.tick), ("blank", set.blank), ("late", set.late), ("rest", set.rest), ("push", set.push), ("swap", set.swap),
+        ("gain", set.gain), ("most_push", set.most_push), ("follow", set.follow), ("drive", set.drive), ("most_current", set.most_current),
+        ("line_step", set.line_step), ("panel_step", set.panel_step), ("current_step", set.current_step), ("stage", set.stage),
+        ("top", set.top), ("most_duty", set.most_duty),
+    ] {
+        text.push_str(&format!("    {}: {},\n", name, value));
+    }
+    text.push_str("};\n");
+    save(out, "settings.rs", &text)?;
+    Ok(true)
+}
+
+/// Starts the chip from nothing and says what it does, for whoever works on the firmware.
+pub fn boot(device: &Device, firmware: &str) -> Result<bool, String> {
+    let plan = plan::read(device)?;
+    let booted = soc::load(device, &plan, firmware)?;
+    let chip = &booted.chip;
+    println!(
+        "{} ms: {} instructions, {} ticks at {} MHz, {} resets, the last tick {} us, hold {}", round(chip.seconds() * 1000.0, 2), chip.instructions,
+        chip.ticks, round(chip.hertz() / 1.0e6, 1), chip.resets, round(chip.lasts(chip.last.done - chip.last.started) * 1.0e6, 2),
+        chip.peek(booted.symbols.hold)
+    );
+    for note in &chip.notes {
+        println!("  note: {}", note);
+    }
+    Ok(!chip.lost && chip.notes.is_empty())
+}
+
+/// The chip at good mains that nothing disturbs, without the circuit around it.
+struct Quiet {
+    joined: Joined,
+    time: f64,
+    round: f64,
+    line: f64,
+    /// The longest that a switch at the panel stayed on, in seconds, since something went wrong.
+    held: f64,
+}
+
+/// How finely the mains move at the pins here, in seconds.
+const FINE: f64 = 0.00001;
+
+impl Quiet {
+    fn new(plan: &Plan, set: &Settings, booted: &Booted, seed: u64) -> Quiet {
+        Quiet {
+            joined: Joined::new(booted, set, seed), time: 0.0, round: 2.0 * 3.14159265358979 * plan.hertz,
+            line: plan.volts * 2.0f64.sqrt() / plan.line_step, held: 0.0,
+        }
+    }
+
+    fn step(&mut self, plan: &Plan) {
+        self.fine(plan, FINE);
+    }
+
+    fn fine(&mut self, plan: &Plan, long: f64) {
+        let now = self.line * (self.round * self.time).sin();
+        let panel = (plan.panel_volts - plan.panel_lost) / plan.panel_step;
+        self.joined.run(long, now, -now, 0.0, panel);
+        self.time += long;
+    }
+
+    /// Five minutes of good mains have passed, as far as the program knows. It has seen a few cycles of them for real.
+    fn waited(&mut self, plan: &Plan) {
+        while self.time < 0.15 {
+            self.step(plan);
+        }
+        while !self.joined.fresh {
+            self.step(plan);
+        }
+        self.joined.waited();
+    }
+
+    /// Runs on until the drivers are on or off, or the time is up. Gives the time that it took.
+    fn until(&mut self, plan: &Plan, run: bool, most: f64) -> Option<f64> {
+        let start = self.time;
+        let mut on = [0.0f64; 2];
+        while self.time < start + most {
+            // What a switch at the panel does shows only in fine steps.
+            let close = !run && self.time < start + 0.02;
+            let long = if close { 1.0e-7 } else { FINE };
+            self.fine(plan, long);
+            let gates = self.joined.chip.gates();
+            for k in 0..2 {
+                on[k] = if close && gates[k] { on[k] + long } else { 0.0 };
+                if on[k] > self.held {
+                    self.held = on[k];
+                }
+            }
+            if self.joined.chip.out().run == run {
+                return Some(self.time - start);
+            }
+        }
+        None
+    }
+
+    /// Whether the drivers stay off for so long.
+    fn stays_off(&mut self, plan: &Plan, long: f64) -> bool {
+        self.until(plan, true, long).is_none()
+    }
+}
+
+/// What goes wrong in the chip on purpose, while it feeds the wires.
+#[derive(Clone, Copy)]
+enum Harm {
+    Hangs,
+    CrystalStops,
+    /// A bit of the flash flips, in the table of interrupts, where nothing that runs uses it.
+    Spoiled,
+    Hot(f64),
+}
+
+/// The room for the firmware: what a real program has to do besides the trip, which is the next room's.
+pub fn room(device: &Device, out: &str, firmware: &str) -> Result<bool, String> {
+    let plan = plan::read(device)?;
+    let set = plan::settings(device, &plan)?;
+    let booted = soc::load(device, &plan, firmware)?;
+    let mut faults = Vec::new();
+    let mut rows = Vec::new();
+    booted.start.judge(&booted, &mut faults);
+    let start = booted.chip.seconds() - booted.chip.ticks as f64 * plan.tick;
+    rows.push((String::from("ready_ms"), round(start * 1000.0, 2)));
+    let clock = device.si("chip.clock", Quantity::Frequency)?;
+    let off = booted.chip.hertz() / clock - 1.0;
+    if off > 0.0001 || off < -0.0001 {
+        faults.push(format!("the processor runs at {} MHz, and not at {} MHz", round(booted.chip.hertz() / 1.0e6, 1), round(clock / 1.0e6, 1)));
+    }
+
+    // The whole wait, with nothing left out: the drivers stay off until five minutes of good mains have passed.
+    let wait = plan.rules.wait;
+    let mut quiet = Quiet::new(&plan, &set, &booted, 11);
+    let came = quiet.until(&plan, true, wait * 1.03);
+    match came {
+        None => faults.push(format!("the drivers are still off after {} s of good mains", round(wait * 1.03, 0))),
+        Some(at) if at < wait => faults.push(format!("the drivers came on after {} s of good mains, and the rule asks for {} s", round(at, 1), round(wait, 0))),
+        _ => {}
+    }
+    rows.push((String::from("waits_s"), round(came.unwrap_or(0.0), 2)));
+    let apart = quiet.joined.chip.apart();
+    if came.is_some() && (apart < 0.49 || apart > 0.51) {
+        faults.push(format!("the second switch follows the first by {} of a period, and not by half", round(apart, 3)));
+    }
+    quiet.joined.seen.judge(&booted, &mut faults);
+    let calm = quiet.joined.seen;
+
+    // Then the faults inside the chip. Each starts while the inverter feeds the wires.
+    let above = ohms_of(device, "R41")?;
+    let hot = device.si("control.hot", Quantity::Resistance)?;
+    let most = device.si("chip.off_in", Quantity::Time)?;
+    // How long a switch may stay on until the transformer's core is full, at the voltage at which the panel gives most.
+    let kind = device.text("parts.T1.type")?;
+    let turns = device.si("stage.primary", Quantity::Count)?;
+    let area = device.si(&format!("types.{}.model.area", kind), Quantity::Area)?;
+    let bears = device.si(&format!("types.{}.model.most_flux", kind), Quantity::Field)? * turns * area / plan.panel_volts;
+    let mut harms = Vec::new();
+    for (name, harm, within) in [
+        ("the program hangs", Harm::Hangs, most),
+        ("the crystal stops", Harm::CrystalStops, most),
+        ("a bit of the flash flips", Harm::Spoiled, 100.0 * most),
+        ("the thermistor says 5 % over the limit", Harm::Hot(hot * 0.95), 10.0 * most),
+        ("the thermistor comes off", Harm::Hot(1.0e9), 10.0 * most),
+    ] {
+        let mut longest: f64 = 0.0;
+        let mut held: f64 = 0.0;
+        for k in 0..100 {
+            let mut quiet = Quiet::new(&plan, &set, &booted, 100 + k);
+            quiet.waited(&plan);
+            // At a hundred moments over a cycle of the mains, a beat of the kernel and a period of the switches.
+            let when = 0.25 + k as f64 * 0.000171;
+            while quiet.time < when {
+                quiet.step(&plan);
+            }
+            for _ in 0..(k * 37) % 100 {
+                quiet.fine(&plan, 1.0e-7);
+            }
+            if !quiet.joined.chip.out().run {
+                faults.push(format!("the inverter doesn't feed the wires, so nothing can be said of this: {}", name));
+                break;
+            }
+            match harm {
+                Harm::Hangs => quiet.joined.chip.hang(),
+                Harm::CrystalStops => quiet.joined.chip.crack(),
+                Harm::Spoiled => quiet.joined.chip.spoil(chip::FLASH + 4 * (40 + (k as u32 % 10)), k as u32),
+                Harm::Hot(ohms) => quiet.joined.heat(ohms, above),
+            }
+            let took = quiet.until(&plan, false, 1.0);
+            if quiet.held > held {
+                held = quiet.held;
+            }
+            let stays = quiet.stays_off(&plan, 1.0);
+            match took {
+                None => longest = 1.0,
+                Some(at) => {
+                    if at > longest {
+                        longest = at;
+                    }
+                }
+            }
+            if took.is_none() || !stays {
+                faults.push(format!("{}, and the drivers {}", name, if took.is_none() { "stay on" } else { "come back" }));
+                break;
+            }
+        }
+        if longest > within {
+            faults.push(format!("{}, and the drivers are off only after {} ms, where the design allows {} ms", name, round(longest * 1000.0, 1), round(within * 1000.0, 1)));
+        }
+        if held > bears {
+            faults.push(format!("{}, and a switch at the panel stays on for {} us, where the transformer bears {} us", name, round(held * 1.0e6, 1), round(bears * 1.0e6, 1)));
+        }
+        harms.push((name, longest, held));
+    }
+    // One that is only just cool enough has to go on.
+    let mut quiet = Quiet::new(&plan, &set, &booted, 7);
+    quiet.waited(&plan);
+    quiet.joined.heat(hot * 1.1, above);
+    while quiet.time < 1.5 {
+        quiet.step(&plan);
+    }
+    if !quiet.joined.chip.out().run {
+        faults.push(String::from("the thermistor is 10 % from the limit, on the cool side, and the inverter is off"));
+    }
+
+    // Room in the memories.
+    let chip = &quiet.joined.chip;
+    let symbols = &booted.symbols;
+    let spare = device.si("chip.stack_left", Quantity::Share)?;
+    let mut stacks = Vec::new();
+    let deepest = if calm.deepest < quiet.joined.seen.deepest { calm.deepest } else { quiet.joined.seen.deepest };
+    stacks.push((String::from("handlers"), symbols.top - deepest, symbols.top - symbols.low));
+    for k in 0..TASKS {
+        let base = symbols.stacks + k * 4 * WORDS;
+        let mut free = 1;
+        while free < WORDS && chip.peek(base + 4 * free) == 0 {
+            free += 1;
+        }
+        stacks.push((format!("task {}", k + 1), 4 * (WORDS - free), 4 * WORDS));
+    }
+    for (name, used, size) in &stacks {
+        if (*size - *used) as f64 <= spare * *size as f64 {
+            faults.push(format!("the stack of {} is used up to {} of {} bytes", name, used, size));
+        }
+    }
+    let image = match std::fs::read(&format!("{}/firmware.bin", firmware)) {
+        Ok(image) => image.len(),
+        Err(_) => 0,
+    };
+    rows.push((String::from("flash_bytes"), format!("{}", image)));
+    rows.push((String::from("longest_tick_us"), round(calm.longest * 1.0e6, 2)));
+    rows.push((String::from("ticks"), format!("{}", calm.ticks)));
+    rows.push((String::from("ticks_unlike_the_code_beside"), format!("{}", calm.odd)));
+
+    for note in &quiet.joined.chip.notes {
+        faults.push(format!("misuse: {}", note));
+    }
+    let pass = faults.is_empty();
+    println!(
+        "{}: the program waits {} s before it feeds the wires, and its longest tick takes {} of {} us.", if pass { "PASS" } else { "FAIL" },
+        round(came.unwrap_or(0.0), 1), round(calm.longest * 1.0e6, 2), round(booted.most_busy * 1.0e6, 1)
+    );
+    println!("  {} bytes of flash, {} ticks, {} unlike the proved code beside it", image, calm.ticks, calm.odd);
+    for (name, took, held) in &harms {
+        println!("  {}: drivers off within {} ms, a switch on for {} us of the {} us that the transformer bears", name, round(*took * 1000.0, 3), round(*held * 1.0e6, 1), round(bears * 1.0e6, 1));
+    }
+    for (name, used, size) in &stacks {
+        println!("  stack of {}: {} of {} bytes", name, used, size);
+    }
+    for fault in &faults {
+        println!("  fault: {}", fault);
+    }
+    let mut text = format!("{{\n  \"pass\": {},\n", pass);
+    for (name, value) in &rows {
+        text.push_str(&format!("  \"{}\": {},\n", name, value));
+    }
+    let list: Vec<String> = harms.iter().map(|one: &(&str, f64, f64)| format!("    {{\"what\": \"{}\", \"off_in_ms\": {}, \"switch_on_us\": {}}}", one.0, round(one.1 * 1000.0, 3), round(one.2 * 1.0e6, 1))).collect();
+    text.push_str(&format!("  \"harms\": [\n{}\n  ],\n", list.join(",\n")));
+    let list: Vec<String> = stacks.iter().map(|one: &(String, u32, u32)| format!("    {{\"of\": \"{}\", \"used\": {}, \"size\": {}}}", one.0, one.1, one.2)).collect();
+    text.push_str(&format!("  \"stacks\": [\n{}\n  ]\n}}\n", list.join(",\n")));
+    save(out, "firmware.json", &text)?;
+    Ok(pass)
+}
+
+/// The kernel's tasks and the words of each one's stack, as `kernel.rs` has them.
+const TASKS: u32 = 4;
+const WORDS: u32 = 128;

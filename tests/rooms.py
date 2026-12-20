@@ -19,7 +19,8 @@ DEVICE = HERE.parent / 'devices' / 'micro-inverter.json'
 
 
 def twin(device, room, out):
-    done = subprocess.run([TWIN, str(device), room, str(out)], capture_output=True, text=True)
+    # The same firmware as in the run that is spoiled here, if there was one.
+    done = subprocess.run([TWIN, str(device), room, str(out), *FIRMWARE], capture_output=True, text=True)
     said = (done.stdout + done.stderr).strip().splitlines()
     # A panic or a signal is no verdict.
     assert done.returncode in (0, 1, 2), said[-3:]
@@ -281,5 +282,7 @@ def devices(out):
 
 if __name__ == '__main__':
     TWIN = str(pathlib.Path(sys.argv[1]).resolve())
+    made = pathlib.Path(sys.argv[3] if len(sys.argv) > 3 else 'out').resolve() / 'firmware'
+    FIRMWARE = [str(made)] if made.is_dir() else []
     OUT = pathlib.Path(sys.argv[3] if len(sys.argv) > 3 else 'out').resolve()
     sys.exit(1 if dict(schematic=schematic, board=board, circuit=circuit, devices=devices)[sys.argv[2]](OUT) else 0)

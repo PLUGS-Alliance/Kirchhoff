@@ -63,7 +63,7 @@ pub struct Settings {
     pub most_duty: u32,
 }
 
-#[derive(Drop)]
+#[derive(Clone, Copy)]
 pub struct Controller {
     pub guard: Guard,
     /// Which side of zero the mains is on, as far as the code has seen.

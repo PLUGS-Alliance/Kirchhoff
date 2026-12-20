@@ -5,6 +5,7 @@
 //! None of this is proved. The circuit room has ngspice solve the worst runs again, as a second opinion.
 
 use crate::plan::Plan;
+use crate::soc::{Joined, Seen, UNSEEN};
 use control::{Command, Controller, Guard, Reading, Settings};
 use std::f64::consts::PI;
 
@@ -146,6 +147,9 @@ pub struct Outcome {
     pub trace: Vec<[f64; 5]>,
     /// What the control code ordered in each period of the switches, if a trace was asked for.
     pub orders: Vec<Order>,
+    /// How the chip did, if the rig ran one, and what it did wrong.
+    pub chip: Seen,
+    pub notes: Vec<String>,
 }
 
 /// One period: when it starts, how long the switches are on, which way round the bridge is, and what the averaged stage
@@ -246,6 +250,10 @@ pub fn run_with(plan: &Plan, set: &Settings, case: &Case, trace: bool, steps: us
 
     let mut mains = Mains { angle: case.phase, hertz: case.hertz };
     let mut controller = Controller::new(&settings);
+    let mut chip = match &plan.chip {
+        Some(booted) => Some(Joined::new(booted, &settings, case.seed)),
+        None => None,
+    };
     let mut waited = false;
     let mut command = Command { run: false, duty: 0, bridge: false, positive: true };
 
@@ -271,7 +279,7 @@ pub fn run_with(plan: &Plan, set: &Settings, case: &Case, trace: bool, steps: us
     let mut time = 0.0;
     let mut result = Outcome {
         tripped: None, last_power: 0.0, distortion: 0.0, sent: 0.0, power_factor: 0.0, peak: 0.0, link_peak: 0.0,
-        trace: Vec::new(), orders: Vec::new(),
+        trace: Vec::new(), orders: Vec::new(), chip: UNSEEN, notes: Vec::new(),
     };
     // The current over the last six whole cycles before the event, for its harmonics.
     let cycles = 6.0;
@@ -280,7 +288,9 @@ pub fn run_with(plan: &Plan, set: &Settings, case: &Case, trace: bool, steps: us
     let (mut sensed, mut sensed_for) = (0.0f64, 0usize);
     let mut kept = 0usize;
     while time < case.ends {
-        if time >= next_tick {
+        if let Some(joined) = &mut chip {
+            command = joined.command(plan.top);
+        } else if time >= next_tick {
             next_tick += tick;
             let noise = plan.noise;
             let current = if sensed_for == 0 { 0.0 } else { sensed / sensed_for as f64 };
@@ -360,6 +370,25 @@ pub fn run_with(plan: &Plan, set: &Settings, case: &Case, trace: bool, steps: us
             volts = (volts + h / node * (sent_current + grid - coil)) / (1.0 + h / (node * ohms));
             sensed += drawn;
             sensed_for += 1;
+            if let Some(joined) = &mut chip {
+                // The chip sees its pins, and what it drives counts from the next step on.
+                let seen = (panel - plan.panel_lost * build.drop) * build.panel_gain / plan.panel_step;
+                joined.run(
+                    h / build.clock, volts * build.line_gain / plan.line_step + build.offset, -volts * build.neutral_gain / plan.line_step,
+                    drawn * build.current_gain / plan.current_step, seen,
+                );
+                if !waited && time >= WAITS && joined.fresh {
+                    waited = true;
+                    joined.waited();
+                }
+                let order = joined.command(plan.top);
+                command.run = order.run;
+                command.bridge = order.bridge;
+                command.positive = order.positive;
+                if waited && result.tripped.is_none() && joined.tripped() {
+                    result.tripped = Some(time);
+                }
+            }
 
             if time >= window && time < opens {
                 let angle = 2.0 * PI * case.hertz * time;
@@ -387,7 +416,11 @@ pub fn run_with(plan: &Plan, set: &Settings, case: &Case, trace: bool, steps: us
         if trace {
             kept += 1;
             if kept % 10 == 0 {
-                result.trace.push([time, volts, sent_current, controller.hertz(), coil]);
+                let hertz = match &chip {
+                    Some(joined) => joined.beside.hertz(),
+                    None => controller.hertz(),
+                };
+                result.trace.push([time, volts, sent_current, hertz, coil]);
             }
         }
         if let Some(at) = result.tripped {
@@ -395,6 +428,10 @@ pub fn run_with(plan: &Plan, set: &Settings, case: &Case, trace: bool, steps: us
                 break;
             }
         }
+    }
+    if let Some(joined) = chip {
+        result.chip = joined.seen;
+        result.notes = joined.chip.notes.clone();
     }
     if taken > 0 {
         let n = taken as f64;

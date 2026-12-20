@@ -106,7 +106,7 @@ fn whole_unit(symbol: &str, for_what: Quantity) -> Option<Written> {
         "%" => unit(Quantity::Share, -2),
         "ppm" => unit(Quantity::Share, -6),
         // A count says what it counts, and that is for the reader alone.
-        "steps" | "turns" | "cycles" | "pieces" | "bits" | "readings" | "half-cycles" => match for_what {
+        "steps" | "turns" | "cycles" | "pieces" | "bits" | "bytes" | "readings" | "half-cycles" => match for_what {
             Quantity::Count => unit(Quantity::Count, 0),
             _ => None,
         },

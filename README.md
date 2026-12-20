@@ -4,7 +4,7 @@ Kirchhoff is a circuit board designer with no editor. An agent draws the schemat
 
 **Don't order a board from this.** It is a research tool and a first slice. The distances are targets for a test (`rules.json`), not a standard's figures. No qualified person has reviewed the rules or the example.
 
-On this branch the same checks carry a whole device: one file says everything about a micro-inverter, and a row of rooms reads it, from the schematic to the heat in its box. Read [`twin/README.md`](twin/README.md).
+On this branch the same checks carry a whole device: one file says everything about a micro-inverter, and a row of rooms reads it, from the schematic and the firmware to the heat in its box. Read [`twin/README.md`](twin/README.md).
 
 ## What is here
 
@@ -14,6 +14,8 @@ On this branch the same checks carry a whole device: one file says everything ab
 | `circuit/` | Wiring, insulation and voltage limits of the schematic | Proved in Rattle: the code keeps `circuit/specs/` |
 | `units/` | The shared list of units, and products rounded to a known side | Proved in Rattle |
 | `control/` | The inverter's control code. Its trip guard never misses and never cries wolf | Proved in Rattle: the guard keeps `control/specs/`. The rest is proved not to panic or overflow |
+| `firmware/` | The program for the inverter's chip: the proved control code, with drivers, a small kernel and a watchdog round it. Don't run it on mains | Tested on `chip/` |
+| `chip/` | A model of that chip, an STM32G431, which runs the program's bytes | Tested |
 | `server/` | The MCP server | Tested |
 | `drawing/` | The tools, the translation to what the proved crates check, the KiCad and SVG output | Tested |
 | `device/`, `json/` | The reader of a device file | Tested |

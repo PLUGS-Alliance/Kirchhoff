@@ -518,8 +518,8 @@ pub struct Run {
 }
 
 /// Every run that ngspice has to do for the device.
-pub fn runs(device: &Device, out: &str, short: bool) -> Result<Vec<Run>, String> {
-    let plan = plan::read(device)?;
+pub fn runs(device: &Device, out: &str, short: bool, firmware: &str) -> Result<Vec<Run>, String> {
+    let plan = plan::read_with(device, firmware)?;
     let mut all = Vec::new();
     let mut add = |name: &str, title: &str, build: Build, short: bool, quick: bool| -> Result<(), String> {
         let (orders, _) = steady(device, &plan, build)?;
@@ -563,8 +563,8 @@ pub fn runs(device: &Device, out: &str, short: bool) -> Result<Vec<Run>, String>
     Ok(all)
 }
 
-pub fn write(device: &Device, out: &str, short: bool) -> Result<bool, String> {
-    for run in runs(device, out, short)? {
+pub fn write(device: &Device, out: &str, short: bool, firmware: &str) -> Result<bool, String> {
+    for run in runs(device, out, short, firmware)? {
         save(out, &format!("{}.cir", run.name), &run.deck.text)?;
         if run.rig.len() > 0 {
             let mut rows = String::new();

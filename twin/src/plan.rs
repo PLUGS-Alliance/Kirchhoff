@@ -1,6 +1,7 @@
 //! What the rooms need of the device file, read once. Each room gets SI floats for its simulator from here, and the
 //! control code gets its whole numbers.
 
+use crate::soc::{self, Booted};
 use control::{Limits, Settings};
 use device::Device;
 use units::Quantity;
@@ -65,6 +66,9 @@ pub struct Plan {
     pub current_step: f64,
     pub noise: f64,
     pub tolerance: Tolerance,
+    /// The chip with its firmware, if the rig is to run that. Without it, the rig runs the control code as it's compiled
+    /// for this computer.
+    pub chip: Option<Booted>,
 }
 
 pub fn read(device: &Device) -> Result<Plan, String> {
@@ -139,10 +143,21 @@ pub fn read(device: &Device) -> Result<Plan, String> {
             offset: count("tolerance.offset")?,
             drop: share("tolerance.drop")?,
         },
+        chip: None,
     })
 }
 
 /// The control code's own whole numbers.
+/// The plan, with the chip that runs the program in this folder, if there is one.
+pub fn read_with(device: &Device, firmware: &str) -> Result<Plan, String> {
+    let mut plan = read(device)?;
+    if firmware.len() > 0 {
+        let booted = soc::load(device, &plan, firmware)?;
+        plan.chip = Some(booted);
+    }
+    Ok(plan)
+}
+
 pub fn settings(device: &Device, plan: &Plan) -> Result<Settings, String> {
     let nanoseconds = |path: &str| -> Result<u32, String> { Ok(device.get(path, Quantity::Time)? as u32) };
     let share = |path: &str| -> Result<f64, String> { device.si(path, Quantity::Share) };

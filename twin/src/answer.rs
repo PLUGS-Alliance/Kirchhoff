@@ -633,7 +633,7 @@ fn agreement(device: &Device, findings: &mut Vec<Finding>) -> Result<(), String>
 }
 
 /// The room: every answer against the laws, and then what it says.
-pub fn room(device: &Device, out: &str, short: bool) -> Result<bool, String> {
+pub fn room(device: &Device, out: &str, short: bool, firmware: &str) -> Result<bool, String> {
     let plan = plan::read(device)?;
     let agree = device.si("circuit.agree", Quantity::Share)?;
     let mut pass = true;
@@ -644,7 +644,7 @@ pub fn room(device: &Device, out: &str, short: bool) -> Result<bool, String> {
     all.push((String::from("parts"), first, 0));
     // What the parts lose in the steady run, and what those of the stage lose when the clamp's diodes are quick.
     let (mut most, mut clamp, mut ends) = (Vec::new(), Vec::new(), String::new());
-    for run in runs(device, out, short)? {
+    for run in runs(device, out, short, firmware)? {
         let answer = Answer::open(&format!("{}/{}.raw", out, run.name))?;
         let mut judged = laws(&answer, &run.deck.branches, agree, device.si("circuit.law", Quantity::Share)?)?;
         if run.name.as_str() == "island" {

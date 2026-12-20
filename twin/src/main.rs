@@ -1,22 +1,26 @@
 //! The twin: carries one device through every room, from one device file.
 //!
-//! `twin DEVICE.json ROOM [OUT]` runs one room, writes what it found to the folder `OUT`, and prints it in short. The
-//! answer is in the exit code: 0 for a pass, 1 for a fail, 2 if the room couldn't work.
+//! `twin DEVICE.json ROOM [OUT [FIRMWARE]]` runs one room, writes what it found to the folder `OUT`, and prints it in
+//! short. The answer is in the exit code: 0 for a pass, 1 for a fail, 2 if the room couldn't work. `FIRMWARE` is a folder
+//! that `firmware/build.py` made. With it, the chip with that program gives the orders in the rig. Without it, the control
+//! code does, as Rattle compiles it for this computer.
 
 mod answer;
 mod build;
 mod circuit;
 mod draw;
 mod factory;
+mod firmware;
 mod heat;
 mod plan;
 mod rig;
+mod soc;
 mod trip;
 mod verdict;
 
 use device::Device;
 
-fn room(device: &Device, name: &str, out: &str) -> Result<bool, String> {
+fn room(device: &Device, name: &str, out: &str, firmware: &str) -> Result<bool, String> {
     match name {
         "schematic" => draw::room(device, out),
         "board" => build::room(device, out, &vec![19]),
@@ -26,16 +30,19 @@ fn room(device: &Device, name: &str, out: &str) -> Result<bool, String> {
         "kicad" => build::kicad(out),
         "factory" => factory::room(device, out),
         "factory-planted" => factory::planted(device, out),
-        "circuit" => answer::room(device, out, false),
-        "circuit-short" => answer::room(device, out, true),
-        "circuit-decks" => circuit::write(device, out, false),
-        "circuit-decks-short" => circuit::write(device, out, true),
+        "circuit" => answer::room(device, out, false, firmware),
+        "circuit-short" => answer::room(device, out, true, firmware),
+        "circuit-decks" => circuit::write(device, out, false, firmware),
+        "circuit-decks-short" => circuit::write(device, out, true, firmware),
         "heat" => heat::room(device, out),
         "heat-planted" => heat::planted(device, out),
         "heat-deck" => heat::deck(device, out),
         "heat-answer" => heat::answer(device, out),
-        "trip" => trip::room(device, out, 10000),
-        "trip-quick" => trip::room(device, out, 1000),
+        "firmware-settings" => firmware::settings(device, out),
+        "firmware-boot" => firmware::boot(device, firmware),
+        "firmware" => firmware::room(device, out, firmware),
+        "trip" => trip::room(device, out, 10000, firmware),
+        "trip-quick" => trip::room(device, out, 1000, firmware),
         "trip-planted" => trip::planted(device, out),
         _ => Err(format!("there is no room {}", name)),
     }
@@ -44,10 +51,11 @@ fn room(device: &Device, name: &str, out: &str) -> Result<bool, String> {
 fn main() {
     let args: Vec<String> = std::env::args().collect();
     if args.len() < 3 {
-        eprintln!("usage: twin DEVICE.json ROOM [OUT]");
+        eprintln!("usage: twin DEVICE.json ROOM [OUT [FIRMWARE]]");
         std::process::exit(2);
     }
     let out = if args.len() > 3 { args[3].clone() } else { String::from("out") };
+    let firmware = if args.len() > 4 { args[4].clone() } else { String::new() };
     let text = match std::fs::read_to_string(&args[1]) {
         Ok(text) => text,
         Err(_) => {
@@ -57,7 +65,7 @@ fn main() {
     };
     let result = match Device::parse(&text) {
         Ok(device) => match device.check() {
-            Ok(_) => room(&device, &args[2], &out),
+            Ok(_) => room(&device, &args[2], &out, &firmware),
             Err(faults) => Err(faults.join("\n")),
         },
         Err(fault) => Err(fault),

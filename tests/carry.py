@@ -3,8 +3,10 @@
 
     python3 tests/carry.py TWIN OUT [--quick]
 
-TWIN is the built program, and OUT an empty folder. ngspice isn't a part of the twin: `spice.py` runs it in a container
-between the rooms. The exit code is 0 only if every room passes. With --quick the trip room runs a tenth of its islands.
+TWIN is the built program, and OUT an empty folder. Two steps are not a part of the twin. Rust's compiler makes the
+firmware for the chip, and ngspice solves the circuit: `spice.py` runs it in a container between the rooms. In the trip
+room and the circuit room, the firmware on the chip's model gives every order. The exit code is 0 only if every room
+passes. With --quick the trip room runs a tenth of its islands.
 """
 import pathlib, subprocess, sys, time
 
@@ -16,12 +18,12 @@ def main():
     twin, out = str(pathlib.Path(sys.argv[1]).resolve()), pathlib.Path(sys.argv[2]).resolve()
     out.mkdir(parents=True, exist_ok=True)
     quick = '--quick' in sys.argv
-    circuit = out / 'circuit'
+    circuit, firmware = out / 'circuit', out / 'firmware'
     results = []
 
     def room(name, folder=out, title=None):
         began = time.time()
-        done = subprocess.run([twin, str(DEVICE), name, str(folder)], capture_output=True, text=True)
+        done = subprocess.run([twin, str(DEVICE), name, str(folder), str(firmware)], capture_output=True, text=True)
         said = (done.stdout + done.stderr).strip()
         (out / f'{name}.txt').write_text(said + '\n')
         if title:
@@ -37,6 +39,11 @@ def main():
         print(f'      (ngspice, outside    {time.time() - began:6.0f} s)', flush=True)
 
     room('schematic', title='schematic')
+    made = subprocess.run([sys.executable, str(HERE.parent / 'firmware' / 'build.py'), twin, str(firmware)], capture_output=True, text=True)
+    if made.returncode:
+        raise SystemExit(f'the firmware does not build: {made.stderr[-2000:]}')
+    print(f'      (firmware, outside   {made.stdout.strip()})', flush=True)
+    room('firmware', title='firmware')
     room('trip-quick' if quick else 'trip', title='trip, in the rig')
     circuit.mkdir(exist_ok=True)
     (circuit / 'worst-island.json').write_text((out / 'worst-island.json').read_text())
