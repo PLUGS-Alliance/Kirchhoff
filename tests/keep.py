@@ -22,7 +22,7 @@ def main():
         said.append(f'== {name}\n' + (path.read_text().strip() if path else 'not run'))
     text = '\n'.join(said) + '\n'
     found = [json.loads(path.read_text()) for path in sorted(carried.glob('**/findings-*.json'))]
-    found += json.loads((rooms / 'rooms.json').read_text()) if (rooms / 'rooms.json').exists() else []
+    found += json.loads((rooms / "rooms.json").read_text())["rooms"] if (rooms / 'rooms.json').exists() else []
     told = json.dumps({'device': 'the run that verdicts.txt is of', 'rooms': found}, indent=1)
     for what in (text, told):
         if '/home/' in what or '/tmp/' in what:

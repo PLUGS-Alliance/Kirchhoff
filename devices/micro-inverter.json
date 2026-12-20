@@ -92,7 +92,7 @@
   "filter": {
     "coil": ["94 uH", "K", "design, two of 47 uH, one in each leg"],
     "choke_leak": ["40 uH", "?", "typical, 0.6 % of 3.3 mH for each of the two chokes"],
-    "resistance": ["340 mohm", "E", "design, two coils, both windings of two chokes, two relays, fuse and shunt"],
+    "resistance": ["331 mohm", "E", "design, two coils, both windings of two chokes, two relays, fuse and shunt"],
     "capacitor": ["990 nF", "K", "design, three of 0.33 uF"],
     "bridge_resistance": ["500 mohm", "E", "design, two switches at 100 degC"]
   },
@@ -427,7 +427,7 @@
         ["4", "-5 mm", "-6 mm", "2.5 mm", "2.5 mm", "1.3 mm"]
       ]
     },
-    "disc-7.5": {
+    "disc-7mm5": {
       "source": "littelfuse-mov",
       "mark": "E",
       "body": ["-8.5 mm", "-3 mm", "8.5 mm", "3 mm"],
@@ -437,7 +437,7 @@
         ["2", "3.75 mm", "0 mm", "2.2 mm", "2.2 mm", "1.2 mm"]
       ]
     },
-    "block-7.62": {
+    "block-7mm62": {
       "source": "wurth-block",
       "mark": "K",
       "body": ["-7.62 mm", "-4.9 mm", "7.62 mm", "4.9 mm"],
@@ -808,6 +808,7 @@
       "maker": "Vishay",
       "source": "vishay-crcw",
       "mark": "K",
+      "heat": {"slope": ["0 ppm", "E", "typical, a thick film hardly changes"], "inside": ["32 K/W", "E", "typical, from the film of a 1206 to its two ends"], "ceiling": ["120 degC", "E", "vishay-crcw, 0.1 W of its 0.25 W, on the line from 70 to 155 degC"], "mass": ["10 mg", "?", "typical"]},
       "land": "1206",
       "most_volts": ["200 V", "K", "vishay-crcw"],
       "pins": [{"pin": "1", "name": "1", "role": "passive"}, {"pin": "2", "name": "2", "role": "passive"}]
@@ -1006,7 +1007,7 @@
       "maker": "Wuerth Elektronik",
       "source": "wurth-block",
       "mark": "K",
-      "land": "block-7.62",
+      "land": "block-7mm62",
       "ground": "N",
       "pins": [
         {"pin": "1", "name": "L", "role": "power_out", "min": "-187 V", "max": "187 V"},
@@ -1077,12 +1078,12 @@
       }
     },
     "varistor": {
-      "part": "V14E150P",
+      "part": "V14P150P, with a phenolic coat",
       "maker": "Littelfuse",
       "source": "littelfuse-mov",
       "mark": "K",
-      "heat": {"inside": ["20 K/W", "?", "typical"], "ceiling": ["85 degC", "K", "littelfuse-mov, p. 1, the hottest air round it without derating"], "mass": ["1.8 g", "?", "typical"]},
-      "land": "disc-7.5",
+      "heat": {"inside": ["20 K/W", "?", "typical"], "ceiling": ["105 degC", "E", "littelfuse-mov: with the phenolic coat it works up to 125. With epoxy it would be 85. Above 85 it takes less of a surge, by a curve that we haven't read"], "mass": ["1.8 g", "?", "typical"]},
+      "land": "disc-7mm5",
       "pins": [{"pin": "1", "name": "1", "role": "passive"}, {"pin": "2", "name": "2", "role": "passive"}],
       "model": {
         "knee": ["240 V", "E", "littelfuse-mov, p. 2, where it passes 1 mA, the middle of its 216 to 264 V"],
@@ -1207,7 +1208,7 @@
         {"pin": "14", "name": "C2", "role": "passive"}
       ],
       "heat": {
-        "inside": ["55 K/W", "E", "typical, coil to air for a relay of this size"],
+        "inside": ["1 K/W", "E", "design: the ceiling is of the air round it, and the sheet states it with the coil on, so the coil's own rise stays out"],
         "ceiling": ["105 degC", "K", "omron-relay, p. 2, the hottest air round it, for this type only"],
         "mass": ["12 g", "K", "omron-relay, p. 2"]
       },

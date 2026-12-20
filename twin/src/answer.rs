@@ -325,11 +325,16 @@ fn range(answer: &Answer, one: &str, from: &str, ready: f64) -> Result<(f64, f64
     Ok((least, most))
 }
 
-/// The net that this one stands on, or nothing.
+/// The net that this one stands on. A net of the panel's side stands on nothing, for that side is the deck's zero. One of the
+/// mains' side stands on neutral, which only capacitors tie to that zero.
 fn stands<'a>(device: &'a Device, net: &str) -> Result<&'a str, String> {
     for one in device.list("nets")? {
         if must(one, "name", "a net")? == net {
-            return Ok(field(one, "stands_on").unwrap_or(""));
+            let other = match must(one, "kind", net)? {
+                "low" | "swing" => "",
+                _ => "N",
+            };
+            return Ok(field(one, "stands_on").unwrap_or(other));
         }
     }
     Ok("")
@@ -530,7 +535,7 @@ fn steady(device: &Device, plan: &Plan, answer: &Answer, judged: &mut Judged, lo
     // What the two diodes hand to the link.
     let (link, back) = (answer.column("v(link)")?, answer.column("v(hret)")?);
     let (one, two) = (answer.column("i(@rd3[i])")?, answer.column("i(@rd4[i])")?);
-    let (time, line, amps) = (answer.column("time")?, answer.column("v(l)")?, answer.column("i(@rf1[i])")?);
+    let (time, line, neutral, amps) = (answer.column("time")?, answer.column("v(l)")?, answer.column("v(n)")?, answer.column("i(@rf1[i])")?);
     let (mut handed, mut sent, mut c1, mut s1, mut squares) = (0.0, 0.0, 0.0, 0.0, 0.0);
     let mut row = 1;
     while row < answer.rows {
@@ -538,7 +543,7 @@ fn steady(device: &Device, plan: &Plan, answer: &Answer, judged: &mut Judged, lo
         let h = now - before;
         let middle = |column: usize| 0.5 * (answer.value(row - 1, column) + answer.value(row, column));
         handed += (middle(link) - middle(back)) * (middle(one) + middle(two)) * h;
-        let (v, i) = (middle(line), middle(amps));
+        let (v, i) = (middle(line) - middle(neutral), middle(amps));
         sent += v * i * h;
         let angle = 2.0 * PI * plan.hertz * 0.5 * (before + now);
         c1 += i * angle.cos() * h;
