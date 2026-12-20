@@ -1082,7 +1082,7 @@
       "maker": "Littelfuse",
       "source": "littelfuse-mov",
       "mark": "K",
-      "heat": {"inside": ["20 K/W", "?", "typical"], "ceiling": ["105 degC", "E", "littelfuse-mov: with the phenolic coat it works up to 125. With epoxy it would be 85. Above 85 it takes less of a surge, by a curve that we haven't read"], "mass": ["1.8 g", "?", "typical"]},
+      "heat": {"inside": ["20 K/W", "?", "typical"], "ceiling": ["105 degC", "E", "littelfuse-mov, with the phenolic coat it works up to 125. With epoxy it would be 85. Above 85 it takes less of a surge, by a curve that we haven't read"], "mass": ["1.8 g", "?", "typical"]},
       "land": "disc-7mm5",
       "pins": [{"pin": "1", "name": "1", "role": "passive"}, {"pin": "2", "name": "2", "role": "passive"}],
       "model": {
@@ -1208,7 +1208,7 @@
         {"pin": "14", "name": "C2", "role": "passive"}
       ],
       "heat": {
-        "inside": ["1 K/W", "E", "design: the ceiling is of the air round it, and the sheet states it with the coil on, so the coil's own rise stays out"],
+        "inside": ["1 K/W", "E", "design, the ceiling is of the air round it, and the sheet states it with the coil on, so the coil's own rise stays out"],
         "ceiling": ["105 degC", "K", "omron-relay, p. 2, the hottest air round it, for this type only"],
         "mass": ["12 g", "K", "omron-relay, p. 2"]
       },
