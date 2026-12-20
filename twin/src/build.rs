@@ -10,6 +10,8 @@ use json::{object, text, Json};
 use layout::place::{place, Block, Group, Placed, Task as Placing};
 use layout::route::{route, Net, Piece, Routed, Shape, Task as Routing, DRILL, VIA};
 use layout::Area;
+use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::Arc;
 use std::thread;
 
 /// What the proved crate's numbers say of each net: its kind, its stand and how wide its copper has to be.
@@ -215,7 +217,7 @@ fn routing(device: &Device, design: &Design, nets: &Nets, tries: usize) -> Resul
             quiet.push(Shape { x0: place.x + x0, y0: place.y + y0, x1: place.x + x1, y1: place.y + y1, front: true, back: false });
         }
     }
-    Ok(Routing { width: design.width, height: design.height, nets: all, quiet, tries })
+    Ok(Routing { width: design.width, height: design.height, nets: all, quiet, tries, turns: 24 })
 }
 
 /// Puts the router's copper into the drawing.
@@ -270,76 +272,59 @@ pub struct Try {
 }
 
 /// Places the parts from several seeds at once, and routes the best of them.
-pub fn search(device: &Device, seeds: &Vec<u64>, moves: usize, routes: usize, tries: usize, loud: bool) -> Result<(Drawn, Option<String>), String> {
+pub fn search(device: &Device, seeds: &Vec<u64>, moves: usize, tries: usize, enough: usize) -> Result<(Drawn, Option<String>), String> {
     let drawn = schematic(device)?;
     let known = nets(drawn.design()?)?;
-    if loud {
-        let mut wide = String::new();
-        let mut n = 0;
-        while n < drawn.design()?.nets.len() {
-            if known.widths[n] > 0 {
-                wide.push_str(&format!(" {} {:.2}", drawn.design()?.nets[n].name, known.widths[n] as f64 / 1.0e6));
+    let mut wide = String::new();
+    let mut n = 0;
+    while n < drawn.design()?.nets.len() {
+        if known.widths[n] > 0 {
+            wide.push_str(&format!(" {} {:.2}", drawn.design()?.nets[n].name, known.widths[n] as f64 / 1.0e6));
+        }
+        n += 1;
+    }
+    println!("  nets whose current sets their width, in mm:{}", wide);
+    // Each worker takes the next seed, until enough boards have all their joints.
+    let cores = match thread::available_parallelism() {
+        Ok(count) => count.get(),
+        Err(_) => 4,
+    };
+    let next = Arc::new(AtomicUsize::new(0));
+    let whole = Arc::new(AtomicUsize::new(0));
+    let mut handles = Vec::new();
+    while handles.len() < cores && handles.len() < seeds.len() {
+        let (mine, device) = (seeds.clone(), device.copy());
+        let (next, whole) = (next.clone(), whole.clone());
+        handles.push(thread::spawn(move || {
+            let mut found = Vec::new();
+            loop {
+                let k = next.fetch_add(1, Ordering::SeqCst);
+                if k >= mine.len() || whole.load(Ordering::SeqCst) >= enough {
+                    return found;
+                }
+                match build(&device, mine[k], moves, tries) {
+                    Ok((placed, drawn, routed)) => {
+                        println!("  seed {}: {} joints open after {} routes, {:.0} mm of nets", mine[k], routed.left(), routed.tries, placed.length);
+                        if routed.left() == 0 {
+                            let _ = whole.fetch_add(1, Ordering::SeqCst);
+                        }
+                        found.push((routed.left(), pieces(&routed), mine[k], drawn, routed));
+                    }
+                    Err(fault) => println!("  seed {}: {}", mine[k], fault),
+                }
             }
-            n += 1;
-        }
-        println!("  nets whose current sets their width, in mm:{}", wide);
-    }
-    let mut handles = Vec::new();
-    for seed in seeds {
-        let task = placing(device, drawn.design()?, &known, moves)?;
-        let seed = *seed;
-        handles.push(thread::spawn(move || Try { seed, placed: place(&task, seed), routed: None }));
-    }
-    let mut found = Vec::new();
-    for handle in handles {
-        match handle.join() {
-            Ok(one) => found.push(one),
-            Err(never) => match never {},
-        }
-    }
-    found.sort_by(|a, b| worth(&a.placed).total_cmp(&worth(&b.placed)));
-    let mut handles = Vec::new();
-    let mut k = 0;
-    for one in found {
-        if loud {
-            println!("  seed {}: {:.0} mm of nets, parts in each other's way by {:.2} mm, {} crossings of wide nets", one.seed, one.placed.length, one.placed.clash, one.placed.crossed);
-        }
-        if k < routes {
-            let mut drawn = schematic(device)?;
-            put(&mut drawn, &one.placed)?;
-            let task = routing(device, drawn.design()?, &known, tries)?;
-            handles.push(thread::spawn(move || {
-                let routed = route(&task);
-                (one, drawn, routed)
-            }));
-        }
-        k += 1;
+        }));
     }
     let mut all = Vec::new();
     for handle in handles {
-        let (one, drawn, routed) = match handle.join() {
-            Ok(done) => done,
-            Err(never) => match never {},
-        };
-        let mut open = 0;
-        for (_, pads) in &routed.open {
-            open += pads;
-        }
-        let mut pieces = 0;
-        for copper in &routed.copper {
-            pieces += copper.len();
-        }
-        if loud {
-            let mut left = String::new();
-            for (net, pads) in &routed.open {
-                if left.len() < 60 {
-                    let name = if *net < drawn.design()?.nets.len() { drawn.design()?.nets[*net].name.clone() } else { String::from("?") };
-                    left.push_str(&format!(" {} ({})", name, pads));
+        match handle.join() {
+            Ok(found) => {
+                for one in found {
+                    all.push(one);
                 }
             }
-            println!("  seed {}: {} joints open after {} routes, {} pieces{}", one.seed, open, routed.tries, pieces, left);
+            Err(never) => match never {},
         }
-        all.push((open, pieces, one.seed, drawn, routed));
     }
     // The proved crate judges each, those with the fewest open joints first.
     all.sort_by(|a, b| (a.0 * 100_000 + a.1).cmp(&(b.0 * 100_000 + b.1)));
@@ -350,7 +335,7 @@ pub fn search(device: &Device, seeds: &Vec<u64>, moves: usize, routes: usize, tr
         }
         lay(&mut drawn, &routed)?;
         let fault = judge(drawn.design()?);
-        if loud {
+        {
             println!("  seed {}: {}", seed, match &fault { Some(fault) => fault.as_str(), None => "released" });
         }
         if fault.is_none() {
@@ -378,6 +363,24 @@ pub fn judge(design: &Design) -> Option<String> {
     }
 }
 
+/// Places the parts and routes the copper, all from one seed.
+fn build(device: &Device, seed: u64, moves: usize, tries: usize) -> Result<(Placed, Drawn, Routed), String> {
+    let mut drawn = schematic(device)?;
+    let known = nets(drawn.design()?)?;
+    let placed = place(&placing(device, drawn.design()?, &known, moves)?, seed);
+    put(&mut drawn, &placed)?;
+    let routed = route(&routing(device, drawn.design()?, &known, tries)?);
+    Ok((placed, drawn, routed))
+}
+
+fn pieces(routed: &Routed) -> usize {
+    let mut count = 0;
+    for copper in &routed.copper {
+        count += copper.len();
+    }
+    count
+}
+
 /// The room.
 pub fn room(device: &Device, out: &str, first: u64, last: u64) -> Result<bool, String> {
     let mut seeds = Vec::new();
@@ -386,7 +389,7 @@ pub fn room(device: &Device, out: &str, first: u64, last: u64) -> Result<bool, S
         seeds.push(seed);
         seed += 1;
     }
-    let (drawn, fault) = search(device, &seeds, 2_000_000, 60, 12000, true)?;
+    let (drawn, fault) = search(device, &seeds, 2_000_000, 2500, 3)?;
     super::trip::save(out, "board.jsonl", &drawn.log)?;
     super::trip::save(out, "board.svg", &drawing::view::draw(drawn.design()?, ""))?;
     match fault {

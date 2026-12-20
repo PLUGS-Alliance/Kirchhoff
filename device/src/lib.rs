@@ -33,6 +33,11 @@ fn figure(value: &Json) -> Option<(&str, &str, &str)> {
 }
 
 impl Device {
+    /// The same file once more, with nothing read from it yet.
+    pub fn copy(&self) -> Device {
+        Device { root: self.root.clone(), read: RefCell::new(Vec::new()) }
+    }
+
     pub fn parse(text: &str) -> Result<Device, String> {
         let root = match json::parse(text) {
             Ok(root) => root,

@@ -236,11 +236,16 @@ stretch a b = max (across a.inner b.inner) (along a.inner b.inner)
 abbrev pub Within : (a : copper-Item) (b : copper-Rect) → Type 0
 Within a b = (x y : ℕ) → Covers a x y → Holds b x y
 
--- Two plates or tracks pass a current on: they share a long enough stretch.
+-- What a current may pass through: a plate or a track, or a pad that is broad enough itself. The lead of its part fills
+-- the hole of a pad that goes through the board.
+abbrev pub Passable : (milliamps : ℕ) (a : copper-Item) → Type 0
+Passable milliamps a = (a.pin ≡ 0) ⊎ Carries milliamps (narrow a.inner * thickness)
+
+-- Two pieces of copper pass a current on: it may pass through each, and they share a long enough stretch.
 abbrev pub PassesOn : List copper-Item → (milliamps : ℕ) → (i j : ℕ) → Type 0
 PassesOn items milliamps i j =
-    (a : copper-Item) × (b : copper-Item) × At items i a × At items j b × (a.pin ≡ 0) × (b.pin ≡ 0) × Overlap a b
-    × Carries milliamps (stretch a b * thickness)
+    (a : copper-Item) × (b : copper-Item) × At items i a × At items j b × Passable milliamps a × Passable milliamps b
+    × Overlap a b × Carries milliamps (stretch a b * thickness)
 
 -- A pad takes its current from a plate or a track: it lies within it, or shares a long enough stretch with it.
 abbrev pub TakesFrom : List copper-Item → (milliamps : ℕ) → (i j : ℕ) → Type 0
@@ -263,7 +268,7 @@ pub record SizedForFuses (flat : copper-Flat) : Type 0 where
   pub wide : (i : ℕ) (a : copper-Item) → At flat.items i a → a.pin ≡ 0 → 0 < limit a.net
       → Carries (limit a.net) (narrow a.inner * thickness) × OneFace a
   -- Any two pads of such a net take their current from plates or tracks, and a way leads from one to the other whose
-  -- joints all carry it. The way doesn't go through other pads.
+  -- joints all carry it. The way goes through another pad only if that pad is broad enough to carry it too.
   pub joined : (i j : ℕ) (a b : copper-Item) → 0 < limit a.net → At flat.items i a → At flat.items j b
       → a.pin ≢ 0 → b.pin ≢ 0 → a.net ≡ b.net
       → (u : ℕ) × (v : ℕ) × TakesFrom flat.items (limit a.net) i u × Route (PassesOn flat.items (limit a.net)) u v
@@ -287,8 +292,11 @@ AreWidths limits wide =
       × (((limit ≡ 0) × (width ≡ 0))
         ⊎ ((0 < width) × ((real : ℕ) → width ≤ real → Carries limit (real * thickness)))))
 
+abbrev pub Bears : (wide : ℕ) (a : copper-Item) → Type 0
+Bears wide a = (a.pin ≡ 0) ⊎ (wide ≤ narrow a.inner)
+
 abbrev pub Broad : (wide : ℕ) (a b : copper-Item) → Type 0
-Broad wide a b = (wide ≡ 0) ⊎ ((a.pin ≡ 0) × (b.pin ≡ 0) × (wide ≤ stretch a b))
+Broad wide a b = (wide ≡ 0) ⊎ (Bears wide a × Bears wide b × (wide ≤ stretch a b))
 
 abbrev pub Joined : (wide : ℕ) (a b : copper-Item) → Type 0
 Joined wide a b = (a.net ≡ b.net) × Overlap a b × Broad wide a b

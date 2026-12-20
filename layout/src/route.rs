@@ -3,6 +3,7 @@
 //! A net is routed while the others are in place. It can't cross their pads, and it can cross their copper at a price.
 //! Whoever is crossed is taken up and routed again later, and each time the price of crossing it goes up.
 
+use crate::Dice;
 use crate::{larger, smaller};
 use board::{edge, see_through, spacing, Kind};
 
@@ -57,6 +58,8 @@ pub struct Task {
     pub quiet: Vec<Shape>,
     /// How many times a net may be routed, over all.
     pub tries: usize,
+    /// How many orders of the wide nets to try, until one settles.
+    pub turns: u64,
 }
 
 pub struct Routed {
@@ -68,6 +71,17 @@ pub struct Routed {
     pub line: Vec<usize>,
     /// How many tries the wide nets took by themselves.
     pub wide: usize,
+}
+
+impl Routed {
+    /// The joints that are still open.
+    pub fn left(&self) -> usize {
+        let mut sum = 0;
+        for (_, pads) in &self.open {
+            sum += *pads;
+        }
+        sum
+    }
 }
 
 struct Grid {
@@ -515,6 +529,21 @@ fn together(grid: &Grid, landing: &Vec<Vec<(usize, bool)>>, ways: &Vec<Way>, mar
 
 /// Routes every net, the wide ones among themselves first.
 pub fn route(task: &Task) -> Routed {
+    let mut best = attempt(task, 0);
+    let mut turn = 1;
+    while turn < task.turns && best.left() > 0 {
+        let next = attempt(task, turn);
+        if next.left() < best.left() {
+            best = next;
+        }
+        turn += 1;
+    }
+    best
+}
+
+/// One go at the board. Each turn takes the wide nets in another order.
+fn attempt(task: &Task, turn: u64) -> Routed {
+    let mut dice = Dice::new(turn + 1);
     let grid = Grid { across: (task.width / GRID + 1) as usize, down: (task.height / GRID + 1) as usize };
     let cells = grid.cells();
     let mut search = Search::new(cells);
@@ -542,11 +571,13 @@ pub fn route(task: &Task) -> Routed {
             let mut cells = inside(&grid, net, if net.heavy { pad } else { &net.inner[p] });
             p += 1;
             if net.heavy {
-                // A wide net can't change faces in a pad, so it stays on one: on the back if every pad goes through.
-                // And the plate that covers the pad has to keep its distance too.
+                // A wide net changes faces only in a pad that is as wide as it has to be. Otherwise it stays on one: on the
+                // back if every pad goes through. And the plate that covers the pad has to keep its distance too.
+                let room = &net.inner[p - 1];
+                let bears = room.x1 - room.x0 >= net.width && room.y1 - room.y0 >= net.width;
                 let mut k = 0;
                 while k < cells.len() {
-                    if cells[k].1 != through || blocked(task, n, &cover(&grid, net, pad, cells[k])) {
+                    if (!bears && cells[k].1 != through) || blocked(task, n, &cover(&grid, net, pad, cells[k])) {
                         let _ = cells.remove(k);
                     } else {
                         k += 1;
@@ -565,7 +596,8 @@ pub fn route(task: &Task) -> Routed {
                 whole.y1 = if pad.y1 > whole.y1 { pad.y1 } else { whole.y1 };
             }
             let long = (whole.x1 - whole.x0 + whole.y1 - whole.y0) as f64;
-            line.push((if net.heavy { -1.0e12 * net.width as f64 + long } else { long }, n));
+            let weight = if turn == 0 { -1.0e12 * net.width as f64 } else { -1.0e12 * dice.share() };
+            line.push((if net.heavy { weight + long } else { long }, n));
         }
         n += 1;
     }
@@ -586,7 +618,7 @@ pub fn route(task: &Task) -> Routed {
         } else {
             circling = 0;
         }
-        if circling > 1500 || (settled == 0 && tries > 400) {
+        if circling > 1500 || (settled == 0 && tries > 250) {
             break;
         }
         if first == queue.len() {

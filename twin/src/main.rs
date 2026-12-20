@@ -18,7 +18,7 @@ fn room(device: &Device, name: &str, out: &str) -> Result<bool, String> {
     match name {
         "schematic" => draw::room(device, out),
         "board" => build::room(device, out, 48, 48),
-        "board-search" => build::room(device, out, 61, 360),
+        "board-search" => build::room(device, out, 1, 400),
         "circuit" => answer::room(device, out, false),
         "circuit-short" => answer::room(device, out, true),
         "circuit-decks" => circuit::write(device, out, false),

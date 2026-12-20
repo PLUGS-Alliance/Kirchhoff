@@ -365,10 +365,15 @@ sized flat limits wide lands inside (as_long, sound) widths limited broad long l
         passes : ((real : ℕ) → limit_at wide a.net ≤ real → Carries (limit_at limits a.net) (real * thickness))
             → 0 < limit_at wide a.net → (i j : ℕ) → OnNet flat.items a.net i → JoinedAt flat.items wide i j
             → PassesOn flat.items (limit_at limits a.net) i j
-        passes carries some_width i j (e, at_e, is) (c, d, at_c, at_d, (_, over, joint)) =
+        passes carries some_width i j (e, at_e, is) (c, d, at_c, at_d, (same, over, joint)) =
             let on : c.net ≡ a.net = ap (λ it. it.net) (one_entry flat.items i c e at_c at_e) ∙ is in
             let here_wide : limit_at wide c.net ≡ limit_at wide a.net = ap (λ n. limit_at wide n) on in
             elim joint [
               inl free ↦ absurd omega
-            | inr (x, y, enough) ↦ (c, d, at_c, at_d, x, y, over, carries (stretch c d) omega)
+            | inr (x, y, enough) ↦
+                let there_wide : limit_at wide d.net ≡ limit_at wide c.net = ap (λ n. limit_at wide n) (sym same) in
+                ( c, d, at_c, at_d
+                , elim x [ inl no_pad ↦ inl no_pad | inr broad_enough ↦ inr (carries (narrow c.inner) omega) ]
+                , elim y [ inl no_pad ↦ inl no_pad | inr broad_enough ↦ inr (carries (narrow d.inner) omega) ]
+                , over, carries (stretch c d) omega )
             ]

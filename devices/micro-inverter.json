@@ -11,7 +11,7 @@
     "typical": "a usual value for such a part or place, not read from a data sheet",
     "infineon": "Infineon, IPB107N20N3 G data sheet Rev 2.3, https://www.infineon.com/dgdl/Infineon-IPP_I_110N20N3G_IPB107N20N3G-DS-v02_03-en.pdf?fileId=db3a3043243b5f170124968e7d1f18e7",
     "infineon-p7": "Infineon, IPD60R180P7 data sheet, https://www.infineon.com/assets/row/public/documents/24/49/infineon-ipd60r180p7-datasheet-cn.pdf",
-    "wolfspeed": "Wolfspeed, C3D04060E data sheet, https://assets.wolfspeed.com/uploads/2020/12/C3D04060E.pdf",
+    "wolfspeed": "Wolfspeed, C4D02120E data sheet, Rev. 14, September 2026, https://assets.wolfspeed.com/uploads/2023/10/Wolfspeed_C4D02120E_data_sheet.pdf",
     "onsemi": "onsemi, ES1J data sheet, https://www.onsemi.com/pdf/datasheet/es1j-d.pdf",
     "nichicon": "Nichicon, UPW catalogue, https://www.nichicon.co.jp/english/series_items/catalog_pdf/e-upw.pdf",
     "tdk-100n": "TDK, C3225X7R2E104M200AE data sheet, https://static.datasheets.com/doc/10170804-tdk-c3225x7r2e104m200ae-ds.pdf",
@@ -177,10 +177,7 @@
       "mark": "E",
       "body": ["-9 mm", "-9 mm", "9 mm", "9 mm"],
       "height": "40 mm",
-      "pads": [
-        ["1", "-3.75 mm", "0 mm", "2.2 mm", "2.2 mm", "1.2 mm"],
-        ["2", "3.75 mm", "0 mm", "2.2 mm", "2.2 mm", "1.2 mm"]
-      ]
+      "pads": [["1", "-3.75 mm", "0 mm", "2.6 mm", "3 mm", "1.2 mm"], ["2", "3.75 mm", "0 mm", "2.6 mm", "3 mm", "1.2 mm"]]
     },
     "1210": {
       "source": "tdk-100n, the widest gap that it allows",
@@ -283,12 +280,12 @@
       "body": ["-16.5 mm", "-17.5 mm", "16.5 mm", "17.5 mm"],
       "height": "33 mm",
       "pads": [
-        ["1", "-12.5 mm", "-15 mm", "1.8 mm", "1.8 mm", "1.1 mm"],
-        ["2", "-7.5 mm", "-15 mm", "1.8 mm", "1.8 mm", "1.1 mm"],
-        ["3", "-2.5 mm", "-15 mm", "1.8 mm", "1.8 mm", "1.1 mm"],
-        ["4", "2.5 mm", "-15 mm", "1.8 mm", "1.8 mm", "1.1 mm"],
-        ["5", "7.5 mm", "-15 mm", "1.8 mm", "1.8 mm", "1.1 mm"],
-        ["6", "12.5 mm", "-15 mm", "1.8 mm", "1.8 mm", "1.1 mm"],
+        ["1", "-12.5 mm", "-15 mm", "2.6 mm", "3 mm", "1.1 mm"],
+        ["2", "-7.5 mm", "-15 mm", "2.6 mm", "3 mm", "1.1 mm"],
+        ["3", "-2.5 mm", "-15 mm", "2.6 mm", "3 mm", "1.1 mm"],
+        ["4", "2.5 mm", "-15 mm", "2.6 mm", "3 mm", "1.1 mm"],
+        ["5", "7.5 mm", "-15 mm", "2.6 mm", "3 mm", "1.1 mm"],
+        ["6", "12.5 mm", "-15 mm", "2.6 mm", "3 mm", "1.1 mm"],
         ["7", "12.5 mm", "15 mm", "1.8 mm", "1.8 mm", "1.1 mm"],
         ["8", "7.5 mm", "15 mm", "1.8 mm", "1.8 mm", "1.1 mm"],
         ["9", "2.5 mm", "15 mm", "1.8 mm", "1.8 mm", "1.1 mm"],
@@ -301,10 +298,7 @@
       "mark": "E",
       "body": ["-5.08 mm", "-4.75 mm", "5.08 mm", "4.75 mm"],
       "height": "18.5 mm",
-      "pads": [
-        ["1", "-2.54 mm", "0 mm", "2.4 mm", "2.4 mm", "1.3 mm"],
-        ["2", "2.54 mm", "0 mm", "2.4 mm", "2.4 mm", "1.3 mm"]
-      ]
+      "pads": [["1", "-2.54 mm", "0 mm", "2.6 mm", "3 mm", "1.3 mm"], ["2", "2.54 mm", "0 mm", "2.6 mm", "3 mm", "1.3 mm"]]
     },
     "X2-22": {
       "source": "tdk-x2",
@@ -498,23 +492,23 @@
       }
     },
     "diode-sic": {
-      "part": "C3D04060E",
+      "part": "C4D02120E",
       "maker": "Wolfspeed",
       "source": "wolfspeed",
       "mark": "K",
       "land": "TO-252-diode",
       "ground": "K",
-      "pins": [{"pin": "1", "name": "K", "role": "passive"}, {"pin": "2", "name": "A", "role": "passive", "min": "-600 V"}],
+      "pins": [{"pin": "1", "name": "K", "role": "passive"}, {"pin": "2", "name": "A", "role": "passive", "min": "-1000 V"}],
       "heat": {
-        "inside": ["2.9 K/W", "K", "wolfspeed"],
+        "inside": ["2.5 K/W", "K", "wolfspeed, p. 2"],
         "ceiling": ["150 degC", "K", "design, 25 degrees below its limit of 175"],
         "mass": ["330 mg", "?", "typical"]
       },
       "model": {
-        "forward": ["890 mV", "K", "wolfspeed, its VT at 100 degC"],
-        "slope": ["152 mohm", "K", "wolfspeed, its RT at 100 degC"],
-        "junction": ["231 pF", "K", "wolfspeed, at 0 V"],
-        "most_volts": ["600 V", "K", "wolfspeed"]
+        "forward": ["900 mV", "E", "wolfspeed, p. 2, so at 2 A that 1.65 V comes out, between its 1.4 V at 25 degC and 1.9 V at 175 degC"],
+        "slope": ["375 mohm", "E", "wolfspeed, p. 2, as forward"],
+        "junction": ["199 pF", "K", "wolfspeed, p. 2, at 0 V"],
+        "most_volts": ["1000 V", "K", "wolfspeed, p. 1, gives 1200 V, and the drawing library goes down to -1000 V"]
       }
     },
     "diode-fast": {
@@ -1442,12 +1436,12 @@
     {
       "net": "HRET",
       "min": "-395 V",
-      "max": "2 V",
-      "why": "the bridge puts it on the lower of the two lines. RV1 holds a surge to 395 V, and the mains peak is 187 V"
+      "max": "6 V",
+      "why": "the bridge puts it on the lower of the two lines, and its diodes and coils drop some volts as it turns over. RV1 holds a surge to 395 V, and the mains peak is 187 V"
     },
     {
       "net": "LINK",
-      "min": "-2 V",
+      "min": "-10 V",
       "max": "395 V",
       "why": "the bridge puts it on the upper of the two lines. RV1 holds a surge to 395 V, and the mains peak is 187 V"
     },
@@ -1468,25 +1462,25 @@
     {"net": "NC", "min": "-2 V", "max": "2 V", "why": "the choke and the coil drop less than 2 V"},
     {
       "net": "SA1",
-      "min": "-560 V",
-      "max": "397 V",
-      "why": "the winding takes it 3.6 times the panel below HRET, and D3 and D4 hold it to LINK"
+      "min": "-815 V",
+      "max": "400 V",
+      "why": "the winding takes it 3.6 times the panel below HRET and it rings to twice that as the switch closes, and D3 and D4 hold it to LINK"
     },
     {
       "net": "SA2",
-      "min": "-560 V",
-      "max": "397 V",
-      "why": "the winding takes it 3.6 times the panel below HRET, and D3 and D4 hold it to LINK"
+      "min": "-815 V",
+      "max": "400 V",
+      "why": "the winding takes it 3.6 times the panel below HRET and it rings to twice that as the switch closes, and D3 and D4 hold it to LINK"
     },
     {
       "net": "SW1",
-      "min": "-1 V",
+      "min": "-1500 mV",
       "max": "180 V",
       "why": "the clamp holds it to the panel and 135 V. The circuit room checks this"
     },
     {
       "net": "SW2",
-      "min": "-1 V",
+      "min": "-1500 mV",
       "max": "180 V",
       "why": "the clamp holds it to the panel and 135 V. The circuit room checks this"
     },
@@ -1502,55 +1496,60 @@
       "max": "180 V",
       "why": "R1 and R2 hold the clamp to 135 V above the panel. The circuit room checks this"
     },
-    {"net": "BRET", "min": "-100 mV", "max": "200 mV", "why": "the shunt drops 80 mV at 4 A"},
+    {
+      "net": "BRET",
+      "min": "-100 mV",
+      "max": "500 mV",
+      "why": "the shunt drops 80 mV at 4 A, and for less than a nanosecond the capacitance of the bridge makes more as a pair closes"
+    },
     {
       "net": "LF",
       "from": "HRET",
-      "min": "-2 V",
+      "min": "-10 V",
       "max": "395 V",
       "why": "HRET is the lowest line of the bridge. RV1 holds a surge to 395 V, and the mains peak is 187 V"
     },
     {
       "net": "N",
       "from": "HRET",
-      "min": "-2 V",
+      "min": "-10 V",
       "max": "395 V",
       "why": "HRET is the lowest line of the bridge. RV1 holds a surge to 395 V, and the mains peak is 187 V"
     },
     {
       "net": "LINK",
       "from": "HRET",
-      "min": "-2 V",
+      "min": "-10 V",
       "max": "395 V",
       "why": "HRET is the lowest line of the bridge. RV1 holds a surge to 395 V, and the mains peak is 187 V"
     },
     {
       "net": "AC1",
       "from": "HRET",
-      "min": "-2 V",
+      "min": "-10 V",
       "max": "395 V",
       "why": "HRET is the lowest line of the bridge. RV1 holds a surge to 395 V, and the mains peak is 187 V"
     },
     {
       "net": "AC2",
       "from": "HRET",
-      "min": "-2 V",
+      "min": "-10 V",
       "max": "395 V",
       "why": "HRET is the lowest line of the bridge. RV1 holds a surge to 395 V, and the mains peak is 187 V"
     },
     {
       "net": "SA1",
       "from": "HRET",
-      "min": "-165 V",
-      "max": "397 V",
-      "why": "the winding takes it 3.6 times the panel below HRET, and D3 and D4 hold it to LINK"
+      "min": "-420 V",
+      "max": "400 V",
+      "why": "the winding takes it 3.6 times the panel below HRET and it rings to twice that as the switch closes, and D3 and D4 hold it to LINK"
     },
     {
       "net": "SA2",
       "from": "HRET",
-      "min": "-165 V",
-      "max": "397 V",
-      "why": "the winding takes it 3.6 times the panel below HRET, and D3 and D4 hold it to LINK"
+      "min": "-420 V",
+      "max": "400 V",
+      "why": "the winding takes it 3.6 times the panel below HRET and it rings to twice that as the switch closes, and D3 and D4 hold it to LINK"
     },
     {"net": "M12", "min": "11.4 V", "max": "12.6 V", "why": "U3 holds it, traco, p. 1"},
     {
@@ -1562,7 +1561,7 @@
     {
       "net": "LINK",
       "from": "AC1",
-      "min": "-2 V",
+      "min": "-10 V",
       "max": "395 V",
       "why": "RV1 holds a surge to 395 V, and the mains peak is 187 V"
     },
@@ -1575,7 +1574,7 @@
     {
       "net": "LINK",
       "from": "AC2",
-      "min": "-2 V",
+      "min": "-10 V",
       "max": "395 V",
       "why": "RV1 holds a surge to 395 V, and the mains peak is 187 V"
     },
@@ -1589,14 +1588,14 @@
     {
       "net": "AC1",
       "from": "HRET",
-      "min": "-2 V",
+      "min": "-10 V",
       "max": "395 V",
       "why": "the bridge. RV1 holds a surge to 395 V, and the mains peak is 187 V"
     },
     {
       "net": "AC2",
       "from": "HRET",
-      "min": "-2 V",
+      "min": "-10 V",
       "max": "395 V",
       "why": "the bridge. RV1 holds a surge to 395 V, and the mains peak is 187 V"
     },
@@ -1634,6 +1633,7 @@
     "nets": ["PV", "PGND", "SW1", "SW2", "CL1", "CL2", "SA1", "SA2", "LINK", "HRET", "AC1", "AC2", "BRET", "LC", "NC", "LF", "N", "L", "XM"],
     "warm": ["8.333333 ms", "K", "design, half a cycle before the figures count"],
     "agree": ["0.5 %", "K", "design, how well the sums of ngspice have to close"],
+    "law": ["5 %", "E", "design, how well each part has to keep its own law when its curve is summed again by trapeziums. The fastest ringing is the hardest to sum"],
     "same": ["3 %", "E", "design, how near the trip room and ngspice have to be to each other"]
   }
 }

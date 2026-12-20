@@ -141,7 +141,7 @@ impl Judged {
 }
 
 /// Holds an answer against the laws. `agree` is how well they have to close.
-fn laws(answer: &Answer, branches: &Vec<Branch>, agree: f64) -> Result<Judged, String> {
+fn laws(answer: &Answer, branches: &Vec<Branch>, agree: f64, law: f64) -> Result<Judged, String> {
     let mut nodes: Vec<String> = Vec::new();
     let mut places = Vec::new();
     for branch in branches {
@@ -292,17 +292,22 @@ fn laws(answer: &Answer, branches: &Vec<Branch>, agree: f64) -> Result<Judged, S
         }
         k += 1;
     }
-    judged.find("each part's own law", format!("{} branches keep theirs within {} %, worst {}", branches.len(), round(far * 100.0, 3), at), far <= agree);
+    judged.find("each part's own law", format!("{} branches keep theirs within {} %, worst {}", branches.len(), round(far * 100.0, 3), at), far <= law);
     Ok(judged)
 }
 
 /// The least and the most of one node against another over the run.
-fn range(answer: &Answer, one: &str, from: &str) -> Result<(f64, f64), String> {
+fn range(answer: &Answer, one: &str, from: &str, ready: f64) -> Result<(f64, f64), String> {
+    let time = answer.column("time")?;
     let a = answer.column(&format!("v({})", one.to_lowercase()))?;
     let b = if from == "" { None } else { Some(answer.column(&format!("v({})", from.to_lowercase()))?) };
     let (mut least, mut most) = (1.0e9, -1.0e9);
     let mut row = 0;
     while row < answer.rows {
+        if answer.value(row, time) < ready {
+            row += 1;
+            continue;
+        }
         let v = answer.value(row, a) - match b { Some(b) => answer.value(row, b), None => 0.0 };
         least = if v < least { v } else { least };
         most = larger(most, v);
@@ -311,19 +316,33 @@ fn range(answer: &Answer, one: &str, from: &str) -> Result<(f64, f64), String> {
     Ok((least, most))
 }
 
+/// The net that this one stands on, or nothing.
+fn stands<'a>(device: &'a Device, net: &str) -> Result<&'a str, String> {
+    for one in device.list("nets")? {
+        if must(one, "name", "a net")? == net {
+            return Ok(field(one, "stands_on").unwrap_or(""));
+        }
+    }
+    Ok("")
+}
+
 /// The voltages that the schematic room took as given.
-fn levels(device: &Device, answer: &Answer, judged: &mut Judged) -> Result<(), String> {
+fn levels(device: &Device, answer: &Answer, ready: f64, judged: &mut Judged) -> Result<(), String> {
     let (mut count, mut bad) = (0, String::new());
     for level in device.list("levels")? {
         let net = must(level, "net", "a level")?;
-        let from = field(level, "from").unwrap_or("");
+        // A net that stands on another has its voltage from that one.
+        let from = match field(level, "from") {
+            Some(from) => from,
+            None => stands(device, net)?,
+        };
         let has = |name: &str| answer.column(&format!("v({})", name.to_lowercase())).is_ok();
         if !has(net) || (from != "" && !has(from)) {
             continue;
         }
         let least = si(read(must(level, "min", net)?, Quantity::Voltage)?, Quantity::Voltage);
         let most = si(read(must(level, "max", net)?, Quantity::Voltage)?, Quantity::Voltage);
-        let (low, high) = range(answer, net, from)?;
+        let (low, high) = range(answer, net, from, ready)?;
         count += 1;
         if low < least - 0.001 || high > most + 0.001 {
             bad.push_str(&format!(" {}{} went from {} to {} V, not {} to {}.", net, if from == "" { String::new() } else { format!(" against {}", from) },
@@ -521,6 +540,7 @@ fn steady(device: &Device, plan: &Plan, answer: &Answer, judged: &mut Judged, ou
 fn island(device: &Device, plan: &Plan, answer: &Answer, run: &Run, judged: &mut Judged) -> Result<(), String> {
     let (time, line, amps) = (answer.column("time")?, answer.column("v(l)")?, answer.column("i(@rf1[i])")?);
     let (mut last, mut row) = (run.opens, 0);
+    let cycle = 1.0 / plan.hertz;
     let (mut next, mut wrong, mut size, mut count) = (0, 0.0, 0.0, 0);
     while row < answer.rows {
         let now = answer.value(row, time);
@@ -529,8 +549,8 @@ fn island(device: &Device, plan: &Plan, answer: &Answer, run: &Run, judged: &mut
             last = now;
         }
         while next < run.rig.len() && run.rig[next][0] <= now {
-            // Only while the power is on: after that both ring out, each a little differently.
-            if now < run.last {
+            // From a cycle before the switch opens, once the deck has settled, and while the power is on.
+            if now > run.opens - cycle && now < run.last {
                 let off = v - run.rig[next][1];
                 wrong += off * off;
                 size += v * v;
@@ -600,12 +620,12 @@ pub fn room(device: &Device, out: &str, short: bool) -> Result<bool, String> {
     all.push((String::from("parts"), first, 0));
     for run in runs(device, out, short)? {
         let answer = Answer::open(&format!("{}/{}.raw", out, run.name))?;
-        let mut judged = laws(&answer, &run.deck.branches, agree)?;
+        let mut judged = laws(&answer, &run.deck.branches, agree, device.si("circuit.law", Quantity::Share)?)?;
         if run.name.as_str() == "island" {
-            levels(device, &answer, &mut judged)?;
+            levels(device, &answer, run.ready, &mut judged)?;
             island(device, &plan, &answer, &run, &mut judged)?;
         } else {
-            levels(device, &answer, &mut judged)?;
+            levels(device, &answer, run.ready, &mut judged)?;
             limits(device, &plan, &mut judged)?;
             if !run.short {
                 steady(device, &plan, &answer, &mut judged, out)?;

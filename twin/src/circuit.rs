@@ -399,7 +399,7 @@ pub fn deck(device: &Device, plan: &Plan, drive: &Drive, title: &str) -> Result<
         names.push_str(current);
     }
     deck.line(format!(".save{}", names));
-    deck.line(String::from(".options method=gear reltol=0.001 abstol=1e-5 vntol=1e-4 chgtol=1e-11 trtol=10 itl4=50"));
+    deck.line(String::from(".options method=gear reltol=0.0005 abstol=1e-5 vntol=1e-4 chgtol=1e-11 trtol=10 itl4=50"));
     deck.line(format!(".tran {} {} {} {} uic", drive.step, drive.to - drive.from, drive.record, drive.step));
     deck.line(String::from(".end"));
     Ok(deck)
@@ -503,6 +503,8 @@ pub struct Run {
     pub opens: f64,
     pub last: f64,
     pub short: bool,
+    /// When the deck has settled from its cold start.
+    pub ready: f64,
 }
 
 /// Every run that ngspice has to do for the device.
@@ -512,12 +514,12 @@ pub fn runs(device: &Device, out: &str, short: bool) -> Result<Vec<Run>, String>
     if !short {
         let (orders, _) = steady(device, &plan, AS_DESIGNED)?;
         let drive = steady_drive(device, &plan, &orders, AS_DESIGNED, false)?;
-        all.push(Run { name: String::from("steady"), deck: deck(device, &plan, &drive, "one cycle at full power, every switch")?, rig: Vec::new(), opens: 0.0, last: 0.0, short: false });
+        all.push(Run { name: String::from("steady"), deck: deck(device, &plan, &drive, "one cycle at full power, every switch")?, rig: Vec::new(), opens: 0.0, last: 0.0, short: false, ready: 0.0 });
     }
     let build = hardest(&plan);
     let (orders, _) = steady(device, &plan, build)?;
     let drive = steady_drive(device, &plan, &orders, build, true)?;
-    all.push(Run { name: String::from("hard"), deck: deck(device, &plan, &drive, "round the peak, every coil and capacitor at its low end")?, rig: Vec::new(), opens: 0.0, last: 0.0, short: true });
+    all.push(Run { name: String::from("hard"), deck: deck(device, &plan, &drive, "round the peak, every coil and capacitor at its low end")?, rig: Vec::new(), opens: 0.0, last: 0.0, short: true, ready: 0.0 });
     let set = plan::settings(device, &plan)?;
     let (case, opens) = worst(out)?;
     let done = rig::run(&plan, &set, &case, true);
@@ -538,13 +540,20 @@ pub fn runs(device: &Device, out: &str, short: bool) -> Result<Vec<Run>, String>
             rows.push([row[0] - from, row[1]]);
         }
     }
-    all.push(Run { name: String::from("island"), deck: deck(device, &plan, &drive, "the island that lived longest")?, rig: rows, opens: opens - from, last: last - from, short: false });
+    all.push(Run { name: String::from("island"), deck: deck(device, &plan, &drive, "the island that lived longest")?, rig: rows, opens: opens - from, last: last - from, short: false, ready: 1.5 * cycle });
     Ok(all)
 }
 
 pub fn write(device: &Device, out: &str, short: bool) -> Result<bool, String> {
     for run in runs(device, out, short)? {
         save(out, &format!("{}.cir", run.name), &run.deck.text)?;
+        if run.rig.len() > 0 {
+            let mut rows = String::new();
+            for row in &run.rig {
+                rows.push_str(&format!("{} {}\n", row[0], row[1]));
+            }
+            save(out, &format!("{}-rig.txt", run.name), &rows)?;
+        }
         println!("{}: {} branches, parts {}", run.name, run.deck.branches.len(), run.deck.parts.join(" "));
     }
     Ok(true)
