@@ -14,11 +14,16 @@ shows the gap, and the design still has it. **Scoped** means that we know what t
 | 1 | No relay (H11) | With both contacts open, the controller's ground floats halfway between the lines. Each sense pin sees half the mains, and one goes under 0 V | The chip reads 50 % of the mains and would never start | Two resistors hold the pins at half the supply, and it reads 100 % | closed |
 | 2 | No check for a welded contact (H11) | One contact closes alone. If the other has welded, the link fills through the bridge's own diodes | Not possible | Link at 11 V when sound, 168 V when welded | closed |
 | 3 | Contacts that close at any moment | The filter and the link fill in one rush | 13.5 A at the mains' peak | 0.2 A at the zero crossing | closed |
-| 4 | Surge | The varistor at the plug holds 513 V at 2 kV and 700 V at 6 kV, and the filter rings on top of that. The old file said that it holds 395 V | 1147 V on 600 V switches at 6 kV, and 696 V at 1 kV | 439 V at 6 kV, with a second varistor at the link | closed |
-| 5 | Radio noise (H20) | Each switch pushes current through stray capacitance into the earth. A filter for distortion doesn't stop that | 37 dB over the limit for homes | 7 dB under it, with a second choke, three capacitors of 330 nF and three of class Y | closed up to 5 MHz |
-| 6 | The blades after unplugging (H11) | The new filter holds five times the charge. With one relay welded, the old resistors leave 170 V on the blades after 0.1 s | 40 V in the old design, and 34 V is allowed | 24 V, with one relay welded | closed |
-| 7 | The clamp diode's heat | On the sheet's greatest figures it loses twice what typical ones say | 124.5 of 125 degC in the heat room, and over the limit on a finer grid | 138 of 150 degC (an estimate), with a diode of 2 A | closed |
-| 8 | Loss from all of that | The relays, the second choke and the bleeder take power | 19.2 W lost at full load, 93.5 % on the weighted mean | 20.0 W, 93.2 % | measured |
+| 4 | Surge | The varistor at the plug holds 761 V at 6 kV, and the filter rings on top of that. The old file said 395 V, which is its figure at 50 A, and the surge is 2,400 A | 1,102 V on 600 V switches at 6 kV, and 676 V at 1 kV | 415 V at 6 kV, with a second varistor at the link | closed |
+| 5 | The fuse in a surge | The varistor stands behind the fuse, so the surge goes through the fuse too | 67 A2s, and the 4 A fuse melts at 47. One storm and the inverter is dead | 6.3 A, which melts at 129. The mains tracks grew from 1.0 to 1.3 mm, with a new proved row in the copper table | closed |
+| 6 | Radio noise (H20) | Each switch pushes current through stray capacitance into the earth. A filter for distortion doesn't stop that | 37 dB over the limit for homes | 7 dB under it, with a second choke, three film capacitors and three of class Y | closed up to 5 MHz |
+| 7 | The blades after unplugging (H11) | The new filter holds five times the charge. With one relay welded, the old resistors leave 170 V on the blades after 0.1 s | 40 V in the old design, and 34 V is allowed | 24 V, with one relay welded | closed |
+| 8 | A power part that fails shorted (fire) | The fuse has to melt before the tracks do, and within what it can break | 494 A2s let through, and the tracks stand 160 | Each of 24 shorts melts the fuse, the slowest in 8.9 ms, and the tracks stand it | closed in the sums |
+| 9 | One bleeder resistor that fails open | Nothing else empties the filter | 147 V on the blades after 0.1 s | 8 V | closed |
+| 10 | The clamp diode's heat | On the sheet's greatest figures it loses twice what typical ones say | 124.5 of 125 degC in the heat room, and over the limit on a finer grid | A diode of 2 A that may reach 150 | closed |
+| 11 | The relay in the heat | The old relay was for air of 85 degC, and the air in the box is at about 81 | 4 degrees to spare | One for 105 degC. It may take 15 ms to close, so the program waits longer | closed |
+| 12 | The control board | No room looked at it: grounds that hang on nothing, a divider past the chip's range, a coil with no diode | Each of these passed every room | A room of 119 rules | closed, and scored by a second set of planted faults |
+| 13 | Loss from all of that | The relays, the second choke and the bleeder take power | 19.2 W lost at full load, 93.5 % on the weighted mean | 20.0 W, 93.2 % | measured |
 
 ## Open
 
@@ -26,20 +31,22 @@ shows the gap, and the design still has it. **Scoped** means that we know what t
 |---|---|---|---|
 | 1 | Nothing is measured | Every room checks one calculation with another. Both can be wrong in the same way | Build the power stage on a bench. Measure losses, the link, the clamp and the noise, and put the figures beside the rooms' |
 | 2 | No protective earth | The box is metal, and the plug in the file has two pins. A fault inside could put mains on the box | A third pin, a bond to the box, and its test current. Then the noise room again, for the earth changes the path |
-| 3 | Faults inside (fire) | Standards short and open each part in turn and look for flame. No room does | A room that shorts and opens each power part, and asks whether the fuse melts before the next part |
+| 3 | Surge has no requirement | The class draft doesn't name a surge. The Bench uses 6 kV (IEEE C62.41.2, category B) as a gate of its own | PLUGS decides whether the class asks for it, and how hard |
 | 4 | Other provinces (H7, H8) | The trip settings are for BC Hydro. Ontario, Quebec and Alberta ask other times, and Quebec asks an inverter to stay for minutes where BC asks it to leave | A settings table for each utility, and the trip room on each one |
-| 5 | Relay in the heat | The relay is rated for air of 85 degC, and the air in the box is at about 81 | One rated for 105 degC is in the catalogue. Its coil needs all of its 12 V when hot |
+| 5 | Fire beyond the fuse | The room says that the fuse melts. It doesn't say what a varistor or a capacitor does in those milliseconds | A fuse with a thermal link beside each varistor, then a test |
 | 6 | Enclosure | The heat room has a box as a block. There is no drawing, seal, vent, cable entry or mount | A parametric box from the same device file, then the heat room on that |
-| 7 | Price | The power parts come to about US$50 at 1,000 pieces. 14 of 69 prices were read from a listing, and the others are estimates or guesses. The control board and the assembly have none | Quotes for the 40 parts that carry the cost |
+| 7 | Price | The power parts come to about US$50 at 1,000 pieces. 14 of 70 prices were read from a listing, and the others are estimates or guesses. The control board and the assembly have none | Quotes for the 40 parts that carry the cost |
 | 8 | Life | Electrolytic capacitors at about 80 degC. Their sheet says 8,000 hours at 105 | A life room: ripple and heat by the hour over a year |
 | 9 | Radio noise above 5 MHz, and radiated | The layout decides there, and no deck knows the layout | Inductances from the routed board into the deck |
-| 10 | Links to the utility and the owner (H2, H19), metering | No radio, no display, no meter on the board | Choose the interface, then the board again |
-| 11 | The house, the feeder and fleets | The rig has one house with a simple load. Many inverters on one transformer were never tried | A model of a street, with this control code in each inverter |
-| 12 | Standards tests | H17 and H18 need an accredited laboratory | Later, and the rooms can say which tests are the risk |
+| 10 | Touch and fast bursts (IEC 61000-4-2 and 4-4) | They come in through the plug and the box, at the chip's pins | A deck with the control board in it |
+| 11 | Links to the utility and the owner (H2, H19), metering | No radio, no display, no meter on the board | Choose the interface, then the board again |
+| 12 | The feeder and fleets | Many inverters on one transformer were never tried | A model of a street, with this control code in each inverter |
+| 13 | The chip's program in an independent emulator | The same session wrote the program and the model of the chip | Renode, which has its own model of this chip. It needs a download, and nobody has said yes to that |
+| 14 | Standards tests | H17 and H18 need an accredited laboratory | Later, and the rooms can say which tests are the risk |
 
 ## Why gaps get in
 
-Seven causes came up again and again. Each has a fix that works for the next device too.
+Eight causes came up again and again. Each has a fix that works for the next device too.
 
 1. **The rooms test what the builder thought of.** No room read the requirements, so nothing said that a relay was missing. Fix: `bench/complete.py` has the functions that the class needs, and looks for a part for each.
 2. **Figures stand beside the parts, typed by hand.** The filter's 200 nF was a line of text. A changed capacitor would not have changed it. Fix: `family.derive` works them out from the parts.
@@ -48,3 +55,4 @@ Seven causes came up again and again. Each has a fix that works for the next dev
 5. **Typical figures where the worst decides.** The clamp diode passed on a typical figure and fails on the sheet's greatest. Fix: the catalogue gives the greatest where the sheet has it.
 6. **A pass without an error bar.** The clamp diode passed at 124.5 of 125 degC, and a finer grid gives 125.5. The longest island was 102, 121 or 148 ms, by the seed of the search. Fix: run the room again finer, or with other seeds, and ask for a margin larger than the difference.
 7. **A part is checked by itself, and it changes the others.** The relay broke the sensing, the noise filter broke the discharge, the surge part moved the voltage for every distance on the board. Fix: after each change, all rooms run again.
+8. **Silence where a figure is missing.** A unit that the reader didn't know came out as a plain number. A loss that couldn't be read counted as 0 W. A part under an old name was skipped. Each of these made a room pass. Fix: what a room can't read stops it. `bench/test.py` holds the cases from this run.
