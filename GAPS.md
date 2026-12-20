@@ -22,8 +22,15 @@ shows the gap, and the design still has it. **Scoped** means that we know what t
 | 9 | One bleeder resistor that fails open | Nothing else empties the filter | 147 V on the blades after 0.1 s | 8 V | closed |
 | 10 | The clamp diode's heat | On the sheet's greatest figures it loses twice what typical ones say | 124.5 of 125 degC in the heat room, and over the limit on a finer grid | A diode of 2 A that may reach 150 | closed |
 | 11 | The relay in the heat | The old relay was for air of 85 degC, and the air in the box is at about 81 | 4 degrees to spare | One for 105 degC. It may take 15 ms to close, so the program waits longer | closed |
-| 12 | The control board | No room looked at it: grounds that hang on nothing, a divider past the chip's range, a coil with no diode | Each of these passed every room | A room of 119 rules | closed, and scored by a second set of planted faults |
-| 13 | Loss from all of that | The relays, the second choke and the bleeder take power | 19.2 W lost at full load, 93.5 % on the weighted mean | 20.0 W, 93.2 % | measured |
+| 12 | The control board | No room looked at it: grounds that hang on nothing, a divider past the chip's range, a driver's two inputs swapped | 10 of 27 planted faults got through, all of them on or beside this board | 175 rules, which also follow each order of the program to its switch and each reading to its source | closed for what is known, and scored by new planted faults |
+| 13 | Loss from all of that | The contacts, the second choke and the bleeder take power, and the two coils hold 0.8 W for as long as it runs | 19.2 W lost at full load, 93.5 % on the weighted mean | 20.0 W and 93.2 %, and 0.8 W for the coils on top | measured |
+| 14 | No ramp (H1) | After an outage, every inverter of a street comes back at once | Full power within a second | 300 s, and 2.7 % of the rated power in any second, where 20 % is allowed | closed |
+| 15 | No fast stop (H12) | Mains that jump to 137 % have to end the power within 17 ms | 37 ms | 9.2 ms | closed |
+| 16 | No tracker | The panel's voltage was fixed, so in weak light the inverter asked for power that wasn't there | 50 % of the panel's best, on the mean of five lights | 99 % or more at each of them | closed |
+| 17 | Direct current in the output (H13) | The chip's two converters read the two sides of the current a little differently | 19.6 mA, which is 0.94 %, and 0.5 % is allowed | 1.3 mA | closed |
+| 18 | Two inverters in one house | Each one pushes the frequency, and they could hold each other up | Not tried | 64 ms at the longest | closed |
+| 19 | **A motor in the house** | Its rotor turns on and holds the frequency. The program looks for an island by pushing the frequency | An island of 1.5 s, and 56 % of them over 0.16 s | About 2 % of them over 0.16 s, and up to 0.75 s at the worst that a search found | **measured, and open**. Standard tests for islands have no motor |
+| 20 | The varistor at the link in the heat | It stands at about 90 degC. The common coat is for 85 | Nothing looked at it, for the file had no limit for a varistor | The same part with the phenolic coat, for 125. We allow 105 | closed |
 
 ## Open
 
@@ -40,13 +47,14 @@ shows the gap, and the design still has it. **Scoped** means that we know what t
 | 9 | Radio noise above 5 MHz, and radiated | The layout decides there, and no deck knows the layout | Inductances from the routed board into the deck |
 | 10 | Touch and fast bursts (IEC 61000-4-2 and 4-4) | They come in through the plug and the box, at the chip's pins | A deck with the control board in it |
 | 11 | Links to the utility and the owner (H2, H19), metering | No radio, no display, no meter on the board | Choose the interface, then the board again |
-| 12 | The feeder and fleets | Many inverters on one transformer were never tried | A model of a street, with this control code in each inverter |
+| 12 | The feeder and fleets | Two inverters in a house were tried. Many on one transformer were not | A model of a street, with this control code in each inverter |
 | 13 | The chip's program in an independent emulator | The same session wrote the program and the model of the chip | Renode, which has its own model of this chip. It needs a download, and nobody has said yes to that |
-| 14 | Standards tests | H17 and H18 need an accredited laboratory | Later, and the rooms can say which tests are the risk |
+| 14 | The chip has little time left | The longest pass of the control takes 34 of the 35 us that we allow, and 50 is the end. What we add next may not fit | Move the tracker out of the fast loop |
+| 15 | Standards tests | H17 and H18 need an accredited laboratory | Later, and the rooms can say which tests are the risk |
 
 ## Why gaps get in
 
-Eight causes came up again and again. Each has a fix that works for the next device too.
+Ten causes came up again and again. Each has a fix that works for the next device too.
 
 1. **The rooms test what the builder thought of.** No room read the requirements, so nothing said that a relay was missing. Fix: `bench/complete.py` has the functions that the class needs, and looks for a part for each.
 2. **Figures stand beside the parts, typed by hand.** The filter's 200 nF was a line of text. A changed capacitor would not have changed it. Fix: `family.derive` works them out from the parts.
@@ -56,3 +64,5 @@ Eight causes came up again and again. Each has a fix that works for the next dev
 6. **A pass without an error bar.** The clamp diode passed at 124.5 of 125 degC, and a finer grid gives 125.5. The longest island was 102, 121 or 148 ms, by the seed of the search. Fix: run the room again finer, or with other seeds, and ask for a margin larger than the difference.
 7. **A part is checked by itself, and it changes the others.** The relay broke the sensing, the noise filter broke the discharge, the surge part moved the voltage for every distance on the board. Fix: after each change, all rooms run again.
 8. **Silence where a figure is missing.** A unit that the reader didn't know came out as a plain number. A loss that couldn't be read counted as 0 W. A part under an old name was skipped. Each of these made a room pass. Fix: what a room can't read stops it. `bench/test.py` holds the cases from this run.
+9. **A rule that finds nothing to judge.** The rule for the drivers' supply looked for a ground by its name, and a small tie stood between. It never ran, and it looked like a pass. Fix: each rule has to have judged something, or the room fails.
+10. **Two halves that are right, and nobody follows the wire between them.** The program was checked against a model of the power stage, and the power stage against the sums. A driver with its two inputs swapped passed both. Fix: `bench/small.py` follows each order from the chip to the switch that moves, and each reading back to what it measures.
