@@ -361,11 +361,9 @@ impl Unit {
             Begins::Waiting => false,
         };
         let mut blades = [Blade { closed, told: closed, moves: OPEN }; 2];
-        let mut contact = 0.0;
         for k in 0..2 {
-            match &plan.relays[k] {
-                Some(relay) => contact += relay.contact,
-                None => blades[k].closed = true,
+            if plan.relays[k].is_none() {
+                blades[k].closed = true;
             }
             match case.contacts[k] {
                 Contact::Welded => blades[k].closed = true,
@@ -380,7 +378,7 @@ impl Unit {
             link: match case.begins { Begins::Feeding => 20.0, Begins::Waiting => 0.0 },
             panel: plan.panel_volts, shown: 0.0, into: 0.0, sensed: 0.0, sensed_for: 0,
             out_farads: plan.out_farads * build.capacitor, link_farads: plan.link_farads * build.capacitor,
-            filter: plan.filter_henries * build.filter_coil, filter_ohms: plan.filter_ohms + contact,
+            filter: plan.filter_henries * build.filter_coil, filter_ohms: plan.filter_ohms,
             tripped: None, last_power: 0.0, began: None, opened: None, closings: Vec::new(),
         }
     }
@@ -554,6 +552,7 @@ impl Unit {
         if self.link < -0.7 {
             self.link = -0.7;
         }
+        self.link = held(&plan.link_surge, self.link, h / self.link_farads);
         self.sensed += drawn;
         self.sensed_for += 1;
         drawn
@@ -732,7 +731,7 @@ pub fn run_with(plan: &Plan, set: &Settings, case: &Case, trace: bool, steps: us
             let sent = if joined { unit.amps } else { 0.0 };
             volts = held(&plan.surge, (volts + h / node * (sent + grid - coil)) / (1.0 + h / (node * ohms)), h / node);
             if !joined {
-                unit.volts += h / unit.out_farads * unit.amps;
+                unit.volts += h / unit.out_farads * (unit.amps - unit.volts / plan.bleed_ohms);
             }
             if unit.chip.is_some() {
                 unit.chip_step(plan, case, h, time, volts, drawn);

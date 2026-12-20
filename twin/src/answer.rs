@@ -457,13 +457,14 @@ fn unmodelled(device: &Device, plan: &Plan, answer: &Answer, part: &str, kind: &
     let steep = device.si(&format!("types.{}.model.steep", kind), Quantity::Share)?;
     let fall = device.si("types.fet-200.model.fall", Quantity::Time)?;
     let drain = answer.column(if part == "T1" { "v(sw1)" } else { "v(sw2)" })?;
+    let zero = answer.column("v(pgnd)")?;
     let period = 1.0 / plan.switching;
     let (mut core, mut turning, mut peak, mut high) = (0.0, 0.0, 0.0, 0.0);
     let mut ends = answer.value(0, time) + period;
     let mut row = 0;
     while row < answer.rows {
         peak = larger(peak, answer.value(row, current));
-        high = larger(high, answer.value(row, drain));
+        high = larger(high, answer.value(row, drain) - answer.value(row, zero));
         if answer.value(row, time) >= ends {
             // The flux swings from 0 to its peak, so its amplitude is half of that.
             let flux = plan.coil_henries * peak / (turns * area) / 2.0;
@@ -617,11 +618,27 @@ fn agreement(device: &Device, findings: &mut Vec<Finding>) -> Result<(), String>
     for name in ["C1", "C2", "C3", "C4"] {
         store += value(name, Quantity::Capacitance)?;
     }
+    // The parts between the bridge and the terminal, counted by their types, for a design can have more than one stage there.
+    let (mut coils, mut across, mut along) = (0.0, 0.0, ohms("R22")?);
+    for (name, part) in device.fields("parts")? {
+        let kind = must(part, "type", name)?;
+        match kind {
+            "coil" => {
+                coils += value(name, Quantity::Inductance)?;
+                along += series(kind)?;
+            }
+            "choke" => along += 2.0 * series(kind)?,
+            "fuse" => along += series(kind)?,
+            "relay" => along += device.si("types.relay.model.contact", Quantity::Resistance)?,
+            "film-x2-small" | "film-x2-330" => across += value(name, Quantity::Capacitance)?,
+            _ => {}
+        }
+    }
     let rows = [
         ("stage.link", device.si("stage.link", Quantity::Capacitance)?, value("C16", Quantity::Capacitance)?),
-        ("filter.coil", device.si("filter.coil", Quantity::Inductance)?, value("L1", Quantity::Inductance)? + value("L2", Quantity::Inductance)?),
-        ("filter.capacitor", device.si("filter.capacitor", Quantity::Capacitance)?, value("C23", Quantity::Capacitance)? + value("C24", Quantity::Capacitance)?),
-        ("filter.resistance", device.si("filter.resistance", Quantity::Resistance)?, 2.0 * series("coil")? + 2.0 * series("choke")? + series("fuse")? + ohms("R22")?),
+        ("filter.coil", device.si("filter.coil", Quantity::Inductance)?, coils),
+        ("filter.capacitor", device.si("filter.capacitor", Quantity::Capacitance)?, across),
+        ("filter.resistance", device.si("filter.resistance", Quantity::Resistance)?, along),
         ("filter.bridge_resistance", device.si("filter.bridge_resistance", Quantity::Resistance)?, 2.0 * device.si("types.fet-600.model.on", Quantity::Resistance)?),
         ("panel.store", device.si("panel.store", Quantity::Capacitance)?, store),
         ("sense.shunt", device.si("sense.shunt", Quantity::Resistance)?, ohms("R22")?),

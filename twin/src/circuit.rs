@@ -217,6 +217,19 @@ fn gate(drive: &Drive, late: f64) -> String {
     text
 }
 
+/// Whether capacitors join the two sides, so that neither zero can be tied to the other.
+fn floats(device: &Device) -> Result<bool, String> {
+    for (_, part) in device.fields("parts")? {
+        if let Some(Json::Text(kind)) = part.get("type") {
+            let place = format!("types.{}.kind", kind);
+            if kind.as_str() == "cap-y" || device.has(&place) && device.text(&place)? == "cap-y" {
+                return Ok(true);
+            }
+        }
+    }
+    Ok(false)
+}
+
 /// Writes the deck. It has each part of the schematic whose nets are all in the list of the device file.
 pub fn deck(device: &Device, plan: &Plan, drive: &Drive, title: &str) -> Result<Deck, String> {
     let figures = Figures { device };
@@ -254,9 +267,12 @@ pub fn deck(device: &Device, plan: &Plan, drive: &Drive, title: &str) -> Result<
             None => continue,
         };
         let on = |pin: &str| field(wired, pin).unwrap_or("0");
-        let kind = must(part, "type", name)?;
+        let typed = must(part, "type", name)?;
+        // A type can say what it's a kind of.
+        let place = format!("types.{}.kind", typed);
+        let kind = if device.has(&place) { device.text(&place)? } else { typed };
         let stage = match kind {
-            "bulk" | "mlcc-100V" | "flyback" | "flyback-sense" | "fet-200" | "resistor-3W" | "mlcc-250V" | "panel-terminal" => true,
+            "bulk" | "mlcc-100V" | "flyback" | "flyback-sense" | "fet-200" | "resistor-3W" | "mlcc-250V" | "panel-terminal" | "cap-y" => true,
             "diode-fast" | "diode-sic" => true,
             _ => false,
         };
@@ -271,10 +287,15 @@ pub fn deck(device: &Device, plan: &Plan, drive: &Drive, title: &str) -> Result<
                 ));
                 let current = low(&format!("@b{}[i]", name));
                 deck.branch(name, on("PV-"), on("PV+"), Law::Free, current, 1.0);
-                // The panel's side has its own zero.
-                deck.volts("zero", "zero1", on("PV-"), "0", "0");
+                if floats(device)? {
+                    // Nothing but a few capacitors joins the panel's side to the mains' side.
+                    deck.ohms("zero", "zero1", on("PV-"), "0", 1.0e7);
+                } else {
+                    // The panel's side has its own zero.
+                    deck.volts("zero", "zero1", on("PV-"), "0", "0");
+                }
             }
-            "bulk" | "mlcc-100V" | "mlcc-250V" | "film-x2" | "film-x2-small" => {
+            "bulk" | "mlcc-100V" | "mlcc-250V" | "film-x2" | "film-x2-small" | "cap-y" => {
                 let (a, b) = if kind == "bulk" { (on("+"), on("-")) } else { (on("1"), on("2")) };
                 let value = amount(part, "value", Quantity::Capacitance)?;
                 let value = match kind {
@@ -284,11 +305,11 @@ pub fn deck(device: &Device, plan: &Plan, drive: &Drive, title: &str) -> Result<
                 let start = match kind {
                     "bulk" | "mlcc-100V" => panel,
                     "mlcc-250V" => 110.0,
-                    "film-x2" => 2.0,
+                    "film-x2" if on("1") == "LINK" => 2.0,
                     _ => 0.0,
                 };
                 let middle = format!("{}_c", name);
-                deck.ohms(name, name, a, &middle, figures.of(kind, "series", Quantity::Resistance)?);
+                deck.ohms(name, name, a, &middle, figures.of(typed, "series", Quantity::Resistance)?);
                 deck.farads(name, name, &middle, b, value, start);
             }
             "flyback" | "flyback-sense" => {

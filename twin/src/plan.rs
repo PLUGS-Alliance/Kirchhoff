@@ -3,6 +3,7 @@
 
 use crate::soc::{self, Booted};
 use control::{Contacts, Limits, Settings};
+use device::amount::{read as read_amount, si};
 use device::Device;
 use json::Json;
 use units::Quantity;
@@ -103,7 +104,11 @@ pub struct Plan {
     pub tolerance: Tolerance,
     /// The relays in the line and in the neutral, if they are there.
     pub relays: [Option<Relay>; 2],
+    /// What holds a surge at the outlet, and at the link.
     pub surge: Option<Surge>,
+    pub link_surge: Option<Surge>,
+    /// The resistance that empties the filter's capacitors when the relays are open.
+    pub bleed_ohms: f64,
     /// The chip with its firmware, if the rig is to run that. Without it, the rig runs the control code as it's compiled
     /// for this computer.
     pub chip: Option<Booted>,
@@ -161,11 +166,70 @@ fn mains_pins(device: &Device) -> Result<Option<(String, String)>, String> {
     Ok(None)
 }
 
-/// The part that holds a surge, if its type says how.
-fn surge(device: &Device) -> Result<Option<Surge>, String> {
-    for (kind, _) in device.fields("types")? {
+/// The nets of a part's two pins, if it has just two and both are wired.
+fn ends(part: &Json) -> Option<(String, String)> {
+    match part.get("pins") {
+        Some(Json::Object(pins)) if pins.len() == 2 => match (&pins[0].1, &pins[1].1) {
+            (Json::Text(one), Json::Text(other)) => Some((one.clone(), other.clone())),
+            _ => None,
+        },
+        _ => None,
+    }
+}
+
+/// The resistance of a chain of resistors from one net to another, through nets that the device file calls divided.
+fn chain(device: &Device, from: &str, to: &str) -> Result<Option<f64>, String> {
+    let mut between: Vec<String> = Vec::new();
+    for net in device.list("nets")? {
+        if let (Some(Json::Text(name)), Some(Json::Text(kind))) = (net.get("name"), net.get("kind")) {
+            if kind.as_str() == "divided" {
+                between.push(name.clone());
+            }
+        }
+    }
+    let (mut here, mut sum, mut used) = (String::from(from), 0.0, Vec::new());
+    while here.as_str() != to {
+        let mut next = None;
+        for (name, part) in device.fields("parts")? {
+            if part.get("ohms").is_none() || used.contains(name) {
+                continue;
+            }
+            if let Some((one, other)) = ends(part) {
+                let far = if one == here { other } else if other == here { one } else { continue };
+                if far.as_str() == to || between.contains(&far) {
+                    next = Some((name.clone(), far));
+                }
+            }
+        }
+        match next {
+            Some((name, far)) => {
+                sum += si(read_amount(device.text(&format!("parts.{}.ohms", name))?, Quantity::Resistance)?, Quantity::Resistance);
+                used.push(name);
+                here = far;
+            }
+            None => return Ok(None),
+        }
+    }
+    Ok(Some(sum))
+}
+
+/// The part that holds a surge, if its type says how: the one at the mains' return, or else the one at the link.
+fn surge(device: &Device, outlet: bool) -> Result<Option<Surge>, String> {
+    let returns = match mains_pins(device)? {
+        Some((_, net)) => net,
+        None => String::from("N"),
+    };
+    for (_, part) in device.fields("parts")? {
+        let kind = match part.get("type") {
+            Some(Json::Text(kind)) => kind.as_str(),
+            _ => continue,
+        };
+        let here = match ends(part) {
+            Some((one, other)) => (one == returns || other == returns) == outlet,
+            None => false,
+        };
         let at = |figure: &str| format!("types.{}.model.{}", kind, figure);
-        if device.has(&at("knee")) && device.has(&at("clamp_amps")) {
+        if here && device.has(&at("knee")) && device.has(&at("clamp_amps")) {
             // A catalogue can give the least, the nominal and the greatest.
             let knee = if device.has(&at("knee.nominal")) { at("knee.nominal") } else { at("knee") };
             return Ok(Some(Surge {
@@ -186,7 +250,30 @@ impl Plan {
     }
 }
 
+/// The resistance across the filter's capacitors, behind the relays.
+fn bleed(device: &Device, relays: &[Option<Relay>; 2]) -> Result<f64, String> {
+    let returns = mains_pins(device)?;
+    let inner = |relay: &Relay| -> String {
+        let outer = |net: &String| match &returns {
+            Some((line, neutral)) => net == line || net == neutral,
+            None => false,
+        };
+        // The fuse stands between the terminal and the line's contact, so the last of the two nets is the inner one.
+        match relay.nets.iter().rev().find(|net: &&String| !outer(*net)) {
+            Some(net) => net.clone(),
+            None => String::new(),
+        }
+    };
+    if let (Some(one), Some(other)) = (&relays[0], &relays[1]) {
+        if let Some(ohms) = chain(device, &inner(one), &inner(other))? {
+            return Ok(ohms);
+        }
+    }
+    Ok(1.0e9)
+}
+
 pub fn read(device: &Device) -> Result<Plan, String> {
+    let contacts = relays(device)?;
     let share = |path: &str| device.si(path, Quantity::Share);
     let volts = |path: &str| device.si(path, Quantity::Voltage);
     let amps = |path: &str| device.si(path, Quantity::Current);
@@ -269,8 +356,10 @@ pub fn read(device: &Device) -> Result<Plan, String> {
             middle: if middle > 0.0 { share("tolerance.middle")? } else { 0.0 },
             relay: share("tolerance.relay")?,
         },
-        relays: relays(device)?,
-        surge: surge(device)?,
+        bleed_ohms: bleed(device, &contacts)?,
+        relays: contacts,
+        surge: surge(device, true)?,
+        link_surge: surge(device, false)?,
         chip: None,
     })
 }
