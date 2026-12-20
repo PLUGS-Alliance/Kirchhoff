@@ -16,7 +16,7 @@ The control board, with its program, its supplies, its gate drivers and its sens
 |---|---|
 | `PHASE1`, `PHASE2` | gate drive for the low-side switches, whose sources are on `PGND`. With two phases, they take turns |
 | `AH`, `AL`, `BH`, `BL` | gate drive for the bridge. `AH` and `BH` drive switches whose drain is on `LINK`. `AL` and `BL` drive switches whose source is on `BRET`. `AH` and `AL` meet in one net of yours, and that half leads to `L`. `BH` and `BL` meet in another, and that half leads to `N` |
-| `RELAY1`, `RELAY2` | two outputs of 12 V that the program can switch one at a time. Each can drive one relay coil or more. The diode for the coil is on the board |
+| `RELAY1`, `RELAY2` | two outputs of 12 V that the program can switch one at a time. The program knows one relay in each line, at most. The diode for the coil is on the board |
 | `HRET` | the board's ground on the mains side. The board reads the output current as the voltage over a shunt that you place from `BRET` to `HRET` |
 
 The board reads the mains between two nets that you name under `sense`, each through 1 Mohm. It also reads `LINK`, the panel's voltage and a temperature.
@@ -54,7 +54,7 @@ A design that breaks a hard limit has the score 0. One that passes has the score
 }
 ```
 
-Give each part a name of letters and digits. Name your own nets with letters and digits. Amounts are texts with a unit: `"4.7 uF"`, `"22 kohm"`, `"5.4 uH"`.
+The `type` of a part is its name in the catalogue, such as `"fuse-4A-glass-0218004"`, or `res`, `ceramic` or `shunt`, which have no entry there. Give each part a name of letters and digits. Name your own nets with letters and digits. Amounts are texts with a unit: `"4.7 uF"`, `"22 kohm"`, `"5.4 uH"`.
 
 Pins by kind:
 

@@ -86,6 +86,7 @@ def main():
     parse.add_argument('--rounds', type=int, default=1)
     parse.add_argument('--effort')
     parse.add_argument('--workers', type=int, default=5)
+    parse.add_argument('--twin', default=str(HERE.parent / 'bazel-bin/twin/twin'))
     said = parse.parse_args()
     said.out.mkdir(parents=True, exist_ok=True)
     room = said.out / 'room'
@@ -102,7 +103,7 @@ def main():
         hand_in = object_in(answer.get('result', ''))
         (place / 'hand-in.json').write_text(json.dumps(hand_in, indent=1))
         print(f'== {said.model}, round {k}: {len(hand_in.get("parts") or {})} parts, US${answer.get("total_cost_usd", 0):.3f}', flush=True)
-        result = score.score(hand_in, place, said.reference, workers=said.workers)
+        result = score.score(hand_in, place, said.reference, pathlib.Path(said.twin), said.workers)
         rounds.append({'round': k, 'model': said.model, 'models_used': list((answer.get('modelUsage') or {}).keys()), 'prompt_sha256': hashlib.sha256(prompt.encode()).hexdigest(),
                        'usd': answer.get('total_cost_usd'), 'output_tokens': (answer.get('usage') or {}).get('output_tokens'), 'seconds': round(answer.get('duration_ms', 0) / 1000), 'parts': len(hand_in.get('parts') or {}),
                        **{name: result.get(name) for name in ('built', 'score', 'ranked', 'completeness', 'index', 'progress', 'failed_rooms', 'not_run', 'missing_musts', 'figures')}})

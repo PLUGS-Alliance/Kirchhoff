@@ -39,7 +39,8 @@ def heat(circuit, lost):
             rows.append((ref, box, circuit.figure(ref, 'ceiling', 85.0)))
             continue
         key = own.get('kind') if own.get('kind') in OVER_BOX else {'diode-sic': 'diode-out', 'diode-fast': 'diode-clamp', 'diode-clamp': 'diode-clamp'}.get(circuit.parts[ref]['type'], kind)
-        inside = circuit.figure(ref, 'inside', 0.0)
+        # For a semiconductor the spread is what comes on top of its sheet's figure. For the others it's all there is.
+        inside = circuit.figure(ref, 'inside', 0.0) if key in ('fet-low', 'fet-high', 'diode-out', 'diode-clamp', 'tvs') else 0.0
         plain = circuit.parts[ref].get('plain')
         limit = PLAIN[plain][2] if plain else circuit.figure(ref, 'ceiling', 110.0 if kind == 'transformer' else 125.0)
         rows.append((ref, box + watts * (inside + OVER_BOX.get(key, 40.0)), limit - (0 if 'heat' in own else COLD.get(key if key in COLD else kind, 0))))    # a device file has that taken off already

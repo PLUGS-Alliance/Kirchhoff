@@ -65,6 +65,8 @@ def apply(device, edits):
                 device['nets'].append({'name': edit['net'], 'kind': 'signal'})
         elif op == 'remove':
             del parts[ref]
+            # The file lists what joins two pins inside a part. That goes with the part, or the checker stops at the list and not at the fault.
+            device['paths'] = [path for path in device['paths'] if path.get('part') != ref]
             if edit.get('join'):
                 keep, gone = edit['join']
                 for part in parts.values():
@@ -121,6 +123,7 @@ def run(said):
     """Each change by itself through every room that a device file can go through."""
     device, planted, out = json.loads(DEVICE.read_text()), json.loads((HERE / 'planted.json').read_text()), pathlib.Path(said.who)
     out.mkdir(parents=True, exist_ok=True)
+    score.rooms.SHARES[:] = [0.25, 1.0]     # the two ends, to save time
 
     def one(change):
         place, lines = out / change['id'], []

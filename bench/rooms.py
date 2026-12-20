@@ -14,6 +14,7 @@ ROOMS = ('loads', 'surge', 'closing', 'weld', 'sensing', 'unplugged', 'noise')
 SAFE_VOLTS = 34.0           # on the blades, and the time to get there
 SAFE_TIME = 0.1
 DISTORTION = 0.05
+SHARES = [0.25, 0.5, 0.75, 1.0]
 SURGES = (1, 2, 6)          # kV. 6 kV behind 2 ohm is category B's combination wave
 
 
@@ -49,7 +50,7 @@ def loads(circuit, out, workers):
     rated = si(circuit.device['rating']['power'])
     trim = rated / steady(circuit, deck, answer, first)['sent']
     runs, decks = {}, {}
-    for share in (0.25, 0.5, 0.75, 1.0):
+    for share in SHARES:
         run = Run(share=share, trim=trim)
         runs[share] = (run, write(circuit, run, f'{share:.0%} of full load'))
         decks[f'loads-{share:.2f}'] = runs[share][1].text(5e-8, run.stop)
@@ -67,7 +68,7 @@ def loads(circuit, out, workers):
     at = figures['loads']
     # California's weights over the loads that we have: 10 and 20 % count as 25 %, and 30 % as half of each.
     weights = {'0.25': 0.09 + 0.06, '0.50': 0.06 + 0.21, '0.75': 0.53, '1.00': 0.05}
-    figures['weighted_efficiency'] = round(sum(weights[k] * at[k]['efficiency'] for k in at), 4)
+    figures['weighted_efficiency'] = round(sum(weights[k] * at[k]['efficiency'] for k in at) / sum(weights[k] for k in at), 4)
     return room('loads', f'{at["1.00"]["sent"]} W sent and {at["1.00"]["lost"]} W lost at full load; {figures["weighted_efficiency"]:.2%} on the weighted mean', findings, figures)
 
 

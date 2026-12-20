@@ -103,7 +103,10 @@ def build(hand_in):
     # The board's own names get a mark, so that a hand-in can use any name.
     device['parts'] = {f'{ref}.b': copy.deepcopy(part) for ref, part in board.items()}
     sense = hand_in.get('sense') or {}
-    line, neutral = sense.get('line', 'L'), sense.get('neutral', 'N')
+    # The board's inner nets are out of a hand-in's reach. If it uses the name of one, its own net gets a mark.
+    inner = {net for part in device['parts'].values() for net in part['pins'].values()} - set(GIVEN + PHASES + GATES + COILS + ('LG', 'AC1', 'AC2'))
+    own = lambda net: f'{net}_OWN' if net in inner else net
+    line, neutral = (own(str(sense.get(side, blade)).upper()) for side, blade in (('line', 'L'), ('neutral', 'N')))
     for part in device['parts'].values():
         for pin, net in part['pins'].items():
             if net in ('LG',) and part['type'] != 'mains-terminal':
@@ -138,7 +141,7 @@ def build(hand_in):
         if bad:
             faults.append(f'{ref}: {bad[0]!r} is no name for a net')
             continue
-        pins = {pin: net.upper() for pin, net in pins.items()}
+        pins = {pin: own(net.upper()) for pin, net in pins.items()}
         part = {'type': key, 'pins': pins}
         if kind == 'res':
             ohms = amount(said.get('ohms'), 'ohm', 0.1, 1e8, f'{ref}.ohms', faults)
