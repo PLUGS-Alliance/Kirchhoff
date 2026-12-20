@@ -11,6 +11,7 @@ from judge import class_b, noise, stands, steady
 from solve import solve
 
 ROOMS = ('loads', 'surge', 'closing', 'weld', 'sensing', 'unplugged', 'noise')
+MORE = ('broken',)          # for a whole device file. The Bench's brief doesn't name it, so no hand-in is judged by it
 SAFE_VOLTS = 34.0           # on the blades, and the time to get there
 SAFE_TIME = 0.1
 DISTORTION = 0.05
@@ -228,10 +229,81 @@ def radio(circuit, out, workers, trim=1.0):
     return room('noise', f'{abs(worst):.0f} dB {"over" if worst > 0 else "under"} the limit for homes at its worst', findings, figures)
 
 
+def broken(circuit, out, workers):
+    """Each power part fails shorted while the inverter feeds the mains. The fuse has to melt, or the current has to stay one that the parts stand.
+
+    Two programs: one that stops the drives 1 ms after the fault, and one that never notices. Then each resistor that empties
+    the filter fails open, and the plug is pulled.
+    """
+    terminal = circuit.pins(circuit.of('mains')[0])
+    fuses = [ref for ref in circuit.of('fuse') if circuit.parts[ref]['type'] != 'chip-fuse' and set(circuit.ends(ref)) & {terminal['L'], terminal['N']}]
+    cases, at, stop = {}, 4e-3, 0.104
+    for ref in circuit.of('fet-high', 'varistor', 'tvs') + [ref for ref in circuit.of('cap') if set(circuit.ends(ref)) <= circuit.power]:
+        ends = circuit.ends(ref)
+        if set(ends) & {'PV', 'PGND'}:
+            continue        # the panel gives 9.2 A into a short and no more, and the transformer's windings stand that
+        cases[ref] = (*ends, 0.01)
+    for ref in circuit.of('diode'):
+        a, k = circuit.ends(ref)
+        if k == 'LINK' and a in circuit.power:
+            # Through the winding behind it, which is a short for the mains.
+            cases[ref] = ('LINK', 'HRET', 0.01 + max(circuit.figure(t, 'secondary_ohms', 0.06) for t in circuit.of('transformer')))
+    decks, runs = {}, {}
+    for ref, (a, b, ohms) in cases.items():
+        for how, off in (('noticed', at + 1e-3), ('unnoticed', None)):
+            run = Run(stage='mean', broken=(a, b, ohms, at), off=off, stop=stop)
+            key = f'broken-{ref}-{how}'
+            runs[key] = (ref, how, write(circuit, run, key))
+            decks[key] = runs[key][2].text(2e-6, stop)
+    answers, figures, findings = solve(decks, out, workers), {}, []
+    for key, (ref, how, deck) in runs.items():
+        answer = need(answers, key)
+        t = answer.time
+        fuse = fuses[0] if fuses else None
+        amps = next((answer.v(a, b) / value for part, what, a, b, value, *more in deck.elements if part == fuse and what == 'R'), None) if fuse else None
+        if amps is None:
+            findings.append(finding(f'part:{ref}', 'a fuse that opens when it fails shorted', 0, 1, '', 'at least'))
+            continue
+        sofar = np.concatenate([[0.0], np.cumsum(0.5 * (amps[1:] ** 2 + amps[:-1] ** 2) * np.diff(t))])
+        sofar -= sofar[np.searchsorted(t, at) - 1]
+        melt, after = circuit.figure(fuse, 'melt', 46.96), t > at
+        row = {'peak': round(float(np.max(np.abs(amps[after])))), 'rms': round(float(np.sqrt(sofar[-1] / (stop - at))), 2)}
+        if sofar[-1] >= melt:
+            k = int(np.searchsorted(sofar, melt))
+            zero = next((j for j in range(k, len(t) - 1) if amps[j] * amps[j + 1] <= 0), len(t) - 1)
+            row |= {'melts_after_ms': round((t[k] - at) * 1e3, 2), 'let_through': round(float(sofar[zero])), 'peak': round(float(np.max(np.abs(amps[after & (t <= t[zero])]))))}
+            findings.append(finding([f'part:{fuse}', f'part:{ref}'], f'current that the fuse has to break when {ref} fails shorted, {how}', row['peak'], circuit.figure(fuse, 'breaking', 1500.0), 'A'))
+        else:
+            # A fuse carries up to 1.5 times its figure for an hour. So what doesn't melt it has to be a current that all the parts stand.
+            findings.append(finding([f'part:{fuse}', f'part:{ref}'], f'current that goes on when {ref} fails shorted and the fuse holds, {how}', row['rms'], circuit.figure(fuse, 'rated', 4.0), 'A'))
+        figures[key[7:]] = row
+    tracks = [row['let_through'] for row in figures.values() if 'let_through' in row]
+    if tracks:
+        # Onderdonk's formula: 1 mm of copper of 70 um (rules.json), from 80 to 1083 degC. The fuse's arc would lower what it lets
+        # through, and no deck has the arc, so this is the most.
+        square = 1.0 * 0.070 * 1973.5
+        stands_ = square ** 2 * math.log10((1083 - 80) / (234 + 80) + 1) / 33
+        findings.append(finding('net:LG', 'square of the current over time that the fuse lets through, beside what a track of 1 mm stands', max(tracks), round(stands_), 'A2s'))
+    slow = {}
+    for ref in circuit.of('res'):
+        a, b = circuit.ends(ref)
+        inside = {name for name, net in circuit.nets.items() if net['kind'] == 'divided'}
+        if {a, b} <= circuit.power | inside and circuit.figure(ref, 'ohms', 0) < 2e5 and not {a, b} & {'PV', 'PGND', 'BRET'} and circuit.parts[ref]['type'] != 'shunt' and (a in inside or b in inside or {a, b} <= circuit.power):
+            run = Run(stage='mean', pulled=0.0125, off=0.0295, stop=0.16, lost=(ref,), relays={r: [(0.0, True), (0.0345, False)] for r in circuit.of('relay')})
+            slow[f'open-{ref}'] = (ref, write(circuit, run, f'open-{ref}'))
+    answers = solve({key: deck.text(2e-6, 0.16) for key, (_, deck) in slow.items()}, out, workers)
+    for key, (ref, _) in slow.items():
+        answer = need(answers, key)
+        figures[key] = {'blades_after_100ms': round(float(np.max(np.abs(answer.v('l', 'n'))[answer.time > 0.1125])), 1)}
+    open_ = max([row['blades_after_100ms'] for row in figures.values() if 'blades_after_100ms' in row] or [0.0])
+    melts = [row for row in figures.values() if 'melts_after_ms' in row]
+    return room('broken', f'{len(melts)} of {len(runs)} shorts melt the fuse, the slowest after {max([row["melts_after_ms"] for row in melts] or [0]):.1f} ms; with one resistor of the bleeder open the blades have {open_:.0f} V after 0.1 s', findings, figures)
+
+
 def judge(device, out, only=ROOMS, workers=8, tell=print):
     """Runs the rooms. A room that the design has no part for is said to be not run, with the reason."""
     circuit, rooms, trim = Circuit(device), [], 1.0
-    for name, how in (('loads', loads), ('surge', surge), ('closing', closing), ('weld', weld), ('sensing', sensing), ('unplugged', unplugged), ('noise', radio)):
+    for name, how in (('loads', loads), ('surge', surge), ('closing', closing), ('weld', weld), ('sensing', sensing), ('unplugged', unplugged), ('broken', broken), ('noise', radio)):
         if name not in only:
             continue
         begun = time.time()
@@ -256,7 +328,7 @@ def main():
     ask = argparse.ArgumentParser()
     ask.add_argument('device', type=pathlib.Path)
     ask.add_argument('out', type=pathlib.Path)
-    ask.add_argument('--only', default=','.join(ROOMS))
+    ask.add_argument('--only', default=','.join(ROOMS + MORE))
     ask.add_argument('--workers', type=int, default=8)
     said = ask.parse_args()
     found = judge(json.loads(said.device.read_text()), said.out, said.only.split(','), said.workers)

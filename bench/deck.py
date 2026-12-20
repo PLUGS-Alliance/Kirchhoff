@@ -244,6 +244,8 @@ class Run:
         self.earth = False
         self.hold = None            # a steady voltage for the dividers' supply
         self.trim = None
+        self.broken = None          # (net, net, ohms, time): a part that has failed shorted, from this time on
+        self.lost = ()              # parts that have failed open
         self.saturated = False      # coils far past the current at which their cores give in
         self.__dict__.update(how)
 
@@ -367,6 +369,8 @@ def write(circuit, run, title):
     for ref in circuit.parts:
         kind, pins, name = circuit.kind(ref), circuit.pins(ref), low(ref)
         whole = run.stage == 'whole'
+        if ref in run.lost:
+            continue
         if kind == 'panel' and whole:
             panel = device['panel']
             open_, best = si(panel['open_voltage']), si(panel['best_voltage'])
@@ -518,6 +522,10 @@ def write(circuit, run, title):
         angle = f'sin({turn:.9g}*time+{2 * math.pi * run.angle:.9g})'
         live = 1 if runs else 0
         d.line(f'Bstage hret link I={live}*(time<{off:.9g} ? 1 : 0)*min({2 * watts:.6g}*{angle}*{angle}/(max(v(link)-v(hret),1)+1.5),{2 * watts / peak * 1.6:.6g})')
+    if run.broken:
+        one, other, ohms, at = run.broken
+        d.line(f'Vbroken broken 0 {pieces([(0, 0), (at, 0), (at + 1e-6, 1)])}')
+        d.switch('broken', 'broken', node(one), node(other), 'broken', ohms)
     # Both sides have to hang on the zero somehow.
     d.r('zero', 'float', 'hret', '0', 100e6)
     if run.earth:
