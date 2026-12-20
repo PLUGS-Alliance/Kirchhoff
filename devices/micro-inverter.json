@@ -32,6 +32,8 @@
     "littelfuse": "Littelfuse, 215 series data sheet, https://littelfuse.com/%7E/media/electronics/datasheets/fuses/littelfuse_fuse_215_datasheet.pdf.pdf",
     "microchip": "Microchip, MCP1703A data sheet DS20005122B, https://ww1.microchip.com/downloads/en/DeviceDoc/20005122B.pdf",
     "murata": "Murata, NCU18 data sheet, https://mouser.com/pdfDocs/ncu18.pdf",
+    "te-rt": "TE Connectivity, Schrack RT1 power relay, 12 V coil, https://static.rapidonline.com/pdf/504255_da_en_01.pdf",
+    "bss138": "onsemi, BSS138 data sheet, https://www.onsemi.com/pdf/datasheet/bss138-d.pdf",
     "lite-on": "Lite-On, LTST-C190KGKT listing, https://www.digikey.com/en/products/detail/liteon/LTST-C190KGKT/386815",
     "kicad-lands": "the KiCad footprint library, https://gitlab.com/kicad/libraries/kicad-footprints",
     "wacker": "Wacker, Encapsulants and gap fillers, 7456-EN, https://www.wacker.com/h/en-lk/medias/7456-EN.pdf",
@@ -92,7 +94,8 @@
     "reference": ["3.3 V", "K", "design"],
     "levels": ["4096 steps", "K", "stm32, p. 1: 12 bits"],
     "line_top": ["998 kohm", "K", "design, two of 499 kohm"],
-    "line_bottom": ["8.06 kohm", "K", "design"],
+    "line_bottom": ["4.655 kohm", "K", "design, 9.31 kohm to the chip's ground beside 9.31 kohm to its supply"],
+    "line_middle": ["1.65 V", "K", "design, where both pins rest, so that they stay above 0 V while the relays are open and the chip's ground floats between the two lines"],
     "panel_top": ["68 kohm", "K", "design"],
     "panel_bottom": ["8.06 kohm", "K", "design"],
     "shunt": ["20 mohm", "K", "design"],
@@ -423,6 +426,27 @@
         ["31", "-2 mm", "-4.25 mm", "0.5 mm", "1.2 mm"],
         ["32", "-2.8 mm", "-4.25 mm", "0.5 mm", "1.2 mm"]
       ]
+    },
+    "relay-rt": {
+      "source": "te-rt, its drawing, with the pins in their usual 5 mm grid",
+      "mark": "E",
+      "body": ["-14.5 mm", "-6.35 mm", "14.5 mm", "6.35 mm"],
+      "height": "15.7 mm",
+      "pads": [
+        ["A1", "-12.5 mm", "3.75 mm", "2.2 mm", "2.2 mm", "1.3 mm"],
+        ["A2", "-12.5 mm", "-3.75 mm", "2.2 mm", "2.2 mm", "1.3 mm"],
+        ["11", "7.5 mm", "3.75 mm", "2.4 mm", "2.4 mm", "1.3 mm"],
+        ["11", "7.5 mm", "-3.75 mm", "2.4 mm", "2.4 mm", "1.3 mm"],
+        ["14", "12.5 mm", "3.75 mm", "2.4 mm", "2.4 mm", "1.3 mm"],
+        ["14", "12.5 mm", "-3.75 mm", "2.4 mm", "2.4 mm", "1.3 mm"]
+      ]
+    },
+    "SOT-23": {
+      "source": "bss138, and KiCad",
+      "mark": "E",
+      "body": ["-700 um", "-1.5 mm", "700 um", "1.5 mm"],
+      "height": "1.1 mm",
+      "pads": [["1", "-1 mm", "-950 um", "900 um", "800 um"], ["2", "-1 mm", "950 um", "900 um", "800 um"], ["3", "1 mm", "0 mm", "900 um", "800 um"]]
     },
     "SOT-223": {
       "source": "kicad-lands",
@@ -995,9 +1019,9 @@
         {"pin": "25", "name": "PA15", "role": "output"},
         {"pin": "26", "name": "PB3", "role": "output"},
         {"pin": "27", "name": "PB4", "role": "unused"},
-        {"pin": "28", "name": "PB5", "role": "unused"},
+        {"pin": "28", "name": "PB5", "role": "output"},
         {"pin": "29", "name": "PB6", "role": "unused"},
-        {"pin": "30", "name": "PB7", "role": "unused"},
+        {"pin": "30", "name": "PB7", "role": "output"},
         {"pin": "31", "name": "BOOT0", "role": "input", "min": "-300 mV", "max": "5.5 V"},
         {"pin": "32", "name": "VSS", "role": "passive"}
       ],
@@ -1032,6 +1056,47 @@
       "mark": "E",
       "land": "crystal-5032",
       "pins": [{"pin": "1", "name": "1", "role": "passive"}, {"pin": "2", "name": "2", "role": "passive"}]
+    },
+    "relay": {
+      "part": "RTD14012F, 16 A, 12 V coil",
+      "maker": "TE Connectivity",
+      "source": "te-rt",
+      "mark": "E",
+      "land": "relay-rt",
+      "pins": [
+        {"pin": "A1", "name": "A1", "role": "passive"},
+        {"pin": "A2", "name": "A2", "role": "passive"},
+        {"pin": "11", "name": "C1", "role": "passive"},
+        {"pin": "14", "name": "C2", "role": "passive"}
+      ],
+      "heat": {
+        "inside": ["55 K/W", "E", "typical, coil to air for a relay of this size"],
+        "ceiling": ["85 degC", "K", "te-rt, p. 2, the hottest air round it"],
+        "mass": ["14 g", "E", "te-rt"]
+      },
+      "model": {
+        "coil": ["360 ohm", "K", "te-rt, a 12 V coil of 400 mW"],
+        "coil_henries": ["1.2 H", "?", "typical, for a coil of this size with its armature closed"],
+        "operate": ["10 ms", "E", "te-rt, 7 ms typical, and this is the most taken"],
+        "release": ["6 ms", "E", "te-rt, 3 ms typical without a diode, and this is the most taken with none"],
+        "contact": ["20 mohm", "E", "typical, at the current here. Its sheet allows 100"],
+        "most_amps": ["16 A", "K", "te-rt"],
+        "most_rush": ["30 A", "E", "te-rt, what it makes at 250 V"],
+        "gap_stands": ["1000 V", "K", "te-rt, across the open contact, rms"]
+      }
+    },
+    "fet-small": {
+      "part": "BSS138",
+      "maker": "onsemi",
+      "source": "bss138",
+      "mark": "K",
+      "land": "SOT-23",
+      "ground": "S",
+      "pins": [
+        {"pin": "1", "name": "G", "role": "input", "min": "-20 V", "max": "20 V"},
+        {"pin": "3", "name": "D", "role": "pulls", "max": "50 V"},
+        {"pin": "2", "name": "S", "role": "passive"}
+      ]
     },
     "thermistor": {
       "part": "NCU18XH103F60RB",
@@ -1089,10 +1154,12 @@
     {"name": "G1", "kind": "low"},
     {"name": "G2", "kind": "low"},
     {"name": "L", "kind": "live"},
+    {"name": "LG", "kind": "live"},
     {"name": "LF", "kind": "live"},
     {"name": "LC", "kind": "live"},
     {"name": "N", "kind": "neutral"},
-    {"name": "NC", "kind": "neutral"},
+    {"name": "NF", "kind": "live"},
+    {"name": "NC", "kind": "live"},
     {"name": "HRET", "kind": "rectified"},
     {"name": "LINK", "kind": "rectified"},
     {"name": "AC1", "kind": "rectified"},
@@ -1132,6 +1199,10 @@
     {"name": "OSC2", "kind": "riding", "stands_on": "HRET"},
     {"name": "NRST", "kind": "riding", "stands_on": "HRET"},
     {"name": "BOOT", "kind": "riding", "stands_on": "HRET"},
+    {"name": "RL1", "kind": "riding", "stands_on": "HRET"},
+    {"name": "RL2", "kind": "riding", "stands_on": "HRET"},
+    {"name": "KD1", "kind": "riding", "stands_on": "HRET"},
+    {"name": "KD2", "kind": "riding", "stands_on": "HRET"},
     {"name": "SWDIO", "kind": "riding", "stands_on": "HRET"},
     {"name": "SWCLK", "kind": "riding", "stands_on": "HRET"},
     {"name": "LED", "kind": "riding", "stands_on": "HRET"},
@@ -1326,13 +1397,13 @@
     "L1": {"type": "coil", "value": "47 uH", "pins": {"1": "AC1", "2": "LC"}},
     "L2": {"type": "coil", "value": "47 uH", "pins": {"1": "AC2", "2": "NC"}},
     "C23": {"type": "film-x2-small", "value": "100 nF", "pins": {"1": "LC", "2": "NC"}},
-    "L3": {"type": "choke", "value": "3.3 mH", "pins": {"A1": "LF", "A2": "LC", "B1": "N", "B2": "NC"}},
-    "C24": {"type": "film-x2-small", "value": "100 nF", "pins": {"1": "LF", "2": "N"}},
-    "RV1": {"type": "varistor", "value": "150 VAC", "pins": {"1": "LF", "2": "N"}},
-    "F1": {"type": "fuse", "value": "4 A", "pins": {"1": "L", "2": "LF"}},
+    "L3": {"type": "choke", "value": "3.3 mH", "pins": {"A1": "LF", "A2": "LC", "B1": "NF", "B2": "NC"}},
+    "C24": {"type": "film-x2-small", "value": "100 nF", "pins": {"1": "LF", "2": "NF"}},
+    "RV1": {"type": "varistor", "value": "150 VAC", "pins": {"1": "LG", "2": "N"}},
+    "F1": {"type": "fuse", "value": "4 A", "pins": {"1": "L", "2": "LG"}},
     "J2": {"type": "mains-terminal", "value": "120 V", "pins": {"L": "L", "N": "N"}},
     "R24": {"type": "chip-1206", "value": "150 kohm", "ohms": "150 kohm", "tolerance": "1 %", "pins": {"1": "LF", "2": "XM"}},
-    "R25": {"type": "chip-1206", "value": "150 kohm", "ohms": "150 kohm", "tolerance": "1 %", "pins": {"1": "XM", "2": "N"}},
+    "R25": {"type": "chip-1206", "value": "150 kohm", "ohms": "150 kohm", "tolerance": "1 %", "pins": {"1": "XM", "2": "NF"}},
     "R26": {
       "type": "chip-0603",
       "value": "2.2 kohm",
@@ -1341,12 +1412,12 @@
       "pins": {"1": "BRET", "2": "VI"}
     },
     "C25": {"type": "mlcc-50V", "value": "470 pF", "pins": {"1": "VI", "2": "GNDM"}},
-    "R27": {"type": "chip-1206", "value": "499 kohm", "ohms": "499 kohm", "tolerance": "1 %", "pins": {"1": "LF", "2": "LM"}},
+    "R27": {"type": "chip-1206", "value": "499 kohm", "ohms": "499 kohm", "tolerance": "1 %", "pins": {"1": "LG", "2": "LM"}},
     "R28": {"type": "chip-1206", "value": "499 kohm", "ohms": "499 kohm", "tolerance": "1 %", "pins": {"1": "LM", "2": "VL"}},
     "R29": {
       "type": "chip-0603",
-      "value": "8.06 kohm",
-      "ohms": "8.06 kohm",
+      "value": "9.31 kohm",
+      "ohms": "9.31 kohm",
       "tolerance": "1 %",
       "pins": {"1": "VL", "2": "GNDM"}
     },
@@ -1355,8 +1426,8 @@
     "R31": {"type": "chip-1206", "value": "499 kohm", "ohms": "499 kohm", "tolerance": "1 %", "pins": {"1": "NM", "2": "VN"}},
     "R32": {
       "type": "chip-0603",
-      "value": "8.06 kohm",
-      "ohms": "8.06 kohm",
+      "value": "9.31 kohm",
+      "ohms": "9.31 kohm",
       "tolerance": "1 %",
       "pins": {"1": "VN", "2": "GNDM"}
     },
@@ -1417,9 +1488,9 @@
         "PA15": "BH",
         "PB3": "BL",
         "PB4": null,
-        "PB5": null,
+        "PB5": "RL1",
         "PB6": null,
-        "PB7": null,
+        "PB7": "RL2",
         "BOOT0": "BOOT"
       }
     },
@@ -1445,7 +1516,17 @@
     "C37": {"type": "mlcc-50V", "value": "100 nF", "pins": {"1": "TH", "2": "GNDM"}},
     "J3": {"type": "header", "value": "factory only", "pins": {"V": "M33", "IO": "SWDIO", "CK": "SWCLK", "G": "GNDM"}},
     "U7": {"type": "ldo-3V3", "value": "3.3 V", "pins": {"IN": "M12", "GND": "GNDM", "OUT": "M33"}},
-    "C38": {"type": "mlcc-25V", "value": "10 uF", "pins": {"1": "M33", "2": "GNDM"}}
+    "C38": {"type": "mlcc-25V", "value": "10 uF", "pins": {"1": "M33", "2": "GNDM"}},
+    "K1": {"type": "relay", "value": "line, 12 V coil", "pins": {"A1": "M12", "A2": "KD1", "C1": "LG", "C2": "LF"}},
+    "K2": {"type": "relay", "value": "neutral, 12 V coil", "pins": {"A1": "M12", "A2": "KD2", "C1": "N", "C2": "NF"}},
+    "Q7": {"type": "fet-small", "pins": {"G": "RL1", "D": "KD1", "S": "GNDM"}},
+    "Q8": {"type": "fet-small", "pins": {"G": "RL2", "D": "KD2", "S": "GNDM"}},
+    "D9": {"type": "diode-fast", "pins": {"K": "M12", "A": "KD1"}},
+    "D10": {"type": "diode-fast", "pins": {"K": "M12", "A": "KD2"}},
+    "R42": {"type": "chip-0603", "value": "10 kohm", "ohms": "10 kohm", "tolerance": "1 %", "pins": {"1": "RL1", "2": "GNDM"}},
+    "R43": {"type": "chip-0603", "value": "10 kohm", "ohms": "10 kohm", "tolerance": "1 %", "pins": {"1": "RL2", "2": "GNDM"}},
+    "R44": {"type": "chip-0603", "value": "9.31 kohm", "ohms": "9.31 kohm", "tolerance": "1 %", "pins": {"1": "M33", "2": "VL"}},
+    "R45": {"type": "chip-0603", "value": "9.31 kohm", "ohms": "9.31 kohm", "tolerance": "1 %", "pins": {"1": "M33", "2": "VN"}}
   },
   "paths": [
     {"part": "F1", "a": "1", "b": "2", "fuse": "4 A"},
@@ -1454,6 +1535,8 @@
     {"part": "L2", "a": "1", "b": "2"},
     {"part": "L3", "a": "1", "b": "4"},
     {"part": "L3", "a": "2", "b": "3"},
+    {"part": "K1", "a": "11", "b": "14"},
+    {"part": "K2", "a": "11", "b": "14"},
     {"part": "R22", "a": "1", "b": "2"},
     {"part": "D5", "a": "1", "b": "2"},
     {"part": "D6", "a": "1", "b": "2"}
@@ -1487,7 +1570,11 @@
     },
     {"net": "LF", "min": "-395 V", "max": "395 V", "why": "RV1 holds a surge to 395 V, and the mains peak is 187 V"},
     {"net": "LC", "min": "-395 V", "max": "395 V", "why": "RV1 holds a surge to 395 V, and the mains peak is 187 V"},
-    {"net": "NC", "min": "-2 V", "max": "2 V", "why": "the choke and the coil drop less than 2 V"},
+    {"net": "LG", "min": "-395 V", "max": "395 V", "why": "RV1 holds a surge to 395 V, and the mains peak is 187 V"},
+    {"net": "NC", "min": "-395 V", "max": "395 V", "why": "with K1 closed and K2 open, as in the check for a welded contact, the line comes through the filter to here"},
+    {"net": "KD1", "from": "HRET", "min": "-500 mV", "max": "14 V", "why": "D9 holds it one diode above the 12 V while the coil lets go"},
+    {"net": "KD2", "from": "HRET", "min": "-500 mV", "max": "14 V", "why": "D10 holds it one diode above the 12 V while the coil lets go"},
+    {"net": "NF", "min": "-395 V", "max": "395 V", "why": "with K1 closed and K2 open, as in the check for a welded contact, the line comes through the filter to here"},
     {
       "net": "SA1",
       "min": "-815 V",
@@ -1538,11 +1625,18 @@
       "why": "HRET is the lowest line of the bridge. RV1 holds a surge to 395 V, and the mains peak is 187 V"
     },
     {
+      "net": "LG",
+      "from": "HRET",
+      "min": "-200 V",
+      "max": "395 V",
+      "why": "with the relays closed, HRET is the lowest line of the bridge. With them open, the two dividers hold HRET halfway between the lines. RV1 holds a surge to 395 V"
+    },
+    {
       "net": "N",
       "from": "HRET",
-      "min": "-10 V",
+      "min": "-200 V",
       "max": "395 V",
-      "why": "HRET is the lowest line of the bridge. RV1 holds a surge to 395 V, and the mains peak is 187 V"
+      "why": "with the relays closed, HRET is the lowest line of the bridge. With them open, it is halfway between the lines. RV1 holds a surge to 395 V, and the mains peak is 187 V"
     },
     {
       "net": "LINK",
@@ -1658,7 +1752,7 @@
     "edges": {"J1": "left", "J2": "right"}
   },
   "circuit": {
-    "nets": ["PV", "PGND", "SW1", "SW2", "CL1", "CL2", "SA1", "SA2", "LINK", "HRET", "AC1", "AC2", "BRET", "LC", "NC", "LF", "N", "L", "XM"],
+    "nets": ["PV", "PGND", "SW1", "SW2", "CL1", "CL2", "SA1", "SA2", "LINK", "HRET", "AC1", "AC2", "BRET", "LC", "NC", "LF", "NF", "LG", "N", "L", "XM"],
     "warm": ["8.333333 ms", "K", "design, half a cycle before the figures count"],
     "agree": ["0.5 %", "K", "design, how well the sums of ngspice have to close"],
     "law": ["5 %", "E", "design, how well each part has to keep its own law when its curve is summed again by trapeziums. The fastest ringing is the hardest to sum"],
