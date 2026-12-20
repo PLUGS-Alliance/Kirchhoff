@@ -245,7 +245,7 @@ pub struct Outcome {
     /// The trace, if it was asked for: time, outlet volts, current, frequency as the guard sees it, the current in the
     /// house's coil, the link's volts, the panel's volts, and the contacts that are closed, 1 for the line's and 2 for the
     /// neutral's.
-    pub trace: Vec<[f64; 8]>,
+    pub trace: Vec<[f64; 9]>,
     /// What the control code ordered in each period of the switches, if a trace was asked for.
     pub orders: Vec<Order>,
     /// How the chip did, if the rig ran one, and what it did wrong.
@@ -525,7 +525,8 @@ impl Unit {
             };
             if told[k] != self.blades[k].told {
                 self.blades[k].told = told[k];
-                self.blades[k].moves = time + if told[k] { relay.close * self.build.close[k] } else { relay.open * self.build.open[k] };
+                let again = plan.tolerance.again * self.dice.from(-1.0, 1.0);
+                self.blades[k].moves = time + again + if told[k] { relay.close * self.build.close[k] } else { relay.open * self.build.open[k] };
             }
             if time < self.blades[k].moves {
                 continue;
@@ -991,7 +992,7 @@ pub fn run_with(plan: &Plan, set: &Settings, case: &Case, trace: bool, steps: us
             kept += 1;
             if kept % 10 == 0 {
                 let contacts = if unit.blades[0].closed { 1.0 } else { 0.0 } + if unit.blades[1].closed { 2.0 } else { 0.0 };
-                result.trace.push([time, house.volts, unit.amps, unit.hertz(), house.coil, unit.link, unit.panel, contacts]);
+                result.trace.push([time, house.volts, unit.amps, unit.hertz(), house.coil, unit.link, unit.panel, contacts, match &house.motor { Some(motor) => motor.speed, None => 0.0 }]);
             }
         }
         let mut over = !trace;

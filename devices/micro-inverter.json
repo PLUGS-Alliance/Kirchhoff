@@ -75,6 +75,7 @@
     "direct": ["0.5 %", "E", "ieee-1547, read second-hand: the direct current in the output as a part of the rated current"],
     "direct_smooth": ["5 mA", "E", "typical, a figure of the United Kingdom for smooth direct current"],
     "tracked": ["99 %", "E", "design, the share of the panel's best that the tracker has to take in steady light. No rule sets one"],
+    "crossing": ["1.2 ms", "E", "design, so far from a crossing the mains has 83 V at most, and the rush into the filter stays under half of that at the peak"],
     "apart": ["100 ms", "E", "design, the longest from a trip until the contacts are open. No rule that we read sets one"]
   },
   "stage": {
@@ -148,8 +149,9 @@
     "wait": ["36660 readings", "E", "design, five minutes at the highest frequency that counts as good"],
     "weld_check": ["50 ms", "E", "design, three cycles of the mains with one contact alone closed"],
     "weld_volts": ["60 V", "E", "design, far over what the dividers leak into the link and far under the 149 V of peak at 88 % of the mains"],
-    "relay_close": ["15 ms", "E", "design, after this a relay counts as closed. Its sheet says 10 ms at most"],
-    "relay_open": ["25 ms", "E", "design, after this a relay counts as open. Its sheet says 6 ms with no diode at the coil, and this board has one"],
+    "relay_close": ["5 ms", "E", "design, so long after the most that its sheet states a relay counts as closed, with its bounces over"],
+    "relay_open": ["20 ms", "E", "design, so long after the most that its sheet states a relay counts as open, for the diode at the coil keeps it closed for longer"],
+    "relay_moved": ["2 V", "E", "design, so far from the middle of the two lines the chip's ground stands when one contact alone has closed"],
     "jump_voltage": ["120 %", "E", "design, of the nominal peak, at the mains and at the link. Healthy mains with a capacitor bank ringing stays over it for 26 readings at most"],
     "jump_ticks": ["33 readings", "E", "design, so many in a row stop the inverter. Mains at 137 % stays over it for 44 at least"],
     "ramp": ["300 s", "E", "ieee-1547, cl 4.10.3, read second-hand: from a start to full power"],
@@ -161,7 +163,6 @@
     "track_most": ["36 V", "E", "design, the highest aim"],
     "track_slack": ["3 V", "E", "design, so far under the aim the current begins to fold back within a tick"],
     "track_fold": ["6 V", "E", "design, so much further down it is at an eighth"],
-    "relay_usual": ["8 ms", "E", "design, the middle of the time that a relay takes to close, so that its contacts meet near a crossing of the mains"],
     "hot": ["974 ohm", "E", "typical, the thermistor at 100 degC. From here on the firmware holds the inverter off"],
     "loose": ["1 Mohm", "E", "design, colder than any place here, so the thermistor has come off"]
   },
@@ -193,7 +194,8 @@
     "offset": ["4 steps", "E", "typical"],
     "drop": ["30 %", "E", "typical, a diode over its current and temperature"],
     "middle": ["1 %", "E", "typical, two resistors of 1 % that halve the supply, each off its own way"],
-    "relay": ["60 %", "?", "typical, the least time that a relay takes, as a part of the most that its sheet states"]
+    "relay": ["60 %", "?", "typical, the least time that a relay takes, as a part of the most that its sheet states"],
+    "relay_again": ["400 us", "?", "typical, how much one relay's time differs from one closing to the next. No sheet states it"]
   },
   "house": {
     "motor_stator": ["2.02 ohm", "E", "krause"],

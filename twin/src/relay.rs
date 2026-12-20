@@ -63,6 +63,7 @@ pub fn room(device: &Device, out: &str, size: usize, firmware: &str) -> Result<b
         cases.push(any_start(&plan, &mut dice, [Contact::Good, Contact::Good]));
     }
     let sound = each(&plan, &set, &cases);
+    let mut starts = String::from("line contact closes in ms,neutral contact closes in ms,hertz,ms from a crossing,volts\n");
     let (mut off, mut mean, mut volts, mut met, mut began, mut alone) = (0.0, 0.0, 0.0, 0, 0.0, 0.0);
     for k in 0..sound.len() {
         let one = &sound[k];
@@ -75,6 +76,9 @@ pub fn room(device: &Device, out: &str, size: usize, firmware: &str) -> Result<b
         // The last contact to close makes the circuit.
         if let (Some(last), Some(_)) = (one.closings.last(), one.began) {
             let far = from_crossing(&cases[k], last.0);
+            let build = &cases[k].build;
+            starts.push_str(&format!("{},{},{},{},{}\n", round(first.close * build.close[0] * 1000.0, 2), round(second.close * build.close[1] * 1000.0, 2),
+                round(cases[k].hertz, 2), round(far * 1000.0, 2), round(last.2, 1)));
             mean += far;
             met += 1;
             if far > off { off = far; }
@@ -82,16 +86,12 @@ pub fn room(device: &Device, out: &str, size: usize, firmware: &str) -> Result<b
             if size > volts { volts = size; }
         }
     }
+    save(out, "relay-starts.csv", &starts)?;
     let mean = if met > 0 { mean / met as f64 } else { 0.0 };
     all.push(least(&["device"], "sound inverters that start after the wait", share(&sound, &|one| one.began.is_some() && one.tripped.is_none()), 100.0, "%"));
     let weld = device.si("control.weld_volts", Quantity::Voltage)?;
     all.push(most(&["net:LINK"], "link voltage with one sound contact closed, so that a sound relay isn't called welded", alone, weld, "V"));
-    // A relay takes from its least to its most to close, and the program counts on one time between.
-    let usual = device.si("control.relay_usual", Quantity::Time)?;
-    let slow = if first.close > second.close { first.close } else { second.close };
-    let quick = plan.tolerance.relay * slow;
-    let spread = if slow - usual > usual - quick { slow - usual } else { usual - quick };
-    all.push(most(&both, "how far from a crossing of the mains the contacts meet", off * 1000.0, (spread + 4.0 * plan.tick) * 1000.0, "ms"));
+    all.push(most(&both, "how far from a crossing of the mains the contacts meet", off * 1000.0, device.si("rules.crossing", Quantity::Time)? * 1000.0, "ms"));
 
     // One start, traced: the first that did not go well, or else the first.
     let mut which = 0;

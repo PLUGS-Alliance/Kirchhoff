@@ -5,7 +5,7 @@
 
 use crate::plan::Plan;
 use chip::{Chip, Facts, Tick};
-use control::{Command, Controller, Flaw, Guard, Reading, Relays, Settings, Step};
+use control::{Command, Controller, Guard, Reading, Relays, Settings, Step};
 use device::amount::{read, round, si};
 use device::Device;
 use json::Json;
@@ -121,7 +121,8 @@ pub struct Start {
 impl Start {
     pub fn give(&self, controller: &mut Controller) {
         controller.guard = Guard { tripped: self.tripped, far: 0, near: 0, good: self.good };
-        controller.relays = Relays { step: self.step, left: 0, flaw: Flaw::Nothing };
+        controller.relays = Relays::new();
+        controller.relays.step = self.step;
         controller.risen = self.risen;
         controller.track.aim = self.aim;
         controller.track.base = self.base;

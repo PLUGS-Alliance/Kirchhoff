@@ -111,7 +111,7 @@ pub fn settings(device: &Device, out: &str) -> Result<bool, String> {
     }
     text.push_str("    },\n    contacts: Contacts {\n");
     let c = &set.contacts;
-    for (name, value) in [("check", c.check), ("volts", c.volts), ("close", c.close), ("open", c.open), ("usual", c.usual)] {
+    for (name, value) in [("check", c.check), ("volts", c.volts), ("close", c.close), ("open", c.open), ("usual", c.usual), ("moved", c.moved)] {
         text.push_str(&format!("        {}: {},\n", name, value));
     }
     text.push_str("    },\n    bounds: Bounds {\n");

@@ -21,6 +21,8 @@ pub struct Tolerance {
     pub middle: f64,
     /// The least that a relay takes to close or to let go, as a part of the most that its sheet states.
     pub relay: f64,
+    /// How much the time of one relay differs from one time to the next, in seconds.
+    pub again: f64,
 }
 
 /// A relay at the mains. Times in seconds, and the most that its sheet states.
@@ -440,6 +442,7 @@ pub fn read(device: &Device) -> Result<Plan, String> {
             drop: share("tolerance.drop")?,
             middle: if middle > 0.0 { share("tolerance.middle")? } else { 0.0 },
             relay: share("tolerance.relay")?,
+            again: device.si("tolerance.relay_again", Quantity::Time)?,
         },
         bleed_ohms: bleed(device, &contacts)?,
         motor: motor(device)?,
@@ -506,16 +509,27 @@ pub fn settings(device: &Device, plan: &Plan) -> Result<Settings, String> {
     let ramp = if device.has("control.ramp") { (device.si("control.ramp", Quantity::Time)? * 2.0 * plan.hertz + 0.5) as u32 } else { 0 };
     let fitted = plan.relays.iter().any(|one| one.is_some());
     let ticks = |path: &str| -> Result<u32, String> { Ok((device.si(path, Quantity::Time)? / plan.tick + 0.5) as u32) };
+    // The part's own figures, and some time more.
+    let (mut slowest, mut stays) = (0.0, 0.0);
+    for one in &plan.relays {
+        if let Some(relay) = one {
+            if relay.close > slowest { slowest = relay.close; }
+            if relay.open > stays { stays = relay.open; }
+        }
+    }
+    let after = |path: &str, most: f64| -> Result<u32, String> { Ok(((device.si(path, Quantity::Time)? + most) / plan.tick + 0.5) as u32) };
     let contacts = if fitted {
         Contacts {
             check: ticks("control.weld_check")?,
             volts: (device.si("control.weld_volts", Quantity::Voltage)? / plan.link_step) as u32,
-            close: ticks("control.relay_close")?,
-            open: ticks("control.relay_open")?,
-            usual: nanoseconds("control.relay_usual")?,
+            close: after("control.relay_close", slowest)?,
+            open: after("control.relay_open", stays)?,
+            // The middle of what such a relay can take.
+            usual: (slowest * 0.5 * (1.0 + plan.tolerance.relay) * 1.0e9) as u32,
+            moved: (2.0 * device.si("control.relay_moved", Quantity::Voltage)? / plan.line_step) as u32,
         }
     } else {
-        Contacts { check: 0, volts: 0, close: 0, open: 0, usual: 0 }
+        Contacts { check: 0, volts: 0, close: 0, open: 0, usual: 0, moved: 0 }
     };
     Ok(Settings {
         contacts,

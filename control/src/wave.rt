@@ -110,6 +110,8 @@ pub struct Controller {
     before: i32,
     passed: u32,
     apart: i32,
+    /// What the two pins read together while the ground floats, in 256ths of a step.
+    middle: i32,
     /// The same of the half-cycle before, for the tracker: the panel's voltage as far as current was asked for, that current,
     /// and the power sent.
     was_leaned: u64,
@@ -237,6 +239,7 @@ impl Controller {
             sum: 0,
             before: 0,
             apart: 0,
+            middle: 4096 * 256,
             flowed: 0,
             asked: 0,
             ticks: 0,
@@ -259,6 +262,13 @@ impl Controller {
         let apart = (read.line & 4095) as i32 - (read.neutral & 4095) as i32;
         self.sum = self.sum.saturating_add(apart);
         let volts = apart.saturating_sub(self.apart / 256);
+        // Both readings together stand still while the ground floats halfway between the lines. With a contact closed it doesn't,
+        // and that tells when one closes.
+        let both = ((read.line & 4095) as i32 + (read.neutral & 4095) as i32) * 256;
+        let moved = both.saturating_sub(self.middle).unsigned_abs() / 256;
+        if self.guard.tripped {
+            self.middle = self.middle.saturating_add(both.saturating_sub(self.middle) / 256);
+        }
         let size = volts.unsigned_abs();
         self.since = self.since.saturating_add(set.tick);
         // A crossing counts once two ticks in a row stand on the new side, so that a short notch in the voltage isn't one.
@@ -295,7 +305,7 @@ impl Controller {
             self.relays.rest();
             return off(self.positive);
         }
-        let orders = self.relays.take(&set.contacts, link, self.since, self.half);
+        let orders = self.relays.take(&set.contacts, link, moved, self.since, self.half, set.tick);
         if !orders.run {
             self.peak = 0;
             self.risen = 0;

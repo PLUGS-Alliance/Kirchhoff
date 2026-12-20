@@ -3,7 +3,8 @@
 
 use crate::findings::{least, most, not_run, report, Finding};
 use crate::plan::{self, Plan};
-use crate::rig::{any_build, plain, Begins, Case, Contact, Dice, Event, Outcome};
+use crate::trip::save;
+use crate::rig::{any_build, plain, run, Begins, Case, Contact, Dice, Event, Outcome};
 use crate::verdict::{each, healthy, island, run_all, Kind, Trial};
 use control::Settings;
 use device::amount::round;
@@ -271,14 +272,30 @@ pub fn house(device: &Device, out: &str, size: usize, firmware: &str) -> Result<
             let seed = (dice.next() * 1.0e15) as u64;
             trials.push(island(&plan, &set, &mut dice, seed, kind));
         }
-        let (mut worst, mut mean, mut over, mut missed) = (0.0, 0.0, 0, 0);
-        for one in run_all(&plan, &set, &trials) {
+        let (mut worst, mut mean, mut over, mut missed, mut which) = (0.0, 0.0, 0, 0, 0);
+        let found = run_all(&plan, &set, &trials);
+        for k in 0..found.len() {
+            let one = &found[k];
             let took = one.took.unwrap_or(9.0);
+            if took > worst {
+                which = k;
+            }
             worst = larger(worst, took);
             mean += took / size as f64;
             if took > 0.1 { over += 1; }
             if one.wrong() { missed += 1; }
         }
+        // The longest one, traced for a picture.
+        let case = &trials[which].case;
+        let mut text = String::from("milliseconds after the mains went,volts,amperes,hertz of the control,motor's turns a minute\n");
+        let traced = run(&plan, &set, case, true);
+        for k in 0..traced.trace.len() {
+            let row = &traced.trace[k];
+            if k % 8 == 0 && row[0] > case.event.at() - 0.05 {
+                text.push_str(&format!("{},{},{},{},{}\n", round((row[0] - case.event.at()) * 1000.0, 2), round(row[1], 1), round(row[2], 3), round(row[3], 3), round(row[8] * 60.0 / 6.283185307179586, 1)));
+            }
+        }
+        save(out, &format!("house-{}.csv", name.replace(" ", "-")), &text)?;
         all.push(most(&["net:LG"], &format!("longest island with {}", name), worst * 1000.0, limit * 1000.0, "ms"));
         parts.push(format!("{} ms with {}", round(worst * 1000.0, 1), name));
         rows.push(format!("      {{\"with\": \"{}\", \"islands\": {}, \"longest_ms\": {}, \"mean_ms\": {}, \"over_100_ms\": {}, \"over_the_limit\": {}}}", name, size, round(worst * 1000.0, 1), round(mean * 1000.0, 1), over, missed));
