@@ -236,6 +236,9 @@ pub struct Outcome {
     pub peak: f64,
     pub link_peak: f64,
     pub last_volts: f64,
+    /// When the outlet first and last stood over the voltage at which the power has to end at once.
+    pub first_high: Option<f64>,
+    pub last_high: f64,
     /// What the panel gave over the same cycles, and the most that it could have given within the inverter's rating, in watts.
     pub taken: f64,
     pub possible: f64,
@@ -845,7 +848,7 @@ pub fn run_with(plan: &Plan, set: &Settings, case: &Case, trace: bool, steps: us
     let mut time = 0.0;
     let mut result = Outcome {
         tripped: None, last_power: 0.0, began: None, opened: None, closings: Vec::new(), flaw: Flaw::Nothing, link_alone: 0.0,
-        distortion: 0.0, sent: 0.0, power_factor: 0.0, direct: 0.0, peak: 0.0, link_peak: 0.0, last_volts: 0.0, taken: 0.0,
+        distortion: 0.0, sent: 0.0, power_factor: 0.0, direct: 0.0, peak: 0.0, link_peak: 0.0, last_volts: 0.0, first_high: None, last_high: 0.0, taken: 0.0,
         possible: 0.0, panel_low: plan.panel_open, powers: Vec::new(), trace: Vec::new(), orders: Vec::new(), chip: UNSEEN, notes: Vec::new(),
     };
     // The current over the last whole cycles before the event, for its harmonics.
@@ -982,6 +985,12 @@ pub fn run_with(plan: &Plan, set: &Settings, case: &Case, trace: bool, steps: us
                 }
                 if size > TOUCH {
                     result.last_volts = time;
+                }
+                if size > plan.rules.jump * plan.volts * std::f64::consts::SQRT_2 {
+                    result.last_high = time;
+                    if result.first_high.is_none() {
+                        result.first_high = Some(time);
+                    }
                 }
                 for (unit, _, _) in &units {
                     if unit.link > result.link_peak {

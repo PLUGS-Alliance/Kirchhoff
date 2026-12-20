@@ -41,15 +41,18 @@ PASS: both contacts are open 4.9 ms after a trip at the latest, they meet 0.8 ms
   holds time from the end of the power until both contacts are open: 4.92 ms (at most 100) on part:K1 part:K2
 == jump
 PASS: the power ends 9.2 ms after a jump to 137 % at the latest, and 36.6 ms after the plug is pulled
-  holds time from a jump of the mains to 137 % or more until the power ends: 9.17 ms (at most 17) on net:LG
-  holds healthy mains that cut the inverter off: 0.1 % (at most 0.5) on net:LG
-  holds power two seconds after a small rise of the mains' voltage, as a part of what it was: 98.12 % (at least 95) on net:LF
-  holds time from pulling the plug until the blades have under 34 V for good, with sound relays: 42.19 ms (at most 100) on net:L net:N
-  holds time from pulling the plug until the blades have under 34 V for good, with the line's contact welded: 42.55 ms (at most 100) on net:L net:N
-  holds time from pulling the plug until the blades have under 34 V for good, with the neutral's contact welded: 42.67 ms (at most 100) on net:L net:N
-  holds highest voltage at the outlet after the plug is pulled: 333.05 V (at most 395) on net:LG
-  holds time from a contact falling open under power until the power stage stops: 6.46 ms (at most 17) on part:K1 net:LINK
-  holds highest voltage on the link when a contact falls open or the plug is pulled: 337.5 V (at most 395) on net:LINK
+  holds time from a jump of the mains to 137 % or more until the power ends: 9.21 ms (at most 17) on net:LG
+  holds healthy mains that cut the inverter off: 0 % (at most 0.5) on net:LG
+  holds power two seconds after a small rise of the mains' voltage, as a part of what it was: 98.05 % (at least 95) on net:LF
+  holds time from pulling the plug until the blades have under 34 V for good, with sound relays: 41.95 ms (at most 100) on net:L net:N
+  holds time from pulling the plug until the blades have under 34 V for good, with the line's contact welded: 42.2 ms (at most 100) on net:L net:N
+  holds time from pulling the plug until the blades have under 34 V for good, with the neutral's contact welded: 42.6 ms (at most 100) on net:L net:N
+  holds highest voltage at the outlet after the plug is pulled: 333.1 V (at most 395) on net:LG
+  holds time from 137 % at the outlet until the power ends, when the mains go and little load stays: 6.21 ms (at most 17) on net:LG
+  holds highest voltage at the outlet when the mains go and little load stays: 333.74 V (at most 395) on net:LG
+  holds highest voltage on the link when the mains go and little load stays: 336.59 V (at most 395) on net:LINK
+  holds time from a contact falling open under power until the power stage stops: 6.4 ms (at most 17) on part:K1 net:LINK
+  holds highest voltage on the link when a contact falls open or the plug is pulled: 337.82 V (at most 395) on net:LINK
 == sun
 PASS: the tracker takes 100.1 % of the panel's best on the mean of five lights, and after a start the power rises by 2.6 % a second at most
   holds share taken at 100 % light, of the panel's best or of the rated power if that is less: 101.85 % (at least 99) on net:PV

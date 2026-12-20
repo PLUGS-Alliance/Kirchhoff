@@ -5,7 +5,7 @@ use crate::findings::{least, most, not_run, report, Finding};
 use crate::plan::{self, Plan};
 use crate::trip::{opens, save};
 use crate::rig::{any_build, plain, run, Begins, Case, Contact, Dice, Event, Outcome};
-use crate::verdict::{each, healthy, island, run_all, Kind, Trial};
+use crate::verdict::{any_island, each, healthy, island, run_all, Kind, Trial};
 use control::Settings;
 use device::amount::round;
 use device::Device;
@@ -151,6 +151,46 @@ pub fn jump(device: &Device, out: &str, size: usize, firmware: &str) -> Result<b
         all.push(most(&["net:LG"], "highest voltage at the outlet after the plug is pulled", highest, surge.clamp, "V"));
     }
     figures.push(format!("    \"unplugged\": [\n{}\n    ]", rows.join(",\n")));
+
+    // The mains go and only a little load stays. The trip room draws loads near the inverter's power, for those live longest.
+    // With less, the current has nowhere to go, and the voltage rises for everything in the house.
+    let mut other = Dice::new(23);
+    let (mut rows, mut summit, mut slow, mut charged) = (Vec::new(), 0.0, 0.0, 0.0);
+    for (low, high) in [(0.02, 0.1), (0.1, 0.3), (0.3, 0.6), (0.6, 0.85)] {
+        let mut cases = Vec::new();
+        for _ in 0..size * 5 {
+            let seed = (other.next() * 1.0e15) as u64;
+            let mut case = any_island(&plan, &set, &mut other, seed).case;
+            case.real = other.from(low, high);
+            cases.push(case);
+        }
+        let found = each(&plan, &set, &cases);
+        let (mut peak, mut long, mut stored, mut lives, mut feeds, mut count) = (0.0, 0.0, 0.0, 0.0, 0.0, 0);
+        for k in 0..found.len() {
+            let (one, from) = (&found[k], opens(&cases[k]));
+            peak = larger(peak, one.peak);
+            stored = larger(stored, one.link_peak);
+            lives = larger(lives, match one.tripped { Some(at) => larger(one.last_power, at) - from, None => 9.0 });
+            if let Some(first) = one.first_high {
+                count += 1;
+                long = larger(long, one.last_high - first);
+                feeds = larger(feeds, if one.tripped.is_some() { one.last_power - first } else { 9.0 });
+            }
+        }
+        summit = larger(summit, peak);
+        slow = larger(slow, feeds);
+        charged = larger(charged, stored);
+        rows.push(format!("      {{\"load_over_power\": [{}, {}], \"runs\": {}, \"most_volts_at_the_outlet\": {}, \"runs_over_137_percent\": {}, \"ms_from_137_percent_to_the_last_power\": {}, \"ms_from_the_first_to_the_last_moment_over_it\": {}, \"most_volts_on_the_link\": {}, \"lives_ms\": {}}}",
+            low, high, cases.len(), round(peak, 0), count, round(feeds * 1000.0, 2), round(long * 1000.0, 2), round(stored, 0), round(lives * 1000.0, 1)));
+    }
+    all.push(most(&["net:LG"], "time from 137 % at the outlet until the power ends, when the mains go and little load stays", slow * 1000.0, within * 1000.0, "ms"));
+    if let Some(surge) = &plan.surge {
+        all.push(most(&["net:LG"], "highest voltage at the outlet when the mains go and little load stays", summit, surge.clamp, "V"));
+    }
+    if let Some(surge) = &plan.link_surge {
+        all.push(most(&["net:LINK"], "highest voltage on the link when the mains go and little load stays", charged, surge.clamp, "V"));
+    }
+    figures.push(format!("    \"little_load\": [\n{}\n    ]", rows.join(",\n")));
 
     // A contact that falls open by itself: the house's mains stays healthy, and only the link tells.
     if plan.relays[0].is_some() {

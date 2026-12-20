@@ -76,6 +76,8 @@ pub struct Rules {
     pub reactive: f64,
     pub distortion: f64,
     pub nuisance: f64,
+    /// Over this part of the nominal peak, the power has to end at once.
+    pub jump: f64,
 }
 
 pub struct Plan {
@@ -400,6 +402,7 @@ pub fn read(device: &Device) -> Result<Plan, String> {
             reactive: share("rules.reactive_sweep")?,
             distortion: share("rules.distortion")?,
             nuisance: share("rules.nuisance")?,
+            jump: if device.has("rules.jump_voltage") { share("rules.jump_voltage")? } else { 1.37 },
         },
         switching: hertz("stage.switching")?,
         phases: count("stage.phases")?,

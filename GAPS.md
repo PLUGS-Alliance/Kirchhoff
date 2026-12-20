@@ -31,6 +31,7 @@ shows the gap, and the design still has it. **Scoped** means that we know what t
 | 18 | Two inverters in one house | Each one pushes the frequency, and they could hold each other up | Not tried | 64 ms at the longest | closed |
 | 19 | **A motor in the house** | Its rotor turns on and holds the frequency. The program looks for an island by pushing the frequency | An island of 1.5 s, and 56 % of them over 0.16 s | About 2 % of them over 0.16 s, and up to 0.75 s at the worst that a search found | **measured, and open**. Standard tests for islands have no motor |
 | 20 | The varistor at the link in the heat | It stands at about 90 degC. The common coat is for 85 | Nothing looked at it, for the file had no limit for a varistor | The same part with the phenolic coat, for 125. We allow 105 | closed |
+| 21 | The mains go and little load stays | The trip room drew loads near the inverter's power, for those live longest. With less, the current has nowhere to go, and the voltage rises for everything in the house | 1,121 V at the outlet in an audit's run of the old design, whose model had no varistor. No room judged it | 334 V at the worst of 8,000, and the power ends 6.2 ms after 137 %, where 17 is allowed. The room `jump` judges it | closed for the inverter, see open gap 16 |
 
 ## Open
 
@@ -51,6 +52,7 @@ shows the gap, and the design still has it. **Scoped** means that we know what t
 | 13 | The chip's program in an independent emulator | The same session wrote the program and the model of the chip | Renode, which has its own model of this chip. It needs a download, and nobody has said yes to that |
 | 14 | The chip has little time left | The longest pass of the control takes 34 of the 35 us that we allow, and 50 is the end. What we add next may not fit | Move the tracker out of the fast loop |
 | 15 | Standards tests | H17 and H18 need an accredited laboratory | Later, and the rooms can say which tests are the risk |
+| 16 | What the house sees in such an outage | The outlet can stand over 137 % of its peak for up to 21 ms, and reach 334 V where 170 is normal. Lamps and chargers on the same circuit see it | The class draft needs a limit for this, as it has none. Then a lower varistor, or a faster way to empty the filter |
 
 ## Why gaps get in
 
