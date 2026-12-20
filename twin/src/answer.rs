@@ -12,15 +12,15 @@ use std::f64::consts::PI;
 use units::Quantity;
 
 /// ngspice's binary file: a list of names, and then each moment as a row of numbers.
-struct Answer {
+pub struct Answer {
     names: Vec<String>,
     bytes: Vec<u8>,
     start: usize,
-    rows: usize,
+    pub rows: usize,
 }
 
 impl Answer {
-    fn open(path: &str) -> Result<Answer, String> {
+    pub fn open(path: &str) -> Result<Answer, String> {
         let bytes = match std::fs::read(path) {
             Ok(bytes) => bytes,
             Err(_) => return Err(format!("there is no {}", path)),
@@ -61,7 +61,7 @@ impl Answer {
         Ok(Answer { names, bytes, start: at, rows })
     }
 
-    fn column(&self, name: &str) -> Result<usize, String> {
+    pub fn column(&self, name: &str) -> Result<usize, String> {
         let mut k = 0;
         while k < self.names.len() {
             if self.names[k].as_str() == name {
@@ -72,7 +72,7 @@ impl Answer {
         Err(format!("ngspice gave no {}", name))
     }
 
-    fn value(&self, row: usize, column: usize) -> f64 {
+    pub fn value(&self, row: usize, column: usize) -> f64 {
         let at = self.start + (row * self.names.len() + column) * 8;
         let mut bits: u64 = 0;
         let mut k = 8;

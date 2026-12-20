@@ -33,7 +33,10 @@
     "microchip": "Microchip, MCP1703A data sheet DS20005122B, https://ww1.microchip.com/downloads/en/DeviceDoc/20005122B.pdf",
     "murata": "Murata, NCU18 data sheet, https://mouser.com/pdfDocs/ncu18.pdf",
     "lite-on": "Lite-On, LTST-C190KGKT listing, https://www.digikey.com/en/products/detail/liteon/LTST-C190KGKT/386815",
-    "kicad-lands": "the KiCad footprint library, https://gitlab.com/kicad/libraries/kicad-footprints"
+    "kicad-lands": "the KiCad footprint library, https://gitlab.com/kicad/libraries/kicad-footprints",
+    "wacker": "Wacker, Encapsulants and gap fillers, 7456-EN, https://www.wacker.com/h/en-lk/medias/7456-EN.pdf",
+    "a6063": "Alliance, Aluminium 6063-T5, https://www.allianceorg.com/pdfs/alumext/6063t5.pdf",
+    "toolbox": "Engineering ToolBox, Emissivity coefficients, https://www.engineeringtoolbox.com/amp/emissivity-coefficients-d_447.html"
   },
   "rating": {
     "power": ["250 W", "K", "design"],
@@ -500,6 +503,7 @@
       "ground": "K",
       "pins": [{"pin": "1", "name": "K", "role": "passive"}, {"pin": "2", "name": "A", "role": "passive", "min": "-1000 V"}],
       "heat": {
+        "slope": ["2000 ppm", "E", "wolfspeed, p. 2, from 1.65 V at 100 degC to 1.9 V at 175 degC, at 2 A"],
         "inside": ["2.5 K/W", "K", "wolfspeed, p. 2"],
         "ceiling": ["150 degC", "K", "design, 25 degrees below its limit of 175"],
         "mass": ["330 mg", "?", "typical"]
@@ -1642,5 +1646,53 @@
     "track": ["200 um", "E", "typical, for copper of 70 um"],
     "gap": ["200 um", "E", "typical, for copper of 70 um"],
     "between": ["250 um", "E", "typical, between two plated holes"]
+  },
+  "box": {
+    "cell": ["1.25 mm", "K", "design, the side of one cell of the grid. With 2.5 mm the parts come out up to 5 K too cool"],
+    "side": ["4 mm", "K", "design, from the edge of the board to the wall"],
+    "below": ["3 mm", "K", "design, from the back of the board to the floor"],
+    "above": ["2 mm", "K", "design, from the tallest part to the lid"],
+    "under": ["200 um", "?", "typical, between the board and a part that stands on it"],
+    "wall": ["3 mm", "K", "design"],
+    "board": ["1 mm", "K", "design, the heat room chose it over 1.6 mm: the output diodes were too warm"],
+    "copper": ["70 um", "K", "design"],
+    "plating": ["25 um", "E", "typical, the copper in a plated hole"],
+    "metal": ["209 W/(m K)", "K", "a6063"],
+    "emissivity": ["77 %", "E", "toolbox, anodised aluminium"],
+    "potting": ["0.6 W/(m K)", "K", "wacker, RT 607"],
+    "glass_along": ["0.8 W/(m K)", "?", "typical, FR-4 along its glass"],
+    "glass_through": ["0.3 W/(m K)", "?", "typical, FR-4 through its glass"],
+    "copper_conducts": ["390 W/(m K)", "K", "typical"],
+    "solder": ["50 W/(m K)", "E", "typical"],
+    "solder_thick": ["100 um", "E", "typical"],
+    "lead_thick": ["200 um", "E", "typical"],
+    "lead_long": ["1.5 mm", "E", "typical"],
+    "pin_long": ["5 mm", "E", "typical"],
+    "lid": "open",
+    "air": ["50 degC", "K", "design, still air in the shade of the panel"],
+    "more": ["10 %", "K", "design, on top of what the circuit room finds"],
+    "warm": ["100 degC", "K", "design, what the resistances in the circuit room hold for"],
+    "slope": ["8000 ppm", "E", "typical, what a 600 V switch gains in resistance for each kelvin above that. A type with a figure of its own has it in its heat"],
+    "board_most": ["130 degC", "E", "typical, the glass point of common FR-4"],
+    "blocks": {
+      "parts": ["Q1", "Q2", "D3", "D4", "D1", "D2", "Q3", "Q4", "Q5", "Q6", "U2", "U7", "U1", "U4", "U5"],
+      "gap": ["1 mm", "K", "design, from the back of the board to the block"],
+      "conducts": ["3 W/(m K)", "E", "typical, a soft pad between the board and the block"],
+      "around": ["8 mm", "K", "design, how far a block goes beyond its part"],
+      "clear": ["2.5 mm", "K", "design, from a block to a pin that comes through the board"],
+      "grow": ["8 mm", "K", "design, how far the copper of a tab may grow to spread its heat"],
+      "swinging": ["SW1", "SW2"],
+      "grow_swinging": ["3 mm", "K", "design, the same for the nets in that list, whose voltage swings, so that they radiate"],
+      "pitch": ["1.2 mm", "E", "typical, between the plated holes under a tab"]
+    },
+    "losses": {
+      "U1": ["240 mW", "E", "design, two gates of 65 nC at 12 V and 100 kHz, and 80 mW of its own"],
+      "U2": ["420 mW", "E", "design, 16 mA across 26 V"],
+      "U3": ["300 mW", "E", "typical, a 3 W module that gives 600 mW"],
+      "U4": ["100 mW", "E", "ti-ucc, its own current"],
+      "U5": ["100 mW", "E", "ti-ucc, its own current"],
+      "U6": ["100 mW", "E", "typical, 30 mA at 3.3 V"],
+      "U7": ["350 mW", "E", "design, 40 mA across 8.7 V"]
+    }
   }
 }

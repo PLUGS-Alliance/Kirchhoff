@@ -3,6 +3,7 @@
 use crate::draw::{number, schematic, Drawn};
 use board::{limits, width_for, Kind};
 use device::Device;
+use units::Quantity;
 use drawing::api;
 use drawing::design::Design;
 use drawing::units::millimetres;
@@ -354,6 +355,175 @@ pub fn search(device: &Device, seeds: &Vec<u64>, moves: usize, tries: usize, eno
     }
 }
 
+/// Adds a piece of copper if the proved crate finds it far enough from everything else.
+fn fits(drawn: &mut Drawn, tool: &str, args: Json) -> bool {
+    let mut trial = drawn.design.clone();
+    if api::apply(&mut trial, tool, &args).is_err() {
+        return false;
+    }
+    let Some(design) = &trial else {
+        return false;
+    };
+    api::admitted(design).is_ok() && drawn.edit(tool, args).is_ok()
+}
+
+/// Spreads the heat of the parts that stand on a block of the box: copper grows from each tab on both faces as far as it
+/// may, and plated holes go through the tab where the rules allow them. Each piece is an edit like any other, so one that
+/// comes too close to something is refused, and then it is left out.
+pub fn cool(device: &Device, drawn: &mut Drawn) -> Result<(usize, usize), String> {
+    let long = |name: &str| device.get(&format!("box.blocks.{}", name), Quantity::Length);
+    let (grow, swinging, pitch) = (long("grow")?, long("grow_swinging")?, long("pitch")?);
+    let known = nets(drawn.design()?)?;
+    let quiet = routing(device, drawn.design()?, &known, 1)?.quiet;
+    let mut tabs = Vec::new();
+    for name in device.list("box.blocks.parts")? {
+        let Json::Text(name) = name else {
+            return Err(String::from("box.blocks.parts holds something that is no name"));
+        };
+        let design = drawn.design()?;
+        for part in &design.parts {
+            let (true, Some(place), Some(footprint)) = (part.name == *name, &part.place, part.footprint) else {
+                continue;
+            };
+            // Its tab is its largest pad, if that is large.
+            let mut best: Option<(drawing::design::Placed, usize)> = None;
+            let kind = &design.devices[part.device];
+            for pad in &design.footprints[footprint].pads {
+                let mut k = 0;
+                while k < kind.pins.len() && kind.pins[k].number != pad.pin {
+                    k += 1;
+                }
+                let at = drawing::design::placed(pad, place);
+                let larger = match &best {
+                    Some((old, _)) => at.w * at.h > old.w * old.h,
+                    None => at.w * at.h > 3_000_000_000_000,
+                };
+                if let (true, Some(net)) = (larger, part.nets[k]) {
+                    best = Some((at, net));
+                }
+            }
+            if let Some(best) = best {
+                tabs.push(best);
+            }
+        }
+    }
+    let (mut holes, mut plates) = (0, 0);
+    for (at, net) in tabs {
+        let name = drawn.design()?.nets[net].name.clone();
+        let place = |value: i64| number(millimetres(value));
+        let (x0, x1, y0, y1) = (at.x - at.w / 2, at.x + at.w / 2, at.y - at.h / 2, at.y + at.h / 2);
+        let mut through = 0;
+        if known.widths[net] == 0 {
+            let (nx, ny) = ((at.w - 1_000_000) / pitch + 1, (at.h - 1_000_000) / pitch + 1);
+            for j in 0..ny {
+                for i in 0..nx {
+                    let (x, y) = (at.x + (2 * i - nx + 1) * pitch / 2, at.y + (2 * j - ny + 1) * pitch / 2);
+                    let hole = object(vec![("net", text(&name)), ("x", place(x)), ("y", place(y)), ("size", place(VIA)), ("drill", place(DRILL))]);
+                    if fits(drawn, "add_via", hole) {
+                        through += 1;
+                    }
+                }
+            }
+        }
+        holes += through;
+        let mut most = grow;
+        for swings in device.list("box.blocks.swinging")? {
+            if let Json::Text(swings) = swings {
+                most = if *swings == name { swinging } else { most };
+            }
+        }
+        for back in [false, true] {
+            if back && through == 0 {
+                continue;
+            }
+            let plate = |x0: i64, y0: i64, x1: i64, y1: i64| object(vec![
+                ("net", text(&name)), ("x0", place(x0)), ("y0", place(y0)), ("x1", place(x1)), ("y1", place(y1)),
+                ("side", text(if back { "back" } else { "front" })),
+            ]);
+            let free = |drawn: &Drawn, at: [i64; 4]| -> bool {
+                for area in &quiet {
+                    if !back && at[0] < area.x1 && area.x0 < at[2] && at[1] < area.y1 && area.y0 < at[3] {
+                        return false;
+                    }
+                }
+                let mut trial = drawn.design.clone();
+                if api::apply(&mut trial, "add_plate", &plate(at[0], at[1], at[2], at[3])).is_err() {
+                    return false;
+                }
+                match &trial {
+                    Some(design) => api::admitted(design).is_ok(),
+                    None => false,
+                }
+            };
+            let whole = [x0, y0, x1, y1];
+            if back && !free(drawn, whole) {
+                continue;
+            }
+            // From the whole tab first, and then from each half of it, so that the copper can go round a corner.
+            let (mx, my) = ((x0 + x1) / 2, (y0 + y1) / 2);
+            let starts = [whole, [x0, y0, mx, y1], [mx, y0, x1, y1], [x0, y0, x1, my], [x0, my, x1, y1]];
+            let mut laid: Vec<[i64; 4]> = Vec::new();
+            for start in starts {
+                let wide = known.widths[net] as i64;
+                if start != whole && (start[2] - start[0] < wide || start[3] - start[1] < wide) {
+                    continue;
+                }
+                let mut area = start;
+                // Each side moves out by half a millimetre at a time, in turn, until something is in the way.
+                let mut open = [true, true, true, true];
+                let step = 500_000;
+                let mut gone = 0;
+                while gone < most {
+                    gone += step;
+                    for side in 0..4 {
+                        if open[side] {
+                            let mut next = area;
+                            next[side] += if side < 2 { -step } else { step };
+                            open[side] = free(drawn, next);
+                            if open[side] {
+                                area = next;
+                            }
+                        }
+                    }
+                }
+                let mut new = back || area != start;
+                for old in &laid {
+                    new = new && !(old[0] <= area[0] && old[1] <= area[1] && area[2] <= old[2] && area[3] <= old[3]);
+                }
+                if new {
+                    laid.push(area);
+                    let _ = drawn.edit("add_plate", plate(area[0], area[1], area[2], area[3]))?;
+                    plates += 1;
+                }
+            }
+        }
+    }
+    Ok((holes, plates))
+}
+
+/// Cools the board that is there already.
+pub fn cooled(device: &Device, out: &str) -> Result<bool, String> {
+    let mut drawn = crate::factory::replay(out)?;
+    finish(device, out, &mut drawn)
+}
+
+fn finish(device: &Device, out: &str, drawn: &mut Drawn) -> Result<bool, String> {
+    let (holes, plates) = cool(device, drawn)?;
+    println!("  for the heat: {} plated holes under tabs, and {} plates of copper round them", holes, plates);
+    super::trip::save(out, "board.jsonl", &drawn.log)?;
+    super::trip::save(out, "board.svg", &drawing::view::draw(drawn.design()?, ""))?;
+    match judge(drawn.design()?) {
+        None => {
+            println!("board: PASS. Every distance, joint and width holds");
+            Ok(true)
+        }
+        Some(fault) => {
+            println!("board: FAIL. {}", fault);
+            Ok(false)
+        }
+    }
+}
+
 /// What the proved crate has against a board, or `None` if it releases it.
 pub fn judge(design: &Design) -> Option<String> {
     let judged = match api::admitted(design) {
@@ -397,17 +567,12 @@ pub fn span(first: u64, last: u64) -> Vec<u64> {
 
 /// The room.
 pub fn room(device: &Device, out: &str, seeds: &Vec<u64>) -> Result<bool, String> {
-    let (drawn, fault) = search(device, seeds, 1_500_000, 4000, 3)?;
-    super::trip::save(out, "board.jsonl", &drawn.log)?;
-    super::trip::save(out, "board.svg", &drawing::view::draw(drawn.design()?, ""))?;
-    match fault {
-        None => {
-            println!("board: PASS. Every distance, joint and width holds");
-            Ok(true)
-        }
-        Some(fault) => {
-            println!("board: FAIL. {}", fault);
-            Ok(false)
-        }
+    let (mut drawn, fault) = search(device, seeds, 1_500_000, 4000, 3)?;
+    super::trip::save(out, "board-routed.jsonl", &drawn.log)?;
+    if let Some(fault) = fault {
+        super::trip::save(out, "board.svg", &drawing::view::draw(drawn.design()?, ""))?;
+        println!("board: FAIL. {}", fault);
+        return Ok(false);
     }
+    finish(device, out, &mut drawn)
 }
