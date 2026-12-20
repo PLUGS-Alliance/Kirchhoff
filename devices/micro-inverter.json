@@ -463,17 +463,17 @@
       ]
     },
     "relay-rt": {
-      "source": "te-rt, its drawing, with the pins in their usual 5 mm grid",
+      "source": "te-rt, its drawing, with the pins in their usual 5 mm grid, and pads that leave 3.1 mm between the contacts",
       "mark": "E",
       "body": ["-14.5 mm", "-6.35 mm", "14.5 mm", "6.35 mm"],
       "height": "15.7 mm",
       "pads": [
         ["A1", "-12.5 mm", "3.75 mm", "2.2 mm", "2.2 mm", "1.3 mm"],
         ["A2", "-12.5 mm", "-3.75 mm", "2.2 mm", "2.2 mm", "1.3 mm"],
-        ["11", "7.5 mm", "3.75 mm", "2.4 mm", "2.4 mm", "1.3 mm"],
-        ["11", "7.5 mm", "-3.75 mm", "2.4 mm", "2.4 mm", "1.3 mm"],
-        ["14", "12.5 mm", "3.75 mm", "2.4 mm", "2.4 mm", "1.3 mm"],
-        ["14", "12.5 mm", "-3.75 mm", "2.4 mm", "2.4 mm", "1.3 mm"]
+        ["11", "7.5 mm", "3.75 mm", "1.9 mm", "3 mm", "1.3 mm"],
+        ["11", "7.5 mm", "-3.75 mm", "1.9 mm", "3 mm", "1.3 mm"],
+        ["14", "12.5 mm", "3.75 mm", "1.9 mm", "3 mm", "1.3 mm"],
+        ["14", "12.5 mm", "-3.75 mm", "1.9 mm", "3 mm", "1.3 mm"]
       ]
     },
     "SOT-23": {
@@ -907,7 +907,7 @@
         "core": ["3 kohm", "?", "typical, across the primary"],
         "winding": ["60 pF", "?", "typical, across the secondary"],
         "area": ["127.5 mm2", "K", "tdk-pq, its smallest section"],
-        "most_flux": ["410 mT", "?", "typical, N97 at 100 degC"],
+        "most_flux": ["390 mT", "K", "tdk-pq, N97 at 100 degC"],
         "core_loss": ["5.8 W", "K", "tdk-pq, at most, for a set at 200 mT, 100 kHz and 100 degC"],
         "steep": ["250 %", "E", "typical, how the loss grows with the flux"]
       }
@@ -943,7 +943,7 @@
         "core": ["3 kohm", "?", "typical, across the primary"],
         "winding": ["60 pF", "?", "typical, across the secondary"],
         "area": ["127.5 mm2", "K", "tdk-pq, its smallest section"],
-        "most_flux": ["410 mT", "?", "typical, N97 at 100 degC"],
+        "most_flux": ["390 mT", "K", "tdk-pq, N97 at 100 degC"],
         "core_loss": ["5.8 W", "K", "tdk-pq, at most, for a set at 200 mT, 100 kHz and 100 degC"],
         "steep": ["250 %", "E", "typical, how the loss grows with the flux"]
       }
@@ -1152,9 +1152,9 @@
       "model": {"series": ["100 mohm", "?", "typical"], "most_volts": ["4000 V", "E", "typical, what a Y1 capacitor is tested with for a minute"]}
     },
     "relay": {
-      "part": "RTD14012F, 16 A, 12 V coil",
-      "maker": "TE Connectivity",
-      "source": "te-rt",
+      "part": "G2RL-1A-E-CV, 16 A, 12 V coil",
+      "maker": "Omron",
+      "source": "omron-relay",
       "mark": "E",
       "land": "relay-rt",
       "pins": [
@@ -1165,18 +1165,18 @@
       ],
       "heat": {
         "inside": ["55 K/W", "E", "typical, coil to air for a relay of this size"],
-        "ceiling": ["85 degC", "K", "te-rt, p. 2, the hottest air round it"],
-        "mass": ["14 g", "E", "te-rt"]
+        "ceiling": ["105 degC", "K", "omron-relay, p. 2, the hottest air round it, for this type only"],
+        "mass": ["12 g", "K", "omron-relay, p. 2"]
       },
       "model": {
-        "coil": ["360 ohm", "K", "te-rt, a 12 V coil of 400 mW"],
+        "coil": ["360 ohm", "K", "omron-relay, p. 2, a 12 V coil of 400 mW"],
         "coil_henries": ["1.2 H", "?", "typical, for a coil of this size with its armature closed"],
-        "operate": ["10 ms", "E", "te-rt, 7 ms typical, and this is the most taken"],
-        "release": ["6 ms", "E", "te-rt, 3 ms typical without a diode, and this is the most taken with none"],
+        "operate": ["15 ms", "K", "omron-relay, p. 2, the most"],
+        "release": ["5 ms", "K", "omron-relay, p. 2, the most, and its sheet doesn't say whether with a diode"],
         "contact": ["20 mohm", "E", "typical, at the current here. Its sheet allows 100"],
-        "most_amps": ["16 A", "K", "te-rt"],
-        "most_rush": ["30 A", "E", "te-rt, what it makes at 250 V"],
-        "gap_stands": ["1000 V", "K", "te-rt, across the open contact, rms"]
+        "most_amps": ["16 A", "K", "omron-relay, p. 2"],
+        "most_rush": ["30 A", "?", "typical, what a relay of the same size by another maker stands, since this one's sheet doesn't say"],
+        "gap_stands": ["1000 V", "E", "te-rt, across the open contact, rms, for a relay of the same size"]
       }
     },
     "fet-small": {

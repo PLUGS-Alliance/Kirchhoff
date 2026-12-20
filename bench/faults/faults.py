@@ -83,7 +83,8 @@ def apply(device, edits):
         elif op == 'control':
             if edit['name'] not in device['control']:
                 raise ValueError(f'the program has no number {edit["name"]}')
-            device['control'][edit['name']] = [edit['value'], 'K', 'planted']
+            # With the mark and the source of the old figure. A source that the twin doesn't know would give the change away.
+            device['control'][edit['name']] = [edit['value'], *device['control'][edit['name']][1:]]
         else:
             raise ValueError(f'there is no edit {op}')
     return device
