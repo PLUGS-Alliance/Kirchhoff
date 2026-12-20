@@ -462,7 +462,7 @@ impl Design {
     }
 
     /// The stand of an open pin, which is its chip's ground's.
-    fn open_stand(&self, part: usize, pin: usize) -> Option<usize> {
+    pub fn open_stand(&self, part: usize, pin: usize) -> Option<usize> {
         let part = &self.parts[part];
         let device = &self.devices[part.device];
         match device.sides[device.pins[pin].side].ground {

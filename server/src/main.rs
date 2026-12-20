@@ -116,7 +116,7 @@ impl Session {
                     Err(fault) => return Err(format!("Not released, and nothing was written. {}", fault)),
                 };
                 let board = self.write(".kicad_pcb", &kicad::board(design, &released, &sound))?;
-                self.write(".kicad_dru", &kicad::rules())?;
+                self.write(".kicad_dru", &kicad::rules(design))?;
                 self.write(".kicad_pro", &kicad::project(design))?;
                 Ok(format!("{}\nWritten for KiCad 10: {}", facts::released(design, &released, &sound), board))
             }

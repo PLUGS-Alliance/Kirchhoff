@@ -413,7 +413,16 @@ pub fn cool(device: &Device, drawn: &mut Drawn) -> Result<(usize, usize), String
         let place = |value: i64| number(millimetres(value));
         let (x0, x1, y0, y1) = (at.x - at.w / 2, at.x + at.w / 2, at.y - at.h / 2, at.y + at.h / 2);
         let mut through = 0;
-        if known.widths[net] == 0 {
+        // Holes help only if they reach copper on the back.
+        let behind = object(vec![
+            ("net", text(&name)), ("x0", place(x0)), ("y0", place(y0)), ("x1", place(x1)), ("y1", place(y1)), ("side", text("back")),
+        ]);
+        let mut trial = drawn.design.clone();
+        let reaches = api::apply(&mut trial, "add_plate", &behind).is_ok() && match &trial {
+            Some(design) => api::admitted(design).is_ok(),
+            None => false,
+        };
+        if known.widths[net] == 0 && reaches {
             let (nx, ny) = ((at.w - 1_000_000) / pitch + 1, (at.h - 1_000_000) / pitch + 1);
             for j in 0..ny {
                 for i in 0..nx {
@@ -499,6 +508,35 @@ pub fn cool(device: &Device, drawn: &mut Drawn) -> Result<(usize, usize), String
         }
     }
     Ok((holes, plates))
+}
+
+/// Judges the board that is there already, and changes nothing.
+pub fn judged(out: &str) -> Result<bool, String> {
+    let drawn = crate::factory::replay(out)?;
+    match judge(drawn.design()?) {
+        None => {
+            println!("board-judge: PASS");
+            Ok(true)
+        }
+        Some(fault) => {
+            println!("board-judge: FAIL. {}", fault);
+            Ok(false)
+        }
+    }
+}
+
+/// Writes the released board for KiCad, with the rules that the proved crate held it to. KiCad is a yardstick here, and
+/// no part of the twin.
+pub fn kicad(out: &str) -> Result<bool, String> {
+    let drawn = crate::factory::replay(out)?;
+    let design = drawn.design()?;
+    let (released, sound) = api::try_release(design, api::admitted(design)?)?;
+    let folder = format!("{}/kicad", out);
+    super::trip::save(&folder, "board.kicad_pcb", &drawing::kicad::board(design, &released, &sound))?;
+    super::trip::save(&folder, "board.kicad_dru", &drawing::kicad::rules(design))?;
+    super::trip::save(&folder, "board.kicad_pro", &drawing::kicad::project(design))?;
+    println!("kicad: written to {}", folder);
+    Ok(true)
 }
 
 /// Cools the board that is there already.

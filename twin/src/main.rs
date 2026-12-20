@@ -22,6 +22,8 @@ fn room(device: &Device, name: &str, out: &str) -> Result<bool, String> {
         "board" => build::room(device, out, &vec![19]),
         "board-search" => build::room(device, out, &build::span(1, 60)),
         "board-cool" => build::cooled(device, out),
+        "board-judge" => build::judged(out),
+        "kicad" => build::kicad(out),
         "factory" => factory::room(device, out),
         "factory-planted" => factory::planted(device, out),
         "circuit" => answer::room(device, out, false),

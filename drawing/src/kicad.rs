@@ -6,7 +6,7 @@
 use crate::api::{kind_name, Sound, KINDS};
 use crate::design::{Design, Shape};
 use crate::units::{millimetres, plain};
-use board::{distance, edge, see_through, Released};
+use board::{edge, see_through, spacing, Kind, Released};
 use circuit::Role;
 
 fn mm(value: i64) -> String {
@@ -135,27 +135,81 @@ pub fn board(design: &Design, _: &Released, _: &Sound) -> String {
     out
 }
 
+/// A net's class for KiCad: its kind, and the net that it stands on if it stands on one. Nets of one stand may lie close,
+/// and KiCad has to know which those are.
+fn class_name(design: &Design, kind: Kind, stand: Option<usize>) -> String {
+    match stand {
+        Some(net) => format!("{}_on_{}", kind_name(kind), design.nets[net].name),
+        None => String::from(kind_name(kind)),
+    }
+}
+
+/// Every class that the board has a net in, an open pin's too, and each net or open pin with its class.
+fn classes(design: &Design) -> (Vec<(String, Kind, Option<usize>)>, Vec<(String, String)>) {
+    let mut members: Vec<(Kind, Option<usize>, String)> = Vec::new();
+    let mut n = 0;
+    while n < design.nets.len() {
+        members.push((design.nets[n].kind, design.stand(n), design.nets[n].name.clone()));
+        n += 1;
+    }
+    // An open pin's pad keeps its distance too.
+    let mut part = 0;
+    while part < design.parts.len() {
+        let mut pin = 0;
+        while pin < design.parts[part].nets.len() {
+            if design.parts[part].nets[pin].is_none() {
+                let kind = design.open_kind(part, pin);
+                let stand = match kind {
+                    Kind::Riding => design.open_stand(part, pin),
+                    _ => None,
+                };
+                members.push((kind, stand, design.open_name(part, pin)));
+            }
+            pin += 1;
+        }
+        part += 1;
+    }
+    let (mut all, mut nets): (Vec<(String, Kind, Option<usize>)>, Vec<(String, String)>) = (Vec::new(), Vec::new());
+    for kind in KINDS {
+        all.push((String::from(kind_name(kind)), kind, None));
+    }
+    for (kind, stand, name) in members {
+        let class = class_name(design, kind, stand);
+        let mut known = false;
+        for one in &all {
+            known = known || one.0 == class;
+        }
+        if !known {
+            all.push((class.clone(), kind, stand));
+        }
+        nets.push((class, name));
+    }
+    (all, nets)
+}
+
 /// The same distances as KiCad's own rules, so that KiCad can check the board a second way.
-pub fn rules() -> String {
+pub fn rules(design: &Design) -> String {
     let mut out = String::from("(version 1)\n");
+    let (all, _) = classes(design);
     let mut i = 0;
-    while i < KINDS.len() {
-        let a = KINDS[i];
+    while i < all.len() {
+        let (a_name, a, a_stand) = &all[i];
         out.push_str(&format!(
             "(rule \"edge_{0}\" (condition \"A.NetClass == '{0}'\") (constraint edge_clearance (min {1}mm)))\n",
-            kind_name(a), mm(edge(a) as i64)
+            a_name, mm(edge(*a) as i64)
         ));
         let mut j = i;
-        while j < KINDS.len() {
-            let b = KINDS[j];
-            let least = mm(distance(a, b) as i64);
+        while j < all.len() {
+            let (b_name, b, b_stand) = &all[j];
+            let together = a_stand.is_some() && a_stand == b_stand;
+            let least = spacing(together, *a, *b) as i64;
             // KiCad follows each path over the surface. We prove that only between the mains and the insulated side, and
             // argue it for the rest, so this has KiCad check that argument too.
-            let far = distance(a, b) > 250_000 || see_through(a, b);
-            let creepage = if far { format!(" (constraint creepage (min {}mm))", least) } else { String::new() };
+            let far = least > 250_000 || see_through(*a, *b);
+            let creepage = if far { format!(" (constraint creepage (min {}mm))", mm(least)) } else { String::new() };
             out.push_str(&format!(
                 "(rule \"{0}_{1}\" (condition \"A.NetClass == '{0}' && B.NetClass == '{1}'\") (constraint clearance (min {2}mm)){3})\n",
-                kind_name(a), kind_name(b), least, creepage
+                a_name, b_name, mm(least), creepage
             ));
             j += 1;
         }
@@ -166,10 +220,11 @@ pub fn rules() -> String {
 
 /// KiCad keeps each net's class in the project file.
 pub fn project(design: &Design) -> String {
+    let (all, nets) = classes(design);
     let mut classes = String::new();
-    let mut names = vec!["Default"];
-    for kind in KINDS {
-        names.push(kind_name(kind));
+    let mut names = vec![String::from("Default")];
+    for (name, _, _) in all {
+        names.push(name);
     }
     for name in names {
         if classes.len() > 0 {
@@ -180,28 +235,12 @@ pub fn project(design: &Design) -> String {
             name, if name == "Default" { 2147483647u32 } else { 0 }
         ));
     }
-    let mut nets = Vec::new();
-    for net in &design.nets {
-        nets.push((net.kind, net.name.clone()));
-    }
-    // An open pin's pad keeps its distance too.
-    let mut part = 0;
-    while part < design.parts.len() {
-        let mut pin = 0;
-        while pin < design.parts[part].nets.len() {
-            if design.parts[part].nets[pin].is_none() {
-                nets.push((design.open_kind(part, pin), design.open_name(part, pin)));
-            }
-            pin += 1;
-        }
-        part += 1;
-    }
     let mut patterns = String::new();
-    for (kind, name) in &nets {
+    for (class, name) in &nets {
         if patterns.len() > 0 {
             patterns.push(',');
         }
-        patterns.push_str(&format!("{{\"netclass\":\"{}\",\"pattern\":\"{}\"}}", kind_name(*kind), name));
+        patterns.push_str(&format!("{{\"netclass\":\"{}\",\"pattern\":\"{}\"}}", class, name));
     }
     format!(
         "{{\"meta\":{{\"filename\":\"{}.kicad_pro\",\"version\":3}},\"net_settings\":{{\"classes\":[{}],\"meta\":{{\"version\":4}},\"netclass_patterns\":[{}]}}}}\n",
