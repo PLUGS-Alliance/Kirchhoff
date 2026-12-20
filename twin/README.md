@@ -91,7 +91,7 @@ Faults that another model planted, and a third one judged blind, say more. The r
 | [2](../results/faults/set-2.json) | Claude Fable 5.2 | 8 of 27 | 0 of 15 | 0.70 |
 | [3](../results/faults/set-3.json) | Claude Fable 5.2 | 5 of 28 | 4 of 15 | 0.55 |
 
-The share of faults caught went from 63 % to 70 % to 82 %, and the price came in the last set: rules that had grown tighter refused four sound changes. After each set we wrote rules for what had got through.
+The share of faults caught went from 63 % to 70 % to 82 %. The last set was also the first in which sound changes were refused, so its score is the lowest. After each set we wrote rules for what had got through.
 
 - **The 18 misses of the first two sets** lay on or beside the control board, or in the program's settings. No room looked there.
 - **The 5 of the third** were three resistors with a body too small for their heat or voltage, a regulator that is told to stay off, and a diode the wrong way round in the circuit that reads the panel.
