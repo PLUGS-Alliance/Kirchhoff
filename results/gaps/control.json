@@ -608,14 +608,11 @@
   }
  },
  "planted_faults": {
-  "faulty": 17,
-  "missed": 5,
+  "faulty": 20,
+  "missed": 6,
   "sound": 2,
   "false_alarms": 0,
   "not_run": [
-   "a tracker that does not fold back when the sun goes",
-   "a tracker that goes over its ceiling",
-   "the resting points of the two pins taken as equal",
    "a jump counts from a strictly greater voltage",
    "the fold leaves a tenth, and not an eighth"
   ],
@@ -623,6 +620,9 @@
    {"name": "the contacts ordered at the crossing, and not before it", "faulty": true, "refused_by": "relay-quick: FAILS how far from a crossing of the mains the contacts meet: 4.15 ms (at most 1.2) on part:K1 part:K2"},
    {"name": "no new ramp after a trip", "faulty": true, "refused_by": "relay-quick: FAILS inverters with both contacts welded that are held off and say so: 80 % (at least 100) on part:K1 part:K2"},
    {"name": "the jump check adds up ticks that are not in a row", "faulty": true, "refused_by": "proof: error: `jump-impl-Jump-take` has goals that its tactic doesn't prove"},
+   {"name": "a tracker that does not fold back when the sun goes", "faulty": true, "refused_by": null},
+   {"name": "a tracker that goes over its ceiling", "faulty": true, "refused_by": "proof: error: `track-impl-Track-take` has goals that its tactic doesn't prove; sun-quick: FAILS greatest rise of the power in one second after a start, as a part of the rated one: 33.36 % (at most 20) on device"},
+   {"name": "the resting points of the two pins taken as equal", "faulty": true, "refused_by": "relay-quick: FAILS sound inverters that start after the wait: 96.25 % (at least 100) on device"},
    {"name": "a ramp that jumps to full after five seconds", "faulty": true, "refused_by": "sun-quick: FAILS greatest rise of the power in one second after a start, as a part of the rated one: 99.81 % (at most 20) on device"},
    {"name": "the jump check with the wrong sign", "faulty": true, "refused_by": "relay-quick: FAILS sound inverters that start after the wait: 0 % (at least 100) on device"},
    {"name": "the jump check looks at one half of the cycle only", "faulty": true, "refused_by": null},

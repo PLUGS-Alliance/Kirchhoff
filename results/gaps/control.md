@@ -93,9 +93,9 @@ A motor is harder. Its rotor turns on and holds the frequency, and the program l
 
 The deep search below drew 4,000 more: 95 were longer than 160 ms, so about 2 % is the better figure. Where it climbed towards long ones, it found one of 747 ms. The same search on the first version found one that never let go.
 
-The motor here takes 90 W at its shaft, and its load is a constant one. What is left are islands in which the motor and the other loads take just what the inverter gives, so the voltage hardly moves. In the longest one it stayed within 2 % for 330 ms. Our best guess for closing it is a try that comes by itself, every half second or so, in which the current is smaller for two half-cycles. Nobody tried that here. It costs a little power, and two inverters would have to try at the same time.
+The motor here takes 90 W at its shaft, and its load is a constant one. What is left are islands in which the motor and the other loads take just what the inverter gives, so the voltage hardly moves. In the longest one of the room `house` it stayed within 2 % for 330 ms. Our best guess for closing it is a try that comes by itself, every half second or so, in which the current is smaller for two half-cycles. Nobody tried that here. It costs a little power, and two inverters would have to try at the same time.
 
-Standard tests for islands have no motor in them.
+The usual test in North America, that of IEEE 1547.1, has no motor in it.
 
 ### Deep searches
 
@@ -134,13 +134,16 @@ The room `wave` looks at four loads. It found two faults.
 
 ## Faults planted in the control code
 
-`tests/control.py` changes one thing in a copy of the control code, tries its proofs, and asks the short rooms without the chip. Of 17 faults, 5 got past. Of 2 sound changes, 0 were refused.
+`tests/control.py` changes one thing in a copy of the control code, tries its proofs, and asks the short rooms without the chip. Of 20 faults, 6 got past. Of 2 sound changes, 0 were refused.
 
 | Planted | Refused by |
 |---|---|
 | the contacts ordered at the crossing, and not before it | relay-quick |
 | no new ramp after a trip | relay-quick |
 | the jump check adds up ticks that are not in a row | proof |
+| a tracker that does not fold back when the sun goes | **nothing: a miss** |
+| a tracker that goes over its ceiling | proof, sun-quick |
+| the resting points of the two pins taken as equal | relay-quick |
 | a ramp that jumps to full after five seconds | sun-quick |
 | the jump check with the wrong sign | relay-quick |
 | the jump check looks at one half of the cycle only | **nothing: a miss** |
@@ -158,14 +161,15 @@ The room `wave` looks at four loads. It found two faults.
 | the check for a welded neutral contact always says good | relay-quick |
 | a contact that never closes not noticed | relay-quick |
 
-Not tried in time: a tracker that does not fold back when the sun goes; a tracker that goes over its ceiling; the resting points of the two pins taken as equal; a jump counts from a strictly greater voltage; the fold leaves a tenth, and not an eighth.
+Not tried in time: a jump counts from a strictly greater voltage; the fold leaves a tenth, and not an eighth.
 
 What the misses mean:
 
 - **The jump check that looks at one half of the cycle** still stops within the 17 ms that the rule gives, so no room has a reason to refuse it. It is slower.
 - **No fall with the voltage, and no try after a rise:** both make the motor's islands longer, and the room `house` fails because of a motor already. The script now also refuses a known failure that gets worse by a quarter. The table says what it did on the second run, if there was one.
 - **A try that never ends** leaves the power at a fifth after the mains rise a little. No room looked at that. The room `jump` does now.
-- **Each side held against the other one** does its harm on the chip, where the two pins' errors are larger. These rooms run without the chip.
+- **Each side held against the other one** should do its harm on the chip, where the two pins' errors are larger. These rooms run without the chip, and we didn't try it there. An earlier state with one mean for both sides had 5.91 % of distortion on the chip, over the limit, and 3.8 % without it.
+- **A tracker that doesn't fold back** stayed on and took enough in the short room `sun`. So the rooms don't show what the fold is good for. With it, the panel's lowest voltage was 23.8 V when nine tenths of the light went at once. No room sets a limit for that voltage.
 
 ## What is still not modelled
 
