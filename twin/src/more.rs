@@ -213,7 +213,7 @@ pub fn sun(device: &Device, out: &str, size: usize, whole: bool, firmware: &str)
     for light in [1.0, 0.75, 0.5, 0.25, 0.1] {
         let (mean, low) = taken(&with(&set, &mut dice, light, Event::Clouds(4.0, 0.0, light, 0.0), 8.0));
         total += mean / 5.0;
-        all.push(least(&["net:PV"], &format!("share of the panel's best taken at {} % light", round(light * 100.0, 0)), mean, wanted, "%"));
+        all.push(least(&["net:PV"], &format!("share taken at {} % light, of the panel's best or of the rated power if that is less", round(light * 100.0, 0)), mean, wanted, "%"));
         rows.push(format!("      {{\"light_percent\": {}, \"mean_percent\": {}, \"least_percent\": {}}}", round(light * 100.0, 0), round(mean, 2), round(low, 2)));
     }
     figures.push(format!("    \"steady\": [\n{}\n    ]", rows.join(",\n")));
