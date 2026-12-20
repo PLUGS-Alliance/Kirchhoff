@@ -31,19 +31,24 @@ The control code in `control/` is whole numbers alone, and the chip runs it 20,0
 
 ## What came out
 
-**Pass, in the model.** With the real program on the chip's model, the longest of 15,232 islands kept power on the wires for 102 ms, and the rule allows 160. Every search is a little different: the worst that any of them found was 119 ms, with the control code alone. The full output is in [`results/micro-inverter/verdicts.txt`](../results/micro-inverter/verdicts.txt), beside the factory files, the board and the heat map.
+**One room fails, in the model.** With a motor in the house, about 2 % of the islands keep power on the wires for longer than the 160 ms that the rule allows. The other rooms pass. With the real program on the chip's model and no motor, the longest of 15,232 islands lived 113 ms. Every search is a little different: the worst that any of them found was 119 ms. The full output is in [`results/micro-inverter/verdicts.txt`](../results/micro-inverter/verdicts.txt), beside the factory files, the board and the heat map. [`viewer/`](../viewer/README.md) makes one page of all of it, to look through on a phone.
 
 | Room | Verdict | Nearest limit |
 |---|---|---|
-| `schematic` | Pass: 98 voltages at pins checked | |
-| `firmware` | Pass: 7.5 KB, the whole wait of 305.6 s, five faults inside the chip, 6.1 million ticks and none unlike the proved code | A tick takes 25.7 of the 50 µs that it has, and 35 are allowed |
-| `trip` | Pass: 15,232 islands, none missed. 3 false trips in 5,000 healthy runs, all with notches and ringing on the mains. 457 million ticks and none unlike the proved code | 101.8 of 160 ms. Distortion 3.89 of 5 % |
-| `circuit` | Pass: five runs of ngspice. The currents at each node close within 0.08 % | 101.5 of 160 ms. Distortion 3.99 of 5 %. The transformer's flux, 359 of 410 mT |
-| `board` | Pass: 200 x 110 mm, two faces, 0 open joints | The distances are the rules |
+| `schematic` | Pass: 105 voltages at pins checked | |
+| `firmware` | Pass: 10.1 KB, the whole wait of 305.8 s, five faults inside the chip, 6.1 million ticks and none unlike the proved code | |
+| `trip` | Pass: 15,232 islands, none missed. 2 false trips in 5,000 healthy runs, both with notches and ringing on the mains. 455 million ticks and none unlike the proved code | 113.2 of 160 ms. Distortion 4.33 of 5 %. A tick takes 34.1 of the 35 µs that we allow, and 50 is the end |
+| `relay` | Pass: a welded or a dead contact is caught each time | The contacts meet 0.83 ms from a crossing of the mains, and 1.2 is allowed |
+| `jump` | Pass: the power ends 9.2 ms after a jump to 137 % | 9.2 of 17 ms |
+| `sun` | Pass: 99 % or more of the panel's best at each of five lights | 99.4 %, and 99 is asked |
+| `house` | **Fail**: 64 ms with a second inverter, and 413 ms with a motor | 160 ms |
+| `wave` | Pass: clean from a quarter load to full | Distortion 3.9 of 5 % |
+| `circuit` | Pass: five runs of ngspice. The currents at each node close within 0.09 % | Distortion 4.02 of 5 %. The transformer's flux, 335 of 390 mT |
+| `board` | Pass: 235 x 130 mm, two faces, 0 open joints | The distances are the rules |
 | `factory` | Pass: 10 files, read back piece by piece | Smallest hole 0.300 of 0.300 mm |
-| `heat` | Pass: full power and 10 % more, at 50 °C | A clamp diode, 124.5 of 125 °C. That is no margin |
+| `heat` | Pass: full power and 10 % more, at 50 °C | A transformer, 101.7 of 110 °C |
 
-The island that lived longest was solved twice, in the trip room's own model and in ngspice. Both give 101.5 ms.
+The island that lived longest was solved twice, in the trip room's own model and in ngspice. The last power leaves after 103.9 ms by the one and 104.2 ms by the other. The program says that it has tripped 9 ms later, and that is the 113.2 ms above.
 
 ## What it found
 
@@ -56,7 +61,6 @@ The rooms changed the design. Each of these was in the device file until a room 
 - The firmware's first build crashed before it did anything: its start code copied past the end of an empty list. And the firmware room couldn't see a switch at the panel that stays on. A planted fault, a program that doesn't watch its crystal, got past it: when the clock stops, such a switch stays on for 4.3 ms, where the transformer bears 8.2 µs. The room measures that now. The program as it is keeps it to 4.5 µs.
 - With the chip in the loop, the inverter sent 234.8 W, and the circuit room asks for at least 235 of the rated 250. The converter's sampling takes a little charge from each pin, which costs 0.4 % of the power. The control code asks for 2 % more current now.
 - The house in the ngspice deck started with no current in its coil, which put the two island models 3 % apart. Both start from the same current now.
-
 - The relays, the noise filter and the surge parts of 20 December changed parts that were right before. With the relays open, the chip's ground floats, and it read half of the mains until two resistors gave its pins a resting place. The noise filter kept 170 V on the blades after the plug was pulled. The surge parts moved the voltage for each distance on the board. [`GAPS.md`](../GAPS.md) has all of it, with figures from before and after.
 - The varistor at the link stands at 90 °C, and the common coat is for 85. The heat room said nothing, since the file had no limit for a varistor. It has one now, and the part is the one with the phenolic coat.
 - The circuit room took the panel's side and the mains' side as tied at one point. With the capacitors of class Y between them they aren't, and the room refused a sound design until it knew.
@@ -97,7 +101,7 @@ We chose the other cases ourselves, so a score of 1 means that a room catches wh
 - **A motor keeps an island alive.** In about 2 % of the houses with a motor that takes most of the power, the inverter feeds on for longer than 160 ms. The longest that a search found lived 0.75 s. Before the program looked at the voltage's own movement, it was 56 %, and up to 1.5 s. The rule's usual test has no motor in it. [`results/gaps/control.md`](../results/gaps/control.md) has the figures.
 - **The panel is one curve.** It follows the light, but not shade on a part of it or its own heat. The tracker finds the one best point there is.
 - **The relays' contacts don't bounce, and their own spread is a guess.** Their sheet gives the longest times only.
-- **ngspice replays the program's orders.** The program and the circuit answer each other, step by step, in the trip room's own circuit model. ngspice then solves the same island with the orders that the program gave, so it checks the circuit and not the loop. The two voltages stay 0.09 % apart.
+- **ngspice replays the program's orders.** The program and the circuit answer each other, step by step, in the trip room's own circuit model. ngspice then solves the same island with the orders that the program gave, so it checks the circuit and not the loop. The two voltages stay 0.14 % apart.
 - **Many figures are typical ones.** Of the 353 that carry a mark in the device file, 147 are known from a source, 142 are estimates and 64 are guesses. The transformer's leak, its stray capacitance and the diodes' recovery matter most.
 - **The circuit room allows 5 %** between a part's law and ngspice's answer. That is loose, because summing the fastest ringing is the hard part.
 - **The heat rests on the lid.** It has to stand in open air. Against a hot panel the same board fails. The films of air come from textbook formulas.
