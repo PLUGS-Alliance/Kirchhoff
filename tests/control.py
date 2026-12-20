@@ -57,7 +57,7 @@ def bazel(repository, *words):
 def trial(repository, out, name, edits):
     """What refuses this change: the proofs, or the first room that does."""
     shutil.rmtree(repository / 'control' / 'src')
-    shutil.copytree(ROOT / 'control' / 'src', repository / 'control' / 'src')
+    shutil.copytree(out / 'as-it-is', repository / 'control' / 'src')
     for file, old, new in edits:
         path = repository / 'control' / 'src' / file
         text = path.read_text()
@@ -75,7 +75,7 @@ def trial(repository, out, name, edits):
     if made.returncode:
         raise SystemExit(f'{name}: the changed program does not compile, which shows nothing\n{made.stderr[-2000:]}')
     for room in ROOMS:
-        done = subprocess.run([str(repository / 'bazel-bin' / 'twin' / 'twin'), str(ROOT / 'devices' / 'micro-inverter.json'), room, str(out / 'rooms')], capture_output=True, text=True)
+        done = subprocess.run([str(repository / 'bazel-bin' / 'twin' / 'twin'), str(out / 'device.json'), room, str(out / 'rooms')], capture_output=True, text=True)
         if done.returncode:
             lines = [line.strip() for line in (done.stdout + done.stderr).splitlines()]
             why = [line for line in lines if line.startswith(('FAILS', 'fault:', 'twin:'))] or lines or ['it stopped']
@@ -97,6 +97,10 @@ def main():
     (out / 'rooms').mkdir(exist_ok=True)
     shutil.rmtree(repository, ignore_errors=True)
     shutil.copytree(ROOT, repository, ignore=shutil.ignore_patterns('.git', 'bazel-*', 'results', 'runs', 'bench'))
+    # What each change starts from, whatever happens to this repository meanwhile.
+    shutil.rmtree(out / 'as-it-is', ignore_errors=True)
+    shutil.copytree(repository / 'control' / 'src', out / 'as-it-is')
+    shutil.copy(ROOT / 'devices' / 'micro-inverter.json', out / 'device.json')
     # The copy finds Rattle where this repository does.
     if not (out / 'rattle').exists():
         (out / 'rattle').symlink_to((ROOT.parent / 'rattle').resolve())

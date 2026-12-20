@@ -62,6 +62,11 @@ pub struct Settings {
     pub most_push: u32,
     /// The mains' own half-cycle is followed by one part in this many at each half-cycle.
     pub follow: u32,
+    /// The mains' own voltage is followed by one part in `calm` at each half-cycle. If the voltage falls under that by more than
+    /// `free` millionths, the current falls by `lean` thousandths of what is past it. 0 leaves this out.
+    pub calm: u32,
+    pub free: u32,
+    pub lean: u32,
     /// The peak current to send out, in milliamperes times the converter's steps of the mains voltage.
     pub drive: u32,
     pub most_current: u32,
@@ -98,6 +103,8 @@ pub struct Controller {
     /// The last half-cycle, and the mains' own, followed slowly.
     half: u32,
     own: u32,
+    /// The mains' own voltage, followed slowly, in eighths of a step.
+    steady: u32,
     /// What has been added up since the last crossing.
     squares: u64,
     leaned: u64,
@@ -228,6 +235,7 @@ impl Controller {
             seen: 0,
             half: 8333333,
             own: 8333333,
+            steady: 0,
             squares: 0,
             leaned: 0,
             sent: 0,
@@ -380,6 +388,17 @@ impl Controller {
         if let Class::Good = class {
             self.own = towards(self.own, half, set.follow);
         }
+        // An island's voltage follows the current, and the mains' own doesn't. So if the voltage falls, the current falls by more.
+        let fine = root(if square < 67108864 { square * 64 } else { 4294967295 });
+        let cut = if fine < self.steady {
+            let fallen = part(self.steady - fine, 1000000, self.steady);
+            if set.free < fallen { part(fallen - set.free, set.lean, 1000) } else { 0 }
+        } else {
+            0
+        };
+        if let Class::Good = class {
+            self.steady = if self.steady == 0 { fine } else { towards(self.steady, fine, set.calm) };
+        }
         // The push for the next half-cycle: the first push with its sign, and more of any change.
         if self.left <= 1 {
             self.left = set.swap;
@@ -405,9 +424,13 @@ impl Controller {
         self.lasts = half.saturating_sub(push);
 
         // The size of the next half-cycle's current. What flowed is compared with what was asked for.
-        let aim = part(set.drive, 1, root(square));
+        let aim = part(set.drive, 8, fine);
         let aim = if set.most_current < aim { set.most_current } else { aim };
         self.peak = towards(self.peak, aim, 16);
+        let most = if cut < 1000000 { part(aim, 1000000 - cut, 1000000) } else { 0 };
+        if cut > 0 && most < self.peak {
+            self.peak = most;
+        }
         let flowed = self.flowed.saturating_mul(set.current_step as u64) / 1000;
         if !self.guard.tripped && self.asked > 50000 {
             if flowed < self.asked && self.trim < 1200 {
