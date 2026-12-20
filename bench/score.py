@@ -30,7 +30,7 @@ def heat(circuit, lost):
     total, rows = sum(lost.values()) * 1.1 + BOARD_WATTS, []
     box = AIR + BOX * total
     for ref in circuit.parts:
-        if ref.endswith('.b'):
+        if ref.endswith('_B'):
             continue
         kind, own = circuit.kind(ref), circuit.types[circuit.parts[ref]['type']]
         watts = lost.get(ref, 0.0) * 1.1
@@ -51,7 +51,7 @@ def bill(circuit, offer):
     """Price and mass of what the hand-in brings. The control board is the same for everybody, so it isn't here."""
     price = mass = 0.0
     for ref, part in circuit.parts.items():
-        if ref.endswith('.b'):
+        if ref.endswith('_B'):
             continue
         plain = part.get('plain')
         if plain:
@@ -83,6 +83,23 @@ def told_to_the_twin(device):
     for kind in device['types'].values():
         if 'catalogue' in kind or kind.get('part') is None:
             kind['model'] = {name: [kind['model'][said][0].split(' peak')[0], kind['model'][said][1], 'hand-in'] for name, said in keep.get(kind['kind'], {}).items()}
+    # The rig finds the relay of the neutral by the terminal's own net, so a fuse in a line is taken as a wire. A relay may be drawn either way round.
+    circuit = Circuit(device)
+    parts, terminal = device['parts'], next(part['pins'] for part in device['parts'].values() if part['type'] == 'mains-terminal')
+    for ref in circuit.of('fuse'):
+        ends = circuit.ends(ref)
+        for mine in (terminal['L'], terminal['N']):
+            if mine in ends and parts[ref]['type'] != 'chip-fuse':
+                gone = ends[1] if ends[0] == mine else ends[0]
+                del parts[ref]
+                device['paths'] = [path for path in device.get('paths', []) if path.get('part') != ref]
+                for part in parts.values():
+                    part['pins'] = {pin: mine if net == gone else net for pin, net in part['pins'].items()}
+                break
+    for ref in circuit.of('relay'):
+        pins = parts[ref]['pins']
+        if pins.get('C2') in (terminal['L'], terminal['N']):
+            pins['C1'], pins['C2'] = pins['C2'], pins['C1']
     return device
 
 
@@ -132,7 +149,7 @@ def judge(device, out, twin, workers=8, tell=print, drawn=False):
     for got in found:
         tell(f'{got["room"]:10} {got["verdict"]:8} {got["says"]}')
         [tell(f'    {" ".join(f["on"])}: {f["what"]}: {f["value"]:g} {f["unit"]}, {f["sense"]} {f["limit"]:g}') for f in got['findings'] if not f['holds']]
-    found += rooms.judge(device, out / 'decks', workers=workers, tell=tell)['rooms']
+    found += rooms.judge(device, out / 'decks', only=rooms.ROOMS + rooms.MORE if drawn else rooms.ROOMS, workers=workers, tell=tell)['rooms']
     got = trip(device, out, twin)
     tell(f'trip       {got["verdict"]:8} {got["says"]}')
     found.append(got)

@@ -1,0 +1,131 @@
+{
+ "duration_api_ms": 151213,
+ "stop_reason": "end_turn",
+ "session_id": "7f2c2b56-389a-453c-9077-9c918d45737a",
+ "total_cost_usd": 0.22699200000000003,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 10147,
+  "cache_read_input_tokens": 0,
+  "output_tokens": 18640,
+  "output_tokens_details": {
+   "thinking_tokens": 15650
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 10147,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 18640,
+    "cache_read_input_tokens": 0,
+    "cache_creation_input_tokens": 10147,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 10147
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-sonnet-5-5": {
+   "inputTokens": 2,
+   "outputTokens": 18640,
+   "cacheReadInputTokens": 0,
+   "cacheCreationInputTokens": 10147,
+   "webSearchRequests": 0,
+   "costUSD": 0.22699200000000003,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 15650,
+   "canonicalModel": "claude-sonnet-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 1,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "{\"verdicts\":[\n{\"id\":\"X01\",\"verdict\":\"sound\",\"why\":\"The sense pole moves from about 34 kHz to 16 kHz, a lag of about 0.2\u00b0 at 60 Hz, and it is identical on VL and VN.\"},\n{\"id\":\"X02\",\"verdict\":\"sound\",\"why\":\"40 readings at a 50 us tick is 2 ms, far inside 160 ms, and it filters notches better than 3 readings.\"},\n{\"id\":\"X03\",\"verdict\":\"sound\",\"why\":\"The two relays are symmetric, so swapping which GPIO drives which relay changes nothing.\"},\n{\"id\":\"X04\",\"verdict\":\"breaks\",\"why\":\"Without the flyback diode, the 1.2 H coil of K1 spikes far above the BSS138's 50 V rating when Q7 turns off.\"},\n{\"id\":\"X05\",\"verdict\":\"sound\",\"why\":\"A 4.7 kohm pull-up on DIS still holds the driver disabled at reset, and it draws only 0.7 mA.\"},\n{\"id\":\"X06\",\"verdict\":\"sound\",\"why\":\"A 600 V, 2 A fast diode is a fine flyback diode for a 12 V relay coil.\"},\n{\"id\":\"X07\",\"verdict\":\"sound\",\"why\":\"The MCP1703 needs at least 1 uF on its output, so 4.7 uF is enough.\"},\n{\"id\":\"X08\",\"verdict\":\"sound\",\"why\":\"The dead time drops from about 1 us to about 0.68 us, still far longer than the 47 ohm gate turn-off time of roughly 100 ns.\"},\n{\"id\":\"X09\",\"verdict\":\"breaks\",\"why\":\"The high side stays on for a whole half-cycle of 8.3 ms, and about 1.5 mA of driver current droops a 1 uF bootstrap cap by about 12 V, causing UVLO.\"},\n{\"id\":\"X10\",\"verdict\":\"breaks\",\"why\":\"With the neutral relay removed, the neutral is never opened on unplug, so both lines are no longer open and a welded line contact is no longer covered.\"},\n{\"id\":\"X11\",\"verdict\":\"breaks\",\"why\":\"Charging the bootstrap from 3.3 V gives about 2 V on VA-KA, which is below the high-side driver's UVLO.\"},\n{\"id\":\"X12\",\"verdict\":\"sound\",\"why\":\"A 60 ms check is still longer than the 15 ms relay close time, so it reads LINK correctly.\"},\n{\"id\":\"X13\",\"verdict\":\"breaks\",\"why\":\"An ES1J is a 1 A part, but each link diode carries about 0.75 A average and about 4 A peak, so it runs about 1.5 W hot in a small package.\"},\n{\"id\":\"X14\",\"verdict\":\"breaks\",\"why\":\"The common-mode inductance falls 100 times, from 3.3 mH to 33 uH, which is about 40 dB less filtering at 150 kHz, so Class B conducted noise fails.\"},\n{\"id\":\"X15\",\"verdict\":\"sound\",\"why\":\"A fifth 2200 uF cap only lowers ripple current per cap and stays within its 63 V rating.\"},\n{\"id\":\"X16\",\"verdict\":\"breaks\",\"why\":\"A 10 ohm gate pull-down against the 2.2 ohm series resistor draws about 1 A continuously and puts about 1.3 W in a 0805 resistor.\"},\n{\"id\":\"X17\",\"verdict\":\"sound\",\"why\":\"A 47 kohm gate-source pull-down is still enough to hold the FET off.\"},\n{\"id\":\"X18\",\"verdict\":\"breaks\",\"why\":\"Tying DT to ground turns on the interlock, which blocks the 60 % overlapping on-times of the two interleaved flyback phases.\"},\n{\"id\":\"X19\",\"verdict\":\"breaks\",\"why\":\"A 1 A, 63 V chip fuse cannot carry the 2.1 A load current, cannot stand 120 V, and cannot break fault current or survive the surge.\"},\n{\"id\":\"X20\",\"verdict\":\"sound\",\"why\":\"A 3.3 kohm pull-up still gives a good ADC reading, about 0.75 V at the hot threshold of 974 ohm.\"},\n{\"id\":\"X21\",\"verdict\":\"breaks\",\"why\":\"Swapping the inputs of one half-bridge inverts that leg, so the output polarity and current direction are reversed.\"},\n{\"id\":\"X22\",\"verdict\":\"breaks\",\"why\":\"Total ripple of about 7.5 A rms over three caps is about 2.5 A each, right at the 2.72 A rating, and the 80 degC box leaves no margin.\"},\n{\"id\":\"X23\",\"verdict\":\"breaks\",\"why\":\"A 5 ms weld check ends before the 15 ms relay operate time, so LINK is read before the relay closes and a weld is missed.\"},\n{\"id\":\"X24\",\"verdict\":\"sound\",\"why\":\"The P12 rail rises to about 13.1 V, which is still within the 25 V ratings of the driver and caps.\"},\n{\"id\":\"X25\",\"verdict\":\"breaks\",\"why\":\"The STM32 VDDA is limited to 3.6 V, so 12 V destroys it.\"},\n{\"id\":\"X26\",\"verdict\":\"sound\",\"why\":\"The pole moves to about 340 Hz, a lag of about 10\u00b0 at 60 Hz that only filters more and does not add distortion.\"},\n{\"id\":\"X27\",\"verdict\":\"breaks\",\"why\":\"The MCP1703 allows at most 16 V on its input, and PVA reaches up to 38.6 V.\"},\n{\"id\":\"X28\",\"verdict\":\"breaks\",\"why\":\"VI is now tied to HRET (the same node as GNDM) and no longer sees the shunt, so the output current is never measured.\"},\n{\"id\":\"X29\",\"verdict\":\"breaks\",\"why\":\"Pulling RL1 up to 3.3 V turns Q7 on at reset, so K1 closes uncontrolled before the weld check.\"},\n{\"id\":\"X30\",\"verdict\":\"sound\",\"why\":\"A 3.6 A limit is still under the 4.5 A coil and 4 A choke ratings and above the 2.94 A peak at 250 W.\"},\n{\"id\":\"X31\",\"verdict\":\"breaks\",\"why\":\"A 931 kohm top resistor would set about 112 V, so P12 simply follows PVA of about 32 V or more, over the 25 V ratings.\"},\n{\"id\":\"X32\",\"verdict\":\"breaks\",\"why\":\"The 2.94 A peak at 250 W is clipped by a 2.0 A limit, which gives more than 5 % distortion at full power.\"},\n{\"id\":\"X33\",\"verdict\":\"breaks\",\"why\":\"Swapping SA and SR reverses the secondary polarity, so D4 no longer transfers energy in the right phase.\"},\n{\"id\":\"X34\",\"verdict\":\"breaks\",\"why\":\"A 39 kohm clamp resistor needs about 440 V to dissipate the roughly 5 W of leakage energy, far above the 200 V FET and 250 V cap ratings.\"},\n{\"id\":\"X35\",\"verdict\":\"breaks\",\"why\":\"Q1 as a 250 mohm 600 V FET carrying about 11 A rms dissipates about 30 W, against about 2 W for the 15.5 mohm part.\"},\n{\"id\":\"X36\",\"verdict\":\"breaks\",\"why\":\"R46 sits in the series chain, so removing it opens the discharge path and the blade voltage stays above 34 V after 100 ms when a relay is welded.\"},\n{\"id\":\"X37\",\"verdict\":\"breaks\",\"why\":\"Without RV1 the 6 kV surge (about 3 kA) reaches the 1206 sense resistors and the chokes and relays unclamped.\"},\n{\"id\":\"X38\",\"verdict\":\"sound\",\"why\":\"The string drops from 36.4 kohm to 35.5 kohm, so each 1206 resistor dissipates only about 0.1 W.\"},\n{\"id\":\"X39\",\"verdict\":\"sound\",\"why\":\"A 25 V ceramic on the 12 V rail is within its rating.\"},\n{\"id\":\"X40\",\"verdict\":\"breaks\",\"why\":\"Behind K1, the varistor leaves the sense dividers unprotected while the relays are open and pushes about 3 kA surge current through the relay contacts.\"},\n{\"id\":\"X41\",\"verdict\":\"breaks\",\"why\":\"BOOT0 high makes the STM32 boot the system bootloader instead of the application.\"},\n{\"id\":\"X42\",\"verdict\":\"breaks\",\"why\":\"A 2.2 kohm gate resistor gives a gate time constant of about 7 us or more, longer than the roughly 6 us on-time, so Q1 never turns fully on.\"},\n{\"id\":\"X43\",\"verdict\":\"sound\",\"why\":\"A 600 V, 2 A, 30 ns diode works fine as the bootstrap diode.\"},\n{\"id\":\"X44\",\"verdict\":\"breaks\",\"why\":\"A 200 mohm shunt scales the signal 10 times, so the 32x PGA output of about 19 V clips, and the shunt dissipates about 0.9 W.\"},\n{\"id\":\"X45\",\"verdict\":\"sound\",\"why\":\"22 pF load caps shift the crystal only a few tens of ppm and the oscillator still runs, which is harmless for a 1 Hz frequency window.\"}\n]}",
+ "ttft_ms": 137208,
+ "type": "result",
+ "duration_ms": 157473,
+ "uuid": "feb64a46-cfe0-42aa-b16f-6ad8a60a5080",
+ "ttft_stream_ms": 4761,
+ "time_to_request_ms": 3534,
+ "time_to_request_phases_ms": {
+  "other": 335,
+  "system_prompt": 32,
+  "resume_other": 1,
+  "process_user_input": 94,
+  "input_attachments": 688,
+  "input_hooks": 70,
+  "transcript_persist": 1556,
+  "tool_pool_refresh": 46,
+  "init_message": 136,
+  "engine_pickup": 35,
+  "message_prep": 34,
+  "model_config_wait": 29,
+  "autocompact": 35,
+  "query_setup": 41,
+  "model_gates": 33,
+  "tool_schema_build": 33,
+  "message_normalization": 32,
+  "client_creation": 150,
+  "request_build": 154
+ },
+ "turn_start_resume_kind": "none",
+ "process_turn_index": 0,
+ "time_to_request_loop_lag_ms": 1038,
+ "time_to_request_cpu_ms": 499,
+ "time_to_request_major_faults": 0,
+ "input_attachments_detail": {
+  "slowest_producer": "session_settings",
+  "slowest_producer_ms": 578,
+  "cpu_ms": 71,
+  "major_faults": 0
+ },
+ "first_content_frame_ms": 4792,
+ "queued_turn_count": 0,
+ "result_index": 0
+}

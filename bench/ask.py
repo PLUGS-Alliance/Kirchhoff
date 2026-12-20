@@ -78,6 +78,10 @@ def told_back(result):
     return '\n'.join(rows)
 
 
+def again(result):
+    return 'The judge has simulated your design. This is what it found.\n\n' + told_back(result) + '\n\nHand in the whole design again, improved. Answer with one JSON object and nothing else.'
+
+
 def main():
     parse = argparse.ArgumentParser()
     parse.add_argument('model')
@@ -85,6 +89,7 @@ def main():
     parse.add_argument('--reference', type=pathlib.Path, required=True)
     parse.add_argument('--rounds', type=int, default=1)
     parse.add_argument('--effort')
+    parse.add_argument('--begin', type=pathlib.Path, nargs=2, metavar=('HAND_IN', 'SCORE'), help='a first answer of this model and its score, so that round 2 begins from there in a fresh conversation')
     parse.add_argument('--workers', type=int, default=5)
     parse.add_argument('--twin', default=str(HERE.parent / 'bazel-bin/twin/twin'))
     said = parse.parse_args()
@@ -94,7 +99,12 @@ def main():
     os.environ['BENCH_ROOM'] = str(room.resolve())
     prompt, session, rounds = brief(), None, []
     (said.out / 'prompt.md').write_text(prompt)
-    for k in range(1, said.rounds + 1):
+    first = 1
+    if said.begin:
+        hand_in, result = (json.loads(path.read_text()) for path in said.begin)
+        prompt += '\n\n# Your first design\n\nYou handed this in:\n\n' + json.dumps(hand_in) + '\n\n' + again(result)
+        first = 2
+    for k in range(first, said.rounds + 1):
         place = said.out / f'round-{k}'
         place.mkdir(exist_ok=True)
         answer = ask(said.model, prompt, session, said.effort)
@@ -108,7 +118,7 @@ def main():
                        'usd': answer.get('total_cost_usd'), 'output_tokens': (answer.get('usage') or {}).get('output_tokens'), 'seconds': round(answer.get('duration_ms', 0) / 1000), 'parts': len(hand_in.get('parts') or {}),
                        **{name: result.get(name) for name in ('built', 'score', 'ranked', 'completeness', 'index', 'progress', 'failed_rooms', 'not_run', 'missing_musts', 'figures')}})
         (said.out / 'rounds.json').write_text(json.dumps(rounds, indent=1) + '\n')
-        prompt = 'The judge has simulated your design. This is what it found.\n\n' + told_back(result) + '\n\nHand in the whole design again, improved. Answer with one JSON object and nothing else.'
+        prompt = again(result)
 
 
 if __name__ == '__main__':

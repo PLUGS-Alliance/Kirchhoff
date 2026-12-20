@@ -6,12 +6,13 @@ It writes OUT/rooms.json (every figure) and OUT/findings.json (each verdict, on 
 """
 import argparse, json, math, pathlib, time
 import numpy as np
+import small
 from deck import Circuit, Run, low, si, write
 from judge import class_b, noise, stands, steady
 from solve import solve
 
 ROOMS = ('loads', 'surge', 'closing', 'weld', 'sensing', 'unplugged', 'noise')
-MORE = ('broken',)          # for a whole device file. The Bench's brief doesn't name it, so no hand-in is judged by it
+MORE = ('small', 'broken')  # for a whole device file. The Bench's brief doesn't name them, so no hand-in is judged by them
 SAFE_VOLTS = 34.0           # on the blades, and the time to get there
 SAFE_TIME = 0.1
 DISTORTION = 0.05
@@ -308,10 +309,15 @@ def broken(circuit, out, workers):
     return room('broken', f'{len(melts)} of {len(runs)} shorts melt the fuse, the slowest after {max([row["melts_after_ms"] for row in melts] or [0]):.1f} ms; with one resistor of the bleeder open the blades have {open_:.0f} V after 0.1 s', findings, figures)
 
 
+def small_parts(circuit, out, workers):
+    """The control board's rules. They need no simulation."""
+    return small.small(circuit, finding, room)
+
+
 def judge(device, out, only=ROOMS, workers=8, tell=print):
     """Runs the rooms. A room that the design has no part for is said to be not run, with the reason."""
     circuit, rooms, trim = Circuit(device), [], 1.0
-    for name, how in (('loads', loads), ('surge', surge), ('closing', closing), ('weld', weld), ('sensing', sensing), ('unplugged', unplugged), ('broken', broken), ('noise', radio)):
+    for name, how in (('loads', loads), ('surge', surge), ('closing', closing), ('weld', weld), ('sensing', sensing), ('unplugged', unplugged), ('small', small_parts), ('broken', broken), ('noise', radio)):
         if name not in only:
             continue
         begun = time.time()

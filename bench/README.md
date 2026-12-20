@@ -1,6 +1,6 @@
 # The Bench loop: a model designs an inverter, and the twin scores it
 
-A model gets a brief and a catalogue of 69 real parts. It answers with a list of parts and the nets that they join. A program
+A model gets a brief and a catalogue of 70 real parts. It answers with a list of parts and the nets that they join. A program
 builds the circuit, runs it through the twin's rooms, and gives a score. No person is in the loop, and the model has no tools.
 
 ```
@@ -27,7 +27,7 @@ It needs Docker with KiCad's image (ngspice runs in it, with no network), numpy,
 | stage | does the transformer empty in each period? | by hand formulas |
 | ratings | steady currents and voltages beside each sheet | by hand formulas |
 | loads | distortion, power, losses and peaks at 25 to 100 % | ngspice, each switching period |
-| surge | 1, 2 and 6 kV between the blades | ngspice |
+| surge | 1, 2 and 6 kV between the blades from the standard's generator (IEC 61000-4-5, 2 ohm), and whether the fuse outlasts it | ngspice |
 | closing | the rush when the contacts close, at six moments | ngspice |
 | weld | does the link tell a welded contact from a sound one? | ngspice |
 | sensing | does the chip read the mains while the relays are open? | ngspice |
@@ -36,11 +36,19 @@ It needs Docker with KiCad's image (ngspice runs in it, with no network), numpy,
 | trip | 5,104 islands, bad mains and healthy events | the twin's own rig, with the real control code |
 | heat | each part at 50 degC and full load | an estimate, set by the twin's heat room on one board |
 
+Two more rooms judge a whole device file. The brief doesn't name them, so no hand-in is judged by them.
+
+| Room | What it asks | How |
+|---|---|---|
+| broken | each power part fails shorted: does the fuse melt, within what it can break, before the tracks do? Each resistor of the bleeder fails open: are the blades still safe? | ngspice, and the fuse's and the copper's I2t |
+| small | the control board: does each ground lead home, does each supply have a source, does each coil have its diode, does each divider stay inside the chip's range? | by rules |
+
 ## What a score doesn't say
 
-- The hand-in is the power circuit. The control board, the program and the layout are given.
+- The hand-in is the power circuit. The control board, the program and the layout are given. A resistor in series with a gate is on that board already, so one in a hand-in is left out, and the score's file says so.
 - Heat is an estimate, for a hand-in has no board. Noise ends at 5 MHz, for the layout decides above that.
 - There is no model of avalanche. A voltage past a rating means "past its rating", and not "destroyed".
+- The designs of 20 December 2026 were made from a brief that didn't say that a relay also has to close at the mains' peak. One model's second design failed on that alone. The brief says it now.
 - Nothing here was measured. `faults/` says how much the rooms catch of what another model planted.
 
 ## Files
@@ -48,9 +56,12 @@ It needs Docker with KiCad's image (ngspice runs in it, with no network), numpy,
 | File | What it is |
 |---|---|
 | `brief.md` | what the model is told |
-| `catalogue/parts.json` | 69 parts with 931 figures. 699 were read on a sheet, 194 are estimates and 38 are guesses |
+| `catalogue/parts.json` | 70 parts with 942 figures. 708 were read on a sheet, 195 are estimates and 39 are guesses |
 | `family.py` | a hand-in to a device file, and the sums that follow from the parts |
 | `complete.py` | the functions that a device needs, and steady ratings |
 | `deck.py`, `solve.py`, `judge.py`, `rooms.py` | the circuit for ngspice, and its verdicts |
 | `score.py`, `ask.py` | one score, and the loop with a model |
+| `last-night.json` | the inverter before its relays, as a hand-in |
+| `keep.py` | keeps a score in [`results/bench`](../results/bench), with the design, each room's verdict and what broke |
+| `test.py` | what went wrong in this harness before, kept from going wrong again |
 | `faults/` | faults that another model wrote, and how many the rooms caught |

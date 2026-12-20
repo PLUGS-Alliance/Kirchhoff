@@ -126,7 +126,7 @@ def build(hand_in):
     for ref in ('R46', 'R47', 'K1', 'K2', 'Q7', 'Q8', 'D9', 'D10', 'R42', 'R43', 'F2'):
         board.pop(ref, None)
     # The board's own names get a mark, so that a hand-in can use any name.
-    device['parts'] = {f'{ref}.b': copy.deepcopy(part) for ref, part in board.items()}
+    device['parts'] = {f'{ref}_B': copy.deepcopy(part) for ref, part in board.items()}
     sense = hand_in.get('sense') or {}
     # The board's inner nets are out of a hand-in's reach. If it uses the name of one, its own net gets a mark.
     inner = {net for part in device['parts'].values() for net in part['pins'].values()} - set(GIVEN + PHASES + GATES + COILS + ('LG', 'AC1', 'AC2'))
