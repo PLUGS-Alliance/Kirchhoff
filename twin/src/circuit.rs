@@ -273,7 +273,7 @@ pub fn deck(device: &Device, plan: &Plan, drive: &Drive, title: &str) -> Result<
         let kind = if device.has(&place) { device.text(&place)? } else { typed };
         let stage = match kind {
             "bulk" | "mlcc-100V" | "flyback" | "flyback-sense" | "fet-200" | "resistor-3W" | "mlcc-250V" | "panel-terminal" | "cap-y" => true,
-            "diode-fast" | "diode-sic" => true,
+            "diode-fast" | "diode-clamp" | "diode-sic" => true,
             _ => false,
         };
         if stage && !drive.whole {
@@ -352,8 +352,8 @@ pub fn deck(device: &Device, plan: &Plan, drive: &Drive, title: &str) -> Result<
                 if !models.contains(&model) { models.push(model); }
                 deck.diode(name, &format!("{}b", name), on("S"), on("D"), "body600", 0.02);
             }
-            "diode-sic" | "diode-fast" => {
-                let model = if kind == "diode-sic" { "sic" } else { "fast" };
+            "diode-sic" | "diode-fast" | "diode-clamp" => {
+                let model = if kind == "diode-sic" { "sic" } else if kind == "diode-clamp" { "clamp" } else { "fast" };
                 let back = if kind == "diode-sic" { 0.0 } else {
                     figures.of(kind, if drive.quick { "recovery_least" } else { "recovery" }, Quantity::Time)?
                 };

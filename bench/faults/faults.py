@@ -5,11 +5,11 @@
     python3 bench/faults/faults.py run OUT                                  the rooms judge them
     python3 bench/faults/faults.py tell OUT                                 misses, false alarms, score
 """
-import argparse, copy, json, pathlib, random, sys
+import argparse, concurrent.futures, copy, json, pathlib, random, sys, traceback
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
-import ask, deck
+import ask, deck, family, score
 
 DEVICE = HERE.parent.parent / 'devices' / 'micro-inverter.json'
 
@@ -117,6 +117,64 @@ def review(said):
     print(f'{len(verdicts)} judged, and {agree} of {len(changes)} as the planter has them. US${answer.get("total_cost_usd", 0):.3f}')
 
 
+def run(said):
+    """Each change by itself through every room that a device file can go through."""
+    device, planted, out = json.loads(DEVICE.read_text()), json.loads((HERE / 'planted.json').read_text()), pathlib.Path(said.who)
+    out.mkdir(parents=True, exist_ok=True)
+
+    def one(change):
+        place, lines = out / change['id'], []
+        place.mkdir(exist_ok=True)
+        if (place / 'verdict.json').exists():
+            return
+        try:
+            changed = family.derive(apply(device, change['edits']))
+            _, whole, found, efficiency, _ = score.judge(changed, place, pathlib.Path(said.twin), said.workers, lines.append, drawn=True)
+            stopped = [got['room'] for got in found if got['verdict'] == 'fail'] + [f'completeness: {name}' for name in whole['fails']]
+            verdict = {'id': change['id'], 'stopped': bool(stopped), 'by': stopped, 'completeness': whole['share'], 'efficiency': efficiency, 'first': next((line.strip() for line in lines if line.startswith('    ')), '')}
+        except Exception as fault:
+            # A room that can't even read the design stops it, and says so.
+            lines.append(traceback.format_exc())
+            verdict = {'id': change['id'], 'stopped': True, 'by': ['cannot be read'], 'first': f'{type(fault).__name__}: {fault}'[:300]}
+        (place / 'said.txt').write_text('\n'.join(lines) + '\n')
+        (place / 'verdict.json').write_text(json.dumps(verdict, indent=1) + '\n')
+        for raw in place.glob('decks/*.raw'):
+            raw.unlink()
+        print(change['id'], 'stopped by ' + ', '.join(verdict['by']) if verdict['stopped'] else 'released', '|', verdict['first'][:140], flush=True)
+
+    changes = [{'id': 'AS-BUILT', 'edits': []}] + planted['changes']
+    if said.only:
+        changes = [change for change in changes if change['id'] in said.only.split(',')]
+    with concurrent.futures.ThreadPoolExecutor(said.at_once) as pool:
+        list(pool.map(one, changes))
+
+
+def tell(said):
+    """Misses and false alarms. A change counts when the planter and the reviewer agree on it. The others are listed."""
+    planted, review, out = json.loads((HERE / 'planted.json').read_text()), json.loads((HERE / 'review.json').read_text())['verdicts'], pathlib.Path(said.who)
+    rows = []
+    for change in planted['changes']:
+        path = out / change['id'] / 'verdict.json'
+        if not path.exists():
+            continue
+        verdict = json.loads(path.read_text())
+        agreed = review.get(change['id'], {}).get('verdict') == ('sound' if change['sound'] else 'breaks')
+        rows.append({'id': change['id'], 'sound': change['sound'], 'seen': change['seen'], 'breaks': change['breaks'], 'agreed': agreed, 'reviewer': review.get(change['id'], {}).get('verdict'), 'stopped': verdict['stopped'], 'by': verdict['by'], 'edits': change['edits'], 'why': change['why']})
+    counted = [row for row in rows if row['agreed']]
+    bad, good = [row for row in counted if not row['sound']], [row for row in counted if row['sound']]
+    missed, alarms = [row for row in bad if not row['stopped']], [row for row in good if row['stopped']]
+    result = {'by': json.loads((HERE / 'planted.json').read_text())['by'], 'faults': len(bad), 'missed': [row['id'] for row in missed], 'sound': len(good), 'false_alarms': [row['id'] for row in alarms],
+              'score': round(max(0.0, 1 - len(missed) / max(1, len(bad)) - len(alarms) / max(1, len(good))), 4), 'disputed': [row['id'] for row in rows if not row['agreed']],
+              'by_how_easy': {how: [sum(1 for row in bad if row['seen'] == how and row['stopped']), sum(1 for row in bad if row['seen'] == how)] for how in ('easy', 'hard', 'quiet')}, 'rows': rows}
+    (out / 'result.json').write_text(json.dumps(result, indent=1) + '\n')
+    print(f'score {result["score"]}: {len(missed)} of {len(bad)} faults missed, {len(alarms)} of {len(good)} sound changes stopped, {len(result["disputed"])} disputed')
+    print('by how easy they were meant to be:', result['by_how_easy'])
+    for row in missed:
+        print('  missed', row['id'], row['seen'], '|', json.dumps(row['edits'])[:130], '|', row['breaks'][:90])
+    for row in alarms:
+        print('  false alarm', row['id'], row['by'], json.dumps(row['edits'])[:130])
+
+
 if __name__ == '__main__':
     parse = argparse.ArgumentParser()
     parse.add_argument('what', choices=('plant', 'review', 'run', 'tell'))
@@ -124,5 +182,8 @@ if __name__ == '__main__':
     parse.add_argument('--faults', type=int, default=30)
     parse.add_argument('--sound', type=int, default=15)
     parse.add_argument('--workers', type=int, default=5)
+    parse.add_argument('--at-once', type=int, default=4)
+    parse.add_argument('--twin', default=str(HERE.parent.parent / 'bazel-bin/twin/twin'))
+    parse.add_argument('--only', default='')
     given = parse.parse_args()
-    {'plant': plant, 'review': review}.get(given.what, lambda _: sys.exit('not yet'))(given)
+    {'plant': plant, 'review': review, 'run': run, 'tell': tell}[given.what](given)

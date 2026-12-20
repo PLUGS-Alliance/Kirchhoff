@@ -64,7 +64,8 @@ class Circuit:
     def kind(self, ref):
         name = self.parts[ref]['type']
         said = self.types.get(name, {}).get('kind')
-        return CATALOGUE_KINDS.get(said, said) if said else KINDS.get(name, 'other')
+        said = said or name
+        return CATALOGUE_KINDS.get(said) or KINDS.get(said) or (said if said in KINDS.values() else 'other')
 
     def of(self, *kinds):
         return [ref for ref in self.parts if self.kind(ref) in kinds]

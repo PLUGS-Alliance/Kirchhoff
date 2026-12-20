@@ -22,7 +22,7 @@
    }
   },
   "D1": {
-   "type": "ufast-600V-1A-ES1J",
+   "type": "ufast-600V-2A-STTH2R06U",
    "pins": {
     "A": "SW1",
     "K": "CL1"
@@ -74,7 +74,7 @@
    }
   },
   "D2": {
-   "type": "ufast-600V-1A-ES1J",
+   "type": "ufast-600V-2A-STTH2R06U",
    "pins": {
     "A": "SW2",
     "K": "CL2"

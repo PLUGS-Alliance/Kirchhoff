@@ -38,11 +38,11 @@ def heat(circuit, lost):
             # Its coil is hotter than the air round it, and the sheet's limit is for that air.
             rows.append((ref, box, circuit.figure(ref, 'ceiling', 85.0)))
             continue
-        key = own.get('kind') if own.get('kind') in OVER_BOX else kind
+        key = own.get('kind') if own.get('kind') in OVER_BOX else {'diode-sic': 'diode-out', 'diode-fast': 'diode-clamp', 'diode-clamp': 'diode-clamp'}.get(circuit.parts[ref]['type'], kind)
         inside = circuit.figure(ref, 'inside', 0.0)
         plain = circuit.parts[ref].get('plain')
         limit = PLAIN[plain][2] if plain else circuit.figure(ref, 'ceiling', 110.0 if kind == 'transformer' else 125.0)
-        rows.append((ref, box + watts * (inside + OVER_BOX.get(key, 40.0)), limit - COLD.get(key if key in COLD else kind, 0)))
+        rows.append((ref, box + watts * (inside + OVER_BOX.get(key, 40.0)), limit - (0 if 'heat' in own else COLD.get(key if key in COLD else kind, 0))))    # a device file has that taken off already
     return rows, box
 
 
@@ -76,10 +76,19 @@ def drained(circuit):
     return on / period, off / period
 
 
+def told_to_the_twin(device):
+    """A copy whose catalogue types hold just what the twin's rig reads, each with a source that the file lists."""
+    device, keep = json.loads(json.dumps(device)), {'relay': {'operate': 'operate', 'release': 'release', 'contact': 'contact_ohms'}, 'varistor': {'knee': 'knee', 'clamp': 'clamp', 'clamp_amps': 'clamp_amps'}}
+    for kind in device['types'].values():
+        if 'catalogue' in kind or kind.get('part') is None:
+            kind['model'] = {name: [kind['model'][said][0].split(' peak')[0], kind['model'][said][1], 'hand-in'] for name, said in keep.get(kind['kind'], {}).items()}
+    return device
+
+
 def trip(device, out, twin):
     """The trip room's quick run: islands, bad mains and healthy mains, with the program compiled and the parts' tolerances."""
-    path = out / 'device.json'
-    path.write_text(json.dumps(device))
+    path = out / 'trip-device.json'
+    path.write_text(json.dumps(told_to_the_twin(device)))
     done = subprocess.run([str(twin), str(path), 'trip-quick', str(out)], capture_output=True, text=True, timeout=900)
     said = (done.stdout + done.stderr).strip()
     found = []
@@ -100,6 +109,46 @@ def trip(device, out, twin):
     return {'room': 'trip', 'verdict': 'pass' if ok else 'fail', 'says': said.splitlines()[0][:300] if said else 'it said nothing', 'findings': found or [rooms.finding('device', 'runs that ended', 0, 1, 'run', 'at least')], 'figures': told if len(json.dumps(told)) < 4000 else {}}
 
 
+def schematic(device, out, twin):
+    """The twin's proved check of the drawing: every pin's voltage beside its limits, and the insulation between nets."""
+    path = out / 'schematic-device.json'
+    path.write_text(json.dumps(device))
+    done = subprocess.run([str(twin), str(path), 'schematic', str(out)], capture_output=True, text=True, timeout=600)
+    said = (done.stdout + done.stderr).strip()
+    return {'room': 'schematic', 'verdict': 'pass' if done.returncode == 0 else 'fail', 'says': said[:400], 'findings': [rooms.finding('device', 'the drawing holds', int(done.returncode == 0), 1, '', 'at least')], 'figures': {}}
+
+
+def judge(device, out, twin, workers=8, tell=print, drawn=False):
+    """Every room that a device file can go through, and what it is missing. `drawn` is for a whole device file, whose drawing the twin can check."""
+    circuit = Circuit(device)
+    whole = complete.completeness(circuit)
+    tell(f'completeness {whole["share"]:.0%}' + ''.join(f'\n    {"MUST " if row["must"] else ""}{row["function"]}: {row["wrong"]}' for row in whole['missing']))
+    on, off = drained(circuit)
+    stage = [rooms.finding('device', 'the share of a period that the stage needs to fill and empty at the peak', (on + off) * 100, 98.0, '%'), rooms.finding('device', 'the share of a period that a switch is on', on * 100, 60.0, '%')]
+    rates = [rooms.finding(f'part:{ref}', what, value, round(limit, 3), unit) for ref, what, value, limit, unit in complete.ratings(circuit)]
+    found = [schematic(device, out, twin)] if drawn else []
+    found += [rooms.room('stage', f'at the peak it fills for {on:.0%} and empties for {off:.0%} of a period', stage), rooms.room('ratings', 'steady currents and voltages beside the sheets', rates)]
+    for got in found:
+        tell(f'{got["room"]:10} {got["verdict"]:8} {got["says"]}')
+        [tell(f'    {" ".join(f["on"])}: {f["what"]}: {f["value"]:g} {f["unit"]}, {f["sense"]} {f["limit"]:g}') for f in got['findings'] if not f['holds']]
+    found += rooms.judge(device, out / 'decks', workers=workers, tell=tell)['rooms']
+    got = trip(device, out, twin)
+    tell(f'trip       {got["verdict"]:8} {got["says"]}')
+    found.append(got)
+    loads, temperatures = next(got for got in found if got['room'] == 'loads')['figures'], None
+    full = loads.get('loads', {}).get('1.00')
+    if full:
+        temperatures, box = heat(circuit, full['losses'])
+        rows = [rooms.finding(f'part:{ref}', 'temperature at 50 degC and full load, estimated', t, limit, 'degC') for ref, t, limit in temperatures]
+        # What a resistor may lose falls by a fifth in a box this hot.
+        rows += [rooms.finding(f'part:{ref}', 'what it loses', full['losses'].get(ref, 0.0), round(circuit.figure(ref, 'watts') * 0.8, 3), 'W') for ref in circuit.parts if circuit.parts[ref].get('plain') == 'res' and 'watts' in circuit.parts[ref]]
+        hot = max(temperatures, key=lambda row: (row[1] - AIR) / (row[2] - AIR))
+        got = rooms.room('heat', f'about {box:.0f} degC in the box; the nearest to its limit is {hot[0]} at {hot[1]:.0f} of {hot[2]:.0f} degC', rows)
+        tell(f'heat       {got["verdict"]:8} {got["says"]}')
+        found.append(got)
+    return circuit, whole, found, loads.get('weighted_efficiency'), temperatures
+
+
 def score(hand_in, out, reference=None, twin=ROOT / 'bazel-bin/twin/twin', workers=8, tell=print):
     out.mkdir(parents=True, exist_ok=True)
     begun = time.time()
@@ -112,40 +161,17 @@ def score(hand_in, out, reference=None, twin=ROOT / 'bazel-bin/twin/twin', worke
         result |= {'built': False, 'faults': faults, 'score': 0.0, 'ranked': False, 'progress': 0.0, 'why': 'it cannot be built'}
         (out / 'score.json').write_text(json.dumps(result, indent=1) + '\n')
         return result
-    circuit, offer = Circuit(device), family.catalogue()
     (out / 'device.json').write_text(json.dumps(device, indent=1))
-    whole = complete.completeness(circuit)
-    tell(f'completeness {whole["share"]:.0%}' + ''.join(f'\n    {"MUST " if row["must"] else ""}{row["function"]}: {row["wrong"]}' for row in whole['missing']))
-    on, off = drained(circuit)
-    stage = [rooms.finding('device', 'the share of a period that the stage needs to fill and empty at the peak', (on + off) * 100, 98.0, '%'), rooms.finding('device', 'the share of a period that a switch is on', on * 100, 60.0, '%')]
-    rates = [rooms.finding(f'part:{ref}', what, value, round(limit, 3), unit) for ref, what, value, limit, unit in complete.ratings(circuit)]
-    found = [rooms.room('stage', f'at the peak it fills for {on:.0%} and empties for {off:.0%} of a period', stage), rooms.room('ratings', 'steady currents and voltages beside the sheets', rates)]
-    for got in found:
-        tell(f'{got["room"]:10} {got["verdict"]:8} {got["says"]}')
-        [tell(f'    {" ".join(f["on"])}: {f["what"]}: {f["value"]:g} {f["unit"]}, {f["sense"]} {f["limit"]:g}') for f in got['findings'] if not f['holds']]
-    found += rooms.judge(device, out / 'decks', workers=workers, tell=tell)['rooms']
-    by = {got['room']: got for got in found}
-    got = trip(device, out, twin)
-    tell(f'trip       {got["verdict"]:8} {got["says"]}')
-    found.append(got)
+    circuit, whole, found, efficiency, temperatures = judge(device, out, twin, workers, tell)
     figures = {}
-    full = by['loads']['figures'].get('loads', {}).get('1.00')
-    if full:
-        temperatures, box = heat(circuit, full['losses'])
-        rows = [rooms.finding(f'part:{ref}', 'temperature at 50 degC and full load, estimated', t, limit, 'degC') for ref, t, limit in temperatures]
-        # What a resistor may lose falls by a fifth in a box this hot.
-        rows += [rooms.finding(f'part:{ref}', 'what it loses', full['losses'].get(ref, 0.0), round(circuit.figure(ref, 'watts') * 0.8, 3), 'W') for ref in circuit.parts if circuit.parts[ref].get('plain') == 'res' and 'watts' in circuit.parts[ref]]
-        hot = max(temperatures, key=lambda row: (row[1] - AIR) / (row[2] - AIR))
-        got = rooms.room('heat', f'about {box:.0f} degC in the box; the nearest to its limit is {hot[0]} at {hot[1]:.0f} of {hot[2]:.0f} degC', rows)
-        tell(f'heat       {got["verdict"]:8} {got["says"]}')
-        found.append(got)
+    if temperatures:
         figures['heat'] = max(0.01, min((limit - t) / (limit - AIR) for _, t, limit in temperatures))
-        figures['loss'] = 1 - by['loads']['figures']['weighted_efficiency']
+        figures['loss'] = 1 - efficiency
     # A part's rating and a rule's limit count alike here. Counts and the noise in dB have no share to give.
     margins = [(1 - f['value'] / f['limit'], got['room'], f) for got in found for f in got['findings'] if f['sense'] == 'at most' and f['limit'] and got['room'] not in ('heat', 'stage', 'ratings') and f['unit'] != 'dB' and 'false' not in f['what'] and 'healthy' not in f['what']]
     least = min(margins, key=lambda row: row[0])
     figures['margin'] = max(0.01, least[0])
-    figures['price'], figures['mass'] = bill(circuit, offer)
+    figures['price'], figures['mass'] = bill(circuit, family.catalogue())
     gates = [got for got in found if got['verdict'] != 'not run']
     failed = [got['room'] for got in gates if got['verdict'] == 'fail']
     # What the design has no part for was not run, and the list of functions speaks for it.

@@ -34,6 +34,7 @@
     "murata": "Murata, NCU18 data sheet, https://mouser.com/pdfDocs/ncu18.pdf",
     "te-rt": "TE Connectivity, Schrack RT1 power relay, 12 V coil, https://static.rapidonline.com/pdf/504255_da_en_01.pdf",
     "murata-y": "Murata, DE1 series safety capacitors, class X1 and Y1, distributor listing https://uk.rs-online.com/web/p/single-layer-ceramic-capacitors/9131096",
+    "st-clamp": "STMicroelectronics, STTH2R06 data sheet, https://www.st.com/resource/en/datasheet/stth2r06.pdf",
     "bss138": "onsemi, BSS138 data sheet, https://www.onsemi.com/pdf/datasheet/bss138-d.pdf",
     "lite-on": "Lite-On, LTST-C190KGKT listing, https://www.digikey.com/en/products/detail/liteon/LTST-C190KGKT/386815",
     "kicad-lands": "the KiCad footprint library, https://gitlab.com/kicad/libraries/kicad-footprints",
@@ -210,6 +211,13 @@
       "body": ["-3.3 mm", "-1.3 mm", "3.3 mm", "1.3 mm"],
       "height": "2.3 mm",
       "pads": [["1", "-2.4 mm", "0 mm", "1.7 mm", "1.8 mm"], ["2", "2.4 mm", "0 mm", "1.7 mm", "1.8 mm"]]
+    },
+    "SMB": {
+      "source": "st-clamp, p. 7, its body, with pads for 3.1 mm between them",
+      "mark": "E",
+      "body": ["-3.3 mm", "-2 mm", "3.3 mm", "2 mm"],
+      "height": "2.45 mm",
+      "pads": [["1", "-2.55 mm", "0 mm", "2 mm", "2.4 mm"], ["2", "2.55 mm", "0 mm", "2 mm", "2.4 mm"]]
     },
     "radial-18": {
       "source": "nichicon",
@@ -606,6 +614,28 @@
         "recovery": ["20 ns", "?", "typical, how long it goes on conducting backwards when it turns off"],
         "recovery_least": ["1 ns", "?", "design, the worst for the clamp: a diode that gives nothing back"],
         "most_volts": ["600 V", "K", "onsemi"]
+      }
+    },
+    "diode-clamp": {
+      "part": "STTH2R06U",
+      "maker": "STMicroelectronics",
+      "source": "st-clamp",
+      "mark": "K",
+      "land": "SMB",
+      "ground": "K",
+      "pins": [{"pin": "1", "name": "K", "role": "passive"}, {"pin": "2", "name": "A", "role": "passive", "min": "-600 V"}],
+      "heat": {
+        "inside": ["25 K/W", "K", "st-clamp, p. 2, junction to lead"],
+        "ceiling": ["150 degC", "K", "design, 25 degrees below its limit of 175"],
+        "mass": ["110 mg", "K", "st-clamp, p. 9"]
+      },
+      "model": {
+        "forward": ["1.05 V", "E", "st-clamp, Figure 2, its greatest at 25 degC is 1.5 V at 1 A"],
+        "slope": ["450 mohm", "E", "st-clamp, as forward"],
+        "junction": ["16 pF", "E", "st-clamp, Figure 10, at 4 V"],
+        "recovery": ["30 ns", "K", "st-clamp, p. 3, at most"],
+        "recovery_least": ["1 ns", "?", "design, the worst for the clamp: a diode that gives nothing back"],
+        "most_volts": ["600 V", "K", "st-clamp"]
       }
     },
     "bulk": {
@@ -1297,7 +1327,7 @@
       "pins": {"PV": "PV", "SW": "SW1", "SA": "SA1", "SR": "HRET", "AR": "GNDM", "AS": "AUX"}
     },
     "Q1": {"type": "fet-200", "pins": {"G": "G1", "D": "SW1", "S": "PGND"}},
-    "D1": {"type": "diode-fast", "pins": {"K": "CL1", "A": "SW1"}},
+    "D1": {"type": "diode-clamp", "pins": {"K": "CL1", "A": "SW1"}},
     "C9": {"type": "mlcc-250V", "value": "100 nF", "pins": {"1": "CL1", "2": "PV"}},
     "R1": {
       "type": "resistor-3W",
@@ -1314,7 +1344,7 @@
       "pins": {"PV": "PV", "SW": "SW2", "SA": "SA2", "SR": "HRET", "AR": null, "AS": null}
     },
     "Q2": {"type": "fet-200", "pins": {"G": "G2", "D": "SW2", "S": "PGND"}},
-    "D2": {"type": "diode-fast", "pins": {"K": "CL2", "A": "SW2"}},
+    "D2": {"type": "diode-clamp", "pins": {"K": "CL2", "A": "SW2"}},
     "C10": {"type": "mlcc-250V", "value": "100 nF", "pins": {"1": "CL2", "2": "PV"}},
     "R2": {
       "type": "resistor-3W",

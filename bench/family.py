@@ -114,6 +114,8 @@ def build(hand_in):
                 part['pins'][pin] = None
     device['parts'] = {ref: part for ref, part in device['parts'].items() if None not in (part['pins'].get('1', ''), part['pins'].get('2', ''))}
 
+    # The twin's own rooms ask that each figure names a source that the file lists.
+    device['sources']['hand-in'] = 'the hand-in that this file was built from'
     device['types'] = dict(device['types'])
     touched = {}
     for ref, said in given.items():
@@ -327,7 +329,7 @@ def wrong_wires(circuit, touched):
 
 def summed(device, circuit, touched):
     """The figures that the trip room's rig takes as sums: the link, the filter, the store."""
-    k = lambda number, unit: [text(number, unit), 'E', 'from the parts of the hand-in']
+    k = lambda number, unit: [text(number, unit), 'E', 'hand-in, summed over its parts']
     of = lambda *kinds: [(ref, part) for ref, (kind, part) in touched.items() if kind in kinds]
     farads = lambda ref: circuit.figure(ref, 'value') if 'value' in circuit.parts[ref] else circuit.figure(ref, 'capacitance')
     across = lambda ref: set(circuit.parts[ref]['pins'].values())
@@ -348,3 +350,61 @@ def summed(device, circuit, touched):
                         'capacitor': k(max(filter_, 1e-9), 'F'), 'bridge_resistance': k(2 * max(circuit.figure(ref, 'on_hot') for ref in bridge), 'ohm')}
     shunt = next(ref for ref, part in of('shunt') if set(part['pins'].values()) == {'BRET', 'HRET'})
     device['sense']['shunt'] = k(circuit.figure(shunt, 'ohms'), 'ohm')
+
+
+def derive(device):
+    """A device file whose sums follow from its parts: what the trip room's rig takes for the link, the store, the filter and the dividers.
+
+    The file states them by hand, beside the parts. So a part could change, and the rig would go on with the old figure.
+    """
+    device = copy.deepcopy(device)
+    circuit = Circuit(device)
+    k = lambda number, unit: [text(number, unit), 'E', 'design, summed over the parts']
+    ohms = lambda ref: circuit.figure(ref, 'ohms', 0.0)
+    farads = lambda ref: circuit.figure(ref, 'value', 0.0)
+    across = lambda ref: set(circuit.ends(ref))
+    way = ('coil', 'choke', 'fuse', 'relay')
+    to = lambda net, end: circuit.series(way, net, end) is not None
+    caps = circuit.of('cap')
+    device['stage']['link'] = k(max(sum(farads(ref) for ref in caps if 'LINK' in across(ref) and across(ref) & {'HRET', 'BRET'}), 1e-9), 'F')
+    device['panel']['store'] = k(max(sum(farads(ref) for ref in caps if across(ref) == {'PV', 'PGND'}), 1e-6), 'F')
+    coils, chokes = [ref for ref in circuit.of('coil') if any(to(net, 'L') or to(net, 'N') for net in across(ref))], circuit.of('choke')
+    device['filter']['coil'] = k(max(sum(circuit.figure(ref, 'value') for ref in coils), 1e-6), 'H')
+    device['filter']['choke_leak'] = k(max(sum(circuit.figure(ref, 'value') for ref in chokes) * 0.006, 1e-7), 'H')
+    device['filter']['capacitor'] = k(max(sum(farads(ref) for ref in caps if sum(to(net, 'L') for net in across(ref)) == 1 and sum(to(net, 'N') for net in across(ref)) == 1), 1e-9), 'F')
+    shunts = [ref for ref in circuit.parts if circuit.parts[ref]['type'] == 'shunt' and across(ref) == {'BRET', 'HRET'}]
+    if shunts:
+        device['sense']['shunt'] = k(1 / sum(1 / ohms(ref) for ref in shunts), 'ohm')
+
+    def chain(start, stop):
+        """The resistance of a row of resistors, through nets that the file calls divided."""
+        inside = {name for name, net in circuit.nets.items() if net['kind'] == 'divided'}
+        seen, queue = {start}, [(start, 0.0)]
+        while queue:
+            net, total = queue.pop()
+            for ref in circuit.of('res'):
+                a, b = circuit.ends(ref)
+                for one, other in ((a, b), (b, a)):
+                    if one == net and other not in seen and ohms(ref):
+                        if other == stop:
+                            return total + ohms(ref)
+                        if other in inside:
+                            seen.add(other)
+                            queue.append((other, total + ohms(ref)))
+        return None
+
+    chip = next((ref for ref in circuit.parts if circuit.kind(ref) == 'controller'), None)
+    if chip:
+        pins = circuit.pins(chip)
+        beside = lambda a, b: a * b / (a + b) if a and b else a or b
+        for name, pin, tops in (('line', 'PA0', ('LG', 'L')), ('link', 'PA6', ('LINK',)), ('panel', 'PA5', ('PK',))):
+            top = next((x for x in (chain(net, pins.get(pin)) for net in tops) if x), None)
+            bottom = beside(chain(pins.get(pin), 'GNDM'), chain(pins.get(pin), 'M33') if name == 'line' else None)
+            if top and f'{name}_top' in device['sense']:
+                device['sense'][f'{name}_top'] = k(top, 'ohm')
+            if bottom and f'{name}_bottom' in device['sense']:
+                device['sense'][f'{name}_bottom'] = k(bottom, 'ohm')
+        up, down = chain(pins.get('PA0'), 'M33'), chain(pins.get('PA0'), 'GNDM')
+        if up and down and 'line_middle' in device['sense']:
+            device['sense']['line_middle'] = k(3.3 * down / (up + down), 'V')
+    return device
