@@ -44,6 +44,11 @@ FAULTS = [
     ('the current does not fall with the voltage', [('wave.rt', 'if cut > 0 && most < self.peak {', 'if cut > 0 && most < self.peak && false {')]),
     ('no try after the voltage rises', [('wave.rt', '&& set.try_free < away {', '&& set.try_free < away && false {')]),
     ('a try that never ends', [('wave.rt', 'self.tries -= 1;', '')]),
+    ('no question when the frequency drifts', [('wave.rt', 'set.drift < self.lag.unsigned_abs() {', 'set.drift < self.lag.unsigned_abs() && false {')]),
+    ('a drift of the frequency alone stops it', [('wave.rt', 'if 3 <= self.grown {', 'if true {')]),
+    ('a question that never ends', [('wave.rt', 'self.asking -= 1;', '')]),
+    ('the answer to a question never counts', [('wave.rt', 'if 3 <= self.grown {', 'if false {')]),
+    ('the finer time of a crossing with the wrong sign', [('wave.rt', 'middle.saturating_sub(past)', 'middle.saturating_add(past)')]),
     ('each side held against the other one', [('wave.rt', 'let steady = if self.positive { self.steady_up }', 'let steady = if !self.positive { self.steady_up }')]),
     ('the resting points of the two pins taken as equal', [('wave.rt', 'apart.saturating_sub(self.apart / 256)', 'apart')]),
 ]

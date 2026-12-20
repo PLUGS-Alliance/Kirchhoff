@@ -249,6 +249,8 @@ enum Harm {
     /// A bit of the flash flips, in the table of interrupts, where nothing that runs uses it.
     Spoiled,
     Hot(f64),
+    /// Something in the program writes where a limit stands.
+    Stray,
 }
 
 /// The room for the firmware: what a real program has to do besides the trip, which is the next room's.
@@ -300,6 +302,7 @@ pub fn room(device: &Device, out: &str, firmware: &str) -> Result<bool, String> 
         ("a bit of the flash flips", Harm::Spoiled, 100.0 * most_off),
         ("the thermistor says 5 % over the limit", Harm::Hot(hot * 0.95), 10.0 * most_off),
         ("the thermistor comes off", Harm::Hot(1.0e9), 10.0 * most_off),
+        ("something else in the program writes over a limit", Harm::Stray, most_off),
     ] {
         let mut longest: f64 = 0.0;
         let mut held: f64 = 0.0;
@@ -325,6 +328,7 @@ pub fn room(device: &Device, out: &str, firmware: &str) -> Result<bool, String> 
                 Harm::CrystalStops => quiet.joined.chip.crack(),
                 Harm::Spoiled => quiet.joined.chip.spoil(chip::FLASH + 4 * (40 + (k as u32 % 10)), k as u32),
                 Harm::Hot(ohms) => quiet.joined.heat(ohms, above),
+                Harm::Stray => quiet.joined.chip.stray(booted.symbols.setup + 4 * (k as u32 % 60), 0x7FFF_FFFF),
             }
             let start = quiet.time;
             let took = quiet.until(&plan, false, 1.0);
@@ -366,6 +370,61 @@ pub fn room(device: &Device, out: &str, firmware: &str) -> Result<bool, String> 
         }
         harms.push((name, longest, held, coils));
     }
+    // A chip that the factory hasn't locked may hold any program. This one sees it and never feeds the wires.
+    let shut = chip::Chip::LOCKED;
+    let mut opens = 0;
+    let trials = [
+        ("as it is sold", chip::Chip::NEW), ("with its debug port open", [shut[0] & !255 | 0xAA, shut[1], shut[2]]),
+        ("with its debug port half shut", [shut[0] & !255 | 0xBB, shut[1], shut[2]]),
+        ("that starts where a pin says", [shut[0] | 1 << 26, shut[1], shut[2]]), ("whose last page can be written", [shut[0], 0x003E_0000, shut[2]]),
+        ("whose start isn't locked", [shut[0], shut[1], 0]), ("that is locked", shut),
+    ];
+    for (name, locks) in trials {
+        let mut quiet = Quiet::new(&plan, &set, &booted, 5);
+        quiet.joined.chip.lock(locks);
+        quiet.waited(&plan);
+        let feeds = quiet.until(&plan, true, 0.5).is_some();
+        if feeds != (locks == shut) {
+            faults.push(format!("a chip {} {}", name, if feeds { "feeds the wires" } else { "doesn't feed the wires" }));
+        }
+        opens += (feeds && locks != shut) as u32;
+    }
+    rows.push((String::from("unlocked_chips_tried"), format!("{}", trials.len() - 1)));
+    rows.push((String::from("unlocked_chips_that_feed"), format!("{}", opens)));
+
+    // What the lamp says. A person counts the flashes, and the number has to be the right one.
+    let mut codes = Vec::new();
+    for (name, want, harm, locks) in [
+        ("at full power, a wink for each tenth", 10, None, shut), ("too hot", 5, Some(Harm::Hot(hot * 0.5)), shut),
+        ("a damaged program", 6, Some(Harm::Spoiled), shut), ("a chip that isn't locked", 7, None, chip::Chip::NEW),
+    ] {
+        let mut quiet = Quiet::new(&plan, &set, &booted, 6);
+        if locks != shut {
+            quiet.joined.chip.lock(locks);
+        }
+        quiet.waited(&plan);
+        match harm {
+            Some(Harm::Hot(ohms)) => quiet.joined.heat(ohms, above),
+            Some(Harm::Spoiled) => quiet.joined.chip.spoil(chip::FLASH + 4 * 41, 3),
+            _ => {}
+        }
+        while quiet.time < 1.0 {
+            quiet.step(&plan);
+        }
+        // Two rounds of the lamp.
+        let (from, mut lit, mut count) = (quiet.time, quiet.joined.chip.out().lamp, 0);
+        while quiet.time < from + 9.6 {
+            quiet.step(&plan);
+            let now = quiet.joined.chip.out().lamp;
+            count += (now && !lit) as u32;
+            lit = now;
+        }
+        if count != 2 * want {
+            faults.push(format!("the lamp gives {} flashes in two rounds and not {}: {}", count, 2 * want, name));
+        }
+        codes.push(format!("    {{\"what\": \"{}\", \"flashes\": {}}}", name, count / 2));
+    }
+
     // One that is only just cool enough has to go on.
     let mut quiet = Quiet::new(&plan, &set, &booted, 7);
     quiet.waited(&plan);
@@ -413,6 +472,7 @@ pub fn room(device: &Device, out: &str, firmware: &str) -> Result<bool, String> 
     let pass = faults.is_empty();
     let mut all = Vec::new();
     all.push(most(&["part:U6"], "longest run of the control's interrupt", calm.longest * 1.0e6, booted.most_busy * 1.0e6, "us"));
+    all.push(most(&["part:J3", "part:U6"], "chips that the factory hasn't locked and that feed the wires, of six", opens as f64, 0.0, ""));
     for (name, took, held, coils) in &harms {
         let within = 1000.0 * if name.starts_with("the thermistor") { 10.0 * most_off } else if name.starts_with("a bit") { 100.0 * most_off } else { most_off };
         all.push(most(&["part:U6"], &format!("{}: time until the drivers are off", name), *took * 1000.0, within, "ms"));
@@ -439,6 +499,7 @@ pub fn room(device: &Device, out: &str, firmware: &str) -> Result<bool, String> 
         text.push_str(&format!("  \"{}\": {},\n", name, value));
     }
     let list: Vec<String> = harms.iter().map(|one: &(&str, f64, f64, f64)| format!("    {{\"what\": \"{}\", \"off_in_ms\": {}, \"coils_off_in_ms\": {}, \"switch_on_us\": {}}}", one.0, round(one.1 * 1000.0, 3), round(one.3 * 1000.0, 3), round(one.2 * 1.0e6, 1))).collect();
+    text.push_str(&format!("  \"lamp\": [\n{}\n  ],\n", codes.join(",\n")));
     text.push_str(&format!("  \"harms\": [\n{}\n  ],\n", list.join(",\n")));
     let list: Vec<String> = stacks.iter().map(|one: &(String, u32, u32)| format!("    {{\"of\": \"{}\", \"used\": {}, \"size\": {}}}", one.0, one.1, one.2)).collect();
     text.push_str(&format!("  \"stacks\": [\n{}\n  ]\n}}\n", list.join(",\n")));

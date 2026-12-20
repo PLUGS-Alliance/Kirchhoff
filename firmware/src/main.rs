@@ -29,14 +29,16 @@ use core::cell::UnsafeCell;
 use core::mem::{offset_of, MaybeUninit};
 use core::sync::atomic::{AtomicU32, Ordering::Relaxed};
 
-#[repr(transparent)]
+/// Each lies in a block of memory of its own, for the memory protection guards whole blocks.
+#[repr(C, align(512))]
 struct Own<T>(UnsafeCell<MaybeUninit<T>>);
+const _: () = assert!(size_of::<Own<Settings>>() == 512 && size_of::<Own<Controller>>() == 512);
 /// Only `main` before the interrupt is on, and then only the interrupt, touch what is in one.
 unsafe impl<T> Sync for Own<T> {}
 
 #[no_mangle]
 static CONTROLLER: Own<Controller> = Own(UnsafeCell::new(MaybeUninit::uninit()));
-/// In RAM, so that the rig can ask for less power.
+/// In RAM, so that the rig can ask for less power. Once the program has started, nothing in it can write here.
 #[no_mangle]
 static SETUP: Own<Settings> = Own(UnsafeCell::new(MaybeUninit::uninit()));
 
@@ -72,6 +74,7 @@ static SEEN: AtomicU32 = AtomicU32::new(0);
 
 const HOT: u32 = 1;
 const SPOILED: u32 = 2;
+const UNLOCKED: u32 = 4;
 
 fn port(pin: Pin, register: u32) -> Register {
     Register(PORTS[pin.port] + register)
@@ -173,6 +176,7 @@ extern "C" fn control() {
         current: Register(ADC1 + DR).get() as u16,
         link: Register(ADC2 + JDR1 + 12).get() as u16,
     };
+    MPU_RASR.set(OPEN);
     let controller = unsafe { (*CONTROLLER.0.get()).assume_init_mut() };
     if HOLD.load(Relaxed) != 0 {
         controller.guard = Guard::new();
@@ -186,6 +190,7 @@ extern "C" fn control() {
         Flaw::BothWelded => 3,
         Flaw::StaysOpen => 4,
     }, Relaxed);
+    MPU_RASR.set(READ_ONLY);
     TICKS.store(TICKS.load(Relaxed).wrapping_add(1), Relaxed);
 }
 
@@ -223,24 +228,27 @@ extern "C" fn watch() -> ! {
     }
 }
 
-/// Blinks: steady while it feeds the wires, slow while it waits, fast while something holds it. If a contact is wrong, so
-/// many short flashes as its number, and then a pause.
+/// Says what the inverter does. While it feeds the wires it is lit, with a short wink for each tenth of the rated power, and then a pause.
+/// While it waits it blinks slowly. If something is wrong, it gives so many flashes as its number, and then a longer pause: 1 to 4 for the
+/// relays' contacts, 5 for heat, 6 for a damaged program, 7 for a chip that the factory hasn't locked.
 extern "C" fn lamp() -> ! {
     let mut count = 0u32;
     loop {
         kernel::sleep(100);
         count = count.wrapping_add(1);
         let waits = Register(PORTS[DISABLE.port] + 0x14).get() >> DISABLE.number & 1 == 1;
+        let hold = HOLD.load(Relaxed);
         let flaw = FLAW.load(Relaxed);
-        let lit = if HOLD.load(Relaxed) != 0 {
-            count & 1 == 0
-        } else if flaw != 0 {
-            let place = count % 32;
-            place & 3 < 2 && place >> 2 < flaw
+        let wrong = if hold & UNLOCKED != 0 { 7 } else if hold & SPOILED != 0 { 6 } else if flaw != 0 { flaw } else if hold != 0 { 5 } else { 0 };
+        let place = count % 48;
+        let lit = if wrong != 0 {
+            place & 3 < 2 && place >> 2 < wrong
         } else if waits {
             count % 10 < 5
         } else {
-            true
+            // The share of the rated power that the ramp and the tracker allow now. The interrupt writes it in one go.
+            let share = unsafe { (&raw const (*(CONTROLLER.0.get() as *const Controller)).share).read_volatile() };
+            place & 3 != 1 || place >> 2 >= (share.min(65536) * 10 + 32768) / 65536
         };
         if lit {
             pins!([LAMP], []);
@@ -400,6 +408,10 @@ extern "C" fn main() -> ! {
         (*SETUP.0.get()).write(SETTINGS);
         (*CONTROLLER.0.get()).write(Controller::new(&SETTINGS));
     }
+    guard_memory();
+    if !locked() {
+        HOLD.fetch_or(UNLOCKED, Relaxed);
+    }
     timers();
     converters();
     // The control interrupt is the most urgent of all.
@@ -414,6 +426,29 @@ extern "C" fn main() -> ! {
     IWDG_KR.set(0xAAAA);
     kernel::start([watch, lamp, read_over], 1000 * CYCLES_IN_MICROSECOND)
 }
+
+/// Whether the factory has locked the chip: the debug port is shut for good, the chip starts from this program and nowhere else, and no
+/// page of it can be written. A chip that isn't locked could hold any program, so this one refuses to feed the wires from it.
+fn locked() -> bool {
+    FLASH_OPTR.get() & 0x0C00_00FF == 0x0800_00CC && FLASH_WRP1AR.get() & 0x003F_003F == 0x003F_0000 && FLASH_SEC1R.get() & 1 << 16 != 0
+}
+
+/// From here on the limits are read-only for everything in the chip, and a write to them is a crash. The controller can be written only
+/// while its interrupt runs.
+fn guard_memory() {
+    MPU_RNR.set(0);
+    MPU_RBAR.set(SETUP.0.get() as u32);
+    MPU_RASR.set(READ_ONLY);
+    MPU_RNR.set(1);
+    MPU_RBAR.set(CONTROLLER.0.get() as u32);
+    MPU_RASR.set(READ_ONLY);
+    MPU_CTRL.set(1 | 1 << 2);
+    unsafe { asm!("dsb", "isb") };
+}
+
+/// A block of 512 bytes that holds no program: read-only, or open to the program's own code.
+const READ_ONLY: u32 = 1 << 28 | 6 << 24 | 8 << 1 | 1;
+const OPEN: u32 = 1 << 28 | 1 << 24 | 8 << 1 | 1;
 
 /// Any fault that the processor sees, a crystal that stopped, and any panic. The watchdog does the rest.
 #[no_mangle]

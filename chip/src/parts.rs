@@ -589,7 +589,13 @@ impl Chip {
                 0x94 => self.clocks.cause,
                 _ => return None,
             },
-            0x400220 => if low == 0 { self.clocks.access } else { return None },
+            0x400220 => match low {
+                0x00 => self.clocks.access,
+                0x20 => self.locks[0],
+                0x2C => self.locks[1],
+                0x70 => self.locks[2],
+                _ => return None,
+            },
             0x400070 => match low {
                 0x00 => 0x200,
                 0x14 => 0,
@@ -835,6 +841,26 @@ impl Chip {
                         self.core.look = true;
                     }
                     0x10 | 0x14 | 0x1C | 0x24 | 0x28 | 0x2C | 0x88 => {}
+                    0x94 => {
+                        self.fenced = value & 1 == 1;
+                        if self.fenced && value >> 2 & 1 == 0 {
+                            self.note(String::from("the memory protection leaves no way to the rest of the memory"));
+                        }
+                        self.fence();
+                    }
+                    0x98 => self.block = (value & 7) as usize,
+                    0x9C => {
+                        self.blocks[self.block][0] = value & !31;
+                        self.fence();
+                    }
+                    0xA0 => {
+                        self.blocks[self.block][1] = value;
+                        let long = 2u32 << (value >> 1 & 31);
+                        if value & 1 == 1 && self.blocks[self.block][0] & (long - 1) != 0 {
+                            self.note(String::from("a block of the memory protection doesn't begin at a multiple of its length"));
+                        }
+                        self.fence();
+                    }
                     _ => return false,
                 }
             }

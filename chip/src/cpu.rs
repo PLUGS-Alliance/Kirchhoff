@@ -26,6 +26,9 @@ impl Chip {
         self.resets += 1;
         let inner = self.facts.inner;
         self.reset_parts(cause);
+        self.fenced = false;
+        self.blocks = [[0; 2]; 8];
+        self.fence();
         self.clock(inner);
         self.start();
     }
@@ -44,6 +47,20 @@ impl Chip {
         self.sleeping = false;
         self.line = 0;
         self.plan();
+    }
+
+    /// Works out which blocks of memory can't be written now.
+    pub(crate) fn fence(&mut self) {
+        self.shuts = 0;
+        for k in 0..8 {
+            let [base, setting] = self.blocks[k];
+            // This model knows two kinds of access: the program's own code may write, or nothing may.
+            let long = 2u32 << (setting >> 1 & 31);
+            if self.fenced && setting & 1 == 1 && (setting >> 24 & 7) >= 5 {
+                self.shut[self.shuts & 7] = (base & !(long - 1), long);
+                self.shuts += 1;
+            }
+        }
     }
 
     /// The number of the exception that runs now, or 0.
@@ -295,7 +312,14 @@ impl Chip {
         0
     }
 
-    fn put(&mut self, at: u32, size: u32, value: u32) {
+    pub(crate) fn put(&mut self, at: u32, size: u32, value: u32) {
+        for k in 0..self.shuts {
+            let (first, long) = self.shut[k & 7];
+            if at.wrapping_sub(first) < long {
+                self.crash(format!("it wrote {} bytes at {:#010x}, which is read-only", size, at));
+                return;
+            }
+        }
         let place = at.wrapping_sub(RAM) as usize;
         if place < self.ram.len() && place + size as usize <= self.ram.len() {
             self.ram[place] = value as u8;

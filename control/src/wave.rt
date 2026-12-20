@@ -176,7 +176,7 @@ pub struct Controller {
     was_flowed: u32,
     /// Half-cycles since the power stage began, and the share of the peak that the ramp and the tracker allow, in 65536ths.
     pub risen: u32,
-    share: u32,
+    pub share: u32,
 }
 
 /// Sines of a quarter turn in 64 steps, in 32768ths.
@@ -439,13 +439,17 @@ impl Controller {
         self.sent = self.sent.saturating_add((read.current & 4095) as u64 * size as u64);
         self.asked = self.asked.saturating_add(asks as u64);
         // The power to take from the panel now, in milliwatts.
-        let millivolts = part(size, set.line_step, 1000);
-        let power = part(part(asks, millivolts, 1000), self.trim, 1000);
-        let duty = part(root(part(power, set.stage, 1)), set.top, part(panel, set.panel_step, 1000));
+        // Round a crossing the bridge rests, and there is nothing to work out. The crossing has enough to do.
         let bridge = set.rest <= self.since && self.since < self.half.saturating_sub(set.rest);
+        let duty = if bridge {
+            let power = part(part(asks, part(size, set.line_step, 1000), 1000), self.trim, 1000);
+            part(root(part(power, set.stage, 1)), set.top, part(panel, set.panel_step, 1000))
+        } else {
+            0
+        };
         Command {
             run: true,
-            duty: paused(self.held, if !bridge { 0 } else if set.most_duty < duty { set.most_duty } else { duty }),
+            duty: paused(self.held, if set.most_duty < duty { set.most_duty } else { duty }),
             bridge,
             positive: self.positive,
             first: orders.first,

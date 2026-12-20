@@ -40,6 +40,11 @@ pub const RCC_AHB2ENR: Register = Register(0x4002_104C);
 pub const RCC_APB1ENR1: Register = Register(0x4002_1058);
 pub const RCC_APB2ENR: Register = Register(0x4002_1060);
 pub const FLASH_ACR: Register = Register(0x4002_2000);
+/// What the factory sets once and the program can't change: who may read or load the flash, which pages can't be written, and where the
+/// chip starts.
+pub const FLASH_OPTR: Register = Register(0x4002_2020);
+pub const FLASH_WRP1AR: Register = Register(0x4002_202C);
+pub const FLASH_SEC1R: Register = Register(0x4002_2070);
 pub const PWR_CR5: Register = Register(0x4000_7080);
 
 pub const IWDG_KR: Register = Register(0x4000_3000);
@@ -92,3 +97,7 @@ pub const NVIC_ISER0: Register = Register(0xE000_E100);
 pub const NVIC_IPR4: Register = Register(0xE000_E410);
 pub const SCB_ICSR: Register = Register(0xE000_ED04);
 pub const SCB_SHPR3: Register = Register(0xE000_ED20);
+pub const MPU_CTRL: Register = Register(0xE000_ED94);
+pub const MPU_RNR: Register = Register(0xE000_ED98);
+pub const MPU_RBAR: Register = Register(0xE000_ED9C);
+pub const MPU_RASR: Register = Register(0xE000_EDA0);

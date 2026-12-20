@@ -115,6 +115,15 @@ pub struct Chip {
     dog: Watchdog,
     nodes: [Node; 8],
     dice: u64,
+    /// What the factory set: the options, the pages that can't be written, and where the chip starts.
+    locks: [u32; 3],
+    /// The memory protection: whether it is on, which block is chosen, and each block's base and setting. And the blocks that can't be
+    /// written now, by their first place and their length.
+    fenced: bool,
+    block: usize,
+    blocks: [[u32; 2]; 8],
+    shut: [(u32, u32); 8],
+    shuts: usize,
 
     /// What the firmware did wrong, in words, each thing once.
     pub notes: Vec<String>,
@@ -187,6 +196,7 @@ impl Chip {
             dog: parts::DOG,
             nodes,
             dice: 1,
+            locks: Chip::LOCKED, fenced: false, block: 0, blocks: [[0; 2]; 8], shut: [(0, 0); 8], shuts: 0,
             notes: Vec::new(),
             lost: false,
             resets: 0,
@@ -326,6 +336,23 @@ impl Chip {
                 self.ops[k / 2 - 1] = FRESH;
             }
         }
+    }
+
+    /// What the factory leaves in a chip that nobody can read, load or start another way: level 2 of the read-out protection, a start from
+    /// the main flash whatever the pin says, all 64 pages shut to writing, and the start locked to the flash.
+    pub const LOCKED: [u32; 3] = [0xFBEF_F8CC, 0x003F_0000, 1 << 16];
+    /// As ST sells it.
+    pub const NEW: [u32; 3] = [0xFFEF_F8AA, 0x0000_003F, 0];
+
+    /// Sets what the factory sets. The program sees it from its next start on, so this starts it.
+    pub fn lock(&mut self, locks: [u32; 3]) {
+        self.locks = locks;
+        self.reset(0);
+    }
+
+    /// The program writes a word where it has no business to, from whatever it does now.
+    pub fn stray(&mut self, at: u32, value: u32) {
+        self.put(at, 4, value);
     }
 
     /// The crystal stops from here on.
