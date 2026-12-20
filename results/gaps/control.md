@@ -18,7 +18,7 @@ Before is the first version's program in today's test rig. After is the program 
 | 4 | Power gone after a jump to 137 % | 37.3 ms | 9.2 ms | 17 ms |
 | 5 | Share of the panel's best, mean of five lights | 49.8 % | 100.1 % | 99 % |
 | 6 | Islands with two inverters | 87.8 ms | 64.4 ms | 160 ms |
-| 6 | **Islands with a motor in the house** | 1,489 ms, 56 % too long | **387 ms, 1.8 % too long** | 160 ms |
+| 6 | **Islands with a motor in the house** | 1,489 ms, 56 % too long | **387 ms, 1.8 % too long. A deeper search: 747 ms, 2.4 %** | 160 ms |
 | 7 | Direct current in the output | 14.1 mA, 0.68 % | 0.8 mA, 0.04 % | 0.5 %, and 5 mA in the United Kingdom |
 | 7 | Distortion at full power | 27.1 % | 3.9 % | 5 % |
 | 7 | Blades under 34 V after the plug is pulled | 164 ms | 42.7 ms | 100 ms |
@@ -91,9 +91,11 @@ A motor is harder. Its rotor turns on and holds the frequency, and the program l
 | With the first of the two | 503 ms | 168 of 2,000 (8.4 %) |
 | With both | 387 ms | 35 of 2,000 (1.8 %) |
 
-The motor here takes 90 W at its shaft, and its load is a constant one. What is left are islands in which the motor and the other loads take just what the inverter gives, so the voltage hardly moves. In the longest one it stayed within 2 % for 330 ms. Our best guess for closing it is a try that comes by itself, every half second or so, in which the current is smaller for two half-cycles. Nobody tried that here. It costs a little power, and two inverters would have to try at the same time.
+The deep search below drew 4,000 more: 95 were longer than 160 ms, so about 2 % is the better figure. Where it climbed towards long ones, it found one of 747 ms. The same search on the first version found one that never let go.
 
-Standard tests for islands have no motor in them.
+The motor here takes 90 W at its shaft, and its load is a constant one. What is left are islands in which the motor and the other loads take just what the inverter gives, so the voltage hardly moves. In the longest one of the room `house` it stayed within 2 % for 330 ms. Our best guess for closing it is a try that comes by itself, every half second or so, in which the current is smaller for two half-cycles. Nobody tried that here. It costs a little power, and two inverters would have to try at the same time.
+
+The usual test in North America, that of IEEE 1547.1, has no motor in it.
 
 ### Deep searches
 
@@ -103,8 +105,11 @@ Islands that live longer than so many milliseconds, for each 100,000 independent
 |---|---|---|---|---|---|---|---|
 | First version, one inverter | 200,000 | 1491 | 65 | 3 | 0 | 119.6 ms | 147.5 ms |
 | With the relays and the new board, without the rest | 200,000 | 1469 | 63.5 | 1 | 0 | 104.3 ms | 135.2 ms |
-
-Not finished in time: now, one inverter, now, two inverters, now, an inverter on its ramp, now, a motor in the house.
+| Now, one inverter | 100,000 | 269 | 1 | 0 | 0 | 92.1 ms | 107.5 ms |
+| Now, two inverters | 8,000 | 575 | 0 | 0 | 0 | 72.4 ms | 111.3 ms |
+| Now, an inverter on its ramp | 8,000 | 50 | 0 | 0 | 0 | 63.2 ms | 83.6 ms |
+| First version, a motor in the house | 4,000 | 93400 | 84625 | 75300 | 56550 | 1645.5 ms | never let go |
+| Now, a motor in the house | 4,000 | 49500 | 19475 | 9500 | 2375 | 348.9 ms | 747.2 ms |
 
 ## 7. The current itself
 
@@ -129,27 +134,42 @@ The room `wave` looks at four loads. It found two faults.
 
 ## Faults planted in the control code
 
-`tests/control.py` changes one thing in a copy of the control code, tries its proofs, and asks the short rooms without the chip. Of 14 faults, 5 got past. No sound change was tried in time.
+`tests/control.py` changes one thing in a copy of the control code, tries its proofs, and asks the short rooms without the chip. Of 20 faults, 4 got past. Of 2 sound changes, 0 were refused.
 
 | Planted | Refused by |
 |---|---|
+| the current does not fall with the voltage | house-quick |
+| no try after the voltage rises | **nothing: a miss** |
+| a try that never ends | jump-quick |
+| the contacts ordered at the crossing, and not before it | relay-quick |
+| no new ramp after a trip | relay-quick |
+| the jump check adds up ticks that are not in a row | proof |
+| a tracker that does not fold back when the sun goes | **nothing: a miss** |
+| a tracker that goes over its ceiling | proof, sun-quick |
+| the resting points of the two pins taken as equal | relay-quick |
 | a ramp that jumps to full after five seconds | sun-quick |
 | the jump check with the wrong sign | relay-quick |
 | the jump check looks at one half of the cycle only | **nothing: a miss** |
 | the jump check never looks at the link | jump-quick |
 | a tracker that runs away from the best point | sun-quick |
 | the two sides of the current driven apart | wave-quick |
-| the current does not fall with the voltage | **nothing: a miss** |
-| no try after the voltage rises | **nothing: a miss** |
-| a try that never ends | **nothing: a miss** |
 | each side held against the other one | **nothing: a miss** |
+| Sound: the tracker looks the other way first | nothing, as it should |
+| Sound: the program waits a little longer before it aims | nothing, as it should |
 | the contacts stay closed after a trip | jump-quick, proof, relay-quick |
 | the check for a welded line contact always says good | relay-quick |
 | the check for a welded neutral contact always says good | relay-quick |
 | a contact that never closes not noticed | relay-quick |
 
-Not tried in time: the contacts ordered at the crossing, and not before it; no new ramp after a trip; the jump check adds up ticks that are not in a row; a tracker that does not fold back when the sun goes; a tracker that goes over its ceiling; the resting points of the two pins taken as equal; the tracker looks the other way first; the program waits a little longer before it aims; a jump counts from a strictly greater voltage; the fold leaves a tenth, and not an eighth.
+Not tried in time: a jump counts from a strictly greater voltage; the fold leaves a tenth, and not an eighth.
 
+At first 6 of the 20 got past. Two of these were mended, and the table shows them after that. What they mean:
+
+- **The jump check that looks at one half of the cycle** still stops within the 17 ms that the rule gives, so no room has a reason to refuse it. It is slower.
+- **No fall with the voltage (mended), and no try after a rise (still a miss):** both make the motor's islands longer, and the room `house` fails because of a motor already. The script now also refuses a known failure that gets worse by a quarter. That catches the first one: 953 ms and not 413. Without the try, the longest island in the short room grows by less than that.
+- **A try that never ends (mended)** leaves the power at about a quarter after the mains rise a little. No room looked at that. The room `jump` does now, and refuses it.
+- **Each side held against the other one** should do its harm on the chip, where the two pins' errors are larger. These rooms run without the chip, and we didn't try it there. An earlier state with one mean for both sides had 5.91 % of distortion on the chip, over the limit, and 3.8 % without it.
+- **A tracker that doesn't fold back** stayed on and took enough in the short room `sun`. So the rooms don't show what the fold is good for. With it, the panel's lowest voltage was 23.8 V when nine tenths of the light went at once. No room sets a limit for that voltage.
 
 ## What is still not modelled
 

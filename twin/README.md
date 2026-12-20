@@ -66,6 +66,7 @@ A miss is a faulty case that passes. A false alarm is a sound case that is refus
 | `schematic` | 1 of 14 | 0 of 6 | 0.929 |
 | `firmware`, then `trip` | 2 of 29 | 1 of 12 | 0.848 |
 | `trip`, with the control code alone | 1 of 14 | 0 of 10 | 0.929 |
+| `relay`, `jump`, `sun`, `wave`, `house` and the short `trip`, with the control code alone | 4 of 20 | 0 of 2 | 0.800 |
 | `circuit`, with ngspice's answers spoiled | 0 of 8 | 0 of 4 | 1.000 |
 | `circuit`, with faulty devices | 0 of 6 | 1 of 4 | 0.750 |
 | `board` | 0 of 12 | 0 of 6 | 1.000 |
@@ -80,7 +81,7 @@ We chose the cases ourselves, so a score of 1 means that a room catches what we 
 
 - **The test is ours.** The house is resistors, coils and capacitors in parallel. The room `house` adds one motor or one more inverter, and a street with many was never tried. The search for the worst island tries many, and proves no limit.
 - **The program never ran on a real chip.** The model of the chip is our own, and the same hands wrote the program. A fact about the clocks, the timers or the converters that we got wrong is wrong in both. [`chip/README.md`](../chip/README.md) says what is checked and what isn't.
-- **A motor keeps an island alive.** In 1.8 % of the houses with a motor that takes most of the power, the inverter feeds on for longer than 160 ms, and up to 0.4 s. Before the program looked at the voltage's own movement, it was 56 %, and up to 1.5 s. The rule's usual test has no motor in it. [`results/gaps/control.md`](../results/gaps/control.md) has the figures.
+- **A motor keeps an island alive.** In about 2 % of the houses with a motor that takes most of the power, the inverter feeds on for longer than 160 ms. The longest that a search found lived 0.75 s. Before the program looked at the voltage's own movement, it was 56 %, and up to 1.5 s. The rule's usual test has no motor in it. [`results/gaps/control.md`](../results/gaps/control.md) has the figures.
 - **The panel is one curve.** It follows the light, but not shade on a part of it or its own heat. The tracker finds the one best point there is.
 - **The relays' contacts don't bounce, and their own spread is a guess.** Their sheet gives the longest times only.
 - **ngspice replays the program's orders.** The program and the circuit answer each other, step by step, in the trip room's own circuit model. ngspice then solves the same island with the orders that the program gave, so it checks the circuit and not the loop. The two voltages stay 0.09 % apart.

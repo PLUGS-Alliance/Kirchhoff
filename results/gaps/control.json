@@ -263,19 +263,50 @@
      "parts": 10,
      "per_100000_draws": {"over_60_ms": 1491.0, "over_80_ms": 65.0, "over_100_ms": 3.0, "over_120_ms": 0.0, "over_140_ms": 0.0, "over_160_ms": 0.0},
      "longest_drawn_ms": 119.6,
-     "climbed": {"runs": 96081, "over_100_ms": 24, "over_160_ms": 0, "longest_ms": 147.5, "note": "a search that climbs: no rate can be taken from it"}
+     "climbed": {"runs": 96081, "over_100_ms": 24, "over_160_ms": 0, "longest_ms": 147.5, "note": "a search that climbs: no rate can be taken from it. 9000 ms means that the inverter never let go while the run lasted"}
     },
     "one inverter, with relays and the new board, before the ramp, the fast stop and the tracker": {
      "draws": 200000,
      "parts": 10,
      "per_100000_draws": {"over_60_ms": 1469.0, "over_80_ms": 63.5, "over_100_ms": 1.0, "over_120_ms": 0.0, "over_140_ms": 0.0, "over_160_ms": 0.0},
      "longest_drawn_ms": 104.3,
-     "climbed": {"runs": 96000, "over_100_ms": 15, "over_160_ms": 0, "longest_ms": 135.2, "note": "a search that climbs: no rate can be taken from it"}
+     "climbed": {"runs": 96000, "over_100_ms": 15, "over_160_ms": 0, "longest_ms": 135.2, "note": "a search that climbs: no rate can be taken from it. 9000 ms means that the inverter never let go while the run lasted"}
     },
-    "one inverter, now": null,
-    "two inverters, now": null,
-    "an inverter on its ramp, now": null,
-    "a motor in the house, now": null,
+    "one inverter, now": {
+     "draws": 100000,
+     "parts": 10,
+     "per_100000_draws": {"over_60_ms": 269.0, "over_80_ms": 1.0, "over_100_ms": 0.0, "over_120_ms": 0.0, "over_140_ms": 0.0, "over_160_ms": 0.0},
+     "longest_drawn_ms": 92.1,
+     "climbed": {"runs": 48000, "over_100_ms": 2, "over_160_ms": 0, "longest_ms": 107.5, "note": "a search that climbs: no rate can be taken from it. 9000 ms means that the inverter never let go while the run lasted"}
+    },
+    "two inverters, now": {
+     "draws": 8000,
+     "parts": 2,
+     "per_100000_draws": {"over_60_ms": 575.0, "over_80_ms": 0.0, "over_100_ms": 0.0, "over_120_ms": 0.0, "over_140_ms": 0.0, "over_160_ms": 0.0},
+     "longest_drawn_ms": 72.4,
+     "climbed": {"runs": 6400, "over_100_ms": 1, "over_160_ms": 0, "longest_ms": 111.3, "note": "a search that climbs: no rate can be taken from it. 9000 ms means that the inverter never let go while the run lasted"}
+    },
+    "an inverter on its ramp, now": {
+     "draws": 8000,
+     "parts": 2,
+     "per_100000_draws": {"over_60_ms": 50.0, "over_80_ms": 0.0, "over_100_ms": 0.0, "over_120_ms": 0.0, "over_140_ms": 0.0, "over_160_ms": 0.0},
+     "longest_drawn_ms": 63.2,
+     "climbed": {"runs": 6400, "over_100_ms": 0, "over_160_ms": 0, "longest_ms": 83.6, "note": "a search that climbs: no rate can be taken from it. 9000 ms means that the inverter never let go while the run lasted"}
+    },
+    "a motor in the house, the first version": {
+     "draws": 4000,
+     "parts": 2,
+     "per_100000_draws": {"over_60_ms": 93400.0, "over_80_ms": 84625.0, "over_100_ms": 75300.0, "over_120_ms": 67900.0, "over_140_ms": 61600.0, "over_160_ms": 56550.0},
+     "longest_drawn_ms": 1645.5,
+     "climbed": {"runs": 3200, "over_100_ms": 3124, "over_160_ms": 2974, "longest_ms": 9000, "note": "a search that climbs: no rate can be taken from it. 9000 ms means that the inverter never let go while the run lasted"}
+    },
+    "a motor in the house, now": {
+     "draws": 4000,
+     "parts": 2,
+     "per_100000_draws": {"over_60_ms": 49500.0, "over_80_ms": 19475.0, "over_100_ms": 9500.0, "over_120_ms": 5575.0, "over_140_ms": 3550.0, "over_160_ms": 2375.0},
+     "longest_drawn_ms": 348.9,
+     "climbed": {"runs": 3200, "over_100_ms": 2329, "over_160_ms": 1484, "longest_ms": 747.2, "note": "a search that climbs: no rate can be taken from it. 9000 ms means that the inverter never let go while the run lasted"}
+    },
     "seeds": "part k of a search starts at k times 1000003"
    }
   },
@@ -577,41 +608,43 @@
   }
  },
  "planted_faults": {
-  "faulty": 14,
-  "missed": 5,
-  "sound": 0,
+  "faulty": 20,
+  "missed_at_first": 6,
+  "missed": 4,
+  "sound": 2,
   "false_alarms": 0,
   "not_run": [
-   "the contacts ordered at the crossing, and not before it",
-   "no new ramp after a trip",
-   "the jump check adds up ticks that are not in a row",
-   "a tracker that does not fold back when the sun goes",
-   "a tracker that goes over its ceiling",
-   "the resting points of the two pins taken as equal",
-   "the tracker looks the other way first",
-   "the program waits a little longer before it aims",
    "a jump counts from a strictly greater voltage",
    "the fold leaves a tenth, and not an eighth"
   ],
   "cases": [
+   {"name": "the current does not fall with the voltage", "faulty": true, "refused_by": "house-quick: FAILS longest island with a motor in the house: 952.81 ms (at most 160) on net:LG"},
+   {"name": "no try after the voltage rises", "faulty": true, "refused_by": null},
+   {"name": "a try that never ends", "faulty": true, "refused_by": "jump-quick: FAILS power two seconds after a small rise of the mains' voltage, as a part of what it was: 27.03 % (at least 95) on net:LF"},
+   {"name": "the contacts ordered at the crossing, and not before it", "faulty": true, "refused_by": "relay-quick: FAILS how far from a crossing of the mains the contacts meet: 4.15 ms (at most 1.2) on part:K1 part:K2"},
+   {"name": "no new ramp after a trip", "faulty": true, "refused_by": "relay-quick: FAILS inverters with both contacts welded that are held off and say so: 80 % (at least 100) on part:K1 part:K2"},
+   {"name": "the jump check adds up ticks that are not in a row", "faulty": true, "refused_by": "proof: error: `jump-impl-Jump-take` has goals that its tactic doesn't prove"},
+   {"name": "a tracker that does not fold back when the sun goes", "faulty": true, "refused_by": null},
+   {"name": "a tracker that goes over its ceiling", "faulty": true, "refused_by": "proof: error: `track-impl-Track-take` has goals that its tactic doesn't prove; sun-quick: FAILS greatest rise of the power in one second after a start, as a part of the rated one: 33.36 % (at most 20) on device"},
+   {"name": "the resting points of the two pins taken as equal", "faulty": true, "refused_by": "relay-quick: FAILS sound inverters that start after the wait: 96.25 % (at least 100) on device"},
    {"name": "a ramp that jumps to full after five seconds", "faulty": true, "refused_by": "sun-quick: FAILS greatest rise of the power in one second after a start, as a part of the rated one: 99.81 % (at most 20) on device"},
    {"name": "the jump check with the wrong sign", "faulty": true, "refused_by": "relay-quick: FAILS sound inverters that start after the wait: 0 % (at least 100) on device"},
    {"name": "the jump check looks at one half of the cycle only", "faulty": true, "refused_by": null},
    {"name": "the jump check never looks at the link", "faulty": true, "refused_by": "jump-quick: FAILS time from a contact falling open under power until the power stage stops: 8499.91 ms (at most 17) on part:K1 net:LINK"},
    {"name": "a tracker that runs away from the best point", "faulty": true, "refused_by": "sun-quick: FAILS share of the panel's best taken at 75 % light: 81.43 % (at least 99) on net:PV"},
    {"name": "the two sides of the current driven apart", "faulty": true, "refused_by": "wave-quick: FAILS distortion of the current at 75 % of full load, against the rated current: 5.12 % (at most 5) on net:LF"},
-   {"name": "the current does not fall with the voltage", "faulty": true, "refused_by": null},
-   {"name": "no try after the voltage rises", "faulty": true, "refused_by": null},
-   {"name": "a try that never ends", "faulty": true, "refused_by": null},
    {"name": "each side held against the other one", "faulty": true, "refused_by": null},
+   {"name": "the tracker looks the other way first", "faulty": false, "refused_by": null},
+   {"name": "the program waits a little longer before it aims", "faulty": false, "refused_by": null},
    {"name": "the contacts stay closed after a trip", "faulty": true, "refused_by": "proof: error: `wave-off` has goals that its tactic doesn't prove; relay-quick: FAILS sound inverters that start after the wait: 0 % (at least 100) on device; jump-quick: FAILS time from pulling the plug until the blades have under 34 V for good, with sound relays: 156.19 ms (at most 100) on net:L net:N"},
    {"name": "the check for a welded line contact always says good", "faulty": true, "refused_by": "relay-quick: FAILS inverters whose line contact is welded that are held off and say so: 0 % (at least 100) on part:K1"},
    {"name": "the check for a welded neutral contact always says good", "faulty": true, "refused_by": "relay-quick: FAILS inverters whose neutral contact is welded that are held off and say so: 0 % (at least 100) on part:K2"},
    {"name": "a contact that never closes not noticed", "faulty": true, "refused_by": "relay-quick: FAILS inverters whose line contact never closes that are held off and say so: 0 % (at least 100) on part:K1"}
-  ]
+  ],
+  "note": "Run in four parts while the control code and the rooms changed. Four of them, on the welded and dead contacts and on the contacts after a trip, ran on commit 4db5e9f, the later ones on the states after it. The two that were mended ran again on the last state."
  },
  "what_fails": [
-  {"room": "house", "what": "a motor in the house keeps an island alive for too long", "worst_ms": "387", "over_the_limit": "35 of 2000"},
+  {"room": "house", "what": "a motor in the house keeps an island alive for too long", "worst_ms": 747.2, "worst_found_by": "climbing", "over_the_limit": "35 of 2000 draws in the room house, 95 of 4000 draws in the deep search"},
   {"room": "trip, with the real program", "what": "no fail, but thin: the longest tick takes 34.11 of 35 us", "ticks": 104324706},
   {"room": "relay", "what": "no fail, but it rests on a guess: one relay repeats its own time within 0.4 ms. At 0.6 ms the contacts would meet about 1.23 ms from a crossing, and the limit is 1.2"},
   {"room": "circuit", "what": "not judged here on the new design. The island deck had no path from the filter to the house before commit 333a687, because the deck left the relays out"}
