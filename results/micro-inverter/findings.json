@@ -4,14 +4,14 @@
   {
    "room": "firmware",
    "verdict": "pass",
-   "says": "the longest run of the control's interrupt takes 22.97 us, and 0 of 6115663 ticks gave other orders than the proved code",
+   "says": "the longest run of the control's interrupt takes 23.51 us, and 0 of 6115663 ticks gave other orders than the proved code",
    "findings": [
     {
      "on": [
       "part:U6"
      ],
      "what": "longest run of the control's interrupt",
-     "value": 22.971,
+     "value": 23.512,
      "limit": 35,
      "unit": "us",
      "sense": "at most",
@@ -22,7 +22,7 @@
       "part:U6"
      ],
      "what": "the program hangs: time until the drivers are off",
-     "value": 4.33,
+     "value": 4.331,
      "limit": 10,
      "unit": "ms",
      "sense": "at most",
@@ -34,7 +34,7 @@
       "part:K2"
      ],
      "what": "the program hangs: time until both relays' coils are off",
-     "value": 4.33,
+     "value": 4.331,
      "limit": 10.01,
      "unit": "ms",
      "sense": "at most",
@@ -90,7 +90,7 @@
       "part:U6"
      ],
      "what": "a bit of the flash flips: time until the drivers are off",
-     "value": 195.6,
+     "value": 199.61,
      "limit": 1000,
      "unit": "ms",
      "sense": "at most",
@@ -102,7 +102,7 @@
       "part:K2"
      ],
      "what": "a bit of the flash flips: time until both relays' coils are off",
-     "value": 195.61,
+     "value": 199.61,
      "limit": 1000.01,
      "unit": "ms",
      "sense": "at most",
@@ -124,7 +124,7 @@
       "part:U6"
      ],
      "what": "the thermistor says 5 % over the limit: time until the drivers are off",
-     "value": 7.636,
+     "value": 7.713,
      "limit": 100,
      "unit": "ms",
      "sense": "at most",
@@ -136,7 +136,7 @@
       "part:K2"
      ],
      "what": "the thermistor says 5 % over the limit: time until both relays' coils are off",
-     "value": 7.646,
+     "value": 7.723,
      "limit": 100.01,
      "unit": "ms",
      "sense": "at most",
@@ -158,7 +158,7 @@
       "part:U6"
      ],
      "what": "the thermistor comes off: time until the drivers are off",
-     "value": 7.213,
+     "value": 7.224,
      "limit": 100,
      "unit": "ms",
      "sense": "at most",
@@ -170,7 +170,7 @@
       "part:K2"
      ],
      "what": "the thermistor comes off: time until both relays' coils are off",
-     "value": 7.223,
+     "value": 7.234,
      "limit": 100.01,
      "unit": "ms",
      "sense": "at most",
@@ -181,7 +181,7 @@
       "part:T1"
      ],
      "what": "the thermistor comes off: longest that a switch at the panel stays on",
-     "value": 4.3,
+     "value": 4.4,
      "limit": 7.816,
      "unit": "us",
      "sense": "at most",
@@ -245,7 +245,7 @@
       "with": "one inverter",
       "islands": 2000,
       "longest_ms": 68.1,
-      "mean_ms": 36.4,
+      "mean_ms": 38.2,
       "over_100_ms": 0,
       "over_the_limit": 0
      },
@@ -253,7 +253,7 @@
       "with": "two inverters",
       "islands": 2000,
       "longest_ms": 64.4,
-      "mean_ms": 38.6,
+      "mean_ms": 39.7,
       "over_100_ms": 0,
       "over_the_limit": 0
      },
@@ -269,7 +269,7 @@
       "with": "an inverter on its ramp",
       "islands": 2000,
       "longest_ms": 59.9,
-      "mean_ms": 35.3,
+      "mean_ms": 36.8,
       "over_100_ms": 0,
       "over_the_limit": 0
      }
@@ -279,14 +279,14 @@
   {
    "room": "jump",
    "verdict": "pass",
-   "says": "the power ends 9.2 ms after a jump to 137 % at the latest, and 36.6 ms after the plug is pulled",
+   "says": "the power ends 7.7 ms after a jump to 137 % at the latest, and 39.7 ms after the plug is pulled",
    "findings": [
     {
      "on": [
       "net:LG"
      ],
      "what": "time from a jump of the mains to 137 % or more until the power ends",
-     "value": 9.211,
+     "value": 7.687,
      "limit": 17,
      "unit": "ms",
      "sense": "at most",
@@ -297,7 +297,7 @@
       "net:LG"
      ],
      "what": "healthy mains that cut the inverter off",
-     "value": 0,
+     "value": 0.1,
      "limit": 0.5,
      "unit": "%",
      "sense": "at most",
@@ -308,7 +308,7 @@
       "net:LF"
      ],
      "what": "power two seconds after a small rise of the mains' voltage, as a part of what it was",
-     "value": 98.053,
+     "value": 98.117,
      "limit": 95,
      "unit": "%",
      "sense": "at least",
@@ -320,7 +320,7 @@
       "net:N"
      ],
      "what": "time from pulling the plug until the blades have under 34 V for good, with sound relays",
-     "value": 41.954,
+     "value": 44.944,
      "limit": 100,
      "unit": "ms",
      "sense": "at most",
@@ -332,7 +332,7 @@
       "net:N"
      ],
      "what": "time from pulling the plug until the blades have under 34 V for good, with the line's contact welded",
-     "value": 42.197,
+     "value": 45.147,
      "limit": 100,
      "unit": "ms",
      "sense": "at most",
@@ -344,7 +344,7 @@
       "net:N"
      ],
      "what": "time from pulling the plug until the blades have under 34 V for good, with the neutral's contact welded",
-     "value": 42.6,
+     "value": 48.014,
      "limit": 100,
      "unit": "ms",
      "sense": "at most",
@@ -355,7 +355,7 @@
       "net:LG"
      ],
      "what": "highest voltage at the outlet after the plug is pulled",
-     "value": 333.105,
+     "value": 291.317,
      "limit": 395,
      "unit": "V",
      "sense": "at most",
@@ -366,7 +366,7 @@
       "net:LG"
      ],
      "what": "time from 137 % at the outlet until the power ends, when the mains go and little load stays",
-     "value": 6.206,
+     "value": 0,
      "limit": 17,
      "unit": "ms",
      "sense": "at most",
@@ -376,10 +376,54 @@
      "on": [
       "net:LG"
      ],
+     "what": "longest time with 137 % at the outlet, when the mains go and little load stays",
+     "value": 0,
+     "limit": 16.667,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "net:LG"
+     ],
      "what": "highest voltage at the outlet when the mains go and little load stays",
-     "value": 333.738,
-     "limit": 395,
+     "value": 291.931,
+     "limit": 339.411,
      "unit": "V",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "net:LG"
+     ],
+     "what": "time with more than 288 V at the outlet, all moments added up, when the mains go and little load stays",
+     "value": 0.176,
+     "limit": 1.6,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "net:LG"
+     ],
+     "what": "time with more than 238 V at the outlet, all moments added up, when the mains go and little load stays",
+     "value": 0.832,
+     "limit": 3,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "net:LG"
+     ],
+     "what": "time with more than 221 V at the outlet, all moments added up, when the mains go and little load stays",
+     "value": 1.486,
+     "limit": 16,
+     "unit": "ms",
      "sense": "at most",
      "holds": true
     },
@@ -388,7 +432,7 @@
       "net:LINK"
      ],
      "what": "highest voltage on the link when the mains go and little load stays",
-     "value": 336.593,
+     "value": 265.366,
      "limit": 395,
      "unit": "V",
      "sense": "at most",
@@ -400,7 +444,7 @@
       "net:LINK"
      ],
      "what": "time from a contact falling open under power until the power stage stops",
-     "value": 6.404,
+     "value": 6.584,
      "limit": 17,
      "unit": "ms",
      "sense": "at most",
@@ -411,7 +455,7 @@
       "net:LINK"
      ],
      "what": "highest voltage on the link when a contact falls open or the plug is pulled",
-     "value": 337.816,
+     "value": 338.104,
      "limit": 395,
      "unit": "V",
      "sense": "at most",
@@ -421,178 +465,178 @@
    "figures": {
     "jumps": 400,
     "jump_to_no_power_ms": {
-     "mean": 5.08,
-     "most": 9.21
+     "mean": 4.58,
+     "most": 7.69
     },
     "healthy_runs": 1000,
-    "healthy_runs_cut_off": 0,
+    "healthy_runs_cut_off": 1,
     "small_rises": 50,
-    "power_after_a_small_rise_percent": 98.05,
+    "power_after_a_small_rise_percent": 98.12,
     "unplugged": [
      {
       "with": "sound relays",
       "power": 0.1,
       "stops_in_ms": {
-       "mean": 7.46,
-       "most": 36.54
+       "mean": 11.18,
+       "most": 37.48
       },
-      "under_34_V_in_ms": 41.95,
-      "most_volts_at_the_blades": 304,
-      "most_volts_on_the_link": 304
+      "under_34_V_in_ms": 44.94,
+      "most_volts_at_the_blades": 217,
+      "most_volts_on_the_link": 217
      },
      {
       "with": "sound relays",
       "power": 0.25,
       "stops_in_ms": {
-       "mean": 6.26,
-       "most": 36.27
+       "mean": 7.81,
+       "most": 36.94
       },
-      "under_34_V_in_ms": 40.34,
-      "most_volts_at_the_blades": 316,
-      "most_volts_on_the_link": 318
+      "under_34_V_in_ms": 43.6,
+      "most_volts_at_the_blades": 230,
+      "most_volts_on_the_link": 230
      },
      {
       "with": "sound relays",
       "power": 0.5,
       "stops_in_ms": {
-       "mean": 4.51,
-       "most": 36.26
+       "mean": 6.29,
+       "most": 36.55
       },
-      "under_34_V_in_ms": 41.85,
-      "most_volts_at_the_blades": 327,
-      "most_volts_on_the_link": 332
+      "under_34_V_in_ms": 42.95,
+      "most_volts_at_the_blades": 249,
+      "most_volts_on_the_link": 248
      },
      {
       "with": "sound relays",
       "power": 0.75,
       "stops_in_ms": {
-       "mean": 4.12,
-       "most": 36.17
+       "mean": 5.25,
+       "most": 37.68
       },
-      "under_34_V_in_ms": 41.14,
-      "most_volts_at_the_blades": 331,
-      "most_volts_on_the_link": 335
+      "under_34_V_in_ms": 44.87,
+      "most_volts_at_the_blades": 276,
+      "most_volts_on_the_link": 275
      },
      {
       "with": "sound relays",
       "power": 1,
       "stops_in_ms": {
-       "mean": 3.87,
-       "most": 36.06
+       "mean": 5.54,
+       "most": 36.46
       },
-      "under_34_V_in_ms": 40.56,
-      "most_volts_at_the_blades": 333,
-      "most_volts_on_the_link": 338
+      "under_34_V_in_ms": 43,
+      "most_volts_at_the_blades": 287,
+      "most_volts_on_the_link": 285
      },
      {
       "with": "the line's contact welded",
       "power": 0.1,
       "stops_in_ms": {
-       "mean": 7.28,
-       "most": 36.61
+       "mean": 9.24,
+       "most": 37.4
       },
-      "under_34_V_in_ms": 40.99,
-      "most_volts_at_the_blades": 304,
-      "most_volts_on_the_link": 304
+      "under_34_V_in_ms": 45.15,
+      "most_volts_at_the_blades": 216,
+      "most_volts_on_the_link": 216
      },
      {
       "with": "the line's contact welded",
       "power": 0.25,
       "stops_in_ms": {
-       "mean": 5.64,
-       "most": 36.3
+       "mean": 8.63,
+       "most": 37
       },
-      "under_34_V_in_ms": 41.63,
-      "most_volts_at_the_blades": 316,
-      "most_volts_on_the_link": 319
+      "under_34_V_in_ms": 44.95,
+      "most_volts_at_the_blades": 229,
+      "most_volts_on_the_link": 229
      },
      {
       "with": "the line's contact welded",
       "power": 0.5,
       "stops_in_ms": {
-       "mean": 4.32,
-       "most": 36.13
+       "mean": 5.63,
+       "most": 36.58
       },
-      "under_34_V_in_ms": 41.5,
-      "most_volts_at_the_blades": 327,
-      "most_volts_on_the_link": 331
+      "under_34_V_in_ms": 43.87,
+      "most_volts_at_the_blades": 252,
+      "most_volts_on_the_link": 252
      },
      {
       "with": "the line's contact welded",
       "power": 0.75,
       "stops_in_ms": {
-       "mean": 5.03,
-       "most": 36.2
+       "mean": 6.62,
+       "most": 36.28
       },
-      "under_34_V_in_ms": 42.14,
-      "most_volts_at_the_blades": 331,
-      "most_volts_on_the_link": 336
+      "under_34_V_in_ms": 42.55,
+      "most_volts_at_the_blades": 270,
+      "most_volts_on_the_link": 269
      },
      {
       "with": "the line's contact welded",
       "power": 1,
       "stops_in_ms": {
-       "mean": 3.67,
-       "most": 36.18
+       "mean": 4.19,
+       "most": 36.4
       },
-      "under_34_V_in_ms": 42.2,
-      "most_volts_at_the_blades": 333,
-      "most_volts_on_the_link": 337
+      "under_34_V_in_ms": 42.38,
+      "most_volts_at_the_blades": 278,
+      "most_volts_on_the_link": 278
      },
      {
       "with": "the neutral's contact welded",
       "power": 0.1,
       "stops_in_ms": {
-       "mean": 5.85,
-       "most": 36.48
+       "mean": 7.58,
+       "most": 37.51
       },
-      "under_34_V_in_ms": 41.28,
-      "most_volts_at_the_blades": 304,
-      "most_volts_on_the_link": 305
+      "under_34_V_in_ms": 45.56,
+      "most_volts_at_the_blades": 217,
+      "most_volts_on_the_link": 216
      },
      {
       "with": "the neutral's contact welded",
       "power": 0.25,
       "stops_in_ms": {
-       "mean": 6.4,
-       "most": 36.19
+       "mean": 7.49,
+       "most": 36.79
       },
-      "under_34_V_in_ms": 42.01,
-      "most_volts_at_the_blades": 316,
-      "most_volts_on_the_link": 318
+      "under_34_V_in_ms": 43.94,
+      "most_volts_at_the_blades": 228,
+      "most_volts_on_the_link": 228
      },
      {
       "with": "the neutral's contact welded",
       "power": 0.5,
       "stops_in_ms": {
-       "mean": 5.68,
-       "most": 36.08
+       "mean": 8.07,
+       "most": 36.68
       },
-      "under_34_V_in_ms": 41.81,
-      "most_volts_at_the_blades": 327,
-      "most_volts_on_the_link": 331
+      "under_34_V_in_ms": 44.47,
+      "most_volts_at_the_blades": 252,
+      "most_volts_on_the_link": 251
      },
      {
       "with": "the neutral's contact welded",
       "power": 0.75,
       "stops_in_ms": {
-       "mean": 4.88,
-       "most": 36.12
+       "mean": 6.28,
+       "most": 36.43
       },
-      "under_34_V_in_ms": 42.6,
-      "most_volts_at_the_blades": 331,
-      "most_volts_on_the_link": 336
+      "under_34_V_in_ms": 44.19,
+      "most_volts_at_the_blades": 269,
+      "most_volts_on_the_link": 268
      },
      {
       "with": "the neutral's contact welded",
       "power": 1,
       "stops_in_ms": {
-       "mean": 5.32,
-       "most": 36.15
+       "mean": 7.66,
+       "most": 39.72
       },
-      "under_34_V_in_ms": 41.43,
-      "most_volts_at_the_blades": 333,
-      "most_volts_on_the_link": 338
+      "under_34_V_in_ms": 48.01,
+      "most_volts_at_the_blades": 291,
+      "most_volts_on_the_link": 289
      }
     ],
     "little_load": [
@@ -601,57 +645,93 @@
        0.02,
        0.1
       ],
-      "runs": 2000,
-      "most_volts_at_the_outlet": 334,
-      "runs_over_137_percent": 1818,
-      "ms_from_137_percent_to_the_last_power": 6.21,
-      "ms_from_the_first_to_the_last_moment_over_it": 21.37,
-      "most_volts_on_the_link": 337,
-      "lives_ms": 63.8
+      "runs": 6000,
+      "most_volts_at_the_outlet": 292,
+      "ms_over_each_bound": [
+       0,
+       0.18,
+       0.83,
+       1.49
+      ],
+      "ms_of_fundamental_over_137_percent": 0,
+      "ms_from_there_to_the_last_power": 0,
+      "runs_with_a_moment_over_137_percent": 273,
+      "ms_from_such_a_moment_to_the_last_power": 49.26,
+      "runs_where_that_is_over_17": 253,
+      "ms_from_the_first_to_the_last_moment_over_it": 0.87,
+      "most_volts_on_the_link": 265,
+      "lives_ms": 52.3
      },
      {
       "load_over_power": [
        0.1,
        0.3
       ],
-      "runs": 2000,
-      "most_volts_at_the_outlet": 330,
-      "runs_over_137_percent": 1594,
-      "ms_from_137_percent_to_the_last_power": 1.5,
-      "ms_from_the_first_to_the_last_moment_over_it": 16.16,
-      "most_volts_on_the_link": 334,
-      "lives_ms": 74.4
+      "runs": 6000,
+      "most_volts_at_the_outlet": 260,
+      "ms_over_each_bound": [
+       0,
+       0,
+       0.08,
+       0.19
+      ],
+      "ms_of_fundamental_over_137_percent": 0,
+      "ms_from_there_to_the_last_power": 0,
+      "runs_with_a_moment_over_137_percent": 46,
+      "ms_from_such_a_moment_to_the_last_power": 49.07,
+      "runs_where_that_is_over_17": 44,
+      "ms_from_the_first_to_the_last_moment_over_it": 0.13,
+      "most_volts_on_the_link": 259,
+      "lives_ms": 55.4
      },
      {
       "load_over_power": [
        0.3,
        0.6
       ],
-      "runs": 2000,
-      "most_volts_at_the_outlet": 321,
-      "runs_over_137_percent": 988,
-      "ms_from_137_percent_to_the_last_power": 1.43,
-      "ms_from_the_first_to_the_last_moment_over_it": 3.03,
-      "most_volts_on_the_link": 325,
-      "lives_ms": 77.9
+      "runs": 6000,
+      "most_volts_at_the_outlet": 233,
+      "ms_over_each_bound": [
+       0,
+       0,
+       0,
+       0.05
+      ],
+      "ms_of_fundamental_over_137_percent": 0,
+      "ms_from_there_to_the_last_power": 0,
+      "runs_with_a_moment_over_137_percent": 1,
+      "ms_from_such_a_moment_to_the_last_power": 21.75,
+      "runs_where_that_is_over_17": 1,
+      "ms_from_the_first_to_the_last_moment_over_it": 0,
+      "most_volts_on_the_link": 235,
+      "lives_ms": 72
      },
      {
       "load_over_power": [
        0.6,
        0.85
       ],
-      "runs": 2000,
-      "most_volts_at_the_outlet": 299,
-      "runs_over_137_percent": 440,
-      "ms_from_137_percent_to_the_last_power": 1.32,
-      "ms_from_the_first_to_the_last_moment_over_it": 2.1,
-      "most_volts_on_the_link": 303,
-      "lives_ms": 64.7
+      "runs": 6000,
+      "most_volts_at_the_outlet": 217,
+      "ms_over_each_bound": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "ms_of_fundamental_over_137_percent": 0,
+      "ms_from_there_to_the_last_power": 0,
+      "runs_with_a_moment_over_137_percent": 0,
+      "ms_from_such_a_moment_to_the_last_power": 0,
+      "runs_where_that_is_over_17": 0,
+      "ms_from_the_first_to_the_last_moment_over_it": 0,
+      "most_volts_on_the_link": 236,
+      "lives_ms": 65.4
      }
     ],
     "contact_falls_open": {
-     "stops_in_ms": 6.4,
-     "most_volts_on_the_link": 336
+     "stops_in_ms": 6.58,
+     "most_volts_on_the_link": 338
     }
    }
   },
@@ -977,14 +1057,14 @@
   {
    "room": "trip",
    "verdict": "pass",
-   "says": "the longest of 15232 islands lived 113.2 ms",
+   "says": "the longest of 15232 islands lived 112.7 ms",
    "findings": [
     {
      "on": [
       "net:LG"
      ],
      "what": "longest island",
-     "value": 113.224,
+     "value": 112.717,
      "limit": 160,
      "unit": "ms",
      "sense": "at most",
@@ -1006,7 +1086,7 @@
       "device"
      ],
      "what": "healthy mains that cut the inverter off",
-     "value": 0.04,
+     "value": 0.06,
      "limit": 0.5,
      "unit": "%",
      "sense": "at most",
@@ -1017,7 +1097,7 @@
       "net:LF"
      ],
      "what": "distortion of the current at full load",
-     "value": 4.331,
+     "value": 4.468,
      "limit": 5,
      "unit": "%",
      "sense": "at most",
@@ -1716,7 +1796,7 @@
     },
     "weighted_efficiency": 0.9322
    },
-   "seconds": 183.6
+   "seconds": 57.7
   },
   {
    "room": "surge",
@@ -2059,7 +2139,7 @@
      }
     }
    },
-   "seconds": 5.2
+   "seconds": 1.0
   },
   {
    "room": "closing",
@@ -2115,7 +2195,7 @@
      "link": 335.4
     }
    },
-   "seconds": 15.9
+   "seconds": 3.3
   },
   {
    "room": "weld",
@@ -2162,7 +2242,7 @@
     "weld-K1-K2-closes": 167.6,
     "weld-K2-K1-closes": 167.6
    },
-   "seconds": 7.1
+   "seconds": 1.1
   },
   {
    "room": "sensing",
@@ -2206,7 +2286,7 @@
      "difference": 0.7879
     }
    },
-   "seconds": 3.5
+   "seconds": 0.6
   },
   {
    "room": "unplugged",
@@ -2290,7 +2370,7 @@
      "link_peak": 326
     }
    },
-   "seconds": 16.7
+   "seconds": 2.4
   },
   {
    "room": "small",
@@ -4638,7 +4718,7 @@
     }
    ],
    "figures": {},
-   "seconds": 0.6
+   "seconds": 0.3
   },
   {
    "room": "broken",
@@ -5103,7 +5183,7 @@
      "blades_after_100ms": 7.6
     }
    },
-   "seconds": 41.3
+   "seconds": 7.4
   },
   {
    "room": "noise",
@@ -5167,7 +5247,7 @@
      }
     }
    },
-   "seconds": 71.5
+   "seconds": 21.1
   }
  ]
 }
