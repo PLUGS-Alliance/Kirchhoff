@@ -1,0 +1,25 @@
+{
+  "device": "made up for the viewer's own test: no room has given these figures",
+  "rooms": [
+    {
+      "room": "fixture-relay",
+      "verdict": "pass",
+      "says": "Made up for a test: both contacts open in time.",
+      "findings": [
+        {"on": ["part:Q1", "net:LINK"], "what": "Time from order to open contacts", "value": 8.1, "limit": 100, "unit": "ms", "sense": "at most", "holds": true, "mark": "E", "note": "A made-up figure."},
+        {"on": ["part:D1"], "what": "Voltage that the gap takes", "value": 1510.5, "limit": 1500, "unit": "V", "sense": "at least", "holds": true, "mark": "?"}
+      ]
+    },
+    {
+      "room": "fixture-surge",
+      "verdict": "fail",
+      "says": "Made up for a test: one switch goes past its limit.",
+      "findings": [
+        {"on": ["part:Q3"], "what": "Voltage in a surge", "value": 1147.3, "limit": 600, "unit": "V", "sense": "at most", "holds": false, "mark": "E", "note": "A made-up figure, past its limit."},
+        {"on": ["part:X99"], "what": "Voltage at a part that the device doesn't have", "value": 11, "limit": 22, "unit": "V", "sense": "at most", "holds": true},
+        {"on": ["device"], "what": "A figure with no limit", "value": 42.42, "unit": "A"}
+      ]
+    },
+    {"room": "fixture-noise", "verdict": "not run", "says": "Made up for a test: this room has not been run."}
+  ]
+}
