@@ -329,13 +329,15 @@ pub fn draw(design: &Design, status: &str) -> String {
         if !there {
             continue;
         }
-        if x + unit * 8 > design.width {
+        // As wide as its words, so that a long name doesn't run into the next.
+        let wide = (unit * 5 / 2 + unit * 6 / 10 * name.len() as i64).max(unit * 8);
+        if x + wide > design.width {
             x = 0;
             y += unit * 3 / 2;
         }
         bar(&mut out, x, y - unit / 2, unit, unit, colours(kind).0, &format!(" stroke=\"{}\" stroke-width=\"0.1\"", INK));
         words(&mut out, x + unit * 3 / 2, y, unit * 11 / 10, INK, "start", false, name);
-        x += unit * 8;
+        x += wide;
     }
     y += unit * 2;
     let size = format!("{}, {} x {} mm", design.name, mm(design.width), mm(design.height));

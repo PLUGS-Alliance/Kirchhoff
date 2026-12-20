@@ -672,7 +672,8 @@ pub fn run(device: &Device, design: &Design, set: &Set, spoiled: Spoiled) -> Res
         if most > 2000.0 {
             return Err(String::from("it runs away: the warmer it gets, the more it loses"));
         }
-        if most < 1.0e-5 {
+        // Finer than this, the rounding of the solver itself can keep it from ever coming to rest.
+        if most < 1.0e-4 {
             break;
         }
         round_ += 1;
