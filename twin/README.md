@@ -11,13 +11,14 @@ The last question is one rule. If the mains go away, the inverter has to stop. B
 | Room | What it asks | Who answers |
 |---|---|---|
 | `schematic` | Is everything wired, insulated, and inside its voltage limits? | The proved `circuit` crate |
-| `trip` | Does the control code let go in time in every island that we can find, and hold on when the mains are healthy? | The control code itself, against a model of the house in Rattle |
+| `firmware` | Does the real program start, wait its five minutes, keep its time and fail safe? | The program's own bytes, on a model of the chip |
+| `trip` | Does the inverter let go in time in every island that we can find, and hold on when the mains are healthy? | The same program on the same chip, against a model of the house in Rattle |
 | `circuit` | Do the real part values do what the other rooms took as given? | ngspice, outside the stack. The room checks its answers |
 | `board` | Can it be placed and routed with every distance, width and joint? | A search finds a board. The proved `board` crate takes it or refuses it |
 | `factory` | Do the Gerber, drill, parts and placement files say the same board? | The room reads its own files back and measures them |
 | `heat` | Is each part below its ceiling, in still air at 50 °C? | The room solves the heat. The proved `circuit` crate judges the answer |
 
-The control code in `control/` is whole numbers alone, as a small chip would run it, 20,000 times a second. Its trip guard is proved: after so many far readings in a row it has tripped, whatever came before, and while the readings are good it doesn't trip.
+The control code in `control/` is whole numbers alone, and the chip runs it 20,000 times a second. [`firmware/`](../firmware/README.md) puts it into a real program for an STM32G431, and [`chip/`](../chip/README.md) is our model of that chip. At each tick Rattle's own build of the control code runs beside the chip on the same readings, and one different order is a fail. Its trip guard is proved: after so many far readings in a row it has tripped, whatever came before, and while the readings are good it doesn't trip.
 
 ## Units
 
@@ -46,6 +47,8 @@ The rooms changed the design. Each of these was in the device file until a room 
 - The output diodes ran away in the heat. The board is 1.0 mm thick now, with pads to the floor of the box and more copper round the hot parts.
 - The clamp held the switches on the panel's side only because the diodes in the model were slow. With quick ones, a switch saw 180 V, all that it was allowed. The clamp's resistors are 3.9 kohm now and not 5.6, and the switch sees 162 V. We found this because a planted fault, a resistor ten times too large, got past the room. Now it runs both kinds of diode, and so does the heat room.
 - The filter and the bridge had more resistance than the trip room had taken as given.
+- The firmware's first build crashed before it did anything: its start code copied past the end of an empty list. And the firmware room couldn't see a switch at the panel that stays on. A planted fault, a program that doesn't watch its crystal, got past it: when the clock stops, such a switch stays on for 4.3 ms, where the transformer bears 8.2 µs. The room measures that now. The program as it is keeps it to 4.5 µs.
+- With the chip in the loop, the inverter sent 234.8 W, and the circuit room asks for at least 235 of the rated 250. The converter's sampling takes a little charge from each pin, which costs 0.4 % of the power. The control code asks for 2 % more current now.
 - The house in the ngspice deck started with no current in its coil, which put the two island models 3 % apart. Both start from the same current now.
 
 ## Misses and false alarms
@@ -69,8 +72,9 @@ We chose the cases ourselves, so a score of 1 means that a room catches what we 
 ## What it doesn't know
 
 - **The test is ours.** The house is resistors, coils and capacitors in parallel. It has no motors and no other inverters. The search for the worst island tries many, and proves no limit.
-- **The control code ran in a simulation.** No program for the chip was built.
-- **Many figures are typical ones.** Of the 233 that carry a mark in the device file, 111 are known from a source, 71 are estimates and 51 are guesses. The transformer's leak, its stray capacitance and the diodes' recovery matter most.
+- **The program never ran on a real chip.** The model of the chip is our own, and the same hands wrote the program. A fact about the clocks, the timers or the converters that we got wrong is wrong in both. [`chip/README.md`](../chip/README.md) says what is checked and what isn't.
+- **Nothing follows the sun yet.** The program sends out a fixed current, which the twin sets for each run.
+- **Many figures are typical ones.** Of the 252 that carry a mark in the device file, 120 are known from a source, 81 are estimates and 51 are guesses. The transformer's leak, its stray capacitance and the diodes' recovery matter most.
 - **The circuit room allows 5 %** between a part's law and ngspice's answer. That is loose, because summing the fastest ringing is the hard part.
 - **The heat rests on the lid.** It has to stand in open air. Against a hot panel the same board fails. The films of air come from textbook formulas.
 - **No relay, no filter for radio noise, no surge test and no fire test.** A real inverter needs all of them.
@@ -92,10 +96,16 @@ This took us 15 minutes on 20 cores, with 12 GB of disk. ngspice can need about 
 bazel-bin/twin/twin devices/micro-inverter.json heat out
 ```
 
+The rooms `firmware`, `trip` and the two for the circuit take the program's folder as a fourth argument. Without it, the trip room runs the control code as Rattle compiles it for this computer, which is ten times faster:
+
+```bash
+bazel-bin/twin/twin devices/micro-inverter.json trip-quick out out/firmware
+```
+
 The exit code is 0 for a pass, 1 for a fail, and 2 if the room couldn't work. To plant faults in the rooms:
 
 ```bash
 python3 tests/rooms.py bazel-bin/twin/twin schematic
 ```
 
-The same script takes `board`, `circuit` and `devices`. The rooms `trip-planted`, `factory-planted` and `heat-planted` plant their own.
+The same script takes `board`, `circuit` and `devices`. `tests/firmware.py` plants faults in the program, and takes about an hour. The rooms `trip-planted`, `factory-planted` and `heat-planted` plant their own.

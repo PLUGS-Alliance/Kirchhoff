@@ -188,7 +188,7 @@ pub fn settings(device: &Device, plan: &Plan) -> Result<Settings, String> {
         gain: (share("control.gain")? * 1.0e3) as u32,
         most_push: (share("control.most_push")? * 1.0e6) as u32,
         follow: count("control.follow")?,
-        drive: (1.4142135623730951 * plan.watts / plan.line_step * 1000.0) as u32,
+        drive: (1.4142135623730951 * plan.watts * share("control.trim")? / plan.line_step * 1000.0) as u32,
         most_current: (device.si("control.most_current", Quantity::Current)? * 1000.0) as u32,
         line_step: (plan.line_step * 1.0e6) as u32,
         // The scale is right at the panel's best voltage, where it matters most.

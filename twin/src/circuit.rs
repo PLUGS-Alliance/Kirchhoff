@@ -159,6 +159,12 @@ pub struct Drive<'a> {
     pub record: f64,
 }
 
+/// A moment in a deck, to the picosecond. Two edges that fall together have to be one number: ngspice would make a step of
+/// what rounding leaves between them, and a capacitor's current over 1e-18 s is only noise.
+fn edge(time: f64) -> String {
+    round(time, 12)
+}
+
 /// A voltage that follows the orders, as points in a line. `what` gives its value in a period.
 fn steps(drive: &Drive, what: &dyn Fn(&Order) -> f64) -> String {
     let mut text = String::from("PWL(0 ");
@@ -184,7 +190,7 @@ fn steps(drive: &Drive, what: &dyn Fn(&Order) -> f64) -> String {
             if text.len() == 6 {
                 text.push_str(&format!("{}", last));
             }
-            text.push_str(&format!("\n+ {} {} {} {}", time, last, time + 1.0e-7, value));
+            text.push_str(&format!("\n+ {} {} {} {}", edge(time), last, edge(time + 1.0e-7), value));
             last = value;
         }
     }
@@ -204,7 +210,7 @@ fn gate(drive: &Drive, late: f64) -> String {
             break;
         }
         if time > 1.0e-8 && order.on > 3.0e-8 {
-            text.push_str(&format!("\n+ {} 0 {} 1 {} 1 {} 0", time, time + 1.0e-8, time + order.on, time + order.on + 1.0e-8));
+            text.push_str(&format!("\n+ {} 0 {} 1 {} 1 {} 0", edge(time), edge(time + 1.0e-8), edge(time + order.on), edge(time + order.on + 1.0e-8)));
         }
     }
     text.push(')');
@@ -409,7 +415,10 @@ pub fn deck(device: &Device, plan: &Plan, drive: &Drive, title: &str) -> Result<
         names.push_str(current);
     }
     deck.line(format!(".save{}", names));
-    deck.line(String::from(".options method=gear reltol=0.0005 abstol=1e-5 vntol=1e-4 chgtol=1e-11 trtol=10 itl4=50"));
+    // Without its switches the stage is one source, whose current follows the link's voltage steeply, and ngspice tells it as
+    // it was one try earlier. So this deck, which is small, has to settle closer.
+    let (near, volts, amps) = if drive.whole { (0.0005, "1e-4", "1e-5") } else { (0.0001, "2e-5", "2e-6") };
+    deck.line(format!(".options method=gear reltol={} abstol={} vntol={} chgtol=1e-11 trtol=10 itl4=50", near, amps, volts));
     deck.line(format!(".tran {} {} {} {} uic", drive.step, drive.to - drive.from, drive.record, drive.step));
     deck.line(String::from(".end"));
     Ok(deck)
