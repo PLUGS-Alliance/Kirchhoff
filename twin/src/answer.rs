@@ -58,6 +58,15 @@ impl Answer {
         if names.len() == 0 || rows < 100 || bytes.len() - at < rows * names.len() * 8 {
             return Err(format!("{} is cut short", path));
         }
+        // No comparison holds for what is no number, so one would pass every check below. Its exponent is all ones.
+        let last = at + rows * names.len() * 8;
+        let mut k = at + 7;
+        while k < last {
+            if bytes[k] & 0x7f == 0x7f && bytes[k - 1] & 0xf0 == 0xf0 {
+                return Err(format!("{} holds something that is no number, in row {}", path, (k - at) / 8 / names.len()));
+            }
+            k += 8;
+        }
         Ok(Answer { names, bytes, start: at, rows })
     }
 
@@ -469,11 +478,18 @@ fn unmodelled(device: &Device, plan: &Plan, answer: &Answer, part: &str, kind: &
     Ok((core, turning))
 }
 
-/// The share of the power that gets from the panel's side to the link, the power sent, and the current's distortion.
-fn steady(device: &Device, plan: &Plan, answer: &Answer, judged: &mut Judged, out: &str) -> Result<(), String> {
+/// Whether a part belongs to the stage between the panel and the link.
+fn of_stage(name: &str) -> bool {
+    match name {
+        "T1" | "T2" | "Q1" | "Q2" | "D1" | "D2" | "D3" | "D4" | "R1" | "R2" | "C9" | "C10" => true,
+        _ => false,
+    }
+}
+
+/// What each part loses on average, in watts.
+fn losses(device: &Device, plan: &Plan, answer: &Answer, judged: &Judged) -> Result<Vec<(String, f64)>, String> {
     let seconds = judged.seconds;
-    let mut text = String::from("{\n");
-    let (mut stage, mut all) = (0.0, 0.0);
+    let mut all = Vec::new();
     let mut extra_at_fets = Vec::new();
     for (name, part) in device.fields("parts")? {
         let kind = must(part, "type", name)?;
@@ -494,12 +510,21 @@ fn steady(device: &Device, plan: &Plan, answer: &Answer, judged: &mut Judged, ou
                 watts += *more;
             }
         }
-        match name.as_str() {
-            "T1" | "T2" | "Q1" | "Q2" | "D1" | "D2" | "D3" | "D4" | "R1" | "R2" | "C9" | "C10" => stage += watts,
-            _ => {}
+        all.push((name.clone(), watts));
+    }
+    Ok(all)
+}
+
+/// The share of the power that gets from the panel's side to the link, the power sent, and the current's distortion.
+/// Gives the last lines of the list of losses.
+fn steady(device: &Device, plan: &Plan, answer: &Answer, judged: &mut Judged, lost: &Vec<(String, f64)>) -> Result<String, String> {
+    let seconds = judged.seconds;
+    let (mut stage, mut all) = (0.0, 0.0);
+    for (name, watts) in lost {
+        if of_stage(name) {
+            stage += watts;
         }
         all += watts;
-        text.push_str(&format!("  \"{}\": {},\n", name, round(watts, 4)));
     }
     // What the two diodes hand to the link.
     let (link, back) = (answer.column("v(link)")?, answer.column("v(hret)")?);
@@ -532,8 +557,7 @@ fn steady(device: &Device, plan: &Plan, answer: &Answer, judged: &mut Judged, ou
         abs(sent / plan.watts - 1.0) <= 2.0 * same);
     judged.find("the current's distortion", format!("{} % by ngspice over one cycle, and the rule allows {} %", round(distortion * 100.0, 2), round(plan.rules.distortion * 100.0, 1)),
         distortion <= plan.rules.distortion);
-    text.push_str(&format!("  \"sent\": {},\n  \"handed\": {},\n  \"share\": {},\n  \"distortion\": {}\n}}\n", round(sent, 3), round(handed, 3), round(share, 4), round(distortion, 5)));
-    save(out, "losses.json", &text)
+    Ok(format!("  \"sent\": {},\n  \"handed\": {},\n  \"share\": {},\n  \"distortion\": {}\n}}\n", round(sent, 3), round(handed, 3), round(share, 4), round(distortion, 5)))
 }
 
 /// The island once more: how long the power went on by ngspice, and how near the trip room's own rig came to it.
@@ -618,6 +642,8 @@ pub fn room(device: &Device, out: &str, short: bool) -> Result<bool, String> {
     agreement(device, &mut first)?;
     let mut all = Vec::new();
     all.push((String::from("parts"), first, 0));
+    // What the parts lose in the steady run, and what those of the stage lose when the clamp's diodes are quick.
+    let (mut most, mut clamp, mut ends) = (Vec::new(), Vec::new(), String::new());
     for run in runs(device, out, short)? {
         let answer = Answer::open(&format!("{}/{}.raw", out, run.name))?;
         let mut judged = laws(&answer, &run.deck.branches, agree, device.si("circuit.law", Quantity::Share)?)?;
@@ -627,8 +653,12 @@ pub fn room(device: &Device, out: &str, short: bool) -> Result<bool, String> {
         } else {
             levels(device, &answer, run.ready, &mut judged)?;
             limits(device, &plan, &mut judged)?;
-            if !run.short {
-                steady(device, &plan, &answer, &mut judged, out)?;
+            if run.name.as_str() == "steady" {
+                most = losses(device, &plan, &answer, &judged)?;
+                ends = steady(device, &plan, &answer, &mut judged, &most)?;
+            }
+            if run.name.as_str() == "clamp" {
+                clamp = losses(device, &plan, &answer, &judged)?;
             }
         }
         all.push((run.name.clone(), judged.findings, answer.rows));
@@ -639,6 +669,20 @@ pub fn room(device: &Device, out: &str, short: bool) -> Result<bool, String> {
             println!("  {:6} {} {}: {}", name, if finding.holds { "holds" } else { "FAILS" }, finding.name, finding.says);
             text.push_str(&format!("    {{\"run\": \"{}\", \"moments\": {}, \"name\": \"{}\", \"holds\": {}, \"says\": \"{}\"}},\n", name, rows, finding.name, finding.holds, finding.says));
         }
+    }
+    if most.len() > 0 {
+        let list = |one: &dyn Fn(&str, f64) -> f64| {
+            let mut list = String::from("{\n");
+            for (name, watts) in &most {
+                list.push_str(&format!("  \"{}\": {},\n", name, round(one(name, *watts), 4)));
+            }
+            format!("{}{}", list, ends)
+        };
+        save(out, "losses.json", &list(&|_, watts| watts))?;
+        save(out, "losses-clamp.json", &list(&|name, watts| {
+            let quick = clamp.iter().find(|(other, _)| other.as_str() == name && of_stage(name));
+            quick.map(|(_, watts)| *watts).unwrap_or(watts)
+        }))?;
     }
     text.pop();
     text.pop();

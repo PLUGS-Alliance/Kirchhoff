@@ -248,16 +248,18 @@ def circuit(out):
 
 def devices(out):
     cases = [
-        ('a clamp resistor ten times too large', 1, lambda d: [value(r, '56 kohm')(d) for r in ('R1', 'R2')]),
-        ('a transformer wound so that three times as much leaks', 1, lambda d: d['stage'].update(leak=['5 %', '?', 'planted'])),
-        ('a transformer of a fifth less inductance', 1, lambda d: d['stage'].update(magnetising=['4.3 uH', 'E', 'planted'])),
+        # The room passed this one until it also ran diodes that give nothing back: a slow diode empties the clamp.
+        ('a clamp resistor ten times too large', 1, lambda d: [value(r, '39 kohm')(d) for r in ('R1', 'R2')]),
+        ('a transformer wound so that three times as much leaks', 1, lambda d: d['stage'].update(leak=['5 %', '?', 'design'])),
         ('a shunt of ten times the resistance', 1, value('R22', '200 mohm')),
-        ('an output diode of 400 V', 1, lambda d: d['types']['diode-sic']['model'].update(most_volts=['400 V', 'K', 'planted'])),
+        ('an output diode of 400 V', 1, lambda d: d['types']['diode-sic']['model'].update(most_volts=['400 V', 'K', 'design'])),
         ('the output diode the wrong way round, which the schematic room misses', 1, part('D3', K='SA1', A='LINK')),
-        ('a core of half the section', 1, lambda d: [d['types'][t]['model'].update(area=['63.7 mm2', 'K', 'planted']) for t in ('flyback', 'flyback-sense')]),
-        ('a clamp resistor a tenth smaller', 0, lambda d: [value(r, '5.1 kohm')(d) for r in ('R1', 'R2')]),
-        ('a transformer that leaks a little less', 0, lambda d: d['stage'].update(leak=['1.3 %', '?', 'sound'])),
-        ('an output diode of 900 V', 0, lambda d: d['types']['diode-sic']['model'].update(most_volts=['900 V', 'K', 'sound'])),
+        ('a core of half the section', 1, lambda d: [d['types'][t]['model'].update(area=['63.7 mm2', 'K', 'design']) for t in ('flyback', 'flyback-sense')]),
+        ('a clamp resistor a tenth smaller', 0, lambda d: [value(r, '3.6 kohm')(d) for r in ('R1', 'R2')]),
+        # We first took this for a fault. For the same power, less inductance means less flux, and no limit is broken.
+        ('a transformer of a fifth less inductance', 0, lambda d: d['stage'].update(magnetising=['4.3 uH', 'E', 'design'])),
+        ('a transformer that leaks a little less', 0, lambda d: d['stage'].update(leak=['1.3 %', '?', 'design'])),
+        ('an output diode of 900 V', 0, lambda d: d['types']['diode-sic']['model'].update(most_volts=['900 V', 'K', 'design'])),
     ]
     results = []
     for k, (title, bad, change) in enumerate(cases):

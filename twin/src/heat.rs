@@ -100,12 +100,16 @@ pub struct Found {
 const ZERO: f64 = 273.15;
 
 pub fn read(device: &Device, out: &str) -> Result<Set, String> {
+    read_with(device, out, "losses.json")
+}
+
+fn read_with(device: &Device, out: &str, list: &str) -> Result<Set, String> {
     let long = |name: &str| device.si(&format!("box.{}", name), Quantity::Length);
     let conducts = |name: &str| device.si(&format!("box.{}", name), Quantity::Conductivity);
     let hot = |name: &str| device.si(&format!("box.{}", name), Quantity::Temperature);
     let share = |name: &str| device.si(&format!("box.{}", name), Quantity::Share);
     let mut losses = Vec::new();
-    let path = format!("{}/losses.json", out);
+    let path = format!("{}/{}", out, list);
     let text = match std::fs::read_to_string(&path) {
         Ok(text) => text,
         Err(_) => return Err(format!("there is no {}: run the circuit room first", path)),
@@ -809,10 +813,20 @@ fn picture(design: &Design, set: &Set, found: &Found) -> String {
     text
 }
 
+/// The room judges the heat twice. If the clamp's diodes turn off slowly, they take much of what the transformers leak. If
+/// they are quick, the clamp's resistors take it. Any speed between the two loses less.
 pub fn room(device: &Device, out: &str) -> Result<bool, String> {
+    let slow = once(device, out, "slow clamp diodes", "losses.json", "heat")?;
+    let quick = once(device, out, "quick clamp diodes", "losses-clamp.json", "heat-clamp")?;
+    println!("heat: {}", if slow && quick { "PASS. The proved check takes every temperature, and each part is below its ceiling" } else { "FAIL" });
+    Ok(slow && quick)
+}
+
+fn once(device: &Device, out: &str, title: &str, list: &str, name: &str) -> Result<bool, String> {
     let drawn = replay(out)?;
     let design = drawn.design()?;
-    let set = read(device, out)?;
+    let set = read_with(device, out, list)?;
+    println!("  with {}:", title);
     let found = run(device, design, &set, Spoiled::No)?;
     println!("  {} points and {} joints: {} W go in and {} W come out, with the air at {} degC", found.nodes, found.joints, round(found.lost, 2), round(found.out, 2), round(set.air - ZERO, 0));
     println!("  the box's floor is at {} degC, its lid at {}, and the board at {} at most", round(found.floor - ZERO, 1), round(found.lid - ZERO, 1), round(found.board - ZERO, 1));
@@ -823,19 +837,16 @@ pub fn room(device: &Device, out: &str) -> Result<bool, String> {
     }
     let balanced = (found.out - found.lost).abs() < 0.001 * found.lost;
     text.push_str(&format!("  \"air\": {}, \"floor\": {}, \"lid\": {}, \"board\": {}, \"in\": {}, \"out\": {}\n}}\n", round(set.air - ZERO, 2), round(found.floor - ZERO, 2), round(found.lid - ZERO, 2), round(found.board - ZERO, 2), round(found.lost, 3), round(found.out, 3)));
-    save(out, "heat.json", &text)?;
-    save(out, "heat.svg", &picture(design, &set, &found))?;
+    save(out, &format!("{}.json", name), &text)?;
+    save(out, &format!("{}.svg", name), &picture(design, &set, &found))?;
     match &found.verdict {
-        Ok(_) if balanced => {
-            println!("heat: PASS. The proved check takes every temperature, and each part is below its ceiling");
-            Ok(true)
-        }
+        Ok(_) if balanced => Ok(true),
         Ok(_) => {
-            println!("heat: FAIL. What goes in doesn't come out");
+            println!("  FAILS: what goes in doesn't come out");
             Ok(false)
         }
         Err(fault) => {
-            println!("heat: FAIL. {}", fault);
+            println!("  FAILS: {}", fault);
             Ok(false)
         }
     }

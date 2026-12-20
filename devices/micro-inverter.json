@@ -532,6 +532,8 @@
         "forward": ["1.2 V", "E", "onsemi, at most 1.7 V at 1 A"],
         "slope": ["200 mohm", "E", "typical"],
         "junction": ["8 pF", "E", "typical"],
+        "recovery": ["20 ns", "?", "typical, how long it goes on conducting backwards when it turns off"],
+        "recovery_least": ["1 ns", "?", "design, the worst for the clamp: a diode that gives nothing back"],
         "most_volts": ["600 V", "K", "onsemi"]
       }
     },
@@ -688,6 +690,7 @@
       "land": "axial-3W",
       "pins": [{"pin": "1", "name": "1", "role": "passive"}, {"pin": "2", "name": "2", "role": "passive"}],
       "heat": {
+        "slope": ["0 ppm", "E", "design, it burns what the transformer leaks, however hot it is"],
         "inside": ["20 K/W", "?", "typical, hot spot to coat"],
         "ceiling": ["180 degC", "K", "design, far below its limit of 250"],
         "mass": ["1.5 g", "?", "typical"]
@@ -1142,8 +1145,8 @@
     "C9": {"type": "mlcc-250V", "value": "100 nF", "pins": {"1": "CL1", "2": "PV"}},
     "R1": {
       "type": "resistor-3W",
-      "value": "5.6 kohm",
-      "ohms": "5.6 kohm",
+      "value": "3.9 kohm",
+      "ohms": "3.9 kohm",
       "tolerance": "5 %",
       "pins": {"1": "CL1", "2": "PV"}
     },
@@ -1159,8 +1162,8 @@
     "C10": {"type": "mlcc-250V", "value": "100 nF", "pins": {"1": "CL2", "2": "PV"}},
     "R2": {
       "type": "resistor-3W",
-      "value": "5.6 kohm",
-      "ohms": "5.6 kohm",
+      "value": "3.9 kohm",
+      "ohms": "3.9 kohm",
       "tolerance": "5 %",
       "pins": {"1": "CL2", "2": "PV"}
     },

@@ -1,0 +1,62 @@
+#!/usr/bin/env python3
+"""Carries the micro-inverter through every room, in order, and ends in the verdict on the trip.
+
+    python3 tests/carry.py TWIN OUT [--quick]
+
+TWIN is the built program, and OUT an empty folder. ngspice isn't a part of the twin: `spice.py` runs it in a container
+between the rooms. The exit code is 0 only if every room passes. With --quick the trip room runs a tenth of its islands.
+"""
+import pathlib, subprocess, sys, time
+
+HERE = pathlib.Path(__file__).resolve().parent
+DEVICE = HERE.parent / 'devices' / 'micro-inverter.json'
+
+
+def main():
+    twin, out = str(pathlib.Path(sys.argv[1]).resolve()), pathlib.Path(sys.argv[2]).resolve()
+    out.mkdir(parents=True, exist_ok=True)
+    quick = '--quick' in sys.argv
+    circuit = out / 'circuit'
+    results = []
+
+    def room(name, folder=out, title=None):
+        began = time.time()
+        done = subprocess.run([twin, str(DEVICE), name, str(folder)], capture_output=True, text=True)
+        said = (done.stdout + done.stderr).strip()
+        (out / f'{name}.txt').write_text(said + '\n')
+        if title:
+            results.append((title, done.returncode, time.time() - began))
+            print(f"{'PASS' if done.returncode == 0 else 'FAIL'}  {title:22} {time.time() - began:6.0f} s", flush=True)
+        elif done.returncode:
+            results.append((name, done.returncode, time.time() - began))
+            print(f'FAIL  {name}: {said[-300:]}', flush=True)
+
+    def spice(folder):
+        began = time.time()
+        subprocess.run([sys.executable, str(HERE / 'spice.py'), str(folder)], check=True, capture_output=True)
+        print(f'      (ngspice, outside    {time.time() - began:6.0f} s)', flush=True)
+
+    room('schematic', title='schematic')
+    room('trip-quick' if quick else 'trip', title='trip, in the rig')
+    circuit.mkdir(exist_ok=True)
+    (circuit / 'worst-island.json').write_text((out / 'worst-island.json').read_text())
+    room('circuit-decks', circuit)
+    spice(circuit)
+    room('circuit', circuit, 'circuit, by ngspice')
+    for name in ('losses.json', 'losses-clamp.json'):
+        (out / name).write_text((circuit / name).read_text())
+    room('board', title='board')
+    room('factory', title='factory files')
+    room('heat', title='heat')
+    room('heat-deck')
+    spice(out / 'heat')
+    room('heat-answer', title='heat, by ngspice')
+    failed = [title for title, code, _ in results if code]
+    trip = (out / ('trip-quick.txt' if quick else 'trip.txt')).read_text().splitlines()[0]
+    isle = next((line.strip() for line in (out / 'circuit.txt').read_text().splitlines() if 'the longest island by ngspice' in line), '')
+    print(f"\n0.16 s trip: {'FAIL in ' + ', '.join(failed) if failed else 'PASS'}\n  {trip}\n  {isle}")
+    return 1 if failed else 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

@@ -1,0 +1,77 @@
+# The twin
+
+The twin carries one device file through a row of rooms. Each room reads the same file, in the same units, and ends in a pass or a fail. The test subject is a 250 W, 120 V plug-in micro-inverter for one solar panel, in [`devices/micro-inverter.json`](../devices/micro-inverter.json): 113 parts, 70 nets and 34 kinds of part.
+
+The last question is one rule. If the mains go away, the inverter has to stop. BC Hydro's technical interconnection requirements for generators up to 100 kW (DGTIR-100, Rev 3, clause 4.1.9.3) allow 0.16 seconds. They don't say how to test it, so the test here is ours.
+
+**Don't build it and don't order the board.** Nothing here was built or measured, and no qualified person has reviewed it.
+
+## The rooms
+
+| Room | What it asks | Who answers |
+|---|---|---|
+| `schematic` | Is everything wired, insulated, and inside its voltage limits? | The proved `circuit` crate |
+| `trip` | Does the control code let go in time in every island that we can find, and hold on when the mains are healthy? | The control code itself, against a model of the house in Rattle |
+| `circuit` | Do the real part values do what the other rooms took as given? | ngspice, outside the stack. The room checks its answers |
+| `board` | Can it be placed and routed with every distance, width and joint? | A search finds a board. The proved `board` crate takes it or refuses it |
+| `factory` | Do the Gerber, drill, parts and placement files say the same board? | The room reads its own files back and measures them |
+| `heat` | Is each part below its ceiling, in still air at 50 °C? | The room solves the heat. The proved `circuit` crate judges the answer |
+
+The control code in `control/` is whole numbers alone, as a small chip would run it, 20,000 times a second. Its trip guard is proved: after so many far readings in a row it has tripped, whatever came before, and while the readings are good it doesn't trip.
+
+## Units
+
+`units/` is the shared list: 27 quantities, each counted in whole steps, from nanometres and microvolts to picohenries, femtofarads and microkelvins. The list knows what each quantity is made of, so volts times amperes can only land in watts. The proofs say on which side a product was rounded. Each figure in a device file is three texts: the amount with its unit, a mark (K known, E estimated, ? a guess) and where it came from.
+
+## What came out
+
+RESULTS
+
+## What it found
+
+The rooms changed the design. Each of these was in the device file until a room refused it:
+
+- The output diodes rang to 550 V, and stood 600 V with no margin. They are 1,200 V parts now.
+- The output diodes ran away in the heat. The board is 1.0 mm thick now, with pads to the floor of the box and more copper round the hot parts.
+- The filter and the bridge had more resistance than the trip room had taken as given.
+- The house in the ngspice deck started with no current in its coil, which put the two island models 3 % apart. Both start from the same current now.
+
+## Misses and false alarms
+
+A miss is a faulty case that passes. A false alarm is a sound case that is refused. The score is 1, less the share of misses, less the share of false alarms.
+
+SCORES
+
+## What it doesn't know
+
+- **The test is ours.** The house is resistors, coils and capacitors in parallel. It has no motors and no other inverters. The search for the worst island tries many, and proves no limit.
+- **The control code ran in a simulation.** No program for the chip was built.
+- **Half the figures are typical ones.** The marks in the device file say which. The transformer's leak, its stray capacitance and the diodes' recovery matter most.
+- **The circuit room allows 5 %** between a part's law and ngspice's answer. That is loose, because summing the fastest ringing is the hard part.
+- **The heat rests on the lid.** It has to stand in open air. Against a hot panel the same board fails. The films of air come from textbook formulas.
+- **No relay, no filter for radio noise, no surge test and no fire test.** A real inverter needs all of them.
+- **The copper is fine for its thickness:** 0.25 mm tracks and 0.3 mm holes in 70 µm copper. Ask the factory first.
+
+## Run it
+
+```bash
+bazel build //twin
+```
+
+```bash
+python3 tests/carry.py bazel-bin/twin/twin out
+```
+
+This takes about 25 minutes, 8 GB of disk and 12 GB of memory. ngspice runs in the image `kicad/kicad:10.0.9-full` with no network. To run one room:
+
+```bash
+bazel-bin/twin/twin devices/micro-inverter.json heat out
+```
+
+The exit code is 0 for a pass, 1 for a fail, and 2 if the room couldn't work. To plant faults in the rooms:
+
+```bash
+python3 tests/rooms.py bazel-bin/twin/twin schematic
+```
+
+The same script takes `board`, `circuit` and `devices`. The rooms `trip-planted`, `factory-planted` and `heat-planted` plant their own.

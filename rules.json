@@ -8,12 +8,16 @@
     {"rule": "A relay's unused contact to live", "mm": 3.0, "from": "our choice: the same as live to live"},
     {"rule": "Neutral to hot low voltage, and hot to hot", "mm": 0.25, "from": "our target for a test board"},
     {"rule": "Low to low", "mm": 0.25, "from": "our target for a test board"},
+    {"rule": "Two nets that stand on the same net", "mm": 0.25, "from": "our target for a test board", "note": "Never between the mains and the insulated side."},
+    {"rule": "A riding net to the mains side, and to a riding net that stands on something else", "mm": 3.0, "from": "our choice: the same as live to neutral. To a rectified or divided net it is 1.5"},
+    {"rule": "A swinging net, insulated and above 60 V: to low, and to another swinging net", "mm": 1.5, "from": "our choice"},
+    {"rule": "A swinging net to the mains side, and to earth", "mm": 6.0, "from": "our target for a test board: the same as low"},
     {"rule": "The board's edge: low", "mm": 1.0, "from": "our target for a test board"},
     {"rule": "The board's edge: everything else", "mm": 3.0, "from": "our target for a test board"},
     {"rule": "Copper for a current", "formula": "I = 0.048 x dT^0.44 x A^0.725, A in square mils", "from": "IPC-2221's curve for outer layers as it is commonly quoted. We didn't read the standard."},
     {"rule": "How much the copper may warm", "celsius": 20, "from": "our target for a test board"},
     {"rule": "The least width of copper, and the least that two pieces share along x and y to count as joined", "mm": [0.05, 0.01], "from": "our choice"},
     {"rule": "Copper thickness", "micrometres": 70, "from": "our target for a test board"},
-    {"rule": "Which current sizes the copper", "value": "the fuse's rating", "from": "our choice. A fuse carries more than its rating for a long time before it opens, and this doesn't cover that."}
+    {"rule": "Which current sizes the copper", "value": "the fuse's rating, or the net's stated amperes if they are more", "from": "our choice. Stated amperes are a claim. A fuse carries more than its rating for a long time before it opens, and this doesn't cover that."}
   ]
 }

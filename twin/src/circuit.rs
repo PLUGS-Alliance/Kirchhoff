@@ -152,6 +152,9 @@ pub struct Drive<'a> {
     /// What of the panel's current the sun gives.
     pub sun: f64,
     pub step: f64,
+    /// Whether the clamp's diodes give as little back as they can when they turn off. What they give back empties the
+    /// clamp, so a slow diode hides a clamp that is too weak.
+    pub quick: bool,
     /// From when ngspice records.
     pub record: f64,
 }
@@ -324,7 +327,9 @@ pub fn deck(device: &Device, plan: &Plan, drive: &Drive, title: &str) -> Result<
             }
             "diode-sic" | "diode-fast" => {
                 let model = if kind == "diode-sic" { "sic" } else { "fast" };
-                let back = if kind == "diode-sic" { 0.0 } else { 2.0e-8 };
+                let back = if kind == "diode-sic" { 0.0 } else {
+                    figures.of(kind, if drive.quick { "recovery_least" } else { "recovery" }, Quantity::Time)?
+                };
                 let text = junction(model, figures.of(kind, "forward", Quantity::Voltage)?, figures.of(kind, "junction", Quantity::Capacitance)?, 0.5, back);
                 if !models.contains(&text) { models.push(text); }
                 deck.diode(name, name, on("A"), on("K"), model, figures.of(kind, "slope", Quantity::Resistance)?);
@@ -424,8 +429,9 @@ fn steady(device: &Device, plan: &Plan, build: Build) -> Result<(Vec<Order>, Cas
     Ok((done.orders, case))
 }
 
-/// The steady run: one whole cycle after half a cycle of settling, with every switch.
-fn steady_drive<'a>(device: &Device, plan: &Plan, orders: &'a Vec<Order>, build: Build, short: bool) -> Result<Drive<'a>, String> {
+/// A steady run with every switch: one whole cycle after half a cycle of settling, or if it is `short` only the part round
+/// the peak. If it is `quick`, the clamp's diodes give nothing back.
+fn steady_drive<'a>(device: &Device, plan: &Plan, orders: &'a Vec<Order>, build: Build, short: bool, quick: bool) -> Result<Drive<'a>, String> {
     let cycle = 1.0 / plan.hertz;
     let warm = device.si("circuit.warm", Quantity::Time)?;
     // 0.5 s is a whole number of cycles, and the mains starts each at 0 V.
@@ -437,7 +443,7 @@ fn steady_drive<'a>(device: &Device, plan: &Plan, orders: &'a Vec<Order>, build:
     let angle = from * plan.hertz;
     Ok(Drive {
         orders, from, to, whole: true, volts: plan.volts, hertz: plan.hertz, angle: angle - (angle as i64) as f64, fifth: 0.0, seventh: 0.0,
-        weak: 1.0, build, house: None, sun: 1.0, step: 2.0e-8, record,
+        weak: 1.0, build, house: None, sun: 1.0, step: 2.0e-8, quick, record,
     })
 }
 
@@ -507,7 +513,6 @@ pub struct Run {
     /// When the switch opened and when the last power went out, in the deck's time, or 0 for a run with no island.
     pub opens: f64,
     pub last: f64,
-    pub short: bool,
     /// When the deck has settled from its cold start.
     pub ready: f64,
 }
@@ -516,15 +521,18 @@ pub struct Run {
 pub fn runs(device: &Device, out: &str, short: bool) -> Result<Vec<Run>, String> {
     let plan = plan::read(device)?;
     let mut all = Vec::new();
+    let mut add = |name: &str, title: &str, build: Build, short: bool, quick: bool| -> Result<(), String> {
+        let (orders, _) = steady(device, &plan, build)?;
+        let drive = steady_drive(device, &plan, &orders, build, short, quick)?;
+        all.push(Run { name: String::from(name), deck: deck(device, &plan, &drive, title)?, rig: Vec::new(), opens: 0.0, last: 0.0, ready: 0.0 });
+        Ok(())
+    };
     if !short {
-        let (orders, _) = steady(device, &plan, AS_DESIGNED)?;
-        let drive = steady_drive(device, &plan, &orders, AS_DESIGNED, false)?;
-        all.push(Run { name: String::from("steady"), deck: deck(device, &plan, &drive, "one cycle at full power, every switch")?, rig: Vec::new(), opens: 0.0, last: 0.0, short: false, ready: 0.0 });
+        add("steady", "one cycle at full power, every switch", AS_DESIGNED, false, false)?;
+        add("clamp", "one cycle at full power, and the clamp's diodes give nothing back", AS_DESIGNED, false, true)?;
     }
-    let build = hardest(&plan);
-    let (orders, _) = steady(device, &plan, build)?;
-    let drive = steady_drive(device, &plan, &orders, build, true)?;
-    all.push(Run { name: String::from("hard"), deck: deck(device, &plan, &drive, "round the peak, every coil and capacitor at its low end")?, rig: Vec::new(), opens: 0.0, last: 0.0, short: true, ready: 0.0 });
+    add("hard", "round the peak, every coil and capacitor at its low end", hardest(&plan), true, false)?;
+    add("quick", "round the peak, as designed, and the clamp's diodes give nothing back", AS_DESIGNED, true, true)?;
     let set = plan::settings(device, &plan)?;
     let (case, opens) = worst(out)?;
     let done = rig::run(&plan, &set, &case, true);
@@ -543,7 +551,7 @@ pub fn runs(device: &Device, out: &str, short: bool) -> Result<Vec<Run>, String>
     let drive = Drive {
         orders: &done.orders, from, to, whole: false, volts: case.volts, hertz: case.hertz, angle: angle - (angle as i64) as f64,
         fifth: case.fifth, seventh: case.seventh, weak: case.weak, build: case.build, house: Some((ohms, henries, farads, opens - from, start)), sun: 1.0,
-        step: 2.0e-6, record: 0.0,
+        step: 2.0e-6, quick: false, record: 0.0,
     };
     let mut rows = Vec::new();
     for row in &done.trace {
@@ -551,7 +559,7 @@ pub fn runs(device: &Device, out: &str, short: bool) -> Result<Vec<Run>, String>
             rows.push([row[0] - from, row[1]]);
         }
     }
-    all.push(Run { name: String::from("island"), deck: deck(device, &plan, &drive, "the island that lived longest")?, rig: rows, opens: opens - from, last: last - from, short: false, ready: 1.5 * cycle });
+    all.push(Run { name: String::from("island"), deck: deck(device, &plan, &drive, "the island that lived longest")?, rig: rows, opens: opens - from, last: last - from, ready: 1.5 * cycle });
     Ok(all)
 }
 
