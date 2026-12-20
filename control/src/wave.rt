@@ -439,8 +439,8 @@ impl Controller {
         self.sent = self.sent.saturating_add((read.current & 4095) as u64 * size as u64);
         self.asked = self.asked.saturating_add(asks as u64);
         // The power to take from the panel now, in milliwatts.
-        // Round a crossing the bridge rests, and there is nothing to work out. The crossing has enough to do.
-        let bridge = set.rest <= self.since && self.since < self.half.saturating_sub(set.rest);
+        // Round a crossing the bridge rests, and there is nothing to work out. The tick that sees the crossing has enough to do.
+        let bridge = 1 < self.ticks && set.rest <= self.since && self.since < self.half.saturating_sub(set.rest);
         let duty = if bridge {
             let power = part(part(asks, part(size, set.line_step, 1000), 1000), self.trim, 1000);
             part(root(part(power, set.stage, 1)), set.top, part(panel, set.panel_step, 1000))
