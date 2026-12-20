@@ -210,9 +210,11 @@ fn laws(answer: &Answer, branches: &Vec<Branch>, agree: f64, law: f64) -> Result
         if h < 0.0 || !(now < 1.0e9) {
             return Err(String::from("the answer's time runs backwards"));
         }
-        if row > 0 && h < 1.0e-15 {
-            // Where an edge of the drive falls on a step of its own, ngspice writes a moment twice and more. Over no time, the
-            // current of a capacitor is what rounding makes it. Such a moment carries no charge, so it's counted and not judged.
+        if row > 0 && h < 1.0e-12 {
+            // Where an edge of the drive falls on a step of its own, ngspice writes a moment twice and more, and then doubles its
+            // step from there. Over so little time, the current of a capacitor is what rounding makes it: 9 mF times the last
+            // digit of 32 V is 0.06 A in a femtosecond. Nothing here moves in a picosecond, so such a moment is counted and not
+            // judged.
             still += 1;
             row += 1;
             continue;
@@ -286,7 +288,7 @@ fn laws(answer: &Answer, branches: &Vec<Branch>, agree: f64, law: f64) -> Result
         }
         k += 1;
     }
-    let twice = if still > 0 { format!(", and {} more in which no time had passed were not judged", still) } else { String::new() };
+    let twice = if still > 0 { format!(", and {} more within a picosecond of the one before were not judged", still) } else { String::new() };
     judged.find("Kirchhoff's current law", format!("the currents at {} nodes close within {} % at {} moments, worst at {}{}", nodes.len(), round(far * 100.0, 3), answer.rows - still, at, twice), far <= agree && still <= answer.rows / 10000);
     let (mut far, mut at) = (0.0, String::new());
     k = 0;
