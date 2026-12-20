@@ -23,8 +23,8 @@ use device::Device;
 fn room(device: &Device, name: &str, out: &str, firmware: &str) -> Result<bool, String> {
     match name {
         "schematic" => draw::room(device, out),
-        "board" => build::room(device, out, &vec![19]),
-        "board-search" => build::room(device, out, &build::span(1, 60)),
+        "board" => build::room(device, out, &vec![build::seed(device)?], 4000, 24, 1),
+        "board-search" => build::room(device, out, &build::span(1, 200), 900, 3, 2),
         "board-cool" => build::cooled(device, out),
         "board-judge" => build::judged(out),
         "kicad" => build::kicad(out),

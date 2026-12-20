@@ -1857,8 +1857,9 @@
     {"net": "VB", "from": "HRET", "min": "0 V", "max": "408 V", "why": "it stands 12.6 V above AC1 or AC2 at most"}
   ],
   "board": {
-    "width": "200 mm",
-    "height": "110 mm",
+    "width": "235 mm",
+    "height": "130 mm",
+    "seed": "18",
     "edges": {"J1": "left", "J2": "right"}
   },
   "circuit": {
