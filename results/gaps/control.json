@@ -641,7 +641,7 @@
    {"name": "the check for a welded neutral contact always says good", "faulty": true, "refused_by": "relay-quick: FAILS inverters whose neutral contact is welded that are held off and say so: 0 % (at least 100) on part:K2"},
    {"name": "a contact that never closes not noticed", "faulty": true, "refused_by": "relay-quick: FAILS inverters whose line contact never closes that are held off and say so: 0 % (at least 100) on part:K1"}
   ],
-  "note": "Run in four parts while the control code and the rooms changed. The first five faults ran on commit 4db5e9f, the later ones on the states after it. The two that were mended ran again on the last state."
+  "note": "Run in four parts while the control code and the rooms changed. Four of them, on the welded and dead contacts and on the contacts after a trip, ran on commit 4db5e9f, the later ones on the states after it. The two that were mended ran again on the last state."
  },
  "what_fails": [
   {"room": "house", "what": "a motor in the house keeps an island alive for too long", "worst_ms": 747.2, "worst_found_by": "climbing", "over_the_limit": "35 of 2000 draws in the room house, 95 of 4000 draws in the deep search"},
