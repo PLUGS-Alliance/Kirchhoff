@@ -197,6 +197,9 @@ class Findings:
         if limit is not None:
             top, low = (value, limit) if sense == "at most" else (limit, value)
             share = round(top / low, 4) if low > 0 and top >= 0 else (0 if holds else 1)
+            # All of them, none of them, yes: such a check holds or it doesn't, and "100 % of its limit" would look like a near miss.
+            if holds and (limit == 0 or sense == "at least" and (limit == 100 and unit == "%" or limit == 1 and unit == "")):
+                share = None
         row = {"room": room, "on": list(on) or ["device"], "what": what, "value": value, "limit": limit, "unit": nice("1 " + unit)[2:] if unit else "",
                "sense": sense, "holds": holds, "share": share, "note": note, "mark": mark, "src": src}
         same = ("room", "on", "what", "value", "limit", "unit")

@@ -1,6 +1,6 @@
 # The twin
 
-The twin carries one device file through a row of rooms. Each room reads the same file, in the same units, and ends in a pass or a fail. The test subject is a 250 W, 120 V plug-in micro-inverter for one solar panel, in [`devices/micro-inverter.json`](../devices/micro-inverter.json): 113 parts, 70 nets and 34 kinds of part.
+The twin carries one device file through a row of rooms. Each room reads the same file, in the same units, and ends in a pass or a fail. The test subject is a 250 W, 120 V plug-in micro-inverter for one solar panel, in [`devices/micro-inverter.json`](../devices/micro-inverter.json): 131 parts, 80 nets and 38 kinds of part.
 
 The last question is one rule. If the mains go away, the inverter has to stop. BC Hydro's technical interconnection requirements for generators up to 100 kW (DGTIR-100, Rev 3, clause 4.1.9.3) allow 0.16 seconds. They don't say how to test it, so the test here is ours.
 
@@ -57,6 +57,10 @@ The rooms changed the design. Each of these was in the device file until a room 
 - With the chip in the loop, the inverter sent 234.8 W, and the circuit room asks for at least 235 of the rated 250. The converter's sampling takes a little charge from each pin, which costs 0.4 % of the power. The control code asks for 2 % more current now.
 - The house in the ngspice deck started with no current in its coil, which put the two island models 3 % apart. Both start from the same current now.
 
+- The relays, the noise filter and the surge parts of 20 December changed parts that were right before. With the relays open, the chip's ground floats, and it read half of the mains until two resistors gave its pins a resting place. The noise filter kept 170 V on the blades after the plug was pulled. The surge parts moved the voltage for each distance on the board. [`GAPS.md`](../GAPS.md) has all of it, with figures from before and after.
+- The varistor at the link stands at 90 °C, and the common coat is for 85. The heat room said nothing, since the file had no limit for a varistor. It has one now, and the part is the one with the phenolic coat.
+- The circuit room took the panel's side and the mains' side as tied at one point. With the capacitors of class Y between them they aren't, and the room refused a sound design until it knew.
+
 ## Misses and false alarms
 
 A miss is a faulty case that passes. A false alarm is a sound case that is refused. The score is 1, less the share of misses, less the share of false alarms.
@@ -75,7 +79,16 @@ A miss is a faulty case that passes. A false alarm is a sound case that is refus
 
 The schematic room misses an output diode the wrong way round, which the circuit room catches. The trip room misses code that follows the mains' timing at once, with no smoothing. The firmware's two misses do no harm that the model can see: too little time to sample, where 1 nF at each pin feeds the converter, and the bridge's switches turned on before the others are off, in a program that always waits between the two. The sound change that it refuses is the program built for size, whose tick takes 36.2 µs. The circuit room refuses a transformer with a fifth less inductance: in an island, one net reaches 7.2 V, and the schematic room was told 6.
 
-We chose the cases ourselves, so a score of 1 means that a room catches what we thought of. Some rooms were mended after a case got past them, and scored again: the circuit room missed the clamp's resistor and an answer that was no number, the firmware room missed a dead crystal and a crash that leaves the drivers on, and the heat room refused better potting because its solver didn't come to rest.
+Faults that another model planted, and a third one judged blind, say more. The rooms were frozen before each set was run. Here the Bench's rooms, the schematic room, the trip room and the rules for the control board judge together:
+
+| Set | Planted by | Faults missed | Sound changes refused | Score |
+|---|---|---|---|---|
+| [1](../results/faults/set-1.json) | Claude Sonnet 5.5 | 10 of 27 | 0 of 15 | 0.63 |
+| [2](../results/faults/set-2.json) | Claude Fable 5.2 | 8 of 27 | 0 of 15 | 0.70 |
+SET3
+All 18 misses lay on or beside the control board, or in the program's settings. Each is caught now, by rules that were written after it, so that says nothing about the next fault.
+
+We chose the other cases ourselves, so a score of 1 means that a room catches what we thought of. Some rooms were mended after a case got past them, and scored again: the circuit room missed the clamp's resistor and an answer that was no number, the firmware room missed a dead crystal and a crash that leaves the drivers on, and the heat room refused better potting because its solver didn't come to rest.
 
 ## What it doesn't know
 
@@ -85,7 +98,7 @@ We chose the cases ourselves, so a score of 1 means that a room catches what we 
 - **The panel is one curve.** It follows the light, but not shade on a part of it or its own heat. The tracker finds the one best point there is.
 - **The relays' contacts don't bounce, and their own spread is a guess.** Their sheet gives the longest times only.
 - **ngspice replays the program's orders.** The program and the circuit answer each other, step by step, in the trip room's own circuit model. ngspice then solves the same island with the orders that the program gave, so it checks the circuit and not the loop. The two voltages stay 0.09 % apart.
-- **Many figures are typical ones.** Of the 252 that carry a mark in the device file, 120 are known from a source, 81 are estimates and 51 are guesses. The transformer's leak, its stray capacitance and the diodes' recovery matter most.
+- **Many figures are typical ones.** Of the 353 that carry a mark in the device file, 147 are known from a source, 142 are estimates and 64 are guesses. The transformer's leak, its stray capacitance and the diodes' recovery matter most.
 - **The circuit room allows 5 %** between a part's law and ngspice's answer. That is loose, because summing the fastest ringing is the hard part.
 - **The heat rests on the lid.** It has to stand in open air. Against a hot panel the same board fails. The films of air come from textbook formulas.
 - **No fire test.** A real inverter needs one.

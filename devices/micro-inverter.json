@@ -1778,9 +1778,9 @@
     {
       "net": "LF",
       "from": "HRET",
-      "min": "-10 V",
+      "min": "-20 V",
       "max": "395 V",
-      "why": "HRET is the lowest line of the bridge. RV1 leaves 395 V at 50 A, and the mains peak is 187 V"
+      "why": "HRET is the lowest line of the bridge, and as the bridge turns off in an island the filter rings to 13 V under it for 35 us. RV1 leaves 395 V at 50 A, and the mains peak is 187 V"
     },
     {
       "net": "LG",

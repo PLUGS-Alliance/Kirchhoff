@@ -50,7 +50,7 @@ function icon(name) {
   s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("aria-hidden", "true"); p.setAttribute("d", ICON[name]); s.append(p);
   return s;
 }
-const num = v => Number(v).toLocaleString("en", { maximumFractionDigits: 6 });
+const num = v => Number(v).toLocaleString("en", { maximumFractionDigits: Math.abs(v) >= 100 ? 1 : Math.abs(v) >= 1 ? 3 : 6 });
 const withUnit = (v, u) => num(v) + (u ? "\u00a0" + u : "");
 const said = f => f.limit === null ? withUnit(f.value, f.unit)
   : f.sense === "at least" ? `${withUnit(f.value, f.unit)}, at least ${num(f.limit)}` : `${num(f.value)} of ${withUnit(f.limit, f.unit)}`;
@@ -616,7 +616,7 @@ const paneSheet = new Pane($("c-schematic"), {
 // ---- the panel that says what is chosen ----
 const mark = m => M.marks[m] || "";
 function figure(f, open) {
-  const bar = f.limit === null ? null : el("div", { class: "bar" },
+  const bar = f.limit === null || f.share === null ? null : el("div", { class: "bar" },
     el("i", {}, (() => { const u = el("u", { class: f.share >= .98 || f.holds === false ? "hard" : "" }); u.style.width = Math.min(100, f.share * 100) + "%"; return u; })()),
     el("em", {}, percent(f.share)));
   const on = target(f);
