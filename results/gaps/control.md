@@ -1,6 +1,6 @@
 # What a real device's parts change in the control
 
-The micro-inverter's first version, in commit 6625db3, had no relays at the mains, no tracker for the panel, no slow start and no fast stop. This page says what each of them does now, with figures from before and after. Nothing here was built or measured. All of it is a model. [`control.json`](control.json) has every figure with its draws and seeds.
+The micro-inverter's first version, in commit 92bdb2f, had no relays at the mains, no tracker for the panel, no slow start and no fast stop. This page says what each of them does now, with figures from before and after. Nothing here was built or measured. All of it is a model. [`control.json`](control.json) has every figure with its draws and seeds.
 
 Before is the first version's program in today's test rig. After is the program of this branch. Both see the same draws. Only independent draws give a rate. A search that climbs towards long islands gives a worst case and no rate, and two such searches can differ by 20 ms by luck.
 
@@ -10,6 +10,7 @@ Before is the first version's program in today's test rig. After is the program 
 |---|---|---|---|---|
 | 1 | Islands, the short search with the compiled code | 148 ms at worst | 120.8 ms at worst | 160 ms |
 | 1 | The same with the real program on the chip's model | 102 ms, in its full search | 119 ms | 160 ms |
+| 1 | Healthy mains that cut the inverter off, full search | 5 of 5,000 compiled, 3 with the real program | 5 of 5,000 compiled | 25 of 5,000 |
 | 2 | Both contacts open after a trip | there were none | 4.9 ms | 100 ms |
 | 2 | Contacts meet this far from a crossing of the mains | there were none | 0.83 ms | 1.2 ms |
 | 2 | Welded or dead contacts caught before the start | there were none | 100 % | 100 % |
@@ -28,7 +29,7 @@ One room fails: `house`, because of the motor.
 
 The two pins that read the mains rest at half the supply, a little apart from each other. The rig has that now, and the two contacts in the wires, each with its own time. The program learns the resting points. Without the bias, 0 of 80 inverters start. It reads no mains then, and stays off.
 
-The first version's rooms `schematic`, `firmware` and the short `trip` pass again, the last two with the real program. The full `trip`, `circuit`, `board`, `factory` and `heat` weren't run here on the final code.
+The first version's rooms `schematic`, `firmware` and the short `trip` pass again, the last two with the real program. The full `trip` passes with the compiled code. With the real program it wasn't run here on the final code, and neither were `circuit`, `board`, `factory` and `heat`.
 
 ## 2. The program drives the relays
 
@@ -52,7 +53,9 @@ The program looks at each reading. After 33 high ones in a row, which is 1.7 ms,
 
 When the plug is pulled under power, the voltage at the blades jumps, and this check sees it. The power stage stops after 4 to 8 ms on the mean and 36.6 ms at most, from 10 to 100 % of the power. So 17 ms isn't the longest, and a room mustn't take it for that. The slowest ones look like pulls that the fast check doesn't see, and that the slower check for an island ends. We didn't count them. The blades are under 34 V after 42.7 ms at most, with sound relays and with either one welded.
 
-Of 1,000 healthy mains, the inverter left 1 time. Before, it was 0 of 1,000. A difference of one says nothing.
+Of 1,000 healthy mains, the inverter left 1 time. Before, it was 0 of 1,000. In the full `trip` room it was 5 of 5,000. The first version had 5 of 5,000 there with the compiled code and 3 of 5,000 with the real program. Such differences are small enough to be luck. All 5 had notches and ringing on the mains.
+
+A small and lasting rise of the mains, by 3 to 6 %, sets off a try (see step 6). Two seconds later the power is back, to 98 % at least in 50 runs.
 
 ## 5. The tracker
 
@@ -126,7 +129,7 @@ The room `wave` looks at four loads. It found two faults.
 
 ## Faults planted in the control code
 
-`tests/control.py` changes one thing in a copy of the control code, tries its proofs, and asks the short rooms without the chip. Of 13 faults, 4 got past. No sound change was tried in time.
+`tests/control.py` changes one thing in a copy of the control code, tries its proofs, and asks the short rooms without the chip. Of 14 faults, 5 got past. No sound change was tried in time.
 
 | Planted | Refused by |
 |---|---|
@@ -139,12 +142,13 @@ The room `wave` looks at four loads. It found two faults.
 | the current does not fall with the voltage | **nothing: a miss** |
 | no try after the voltage rises | **nothing: a miss** |
 | a try that never ends | **nothing: a miss** |
+| each side held against the other one | **nothing: a miss** |
 | the contacts stay closed after a trip | jump-quick, proof, relay-quick |
 | the check for a welded line contact always says good | relay-quick |
 | the check for a welded neutral contact always says good | relay-quick |
 | a contact that never closes not noticed | relay-quick |
 
-Not tried in time: the contacts ordered at the crossing, and not before it; no new ramp after a trip; the jump check adds up ticks that are not in a row; a tracker that does not fold back when the sun goes; a tracker that goes over its ceiling; each side held against the other one; the resting points of the two pins taken as equal; the tracker looks the other way first; the program waits a little longer before it aims; a jump counts from a strictly greater voltage; the fold leaves a tenth, and not an eighth.
+Not tried in time: the contacts ordered at the crossing, and not before it; no new ramp after a trip; the jump check adds up ticks that are not in a row; a tracker that does not fold back when the sun goes; a tracker that goes over its ceiling; the resting points of the two pins taken as equal; the tracker looks the other way first; the program waits a little longer before it aims; a jump counts from a strictly greater voltage; the fold leaves a tenth, and not an eighth.
 
 
 ## What is still not modelled

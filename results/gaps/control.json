@@ -1,5 +1,5 @@
 {
- "what": "What the parts of a real device change in the control code, the program and the test rig of the micro-inverter. Before is the first version of the design, in commit 6625db3, with its own control code in the rig of today. After is the code of this branch.",
+ "what": "What the parts of a real device change in the control code, the program and the test rig of the micro-inverter. Before is the first version of the design, in commit 92bdb2f, with its own control code in the rig of today. After is the code of this branch.",
  "units": "Each figure names its draws and its seed. Only independent draws give rates.",
  "steps": [
   {
@@ -42,12 +42,13 @@
    "figures": [
     {"what": "time from a jump of the mains to 137 % or more until the power ends", "unit": "ms", "limit": 17, "sense": "at most", "before": 37.323, "after": 9.169, "draws": "400 jumps, 1000 healthy runs, 100 unplugged for each power and each state of the relays", "seed": 21, "holds": true},
     {"what": "healthy mains that cut the inverter off", "unit": "%", "limit": 0.5, "sense": "at most", "before": 0, "after": 0.1, "draws": "400 jumps, 1000 healthy runs, 100 unplugged for each power and each state of the relays", "seed": 21, "holds": true},
+    {"what": "power two seconds after a small rise of the mains' voltage, as a part of what it was", "unit": "%", "limit": 95, "sense": "at least", "before": null, "after": 98.117, "draws": "400 jumps, 1000 healthy runs, 100 unplugged for each power and each state of the relays", "seed": 21, "holds": true},
     {"what": "time from pulling the plug until the blades have under 34 V for good, with sound relays", "unit": "ms", "limit": 100, "sense": "at most", "before": 164.069, "after": 42.186, "draws": "400 jumps, 1000 healthy runs, 100 unplugged for each power and each state of the relays", "seed": 21, "holds": true},
     {"what": "time from pulling the plug until the blades have under 34 V for good, with the line's contact welded", "unit": "ms", "limit": 100, "sense": "at most", "before": null, "after": 42.554, "draws": "400 jumps, 1000 healthy runs, 100 unplugged for each power and each state of the relays", "seed": 21, "holds": true},
     {"what": "time from pulling the plug until the blades have under 34 V for good, with the neutral's contact welded", "unit": "ms", "limit": 100, "sense": "at most", "before": null, "after": 42.675, "draws": "400 jumps, 1000 healthy runs, 100 unplugged for each power and each state of the relays", "seed": 21, "holds": true},
-    {"what": "highest voltage at the outlet after the plug is pulled", "unit": "V", "limit": 395, "sense": "at most", "before": 345.463, "after": 333.037, "draws": "400 jumps, 1000 healthy runs, 100 unplugged for each power and each state of the relays", "seed": 21, "holds": true},
+    {"what": "highest voltage at the outlet after the plug is pulled", "unit": "V", "limit": 395, "sense": "at most", "before": 345.463, "after": 333.053, "draws": "400 jumps, 1000 healthy runs, 100 unplugged for each power and each state of the relays", "seed": 21, "holds": true},
     {"what": "time from a contact falling open under power until the power stage stops", "unit": "ms", "limit": 17, "sense": "at most", "before": null, "after": 6.458, "draws": "400 jumps, 1000 healthy runs, 100 unplugged for each power and each state of the relays", "seed": 21, "holds": true},
-    {"what": "highest voltage on the link when a contact falls open or the plug is pulled", "unit": "V", "limit": 395, "sense": "at most", "before": null, "after": 337.135, "draws": "400 jumps, 1000 healthy runs, 100 unplugged for each power and each state of the relays", "seed": 21, "holds": true}
+    {"what": "highest voltage on the link when a contact falls open or the plug is pulled", "unit": "V", "limit": 395, "sense": "at most", "before": null, "after": 337.5, "draws": "400 jumps, 1000 healthy runs, 100 unplugged for each power and each state of the relays", "seed": 21, "holds": true}
    ],
    "unplugged_by_power": {
     "before": [
@@ -112,7 +113,7 @@
      {
       "with": "sound relays",
       "power": 0.5,
-      "stops_in_ms": {"mean": 4.17, "most": 36.26},
+      "stops_in_ms": {"mean": 4.16, "most": 36.26},
       "under_34_V_in_ms": 41.78,
       "most_volts_at_the_blades": 327,
       "most_volts_on_the_link": 327
@@ -136,7 +137,7 @@
      {
       "with": "the line's contact welded",
       "power": 0.1,
-      "stops_in_ms": {"mean": 7.25, "most": 36.57},
+      "stops_in_ms": {"mean": 7.24, "most": 36.57},
       "under_34_V_in_ms": 40.76,
       "most_volts_at_the_blades": 303,
       "most_volts_on_the_link": 303
@@ -176,7 +177,7 @@
      {
       "with": "the neutral's contact welded",
       "power": 0.1,
-      "stops_in_ms": {"mean": 5.53, "most": 36.44},
+      "stops_in_ms": {"mean": 5.81, "most": 36.44},
       "under_34_V_in_ms": 41.2,
       "most_volts_at_the_blades": 303,
       "most_volts_on_the_link": 303
@@ -379,6 +380,13 @@
    {"what": "healthy mains that cut the inverter off", "unit": "%", "limit": 0.5, "sense": "at most", "before": 0.2, "after": 0.2, "draws": "1264 islands drawn, 3840 climbed (200 more with the real program), 300 bad mains, 500 healthy ones", "seed": 1, "after_with_the_real_program": 0, "holds": true},
    {"what": "distortion of the current at full load", "unit": "%", "limit": 5, "sense": "at most", "before": 4.168, "after": 3.799, "draws": "1264 islands drawn, 3840 climbed (200 more with the real program), 300 bad mains, 500 healthy ones", "seed": 1, "after_with_the_real_program": 4.462, "holds": true}
   ],
+  "trip, the full form": {
+   "before, the first version with the compiled code (commit eaa0756)": {"islands": 14632, "longest_ms": 117.3, "missed": 0, "healthy_runs": 5000, "false_trips": 5, "distortion_percent": 3.61},
+   "before, the first version with the real program": {"islands": 15232, "islands_drawn": 10792, "longest_ms": 101.8, "missed": 0, "healthy_runs": 5000, "false_trips": 3, "distortion_percent": 3.89},
+   "after, with the compiled code and no chip": {"islands": 14632, "islands_drawn": 10792, "longest_ms": 90.1, "missed": 0, "healthy_runs": 5000, "false_trips": 5, "distortion_percent": 3.85},
+   "seed": 1,
+   "note": "The difference in false trips is inside of what luck does. All of them are mains with notches and ringing."
+  },
   "firmware": {
    "room": "firmware",
    "verdict": "pass",
@@ -569,8 +577,8 @@
   }
  },
  "planted_faults": {
-  "faulty": 13,
-  "missed": 4,
+  "faulty": 14,
+  "missed": 5,
   "sound": 0,
   "false_alarms": 0,
   "not_run": [
@@ -579,7 +587,6 @@
    "the jump check adds up ticks that are not in a row",
    "a tracker that does not fold back when the sun goes",
    "a tracker that goes over its ceiling",
-   "each side held against the other one",
    "the resting points of the two pins taken as equal",
    "the tracker looks the other way first",
    "the program waits a little longer before it aims",
@@ -596,6 +603,7 @@
    {"name": "the current does not fall with the voltage", "faulty": true, "refused_by": null},
    {"name": "no try after the voltage rises", "faulty": true, "refused_by": null},
    {"name": "a try that never ends", "faulty": true, "refused_by": null},
+   {"name": "each side held against the other one", "faulty": true, "refused_by": null},
    {"name": "the contacts stay closed after a trip", "faulty": true, "refused_by": "proof: error: `wave-off` has goals that its tactic doesn't prove; relay-quick: FAILS sound inverters that start after the wait: 0 % (at least 100) on device; jump-quick: FAILS time from pulling the plug until the blades have under 34 V for good, with sound relays: 156.19 ms (at most 100) on net:L net:N"},
    {"name": "the check for a welded line contact always says good", "faulty": true, "refused_by": "relay-quick: FAILS inverters whose line contact is welded that are held off and say so: 0 % (at least 100) on part:K1"},
    {"name": "the check for a welded neutral contact always says good", "faulty": true, "refused_by": "relay-quick: FAILS inverters whose neutral contact is welded that are held off and say so: 0 % (at least 100) on part:K2"},
