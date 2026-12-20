@@ -3,6 +3,7 @@
 //! `twin DEVICE.json ROOM [OUT]` runs one room, writes what it found to the folder `OUT`, and prints it in short. The
 //! answer is in the exit code: 0 for a pass, 1 for a fail, 2 if the room couldn't work.
 
+mod draw;
 mod plan;
 mod rig;
 mod trip;
@@ -12,6 +13,7 @@ use device::Device;
 
 fn room(device: &Device, name: &str, out: &str) -> Result<bool, String> {
     match name {
+        "schematic" => draw::room(device, out),
         "trip" => trip::room(device, out, 10000),
         "trip-quick" => trip::room(device, out, 1000),
         "trip-planted" => trip::planted(device, out),

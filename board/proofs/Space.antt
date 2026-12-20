@@ -4,15 +4,16 @@ from Prim.Native.Nat use suc, ℕ, ◌*◌, ◌+◌, ◌-◌, ◌<◌, ◌≤◌
 from Rattle.board.crate.proofs.Board use swap_face
 from Rattle.board.crate.proofs.Lists use order
 from Rattle.board.specs use
-    AllApart, Apart, At, Clear, Covers, Holds, Leans, SameFace, aslant, between, distance, far, gap, off, see_through
+    AllApart, Apart, At, Clear, Covers, Holds, Kept, Leans, SameFace, aslant, between, distance, far, gap, off,
+    see_through, spacing
 from Rattle.board.types use
-    Contact, Divided, Earth, Hot, Live, Low, Neutral, Rectified, class-Kind, copper-Flat, copper-Item, copper-Rect,
-    copper-Slant
+    Contact, Divided, Earth, Hot, Live, Low, Neutral, Rectified, Riding, Swing, class-Kind, copper-Flat, copper-Item,
+    copper-Rect, copper-Slant
 from native.Nat use mul-le-mul, mul_comm
-from std.Bool use true
+from std.Bool use Bool, cond, false, true
 from std.Logic use inl, inr, ◌≢◌, ◌⊎◌
 from std.Option use some, some-injective
-from std.Path use refl, subst, sym, ◌∙◌, ◌≡◌
+from std.Path use ap, refl, subst, sym, ◌∙◌, ◌≡◌
 
 gap_is_least : (a0 a1 b0 b1 p q : ℕ) → a0 ≤ p → p ≤ a1 → b0 ≤ q → q ≤ b1 → gap a0 a1 b0 b1 ≤ off p q
 gap_is_least a0 a1 b0 b1 p q al ah bl bh = omega
@@ -200,6 +201,8 @@ same_distance Live Hot = refl
 same_distance Live Earth = refl
 same_distance Live Low = refl
 same_distance Live Contact = refl
+same_distance Live Riding = refl
+same_distance Live Swing = refl
 same_distance Rectified Live = refl
 same_distance Rectified Rectified = refl
 same_distance Rectified Divided = refl
@@ -208,6 +211,8 @@ same_distance Rectified Hot = refl
 same_distance Rectified Earth = refl
 same_distance Rectified Low = refl
 same_distance Rectified Contact = refl
+same_distance Rectified Riding = refl
+same_distance Rectified Swing = refl
 same_distance Divided Live = refl
 same_distance Divided Rectified = refl
 same_distance Divided Divided = refl
@@ -216,6 +221,8 @@ same_distance Divided Hot = refl
 same_distance Divided Earth = refl
 same_distance Divided Low = refl
 same_distance Divided Contact = refl
+same_distance Divided Riding = refl
+same_distance Divided Swing = refl
 same_distance Neutral Live = refl
 same_distance Neutral Rectified = refl
 same_distance Neutral Divided = refl
@@ -224,6 +231,8 @@ same_distance Neutral Hot = refl
 same_distance Neutral Earth = refl
 same_distance Neutral Low = refl
 same_distance Neutral Contact = refl
+same_distance Neutral Riding = refl
+same_distance Neutral Swing = refl
 same_distance Hot Live = refl
 same_distance Hot Rectified = refl
 same_distance Hot Divided = refl
@@ -232,6 +241,8 @@ same_distance Hot Hot = refl
 same_distance Hot Earth = refl
 same_distance Hot Low = refl
 same_distance Hot Contact = refl
+same_distance Hot Riding = refl
+same_distance Hot Swing = refl
 same_distance Earth Live = refl
 same_distance Earth Rectified = refl
 same_distance Earth Divided = refl
@@ -240,6 +251,8 @@ same_distance Earth Hot = refl
 same_distance Earth Earth = refl
 same_distance Earth Low = refl
 same_distance Earth Contact = refl
+same_distance Earth Riding = refl
+same_distance Earth Swing = refl
 same_distance Low Live = refl
 same_distance Low Rectified = refl
 same_distance Low Divided = refl
@@ -248,6 +261,8 @@ same_distance Low Hot = refl
 same_distance Low Earth = refl
 same_distance Low Low = refl
 same_distance Low Contact = refl
+same_distance Low Riding = refl
+same_distance Low Swing = refl
 same_distance Contact Live = refl
 same_distance Contact Rectified = refl
 same_distance Contact Divided = refl
@@ -256,6 +271,28 @@ same_distance Contact Hot = refl
 same_distance Contact Earth = refl
 same_distance Contact Low = refl
 same_distance Contact Contact = refl
+same_distance Contact Riding = refl
+same_distance Contact Swing = refl
+same_distance Riding Live = refl
+same_distance Riding Rectified = refl
+same_distance Riding Divided = refl
+same_distance Riding Neutral = refl
+same_distance Riding Hot = refl
+same_distance Riding Earth = refl
+same_distance Riding Low = refl
+same_distance Riding Contact = refl
+same_distance Riding Riding = refl
+same_distance Riding Swing = refl
+same_distance Swing Live = refl
+same_distance Swing Rectified = refl
+same_distance Swing Divided = refl
+same_distance Swing Neutral = refl
+same_distance Swing Hot = refl
+same_distance Swing Earth = refl
+same_distance Swing Low = refl
+same_distance Swing Contact = refl
+same_distance Swing Riding = refl
+same_distance Swing Swing = refl
 
 pub same_see_through : (a b : class-Kind) → see_through a b ≡ see_through b a
 same_see_through Live Live = refl
@@ -266,6 +303,8 @@ same_see_through Live Hot = refl
 same_see_through Live Earth = refl
 same_see_through Live Low = refl
 same_see_through Live Contact = refl
+same_see_through Live Riding = refl
+same_see_through Live Swing = refl
 same_see_through Rectified Live = refl
 same_see_through Rectified Rectified = refl
 same_see_through Rectified Divided = refl
@@ -274,6 +313,8 @@ same_see_through Rectified Hot = refl
 same_see_through Rectified Earth = refl
 same_see_through Rectified Low = refl
 same_see_through Rectified Contact = refl
+same_see_through Rectified Riding = refl
+same_see_through Rectified Swing = refl
 same_see_through Divided Live = refl
 same_see_through Divided Rectified = refl
 same_see_through Divided Divided = refl
@@ -282,6 +323,8 @@ same_see_through Divided Hot = refl
 same_see_through Divided Earth = refl
 same_see_through Divided Low = refl
 same_see_through Divided Contact = refl
+same_see_through Divided Riding = refl
+same_see_through Divided Swing = refl
 same_see_through Neutral Live = refl
 same_see_through Neutral Rectified = refl
 same_see_through Neutral Divided = refl
@@ -290,6 +333,8 @@ same_see_through Neutral Hot = refl
 same_see_through Neutral Earth = refl
 same_see_through Neutral Low = refl
 same_see_through Neutral Contact = refl
+same_see_through Neutral Riding = refl
+same_see_through Neutral Swing = refl
 same_see_through Hot Live = refl
 same_see_through Hot Rectified = refl
 same_see_through Hot Divided = refl
@@ -298,6 +343,8 @@ same_see_through Hot Hot = refl
 same_see_through Hot Earth = refl
 same_see_through Hot Low = refl
 same_see_through Hot Contact = refl
+same_see_through Hot Riding = refl
+same_see_through Hot Swing = refl
 same_see_through Earth Live = refl
 same_see_through Earth Rectified = refl
 same_see_through Earth Divided = refl
@@ -306,6 +353,8 @@ same_see_through Earth Hot = refl
 same_see_through Earth Earth = refl
 same_see_through Earth Low = refl
 same_see_through Earth Contact = refl
+same_see_through Earth Riding = refl
+same_see_through Earth Swing = refl
 same_see_through Low Live = refl
 same_see_through Low Rectified = refl
 same_see_through Low Divided = refl
@@ -314,6 +363,8 @@ same_see_through Low Hot = refl
 same_see_through Low Earth = refl
 same_see_through Low Low = refl
 same_see_through Low Contact = refl
+same_see_through Low Riding = refl
+same_see_through Low Swing = refl
 same_see_through Contact Live = refl
 same_see_through Contact Rectified = refl
 same_see_through Contact Divided = refl
@@ -322,16 +373,45 @@ same_see_through Contact Hot = refl
 same_see_through Contact Earth = refl
 same_see_through Contact Low = refl
 same_see_through Contact Contact = refl
+same_see_through Contact Riding = refl
+same_see_through Contact Swing = refl
+same_see_through Riding Live = refl
+same_see_through Riding Rectified = refl
+same_see_through Riding Divided = refl
+same_see_through Riding Neutral = refl
+same_see_through Riding Hot = refl
+same_see_through Riding Earth = refl
+same_see_through Riding Low = refl
+same_see_through Riding Contact = refl
+same_see_through Riding Riding = refl
+same_see_through Riding Swing = refl
+same_see_through Swing Live = refl
+same_see_through Swing Rectified = refl
+same_see_through Swing Divided = refl
+same_see_through Swing Neutral = refl
+same_see_through Swing Hot = refl
+same_see_through Swing Earth = refl
+same_see_through Swing Low = refl
+same_see_through Swing Contact = refl
+same_see_through Swing Riding = refl
+same_see_through Swing Swing = refl
+
+-- The same for the distance that counts where nets stand together.
+pub same_spacing : (near : Bool) (a b : class-Kind) → spacing near a b ≡ spacing near b a
+same_spacing false a b = same_distance a b
+same_spacing true a b =
+    ap (λ z. cond z (distance a b) 250000) (same_see_through a b) ∙ ap (λ z. cond (see_through b a) z 250000) (same_distance a b)
 
 -- So two items are apart whichever comes first.
-pub swap_apart : (a_kind b_kind : class-Kind) (a b : copper-Item) → Apart a_kind b_kind a b → Apart b_kind a_kind b a
-swap_apart a_kind b_kind a b apart near px py qx qy on_b on_a =
-    subst (λ d. d * d ≤ far px py qx qy) (same_distance a_kind b_kind)
-      (subst (λ z. distance a_kind b_kind * distance a_kind b_kind ≤ z) (turn_far qx qy px py)
+pub swap_apart : (near : Bool) (a_kind b_kind : class-Kind) (a b : copper-Item)
+    → Apart near a_kind b_kind a b → Apart near b_kind a_kind b a
+swap_apart near a_kind b_kind a b apart close px py qx qy on_b on_a =
+    subst (λ d. d * d ≤ far px py qx qy) (same_spacing near a_kind b_kind)
+      (subst (λ z. spacing near a_kind b_kind * spacing near a_kind b_kind ≤ z) (turn_far qx qy px py)
         (apart turned qx qy px py on_a on_b))
   where
     turned : (see_through a_kind b_kind ≡ true) ⊎ SameFace a b
-    turned = elim near
+    turned = elim close
       [ inl through ↦ inl (same_see_through a_kind b_kind ∙ through)
       | inr face ↦ inr (swap_face b a face) ]
     turn_far : (p q r s : ℕ) → far p q r s ≡ far r s p q
@@ -340,14 +420,21 @@ swap_apart a_kind b_kind a b apart near px py qx qy on_b on_a =
         let along : off q s ≡ off s q = omega in
         cc
 
+pub swap_kept : (flat : copper-Flat) (a_kind b_kind : class-Kind) (a b : copper-Item)
+    → Kept flat a_kind b_kind a b → Kept flat b_kind a_kind b a
+swap_kept flat a_kind b_kind a b (near, together, apart) =
+    ( near
+    , (λ is. let (stands, same) = together is in (subst (λ z. z ≢ 0) same stands, sym same))
+    , swap_apart near a_kind b_kind a b apart )
+
 -- If each item is apart from those before it, then any two are.
 pub all_apart : (flat : copper-Flat)
     → ((m n : ℕ) (a b : copper-Item) (a_kind b_kind : class-Kind) → n < m → At flat.items m a → At flat.items n b
-      → At flat.nets a.net a_kind → At flat.nets b.net b_kind → a.net ≢ b.net → Apart a_kind b_kind a b)
+      → At flat.nets a.net a_kind → At flat.nets b.net b_kind → a.net ≢ b.net → Kept flat a_kind b_kind a b)
     → AllApart flat
 all_apart flat earlier i j a b a_kind b_kind at_a at_b at_ak at_bk differ =
     elim (order i j)
-      [ inl before ↦ swap_apart b_kind a_kind b a
+      [ inl before ↦ swap_kept flat b_kind a_kind b a
           (earlier j i b a b_kind a_kind before at_b at_a at_bk at_ak (λ same. differ (sym same)))
       | inr (inl same) ↦ absurd (differ (one same))
       | inr (inr after) ↦ earlier i j a b a_kind b_kind after at_a at_b at_ak at_bk differ ]

@@ -17,6 +17,11 @@ pub enum Kind {
     Low,
     /// A switch's unused contact, which the switch can join to live.
     Contact,
+    /// Low voltage that stands on a net of the mains side that itself moves, such as a driver's supply on a switch's
+    /// source, or a controller on the return of a bridge.
+    Riding,
+    /// Insulated from the mains, and above 60 V, such as the drain of a converter's switch.
+    Swing,
 }
 
 /// The least distance between copper on two nets, in nanometres.
@@ -32,6 +37,8 @@ pub fn distance(a: Kind, b: Kind) -> u32
         Kind::Earth => from_earth(b),
         Kind::Low => from_low(b),
         Kind::Contact => from_contact(b),
+        Kind::Riding => from_riding(b),
+        Kind::Swing => from_swing(b),
     }
 }
 
@@ -47,6 +54,8 @@ fn from_live(b: Kind) -> u32
         Kind::Earth => 3000000,
         Kind::Low => 6000000,
         Kind::Contact => 3000000,
+        Kind::Riding => 3000000,
+        Kind::Swing => 6000000,
     }
 }
 
@@ -62,6 +71,8 @@ fn from_rectified(b: Kind) -> u32
         Kind::Earth => 3000000,
         Kind::Low => 6000000,
         Kind::Contact => 1500000,
+        Kind::Riding => 1500000,
+        Kind::Swing => 6000000,
     }
 }
 
@@ -77,6 +88,8 @@ fn from_divided(b: Kind) -> u32
         Kind::Earth => 3000000,
         Kind::Low => 6000000,
         Kind::Contact => 1500000,
+        Kind::Riding => 1500000,
+        Kind::Swing => 6000000,
     }
 }
 
@@ -92,6 +105,8 @@ fn from_neutral(b: Kind) -> u32
         Kind::Earth => 3000000,
         Kind::Low => 6000000,
         Kind::Contact => 3000000,
+        Kind::Riding => 3000000,
+        Kind::Swing => 6000000,
     }
 }
 
@@ -107,6 +122,8 @@ fn from_hot(b: Kind) -> u32
         Kind::Earth => 3000000,
         Kind::Low => 6000000,
         Kind::Contact => 3000000,
+        Kind::Riding => 3000000,
+        Kind::Swing => 6000000,
     }
 }
 
@@ -122,6 +139,8 @@ fn from_earth(b: Kind) -> u32
         Kind::Earth => 3000000,
         Kind::Low => 6000000,
         Kind::Contact => 3000000,
+        Kind::Riding => 3000000,
+        Kind::Swing => 6000000,
     }
 }
 
@@ -137,6 +156,8 @@ fn from_low(b: Kind) -> u32
         Kind::Earth => 6000000,
         Kind::Low => 250000,
         Kind::Contact => 6000000,
+        Kind::Riding => 6000000,
+        Kind::Swing => 1500000,
     }
 }
 
@@ -152,9 +173,46 @@ fn from_contact(b: Kind) -> u32
         Kind::Earth => 3000000,
         Kind::Low => 6000000,
         Kind::Contact => 3000000,
+        Kind::Riding => 3000000,
+        Kind::Swing => 6000000,
     }
 }
 
+fn from_riding(b: Kind) -> u32
+    ensures { result ≡ specs.from_riding b }
+{
+    match b {
+        Kind::Live => 3000000,
+        Kind::Rectified => 1500000,
+        Kind::Divided => 1500000,
+        Kind::Neutral => 3000000,
+        Kind::Hot => 3000000,
+        Kind::Earth => 3000000,
+        Kind::Low => 6000000,
+        Kind::Contact => 3000000,
+        Kind::Riding => 3000000,
+        Kind::Swing => 6000000,
+    }
+}
+
+fn from_swing(b: Kind) -> u32
+    ensures { result ≡ specs.from_swing b }
+{
+    match b {
+        Kind::Live => 6000000,
+        Kind::Rectified => 6000000,
+        Kind::Divided => 6000000,
+        Kind::Neutral => 6000000,
+        Kind::Hot => 6000000,
+        Kind::Earth => 6000000,
+        Kind::Low => 1500000,
+        Kind::Contact => 6000000,
+        Kind::Riding => 6000000,
+        Kind::Swing => 1500000,
+    }
+}
+
+/// Whether a net is insulated from the mains.
 fn is_low(a: Kind) -> bool
     ensures { result ≡ specs.is_low a }
 {
@@ -167,6 +225,8 @@ fn is_low(a: Kind) -> bool
         Kind::Earth => false,
         Kind::Low => true,
         Kind::Contact => false,
+        Kind::Riding => false,
+        Kind::Swing => true,
     }
 }
 
@@ -176,6 +236,32 @@ pub fn see_through(a: Kind, b: Kind) -> bool
     ensures { result ≡ specs.see_through a b }
 {
     if is_low(a) { !is_low(b) } else { is_low(b) }
+}
+
+/// The least distance between copper on two nets that stand together, or don't. Nets that stand together stay within 60 V
+/// of one net, so they may lie close. The insulation between the mains and the low side never gets less by it.
+pub fn spacing(together: bool, a: Kind, b: Kind) -> u32
+    ensures { result ≡ specs.spacing together a b }
+{
+    if together && !see_through(a, b) { 250000 } else { distance(a, b) }
+}
+
+/// Whether a net of this kind has to have a fuse.
+pub fn needs_fuse(kind: Kind) -> bool
+    ensures { result ≡ specs.needs_fuse kind }
+{
+    match kind {
+        Kind::Live => true,
+        Kind::Rectified => true,
+        Kind::Divided => false,
+        Kind::Neutral => true,
+        Kind::Hot => false,
+        Kind::Earth => false,
+        Kind::Low => false,
+        Kind::Contact => false,
+        Kind::Riding => false,
+        Kind::Swing => false,
+    }
 }
 
 /// The least distance from copper to the board's edge.

@@ -78,6 +78,13 @@ pub struct Net {
     pub name: String,
     pub kind: Kind,
     pub held: Option<Held>,
+    /// The net that this one stands on, if that moves against the board's 0 V. It then stays within 60 V of it, and its
+    /// own level is told from there.
+    pub stands_on: Option<usize>,
+    /// What this net's voltage is from a net that others stand on: the two nets' places and the level.
+    pub seen: Vec<(usize, Held)>,
+    /// A steady current in milliamperes that something other than the mains drives through it, and where that is from.
+    pub stated: Option<(u32, String)>,
 }
 
 #[derive(Clone)]
@@ -398,7 +405,11 @@ impl Design {
                 match self.nets[net].kind {
                     Kind::Neutral | Kind::Hot => return Kind::Hot,
                     Kind::Low => return Kind::Low,
+                    Kind::Riding => return Kind::Riding,
                     _ => {}
+                }
+                if self.is_stand(net) {
+                    return Kind::Riding;
                 }
             }
         }
@@ -428,6 +439,38 @@ impl Design {
             Some(Kind::Neutral) => Kind::Hot,
             Some(Kind::Live) if !mixed => Kind::Contact,
             Some(kind) => kind,
+        }
+    }
+
+    /// Whether some net stands on this one.
+    pub fn is_stand(&self, net: usize) -> bool {
+        for other in &self.nets {
+            if other.stands_on == Some(net) {
+                return true;
+            }
+        }
+        false
+    }
+
+    /// The net that this one's voltages are told from, if it stands on one or is one.
+    pub fn stand(&self, net: usize) -> Option<usize> {
+        match self.nets[net].stands_on {
+            Some(on) => Some(on),
+            None if self.is_stand(net) => Some(net),
+            None => None,
+        }
+    }
+
+    /// The stand of an open pin, which is its chip's ground's.
+    fn open_stand(&self, part: usize, pin: usize) -> Option<usize> {
+        let part = &self.parts[part];
+        let device = &self.devices[part.device];
+        match device.sides[device.pins[pin].side].ground {
+            Some(ground) => match part.nets[ground] {
+                Some(net) => self.stand(net),
+                None => None,
+            },
+            None => None,
         }
     }
 
@@ -476,9 +519,22 @@ impl Design {
     pub fn flat(&self) -> Result<(Flat, Names), String> {
         let mut kinds = Vec::new();
         let mut names = Names { items: Vec::new(), pins: Vec::new(), nets: Vec::new() };
+        let mut stands: Vec<usize> = Vec::new();
+        let mut stated: Vec<u32> = Vec::new();
+        let number = |stand: Option<usize>| match stand {
+            Some(net) => net + 1,
+            None => 0,
+        };
+        let mut n = 0;
         for net in &self.nets {
             kinds.push(net.kind);
             names.nets.push(net.name.clone());
+            stands.push(number(self.stand(n)));
+            stated.push(match &net.stated {
+                Some((milliamps, _)) => *milliamps,
+                None => 0,
+            });
+            n += 1;
         }
         let mut pins = Vec::new();
         let mut items = Vec::new();
@@ -494,7 +550,14 @@ impl Design {
                 let net = match part.nets[k] {
                     Some(net) => net,
                     None => {
-                        kinds.push(self.open_kind(p, k));
+                        let kind = self.open_kind(p, k);
+                        let near = match kind {
+                            Kind::Riding => self.open_stand(p, k),
+                            _ => None,
+                        };
+                        kinds.push(kind);
+                        stands.push(number(near));
+                        stated.push(0);
                         names.nets.push(self.open_name(p, k));
                         kinds.len() - 1
                     }
@@ -582,6 +645,8 @@ impl Design {
             width: self.width as u32,
             height: self.height as u32,
             nets: kinds,
+            stands,
+            stated,
             pins,
             fuses,
             links: currents.links,
@@ -609,6 +674,11 @@ impl Design {
             if least >= SMALL {
                 return;
             }
+        }
+        // What stands on a net joins it at this part alone, so no large current has a way through there. `schematic`
+        // checks that it is the only one.
+        if self.is_tie(at) {
+            return;
         }
         let mut side = 0;
         while side < device.sides.len() {
@@ -680,6 +750,22 @@ impl Design {
         }
     }
 
+    /// Whether a part with two pins joins a low voltage to the very net that it stands on.
+    pub fn is_tie(&self, at: usize) -> bool {
+        let part = &self.parts[at];
+        if part.nets.len() != 2 || part.ohms.is_none() {
+            return false;
+        }
+        if let (Some(a), Some(b)) = (part.nets[0], part.nets[1]) {
+            let rides = |net: usize, on: usize| match self.nets[net].kind {
+                Kind::Riding => self.nets[net].stands_on == Some(on),
+                _ => false,
+            };
+            return rides(a, b) || rides(b, a);
+        }
+        false
+    }
+
     /// Whether a fuse is all that joins these two nets inside a part.
     fn fused(&self, at: usize, a: usize, b: usize) -> bool {
         let part = &self.parts[at];
@@ -715,19 +801,21 @@ fn large(kind: Kind, live: bool) -> bool {
     match kind {
         Kind::Live | Kind::Rectified | Kind::Neutral | Kind::Earth => true,
         Kind::Hot => live,
-        Kind::Divided | Kind::Low | Kind::Contact => false,
+        Kind::Divided | Kind::Low | Kind::Contact | Kind::Riding | Kind::Swing => false,
     }
 }
 
 /// How close to live a kind of net is.
 fn danger(kind: Kind) -> u8 {
     match kind {
-        Kind::Live | Kind::Contact => 6,
-        Kind::Rectified => 5,
-        Kind::Divided => 4,
-        Kind::Hot => 3,
-        Kind::Neutral => 2,
-        Kind::Earth => 1,
+        Kind::Live | Kind::Contact => 8,
+        Kind::Rectified => 7,
+        Kind::Riding => 6,
+        Kind::Divided => 5,
+        Kind::Hot => 4,
+        Kind::Neutral => 3,
+        Kind::Earth => 2,
+        Kind::Swing => 1,
         Kind::Low => 0,
     }
 }
@@ -765,9 +853,9 @@ pub fn explain(fault: Fault, names: &Names) -> String {
             item_name(names, j)
         ),
         Fault::Loose(i) => format!("netlist: {} is joined to no pad", item_name(names, i)),
-        Fault::Thin(i) => format!("current: {} is too narrow for its fuse", item_name(names, i)),
+        Fault::Thin(i) => format!("current: {} is too narrow for its fuse or its stated current", item_name(names, i)),
         Fault::Via(i) => format!(
-            "current: {} carries what a fuse lets through, and this tool doesn't know how much a via can carry",
+            "current: {} carries what a fuse lets through or a stated current, and this tool doesn't know how much a via can carry",
             item_name(names, i)
         ),
         Fault::Bare(i) => {

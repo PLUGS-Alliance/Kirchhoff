@@ -6,8 +6,8 @@ use crate::design::{
 };
 use json::Json;
 use crate::schematic::{check_voltages, check_wiring, Voltages};
-use crate::units::{amps, decimal, millimetres, ohms, volts};
-use board::{admit, release, Draft, Kind, Released};
+use crate::units::{amps as to_amps, amps, decimal, millimetres, ohms, volts};
+use board::{needs_fuse, admit, release, Draft, Kind, Released};
 use circuit::{Role, Wired};
 
 /// What an edit's arguments are, with errors that name the field.
@@ -125,8 +125,9 @@ fn check_label(key: &str, text: &str, most: usize) -> Result<(), String> {
     Ok(())
 }
 
-pub const KINDS: [Kind; 8] = [
+pub const KINDS: [Kind; 10] = [
     Kind::Live, Kind::Rectified, Kind::Divided, Kind::Neutral, Kind::Hot, Kind::Earth, Kind::Low, Kind::Contact,
+    Kind::Riding, Kind::Swing,
 ];
 
 pub fn kind_name(kind: Kind) -> &'static str {
@@ -139,6 +140,8 @@ pub fn kind_name(kind: Kind) -> &'static str {
         Kind::Earth => "earth",
         Kind::Low => "low",
         Kind::Contact => "contact",
+        Kind::Riding => "riding",
+        Kind::Swing => "swing",
     }
 }
 
@@ -149,7 +152,7 @@ fn kind(text: &str) -> Result<Kind, String> {
             return Ok(kind);
         }
     }
-    Err(String::from("kind has to be live, rectified, divided, neutral, hot, earth or low"))
+    Err(String::from("kind has to be live, rectified, divided, neutral, hot, earth, low, riding or swing"))
 }
 
 const ROLES: [Role; 12] = [
@@ -341,9 +344,50 @@ fn add_net(design: &mut Design, args: &Args) -> Result<String, String> {
     if design.net(&name).is_ok() {
         return Err(format!("there is already a net {}", name));
     }
-    let said = format!("net {} is {}", name, kind_name(kind));
-    design.nets.push(Net { name, kind, held: None });
+    let mut said = format!("net {} is {}", name, kind_name(kind));
+    let stands_on = match args.json.get("stands_on") {
+        None => None,
+        Some(_) => {
+            let on = design.net(args.text("stands_on")?)?;
+            let under = &design.nets[on];
+            if under.stands_on.is_some() {
+                return Err(format!("{} stands on another net itself, so name that one", under.name));
+            }
+            if insulated(under.kind) != insulated(kind) {
+                return Err(format!("{} is on the other side of the insulation", under.name));
+            }
+            said.push_str(&format!(" and stands on {}", under.name));
+            Some(on)
+        }
+    };
+    if let (Kind::Riding, None) = (kind, stands_on) {
+        return Err(String::from("a riding net needs stands_on, the net that it stands on"));
+    }
+    let stated = match args.json.get("amps") {
+        None => None,
+        Some(_) => {
+            if needs_fuse(kind) {
+                return Err(format!("a {} net is sized by its fuse, so it takes no amps", kind_name(kind)));
+            }
+            let amps = args.number("amps", 3, "amperes")?;
+            if amps <= 0 || amps > 20_000 {
+                return Err(String::from("amps has to be above 0 and at most 20"));
+            }
+            let why = args.text("why")?;
+            check_label("why", why, 200)?;
+            said.push_str(&format!(", for {} A", to_amps(amps)));
+            Some((amps as u32, String::from(why)))
+        }
+    };
+    design.nets.push(Net { name, kind, held: None, stands_on, seen: Vec::new(), stated });
     Ok(said)
+}
+
+fn insulated(kind: Kind) -> bool {
+    match kind {
+        Kind::Low | Kind::Swing => true,
+        _ => false,
+    }
 }
 
 fn set_level(design: &mut Design, args: &Args) -> Result<String, String> {
@@ -358,8 +402,28 @@ fn set_level(design: &mut Design, args: &Args) -> Result<String, String> {
     if low > high {
         return Err(String::from("min_v is above max_v"));
     }
-    design.nets[net].held = Some(Held { low, high, why: String::from(why) });
-    Ok(format!("{} stays from {} to {} V", design.nets[net].name, volts(low), volts(high)))
+    let held = Held { low, high, why: String::from(why) };
+    let name = design.nets[net].name.clone();
+    let from = match args.json.get("from") {
+        Some(_) => Some(design.net(args.text("from")?)?),
+        None => design.nets[net].stands_on,
+    };
+    if let Some(from) = from {
+        if !design.is_stand(from) {
+            return Err(format!("no net stands on {}", design.nets[from].name));
+        }
+        let mut seen: Vec<(usize, Held)> = Vec::new();
+        for (other, old) in &design.nets[net].seen {
+            if *other != from {
+                seen.push((*other, old.clone()));
+            }
+        }
+        seen.push((from, held));
+        design.nets[net].seen = seen;
+        return Ok(format!("{} stays from {} to {} V, seen from {}", name, volts(low), volts(high), design.nets[from].name));
+    }
+    design.nets[net].held = Some(held);
+    Ok(format!("{} stays from {} to {} V", name, volts(low), volts(high)))
 }
 
 fn define_device(design: &mut Design, args: &Args) -> Result<String, String> {

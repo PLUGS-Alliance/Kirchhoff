@@ -6,7 +6,7 @@ mod invariants {𝓁} ⦃this_target : ThisTarget⦄ where
 from Prim.Native.Nat use suc, ℕ, ◌*◌, ◌+◌, ◌-◌, ◌<◌, ◌≤◌
 use Rattle.board.crate.given {𝓁} as given
 from Rattle.board.specs use
-    Among, Apart, AreLed, At, Bounded, Carries, HasPad, Inside, Lands, OneFace, PadLeads, crossing, edge, in_area,
+    Among, AreLed, At, Bounded, Carries, HasPad, Inside, Kept, Lands, OneFace, PadLeads, crossing, edge, in_area,
     least_width, limit_at, narrow, needs_fuse, thickness
 from Rattle.board.types use class-Kind, copper-Item, copper-Link, copper-Pin
 from native.List use drop, length
@@ -30,12 +30,12 @@ space-check_spacing = record {
   loop-i = λ now. (m n : ℕ) (a b : copper-Item) (a_kind b_kind : class-Kind) → m < now.i → n < m
       → At now.flat.now.items m a → At now.flat.now.items n b
       → At now.flat.now.nets a.net a_kind → At now.flat.now.nets b.net b_kind
-      → a.net ≢ b.net → Apart a_kind b_kind a b;
+      → a.net ≢ b.net → Kept now.flat.now a_kind b_kind a b;
   loop-i-measure = λ now. length now.flat.items - now.i;
   loop-j = λ now. (n : ℕ) (b : copper-Item) (a_kind b_kind : class-Kind) → n < now.j
       → At now.flat.now.items n b
       → At now.flat.now.nets now.a.now.net a_kind → At now.flat.now.nets b.net b_kind
-      → now.a.now.net ≢ b.net → Apart a_kind b_kind now.a.now b;
+      → now.a.now.net ≢ b.net → Kept now.flat.now a_kind b_kind now.a.now b;
   loop-j-measure = λ now. now.i - now.j;
 }
 

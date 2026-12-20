@@ -4,7 +4,7 @@
 
 from Prim.Native.Nat use max, min, suc, zero, ℕ, ◌*◌, ◌+◌, ◌-◌, ◌<◌, ◌≤◌
 from Rattle.board.types use
-    Contact, Divided, Earth, Hot, Live, Low, Neutral, Rectified, class-Kind, copper-Flat, copper-Fuse, copper-Item,
+    Contact, Divided, Earth, Hot, Live, Low, Neutral, Rectified, Riding, Swing, class-Kind, copper-Flat, copper-Fuse, copper-Item,
     copper-Link, copper-Pin, copper-Rect, copper-Slant
 from native.List use get_elem?, get_or, length
 from std.Bool use Bool, cond, false, true
@@ -74,16 +74,26 @@ abbrev pub SameFace : (a b : copper-Item) → Type 0
 SameFace a b = ((a.front ≡ true) × (b.front ≡ true)) ⊎ ((a.back ≡ true) × (b.back ≡ true))
 
 -- The distance between two items, on one face, or on any two if the class asks for it through the board.
-abbrev pub Apart : (a_kind b_kind : class-Kind) (a b : copper-Item) → Type 0
-Apart a_kind b_kind a b =
-    (see_through a_kind b_kind ≡ true) ⊎ SameFace a b → Clear (distance a_kind b_kind) a b
+abbrev pub Apart : (near : Bool) (a_kind b_kind : class-Kind) (a b : copper-Item) → Type 0
+Apart near a_kind b_kind a b =
+    (see_through a_kind b_kind ≡ true) ⊎ SameFace a b → Clear (spacing near a_kind b_kind) a b
+
+-- Two nets stand together if they name the same stand, and 0 is none. Each then stays within 60 V of one net. That isn't
+-- proved here: whoever makes the board has to check it.
+abbrev pub Together : copper-Flat → (m n : ℕ) → Type 0
+Together flat m n = (get_or flat.stands m 0 ≢ 0) × (get_or flat.stands m 0 ≡ get_or flat.stands n 0)
+
+-- The distance of their kinds, or the closer one, and that only if their nets do stand together.
+abbrev pub Kept : copper-Flat → (a_kind b_kind : class-Kind) (a b : copper-Item) → Type 0
+Kept flat a_kind b_kind a b =
+    (near : Bool) × (near ≡ true → Together flat a.net b.net) × Apart near a_kind b_kind a b
 
 -- Copper on any two different nets keeps the class's distance.
 abbrev pub AllApart : copper-Flat → Type 0
 AllApart flat =
     (i j : ℕ) (a b : copper-Item) (a_kind b_kind : class-Kind)
     → At flat.items i a → At flat.items j b → At flat.nets a.net a_kind → At flat.nets b.net b_kind
-    → a.net ≢ b.net → Apart a_kind b_kind a b
+    → a.net ≢ b.net → Kept flat a_kind b_kind a b
 
 -- Every point of an item is at least `least` from the board's edge.
 abbrev pub Inside : (width height least : ℕ) → copper-Item → Type 0
@@ -190,11 +200,6 @@ IsFed flat area =
     (NoneIn flat.sources area × LeadsTo flat.returns flat.links area)
     ⊎ (OneIn flat.sources area × NoneIn flat.returns area × LeadsTo [] flat.links area)
 
--- This net can't carry more than `limit` milliamperes for long.
-abbrev pub Bounded : copper-Flat → (net limit : ℕ) → Type 0
-Bounded flat net limit =
-    (area : List Bool) × (in_area area net ≡ true) × IsFed flat area × (crossing area flat.fuses ≡ limit)
-
 -- An unused contact has one pin, so no current can flow through its copper.
 abbrev pub needs_fuse : class-Kind → Bool
 needs_fuse Live = true
@@ -205,6 +210,20 @@ needs_fuse Hot = false
 needs_fuse Earth = false
 needs_fuse Low = false
 needs_fuse Contact = false
+needs_fuse Riding = false
+needs_fuse Swing = false
+
+-- The current that somebody stated for a net, such as what a solar panel can drive. A net that needs a fuse has none:
+-- its fuse sizes it.
+abbrev pub stated_at : copper-Flat → ℕ → ℕ
+stated_at flat net = cond (needs_fuse (get_or flat.nets net Live)) 0 (get_or flat.stated net 0)
+
+-- This net can't carry more than `limit` milliamperes for long: not from the mains, whatever happens, and not from
+-- elsewhere, if what was stated is right.
+abbrev pub Bounded : copper-Flat → (net limit : ℕ) → Type 0
+Bounded flat net limit =
+    (area : List Bool) × (in_area area net ≡ true) × IsFed flat area
+    × (limit ≡ max (crossing area flat.fuses) (stated_at flat net))
 
 abbrev pub narrow : copper-Rect → ℕ
 narrow a = min (a.x1 - a.x0) (a.y1 - a.y0)

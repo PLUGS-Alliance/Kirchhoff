@@ -1,5 +1,6 @@
 //! Current: the fuses that feed each net, and how wide that makes its copper.
 
+use crate::class::needs_fuse;
 use crate::copper::{Fault, Flat, Fuse, Link};
 use std::vec::Vec;
 
@@ -234,7 +235,26 @@ fn area_round(flat: &Flat, net: usize) -> Vec<bool> {
     area
 }
 
-/// For each net, the most that the fuses let its copper carry, in milliamperes.
+fn larger(a: u32, b: u32) -> u32
+    ensures { result ≡ max a b }
+{
+    if a < b { b } else { a }
+}
+
+/// The current that was stated for a net, or 0 for one that needs a fuse: its fuse sizes it.
+fn stated_of(flat: &Flat, net: usize) -> u32
+    ensures { result ≡ specs.stated_at flat.now net }
+{
+    if flat.nets.len() <= net {
+        return 0;
+    }
+    if needs_fuse(flat.nets[net]) {
+        return 0;
+    }
+    limit_of(&flat.stated, net)
+}
+
+/// For each net, the most that its copper carries, in milliamperes: what the fuses let through, or what was stated.
 pub fn limits(flat: &Flat) -> Result<Vec<u32>, Fault>
     ensures { (limits : List ℕ) → result ≡ Ok limits → specs.AreLimits flat.now limits }
 {
@@ -246,7 +266,7 @@ pub fn limits(flat: &Flat) -> Result<Vec<u32>, Fault>
             return Err(Fault::Unfused(net));
         }
         match crossing(&area, &flat.fuses) {
-            Some(limit) => limits.push(limit),
+            Some(fused) => limits.push(larger(fused, stated_of(flat, net))),
             None => return Err(Fault::BigFuse(net)),
         }
         net += 1;

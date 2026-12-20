@@ -22,7 +22,7 @@ import os, re, shutil, subprocess, sys, tempfile
 
 PCB = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BUGS = [
- ('board','space.rt','a pad’s radius left out of the distance','distance(a_kind, b_kind) as u64 + a.radius as u64 + b.radius as u64','distance(a_kind, b_kind) as u64 + a.radius as u64'),
+ ('board','space.rt','a pad’s radius left out of the distance','spacing(near, a_kind, b_kind) as u64 + a.radius as u64 + b.radius as u64','spacing(near, a_kind, b_kind) as u64 + a.radius as u64'),
  ('board','space.rt','the last earlier item never compared','        while j < i {','        while j + 1 < i {'),
  ('board','space.rt','the far edge of the board not checked','a.core.x1 + off <= width && ',''),
  ('board','space.rt','distance through the board forgotten','if !see_through(a_kind, b_kind) && !same_face(a, b)','if !same_face(a, b)'),
@@ -38,9 +38,13 @@ BUGS = [
  ('board','route.rt','a via on a fused net let through','if needs != 0 && item.front && item.back','if needs > 4000000 && item.front && item.back'),
  ('board','route.rt','the check for loose copper never called','    check_loose(&flat.items, &lands)?;\n',''),
  ('board','route.rt','two items joined whose nets differ','if a.net != b.net || !same_face(a, b)','if !same_face(a, b)'),
+ ('board','space.rt','two nets that stand on nothing taken as together','stand != 0 && stand ==','stand =='),
+ ('board','class.rt','less insulation between nets that stand together','if together && !see_through(a, b)','if together'),
+ ('board','current.rt','a stated current forgotten','limits.push(larger(fused, stated_of(flat, net)))','limits.push(fused)'),
  ('circuit','volts.rt','the two roundings swapped','high_in += most * above','high_in += least * above'),
  ('circuit','volts.rt','a conductance rounded down','(ONE - 1) / least + 1','ONE / least'),
- ('circuit','volts.rt','a tie taken as settled','high_in < high_out','high_in <= high_out'),
+ ('circuit','volts.rt','a tie taken as settled','high_in + here.feed as u128 * 1000000000000 < high_out','high_in + here.feed as u128 * 1000000000000 <= high_out'),
+ ('circuit','volts.rt','the heat put into a place forgotten','high_in + here.feed as u128 * 1000000000000 <','high_in <'),
  ('circuit','volts.rt','too high a voltage let through','        if r.high as u64 + (ground.low as u64) < net.high as u64 + 1000000000 {\n            return Err(Strain::TooHigh(k));\n        }\n',''),
  ('circuit','wiring.rt','a supply that doesn’t count as a driver','Role::PowerOut => true,\n        Role::Return => false,\n        Role::Passive => false,\n        Role::Unused => false,\n    }\n}\n\n/// Whether a pin asks','Role::PowerOut => false,\n        Role::Return => false,\n        Role::Passive => false,\n        Role::Unused => false,\n    }\n}\n\n/// Whether a pin asks'),
  ('circuit','wiring.rt','a part that bridges the insulation let through','if wiring.insulated[m] != wiring.insulated[n]','if wiring.insulated[m] && !wiring.insulated[n]'),
@@ -55,14 +59,14 @@ HARMLESS = [
  ('board','current.rt','the steps of a search renamed','    let mut k = 0;\n    while k < nets.len() {\n        if nets[k] == net {\n            return true;\n        }\n        k += 1;\n    }','    let mut at = 0;\n    while at < nets.len() {\n        if nets[at] == net {\n            return true;\n        }\n        at += 1;\n    }'),
  ('board','route.rt','two limits in the other order','if has < LEAST_WIDTH || has < needs','if has < needs || has < LEAST_WIDTH'),
  ('board','route.rt','the test for a via in another order','if needs != 0 && item.front && item.back','if item.front && item.back && needs != 0'),
- ('circuit','volts.rt','the two sides in the other order','high_in < high_out && low_out < low_in','low_out < low_in && high_in < high_out'),
+ ('circuit','volts.rt','the two sides in the other order','high_in + here.feed as u128 * 1000000000000 < high_out && low_out < low_in','low_out < low_in && high_in + here.feed as u128 * 1000000000000 < high_out'),
  ('circuit','volts.rt','a product the other way round','high_in += most * above(there.high, here.high) as u128;','high_in += above(there.high, here.high) as u128 * most;'),
  ('circuit','volts.rt','a limit the other way round','if MOST_RESISTORS < resistors.len()','if resistors.len() > MOST_RESISTORS'),
  ('circuit','wiring.rt','two pins in the other order','(clash(&a, &b) || clash(&b, &a))','(clash(&b, &a) || clash(&a, &b))'),
  ('circuit','wiring.rt','two nets in the other order','if wiring.insulated[m] != wiring.insulated[n]','if wiring.insulated[n] != wiring.insulated[m]'),
 ]
 TOO_STRICT = [
- ('board','space.rt','no copper is ever far enough apart','if a.net != b.net && !apart(a, b, flat.nets[a.net], flat.nets[b.net])','if a.net != b.net || !apart(a, b, flat.nets[a.net], flat.nets[b.net])'),
+ ('board','space.rt','no copper is ever far enough apart','if a.net != b.net && !apart(a, b, near, flat.nets[a.net], flat.nets[b.net])','if a.net != b.net || !apart(a, b, near, flat.nets[a.net], flat.nets[b.net])'),
  ('board','route.rt','every board with copper is refused a release','    let flat = draft.into_flat();\n','    let flat = draft.into_flat();\n    if flat.items.len() > 0 {\n        return Err(Fault::NoSource);\n    }\n'),
  ('board','current.rt','15 A needs 5.14 mm','return Some(4140000);','return Some(5140000);'),
  ('circuit','wiring.rt','every schematic with a pin is refused','    check_places(&wiring)?;\n','    check_places(&wiring)?;\n    if wiring.terminals.len() > 0 {\n        return Err(Flaw::NoNet(0));\n    }\n'),

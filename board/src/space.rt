@@ -1,6 +1,6 @@
 //! Spacing: copper on different nets keeps its distance, and all copper keeps off the edge.
 
-use crate::class::{distance, edge, see_through, Kind};
+use crate::class::{edge, see_through, spacing, Kind};
 use crate::copper::{same_face, Fault, Flat, Item, Rect, Slant};
 
 /// A round piece of copper wider than this is refused: 200 mm.
@@ -41,8 +41,8 @@ fn clear_aslant(a: &Slant, b: &Slant, least: u64) -> bool
 }
 
 /// Whether two items on different nets keep the distance that their kinds ask for.
-fn apart(a: &Item, b: &Item, a_kind: Kind, b_kind: Kind) -> bool
-    ensures { result ≡ true → specs.Apart a_kind b_kind a.now b.now }
+fn apart(a: &Item, b: &Item, near: bool, a_kind: Kind, b_kind: Kind) -> bool
+    ensures { result ≡ true → specs.Apart near a_kind b_kind a.now b.now }
 {
     if MOST_RADIUS < a.radius || MOST_RADIUS < b.radius {
         return false;
@@ -50,7 +50,7 @@ fn apart(a: &Item, b: &Item, a_kind: Kind, b_kind: Kind) -> bool
     if !see_through(a_kind, b_kind) && !same_face(a, b) {
         return true;
     }
-    let least = distance(a_kind, b_kind) as u64 + a.radius as u64 + b.radius as u64;
+    let least = spacing(near, a_kind, b_kind) as u64 + a.radius as u64 + b.radius as u64;
     clear(&a.core, &b.core, least) || clear_aslant(&a.slant, &b.slant, least)
 }
 
@@ -83,6 +83,23 @@ fn check_edges(flat: &Flat) -> Result<(), Fault>
     Ok(())
 }
 
+/// What a net stands on, or 0.
+fn stand_of(stands: &[usize], net: usize) -> usize
+    ensures { result ≡ specs.limit_at stands.now net }
+{
+    if net < stands.len() {
+        return stands[net];
+    }
+    0
+}
+
+fn together(flat: &Flat, m: usize, n: usize) -> bool
+    ensures { result ≡ true → specs.Together flat.now m n }
+{
+    let stand = stand_of(&flat.stands, m);
+    stand != 0 && stand == stand_of(&flat.stands, n)
+}
+
 fn check_spacing(flat: &Flat) -> Result<(), Fault>
     ensures { result ≡ Ok tt → specs.AllApart flat.now }
 {
@@ -98,7 +115,8 @@ fn check_spacing(flat: &Flat) -> Result<(), Fault>
             if flat.nets.len() <= b.net {
                 return Err(Fault::NoNet(j));
             }
-            if a.net != b.net && !apart(a, b, flat.nets[a.net], flat.nets[b.net]) {
+            let near = together(flat, a.net, b.net);
+            if a.net != b.net && !apart(a, b, near, flat.nets[a.net], flat.nets[b.net]) {
                 return Err(Fault::TooClose(i, j));
             }
             j += 1;

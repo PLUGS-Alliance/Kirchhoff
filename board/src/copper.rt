@@ -92,6 +92,11 @@ pub struct Flat {
     pub height: u32,
     /// What each net is.
     pub nets: Vec<Kind>,
+    /// For each net, which nets it stands together with: those with the same number. 0 is none, and so is a net past
+    /// the end.
+    pub stands: Vec<usize>,
+    /// For each net, the current in milliamperes that something other than the mains drives through it, or 0.
+    pub stated: Vec<u32>,
     pub pins: Vec<Pin>,
     pub fuses: Vec<Fuse>,
     pub links: Vec<Link>,

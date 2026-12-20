@@ -1,6 +1,6 @@
 //! Connection: the copper joins exactly the pads that the schematic joins, and is wide enough for its fuse.
 
-use crate::class::{Kind, LEAST_JOINT, LEAST_WIDTH};
+use crate::class::{needs_fuse, LEAST_JOINT, LEAST_WIDTH};
 use crate::copper::{same_face, Fault, Flat, Item, Rect};
 use crate::current::{limit_of, limits, width_for};
 use crate::space::Draft;
@@ -229,22 +229,6 @@ fn has_pad(items: &[Item], k: usize) -> bool
         i += 1;
     }
     false
-}
-
-/// Whether a net of this kind has to have a fuse.
-fn needs_fuse(kind: Kind) -> bool
-    ensures { result ≡ specs.needs_fuse kind }
-{
-    match kind {
-        Kind::Live => true,
-        Kind::Rectified => true,
-        Kind::Divided => false,
-        Kind::Neutral => true,
-        Kind::Hot => false,
-        Kind::Earth => false,
-        Kind::Low => false,
-        Kind::Contact => false,
-    }
 }
 
 /// The narrower side of a box.

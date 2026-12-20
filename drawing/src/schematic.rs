@@ -4,7 +4,7 @@
 //! The crate proves that voltages between resistors follow from the voltages round them. Where those come from is
 //! not proved: they are stated by an agent, or read here from a device's pinout. `voltages` says which.
 
-use crate::design::{Design, LEAST_VOLTS, MOST_VOLTS};
+use crate::design::{Design, Held, LEAST_VOLTS, MOST_VOLTS};
 use crate::units::volts;
 use board::Kind;
 use circuit::{in_range, wired, Flaw, Level, Pass, Rating, Resistor, Role, Strain, Terminal, Through, Wired, Wiring};
@@ -38,7 +38,7 @@ pub fn check_wiring(design: &Design) -> Result<Wired, String> {
     let mut insulated = Vec::new();
     for net in &design.nets {
         insulated.push(match net.kind {
-            Kind::Low => true,
+            Kind::Low | Kind::Swing => true,
             _ => false,
         });
     }
@@ -145,6 +145,35 @@ enum Source {
     Unknown,
 }
 
+/// Where voltages are told from: the board's own 0 V, or a net that others stand on.
+struct View {
+    from: Option<usize>,
+    /// The stand itself, which is at 0 V as seen from there.
+    zero: Held,
+}
+
+impl View {
+    fn new(from: Option<usize>) -> View {
+        View { from, zero: Held { low: 0, high: 0, why: String::from("the others here are told from it") } }
+    }
+
+    /// What was stated for a net, as seen from here.
+    fn level<'a>(&'a self, design: &'a Design, net: usize) -> Option<&'a Held> {
+        match self.from {
+            None => design.nets[net].held.as_ref(),
+            Some(from) if from == net => Some(&self.zero),
+            Some(from) => {
+                for (other, held) in &design.nets[net].seen {
+                    if *other == from {
+                        return Some(held);
+                    }
+                }
+                None
+            }
+        }
+    }
+}
+
 /// A resistor or another part between two nets.
 struct Edge {
     a: usize,
@@ -173,13 +202,13 @@ fn drives(role: Role) -> bool {
 }
 
 /// Whether a part is a capacitor from this net to one that keeps a single voltage. Then it can only slow the net.
-fn only_slows(design: &Design, part: usize, pin: usize) -> bool {
+fn only_slows(design: &Design, view: &View, part: usize, pin: usize) -> bool {
     let part = &design.parts[part];
     if !design.devices[part.device].capacitor {
         return false;
     }
     if let Some(net) = part.nets[1 - pin] {
-        if let Some(held) = &design.nets[net].held {
+        if let Some(held) = view.level(design, net) {
             return held.low == held.high;
         }
     }
@@ -226,8 +255,8 @@ fn and(why: &mut String, what: &str) {
 /// - A fuse, a contact or another path joins two nets. The contact may be open, and then the other parts on the net can
 ///   take it to wherever they lead.
 /// - Resistors alone leave a net free, and then the proved crate confirms its limits.
-fn source(design: &Design, net: usize, pins: &Vec<Where>, paths: &Vec<Edge>) -> Source {
-    if design.nets[net].held.is_some() {
+fn source(design: &Design, net: usize, view: &View, pins: &Vec<Where>, paths: &Vec<Edge>) -> Source {
+    if view.level(design, net).is_some() {
         return Source::Stated;
     }
     let mut from = Vec::new();
@@ -288,7 +317,7 @@ fn source(design: &Design, net: usize, pins: &Vec<Where>, paths: &Vec<Edge>) -> 
         match pin.role {
             Role::Input | Role::Asked => {}
             Role::Passive => {
-                if !only_slows(design, at.part, at.pin) && !has_path(design, at) {
+                if !only_slows(design, view, at.part, at.pin) && !has_path(design, at) {
                     let mut beside = beside(design, at);
                     others.append(&mut beside);
                     draws = true;
@@ -420,14 +449,14 @@ fn limit(net: usize, up: bool, resistors: &Vec<Edge>, nets: &Vec<Option<Reach>>)
 }
 
 /// Works out the voltages that each net can have. `check` then has the proved crate confirm the free ones.
-fn solve(design: &Design, resistors: &Vec<Edge>, paths: &Vec<Edge>) -> Vec<Option<Reach>> {
+fn solve(design: &Design, view: &View, resistors: &Vec<Edge>, paths: &Vec<Edge>) -> Vec<Option<Reach>> {
     let pins = every_pin(design);
     let mut sources = Vec::new();
     let mut nets: Vec<Option<Reach>> = Vec::new();
     let mut net = 0;
     while net < design.nets.len() {
-        sources.push(source(design, net, &pins, paths));
-        nets.push(match &design.nets[net].held {
+        sources.push(source(design, net, view, &pins, paths));
+        nets.push(match view.level(design, net) {
             Some(held) => Some(Reach { low: held.low, high: held.high, free: false, why: held.why.clone() }),
             None => None,
         });
@@ -602,8 +631,189 @@ fn near_neutral(design: &Design, nets: &Vec<Option<Reach>>) -> Result<(), String
     Ok(())
 }
 
+/// The voltages of every net as seen from one place.
+struct Seen {
+    view: View,
+    resistors: Vec<Edge>,
+    nets: Vec<Option<Reach>>,
+}
+
 /// Finds the voltages of every net, and has the proved crate compare each pin's with its limits.
+///
+/// The voltage between a pin and its ground is the same from wherever it is told. So a pin passes if its limits hold in
+/// any one view. Two nets that move together, such as the two ends of a bridge, look far apart from the board's 0 V.
 pub fn check_voltages(design: &Design) -> Result<Voltages, String> {
+    one_tie(design)?;
+    let mut views = Vec::new();
+    views.push(look(design, None));
+    let mut net = 0;
+    while net < design.nets.len() {
+        if design.is_stand(net) {
+            views.push(look(design, Some(net)));
+        }
+        net += 1;
+    }
+    near_neutral(design, &views[0].nets)?;
+    let mut pins: Vec<Vec<Where>> = Vec::new();
+    for seen in &views {
+        if let Some(on) = seen.view.from {
+            near_stand(design, on, &seen.nets)?;
+        }
+        pins.push(Vec::new());
+    }
+    let mut unknown = Vec::new();
+    for at in every_pin(design) {
+        let Some((net, ground)) = limited(design, &at)? else {
+            continue;
+        };
+        let stand = design.stand(ground);
+        let mut home = 0;
+        while home < views.len() && views[home].view.from != stand {
+            home += 1;
+        }
+        if home == views.len() {
+            home = 0;
+        }
+        let pin = &design.devices[design.parts[at.part].device].pins[at.pin];
+        // A pin that supplies its net sets its voltage, unless somebody stated another.
+        if let (Role::PowerOut, None) = (pin.role, views[home].view.level(design, net)) {
+            continue;
+        }
+        let mut best = None;
+        let mut k = 0;
+        while k < views.len() {
+            // Its ground's own view comes first, and then the others in order.
+            let v = if k == 0 { home } else if k <= home { k - 1 } else { k };
+            if let (Some(there), Some(zero)) = (&views[v].nets[net], &views[v].nets[ground]) {
+                let low = match pin.least {
+                    Some(least) => there.low - zero.high >= least,
+                    None => true,
+                };
+                let high = match pin.most {
+                    Some(most) => there.high - zero.low <= most,
+                    None => true,
+                };
+                if low && high {
+                    best = Some(v);
+                    break;
+                }
+                if best.is_none() {
+                    best = Some(v);
+                }
+            }
+            k += 1;
+        }
+        match best {
+            Some(v) => pins[v].push(at),
+            None => unknown.push((at.part, at.pin)),
+        }
+    }
+    let mut checked = 0;
+    let mut k = 0;
+    while k < views.len() {
+        compare(design, &views[k], &pins[k])?;
+        checked += pins[k].len();
+        k += 1;
+    }
+    let mut nets = views[0].nets.clone();
+    for seen in &views {
+        if seen.view.from.is_none() {
+            continue;
+        }
+        // Each net's voltages are told in its own view.
+        let mut k = 0;
+        while k < design.nets.len() {
+            if design.nets[k].stands_on == seen.view.from {
+                nets[k] = seen.nets[k].clone();
+            }
+            k += 1;
+        }
+    }
+    Ok(Voltages { nets, unknown, checked })
+}
+
+/// The net of a pin with limits, and the net that they are told from. `None` if it has none or is open.
+fn limited(design: &Design, at: &Where) -> Result<Option<(usize, usize)>, String> {
+    let of = &design.parts[at.part];
+    let device = &design.devices[of.device];
+    let pin = &device.pins[at.pin];
+    let Some(net) = of.nets[at.pin] else {
+        return Ok(None);
+    };
+    if pin.least.is_none() && pin.most.is_none() {
+        return Ok(None);
+    }
+    let ground = match device.sides[pin.side].ground {
+        Some(ground) => of.nets[ground],
+        None => None,
+    };
+    match ground {
+        Some(ground) => Ok(Some((net, ground))),
+        None => Err(format!("voltage: {} has limits, and its ground is open", design.pin_name(at.part, at.pin))),
+    }
+}
+
+/// What stands on a net joins it at one part only, if at all. With two, a large current could go through there.
+fn one_tie(design: &Design) -> Result<(), String> {
+    let mut first: Vec<(usize, usize)> = Vec::new();
+    let mut at = 0;
+    while at < design.parts.len() {
+        if design.is_tie(at) {
+            let part = &design.parts[at];
+            if let (Some(a), Some(b)) = (part.nets[0], part.nets[1]) {
+                let on = if design.nets[a].stands_on == Some(b) { b } else { a };
+                let small = match part.ohms {
+                    Some((least, _)) => least < 1_000_000,
+                    None => false,
+                };
+                if small {
+                    for (other, net) in &first {
+                        if *net == on {
+                            return Err(format!(
+                                "current: {} and {} both join {} to what stands on it, so a large current could go through",
+                                design.parts[*other].name, part.name, design.nets[on].name
+                            ));
+                        }
+                    }
+                    first.push((at, on));
+                }
+            }
+        }
+        at += 1;
+    }
+    Ok(())
+}
+
+/// What stands on a net stays within 60 V of it, since its copper may lie close to it.
+fn near_stand(design: &Design, on: usize, nets: &Vec<Option<Reach>>) -> Result<(), String> {
+    const NEAR: i64 = 60_000_000;
+    let mut net = 0;
+    while net < nets.len() {
+        if design.nets[net].stands_on == Some(on) {
+            match &nets[net] {
+                Some(reach) if reach.high <= NEAR && reach.low >= -NEAR => {}
+                Some(reach) => {
+                    return Err(format!(
+                        "voltage: {} stands on {}, so it has to stay within 60 V of it, and it can be {} to {} V from there",
+                        design.nets[net].name, design.nets[on].name, volts(reach.low), volts(reach.high)
+                    ));
+                }
+                None => {
+                    return Err(format!(
+                        "voltage: {} stands on {}, and nothing says what its voltage is from there. Use set_level",
+                        design.nets[net].name, design.nets[on].name
+                    ));
+                }
+            }
+        }
+        net += 1;
+    }
+    Ok(())
+}
+
+/// Finds the voltages as seen from one net, or from the board's 0 V.
+fn look(design: &Design, from: Option<usize>) -> Seen {
+    let view = View::new(from);
     let mut resistors = Vec::new();
     let mut part = 0;
     while part < design.parts.len() {
@@ -622,10 +832,15 @@ pub fn check_voltages(design: &Design) -> Result<Voltages, String> {
             paths.push(Edge { a, b, least: 0, most: 0, part: path.part });
         }
     }
-    let nets = solve(design, &resistors, &paths);
-    near_neutral(design, &nets)?;
+    let nets = solve(design, &view, &resistors, &paths);
+    Seen { view, resistors, nets }
+}
+
+/// Has the proved crate compare these pins with their limits in one view.
+fn compare(design: &Design, seen: &Seen, pins: &Vec<Where>) -> Result<(), String> {
+    let (resistors, nets) = (&seen.resistors, &seen.nets);
     let mut levels = Vec::new();
-    for net in &nets {
+    for net in nets {
         levels.push(match net {
             Some(reach) => Level { low: above(reach.low), high: above(reach.high), held: !reach.free, feed: 0 },
             // Nothing is known, so nothing is claimed.
@@ -633,39 +848,15 @@ pub fn check_voltages(design: &Design) -> Result<Voltages, String> {
         });
     }
     let mut plain = Vec::new();
-    for edge in &resistors {
+    for edge in resistors {
         plain.push(Resistor { a: edge.a, b: edge.b, least: edge.least as u64, most: edge.most as u64 });
     }
     let mut ratings = Vec::new();
-    let mut rated = Vec::new();
-    let mut unknown = Vec::new();
-    for at in every_pin(design) {
-        let of = &design.parts[at.part];
-        let device = &design.devices[of.device];
-        let pin = &device.pins[at.pin];
-        let net = match of.nets[at.pin] {
-            Some(net) => net,
-            None => continue,
-        };
-        if pin.least.is_none() && pin.most.is_none() {
+    for at in pins {
+        let Some((net, ground)) = limited(design, at)? else {
             continue;
-        }
-        // A pin that supplies its net sets its voltage, unless somebody stated another.
-        if let (Role::PowerOut, None) = (pin.role, &design.nets[net].held) {
-            continue;
-        }
-        let ground = match device.sides[pin.side].ground {
-            Some(ground) => of.nets[ground],
-            None => None,
         };
-        let ground = match ground {
-            Some(ground) => ground,
-            None => return Err(format!("voltage: {} has limits, and its ground is open", design.pin_name(at.part, at.pin))),
-        };
-        if nets[net].is_none() || nets[ground].is_none() {
-            unknown.push((at.part, at.pin));
-            continue;
-        }
+        let pin = &design.devices[design.parts[at.part].device].pins[at.pin];
         ratings.push(Rating {
             net,
             ground,
@@ -678,18 +869,17 @@ pub fn check_voltages(design: &Design) -> Result<Voltages, String> {
                 None => MOST_VOLTS,
             }),
         });
-        rated.push(at);
     }
     match in_range(&levels, &plain, &ratings) {
-        Ok(()) => Ok(Voltages { nets, unknown, checked: rated.len() }),
+        Ok(()) => Ok(()),
         Err(strain) => Err(match strain {
             Strain::BadResistor(k) => format!("voltage: resistor {} can't be checked", k + 1),
             Strain::Unproved(net) => {
                 let name = if net < design.nets.len() { design.nets[net].name.as_str() } else { "a net" };
                 format!("voltage: the limits of {} don't follow from its resistors, which is a fault of this tool", name)
             }
-            Strain::TooLow(k) => strained(design, &nets, &ratings, &rated, k, false),
-            Strain::TooHigh(k) => strained(design, &nets, &ratings, &rated, k, true),
+            Strain::TooLow(k) => strained(design, nets, &ratings, pins, k, false),
+            Strain::TooHigh(k) => strained(design, nets, &ratings, pins, k, true),
         }),
     }
 }
