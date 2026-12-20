@@ -18,7 +18,7 @@ Before is the first version's program in today's test rig. After is the program 
 | 4 | Power gone after a jump to 137 % | 37.3 ms | 9.2 ms | 17 ms |
 | 5 | Share of the panel's best, mean of five lights | 49.8 % | 100.1 % | 99 % |
 | 6 | Islands with two inverters | 87.8 ms | 64.4 ms | 160 ms |
-| 6 | **Islands with a motor in the house** | 1,489 ms, 56 % too long | **387 ms, 1.8 % too long** | 160 ms |
+| 6 | **Islands with a motor in the house** | 1,489 ms, 56 % too long | **387 ms, 1.8 % too long. A deeper search: 747 ms, 2.4 %** | 160 ms |
 | 7 | Direct current in the output | 14.1 mA, 0.68 % | 0.8 mA, 0.04 % | 0.5 %, and 5 mA in the United Kingdom |
 | 7 | Distortion at full power | 27.1 % | 3.9 % | 5 % |
 | 7 | Blades under 34 V after the plug is pulled | 164 ms | 42.7 ms | 100 ms |
@@ -91,6 +91,8 @@ A motor is harder. Its rotor turns on and holds the frequency, and the program l
 | With the first of the two | 503 ms | 168 of 2,000 (8.4 %) |
 | With both | 387 ms | 35 of 2,000 (1.8 %) |
 
+The deep search below drew 4,000 more: 95 were longer than 160 ms, so about 2 % is the better figure. Where it climbed towards long ones, it found one of 747 ms.
+
 The motor here takes 90 W at its shaft, and its load is a constant one. What is left are islands in which the motor and the other loads take just what the inverter gives, so the voltage hardly moves. In the longest one it stayed within 2 % for 330 ms. Our best guess for closing it is a try that comes by itself, every half second or so, in which the current is smaller for two half-cycles. Nobody tried that here. It costs a little power, and two inverters would have to try at the same time.
 
 Standard tests for islands have no motor in them.
@@ -103,8 +105,11 @@ Islands that live longer than so many milliseconds, for each 100,000 independent
 |---|---|---|---|---|---|---|---|
 | First version, one inverter | 200,000 | 1491 | 65 | 3 | 0 | 119.6 ms | 147.5 ms |
 | With the relays and the new board, without the rest | 200,000 | 1469 | 63.5 | 1 | 0 | 104.3 ms | 135.2 ms |
+| Now, one inverter | 100,000 | 269 | 1 | 0 | 0 | 92.1 ms | 107.5 ms |
+| Now, two inverters | 8,000 | 575 | 0 | 0 | 0 | 72.4 ms | 111.3 ms |
+| Now, a motor in the house | 4,000 | 49500 | 19475 | 9500 | 2375 | 348.9 ms | 747.2 ms |
 
-Not finished in time: now, one inverter, now, two inverters, now, an inverter on its ramp, now, a motor in the house.
+Not finished in time: now, an inverter on its ramp, first version, a motor in the house.
 
 ## 7. The current itself
 
@@ -129,7 +134,7 @@ The room `wave` looks at four loads. It found two faults.
 
 ## Faults planted in the control code
 
-`tests/control.py` changes one thing in a copy of the control code, tries its proofs, and asks the short rooms without the chip. Of 14 faults, 5 got past. No sound change was tried in time.
+`tests/control.py` changes one thing in a copy of the control code, tries its proofs, and asks the short rooms without the chip. Of 14 faults, 5 got past. Of 2 sound changes, 0 were refused.
 
 | Planted | Refused by |
 |---|---|
@@ -143,12 +148,14 @@ The room `wave` looks at four loads. It found two faults.
 | no try after the voltage rises | **nothing: a miss** |
 | a try that never ends | **nothing: a miss** |
 | each side held against the other one | **nothing: a miss** |
+| Sound: the tracker looks the other way first | nothing, as it should |
+| Sound: the program waits a little longer before it aims | nothing, as it should |
 | the contacts stay closed after a trip | jump-quick, proof, relay-quick |
 | the check for a welded line contact always says good | relay-quick |
 | the check for a welded neutral contact always says good | relay-quick |
 | a contact that never closes not noticed | relay-quick |
 
-Not tried in time: the contacts ordered at the crossing, and not before it; no new ramp after a trip; the jump check adds up ticks that are not in a row; a tracker that does not fold back when the sun goes; a tracker that goes over its ceiling; the resting points of the two pins taken as equal; the tracker looks the other way first; the program waits a little longer before it aims; a jump counts from a strictly greater voltage; the fold leaves a tenth, and not an eighth.
+Not tried in time: the contacts ordered at the crossing, and not before it; no new ramp after a trip; the jump check adds up ticks that are not in a row; a tracker that does not fold back when the sun goes; a tracker that goes over its ceiling; the resting points of the two pins taken as equal; a jump counts from a strictly greater voltage; the fold leaves a tenth, and not an eighth.
 
 
 ## What is still not modelled

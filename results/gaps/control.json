@@ -272,10 +272,29 @@
      "longest_drawn_ms": 104.3,
      "climbed": {"runs": 96000, "over_100_ms": 15, "over_160_ms": 0, "longest_ms": 135.2, "note": "a search that climbs: no rate can be taken from it"}
     },
-    "one inverter, now": null,
-    "two inverters, now": null,
+    "one inverter, now": {
+     "draws": 100000,
+     "parts": 10,
+     "per_100000_draws": {"over_60_ms": 269.0, "over_80_ms": 1.0, "over_100_ms": 0.0, "over_120_ms": 0.0, "over_140_ms": 0.0, "over_160_ms": 0.0},
+     "longest_drawn_ms": 92.1,
+     "climbed": {"runs": 48000, "over_100_ms": 2, "over_160_ms": 0, "longest_ms": 107.5, "note": "a search that climbs: no rate can be taken from it"}
+    },
+    "two inverters, now": {
+     "draws": 8000,
+     "parts": 2,
+     "per_100000_draws": {"over_60_ms": 575.0, "over_80_ms": 0.0, "over_100_ms": 0.0, "over_120_ms": 0.0, "over_140_ms": 0.0, "over_160_ms": 0.0},
+     "longest_drawn_ms": 72.4,
+     "climbed": {"runs": 6400, "over_100_ms": 1, "over_160_ms": 0, "longest_ms": 111.3, "note": "a search that climbs: no rate can be taken from it"}
+    },
     "an inverter on its ramp, now": null,
-    "a motor in the house, now": null,
+    "a motor in the house, the first version": null,
+    "a motor in the house, now": {
+     "draws": 4000,
+     "parts": 2,
+     "per_100000_draws": {"over_60_ms": 49500.0, "over_80_ms": 19475.0, "over_100_ms": 9500.0, "over_120_ms": 5575.0, "over_140_ms": 3550.0, "over_160_ms": 2375.0},
+     "longest_drawn_ms": 348.9,
+     "climbed": {"runs": 3200, "over_100_ms": 2329, "over_160_ms": 1484, "longest_ms": 747.2, "note": "a search that climbs: no rate can be taken from it"}
+    },
     "seeds": "part k of a search starts at k times 1000003"
    }
   },
@@ -579,7 +598,7 @@
  "planted_faults": {
   "faulty": 14,
   "missed": 5,
-  "sound": 0,
+  "sound": 2,
   "false_alarms": 0,
   "not_run": [
    "the contacts ordered at the crossing, and not before it",
@@ -588,8 +607,6 @@
    "a tracker that does not fold back when the sun goes",
    "a tracker that goes over its ceiling",
    "the resting points of the two pins taken as equal",
-   "the tracker looks the other way first",
-   "the program waits a little longer before it aims",
    "a jump counts from a strictly greater voltage",
    "the fold leaves a tenth, and not an eighth"
   ],
@@ -604,6 +621,8 @@
    {"name": "no try after the voltage rises", "faulty": true, "refused_by": null},
    {"name": "a try that never ends", "faulty": true, "refused_by": null},
    {"name": "each side held against the other one", "faulty": true, "refused_by": null},
+   {"name": "the tracker looks the other way first", "faulty": false, "refused_by": null},
+   {"name": "the program waits a little longer before it aims", "faulty": false, "refused_by": null},
    {"name": "the contacts stay closed after a trip", "faulty": true, "refused_by": "proof: error: `wave-off` has goals that its tactic doesn't prove; relay-quick: FAILS sound inverters that start after the wait: 0 % (at least 100) on device; jump-quick: FAILS time from pulling the plug until the blades have under 34 V for good, with sound relays: 156.19 ms (at most 100) on net:L net:N"},
    {"name": "the check for a welded line contact always says good", "faulty": true, "refused_by": "relay-quick: FAILS inverters whose line contact is welded that are held off and say so: 0 % (at least 100) on part:K1"},
    {"name": "the check for a welded neutral contact always says good", "faulty": true, "refused_by": "relay-quick: FAILS inverters whose neutral contact is welded that are held off and say so: 0 % (at least 100) on part:K2"},
@@ -611,7 +630,7 @@
   ]
  },
  "what_fails": [
-  {"room": "house", "what": "a motor in the house keeps an island alive for too long", "worst_ms": "387", "over_the_limit": "35 of 2000"},
+  {"room": "house", "what": "a motor in the house keeps an island alive for too long", "worst_ms": 747.2, "worst_found_by": "climbing", "over_the_limit": "35 of 2000 draws in the room house, 95 of 4000 draws in the deep search"},
   {"room": "trip, with the real program", "what": "no fail, but thin: the longest tick takes 34.11 of 35 us", "ticks": 104324706},
   {"room": "relay", "what": "no fail, but it rests on a guess: one relay repeats its own time within 0.4 ms. At 0.6 ms the contacts would meet about 1.23 ms from a crossing, and the limit is 1.2"},
   {"room": "circuit", "what": "not judged here on the new design. The island deck had no path from the filter to the house before commit 333a687, because the deck left the relays out"}
