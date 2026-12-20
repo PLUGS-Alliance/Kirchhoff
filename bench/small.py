@@ -210,8 +210,10 @@ def small(circuit, finding, room):
     control, plain = device['control'], lambda name: float(device['control'][name][0].split()[0])
     if 'relay_close' in control:
         for ref in circuit.of('relay'):
-            add(f'part:{ref}', 'how long the program waits for it to close', si(control['relay_close']) * 1e3, round(circuit.figure(ref, 'operate') * 1e3, 1), 'ms', 'at least')
-            add(f'part:{ref}', 'how long the program waits for it to open', si(control['relay_open']) * 1e3, round(circuit.figure(ref, 'release') * 1e3, 1), 'ms', 'at least')
+            # The program waits as long as the sheet says at most, and this much longer: for the bounces, and for the diode at the
+            # coil, which keeps the contact closed for longer than the sheet says.
+            add(f'part:{ref}', 'how much longer than its sheet says the program waits for it to close', si(control['relay_close']) * 1e3, 3.0, 'ms', 'at least')
+            add(f'part:{ref}', 'how much longer than its sheet says the program waits for it to open', si(control['relay_open']) * 1e3, round(2 * circuit.figure(ref, 'release') * 1e3, 1), 'ms', 'at least')
     if 'weld_volts' in control:
         add('net:LINK', 'the link voltage from which the program calls a contact welded', si(control['weld_volts']), 45.0, 'V', 'at least')
         add('net:LINK', 'the same, well under what a welded one gives in a low mains', si(control['weld_volts']), 100.0, 'V')

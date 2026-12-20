@@ -290,13 +290,8 @@ pub fn deck(device: &Device, plan: &Plan, drive: &Drive, title: &str) -> Result<
                 ));
                 let current = low(&format!("@b{}[i]", name));
                 deck.branch(name, on("PV-"), on("PV+"), Law::Free, current, 1.0);
-                if floats(device)? {
-                    // Nothing but a few capacitors joins the panel's side to the mains' side.
-                    deck.ohms("zero", "zero1", on("PV-"), "0", 1.0e7);
-                } else {
-                    // The panel's side has its own zero.
-                    deck.volts("zero", "zero1", on("PV-"), "0", "0");
-                }
+                // The panel's side is the zero of the deck, for its large capacitors need their small differences exact.
+                deck.volts("zero", "zero1", on("PV-"), "0", "0");
             }
             "bulk" | "mlcc-100V" | "mlcc-250V" | "film-x2" | "film-x2-small" | "cap-y" => {
                 let (a, b) = if kind == "bulk" { (on("+"), on("-")) } else { (on("1"), on("2")) };
@@ -388,13 +383,18 @@ pub fn deck(device: &Device, plan: &Plan, drive: &Drive, title: &str) -> Result<
             "mains-terminal" => {
                 let peak = drive.volts * 1.4142135623730951;
                 let sine = |part: f64, times: f64| format!("{}*sin({}*time+{})", peak * part, 2.0 * PI * drive.hertz * times, 2.0 * PI * drive.angle * times);
-                deck.line(format!("Bmains mains 0 V={}+{}+{}", sine(1.0, 1.0), sine(drive.fifth, 5.0), sine(drive.seventh, 7.0)));
+                deck.line(format!("Bmains mains {} V={}+{}+{}", on("N"), sine(1.0, 1.0), sine(drive.fifth, 5.0), sine(drive.seventh, 7.0)));
                 deck.volts("mains", "mains", "mains", "mains_i", "0");
                 deck.ohms("mains", "mains", "mains_i", "mains_r", plan.mains_ohms * drive.weak);
                 deck.henries("mains", "mains", "mains_r", "mains_l", plan.mains_henries * drive.weak);
-                // Neutral is the zero of the mains' side.
-                deck.volts("zero", "zero2", on("N"), "0", "0");
-                deck.branch("mains", "0", "mains", Law::Free, String::from("vmains#branch"), 1.0);
+                if drive.whole && floats(device)? {
+                    // Nothing but a few capacitors joins the panel's side to the mains' side, so neutral is at what they make it.
+                    deck.ohms("zero", "zero2", on("N"), "0", 1.0e7);
+                } else {
+                    // Neutral is the zero of the mains' side.
+                    deck.volts("zero", "zero2", on("N"), "0", "0");
+                }
+                deck.branch("mains", on("N"), "mains", Law::Free, String::from("vmains#branch"), 1.0);
                 match drive.house {
                     Some((ohms, henries, farads, opens, start)) => {
                         deck.line(format!("Vopen open 0 PWL(0 1 {} 1 {} 0)", opens, opens + 1.0e-7));

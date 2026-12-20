@@ -96,34 +96,50 @@ def check(log):
 
 
 def table(log):
-    """An agent works beside the session, so a part that an agent did counts that agent's tokens, and any other part
-    counts the session's own. Lines from before the log could tell them apart count both."""
-    rows, open_ = [json.loads(line) for line in lines(log)], {}
-    print('| Part | Minutes | Output tokens | All tokens | USD at list price | Verdict |\n|---|---|---|---|---|---|')
+    """Minutes and tokens for each part. A part that an agent did has that agent's tokens. The session's own tokens
+    between two lines are split evenly over the parts that were open then, so the rows add up. What the session used while
+    no part was open has a row of its own."""
+    rows = [json.loads(line) for line in lines(log)]
+    every, doers = ('input', 'write_5m', 'write_1h', 'read', 'output'), {}
     for row in rows:
+        if row['event'] == 'finish':
+            doers.setdefault(row['part'], set()).update(row.get('agents') or [])
+
+    def add(to, sums, share=1.0):
+        to['output'] += share * sum(s['output'] for s in sums.values())
+        to['all'] += share * sum(s[k] for s in sums.values() for k in every)
+        to['usd'] += share * (dollars(sums) or 0)
+
+    def less(now, then):
+        return {m: {k: s[k] - then.get(m, {}).get(k, 0) for k in every} for m, s in now.items()}
+
+    parts, open_, last, loose = {}, {}, None, {'output': 0, 'all': 0, 'usd': 0}
+    for row in rows:
+        mine = (row.get('who') or {}).get('session')
+        if mine is not None:
+            if last is not None:
+                busy = [name for name in open_ if not doers.get(name)]
+                for name in busy:
+                    add(parts[name], less(mine, last), 1 / len(busy))
+                if not busy:
+                    add(loose, less(mine, last))
+            last = mine
+        name, when = row['part'], datetime.datetime.fromisoformat(row['at'])
         if row['event'] == 'start':
-            open_[row['part']] = row
-            continue
-        began = open_.pop(row['part'], None)
-        if not began:
-            continue
-        minutes = (datetime.datetime.fromisoformat(row['at']) - datetime.datetime.fromisoformat(began['at'])).total_seconds() / 60
-        every = ('input', 'write_5m', 'write_1h', 'read', 'output')
-        doers = row.get('agents') or ['session']
-        split = row.get('who') and (began.get('who') or row.get('agents'))
-
-        def sums(r):
-            return [r.get('who', {}).get(d, {}) for d in doers] if split else [r.get('tokens') or {}]
-
-        def total(r, keys):
-            return sum(s[k] for one in sums(r) for s in one.values() for k in keys)
-
-        usd = sum(dollars(s) or 0 for s in sums(row)) - sum(dollars(s) or 0 for s in sums(began))
-        usd += sum(o.get('usd') or 0 for o in row.get('outside', []))
-        print(f"| {row['part']} | {minutes:.0f} | {total(row, ['output']) - total(began, ['output']):,} | "
-              f"{total(row, every) - total(began, every):,} | {usd:.2f} | {row.get('verdict', '')} |")
-    for part in open_:
-        print(f'| {part} | open | | | | |')
+            parts.setdefault(name, {'output': 0, 'all': 0, 'usd': 0, 'minutes': 0, 'verdict': 'open'})
+            open_[name] = (when, row.get('who') or {})
+        elif row['event'] == 'finish' and name in open_:
+            began, then = open_.pop(name)
+            part = parts[name]
+            part['minutes'] += (when - began).total_seconds() / 60
+            part['verdict'] = row.get('verdict', '')
+            for agent in row.get('agents') or []:
+                add(part, less((row.get('who') or {}).get(agent, {}), then.get(agent, {})))
+            part['usd'] += sum(o.get('usd') or 0 for o in row.get('outside', []))
+            part['output'] += sum(o.get('output') or 0 for o in row.get('outside', []))
+    print('| Part | Minutes | Output tokens | All tokens | USD at list price | Verdict |\n|---|---|---|---|---|---|')
+    for name, part in [*parts.items(), ('between the parts', loose | {'minutes': 0, 'verdict': ''})]:
+        print(f"| {name} | {part['minutes']:.0f} | {part['output']:,.0f} | {part['all']:,.0f} | {part['usd']:.2f} | {part['verdict']} |")
 
 
 def main():
