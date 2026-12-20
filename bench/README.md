@@ -48,6 +48,7 @@ Two more rooms judge a whole device file. The brief doesn't name them, so no han
 - The hand-in is the power circuit. The control board, the program and the layout are given. A resistor in series with a gate is on that board already, so one in a hand-in is left out, and the score's file says so.
 - Heat is an estimate, for a hand-in has no board. Noise ends at 5 MHz, for the layout decides above that.
 - There is no model of avalanche. A voltage past a rating means "past its rating", and not "destroyed".
+- The designs of 20 December 2026 were made from a brief that didn't say that a relay also has to close at the mains' peak. One model's second design failed on that alone. The brief says it now.
 - Nothing here was measured. `faults/` says how much the rooms catch of what another model planted.
 
 ## Files
@@ -61,5 +62,6 @@ Two more rooms judge a whole device file. The brief doesn't name them, so no han
 | `deck.py`, `solve.py`, `judge.py`, `rooms.py` | the circuit for ngspice, and its verdicts |
 | `score.py`, `ask.py` | one score, and the loop with a model |
 | `last-night.json` | the inverter before its relays, as a hand-in |
+| `keep.py` | keeps a score in [`results/bench`](../results/bench), with the design, each room's verdict and what broke |
 | `test.py` | what went wrong in this harness before, kept from going wrong again |
 | `faults/` | faults that another model wrote, and how many the rooms caught |
