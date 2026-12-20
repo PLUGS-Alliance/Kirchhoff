@@ -41,6 +41,8 @@ pub struct Task {
     pub weights: Vec<f64>,
     /// Whether a net has to stay on the front, so that it can't cross another such net.
     pub flat: Vec<bool>,
+    /// Each net's kind, what it stands on, and half the width of its copper.
+    pub nets: Vec<(Kind, usize, f64)>,
     pub moves: usize,
 }
 
@@ -213,6 +215,37 @@ fn cross(a: &Line, b: &Line) -> bool {
     side(a, b.0, b.1) * side(a, b.2, b.3) < 0.0 && side(b, a.0, a.1) * side(b, a.2, a.3) < 0.0
 }
 
+/// How far a point is from a line.
+fn off(line: &Line, x: f64, y: f64) -> f64 {
+    let (dx, dy) = (line.2 - line.0, line.3 - line.1);
+    let long = dx * dx + dy * dy;
+    let along = if long > 0.0 { ((x - line.0) * dx + (y - line.1) * dy) / long } else { 0.0 };
+    let along = smaller(larger(along, 0.0), 1.0);
+    let (ex, ey) = (line.0 + along * dx - x, line.1 + along * dy - y);
+    (ex * ex + ey * ey).sqrt()
+}
+
+/// By how much a box stands in the way of a line that needs `room` on each side.
+fn jam(line: &Line, area: &Area, room: f64) -> f64 {
+    if smaller(line.0, line.2) - area.x1 > room || area.x0 - larger(line.0, line.2) > room
+        || smaller(line.1, line.3) - area.y1 > room || area.y0 - larger(line.1, line.3) > room
+    {
+        return 0.0;
+    }
+    let end = |x: f64, y: f64| {
+        let (dx, dy) = (larger(larger(area.x0 - x, x - area.x1), 0.0), larger(larger(area.y0 - y, y - area.y1), 0.0));
+        (dx * dx + dy * dy).sqrt()
+    };
+    let mut near = smaller(end(line.0, line.1), end(line.2, line.3));
+    for (x, y) in [(area.x0, area.y0), (area.x1, area.y0), (area.x0, area.y1), (area.x1, area.y1)] {
+        near = smaller(near, off(line, x, y));
+    }
+    if cross(line, &(area.x0, area.y0, area.x1, area.y1)) || cross(line, &(area.x0, area.y1, area.x1, area.y0)) {
+        near = 0.0;
+    }
+    larger(room - near, 0.0)
+}
+
 fn crossings(a: &Vec<Line>, b: &Vec<Line>) -> usize {
     let mut count = 0;
     for p in a {
@@ -269,15 +302,46 @@ impl Board<'_> {
         lines
     }
 
-    /// How often one part's wide nets cross the others, with the new lines of its own.
-    fn tangle(&self, i: usize, spots: &Vec<Spot>, lines: &Vec<Vec<Line>>) -> (usize, Vec<(usize, Vec<Line>)>) {
+    /// By how much one part's pads stand in the way of a wide net's lines, in millimetres.
+    fn jammed(&self, i: usize, spot: &Spot, net: usize, lines: &Vec<Line>) -> f64 {
+        let (kind, stand, half) = self.task.nets[net];
+        let mut sum = 0.0;
+        for group in &self.parts[i][spot.turns].groups {
+            if group.net == net {
+                continue;
+            }
+            let area = group.area.moved(spot.x, spot.y);
+            let room = half + spacing(stand != 0 && stand == group.stand, kind, group.kind) as f64 / 1.0e6;
+            for line in lines {
+                sum += jam(line, &area, room);
+            }
+        }
+        sum
+    }
+
+    /// How often one part's wide nets cross the others, and how badly pads stand in their way, with the new lines of its own.
+    fn tangle(&self, i: usize, spots: &Vec<Spot>, lines: &Vec<Vec<Line>>) -> (f64, Vec<(usize, Vec<Line>)>) {
         let mut mine: Vec<(usize, Vec<Line>)> = Vec::new();
         for &net in &self.nets[i] {
             if self.task.flat[net] {
                 mine.push((net, self.lines(net, spots)));
             }
         }
-        let mut count = 0;
+        let (mut count, mut tight) = (0, 0.0);
+        let mut net = 0;
+        while net < lines.len() {
+            if self.task.flat[net] && !self.nets[i].contains(&net) {
+                tight += self.jammed(i, &spots[i], net, &lines[net]);
+            }
+            net += 1;
+        }
+        for (net, new) in &mine {
+            let mut j = 0;
+            while j < spots.len() {
+                tight += self.jammed(j, &spots[j], *net, new);
+                j += 1;
+            }
+        }
         let mut a = 0;
         while a < mine.len() {
             let mut net = 0;
@@ -294,7 +358,7 @@ impl Board<'_> {
             }
             a += 1;
         }
-        (count, mine)
+        (count as f64 + 0.15 * tight, mine)
     }
 }
 
@@ -306,6 +370,8 @@ pub struct Placed {
     pub length: f64,
     /// By how much parts stand in each other's way, in millimetres.
     pub clash: f64,
+    /// By how much pads stand in the way of the wide nets' lines, in millimetres.
+    pub tight: f64,
 }
 
 /// Places every part. The seed decides the run.
@@ -379,7 +445,7 @@ pub fn place(task: &Task, seed: u64) -> Placed {
                 let other = spots[j];
                 let dear = 4.0 + 16.0 * done;
                 let before = board.share(i, &spots, strict) + board.share(j, &spots, strict)
-                    + dear * (board.tangle(i, &spots, &lines).0 + board.tangle(j, &spots, &lines).0) as f64;
+                    + dear * (board.tangle(i, &spots, &lines).0 + board.tangle(j, &spots, &lines).0);
                 spots[i].x = other.x;
                 spots[i].y = other.y;
                 spots[j].x = old.x;
@@ -397,7 +463,7 @@ pub fn place(task: &Task, seed: u64) -> Placed {
                     }
                 }
                 let after = board.share(i, &spots, strict) + board.share(j, &spots, strict)
-                    + dear * (board.tangle(i, &spots, &lines).0 + board.tangle(j, &spots, &lines).0) as f64;
+                    + dear * (board.tangle(i, &spots, &lines).0 + board.tangle(j, &spots, &lines).0);
                 if after > before && dice.share() >= ((before - after) / heat).exp() {
                     spots[i] = old;
                     spots[j] = other;
@@ -410,7 +476,7 @@ pub fn place(task: &Task, seed: u64) -> Placed {
             continue;
         }
         let dear = 4.0 + 16.0 * done;
-        let before = board.share(i, &spots, strict) + dear * board.tangle(i, &spots, &lines).0 as f64;
+        let before = board.share(i, &spots, strict) + dear * board.tangle(i, &spots, &lines).0;
         let mut new = old;
         if kind < 0.3 {
             new.turns = (old.turns + 1 + dice.below(3)) % 4;
@@ -431,7 +497,7 @@ pub fn place(task: &Task, seed: u64) -> Placed {
         new.y = ((new.y * 10.0) as i64) as f64 / 10.0;
         spots[i] = new;
         let (tangled, mine) = board.tangle(i, &spots, &lines);
-        let after = board.share(i, &spots, strict) + dear * tangled as f64;
+        let after = board.share(i, &spots, strict) + dear * tangled;
         if after > before && dice.share() >= ((before - after) / heat).exp() {
             spots[i] = old;
         } else {
@@ -467,5 +533,15 @@ pub fn place(task: &Task, seed: u64) -> Placed {
         }
         a += 1;
     }
-    Placed { crossed, spots, length, clash }
+    let mut tight = 0.0;
+    let mut net = 0;
+    while net < lines.len() {
+        let mut i = 0;
+        while task.flat[net] && i < count {
+            tight += board.jammed(i, &spots[i], net, &lines[net]);
+            i += 1;
+        }
+        net += 1;
+    }
+    Placed { crossed, spots, length, clash, tight }
 }

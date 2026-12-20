@@ -13,6 +13,7 @@ use layout::Area;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
 use std::thread;
+use std::time::Instant;
 
 /// What the proved crate's numbers say of each net: its kind, its stand and how wide its copper has to be.
 struct Nets {
@@ -125,7 +126,7 @@ fn blocks(device: &Device, design: &Design, nets: &Nets) -> Result<Vec<Block>, S
 }
 
 fn placing(device: &Device, design: &Design, nets: &Nets, moves: usize) -> Result<Placing, String> {
-    let (mut weights, mut flat) = (Vec::new(), Vec::new());
+    let (mut weights, mut flat, mut all) = (Vec::new(), Vec::new(), Vec::new());
     let mut counts: Vec<usize> = Vec::new();
     for _ in &nets.kinds {
         counts.push(0);
@@ -140,9 +141,10 @@ fn placing(device: &Device, design: &Design, nets: &Nets, moves: usize) -> Resul
         let many = if counts[n] > 8 { 0.4 } else { 1.0 };
         weights.push((1.0 + 1.5 * wide) * many);
         flat.push(nets.widths[n] > 250_000);
+        all.push((nets.kinds[n], nets.stands[n], wide / 2.0));
         n += 1;
     }
-    Ok(Placing { width: mm(design.width), height: mm(design.height), blocks: blocks(device, design, nets)?, weights, flat, moves })
+    Ok(Placing { width: mm(design.width), height: mm(design.height), blocks: blocks(device, design, nets)?, weights, flat, nets: all, moves })
 }
 
 /// Puts the placer's places into the drawing.
@@ -302,9 +304,10 @@ pub fn search(device: &Device, seeds: &Vec<u64>, moves: usize, tries: usize, eno
                 if k >= mine.len() || whole.load(Ordering::SeqCst) >= enough {
                     return found;
                 }
+                let began = Instant::now();
                 match build(&device, mine[k], moves, tries) {
                     Ok((placed, drawn, routed)) => {
-                        println!("  seed {}: {} joints open after {} routes, {:.0} mm of nets", mine[k], routed.left(), routed.tries, placed.length);
+                        println!("  seed {}: {} joints open after {} routes, {:.0} mm of nets, {} crossings, {:.0} s, pads {:.1} mm in the way, parts {:.1}", mine[k], routed.left(), routed.tries, placed.length, placed.crossed, began.elapsed().as_secs_f64(), placed.tight, placed.clash);
                         if routed.left() == 0 {
                             let _ = whole.fetch_add(1, Ordering::SeqCst);
                         }
@@ -381,15 +384,20 @@ fn pieces(routed: &Routed) -> usize {
     count
 }
 
-/// The room.
-pub fn room(device: &Device, out: &str, first: u64, last: u64) -> Result<bool, String> {
+/// The seeds from one to another.
+pub fn span(first: u64, last: u64) -> Vec<u64> {
     let mut seeds = Vec::new();
     let mut seed = first;
     while seed <= last {
         seeds.push(seed);
         seed += 1;
     }
-    let (drawn, fault) = search(device, &seeds, 2_000_000, 2500, 3)?;
+    seeds
+}
+
+/// The room.
+pub fn room(device: &Device, out: &str, seeds: &Vec<u64>) -> Result<bool, String> {
+    let (drawn, fault) = search(device, seeds, 1_500_000, 4000, 3)?;
     super::trip::save(out, "board.jsonl", &drawn.log)?;
     super::trip::save(out, "board.svg", &drawing::view::draw(drawn.design()?, ""))?;
     match fault {

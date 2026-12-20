@@ -531,8 +531,11 @@ fn together(grid: &Grid, landing: &Vec<Vec<(usize, bool)>>, ways: &Vec<Way>, mar
 pub fn route(task: &Task) -> Routed {
     let mut best = attempt(task, 0);
     let mut turn = 1;
-    while turn < task.turns && best.left() > 0 {
+    // A board whose wide nets don't settle in three orders isn't worth more.
+    let mut settled = best.wide < best.tries;
+    while turn < task.turns && best.left() > 0 && (settled || turn < 3) {
         let next = attempt(task, turn);
+        settled = settled || next.wide < next.tries;
         if next.left() < best.left() {
             best = next;
         }
@@ -597,7 +600,8 @@ fn attempt(task: &Task, turn: u64) -> Routed {
             }
             let long = (whole.x1 - whole.x0 + whole.y1 - whole.y0) as f64;
             let weight = if turn == 0 { -1.0e12 * net.width as f64 } else { -1.0e12 * dice.share() };
-            line.push((if net.heavy { weight + long } else { long }, n));
+            let shake = if turn == 0 { 1.0 } else { 0.4 + 1.2 * dice.share() };
+            line.push((if net.heavy { weight + long } else { long * shake }, n));
         }
         n += 1;
     }
@@ -618,7 +622,7 @@ fn attempt(task: &Task, turn: u64) -> Routed {
         } else {
             circling = 0;
         }
-        if circling > 1500 || (settled == 0 && tries > 250) {
+        if circling > 1500 || (settled == 0 && tries > 300) {
             break;
         }
         if first == queue.len() {
@@ -652,7 +656,8 @@ fn attempt(task: &Task, turn: u64) -> Routed {
                 let other = &task.nets[m];
                 let off = least(net, other);
                 let through = see_through(net.kind, other.kind);
-                let price = (if other.heavy && !net.heavy { 400 } else { 60 }) + 20 * (if ripped[m] < 200 { ripped[m] } else { 200 });
+                let often = if ripped[m] < 200 { ripped[m] } else { 200 };
+                let price = if other.heavy && net.heavy { 100 } else if other.heavy { 400 + 20 * often } else { 60 + 20 * often };
                 for way in &ways[m] {
                     for shape in &way.shapes {
                         bar(&mut prices, &grid, net, shape, off, through, price);
@@ -778,7 +783,7 @@ fn attempt(task: &Task, turn: u64) -> Routed {
                                     y1: if here.y1 < there.y1 { here.y1 } else { there.y1 },
                                     ..*here
                                 };
-                                remember(&grid, &mut past, &spot, here.front, here.back);
+                                remember(&grid, &mut past, &spot, here.front, here.back, if net.heavy && task.nets[m].heavy { 60 } else { 5 });
                             }
                         }
                     }
@@ -832,7 +837,8 @@ fn attempt(task: &Task, turn: u64) -> Routed {
     Routed { copper, open, tries, line: waiting, wide: if settled != 0 || wide == 0 { settled } else { tries } }
 }
 
-fn remember(grid: &Grid, past: &mut Vec<u32>, spot: &Shape, front: bool, back: bool) {
+/// Where two nets met, it costs more to pass from now on.
+fn remember(grid: &Grid, past: &mut Vec<u32>, spot: &Shape, front: bool, back: bool, more: u32) {
     let (x0, x1) = if spot.x0 < spot.x1 { (spot.x0, spot.x1) } else { (spot.x1, spot.x0) };
     let (y0, y1) = if spot.y0 < spot.y1 { (spot.y0, spot.y1) } else { (spot.y1, spot.y0) };
     let mut y = (if y0 < 0 { 0 } else { y0 / GRID }) as usize;
@@ -840,11 +846,11 @@ fn remember(grid: &Grid, past: &mut Vec<u32>, spot: &Shape, front: bool, back: b
         let mut x = (if x0 < 0 { 0 } else { x0 / GRID }) as usize;
         while x < grid.across && x as i64 * GRID <= x1 {
             let cell = y * grid.across + x;
-            if front && past[cell] < 400 {
-                past[cell] += 5;
+            if front && past[cell] < 80 * more {
+                past[cell] += more;
             }
-            if back && past[grid.cells() + cell] < 400 {
-                past[grid.cells() + cell] += 5;
+            if back && past[grid.cells() + cell] < 80 * more {
+                past[grid.cells() + cell] += more;
             }
             x += 1;
         }
