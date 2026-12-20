@@ -346,8 +346,7 @@ pub fn wave(device: &Device, out: &str, size: usize, firmware: &str) -> Result<b
         ));
     }
     all.push(most(&["net:LF"], "direct current in the output, as a part of the rated current", flows / rated * 100.0, direct, "%"));
-    // The figure of the United Kingdom is no rule where this device is for, so it is told and doesn't decide.
-    let beside = format!("    \"direct_most_mA\": {},\n    \"direct_in_the_united_kingdom_mA\": {},\n    \"holds_there\": {},\n", round(flows * 1000.0, 2), round(smooth * 1000.0, 1), flows <= smooth);
-    let says = format!("the current has {} % of distortion and {} mA of direct current at most, over {} builds. The United Kingdom allows {} mA", round(bent * 100.0, 2), round(flows * 1000.0, 1), 4 * size, round(smooth * 1000.0, 0));
-    report(out, "wave", &says, &all, &format!("{}    \"loads\": [\n{}\n    ]", beside, rows.join(",\n")))
+    all.push(most(&["net:LF"], "direct current in the output, against the figure of the United Kingdom", flows * 1000.0, smooth * 1000.0, "mA"));
+    let says = format!("the current has {} % of distortion and {} mA of direct current at most, over {} builds", round(bent * 100.0, 2), round(flows * 1000.0, 1), 4 * size);
+    report(out, "wave", &says, &all, &format!("    \"loads\": [\n{}\n    ]", rows.join(",\n")))
 }

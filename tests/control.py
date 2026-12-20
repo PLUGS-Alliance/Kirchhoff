@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """Plants faults in the control code, one at a time, and looks whether a proof or a room refuses them.
 
-    python3 tests/control.py OUT [PART OF A NAME]
+    python3 tests/control.py OUT [PART OF A NAME ...]
 
 Each one is a change to a file of control/src, in a copy of this repository in the folder OUT. The copy's twin is built without
 proofs, so that the rooms get to see code that a proof would have stopped, and the control crate's proofs are tried by
 themselves. Then the quick rooms run with the compiled control code, and no chip. A fault counts as found if a proof or a room
-refuses it. The sound changes have to pass both. The exit code is 0 only if nothing was missed and nothing sound refused.
+refuses it, and the rooms after the first one that does aren't asked. The sound changes have to pass them all. The exit code is 0 only if nothing was missed and nothing sound refused.
 """
 import json, pathlib, re, shutil, subprocess, sys
 
@@ -26,8 +26,8 @@ FAULTS = [
         ('relay.rt', 'half - takes\n', 'half\n'), ('relay.rt', '.saturating_sub(takes)', '.saturating_sub(half)')]),
     ('a ramp that jumps to full after five seconds', [('wave.rt', 'if set.ramp <= self.risen { 65536 }', 'if 600 <= self.risen { 65536 }')]),
     ('no new ramp after a trip', [
-        ('wave.rt', 'if self.guard.tripped {\n            self.peak = 0;\n            self.risen = 0;', 'if self.guard.tripped {\n            self.peak = 0;'),
-        ('wave.rt', 'if !orders.run {\n            self.peak = 0;\n            self.risen = 0;', 'if !orders.run {\n            self.peak = 0;')]),
+        ('wave.rt', 'self.steady_down = 0;\n            self.risen = 0;\n            self.share = 0;\n            self.track', 'self.steady_down = 0;\n            self.share = 0;\n            self.track'),
+        ('wave.rt', 'self.steady_down = 0;\n            self.risen = 0;\n            self.share = 0;\n            return', 'self.steady_down = 0;\n            self.share = 0;\n            return')]),
     ('the jump check with the wrong sign', [('wave.rt', 'set.bounds.mains <= size ||', 'size <= set.bounds.mains ||')]),
     ('the jump check looks at one half of the cycle only', [('wave.rt', 'set.bounds.mains <= size ||', 'volts > 0 && set.bounds.mains <= size ||')]),
     ('the jump check never looks at the link', [('wave.rt', ' || self.risen > 0 && set.bounds.link <= link;', ';')]),
@@ -38,6 +38,9 @@ FAULTS = [
     ('the two sides of the current driven apart', [
         ('wave.rt', 'let next = if down < up { now.saturating_add(step) } else { now.saturating_sub(step) };', 'let next = if down < up { now.saturating_sub(step) } else { now.saturating_add(step) };')]),
     ('the current does not fall with the voltage', [('wave.rt', 'if cut > 0 && most < self.peak {', 'if cut > 0 && most < self.peak && false {')]),
+    ('no try after the voltage rises', [('wave.rt', '&& set.try_free < away {', '&& set.try_free < away && false {')]),
+    ('a try that never ends', [('wave.rt', 'self.tries -= 1;', '')]),
+    ('each side held against the other one', [('wave.rt', 'let steady = if self.positive { self.steady_up }', 'let steady = if !self.positive { self.steady_up }')]),
     ('the resting points of the two pins taken as equal', [('wave.rt', 'apart.saturating_sub(self.apart / 256)', 'apart')]),
 ]
 
@@ -49,15 +52,22 @@ SOUND = [
 ]
 
 
-# What the code refuses as it is. Only another finding counts against a change.
-KNOWN = set()
+# What the code refuses as it is, with its figure. Only another finding counts against a change, or the same one if it's worse by
+# more than a quarter.
+KNOWN = {}
+
+
+def figure(line):
+    """The figure that a finding ends with, or 0."""
+    found = re.search(r': ([0-9.]+) \S+ \(at most', line)
+    return float(found.group(1)) if found else 0.0
 
 
 def bazel(repository, *words):
     return subprocess.run(['bazel', *words], cwd=repository, capture_output=True, text=True)
 
 
-def trial(repository, out, name, edits):
+def trial(repository, out, name, edits, faulty=False):
     """What refuses this change: the proofs, or the first room that does."""
     shutil.rmtree(repository / 'control' / 'src')
     shutil.copytree(out / 'as-it-is', repository / 'control' / 'src')
@@ -85,16 +95,18 @@ def trial(repository, out, name, edits):
             # What the room says of a finding, without its figures.
             kinds = [re.sub(r'[0-9.]+', '', line.split(':')[0]) for line in why]
             if not edits:
-                KNOWN.update((room, kind) for kind in kinds)
-            new = [line for line, kind in zip(why, kinds) if (room, kind) not in KNOWN]
+                KNOWN.update(((room, kind), figure(line)) for line, kind in zip(why, kinds))
+            new = [line for line, kind in zip(why, kinds) if (room, kind) not in KNOWN or figure(line) > 1.25 * KNOWN[room, kind] > 0]
             if new or not edits:
                 refused.append(f"{room}: {(new or why)[0][:170]}")
+                if faulty:
+                    break
     return refused
 
 
 def main():
     out = pathlib.Path(sys.argv[1]).resolve()
-    only = sys.argv[2] if len(sys.argv) > 2 else ''
+    only = sys.argv[2:] or ['']
     repository = out / 'repository'
     out.mkdir(parents=True, exist_ok=True)
     (out / 'rooms').mkdir(exist_ok=True)
@@ -114,9 +126,9 @@ def main():
     print(f"known          the code as it is: {'; '.join(known) or 'passed'}", flush=True)
     for faulty, group in ((True, FAULTS), (False, SOUND)):
         for name, edits in group:
-            if only not in name:
+            if not any(part in name for part in only):
                 continue
-            refused = trial(repository, out, name, edits)
+            refused = trial(repository, out, name, edits, faulty)
             wrong = bool(refused) != faulty
             missed += wrong and faulty
             alarms += wrong and not faulty

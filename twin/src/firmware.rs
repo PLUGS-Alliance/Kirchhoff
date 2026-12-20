@@ -131,7 +131,7 @@ pub fn settings(device: &Device, out: &str) -> Result<bool, String> {
     text.push_str("    },\n");
     for (name, value) in [
         ("ramp", set.ramp), ("tick", set.tick), ("blank", set.blank), ("late", set.late), ("rest", set.rest), ("push", set.push), ("swap", set.swap),
-        ("gain", set.gain), ("most_push", set.most_push), ("follow", set.follow), ("calm", set.calm), ("free", set.free), ("lean", set.lean), ("drive", set.drive), ("most_current", set.most_current),
+        ("gain", set.gain), ("most_push", set.most_push), ("follow", set.follow), ("calm", set.calm), ("free", set.free), ("lean", set.lean), ("try_free", set.try_free), ("try_cut", set.try_cut), ("try_for", set.try_for), ("try_rest", set.try_rest), ("drive", set.drive), ("most_current", set.most_current),
         ("line_step", set.line_step), ("panel_least", set.panel_least), ("panel_open", set.panel_open), ("panel_step", set.panel_step), ("current_step", set.current_step), ("stage", set.stage),
         ("top", set.top), ("most_duty", set.most_duty),
     ] {
