@@ -1635,5 +1635,12 @@
     "agree": ["0.5 %", "K", "design, how well the sums of ngspice have to close"],
     "law": ["5 %", "E", "design, how well each part has to keep its own law when its curve is summed again by trapeziums. The fastest ringing is the hardest to sum"],
     "same": ["3 %", "E", "design, how near the trip room and ngspice have to be to each other"]
+  },
+  "factory": {
+    "ring": ["130 um", "E", "typical, what a low-cost maker asks for"],
+    "hole": ["300 um", "E", "typical, what a low-cost maker asks for"],
+    "track": ["200 um", "E", "typical, for copper of 70 um"],
+    "gap": ["200 um", "E", "typical, for copper of 70 um"],
+    "between": ["250 um", "E", "typical, between two plated holes"]
   }
 }

@@ -7,6 +7,7 @@ mod answer;
 mod build;
 mod circuit;
 mod draw;
+mod factory;
 mod plan;
 mod rig;
 mod trip;
@@ -19,6 +20,8 @@ fn room(device: &Device, name: &str, out: &str) -> Result<bool, String> {
         "schematic" => draw::room(device, out),
         "board" => build::room(device, out, &vec![19]),
         "board-search" => build::room(device, out, &build::span(1, 60)),
+        "factory" => factory::room(device, out),
+        "factory-planted" => factory::planted(device, out),
         "circuit" => answer::room(device, out, false),
         "circuit-short" => answer::room(device, out, true),
         "circuit-decks" => circuit::write(device, out, false),
