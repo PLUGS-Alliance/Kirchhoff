@@ -263,37 +263,49 @@
      "parts": 10,
      "per_100000_draws": {"over_60_ms": 1491.0, "over_80_ms": 65.0, "over_100_ms": 3.0, "over_120_ms": 0.0, "over_140_ms": 0.0, "over_160_ms": 0.0},
      "longest_drawn_ms": 119.6,
-     "climbed": {"runs": 96081, "over_100_ms": 24, "over_160_ms": 0, "longest_ms": 147.5, "note": "a search that climbs: no rate can be taken from it"}
+     "climbed": {"runs": 96081, "over_100_ms": 24, "over_160_ms": 0, "longest_ms": 147.5, "note": "a search that climbs: no rate can be taken from it. 9000 ms means that the inverter never let go while the run lasted"}
     },
     "one inverter, with relays and the new board, before the ramp, the fast stop and the tracker": {
      "draws": 200000,
      "parts": 10,
      "per_100000_draws": {"over_60_ms": 1469.0, "over_80_ms": 63.5, "over_100_ms": 1.0, "over_120_ms": 0.0, "over_140_ms": 0.0, "over_160_ms": 0.0},
      "longest_drawn_ms": 104.3,
-     "climbed": {"runs": 96000, "over_100_ms": 15, "over_160_ms": 0, "longest_ms": 135.2, "note": "a search that climbs: no rate can be taken from it"}
+     "climbed": {"runs": 96000, "over_100_ms": 15, "over_160_ms": 0, "longest_ms": 135.2, "note": "a search that climbs: no rate can be taken from it. 9000 ms means that the inverter never let go while the run lasted"}
     },
     "one inverter, now": {
      "draws": 100000,
      "parts": 10,
      "per_100000_draws": {"over_60_ms": 269.0, "over_80_ms": 1.0, "over_100_ms": 0.0, "over_120_ms": 0.0, "over_140_ms": 0.0, "over_160_ms": 0.0},
      "longest_drawn_ms": 92.1,
-     "climbed": {"runs": 48000, "over_100_ms": 2, "over_160_ms": 0, "longest_ms": 107.5, "note": "a search that climbs: no rate can be taken from it"}
+     "climbed": {"runs": 48000, "over_100_ms": 2, "over_160_ms": 0, "longest_ms": 107.5, "note": "a search that climbs: no rate can be taken from it. 9000 ms means that the inverter never let go while the run lasted"}
     },
     "two inverters, now": {
      "draws": 8000,
      "parts": 2,
      "per_100000_draws": {"over_60_ms": 575.0, "over_80_ms": 0.0, "over_100_ms": 0.0, "over_120_ms": 0.0, "over_140_ms": 0.0, "over_160_ms": 0.0},
      "longest_drawn_ms": 72.4,
-     "climbed": {"runs": 6400, "over_100_ms": 1, "over_160_ms": 0, "longest_ms": 111.3, "note": "a search that climbs: no rate can be taken from it"}
+     "climbed": {"runs": 6400, "over_100_ms": 1, "over_160_ms": 0, "longest_ms": 111.3, "note": "a search that climbs: no rate can be taken from it. 9000 ms means that the inverter never let go while the run lasted"}
     },
-    "an inverter on its ramp, now": null,
-    "a motor in the house, the first version": null,
+    "an inverter on its ramp, now": {
+     "draws": 8000,
+     "parts": 2,
+     "per_100000_draws": {"over_60_ms": 50.0, "over_80_ms": 0.0, "over_100_ms": 0.0, "over_120_ms": 0.0, "over_140_ms": 0.0, "over_160_ms": 0.0},
+     "longest_drawn_ms": 63.2,
+     "climbed": {"runs": 6400, "over_100_ms": 0, "over_160_ms": 0, "longest_ms": 83.6, "note": "a search that climbs: no rate can be taken from it. 9000 ms means that the inverter never let go while the run lasted"}
+    },
+    "a motor in the house, the first version": {
+     "draws": 4000,
+     "parts": 2,
+     "per_100000_draws": {"over_60_ms": 93400.0, "over_80_ms": 84625.0, "over_100_ms": 75300.0, "over_120_ms": 67900.0, "over_140_ms": 61600.0, "over_160_ms": 56550.0},
+     "longest_drawn_ms": 1645.5,
+     "climbed": {"runs": 3200, "over_100_ms": 3124, "over_160_ms": 2974, "longest_ms": 9000, "note": "a search that climbs: no rate can be taken from it. 9000 ms means that the inverter never let go while the run lasted"}
+    },
     "a motor in the house, now": {
      "draws": 4000,
      "parts": 2,
      "per_100000_draws": {"over_60_ms": 49500.0, "over_80_ms": 19475.0, "over_100_ms": 9500.0, "over_120_ms": 5575.0, "over_140_ms": 3550.0, "over_160_ms": 2375.0},
      "longest_drawn_ms": 348.9,
-     "climbed": {"runs": 3200, "over_100_ms": 2329, "over_160_ms": 1484, "longest_ms": 747.2, "note": "a search that climbs: no rate can be taken from it"}
+     "climbed": {"runs": 3200, "over_100_ms": 2329, "over_160_ms": 1484, "longest_ms": 747.2, "note": "a search that climbs: no rate can be taken from it. 9000 ms means that the inverter never let go while the run lasted"}
     },
     "seeds": "part k of a search starts at k times 1000003"
    }
@@ -596,14 +608,11 @@
   }
  },
  "planted_faults": {
-  "faulty": 14,
+  "faulty": 17,
   "missed": 5,
   "sound": 2,
   "false_alarms": 0,
   "not_run": [
-   "the contacts ordered at the crossing, and not before it",
-   "no new ramp after a trip",
-   "the jump check adds up ticks that are not in a row",
    "a tracker that does not fold back when the sun goes",
    "a tracker that goes over its ceiling",
    "the resting points of the two pins taken as equal",
@@ -611,6 +620,9 @@
    "the fold leaves a tenth, and not an eighth"
   ],
   "cases": [
+   {"name": "the contacts ordered at the crossing, and not before it", "faulty": true, "refused_by": "relay-quick: FAILS how far from a crossing of the mains the contacts meet: 4.15 ms (at most 1.2) on part:K1 part:K2"},
+   {"name": "no new ramp after a trip", "faulty": true, "refused_by": "relay-quick: FAILS inverters with both contacts welded that are held off and say so: 80 % (at least 100) on part:K1 part:K2"},
+   {"name": "the jump check adds up ticks that are not in a row", "faulty": true, "refused_by": "proof: error: `jump-impl-Jump-take` has goals that its tactic doesn't prove"},
    {"name": "a ramp that jumps to full after five seconds", "faulty": true, "refused_by": "sun-quick: FAILS greatest rise of the power in one second after a start, as a part of the rated one: 99.81 % (at most 20) on device"},
    {"name": "the jump check with the wrong sign", "faulty": true, "refused_by": "relay-quick: FAILS sound inverters that start after the wait: 0 % (at least 100) on device"},
    {"name": "the jump check looks at one half of the cycle only", "faulty": true, "refused_by": null},
