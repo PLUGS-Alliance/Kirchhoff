@@ -1936,7 +1936,7 @@
     "plating": ["25 um", "E", "typical, the copper in a plated hole"],
     "metal": ["209 W/(m K)", "K", "a6063"],
     "emissivity": ["77 %", "E", "toolbox, anodised aluminium"],
-    "potting": ["0.6 W/(m K)", "K", "wacker, RT 607"],
+    "potting": ["0.028 W/(m K)", "K", "typical, still air. Nothing fills the box, so that it can be opened. Silicone (0.6, wacker, RT 607) filled it until 20 December 2026"],
     "glass_along": ["0.8 W/(m K)", "?", "typical, FR-4 along its glass"],
     "glass_through": ["0.3 W/(m K)", "?", "typical, FR-4 through its glass"],
     "copper_conducts": ["390 W/(m K)", "K", "typical"],
@@ -1953,6 +1953,8 @@
     "board_most": ["130 degC", "E", "typical, the glass point of common FR-4"],
     "blocks": {
       "parts": ["Q1", "Q2", "D3", "D4", "D1", "D2", "Q3", "Q4", "Q5", "Q6", "U2", "U7", "U1", "U4", "U5"],
+      "floor": ["T1", "T2", "L1", "L2", "L3", "L4", "R1", "R2", "C1", "C2", "C3", "C4", "F1", "K1", "K2", "C16", "RV1", "RV2", "U3", "D5", "D6"],
+      "lid": ["T1", "T2", "R1", "R2", "L3", "L4", "C1", "C2", "C3", "C4", "D3", "D4"],
       "gap": ["1 mm", "K", "design, from the back of the board to the block"],
       "conducts": ["3 W/(m K)", "E", "typical, a soft pad between the board and the block"],
       "around": ["8 mm", "K", "design, how far a block goes beyond its part"],

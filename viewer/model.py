@@ -583,6 +583,13 @@ def build(device_path, results, sheets, root, inputs):
     per = 4
     wide_rows += [[[b] for b in rest[i:i + per]] for i in range(0, len(rest), per)]
 
+    def beside(name):
+        """What another program left beside the results. The page shows it as it is, without the rows that only a program wants."""
+        path = results / name
+        if not path.exists():
+            return None
+        return {k: v for k, v in json.loads(inputs.text(path)).items() if k != "rows"}
+
     for p in parts:
         p.pop("shown")
         p.pop("sides")
@@ -592,6 +599,6 @@ def build(device_path, results, sheets, root, inputs):
         "name": name, "title": re.sub(r"-(?=\d)", " ", name).capitalize(), "about": nice(device.get("about", "")),
         "rating": " ".join(nice(v[0]) for v in device.get("rating", {}).values()).replace(" V ", " V, ").replace(" W ", " W, "),
         "parts": parts, "nets": nets, "board": board, "off": off, "changed": changed, "gone": gone,
-        "rooms": rooms, "findings": findings, "marks": MARKS,
+        "rooms": rooms, "findings": findings, "marks": MARKS, "scores": beside("scorecard.json"), "materials": beside("materials.json"),
         "sheet": {"blocks": blocks, "wide": wide_rows, "flow": [b for b in hints.get("flow", []) if b in placed]},
     }

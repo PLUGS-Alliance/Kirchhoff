@@ -1,0 +1,1017 @@
+{
+ "device": "micro-inverter-250",
+ "about": "Safe, Secure, Connected and Circular are the four parts of PLUGS's Specification, which is a draft. \"Checked\" means that a room of the twin has a figure for it. \"Designed to\" means that the design does it and no room shows it. This device was never tested by anyone, and nothing here is certified.",
+ "rows": [
+  {
+   "part": "safe",
+   "id": "H1",
+   "title": "Slow return after a start or a trip",
+   "asks": "The power climbs over 300 s, in steps of at most a fifth of the rating.",
+   "source": {
+    "standard": "IEEE 1547-2018",
+    "clause": "4.10.3",
+    "read": "secondary",
+    "url": ""
+   },
+   "state": "checked",
+   "how": "",
+   "to_do": "",
+   "checks": [
+    {
+     "room": "sun",
+     "what": "greatest rise of the power in one second"
+    },
+    {
+     "room": "sun",
+     "what": "time from the first power to 95 %"
+    }
+   ]
+  },
+  {
+   "part": "safe",
+   "id": "H3",
+   "title": "Never more than it declares",
+   "asks": "The current into the house stays at or under the declared rating, also when something in the program goes wrong.",
+   "source": {
+    "standard": "PLUGS class draft",
+    "clause": "H3",
+    "read": "proposal",
+    "url": ""
+   },
+   "state": "open",
+   "how": "Nothing judges this. At the end of the ramp the twin sends {sun: power at the end of the ramp} of 250 W, and nothing in the design says what the most is.",
+   "to_do": "Declare the greatest current, hold the program under it, and let a room judge both that and a program that asks for too much."
+  },
+  {
+   "part": "safe",
+   "id": "H4",
+   "title": "Export limit at the meter",
+   "asks": "A model that claims an export limit keeps to it.",
+   "source": {
+    "standard": "PLUGS class draft",
+    "clause": "H4",
+    "read": "proposal",
+    "url": ""
+   },
+   "state": "not asked",
+   "how": "This one makes no such claim.",
+   "to_do": ""
+  },
+  {
+   "part": "safe",
+   "id": "H5 H6",
+   "title": "Off when the mains are out of bounds",
+   "asks": "It stops within the time that the utility sets, for each step of voltage and frequency.",
+   "source": {
+    "standard": "BC Hydro DGTIR-100",
+    "clause": "App. D, tables 2 and 3",
+    "read": "secondary",
+    "url": ""
+   },
+   "state": "checked",
+   "how": "Only BC Hydro's table is in the program. Others are under \"Settings for each province\".",
+   "to_do": "",
+   "checks": [
+    {
+     "room": "trip",
+     "what": "runs on bad mains that went on for too long"
+    }
+   ]
+  },
+  {
+   "part": "safe",
+   "id": "H7",
+   "title": "Stays on through small disturbances",
+   "asks": "It rides through what the utility says it must.",
+   "source": {
+    "standard": "BC Hydro DGTIR-100",
+    "clause": "App. D",
+    "read": "secondary",
+    "url": ""
+   },
+   "state": "checked",
+   "how": "Checked on healthy mains by BC Hydro's table. Quebec asks for much longer, and that isn't covered.",
+   "to_do": "",
+   "checks": [
+    {
+     "room": "trip",
+     "what": "healthy mains that cut the inverter off"
+    },
+    {
+     "room": "jump",
+     "what": "healthy mains that cut the inverter off"
+    }
+   ]
+  },
+  {
+   "part": "safe",
+   "id": "H9",
+   "title": "Off when the grid goes",
+   "asks": "It stops feeding the wires in time, also when the house takes just what it makes.",
+   "source": {
+    "standard": "BC Hydro DGTIR-100",
+    "clause": "4.1.9.3, 0.16 s",
+    "read": "secondary",
+    "url": ""
+   },
+   "state": "checked",
+   "how": "It holds for the standard's test load, and fails with a motor in the house. The standard test has no motor.",
+   "to_do": "Another way to notice the island, such as a step in the phase.",
+   "checks": [
+    {
+     "room": "trip",
+     "what": "longest island"
+    },
+    {
+     "room": "house",
+     "what": "longest island with two inverters"
+    },
+    {
+     "room": "house",
+     "what": "longest island with a motor in the house"
+    }
+   ]
+  },
+  {
+   "part": "safe",
+   "id": "H10",
+   "title": "Waits before it comes back",
+   "asks": "Voltage and frequency are steady for 300 s first.",
+   "source": {
+    "standard": "BC Hydro DGTIR-100",
+    "clause": "4.1.9.4",
+    "read": "secondary",
+    "url": ""
+   },
+   "state": "checked",
+   "how": "The program counts {firmware.waits_s} s on the chip's model.",
+   "to_do": "",
+   "checks": [
+    {
+     "room": "firmware"
+    },
+    {
+     "room": "relay",
+     "what": "sound inverters that start after the wait"
+    }
+   ]
+  },
+  {
+   "part": "safe",
+   "id": "H11 C5",
+   "title": "Dead when unplugged",
+   "asks": "The blades are under 34 V within 0.1 s, whichever way line and neutral are wired, and with a welded relay too.",
+   "source": {
+    "standard": "DIN VDE V 0126-95",
+    "clause": "6.2.3.4.4",
+    "read": "secondary",
+    "url": ""
+   },
+   "state": "checked",
+   "how": "",
+   "to_do": "",
+   "checks": [
+    {
+     "room": "unplugged",
+     "what": "voltage on the blades 0.1 s after unplugging, as built"
+    },
+    {
+     "room": "unplugged",
+     "what": "voltage on the blades 0.1 s after unplugging, with K2 welded"
+    },
+    {
+     "room": "jump",
+     "what": "time from pulling the plug until the blades have under 34 V for good, with the neutral"
+    }
+   ]
+  },
+  {
+   "part": "safe",
+   "id": "H12",
+   "title": "Off when the voltage jumps",
+   "asks": "It stops within a cycle at 137 % of the mains or more.",
+   "source": {
+    "standard": "Hydro-Québec E.12-07",
+    "clause": "6.1",
+    "read": "secondary",
+    "url": "https://pannes.hydroquebec.com/data/transenergie/pdf/E_12-07_10juil2025.pdf"
+   },
+   "state": "checked",
+   "how": "",
+   "to_do": "",
+   "checks": [
+    {
+     "room": "jump",
+     "what": "time from a jump of the mains to 137 %"
+    },
+    {
+     "room": "jump",
+     "what": "time from 137 % at the outlet"
+    }
+   ]
+  },
+  {
+   "part": "safe",
+   "id": "H13",
+   "title": "Clean current",
+   "asks": "Distortion of 5 % at most, and direct current of 0.5 % at most.",
+   "source": {
+    "standard": "BC Hydro DGTIR-100",
+    "clause": "4.1.10",
+    "read": "secondary",
+    "url": ""
+   },
+   "state": "checked",
+   "how": "",
+   "to_do": "",
+   "checks": [
+    {
+     "room": "trip",
+     "what": "distortion of the current at full load"
+    },
+    {
+     "room": "wave",
+     "what": "direct current in the output, as a part"
+    }
+   ]
+  },
+  {
+   "part": "safe",
+   "id": "H14",
+   "title": "Power factor",
+   "asks": "1.0, unless the utility says otherwise.",
+   "source": {
+    "standard": "BC Hydro DGTIR-100",
+    "clause": "4.1.5",
+    "read": "secondary",
+    "url": ""
+   },
+   "state": "designed",
+   "how": "The current follows the shape of the mains. The rig works the power factor out, and no room judges it.",
+   "to_do": "One line in the room `wave`."
+  },
+  {
+   "part": "safe",
+   "id": "H15",
+   "title": "Low voltage at the panel",
+   "asks": "At most 64 V dc with the panel open.",
+   "source": {
+    "standard": "UL 3700",
+    "clause": "1.3",
+    "read": "secondary",
+    "url": ""
+   },
+   "state": "designed",
+   "how": "The panel in the device file gives {device.panel.open_voltage.0} when open.",
+   "to_do": "A rule that refuses a panel of more."
+  },
+  {
+   "part": "safe",
+   "id": "H16",
+   "title": "Works with ground-fault protection",
+   "asks": "At most 5 mA of smooth direct current.",
+   "source": {
+    "standard": "UK interim specification for plug-in solar",
+    "clause": "5.7",
+    "read": "secondary",
+    "url": ""
+   },
+   "state": "checked",
+   "how": "",
+   "to_do": "",
+   "checks": [
+    {
+     "room": "wave",
+     "what": "direct current in the output, against the figure of the United Kingdom"
+    }
+   ]
+  },
+  {
+   "part": "safe",
+   "id": "H17",
+   "title": "Certified as an inverter",
+   "asks": "CSA C22.2 No. 107.1, or 62109-1 and 62109-2 with proof of the grid functions.",
+   "source": {
+    "standard": "CSA C22.2 No. 107.1",
+    "clause": "whole",
+    "read": "not read",
+    "url": ""
+   },
+   "state": "open",
+   "how": "Nobody here has read it, and no laboratory has seen the design. We can never say \"certified\" of a paper device.",
+   "to_do": "Buy the standard and make a room of each figure in it. Then a laboratory."
+  },
+  {
+   "part": "safe",
+   "id": "H18",
+   "title": "Grid functions certified for this firmware",
+   "asks": "UL 1741 Supplement SB, for the exact model and version.",
+   "source": {
+    "standard": "UL 1741 SB",
+    "clause": "whole",
+    "read": "not read",
+    "url": ""
+   },
+   "state": "open",
+   "how": "Not tested. The version is named by its hash, which is what such a certificate needs.",
+   "to_do": "The same: read it, then a laboratory."
+  },
+  {
+   "part": "safe",
+   "id": "H20 C13",
+   "title": "Doesn't disturb radios",
+   "asks": "The limits for homes, from 150 kHz on.",
+   "source": {
+    "standard": "ICES-001",
+    "clause": "group 1",
+    "read": "secondary",
+    "url": ""
+   },
+   "state": "checked",
+   "how": "Only what goes out through the wires, up to 5 MHz. Nothing is known above that or through the air.",
+   "to_do": "The layout's inductances in the deck.",
+   "checks": [
+    {
+     "room": "noise",
+     "what": "noise over the limit for homes"
+    }
+   ]
+  },
+  {
+   "part": "safe",
+   "id": "C5",
+   "title": "Nothing live to touch",
+   "asks": "No part that a person can touch is live, also after one fault inside.",
+   "source": {
+    "standard": "PLUGS class draft",
+    "clause": "C5",
+    "read": "proposal",
+    "url": ""
+   },
+   "state": "open",
+   "how": "The box is metal, and the plug has no earth pin. One broken wire inside could put mains on the box.",
+   "to_do": "An earth pin and a bond, or double insulation throughout. Then the noise room again."
+  },
+  {
+   "part": "safe",
+   "id": "C1",
+   "title": "Says what it is",
+   "asks": "Ratings and each protective limit are declared, with the standard behind each.",
+   "source": {
+    "standard": "PLUGS class draft",
+    "clause": "C1",
+    "read": "proposal",
+    "url": ""
+   },
+   "state": "open",
+   "how": "The device file has the figures and their sources. No label or data sheet is made from them.",
+   "to_do": "Make the declaration from the device file, so that it can't go out of step."
+  },
+  {
+   "part": "safe",
+   "id": "C3",
+   "title": "Open to check",
+   "asks": "The design evidence and the results are public, the misses too.",
+   "source": {
+    "standard": "PLUGS class draft",
+    "clause": "C3",
+    "read": "proposal",
+    "url": ""
+   },
+   "state": "designed",
+   "how": "The design, each room, each verdict and what the twin missed are kept in this repository.",
+   "to_do": ""
+  },
+  {
+   "part": "secure",
+   "id": "C4",
+   "title": "Firmware known by its hash",
+   "asks": "Whoever has the sources can build the same program and compare its hash.",
+   "source": {
+    "standard": "PLUGS class draft",
+    "clause": "C4",
+    "read": "proposal",
+    "url": ""
+   },
+   "state": "designed",
+   "how": "SHA-256 {release.sha256:12}…, {release.bytes} bytes, by {release.compiler}. `firmware/release.py` builds it twice and compares it with the record. The device itself can't tell its hash yet.",
+   "to_do": "Let the lamp blink the version and the hash, so that a phone can read it."
+  },
+  {
+   "part": "secure",
+   "id": "C4",
+   "title": "Notices damage to its program",
+   "asks": "If the program changes, the drivers go off.",
+   "source": {
+    "standard": "ETSI EN 303 645 V3.1.3",
+    "clause": "5.7-2, recommended",
+    "read": "own text",
+    "url": "https://www.etsi.org/deliver/etsi_en/303600_303699/303645/03.01.03_60/en_303645v030103p.pdf"
+   },
+   "state": "checked",
+   "how": "It finds accidents and not an attacker: the sum has no key, and anyone can work out a new one.",
+   "to_do": "SHA-256 at the start, and a blink code of its own.",
+   "checks": [
+    {
+     "room": "firmware",
+     "what": "a bit of the flash flips: time until the drivers are off"
+    }
+   ]
+  },
+  {
+   "part": "secure",
+   "id": "C4",
+   "title": "Starts only its own program",
+   "asks": "The chip checks the program before it runs it.",
+   "source": {
+    "standard": "ETSI EN 303 645 V3.1.3",
+    "clause": "5.7-1, recommended",
+    "read": "own text",
+    "url": "https://www.etsi.org/deliver/etsi_en/303600_303699/303645/03.01.03_60/en_303645v030103p.pdf"
+   },
+   "state": "open",
+   "how": "Reset goes straight into the program. EN 303 645 covers things on a network, and this one has no link, so here it is a yardstick.",
+   "to_do": "Write protection, a fixed boot entry and read-out protection, set in the factory."
+  },
+  {
+   "part": "secure",
+   "id": "C2",
+   "title": "Factory port is shut",
+   "asks": "The debug port is off, or asks who is there.",
+   "source": {
+    "standard": "ETSI EN 303 645 V3.1.3",
+    "clause": "5.6-4A",
+    "read": "own text",
+    "url": "https://www.etsi.org/deliver/etsi_en/303600_303699/303645/03.01.03_60/en_303645v030103p.pdf"
+   },
+   "state": "open",
+   "how": "J3 brings out the chip's debug wires, and nothing sets the read-out protection. Whoever opens the box can load any program. EN 303 645 covers things on a network, and this one has no link, so here it is a yardstick.",
+   "to_do": "Set the protection in the factory, and let the program refuse to start without it. The highest level can't be undone, and then nobody can read the program to check its hash."
+  },
+  {
+   "part": "secure",
+   "id": "C2",
+   "title": "Factory port is out of reach",
+   "asks": "No port that the owner doesn't need can be reached without opening the case.",
+   "source": {
+    "standard": "NIST IR 8425",
+    "clause": "2.2.1, interface access",
+    "read": "own text",
+    "url": "https://nvlpubs.nist.gov/nistpubs/ir/2022/NIST.IR.8425.pdf"
+   },
+   "state": "open",
+   "how": "J3 is a header on the board, at mains voltage. There is no drawing of the box that shows it covered.",
+   "to_do": "Bare pads under the lid in place of the header."
+  },
+  {
+   "part": "secure",
+   "id": "C2",
+   "title": "Safety apart from the rest",
+   "asks": "The limits sit in a layer that no app, cloud or other task can change.",
+   "source": {
+    "standard": "PLUGS class draft",
+    "clause": "C2",
+    "read": "proposal",
+    "url": ""
+   },
+   "state": "open",
+   "how": "There is no app to keep out. But the lamp's task could write over the limits, for the chip's memory protection is off.",
+   "to_do": "Turn it on, with the settings read-only after the start."
+  },
+  {
+   "part": "secure",
+   "id": "C10",
+   "title": "Mended by swapping, and says so",
+   "asks": "A device with no update has a published reason, a support period and a way to replace it.",
+   "source": {
+    "standard": "ETSI EN 303 645 V3.1.3",
+    "clause": "5.3-14 and 5.3-15B, recommended",
+    "read": "own text",
+    "url": "https://www.etsi.org/deliver/etsi_en/303600_303699/303645/03.01.03_60/en_303645v030103p.pdf"
+   },
+   "state": "open",
+   "how": "It has no update, on purpose: no link means no way in, and in Quebec an update ends the certificate. Nobody has published that or a period.",
+   "to_do": "The maker publishes the reason, a date and a free swap for a flaw in the firmware."
+  },
+  {
+   "part": "secure",
+   "id": "C10",
+   "title": "Support period",
+   "asks": "The maker says until when it mends security faults.",
+   "source": {
+    "standard": "ETSI EN 303 645 V3.1.3",
+    "clause": "5.3-13",
+    "read": "own text",
+    "url": "https://www.etsi.org/deliver/etsi_en/303600_303699/303645/03.01.03_60/en_303645v030103p.pdf"
+   },
+   "state": "open",
+   "how": "There is no maker and no date.",
+   "to_do": "A date on the label and in the record."
+  },
+  {
+   "part": "secure",
+   "id": "C1 C4",
+   "title": "Tells which one it is",
+   "asks": "Model, serial number and firmware version can be read.",
+   "source": {
+    "standard": "ETSI EN 303 645 V3.1.3",
+    "clause": "5.3-16",
+    "read": "own text",
+    "url": "https://www.etsi.org/deliver/etsi_en/303600_303699/303645/03.01.03_60/en_303645v030103p.pdf"
+   },
+   "state": "open",
+   "how": "No label, and the program has no version but its hash.",
+   "to_do": "A label, with the first 16 digits of the hash."
+  },
+  {
+   "part": "secure",
+   "id": "C14",
+   "title": "A place to report a weakness",
+   "asks": "A page says how to report one, and how fast an answer comes.",
+   "source": {
+    "standard": "ETSI EN 303 645 V3.1.3",
+    "clause": "5.2-1",
+    "read": "own text",
+    "url": "https://www.etsi.org/deliver/etsi_en/303600_303699/303645/03.01.03_60/en_303645v030103p.pdf"
+   },
+   "state": "open",
+   "how": "There is none.",
+   "to_do": "One page, and its address on the label."
+  },
+  {
+   "part": "secure",
+   "id": "C3",
+   "title": "List of the software in it",
+   "asks": "Each piece of software is named in a file.",
+   "source": {
+    "standard": "Regulation (EU) 2024/2847",
+    "clause": "Annex I, part II (1)",
+    "read": "own text",
+    "url": "https://eur-lex.europa.eu/eli/reg/2024/2847/oj/eng"
+   },
+   "state": "designed",
+   "how": "The release record names all three: our control code, our kernel and Rust's core library. EU law asks this of products with a data link, so here it is a yardstick.",
+   "to_do": "A standard format, such as SPDX."
+  },
+  {
+   "part": "secure",
+   "id": "H18",
+   "title": "An update ends the certificate",
+   "asks": "No unit runs a grid program that has no certificate.",
+   "source": {
+    "standard": "Hydro-Québec E.12-07",
+    "clause": "6.2",
+    "read": "own text",
+    "url": "https://pannes.hydroquebec.com/data/transenergie/pdf/E_12-07_10juil2025.pdf"
+   },
+   "state": "designed",
+   "how": "No link and no update, so the program stays what it was. There is no certificate yet either.",
+   "to_do": "If a link comes, put it on a second chip."
+  },
+  {
+   "part": "secure",
+   "id": "H8",
+   "title": "Settings for each province, locked",
+   "asks": "One model carries a profile for each province, and nobody can change it after the first start.",
+   "source": {
+    "standard": "Hydro-Québec E.12-07",
+    "clause": "7.5",
+    "read": "own text",
+    "url": "https://pannes.hydroquebec.com/data/transenergie/pdf/E_12-07_10juil2025.pdf"
+   },
+   "state": "open",
+   "how": "The lock is there, for the settings are built in. Only BC Hydro's profile is.",
+   "to_do": "One program for each province from the same device file, each with its own hash."
+  },
+  {
+   "part": "secure",
+   "id": "C2",
+   "title": "No shared password",
+   "asks": "No password or key is the same in each unit.",
+   "source": {
+    "standard": "ETSI EN 303 645 V3.1.3",
+    "clause": "5.1-1 and 5.4-3",
+    "read": "own text",
+    "url": "https://www.etsi.org/deliver/etsi_en/303600_303699/303645/03.01.03_60/en_303645v030103p.pdf"
+   },
+   "state": "not asked",
+   "how": "There is no password, key or account, so there is nothing to lose. That isn't a point earned.",
+   "to_do": ""
+  },
+  {
+   "part": "secure",
+   "id": "C7",
+   "title": "Links are encrypted",
+   "asks": "What goes over a link is protected, and what comes in is checked.",
+   "source": {
+    "standard": "ETSI EN 303 645 V3.1.3",
+    "clause": "5.5-1 and 5.13-1A",
+    "read": "own text",
+    "url": "https://www.etsi.org/deliver/etsi_en/303600_303699/303645/03.01.03_60/en_303645v030103p.pdf"
+   },
+   "state": "not asked",
+   "how": "There is no link.",
+   "to_do": "With one: the chip that talks may only ask for less power."
+  },
+  {
+   "part": "secure",
+   "id": "",
+   "title": "Cyber security of grid inverters",
+   "asks": "Access control, users and cryptography are tested.",
+   "source": {
+    "standard": "UL 2941 and IEEE 1547.3",
+    "clause": "",
+    "read": "not read",
+    "url": "https://www.ul.com/news/ul-solutions-and-nrel-announce-distributed-energy-and-inverter-based-resources-cybersecurity"
+   },
+   "state": "not asked",
+   "how": "UL 2941 is optional beside UL 1741, and IEEE 1547.3 is a guide. We could read neither.",
+   "to_do": "Read UL 2941 before a link is chosen."
+  },
+  {
+   "part": "connected",
+   "id": "H19",
+   "title": "Speaks the utility's language",
+   "asks": "IEEE 2030.5 in the CSIP profile, for each inverter.",
+   "source": {
+    "standard": "Hydro-Québec E.12-07",
+    "clause": "6.1",
+    "read": "own text",
+    "url": "https://pannes.hydroquebec.com/data/transenergie/pdf/E_12-07_10juil2025.pdf"
+   },
+   "state": "open",
+   "how": "No port, radio or network. The text names no lower limit of size and doesn't mention plug-in units.",
+   "to_do": "Ask Hydro-Québec in writing whether a 250 W plug-in unit falls under it. Until then, don't say \"for Quebec\"."
+  },
+  {
+   "part": "connected",
+   "id": "H19",
+   "title": "The utility's link is a wire",
+   "asks": "Inside the building the link is wired.",
+   "source": {
+    "standard": "Hydro-Québec E.12-07",
+    "clause": "8",
+    "read": "own text",
+    "url": "https://pannes.hydroquebec.com/data/transenergie/pdf/E_12-07_10juil2025.pdf"
+   },
+   "state": "open",
+   "how": "There is no port. A Wi-Fi module wouldn't do.",
+   "to_do": "An isolated port to a gateway, if the answer is yes."
+  },
+  {
+   "part": "connected",
+   "id": "H2 C7",
+   "title": "Obeys a command, slowly",
+   "asks": "Who ever sends it, a command moves the power no faster than the declared ramp.",
+   "source": {
+    "standard": "PLUGS class draft",
+    "clause": "H2 and C7",
+    "read": "proposal",
+    "url": ""
+   },
+   "state": "open",
+   "how": "It takes no command. The ramp after a start is there, and could serve.",
+   "to_do": "Build it with the link."
+  },
+  {
+   "part": "connected",
+   "id": "H10",
+   "title": "Clean return after an outage",
+   "asks": "After a cut it comes back by itself, in order, and not all units at once.",
+   "source": {
+    "standard": "ETSI EN 303 645 V3.1.3",
+    "clause": "5.9-3, recommended",
+    "read": "own text",
+    "url": "https://www.etsi.org/deliver/etsi_en/303600_303699/303645/03.01.03_60/en_303645v030103p.pdf"
+   },
+   "state": "checked",
+   "how": "Each unit waits and then ramps. All the units of a street still start at the same moment.",
+   "to_do": "A short random wait on top.",
+   "checks": [
+    {
+     "room": "sun",
+     "what": "greatest rise of the power in one second"
+    },
+    {
+     "room": "relay",
+     "what": "sound inverters that start after the wait"
+    }
+   ]
+  },
+  {
+   "part": "connected",
+   "id": "M2",
+   "title": "Says what it does",
+   "asks": "The owner can see whether it runs, and what it makes.",
+   "source": {
+    "standard": "PLUGS class draft",
+    "clause": "open gap 11",
+    "read": "proposal",
+    "url": ""
+   },
+   "state": "open",
+   "how": "One lamp that blinks. There is no meter, and no figure for what it draws at night.",
+   "to_do": "A meter chip, or a way to read the figures that the control already has."
+  },
+  {
+   "part": "connected",
+   "id": "C9",
+   "title": "Works with no internet and no account",
+   "asks": "Its job and its safety need neither.",
+   "source": {
+    "standard": "ETSI EN 303 645 V3.1.3",
+    "clause": "5.9-2, recommended",
+    "read": "own text",
+    "url": "https://www.etsi.org/deliver/etsi_en/303600_303699/303645/03.01.03_60/en_303645v030103p.pdf"
+   },
+   "state": "not asked",
+   "how": "It has nothing to lose, for it has no link. That isn't a point earned.",
+   "to_do": ""
+  },
+  {
+   "part": "connected",
+   "id": "C11",
+   "title": "Erase my data",
+   "asks": "The owner can erase what it knows of them.",
+   "source": {
+    "standard": "ETSI EN 303 645 V3.1.3",
+    "clause": "5.11-1",
+    "read": "own text",
+    "url": "https://www.etsi.org/deliver/etsi_en/303600_303699/303645/03.01.03_60/en_303645v030103p.pdf"
+   },
+   "state": "not asked",
+   "how": "It stores nothing.",
+   "to_do": ""
+  },
+  {
+   "part": "connected",
+   "id": "C12",
+   "title": "Radio approved in Canada",
+   "asks": "RSS-Gen and RSS-102.",
+   "source": {
+    "standard": "RSS-Gen",
+    "clause": "4.5",
+    "read": "secondary",
+    "url": ""
+   },
+   "state": "not asked",
+   "how": "It has no radio.",
+   "to_do": ""
+  },
+  {
+   "part": "connected",
+   "id": "",
+   "title": "Matter",
+   "asks": "A solar device says its power and its energy in Matter's words.",
+   "source": {
+    "standard": "Matter 1.5",
+    "clause": "device type 0x0017",
+    "read": "secondary",
+    "url": "https://raw.githubusercontent.com/project-chip/connectedhomeip/master/data_model/1.5/device_types/SolarPower.xml"
+   },
+   "state": "not asked",
+   "how": "Nothing that we read asks for Matter in this class, and it wouldn't serve the utility. It needs a radio, which brings an approval and a way in.",
+   "to_do": "Perhaps an add-on for the owner."
+  },
+  {
+   "part": "circular",
+   "id": "M12",
+   "title": "Most of it goes somewhere",
+   "asks": "The share of the mass that goes to reuse or to a named stream.",
+   "source": {
+    "standard": "PLUGS class draft",
+    "clause": "M12",
+    "read": "proposal",
+    "url": ""
+   },
+   "state": "designed",
+   "how": "{materials.stream.share%} of {materials.mass} g. {materials.before} A place to go isn't the same as recovered: from the board, a smelter gets the copper, silver, gold and tin, and burns the rest.",
+   "to_do": "A least share in the class, for it has none. And a trial: one person, one box, and a clock."
+  },
+  {
+   "part": "circular",
+   "id": "M12",
+   "title": "The parts that wear can be reached",
+   "asks": "The parts that fail first are named, and the steps to each are counted.",
+   "source": {
+    "standard": "EN 45554:2020",
+    "clause": "4.2 and 6.2",
+    "read": "secondary",
+    "url": "https://cdn.standards.iteh.ai/samples/65685/bcc0c40cb38c4c32aa56efb3d0176819/SIST-EN-45554-2020.pdf"
+   },
+   "state": "open",
+   "how": "Nothing fills the box now, so each part can be reached with the lid off. But they're all soldered, and no list names the ones that wear: the four large capacitors, the relays, the fuse and the varistors.",
+   "to_do": "The list, with the steps to each."
+  },
+  {
+   "part": "circular",
+   "id": "M12",
+   "title": "It can be closed again",
+   "asks": "Fasteners come undone and can be used again.",
+   "source": {
+    "standard": "EN 45554:2020",
+    "clause": "A.4.3, as two others quote it",
+    "read": "secondary",
+    "url": "https://www.energimyndigheten.se/globalassets/energieffektivisering_/jag-ar-saljare-eller-tillverkare/ekodesign-energimarkning-och-ce-markning/jrc114337_report_repair_scoring_2019.pdf"
+   },
+   "state": "open",
+   "how": "The box has no drawing, so it has no fasteners yet.",
+   "to_do": "Screws and a gasket, in a drawing of the box."
+  },
+  {
+   "part": "circular",
+   "id": "M12",
+   "title": "Common tools, common skill",
+   "asks": "A workshop can mend it with ordinary tools.",
+   "source": {
+    "standard": "EN 45554:2020",
+    "clause": "A.4.4 to A.4.6, as two others quote it",
+    "read": "secondary",
+    "url": "https://www.energimyndigheten.se/globalassets/energieffektivisering_/jag-ar-saljare-eller-tillverkare/ekodesign-energimarkning-och-ce-markning/jrc114337_report_repair_scoring_2019.pdf"
+   },
+   "state": "designed",
+   "how": "Soft pads and solder, and nothing that a common bench can't undo. The box has no drawing yet, so this is what we mean and not what we can show.",
+   "to_do": "A repair guide of one page. It has to warn that the capacitors and J3 are at mains voltage."
+  },
+  {
+   "part": "circular",
+   "id": "M12",
+   "title": "Says what is wrong with it",
+   "asks": "A fault shows as a code, and the table is public.",
+   "source": {
+    "standard": "EN 45554:2020",
+    "clause": "A.4.7, as two others quote it",
+    "read": "secondary",
+    "url": "https://www.energimyndigheten.se/globalassets/energieffektivisering_/jag-ar-saljare-eller-tillverkare/ekodesign-energimarkning-och-ce-markning/jrc114337_report_repair_scoring_2019.pdf"
+   },
+   "state": "designed",
+   "how": "The lamp blinks 1 to 4 for a fault of the relays. Heat and a damaged program look the same.",
+   "to_do": "A number for each, and a window for the lamp."
+  },
+  {
+   "part": "circular",
+   "id": "M12",
+   "title": "Parts and a guide",
+   "asks": "Parts, repair and what one has to know are to be had for a reasonable time.",
+   "source": {
+    "standard": "Quebec, Act 2023 c. 21",
+    "clause": "s. 39",
+    "read": "own text",
+    "url": "https://www.publicationsduquebec.gouv.qc.ca/fileadmin/Fichiers_client/lois_et_reglements/LoisAnnuelles/en/2023/2023C21A.PDF"
+   },
+   "state": "open",
+   "how": "There is no guide and no list of spare parts. Whether an inverter counts isn't settled.",
+   "to_do": "Say before the sale what can be had. At first that is the whole unit."
+  },
+  {
+   "part": "circular",
+   "id": "M12",
+   "title": "Nothing that stops repair",
+   "asks": "The maker uses nothing that makes repair harder.",
+   "source": {
+    "standard": "Quebec, Act 2023 c. 21",
+    "clause": "s. 227.0.3, with a draft rule that excuses grave danger",
+    "read": "own text",
+    "url": "https://www.publicationsduquebec.gouv.qc.ca/fileadmin/Fichiers_client/lois_et_reglements/LoisAnnuelles/en/2023/2023C21A.PDF"
+   },
+   "state": "designed",
+   "how": "The silicone is gone, which was the worst of it. Read-out protection on the chip, if we set it, would be a new one.",
+   "to_do": "Write down why. A lawyer looks at it before a sale in Quebec."
+  },
+  {
+   "part": "circular",
+   "id": "M12",
+   "title": "The board comes out",
+   "asks": "A circuit board of more than 10 cm² can be taken out at the end.",
+   "source": {
+    "standard": "Directive 2012/19/EU",
+    "clause": "Annex VII, 1",
+    "read": "own text",
+    "url": "https://www.legislation.gov.uk/eudr/2012/19/pdfs/eudr_20120019_2018-07-04_en.pdf"
+   },
+   "state": "designed",
+   "how": "It is {materials.measured.board_cm2} cm² and lies on soft pads. Until 20 December it was set in silicone.",
+   "to_do": "The drawing of the box."
+  },
+  {
+   "part": "circular",
+   "id": "M12",
+   "title": "The large capacitors come out",
+   "asks": "Electrolytic capacitors of more than 25 mm can be taken out.",
+   "source": {
+    "standard": "Directive 2012/19/EU",
+    "clause": "Annex VII, 1",
+    "read": "own text",
+    "url": "https://www.legislation.gov.uk/eudr/2012/19/pdfs/eudr_20120019_2018-07-04_en.pdf"
+   },
+   "state": "designed",
+   "how": "C1 to C4 are 18 mm wide and 40 mm high, with nothing round them. They have to be unsoldered.",
+   "to_do": "Ask their maker what the electrolyte is."
+  },
+  {
+   "part": "circular",
+   "id": "C1",
+   "title": "Shows what it is made of",
+   "asks": "The materials are listed, with the critical ones named.",
+   "source": {
+    "standard": "EN 45558:2019",
+    "clause": "whole",
+    "read": "not read",
+    "url": "https://knowledge.bsigroup.com/products/general-method-to-declare-the-use-of-critical-raw-materials-in-energy-related-products"
+   },
+   "state": "designed",
+   "how": "`materials/` lists {materials.count} elements and stuffs, with the source of each gram. {materials.sure.?%} of the mass is a guess.",
+   "to_do": "Weigh one of each part, beginning with the heaviest."
+  },
+  {
+   "part": "circular",
+   "id": "C1",
+   "title": "Each maker says what is in its part",
+   "asks": "A declaration for each part, in a common format.",
+   "source": {
+    "standard": "IEC 62474 and IPC-1752",
+    "clause": "whole",
+    "read": "not read",
+    "url": "https://www.electronics.org/materials-declaration-data-exchange-standards-homepage"
+   },
+   "state": "open",
+   "how": "One of 38 kinds of part has a full declaration that we could open, the 600 V switch. Others ask for a sign-in or give none.",
+   "to_do": "Choose parts that have one, and make it count in the Bench."
+  },
+  {
+   "part": "circular",
+   "id": "C1",
+   "title": "No banned substances",
+   "asks": "No more than 0.1 % of lead and its like in any one material.",
+   "source": {
+    "standard": "Directive 2011/65/EU",
+    "clause": "Art. 4 and Annex II",
+    "read": "own text",
+    "url": "https://eur-lex.europa.eu/eli/dir/2011/65/oj/eng"
+   },
+   "state": "open",
+   "how": "The solder is free of lead. Some parts have lead inside, as the exemptions allow, and no file says so for each.",
+   "to_do": "A field for each part."
+  },
+  {
+   "part": "circular",
+   "id": "M12",
+   "title": "Somebody takes it back",
+   "asks": "There is a named way for the whole unit at its end.",
+   "source": {
+    "standard": "Alberta Regulation 94/2004",
+    "clause": "1(d) and 2",
+    "read": "own text",
+    "url": "https://kings-printer.alberta.ca/documents/Regs/2004_094.pdf"
+   },
+   "state": "open",
+   "how": "Alberta names electronics and solar panels, and not inverters. No province that we read names them.",
+   "to_do": "Ask Alberta's recycling authority. Until then the maker takes it back."
+  },
+  {
+   "part": "circular",
+   "id": "",
+   "title": "Goes on if the maker closes",
+   "asks": "It works, can be mended and can be checked when its maker is gone.",
+   "source": {
+    "standard": "PLUGS Specification",
+    "clause": "the fourth part",
+    "read": "proposal",
+    "url": ""
+   },
+   "state": "designed",
+   "how": "It needs no account or server, and its design and program are open. Nobody else holds a copy of the record yet.",
+   "to_do": "A copy with somebody other than the maker, and a code on the label that leads to it."
+  },
+  {
+   "part": "circular",
+   "id": "",
+   "title": "Recycled content",
+   "asks": "The recycled share of its mass, worked out by a known method.",
+   "source": {
+    "standard": "EN 45557:2020",
+    "clause": "whole",
+    "read": "not read",
+    "url": "https://knowledge.bsigroup.com/products/general-method-for-assessing-the-proportion-of-recycled-material-content-in-energy-related-products"
+   },
+   "state": "open",
+   "how": "No figure. The box is the one part whose metal we choose.",
+   "to_do": "Ask for recycled 6063 with a stated share."
+  },
+  {
+   "part": "circular",
+   "id": "",
+   "title": "Plastic parts are marked",
+   "asks": "Each plastic part says which plastic it is.",
+   "source": {
+    "standard": "ISO 11469:2016",
+    "clause": "scope page",
+    "read": "secondary",
+    "url": "https://www.iso.org/standard/63434.html"
+   },
+   "state": "not asked",
+   "how": "It has no plastic part of its own.",
+   "to_do": ""
+  }
+ ]
+}

@@ -51,6 +51,7 @@ const spot = async (page, t, name) => {
 const first = await open("");
 const model = await first.page.evaluate(() => ({
   placed: viewer.M.parts.filter(p => p.place).map(p => [p.ref, p.land, p.sym]), parts: viewer.M.parts.map(p => p.ref),
+  pages: document.getElementById("score-pages") ? [...document.getElementById("score-pages").children].map(b => "scores-" + b.dataset.page) : [],
   nets: viewer.M.nets.map(n => n.name), hot: viewer.M.findings.flatMap(f => f.on).filter(o => o.startsWith("part:")).map(o => o.slice(5)), board: !!viewer.M.board,
 }));
 await first.close();
@@ -59,8 +60,8 @@ const part = pick("D1", refs.length ? refs : model.parts), other = pick("Q1", re
 const small = (model.placed.find(p => p[1] === "0603" && p[2] === "resistor") || model.placed[0] || [])[0];
 
 // Every view, with nothing chosen, with a part and with a net, in both themes and at both sizes.
-for (const wide of [false, true]) for (const theme of ["light", "dark"]) for (const view of ["board", "schematic", "rooms", "3d"]) {
-  for (const more of view === "rooms" ? [""] : ["", `-part-${part}`, `-net-${net}`]) {
+for (const wide of [false, true]) for (const theme of ["light", "dark"]) for (const view of ["board", "schematic", "rooms", ...model.pages, "3d"]) {
+  for (const more of view === "rooms" || view.startsWith("scores") ? [""] : ["", `-part-${part}`, `-net-${net}`]) {
     const p = await open(view + more, { wide, theme });
     if (more && (view === "schematic" || refs.includes(part))) hold(await seen(p.page, ...(more.includes("part") ? ["part", part] : view === "3d" ? ["part", part] : ["net", net])) || view === "3d", `${p.name}: what is chosen is not in sight`);
     if (more) hold(await chosen(p.page) === (more.includes("part") ? "part:" + part : "net:" + net), `${p.name}: the address doesn't choose what it names`);
@@ -70,8 +71,9 @@ for (const wide of [false, true]) for (const theme of ["light", "dark"]) for (co
 }
 
 // Buttons are large enough for a thumb.
-for (const view of ["board", "schematic", "rooms", "3d", `board-part-${part}`, `schematic-net-${net}`]) {
+for (const view of ["board", "schematic", "rooms", ...model.pages, "3d", `board-part-${part}`, `schematic-net-${net}`]) {
   const p = await open(view);
+  if (view.startsWith("scores")) { await p.page.evaluate(() => document.querySelectorAll("#score-page details").forEach(d => { d.open = true; })); await p.picture("open"); }
   const low = await p.page.evaluate(() => [...document.querySelectorAll("button, summary, input, a.tag")].filter(b => b.offsetParent && !b.closest(".unseen")).map(b => {
     const r = b.getBoundingClientRect(), a = getComputedStyle(b, "::after"), grow = a.position === "absolute" && a.content !== "none" ? 12 : 0;
     return [b.textContent.trim().slice(0, 20) || b.id || b.className, Math.round(r.width), Math.round(r.height + grow)];

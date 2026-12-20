@@ -328,6 +328,10 @@ def main():
     elif made["board"]:
         skip("each track ends on a pad of its own net", f"the device file has changed {len(made['changed'])} parts since the board was drawn")
     check("every figure is in the results", figures(made, device_path, results), f"{len(made['findings'])} figures of {len(made['rooms'])} rooms")
+    for name, key, gone in (("scorecard.json", "scores", set()), ("materials.json", "materials", {"rows"})):
+        if (results / name).exists():
+            kept = {k: v for k, v in json.loads((results / name).read_text(encoding="utf-8")).items() if k not in gone}
+            check(f"{key} on the page are those of the run", [k for k in kept if made[key].get(k) != kept[k]], name)
     check("no figure names a part or net that isn't there", [f"{f['what']}: {o}" for f in made["findings"] for o in f["on"]
           if o != "device" and o.split(":", 1)[1] not in ({p["ref"] for p in made["parts"]} if o.startswith("part:") else {n["name"] for n in made["nets"]})])
     outside = re.sub(r'<script type="application/json".*?</script>', "", page, flags=re.S)

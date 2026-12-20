@@ -2,11 +2,11 @@
 
     python3 bench/test.py
 """
-import copy, json, pathlib, sys
+import copy, json, math, pathlib, subprocess, sys, tempfile
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE / 'faults')]
-import complete, family, faults, rooms, score, small
+import complete, family, faults, rooms, score, scorecard, small
 from deck import Circuit, si
 
 REFERENCE = json.loads((HERE / 'reference.json').read_text())
@@ -110,7 +110,40 @@ def a_part_on_the_controls_ground_is_in_the_deck():
     assert [row for row in decks[0] if 'c39' in row.lower()] == [row for row in decks[1] if 'c39' in row.lower()] != []
 
 
+def the_scorecard_adds_up():
+    """What each figure of merit adds has to multiply to the score that the run gave."""
+    base = json.loads((HERE.parent / 'results/bench/reference.json').read_text())['figures']
+    for path in (HERE.parent / 'results/bench').glob('*.json'):
+        card = scorecard.design(path, base)
+        whole = math.prod(m['adds'] for m in card['merits'])
+        assert abs(whole - card['index']) < 0.001, (path.name, whole, card['index'])
+        assert card['ranked'] == (card['score'] > 0) and card['ranked'] == (all(g['verdict'] == 'pass' for g in card['gates']) and not any(m['must'] for m in card['missing'])), path.name
+
+
+def a_requirement_names_a_figure_that_is_there():
+    """A requirement that points at nothing would look like one that holds."""
+    found = json.loads((HERE.parent / 'results/micro-inverter/findings.json').read_text())['rooms']
+    for check in ({'room': 'nowhere'}, {'room': 'trip', 'what': 'a figure that was renamed'}):
+        try:
+            scorecard.look_up(check, found)
+        except SystemExit:
+            continue
+        raise AssertionError(f'{check} was found')
+    worse = copy.deepcopy(found)
+    next(f for r in worse if r['room'] == 'trip' for f in r['findings'] if f['what'] == 'longest island')['holds'] = False
+    assert scorecard.look_up({'room': 'trip', 'what': 'longest island'}, worse)['holds'] is False
+
+
+def the_scorecard_is_of_this_run():
+    results = HERE.parent / 'results/micro-inverter'
+    kept = json.loads((results / 'scorecard.json').read_text())
+    with tempfile.TemporaryDirectory() as folder:
+        out = pathlib.Path(folder) / 'card.json'
+        subprocess.run([sys.executable, str(HERE / 'scorecard.py'), str(results), '--out', str(out)], check=True, capture_output=True)
+        assert json.loads(out.read_text()) == kept, 'results/micro-inverter/scorecard.json is older than what it is made from'
+
+
 if __name__ == '__main__':
-    for test in (units, the_reference_is_whole, last_night_lacks_its_relays, names_dont_matter, a_fuse_in_each_line, the_control_board_holds, a_planted_number_keeps_its_source, two_switches_may_share_a_place, noise_has_a_margin, the_faults_that_got_through_once, a_part_on_the_controls_ground_is_in_the_deck):
+    for test in (units, the_reference_is_whole, last_night_lacks_its_relays, names_dont_matter, a_fuse_in_each_line, the_control_board_holds, a_planted_number_keeps_its_source, two_switches_may_share_a_place, noise_has_a_margin, the_faults_that_got_through_once, a_part_on_the_controls_ground_is_in_the_deck, the_scorecard_adds_up, a_requirement_names_a_figure_that_is_there, the_scorecard_is_of_this_run):
         test()
         print('ok  ', test.__name__.replace('_', ' '))

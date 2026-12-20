@@ -23,7 +23,7 @@ sys.dont_write_bytecode = True
 
 import model  # noqa: E402
 
-OWN = ["build.py", "model.py", "sheet.py", "symbols.py", "page.html", "style.css", "app.js", "solid.js", "font.woff2"]
+OWN = ["build.py", "model.py", "sheet.py", "symbols.py", "page.html", "style.css", "app.js", "solid.js", "scores.js", "font.woff2"]
 
 
 class Inputs:
@@ -82,6 +82,7 @@ def make(device, results, sheets=None, commit=None):
         "style": read("style.css").replace("{{font}}", font),
         "data": data.replace("<", "\\u003c").replace("\u2028", "\\u2028").replace("\u2029", "\\u2029"),
         "solid": read("solid.js"),
+        "scores": read("scores.js"),
         "app": read("app.js"),
         "blocks": "".join(f"<li><b>{escape(b['name'])}</b> {escape(' '.join(b['says']))}</li>" for b in made["sheet"]["blocks"]),
     }

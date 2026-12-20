@@ -22,6 +22,20 @@ It needs Docker with KiCad's image (ngspice runs in it, with no network), numpy,
 
 `progress` says how much of the list a failed design does meet. It is a diagnostic and not a score.
 
+## The scorecard
+
+```
+python3 bench/scorecard.py results/micro-inverter        writes results/micro-inverter/scorecard.json, and the viewer shows it
+```
+
+It scores nothing itself. It puts three things side by side, each with the run that it's from:
+
+1. **Each design**: its gates, what is missing, and what each figure of merit adds. For the first on the list: 1.024 for loss, 1.000 for margin, 1.179 for heat, 1.010 for price and 1.005 for mass, which multiply to 1.22.
+2. **The twin itself**: how many planted faults it let through, and which room caught each. This qualifies every pass. Of the newest 28 faults it let 5 through, so the true share can be anywhere from 8 to 36 % (95 %, Wilson). It also refused 4 of 15 sound changes.
+3. **Each requirement** of the class, from [`requirements/`](../requirements/README.md), for Safe, Secure, Connected and Circular.
+
+The weights are a placeholder. Over 20,000 other sets of weights, drawn at random, Claude Opus 5.5's third answer comes first in each one. It has the better figure than the reference on four of five, and the fifth is the same within 0.3 %.
+
 | Room | What it asks | How |
 |---|---|---|
 | stage | does the transformer empty in each period? | by hand formulas |
@@ -66,6 +80,8 @@ No first answer passed. Read the order of the models with care: each has one run
 - A bleeder with one resistor open isn't asked for in the brief. One design that passes every gate leaves 188 V on the blades then, and the reference 8 V.
 - There is no model of avalanche. A voltage past a rating means "past its rating", and not "destroyed".
 - The designs of 20 December 2026 were made from a brief that didn't say that a relay also has to close at the mains' peak. One model's second design failed on that alone. The brief says it now.
+- The box and its blocks are given too. The heat estimate was set on a box that silicone filled, and since 20 December 2026 the inverter's own box is one that opens and runs cooler. Every hand-in was judged the same way.
+- No design has a score for Secure, Connected or Circular, for those lie in the box, the control board and the program, which are given.
 - Nothing here was measured. `faults/` says how much the rooms catch of what another model planted.
 
 ## Files
@@ -79,6 +95,7 @@ No first answer passed. Read the order of the models with care: each has one run
 | `deck.py`, `solve.py`, `judge.py`, `rooms.py` | the circuit for ngspice, and its verdicts |
 | `score.py`, `ask.py` | one score, and the loop with a model |
 | `last-night.json` | the inverter before its relays, as a hand-in |
+| `scorecard.py` | puts each score beside the run that it's from, the twin's own score and the class's requirements |
 | `keep.py` | keeps a score in [`results/bench`](../results/bench), with the design, each room's verdict and what broke |
 | `test.py` | what went wrong in this harness before, kept from going wrong again |
 | `faults/` | faults that another model wrote, and how many the rooms caught |

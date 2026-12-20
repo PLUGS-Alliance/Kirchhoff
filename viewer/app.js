@@ -751,16 +751,18 @@ function jump(sel) {
 }
 
 // ---- views, and the address ----
-const VIEWS = ["board", "schematic", "rooms", "3d"];
+const VIEWS = ["board", "schematic", "rooms", "scores", "3d"].filter(v => v !== "scores" || M.scores || M.materials);
 const slug = t => t.replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "") || "x";
 let quietHash = "";
 function hash() {
-  const h = state.view + (state.sel ? `-${state.sel.t}-${slug(nameOf(state.sel))}` : "");
+  const h = state.view === "scores" ? "scores-" + scores.now() : state.view + (state.sel ? `-${state.sel.t}-${slug(nameOf(state.sel))}` : "");
   quietHash = "#" + h;
   if (location.hash !== quietHash) try { location.replace("#" + h); } catch { /* a frame may refuse it */ }
 }
 function fromHash(first) {
   if (location.hash === quietHash && !first) return;
+  const s = location.hash.match(/^#scores(?:-(\w+))?$/);
+  if (s && scores) { scores.show(s[1]); view("scores"); return; }
   const m = location.hash.match(/^#(board|schematic|rooms|3d)(?:-(part|net)-(.+))?$/);
   if (!m) { if (first) view("board"); return; }
   view(m[1]);
@@ -770,11 +772,13 @@ function view(name) {
   state.view = name; state.again = null;
   for (const v of VIEWS) $("v-" + v).hidden = v !== name;
   for (const b of document.querySelectorAll(".tabs button")) b.setAttribute("aria-current", b.dataset.view === name);
-  document.querySelector("main").classList.toggle("full", name === "rooms");
+  const full = name === "rooms" || name === "scores";
+  document.querySelector("main").classList.toggle("full", full);
   hover(null);
   if (name === "3d" && !solid) solid = Solid({ M, parts, nets, board, canvas: $("c-3d"), note: $("w-3d"), ink, state, calm, large, choose, hover, litNow: () => litNow, texture, low: () => large.matches || $("sheet").hidden ? 0 : $("sheet").offsetHeight });
   fill();
-  if (name === "rooms") $("sheet").hidden = true;
+  if (full) $("sheet").hidden = true;
+  if (name === "scores") scores.show(scores.now() || scores.pages[0]);
   hash();
   const p = pane();
   if (p && p !== solid) { if (p.canvas.clientWidth && !p.ready) p.resize(); if (state.sel) { if (p.ready && p.wide) p.show(state.sel, true); else p.late = true; } p.paint(); }
@@ -843,7 +847,7 @@ function rooms() {
       rows.length ? el("div", { class: "near" }, el("h3", {}, "Closest to the limit"), el("p", { class: "hint" }, "How much of each limit is used, over all rooms. Tap a row to see it on the board."), list, more) : el("p", {}, "No room has given a figure yet."),
       el("div", { class: "rooms" }, el("h3", {}, "The rooms"), M.rooms.map(r => {
         const mine = rows.find(f => f.room === r.room);
-        return el("article", { class: "room" }, el("header", {}, el("h3", {}, roomName(r.room)), verdict(r.verdict)),
+        return el("article", { class: "room", id: "room-" + slug(r.room) }, el("header", {}, el("h3", {}, roomName(r.room)), verdict(r.verdict)),
           r.asks ? el("p", { class: "ask" }, r.asks) : null, r.says ? el("p", { class: "says" }, r.says.replace(/ us\b/g, " μs")) : null,
           r.odd ? el("p", { class: "again" }, r.odd) : null,
           mine ? figure(mine, true) : el("p", { class: "hint" }, r.verdict === "not run" ? "There is no result for this room yet." : "This room gives no figure beside a limit."),
@@ -929,9 +933,12 @@ if (!board) { $("layers").hidden = true; for (const q of document.querySelectorA
 function theme() { colours(); copper.key = null; repaint(); if (solid) solid.theme(); }
 matchMedia("(prefers-color-scheme:dark)").addEventListener("change", theme);
 new MutationObserver(theme).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
-large.addEventListener("change", () => { fill(); if (state.view === "rooms") $("sheet").hidden = true; });
+large.addEventListener("change", () => { fill(); if (state.view === "rooms" || state.view === "scores") $("sheet").hidden = true; });
 addEventListener("hashchange", () => fromHash(false));
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(repaint);
+const scores = M.scores || M.materials ? Scores({ M, el, icon, num, withUnit, percent, several, roomName, verdict, root: $("score-page"), strip: $("score-pages"), openRoom: name => { view("rooms"); const r = $("room-" + slug(name)); if (r) r.scrollIntoView({ block: "start" }); } }) : null;
+if (scores) $("score-pages").addEventListener("turned", hash); else document.querySelector("[data-view=scores]").remove();
+document.querySelector(".tabs").style.setProperty("--tabs", VIEWS.length);
 colours(); rooms(); fromHash(true);
 // For the test in a browser: where a thing is on the screen now, and what is chosen.
 window.viewer = {

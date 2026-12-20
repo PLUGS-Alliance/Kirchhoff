@@ -8,9 +8,11 @@ crate `control`. Rattle has no backend for this chip yet, so this script leaves 
 turns the rest into Thumb code. Rattle proves the code, and nobody proves this step: the firmware room runs both
 compilers' versions side by side, at every tick.
 
-It needs Rust with its component `rust-src`, and nothing from the network. OUT gets `firmware.bin` and `symbols.json`.
+It needs Rust with its component `rust-src`, and nothing from the network. OUT gets `firmware.bin`, `symbols.json` and
+`release.json`: the image's SHA-256, what it was built from, and each piece of software in it. The same sources and the same
+compiler give the same image, byte for byte. `release.py` checks that.
 """
-import argparse, json, os, pathlib, re, shutil, struct, subprocess, sys
+import argparse, hashlib, json, os, pathlib, re, shutil, struct, subprocess, sys
 
 HERE = pathlib.Path(__file__).resolve().parent
 TARGET = 'thumbv7em-none-eabi'
@@ -149,6 +151,15 @@ def main():
     image += struct.pack('<I', total(image))
     (out / 'firmware.bin').write_bytes(image)
     (out / 'symbols.json').write_text(json.dumps({name: at for name, (at, _) in sorted(names.items())}, indent=1) + '\n')
+    digest = lambda data: hashlib.sha256(data).hexdigest()
+    written = sorted(work.glob('*.rs'))
+    record = {
+        'device': json.loads(pathlib.Path(given.device).read_text())['name'], 'sha256': digest(bytes(image)), 'bytes': len(image),
+        'compiler': f'rustc {version}', 'level': given.level, 'sources': {file.name: digest(file.read_bytes()) for file in written},
+        'software': [{'name': 'control', 'what': 'the proved control code', 'from': 'control/'}, {'name': 'firmware', 'what': 'the start, the kernel and the tasks', 'from': 'firmware/src/'},
+                     {'name': 'core and compiler_builtins', 'what': "Rust's own library", 'from': f'rust-src {version}'}],
+    }
+    (out / 'release.json').write_text(json.dumps(record, indent=1) + '\n')
     print(f'{len(image)} bytes, by rustc {version} at level {given.level}')
 
 

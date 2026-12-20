@@ -49,6 +49,8 @@ pub struct Set {
     board_most: f64,
     /// Blocks on the floor that come close to the board under these parts, with a soft pad between.
     blocks: Vec<String>,
+    /// Parts that the lid comes down to, with the same soft pad between. A box that can be opened needs them.
+    lid_blocks: Vec<String>,
     gap: f64,
     pad: f64,
     around: f64,
@@ -134,14 +136,27 @@ fn read_with(device: &Device, out: &str, list: &str) -> Result<Set, String> {
     for (name, _) in device.fields("box.losses")? {
         losses.push((name.clone(), device.si(&format!("box.losses.{}", name), Quantity::Power)?, false));
     }
-    let mut blocks = Vec::new();
-    for name in device.list("box.blocks.parts")? {
-        if let Json::Text(name) = name {
-            blocks.push(name.clone());
+    // `parts` are those whose copper the board room grows over a block. `floor` has more blocks, under parts whose copper
+    // stays as it is, and `lid` has the parts that the lid comes down to.
+    let (mut blocks, mut lid_blocks) = (Vec::new(), Vec::new());
+    for list in ["parts", "floor", "lid"] {
+        let path = format!("box.blocks.{}", list);
+        if list != "parts" && !device.has(&path) {
+            continue;
+        }
+        for name in device.list(&path)? {
+            let Json::Text(name) = name else {
+                return Err(format!("{} holds something that is no name", path));
+            };
+            // A pad on nothing would cool nothing, and the room would say so of the wrong part.
+            if !device.has(&format!("parts.{}", name)) {
+                return Err(format!("{} names {}, and there is no such part", path, name));
+            }
+            if list == "lid" { lid_blocks.push(name.clone()) } else { blocks.push(name.clone()) }
         }
     }
     Ok(Set {
-        blocks, gap: long("blocks.gap")?, pad: conducts("blocks.conducts")?, around: long("blocks.around")?, clear: long("blocks.clear")?,
+        blocks, lid_blocks, gap: long("blocks.gap")?, pad: conducts("blocks.conducts")?, around: long("blocks.around")?, clear: long("blocks.clear")?,
         cell: long("cell")?, side: long("side")?, below: long("below")?, above: long("above")?, under: long("under")?, wall: long("wall")?,
         board: long("board")?, copper: long("copper")?, plating: long("plating")?, metal: conducts("metal")?, emissivity: share("emissivity")?,
         potting: conducts("potting")?, glass_along: conducts("glass_along")?, glass_through: conducts("glass_through")?,
@@ -540,7 +555,8 @@ pub fn run(device: &Device, design: &Design, set: &Set, spoiled: Spoiled) -> Res
                 }
                 if over > 0.0 {
                     covered[j * nx + i] += over;
-                    net.join(face, at(3, i, j), set.potting * over / (lid_at - part.tall));
+                    let open = if set.lid_blocks.contains(&part.name) { set.pad / set.gap } else { set.potting / (lid_at - part.tall) };
+                    net.join(face, at(3, i, j), open * over);
                 }
                 i += 1;
             }
@@ -916,7 +932,8 @@ pub fn answer(device: &Device, out: &str) -> Result<bool, String> {
 pub fn planted(device: &Device, out: &str) -> Result<bool, String> {
     let drawn = replay(out)?;
     let design = drawn.design()?;
-    let set = Set { cell: 0.0025, ..read(device, out)? };
+    // On the design's own grid. With cells twice as large the parts come out cooler, and a lid against a hot panel passed.
+    let set = read(device, out)?;
     let lost = |part: &str, times: f64| {
         let mut all = Vec::new();
         for (name, watts, grows) in &set.losses {
@@ -930,15 +947,18 @@ pub fn planted(device: &Device, out: &str) -> Result<bool, String> {
         ("a part's heat left out of the solver", true, same(), Spoiled::Forgotten),
         ("a patch of the board given 3 kelvins too low", true, same(), Spoiled::Patch),
         ("no blocks, and a board of 1.6 mm, as it first was", true, Set { blocks: Vec::new(), board: 0.0016, ..same() }, Spoiled::No),
-        ("air where the potting should be", true, Set { potting: 0.028, ..same() }, Spoiled::No),
+        ("the pads between the lid and the parts left out", true, Set { lid_blocks: Vec::new(), ..same() }, Spoiled::No),
         ("the lid against a hot panel", true, Set { lid_open: false, ..same() }, Spoiled::No),
         ("air at 70 degC", true, Set { air: ZERO + 70.0, ..same() }, Spoiled::No),
-        ("the diode D4 loses three times as much", true, Set { losses: lost("D4", 3.0), ..same() }, Spoiled::No),
-        ("the transformer T2 loses twice as much", true, Set { losses: lost("T2", 2.0), ..same() }, Spoiled::No),
+        ("the diode D4 loses five times as much", true, Set { losses: lost("D4", 5.0), ..same() }, Spoiled::No),
+        ("the transformer T2 loses four times as much", true, Set { losses: lost("T2", 4.0), ..same() }, Spoiled::No),
         ("everything loses half as much again", true, Set { losses: lost("", 1.5), ..same() }, Spoiled::No),
         ("air at 40 degC", false, Set { air: ZERO + 40.0, ..same() }, Spoiled::No),
         ("a thinner board, 0.8 mm", false, Set { board: 0.0008, ..same() }, Spoiled::No),
-        ("potting that conducts 1 W/(m K)", false, Set { potting: 1.0, ..same() }, Spoiled::No),
+        ("the box filled with silicone, 0.6 W/(m K)", false, Set { potting: 0.6, ..same() }, Spoiled::No),
+        // Both were faults while silicone filled the box. With a block from the lid to each, a sum by hand says that they hold.
+        ("the diode D4 loses three times as much", false, Set { losses: lost("D4", 3.0), ..same() }, Spoiled::No),
+        ("the transformer T2 loses twice as much", false, Set { losses: lost("T2", 2.0), ..same() }, Spoiled::No),
         ("everything loses a tenth less", false, Set { losses: lost("", 0.9), ..same() }, Spoiled::No),
         ("walls twice as thick", false, Set { wall: set.wall * 2.0, ..same() }, Spoiled::No),
     ];

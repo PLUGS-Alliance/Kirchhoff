@@ -1,0 +1,2028 @@
+{
+ "fet-600": {
+  "part": "Infineon IPD60R180P7",
+  "mass_mg": [
+   324.35,
+   "K",
+   "Infineon MCDS MA005732210 IPD60R180P7 PG-TO252-3-35, 27 Apr 2022, table"
+  ],
+  "materials": {
+   "silicon": [
+    4.174,
+    "K",
+    "Infineon MCDS MA005732210 IPD60R180P7 PG-TO252-3-35, 27 Apr 2022, table"
+   ],
+   "iron": [
+    0.177,
+    "K",
+    "Infineon MCDS MA005732210 IPD60R180P7 PG-TO252-3-35, 27 Apr 2022, table"
+   ],
+   "copper": [
+    176.899,
+    "K",
+    "Infineon MCDS MA005732210 IPD60R180P7 PG-TO252-3-35, 27 Apr 2022, table"
+   ],
+   "aluminium": [
+    2.367,
+    "K",
+    "Infineon MCDS MA005732210 IPD60R180P7 PG-TO252-3-35, 27 Apr 2022, table"
+   ],
+   "plastic": [
+    15.593,
+    "K",
+    "Infineon MCDS MA005732210 IPD60R180P7 PG-TO252-3-35, 27 Apr 2022, table"
+   ],
+   "silica": [
+    117.281,
+    "K",
+    "Infineon MCDS MA005732210 IPD60R180P7 PG-TO252-3-35, 27 Apr 2022, table"
+   ],
+   "tin": [
+    3.905,
+    "K",
+    "Infineon MCDS MA005732210 IPD60R180P7 PG-TO252-3-35, 27 Apr 2022, table"
+   ],
+   "silver": [
+    0.089,
+    "K",
+    "Infineon MCDS MA005732210 IPD60R180P7 PG-TO252-3-35, 27 Apr 2022, table"
+   ],
+   "lead": [
+    3.41,
+    "K",
+    "Infineon MCDS MA005732210 IPD60R180P7 PG-TO252-3-35, 27 Apr 2022, table"
+   ],
+   "other": [
+    0.455,
+    "K",
+    "Infineon MCDS MA005732210 IPD60R180P7 PG-TO252-3-35, 27 Apr 2022, table"
+   ]
+  },
+  "doc": "https://www.infineon.com/assets/row/public/documents/24/71/infineon-ma005732210-materialcontentsheet-en.pdf",
+  "notes": "Exact part. Lead 3.41 mg is high-melt solder (RoHS 7a). 'other' = phosphorus 0.053 + carbon black 0.400. Sums to 324.35."
+ },
+ "fet-200": {
+  "part": "Infineon IPB107N20N3 G",
+  "mass_mg": [
+   1563.55,
+   "E",
+   "Infineon MCDS MA001055178 IPB120N04S4-01 PG-TO263-3-2, 2 Jun 2021 (same TO-263-3 package, other die)"
+  ],
+  "materials": {
+   "silicon": [
+    6.481,
+    "E",
+    "Infineon MCDS MA001055178 IPB120N04S4-01 PG-TO263-3-2, 2 Jun 2021 (same TO-263-3 package, other die)"
+   ],
+   "iron": [
+    0.852,
+    "E",
+    "Infineon MCDS MA001055178 IPB120N04S4-01 PG-TO263-3-2, 2 Jun 2021 (same TO-263-3 package, other die)"
+   ],
+   "copper": [
+    851.692,
+    "E",
+    "Infineon MCDS MA001055178 IPB120N04S4-01 PG-TO263-3-2, 2 Jun 2021 (same TO-263-3 package, other die)"
+   ],
+   "aluminium": [
+    12.32,
+    "E",
+    "Infineon MCDS MA001055178 IPB120N04S4-01 PG-TO263-3-2, 2 Jun 2021 (same TO-263-3 package, other die)"
+   ],
+   "plastic": [
+    101.61,
+    "E",
+    "Infineon MCDS MA001055178 IPB120N04S4-01 PG-TO263-3-2, 2 Jun 2021 (same TO-263-3 package, other die)"
+   ],
+   "silica": [
+    541.92,
+    "E",
+    "Infineon MCDS MA001055178 IPB120N04S4-01 PG-TO263-3-2, 2 Jun 2021 (same TO-263-3 package, other die)"
+   ],
+   "tin": [
+    9.75,
+    "E",
+    "Infineon MCDS MA001055178 IPB120N04S4-01 PG-TO263-3-2, 2 Jun 2021 (same TO-263-3 package, other die)"
+   ],
+   "silver": [
+    0.117,
+    "E",
+    "Infineon MCDS MA001055178 IPB120N04S4-01 PG-TO263-3-2, 2 Jun 2021 (same TO-263-3 package, other die)"
+   ],
+   "lead": [
+    4.455,
+    "E",
+    "Infineon MCDS MA001055178 IPB120N04S4-01 PG-TO263-3-2, 2 Jun 2021 (same TO-263-3 package, other die)"
+   ],
+   "nickel": [
+    0.228,
+    "E",
+    "Infineon MCDS MA001055178 IPB120N04S4-01 PG-TO263-3-2, 2 Jun 2021 (same TO-263-3 package, other die)"
+   ],
+   "zinc oxide": [
+    6.774,
+    "E",
+    "Infineon MCDS MA001055178 IPB120N04S4-01 PG-TO263-3-2, 2 Jun 2021 (same TO-263-3 package, other die)"
+   ],
+   "other": [
+    27.351,
+    "E",
+    "Infineon MCDS MA001055178 IPB120N04S4-01 PG-TO263-3-2, 2 Jun 2021 (same TO-263-3 package, other die)"
+   ]
+  },
+  "doc": "https://www.infineon.com/assets/row/public/documents/10/71/infineon-ma001055178-materialcontentsheet-en.pdf",
+  "notes": "Package sibling (same TO-263-3, copper leadframe + heatspreader). Die of 200 V part is larger (silicon maybe 10-20 mg); the sheet for IPB107N20N3 G itself not found. 'other' = 'miscellaneous' 27.096 + phosphorus."
+ },
+ "diode-clamp": {
+  "part": "ST STTH2R06U",
+  "mass_mg": [
+   110.0,
+   "E",
+   "ST IPC-1752 material declaration form, ZJ SMB CLIP (SOD6 new) item HHZJ*UANV68D (SM6T6V8A), 110 mg, signed 2026-12-07, Material Composition table"
+  ],
+  "materials": {
+   "silicon": [
+    1.625,
+    "E",
+    "ST IPC-1752 material declaration form, ZJ SMB CLIP (SOD6 new) item HHZJ*UANV68D (SM6T6V8A), 110 mg, signed 2026-12-07, Material Composition table"
+   ],
+   "aluminium": [
+    0.018,
+    "E",
+    "ST IPC-1752 material declaration form, ZJ SMB CLIP (SOD6 new) item HHZJ*UANV68D (SM6T6V8A), 110 mg, signed 2026-12-07, Material Composition table"
+   ],
+   "gold": [
+    0.009,
+    "E",
+    "ST IPC-1752 material declaration form, ZJ SMB CLIP (SOD6 new) item HHZJ*UANV68D (SM6T6V8A), 110 mg, signed 2026-12-07, Material Composition table"
+   ],
+   "nickel": [
+    0.013,
+    "E",
+    "ST IPC-1752 material declaration form, ZJ SMB CLIP (SOD6 new) item HHZJ*UANV68D (SM6T6V8A), 110 mg, signed 2026-12-07, Material Composition table"
+   ],
+   "copper": [
+    53.294,
+    "E",
+    "ST IPC-1752 material declaration form, ZJ SMB CLIP (SOD6 new) item HHZJ*UANV68D (SM6T6V8A), 110 mg, signed 2026-12-07, Material Composition table"
+   ],
+   "iron": [
+    0.054,
+    "E",
+    "ST IPC-1752 material declaration form, ZJ SMB CLIP (SOD6 new) item HHZJ*UANV68D (SM6T6V8A), 110 mg, signed 2026-12-07, Material Composition table"
+   ],
+   "lead": [
+    0.817,
+    "E",
+    "ST IPC-1752 material declaration form, ZJ SMB CLIP (SOD6 new) item HHZJ*UANV68D (SM6T6V8A), 110 mg, signed 2026-12-07, Material Composition table"
+   ],
+   "tin": [
+    1.777,
+    "E",
+    "ST IPC-1752 material declaration form, ZJ SMB CLIP (SOD6 new) item HHZJ*UANV68D (SM6T6V8A), 110 mg, signed 2026-12-07, Material Composition table"
+   ],
+   "silver": [
+    0.022,
+    "E",
+    "ST IPC-1752 material declaration form, ZJ SMB CLIP (SOD6 new) item HHZJ*UANV68D (SM6T6V8A), 110 mg, signed 2026-12-07, Material Composition table"
+   ],
+   "silica": [
+    46.03,
+    "E",
+    "ST IPC-1752 material declaration form, ZJ SMB CLIP (SOD6 new) item HHZJ*UANV68D (SM6T6V8A), 110 mg, signed 2026-12-07, Material Composition table"
+   ],
+   "plastic": [
+    5.727,
+    "E",
+    "ST IPC-1752 material declaration form, ZJ SMB CLIP (SOD6 new) item HHZJ*UANV68D (SM6T6V8A), 110 mg, signed 2026-12-07, Material Composition table"
+   ],
+   "other": [
+    0.614,
+    "E",
+    "ST IPC-1752 material declaration form, ZJ SMB CLIP (SOD6 new) item HHZJ*UANV68D (SM6T6V8A), 110 mg, signed 2026-12-07, Material Composition table"
+   ]
+  },
+  "doc": "https://www.st.com/resource/en/material_declaration/md_zj-wspc-smb-wspc-clip-wspc-(sod-wspc-6-wspc-new)_hhzj-wspc-uanv68d_ver2.pdf",
+  "notes": "ST generic SMB form (a different SMB part, clip bonded). STTH2R06U's own form is linked on st.com but not readable by me. Gold is die metallisation only (0.009 mg). 'other' = Ti, polyimide, P, carbon black, MgO, Al(OH)3, silane; sum 109.99+."
+ },
+ "diode-fast": {
+  "part": "onsemi ES1J",
+  "mass_mg": [
+   64,
+   "?",
+   "Typical SMA ~64 mg (the device file estimate); onsemi sheet not found"
+  ],
+  "materials": {
+   "silicon": [
+    0.9309,
+    "?",
+    "Scaled by 64/110 from ST SMB form (MD HHZJ*UANV68D) with the lead solder replaced by lead-free; onsemi ES1J SMA not published where I could read it"
+   ],
+   "copper": [
+    31.0074,
+    "?",
+    "Scaled by 64/110 from ST SMB form (MD HHZJ*UANV68D) with the lead solder replaced by lead-free; onsemi ES1J SMA not published where I could read it"
+   ],
+   "iron": [
+    0.0582,
+    "?",
+    "Scaled by 64/110 from ST SMB form (MD HHZJ*UANV68D) with the lead solder replaced by lead-free; onsemi ES1J SMA not published where I could read it"
+   ],
+   "tin": [
+    1.0339,
+    "?",
+    "Scaled by 64/110 from ST SMB form (MD HHZJ*UANV68D) with the lead solder replaced by lead-free; onsemi ES1J SMA not published where I could read it"
+   ],
+   "silver": [
+    0.0175,
+    "?",
+    "Scaled by 64/110 from ST SMB form (MD HHZJ*UANV68D) with the lead solder replaced by lead-free; onsemi ES1J SMA not published where I could read it"
+   ],
+   "silica": [
+    26.7636,
+    "?",
+    "Scaled by 64/110 from ST SMB form (MD HHZJ*UANV68D) with the lead solder replaced by lead-free; onsemi ES1J SMA not published where I could read it"
+   ],
+   "plastic": [
+    3.3745,
+    "?",
+    "Scaled by 64/110 from ST SMB form (MD HHZJ*UANV68D) with the lead solder replaced by lead-free; onsemi ES1J SMA not published where I could read it"
+   ],
+   "other": [
+    0.8139,
+    "?",
+    "Scaled by 64/110 from ST SMB form (MD HHZJ*UANV68D) with the lead solder replaced by lead-free; onsemi ES1J SMA not published where I could read it"
+   ]
+  },
+  "doc": "none",
+  "notes": "onsemi material-composition search page needs a part query I could not run; nexperia page refused (403). Gold may be absent: ES1J die is Ag/Ni/Ti metallised; wire-less clip likely."
+ },
+ "diode-sic": {
+  "part": "Wolfspeed C4D02120E",
+  "mass_mg": [
+   330,
+   "?",
+   "the device file typical 330 mg; Infineon TO-252 sibling is 324 mg (K)"
+  ],
+  "materials": {
+   "SiC": [
+    1.3,
+    "?",
+    "Estimate from Infineon IPD60R180P7 TO-252-3 MCDS MA005732210 (same outline) with SiC die ~1.5x1.5x0.18 mm"
+   ],
+   "copper": [
+    180,
+    "?",
+    "Estimate from Infineon IPD60R180P7 TO-252-3 MCDS MA005732210 (same outline) with SiC die ~1.5x1.5x0.18 mm"
+   ],
+   "iron": [
+    0.2,
+    "?",
+    "Estimate from Infineon IPD60R180P7 TO-252-3 MCDS MA005732210 (same outline) with SiC die ~1.5x1.5x0.18 mm"
+   ],
+   "aluminium": [
+    1.5,
+    "?",
+    "Estimate from Infineon IPD60R180P7 TO-252-3 MCDS MA005732210 (same outline) with SiC die ~1.5x1.5x0.18 mm"
+   ],
+   "tin": [
+    4.0,
+    "?",
+    "Estimate from Infineon IPD60R180P7 TO-252-3 MCDS MA005732210 (same outline) with SiC die ~1.5x1.5x0.18 mm"
+   ],
+   "silver": [
+    0.3,
+    "?",
+    "Estimate from Infineon IPD60R180P7 TO-252-3 MCDS MA005732210 (same outline) with SiC die ~1.5x1.5x0.18 mm"
+   ],
+   "nickel": [
+    0.1,
+    "?",
+    "Estimate from Infineon IPD60R180P7 TO-252-3 MCDS MA005732210 (same outline) with SiC die ~1.5x1.5x0.18 mm"
+   ],
+   "lead": [
+    0,
+    "?",
+    "Estimate from Infineon IPD60R180P7 TO-252-3 MCDS MA005732210 (same outline) with SiC die ~1.5x1.5x0.18 mm"
+   ],
+   "plastic": [
+    16,
+    "?",
+    "Estimate from Infineon IPD60R180P7 TO-252-3 MCDS MA005732210 (same outline) with SiC die ~1.5x1.5x0.18 mm"
+   ],
+   "silica": [
+    126.1,
+    "?",
+    "Estimate from Infineon IPD60R180P7 TO-252-3 MCDS MA005732210 (same outline) with SiC die ~1.5x1.5x0.18 mm"
+   ],
+   "other": [
+    0.5,
+    "?",
+    "Estimate from Infineon IPD60R180P7 TO-252-3 MCDS MA005732210 (same outline) with SiC die ~1.5x1.5x0.18 mm"
+   ]
+  },
+  "doc": "none",
+  "notes": "Wolfspeed publishes only RoHS/REACH declarations, no mass table found. Lead-free die attach assumed (Wolfspeed uses Ag/Sn); lead 0 is an assumption. Silica fills remainder."
+ },
+ "driver": {
+  "part": "TI UCC21520DW",
+  "mass_mg": [
+   400,
+   "?",
+   "SOIC-16 wide typical ~0.4 g"
+  ],
+  "materials": {
+   "copper": [
+    140,
+    "?",
+    "Estimate: JEDEC SO-16W body 10.3x7.5x2.65 mm; Cu-alloy leadframe, mould 55 %; two dies (capacitive isolator); NiPdAu finish per TI page listing for sibling UCC21521ADW (search result, not read)"
+   ],
+   "iron": [
+    3.5,
+    "?",
+    "Estimate: JEDEC SO-16W body 10.3x7.5x2.65 mm; Cu-alloy leadframe, mould 55 %; two dies (capacitive isolator); NiPdAu finish per TI page listing for sibling UCC21521ADW (search result, not read)"
+   ],
+   "nickel": [
+    0.8,
+    "?",
+    "Estimate: JEDEC SO-16W body 10.3x7.5x2.65 mm; Cu-alloy leadframe, mould 55 %; two dies (capacitive isolator); NiPdAu finish per TI page listing for sibling UCC21521ADW (search result, not read)"
+   ],
+   "palladium": [
+    0.05,
+    "?",
+    "Estimate: JEDEC SO-16W body 10.3x7.5x2.65 mm; Cu-alloy leadframe, mould 55 %; two dies (capacitive isolator); NiPdAu finish per TI page listing for sibling UCC21521ADW (search result, not read)"
+   ],
+   "gold": [
+    1.3,
+    "?",
+    "Estimate: JEDEC SO-16W body 10.3x7.5x2.65 mm; Cu-alloy leadframe, mould 55 %; two dies (capacitive isolator); NiPdAu finish per TI page listing for sibling UCC21521ADW (search result, not read)"
+   ],
+   "silver": [
+    2.0,
+    "?",
+    "Estimate: JEDEC SO-16W body 10.3x7.5x2.65 mm; Cu-alloy leadframe, mould 55 %; two dies (capacitive isolator); NiPdAu finish per TI page listing for sibling UCC21521ADW (search result, not read)"
+   ],
+   "silicon": [
+    4.0,
+    "?",
+    "Estimate: JEDEC SO-16W body 10.3x7.5x2.65 mm; Cu-alloy leadframe, mould 55 %; two dies (capacitive isolator); NiPdAu finish per TI page listing for sibling UCC21521ADW (search result, not read)"
+   ],
+   "plastic": [
+    50,
+    "?",
+    "Estimate: JEDEC SO-16W body 10.3x7.5x2.65 mm; Cu-alloy leadframe, mould 55 %; two dies (capacitive isolator); NiPdAu finish per TI page listing for sibling UCC21521ADW (search result, not read)"
+   ],
+   "silica": [
+    190.35,
+    "?",
+    "Estimate: JEDEC SO-16W body 10.3x7.5x2.65 mm; Cu-alloy leadframe, mould 55 %; two dies (capacitive isolator); NiPdAu finish per TI page listing for sibling UCC21521ADW (search result, not read)"
+   ],
+   "tin": [
+    0.0,
+    "?",
+    "Estimate: JEDEC SO-16W body 10.3x7.5x2.65 mm; Cu-alloy leadframe, mould 55 %; two dies (capacitive isolator); NiPdAu finish per TI page listing for sibling UCC21521ADW (search result, not read)"
+   ],
+   "other": [
+    8,
+    "?",
+    "Estimate: JEDEC SO-16W body 10.3x7.5x2.65 mm; Cu-alloy leadframe, mould 55 %; two dies (capacitive isolator); NiPdAu finish per TI page listing for sibling UCC21521ADW (search result, not read)"
+   ]
+  },
+  "doc": "none",
+  "notes": "TI material-content report sits behind a TI sign-in; not retrieved. Gold wire assumed. silica takes the remainder."
+ },
+ "ldo-100V": {
+  "part": "TI TPS7A4001DGN",
+  "mass_mg": [
+   40,
+   "?",
+   "MSOP-8 PowerPAD typical ~40 mg"
+  ],
+  "materials": {
+   "copper": [
+    17,
+    "?",
+    "Estimate from case size 3x3 mm with exposed pad; mould ~ 45 %"
+   ],
+   "iron": [
+    0.4,
+    "?",
+    "Estimate from case size 3x3 mm with exposed pad; mould ~ 45 %"
+   ],
+   "silicon": [
+    1.8,
+    "?",
+    "Estimate from case size 3x3 mm with exposed pad; mould ~ 45 %"
+   ],
+   "gold": [
+    0.15,
+    "?",
+    "Estimate from case size 3x3 mm with exposed pad; mould ~ 45 %"
+   ],
+   "silver": [
+    0.5,
+    "?",
+    "Estimate from case size 3x3 mm with exposed pad; mould ~ 45 %"
+   ],
+   "tin": [
+    1.0,
+    "?",
+    "Estimate from case size 3x3 mm with exposed pad; mould ~ 45 %"
+   ],
+   "nickel": [
+    0.06,
+    "?",
+    "Estimate from case size 3x3 mm with exposed pad; mould ~ 45 %"
+   ],
+   "palladium": [
+    0.004,
+    "?",
+    "Estimate from case size 3x3 mm with exposed pad; mould ~ 45 %"
+   ],
+   "plastic": [
+    4.5,
+    "?",
+    "Estimate from case size 3x3 mm with exposed pad; mould ~ 45 %"
+   ],
+   "other": [
+    0.4,
+    "?",
+    "Estimate from case size 3x3 mm with exposed pad; mould ~ 45 %"
+   ],
+   "silica": [
+    14.186,
+    "?",
+    "remainder to total mass (unitemised)"
+   ]
+  },
+  "doc": "none",
+  "notes": "TI report behind sign-in. silica takes the remainder."
+ },
+ "controller": {
+  "part": "ST STM32G431KBT6",
+  "mass_mg": [
+   100,
+   "?",
+   "LQFP32 7x7x1.4 estimated ~100 mg"
+  ],
+  "materials": {
+   "silicon": [
+    8.6,
+    "?",
+    "Estimate from body volume and typical Cu-alloy leadframe, Au bond wire (could be Cu); ST forms for LQFP32 not readable (STM32G431 form found is a BGA, 364 mg, unusable)"
+   ],
+   "copper": [
+    28,
+    "?",
+    "Estimate from body volume and typical Cu-alloy leadframe, Au bond wire (could be Cu); ST forms for LQFP32 not readable (STM32G431 form found is a BGA, 364 mg, unusable)"
+   ],
+   "iron": [
+    0.7,
+    "?",
+    "Estimate from body volume and typical Cu-alloy leadframe, Au bond wire (could be Cu); ST forms for LQFP32 not readable (STM32G431 form found is a BGA, 364 mg, unusable)"
+   ],
+   "gold": [
+    0.4,
+    "?",
+    "Estimate from body volume and typical Cu-alloy leadframe, Au bond wire (could be Cu); ST forms for LQFP32 not readable (STM32G431 form found is a BGA, 364 mg, unusable)"
+   ],
+   "silver": [
+    1.0,
+    "?",
+    "Estimate from body volume and typical Cu-alloy leadframe, Au bond wire (could be Cu); ST forms for LQFP32 not readable (STM32G431 form found is a BGA, 364 mg, unusable)"
+   ],
+   "tin": [
+    1.2,
+    "?",
+    "Estimate from body volume and typical Cu-alloy leadframe, Au bond wire (could be Cu); ST forms for LQFP32 not readable (STM32G431 form found is a BGA, 364 mg, unusable)"
+   ],
+   "plastic": [
+    11,
+    "?",
+    "Estimate from body volume and typical Cu-alloy leadframe, Au bond wire (could be Cu); ST forms for LQFP32 not readable (STM32G431 form found is a BGA, 364 mg, unusable)"
+   ],
+   "other": [
+    2.0,
+    "?",
+    "Estimate from body volume and typical Cu-alloy leadframe, Au bond wire (could be Cu); ST forms for LQFP32 not readable (STM32G431 form found is a BGA, 364 mg, unusable)"
+   ],
+   "silica": [
+    47.1,
+    "?",
+    "remainder to total mass (unitemised)"
+   ]
+  },
+  "doc": "none",
+  "notes": "Tantalum/tungsten only as traces in die metallisation (ST BGA form lists Ta 0.005 mg, W 0.006 mg per 10 mg die): add ~0.003 each by scale."
+ },
+ "ldo-3V3": {
+  "part": "Microchip MCP1703AT-3302E/DB",
+  "mass_mg": [
+   115,
+   "?",
+   "Farnell lists 0.1157 (unit unclear), SOT-223 typical ~110 mg"
+  ],
+  "materials": {
+   "copper": [
+    50,
+    "?",
+    "Estimate: SOT-223 with large copper tab"
+   ],
+   "iron": [
+    1.2,
+    "?",
+    "Estimate: SOT-223 with large copper tab"
+   ],
+   "silicon": [
+    1.2,
+    "?",
+    "Estimate: SOT-223 with large copper tab"
+   ],
+   "gold": [
+    0.3,
+    "?",
+    "Estimate: SOT-223 with large copper tab"
+   ],
+   "silver": [
+    0.6,
+    "?",
+    "Estimate: SOT-223 with large copper tab"
+   ],
+   "tin": [
+    2.5,
+    "?",
+    "Estimate: SOT-223 with large copper tab"
+   ],
+   "nickel": [
+    0.1,
+    "?",
+    "Estimate: SOT-223 with large copper tab"
+   ],
+   "plastic": [
+    10,
+    "?",
+    "Estimate: SOT-223 with large copper tab"
+   ],
+   "other": [
+    0.8,
+    "?",
+    "Estimate: SOT-223 with large copper tab"
+   ],
+   "silica": [
+    48.3,
+    "?",
+    "remainder to total mass (unitemised)"
+   ]
+  },
+  "doc": "none",
+  "notes": "No Microchip declaration found. silica takes the remainder."
+ },
+ "fet-small": {
+  "part": "onsemi BSS138",
+  "mass_mg": [
+   8.5,
+   "?",
+   "Central Semi SOT-23 average 8.5 mg +/-10 % (other maker)"
+  ],
+  "materials": {
+   "silicon": [
+    0.23,
+    "?",
+    "Central Semiconductor Material Composition Spec, SOT-23 case R11 (8.5 mg, EMC GREEN) - other maker, same package"
+   ],
+   "gold": [
+    0.021,
+    "?",
+    "Central Semiconductor Material Composition Spec, SOT-23 case R11 (8.5 mg, EMC GREEN) - other maker, same package"
+   ],
+   "iron": [
+    1.274,
+    "?",
+    "Central Semiconductor Material Composition Spec, SOT-23 case R11 (8.5 mg, EMC GREEN) - other maker, same package"
+   ],
+   "nickel": [
+    0.885,
+    "?",
+    "Central Semiconductor Material Composition Spec, SOT-23 case R11 (8.5 mg, EMC GREEN) - other maker, same package"
+   ],
+   "silver": [
+    0.06,
+    "?",
+    "Central Semiconductor Material Composition Spec, SOT-23 case R11 (8.5 mg, EMC GREEN) - other maker, same package"
+   ],
+   "silica": [
+    4.512,
+    "?",
+    "Central Semiconductor Material Composition Spec, SOT-23 case R11 (8.5 mg, EMC GREEN) - other maker, same package"
+   ],
+   "plastic": [
+    1.154,
+    "?",
+    "Central Semiconductor Material Composition Spec, SOT-23 case R11 (8.5 mg, EMC GREEN) - other maker, same package"
+   ],
+   "tin": [
+    0.17,
+    "?",
+    "Central Semiconductor Material Composition Spec, SOT-23 case R11 (8.5 mg, EMC GREEN) - other maker, same package"
+   ],
+   "other": [
+    0.194,
+    "?",
+    "Central Semiconductor Material Composition Spec, SOT-23 case R11 (8.5 mg, EMC GREEN) - other maker, same package"
+   ]
+  },
+  "doc": "https://centralsemi.com/docs/MCD/MCD_SOT-23.PDF",
+  "notes": "Other maker's SOT-23, so '?' not E. onsemi leadframe is probably copper, not alloy 42. ROHM BSS138BW (SOT-323, 5.4 mg) shows 0.0087 mg Au wire."
+ },
+ "led": {
+  "part": "Lite-On LTST-C190KGKT",
+  "mass_mg": [
+   4.5,
+   "?",
+   "0603 LED typical ~4-5 mg"
+  ],
+  "materials": {
+   "copper": [
+    0.5,
+    "?",
+    "Estimate: BT/FR4 substrate with Cu/Ni/Au pads, epoxy lens, GaAs-based AlInGaP die ~0.2 mm"
+   ],
+   "nickel": [
+    0.04,
+    "?",
+    "Estimate: BT/FR4 substrate with Cu/Ni/Au pads, epoxy lens, GaAs-based AlInGaP die ~0.2 mm"
+   ],
+   "gold": [
+    0.04,
+    "?",
+    "Estimate: BT/FR4 substrate with Cu/Ni/Au pads, epoxy lens, GaAs-based AlInGaP die ~0.2 mm"
+   ],
+   "silver": [
+    0.02,
+    "?",
+    "Estimate: BT/FR4 substrate with Cu/Ni/Au pads, epoxy lens, GaAs-based AlInGaP die ~0.2 mm"
+   ],
+   "gallium": [
+    0.012,
+    "?",
+    "Estimate: BT/FR4 substrate with Cu/Ni/Au pads, epoxy lens, GaAs-based AlInGaP die ~0.2 mm"
+   ],
+   "indium": [
+    0.002,
+    "?",
+    "Estimate: BT/FR4 substrate with Cu/Ni/Au pads, epoxy lens, GaAs-based AlInGaP die ~0.2 mm"
+   ],
+   "aluminium": [
+    0.003,
+    "?",
+    "Estimate: BT/FR4 substrate with Cu/Ni/Au pads, epoxy lens, GaAs-based AlInGaP die ~0.2 mm"
+   ],
+   "arsenic": [
+    0.014,
+    "?",
+    "Estimate: BT/FR4 substrate with Cu/Ni/Au pads, epoxy lens, GaAs-based AlInGaP die ~0.2 mm"
+   ],
+   "plastic": [
+    2.4,
+    "?",
+    "Estimate: BT/FR4 substrate with Cu/Ni/Au pads, epoxy lens, GaAs-based AlInGaP die ~0.2 mm"
+   ],
+   "silica": [
+    1.319,
+    "?",
+    "Estimate: BT/FR4 substrate with Cu/Ni/Au pads, epoxy lens, GaAs-based AlInGaP die ~0.2 mm"
+   ],
+   "other": [
+    0.15,
+    "?",
+    "Estimate: BT/FR4 substrate with Cu/Ni/Au pads, epoxy lens, GaAs-based AlInGaP die ~0.2 mm"
+   ]
+  },
+  "doc": "none",
+  "notes": "Lite-On material sheet not searched deeply. Gold plating + wire present. silica(glass cloth+filler) takes remainder."
+ },
+ "module-12V": {
+  "part": "Traco THM 3-4812WI",
+  "mass_mg": [
+   14000,
+   "?",
+   "datasheets.com listing 14 g (not Traco doc)"
+  ],
+  "materials": {
+   "copper": [
+    2800,
+    "?",
+    "Estimate: ferrite transformer (Mn-Zn ~ 3 g as 'other'), copper winding+PCB, plastic case, potting; MLCCs hold Ni/Pd/Ag"
+   ],
+   "iron": [
+    900,
+    "?",
+    "Estimate: ferrite transformer (Mn-Zn ~ 3 g as 'other'), copper winding+PCB, plastic case, potting; MLCCs hold Ni/Pd/Ag"
+   ],
+   "nickel": [
+    60,
+    "?",
+    "Estimate: ferrite transformer (Mn-Zn ~ 3 g as 'other'), copper winding+PCB, plastic case, potting; MLCCs hold Ni/Pd/Ag"
+   ],
+   "tin": [
+    250,
+    "?",
+    "Estimate: ferrite transformer (Mn-Zn ~ 3 g as 'other'), copper winding+PCB, plastic case, potting; MLCCs hold Ni/Pd/Ag"
+   ],
+   "silver": [
+    8,
+    "?",
+    "Estimate: ferrite transformer (Mn-Zn ~ 3 g as 'other'), copper winding+PCB, plastic case, potting; MLCCs hold Ni/Pd/Ag"
+   ],
+   "gold": [
+    1.0,
+    "?",
+    "Estimate: ferrite transformer (Mn-Zn ~ 3 g as 'other'), copper winding+PCB, plastic case, potting; MLCCs hold Ni/Pd/Ag"
+   ],
+   "palladium": [
+    0.5,
+    "?",
+    "Estimate: ferrite transformer (Mn-Zn ~ 3 g as 'other'), copper winding+PCB, plastic case, potting; MLCCs hold Ni/Pd/Ag"
+   ],
+   "silicon": [
+    60,
+    "?",
+    "Estimate: ferrite transformer (Mn-Zn ~ 3 g as 'other'), copper winding+PCB, plastic case, potting; MLCCs hold Ni/Pd/Ag"
+   ],
+   "tantalum": [
+    2,
+    "?",
+    "Estimate: ferrite transformer (Mn-Zn ~ 3 g as 'other'), copper winding+PCB, plastic case, potting; MLCCs hold Ni/Pd/Ag"
+   ],
+   "aluminium": [
+    120,
+    "?",
+    "Estimate: ferrite transformer (Mn-Zn ~ 3 g as 'other'), copper winding+PCB, plastic case, potting; MLCCs hold Ni/Pd/Ag"
+   ],
+   "plastic": [
+    2500,
+    "?",
+    "Estimate: ferrite transformer (Mn-Zn ~ 3 g as 'other'), copper winding+PCB, plastic case, potting; MLCCs hold Ni/Pd/Ag"
+   ],
+   "silica": [
+    2500,
+    "?",
+    "Estimate: ferrite transformer (Mn-Zn ~ 3 g as 'other'), copper winding+PCB, plastic case, potting; MLCCs hold Ni/Pd/Ag"
+   ],
+   "ceramic": [
+    300,
+    "?",
+    "Estimate: ferrite transformer (Mn-Zn ~ 3 g as 'other'), copper winding+PCB, plastic case, potting; MLCCs hold Ni/Pd/Ag"
+   ],
+   "tungsten": [
+    0.2,
+    "?",
+    "Estimate: ferrite transformer (Mn-Zn ~ 3 g as 'other'), copper winding+PCB, plastic case, potting; MLCCs hold Ni/Pd/Ag"
+   ],
+   "antimony": [
+    2,
+    "?",
+    "Estimate: ferrite transformer (Mn-Zn ~ 3 g as 'other'), copper winding+PCB, plastic case, potting; MLCCs hold Ni/Pd/Ag"
+   ],
+   "other": [
+    4496.3,
+    "?",
+    "Estimate: ferrite transformer (Mn-Zn ~ 3 g as 'other'), copper winding+PCB, plastic case, potting; MLCCs hold Ni/Pd/Ag"
+   ]
+  },
+  "doc": "none",
+  "notes": "Traco publishes no composition. Whole row is a rough guess; ferrite in other."
+ },
+ "chip-0603": {
+  "part": "Vishay CRCW0603",
+  "mass_mg": [
+   2.0,
+   "?",
+   "Vishay CRCW e3 typical weight (my recall of g/1000 table; not read from the PDF)"
+  ],
+  "materials": {
+   "silver": [
+    0.03,
+    "?",
+    "Construction read in Vishay CRCW-SR e3 datasheet: Al2O3 substrate, cermet film, glass-over, protective coating, Ni/matte-Sn terminations. Amounts are estimates."
+   ],
+   "palladium": [
+    0.004,
+    "?",
+    "Construction read in Vishay CRCW-SR e3 datasheet: Al2O3 substrate, cermet film, glass-over, protective coating, Ni/matte-Sn terminations. Amounts are estimates."
+   ],
+   "ruthenium": [
+    0.004,
+    "?",
+    "Construction read in Vishay CRCW-SR e3 datasheet: Al2O3 substrate, cermet film, glass-over, protective coating, Ni/matte-Sn terminations. Amounts are estimates."
+   ],
+   "nickel": [
+    0.06,
+    "?",
+    "Construction read in Vishay CRCW-SR e3 datasheet: Al2O3 substrate, cermet film, glass-over, protective coating, Ni/matte-Sn terminations. Amounts are estimates."
+   ],
+   "tin": [
+    0.1,
+    "?",
+    "Construction read in Vishay CRCW-SR e3 datasheet: Al2O3 substrate, cermet film, glass-over, protective coating, Ni/matte-Sn terminations. Amounts are estimates."
+   ],
+   "silica": [
+    0.12,
+    "?",
+    "Construction read in Vishay CRCW-SR e3 datasheet: Al2O3 substrate, cermet film, glass-over, protective coating, Ni/matte-Sn terminations. Amounts are estimates."
+   ],
+   "plastic": [
+    0.08,
+    "?",
+    "Construction read in Vishay CRCW-SR e3 datasheet: Al2O3 substrate, cermet film, glass-over, protective coating, Ni/matte-Sn terminations. Amounts are estimates."
+   ],
+   "ceramic": [
+    1.602,
+    "?",
+    "Construction read in Vishay CRCW-SR e3 datasheet: Al2O3 substrate, cermet film, glass-over, protective coating, Ni/matte-Sn terminations. Amounts are estimates."
+   ]
+  },
+  "doc": "https://www.vishay.com/docs/20116/crcw-sre3.pdf",
+  "notes": "Vishay material declaration not retrieved. Ruthenium = RuO2 resistive film (Ru metal part); ceramic = alumina remainder."
+ },
+ "chip-0805": {
+  "part": "Vishay CRCW0805",
+  "mass_mg": [
+   5.5,
+   "?",
+   "Vishay CRCW e3 typical weight (my recall of g/1000 table; not read from the PDF)"
+  ],
+  "materials": {
+   "silver": [
+    0.09,
+    "?",
+    "Construction read in Vishay CRCW-SR e3 datasheet: Al2O3 substrate, cermet film, glass-over, protective coating, Ni/matte-Sn terminations. Amounts are estimates."
+   ],
+   "palladium": [
+    0.01,
+    "?",
+    "Construction read in Vishay CRCW-SR e3 datasheet: Al2O3 substrate, cermet film, glass-over, protective coating, Ni/matte-Sn terminations. Amounts are estimates."
+   ],
+   "ruthenium": [
+    0.01,
+    "?",
+    "Construction read in Vishay CRCW-SR e3 datasheet: Al2O3 substrate, cermet film, glass-over, protective coating, Ni/matte-Sn terminations. Amounts are estimates."
+   ],
+   "nickel": [
+    0.15,
+    "?",
+    "Construction read in Vishay CRCW-SR e3 datasheet: Al2O3 substrate, cermet film, glass-over, protective coating, Ni/matte-Sn terminations. Amounts are estimates."
+   ],
+   "tin": [
+    0.25,
+    "?",
+    "Construction read in Vishay CRCW-SR e3 datasheet: Al2O3 substrate, cermet film, glass-over, protective coating, Ni/matte-Sn terminations. Amounts are estimates."
+   ],
+   "silica": [
+    0.3,
+    "?",
+    "Construction read in Vishay CRCW-SR e3 datasheet: Al2O3 substrate, cermet film, glass-over, protective coating, Ni/matte-Sn terminations. Amounts are estimates."
+   ],
+   "plastic": [
+    0.2,
+    "?",
+    "Construction read in Vishay CRCW-SR e3 datasheet: Al2O3 substrate, cermet film, glass-over, protective coating, Ni/matte-Sn terminations. Amounts are estimates."
+   ],
+   "ceramic": [
+    4.49,
+    "?",
+    "Construction read in Vishay CRCW-SR e3 datasheet: Al2O3 substrate, cermet film, glass-over, protective coating, Ni/matte-Sn terminations. Amounts are estimates."
+   ]
+  },
+  "doc": "https://www.vishay.com/docs/20116/crcw-sre3.pdf",
+  "notes": "Vishay material declaration not retrieved. Ruthenium = RuO2 resistive film (Ru metal part); ceramic = alumina remainder."
+ },
+ "chip-1206": {
+  "part": "Vishay CRCW1206",
+  "mass_mg": [
+   10.0,
+   "?",
+   "Vishay CRCW e3 typical weight (my recall of g/1000 table; not read from the PDF)"
+  ],
+  "materials": {
+   "silver": [
+    0.15,
+    "?",
+    "Construction read in Vishay CRCW-SR e3 datasheet: Al2O3 substrate, cermet film, glass-over, protective coating, Ni/matte-Sn terminations. Amounts are estimates."
+   ],
+   "palladium": [
+    0.02,
+    "?",
+    "Construction read in Vishay CRCW-SR e3 datasheet: Al2O3 substrate, cermet film, glass-over, protective coating, Ni/matte-Sn terminations. Amounts are estimates."
+   ],
+   "ruthenium": [
+    0.02,
+    "?",
+    "Construction read in Vishay CRCW-SR e3 datasheet: Al2O3 substrate, cermet film, glass-over, protective coating, Ni/matte-Sn terminations. Amounts are estimates."
+   ],
+   "nickel": [
+    0.3,
+    "?",
+    "Construction read in Vishay CRCW-SR e3 datasheet: Al2O3 substrate, cermet film, glass-over, protective coating, Ni/matte-Sn terminations. Amounts are estimates."
+   ],
+   "tin": [
+    0.45,
+    "?",
+    "Construction read in Vishay CRCW-SR e3 datasheet: Al2O3 substrate, cermet film, glass-over, protective coating, Ni/matte-Sn terminations. Amounts are estimates."
+   ],
+   "silica": [
+    0.5,
+    "?",
+    "Construction read in Vishay CRCW-SR e3 datasheet: Al2O3 substrate, cermet film, glass-over, protective coating, Ni/matte-Sn terminations. Amounts are estimates."
+   ],
+   "plastic": [
+    0.35,
+    "?",
+    "Construction read in Vishay CRCW-SR e3 datasheet: Al2O3 substrate, cermet film, glass-over, protective coating, Ni/matte-Sn terminations. Amounts are estimates."
+   ],
+   "ceramic": [
+    8.21,
+    "?",
+    "Construction read in Vishay CRCW-SR e3 datasheet: Al2O3 substrate, cermet film, glass-over, protective coating, Ni/matte-Sn terminations. Amounts are estimates."
+   ]
+  },
+  "doc": "https://www.vishay.com/docs/20116/crcw-sre3.pdf",
+  "notes": "Vishay material declaration not retrieved. Ruthenium = RuO2 resistive film (Ru metal part); ceramic = alumina remainder."
+ },
+ "shunt": {
+  "part": "Vishay WSL2512",
+  "mass_mg": [
+   63.6,
+   "E",
+   "Vishay WSLT2512 datasheet weight column '63.6' (header not visible, read as mg per piece; WSLT is the sibling of WSL)"
+  ],
+  "materials": {
+   "copper": [
+    49.4,
+    "?",
+    "Estimate: Cu-Mn alloy element, solid Cu terminals, 100 % Sn plating, silicone coating (read in WSLT2512 datasheet)"
+   ],
+   "manganese": [
+    3.96,
+    "?",
+    "Estimate: Cu-Mn alloy element, solid Cu terminals, 100 % Sn plating, silicone coating (read in WSLT2512 datasheet)"
+   ],
+   "nickel": [
+    0.66,
+    "?",
+    "Estimate: Cu-Mn alloy element, solid Cu terminals, 100 % Sn plating, silicone coating (read in WSLT2512 datasheet)"
+   ],
+   "tin": [
+    1.5,
+    "?",
+    "Estimate: Cu-Mn alloy element, solid Cu terminals, 100 % Sn plating, silicone coating (read in WSLT2512 datasheet)"
+   ],
+   "silicone": [
+    8.08,
+    "?",
+    "Estimate: Cu-Mn alloy element, solid Cu terminals, 100 % Sn plating, silicone coating (read in WSLT2512 datasheet)"
+   ]
+  },
+  "doc": "https://www.vishay.com/docs/30121/wslt2512.pdf",
+  "notes": "Shares of Cu/Mn/silicone estimated."
+ },
+ "resistor-3W": {
+  "part": "Vishay PR03",
+  "mass_mg": [
+   800,
+   "?",
+   "Estimate from 6x~12 mm body and 2 leads"
+  ],
+  "materials": {
+   "copper": [
+    240,
+    "?",
+    "Estimate: ceramic rod, NiCr film, steel end caps, Cu leads with pure Sn plating (read in PR01-03 datasheet), lacquer"
+   ],
+   "iron": [
+    60,
+    "?",
+    "Estimate: ceramic rod, NiCr film, steel end caps, Cu leads with pure Sn plating (read in PR01-03 datasheet), lacquer"
+   ],
+   "nickel": [
+    4,
+    "?",
+    "Estimate: ceramic rod, NiCr film, steel end caps, Cu leads with pure Sn plating (read in PR01-03 datasheet), lacquer"
+   ],
+   "tin": [
+    6,
+    "?",
+    "Estimate: ceramic rod, NiCr film, steel end caps, Cu leads with pure Sn plating (read in PR01-03 datasheet), lacquer"
+   ],
+   "plastic": [
+    70,
+    "?",
+    "Estimate: ceramic rod, NiCr film, steel end caps, Cu leads with pure Sn plating (read in PR01-03 datasheet), lacquer"
+   ],
+   "ceramic": [
+    419.9,
+    "?",
+    "Estimate: ceramic rod, NiCr film, steel end caps, Cu leads with pure Sn plating (read in PR01-03 datasheet), lacquer"
+   ],
+   "chromium": [
+    0.1,
+    "?",
+    "Estimate: ceramic rod, NiCr film, steel end caps, Cu leads with pure Sn plating (read in PR01-03 datasheet), lacquer"
+   ]
+  },
+  "doc": "https://www.vishay.com/docs/28729/pr010203.pdf",
+  "notes": "Mass not in datasheet text I could read."
+ },
+ "thermistor": {
+  "part": "Murata NCU18XH103D60RB",
+  "mass_mg": [
+   4.0,
+   "?",
+   "Estimate"
+  ],
+  "materials": {
+   "copper": [
+    0.25,
+    "?",
+    "Murata NCU18 spec JEWB01BR-4700I: no Ag in external electrode (read); electrode Cu+Ni+Sn per search summary. Ceramic body Mn-Ni-Co oxide estimated."
+   ],
+   "nickel": [
+    0.12,
+    "?",
+    "Murata NCU18 spec JEWB01BR-4700I: no Ag in external electrode (read); electrode Cu+Ni+Sn per search summary. Ceramic body Mn-Ni-Co oxide estimated."
+   ],
+   "tin": [
+    0.2,
+    "?",
+    "Murata NCU18 spec JEWB01BR-4700I: no Ag in external electrode (read); electrode Cu+Ni+Sn per search summary. Ceramic body Mn-Ni-Co oxide estimated."
+   ],
+   "manganese": [
+    1.2,
+    "?",
+    "Murata NCU18 spec JEWB01BR-4700I: no Ag in external electrode (read); electrode Cu+Ni+Sn per search summary. Ceramic body Mn-Ni-Co oxide estimated."
+   ],
+   "cobalt": [
+    0.4,
+    "?",
+    "Murata NCU18 spec JEWB01BR-4700I: no Ag in external electrode (read); electrode Cu+Ni+Sn per search summary. Ceramic body Mn-Ni-Co oxide estimated."
+   ],
+   "silica": [
+    0.1,
+    "?",
+    "Murata NCU18 spec JEWB01BR-4700I: no Ag in external electrode (read); electrode Cu+Ni+Sn per search summary. Ceramic body Mn-Ni-Co oxide estimated."
+   ],
+   "ceramic": [
+    1.73,
+    "?",
+    "Murata NCU18 spec JEWB01BR-4700I: no Ag in external electrode (read); electrode Cu+Ni+Sn per search summary. Ceramic body Mn-Ni-Co oxide estimated."
+   ]
+  },
+  "doc": "https://pim.murata.com/asset/pim4/ntcForTemperatureSensor/SPEC_NCU18_PDF_NTCFORTEMPERATURESENSOR",
+  "notes": "No Murata chemical-content table found. Ceramic (oxide of Mn/Ni/Co) takes remainder."
+ },
+ "mlcc-100V": {
+  "part": "TDK C3225X7S2A475K200AB",
+  "mass_mg": [
+   85,
+   "?",
+   "3.2x2.5x2.0 mm = 16 mm3 x ~5.5 g/cm3 x 0.97 fill = 85 mg; Ni inner electrodes ~20 % of mass for a many-layer 4.7 uF X7S part; Cu/Ni/Sn termination ~6 %; BaTiO3 = 58.9 % Ba, 20.5 % Ti, 20.6 % O; remaining 2 % dopants (Mg, Dy, Si) go to other"
+  ],
+  "materials": {
+   "barium": [
+    36.292,
+    "?",
+    "3.2x2.5x2.0 mm = 16 mm3 x ~5.5 g/cm3 x 0.97 fill = 85 mg; Ni inner electrodes ~20 % of mass for a many-layer 4.7 uF X7S part; Cu/Ni/Sn termination ~6 %; BaTiO3 = 58.9 % Ba, 20.5 % Ti, 20.6 % O; remaining 2 % dopants (Mg, Dy, Si) go to other"
+   ],
+   "titanium": [
+    12.651,
+    "?",
+    "3.2x2.5x2.0 mm = 16 mm3 x ~5.5 g/cm3 x 0.97 fill = 85 mg; Ni inner electrodes ~20 % of mass for a many-layer 4.7 uF X7S part; Cu/Ni/Sn termination ~6 %; BaTiO3 = 58.9 % Ba, 20.5 % Ti, 20.6 % O; remaining 2 % dopants (Mg, Dy, Si) go to other"
+   ],
+   "oxygen": [
+    12.682,
+    "?",
+    "3.2x2.5x2.0 mm = 16 mm3 x ~5.5 g/cm3 x 0.97 fill = 85 mg; Ni inner electrodes ~20 % of mass for a many-layer 4.7 uF X7S part; Cu/Ni/Sn termination ~6 %; BaTiO3 = 58.9 % Ba, 20.5 % Ti, 20.6 % O; remaining 2 % dopants (Mg, Dy, Si) go to other"
+   ],
+   "nickel": [
+    17.425,
+    "?",
+    "3.2x2.5x2.0 mm = 16 mm3 x ~5.5 g/cm3 x 0.97 fill = 85 mg; Ni inner electrodes ~20 % of mass for a many-layer 4.7 uF X7S part; Cu/Ni/Sn termination ~6 %; BaTiO3 = 58.9 % Ba, 20.5 % Ti, 20.6 % O; remaining 2 % dopants (Mg, Dy, Si) go to other"
+   ],
+   "copper": [
+    2.125,
+    "?",
+    "3.2x2.5x2.0 mm = 16 mm3 x ~5.5 g/cm3 x 0.97 fill = 85 mg; Ni inner electrodes ~20 % of mass for a many-layer 4.7 uF X7S part; Cu/Ni/Sn termination ~6 %; BaTiO3 = 58.9 % Ba, 20.5 % Ti, 20.6 % O; remaining 2 % dopants (Mg, Dy, Si) go to other"
+   ],
+   "tin": [
+    2.55,
+    "?",
+    "3.2x2.5x2.0 mm = 16 mm3 x ~5.5 g/cm3 x 0.97 fill = 85 mg; Ni inner electrodes ~20 % of mass for a many-layer 4.7 uF X7S part; Cu/Ni/Sn termination ~6 %; BaTiO3 = 58.9 % Ba, 20.5 % Ti, 20.6 % O; remaining 2 % dopants (Mg, Dy, Si) go to other"
+   ],
+   "other": [
+    1.275,
+    "?",
+    "remainder to total mass; unlisted fillers, dopants, glue, plating"
+   ]
+  },
+  "doc": "none (TDK sheet link in the device file is only an electrical data sheet; no declaration read)",
+  "notes": "Not a maker declaration; BaTiO3 split by stoichiometry. No Pd, Ag, Bi, Sb, Co expected (base-metal Ni/Cu electrodes)."
+ },
+ "mlcc-250V": {
+  "part": "TDK C3225X7R2E104M200AE",
+  "mass_mg": [
+   90,
+   "?",
+   "same body as above, 90 mg (thicker dielectric, few layers); Ni ~8 %, termination ~6 %; BaTiO3 stoichiometry"
+  ],
+  "materials": {
+   "barium": [
+    44.787,
+    "?",
+    "same body as above, 90 mg (thicker dielectric, few layers); Ni ~8 %, termination ~6 %; BaTiO3 stoichiometry"
+   ],
+   "titanium": [
+    15.612,
+    "?",
+    "same body as above, 90 mg (thicker dielectric, few layers); Ni ~8 %, termination ~6 %; BaTiO3 stoichiometry"
+   ],
+   "oxygen": [
+    15.651,
+    "?",
+    "same body as above, 90 mg (thicker dielectric, few layers); Ni ~8 %, termination ~6 %; BaTiO3 stoichiometry"
+   ],
+   "nickel": [
+    7.65,
+    "?",
+    "same body as above, 90 mg (thicker dielectric, few layers); Ni ~8 %, termination ~6 %; BaTiO3 stoichiometry"
+   ],
+   "copper": [
+    2.25,
+    "?",
+    "same body as above, 90 mg (thicker dielectric, few layers); Ni ~8 %, termination ~6 %; BaTiO3 stoichiometry"
+   ],
+   "tin": [
+    2.7,
+    "?",
+    "same body as above, 90 mg (thicker dielectric, few layers); Ni ~8 %, termination ~6 %; BaTiO3 stoichiometry"
+   ],
+   "other": [
+    1.35,
+    "?",
+    "remainder to total mass; unlisted fillers, dopants, glue, plating"
+   ]
+  },
+  "doc": "none (TDK sheet link in the device file is only an electrical data sheet; no declaration read)",
+  "notes": "Thick-dielectric 250 V part, little nickel."
+ },
+ "mlcc-25V": {
+  "part": "generic 10 uF 25 V X7R",
+  "mass_mg": [
+   45,
+   "?",
+   "3.2x2.5x1.6 mm = 12.8 mm3 x ~5.5 x 0.64 (voids/thin parts) ~ 45 mg; 10 uF at 25 V needs ~25 % Ni by mass; termination ~6 %"
+  ],
+  "materials": {
+   "barium": [
+    17.888,
+    "?",
+    "3.2x2.5x1.6 mm = 12.8 mm3 x ~5.5 x 0.64 (voids/thin parts) ~ 45 mg; 10 uF at 25 V needs ~25 % Ni by mass; termination ~6 %"
+   ],
+   "titanium": [
+    6.235,
+    "?",
+    "3.2x2.5x1.6 mm = 12.8 mm3 x ~5.5 x 0.64 (voids/thin parts) ~ 45 mg; 10 uF at 25 V needs ~25 % Ni by mass; termination ~6 %"
+   ],
+   "oxygen": [
+    6.251,
+    "?",
+    "3.2x2.5x1.6 mm = 12.8 mm3 x ~5.5 x 0.64 (voids/thin parts) ~ 45 mg; 10 uF at 25 V needs ~25 % Ni by mass; termination ~6 %"
+   ],
+   "nickel": [
+    11.475,
+    "?",
+    "3.2x2.5x1.6 mm = 12.8 mm3 x ~5.5 x 0.64 (voids/thin parts) ~ 45 mg; 10 uF at 25 V needs ~25 % Ni by mass; termination ~6 %"
+   ],
+   "copper": [
+    1.125,
+    "?",
+    "3.2x2.5x1.6 mm = 12.8 mm3 x ~5.5 x 0.64 (voids/thin parts) ~ 45 mg; 10 uF at 25 V needs ~25 % Ni by mass; termination ~6 %"
+   ],
+   "tin": [
+    1.35,
+    "?",
+    "3.2x2.5x1.6 mm = 12.8 mm3 x ~5.5 x 0.64 (voids/thin parts) ~ 45 mg; 10 uF at 25 V needs ~25 % Ni by mass; termination ~6 %"
+   ],
+   "other": [
+    0.675,
+    "?",
+    "remainder to total mass; unlisted fillers, dopants, glue, plating"
+   ]
+  },
+  "doc": "none (TDK sheet link in the device file is only an electrical data sheet; no declaration read)",
+  "notes": "Generic part, no maker named; typical-construction estimate."
+ },
+ "mlcc-50V": {
+  "part": "generic 100 nF 50 V X7R",
+  "mass_mg": [
+   5.5,
+   "?",
+   "1.6x0.8x0.8 mm = 1.0 mm3 x 5.5 g/cm3 ~ 5.5 mg; Ni ~12 %; termination ~6 %"
+  ],
+  "materials": {
+   "barium": [
+    2.591,
+    "?",
+    "1.6x0.8x0.8 mm = 1.0 mm3 x 5.5 g/cm3 ~ 5.5 mg; Ni ~12 %; termination ~6 %"
+   ],
+   "titanium": [
+    0.903,
+    "?",
+    "1.6x0.8x0.8 mm = 1.0 mm3 x 5.5 g/cm3 ~ 5.5 mg; Ni ~12 %; termination ~6 %"
+   ],
+   "oxygen": [
+    0.906,
+    "?",
+    "1.6x0.8x0.8 mm = 1.0 mm3 x 5.5 g/cm3 ~ 5.5 mg; Ni ~12 %; termination ~6 %"
+   ],
+   "nickel": [
+    0.687,
+    "?",
+    "1.6x0.8x0.8 mm = 1.0 mm3 x 5.5 g/cm3 ~ 5.5 mg; Ni ~12 %; termination ~6 %"
+   ],
+   "copper": [
+    0.165,
+    "?",
+    "1.6x0.8x0.8 mm = 1.0 mm3 x 5.5 g/cm3 ~ 5.5 mg; Ni ~12 %; termination ~6 %"
+   ],
+   "tin": [
+    0.165,
+    "?",
+    "1.6x0.8x0.8 mm = 1.0 mm3 x 5.5 g/cm3 ~ 5.5 mg; Ni ~12 %; termination ~6 %"
+   ],
+   "other": [
+    0.083,
+    "?",
+    "remainder to total mass; unlisted fillers, dopants, glue, plating"
+   ]
+  },
+  "doc": "none (TDK sheet link in the device file is only an electrical data sheet; no declaration read)",
+  "notes": "Generic part; typical-construction estimate."
+ },
+ "bulk": {
+  "part": "Nichicon UPW1J222MHD",
+  "mass_mg": [
+   16000,
+   "?",
+   "no weight published in sources read; the device file had 13 g '?'; size-based 18x40 mm can (dimensions K: Nichicon UPW catalogue table, https://www.nichicon.co.jp/english/series_items/catalog_pdf/e-upw.pdf, row UPW1J222MHD 18x40); can 18x40x0.3 mm wall = 2.2 g Al; foils ~3.8 g Al; electrolyte ~4.5 g; paper 1.5 g; rubber 1.2 g; sleeve/seat plate 1.5 g; mass ~16 g from volume 10.2 cm3 x 1.6 g/cm3"
+  ],
+  "materials": {
+   "aluminium": [
+    6000,
+    "?",
+    "18x40 mm can (dimensions K: Nichicon UPW catalogue table, https://www.nichicon.co.jp/english/series_items/catalog_pdf/e-upw.pdf, row UPW1J222MHD 18x40); can 18x40x0.3 mm wall = 2.2 g Al; foils ~3.8 g Al; electrolyte ~4.5 g; paper 1.5 g; rubber 1.2 g; sleeve/seat plate 1.5 g; mass ~16 g from volume 10.2 cm3 x 1.6 g/cm3"
+   ],
+   "electrolyte": [
+    4500,
+    "?",
+    "18x40 mm can (dimensions K: Nichicon UPW catalogue table, https://www.nichicon.co.jp/english/series_items/catalog_pdf/e-upw.pdf, row UPW1J222MHD 18x40); can 18x40x0.3 mm wall = 2.2 g Al; foils ~3.8 g Al; electrolyte ~4.5 g; paper 1.5 g; rubber 1.2 g; sleeve/seat plate 1.5 g; mass ~16 g from volume 10.2 cm3 x 1.6 g/cm3"
+   ],
+   "paper": [
+    1500,
+    "?",
+    "18x40 mm can (dimensions K: Nichicon UPW catalogue table, https://www.nichicon.co.jp/english/series_items/catalog_pdf/e-upw.pdf, row UPW1J222MHD 18x40); can 18x40x0.3 mm wall = 2.2 g Al; foils ~3.8 g Al; electrolyte ~4.5 g; paper 1.5 g; rubber 1.2 g; sleeve/seat plate 1.5 g; mass ~16 g from volume 10.2 cm3 x 1.6 g/cm3"
+   ],
+   "plastic": [
+    2700,
+    "?",
+    "18x40 mm can (dimensions K: Nichicon UPW catalogue table, https://www.nichicon.co.jp/english/series_items/catalog_pdf/e-upw.pdf, row UPW1J222MHD 18x40); can 18x40x0.3 mm wall = 2.2 g Al; foils ~3.8 g Al; electrolyte ~4.5 g; paper 1.5 g; rubber 1.2 g; sleeve/seat plate 1.5 g; mass ~16 g from volume 10.2 cm3 x 1.6 g/cm3"
+   ],
+   "iron": [
+    150,
+    "?",
+    "CP lead wire steel core"
+   ],
+   "copper": [
+    60,
+    "?",
+    "CP lead wire cladding"
+   ],
+   "tin": [
+    15,
+    "?",
+    "lead plating"
+   ],
+   "aluminium oxide": [
+    400,
+    "?",
+    "formed dielectric layer"
+   ],
+   "other": [
+    675,
+    "?",
+    "remainder to total mass; unlisted fillers, dopants, glue, plating"
+   ]
+  },
+  "doc": "none",
+  "notes": "Case size 18x40 mm is K; every mass is an estimate. Electrolyte is a mixture (ethylene glycol/ammonium salts, water) - not split."
+ },
+ "film-x2": {
+  "part": "TDK B32923C3105K000",
+  "mass_mg": [
+   6000,
+   "?",
+   "volume x density; sheet gives no weight in text read"
+  ],
+  "materials": {
+   "plastic": [
+    5665,
+    "?",
+    "1 uF, 22.5 mm spacing, max box 11.0x20.5x26.5 mm (K, TDK B32921-928 sheet table 'lead spacing 22.5 mm', https://sy-dep-epc-lpc.web.cern.ch/components/datasheets/epc-lpc%20(converters)/B32921_928_X2-Film-Capacitor_(TDK).pdf); PP film: area = C d/(e0 er) with d=5 um, er=2.2 -> 0.26 m2 per film, 2 films, 1.17 g each = 2.3 g; box ~6 g at 85 % fill x 1.2 g/cm3"
+   ],
+   "aluminium": [
+    25,
+    "?",
+    "metallisation 2 x 0.26 m2 x ~30 nm"
+   ],
+   "zinc": [
+    40,
+    "?",
+    "zinc heavy edge / schoop"
+   ],
+   "tin": [
+    120,
+    "?",
+    "contact layer and lead plating"
+   ],
+   "copper": [
+    60,
+    "?",
+    "CP wire cladding"
+   ],
+   "iron": [
+    90,
+    "?",
+    "CP wire core 0.8 mm x ~20 mm x 2"
+   ]
+  },
+  "doc": "none",
+  "notes": "Dimensions K, masses estimates."
+ },
+ "film-x2-330": {
+  "part": "TDK B32922C3334K000",
+  "mass_mg": [
+   1600,
+   "?",
+   "volume x density"
+  ],
+  "materials": {
+   "plastic": [
+    1435,
+    "?",
+    "0.33 uF, 15 mm spacing, max box 8.0x14.0x18.0 mm (K, same TDK table); film 0.39 g x 2 by the same C d/(e0 er) sum"
+   ],
+   "aluminium": [
+    10,
+    "?",
+    "metallisation"
+   ],
+   "zinc": [
+    15,
+    "?",
+    "edge"
+   ],
+   "tin": [
+    50,
+    "?",
+    "schoop + lead plating"
+   ],
+   "copper": [
+    35,
+    "?",
+    "CP wire cladding"
+   ],
+   "iron": [
+    55,
+    "?",
+    "CP wire core"
+   ]
+  },
+  "doc": "none",
+  "notes": "Dimensions K, masses estimates."
+ },
+ "cap-y": {
+  "part": "Murata DE1E3KX222MA4BN01F",
+  "mass_mg": [
+   900,
+   "?",
+   "Murata DE1 Y1 disc 9x7 mm, 10 mm spacing (distributor listing seen in search, not a maker sheet): ceramic ~8 mm dia x 0.6 mm = 0.17 g; epoxy coat ~0.6 g; Ag electrodes 2 x 50 mm2 x 10 um x 10.5 = 10 mg; leads 0.6 mm Cu 25 mm x 2 ~0.13 g"
+  ],
+  "materials": {
+   "barium": [
+    100.116,
+    "?",
+    "Murata DE1 Y1 disc 9x7 mm, 10 mm spacing (distributor listing seen in search, not a maker sheet): ceramic ~8 mm dia x 0.6 mm = 0.17 g; epoxy coat ~0.6 g; Ag electrodes 2 x 50 mm2 x 10 um x 10.5 = 10 mg; leads 0.6 mm Cu 25 mm x 2 ~0.13 g"
+   ],
+   "titanium": [
+    34.898,
+    "?",
+    "Murata DE1 Y1 disc 9x7 mm, 10 mm spacing (distributor listing seen in search, not a maker sheet): ceramic ~8 mm dia x 0.6 mm = 0.17 g; epoxy coat ~0.6 g; Ag electrodes 2 x 50 mm2 x 10 um x 10.5 = 10 mg; leads 0.6 mm Cu 25 mm x 2 ~0.13 g"
+   ],
+   "oxygen": [
+    34.986,
+    "?",
+    "Murata DE1 Y1 disc 9x7 mm, 10 mm spacing (distributor listing seen in search, not a maker sheet): ceramic ~8 mm dia x 0.6 mm = 0.17 g; epoxy coat ~0.6 g; Ag electrodes 2 x 50 mm2 x 10 um x 10.5 = 10 mg; leads 0.6 mm Cu 25 mm x 2 ~0.13 g"
+   ],
+   "silver": [
+    10,
+    "?",
+    "Murata DE1 Y1 disc 9x7 mm, 10 mm spacing (distributor listing seen in search, not a maker sheet): ceramic ~8 mm dia x 0.6 mm = 0.17 g; epoxy coat ~0.6 g; Ag electrodes 2 x 50 mm2 x 10 um x 10.5 = 10 mg; leads 0.6 mm Cu 25 mm x 2 ~0.13 g"
+   ],
+   "copper": [
+    110,
+    "?",
+    "Murata DE1 Y1 disc 9x7 mm, 10 mm spacing (distributor listing seen in search, not a maker sheet): ceramic ~8 mm dia x 0.6 mm = 0.17 g; epoxy coat ~0.6 g; Ag electrodes 2 x 50 mm2 x 10 um x 10.5 = 10 mg; leads 0.6 mm Cu 25 mm x 2 ~0.13 g"
+   ],
+   "tin": [
+    15,
+    "?",
+    "lead plating + solder to disc"
+   ],
+   "plastic": [
+    595,
+    "?",
+    "coating"
+   ]
+  },
+  "doc": "none",
+  "notes": "Class-2 disc taken as BaTiO3; Murata may add Bi/Sr - not known. 4.7 nF sibling similar mass."
+ },
+ "flyback": {
+  "part": "PQ 32/30 N97 gapped, 5T/18T litz",
+  "mass_mg": [
+   72674,
+   "E",
+   "sum: core set 57.4 g (K, TDK p.2) + copper shown + former/insulation/terminals estimated"
+  ],
+  "materials": {
+   "iron": [
+    28527.8,
+    "?",
+    "N97 MnZn ferrite taken as 71 % Fe2O3, 24 % MnO, 5 % ZnO by weight (typical power ferrite; TDK sheet gives no composition) -> Fe 49.7 %, Mn 18.6 %, Zn 4.0 %, O 27.7 %"
+   ],
+   "manganese": [
+    10676.4,
+    "?",
+    "N97 MnZn ferrite taken as 71 % Fe2O3, 24 % MnO, 5 % ZnO by weight (typical power ferrite; TDK sheet gives no composition) -> Fe 49.7 %, Mn 18.6 %, Zn 4.0 %, O 27.7 %"
+   ],
+   "zinc": [
+    2296.0,
+    "?",
+    "N97 MnZn ferrite taken as 71 % Fe2O3, 24 % MnO, 5 % ZnO by weight (typical power ferrite; TDK sheet gives no composition) -> Fe 49.7 %, Mn 18.6 %, Zn 4.0 %, O 27.7 %"
+   ],
+   "oxygen": [
+    15899.8,
+    "?",
+    "N97 MnZn ferrite taken as 71 % Fe2O3, 24 % MnO, 5 % ZnO by weight (typical power ferrite; TDK sheet gives no composition) -> Fe 49.7 %, Mn 18.6 %, Zn 4.0 %, O 27.7 %"
+   ],
+   "copper": [
+    9971.6,
+    "E",
+    "primary 8.5 A /5 A/mm2 = 1.7 mm2 x 5 turns x 62 mm = 527 mm3; secondary 2.5 A/5 = 0.5 mm2 x 18 x 62 mm = 558 mm3; total 1085 mm3 x 8.96 mg/mm3 = 9722 mg; 62 mm = lN, mean length of turn on former B65880E (K, TDK p.3); plus 250 mg copper in the 12 terminals (estimate)"
+   ],
+   "tin": [
+    25,
+    "?",
+    "terminal plating"
+   ],
+   "plastic": [
+    5277.7,
+    "?",
+    "former GFR thermoset 3.5 g (size estimate), litz serving/tape ~8 % of copper, varnish/clips ~1 g"
+   ]
+  },
+  "doc": "https://www.tdk-electronics.tdk.com/inf/80/db/fer/pq_32_30.pdf",
+  "notes": "Core set mass K; its split into Fe/Mn/Zn/O is a guess (?). Copper is a calculated E. Litz strand count not given. Core set 57400 mg K = iron+manganese+zinc+oxygen lines."
+ },
+ "flyback-sense": {
+  "part": "PQ 32/30 N97 gapped, 5T/18T litz + sense winding",
+  "mass_mg": [
+   72987,
+   "E",
+   "sum: core set 57.4 g (K, TDK p.2) + copper shown + former/insulation/terminals estimated"
+  ],
+  "materials": {
+   "iron": [
+    28527.8,
+    "?",
+    "N97 MnZn ferrite taken as 71 % Fe2O3, 24 % MnO, 5 % ZnO by weight (typical power ferrite; TDK sheet gives no composition) -> Fe 49.7 %, Mn 18.6 %, Zn 4.0 %, O 27.7 %"
+   ],
+   "manganese": [
+    10676.4,
+    "?",
+    "N97 MnZn ferrite taken as 71 % Fe2O3, 24 % MnO, 5 % ZnO by weight (typical power ferrite; TDK sheet gives no composition) -> Fe 49.7 %, Mn 18.6 %, Zn 4.0 %, O 27.7 %"
+   ],
+   "zinc": [
+    2296.0,
+    "?",
+    "N97 MnZn ferrite taken as 71 % Fe2O3, 24 % MnO, 5 % ZnO by weight (typical power ferrite; TDK sheet gives no composition) -> Fe 49.7 %, Mn 18.6 %, Zn 4.0 %, O 27.7 %"
+   ],
+   "oxygen": [
+    15899.8,
+    "?",
+    "N97 MnZn ferrite taken as 71 % Fe2O3, 24 % MnO, 5 % ZnO by weight (typical power ferrite; TDK sheet gives no composition) -> Fe 49.7 %, Mn 18.6 %, Zn 4.0 %, O 27.7 %"
+   ],
+   "copper": [
+    10284.6,
+    "E",
+    "primary 8.5 A /5 A/mm2 = 1.7 mm2 x 5 turns x 62 mm = 527 mm3; secondary 2.5 A/5 = 0.5 mm2 x 18 x 62 mm = 558 mm3; total 1085 mm3 x 8.96 mg/mm3 = 9722 mg; 62 mm = lN, mean length of turn on former B65880E (K, TDK p.3); sense winding 18 turns of 0.2 mm wire = 18x62x0.0314 = 35 mm3 = 313 mg; plus 250 mg copper in the 12 terminals (estimate)"
+   ],
+   "tin": [
+    25,
+    "?",
+    "terminal plating"
+   ],
+   "plastic": [
+    5277.7,
+    "?",
+    "former GFR thermoset 3.5 g (size estimate), litz serving/tape ~8 % of copper, varnish/clips ~1 g"
+   ]
+  },
+  "doc": "https://www.tdk-electronics.tdk.com/inf/80/db/fer/pq_32_30.pdf",
+  "notes": "Core set mass K; its split into Fe/Mn/Zn/O is a guess (?). Copper is a calculated E. Litz strand count not given. Core set 57400 mg K = iron+manganese+zinc+oxygen lines."
+ },
+ "coil": {
+  "part": "Wuerth 7447709470 (WE-PD 47 uH)",
+  "mass_mg": [
+   4000,
+   "?",
+   "size estimate; the device file 6 g was '?'"
+  ],
+  "materials": {
+   "copper": [
+    1776.0,
+    "?",
+    "12x12x8 mm (K: Wuerth 7447709470 sheet, RDC 46 mOhm typ, 3.8 A). Copper: R=rho*l/A -> l/A=0.046/1.72e-5=2674 mm-1; ~17 turns x 40 mm = 680 mm -> A=0.254 mm2, V=173 mm3 = 1.55 g; +90 mg terminals"
+   ],
+   "tin": [
+    10,
+    "?",
+    "terminal plating"
+   ],
+   "iron": [
+    595.0,
+    "?",
+    "NiZn(Cu) ferrite taken as 50 % Fe2O3, 20 % NiO, 20 % ZnO, 10 % CuO"
+   ],
+   "nickel": [
+    266.9,
+    "?",
+    "same"
+   ],
+   "zinc": [
+    273.7,
+    "?",
+    "same"
+   ],
+   "oxygen": [
+    428.4,
+    "?",
+    "same"
+   ],
+   "plastic": [
+    700,
+    "?",
+    "resin shield, glue"
+   ]
+  },
+  "doc": "none",
+  "notes": "Dimensions and RDC K; masses and ferrite type guessed. 'copper (in ferrite)' to be added to copper."
+ },
+ "choke": {
+  "part": "Wuerth 744824433 (WE-CMB 2x3.3 mH 4 A)",
+  "mass_mg": [
+   48000,
+   "?",
+   "size estimate; the device file 30 g '?'"
+  ],
+  "materials": {
+   "copper": [
+    22000,
+    "?",
+    "WE-CMB 744824433: RDC 35 mOhm max per winding, 4 A (K, Wuerth sheet); wire 1.0 mm (0.785 mm2, ~5 A/mm2): l=0.033/1.72e-5 x 0.785 = 1506 mm; V=1182 mm3 per winding x2 = 2364 mm3 x 8.96 = 21.2 g; +0.8 g pins"
+   ],
+   "tin": [
+    50,
+    "?",
+    "pin plating"
+   ],
+   "iron": [
+    10472.0,
+    "?",
+    "MnZn high-mu ferrite taken as 68 % Fe2O3, 24 % MnO, 8 % ZnO"
+   ],
+   "manganese": [
+    4092.0,
+    "?",
+    "same"
+   ],
+   "zinc": [
+    1408.0,
+    "?",
+    "same"
+   ],
+   "oxygen": [
+    6028.0,
+    "?",
+    "same"
+   ],
+   "plastic": [
+    3950,
+    "?",
+    "case, bobbin, glue"
+   ]
+  },
+  "doc": "none",
+  "notes": "Sheet read for RDC and size only; masses guessed."
+ },
+ "varistor": {
+  "part": "Littelfuse V14P150P",
+  "mass_mg": [
+   2600,
+   "?",
+   "UltraMOV 14 mm: disc 12.5 mm dia x 1.8 mm = 239 mm3 x 5.6 = 1.34 g; ZnO ~94 %; Bi2O3 2.5 %, Sb2O3 3 %, Co3O4 1 %, MnO2 0.7 %, NiO 0.5 % (typical ZnO varistor recipe, not a Littelfuse figure); Ag electrodes 2 x 123 mm2 x 12 um x 10.5 = 31 mg"
+  ],
+  "materials": {
+   "zinc": [
+    1011.963,
+    "?",
+    "UltraMOV 14 mm: disc 12.5 mm dia x 1.8 mm = 239 mm3 x 5.6 = 1.34 g; ZnO ~94 %; Bi2O3 2.5 %, Sb2O3 3 %, Co3O4 1 %, MnO2 0.7 %, NiO 0.5 % (typical ZnO varistor recipe, not a Littelfuse figure); Ag electrodes 2 x 123 mm2 x 12 um x 10.5 = 31 mg"
+   ],
+   "oxygen": [
+    266.171,
+    "?",
+    "UltraMOV 14 mm: disc 12.5 mm dia x 1.8 mm = 239 mm3 x 5.6 = 1.34 g; ZnO ~94 %; Bi2O3 2.5 %, Sb2O3 3 %, Co3O4 1 %, MnO2 0.7 %, NiO 0.5 % (typical ZnO varistor recipe, not a Littelfuse figure); Ag electrodes 2 x 123 mm2 x 12 um x 10.5 = 31 mg; O of ZnO and of the minor oxides"
+   ],
+   "bismuth": [
+    30.05,
+    "?",
+    "UltraMOV 14 mm: disc 12.5 mm dia x 1.8 mm = 239 mm3 x 5.6 = 1.34 g; ZnO ~94 %; Bi2O3 2.5 %, Sb2O3 3 %, Co3O4 1 %, MnO2 0.7 %, NiO 0.5 % (typical ZnO varistor recipe, not a Littelfuse figure); Ag electrodes 2 x 123 mm2 x 12 um x 10.5 = 31 mg"
+   ],
+   "antimony": [
+    33.567,
+    "?",
+    "UltraMOV 14 mm: disc 12.5 mm dia x 1.8 mm = 239 mm3 x 5.6 = 1.34 g; ZnO ~94 %; Bi2O3 2.5 %, Sb2O3 3 %, Co3O4 1 %, MnO2 0.7 %, NiO 0.5 % (typical ZnO varistor recipe, not a Littelfuse figure); Ag electrodes 2 x 123 mm2 x 12 um x 10.5 = 31 mg"
+   ],
+   "cobalt": [
+    9.836,
+    "?",
+    "UltraMOV 14 mm: disc 12.5 mm dia x 1.8 mm = 239 mm3 x 5.6 = 1.34 g; ZnO ~94 %; Bi2O3 2.5 %, Sb2O3 3 %, Co3O4 1 %, MnO2 0.7 %, NiO 0.5 % (typical ZnO varistor recipe, not a Littelfuse figure); Ag electrodes 2 x 123 mm2 x 12 um x 10.5 = 31 mg"
+   ],
+   "manganese": [
+    5.928,
+    "?",
+    "UltraMOV 14 mm: disc 12.5 mm dia x 1.8 mm = 239 mm3 x 5.6 = 1.34 g; ZnO ~94 %; Bi2O3 2.5 %, Sb2O3 3 %, Co3O4 1 %, MnO2 0.7 %, NiO 0.5 % (typical ZnO varistor recipe, not a Littelfuse figure); Ag electrodes 2 x 123 mm2 x 12 um x 10.5 = 31 mg"
+   ],
+   "nickel": [
+    5.266,
+    "?",
+    "UltraMOV 14 mm: disc 12.5 mm dia x 1.8 mm = 239 mm3 x 5.6 = 1.34 g; ZnO ~94 %; Bi2O3 2.5 %, Sb2O3 3 %, Co3O4 1 %, MnO2 0.7 %, NiO 0.5 % (typical ZnO varistor recipe, not a Littelfuse figure); Ag electrodes 2 x 123 mm2 x 12 um x 10.5 = 31 mg"
+   ],
+   "silver": [
+    31,
+    "?",
+    "UltraMOV 14 mm: disc 12.5 mm dia x 1.8 mm = 239 mm3 x 5.6 = 1.34 g; ZnO ~94 %; Bi2O3 2.5 %, Sb2O3 3 %, Co3O4 1 %, MnO2 0.7 %, NiO 0.5 % (typical ZnO varistor recipe, not a Littelfuse figure); Ag electrodes 2 x 123 mm2 x 12 um x 10.5 = 31 mg"
+   ],
+   "copper": [
+    225,
+    "?",
+    "0.8 mm leads 25 mm x 2"
+   ],
+   "tin": [
+    15,
+    "?",
+    "lead plating"
+   ],
+   "plastic": [
+    1000,
+    "?",
+    "coat"
+   ]
+  },
+  "doc": "none",
+  "notes": "Zinc oxide ~1260 mg (94 % of 1340 mg disc) is given as zinc + oxygen; bismuth, antimony, cobalt, manganese, nickel as elements, silver on electrodes. Recipe is typical, not Littelfuse's."
+ },
+ "fuse": {
+  "part": "Littelfuse 0215006.MXP (6.3 A 5x20 ceramic, time-lag)",
+  "mass_mg": [
+   1000,
+   "?",
+   "the device file 1 g '?'; size estimate"
+  ],
+  "materials": {
+   "ceramic": [
+    540,
+    "?",
+    "5x20 ceramic tube: steatite/alumina wall 0.8 mm = ~190 mm3 x 2.8 = 0.53 g; nickel-plated brass caps (Cu63/Zn37) ~0.31 g; element: tinned copper/silver wire ~70 mg"
+   ],
+   "copper": [
+    220,
+    "?",
+    "5x20 ceramic tube: steatite/alumina wall 0.8 mm = ~190 mm3 x 2.8 = 0.53 g; nickel-plated brass caps (Cu63/Zn37) ~0.31 g; element: tinned copper/silver wire ~70 mg"
+   ],
+   "zinc": [
+    115,
+    "?",
+    "5x20 ceramic tube: steatite/alumina wall 0.8 mm = ~190 mm3 x 2.8 = 0.53 g; nickel-plated brass caps (Cu63/Zn37) ~0.31 g; element: tinned copper/silver wire ~70 mg"
+   ],
+   "nickel": [
+    8,
+    "?",
+    "cap plating"
+   ],
+   "tin": [
+    35,
+    "?",
+    "solder/element coat"
+   ],
+   "silver": [
+    10,
+    "?",
+    "possible element/solder alloy; not confirmed"
+   ],
+   "iron": [
+    5,
+    "?",
+    "spring?"
+   ],
+   "other": [
+    67,
+    "?",
+    "remainder to total mass; unlisted fillers, dopants, glue, plating"
+   ]
+  },
+  "doc": "none",
+  "notes": "Maker's declaration page 21506_3.aspx failed (expired certificate); not retried."
+ },
+ "chip-fuse": {
+  "part": "1206 1 A chip fuse",
+  "mass_mg": [
+   10,
+   "?",
+   "1206 chip ~10 mg typical"
+  ],
+  "materials": {
+   "ceramic": [
+    6.0,
+    "?",
+    "alumina body"
+   ],
+   "glass": [
+    1.5,
+    "?",
+    "overglaze"
+   ],
+   "silver": [
+    0.5,
+    "?",
+    "termination/element, assumed"
+   ],
+   "nickel": [
+    0.4,
+    "?",
+    "term barrier"
+   ],
+   "tin": [
+    1.2,
+    "?",
+    "term plating"
+   ],
+   "copper": [
+    0.5,
+    "?",
+    "element"
+   ]
+  },
+  "doc": "none",
+  "notes": "Generic; no maker data."
+ },
+ "panel-terminal": {
+  "part": "Phoenix Contact MKDSN 2,5/2-5,08 (1706583)",
+  "mass_mg": [
+   3400,
+   "?",
+   "~3.35 g seen for sibling FKCN 2,5/2 in a search snippet only"
+  ],
+  "materials": {
+   "copper": [
+    420,
+    "?",
+    "brass contact 0.67 g (63/37)"
+   ],
+   "zinc": [
+    250,
+    "?",
+    "same brass"
+   ],
+   "tin": [
+    10,
+    "?",
+    "plating"
+   ],
+   "iron": [
+    700,
+    "?",
+    "steel screws and clamp"
+   ],
+   "plastic": [
+    2020,
+    "?",
+    "PA housing, size estimate"
+   ]
+  },
+  "doc": "none",
+  "notes": "Phoenix page returned 403."
+ },
+ "mains-terminal": {
+  "part": "Wuerth 691216410002",
+  "mass_mg": [
+   6000,
+   "?",
+   "size estimate"
+  ],
+  "materials": {
+   "copper": [
+    780,
+    "?",
+    "brass"
+   ],
+   "zinc": [
+    460,
+    "?",
+    "brass + zinc-plated screws"
+   ],
+   "iron": [
+    1500,
+    "?",
+    "steel screws/clamps"
+   ],
+   "tin": [
+    25,
+    "?",
+    "plating"
+   ],
+   "plastic": [
+    3235,
+    "?",
+    "PA66 housing"
+   ]
+  },
+  "doc": "none",
+  "notes": "Wuerth catalog page not found; PA66 and zinc-plated steel screws seen for other WR-TBL parts in search snippets."
+ },
+ "relay": {
+  "part": "Omron G2RL-1A-E-CV (12 V coil)",
+  "mass_mg": [
+   12000,
+   "E",
+   "the device file says 12 g marked K from Omron sheet p.2; farnell sheet fetch timed out so not re-read by me"
+  ],
+  "materials": {
+   "copper": [
+    3600,
+    "?",
+    "coil ~360 Ohm (12 V, from memory of the series) with 0.07 mm wire: l=360x0.00385/1.72e-5 = 80.6 m, V=310 mm3 = 2.8 g; +0.8 g contact carriers/terminals brass"
+   ],
+   "zinc": [
+    350,
+    "?",
+    "brass"
+   ],
+   "iron": [
+    2500,
+    "?",
+    "yoke, core, armature"
+   ],
+   "silver": [
+    176,
+    "?",
+    "contacts ~0.2 g AgSnO2 88/12 or similar Ag alloy (Cd-free per Omron listing)"
+   ],
+   "tin": [
+    47,
+    "?",
+    "12 % of contact + plating"
+   ],
+   "oxygen": [
+    7,
+    "?",
+    "SnO2"
+   ],
+   "nickel": [
+    10,
+    "?",
+    "plating"
+   ],
+   "plastic": [
+    5310,
+    "?",
+    "PBT bobbin, case, sealant"
+   ]
+  },
+  "doc": "https://www.farnell.com/datasheets/2092132.pdf",
+  "notes": "Contact alloy not confirmed (AgSnIn is a different suffix)."
+ },
+ "crystal": {
+  "part": "8 MHz SMD crystal",
+  "mass_mg": [
+   25,
+   "?",
+   "3.2x2.5x0.8 package ~25 mg typical"
+  ],
+  "materials": {
+   "ceramic": [
+    14,
+    "?",
+    "alumina"
+   ],
+   "iron": [
+    2.0,
+    "?",
+    "kovar lid Fe-Ni-Co"
+   ],
+   "nickel": [
+    1.8,
+    "?",
+    "kovar + plating"
+   ],
+   "cobalt": [
+    0.6,
+    "?",
+    "kovar 17 %"
+   ],
+   "silicon": [
+    0.5,
+    "?",
+    "quartz blank"
+   ],
+   "oxygen": [
+    0.5,
+    "?",
+    "quartz"
+   ],
+   "silver": [
+    0.5,
+    "?",
+    "conductive adhesive/electrode"
+   ],
+   "gold": [
+    0.2,
+    "?",
+    "plating"
+   ],
+   "tungsten": [
+    1.0,
+    "?",
+    "metallisation"
+   ],
+   "plastic": [
+    0.8,
+    "?",
+    "adhesive"
+   ],
+   "other": [
+    3.1,
+    "?",
+    "remainder to total mass; unlisted fillers, dopants, glue, plating"
+   ]
+  },
+  "doc": "none",
+  "notes": "Package not specified; 3.2x2.5 assumed."
+ },
+ "header": {
+  "part": "4-pin 2.54 mm header",
+  "mass_mg": [
+   286,
+   "?",
+   "pins 4x42 mg + housing"
+  ],
+  "materials": {
+   "copper": [
+    159,
+    "?",
+    "phosphor-bronze pins 0.64 sq x 11.5 mm"
+   ],
+   "tin": [
+    17,
+    "?",
+    "bronze alloy + plating"
+   ],
+   "plastic": [
+    110,
+    "?",
+    "housing"
+   ]
+  },
+  "doc": "none",
+  "notes": "Generic."
+ }
+}

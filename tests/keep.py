@@ -10,7 +10,7 @@ rooms that write them one by one.
 import json, pathlib, shutil, sys
 
 TWIN = ('schematic', 'firmware', 'trip', 'relay', 'jump', 'sun', 'house', 'wave', 'circuit', 'board', 'factory', 'heat', 'heat-answer')
-FILES = ('board.jsonl', 'board.svg', 'heat.svg', 'trip.json', 'worst-island.json', 'firmware.json')
+FILES = ('board.jsonl', 'board.svg', 'heat.svg', 'trip.json', 'worst-island.json', 'firmware.json', 'release.json')
 
 
 def main():
