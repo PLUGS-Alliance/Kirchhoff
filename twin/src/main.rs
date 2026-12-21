@@ -70,6 +70,10 @@ fn room(device: &Device, name: &str, out: &str, firmware: &str) -> Result<bool, 
         "wave" => asked(more::wave(device, out, 100, firmware), out, "wave"),
         "wave-quick" => asked(more::wave(device, out, 24, firmware), out, "wave"),
         "trip-planted" => trip::planted(device, out),
+        "trip-healthy" => trip::healthy(device, out, 10000, firmware),
+        "trip-healthy-quick" => trip::healthy(device, out, 1000, firmware),
+        "trip-healthy-trace" => trip::healthy_traced(device, out, 10000, firmware),
+        "trip-island-trace" => trip::island_traced(device, out, firmware),
         _ => Err(format!("there is no room {}", name)),
     }
 }

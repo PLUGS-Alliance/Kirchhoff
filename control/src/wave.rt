@@ -463,6 +463,13 @@ impl Controller {
         if self.half == 0 { 0.0 } else { 500000000.0 / self.half as f64 }
     }
 
+    /// What the watch over the crossings holds, for a trace: the finer time of the last crossing after the rough one, the last
+    /// cycle and how late the crossings have come, in nanoseconds, the half-cycles left of a question, and the cycles in a row
+    /// that have grown during it. The chip doesn't need it.
+    pub fn watched(&self) -> (i32, i32, i32, u32, u32) {
+        (self.finer, self.last_cycle, self.lag, self.asking, self.grown)
+    }
+
     /// Adds up how late the crossings come, and says whether to ask for the mains, or whether the answer is that they are gone. With a motor
     /// in the house the voltage hardly follows the power. The motor's speed does, and the frequency with it.
     ///

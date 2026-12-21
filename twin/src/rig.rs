@@ -264,6 +264,12 @@ pub struct Outcome {
     /// How the chip did, if the rig ran one, and what it did wrong.
     pub chip: Seen,
     pub notes: Vec<String>,
+    /// What the first inverter's watch over the crossings held after each crossing: the time, the finer time of the crossing, the
+    /// cycle and the lag in nanoseconds, the half-cycles left of a question, and the cycles in a row that have grown.
+    pub watched: Vec<[f64; 6]>,
+    /// What the first inverter read at each tick, if a trace was asked for: the time, the two pins at the mains, and whether the
+    /// bridge was on.
+    pub reads: Vec<[f64; 4]>,
 }
 
 /// One period: when it starts, how long the switches are on, which way round the bridge is, and what the averaged stage
@@ -390,6 +396,9 @@ struct Unit {
     began: Option<f64>,
     opened: Option<f64>,
     closings: Vec<(f64, usize, f64)>,
+    /// Whether to keep what the program read at each tick: the time, the two pins at the mains, and whether the bridge was on.
+    keep: bool,
+    reads: Vec<[f64; 4]>,
 }
 
 impl Unit {
@@ -421,7 +430,7 @@ impl Unit {
             panel: plan.panel_volts, shown: 0.0, given: 0.0, into: 0.0, sensed: 0.0, sensed_for: 0,
             out_farads: plan.out_farads * build.capacitor, link_farads: plan.link_farads * build.capacitor,
             filter: plan.filter_henries * build.filter_coil, filter_ohms: plan.filter_ohms,
-            tripped: None, last_power: 0.0, began: None, opened: None, closings: Vec::new(),
+            tripped: None, last_power: 0.0, began: None, opened: None, closings: Vec::new(), keep: false, reads: Vec::new(),
         }
     }
 
@@ -505,6 +514,9 @@ impl Unit {
             panel: counts(panel + noise * dice.bell()),
             link: counts(self.link / plan.link_step + noise * dice.bell()),
         };
+        if self.keep {
+            self.reads.push([0.0, reading.line as f64, reading.neutral as f64, if self.command.bridge { 1.0 } else { 0.0 }]);
+        }
         self.command = self.controller.tick(&self.set, reading);
     }
 
@@ -630,6 +642,10 @@ impl Unit {
         if let Some(joined) = &mut self.chip {
             joined.run(h / self.build.clock, &Pins { line, neutral, current, panel, link });
             now = begins && joined.fresh;
+            if self.keep && joined.fresh {
+                let read = joined.chip.last.read;
+                self.reads.push([time, read[0] as f64, read[1] as f64, if self.command.bridge { 1.0 } else { 0.0 }]);
+            }
         }
         if now {
             self.begin(plan, case, power, sun);
@@ -727,6 +743,14 @@ impl Motor {
             self.speed = 0.0;
         }
         amps
+    }
+
+    /// What its watch over the crossings holds. On the chip, the code beside it holds the same.
+    fn watched(&self) -> (i32, i32, i32, u32, u32) {
+        match &self.chip {
+            Some(joined) => joined.beside.watched(),
+            None => self.controller.watched(),
+        }
     }
 }
 
@@ -854,6 +878,7 @@ pub fn run_with(plan: &Plan, set: &Settings, case: &Case, trace: bool, steps: us
     if let Some((build, power)) = case.second {
         add(build, power, case.seed.wrapping_add(77));
     }
+    units[0].0.keep = trace;
 
     let mut mains = Mains { angle: case.phase, hertz: case.hertz };
     let mut house = House::new(plan, case);
@@ -871,7 +896,9 @@ pub fn run_with(plan: &Plan, set: &Settings, case: &Case, trace: bool, steps: us
         tripped: None, last_power: 0.0, began: None, opened: None, closings: Vec::new(), flaw: Flaw::Nothing, link_alone: 0.0,
         distortion: 0.0, sent: 0.0, power_factor: 0.0, amps: 0.0, direct: 0.0, peak: 0.0, link_peak: 0.0, last_volts: 0.0, first_high: None, last_high: 0.0, high_for: vec![0.0; plan.surges.len()], first_swell: None, swell: 0.0, taken: 0.0,
         possible: 0.0, panel_low: plan.panel_open, powers: Vec::new(), trace: Vec::new(), orders: Vec::new(), chip: UNSEEN, notes: Vec::new(),
+        watched: Vec::new(), reads: Vec::new(),
     };
+    let mut seen_watch = (0i32, 0i32, 0i32, 0u32, 0u32);
     // The current over the last whole cycles before the event, for its harmonics.
     let window = if let Event::Clouds(_, _, _, _) = case.event { opens } else { opens - case.cycles / case.hertz };
     let until = if let Event::Clouds(_, _, _, _) = case.event { case.ends } else { opens };
@@ -906,6 +933,10 @@ pub fn run_with(plan: &Plan, set: &Settings, case: &Case, trace: bool, steps: us
                     unit.begin(plan, case, *power, sun);
                 }
                 unit.tick(plan, volts);
+                if unit.keep {
+                    let last = unit.reads.len() - 1;
+                    unit.reads[last][0] = time;
+                }
                 unit.watch(time);
             }
             if !unit.joined() && unit.began.is_none() && unit.link > result.link_alone {
@@ -1056,6 +1087,11 @@ pub fn run_with(plan: &Plan, set: &Settings, case: &Case, trace: bool, steps: us
             swells = 0.0;
         }
         let unit = &units[0].0;
+        let watch = unit.watched();
+        if watch.0 != seen_watch.0 || watch.1 != seen_watch.1 {
+            seen_watch = watch;
+            result.watched.push([time, watch.0 as f64, watch.1 as f64, watch.2 as f64, watch.3 as f64, watch.4 as f64]);
+        }
         if trace {
             kept += 1;
             if kept % 10 == 0 {
@@ -1076,6 +1112,7 @@ pub fn run_with(plan: &Plan, set: &Settings, case: &Case, trace: bool, steps: us
     }
     // With two, the one that lets go last counts.
     let mut first = true;
+    result.reads = units[0].0.reads.clone();
     for (unit, _, _) in units {
         let later = match (unit.tripped, result.tripped) {
             (Some(one), Some(other)) => Some(if one > other { one } else { other }),

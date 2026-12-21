@@ -492,18 +492,24 @@ pub fn scout(plan: &Arc<Plan>, set: &Settings, size: usize, seeds: u64) -> Vec<T
     worst
 }
 
-/// The same, with more islands to begin with.
-pub fn everything_and(plan: &Arc<Plan>, set: &Settings, size: usize, seed: u64, first: &Vec<Trial>) -> Vec<Found> {
-    let mut dice = Dice::new(seed);
+/// The runs that a trip station draws before it climbs: the standard test, islands, bad mains and healthy mains.
+pub fn drawn(plan: &Plan, set: &Settings, size: usize, dice: &mut Dice) -> Vec<Trial> {
     let mut trials = standard(plan, set, if size > 4000 { 24 } else { 8 });
     for _ in 0..size {
         let seed = (dice.next() * 1.0e15) as u64;
-        trials.push(any_island(plan, set, &mut dice, seed));
+        trials.push(any_island(plan, set, dice, seed));
     }
-    let mut more = bad(plan, &mut dice, size / 10);
+    let mut more = bad(plan, dice, size / 10);
     trials.append(&mut more);
-    let mut more = healthy(plan, &mut dice, size / 10);
+    let mut more = healthy(plan, dice, size / 10);
     trials.append(&mut more);
+    trials
+}
+
+/// The same, with more islands to begin with.
+pub fn everything_and(plan: &Arc<Plan>, set: &Settings, size: usize, seed: u64, first: &Vec<Trial>) -> Vec<Found> {
+    let mut dice = Dice::new(seed);
+    let mut trials = drawn(plan, set, size, &mut dice);
     for trial in first {
         trials.push(*trial);
     }
