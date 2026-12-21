@@ -13,7 +13,7 @@ its logarithm. The shape is this file's choice: Reckon's own shape may differ in
 
 This file has no stage of its own: `stages/run.py` runs only files named `sNN_*.py`.
 """
-import hashlib, json, math, os, pathlib, subprocess
+import hashlib, json, math, os, pathlib, subprocess, sys
 from collections import Counter
 
 import numpy as np
@@ -79,6 +79,21 @@ def device_figure(device, paths):
     return value
 
 
+def rule_figure(key):
+    """The first word of one of the Specification's rules under its default profile, such as 300 for '300 s'. The rules
+    are the Specification's, not the device's: a device file says what the device is, and its limits come from
+    requirements/limits/ (bench/spec.py)."""
+    sys.path.insert(0, str(common.ROOT / 'bench'))
+    import spec
+    try:
+        rules = spec.default().rules()
+    except spec.Refused as why:
+        raise SystemExit(str(why))
+    if key not in rules:
+        raise SystemExit(f'the Specification has no rule {key}')
+    return float(rules[key][0].split()[0])
+
+
 class Inputs:
     """Every input figure of one stage."""
 
@@ -99,8 +114,8 @@ class Inputs:
                 I.range(row['name'], row['lo'], row['mid'], row['hi'], row['unit'], row['mark'], source,
                         low=row.get('low', 0.0), high=row.get('high'), log=row.get('log'))
                 continue
-            if 'device' in row:
-                value = device_figure(device, row['device'])
+            if 'device' in row or 'rule' in row:
+                value = rule_figure(row['rule']) if 'rule' in row else device_figure(device, row['device'])
                 if 'divide' in row:
                     value = value / row['divide']
                 if 'round' in row:

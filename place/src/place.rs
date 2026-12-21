@@ -39,6 +39,32 @@ pub fn device_figure(device: &Value, paths: &Value) -> f64 {
     value
 }
 
+/// The first word of one of the Specification's rules under its default profile, such as 300 for "300 s". The rules are
+/// the Specification's, not the device's: a device file says what the device is, and its limits come from
+/// `requirements/limits/`.
+pub fn rule_figure(ctx: &Context, key: &str) -> f64 {
+    let rules = match &ctx.rules {
+        Ok(rules) => rules,
+        Err(why) => panic!("{}", why),
+    };
+    for (name, text) in rules {
+        if name.as_str() == key {
+            return text.split(' ').next().unwrap().parse().unwrap();
+        }
+    }
+    panic!("the Specification has no rule {}", key)
+}
+
+/// Whether a place's inputs read any of the Specification's rules.
+pub fn needs_rules(ctx: &Context, id: &str) -> bool {
+    for row in place_file(ctx, id).at("inputs").list() {
+        if row.has("rule") {
+            return true;
+        }
+    }
+    false
+}
+
 pub enum Kind {
     Fixed(Value),
     Range { lo: f64, mid: f64, hi: f64, low: Option<f64>, high: Option<f64>, log: bool },
@@ -106,8 +132,8 @@ impl Inputs {
                 rows.push(Row { name, kind: Kind::Range { lo, mid, hi, low: option(Some(&low_v)), high: option(Some(&high_v)), log }, mark, logged });
                 continue;
             }
-            let value = if row.has("device") {
-                let mut v = device_figure(&ctx.device, row.at("device"));
+            let value = if row.has("device") || row.has("rule") {
+                let mut v = if row.has("rule") { rule_figure(ctx, row.at("rule").text()) } else { device_figure(&ctx.device, row.at("device")) };
                 if let Some(d) = row.get("divide") {
                     v = v / d.num();
                 }

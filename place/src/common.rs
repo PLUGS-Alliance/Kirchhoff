@@ -204,6 +204,9 @@ pub struct Context {
     pub out: String,
     pub device: Value,
     pub stamp: Value,
+    /// The Specification's rules under its default profile, each as its figure's text ("300 s"), which the binary reads
+    /// through the Specification port; or why they could not be read.
+    pub rules: Result<Vec<(String, String)>, String>,
 }
 
 impl Context {
@@ -215,6 +218,7 @@ impl Context {
             out: String::from(out),
             device: load(root, "devices/micro-inverter.json"),
             stamp: stamp(root),
+            rules: Err(String::from("the Specification's rules were not read")),
         }
     }
 

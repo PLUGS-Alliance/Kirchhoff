@@ -83,8 +83,18 @@ with the clock times and the stamp out (the stamp's bench hash changes with any 
 
 Stage 1's share of false trips reads its count and its runs from the trip station's own file,
 `results/micro-inverter/trip.json`: the sum of `wrong` and of `runs` over the groups whose name starts with
-`healthy`. They were typed into `s01_design.py` as 14 and 5,000 until 21 December 2026. The twin's last run gives the
-same 14 of 5,000, so no output changed; a new twin run now moves the figure with it.
+`healthy`. They were typed into `s01_design.py` as 14 and 5,000 until 21 December 2026, when the twin's run gave the
+same 14 of 5,000, so no output changed then. The next twin run (the chip's pins follow their source to each reading,
+merged from `whole-bench`) gives 3 of 5,000, and the prediction moved with it. That run also judges each of four
+settings profiles, and Hydro-Québec's fails the trip and jump stations (GAPS 28), so stage 1 now fails with them, in
+both languages.
+
+**Stages 1 to 5 in Rattle.** `lifecycle/` ports them, and `//place:stages` runs all ten stages and writes the same files,
+byte for byte, at seeds 7 and 11 (`lifecycle/README.md`). Two changes to the Python came with the port, each so that a
+figure does not hang on the processor or the C library: stage 2 sums its products left to right and calls `exp` one
+number at a time, where numpy's vectorised `exp` and matrix product rounded as the processor chose (the largest change
+4.6e-16 relative); and the exact chances of stages 3 and 4 use an erfc and an exp written out step by step in
+`common.py`, the same in both languages, not `math.erfc` and `math.exp`.
 
 ## Stage 2, supply chain and logistics
 

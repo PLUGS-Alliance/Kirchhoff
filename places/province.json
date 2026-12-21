@@ -12,7 +12,7 @@
  "why_not_yet": "The physical half needs a system operator's (AESO, BC Hydro, Hydro-Québec, IESO) recorded frequency and voltage through real events, and a count of units by profile. A test station can trip one unit on a grid simulator at each setting (H5, H6); only the grid shows a fleet. Rev 3.",
  "inputs": [
   {"name": "settings", "value": "settings_by_utility", "unit": "", "mark": "K", "source": "requirements/specification.json via the Specification's stamp: each utility's own text, 2026-12-19; the IEEE columns E"},
-  {"name": "device_profile", "value": "BC Hydro, fixed", "unit": "", "mark": "K", "source": "devices/micro-inverter.json rules: dgtir Tables 2 and 3, 59 Hz a fixed set point"},
+  {"name": "device_profile", "value": "BC Hydro, fixed", "unit": "", "mark": "K", "source": "the Specification's default profile, bc-hydro (requirements/limits/micro-inverter.json): dgtir Tables 2 and 3, 59 Hz a fixed set point"},
   {"name": "device_power", "value": 250, "unit": "W", "mark": "K", "source": "devices/micro-inverter.json, rating.power"},
   {"name": "sigma_f", "lo": 0.003, "mid": 0.005, "hi": 0.008, "unit": "Hz", "mark": "?", "source": "a unit's error on its frequency threshold: the crystal's 50 ppm (E) gives 0.003 Hz; IEEE 1547's 10 mHz accuracy, from memory, read as two sigma"},
   {"name": "sigma_v", "lo": 0.3, "mid": 0.5, "hi": 1.0, "unit": "% of nominal", "mark": "E", "source": "a unit's error on its voltage threshold: devices/micro-inverter.json tolerance.divider 1 %, read as two sigma"},

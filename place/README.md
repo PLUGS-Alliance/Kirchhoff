@@ -1,7 +1,8 @@
 # place: stages 6 to 10 in Rattle
 
-The Bench's stages 6 to 10, the device in place, ported from `stages/s06_house.py` .. `stages/s10_country.py`. The
-binary does what `python3 stages/run.py --only 6 7 8 9 10` does, and writes the same files.
+The Bench's stages 6 to 10, the device in place, ported from `stages/s06_house.py` .. `stages/s10_country.py`, and the
+machinery that all ten stages share. Stages 1 to 5 are in `lifecycle/`, beside it. The binary `//place:stages` runs all
+ten, as `python3 stages/run.py` does, and writes the same files, `stages.json` included.
 
 ```
 bazel run //place:stages -- --root "$PWD"                # the full run, into results/stages/
@@ -41,8 +42,11 @@ way by the Python and the Rattle:
 
 Each place file has `about`, `how`, `why_not_yet`, `inputs` and `tables`. Each input is a value, or a range
 `lo .. mid .. hi` read as its 10th, 50th and 90th percentiles, with its unit, its mark (K known, E estimated, ? a guess)
-and its source; `device` takes the figure from `devices/micro-inverter.json`. Each summary names its place file by path
-and sha256 in `place_file`. The marks today:
+and its source; `device` takes the figure from `devices/micro-inverter.json`, and `rule` from the Specification's rules
+under its default profile (`requirements/limits/micro-inverter.json`, read through the Specification port by the binary,
+and by `bench/spec.py` in Python). The rules left the device file when the limits moved (whole-bench, c553432): a device
+file says what the device is, and its limits are the Specification's. Each summary names its place file by path and
+sha256 in `place_file`. The marks today:
 
 | Place | Inputs | K | E | ? |
 | --- | --- | --- | --- | --- |

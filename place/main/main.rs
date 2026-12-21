@@ -71,7 +71,8 @@ fn main() {
         Some(path) => path,
         None => format!("{}/results/stages", root),
     };
-    let ctx = common::Context::new(&root, &out, quick, seed);
+    let mut ctx = common::Context::new(&root, &out, quick, seed);
+    ctx.rules = rules(&root);
     let mut failed = false;
     let mut rows = Vec::new();
     for n in 1..11 {
@@ -88,6 +89,9 @@ fn main() {
                 Err(why) => could_not_run_world(&ctx, "test", why),
             },
             5 => or_not(&ctx, "teardown", lifecycle::s05::run(&ctx)),
+            6..=9 if place::place::needs_rules(&ctx, PLACES[(n - 6) as usize]) && ctx.rules.is_err() => {
+                could_not_run(&ctx, PLACES[(n - 6) as usize], ctx.rules.clone().err().unwrap())
+            }
             6 => place::s06::run(&ctx),
             7 => place::s07::run(&ctx),
             8 => place::s08::run(&ctx),
@@ -139,6 +143,31 @@ fn or_not(ctx: &Context, id: &str, done: Result<Value, String>) -> Value {
 fn could_not_run_world(ctx: &Context, id: &str, why: String) -> Value {
     let stage = Stage::from(common::world(&ctx.root, id).at("stage"));
     common::summary(ctx, &stage, "could not run", Value::Null, &[], vec![("why", s(&why))])
+}
+
+/// The place files of stages 6 to 9, in order.
+const PLACES: [&str; 4] = ["house", "neighbourhood", "city", "province"];
+
+/// The Specification's rules under its default profile, each as its figure's text, as `bench/spec.py`'s
+/// `default().rules()` gives them: the pinned class read through git by //spec/pinned.
+fn rules(root: &str) -> Result<Vec<(String, String)>, String> {
+    let spec = match spec_pinned::load(root, None, false) {
+        Ok(spec) => spec,
+        Err(why) => return Err(why.0),
+    };
+    let found = match spec.rules(None) {
+        Ok(found) => found,
+        Err(why) => return Err(why.0),
+    };
+    let mut out = Vec::new();
+    for (key, figure) in found {
+        if let json::Json::List(items) = figure {
+            if let Some(json::Json::Text(text)) = items.first() {
+                out.push((key, text.clone()));
+            }
+        }
+    }
+    Ok(out)
 }
 
 /// The Specification's limits for keys, under the default profile, as `bench/spec.py`'s `L` gives them: the pinned
