@@ -146,6 +146,32 @@ with tempfile.TemporaryDirectory() as folder:
     else:
         check(moved["try"], False)
 
+    # Refused calls write nothing to the log: a server opened again on it makes them, and the log keeps its bytes and
+    # opens as the board it was.
+    refused_calls = server_only["refused"]
+    path = folder / (refused_calls["log"] + ".jsonl")
+    path.unlink(missing_ok=True)
+    with Server(binary, path) as server:
+        calls(server, {}, refused_calls["calls"], {})
+        before = server.call("describe")
+    logged = path.read_bytes()
+    said = []
+    with Server(binary, path) as server:
+        for t in refused_calls["tries"]:
+            try:
+                said.append((False, server.call(t["call"], **t.get("args", {}))))
+            except Refused as fault:
+                said.append((True, str(fault)))
+    listed = refused_calls["tries"]
+    check(refused_calls["each"], all(no and t["refused"] in words for (no, words), t in zip(said, listed)), said)
+    check(refused_calls["unlogged"], path.read_bytes() == logged, path.read_text())
+    try:
+        with Server(binary, path) as server:
+            again = server.call("describe")
+    except RuntimeError as fault:
+        again = str(fault)
+    check(refused_calls["same"], again == before, again)
+
     # Text that isn't a request.
     texts = server_only["texts"]
     with Server(binary, folder / (texts["log"] + ".jsonl")) as server:

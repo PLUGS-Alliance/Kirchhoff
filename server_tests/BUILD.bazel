@@ -14,10 +14,10 @@ rattle_library(
     deps = ["@rattle//library/std"],
 )
 
-# The drawing server's tests, in process (src/): server/src/main.rs's dispatch to drawing::api, with the log and the
-# files it writes held in memory, and tests/refusals.py's and tests/score.py's tries read from tries/ and given/.
-# Proved: a refused call leaves the session as it was, and a taken one adds at most one log line (src/session.rt);
-# score.py's score, and that a checker that gives every board the same answer scores 0 (src/formula.rt).
+# The drawing server's tests, in process (src/): the server's own session (//server:drawing_server), with the log and
+# the files it writes held in memory, and tests/refusals.py's and tests/score.py's tries read from tries/ and given/.
+# The session's claims are proved in //server. Proved here: score.py's score, and that a checker that gives every board
+# the same answer scores 0 (src/formula.rt).
 rattle_library(
     name = "server_tests",
     srcs = glob(["src/**"]),
@@ -26,6 +26,7 @@ rattle_library(
     deps = [
         ":tries_data",
         "//drawing",
+        "//server:drawing_server",
         "//json",
         "//pyjson",
         "//sha256",
@@ -43,6 +44,7 @@ rattle_library(
     deps = [
         ":server_tests",
         ":tries_data",
+        "//json",
         "@rattle//library/std",
     ],
 )
@@ -69,6 +71,7 @@ rattle_binary(
         "//json",
         "//pyjson",
         "//run",
+        "//server:drawing_server",
         "@rattle//library/std",
     ],
 )

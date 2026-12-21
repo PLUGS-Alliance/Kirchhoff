@@ -1,0 +1,87 @@
+//! One board's session, as the server holds it: `call` is the server's own dispatch of a tool call.
+//!
+//! Proved, whatever the tool, its arguments, the drawing crate's answers and whether the disk takes a write:
+//!
+//! - `unchanged`: a call refused by the rules leaves the session as it was: its board, its log and the files it wrote.
+//! - `kept`: no refused call changes the board or the log, even one refused because the disk wouldn't take a file.
+//! - `logged`: a call either leaves the board and the log as they were, or adds exactly one line to the log. So the
+//!   board never changes without a line in the log.
+//!
+//! The log is `log`: the lines this session appended. On disk the same lines go to the file, through `append` alone,
+//! which adds a line to `log` only once the file holds it. That a file holds what `files` writes is the disk's part,
+//! and isn't proved.
+
+use drawing::design::Design;
+use json::Json;
+use std::string::String;
+use std::vec::Vec;
+
+#[derive(Drop)]
+pub struct Session {
+    /// The log's path. The files the server writes go beside it.
+    pub path: String,
+    /// Whether the log and the files go to disk, as the server's do, or are only held here, as the tests' are.
+    pub on_disk: bool,
+    pub design: Option<Design>,
+    /// Each line this session appended to the log, in order. A log opened again starts this empty: its earlier lines
+    /// are in the file, and made the board.
+    pub log: Vec<String>,
+    /// Each file this session wrote beside the log, by its path.
+    pub written: Vec<String>,
+}
+
+/// Why a call was refused. The server says either as "Refused: " and its text.
+#[derive(Drop)]
+pub enum Refusal {
+    /// The rules refused it, or there is no such tool: nothing was written.
+    Rules(String),
+    /// The disk wouldn't take the log's line, or a file. The board and the log are as they were.
+    Disk(String),
+}
+
+/// Appends a line to the log: to its file, if on disk, and then to `log`. False if the file wouldn't take it, and then
+/// `log` is as it was.
+fn append(log: &mut Vec<String>, path: &str, on_disk: bool, line: String) -> bool
+    ensures { ((result ≡ true) × (log.new ≡ log.old ++ [ line ])) ⊎ ((result ≡ false) × (log.new ≡ log.old)) }
+{
+    if on_disk && !crate::files::append(path, &line) {
+        return false;
+    }
+    log.push(line);
+    true
+}
+
+/// One call of a tool.
+pub fn call(session: &mut Session, tool: &str, args: &Json) -> Result<String, Refusal>
+    ensures unchanged { (fault : _) → result ≡ Err (types.Rules fault) → session.new ≡ session.old }
+    ensures kept {
+        (fault : _) → result ≡ Err fault
+            → (session.new.design ≡ session.old.design) × (session.new.log ≡ session.old.log)
+    }
+    ensures logged {
+        ((session.new.design ≡ session.old.design) × (session.new.log ≡ session.old.log))
+        ⊎ ((line : _) × (session.new.log ≡ session.old.log ++ [ line ]))
+    }
+{
+    if crate::dispatch::is_edit(tool) {
+        match crate::dispatch::edit(&session.design, tool, args) {
+            Ok((next, line, said)) => {
+                // The log comes first, so that what is held is never ahead of it.
+                if !append(&mut session.log, &session.path, session.on_disk, line) {
+                    return Err(Refusal::Disk(format!("couldn't write {}, so nothing changed", session.path)));
+                }
+                session.design = Some(next);
+                Ok(said)
+            }
+            Err(fault) => Err(Refusal::Rules(fault)),
+        }
+    } else {
+        match crate::dispatch::look(&session.design, &session.path, tool, args) {
+            Ok((said, files)) => match crate::files::write_all(&mut session.written, session.on_disk, files) {
+                Ok(()) => Ok(said),
+                Err(path) => Err(Refusal::Disk(format!("couldn't write {}", path))),
+            },
+            Err(fault) => Err(Refusal::Rules(fault)),
+        }
+    }
+}
