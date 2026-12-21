@@ -8,14 +8,21 @@ The program for the inverter's chip, an STM32G431KB. It is a real image for the 
 
 | Part | From | Checked how |
 |---|---|---|
-| `guard.rs`, `jump.rs`, `relay.rs`, `track.rs`, `wave.rs` | `build.py` takes them from the Rattle crate `control/` and leaves out the contracts | Proved in Rattle, for this computer. On the chip's model, each tick runs a second time beside Rattle's own build, and both have to give the same orders |
+| `guard.rs`, `jump.rs`, `relay.rs`, `track.rs`, `wave.rs` | The build ([`firmware_build/`](../firmware_build/README.md)) takes them from the Rattle crate `control/` and leaves out the contracts | Proved in Rattle, for this computer. On the chip's model, each tick runs a second time beside Rattle's own build, and both have to give the same orders |
 | `settings.rs` | The twin writes it from the device file: the pins, the clocks, every limit, and the four settings profiles' windows in `PROFILES` | The schematic check looks at the same pins |
 | `main.rs`, `kernel.rs`, `registers.rs` | Written here | Tested in the firmware station and the trip station. Nothing here is proved |
 
-Rattle makes code for x86-64 Linux alone, so Rust's compiler makes the code for the chip. `build.py` needs Rust with its component `rust-src`, and nothing from the network.
+Rattle makes code for x86-64 Linux alone, so Rust's compiler makes the code for the chip. The build needs Rust with its component `rust-src`, and nothing from the network. It writes `firmware.bin`, `symbols.json` and `release.json` into the folder it is given.
 
 ```bash
-python3 firmware/build.py bazel-bin/twin/twin out/firmware
+bazel build --disk_cache=$HOME/.cache/kirchhoff-disk-cache //twin //firmware_build:build //firmware_build:release
+bazel-bin/firmware_build/build bazel-bin/twin/twin out/firmware
+```
+
+To build it anew, twice, each time with its own Rust library, and compare it with the kept record:
+
+```bash
+bazel-bin/firmware_build/release bazel-bin/twin/twin --record results/micro-inverter/release.json
 ```
 
 ## What it does

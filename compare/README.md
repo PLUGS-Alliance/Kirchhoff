@@ -1,20 +1,22 @@
 # compare
 
 bench/compare.py in Rattle: does this folder's netlist agree with the circuit check's? Both get the same orders, those
-of the control code in the trip station, and the two sets of figures are laid side by side.
+of the control code in the trip station, and the two sets of figures are laid side by side. bench/compare.py was
+retired on 21 December 2026, once this had matched it on a full run (below, and `BENCH-IN-RATTLE.md`). Its last
+version is in git's history.
 
     bazel-bin/compare/compare DEVICE.json FOLDER-OF-THE-CIRCUIT-STATION OUT
 
 It reads the circuit check's deck (steady.cir) for its gate drives and the mains' angle, writes this folder's deck with
 those orders (//circuit_stations), has ngspice solve it through //solver:docker unless OUT/compare.raw is there, and
-writes OUT/compare.json and prints the figures, as compare.py does.
+writes OUT/compare.json and prints the figures, as compare.py did.
 
 ## Where the facts are
 
 bench/compare.json holds what compare.py held as literals: the run's end (0.025 s), when it starts to record
 (0.00833333333 s), its step (5e-08 s), the deck's title and name, the files it reads and writes, the figures of
 losses.json that are not a part's loss, the kinds of part it sums, the stresses it prints and how many decks at once.
-compare.py reads it. The circuit facts and the solver are engine/engine.json's `adapters.circuit` and
+compare.py read it. The circuit facts and the solver are engine/engine.json's `adapters.circuit` and
 `adapters.solver`.
 
 ## Tactical calls
@@ -35,6 +37,11 @@ Nothing has a contract of its own: the core is proved memory-safe, the binary ca
 - Each solving the deck with Docker: compare.cir the same byte for byte, the same `docker run` command, compare.raw the
   same but for ngspice's date line, the same printed lines, compare.json the same as parsed JSON but for `seconds`.
 - compare.py before and after it read bench/compare.json: the same printed lines and figures.
+
+Again on 21 December 2026, before compare.py went, on the circuit folder of that day's full run (a6bcdcf): each solved
+the deck with Docker, and compare.cir was the same byte for byte, compare.raw the same but for ngspice's `Date:` line
+(1,058,996,224 bytes after the header), the 12 printed lines the same, and compare.json the same but for `seconds`. Then
+each was given the same compare.raw: the same lines, and compare.json byte for byte.
 
 ## Not done yet
 

@@ -1,5 +1,5 @@
 {
- "about": "The pins through which each kind of part carries its main current, for the circuit's questions: what a part joins, which nets the power reaches, which way leads from one net to another. bench/deck.py's Circuit holds these in its code (`ends` and `joins`). This copy stands in until bench/kinds.json holds them; family/ reads it in one place, so swapping it is one line.",
+ "about": "The pins through which each kind of part carries its main current, for the circuit's questions: what a part joins, which nets the power reaches, which way leads from one net to another. bench/deck.py's Circuit held these in its code (`ends` and `joins`) until it was retired on 21 December 2026. This copy stands in until bench/kinds.json holds them; family/ reads it in one place, so swapping it is one line.",
  "ends": {
   "relay": ["C1", "C2"],
   "fet-low": ["D", "S"],

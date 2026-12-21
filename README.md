@@ -77,7 +77,7 @@ A miss is a bad board that passes. A false alarm is a good board that is refused
 | `score_shapes`: random pairs near their limit | 1,000 | 1,000 | 0 | 1 | 0.999 |
 | `score_boards`: the example turned, mirrored and moved, and with one fault put in | 36 | 52 | 0 | 4 | 0.889 |
 | `score_nudged`: the example with mains plates nudged at random | 300 | 300 | 0 | 0 | 1.000 |
-| `planted.py`: harmless changes to the proved code, and bugs in it | 13 | 31 | 0 | 2 | 0.846 |
+| `//planted:proofs`: harmless changes to the proved code, and bugs in it | 13 | 31 | 0 | 2 | 0.846 |
 | `kicad.py`: tracks on either side of where the server draws the line, judged by KiCad | 17 | 13 | 0 | 2 | 0.882 |
 
 The four `score_` sets are tests in `//server_tests:tries_test`. Their labels don't come from the server. They were worked out apart from it, from the distances, widths and joints, and are recorded with each board, and `server_tests/src/label.rs` works each one out again. A good board that is turned stays good. They do rest on our reading of the rules. The version that refuses every board scores 0 there. No such score covers the wiring and voltage checks yet: the refusals' tries have one good schematic, and the score sets have a few faults of that kind.
@@ -116,7 +116,7 @@ bazel test --disk_cache=$HOME/.cache/kirchhoff-disk-cache //server_tests:tries_t
 This tries what an agent might get wrong, each refused by name, and scores the checks on the four sets above: in process, on the server's own session, and through the built server over its pipe. `server_tests/README.md` says what each checks.
 
 ```bash
-bazel build //board:board.dev //circuit:circuit.dev && python3 tests/planted.py
+bazel build --disk_cache=$HOME/.cache/kirchhoff-disk-cache //board:board.dev //circuit:circuit.dev //planted:proofs && bazel-bin/planted/proofs
 ```
 
 ```bash

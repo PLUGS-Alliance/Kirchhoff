@@ -1,6 +1,8 @@
 # spoil
 
 tests/stations.py in Rattle. It spoils the micro-inverter one thing at a time and checks whether the stations notice.
+tests/stations.py was retired on 21 December 2026, once this had matched it on a full run (below); its last version is
+in git's history.
 
     bazel build //spoil:spoil
     bazel-bin/spoil/spoil TWIN schematic|board|circuit|devices [OUT]
@@ -31,15 +33,15 @@ Run it from inside the repository: it finds the top of the repository through `s
   - `tally.rt`: the tally, proved.
 - **spoil** (`//spoil:spoil`, `proved = False`). The adapter: the command line and the files.
   - It starts the twin through //run, which calls the C library, so it can't be proved.
-  - It runs ngspice through //fullrun's `spice`, as tests/spice.py does.
+  - It runs ngspice through //fullrun's `spice`, as tests/stations.py ran tests/spice.py.
   - It reads and writes the binary answers in place, in blocks of 4 MiB.
 - **spoil/core/src/golden.rs**. Python's own answers on small inputs, kept as data: see "Where the goldens came from".
 
 ## The facts moved to tests/spoiled.json
 
 tests/stations.py held its cases as code: lambdas and numpy expressions. They are now data in tests/spoiled.json, in a
-small vocabulary. Both programs read it. tests/stations.py interprets it, and its outputs stayed the same (checked
-below).
+small vocabulary. Both programs read it until the Python went. tests/stations.py interpreted it, and its outputs stayed
+the same (checked below).
 
 - **Shared:**
   - the design, `devices/micro-inverter.json`;
@@ -83,8 +85,8 @@ below).
   - Effect: the three noise cases (a millionth of a current, a microvolt, a millionth of the fuse current) write
     other values than Python. The verdicts should be the same: the noise is a millionth of the signal, and a check
     that refuses it is wrong either way.
-  - To make the noise equal, change tests/stations.py to draw with stages/draw.py, the Python twin of //draw. That
-    change was not made here: it changes Python's outputs.
+  - Making the noise equal would have meant changing tests/stations.py to draw with stages/draw.py. That change was
+    not made: it changed Python's outputs. Both are retired now.
 - **The columns are changed in place, in blocks.**
   - Python's `numpy.memmap` writes the column into the file, flushes it, runs the twin, then writes the kept column
     back.
@@ -107,7 +109,7 @@ below).
     which no coordinate reaches.
 - **Column names follow Python's dict.** A repeated name means its last column, and the currents count each name once.
   The real answers repeat no name.
-- **The composed device.** `firmware_build::composed` writes `out/composed/`, as bench/spec.py's `composed_path` does.
+- **The composed device.** `firmware_build::composed` writes `out/composed/`, as bench/spec.py's `composed_path` did.
   The twin reads its limits from that file.
 - **Small goldens.**
   - golden.rs holds the SHA-256 of each spoiled file, not the file, and small inputs made from the real ones:
@@ -198,10 +200,23 @@ Then the check was deleted with make_goldens.py: `run.sh`, `make_fixture.py`, `c
 tests/stations.py itself was checked the same way before and after its cases moved to tests/spoiled.json. On all four
 groups, the stdout, the logs and the stderr were the same, and the stderr was empty.
 
+## Against the real twin, 21 December 2026
+
+Before tests/stations.py went, each group ran in both languages on its own copy of that day's full run (a6bcdcf, made by
+`//fullrun:carry`), with the real twin and the real Docker, one after the other. The copies left out ngspice's answers,
+but the circuit group's, which spoils those of `circuit/` in place.
+
+| Group | Python | Rattle | Printed lines and exit | Files left in the copy |
+|---|---|---|---|---|
+| schematic | 0.6 s | 0.2 s | the same 21 lines, exit 1: missed 1 of 14 ("the output diode the wrong way round", which the devices group names as a miss of the schematic check) | the same |
+| board | 5.9 s | 12.4 s | the same 19 lines, exit 0 | the same |
+| circuit | 2 min 36 s | 5 min 8 s | the same 13 lines but the copy's folder in one, exit 0 | the same |
+| devices | 22 min 50 s | 23 min 49 s | the same 11 lines, exit 0 | the same |
+
+Neither wrote to stderr. The noise cases' verdicts were the same in both, though their values differ (above).
+
 ## Not done
 
-- It has not run against the real twin or the real docker: the machine was busy. The stand-ins check the words,
-  the files and the lines, not the stations.
 - The noise cases' values differ from Python's (above).
 - The score formula is not proved: it is a float.
 - A traceback's text is not reproduced, only its last line and the code 1.

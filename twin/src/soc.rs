@@ -239,7 +239,7 @@ pub fn strap(chip: &mut Chip, held: [Option<bool>; 2]) {
     chip.strap(0, 14, held[1]);
 }
 
-/// Reads the program from a folder, as `firmware/build.py` leaves it, and puts it into a new chip with the link for the device
+/// Reads the program from a folder, as `//firmware_build:build` leaves it, and puts it into a new chip with the link for the device
 /// file's profile. The chip starts for the first time, and the program has to keep that profile.
 pub fn load(device: &Device, plan: &Plan, folder: &str) -> Result<Booted, String> {
     let k = crate::profile::index(device)?;
@@ -256,7 +256,7 @@ pub fn load_with(device: &Device, plan: &Plan, folder: &str, held: [Option<bool>
     let path = format!("{}/firmware.bin", folder);
     let image = match std::fs::read(&path) {
         Ok(image) => image,
-        Err(_) => return Err(format!("couldn't read {}. firmware/build.py makes it", path)),
+        Err(_) => return Err(format!("couldn't read {}. //firmware_build:build makes it", path)),
     };
     let path = format!("{}/symbols.json", folder);
     let text = match std::fs::read_to_string(&path) {
