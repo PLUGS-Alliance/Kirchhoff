@@ -31,7 +31,7 @@ pub struct Clocks {
     failed: bool,
     pub crystal_at: u64,
     pub loop_at: u64,
-    access: u32,
+    pub(crate) access: u32,
     /// Set once the supply of the core is up to the highest speed.
     boost: bool,
     cracked: bool,
@@ -210,6 +210,7 @@ impl Chip {
         self.common = 0;
         self.amp = 0;
         self.dog = DOG;
+        self.programmer = crate::store::PROGRAMMER;
         self.stopped = false;
         self.stuck = false;
     }
@@ -462,6 +463,30 @@ impl Chip {
         (sum / 2097152.0 - 4.5) / 1.5 * 1.7320508075688772
     }
 
+    /// What a port's pins read. A pin that drives reads its own level. One that doesn't reads what holds it from outside, or
+    /// else its pull: up or down, and with none the level it was last told.
+    fn input(&self, port: usize) -> u32 {
+        let mut word = 0;
+        for pin in 0..16 {
+            let bit = 1 << pin;
+            let high = if self.pads.mode[port] >> (2 * pin) & 3 == 1 {
+                self.pads.level[port] & bit != 0
+            } else if self.strapped[port] & bit != 0 {
+                self.strap_level[port] & bit != 0
+            } else {
+                match self.pads.pull[port] >> (2 * pin) & 3 {
+                    1 => true,
+                    2 => false,
+                    _ => self.pads.level[port] & bit != 0,
+                }
+            };
+            if high {
+                word |= bit;
+            }
+        }
+        word
+    }
+
     /// The level that a pin drives, or nothing if it drives none.
     fn level(&self, port: usize, pin: u32) -> Option<bool> {
         if self.pads.mode[port] >> (2 * pin) & 3 == 1 { Some(self.pads.level[port] >> pin & 1 == 1) } else { None }
@@ -589,13 +614,7 @@ impl Chip {
                 0x94 => self.clocks.cause,
                 _ => return None,
             },
-            0x400220 => match low {
-                0x00 => self.clocks.access,
-                0x20 => self.locks[0],
-                0x2C => self.locks[1],
-                0x70 => self.locks[2],
-                _ => return None,
-            },
+            0x400220 => return self.ask_flash(low),
             0x400070 => match low {
                 0x00 => 0x200,
                 0x14 => 0,
@@ -609,7 +628,8 @@ impl Chip {
                     0x04 => self.pads.kind[k],
                     0x08 => self.pads.speed[k],
                     0x0C => self.pads.pull[k],
-                    0x10 | 0x14 => self.pads.level[k],
+                    0x10 => self.input(k),
+                    0x14 => self.pads.level[k],
                     0x20 => self.pads.role[k][0],
                     0x24 => self.pads.role[k][1],
                     _ => return None,
@@ -711,12 +731,7 @@ impl Chip {
         let low = at & 255;
         match at >> 8 {
             0x400210 => return self.tell_clocks(low, value),
-            0x400220 => {
-                if low != 0 {
-                    return false;
-                }
-                self.clocks.access = value;
-            }
+            0x400220 => return self.tell_flash(low, value),
             0x400070 => match low {
                 0x00 => {}
                 0x80 => self.clocks.boost = value >> 8 & 1 == 0,
