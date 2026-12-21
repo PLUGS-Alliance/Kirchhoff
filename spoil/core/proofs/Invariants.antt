@@ -1,0 +1,23 @@
+-- What the tally's loop keeps.
+
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from Prim.Native.Nat use ℕ, ◌≤◌
+from RattleGenerated.Prelude use length, ◌+◌, ◌≡◌
+from Rattle.spoil_core.crate.given use tally-tally-given
+from Rattle.spoil_core.specs use alarms, faulty, missed, sound
+
+-- The counts so far, and the counts of what is left, make the counts of all the cases; the cases counted so far and
+-- those left are all of them; and so far no more were missed than were faulty, nor refused than were sound.
+abbrev pub tally-tally {𝓁} : tally-tally-given {𝓁, _}
+tally-tally = record {
+  loop-one = λ now.
+    (now.faulty + faulty now.one-iterator ≡ faulty now.cases.now)
+    × (now.sound + sound now.one-iterator ≡ sound now.cases.now)
+    × (now.missed + missed now.one-iterator ≡ missed now.cases.now)
+    × (now.alarms + alarms now.one-iterator ≡ alarms now.cases.now)
+    × (now.faulty + now.sound + length now.one-iterator ≡ length now.cases.now)
+    × (now.missed ≤ now.faulty)
+    × (now.alarms ≤ now.sound);
+}

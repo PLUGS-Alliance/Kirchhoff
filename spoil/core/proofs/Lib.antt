@@ -1,0 +1,8 @@
+-- The proofs of the tally's contract. The tactic proves the loop (proofs/Invariants.antt).
+
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+from Rattle.core.specs.Lemmas.Auto use auto
+
+pub ruleset default_tactic = (auto)

@@ -1,0 +1,34 @@
+//! The tally of a group of spoil cases, with its contract: how many cases were faulty and how many sound, how many
+//! faulty ones passed (missed) and how many sound ones were refused (false alarms). Each count is its specification's,
+//! the faulty and the sound add up to all the cases, a group misses no more faulty cases than it has, and refuses no
+//! more sound ones than it has.
+
+/// Each case is (faulty, refused). The result is (faulty, sound, missed, false alarms).
+pub fn tally(cases: &[(bool, bool)]) -> (usize, usize, usize, usize)
+    ensures { result.0 ≡ specs.faulty cases.now }
+    ensures { result.1 ≡ specs.sound cases.now }
+    ensures { result.2 ≡ specs.missed cases.now }
+    ensures { result.3 ≡ specs.alarms cases.now }
+    ensures { result.0 + result.1 ≡ length cases.now }
+    ensures { result.2 ≤ result.0 }
+    ensures { result.3 ≤ result.1 }
+{
+    let mut faulty: usize = 0;
+    let mut sound: usize = 0;
+    let mut missed: usize = 0;
+    let mut alarms: usize = 0;
+    for one in cases {
+        if one.0 {
+            faulty += 1;
+            if !one.1 {
+                missed += 1;
+            }
+        } else {
+            sound += 1;
+            if one.1 {
+                alarms += 1;
+            }
+        }
+    }
+    (faulty, sound, missed, alarms)
+}
