@@ -1058,6 +1058,18 @@ fn ranges_repr(rig: &Rig) -> String {
     out
 }
 
+/// What a model is told it is before the prompt, as `SYSTEM` was in the Python.
+pub const SYSTEM: &str = "You plan type tests of electrical equipment in a test lab. Answer with one JSON object and nothing else.";
+
+/// The task as a model is asked it, with each station's limit from the specification (`limits`, as `run` takes them),
+/// as `prompt_of(ctx)` made it in the Python.
+pub fn prompt(ctx: &Context, limits: &[(String, f64)]) -> Result<String, String> {
+    let world = read_world(ctx, limits);
+    let pool = common::load(&ctx.root, "stages/pool/s04-units.json");
+    let (nom, _) = nominal(ctx, &world)?;
+    Ok(prompt_of(&world, &pool, &nom))
+}
+
 /// The task as a model is asked it, as `prompt_of` writes it.
 fn prompt_of(world: &World, pool: &Value, nom: &[Nom]) -> String {
     let mut golden = Vec::new();

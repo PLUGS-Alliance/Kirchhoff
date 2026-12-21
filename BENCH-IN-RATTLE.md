@@ -102,8 +102,8 @@ Each port is merged into `whole-bench` only once it gives the Python's results o
 | the rename of *room* to station | all | merged (9e92dc7) | 24 of 24 Bazel test targets; stages equal | every proof still proves |
 | `tests/carry.py`, `stations.py`, `keep.py`, `firmware.py`, `control.py`, `planted.py`, `spice.py`, `bench/compare.py`, `firmware/build.py` | `fullrun/`, `firmware_build/`, `firmware_planted/`, `planted/`, `spoil/`, `compare/`, `pypath/` | merged (3b3fb9f) | a quick run starts the same 44 twin, 3 rustc and 6 Docker calls and writes the same files, dates and seconds aside; keep on the full run of 49ec1ff gives the same files and lines (rechecked); the guard's two specification faults refused by proof in both | each profile's step runs exactly once; the run passes exactly when every code is 0; keep names exactly the failing stations |
 | `materials/`, `bench/faults/`, `bench/test.py` | `checks/`, `faults/`, and `#[test]`s beside the crates they test | merged (b42dfa9) | the faults' 156 devices and refusals, prompts and kept files; the materials check on 152 devices; 13 of `bench/test.py`'s 14 tests and all 8 of `materials/test.py`'s, each shown to fail with its Python twin | each planted edit changes exactly what its row says; the check's word and list tests |
-| `tests/refusals.py`, `tests/score.py` | `server_tests/`: in process on the server's own session, and the built server over its MCP pipe | merged; the server's session and the refused calls on branch `server-session` | 165 refusal checks, refusals.py's 55 servers' requests and answers and 2,878 boards equal to the Python; each recorded label worked out again; each of 19 planted faults fails both | a refused call leaves the server's own session unchanged and a call adds at most one line to its log; the score is score.py's formula and never above 1 |
-| `tests/kicad.py`, `kicad_read.py`, `client.py` | stay Python | KiCad reads the released board only through its own Python module, `pcbnew`; a reader of our own would defeat the check | | |
+| `tests/refusals.py`, `tests/score.py` | `server_tests/`: in process on the server's own session, and the built server over its MCP pipe | merged; the server's session and the refused calls on branch `server-session`; the Python retired on 21 December (branch `retire-server-tests`) | 165 refusal checks, refusals.py's 55 servers' requests and answers and 2,878 boards equal to the Python, again on the day it went; each recorded label worked out again; each of 19 planted faults fails both | a refused call leaves the server's own session unchanged and a call adds at most one line to its log; the score is score.py's formula and never above 1 |
+| `tests/kicad.py`, `kicad_read.py`, `client.py` | stay Python | KiCad reads the released board only through its own Python module, `pcbnew`; a reader of our own would defeat the check. `client.py` is how `kicad.py` speaks to the server | | |
 | `viewer/model.py`, `sheet.py`, `symbols.py`, `build.py`, `papers/build.py` | `viewer_build/`, `papers_build/`, `page_safe/`, `pyre/`; the page stays JavaScript, which a phone's browser runs | merged (867e396) | every page and paper, byte for byte, on seven scenarios and fifteen results folders; rechecked on three | the page escapes its words; its model can't close the script tag; findings never make a verdict better |
 
 What a port found in the Python is in `review/findings.json`, with a fate for each: a hand-in could replace a board part (`J1_B`), three wiring rules the brief never stated, a stage 3 verdict that rests on one draw.
@@ -134,16 +134,17 @@ The stamp: the Rattle stamp adds the profile, the inputs and whether the grader 
 | Group | Python | Its twin | Waits for |
 | --- | --- | --- | --- |
 | Viewer, papers, materials | `viewer/*.py`, `papers/build.py`, `materials/*.py` | `viewer_build/`, `papers_build/`, `checks/` | nothing: retired on 21 December, below |
-| Stages | `stages/*.py` | `place/`, `lifecycle/`, `worlds/` | |
+| Stages | `stages/*.py` | `place/`, `lifecycle/`, `worlds/`, `draw/` | nothing: retired on 21 December, below. Four files stay for the grading group's Python and go with it |
 | Full run | `tests/carry.py`, `stations.py`, `keep.py`, `firmware.py`, `planted.py`, `spice*.py`, `bench/compare.py`, `bench/stations.py`, `deck.py`, `solve.py`, `judge.py`, `firmware/*.py` | `fullrun/`, `circuit_stations/`, `firmware_build/`, `firmware_planted/`, `compare/`, `spoil/` | the guard's band fix (`tests/control.py`) |
 | Grading and tools | `bench/score.py`, `grade.py`, `ask.py`, `mcp.py`, `keep.py`, `spec.py`, `classspec.py`, `scorecard.py`, `stations_table.py`, `complete.py`, `small.py`, `family.py`, `faults/faults.py`, `review/check.py`, `runs/log.py` | `engine/`, `spec/`, `classspec/`, `gates/`, `family/`, `faults/`, tools | the gates' names from data |
 | The Bench's tests | `bench/test.py` | `#[test]`s, and a Bazel test over the tree for facts written once | the gates' names from data |
-| The server's tests | `tests/refusals.py`, `score.py`, `client.py`, `server_tests/write_tries.py` | `server_tests/` | the server's session in a library |
+| The server's tests | `tests/refusals.py`, `score.py`, `server_tests/write_tries.py`: **retired 21 December**. `tests/client.py` stays (below) | `server_tests/` | done. On that day's tree: 165 refusal checks with the same names and order, and every request byte for byte; each of the 2,878 boards with the same verdict, and the score 0.889; every file `write_tries.py` writes the same bytes as recorded. 25 planted faults, each failing a Rattle test. score.py's draws stay as recorded data, see `server_tests/README.md` |
 | Goldens and trials | `spoil/*.py`, `control/trials/seven.py`, `example/switched_load.py` | the goldens they made are kept as data; the trial in Rattle | |
 
 What stays in Python, and why:
 
 - `tests/kicad.py` and `tests/kicad_read.py`: KiCad's files are read only through KiCad's own Python module, `pcbnew`. Rattle can't load it.
+- `tests/client.py`: the MCP client that `tests/kicad.py` speaks to the server through. `example/switched_load.py` uses it too, until the goldens and trials go.
 
 ### Viewer, papers and materials: retired on 21 December
 
@@ -215,3 +216,147 @@ The calls made, and why:
 - **materials_test's words after a failing check's name** say what failed, where test.py's bare `assert` printed a
   value. The checks and their verdicts are the same.
 
+### Stages: retired on 21 December
+
+Eleven files went: `stages/run.py`, `place.py`, `s01_design.py`, `s02_supply.py`, `s03_assembly.py`, `s05_teardown.py`,
+and `s06_house.py` to `s10_country.py`. `//place:stages` runs all ten stages in their place: stages 1 to 5 in
+`lifecycle/`, 6 to 10 and what all ten share in `place/`, the draws in `draw/`.
+
+Four files stay, only because the grading group's Python imports them. Each says so in its header, and each goes with
+the grading group:
+
+| Kept | Imported by | What of it they use |
+| --- | --- | --- |
+| `stages/common.py` | `bench/grade.py`, `score.py`, `classspec.py`, `scorecard.py`; `review/check.py`; `s04_test.py` | `stamp()`; `sha()` (grade.py); `stamped()` (review/check.py); `world()` and `ROOT` (s04_test.py) |
+| `stages/draw.py` | `bench/classspec.py`, `scorecard.py`, `faults/faults.py`; `common.py` | `Draw` |
+| `stages/s04_test.py` | `bench/stations_table.py`'s `facility()` | `STATIONS`, `RIGS`, `limits_from_specification()` |
+| `stages/bench_device.py` | `s04_test.py`, as it loads | `device()`, `number()` |
+
+`stages/pool/` stays too: it is the stages' pool, data that `place/` reads and the stamp hashes.
+
+Each twin was shown equal to its Python before the Python went. Each pair ran on the same tree, the Python under
+CPython 3.11 with numpy, the twin as Bazel built it: the full runs on 8605ba3; the quick and partial runs on eaac6cb,
+which added the task below to the twin; the task's cases on a copy of 8605ba3, with the twin of eaac6cb.
+
+| Run | Files | Byte for byte | Equal with a named mask | Different |
+| --- | --- | --- | --- | --- |
+| all ten stages, seed 7 | 77 | 31 | 46 | 0 |
+| all ten stages, seed 11 | 77 | 31 | 46 | 0 |
+| all ten stages, seed 13 | 77 | 31 | 46 | 0 |
+| `--quick`, seed 7 | 77 | 31 | 46 | 0 |
+| `--only 2 6`, seed 11 | 16 | 7 | 9 | 0 |
+| a stage's task for a model: 15 cases | 65 | 47 | 18 | 0 |
+
+The masks, and no others:
+
+- `at`, the clock time that begins each JSON line of a part's log;
+- `seconds`, each stage's run time in `stages.json`, and in a model's kept answer and its printed line;
+- `asked`, the minute a model was asked, in its kept answer.
+
+The stamps needed no mask: both languages wrote the same 8 fields, read from `engine/engine.json`, so the same id. No
+hash needed one either. The lines each printed were the same but their seconds, and so were the exit statuses (1 at
+every seed: stage 1 fails on Hydro-Québec's trip, gap 28). The Python took about 4 min 47 s for seed 7, the twin 16 to
+20 s. The kept `results/stages` were equal to the twin's seed 7 run with the same two masks.
+
+The task cases ran with a stand-in for `claude` that kept what it was given and answered as each case asked; no model
+was called. They were `--prompt` for stages 2 to 5; `--ask` for stages 2 to 5; stage 2 with an answer that has no JSON,
+broken JSON, no usage, a whole-number cost, text around the JSON, and no output at all; and stage 3 with `BENCH_DESK`
+set. The prompts, what the stand-in was given, the prompt's hash, each kept answer, each line printed, the exit status
+and each refusal's words were the same.
+
+After the eleven files went, and on the final tree:
+
+- `//place:stages` at seed 7 against the kept `results/stages`: the same 77 files, equal but `at`, `seconds`, the
+  stamp's `bench` and `id`, the predictions' hashes (`predictions.sha256`, each `predictions_sha256` and the short hash
+  in each stage's "registered" line), and each place file's hash in `place_file`. Each of these changed because a file
+  it hashes changed: the deleted `.py` files were graders, and each `places/*.json` and `worlds/*.json` note now names
+  only the Rattle as its reader. No figure, verdict or score changed.
+- `python3 bench/stations_table.py --check`, `python3 review/check.py` and `python3 bench/scorecard.py` print what they
+  printed before; the grading group's modules all import. The scorecard differs from the kept one only in its stamp's
+  `bench` and `id`.
+- From `bench/test.py`: `each_fact_is_written_once` and `a_requirement_names_a_figure_that_is_there` pass.
+  `the_scorecard_is_of_this_run` fails, as it does after any change to a grader's file, until the kept results are
+  made again (below).
+
+The self-test that `stages/run.py` ran before every run (`common.self_test`) is now a `#[test]` in both crates,
+`the_self_test_that_run_py_ran` in `place/src/tests.rs` and `lifecycle/src/tests.rs`: the detection score at 0 and 1,
+the tester's catch at 0, 1 and a skill of 0 (0.7), the coverage of two segments, and the spread of 0 to 100. A
+tester's 0.7 changed to 0.6 made the place test fail. `common.en`, the self-test's last line, has no twin: no stage
+uses it. `draw.py`'s own self-test values were already in `draw/src/tests.rs`.
+
+What `bench/test.py` checks of the stages, for the helper who ports it (none of it runs a stage's Python):
+
+- `each_fact_is_written_once`: `engine/engine.json` holds the graders' list, with the stages' Python pattern in it,
+  and no other file holds a quoted copy of that pattern; stage 8's rule words ("under 300 s (H1", "over 20 % (H1)", "more
+  than 20 % in 1 s") are only in the limits file, which `place/src/s08.rs` reads; the stamp's fields and the pool's
+  folders are only in `engine/engine.json`, where `stages/common.py` once had copies.
+- `a_requirement_names_a_figure_that_is_there`: `scorecard.look_up` refuses stage 99 and a renamed figure of stage 5's
+  "teardown check", reading `results/stages/NN-name/summary.json`.
+- `the_scorecard_is_of_this_run`: making the scorecard again from `results/micro-inverter` gives the kept one; the
+  scorecard reads `results/stages/stages.json` and the stamp.
+
+The callers switched:
+
+- `stages/README.md`, `place/README.md`, `lifecycle/README.md`: the commands are `bazel run //place:stages` (a full
+  run, `--quick`, `--only`, `--prompt`, `--ask MODEL`) and `bazel test` of the crates, with the disk cache's flags.
+  `stages/README.md` lists the four kept files and what of each is used.
+- `draw/README.md`, `DATA-MODEL.md` (the Place, World and Stamp rows, the readers of the graders and of stage 8's
+  words, the copies between a program and its port), `ENGINE.md` (the graders' row): they name the Rattle crates as the
+  stages' code.
+- `lifecycle/BUILD.bazel`, `place/BUILD.bazel`, `place/main/main.rs`: they say the Python is retired.
+- The note in `places/*.json` and `worlds/*.json` names the Rattle crates as the readers; `worlds/test.json`'s names
+  `classspec/` and the kept `s04_test.py` too.
+
+No BUILD file, JSON plan (`tests/run.json`, the full run's plan, `bench/stations.json`) or other program ran
+`stages/run.py` or a deleted stage.
+
+Left as they are, in files that other work owns or that are records:
+
+- `bench/scorecard.py` and `classspec/src/scorecard.rs`: the refusal "run python3 stages/run.py --only N", and a
+  docstring "as `stages/run.py` left them". The grading group's and the class specification's. The words should name
+  `//place:stages`.
+- `family/README.md`, step 6: `stages/s02_supply.py` among the callers of `family.build`. Stage 2 is in Rattle now.
+- `gates/README.md` ("switching `stages/` to the `gates` program"), `engine/README.md`, `circuit_stations/README.md`,
+  `loopcheck/README.md`, `classspec/`'s comments, `bench/classspec.py`, `bench/stations_table.py`, and the "about"
+  text of `bench/weights.json`, `bench/classspec.json`, `bench/scorecard.json` and `requirements/specification.json`:
+  they name `common.py`, `draw.py`, `s04_test.py` or `bench_device.py`, which are kept, so they stay true for now.
+- `faults/src/tests.rs`: a comment with the Python line that printed its golden values; `stages` stays on its path
+  for `draw.py`.
+- `review/findings.json`: a fate names `stages/s03_assembly.py` as where a change landed. It is the review's record.
+- `stages/pool/s04-units.json`: its note names `stages/s04_test.py` NOMINAL, which is kept. A change to a pool file
+  would change the pool's hash in every stamp.
+- `results/` and `runs/`, which this work only read.
+
+The calls made, and why:
+
+- **A stage's task for a model came across.** `--ask` and `--prompt` were the one thing of stages 2 to 5 that only the
+  Python did; deleting it would drop a capability the README names. `//place:stages --only N --prompt` prints the task
+  and `--ask MODEL` asks it once (`place/main/ask.rs`), each stage's prompt and system words in its `lifecycle/` file.
+  It starts `claude` through `//run`, or the program in `BENCH_CLAUDE`, as `//ask` does. It has no timeout, because
+  `//run` has none; the Python waited 1,800 s.
+- **`s04_test.py` and `bench_device.py` stay with `common.py` and `draw.py`.** `bench/stations_table.py` imports
+  `s04_test` for stage 4's facility in `STATIONS.md`, and this work may not edit it. `classspec/`'s stations table
+  (`classspec/cli/stations_table.rs`) already reads the same from `worlds/test.json`.
+- **The stages keep their 8-field stamp.** The plan above says the Rattle stamp is every kept result's once the stages
+  go. But the scorecard, the class-spec scores and `results/bench/` are still made by Python with `common.stamp()`, and
+  `review/check.py` reads them with `common.stamped()`. Moving only the stages to the engine's 11 fields would give the
+  kept results two kinds of stamp. The move goes with the grading group, so every kept result changes stamp at once.
+- **The graders' list keeps the stages' Python pattern.** The kept files are still graders, and
+  `each_fact_is_written_once` checks that `engine/engine.json` holds the pattern.
+- **The notes in `places/` and `worlds/` were brought up to date**, although that changes their hashes, because they
+  had become untrue. Their figures are as they were.
+- **Comments that say which Python a piece of Rattle is a port of stay**, as in the viewer's group.
+- **This work wrote nothing under `results/`.** The kept `results/stages`, the class-spec scores in `results/bench/`
+  and `results/micro-inverter/scorecard.json` name the graders as they were at 8605ba3. They are out of step in the
+  stamp's `bench` and `id` (and, for the stages, the hashes above) until they are made again, as 9c6933d did after the
+  last change to the graders: `bazel run //place:stages -- --root "$PWD"`, then the class-spec scores and the
+  scorecard. Until then `the_scorecard_is_of_this_run` fails.
+
+What changes when the grading group goes:
+
+- `results/micro-inverter/scorecard.json` and `results/bench/` are made by Rattle (`classspec/`, the engine), with the
+  engine's stamp: the profile, every input by its hash, and which graders are proved, so a new id.
+- `common.py`, `draw.py`, `s04_test.py` and `bench_device.py` go, and with them the stages' Python pattern in the
+  graders' list (and the check of it in `bench/test.py`). `bench/stations_table.py` gives way to `classspec/`'s stations
+  table.
+- `place/src/common.rs`'s stamp can then take the engine's fields, and every kept result names one kind of stamp.

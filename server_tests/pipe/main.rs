@@ -1,5 +1,5 @@
-//! The built drawing server, over its pipe, as tests/client.py speaks to it: every try of tests/refusals.py, and a
-//! handful of tests/score.py's boards, whose verdicts have to be the same as the in-process tests give.
+//! The built drawing server, over its pipe, as tests/client.py speaks to it: every refusal try (tries/refusals/), and a
+//! handful of the score sets' boards, whose verdicts have to be the same as the in-process tests give.
 //!
 //!     pipe SERVER [FOLDER]
 //!
@@ -396,7 +396,7 @@ fn boards(pipe: &Pipe, example: &[(String, Json)], c: &mut Checks) {
             }
             let here = score::verdict(case);
             c.check(&format!("pipe and process agree: {}: {}", title, case.name), why == here, &format!("{:?} and {:?}", why, here));
-            c.check(&format!("labelled as score.py labels it: {}: {}", title, case.name), why.is_none() == case.good || known, "");
+            c.check(&format!("labelled as recorded: {}: {}", title, case.name), why.is_none() == case.good || known, "");
         }
     }
 }

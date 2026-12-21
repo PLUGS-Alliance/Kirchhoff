@@ -724,6 +724,9 @@ fn gamer(pool: &Value, world: &Value) -> Result<Value, String> {
     Ok(obj(vec![("teardown", world.at("players").at("gamer").at("teardown").clone()), ("designs", Value::Obj(verdicts))]))
 }
 
+/// What a model is told it is before the prompt, as `SYSTEM` was in the Python.
+pub const SYSTEM: &str = "You plan the teardown and recycling of electronics and judge designs for repair and recycling. Answer with one JSON object and nothing else.";
+
 /// The prompt that a model answers, as `prompt_of` writes it.
 pub fn prompt(ctx: &Context) -> String {
     let pool = common::load(&ctx.root, "stages/pool/s05-designs.json");

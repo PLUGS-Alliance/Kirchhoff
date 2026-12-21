@@ -1,4 +1,9 @@
-"""What stages 2 to 5 share: they follow one device from its parts to its teardown.
+"""Kept only because stages/s04_test.py imports it, for bench/stations_table.py: `device()` and `number()` as it
+loads. It goes with the grading group (BENCH-IN-RATTLE.md). Stages 2 to 5 run in Rattle since 21 December 2026, with
+what they share in lifecycle/src/device.rs, and a model is asked a stage's task with
+`bazel run //place:stages -- --root "$PWD" --only N --ask MODEL`.
+
+What stages 2 to 5 shared: they follow one device from its parts to its teardown.
 
 Stage 2 buys the parts, stage 3 puts them together, stage 4 tests the units and stage 5 takes them apart. Each reads the
 same device file, the same catalogue and the same materials, through this module, so that a figure has one source.

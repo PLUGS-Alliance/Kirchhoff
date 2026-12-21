@@ -1,5 +1,5 @@
 {
- "about": "For each set, how many boards it has, and the sha256 of every board as tests/score.py makes it: one line each of json.dumps([name, good, [[tool, args], ...], last call], separators=(',', ':'), ensure_ascii=False).",
+ "about": "For each set, how many boards it has, and the sha256 of every board as tests/score.py made it from its seed when the draws were recorded; score.py is retired, so the sha256 now checks that the recorded draws and the making of each board have not changed. One line each of json.dumps([name, good, [[tool, args], ...], last call], separators=(',', ':'), ensure_ascii=False).",
  "sets": {
   "limits": {
    "boards": 190,

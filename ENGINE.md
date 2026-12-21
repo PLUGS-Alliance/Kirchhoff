@@ -8,7 +8,7 @@ The Bench grades a design against one revision of a class specification. Three i
 | --- | --- | --- |
 | The design | a device file (`devices/*.json`) or a hand-in that [`bench/family.py`](bench/family.py) builds into one | the twin and the Bench's stations |
 | The specification | PLUGS's class file, pinned by commit and sha256 in [`requirements/specification.json`](requirements/specification.json); our reading of it as figures, in [`requirements/limits/micro-inverter.json`](requirements/limits/micro-inverter.json) | [`bench/spec.py`](bench/spec.py), which checks the pin and gives every grader its limits |
-| The grader | the twin's test stations and design checks (`twin/src/`), the Bench's Python stations (`bench/`), the stages (`stages/`) | [`bench/grade.py`](bench/grade.py), one call for any design |
+| The grader | the twin's test stations and design checks (`twin/src/`), the Bench's Python stations (`bench/`), the stages (`place/`, `lifecycle/`) | [`bench/grade.py`](bench/grade.py), one call for any design |
 
 ```
 python3 bench/spec.py check                                   # the pin, PLUGS's files and the limits file agree

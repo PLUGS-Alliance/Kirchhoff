@@ -1,7 +1,10 @@
 //! The Bench's stages in Rattle: 1 to 5, the device's life (the crate `lifecycle`), and 6 to 10, the device in place
-//! (the crate `place`). It runs as `python3 stages/run.py` does and writes the same files.
+//! (the crate `place`). It took the place of `stages/run.py` and the stages' Python, retired on 21 December 2026, and
+//! writes the same files.
 //!
 //! `stages [--quick] [--only N ...] [--seed 7] [--out results/stages] [--root .]`
+//! `stages --only N --prompt [--seed 7] [--root .]`: the task of stage N (2 to 5) as a model is asked it
+//! `stages --only N --ask MODEL [--seed 7] [--root .]`: asks the model once and keeps its answer (`ask.rs`)
 //!
 //! Each stage reads its facts from `places/<id>.json` and its pool from `stages/pool/`, draws from the Draw port (the
 //! crate `draw`, xoshiro256** seeded by SplitMix64), and writes `results/stages/NN-name/`: one JSON-lines file for each
@@ -12,6 +15,8 @@
 //! calls the C library, so this binary is unproved; the library is proved safe.
 
 #![targets("x86_64-linux")]
+
+mod ask;
 
 use place::common::{self, Context, Stage};
 use place::place::Shown;
@@ -27,6 +32,7 @@ fn seconds() -> f64 {
 
 fn usage() -> ! {
     eprintln!("usage: stages [--quick] [--only N ...] [--seed 7] [--out results/stages] [--root .]");
+    eprintln!("       stages --only N (--prompt | --ask MODEL) [--seed 7] [--root .]");
     std::process::exit(2);
 }
 
@@ -37,6 +43,8 @@ fn main() {
     let mut seed: u64 = 7;
     let mut root = String::from(".");
     let mut out: Option<String> = None;
+    let mut prompt = false;
+    let mut model: Option<String> = None;
     let mut k = 1;
     while k < args.len() {
         let arg = args[k].as_str();
@@ -62,6 +70,11 @@ fn main() {
         } else if arg == "--root" && k + 1 < args.len() {
             k += 1;
             root = args[k].clone();
+        } else if arg == "--prompt" {
+            prompt = true;
+        } else if arg == "--ask" && k + 1 < args.len() {
+            k += 1;
+            model = Some(args[k].clone());
         } else {
             usage();
         }
@@ -75,6 +88,12 @@ fn main() {
     let limits_file = spec_pinned::limits_path(common::specification(&root).1.at("class").text());
     let mut ctx = common::Context::new(&root, &out, quick, seed, &limits_file);
     ctx.rules = rules(&root);
+    if prompt || model.is_some() {
+        if only.len() != 1 || (prompt && model.is_some()) {
+            usage();
+        }
+        task(&ctx, only[0], model);
+    }
     let mut failed = false;
     let mut rows = Vec::new();
     for n in 1..11 {
@@ -132,6 +151,46 @@ fn main() {
         let _ = std::fs::write(format!("{}/stages.json", out), whole.dumps(true, false));
     }
     std::process::exit(if failed { 1 } else { 0 });
+}
+
+/// Stage `n`'s task for a model: its prompt printed, or with `model`, asked once and kept. Only stages 2 to 5 set a
+/// model a task. It does not return.
+fn task(ctx: &Context, n: i64, model: Option<String>) -> ! {
+    let (id, system, asked) = match n {
+        2 => ("supply", lifecycle::s02::SYSTEM, lifecycle::s02::prompt(ctx)),
+        3 => ("assembly", lifecycle::s03::SYSTEM, Ok(lifecycle::s03::prompt(ctx))),
+        4 => ("test", lifecycle::s04::SYSTEM, match limits(&ctx.root, &lifecycle::s04::spec_keys(ctx)) {
+            Ok(found) => lifecycle::s04::prompt(ctx, &found),
+            Err(why) => Err(why),
+        }),
+        5 => ("teardown", lifecycle::s05::SYSTEM, Ok(lifecycle::s05::prompt(ctx))),
+        _ => {
+            eprintln!("stage {} sets a model no task: stages 2 to 5 do", n);
+            std::process::exit(2);
+        }
+    };
+    let prompt = match asked {
+        Ok(text) => text,
+        Err(why) => {
+            eprintln!("{}", why);
+            std::process::exit(1);
+        }
+    };
+    let Some(model) = model else {
+        println!("{}", prompt);
+        std::process::exit(0);
+    };
+    let stage = Stage::from(common::world(&ctx.root, id).at("stage"));
+    match ask::ask_and_keep(&ctx.root, &stage, &model, system, &prompt) {
+        Ok(line) => {
+            println!("{}", line);
+            std::process::exit(0);
+        }
+        Err(why) => {
+            eprintln!("{}", why);
+            std::process::exit(1);
+        }
+    }
 }
 
 /// A stage of 1 to 5 that stopped, as a Python stage stops with `SystemExit`: its summary says why.

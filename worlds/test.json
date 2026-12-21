@@ -8,7 +8,7 @@
   "rev": "Rev 0, digital"
  },
  "about": "Stage 4, test: the rigs of a small safety and grid lab, the stations that run one standard's test each, and what a sound unit gives at each.",
- "how": "Each figure has its unit, its mark (K known from a source that was read, E worked out or read second-hand, ? a guess) and its source: a single figure as {\"value\", \"unit\", \"mark\", \"source\"}, a table as {\"values\", \"unit\", \"mark\", \"source\"}, one unit, mark and source for every value in it. The order of every list and table is a fact too: the stages write in it. stages/sNN_*.py and the Rattle crate lifecycle/ both read this file.",
+ "how": "Each figure has its unit, its mark (K known from a source that was read, E worked out or read second-hand, ? a guess) and its source: a single figure as {\"value\", \"unit\", \"mark\", \"source\"}, a table as {\"values\", \"unit\", \"mark\", \"source\"}, one unit, mark and source for every value in it. The order of every list and table is a fact too: the stages write in it. The Rattle crate lifecycle/ reads this file; classspec/ and stages/s04_test.py (kept for bench/stations_table.py) read its rigs and stations.",
  "rigs": {
   "bond": {
    "rig": "safety tester, earth bond: 1 to 40 A at up to 8 V",
