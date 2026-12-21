@@ -75,7 +75,7 @@ def drained(circuit):
     watts = 2 * si(device['rating']['power']) / si(stage['share']) / si(stage['phases'])
     period = 1 / si(stage['switching'])
     on = math.sqrt(2 * henries * watts * period) / volts
-    peak = si(device['rating']['voltage']) * 0.9 * math.sqrt(2)
+    peak = si(device['rating']['voltage']) * rooms.STATIONS['stage']['low_mains'] * math.sqrt(2)
     off = on * volts * si(stage['secondary']) / si(stage['primary']) / peak
     return on / period, off / period
 

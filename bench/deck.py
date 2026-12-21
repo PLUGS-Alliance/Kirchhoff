@@ -50,6 +50,30 @@ _KINDS = json.loads((pathlib.Path(__file__).resolve().parent / 'kinds.json').rea
 KINDS, CATALOGUE_KINDS = _KINDS['types'], _KINDS['catalogue']
 # Which pins carry the main current, by kind: the same file.
 POWER_PINS = _KINDS['power_pins']
+_HERE = pathlib.Path(__file__).resolve().parent
+# The circuit stations' facts: the mains, the rig, the solver's settings, parts' figures that a sheet lacks, what each
+# station runs. bench/circuit.json, which the Rattle crate circuit_stations/ reads too.
+CIRCUIT = json.loads((_HERE / 'circuit.json').read_text())
+# Which net plays which part, and the nets of the chip's side: the family's own file.
+FAMILY = json.loads((_HERE / 'family.json').read_text())
+ROLES, SENSE = FAMILY['roles'], FAMILY['sense']
+# A resistor of this or less joins two grounds: bench/board.json.
+TIES = json.loads((_HERE / 'board.json').read_text())['ties']['value']
+# The deck's own parts round the design: the mains and its rig, the probe, the chip's side and the ties to the zero.
+RIG = ('mains', 'zero', 'probe', 'tie', 'chip', 'panel')
+
+
+def fact(*path):
+    """A fact of bench/circuit.json, as written."""
+    found = CIRCUIT
+    for key in path:
+        found = found[key]
+    return found
+
+
+def amount(*path):
+    """A figure of bench/circuit.json, in SI units."""
+    return si(fact(*path))
 
 
 class Circuit:
@@ -84,6 +108,10 @@ class Circuit:
             raise KeyError(f'{ref} ({self.parts[ref]["type"]}) has no figure {name}')
         return otherwise
 
+    def blades(self):
+        """The mains terminal's live and neutral nets: the pair that bench/kinds.json says it joins."""
+        return self.joins(self.of('mains')[0])[0]
+
     def ends(self, ref):
         """The two power pins of a part with two of them."""
         pins, kind = self.pins(ref), self.kind(ref)
@@ -109,7 +137,7 @@ class Circuit:
     def _power(self):
         """The nets that the main current can reach from the panel and from the mains."""
         riding = {name for name, net in self.nets.items() if net['kind'] == 'riding'}
-        found = {'PV', 'PGND', 'L', 'N'}
+        found = {ROLES['panel'], ROLES['panel_return'], ROLES['line'], ROLES['neutral']}
         grown = True
         while grown:
             grown = False
@@ -124,7 +152,7 @@ class Circuit:
 
     def panel_side(self):
         """The power nets on the panel's side of the transformers' insulation, found from the circuit and not by name."""
-        found = {'PV', 'PGND'}
+        found = {ROLES['panel'], ROLES['panel_return']}
         grown = True
         while grown:
             grown = False
@@ -166,7 +194,7 @@ def beside(circuit, net, power):
         return net
     for ref in circuit.of('res'):
         ends = circuit.ends(ref)
-        if net in ends and circuit.figure(ref, 'ohms', 99.0) <= 1.0:
+        if net in ends and circuit.figure(ref, 'ohms', math.inf) <= TIES:
             other = ends[0] if ends[1] == net else ends[1]
             if other in power:
                 return other
@@ -196,8 +224,8 @@ class Deck:
 
     def diode(self, part, name, a, k, forward, slope, farads, recovery):
         model = f'd{len(self.models)}'
-        start = math.exp(-forward / 0.02844)
-        text = f'D(IS={start:.6g} N=1.1 RS=0 CJO={farads:.6g} VJ=1.3 M=0.5 TT={recovery:.6g})'
+        start = math.exp(-forward / amount('solver', 'thermal'))
+        text = fact('solver', 'diode').format(saturation=start, junction=farads, recovery=recovery)
         model = self.models.setdefault(text, model)
         self.r(part, f'{name}d', a, f'{name}_j', slope)
         self.line(f'D{name} {name}_j {k} {model}')
@@ -210,9 +238,9 @@ class Deck:
 
     def text(self, step, stop, record=0.0, longest=None, options=''):
         out = list(self.lines)
-        out.append('.model switch SW(VT=0.5 VH=-0.45 RON=0.0001 ROFF=50Meg)')
+        out.append(fact('solver', 'switch'))
         out += [f'.model {name} {text}' for text, name in self.models.items()]
-        out.append(f'.options method=gear maxord=2 reltol=2e-3 abstol=1e-7 vntol=1e-4 chgtol=1e-12 itl4=60 {options}')
+        out.append(fact('solver', 'options').format(options=options))
         out.append('.save all')
         out.append(f'.tran {step:.6g} {stop:.9g} {record:.9g} {longest or step:.6g} uic')
         out.append('.end')
@@ -223,16 +251,17 @@ def varistor(circuit, ref):
     """The knee, the steepness and the series resistance of a varistor, from its voltage at 1 mA and its clamping point."""
     part, kind = circuit.parts[ref], circuit.types[circuit.parts[ref]['type']]
     model = kind.get('model', {})
-    knee = si(model['knee']) if 'knee' in model else 1.6 * float(re.match(r'[\d.]+', part.get('value', '150'))[0])
-    clamp, amps = (si(model['clamp']), si(model['clamp_amps'])) if 'clamp' in model else (knee * 1.646, 50.0)
-    steep = math.log(amps / 1e-3) / math.log(clamp / knee)
+    knee = si(model['knee']) if 'knee' in model else amount('defaults', 'varistor', 'knee_per_value') * float(re.match(r'[\d.]+', part.get('value', fact('defaults', 'varistor', 'value')))[0])
+    clamp, amps = (si(model['clamp']), si(model['clamp_amps'])) if 'clamp' in model else (knee * amount('defaults', 'varistor', 'clamp_per_knee'), amount('defaults', 'varistor', 'clamp_amps'))
+    steep = math.log(amps / amount('defaults', 'clamp', 'knee_amps')) / math.log(clamp / knee)
     # At high current its grains count as a resistor. The figures past the clamping point give it, if the sheet has them.
-    ohms = 0.1
-    for name, at in (('clamp_500A', 500.0), ('clamp_1000A', 1000.0), ('clamp_100A', 100.0)):
+    ohms = amount('defaults', 'varistor', 'series')
+    for name, at in fact('defaults', 'varistor', 'past'):
         if name in model:
+            at = si(at)
             ohms = max(0.0, (si(model[name]) - clamp * (at / amps) ** (1 / steep)) / at)
             break
-    farads = si(model['capacitance']) if 'capacitance' in model else 600e-12
+    farads = si(model['capacitance']) if 'capacitance' in model else amount('defaults', 'varistor', 'capacitance')
     return knee, steep, ohms, farads
 
 
@@ -248,10 +277,10 @@ class Run:
 
     def __init__(self, **how):
         self.share = 1.0            # of the rated power
-        self.volts = 120.0
-        self.hertz = 60.0
+        self.volts = amount('mains', 'volts')
+        self.hertz = amount('mains', 'hertz')
         self.angle = 0.0            # of the mains at time 0, as a part of a turn
-        self.stop = 1 / 120
+        self.stop = None            # each station says how long its runs last
         self.relays = {}            # ref -> list of (time, closed), or 'welded'. Without an entry it is closed
         self.converts = True        # whether the stage and the bridge run
         self.stage = 'whole'        # or 'mean': the stage's average
@@ -287,7 +316,7 @@ def write(circuit, run, title):
     d, device, stage = Deck(title), circuit.device, stage_figures(circuit)
     power = circuit.power
     # Each side has a net that other voltages are measured from. Without an earth in the deck, both are the zero.
-    zero = {'PGND': '0' if not run.earth else 'pgnd', 'N': 'n'}
+    zero = {ROLES['panel_return']: '0' if not run.earth else low(ROLES['panel_return']), ROLES['neutral']: low(ROLES['neutral'])}
     node = lambda net: zero.get(net, low(net))
     peak = run.volts * math.sqrt(2)
     turn = 2 * math.pi * run.hertz
@@ -301,45 +330,40 @@ def write(circuit, run, title):
     half = 0.5 / run.hertz
 
     # The mains.
-    terminal = circuit.pins(circuit.of('mains')[0])
+    blade_l, blade_n = circuit.blades()
     d.line(f'Bmains mains earth V={peak:.9g}*sin({turn:.9g}*time+{2 * math.pi * run.angle:.9g})')
-    d.line('Rearth earth 0 0.001')
+    d.line(f'Rearth earth 0 {amount("mains", "earth"):.9g}')
     plug_l, plug_n = 'plug_l', 'plug_n'
     if run.net == 'lisn':
         # The network that a radio-noise test puts between: 50 uH in each line, and 50 ohm to earth behind a capacitor.
         for side, far in ((plug_l, 'mains'), (plug_n, 'earth')):
-            d.r('mains', f'{side}m', far, f'{side}_m', 0.05)
-            d.l('mains', f'{side}', f'{side}_m', side, 50e-6)
-            d.c('mains', f'{side}x', side, f'{side}_50', 0.1e-6, 0.0)
-            d.r('mains', f'{side}x', f'{side}_50', 'earth', 50.0)
+            d.r('mains', f'{side}m', far, f'{side}_m', amount('lisn', 'series'))
+            d.l('mains', f'{side}', f'{side}_m', side, amount('lisn', 'inductance'))
+            d.c('mains', f'{side}x', side, f'{side}_50', amount('lisn', 'coupling'), 0.0)
+            d.r('mains', f'{side}x', f'{side}_50', 'earth', amount('lisn', 'load'))
     else:
         d.r('mains', 'mains', 'mains', 'mains_l', si(device['mains']['resistance']))
         # A test house keeps the surge out of the mains with a coil of 1.5 mH.
-        d.l('mains', 'mains', 'mains_l', plug_l, 1.5e-3 if run.surge else si(device['mains']['inductance']))
+        d.l('mains', 'mains', 'mains_l', plug_l, amount('surge', 'decoupling') if run.surge else si(device['mains']['inductance']))
         if run.surge:
             # The generator of the combination wave (IEC 61000-4-5), coupled to the line through 18 uF. Run alone in ngspice, it
             # gives 1.5/51 us on an open end and 6.8/17 us into a short, with 2.2 ohm between the two. The standard asks for 1.2/50
             # and 8/20 us within 30 and 20 %, and 2 ohm within 10 %.
             volts, at = run.surge
-            d.line(f'Cgen gen_a plug_n 6.04e-6 IC={volts / 0.9242:.6g}')
-            d.line(f'Vgen gen_g 0 {pieces([(0, 0), (at, 0), (at + 1e-9, 1)])}')
-            d.line('Sgen gen_a gen_b gen_g 0 switch')
-            d.line('Rgen1 gen_b plug_n 25.1')
-            d.line('Rgen gen_b gen_c 0.941')
-            d.line('Lgen gen_c gen_d 10.4e-6 IC=0')
-            d.line('Rgen2 gen_d plug_n 19.8')
-            d.line(f'Cgenx gen_d {plug_l} 18e-6 IC={-mains_now:.6g}')
-        d.r('mains', 'mainsn', 'earth', plug_n, 0.0001)
+            fires = pieces([(0, 0), (at, 0), (at + amount('surge', 'fires'), 1)])
+            for text in fact('surge', 'generator'):
+                d.line(text.format(charged=volts / amount('surge', 'charge_share'), fires=fires, line=plug_l, line_start=-mains_now))
+        d.r('mains', 'mainsn', 'earth', plug_n, amount('mains', 'blade'))
     if run.pulled is not None:
-        d.line(f'Vplug plug 0 {pieces([(0, 1), (run.pulled, 1), (run.pulled + 1e-7, 0)])}')
-        d.switch('mains', 'plugl', plug_l, low(terminal['L']), 'plug', 0.0001)
-        d.switch('mains', 'plugn', plug_n, node(terminal['N']), 'plug', 0.0001)
+        d.line(f'Vplug plug 0 {pieces([(0, 1), (run.pulled, 1), (run.pulled + amount("mains", "parting"), 0)])}')
+        d.switch('mains', 'plugl', plug_l, low(blade_l), 'plug', amount('mains', 'blade'))
+        d.switch('mains', 'plugn', plug_n, node(blade_n), 'plug', amount('mains', 'blade'))
         # Somebody's probe on the blades.
-        d.r('probe', 'blades', low(terminal['L']), node(terminal['N']), 100e6)
-        d.r('probe', 'blade', node(terminal['N']), '0', 100e6)
+        d.r('probe', 'blades', low(blade_l), node(blade_n), amount('mains', 'probe'))
+        d.r('probe', 'blade', node(blade_n), '0', amount('mains', 'probe'))
     else:
-        d.r('mains', 'plugl', plug_l, low(terminal['L']), 0.0001)
-        d.r('mains', 'plugn', plug_n, node(terminal['N']), 0.0001)
+        d.r('mains', 'plugl', plug_l, low(blade_l), amount('mains', 'blade'))
+        d.r('mains', 'plugn', plug_n, node(blade_n), amount('mains', 'blade'))
 
     # What the control code orders: a half-sine of current, so the switches' time goes with the sine.
     def asks(t):
@@ -353,13 +377,14 @@ def write(circuit, run, title):
     runs = run.converts
     k = 0
     for ref in stage['switches'] if run.stage == 'whole' else []:
-        points, t = [(0.0, 0.0)], k * period / stage['phases'] + 1e-8
+        edge = fact('drive', 'edge')
+        points, t = [(0.0, 0.0)], k * period / stage['phases'] + fact('drive', 'lead')
         while runs and t < min(run.stop, off):
             ask, side = asks(t)
             on = math.sqrt(2 * stage['magnetising'] * ask * top * period / stage['phases']) / panel_volts if side else 0.0
-            if on > 3e-8:
+            if on > fact('drive', 'least'):
                 end = min(t + on, off)
-                points += [(t, 0), (t + 1e-8, 1), (end + 1e-8, 1), (end + 2e-8, 0)]
+                points += [(t, 0), (t + edge, 1), (end + edge, 1), (end + 2 * edge, 0)]
             t += period
         d.line(f'V{low(ref)}g {low(ref)}_g 0 {pieces(points)}')
         k += 1
@@ -370,21 +395,23 @@ def write(circuit, run, title):
         while t < run.stop:
             on = 1 if runs and t < off and asks(t)[1] == way else 0
             if on != last:
-                points += [(t + 1e-9, last), (t + 1e-7, on)]
+                points += [(t + fact('drive', 'after'), last), (t + fact('drive', 'rise'), on)]
                 last = on
-            t += 1e-6
+            t += fact('drive', 'step')
         d.line(f'Vway{"p" if way > 0 else "n"} way{"p" if way > 0 else "n"} 0 {pieces(points)}')
     # Which line each half of the bridge feeds: the one whose filter leads to the live terminal is the first.
-    link_net, middle = 'LINK', {}
+    link_net, middle = ROLES['link'], {}
     for ref in closures:
         drain, source_ = circuit.ends(ref)
         middle.setdefault(source_ if drain == link_net else drain, []).append(ref)
-    to_line = [net for net in middle if circuit.series(('coil', 'choke', 'fuse', 'relay'), net, terminal['L']) is not None]
+    path = tuple(ROLES['path'])
+    to_line = [net for net in middle if circuit.series(path, net, blade_l) is not None]
 
     # The nets inside a row of resistors, such as a bleeder's. Those of the chip's dividers are written further down.
     inside = {name for name, net in circuit.nets.items() if net['kind'] == 'divided'}
     chip = next((ref for ref in circuit.parts if circuit.kind(ref) == 'controller'), None)
-    chain = {circuit.pins(chip).get(pin) for pin in ('PA0', 'PA4', 'PA6')} - {None} if chip else set()
+    reads = tuple(fact('nets', 'reads').values())
+    chain = {circuit.pins(chip).get(pin) for pin in reads} - {None} if chip else set()
     sensed = len(chain) + 1
     while chain and len(chain) != sensed:
         sensed = len(chain)
@@ -393,6 +420,8 @@ def write(circuit, run, title):
             chain |= {b} if a in chain and b in inside else {a} if b in chain and a in inside else set()
     inside -= chain
 
+    panel_nets = {ROLES['panel'], ROLES['panel_return']}
+    off_panel = {ROLES['link'], ROLES['link_return'], *fact('nets', 'filter')}
     for ref in circuit.parts:
         kind, pins, name = circuit.kind(ref), circuit.pins(ref), low(ref)
         whole = run.stage == 'whole'
@@ -403,88 +432,96 @@ def write(circuit, run, title):
             open_, best = si(panel['open_voltage']), si(panel['best_voltage'])
             short, amps = si(panel['short_current']), si(panel['best_current'])
             bend = (open_ - best) / -math.log(1 - amps / short)
-            d.line(f'B{name} {node("PGND")} {node("PV")} I={short * run.share:.6g}*(1-exp((v({node("PV")})-{("v(" + node("PGND") + ")") if run.earth else "0"}-{open_})/{bend:.6g}))')
+            plus, minus = node(ROLES['panel']), node(ROLES['panel_return'])
+            d.line(f'B{name} {minus} {plus} I={short * run.share:.6g}*(1-exp((v({plus})-{("v(" + minus + ")") if run.earth else "0"}-{open_})/{bend:.6g}))')
             if run.earth:
-                d.c('panel', 'frame', node('PGND'), 'earth', 15e-9, 0.0)
+                d.c('panel', 'frame', minus, 'earth', amount('panel', 'frame'), 0.0)
         elif kind == 'cap':
             a, b = (beside(circuit, net, power) for net in circuit.ends(ref))
             if a not in power or b not in power:
                 continue
-            on_panel = {a, b} <= {'PV', 'PGND'} or any(net in ('PV', 'PGND') for net in (a, b)) and not ({a, b} & {'LINK', 'HRET', 'LF', 'NF'})
+            on_panel = {a, b} <= panel_nets or any(net in panel_nets for net in (a, b)) and not ({a, b} & off_panel)
             if on_panel and not whole:
                 continue
             farads = circuit.figure(ref, 'value') if 'value' in circuit.parts[ref] else circuit.figure(ref, 'capacitance')
-            series = circuit.figure(ref, 'series', 0.02)
-            if {a, b} == {'PV', 'PGND'}:
-                start = panel_volts if a == 'PV' else -panel_volts
-            elif a == 'LINK' or b == 'LINK':
-                start = link if a == 'LINK' else -link
+            series = circuit.figure(ref, 'series', amount('defaults', 'cap', 'series'))
+            if {a, b} == panel_nets:
+                start = panel_volts if a == ROLES['panel'] else -panel_volts
+            elif a == link_net or b == link_net:
+                start = link if a == link_net else -link
             elif on_panel:
-                start = 110.0 if b == 'PV' else -110.0
+                start = amount('panel', 'charged') if b == ROLES['panel'] else -amount('panel', 'charged')
             else:
-                start = 0.0 if run.start is not None else mains_now * (1 if circuit.series(('coil', 'choke', 'fuse', 'relay'), a, terminal['L']) is not None else -1)
-                if not ({a, b} & {net for net in power if circuit.series(('coil', 'choke', 'fuse', 'relay'), net, terminal['L']) is not None}) or 'PGND' in (a, b):
+                start = 0.0 if run.start is not None else mains_now * (1 if circuit.series(path, a, blade_l) is not None else -1)
+                if not ({a, b} & {net for net in power if circuit.series(path, net, blade_l) is not None}) or ROLES['panel_return'] in (a, b):
                     start = 0.0
-            d.r(ref, name, node(a), f'{name}_c', max(series, 0.0005))
+            d.r(ref, name, node(a), f'{name}_c', max(series, amount('defaults', 'cap', 'least_series')))
             d.c(ref, name, f'{name}_c', node(b), farads, start)
         elif kind == 'transformer' and whole:
             lm, ratio = stage['magnetising'], stage['turns']
-            figure = lambda key, other: circuit.figure(ref, key, other)
-            d.r(ref, f'{name}p', node(pins['PV']), f'{name}_1', figure('primary_ohms', 0.004))
+            figure = lambda key: circuit.figure(ref, key, amount('defaults', 'transformer', key))
+            damping = amount('defaults', 'transformer', 'damping')
+            # The primary, from the panel's end to the switch's, and the secondary, from its out end to its return: the
+            # first two pairs that bench/kinds.json says it joins.
+            (top, switch), (out, back) = circuit.joins(ref)[:2]
+            d.r(ref, f'{name}p', node(top), f'{name}_1', figure('primary_ohms'))
             d.l(ref, f'{name}k', f'{name}_1', f'{name}_2', lm * stage['leak'])
-            d.l(ref, f'{name}m', f'{name}_2', node(pins['SW']), lm)
-            d.r(ref, f'{name}c', f'{name}_2', node(pins['SW']), figure('core', 3000.0))
-            d.r(ref, f'{name}w', node(pins['SA']), f'{name}_w', 10.0)
-            d.c(ref, f'{name}w', f'{name}_w', node(pins['SR']), figure('winding', 60e-12))
+            d.l(ref, f'{name}m', f'{name}_2', node(switch), lm)
+            d.r(ref, f'{name}c', f'{name}_2', node(switch), figure('core'))
+            d.r(ref, f'{name}w', node(out), f'{name}_w', damping)
+            d.c(ref, f'{name}w', f'{name}_w', node(back), figure('winding'))
             # The two windings lie on each other along their length, so half of their capacitance is at each end.
-            d.r(ref, f'{name}x', node(pins['PV']), f'{name}_x', 10.0)
-            d.c(ref, f'{name}x', f'{name}_x', node(pins['SR']), stage['between'] / 2)
-            d.r(ref, f'{name}y', node(pins['SW']), f'{name}_y', 10.0)
-            d.c(ref, f'{name}y', f'{name}_y', node(pins['SA']), stage['between'] / 2)
+            d.r(ref, f'{name}x', node(top), f'{name}_x', damping)
+            d.c(ref, f'{name}x', f'{name}_x', node(back), stage['between'] / 2)
+            d.r(ref, f'{name}y', node(switch), f'{name}_y', damping)
+            d.c(ref, f'{name}y', f'{name}_y', node(out), stage['between'] / 2)
             d.line(f'V{name}i {name}_3 {name}_4 0')
-            d.r(ref, f'{name}s', f'{name}_4', node(pins['SA']), figure('secondary_ohms', 0.06))
-            d.line(f'E{name} {name}_3 {node(pins["SR"])} {name}_2 {node(pins["SW"])} {-ratio:.9g}')
-            d.line(f'F{name} {name}_2 {node(pins["SW"])} V{name}i {-ratio:.9g}')
+            d.r(ref, f'{name}s', f'{name}_4', node(out), figure('secondary_ohms'))
+            d.line(f'E{name} {name}_3 {node(back)} {name}_2 {node(switch)} {-ratio:.9g}')
+            d.line(f'F{name} {name}_2 {node(switch)} V{name}i {-ratio:.9g}')
         elif kind == 'fet-low' and whole:
-            d.switch(ref, name, node(pins['D']), node(pins['S']), f'{name}_g', circuit.figure(ref, 'on_hot', 0) or circuit.figure(ref, 'on'))
-            d.diode(ref, f'{name}b', node(pins['S']), node(pins['D']), circuit.figure(ref, 'body', 0.9), 0.002, circuit.figure(ref, 'output'), 0.0)
+            drain, source_ = circuit.ends(ref)
+            d.switch(ref, name, node(drain), node(source_), f'{name}_g', circuit.figure(ref, 'on_hot', 0) or circuit.figure(ref, 'on'))
+            d.diode(ref, f'{name}b', node(source_), node(drain), circuit.figure(ref, 'body', amount('defaults', kind, 'body')), amount('defaults', kind, 'body_slope'), circuit.figure(ref, 'output'), 0.0)
             if run.earth:
                 # Its tab, its copper and a soft pad lie against the box, and the box stands at earth.
-                d.c(ref, f'{name}box', node(pins['D']), 'earth', 13e-12)
+                d.c(ref, f'{name}box', node(drain), 'earth', amount('defaults', kind, 'box'))
         elif kind == 'fet-high':
             drain, source_ = circuit.ends(ref)
             net = source_ if drain == link_net else drain
             upper = drain == link_net
             way = 'wayp' if (net in to_line) == upper else 'wayn'
             d.switch(ref, name, node(drain), node(source_), way, circuit.figure(ref, 'on_hot', 0) or circuit.figure(ref, 'on'))
-            d.diode(ref, f'{name}b', node(source_), node(drain), circuit.figure(ref, 'body', 0.9), 0.02, circuit.figure(ref, 'output'), 0.0)
+            d.diode(ref, f'{name}b', node(source_), node(drain), circuit.figure(ref, 'body', amount('defaults', kind, 'body')), amount('defaults', kind, 'body_slope'), circuit.figure(ref, 'output'), 0.0)
         elif kind == 'diode':
             a, k_ = circuit.ends(ref)
             if a not in power or k_ not in power or not whole:
                 continue
-            recovery = circuit.figure(ref, 'recovery', 0.0)
-            d.diode(ref, name, node(a), node(k_), circuit.figure(ref, 'forward'), circuit.figure(ref, 'slope', 0.2), circuit.figure(ref, 'junction'), 1e-9 if run.quick and recovery else recovery)
+            recovery = circuit.figure(ref, 'recovery', amount('defaults', 'diode', 'recovery'))
+            d.diode(ref, name, node(a), node(k_), circuit.figure(ref, 'forward'), circuit.figure(ref, 'slope', amount('defaults', 'diode', 'slope')), circuit.figure(ref, 'junction'), amount('defaults', 'diode', 'quick') if run.quick and recovery else recovery)
         elif kind == 'coil':
             a, b = circuit.ends(ref)
             henries = circuit.figure(ref, 'value') if 'value' in circuit.parts[ref] else circuit.figure(ref, 'inductance')
             d.r(ref, name, node(a), f'{name}_l', circuit.figure(ref, 'series'))
             # A core that has given in leaves about the coil's own air.
-            d.l(ref, name, f'{name}_l', node(b), henries * (0.15 if run.saturated else 1.0))
-            d.r(ref, f'{name}c', f'{name}_l', node(b), circuit.figure(ref, 'core', 10000.0))
+            d.l(ref, name, f'{name}_l', node(b), henries * (amount('defaults', 'coil', 'saturated') if run.saturated else 1.0))
+            d.r(ref, f'{name}c', f'{name}_l', node(b), circuit.figure(ref, 'core', amount('defaults', 'coil', 'core')))
         elif kind == 'choke':
             # Two coupled windings. What the mains' current sees is their leakage, and noise to earth sees all of it.
             henries = circuit.figure(ref, 'value') if 'value' in circuit.parts[ref] else circuit.figure(ref, 'inductance')
-            leak = circuit.figure(ref, 'leak', 0) or (si(device['filter']['choke_leak']) if 'choke_leak' in device.get('filter', {}) else henries * 0.006)
+            leak = circuit.figure(ref, 'leak', 0) or (si(device['filter']['choke_leak']) if 'choke_leak' in device.get('filter', {}) else henries * amount('defaults', 'choke', 'leak_share'))
             series = circuit.figure(ref, 'series')
-            for side, start_, end in (('a', pins['A1'], pins['A2']), ('b', pins['B1'], pins['B2'])):
+            # Its two windings: the pairs that bench/kinds.json says it joins.
+            for side, (start_, end) in zip(('a', 'b'), circuit.joins(ref)):
                 d.r(ref, f'{name}{side}', node(start_), f'{name}_{side}', series)
                 d.l(ref, f'{name}{side}', f'{name}_{side}', node(end), henries)
-                d.r(ref, f'{name}{side}c', f'{name}_{side}', node(end), 30000.0)
-                d.c(ref, f'{name}{side}', f'{name}_{side}', node(end), circuit.figure(ref, 'winding', 20e-12))
+                d.r(ref, f'{name}{side}c', f'{name}_{side}', node(end), amount('defaults', 'choke', 'damping'))
+                d.c(ref, f'{name}{side}', f'{name}_{side}', node(end), circuit.figure(ref, 'winding', amount('defaults', 'choke', 'winding')))
             d.line(f'K{name} L{name}a L{name}b {1 - leak / 2 / henries:.9g}')
-        elif kind == 'fuse' and circuit.parts[ref]['type'] != 'chip-fuse':
+        elif kind == 'fuse' and circuit.joins(ref):
+            # A fuse that carries the main current, as bench/kinds.json says which do.
             a, b = circuit.ends(ref)
-            d.r(ref, name, node(a), node(b), circuit.figure(ref, 'series', 0.02))
+            d.r(ref, name, node(a), node(b), circuit.figure(ref, 'series', amount('defaults', 'fuse', 'series')))
         elif kind == 'relay':
             a, b = circuit.ends(ref)
             when = run.relays.get(ref, [(0.0, True)])
@@ -493,27 +530,28 @@ def write(circuit, run, title):
             points = [(0.0, 1.0 if when[0][0] <= 0 and when[0][1] else 0.0)]
             for t, closed in when:
                 if t > 0:
-                    points += [(t, points[-1][1]), (t + 1e-6, 1.0 if closed else 0.0)]
+                    points += [(t, points[-1][1]), (t + amount('defaults', 'relay', 'moves'), 1.0 if closed else 0.0)]
             d.line(f'V{name}k {name}_k 0 {pieces(points)}')
-            d.switch(ref, name, node(a), node(b), f'{name}_k', circuit.figure(ref, 'contact', 0) or circuit.figure(ref, 'contact_ohms', 0.02))
-            d.c(ref, name, node(a), node(b), 2e-12)
+            d.switch(ref, name, node(a), node(b), f'{name}_k', circuit.figure(ref, 'contact', 0) or circuit.figure(ref, 'contact_ohms', amount('defaults', 'relay', 'contact_ohms')))
+            d.c(ref, name, node(a), node(b), amount('defaults', 'relay', 'across'))
         elif kind in ('varistor', 'tvs'):
             a, b = circuit.ends(ref)
             if kind == 'varistor':
                 knee, steep, ohms, farads = varistor(circuit, ref)
             else:
                 knee, clamp, amps = circuit.figure(ref, 'breakdown'), circuit.figure(ref, 'clamp'), circuit.figure(ref, 'clamp_amps')
-                steep, ohms, farads = 60.0, max(0.0, (clamp - knee * 1.05) / amps), 100e-12
-            d.r(ref, name, node(a), f'{name}_v', max(ohms, 0.001))
-            d.line(f'B{name} {name}_v {node(b)} I=1e-3*sgn(v({name}_v,{node(b)}))*min(pow(abs(v({name}_v,{node(b)}))/{knee:.6g},{steep:.6g}),2e7)')
+                steep, ohms, farads = amount('defaults', 'tvs', 'steep'), max(0.0, (clamp - knee * amount('defaults', 'tvs', 'knee_margin')) / amps), amount('defaults', 'tvs', 'capacitance')
+            d.r(ref, name, node(a), f'{name}_v', max(ohms, amount('defaults', 'clamp', 'least_series')))
+            d.line(f'B{name} {name}_v {node(b)} ' + fact('defaults', 'clamp', 'law').format(across=f'{name}_v,{node(b)}', knee=knee, steep=steep))
             d.elements.append((ref, 'V', f'{name}_v', node(b), knee, node(a), ohms))
-            live = circuit.series(('fuse',), a, terminal['L']) is not None
+            live = circuit.series(('fuse',), a, blade_l) is not None
             d.c(ref, name, f'{name}_v', node(b), farads, (mains_now if live else link if a == link_net else 0.0))
         elif kind == 'res':
             a, b = circuit.ends(ref)
             ohms = circuit.figure(ref, 'ohms', 0.0)
-            spans = {a, b} <= power | inside or circuit.parts[ref]['type'] == 'shunt'
-            if spans and (whole or not {a, b} & {'PV', 'PGND'}) and ohms:
+            # A resistor that carries the main current, as bench/kinds.json says which do, is in every deck.
+            spans = {a, b} <= power | inside or bool(circuit.joins(ref))
+            if spans and (whole or not {a, b} & panel_nets) and ohms:
                 d.r(ref, name, node(a), node(b), ohms)
 
     for ref in circuit.parts:
@@ -521,11 +559,11 @@ def write(circuit, run, title):
             raise ValueError(f'{ref} is of type {circuit.parts[ref]["type"]}, and no deck has a model of that')
 
     # The dividers that the chip reads the mains and the link with, on its own ground, and the diodes inside its pins.
-    ground, supply = 'gndm', 'm33'
-    d.r('tie', 'gndm', ground, node('HRET'), 0.001)
-    d.line(f'Vm33 {supply} {ground} 3.3')
+    ground, supply = low(SENSE['ground']), low(SENSE['supply'])
+    d.r('tie', ground, ground, node(ROLES['link_return']), amount('chip', 'tie'))
+    d.line(f'V{supply} {supply} {ground} {amount("chip", "supply"):.9g}')
     chip = next((ref for ref in circuit.parts if circuit.kind(ref) == 'controller'), None)
-    sense = {circuit.pins(chip).get(pin) for pin in ('PA0', 'PA4', 'PA6')} - {None} if chip else set()
+    sense = {circuit.pins(chip).get(pin) for pin in reads} - {None} if chip else set()
     between = set()
     for ref in circuit.of('res'):
         a, b = circuit.ends(ref)
@@ -535,26 +573,28 @@ def write(circuit, run, title):
     for ref in circuit.of('res'):
         a, b = circuit.ends(ref)
         if {a, b} & (sense | between) and circuit.figure(ref, 'ohms', 0.0):
-            names = {'GNDM': ground, 'M33': supply}
+            names = {SENSE['ground']: ground, SENSE['supply']: supply}
             d.r(ref, low(ref), names.get(a, node(a)), names.get(b, node(b)), circuit.figure(ref, 'ohms'))
     for net in sorted(sense):
         d.line(f'Desd{low(net)}a {ground} {low(net)} esd')
         d.line(f'Desd{low(net)}b {low(net)} {supply} esd')
-        d.c('chip', f'pin{low(net)}', low(net), ground, 1e-9)
+        d.c('chip', f'pin{low(net)}', low(net), ground, amount('chip', 'pin'))
     if sense:
-        d.models['D(IS=1e-14 N=1 RS=20)'] = 'esd'
+        d.models[fact('solver', 'esd')] = 'esd'
 
     if run.stage == 'mean':
         # The stage's average: the power that the control code asks for, into the link.
         angle = f'sin({turn:.9g}*time+{2 * math.pi * run.angle:.9g})'
         live = 1 if runs else 0
-        d.line(f'Bstage hret link I={live}*(time<{off:.9g} ? 1 : 0)*min({2 * watts:.6g}*{angle}*{angle}/(max(v(link)-v(hret),1)+1.5),{2 * watts / peak * 1.6:.6g})')
+        into, back = low(ROLES['link']), low(ROLES['link_return'])
+        least, drop = fact('drive', 'least_link'), fact('drive', 'drop')
+        d.line(f'Bstage {back} {into} I={live}*(time<{off:.9g} ? 1 : 0)*min({2 * watts:.6g}*{angle}*{angle}/(max(v({into})-v({back}),{least:g})+{drop:g}),{2 * watts / peak * fact("drive", "most_share"):.6g})')
     if run.broken:
         one, other, ohms, at = run.broken
-        d.line(f'Vbroken broken 0 {pieces([(0, 0), (at, 0), (at + 1e-6, 1)])}')
+        d.line(f'Vbroken broken 0 {pieces([(0, 0), (at, 0), (at + fact("stations", "broken", "onset"), 1)])}')
         d.switch('broken', 'broken', node(one), node(other), 'broken', ohms)
     # Both sides have to hang on the zero somehow.
-    d.r('zero', 'float', 'hret', '0', 100e6)
+    d.r('zero', 'float', low(ROLES['link_return']), '0', amount('mains', 'float'))
     if run.earth:
-        d.r('zero', 'float2', 'pgnd', '0', 100e6)
+        d.r('zero', 'float2', low(ROLES['panel_return']), '0', amount('mains', 'float'))
     return d
