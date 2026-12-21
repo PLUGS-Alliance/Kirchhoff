@@ -138,65 +138,102 @@ fn parsed(text: &str) -> pyjson::Value {
     }
 }
 
-const RUN_FACTS: &str = r#"{"twin": "bin/twin", "carry": "bin/carry", "keep": "bin/keep", "bench": "bench",
-    "carried": "carried", "kept": "results", "logs": "logs", "traces": "traces", "device": "device.json",
-    "firmware": "firmware", "island_station": "trip-island-trace", "island_in": "trace-island.json",
-    "made": {"findings": "findings.json", "trip": "trip.json"}}"#;
+const RUN_FACTS: &str = r#"{"twin": "bin/twin", "carry": "bin/carry", "keep": "bin/keep", "stations": "bin/stations",
+    "stations_args": ["--workers", "4"], "carried": "carried", "stations_out": "stations", "kept": "results", "logs": "logs",
+    "traces": "traces", "device": "device.json", "firmware": "firmware", "island_station": "trip-island-trace",
+    "island_in": "trace-island.json", "made": {"findings": "findings.json", "trip": "trip.json"}}"#;
 
 const RERUN_REQUEST: &str = r#"{"files": {"device": "devices/d.json", "findings": "results/old/findings.json"},
     "rerun_traces": [{"profile": "bc-hydro", "island": "worst-island.json"},
                      {"profile": "hydro-quebec", "island": "profiles/hydro-quebec/worst-island.json"}],
     "traces": [{"profile": "bc-hydro", "side": "code"}, {"profile": "hydro-quebec", "side": "chip"}]}"#;
 
-#[test]
-fn a_run_carries_keeps_then_traces_each_profile() {
-    let p = match crate::plan::plan(&parsed(RERUN_REQUEST), &parsed(RUN_FACTS), "runs/r", true) {
-        Ok(p) => p,
-        Err(_) => return assert!(false),
-    };
-    assert!(p.steps.len() == 6);
-    let names: Vec<String> = p
-        .steps
+fn rerun_plan() -> Option<crate::plan::Plan> {
+    crate::plan::plan(&parsed(RERUN_REQUEST), &parsed(RUN_FACTS), "/r", "runs/x", true).ok()
+}
+
+fn step_names(p: &crate::plan::Plan) -> Vec<String> {
+    p.steps
         .iter()
         .map(|s| match s {
             crate::plan::Step::Start { name, .. } => name.clone(),
             crate::plan::Step::Copy { .. } => String::from("copy"),
         })
-        .collect();
-    assert!(names == vec!["carry", "keep", "copy", "trace, bc-hydro", "copy", "trace, hydro-quebec"]);
+        .collect()
+}
+
+#[test]
+fn a_run_carries_runs_the_circuit_keeps_then_traces_each_profile() {
+    let Some(p) = rerun_plan() else { return assert!(false) };
+    assert!(step_names(&p) == vec!["carry", "stations", "keep", "copy", "trace, bc-hydro", "copy", "trace, hydro-quebec"]);
     match &p.steps[0] {
-        crate::plan::Step::Start { args, fails_are_verdicts, .. } => {
-            assert!(args == &vec![String::from("bin/twin"), String::from("runs/r/carried"), String::from("--quick")]);
+        crate::plan::Step::Start { program, args, fails_are_verdicts, .. } => {
+            assert!(program == "/r/bin/carry");
+            assert!(args == &vec![String::from("/r/bin/twin"), String::from("/r/runs/x/carried"), String::from("--quick")]);
             assert!(*fails_are_verdicts);
         }
         _ => assert!(false),
     }
-    match &p.steps[5] {
+    match &p.steps[1] {
         crate::plan::Step::Start { args, .. } => {
-            assert!(args[0] == "runs/r/carried/device.json:hydro-quebec");
-            assert!(args[2] == "runs/r/traces/hydro-quebec");
+            assert!(args == &vec![String::from("/r/devices/d.json"), String::from("/r/runs/x/stations"), String::from("--workers"), String::from("4")]);
         }
         _ => assert!(false),
     }
-    assert!(p.made.iter().any(|(r, f)| r == "findings" && f == "runs/r/results/findings.json"));
-    assert!(p.made.iter().any(|(r, f)| r == "trace:2" && f == "runs/r/traces/hydro-quebec/island-trace-chip.csv"));
-    assert!(p.made.iter().any(|(r, f)| r == "said:1" && f == "runs/r/logs/trace-bc-hydro.txt"));
+    match &p.steps[2] {
+        crate::plan::Step::Start { args, fails_are_verdicts, .. } => {
+            assert!(args == &vec![String::from("/r/runs/x/carried"), String::from("/r/runs/x/stations"), String::from("/r/runs/x/results")]);
+            assert!(!*fails_are_verdicts);
+        }
+        _ => assert!(false),
+    }
+    match &p.steps[6] {
+        crate::plan::Step::Start { args, .. } => {
+            assert!(args[0] == "/r/runs/x/carried/device.json:hydro-quebec");
+            assert!(args[2] == "/r/runs/x/traces/hydro-quebec");
+        }
+        _ => assert!(false),
+    }
+    // What a run made is named from the root, so no path of the machine reaches the page.
+    assert!(p.made.iter().any(|(r, f)| r == "findings" && f == "runs/x/results/findings.json"));
+    assert!(p.made.iter().any(|(r, f)| r == "trace:2" && f == "runs/x/traces/hydro-quebec/island-trace-chip.csv"));
+    assert!(p.made.iter().any(|(r, f)| r == "said:1" && f == "runs/x/logs/trace-bc-hydro.txt"));
 }
 
 #[test]
 fn a_trace_no_rerun_makes_is_refused() {
-    let request = parsed(r#"{"rerun_traces": [{"profile": "bc-hydro", "island": "w.json"}], "traces": [{"profile": "hydro-one", "side": "code"}]}"#);
-    assert!(crate::plan::plan(&request, &parsed(RUN_FACTS), "runs/r", false).is_err());
+    let request = parsed(r#"{"files": {"device": "d.json"}, "rerun_traces": [{"profile": "bc-hydro", "island": "w.json"}], "traces": [{"profile": "hydro-one", "side": "code"}]}"#);
+    assert!(crate::plan::plan(&request, &parsed(RUN_FACTS), "/r", "runs/x", false).is_err());
 }
 
 #[test]
-fn a_run_is_reused_only_at_the_same_clean_key() {
-    let made = parsed(r#"{"done": true, "quick": false, "key": "abc"}"#);
-    assert!(crate::plan::reusable(&made, "abc", false));
-    assert!(!crate::plan::reusable(&made, "abc", true));
-    assert!(!crate::plan::reusable(&made, "abd", false));
-    assert!(!crate::plan::reusable(&made, "", false));
-    assert!(!crate::plan::reusable(&parsed(r#"{"done": false, "quick": false, "key": "abc"}"#), "abc", false));
+fn each_folder_a_step_fills_is_emptied_first() {
+    let Some(p) = rerun_plan() else { return assert!(false) };
+    let all = crate::plan::clears(&p, 0);
+    assert!(all == vec!["runs/x/carried", "runs/x/stations", "runs/x/results", "runs/x/traces/bc-hydro", "runs/x/traces/hydro-quebec"]);
+    // From the circuit stations on, carry's folder stays.
+    assert!(crate::plan::clears(&p, 1) == vec!["runs/x/stations", "runs/x/results", "runs/x/traces/bc-hydro", "runs/x/traces/hydro-quebec"]);
+}
+
+#[test]
+fn a_run_starts_after_the_steps_an_earlier_run_ended_well_on_the_same_tree() {
+    let Some(p) = rerun_plan() else { return assert!(false) };
+    // carry ended with a verdict (1), and keep failed: this run starts at the circuit stations.
+    let made = parsed(r#"{"clean": true, "quick": true, "steps": [{"name": "carry", "code": 1}, {"name": "keep", "code": 1}]}"#);
+    assert!(crate::plan::done_steps(&made, &p, true, true) == 1);
+    // Not on a changed tree, not quick for full, not from a tree with changes not committed.
+    assert!(crate::plan::done_steps(&made, &p, false, true) == 0);
+    assert!(crate::plan::done_steps(&made, &p, true, false) == 0);
+    assert!(crate::plan::done_steps(&parsed(r#"{"clean": false, "quick": true, "steps": [{"name": "carry", "code": 0}]}"#), &p, true, true) == 0);
+    // keep's 1 is a fault, not a verdict; a step that was killed never counts.
+    let made = parsed(r#"{"clean": true, "quick": true, "steps": [{"name": "carry", "code": 0}, {"name": "stations", "code": 0}, {"name": "keep", "code": 1}]}"#);
+    assert!(crate::plan::done_steps(&made, &p, true, true) == 2);
+    let made = parsed(r#"{"clean": true, "quick": true, "steps": [{"name": "carry", "code": 137}]}"#);
+    assert!(crate::plan::done_steps(&made, &p, true, true) == 0);
+    // Every step done: nothing to run, and the copies between them count as done.
+    let made = parsed(r#"{"clean": true, "quick": true, "steps": [{"name": "carry", "code": 1}, {"name": "stations", "code": 0},
+        {"name": "keep", "code": 0}, {"name": "trace, bc-hydro", "code": 0}, {"name": "trace, hydro-quebec", "code": 0}]}"#);
+    assert!(crate::plan::done_steps(&made, &p, true, true) == p.steps.len());
 }
 
 #[test]

@@ -636,15 +636,19 @@ tr.bad td:first-child{box-shadow:inset 3px 0 0 var(--brand)}
         h("dt", { text: "Specification" }), h("dd", { text: st.specification || "" }), h("dt", { text: "Limits" }), h("dd", { text: st.limits || "" }), h("dt", { text: "Rows" }), h("dd", { text: st.tests || "" }),
         st.commit ? h("dt", { text: "Commit" }) : null, st.commit ? h("dd", { text: st.commit }) : null,
         h("dt", { text: "Note" }), h("dd", { text: B.run.note || "" }),
+        B.run.rerun ? h("dt", { text: "Rerun" }) : null,
+        B.run.rerun ? h("dd", null, "runview_cli run at commit " + B.run.rerun.commit + (B.run.rerun.quick ? ", quick" : ", full") + (B.run.rerun.clean === false || (B.run.rerun.clean === undefined && !B.run.rerun.key) ? ", from a tree with changes not committed" : "") + ". " + (B.run.rerun.said || ""),
+          h("div", { class: "small muted", text: (B.run.rerun.steps || []).map((x) => x.name + " " + fmt(x.seconds, 0) + " s" + (x.code !== "0" && x.code !== 0 ? " (code " + x.code + ")" : "") + (x.commit && x.commit !== B.run.rerun.commit ? " at " + x.commit : "")).join(" · ") })) : null,
         (B.missing || []).length ? h("dt", { text: "Missing" }) : null, (B.missing || []).length ? h("dd", { text: B.missing.join(", ") }) : null)),
       h("div", { class: "wide" }, h("table", null, h("thead", null, h("tr", null, h("th", { text: "Role" }), h("th", { text: "File" }), h("th", { text: "sha256" }), h("th", { class: "num", text: "Bytes" }))),
-        h("tbody", null, (st.inputs || []).map((i) => h("tr", null, h("td", { text: i.role }), h("td", { class: "small", text: i.path }), h("td", { class: "small", text: short(i.sha256) }), h("td", { class: "num", text: fmt(i.bytes, 0) })))))),
+        h("tbody", null, (st.inputs || []).map((i) => h("tr", null, h("td", { text: i.role + (i.path.indexOf("runs/" + B.run.id + "/") === 0 ? " · made by this run" : "") }), h("td", { class: "small", text: i.path }), h("td", { class: "small", text: short(i.sha256) }), h("td", { class: "num", text: fmt(i.bytes, 0) })))))),
       st.proved ? h("div", { class: "card", style: "margin-top:12px" }, h("h3", { text: "How far each grader is proved" }), h("dl", { class: "kv" }, Object.keys(st.proved).map((k) => [h("dt", { class: "small", text: k }), h("dd", { class: "small", text: st.proved[k] })]))) : null];
   });
 
   // ---- page
   document.getElementById("title").textContent = "One run: " + (B.run.device || "") ;
-  document.getElementById("subtitle").textContent = B.run.id + " · " + (B.run.asked || "") + " · twin results, not measurements";
+  const rr = B.run.rerun;
+  document.getElementById("subtitle").textContent = B.run.id + " · " + (rr ? "rerun at " + rr.commit + (rr.quick ? ", quick" : "") : "kept results") + " · twin results, not measurements";
   for (const sec of SECTIONS) {
     nav.appendChild(h("a", { href: "#" + sec.id, text: sec.title }));
     const el = h("section", { id: sec.id }, h("h2", { text: sec.title }));

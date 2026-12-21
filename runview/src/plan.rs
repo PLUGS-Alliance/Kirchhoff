@@ -8,10 +8,12 @@ use pyjson::Value;
 
 /// One thing a run does, in order.
 pub enum Step {
-    /// Start a program and keep what it prints in `said`. A code of 1 is a verdict (a station failed) when
-    /// `fails_are_verdicts`; any other code that is not 0 stops the run.
-    Start { name: String, program: String, args: Vec<String>, said: String, fails_are_verdicts: bool },
-    /// Copy a file that an earlier step made to where a later one reads it.
+    /// Start a program and keep what it prints in `said` (a path from the root). A code of 1 is a verdict (a station
+    /// failed) when `fails_are_verdicts`; any other code that is not 0 stops the run. `writes` is the folder it fills,
+    /// emptied before it starts. Its program and arguments are absolute paths: the programs write them into their
+    /// results, and keep takes out only the run's folders as it was given them.
+    Start { name: String, program: String, args: Vec<String>, said: String, writes: Option<String>, fails_are_verdicts: bool },
+    /// Copy a file that an earlier step made to where a later one reads it (paths from the root).
     Copy { from: String, to: String },
 }
 
@@ -29,13 +31,19 @@ fn need(v: &Value, key: &str) -> Result<String, String> {
     Ok(t)
 }
 
-/// The plan for the run in `run` (its folder, from the root). `facts` is runview.json's `run`.
-pub fn plan(request: &Value, facts: &Value, run: &str, quick: bool) -> Result<Plan, String> {
-    let twin = need(facts, "twin")?;
-    let carry = need(facts, "carry")?;
-    let keep = need(facts, "keep")?;
-    let bench = need(facts, "bench")?;
+fn at(root: &str, path: &str) -> String {
+    if path.starts_with('/') {
+        String::from(path)
+    } else {
+        format!("{}/{}", root, path)
+    }
+}
+
+/// The plan for the run in `run` (its folder, from `root`). `facts` is runview.json's `run`.
+pub fn plan(request: &Value, facts: &Value, root: &str, run: &str, quick: bool) -> Result<Plan, String> {
+    let twin = at(root, &need(facts, "twin")?);
     let carried = format!("{}/{}", run, need(facts, "carried")?);
+    let stations_out = format!("{}/{}", run, need(facts, "stations_out")?);
     let kept = format!("{}/{}", run, need(facts, "kept")?);
     let logs = format!("{}/{}", run, need(facts, "logs")?);
     let traces = format!("{}/{}", run, need(facts, "traces")?);
@@ -43,24 +51,44 @@ pub fn plan(request: &Value, facts: &Value, run: &str, quick: bool) -> Result<Pl
     let firmware = need(facts, "firmware")?;
     let station = need(facts, "island_station")?;
     let island_in = need(facts, "island_in")?;
+    let asked_device = text(request.get("files").and_then(|f| f.get("device")));
+    if asked_device.is_empty() {
+        return Err(String::from("the request's `files` has no `device`"));
+    }
 
     let mut steps = Vec::new();
-    let mut args = vec![twin.clone(), carried.clone()];
+    // carry: the twin through every station and profile.
+    let mut args = vec![twin.clone(), at(root, &carried)];
     if quick {
         args.push(String::from("--quick"));
     }
     steps.push(Step::Start {
         name: String::from("carry"),
-        program: carry,
+        program: at(root, &need(facts, "carry")?),
         args: args,
         said: format!("{}/carry.txt", logs),
+        writes: Some(carried.clone()),
+        fails_are_verdicts: true,
+    });
+    // The circuit stations, in ngspice, on the device as asked: keep reads their stations.json.
+    let mut args = vec![at(root, &asked_device), at(root, &stations_out)];
+    for a in items(facts.get("stations_args")) {
+        args.push(text(Some(a)));
+    }
+    steps.push(Step::Start {
+        name: String::from("stations"),
+        program: at(root, &need(facts, "stations")?),
+        args: args,
+        said: format!("{}/stations.txt", logs),
+        writes: Some(stations_out.clone()),
         fails_are_verdicts: true,
     });
     steps.push(Step::Start {
         name: String::from("keep"),
-        program: keep,
-        args: vec![carried.clone(), bench, kept.clone()],
+        program: at(root, &need(facts, "keep")?),
+        args: vec![at(root, &carried), at(root, &stations_out), at(root, &kept)],
         said: format!("{}/keep.txt", logs),
+        writes: Some(kept.clone()),
         fails_are_verdicts: false,
     });
 
@@ -83,12 +111,14 @@ pub fn plan(request: &Value, facts: &Value, run: &str, quick: bool) -> Result<Pl
             name: format!("trace, {}", profile),
             program: twin.clone(),
             args: vec![
-                format!("{}/{}:{}", carried, device, profile),
+                format!("{}:{}", at(root, &format!("{}/{}", carried, device)), profile),
                 station.clone(),
-                out.clone(),
-                format!("{}/{}", carried, firmware),
+                at(root, &out),
+                at(root, &format!("{}/{}", carried, firmware)),
             ],
             said: format!("{}/trace-{}.txt", logs, profile),
+            // Its folder is emptied before the copy that comes before it (`clears`).
+            writes: None,
             fails_are_verdicts: true,
         });
     }
@@ -112,18 +142,74 @@ pub fn plan(request: &Value, facts: &Value, run: &str, quick: bool) -> Result<Pl
     Ok(Plan { steps: steps, made: made })
 }
 
-/// Whether an earlier run's `made.json` can stand for this one: it finished, at the same key, as quick or as full.
-/// An empty key (the tree has changes not committed) never matches, so such a run always runs again.
-pub fn reusable(made: &Value, key: &str, quick: bool) -> bool {
-    if key.is_empty() {
-        return false;
+/// The folders to empty before the steps from `from` on run: each one a step fills, and each one a copy writes into.
+pub fn clears(plan: &Plan, from: usize) -> Vec<String> {
+    let mut out: Vec<String> = Vec::new();
+    for step in plan.steps.iter().skip(from) {
+        let folder = match step {
+            Step::Start { writes: Some(w), .. } => Some(w.clone()),
+            Step::Start { .. } => None,
+            Step::Copy { to, .. } => to.rfind('/').map(|i| String::from(&to[..i])),
+        };
+        if let Some(f) = folder {
+            if !out.contains(&f) {
+                out.push(f);
+            }
+        }
     }
-    let done = matches!(made.get("done"), Some(Value::Bool(true)));
+    out
+}
+
+fn code_of(v: Option<&Value>) -> Option<i64> {
+    match v {
+        Some(Value::Int(t)) => t.parse::<i64>().ok(),
+        Some(Value::Float(f)) => Some(*f as i64),
+        Some(Value::Text(t)) => t.parse::<i64>().ok(),
+        _ => None,
+    }
+}
+
+/// How many of the plan's steps an earlier run (its `made.json`) already did, so that this run starts after them:
+/// the steps it started first and ended well (0, or 1 where that is a verdict), in the plan's order, with the copies
+/// between them. None when the tree has changed since (`same_tree` is false: something the stations read differs from
+/// the commit it ran on, or is not committed), when it was quick and this is not or the other way, or when its own tree
+/// had changes not committed.
+pub fn done_steps(made: &Value, plan: &Plan, same_tree: bool, quick: bool) -> usize {
     let same_quick = match made.get("quick") {
         Some(Value::Bool(q)) => *q == quick,
         _ => false,
     };
-    done && same_quick && text(made.get("key")) == key
+    let clean = match made.get("clean") {
+        Some(Value::Bool(c)) => *c,
+        _ => !text(made.get("key")).is_empty(),
+    };
+    if !same_tree || !same_quick || !clean {
+        return 0;
+    }
+    let earlier = items(made.get("steps"));
+    let mut k = 0;
+    let mut done = 0;
+    for (i, step) in plan.steps.iter().enumerate() {
+        match step {
+            Step::Copy { .. } => {}
+            Step::Start { name, fails_are_verdicts, .. } => {
+                if k >= earlier.len() || text(earlier[k].get("name")) != *name {
+                    return done;
+                }
+                let ok = match code_of(earlier[k].get("code")) {
+                    Some(0) => true,
+                    Some(1) => *fails_are_verdicts,
+                    _ => false,
+                };
+                if !ok {
+                    return done;
+                }
+                k += 1;
+                done = i + 1;
+            }
+        }
+    }
+    done
 }
 
 /// The files a page is made from: the request's, with each one a run made standing in for the one it names.

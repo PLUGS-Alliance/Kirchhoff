@@ -294,19 +294,30 @@ fn git(root: &str, args: &[&str]) -> String {
     }
 }
 
-/// The key of the tree a run is made from: the sha256 of the commit's top folders and files, all but `runs/`. It is ""
-/// when anything outside `runs/` is not committed, so a run of work in progress is never reused.
-fn tree_key(root: &str) -> String {
-    let changed = git(root, &["status", "--porcelain", "--", ".", ":(exclude)runs"]);
-    if !changed.is_empty() {
-        return String::new();
+/// The paths a run's stations do not read: the runs themselves, and runview/, which only makes the page.
+const NOT_READ: [&str; 2] = [":(exclude)runs", ":(exclude)runview"];
+
+/// Whether everything the stations read is committed.
+fn clean(root: &str) -> bool {
+    let mut args = vec!["status", "--porcelain", "--", "."];
+    args.extend_from_slice(&NOT_READ);
+    match run::run("git", &args, Some(root), None) {
+        Ok(out) => out.succeeded() && out.stdout.iter().all(|b| b.is_ascii_whitespace()),
+        Err(_) => false,
     }
-    let listed = git(root, &["ls-tree", "HEAD"]);
-    if listed.is_empty() {
-        return String::new();
+}
+
+/// Whether everything the stations read is the same at HEAD as at `commit`, and committed.
+fn same_tree(root: &str, commit: &str) -> bool {
+    if commit.is_empty() || !clean(root) {
+        return false;
     }
-    let kept: Vec<&str> = listed.lines().filter(|l| !l.ends_with("\truns")).collect();
-    sha256::hex(kept.join("\n").as_bytes())
+    let mut args = vec!["diff", "--quiet", commit, "HEAD", "--", "."];
+    args.extend_from_slice(&NOT_READ);
+    match run::run("git", &args, Some(root), None) {
+        Ok(out) => out.succeeded(),
+        Err(_) => false,
+    }
 }
 
 fn write_file(root: &str, path: &str, bytes: &[u8]) {
@@ -326,15 +337,15 @@ fn seconds_text(s: f64) -> Value {
 }
 
 /// made.json: what the run did and the file each role now comes from.
-fn made_json(commit: &str, key: &str, quick: bool, done: bool, said: &str, steps: &[Value], made: &[(String, String)]) -> Value {
+fn made_json(commit: &str, clean: bool, quick: bool, done: bool, said: &str, steps: &[Value], made: &[(String, String)]) -> Value {
     let mut files = Vec::new();
     for (role, path) in made {
         files.push((role.clone(), Value::Text(path.clone())));
     }
     Value::Object(vec![
-        (String::from("about"), Value::Text(String::from("What `runview_cli run` did for this run: the commit and the key of the tree it ran on (the sha256 of the commit's top entries but runs/; \"\" when the tree had changes not committed), quick or full, each step with its exit code and seconds, carry's last word, and the file each role came from. See runview/README.md."))),
+        (String::from("about"), Value::Text(String::from("What `runview_cli run` did for this run: the commit it ran on, whether everything the stations read was committed (`clean`), quick or full, whether every step ended, each step with its exit code, seconds and commit (a step done by an earlier run on the same tree keeps its own), carry's last word, and the file each role came from. See runview/README.md."))),
         (String::from("commit"), Value::Text(String::from(commit))),
-        (String::from("key"), Value::Text(String::from(key))),
+        (String::from("clean"), Value::Bool(clean)),
         (String::from("quick"), Value::Bool(quick)),
         (String::from("done"), Value::Bool(done)),
         (String::from("said"), Value::Text(String::from(said))),
@@ -343,7 +354,7 @@ fn made_json(commit: &str, key: &str, quick: bool, done: bool, said: &str, steps
     ])
 }
 
-/// Runs the Bench for RUN's request, unless made.json already holds this tree's run.
+/// Runs the Bench for RUN's request, starting after the steps an earlier run already did on the same tree.
 fn rerun(root: &str, run: &str, quick: bool, fresh: bool) {
     let facts = match read(root, "runview/runview.json").map(|b| pyjson::loads(&String::from_utf8_lossy(&b)).ok()) {
         Ok(Some(v)) => v,
@@ -354,27 +365,50 @@ fn rerun(root: &str, run: &str, quick: bool, fresh: bool) {
         Ok(Some(v)) => v,
         _ => fail(&format!("couldn't read {}/request.json", run)),
     };
-    let plan = match runview::plan::plan(&request, run_facts, run, quick) {
+    let plan = match runview::plan::plan(&request, run_facts, root, run, quick) {
         Ok(p) => p,
         Err(e) => fail(&e),
     };
-    let key = tree_key(root);
     let commit = git(root, &["rev-parse", "--short=12", "HEAD"]);
-    if !fresh {
-        if let Ok(bytes) = read(root, &format!("{}/made.json", run)) {
-            if let Ok(made) = pyjson::loads(&String::from_utf8_lossy(&bytes)) {
-                if runview::plan::reusable(&made, &key, quick) {
-                    println!("{}: made.json already holds this tree's run ({}); making the page only. --fresh runs it again.", run, commit);
-                    return;
+    let is_clean = clean(root);
+    if !is_clean {
+        println!("{}: the tree has changes not committed, so a later run will not start after this one's steps", run);
+    }
+    // What an earlier run on this tree already did.
+    let earlier: Option<Value> = match read(root, &format!("{}/made.json", run)) {
+        Ok(bytes) => pyjson::loads(&String::from_utf8_lossy(&bytes)).ok(),
+        Err(_) => None,
+    };
+    let mut from = 0;
+    let mut steps: Vec<Value> = Vec::new();
+    let mut said = String::new();
+    if let (false, Some(m)) = (fresh, earlier.as_ref()) {
+        from = runview::plan::done_steps(m, &plan, same_tree(root, &text(m.get("commit"))), quick);
+        if from > 0 {
+            let starts = plan.steps.iter().take(from).filter(|s| matches!(s, runview::plan::Step::Start { .. })).count();
+            let before = text(m.get("commit"));
+            for s in items(m.get("steps")).iter().take(starts) {
+                let mut kept: Vec<(String, Value)> = Vec::new();
+                for (k, v) in pyjson_fields(s) {
+                    kept.push((k, v));
                 }
+                if s.get("commit").is_none() {
+                    kept.push((String::from("commit"), Value::Text(before.clone())));
+                }
+                steps.push(Value::Object(kept));
             }
+            said = text(m.get("said"));
         }
     }
-    if key.is_empty() {
-        println!("{}: the tree has changes not committed, so this run will not be reused", run);
+    if from == plan.steps.len() {
+        println!("{}: made.json already holds every step on this tree ({}); making the page only. --fresh runs them again.", run, commit);
+        return;
+    }
+    if from > 0 {
+        println!("{}: {} steps already done on this tree; starting after them. --fresh runs them again.", run, steps.len());
     }
 
-    // Build what the run starts. A binary older than its source would run old code under this tree's key.
+    // Build what the run starts. A binary older than its source would run old code on this tree.
     let bazel = match std::env::var("BAZEL") {
         Ok(b) if !b.is_empty() => b,
         _ => String::from("bazel"),
@@ -395,45 +429,39 @@ fn rerun(root: &str, run: &str, quick: bool, fresh: bool) {
         Err(e) => fail(&format!("couldn't start {} (set BAZEL to Bazel's path): {}", bazel, e)),
     }
 
-    // Each folder the run writes starts empty: carry wants an empty folder, and nothing of an earlier run may stay.
-    for key in ["carried", "kept", "logs"] {
-        let folder = format!("{}/{}/{}", root, run, text(run_facts.get(key)));
-        let _ = std::fs::remove_dir_all(&folder);
-    }
-    for r in items(request.get("rerun_traces")) {
-        let folder = format!("{}/{}/{}/{}", root, run, text(run_facts.get("traces")), text(r.get("profile")));
-        let _ = std::fs::remove_dir_all(&folder);
+    // Each folder that a step still to run fills starts empty: carry wants an empty folder, and nothing of an earlier
+    // run may stay in this one's results.
+    for folder in runview::plan::clears(&plan, from) {
+        let _ = std::fs::remove_dir_all(format!("{}/{}", root, folder));
     }
     let _ = std::fs::remove_file(format!("{}/{}/made.json", root, run));
 
-    let mut steps: Vec<Value> = Vec::new();
-    let mut said = String::new();
-    for step in &plan.steps {
+    for step in plan.steps.iter().skip(from) {
         match step {
-            runview::plan::Step::Copy { from, to } => match read(root, from) {
+            runview::plan::Step::Copy { from: source, to } => match read(root, source) {
                 Ok(bytes) => write_file(root, to, &bytes),
                 Err(e) => fail(&e),
             },
-            runview::plan::Step::Start { name, program, args, said: log, fails_are_verdicts } => {
+            runview::plan::Step::Start { name, program, args, said: log, fails_are_verdicts, .. } => {
                 println!("{}: {} ...", run, name);
-                let program_path = if program.contains('/') && !program.starts_with('/') { format!("{}/{}", root, program) } else { program.clone() };
                 let arg_refs: Vec<&str> = args.iter().map(|s| s.as_str()).collect();
                 let began = std::time::Instant::now();
-                let out = match run::run(&program_path, &arg_refs, Some(root), None) {
+                let out = match run::run(program, &arg_refs, Some(root), None) {
                     Ok(o) => o,
                     Err(e) => fail(&format!("couldn't start {}: {}", program, e)),
                 };
                 let took = began.elapsed().as_secs_f64();
                 let mut printed = out.stdout.clone();
                 printed.extend_from_slice(&out.stderr);
-                write_file(root, log, &printed);
+                // A program prints its run's folders as it was given them; the log names them from the root.
+                let printed = String::from_utf8_lossy(&printed).replace(&format!("{}/", root), "");
+                write_file(root, log, printed.as_bytes());
                 let code: i64 = match out.status {
                     run::Status::Exited(c) => c as i64,
                     run::Status::Killed(s) => 128 + s as i64,
                 };
                 if name == "carry" {
                     // carry's last word is its headline, as `0.16 s trip: FAIL in trip, hydro-quebec`.
-                    let printed = String::from_utf8_lossy(&out.stdout).into_owned();
                     if let Some(line) = printed.lines().filter(|l| l.contains(" trip: ")).last() {
                         said = String::from(line.trim());
                     }
@@ -442,18 +470,28 @@ fn rerun(root: &str, run: &str, quick: bool, fresh: bool) {
                     (String::from("name"), Value::Text(name.clone())),
                     (String::from("code"), Value::Int(format!("{}", code))),
                     (String::from("seconds"), seconds_text(took)),
+                    (String::from("commit"), Value::Text(commit.clone())),
                 ]));
                 println!("{}: {} ended with {} after {:.0} s; its words are in {}", run, name, code, took, log);
                 let ok = code == 0 || (code == 1 && *fails_are_verdicts);
                 if !ok {
-                    let m = made_json(&commit, &key, quick, false, &said, &steps, &plan.made);
+                    let m = made_json(&commit, is_clean, quick, false, &said, &steps, &plan.made);
                     write_file(root, &format!("{}/made.json", run), pyjson::dumps(&m).as_bytes());
                     fail(&format!("{} failed with {}; see {}", name, code, log));
                 }
+                let m = made_json(&commit, is_clean, quick, false, &said, &steps, &plan.made);
+                write_file(root, &format!("{}/made.json", run), pyjson::dumps(&m).as_bytes());
             }
         }
     }
-    let m = made_json(&commit, &key, quick, true, &said, &steps, &plan.made);
+    let m = made_json(&commit, is_clean, quick, true, &said, &steps, &plan.made);
     write_file(root, &format!("{}/made.json", run), pyjson::dumps(&m).as_bytes());
     println!("{}: the run is done at {}: {}", run, commit, said);
+}
+
+fn pyjson_fields(v: &Value) -> Vec<(String, Value)> {
+    match v {
+        Value::Object(f) => f.clone(),
+        _ => Vec::new(),
+    }
 }

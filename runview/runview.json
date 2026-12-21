@@ -19,11 +19,12 @@
     "font": "viewer/font.woff2"
   },
   "run": {
-    "about": "What `runview_cli run` starts and where it writes, all under the run's folder. carry runs the twin through every station into `carried`; keep puts the run into `kept`, as results/micro-inverter/ holds the Bench's own; the island station runs on each profile's worst island into `traces/<profile>`; each step's words go to `logs`. `made` names the file keep writes for each role of the request's `files`; roles it does not name (the stages, the scorecard, the materials, the teardown, the design's score) are read from where the request says, not run again.",
+    "about": "What `runview_cli run` starts and where it writes, all under the run's folder. carry runs the twin through every station and profile into `carried`; the circuit stations run in ngspice on the request's device into `stations_out`; keep puts the two into `kept`, as results/micro-inverter/ holds the Bench's own; the island station runs on each profile's worst island into `traces/<profile>`; each step's words go to `logs`. `made` names the file keep writes for each role of the request's `files`; roles it does not name (the stages, the scorecard, the materials, the teardown, the design's score) are read from where the request says, not run again.",
     "build": {
       "targets": [
         "//twin",
         "//fullrun:carry",
+        "//circuit_stations/cli:stations",
         "//fullrun:keep"
       ],
       "flags": [
@@ -35,8 +36,13 @@
     "twin": "bazel-bin/twin/twin",
     "carry": "bazel-bin/fullrun/carry",
     "keep": "bazel-bin/fullrun/keep",
-    "bench": "bench",
+    "stations": "bazel-bin/circuit_stations/cli/stations",
+    "stations_args": [
+      "--workers",
+      "4"
+    ],
     "carried": "carried",
+    "stations_out": "stations",
     "kept": "results",
     "logs": "logs",
     "traces": "traces",
