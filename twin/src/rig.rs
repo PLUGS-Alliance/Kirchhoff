@@ -1189,7 +1189,7 @@ pub fn run_with(plan: &Plan, set: &Settings, case: &Case, trace: bool, steps: us
                 if size > result.peak {
                     result.peak = size;
                 }
-                if size > TOUCH {
+                if size > plan.rules.touch {
                     result.last_volts = time;
                 }
                 for (bound, long) in plan.surges.iter().zip(result.high_for.iter_mut()) {
@@ -1301,9 +1301,6 @@ pub fn run_with(plan: &Plan, set: &Settings, case: &Case, trace: bool, steps: us
     }
     result
 }
-
-/// What a person may touch, in volts.
-const TOUCH: f64 = 34.0;
 
 /// How long the island lived after the switch opened, in seconds, or `None` if the inverter still ran at the end.
 pub fn lived(case: &Case, outcome: &Outcome) -> Option<f64> {

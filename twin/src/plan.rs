@@ -120,6 +120,10 @@ pub struct Rules {
     pub least_stay: f64,
     pub aside_stay: f64,
     pub sag_stay: f64,
+    /// What a person may touch at the blades of a plug, in volts, from `rules.touch_voltage`. The unplug test counts the time
+    /// until the blades stay under it, and the guard takes a reading with no crossing at it or over it for no grid. Without the
+    /// rule it is 0: nothing may stand there.
+    pub touch: f64,
 }
 
 pub struct Plan {
@@ -532,6 +536,7 @@ pub fn read(device: &Device) -> Result<Plan, String> {
             least_stay: if device.has("rules.least_stay") { seconds("rules.least_stay")? } else { 0.0 },
             aside_stay: if device.has("rules.aside_stay") { seconds("rules.aside_stay")? } else { 0.0 },
             sag_stay: if device.has("rules.sag_stay") { seconds("rules.sag_stay")? } else { 0.0 },
+            touch: if device.has("rules.touch_voltage") { device.si("rules.touch_voltage", Quantity::Voltage)? } else { 0.0 },
         },
         switching: hertz("stage.switching")?,
         phases: count("stage.phases")?,
@@ -728,13 +733,11 @@ pub fn limits(device: &Device, plan: &Plan) -> Result<Limits, String> {
     let longest = cycle("control.low_frequency")?;
     let near = small("control.near")?;
     let swells = device.has("control.swell");
-    // What may stand on the blades of a plug, from the rules. With no crossing of zero, a reading at it or over it isn't the grid.
-    // Without a touch limit no voltage may stay there, so each half-cycle with no crossing is far out.
-    let touch = if device.has("rules.touch_voltage") {
-        let steps = device.si("rules.touch_voltage", Quantity::Voltage)? / plan.line_step;
+    // What may stand on the blades of a plug, from the rules, as a mean square in the converter's steps. With no crossing of
+    // zero, a reading at it or over it isn't the grid. Without a touch limit it is 0, so each half-cycle with no crossing is far out.
+    let touch = {
+        let steps = plan.rules.touch / plan.line_step;
         (steps * steps) as u32
-    } else {
-        0
     };
     Ok(Limits {
         shortest,

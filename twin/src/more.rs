@@ -179,7 +179,7 @@ pub fn jump(device: &Device, out: &str, size: usize, firmware: &str) -> Result<b
                 name, power, round(mean * 1000.0, 2), round(stops * 1000.0, 2), round(quiet * 1000.0, 2), round(peak, 0), round(charged, 0)
             ));
         }
-        all.push(most(&["net:L", "net:N"], &format!("time from pulling the plug until the blades have under 34 V for good, with {}", name), late * 1000.0, safe * 1000.0, "ms"));
+        all.push(most(&["net:L", "net:N"], &format!("time from pulling the plug until the blades have under {} V for good, with {}", plan.rules.touch, name), late * 1000.0, safe * 1000.0, "ms"));
     }
     if let Some(surge) = &plan.surge {
         all.push(most(&["net:LG"], "highest voltage at the outlet after the plug is pulled", highest, surge.clamp, "V"));
