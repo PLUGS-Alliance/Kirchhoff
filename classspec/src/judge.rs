@@ -23,7 +23,7 @@ pub fn merit_rows(class_document: &Value, class: &Class) -> Result<Vec<Merit>, R
     for row in crate::value::items(at(class_document, "merit")?)? {
         let id = text(at(row, "id")?)?;
         let Some(meets) = class.meets(&id) else {
-            return refused(format!("the class has a merit {}, and bench/classspec.json does not say how a hand-in meets it", id));
+            return refused(format!("the class has a merit {}, and the class's merits file does not say how a hand-in meets it", id));
         };
         out.push(Merit {
             id: id.clone(),
@@ -79,7 +79,7 @@ pub fn judge(kept: &[(String, Value)], shares: &[Option<f64>], class: &Class, we
                 }
                 Some(key) => {
                     let Some(weight) = weights.of(key) else {
-                        return refused(format!("bench/weights.json has no weight for {}", key));
+                        return refused(format!("the class's weights file has no weight for {}", key));
                     };
                     let ratios_kept = match result.get("ratios") {
                         Some(found) => found.clone(),

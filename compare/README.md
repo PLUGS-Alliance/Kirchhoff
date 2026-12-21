@@ -16,8 +16,8 @@ writes OUT/compare.json and prints the figures, as compare.py did.
 bench/compare.json holds what compare.py held as literals: the run's end (0.025 s), when it starts to record
 (0.00833333333 s), its step (5e-08 s), the deck's title and name, the files it reads and writes, the figures of
 losses.json that are not a part's loss, the kinds of part it sums, the stresses it prints and how many decks at once.
-compare.py read it. The circuit facts and the solver are engine/engine.json's `adapters.circuit` and
-`adapters.solver`.
+compare.py read it. The circuit facts are the files that the class file of the device's class names, and
+the solver is engine/engine.json's `adapters.solver`.
 
 ## Tactical calls
 

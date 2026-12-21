@@ -1,6 +1,6 @@
 //! `materials_test`: whether the materials check weighs what is there, on the live files. This is materials/test.py
-//! in Rattle, which it replaced on 21 December 2026: its eight checks, on the device file, its routed board in
-//! results/micro-inverter, and materials/parts.json, market.json and check.json as they are now. It prints "ok" or
+//! in Rattle, which it replaced on 21 December 2026: its eight checks, on the pinned class's own device,
+//! its routed board in its results folder (both named by its class file), and materials/parts.json, market.json and check.json as they are now. It prints "ok" or
 //! "FAILED" and the name of each check, as test.py did, and exits with 1 if one fails.
 //!
 //! The same eight checks run as `#[test]`s in tests/lib.rs on copies of these files, kept as they were when the port
@@ -23,16 +23,19 @@ struct Given {
     parts: Value,
     market: Value,
     facts: Facts,
+    log: String,
 }
 
 fn read_all(root: &str) -> Result<Given, String> {
     let here = join(root, "materials");
     let facts = Facts::read(&json_of(&join(&here, "check.json"))?)?;
-    let device = json_of(&join(root, "devices/micro-inverter.json"))?;
-    let board = replay(&read_lines(&read_text(&join(root, "results/micro-inverter/board.jsonl"))?)?)?;
+    let class = classes::open(root, None)?;
+    let device = json_of(&join(root, &class.need("device")?))?;
+    let log = join(root, &format!("{}/board.jsonl", class.need("results.device")?));
+    let board = replay(&read_lines(&read_text(&log)?)?)?;
     let parts = json_of(&join(&here, "parts.json"))?;
     let market = json_of(&join(&here, "market.json"))?;
-    Ok(Given { device, board, parts, market, facts })
+    Ok(Given { device, board, parts, market, facts, log })
 }
 
 fn sure(holds: bool, why: String) -> Result<(), String> {
@@ -150,7 +153,7 @@ fn each_kind_is_there(g: &Given) -> Result<(), String> {
         }
     }
     sure(missing.is_empty(), format!("parts.json lacks {}", missing.join(", ")))?;
-    let mut board = replay(&read_lines(&read_text(&join(&root()?, "results/micro-inverter/board.jsonl"))?)?)?;
+    let mut board = replay(&read_lines(&read_text(&g.log)?)?)?;
     let Some(reference) = board.places.first().map(|(r, _)| r.clone()) else {
         return Err(String::from("StopIteration: the board places nothing"));
     };

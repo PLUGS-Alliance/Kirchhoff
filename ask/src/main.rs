@@ -2,7 +2,10 @@
 //! `python3 bench/ask.py` takes, and writes and prints what that does:
 //!
 //!     ask MODEL OUT --reference REFERENCE/score.json [--rounds 1] [--effort LEVEL] [--begin HAND_IN SCORE]
-//!         [--workers 5] [--twin PATH]
+//!         [--workers 5] [--twin PATH] [--class CLASS]
+//!
+//! `--class` is the class of device to ask for, the pinned one if it is not set; its class file names the brief, the
+//! family and the catalogue. The scorer takes the class that the hand-in names.
 //!
 //! Two settings, which `ask.py` does not have, name the programs it starts:
 //!
@@ -25,13 +28,14 @@ const POSITIONALS: [Positional; 2] = [
     Positional { name: "out", count: Count::One, choices: &[], kind: Kind::Text },
 ];
 
-const OPTIONS: [Optional; 6] = [
+const OPTIONS: [Optional; 7] = [
     Optional { name: "--reference", count: Count::One, required: true, kind: Kind::Text },
     Optional { name: "--rounds", count: Count::One, required: false, kind: Kind::Int },
     Optional { name: "--effort", count: Count::One, required: false, kind: Kind::Text },
     Optional { name: "--begin", count: Count::Two, required: false, kind: Kind::Text },
     Optional { name: "--workers", count: Count::One, required: false, kind: Kind::Int },
     Optional { name: "--twin", count: Count::One, required: false, kind: Kind::Text },
+    Optional { name: "--class", count: Count::One, required: false, kind: Kind::Text },
 ];
 
 const HELP: &str = "positional arguments:
@@ -47,12 +51,13 @@ options:
                         a first answer of this model and its score, so that
                         round 2 begins from there in a fresh conversation
   --workers WORKERS
-  --twin TWIN";
+  --twin TWIN
+  --class CLASS";
 
 fn usage_of(name: &str) -> String {
     usage(
         name,
-        &["[-h]", "--reference REFERENCE", "[--rounds ROUNDS]", "[--effort EFFORT]", "[--begin HAND_IN SCORE]", "[--workers WORKERS]", "[--twin TWIN]"],
+        &["[-h]", "--reference REFERENCE", "[--rounds ROUNDS]", "[--effort EFFORT]", "[--begin HAND_IN SCORE]", "[--workers WORKERS]", "[--twin TWIN]", "[--class CLASS]"],
         &["model", "out"],
     )
 }
@@ -174,8 +179,10 @@ fn twin_program(root: &str) -> Result<String, Fault> {
 }
 
 /// `brief()`: the brief, with the catalogue as the designer sees it.
-fn the_brief(root: &str) -> Result<String, Fault> {
-    let family = json_of(&read_text(&join(root, "bench/family.json"))?)?;
+fn the_brief(root: &str, class: Option<&str>) -> Result<String, Fault> {
+    let class = classes::chosen(root, class).map_err(Fault)?;
+    let file = |key: &str| -> Result<String, Fault> { Ok(classes::place(root, &class.need(key).map_err(Fault)?)) };
+    let family = json_of(&read_text(&file("files.family")?)?)?;
     let mut offered: Vec<String> = Vec::new();
     match family.get("offered") {
         Some(Value::List(items)) => {
@@ -188,11 +195,11 @@ fn the_brief(root: &str) -> Result<String, Fault> {
         }
         _ => return Err(Fault(String::from("KeyError: 'offered'"))),
     }
-    let catalogue = json_of(&read_text(&join(root, "bench/catalogue/parts.json"))?)?;
+    let catalogue = json_of(&read_text(&file("files.catalogue")?)?)?;
     let Some(parts) = catalogue.get("parts") else {
         return Err(Fault(String::from("KeyError: 'parts'")));
     };
-    let template = read_text(&join(root, "bench/brief.md"))?;
+    let template = read_text(&file("files.brief")?)?;
     Ok(brief(&template, &table(&offered, parts)?))
 }
 
@@ -324,7 +331,7 @@ fn rounds(given: &pyjson::args::Given) -> Result<(), Fault> {
         },
         Err(why) => return Err(Fault(format!("OSError: {}: {}", desk, why))),
     };
-    let mut prompt = the_brief(&root)?;
+    let mut prompt = the_brief(&root, given.word(6))?;
     write_text(&join(&out, "prompt.md"), &prompt)?;
     let mut first: i128 = 1;
     if let Some(begin) = given.option(3) {

@@ -125,8 +125,8 @@ pub fn under(folder: &str, name: &str) -> String {
 /// The ids of bench/stations.json.
 pub fn station_ids(stations: &Value) -> Result<Vec<String>, String> {
     let mut ids = Vec::new();
-    for one in items(stations, "stations", "bench/stations.json")? {
-        ids.push(text(one, "id", "a station of bench/stations.json")?);
+    for one in items(stations, "stations", "the list of stations")? {
+        ids.push(text(one, "id", "a station in the list")?);
     }
     Ok(ids)
 }
@@ -165,7 +165,7 @@ fn action(step: &Value, place: &Place) -> Result<Action, String> {
         }
         let station = text(step, "station", of)?;
         if !listed(place.ids, &station) {
-            return Err(format!("the step {} serves the station {}, which bench/stations.json does not list", twin, station));
+            return Err(format!("the step {} serves the station {}, which the list of stations does not list", twin, station));
         }
         let title = match step.get("title") {
             None => None,

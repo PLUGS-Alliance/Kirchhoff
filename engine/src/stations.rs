@@ -1,4 +1,4 @@
-//! The stations' adapters: how each kind of station named in `engine/engine.json` is run, behind the ports.
+//! The stations' adapters: how each kind of station named in the class file is run, behind the ports.
 //!
 //! - `twin`: the twin's program, started on the composed device file; its findings file is the station's result.
 //! - `gates`: the Rattle crate gates/, in this process: the completeness and the ratings.
@@ -98,20 +98,19 @@ pub fn gates_of<S: Store, P: Specification>(
     profile: &str,
     device: &Json,
 ) -> Result<Gates, Refused> {
-    let block = config.adapter("gates")?;
-    let kinds = parse_input(store, &need_text(block, &["kinds"])?)?;
-    let functions = parse_input(store, &need_text(block, &["functions"])?)?;
+    let kinds = parse_input(store, &config.file("kinds")?)?;
+    let functions = parse_input(store, &config.file("functions")?)?;
     let kinds = gates::circuit::Kinds::from_json(&kinds).map_err(Refused)?;
     let table = gates::complete::Functions::from_json(&functions).map_err(Refused)?;
     // The low line is the circuit stations' fact: bench/circuit.json's stations.stage.low_mains. Which net, pin and
     // type plays which part is the family's: bench/family.json, with the chip's reads in bench/circuit.json.
-    let facts = parse_input(store, &need_text(config.adapter("circuit")?, &["circuit"])?)?;
+    let facts = parse_input(store, &config.file("circuit")?)?;
     let roles = roles_of(store, config, &facts)?;
     let circuit = gates::circuit::Circuit::new(device, &kinds, &roles).map_err(Refused)?;
     let limits = AtProfile { spec, profile: String::from(profile) };
     let low_line = match crate::config::need(&facts, &["stations", "stage", "low_mains"]).ok().and_then(number) {
         Some(x) => x,
-        None => return refused(String::from("bench/circuit.json has no number at stations.stage.low_mains")),
+        None => return refused(String::from("the class's circuit facts have no number at stations.stage.low_mains")),
     };
     let whole = gates::complete::completeness(&circuit, &limits, &table, low_line).map_err(Refused)?;
     let ratings = gates::complete::ratings(&circuit, &limits, low_line).map_err(Refused)?;
@@ -226,7 +225,7 @@ pub struct Circuit {
 
 /// The circuit stations of circuit_stations/, in this process, on the composed device: the stage, the ngspice stations
 /// that `ids` names (each deck solved through the Solver port) and the heat estimate, as bench/score.py's `judge` ran
-/// them. Their facts are the files that `adapters.circuit` names, read through the Store so the stamp names them.
+/// them. Their facts are the class's files, read through the Store so the stamp names them.
 pub fn circuit<S: Store, P: Specification, V: solver::Solver>(
     store: &mut S,
     config: &Config,
@@ -237,12 +236,11 @@ pub fn circuit<S: Store, P: Specification, V: solver::Solver>(
     solver: &mut V,
     workers: u32,
 ) -> Result<Circuit, Refused> {
-    let block = config.adapter("circuit")?;
     let facts = circuit_stations::facts::Facts::new(
-        parse_input(store, &need_text(block, &["circuit"])?)?,
-        parse_input(store, &need_text(block, &["family"])?)?,
-        &parse_input(store, &need_text(block, &["kinds"])?)?,
-        parse_input(store, &need_text(block, &["board"])?)?,
+        parse_input(store, &config.file("circuit")?)?,
+        parse_input(store, &config.file("family")?)?,
+        &parse_input(store, &config.file("kinds")?)?,
+        parse_input(store, &config.file("board")?)?,
     )
     .map_err(Refused)?;
     let limits = AtProfile { spec, profile: String::from(profile) };
@@ -404,10 +402,10 @@ fn set_field(value: &mut Json, key: &str, to: Json) {
     }
 }
 
-/// Which net, pin and type of the device plays which part, for gates/: the family file that `adapters.circuit` names,
+/// Which net, pin and type of the device plays which part, for gates/: the class's family file,
 /// with the circuit stations' facts (bench/circuit.json) already read.
 fn roles_of<S: Store>(store: &mut S, config: &Config, facts: &Json) -> Result<gates::roles::Roles, Refused> {
-    let family = parse_input(store, &need_text(config.adapter("circuit")?, &["family"])?)?;
+    let family = parse_input(store, &config.file("family")?)?;
     gates::roles::Roles::from_json(&family, facts).map_err(Refused)
 }
 
@@ -542,9 +540,9 @@ pub fn told_to_the_twin(device: &Json, block: &Json, kinds: &gates::circuit::Kin
 pub fn trip<W: Store + Programs, P: Specification>(world: &mut W, config: &Config, spec: &P, profile: &str, twin: &str, device: &Json, out: &str) -> Result<Json, Refused> {
     use circuit_stations::station::{finding, on, Num};
     let block = config.adapter("trip")?;
-    let kinds_path = need_text(config.adapter("gates")?, &["kinds"])?;
+    let kinds_path = config.file("kinds")?;
     let kinds = gates::circuit::Kinds::from_json(&parse_input(world, &kinds_path)?).map_err(Refused)?;
-    let facts = parse_input(world, &need_text(config.adapter("circuit")?, &["circuit"])?)?;
+    let facts = parse_input(world, &config.file("circuit")?)?;
     let roles = roles_of(world, config, &facts)?;
     let told = told_to_the_twin(device, block, &kinds, &roles)?;
     let path = format!("{}/{}", out, need_text(block, &["device"])?);

@@ -125,7 +125,7 @@ fn joints_of(joints: &[(String, i64)], name: &str) -> i64 {
 /// What the teardown starts from: the box, its guide's joints and its materials, gram by gram.
 fn facts(ctx: &Context, world: &Value) -> Facts {
     let dev = &ctx.device;
-    let mats = device::materials(&ctx.root, "materials");
+    let mats = device::materials(ctx, "materials");
     let mut crit: Vec<String> = Vec::new();
     for metal in mats.at("critical").at("canada").at("metals").list() {
         crit.push(String::from(metal.text()));
@@ -403,10 +403,11 @@ fn swaps(ctx: &Context, world: &Value, joints: &[(String, i64)]) -> Vec<(String,
 
 /// What the teardown weighs out against what stage 2 bought for one unit of the median build.
 fn balance(ctx: &Context, world: &Value, mats: &Value) -> Result<Value, String> {
-    if std::fs::metadata(format!("{}/results/stages/02-supply/bought.json", ctx.root)).is_err() {
+    let bought_path = format!("{}/02-supply/bought.json", ctx.file("results.stages"));
+    if std::fs::metadata(classes::place(&ctx.root, &bought_path)).is_err() {
         return Err(String::from("stage 5 needs stage 2's bought.json: run stage 2 first"));
     }
-    let bought_file = common::load(&ctx.root, "results/stages/02-supply/bought.json");
+    let bought_file = common::load(&ctx.root, &bought_path);
     let bought = bought_file.at("lines");
     let mut per_unit = i(0);
     for (_, line) in bought.fields() {
@@ -472,7 +473,7 @@ fn judge(design: &Value, world: &Value, ctx: &Context, facts: &Facts) -> Result<
                                                       kind, text_of(&got(&shield, "joints")))));
     }
     let share = if filled {
-        device::materials(&ctx.root, "materials-filled").at("stream").at("share").num()
+        device::materials(ctx, "materials-filled").at("stream").at("share").num()
     } else {
         facts.mats.at("stream").at("share").num()
     };
@@ -729,8 +730,8 @@ pub const SYSTEM: &str = "You plan the teardown and recycling of electronics and
 
 /// The prompt that a model answers, as `prompt_of` writes it.
 pub fn prompt(ctx: &Context) -> String {
-    let pool = common::load(&ctx.root, "stages/pool/s05-designs.json");
-    let world = common::world(&ctx.root, "teardown");
+    let pool = common::load(&ctx.root, &ctx.file("pools.teardown"));
+    let world = common::world(ctx, "teardown");
     let facts = facts(ctx, &world);
     let mats = &facts.mats;
     let mut designs = Vec::new();
@@ -803,10 +804,10 @@ fn sum_seconds(steps: &[Value]) -> f64 {
 }
 
 pub fn run(ctx: &Context) -> Result<Value, String> {
-    let world = common::world(&ctx.root, "teardown");
+    let world = common::world(ctx, "teardown");
     let stage = Stage::from(world.at("stage"));
     let st = &stage;
-    let pool = common::load(&ctx.root, "stages/pool/s05-designs.json");
+    let pool = common::load(&ctx.root, &ctx.file("pools.teardown"));
     let facts = facts(ctx, &world);
     let mats = &facts.mats;
     let plan = teardown(&obj(vec![("changes", obj(vec![]))]), &world, ctx, &facts)?;
@@ -1028,7 +1029,7 @@ pub fn run(ctx: &Context) -> Result<Value, String> {
         grades.push((who.clone(), g));
     }
     let asked = prompt(ctx);
-    for kept in device::kept_answers(&ctx.root, st.n, &st.name) {
+    for kept in device::kept_answers(ctx, st.n, &st.name) {
         let mut g = grade(kept.at("answer"), &pool, &world, mats);
         g.set("usd", got(&kept, "usd"));
         g.set("seconds", got(&kept, "seconds"));
@@ -1173,7 +1174,7 @@ pub fn run(ctx: &Context) -> Result<Value, String> {
         ("grades", Value::Obj(table)), ("predictions", Value::List(registered)), ("coverage", common::coverage(&rows)),
         ("steps", Value::List(plan.steps.clone())), ("tools", texts(&plan.tools)), ("recovery", Value::List(curve)),
         ("streams", obj(stream_rows)), ("critical", Value::Obj(crit_rows)), ("swaps", Value::Obj(swap_rows)), ("balance", bal),
-        ("pool", obj(vec![("faulty", r.at("faulty").clone()), ("sound", r.at("sound").clone()), ("file", s("stages/pool/s05-designs.json"))])),
+        ("pool", obj(vec![("faulty", r.at("faulty").clone()), ("sound", r.at("sound").clone()), ("file", s(&ctx.file("pools.teardown")))])),
         ("figures", Value::List(figures)), ("says", s(&says)),
     ]))
 }

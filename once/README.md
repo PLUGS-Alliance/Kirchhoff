@@ -17,8 +17,16 @@ These files may quote a fact, and are not read: `once/once.json` itself, anythin
 path with a `given/`, `golden/` or `tests/` folder, and files that end in `tests.rs`, `.md`, `.svg`, `.html`, `.jsonl`,
 `.woff2`, `.pdf`, `.png` or `.txt`. A file that is not UTF-8 is passed over, as Python passed it over.
 
-To add a fact, add a row to `once/once.json`: the fact in words, its home (one file, or a program and its own port while
-both run), and one or more patterns in Python's `re` language as //pyre reads it.
+To add a fact, add a row to `once/once.json`: the fact in words, its home, and one or more patterns in Python's `re` language as //pyre reads it.
+
+A home is written in one of three ways:
+
+- a file, such as `engine/engine.json`;
+- a name with one `*`, such as `devices/*.json`, for a fact that each device or each class has of its own;
+- `@` and a key of the class files, such as `@files.family`, for the file that each class names there (classes/README.md).
+
+Of a home that stands for several files, one at least must hold the fact, and each may. So a second class can have its own
+family file, and a copy anywhere else is still a fault.
 
 ## Where it came from
 

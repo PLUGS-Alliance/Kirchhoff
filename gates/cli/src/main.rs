@@ -1,21 +1,24 @@
 //! The gates and the score from the command line. This is the adapter that reads files; the `gates` crate judges.
 //!
-//!     gates complete DEVICE.json [--kinds bench/kinds.json] [--limits LIMITS.json] [--functions bench/functions.json] [--circuit bench/circuit.json] [--family bench/family.json]
-//!     gates small DEVICE.json [--kinds bench/kinds.json] [--board bench/board.json] [--limits LIMITS.json] [--circuit bench/circuit.json] [--family bench/family.json]
-//!     gates score RESULT.json REFERENCE.json [--weights bench/weights.json] [--engine engine/engine.json]
-//!     gates best RESULT.json... [--weights bench/weights.json] [--engine engine/engine.json] [--class bench/classspec.json]
-//!     gates check gates/golden [--kinds bench/kinds.json] [--limits gates/tests/limits.json]
+//!     gates complete DEVICE.json [--kinds FILE] [--limits LIMITS.json] [--functions FILE] [--circuit FILE] [--family FILE]
+//!     gates small DEVICE.json [--kinds FILE] [--board FILE] [--limits LIMITS.json] [--circuit FILE] [--family FILE]
+//!     gates score RESULT.json REFERENCE.json [--weights FILE] [--engine engine/engine.json]
+//!     gates best RESULT.json... [--weights FILE] [--engine engine/engine.json] [--class FILE]
+//!     gates check gates/golden [--kinds FILE] [--limits gates/tests/limits.json]
 //!
 //! `check` runs `complete` and `small` on each device that the golden folder's `list.json` names, and compares the answers
 //! with the ones kept beside it (which the Python Bench gave): the same keys in the same order, the same text, and numbers
 //! within 1e-12 of each other, relatively. It prints what differs and exits 1 if anything does.
 //!
+//! A file that no flag names is the one that the class file names, for the class of the device given first (or the pinned
+//! class): the kinds, the functions, the board, the circuit facts, the family, the weights and the merits (`--class`).
+//!
 //! Each prints one JSON value. LIMITS.json is `{key: value in SI units}` for one profile, as `bench/spec.py` reads them.
 //! Which net, pin and type of the device plays which part is read from `--family` and `--circuit` (`gates::roles`), so
 //! a copy of the device and those files with every net renamed gives the same answers under the new names.
 //! The score's facts (which way each figure is better, the clamp, the floor, what the least margin leaves out, the digits)
-//! are read from engine/engine.json's `score`, and the bounds against the best so far from bench/classspec.json's
-//! `against_best`: each is written there once.
+//! are read from engine/engine.json's `score`, and the bounds against the best so far from the class's merits
+//! file's `against_best`: each is written there once.
 
 use gates::amount::{num, round_to};
 use gates::circuit::{Circuit, Kinds};
@@ -51,15 +54,15 @@ struct Call {
 
 fn call(args: &[String]) -> Result<Call, String> {
     let mut plain = Vec::new();
-    let mut kinds = String::from("bench/kinds.json");
+    let mut kinds = String::new();
     let mut limits = String::from("gates/tests/limits.json");
-    let mut weights = String::from("bench/weights.json");
-    let mut functions = String::from("bench/functions.json");
-    let mut board = String::from("bench/board.json");
+    let mut weights = String::new();
+    let mut functions = String::new();
+    let mut board = String::new();
     let mut engine = String::from("engine/engine.json");
-    let mut class = String::from("bench/classspec.json");
-    let mut circuit_facts = String::from("bench/circuit.json");
-    let mut family = String::from("bench/family.json");
+    let mut class = String::new();
+    let mut circuit_facts = String::new();
+    let mut family = String::new();
     let mut at = 0;
     while at < args.len() {
         let word = args[at].clone();
@@ -85,10 +88,31 @@ fn call(args: &[String]) -> Result<Call, String> {
             at += 1;
         }
     }
+    let given = classes::open(".", plain.get(1).map(|path| path.as_str()));
+    for (path, name) in [
+        (&mut kinds, "kinds"),
+        (&mut weights, "weights"),
+        (&mut functions, "functions"),
+        (&mut board, "board"),
+        (&mut class, "merits"),
+        (&mut circuit_facts, "circuit"),
+        (&mut family, "family"),
+    ] {
+        if path.is_empty() {
+            // A file that is missing matters only to a command that reads it: reading it then says why.
+            *path = match &given {
+                Ok(class) => match class.need(&format!("files.{}", name)) {
+                    Ok(found) => found,
+                    Err(why) => format!("the {} file: {}", name, why),
+                },
+                Err(why) => format!("the {} file: {}", name, why),
+            };
+        }
+    }
     Ok(Call { plain, kinds, limits, weights, functions, board, engine, class, circuit_facts, family })
 }
 
-/// The low line, as a share of the rated voltage: bench/circuit.json's `stations.stage.low_mains`.
+/// The low line, as a share of the rated voltage: the circuit facts' `stations.stage.low_mains`.
 fn low_line(c: &Call) -> Result<f64, String> {
     number_at(&read(c.circuit_facts.as_str())?, &["stations", "stage", "low_mains"], c.circuit_facts.as_str())
 }

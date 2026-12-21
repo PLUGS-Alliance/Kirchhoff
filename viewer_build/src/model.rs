@@ -1874,9 +1874,9 @@ pub fn build<W: World>(facts: &Facts, world: &mut W, inputs: &mut Inputs, device
     let sorted_by = join(root, &facts.text(&["sorted"])?);
     let mut kinds: Vec<(String, Value)> = Vec::new();
     if world.exists(&sorted_by) {
-        let all = loads(&inputs.text(world, &sorted_by)?, "bench/stations.json")?;
-        for s in items_of(get(&all, "stations").unwrap_or(&Value::Null), "bench/stations.json's stations")? {
-            let id = text_at(s, "id", "a station of bench/stations.json")?;
+        let all = loads(&inputs.text(world, &sorted_by)?, "the list of stations")?;
+        for s in items_of(get(&all, "stations").unwrap_or(&Value::Null), "the stations")? {
+            let id = text_at(s, "id", "a station in the list")?;
             put_pair(&mut kinds, &id, get_or(s, "kind", Value::Null));
         }
     }

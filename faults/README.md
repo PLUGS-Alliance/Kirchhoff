@@ -11,7 +11,8 @@ counts misses and false alarms where the planter and the reviewer agree.
 | `//faults:test` | The core's tests on small devices made in `src/tests.rs`. |
 | `//faults:golden_test` | Golden tests on the kept sets, which need no Python and no model (`tests/lib.rs`), and bench/test.py's `a_planted_number_keeps_its_source`. |
 
-The facts come from `bench/faults/faults.json`, which faults.py read too: the device, the brief's markers, the
+The facts come from the class's faults file (`files.faults` in its class file; `bench/faults/faults.json` for the
+micro-inverter), which faults.py read too: the device, the brief's markers, the
 headings and groups a model is shown, how each edit is made, the reviewer's seed and salt, and the tally's words.
 
 ## What is proved

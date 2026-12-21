@@ -10,6 +10,7 @@ rattle_library(
     specs = [],
     visibility = ["//visibility:public"],
     deps = [
+        "//classes",
         "//draw",
         "//json",
         "@rattle//library/std",
@@ -30,6 +31,7 @@ rattle_binary(
     specs = [],
     deps = [
         ":place",
+        "//classes",
         "//clock",
         "//json",
         "//lifecycle",

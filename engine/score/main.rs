@@ -1,12 +1,12 @@
 //! `score HAND_IN OUT [--reference SCORE.json] [--twin PATH] [--workers N]`
 //!
 //! The command line of `bench/score.py`, in Rattle, which took its place on 21 December 2026: score one hand-in
-//! against the pinned specification under its default profile, write OUT/score.json, and print what each station
+//! against its class's specification under the default profile, write OUT/score.json, and print what each station
 //! found and the score's line, as score.py printed them. It is the scorer that //ask starts. `grade` takes a hand-in or
 //! a whole device file, prints more and writes OUT/grade.json too.
 
-use adapters::{root, solver, specification, whole_path, Disk};
-use engine::grade::{config, score, Ask};
+use adapters::{opened, root, solver, whole_path, Disk};
+use engine::grade::{score, Ask};
 use engine::ports::Refused;
 
 fn usage(why: &str) -> ! {
@@ -68,8 +68,7 @@ fn read_args() -> Said {
 fn run(said: Said) -> Result<(), Refused> {
     let root = root()?;
     let mut disk = Disk::new(&root, true);
-    let config = config(&mut disk)?;
-    let spec = specification(&mut disk, false)?;
+    let (config, spec) = opened(&mut disk, Some(&said.hand_in), false)?;
     let twin = match said.twin {
         Some(twin) => twin,
         None => disk.place(&engine::config::need_text(config.adapter("twin")?, &["program"])?),

@@ -1,0 +1,74 @@
+{
+ "about": "What belongs to the micro-inverter class: every program that grades, tests or shows a device takes the class that its device file names and finds its files here (classes/README.md). A path is from the repository's root. The class's limits and pin are found by its name: requirements/limits/CLASS.json and requirements/specification.json.",
+ "class": "micro-inverter",
+ "device": "devices/micro-inverter.json",
+ "stations": {
+  "about": "The stations a design goes through, in order, and the adapter behind each (engine/src/stations.rs). `twin` starts the twin's program on the composed device file; `circuit` runs circuit_stations/ in the engine's own process; `trip` rewrites a hand-in for the twin's quick trip station; `gates` runs gates/. `device` is for a whole device file and `hand-in` for one that names parts and the control numbers alone. A command line or an MCP call may name other stations of the device's adapter.",
+  "list": "bench/stations.json",
+  "device": {"by": "twin", "run": ["schematic", "trip-quick", "relay-quick", "jump-quick", "sun-quick", "wave-quick", "house-quick"]},
+  "hand-in": {"run": [
+    {"id": "stage", "by": "circuit"},
+    {"id": "ratings", "by": "gates", "says": "steady currents and voltages beside the sheets"},
+    {"id": "loads", "by": "circuit"},
+    {"id": "surge", "by": "circuit"},
+    {"id": "closing", "by": "circuit"},
+    {"id": "weld", "by": "circuit"},
+    {"id": "sensing", "by": "circuit"},
+    {"id": "unplugged", "by": "circuit"},
+    {"id": "noise", "by": "circuit"},
+    {"id": "trip", "by": "trip"},
+    {"id": "heat", "by": "circuit"}
+  ],
+  "completeness": "gates"}
+ },
+ "files": {
+  "about": "The class's facts, each in its own file: what a kind of part is, what a device must do, which net, pin and type plays which part, the circuit stations' settings, the parts on offer, the score's weights, how a hand-in meets the class's merits, how the scorecard shows a figure, what a model is asked, the planted faults and the papers' words.",
+  "kinds": "bench/kinds.json",
+  "functions": "bench/functions.json",
+  "board": "bench/board.json",
+  "circuit": "bench/circuit.json",
+  "family": "bench/family.json",
+  "pins": "family/pins.json",
+  "catalogue": "bench/catalogue/parts.json",
+  "weights": "bench/weights.json",
+  "merits": "bench/classspec.json",
+  "scorecard": "bench/scorecard.json",
+  "compare": "bench/compare.json",
+  "brief": "bench/brief.md",
+  "faults": "bench/faults/faults.json",
+  "papers": "papers/micro-inverter.json"
+ },
+ "worlds": {
+  "design": "worlds/design.json",
+  "supply": "worlds/supply.json",
+  "assembly": "worlds/assembly.json",
+  "test": "worlds/test.json",
+  "teardown": "worlds/teardown.json"
+ },
+ "places": {
+  "house": "places/house.json",
+  "neighbourhood": "places/neighbourhood.json",
+  "city": "places/city.json",
+  "province": "places/province.json",
+  "country": "places/country.json"
+ },
+ "pools": {
+  "supply": "stages/pool/s02-offers.json",
+  "assembly": "stages/pool/s03-units.json",
+  "test": "stages/pool/s04-units.json",
+  "teardown": "stages/pool/s05-designs.json",
+  "house": "stages/pool/06-house.json",
+  "neighbourhood": "stages/pool/07-neighbourhood.json",
+  "city": "stages/pool/08-city.json",
+  "province": "stages/pool/09-province.json",
+  "country": "stages/pool/10-country.json"
+ },
+ "pool": ["bench/faults", "results/faults", "stages/pool"],
+ "results": {
+  "about": "Where the kept results are: the device's own full run, the hand-ins that models made, the runs of the planted faults, and the ten stages.",
+  "device": "results/micro-inverter",
+  "bench": "results/bench",
+  "faults": "results/faults",
+  "stages": "results/stages"
+ }
+}

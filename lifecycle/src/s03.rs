@@ -3,7 +3,7 @@
 //!
 //! From the device file and its lands the stage plans the line, predicts the cycle time and the first-pass yield with
 //! the defects by kind of joint, and runs a simulated line. The task is the inspection and end-of-line plan: each unit
-//! of `stages/pool/s03-units.json` goes through a plan, step by step, and a faulty unit that passes is a miss, a sound
+//! of the class's assembly pool goes through a plan, step by step, and a faulty unit that passes is a miss, a sound
 //! unit that fails a false alarm. score = detection(expected misses, faulty, expected false alarms, sound).
 //!
 //! No draw decides the grade (review/findings.json, stage3-verdict-is-a-draw). One draw of the inspections passed PLUGS's
@@ -187,7 +187,7 @@ struct World {
 
 impl World {
     fn load(ctx: &Context) -> World {
-        let w = common::world(&ctx.root, "assembly");
+        let w = common::world(ctx, "assembly");
         let hertz = match device::number(ctx.device.at("rating").at("frequency")) {
             Some(x) => x,
             None => 60.0,
@@ -786,8 +786,8 @@ pub const SYSTEM: &str = "You plan inspection and production tests for electroni
 /// The task as a model is asked it, as `prompt_of(ctx)` made it in the Python.
 pub fn prompt(ctx: &Context) -> String {
     let world = World::load(ctx);
-    let wait_value = device::load(&ctx.root, "results/micro-inverter/firmware.json").at("waits_s").clone();
-    let pool = common::load(&ctx.root, "stages/pool/s03-units.json");
+    let wait_value = device::load(&ctx.root, &ctx.kept("firmware.json")).at("waits_s").clone();
+    let pool = common::load(&ctx.root, &ctx.file("pools.assembly"));
     let line = line_of(&world, &ctx.device);
     prompt_of(ctx, &world, &line, &pool, &wait_value)
 }
@@ -856,9 +856,9 @@ pub fn run(ctx: &Context) -> Result<Value, String> {
     let world = World::load(ctx);
     let stage = Stage::from(world.w.at("stage"));
     let st = &stage;
-    let wait_value = device::load(&ctx.root, "results/micro-inverter/firmware.json").at("waits_s").clone();
+    let wait_value = device::load(&ctx.root, &ctx.kept("firmware.json")).at("waits_s").clone();
     let wait = num_of(&wait_value);
-    let pool = common::load(&ctx.root, "stages/pool/s03-units.json");
+    let pool = common::load(&ctx.root, &ctx.file("pools.assembly"));
     let line = line_of(&world, &ctx.device);
     let ref_plan = reference(&world, &pool);
 
@@ -895,7 +895,7 @@ pub fn run(ctx: &Context) -> Result<Value, String> {
         plan_log.measure(&format!("defects in a million units, {}", kind), round_num(*ppm, 1), "ppm",
                          Measure::new().mark("?").source("JOINTS and STEPS_PPM, guesses").check("line plan"));
     }
-    let waits = format!("results/micro-inverter/firmware.json: the program waits {} s before it feeds", pystr(&wait_value));
+    let waits = format!("{}: the program waits {} s before it feeds", ctx.kept("firmware.json"), pystr(&wait_value));
     plan_log.measure("seconds of the function test, of which the program waits out", round_num(function, 1), "s",
                      Measure::new().mark("K").source(&waits).check("line plan"));
     for one in stations.iter() {
@@ -984,7 +984,7 @@ pub fn run(ctx: &Context) -> Result<Value, String> {
         grades.push((String::from(who), obj(grade_summary(&g))));
     }
     let prompt = prompt_of(ctx, &world, &line, &pool, &wait_value);
-    for kept in device::kept_answers(&ctx.root, st.n, &st.name) {
+    for kept in device::kept_answers(ctx, st.n, &st.name) {
         let model = String::from(kept.at("model").text());
         let answer = or_null(kept.get("answer"));
         let g = grade(&world, &answer, &pool);
@@ -1046,7 +1046,7 @@ pub fn run(ctx: &Context) -> Result<Value, String> {
         ("joints", Value::Obj(joints_value)),
         ("placed", obj(vec![("machine", i(line.smd.len() as i64)), ("leads", i(line.tht.len() as i64))])),
         ("inspection_only", Value::List(passed_values)),
-        ("pool", obj(vec![("faulty", i(r.faulty as i64)), ("sound", i(r.sound as i64)), ("file", s("stages/pool/s03-units.json"))])),
+        ("pool", obj(vec![("faulty", i(r.faulty as i64)), ("sound", i(r.sound as i64)), ("file", s(&ctx.file("pools.assembly")))])),
         ("says", s(&says)),
         ("figures", Value::List(Vec::new())),
     ]))

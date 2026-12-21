@@ -172,16 +172,16 @@ fn main() {
         Ok(root) => root,
         Err(why) => stop(why.0),
     };
-    let spec = match spec_pinned::load(&root, None, false) {
-        Ok(spec) => spec,
-        Err(why) => stop(why.0),
-    };
     let read = or_stop(pypath::read_text(&join(&root, "tests/firmware-faults.json")));
     let value = match pyjson::loads(&read) {
         Ok(value) => value,
         Err(why) => stop(format!("tests/firmware-faults.json: {}", why.text())),
     };
     let planted = or_stop(planted(&value));
+    let spec = match spec_pinned::load_for(&root, &join(&root, &planted.design), false) {
+        Ok(spec) => spec,
+        Err(why) => stop(why.0),
+    };
     // The design with the specification's rules beside it: the twin reads its limits from the file it is given.
     let device_path = or_stop(composed(&spec, &join(&root, &planted.design), &join(&root, &planted.composed)));
     let device = or_stop(pypath::read_text(&device_path));

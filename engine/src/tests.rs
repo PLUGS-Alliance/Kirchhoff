@@ -16,18 +16,20 @@ const COMMON: &str = r#"{"hard": [{"id": "C5"}]}"#;
 
 const ENGINE: &str = r#"{
  "design": {"device_has": ["types", "nets"]},
- "stations": {
-  "device": {"by": "twin", "run": ["first-quick", "second"]},
-  "hand-in": {"run": [], "completeness": "gates"},
-  "list": "bench/stations.json"},
  "adapters": {"twin": {"program": "twin", "answer": "findings-{base}.json", "base_ends_at": "-", "keep_said": 12}},
- "score": {"weights": "bench/weights.json"}, "bill": {},
- "stamp": {"graders": ["bench/*.py"], "pool": ["pool"], "pool_files": ".json",
+ "score": {}, "bill": {},
+ "stamp": {"graders": ["bench/*.py"], "class_graders": ["files.circuit", "worlds"], "pool_files": ".json",
   "tests": "requirements/{class}.json", "digits": 12},
  "proved": {"graders": [
   {"crate": "//engine:engine", "state": "checked", "proved": "the stamp's checks", "in": ["device", "hand-in"]},
   {"crate": "//engine:adapters", "state": "not proved", "why": "it reads files", "in": ["device", "hand-in"]}]}
 }"#;
+
+/// The class file of the toy class: what the engine runs for a design of it, and its files.
+const TOY_CLASS: &str = r#"{"class": "toy",
+ "stations": {"device": {"by": "twin", "run": ["first-quick", "second"]}, "hand-in": {"run": [], "completeness": "gates"},
+  "list": "bench/stations.json"},
+ "files": {"weights": "bench/weights.json"}, "worlds": {"design": "worlds/toy.json"}, "pool": ["pool"]}"#;
 
 fn limits_text(class_sha: &str) -> String {
     format!(
@@ -75,6 +77,8 @@ impl World {
     fn new() -> World {
         let mut world = World { files: Vec::new(), ledger: Vec::new(), twin: Vec::new(), now: 0.0, said: String::new(), ran: Vec::new() };
         world.put("engine/engine.json", ENGINE);
+        world.put("classes/toy.json", TOY_CLASS);
+        world.put("worlds/toy.json", "{}");
         world.put("engine/BUILD.bazel", "rattle_library(\n    name = \"engine\",\n)\n\nrattle_library(\n    name = \"adapters\",\n    proved = False,\n)\n");
         world.put("bench/grade.py", "print('a grader')\n");
         world.put("bench/score.py", "print('another')\n");
@@ -147,7 +151,9 @@ impl Store for World {
     }
 
     fn matching(&mut self, pattern: &str) -> Result<Vec<String>, Refused> {
-        let at = pattern.find('*').unwrap();
+        let Some(at) = pattern.find('*') else {
+            return Ok(if self.exists(pattern) { vec![String::from(pattern)] } else { Vec::new() });
+        };
         let (before, after) = (&pattern[..at], &pattern[at + 1..]);
         let mut out = Vec::new();
         for (name, _) in &self.files {
@@ -218,7 +224,7 @@ impl Builder for Refusing {
 }
 
 fn config(world: &mut World) -> Config {
-    super::grade::config(world).unwrap()
+    super::grade::config(world, "toy").unwrap()
 }
 
 fn ask(design: &str) -> Ask {
@@ -312,8 +318,9 @@ fn the_stamp_names_every_input_by_its_sha256() {
         assert!(text_at(&result, &["stamp", "inputs", path.as_str()]) == hash.as_str());
         assert!(sha256::hex(&world.find(path).unwrap()) == hash.as_str());
     }
-    // The graders and the pool are hashed as sets: two Python files, and the two JSON files under pool/.
-    assert!(text_at(&result, &["stamp", "bench"]).starts_with("2 files of graders@"));
+    // The graders and the pool are hashed as sets: two Python files, the class file and
+    // the world that it names, and the two JSON files under pool/.
+    assert!(text_at(&result, &["stamp", "bench"]).starts_with("4 files of graders@"));
     assert!(text_at(&result, &["stamp", "pool"]).starts_with("2 files@"));
     assert!(text_at(&result, &["stamp", "id"]).len() == 12);
     assert!(text_at(&result, &["stamp", "proved", "//engine:adapters"]) == "not proved: it reads files");
@@ -363,6 +370,38 @@ fn a_hand_in_that_cannot_be_built_scores_nothing() {
     assert!(text_at(&result, &["kind"]) == "hand-in");
     assert!(world.find("out/score.json").is_some());
     assert!(world.ran.is_empty());
+}
+
+#[test]
+fn a_class_s_own_files_are_read_and_stamped() {
+    let mut world = World::new();
+    let first = config(&mut world);
+    assert!(first.graders == strings(&["bench/*.py", "classes/toy.json", "worlds/toy.json"]));
+    assert!(first.pool == strings(&["pool"]));
+    assert!(refusal(super::grade::config(&mut world, "plug").map(|_| ())) == "no file for the plug class at classes/plug.json");
+    world.put("classes/plug.json", TOY_CLASS);
+    assert!(refusal(super::grade::config(&mut world, "plug").map(|_| ())).contains("is the file of the toy class, not plug"));
+}
+
+#[test]
+fn a_class_with_no_hand_in_refuses_one_by_name() {
+    let mut world = World::new();
+    world.files.remove(1);
+    world.put("classes/toy.json", &TOY_CLASS.replace("\"hand-in\"", "\"not-a-hand-in\""));
+    let config = config(&mut world);
+    let spec = toy();
+    let why = refusal(grade(&mut world, &spec, &mut Refusing, &mut Unsolved, &config, &ask("designs/hand-in.json")));
+    assert!(why.contains("the toy class takes no hand-in"));
+}
+
+#[test]
+fn stations_of_one_class_are_not_stamped_with_another_s_limits() {
+    let mut world = World::new();
+    world.put("classes/plug.json", &TOY_CLASS.replace("\"toy\"", "\"plug\""));
+    let config = super::grade::config(&mut world, "plug").unwrap();
+    let spec = toy();
+    let why = refusal(grade(&mut world, &spec, &mut Refusing, &mut Unsolved, &config, &ask("designs/device.json")));
+    assert!(why.contains("the specification is of the toy class"));
 }
 
 #[test]

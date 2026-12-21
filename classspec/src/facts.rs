@@ -8,9 +8,6 @@ use engine::config::{Config, Grader};
 use engine::ports::{refused, Refused};
 use pyjson::Value;
 
-pub const CLASS: &str = "bench/classspec.json";
-pub const CARD: &str = "bench/scorecard.json";
-
 /// How a hand-in meets one of the class's merits: the figure that grades it, if any, and how.
 pub struct Meets {
     pub id: String,
@@ -87,7 +84,7 @@ impl Class {
     pub fn is_of(self, graded: &str) -> Result<Class, Refused> {
         if let Some(of) = &self.of {
             if of.as_str() != graded {
-                return refused(format!("{} says how a hand-in meets the merits of the {} class, and this is the {} class", CLASS, of, graded));
+                return refused(format!("the merits file says how a hand-in meets the merits of the {} class, and this is the {} class", of, graded));
             }
         }
         Ok(self)
@@ -147,7 +144,7 @@ impl Class {
             let range = if sigma.is_none() {
                 let both = items(at(one, "range")?)?;
                 if both.len() != 2 {
-                    return refused(format!("{}: the range of {} is not two numbers", CLASS, key));
+                    return refused(format!("the merits file: the range of {} is not two numbers", key));
                 }
                 Some((float(&both[0])?, float(&both[1])?))
             } else {
@@ -163,7 +160,7 @@ impl Class {
                 }
             }
             if !known {
-                return refused(format!("{}: M8 draws {}, and there is no such spread", CLASS, figure.spread));
+                return refused(format!("the merits file: M8 draws {}, and there is no such spread", figure.spread));
             }
         }
         Ok(Class {
@@ -263,8 +260,8 @@ pub struct Weights {
 }
 
 impl Weights {
-    /// `raw` is the weights file and `key` the table in it that the score weighs by: engine/engine.json's
-    /// `score.weights` and `score.weights_key`.
+    /// `raw` is the weights file and `key` the table in it that the score weighs by: the class's, and
+    /// engine/engine.json's `score.weights_key`.
     pub fn read(raw: &Value, key: &str, class: &Class) -> Result<Weights, Refused> {
         let mut index = Vec::new();
         for (key, weight) in crate::value::fields(at(raw, key)?)? {

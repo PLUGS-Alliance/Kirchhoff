@@ -145,9 +145,11 @@ fn run(c: &Call) -> Result<(), String> {
         None => spec_pinned::root().map_err(|r| r.0)?,
     };
     let engine = read(whole(root.as_str(), "engine/engine.json").as_str())?;
-    let named = |key: &str| -> Result<String, String> { Ok(whole(root.as_str(), text_at(&engine, &["adapters", "circuit", key])?.as_str())) };
+    // The class of the device: its class file names the stations' facts, and its limits are read below.
+    let class = classes::open(root.as_str(), Some(c.device.as_str()))?;
+    let named = |key: &str| -> Result<String, String> { Ok(whole(root.as_str(), class.need(&format!("files.{}", key))?.as_str())) };
     let facts = Facts::new(read(named("circuit")?.as_str())?, read(named("family")?.as_str())?, &read(named("kinds")?.as_str())?, read(named("board")?.as_str())?)?;
-    let limits = Pinned { spec: spec_pinned::load(root.as_str(), None, false).map_err(|r| r.0)?, profile: c.profile.clone() };
+    let limits = Pinned { spec: spec_pinned::load(root.as_str(), Some(class.name.as_str()), false).map_err(|r| r.0)?, profile: c.profile.clone() };
     let device = read(c.device.as_str())?;
     let out = if c.out.starts_with('/') { c.out.clone() } else { format!("{}/{}", std::env::current_dir().map_err(|_| String::from("no working folder"))?.to_str().unwrap_or("."), c.out) };
     let folder = match &c.cache {

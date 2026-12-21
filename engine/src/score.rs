@@ -143,7 +143,7 @@ pub fn bill(config: &Config, device: &Json, catalogue: &Json, family: &Json) -> 
     for key in &path {
         mark = match mark.get(key) {
             Some(found) => found,
-            None => return refused(format!("bench/family.json has no {}", path.join("."))),
+            None => return refused(format!("the class's family file has no {}", path.join("."))),
         };
     }
     let mark = text_of(Some(mark));

@@ -31,9 +31,16 @@ pub struct Ask {
     pub workers: u32,
 }
 
-/// The engine's own facts, read through the Store so the stamp names them.
-pub fn config<S: Store>(store: &mut S) -> Result<Config, Refused> {
-    Config::read(parse(store, config::FILE)?)
+/// The engine's own facts and the file of the design's class, read through the Store so the stamp names them. The class
+/// is the one that the Specification port loaded for the design (`spec.class()`).
+pub fn config<S: Store>(store: &mut S, class: &str) -> Result<Config, Refused> {
+    let raw = parse(store, config::FILE)?;
+    let named = classes::path(class);
+    if !store.exists(&named) {
+        return refused(format!("no file for the {} class at {}", class, named));
+    }
+    let class = classes::Class::new(class, parse(store, &named)?).map_err(Refused)?;
+    Config::read(raw, class)
 }
 
 /// An input, parsed as JSON.
@@ -96,6 +103,7 @@ where
     B: Builder,
     V: Solver,
 {
+    stamp::one_class(spec, config)?;
     let design = parse(world, &ask.design)?;
     let profile = spec.profile_name(ask.profile.as_deref())?;
     let begun = world.seconds();
@@ -143,6 +151,7 @@ where
     B: Builder,
     V: Solver,
 {
+    stamp::one_class(spec, config)?;
     let design = parse(world, &ask.design)?;
     if kind(config, &design) != "hand-in" {
         return refused(format!("{} is a whole device file; score takes a hand-in, and grade takes both", ask.design));
@@ -181,11 +190,11 @@ where
     written.push('\n');
     world.write(&path, written.as_bytes())?;
     if config.device_by.as_str() != "twin" {
-        return refused(format!("{} names the adapter {} for a device; this engine has twin", config::FILE, config.device_by));
+        return refused(format!("{} names the adapter {} for a device; this engine has twin", classes::path(&config.class.name), config.device_by));
     }
     let run = match &ask.stations {
         Some(named) => named.clone(),
-        None => config.device_stations(&spec.class()),
+        None => config.device_run.clone(),
     };
     let mut found = Vec::new();
     for station in &run {
@@ -258,6 +267,9 @@ where
         },
         _ => Json::Null,
     };
+    if !config.class.has("stations.hand-in") {
+        return refused(format!("the {} class takes no hand-in: {} names no stations for one", config.class.name, classes::path(&config.class.name)));
+    }
     let mut result = vec![(String::from("name"), name)];
     let begun = world.seconds();
     let mut device = match builder.build(design)? {
@@ -290,7 +302,7 @@ where
         }
     }
     if config.completeness_by.as_str() != "gates" {
-        return refused(format!("{} names the adapter {} for completeness; this engine has gates", config::FILE, config.completeness_by));
+        return refused(format!("{} names the adapter {} for completeness; this engine has gates", classes::path(&config.class.name), config.completeness_by));
     }
     world.tell(&said);
 
@@ -363,9 +375,9 @@ where
     }
     let (share, least) = score::least_margin(config, &found)?;
     figures.push((String::from("margin"), if share > floor { share } else { floor }));
-    let family_path = need_text(config.adapter("family")?, &["family"])?;
+    let family_path = config.file("family")?;
     let family = parse(world, &family_path)?;
-    let catalogue_path = need_text(config.adapter("family")?, &["catalogue"])?;
+    let catalogue_path = config.file("catalogue")?;
     let catalogue_key = need_text(config.adapter("family")?, &["catalogue_key"])?;
     let catalogue = parse(world, &catalogue_path)?;
     let offer = match catalogue.get(&catalogue_key) {
@@ -502,7 +514,7 @@ where
 }
 
 fn unknown(step: &Station, by: &str) -> String {
-    format!("{} runs {} by {}, an adapter this engine does not have", config::FILE, step.id, by)
+    format!("the class file runs {} by {}, an adapter this engine does not have", step.id, by)
 }
 
 /// A station's line and each finding that doesn't hold, as bench/score.py's `judge` told them; with `timed`, the

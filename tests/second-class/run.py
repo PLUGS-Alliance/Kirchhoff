@@ -1,11 +1,11 @@
 """Loads a class that is not the micro-inverter, step by step, and says what stops it.
 
     bazel build //spec:spec //twin:twin //engine:grade //viewer_build:viewer_build_cli \
-        //papers_build:papers_build_cli //product:product
+        //papers_build:papers_build_cli //product:product //place:stages
     python3 tests/second-class/run.py [--show]
 
 The class is PLUGS's smart-plug draft (pin.json), with three stand-in limits (limits.json), no test rows (rows.json) and a
-six-part test device (device.json). They are laid over a folder of links to this repository, so nothing here is changed and the class never
+six-part test device (device.json). Its class file is the repository's own, classes/smart-plug.json. They are laid over a folder of links to this repository, so nothing here is changed and the class never
 looks like one that this repository supports. steps.json holds the steps and what each one does today. The run fails
 when a step does something else: when one that loaded stops loading, and also when one that stopped goes further,
 because then steps.json has to say so. --show prints each step's own words.

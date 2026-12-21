@@ -84,7 +84,7 @@ fn words(file: &Json, keys: &[&str], whose: &str) -> Result<Vec<String>, String>
 impl Roles {
     /// The names, from bench/family.json and bench/circuit.json.
     pub fn from_json(family: &Json, circuit: &Json) -> Result<Roles, String> {
-        let whose = "bench/family.json";
+        let whose = "the class's family file";
         let drive_pins = words(family, &["roles", "drive_pins"], whose)?;
         let mut relay_drive = None;
         for pin in words(family, &["pins", "relay"], whose)? {
@@ -119,7 +119,7 @@ impl Roles {
         if coil.len() != 2 {
             return Err(format!("{}: reference_types.relay_coil names two pins", whose));
         }
-        let reads = "bench/circuit.json";
+        let reads = "the class's circuit facts";
         Ok(Roles {
             panel: word(family, &["roles", "panel"], whose)?,
             panel_return: word(family, &["roles", "panel_return"], whose)?,

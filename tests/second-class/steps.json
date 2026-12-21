@@ -14,7 +14,9 @@
   ],
   [{"step": "grade", "run": ["{bin}/engine/grade", "{design}", "{out}/grade", "--twin", "{bin}/twin/twin"], "loads": true, "says": "smart-plug class rev 0"}],
   [{"step": "board viewer", "run": ["{bin}/viewer_build/viewer_build_cli", "{design}", "{out}/none", "{out}/page.html"], "loads": true, "says": ""}],
-  [{"step": "papers", "run": ["{bin}/papers_build/papers_build_cli", "{design}", "{out}"], "loads": false, "says": "papers/"}],
+  [{"step": "papers", "run": ["{bin}/papers_build/papers_build_cli", "{design}", "{out}"], "loads": false, "says": "the smart-plug class has no files.papers (classes/smart-plug.json)"}],
+  [{"step": "ten stages", "run": ["{bin}/place/stages", "--root", "{root}", "--device", "{design}", "--results", "{out}", "--out", "{out}/stages"], "loads": true, "says": "the smart-plug class has no worlds.design (classes/smart-plug.json)"}],
+  [{"step": "ten stages, with no kept run named", "run": ["{bin}/place/stages", "--root", "{root}", "--device", "{design}", "--out", "{out}/no-stages"], "loads": false, "says": "--results has to name the folder of its run"}],
   [{"step": "product", "run": ["{bin}/product/product", "check", "products/smart-plug.json", "{out}"], "loads": false, "says": "products/smart-plug.json"}]
  ]
 }

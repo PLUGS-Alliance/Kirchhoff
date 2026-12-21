@@ -33,26 +33,26 @@ pub struct Set {
 fn float(value: &Value, key: &str) -> Result<f64, String> {
     match value.get(key).and_then(pyjson::number) {
         Some(n) => Ok(n.float()),
-        None => Err(format!("bench/compare.json has no number `{}`", key)),
+        None => Err(format!("the class's compare file has no number `{}`", key)),
     }
 }
 
 fn text(value: &Value, key: &str) -> Result<String, String> {
     match value.get(key).and_then(|v| v.as_text()) {
         Some(found) => Ok(String::from(found)),
-        None => Err(format!("bench/compare.json has no text `{}`", key)),
+        None => Err(format!("the class's compare file has no text `{}`", key)),
     }
 }
 
 fn texts(value: &Value, key: &str) -> Result<Vec<String>, String> {
     let Some(list) = value.get(key).and_then(|v| v.items()) else {
-        return Err(format!("bench/compare.json has no list `{}`", key));
+        return Err(format!("the class's compare file has no list `{}`", key));
     };
     let mut out = Vec::new();
     for one in list {
         match one.as_text() {
             Some(found) => out.push(String::from(found)),
-            None => return Err(format!("bench/compare.json's `{}` holds a value that is not a text", key)),
+            None => return Err(format!("the class's compare file: `{}` holds a value that is not a text", key)),
         }
     }
     Ok(out)
@@ -63,9 +63,9 @@ pub fn set(value: &Value) -> Result<Set, String> {
     let workers = match value.get("workers") {
         Some(Value::Int(digits)) => match digits.parse::<usize>() {
             Ok(n) => n,
-            Err(_) => return Err(String::from("bench/compare.json's workers is not a count")),
+            Err(_) => return Err(String::from("the class's compare file: workers is not a count")),
         },
-        _ => return Err(String::from("bench/compare.json has no `workers`")),
+        _ => return Err(String::from("the class's compare file has no `workers`")),
     };
     Ok(Set {
         stop: float(value, "stop")?,

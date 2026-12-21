@@ -3,7 +3,6 @@
   "sources": ["tests/carry.py", "tests/keep.py", "tests/spice.py"],
   "carry": {
     "design": "devices/micro-inverter.json",
-    "stations": "bench/stations.json",
     "firmware": "firmware",
     "first": [
       {"twin": "schematic", "station": "schematic", "title": "schematic"},

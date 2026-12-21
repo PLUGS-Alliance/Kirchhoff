@@ -13,7 +13,7 @@ fn refused<T>(why: String) -> Result<T, Refused> {
 }
 
 /// Where the pin is, under the root.
-pub const PIN: &str = "requirements/specification.json";
+pub const PIN: &str = classes::PIN;
 
 /// Where the pin of a class is, under the root, when it is not the class that `PIN` names.
 pub fn class_pin_path(class: &str) -> String {
@@ -49,8 +49,16 @@ pub fn class_of_design(path: &str) -> Option<String> {
     }
 }
 
+/// The specification of the class that the design file at `design` names, or the pinned one if it names none.
+pub fn load_for(root: &str, design: &str, strict: bool) -> Result<Spec, Refused> {
+    match class_of_design(design) {
+        Some(class) => load(root, Some(class.as_str()), strict),
+        None => load(root, None, strict),
+    }
+}
+
 /// Where our reading of a class as figures is, under the root: `requirements/limits/CLASS.json`. Every reader asks the
-/// port for it (the engine's disk adapter, the stages' stamp); bench/spec.py's `limits_path` is its Python twin.
+/// port for it (the engine's disk adapter, the stages' stamp).
 pub fn limits_path(class: &str) -> String {
     format!("requirements/limits/{}.json", class)
 }

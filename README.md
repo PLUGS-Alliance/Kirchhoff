@@ -38,6 +38,7 @@ Everything below is the twin's own calculation. Nothing has been measured on a r
 | `device/`, `json/` | The reader of a device file | Tested |
 | `layout/` | The search for places and for ways of the copper. The proved crate judges what it finds | Tested |
 | `twin/` | The stations | Tested |
+| `classes/` | One file for each class of device: its stations, facts, worlds, pools and results. Every program finds them there | Checked |
 | `devices/` | The micro-inverter, with a source for each figure | |
 | `papers/`, `requirements/`, `materials/` | The facts of the device's box, label, declaration and repair guide; what the class asks of it; what it is made of. `papers_build/` and `checks/` read them | Tested, or a check that they are in step |
 | `results/` | What the stations gave for it: the verdicts, the board and the factory files. Don't order it | |

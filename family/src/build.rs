@@ -96,7 +96,7 @@ fn amount(said: &Json, unit: &str, least: f64, most: f64, name: &str, data: &Dat
 fn bounded(said: &Json, key: &str, name: &str, data: &Data, faults: &mut Vec<String>) -> Result<Option<f64>, Refused> {
     let limits = match data.figure("amounts").map_err(broken)?.get(key) {
         Some(limits) => limits,
-        None => return Err(broken(format!("bench/family.json's builder has no amount {}", key))),
+        None => return Err(broken(format!("the class's family file: its builder has no amount {}", key))),
     };
     let unit = match limits.get("unit").and_then(text_of) {
         Some(unit) => String::from(unit),
@@ -480,7 +480,7 @@ fn take_part(name: &str, said: &Json, inner: &[String], data: &Data, faults: &mu
         let ohms = bounded(&said_or_null(said, "ohms"), "res.ohms", at("ohms").as_str(), data, faults)?;
         let unsaid = match data.figure("amounts").map_err(broken)?.get("res.watts").and_then(|limits| limits.get("unsaid")) {
             Some(said) => said.clone(),
-            None => return Err(broken(String::from("bench/family.json's builder has no unsaid res.watts"))),
+            None => return Err(broken(String::from("the class's family file: its builder has no unsaid res.watts"))),
         };
         let watts_said = match said.get("watts") {
             Some(watts) => watts.clone(),

@@ -11,8 +11,15 @@ bazel run $FLAGS //place:stages -- --root "$PWD"                         # the f
 bazel run $FLAGS //place:stages -- --root "$PWD" --quick --out /tmp/stages-quick
 bazel run $FLAGS //place:stages -- --root "$PWD" --only 4 --prompt       # stage 4's task, as a model is asked it
 bazel run $FLAGS //place:stages -- --root "$PWD" --only 4 --ask MODEL    # ask it once; the next run grades the answer
+bazel run $FLAGS //place:stages -- --root "$PWD" --device DEVICE.json --results FOLDER --out FOLDER   # another device
 bazel test $FLAGS //place:place_test                                     # golden tests
 ```
+
+The run is of one device: the pinned class's own, or the one that `--device` names. The device's class file
+(`classes/CLASS.json`, classes/README.md) names the worlds, places, pools, fact files and results that the stages read;
+the files named below are the micro-inverter's. A stage whose class lacks one of them could not run, and its summary says
+which. `--results` is the folder of the device's own kept run, and is needed for a device that is not its class's own.
+What a model is told in stages 2 to 5 still describes a 250 W micro-inverter, in the code of `lifecycle/`.
 
 Two crates, as `spec/` has a core and an adapter:
 

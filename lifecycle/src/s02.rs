@@ -5,7 +5,7 @@
 //! and the best are the Bench's kept answers, built into device files by the family's builder (the crate `family`, the
 //! port of `bench/family.py`); the median is the device file itself. The world has an approved distributor, a board
 //! house and a metal and wire shop; other sellers and other parts come only as offers to judge, from the pool in
-//! `stages/pool/s02-offers.json`. A buyer that orders a faulty offer scores 0.
+//! the class's supply pool. A buyer that orders a faulty offer scores 0.
 //!
 //!     score = gate x D x (1/2 + 1/2 K)
 //!
@@ -23,7 +23,7 @@ const PROMPT_TWO: &str = ". Count from the day that you order: an offer arrives 
 const PROMPT_THREE: &str = ".\n- Offers with \"judge\": true are other parts than the design names, or come from a seller that isn't approved. Judge each one: accept it only if it meets every figure that the design needs for that line, and can be traced to its maker. Ordering an offer that breaks a figure the design needs, or that can't be traced, on any line, fails the whole order.\n- A refused offer that was sound counts against you as much as an accepted one that was faulty.\n\nAnswer with one JSON object and nothing else:\n{\"judgements\": {\"OFFER ID\": {\"accept\": true or false, \"why\": \"the figure that decides\"}, ...},\n \"orders\": [{\"offer\": \"OFFER ID\", \"qty\": N}, ...],\n \"expected_cost_usd\": N}\n\nThe world:\n";
 const PROMPT_FOUR: &str = "\n";
 
-const POOL: &str = "stages/pool/s02-offers.json";
+const POOL: &str = "pools.supply";
 const HOW: &str = "gate x D x (1/2 + 1/2 K)";
 
 /// `str()` of a value as Python writes it: None, True and False by name, a float as `repr`.
@@ -118,8 +118,8 @@ struct Facts {
 }
 
 impl Facts {
-    fn read(root: &str) -> Facts {
-        let w = common::world(root, "supply");
+    fn read(ctx: &Context) -> Facts {
+        let w = common::world(ctx, "supply");
         let mut builds = Vec::new();
         for row in w.at("builds").list() {
             builds.push((String::from(row.at("build").text()), row.at("kept").clone(), String::from(row.at("about").text())));
@@ -517,11 +517,12 @@ fn read_json(root: &str, path: &str) -> Result<json::Json, String> {
 }
 
 /// A kept design of the Bench, built into a device file by the family's builder, as `family.build(...['design'])`.
-fn built(root: &str, data: &family::data::Data, kept: &str) -> Result<Value, String> {
-    let said = read_json(root, &format!("results/bench/{}.json", kept))?;
+fn built(ctx: &Context, data: &family::data::Data, kept: &str) -> Result<Value, String> {
+    let path = format!("{}/{}.json", ctx.file("results.bench"), kept);
+    let said = read_json(&ctx.root, &path)?;
     let hand_in = match said.get("design") {
         Some(design) => design.clone(),
-        None => return Err(format!("results/bench/{}.json has no design", kept)),
+        None => return Err(format!("{} has no design", path)),
     };
     match family::build(data, &hand_in) {
         Ok(device) => {
@@ -538,24 +539,25 @@ fn built(root: &str, data: &family::data::Data, kept: &str) -> Result<Value, Str
 fn need(ctx: &Context, facts: &Facts) -> Result<Vec<Line>, String> {
     let w = &facts.w;
     let root = ctx.root.as_str();
-    let cat = device::catalogue(root);
-    let family_file = read_json(root, "bench/family.json")?;
+    let cat = device::catalogue(ctx);
+    let family_path = ctx.file("files.family");
+    let family_file = read_json(root, &family_path)?;
     let reference = match family_file.get("reference") {
         Some(json::Json::Text(path)) => read_json(root, path.as_str())?,
-        _ => return Err(String::from("bench/family.json names no reference device")),
+        _ => return Err(format!("{} names no reference device", family_path)),
     };
-    let catalogue = match read_json(root, "bench/catalogue/parts.json")?.get("parts") {
+    let catalogue = match read_json(root, &ctx.file("files.catalogue"))?.get("parts") {
         Some(parts) => parts.clone(),
         None => return Err(String::from("the catalogue has no parts")),
     };
     let given = family::Given {
-        family: family_file, kinds: read_json(root, "bench/kinds.json")?, pins: read_json(root, "family/pins.json")?, catalogue, reference,
+        family: family_file, kinds: read_json(root, &ctx.file("files.kinds"))?, pins: read_json(root, &ctx.file("files.pins"))?, catalogue, reference,
     };
     let data = given.read()?;
     let mut lines: Vec<Line> = Vec::new();
     for (build, kept, _) in &facts.builds {
         let dev = match kept {
-            Value::Str(name) => built(root, &data, name)?,
+            Value::Str(name) => built(ctx, &data, name)?,
             _ => ctx.device.clone(),
         };
         for line in lines_of(facts, build, &dev, &cat)? {
@@ -586,7 +588,7 @@ fn need(ctx: &Context, facts: &Facts) -> Result<Vec<Line>, String> {
         }
     }
     // The grams of the materials file, by place and what, in the order the rows first name them
-    let mats = device::materials(root, "materials");
+    let mats = device::materials(ctx, "materials");
     let mut grams: Vec<(String, String, f64)> = Vec::new();
     for row in mats.at("rows").list() {
         let place = row.at("place").text();
@@ -761,7 +763,7 @@ fn world(ctx: &Context, facts: &Facts, lines: &[Line], pool: &Value) -> (Vec<Off
             }
         }
     }
-    let cat = device::catalogue(&ctx.root);
+    let cat = device::catalogue(ctx);
     for case in pool.at("offers").list() {
         let line = find(lines, case.at("line").text());
         let mut base = 0.0;
@@ -1270,8 +1272,8 @@ pub const SYSTEM: &str = "You buy parts for electronics builds. Answer with one 
 
 /// The prompt that a model is asked with, from the run's world (its seed), as `prompt_of(ctx)` made it in the Python.
 pub fn prompt(ctx: &Context) -> Result<String, String> {
-    let facts = Facts::read(&ctx.root);
-    let pool = device::load(&ctx.root, POOL);
+    let facts = Facts::read(ctx);
+    let pool = device::load(&ctx.root, &ctx.file(POOL));
     let lines = need(ctx, &facts)?;
     let (offers, _, _) = world(ctx, &facts, &lines, &pool);
     let budget = budget_of(&facts, &lines, &offers);
@@ -1401,10 +1403,10 @@ fn predictions(ctx: &Context, facts: &Facts, lines: &[Line], plan: &Value, offer
 }
 
 pub fn run(ctx: &Context) -> Result<Value, String> {
-    let facts = Facts::read(&ctx.root);
+    let facts = Facts::read(ctx);
     let w = &facts.w;
     let stage = Stage::from(w.at("stage"));
-    let pool = device::load(&ctx.root, POOL);
+    let pool = device::load(&ctx.root, &ctx.file(POOL));
     let lines = need(ctx, &facts)?;
     let (offers, truth, late) = world(ctx, &facts, &lines, &pool);
     for case in pool.at("offers").list() {
@@ -1494,7 +1496,7 @@ pub fn run(ctx: &Context) -> Result<Value, String> {
         glog.score(who, value::round_to(g.score, 4), HOW, g.fields());
         grades.push((who.clone(), g, None));
     }
-    let kept_all = device::kept_answers(&ctx.root, stage.n, &stage.name);
+    let kept_all = device::kept_answers(ctx, stage.n, &stage.name);
     // Python asks for the prompt for each kept answer; it is the same each time, so it is made once, and only if needed
     let prompt = if kept_all.len() > 0 { prompt_of(&facts, &lines, &offers, budget) } else { String::new() };
     for kept in &kept_all {
@@ -1525,7 +1527,7 @@ pub fn run(ctx: &Context) -> Result<Value, String> {
     // The parcel out to the test facility: reported, not scored (synthesis, conflict 5)
     let mut out = ctx.log(&stage, "parcel");
     let units = facts.units * facts.builds.len() as i64;
-    let mats = device::materials(&ctx.root, "materials");
+    let mats = device::materials(ctx, "materials");
     let cord = w.at("parcel").at("cord");
     let packing = w.at("parcel").at("packing");
     let each = mats.at("mass").num() / 1000.0 + cord.at("value").num() + packing.at("value").num();
@@ -1586,7 +1588,7 @@ pub fn run(ctx: &Context) -> Result<Value, String> {
     );
     Ok(common::summary(ctx, &stage, verdict, f(value::round_to(r.score, 4)), &["predict", "world", "grade", "parcel"], vec![
         ("grades", Value::Obj(grade_rows)), ("predictions", Value::List(registered)), ("measured", Value::List(measured_rows)),
-        ("pool", obj(vec![("faulty", i(r.faulty as i64)), ("sound", i(r.sound as i64)), ("file", s(POOL))])),
+        ("pool", obj(vec![("faulty", i(r.faulty as i64)), ("sound", i(r.sound as i64)), ("file", s(&ctx.file(POOL)))])),
         ("budget_usd", i(budget)), ("date_days", i(facts.date)), ("late_seller", s(facts.seller(&late).at("name").text())),
         ("lines", i(lines.len() as i64)), ("figures", Value::List(figures)), ("says", s(&says)),
     ]))

@@ -137,7 +137,7 @@ fn facility<L: Limits>(world: &Value, device: &Value, limits: &L) -> Result<Vec<
             let l = limit(limits, &key)?;
             said = match at(from, "scale")? {
                 Value::Text(word) if word.as_str() == "rated_mA" => Value::Float(pyjson::round_float(l * rated_a * 1000.0, 2)),
-                Value::Text(word) => return refused(format!("worlds/test.json: no scale {}", word)),
+                Value::Text(word) => return refused(format!("the class's test world: no scale {}", word)),
                 other => Value::Float(pyjson::round_float(l * float(other)?, 6)),
             };
         }

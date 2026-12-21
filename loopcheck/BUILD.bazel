@@ -6,6 +6,7 @@ rattle_binary(
     name = "loopcheck",
     visibility = ["//visibility:public"],
     deps = [
+        "//classes",
         "//clock",
         "//loopcheck/core:loopcheck_core",
         "//pyjson",

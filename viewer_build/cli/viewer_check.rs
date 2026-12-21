@@ -171,7 +171,8 @@ fn run() -> Result<bool, String> {
         Err(spec_core::Refused(why)) => return Err(why),
     };
     let words: Vec<String> = std::env::args().skip(1).collect();
-    let device_at = if !words.is_empty() { absolute(&words[0]) } else { format!("{}/devices/micro-inverter.json", root) };
+    // With no device named, the pinned class's own.
+    let device_at = if !words.is_empty() { absolute(&words[0]) } else { classes::place(&root, &classes::open(&root, None)?.need("device")?) };
     let results = if words.len() > 1 { absolute(&words[1]) } else { format!("{}/results/{}", root, model::stem_of(&device_at)) };
     let mut scene = Scene { disk: Disk::new(&root), files: Vec::new() };
     let device_bytes = scene.read(&device_at)?;

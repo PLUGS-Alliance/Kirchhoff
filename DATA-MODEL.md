@@ -90,17 +90,19 @@ Each fact below was written in two or more places until 21 December 2026 (the fi
 
 | Fact | Home | Readers |
 | --- | --- | --- |
-| The files the stamp hashes as the graders | `engine/engine.json` `stamp.graders` | the engine, `place/`, `classspec/` |
+| The files the stamp hashes as the graders | `engine/engine.json` `stamp.graders`, and `stamp.class_graders`: the keys of the class file whose files count too | the engine, `place/`, `classspec/` |
 | Which way each figure is better | `engine/engine.json` `score.better` | the engine, `gates/` (by its command line), `classspec/` |
 | The clamp of a ratio, the floor of the least margin, what the least margin leaves out, the digits of a score | `engine/engine.json` `score` | the engine, `gates/` (by its command line) |
 | The bounds and digits of a ratio against the best so far | `bench/classspec.json` `against_best` | `classspec/`, `gates/`'s `best` |
 | The bill's plain parts and winding, the board's mark, the parts counted more than once | `engine/engine.json` `bill` | the engine |
 | The trip station's file names, words, counts of characters and "it said nothing" | `engine/engine.json` `adapters.trip` | the engine |
-| How the twin is run and read | `engine/engine.json` `adapters.twin`, `stations.device.run`, `design.device_has` | the engine |
+| How the twin is run and read | `engine/engine.json` `adapters.twin`, `design.device_has` | the engine |
+| What belongs to one class: its stations, fact files, worlds, places, pools and results folders | `classes/CLASS.json` | `//classes`, for every program |
 | The low line, as a share of the rated voltage | `bench/circuit.json` `stations.stage.low_mains` | `circuit_stations/`, `gates/` (by the engine and its command line), `classspec/` |
 | The circuit stations, their order, and those for a whole device file | `bench/circuit.json` `run` | `circuit_stations/` (its judge, command line and golden test), the engine's circuit adapter |
-| The stamp's pool folders and files, test rows, digits, and the fields every score's stamp must have | `engine/engine.json` `stamp` | the engine, `place/`, `loopcheck/` |
-| Which file holds the weights, and which table in it | `engine/engine.json` `score.weights`, `score.weights_key` | the engine and its stamp, `place/`, `classspec/` |
+| The folders of a class's pool | its class file, `classes/CLASS.json` `pool` | the engine, `place/` |
+| The stamp's pool files, test rows, digits, and the fields every score's stamp must have | `engine/engine.json` `stamp` | the engine, `place/`, `loopcheck/` |
+| Which file holds a class's weights, and which table in it | its class file's `files.weights`; `engine/engine.json` `score.weights_key` | the engine and its stamp, `place/`, `classspec/` |
 | Where the limits file is, `requirements/limits/CLASS.json` | the Specification port: `//spec/pinned`'s `limits_path` (and `bench/spec.py`'s, its Python twin, until 21 December 2026) | `//spec/pinned` itself, `place/` (its binary asks the port and hands the path to the library's stamp), the engine's disk adapter |
 | The trip time in the full run's headline ("0.16 s trip") | the limits file's `island` under its default profile; `tests/run.json` `carry.verdict.limit` names the key, and `headline` holds `{limit}` | `//fullrun:carry` |
 | The charge a drive in the harder house starts with (it was `volts * 0.9` in `twin/src/rig.rs`) | `devices/micro-inverter.json` `house.drive_start`, 90 % of the mains' peak | the twin (`twin/src/plan.rs` into `DrivePlan.start`, used by `rig.rs`'s `rectified`) |
@@ -139,7 +141,7 @@ In the second pass, every output is again the same as before apart from the stam
 
 - **`volts * 0.9` in `twin/src/rig.rs` is not the low line.** It is the voltage that a drive's capacitor holds when a case begins: 90 % of the case's own mains peak, near where a rectifier's capacitor runs, so that the 30 cycles before the 10 that are averaged settle it. The low line is a share of the *rated* voltage that the hand formulas take as the line. So it got a home of its own, `house.drive_start`, beside the drive's other figures in the device file's `house` section (test conditions, until `conditions/` exists). It is marked ? with the source `design`. The twin reads it as a share: 900000 ppm over 10^6 is the double 0.9, so every run is the same.
 - **The limits file's path stays in the port's code, not in a data file.** Where an adapter keeps its files is that adapter's own method, as the pin's path (`PIN`) is. Writing it into `requirements/specification.json` would change the pin's hash, which every engine stamp names.
-- **`place/`'s library takes the path from its binary.** The library is proved safe and reads no specification; `//spec/pinned` starts `git` and is not proved. So the binary asks `spec_pinned::limits_path` and hands the path to `Context::new`, and the library's `stamp` hashes it. `stages/common.py` asks `bench/spec.py`.
+- **`place/`'s library takes the path from its binary.** The library is proved safe and reads no specification; `//spec/pinned` starts `git` and is not proved. So the binary asks `spec_pinned::limits_path` and hands the path to `Context::new`, and the library's `stamp` hashes it. The binary hands over the class's pin and class file in the same way (`Setup`).
 - **The headline names its limit, not its figure.** `tests/run.json` says `"limit": "island"` and `"headline": "{limit} s trip"`; the figure is the limit under the default profile, in its SI unit, written as Python's `format(x, 'g')` (`pyjson::general(x, 6)` in Rattle). `tests/carry.py` now reads the verdict's block of `tests/run.json` (headline, limit, which station's first line, which line of which station): a swap of constants in its last print. It still does not read the plan of steps.
 - **The control board's three limits are read under the run's profile.** No profile of the four changes `high_voltage`, `low_voltage` or `wait`, so every result is the same; a profile that changes one now changes the rules, as it should. In Rattle, `gates::small::small` takes a `Limits` port, as `complete` does, and reads the three once, into `Mains`; `circuit_stations/` hands it its own limits through a small adapter (`Gated`).
 - **The words of `score.py`'s other twin stations** (relay, jump, sun, wave) are cut at the trip adapter's `keep_said`, as the same function already took the trip adapter's `said_nothing`.
@@ -234,11 +236,12 @@ No proved function took a name. `gates/src/gate.rt` (`decide`) and `gates/specs/
 
 Added on 21 December 2026, on the branch `class-profiles-audit`. Before it, the class came from one file, and a design of any other class was graded against the micro-inverter's limits with no refusal.
 
-- **A design names its class** under `class`. A design that names none is of the class that `requirements/specification.json` pins, as before. `devices/micro-inverter.json` names none yet, so its hash and every kept stamp stay as they were.
+- **A design names its class** under `class`. A design that names none is of the class that `requirements/specification.json` pins, as before. `devices/micro-inverter.json` names its class since the class files came, later the same day.
 - **Each class has its own pin.** `requirements/specification.json` is the default. Another class's pin is `requirements/specifications/CLASS.json`, with its limits in `requirements/limits/CLASS.json` and its test rows in `requirements/CLASS.json`.
-- **A mismatch is refused**: a design and a specification of two classes, a limits file and a pin of two classes, and `bench/classspec.json` (which now says whose merits it explains) with another class's merits.
-- **`engine/engine.json` lists a whole device's stations by class** under `stations.device.classes`. A class with no row there gets `run`, the inverter's list.
-- **Who asks.** `spec`, `bench/spec.py`, `grade` and the board viewer read the design's class. The other callers of `spec_pinned::load` still pass no class, so they refuse a design of another class instead of grading it.
+- **A mismatch is refused**: a design and a specification of two classes, a limits file and a pin of two classes, `bench/classspec.json` (which now says whose merits it explains) with another class's merits, and a class file that names another class.
+- **Each class has one file, `classes/CLASS.json`**, since later that day. It names the class's stations, fact files, worlds, places, pools and results folders (classes/README.md, with the tactical calls and why). `engine/engine.json` keeps only what is the same for every class.
+- **Who asks.** Every caller of `spec_pinned::load` gives it the class of the design it works on (`load_for`), and every program finds the class's files through `//classes`: the engine, the ten stages, the class specification and the scorecard, the circuit stations, the family builder, the papers, the faults, `ask`, `compare`, the full run and the firmware tools. `bench/spec.py` was retired the same day.
+- **A program with no design takes the pinned class**, and that class's own device: `stages`, `ask`, `faults`, the stations table and the live checks.
 
 `python3 tests/second-class/run.py` loads PLUGS's smart-plug draft, with stand-in limits and a six-part test board, and says which steps work. What still stops a second class is in PLUGS's `research/2026-12-21-hard-coding-audit.md`.
 

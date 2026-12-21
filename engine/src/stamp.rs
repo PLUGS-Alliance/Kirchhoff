@@ -68,6 +68,14 @@ fn set_hash<S: Store>(store: &mut S, mut paths: Vec<String>, digits: usize) -> R
     Ok((paths.len(), sha(&all, digits)))
 }
 
+/// Refuses a specification of one class beside the stations and facts of another.
+pub fn one_class<P: Specification>(spec: &P, config: &Config) -> Result<(), Refused> {
+    if spec.class() != config.class.name {
+        return refused(format!("the specification is of the {} class and the stations and facts are of the {} class", spec.class(), config.class.name));
+    }
+    Ok(())
+}
+
 /// One Bazel rule's text, by its name, from a BUILD file: from the rule's first line to its closing parenthesis.
 fn rule<'a>(build: &'a str, name: &str) -> Option<String> {
     let wanted = format!("name = \"{}\"", name);
@@ -160,6 +168,7 @@ pub fn make<S: Store, P: Specification>(
     profile: &str,
     kind: &str,
 ) -> Result<Sealed, Refused> {
+    one_class(spec, config)?;
     let digits = config.digits;
     let mut files = Vec::new();
     for (path, hash) in spec.pinned_files() {

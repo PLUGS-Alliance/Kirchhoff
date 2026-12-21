@@ -9,6 +9,7 @@ rattle_binary(
     proved = False,
     visibility = ["//visibility:public"],
     deps = [
+        "//classes",
         "//pyjson",
         "//pyre",
         "//run",

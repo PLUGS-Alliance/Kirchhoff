@@ -125,7 +125,7 @@ fn bazel(words: &[String], repository: &str) -> Result<planted::Done, String> {
 /// The design with the specification's rules beside it, as `spec.composed_data` gives it, written as
 /// `json.dumps(..., indent=2, ensure_ascii=False)` and a newline.
 fn composed(root: &str, design: &str) -> Result<String, String> {
-    let spec = match spec_pinned::load(root, None, false) {
+    let spec = match spec_pinned::load_for(root, &join(root, design), false) {
         Ok(spec) => spec,
         Err(why) => return Err(why.0),
     };

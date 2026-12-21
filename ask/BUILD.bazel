@@ -9,6 +9,7 @@ rattle_binary(
     visibility = ["//visibility:public"],
     deps = [
         "//ask/core:ask_core",
+        "//classes",
         "//pyjson",
         "//run",
         "@rattle//library/std",
