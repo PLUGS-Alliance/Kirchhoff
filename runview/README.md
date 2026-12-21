@@ -24,8 +24,11 @@ that `src/plan.rs` makes from the request and `runview.json`'s `run`, as the Ben
    failed), not a fault.
 2. `stations`: the circuit stations in ngspice, on the request's device, into `RUN/stations/`.
 3. `keep`: the two put into `RUN/results/`, as `results/micro-inverter/` holds the Bench's own.
-4. For each of the request's `rerun_traces`: the profile's worst island copied in, and the twin's `trip-island-trace`
-   station on it, into `RUN/traces/<profile>/`.
+4. For each of the request's `rerun_traces`, into `RUN/traces/<profile>/`: the profile's worst island, and the twin's
+   `trip-island-trace` station on it. The island is a file that carry left (`island`, a path in its folder), or the one
+   that a twin station writes when it is run again (`find`, such as `trip-quick`, with carry's seed and firmware).
+   A profile's folder in carry holds the worst island of its last trip station, a deep one, not of its trip: the deep
+   stations write `worst-island.json` over the trip's. For a profile, `find` gets the trip's own, at about 16 minutes.
 
 Each step's words go to `RUN/logs/`, with the repository's own path taken out. `RUN/made.json` is written after every
 step: the commit, whether everything the stations read was committed, quick or full, each step's code, seconds and
@@ -34,7 +37,8 @@ the folder reads `made.json` too. A trace takes its words ("on the chip: the isl
 line in the logs.
 
 **A run starts after the steps already done.** When `made.json` shows steps that ended well (0, or 1 where that is a
-verdict) on the same tree, as quick or as full, the run starts after them. The same tree means that nothing the stations
+verdict) with the same arguments on the same tree, as quick or as full, the run starts after them. (The steps of the
+first runs on 21 December 2026 kept no arguments; they are matched by name.) The same tree means that nothing the stations
 read has changed since that run's commit, and nothing is left uncommitted: `git diff --quiet COMMIT HEAD` and
 `git status --porcelain`, both on all but `runs/` and `runview/` (runview only makes the page). So a fault in the last
 step costs that step, not the 80 minutes before it. `--fresh` runs every step again.
@@ -54,6 +58,9 @@ the circuit stations, under a second for keep and each trace.
 - **A step is reused only on the same tree.** The tree is all of the repository but `runs/` and `runview/`. This is
   coarser than a key per station, and never wrong: a station's inputs are spread over many folders, and a list of them
   kept by hand would drift. A change to the page alone never runs a station again.
+- **The twin is not changed here.** The deep stations' writing over a profile's `worst-island.json` is the Bench's to
+  fix (a name of their own for the deep stations' file), and the hq-jump branch is working on the trip now. Until then a
+  profile's trace finds its island again.
 - **The programs get absolute paths.** They write their folders into their findings, and keep takes the run's folders
   out only as it was given them; with a relative path the results kept a path of the machine, and keep refused them.
 - **It builds before it runs.** A binary older than its source would run old code under the new tree's key.
@@ -103,9 +110,9 @@ own catch rate is shown beside it and never added.
 The 18 tests in `src/tests.rs` hold: a failed gate caps the score at ½; Q is the weighted mean and the points lost add up;
 S is held between 0 and 1; a station's id finds its station and profile; a trace keeps its window and its last row; a page
 with a hole missing is refused; the bundle never ends its script; a turned part swaps its sides; a sentence takes its
-figures from the device file; a run carries, runs the circuit, keeps, then traces each profile, with absolute arguments;
-a trace no rerun makes is refused; each folder a step fills is emptied first; a run starts after the steps an earlier
-run ended well on the same tree, and never after a fault; what a run made stands in for what the request names; the
+figures from the device file; a run carries, runs the circuit, keeps, then finds and traces each island, with absolute arguments;
+a trace no rerun makes, or a rerun trace with both an island and a way to find one, is refused; each folder a step fills is emptied first; a run starts after the steps an earlier
+run ended well with the same arguments on the same tree, and never after a fault; what a run made stands in for what the request names; the
 island station's line for each side is found.
 
 ## Choices made here

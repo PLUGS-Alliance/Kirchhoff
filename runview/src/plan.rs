@@ -51,6 +51,7 @@ pub fn plan(request: &Value, facts: &Value, root: &str, run: &str, quick: bool) 
     let firmware = need(facts, "firmware")?;
     let station = need(facts, "island_station")?;
     let island_in = need(facts, "island_in")?;
+    let island_out = need(facts, "island_out")?;
     let asked_device = text(request.get("files").and_then(|f| f.get("device")));
     if asked_device.is_empty() {
         return Err(String::from("the request's `files` has no `device`"));
@@ -97,21 +98,39 @@ pub fn plan(request: &Value, facts: &Value, root: &str, run: &str, quick: bool) 
         made.push((String::from(role), format!("{}/{}", kept, text(Some(file)))));
     }
 
-    // Each profile that a trace asks for gets one run of the island station, on that profile's worst island.
+    // Each profile that a trace asks for gets one run of the island station, on that profile's worst island: the file
+    // carry left (`island`, in its folder), or the one a twin station writes when it is run again (`find`). A profile's
+    // folder in carry holds the worst island of its last trip station, the deep ones, not of its trip; running the trip
+    // again, with the same seed, finds the trip's own.
     let rerun = items(request.get("rerun_traces"));
     for r in &rerun {
         let profile = text(r.get("profile"));
         let island = text(r.get("island"));
-        if profile.is_empty() || island.is_empty() {
-            return Err(String::from("each of the request's `rerun_traces` needs a `profile` and an `island`"));
+        let find = text(r.get("find"));
+        if profile.is_empty() || (island.is_empty() == find.is_empty()) {
+            return Err(String::from("each of the request's `rerun_traces` needs a `profile`, and an `island` or a `find`"));
         }
         let out = format!("{}/{}", traces, profile);
-        steps.push(Step::Copy { from: format!("{}/{}", carried, island), to: format!("{}/{}", out, island_in) });
+        let device_as = format!("{}:{}", at(root, &format!("{}/{}", carried, device)), profile);
+        let source = if find.is_empty() {
+            format!("{}/{}", carried, island)
+        } else {
+            steps.push(Step::Start {
+                name: format!("find, {}", profile),
+                program: twin.clone(),
+                args: vec![device_as.clone(), find.clone(), at(root, &out), at(root, &format!("{}/{}", carried, firmware))],
+                said: format!("{}/find-{}.txt", logs, profile),
+                writes: Some(out.clone()),
+                fails_are_verdicts: true,
+            });
+            format!("{}/{}", out, island_out)
+        };
+        steps.push(Step::Copy { from: source, to: format!("{}/{}", out, island_in) });
         steps.push(Step::Start {
             name: format!("trace, {}", profile),
             program: twin.clone(),
             args: vec![
-                format!("{}:{}", at(root, &format!("{}/{}", carried, device)), profile),
+                device_as,
                 station.clone(),
                 at(root, &out),
                 at(root, &format!("{}/{}", carried, firmware)),
@@ -170,11 +189,11 @@ fn code_of(v: Option<&Value>) -> Option<i64> {
 }
 
 /// How many of the plan's steps an earlier run (its `made.json`) already did, so that this run starts after them:
-/// the steps it started first and ended well (0, or 1 where that is a verdict), in the plan's order, with the copies
-/// between them. None when the tree has changed since (`same_tree` is false: something the stations read differs from
+/// the steps it started first and ended well (0, or 1 where that is a verdict) with the same arguments, in the plan's
+/// order, with the copies between them. None when the tree has changed since (`same_tree` is false: something the stations read differs from
 /// the commit it ran on, or is not committed), when it was quick and this is not or the other way, or when its own tree
 /// had changes not committed.
-pub fn done_steps(made: &Value, plan: &Plan, same_tree: bool, quick: bool) -> usize {
+pub fn done_steps(made: &Value, plan: &Plan, root: &str, same_tree: bool, quick: bool) -> usize {
     let same_quick = match made.get("quick") {
         Some(Value::Bool(q)) => *q == quick,
         _ => false,
@@ -192,9 +211,17 @@ pub fn done_steps(made: &Value, plan: &Plan, same_tree: bool, quick: bool) -> us
     for (i, step) in plan.steps.iter().enumerate() {
         match step {
             Step::Copy { .. } => {}
-            Step::Start { name, fails_are_verdicts, .. } => {
+            Step::Start { name, args, fails_are_verdicts, .. } => {
                 if k >= earlier.len() || text(earlier[k].get("name")) != *name {
                     return done;
+                }
+                // The same step with other arguments (another request, other facts) is another step. The first runs of
+                // 21 December 2026 kept no arguments; their steps are matched by name.
+                if let Some(Value::List(was)) = earlier[k].get("args") {
+                    let now = shown_args(args, root);
+                    if was.len() != now.len() || was.iter().zip(now.iter()).any(|(w, n)| text(Some(w)) != *n) {
+                        return done;
+                    }
                 }
                 let ok = match code_of(earlier[k].get("code")) {
                     Some(0) => true,
@@ -210,6 +237,12 @@ pub fn done_steps(made: &Value, plan: &Plan, same_tree: bool, quick: bool) -> us
         }
     }
     done
+}
+
+/// A step's arguments as made.json keeps them: from the root, so no path of the machine is kept.
+pub fn shown_args(args: &[String], root: &str) -> Vec<String> {
+    let prefix = format!("{}/", root);
+    args.iter().map(|a| a.replace(&prefix, "")).collect()
 }
 
 /// The files a page is made from: the request's, with each one a run made standing in for the one it names.

@@ -383,7 +383,7 @@ fn rerun(root: &str, run: &str, quick: bool, fresh: bool) {
     let mut steps: Vec<Value> = Vec::new();
     let mut said = String::new();
     if let (false, Some(m)) = (fresh, earlier.as_ref()) {
-        from = runview::plan::done_steps(m, &plan, same_tree(root, &text(m.get("commit"))), quick);
+        from = runview::plan::done_steps(m, &plan, root, same_tree(root, &text(m.get("commit"))), quick);
         if from > 0 {
             let starts = plan.steps.iter().take(from).filter(|s| matches!(s, runview::plan::Step::Start { .. })).count();
             let before = text(m.get("commit"));
@@ -471,6 +471,7 @@ fn rerun(root: &str, run: &str, quick: bool, fresh: bool) {
                     (String::from("code"), Value::Int(format!("{}", code))),
                     (String::from("seconds"), seconds_text(took)),
                     (String::from("commit"), Value::Text(commit.clone())),
+                    (String::from("args"), Value::List(runview::plan::shown_args(args, root).into_iter().map(Value::Text).collect())),
                 ]));
                 println!("{}: {} ended with {} after {:.0} s; its words are in {}", run, name, code, took, log);
                 let ok = code == 0 || (code == 1 && *fails_are_verdicts);

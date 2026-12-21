@@ -50,6 +50,7 @@
     "firmware": "firmware",
     "island_station": "trip-island-trace",
     "island_in": "trace-island.json",
+    "island_out": "worst-island.json",
     "made": {
       "findings": "findings.json",
       "verdicts": "verdicts.txt",

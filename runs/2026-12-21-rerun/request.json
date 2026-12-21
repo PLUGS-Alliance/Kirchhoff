@@ -59,12 +59,12 @@
     {
       "profile": "bc-hydro",
       "island": "worst-island.json",
-      "about": "the worst island of the full trip, under the first profile"
+      "about": "the worst island of the full trip, which carry leaves in its own folder"
     },
     {
       "profile": "hydro-quebec",
-      "island": "profiles/hydro-quebec/worst-island.json",
-      "about": "the worst island of Hydro-Québec's trip"
+      "find": "trip-quick",
+      "about": "Hydro-Québec's trip run again (trip-quick, the same seed as carry's), because the deep trip stations write their own worst island over the trip's in the profile's folder"
     }
   ],
   "traces": [
