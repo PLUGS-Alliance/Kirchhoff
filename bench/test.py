@@ -106,7 +106,7 @@ def a_part_on_the_controls_ground_is_in_the_deck():
     from deck import Run, write
     moved = copy.deepcopy(DEVICE)
     moved['parts']['C39']['pins']['2'] = 'GNDM'
-    decks = [write(Circuit(family.derive(device)), Run(stage='mean'), 'a run').text(2e-6, 0.01).split('\n') for device in (DEVICE, moved)]
+    decks = [write(Circuit(family.derive(device)), Run(stage='mean', stop=1 / 120), 'a run').text(2e-6, 0.01).split('\n') for device in (DEVICE, moved)]
     assert [row for row in decks[0] if 'c39' in row.lower()] == [row for row in decks[1] if 'c39' in row.lower()] != []
 
 
