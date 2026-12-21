@@ -21,7 +21,7 @@ FACTS = json.loads((ROOT / 'bench' / 'scorecard.json').read_text())
 CLASS = json.loads((ROOT / 'bench' / 'classspec.json').read_text())
 FILES = FACTS['files']
 ROW = {mine['figure']: code for code, mine in CLASS['merits'].items() if mine['figure']}
-MERITS = {key: (ROW[key], shown['name'], shown['unit'], shown['times'], shown['room']) for key, shown in FACTS['figures'].items()}
+MERITS = {key: (ROW[key], shown['name'], shown['unit'], shown['times'], shown['station']) for key, shown in FACTS['figures'].items()}
 PEOPLE = FACTS['people']
 STATES = tuple(FACTS['states'])
 DIGITS = FACTS['digits']
@@ -31,11 +31,11 @@ def design(path, base):
     kept = json.loads(path.read_text())
     named, held, slim_keys, cut = FACTS['named'], FACTS['held'], FACTS['gates']['keys'], FACTS['gates']
     merits = []
-    for key, (code, name, unit, times, room) in MERITS.items():
+    for key, (code, name, unit, times, station) in MERITS.items():
         if key in kept['figures'] and kept.get('ratios'):
             ratio, weight = kept['ratios'][key], score.WEIGHTS[key]
             merits.append({'id': code, 'key': key, 'name': name, 'unit': unit, 'value': round(kept['figures'][key] * times, DIGITS['value']), 'reference': round(base[key] * times, DIGITS['value']), 'better': CLASS['better'][key],
-                           'ratio': ratio, 'held': ratio >= held['at_least'] or ratio <= held['at_most'], 'weight': weight, 'adds': round(ratio ** weight, DIGITS['adds']), 'room': room or kept['least_margin'].split(',')[0], 'note': kept['least_margin'] if room is None else ''})
+                           'ratio': ratio, 'held': ratio >= held['at_least'] or ratio <= held['at_most'], 'weight': weight, 'adds': round(ratio ** weight, DIGITS['adds']), 'room': station or kept['least_margin'].split(',')[0], 'note': kept['least_margin'] if station is None else ''})
     gates = []
     for got in kept['rooms']:
         slim = lambda f: {k: f[k] for k in slim_keys}

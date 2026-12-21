@@ -1,11 +1,11 @@
 {
- "about": "The facts of the scorecard (bench/scorecard.py, and its Rattle port classspec/): how each figure of merit is shown, who handed in each design, the states a requirement row can be in, how much of each room is kept, and the draws of `first_under_any_weights`. Which class row a figure meets (M1, M7 and so on) and which way it is better are read from bench/classspec.json, so they are written once.",
+ "about": "The facts of the scorecard (bench/scorecard.py, and its Rattle port classspec/): how each figure of merit is shown and the station that measures it (null for the margin, which is set by whichever station came nearest its limit), who handed in each design, the states a requirement row can be in, how many of each station's findings are kept, and the draws of `first_under_any_weights`. Which class row a figure meets (M1, M7 and so on) and which way it is better are read from bench/classspec.json, so they are written once.",
  "figures": {
-  "loss": {"name": "Energy lost", "unit": "%", "times": 100, "room": "loads"},
-  "margin": {"name": "Least margin on a hard limit", "unit": "%", "times": 100, "room": null},
-  "heat": {"name": "Room under the hottest part's limit", "unit": "%", "times": 100, "room": "heat"},
-  "price": {"name": "Price of the parts", "unit": "US$", "times": 1, "room": "catalogue"},
-  "mass": {"name": "Mass of the parts", "unit": "g", "times": 1, "room": "catalogue"}
+  "loss": {"name": "Energy lost", "unit": "%", "times": 100, "station": "loads"},
+  "margin": {"name": "Least margin on a hard limit", "unit": "%", "times": 100, "station": null},
+  "heat": {"name": "Room under the hottest part's limit", "unit": "%", "times": 100, "station": "heat"},
+  "price": {"name": "Price of the parts", "unit": "US$", "times": 1, "station": "catalogue"},
+  "mass": {"name": "Mass of the parts", "unit": "g", "times": 1, "station": "catalogue"}
  },
  "people": {"claude-opus-5-5": "Claude Opus 5.5", "claude-sonnet-5-5": "Claude Sonnet 5.5", "claude-haiku-5-5": "Claude Haiku 5.5", "claude-fable-5-2": "Claude Fable 5.2"},
  "named": {"reference": "PLUGS's reference", "last-night": "The inverter before its relays"},
