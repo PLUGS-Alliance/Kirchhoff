@@ -1,4 +1,4 @@
-//! tests/score.py's four sets, made again from tries/score/ and judged by the session in process.
+//! The four score sets of tests/score.py (retired), made again from tries/score/ and judged by the session in process.
 //!
 //! Each board is made as score.py makes it, and every set's boards, written as score.py's `json.dumps` writes them,
 //! have the sha256 that tries/score/sets.json gives (`made`). Then each is judged as score.py's `verdict` judges it,

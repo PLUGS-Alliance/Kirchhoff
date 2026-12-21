@@ -86,17 +86,17 @@ fn keeps_text() -> &'static str {
     include_str!("tries/score/keeps.json")
 }
 
-/// The example's calls, as example/switched_load.py makes them.
+/// The example's calls, as example/switched_load.py made them on 21 December 2026.
 pub fn example() -> &'static str {
     example_text()
 }
 
-/// The refusals' files, in the order refusals.py reads them: 1-example, 2-fused, 3-schematic and 4-server.
+/// The refusals' files, in order: 1-example, 2-fused, 3-schematic and 4-server.
 pub fn refusals() -> [&'static str; 4] {
     [refusals_1(), refusals_2(), refusals_3(), refusals_4()]
 }
 
-/// score.json, the facts that score.py judges by.
+/// score.json, the facts that the score sets are judged by.
 pub fn score() -> &'static str {
     score_text()
 }
