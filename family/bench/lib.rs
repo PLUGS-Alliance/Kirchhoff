@@ -140,7 +140,12 @@ fn whole(device: &Json) -> (f64, Vec<String>) {
         Ok(table) => table,
         Err(fault) => panic!("{}", fault),
     };
-    match completeness(&circuit(device), &limits, &table) {
+    // The low line, as the given copy of bench/circuit.json holds it.
+    let low_line = match gates::data::path(&parsed(include_str!("given/circuit.json")), &["stations", "stage", "low_mains"]).and_then(gates::data::number) {
+        Ok(x) => x,
+        Err(fault) => panic!("{}", fault),
+    };
+    match completeness(&circuit(device), &limits, &table, low_line) {
         Ok(found) => (found.share, found.fails()),
         Err(fault) => panic!("{}", fault),
     }

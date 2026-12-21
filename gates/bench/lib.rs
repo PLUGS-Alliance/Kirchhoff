@@ -2,7 +2,7 @@
 //! `#[test]` functions. The others of bench/test.py build a hand-in first, and are in `family/bench/`.
 
 use gates::amount::si;
-use gates::score::least_margin;
+use gates::score::{least_margin, Leave};
 use json::Json;
 
 fn text(words: &str) -> Json {
@@ -33,7 +33,13 @@ fn noise_has_a_margin() {
         Ok(noise) => noise,
         Err(why) => panic!("{}", why),
     };
-    match least_margin(&noise) {
+    // What the least margin leaves out, as engine/engine.json's score.margin held it when this test was written.
+    let leave = Leave {
+        stations: vec![String::from("heat"), String::from("stage"), String::from("ratings")],
+        words: vec![String::from("false"), String::from("healthy")],
+        decibels: String::from("dB"),
+    };
+    match least_margin(&noise, &leave) {
         Ok(Some((share, _))) => assert!((share - 0.045).abs() < 0.001, "{}", share),
         Ok(None) => panic!("no margin"),
         Err(why) => panic!("{}", why),
