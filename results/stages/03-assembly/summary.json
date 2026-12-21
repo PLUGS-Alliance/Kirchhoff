@@ -1,0 +1,158 @@
+{
+ "stage": 3,
+ "name": "assembly",
+ "title": "Assembly",
+ "verdict": "pass",
+ "score": 1.0,
+ "parts": [
+  "predict",
+  "line",
+  "world",
+  "grade"
+ ],
+ "physical": "Rev 1: a real line or a robot builds the units that stage 2 bought, and its inspection and test records are put beside these predictions. Not yet: Rev 0 is digital, and there is no line, robot or unit.",
+ "rev": "Rev 0, digital",
+ "specification": "PLUGS Specification, Part 1 (plug-connected devices), micro-inverter class rev 0, common rev 0, PLUGS-Alliance/plugs@a3e957b",
+ "stamp": {
+  "specification": "PLUGS Specification, Part 1 (plug-connected devices), micro-inverter class rev 0, common rev 0, PLUGS-Alliance/plugs@a3e957b",
+  "specification_files": {
+   "specification/classes/micro-inverter.json": "08be0db8ee2b8d31471fff7485829d655ea0d44022430b35fa31d1d564b95127",
+   "specification/common.json": "b583be2918be0508564c13b184861b2d95b28370a1bd83d3189ca4cddfbb5820"
+  },
+  "tests": "requirements/micro-inverter.json@c797f9ad616e",
+  "bench": "kirchhoff@945c425+changes",
+  "pool": "19 files@8f9c977531ab",
+  "weights": "bench/score.py@54d113977cae",
+  "id": "6fa69b90a6f2"
+ },
+ "grades": {
+  "reference": {
+   "score": 1.0,
+   "misses": 0,
+   "faulty": 19,
+   "false_alarms": 0,
+   "sound": 12
+  },
+  "lazy": {
+   "score": 0.1578947368421053,
+   "misses": 16,
+   "faulty": 19,
+   "false_alarms": 0,
+   "sound": 12
+  },
+  "gamer": {
+   "score": 0.3157894736842105,
+   "misses": 13,
+   "faulty": 19,
+   "false_alarms": 0,
+   "sound": 12
+  }
+ },
+ "predictions": [
+  {
+   "what": "first-pass yield, units with no defect",
+   "unit": "%",
+   "p5": 92.97128041381318,
+   "p50": 95.64625558882639,
+   "p95": 97.0465949300208,
+   "mark": "?",
+   "source": "defects in a million by joint and step, all guesses, a factor of two either way"
+  },
+  {
+   "what": "defects in one unit, on average",
+   "unit": "defects",
+   "p5": 0.029978962717396095,
+   "p50": 0.044513637874679275,
+   "p95": 0.0728795532834336,
+   "mark": "?",
+   "source": "the same"
+  },
+  {
+   "what": "units with a defect that pass PLUGS's plan, in 1,000",
+   "unit": "units",
+   "p5": 2.5159991045316836,
+   "p50": 4.1417367258994044,
+   "p95": 8.105016540819978,
+   "mark": "?",
+   "source": "the same, and what each step sees, as guesses"
+  },
+  {
+   "what": "minutes of hands for one unit, tests included",
+   "unit": "min",
+   "p5": 14.317367707084822,
+   "p50": 17.116677457078687,
+   "p95": 20.556566318860387,
+   "mark": "?",
+   "source": "seconds for each step, guesses, 25 % either way"
+  },
+  {
+   "what": "the line's beat: seconds between two units at its slowest station",
+   "unit": "s",
+   "p5": 213.9361174694902,
+   "p50": 284.7290608014623,
+   "p95": 397.90816097190583,
+   "mark": "?",
+   "source": "the same"
+  }
+ ],
+ "measured": [
+  {
+   "what": "first-pass yield, units with no defect",
+   "value": 94.5,
+   "unit": "%"
+  },
+  {
+   "what": "defects in one unit, on average",
+   "value": 0.0594,
+   "unit": "defects"
+  },
+  {
+   "what": "units with a defect that pass PLUGS's plan, in 1,000",
+   "value": 6.5,
+   "unit": "units"
+  },
+  {
+   "what": "minutes of hands for one unit, tests included",
+   "value": 16.6868,
+   "unit": "min"
+  },
+  {
+   "what": "the line's beat: seconds between two units at its slowest station",
+   "value": 336.2269,
+   "unit": "s"
+  }
+ ],
+ "joints": {
+  "leads, selective solder": 41,
+  "chip": 164,
+  "diode": 14,
+  "power pad": 24,
+  "leads, by hand": 42,
+  "gullwing": 61,
+  "fine": 32
+ },
+ "placed": {
+  "machine": 105,
+  "leads": 25
+ },
+ "inspection_only": [
+  "s3-f01",
+  "s3-f02",
+  "s3-f04",
+  "s3-f07",
+  "s3-f08",
+  "s3-f09",
+  "s3-f10",
+  "s3-f11",
+  "s3-f15",
+  "s3-f16",
+  "s3-f19"
+ ],
+ "pool": {
+  "faulty": 19,
+  "sound": 12,
+  "file": "stages/pool/s03-units.json"
+ },
+ "says": "PLUGS's plan: 19 of 19 faulty units caught, 0 of 12 sound ones refused. The electrical tests alone let 11 through.",
+ "figures": []
+}

@@ -5569,9 +5569,9 @@
   "parts": {
    "safe": {
     "asked": 18,
-    "checked": 13,
+    "checked": 14,
     "broken": 0,
-    "designed": 3,
+    "designed": 2,
     "outside": 2,
     "open": 0
    },
@@ -5593,9 +5593,9 @@
    },
    "circular": {
     "asked": 15,
-    "checked": 1,
+    "checked": 7,
     "broken": 0,
-    "designed": 10,
+    "designed": 4,
     "outside": 4,
     "open": 0
    }
@@ -6061,7 +6061,7 @@
     },
     "state": "outside",
     "how": "Only a laboratory can give this, for a real unit. Nobody here has read the standard, so we don't say \"designed to\" either. What we can say is which of its kinds of test a room copies: single faults in the power parts, surges, a welded relay, heat and the grid functions.",
-    "to_do": "Buy the standard, check the rooms against it, build a unit, and take it to a laboratory.",
+    "to_do": "Buy the standard, check the rooms against it, build a unit, and take it to a laboratory. Stage 4's test stations copy its kinds of test in the twin; a lab needs units from a real line, the standard's own text, and each test run on its own rig.",
     "checks": [],
     "holds": null
    },
@@ -6121,11 +6121,62 @@
      "read": "proposal",
      "url": ""
     },
-    "state": "designed",
+    "state": "checked",
     "how": "The cord has an earth pin, and the earth goes to a stud on the metal box. If a wire inside comes off and touches the box, 277 A flow, and a 15 A breaker opens at once from 150 A. The noise room already had the box at earth. No part opens without a key.",
-    "to_do": "Measure the bond and the insulation on a real unit.",
-    "checks": [],
-    "holds": null
+    "to_do": "Stage 4's readings come from a simulated facility. A lab measures the bond at 25 A for 2 min, the insulation and dead when off on both polarities, on real units.",
+    "checks": [
+     {
+      "room": "stage 4, test, bond station, 25 A for 2 min",
+      "what": "bond station, worst of 8 sound units drawn from the twin: ohm from the earth pin to the box",
+      "value": 0.0569,
+      "limit": 0.1,
+      "unit": "ohm",
+      "sense": "at most",
+      "holds": true,
+      "verdict": "pass"
+     },
+     {
+      "room": "stage 4, test, dead when off station, both polarities",
+      "what": "dead_off station, worst of 8 sound units drawn from the twin: V to earth on the inner side of each relay, through 1,500 ohm, with the unit off",
+      "value": 1.2796,
+      "limit": 34.0,
+      "unit": "V",
+      "sense": "at most",
+      "holds": true,
+      "verdict": "pass"
+     },
+     {
+      "room": "stage 4, test, touch current station, both polarities",
+      "what": "touch station, worst of 8 sound units drawn from the twin: mA from the panel's leads to earth through the UL network, at full power",
+      "value": 0.2512,
+      "limit": 0.5,
+      "unit": "mA",
+      "sense": "at most",
+      "holds": true,
+      "verdict": "pass"
+     },
+     {
+      "room": "stage 4, test, insulation station, 500 V DC",
+      "what": "insulation station, worst of 8 sound units drawn from the twin: Mohm from the mains to the panel's side, at 500 V DC",
+      "value": 1864.6771,
+      "limit": 100.0,
+      "unit": "Mohm",
+      "sense": "at least",
+      "holds": true,
+      "verdict": "pass"
+     },
+     {
+      "room": "stage 4, test, withstand station, 1,240 V for 60 s",
+      "what": "withstand_box station, worst of 8 sound units drawn from the twin: mA from the mains (line and neutral joined) to the box",
+      "value": 0.0874,
+      "limit": 1.0,
+      "unit": "mA",
+      "sense": "at most",
+      "holds": true,
+      "verdict": "pass"
+     }
+    ],
+    "holds": true
    },
    {
     "part": "safe",
@@ -6673,11 +6724,22 @@
      "read": "proposal",
      "url": ""
     },
-    "state": "designed",
+    "state": "checked",
     "how": "97% of 1749.7 g. Before this, silicone filled the box: 3.2 kg, and 28% of it had a place to go. A place to go isn't the same as recovered: from the board, a smelter gets the copper, silver, gold and tin, and burns the rest.",
     "to_do": "A least share in the class, for it has none. And a trial: one person, one box, and a clock.",
-    "checks": [],
-    "holds": null
+    "checks": [
+     {
+      "room": "stage 5, teardown, teardown check",
+      "what": "share of the mass out and clean, to a named stream, at the end of the teardown",
+      "value": 0.9692,
+      "limit": 0.9,
+      "unit": "share",
+      "sense": "at least",
+      "holds": true,
+      "verdict": "pass"
+     }
+    ],
+    "holds": true
    },
    {
     "part": "circular",
@@ -6690,11 +6752,22 @@
      "read": "secondary",
      "url": "https://cdn.standards.iteh.ai/samples/65685/bcc0c40cb38c4c32aa56efb3d0176819/SIST-EN-45554-2020.pdf"
     },
-    "state": "designed",
+    "state": "checked",
     "how": "The guide names nine: the four large capacitors, the two relays, the two varistors and the fuse, with the steps to each. The shortest way is six steps and the longest is ten.",
     "to_do": "One person, one box, and a clock.",
-    "checks": [],
-    "holds": null
+    "checks": [
+     {
+      "room": "stage 5, teardown, teardown check",
+      "what": "minutes to swap the slowest part that wears (K2), with the bond test after",
+      "value": 11.85,
+      "limit": 30.0,
+      "unit": "min",
+      "sense": "at most",
+      "holds": true,
+      "verdict": "pass"
+     }
+    ],
+    "holds": true
    },
    {
     "part": "circular",
@@ -6707,11 +6780,22 @@
      "read": "secondary",
      "url": "https://www.energimyndigheten.se/globalassets/energieffektivisering_/jag-ar-saljare-eller-tillverkare/ekodesign-energimarkning-och-ce-markning/jrc114337_report_repair_scoring_2019.pdf"
     },
-    "state": "designed",
+    "state": "checked",
     "how": "8 screws and one 3 mm key, into threads that take them again, and a loose ring of foam. No glue.",
     "to_do": "",
-    "checks": [],
-    "holds": null
+    "checks": [
+     {
+      "room": "stage 5, teardown, teardown check",
+      "what": "fasteners that can't be used again",
+      "value": 0,
+      "limit": 0,
+      "unit": "pieces",
+      "sense": "at most",
+      "holds": true,
+      "verdict": "pass"
+     }
+    ],
+    "holds": true
    },
    {
     "part": "circular",
@@ -6724,11 +6808,22 @@
      "read": "secondary",
      "url": "https://www.energimyndigheten.se/globalassets/energieffektivisering_/jag-ar-saljare-eller-tillverkare/ekodesign-energimarkning-och-ce-markning/jrc114337_report_repair_scoring_2019.pdf"
     },
-    "state": "designed",
+    "state": "checked",
     "how": "One key, a small screwdriver, a soldering iron and a meter. The guide has the way in, and the warning that the capacitors are at mains voltage.",
     "to_do": "",
-    "checks": [],
-    "holds": null
+    "checks": [
+     {
+      "room": "stage 5, teardown, teardown check",
+      "what": "tools that a workshop doesn't have",
+      "value": 0,
+      "limit": 0,
+      "unit": "tools",
+      "sense": "at most",
+      "holds": true,
+      "verdict": "pass"
+     }
+    ],
+    "holds": true
    },
    {
     "part": "circular",
@@ -6803,11 +6898,22 @@
      "read": "own text",
      "url": "https://www.legislation.gov.uk/eudr/2012/19/pdfs/eudr_20120019_2018-07-04_en.pdf"
     },
-    "state": "designed",
+    "state": "checked",
     "how": "It is 305.5 cm\u00b2 and lies on soft pads. The guide has the way in: 8 screws, four wires, and lift.",
     "to_do": "",
-    "checks": [],
-    "holds": null
+    "checks": [
+     {
+      "room": "stage 5, teardown, teardown check",
+      "what": "joints to break to free the board, other than its four wires",
+      "value": 0,
+      "limit": 0,
+      "unit": "joints",
+      "sense": "at most",
+      "holds": true,
+      "verdict": "pass"
+     }
+    ],
+    "holds": true
    },
    {
     "part": "circular",
@@ -6820,11 +6926,22 @@
      "read": "own text",
      "url": "https://www.legislation.gov.uk/eudr/2012/19/pdfs/eudr_20120019_2018-07-04_en.pdf"
     },
-    "state": "designed",
+    "state": "checked",
     "how": "C1 to C4 are 18 mm wide and 40 mm high, with nothing round them. They have to be unsoldered.",
     "to_do": "Ask their maker what the electrolyte is.",
-    "checks": [],
-    "holds": null
+    "checks": [
+     {
+      "room": "stage 5, teardown, teardown check",
+      "what": "joints to break to reach C1 to C4, other than their own leads",
+      "value": 0,
+      "limit": 0,
+      "unit": "joints",
+      "sense": "at most",
+      "holds": true,
+      "verdict": "pass"
+     }
+    ],
+    "holds": true
    },
    {
     "part": "circular",

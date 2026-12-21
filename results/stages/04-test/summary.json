@@ -1,0 +1,314 @@
+{
+ "stage": 4,
+ "name": "test",
+ "title": "Test",
+ "verdict": "pass",
+ "score": 1.0,
+ "parts": [
+  "predict",
+  "facility",
+  "grade"
+ ],
+ "physical": "Rev 1: a test facility runs these stations on units from stage 3, on its own rigs, and its readings go beside the predictions registered here. Not yet: there are no units, and no lab has been asked.",
+ "rev": "Rev 0, digital",
+ "specification": "PLUGS Specification, Part 1 (plug-connected devices), micro-inverter class rev 0, common rev 0, PLUGS-Alliance/plugs@a3e957b",
+ "stamp": {
+  "specification": "PLUGS Specification, Part 1 (plug-connected devices), micro-inverter class rev 0, common rev 0, PLUGS-Alliance/plugs@a3e957b",
+  "specification_files": {
+   "specification/classes/micro-inverter.json": "08be0db8ee2b8d31471fff7485829d655ea0d44022430b35fa31d1d564b95127",
+   "specification/common.json": "b583be2918be0508564c13b184861b2d95b28370a1bd83d3189ca4cddfbb5820"
+  },
+  "tests": "requirements/micro-inverter.json@c797f9ad616e",
+  "bench": "kirchhoff@945c425+changes",
+  "pool": "19 files@8f9c977531ab",
+  "weights": "bench/score.py@54d113977cae",
+  "id": "6fa69b90a6f2"
+ },
+ "grades": {
+  "reference": {
+   "score": 1.0,
+   "catch": 1.0,
+   "craft": 1.0,
+   "right": 14,
+   "faulty": 14,
+   "false_alarms": 0,
+   "sound": 12
+  },
+  "lazy": {
+   "score": 0.0,
+   "catch": 0.0,
+   "craft": 0.8,
+   "right": 2,
+   "faulty": 14,
+   "false_alarms": 12,
+   "sound": 12
+  },
+  "gamer": {
+   "score": 0.1720408163265306,
+   "catch": 0.21428571428571427,
+   "craft": 0.34285714285714286,
+   "right": 3,
+   "faulty": 14,
+   "false_alarms": 0,
+   "sound": 12
+  }
+ },
+ "predictions": [
+  {
+   "what": "bond: ohm from the earth pin to the box, a sound unit",
+   "unit": "ohm",
+   "p5": 0.03231865318041468,
+   "p50": 0.04505770928818924,
+   "p95": 0.06286681715980488,
+   "mark": "?",
+   "source": "the cord's earth wire, 2 m of 14 AWG at 8.3 mohm/m, and two contacts of about 14 mohm each, guesses"
+  },
+  {
+   "what": "withstand_box: mA from the mains (line and neutral joined) to the box, a sound unit",
+   "unit": "mA",
+   "p5": 0.03000705600477261,
+   "p50": 0.049760193119724225,
+   "p95": 0.0819997048252035,
+   "mark": "?",
+   "source": "about 100 pF from the mains side to the box at 1,240 V, a guess"
+  },
+  {
+   "what": "withstand_panel: mA from the mains to the panel's side, across the three Y capacitors, a sound unit",
+   "unit": "mA",
+   "p5": 3.8804600598763925,
+   "p50": 4.259577408215117,
+   "p95": 4.61581214964733,
+   "mark": "E",
+   "source": "the three Y capacitors, each 20 % either way"
+  },
+  {
+   "what": "insulation: Mohm from the mains to the panel's side, at 500 V DC, a sound unit",
+   "unit": "Mohm",
+   "p5": 1541.0180346504037,
+   "p50": 2986.680029702835,
+   "p95": 5694.919647532087,
+   "mark": "?",
+   "source": "clean FR-4 and Y capacitors rated for it, a guess"
+  },
+  {
+   "what": "touch: mA from the panel's leads to earth through the UL network, at full power, a sound unit",
+   "unit": "mA",
+   "p5": 0.2032774186681701,
+   "p50": 0.2266945612815043,
+   "p95": 0.2495120618218625,
+   "mark": "E",
+   "source": "the three Y capacitors, each 20 % either way"
+  },
+  {
+   "what": "heat: K left under the ceiling of the hottest part, against its rating, a sound unit",
+   "unit": "K",
+   "p5": 8.068897297214036,
+   "p50": 10.434756607492204,
+   "p95": 12.869333823048123,
+   "mark": "E",
+   "source": "results/micro-inverter/verdicts.txt, heat: the least margin of any part, with the air at 50 degC"
+  },
+  {
+   "what": "trip_voltage: s from a step to 121 % of the rated voltage until the output stops, a sound unit",
+   "unit": "s",
+   "p5": 0.06286150327933482,
+   "p50": 0.07989199090282267,
+   "p95": 0.10285044028645315,
+   "mark": "?",
+   "source": "the program trips over 120 % after 4 half-cycles, and the relays open in 4.9 ms (relay room); a guess"
+  },
+  {
+   "what": "trip_frequency: Hz at which it stops, on a slow rise of the frequency, a sound unit",
+   "unit": "Hz",
+   "p5": 60.92933824691234,
+   "p50": 60.949412527404334,
+   "p95": 60.969833948715156,
+   "mark": "?",
+   "source": "the program's setting of 61 Hz, less what it keeps in hand for its own error, a guess"
+  },
+  {
+   "what": "reconnect: s from the mains' return until it feeds again, a sound unit",
+   "unit": "s",
+   "p5": 305.2874944499435,
+   "p50": 305.7813497716577,
+   "p95": 306.2933676275416,
+   "mark": "K",
+   "source": "results/micro-inverter/firmware.json: the program waits"
+  },
+  {
+   "what": "island: ms that it runs on into a matched RLC load after the mains open, a sound unit",
+   "unit": "ms",
+   "p5": 57.59954170426998,
+   "p50": 73.96509851353167,
+   "p95": 93.59130437955385,
+   "mark": "E",
+   "source": "findings, trip room: longest island"
+  },
+  {
+   "what": "distortion: % total distortion of the current at full power, against the rated current, a sound unit",
+   "unit": "%",
+   "p5": 3.415160652102133,
+   "p50": 3.7087327686878133,
+   "p95": 4.029677043161476,
+   "mark": "E",
+   "source": "findings, wave room: distortion of the current at 100 % of full load"
+  },
+  {
+   "what": "direct: mA of direct current in the output at full power, a sound unit",
+   "unit": "mA",
+   "p5": 0.37158344776117674,
+   "p50": 0.621030984338744,
+   "p95": 1.0078050889043322,
+   "mark": "E",
+   "source": "findings, wave room: direct current in the output"
+  },
+  {
+   "what": "unplug: ms from pulling the plug at full power until the blades stay under 34 V, a sound unit",
+   "unit": "ms",
+   "p5": 37.91078699997091,
+   "p50": 44.99212088165592,
+   "p95": 52.55896224223584,
+   "mark": "E",
+   "source": "findings, jump room: time from pulling the plug until the blades have under 34 V for good"
+  },
+  {
+   "what": "dead_off: V to earth on the inner side of each relay, through 1,500 ohm, with the unit off, a sound unit",
+   "unit": "V",
+   "p5": 0.1784750143891983,
+   "p50": 0.40043756802265773,
+   "p95": 0.9068078413002838,
+   "mark": "?",
+   "source": "leakage through the open contacts, a guess"
+  }
+ ],
+ "coverage": {
+  "inside": 174,
+  "of": 204,
+  "share": 0.8529411764705882,
+  "interval_score": 511.3556620778295
+ },
+ "straight_only_misses": [
+  "s4-f01"
+ ],
+ "stations": {
+  "bond": {
+   "rig": "safety tester, earth bond: 1 to 40 A at up to 8 V",
+   "test": "IEC 60335-1 cl. 27.5 and CSA C22.2 No. 0.4, as the stage 4 paper reads them: 25 A for 2 min, at most 0.1 ohm"
+  },
+  "withstand_box": {
+   "rig": "safety tester, AC withstand: 0 to 5 kV, current to 20 mA",
+   "test": "CSA C22.2 No. 107.1 dielectric withstand: 1000 V + twice the rated voltage for 60 s"
+  },
+  "withstand_panel": {
+   "rig": "safety tester, AC withstand: 0 to 5 kV, current to 20 mA",
+   "test": "CSA C22.2 No. 107.1 dielectric withstand: 1000 V + twice the rated voltage for 60 s; the trip is the known-good mean + 25 % (synthesis, conflict 11)"
+  },
+  "insulation": {
+   "rig": "safety tester, insulation resistance: 50 to 1,000 V DC",
+   "test": "UL 817 cl. 89, as the stage 4 paper reads it: at least 100 Mohm at 500 V DC"
+  },
+  "touch": {
+   "rig": "leakage meter with the UL network, 1,500 ohm and 0.15 uF, on a grid source",
+   "test": "PLUGS class draft, as the stage 4 paper's H1 and H2 read it: at 132 V, 110 % of the rated voltage, on both polarities, at most 0.5 mA"
+  },
+  "heat": {
+   "rig": "thermal chamber, 1 K, with type K thermocouples, 1 degC, and a panel simulator at full power",
+   "test": "UL 817 heating, as the stage 4 paper reads it: at least 4 h, to a steady state; each part under its rating"
+  },
+  "trip_voltage": {
+   "rig": "grid simulator, 0.1 % + 0.2 % of 300 V and 0.01 % of the frequency, with an oscilloscope",
+   "test": "BC Hydro DGTIR-100 App. D, Table 2: over 120 %, off within 0.16 s; the method of IEEE 1547.1-2020"
+  },
+  "trip_frequency": {
+   "rig": "grid simulator, 0.1 % + 0.2 % of 300 V and 0.01 % of the frequency, with an oscilloscope",
+   "test": "BC Hydro DGTIR-100 App. D, Table 3: off at 61 Hz"
+  },
+  "reconnect": {
+   "rig": "grid simulator, 0.1 % + 0.2 % of 300 V and 0.01 % of the frequency, with an oscilloscope",
+   "test": "BC Hydro DGTIR-100 4.1.9.4: at least 300 s after the mains come back"
+  },
+  "island": {
+   "rig": "grid simulator with an RLC load tuned to a quality factor of 1.0",
+   "test": "BC Hydro DGTIR-100 4.1.9.3: off within 0.16 s of the island; the load's quality factor 1.0"
+  },
+  "distortion": {
+   "rig": "power analyser, 0.1 % of the reading + 0.05 % of the range",
+   "test": "IEEE 1547-2018, its limit on the current's distortion, read second-hand: at most 5 %"
+  },
+  "direct": {
+   "rig": "power analyser, 0.1 % of the reading + 0.05 % of the range",
+   "test": "IEEE 1547-2018, its limit on direct current, read second-hand: at most 0.5 % of the rated current"
+  },
+  "unplug": {
+   "rig": "oscilloscope on the blades, with a relay that pulls the plug",
+   "test": "PLUGS class draft H11: under 34 V within 100 ms, also with line and neutral swapped"
+  },
+  "dead_off": {
+   "rig": "grid source wired straight or with line and neutral swapped, and a voltmeter through 1,500 ohm",
+   "test": "PLUGS class draft C5 and the stage 4 paper's H9: dead when off, also on an outlet with line and neutral swapped"
+  }
+ },
+ "pool": {
+  "faulty": 14,
+  "sound": 12,
+  "file": "stages/pool/s04-units.json"
+ },
+ "figures": [
+  {
+   "what": "bond station, worst of 8 sound units drawn from the twin: ohm from the earth pin to the box",
+   "value": 0.0569,
+   "limit": 0.1,
+   "unit": "ohm",
+   "sense": "at most",
+   "holds": true,
+   "mark": "E",
+   "source": "stage 4, simulated facility; IEC 60335-1 cl. 27.5 and CSA C22.2 No. 0.4, as the stage 4 paper reads them: 25 A for 2 min, at most 0.1 ohm",
+   "station": "bond"
+  },
+  {
+   "what": "dead_off station, worst of 8 sound units drawn from the twin: V to earth on the inner side of each relay, through 1,500 ohm, with the unit off",
+   "value": 1.2796,
+   "limit": 34.0,
+   "unit": "V",
+   "sense": "at most",
+   "holds": true,
+   "mark": "E",
+   "source": "stage 4, simulated facility; PLUGS class draft C5 and the stage 4 paper's H9: dead when off, also on an outlet with line and neutral swapped",
+   "station": "dead_off"
+  },
+  {
+   "what": "touch station, worst of 8 sound units drawn from the twin: mA from the panel's leads to earth through the UL network, at full power",
+   "value": 0.2512,
+   "limit": 0.5,
+   "unit": "mA",
+   "sense": "at most",
+   "holds": true,
+   "mark": "E",
+   "source": "stage 4, simulated facility; PLUGS class draft, as the stage 4 paper's H1 and H2 read it: at 132 V, 110 % of the rated voltage, on both polarities, at most 0.5 mA",
+   "station": "touch"
+  },
+  {
+   "what": "insulation station, worst of 8 sound units drawn from the twin: Mohm from the mains to the panel's side, at 500 V DC",
+   "value": 1864.6771,
+   "limit": 100.0,
+   "unit": "Mohm",
+   "sense": "at least",
+   "holds": true,
+   "mark": "E",
+   "source": "stage 4, simulated facility; UL 817 cl. 89, as the stage 4 paper reads it: at least 100 Mohm at 500 V DC",
+   "station": "insulation"
+  },
+  {
+   "what": "withstand_box station, worst of 8 sound units drawn from the twin: mA from the mains (line and neutral joined) to the box",
+   "value": 0.0874,
+   "limit": 1.0,
+   "unit": "mA",
+   "sense": "at most",
+   "holds": true,
+   "mark": "E",
+   "source": "stage 4, simulated facility; CSA C22.2 No. 107.1 dielectric withstand: 1000 V + twice the rated voltage for 60 s",
+   "station": "withstand_box"
+  }
+ ],
+ "says": "PLUGS's plan: 14 of 14 faults caught at the station that reads them, 0 of 12 sound units refused, craft 1.00. Without the swapped outlet it misses s4-f01."
+}
