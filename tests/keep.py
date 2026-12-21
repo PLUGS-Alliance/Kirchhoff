@@ -13,6 +13,9 @@ import json, pathlib, shutil, sys
 KEEP = json.loads((pathlib.Path(__file__).resolve().parent / 'run.json').read_text())['keep']
 TWIN = tuple(KEEP['twin'])
 FILES = tuple(KEEP['files'])
+# A path of this machine starts in one of these top folders; the first is refused in the results.
+MACHINE = tuple(f'/{top}/' for top in KEEP['paths']['machine'])
+REFUSED = f"/{KEEP['paths']['refused']}/"
 
 
 def main():
@@ -27,9 +30,9 @@ def main():
     found += json.loads((stations / "stations.json").read_text())["stations"] if (stations / 'stations.json').exists() else []
     told = json.dumps({'device': 'the run that verdicts.txt is of', 'stations': found}, indent=1)
     for what in (text, told):
-        if '/home/' in what or '/tmp/' in what:
+        if any(mark in what for mark in MACHINE):
             text, told = (w.replace(str(carried), '.').replace(str(stations), '.') for w in (text, told))
-    if '/home/' in text + told:
+    if REFUSED in text + told:
         raise SystemExit('a path of this machine is in the results')
     (results / 'verdicts.txt').write_text(text)
     (results / 'findings.json').write_text(told + '\n')
