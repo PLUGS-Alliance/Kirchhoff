@@ -38,10 +38,16 @@
   "heating": {
     "kind": "none"
   },
+  "cooling": {
+    "kind": "none"
+  },
   "thermostat": {
     "heat_setpoint": ["70 degF", "K", "gld-house:1791"],
+    "cool_setpoint": ["75 degF", "K", "gld-house:1792"],
     "deadband": ["2 degR", "K", "gld-house:1797"],
-    "cycle_time": ["120 s", "K", "gld-house:1798"]
+    "cycle_time": ["120 s", "K", "gld-house:1798"],
+    "last_mode_timer": ["6 h", "K", "gld-house:1846"],
+    "warn_high": ["95 degF", "K", "gld-house:192, the temperature the house watches for as too hot when it has no cooling"]
   },
   "appliances": []
 }

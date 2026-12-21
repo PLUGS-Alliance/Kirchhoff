@@ -26,6 +26,10 @@ pub struct Limits {
     pub same: f64,
     /// The sun's heat through the windows at each record, as a part of GridLAB-D's peak over the run.
     pub solar: f64,
+    /// The heat the cooling took from the air, and the energy the heating, cooling and fan drew, over the run, each as
+    /// a part of GridLAB-D's.
+    pub cool: f64,
+    pub hvac: f64,
 }
 
 /// How a planted fault changes its target.
@@ -42,9 +46,8 @@ pub struct Fault {
     pub says: String,
     pub target: String,
     pub change: Change,
-    /// Planted only in a case whose thermostat acts, or only in one the sun reaches.
-    pub controlled_only: bool,
-    pub sun_only: bool,
+    /// Planted only in a case that has this: `controlled`, a thermostat that acts; `sun`; `heat_pump`; `cooling`; `fan`.
+    pub when: Option<String>,
 }
 
 /// How GridLAB-D lays a TMY3 typical year on its clock, from the station's `settings.tmy3_reading`.
@@ -172,7 +175,7 @@ fn typical_year(
     from: &str,
     length: i64,
     reading: Option<&Reading>,
-) -> Result<(Vec<(i64, f64)>, Option<Sun>, (i64, i64, i64)), String> {
+) -> Result<(Vec<(i64, f64)>, Vec<(i64, f64)>, Option<Sun>, (i64, i64, i64)), String> {
     let file = need(text(w, "file")?, "the weather's file")?;
     let mark = need(text(w, "mark")?, "the weather's mark")?;
     if mark != "K" && mark != "E" && mark != "?" {
@@ -195,6 +198,7 @@ fn typical_year(
         None => 0,
     };
     let mut out = Vec::new();
+    let mut wet = Vec::new();
     let mut skies = Vec::new();
     let mut k = 0i64;
     while k * 3600 <= length {
@@ -206,6 +210,8 @@ fn typical_year(
             None => h.dry_bulb,
         }));
         if let Some(r) = reading {
+            // GridLAB-D reads the humidity as whole per cent (climate.cpp, read_data), as EPW gives it.
+            wet.push((k * 3600, h.humidity / 100.0));
             skies.push(Sky {
                 from: k * 3600,
                 direct: h.direct_normal,
@@ -234,7 +240,7 @@ fn typical_year(
             })
         }
     };
-    Ok((out, sun, (y, m, d)))
+    Ok((out, wet, sun, (y, m, d)))
 }
 
 /// A weather file of `conditions/weather/`: hourly outdoor temperatures from midnight of its first day, or an EPW
@@ -245,7 +251,7 @@ fn weather(
     from: Option<String>,
     length: i64,
     reading: Option<&Reading>,
-) -> Result<(Vec<(i64, f64)>, Option<Sun>, (i64, i64, i64)), String> {
+) -> Result<(Vec<(i64, f64)>, Vec<(i64, f64)>, Option<Sun>, (i64, i64, i64)), String> {
     let w = load(root, path)?;
     match text(&w, "kind")? {
         Some(k) if k == "weather" => {}
@@ -303,7 +309,7 @@ fn weather(
         }
         _ => return Err(format!("{} has no outdoor temperatures", path)),
     }
-    Ok((out, None, (ymd[0], ymd[1], ymd[2])))
+    Ok((out, Vec::new(), None, (ymd[0], ymd[1], ymd[2])))
 }
 
 fn limits(s: &Json) -> Result<Limits, String> {
@@ -317,6 +323,8 @@ fn limits(s: &Json) -> Result<Limits, String> {
         heat: need(quantity(l, "heat", "")?, "limits.heat")?,
         same: need(quantity(l, "same_answer", "K")?, "limits.same_answer")?,
         solar: need(quantity(l, "solar", "")?, "limits.solar")?,
+        cool: need(quantity(l, "cool", "")?, "limits.cool")?,
+        hvac: need(quantity(l, "hvac_energy", "")?, "limits.hvac_energy")?,
     })
 }
 
@@ -341,13 +349,10 @@ fn faults(s: &Json) -> Result<Vec<Fault>, String> {
                     says: need(text(item, "says")?, "a fault's says")?,
                     target: need(text(item, "target")?, "a fault's target")?,
                     change,
-                    controlled_only: text(item, "when")?.as_deref() == Some("controlled"),
-                    sun_only: match text(item, "when")?.as_deref() {
-                        None | Some("controlled") => false,
-                        Some("sun") => true,
-                        Some(other) => {
-                            return Err(format!("the fault {} is planted when {}, and only controlled and sun are known", id, other))
-                        }
+                    when: match text(item, "when")? {
+                        None => None,
+                        Some(w) if ["controlled", "sun", "heat_pump", "cooling", "fan"].contains(&w.as_str()) => Some(w),
+                        Some(other) => return Err(format!("the fault {} is planted when {}, which isn't known", id, other)),
                     },
                     id,
                 });
@@ -397,6 +402,13 @@ pub fn read(station: &str, id: &str) -> Result<Found, String> {
     if let Some(k) = differs(&root, &house_path, &reference, &keys)? {
         return Err(format!("{} changes {}, which GridLAB-D fixes, so it can't be checked against GridLAB-D", house_path, k));
     }
+    // GridLAB-D runs a heat pump and an air conditioner by its own curves only.
+    if let Some(mine) = &h.curves {
+        match text(fixed, "curves")? {
+            Some(theirs) if theirs == *mine => {}
+            _ => return Err(format!("{} runs by {}, and GridLAB-D runs only by its own curves", house_path, mine)),
+        }
+    }
 
     let floating = match c.get("free_floating") {
         Some(Json::Bool(b)) => *b,
@@ -412,15 +424,26 @@ pub fn read(station: &str, id: &str) -> Result<Found, String> {
         Some(_) => return Err(String::from("sun is not true or false")),
     };
     let reading = if sunny { Some(tmy3_reading(settings)?) } else { None };
-    let (outdoor, sun, date) = weather(&root, &weather_path, text(c, "from")?, length, reading.as_ref())?;
+    let (outdoor, humidity, sun, date) = weather(&root, &weather_path, text(c, "from")?, length, reading.as_ref())?;
+    let cooling_above_heating = need(quantity(settings, "cooling_above_heating", "K")?, "settings.cooling_above_heating")?;
     let mut thermostat = h.thermostat;
     thermostat.full = !floating;
+    if h.cooling.is_none() {
+        // With nothing to cool, GridLAB-D's cooling setpoint is put out of the heating's way (settings.cooling_above_heating).
+        thermostat.cool_setpoint = thermostat.heat_setpoint + cooling_above_heating;
+    }
+    if h.cooling.is_some() && reading.is_none() {
+        return Err(String::from("a house that cools needs the humidity, which only a typical year read for the sun gives"));
+    }
     let case = Case {
         house: etp(&h.properties)?,
-        heating: if floating { Heating::None } else { h.heating },
+        heating: if floating { Heating::None } else { h.heating.clone() },
+        cooling: if floating { None } else { h.cooling.clone() },
+        fan: if floating { 0.0 } else { h.fan },
         thermostat,
         devices: h.devices.clone(),
         weather: outdoor,
+        humidity,
         sun,
         air: need(temperature(c, "start_air")?, "the case's start_air")?,
         mass: need(temperature(c, "start_mass")?, "the case's start_mass")?,
@@ -458,7 +481,7 @@ pub fn read(station: &str, id: &str) -> Result<Found, String> {
         limits: limits(&s)?,
         faults: faults(&s)?,
         files,
-        cooling_above_heating: need(quantity(settings, "cooling_above_heating", "K")?, "settings.cooling_above_heating")?,
+        cooling_above_heating,
         clock_zone: need(text(settings, "clock_zone")?, "settings.clock_zone")?,
         tmy3,
         root: root.clone(),

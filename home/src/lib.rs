@@ -18,5 +18,6 @@
 pub mod etp;
 pub mod gld;
 pub mod house;
+pub mod hvac;
 pub mod run;
 pub mod sun;

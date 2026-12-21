@@ -23,10 +23,11 @@ pub fn write(found: &Found, out: &str) -> Result<(), String> {
     for (t, celsius) in c.weather.iter() {
         weather.push_str(&format!("{},{}\n", stamp(found, *t), f(gld::fahrenheit(*celsius))));
     }
-    let (kind, watts) = match c.heating {
-        Heating::None => ("NONE", 0.0),
-        Heating::Gas(w) => ("GAS", w),
-        Heating::Resistance(w) => ("RESISTANCE", w),
+    let (kind, watts, heating_cop) = match &c.heating {
+        Heating::None => ("NONE", 0.0, None),
+        Heating::Gas(w) => ("GAS", *w, None),
+        Heating::Resistance(w) => ("RESISTANCE", *w, None),
+        Heating::HeatPump(p) => ("HEAT_PUMP", p.capacity, Some(p.cop)),
     };
     let mut g = String::new();
     g.push_str(&format!("// {} -- written by homecheck from the case file. Don't edit it.\n", found.name));
@@ -83,15 +84,37 @@ pub fn write(found: &Found, out: &str) -> Result<(), String> {
     line("window_shading", f(p.glazing_shgc));
     line("include_solar_quadrant", String::from(if found.tmy3.is_some() { "N|E|S|W" } else { "NONE" }));
     line("heating_system_type", String::from(kind));
-    line("cooling_system_type", String::from("NONE"));
-    line("auxiliary_system_type", String::from("NONE"));
-    line("fan_type", String::from("NONE"));
     if watts > 0.0 {
         line("design_heating_capacity", f(gld::btu_per_hour(watts)));
     }
+    if let Some(cop) = heating_cop {
+        line("heating_COP", f(cop));
+    }
+    match &c.cooling {
+        None => line("cooling_system_type", String::from("NONE")),
+        Some(cooler) => {
+            line("cooling_system_type", String::from("ELECTRIC"));
+            line("design_cooling_capacity", f(gld::btu_per_hour(cooler.pump.capacity)));
+            line("cooling_COP", f(cooler.pump.cop));
+            match cooler.latent {
+                Some(l) => {
+                    line("use_latent_heat", String::from("TRUE"));
+                    line("latent_load_fraction", f(l.share));
+                }
+                None => line("use_latent_heat", String::from("FALSE")),
+            }
+        }
+    }
+    line("auxiliary_system_type", String::from("NONE"));
+    if c.fan > 0.0 {
+        line("fan_type", String::from("ONE_SPEED"));
+        line("fan_design_power", f(c.fan));
+    } else {
+        line("fan_type", String::from("NONE"));
+    }
     line("thermostat_control", String::from(if c.thermostat.full { "FULL" } else { "NONE" }));
     line("heating_setpoint", f(gld::fahrenheit(c.thermostat.heat_setpoint)));
-    line("cooling_setpoint", f(gld::fahrenheit(c.thermostat.heat_setpoint + found.cooling_above_heating)));
+    line("cooling_setpoint", f(gld::fahrenheit(c.thermostat.cool_setpoint)));
     line("thermostat_deadband", f(c.thermostat.deadband / gld::DEGREE_F));
     line("thermostat_cycle_time", format!("{}", c.thermostat.cycle_time));
     line("air_temperature", f(gld::fahrenheit(c.air)));
@@ -110,6 +133,7 @@ pub fn write(found: &Found, out: &str) -> Result<(), String> {
         c.every
     ));
     g.push_str("object recorder {\n  parent house;\n  property system_mode;\n  interval -1;\n  file modes.csv;\n}\n");
+    g.push_str("object recorder {\n  parent house;\n  property heat_cool_gain,hvac_load;\n  interval -1;\n  file gains.csv;\n}\n");
     let _ = std::fs::create_dir_all(out);
     let mut files = vec![("house.glm", &g)];
     if found.tmy3.is_some() {
