@@ -459,7 +459,7 @@
     "url": ""
    },
    "state": "designed",
-   "how": "SHA-256 {release.sha256:12}…, {release.bytes} bytes, by {release.compiler}. `firmware/release.py` builds it twice and compares it with the record. The label has the first 16 digits. A locked chip can't be read, so a unit in the hand shows its hash only by its label.",
+   "how": "SHA-256 {release.sha256:12}…, {release.bytes} bytes, by {release.compiler}. `//firmware_build:release` builds it twice and compares it with the record. The label has the first 16 digits. A locked chip can't be read, so a unit in the hand shows its hash only by its label.",
    "to_do": ""
   },
   {
