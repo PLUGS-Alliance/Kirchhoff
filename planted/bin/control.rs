@@ -126,7 +126,16 @@ fn main() {
     if arguments.len() < 2 {
         stop("IndexError: list index out of range");
     }
-    let out = or_stop(real(&arguments[1]));
+    // Under `bazel run`, a relative OUT is from the folder it was called from, as it is to the Python.
+    let given = if arguments[1].starts_with('/') {
+        arguments[1].clone()
+    } else {
+        match std::env::var("BUILD_WORKING_DIRECTORY") {
+            Ok(folder) if !folder.is_empty() => join(&folder, &arguments[1]),
+            _ => arguments[1].clone(),
+        }
+    };
+    let out = or_stop(real(&given));
     let only: Vec<String> = if arguments.len() > 2 { arguments[2..].to_vec() } else { vec![String::new()] };
     let root = match spec_pinned::root() {
         Ok(root) => root,
