@@ -1,0 +1,168 @@
+"""What the five stages in place share: inputs with a mark and a source, draws over them, and the sorting of a pool.
+
+Stages 6 to 10 put the device where it lives, from the house to the country. Each stage predicts a quantity with its
+5th, 50th and 95th percentiles from draws over its uncertain inputs. Every input is a row here, with a mark (K known
+from a source that was read, E worked out from one or read second-hand, ? a guess) and its source. A stage's summary
+counts its inputs by mark.
+
+A range `lo .. mid .. hi` is read as the 10th, 50th and 90th percentiles, as PLUGS's Reckon models read their ranges
+(plugs-models engine/docs/text.md: "p10 .. p50 .. p90"). It is drawn from two halves of a normal joined at `mid`, each
+half as wide as its side needs, and cut at the input's bounds. A range that spans a factor of ten or more is drawn so in
+its logarithm. The shape is this file's choice: Reckon's own shape may differ in the tails.
+
+This file has no stage of its own: `stages/run.py` runs only files named `sNN_*.py`.
+"""
+import json, math, pathlib
+from collections import Counter
+
+import numpy as np
+
+import common
+
+MARKS = ('K', 'E', '?')
+POOL = common.ROOT / 'stages' / 'pool'
+
+
+class Inputs:
+    """Every input figure of one stage."""
+
+    def __init__(self):
+        self.rows = {}
+
+    def range(self, name, lo, mid, hi, unit, mark, source, low=0.0, high=None, log=None):
+        """`lo`, `mid` and `hi` are the 10th, 50th and 90th percentiles. Draws are cut at `low` and `high`."""
+        if mark not in MARKS:
+            raise SystemExit(f'input {name}: the mark {mark!r} is not K, E or ?')
+        if not lo <= mid <= hi:
+            raise SystemExit(f'input {name}: {lo} .. {mid} .. {hi} is not in order')
+        if log is None:
+            log = lo > 0 and hi / lo >= 10
+        self.rows[name] = {'lo': lo, 'mid': mid, 'hi': hi, 'unit': unit, 'mark': mark, 'source': source,
+                           'low': low, 'high': high, 'drawn': 'split normal in the logarithm' if log else 'split normal'}
+
+    def fixed(self, name, value, unit, mark, source):
+        if mark not in MARKS:
+            raise SystemExit(f'input {name}: the mark {mark!r} is not K, E or ?')
+        self.rows[name] = {'value': value, 'unit': unit, 'mark': mark, 'source': source}
+
+    def __getitem__(self, name):
+        row = self.rows[name]
+        return row['value'] if 'value' in row else row['mid']
+
+    def lo(self, name):
+        row = self.rows[name]
+        return row.get('lo', row.get('value'))
+
+    def hi(self, name):
+        row = self.rows[name]
+        return row.get('hi', row.get('value'))
+
+    def draw(self, name, rng, n):
+        row = self.rows[name]
+        if 'value' in row:
+            return np.full(n, float(row['value']))
+        if row['lo'] == row['hi']:
+            return np.full(n, float(row['mid']))
+        return split(rng, row['lo'], row['mid'], row['hi'], n, row['low'], row['high'],
+                     log=row['drawn'].endswith('logarithm'))
+
+    def mark(self, name):
+        return self.rows[name]['mark']
+
+    def source(self, name):
+        return self.rows[name]['source']
+
+    def marks(self):
+        counted = Counter(row['mark'] for row in self.rows.values())
+        return {m: counted.get(m, 0) for m in MARKS}
+
+    def log(self, log):
+        for name, row in self.rows.items():
+            log.write('input', name, **row)
+
+    def line(self):
+        m = self.marks()
+        return f"{sum(m.values())} inputs: {m['K']} K, {m['E']} E, {m['?']} ?"
+
+
+Z90 = 1.2815515655446004   # the 90th percentile of a standard normal
+
+
+def split(rng, lo, mid, hi, n, low=0.0, high=None, log=False):
+    """Draws whose 10th, 50th and 90th percentiles are lo, mid and hi: two half normals joined at mid, cut at the bounds."""
+    if log:
+        x = split(rng, math.log(lo), math.log(mid), math.log(hi), n, low=None, high=None)
+        x = np.exp(x)
+    else:
+        z = rng.standard_normal(n)
+        x = mid + np.where(z < 0, (mid - lo), (hi - mid)) * z / Z90
+    if low is not None:
+        x = np.maximum(x, low)
+    if high is not None:
+        x = np.minimum(x, high)
+    return x
+
+
+def numpy_rng(ctx, salt):
+    """A numpy generator seeded from the run's seed and a salt, so each part draws the same numbers each run."""
+    return np.random.default_rng(ctx.rng(salt).getrandbits(63))
+
+
+def draws(ctx, full=2000, quick=300):
+    return quick if ctx.quick else full
+
+
+def p(samples, q):
+    return float(np.percentile(np.asarray(samples, dtype=float), q))
+
+
+def triple(samples):
+    s = np.asarray(samples, dtype=float)
+    return {'p5': p(s, 5), 'p50': p(s, 50), 'p95': p(s, 95)}
+
+
+def predict(log, preds, what, samples, unit, mark, source, case=None, **more):
+    """Write one prediction and keep it for the register. `samples` is an array of draws."""
+    s = [float(x) for x in np.asarray(samples, dtype=float).ravel()]
+    row = log.predict(what, s, unit, mark=mark, source=source, case=case)
+    preds.append({'what': what, 'case': case, 'unit': unit, 'mark': mark, 'source': source,
+                  'p5': row['p5'], 'p50': row['p50'], 'p95': row['p95'], 'draws': row['draws'], **more})
+    return row
+
+
+def judge(log, what, value, limit, unit, better, source, mark, check, case=None, station=None, **more):
+    """A twin figure against a limit from whoever is harmed. It is written as a verdict and never as measured."""
+    passed = value <= limit if better == 'lower' else value >= limit
+    return log.write('verdict', what, case=case, passed=bool(passed), value=value, limit=limit, unit=unit,
+                     better=better, limit_source=source, limit_mark=mark, check=check, station=station, **more)
+
+
+def load_pool(stage):
+    path = POOL / f"{stage['n']:02d}-{stage['name']}.json"
+    if not path.exists():
+        raise SystemExit(f'no pool at {path}')
+    pool = json.loads(path.read_text())
+    cases = pool['cases']
+    if not any(c['faulty'] for c in cases) or all(c['faulty'] for c in cases):
+        raise SystemExit(f'{path.name}: a pool needs faulty cases and sound cases both')
+    return pool, path
+
+
+def sort_pool(log, results, about):
+    """Score how well a stage's checks sort its pool. `results` holds one dict a case: case, faulty, refused, why."""
+    faulty = [r for r in results if r['faulty']]
+    sound = [r for r in results if not r['faulty']]
+    misses = [r['case'] for r in faulty if not r['refused']]
+    alarms = [r['case'] for r in sound if r['refused']]
+    for r in results:
+        right = r['refused'] == r['faulty']
+        log.write('verdict', f"pool case {r['case']}", case=r['case'], passed=right, faulty=r['faulty'],
+                  refused=r['refused'], why=r['why'], check=r.get('check', ''))
+    value = common.detection(len(misses), len(faulty), len(alarms), len(sound))
+    log.score('pool', value, how='1, less the share of faulty cases passed, less the share of sound cases refused',
+              misses=misses, faulty=len(faulty), false_alarms=alarms, sound=len(sound), about=about)
+    return {'score': value, 'faulty': len(faulty), 'missed': misses, 'sound': len(sound), 'refused_sound': alarms}
+
+
+def interp_table(hours, table_hours, table_values):
+    return np.interp(hours, table_hours, table_values, left=0.0, right=0.0)
