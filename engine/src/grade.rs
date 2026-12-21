@@ -100,8 +100,16 @@ where
     let begun = world.seconds();
     world.tell(&format!("graded against {}, profile {} ({})", spec.line(), profile, spec.checked()));
     let kind = kind(config, &design);
+    // The keys of bench/score.py's own file: what the hand-in's score holds, before the grade adds its kind.
+    let mut score_keys = Vec::new();
     let mut result = if kind == "hand-in" {
         let mut got = hand_in(world, spec, builder, config, ask, &design, &profile)?;
+        // As bench/score.py: the specification and the stamp come last, and are filled in when the stamp is sealed.
+        set(&mut got, "specification", Json::Null);
+        set(&mut got, "stamp", Json::Null);
+        for (key, _) in &got {
+            score_keys.push(key.clone());
+        }
         set(&mut got, "kind", text("hand-in"));
         got
     } else {
@@ -110,11 +118,16 @@ where
     set(&mut result, "seconds", float(round(world.seconds() - begun, 1)));
     let sealed = stamp::make(world, spec, config, &profile, kind)?;
     stamp::stamped(&mut result, spec, &profile, &sealed);
-    let whole = Json::Object(result);
     if kind == "hand-in" {
-        // bench/score.py's own file, which keeps what grade.json keeps but the kind and the profile.
-        write_json(world, &format!("{}/score.json", ask.out), &whole, 1, true, true)?;
+        let mut kept = Vec::new();
+        for (key, value) in &result {
+            if score_keys.contains(key) {
+                kept.push((key.clone(), value.clone()));
+            }
+        }
+        write_json(world, &format!("{}/score.json", ask.out), &Json::Object(kept), 1, true, true)?;
     }
+    let whole = Json::Object(result);
     write_json(world, &format!("{}/grade.json", ask.out), &whole, 1, false, true)?;
     Ok(whole)
 }

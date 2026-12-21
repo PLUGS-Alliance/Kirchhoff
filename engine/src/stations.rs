@@ -147,8 +147,73 @@ pub fn gates_of<S: Store, P: Specification>(
     let limits = AtProfile { spec, profile: String::from(profile) };
     let whole = gates::complete::completeness(&circuit, &limits, &table).map_err(Refused)?;
     let ratings = gates::complete::ratings(&circuit, &limits).map_err(Refused)?;
-    let written = gates::output::completeness(&whole, &ratings);
+    let mut written = gates::output::completeness(&whole, &ratings);
+    let as_written = weights_as_written(&functions)?;
+    if let Json::Object(fields) = &mut written {
+        for (key, rows) in fields.iter_mut() {
+            if key.as_str() == "functions" || key.as_str() == "missing" {
+                rewrite_weights(rows, &as_written)?;
+            }
+        }
+    }
     Ok(Gates { share: whole.share, fails: whole.fails(), whole: written, ratings })
+}
+
+/// Each weight of the function table as the file writes it. Python keeps a weight of 3 as 3, where gates/ holds it
+/// as a number and writes 3.0; the engine writes it back as the file has it.
+fn weights_as_written(functions: &Json) -> Result<Vec<(f64, Json)>, Refused> {
+    let mut out: Vec<(f64, Json)> = Vec::new();
+    if let Some(Json::Object(rows)) = functions.get("functions") {
+        for (_, row) in rows {
+            let Some(written) = row.get("weight") else {
+                continue;
+            };
+            let Some(value) = number(written) else {
+                continue;
+            };
+            let mut known = false;
+            for (seen, how) in &out {
+                if *seen == value {
+                    known = true;
+                    let (mut one, mut other) = (String::new(), String::new());
+                    how.write(&mut one);
+                    written.write(&mut other);
+                    if one != other {
+                        return refused(format!("the function table writes the weight {} two ways", pyjson::general(value)));
+                    }
+                }
+            }
+            if !known {
+                out.push((value, written.clone()));
+            }
+        }
+    }
+    Ok(out)
+}
+
+fn rewrite_weights(rows: &mut Json, as_written: &[(f64, Json)]) -> Result<(), Refused> {
+    let Json::List(rows) = rows else {
+        return Ok(());
+    };
+    for row in rows.iter_mut() {
+        let Json::Object(fields) = row else {
+            continue;
+        };
+        for (key, value) in fields.iter_mut() {
+            if key.as_str() != "weight" {
+                continue;
+            }
+            let Some(x) = number(value) else {
+                continue;
+            };
+            for (seen, how) in as_written {
+                if *seen == x {
+                    *value = how.clone();
+                }
+            }
+        }
+    }
+    Ok(())
 }
 
 /// The ratings room, as `bench/score.py`'s `judge` writes it: each steady current and voltage beside its sheet's

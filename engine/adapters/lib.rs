@@ -18,6 +18,9 @@ pub struct Disk {
     pub echo: bool,
     /// Every line that the engine told.
     pub said: String,
+    /// Files that only the Specification port reads: the limits. Any later read of one is refused, so the core
+    /// takes a limit only through the port.
+    port_only: Vec<String>,
 }
 
 fn join(folder: &str, name: &str) -> String {
@@ -41,7 +44,7 @@ fn parent(path: &str) -> String {
 
 impl Disk {
     pub fn new(root: &str, echo: bool) -> Disk {
-        Disk { root: String::from(root), ledger: Vec::new(), begun: Instant::now(), echo, said: String::new() }
+        Disk { root: String::from(root), ledger: Vec::new(), begun: Instant::now(), echo, said: String::new(), port_only: Vec::new() }
     }
 
     /// Where a path is: under the root unless it is absolute.
@@ -80,6 +83,17 @@ impl Disk {
         out
     }
 
+    /// Refuses a file that only the Specification port reads.
+    fn not_the_ports(&self, path: &str) -> Result<(), Refused> {
+        let asked = self.name(path);
+        for kept in &self.port_only {
+            if kept.as_str() == asked.as_str() {
+                return refused(format!("{} is read only through the Specification port", asked));
+            }
+        }
+        Ok(())
+    }
+
     fn walk(&self, folder: &str, ending: &str, out: &mut Vec<String>) {
         for (name, is_dir) in self.files_in(folder) {
             let path = join(folder, &name);
@@ -94,6 +108,7 @@ impl Disk {
 
 impl Store for Disk {
     fn input(&mut self, path: &str) -> Result<Vec<u8>, Refused> {
+        self.not_the_ports(path)?;
         let bytes = match std::fs::read(self.place(path).as_str()) {
             Ok(bytes) => bytes,
             Err(_) => return refused(format!("{} can't be read", path)),
@@ -116,6 +131,7 @@ impl Store for Disk {
     }
 
     fn hashed(&mut self, path: &str) -> Result<Vec<u8>, Refused> {
+        self.not_the_ports(path)?;
         match std::fs::read(self.place(path).as_str()) {
             Ok(bytes) => Ok(bytes),
             Err(_) => refused(format!("{} can't be read", path)),
@@ -123,6 +139,9 @@ impl Store for Disk {
     }
 
     fn output(&mut self, path: &str) -> Option<Vec<u8>> {
+        if self.not_the_ports(path).is_err() {
+            return None;
+        }
         std::fs::read(self.place(path).as_str()).ok()
     }
 
@@ -238,6 +257,7 @@ pub fn specification(disk: &mut Disk, strict: bool) -> Result<Pinned, Refused> {
     let limits_bytes = disk.input(&limits)?;
     let pinned = Pinned { spec, pin };
     same_limits(&pinned, &sha256::hex(&limits_bytes))?;
+    disk.port_only.push(limits);
     Ok(pinned)
 }
 
