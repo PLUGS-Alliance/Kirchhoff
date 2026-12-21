@@ -8,7 +8,7 @@
 use engine::grade::{config, grade, listing, Ask};
 use engine::ports::Refused;
 use engine::pyjson;
-use adapters::{root, solver, specification, whole_path, Disk};
+use adapters::{root, solver, specification, specification_for, whole_path, Disk};
 use json::Json;
 
 struct Said {
@@ -93,7 +93,10 @@ fn run(said: Said) -> Result<(), Refused> {
     let root = root()?;
     let mut disk = Disk::new(&root, true);
     let config = config(&mut disk)?;
-    let spec = specification(&mut disk, said.strict)?;
+    let spec = match &said.design {
+        Some(design) => specification_for(&mut disk, design, said.strict)?,
+        None => specification(&mut disk, said.strict)?,
+    };
     if said.list {
         for line in listing(&mut disk, &spec, &config)? {
             println!("{}", line);

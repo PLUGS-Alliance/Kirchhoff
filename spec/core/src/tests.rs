@@ -121,6 +121,22 @@ fn compose_adds_the_rules_and_each_carried_profiles_rules() {
 }
 
 #[test]
+fn a_design_of_another_class_is_refused() {
+    let spec = toy();
+    let same = json::parse(r#"{"name": "d", "class": "toy"}"#).unwrap();
+    assert!(spec.compose(&same, None).unwrap().get("rules").is_some());
+    let other = json::parse(r#"{"name": "d", "class": "smart-plug"}"#).unwrap();
+    assert!(refusal(spec.compose(&other, None)) == "the design is of the smart-plug class, and this is the specification of the toy class");
+}
+
+#[test]
+fn limits_of_another_class_are_refused() {
+    let pin = json::parse(&pin_text("aa", "bb")).unwrap();
+    let limits = json::parse(r#"{"class": "smart-plug", "of": {"file": "specification/classes/toy.json", "sha256": "aa"}}"#).unwrap();
+    assert!(refusal(limits_agree(&pin, &limits, "l.json")) == "l.json is of the smart-plug class, and the pin names the toy class");
+}
+
+#[test]
 fn a_file_with_another_sha256_is_refused() {
     let class_sha = sha256::hex(CLASS.as_bytes());
     let pin = json::parse(&pin_text(&class_sha, &sha256::hex(COMMON.as_bytes()))).unwrap();

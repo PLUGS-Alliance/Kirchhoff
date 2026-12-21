@@ -24,7 +24,7 @@
   "stages_summary": "summary.json",
   "stages_all": "results/stages/stages.json",
   "loop": "review/findings.json",
-  "requirements": "requirements/micro-inverter.json",
+  "requirements": "requirements/{class}.json",
   "devices": "devices",
   "kept": ["firmware", "release", "materials"],
   "box": "papers/box.json",

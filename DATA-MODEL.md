@@ -230,6 +230,18 @@ No proved function took a name. `gates/src/gate.rt` (`decide`) and `gates/specs/
 - **The trip adapter's words in `engine/engine.json`** (`terminal_type` `mains-terminal`, `terminal_pins` `L` and `N`, `main_fuse_type` `chip-fuse`, `relay_pins` `C1` and `C2`), which the engine's trip station reads to rewrite a hand-in for the twin: a copy, in data, of `bench/kinds.json`'s facts. Left because `engine/engine.json` is outside this pass.
 - **The engine calls the gates**, so `engine/src/stations.rs` changed where it does (`gates_of`, the trip station, `roles_of`): `Circuit::new` and `told_to_the_twin` take the roles. Nothing else in the engine changed.
 
+## Choosing the class
+
+Added on 21 December 2026, on the branch `class-profiles-audit`. Before it, the class came from one file, and a design of any other class was graded against the micro-inverter's limits with no refusal.
+
+- **A design names its class** under `class`. A design that names none is of the class that `requirements/specification.json` pins, as before. `devices/micro-inverter.json` names none yet, so its hash and every kept stamp stay as they were.
+- **Each class has its own pin.** `requirements/specification.json` is the default. Another class's pin is `requirements/specifications/CLASS.json`, with its limits in `requirements/limits/CLASS.json` and its test rows in `requirements/CLASS.json`.
+- **A mismatch is refused**: a design and a specification of two classes, a limits file and a pin of two classes, and `bench/classspec.json` (which now says whose merits it explains) with another class's merits.
+- **`engine/engine.json` lists a whole device's stations by class** under `stations.device.classes`. A class with no row there gets `run`, the inverter's list.
+- **Who asks.** `spec`, `bench/spec.py`, `grade` and the board viewer read the design's class. The other callers of `spec_pinned::load` still pass no class, so they refuse a design of another class instead of grading it.
+
+`python3 tests/second-class/run.py` loads PLUGS's smart-plug draft, with stand-in limits and a six-part test board, and says which steps work. What still stops a second class is in PLUGS's `research/2026-12-21-hard-coding-audit.md`.
+
 ## Not done yet
 
 1. The `model/` crate, after both sessions agree on the shapes above.

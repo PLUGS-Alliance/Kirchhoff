@@ -250,9 +250,22 @@ impl Tell for Disk {
 /// The specification, from PLUGS's files at the pinned commit and the limits file, with the pin and the limits file
 /// read through the Store as well, so the stamp names them by hash.
 pub fn specification(disk: &mut Disk, strict: bool) -> Result<Pinned, Refused> {
-    let spec = spec_pinned::load(&disk.root, None, strict)?;
-    let pin_bytes = disk.input(spec_pinned::PIN)?;
-    let pin = spec_core::read_json(&pin_bytes, spec_pinned::PIN)?;
+    specification_of(disk, None, strict)
+}
+
+/// The specification of the class that the design file at `design` names, or the pinned one if it names none.
+pub fn specification_for(disk: &mut Disk, design: &str, strict: bool) -> Result<Pinned, Refused> {
+    match spec_pinned::class_of_design(design) {
+        Some(class) => specification_of(disk, Some(class.as_str()), strict),
+        None => specification_of(disk, None, strict),
+    }
+}
+
+fn specification_of(disk: &mut Disk, class: Option<&str>, strict: bool) -> Result<Pinned, Refused> {
+    let spec = spec_pinned::load(&disk.root, class, strict)?;
+    let pin_name = spec_pinned::pin_path(&disk.root, class)?;
+    let pin_bytes = disk.input(&pin_name)?;
+    let pin = spec_core::read_json(&pin_bytes, &pin_name)?;
     let limits = spec_pinned::limits_path(&spec.class);
     let limits_bytes = disk.input(&limits)?;
     let pinned = Pinned { spec, pin };

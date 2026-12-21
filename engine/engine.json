@@ -6,7 +6,9 @@
  },
  "stations": {
   "about": "The stations a kind of design goes through, in order, and the adapter behind each. `twin` starts the twin's program on the composed device file; `circuit` runs the Rattle crate circuit_stations/ in the engine's own process (the ngspice stations through the Solver port, the stage and the heat estimate); `trip` rewrites the hand-in as bench/score.py's told_to_the_twin did and starts the twin's quick trip station; `gates` runs the Rattle crate gates/ in the engine's own process. A command line or an MCP call may name other stations of the device's adapter.",
-  "device": {"by": "twin", "run": ["schematic", "trip-quick", "relay-quick", "jump-quick", "sun-quick", "wave-quick", "house-quick"]},
+  "device": {"by": "twin", "run": ["schematic", "trip-quick", "relay-quick", "jump-quick", "sun-quick", "wave-quick", "house-quick"],
+   "classes": {"smart-plug": ["schematic", "board", "factory"]},
+   "classes_about": "The stations of a whole device of a class that is not a grid-tied power stage, by the class's name in PLUGS's specification. A class with no row here goes through `run`, whose rig is a panel, a flyback stage, a bridge and a relay in each line. A smart plug has no such stage, so it takes the stations that look at a board alone; its load, heat, reading error and switch life have no station yet."},
   "hand-in": {"run": [
    {"id": "stage", "by": "circuit"},
    {"id": "ratings", "by": "gates", "says": "steady currents and voltages beside the sheets"},

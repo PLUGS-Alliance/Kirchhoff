@@ -18,6 +18,9 @@ first profile is the default.
     python3 bench/spec.py compose DESIGN OUT [--profile NAME]   # the design with the limits that the twin reads
     python3 bench/spec.py profiles                              # the profiles there are
 
+Each takes `--class CLASS` for a class other than the pinned one: its pin is `requirements/specifications/CLASS.json`.
+`compose` takes the class that the design names, if it names one.
+
 `compose` writes what the twin is run on: the design's own file, with the specification's `rules` added, and each
 profile's rules beside the design's settings for it. The design file in the repository holds none of them.
 """
@@ -41,6 +44,18 @@ def limits_path(cls):
     Specification port says it, and every Python reader asks here; //spec/pinned's
     `limits_path` is its Rattle port, which the engine and the stages ask."""
     return f'requirements/limits/{cls}.json'
+
+
+def pin_path(cls=None):
+    """The pin of a class: `requirements/specification.json` for no class and for the class it names, else
+    `requirements/specifications/CLASS.json`. A class with no pin is refused, never graded against another's."""
+    pinned = json.loads(PIN.read_text())['class']
+    if not cls or cls == pinned:
+        return PIN
+    own = ROOT / 'requirements' / 'specifications' / f'{cls}.json'
+    if '/' in cls or not own.exists():
+        raise Refused(f"no pin for the {cls} class: {PIN.relative_to(ROOT)} names the {pinned} class, and there is no {own.relative_to(ROOT)}")
+    return own
 
 
 def amount(figure):
@@ -155,6 +170,8 @@ class Spec:
         rules beside them, so the twin can judge each one."""
         name, _ = self.profile(name)
         out = copy.deepcopy(design)
+        if out.get('class') and out['class'] != self.cls:
+            raise Refused(f"the design is of the {out['class']} class, and this is the specification of the {self.cls} class")
         if 'rules' in out:
             raise Refused('the design file holds its own rules. A design says what it is and what it carries; its limits come from the specification')
         out['rules'] = self.rules(name)
@@ -173,13 +190,16 @@ class Spec:
 def load(cls=None, strict=True):
     """The pinned specification of a class, checked. `strict=False` lets a run go on without PLUGS's repository at hand,
     and says so in what it writes."""
-    pin = json.loads(PIN.read_text())
+    named = pin_path(cls)
+    pin = json.loads(named.read_text())
     if cls and cls != pin['class']:
-        raise Refused(f"the pin names the {pin['class']} class, not {cls}")
+        raise Refused(f"{named.relative_to(ROOT)} names the {pin['class']} class, not {cls}")
     path = ROOT / limits_path(pin['class'])
     if not path.exists():
         raise Refused(f'no limits file for the {pin["class"]} class at {path.relative_to(ROOT)}')
     limits = json.loads(path.read_text())
+    if isinstance(limits.get('class'), str) and limits['class'] != pin['class']:
+        raise Refused(f"{path.relative_to(ROOT)} is of the {limits['class']} class, and the pin names the {pin['class']} class")
     of = limits.get('of') or {}
     if of.get('file') not in pin['files'] or of.get('sha256') != pin['files'][of.get('file')]:
         raise Refused(f"{path.relative_to(ROOT)} was read from {of.get('file')} with sha256 {str(of.get('sha256'))[:12]}, and the pin names other files")
@@ -208,11 +228,11 @@ def T(key):
     return default().table(key)['values']
 
 
-def default(strict=False):
-    """The pinned specification, loaded once a run. The graders call this."""
-    if strict not in _LOADED:
-        _LOADED[strict] = load(strict=strict)
-    return _LOADED[strict]
+def default(strict=False, cls=None):
+    """The pinned specification, loaded once a run. The graders call this. `cls` is for a design of another class."""
+    if (strict, cls) not in _LOADED:
+        _LOADED[strict, cls] = load(cls, strict=strict)
+    return _LOADED[strict, cls]
 
 
 DEVICE = ROOT / 'devices' / 'micro-inverter.json'
@@ -223,7 +243,7 @@ def composed_data(design, profile=None, strict=False):
     comes back as it is."""
     if 'rules' in design:
         return design
-    return default(strict).compose(design, profile)
+    return default(strict, design.get('class')).compose(design, profile)
 
 
 def composed_path(design_path=DEVICE, folder=None, profile=None, strict=False):
@@ -244,17 +264,17 @@ def composed_path(design_path=DEVICE, folder=None, profile=None, strict=False):
 
 
 def compose_file(design_path, out_path, profile=None, strict=False):
-    spec = default(strict)
     design = json.loads(pathlib.Path(design_path).read_text())
+    spec = default(strict, design.get('class'))
     out = pathlib.Path(out_path)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(spec.compose(design, profile), indent=2, ensure_ascii=False) + '\n')
     return out
 
 
-def check():
+def check(cls=None):
     """Whether the pin, PLUGS's files and the limits file agree, and the limits file covers what it should."""
-    spec = load(strict=True)
+    spec = load(cls, strict=True)
     problems = []
     document = spec.class_document()
     rows = {r['id'] for r in document.get('hard', [])} | {m.get('id') for m in document.get('merit', []) if isinstance(m, dict)}
@@ -292,17 +312,18 @@ def main():
     ask.add_argument('what', choices=('check', 'limits', 'compose', 'profiles'))
     ask.add_argument('paths', nargs='*')
     ask.add_argument('--profile')
+    ask.add_argument('--class', dest='cls', help='a class other than the one that requirements/specification.json names')
     said = ask.parse_args()
     try:
         if said.what == 'check':
-            spec, problems = check()
+            spec, problems = check(said.cls)
             print(spec.line())
             print(spec.checked)
             print(f"limits: {spec.limits_name()}, {len(spec.limits['rules'])} rules, {len(spec.limits.get('bench') or {})} more for the Bench, {len(spec.order)} profiles")
             for p in problems:
                 print('PROBLEM', p)
             sys.exit(1 if problems else 0)
-        spec = default(strict=False)
+        spec = default(strict=False, cls=said.cls)
         if said.what == 'profiles':
             for name in spec.order:
                 p = spec.limits['profiles'][name]

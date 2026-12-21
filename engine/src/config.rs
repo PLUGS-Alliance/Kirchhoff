@@ -31,6 +31,8 @@ pub struct Config {
     pub device_has: Vec<String>,
     pub device_by: String,
     pub device_run: Vec<String>,
+    /// The stations of a whole device of one class, where they are not `device_run`: `stations.device.classes`.
+    pub device_classes: Vec<(String, Vec<String>)>,
     pub hand_in_run: Vec<Station>,
     pub completeness_by: String,
     pub stations_list: String,
@@ -129,10 +131,17 @@ impl Config {
             }
         }
         let digits = need_number(&raw, &["stamp", "digits"])?;
+        let mut device_classes = Vec::new();
+        if let Ok(Json::Object(classes)) = need(&raw, &["stations", "device", "classes"]) {
+            for (class, run) in classes {
+                device_classes.push((class.clone(), texts(Some(run))));
+            }
+        }
         Ok(Config {
             device_has: texts(need(&raw, &["design", "device_has"]).ok()),
             device_by: need_text(&raw, &["stations", "device", "by"])?,
             device_run: texts(need(&raw, &["stations", "device", "run"]).ok()),
+            device_classes,
             hand_in_run,
             completeness_by: need_text(&raw, &["stations", "hand-in", "completeness"])?,
             stations_list: need_text(&raw, &["stations", "list"])?,
@@ -145,6 +154,16 @@ impl Config {
             proved,
             raw,
         })
+    }
+
+    /// The stations that a whole device of a class goes through, in order.
+    pub fn device_stations(&self, class: &str) -> Vec<String> {
+        for (name, run) in &self.device_classes {
+            if name.as_str() == class {
+                return run.clone();
+            }
+        }
+        self.device_run.clone()
     }
 
     /// One adapter's block.

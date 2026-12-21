@@ -1,0 +1,43 @@
+{
+ "about": "TEST ONLY: three stand-in limits, so that a run can start. Nobody has read the smart-plug draft into figures yet, and no result against this file means anything.",
+ "class": "smart-plug",
+ "of": {
+  "file": "specification/classes/smart-plug.json",
+  "sha256": "abbe68178f519d1a9267ffdf697d3da67b261195984b4955aa0f9508dcaaa7ba",
+  "commit": "452eedc"
+ },
+ "default": "canada",
+ "profiles": {
+  "canada": {
+   "title": "Canada, 120 V",
+   "rules": {}
+  }
+ },
+ "rules": {
+  "rated_current": [
+   "15 A",
+   "?",
+   "design"
+  ],
+  "heat_ceiling": [
+   "105 degC",
+   "?",
+   "design"
+  ],
+  "off_leak": [
+   "0.5 mA",
+   "?",
+   "design"
+  ]
+ },
+ "bench": {},
+ "tables": {},
+ "rows": {
+  "rated_current": "H1",
+  "heat_ceiling": "H2",
+  "off_leak": "H3"
+ },
+ "sources": {
+  "design": "a stand-in for this test"
+ }
+}

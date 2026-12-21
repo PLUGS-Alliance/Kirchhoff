@@ -1,4 +1,5 @@
 {
+ "class": "micro-inverter",
  "about": "The facts of the class specification's scoring (classspec/, which took the place of bench/classspec.py on 21 December 2026): how a hand-in meets each of the class's figures of merit, the bounds of each ratio against the best so far, and the draws of M8, builds that pass. Which way each figure is better is not here: it is a fact of the score, written once in engine/engine.json (`score.better`), which the Rattle programs read. The merits' ids and names are not here: they are read from PLUGS's class file at the pinned commit (its `merit` rows), and every merit there must have a row here. The limits that M8's hand-formula checks hold to are not here either: they are read from the specification (`stage_period`, `switch_on_share` and the ratings' own).",
  "merits": {
   "M1": {"figure": "loss", "how": "graded: 1 less the energy lost on the weighted mean of the loads"},

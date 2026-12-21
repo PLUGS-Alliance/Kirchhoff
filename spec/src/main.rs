@@ -6,6 +6,9 @@
 //!     spec compose DESIGN OUT [--profile NAME]   # the design with the limits that the twin reads
 //!     spec profiles                              # the profiles there are
 //!
+//! Each takes `--class CLASS` as well, for a class other than the one that requirements/specification.json names: its
+//! pin is requirements/specifications/CLASS.json. `compose` takes the class that the design names, if it names one.
+//!
 //! A refusal is written to standard error as `refused: ...`, with exit status 1. A command line that can't be read
 //! exits with 2.
 //!
@@ -14,7 +17,7 @@
 
 use spec_core::Refused;
 
-const USAGE: &str = "usage: spec [-h] [--profile PROFILE] {check,limits,compose,profiles} [paths ...]";
+const USAGE: &str = "usage: spec [-h] [--profile PROFILE] [--class CLASS] {check,limits,compose,profiles} [paths ...]";
 
 const HELP: &str = "The specification side of the Bench, kept apart from the design and from the grader.
 
@@ -24,12 +27,14 @@ positional arguments:
 
 options:
   -h, --help         show this help message and exit
-  --profile PROFILE";
+  --profile PROFILE
+  --class CLASS";
 
 struct Asked {
     what: String,
     paths: Vec<String>,
     profile: Option<String>,
+    class: Option<String>,
 }
 
 fn wrong(why: &str) -> ! {
@@ -43,6 +48,7 @@ fn wrong(why: &str) -> ! {
 fn ask(arguments: &[String]) -> Asked {
     let mut positional = Vec::new();
     let mut profile = None;
+    let mut class = None;
     let mut i = 1;
     let mut options_end = false;
     while i < arguments.len() {
@@ -59,18 +65,24 @@ fn ask(arguments: &[String]) -> Asked {
                 Some(at) => (&word[..at], Some(String::from(&word[at + 1..]))),
                 None => (word, None),
             };
-            if !"--profile".starts_with(name) {
+            let of_class = "--class".starts_with(name);
+            if !of_class && !"--profile".starts_with(name) {
                 wrong(&format!("unrecognized arguments: {}", word));
             }
-            match value {
-                Some(value) => profile = Some(value),
+            let value = match value {
+                Some(value) => value,
                 None => {
                     if i + 1 >= arguments.len() {
-                        wrong("argument --profile: expected one argument");
+                        wrong(&format!("argument {}: expected one argument", if of_class { "--class" } else { "--profile" }));
                     }
                     i += 1;
-                    profile = Some(arguments[i].clone());
+                    arguments[i].clone()
                 }
+            };
+            if of_class {
+                class = Some(value);
+            } else {
+                profile = Some(value);
             }
         } else {
             positional.push(arguments[i].clone());
@@ -87,7 +99,7 @@ fn ask(arguments: &[String]) -> Asked {
             what
         ));
     }
-    Asked { what, paths: positional, profile }
+    Asked { what, paths: positional, profile, class }
 }
 
 /// A path from the command line, read against the folder that `bazel run` was called from, if it was.
@@ -108,15 +120,25 @@ fn answer(asked: &Asked) -> Result<i32, Refused> {
         Some(name) => Some(name.as_str()),
         None => None,
     };
+    let class = match &asked.class {
+        Some(class) => Some(class.clone()),
+        // The class of the design, so that a design is never composed with another class's limits.
+        None if asked.what == "compose" && asked.paths.len() == 2 => spec_pinned::class_of_design(&from_caller(&asked.paths[0])),
+        None => None,
+    };
+    let class = match &class {
+        Some(class) => Some(class.as_str()),
+        None => None,
+    };
     if asked.what == "check" {
-        let spec = spec_pinned::load(&root, None, true)?;
+        let spec = spec_pinned::load(&root, class, true)?;
         let problems = spec.problems()?;
         for line in spec.check_lines(&problems) {
             println!("{}", line);
         }
         return Ok(if problems.is_empty() { 0 } else { 1 });
     }
-    let spec = spec_pinned::load(&root, None, false)?;
+    let spec = spec_pinned::load(&root, class, false)?;
     if asked.what == "profiles" {
         for line in spec.profiles_lines() {
             println!("{}", line);

@@ -90,7 +90,13 @@ impl World for Disk {
 
     fn compose(&mut self, design: &Value) -> Result<Value, Fault> {
         if self.spec.is_none() {
-            match spec_pinned::load(&self.root, None, false) {
+            // The class that the design names; the pinned one if it names none.
+            let class = spec_core::declared_class(&to_json(design)?);
+            let class = match &class {
+                Some(class) => Some(class.as_str()),
+                None => None,
+            };
+            match spec_pinned::load(&self.root, class, false) {
                 Ok(spec) => self.spec = Some(spec),
                 Err(spec_core::Refused(why)) => return Err(why),
             }

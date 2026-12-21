@@ -185,7 +185,7 @@ where
     }
     let run = match &ask.stations {
         Some(named) => named.clone(),
-        None => config.device_run.clone(),
+        None => config.device_stations(&spec.class()),
     };
     let mut found = Vec::new();
     for station in &run {

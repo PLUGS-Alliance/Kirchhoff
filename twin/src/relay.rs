@@ -49,7 +49,8 @@ pub fn station(device: &Device, out: &str, size: usize, firmware: &str) -> Resul
     let plan = Arc::new(plan::read_with(device, firmware)?);
     let (first, second) = match (&plan.relays[0], &plan.relays[1]) {
         (Some(first), Some(second)) => (first, second),
-        _ => return not_run(out, "relay", "the design has no relay in both lines, so nothing parts it from the mains"),
+        (None, None) => return not_run(out, "relay", "the design has no relay in both lines, so nothing parts it from the mains"),
+        _ => return not_run(out, "relay", "the design has a relay in one line only, and this station's rig looks at one in each"),
     };
     let set = plan::settings(device, &plan)?;
     let (line, neutral) = (format!("part:{}", first.part), format!("part:{}", second.part));

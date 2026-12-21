@@ -13,7 +13,7 @@ fn run(folder: Option<String>) -> Result<(), Refused> {
     let mut disk = Disk::new(&root, false);
     let mut config = engine::grade::config(&mut disk)?;
     let spec = specification(&mut disk, false)?;
-    let class = Class::read(&read(&mut disk, CLASS)?, &better(&config)?, Some(low_line(&mut disk, &config)?))?;
+    let class = Class::read(&read(&mut disk, CLASS)?, &better(&config)?, Some(low_line(&mut disk, &config)?))?.is_of(&spec.spec.class)?;
     let weights_key = engine::config::need_text(config.score()?, &["weights_key"])?;
     let weights = Weights::read(&read(&mut disk, &config.weights)?, &weights_key, &class)?;
     let kinds_path = engine::config::need_text(config.adapter("gates")?, &["kinds"])?;

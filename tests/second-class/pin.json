@@ -1,0 +1,16 @@
+{
+ "about": "TEST ONLY: PLUGS's smart-plug draft, pinned by commit and hash, for tests/second-class/run.py. Nothing in it is adopted.",
+ "name": "PLUGS Specification, Part 1 (plug-connected devices)",
+ "class": "smart-plug",
+ "rev": "class rev 0, common rev 0",
+ "status": "draft: nothing here is adopted",
+ "written": "2026-12-19",
+ "repository": "PLUGS-Alliance/plugs",
+ "commit": "452eedc",
+ "files": {
+  "specification/classes/smart-plug.json": "abbe68178f519d1a9267ffdf697d3da67b261195984b4955aa0f9508dcaaa7ba",
+  "specification/common.json": "b583be2918be0508564c13b184861b2d95b28370a1bd83d3189ca4cddfbb5820"
+ },
+ "scheme": "Lean turn 18 of the scheme, of 18 December 2026 (declare, protect, publish; scope at the connection)",
+ "pinned": "2026-12-20"
+}

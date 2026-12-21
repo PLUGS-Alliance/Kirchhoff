@@ -52,6 +52,8 @@ pub struct Plan {
 
 /// bench/classspec.json, with engine/engine.json's `score.better`.
 pub struct Class {
+    /// The class whose merits these are, such as `micro-inverter`, if the file says it.
+    pub of: Option<String>,
     pub merits: Vec<Meets>,
     pub builds_figure: String,
     pub builds_weight: Vec<String>,
@@ -80,6 +82,17 @@ fn whole(value: &Value) -> Result<i64, Refused> {
 pub const SCORE: &str = "engine/engine.json";
 
 impl Class {
+    /// Refused if these are another class's merits. Every class numbers its merits M1, M2 and so on, so an id alone
+    /// does not say whose merit it is.
+    pub fn is_of(self, graded: &str) -> Result<Class, Refused> {
+        if let Some(of) = &self.of {
+            if of.as_str() != graded {
+                return refused(format!("{} says how a hand-in meets the merits of the {} class, and this is the {} class", CLASS, of, graded));
+            }
+        }
+        Ok(self)
+    }
+
     /// `raw` is bench/classspec.json; `senses` is engine/engine.json's `score.better`; `low_line` is bench/circuit.json's
     /// `stations.stage.low_mains`, the share of the rated voltage that the hand formulas take as the line, for a caller
     /// that makes M8's draws.
@@ -154,6 +167,10 @@ impl Class {
             }
         }
         Ok(Class {
+            of: match raw.get("class") {
+                Some(Value::Text(of)) => Some(of.clone()),
+                _ => None,
+            },
             merits,
             builds_figure: text(at(raw, "builds_figure")?)?,
             builds_weight: texts(at(raw, "builds_weight")?)?,

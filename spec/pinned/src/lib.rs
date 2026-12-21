@@ -15,6 +15,40 @@ fn refused<T>(why: String) -> Result<T, Refused> {
 /// Where the pin is, under the root.
 pub const PIN: &str = "requirements/specification.json";
 
+/// Where the pin of a class is, under the root, when it is not the class that `PIN` names.
+pub fn class_pin_path(class: &str) -> String {
+    format!("requirements/specifications/{}.json", class)
+}
+
+/// The pin to read for a class: `PIN` for no class and for the class it names, else the class's own. A class with no
+/// pin is refused, never graded against another's.
+pub fn pin_path(root: &str, class: Option<&str>) -> Result<String, Refused> {
+    let asked = match class {
+        Some(asked) if !asked.is_empty() => asked,
+        _ => return Ok(String::from(PIN)),
+    };
+    let pinned = spec_core::class_of(&spec_core::read_json(&read(&join(root, PIN), PIN)?, PIN)?)?;
+    if asked == pinned {
+        return Ok(String::from(PIN));
+    }
+    let own = class_pin_path(asked);
+    if asked.contains('/') || !exists(&join(root, &own)) {
+        return refused(format!("no pin for the {} class: {} names the {} class, and there is no {}", asked, PIN, pinned, own));
+    }
+    Ok(own)
+}
+
+/// The class that the design file at `path` says it belongs to, if it can be read and says one.
+pub fn class_of_design(path: &str) -> Option<String> {
+    match std::fs::read(path) {
+        Ok(bytes) => match spec_core::read_json(&bytes, path) {
+            Ok(design) => spec_core::declared_class(&design),
+            Err(_) => None,
+        },
+        Err(_) => None,
+    }
+}
+
 /// Where our reading of a class as figures is, under the root: `requirements/limits/CLASS.json`. Every reader asks the
 /// port for it (the engine's disk adapter, the stages' stamp); bench/spec.py's `limits_path` is its Python twin.
 pub fn limits_path(class: &str) -> String {
@@ -103,11 +137,12 @@ fn read(path: &str, named: &str) -> Result<Vec<u8>, Refused> {
 /// The pinned specification of a class, checked. With `strict` false, a run goes on without PLUGS's repository and
 /// says so in what it writes; a file that is there and differs is refused either way.
 pub fn load(root: &str, class: Option<&str>, strict: bool) -> Result<Spec, Refused> {
-    let pin = spec_core::read_json(&read(&join(root, PIN), PIN)?, PIN)?;
+    let pin_name = pin_path(root, class)?;
+    let pin = spec_core::read_json(&read(&join(root, &pin_name), &pin_name)?, &pin_name)?;
     let pinned_class = spec_core::class_of(&pin)?;
     if let Some(asked) = class {
         if !asked.is_empty() && asked != pinned_class {
-            return refused(format!("the pin names the {} class, not {}", pinned_class, asked));
+            return refused(format!("{} names the {} class, not {}", pin_name, pinned_class, asked));
         }
     }
     let named = limits_path(&pinned_class);

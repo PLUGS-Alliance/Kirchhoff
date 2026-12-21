@@ -23,11 +23,11 @@ fn run(results: String, requirements: Option<String>, out: Option<String>, check
     let mut config = engine::grade::config(&mut disk)?;
     let spec = specification(&mut disk, false)?;
     // M8's draws are not made here, so the low line is not read.
-    let class = Class::read(&read(&mut disk, CLASS)?, &from_json(engine::config::need(config.score()?, &["better"])?)?, None)?;
+    let class = Class::read(&read(&mut disk, CLASS)?, &from_json(engine::config::need(config.score()?, &["better"])?)?, None)?.is_of(&spec.spec.class)?;
     let card = Card::read(&read(&mut disk, CARD)?, &class)?;
     let requirements = match requirements {
         Some(path) => path,
-        None => classspec::value::text(classspec::value::at(&card.files, "requirements")?)?,
+        None => classspec::value::text(classspec::value::at(&card.files, "requirements")?)?.replace("{class}", &spec.spec.class),
     };
     let weights_key = engine::config::need_text(config.score()?, &["weights_key"])?;
     let asked = Asked { results: results.clone(), requirements, weights: config.weights.clone(), weights_key };
