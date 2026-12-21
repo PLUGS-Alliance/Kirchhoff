@@ -1,6 +1,6 @@
 # What this inverter is
 
-**This is a design on paper. Nobody has built it, no laboratory has tested it, and it has no certificate.** This page is made from the device file and the last run by `papers/build.py`, so it can't say anything else than they do.
+**This is a design on paper. Nobody has built it, no laboratory has tested it, and it has no certificate.** This page is made from the device file and the last run by `papers_build/`, so it can't say anything else than they do.
 
 | | |
 |---|---|
