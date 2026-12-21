@@ -21,6 +21,7 @@ On this branch the same checks carry a whole device: one file says everything ab
 | `device/`, `json/` | The reader of a device file | Tested |
 | `layout/` | The search for places and for ways of the copper. The proved crate judges what it finds | Tested |
 | `twin/` | The rooms | Tested |
+| `home/`, `homecheck/` | A house with devices in it: GridLAB-D's house, written again in Rattle, and the judge that runs GridLAB-D beside it. [`STACK.md`](STACK.md) maps the rest of the chain, from the circuit to the country | Tested against GridLAB-D 5.3.0. Proved memory-safe only, as the twin is |
 | `devices/` | The micro-inverter, with a source for each figure | |
 | `papers/`, `requirements/`, `materials/` | The device's box, label, declaration and repair guide; what the class asks of it; what it is made of | Tested, or a check that they are in step |
 | `results/` | What the rooms gave for it: the verdicts, the board and the factory files. Don't order it | |
