@@ -21,8 +21,8 @@ const ENGINE: &str = r#"{
   "hand-in": {"run": [], "completeness": "gates"},
   "list": "bench/stations.json"},
  "adapters": {"twin": {"program": "twin", "answer": "findings-{base}.json", "base_ends_at": "-", "keep_said": 12}},
- "score": {}, "bill": {},
- "stamp": {"graders": ["bench/*.py"], "pool": ["pool"], "pool_files": ".json", "weights": "bench/weights.json",
+ "score": {"weights": "bench/weights.json"}, "bill": {},
+ "stamp": {"graders": ["bench/*.py"], "pool": ["pool"], "pool_files": ".json",
   "tests": "requirements/{class}.json", "digits": 12},
  "proved": {"graders": [
   {"crate": "//engine:engine", "state": "checked", "proved": "the stamp's checks", "in": ["device", "hand-in"]},

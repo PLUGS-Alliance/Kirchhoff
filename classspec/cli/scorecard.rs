@@ -27,7 +27,8 @@ fn run(results: String, requirements: Option<String>, out: Option<String>) -> Re
         Some(path) => path,
         None => classspec::value::text(classspec::value::at(&card.files, "requirements")?)?,
     };
-    let asked = Asked { results: results.clone(), requirements };
+    let weights_key = engine::config::need_text(config.score()?, &["weights_key"])?;
+    let asked = Asked { results: results.clone(), requirements, weights: config.weights.clone(), weights_key };
     let body = classspec::scorecard::card(&mut disk, &card, &asked)?;
     let kind = graders(&mut config, &class_stamp(&card)?)?;
     let profile = spec.default_profile();

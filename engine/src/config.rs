@@ -139,7 +139,7 @@ impl Config {
             graders: texts(need(&raw, &["stamp", "graders"]).ok()),
             pool: texts(need(&raw, &["stamp", "pool"]).ok()),
             pool_files: need_text(&raw, &["stamp", "pool_files"])?,
-            weights: need_text(&raw, &["stamp", "weights"])?,
+            weights: need_text(&raw, &["score", "weights"])?,
             tests: need_text(&raw, &["stamp", "tests"])?,
             digits: if digits >= 1.0 && digits <= 64.0 { digits as usize } else { 12 },
             proved,

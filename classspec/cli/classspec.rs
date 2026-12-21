@@ -3,7 +3,7 @@
 //! table. The builder, the kinds and the limits come in through the engine's ports and adapters.
 
 use adapters::{root, specification, whole_path, Disk};
-use classspec::facts::{graders, Class, Weights, CLASS, WEIGHTS};
+use classspec::facts::{graders, Class, Weights, CLASS};
 use classspec::value::{from_json, read, sorted_matching, stem_of};
 use engine::ports::{refused, Refused, Specification, Store};
 use engine::stations::AtProfile;
@@ -14,7 +14,8 @@ fn run(folder: Option<String>) -> Result<(), Refused> {
     let mut config = engine::grade::config(&mut disk)?;
     let spec = specification(&mut disk, false)?;
     let class = Class::read(&read(&mut disk, CLASS)?, &better(&config)?, Some(low_line(&mut disk, &config)?))?;
-    let weights = Weights::read(&read(&mut disk, WEIGHTS)?, &class)?;
+    let weights_key = engine::config::need_text(config.score()?, &["weights_key"])?;
+    let weights = Weights::read(&read(&mut disk, &config.weights)?, &weights_key, &class)?;
     let kinds_path = engine::config::need_text(config.adapter("gates")?, &["kinds"])?;
     let kinds = gates::circuit::Kinds::from_json(&engine::grade::parse(&mut disk, &kinds_path)?).map_err(Refused)?;
     let mut builder = engine::builder::Family::read(&mut disk, &config)?;

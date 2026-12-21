@@ -64,7 +64,7 @@ def stage_of(pid):
 def file_line(pid):
     """The place file by path and hash, for a stage's summary: a score names each file it rests on."""
     path = PLACES / f'{pid}.json'
-    return f'places/{pid}.json@' + common.sha(path.read_bytes(), 12)
+    return f'places/{pid}.json@' + common.sha(path.read_bytes(), common.STAMPS['digits'])
 
 
 def device_figure(device, paths):

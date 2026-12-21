@@ -49,7 +49,7 @@ def stamp():
     line, spec = specification()
     digits = STAMPS['digits']
     pool = sorted(p for folder in STAMPS['pool'] for p in (ROOT / folder).glob('**/*' + STAMPS['pool_files']))
-    weights = STAMPS['weights'] if (ROOT / STAMPS['weights']).exists() else STAMPS['weights_else']
+    weights = WEIGHTS if (ROOT / WEIGHTS).exists() else STAMPS['weights_else']
     tests = STAMPS['tests'].replace('{class}', spec['class'])
     # The Bench is named by what its graders say, not by a commit, so a score worked out again from the same code has the same stamp.
     grader = sorted(p for pattern in GRADER for p in ROOT.glob(pattern))
@@ -75,12 +75,13 @@ def world(wid):
 
 def world_line(wid):
     """The world file by path and hash, for a stage's summary."""
-    return f'worlds/{wid}.json@' + sha((ROOT / 'worlds' / f'{wid}.json').read_bytes(), 12)
+    return f'worlds/{wid}.json@' + sha((ROOT / 'worlds' / f'{wid}.json').read_bytes(), STAMPS['digits'])
 
 
 # What the stamp names, and the fields every score's stamp must have: written once, in engine/engine.json's `stamp`, and
 # read by the engine, the Rattle stages and this file alike.
-STAMPS = json.loads((ROOT / 'engine' / 'engine.json').read_text())['stamp']
+ENGINE = json.loads((ROOT / 'engine' / 'engine.json').read_text())
+STAMPS, WEIGHTS = ENGINE['stamp'], ENGINE['score']['weights']
 STAMP_KEYS = tuple(STAMPS['keys'])
 GRADER = tuple(STAMPS['graders'])
 

@@ -10,7 +10,6 @@ use pyjson::Value;
 
 pub const CLASS: &str = "bench/classspec.json";
 pub const CARD: &str = "bench/scorecard.json";
-pub const WEIGHTS: &str = "bench/weights.json";
 
 /// How a hand-in meets one of the class's merits: the figure that grades it, if any, and how.
 pub struct Meets {
@@ -247,9 +246,11 @@ pub struct Weights {
 }
 
 impl Weights {
-    pub fn read(raw: &Value, class: &Class) -> Result<Weights, Refused> {
+    /// `raw` is the weights file and `key` the table in it that the score weighs by: engine/engine.json's
+    /// `score.weights` and `score.weights_key`.
+    pub fn read(raw: &Value, key: &str, class: &Class) -> Result<Weights, Refused> {
         let mut index = Vec::new();
-        for (key, weight) in crate::value::fields(at(raw, "index")?)? {
+        for (key, weight) in crate::value::fields(at(raw, key)?)? {
             number(weight)?;
             index.push((key.clone(), weight.clone()));
         }

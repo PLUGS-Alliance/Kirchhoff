@@ -113,8 +113,9 @@ def against_best(figures, best, weights):
 
 
 def judge(folder=ROOT / 'results' / 'bench'):
-    told = json.loads((ROOT / 'bench' / 'weights.json').read_text())
-    weights, builds_weight = told['index'], told
+    # The score's weights, by the file and key that engine/engine.json's score names.
+    told = json.loads((ROOT / score.SCORE['weights']).read_text())
+    weights, builds_weight = told[score.SCORE['weights_key']], told
     for step in FACTS['builds_weight']:
         builds_weight = builds_weight[step]
     stamp, digits, plan = common.stamp(), FACTS['against_best']['digits'], FACTS['builds']['digits']

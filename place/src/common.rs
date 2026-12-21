@@ -132,7 +132,9 @@ pub fn stamp(root: &str) -> Value {
         pooled.extend_from_slice(&read_bytes(root, p));
     }
     let limits = format!("requirements/limits/{}.json", class);
-    let weights = if fs::metadata(format!("{}/{}", root, facts.at("weights").text())).is_ok() { facts.at("weights").text() } else { facts.at("weights_else").text() };
+    // The weights are the score's: engine/engine.json's score.weights.
+    let told = engine.at("score").at("weights").text();
+    let weights = if fs::metadata(format!("{}/{}", root, told)).is_ok() { told } else { facts.at("weights_else").text() };
     let tests = facts.at("tests").text().replace("{class}", &class);
     let mut whole = obj(vec![
         ("specification", s(&line)),
@@ -379,10 +381,15 @@ pub fn world(root: &str, wid: &str) -> Value {
     load(root, &format!("worlds/{}.json", wid))
 }
 
+/// How many hex digits a file's hash is cut to in a stamp or a summary's line: engine/engine.json's `stamp.digits`.
+pub fn digits(root: &str) -> usize {
+    load(root, "engine/engine.json").at("stamp").at("digits").int() as usize
+}
+
 /// The world file by path and hash, for a stage's summary.
 pub fn world_line(root: &str, wid: &str) -> String {
     let path = format!("worlds/{}.json", wid);
-    format!("{}@{}", path, sha::short(&read_bytes(root, &path), 12))
+    format!("{}@{}", path, sha::short(&read_bytes(root, &path), digits(root)))
 }
 
 /// Python's `sorted` on floats: ascending, with infinities at the ends. No draw here is NaN.

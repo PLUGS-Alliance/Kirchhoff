@@ -166,7 +166,7 @@ pub fn stations_table() -> Option<String> {
 
 pub fn class_spec() -> Option<String> {
     let class = class();
-    let weights = sure(Weights::read(&weights_file(), &class));
+    let weights = sure(Weights::read(&weights_file(), "index", &class));
     let merits = sure(merit_rows(&given(include_str!("given/merits.json"), "merits.json"), &class));
     let golden = given(include_str!("golden/class_spec.json"), "class_spec.json");
     let kept = kept();

@@ -796,16 +796,19 @@ pub fn review<S: Store>(store: &mut S, card: &Card) -> Result<Value, Refused> {
     ]))
 }
 
-/// What the scorecard is asked: the results folder, the requirements file and where to write.
+/// What the scorecard is asked: the results folder, the requirements file and where to write; and the weights file
+/// and the table in it, engine/engine.json's `score.weights` and `score.weights_key`.
 pub struct Asked {
     pub results: String,
     pub requirements: String,
+    pub weights: String,
+    pub weights_key: String,
 }
 
 /// Everything of the scorecard but the stamp: the designs, how often each comes first, the twin's trust, the
 /// requirements, the stages and the loop.
 pub fn card<S: Store>(store: &mut S, card: &Card, asked: &Asked) -> Result<Vec<(String, Value)>, Refused> {
-    let weights = at(&read(store, crate::facts::WEIGHTS)?, "index")?.clone();
+    let weights = at(&read(store, &asked.weights)?, &asked.weights_key)?.clone();
     let folder = card.file("bench")?;
     let reference = read(store, &format!("{}/{}.json", folder, card.file("reference")?))?;
     let base = at(&reference, "figures")?.clone();
