@@ -1,0 +1,151 @@
+{
+ "merit": [
+  {
+   "id": "M1",
+   "name": "Weighted efficiency",
+   "unit": "% of panel energy delivered as household power",
+   "better": "higher",
+   "why": "The share of the sunshine you caught that reaches your home. One more point on a system that makes 1,000 kWh a year is 10 kWh.",
+   "seen": "95% to 97.5% on data sheets for rooftop units of about 250 to 380 VA (E, web search, 2026-12-19)",
+   "source": [
+    {
+     "plugs_proposal": true
+    }
+   ]
+  },
+  {
+   "id": "M2",
+   "name": "Night draw",
+   "unit": "W, averaged over a night, with the radio on",
+   "better": "lower",
+   "why": "What it costs you while it makes nothing.",
+   "seen": "0.015 to 0.06 W on data sheets for rooftop units (E, web search, 2026-12-19); the Atlas holds no figure for a plug-in unit",
+   "source": [
+    {
+     "plugs_proposal": true
+    }
+   ]
+  },
+  {
+   "id": "M3",
+   "name": "Energy from a standard year",
+   "unit": "kWh a year for each kW of panel",
+   "better": "higher",
+   "why": "The one number that adds up efficiency, start-up in weak light, tracking and clipping. It is what shows on the bill.",
+   "source": [
+    {
+     "plugs_proposal": true
+    }
+   ]
+  },
+  {
+   "id": "M4",
+   "name": "Hot-day output",
+   "unit": "% of rating held at 50 \u00b0C, with no wind",
+   "better": "higher",
+   "why": "Inverters sit behind hot panels. A weak one cuts back on the best days.",
+   "source": [
+    {
+     "plugs_proposal": true
+    }
+   ]
+  },
+  {
+   "id": "M5",
+   "name": "Energy kept in part shade",
+   "unit": "% of the energy an ideal tracker would catch",
+   "better": "higher",
+   "why": "Balconies and trees cast shade. A good tracker loses less.",
+   "source": [
+    {
+     "plugs_proposal": true
+    }
+   ]
+  },
+  {
+   "id": "M6",
+   "name": "Nuisance trips",
+   "unit": "false trips in 1,000 standard grid disturbances",
+   "better": "lower",
+   "why": "Each false trip costs five minutes and a ramp.",
+   "source": [
+    {
+     "plugs_proposal": true
+    }
+   ]
+  },
+  {
+   "id": "M7",
+   "name": "Margin on the hard limits",
+   "unit": "% of the limit left unused, at the worst corner",
+   "better": "higher",
+   "why": "Two units can both pass. The one that passes with room to spare keeps passing as parts age.",
+   "source": [
+    {
+     "plugs_proposal": true
+    }
+   ]
+  },
+  {
+   "id": "M8",
+   "name": "Builds that pass",
+   "unit": "% of simulated builds, across part tolerances",
+   "better": "higher",
+   "why": "Shows whether the design works, or only the sample did.",
+   "source": [
+    {
+     "plugs_proposal": true
+    }
+   ]
+  },
+  {
+   "id": "M9",
+   "name": "Price for each watt",
+   "unit": "CAD per W of AC rating",
+   "better": "lower",
+   "why": "What you pay for the size you get.",
+   "source": [
+    {
+     "plugs_proposal": true
+    }
+   ]
+  },
+  {
+   "id": "M10",
+   "name": "Mass and volume",
+   "unit": "kg and L",
+   "better": "lower",
+   "why": "It hangs on a railing or a rail, and someone carries it there.",
+   "source": [
+    {
+     "plugs_proposal": true
+    }
+   ]
+  },
+  {
+   "id": "M11",
+   "name": "Warranty",
+   "unit": "years, parts and labour",
+   "better": "higher",
+   "why": "How long the maker stands behind it.",
+   "source": [
+    {
+     "plugs_proposal": true
+    }
+   ]
+  },
+  {
+   "id": "M12",
+   "name": "Swap and recover",
+   "unit": "minutes to swap a unit; % of mass that goes to reuse or a named stream",
+   "better": "fewer minutes, higher share",
+   "why": "Bench step 5. A unit behind a panel is costly to reach, and most of it can have a second use.",
+   "source": [
+    {
+     "plugs_proposal": true,
+     "rests_on": "decisions/2026-12-18-circular-replaces-lasting.md"
+    }
+   ]
+  }
+ ]
+}

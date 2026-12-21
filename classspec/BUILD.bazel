@@ -96,6 +96,7 @@ rattle_library(
     deps = [
         ":classspec",
         "//engine",
+        "//gates",
         "//json",
         "//pyjson",
         "@rattle//library/std",

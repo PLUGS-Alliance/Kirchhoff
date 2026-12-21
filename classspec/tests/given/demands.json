@@ -1,0 +1,121 @@
+{
+ "told": {
+  "about": "made up for the golden test",
+  "rows": [
+   {
+    "part": "safe",
+    "id": "X1",
+    "title": "One",
+    "state": "checked",
+    "how": "It declares {device.rating.power.0} and waits {firmware.waits_s} s; {firmware.list.-1} last.",
+    "checks": [
+     {
+      "room": "sun",
+      "what": "greatest rise of the power"
+     }
+    ]
+   },
+   {
+    "part": "safe",
+    "id": "X2",
+    "title": "Two",
+    "state": "checked",
+    "how": "Hottest: {heat: hottest}. {release.sha256:12}\u2026, {release.bytes} bytes.",
+    "checks": [
+     {
+      "room": "heat"
+     }
+    ]
+   },
+   {
+    "part": "circular",
+    "id": "X3",
+    "title": "Three",
+    "state": "designed",
+    "how": "{materials.stream.share%} of {materials.mass} g, {} and {{materials.mass}, { unclosed"
+   },
+   {
+    "part": "circular",
+    "id": "X4",
+    "title": "Four",
+    "state": "not asked",
+    "how": ""
+   },
+   {
+    "part": "secure",
+    "id": "X5",
+    "title": "Five",
+    "state": "open",
+    "how": "none"
+   }
+  ]
+ },
+ "found": [
+  {
+   "room": "sun",
+   "verdict": "pass",
+   "findings": [
+    {
+     "what": "greatest rise of the power in one second",
+     "value": 12.3456,
+     "limit": 20,
+     "unit": "%",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "what": "greatest rise of the power in one minute",
+     "value": 31.5,
+     "limit": 30,
+     "unit": "%",
+     "sense": "at most",
+     "holds": false
+    }
+   ]
+  },
+  {
+   "room": "heat",
+   "verdict": "fail",
+   "findings": [
+    {
+     "what": "hottest part",
+     "value": 101,
+     "limit": 105,
+     "unit": "degC",
+     "sense": "at most",
+     "holds": true
+    }
+   ]
+  }
+ ],
+ "kept": {
+  "device": {
+   "rating": {
+    "power": [
+     "300 W",
+     "K",
+     "x"
+    ],
+    "voltage": "120 V"
+   }
+  },
+  "firmware": {
+   "waits_s": 300,
+   "list": [
+    1,
+    2,
+    3
+   ]
+  },
+  "release": {
+   "sha256": "0123456789abcdef0123",
+   "bytes": 2048
+  },
+  "materials": {
+   "stream": {
+    "share": 0.8125
+   },
+   "mass": 212.5
+  }
+ }
+}
