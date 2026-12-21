@@ -1,0 +1,74 @@
+-- What the integer half of the Draw port computes, over whole numbers. A 64-bit word is a number under 2 ^ 64.
+--
+-- SplitMix64: G. Steele, D. Lea and C. Flood, "Fast splittable pseudorandom number generators", OOPSLA 2014.
+-- xoshiro256**: D. Blackman and S. Vigna, "Scrambled linear pseudorandom number generators", ACM Transactions on
+-- Mathematical Software 47(4), 2021, and the authors' reference code xoshiro256starstar.c.
+-- FNV-1a: G. Fowler, L. Noll, K.-P. Vo and D. Eastlake, "The FNV non-cryptographic hash algorithm", IETF draft.
+
+from Prim.Native.Nat use bit_or, bit_xor, suc, zero, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌^◌
+from std.List use List, [], ◌∷◌
+
+-- Arithmetic on 64-bit words.
+abbrev pub shl : ℕ → ℕ → ℕ
+shl x k = x * 2 ^ k % 2 ^ 64
+
+abbrev pub shr : ℕ → ℕ → ℕ
+shr x k = x / 2 ^ k
+
+abbrev pub rotl : ℕ → ℕ → ℕ
+rotl x k = bit_or (shl x k) (shr x (64 - k))
+
+abbrev pub mul : ℕ → ℕ → ℕ
+mul a b = a * b % 2 ^ 64
+
+abbrev pub add : ℕ → ℕ → ℕ
+add a b = (a + b) % 2 ^ 64
+
+-- SplitMix64. The state steps by the golden gamma, 0x9E3779B97F4A7C15, and each state is mixed into one word.
+abbrev pub gamma : ℕ
+gamma = 11400714819323198485
+
+abbrev pub mix : ℕ → ℕ
+mix z =
+  let a = mul (bit_xor z (shr z 30)) 13787848793156543929 in
+  let b = mul (bit_xor a (shr a 27)) 10723151780598845931 in
+  bit_xor b (shr b 31)
+
+-- xoshiro256**. The output is the second word, scrambled; the state steps by xors, a shift and a rotation.
+abbrev pub scramble : ℕ → ℕ
+scramble s1 = mul (rotl (mul s1 5) 7) 9
+
+abbrev pub advance : ℕ × ℕ × ℕ × ℕ → ℕ × ℕ × ℕ × ℕ
+advance s =
+  let t = shl s.1 17 in
+  let s2 = bit_xor s.2 s.0 in
+  let s3 = bit_xor s.3 s.1 in
+  let s1 = bit_xor s.1 s2 in
+  let s0 = bit_xor s.0 s3 in
+  (s0, s1, bit_xor s2 t, rotl s3 45)
+
+-- The state a seed word gives: four SplitMix64 words, the state stepping by gamma before each.
+abbrev pub seeded : ℕ → ℕ × ℕ × ℕ × ℕ
+seeded w =
+  let a = add w gamma in
+  let b = add a gamma in
+  let c = add b gamma in
+  let d = add c gamma in
+  (mix a, mix b, mix c, mix d)
+
+-- FNV-1a, 64 bits.
+abbrev pub fnv_basis : ℕ
+fnv_basis = 14695981039346656037
+
+abbrev pub fnv_prime : ℕ
+fnv_prime = 1099511628211
+
+abbrev pub fnv_step : ℕ → ℕ → ℕ
+fnv_step h byte = mul (bit_xor h byte) fnv_prime
+
+abbrev pub fnv_from : ℕ → List ℕ → ℕ
+fnv_from h [] = h
+fnv_from h (b ∷ rest) = fnv_from (fnv_step h b) rest
+
+abbrev pub fnv : List ℕ → ℕ
+fnv bytes = fnv_from fnv_basis bytes

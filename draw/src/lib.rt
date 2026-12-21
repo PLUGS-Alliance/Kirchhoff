@@ -1,0 +1,19 @@
+//! The Draw port: one random-number generator for every stage of the Bench, the same as `stages/draw.py`.
+//!
+//! `words` holds the integer half, SplitMix64, FNV-1a and xoshiro256**, each with a contract that it computes its
+//! specification in `specs/Lib.antt`; the build proves those. `normal` holds AS 241, the inverse of the normal
+//! distribution function, and `stream` the `Draw` trait and its one generator, `Xoshiro`. Those two are in Rattle's Rust
+//! dialect: proved safe, and tested against Python's numbers. The README says what each computes and where it comes from.
+
+#![targets("x86_64-linux")]
+
+mod normal;
+mod stream;
+mod words;
+
+#[cfg(test)]
+mod tests;
+
+pub use normal::ndtri;
+pub use stream::{Draw, Xoshiro, TWO_53};
+pub use words::{advance, fnv1a, fnv_step, scramble, seeded, splitmix_mix, splitmix_state};
