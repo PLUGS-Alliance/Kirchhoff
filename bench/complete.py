@@ -81,7 +81,7 @@ def functions(circuit):
 
     isolated = [ref for ref in of('transformer')]
     add('insulation between the panel and the mains', True, 2, 'H15 and H16: the panel\'s frame and wires can be touched', '' if isolated else 'no transformer stands between', isolated)
-    bad_y = [ref for ref in c.parts if c.kind(ref) == 'cap' and own(ref) != 'cap-y' and ends(ref) & {'PV', 'PGND', 'SW1', 'SW2'} and ends(ref) & (to_l | to_n | {'LINK', 'HRET', 'BRET'})]
+    bad_y = [ref for ref in c.parts if c.kind(ref) == 'cap' and own(ref) != 'cap-y' and ends(ref) & c.panel_side() and ends(ref) & (to_l | to_n | {'LINK', 'HRET', 'BRET'})]
     add('only capacitors of class Y across that insulation', True, 2, 'H16: what leaks through them goes through a person', f'{bad_y[0]} is none' if bad_y else '', [ref for ref in c.parts if own(ref) == 'cap-y'])
 
     x_caps = [ref for ref in of('cap') if across(ref)]

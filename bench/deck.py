@@ -131,6 +131,22 @@ class Circuit:
                         grown = True
         return found
 
+    def panel_side(self):
+        """The power nets on the panel's side of the transformers' insulation, found from the circuit and not by name."""
+        found = {'PV', 'PGND'}
+        grown = True
+        while grown:
+            grown = False
+            for ref in self.parts:
+                pairs = self.joins(ref)[:1] if self.kind(ref) == 'transformer' else self.joins(ref)
+                for a, b in pairs:
+                    if a is None or b is None:
+                        continue
+                    if (a in found) != (b in found):
+                        found |= {a, b}
+                        grown = True
+        return found
+
     def series(self, kinds, start, stop):
         """The parts of these kinds on the way between two nets, if there is one way."""
         seen, queue = {start}, [(start, [])]
