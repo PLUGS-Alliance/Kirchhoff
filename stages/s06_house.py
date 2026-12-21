@@ -7,8 +7,9 @@ the current in each segment of each branch, each conductor's temperature, the vo
 the events (a breaker that opens, the inverter's own trips). The limits come from whoever is harmed: the Code's rating
 of the wire, the insulation's rating, CSA's voltage range. None is the device's own figure.
 
-What runs is a design check in the sense of the stages paper's check: it predicts, and nothing is measured yet. The
-house is the stage 5 paper's first slice, a 1960s Calgary bungalow on a 100 A service, built by hand.
+What runs is the check of the stages paper: it predicts now, and the physical half measures later. The gauge gate is a
+design check: it reads the branch's breaker and wire only. The house is the stage 5 paper's first slice, a 1960s
+Calgary bungalow on a 100 A service, built by hand.
 """
 import json, math
 
@@ -457,13 +458,13 @@ def run(ctx):
             judged.write('verdict', words, case='the house', passed=not bad, why=', '.join(bad) or 'every branch',
                          check='design check', limit_source=source, limit_mark=mark)
             continue
-        place.judge(judged, words, shares[name], SHARE, 'share of days', 'lower', source, mark, check='design check',
+        place.judge(judged, words, shares[name], SHARE, 'share of days', 'lower', source, mark, check='the check',
                     case='the device on the outdoor receptacle')
     judged.write('note', 'the house without the device', case='the house', shares=house_own(allowed[2], I),
                  text='the share of days on which the outdoor and dining branch, with no device, has a wire over 90 degC or an outlet out of range: the house\'s own, reported and not charged to the device')
     big_failed, big_shares = judge_case(branch, big, big_without, I)
     judged.write('verdict', 'an 800 W kit not built to the Specification in the same place', case='800 W kit',
-                 passed=not big_failed, why=', '.join(big_failed) or 'no gate broken', shares=big_shares, check='design check')
+                 passed=not big_failed, why=', '.join(big_failed) or 'no gate broken', shares=big_shares, check='the check')
     kitchen = bungalow()[1]
     drawn = draw_branch(kitchen, I, place.numpy_rng(ctx, 'house-misuse'), n, kit={'at': 2, 'leg': 1})
     misuse_w = solve(kitchen, drawn, I, device=True)
@@ -473,7 +474,7 @@ def run(ctx):
                 'shares': misuse_shares}] if misuse_failed else []
     judged.write('verdict', 'misuse: the device on one leg of the split kitchen receptacle', case='misuse',
                  passed=not misuse_failed, why=', '.join(misuse_failed) or 'no gate broken', shares=misuse_shares,
-                 check='design check', note='a failure only under misuse goes on the hazard list and does not fail the stage')
+                 check='the check', note='a failure only under misuse goes on the hazard list and does not fail the stage')
 
     drawn = draw_branch(kitchen, I, place.numpy_rng(ctx, 'house-misuse-800'), n, kit={'at': 2, 'leg': 1, 'power': I['kit_800'], 'panel': I['panel_800']})
     misuse8_w = solve(kitchen, drawn, I, device=True)
@@ -481,7 +482,7 @@ def run(ctx):
     misuse8_failed, misuse8_shares = judge_case(kitchen, misuse8_w, misuse8_o, I)
     judged.write('verdict', 'misuse: an 800 W kit on one leg of the split kitchen receptacle', case='misuse, 800 W kit',
                  passed=not misuse8_failed, why=', '.join(misuse8_failed) or 'no gate broken', shares=misuse8_shares,
-                 check='design check', neutral_amps=place.triple(misuse8_w['raw'][0][2].max(axis=1)))
+                 check='the check', neutral_amps=place.triple(misuse8_w['raw'][0][2].max(axis=1)))
     if misuse8_failed:
         hazards.append({'placement': 'an 800 W kit, not built to the Specification, on one leg of the split kitchen receptacle',
                         'gates': misuse8_failed, 'shares': misuse8_shares})
@@ -529,7 +530,7 @@ def run(ctx):
         case_failed, case_shares = judge_case(branch, with_, without, I)
         sorting.append({'case': case['case'], 'faulty': case['faulty'], 'refused': bool(case_failed),
                         'why': ('breaks the gate: ' + '; '.join(GATE_WORDS[g][0] for g in case_failed) if case_failed else 'every gate holds'),
-                        'check': 'design check', 'shares': case_shares})
+                        'check': 'the check, and a design check of the gauge', 'shares': case_shares})
     pool_log = ctx.log(STAGE, 'pool')
     sorted_ = place.sort_pool(pool_log, sorting, f'{path.name}: house branches, each refused when a gate breaks')
 
@@ -540,7 +541,7 @@ def run(ctx):
                    'gates_failed': failed, 'shares': shares},
         'hazards': hazards, 'pool': sorted_, 'inputs': marks, 'inputs_line': I.line(),
         'models_agree': f'{sum(agree)} of {len(agree)} comparisons with plugs-models heat',
-        'predictions_sha256': digest, 'why_not_yet': WHY_NOT_YET, 'check': 'design check: predict now, measure at Rev 1',
+        'predictions_sha256': digest, 'why_not_yet': WHY_NOT_YET, 'check': 'the check: predict now, measure at Rev 1; the gauge gate is a design check',
         'counterpart': 'a test house, then volunteer homes (Rev 1)',
     }
     return common.summary(ctx, STAGE, verdict, sorted_['score'],

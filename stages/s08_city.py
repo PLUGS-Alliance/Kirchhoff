@@ -10,7 +10,7 @@ Seven fleets return after the outage, so the stage can compare spread waits with
 spread waits and a ramp; C, identical waits and a step; D, a random delay and a step, which IEEE 1547 allows small units
 and H1 does not; E, no wait; F, a 50 s ramp; and the rooftop systems on the same feeders, hardwired and not built to the
 Specification. Each unit's own curve comes from the twin: the device waits 305.8 s and reaches 95 % of its rating
-286.53 s after its first power, and its greatest rise in any one second is 1.87 % in the sun room and 2.7 % in GAPS 14.
+286.53 s after its first power, and its greatest rise in any one second is 1.87 % in its sun check (verdicts.txt) and 2.7 % in GAPS 14.
 
 What runs is the check of the stages paper for the crowd, and a design check of each fleet's declaration.
 """
@@ -52,7 +52,7 @@ def inputs(ctx):
     I.range('sun', 0.3, 0.7, 0.95, 'share', '?', "a guess: the light when the event comes, as a share of the unit's full output", high=1.0)
     I.range('home_kw', 0.8, 1.5, 2.5, 'kW', '?', "a guess: a home's load in that hour, after diversity", low=0.3)
     I.range('pickup', 1.5, 2.0, 3.0, 'times', '?', 'a guess: cold load pickup, the load just after a long outage over the load before it', low=1.0)
-    I.range('pickup_tau', 10, 20, 40, 'min', '?', 'a guess: how fast cold load pickup fades')
+    I.range('pickup_tau', 10, 20, 40, 'min', '?', 'a guess: how fast cold load pickup fades', low=2)
     I.range('roof_share', 0.02, 0.05, 0.10, 'share of homes', '?', 'a guess: homes with a hardwired rooftop system')
     I.range('rooftop', 4, 7, 10, 'kW', '?', 'a guess: a rooftop system, DC')
     I.range('roof_ramped', 0.3, 0.5, 0.8, 'share', '?', 'a guess: rooftop inverters set to IEEE 1547-2018, which ramp; the rest wait 300 s and step', high=1.0)

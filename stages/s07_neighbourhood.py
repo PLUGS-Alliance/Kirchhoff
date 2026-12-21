@@ -282,9 +282,9 @@ def run(ctx):
     preds.append({'what': 'winter evening: the far customer under 114 V', 'probability': low})
 
     # Hosting capacity: units in every home before the far customer passes 126 V, or the transformer its nameplate.
-    room = I['range_a_top'] - none['v_far']
+    headroom = I["range_a_top"] - none["v_far"]
     per = shares[1.0]['units_rise']
-    by_volts = np.where(per > 0, np.maximum(room, 0) / per, np.inf)
+    by_volts = np.where(per > 0, np.maximum(headroom, 0) / per, np.inf)
     unit = np.minimum(I['device_power'], I['panel_dc'] * I['device_share'] * s['sun'])
     kva = s['xfmr_kva'] * 1000
     load = (s['midday_load'][:, None] * s['spread'] * (np.arange(1, HOMES + 1)[None, :] <= s['homes'][:, None])).sum(1)
@@ -307,7 +307,7 @@ def run(ctx):
             share = float(broken.mean())
             verdicts[(units, name)] = share <= SHARE
             place.judge(judged, f'{"one unit" if units == 1 else "two units"} in every home: {PAIRED[name]}',
-                        share, SHARE, 'share of days', 'lower', source, mark, check='design check', case=f'{units} a home')
+                        share, SHARE, 'share of days', 'lower', source, mark, check='the check', case=f'{units} a home')
     failed = [name for (units, name), ok in verdicts.items() if units == 1 and not ok]
 
     # The comparison with PLUGS's feeder model.
@@ -364,7 +364,7 @@ def run(ctx):
         eve = street(cs, I, evening=True)
         g = gates(mid, None, eve, I, paired=False)
         broken = [name for name, b in g.items() if float(b.mean()) > SHARE]
-        sorting.append({'case': case['case'], 'faulty': case['faulty'], 'refused': bool(broken), 'check': 'design check',
+        sorting.append({'case': case['case'], 'faulty': case['faulty'], 'refused': bool(broken), 'check': 'the check',
                         'why': ('breaks the gate: ' + '; '.join(GATE_WORDS[b][0] for b in broken)) if broken else 'every gate holds',
                         'shares': {name: round(float(b.mean()), 4) for name, b in g.items()}})
     pool_log = ctx.log(STAGE, 'pool')

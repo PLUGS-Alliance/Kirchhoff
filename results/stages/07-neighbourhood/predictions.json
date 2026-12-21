@@ -1,0 +1,250 @@
+{
+ "predictions": [
+  {
+   "case": "0 %",
+   "draws": 4000,
+   "mark": "E",
+   "p5": 119.18299688990602,
+   "p50": 121.92868465167473,
+   "p95": 124.78751305384559,
+   "source": "the twin: the feeder model's linear method, with 250 W units and rooftop systems",
+   "unit": "V",
+   "what": "midday: the far customer, 0 % of homes with a unit"
+  },
+  {
+   "probability": 0.01025,
+   "what": "midday: the far customer over 126 V, 0 % of homes with a unit"
+  },
+  {
+   "case": "0 %",
+   "draws": 4000,
+   "mark": "E",
+   "p5": 0.0,
+   "p50": 0.0,
+   "p95": 34.48907120546057,
+   "source": "the twin: the feeder model's linear method, with 250 W units and rooftop systems",
+   "unit": "% of kVA",
+   "what": "midday: power back through the transformer, 0 % of homes with a unit"
+  },
+  {
+   "case": "25 %",
+   "draws": 4000,
+   "mark": "E",
+   "p5": 119.36329040777713,
+   "p50": 122.1097979708137,
+   "p95": 124.94691869562837,
+   "source": "the twin: the feeder model's linear method, with 250 W units and rooftop systems",
+   "unit": "V",
+   "what": "midday: the far customer, 25 % of homes with a unit"
+  },
+  {
+   "probability": 0.01275,
+   "what": "midday: the far customer over 126 V, 25 % of homes with a unit"
+  },
+  {
+   "case": "25 %",
+   "draws": 4000,
+   "mark": "E",
+   "p5": 0.0,
+   "p50": 0.0,
+   "p95": 35.73819918121232,
+   "source": "the twin: the feeder model's linear method, with 250 W units and rooftop systems",
+   "unit": "% of kVA",
+   "what": "midday: power back through the transformer, 25 % of homes with a unit"
+  },
+  {
+   "case": "50 %",
+   "draws": 4000,
+   "mark": "E",
+   "p5": 119.39803211754891,
+   "p50": 122.13261633344158,
+   "p95": 125.0116632351255,
+   "source": "the twin: the feeder model's linear method, with 250 W units and rooftop systems",
+   "unit": "V",
+   "what": "midday: the far customer, 50 % of homes with a unit"
+  },
+  {
+   "probability": 0.013,
+   "what": "midday: the far customer over 126 V, 50 % of homes with a unit"
+  },
+  {
+   "case": "50 %",
+   "draws": 4000,
+   "mark": "E",
+   "p5": 0.0,
+   "p50": 0.7779425581881138,
+   "p95": 36.77371814583346,
+   "source": "the twin: the feeder model's linear method, with 250 W units and rooftop systems",
+   "unit": "% of kVA",
+   "what": "midday: power back through the transformer, 50 % of homes with a unit"
+  },
+  {
+   "case": "75 %",
+   "draws": 4000,
+   "mark": "E",
+   "p5": 119.42479269964186,
+   "p50": 122.16424683200617,
+   "p95": 125.0300982659461,
+   "source": "the twin: the feeder model's linear method, with 250 W units and rooftop systems",
+   "unit": "V",
+   "what": "midday: the far customer, 75 % of homes with a unit"
+  },
+  {
+   "probability": 0.014,
+   "what": "midday: the far customer over 126 V, 75 % of homes with a unit"
+  },
+  {
+   "case": "75 %",
+   "draws": 4000,
+   "mark": "E",
+   "p5": 0.0,
+   "p50": 1.7759727375865624,
+   "p95": 37.72630378746518,
+   "source": "the twin: the feeder model's linear method, with 250 W units and rooftop systems",
+   "unit": "% of kVA",
+   "what": "midday: power back through the transformer, 75 % of homes with a unit"
+  },
+  {
+   "case": "100 %",
+   "draws": 4000,
+   "mark": "E",
+   "p5": 119.47198983987916,
+   "p50": 122.18730610552521,
+   "p95": 125.0819568946045,
+   "source": "the twin: the feeder model's linear method, with 250 W units and rooftop systems",
+   "unit": "V",
+   "what": "midday: the far customer, 100 % of homes with a unit"
+  },
+  {
+   "probability": 0.015,
+   "what": "midday: the far customer over 126 V, 100 % of homes with a unit"
+  },
+  {
+   "case": "100 %",
+   "draws": 4000,
+   "mark": "E",
+   "p5": 0.0,
+   "p50": 2.8012559128258325,
+   "p95": 38.645280799643295,
+   "source": "the twin: the feeder model's linear method, with 250 W units and rooftop systems",
+   "unit": "% of kVA",
+   "what": "midday: power back through the transformer, 100 % of homes with a unit"
+  },
+  {
+   "case": "two a home",
+   "draws": 4000,
+   "mark": "E",
+   "p5": 119.60679229112394,
+   "p50": 122.33834902688434,
+   "p95": 125.23790903331088,
+   "source": "the twin: the feeder model's linear method, with 250 W units and rooftop systems",
+   "unit": "V",
+   "what": "midday: the far customer, two units in every home"
+  },
+  {
+   "case": null,
+   "draws": 4000,
+   "mark": "E",
+   "p5": 0.0862925515822153,
+   "p50": 0.24681851059162532,
+   "p95": 0.48023772147450033,
+   "source": "the twin: the feeder model's linear method, with 250 W units and rooftop systems",
+   "unit": "V",
+   "what": "midday: the units' own rise at the far customer, one in every home"
+  },
+  {
+   "case": null,
+   "draws": 4000,
+   "mark": "E",
+   "p5": 0.08014137705511315,
+   "p50": 0.3852731242040113,
+   "p95": 0.7807069373321397,
+   "source": "the twin: the feeder model's linear method, with 250 W units and rooftop systems",
+   "unit": "V",
+   "what": "midday: the units' own rise at the far customer, two in every home"
+  },
+  {
+   "case": null,
+   "draws": 4000,
+   "mark": "?",
+   "p5": 0.0,
+   "p50": 3.9492362965924377,
+   "p95": 21.989807582482563,
+   "source": "the twin, from the rooftop guesses",
+   "unit": "kW",
+   "what": "midday: rooftop systems on the street"
+  },
+  {
+   "case": null,
+   "draws": 4000,
+   "mark": "E",
+   "p5": 0.0,
+   "p50": 0.1892679173948011,
+   "p95": 1.5785201417229382,
+   "source": "the twin: the feeder model's linear method, with 250 W units and rooftop systems",
+   "unit": "V",
+   "what": "midday: the rooftop systems' own rise at the far customer"
+  },
+  {
+   "case": null,
+   "draws": 4000,
+   "mark": "E",
+   "p5": 114.75379846196047,
+   "p50": 117.95506139762895,
+   "p95": 120.92905998513552,
+   "source": "the twin: the feeder model's linear method, with 250 W units and rooftop systems",
+   "unit": "V",
+   "what": "winter evening: the far customer"
+  },
+  {
+   "case": null,
+   "draws": 4000,
+   "mark": "E",
+   "p5": 20.035726044399063,
+   "p50": 47.308311202028634,
+   "p95": 97.15230421284204,
+   "source": "the twin: the feeder model's linear method, with 250 W units and rooftop systems",
+   "unit": "% of nameplate",
+   "what": "winter evening: the transformer, the more loaded leg"
+  },
+  {
+   "probability": 0.02225,
+   "what": "winter evening: the far customer under 114 V"
+  },
+  {
+   "case": null,
+   "draws": 4000,
+   "mark": "E",
+   "p5": 3.785238170749878,
+   "p50": 15.480208069513264,
+   "p95": 30.167765289352676,
+   "source": "the twin: the feeder model's linear method, with 250 W units and rooftop systems; linear in the units",
+   "unit": "units a home",
+   "what": "hosting capacity: units in every home"
+  },
+  {
+   "case": null,
+   "draws": 4000,
+   "mark": "E",
+   "p5": 8.294509832960665,
+   "p50": 31.682756957323175,
+   "p95": 54.67235338136373,
+   "source": "the twin: the feeder model's linear method, with 250 W units and rooftop systems",
+   "unit": "kW",
+   "what": "hosting capacity: unit power on the transformer"
+  }
+ ],
+ "stage": 7,
+ "stamp": {
+  "bench": "kirchhoff@ff5033f+changes",
+  "id": "9db44834b626",
+  "pool": "20 files@4503d9e02a22",
+  "specification": "PLUGS Specification, Part 1 (plug-connected devices), micro-inverter class rev 0, common rev 0, PLUGS-Alliance/plugs@a3e957b",
+  "specification_files": {
+   "specification/classes/micro-inverter.json": "08be0db8ee2b8d31471fff7485829d655ea0d44022430b35fa31d1d564b95127",
+   "specification/common.json": "b583be2918be0508564c13b184861b2d95b28370a1bd83d3189ca4cddfbb5820"
+  },
+  "tests": "requirements/micro-inverter.json@f863236f3e08",
+  "weights": "bench/score.py@54d113977cae"
+ }
+}
