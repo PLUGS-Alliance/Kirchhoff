@@ -1,0 +1,76 @@
+{
+  "about": "The full run of the twin: what tests/carry.py and its Rattle port (fullrun/, the program carry) run, in which order and beside what; what tests/keep.py and its port keep of the run; and how tests/spice.py and its port start ngspice. Code holds the methods and this file the facts (DATA-MODEL.md). A step's `twin` is the station the twin is asked for, `quick` the one asked instead with --quick, and `station` the id in bench/stations.json that the step serves, which is checked. `title` is how the step is printed, with {profile} for the profile's name; a step without a title is printed only if it fails. `chip` false runs the control code as it is compiled for this computer, with no firmware on the chip's model. `in` is the folder the station writes to, under the run's folder (or under the profile's folder). The station's own words go to `NAME.txt` in the run's folder, or in the profile's folder for a profile's step. The profiles are the limits file's (requirements/limits/CLASS.json), read through the pinned specification, in its order.",
+  "sources": ["tests/carry.py", "tests/keep.py", "tests/spice.py"],
+  "carry": {
+    "design": "devices/micro-inverter.json",
+    "stations": "bench/stations.json",
+    "firmware": "firmware",
+    "first": [
+      {"twin": "schematic", "station": "schematic", "title": "schematic"},
+      {"build": "firmware"}
+    ],
+    "lanes": [
+      {"name": "on the chip", "steps": [
+        {"twin": "firmware", "station": "firmware", "title": "firmware"},
+        {"twin": "trip", "quick": "trip-quick", "station": "trip", "title": "trip, in the rig"},
+        {"copy": "worst-island.json", "from": "", "to": "circuit"},
+        {"twin": "circuit-decks", "station": "circuit", "in": "circuit"},
+        {"solve": "circuit"},
+        {"twin": "circuit", "station": "circuit", "in": "circuit", "title": "circuit, by ngspice"},
+        {"copy": "losses.json", "from": "circuit", "to": ""},
+        {"copy": "losses-clamp.json", "from": "circuit", "to": ""}
+      ]},
+      {"name": "as compiled", "about": "These run the control code as it is compiled for this computer. On the chip's model, the ramp alone would take hours.", "steps": [
+        {"twin": "relay", "quick": "relay-quick", "station": "relay", "title": "relays", "chip": false},
+        {"twin": "jump", "quick": "jump-quick", "station": "jump", "title": "voltage jumps", "chip": false},
+        {"twin": "sun", "quick": "sun-quick", "station": "sun", "title": "sun and ramp", "chip": false},
+        {"twin": "house", "quick": "house-quick", "station": "house", "title": "harder houses", "chip": false},
+        {"twin": "wave", "quick": "wave-quick", "station": "wave", "title": "shape of the current", "chip": false}
+      ]},
+      {"name": "on the board", "steps": [
+        {"twin": "board", "station": "board", "title": "board"},
+        {"twin": "factory", "station": "factory", "title": "factory files"}
+      ]}
+    ],
+    "each_profile": {
+      "about": "Each settings profile the program carries, judged by its own utility's rules. Findings carry the profile's name, such as trip-hydro-quebec. The trip here is a tenth of the full one, which the first profile gets above.",
+      "in": "profiles/{profile}",
+      "steps": [
+        {"twin": "firmware", "station": "firmware", "title": "firmware, {profile}"},
+        {"twin": "trip-quick", "station": "trip", "title": "trip, {profile}"},
+        {"twin": "relay", "quick": "relay-quick", "station": "relay", "title": "relay, {profile}", "chip": false},
+        {"twin": "jump", "quick": "jump-quick", "station": "jump", "title": "jump, {profile}", "chip": false},
+        {"twin": "house", "quick": "house-quick", "station": "house", "title": "house, {profile}", "chip": false},
+        {"twin": "trip-deep-short", "station": "trip", "title": "trip-deep-short, {profile}", "chip": false},
+        {"twin": "trip-deep-motor-short", "station": "house", "title": "trip-deep-motor-short, {profile}", "chip": false}
+      ]
+    },
+    "last": [
+      {"twin": "heat", "station": "heat", "title": "heat"},
+      {"twin": "heat-deck", "station": "heat"},
+      {"solve": "heat"},
+      {"twin": "heat-answer", "station": "heat", "title": "heat, by ngspice"}
+    ],
+    "verdict": {
+      "headline": "0.16 s trip",
+      "first_line_of": {"twin": "trip", "quick": "trip-quick"},
+      "line_of": {"twin": "circuit"},
+      "line_with": "the longest island by ngspice"
+    }
+  },
+  "keep": {
+    "twin": ["schematic", "firmware", "trip", "relay", "jump", "sun", "house", "wave", "circuit", "board", "factory", "heat", "heat-answer"],
+    "files": ["board.jsonl", "board.svg", "heat.svg", "trip.json", "worst-island.json", "firmware.json", "release.json"],
+    "looked_in": ["", "firmware", "circuit"],
+    "circuit": "circuit/circuit.json",
+    "factory": "factory",
+    "bench": "stations.json",
+    "device": "the run that verdicts.txt is of",
+    "verdicts": {"pass": "pass", "fail": "fail", "not_run": "not run"},
+    "paths": {"machine": ["/home/", "/tmp/"], "refused": "/home/"}
+  },
+  "spice": {
+    "workers": 12,
+    "solver": "engine/engine.json"
+  }
+}

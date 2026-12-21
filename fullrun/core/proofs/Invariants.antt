@@ -1,0 +1,28 @@
+-- What each loop of src/ keeps.
+
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from Prim.Native.Nat use ℕ, ◌<◌, ◌≤◌
+from RattleGenerated.Prelude use ◌++◌, ◌≡◌
+from Rattle.fullrun_core.crate.given use kept-failing-given, pairs-each_profile-given, verdict-all_passed-given
+from Rattle.fullrun_core.specs use all_zero, failing, pairs, row
+
+-- What is kept so far, then the failing among what is left, is the failing among them all.
+abbrev pub kept-failing {𝓁} : kept-failing-given {𝓁, _}
+kept-failing = record {
+  loop-one = λ now. now.out ++ failing now.one-iterator ≡ failing now.stations.now;
+}
+
+-- The runs so far are the whole lanes of the profiles before p, and in p's lane the steps before s.
+abbrev pub pairs-each_profile {𝓁} : pairs-each_profile-given {𝓁, _}
+pairs-each_profile = record {
+  loop-p = λ now. (now.out ≡ pairs now.p now.steps) × (now.p ≤ now.profiles);
+  loop-s = λ now. (now.out ≡ pairs now.p now.steps ++ row now.p now.s) × (now.s ≤ now.steps) × (now.p < now.profiles);
+}
+
+-- What is left of the steps all ended with 0 exactly when all of them did, until one that did not.
+abbrev pub verdict-all_passed {𝓁} : verdict-all_passed-given {𝓁, _}
+verdict-all_passed = record {
+  loop-code = λ now. all_zero now.code-iterator ≡ all_zero now.codes.now;
+}
