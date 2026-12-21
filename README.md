@@ -127,10 +127,11 @@ python3 tests/kicad.py bazel-bin/server/server 40
 ## Use it
 
 ```bash
-python3 example/switched_load.py bazel-bin/server/server /tmp/switched-load.jsonl
+bazel build //server //example:switched_load
+bazel-bin/example/switched_load bazel-bin/server/server /tmp/switched-load.jsonl
 ```
 
-This draws the example, and writes the picture and the KiCad files beside the log. To let an agent draw, give its host this command as an MCP server over standard input and output:
+This draws the example, one call at a time, as an agent would, and writes the picture and the KiCad files beside the log. Its calls are [`server_tests/given/example.json`](server_tests/given/example.json). `bazel test //example:switched_load_test` draws it into a folder of the test's own. To let an agent draw, give its host this command as an MCP server over standard input and output:
 
 ```bash
 bazel-bin/server/server my-board.jsonl

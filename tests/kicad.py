@@ -19,9 +19,11 @@ import sys
 import tempfile
 
 HERE = pathlib.Path(__file__).resolve().parent
-sys.path[:0] = [str(HERE), str(HERE.parent / "example")]
+sys.path.insert(0, str(HERE))
 from client import Refused, Server  # noqa: E402
-from switched_load import draw  # noqa: E402
+
+# The example's calls: the example of record, which //example:switched_load draws too.
+EXAMPLE = HERE.parent / "server_tests" / "given" / "example.json"
 
 IMAGE = "kicad/kicad:10.0.9-full"
 # KiCad has no library for footprints that the board file itself defines, and it says so.
@@ -36,6 +38,12 @@ def docker(folder, *command):
         ["docker", "run", "--rm", "--network", "none", "-v", f"{folder}:/w", "-v", f"{HERE}:/t:ro", IMAGE, *command],
         capture_output=True, text=True, check=False,
     )
+
+
+def draw(call):
+    """Draws the example board, one call at a time: each call of the example of record, in order."""
+    for tool, args in json.loads(EXAMPLE.read_text()):
+        call(tool, **args)
 
 
 def claims(server):

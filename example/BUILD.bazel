@@ -1,0 +1,30 @@
+load("@rattle//bazel:rules.bzl", "rattle_binary")
+load("//server_tests:pipe.bzl", "pipe_test")
+
+# `switched_load SERVER OUTPUT.jsonl`: draws the example board through the built server, one call at a time, as an agent
+# would. Its calls are server_tests/given/example.json, the example of record; it speaks to the server through
+# //server_tests:pipe_client, which starts it through //run, so it is unproved. It took over from switched_load.py on
+# 21 December 2026. See switched_load.rs.
+rattle_binary(
+    name = "switched_load",
+    srcs = ["switched_load.rs"],
+    cc_deps = [],
+    proofs = [],
+    proved = False,
+    root = "switched_load.rs",
+    specs = [],
+    deps = [
+        "//json",
+        "//server_tests:pipe_client",
+        "//server_tests:tries_data",
+        "@rattle//library/std",
+    ],
+)
+
+# The example drawn by the built server, into the test's own folder: it passes when every call is taken, the check, the
+# view and the release too.
+pipe_test(
+    name = "switched_load_test",
+    driver = ":switched_load",
+    server = "//server",
+)

@@ -86,7 +86,8 @@ fn keeps_text() -> &'static str {
     include_str!("tries/score/keeps.json")
 }
 
-/// The example's calls, as example/switched_load.py made them on 21 December 2026.
+/// The example's calls, as example/switched_load.py made them on 21 December 2026: the example of record, which
+/// //example:switched_load draws.
 pub fn example() -> &'static str {
     example_text()
 }
