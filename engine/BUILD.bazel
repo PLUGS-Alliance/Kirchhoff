@@ -51,7 +51,8 @@ rattle_library(
     ],
 )
 
-# `bazel run //engine:grade -- DESIGN OUT [--profile NAME] [--stations a,b]`, or `--list`: bench/grade.py's command line.
+# `bazel run //engine:grade -- DESIGN OUT [--profile NAME] [--stations a,b]`, or `--list`: bench/grade.py's command line,
+# which it replaced.
 rattle_binary(
     name = "grade",
     srcs = glob(["grade/**"]),
@@ -69,7 +70,27 @@ rattle_binary(
     ],
 )
 
-# `bazel run //engine:mcp`: bench/mcp.py's five tools over MCP, on standard input and output.
+# `bazel run //engine:score -- HAND_IN OUT [--reference SCORE.json] [--twin PATH] [--workers N]`: bench/score.py's
+# command line, which it replaced. //ask starts it to score a model's hand-in.
+rattle_binary(
+    name = "score",
+    srcs = glob(["score/**"]),
+    cc_deps = [],
+    proofs = [],
+    proved = False,
+    root = "score/main.rs",
+    specs = [],
+    visibility = ["//visibility:public"],
+    deps = [
+        ":adapters",
+        ":engine",
+        "//json",
+        "//solver:docker",
+        "@rattle//library/std",
+    ],
+)
+
+# `bazel run //engine:mcp`: bench/mcp.py's five tools over MCP, on standard input and output, which it replaced.
 rattle_binary(
     name = "mcp",
     srcs = glob(["mcp/**"]),

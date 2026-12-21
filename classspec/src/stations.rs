@@ -57,7 +57,7 @@ pub fn table<L: Limits>(stations: &Value, world: &Value, device: &Value, limits:
     let mut lines: Vec<String> = Vec::new();
     lines.push(String::from("# Test stations and design checks"));
     lines.push(String::new());
-    lines.push(String::from("Generated from [`bench/stations.json`](bench/stations.json) by `python3 bench/stations_table.py`. Do not edit by hand."));
+    lines.push(String::from("Generated from [`bench/stations.json`](bench/stations.json) by `bazel run //classspec:stations_table`. Do not edit by hand."));
     lines.push(String::new());
     lines.push(pyjson::str_of(at(stations, "about")?));
     lines.push(String::new());

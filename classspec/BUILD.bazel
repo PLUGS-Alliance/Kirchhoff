@@ -1,3 +1,4 @@
+load("//:live.bzl", "live_test")
 load("@rattle//bazel:rules.bzl", "rattle_binary", "rattle_library", "rattle_test")
 
 # The class specification's scoring, the scorecard and the stations table: ports of bench/classspec.py,
@@ -47,7 +48,8 @@ rattle_binary(
     ],
 )
 
-# `bazel run //classspec:scorecard -- RESULTS_DIR [--requirements FILE] [--out FILE]`: bench/scorecard.py's.
+# `bazel run //classspec:scorecard -- RESULTS_DIR [--requirements FILE] [--out FILE] [--check]`: bench/scorecard.py's,
+# which it replaced. With --check it writes nothing and fails if the kept scorecard is not what its files make now.
 rattle_binary(
     name = "scorecard",
     srcs = ["cli/scorecard.rs"],
@@ -67,7 +69,7 @@ rattle_binary(
     ],
 )
 
-# `bazel run //classspec:stations_table [-- --check]`: bench/stations_table.py's.
+# `bazel run //classspec:stations_table [-- --check]`: bench/stations_table.py's, which it replaced.
 rattle_binary(
     name = "stations_table",
     srcs = ["cli/stations_table.rs"],
@@ -126,4 +128,17 @@ rattle_library(
 rattle_test(
     name = "bench_test",
     crate = ":bench",
+)
+
+# the_scorecard_is_of_this_run in bench/test.py: the kept results/micro-inverter/scorecard.json is what its files make
+# now, stamp and all. It runs on the working tree (live.bzl, `tree`), because the stamp sums the graders of every
+# package and reads PLUGS's repository beside it. It fails after a change to a grader until the scorecard is made again.
+live_test(
+    name = "scorecard_live_test",
+    args = [
+        "results/micro-inverter",
+        "--check",
+    ],
+    driver = ":scorecard",
+    tree = True,
 )

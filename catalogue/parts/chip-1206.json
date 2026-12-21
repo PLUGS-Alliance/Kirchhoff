@@ -1,0 +1,88 @@
+{
+ "type": "chip-1206",
+ "kind": "component",
+ "about": "What PLUGS buys for the type chip-1206 of devices/micro-inverter.json: its maker, an order number for each value, its body, and the KiCad model or the shape that draws it.",
+ "device_part": "CRCW1206",
+ "maker": "Vishay",
+ "land": "1206",
+ "orders": {
+  "499 kohm": {
+   "maker": "Vishay",
+   "number": "CRCW1206499KFKEA",
+   "mark": "K",
+   "source": "vishay-crcw1206499kfkea, p.2 table; p.3 key",
+   "read": "2026-12-20",
+   "description": "Thick-film chip resistor 1206, 1 %, 100 ppm/K, reel of 5000",
+   "for": [
+    "R27",
+    "R28",
+    "R30",
+    "R31",
+    "R33",
+    "R34"
+   ],
+   "note": "Part number built from the maker's key (p.3 'Part number and product description'); E96 values 1 % are in the range table (p.2). Not looked up as a stand-alone listing. 499 kohm is an E96 value; 9.1 kohm is E24, both allowed at 1 %."
+  },
+  "9.1 kohm": {
+   "maker": "Vishay",
+   "number": "CRCW12069K10FKEA",
+   "mark": "K",
+   "source": "vishay-crcw12069k10fkea, p.2 table; p.3 key",
+   "read": "2026-12-20",
+   "description": "Thick-film chip resistor 1206, 1 %, 100 ppm/K, reel of 5000",
+   "for": [
+    "R24",
+    "R25",
+    "R46",
+    "R47"
+   ],
+   "note": "Part number built from the maker's key (p.3 'Part number and product description'); E96 values 1 % are in the range table (p.2). Not looked up as a stand-alone listing. 499 kohm is an E96 value; 9.1 kohm is E24, both allowed at 1 %."
+  },
+  "0 ohm jumper": {
+   "maker": "Vishay",
+   "number": "CRCW12060000Z0EA",
+   "mark": "K",
+   "source": "vishay-crcw12060000z0ea, p.2 table (jumper); p.3 key (Z = jumper, 0000)",
+   "read": "2026-12-20",
+   "description": "Zero-ohm jumper 1206, Imax 3.5 A, reel of 5000",
+   "for": [
+    "R9",
+    "R18",
+    "R19",
+    "R23"
+   ],
+   "note": "Part number built from the maker's key (p.3 'Part number and product description'); E96 values 1 % are in the range table (p.2). Not looked up as a stand-alone listing."
+  }
+ },
+ "body": {
+  "datasheet": {
+   "length": "3.2 +0.10/-0.20 mm",
+   "width": "1.6 ±0.15 mm",
+   "height": "0.55 ±0.05 mm",
+   "terminal_length": "0.45 ±0.2 mm"
+  },
+  "datasheet_source": "vishay-crcw1206499kfkea, p.2 table; p.3 key",
+  "kicad": {
+   "footprint": "R_1206_3216Metric",
+   "library": "Resistor_SMD",
+   "model": "Resistor_SMD.3dshapes/R_1206_3216Metric.step",
+   "licence": "KiCad libraries, CC-BY-SA 4.0 with the KiCad libraries exception; the footprint file is kept in catalogue/kicad, the model is read from a KiCad install"
+  },
+  "height": [
+   "0.55 mm",
+   "K",
+   "vishay-crcw1206499kfkea, p.2 table; p.3 key"
+  ]
+ },
+ "sources": {
+  "vishay-crcw1206499kfkea": "https://www.vishay.com/docs/20035/dcrcwe3.pdf",
+  "vishay-crcw12069k10fkea": "https://www.vishay.com/docs/20035/dcrcwe3.pdf",
+  "vishay-crcw12060000z0ea": "https://www.vishay.com/docs/20035/dcrcwe3.pdf"
+ },
+ "notes": [],
+ "mass": [
+  "10 mg",
+  "K",
+  "vishay-crcw1206499kfkea, p.2 table; p.3 key"
+ ]
+}

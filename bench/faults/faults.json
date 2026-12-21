@@ -1,5 +1,5 @@
 {
- "about": "The facts of the planted faults: which design they are planted in, what a model is shown of it, how each edit is made, how the reviewer's list is ordered, and the words that the tally reads. Read by bench/faults/faults.py and by the Rattle crate faults/. Code holds methods, files hold facts (DATA-MODEL.md).",
+ "about": "The facts of the planted faults: which design they are planted in, what a model is shown of it, how each edit is made, how the reviewer's list is ordered, and the words that the tally reads. Read by the Rattle crate faults/ (and by bench/faults/faults.py until 21 December 2026). Code holds methods, files hold facts (DATA-MODEL.md).",
  "device": "devices/micro-inverter.json",
  "requirements": {
   "brief": "bench/brief.md",

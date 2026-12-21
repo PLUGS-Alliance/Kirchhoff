@@ -1,10 +1,9 @@
 # draw: the Draw port
 
-One random-number generator for every stage of the Bench, in Rattle, the same as `stages/draw.py` in Python. It is the
-**Draw** port of `DATA-MODEL.md`: a stage asks it for numbers from a seed and a salt, and holds no generator of its own.
-Stages 1 to 10 (`lifecycle/`, `place/`) and the class specification (`classspec/`) draw from it. `stages/draw.py` stays
-only while the grading group's Python (`bench/classspec.py`, `bench/scorecard.py`, `bench/faults/faults.py`) draws from it;
-the stages' own Python was retired on 21 December 2026.
+One random-number generator for every stage of the Bench, in Rattle. It was the same as `stages/draw.py` in Python, which
+was retired with the grading group's Python on 21 December 2026. It is the **Draw** port of `DATA-MODEL.md`: a stage
+asks it for numbers from a seed and a salt, and holds no generator of its own. Stages 1 to 10 (`lifecycle/`, `place/`),
+the class specification (`classspec/`) and the planted faults (`faults/`) draw from it.
 
 ## What it computes
 
@@ -32,11 +31,10 @@ correctly rounded in both.
   numbers (a word is a number under 2^64, and `rotl`, `xor`, the shifts and the products are defined there from
   arithmetic). Building the crate proves them: `rotl`, `splitmix_state`, `splitmix_mix`, `seeded`, `scramble`,
   `advance`, `fnv_step` and `fnv1a`.
-- `src/tests.rs` holds golden values that `python3 stages/draw.py` printed: the SplitMix64 state and words of seed 7,
+- `src/tests.rs` holds golden values that `python3 stages/draw.py` printed, before it was retired: the SplitMix64 state and words of seed 7,
   the 1000th word, the salted stream `Draw(7, 'house')`, FNV-1a of `7:house` and of `8:Québec` (UTF-8), four normals,
   `below` for n = 1, 3, 10 and 1000, a mixed stream of every call, and AS 241 at 2^-53, 0.5, 0.75 and other points. The
   words must be equal bit for bit; the doubles within 1e-15 relative.
-- `python3 stages/draw.py` runs its own self-test and prints the same golden JSON.
 
 ## Not done yet
 

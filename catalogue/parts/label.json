@@ -1,0 +1,27 @@
+{
+ "type": "label",
+ "kind": "hardware",
+ "about": "A part of the product that is not on the board: the rating label on the lid.",
+ "maker": "Brady",
+ "orders": {
+  "*": {
+   "maker": "Brady",
+   "number": "B-423 (glossy polyester) printed with Series R6000 ribbon",
+   "mark": "E",
+   "source": "research, Brady page via search snippet",
+   "read": "2026-12-20",
+   "description": "Polyester label material. Brady says UL recognised to UL 969, with a separate outdoor recognition (glass, thermoset polyester, PVF surfaces) for solar identification. A 2012 TDS cites UL file MH17154 (not confirmed current).",
+   "note": "Painted or anodised aluminium: check the outdoor recognition covers metal. 3M 7818: not found."
+  }
+ },
+ "sources": {
+  "research": "https://www.bradyid.com/b-423"
+ },
+ "body": {},
+ "figures": {
+  "ul": "UL 969",
+  "file": "MH17154 (2012 TDS)"
+ },
+ "dimensions_read": {},
+ "listing": "UL 969 recognised"
+}

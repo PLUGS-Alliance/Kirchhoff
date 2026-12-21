@@ -1,0 +1,31 @@
+{
+ "type": "star-washer",
+ "kind": "hardware",
+ "about": "A part of the product that is not on the board: the toothed washer under each ring terminal, that bites through what anodising is left.",
+ "maker": "any",
+ "orders": {
+  "*": {
+   "maker": "any",
+   "number": "DIN 6797 A 4.3 A2",
+   "mark": "?",
+   "source": "research, none",
+   "read": "2026-12-20",
+   "description": "Star lock washer for the ring terminal bond. Maker part number not researched.",
+   "note": "Anodised surface under the ring terminal must be masked or removed or the 100 mohm limit fails."
+  }
+ },
+ "sources": {},
+ "body": {
+  "outside": [
+   "8 mm",
+   "?",
+   "research"
+  ]
+ },
+ "figures": {},
+ "dimensions_read": {
+  "id": "4.3 mm",
+  "od": "8 mm (DIN 6797 A, known standard, not read here)"
+ },
+ "listing": "?"
+}

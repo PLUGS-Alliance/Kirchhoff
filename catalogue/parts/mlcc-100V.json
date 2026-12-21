@@ -1,0 +1,53 @@
+{
+ "type": "mlcc-100V",
+ "kind": "component",
+ "about": "What PLUGS buys for the type mlcc-100V of devices/micro-inverter.json: its maker, an order number for each value, its body, and the KiCad model or the shape that draws it.",
+ "device_part": "C3225X7S2A475K200AB",
+ "maker": "TDK",
+ "land": "1210",
+ "orders": {
+  "4.7 uF": {
+   "maker": "TDK",
+   "number": "C3225X7S2A475K200AB",
+   "mark": "K",
+   "source": "tdk-c3225x7s2a475k200ab, TDK Product Center part page, status Production",
+   "read": "2026-12-20",
+   "description": "MLCC 4.7 uF ±10 %, 100 V, X7S, 1210",
+   "for": [
+    "C5",
+    "C6",
+    "C7",
+    "C8",
+    "C14"
+   ],
+   "note": "Number exists and is in production. X7S is not X7R; DC bias will cut a 4.7 uF 100 V part a lot at the bus voltage. One older distributor (Buerklin) lists it 'not for new designs'; TDK's own page says Production.",
+   "alternates": [
+    "C3225X7S2A475K200AE (soft termination, 2.0 mm, same ratings)"
+   ]
+  }
+ },
+ "body": {
+  "datasheet": {
+   "length": "3.20 ±0.40 mm",
+   "width": "2.50 ±0.30 mm",
+   "height": "2.00 ±0.20 mm",
+   "terminal": "0.20 mm min"
+  },
+  "datasheet_source": "tdk-c3225x7s2a475k200ab, TDK Product Center part page, status Production",
+  "kicad": {
+   "footprint": "C_1210_3225Metric",
+   "library": "Capacitor_SMD",
+   "model": "Capacitor_SMD.3dshapes/C_1210_3225Metric.step",
+   "licence": "KiCad libraries, CC-BY-SA 4.0 with the KiCad libraries exception; the footprint file is kept in catalogue/kicad, the model is read from a KiCad install"
+  },
+  "height": [
+   "2 mm",
+   "K",
+   "tdk-c3225x7s2a475k200ab, TDK Product Center part page, status Production"
+  ]
+ },
+ "sources": {
+  "tdk-c3225x7s2a475k200ab": "https://product.tdk.com/en/search/capacitor/ceramic/mlcc/info?part_no=C3225X7S2A475K200AB"
+ },
+ "notes": []
+}

@@ -92,7 +92,8 @@ fn parent(path: &str) -> String {
 }
 
 /// The root of Kirchhoff's repository: `$KIRCHHOFF_ROOT`; or, under `bazel run`, the workspace; or the nearest folder
-/// at or above the working folder that holds `runs/log.py`. Python's `log.py` starts `git` in its own folder, `runs/`.
+/// at or above the working folder that holds `runlog/BUILD.bazel`. `git` starts in the root's `runs/`, where the retired
+/// `runs/log.py` started it.
 fn root() -> Result<String, Fault> {
     if let Some(named) = variable("KIRCHHOFF_ROOT") {
         return Ok(named);
@@ -108,13 +109,13 @@ fn root() -> Result<String, Fault> {
     };
     let mut place = String::from(here);
     loop {
-        if exists(&join(&place, "runs/log.py")) {
+        if exists(&join(&place, "runlog/BUILD.bazel")) {
             return Ok(place);
         }
         let up = parent(&place);
         if up == place {
             return Err(Fault(String::from(
-                "LookupError: no runs/log.py here or above, so this is not in Kirchhoff's repository. Set KIRCHHOFF_ROOT.",
+                "LookupError: no runlog/BUILD.bazel here or above, so this is not in Kirchhoff's repository. Set KIRCHHOFF_ROOT.",
             )));
         }
         place = up;
@@ -445,6 +446,12 @@ fn written(name: &str, given: &Given, prices: &Prices) -> Result<(), Fault> {
 }
 
 fn main() {
+    // Under `bazel run`, a path on the command line is read from the folder it was started in, not the runfiles.
+    if let Some(caller) = variable("BUILD_WORKING_DIRECTORY") {
+        if std::env::set_current_dir(caller.as_str()).is_err() {
+            stop("runlog", Fault(format!("OSError: can't go to {}", caller)));
+        }
+    }
     let arguments: Vec<String> = std::env::args().collect();
     let name = match arguments.first() {
         Some(first) => prog(first),

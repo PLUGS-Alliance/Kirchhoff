@@ -25,7 +25,7 @@ fn run(check: bool) -> Result<bool, Refused> {
         if same {
             println!("STATIONS.md is what stations.json says");
         } else {
-            println!("STATIONS.md is not what stations.json says: run bench/stations_table.py");
+            println!("STATIONS.md is not what stations.json says: run bazel run //classspec:stations_table");
         }
         return Ok(same);
     }

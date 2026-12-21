@@ -1,0 +1,295 @@
+{
+ "type": "flyback",
+ "kind": "component",
+ "about": "What PLUGS buys for the type flyback of devices/micro-inverter.json: its maker, an order number for each value, its body, and the KiCad model or the shape that draws it.",
+ "device_part": "PQ 32/30 in N97, gapped",
+ "maker": "TDK core, wound to order",
+ "land": "PQ-32-30",
+ "orders": {
+  "Core set PQ 32/30, N97, ungapped": {
+   "maker": "TDK (EPCOS)",
+   "number": "B65879B0000R097",
+   "mark": "K",
+   "source": "tdk-epcos-b65879b0000r097, TDK PQ 32/30 datasheet (series B65879B, B65880E, Oct 2022), page 2",
+   "read": "2026-12-20",
+   "description": "Core set PQ 32/30, N97, ungapped",
+   "note": "Note the set is B65879B (PQ 32/30). B65877 is PQ 26/25 and B65879A is a PQ 32/20; do not use them. The datasheet says other AL values and air gaps are available on request - no gapped N97 PQ 32/30 is a catalogue item."
+  },
+  "Core set PQ 32/30, gapped to AL 216 nH (custom, on request)": {
+   "maker": "TDK (EPCOS)",
+   "number": "B65879B0xxxR097 (gap code to be assigned by TDK; request AL = 216 nH)",
+   "mark": "?",
+   "source": "tdk-epcos-b65879b0xxxr097-gap-code-to-be, Derived from the TDK table (my arithmetic); gap code not in datasheet",
+   "read": "2026-12-20",
+   "description": "Core set PQ 32/30, gapped to AL 216 nH (custom, on request)",
+   "note": "AL 216 nH with 5 turns gives 5.4 uH exactly: 216e-9 x 25 = 5.4 uH. No standard gapped AL for this core is published in the datasheet (and the TDK distributed-gap list shows 100 and 150 nH on a PQ 32/30 DG, different construction, not a near match). Nearest standard-style value would be 250 nH = 6.25 uH at 5 turns, or 4.65 turns for 5.4 uH, which is not a whole turn - so ask for a custom gap. Peak-flux check from the device file: L.Ipk/(N.Ae) = 332 mT implies Ipk = about 47 A at 5.4 uH, which is below saturation of N97 (~ 390 mT at 100 C per device file) with margin of only 15%."
+  },
+  "Coil former (bobbin), 1 section, 12 pins": {
+   "maker": "TDK (EPCOS)",
+   "number": "B65880E2012D001",
+   "mark": "K",
+   "source": "tdk-epcos-b65880e2012d001, TDK PQ 32/30 datasheet page 3 (accessories)",
+   "read": "2026-12-20",
+   "description": "Coil former (bobbin), 1 section, 12 pins",
+   "note": "Matches the land in the device file: 2 rows x 6 pins at 5 mm pitch, rows 30 mm apart (y = +/-15), x from -12.5 to +12.5; hole 1.1 mm for a 0.8 mm pin is good. Body 33 x 34.4 mm (device file says 35: use 34.4); height 32.8 (device file 33 is fine). Order codes for the same part also at Buerklin 82D596, Digi-Key B65880E2012D001 (E). Note the older B65880E0012D001 (Farnell/element14) is listed for PQ 32 as well: that is a different variant code; use E2012D001, which is the one in the 2022 datasheet."
+  },
+  "Core clamp / clip for PQ 32/30": {
+   "maker": "TDK (EPCOS)",
+   "number": "none listed in the PQ 32/30 datasheet",
+   "mark": "?",
+   "source": "tdk-epcos-none-listed-in-the-pq-32-30-da, TDK PQ 32/30 datasheet - no clamp, spring or yoke listed under accessories",
+   "read": "2026-12-20",
+   "description": "Core clamp / clip for PQ 32/30",
+   "note": "The datasheet lists only the coil former. For PQ cores the usual way is to glue the halves with an epoxy or cyanoacrylate and wrap them with polyester tape; tell the winder to do that. I did not find a clip order number. Search tried: TDK datasheet, Buerklin/Farnell lists, both only show the former."
+  },
+  "Triple-insulated wire for secondary (solid)": {
+   "maker": "Furukawa Electric TEX-E (sold by Block as TEX-E CU-TIW 100/0,60)",
+   "number": "CU-TIW 100/0,60",
+   "mark": "E",
+   "source": "furukawa-electric-tex-e-sold-by-block-as, Block datasheet for TEX-E (Block is a reseller; the datasheet title says 'TEX-E - Triple insulated copper wire')",
+   "read": "2026-12-20",
+   "description": "Triple-insulated wire for secondary (solid)",
+   "note": "Breakdown voltage and UL file number were NOT in the readable text of this datasheet (the approvals panel is an icon). The search found 0.5 and 0.6 mm sheets and others (0.25, 0.75, 0.9 mm). I did not find the Furukawa maker page. A solid 0.6 mm wire has 0.283 mm2 copper; the device file's secondary is 18 turns of litz at 60 mohm, so check which wire the winder actually has: 18 turns x 62 mm = 1.1 m of wire; 1.1 m of 0.6 mm solid = 72 mohm DC (about the same as the device file's 60 mohm), 2 in parallel = 36 mohm. Secondary current is only ~1.3 A rms at 120 V per phase so solid wire is enough and litz is optional. For a similar triple-insulated litz, Elektrisola sells 'TIW'/EFOLIT constructions (their site lists a TIW extruded product), no order number found."
+  },
+  "Primary litz wire (5 turns, about 8.5 A rms)": {
+   "maker": "Elektrisola (or any litz maker)",
+   "number": "custom construction - suggested 0.1 mm x 200 strands, served nylon/polyester, grade 2 enamel (no catalogue order number found)",
+   "mark": "?",
+   "source": "elektrisola-or-any-litz-maker-custom-con, Elektrisola litz info (strand range 0.020-0.300 mm, 2-23 000 strands, nylon serving up to 36 mm2 shown in search summary)",
+   "read": "2026-12-20",
+   "description": "Primary litz wire (5 turns, about 8.5 A rms)",
+   "note": "Strand diameter at 100 kHz: skin depth in copper about 0.2 mm at 100 C, so 0.1 mm strand diameter is acceptable. An alternative: 4 x 0.5 mm TIW is not sensible; use litz. Primary is on the panel (SELV/DVC-A) side, so it needs only functional insulation to its own core. Fit check: 5 x about 2.5 mm = 12.5 mm wide, one layer, fits in a 25.2 mm winding width (two layers if interleaved with the secondary)."
+  },
+  "Insulation tape between windings and margins": {
+   "maker": "3M",
+   "number": "1350F-1 (polyester, acrylic adhesive), colours 1350FY-1 yellow, 1350FW-1 white, 1350FB-1 black",
+   "mark": "E",
+   "source": "3m-1350f-1-polyester-acrylic-adhesive-co, SynFlex (3M reseller) datasheet 'updated 01/17'; the 3M URL gave 403",
+   "read": "2026-12-20",
+   "description": "Insulation tape between windings and margins",
+   "note": "UL file E17385 / OANZ2 also appears in 3M's own datasheet snippet (search summary, 'Nov 2024 sheet: UL510A OANZ2 E17385'). The 5.5 kV is per layer on 25 um film; for reinforced insulation use at least 3 layers (a common rule from IEC 61558: 3 layers of tape) - this rule is second-hand (?), confirm with the safety lab."
+  }
+ },
+ "body": {
+  "shape": [
+   {
+    "form": "box",
+    "from": [
+     "-16.5 mm",
+     "-17.2 mm",
+     "0.5 mm"
+    ],
+    "to": [
+     "16.5 mm",
+     "17.2 mm",
+     "7.0 mm"
+    ],
+    "colour": "#26282b"
+   },
+   {
+    "form": "box",
+    "from": [
+     "-16.0 mm",
+     "-11.0 mm",
+     "7.0 mm"
+    ],
+    "to": [
+     "16.0 mm",
+     "11.0 mm",
+     "33.0 mm"
+    ],
+    "colour": "#5d6066"
+   },
+   {
+    "form": "box",
+    "from": [
+     "-11.0 mm",
+     "-14.5 mm",
+     "7.0 mm"
+    ],
+    "to": [
+     "11.0 mm",
+     "14.5 mm",
+     "25.0 mm"
+    ],
+    "colour": "#b0753a"
+   }
+  ],
+  "shape_mark": "E",
+  "shape_source": "tdk-pq and tdk-former, 33 x 34.4 x 32.8 mm",
+  "colours": "colours are for the picture, chosen here from the maker photos",
+  "height": [
+   "32.8 mm",
+   "K",
+   "tdk-pq-n97, page 3"
+  ]
+ },
+ "sources": {
+  "tdk-pq-n97": "https://www.tdk-electronics.tdk.com/inf/80/db/fer/pq_32_30.pdf",
+  "tdk-epcos-b65879b0000r097": "https://www.tdk-electronics.tdk.com/inf/80/db/fer/pq_32_30.pdf",
+  "tdk-epcos-b65879b0xxxr097-gap-code-to-be": "https://www.tdk-electronics.tdk.com/inf/80/db/fer/pq_32_30.pdf",
+  "tdk-epcos-b65880e2012d001": "https://www.tdk-electronics.tdk.com/inf/80/db/fer/pq_32_30.pdf",
+  "tdk-epcos-none-listed-in-the-pq-32-30-da": "https://www.tdk-electronics.tdk.com/inf/80/db/fer/pq_32_30.pdf",
+  "furukawa-electric-tex-e-sold-by-block-as": "https://www.block.eu/fileadmin/2c9ee487807da57101809a0f85bf0019.CU_TIW_100_0_60_EN.pdf",
+  "elektrisola-or-any-litz-maker-custom-con": "https://www.elektrisola.com/Attachments/LitzWire%20Info/Litz%20Wire%20Types.pdf",
+  "3m-1350f-1-polyester-acrylic-adhesive-co": "https://www.synflex.com/en/product-range/insulate/electrical-adhesive-tapes/detail/datasheets/3mtm-no-1350f-1-195/"
+ },
+ "notes": [
+  "Discrepancies with the device file: body depth is 34.4 mm not 35; pin 0.8 mm; core and former confirmed K. Gapped core is a custom order. Failed sources: littelfuse.com (403 / expired certificate), 3M, TDK-gapped lists. Unconfirmed: clamp, litz order number, TEX-E breakdown voltage and UL file, exact hipot figure.",
+  "No maker sells this transformer: it is wound to order on the TDK core and former. BUILD.md lists the drawing that the winding house still needs."
+ ],
+ "made": "wound to order by a winding house, on the TDK core and former below, to the winding that follows",
+ "winding": {
+  "core": "TDK B65879B...R097 (PQ 32/30, N97), centre-post gap, target AL 216 nH (+/-3%), 2 halves, mass 57.4 g",
+  "al": "216 nH (ungapped 5000 nH), 5 turns -> 5.4 uH, 18 turns -> 70 uH; T1 sense winding 2 turns -> 0.86 uH",
+  "former": "TDK B65880E2012D001, 12 pins, 5 mm pitch, rows 30 mm apart, pin 0.8 mm, winding area AN 104 mm2, winding width 25.2 mm",
+  "windings": [
+   {
+    "name": "primary (panel side)",
+    "turns": 5,
+    "wire": "litz 0.1 mm x 200 strands, served",
+    "layers": "1 layer, 5 turns spaced over the 25 mm width; wound FIRST on the former tube",
+    "pins": [
+     "row A: 1+2 (start, two pins paralleled)",
+     "row A: 3+4 (finish, two pins paralleled)"
+    ],
+    "note": "8.5 A rms: put 2 pins per end (0.8 mm pin carries about 4 A each). Pin numbers are my assignment; check pin 1 and row A against the TDK drawing page 3."
+   },
+   {
+    "name": "primary layer 2 / interleave (optional)",
+    "turns": 0,
+    "wire": "none",
+    "layers": "Interleaving is not required for a 5-turn primary; leakage will come from 18 turns of secondary over 5 turns: ask the winder to measure leakage and try splitting the primary 2+3 around the secondary if leakage > 3% of Lm (= 0.16 uH).",
+    "pins": []
+   },
+   {
+    "name": "tape between primary and secondary",
+    "turns": 0,
+    "wire": "3M 1350F-1, 3 layers (0.19 mm), with margins",
+    "layers": "3 full layers across the whole winding width, ending 2 mm past the secondary on each side",
+    "pins": []
+   },
+   {
+    "name": "secondary (mains side)",
+    "turns": 18,
+    "wire": "TEX-E CU-TIW 100/0,60 (0.6 mm triple insulated), 1 wire or 2 in parallel for lower resistance; 2 layers of 9 turns",
+    "layers": "2 layers of 9 turns; 9 x 0.825 = 7.4 mm wide each (leave margin)",
+    "pins": [
+     "row B: 7 (start)",
+     "row B: 12 (finish)"
+    ],
+    "note": "Opposite row from the primary: row spacing 30 mm gives the creepage along the bobbin; secondary is on the mains side."
+   },
+   {
+    "name": "sense winding (T1 only)",
+    "turns": 2,
+    "wire": "TEX-E 0.3-0.5 mm or enamelled wire (low-voltage side; confirm with the control design)",
+    "layers": "1 layer on top of the primary side, over a layer of tape",
+    "pins": [
+     "row A: 5",
+     "row A: 6"
+    ],
+    "note": "Part of T1 'flyback-sense' only; T2 leaves pins 5, 6 unfitted."
+   }
+  ],
+  "insulation": "Reinforced insulation between primary and secondary: triple-insulated wire for the secondary (3 insulation layers in the wire itself, 3M 1350F-1 tape x 3 layers between windings as backup for the primary side, tape over the finished coil, and margin tape 2 mm at each flange so creepage is kept). Winders should place the secondary pins in row B, 30 mm away from row A. Treat with varnish or encapsulant if the safety lab asks for it.",
+  "tests": [
+   {
+    "test": "Inductance of primary (secondary open)",
+    "value": "5.4 uH, tolerance +/-10% (tolerance is my suggestion)",
+    "source": "device file",
+    "mark": "?"
+   },
+   {
+    "test": "Inductance of secondary",
+    "value": "about 70 uH (5.4 x (18/5)^2)",
+    "source": "turns-ratio arithmetic",
+    "mark": "?"
+   },
+   {
+    "test": "Leakage inductance, primary with secondary shorted",
+    "value": "under 3% of magnetising inductance (0.16 uH) is my target; Coilcraft NA5814 for comparison: 1.45 uH max of 55 uH (2.6%)",
+    "source": "Coilcraft Document 1042 rev 11/16/21 for the comparison; limit is mine",
+    "mark": "?"
+   },
+   {
+    "test": "DC resistance",
+    "value": "primary about 4 mohm, secondary about 60 mohm",
+    "source": "device file",
+    "mark": "?"
+   },
+   {
+    "test": "Turns ratio",
+    "value": "5:18 (T2), 5:18:2 (T1)",
+    "source": "device file",
+    "mark": "K"
+   },
+   {
+    "test": "Hipot primary to secondary, 1 minute, production",
+    "value": "3000 Vrms is a common figure for reinforced insulation on 120/240 V mains products; 4000 VAC is also used. Coilcraft rates its NA5814/NA5919 microinverter flybacks at 3000 Vrms for one minute primary to secondary. The final figure is set by the product standard (IEC 62109-1 / UL 1741 / IEC 62368-1) from the working voltage (secondary peak here about 395 V), so the safety lab must confirm it.",
+    "source": "Coilcraft Document 1042 (maker datasheet, K for that part only); the 2000 to 4000 V range from Advanced Energy application note (2 kV reinforced) and Power Integrations (4000 VAC reinforced, IEC 62368-1), seen only as search summaries",
+    "mark": "E"
+   },
+   {
+    "test": "Hipot windings to core, 1 minute",
+    "value": "1500 Vrms (Coilcraft's figure for its part)",
+    "source": "Coilcraft Document 1042",
+    "mark": "E"
+   },
+   {
+    "test": "Insulation resistance",
+    "value": "not sourced",
+    "source": "-",
+    "mark": "?"
+   },
+   {
+    "test": "Visual: margins, tape layers, wire not nicked, pin solder",
+    "value": "winder checklist; soldering at most 350 C for 3.5 s; start winding softly or the flanges break",
+    "source": "TDK PQ 32/30 datasheet",
+    "mark": "K"
+   }
+  ]
+ },
+ "winding_mark": "?",
+ "winding_source": "tdk-pq-n97, with the turns from the device file; pins, tape and tests are this research's proposal, for a winding house to confirm",
+ "off_the_shelf": [
+  {
+   "role": "Off-the-shelf flyback for micro-inverters: NOT a match",
+   "maker": "Coilcraft",
+   "number": "NA5814-AL (1:7, 230 V out) / NA5919-AL (1:4, 110 V out)",
+   "figures": {
+    "L_primary_uH": "55.0 +/-10% (150 kHz)",
+    "L_at_Ipk_min_uH": "44.0 / 38.5",
+    "DCR_pri_ohm": "0.0475 / 0.0480",
+    "DCR_sec_ohm": "0.360 / 0.110",
+    "leakage_max_uH": "1.45 / 1.58",
+    "Ipk_A": 13.6,
+    "max_power_W": 100,
+    "freq_kHz": 57,
+    "input_Vdc": "20-55",
+    "isolation": "3000 Vrms 1 min primary-secondary, 1500 Vrms windings-core",
+    "weight_g": 90
+   },
+   "dimensions": {
+    "footprint": "12 pins, 5.08 mm grid, 35.56 mm row spacing, body max 50 x 42.4 x 30.5 mm"
+   },
+   "url": "https://www.coilcraft.com/pdfs/na5814.pdf",
+   "where": "Coilcraft Document 1042, rev 11/16/21",
+   "read": "2026-12-20",
+   "mark": "K",
+   "notes": "Made for Microchip AN1444, 100 W, 57 kHz, 55 uH, ratio 1:4/1:7: not 5:18, not 5.4 uH, not 250 W. Two paralleled primaries. Useful only as a comparison and for the 3000 Vrms figure."
+  },
+  {
+   "role": "Other makers",
+   "maker": "Wurth Midcom / Pulse",
+   "number": "none found",
+   "figures": {},
+   "dimensions": {},
+   "url": "",
+   "where": "search: Wurth MID-FLYLT is for Linear Tech controllers; Pulse PA51xx are 80 uH DC/DC flybacks, none PQ 32/30 or microinverter",
+   "read": "2026-12-20",
+   "mark": "?",
+   "notes": "No PQ 32/30 off-the-shelf 5:18 5.4 uH part found at Wurth, Pulse or Coilcraft."
+  }
+ ]
+}

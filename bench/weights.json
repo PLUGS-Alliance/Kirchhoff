@@ -1,5 +1,5 @@
 {
-  "about": "The weights of the figures of merit in the Bench's index. They are a placeholder: PLUGS sets them. Every score names this file by its hash, through stages/common.py's stamp. A figure with weight 0 is shown beside the score and counts for nothing until PLUGS gives it a weight.",
+  "about": "The weights of the figures of merit in the Bench's index. They are a placeholder: PLUGS sets them. Every score names this file by its hash, through the stamp (engine/engine.json score.weights). A figure with weight 0 is shown beside the score and counts for nothing until PLUGS gives it a weight.",
   "index": {"loss": 0.35, "margin": 0.20, "heat": 0.15, "price": 0.15, "mass": 0.15},
   "diagnostic": {"builds": 0, "parts": 0},
   "set": "2026-12-20, the weights that bench/score.py has held since the first run"

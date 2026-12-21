@@ -1,5 +1,5 @@
 {
-  "about": "The revision of PLUGS's Specification that this device's requirements, test stations and design checks were graded against. Every Bench score names it, through stages/common.py's stamp. The files themselves stay in PLUGS's own repository; here they are named by commit and hash, so a changed file shows. Nothing in them is adopted: they are drafts.",
+  "about": "The revision of PLUGS's Specification that this device's requirements, test stations and design checks were graded against. Every Bench score names it, through the stamp (engine/, place/, classspec/). The files themselves stay in PLUGS's own repository; here they are named by commit and hash, so a changed file shows. Nothing in them is adopted: they are drafts.",
   "name": "PLUGS Specification, Part 1 (plug-connected devices)",
   "class": "micro-inverter",
   "rev": "class rev 0, common rev 0",

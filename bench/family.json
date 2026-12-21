@@ -255,7 +255,7 @@
   ]
  },
  "roles": {
-  "about": "Which given net, gate and pin plays which part in the rules of bench/brief.md, so that the builder in family/ names none of them in code. A kind's pins carry current in pairs, in the order of `pins` above with the drive pins left out: a switch's drain, then its source; a core's primary, its panel pin first, then its secondary; a bulk capacitor's +, then its -. A kind that `pins` doesn't list has the pins of `two_ends`. bench/family.py names these in its code and doesn't read this block. For isolation, a part of a kind in joined_in_pairs joins only the two nets of each of its pairs, one of a kind in joins_nothing joins no nets, and any other joins the nets of all its pins but the drive pins.",
+  "about": "Which given net, gate and pin plays which part in the rules of bench/brief.md, so that the builder in family/ names none of them in code. A kind's pins carry current in pairs, in the order of `pins` above with the drive pins left out: a switch's drain, then its source; a core's primary, its panel pin first, then its secondary; a bulk capacitor's +, then its -. A kind that `pins` doesn't list has the pins of `two_ends`. bench/family.py named these in its code and didn't read this block, until it was retired on 21 December 2026. For isolation, a part of a kind in joined_in_pairs joins only the two nets of each of its pairs, one of a kind in joins_nothing joins no nets, and any other joins the nets of all its pins but the drive pins.",
   "panel": "PV",
   "panel_return": "PGND",
   "line": "L",
@@ -303,7 +303,7 @@
   ]
  },
  "builder": {
-  "about": "The figures and limits that the builder uses to read a hand-in and to give its parts the figures that the decks ask for. bench/family.py holds the same numbers in its code. `brief` quotes the line of bench/brief.md that states a limit, and is null where the brief states none.",
+  "about": "The figures and limits that the builder uses to read a hand-in and to give its parts the figures that the decks ask for. bench/family.py held the same numbers in its code, until it was retired on 21 December 2026. `brief` quotes the line of bench/brief.md that states a limit, and is null where the brief states none.",
   "amounts": {
    "res.ohms": {
     "unit": "ohm",
@@ -471,7 +471,7 @@
   "store_winding": "AS"
  },
  "refusals": {
-  "about": "Each sentence that the builder refuses a hand-in with, and the line of bench/brief.md that states its rule. `{name}` is filled in. `brief` is null where the brief states no such rule: then the builder enforces something unsaid. bench/family.py writes the same sentences in its code.",
+  "about": "Each sentence that the builder refuses a hand-in with, and the line of bench/brief.md that states its rule. `{name}` is filled in. `brief` is null where the brief states no such rule: then the builder enforces something unsaid. bench/family.py wrote the same sentences in its code, until it was retired on 21 December 2026.",
   "no_parts": {
    "says": "there are no parts",
    "brief": "Your answer is a list of parts from the catalogue below and the nets that each part joins."

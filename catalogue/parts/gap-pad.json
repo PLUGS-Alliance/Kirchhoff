@@ -1,0 +1,43 @@
+{
+ "type": "gap-pad",
+ "kind": "hardware",
+ "about": "A part of the product that is not on the board: the soft pad on each block under the board and under the lid.",
+ "maker": "Henkel (Bergquist)",
+ "orders": {
+  "*": {
+   "maker": "Henkel (Bergquist)",
+   "number": "GP3000S30-0.040 (Gap Pad TGP 3000, 1.016 mm), cut to each block",
+   "mark": "E",
+   "source": "research, search summaries of Henkel page and Mouser TDS (the TDS and Henkel page could not be loaded)",
+   "read": "2026-12-20",
+   "description": "Soft gap filler 3.0 W/m K, thickness range 0.254-3.175 mm.",
+   "note": "Order number from a distributor URL (element14 listing 8783527) so E. The sources disagree on breakdown voltage and resistivity: use 2.5 kV as design value and read the April 2021 TDS before release. Mains-referenced parts through the pad need creepage rules, 2.5 kV across 1 mm is 2.5 kV/mm, fine for 120 V reinforced test of 3 kV only if breakdown is >3 kV: check."
+  }
+ },
+ "sources": {
+  "research": "https://www.henkel-adhesives.com/ca/en/product/thermal-gap-pad-materials/bergquist_gap_padtgp3000.html"
+ },
+ "body": {
+  "thick": [
+   "1.016 mm",
+   "K",
+   "research, the name"
+  ],
+  "breakdown": [
+   "2500 V",
+   "E",
+   "research, the lower of the two figures read"
+  ],
+  "colour": "#d77f8a"
+ },
+ "figures": {
+  "thermal_conductivity": "3.0 W/m K (name; value not seen on pages read)",
+  "breakdown": ">3000 VAC (2018 TDS); 2.5 kV in a distributor listing",
+  "volume_resistivity": "1x10^9 ohm m (2018 TDS) vs 85000 Mohm m in a distributor listing",
+  "ul94": "not confirmed"
+ },
+ "dimensions_read": {
+  "thickness": "1.016 mm (0.040 in), not exactly 1.0 mm"
+ },
+ "listing": "?"
+}

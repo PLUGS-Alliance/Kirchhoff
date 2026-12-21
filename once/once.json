@@ -1,0 +1,246 @@
+{
+ "about": "Facts that were written in more than one place and are now written once (DATA-MODEL.md, \"Facts written once\"): each with its one home and the ways a second copy was written before. A home is one file, or a Python program and its own Rattle port while both run. The patterns are Python's re, as //pyre reads them. `bazel run //once` checks that each home still holds its fact and that no other tracked file has a copy; results, prose, test fixtures and this file may quote them (once/README.md). Moved here from bench/test.py on 21 December 2026, when it was retired.",
+ "facts": [
+  {
+   "fact": "which way each figure is better",
+   "homes": [
+    "engine/engine.json"
+   ],
+   "patterns": [
+    "(?:'loss'|\"loss\")\\s*(:|=>)\\s*(Ok\\()?\\s*(['\"]less['\"]|-1)"
+   ]
+  },
+  {
+   "fact": "the clamp of a ratio",
+   "homes": [
+    "engine/engine.json"
+   ],
+   "patterns": [
+    "LEAST_RATIO|MOST_RATIO|(least|most)_ratio['\"]?\\s*:\\s*\\d"
+   ]
+  },
+  {
+   "fact": "the circuit stations and their order",
+   "homes": [
+    "bench/circuit.json"
+   ],
+   "patterns": [
+    "['\"]loads['\"],\\s*['\"]surge['\"],\\s*['\"]closing['\"]",
+    "['\"]small['\"],\\s*['\"]broken['\"]"
+   ]
+  },
+  {
+   "fact": "the low line",
+   "homes": [
+    "bench/circuit.json"
+   ],
+   "patterns": [
+    "(low_line|low_mains)['\"]?\\s*:\\s*\\d",
+    "voltage[^\\n]{0,40}\\*\\s*0\\.9\\b"
+   ]
+  },
+  {
+   "fact": "the fields every stamp must have",
+   "homes": [
+    "engine/engine.json"
+   ],
+   "patterns": [
+    "['\"]specification['\"],\\s*['\"]tests['\"],\\s*['\"]bench['\"],\\s*['\"]pool['\"]"
+   ]
+  },
+  {
+   "fact": "the folders of the pool",
+   "homes": [
+    "engine/engine.json"
+   ],
+   "patterns": [
+    "['\"]bench/faults['\"],\\s*['\"]results/faults['\"]"
+   ]
+  },
+  {
+   "fact": "where the limits file is",
+   "homes": [
+    "bench/spec.py",
+    "spec/pinned/src/lib.rs"
+   ],
+   "patterns": [
+    "requirements/limits/\\{",
+    "['\"]requirements['\"]\\s*/\\s*['\"]limits['\"]"
+   ]
+  },
+  {
+   "fact": "the trip time in the full run's headline",
+   "homes": [
+    "requirements/limits/micro-inverter.json"
+   ],
+   "patterns": [
+    "['\"]island['\"]:\\s*\\[\\s*['\"]160 ms",
+    "0\\.16 s trip"
+   ]
+  },
+  {
+   "fact": "the start charge of a drive in the house",
+   "homes": [
+    "devices/micro-inverter.json"
+   ],
+   "patterns": [
+    "['\"]drive_start['\"]",
+    "\\bvolts \\* 0\\.9\\b"
+   ]
+  },
+  {
+   "fact": "the twin's program",
+   "homes": [
+    "engine/engine.json"
+   ],
+   "patterns": [
+    "['\"]program['\"]:\\s*['\"]bazel-bin/twin/twin['\"]",
+    "(ROOT|parent|root)\\b[^\\n]{0,8}['\"]bazel-bin/twin/twin['\"]"
+   ]
+  },
+  {
+   "fact": "how much of the twin's words are kept",
+   "homes": [
+    "engine/engine.json"
+   ],
+   "patterns": [
+    "['\"]keep_said['\"]:\\s*400",
+    "['\"]says['\"]: said\\[:400\\]",
+    "\\]\\[0\\]\\[:300\\]"
+   ]
+  },
+  {
+   "fact": "the highest and lowest good mains and the wait, in the control board's rules",
+   "homes": [
+    "requirements/limits/micro-inverter.json"
+   ],
+   "patterns": [
+    "['\"]high_voltage['\"]:\\s*\\[\\s*['\"]110 %",
+    "\\*\\s*1\\.1\\s*\\*\\s*(math\\.sqrt|2\\.0f64)",
+    "\\*\\s*1\\.1\\s*$",
+    "\\(0\\.88\\s*\\*",
+    "\\(H10\\)['\"]\\)?,[^\\n]*\\b300\\.0\\b"
+   ]
+  },
+  {
+   "fact": "the mains' frequency, in the control board's rules",
+   "homes": [
+    "devices/micro-inverter.json"
+   ],
+   "patterns": [
+    "['\"]frequency['\"]:\\s*\\[['\"]60 Hz",
+    "(math\\.pi|PI) \\* 60(\\.0)? \\* (late|si\\()",
+    "1\\.5e-3 / 120\\b"
+   ]
+  },
+  {
+   "fact": "the rules in stage 8's words",
+   "homes": [
+    "requirements/limits/micro-inverter.json"
+   ],
+   "patterns": [
+    "['\"]wait['\"]:\\s*\\[\\s*['\"]300 s",
+    "under 300 s \\(H1",
+    "over 20 % \\(H1\\)",
+    "more than 20 % in 1 s"
+   ]
+  },
+  {
+   "fact": "the given nets of the power stage, in the gates",
+   "homes": [
+    "bench/family.json"
+   ],
+   "patterns": [
+    "\"bridge_return\":\\s*\"BRET\"",
+    "\\bnet\\(\\s*\"(PV|PGND|L|N|LINK|HRET|BRET)\"\\s*\\)",
+    "has_name\\(\\s*\"(PV|PGND|L|N|LINK|HRET|BRET)\"\\s*\\)",
+    "Nets::of\\(&\\[[^\\]]*\"(PV|PGND|L|N|LINK|HRET|BRET)\"",
+    "leading_to\\([^)]*\"(L|N)\"\\s*\\)",
+    "String::from\\(\"net:LINK\"\\)"
+   ]
+  },
+  {
+   "fact": "the chip's ground and supply, and the drivers' ground, in the gates",
+   "homes": [
+    "bench/family.json"
+   ],
+   "patterns": [
+    "\"drive_ground\":\\s*\"GNDP\"",
+    "\\bnet\\(\\s*\"(GNDM|M33|GNDP)\"\\s*\\)",
+    "Nets::of\\(&\\[[^\\]]*\"(GNDM|M33|GNDP)\""
+   ]
+  },
+  {
+   "fact": "the chip's pins that read the line, the neutral and the link, in the gates",
+   "homes": [
+    "bench/circuit.json"
+   ],
+   "patterns": [
+    "\"neutral\":\\s*\"PA4\"",
+    "\\(\\s*\"(line|neutral|link|panel)\",\\s*\"PA\\d+\""
+   ]
+  },
+  {
+   "fact": "the chip's pins that stop the drivers, reset it and start it, in the gates",
+   "homes": [
+    "bench/family.json"
+   ],
+   "patterns": [
+    "\"stop\":\\s*\"PA10\"",
+    "pin(_strict)?\\(\\s*\"(PA10|NRST|BOOT0)\"\\s*\\)"
+   ]
+  },
+  {
+   "fact": "the nets the chip reads the current and the heat on, in the gates",
+   "homes": [
+    "bench/family.json"
+   ],
+   "patterns": [
+    "\"current\":\\s*\"VI\"",
+    "has_net\\(\\s*\"(VI|TH)\"\\s*\\)"
+   ]
+  },
+  {
+   "fact": "the orders of the two phases, in the gates",
+   "homes": [
+    "bench/board.json"
+   ],
+   "patterns": [
+    "\"IN1\":\\s*\\[\\s*\"phase\"",
+    "\\[\\s*\"IN1\",\\s*\"IN2\"\\s*\\]"
+   ]
+  },
+  {
+   "fact": "the reference's relay coil and store winding, and a hand-in relay's drive pin, in the gates",
+   "homes": [
+    "bench/family.json"
+   ],
+   "patterns": [
+    "\"relay_coil\":\\s*\\[\\s*\"A1\"",
+    "pin(_strict)?\\(\\s*\"(A1|A2|AS|COIL)\"\\s*\\)",
+    "==\\s*\"AS\"\\s*\\{"
+   ]
+  },
+  {
+   "fact": "which pins of a kind carry its main current, in the gates",
+   "homes": [
+    "bench/kinds.json"
+   ],
+   "patterns": [
+    "\"power_pins\":\\s*\\{",
+    "pin(_strict)?\\(\\s*\"(C1|C2|B1|B2|SW|D|S|G|L|N)\"\\s*\\)"
+   ]
+  },
+  {
+   "fact": "the types that the gates know by name",
+   "homes": [
+    "bench/family.json"
+   ],
+   "patterns": [
+    "\"film-x2-small\":\\s*\"film-x2\"",
+    "type_name[^\\n]{0,24}(==|!=)\\s*\"(chip-fuse|mains-terminal|shunt|crystal|bulk|film-x2|film-x2-small)\"",
+    "\"film-x2-small\"\\s*=>\\s*Some"
+   ]
+  }
+ ]
+}
