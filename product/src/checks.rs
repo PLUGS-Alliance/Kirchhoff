@@ -352,6 +352,36 @@ pub fn fit(files: &Files, scene: &Scene, models: &Vec<Model>, mounts: usize, mou
     }
     // The board is held down.
     out.push(least(one("board"), "places found for the screws that hold the board down", mounts as f64, count(limits, "fit.mounts_least")? as f64, "pieces"));
+    // Each board screw stops short of the bottom of its boss's thread, and the drill that the thread is cut in leaves
+    // floor under it.
+    let screw = files.part(files.product.text("mounts.screw")?)?;
+    let reach = mm(screw, "body.long")? - scene.board - mm(screw, "body.washer")?;
+    out.push(most(one("board"), "how far each board screw reaches into its boss's thread, against the thread's depth", reach, mm(&files.product, "mounts.thread")?, "mm"));
+    let wall_floor = mm(&files.device, "box.wall")?;
+    out.push(least(one("box"), "the floor left under each boss's tapped hole", wall_floor + scene.below - mm(&files.product, "mounts.drill")?, mm(limits, "fit.floor_under")?, "mm"));
+    // The rim nuts: far enough from the flange's edge for the nut to clinch, and inside the hard stop.
+    let f = crate::enclosure::frame(files, scene)?;
+    let nut = files.part(files.product.text("box.screws.nut")?)?;
+    let hole = mm(nut, "body.hole")?;
+    let (ox0, oz0, ox1, oz1) = f.outside;
+    let (mut to_edge, mut to_stop) = (f64::MAX, f64::MAX);
+    for (x, z) in &f.screws {
+        let e = to_rounded_edge(*x, *z, (ox0 - f.flange, oz0 - f.flange, ox1 + f.flange, oz1 + f.flange), f.corner + f.flange);
+        let mut out_from = ox0 - *x;
+        for d in vec![*x - ox1, oz0 - *z, *z - oz1] {
+            if d > out_from {
+                out_from = d;
+            }
+        }
+        if e < to_edge {
+            to_edge = e;
+        }
+        if out_from - hole / 2.0 - f.stop_from < to_stop {
+            to_stop = out_from - hole / 2.0 - f.stop_from;
+        }
+    }
+    out.push(least(one("box"), "a rim nut's hole centre to the flange's edge, against the least that PEM asks", to_edge, mm(nut, "body.edge")?, "mm"));
+    out.push(least(one("box"), "the hard stop left between a rim nut's hole and the stop's inside edge", to_stop, mm(limits, "fit.stop_land")?, "mm"));
     for note in mount_notes {
         println!("  mounts: {}", note);
     }
@@ -428,4 +458,20 @@ pub fn picture(files: &Files, scene: &Scene, models: &Vec<Model>, placed: &Vec<P
     }
     out.push(most(one("board"), "parts whose KiCad model is missing from KiCad's 3D file", missing as f64, 0.0, "pieces"));
     Ok(out)
+}
+
+/// How far a point inside a rectangle with rounded corners stands from its edge.
+fn to_rounded_edge(x: f64, z: f64, r: (f64, f64, f64, f64), round: f64) -> f64 {
+    let cx = if x < r.0 + round { r.0 + round } else if x > r.2 - round { r.2 - round } else { x };
+    let cz = if z < r.1 + round { r.1 + round } else if z > r.3 - round { r.3 - round } else { z };
+    if (cx - x).abs() > 0.0 && (cz - z).abs() > 0.0 {
+        return round - ((x - cx) * (x - cx) + (z - cz) * (z - cz)).sqrt();
+    }
+    let mut d = x - r.0;
+    for e in vec![r.2 - x, z - r.1, r.3 - z] {
+        if e < d {
+            d = e;
+        }
+    }
+    d
 }

@@ -30,6 +30,11 @@
    "10 mm",
    "K",
    "design"
+  ],
+  "clearance": [
+   "4.5 mm",
+   "K",
+   "ISO 273, the medium clearance hole for M4"
   ]
  },
  "figures": {

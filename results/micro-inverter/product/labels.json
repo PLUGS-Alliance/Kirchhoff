@@ -169,6 +169,7 @@
   "earth": {"group": "base", "what": "earth: earth-stud"},
   "earth rings and nut": {"group": "base", "what": "the earth wire's and the lid wire's rings, a star washer and a nut"},
   "lamp": {"group": "lid", "what": "lamp: light-pipe"},
+  "lid stud": {"group": "lid", "what": "the stud pressed into the lid that the lid's bond wire is bolted to"},
   "wire PV+": {"group": "wires", "what": "PV+: wire-pv"},
   "wire PV-": {"group": "wires", "what": "PV-: wire-pv"},
   "wire L": {"group": "wires", "what": "L: cord"},

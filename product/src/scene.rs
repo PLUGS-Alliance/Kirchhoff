@@ -76,6 +76,8 @@ pub struct Scene {
     /// The light pipe: where it ends, the top of its lamp, the part it is over, its own part, and the thickness of the
     /// lid where it goes through.
     pub pipe: Option<(f64, f64, String, String, f64)>,
+    /// Where each thing through a wall ends inside the box, and the way in.
+    pub ends: Vec<(String, P, P)>,
     pub blocks: Vec<Cube>,
     pub holes: Vec<(f64, f64)>,
     /// Each part's body on the board, from its land and the catalogue's height.
@@ -353,7 +355,7 @@ pub fn build(files: &Files, holes: &Vec<(f64, f64)>) -> Result<Scene, String> {
         solids: Vec::new(), things: Vec::new(), materials: Vec::new(), width, height, below, board, top, lid_in, rim,
         inside: cube(p(ix0, 0.0, iz0), p(ix1, lid_in, iz1)),
         outside: cube(p(ox0 - flange, -wall, oz0 - flange), p(ox1 + flange, lid_in + lid_thick, oz1 + flange)),
-        tallest: tallest.clone(), entries: Vec::new(), runs: Vec::new(), pipe: None, blocks: Vec::new(), holes: holes.clone(), bodies: Vec::new(), feet: Vec::new(),
+        tallest: tallest.clone(), entries: Vec::new(), runs: Vec::new(), pipe: None, ends: Vec::new(), blocks: Vec::new(), holes: holes.clone(), bodies: Vec::new(), feet: Vec::new(),
     };
     let shell = scene.material("box", product.text("box.colour")?, 0.55, 0.45);
     let inner = scene.material("box inside", product.text("box.inside")?, 0.55, 0.5);
@@ -366,6 +368,10 @@ pub fn build(files: &Files, holes: &Vec<(f64, f64)>) -> Result<Scene, String> {
     base.slab(&outer, -wall, 0.0);
     base.ring(&outer, &inner_line, 0.0, rim);
     base.ring(&flange_line, &outer, rim - rim_thick, rim);
+    // The hard stop: a land on the flange outside the gasket, as high as the gasket is squeezed, that the lid comes down on.
+    let stop_from = mm(product, "box.stop.from")?;
+    let stop_line = rounded(ox0 - stop_from, oz0 - stop_from, ox1 + stop_from, oz1 + stop_from, corner + stop_from, per);
+    base.ring(&flange_line, &stop_line, rim, lid_in);
     let mut floor_in = Prim::new(inner);
     floor_in.slab(&inner_line, 0.0, 0.05);
     scene.thing("base", "base", "the box's base, machined from one plate", vec![base, floor_in]);
@@ -418,7 +424,8 @@ pub fn build(files: &Files, holes: &Vec<(f64, f64)>) -> Result<Scene, String> {
     let red = scene.material("gasket", &gasket_tint, 0.0, 0.8);
     let mut seal = Prim::new(red);
     let g_in = rounded(ix0 + 0.5, iz0 + 0.5, ix1 - 0.5, iz1 - 0.5, if corner > wall { corner - wall } else { 0.5 }, per);
-    let g_out = rounded(ox0 - 3.0, oz0 - 3.0, ox1 + 3.0, oz1 + 3.0, corner + 3.0, per);
+    let reach = mm(product, "box.stop.gasket")?;
+    let g_out = rounded(ox0 - reach, oz0 - reach, ox1 + reach, oz1 + reach, corner + reach, per);
     seal.ring(&g_out, &g_in, rim, lid_in);
     scene.thing("gasket", "lid", "the gasket, silicone foam squeezed to its hard stop", vec![seal]);
     // The lid's screws, and the nuts pressed into the rim.
@@ -750,6 +757,28 @@ pub fn build(files: &Files, holes: &Vec<(f64, f64)>) -> Result<Scene, String> {
             let long = mm(file, "body.long")?;
             scene.pipe = Some((origin.y - long, top + tall(files, over)?, String::from(over), part.clone(), panel));
         }
+    }
+    scene.ends = ends.clone();
+    // The stud under the lid that the lid's bond wire is bolted to, over the end of the thing it names.
+    if product.has("box.lid_stud.part") {
+        let stud = files.part(product.text("box.lid_stud.part")?)?;
+        let under = product.text("box.lid_stud.under")?;
+        let mut at: Option<P> = None;
+        for (n, e, _) in &ends {
+            if n.as_str() == under {
+                at = Some(*e);
+            }
+        }
+        let Some(e) = at else {
+            return Err(format!("the lid's stud goes over {}, and nothing called that comes through a wall", under));
+        };
+        let long = mm(stud, "body.long")?;
+        let r = mm(stud, "body.hole")? / 2.0;
+        let steel = scene.material("stainless", "#c9ccd1", 0.9, 0.3);
+        let mut rod = Prim::new(steel);
+        rod.rod(p(e.x, lid_in, e.z), p(e.x, lid_in - long, e.z), r, 12);
+        scene.thing("lid stud", "lid", "the stud pressed into the lid that the lid's bond wire is bolted to", vec![rod]);
+        scene.solid("the lid's stud", "box", cube(p(e.x - r, lid_in - long, e.z - r), p(e.x + r, lid_in, e.z + r)), Role::Earth);
     }
     // The wires.
     let wires = product.list("wires")?.clone();

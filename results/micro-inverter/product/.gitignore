@@ -5,3 +5,8 @@ viewer/
 *.kicad_prl
 # The -plain twins of the 3D files, for a browser that cannot run meshoptimizer's decoder: product check writes them.
 *-plain.glb
+# OpenCascade's reading of the box's STEP files, the font the drawing's sheets name, and the page the PDF is printed from:
+# make.sh writes them again.
+occ/
+fonts/
+drawing.html

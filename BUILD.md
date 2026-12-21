@@ -51,8 +51,8 @@ Bill lines to settle before an order:
 | --- | --- | --- |
 | Material, finish, masking | Have | `box.made` and `box.finish` in the product file |
 | Every dimension: walls, floor, flange, rim, corners, screw places, blocks, bosses, pedestals, holes for the inputs | Have, as data | The device file's `box` and `case`, and the product file. The blocks follow the heat room, cell by cell. |
-| A STEP model of the base and the lid | Missing | `product.glb` is a picture of triangles, not a solid a shop can machine from. This is the largest gap: see the plan in `PRODUCT.md`. |
-| A 2D drawing with tolerances and thread callouts | Missing | |
+| A STEP model of the base and the lid | Have, rev 0 | `base.step` and `lid.step`: AP214 solids, closed and checked by OpenCascade to 0.015 % of their volume. The MC4 and rim nut holes wait on their makers' drawings (in red on the drawing). |
+| A 2D drawing with tolerances and thread callouts | Draft | `enclosure-drawing.pdf`, two A3 sheets. It is not fit to send until the items in red are confirmed and a shop answers on the lid's pedestal undercut (`PRODUCT.md`, "The box for the shop"). |
 | Clinch nuts (PEM CLS-M4-1, ×8) and earth stud (PEM FHS-M4-12) pressed in | Have | `mechanical.csv` |
 
 ## Putting it together

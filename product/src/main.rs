@@ -11,7 +11,9 @@
 //! `RESULTS` is the twin's folder for the device, which holds the board's log.
 
 mod bom;
+mod brep;
 mod checks;
+mod enclosure;
 mod files;
 mod findings;
 mod geom;
@@ -23,6 +25,7 @@ mod meshopt;
 mod mounts;
 mod pack;
 mod scene;
+mod sheet;
 
 use drawing::api;
 use files::Files;
@@ -61,6 +64,38 @@ fn check(product: &str, results: &str) -> Result<bool, String> {
     let (lines, missing) = bom::write(&files, &scene, &out)?;
     bom::labels(&files, &scene, &out)?;
     println!("bill: {} lines, {} parts with no order number", lines, missing);
+    // The box as a shop makes it: the base and the lid as solids with true planes and cylinders, and a drawing of each.
+    let mut base = enclosure::base(&files, &scene)?;
+    let mut lid = enclosure::lid(&files, &scene)?;
+    let named = files.device.text("name").unwrap_or("the device");
+    let mut sizes = String::from("{");
+    for (name, body) in vec![("base", &mut base), ("lid", &mut lid)] {
+        let file = format!("{}.step", name);
+        let made = brep::step(body, &file, &format!("the {} of the box of {}, machined from 6061-T6", name, named), "2026-12-21T00:00:00")?;
+        findings::save(&out, &file, &made.text)?;
+        println!("{}: {} faces, {} cubic mm, written to {}/{}", name, made.faces, pack::fixed(made.volume, 1), out, file);
+        let (mut lo, mut hi) = ((f64::MAX, f64::MAX, f64::MAX), (-f64::MAX, -f64::MAX, -f64::MAX));
+        for pr in &body.prisms {
+            for sg in &pr.segs {
+                for q in vec![sg.a, sg.b] {
+                    lo = (if q.0 < lo.0 { q.0 } else { lo.0 }, if q.1 < lo.1 { q.1 } else { lo.1 }, lo.2);
+                    hi = (if q.0 > hi.0 { q.0 } else { hi.0 }, if q.1 > hi.1 { q.1 } else { hi.1 }, hi.2);
+                }
+            }
+            lo.2 = if pr.z0 < lo.2 { pr.z0 } else { lo.2 };
+            hi.2 = if pr.z1 > hi.2 { pr.z1 } else { hi.2 };
+        }
+        if sizes.len() > 1 {
+            sizes.push_str(", ");
+        }
+        sizes.push_str(&format!("\"{}\": {{\"file\": \"{}\", \"faces\": {}, \"volume\": {}, \"size\": [{}, {}, {}]}}", name, file, made.faces, pack::fixed(made.volume, 3), pack::fixed(hi.0 - lo.0, 3), pack::fixed(hi.1 - lo.1, 3), pack::fixed(hi.2 - lo.2, 3)));
+    }
+    sizes.push_str("}\n");
+    findings::save(&out, "enclosure.json", &sizes)?;
+    let (base_sheet, lid_sheet) = enclosure::sheets(&files, &scene, &base, &lid)?;
+    findings::save(&out, "base-drawing.svg", &sheet::draw(&base, &base_sheet)?)?;
+    findings::save(&out, "lid-drawing.svg", &sheet::draw(&lid, &lid_sheet)?)?;
+    println!("drawing: {}/base-drawing.svg and lid-drawing.svg, {} and {} holes, {} blocks and {} pedestals in their tables", out, base_sheet.holes.len(), lid_sheet.holes.len(), base_sheet.blocks.len(), lid_sheet.blocks.len());
     let mut pass = true;
     let fit = checks::fit(&files, &scene, &models, found.sites.len(), &found.notes)?;
     pass = findings::report(&out, "fit", "whether the product fits together: the parts' models on their lands, their heights, the room under the lid, the wires' way into the terminals, and what holds the board", &fit)? && pass;

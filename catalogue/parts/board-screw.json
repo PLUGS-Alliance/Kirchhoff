@@ -6,7 +6,7 @@
  "orders": {
   "*": {
    "maker": "any",
-   "number": "ISO 7045 M3 x 6 in PA66 (nylon), with a PA66 washer",
+   "number": "ISO 7045 M3 x 5 in PA66 (nylon), with a PA66 washer",
    "mark": "?",
    "source": "design, ISO 7045 as commonly tabled",
    "read": "2026-12-20",
@@ -27,9 +27,14 @@
    "design, ISO 7045"
   ],
   "long": [
-   "6 mm",
+   "5 mm",
    "E",
-   "design"
+   "design, 21 December 2026: 5 mm under the head, through the 1 mm board and a 0.5 mm washer, reaches 3.5 mm into a thread 4 mm deep; a 6 mm screw would bottom out"
+  ],
+  "washer": [
+   "0.5 mm",
+   "K",
+   "ISO 7089, an M3 washer is 0.5 mm thick"
   ]
  }
 }

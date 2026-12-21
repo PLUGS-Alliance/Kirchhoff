@@ -1969,7 +1969,7 @@
     "between": ["250 um", "E", "typical, between two plated holes"]
   },
   "case": {
-    "flange": ["12 mm", "K", "design, the rim outside the walls that the lid is screwed to, on the base and on the lid"],
+    "flange": ["14 mm", "E", "design, 21 December 2026: the rim outside the walls that the lid is screwed to, on the base and on the lid. 12 mm left the rim nuts' holes 6 mm from its edge, and PEM asks 6.9 mm of a CLS-M4; at 14 mm each nut sits at 7 mm, with the hard stop between it and the gasket"],
     "rim": ["3 mm", "K", "design, how thick the rim is"],
     "screws": ["8 pieces", "K", "design, M4 x 10 of stainless steel into threads in the rim. They come undone with one 3 mm key and go back in"],
     "screw": ["1.7 g", "E", "typical"],

@@ -2,7 +2,7 @@
 
 David, 20 December 2026, on the full product designer: see the whole device, tilt it, open it, see the boards and wiring, and make it "part of the simulation... part of the tests... part of the image", "detailed enough that could be sent and produce a real working device that matches the specification".
 
-This file covers the first working slice, built on 20 December 2026 on the branch `product-designer`, the second run of 21 December (a viewer fast enough for a phone, and the fit and insulation checks made to pass), and the plan from here. `BUILD.md` lists what a fabricator and an assembler need, and what is still missing.
+This file covers the first working slice, built on 20 December 2026 on the branch `product-designer`, the second run of 21 December (a viewer fast enough for a phone, the fit and insulation checks made to pass, and the box as a machinable STEP model with a drawing for the shop), and the plan from here. `BUILD.md` lists what a fabricator and an assembler need, and what is still missing.
 
 ## What it makes today
 
@@ -21,6 +21,9 @@ From the micro-inverter's device file, the board station's log and one new produ
 | `findings-picture.json` | How KiCad's models compare with the datasheets. |
 | `labels.json` | What each part is and what to order, for the viewer. |
 | `viewer/` | The phone viewer: tilt, open, X-ray, cut away, tap a part to see its order number and what the checks found on it. `make.sh` copies it and its files here; it is not committed. |
+| `base.step`, `lid.step` | The box's base and lid as solids a shop can machine from: STEP (ISO 10303-21) under AP214, in millimetres, with true planes and cylinders, written by Rattle from the same facts as everything else. See "The box for the shop". |
+| `base-drawing.svg`, `lid-drawing.svg`, `enclosure-drawing.pdf` | The drawing for the shop: one A3 sheet each, at 1:2, with a plan, two sections, a detail at 3:1, a table of every hole and boss and every block or pedestal by its place, the notes and a title block. The PDF is the two sheets printed. |
+| `enclosure.json` | What the designer found in its own solids: faces, volume and size. `step-check.mjs` compares OpenCascade's reading with it. |
 | `shots/` | Eight pictures, 3200 by 2000 pixels: closed, open, inside, X-ray, cut away, from above, the wire entries and the clearances. They stay private until the checks pass. |
 
 Run it from the repository's root, after the twin's board station:
@@ -30,7 +33,7 @@ product/make.sh products/micro-inverter.json results/micro-inverter
 node product/viewer/shots.mjs results/micro-inverter/product/viewer results/micro-inverter/product/shots
 ```
 
-The second line draws the pictures for posting, at twice the pixels, with no controls on them.
+The second line draws the pictures for posting, at twice the pixels, with no controls on them. `make.sh` also reads the box's STEP files back through OpenCascade and prints the drawing; set `PLAYWRIGHT` to Playwright's `index.mjs` if Node does not find it beside the repository.
 
 ## Speed on a phone
 
@@ -122,18 +125,27 @@ It found all six: (4, 4), (231, 4), (4, 126), (231, 126), (117.5, 4), (146.5, 12
 
 ## What it finds on 21 December 2026
 
-Fit holds 100 of 101 findings and insulation all 179. On 20 December they held 75 of 83 and 186 of 211. Each fix is a fact in a file or a method that any product gets:
+Fit holds 104 of 105 findings and insulation all 179. On 20 December they held 75 of 83 and 186 of 211. Each fix is a fact in a file or a method that any product gets:
 
 | Finding on 20 December | Fixed by |
 | --- | --- |
 | Blocks under the board 2.5–3.3 mm from leads that come through it, against 3 and 6 mm (22 parts) | `box.blocks.clear` in the device file from 2.5 to 6 mm, the most that the board's rules ask of any net to earth. The heat station and the product read the same figure. |
 | The lid's pedestals over R1 and R2 1.8 and 2.4 mm from C1's and C2's bare cans, against 6 mm | A method: where a pedestal would come nearer to another part's bare can than the rule, it is cut back there and keeps its whole face on its own part below (`scene.rs`, `geom::without`). R1's pedestal narrows to 3.4 by 5.2 mm for the 9 mm next to C1's rim. Taking R1 and R2 off the lid instead was tried: they reached 191 and 197 °C against 180. |
 | J1's copper and C4's can 5.66 and 5.4 mm from the left wall, against 6 mm | The left wall stands 6 mm from the board (`box.stand.left`). |
-| No room for J2's wires: 2.75 mm against 23.9 mm | The right wall stands 27 mm from the board (`box.stand.right`), and the mains wires run in that strip. The box is 25 mm longer: 274 by 144 mm across its walls, 298 by 168 mm across its flange. |
+| No room for J2's wires: 2.75 mm against 23.9 mm | The right wall stands 27 mm from the board (`box.stand.right`), and the mains wires run in that strip. The box is 25 mm longer: 274 by 144 mm across its walls, and 302 by 172 mm across its flange, which is 14 mm wide (see the rim nuts below). |
 | The light pipe 4.2 mm above the LED, against 1 mm | Bivar makes the PLTR5 in 40 and 48 mm and nothing between. The lid is bored 3.5 mm deep at the pipe, which stands on a 2 mm web in a cup under the lid: 0.7 mm above the LED, and a panel inside the pipe's 1.19 to 2.36 mm. The 3 mm lid was outside that range too. |
 | Land heights below the datasheet's: the fuse and the fast diode | The device file's lands: 6.35 mm and 2.5 mm. |
 | The SiC diode's land 10.1 % off its datasheet height | The catalogue held the low end of 2.18 to 2.39 mm. It now holds 2.39 mm, the height a pedestal has to clear. |
 | KiCad's 2512 0.55 mm off the shunt's land | The model test above. |
+
+Writing the box out for a shop found four more, each now a check of its own in `checks.rs`, and each passes:
+
+| Found while drawing the box | Fixed by |
+| --- | --- |
+| The rim nuts sat 6 mm from the flange's edge; PEM asks 6.9 mm of a CLS-M4 | The flange is 14 mm (`case.flange`, E), the nuts sit 7 mm out from the wall, and the check measures each nut's hole to the rounded edge: 7 against 6.9. |
+| The gasket's hard stop was in `gasket.json`'s words but not in the box | `box.stop`: a land 3.5 mm out from the wall, standing 1 mm above the gasket seat. The check keeps 0.795 mm of land between a nut's hole and the stop's inside edge, against 0.5. |
+| The bosses were tapped 5 mm deep in 6 mm of boss and floor, with an M3 x 6 screw | A full thread 4 mm deep, a 2.5 mm tap drill 5 mm deep (ISO 2306), and an M3 x 5 screw: 3.5 mm reaches into the thread, against 4, and 1 mm of floor stays under each, against 1. |
+| The bill had a nut and a washer on the lid's stud, but no stud | `lid-stud`, a PEM FHS-M4-8, pressed into the lid. The insulation check counts it as earth. |
 
 **The heat station on the new facts**, run on 21 December with the losses of the circuit run of 19 December: it passes. The tightest parts are U2 at 104.8 °C against 110, the board at 118.3 °C against 130, and D1 at 119 °C against 150. R1's narrowed pedestal adds about 2.4 K per watt, 4 K at 1.8 W, which the heat station does not see; R1 has 59 K of room.
 
@@ -142,6 +154,26 @@ Fit holds 100 of 101 findings and insulation all 179. On 20 December they held 7
 - A terminal on the same land with its wire entry on top. None was found that takes a 2.5 mm² ferrule at 15 A: Weidmüller's LM 5.08/180 is 10 A under UL with 1.5 mm² ferrules, and the 45° ones would still meet C3, which is 40 mm tall.
 
 The picture is still off for 14 types, among them J1's KiCad model, which is of the taller MKDS 3 (18 mm against 9.5 mm). The checks use the datasheets, so this changes only the pictures.
+
+## The box for the shop
+
+The base and the lid are written as solids by `product/src/brep.rs` and `product/src/enclosure.rs`, in Rattle, from the same scene the checks and the viewer use. A machined box is outlines cut to depths, so the solid is a stack of upright prisms (an outline, from one height to another) filled by the even-odd rule, plus round bores through the walls.
+
+- **Faces.** Each piece of each outline stands as a plane or a part of a cylinder. The level faces at each height are the exclusive-or of the outlines that start or stop there, so a piece that two prisms share cancels and no face lies inside the solid. Each level face's loops are chained piece by piece, and each hole is given to the smallest outer loop round it.
+- **Bores.** Each bore cuts a round hole in the wall's outer and inner faces and adds its cylinder, in two halves.
+- **Proof that it is closed.** Before it writes, the writer checks that every edge is used exactly once in each direction, that no two outlines touch at heights they share, and that each outline keeps its solid on the same side all the way up. A solid that fails any of these is an error, not a file.
+- **A second reader.** KiCad's container reads each STEP with OpenCascade, a B-rep kernel the writer shares no code with, and writes its triangles; `step-check.mjs` sums their volume. On 21 December: the base, 250 faces, 289,438.6 mm³ by the designer and 289,396.1 by OpenCascade (0.015 % apart); the lid, 110 faces, 193,709.0 against 193,696.3 (0.007 %). The sizes match to 0.01 mm: 302 by 172 by 49 mm and 302 by 172 by 41.61 mm. Both volumes are positive, so every face points out. The small gap is OpenCascade's flat pieces on the curved faces.
+
+**The drawing** (`product/src/sheet.rs`) is drawn from the same solids. On each sheet:
+- **Plan.** Every edge seen from above, dashed where solid above hides it.
+- **Sections.** Two sections through the bores and the pedestals, showing the cut face only, hatched.
+- **Detail.** A detail at 3:1: on the base, the rim with its gasket seat and hard stop; on the lid, the light pipe's bore, web and cup.
+- **Tables.** One gives every hole and boss by X, Y, Z and diameter; the other gives every block or pedestal by its extent and face height.
+- **Notes and title block.** The notes cover tolerances, threads, the press-in hardware, the anodising and its masking, and the items to confirm. The title block names the material, the finish, ISO 2768-mK, third-angle projection and "the model governs".
+
+Figures that are not known are in red, both on the sheet and in the table.
+
+**One thing a three-axis mill cannot do as drawn.** Where R1's and R2's pedestals pass C1's and C2's bare cans, they are cut back above their feet. Each foot (P3 and P4, Z 13.2 to 40) is then wider than the neck it hangs from, so it is an undercut seen from the lid's underside. The note asks the shop to cut it with a T-slot or side cutter, or to make each foot a separate block screwed and bonded to its neck, and to say which in the quote.
 
 ## Tactical calls
 
@@ -167,6 +199,13 @@ Each was made here, on 20 or 21 December 2026, and is written in the product fil
 | 21 December: pedestals are cut back from other parts' cans, and thinner pieces than 2 mm are left out (`pedestals.least`). | A 6 mm end mill leaves a wall about 3 times as tall as it is thick. |
 | 21 December: the light pipe is sunk in the lid, not swapped. | Bivar's PLTR5 is a part we have read; VCC's LCS at 1.77 in would need a 1.5 mm boss on the lid and an order number worked out from its pattern. |
 | 21 December: the eight lid screws are spread over the longer box, 108.5 mm apart on the long sides. | The device file says eight. A ninth and tenth would bring them to 72 mm; that is for the shop to say with the gasket. |
+| 21 December: the flange is 14 mm, not 12. | PEM's 6.9 mm from a CLS-M4's hole to an edge, with the nut 7 mm out from the wall. |
+| 21 December: the hard stop is a land 3.5 mm out from the wall, 1 mm above the gasket seat, held to ±0.05 mm. | The gasket is 1.6 mm squeezed to 1 mm. The land is on the outside of the gasket, so the stop also keeps the gasket from being pushed out. |
+| 21 December: bosses get a full M3 thread 4 mm deep and a 5 mm tap drill, with an M3 x 5 nylon screw. | The boss and the floor together are 6 mm. A deeper drill would leave less than 1 mm of floor, or go through. |
+| 21 December: clinch nuts and studs are pressed in after anodising, and the anodising is masked where earth bonds. | Anodising is an insulator; the press-in parts then bite bare metal, and the bond wire's ring meets bare metal at both ends. |
+| 21 December: the drawing gives places in tables, not chains of dimensions, and says that the STEP model governs. | A shop cuts this from the model with CAM. The drawing carries what the model cannot: tolerances, threads, hardware, finish and what is still to confirm. |
+| 21 December: inside corners of blocks and pedestals, in plan, may be R 3. | They are drawn sharp. A point 6 mm from both sides of a corner is at least 6.7 mm from an R 3 fillet in it, so the clearance holds with a 6 mm cutter. |
+| 21 December: the pedestal undercut is left to the shop's quote, with two ways named. | Narrowing the feet would cost R1 and R2 heat room that the heat station has not measured; a separate foot is ordinary practice. |
 
 ## Where Rattle is not used, and why
 
@@ -180,8 +219,10 @@ The brief says Rattle everywhere unless there is a critical reason. These are th
 | Python | Writes the catalogue's files from the research, once | It runs once to write facts, never as a method. The generators are in the session's scratchpad and are not part of the build. |
 | meshoptimizer's decoder (`product/viewer/vendor/meshopt`, MIT) | Unsqueezes the 3D files in the browser | It is WebAssembly that the browser runs. The encoder that writes the files is ours, in Rattle. |
 | Node and Playwright | `perf.mjs` measures the viewer; `meshopt-check.mjs` decodes the squeezed files and compares them | They drive a browser and run its decoder. They judge only the picture's files. |
+| `kicad-cli` in Docker, with `step-check.mjs` | Reads the box's STEP files back with OpenCascade and compares their volume and size with the designer's | It is a second reader with no code in common with ours. A yardstick, never the writer. |
+| Playwright | `drawing-pdf.mjs` prints the two SVG sheets as one PDF | It drives a browser's print. The sheets are written in Rattle. |
 
-Everything that decides is in Rattle: the matching of the models, the solids, the mount search, the checks, the bills and the glTF writer. It builds with `rattle_binary` and passes Rattle's theorem and verdict checks.
+Everything that decides is in Rattle: the matching of the models, the solids, the mount search, the checks, the bills, the glTF writer, the STEP writer and the drawing. It builds with `rattle_binary` and passes Rattle's theorem and verdict checks.
 
 ## How it feeds the simulation and the tests
 
@@ -194,7 +235,7 @@ Everything that decides is in Rattle: the matching of the models, the solids, th
 
 1. **Turn J1.** The board station turns J1 so its wires come in from the left edge, and keeps room in front of every terminal's entry. Then the left wall stands back as the right one does, and fit passes.
 2. **A room in the twin.** Run `product check` as a twin room after heat, so a release needs it to pass.
-3. **Drawings for the shop.** Write the box and lid as STEP (AP214) from the product file: the box is extrusions and pockets, which a small B-rep writer in Rattle can make. Add a 2D drawing with tolerances. This is the largest gap to a buildable device.
+3. **A shop's read of the box.** Send `base.step`, `lid.step` and `enclosure-drawing.pdf` for a pilot quote once the items in red are confirmed: PEM's CLS hole and edge, Stäubli's MC4 hole, the light pipe's length, and the shop's answer on the pedestal undercut.
 4. **Creepage.** Measure the path along surfaces (the board, the pads, the liner) as well as through air, with the pollution degree and material group from the class.
 5. **The heat station on the real geometry.** Use this file's pads, with their overhang and holes, and the lid's pedestals, rather than the heat station's own rectangles.
 6. **Real images.** Next, path-traced renders from the same glTF, with the maker's colours and anodised and silkscreen textures. After that, photographs of the first built unit beside the renders, as the check that the model is the device.
@@ -202,7 +243,8 @@ Everything that decides is in Rattle: the matching of the models, the solids, th
 
 ## Not done
 
-- No STEP or 2D drawing of the box and lid yet (see the plan).
+- The drawing places features by tables and the model. It has no tolerance stack-up study and no geometric tolerances beyond flatness on the faces that press.
+- The STEP holds the box and lid only, not their hardware or the assembly.
 - Creepage is not measured, only clearance through air.
 - Bodies are boxes and rods, not true surfaces; every distance uses the nearest box, which errs short.
 - The wire routes are written by hand in the product file. No router finds them, and a wire's bend radius is checked only at the terminals.

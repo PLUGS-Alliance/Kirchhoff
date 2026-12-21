@@ -37,7 +37,7 @@
       "design, 21 December 2026"
      ],
      [
-      "-13 mm",
+      "-14 mm",
       "E",
       "design, 21 December 2026"
      ]
@@ -49,7 +49,7 @@
       "design, 21 December 2026"
      ],
      [
-      "-13 mm",
+      "-14 mm",
       "E",
       "design, 21 December 2026"
      ]
@@ -61,7 +61,7 @@
       "design, 21 December 2026"
      ],
      [
-      "-13 mm",
+      "-14 mm",
       "E",
       "design, 21 December 2026"
      ]
@@ -73,7 +73,7 @@
       "design, 21 December 2026"
      ],
      [
-      "143 mm",
+      "144 mm",
       "E",
       "design, 21 December 2026"
      ]
@@ -85,7 +85,7 @@
       "design, 21 December 2026"
      ],
      [
-      "143 mm",
+      "144 mm",
       "E",
       "design, 21 December 2026"
      ]
@@ -97,14 +97,14 @@
       "design, 21 December 2026"
      ],
      [
-      "143 mm",
+      "144 mm",
       "E",
       "design, 21 December 2026"
      ]
     ],
     [
      [
-      "-15 mm",
+      "-16 mm",
       "E",
       "design, 21 December 2026"
      ],
@@ -116,7 +116,7 @@
     ],
     [
      [
-      "271 mm",
+      "272 mm",
       "E",
       "design, 21 December 2026"
      ],
@@ -127,7 +127,7 @@
      ]
     ]
    ],
-   "about": "In the middle of the rim's flange, 6 mm out from the wall: three on each long side, evenly from 20 mm to 237 mm along the board, and one at the middle of each end."
+   "about": "In the middle of the rim's flange, 7 mm out from the wall: three on each long side, evenly from 20 mm to 237 mm along the board, and one at the middle of each end."
   },
   "gasket": "gasket",
   "stand": {
@@ -142,6 +142,24 @@
     "E",
     "design, 21 December 2026: J2's wires go in from the right edge, and each needs 23.9 mm straight before the wall for its 14 mm ferrule and a bend of three times its 3.3 mm conductor, with half a conductor and 1 mm to spare"
    ]
+  },
+  "stop": {
+   "about": "The hard stop: a land 1 mm high, the gasket's squeezed thickness, machined on the rim's flange outside the gasket. The lid comes down on it, so the gasket is squeezed by the same amount whatever the screws' torque, and the lid's bond to the base is metal to metal there.",
+   "gasket": [
+    "3 mm",
+    "E",
+    "design, 21 December 2026: how far the gasket reaches out past the walls' outside face, onto the flange"
+   ],
+   "from": [
+    "3.5 mm",
+    "E",
+    "design, 21 December 2026: the stop's inside edge, out from the walls' outside face: 0.5 mm past the gasket, for the squeezed foam to spread"
+   ]
+  },
+  "lid_stud": {
+   "part": "lid-stud",
+   "under": "earth",
+   "about": "The stud pressed into the lid, threads down, that the lid's bond wire is bolted to, over the earth stud's end."
   }
  },
  "liner": {
@@ -193,7 +211,7 @@
   "boss": [
    "7 mm",
    "E",
-   "design, a boss machined up from the floor, as wide as this, tapped M3 5 mm deep"
+   "design, a boss machined up from the floor, as wide as this, tapped M3 4 mm deep"
   ],
   "screw": "board-screw",
   "keep": [
@@ -215,6 +233,21 @@
    "60 mm",
    "E",
    "design, how far from each anchor the search looks for a place"
+  ],
+  "tap": [
+   "2.5 mm",
+   "K",
+   "ISO 2306, the tap drill for M3 x 0.5"
+  ],
+  "thread": [
+   "4 mm",
+   "E",
+   "design, 21 December 2026: the depth of full thread in each boss; the board screw reaches 3.5 mm into it"
+  ],
+  "drill": [
+   "5 mm",
+   "E",
+   "design, 21 December 2026: the tap drill's depth below the boss's top, one more millimetre for the tap's lead; 1 mm of the 3 mm floor stays under it, so the box stays closed"
   ]
  },
  "through": [
@@ -525,6 +558,14 @@
   {
    "part": "ferrule-14",
    "count": "one on each wire end in a screw terminal"
+  },
+  {
+   "part": "lid-stud",
+   "count": [
+    "1 pieces",
+    "K",
+    "design, 21 December 2026: the lid's stud, that the bond wire's ring is bolted to"
+   ]
   },
   {
    "part": "ring-lug",
