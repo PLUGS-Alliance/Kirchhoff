@@ -2,11 +2,10 @@
  "about": "The limits that the product designer's fit and clearance checks judge the whole product by, beside the board's own distance rules in board/specs/Rules.antt, which the clearance check reads through the proved board crate for every distance from copper to the earthed box. None of these is from a standard that we read. Each is [amount, mark, source].",
  "class": "micro-inverter",
  "sources": {
-  "ours": "the product designer session, 20 December 2026",
+  "ours": "the product designer session, 20 December 2026; on 21 December, fit.model_off (500 um from a KiCad pad's middle to the land's) gave way to a count of the land's pads that the middle of KiCad's pad misses, which has to be none: Vishay's land and IPC's for a 2512 put their pads' middles 0.55 mm apart, and both put the part's ends on the copper",
   "iec-62368": "IEC 62368-1, 5.4.4.2, the least thickness of a thin sheet of insulation, as it is commonly quoted; not read"
  },
  "fit": {
-  "model_off": ["500 um", "E", "ours: how far a KiCad model's pad may sit from the land's pad it stands for"],
   "height_off": ["10 %", "E", "ours: how far the height that the heat room uses may be from the datasheet's, either way"],
   "lid_clear": ["1 mm", "E", "ours: the least room between a part and the lid, where no pad lies between them"],
   "interference": ["0 mm", "K", "ours: two solids may not share any room"],

@@ -118,6 +118,61 @@ impl Prim {
         self.sides(outline, y0, y1, true);
     }
 
+    /// A flat solid over a convex outline, with a round hole through it at (cx, cz). Its faces walk round the outline and
+    /// the hole together, by their angle about the hole's middle, from which a convex outline is all in sight.
+    pub fn holed(&mut self, outline: &Vec<(f64, f64)>, cx: f64, cz: f64, r: f64, sides: usize, y0: f64, y1: f64) {
+        let full = 2.0 * std::f64::consts::PI;
+        let mut hole = Vec::new();
+        let mut k = 0;
+        while k < sides {
+            let turn = full * k as f64 / sides as f64;
+            hole.push((cx + r * turn.cos(), cz + r * turn.sin()));
+            k += 1;
+        }
+        let n = outline.len();
+        let mut first = 0;
+        let mut k = 0;
+        while k < n {
+            if turn_of(outline[k], cx, cz) < turn_of(outline[first], cx, cz) {
+                first = k;
+            }
+            k += 1;
+        }
+        let base = turn_of(outline[first], cx, cz);
+        let mut start = 0;
+        let mut k = 0;
+        while k < sides {
+            if unwrapped(turn_of(hole[k], cx, cz), base) < unwrapped(turn_of(hole[start], cx, cz), base) {
+                start = k;
+            }
+            k += 1;
+        }
+        for (y, up) in [(y0, p(0.0, -1.0, 0.0)), (y1, p(0.0, 1.0, 0.0))] {
+            let (mut i, mut j) = (0, 0);
+            while i < n || j < sides {
+                let o = outline[(first + i) % n];
+                let h = hole[(start + j) % sides];
+                let next_o = if i < n { unwrapped(turn_of(outline[(first + i + 1) % n], cx, cz), base) + if i + 1 == n { full } else { 0.0 } } else { f64::MAX };
+                let next_h = if j < sides { unwrapped(turn_of(hole[(start + j + 1) % sides], cx, cz), base) + if j + 1 == sides { full } else { 0.0 } } else { f64::MAX };
+                let a = self.vertex(p(o.0, y, o.1), up);
+                let b = self.vertex(p(h.0, y, h.1), up);
+                if next_o <= next_h {
+                    let q = outline[(first + i + 1) % n];
+                    let c = self.vertex(p(q.0, y, q.1), up);
+                    self.triangle(a, c, b, up);
+                    i += 1;
+                } else {
+                    let q = hole[(start + j + 1) % sides];
+                    let c = self.vertex(p(q.0, y, q.1), up);
+                    self.triangle(a, c, b, up);
+                    j += 1;
+                }
+            }
+        }
+        self.sides(outline, y0, y1, true);
+        self.sides(&hole, y0, y1, false);
+    }
+
     /// The upright faces round an outline, facing out of it or into it.
     fn sides(&mut self, outline: &Vec<(f64, f64)>, y0: f64, y1: f64, out: bool) {
         let middle = centre(outline);
@@ -154,6 +209,17 @@ impl Prim {
     }
 }
 
+/// The angle of a point about (cx, cz), from 0 up to a full turn.
+fn turn_of(q: (f64, f64), cx: f64, cz: f64) -> f64 {
+    let a = (q.1 - cz).atan2(q.0 - cx);
+    if a < 0.0 { a + 2.0 * std::f64::consts::PI } else { a }
+}
+
+/// An angle counted on from `base`, so that those just below it come after a full turn.
+fn unwrapped(a: f64, base: f64) -> f64 {
+    if a < base - 1.0e-9 { a + 2.0 * std::f64::consts::PI } else { a }
+}
+
 fn centre(outline: &Vec<(f64, f64)>) -> (f64, f64) {
     let (mut x, mut z) = (0.0, 0.0);
     for one in outline {
@@ -161,6 +227,18 @@ fn centre(outline: &Vec<(f64, f64)>) -> (f64, f64) {
         z += one.1;
     }
     (x / outline.len() as f64, z / outline.len() as f64)
+}
+
+/// A circle seen from above, as `n` points going round it.
+pub fn circle(cx: f64, cz: f64, r: f64, n: usize) -> Vec<(f64, f64)> {
+    let mut out = Vec::new();
+    let mut k = 0;
+    while k < n {
+        let turn = 2.0 * std::f64::consts::PI * k as f64 / n as f64;
+        out.push((cx + r * turn.cos(), cz + r * turn.sin()));
+        k += 1;
+    }
+    out
 }
 
 /// A rectangle seen from above with its corners rounded, as points going round it: `per` points to each corner.

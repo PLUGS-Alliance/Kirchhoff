@@ -1,5 +1,5 @@
 {
-  "room": "picture",
+  "station": "picture",
   "verdict": "fail",
   "says": "how KiCad's 3D models of the parts compare with the datasheets; the other checks use the datasheets, so this judges only the picture",
   "findings": [
@@ -17,7 +17,7 @@
     {"on": ["type:mlcc-50V", "part:C12"], "what": "KiCad's model stands 0.76 mm, off the datasheet's 0.8 mm", "value": 5, "limit": 10, "unit": "%", "sense": "at most", "holds": true},
     {"on": ["type:ldo-100V", "part:U2"], "what": "KiCad's model stands 0.92 mm, off the datasheet's 1.1 mm", "value": 16.364, "limit": 10, "unit": "%", "sense": "at most", "holds": false},
     {"on": ["type:chip-1206", "part:R9"], "what": "KiCad's model stands 0.51 mm, off the datasheet's 0.55 mm", "value": 7.273, "limit": 10, "unit": "%", "sense": "at most", "holds": true},
-    {"on": ["type:diode-sic", "part:D3"], "what": "KiCad's model stands 2.28 mm, off the datasheet's 2.18 mm", "value": 4.587, "limit": 10, "unit": "%", "sense": "at most", "holds": true},
+    {"on": ["type:diode-sic", "part:D3"], "what": "KiCad's model stands 2.28 mm, off the datasheet's 2.39 mm", "value": 4.603, "limit": 10, "unit": "%", "sense": "at most", "holds": true},
     {"on": ["type:film-x2", "part:C16"], "what": "KiCad's model stands 20.96 mm, off the datasheet's 20.5 mm", "value": 2.244, "limit": 10, "unit": "%", "sense": "at most", "holds": true},
     {"on": ["type:fet-600", "part:Q3"], "what": "KiCad's model stands 2.28 mm, off the datasheet's 2.16 mm", "value": 5.556, "limit": 10, "unit": "%", "sense": "at most", "holds": true},
     {"on": ["type:diode-fast", "part:D5"], "what": "KiCad's model stands 2.18 mm, off the datasheet's 2.5 mm", "value": 12.8, "limit": 10, "unit": "%", "sense": "at most", "holds": false},

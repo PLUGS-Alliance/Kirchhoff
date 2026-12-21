@@ -1,6 +1,6 @@
 #!/bin/bash
 # Makes the whole product for one device: the board for KiCad with a model in each part, KiCad's 3D picture of the board,
-# the product's own solids and checks, and the viewer. Run it from the repository's root after the twin's board room:
+# the product's own solids and checks, and the viewer. Run it from the repository's root after the twin's board station:
 #   product/make.sh products/micro-inverter.json results/micro-inverter
 # KiCad runs in its own container because Rattle starts no programs; it is a yardstick and a picture here, never a judge.
 set -euo pipefail

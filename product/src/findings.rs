@@ -1,4 +1,4 @@
-//! What a check found, in the form that every room of the twin writes: each figure with its limit, and the part or net
+//! What a check found, in the form that every station of the twin writes: each figure with its limit, and the part or net
 //! that it is about. The same as the twin's own, which lives in a program and not a library.
 
 use device::amount::round;
@@ -69,7 +69,7 @@ pub fn save(out: &str, name: &str, text: &str) -> Result<(), String> {
 }
 
 /// Writes `findings-ROOM.json`, prints the failures and a count of the rest, and says whether every finding holds.
-pub fn report(out: &str, room: &str, says: &str, all: &Vec<Finding>) -> Result<bool, String> {
+pub fn report(out: &str, station: &str, says: &str, all: &Vec<Finding>) -> Result<bool, String> {
     let mut pass = all.len() > 0;
     let mut rows = Vec::new();
     let mut held = 0;
@@ -78,11 +78,11 @@ pub fn report(out: &str, room: &str, says: &str, all: &Vec<Finding>) -> Result<b
         held += if one.holds() { 1 } else { 0 };
         rows.push(one.written());
     }
-    save(out, &format!("findings-{}.json", room), &format!(
-        "{{\n  \"room\": \"{}\",\n  \"verdict\": \"{}\",\n  \"says\": {},\n  \"findings\": [\n{}\n  ]\n}}\n",
-        room, if pass { "pass" } else { "fail" }, quote(says), rows.join(",\n")
+    save(out, &format!("findings-{}.json", station), &format!(
+        "{{\n  \"station\": \"{}\",\n  \"verdict\": \"{}\",\n  \"says\": {},\n  \"findings\": [\n{}\n  ]\n}}\n",
+        station, if pass { "pass" } else { "fail" }, quote(says), rows.join(",\n")
     ))?;
-    println!("{}: {}: {} of {} findings hold", room, if pass { "PASS" } else { "FAIL" }, held, all.len());
+    println!("{}: {}: {} of {} findings hold", station, if pass { "PASS" } else { "FAIL" }, held, all.len());
     for one in all {
         if !one.holds() {
             println!("  FAILS {}: {} {} ({} {}) on {}", one.what, round(one.value, 2), one.unit,

@@ -176,7 +176,6 @@ pub fn fit(files: &Files, scene: &Scene, models: &Vec<Model>, mounts: usize, mou
     let limits = &files.limits;
     let mut out = Vec::new();
     // The KiCad models' pads on the lands' pads, once for each type.
-    let model_off = mm(limits, "fit.model_off")?;
     let mut seen: Vec<String> = Vec::new();
     for m in models {
         let kind = String::from(files.type_of(&m.part)?);
@@ -184,9 +183,9 @@ pub fn fit(files: &Files, scene: &Scene, models: &Vec<Model>, mounts: usize, mou
             continue;
         }
         seen.push(kind.clone());
-        out.push(most(vec![format!("type:{}", kind), format!("part:{}", m.part)], &format!("how far KiCad's {} lies from the land's pads", m.footprint), m.fit.worst, model_off, "mm"));
+        out.push(most(vec![format!("type:{}", kind), format!("part:{}", m.part)], &format!("the land's pads that the middle of KiCad's {} pad misses, {} mm the farthest apart", m.footprint, device::amount::round(m.fit.worst, 2)), m.fit.off as f64, 0.0, "pieces"));
     }
-    // The height that the heat room and the lid use, against the datasheet's.
+    // The height that the heat station and the lid use, against the datasheet's.
     let off = share(limits, "fit.height_off")?;
     for (kind, file) in &files.parts {
         if !files.device.has(&format!("types.{}", kind)) || !file.has("body.height") {
@@ -202,7 +201,7 @@ pub fn fit(files: &Files, scene: &Scene, models: &Vec<Model>, mounts: usize, mou
         if sheet <= 0.0 {
             continue;
         }
-        out.push(least(vec![format!("type:{}", kind)], "the land's height, which the heat room and the lid use, against the datasheet's", used, sheet, "mm"));
+        out.push(least(vec![format!("type:{}", kind)], "the land's height, which the heat station and the lid use, against the datasheet's", used, sheet, "mm"));
         // Where the lid cools the part through a pad, the height has to be near, not only enough.
         let mut on_lid = false;
         if files.device.has("box.blocks.lid") {
@@ -296,10 +295,20 @@ pub fn fit(files: &Files, scene: &Scene, models: &Vec<Model>, mounts: usize, mou
     out.push(least(one(&format!("part:{}", at)), "the least room between a part and the lid, where no pad lies between", least_room, lid_clear, "mm"));
     // The pads have to reach: as thick as the gap they fill.
     let pad = files.part(files.product.text("pads.part")?)?;
-    out.push(least(one("box"), "the gap pad's thickness against the gap that the heat room fills with it", mm(pad, "body.thick")?, mm(&files.device, "box.blocks.gap")?, "mm"));
+    out.push(least(one("box"), "the gap pad's thickness against the gap that the heat station fills with it", mm(pad, "body.thick")?, mm(&files.device, "box.blocks.gap")?, "mm"));
+    // Each part that the lid cools keeps the whole of its pedestal's face, as the heat station has it.
+    for (name, share) in &scene.feet {
+        out.push(least(one(&format!("part:{}", name)), "how much of its top the lid's pedestal presses on, through its pad", share * 100.0, 100.0 - 0.01, "%"));
+    }
+    // Each wall stands at least as far from the board as the heat station's box has it.
+    for wall in ["left", "right", "top", "bottom"] {
+        out.push(least(one("box"), &format!("how far the {} wall stands from the board, against the heat station's box", wall), crate::scene::stand(files, wall)?, mm(&files.device, "box.side")?, "mm"));
+    }
     // The light pipe.
-    if let Some((bottom, lamp, over, part)) = &scene.pipe {
+    if let Some((bottom, lamp, over, part, panel)) = &scene.pipe {
         let pipe = files.part(part)?;
+        out.push(least(vec![format!("part:{}", over), String::from("through:lamp")], "the lid's thickness where the light pipe goes through, against the thinnest panel it takes", *panel, mm(pipe, "body.panel_least")?, "mm"));
+        out.push(most(vec![format!("part:{}", over), String::from("through:lamp")], "the lid's thickness where the light pipe goes through, against the thickest panel it takes", *panel, mm(pipe, "body.panel_most")?, "mm"));
         out.push(most(vec![format!("part:{}", over), String::from("through:lamp")], "how far the light pipe ends above its lamp", bottom - lamp, mm(pipe, "body.gap_most")?, "mm"));
         out.push(least(vec![format!("part:{}", over), String::from("through:lamp")], "room between the light pipe and its lamp", bottom - lamp, 0.0, "mm"));
     }

@@ -17,19 +17,21 @@ const shots = [
   ['clearance', 'view=iso&lid=0&focus=' + encodeURIComponent('part:C1,part:C2,part:J1,part:T1,part:R1,part:R2')],
 ];
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
-const page = await browser.newPage({ viewport: { width: 1600, height: 1000 }, deviceScaleFactor: 2 });
-page.on('console', m => { if (m.type() === 'error') console.log('page:', m.text()); });
-page.on('pageerror', e => console.log('page error:', e.message));
-await page.route('http://local.test/**', route => {
-  const path = join(folder, decodeURIComponent(new URL(route.request().url()).pathname));
-  if (!existsSync(path)) return route.fulfill({ status: 404, body: '' });
-  route.fulfill({ status: 200, contentType: types[extname(path)] || 'application/octet-stream', body: readFileSync(path) });
-});
+// A page of its own for each shot: the software renderer runs out of room when one page draws all of them.
 for (const [name, hash] of shots) {
+  const page = await browser.newPage({ viewport: { width: 1600, height: 1000 }, deviceScaleFactor: 2 });
+  page.on('console', m => { if (m.type() === 'error') console.log('page:', m.text()); });
+  page.on('pageerror', e => console.log('page error:', e.message));
+  await page.route('http://local.test/**', route => {
+    const path = join(folder, decodeURIComponent(new URL(route.request().url()).pathname));
+    if (!existsSync(path)) return route.fulfill({ status: 404, body: '' });
+    route.fulfill({ status: 200, contentType: types[extname(path)] || 'application/octet-stream', body: readFileSync(path) });
+  });
   await page.goto(`http://local.test/index.html?shot=${name}#ui=0&${hash}`);
   await page.waitForFunction(() => window.ready === true, null, { timeout: 600000 });
   await page.waitForTimeout(500);
   await page.screenshot({ path: join(out, `${name}.png`), timeout: 300000 });
   console.log('shot', name);
+  await page.close();
 }
 await browser.close();

@@ -116,7 +116,7 @@ pub fn write(files: &Files, scene: &Scene, out: &str) -> Result<(usize, usize), 
     let product = &files.product;
     let mut more = String::from("item,count,maker,order number,mark,what\n");
     more.push_str(&format!("\"box base\",1,\"a CNC shop\",\"to the drawing\",\"E\",{}\n", csv(product.text("box.made")?)));
-    more.push_str("\"box lid\",1,\"a CNC shop\",\"to the drawing\",\"E\",\"a plate with pedestals under it, over the parts the heat room cools through the lid\"\n");
+    more.push_str("\"box lid\",1,\"a CNC shop\",\"to the drawing\",\"E\",\"a plate with pedestals under it, over the parts the heat station cools through the lid\"\n");
     add(files, &mut more, product.text("box.screws.part")?, product.list("box.screws.at")?.len(), "lid screws")?;
     add(files, &mut more, product.text("box.screws.nut")?, product.list("box.screws.at")?.len(), "nuts pressed into the rim")?;
     add(files, &mut more, product.text("box.gasket")?, 1, "cut to the rim")?;

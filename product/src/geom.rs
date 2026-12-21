@@ -198,3 +198,34 @@ pub fn turned(x: f64, y: f64, turns: u8) -> (f64, f64) {
         _ => (-y, x),
     }
 }
+
+/// What is left of a box once another is taken out of it, as up to six boxes: below and above it the whole of `a`, and
+/// beside it the slabs on each side, first across x and then across z between those.
+pub fn without(a: &Cube, g: &Cube) -> Vec<Cube> {
+    let mut out = Vec::new();
+    if g.lo.x >= a.hi.x || g.hi.x <= a.lo.x || g.lo.y >= a.hi.y || g.hi.y <= a.lo.y || g.lo.z >= a.hi.z || g.hi.z <= a.lo.z {
+        out.push(*a);
+        return out;
+    }
+    let (y0, y1) = (more(a.lo.y, g.lo.y), less(a.hi.y, g.hi.y));
+    if g.lo.y > a.lo.y {
+        out.push(cube(a.lo, p(a.hi.x, g.lo.y, a.hi.z)));
+    }
+    if g.hi.y < a.hi.y {
+        out.push(cube(p(a.lo.x, g.hi.y, a.lo.z), a.hi));
+    }
+    if g.lo.x > a.lo.x {
+        out.push(cube(p(a.lo.x, y0, a.lo.z), p(g.lo.x, y1, a.hi.z)));
+    }
+    if g.hi.x < a.hi.x {
+        out.push(cube(p(g.hi.x, y0, a.lo.z), p(a.hi.x, y1, a.hi.z)));
+    }
+    let (x0, x1) = (more(a.lo.x, g.lo.x), less(a.hi.x, g.hi.x));
+    if g.lo.z > a.lo.z {
+        out.push(cube(p(x0, y0, a.lo.z), p(x1, y1, g.lo.z)));
+    }
+    if g.hi.z < a.hi.z {
+        out.push(cube(p(x0, y0, g.hi.z), p(x1, y1, a.hi.z)));
+    }
+    out
+}

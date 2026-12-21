@@ -3,10 +3,10 @@
 //! the picture. KiCad's own models of the parts are a second picture, which the checks read too.
 
 use crate::files::{field, mm, value_mm, Files};
-use crate::geom::{add, cube, p, scale, sub, turned, Cube, Rod, P};
+use crate::geom::{add, cube, into, p, scale, sub, turned, without, Cube, Rod, P};
 use crate::glb::{colour, Material, Thing};
-use crate::mesh::{rounded, Prim};
-use board::Kind;
+use crate::mesh::{circle, rounded, Prim};
+use board::{distance, Kind};
 use device::Device;
 use drawing::design::{placed, Design, On, Shape};
 use json::Json;
@@ -73,11 +73,15 @@ pub struct Scene {
     pub entries: Vec<Entry>,
     pub runs: Vec<Run>,
     /// The light pipe's lower end, and the top of the lamp under it.
-    pub pipe: Option<(f64, f64, String, String)>,
+    /// The light pipe: where it ends, the top of its lamp, the part it is over, its own part, and the thickness of the
+    /// lid where it goes through.
+    pub pipe: Option<(f64, f64, String, String, f64)>,
     pub blocks: Vec<Cube>,
     pub holes: Vec<(f64, f64)>,
     /// Each part's body on the board, from its land and the catalogue's height.
     pub bodies: Vec<(String, Cube)>,
+    /// For each part that the lid cools, the share of its top that its pedestal presses on.
+    pub feet: Vec<(String, f64)>,
 }
 
 pub fn kind_of(design: &Design, on: &On) -> Kind {
@@ -220,7 +224,7 @@ fn shapes(scene: &mut Scene, file: &Device, origin: P, ax: P, ay: P, az: P, on: 
     Ok(())
 }
 
-/// The blocks that come up from the floor under the board, as the heat room has them: each cell of its grid whose middle
+/// The blocks that come up from the floor under the board, as the heat station has them: each cell of its grid whose middle
 /// lies within `around` of a listed part's body and that keeps `clear` from every pin through the board. Each row's run
 /// of cells is one rectangle, seen from above, in millimetres.
 pub fn block_cells(files: &Files) -> Result<Vec<(f64, f64, f64, f64)>, String> {
@@ -300,13 +304,24 @@ pub fn block_cells(files: &Files) -> Result<Vec<(f64, f64, f64, f64)>, String> {
     Ok(out)
 }
 
+/// How far a wall of the box stands from the board's edge, inside: the heat station's `box.side`, or more where the product
+/// file asks it of that wall, as for the wires that go into a terminal on that side. A box larger than the heat station's
+/// is the cooler one, so the heat station's answer holds for it; `fit` checks that no wall stands nearer.
+pub fn stand(files: &Files, wall: &str) -> Result<f64, String> {
+    let path = format!("box.stand.{}", wall);
+    if files.product.has(&path) {
+        mm(&files.product, &path)
+    } else {
+        mm(&files.device, "box.side")
+    }
+}
+
 pub fn build(files: &Files, holes: &Vec<(f64, f64)>) -> Result<Scene, String> {
     let device = &files.device;
     let product = &files.product;
     let design = &files.design;
     let width = design.width as f64 / 1.0e6;
     let height = design.height as f64 / 1.0e6;
-    let side = mm(device, "box.side")?;
     let wall = mm(device, "box.wall")?;
     let below = mm(device, "box.below")?;
     let board = mm(device, "box.board")?;
@@ -332,13 +347,13 @@ pub fn build(files: &Files, holes: &Vec<(f64, f64)>) -> Result<Scene, String> {
     }
     let lid_in = top + tallest.1 + above;
     let rim = lid_in - squeezed;
-    let (ix0, iz0, ix1, iz1) = (-side, -side, width + side, height + side);
+    let (ix0, iz0, ix1, iz1) = (-stand(files, "left")?, -stand(files, "top")?, width + stand(files, "right")?, height + stand(files, "bottom")?);
     let (ox0, oz0, ox1, oz1) = (ix0 - wall, iz0 - wall, ix1 + wall, iz1 + wall);
     let mut scene = Scene {
         solids: Vec::new(), things: Vec::new(), materials: Vec::new(), width, height, below, board, top, lid_in, rim,
         inside: cube(p(ix0, 0.0, iz0), p(ix1, lid_in, iz1)),
         outside: cube(p(ox0 - flange, -wall, oz0 - flange), p(ox1 + flange, lid_in + lid_thick, oz1 + flange)),
-        tallest: tallest.clone(), entries: Vec::new(), runs: Vec::new(), pipe: None, blocks: Vec::new(), holes: holes.clone(), bodies: Vec::new(),
+        tallest: tallest.clone(), entries: Vec::new(), runs: Vec::new(), pipe: None, blocks: Vec::new(), holes: holes.clone(), bodies: Vec::new(), feet: Vec::new(),
     };
     let shell = scene.material("box", product.text("box.colour")?, 0.55, 0.45);
     let inner = scene.material("box inside", product.text("box.inside")?, 0.55, 0.5);
@@ -360,8 +375,44 @@ pub fn build(files: &Files, holes: &Vec<(f64, f64)>) -> Result<Scene, String> {
     scene.solid("wall above the board", "box", cube(p(ox0, 0.0, oz0), p(ox1, rim, iz0)), Role::Earth);
     scene.solid("wall below the board", "box", cube(p(ox0, 0.0, iz1), p(ox1, rim, oz1)), Role::Earth);
     scene.solid("lid", "box", cube(p(ix0, lid_in, iz0), p(ix1, lid_in + lid_thick, iz1)), Role::Earth);
+    // A light pipe sunk into the lid sits in a bore through it, on a web at the foot of a cup under it.
+    let mut sunk_at: Option<(f64, f64, f64, f64, f64, f64, f64)> = None;
+    for one in &product.list("through")?.clone() {
+        if let (Some(over), Some(sunk)) = (field(one, "over"), one.get("sunk")) {
+            let mut k = 0;
+            while k < design.parts.len() && design.parts[k].name.as_str() != over {
+                k += 1;
+            }
+            if k == design.parts.len() {
+                return Err(format!("the light pipe goes over {}, and there is no such part", over));
+            }
+            if let Some(place) = &design.parts[k].place {
+                let size = |name: &str| -> Result<f64, String> {
+                    match one.get(name) {
+                        Some(v) => value_mm(v),
+                        None => Err(format!("a sunk light pipe needs its {}", name)),
+                    }
+                };
+                let pipe = files.part(field(one, "part").unwrap_or("?"))?;
+                sunk_at = Some((place.x as f64 / 1.0e6, place.y as f64 / 1.0e6, value_mm(sunk)?, size("bore")?, size("web")?, size("cup")?, mm(pipe, "body.hole")?));
+            }
+        }
+    }
     let mut lid = Prim::new(shell);
-    lid.slab(&flange_line, lid_in, lid_in + lid_thick);
+    match sunk_at {
+        Some((x, z, _, bore, _, _, _)) => lid.holed(&flange_line, x, z, bore / 2.0, 24, lid_in, lid_in + lid_thick),
+        None => lid.slab(&flange_line, lid_in, lid_in + lid_thick),
+    }
+    if let Some((x, z, sunk, bore, web, cup, hole)) = sunk_at {
+        let floor = lid_in + lid_thick - sunk;
+        let mut c = Prim::new(shell);
+        if floor < lid_in {
+            c.ring(&circle(x, z, cup / 2.0, 24), &circle(x, z, bore / 2.0, 24), floor, lid_in);
+        }
+        c.ring(&circle(x, z, cup / 2.0, 24), &circle(x, z, hole / 2.0, 24), floor - web, floor);
+        scene.thing("lamp cup", "lid", "the cup under the lid that the light pipe sits down in, machined with the lid", vec![c]);
+        scene.solid("the cup under the lid for the light pipe", "box", cube(p(x - cup / 2.0, floor - web, z - cup / 2.0), p(x + cup / 2.0, lid_in, z + cup / 2.0)), Role::Earth);
+    }
     // The gasket on the walls' top, inside the line of screws.
     let gasket_tint = String::from(gasket.text("body.colour").unwrap_or("#c33a2c"));
     let red = scene.material("gasket", &gasket_tint, 0.0, 0.8);
@@ -394,7 +445,7 @@ pub fn build(files: &Files, holes: &Vec<(f64, f64)>) -> Result<Scene, String> {
     scene.thing("lid screws", "lid", "eight M4 screws into nuts pressed into the rim", vec![heads]);
     scene.thing("rim nuts", "base", "the nuts pressed into the rim", vec![nuts]);
 
-    // The blocks under the board: the heat room's own rule, cell by cell.
+    // The blocks under the board: the heat station's own rule, cell by cell.
     let gap = mm(device, "box.blocks.gap")?;
     let cells = block_cells(files)?;
     let block_top = below - gap;
@@ -413,7 +464,7 @@ pub fn build(files: &Files, holes: &Vec<(f64, f64)>) -> Result<Scene, String> {
         scene.solid("a block under the board", "box", c, Role::Earth);
         scene.solid("a gap pad on a block", "box", sheet, Role::Sheet);
     }
-    scene.thing("blocks", "base", "the blocks that come up from the floor to cool the board, cell by cell as the heat room has them", vec![blocks]);
+    scene.thing("blocks", "base", "the blocks that come up from the floor to cool the board, cell by cell as the heat station has them", vec![blocks]);
     scene.thing("block pads", "base", "the gap pads on the blocks", vec![pads]);
     // The floor: under the liner it is out of reach; round each block the liner stands back, and the floor is bare.
     if product.has("liner.part") {
@@ -436,36 +487,6 @@ pub fn build(files: &Files, holes: &Vec<(f64, f64)>) -> Result<Scene, String> {
     } else {
         scene.solid("floor", "box", cube(p(ox0, -wall, oz0), p(ox1, 0.0, oz1)), Role::Earth);
     }
-    // The pedestals that come down from the lid to the parts the heat room cools through the lid.
-    let mut lid_parts: Vec<String> = Vec::new();
-    if device.has("box.blocks.lid") {
-        for name in device.list("box.blocks.lid")? {
-            if let Json::Text(name) = name {
-                lid_parts.push(name.clone());
-            }
-        }
-    }
-    let (mut feet, mut feet_pads) = (Prim::new(inner), Prim::new(pink));
-    let mut k = 0;
-    while k < design.parts.len() {
-        let name = design.parts[k].name.clone();
-        if lid_parts.iter().any(|one| one.as_str() == name.as_str()) {
-            if let Some((x0, z0, x1, z1)) = body_rect(design, k) {
-                let h = top + tall(files, &name)?;
-                let c = cube(p(x0, h + gap, z0), p(x1, lid_in, z1));
-                if h + gap < lid_in {
-                    feet.cube(&c);
-                    scene.solid(&format!("the lid's pedestal over {}", name), "box", c, Role::Earth);
-                }
-                let sheet = cube(p(x0 - overhang, h, z0 - overhang), p(x1 + overhang, h + gap, z1 + overhang));
-                feet_pads.cube(&sheet);
-                scene.solid(&format!("the lid's pad on {}", name), "box", sheet, Role::Sheet);
-            }
-        }
-        k += 1;
-    }
-    scene.thing("lid pedestals", "lid", "pedestals machined under the lid, down to each part that the heat room cools through the lid", vec![feet]);
-    scene.thing("lid pads", "lid", "the gap pads between the pedestals and the parts", vec![feet_pads]);
 
     // The parts: their bodies, their pads and their leads.
     let out = mm(product, "leads.out")?;
@@ -599,6 +620,75 @@ pub fn build(files: &Files, holes: &Vec<(f64, f64)>) -> Result<Scene, String> {
     scene.thing("bosses", "base", "bosses machined up from the floor, tapped M3, under the board's holes", vec![bosses]);
     scene.thing("board screws", "board", "nylon screws that hold the board down on the bosses and the pads", vec![nylons]);
 
+    // The pedestals that come down from the lid to the parts the heat station cools through the lid. Where one would come
+    // nearer to another part's bare can than the board's rules ask of that can's net to earth, it is cut back there and
+    // keeps its whole face on its own part below it; a piece thinner than a cutter can leave standing is left out.
+    let least_wall = mm(product, "pedestals.least")?;
+    let mut lid_parts: Vec<String> = Vec::new();
+    if device.has("box.blocks.lid") {
+        for name in device.list("box.blocks.lid")? {
+            if let Json::Text(name) = name {
+                lid_parts.push(name.clone());
+            }
+        }
+    }
+    let mut cans: Vec<(String, Cube, f64)> = Vec::new();
+    for s in &scene.solids {
+        if let Role::Live(kind) = s.role {
+            if s.name.ends_with("'s can") {
+                cans.push((s.on.clone(), s.cube, distance(kind, Kind::Earth) as f64 / 1.0e6));
+            }
+        }
+    }
+    let (mut feet, mut feet_pads) = (Prim::new(inner), Prim::new(pink));
+    let mut k = 0;
+    while k < design.parts.len() {
+        let name = design.parts[k].name.clone();
+        if lid_parts.iter().any(|one| one.as_str() == name.as_str()) {
+            if let Some((x0, z0, x1, z1)) = body_rect(design, k) {
+                let h = top + tall(files, &name)?;
+                let c = cube(p(x0, h + gap, z0), p(x1, lid_in, z1));
+                if h + gap < lid_in {
+                    let mut pieces = vec![c];
+                    for (on, can, rule) in &cans {
+                        if on.as_str() == format!("part:{}", name).as_str() {
+                            continue;
+                        }
+                        let g = can.grown(*rule);
+                        let mut next = Vec::new();
+                        for piece in &pieces {
+                            let cut = into(piece, &g) > 0.0;
+                            let left = without(piece, &g);
+                            for one in &left {
+                                let thin = less(less(one.hi.x - one.lo.x, one.hi.y - one.lo.y), one.hi.z - one.lo.z);
+                                if !cut || thin >= least_wall {
+                                    next.push(*one);
+                                }
+                            }
+                        }
+                        pieces = next;
+                    }
+                    // How much of the part's top the pedestal still presses on, through its pad.
+                    let mut face = 0.0;
+                    for piece in &pieces {
+                        feet.cube(piece);
+                        scene.solid(&format!("the lid's pedestal over {}", name), "box", *piece, Role::Earth);
+                        if piece.lo.y < c.lo.y + 0.01 {
+                            face += (piece.hi.x - piece.lo.x) * (piece.hi.z - piece.lo.z);
+                        }
+                    }
+                    scene.feet.push((name.clone(), face / ((x1 - x0) * (z1 - z0))));
+                }
+                let sheet = cube(p(x0 - overhang, h, z0 - overhang), p(x1 + overhang, h + gap, z1 + overhang));
+                feet_pads.cube(&sheet);
+                scene.solid(&format!("the lid's pad on {}", name), "box", sheet, Role::Sheet);
+            }
+        }
+        k += 1;
+    }
+    scene.thing("lid pedestals", "lid", "pedestals machined under the lid, down to each part that the heat station cools through the lid", vec![feet]);
+    scene.thing("lid pads", "lid", "the gap pads between the pedestals and the parts", vec![feet_pads]);
+
     // What comes through the walls and the lid.
     let through = product.list("through")?.clone();
     let mut ends: Vec<(String, P, P)> = Vec::new();
@@ -650,10 +740,15 @@ pub fn build(files: &Files, holes: &Vec<(f64, f64)>) -> Result<Scene, String> {
                 None => return Err(format!("{} isn't on the board", over)),
             };
             let (x, z) = (place.x as f64 / 1.0e6, place.y as f64 / 1.0e6);
-            let origin = p(x, lid_in + lid_thick, z);
+            // The pipe's head sits on the lid, or on the web of its cup where it is sunk.
+            let (sunk, panel) = match sunk_at {
+                Some((_, _, sunk, _, web, _, _)) => (sunk, web),
+                None => (0.0, lid_thick),
+            };
+            let origin = p(x, lid_in + lid_thick - sunk, z);
             shapes(&mut scene, file, origin, p(1.0, 0.0, 0.0), p(0.0, 0.0, 1.0), p(0.0, 1.0, 0.0), &on, &name, "lid", &format!("{}: {}", name, part), Role::Body)?;
             let long = mm(file, "body.long")?;
-            scene.pipe = Some((lid_in + lid_thick - long, top + tall(files, over)?, String::from(over), part.clone()));
+            scene.pipe = Some((origin.y - long, top + tall(files, over)?, String::from(over), part.clone(), panel));
         }
     }
     // The wires.

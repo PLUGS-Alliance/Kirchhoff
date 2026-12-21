@@ -34,101 +34,115 @@
      [
       "20 mm",
       "E",
-      "design"
+      "design, 21 December 2026"
      ],
      [
       "-13 mm",
       "E",
-      "design"
+      "design, 21 December 2026"
      ]
     ],
     [
      [
-      "117.5 mm",
+      "128.5 mm",
       "E",
-      "design"
+      "design, 21 December 2026"
      ],
      [
       "-13 mm",
       "E",
-      "design"
+      "design, 21 December 2026"
      ]
     ],
     [
      [
-      "215 mm",
+      "237 mm",
       "E",
-      "design"
+      "design, 21 December 2026"
      ],
      [
       "-13 mm",
       "E",
-      "design"
+      "design, 21 December 2026"
      ]
     ],
     [
      [
       "20 mm",
       "E",
-      "design"
+      "design, 21 December 2026"
      ],
      [
       "143 mm",
       "E",
-      "design"
+      "design, 21 December 2026"
      ]
     ],
     [
      [
-      "117.5 mm",
+      "128.5 mm",
       "E",
-      "design"
+      "design, 21 December 2026"
      ],
      [
       "143 mm",
       "E",
-      "design"
+      "design, 21 December 2026"
      ]
     ],
     [
      [
-      "215 mm",
+      "237 mm",
       "E",
-      "design"
+      "design, 21 December 2026"
      ],
      [
       "143 mm",
       "E",
-      "design"
+      "design, 21 December 2026"
      ]
     ],
     [
      [
-      "-13 mm",
+      "-15 mm",
       "E",
-      "design"
+      "design, 21 December 2026"
      ],
      [
       "65 mm",
       "E",
-      "design"
+      "design, 21 December 2026"
      ]
     ],
     [
      [
-      "248 mm",
+      "271 mm",
       "E",
-      "design"
+      "design, 21 December 2026"
      ],
      [
       "65 mm",
       "E",
-      "design"
+      "design, 21 December 2026"
      ]
     ]
-   ]
+   ],
+   "about": "In the middle of the rim's flange, 6 mm out from the wall: three on each long side, evenly from 20 mm to 237 mm along the board, and one at the middle of each end."
   },
-  "gasket": "gasket"
+  "gasket": "gasket",
+  "stand": {
+   "about": "How far each wall stands from the board's edge, inside, where it is more than the heat station's box.side. A larger box is the cooler one, so the heat station's answer holds; the fit check says that no wall stands nearer.",
+   "left": [
+    "6 mm",
+    "E",
+    "design, 21 December 2026: C4's can lies 0.4 mm in from the board's left edge and J1's pad 1.66 mm, and the rules ask 6 mm from either to the earthed wall"
+   ],
+   "right": [
+    "27 mm",
+    "E",
+    "design, 21 December 2026: J2's wires go in from the right edge, and each needs 23.9 mm straight before the wall for its 14 mm ferrule and a bend of three times its 3.3 mm conductor, with half a conductor and 1 mm to spare"
+   ]
+  }
  },
  "liner": {
   "part": "liner",
@@ -144,6 +158,13 @@
    "6 mm",
    "E",
    "design, as far as the board's rules ask of any kind of net to earth (6 mm, for the panel's side and the switching nodes), so that air round a pad's edge is never nearer the block than the rule; each pad has a hole round each lead that comes through the board"
+  ]
+ },
+ "pedestals": {
+  "least": [
+   "2 mm",
+   "E",
+   "design, 21 December 2026: the thinnest piece of a pedestal that is left standing where it is cut back from a part's can, about what a 6 mm end mill leaves on a 3:1 wall"
   ]
  },
  "leads": {
@@ -261,7 +282,27 @@
    "name": "lamp",
    "part": "light-pipe",
    "lid": "over",
-   "over": "D8"
+   "over": "D8",
+   "sunk": [
+    "3.5 mm",
+    "E",
+    "design, 21 December 2026: Bivar's 40 mm pipe, sunk this far below the lid's top in a bore, ends 0.7 mm above the lamp; a flat lid left it 4.2 mm above, and the next length, 48 mm, would stand on the lamp"
+   ],
+   "bore": [
+    "8 mm",
+    "E",
+    "design, 21 December 2026: round the pipe's 6.5 mm head, with room for the fitter's fingers"
+   ],
+   "web": [
+    "2 mm",
+    "E",
+    "design, 21 December 2026: the panel at the foot of the bore that the pipe's nut clamps, inside its 1.19 to 2.36 mm"
+   ],
+   "cup": [
+    "14 mm",
+    "E",
+    "design, 21 December 2026: the outside of the cup under the lid that holds the web, as wide as the nut's washer and a 3 mm wall"
+   ]
   }
  ],
  "wires": [
@@ -408,21 +449,14 @@
    },
    "via": [
     [
-     [
-      "237 mm",
-      "E",
-      "design"
-     ],
-     [
-      "90 mm",
-      "E",
-      "design"
-     ],
-     [
-      "10 mm",
-      "E",
-      "design"
-     ]
+     "255 mm",
+     "96 mm",
+     "18 mm"
+    ],
+    [
+     "255 mm",
+     "59 mm",
+     "9 mm"
     ]
    ]
   },
@@ -439,21 +473,14 @@
    },
    "via": [
     [
-     [
-      "237 mm",
-      "E",
-      "design"
-     ],
-     [
-      "92 mm",
-      "E",
-      "design"
-     ],
-     [
-      "14 mm",
-      "E",
-      "design"
-     ]
+     "258 mm",
+     "98 mm",
+     "14 mm"
+    ],
+    [
+     "258 mm",
+     "51.4 mm",
+     "9 mm"
     ]
    ]
   },
@@ -469,21 +496,9 @@
    },
    "via": [
     [
-     [
-      "232 mm",
-      "E",
-      "design"
-     ],
-     [
-      "114 mm",
-      "E",
-      "design"
-     ],
-     [
-      "30 mm",
-      "E",
-      "design"
-     ]
+     "254 mm",
+     "114 mm",
+     "28 mm"
     ]
    ]
   },
@@ -499,21 +514,9 @@
    },
    "via": [
     [
-     [
-      "228 mm",
-      "E",
-      "design"
-     ],
-     [
-      "124 mm",
-      "E",
-      "design"
-     ],
-     [
-      "40 mm",
-      "E",
-      "design"
-     ]
+     "252 mm",
+     "124 mm",
+     "40 mm"
     ]
    ]
   }

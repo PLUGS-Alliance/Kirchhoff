@@ -80,6 +80,10 @@ pub struct Fit {
     pub worst: f64,
     /// How many of the land's pads land on a KiCad pad of the same name.
     pub names: usize,
+    /// How many of the land's pads have the middle of their KiCad pad off them: then the model's lead would stand off the
+    /// copper that the part is soldered to. Two lands for one package can put their pads' middles apart (IPC's 2512 and
+    /// Vishay's, by 0.55 mm), and still both under the part's ends.
+    pub off: usize,
 }
 
 const TURNS: [(f64, f64); 4] = [(1.0, 0.0), (0.0, 1.0), (-1.0, 0.0), (0.0, -1.0)];
@@ -101,7 +105,7 @@ fn nearest(x: f64, y: f64, theirs: &Vec<(String, f64, f64)>) -> (usize, f64) {
 
 /// Finds the turn and the shift that lay KiCad's pads best on the land's: the least worst distance, and then the most
 /// pads with the same name. The shift is the mean of each pad's own, once each pad has found its partner.
-pub fn fit(ours: &Vec<(String, f64, f64)>, theirs: &Vec<Pad>) -> Option<Fit> {
+pub fn fit(ours: &Vec<(String, f64, f64, f64, f64)>, theirs: &Vec<Pad>) -> Option<Fit> {
     if ours.len() == 0 || theirs.len() == 0 {
         return None;
     }
@@ -138,7 +142,15 @@ pub fn fit(ours: &Vec<(String, f64, f64)>, theirs: &Vec<Pad>) -> Option<Fit> {
                 }
                 pass += 1;
             }
-            let here = Fit { turns: r as u8, dx, dy, worst, names };
+            let mut off = 0;
+            for pad in ours {
+                let (k, _) = nearest(pad.1 - dx, pad.2 - dy, &turned);
+                let (ox, oy) = (turned[k].1 + dx - pad.1, turned[k].2 + dy - pad.2);
+                if ox.abs() > pad.3 / 2.0 || oy.abs() > pad.4 / 2.0 {
+                    off += 1;
+                }
+            }
+            let here = Fit { turns: r as u8, dx, dy, worst, names, off };
             best = match best {
                 None => Some(here),
                 Some(old) => {
@@ -154,10 +166,10 @@ pub fn fit(ours: &Vec<(String, f64, f64)>, theirs: &Vec<Pad>) -> Option<Fit> {
 }
 
 /// The land's pads, in millimetres with y down the page.
-pub fn land_pads(design: &Design, footprint: usize) -> Vec<(String, f64, f64)> {
+pub fn land_pads(design: &Design, footprint: usize) -> Vec<(String, f64, f64, f64, f64)> {
     let mut out = Vec::new();
     for pad in &design.footprints[footprint].pads {
-        out.push((pad.pin.clone(), pad.x as f64 / 1.0e6, pad.y as f64 / 1.0e6));
+        out.push((pad.pin.clone(), pad.x as f64 / 1.0e6, pad.y as f64 / 1.0e6, pad.w as f64 / 1.0e6, pad.h as f64 / 1.0e6));
     }
     out
 }

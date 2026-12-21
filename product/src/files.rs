@@ -29,12 +29,12 @@ fn load(path: &str) -> Result<Device, String> {
     }
 }
 
-/// Replays the board room's log into a design, as the twin's factory does.
+/// Replays the board station's log into a design, as the twin's factory does.
 fn replay(results: &str) -> Result<Design, String> {
     let path = format!("{}/board.jsonl", results);
     let text = match std::fs::read_to_string(&path) {
         Ok(text) => text,
-        Err(_) => return Err(format!("there is no {}: run the twin's board room first", path)),
+        Err(_) => return Err(format!("there is no {}: run the twin's board station first", path)),
     };
     let mut design: Option<Design> = None;
     for line in text.lines() {

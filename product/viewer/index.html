@@ -267,8 +267,8 @@ apply();
 look(order[viewAt]);
 
 // What the checks found.
-const rooms = [['fit', fit], ['insulation', insulation], ['picture', picture]].filter(r => r[1]);
-const failing = rooms.flatMap(([room, f]) => f.findings.filter(x => !x.holds).map(x => ({ ...x, room })));
+const checks = [['fit', fit], ['insulation', insulation], ['picture', picture]].filter(r => r[1]);
+const failing = checks.flatMap(([check, f]) => f.findings.filter(x => !x.holds).map(x => ({ ...x, check })));
 const tally = document.getElementById('tally');
 tally.textContent = rooms.map(([room, f]) => `${room} ${f.findings.filter(x => x.holds).length}/${f.findings.length}`).join(' · ');
 const list = document.getElementById('list');
@@ -281,7 +281,7 @@ tally.addEventListener('click', () => {
   list.innerHTML = `<button class="close" type="button">Close</button><h2>What the checks found</h2>
     <p class="muted">${rooms.map(([room, f]) => `${esc(room)}: ${esc(f.verdict)}, ${f.findings.filter(x => x.holds).length} of ${f.findings.length} hold. ${esc(f.says)}`).join('<br>')}</p>
     <p class="muted">Tap a finding to light the parts it is about.</p>` +
-    failing.map((f, i) => `<div class="find" data-i="${i}">${esc(f.room)} · ${said(f)}<br><span class="muted">${esc(f.on.join(', '))}</span></div>`).join('');
+    failing.map((f, i) => `<div class="find" data-i="${i}">${esc(f.check)} · ${said(f)}<br><span class="muted">${esc(f.on.join(', '))}</span></div>`).join('');
   list.style.display = 'block';
   list.querySelector('.close').onclick = () => { list.style.display = 'none'; light([]); };
   list.querySelectorAll('.find').forEach(el => el.onclick = () => light(failing[+el.dataset.i].on));
@@ -364,7 +364,7 @@ function show(name) {
   } else {
     html += `<h2>${esc(name)}</h2>`;
   }
-  html += about.map(f => `<div class="find">${esc(f.room)} · ${said(f)}</div>`).join('');
+  html += about.map(f => `<div class="find">${esc(f.check)} · ${said(f)}</div>`).join('');
   card.innerHTML = html;
   card.style.display = 'block';
   card.querySelector('.close').onclick = () => { card.style.display = 'none'; light([]); };
@@ -395,7 +395,7 @@ renderer.setAnimationLoop(time => {
     before = 0;
     return;
   }
-  if (moving && before && time - before > 25) {
+  if (moving && !clean && before && time - before > 25) {
     if (++slow >= 3 && ratio > 1) { ratio = Math.max(1, ratio - 0.5); renderer.setPixelRatio(ratio); slow = 0; }
   } else slow = 0;
   before = moving ? time : 0;
