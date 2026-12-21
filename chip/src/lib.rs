@@ -166,7 +166,7 @@ impl Chip {
         let slots = flash.len() / 2;
         let mut nodes = [parts::QUIET; 8];
         for k in 0..8 {
-            nodes[k] = Node { volts: 0.0, source: 0.0, ohms: sources[k].0, farads: sources[k].1 };
+            nodes[k] = Node { volts: 0.0, source: 0.0, ohms: sources[k].0, farads: sources[k].1, at: 0 };
         }
         let mut chip = Chip {
             facts,
@@ -292,30 +292,47 @@ impl Chip {
         }
     }
 
-    /// The voltage that drives a pin of port A, past its resistance.
+    /// The voltage that drives a pin of port A, past its resistance, from now on.
     pub fn drive(&mut self, pin: usize, volts: f64) {
+        let now = self.now();
+        self.follow(pin, now, 0.0);
         self.nodes[pin].source = volts;
     }
 
     /// Lets every pin that reads settle at what drives it.
     pub fn settle(&mut self) {
+        let now = self.now();
         for node in &mut self.nodes {
             node.volts = node.source;
+            node.at = now;
         }
+    }
+
+    /// The femtoseconds since power came on at a count of cycles, at the clock of now.
+    pub(crate) fn at_cycle(&self, cycle: u64) -> u64 {
+        if cycle > self.since_cycle { self.since + (cycle - self.since_cycle) * self.long } else { self.since }
+    }
+
+    /// Lets a pin that reads follow what drives it, past its resistance, up to a time in femtoseconds. `more` is a capacitance that
+    /// stands on the pin meanwhile, as the converter's own does while it samples. A pin is brought up to the time when it is read or
+    /// its source changes, so that the time of a reading counts to the femtosecond, and not to the step at which the twin drives it.
+    pub(crate) fn follow(&mut self, pin: usize, to: u64, more: f64) {
+        let node = &mut self.nodes[pin];
+        if to <= node.at {
+            return;
+        }
+        let slow = node.ohms * (node.farads + more);
+        if slow > 0.0 {
+            node.volts += (node.source - node.volts) * (1.0 - (-((to - node.at) as f64 / FIVE) / slow).exp());
+        } else {
+            node.volts = node.source;
+        }
+        node.at = to;
     }
 
     /// Runs on for so many seconds.
     pub fn run(&mut self, seconds: f64) {
         self.goal += (seconds * FIVE) as u64;
-        for k in 0..8 {
-            let node = &mut self.nodes[k];
-            let slow = node.ohms * node.farads;
-            if slow > 0.0 {
-                node.volts += (node.source - node.volts) * (1.0 - (-seconds / slow).exp());
-            } else {
-                node.volts = node.source;
-            }
-        }
         if self.stopped {
             self.frozen();
         } else {

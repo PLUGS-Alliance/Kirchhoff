@@ -1,0 +1,68 @@
+//! The run log's chain, proved.
+//!
+//! Each line of the log carries in `after` the link of the line before it: the first 16 hex digits of that line's
+//! SHA-256 (for the first line, of the empty text). A line that was edited no longer gives the link that the next
+//! line carries, so `check` finds it. Here the links are given (`links[i]` is line i's own link, `first` the empty
+//! text's), and these functions decide, for every log, which lines follow:
+//!
+//! - `follows` says true for line i only if `afters[i]` is the link it must carry, and false only if it is not.
+//! - `holds` says true only if every line follows the line before it.
+//! - `kept` says true only if the log begins with every committed line, unchanged.
+//!
+//! What is not proved here: that `links` are SHA-256 (the `sha256` crate's `digest`, tested against NIST's vectors),
+//! and that `afters` are read rightly from the lines' JSON.
+
+ghost { from native.List use get_elem? as item_at };
+
+/// Whether line `i` carries the link it must: the empty text's for the first line, the line before's for the rest.
+#[total]
+pub fn follows(afters: &[String], links: &[String], first: &str, i: usize) -> bool
+    requires bound { i < length afters.now }
+    ensures yes { result ≡ true → specs.Follows afters.now links.now first.now i }
+    ensures no { result ≡ false → specs.Follows afters.now links.now first.now i → ⊥ }
+{
+    if i == 0 {
+        afters[0].as_bytes() == first.as_bytes()
+    } else if i - 1 < links.len() {
+        afters[i].as_bytes() == links[i - 1].as_bytes()
+    } else {
+        false
+    }
+}
+
+/// Whether every line of the log follows the line before it.
+#[total]
+pub fn holds(afters: &[String], links: &[String], first: &str) -> bool
+    ensures yes { result ≡ true → specs.Chained afters.now links.now first.now }
+{
+    let mut i = 0;
+    while i < afters.len() {
+        if !follows(afters, links, first, i) {
+            return false;
+        }
+        i += 1;
+    }
+    true
+}
+
+/// Whether the log begins with the committed lines, each unchanged.
+#[total]
+pub fn kept(lines: &[String], committed: &[String]) -> bool
+    ensures yes {
+        result ≡ true
+          → (length committed.now ≤ length lines.now)
+            × ((i : ℕ) → i < length committed.now → item_at lines.now i ≡ item_at committed.now i)
+    }
+{
+    if committed.len() > lines.len() {
+        return false;
+    }
+    let mut i = 0;
+    while i < committed.len() {
+        if lines[i].as_bytes() != committed[i].as_bytes() {
+            return false;
+        }
+        i += 1;
+    }
+    true
+}

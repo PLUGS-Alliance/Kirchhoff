@@ -1,0 +1,84 @@
+load("@rattle//bazel:rules.bzl", "rattle_binary", "rattle_library", "rattle_test")
+
+# The engine's core: ports, compose, stations, score and stamp. It reads no file and starts no program itself; it is
+# checked (memory-safe, no overflow) and its stamp's checks are proved (src/seal.rt).
+rattle_library(
+    name = "engine",
+    srcs = glob(["src/**"]),
+    proofs = glob(["proofs/**"]),
+    specs = glob(["specs/**"]),
+    visibility = ["//visibility:public"],
+    deps = [
+        "//draw",
+        "//family",
+        "//gates",
+        "//json",
+        "//sha256",
+        "//spec/core:spec_core",
+        "@rattle//library/std",
+    ],
+)
+
+# The core's #[test] functions: the stamp, the score and a whole grade on ports held in memory.
+rattle_test(
+    name = "test",
+    crate = ":engine",
+)
+
+# The adapters that reach the world: the disk, programs through //run (the C library's posix_spawnp), the clock and
+# the pinned specification through spec_pinned (git). No proof covers them.
+rattle_library(
+    name = "adapters",
+    srcs = glob(["adapters/**"]),
+    cc_deps = [],
+    proofs = [],
+    proved = False,
+    root = "adapters/lib.rs",
+    specs = [],
+    visibility = ["//visibility:public"],
+    deps = [
+        ":engine",
+        "//json",
+        "//run",
+        "//sha256",
+        "//spec/core:spec_core",
+        "//spec/pinned:spec_pinned",
+        "@rattle//library/std",
+    ],
+)
+
+# `bazel run //engine:grade -- DESIGN OUT [--profile NAME] [--stations a,b]`, or `--list`: bench/grade.py's command line.
+rattle_binary(
+    name = "grade",
+    srcs = glob(["grade/**"]),
+    cc_deps = [],
+    proofs = [],
+    proved = False,
+    root = "grade/main.rs",
+    specs = [],
+    deps = [
+        ":adapters",
+        ":engine",
+        "//json",
+        "@rattle//library/std",
+    ],
+)
+
+# `bazel run //engine:mcp`: bench/mcp.py's five tools over MCP, on standard input and output.
+rattle_binary(
+    name = "mcp",
+    srcs = glob(["mcp/**"]),
+    cc_deps = [],
+    proofs = [],
+    proved = False,
+    root = "mcp/main.rs",
+    specs = [],
+    deps = [
+        ":adapters",
+        ":engine",
+        "//json",
+        "//spec/core:spec_core",
+        "//spec/pinned:spec_pinned",
+        "@rattle//library/std",
+    ],
+)

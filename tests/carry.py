@@ -11,12 +11,17 @@ passes. With --quick the trip room runs a tenth of its islands.
 import concurrent.futures, pathlib, subprocess, sys, time
 
 HERE = pathlib.Path(__file__).resolve().parent
-DEVICE = HERE.parent / 'devices' / 'micro-inverter.json'
+sys.path.insert(0, str(HERE.parent / 'bench'))
+import spec
+
+# The design with the specification's rules beside it: the twin reads its limits from the file it is given.
+DESIGN = HERE.parent / 'devices' / 'micro-inverter.json'
 
 
 def main():
     twin, out = str(pathlib.Path(sys.argv[1]).resolve()), pathlib.Path(sys.argv[2]).resolve()
     out.mkdir(parents=True, exist_ok=True)
+    DEVICE = spec.composed_path(DESIGN, out)
     quick = '--quick' in sys.argv
     circuit, firmware = out / 'circuit', out / 'firmware'
     results = []

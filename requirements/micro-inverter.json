@@ -125,8 +125,8 @@
     "url": ""
    },
    "state": "checked",
-   "how": "It holds for the standard's test load, and fails with a motor in the house. The standard test has no motor.",
-   "to_do": "Another way to notice the island, such as a step in the phase.",
+   "how": "It holds for the standard's test load, and in the twin with a second inverter or one of four kinds of motor in the house: the file's motor, the same with a flywheel, a fridge's compressor and a fan behind its own drive. The standard test has no motor.",
+   "to_do": "Figures for the new motors from a maker or a test, for most of them are guesses. A house with several motors at once.",
    "checks": [
     {
      "room": "trip",
@@ -139,6 +139,18 @@
     {
      "room": "house",
      "what": "longest island with a motor in the house"
+    },
+    {
+     "room": "house",
+     "what": "longest island with a motor with a flywheel"
+    },
+    {
+     "room": "house",
+     "what": "longest island with a fridge compressor"
+    },
+    {
+     "room": "house",
+     "what": "longest island with a fan behind its own drive"
     }
    ]
   },

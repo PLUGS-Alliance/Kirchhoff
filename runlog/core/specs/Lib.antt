@@ -1,0 +1,20 @@
+from Prim.Native.Nat use suc, zero
+from RattleGenerated.Prelude use
+    Bool, Err, List, None, Ok, Option, Result, Some, [], bit_and, bit_or, bit_xor, cond, drop, eqb, false,
+    inl, inr, leb, length, ltb, max, min, not, pos, refl, take, true, ℕ, ℤ, ⊤, ◌%◌, ◌&&◌, ◌*◌, ◌*ℤ◌, ◌++◌,
+    ◌+◌, ◌+ℤ◌, ◌-◌, ◌-ℤ◌, ◌/◌, ◌<◌, ◌<ℤ◌, ◌>◌, ◌^◌, ◌||◌, ◌↔◌, ◌∷◌, ◌≡◌, ◌≢◌, ◌≤◌, ◌≤ℤ◌, ◌≥◌, ◌⊎◌
+from native.List use get_elem?
+
+-- The link that line `i` of the log must carry: the empty text's link (`first`) for the first line, and the link
+-- of the line before it for each other line. `links` holds each line's own link.
+abbrev pub wanted : List (List ℕ) → List ℕ → ℕ → Option (List ℕ)
+wanted links first zero = Some first
+wanted links first (suc i) = get_elem? links i
+
+-- Line `i` follows the line before it: its `after` is the link it must carry.
+abbrev pub Follows : List (List ℕ) → List (List ℕ) → List ℕ → ℕ → Type 0
+Follows afters links first i = get_elem? afters i ≡ wanted links first i
+
+-- Every line of the log follows the line before it.
+abbrev pub Chained : List (List ℕ) → List (List ℕ) → List ℕ → Type 0
+Chained afters links first = (i : ℕ) → i < length afters → Follows afters links first i
