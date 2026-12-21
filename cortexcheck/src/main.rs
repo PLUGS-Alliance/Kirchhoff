@@ -5,13 +5,15 @@
 //! `cortexcheck judge STATION CHECK CHIP OUT` judges again with the answers in `OUT`, and starts no referee.
 //! `cortexcheck planted STATION CHECK CHIP OUT` plants the station's faults in our model, one at a time, against the
 //! same answers, and passes only if the judge refuses every one.
+//! `cortexcheck firmware STATION FOLDER` runs a device's own program in our model, with no referee: see `trial`.
 //!
 //! It is started from the repository's root. The exit code is 0 for a pass, 1 for a fail, 2 if it couldn't judge.
 //! The station's file holds the chips, the cases, the seeds, the limits and the planted faults. This program holds none.
 
 use cortex::decode::{Kind, KINDS};
-use cortex::facts::{self, Facts, PartKind};
+use cortex::facts::{self, Facts, PartFacts, PartKind};
 use cortex::mpu::{Flaw, FLAWS};
+use cortex::watchdog::Slow;
 use cortex::Chip;
 use cortexcheck_core::judge::{self, Apart, Follower};
 use cortexcheck_core::one::{self, Tally, Test};
@@ -20,6 +22,8 @@ use cortexcheck_core::random::Random;
 use cortexcheck_core::renode::{self, Job};
 use cortexcheck_core::station::{self, Station, Watch};
 use cortexcheck_core::{elf, guards, pairs, scenes};
+
+mod trial;
 
 /// How many of the tests that differ are shown for each kind.
 const SHOWN: usize = 2;
@@ -42,8 +46,11 @@ fn main() {
         check(&args, None)
     } else if count == 6 && args[1] == "planted" {
         planted(&args)
+    } else if count == 4 && args[1] == "firmware" {
+        trial::run(&args[2], &args[3])
     } else {
-        Err(String::from("usage: cortexcheck run STATION CHECK CHIP OUT RENODE | judge|planted STATION CHECK CHIP OUT"))
+        Err(String::from("usage: cortexcheck run STATION CHECK CHIP OUT RENODE | judge|planted STATION CHECK CHIP OUT | \
+             firmware STATION FOLDER"))
     };
     std::process::exit(match code {
         Ok(true) => 0,
@@ -201,14 +208,23 @@ fn protection(s: &Setting) -> Result<Vec<Program>, String> {
     Ok(made)
 }
 
+/// The chip's watchdog, its clock, and whether it is ST's kind.
+fn watchdog(facts: &Facts) -> Result<(&PartFacts, Slow, bool), String> {
+    for part in facts.parts.iter() {
+        match part.kind {
+            PartKind::Independent(slow) => return Ok((part, slow, true)),
+            PartKind::Requests(slow) => return Ok((part, slow, false)),
+            _ => {}
+        }
+    }
+    Err(String::from("the chip has no watchdog"))
+}
+
 fn watchdogs(s: &Setting) -> Result<Vec<Program>, String> {
     let mut made = Vec::new();
     for watch in s.station.watches.iter().filter(|watch| watch.chip == s.facts.id) {
-        let Some(part) = s.facts.parts.first() else { return Err(String::from("the chip has no watchdog")) };
-        let kind = match part.kind {
-            PartKind::Independent(_) => 1,
-            PartKind::Requests(_) => 2,
-        };
+        let (part, _, st) = watchdog(&s.facts)?;
+        let kind = if st { 1 } else { 2 };
         let mut names = s.places.names();
         names.push(("HERTZ", s.facts.hertz as u32));
         names.push(("WATCHDOG", part.base));
@@ -407,10 +423,8 @@ fn compare(
 
 /// Both counts, the formula's, and how far apart they may be in millionths of a second.
 fn times(s: &Setting, watch: &Watch, mine: u32, other: u32) -> (u32, u32, u32, u64) {
-    let (hertz, divider, st) = match s.facts.parts[0].kind {
-        PartKind::Independent(slow) => (slow.hertz, 4u64 << watch.prescaler, true),
-        PartKind::Requests(slow) => (slow.hertz, 1, false),
-    };
+    let (hertz, st) = watchdog(&s.facts).map_or((1, false), |(_, slow, st)| (slow.hertz, st));
+    let divider = if st { 4u64 << watch.prescaler } else { 1 };
     let count = 1_000_000 * divider / hertz;
     let from = if st && !watch.first_feed && watch.feeds == 0 { 0xFFF } else { watch.reload as u64 };
     let whole = (from + 1) * divider * 1000 / hertz;
@@ -613,6 +627,7 @@ fn change(facts: &mut Facts, what: &str, to: &str) -> Result<(), String> {
             for part in facts.parts.iter_mut() {
                 match &mut part.kind {
                     PartKind::Independent(slow) | PartKind::Requests(slow) => slow.hertz = value,
+                    _ => {}
                 }
             }
         }

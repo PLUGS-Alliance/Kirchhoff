@@ -108,30 +108,43 @@ impl Independent {
         early
     }
 
+    /// The share that makes one count: the divider is 4, 8, 16 and so on, up to 256.
+    fn whole(&self, hertz: u64) -> u64 {
+        hertz << (2 + self.prescaler.min(6))
+    }
+
     /// So many of the processor's clocks pass, at `hertz`. True if it bites.
-    pub fn advance(&mut self, clocks: u32, hertz: u64) -> bool {
-        let step = clocks as u64 * self.facts.hertz;
+    pub fn advance(&mut self, clocks: u64, hertz: u64) -> bool {
+        let step = clocks * self.facts.hertz;
         if self.settling > 0 {
             self.settled += step;
-            while self.settling > 0 && self.settled >= hertz {
-                self.settled -= hertz;
-                self.settling -= 1;
-            }
+            self.settling = self.settling.saturating_sub((self.settled / hertz).min(CROSSING as u64) as u32);
+            self.settled %= hertz;
         }
         if !self.running {
             return false;
         }
         self.share += step;
-        // 4, 8, 16 and so on, up to 256.
-        let whole = hertz << (2 + self.prescaler.min(6));
-        while self.share >= whole {
-            self.share -= whole;
-            if self.count == 0 {
-                return true;
-            }
-            self.count -= 1;
+        let whole = self.whole(hertz);
+        let counts = self.share / whole;
+        self.share %= whole;
+        if counts > self.count as u64 {
+            return true;
         }
+        self.count -= counts as u32;
         false
+    }
+
+    /// How many of the processor's clocks are left until it bites, if nothing feeds it.
+    pub fn due(&self, hertz: u64) -> Option<u64> {
+        let left = (self.count as u64 + 1) * self.whole(hertz) - self.share;
+        if self.running { Some(left.div_ceil(self.facts.hertz)) } else { None }
+    }
+
+    /// The processor's rate changes, and this clock's doesn't.
+    pub fn rescale(&mut self, old: u64, new: u64) {
+        self.share = (self.share as u128 * new as u128 / old as u128) as u64;
+        self.settled = (self.settled as u128 * new as u128 / old as u128) as u64;
     }
 }
 
@@ -217,23 +230,44 @@ impl Requests {
         self.event && self.interrupts & 1 == 1
     }
 
-    pub fn advance(&mut self, clocks: u32, hertz: u64) -> bool {
+    /// So many of the processor's clocks pass, at `hertz`. True if it bites.
+    pub fn advance(&mut self, clocks: u64, hertz: u64) -> bool {
         if !self.running {
             return false;
         }
-        self.share += clocks as u64 * self.facts.hertz;
-        while self.share >= hertz {
-            self.share -= hertz;
+        self.share += clocks * self.facts.hertz;
+        let mut ticks = self.share / hertz;
+        self.share %= hertz;
+        while ticks > 0 {
             match self.ending {
-                Some(0 | 1) => return true,
-                Some(left) => self.ending = Some(left - 1),
-                None if self.count == 0 => {
+                Some(left) if left as u64 <= ticks => return true,
+                Some(left) => {
+                    self.ending = Some(left - ticks as u32);
+                    return false;
+                }
+                None if self.count as u64 >= ticks => {
+                    self.count -= ticks as u32;
+                    return false;
+                }
+                None => {
+                    ticks -= self.count as u64 + 1;
+                    self.count = 0;
                     self.event = true;
                     self.ending = Some(LAST_WORDS);
                 }
-                None => self.count -= 1,
             }
         }
         false
+    }
+
+    /// How many of the processor's clocks are left until its event, or its bite.
+    pub fn due(&self, hertz: u64) -> Option<u64> {
+        let ticks = self.ending.map_or(self.count as u64 + 1, |left| left as u64);
+        if self.running { Some((ticks * hertz - self.share).div_ceil(self.facts.hertz)) } else { None }
+    }
+
+    /// The processor's rate changes, and this clock's doesn't.
+    pub fn rescale(&mut self, old: u64, new: u64) {
+        self.share = (self.share as u128 * new as u128 / old as u128) as u64;
     }
 }

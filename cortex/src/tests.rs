@@ -29,7 +29,9 @@ fn chip(priority_bits: u32) -> Chip {
             base: 0x4000_3000,
             size: 0x400,
             interrupt: None,
+            gate: None,
         }],
+        wires: Vec::new(),
     });
     // The first stack pointer, the start, and one handler for everything: `b .`.
     let mut vectors = Vec::new();

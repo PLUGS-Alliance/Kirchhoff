@@ -1,6 +1,13 @@
 //! Reads a chip's file, `chips/<id>.json`. Each figure in it is `[value, mark, source]`, as in the rest of the stack.
 
+use crate::amplifier::AmplifierFacts;
+use crate::board::Pin;
+use crate::clocks::ClockFacts;
+use crate::converter::{ConverterFacts, Input};
+use crate::flash::FlashFacts;
 use crate::nvic::Settings;
+use crate::pins::PortFacts;
+use crate::timer::TimerFacts;
 use crate::watchdog::Slow;
 use json::Json;
 
@@ -14,10 +21,17 @@ pub struct Region {
     pub fixed: bool,
 }
 
-#[derive(Clone, Copy)]
+#[derive(Clone)]
 pub enum PartKind {
     Independent(Slow),
     Requests(Slow),
+    Clocks(ClockFacts),
+    Supply,
+    Flash(FlashFacts),
+    Port(PortFacts),
+    Timer(TimerFacts),
+    Converters(ConverterFacts),
+    Amplifier(AmplifierFacts),
 }
 
 #[derive(Clone)]
@@ -27,7 +41,13 @@ pub struct PartFacts {
     pub base: u32,
     pub size: u32,
     pub interrupt: Option<u32>,
+    /// The register of the clock controller, and the bit in it, that lets a clock through to this part.
+    pub gate: Option<(u32, u32)>,
 }
+
+/// A timer's output at a pin: the pin, the number of the role that lends it, the timer's place among the parts, and
+/// its channel from 0.
+pub type Wire = (Pin, u32, usize, usize);
 
 #[derive(Clone)]
 pub struct Facts {
@@ -38,6 +58,7 @@ pub struct Facts {
     pub bit_band: bool,
     pub memories: Vec<Region>,
     pub parts: Vec<PartFacts>,
+    pub wires: Vec<Wire>,
 }
 
 /// The value of a figure, after a look at its mark and its source.
@@ -72,7 +93,7 @@ fn whole(value: &Json, key: &str) -> Result<u64, String> {
         _ => return Err(format!("'{}' is not a number", key)),
     };
     let mut words = text.split(' ');
-    let number = words.next().and_then(digits);
+    let first = words.next().unwrap_or("");
     let unit = match words.next() {
         None => 1,
         Some("KiB") => 1024,
@@ -80,11 +101,22 @@ fn whole(value: &Json, key: &str) -> Result<u64, String> {
         Some("Hz") => 1,
         Some("kHz") => 1000,
         Some("MHz") => 1_000_000,
-        Some("bits") => 1,
+        Some("bits" | "clocks") => 1,
         Some(other) => return Err(format!("'{}' has the unit '{}', which this reader doesn't know", key, other)),
     };
+    // A number with a point is as good as a whole one, if its unit makes it whole.
+    let number = match first.split_once('.') {
+        None => digits(first).and_then(|number| number.checked_mul(unit)),
+        Some((before, after)) => {
+            let parts = 10u64.pow(after.len().min(9) as u32);
+            match (digits(before), digits(after)) {
+                (Some(whole), Some(rest)) if unit % parts == 0 => Some(whole * unit + rest * (unit / parts)),
+                _ => None,
+            }
+        }
+    };
     match number {
-        Some(number) if words.next().is_none() => Ok(number * unit),
+        Some(number) if words.next().is_none() => Ok(number),
         _ => Err(format!("'{}' is not a number: '{}'", key, text)),
     }
 }
@@ -172,24 +204,214 @@ pub fn read(text: &str) -> Result<Facts, String> {
         };
         memories.push(Region { id: name(item, "id")?, bases, size, fixed });
     }
+    let mut names = Vec::new();
+    for item in list(file, "parts")? {
+        names.push(name(item, "id")?);
+    }
     let mut parts = Vec::new();
     for item in list(file, "parts")? {
-        let slow = Slow {
-            hertz: whole(figure(item, "clock", file)?, "clock")?,
-            window: yes(item, "window", file)?,
-        };
-        let kind = match name(item, "kind")?.as_str() {
-            "st-independent-watchdog" => PartKind::Independent(slow),
-            "nordic-watchdog" => PartKind::Requests(slow),
-            other => return Err(format!("no kind of part '{}'", other)),
+        let gate = match item.get("gate") {
+            None => None,
+            Some(_) => match numbers(item, "gate", file)?[..] {
+                [offset, bit] if bit < 32 => Some((offset as u32, bit as u32)),
+                _ => return Err(String::from("a 'gate' is not a register's offset and a bit")),
+            },
         };
         parts.push(PartFacts {
             id: name(item, "id")?,
-            kind,
+            kind: kind(item, file, &names, &memories)?,
             base: number(item, "at", file)?,
             size: number(item, "size", file)?,
             interrupt: maybe(item, "interrupt", file)?,
+            gate,
         });
     }
-    Ok(Facts { id: name(file, "id")?, processor, hertz, bit_band: yes(core, "bit_band", file)?, memories, parts })
+    let clocks = |part: &PartFacts| matches!(part.kind, PartKind::Clocks(_));
+    if parts.iter().any(|part| part.gate.is_some()) && !parts.iter().any(clocks) {
+        return Err(String::from("a part has a gate for its clock, and the file has no clock controller"));
+    }
+    for part in parts.iter() {
+        if let PartKind::Clocks(clocks) = &part.kind {
+            if clocks.inner != hertz {
+                return Err(String::from("the inner oscillator isn't the clock after a reset"));
+            }
+        }
+    }
+    let mut wires = Vec::new();
+    if file.get("wires").is_some() {
+        for wire in items(file, "wires", file)? {
+            let Json::List(four) = wire else { return Err(String::from("a wire is not a list")) };
+            let [Json::Text(pin), role, Json::Text(timer), channel] = &four[..] else {
+                return Err(String::from("a wire is not a pin, a role, a timer and a channel"));
+            };
+            let (role, channel) = (whole(role, "wires")?, whole(channel, "wires")?);
+            if role > 15 || channel < 1 || channel > 4 {
+                return Err(String::from("a wire has no such role or channel"));
+            }
+            wires.push((pin_named(pin)?, role as u32, place(&names, timer)?, channel as usize - 1));
+        }
+    }
+    Ok(Facts { id: name(file, "id")?, processor, hertz, bit_band: yes(core, "bit_band", file)?, memories, parts, wires })
+}
+
+/// The list inside a figure.
+fn items<'a>(of: &'a Json, key: &str, file: &Json) -> Result<&'a [Json], String> {
+    match figure(of, key, file)? {
+        Json::List(items) => Ok(items),
+        _ => Err(format!("'{}' is not a list", key)),
+    }
+}
+
+fn numbers(of: &Json, key: &str, file: &Json) -> Result<Vec<u64>, String> {
+    items(of, key, file)?.iter().map(|item| whole(item, key)).collect()
+}
+
+/// A figure of so many numbers.
+fn several<const N: usize>(of: &Json, key: &str, file: &Json) -> Result<[u64; N], String> {
+    <[u64; N]>::try_from(numbers(of, key, file)?).map_err(|_| format!("'{}' is not {} numbers", key, N))
+}
+
+/// A time in seconds, or a capacitance in farads.
+fn amount(of: &Json, key: &str, file: &Json) -> Result<f64, String> {
+    let wrong = || format!("'{}' is not an amount with a unit", key);
+    let Json::Text(text) = figure(of, key, file)? else { return Err(wrong()) };
+    measure(text).ok_or_else(wrong)
+}
+
+/// Reads a text such as `20 us`.
+pub fn measure(text: &str) -> Option<f64> {
+    let (number, unit) = text.split_once(' ')?;
+    let scale = match unit {
+        "s" | "F" | "V" | "ohm" => 1.0,
+        "kohm" => 1e3,
+        "ms" | "mV" => 1e-3,
+        "us" | "uF" => 1e-6,
+        "ns" | "nF" => 1e-9,
+        "pF" => 1e-12,
+        _ => return None,
+    };
+    Some(number.parse::<f64>().ok()? * scale)
+}
+
+/// Where an id stands in a list.
+fn place(ids: &[String], id: &str) -> Result<usize, String> {
+    ids.iter().position(|one| one == id).ok_or_else(|| format!("nothing in the file has the id '{}'", id))
+}
+
+fn pin_named(text: &str) -> Result<Pin, String> {
+    Pin::named(text).ok_or_else(|| format!("'{}' is not a pin", text))
+}
+
+/// A list of a number and a pin or part for each.
+fn joined<'a>(rows: &'a Json, key: &str) -> Result<Vec<(u32, &'a str)>, String> {
+    let wrong = || format!("'{}' is not made of pairs of a number and a name", key);
+    let Json::List(rows) = rows else { return Err(wrong()) };
+    let mut made = Vec::new();
+    for row in rows.iter() {
+        let Json::List(pair) = row else { return Err(wrong()) };
+        let [number, Json::Text(to)] = &pair[..] else { return Err(wrong()) };
+        made.push((whole(number, key)? as u32, to.as_str()));
+    }
+    Ok(made)
+}
+
+fn kind(item: &Json, file: &Json, names: &[String], memories: &[Region]) -> Result<PartKind, String> {
+    let rate = |key: &str| whole(figure(item, key, file)?, key);
+    let slow = || Ok::<Slow, String>(Slow { hertz: rate("clock")?, window: yes(item, "window", file)? });
+    Ok(match name(item, "kind")?.as_str() {
+        "st-independent-watchdog" => PartKind::Independent(slow()?),
+        "nordic-watchdog" => PartKind::Requests(slow()?),
+        "st-g4-clocks" => {
+            let [least_feed, most_feed] = several::<2>(item, "loop_feed", file)?;
+            let [least_swing, most_swing] = several::<2>(item, "loop_swing", file)?;
+            PartKind::Clocks(ClockFacts {
+                inner: rate("inner")?,
+                locks: amount(item, "loop_locks", file)?,
+                feed: (least_feed, most_feed),
+                swing: (least_swing, most_swing),
+            })
+        }
+        "st-g4-supply" => PartKind::Supply,
+        "st-g4-flash" => {
+            let ids: Vec<String> = memories.iter().map(|memory| memory.id.clone()).collect();
+            let options = several::<4>(item, "options", file)?;
+            PartKind::Flash(FlashFacts {
+                main: place(&ids, &name(item, "main")?)?,
+                once: place(&ids, &name(item, "once")?)?,
+                page: number(item, "page", file)?.max(1),
+                steps: several::<3>(item, "steps", file)?,
+                most: several::<3>(item, "most", file)?,
+                writes: amount(item, "writes", file)?,
+                options: options.map(|option| option as u32),
+            })
+        }
+        "st-port" => {
+            let letter = Pin::named(&format!("P{}0", name(item, "letter")?));
+            PartKind::Port(PortFacts {
+                letter: letter.ok_or_else(|| String::from("a port has no letter"))?.letter,
+                mode: number(item, "mode", file)?,
+                speed: number(item, "speed", file)?,
+                pull: number(item, "pull", file)?,
+            })
+        }
+        "st-timer" => {
+            let facts = TimerFacts {
+                bus: number(item, "bus", file)?,
+                channels: number(item, "channels", file)?,
+                wide: yes(item, "wide", file)?,
+                advanced: yes(item, "advanced", file)?,
+                compare_interrupt: maybe(item, "compare_interrupt", file)?,
+            };
+            if facts.channels > 4 || facts.bus < 1 || facts.bus > 2 {
+                return Err(String::from("a timer has 0 to 4 channels, and is on bus 1 or 2"));
+            }
+            PartKind::Timer(facts)
+        }
+        "st-g4-converters" => {
+            let mut inputs = Vec::new();
+            for rows in items(item, "inputs", file)? {
+                let mut channels = Vec::new();
+                for (channel, from) in joined(rows, "inputs")? {
+                    let from = match Pin::named(from) {
+                        Some(pin) => Input::Pin(pin),
+                        None => Input::Amplifier(place(names, from)?),
+                    };
+                    channels.push((channel, from));
+                }
+                inputs.push(channels);
+            }
+            if inputs.is_empty() || inputs.len() > 2 {
+                return Err(String::from("there are one or two converters in a block"));
+            }
+            let mut triggers = Vec::new();
+            for (key, injected) in [("regular_triggers", false), ("injected_triggers", true)] {
+                for (number, timer) in joined(figure(item, key, file)?, key)? {
+                    triggers.push((injected, number, place(names, timer)?));
+                }
+            }
+            let bits = number(item, "bits", file)?;
+            if bits < 8 || bits > 16 {
+                return Err(String::from("a converter has 8 to 16 bits"));
+            }
+            PartKind::Converters(ConverterFacts {
+                inputs,
+                triggers,
+                bits,
+                hold: amount(item, "hold", file)?,
+                supply: amount(item, "supply", file)?,
+                calibrates: rate("calibrates")?,
+                readies: rate("readies")?,
+                starts: rate("starts")?,
+                most: rate("most")?,
+            })
+        }
+        "st-g4-amplifier" => {
+            let mut inputs = Vec::new();
+            for (choice, pin) in joined(figure(item, "inputs", file)?, "inputs")? {
+                inputs.push((choice, pin_named(pin)?));
+            }
+            PartKind::Amplifier(AmplifierFacts { inputs })
+        }
+        other => return Err(format!("no kind of part '{}'", other)),
+    })
 }

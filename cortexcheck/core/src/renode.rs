@@ -23,7 +23,7 @@ pub fn platform(facts: &Facts) -> String {
         mask, facts.hertz
     ));
     for part in facts.parts.iter() {
-        match part.kind {
+        match &part.kind {
             PartKind::Independent(slow) => out.push_str(&format!(
                 "\n{}: Timers.STM32_IndependentWatchdog @ sysbus {:#x}\n    frequency: {}\n    windowOption: {}\n",
                 part.id, part.base, slow.hertz, slow.window
@@ -34,6 +34,7 @@ pub fn platform(facts: &Facts) -> String {
                     out.push_str(&format!("    -> nvic@{}\n", interrupt));
                 }
             }
+            _ => {}
         }
     }
     out

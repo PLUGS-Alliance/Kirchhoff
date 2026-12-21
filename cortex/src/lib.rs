@@ -6,21 +6,32 @@
 //!
 //! The model never guesses. Where it can't know what the chip would do, it stops, and `Chip::halt` says why.
 
+pub mod amplifier;
+pub mod board;
+pub mod clocks;
+pub mod converter;
 pub mod cpu;
 pub mod decode;
 pub mod facts;
+pub mod flash;
 pub mod mpu;
 pub mod nvic;
 #[cfg(test)]
+mod part_tests;
+mod parts;
+pub mod pins;
+#[cfg(test)]
 mod tests;
+pub mod timer;
 pub mod watchdog;
 
+use board::{Board, Node, PINS};
 use cpu::Trap;
 use decode::{Kind, Op, FRESH};
-use facts::{Facts, PartKind};
+use facts::Facts;
 use mpu::{Access, Flaw, Right};
 use nvic::{Asked, Nvic};
-use watchdog::{Independent, Requests};
+use parts::Part;
 
 /// Why the chip started again.
 #[derive(Clone, Copy, PartialEq, Debug)]
@@ -32,12 +43,7 @@ pub enum Cause {
     Part(usize),
 }
 
-enum Part {
-    Independent(Independent),
-    Requests(Requests),
-}
-
-struct Memory {
+pub(crate) struct Memory {
     bytes: Vec<u8>,
     /// A store is a mistake, unless the flash's own controller makes it.
     fixed: bool,
@@ -93,6 +99,16 @@ pub struct Chip {
 
     /// The processor's clocks since the power came.
     pub time: u64,
+    /// The processor's rate now, and a time in clocks with the same time in seconds, since when it has been so.
+    hertz: u64,
+    epoch: (u64, f64),
+    /// Nothing happens by itself in any part before this time.
+    soon: u64,
+    /// The time to which each part has been brought, for those that count in clocks of their own.
+    seen: Vec<u64>,
+    board: Board,
+    nodes: Vec<Node>,
+    taken: Vec<u64>,
     /// Each start, and the time of it.
     pub starts: Vec<(u64, Cause)>,
     /// Why the model stopped, if it did.
@@ -102,7 +118,12 @@ pub struct Chip {
 }
 
 impl Chip {
+    /// A chip by itself, with nothing at its pins.
     pub fn new(facts: Facts) -> Chip {
+        Chip::on(facts, Board::bare())
+    }
+
+    pub fn on(facts: Facts, board: Board) -> Chip {
         let mut memories = Vec::new();
         let mut windows = Vec::new();
         for region in facts.memories.iter() {
@@ -114,7 +135,14 @@ impl Chip {
         }
         let mut chip = Chip {
             nvic: Nvic::new(facts.processor.clone()),
-            parts: parts(&facts),
+            parts: parts::fresh(&facts, &board),
+            hertz: facts.hertz,
+            epoch: (0, 0.0),
+            soon: 0,
+            seen: vec![0; facts.parts.len()],
+            board,
+            nodes: vec![Node::OPEN; PINS],
+            taken: vec![0; 256],
             facts,
             memories,
             windows,
@@ -171,6 +199,7 @@ impl Chip {
             }
         }
         self.time = 0;
+        self.epoch = (0, 0.0);
         self.starts.clear();
         self.halt = None;
         self.start(Cause::Power);
@@ -178,7 +207,7 @@ impl Chip {
 
     fn start(&mut self, cause: Cause) {
         self.starts.push((self.time, cause));
-        self.parts = parts(&self.facts);
+        self.restart_parts(cause);
         self.nvic.reset();
         self.r = [0; 16];
         self.r[14] = u32::MAX;
@@ -221,30 +250,11 @@ impl Chip {
         let clocks = self.turn();
         self.time += clocks as u64;
         self.nvic.advance(clocks);
-        let hertz = self.facts.hertz;
-        for k in 0..self.parts.len() {
-            let bites = match &mut self.parts[k] {
-                Part::Independent(part) => part.advance(clocks, hertz),
-                Part::Requests(part) => part.advance(clocks, hertz),
-            };
-            if bites {
-                self.restart = Some(Cause::Part(k));
-            }
-            self.wire(k);
+        if self.time >= self.soon {
+            self.catch_up();
         }
         if let Some(cause) = self.restart {
             self.start(cause);
-        }
-    }
-
-    /// Carries a part's interrupt line to the interrupt controller.
-    fn wire(&mut self, k: usize) {
-        if let Some(interrupt) = self.facts.parts[k].interrupt {
-            let up = match &self.parts[k] {
-                Part::Independent(_) => false,
-                Part::Requests(part) => part.asks(),
-            };
-            self.nvic.signal(interrupt, up);
         }
     }
 
@@ -262,6 +272,16 @@ impl Chip {
         for &flaw in flaws {
             self.nvic.protection.flaws |= 1 << flaw as u32;
         }
+    }
+
+    /// How often an exception has been taken since the power came, by its number.
+    pub fn taken(&self, number: u32) -> u64 {
+        self.taken.get(number as usize).copied().unwrap_or(0)
+    }
+
+    /// The processor's two registers that say which faults there have been.
+    pub fn faults(&self) -> (u32, u32) {
+        (self.nvic.fault, self.nvic.hard_fault)
     }
 
     /// Whether the processor has locked up after a fault inside a hard fault.
@@ -307,16 +327,6 @@ impl Chip {
         let (memory, _) = self.find(at, 2)?;
         self.memories[memory].ran = true;
         self.peek(at, 2)
-    }
-
-    fn part_at(&self, at: u32) -> Option<(usize, u32)> {
-        for (k, part) in self.facts.parts.iter().enumerate() {
-            let offset = at.wrapping_sub(part.base);
-            if offset < part.size {
-                return Some((k, offset));
-            }
-        }
-        None
     }
 
     /// The bit that an address of the bit band stands for: the byte's address, and the bit.
@@ -432,24 +442,13 @@ impl Chip {
         if at & (size - 1) != 0 {
             return Err(Trap::Unaligned);
         }
-        if let Some((k, offset)) = self.part_at(at) {
-            let read = match &self.parts[k] {
-                Part::Independent(part) => part.read(offset & !3),
-                Part::Requests(part) => part.read(offset & !3),
-            };
-            if let Some(value) = read {
-                return Ok(value >> (8 * (at & 3)) & (u32::MAX >> (32 - 8 * size)));
-            }
-        }
-        self.stop(format!("a load from {:#010x}: the chip's file lists no part with a register there", at));
-        Err(Trap::Halted)
+        self.read_part(at, size)
     }
 
     fn keep(&mut self, at: u32, size: u32, value: u32, privileged: bool) -> Result<(), Trap> {
         if let Some((memory, from)) = self.find(at, size) {
             if self.memories[memory].fixed {
-                self.stop(format!("a store to {:#010x}, which only the flash's controller may change", at));
-                return Err(Trap::Halted);
+                return self.store_fixed(at, memory, from as u32, size, value);
             }
             for k in 0..size as usize {
                 self.memories[memory].bytes[from + k] = (value >> (8 * k)) as u8;
@@ -501,21 +500,7 @@ impl Chip {
         if at & (size - 1) != 0 {
             return Err(Trap::Unaligned);
         }
-        if let Some((k, offset)) = self.part_at(at) {
-            let wrote = match &mut self.parts[k] {
-                Part::Independent(part) => part.write(offset & !3, value),
-                Part::Requests(part) => part.write(offset & !3, value),
-            };
-            if let Some(bites) = wrote {
-                if bites {
-                    self.restart = Some(Cause::Part(k));
-                }
-                self.wire(k);
-                return Ok(());
-            }
-        }
-        self.stop(format!("a store to {:#010x}: the chip's file lists no part with a register there", at));
-        Err(Trap::Halted)
+        self.write_part(at, size, value)
     }
 
     /// Drops the instructions that a store may have changed, at each address where the memory answers.
@@ -536,15 +521,4 @@ impl Chip {
             }
         }
     }
-}
-
-fn parts(facts: &Facts) -> Vec<Part> {
-    let mut made = Vec::new();
-    for part in facts.parts.iter() {
-        made.push(match part.kind {
-            PartKind::Independent(slow) => Part::Independent(Independent::new(slow)),
-            PartKind::Requests(slow) => Part::Requests(Requests::new(slow)),
-        });
-    }
-    made
 }

@@ -901,6 +901,7 @@ impl Chip {
 
     /// Stores what a handler may change, and starts the handler.
     pub(crate) fn enter(&mut self, number: u32, back: u32) {
+        self.taken[number as usize & 255] += 1;
         let status = self.status();
         let odd = self.r[SP] >> 2 & 1 == 1 && self.nvic.configuration & nvic::ALIGN_STACK != 0;
         let mut frame = self.r[SP].wrapping_sub(32);
@@ -990,6 +991,9 @@ impl Chip {
             }
         };
         self.nvic.end(number);
+        if number == nvic::NMI {
+            self.ask_again();
+        }
         if !was_active {
             return Err(Trap::BadReturn(value));
         }

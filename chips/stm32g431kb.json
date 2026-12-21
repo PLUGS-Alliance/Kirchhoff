@@ -16,24 +16,109 @@
   },
   "memories": [
     {"id": "flash", "kind": "flash", "at": [["0x08000000", "0x00000000"], "K", "platform"], "size": ["128 KiB", "K", "platform"]},
+    {"id": "once", "kind": "flash", "at": [["0x1FFF7000"], "K", "manual"], "size": ["1 KiB", "K", "manual"]},
     {"id": "sram", "kind": "ram", "at": [["0x20000000"], "K", "header"], "size": ["22 KiB", "K", "platform"]},
     {"id": "ccm", "kind": "ram", "at": [["0x10000000", "0x20005800"], "K", "platform"], "size": ["10 KiB", "K", "platform"]}
   ],
   "parts": [
     {
-      "id": "iwdg",
-      "kind": "st-independent-watchdog",
-      "at": ["0x40003000", "K", "header"],
-      "size": ["1 KiB", "K", "header"],
-      "clock": ["32 kHz", "K", "manual"],
-      "window": [true, "K", "header"],
-      "interrupt": [null, "E", "memory"]
+      "id": "clocks", "kind": "st-g4-clocks",
+      "at": ["0x40021000", "K", "header"], "size": ["1 KiB", "K", "header"], "interrupt": [null, "K", "scope"],
+      "inner": ["16 MHz", "K", "sheet"],
+      "loop_locks": ["40 us", "K", "sheet"],
+      "loop_feed": [["2.66 MHz", "16 MHz"], "E", "memory-of-st"],
+      "loop_swing": [["96 MHz", "344 MHz"], "E", "memory-of-st"]
+    },
+    {
+      "id": "supply", "kind": "st-g4-supply",
+      "at": ["0x40007000", "K", "header"], "size": ["1 KiB", "K", "header"], "interrupt": [null, "K", "scope"],
+      "gate": [["0x58", 28], "K", "manual"]
+    },
+    {
+      "id": "flash-control", "kind": "st-g4-flash",
+      "at": ["0x40022000", "K", "header"], "size": ["1 KiB", "K", "header"], "interrupt": [null, "K", "scope"],
+      "gate": [["0x48", 8], "K", "manual"],
+      "main": "flash", "once": "once", "page": ["2 KiB", "K", "manual"],
+      "steps": [["12 MHz", "30 MHz", "34 MHz"], "K", "manual"],
+      "most": [["26 MHz", "150 MHz", "170 MHz"], "K", "manual"],
+      "writes": ["81.7 us", "E", "memory-of-st"],
+      "options": [["0xFFEFF8AA", "0x0000003F", "0x0000003F", "0x00000000"], "E", "manual-options"]
+    },
+    {
+      "id": "port-a", "kind": "st-port", "letter": "A",
+      "at": ["0x48000000", "K", "header"], "size": ["1 KiB", "K", "header"], "interrupt": [null, "K", "manual"],
+      "gate": [["0x4C", 0], "K", "manual"],
+      "mode": ["0xABFFFFFF", "K", "manual"], "speed": ["0x0C000000", "K", "manual"], "pull": ["0x64000000", "K", "manual"]
+    },
+    {
+      "id": "port-b", "kind": "st-port", "letter": "B",
+      "at": ["0x48000400", "K", "header"], "size": ["1 KiB", "K", "header"], "interrupt": [null, "K", "manual"],
+      "gate": [["0x4C", 1], "K", "manual"],
+      "mode": ["0xFFFFFEBF", "K", "manual"], "speed": [0, "K", "manual"], "pull": ["0x00000100", "K", "manual"]
+    },
+    {
+      "id": "tim1", "kind": "st-timer",
+      "at": ["0x40012C00", "K", "header"], "size": ["1 KiB", "K", "header"], "interrupt": [25, "K", "manual"],
+      "gate": [["0x60", 11], "K", "manual"], "bus": [2, "K", "manual"],
+      "channels": [4, "K", "manual"], "wide": [false, "K", "manual"], "advanced": [true, "K", "manual"],
+      "compare_interrupt": [27, "K", "manual"]
+    },
+    {
+      "id": "tim2", "kind": "st-timer",
+      "at": ["0x40000000", "K", "header"], "size": ["1 KiB", "K", "header"], "interrupt": [28, "K", "manual"],
+      "gate": [["0x58", 0], "K", "manual"], "bus": [1, "K", "manual"],
+      "channels": [4, "K", "manual"], "wide": [true, "K", "manual"], "advanced": [false, "K", "manual"],
+      "compare_interrupt": [null, "K", "manual"]
+    },
+    {
+      "id": "tim6", "kind": "st-timer",
+      "at": ["0x40001000", "K", "header"], "size": ["1 KiB", "K", "header"], "interrupt": [54, "K", "manual"],
+      "gate": [["0x58", 4], "K", "manual"], "bus": [1, "K", "manual"],
+      "channels": [0, "K", "manual"], "wide": [false, "K", "manual"], "advanced": [false, "K", "manual"],
+      "compare_interrupt": [null, "K", "manual"]
+    },
+    {
+      "id": "opamp1", "kind": "st-g4-amplifier",
+      "at": ["0x40010300", "K", "header"], "size": [4, "K", "header"], "interrupt": [null, "K", "manual"],
+      "gate": [["0x60", 0], "K", "manual"],
+      "inputs": [[[0, "PA1"], [1, "PA3"], [2, "PA7"]], "K", "manual"]
+    },
+    {
+      "id": "adc12", "kind": "st-g4-converters",
+      "at": ["0x50000000", "K", "header"], "size": ["1 KiB", "K", "header"], "interrupt": [18, "K", "manual"],
+      "gate": [["0x4C", 13], "K", "manual"],
+      "inputs": [
+        [
+          [[1, "PA0"], [2, "PA1"], [3, "PA2"], [4, "PA3"], [11, "PB12"], [12, "PB1"], [13, "opamp1"], [14, "PB11"], [15, "PB0"]],
+          [[1, "PA0"], [2, "PA1"], [3, "PA6"], [4, "PA7"], [12, "PB2"], [13, "PA5"], [14, "PB11"], [15, "PB15"], [17, "PA4"]]
+        ],
+        "K", "manual"
+      ],
+      "regular_triggers": [[[9, "tim1"], [11, "tim2"], [13, "tim6"]], "K", "manual"],
+      "injected_triggers": [[[0, "tim1"], [2, "tim2"], [14, "tim6"]], "K", "manual"],
+      "bits": [12, "K", "manual"],
+      "hold": ["5 pF", "K", "sheet"],
+      "supply": ["20 us", "E", "memory-of-st"],
+      "calibrates": ["116 clocks", "E", "memory-of-st"],
+      "readies": ["15 clocks", "E", "memory-of-st"],
+      "starts": ["3 clocks", "E", "memory-of-st"],
+      "most": ["60 MHz", "E", "memory-of-st"]
+    },
+    {
+      "id": "iwdg", "kind": "st-independent-watchdog",
+      "at": ["0x40003000", "K", "header"], "size": ["1 KiB", "K", "header"], "interrupt": [null, "E", "memory"],
+      "clock": ["32 kHz", "K", "manual"], "window": [true, "K", "header"]
     }
   ],
+  "wires": [[["PA8", 6, "tim1", 1], ["PA9", 6, "tim1", 2], ["PA10", 6, "tim1", 3], ["PA9", 10, "tim2", 3], ["PA10", 10, "tim2", 4], ["PA0", 1, "tim2", 1], ["PA1", 1, "tim2", 2], ["PA2", 1, "tim2", 3], ["PA3", 1, "tim2", 4], ["PA5", 1, "tim2", 1]], "E", "memory-of-st"],
   "sources": {
     "header": "ST's CMSIS header stm32g431xx.h, which the firmware's session read on 2026-12-20",
     "platform": "renode/g431kb.repl and firmware/link.ld in this repository, which name the header",
-    "manual": "ST's reference manual RM0440, revision 9, March 2025, read on 2026-12-21: sections 2.2 and 2.4 for the memories, 14.1 and 14.2 for the interrupts and the tick, 7.2 for the clocks, 35 for the watchdog. It is not in this repository",
-    "memory": "from memory of Arm's manual for the Cortex-M4 itself, which hasn't been read"
+    "manual": "ST's reference manual RM0440, revision 9, March 2025, read on 2026-12-21: section 2.2, 2.4 and 5.3 for the memories, 5.3.3 and 5.7 for the flash, 6 for the supply, 7 for the clocks and the gates, 9 for the ports, 11.3 for the converters' inputs, 14.1 and 14.2 for the interrupts and the tick, 21 for the converters and their triggers, 25 for the amplifier, 28 to 32 for the timers, 35 for the watchdog. It is not in this repository",
+    "manual-options": "The same manual, section 5.4.1, gives the first word as sold. The areas that are shut to writing are empty as sold, and these words say so. The last, for the boot lock, is off as sold",
+    "sheet": "STMicroelectronics, DS12589 Rev 6, the chip's data sheet, by way of devices/micro-inverter.json, which names its tables",
+    "memory-of-st": "from memory of the same data sheet, which wasn't read for this file",
+    "memory": "from memory of Arm's manual for the Cortex-M4 itself, which hasn't been read",
+    "scope": "the part has an interrupt, and the model hasn't"
   }
 }
