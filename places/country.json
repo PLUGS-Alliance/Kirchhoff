@@ -1,0 +1,29 @@
+{
+ "id": "country",
+ "stage": {
+  "n": 10,
+  "name": "country",
+  "title": "The country",
+  "physical": "Rev 3: national records of waste, minerals and generation (Statistics Canada), beside the fleet's own count",
+  "rev": "Rev 0, digital"
+ },
+ "about": "Stage 10, the country: what the fleet is made of when it is thrown away, and what it makes while it runs.",
+ "how": "Each input is a value, or a range lo .. mid .. hi read as its 10th, 50th and 90th percentiles, with its unit, its mark (K known from a source that was read, E worked out or read second-hand, ? a guess) and its source. \"device\" takes the figure from devices/micro-inverter.json: the first word of each named field, multiplied, then divided by \"divide\" and rounded to \"round\" places. \"low\" and \"high\" cut the draws; a range that spans a factor of ten or more is drawn in its logarithm unless \"log\" says otherwise. stages/place.py and the Rattle crate place/ both read this file.",
+ "why_not_yet": "The physical half needs a count of units sold and retired in Canada, a recycler's weigh tickets by stream for retired units, and the national tables: Statistics Canada 25-10-0015-01 for generation (found), and a national record of e-waste by stream and of minerals in it (not found). Rev 3.",
+ "inputs": [
+  {"name": "materials", "value": "results/micro-inverter/materials.json", "unit": "", "mark": "E", "source": "the twin's materials file: {mass} g; by grams {K} % K, {E} % E, {?} % ?", "fill": "materials"},
+  {"name": "device_power", "device": ["rating.power"], "unit": "W", "mark": "K", "source": "devices/micro-inverter.json, rating.power"},
+  {"name": "panel_kw", "device": ["panel.best_voltage", "panel.best_current"], "divide": 1000, "round": 4, "unit": "kW", "mark": "K", "source": "devices/micro-inverter.json, panel"},
+  {"name": "device_share", "value": 0.932, "unit": "share", "mark": "E", "source": "GAPS.md, closed gap 13: 93.2 % on the weighted mean, from the twin"},
+  {"name": "calculator_share", "value": 0.96, "unit": "share", "mark": "E", "source": "the solar calculator's own inverter, 96 % (plugs-models models/heat/NOTES.md)"},
+  {"name": "yields", "value": "plugs-models models/household/yields.csv", "unit": "", "mark": "E", "source": "kWh a year for an 800 W kit on 960 W of upright south panels in 20 cities: solar-calculator fc583a8, PVWatts v8, NSRDB typical year (K there; E here, for another inverter and panel)"},
+  {"name": "sold", "lo": 3000, "mid": 30000, "hi": 300000, "unit": "units a year", "mark": "?", "source": "a guess: units of this device sold in Canada in a year, once sales are steady"},
+  {"name": "life", "lo": 10, "mid": 15, "hi": 25, "unit": "years", "mark": "?", "source": "a guess; plugs-models household.rk holds 9.6 .. 15 .. 23.6 years for a kit", "low": 3},
+  {"name": "reach", "lo": 0.3, "mid": 0.6, "hi": 0.9, "unit": "share", "mark": "?", "source": "a guess: the share of retired units that reach a recycler at all", "high": 1.0},
+  {"name": "ewaste", "value": 774000000.0, "unit": "kg a year", "mark": "E", "source": "Canada's e-waste in 2022, 20.2 kg a person: a secondary table (mappr) citing the Global E-waste Monitor 2024; partial"},
+  {"name": "generation", "lo": 600, "mid": 625, "hi": 650, "unit": "TWh a year", "mark": "E", "source": "Canada's generation: Statistics Canada table 25-10-0015-01, as the stages paper cites it"}
+ ],
+ "materials": "results/micro-inverter/materials.json",
+ "yields": "/home/david/projects/plugs-models/models/household/yields.csv",
+ "tolerance": {"value": 0.005, "mark": "E", "source": "a sum that is within half a percent of its total adds up"}
+}

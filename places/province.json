@@ -1,0 +1,82 @@
+{
+ "id": "province",
+ "stage": {
+  "n": 9,
+  "name": "province",
+  "title": "The province",
+  "physical": "Rev 3: a system operator's frequency and voltage records of real events, beside a count of units by profile",
+  "rev": "Rev 0, digital"
+ },
+ "about": "Stage 9, the province: the fleet's trip settings against the frequency and voltage events of a provincial grid.",
+ "how": "Each input is a value, or a range lo .. mid .. hi read as its 10th, 50th and 90th percentiles, with its unit, its mark (K known from a source that was read, E worked out or read second-hand, ? a guess) and its source. \"device\" takes the figure from devices/micro-inverter.json: the first word of each named field, multiplied, then divided by \"divide\" and rounded to \"round\" places. \"low\" and \"high\" cut the draws; a range that spans a factor of ten or more is drawn in its logarithm unless \"log\" says otherwise. stages/place.py and the Rattle crate place/ both read this file.",
+ "why_not_yet": "The physical half needs a system operator's (AESO, BC Hydro, Hydro-Québec, IESO) recorded frequency and voltage through real events, and a count of units by profile. A test station can trip one unit on a grid simulator at each setting (H5, H6); only the grid shows a fleet. Rev 3.",
+ "inputs": [
+  {"name": "settings", "value": "settings_by_utility", "unit": "", "mark": "K", "source": "requirements/specification.json via the Specification's stamp: each utility's own text, 2026-12-19; the IEEE columns E"},
+  {"name": "device_profile", "value": "BC Hydro, fixed", "unit": "", "mark": "K", "source": "devices/micro-inverter.json rules: dgtir Tables 2 and 3, 59 Hz a fixed set point"},
+  {"name": "device_power", "value": 250, "unit": "W", "mark": "K", "source": "devices/micro-inverter.json, rating.power"},
+  {"name": "sigma_f", "lo": 0.003, "mid": 0.005, "hi": 0.008, "unit": "Hz", "mark": "?", "source": "a unit's error on its frequency threshold: the crystal's 50 ppm (E) gives 0.003 Hz; IEEE 1547's 10 mHz accuracy, from memory, read as two sigma"},
+  {"name": "sigma_v", "lo": 0.3, "mid": 0.5, "hi": 1.0, "unit": "% of nominal", "mark": "E", "source": "a unit's error on its voltage threshold: devices/micro-inverter.json tolerance.divider 1 %, read as two sigma"},
+  {"name": "dip_nadir", "lo": 59.2, "mid": 59.3, "hi": 59.4, "unit": "Hz", "mark": "?", "source": "a synthetic event: the loss of a large unit"},
+  {"name": "deep_nadir", "lo": 58.8, "mid": 58.9, "hi": 59.0, "unit": "Hz", "mark": "?", "source": "a synthetic event: the loss of a large unit in a small grid, or an intertie"},
+  {"name": "fall", "lo": 3, "mid": 5, "hi": 8, "unit": "s", "mark": "?", "source": "a synthetic event: seconds from 60 Hz to the nadir", "low": 0.5},
+  {"name": "hold", "lo": 2, "mid": 5, "hi": 10, "unit": "s", "mark": "?", "source": "a synthetic event: seconds at the nadir"},
+  {"name": "recover", "lo": 30, "mid": 60, "hi": 120, "unit": "s", "mark": "?", "source": "a synthetic event: seconds from the nadir back to 59.8 Hz", "low": 5},
+  {"name": "rise_peak", "lo": 61.1, "mid": 61.3, "hi": 61.5, "unit": "Hz", "mark": "?", "source": "a synthetic event: the loss of a large load or an export line"},
+  {"name": "rise_hold", "lo": 1, "mid": 3, "hi": 6, "unit": "s", "mark": "?", "source": "a synthetic event: seconds near the peak"},
+  {"name": "rise_back", "lo": 10, "mid": 20, "hi": 40, "unit": "s", "mark": "?", "source": "a synthetic event: seconds from the peak back to 60.2 Hz", "low": 2},
+  {"name": "sag_depth", "lo": 40, "mid": 60, "hi": 80, "unit": "% of nominal", "mark": "?", "source": "a synthetic event: a fault on the transmission system", "low": 5, "high": 95},
+  {"name": "sag_clear", "lo": 0.08, "mid": 0.15, "hi": 0.3, "unit": "s", "mark": "?", "source": "a synthetic event: seconds until the fault clears", "low": 0.03},
+  {"name": "sag_recover", "lo": 2, "mid": 5, "hi": 12, "unit": "s", "mark": "?", "source": "a synthetic event: seconds for motors to bring the voltage back to 92 % (a delayed recovery)", "low": 0.2},
+  {"name": "fleet_units", "lo": 1000, "mid": 20000, "hi": 200000, "unit": "units", "mark": "?", "source": "a guess: units of this device in one province"},
+  {"name": "sun", "lo": 0.3, "mid": 0.7, "hi": 0.95, "unit": "share", "mark": "?", "source": "a guess: the light when the event comes, as a share of the unit's full output", "high": 1.0},
+  {"name": "alberta_peak", "value": 12000, "unit": "MW", "mark": "?", "source": "Alberta's peak load, about 12 GW from memory; not found in the repository"},
+  {"name": "spread_band", "value": "50.2 to 51.5 Hz", "unit": "", "mark": "K", "source": "essay 4, spread_share_le; Germany SysStabV, 20 July 2012"}
+ ],
+ "share": {"value": 0.05, "mark": "E", "source": "a gate fails when more than 1 day in 20 breaks it (stages README)"},
+ "profiles": {
+  "BC Hydro, fixed": {"f_low": [[59.0, 0.16]], "f_high": [[61.0, 0.16]], "v_low": [[88, 2.0], [50, 0.16]], "v_high": [[110, 2.0], [120, 0.16]]},
+  "BC Hydro, adjustable": {"f_low": [[59.0, 300], [57.0, 0.16]], "f_high": [[61.0, 0.16]], "v_low": [[88, 2.0], [50, 0.16]], "v_high": [[110, 2.0], [120, 0.16]]},
+  "Hydro-Québec": {"f_low": [[58.5, 180], [55.5, 0.35]], "f_high": [[61.5, 180], [61.7, 0.35]], "v_low": [[88, 21], [50, 2.0]], "v_high": [[110, 13], [120, 0.16], [137, 0.017]]},
+  "FortisAlberta": {"f_low": [[58.5, 300], [56.5, 0.16]], "f_high": [[61.2, 300], [62.0, 0.16]], "v_low": [[88, 10], [45, 0.16]], "v_high": [[110, 2.0], [120, 0.16]]},
+  "Hydro One": {"f_low": [[58.8, 299], [57.0, 0.16]], "f_high": [[61.2, 299], [62.0, 0.16]], "v_low": [[88, 5], [45, 0.16]], "v_high": [[110, 1.0], [120, 0.16]]},
+  "IEEE Cat II": {"f_low": [[58.5, 300], [56.5, 0.16]], "f_high": [[61.2, 300], [62.0, 0.16]], "v_low": [[70, 10], [45, 0.16]], "v_high": [[110, 2.0], [120, 0.16]]},
+  "IEEE Cat III": {"f_low": [[58.5, 300], [56.5, 0.16]], "f_high": [[61.2, 300], [62.0, 0.16]], "v_low": [[88, 21], [50, 2.0]], "v_high": [[110, 13], [120, 0.16]]},
+  "set at 59.5 Hz": {"f_low": [[59.5, 0.16]], "f_high": [[61.0, 0.16]], "v_low": [[88, 2.0], [50, 0.16]], "v_high": [[110, 2.0]]},
+  "88 % in 0.16 s": {"f_low": [[58.5, 300]], "f_high": [[61.5, 180]], "v_low": [[88, 0.16], [50, 0.16]], "v_high": [[110, 2.0]]},
+  "no frequency trip": {"f_low": [], "f_high": [], "v_low": [[88, 10], [45, 0.16]], "v_high": [[110, 2.0]]}
+ },
+ "profiles_about": "The Specification's settings_by_utility: for each kind of trip, the stages as [threshold, longest seconds on]. Frequency in Hz, voltage in % of nominal. The last three are the pool's planted fleets, not any utility's.",
+ "profiles_source": [
+  "requirements/specification.json via the Specification's stamp: each utility's own text, 2026-12-19; the IEEE columns E",
+  "K"
+ ],
+ "utility": {
+  "British Columbia": "BC Hydro, fixed",
+  "Québec": "Hydro-Québec",
+  "Alberta": "FortisAlberta",
+  "Ontario": "Hydro One"
+ },
+ "ride": {
+  "Québec": {"frequency": [[58.5, 59.4, 660], [57.5, 58.5, 90], [59.4, 60.6, null], [60.6, 61.5, 660], [61.5, 61.7, 90]], "voltage": [[70, 88, 20], [50, 70, 10], [88, 110, null]]},
+  "Alberta": {"frequency": [[58.8, 61.2, null], [57.0, 58.8, 299], [61.2, 61.8, 299]], "voltage": [[88, 110, null], [65, 88, 3]]},
+  "Ontario": {"frequency": [[58.8, 61.2, null], [57.0, 58.8, 299], [61.2, 61.8, 299]], "voltage": [[88, 110, null], [65, 88, 3]]},
+  "British Columbia": {"frequency": [[59.0, 61.0, null]], "voltage": [[88, 110, null]]}
+ },
+ "ride_about": "What a unit must stay on through, by province: [low, high, seconds], null for as long as it lasts.",
+ "ride_source": {
+  "Québec": ["Hydro-Québec, the must-stay-on list (Specification settings_by_utility)", "K"],
+  "Alberta": ["IEEE 1547 Category II (Specification H7), the bands from memory, not read", "?"],
+  "Ontario": ["IEEE 1547 Category II, the bands from memory, not read; the Specification names no category for Ontario", "?"],
+  "British Columbia": ["BC Hydro DGTIR-100's own fixed settings, Tables 2 and 3", "K"]
+ },
+ "device_checks": [
+  {"province": "British Columbia", "event": {"kind": "frequency", "level": 59.3, "for": 30}},
+  {"province": "British Columbia", "event": {"kind": "frequency", "level": 58.9, "for": 10}},
+  {"province": "British Columbia", "event": {"kind": "voltage", "level": 80, "for": 1}},
+  {"province": "British Columbia", "event": {"kind": "voltage", "level": 80, "for": 3}}
+ ],
+ "elsewhere": {
+  "provinces": ["Alberta", "Québec", "Ontario"],
+  "events": [{"kind": "frequency", "level": 58.9, "for": 10}, {"kind": "frequency", "level": 59.3, "for": 30}, {"kind": "voltage", "level": 80, "for": 3}]
+ }
+}

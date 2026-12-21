@@ -20,78 +20,29 @@ import numpy as np
 
 import common, place
 
-STAGE = {'n': 9, 'name': 'province', 'title': 'The province',
-         'physical': "Rev 3: a system operator's frequency and voltage records of real events, beside a count of units by profile",
-         'rev': 'Rev 0, digital'}
-
-WHY_NOT_YET = ("The physical half needs a system operator's (AESO, BC Hydro, Hydro-Québec, IESO) recorded frequency and "
-               'voltage through real events, and a count of units by profile. A test station can trip one unit on a '
-               'grid simulator at each setting (H5, H6); only the grid shows a fleet. Rev 3.')
+PROVINCE = place.place_file('province')
+STAGE = PROVINCE['stage']
+WHY_NOT_YET = PROVINCE['why_not_yet']
 
 INF = math.inf
-SHARE = 0.05
+SHARE = PROVINCE['share']['value']
 
-# The Specification's settings_by_utility: for each kind, the stages (threshold, longest time on). V in % of nominal.
-PROFILES = {
-    'BC Hydro, fixed': {'f_low': [(59.0, 0.16)], 'f_high': [(61.0, 0.16)],
-                        'v_low': [(88, 2.0), (50, 0.16)], 'v_high': [(110, 2.0), (120, 0.16)]},
-    'BC Hydro, adjustable': {'f_low': [(59.0, 300), (57.0, 0.16)], 'f_high': [(61.0, 0.16)],
-                             'v_low': [(88, 2.0), (50, 0.16)], 'v_high': [(110, 2.0), (120, 0.16)]},
-    'Hydro-Québec': {'f_low': [(58.5, 180), (55.5, 0.35)], 'f_high': [(61.5, 180), (61.7, 0.35)],
-                     'v_low': [(88, 21), (50, 2.0)], 'v_high': [(110, 13), (120, 0.16), (137, 0.017)]},
-    'FortisAlberta': {'f_low': [(58.5, 300), (56.5, 0.16)], 'f_high': [(61.2, 300), (62.0, 0.16)],
-                      'v_low': [(88, 10), (45, 0.16)], 'v_high': [(110, 2.0), (120, 0.16)]},
-    'Hydro One': {'f_low': [(58.8, 299), (57.0, 0.16)], 'f_high': [(61.2, 299), (62.0, 0.16)],
-                  'v_low': [(88, 5), (45, 0.16)], 'v_high': [(110, 1.0), (120, 0.16)]},
-    'IEEE Cat II': {'f_low': [(58.5, 300), (56.5, 0.16)], 'f_high': [(61.2, 300), (62.0, 0.16)],
-                    'v_low': [(70, 10), (45, 0.16)], 'v_high': [(110, 2.0), (120, 0.16)]},
-    'IEEE Cat III': {'f_low': [(58.5, 300), (56.5, 0.16)], 'f_high': [(61.2, 300), (62.0, 0.16)],
-                     'v_low': [(88, 21), (50, 2.0)], 'v_high': [(110, 13), (120, 0.16)]},
-    # Profiles of the pool's planted fleets, not of any utility.
-    'set at 59.5 Hz': {'f_low': [(59.5, 0.16)], 'f_high': [(61.0, 0.16)], 'v_low': [(88, 2.0), (50, 0.16)], 'v_high': [(110, 2.0)]},
-    '88 % in 0.16 s': {'f_low': [(58.5, 300)], 'f_high': [(61.5, 180)], 'v_low': [(88, 0.16), (50, 0.16)], 'v_high': [(110, 2.0)]},
-    'no frequency trip': {'f_low': [], 'f_high': [], 'v_low': [(88, 10), (45, 0.16)], 'v_high': [(110, 2.0)]},
-}
-UTILITY = {'British Columbia': 'BC Hydro, fixed', 'Québec': 'Hydro-Québec', 'Alberta': 'FortisAlberta', 'Ontario': 'Hydro One'}
-
-# What a unit must stay on through: (low, high, seconds). Québec's is Hydro-Québec's own list (K). Elsewhere IEEE 1547
-# Category II, from memory and not read (?), and in British Columbia the band inside BC Hydro's own fixed settings (K).
-RIDE = {
-    'Québec': {'frequency': [(58.5, 59.4, 660), (57.5, 58.5, 90), (59.4, 60.6, INF), (60.6, 61.5, 660), (61.5, 61.7, 90)],
-               'voltage': [(70, 88, 20), (50, 70, 10), (88, 110, INF)]},
-    'Alberta': {'frequency': [(58.8, 61.2, INF), (57.0, 58.8, 299), (61.2, 61.8, 299)], 'voltage': [(88, 110, INF), (65, 88, 3)]},
-    'Ontario': {'frequency': [(58.8, 61.2, INF), (57.0, 58.8, 299), (61.2, 61.8, 299)], 'voltage': [(88, 110, INF), (65, 88, 3)]},
-    'British Columbia': {'frequency': [(59.0, 61.0, INF)], 'voltage': [(88, 110, INF)]},
-}
-RIDE_SOURCE = {'Québec': ('Hydro-Québec, the must-stay-on list (Specification settings_by_utility)', 'K'),
-               'Alberta': ('IEEE 1547 Category II (Specification H7), the bands from memory, not read', '?'),
-               'Ontario': ('IEEE 1547 Category II, the bands from memory, not read; the Specification names no category for Ontario', '?'),
-               'British Columbia': ("BC Hydro DGTIR-100's own fixed settings, Tables 2 and 3", 'K')}
+# The Specification's settings_by_utility, the planted fleets' profiles, and what each province asks a unit to ride
+# through: facts, in places/province.json.
+PROFILES = PROVINCE['profiles']
+UTILITY = PROVINCE['utility']
+RIDE = {prov: {kind: [(lo, hi, INF if sec is None else sec) for lo, hi, sec in bands] for kind, bands in r.items()}
+        for prov, r in PROVINCE['ride'].items()}
+RIDE_SOURCE = {prov: tuple(v) for prov, v in PROVINCE['ride_source'].items()}
 
 
 def inputs(ctx):
-    I = place.Inputs()
-    I.fixed('settings', 'settings_by_utility', '', 'K', "requirements/specification.json via the Specification's stamp: each utility's own text, 2026-12-19; the IEEE columns E")
-    I.fixed('device_profile', 'BC Hydro, fixed', '', 'K', 'devices/micro-inverter.json rules: dgtir Tables 2 and 3, 59 Hz a fixed set point')
-    I.fixed('device_power', 250, 'W', 'K', 'devices/micro-inverter.json, rating.power')
-    I.range('sigma_f', 0.003, 0.005, 0.008, 'Hz', '?', "a unit's error on its frequency threshold: the crystal's 50 ppm (E) gives 0.003 Hz; IEEE 1547's 10 mHz accuracy, from memory, read as two sigma")
-    I.range('sigma_v', 0.3, 0.5, 1.0, '% of nominal', 'E', "a unit's error on its voltage threshold: devices/micro-inverter.json tolerance.divider 1 %, read as two sigma")
-    I.range('dip_nadir', 59.2, 59.3, 59.4, 'Hz', '?', 'a synthetic event: the loss of a large unit')
-    I.range('deep_nadir', 58.8, 58.9, 59.0, 'Hz', '?', 'a synthetic event: the loss of a large unit in a small grid, or an intertie')
-    I.range('fall', 3, 5, 8, 's', '?', 'a synthetic event: seconds from 60 Hz to the nadir', low=0.5)
-    I.range('hold', 2, 5, 10, 's', '?', 'a synthetic event: seconds at the nadir', low=0.0)
-    I.range('recover', 30, 60, 120, 's', '?', 'a synthetic event: seconds from the nadir back to 59.8 Hz', low=5)
-    I.range('rise_peak', 61.1, 61.3, 61.5, 'Hz', '?', 'a synthetic event: the loss of a large load or an export line')
-    I.range('rise_hold', 1, 3, 6, 's', '?', 'a synthetic event: seconds near the peak', low=0.0)
-    I.range('rise_back', 10, 20, 40, 's', '?', 'a synthetic event: seconds from the peak back to 60.2 Hz', low=2)
-    I.range('sag_depth', 40, 60, 80, '% of nominal', '?', 'a synthetic event: a fault on the transmission system', low=5, high=95)
-    I.range('sag_clear', 0.08, 0.15, 0.3, 's', '?', 'a synthetic event: seconds until the fault clears', low=0.03)
-    I.range('sag_recover', 2, 5, 12, 's', '?', 'a synthetic event: seconds for motors to bring the voltage back to 92 % (a delayed recovery)', low=0.2)
-    I.range('fleet_units', 1000, 20000, 200000, 'units', '?', 'a guess: units of this device in one province')
-    I.range('sun', 0.3, 0.7, 0.95, 'share', '?', "a guess: the light when the event comes, as a share of the unit's full output", high=1.0)
-    I.fixed('alberta_peak', 12000, 'MW', '?', "Alberta's peak load, about 12 GW from memory; not found in the repository")
-    I.fixed('spread_band', '50.2 to 51.5 Hz', '', 'K', 'essay 4, spread_share_le; Germany SysStabV, 20 July 2012')
-    return I
+    return place.Inputs.load('province', ctx.device)
+
+
+def event_words(event):
+    """An event in plain words, as a salt and in a verdict: 'frequency at 59.3 for 30 s'."""
+    return f"{event['kind']} at {event['level']:g} for {event['for']:g} s"
 
 
 # ---- events and trips -------------------------------------------------------------------------------------------------
@@ -171,7 +122,7 @@ def run(ctx):
     I.log(ctx.log(STAGE, 'inputs'))
     preds = []
     log = ctx.log(STAGE, 'fleet')
-    rng = place.numpy_rng(ctx, 'province')
+    rng = place.stream(ctx, 'province')
     sigma_f, sigma_v = I.draw('sigma_f', rng, n), I.draw('sigma_v', rng, n)
     events = {
         'a dip to 59.3 Hz': ('f_low', {'nadir': I.draw('dip_nadir', rng, n), 'fall': I.draw('fall', rng, n),
@@ -188,7 +139,7 @@ def run(ctx):
     for name, (kind, ev) in events.items():
         sigma = sigma_f if kind.startswith('f') else sigma_v
         for profile in ('BC Hydro, fixed', 'BC Hydro, adjustable', 'Hydro-Québec', 'FortisAlberta', 'Hydro One', 'IEEE Cat II', 'IEEE Cat III'):
-            s = share_tripped(place.numpy_rng(ctx, f'{name}-{profile}'), profile, kind, ev, sigma, units)
+            s = share_tripped(place.stream(ctx, f'{name}-{profile}'), profile, kind, ev, sigma, units)
             shares[(name, profile)] = s
             place.predict(log, preds, f'{name}: the share of a fleet on {profile} settings that trips at once', s * 100,
                           '% of the fleet', '?', src, case=profile)
@@ -206,7 +157,7 @@ def run(ctx):
 
     # Essay 4 in numbers: identical thresholds trip all or none; spread thresholds cap the share.
     essay = ctx.log(STAGE, 'models')
-    r = place.numpy_rng(ctx, 'essay')
+    r = place.stream(ctx, 'essay')
     count = 13000
     spread = 50.2 + (np.arange(count) + 0.5) * 1.3 / count      # thresholds spread evenly over the band
     capped = float((spread <= 50.3).mean())
@@ -220,34 +171,32 @@ def run(ctx):
                     theirs=1.0 if theta < 50.3 else 0.0, unit='share', tolerance=0, agree=share == (1.0 if theta < 50.3 else 0.0),
                     other='essay 4, identical_all_or_none, proved in Lean 4')
     sweep = []
-    for nadir in np.round(np.arange(58.90, 59.101, 0.01), 2):
+    for nadir in [(5890 + k) / 100 for k in range(21)]:      # 58.90 to 59.10 Hz
         ev = {'nadir': np.full(1, nadir), 'fall': np.full(1, 5.0), 'hold': np.full(1, 5.0), 'recover': np.full(1, 60.0)}
         one = share_tripped(r, 'BC Hydro, fixed', 'f_low', ev, np.full(1, I['sigma_f']), 20000)[0]
         band = float(np.clip((59.0 - nadir) / 0.5, 0, 1))
-        sweep.append({'nadir_hz': float(nadir), 'one_profile': round(float(one), 3), 'spread_58_5_to_59': round(band, 3)})
+        sweep.append({'nadir_hz': nadir, 'one_profile': round(float(one), 3), 'spread_58_5_to_59': round(band, 3)})
     essay.write('note', "this device's fleet against a fleet spread over 58.5 to 59.0 Hz, by the dip's lowest frequency",
                 rows=sweep, text='One profile and a small error: the share goes from none to all within about 0.02 Hz of 59 Hz. '
                 'Spread over 58.5 to 59.0 Hz, the share is the part of the band the dip has crossed, 20 % at 58.9 Hz.')
 
     # The device's verdict: its own profile in its own province, then the same profile elsewhere (H7, H8).
     gates = ctx.log(STAGE, 'gates')
-    checks = [('British Columbia', {'kind': 'frequency', 'level': 59.3, 'for': 30}), ('British Columbia', {'kind': 'frequency', 'level': 58.9, 'for': 10}),
-              ('British Columbia', {'kind': 'voltage', 'level': 80, 'for': 1}), ('British Columbia', {'kind': 'voltage', 'level': 80, 'for': 3})]
+    checks = [(c['province'], c['event']) for c in PROVINCE['device_checks']]
     own_ok = True
     for province, event in checks:
-        broken, share = judge_case(place.numpy_rng(ctx, f'own-{event}'), 'BC Hydro, fixed', province, event, I['sigma_f'], I['sigma_v'])
+        broken, share = judge_case(place.stream(ctx, f'own-{event_words(event)}'), 'BC Hydro, fixed', province, event, I['sigma_f'], I['sigma_v'])
         own_ok &= not broken
-        gates.write('verdict', f"BC Hydro's fixed profile in British Columbia, {event['kind']} at {event['level']:g} for {event['for']:g} s",
+        gates.write('verdict', f"BC Hydro's fixed profile in British Columbia, {event_words(event)}",
                     case=province, passed=not broken, why='; '.join(broken) or 'rides through what it must, trips where it must',
                     share_tripped=share, check='design check', limit_source=RIDE_SOURCE[province][0], limit_mark=RIDE_SOURCE[province][1])
     elsewhere = []
-    for province in ('Alberta', 'Québec', 'Ontario'):
+    for province in PROVINCE['elsewhere']['provinces']:
         bad = []
-        for event in ({'kind': 'frequency', 'level': 58.9, 'for': 10}, {'kind': 'frequency', 'level': 59.3, 'for': 30},
-                      {'kind': 'voltage', 'level': 80, 'for': 3}):
-            broken, share = judge_case(place.numpy_rng(ctx, f'else-{province}-{event}'), 'BC Hydro, fixed', province, event, I['sigma_f'], I['sigma_v'])
+        for event in PROVINCE['elsewhere']['events']:
+            broken, share = judge_case(place.stream(ctx, f'else-{province}-{event_words(event)}'), 'BC Hydro, fixed', province, event, I['sigma_f'], I['sigma_v'])
             if broken:
-                bad.append(f"{event['kind']} at {event['level']:g} for {event['for']:g} s: {broken[0]}")
+                bad.append(f"{event_words(event)}: {broken[0]}")
         gates.write('verdict', f"BC Hydro's fixed profile, if it were sold in {province}", case=province, passed=not bad,
                     why='; '.join(bad) or 'rides through', check='design check', limit_source=RIDE_SOURCE[province][0],
                     limit_mark=RIDE_SOURCE[province][1], note='H8 asks a model to carry a profile for each province it is sold in')
@@ -258,7 +207,7 @@ def run(ctx):
     pool, path = place.load_pool(STAGE)
     sorting = []
     for i, case in enumerate(pool['cases']):
-        broken, share = judge_case(place.numpy_rng(ctx, f'pool-{i}'), case['profile'], case['province'], case['event'], I['sigma_f'], I['sigma_v'])
+        broken, share = judge_case(place.stream(ctx, f'pool-{i}'), case['profile'], case['province'], case['event'], I['sigma_f'], I['sigma_v'])
         sorting.append({'case': case['case'], 'faulty': case['faulty'], 'refused': bool(broken), 'check': 'design check',
                         'why': '; '.join(broken) if broken else 'rides through what it must, trips where it must',
                         'detail': {'share_tripped': share}})
@@ -268,6 +217,7 @@ def run(ctx):
                'pool': sorted_, 'inputs': I.marks(), 'inputs_line': I.line(), 'predictions_sha256': digest,
                'why_not_yet': WHY_NOT_YET, 'check': 'design check of each profile; the check for the crowd',
                'counterpart': "a system operator's records of real events (Rev 3)",
+               'place_file': place.file_line('province'),
                'finding': "This device's BC Hydro fixed profile trips the whole fleet at once in a dip under 59.0 Hz. Alberta and "
                           'Québec ask units to stay on there. It needs a profile for each province it is sold in (H8).'}
     return common.summary(ctx, STAGE, 'pass' if own_ok else 'fail', sorted_['score'], ['inputs', 'fleet', 'gates', 'models', 'pool'], **summary)
