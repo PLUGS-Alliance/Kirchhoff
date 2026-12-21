@@ -53,7 +53,7 @@ grader); when the grader is in Rattle, `BENCH_SCORE` names it and nothing here c
 
 - **The program and the scorer are settings by environment variable**, so the command line stays `ask.py`'s.
 - **No timeout.** `ask.py` gives a turn 3,600 s; //run has no timeout yet, so a turn that hangs hangs this.
-- **`BENCH_ROOM` is not passed on.** `ask.py` sets it in its own environment; //run can't set a variable, and neither
+- **`BENCH_DESK` is not passed on.** `ask.py` sets it in its own environment; //run can't set a variable, and neither
   `claude` nor the scorer reads it. The turn is still started at the desk.
 - **Where Python stops with a traceback** this writes `ask: KIND: message` to standard error and exits with 1.
 

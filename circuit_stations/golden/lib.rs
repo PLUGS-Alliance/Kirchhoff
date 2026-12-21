@@ -143,7 +143,7 @@ fn the_decks_are_pythons_byte_for_byte() {
 }
 
 #[test]
-fn the_rooms_are_pythons() {
+fn the_stations_are_pythons() {
     let (stations, _) = judged();
     let kept = parsed(&joined!(include_str!("stations.json.part1"), include_str!("stations.json.part2")));
     let (mine, python) = (written(&stations), written(&kept));
