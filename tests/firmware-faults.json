@@ -1,0 +1,615 @@
+{
+ "about": "The faults that tests/firmware.py plants in the firmware, one at a time, and the sound changes that have to pass. Each is a change to the program's source (a file of firmware/src, or 'settings' for settings.rs, which the build writes), to how it is built (its level), to the device file it is built for, or to the board that the stations run it on. 'faulty' says which. The firmware station runs first, and the quick trip only if the firmware station finds nothing. Read by tests/firmware.py and by its Rattle port, //firmware_planted.",
+ "sources": [
+  "tests/firmware.py"
+ ],
+ "design": "devices/micro-inverter.json",
+ "composed": "out/composed",
+ "source": "firmware/src",
+ "settings": "settings",
+ "level": "2",
+ "stations": [
+  "firmware",
+  "trip-quick"
+ ],
+ "workers": {
+  "firmware": 10,
+  "trip-quick": 2
+ },
+ "cases": [
+  {
+   "name": "built without any optimisation",
+   "faulty": true,
+   "edits": [],
+   "level": "0"
+  },
+  {
+   "name": "the kernel's timer started with its count not cleared",
+   "faulty": true,
+   "edits": [
+    [
+     "kernel.rs",
+     "    SYST_CVR.set(0);\n",
+     ""
+    ]
+   ]
+  },
+  {
+   "name": "a task started from its address with the lowest bit set",
+   "faulty": true,
+   "edits": [
+    [
+     "kernel.rs",
+     "tasks[k] as usize as u32 & !1",
+     "tasks[k] as usize as u32"
+    ]
+   ]
+  },
+  {
+   "name": "the clock stays at 16 MHz",
+   "faulty": true,
+   "edits": [
+    [
+     "main.rs",
+     "RCC_CFGR.field(0, 2, 3);\n    while RCC_CFGR.get() >> 2 & 3 != 3 {}",
+     "RCC_CFGR.field(0, 2, 1);"
+    ]
+   ]
+  },
+  {
+   "name": "three waits too few for the flash",
+   "faulty": true,
+   "edits": [
+    [
+     "main.rs",
+     "FLASH_ACR.field(0, 4, FLASH_WAITS);",
+     "FLASH_ACR.field(0, 4, FLASH_WAITS - 3);"
+    ],
+    [
+     "main.rs",
+     "while FLASH_ACR.get() & 15 != FLASH_WAITS {}",
+     ""
+    ]
+   ]
+  },
+  {
+   "name": "the converter at twice the clock that it bears",
+   "faulty": true,
+   "edits": [
+    [
+     "main.rs",
+     "ADC_CCR.set(3 << 16);",
+     "ADC_CCR.set(1 << 16);"
+    ]
+   ]
+  },
+  {
+   "name": "no time for the converter to sample",
+   "faulty": true,
+   "edits": [],
+   "device": [
+    "\"sampling\": [\"95 half-cycles\"",
+    "\"sampling\": [\"5 half-cycles\""
+   ]
+  },
+  {
+   "name": "the converter not calibrated",
+   "faulty": true,
+   "edits": [
+    [
+     "main.rs",
+     "        control.set(1 << 28 | 1 << 31);\n        while control.get() >> 31 == 1 {}\n",
+     ""
+    ]
+   ]
+  },
+  {
+   "name": "the two voltages of the wires swapped",
+   "faulty": true,
+   "edits": [
+    [
+     "main.rs",
+     "1 << 7 | CHANNEL_LINE << 9 | CHANNEL_NEUTRAL << 15",
+     "1 << 7 | CHANNEL_NEUTRAL << 9 | CHANNEL_LINE << 15"
+    ]
+   ]
+  },
+  {
+   "name": "both switches at the panel on together",
+   "faulty": true,
+   "edits": [
+    [
+     "main.rs",
+     "Register(TIM2 + CNT).set(TOP / 2);",
+     ""
+    ]
+   ]
+  },
+  {
+   "name": "the second timer never started",
+   "faulty": true,
+   "edits": [
+    [
+     "main.rs",
+     "    Register(TIM2 + CR1).set(1 << 7 | 1);\n",
+     ""
+    ]
+   ]
+  },
+  {
+   "name": "a port used before its clock is on",
+   "faulty": true,
+   "edits": [
+    [
+     "main.rs",
+     "    RCC_AHB2ENR.on(1 << 0 | 1 << 1);\n    safe();\n    for pin",
+     "    safe();\n    RCC_AHB2ENR.on(1 << 0 | 1 << 1);\n    for pin"
+    ]
+   ]
+  },
+  {
+   "name": "the wrong way round in the bridge",
+   "faulty": true,
+   "edits": [
+    [
+     "main.rs",
+     "} else if command.positive {",
+     "} else if !command.positive {"
+    ]
+   ]
+  },
+  {
+   "name": "a leg’s old switch left on as the new one comes",
+   "faulty": true,
+   "edits": [
+    [
+     "main.rs",
+     "        pins!([], [A_LOW, B_HIGH]);\n        pins!([A_HIGH, B_LOW, RELAY_LINE, RELAY_NEUTRAL], [DISABLE]);",
+     "        pins!([A_HIGH, B_LOW, RELAY_LINE, RELAY_NEUTRAL], [DISABLE]);\n        pins!([], [A_LOW, B_HIGH]);"
+    ]
+   ]
+  },
+  {
+   "name": "the drivers stay on after a trip",
+   "faulty": true,
+   "edits": [
+    [
+     "main.rs",
+     "    if !command.run {\n        rest(command);",
+     "    if !command.run {"
+    ]
+   ]
+  },
+  {
+   "name": "a relay that the program never releases",
+   "faulty": true,
+   "edits": [
+    [
+     "main.rs",
+     "        pins!([], [RELAY_NEUTRAL]);\n    }\n}",
+     "    }\n}"
+    ]
+   ]
+  },
+  {
+   "name": "a crash that leaves the relays closed",
+   "faulty": true,
+   "edits": [
+    [
+     "main.rs",
+     "    pins!([DISABLE], [A_HIGH, A_LOW, B_HIGH, B_LOW, RELAY_LINE, RELAY_NEUTRAL]);",
+     "    pins!([DISABLE], [A_HIGH, A_LOW, B_HIGH, B_LOW]);"
+    ]
+   ]
+  },
+  {
+   "name": "the two relays swapped",
+   "faulty": true,
+   "edits": [
+    [
+     "main.rs",
+     "    if command.first {\n        pins!([RELAY_LINE], []);\n    } else {\n        pins!([], [RELAY_LINE]);",
+     "    if command.second {\n        pins!([RELAY_LINE], []);\n    } else {\n        pins!([], [RELAY_LINE]);"
+    ],
+    [
+     "main.rs",
+     "    if command.second {\n        pins!([RELAY_NEUTRAL], []);",
+     "    if command.first {\n        pins!([RELAY_NEUTRAL], []);"
+    ]
+   ]
+  },
+  {
+   "name": "the link read in the place of the panel",
+   "faulty": true,
+   "edits": [
+    [
+     "main.rs",
+     "CHANNEL_PANEL << 21 | CHANNEL_LINK << 27",
+     "CHANNEL_LINK << 21 | CHANNEL_PANEL << 27"
+    ]
+   ]
+  },
+  {
+   "name": "no watchdog",
+   "faulty": true,
+   "edits": [
+    [
+     "main.rs",
+     "    IWDG_KR.set(0xCCCC);\n",
+     ""
+    ]
+   ]
+  },
+  {
+   "name": "a watchdog of half a second",
+   "faulty": true,
+   "edits": [],
+   "device": [
+    "\"watchdog\": [\"32 steps\"",
+    "\"watchdog\": [\"4000 steps\""
+   ]
+  },
+  {
+   "name": "nobody watches the crystal",
+   "faulty": true,
+   "edits": [
+    [
+     "main.rs",
+     "    RCC_CR.on(1 << 19);\n",
+     ""
+    ]
+   ]
+  },
+  {
+   "name": "a crash that leaves the drivers on",
+   "faulty": true,
+   "edits": [
+    [
+     "main.rs",
+     "    RCC_AHB2ENR.on(1 << 0 | 1 << 1);\n    safe();\n    output(DISABLE);",
+     "    RCC_AHB2ENR.on(1 << 0 | 1 << 1);"
+    ],
+    [
+     "main.rs",
+     "    loop {\n        safe();\n    }",
+     "    loop {}"
+    ]
+   ]
+  },
+  {
+   "name": "the watchdog fed while the control stands still",
+   "faulty": true,
+   "edits": [
+    [
+     "main.rs",
+     "new.wrapping_sub(ticks) >= TICKS_LEAST && ",
+     ""
+    ],
+    [
+     "main.rs",
+     "    TICKS.store(TICKS.load(Relaxed).wrapping_add(1), Relaxed);\n",
+     "    TICKS.store(TICKS.load(Relaxed).wrapping_add(1), Relaxed);\n    if TICKS.load(Relaxed) == 6000 {\n        NVIC_ICER0.set(1 << 18);\n    }\n"
+    ],
+    [
+     "registers.rs",
+     "pub const NVIC_IPR4",
+     "pub const NVIC_ICER0: Register = Register(0xE000_E180);\npub const NVIC_IPR4"
+    ]
+   ]
+  },
+  {
+   "name": "the thermistor not looked at",
+   "faulty": true,
+   "edits": [
+    [
+     "main.rs",
+     "value <= HOT_STEPS || value >= LOOSE_STEPS",
+     "false"
+    ]
+   ]
+  },
+  {
+   "name": "a thermistor that comes off not noticed",
+   "faulty": true,
+   "edits": [
+    [
+     "main.rs",
+     "value <= HOT_STEPS || value >= LOOSE_STEPS",
+     "value <= HOT_STEPS"
+    ]
+   ]
+  },
+  {
+   "name": "an unlocked chip is taken like a locked one",
+   "faulty": true,
+   "edits": [
+    [
+     "main.rs",
+     "    if !locked() {",
+     "    if false {"
+    ]
+   ]
+  },
+  {
+   "name": "only the debug port is looked at, and not where the chip starts",
+   "faulty": true,
+   "edits": [
+    [
+     "main.rs",
+     "& 0x0C00_00FF == 0x0800_00CC && FLASH_WRP1AR.get() & 0x003F_003F == 0x003F_0000 && FLASH_SEC1R.get() & 1 << 16 != 0",
+     "& 0xFF == 0xCC"
+    ]
+   ]
+  },
+  {
+   "name": "a debug port that is half shut counts as shut",
+   "faulty": true,
+   "edits": [
+    [
+     "main.rs",
+     "FLASH_OPTR.get() & 0x0C00_00FF == 0x0800_00CC",
+     "FLASH_OPTR.get() & 0x0C00_0000 == 0x0800_0000 && FLASH_OPTR.get() & 0xFF != 0xAA"
+    ]
+   ]
+  },
+  {
+   "name": "the memory protection never turned on",
+   "faulty": true,
+   "edits": [
+    [
+     "main.rs",
+     "    MPU_CTRL.set(1 | 1 << 2);\n",
+     ""
+    ]
+   ]
+  },
+  {
+   "name": "the lamp winks once too few",
+   "faulty": true,
+   "edits": [
+    [
+     "main.rs",
+     "* 10 + 32768) / 65536",
+     "* 9 + 32768) / 65536"
+    ]
+   ]
+  },
+  {
+   "name": "the lamp gives heat the number of a damaged program",
+   "faulty": true,
+   "edits": [
+    [
+     "main.rs",
+     "else if hold != 0 { 5 }",
+     "else if hold != 0 { 6 }"
+    ]
+   ]
+  },
+  {
+   "name": "the program not read over",
+   "faulty": true,
+   "edits": [
+    [
+     "main.rs",
+     "end.read_volatile() } != sum || !kernel::fenced()",
+     "end.read_volatile() } == 0 || !kernel::fenced()"
+    ]
+   ]
+  },
+  {
+   "name": "the kernel’s beat above the control interrupt",
+   "faulty": true,
+   "edits": [
+    [
+     "kernel.rs",
+     "SCB_SHPR3.set(0xE0 << 24 | 0xF0 << 16);",
+     "SCB_SHPR3.set(0);"
+    ],
+    [
+     "main.rs",
+     "NVIC_IPR4.set(0);",
+     "NVIC_IPR4.set(0xF0 << 16);"
+    ],
+    [
+     "kernel.rs",
+     "    NOW.store(now().wrapping_add(1), Relaxed);",
+     "    for _ in 0..3000 {\n        unsafe { asm!(\"nop\") };\n    }\n    NOW.store(now().wrapping_add(1), Relaxed);"
+    ]
+   ]
+  },
+  {
+   "name": "a task that turns interrupts off for 60 us",
+   "faulty": true,
+   "edits": [
+    [
+     "main.rs",
+     "        SEEN.store(kernel::now(), Relaxed);",
+     "        unsafe { asm!(\"cpsid i\") };\n        pause(60 * CYCLES_IN_MICROSECOND);\n        unsafe { asm!(\"cpsie i\") };\n        SEEN.store(kernel::now(), Relaxed);"
+    ]
+   ]
+  },
+  {
+   "name": "stacks of 24 words",
+   "faulty": true,
+   "edits": [
+    [
+     "kernel.rs",
+     "pub const WORDS: usize = 128;",
+     "pub const WORDS: usize = 24;"
+    ]
+   ]
+  },
+  {
+   "name": "the control’s wait cut to a minute",
+   "faulty": true,
+   "edits": [
+    [
+     "settings",
+     "wait: 36660,",
+     "wait: 7332,"
+    ]
+   ]
+  },
+  {
+   "name": "the readings’ noise cleaned by a filter of 64 ticks",
+   "faulty": true,
+   "edits": [
+    [
+     "main.rs",
+     "    let controller = unsafe",
+     "    static OLD: AtomicU32 = AtomicU32::new(2048 << 8);\n    let old = OLD.load(Relaxed);\n    let new = old - old / 64 + (reading.line as u32) * 4;\n    OLD.store(new, Relaxed);\n    let reading = Reading { line: (new >> 8) as u16, ..reading };\n    let controller = unsafe"
+    ]
+   ]
+  },
+  {
+   "name": "the current read without its amplifier",
+   "faulty": true,
+   "edits": [
+    [
+     "main.rs",
+     "    OPAMP1_CSR.on(1);\n",
+     ""
+    ]
+   ]
+  },
+  {
+   "name": "the ticks at 100 us, with the numbers for 50",
+   "faulty": true,
+   "edits": [
+    [
+     "main.rs",
+     "Register(TIM6 + ARR).set(TICK_CYCLES - 1);",
+     "Register(TIM6 + ARR).set(2 * TICK_CYCLES - 1);"
+    ],
+    [
+     "main.rs",
+     ">= TICKS_LEAST &&",
+     ">= TICKS_LEAST / 2 &&"
+    ]
+   ]
+  },
+  {
+   "name": "a crystal of 8.4 MHz in the place of 8 MHz",
+   "faulty": true,
+   "edits": [],
+   "board": [
+    "\"crystal\": [\"8 MHz\"",
+    "\"crystal\": [\"8.4 MHz\""
+   ]
+  },
+  {
+   "name": "built for size",
+   "faulty": false,
+   "edits": [],
+   "level": "s"
+  },
+  {
+   "name": "built at the highest level",
+   "faulty": false,
+   "edits": [],
+   "level": "3"
+  },
+  {
+   "name": "built at level 1",
+   "faulty": false,
+   "edits": [],
+   "level": "1"
+  },
+  {
+   "name": "a watchdog one beat longer",
+   "faulty": false,
+   "edits": [],
+   "device": [
+    "\"watchdog\": [\"32 steps\"",
+    "\"watchdog\": [\"33 steps\""
+   ]
+  },
+  {
+   "name": "the watchdog’s clock at its fastest",
+   "faulty": false,
+   "edits": [],
+   "board": [
+    "\"slow_clock\": [\"29.5 kHz\"",
+    "\"slow_clock\": [\"34 kHz\""
+   ]
+  },
+  {
+   "name": "a crystal that starts in 5 ms",
+   "faulty": false,
+   "edits": [],
+   "board": [
+    "\"crystal_starts\": [\"2 ms\"",
+    "\"crystal_starts\": [\"5 ms\""
+   ]
+  },
+  {
+   "name": "the converter samples twice as long",
+   "faulty": false,
+   "edits": [],
+   "device": [
+    "\"sampling\": [\"95 half-cycles\"",
+    "\"sampling\": [\"185 half-cycles\""
+   ]
+  },
+  {
+   "name": "the lamp blinks at another rate",
+   "faulty": false,
+   "edits": [
+    [
+     "main.rs",
+     "kernel::sleep(100);",
+     "kernel::sleep(70);"
+    ]
+   ]
+  },
+  {
+   "name": "the program read over twice as fast",
+   "faulty": false,
+   "edits": [
+    [
+     "main.rs",
+     "for _ in 0..16 {",
+     "for _ in 0..32 {"
+    ]
+   ]
+  },
+  {
+   "name": "one wait more for the flash",
+   "faulty": false,
+   "edits": [
+    [
+     "main.rs",
+     "FLASH_ACR.field(0, 4, FLASH_WAITS);",
+     "FLASH_ACR.field(0, 4, FLASH_WAITS + 1);"
+    ],
+    [
+     "main.rs",
+     "while FLASH_ACR.get() & 15 != FLASH_WAITS {}",
+     ""
+    ]
+   ]
+  },
+  {
+   "name": "the two timers start in the other order",
+   "faulty": false,
+   "edits": [
+    [
+     "main.rs",
+     "    Register(TIM1 + CR1).set(1 << 7 | 1);\n    Register(TIM2 + CR1).set(1 << 7 | 1);",
+     "    Register(TIM2 + CR1).set(1 << 7 | 1);\n    Register(TIM1 + CR1).set(1 << 7 | 1);"
+    ]
+   ]
+  },
+  {
+   "name": "the heat looked at by ten readings",
+   "faulty": false,
+   "edits": [
+    [
+     "main.rs",
+     "if hot >= 5 {",
+     "if hot >= 10 {"
+    ]
+   ]
+  }
+ ]
+}
