@@ -1,27 +1,28 @@
 """Turns a hand-in, a list of catalogue parts and the nets that they join, into a device file that the rooms can read.
 
-The family is fixed: one or two flyback phases that empty in each period feed a half-sine link, four switches unfold it
-onto the mains, and a filter follows. The control board and its program are given, and come from PLUGS's own device file.
-The hand-in brings everything that carries the power: stage, link, bridge, filter, protection, disconnect.
+The family is data, in `bench/family.json`: one or two flyback phases that empty in each period feed a half-sine link,
+four switches unfold it onto the mains, and a filter follows. The control board and its program are given, and come from
+the family's reference device file. The hand-in brings everything that carries the power: stage, link, bridge, filter,
+protection, disconnect. Nothing here names a part or a net of the reference: the family file does.
 """
 import copy, json, math, pathlib, re
 from deck import Circuit, si
 
 HERE = pathlib.Path(__file__).resolve().parent
-REFERENCE = HERE.parent / 'devices' / 'micro-inverter.json'
+FAMILY = json.loads((HERE / 'family.json').read_text())
+REFERENCE = HERE.parent / FAMILY['reference']
 CATALOGUE = HERE / 'catalogue' / 'parts.json'
 
-GIVEN = ('PV', 'PGND', 'L', 'N', 'LINK', 'HRET', 'BRET')
-PHASES = ('PHASE1', 'PHASE2')
-GATES = ('AH', 'AL', 'BH', 'BL')
-COILS = ('RELAY1', 'RELAY2')
-PINS = {'relay': ('COIL', 'C1', 'C2'), 'choke': ('A1', 'A2', 'B1', 'B2'), 'fet-low': ('G', 'D', 'S'), 'fet-high': ('G', 'D', 'S'),
-        'diode-out': ('A', 'K'), 'diode-clamp': ('A', 'K'), 'bulk': ('+', '-'), 'core': ('PV', 'SW', 'SA', 'SR')}
-OFFERED = ('core', 'fet-low', 'fet-high', 'diode-out', 'diode-clamp', 'bulk', 'film-x2', 'cap-y', 'coil', 'choke', 'relay', 'varistor', 'tvs', 'fuse')
-PLAIN = ('res', 'ceramic', 'shunt')
+GIVEN = tuple(FAMILY['given_nets'])
+PHASES = tuple(FAMILY['phases'])
+GATES = tuple(FAMILY['gates'])
+COILS = tuple(FAMILY['coils'])
+PINS = {kind: tuple(pins) for kind, pins in FAMILY['pins'].items()}
+OFFERED = tuple(FAMILY['offered'])
+PLAIN = tuple(FAMILY['plain'])
 # The numbers of the program that a hand-in may set, and what each may be.
-CONTROL = {'switching': ('Hz', 50e3, 200e3), 'rest': ('s', 50e-6, 400e-6), 'push': ('%', 0.0, 0.05), 'swap': ('half-cycles', 2, 60), 'gain': ('%', 0.0, 40.0),
-           'most_push': ('%', 0.0, 0.6), 'far': ('readings', 1, 100), 'near': ('readings', 10, 230)}
+CONTROL = {name: tuple(said) for name, said in FAMILY['control'].items()}
+BOARD = FAMILY['board']
 COPPER = 2.3e-8             # ohm metres at 100 degC
 FILL = 0.3                  # of the window is copper, with litz and its insulation
 SKIN = 1.5                  # what the frequency adds to the resistance of litz
@@ -116,29 +117,25 @@ def build(hand_in):
         raise Wrong(['there are no parts'])
     given, ignored = without_gate_parts(given)
 
-    # What stays of PLUGS's file is the control board: the parts that touch none of the power nets, and what senses them.
-    board = {}
-    for ref, part in device['parts'].items():
-        kind = reference.kind(ref)
-        power = set(part['pins'].values()) & reference.power
-        if kind in ('panel', 'mains') or not power or kind == 'res' and part['type'] in ('chip-0603', 'chip-1206') and ref not in ('R24', 'R25') and 'CL' not in ''.join(map(str, part['pins'].values())):
-            board[ref] = part
-    for ref in ('R46', 'R47', 'K1', 'K2', 'Q7', 'Q8', 'D9', 'D10', 'R42', 'R43', 'F2'):
-        board.pop(ref, None)
+    # What stays of the reference is the control board, as the family file lists it.
+    missing = [ref for ref in BOARD['parts'] if ref not in device['parts']]
+    if missing:
+        raise RuntimeError(f'the family file lists board parts that its reference lacks: {", ".join(missing)}')
+    board = {ref: device['parts'][ref] for ref in device['parts'] if ref in set(BOARD['parts'])}
     # The board's own names get a mark, so that a hand-in can use any name.
     device['parts'] = {f'{ref}_B': copy.deepcopy(part) for ref, part in board.items()}
     sense = hand_in.get('sense') or {}
     # The board's inner nets are out of a hand-in's reach. If it uses the name of one, its own net gets a mark.
-    inner = {net for part in device['parts'].values() for net in part['pins'].values()} - set(GIVEN + PHASES + GATES + COILS + ('LG', 'AC1', 'AC2'))
+    inner = {net for part in device['parts'].values() for net in part['pins'].values()} - set(GIVEN + PHASES + GATES + COILS + (BOARD['line'], *BOARD['cut']))
     own = lambda net: f'{net}_OWN' if net in inner else net
     line, neutral = (own(str(sense.get(side, blade)).upper()) for side, blade in (('line', 'L'), ('neutral', 'N')))
     for part in device['parts'].values():
         for pin, net in part['pins'].items():
-            if net in ('LG',) and part['type'] != 'mains-terminal':
+            if net == BOARD['line'] and part['type'] != 'mains-terminal':
                 part['pins'][pin] = line
-            elif net == 'N' and part['type'] != 'mains-terminal':
+            elif net == BOARD['neutral'] and part['type'] != 'mains-terminal':
                 part['pins'][pin] = neutral
-            elif net in ('AC1', 'AC2'):
+            elif net in BOARD['cut']:
                 part['pins'][pin] = None
     device['parts'] = {ref: part for ref, part in device['parts'].items() if None not in (part['pins'].get('1', ''), part['pins'].get('2', ''))}
 
@@ -241,7 +238,8 @@ def build(hand_in):
             continue
         if name == 'switching':
             stage['switching'] = [text(value, 'Hz'), 'K', 'hand-in']
-            device['control']['timer'] = [f'{round(170e6 / value)} steps', 'K', 'hand-in, 170 MHz over the switching frequency']
+            clock = si(device['chip']['clock'])
+            device['control']['timer'] = [f'{round(clock / value)} steps', 'K', f'hand-in, {clock / 1e6:g} MHz over the switching frequency']
         elif unit == '%':
             device['control'][name] = [f'{value * 100:g} %', 'K', 'hand-in']
         elif unit == 's':
@@ -427,14 +425,17 @@ def derive(device):
     if chip:
         pins = circuit.pins(chip)
         beside = lambda a, b: a * b / (a + b) if a and b else a or b
-        for name, pin, tops in (('line', 'PA0', ('LG', 'L')), ('link', 'PA6', ('LINK',)), ('panel', 'PA5', ('PK',))):
+        ground, supply = FAMILY['sense']['ground'], FAMILY['sense']['supply']
+        for read in FAMILY['sense']['reads']:
+            name, pin, tops = read['name'], read['pin'], read['tops']
             top = next((x for x in (chain(net, pins.get(pin)) for net in tops) if x), None)
-            bottom = beside(chain(pins.get(pin), 'GNDM'), chain(pins.get(pin), 'M33') if name == 'line' else None)
+            bottom = beside(chain(pins.get(pin), ground), chain(pins.get(pin), supply) if read.get('middle') else None)
             if top and f'{name}_top' in device['sense']:
                 device['sense'][f'{name}_top'] = k(top, 'ohm')
             if bottom and f'{name}_bottom' in device['sense']:
                 device['sense'][f'{name}_bottom'] = k(bottom, 'ohm')
-        up, down = chain(pins.get('PA0'), 'M33'), chain(pins.get('PA0'), 'GNDM')
+        middle = next(read['pin'] for read in FAMILY['sense']['reads'] if read.get('middle'))
+        up, down = chain(pins.get(middle), supply), chain(pins.get(middle), ground)
         if up and down and 'line_middle' in device['sense']:
             device['sense']['line_middle'] = k(3.3 * down / (up + down), 'V')
     return device

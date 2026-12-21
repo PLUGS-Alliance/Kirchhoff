@@ -63,7 +63,7 @@ Pins by kind:
 | core | `PV` (on the net `PV`), `SW` (the switch's side), `SA` (positive against `SR` while the switch is off), `SR` | `primary` and `secondary`, the turns; `magnetising`, the inductance that the gap gives, seen from the primary |
 | fet-low, fet-high | `G`, `D`, `S` | |
 | diode-out, diode-clamp | `A`, `K` | |
-| bulk | `+`, `-` | |
+| bulk | `+` on `PV`, `-` on `PGND`. Electrolytic capacitors go there and nowhere else | |
 | choke | `A1`, `A2` one winding, `B1`, `B2` the other. Current to the mains goes through both and cancels | |
 | relay | `COIL`, `C1`, `C2` | |
 | coil, film-x2, cap-y, varistor, tvs, fuse | `1`, `2` | |

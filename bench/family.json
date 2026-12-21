@@ -1,0 +1,249 @@
+{
+ "about": "The family of designs that the Bench grades, as data: one or two flyback phases that empty in each period feed a half-sine link, four switches unfold it onto the mains, and a filter follows. bench/family.py reads this file and the reference device to build a device file from a hand-in. The nets, pins, kinds and control numbers here are what bench/brief.md tells the designer. `board` is what every hand-in keeps of the reference: the control board, the panel and the mains terminal, named by reference designator. It was worked out once, on 20 December 2026, by the rule that bench/family.py held in code: the parts that touch no power net, and the small resistors that sense them, less the relays, the gate drivers' own parts and the fuse that a hand-in brings. A second family is a second file like this one, with its own reference.",
+ "reference": "devices/micro-inverter.json",
+ "given_nets": [
+  "PV",
+  "PGND",
+  "L",
+  "N",
+  "LINK",
+  "HRET",
+  "BRET"
+ ],
+ "phases": [
+  "PHASE1",
+  "PHASE2"
+ ],
+ "gates": [
+  "AH",
+  "AL",
+  "BH",
+  "BL"
+ ],
+ "coils": [
+  "RELAY1",
+  "RELAY2"
+ ],
+ "pins": {
+  "relay": [
+   "COIL",
+   "C1",
+   "C2"
+  ],
+  "choke": [
+   "A1",
+   "A2",
+   "B1",
+   "B2"
+  ],
+  "fet-low": [
+   "G",
+   "D",
+   "S"
+  ],
+  "fet-high": [
+   "G",
+   "D",
+   "S"
+  ],
+  "diode-out": [
+   "A",
+   "K"
+  ],
+  "diode-clamp": [
+   "A",
+   "K"
+  ],
+  "bulk": [
+   "+",
+   "-"
+  ],
+  "core": [
+   "PV",
+   "SW",
+   "SA",
+   "SR"
+  ]
+ },
+ "offered": [
+  "core",
+  "fet-low",
+  "fet-high",
+  "diode-out",
+  "diode-clamp",
+  "bulk",
+  "film-x2",
+  "cap-y",
+  "coil",
+  "choke",
+  "relay",
+  "varistor",
+  "tvs",
+  "fuse"
+ ],
+ "plain": [
+  "res",
+  "ceramic",
+  "shunt"
+ ],
+ "control": {
+  "switching": [
+   "Hz",
+   50000.0,
+   200000.0
+  ],
+  "rest": [
+   "s",
+   5e-05,
+   0.0004
+  ],
+  "push": [
+   "%",
+   0.0,
+   0.05
+  ],
+  "swap": [
+   "half-cycles",
+   2,
+   60
+  ],
+  "gain": [
+   "%",
+   0.0,
+   40.0
+  ],
+  "most_push": [
+   "%",
+   0.0,
+   0.6
+  ],
+  "far": [
+   "readings",
+   1,
+   100
+  ],
+  "near": [
+   "readings",
+   10,
+   230
+  ]
+ },
+ "board": {
+  "parts": [
+   "J1",
+   "R3",
+   "R5",
+   "R4",
+   "R6",
+   "U1",
+   "C11",
+   "C12",
+   "C13",
+   "U2",
+   "R7",
+   "R8",
+   "C14",
+   "U3",
+   "C15",
+   "R9",
+   "U4",
+   "U5",
+   "R10",
+   "R11",
+   "R12",
+   "R13",
+   "R14",
+   "R15",
+   "R16",
+   "R17",
+   "R18",
+   "R19",
+   "D5",
+   "D6",
+   "C17",
+   "C18",
+   "C19",
+   "C20",
+   "C21",
+   "C22",
+   "R20",
+   "R21",
+   "R23",
+   "J2",
+   "R26",
+   "C25",
+   "R27",
+   "R28",
+   "R29",
+   "C26",
+   "R30",
+   "R31",
+   "R32",
+   "C27",
+   "R33",
+   "R34",
+   "R35",
+   "C28",
+   "D7",
+   "C29",
+   "R36",
+   "R37",
+   "C30",
+   "U6",
+   "C31",
+   "C32",
+   "C33",
+   "C34",
+   "Y1",
+   "C35",
+   "C36",
+   "R38",
+   "R39",
+   "R40",
+   "D8",
+   "R41",
+   "RT1",
+   "C37",
+   "J3",
+   "U7",
+   "C38",
+   "R44",
+   "R45"
+  ],
+  "line": "LG",
+  "neutral": "N",
+  "cut": [
+   "AC1",
+   "AC2"
+  ]
+ },
+ "sense": {
+  "ground": "GNDM",
+  "supply": "M33",
+  "reads": [
+   {
+    "name": "line",
+    "pin": "PA0",
+    "tops": [
+     "LG",
+     "L"
+    ],
+    "middle": true
+   },
+   {
+    "name": "link",
+    "pin": "PA6",
+    "tops": [
+     "LINK"
+    ]
+   },
+   {
+    "name": "panel",
+    "pin": "PA5",
+    "tops": [
+     "PK"
+    ]
+   }
+  ]
+ }
+}
