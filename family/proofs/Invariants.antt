@@ -15,18 +15,15 @@ from std.Path use ◌≡◌
 abbrev pub holds-among : given.holds-among-given
 holds-among = record {
   loop-i = λ _. Unit {0};
-  loop-i-measure = λ now. length now.names.now - now.i;
 }
 
 abbrev pub holds-each_among : given.holds-each_among-given
 holds-each_among = record {
   loop-i = λ now. (j : ℕ) (x : List ℕ) → j < now.i → get_elem? now.names.now j ≡ some x → Among now.all.now x;
-  loop-i-measure = λ now. length now.names.now - now.i;
 }
 
 abbrev pub holds-each_among_either : given.holds-each_among_either-given
 holds-each_among_either = record {
   loop-i = λ now. (j : ℕ) (x : List ℕ) → j < now.i → get_elem? now.names.now j ≡ some x
       → Among now.one.now x ⊎ Among now.other.now x;
-  loop-i-measure = λ now. length now.names.now - now.i;
 }

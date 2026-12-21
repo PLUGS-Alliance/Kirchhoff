@@ -213,6 +213,42 @@ pub fn board_name() -> Vec<String> {
     }
 }
 
+/// The refusals that state no rule of the brief: a model that reads only the brief can't know them.
+const UNSTATED: [&str; 3] = ["alone", "both_ends", "reach"];
+
+/// Each refusal names a line of the brief that states its rule, and that line is in the brief word for word. Those
+/// in `UNSTATED` name none, and no other may join them unnoticed.
+pub fn brief() -> Vec<String> {
+    let family = parsed(include_str!("given/family.json"));
+    let brief = include_str!("given/brief.md");
+    let mut wrong = Vec::new();
+    let refusals = match family.get("refusals") {
+        Some(Json::Object(fields)) => fields.clone(),
+        _ => return vec![String::from("the family file has no refusals")],
+    };
+    for (rule, said) in &refusals {
+        if rule.as_str() == "about" {
+            continue;
+        }
+        match said.get("brief") {
+            Some(Json::Text(line)) => {
+                if !brief.contains(line.as_str()) {
+                    wrong.push(format!("the refusal {} quotes a line that the brief lacks: {}", rule, line));
+                }
+                if UNSTATED.contains(&rule.as_str()) {
+                    wrong.push(format!("the refusal {} now names a line of the brief; take it from UNSTATED", rule));
+                }
+            }
+            _ => {
+                if !UNSTATED.contains(&rule.as_str()) {
+                    wrong.push(format!("the refusal {} names no line of the brief", rule));
+                }
+            }
+        }
+    }
+    wrong
+}
+
 pub fn derived() -> Vec<String> {
     let given = given();
     let data = match given.read() {
@@ -243,6 +279,7 @@ pub fn all() -> Vec<String> {
     wrong.extend(last_night());
     wrong.extend(cases());
     wrong.extend(board_name());
+    wrong.extend(brief());
     wrong.extend(derived());
     wrong
 }
@@ -274,6 +311,11 @@ fn refuses_each_broken_rule_as_python_did() {
 #[test]
 fn refuses_a_board_part_s_name() {
     holds(board_name());
+}
+
+#[test]
+fn each_refusal_names_a_line_of_the_brief() {
+    holds(brief());
 }
 
 #[test]
