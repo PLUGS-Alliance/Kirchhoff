@@ -7,7 +7,7 @@
 //! writes what they write.
 
 use crate::config::{self, need, need_number, need_text, Config, Station};
-use crate::ports::{refused, Builder, Clock, Programs, Refused, Specification, Store, Tell};
+use crate::ports::{refused, Builder, Clock, Programs, Refused, Solver, Specification, Store, Tell};
 use crate::pyjson::{self, float, round, set};
 use crate::score;
 use crate::stamp;
@@ -89,11 +89,12 @@ fn write_json<S: Store>(store: &mut S, path: &str, value: &Json, indent: usize, 
 }
 
 /// Grades one design, writes OUT/grade.json, and returns the stamped result.
-pub fn grade<W, P, B>(world: &mut W, spec: &P, builder: &mut B, config: &Config, ask: &Ask) -> Result<Json, Refused>
+pub fn grade<W, P, B, V>(world: &mut W, spec: &P, builder: &mut B, solver: &mut V, config: &Config, ask: &Ask) -> Result<Json, Refused>
 where
     W: Store + Programs + Clock + Tell,
     P: Specification,
     B: Builder,
+    V: Solver,
 {
     let design = parse(world, &ask.design)?;
     let profile = spec.profile_name(ask.profile.as_deref())?;
@@ -103,7 +104,7 @@ where
     // The keys of bench/score.py's own file: what the hand-in's score holds, before the grade adds its kind.
     let mut score_keys = Vec::new();
     let mut result = if kind == "hand-in" {
-        let mut got = hand_in(world, spec, builder, config, ask, &design, &profile)?;
+        let mut got = hand_in(world, spec, builder, solver, config, ask, &design, &profile)?;
         // As bench/score.py: the specification and the stamp come last, and are filled in when the stamp is sealed.
         set(&mut got, "specification", Json::Null);
         set(&mut got, "stamp", Json::Null);
@@ -206,11 +207,13 @@ fn number(value: Option<&Json>) -> Option<f64> {
 }
 
 /// A hand-in: built, composed, judged by the stations its run names, and scored beside the reference.
-fn hand_in<W, P, B>(world: &mut W, spec: &P, builder: &mut B, config: &Config, ask: &Ask, design: &Json, profile: &str) -> Result<Vec<(String, Json)>, Refused>
+#[allow(clippy::too_many_arguments)]
+fn hand_in<W, P, B, V>(world: &mut W, spec: &P, builder: &mut B, solver: &mut V, config: &Config, ask: &Ask, design: &Json, profile: &str) -> Result<Vec<(String, Json)>, Refused>
 where
     W: Store + Programs + Clock + Tell,
     P: Specification,
     B: Builder,
+    V: Solver,
 {
     let name = match design {
         Json::Object(_) => match design.get("name") {
@@ -256,11 +259,34 @@ where
     world.tell(&said);
 
     let mut judged: Option<Json> = None;
+    let mut circuit: Option<stations::Circuit> = None;
     let mut found: Vec<Json> = Vec::new();
     for station in &config.hand_in_run {
         match station.by.as_str() {
             "gates" => {
                 let room = stations::ratings_room(config, &gates, &station.says)?;
+                tell_room(world, &room);
+                found.push(room);
+            }
+            "circuit" => {
+                if circuit.is_none() {
+                    let mut ids = Vec::new();
+                    for one in &config.hand_in_run {
+                        if one.by.as_str() == "circuit" {
+                            ids.push(one.id.clone());
+                        }
+                    }
+                    circuit = Some(stations::circuit(world, config, spec, profile, &composed, &ids, solver, ask.workers)?);
+                }
+                if let Some(got) = &circuit {
+                    if let Some(room) = room_named(&got.rooms, &station.id) {
+                        tell_room(world, room);
+                        found.push(room.clone());
+                    }
+                }
+            }
+            "trip" => {
+                let room = stations::trip(world, config, spec, profile, &ask.twin, &composed, &ask.out)?;
                 tell_room(world, &room);
                 found.push(room);
             }
@@ -280,15 +306,18 @@ where
             other => return refused(unknown(station, other)),
         }
     }
-    let judged = match judged {
-        Some(judged) => judged,
-        None => Json::Null,
-    };
-    let block = config.adapter("python")?;
-    let efficiency = number(judged.get(&need_text(block, &["efficiency"])?));
-    let temperatures = match judged.get(&need_text(block, &["temperatures"])?) {
-        Some(Json::List(rows)) => rows.clone(),
-        _ => Vec::new(),
+    // The weighted efficiency and the temperatures: from the circuit stations, or from the Python judge's answer.
+    let (efficiency, temperatures) = match (circuit, judged) {
+        (Some(got), _) => (got.efficiency, got.temperatures),
+        (None, Some(judged)) => {
+            let block = config.adapter("python")?;
+            let rows = match judged.get(&need_text(block, &["temperatures"])?) {
+                Some(Json::List(rows)) => rows.clone(),
+                _ => Vec::new(),
+            };
+            (number(judged.get(&need_text(block, &["efficiency"])?)), rows)
+        }
+        (None, None) => (None, Vec::new()),
     };
 
     // The figures, in bench/score.py's order.

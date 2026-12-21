@@ -1,0 +1,9 @@
+-- What a room's verdict means: it passes when every one of its findings holds.
+
+from std.Bool use Bool, cond, false, true
+from std.List use List, [], ◌∷◌
+
+-- Whether every one of a list of findings holds.
+abbrev pub all_hold : List Bool → Bool
+all_hold [] = true
+all_hold (x ∷ rest) = cond x (all_hold rest) false

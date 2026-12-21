@@ -1,0 +1,596 @@
+{
+ "about": "The facts of the Bench's circuit stations, read by bench/deck.py, bench/judge.py, bench/rooms.py and the stage in bench/score.py, and by the Rattle crate circuit_stations/. Code holds methods, files hold facts (DATA-MODEL.md): the mains and the rig that a deck puts round a design, how ngspice is asked to solve it, the figure a deck takes for a part whose sheet lacks it, what each station runs and for how long, and how the judges read the answers. The limits come from the specification (requirements/limits/), the nets' roles from bench/family.json, the kinds and the pins that carry the main current from bench/kinds.json. Every number here was a literal in the Python until 21 December 2026 and moved here unchanged. A figure is [amount, mark, source] (K known, E estimated, ? a guess); where the Python named no source, the source says so. A station's settings are plain numbers in the SI unit that its `about` names.",
+ "mains": {
+  "about": "The mains behind the plug, as every deck has it, and what a deck puts round the blades.",
+  "volts": [
+   "120.0 V",
+   "K",
+   "the nominal voltage at a Canadian outlet, CSA C22.2 No. 235 and ANSI C84.1"
+  ],
+  "hertz": [
+   "60.0 Hz",
+   "K",
+   "the mains' frequency in Canada"
+  ],
+  "earth": [
+   "0.001 ohm",
+   "?",
+   "from the mains' earth to the deck's zero; bench/deck.py named no source"
+  ],
+  "blade": [
+   "0.0001 ohm",
+   "?",
+   "a blade in its socket, and the neutral's return to earth; bench/deck.py named no source"
+  ],
+  "parting": [
+   "1e-07 s",
+   "?",
+   "how long the blades take to part when the plug is pulled; bench/deck.py named no source"
+  ],
+  "probe": [
+   "100000000.0 ohm",
+   "?",
+   "somebody's meter across the blades, and from the neutral blade to the zero; bench/deck.py named no source"
+  ],
+  "float": [
+   "100000000.0 ohm",
+   "?",
+   "what holds each side of the insulation to the deck's zero, so that ngspice has a path to it; bench/deck.py"
+  ]
+ },
+ "lisn": {
+  "about": "The network that a radio-noise test puts between the mains and each line: 50 uH in the line, and 50 ohm to earth behind a capacitor. CISPR 16-1-2's artificial mains network, as bench/deck.py drew it.",
+  "series": [
+   "0.05 ohm",
+   "?",
+   "the network's own resistance; bench/deck.py named no source"
+  ],
+  "inductance": [
+   "5e-05 H",
+   "K",
+   "CISPR 16-1-2: 50 uH"
+  ],
+  "coupling": [
+   "1e-07 F",
+   "E",
+   "CISPR 16-1-2's network couples the receiver through 0.1 uF"
+  ],
+  "load": [
+   "50.0 ohm",
+   "K",
+   "CISPR 16-1-2: the receiver's 50 ohm"
+  ]
+ },
+ "surge": {
+  "about": "The combination wave generator of IEC 61000-4-5, coupled to the line through 18 uF. Run alone in ngspice it gives 1.5/51 us on an open end and 6.8/17 us into a short, with 2.2 ohm between the two; the standard asks for 1.2/50 and 8/20 us within 30 and 20 %, and 2 ohm within 10 %. `generator` is its netlist as bench/deck.py wrote it, with `charged` the store's first voltage, `fires` the switch's drive, `line` the plug's live node and `line_start` the coupling capacitor's first voltage. The generator's charge is the open-circuit peak over `charge_share`.",
+  "decoupling": [
+   "0.0015 H",
+   "E",
+   "IEC 61000-4-5: the decoupling network that keeps the surge out of the mains; 1.5 mH as bench/deck.py had it"
+  ],
+  "charge_share": [
+   "0.9242",
+   "E",
+   "the open-circuit peak over the store's voltage, of the generator below run alone in ngspice; bench/deck.py"
+  ],
+  "fires": [
+   "1e-09 s",
+   "?",
+   "how long the generator's switch takes to close; bench/deck.py"
+  ],
+  "generator": [
+   "Cgen gen_a plug_n 6.04e-6 IC={charged:.6g}",
+   "Vgen gen_g 0 {fires}",
+   "Sgen gen_a gen_b gen_g 0 switch",
+   "Rgen1 gen_b plug_n 25.1",
+   "Rgen gen_b gen_c 0.941",
+   "Lgen gen_c gen_d 10.4e-6 IC=0",
+   "Rgen2 gen_d plug_n 19.8",
+   "Cgenx gen_d {line} 18e-6 IC={line_start:.6g}"
+  ]
+ },
+ "solver": {
+  "about": "How each deck asks ngspice to solve. `switch` is the model of every switch in a deck, `options` the solver's settings ({options} is what a station adds), `diode` the model of a part's diode ({saturation}, {junction} and {recovery} filled in), `esd` the model of the diodes inside the chip's pins. `thermal` is the emission coefficient times the thermal voltage, which turns a diode's forward voltage into its saturation current.",
+  "switch": ".model switch SW(VT=0.5 VH=-0.45 RON=0.0001 ROFF=50Meg)",
+  "options": ".options method=gear maxord=2 reltol=2e-3 abstol=1e-7 vntol=1e-4 chgtol=1e-12 itl4=60 {options}",
+  "diode": "D(IS={saturation:.6g} N=1.1 RS=0 CJO={junction:.6g} VJ=1.3 M=0.5 TT={recovery:.6g})",
+  "esd": "D(IS=1e-14 N=1 RS=20)",
+  "thermal": [
+   "0.02844 V",
+   "E",
+   "1.1 times kT/q near 27 degC; bench/deck.py"
+  ]
+ },
+ "drive": {
+  "about": "The drives that a deck writes for the switches. The stage's switches get a pulse each period while the control code asks for current: the first `lead` after the start of the period, rising and falling in `edge`, and none shorter than `least`. The unfolding bridge's two drives are looked at every `step`, and change in `rise` from `after` past the moment. The stage's mean, for stations that don't switch it, gives the current that the control code asks for into the link, over the link's voltage and `drop`, the link at no less than `least_link`, and no more than `most_share` times the peak current. In s and V.",
+  "lead": 1e-08,
+  "edge": 1e-08,
+  "least": 3e-08,
+  "step": 1e-06,
+  "after": 1e-09,
+  "rise": 1e-07,
+  "least_link": 1,
+  "drop": 1.5,
+  "most_share": 1.6
+ },
+ "nets": {
+  "about": "What the decks need of a design's nets beyond the roles in bench/family.json. `reads` names the chip's pins that read the line, the neutral and the link. A capacitor on a panel net is on the panel, and left out of a deck that doesn't switch the stage, unless it also reaches the link, its return or one of `filter`: the nets between the contacts and the choke, by the reference's names.",
+  "reads": {
+   "line": "PA0",
+   "neutral": "PA4",
+   "link": "PA6"
+  },
+  "filter": [
+   "LF",
+   "NF"
+  ]
+ },
+ "chip": {
+  "about": "The chip's side of the dividers that it reads the mains with.",
+  "supply": [
+   "3.3 V",
+   "K",
+   "the chip's supply; its converter reads from its ground to this"
+  ],
+  "pin": [
+   "1e-09 F",
+   "?",
+   "each reading pin to the chip's ground, with its filter; bench/deck.py"
+  ],
+  "tie": [
+   "0.001 ohm",
+   "?",
+   "the control board's ground to the link's return; bench/deck.py"
+  ]
+ },
+ "panel": {
+  "about": "The panel's side of a deck.",
+  "frame": [
+   "1.5e-08 F",
+   "?",
+   "the panel's frame to earth; bench/deck.py"
+  ],
+  "charged": [
+   "110.0 V",
+   "?",
+   "what a capacitor from the panel to another net holds at the start; bench/deck.py"
+  ]
+ },
+ "defaults": {
+  "about": "The figure that a deck or a judge takes for a part whose sheet lacks it, by the part's kind. bench/deck.py, bench/judge.py and bench/rooms.py held each one in code, with no source unless one is given here. Strays (`damping`, `across`, `box`) are the deck's model of a part, not a sheet's figure.",
+  "cap": {
+   "series": [
+    "0.02 ohm",
+    "?",
+    "a capacitor's series resistance"
+   ],
+   "least_series": [
+    "0.0005 ohm",
+    "?",
+    "the least series resistance a deck gives a capacitor"
+   ]
+  },
+  "transformer": {
+   "primary_ohms": [
+    "0.004 ohm",
+    "?",
+    "the primary's resistance"
+   ],
+   "secondary_ohms": [
+    "0.06 ohm",
+    "?",
+    "the secondary's resistance"
+   ],
+   "core": [
+    "3000.0 ohm",
+    "?",
+    "the core's loss, as a resistor across the magnetising inductance"
+   ],
+   "winding": [
+    "6e-11 F",
+    "?",
+    "across the secondary"
+   ],
+   "damping": [
+    "10.0 ohm",
+    "?",
+    "in series with each capacitance of the windings"
+   ],
+   "steep": [
+    "2.5",
+    "?",
+    "Steinmetz's exponent of the flux"
+   ],
+   "reference_flux": [
+    "0.2 T",
+    "?",
+    "the flux at which a core's sheet gives its loss"
+   ]
+  },
+  "fet-low": {
+   "body": [
+    "0.9 V",
+    "?",
+    "the body diode's forward voltage"
+   ],
+   "body_slope": [
+    "0.002 ohm",
+    "?",
+    "the body diode's slope"
+   ],
+   "box": [
+    "1.3e-11 F",
+    "?",
+    "its tab, its copper and a soft pad against the box, which stands at earth"
+   ],
+   "fall": [
+    "1.1e-08 s",
+    "?",
+    "how long its current takes to fall when it turns off"
+   ]
+  },
+  "fet-high": {
+   "body": [
+    "0.9 V",
+    "?",
+    "the body diode's forward voltage"
+   ],
+   "body_slope": [
+    "0.02 ohm",
+    "?",
+    "the body diode's slope"
+   ]
+  },
+  "diode": {
+   "recovery": [
+    "0.0 s",
+    "?",
+    "its reverse recovery"
+   ],
+   "slope": [
+    "0.2 ohm",
+    "?",
+    "its slope"
+   ],
+   "quick": [
+    "1e-09 s",
+    "?",
+    "the recovery of a clamp's diode in a run that asks for one that gives nothing back"
+   ]
+  },
+  "coil": {
+   "core": [
+    "10000.0 ohm",
+    "?",
+    "the core's loss, across the coil"
+   ],
+   "saturated": [
+    "0.15",
+    "?",
+    "what is left of a coil far past the current at which its core gives in: about its own air"
+   ]
+  },
+  "choke": {
+   "leak_share": [
+    "0.006",
+    "?",
+    "its leakage, as a share of its inductance, where neither it nor the filter says one"
+   ],
+   "damping": [
+    "30000.0 ohm",
+    "?",
+    "across each winding"
+   ],
+   "winding": [
+    "2e-11 F",
+    "?",
+    "across each winding"
+   ]
+  },
+  "fuse": {
+   "series": [
+    "0.02 ohm",
+    "?",
+    "its resistance"
+   ],
+   "melt": [
+    "46.96 A2s",
+    "?",
+    "the square of the current over time that melts it"
+   ],
+   "breaking": [
+    "1500.0 A",
+    "?",
+    "the most it can break"
+   ],
+   "rated": [
+    "4.0 A",
+    "?",
+    "its rated current"
+   ]
+  },
+  "relay": {
+   "contact_ohms": [
+    "0.02 ohm",
+    "?",
+    "a closed contact"
+   ],
+   "moves": [
+    "1e-06 s",
+    "?",
+    "how long a contact takes to move"
+   ],
+   "across": [
+    "2e-12 F",
+    "?",
+    "across an open contact"
+   ],
+   "inrush": [
+    "22.627416997969522 A",
+    "?",
+    "the rush that a contact stands when it closes: 16 A at its peak, 16 times the square root of 2"
+   ],
+   "release": [
+    "0.006 s",
+    "?",
+    "how long a contact takes to open after its coil lets go"
+   ]
+  },
+  "varistor": {
+   "value": "150",
+   "knee_per_value": [
+    "1.6",
+    "?",
+    "its voltage at 1 mA over its rated voltage, where its sheet gives no knee"
+   ],
+   "clamp_per_knee": [
+    "1.646",
+    "?",
+    "its clamping voltage over its knee, where its sheet gives no clamping point"
+   ],
+   "clamp_amps": [
+    "50.0 A",
+    "?",
+    "the current of its clamping point, where its sheet gives none"
+   ],
+   "series": [
+    "0.1 ohm",
+    "?",
+    "its grains as a resistor at high current, where its sheet gives no point past the clamping point"
+   ],
+   "past": [
+    [
+     "clamp_500A",
+     "500.0 A"
+    ],
+    [
+     "clamp_1000A",
+     "1000.0 A"
+    ],
+    [
+     "clamp_100A",
+     "100.0 A"
+    ]
+   ],
+   "capacitance": [
+    "6e-10 F",
+    "?",
+    "its capacitance"
+   ]
+  },
+  "tvs": {
+   "steep": [
+    "60.0",
+    "?",
+    "how steeply its current rises past its breakdown"
+   ],
+   "knee_margin": [
+    "1.05",
+    "?",
+    "its clamping voltage taken from its breakdown, times this"
+   ],
+   "capacitance": [
+    "1e-10 F",
+    "?",
+    "its capacitance"
+   ]
+  },
+  "clamp": {
+   "knee_amps": [
+    "0.001 A",
+    "K",
+    "a varistor's knee is its voltage at 1 mA"
+   ],
+   "least_series": [
+    "0.001 ohm",
+    "?",
+    "the least series resistance a deck gives a clamp"
+   ],
+   "law": "I=1e-3*sgn(v({across}))*min(pow(abs(v({across}))/{knee:.6g},{steep:.6g}),2e7)",
+   "about": "`law` is the current of a varistor or a TVS diode as a deck writes it, {across} its two nodes: 1 mA (knee_amps) at its knee, rising as the voltage to the power steep, held under 2e7 times that so that ngspice's numbers stay finite."
+  },
+  "ratings": {
+   "about": "What a capacitor stands, in V, by its type, where its sheet says nothing; `impulse` is what a safety capacitor is tested with for an impulse, by its type or the kind that its type names (IEC 60384-14: 2.5 kV for X2, 5 kV for Y2). A plain part whose kind is in `own_volts` is rated by its own `volts`.",
+   "volts": {
+    "film-x2": 630.0,
+    "film-x2-small": 630.0,
+    "mlcc-100V": 100.0,
+    "mlcc-250V": 250.0
+   },
+   "impulse": {
+    "film-x2": 2500.0,
+    "film-x2-small": 2500.0,
+    "film-x2-330": 2500.0,
+    "cap-y": 5000.0
+   },
+   "own_volts": [
+    "ceramic"
+   ]
+  }
+ },
+ "judge": {
+  "about": "How the judges read an answer. `points`: the grid that a half-cycle of current is laid on for its harmonics; `orders`: the harmonics of the mains that are counted, the first being the fundamental (IEEE 1547's distortion counts to the 50th). `noise` is the receiver of a radio-noise test: it samples every `step` s, looks through a window of 2 over `bandwidth` Hz shaped as a Gaussian of `spread` per side, reads from `low` to `high` Hz, and reports the bands within `band` Hz of each of `bands`; it reads no less than `floor` V.",
+  "points": 20001,
+  "orders": [
+   1,
+   3,
+   5,
+   7,
+   9,
+   11,
+   13,
+   15,
+   17,
+   19,
+   21,
+   23,
+   25,
+   27,
+   29,
+   31,
+   33,
+   35,
+   37,
+   39,
+   41,
+   43,
+   45,
+   47,
+   49
+  ],
+  "noise": {
+   "step": 2e-08,
+   "bandwidth": 9000.0,
+   "spread": 6.0,
+   "floor": 1e-09,
+   "low": 150000.0,
+   "high": 5000000.0,
+   "band": 15000.0,
+   "bands": [
+    200000.0,
+    300000.0,
+    400000.0,
+    600000.0,
+    1000000.0,
+    1400000.0,
+    2000000.0,
+    3000000.0,
+    4000000.0
+   ]
+  }
+ },
+ "stations": {
+  "about": "What each station runs, in s, as shares of a turn of the mains, or as shares of the rated power. `step` is the deck's time step. A station's limits are not here: they come from the specification.",
+  "stage": {
+   "about": "the lowest mains at which the stage must still empty, as a share of the rated voltage",
+   "low_mains": 0.9
+  },
+  "loads": {
+   "shares": [
+    0.25,
+    0.5,
+    0.75,
+    1.0
+   ],
+   "cycles": 0.5,
+   "step": 5e-08
+  },
+  "surge": {
+   "at": 0.0001,
+   "stop": 0.0006,
+   "step": 5e-08,
+   "sides": [
+    [
+     "with",
+     0.25
+    ],
+    [
+     "against",
+     0.75
+    ]
+   ],
+   "reported": 0.4,
+   "about": "a part is reported in a surge when what it has to stand is more than `reported` of what it may"
+  },
+  "closing": {
+   "shut": 0.001,
+   "lates_ms": [
+    0.0,
+    0.5,
+    1.0,
+    2.0,
+    3.0,
+    4.17
+   ],
+   "stop": 0.012,
+   "step": 1e-07
+  },
+  "weld": {
+   "closes": 0.001,
+   "stop": 0.1,
+   "step": 2e-06
+  },
+  "sensing": {
+   "stop": 0.05,
+   "step": 2e-06,
+   "cycles": 1.0,
+   "least": 0.01,
+   "about": "with the relays closed the chip must read more than `least` V of the mains, or the share is 0"
+  },
+  "unplugged": {
+   "pulled": 0.0125,
+   "seen": 0.017,
+   "stop": 0.16,
+   "step": 2e-06,
+   "angles": [
+    0.0,
+    0.5
+   ],
+   "angles_without_relays": [
+    0.0,
+    0.25,
+    0.5
+   ]
+  },
+  "noise": {
+   "cycles": 0.5,
+   "step": 4e-08
+  },
+  "broken": {
+   "about": "Each power part fails shorted, through `short` ohm, at `at` (closing in `onset`), while the stage feeds the mains; the program notices `noticed` later, or never. Then each resistor of less than `most_drain` ohm that empties the filter fails open, and the plug is pulled at `pulled`; the drives stop at `off`, the relays let go at `release`, and the blades are read from `after`. `track` is the fuse's track for Onderdonk's formula: `thickness` mm of copper, as wide as IPC-2221 makes it for the fuse's rating at a rise of `rise` K, from `start` degC.",
+   "at": 0.004,
+   "stop": 0.104,
+   "step": 2e-06,
+   "noticed": 0.001,
+   "onset": 1e-06,
+   "short": 0.01,
+   "most_drain": 200000.0,
+   "open": {
+    "pulled": 0.0125,
+    "off": 0.0295,
+    "release": 0.0345,
+    "stop": 0.16,
+    "after": 0.1125,
+    "step": 2e-06
+   },
+   "track": {
+    "thickness": 0.07,
+    "rise": 20,
+    "start": 80
+   }
+  }
+ },
+ "heat": {
+  "about": "The heat estimate of bench/score.py's heat(), with the spread that the heat room found for the reference: the box over the air for each watt (`box`, K/W), the control board's own watts, the share added to the losses that the decks show (`margin`), and each kind of part over the box for each watt of its own (`over_box`, K/W; `otherwise` for a kind not listed). `by_type` names the kind of a part by its type where the type's own kind isn't listed. For a semiconductor (`on_sheet`) the spread comes on top of its sheet's own figure `inside`. A part's limit is its `ceiling`, or the kind's here, or a plain part's; a relay's coil has the box's air. The parts of the second board (bench/family.json's builder.names.board_mark) are the first board's again, so they are left out.",
+  "box": 1.3,
+  "board_watts": 2.0,
+  "margin": 1.1,
+  "over_box": {"transformer": 11.0, "fet-low": 7.5, "fet-high": 22.0, "diode-out": 15.5, "diode-clamp": 42.0, "res": 54.0, "coil": 25.0, "choke": 12.0, "cap": 10.0, "relay": 55.0, "fuse": 60.0, "varistor": 40.0, "tvs": 40.0},
+  "otherwise": 40.0,
+  "by_type": {"diode-sic": "diode-out", "diode-fast": "diode-clamp", "diode-clamp": "diode-clamp"},
+  "on_sheet": ["fet-low", "fet-high", "diode-out", "diode-clamp", "tvs"],
+  "ceiling": {"relay": 85.0, "transformer": 110.0, "otherwise": 125.0},
+  "plain": {"res": 155.0, "ceramic": 125.0, "shunt": 155.0},
+  "derated": "res"
+ }
+}

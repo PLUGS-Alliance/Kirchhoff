@@ -283,3 +283,43 @@ pub fn whole_path(path: &str) -> String {
     };
     join(&base, path)
 }
+
+/// The Solver port's adapter that engine.json's `adapters.solver` names: ngspice in KiCad's image, started through
+/// Docker as tests/spice.py starts it, each deck and its answer in OUT/decks, as bench/rooms.py keeps them. With
+/// `$KIRCHHOFF_SPICE_CACHE` set to a folder, each answer is kept there by the sha256 of its deck, and a deck seen
+/// before is not solved again.
+pub enum Ngspice {
+    Plain(docker::Docker),
+    Kept(docker::Cached<docker::Docker>),
+}
+
+impl solver::Solver for Ngspice {
+    fn solve(&mut self, decks: &[(String, String)], workers: usize) -> Vec<solver::Told> {
+        match self {
+            Ngspice::Plain(s) => s.solve(decks, workers),
+            Ngspice::Kept(s) => s.solve(decks, workers),
+        }
+    }
+}
+
+pub fn solver(disk: &Disk, config: &engine::config::Config, out: &str) -> Result<Ngspice, Refused> {
+    let block = config.adapter("solver")?;
+    let cache = match std::env::var("KIRCHHOFF_SPICE_CACHE") {
+        Ok(folder) if !folder.is_empty() => Some(folder),
+        _ => None,
+    };
+    let folder = match &cache {
+        Some(folder) => folder.clone(),
+        None => format!("{}/decks", out),
+    };
+    let docker = docker::Docker {
+        image: engine::config::need_text(block, &["image"])?,
+        code: disk.place(&engine::config::need_text(block, &["code"])?),
+        inside: engine::config::need_text(block, &["inside"])?,
+        folder: folder.clone(),
+    };
+    Ok(match cache {
+        Some(_) => Ngspice::Kept(docker::Cached::new(docker, &folder, true)),
+        None => Ngspice::Plain(docker),
+    })
+}

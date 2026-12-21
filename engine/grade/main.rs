@@ -8,7 +8,7 @@
 use engine::grade::{config, grade, listing, Ask};
 use engine::ports::Refused;
 use engine::pyjson;
-use adapters::{root, specification, whole_path, Disk};
+use adapters::{root, solver, specification, whole_path, Disk};
 use json::Json;
 
 struct Said {
@@ -108,8 +108,9 @@ fn run(said: Said) -> Result<(), Refused> {
         None => disk.place(&config::need_text(config.adapter("twin")?, &["program"])?),
     };
     let mut builder = engine::builder::Family::read(&mut disk, &config)?;
+    let mut ngspice = solver(&disk, &config, &out)?;
     let ask = Ask { design, out, profile: said.profile, reference: said.reference, stations: said.stations, twin, workers: said.workers };
-    let result = grade(&mut disk, &spec, &mut builder, &config, &ask)?;
+    let result = grade(&mut disk, &spec, &mut builder, &mut ngspice, &config, &ask)?;
     let mut line = Vec::new();
     for key in ["name", "kind", "verdict", "score", "ranked", "failed", "failed_stations", "profile", "specification"] {
         line.push((String::from(key), match result.get(key) {

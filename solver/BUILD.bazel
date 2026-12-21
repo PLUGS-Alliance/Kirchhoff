@@ -1,0 +1,32 @@
+load("@rattle//bazel:rules.bzl", "rattle_library", "rattle_test")
+
+# The Solver port: decks in, ngspice's answers out, and the answer's reader. Pure: it reads and writes nothing.
+rattle_library(
+    name = "solver",
+    visibility = ["//visibility:public"],
+    deps = ["@rattle//library/std"],
+)
+
+rattle_test(
+    name = "test",
+    crate = ":solver",
+)
+
+# The adapters that reach the world: ngspice in KiCad's image through Docker, started by //run, and a cache of
+# answers by the deck's sha256. No proof covers them: //run calls the C library.
+rattle_library(
+    name = "docker",
+    srcs = glob(["docker/**"]),
+    cc_deps = [],
+    proofs = [],
+    proved = False,
+    root = "docker/lib.rs",
+    specs = [],
+    visibility = ["//visibility:public"],
+    deps = [
+        ":solver",
+        "//run",
+        "//sha256",
+        "@rattle//library/std",
+    ],
+)

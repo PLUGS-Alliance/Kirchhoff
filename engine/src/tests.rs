@@ -279,7 +279,7 @@ fn a_device_grade_runs_each_station_and_says_which_did_not_run() {
     world.twin.push((String::from("second"), None, String::from("a long complaint that ends: no findings")));
     let config = config(&mut world);
     let spec = toy();
-    let result = grade(&mut world, &spec, &mut Refusing, &config, &ask("designs/device.json")).unwrap();
+    let result = grade(&mut world, &spec, &mut Refusing, &mut Unsolved, &config, &ask("designs/device.json")).unwrap();
     assert!(text_at(&result, &["verdict"]) == "fail");
     assert!(text_at(&result, &["passed"]) == "1");
     assert!(text_at(&result, &["not_run"]) == "[\"second\"]");
@@ -304,7 +304,7 @@ fn the_stamp_names_every_input_by_its_sha256() {
     world.twin.push((String::from("second"), Some(String::from("{\"verdict\": \"pass\"}")), String::new()));
     let config = config(&mut world);
     let spec = toy();
-    let result = grade(&mut world, &spec, &mut Refusing, &config, &ask("designs/device.json")).unwrap();
+    let result = grade(&mut world, &spec, &mut Refusing, &mut Unsolved, &config, &ask("designs/device.json")).unwrap();
     assert!(text_at(&result, &["verdict"]) == "pass");
     let ledger = world.ledger.clone();
     assert!(ledger.len() >= 5);
@@ -331,7 +331,7 @@ fn a_changed_input_changes_the_stamp() {
         world.twin.push((String::from("first-quick"), None, String::new()));
         world.twin.push((String::from("second"), None, String::new()));
         let config = config(world);
-        let result = grade(world, &spec, &mut Refusing, &config, &ask("designs/device.json")).unwrap();
+        let result = grade(world, &spec, &mut Refusing, &mut Unsolved, &config, &ask("designs/device.json")).unwrap();
         ids.push(text_at(&result, &["stamp", "id"]));
     }
     assert!(ids[0] != ids[1]);
@@ -346,7 +346,7 @@ fn a_claim_of_proof_that_its_rule_denies_is_refused() {
     world.put("engine/engine.json", &ENGINE.replace("\"state\": \"not proved\"", "\"state\": \"checked\""));
     let config = config(&mut world);
     let spec = toy();
-    let why = refusal(grade(&mut world, &spec, &mut Refusing, &config, &ask("designs/device.json")));
+    let why = refusal(grade(&mut world, &spec, &mut Refusing, &mut Unsolved, &config, &ask("designs/device.json")));
     assert!(why.contains("proved = False"));
     assert!(world.find("out/grade.json").is_none());
 }
@@ -356,7 +356,7 @@ fn a_hand_in_that_cannot_be_built_scores_nothing() {
     let mut world = World::new();
     let config = config(&mut world);
     let spec = toy();
-    let result = grade(&mut world, &spec, &mut Refusing, &config, &ask("designs/hand-in.json")).unwrap();
+    let result = grade(&mut world, &spec, &mut Refusing, &mut Unsolved, &config, &ask("designs/hand-in.json")).unwrap();
     assert!(text_at(&result, &["built"]) == "false");
     assert!(text_at(&result, &["score"]) == "0.0");
     assert!(text_at(&result, &["why"]) == "it cannot be built");
@@ -372,7 +372,7 @@ fn a_profile_that_the_specification_lacks_is_refused() {
     let spec = toy();
     let mut asked = ask("designs/device.json");
     asked.profile = Some(String::from("nowhere"));
-    assert!(refusal(grade(&mut world, &spec, &mut Refusing, &config, &asked)).contains("nowhere"));
+    assert!(refusal(grade(&mut world, &spec, &mut Refusing, &mut Unsolved, &config, &asked)).contains("nowhere"));
 }
 
 fn sealed(keys: &[&str], values: &[&str], read: &[(&str, &str)], named: &[(&str, &str)]) -> Result<Sealed, Unsealed> {
@@ -418,6 +418,19 @@ fn the_stamps_seal_refuses_a_stamp_that_drops_an_input() {
     assert!(refusal(stamp::seal(whole, &ledger)).contains("leaves out a file"));
     fields.pop();
     assert!(refusal(stamp::seal(Json::Object(fields), &[])).contains("lacks a field"));
+}
+
+/// A solver that has no answer for any deck: no test here runs a circuit station.
+struct Unsolved;
+
+impl solver::Solver for Unsolved {
+    fn solve(&mut self, decks: &[(String, String)], _workers: usize) -> Vec<solver::Told> {
+        let mut out = Vec::new();
+        for (name, _) in decks {
+            out.push(solver::Told { name: name.clone(), answer: Err(String::from("no solver in a test")), said: String::new() });
+        }
+        out
+    }
 }
 
 /// Unused here, but the family's builder must stay a Builder.

@@ -13,7 +13,7 @@
 //! own because that server is a session over one board's log, and is proved safe, while this one starts programs
 //! through //run, which no proof covers.
 
-use adapters::{root, specification, whole_path, Disk};
+use adapters::{root, solver, specification, whole_path, Disk};
 use engine::config::{self, Config};
 use engine::grade::{config as read_config, grade, station_list, Ask};
 use engine::pinned::Pinned;
@@ -217,7 +217,8 @@ impl Server {
                     twin,
                     workers: 8,
                 };
-                let result = grade(&mut disk, &spec, &mut builder, &config, &ask).map_err(refused)?;
+                let mut ngspice = solver(&disk, &config, &out).map_err(refused)?;
+                let result = grade(&mut disk, &spec, &mut builder, &mut ngspice, &config, &ask).map_err(refused)?;
                 let mut kept = Vec::new();
                 for key in KEEP {
                     if let Some(value) = result.get(key) {
