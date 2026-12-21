@@ -256,7 +256,8 @@
     "drive_capacitor": ["330 uF", "?", "typical, about 3 uF for each watt after a rectifier at 120 V"],
     "drive_ohms": ["2 ohm", "?", "typical, the warm thermistor at the input, the wires and the capacitor's own resistance"],
     "drive_least": ["100 V", "?", "typical, the drive stops under this on its capacitor"],
-    "drive_again": ["130 V", "?", "typical, and starts again over this"]
+    "drive_again": ["130 V", "?", "typical, and starts again over this"],
+    "drive_start": ["90 %", "?", "design, the drive's capacitor holds this share of the mains' peak when a case begins, near where it runs, so that 30 cycles settle it"]
   },
   "lands": {
     "TO-263": {
