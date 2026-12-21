@@ -5,8 +5,11 @@
 //! - `tries`: refusals.py's steps, against any `Server`: the server's session in process, or the built server over its
 //!   pipe.
 //! - `score`: score.py's sets, made again, held to Python's sha256, judged and scored.
+//! - `label`: score.py's labelling geometry, `square` and `keeps`, in whole nanometres: each recorded label worked out
+//!   again.
 
 pub mod formula;
+pub mod label;
 pub mod number;
 pub mod score;
 pub mod tries;

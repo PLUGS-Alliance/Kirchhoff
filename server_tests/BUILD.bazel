@@ -44,6 +44,7 @@ rattle_library(
     deps = [
         ":server_tests",
         ":tries_data",
+        "//json",
         "@rattle//library/std",
     ],
 )

@@ -56,7 +56,7 @@ pub fn facts() -> Facts {
 
 impl Facts {
     /// `apart(a, b)`, in nanometres.
-    fn apart(&self, a: &str, b: &str) -> i64 {
+    pub fn apart(&self, a: &str, b: &str) -> i64 {
         let table = get(&self.all, "apart");
         match get(table, a).get(b) {
             Some(value) => of(value).micro,
@@ -64,7 +64,7 @@ impl Facts {
         }
     }
 
-    fn edge(&self, a: &str) -> i64 {
+    pub fn edge(&self, a: &str) -> i64 {
         of(get(get(&self.all, "edges"), a)).micro
     }
 

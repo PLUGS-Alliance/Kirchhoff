@@ -4,8 +4,10 @@
 //! Set `SERVER_TESTS_EACH=1` to print each score board's verdict too, for the comparison with Python.
 
 use tries_data as data;
+use json::Json;
+use server_tests::label;
 use server_tests::score::{self, Case, Tally, Wrong};
-use server_tests::tries::{self, Checks};
+use server_tests::tries::{self, list_of, parsed, text_of, Checks};
 
 fn checks() -> Checks {
     Checks::new(true, true)
@@ -137,4 +139,46 @@ fn score_table() {
     }
     println!("exit {}", if passes { 0 } else { 1 });
     assert!(passes);
+}
+
+fn flag(value: &Json) -> bool {
+    match value {
+        Json::Bool(b) => *b,
+        _ => panic!("not true or false"),
+    }
+}
+
+/// Each of the 2,000 random pairs score.py drew, labelled again here by its own geometry (`label::shape_label`): within
+/// 0.5 mm of its limit, as score.py drew every pair; good or bad as score.py labelled it; and its false alarm known, or
+/// not, as score.py marked it.
+#[test]
+fn labels_shapes() {
+    let f = score::facts();
+    let mut count = 0;
+    for text in data::shapes() {
+        for row in list_of(&parsed(text)) {
+            let items = list_of(row);
+            let (window, good, known) = label::shape_label(&f, row);
+            let name = format!("{} {} and {} {}", text_of(&items[0]), text_of(&list_of(&items[3])[0]), text_of(&items[1]), text_of(&list_of(&items[4])[0]));
+            assert!(window, "FAIL pair {}: {} is not within 0.5 mm of its limit", count, name);
+            assert!(good == flag(&items[5]), "FAIL pair {}: {} is labelled {}, and works out {}", count, name, flag(&items[5]), good);
+            assert!(known == flag(&items[7]), "FAIL pair {}: {} is marked known {}, and works out {}", count, name, flag(&items[7]), known);
+            count += 1;
+        }
+    }
+    assert!(count == 2000, "{} pairs, not 2000", count);
+    println!("ok   labels: each of score.py's {} random pairs, worked out again", count);
+}
+
+/// Each of the 600 nudged boards, labelled again here by score.py's `keeps` in Rattle (`label::keeps`).
+#[test]
+fn labels_nudged() {
+    let f = score::facts();
+    let cases = score::nudged(&tries::example());
+    for case in &cases {
+        let good = label::keeps(&f, &case.edits);
+        assert!(good == case.good, "FAIL nudged {}: labelled {}, and keeps says {}", case.name, case.good, good);
+    }
+    assert!(cases.len() == 600, "{} boards, not 600", cases.len());
+    println!("ok   labels: each of score.py's {} nudged boards, worked out again by keeps", cases.len());
 }
