@@ -7,13 +7,6 @@ use std::fs;
 use std::io::Write;
 use std::time::{SystemTime, UNIX_EPOCH};
 
-/// The files whose text names the graders, as `common.GRADER` lists them.
-pub const GRADER: [&str; 21] = [
-    "bench/*.py", "bench/kinds.json", "bench/functions.json", "bench/board.json", "bench/family.json", "stages/*.py",
-    "places/*.json", "worlds/*.json", "twin/src/*.rs", "control/src/*.rt", "control/specs/*.antt", "firmware/src/*.rs", "board/src/*.rt",
-    "circuit/src/*.rt", "draw/src/*", "draw/specs/*.antt", "place/src/*", "place/main/*", "lifecycle/src/*",
-    "lifecycle/judge/src/*", "lifecycle/judge/specs/*.antt",
-];
 pub const POOL_FOLDERS: [&str; 3] = ["bench/faults", "results/faults", "stages/pool"];
 pub const STAMP_KEYS: [&str; 6] = ["specification", "tests", "bench", "pool", "weights", "id"];
 
@@ -123,8 +116,10 @@ pub fn stamp(root: &str) -> Value {
     }
     sort_paths(&mut pool);
     let mut grader = Vec::new();
-    for pattern in GRADER {
-        let mut found = glob_one(root, pattern);
+    // The graders' files are listed once, in engine/engine.json, for the engine, the Python stages and these alike.
+    let engine = load(root, "engine/engine.json");
+    for pattern in engine.at("stamp").at("graders").list() {
+        let mut found = glob_one(root, pattern.text());
         grader.append(&mut found);
     }
     sort_paths(&mut grader);

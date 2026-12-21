@@ -163,7 +163,9 @@ To be equal to the bit, both languages do the same IEEE 754 operations in the sa
 - Python's `repr`, `:g`, `.Nf` and `round(x, n)` for floats, and `json.dumps`' escapes and separators, in `value.rs`;
 - SHA-256 (FIPS 180-4) in `sha.rs`, for the stamp and the predictions' hash.
 
-The stamp hashes the graders' files, `places/*.json` among them, as `common.GRADER` lists them. The Rattle list had
+The stamp hashes the graders' files, `places/*.json` among them. Since 21 December 2026 the list is written once, in
+`engine/engine.json` under `stamp.graders`, and the engine, `stages/common.py` and `place/src/common.rs` all read it
+there. Before that each kept its own copy, and they fell out of step twice. The Rattle list had first
 fallen behind the Python's when the gates merged (0818bd7: 11 patterns against 16, 87 files against 96, so a different
 stamp on every line); it was brought level on 20 December 2026, with `place/main/*` added to both. Stage 10 at seed 7
 was then equal byte for byte again, stamps included, and so was its refusal when the pinned file's hash differs.
