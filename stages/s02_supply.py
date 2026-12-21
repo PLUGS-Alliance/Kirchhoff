@@ -543,6 +543,7 @@ def run(ctx):
     for kept in bd.kept_answers(STAGE):
         g = grade(ctx, kept['answer'], lines, offers, pool, budget, late)
         g['usd'], g['seconds'] = kept.get('usd'), kept.get('seconds')
+        g['earlier_prompt'] = bd.asked_before(kept, prompt_of(ctx))
         grades[kept['model']] = g
         glog.score(kept['model'], round(g['score'], 4), 'gate x D x (1/2 + 1/2 K)', **{k: v for k, v in g.items() if k != 'score'})
     for who, plan in (('refuses everything', {'judgements': {o['id']: {'accept': False} for o in offers if o['judge']}, 'orders': []}),
@@ -567,7 +568,7 @@ def run(ctx):
     figures = [bd.figure_row(f'parts of one unit at 1,000 pieces, {b} build', v, 1e9, 'US$', 'at most', mark='E', source='simulated sellers') for (_, v, _), (b, _, _) in zip(measured[:3], BUILDS)]
     verdict = 'pass' if r['gate'] and r['complete'] == 1 else 'fail'
     return common.summary(ctx, STAGE, verdict, round(r['score'], 4), ['predict', 'world', 'grade', 'parcel'],
-                          grades={k: {kk: v[kk] for kk in ('score', 'gate', 'detection', 'complete', 'total_usd', 'misses', 'false_alarms', 'gate_why')} | ({'usd': v['usd']} if 'usd' in v else {})
+                          grades={k: {kk: v[kk] for kk in ('score', 'gate', 'detection', 'complete', 'total_usd', 'misses', 'false_alarms', 'gate_why')} | ({'usd': v['usd'], 'earlier_prompt': v['earlier_prompt']} if 'usd' in v else {})
                                   for k, v in grades.items()},
                           predictions=registered, measured=[{'what': w, 'value': round(v, 2), 'unit': u} for w, v, u in measured],
                           pool={'faulty': r['faulty'], 'sound': r['sound'], 'file': 'stages/pool/s02-offers.json'}, budget_usd=budget, date_days=DATE,

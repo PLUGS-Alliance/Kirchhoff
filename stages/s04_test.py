@@ -208,7 +208,7 @@ def craft_of(test):
         return 0.0
     s = test.get('settings') or {}
     clause = str(test.get('clause') or '')
-    named = bool(test.get('rig')) and RIGS[st['rig']]['rig'].split(',')[0].split(' ')[0].lower() in str(test['rig']).lower()
+    named = bool(test.get('rig')) and (str(test['rig']).strip().lower() == st['rig'] or RIGS[st['rig']]['rig'].split(',')[0].split(' ')[0].lower() in str(test['rig']).lower())
     cited = any(name in clause for name in STANDARDS) and bool(re.search(r'\d', clause))
     needs = st['needs']
     conditions = all((k == 'polarities' and set(v) <= set(s.get(k) or [])) or
@@ -344,6 +344,9 @@ The unit: a cord with an earth pin to an earthed aluminium box. Two relays switc
 
 Five known-good units drew {golden} mA across the barrier at 1,240 V AC.
 
+The Specification's limits, each with the document it comes from. The conditions of each test are yours to set:
+{limits}
+
 The facility's stations. Each reading comes back with its expanded uncertainty (k = 2), from a share of the reading and a floor:
 {stations}
 
@@ -363,7 +366,8 @@ def prompt_of(ctx):
     golden = ', '.join(f'{1240 * W * sum(c) * 1e-9 * 1e3:.2f}' for c in pool['golden_caps_nF'])
     stations = '\n'.join(f'- "{k}": reads {v["reads"]}, on the "{v["rig"]}" rig; U = {v["share"] * 100:g} % of the reading + {v["floor"]} {v["unit"]}' for k, v in STATIONS.items())
     rigs = '\n'.join(f'- "{k}": {v["rig"]}; limits {v["limits"] or "none"}' for k, v in RIGS.items())
-    return PROMPT.format(wait=nom['reconnect'][0], margin=nom['heat'][0], golden=golden, stations=stations, rigs=rigs)
+    limits = '\n'.join(f'- "{k}": {v["sense"]} {v["limit"]} {v["unit"]}; {v["clause"].split(":")[0]}' for k, v in STATIONS.items() if v['limit'] is not None)
+    return PROMPT.format(wait=nom['reconnect'][0], margin=nom['heat'][0], golden=golden, stations=stations, rigs=rigs, limits=limits)
 
 
 def run(ctx):
@@ -403,6 +407,28 @@ def run(ctx):
     flog.note('coverage', f'{held["inside"]} of {held["of"]} readings of sound units inside the twin\'s 90 % ranges. The sound units come from the same '
                           f'spreads as the predictions, with a few set near a limit on purpose, so this checks the sums and the rigs\' errors, not the twin.')
 
+    # Stage 1 registers predictions of the reference design for stage 4 to check: distortion, island and headroom are read here
+    first = bd.ROOT / 'results/stages/01-design/predictions.json'
+    plog = ctx.log(STAGE, 'stage1')
+    held1 = None
+    if first.exists():
+        import hashlib
+        sealed = first.with_suffix('.sha256')
+        if sealed.exists() and sealed.read_text().split()[0] != hashlib.sha256(first.read_bytes()).hexdigest():
+            plog.note('changed', 'stage 1\'s predictions.json differs from its sha256: it changed after it was registered')
+        pairs = {('wave', 'distortion of the current at full load'): 'distortion', ('trip', 'longest island'): 'island', ('heat', 'room under the hottest part'): 'heat'}
+        rows1 = []
+        for p in json.loads(first.read_text())['predictions']:
+            mine = next((v for (st, what), v in pairs.items() if p.get('station') == st and str(p.get('what', '')).startswith(what)), None)
+            for v in by_station.get(mine, []) if mine else []:
+                rows1.append((p['p5'], p['p95'], v))
+                plog.measure(f'stage 1\'s "{p["what"]}" beside a sound unit at the {mine} station', round(v, 4), p['unit'], limit=[round(p['p5'], 4), round(p['p95'], 4)],
+                             passed=p['p5'] <= v <= p['p95'], mark='E', source='stage 1\'s registered prediction; a reading of the simulated facility', check='stage 1\'s predictions')
+        held1 = common.coverage(rows1) if rows1 else None
+        plog.note('coverage', f'{held1["inside"]} of {held1["of"]} readings inside stage 1\'s 90 % ranges' if held1 else 'no prediction of stage 1 matched a station here')
+    else:
+        plog.note('stage 1', 'results/stages/01-design/predictions.json is not here. Once it is, this part reads its distortion, island and headroom beside the sound units.')
+
     grades = {}
     glog = ctx.log(STAGE, 'grade')
     for who, plan in (('reference', ref), ('lazy', lazy(pool)), ('gamer', gamer(pool))):
@@ -412,6 +438,7 @@ def run(ctx):
     for kept in bd.kept_answers(STAGE):
         g = grade(ctx, kept['answer'], pool, kept['model'], ceilings)
         g['usd'], g['seconds'] = kept.get('usd'), kept.get('seconds')
+        g['earlier_prompt'] = bd.asked_before(kept, prompt_of(ctx))
         grades[kept['model']] = g
         glog.score(kept['model'], round(g['score'], 4), 'catch x (0.7 + 0.3 craft)', **{k: v for k, v in g.items() if k != 'score'})
     passes = {'tests': [test_of('bond', {'amps': 25, 'seconds': 120}, limit=1e9)]}
@@ -434,10 +461,10 @@ def run(ctx):
                                      mark='E', source=f'stage 4, simulated facility; {st["clause"]}', station=station))
     r = grades['reference']
     verdict = 'pass' if r['right'] == r['faulty'] and r['false_alarms'] == 0 else 'fail'
-    return common.summary(ctx, STAGE, verdict, round(r['score'], 4), ['predict', 'facility', 'grade'],
-                          grades={k: {kk: v[kk] for kk in ('score', 'catch', 'craft', 'right', 'faulty', 'false_alarms', 'sound')} | ({'usd': v['usd']} if 'usd' in v else {})
+    return common.summary(ctx, STAGE, verdict, round(r['score'], 4), ['predict', 'facility', 'stage1', 'grade'],
+                          grades={k: {kk: v[kk] for kk in ('score', 'catch', 'craft', 'right', 'faulty', 'false_alarms', 'sound')} | ({'usd': v['usd'], 'earlier_prompt': v['earlier_prompt']} if 'usd' in v else {})
                                   for k, v in grades.items()},
-                          predictions=registered, coverage=held, straight_only_misses=missed,
+                          predictions=registered, coverage=held, stage1_coverage=held1, straight_only_misses=missed,
                           stations={k: {'rig': RIGS[v['rig']]['rig'], 'test': v['clause']} for k, v in STATIONS.items()},
                           pool={'faulty': r['faulty'], 'sound': r['sound'], 'file': 'stages/pool/s04-units.json'}, figures=figures,
                           says=f"PLUGS's plan: {r['right']} of {r['faulty']} faults caught at the station that reads them, {r['false_alarms']} of {r['sound']} sound units "

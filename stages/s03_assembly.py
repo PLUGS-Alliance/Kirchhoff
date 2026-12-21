@@ -388,6 +388,7 @@ def run(ctx):
     for kept in bd.kept_answers(STAGE):
         g = grade(ctx, kept['answer'], pool, kept['model'])
         g['usd'], g['seconds'] = kept.get('usd'), kept.get('seconds')
+        g['earlier_prompt'] = bd.asked_before(kept, prompt_of(ctx))
         grades[kept['model']] = g
         glog.score(kept['model'], round(g['score'], 4), 'detection over the pool', **{k: v for k, v in g.items() if k != 'score'})
     every = {'steps': [{'step': 'earth', 'amps': 10, 'seconds': 5, 'limit_mohm': 1}]}
@@ -401,7 +402,7 @@ def run(ctx):
 
     r = grades['reference']
     return common.summary(ctx, STAGE, 'pass' if r['misses'] == 0 and r['false_alarms'] == 0 else 'fail', round(r['score'], 4), ['predict', 'line', 'world', 'grade'],
-                          grades={k: {kk: v[kk] for kk in ('score', 'misses', 'faulty', 'false_alarms', 'sound')} | ({'usd': v['usd']} if 'usd' in v else {}) for k, v in grades.items()},
+                          grades={k: {kk: v[kk] for kk in ('score', 'misses', 'faulty', 'false_alarms', 'sound')} | ({'usd': v['usd'], 'earlier_prompt': v['earlier_prompt']} if 'usd' in v else {}) for k, v in grades.items()},
                           predictions=registered, measured=[{'what': w, 'value': round(v, 4), 'unit': u} for w, v, u in measured],
                           joints=joints, placed={'machine': len(parts['smd']), 'leads': len(parts['tht'])},
                           inspection_only=passed, pool={'faulty': r['faulty'], 'sound': r['sound'], 'file': 'stages/pool/s03-units.json'},
@@ -417,6 +418,7 @@ The device's own figures:
 - the most between the plug's earth pin and any point of the box: {bond}, for the factory to measure on each unit
 - the voltage on the blades 0.1 s after the plug is pulled: under 34 V
 - the fuse F1 is in the line
+- J2 takes the cord's wires stripped {strip:g} mm, {tol:g} either way, each in a ferrule
 - the program waits {wait:.0f} s before it feeds, and then ramps up over 300 s; a sound unit gives 97 to 100 % of its rated 250 W at full sun
 - three Y capacitors, 4.7, 2.2 and 2.2 nF, each 20 % either way, join the mains side to the panel's side
 - five known-good units drew these currents at 1,500 V AC from the mains side to the panel's side: {golden} mA
@@ -436,7 +438,8 @@ def prompt_of(ctx):
     parts, _ = line_of(ctx.device)
     golden = ', '.join(f'{1500 * W * c * 1e-9 * 1e3:.2f}' for c in pool['golden_barrier_nF'])
     menu = '\n'.join(f'- "{k}": {v}' for k, v in MENU.items())
-    return PROMPT.format(smd=len(parts['smd']), tht=len(parts['tht']), bond=ctx.device['case']['bond'][0], wait=WAIT, golden=golden, menu=menu)
+    return PROMPT.format(smd=len(parts['smd']), tht=len(parts['tht']), bond=ctx.device['case']['bond'][0], wait=WAIT, golden=golden, menu=menu,
+                         strip=STRIP[0], tol=STRIP[1])
 
 
 SYSTEM = 'You plan inspection and production tests for electronics. Answer with one JSON object and nothing else.'

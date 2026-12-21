@@ -124,6 +124,16 @@ def keep(stage, kept):
     return path
 
 
+def prompt_sha(prompt):
+    import hashlib
+    return hashlib.sha256(prompt.rstrip('\n').encode()).hexdigest()
+
+
+def asked_before(kept, prompt):
+    """Whether a kept answer was asked with another prompt than the stage's prompt now. The grade still stands; it says so."""
+    return kept.get('prompt_sha256') not in (None, prompt_sha(prompt))
+
+
 def kept_answers(stage):
     folder = answers_folder(stage)
     return [json.loads(p.read_text()) for p in sorted(folder.glob('*.json'))] if folder.exists() else []
@@ -144,6 +154,7 @@ def main(stage, prompt_of, system):
         print(prompt)
         return
     kept = ask(args.ask, system, prompt)
+    kept['prompt_sha256'] = prompt_sha(prompt)
     path = keep(stage, kept)
     print(f"{args.ask}: US${kept['usd'] or 0:.3f}, {kept['seconds']} s, kept in {path.relative_to(ROOT)}")
 

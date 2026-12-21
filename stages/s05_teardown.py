@@ -224,7 +224,7 @@ def craft_of(plan, mats):
     text = json.dumps(plan).lower()
     annex = ('annex vii' in text or '2012/19' in text) and any(c in text for c in ('c1', 'capacitor'))
     tools = {str(t) for t in plan.get('tools') or []}
-    common_tools = bool(tools) and all(any(w in t.lower() for w in ('key', 'screwdriver', 'iron', 'cutter', 'meter', 'driver', 'wick', 'tester', 'pliers')) for t in tools)
+    common_tools = bool(tools) and all(any(w in t.lower() for w in ('key', 'screwdriver', 'iron', 'cutter', 'meter', 'driver', 'wick', 'tester', 'pliers', 'resistor', 'pump', 'braid', 'hand', 'timer', 'spudger')) for t in tools)
     try:
         mass = float(plan.get('mass_g'))
         within = abs(mass - mats['mass']) <= 0.05 * mats['mass'] or abs(mass - mats['mass'] - CORD['grams']) <= 0.05 * (mats['mass'] + CORD['grams'])
@@ -385,6 +385,7 @@ def run(ctx):
     for kept in bd.kept_answers(STAGE):
         g = grade(ctx, kept['answer'], pool, mats)
         g['usd'], g['seconds'] = kept.get('usd'), kept.get('seconds')
+        g['earlier_prompt'] = bd.asked_before(kept, prompt_of(ctx))
         grades[kept['model']] = g
         glog.score(kept['model'], round(g['score'], 4), 'catch x (0.7 + 0.3 craft)', **{k: v for k, v in g.items() if k != 'score'})
     accepts = dict(ref, designs={c['id']: {'accept': True} for c in pool['designs']})
@@ -412,7 +413,7 @@ def run(ctx):
     r = grades['reference']
     verdict = 'pass' if all(f['holds'] for f in figures) and r['right'] == r['faulty'] and r['false_alarms'] == 0 else 'fail'
     return common.summary(ctx, STAGE, verdict, round(r['score'], 4), ['predict', 'teardown', 'world', 'grade'],
-                          grades={k: {kk: v[kk] for kk in ('score', 'catch', 'craft', 'right', 'faulty', 'false_alarms', 'sound')} | ({'usd': v['usd']} if 'usd' in v else {})
+                          grades={k: {kk: v[kk] for kk in ('score', 'catch', 'craft', 'right', 'faulty', 'false_alarms', 'sound')} | ({'usd': v['usd'], 'earlier_prompt': v['earlier_prompt']} if 'usd' in v else {})
                                   for k, v in grades.items()},
                           predictions=registered, coverage=common.coverage(rows), steps=plan['steps'], tools=plan['tools'], recovery=curve,
                           streams={k: round(v, 1) for k, v in streams.items()}, critical={k: {m: round(g, 3) for m, g in v.items()} for k, v in crit.items()},
