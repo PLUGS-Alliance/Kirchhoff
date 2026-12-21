@@ -1,0 +1,9 @@
+loads      pass     250.55 W sent and 19.96 W lost at full load; 93.22% on the weighted mean
+surge      pass     the hardest hit is Q5, voltage in a surge of 6 kV: 415 of 600 V
+closing    pass     13.5 A when the contacts close at the peak, 0.2 A at the zero crossing
+weld       pass     the link stays at 11 V with sound contacts and reaches 168 V or more with a welded one
+sensing    pass     with the relays open the chip reads 100% of the mains
+unplugged  pass     the blades have 24 V or less from 0.1 s on
+small      pass     199 rules for the control board, and 0 broken
+broken     pass     24 of 24 shorts melt the fuse, the slowest after 8.9 ms; with one resistor of the bleeder open the blades have 8 V after 0.1 s
+noise      pass     7 dB under the limit for homes at its worst

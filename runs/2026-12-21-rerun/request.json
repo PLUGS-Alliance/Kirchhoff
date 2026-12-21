@@ -36,7 +36,7 @@
   "weights": "runview/weights/2026-12-21.json",
   "weights_for": "solar-kit",
   "made": "2026-12-21",
-  "note": "The twin's stations, the circuit stations, the firmware and the island traces are made by this run (see made.json). The stages, the scorecard, the materials, the teardown and the design's score are read from the repository, not run again: stage 1 reads the twin's results that the repository keeps, so running it here would mix two runs. The traces take runview.json's window, -60 to 180 ms. Nothing is measured on a real unit.",
+  "note": "The twin's stations, the circuit stations, the firmware and the island traces are made by this run (see made.json). The stages, the scorecard, the materials, the teardown and the design's score are read from the repository, not run again: stage 1 reads the twin's results that the repository keeps, so running it here would mix two runs. BC Hydro's traces take runview.json's window, -60 to 180 ms; Hydro-Québec's worst island lives about 1.6 s, so its traces take -60 to 1,700 ms, as in the first run. Nothing is measured on a real unit.",
   "files": {
     "device": "devices/micro-inverter.json",
     "stations": "bench/stations.json",
@@ -102,7 +102,11 @@
       ],
       "profile": "hydro-quebec",
       "side": "code",
-      "made_by": "runview_cli run: the twin's trip-island-trace station on this profile's worst island, as made.json names"
+      "made_by": "runview_cli run: the twin's trip-island-trace station on this profile's worst island, as made.json names",
+      "window": [
+        -60,
+        1700
+      ]
     },
     {
       "name": "the Hydro-Québec gate's worst island, on the chip running the firmware's bytes",
@@ -114,7 +118,11 @@
       ],
       "profile": "hydro-quebec",
       "side": "chip",
-      "made_by": "runview_cli run: the twin's trip-island-trace station on this profile's worst island, as made.json names"
+      "made_by": "runview_cli run: the twin's trip-island-trace station on this profile's worst island, as made.json names",
+      "window": [
+        -60,
+        1700
+      ]
     }
   ]
 }

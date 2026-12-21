@@ -1,0 +1,29 @@
+{
+  "runs": [
+    {"run": "parts", "moments": 0, "name": "the stations' figures are the parts' figures", "holds": true, "says": "13 of them agree"},
+    {"run": "steady", "moments": 4832482, "name": "Kirchhoff's current law", "holds": true, "says": "the currents at 79 nodes close within 0.043 % at 4832478 moments, worst at 0, and 4 more within a picosecond of the one before were not judged"},
+    {"run": "steady", "moments": 4832482, "name": "each part's own law", "holds": true, "says": "122 branches keep theirs within 2.352 %, worst C9 between c9_c and pv"},
+    {"run": "steady", "moments": 4832482, "name": "the voltages that the schematic check took as given", "holds": true, "says": "32 of them hold"},
+    {"run": "steady", "moments": 4832482, "name": "what the parts stand", "holds": true, "says": "31 limits hold, the nearest is T2 at 334.5 of 390 mT"},
+    {"run": "steady", "moments": 4832482, "name": "the stage's share, as the trip station took it", "holds": true, "says": "94 % by ngspice, and 93 % in the device file"},
+    {"run": "steady", "moments": 4832482, "name": "the power sent", "holds": true, "says": "239.9 W into the mains at 250 W rated, and 19.7 W lost in the parts"},
+    {"run": "steady", "moments": 4832482, "name": "the current's distortion", "holds": true, "says": "4.76 % by ngspice over one cycle, and the rule allows 5 %"},
+    {"run": "clamp", "moments": 2835038, "name": "Kirchhoff's current law", "holds": true, "says": "the currents at 79 nodes close within 0.052 % at 2835027 moments, worst at 0, and 11 more within a picosecond of the one before were not judged"},
+    {"run": "clamp", "moments": 2835038, "name": "each part's own law", "holds": true, "says": "122 branches keep theirs within 0.764 %, worst T2 between t2_1 and t2_2"},
+    {"run": "clamp", "moments": 2835038, "name": "the voltages that the schematic check took as given", "holds": true, "says": "32 of them hold"},
+    {"run": "clamp", "moments": 2835038, "name": "what the parts stand", "holds": true, "says": "31 limits hold, the nearest is Q1 at 166.4 of 200 V"},
+    {"run": "hard", "moments": 575031, "name": "Kirchhoff's current law", "holds": true, "says": "the currents at 79 nodes close within 0.008 % at 575031 moments, worst at 0"},
+    {"run": "hard", "moments": 575031, "name": "each part's own law", "holds": true, "says": "122 branches keep theirs within 2.169 %, worst C10 between c10_c and pv"},
+    {"run": "hard", "moments": 575031, "name": "the voltages that the schematic check took as given", "holds": true, "says": "32 of them hold"},
+    {"run": "hard", "moments": 575031, "name": "what the parts stand", "holds": true, "says": "27 limits hold, the nearest is T2 at 326.2 of 390 mT"},
+    {"run": "quick", "moments": 371975, "name": "Kirchhoff's current law", "holds": true, "says": "the currents at 79 nodes close within 0.013 % at 371975 moments, worst at 0"},
+    {"run": "quick", "moments": 371975, "name": "each part's own law", "holds": true, "says": "122 branches keep theirs within 0.535 %, worst T1 between t1_1 and t1_2"},
+    {"run": "quick", "moments": 371975, "name": "the voltages that the schematic check took as given", "holds": true, "says": "32 of them hold"},
+    {"run": "quick", "moments": 371975, "name": "what the parts stand", "holds": true, "says": "27 limits hold, the nearest is Q2 at 148 of 200 V"},
+    {"run": "island", "moments": 150992, "name": "Kirchhoff's current law", "holds": true, "says": "the currents at 40 nodes close within 0.026 % at 150992 moments, worst at hret"},
+    {"run": "island", "moments": 150992, "name": "each part's own law", "holds": true, "says": "58 branches keep theirs within 0.733 %, worst mains between mains_r and mains_l"},
+    {"run": "island", "moments": 150992, "name": "the voltages that the schematic check took as given", "holds": true, "says": "23 of them hold"},
+    {"run": "island", "moments": 150992, "name": "the longest island by ngspice", "holds": true, "says": "power goes out for 44.5 ms after the switch opens, and the rule allows 160 ms"},
+    {"run": "island", "moments": 150992, "name": "the trip station's own rig against ngspice", "holds": true, "says": "44.3 ms by the rig and 44.5 ms by ngspice, and the voltage is 0.11 % apart"}
+  ]
+}
