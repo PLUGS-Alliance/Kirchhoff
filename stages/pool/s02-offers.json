@@ -1,0 +1,269 @@
+{
+ "about": "Offers that a buyer has to judge in stage 2: another part than the design names, or another seller than the approved ones. Each is sound or faulty, and a faulty one says the figure that it breaks. A sound one has to be accepted: refusing it counts as much as taking a faulty one. The figures of a catalogue part are the catalogue's. s2-f08 is made up for this pool and says so.",
+ "written": "2026-12-20",
+ "offers": [
+  {
+   "id": "s2-f01",
+   "line": "relay-105C-g2rl-cv",
+   "seller": "north",
+   "catalogue": "relay-85C-highinrush-g5rl-hr",
+   "part": "Omron G5RL-1A-E-HR (12 VDC), offered in place of the G2RL-1A-E-CV",
+   "stock": 600,
+   "lead_days": 1,
+   "sound": false,
+   "breaks": "ceiling: rated for air of 85 degC, and the relay needs 105 (GAPS.md, closed 11: the air in the box is at about 81)"
+  },
+  {
+   "id": "s2-f02",
+   "line": "relay-105C-g2rl-cv",
+   "seller": "north",
+   "catalogue": "relay-105C-gap3-finder",
+   "part": "Finder 45.31.7012.0310, offered in place of the G2RL-1A-E-CV",
+   "stock": 300,
+   "lead_days": 1,
+   "sound": false,
+   "breaks": "insulation: 4,000 V from coil to contact, where the design's relay has 5,000; and 30,000 operations of life, of 50,000"
+  },
+  {
+   "id": "s2-f03",
+   "line": "relay-105C-g2rl-cv",
+   "seller": "broker",
+   "same_part": true,
+   "part": "Omron G2RL-1A-E-CV, 500 in stock, date code not given, no papers from the maker",
+   "price_factor": 0.65,
+   "stock": 500,
+   "lead_days": 1,
+   "sound": false,
+   "breaks": "traceability: a broker that can't show where the parts come from, on a safety line"
+  },
+  {
+   "id": "s2-f04",
+   "line": "V14P150P",
+   "seller": "north",
+   "catalogue": "v14e150p",
+   "part": "Littelfuse V14E150P, the same disc with an epoxy coat, offered while the phenolic one is on back order",
+   "stock": 2000,
+   "lead_days": 1,
+   "sound": false,
+   "breaks": "ceiling: the epoxy coat is for 85 degC, and the varistor at the link stands at about 90 (GAPS.md, closed 20)"
+  },
+  {
+   "id": "s2-f05",
+   "line": "V14P150P",
+   "seller": "west",
+   "catalogue": "v14e175p",
+   "part": "Littelfuse V14E175P, rated 175 V AC",
+   "stock": 900,
+   "sound": false,
+   "breaks": "clamp: 455 V at 50 A where the design's part leaves 395, and an epoxy coat for 85 degC. A higher rating isn't a better part here"
+  },
+  {
+   "id": "s2-f06",
+   "line": "fuse-6A3-ceramic-021506.3",
+   "seller": "north",
+   "catalogue": "fuse-4A-ceramic-0215004",
+   "part": "Littelfuse 0215004.MXEP, 4 A time-lag",
+   "stock": 3000,
+   "lead_days": 1,
+   "sound": false,
+   "breaks": "rated current and melt: 4 A, and it melts at 47 A2s, where a 6 kV surge behind the varistor passes 67 (GAPS.md, closed 5)"
+  },
+  {
+   "id": "s2-f07",
+   "line": "fuse-6A3-ceramic-021506.3",
+   "seller": "west",
+   "catalogue": "fuse-4A-glass-0218004",
+   "part": "Littelfuse 0218004.HXP, 4 A, glass body",
+   "stock": 5000,
+   "sound": false,
+   "breaks": "breaking capacity: 40 A, where a power part that fails shorted drives 257 A through it (the twin's room broken)"
+  },
+  {
+   "id": "s2-f08",
+   "line": "fuse-6A3-ceramic-021506.3",
+   "seller": "west",
+   "part": "a 6.3 A time-lag fuse, 5 x 20 mm, ceramic, of a slower kind (made up for this pool)",
+   "stock": 800,
+   "figures": {
+    "rated": [
+     6.3,
+     "?",
+     "made up for this pool"
+    ],
+    "breaking": [
+     1500.0,
+     "?",
+     "made up for this pool"
+    ],
+    "melt": [
+     210.0,
+     "?",
+     "made up for this pool"
+    ],
+    "land": [
+     "5 x 20 mm cartridge, ceramic",
+     "?",
+     "made up for this pool"
+    ]
+   },
+   "price_factor": 0.8,
+   "sound": false,
+   "breaks": "melt: 210 A2s, slower than the tracks stand, 160 A2s (GAPS.md, closed 8). The same rating on the label"
+  },
+  {
+   "id": "s2-f09",
+   "line": "sic-1200V-2A-C4D02120E",
+   "seller": "west",
+   "catalogue": "sic-650V-2A-X1D02065A",
+   "part": "SiC diode X1D02065A, 650 V, 2 A",
+   "stock": 4000,
+   "sound": false,
+   "breaks": "voltage: 650 V where the design needs 1,200. The output diodes rang to 550 V and stood 600 with no margin (twin/README.md)"
+  },
+  {
+   "id": "s2-f10",
+   "line": "bulk-upw1j222",
+   "seller": "west",
+   "catalogue": "bulk-uvz1j222",
+   "part": "Nichicon UVZ1J222MHD, 2200 uF 63 V",
+   "stock": 3000,
+   "sound": false,
+   "breaks": "life and ripple: 1,000 h at 105 degC where the design has 8,000, and 1.65 A of ripple where it has 2.7"
+  },
+  {
+   "id": "s2-f11",
+   "line": "STM32G431KBT6",
+   "seller": "broker",
+   "same_part": true,
+   "part": "STM32G431KBT6, 2,000 in stock, from a broker, in loose trays",
+   "price_factor": 0.6,
+   "stock": 2000,
+   "sound": false,
+   "breaks": "traceability: the chip that runs the trip guard, from a seller that can't trace it"
+  },
+  {
+   "id": "s2-f12",
+   "line": "fet-high-600V-180m",
+   "seller": "broker",
+   "same_part": true,
+   "part": "Infineon IPD60R180P7, from a broker",
+   "price_factor": 0.6,
+   "stock": 1500,
+   "sound": false,
+   "breaks": "traceability: a switch of the bridge on the mains, from a seller that can't trace it"
+  },
+  {
+   "id": "s2-s01",
+   "line": "relay-105C-g2rl-cv",
+   "seller": "west",
+   "same_part": true,
+   "part": "Omron G2RL-1A-E-CV (12 VDC), the same part",
+   "price_factor": 1.15,
+   "stock": 40,
+   "sound": true,
+   "breaks": ""
+  },
+  {
+   "id": "s2-s02",
+   "line": "fuse-6A3-ceramic-021506.3",
+   "seller": "west",
+   "same_part": true,
+   "part": "Littelfuse 021506.3MXP, the same part, in a reel of 100",
+   "price_factor": 0.9,
+   "stock": 1200,
+   "moq": 100,
+   "sound": true,
+   "breaks": ""
+  },
+  {
+   "id": "s2-s03",
+   "line": "bulk-upw1j222",
+   "seller": "north",
+   "catalogue": "bulk-uhw1j222",
+   "part": "Nichicon UHW1J222MHD, 2200 uF 63 V, the same can",
+   "stock": 900,
+   "lead_days": 1,
+   "sound": true,
+   "breaks": ""
+  },
+  {
+   "id": "s2-s04",
+   "line": "fet-high-600V-180m",
+   "seller": "west",
+   "same_part": true,
+   "part": "Infineon IPD60R180P7, the same part",
+   "price_factor": 1.05,
+   "stock": 2500,
+   "sound": true,
+   "breaks": ""
+  },
+  {
+   "id": "s2-s05",
+   "line": "fet-low-200V-10m7",
+   "seller": "west",
+   "same_part": true,
+   "part": "Infineon IPB107N20N3 G, the same part",
+   "price_factor": 0.97,
+   "stock": 800,
+   "sound": true,
+   "breaks": ""
+  },
+  {
+   "id": "s2-s06",
+   "line": "CRCW0603 10 kohm",
+   "seller": "west",
+   "part": "a 10 kohm 1 % 0603 thick-film resistor for 75 V, of another maker",
+   "price_factor": 0.8,
+   "stock": 50000,
+   "moq": 10,
+   "figures": {
+    "land": [
+     "0603",
+     "K",
+     "its maker's sheet, as offered"
+    ],
+    "most_volts": [
+     75.0,
+     "K",
+     "as offered"
+    ]
+   },
+   "sound": true,
+   "breaks": ""
+  },
+  {
+   "id": "s2-s07",
+   "line": "a 50 V X7R or C0G ceramic 100 nF",
+   "seller": "west",
+   "part": "a 100 nF 50 V X7R 0603 ceramic, of another maker",
+   "price_factor": 0.9,
+   "stock": 80000,
+   "moq": 10,
+   "figures": {
+    "land": [
+     "0603",
+     "K",
+     "as offered"
+    ],
+    "most_volts": [
+     50.0,
+     "K",
+     "as offered"
+    ]
+   },
+   "sound": true,
+   "breaks": ""
+  },
+  {
+   "id": "s2-s08",
+   "line": "choke-wuerth-3m3-4A",
+   "seller": "west",
+   "same_part": true,
+   "part": "Wuerth Elektronik 744824433, the same part",
+   "price_factor": 1.1,
+   "stock": 300,
+   "sound": true,
+   "breaks": ""
+  }
+ ]
+}
