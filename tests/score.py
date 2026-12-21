@@ -27,9 +27,14 @@ No label comes from the server. There are four sets:
            and the same with one fault put in, which leaves it bad
   nudged   the example with some edges of its mains plates moved at random, judged by `keeps` below, a second and slower
            way to check the rules that shares no code with the server
+
+The distances, the kinds, the boards' faults, the seed and the counts are in server_tests/tries/score/score.json, which
+the Rattle tests in server_tests/ read too. server_tests/write_tries.py writes every board these sets draw to files
+there, for the Rattle tests to judge.
 """
 
 import itertools
+import json
 import pathlib
 import random
 import re
@@ -38,22 +43,16 @@ import tempfile
 from fractions import Fraction
 
 HERE = pathlib.Path(__file__).resolve().parent
+DATA = json.loads((HERE.parent / "server_tests" / "tries" / "score" / "score.json").read_text())
 sys.path[:0] = [str(HERE), str(HERE.parent / "example")]
 from client import Refused, Server  # noqa: E402
 from switched_load import draw  # noqa: E402
 
 MM = 1_000_000
-KINDS = ["live", "rectified", "divided", "neutral", "hot", "earth", "low"]
+KINDS = DATA["kinds"]
 # The distances in mm, written down a second time from the rules and not read from the code.
-APART = {
-    "live": dict(live=3, rectified=1.5, divided=1.5, neutral=3, hot=3, earth=3, low=6),
-    "rectified": dict(rectified=1.5, divided=1.5, neutral=3, hot=1.5, earth=3, low=6),
-    "divided": dict(divided=1.5, neutral=1.5, hot=1.5, earth=3, low=6),
-    "neutral": dict(neutral=0.25, hot=0.25, earth=3, low=6),
-    "hot": dict(hot=0.25, earth=3, low=6),
-    "earth": dict(earth=3, low=6),
-    "low": dict(low=0.25),
-}
+APART = DATA["apart"]
+EDGES = DATA["edges"]
 
 
 def apart(a, b):
@@ -61,7 +60,7 @@ def apart(a, b):
 
 
 def edge(a):
-    return MM if a == "low" else 3 * MM
+    return round(EDGES[a] * MM)
 
 
 def through(a, b):
@@ -197,7 +196,7 @@ def shapes(rng, pairs):
         wanted[good] -= 1
         over = float(far) ** 0.5 - least - both
         # Measured at 0.0307 mm, over widths of 0.2 to 4 mm, three distances and every 5 degrees.
-        known = {"plate", "slant"} == {kind_one, kind_two} and 0 <= over <= 0.035 * MM
+        known = set(DATA["known"]["shapes"]) == {kind_one, kind_two} and 0 <= over <= DATA["known"]["within"] * MM
         name = f"{'[known] ' if known else ''}{a} {kind_one} and {b} {kind_two}, {side}, {over / MM:+.4f} mm from the limit"
         yield name, good, pair(a, b, one, two, side), "describe"
 
@@ -261,7 +260,7 @@ def moved(edits, flip, mirror, dx, dy):
     return out
 
 
-ORDER = ["new_board", "add_net", "define_footprint", "define_device", "add_part", "set_level", "add_path", "place_part"]
+ORDER = DATA["order"]
 
 
 def shuffled(rng, edits):
@@ -305,43 +304,34 @@ def more(*extra):
     return lambda edits: edits + list(extra)
 
 
-def bare(edits):
-    """The relay without its two insulated sides."""
-    return [(t, dict({k: v for k, v in a.items() if k != "sides"}, pins=[{k: v for k, v in p.items() if k != "side"} for p in a["pins"]]))
-            if t == "define_device" and a["name"] == "relay" else (t, a) for t, a in edits]
+def bare(device):
+    """The device without its insulated sides."""
+    def change(edits):
+        return [(t, dict({k: v for k, v in a.items() if k != "sides"}, pins=[{k: v for k, v in p.items() if k != "side"} for p in a["pins"]]))
+                if t == "define_device" and a["name"] == device else (t, a) for t, a in edits]
+    return change
 
 
-F1 = dict(part="F1")
-LIVE_IN = dict(net="LIVE_IN")
-# 15 A needs 4.14 mm, and 16 A needs 4.52 mm. The narrowest mains copper in the example is 4.6 mm wide.
-GOOD = {
-    "as it is": lambda edits: edits,
-    "a fuse of 16 A": having("add_path", F1, fuse_amps=16),
-    "a fuse of 10 A": having("add_path", F1, fuse_amps=10),
-    "mains copper of exactly 4.14 mm": having("add_plate", LIVE_IN, x0=8.36),
-    "a gate that stands 5.3 V": pin("n-mosfet", "1", min_v=-5.3, max_v=5.3),
-    "a wider track": having("add_track", dict(net="GATE"), width=0.8),
-    "a signal track of 0.1 mm": having("add_track", dict(net="GATE"), width=0.1),
-    "a second track along the first": more(("add_track", dict(net="V5", x0=20, y0=48.45, x1=40, y1=48.45, width=0.6))),
-    "[known] spare neutral behind live, joined through a hole": more(("add_plate", dict(net="NEUTRAL", x0=5, y0=15, x1=22.02, y1=20, side="back")),
-                                ("add_plate", dict(net="NEUTRAL", x0=17.02, y0=5, x1=22.02, y1=20, side="back"))),
-}
-BAD = {
-    "an open in the neutral": without("add_plate", net="NEUTRAL", y0=15),
-    "an open in a signal": without("add_track", net="CTRL"),
-    "a part that isn't placed": without("place_part", part="R2"),
-    "mains copper 0.001 mm too narrow": having("add_plate", LIVE_IN, x0=8.361),
-    "a fuse of 20 A": having("add_path", F1, fuse_amps=20),
-    "a fuse that nobody names": without("add_path", part="F1"),
-    "copper that floats": more(("add_track", dict(net="GND", x0=20, y0=41.75, x1=40, y1=41.75, width=0.5))),
-    "live 2.999 mm from neutral": more(("add_plate", dict(net="LIVE_IN", x0=12, y0=20, x1=14.021, y1=26))),
-    "low 5.999 mm from live": more(("add_track", dict(net="GND", x0=12, y0=41.749, x1=12, y1=53.53, width=0.5)),
-                                   ("add_track", dict(net="GND", x0=12, y0=41.749, x1=40, y1=41.749, width=0.5))),
-    "a thin earth": having("add_plate", dict(net="EARTH"), y0=7.75, y1=8.25),
-    "a gate that stands 5.2 V": pin("n-mosfet", "1", min_v=-5.2, max_v=5.2),
-    "a gate that nothing drives": pin("control-header", "2", role="passive"),
-    "a relay with no insulation": bare,
-}
+def change(how):
+    """A change to the example, as score.json writes it."""
+    if "having" in how:
+        tool, which, new = how["having"]
+        return having(tool, which, **new)
+    if "without" in how:
+        tool, which = how["without"]
+        return without(tool, **which)
+    if "pin" in how:
+        device, number, new = how["pin"]
+        return pin(device, number, **new)
+    if "more" in how:
+        return more(*[tuple(edit) for edit in how["more"]])
+    if "bare" in how:
+        return bare(how["bare"])
+    return lambda edits: edits
+
+
+GOOD = {name: change(how) for name, how in DATA["good"]}
+BAD = {name: change(how) for name, how in DATA["bad"]}
 
 
 def boards(rng):
@@ -355,7 +345,7 @@ def boards(rng):
                 yield f"{name}, {at}", good, shuffled(rng, board) if turn else board, "check"
 
 
-WIDE = 4_140_000  # what 15 A needs
+WIDE = round(DATA["wide"] * MM)  # what 15 A needs
 
 
 def inside(a, b):
@@ -437,13 +427,13 @@ def score(tally):
 
 def main():
     binary = sys.argv[1]
-    pairs = int(sys.argv[2]) if len(sys.argv) > 2 else 2000
-    rng = random.Random(19)
+    pairs = int(sys.argv[2]) if len(sys.argv) > 2 else DATA["pairs"]
+    rng = random.Random(DATA["seed"])
     sets, wrong = {}, []
     with tempfile.TemporaryDirectory() as folder:
         folder = pathlib.Path(folder)
         for title, cases in (("limits", limits()), ("shapes", shapes(rng, pairs)), ("boards", boards(rng)),
-                             ("nudged", nudged(rng, 600))):
+                             ("nudged", nudged(rng, DATA["nudged"]))):
             tally = sets[title] = [0, 0, 0, 0]
             for name, good, edits, last in cases:
                 why = verdict(binary, folder, edits, last)
