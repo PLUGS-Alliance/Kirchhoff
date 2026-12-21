@@ -1,0 +1,102 @@
+{
+ "type": "cord-grip",
+ "about": "A part of the product that is not on the board: the grip that holds the mains cord where it comes through the right wall.",
+ "maker": "Lapp",
+ "orders": {
+  "*": {
+   "maker": "Lapp",
+   "number": "53111020 (SKINTOP ST-M 20x1.5, with lock nut)",
+   "mark": "E",
+   "source": "research, Buerklin and RS listings (search snippets)",
+   "read": "2026-12-20",
+   "description": "SKINTOP ST-M 20 x 1.5, polyamide, silver-grey RAL 7001, with lock nut. Clamping 7-13 mm (one source says 6-13).",
+   "note": "Check that a cord OD of about 10-11 mm sits in the middle of the range. UL 514B strain-relief listing for the cord application is not confirmed: ask Lapp. Plastic gland, so earth is by ring terminal, not through the gland."
+  }
+ },
+ "sources": {
+  "research": "https://www.buerklin.com/en/p/lapp/cable-glands/53111020/12H6808/"
+ },
+ "body": {
+  "frame": "x points into the box from the inside face of the wall, along the hole; y along the wall; z up. The origin is on the hole's axis at the inside face.",
+  "shape": [
+   {
+    "form": "cylinder",
+    "axis": "x",
+    "centre": [
+     "-15 mm",
+     "0 mm",
+     "0 mm"
+    ],
+    "diameter": "27 mm",
+    "length": "24 mm",
+    "colour": "#8d9196"
+   },
+   {
+    "form": "cylinder",
+    "axis": "x",
+    "centre": [
+     "-1.5 mm",
+     "0 mm",
+     "0 mm"
+    ],
+    "diameter": "27 mm",
+    "length": "3 mm",
+    "colour": "#8d9196"
+   },
+   {
+    "form": "cylinder",
+    "axis": "x",
+    "centre": [
+     "2.5 mm",
+     "0 mm",
+     "0 mm"
+    ],
+    "diameter": "26 mm",
+    "length": "5 mm",
+    "colour": "#7c8085"
+   },
+   {
+    "form": "cylinder",
+    "axis": "x",
+    "centre": [
+     "6.5 mm",
+     "0 mm",
+     "0 mm"
+    ],
+    "diameter": "19.5 mm",
+    "length": "3 mm",
+    "colour": "#7c8085"
+   }
+  ],
+  "shape_mark": "?",
+  "shape_source": "research, sizes of an M20 SKINTOP from listings, not a drawing",
+  "hole": [
+   "20.5 mm",
+   "E",
+   "research, the usual clearance for M20"
+  ],
+  "clamps": [
+   [
+    "7 mm",
+    "E",
+    "research"
+   ],
+   [
+    "13 mm",
+    "E",
+    "research"
+   ]
+  ]
+ },
+ "figures": {
+  "thread": "M20 x 1.5",
+  "clamp": "7-13 mm",
+  "ip": "IP68 (also IP66, IP69K per listings)",
+  "temp": "-20..+100 C (one listing)"
+ },
+ "dimensions_read": {
+  "hole": "20.5 mm clearance is the usual M20 value but not confirmed from Lapp",
+  "wall": "fits 3 mm wall (thread length about 8 mm, not confirmed)"
+ },
+ "listing": "UL file 79903 per one RS listing; VDE; not confirmed on Lapp page"
+}

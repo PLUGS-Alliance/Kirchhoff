@@ -1,0 +1,85 @@
+{
+ "type": "choke",
+ "about": "What PLUGS buys for the type choke of devices/micro-inverter.json: its maker, an order number for each value, its body, and the KiCad model or the shape that draws it.",
+ "device_part": "744824433, 3.3 mH 4 A",
+ "maker": "Wuerth Elektronik",
+ "land": "choke",
+ "orders": {
+  "744824433": {
+   "maker": "Würth Elektronik",
+   "number": "744824433",
+   "mark": "K",
+   "source": "w-rth-elektronik-744824433, Datasheet p.1: dimensions, recommended hole pattern, electrical properties",
+   "read": "2026-12-20",
+   "description": "WE-CMB common-mode power-line choke 3.3 mH ±30 %, 4 A, 250 VAC, THT, 4 pins",
+   "for": [
+    "L3",
+    "L4"
+   ],
+   "note": "Height is 33 mm (a toroid on end), so it is the tallest passive after the bulk caps."
+  }
+ },
+ "body": {
+  "datasheet": {
+   "length": "27.5 mm max",
+   "width": "18.5 mm max",
+   "height": "33.0 ±0.5 mm",
+   "pin_grid": "10.0 x 12.0 mm",
+   "pin_diameter": "1.0 ±0.1 mm",
+   "hole": "1.3 mm"
+  },
+  "datasheet_source": "w-rth-elektronik-744824433, Datasheet p.1: dimensions, recommended hole pattern, electrical properties",
+  "shape": [
+   {
+    "form": "box",
+    "from": [
+     "-13.75 mm",
+     "-9.25 mm",
+     "0 mm"
+    ],
+    "to": [
+     "13.75 mm",
+     "9.25 mm",
+     "4.0 mm"
+    ],
+    "colour": "#1d1f22"
+   },
+   {
+    "form": "cylinder",
+    "axis": "y",
+    "centre": [
+     "0 mm",
+     "-4.2 mm",
+     "18.5 mm"
+    ],
+    "diameter": "27.0 mm",
+    "length": "8.0 mm",
+    "colour": "#b0753a"
+   },
+   {
+    "form": "cylinder",
+    "axis": "y",
+    "centre": [
+     "0 mm",
+     "4.2 mm",
+     "18.5 mm"
+    ],
+    "diameter": "27.0 mm",
+    "length": "8.0 mm",
+    "colour": "#a66a33"
+   }
+  ],
+  "shape_mark": "K",
+  "shape_source": "wurth-choke, p. 2",
+  "colours": "colours are for the picture, chosen here from the maker photos",
+  "height": [
+   "33 mm",
+   "K",
+   "w-rth-elektronik-744824433, Datasheet p.1: dimensions, recommended hole pattern, electrical properties"
+  ]
+ },
+ "sources": {
+  "w-rth-elektronik-744824433": "https://www.we-online.com/components/products/datasheet/744824433.pdf"
+ },
+ "notes": []
+}

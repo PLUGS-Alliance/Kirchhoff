@@ -1,0 +1,46 @@
+{
+ "type": "gasket",
+ "about": "A part of the product that is not on the board: the ring of silicone foam between the base and the lid.",
+ "maker": "Rogers Corporation (BISCO)",
+ "orders": {
+  "*": {
+   "maker": "Rogers Corporation (BISCO)",
+   "number": "HT-800, 1.6 mm sheet, cut to the rim",
+   "mark": "K",
+   "source": "research, Rogers datasheet (read), hosted by Stockwell",
+   "read": "2026-12-20",
+   "description": "Closed-cell silicone foam. Standard thicknesses 0.79, 1.60, 2.39, 3.18 mm; tolerance +-0.508 mm at 1.60 mm. 1.5 mm is NOT a standard thickness.",
+   "note": "Order number not found; cut from 1.60 mm sheet or tape. Alt: HT-870 soft, HT-820 firm (-55..+200 C). The +-0.5 mm thickness tolerance is a third of the gasket: design the flange to a hard stop or a groove, or compression will vary from about 30 % to 60 % across lots."
+  }
+ },
+ "sources": {
+  "research": "https://www.stockwell.com/data-sheets/ht-800.pdf"
+ },
+ "body": {
+  "thick": [
+   "1.6 mm",
+   "K",
+   "research, the stock sheet"
+  ],
+  "squeezed": [
+   "1 mm",
+   "E",
+   "design, against a 1 mm hard stop machined in the rim"
+  ],
+  "colour": "#c33a2c"
+ },
+ "figures": {
+  "compression_set": "2.4 % typical (<5 % spec), ASTM D1056, 100 C / 22 h / 50 %",
+  "temp_range": "-55..+200 C",
+  "ul94": "V-0 (UL file E83967)",
+  "density": "352 kg/m3",
+  "cfd": "67 kPa",
+  "water_absorption": "0.5 %",
+  "volume_resistivity": "10^14 ohm cm"
+ },
+ "dimensions_read": {
+  "standard_thickness": "1.60 mm (1/16 in) +-0.51",
+  "width": "slit/tape to 914 mm"
+ },
+ "listing": "UL 94 V-0, file E83967"
+}

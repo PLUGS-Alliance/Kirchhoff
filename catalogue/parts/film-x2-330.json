@@ -1,0 +1,51 @@
+{
+ "type": "film-x2-330",
+ "about": "What PLUGS buys for the type film-x2-330 of devices/micro-inverter.json: its maker, an order number for each value, its body, and the KiCad model or the shape that draws it.",
+ "device_part": "B32922C3334K000",
+ "maker": "TDK",
+ "land": "X2-15",
+ "orders": {
+  "330 nF X2": {
+   "maker": "TDK (EPCOS)",
+   "number": "B32922D3334K000",
+   "mark": "K",
+   "source": "tdk-epcos-b32922d3334k000, B3292*C/D datasheet, 15 mm table (B32922D3334K***); product page: Production",
+   "read": "2026-12-20",
+   "description": "MKP X2 film capacitor 330 nF ±10 %, 305 VAC, 15 mm pitch, untaped",
+   "for": [
+    "C23",
+    "C24",
+    "C42"
+   ],
+   "note": "DISCREPANCY: B32922C3334K000 does not exist (TDK's page returns 404; the datasheet lists the 330 nF C-type only with M tolerance). The ±10 % part is the D-type B32922D3334K000, which is 0.5 mm wider and taller.",
+   "alternates": [
+    "B32922C3334M000 (±20 %, 8.0 x 14.0 x 18.0 mm)"
+   ]
+  }
+ },
+ "body": {
+  "datasheet": {
+   "width": "8.5 mm max",
+   "height": "14.5 mm max",
+   "length": "18.0 mm max",
+   "lead_pitch": "15 mm",
+   "lead_diameter": "0.8 mm"
+  },
+  "datasheet_source": "tdk-epcos-b32922d3334k000, B3292*C/D datasheet, 15 mm table (B32922D3334K***); product page: Production",
+  "kicad": {
+   "footprint": "C_Rect_L18.0mm_W9.0mm_P15.00mm_FKS3_FKP3",
+   "library": "Capacitor_THT",
+   "model": "Capacitor_THT.3dshapes/C_Rect_L18.0mm_W9.0mm_P15.00mm_FKS3_FKP3.step",
+   "licence": "KiCad libraries, CC-BY-SA 4.0 with the KiCad libraries exception; the footprint file is kept in catalogue/kicad, the model is read from a KiCad install"
+  },
+  "height": [
+   "14.5 mm",
+   "K",
+   "tdk-epcos-b32922d3334k000, B3292*C/D datasheet, 15 mm table (B32922D3334K***); product page: Production"
+  ]
+ },
+ "sources": {
+  "tdk-epcos-b32922d3334k000": "https://www.tdk-electronics.tdk.com/inf/20/20/db/fc_2009/X2_B32921_928.pdf"
+ },
+ "notes": []
+}

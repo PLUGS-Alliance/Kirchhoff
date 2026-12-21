@@ -1,0 +1,43 @@
+{
+ "type": "thermistor",
+ "about": "What PLUGS buys for the type thermistor of devices/micro-inverter.json: its maker, an order number for each value, its body, and the KiCad model or the shape that draws it.",
+ "device_part": "NCU18XH103F60RB",
+ "maker": "Murata",
+ "land": "0603",
+ "orders": {
+  "10 kohm NTC": {
+   "maker": "Murata",
+   "number": "NCU18XH103F60RB",
+   "mark": "K",
+   "source": "murata-ncu18xh103f60rb, Murata product page: In Production; specifications",
+   "read": "2026-12-20",
+   "description": "NTC thermistor 0603, 10 kohm ±1 %, B25/50 3380 K ±1 %",
+   "for": [
+    "RT1"
+   ]
+  }
+ },
+ "body": {
+  "datasheet": {
+   "length": "1.6 ±0.15 mm",
+   "width": "0.8 ±0.15 mm",
+   "height": "0.8 ±0.15 mm"
+  },
+  "datasheet_source": "murata-ncu18xh103f60rb, Murata product page: In Production; specifications",
+  "kicad": {
+   "footprint": "R_0603_1608Metric",
+   "library": "Resistor_SMD",
+   "model": "Resistor_SMD.3dshapes/R_0603_1608Metric.step",
+   "licence": "KiCad libraries, CC-BY-SA 4.0 with the KiCad libraries exception; the footprint file is kept in catalogue/kicad, the model is read from a KiCad install"
+  },
+  "height": [
+   "0.8 mm",
+   "K",
+   "murata-ncu18xh103f60rb, Murata product page: In Production; specifications"
+  ]
+ },
+ "sources": {
+  "murata-ncu18xh103f60rb": "https://pim.murata.com/en-global/pim/details/?partNum=NCU18XH103F60RB"
+ },
+ "notes": []
+}

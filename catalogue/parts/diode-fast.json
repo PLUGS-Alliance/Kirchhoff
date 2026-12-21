@@ -1,0 +1,49 @@
+{
+ "type": "diode-fast",
+ "about": "What PLUGS buys for the type diode-fast of devices/micro-inverter.json: its maker, an order number for each value, its body, and the KiCad model or the shape that draws it.",
+ "device_part": "ES1J",
+ "maker": "onsemi",
+ "land": "SMA",
+ "orders": {
+  "ES1J": {
+   "maker": "onsemi",
+   "number": "ES1J",
+   "mark": "K",
+   "source": "onsemi-es1j, p.1 ordering information (ES1J, 7500 tape and reel; status Active); case 403AE drawing p.3",
+   "read": "2026-12-20",
+   "description": "Superfast 600 V, 1 A rectifier, SMA (DO-214AC), reel of 7500",
+   "for": [
+    "D5",
+    "D6",
+    "D7",
+    "D9",
+    "D10"
+   ],
+   "note": "Datasheet covers ES1F-ES1J. The orderable code is just ES1J."
+  }
+ },
+ "body": {
+  "datasheet": {
+   "body_length": "4.00-4.75 mm",
+   "body_width": "2.50-2.95 mm",
+   "height": "2.50 mm max",
+   "overall_length": "4.80-5.60 mm"
+  },
+  "datasheet_source": "onsemi-es1j, p.1 ordering information (ES1J, 7500 tape and reel; status Active); case 403AE drawing p.3",
+  "kicad": {
+   "footprint": "D_SMA",
+   "library": "Diode_SMD",
+   "model": "Diode_SMD.3dshapes/D_SMA.step",
+   "licence": "KiCad libraries, CC-BY-SA 4.0 with the KiCad libraries exception; the footprint file is kept in catalogue/kicad, the model is read from a KiCad install"
+  },
+  "height": [
+   "2.5 mm",
+   "K",
+   "onsemi-es1j, p.1 ordering information (ES1J, 7500 tape and reel; status Active); case 403AE drawing p.3"
+  ]
+ },
+ "sources": {
+  "onsemi-es1j": "https://www.onsemi.com/pdf/datasheet/es1j-d.pdf"
+ },
+ "notes": []
+}

@@ -1,0 +1,64 @@
+{
+ "type": "module-12V",
+ "about": "What PLUGS buys for the type module-12V of devices/micro-inverter.json: its maker, an order number for each value, its body, and the KiCad model or the shape that draws it.",
+ "device_part": "THM 3-4812WI",
+ "maker": "Traco Power",
+ "land": "DIP-24-THM",
+ "orders": {
+  "12 V 3 W DC/DC": {
+   "maker": "Traco Power",
+   "number": "THM 3-4812WI",
+   "mark": "K",
+   "source": "traco-power-thm-3-4812wi, THM 3WI datasheet: dimensions and pinning; model page tracopower.com/model/thm-3-4812wi (Active)",
+   "read": "2026-12-20",
+   "description": "Medical 3 W DC/DC converter, 18-75 VDC in, 12 VDC / 250 mA out, 5000 VAC isolation, DIP-24",
+   "for": [
+    "U3"
+   ],
+   "note": "The device file's 'THM 3-4812WI' is the 4:1 (18-75 V) model; the plain THM 3-4812 is a 2:1 (36-75 V) different part. Check the input range matches the source rail. Height: datasheet says 10.5, web page 10.2."
+  }
+ },
+ "body": {
+  "datasheet": {
+   "length": "31.8 mm",
+   "width": "20.3 mm",
+   "height": "10.5 mm (datasheet; web page says 10.2)",
+   "pin_pitch": "2.54 mm; row spacing 15.24 mm",
+   "pin_diameter": "0.6 ±0.1 mm"
+  },
+  "datasheet_source": "traco-power-thm-3-4812wi, THM 3WI datasheet: dimensions and pinning; model page tracopower.com/model/thm-3-4812wi (Active)",
+  "shape": [
+   {
+    "form": "box",
+    "from": [
+     "-15.9 mm",
+     "-10.15 mm",
+     "0.5 mm"
+    ],
+    "to": [
+     "15.9 mm",
+     "10.15 mm",
+     "10.5 mm"
+    ],
+    "colour": "#1d1f22"
+   }
+  ],
+  "shape_mark": "K",
+  "shape_source": "traco, p. 5",
+  "colours": "colours are for the picture, chosen here from the maker photos",
+  "height": [
+   "10.5 mm",
+   "K",
+   "traco-power-thm-3-4812wi, THM 3WI datasheet: dimensions and pinning; model page tracopower.com/model/thm-3-4812wi (Active)"
+  ]
+ },
+ "sources": {
+  "traco-power-thm-3-4812wi": "https://www.tracopower.com/sites/default/files/products/datasheets/thm3wi_datasheet.pdf"
+ },
+ "notes": [],
+ "mass": [
+  "14 g",
+  "K",
+  "traco-power-thm-3-4812wi, THM 3WI datasheet: dimensions and pinning; model page tracopower.com/model/thm-3-4812wi (Active)"
+ ]
+}

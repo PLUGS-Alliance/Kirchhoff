@@ -1,0 +1,48 @@
+{
+ "type": "ldo-100V",
+ "about": "What PLUGS buys for the type ldo-100V of devices/micro-inverter.json: its maker, an order number for each value, its body, and the KiCad model or the shape that draws it.",
+ "device_part": "TPS7A4001DGN",
+ "maker": "Texas Instruments",
+ "land": "HVSSOP-8",
+ "orders": {
+  "TPS7A4001": {
+   "maker": "Texas Instruments",
+   "number": "TPS7A4001DGNR",
+   "mark": "K",
+   "source": "texas-instruments-tps7a4001dgnr, Packaging information table (DGNR/DGNT Active); mechanical data DGN0008B",
+   "read": "2026-12-20",
+   "description": "100 V, 50 mA LDO adjustable, HVSSOP-8 PowerPAD, reel of 2500. Small reel of 250: TPS7A4001DGNT",
+   "for": [
+    "U2"
+   ],
+   "alternates": [
+    "TPS7A4001DGNT"
+   ]
+  }
+ },
+ "body": {
+  "datasheet": {
+   "body_length": "3.0 mm (2.9-3.1)",
+   "body_width": "3.0 mm (2.9-3.1)",
+   "lead_span": "4.75-5.05 mm",
+   "height": "1.1 mm max",
+   "pitch": "0.65 mm"
+  },
+  "datasheet_source": "texas-instruments-tps7a4001dgnr, Packaging information table (DGNR/DGNT Active); mechanical data DGN0008B",
+  "kicad": {
+   "footprint": "HVSSOP-8-1EP_3x3mm_P0.65mm_EP1.57x1.89mm",
+   "library": "Package_SO",
+   "model": "Package_SO.3dshapes/MSOP-8-1EP_3x3mm_P0.65mm_EP1.68x1.88mm.step",
+   "licence": "KiCad libraries, CC-BY-SA 4.0 with the KiCad libraries exception; the footprint file is kept in catalogue/kicad, the model is read from a KiCad install"
+  },
+  "height": [
+   "1.1 mm",
+   "K",
+   "texas-instruments-tps7a4001dgnr, Packaging information table (DGNR/DGNT Active); mechanical data DGN0008B"
+  ]
+ },
+ "sources": {
+  "texas-instruments-tps7a4001dgnr": "https://www.ti.com/lit/ds/symlink/tps7a4001.pdf"
+ },
+ "notes": []
+}

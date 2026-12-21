@@ -1,0 +1,78 @@
+{
+ "type": "bulk",
+ "about": "What PLUGS buys for the type bulk of devices/micro-inverter.json: its maker, an order number for each value, its body, and the KiCad model or the shape that draws it.",
+ "device_part": "UPW1J222MHD",
+ "maker": "Nichicon",
+ "land": "radial-18",
+ "orders": {
+  "2200 uF 63 V": {
+   "maker": "Nichicon",
+   "number": "UPW1J222MHD",
+   "mark": "K",
+   "source": "nichicon-upw1j222mhd, UPW catalog, 63 V table and dimension table",
+   "read": "2026-12-20",
+   "description": "Aluminum electrolytic, UPW series, 63 V, 2200 uF ±20 %, 18 x 40 mm, radial",
+   "for": [
+    "C1",
+    "C2",
+    "C3",
+    "C4"
+   ],
+   "note": "The part is 18 mm diameter by 40 mm tall: it stands 40 mm above the board, much taller than 'radial 18 mm' suggests. Size it into the enclosure height. Lead diameter 0.8 and pitch 7.5 from the dimension table for D 18."
+  }
+ },
+ "body": {
+  "datasheet": {
+   "diameter": "18 mm",
+   "length": "40 mm",
+   "lead_pitch": "7.5 mm",
+   "lead_diameter": "0.8 mm",
+   "height_above_board": "about 40 mm + 0.5 sleeve"
+  },
+  "datasheet_source": "nichicon-upw1j222mhd, UPW catalog, 63 V table and dimension table",
+  "shape": [
+   {
+    "form": "cylinder",
+    "axis": "z",
+    "centre": [
+     "0 mm",
+     "0 mm",
+     "20.25 mm"
+    ],
+    "diameter": "18 mm",
+    "length": "39.5 mm",
+    "colour": "#23262b"
+   },
+   {
+    "form": "cylinder",
+    "axis": "z",
+    "centre": [
+     "0 mm",
+     "0 mm",
+     "40.1 mm"
+    ],
+    "diameter": "17.2 mm",
+    "length": "0.4 mm",
+    "colour": "#b9bdc2"
+   }
+  ],
+  "shape_mark": "K",
+  "shape_source": "nichicon, p. 2, 18 x 40 mm",
+  "colours": "colours are for the picture, chosen here from the maker photos",
+  "height": [
+   "40 mm",
+   "K",
+   "nichicon-upw1j222mhd, UPW catalog, 63 V table and dimension table"
+  ]
+ },
+ "sources": {
+  "nichicon-upw1j222mhd": "https://www.nichicon.co.jp/english/series_items/catalog_pdf/e-upw.pdf"
+ },
+ "notes": [],
+ "conducts": {
+  "can": {
+   "pin": "2",
+   "why": "an aluminium can under its sleeve, joined to the minus lead through the electrolyte: counted as on that net where its sleeve ends at the top"
+  }
+ }
+}

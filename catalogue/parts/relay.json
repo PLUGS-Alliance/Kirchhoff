@@ -1,0 +1,50 @@
+{
+ "type": "relay",
+ "about": "What PLUGS buys for the type relay of devices/micro-inverter.json: its maker, an order number for each value, its body, and the KiCad model or the shape that draws it.",
+ "device_part": "G2RL-1A-E-CV, 16 A, 12 V coil",
+ "maker": "Omron",
+ "land": "relay-rt",
+ "orders": {
+  "SPST-NO 12 VDC": {
+   "maker": "Omron",
+   "number": "G2RL-1A-E-CV DC12",
+   "mark": "K",
+   "source": "omron-g2rl-1a-e-cv-dc12, G2RL datasheet: ordering information and dimensions",
+   "read": "2026-12-20",
+   "description": "PCB power relay SPST-NO, 16 A high-capacity, 105 °C type (CV), 12 VDC coil, flux-protected",
+   "for": [
+    "K1",
+    "K2"
+   ],
+   "note": "Add the coil voltage to the model number when ordering: G2RL-1A-E-CV DC12. Pin grid is on the dimension drawing; not read here."
+  }
+ },
+ "body": {
+  "datasheet": {
+   "length": "29 mm max",
+   "width": "12.7 mm max",
+   "height": "15.7 mm max"
+  },
+  "datasheet_source": "omron-g2rl-1a-e-cv-dc12, G2RL datasheet: ordering information and dimensions",
+  "kicad": {
+   "footprint": "Relay_SPST_Schrack-RT1-16A-FormA_RM5mm",
+   "library": "Relay_THT",
+   "model": "Relay_THT.3dshapes/Relay_SPST_Schrack-RT1-16A-FormA_RM5mm.step",
+   "licence": "KiCad libraries, CC-BY-SA 4.0 with the KiCad libraries exception; the footprint file is kept in catalogue/kicad, the model is read from a KiCad install"
+  },
+  "height": [
+   "15.7 mm",
+   "K",
+   "omron-g2rl-1a-e-cv-dc12, G2RL datasheet: ordering information and dimensions"
+  ]
+ },
+ "sources": {
+  "omron-g2rl-1a-e-cv-dc12": "https://omronfs.omron.com/en_US/ecb/products/pdf/en-g2rl.pdf"
+ },
+ "notes": [],
+ "mass": [
+  "about 12 g",
+  "K",
+  "omron-g2rl-1a-e-cv-dc12, G2RL datasheet: ordering information and dimensions"
+ ]
+}

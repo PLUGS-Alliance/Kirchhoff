@@ -1,0 +1,169 @@
+{
+ "type": "chip-0603",
+ "about": "What PLUGS buys for the type chip-0603 of devices/micro-inverter.json: its maker, an order number for each value, its body, and the KiCad model or the shape that draws it.",
+ "device_part": "CRCW0603",
+ "maker": "Vishay",
+ "land": "0603",
+ "orders": {
+  "1 kohm": {
+   "maker": "Vishay",
+   "number": "CRCW06031K00FKEA",
+   "mark": "K",
+   "source": "vishay-crcw06031k00fkea, p.1 table; p.3 part-number key; p.5 dimensions and mass",
+   "read": "2026-12-20",
+   "description": "Thick-film chip resistor 0603, 1 %, 100 ppm/K, e3 tin, 7-inch reel of 5000 (EA)",
+   "for": [
+    "R40"
+   ],
+   "note": "Part number built from the maker's key (p.3 'Part number and product description'); E96 values 1 % are in the range table (p.2). Not looked up as a stand-alone listing."
+  },
+  "10 kohm": {
+   "maker": "Vishay",
+   "number": "CRCW060310K0FKEA",
+   "mark": "K",
+   "source": "vishay-crcw060310k0fkea, p.1 table; p.3 part-number key; p.5 dimensions and mass",
+   "read": "2026-12-20",
+   "description": "Thick-film chip resistor 0603, 1 %, 100 ppm/K, e3 tin, 7-inch reel of 5000 (EA)",
+   "for": [
+    "R5",
+    "R6",
+    "R8",
+    "R11",
+    "R13",
+    "R15",
+    "R17",
+    "R38",
+    "R39",
+    "R42",
+    "R43"
+   ],
+   "note": "Part number built from the maker's key (p.3 'Part number and product description'); E96 values 1 % are in the range table (p.2). Not looked up as a stand-alone listing."
+  },
+  "100 kohm": {
+   "maker": "Vishay",
+   "number": "CRCW0603100KFKEA",
+   "mark": "K",
+   "source": "vishay-crcw0603100kfkea, p.1 table; p.3 part-number key; p.5 dimensions and mass",
+   "read": "2026-12-20",
+   "description": "Thick-film chip resistor 0603, 1 %, 100 ppm/K, e3 tin, 7-inch reel of 5000 (EA)",
+   "for": [
+    "R20",
+    "R21"
+   ],
+   "note": "Part number built from the maker's key (p.3 'Part number and product description'); E96 values 1 % are in the range table (p.2). Not looked up as a stand-alone listing."
+  },
+  "2.2 kohm": {
+   "maker": "Vishay",
+   "number": "CRCW06032K20FKEA",
+   "mark": "K",
+   "source": "vishay-crcw06032k20fkea, p.1 table; p.3 part-number key; p.5 dimensions and mass",
+   "read": "2026-12-20",
+   "description": "Thick-film chip resistor 0603, 1 %, 100 ppm/K, e3 tin, 7-inch reel of 5000 (EA)",
+   "for": [
+    "R26"
+   ],
+   "note": "Part number built from the maker's key (p.3 'Part number and product description'); E96 values 1 % are in the range table (p.2). Not looked up as a stand-alone listing."
+  },
+  "33 kohm": {
+   "maker": "Vishay",
+   "number": "CRCW060333K0FKEA",
+   "mark": "K",
+   "source": "vishay-crcw060333k0fkea, p.1 table; p.3 part-number key; p.5 dimensions and mass",
+   "read": "2026-12-20",
+   "description": "Thick-film chip resistor 0603, 1 %, 100 ppm/K, e3 tin, 7-inch reel of 5000 (EA)",
+   "for": [
+    "R41"
+   ],
+   "note": "Part number built from the maker's key (p.3 'Part number and product description'); E96 values 1 % are in the range table (p.2). Not looked up as a stand-alone listing."
+  },
+  "68 kohm": {
+   "maker": "Vishay",
+   "number": "CRCW060368K0FKEA",
+   "mark": "K",
+   "source": "vishay-crcw060368k0fkea, p.1 table; p.3 part-number key; p.5 dimensions and mass",
+   "read": "2026-12-20",
+   "description": "Thick-film chip resistor 0603, 1 %, 100 ppm/K, e3 tin, 7-inch reel of 5000 (EA)",
+   "for": [
+    "R36"
+   ],
+   "note": "Part number built from the maker's key (p.3 'Part number and product description'); E96 values 1 % are in the range table (p.2). Not looked up as a stand-alone listing."
+  },
+  "8.06 kohm": {
+   "maker": "Vishay",
+   "number": "CRCW06038K06FKEA",
+   "mark": "K",
+   "source": "vishay-crcw06038k06fkea, p.1 table; p.3 part-number key; p.5 dimensions and mass",
+   "read": "2026-12-20",
+   "description": "Thick-film chip resistor 0603, 1 %, 100 ppm/K, e3 tin, 7-inch reel of 5000 (EA)",
+   "for": [
+    "R35",
+    "R37"
+   ],
+   "note": "Part number built from the maker's key (p.3 'Part number and product description'); E96 values 1 % are in the range table (p.2). Not looked up as a stand-alone listing."
+  },
+  "9.31 kohm": {
+   "maker": "Vishay",
+   "number": "CRCW06039K31FKEA",
+   "mark": "K",
+   "source": "vishay-crcw06039k31fkea, p.1 table; p.3 part-number key; p.5 dimensions and mass",
+   "read": "2026-12-20",
+   "description": "Thick-film chip resistor 0603, 1 %, 100 ppm/K, e3 tin, 7-inch reel of 5000 (EA)",
+   "for": [
+    "R29",
+    "R32",
+    "R44",
+    "R45"
+   ],
+   "note": "Part number built from the maker's key (p.3 'Part number and product description'); E96 values 1 % are in the range table (p.2). Not looked up as a stand-alone listing."
+  },
+  "93.1 kohm": {
+   "maker": "Vishay",
+   "number": "CRCW060393K1FKEA",
+   "mark": "K",
+   "source": "vishay-crcw060393k1fkea, p.1 table; p.3 part-number key; p.5 dimensions and mass",
+   "read": "2026-12-20",
+   "description": "Thick-film chip resistor 0603, 1 %, 100 ppm/K, e3 tin, 7-inch reel of 5000 (EA)",
+   "for": [
+    "R7"
+   ],
+   "note": "Part number built from the maker's key (p.3 'Part number and product description'); E96 values 1 % are in the range table (p.2). Not looked up as a stand-alone listing. R7 (93.1 kohm) sits near the 75 V limit only if the net can exceed 75 V; check the divider voltage."
+  }
+ },
+ "body": {
+  "datasheet": {
+   "length": "1.55 +0.10/-0.05 mm",
+   "width": "0.85 ±0.10 mm",
+   "height": "0.45 ±0.05 mm",
+   "terminal_length": "0.3 ±0.2 mm"
+  },
+  "datasheet_source": "vishay-crcw06031k00fkea, p.1 table; p.3 part-number key; p.5 dimensions and mass",
+  "kicad": {
+   "footprint": "R_0603_1608Metric",
+   "library": "Resistor_SMD",
+   "model": "Resistor_SMD.3dshapes/R_0603_1608Metric.step",
+   "licence": "KiCad libraries, CC-BY-SA 4.0 with the KiCad libraries exception; the footprint file is kept in catalogue/kicad, the model is read from a KiCad install"
+  },
+  "height": [
+   "0.45 mm",
+   "K",
+   "vishay-crcw06031k00fkea, p.1 table; p.3 part-number key; p.5 dimensions and mass"
+  ]
+ },
+ "sources": {
+  "vishay-crcw06031k00fkea": "https://www.vishay.com/docs/20035/dcrcwe3.pdf",
+  "vishay-crcw060310k0fkea": "https://www.vishay.com/docs/20035/dcrcwe3.pdf",
+  "vishay-crcw0603100kfkea": "https://www.vishay.com/docs/20035/dcrcwe3.pdf",
+  "vishay-crcw06032k20fkea": "https://www.vishay.com/docs/20035/dcrcwe3.pdf",
+  "vishay-crcw060333k0fkea": "https://www.vishay.com/docs/20035/dcrcwe3.pdf",
+  "vishay-crcw060368k0fkea": "https://www.vishay.com/docs/20035/dcrcwe3.pdf",
+  "vishay-crcw06038k06fkea": "https://www.vishay.com/docs/20035/dcrcwe3.pdf",
+  "vishay-crcw06039k31fkea": "https://www.vishay.com/docs/20035/dcrcwe3.pdf",
+  "vishay-crcw060393k1fkea": "https://www.vishay.com/docs/20035/dcrcwe3.pdf"
+ },
+ "notes": [],
+ "mass": [
+  "2 mg",
+  "K",
+  "vishay-crcw06031k00fkea, p.1 table; p.3 part-number key; p.5 dimensions and mass"
+ ]
+}

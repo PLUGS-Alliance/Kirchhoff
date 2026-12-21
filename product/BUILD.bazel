@@ -1,0 +1,14 @@
+load("@rattle//bazel:rules.bzl", "rattle_binary")
+
+# The product designer: the whole device around its board, as data, a 3D model, and the checks that the model feeds.
+rattle_binary(
+    name = "product",
+    deps = [
+        "//board",
+        "//device",
+        "//drawing",
+        "//json",
+        "//units",
+        "@rattle//library/std",
+    ],
+)

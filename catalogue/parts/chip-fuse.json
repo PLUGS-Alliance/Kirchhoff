@@ -1,0 +1,47 @@
+{
+ "type": "chip-fuse",
+ "about": "What PLUGS buys for the type chip-fuse of devices/micro-inverter.json: its maker, an order number for each value, its body, and the KiCad model or the shape that draws it.",
+ "device_part": "a 1 A 63 V chip fuse",
+ "maker": "any",
+ "land": "1206",
+ "orders": {
+  "1 A": {
+   "maker": "Littelfuse",
+   "number": "0437001.WR",
+   "mark": "E",
+   "source": "littelfuse-0437001-wr, Littelfuse product page 0437001 (Active, 1 A 63 V fast, 1206) and 437 datasheet p.1; '.WR' suffix from Farnell listing",
+   "read": "2026-12-20",
+   "description": "Thin-film/ceramic 1206 fast-acting chip fuse 1 A, 63 V, series 437",
+   "for": [
+    "F2"
+   ],
+   "note": "Maker page names the part 0437001 (Active). The '.WR' reel suffix was confirmed only on a distributor page, hence E. Body height is on datasheet p.3 and I could not read it; take it from the Littelfuse 3D model.",
+   "alternates": [
+    "0466001.NR (Littelfuse 1206, thin film, very fast; speed rating conflicts between sources)"
+   ]
+  }
+ },
+ "body": {
+  "datasheet": {
+   "length": "3.2 mm (1206 size code, not read from drawing)",
+   "width": "1.6 mm (1206 size code, not read from drawing)"
+  },
+  "datasheet_source": "littelfuse-0437001-wr, Littelfuse product page 0437001 (Active, 1 A 63 V fast, 1206) and 437 datasheet p.1; '.WR' suffix from Farnell listing",
+  "kicad": {
+   "footprint": "R_1206_3216Metric",
+   "library": "Resistor_SMD",
+   "model": "Fuse.3dshapes/Fuse_1206_3216Metric.step",
+   "licence": "KiCad libraries, CC-BY-SA 4.0 with the KiCad libraries exception; the footprint file is kept in catalogue/kicad, the model is read from a KiCad install"
+  },
+  "height": [
+   "0.6 mm",
+   "E",
+   "kicad-lands, the land's own height; no datasheet figure was read"
+  ]
+ },
+ "sources": {
+  "littelfuse-0437001-wr": "https://www.littelfuse.com/products/fuses-overcurrent-protection/fuses/surface-mount-fuses/thin-film-chip-fuses/437/0437001",
+  "kicad-lands": "https://gitlab.com/kicad/libraries/kicad-footprints"
+ },
+ "notes": []
+}

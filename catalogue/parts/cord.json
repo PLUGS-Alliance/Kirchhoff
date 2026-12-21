@@ -1,0 +1,54 @@
+{
+ "type": "cord",
+ "about": "A part of the product that is not on the board: the mains cord with its plug.",
+ "maker": "Southwire",
+ "orders": {
+  "*": {
+   "maker": "Southwire",
+   "number": "9857SW0008 (14/3 SJEOOW, 6 ft, NEMA 5-15P; the far end cut and stripped here)",
+   "mark": "?",
+   "source": "research, Southwire product page (read)",
+   "read": "2026-12-20",
+   "description": "14/3 SJEOOW (title says SJEOW), 6 ft (1.83 m), black, NEMA 5-15P moulded, 15 A 125 V 1875 W. Replacement-cord product, other end probably bare (not stated).",
+   "note": "Research found no listed outdoor cord sold with one bare end; this one has a moulded plug and its other end is cut. The cord set has to be listed with the product."
+  }
+ },
+ "sources": {
+  "research": "https://www.southwire.com/power-management/extension-cords/14-3-sjeow-6-power-supply-cord/p/9857SW0008"
+ },
+ "body": {
+  "outside": [
+   "10.2 mm",
+   "E",
+   "design, a 14/3 SJEOOW cord as commonly sold"
+  ],
+  "jacket_in": [
+   "15 mm",
+   "E",
+   "design, how far the jacket comes in past the grip before the three wires leave it"
+  ],
+  "conductor": [
+   "3.3 mm",
+   "E",
+   "design, one insulated 14 AWG conductor of SJEOOW"
+  ],
+  "colours": {
+   "L": "#1a1a1a",
+   "N": "#f0f0f0",
+   "G": "#2f8f3a"
+  },
+  "bend": [
+   "3 pieces",
+   "E",
+   "design: the bend of a flexible cord's conductors, taken as three of their diameters, as for the PV wire"
+  ]
+ },
+ "figures": {
+  "length": "6 ft = 1.83 m",
+  "rating": "15 A, 125 V"
+ },
+ "dimensions_read": {
+  "od": "not listed"
+ },
+ "listing": "UL/CSA not listed on page"
+}

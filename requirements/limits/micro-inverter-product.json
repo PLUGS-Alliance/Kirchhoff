@@ -1,0 +1,18 @@
+{
+ "about": "The limits that the product designer's fit and clearance checks judge the whole product by, beside the board's own distance rules in board/specs/Rules.antt, which the clearance check reads through the proved board crate for every distance from copper to the earthed box. None of these is from a standard that we read. Each is [amount, mark, source].",
+ "class": "micro-inverter",
+ "sources": {
+  "ours": "the product designer session, 20 December 2026",
+  "iec-62368": "IEC 62368-1, 5.4.4.2, the least thickness of a thin sheet of insulation, as it is commonly quoted; not read"
+ },
+ "fit": {
+  "model_off": ["500 um", "E", "ours: how far a KiCad model's pad may sit from the land's pad it stands for"],
+  "height_off": ["10 %", "E", "ours: how far the height that the heat room uses may be from the datasheet's, either way"],
+  "lid_clear": ["1 mm", "E", "ours: the least room between a part and the lid, where no pad lies between them"],
+  "interference": ["0 mm", "K", "ours: two solids may not share any room"],
+  "mounts_least": ["4 pieces", "E", "ours: the fewest screws that hold a board this size down on its pads"]
+ },
+ "insulation": {
+  "through": ["400 um", "E", "iec-62368, a sheet that has to be the insulation by itself"]
+ }
+}

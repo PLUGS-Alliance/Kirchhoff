@@ -1,0 +1,45 @@
+{
+ "type": "film-x2",
+ "about": "What PLUGS buys for the type film-x2 of devices/micro-inverter.json: its maker, an order number for each value, its body, and the KiCad model or the shape that draws it.",
+ "device_part": "B32923C3105K000",
+ "maker": "TDK",
+ "land": "X2-22",
+ "orders": {
+  "1 uF X2": {
+   "maker": "TDK (EPCOS)",
+   "number": "B32923C3105K000",
+   "mark": "K",
+   "source": "tdk-epcos-b32923c3105k000, B3292*C/D datasheet June 2026, ordering codes (22.5 mm); product page: Production",
+   "read": "2026-12-20",
+   "description": "MKP X2 film capacitor 1 uF ±10 %, 305 VAC, 22.5 mm pitch, untaped, lead 6-1 mm",
+   "for": [
+    "C16"
+   ]
+  }
+ },
+ "body": {
+  "datasheet": {
+   "width": "11.0 mm max",
+   "height": "20.5 mm max",
+   "length": "26.5 mm max",
+   "lead_pitch": "22.5 mm",
+   "lead_diameter": "0.8 mm"
+  },
+  "datasheet_source": "tdk-epcos-b32923c3105k000, B3292*C/D datasheet June 2026, ordering codes (22.5 mm); product page: Production",
+  "kicad": {
+   "footprint": "C_Rect_L26.5mm_W11.5mm_P22.50mm_MKS4",
+   "library": "Capacitor_THT",
+   "model": "Capacitor_THT.3dshapes/C_Rect_L26.5mm_W11.5mm_P22.50mm_MKS4.step",
+   "licence": "KiCad libraries, CC-BY-SA 4.0 with the KiCad libraries exception; the footprint file is kept in catalogue/kicad, the model is read from a KiCad install"
+  },
+  "height": [
+   "20.5 mm",
+   "K",
+   "tdk-epcos-b32923c3105k000, B3292*C/D datasheet June 2026, ordering codes (22.5 mm); product page: Production"
+  ]
+ },
+ "sources": {
+  "tdk-epcos-b32923c3105k000": "https://www.tdk-electronics.tdk.com/inf/20/20/db/fc_2009/X2_B32921_928.pdf"
+ },
+ "notes": []
+}

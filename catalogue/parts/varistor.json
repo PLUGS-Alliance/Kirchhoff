@@ -1,0 +1,58 @@
+{
+ "type": "varistor",
+ "about": "What PLUGS buys for the type varistor of devices/micro-inverter.json: its maker, an order number for each value, its body, and the KiCad model or the shape that draws it.",
+ "device_part": "V14P150P, with a phenolic coat",
+ "maker": "Littelfuse",
+ "land": "disc-7mm5",
+ "orders": {
+  "V14P150P": {
+   "maker": "Littelfuse",
+   "number": "V14P150P",
+   "mark": "K",
+   "source": "littelfuse-v14p150p, UltraMOV datasheet rev 04/07/17, ratings table and Product Dimensions table",
+   "read": "2026-12-20",
+   "description": "UltraMOV 14 mm varistor, phenolic coat, 150 VAC / 200 VDC, 60 J, 6 kA, standard lead space 7.5 mm",
+   "for": [
+    "RV1",
+    "RV2"
+   ],
+   "note": "The 14 mm part is 17 mm across as built. Datasheet is Farnell's copy of the Littelfuse 2017 revision; the Littelfuse product page lists the part. Thickness E max 5.6 applies to voltages 130-320 V."
+  }
+ },
+ "body": {
+  "datasheet": {
+   "diameter": "17 mm max",
+   "thickness": "5.6 mm max",
+   "height_above_board": "20 mm max (A, straight leads)",
+   "lead_pitch": "6.5-8.5 mm (7.5 standard)",
+   "lead_diameter": "0.76-0.86 mm"
+  },
+  "datasheet_source": "littelfuse-v14p150p, UltraMOV datasheet rev 04/07/17, ratings table and Product Dimensions table",
+  "shape": [
+   {
+    "form": "cylinder",
+    "axis": "y",
+    "centre": [
+     "0 mm",
+     "0 mm",
+     "11.5 mm"
+    ],
+    "diameter": "17.0 mm",
+    "length": "5.6 mm",
+    "colour": "#2c5aa0"
+   }
+  ],
+  "shape_mark": "K",
+  "shape_source": "littelfuse-mov, p. 3",
+  "colours": "colours are for the picture, chosen here from the maker photos",
+  "height": [
+   "20 mm",
+   "K",
+   "littelfuse-v14p150p, UltraMOV datasheet rev 04/07/17, ratings table and Product Dimensions table"
+  ]
+ },
+ "sources": {
+  "littelfuse-v14p150p": "https://www.farnell.com/datasheets/2363894.pdf"
+ },
+ "notes": []
+}

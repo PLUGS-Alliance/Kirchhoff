@@ -1,0 +1,45 @@
+{
+ "type": "lid-screw",
+ "about": "A part of the product that is not on the board: the eight screws that hold the lid.",
+ "maker": "any",
+ "orders": {
+  "*": {
+   "maker": "any",
+   "number": "ISO 4762 M4 x 10 A2-70",
+   "mark": "?",
+   "source": "research, ISO 4762 standard values from general knowledge",
+   "read": "2026-12-20",
+   "description": "M4 x 0.7 x 10 mm. Head 7 mm dia x 4 mm high; hex key 3 mm (standard values, not read here). Maker number not researched.",
+   "note": "Stack: lid flange 3 + gasket about 1.5 + rim 3 = 7.5 mm, leaving 2.5 mm in the nut/thread. A 10 mm screw is the right size only with a short clinch nut (see below). A4 is better outdoors; A2 is fine in shade."
+  }
+ },
+ "sources": {},
+ "body": {
+  "head": [
+   "7 mm",
+   "K",
+   "design, ISO 4762 M4 head"
+  ],
+  "head_tall": [
+   "4 mm",
+   "K",
+   "design, ISO 4762"
+  ],
+  "long": [
+   "10 mm",
+   "K",
+   "design"
+  ]
+ },
+ "figures": {
+  "key": "3 mm",
+  "thread": "M4 x 0.7",
+  "length": "10 mm"
+ },
+ "dimensions_read": {
+  "head_diameter": "7 mm",
+  "head_height": "4 mm",
+  "key": "3 mm"
+ },
+ "listing": "n/a"
+}

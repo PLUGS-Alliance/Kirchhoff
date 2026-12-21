@@ -1,0 +1,48 @@
+{
+ "type": "fet-600",
+ "about": "What PLUGS buys for the type fet-600 of devices/micro-inverter.json: its maker, an order number for each value, its body, and the KiCad model or the shape that draws it.",
+ "device_part": "IPD60R180P7",
+ "maker": "Infineon",
+ "land": "TO-252",
+ "orders": {
+  "IPD60R180P7": {
+   "maker": "Infineon",
+   "number": "IPD60R180P7ATMA1",
+   "mark": "K",
+   "source": "infineon-ipd60r180p7atma1, Infineon part page (OPN IPD60R180P7ATMA1, active); datasheet Rev 2.5 p.12 outline PG-TO252-3-U02",
+   "read": "2026-12-20",
+   "description": "CoolMOS P7 600 V, 180 mohm, 18 A, PG-TO252-3 (DPAK), reel",
+   "for": [
+    "Q3",
+    "Q4",
+    "Q5",
+    "Q6"
+   ]
+  }
+ },
+ "body": {
+  "datasheet": {
+   "body_length": "5.97-6.22 mm (D)",
+   "body_width": "6.35-6.73 mm (E)",
+   "height": "2.16-2.41 mm",
+   "lead_pitch": "2.29 mm",
+   "overall": "9.40-10.48 mm (H)"
+  },
+  "datasheet_source": "infineon-ipd60r180p7atma1, Infineon part page (OPN IPD60R180P7ATMA1, active); datasheet Rev 2.5 p.12 outline PG-TO252-3-U02",
+  "kicad": {
+   "footprint": "TO-252-2",
+   "library": "Package_TO_SOT_SMD",
+   "model": "Package_TO_SOT_SMD.3dshapes/TO-252-2.step",
+   "licence": "KiCad libraries, CC-BY-SA 4.0 with the KiCad libraries exception; the footprint file is kept in catalogue/kicad, the model is read from a KiCad install"
+  },
+  "height": [
+   "2.16 mm",
+   "K",
+   "infineon-ipd60r180p7atma1, Infineon part page (OPN IPD60R180P7ATMA1, active); datasheet Rev 2.5 p.12 outline PG-TO252-3-U02"
+  ]
+ },
+ "sources": {
+  "infineon-ipd60r180p7atma1": "https://www.infineon.com/part/IPD60R180P7"
+ },
+ "notes": []
+}

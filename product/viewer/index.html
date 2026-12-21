@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Micro-inverter: the whole device</title>
+<meta name="claude:search" content="A 3D viewer of a 250 W micro-inverter in its machined box: the board with every part, the wiring, the lid and the cooling blocks. Tilt it, lift the lid, see through the walls or cut them away, and tap a part to see its maker's order number and what the fit and insulation checks found on it. A product model, exploded view and part inspector.">
+<!--
+  The product designer's viewer. It shows two files that the product designer writes, and judges nothing:
+  board.glb, KiCad's own 3D picture of the board with a model in each part, and product.glb, the box, its lid, the
+  blocks, pads, wires and what comes through the walls, from the product file. labels.json says what each part is
+  and what to order; findings-*.json are what the checks found. Colours, type, spacing and radii are PLUGS's tokens.
+-->
+<style>
+@font-face { font-family: "Atkinson Hyperlegible Next"; src: url("vendor/fonts/AtkinsonHyperlegibleNext.ttf") format("truetype"); font-weight: 200 800; }
+:root {
+  --surface-100: #faf5ee; --surface-200: #ffffff; --ink: #211b18; --ink-muted: #675d55; --link: #c8351b;
+  --button: #c8351b; --brand-deep: #a32a14; --white: #ffffff; --glow: #f5a56b; --glow-soft: #fef0e3; --line: #e6ddd0;
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-6: 24px;
+  --radius-sm: 4px; --radius-md: 8px; --radius-lg: 16px; --radius-pill: 999px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme=light]) { --surface-100: #1e1814; --surface-200: #29211b; --ink: #f1e9de; --ink-muted: #b5a899; --link: #f5a56b;
+    --glow-soft: #3c2c20; --line: #3d3229; }
+}
+:root[data-theme=dark] { --surface-100: #1e1814; --surface-200: #29211b; --ink: #f1e9de; --ink-muted: #b5a899; --link: #f5a56b;
+  --glow-soft: #3c2c20; --line: #3d3229; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--surface-100); color: var(--ink);
+  font-family: "Atkinson Hyperlegible Next", system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 16px; line-height: 1.4; }
+canvas { display: block; touch-action: none; }
+#top { position: fixed; top: 0; left: 0; right: 0; padding: var(--space-3) var(--space-4); padding-top: max(var(--space-3), env(safe-area-inset-top));
+  display: flex; gap: var(--space-3); align-items: baseline; flex-wrap: wrap; pointer-events: none; }
+#top h1 { font-size: 18px; font-weight: 700; margin: 0; }
+#top .sub { color: var(--ink-muted); font-size: 14px; }
+#tally { pointer-events: auto; margin-left: auto; border: 1px solid var(--line); background: var(--surface-200); color: var(--link);
+  border-radius: var(--radius-pill); padding: var(--space-1) var(--space-3); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; min-height: 32px; }
+#sheet { position: fixed; left: 0; right: 0; bottom: 0; padding: var(--space-3) var(--space-4); padding-bottom: max(var(--space-3), env(safe-area-inset-bottom));
+  background: var(--surface-200); border-top: 1px solid var(--line); border-radius: var(--radius-lg) var(--radius-lg) 0 0; }
+.row { display: flex; gap: var(--space-2); align-items: center; flex-wrap: wrap; }
+.row + .row { margin-top: var(--space-3); }
+button.chip { font: inherit; font-size: 15px; min-height: 40px; padding: var(--space-2) var(--space-3); border-radius: var(--radius-md);
+  border: 1px solid var(--line); background: var(--surface-100); color: var(--ink); cursor: pointer; }
+button.chip[aria-pressed="true"] { background: var(--button); border-color: var(--button); color: var(--white); }
+label.open { display: flex; align-items: center; gap: var(--space-3); flex: 1; min-width: 220px; font-size: 15px; color: var(--ink-muted); }
+input[type=range] { flex: 1; accent-color: var(--button); height: 32px; }
+#card, #list { position: fixed; left: var(--space-3); right: var(--space-3); max-width: 520px; background: var(--surface-200); color: var(--ink);
+  border: 1px solid var(--line); border-radius: var(--radius-lg); padding: var(--space-4); box-shadow: 0 8px 24px rgba(0,0,0,.12); display: none; }
+#card { top: 64px; }
+#list { top: 64px; bottom: 180px; overflow: auto; }
+#card h2, #list h2 { margin: 0 0 var(--space-2); font-size: 18px; }
+#card .muted, #list .muted { color: var(--ink-muted); font-size: 14px; }
+#card .order { font-weight: 700; margin: var(--space-2) 0; }
+.mark { display: inline-block; border-radius: var(--radius-sm); padding: 0 var(--space-1); font-size: 13px; font-weight: 700; border: 1px solid var(--line); color: var(--ink-muted); }
+.find { border-top: 1px solid var(--line); padding: var(--space-2) 0; font-size: 14px; cursor: pointer; }
+.find b { color: var(--link); }
+.find.holds b { color: var(--ink-muted); }
+.close { float: right; font: inherit; border: 0; background: none; color: var(--link); font-size: 15px; cursor: pointer; min-height: 32px; }
+#busy { position: fixed; inset: 0; display: grid; place-items: center; color: var(--ink-muted); }
+body.clean #top, body.clean #sheet, body.clean #card, body.clean #list { display: none !important; }
+</style>
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.min.js","three/addons/":"./vendor/three/addons/"}}</script>
+</head>
+<body>
+<div id="busy">Loading the device…</div>
+<div id="top">
+  <h1 id="title">Micro-inverter</h1>
+  <span class="sub" id="subtitle">the whole device, from the Kirchhoff product file</span>
+  <button id="tally" type="button" aria-label="What the checks found">checks</button>
+</div>
+<div id="card" role="dialog" aria-live="polite"></div>
+<div id="list" role="dialog"></div>
+<div id="sheet">
+  <div class="row">
+    <label class="open">Open <input id="open" type="range" min="0" max="1" step="0.01" value="0" aria-label="Open the box"></label>
+  </div>
+  <div class="row">
+    <button class="chip" id="lid" aria-pressed="true">Lid</button>
+    <button class="chip" id="xray" aria-pressed="false">X-ray</button>
+    <button class="chip" id="cut" aria-pressed="false">Cut away</button>
+    <button class="chip" id="wires" aria-pressed="true">Wires</button>
+    <button class="chip" id="view">Turn view</button>
+  </div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+// What the page is asked to show: #view=iso|top|front|side&open=0..1&lid=1&xray=0&cut=0&wires=1&ui=1&focus=part:J2
+const ask = Object.fromEntries(new URLSearchParams(location.hash.slice(1)));
+const clean = ask.ui === '0';
+if (clean) document.body.classList.add('clean');
+
+const css = getComputedStyle(document.documentElement);
+const token = name => css.getPropertyValue(name).trim();
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.0;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.localClippingEnabled = true;
+document.body.prepend(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(token('--surface-100'));
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+const camera = new THREE.PerspectiveCamera(28, innerWidth / innerHeight, 0.002, 20);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.08;
+const key = new THREE.DirectionalLight(0xffffff, 1.6);
+key.castShadow = true;
+key.shadow.mapSize.set(2048, 2048);
+key.shadow.bias = -0.0004;
+scene.add(key, key.target);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x8a7f74, 0.35));
+
+const get = url => fetch(url).then(r => r.ok ? r.json() : null).catch(() => null);
+const loader = new GLTFLoader();
+const glb = url => new Promise((ok, no) => loader.load(url, ok, undefined, no));
+
+const [labels, fit, insulation, picture, product, board] = await Promise.all([
+  get('labels.json'), get('findings-fit.json'), get('findings-insulation.json'), get('findings-picture.json'),
+  glb('product.glb'), glb('board.glb').catch(() => null),
+]);
+document.getElementById('busy').remove();
+const mm = 0.001;
+const box = labels.box;
+
+// The groups that the open slider moves: the lid, the board with what is fixed to it, the wires.
+const groups = { base: new THREE.Group(), lid: new THREE.Group(), board: new THREE.Group(), wires: new THREE.Group() };
+Object.values(groups).forEach(g => scene.add(g));
+const things = [];
+for (const node of [...product.scene.children[0]?.children ?? product.scene.children]) {
+  const group = node.userData?.group || 'base';
+  (groups[group] || groups.base).add(node);
+  things.push(node);
+}
+if (board) {
+  // KiCad's board has its back face at height 0 and the board's own millimetres in x and depth.
+  board.scene.position.y = box.below * mm;
+  groups.board.add(board.scene);
+}
+
+// Materials: keep each mesh's own, so that x-ray and highlights can change them and change them back.
+const meshes = [];
+scene.traverse(o => {
+  if (!o.isMesh) return;
+  o.castShadow = true;
+  o.receiveShadow = true;
+  o.userData.own = o.material;
+  meshes.push(o);
+});
+// The loader writes names without spaces, dots, colons or slashes; these give each back its own name.
+const sanitize = n => n.replace(/\s/g, '_').replace(/[\[\]\.:\/]/g, '');
+const unsan = {};
+for (const n of [...Object.keys(labels.parts), ...Object.keys(labels.things)]) unsan[sanitize(n)] = n;
+const inGroup = (o, g) => { for (let p = o; p; p = p.parent) if (p === g) return true; return false; };
+const shell = meshes.filter(m => (inGroup(m, groups.base) || inGroup(m, groups.lid)) && /^(base|lid|gasket|rim nuts|lid screws)$/.test(ownerName(m)));
+function ownerName(o) {
+  for (let p = o; p; p = p.parent) {
+    const n = unsan[p.name] ?? p.name;
+    if (labels.parts[n] || labels.things[n]) return n;
+  }
+  return '';
+}
+
+// A floor for the shadow.
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShadowMaterial({ opacity: 0.18 }));
+floor.rotation.x = -Math.PI / 2;
+floor.position.set(box.width * mm / 2, -0.0035, box.height * mm / 2);
+floor.receiveShadow = true;
+scene.add(floor);
+
+const centre = new THREE.Vector3(box.width * mm / 2, box.lid * mm / 2, box.height * mm / 2);
+key.position.copy(centre).add(new THREE.Vector3(0.14, 0.6, 0.22));
+key.target.position.copy(centre);
+const span = 0.2;
+Object.assign(key.shadow.camera, { left: -span, right: span, top: span, bottom: -span, near: 0.05, far: 1.5 });
+key.shadow.camera.updateProjectionMatrix();
+
+const views = {
+  iso: [0.22, 0.20, 0.31], front: [0.0, 0.07, 0.38], side: [0.40, 0.10, 0.02], top: [0.0, 0.42, 0.0001], back: [-0.2, 0.25, -0.3],
+};
+const order = ['iso', 'top', 'front', 'side', 'back'];
+let viewAt = order.indexOf(ask.view || 'iso');
+function look(name) {
+  const v = views[name] || views.iso;
+  const fit = 1.3 * Math.max(1, (innerHeight / innerWidth) * 1.1);
+  // Opened, the lid rises: aim a little higher, so that it stays in the picture.
+  const aim = centre.clone().add(new THREE.Vector3(0, (state?.open ?? 0) * 0.04, 0));
+  camera.position.copy(aim).add(new THREE.Vector3(...v).multiplyScalar(fit * (1 + 0.25 * (state?.open ?? 0))));
+  controls.target.copy(aim);
+  camera.lookAt(aim);
+  controls.update();
+}
+// The controls.
+var state;
+state = { open: +(ask.open || 0), lid: ask.lid !== '0', xray: ask.xray === '1', cut: ask.cut === '1', wires: ask.wires !== '0' };
+const cutPlane = new THREE.Plane(new THREE.Vector3(0, 0, -1), box.height * mm * 0.5);
+const press = (id, on) => document.getElementById(id).setAttribute('aria-pressed', String(on));
+function apply() {
+  const t = state.open;
+  groups.lid.position.y = t * 0.075;
+  groups.lid.rotation.x = 0;
+  groups.board.position.y = t * 0.03;
+  groups.wires.position.y = t * 0.015;
+  groups.lid.visible = state.lid;
+  groups.wires.visible = state.wires;
+  for (const m of shell) {
+    const glass = state.xray;
+    if (!m.userData.glass) {
+      m.userData.glass = m.userData.own.clone();
+      m.userData.glass.transparent = true;
+      m.userData.glass.opacity = 0.16;
+      m.userData.glass.depthWrite = false;
+    }
+    if (!m.userData.lit) m.material = glass ? m.userData.glass : m.userData.own;
+    m.material.clippingPlanes = state.cut ? [cutPlane] : null;
+    m.castShadow = !glass;
+  }
+  press('lid', state.lid); press('xray', state.xray); press('cut', state.cut); press('wires', state.wires);
+  document.getElementById('open').value = t;
+}
+document.getElementById('open').addEventListener('input', e => { state.open = +e.target.value; apply(); });
+for (const id of ['lid', 'xray', 'cut', 'wires']) {
+  document.getElementById(id).addEventListener('click', () => { state[id] = !state[id]; apply(); });
+}
+document.getElementById('view').addEventListener('click', () => { viewAt = (viewAt + 1) % order.length; look(order[viewAt]); });
+apply();
+look(order[viewAt]);
+
+// What the checks found.
+const rooms = [['fit', fit], ['insulation', insulation], ['picture', picture]].filter(r => r[1]);
+const failing = rooms.flatMap(([room, f]) => f.findings.filter(x => !x.holds).map(x => ({ ...x, room })));
+const tally = document.getElementById('tally');
+tally.textContent = rooms.map(([room, f]) => `${room} ${f.findings.filter(x => x.holds).length}/${f.findings.length}`).join(' · ');
+const list = document.getElementById('list');
+const card = document.getElementById('card');
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const said = f => `${esc(f.what)}: <b>${f.value} ${esc(f.unit)}</b>, ${esc(f.sense)} ${f.limit}`;
+tally.addEventListener('click', () => {
+  card.style.display = 'none';
+  if (list.style.display === 'block') { list.style.display = 'none'; light([]); return; }
+  list.innerHTML = `<button class="close" type="button">Close</button><h2>What the checks found</h2>
+    <p class="muted">${rooms.map(([room, f]) => `${esc(room)}: ${esc(f.verdict)}, ${f.findings.filter(x => x.holds).length} of ${f.findings.length} hold. ${esc(f.says)}`).join('<br>')}</p>
+    <p class="muted">Tap a finding to light the parts it is about.</p>` +
+    failing.map((f, i) => `<div class="find" data-i="${i}">${esc(f.room)} · ${said(f)}<br><span class="muted">${esc(f.on.join(', '))}</span></div>`).join('');
+  list.style.display = 'block';
+  list.querySelector('.close').onclick = () => { list.style.display = 'none'; light([]); };
+  list.querySelectorAll('.find').forEach(el => el.onclick = () => light(failing[+el.dataset.i].on));
+});
+
+// Lighting what a finding is about.
+const glow = new THREE.MeshStandardMaterial({ color: new THREE.Color(token('--glow')), emissive: new THREE.Color('#c8351b'), emissiveIntensity: 0.6, roughness: 0.5 });
+function targets(on) {
+  const names = new Set();
+  for (const o of on) {
+    const [kind, name] = [o.slice(0, o.indexOf(':')), o.slice(o.indexOf(':') + 1)];
+    if (kind === 'part') { names.add(name); names.add(`${name}'s body`); }
+    if (kind === 'type') for (const [p, v] of Object.entries(labels.parts)) if (v.type === name) { names.add(p); names.add(`${p}'s body`); }
+    if (kind === 'through') names.add(name);
+    if (kind === 'wire') names.add(`wire ${name}`);
+  }
+  return new Set([...names].map(sanitize));
+}
+function light(on) {
+  const names = targets(on);
+  for (const m of meshes) {
+    let hit = false;
+    for (let p = m; p && !hit; p = p.parent) hit = names.has(p.name);
+    m.userData.lit = hit;
+    m.material = hit ? glow : m.userData.own;
+  }
+  apply();
+}
+
+// Tapping a part.
+const ray = new THREE.Raycaster();
+let down = null;
+renderer.domElement.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; });
+renderer.domElement.addEventListener('pointerup', e => {
+  if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6) return;
+  const at = new THREE.Vector2((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
+  ray.setFromCamera(at, camera);
+  const seen = meshes.filter(m => m.visible && m.parent && isShown(m) && !(state.xray && shell.includes(m)));
+  const hit = ray.intersectObjects(seen, false).find(h => !(state.cut && shell.includes(h.object) && cutPlane.distanceToPoint(h.point) < 0));
+  if (!hit) { card.style.display = 'none'; return; }
+  show(ownerName(hit.object) || 'the board');
+});
+function isShown(o) { for (let p = o; p; p = p.parent) if (!p.visible) return false; return true; }
+function show(name) {
+  list.style.display = 'none';
+  const designator = name.replace(/'s body$/, '');
+  const part = labels.parts[designator];
+  const thing = labels.things[name];
+  const about = failing.filter(f => f.on.some(o => o === `part:${designator}` || o === `through:${name}` || o === `wire:${name.replace(/^wire /, '')}` ||
+    (part && o === `type:${part.type}`)));
+  let html = `<button class="close" type="button">Close</button>`;
+  if (part) {
+    html += `<h2>${esc(designator)} <span class="muted">${esc(part.type)} ${esc(part.value)}</span></h2>
+      <div class="order">${esc(part.maker)} ${esc(part.number)} <span class="mark" title="K known, E estimated, ? a guess">${esc(part.mark)}</span></div>
+      <div class="muted">${esc(part.about)}</div><div class="muted">Stands ${part.tall} mm above the board.</div>`;
+  } else if (thing) {
+    html += `<h2>${esc(name)}</h2><div class="muted">${esc(thing.what)}</div>`;
+  } else {
+    html += `<h2>${esc(name)}</h2>`;
+  }
+  html += about.map(f => `<div class="find">${esc(f.room)} · ${said(f)}</div>`).join('');
+  card.innerHTML = html;
+  card.style.display = 'block';
+  card.querySelector('.close').onclick = () => { card.style.display = 'none'; light([]); };
+  light(about.length ? [`part:${designator}`, `through:${name}`] : []);
+}
+
+if (ask.focus) light(ask.focus.split(','));
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+let frames = 0;
+renderer.setAnimationLoop(() => {
+  controls.update();
+  renderer.render(scene, camera);
+  // A picture for posting is drawn a few times and then left still, so that a slow machine can take it.
+  if (++frames === 3) {
+    window.ready = true;
+    if (clean) renderer.setAnimationLoop(null);
+  }
+});
+document.getElementById('title').textContent = 'Micro-inverter, 250 W';
+</script>
+</body>
+</html>

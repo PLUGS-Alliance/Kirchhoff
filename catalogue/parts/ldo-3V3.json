@@ -1,0 +1,47 @@
+{
+ "type": "ldo-3V3",
+ "about": "What PLUGS buys for the type ldo-3V3 of devices/micro-inverter.json: its maker, an order number for each value, its body, and the KiCad model or the shape that draws it.",
+ "device_part": "MCP1703AT-3302E/DB",
+ "maker": "Microchip",
+ "land": "SOT-223",
+ "orders": {
+  "MCP1703A 3.3 V": {
+   "maker": "Microchip",
+   "number": "MCP1703AT-3302E/DB",
+   "mark": "K",
+   "source": "microchip-mcp1703at-3302e-db, DS20005122B p.29 product identification (a...g examples); p.22 package drawing C04-032B",
+   "read": "2026-12-20",
+   "description": "250 mA, 16 V low-quiescent LDO, 3.3 V, 2 % tolerance, -40 to 125 °C, SOT-223-3, tape and reel",
+   "for": [
+    "U7"
+   ],
+   "note": "Input is limited to 16 V; fine on a 12 V rail."
+  }
+ },
+ "body": {
+  "datasheet": {
+   "body_length": "6.50 mm (6.30-6.70)",
+   "body_width": "3.50 mm (3.30-3.70)",
+   "overall_width": "7.00 mm (6.70-7.30)",
+   "height": "1.80 mm max (molded 1.60)",
+   "pitch": "2.30 mm",
+   "lead_width": "0.76 mm"
+  },
+  "datasheet_source": "microchip-mcp1703at-3302e-db, DS20005122B p.29 product identification (a...g examples); p.22 package drawing C04-032B",
+  "kicad": {
+   "footprint": "SOT-223-3_TabPin2",
+   "library": "Package_TO_SOT_SMD",
+   "model": "Package_TO_SOT_SMD.3dshapes/SOT-223.step",
+   "licence": "KiCad libraries, CC-BY-SA 4.0 with the KiCad libraries exception; the footprint file is kept in catalogue/kicad, the model is read from a KiCad install"
+  },
+  "height": [
+   "1.8 mm",
+   "K",
+   "microchip-mcp1703at-3302e-db, DS20005122B p.29 product identification (a...g examples); p.22 package drawing C04-032B"
+  ]
+ },
+ "sources": {
+  "microchip-mcp1703at-3302e-db": "https://ww1.microchip.com/downloads/en/DeviceDoc/20005122B.pdf"
+ },
+ "notes": []
+}

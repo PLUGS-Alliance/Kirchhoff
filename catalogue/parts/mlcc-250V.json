@@ -1,0 +1,50 @@
+{
+ "type": "mlcc-250V",
+ "about": "What PLUGS buys for the type mlcc-250V of devices/micro-inverter.json: its maker, an order number for each value, its body, and the KiCad model or the shape that draws it.",
+ "device_part": "C3225X7R2E104M200AE",
+ "maker": "TDK",
+ "land": "1210",
+ "orders": {
+  "100 nF": {
+   "maker": "TDK",
+   "number": "C3225X7R2E104M200AE",
+   "mark": "K",
+   "source": "tdk-c3225x7r2e104m200ae, TDK Product Center part page: status Production (NRND)",
+   "read": "2026-12-20",
+   "description": "MLCC 100 nF ±20 %, 250 V, X7R, 1210, soft termination",
+   "for": [
+    "C9",
+    "C10"
+   ],
+   "note": "DISCREPANCY: the number exists but TDK marks it NRND (not recommended for new designs). The K and AA variants I could find are NRND too. Pick a replacement from another maker before release; I did not confirm one.",
+   "alternates": [
+    "C3225X7R2E104M200AA (also NRND)",
+    "C3225X7R2E104K200AA (±10 %, also NRND)"
+   ]
+  }
+ },
+ "body": {
+  "datasheet": {
+   "length": "3.20 +0.50/-0.40 mm",
+   "width": "2.50 ±0.30 mm",
+   "height": "2.00 +0.30/-0.20 mm",
+   "terminal": "0.20 mm min"
+  },
+  "datasheet_source": "tdk-c3225x7r2e104m200ae, TDK Product Center part page: status Production (NRND)",
+  "kicad": {
+   "footprint": "C_1210_3225Metric",
+   "library": "Capacitor_SMD",
+   "model": "Capacitor_SMD.3dshapes/C_1210_3225Metric.step",
+   "licence": "KiCad libraries, CC-BY-SA 4.0 with the KiCad libraries exception; the footprint file is kept in catalogue/kicad, the model is read from a KiCad install"
+  },
+  "height": [
+   "2 mm",
+   "K",
+   "tdk-c3225x7r2e104m200ae, TDK Product Center part page: status Production (NRND)"
+  ]
+ },
+ "sources": {
+  "tdk-c3225x7r2e104m200ae": "https://product.tdk.com/en/search/capacitor/ceramic/mlcc/info?part_no=C3225X7R2E104M200AE"
+ },
+ "notes": []
+}

@@ -1,0 +1,5 @@
+# Made again by product/make.sh, and too large to keep: KiCad's 3D picture of the board (11 MB), the viewer's copy of
+# every file, and KiCad's own settings for its window.
+board.glb
+viewer/
+*.kicad_prl

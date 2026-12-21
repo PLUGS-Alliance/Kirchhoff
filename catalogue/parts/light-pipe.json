@@ -1,0 +1,71 @@
+{
+ "type": "light-pipe",
+ "about": "A part of the product that is not on the board: the sealed light pipe from the lamp on the board through the lid.",
+ "maker": "Bivar",
+ "orders": {
+  "*": {
+   "maker": "Bivar",
+   "number": "PLTR5-40MM-PR2",
+   "mark": "K",
+   "source": "research, Bivar catalogue (read)",
+   "read": "2026-12-20",
+   "description": "Rigid panel-mount light pipe, 5 mm lens, IP67 seal (white seal), round lens round face, clear, body 40 mm (1.575 in). Variants by colour -PR1 (black) / -PR2 (white); other lengths exist as PLTR5-xxx.",
+   "note": "At 40 mm it ends about 4 mm above the lamp in this box. Mentor 1293.8001 (43 to 44.5 mm) or a flexible guide may fit better; not researched."
+  }
+ },
+ "sources": {
+  "research": "https://catalog.bivar.com/item/rigid-panel-press-fit/pltr/pltr5-40mm-pr2"
+ },
+ "body": {
+  "frame": "x and y as the board, z up. The origin is on the pipe's axis at the outside face of the lid.",
+  "shape": [
+   {
+    "form": "cylinder",
+    "axis": "z",
+    "centre": [
+     "0 mm",
+     "0 mm",
+     "1.5 mm"
+    ],
+    "diameter": "6.5 mm",
+    "length": "3 mm",
+    "colour": "#e8eef2"
+   },
+   {
+    "form": "cylinder",
+    "axis": "z",
+    "centre": [
+     "0 mm",
+     "0 mm",
+     "-20 mm"
+    ],
+    "diameter": "5 mm",
+    "length": "40 mm",
+    "colour": "#dfe9ee"
+   }
+  ],
+  "shape_mark": "E",
+  "shape_source": "research, a 5 mm pipe 40 mm long under the panel",
+  "long": [
+   "40 mm",
+   "K",
+   "research, the part number"
+  ],
+  "gap_most": [
+   "1 mm",
+   "E",
+   "design, how far the pipe may end above the lamp before it loses most of its light"
+  ]
+ },
+ "figures": {
+  "ip": "IP67",
+  "lens": "5 mm",
+  "body_length": "40 mm"
+ },
+ "dimensions_read": {
+  "hole": "round, size not confirmed",
+  "panel": "thickness range not confirmed",
+  "length": "40 mm"
+ },
+ "listing": "n/a"
+}

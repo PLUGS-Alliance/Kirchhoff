@@ -1,0 +1,37 @@
+{
+ "type": "clinch-nut",
+ "about": "A part of the product that is not on the board: the threads that the lid screws go into, pressed into the base's rim, since 3 mm of tapped aluminium holds an M4 by only 0.75 of its diameter.",
+ "maker": "PEM (Penn Engineering)",
+ "orders": {
+  "*": {
+   "maker": "PEM (Penn Engineering)",
+   "number": "CLS-M4-1",
+   "mark": "E",
+   "source": "research, PEM catalogue page (read for CLA), search snippet for CLS",
+   "read": "2026-12-20",
+   "description": "Self-clinching nut M4 x 0.7. CLS: stainless, for sheet up to HRB 70 / HB 125 (E). CLA: aluminium nut, 1.00 mm min sheet, hole 5.94 mm +0.08, edge 7.10 mm, sheet hardness HRB 50 / HB 82 or 89 (the two sources disagree).",
+   "note": "6063-T5 (about HB 60) suits CLA and CLS; 6061-T6 (about HB 95) is too hard for CLA, use CLS or inserts. The CLS minimum thickness was not seen: confirm. Nut on a 12 mm rim: edge distance 6.9-7.1 mm from hole centre leaves at least 5 mm: OK. A clinched nut protrudes slightly on the rim's far side: check it clears the inside corner."
+  }
+ },
+ "sources": {
+  "research": "https://catalog.pemnet.com/item/nuts-types-s-ss-cls-clss-cla-sp/self-clinching-nuts-type-cla-metric/cla-m4-1"
+ },
+ "body": {
+  "outside": [
+   "7.9 mm",
+   "?",
+   "design, a CLS-M4 as commonly tabled"
+  ]
+ },
+ "figures": {
+  "thread": "M4 x 0.7"
+ },
+ "dimensions_read": {
+  "hole_CLS": "5.41 mm (E, search snippet of PEM page)",
+  "hole_CLA": "5.94 mm +0.08",
+  "min_sheet_CLA": "1.00 mm (shank code 1)",
+  "edge_CLS": "6.9 mm",
+  "edge_CLA": "7.10 mm"
+ },
+ "listing": "n/a"
+}

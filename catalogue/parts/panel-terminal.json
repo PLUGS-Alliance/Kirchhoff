@@ -1,0 +1,56 @@
+{
+ "type": "panel-terminal",
+ "about": "What PLUGS buys for the type panel-terminal of devices/micro-inverter.json: its maker, an order number for each value, its body, and the KiCad model or the shape that draws it.",
+ "device_part": "MKDSN 2,5/2-5,08",
+ "maker": "Phoenix Contact",
+ "land": "MKDSN-2",
+ "orders": {
+  "2 pole 5.08 mm": {
+   "maker": "Phoenix Contact",
+   "number": "1888687",
+   "mark": "E",
+   "source": "phoenix-contact-1888687, Phoenix page blocked (403); order number and ranges read from search results quoting the Phoenix datasheet and RS/Element14 listings",
+   "read": "2026-12-20",
+   "description": "MKDSN 2,5/ 2-5,08 PCB terminal block, 2 positions, 5.08 mm pitch, screw",
+   "for": [
+    "J1"
+   ],
+   "note": "Phoenix site refused my fetch, so this is E. The order number 1888687 is the MKDSN 2,5/ 2-5,08. 1727010 (the number I guessed) was not found. 1730395 is the MKDS (no N). Height and depth must be checked against Phoenix's STEP file before the 3D model is trusted."
+  }
+ },
+ "body": {
+  "datasheet": {
+   "length_along_row": "10.16 mm (2 x 5.08)",
+   "depth": "about 15 mm",
+   "height": "9.5 mm per distributors; Phoenix page via search says 18.5, unresolved",
+   "pin": "0.8 x 0.9 mm, hole 1.3 mm"
+  },
+  "datasheet_source": "phoenix-contact-1888687, Phoenix page blocked (403); order number and ranges read from search results quoting the Phoenix datasheet and RS/Element14 listings",
+  "kicad": {
+   "footprint": "TerminalBlock_Phoenix_MKDS-3-2-5.08_1x02_P5.08mm_Horizontal",
+   "library": "TerminalBlock_Phoenix",
+   "model": "TerminalBlock_Phoenix.3dshapes/TerminalBlock_Phoenix_MKDS-3-2-5.08_1x02_P5.08mm_Horizontal.step",
+   "licence": "KiCad libraries, CC-BY-SA 4.0 with the KiCad libraries exception; the footprint file is kept in catalogue/kicad, the model is read from a KiCad install"
+  },
+  "height": [
+   "9.5 mm",
+   "?",
+   "phoenix-contact-1888687, Phoenix page blocked (403); order number and ranges read from search results quoting the Phoenix datasheet and RS/Element14 listings"
+  ]
+ },
+ "sources": {
+  "phoenix-contact-1888687": "https://www.phoenixcontact.com/us/products/1888687/pdf"
+ },
+ "notes": [
+  "Height unresolved: distributors give 9.5 mm, Phoenix's page as a search showed it 18.5 mm. The land keeps 18.5 mm, the worse case for the lid. The KiCad model is of the bigger MKDS 3 series and stands 18 mm: check against Phoenix's own STEP file."
+ ],
+ "entry": {
+  "side": "+y",
+  "up": [
+   "5 mm",
+   "?",
+   "design, read from the KiCad model of MKDS 3; Phoenix's drawing was not read"
+  ],
+  "ferrule": "ferrule-14"
+ }
+}

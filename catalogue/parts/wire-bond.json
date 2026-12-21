@@ -1,0 +1,32 @@
+{
+ "type": "wire-bond",
+ "about": "A part of the product that is not on the board: the short wire that bonds the lid to the earth stud.",
+ "maker": "Alpha Wire",
+ "orders": {
+  "*": {
+   "maker": "Alpha Wire",
+   "number": "3079 GY005 (green and yellow, 14 AWG)",
+   "mark": "E",
+   "source": "design, from the research note on green and yellow wire",
+   "read": "2026-12-20",
+   "description": "the short wire that bonds the lid to the earth stud",
+   "note": ""
+  }
+ },
+ "sources": {},
+ "body": {
+  "outside": [
+   "3.1 mm",
+   "E",
+   "design"
+  ],
+  "colours": {
+   "bond": "#3a9a3a"
+  },
+  "bend": [
+   "3 pieces",
+   "E",
+   "design: three of the wire's diameters, as for the PV wire"
+  ]
+ }
+}

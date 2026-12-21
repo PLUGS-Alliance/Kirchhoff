@@ -1,0 +1,67 @@
+{
+ "type": "chip-0805",
+ "about": "What PLUGS buys for the type chip-0805 of devices/micro-inverter.json: its maker, an order number for each value, its body, and the KiCad model or the shape that draws it.",
+ "device_part": "CRCW0805",
+ "maker": "Vishay",
+ "land": "0805",
+ "orders": {
+  "2.2 ohm": {
+   "maker": "Vishay",
+   "number": "CRCW08052R20FNEA",
+   "mark": "K",
+   "source": "vishay-crcw08052r20fnea, p.2 TCR/range table: 1 % 1 to 9.76 ohm is N (±200 ppm/K) only",
+   "read": "2026-12-20",
+   "description": "Thick-film chip resistor 0805, 1 %, 200 ppm/K (the only 1 % TCR offered below 10 ohm), reel of 5000",
+   "for": [
+    "R3",
+    "R4"
+   ],
+   "note": "Differs from the K-TCR pattern used for the other values: below 10 ohm the 1 % range is ±200 ppm/K, so the code ends FNEA not FKEA. Part number built from the maker's key (p.3 'Part number and product description'); E96 values 1 % are in the range table (p.2). Not looked up as a stand-alone listing."
+  },
+  "47 ohm": {
+   "maker": "Vishay",
+   "number": "CRCW080547R0FKEA",
+   "mark": "K",
+   "source": "vishay-crcw080547r0fkea, p.2 table; p.3 key",
+   "read": "2026-12-20",
+   "description": "Thick-film chip resistor 0805, 1 %, 100 ppm/K, reel of 5000",
+   "for": [
+    "R10",
+    "R12",
+    "R14",
+    "R16"
+   ],
+   "note": "Part number built from the maker's key (p.3 'Part number and product description'); E96 values 1 % are in the range table (p.2). Not looked up as a stand-alone listing."
+  }
+ },
+ "body": {
+  "datasheet": {
+   "length": "2.0 +0.20/-0.10 mm",
+   "width": "1.25 ±0.15 mm",
+   "height": "0.5 ±0.10 mm",
+   "terminal_length": "0.3 ±0.2 mm"
+  },
+  "datasheet_source": "vishay-crcw08052r20fnea, p.2 TCR/range table: 1 % 1 to 9.76 ohm is N (±200 ppm/K) only",
+  "kicad": {
+   "footprint": "R_0805_2012Metric",
+   "library": "Resistor_SMD",
+   "model": "Resistor_SMD.3dshapes/R_0805_2012Metric.step",
+   "licence": "KiCad libraries, CC-BY-SA 4.0 with the KiCad libraries exception; the footprint file is kept in catalogue/kicad, the model is read from a KiCad install"
+  },
+  "height": [
+   "0.5 mm",
+   "K",
+   "vishay-crcw08052r20fnea, p.2 TCR/range table: 1 % 1 to 9.76 ohm is N (±200 ppm/K) only"
+  ]
+ },
+ "sources": {
+  "vishay-crcw08052r20fnea": "https://www.vishay.com/docs/20035/dcrcwe3.pdf",
+  "vishay-crcw080547r0fkea": "https://www.vishay.com/docs/20035/dcrcwe3.pdf"
+ },
+ "notes": [],
+ "mass": [
+  "5.5 mg",
+  "K",
+  "vishay-crcw08052r20fnea, p.2 TCR/range table: 1 % 1 to 9.76 ohm is N (±200 ppm/K) only"
+ ]
+}

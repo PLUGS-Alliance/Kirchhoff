@@ -1,0 +1,45 @@
+{
+ "type": "ferrule-14",
+ "about": "A part of the product that is not on the board: the sleeve crimped on each wire end that goes into a screw terminal.",
+ "maker": "Phoenix Contact",
+ "orders": {
+  "*": {
+   "maker": "Phoenix Contact",
+   "number": "3200522 (AI 2,5-8 BU)",
+   "mark": "E",
+   "source": "research, Phoenix page via search snippet",
+   "read": "2026-12-20",
+   "description": "Insulated ferrule 2.5 mm2 / AWG 14, 8 mm sleeve, blue, 100 pieces. Used on both terminal blocks (Phoenix MKDSN and Würth 691216410002).",
+   "note": "Crimp tool: CRIMPFOX 6 (1212034), listed as compatible; CRIMPFOX DUO 10 (1031721) another. Twin ferrules not needed. MKDSN 2,5/2-5,08 order number 1888687 per Phoenix PDF snippet (not verified; the number 1757242 is a different header). Stripping length for MKDSN and the Würth terminal's wire range not confirmed."
+  }
+ },
+ "sources": {
+  "research": "https://phoenixcontact.com/product/3200522"
+ },
+ "body": {
+  "sleeve": [
+   "8 mm",
+   "K",
+   "research, the name: an 8 mm sleeve"
+  ],
+  "long": [
+   "14 mm",
+   "E",
+   "design, the sleeve and its collar"
+  ],
+  "collar": [
+   "4.2 mm",
+   "E",
+   "design, the collar's outside"
+  ]
+ },
+ "figures": {
+  "cross_section": "2.5 mm2 max flexible",
+  "awg": 14,
+  "pack": 100
+ },
+ "dimensions_read": {
+  "sleeve": "8 mm long (name)"
+ },
+ "listing": "UL-recognised family per maker overview (not confirmed for this item)"
+}

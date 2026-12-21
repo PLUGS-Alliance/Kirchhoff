@@ -1,0 +1,83 @@
+{
+ "type": "fuse",
+ "about": "What PLUGS buys for the type fuse of devices/micro-inverter.json: its maker, an order number for each value, its body, and the KiCad model or the shape that draws it.",
+ "device_part": "021506.3MXP, 6.3 A time-lag",
+ "maker": "Littelfuse",
+ "land": "axial-fuse",
+ "orders": {
+  "6.3 A": {
+   "maker": "Littelfuse",
+   "number": "021506.3MXEP",
+   "mark": "E",
+   "source": "littelfuse-215, Littelfuse 215 datasheet page 4 (dimensions, part numbering) and page 3 (table)",
+   "read": "2026-12-20",
+   "description": "6.3 A time-lag 5 x 20 mm ceramic fuse with axial leads",
+   "for": [
+    "F1"
+   ],
+   "note": "The device file names 021506.3MXP, which is the cartridge with no leads. The axial body is 21.5 +/-1.0 mm long, so the land's 22.5 mm pitch leaves the leads no room to bend: the land needs at least 25.4 mm. Breaking capacity for 4 to 6.3 A is 100 A at 305 VAC, not the 1500 A of the series headline. Maker datasheet gives the part-numbering system and the axial drawing; the exact string 021506.3MXEP is confirmed on distributor result lists (Digi-Key 'Fuse Cartridge, Ceramic Through Hole 5mm x 20mm (Axial)', LCSC C142790, Farnell/Buerklin) from search summaries only, so the full order code is E. Leaded versions carry their own UL file suffix (NBK...-E10480B/F) for the PS(E) mark."
+  }
+ },
+ "body": {
+  "datasheet": {
+   "body_dia_mm": "5.5 +/-0.3 (axial drawing, 1 A to 20 A)",
+   "body_length_mm": "21.5 +/-1.0",
+   "lead_length_each_mm": "40 +/-1.0 (as drawn, before forming)",
+   "lead_dia_mm": "0.65 +/-0.05 (ratings up to 6.3 A; 0.8 above 6.3 A, 1.2 above 12 A)",
+   "lead_material": "tin-plated copper"
+  },
+  "datasheet_source": "littelfuse-215, page 4",
+  "shape": [
+   {
+    "form": "cylinder",
+    "axis": "x",
+    "centre": [
+     "0 mm",
+     "0 mm",
+     "3.5 mm"
+    ],
+    "diameter": "5.5 mm",
+    "length": "15.0 mm",
+    "colour": "#eae6dc"
+   },
+   {
+    "form": "cylinder",
+    "axis": "x",
+    "centre": [
+     "-8.95 mm",
+     "0 mm",
+     "3.5 mm"
+    ],
+    "diameter": "5.7 mm",
+    "length": "3.6 mm",
+    "colour": "#c9ccd1"
+   },
+   {
+    "form": "cylinder",
+    "axis": "x",
+    "centre": [
+     "8.95 mm",
+     "0 mm",
+     "3.5 mm"
+    ],
+    "diameter": "5.7 mm",
+    "length": "3.6 mm",
+    "colour": "#c9ccd1"
+   }
+  ],
+  "shape_mark": "K",
+  "shape_source": "littelfuse, p. 4, axial drawing",
+  "colours": "colours are for the picture, chosen here from the maker photos",
+  "height": [
+   "6.35 mm",
+   "E",
+   "littelfuse-215, page 4: a 5.7 mm end cap whose axis stands 3.5 mm above the board on its bent leads, as the shape draws it"
+  ]
+ },
+ "sources": {
+  "littelfuse-215": "https://www.littelfuse.com/~/media/electronics/datasheets/fuses/littelfuse_fuse_215_datasheet.pdf.pdf"
+ },
+ "notes": [
+  "021506.3MXP is a REAL Littelfuse code (215 series, 6.3 A, 250 V, time-lag, ceramic, 5x20 mm; Standard Sheet 5 of IEC 60127-2), and its figures are right: cold resistance 0.0108 ohm = 10.8 mohm and nominal melting I2t 128.75 A2s (at 10x rating) are in the maker table (K). WRONG for the device file: (1) MXP is the plain cartridge with no leads; the axial (pigtail) version is 021506.3MXEP (option E). (2) The 22.5 mm hole spacing does not fit: the axial body is 21.5 +/-1.0 mm long, so up to 22.5 mm: no clearance for the leads to leave the caps; use at least 25.4 mm (lead length 40 mm each side allows it) or a lead-formed 27.5 mm; lead 0.65 mm in a 1 mm hole is fine. (3) Breaking capacity: the table headline is 1500 A @ 250 VAC, but a footnote gives 4 A to 6.3 A as 100 A @ 305 VAC and 1000 A @ 72 VDC, and the agency listing may differ. A 6.3 A fuse in a 120 V branch is fine; do not claim 1500 A for 6.3 A without the agency certificate. (4) The fuse is 'Recognized' (component) to UL/CSA 248-1 and 248-14: cURus file E10480 (0.125 A to 20 A), CSA file 29862 (0.5 A to 12 A, so 6.3 A is in range), also PS(E) NBK files for Japan, VDE 40013521, ENEC, CCC, KC and others. (5) Sizing is a design "
+ ]
+}
