@@ -239,10 +239,11 @@ fn board(device: &Json, hand_in: &Json, data: &Data) -> Result<(Json, Vec<String
     if !missing.is_empty() {
         return Err(broken(format!("the family file lists board parts that its reference lacks: {}", missing.join(", "))));
     }
+    let mark = data.word("names.board_mark").map_err(broken)?;
     let mut marked: Vec<(String, Json)> = Vec::new();
     for (name, part) in &parts {
         if contains(&family.board_parts, name.as_str()) {
-            marked.push((format!("{}_B", name), part.clone()));
+            marked.push((format!("{}{}", name, mark), part.clone()));
         }
     }
     let mut outside = family.given_nets.clone();
@@ -265,8 +266,9 @@ fn board(device: &Json, hand_in: &Json, data: &Data) -> Result<(Json, Vec<String
         Some(sense) if is_object(sense) => sense.clone(),
         _ => Json::Object(Vec::new()),
     };
-    let line = own(upper(str_of(sense.get("line").unwrap_or(&Json::Text(family.line.clone()))).as_str()), &inner);
-    let neutral = own(upper(str_of(sense.get("neutral").unwrap_or(&Json::Text(family.neutral.clone()))).as_str()), &inner);
+    let own_mark = data.word("names.own_mark").map_err(broken)?;
+    let line = own(upper(str_of(sense.get("line").unwrap_or(&Json::Text(family.line.clone()))).as_str()), &inner, own_mark.as_str());
+    let neutral = own(upper(str_of(sense.get("neutral").unwrap_or(&Json::Text(family.neutral.clone()))).as_str()), &inner, own_mark.as_str());
     let mut kept: Vec<(String, Json)> = Vec::new();
     for (name, mut part) in marked {
         let type_name = match part.get("type") {
@@ -301,9 +303,9 @@ fn board(device: &Json, hand_in: &Json, data: &Data) -> Result<(Json, Vec<String
 }
 
 /// A net of the hand-in that has the name of one of the board's inner nets gets a mark.
-fn own(net: String, inner: &[String]) -> String {
+fn own(net: String, inner: &[String], mark: &str) -> String {
     if contains(inner, net.as_str()) {
-        format!("{}_OWN", net)
+        format!("{}{}", net, mark)
     } else {
         net
     }
@@ -466,10 +468,11 @@ fn take_part(name: &str, said: &Json, inner: &[String], data: &Data, faults: &mu
             return Ok(None);
         }
     }
+    let own_mark = data.word("names.own_mark").map_err(broken)?;
     let mut pins = Vec::new();
     for (pin, net) in &pins_given {
         let net = text_of(net).unwrap_or("");
-        pins.push((pin.clone(), Json::Text(own(upper(net), inner))));
+        pins.push((pin.clone(), Json::Text(own(upper(net), inner, own_mark.as_str()))));
     }
     let mut part = Json::Object(vec![(String::from("type"), Json::Text(key.clone())), (String::from("pins"), Json::Object(pins))]);
     let at = |field: &str| format!("{}.{}", name, field);
@@ -789,8 +792,15 @@ pub fn build(data: &Data, hand_in: &Json) -> Result<Json, Refused> {
     if let Some(sources) = get_mut(&mut device, "sources") {
         put(sources, "hand-in", text("the hand-in that this file was built from"));
     }
+    let board_names = names_of(get(&device, "parts"));
     let mut touched: Vec<Taken> = Vec::new();
     for (name, said) in &given {
+        // The board's names carry a mark that a hand-in's could carry too, and then one part would take the other's
+        // place. The brief asks for letters and digits, so such a name is refused as no name.
+        if contains(&board_names, name.as_str()) {
+            faults.push(data.say("part_name", &[("said", crate::py::quoted(name.as_str()))]));
+            continue;
+        }
         let (kind, part) = match take_part(name.as_str(), said, &inner, data, &mut faults)? {
             Some(taken) => taken,
             None => continue,
@@ -862,8 +872,34 @@ pub fn build(data: &Data, hand_in: &Json) -> Result<Json, Refused> {
         left.push(Json::Text(name));
     }
     put(&mut device, "ignored", Json::List(left));
-    let _ = family;
+
+    // The promise of specs/Lib.antt, checked by holds.rt: the device holds each part of the hand-in that was kept,
+    // and besides those only the board's.
+    let mark = data.word("names.board_mark").map_err(broken)?;
+    let mut kept = Vec::new();
+    for (name, _) in &given {
+        kept.push(name.clone());
+    }
+    let mut board_listed = Vec::new();
+    for name in &family.board_parts {
+        board_listed.push(format!("{}{}", name, mark));
+    }
+    let made = names_of(get(&device, "parts"));
+    if !crate::holds::holds(made.as_slice(), kept.as_slice(), board_listed.as_slice()) {
+        return Err(broken(String::from("the device holds other parts than the hand-in's and the board's")));
+    }
     Ok(device)
+}
+
+/// The names of the parts of a device file.
+fn names_of(parts: Option<&Json>) -> Vec<String> {
+    let mut names = Vec::new();
+    if let Some(Json::Object(fields)) = parts {
+        for (name, _) in fields {
+            names.push(name.clone());
+        }
+    }
+    names
 }
 
 /// The hand-in's nets join the file's list, and a net that only small resistors reach is inside a row of them.

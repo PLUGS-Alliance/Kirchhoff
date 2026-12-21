@@ -343,7 +343,9 @@
    "part_longest": 12,
    "net_longest": 16,
    "device_longest": 60,
-   "unnamed": "hand-in"
+   "unnamed": "hand-in",
+   "board_mark": "_B",
+   "own_mark": "_OWN"
   },
   "resistor_types": {
    "from_watts": 1,

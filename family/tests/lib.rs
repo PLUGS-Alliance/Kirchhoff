@@ -193,6 +193,26 @@ pub fn cases() -> Vec<String> {
     wrong
 }
 
+/// A hand-in part named as a board part is once marked would take that part's place. Python's builder lets it, and
+/// builds a device without the board's part, so here the Rattle builder parts from it: it refuses the name.
+pub fn board_name() -> Vec<String> {
+    let mut hand_in = parsed(include_str!("hand-ins/reference.json"));
+    let first = match hand_in.get("parts") {
+        Some(Json::Object(fields)) if !fields.is_empty() => fields[0].clone(),
+        _ => return vec![String::from("the reference hand-in has no parts")],
+    };
+    if let Some(parts) = family::obj::get_mut(&mut hand_in, "parts") {
+        remove(parts, first.0.as_str());
+        put(parts, "J1_B", first.1);
+    }
+    let wanted = vec![String::from("'J1_B' is no name for a part: use letters and digits")];
+    match built(&given(), &hand_in) {
+        Ok(_) => vec![String::from("a hand-in part named J1_B was built in place of the board's J1")],
+        Err(faults) if faults == wanted => Vec::new(),
+        Err(faults) => vec![format!("a hand-in part named J1_B was refused otherwise: {}", faults.join("; "))],
+    }
+}
+
 pub fn derived() -> Vec<String> {
     let given = given();
     let data = match given.read() {
@@ -222,6 +242,7 @@ pub fn all() -> Vec<String> {
     wrong.extend(reference());
     wrong.extend(last_night());
     wrong.extend(cases());
+    wrong.extend(board_name());
     wrong.extend(derived());
     wrong
 }
@@ -248,6 +269,11 @@ fn builds_last_night() {
 #[test]
 fn refuses_each_broken_rule_as_python_did() {
     holds(cases());
+}
+
+#[test]
+fn refuses_a_board_part_s_name() {
+    holds(board_name());
 }
 
 #[test]

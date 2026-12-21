@@ -1,0 +1,32 @@
+-- What each loop of holds.rt keeps, and what shrinks in it.
+
+from RattleGenerated.Prelude use ThisTarget
+mod invariants {𝓁} ⦃this_target : ThisTarget⦄ where
+
+from Prim.Native.Nat use ℕ, ◌-◌, ◌<◌
+use Rattle.family.crate.given {𝓁} as given
+from Rattle.family.specs use Among
+from native.List use get_elem?, length
+from std.List use List
+from std.Logic use ◌⊎◌
+from std.Option use some
+from std.Path use ◌≡◌
+
+abbrev pub holds-among : given.holds-among-given
+holds-among = record {
+  loop-i = λ _. Unit {0};
+  loop-i-measure = λ now. length now.names.now - now.i;
+}
+
+abbrev pub holds-each_among : given.holds-each_among-given
+holds-each_among = record {
+  loop-i = λ now. (j : ℕ) (x : List ℕ) → j < now.i → get_elem? now.names.now j ≡ some x → Among now.all.now x;
+  loop-i-measure = λ now. length now.names.now - now.i;
+}
+
+abbrev pub holds-each_among_either : given.holds-each_among_either-given
+holds-each_among_either = record {
+  loop-i = λ now. (j : ℕ) (x : List ℕ) → j < now.i → get_elem? now.names.now j ≡ some x
+      → Among now.one.now x ⊎ Among now.other.now x;
+  loop-i-measure = λ now. length now.names.now - now.i;
+}

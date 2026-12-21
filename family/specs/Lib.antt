@@ -1,0 +1,28 @@
+-- What the family's builder promises.
+--
+-- A device file's parts are named. The builder keeps the parts of a hand-in, under their own names, and adds the
+-- control board's parts that the family file lists, under marked names. So the device holds each part of the hand-in,
+-- and besides those only the board's. A name is compared as its bytes.
+
+from Prim.Native.Nat use ℕ
+from native.List use get_elem?
+from std.List use List
+from std.Logic use ◌⊎◌
+from std.Option use some
+from std.Path use ◌≡◌
+
+-- A name is at some place in a list of names.
+abbrev pub Among : List (List ℕ) → List ℕ → Type 0
+Among names x = (i : ℕ) × (get_elem? names i ≡ some x)
+
+-- Each name of the first list is among the second.
+abbrev pub EachAmong : List (List ℕ) → List (List ℕ) → Type 0
+EachAmong names all = (i : ℕ) (x : List ℕ) → get_elem? names i ≡ some x → Among all x
+
+-- Each name of the first list is among the second or the third.
+abbrev pub EachAmongEither : List (List ℕ) → List (List ℕ) → List (List ℕ) → Type 0
+EachAmongEither names one other = (i : ℕ) (x : List ℕ) → get_elem? names i ≡ some x → Among one x ⊎ Among other x
+
+-- The device holds each part of the hand-in, and each of its parts is the hand-in's or the board's.
+abbrev pub Holds : (device hand_in board : List (List ℕ)) → Type 0
+Holds device hand_in board = EachAmong hand_in device × EachAmongEither device hand_in board

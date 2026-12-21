@@ -4,6 +4,8 @@ load("@rattle//bazel:rules.bzl", "rattle_binary", "rattle_library", "rattle_test
 rattle_library(
     name = "family",
     srcs = glob(["src/**"]),
+    proofs = glob(["proofs/**"]),
+    specs = glob(["specs/**"]),
     visibility = ["//visibility:public"],
     deps = [
         "//json",

@@ -13,6 +13,7 @@ pub mod build;
 pub mod circuit;
 pub mod data;
 pub mod derive;
+pub mod holds;
 pub mod obj;
 pub mod py;
 pub mod wires;
