@@ -39,7 +39,9 @@ fn explain(departures: &[Departure], check: &str, kind: &str, code: (u32, u32), 
             let field = departure.fields.iter().any(|field| field == word.0);
             let first = code.0 & departure.first.0 == departure.first.1;
             let code = first && code.1 & departure.second.0 == departure.second.1;
-            if departure.check == check && kinds && field && code && bits & departure.bits != 0 {
+            // Where the departure says what ours has to be, any other answer is a fault of ours.
+            let right = departure.ours.map_or(true, |ours| word.1 & departure.bits == ours);
+            if departure.check == check && kinds && field && code && right && bits & departure.bits != 0 {
                 bits &= !departure.bits;
                 if !names.contains(&departure.id) {
                     names.push(departure.id.clone());
@@ -85,6 +87,75 @@ pub fn tests(tests: &[Test], ours: &[u8], theirs: &[u8], records: u32, departure
         out.push(Apart { at: k, kind, what, words, known });
     }
     out
+}
+
+/// A scene of a log: the lines of the handlers, and the main program's line that ends it.
+type Scene = (Vec<Vec<u32>>, Vec<u32>);
+
+/// Cuts a log into its scenes.
+fn cut(ram: &[u8], variables: u32, (start, base): (u32, u32), long: u32) -> Vec<Scene> {
+    let end = word(ram, variables).unwrap_or(0).wrapping_sub(base).min(ram.len() as u32);
+    let (mut out, mut lines, mut at) = (Vec::new(), Vec::new(), start);
+    while at < end {
+        let main = word(ram, at).unwrap_or(0) >> 16 == 0x7EAD;
+        let count = if main { 3 } else { long };
+        let line: Vec<u32> = (0..count).map(|j| word(ram, at + 4 * j).unwrap_or(0)).collect();
+        at += 4 * count;
+        if main {
+            out.push((std::mem::take(&mut lines), line));
+        } else {
+            lines.push(line);
+        }
+    }
+    out
+}
+
+/// What our model leaves behind when it follows the referee where that leaves Arm's manual: the departure's name, and
+/// the memory.
+pub type Follower = (String, Vec<u8>);
+
+/// Compares two logs scene by scene, so that a line too many in one doesn't shift the others. A scene that differs is
+/// explained only if a follower's is the referee's, word by word. Gives the scenes that were compared, and those that
+/// differ.
+pub fn by_scene(
+    followers: &[Follower],
+    ours: &[u8],
+    theirs: &[u8],
+    variables: u32,
+    records: (u32, u32),
+    main_names: &[&'static str; 3],
+    names: &[&'static str],
+) -> (u32, Vec<Apart>) {
+    let follow: Vec<(&String, Vec<Scene>)> =
+        followers.iter().map(|(name, ram)| (name, cut(ram, variables, records, names.len() as u32))).collect();
+    let mine = cut(ours, variables, records, names.len() as u32);
+    let other = cut(theirs, variables, records, names.len() as u32);
+    let mut out = Vec::new();
+    // A log ends where it is full, so one may hold a few scenes more.
+    for (k, (a, b)) in mine.iter().zip(other.iter()).enumerate() {
+        let mut words: Words = Vec::new();
+        if a.0.len() != b.0.len() {
+            words.push(("lines", a.0.len() as u32, b.0.len() as u32));
+        }
+        for (one, two) in a.0.iter().zip(b.0.iter()) {
+            for (j, &name) in names.iter().enumerate() {
+                if one[j] != two[j] {
+                    words.push((name, one[j], two[j]));
+                }
+            }
+        }
+        for (j, &name) in main_names.iter().enumerate() {
+            if a.1[j] != b.1[j] {
+                words.push((name, a.1[j], b.1[j]));
+            }
+        }
+        if !words.is_empty() {
+            let what = format!("{} from the end", a.1[0] & 0xFFFF);
+            let known = follow.iter().find(|(_, scenes)| scenes.get(k) == Some(b)).map(|(name, _)| (*name).clone());
+            out.push(Apart { at: k as u32, kind: String::from("scene"), what, words, known });
+        }
+    }
+    (mine.len().min(other.len()) as u32, out)
 }
 
 /// Compares two logs, line by line, up to the end of the longer one. `main` and `names` are the words of a line of the

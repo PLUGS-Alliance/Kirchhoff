@@ -33,9 +33,17 @@ pub struct Departure {
     pub fields: Vec<String>,
     /// The bits of a word that may differ. The others still have to be equal.
     pub bits: u32,
+    /// What those bits have to be in our answer, by Arm's manual, where the station says it.
+    pub ours: Option<u32>,
     /// The encodings it holds for, as bits of the two halfwords. All, if the station names none.
     pub first: (u32, u32),
     pub second: (u32, u32),
+}
+
+/// A place where the referee's protection unit leaves Arm's manual, and the flaw that makes ours do the same.
+pub struct Followed {
+    pub id: String,
+    pub flaw: String,
 }
 
 /// Encodings that LLVM's disassembler gets wrong, as bits of the two halfwords.
@@ -66,6 +74,7 @@ pub struct Station {
     pub planted: Vec<Planted>,
     pub departures: Vec<Departure>,
     pub llvm: Vec<Slip>,
+    pub followed: Vec<Followed>,
 }
 
 fn field<'a>(of: &'a Json, path: &str) -> Result<&'a Json, String> {
@@ -167,6 +176,7 @@ pub fn read(source: &str) -> Result<Station, String> {
             kinds: texts(item, "kinds")?,
             fields: texts(item, "fields")?,
             bits: number(item, "bits")?,
+            ours: if item.get("ours").is_some() { Some(number(item, "ours")?) } else { None },
             first: mask(item, "first")?,
             second: mask(item, "second")?,
         });
@@ -178,6 +188,10 @@ pub fn read(source: &str) -> Result<Station, String> {
             first: mask(item, "first")?,
             second: mask(item, "second")?,
         });
+    }
+    let mut followed = Vec::new();
+    for item in list(file, "protection_departures")? {
+        followed.push(Followed { id: text(item, "id")?, flaw: text(item, "flaw")? });
     }
     Ok(Station {
         toolchain: text(file, "assembler.toolchain")?,
@@ -200,5 +214,6 @@ pub fn read(source: &str) -> Result<Station, String> {
         planted,
         departures,
         llvm,
+        followed,
     })
 }

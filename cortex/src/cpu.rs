@@ -918,7 +918,7 @@ impl Chip {
         };
         let mut number = number;
         // The frame is stored with the rights that the program had.
-        let privileged = self.privileged() || self.nvic.protection.flaw == Some(Flaw::FramesWithPrivilege);
+        let privileged = self.privileged() || self.nvic.protection.has(Flaw::StacksWithPrivilege);
         for (k, word) in words.iter().enumerate() {
             if let Err(trap) = self.store(frame.wrapping_add(4 * k as u32), 4, *word, privileged) {
                 let (bits, fault) = match trap {
@@ -997,7 +997,7 @@ impl Chip {
         let frame = self.r[SP];
         let mut words = [0; 8];
         // The frame comes back with the rights of what it goes back to.
-        let privileged = handler || !self.unprivileged || self.nvic.protection.flaw == Some(Flaw::FramesWithPrivilege);
+        let privileged = handler || !self.unprivileged || self.nvic.protection.has(Flaw::UnstacksWithPrivilege);
         for k in 0..8 {
             match self.load(frame.wrapping_add(4 * k as u32), 4, privileged) {
                 Ok(word) => words[k] = word,

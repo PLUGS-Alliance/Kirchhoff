@@ -2,8 +2,8 @@
 
 use crate::random::Random;
 
-/// Regions that a scene sets. The program keeps the three above them for itself.
-const REGIONS: usize = 5;
+/// Regions that a scene sets. The program keeps the four above them for itself.
+const REGIONS: usize = 4;
 /// The arena in which the scenes play, from the bottom of the RAM: memory that the program doesn't use.
 pub const ARENA: u32 = 0x400;
 const ARENA_SIZE: u32 = 0x1000;

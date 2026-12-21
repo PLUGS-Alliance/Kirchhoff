@@ -1,6 +1,9 @@
-@ Tries the memory protection unit. Each scene sets five regions from a table, turns the unit on, and makes one access
+@ Tries the memory protection unit. Each scene sets four regions from a table, turns the unit on, and makes one access
 @ at one address, with or without privilege: a load, a store, a jump, or an exception whose frame goes there. Every
 @ handler writes down what it sees, and so does the main program after each scene.
+@
+@ The program has a region for the processor's own registers. Arm's manual says that the unit never looks there (DDI
+@ 0403E.e, B3.5.1), but Renode's does. The tests of the crate cortex hold that rule.
 @
 @ The checker writes the names in capitals before this text, from the chip's file. The table comes after it.
 
@@ -29,7 +32,7 @@ vectors:
     movt \reg, #((\value) >> 16)
 .endm
 
-.equ ROW, 56                    @ the control word, five regions of two words, the address, the way, the rights
+.equ ROW, 48                    @ the control word, four regions of two words, the address, the way, the rights
 .equ FILL, 0x47704770           @ `bx lr`, twice
 
 reset:
@@ -46,7 +49,12 @@ reset:
 1:  str r1, [r0], #4
     subs r2, #1
     bne 1b
-    @ The program's own regions, above the five that change: its code, its records, and its stack and variables.
+    @ The program's own regions, above the four that change: the processor's registers, its code, its records, and its
+    @ stack and variables.
+    put r0, 0xE0000000 + 16 + 4
+    str r0, [r9, #0xD9C]
+    put r0, 0x13000027
+    str r0, [r9, #0xDA0]
     put r0, CODE + 16 + 5
     str r0, [r9, #0xD9C]
     put r0, CODE_SHAPE
@@ -80,17 +88,17 @@ finished:
     str r3, [r9, #0xD9C]
     str r4, [r9, #0xDA0]
     adds r2, #1
-    cmp r2, #5
+    cmp r2, #4
     bne 3b
-    ldr r5, [r11, #44]
-    ldr r4, [r11, #48]
+    ldr r5, [r11, #36]
+    ldr r4, [r11, #40]
     mvn r6, #0x5A
     msr psp, r5
     ldr r0, [r11]
     str r0, [r9, #0xD94]
     dsb
     isb
-    ldr r0, [r11, #52]
+    ldr r0, [r11, #44]
     msr control, r0
     isb
     tbb [pc, r4]

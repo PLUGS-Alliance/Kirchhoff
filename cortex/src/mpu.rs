@@ -37,8 +37,8 @@ pub struct Protection {
     chosen: u32,
     base: [u32; MOST],
     shape: [u32; MOST],
-    /// A fault that a check plants. Never set in use.
-    pub flaw: Option<Flaw>,
+    /// Faults that a check plants, one bit for each. Never set in use.
+    pub flaws: u32,
 }
 
 /// The faults that a check can plant in the unit.
@@ -50,13 +50,16 @@ pub enum Flaw {
     MapForEveryone,
     ReadsForPrivilegedOnly,
     WritesAsReads,
-    OneByteOnly,
-    FramesWithPrivilege,
+    /// Looks only at the first byte of an access. Renode does.
+    FirstByteOnly,
+    /// Stores an exception's frame with privilege, whatever the program had. Renode does.
+    StacksWithPrivilege,
+    UnstacksWithPrivilege,
 }
 
-pub const FLAWS: [Flaw; 8] = [
+pub const FLAWS: [Flaw; 9] = [
     Flaw::LowestRegionWins, Flaw::ForgetsTheParts, Flaw::RunsAnywhere, Flaw::MapForEveryone, Flaw::ReadsForPrivilegedOnly,
-    Flaw::WritesAsReads, Flaw::OneByteOnly, Flaw::FramesWithPrivilege,
+    Flaw::WritesAsReads, Flaw::FirstByteOnly, Flaw::StacksWithPrivilege, Flaw::UnstacksWithPrivilege,
 ];
 
 /// How many times 2 a region's size is, less one.
@@ -67,7 +70,12 @@ fn power(shape: u32) -> u32 {
 impl Protection {
     pub fn new(count: u32) -> Protection {
         let count = count.min(MOST as u32);
-        Protection { count, control: 0, chosen: 0, base: [0; MOST], shape: [0; MOST], flaw: None }
+        Protection { count, control: 0, chosen: 0, base: [0; MOST], shape: [0; MOST], flaws: 0 }
+    }
+
+    /// Whether a check has planted this fault.
+    pub fn has(&self, flaw: Flaw) -> bool {
+        self.flaws >> flaw as u32 & 1 == 1
     }
 
     pub fn is_on(&self) -> bool {
@@ -157,7 +165,7 @@ impl Protection {
         if power < 31 && from >> (power + 1) != 0 {
             return false;
         }
-        power < 7 || self.flaw == Some(Flaw::ForgetsTheParts) || shape >> (8 + (from >> (power - 2) & 7)) & 1 == 0
+        power < 7 || self.has(Flaw::ForgetsTheParts) || shape >> (8 + (from >> (power - 2) & 7)) & 1 == 0
     }
 
     /// What the unit says of an access at one address. `urgent` is whether the processor runs above every priority that
@@ -168,25 +176,25 @@ impl Protection {
         }
         let mut found = None;
         for k in 0..MOST {
-            if self.covers(k, at) && !(self.flaw == Some(Flaw::LowestRegionWins) && found.is_some()) {
+            if self.covers(k, at) && !(self.has(Flaw::LowestRegionWins) && found.is_some()) {
                 found = Some(self.shape[k]);
             }
         }
         let Some(shape) = found else {
-            let everyone = self.flaw == Some(Flaw::MapForEveryone);
+            let everyone = self.has(Flaw::MapForEveryone);
             return if (privileged || everyone) && self.control & BACKGROUND != 0 { Right::Map } else { Right::Refused };
         };
         let (reads, writes) = match (shape >> 24 & 7, privileged) {
             (1, true) | (2, true) | (3, _) => (true, true),
-            (2, false) if self.flaw == Some(Flaw::ReadsForPrivilegedOnly) => (false, false),
+            (2, false) if self.has(Flaw::ReadsForPrivilegedOnly) => (false, false),
             (2, false) | (5, true) | (6, _) | (7, _) => (true, false),
             _ => (false, false),
         };
         let granted = match access {
             Access::Load => reads,
-            Access::Store if self.flaw == Some(Flaw::WritesAsReads) => reads,
+            Access::Store if self.has(Flaw::WritesAsReads) => reads,
             Access::Store => writes,
-            Access::Fetch if self.flaw == Some(Flaw::RunsAnywhere) => reads,
+            Access::Fetch if self.has(Flaw::RunsAnywhere) => reads,
             Access::Fetch => reads && shape >> 28 & 1 == 0,
         };
         if !granted {

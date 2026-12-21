@@ -373,6 +373,32 @@ fn an_exceptions_frame_that_is_refused_names_no_address() {
 }
 
 #[test]
+fn a_frame_is_stored_and_read_back_with_the_programs_own_rights() {
+    // Only privileged code may touch this stack.
+    let stack = [(RAM + 0x100, shape(1, 7))];
+    for (unprivileged, fault) in [(false, 0), (true, nvic::STACK_REFUSED)] {
+        let mut chip = guarded(&stack, 5);
+        // The program itself may run from where it is without privilege.
+        chip.nvic.write(0xD9C, 16 | 1, u32::MAX);
+        chip.nvic.write(0xDA0, shape(6, 11), u32::MAX);
+        chip.unprivileged = unprivileged;
+        chip.on_process = true;
+        chip.other = TOP;
+        chip.r[13] = RAM + 0x180;
+        run(&mut chip, &[0xDF00], 1);
+        assert_eq!(chip.nvic.fault, fault);
+        if fault == 0 {
+            // The handler takes the program's privilege away, and its frame can't be read back.
+            chip.unprivileged = true;
+            assert!(chip.program(HANDLER, &[0x70, 0x47]));
+            chip.step();
+            assert_eq!(chip.nvic.fault, nvic::UNSTACK_REFUSED);
+            assert_eq!(chip.running, nvic::MEMORY);
+        }
+    }
+}
+
+#[test]
 fn a_long_instruction_is_refused_for_its_second_half() {
     // movs r0, #1, then a long instruction whose second half stands where nothing may run.
     let mut chip = guarded(&[(CODE + 0x20, shape(3, 4) | 1 << 28)], 5);

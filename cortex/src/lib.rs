@@ -257,9 +257,11 @@ impl Chip {
         if k == 15 { self.at } else { self.r[k & 15] }
     }
 
-    /// Plants a fault in the protection unit, for a check. Never used otherwise.
-    pub fn spoil_protection(&mut self, flaw: Flaw) {
-        self.nvic.protection.flaw = Some(flaw);
+    /// Plants faults in the protection unit, for a check. Never used otherwise.
+    pub fn spoil_protection(&mut self, flaws: &[Flaw]) {
+        for &flaw in flaws {
+            self.nvic.protection.flaws |= 1 << flaw as u32;
+        }
     }
 
     /// Whether the processor has locked up after a fault inside a hard fault.
@@ -343,7 +345,7 @@ impl Chip {
                 return Err(Trap::Halted);
             }
         }
-        if at & (size - 1) == 0 || self.nvic.protection.flaw == Some(Flaw::OneByteOnly) {
+        if at & (size - 1) == 0 || self.nvic.protection.has(Flaw::FirstByteOnly) {
             // No region is smaller than an aligned access.
             return Ok(if self.right(at, access, privileged) == Right::Refused { 0 } else { size });
         }

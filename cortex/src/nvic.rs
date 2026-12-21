@@ -191,10 +191,10 @@ impl Nvic {
 
     /// Everything as a reset leaves it.
     pub fn reset(&mut self) {
-        let (lines, flaw) = (self.lines, self.protection.flaw);
+        let (lines, flaws) = (self.lines, self.protection.flaws);
         *self = Nvic::new(self.facts.clone());
         self.lines = lines;
-        self.protection.flaw = flaw;
+        self.protection.flaws = flaws;
     }
 
     /// The priority of an exception before the grouping. Lower is more urgent.

@@ -13,7 +13,7 @@ use cortex::decode::{Kind, KINDS};
 use cortex::facts::{self, Facts, PartKind};
 use cortex::mpu::{Flaw, FLAWS};
 use cortex::Chip;
-use cortexcheck_core::judge::{self, Apart};
+use cortexcheck_core::judge::{self, Apart, Follower};
 use cortexcheck_core::one::{self, Tally, Test};
 use cortexcheck_core::places::{places, Places};
 use cortexcheck_core::random::Random;
@@ -233,15 +233,43 @@ enum Plant {
     Flaw(Flaw),
 }
 
+/// The flaw of the protection unit that has this name.
+fn flaw(name: &str) -> Result<Flaw, String> {
+    match FLAWS.iter().find(|flaw| format!("{:?}", flaw) == name) {
+        Some(flaw) => Ok(*flaw),
+        None => Err(format!("no flaw '{}' of the protection unit", name)),
+    }
+}
+
+/// Our model again, as it would be if it left Arm's manual where Renode does: by each departure alone, and by all.
+fn followers(s: &Setting, facts: &Facts, program: &Program, plant: Plant) -> Result<Vec<Follower>, String> {
+    let mut made = Vec::new();
+    if s.check != "protection" {
+        return Ok(made);
+    }
+    let mut all = Vec::new();
+    for one in s.station.followed.iter() {
+        all.push(flaw(&one.flaw)?);
+        made.push((one.id.clone(), run_ours(s, facts, program, plant, &all[all.len() - 1..])?));
+    }
+    made.push((String::from("several departures at once"), run_ours(s, facts, program, plant, &all)?));
+    Ok(made)
+}
+
 /// Runs a program in our model, and gives what it leaves in RAM.
 fn ours(s: &Setting, facts: &Facts, program: &Program, plant: Plant) -> Result<Vec<u8>, String> {
+    run_ours(s, facts, program, plant, &[])
+}
+
+fn run_ours(s: &Setting, facts: &Facts, program: &Program, plant: Plant, also: &[Flaw]) -> Result<Vec<u8>, String> {
     let p = &s.places;
     let mut chip = Chip::new(facts.clone());
     match plant {
         Plant::None => {}
         Plant::Kind(from, to) => chip.planted = Some((from, to)),
-        Plant::Flaw(flaw) => chip.spoil_protection(flaw),
+        Plant::Flaw(flaw) => chip.spoil_protection(&[flaw]),
     }
+    chip.spoil_protection(also);
     if !chip.program(p.code, &program.image) {
         return Err(format!("program {} doesn't fit in the flash", program.id));
     }
@@ -301,7 +329,14 @@ struct Found {
 }
 
 /// Compares the two answers to one program.
-fn compare(s: &Setting, program: &Program, mine: &[u8], other: &[u8], planted: bool) -> Result<Found, String> {
+fn compare(
+    s: &Setting,
+    program: &Program,
+    mine: &[u8],
+    other: &[u8],
+    followers: &[Follower],
+    planted: bool,
+) -> Result<Found, String> {
     let p = &s.places;
     let (variables, records) = (p.variables - p.ram, p.records - p.ram);
     if !judge::finished(other, variables) {
@@ -341,7 +376,7 @@ fn compare(s: &Setting, program: &Program, mine: &[u8], other: &[u8], planted: b
         "protection" => {
             let (main, names) = (&guards::MAIN, &guards::FIELDS);
             let (compared, apart) =
-                judge::logs(&s.check, mine, other, variables, (records, p.ram), main, names, &s.station.departures);
+                judge::by_scene(followers, mine, other, variables, (records, p.ram), main, names);
             Ok(Found { compared, apart })
         }
         _ => {
@@ -469,7 +504,8 @@ fn check(args: &[String], path: Option<&String>) -> Result<bool, String> {
         let mine = ours(&s, &s.facts, program, Plant::None)?;
         let kept = format!("{}/{}.ours", s.out, program.id);
         std::fs::write(kept.as_str(), &mine).map_err(|_| format!("can't write {}", kept))?;
-        let found = compare(&s, program, &mine, &theirs(&s, program)?, false)?;
+        let followers = followers(&s, &s.facts, program, Plant::None)?;
+        let found = compare(&s, program, &mine, &theirs(&s, program)?, &followers, false)?;
         compared += found.compared;
         for mut one in found.apart {
             one.what = format!("{} (program {})", one.what, program.id);
@@ -538,10 +574,7 @@ fn planted(args: &[String]) -> Result<bool, String> {
         if let (Some(from), Some(to)) = (kind(&fault.change), kind(&fault.to)) {
             twist = Plant::Kind(from, to);
         } else if fault.change == "protection" {
-            let Some(flaw) = FLAWS.iter().find(|flaw| format!("{:?}", flaw) == fault.to) else {
-                return Err(format!("no flaw '{}' of the protection unit", fault.to));
-            };
-            twist = Plant::Flaw(*flaw);
+            twist = Plant::Flaw(flaw(&fault.to)?);
         } else {
             change(&mut facts, &fault.change, &fault.to)?;
         }
@@ -549,7 +582,8 @@ fn planted(args: &[String]) -> Result<bool, String> {
         let mut found = 0;
         for program in programs.iter() {
             let mine = ours(&s, &facts, program, twist)?;
-            let answer = compare(&s, program, &mine, &theirs(&s, program)?, true)?;
+            let followers = followers(&s, &facts, program, twist)?;
+            let answer = compare(&s, program, &mine, &theirs(&s, program)?, &followers, true)?;
             found += answer.apart.iter().filter(|one| one.known.is_none()).count() as u32;
             if found > s.station.words_apart {
                 break;

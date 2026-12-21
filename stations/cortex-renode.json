@@ -1,5 +1,5 @@
 {
-  "about": "The processor station: the crate cortex, a Cortex-M4 with its interrupt controller and watchdogs, run beside Renode on the same programs. It is a check of a model, not of a device: Renode is the yardstick, and Arm's manual is the judge where the two differ. The limits were set before the first comparison was run, and they are not to be widened to make a case pass. A place where Renode is found to leave Arm's manual goes under `departures` with its evidence, and the answers there are counted apart and shown, never as a match.",
+  "about": "The processor station: the crate cortex, a Cortex-M4 with its interrupt controller and watchdogs, run beside Renode on the same programs. It is a check of a model, not of a device: Renode is the yardstick, and Arm's manual is the judge where the two differ. The limits were set before the first comparison was run, and they are not to be widened to make a case pass. A place where Renode is found to leave Arm's manual goes under `departures` with its evidence, and the answers there are counted apart and shown, never as a match. For the protection unit such a scene only counts if our model, bent in just the ways under `protection_departures`, gives Renode's answer word by word.",
   "id": "cortex-renode",
   "kind": "port-check",
   "solver": "cortex",
@@ -31,7 +31,7 @@
       "seed": [20261221, "K", "check"]
     },
     "protection": {
-      "about": "Scenes for the memory protection unit, drawn from the seed: five regions that may overlap, with their sizes, parts and rights, and one access at one address, often at a region's edge, with or without privilege. The access is a load, a store, a jump, or an exception whose frame is stored and read back there. Every handler logs which faults it sees, the address and the way back, and the main program logs what was loaded and stored.",
+      "about": "Scenes for the memory protection unit, drawn from the seed: four regions that may overlap, with their sizes, parts and rights, and one access at one address, often at a region's edge, with or without privilege. The access is a load, a store, a jump, or an exception whose frame is stored and read back there. Every handler logs which faults it sees, the address and the way back, and the main program logs what was loaded and stored.",
       "scenes": [2000, "K", "check"],
       "seed": [20261221, "K", "check"]
     },
@@ -124,6 +124,7 @@
       "kinds": ["Coprocessor"],
       "fields": ["fault"],
       "bits": "0x00090000",
+      "ours": "0x00080000",
       "why": "An instruction for a coprocessor that isn't there or is off. Arm's manual sets the bit NOCP of the usage fault, bit 19. For some of these encodings Renode sets UNDEFINSTR, bit 16. Both take the usage fault."
     },
     {
@@ -161,6 +162,10 @@
       "bits": "0x005FF000",
       "why": "The interrupt control and state register's fields ISRPENDING (bit 22) and VECTPENDING (bits 20 to 12). Renode has no ISRPENDING: its NVIC.cs marks the bit as one it doesn't model, so it always reads 0. And its VECTPENDING names only an exception that could start now, where Arm's names the most urgent one that is enabled and pending, held back only by BASEPRI and FAULTMASK. All other bits of the register still have to be equal."
     }
+  ],
+  "protection_departures": [
+    {"id": "only-the-first-byte", "flaw": "FirstByteOnly", "why": "An access that starts in one region and ends in the next. Arm's manual, DDI 0403E.e section B2.3.5, takes an access that isn't aligned apart, and the unit looks at each byte. Renode's unit looks only at where it starts."},
+    {"id": "frame-stored-with-privilege", "flaw": "StacksWithPrivilege", "why": "An exception that comes while the program has no privilege. By section B1.5.6 its frame is stored before the processor changes to the handler's mode, so with the program's own rights. Renode stores it with the handler's. Both read it back with the program's."}
   ],
   "llvm_departures": [
     {
@@ -294,8 +299,7 @@
     {"id": "map-for-everyone", "check": "protection", "change": "protection", "to": "MapForEveryone"},
     {"id": "reads-for-privileged-only", "check": "protection", "change": "protection", "to": "ReadsForPrivilegedOnly"},
     {"id": "writes-as-reads", "check": "protection", "change": "protection", "to": "WritesAsReads"},
-    {"id": "one-byte-only", "check": "protection", "change": "protection", "to": "OneByteOnly"},
-    {"id": "frames-with-privilege", "check": "protection", "change": "protection", "to": "FramesWithPrivilege"},
+    {"id": "unstacks-with-privilege", "check": "protection", "change": "protection", "to": "UnstacksWithPrivilege"},
     {"id": "fast-watchdog-clock", "check": "watchdog", "change": "watchdog clock", "to": "38000"},
     {"id": "slow-watchdog-clock", "check": "watchdog", "change": "watchdog clock", "to": "27000"}
   ],
