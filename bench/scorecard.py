@@ -6,63 +6,73 @@ It scores nothing itself. It reads what `keep.py` kept of each design, what `fau
 requirements, and puts them into one file that the viewer shows. A requirement names the room and the figure that checks it,
 or a stage of the Bench and the figure in its summary, and this program looks that figure up. If it's gone or has another
 name, the program stops.
+
+Its facts are in `bench/scorecard.json` (how each figure is shown, who handed in each design, the states, the draws) and
+`bench/classspec.json` (which class row each figure meets, and which way it is better), which the Rattle port reads too.
 """
-import argparse, json, math, pathlib, random, re, sys
+import argparse, json, math, pathlib, re, sys
 import score
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent / 'stages'))
-import common  # noqa: E402
+import common, draw  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-MERITS = {'loss': ('M1', 'Energy lost', '%', 100, 'loads'), 'margin': ('M7', 'Least margin on a hard limit', '%', 100, None), 'heat': ('M4', 'Room under the hottest part\'s limit', '%', 100, 'heat'),
-          'price': ('M9', 'Price of the parts', 'US$', 1, 'catalogue'), 'mass': ('M10', 'Mass of the parts', 'g', 1, 'catalogue')}
-PEOPLE = {'claude-opus-5-5': 'Claude Opus 5.5', 'claude-sonnet-5-5': 'Claude Sonnet 5.5', 'claude-haiku-5-5': 'Claude Haiku 5.5', 'claude-fable-5-2': 'Claude Fable 5.2'}
-STATES = ('checked', 'designed', 'outside', 'open', 'not asked')
+FACTS = json.loads((ROOT / 'bench' / 'scorecard.json').read_text())
+CLASS = json.loads((ROOT / 'bench' / 'classspec.json').read_text())
+FILES = FACTS['files']
+ROW = {mine['figure']: code for code, mine in CLASS['merits'].items() if mine['figure']}
+MERITS = {key: (ROW[key], shown['name'], shown['unit'], shown['times'], shown['room']) for key, shown in FACTS['figures'].items()}
+PEOPLE = FACTS['people']
+STATES = tuple(FACTS['states'])
+DIGITS = FACTS['digits']
 
 
 def design(path, base):
     kept = json.loads(path.read_text())
-    named = {'reference': 'PLUGS\'s reference', 'last-night': 'The inverter before its relays'}
+    named, held, slim_keys, cut = FACTS['named'], FACTS['held'], FACTS['gates']['keys'], FACTS['gates']
     merits = []
     for key, (code, name, unit, times, room) in MERITS.items():
         if key in kept['figures'] and kept.get('ratios'):
             ratio, weight = kept['ratios'][key], score.WEIGHTS[key]
-            merits.append({'id': code, 'key': key, 'name': name, 'unit': unit, 'value': round(kept['figures'][key] * times, 2), 'reference': round(base[key] * times, 2), 'better': 'more' if key in ('margin', 'heat') else 'less',
-                           'ratio': ratio, 'held': ratio >= 3 or ratio <= 0.3334, 'weight': weight, 'adds': round(ratio ** weight, 4), 'room': room or kept['least_margin'].split(',')[0], 'note': kept['least_margin'] if key == 'margin' else ''})
+            merits.append({'id': code, 'key': key, 'name': name, 'unit': unit, 'value': round(kept['figures'][key] * times, DIGITS['value']), 'reference': round(base[key] * times, DIGITS['value']), 'better': CLASS['better'][key],
+                           'ratio': ratio, 'held': ratio >= held['at_least'] or ratio <= held['at_most'], 'weight': weight, 'adds': round(ratio ** weight, DIGITS['adds']), 'room': room or kept['least_margin'].split(',')[0], 'note': kept['least_margin'] if room is None else ''})
     gates = []
     for got in kept['rooms']:
-        slim = lambda f: {k: f[k] for k in ('on', 'what', 'value', 'limit', 'unit', 'sense', 'holds')}
-        gates.append({'room': got['room'], 'verdict': got['verdict'], 'says': got['says'], 'broken': [slim(f) for f in got['broken']][:6], 'more_broken': max(0, len(got['broken']) - 6), 'nearest': [slim(f) for f in got['nearest']][:3]})
+        slim = lambda f: {k: f[k] for k in slim_keys}
+        gates.append({'room': got['room'], 'verdict': got['verdict'], 'says': got['says'], 'broken': [slim(f) for f in got['broken']][:cut['broken']], 'more_broken': max(0, len(got['broken']) - cut['broken']), 'nearest': [slim(f) for f in got['nearest']][:cut['nearest']]})
     return {'id': path.stem, 'name': named.get(path.stem) or PEOPLE[kept['model']], 'round': kept.get('round'), 'usd': kept.get('usd'), 'score': kept['score'], 'ranked': kept['ranked'], 'completeness': kept['completeness'], 'index': kept['index'],
-            'progress': kept['progress'], 'missing': [{k: row[k] for k in ('function', 'must', 'why')} for row in kept['missing']], 'merits': merits, 'gates': gates, 'file': f'results/bench/{path.name}', 'parts': len(kept['design'].get('parts', {})),
+            'progress': kept['progress'], 'missing': [{k: row[k] for k in ('function', 'must', 'why')} for row in kept['missing']], 'merits': merits, 'gates': gates, 'file': f'{FILES["bench"]}/{path.name}', 'parts': len(kept['design'].get('parts', {})),
             'class_spec': kept.get('class_spec'), 'specification': kept.get('specification'), 'stamp': (kept.get('stamp') or {}).get('id')}
 
 
-def steady(designs, runs=20000):
-    """How often each ranked design comes first when nobody knows the weights. Each set of weights is as likely as any other."""
-    dice, ranked, first = random.Random(7), [d for d in designs if d['ranked']], {}
+def steady(designs):
+    """How often each ranked design comes first when nobody knows the weights. Each set of weights is as likely as any other:
+    each weight is an exponential draw of mean 1, from the Draw port, so the Rattle port draws the same."""
+    plan = FACTS['steady']
+    runs = plan['runs']
+    dice, ranked, first = draw.Draw(plan['seed'], plan['salt']), [d for d in designs if d['ranked']], {}
     for _ in range(runs):
-        draw = [dice.expovariate(1) for _ in MERITS]
-        index = {d['id']: d['completeness'] * math.exp(sum(w / sum(draw) * math.log(m['ratio']) for w, m in zip(draw, d['merits']))) for d in ranked}
+        weights = [-math.log(1.0 - dice.random()) for _ in MERITS]
+        index = {d['id']: d['completeness'] * math.exp(sum(w / sum(weights) * math.log(m['ratio']) for w, m in zip(weights, d['merits']))) for d in ranked}
         best = max(index, key=index.get)
         first[best] = first.get(best, 0) + 1
-    return {d['id']: round(first.get(d['id'], 0) / runs, 3) for d in ranked}
+    return {d['id']: round(first.get(d['id'], 0) / runs, DIGITS['first']) for d in ranked}
 
 
-def likely(hits, of, z=1.96):
+def likely(hits, of, z=FACTS['likely']['z']):
     """Wilson's interval: what the true share could be, when `hits` of `of` were seen."""
     p, n = hits / of, of
     mid, off = (p + z * z / 2 / n) / (1 + z * z / n), z / (1 + z * z / n) * math.sqrt(p * (1 - p) / n + z * z / 4 / n / n)
-    return [round(max(0, mid - off), 3), round(min(1, mid + off), 3)]
+    return [round(max(0, mid - off), DIGITS['likely']), round(min(1, mid + off), DIGITS['likely'])]
 
 
 def trust(folder):
     sets, rooms = [], {}
-    for path in sorted(folder.glob('set-*.json')):
+    for path in sorted(folder.glob(f'{FILES["faults_glob"]}*.json')):
         told = json.loads(path.read_text())
         caught = told['faults'] - len(told['missed'])
         sets.append({'id': path.stem, 'by': ' and '.join(PEOPLE.get(m, m) for m in told['by']), 'faults': told['faults'], 'caught': caught, 'sound': told['sound'], 'refused': len(told['false_alarms']), 'score': told['score'],
-                     'missed': [{'id': row['id'], 'breaks': row['breaks']} for row in told['rows'] if row['id'] in told['missed']], 'alarms': told['false_alarms'], 'file': f'results/faults/{path.name}'})
+                     'missed': [{'id': row['id'], 'breaks': row['breaks']} for row in told['rows'] if row['id'] in told['missed']], 'alarms': told['false_alarms'], 'file': f'{FILES["faults"]}/{path.name}'})
         for row in told['rows']:
             if row['sound'] or row['id'] in told['disputed'] or not row['stopped']:
                 continue
@@ -78,7 +88,7 @@ def trust(folder):
 
 def stage(n, check=None):
     """A stage of the Bench, read as a room: its verdict and the figures in results/stages/NN-name/summary.json."""
-    hits = sorted((ROOT / 'results/stages').glob(f'{int(n):02d}-*/summary.json'))
+    hits = sorted((ROOT / FILES['stages']).glob(f'{int(n):02d}-*/{FILES["stages_summary"]}'))
     if not hits:
         raise SystemExit(f'a requirement names stage {n}, and it has no summary: run python3 stages/run.py --only {n}')
     kept = json.loads(hits[-1].read_text())
@@ -134,7 +144,7 @@ def demands(path, found, kept):
         rows.append({**{k: v for k, v in row.items() if k != 'checks'}, 'checks': checks, 'holds': all(c.get('holds', c['verdict'] == 'pass') for c in checks) if checks else None})
     parts = {}
     for row in rows:
-        cell = parts.setdefault(row['part'], {'asked': 0, 'checked': 0, 'broken': 0, 'designed': 0, 'outside': 0, 'open': 0})
+        cell = parts.setdefault(row['part'], {k: 0 for k in FACTS['parts']})
         if row['state'] != 'not asked':
             cell['asked'] += 1
             cell['broken' if row['holds'] is False else row['state']] += 1
@@ -164,21 +174,21 @@ def loop(path):
 def main():
     ask = argparse.ArgumentParser()
     ask.add_argument('results', type=pathlib.Path)
-    ask.add_argument('--requirements', type=pathlib.Path, default=ROOT / 'requirements/micro-inverter.json')
+    ask.add_argument('--requirements', type=pathlib.Path, default=ROOT / FILES['requirements'])
     ask.add_argument('--out', type=pathlib.Path)
     said = ask.parse_args()
-    folder = ROOT / 'results/bench'
-    base = json.loads((folder / 'reference.json').read_text())['figures']
+    folder = ROOT / FILES['bench']
+    base = json.loads((folder / f'{FILES["reference"]}.json').read_text())['figures']
     designs = sorted((design(path, base) for path in folder.glob('*.json')), key=lambda d: (-d['score'], -d['progress'], d['name']))
-    found = json.loads((said.results / 'findings.json').read_text())['rooms']
-    kept = {'device': json.loads((ROOT / f'devices/{said.requirements.name}').read_text()), **{p.stem: json.loads(p.read_text()) for p in said.results.glob('*.json') if p.stem in ('firmware', 'release', 'materials')}}
-    if (said.results / 'papers/box.json').exists():
-        kept['box'] = json.loads((said.results / 'papers/box.json').read_text())
+    found = json.loads((said.results / FILES['findings']).read_text())['rooms']
+    kept = {'device': json.loads((ROOT / FILES['devices'] / said.requirements.name).read_text()), **{p.stem: json.loads(p.read_text()) for p in said.results.glob('*.json') if p.stem in FILES['kept']}}
+    if (said.results / FILES['box']).exists():
+        kept['box'] = json.loads((said.results / FILES['box']).read_text())
     stamp = common.stamp()
     card = {'specification': stamp['specification'], 'stamp': stamp,
-            'designs': designs, 'first_under_any_weights': steady(designs), 'trust': trust(ROOT / 'results/faults'), 'requirements': demands(said.requirements, found, kept),
-            'stages': stages(ROOT / 'results/stages/stages.json'), 'loop': loop(ROOT / 'review/findings.json')}
-    out = said.out or said.results / 'scorecard.json'
+            'designs': designs, 'first_under_any_weights': steady(designs), 'trust': trust(ROOT / FILES['faults']), 'requirements': demands(said.requirements, found, kept),
+            'stages': stages(ROOT / FILES['stages_all']), 'loop': loop(ROOT / FILES['loop'])}
+    out = said.out or said.results / FILES['out']
     out.write_text(json.dumps(card, indent=1) + '\n')
     print(f'{len(designs)} designs, {sum(d["ranked"] for d in designs)} of them ranked. First under any weights: {card["first_under_any_weights"]}')
     for part, cell in card['requirements']['parts'].items():

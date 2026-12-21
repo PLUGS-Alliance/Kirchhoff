@@ -1,0 +1,35 @@
+{
+ "about": "The facts of the scorecard (bench/scorecard.py, and its Rattle port classspec/): how each figure of merit is shown, who handed in each design, the states a requirement row can be in, how much of each room is kept, and the draws of `first_under_any_weights`. Which class row a figure meets (M1, M7 and so on) and which way it is better are read from bench/classspec.json, so they are written once.",
+ "figures": {
+  "loss": {"name": "Energy lost", "unit": "%", "times": 100, "room": "loads"},
+  "margin": {"name": "Least margin on a hard limit", "unit": "%", "times": 100, "room": null},
+  "heat": {"name": "Room under the hottest part's limit", "unit": "%", "times": 100, "room": "heat"},
+  "price": {"name": "Price of the parts", "unit": "US$", "times": 1, "room": "catalogue"},
+  "mass": {"name": "Mass of the parts", "unit": "g", "times": 1, "room": "catalogue"}
+ },
+ "people": {"claude-opus-5-5": "Claude Opus 5.5", "claude-sonnet-5-5": "Claude Sonnet 5.5", "claude-haiku-5-5": "Claude Haiku 5.5", "claude-fable-5-2": "Claude Fable 5.2"},
+ "named": {"reference": "PLUGS's reference", "last-night": "The inverter before its relays"},
+ "states": ["checked", "designed", "outside", "open", "not asked"],
+ "held": {"at_least": 3, "at_most": 0.3334, "why": "a ratio at the clamp of bench/score.py, [1/3, 3], as the kept ratio is rounded to four places"},
+ "digits": {"value": 2, "adds": 4, "first": 3, "likely": 3},
+ "gates": {"keys": ["on", "what", "value", "limit", "unit", "sense", "holds"], "broken": 6, "nearest": 3},
+ "steady": {"about": "How often each ranked design comes first when nobody knows the weights: `runs` sets of weights, each weight an exponential draw of mean 1 from the Draw port (minus the logarithm of one less a uniform), so that each set of weights, once its sum is divided out, is as likely as any other.", "runs": 20000, "seed": 7, "salt": "steady"},
+ "likely": {"about": "Wilson's interval for a share seen in a count, at this z (95 %).", "z": 1.96},
+ "files": {
+  "bench": "results/bench",
+  "reference": "reference",
+  "faults": "results/faults",
+  "faults_glob": "set-",
+  "stages": "results/stages",
+  "stages_summary": "summary.json",
+  "stages_all": "results/stages/stages.json",
+  "loop": "review/findings.json",
+  "requirements": "requirements/micro-inverter.json",
+  "devices": "devices",
+  "kept": ["firmware", "release", "materials"],
+  "box": "papers/box.json",
+  "findings": "findings.json",
+  "out": "scorecard.json"
+ },
+ "parts": ["asked", "checked", "broken", "designed", "outside", "open"]
+}
