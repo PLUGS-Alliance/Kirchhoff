@@ -461,7 +461,7 @@ fn rerun(root: &str, run: &str, quick: bool, fresh: bool) {
                     run::Status::Killed(s) => 128 + s as i64,
                 };
                 if name == "carry" {
-                    // carry's last word is its headline, as `0.16 s trip: FAIL in trip, hydro-quebec`.
+                    // carry's last word is its headline: the trip time, ` trip: `, and the verdict, as `FAIL in trip, hydro-quebec`.
                     if let Some(line) = printed.lines().filter(|l| l.contains(" trip: ")).last() {
                         said = String::from(line.trim());
                     }
