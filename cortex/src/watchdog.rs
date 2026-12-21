@@ -61,10 +61,10 @@ impl Independent {
                 match value & 0xFFFF {
                     0xAAAA => return Some(self.feed()),
                     0xCCCC => {
+                        // It counts from 0xFFF until it is first fed, whatever the reload register holds.
                         if !self.running {
                             self.running = true;
                             self.share = 0;
-                            self.count = self.reload;
                         }
                     }
                     _ => {}

@@ -18,7 +18,7 @@ use cortexcheck_core::places::{places, Places};
 use cortexcheck_core::random::Random;
 use cortexcheck_core::renode::{self, Job};
 use cortexcheck_core::station::{self, Station, Watch};
-use cortexcheck_core::{elf, scenes};
+use cortexcheck_core::{elf, pairs, scenes};
 
 /// How many of the tests that differ are shown for each kind.
 const SHOWN: usize = 2;
@@ -129,7 +129,7 @@ fn instructions(s: &Setting) -> Result<Vec<Program>, String> {
     let mut random = Random::new(s.station.seed);
     let mut made = Vec::new();
     for k in 0..s.station.tests.div_ceil(count) {
-        let batch = one::batch(&mut random, p, length, count);
+        let batch = one::batch(&mut random, p, &s.station.left_out, length, count);
         let monitor = with(batch.table, count)?;
         if monitor.len() as u32 != length {
             return Err(String::from("the program's length changed with its numbers"));
@@ -180,6 +180,7 @@ fn watchdogs(s: &Setting) -> Result<Vec<Program>, String> {
         names.push(("PRESCALER", watch.prescaler));
         names.push(("RELOAD", watch.reload));
         names.push(("WINDOW", watch.window));
+        names.push(("FIRST_FEED", watch.first_feed as u32));
         names.push(("FEEDS", watch.feeds));
         names.push(("APART", watch.apart));
         let image = assemble(s, "watchdog", &names)?;
@@ -256,7 +257,14 @@ fn compare(s: &Setting, program: &Program, mine: &[u8], other: &[u8]) -> Result<
     let p = &s.places;
     let (variables, records) = (p.variables - p.ram, p.records - p.ram);
     if !judge::finished(other, variables) {
-        return Err(format!("program {} didn't finish in Renode", program.id));
+        let next = judge::word(other, variables + 8).unwrap_or(0);
+        let strayed = judge::word(other, variables + 12) == Some(0x0BAD_0BAD);
+        let bits = match program.tests.get(next.wrapping_sub(1) as usize) {
+            Some(test) => format!("{:?} {:04x?}", test.kind, test.halfwords),
+            None => String::from("unknown"),
+        };
+        let how = if strayed { "started again" } else { "didn't finish" };
+        return Err(format!("program {} {} in Renode at test {}: {}", program.id, how, next, bits));
     }
     let done = judge::finished(mine, variables);
     match s.check.as_str() {
@@ -302,7 +310,8 @@ fn times(s: &Setting, watch: &Watch, mine: u32, other: u32) -> (u32, u32, u32, u
         PartKind::Requests(slow) => (slow.hertz, 1, false),
     };
     let count = 1_000_000 * divider / hertz;
-    let whole = (watch.reload as u64 + 1) * divider * 1000 / hertz;
+    let from = if st && !watch.first_feed && watch.feeds == 0 { 0xFFF } else { watch.reload as u64 };
+    let whole = (from + 1) * divider * 1000 / hertz;
     // Fed while more than the window is left, ST's bites at once.
     let left = (watch.reload as u64).saturating_sub(watch.apart as u64 * hertz / 1000 / divider);
     let early = st && watch.feeds > 0 && left > watch.window as u64;
@@ -310,8 +319,69 @@ fn times(s: &Setting, watch: &Watch, mine: u32, other: u32) -> (u32, u32, u32, u
     (mine, other, formula, s.station.counts_apart as u64 * count + s.station.ticks_apart as u64 * 1000)
 }
 
+/// Asks LLVM and the decoder which bits are an instruction. The chip doesn't matter, only its processor.
+fn encodings(s: &Setting, ask: bool) -> Result<bool, String> {
+    let mut random = Random::new(s.station.longs_seed);
+    let questions = pairs::questions(&mut random, s.station.longs);
+    let (asked, answered) = (format!("{}/pairs", s.out), format!("{}/answers", s.out));
+    if ask {
+        std::fs::write(asked.as_str(), pairs::bytes(&questions)).map_err(|_| format!("can't write {}", asked))?;
+        let toolchain = format!("+{}", s.station.toolchain);
+        let found = run::run("rustc", &[&toolchain, "--print", "target-libdir"], None, None)?;
+        let folder = String::from_utf8_lossy(&found.stdout).trim().to_string();
+        let host = run::run("rustc", &[&toolchain, "--print", "sysroot"], None, None)?;
+        let library = format!("{}/lib", String::from_utf8_lossy(&host.stdout).trim());
+        if !found.succeeded() || !host.succeeded() || folder.is_empty() {
+            return Err(format!("no toolchain {}", s.station.toolchain));
+        }
+        let mut name = String::new();
+        for entry in std::fs::read_dir(library.as_str()).map_err(|_| format!("can't list {}", library))? {
+            let Ok(entry) = entry else { continue };
+            let file = entry.file_name().to_string_lossy().to_string();
+            if file.starts_with("libLLVM.so") {
+                name = file;
+            }
+        }
+        let program = format!("{}/llvm", s.out);
+        let link = format!("link-arg={}/{}", library, name);
+        let path = format!("link-arg=-Wl,-rpath,{}", library);
+        let made = run::run(
+            "rustc",
+            &[&toolchain, "--edition", "2021", "-O", "-C", &link, "-C", &path, "-o", &program,
+              "cortexcheck/referees/llvm.rs"],
+            None,
+            None,
+        )?;
+        if !made.succeeded() {
+            return Err(format!("llvm.rs: {}", String::from_utf8_lossy(&made.stderr)));
+        }
+        let done = run::run(&program, &[&asked, &answered], None, None)?;
+        if !done.succeeded() {
+            return Err(format!("LLVM's disassembler: {}", String::from_utf8_lossy(&done.stderr)));
+        }
+    }
+    let theirs = std::fs::read(answered.as_str()).map_err(|_| format!("no answers from LLVM: {}", answered))?;
+    if theirs.len() != questions.len() {
+        return Err(format!("{} has the wrong length", answered));
+    }
+    let answers = pairs::judge(&questions, &theirs);
+    for &(h, l, ours, other) in answers.apart.iter().take(40) {
+        println!("  {:04x} {:04x}: ours {} bytes, LLVM {}: {:?}", h, l, ours, other, cortex::decode::decode(h, l).kind);
+    }
+    let apart = answers.apart.len() as u32;
+    let passed = apart <= s.station.encodings_apart && answers.compared > 0;
+    println!(
+        "{}: encodings: {} compared, {} apart; left out: {} of the coprocessors, {} unpredictable",
+        if passed { "PASS" } else { "FAIL" }, answers.compared, apart, answers.coprocessor, answers.unpredictable
+    );
+    Ok(passed)
+}
+
 fn check(args: &[String], path: Option<&String>) -> Result<bool, String> {
     let s = setting(args)?;
+    if s.check == "encodings" {
+        return encodings(&s, path.is_some());
+    }
     let programs = programs(&s)?;
     if let Some(path) = path {
         referee(&s, &programs, path)?;

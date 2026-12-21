@@ -22,6 +22,13 @@ vectors:
 
 reset:
     put r0, VARIABLES
+    @ The memory starts empty. If a test is already counted, some test jumped back here: say so, and stop.
+    ldr r1, [r0, #8]
+    cbz r1, 1f
+    put r1, 0x0BAD0BAD
+    str r1, [r0, #12]
+    b .
+1:
     put r1, RECORDS
     put r2, TABLE
     movs r3, #0

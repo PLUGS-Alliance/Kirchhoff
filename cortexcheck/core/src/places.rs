@@ -26,6 +26,9 @@ pub struct Places {
     pub variables: u32,
     pub records: u32,
     pub interrupts: u32,
+    /// The bits of a priority that the chip has. A base priority is only ever set with these: Renode keeps the others
+    /// and compares with them, where the chip has nothing to keep them in.
+    pub priorities: u32,
 }
 
 /// The first flash and the first RAM of the chip's file.
@@ -58,6 +61,7 @@ pub fn places(facts: &Facts) -> Result<Places, String> {
         variables: ram + VARIABLES_AT,
         records: ram + RECORDS_AT,
         interrupts: facts.processor.interrupts,
+        priorities: 0xFF00 >> facts.processor.priority_bits & 0xFF,
     })
 }
 

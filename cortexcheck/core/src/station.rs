@@ -8,6 +8,8 @@ pub struct Watch {
     pub prescaler: u32,
     pub reload: u32,
     pub window: u32,
+    /// Whether it is fed once after it is set. If not, ST's counts from its own start value.
+    pub first_feed: bool,
     pub feeds: u32,
     pub apart: u32,
     /// How long both simulators run, in thousandths of a second.
@@ -29,6 +31,15 @@ pub struct Departure {
     pub check: String,
     pub kinds: Vec<String>,
     pub fields: Vec<String>,
+    /// The bits of a word that may differ. The others still have to be equal.
+    pub bits: u32,
+}
+
+/// Encodings that the referee can't be asked about, as bits of the two halfwords.
+pub struct LeftOut {
+    pub id: String,
+    pub first: (u32, u32),
+    pub second: (u32, u32),
 }
 
 pub struct Station {
@@ -38,14 +49,18 @@ pub struct Station {
     pub tests: u32,
     pub seed: u64,
     pub least: u32,
+    pub longs: u32,
+    pub longs_seed: u64,
     pub scenarios: u32,
     pub scenario_seed: u64,
     pub watches: Vec<Watch>,
     pub words_apart: u32,
+    pub encodings_apart: u32,
     pub counts_apart: u32,
     pub ticks_apart: u32,
     pub planted: Vec<Planted>,
     pub departures: Vec<Departure>,
+    pub left_out: Vec<LeftOut>,
 }
 
 fn field<'a>(of: &'a Json, path: &str) -> Result<&'a Json, String> {
@@ -115,6 +130,7 @@ pub fn read(source: &str) -> Result<Station, String> {
             prescaler: number(item, "prescaler")?,
             reload: number(item, "reload")?,
             window: number(item, "window")?,
+            first_feed: !matches!(item.get("first_feed"), Some(Json::Bool(false))),
             feeds: number(item, "feeds")?,
             apart: number(item, "apart")?,
             runs: number(item, "runs")?,
@@ -136,6 +152,15 @@ pub fn read(source: &str) -> Result<Station, String> {
             check: text(item, "check")?,
             kinds: texts(item, "kinds")?,
             fields: texts(item, "fields")?,
+            bits: number(item, "bits")?,
+        });
+    }
+    let mut left_out = Vec::new();
+    for item in list(file, "left_out")? {
+        left_out.push(LeftOut {
+            id: text(item, "id")?,
+            first: (number(item, "first_mask")?, number(item, "first_value")?),
+            second: (number(item, "second_mask")?, number(item, "second_value")?),
         });
     }
     Ok(Station {
@@ -145,13 +170,17 @@ pub fn read(source: &str) -> Result<Station, String> {
         tests: number(file, "checks.instructions.tests")?,
         seed: number(file, "checks.instructions.seed")? as u64,
         least: number(file, "checks.instructions.least_of_a_kind")?,
+        longs: number(file, "checks.encodings.long_ones")?,
+        longs_seed: number(file, "checks.encodings.seed")? as u64,
         scenarios: number(file, "checks.exceptions.scenarios")?,
         scenario_seed: number(file, "checks.exceptions.seed")? as u64,
         watches,
         words_apart: number(file, "limits.words_apart")?,
+        encodings_apart: number(file, "limits.encodings_apart")?,
         counts_apart: number(file, "limits.watchdog_counts_apart")?,
         ticks_apart: number(file, "limits.watchdog_ticks_apart")?,
         planted,
         departures,
+        left_out,
     })
 }

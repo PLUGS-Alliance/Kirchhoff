@@ -4,6 +4,7 @@
 pub mod elf;
 pub mod judge;
 pub mod one;
+pub mod pairs;
 pub mod places;
 pub mod random;
 pub mod renode;

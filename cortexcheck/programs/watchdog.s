@@ -42,29 +42,28 @@ first:
 
     put r5, WATCHDOG
 .if KIND == 1
-    @ ST's: open the registers, set the divider and the count, and the window if there is one. Then start.
+    @ ST's, in the order of its manual: start, open the registers, set the divider and the count, and the window if
+    @ there is one, wait until they have arrived, and feed. It counts from 0xFFF until it is first fed.
+    movw r0, #0xCCCC
+    str r0, [r5]
     movw r0, #0x5555
     str r0, [r5]
     put r0, PRESCALER
     str r0, [r5, #4]
     put r0, RELOAD
     str r0, [r5, #8]
+.if WINDOW != 0xFFF
+    put r0, WINDOW
+    str r0, [r5, #16]
+.endif
 1:  ldr r0, [r5, #12]
     cmp r0, #0
     bne 1b
-.if WINDOW != 0xFFF
-    movw r0, #0x5555
-    str r0, [r5]
-    put r0, WINDOW
-    str r0, [r5, #16]
-2:  ldr r0, [r5, #12]
-    cmp r0, #0
-    bne 2b
-.endif
-    movw r0, #0xCCCC
-    str r0, [r5]
     movw r4, #0xAAAA
     mov r3, r5
+.if FIRST_FEED != 0
+    str r4, [r3]
+.endif
 .else
     @ Nordic's: set the count, use one request, start.
     put r0, RELOAD

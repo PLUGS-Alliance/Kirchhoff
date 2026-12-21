@@ -24,7 +24,7 @@ const MASK_FAULTS: u32 = 9;
 const RAISE_BASE: u32 = 10;
 const DROP_BASE: u32 = 11;
 
-fn job(random: &mut Random, player: u32, last: bool) -> u32 {
+fn job(random: &mut Random, places: &Places, player: u32, last: bool) -> u32 {
     let place = random.under(PLAYERS);
     let priority = random.next() & 255;
     let kind = match random.under(16) {
@@ -42,6 +42,7 @@ fn job(random: &mut Random, player: u32, last: bool) -> u32 {
         15 => DROP_BASE,
         _ => ASK,
     };
+    let priority = if kind == NEW_PRIORITY { priority } else { priority & places.priorities };
     kind | place << 8 | priority << 16
 }
 
@@ -51,7 +52,7 @@ pub fn table(random: &mut Random, places: &Places, count: u32) -> Vec<u8> {
     let mut word = |value: u32| out.extend_from_slice(&value.to_le_bytes());
     for _ in 0..count {
         word(random.under(8));
-        word(if random.often(30) { random.next() & 255 } else { 0 });
+        word(if random.often(30) { random.next() & places.priorities } else { 0 });
         word(random.often(20) as u32);
         word(if random.often(50) { 2 } else { 0 });
         word(random.next() & 255 | 1);
@@ -77,8 +78,8 @@ pub fn table(random: &mut Random, places: &Places, count: u32) -> Vec<u8> {
         for &player in players.iter() {
             word(player);
             word(if few { random.under(3) << 6 } else { random.next() & 255 });
-            word(job(random, player, false));
-            word(job(random, player, true));
+            word(job(random, places, player, false));
+            word(job(random, places, player, true));
         }
     }
     out

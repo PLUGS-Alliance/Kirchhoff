@@ -29,7 +29,9 @@ pub fn finished(ram: &[u8], variables: u32) -> bool {
 fn known(departures: &[Departure], check: &str, kind: &str, words: &[(&'static str, u32, u32)]) -> Option<String> {
     for departure in departures {
         let kinds = departure.kinds.iter().any(|one| one == kind || one == "any");
-        let fields = words.iter().all(|word| departure.fields.iter().any(|field| field == word.0 || field == "any"));
+        let fields = words.iter().all(|word| {
+            (word.1 ^ word.2) & !departure.bits == 0 && departure.fields.iter().any(|field| field == word.0)
+        });
         if departure.check == check && kinds && fields {
             return Some(departure.id.clone());
         }

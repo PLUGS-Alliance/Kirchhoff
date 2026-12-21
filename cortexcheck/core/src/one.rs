@@ -4,8 +4,10 @@
 //! operands the bits name, so that a load gets an address that exists. What the bits mean is for the referee to say:
 //! if the decoder reads them wrongly, the two answers differ.
 
+use crate::pairs::is_udf;
 use crate::places::{Places, SCRATCH};
 use crate::random::Random;
+use crate::station::LeftOut;
 use cortex::decode::{decode, is_long, Kind, Op, AFTER, INDEXED, NOWHERE};
 
 /// Words of a test's row in the table, and of its record.
@@ -67,7 +69,12 @@ const SHAPES: [(u32, u32, u32, u32, u32); 24] = [
     (0xEC00, 0xEC00, 0, 0, 2),           // coprocessors
 ];
 
-fn bits(random: &mut Random) -> (u32, u32) {
+pub fn bits(random: &mut Random) -> (u32, u32) {
+    if random.often(1) {
+        // Arm's own undefined instruction, short and long.
+        let imm = random.next();
+        return if random.often(50) { (0xDE00 | imm & 255, CALL) } else { (0xF7F0 | imm & 15, 0xA000 | imm >> 8 & 0xFFF) };
+    }
     if random.often(30) {
         let mut h = random.next() & 0xFFFF;
         while is_long(h) {
@@ -88,6 +95,11 @@ fn bits(random: &mut Random) -> (u32, u32) {
         left -= weight;
     }
     (CALL, CALL)
+}
+
+/// Whether the station says that the referee can't be asked about these bits.
+fn barred(bars: &[LeftOut], h: u32, l: u32) -> bool {
+    bars.iter().any(|bar| h & bar.first.0 == bar.first.1 && l & bar.second.0 == bar.second.1)
 }
 
 /// Kinds that can't be tested this way, each with the reason.
@@ -125,10 +137,15 @@ fn pad(random: &mut Random, slots: u32, k: u32) -> u32 {
 }
 
 /// Draws one test for slot `k`. `None` if the draw can't be tested.
-fn draw(random: &mut Random, places: &Places, slots: u32, count: u32, k: u32) -> Option<Test> {
+fn draw(random: &mut Random, places: &Places, bars: &[LeftOut], slots: u32, count: u32, k: u32) -> Option<Test> {
     let (mut h, mut l) = bits(random);
     let mut op = decode(h, l);
-    if left_out(&op) {
+    if left_out(&op) || barred(bars, h, l) {
+        return None;
+    }
+    // Renode runs some encodings that Arm leaves undefined as other instructions, so it can't say what is undefined.
+    // LLVM does, in the check `encodings`. Here Arm's own undefined instruction stands for all of them.
+    if op.kind == Kind::Undefined && !is_udf(h, l) {
         return None;
     }
     let here = slots + k * SLOT + HERE;
@@ -210,12 +227,15 @@ fn draw(random: &mut Random, places: &Places, slots: u32, count: u32, k: u32) ->
         let to = pad(random, slots, to) | random.under(2);
         test.registers[op.m as usize] = if op.kind == Kind::MovR { to } else { to.wrapping_sub(here + 4) };
     }
+    if op.kind == Kind::Msr && matches!(op.imm, 17 | 18) && op.n < 13 {
+        test.registers[op.n as usize] &= places.priorities;
+    }
     if op.kind == Kind::Msr && op.imm == 20 && op.n < 13 {
         test.registers[op.n as usize] &= 3;
     }
     if op.kind == Kind::It {
         test.halfwords.push(h);
-        block(random, &mut test, h & 15);
+        block(random, bars, &mut test, h & 15);
         return Some(test);
     }
     if quiet(&op) && random.often(15) {
@@ -224,7 +244,7 @@ fn draw(random: &mut Random, places: &Places, slots: u32, count: u32, k: u32) ->
         let state = random.under(14) << 4 | mask;
         test.flags |= (state & 3) << 25 | (state >> 2) << 10;
         test.kind = Kind::It;
-        block(random, &mut test, mask);
+        block(random, bars, &mut test, mask);
         return Some(test);
     }
     test.halfwords.push(h);
@@ -235,12 +255,12 @@ fn draw(random: &mut Random, places: &Places, slots: u32, count: u32, k: u32) ->
 }
 
 /// Fills an if-then block of as many instructions as the mask says.
-fn block(random: &mut Random, test: &mut Test, mask: u32) {
+fn block(random: &mut Random, bars: &[LeftOut], test: &mut Test, mask: u32) {
     for _ in 0..4 - mask.trailing_zeros() {
         loop {
             let (h, l) = bits(random);
             let op = decode(h, l);
-            if quiet(&op) && !left_out(&op) {
+            if quiet(&op) && !left_out(&op) && !barred(bars, h, l) {
                 test.halfwords.push(h);
                 if op.size == 4 {
                     test.halfwords.push(l);
@@ -362,13 +382,13 @@ pub fn fits(places: &Places, monitor: u32) -> u32 {
 }
 
 /// Draws tests for one program whose first part, the monitor, is so many bytes long.
-pub fn batch(random: &mut Random, places: &Places, monitor: u32, count: u32) -> Batch {
+pub fn batch(random: &mut Random, places: &Places, bars: &[LeftOut], monitor: u32, count: u32) -> Batch {
     let table = places.code + (monitor + 63 & !63);
     let slots = table + count * ROW * 4 + TAIL;
     let mut tests = Vec::new();
     while (tests.len() as u32) < count {
         let k = tests.len() as u32;
-        if let Some(test) = draw(random, places, slots, count, k) {
+        if let Some(test) = draw(random, places, bars, slots, count, k) {
             tests.push(test);
         }
     }

@@ -14,6 +14,11 @@
   },
   "chips": ["stm32g431kb", "stm32f407vg", "nrf52840"],
   "checks": {
+    "encodings": {
+      "about": "Which bits are an instruction at all, and how long it is: every short one, and long ones drawn from the seed. LLVM's disassembler answers the same question, inside the library of the pinned Rust toolchain, run outside. Renode can't: it runs some encodings that Arm leaves undefined as other instructions. Left out: the coprocessors' bits, where the model stops, and bits that the decoder calls unpredictable, of which LLVM knows only some.",
+      "long_ones": [2000000, "K", "check"],
+      "seed": [20261221, "K", "check"]
+    },
     "instructions": {
       "about": "One instruction at a time, drawn as bits from the seed, each from a drawn state of all registers and flags. After it, all registers, flags, stacks, masks, fault registers and the memory it may have touched are compared. The kinds left out are named in cortexcheck/core/src/one.rs with the reason for each.",
       "tests": [6000, "K", "check"],
@@ -33,6 +38,7 @@
         {"id": "g431-slow", "chip": "stm32g431kb", "prescaler": 4, "reload": 99, "window": "0xFFF", "feeds": 1, "apart": 50, "runs": "400 ms"},
         {"id": "g431-window-kept", "chip": "stm32g431kb", "prescaler": 1, "reload": 200, "window": 100, "feeds": 2, "apart": 35, "runs": "200 ms"},
         {"id": "g431-window-early", "chip": "stm32g431kb", "prescaler": 1, "reload": 200, "window": 100, "feeds": 1, "apart": 10, "runs": "100 ms"},
+        {"id": "g431-never-fed", "chip": "stm32g431kb", "prescaler": 0, "reload": 200, "window": "0xFFF", "first_feed": false, "feeds": 0, "apart": 0, "runs": "600 ms"},
         {"id": "f407-short", "chip": "stm32f407vg", "prescaler": 0, "reload": 200, "window": "0xFFF", "feeds": 0, "apart": 0, "runs": "100 ms"},
         {"id": "f407-fed", "chip": "stm32f407vg", "prescaler": 2, "reload": 60, "window": "0xFFF", "feeds": 3, "apart": 20, "runs": "150 ms"},
         {"id": "nrf-short", "chip": "nrf52840", "prescaler": 0, "reload": 1000, "window": "0xFFF", "feeds": 0, "apart": 0, "runs": "80 ms"},
@@ -42,18 +48,31 @@
   },
   "limits": {
     "words_apart": [0, "K", "limits-first"],
+    "encodings_apart": [0, "K", "encodings-first"],
     "watchdog_counts_apart": [2, "K", "limits-first"],
     "watchdog_ticks_apart": [1, "K", "limits-first"]
   },
   "why": {
     "words_apart": "An instruction or an exception has one right answer in every register, so no word may differ.",
+    "encodings_apart": "Bits are an instruction or they are not.",
     "watchdog_counts_apart": "Renode's ST watchdog bites after RL counts where ST's formula gives RL + 1, and a divider that runs on after a feed can take up to one count more. So two of the watchdog's own counts.",
     "watchdog_ticks_apart": "The program sees whole milliseconds, so one more tick of the program's clock."
   },
-  "departures": [],
+  "departures": [
+    {
+      "id": "state-register",
+      "check": "exceptions",
+      "kinds": ["handler starts", "between its jobs", "handler ends", "main program"],
+      "fields": ["state"],
+      "bits": "0x005FF000",
+      "why": "The interrupt control and state register's fields ISRPENDING (bit 22) and VECTPENDING (bits 20 to 12). Renode has no ISRPENDING: its NVIC.cs marks the bit as one it doesn't model, so it always reads 0. And its VECTPENDING names only an exception that could start now, where Arm's names the most urgent one that is enabled and pending, held back only by BASEPRI and FAULTMASK. All other bits of the register still have to be equal."
+    }
+  ],
+  "left_out": [],
   "planted": [],
   "sources": {
     "limits-first": "set before the first comparison was run, kirchhoff cortex-core, 21 December 2026; the reasons are in `why`",
+    "encodings-first": "set before the check `encodings` was first run, but after the first run of the others had shown that Renode can't answer this question, 21 December 2026",
     "check": "our choice for the check, 21 December 2026"
   }
 }
