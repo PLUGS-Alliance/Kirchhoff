@@ -1,11 +1,11 @@
 {
  "outside_mm": [
-  273.0,
-  168.0,
+  277.0,
+  172.0,
   52.0
  ],
  "screws": 8,
- "between_screws_mm": 104,
+ "between_screws_mm": 105,
  "earth_fault_A": 277,
  "breaker_opens_at_A": 150,
  "box_at_V_in_that_fault": 74,

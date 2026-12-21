@@ -25,7 +25,7 @@
   "bench": "170 files of graders@d85cf46263cb",
   "pool": "26 files@d3c4df0bb354",
   "weights": "bench/weights.json@a7b1d300776e",
-  "id": "8c1b1456d407",
+  "id": "6aad9e4e2b03",
   "profile": "bc-hydro",
   "inputs": {
    "engine/engine.json": "2f13afd6a3cbc37497afb894a988503eeb3f6077fce358d36e435b3102ba9b28",
@@ -42,7 +42,7 @@
    "draw/BUILD.bazel": "9fb2c99a7e4cc7c4549b1c0044ce47d4dee5dad04f4346b95ac6ad080c012953",
    "pyjson/BUILD.bazel": "e48f89eb620ef420d8b09969b2d991a3f1d9968785d25ab6b2d458ebb95af711",
    "clock/BUILD.bazel": "d581be2686485115a854acefcf3216be10ecd87c7146a081c2e17909f4b2764b",
-   "devices/micro-inverter.json": "29a79a7b921e59f79d36c0f99d9add9ff22fb20b9fba37f73e6185c097a0696d"
+   "devices/micro-inverter.json": "623ee66a819b0972b95274aa7c43a848d00db19ac17d183fd2bebbd2ed377a91"
   },
   "proved": {
    "//spec/core:spec_core": "checked; proved: which figure a limit is (spec/core/src/select.rt)",
@@ -76,7 +76,7 @@
   "?": 3
  },
  "inputs_line": "11 inputs: 2 K, 6 E, 3 ?",
- "predictions_sha256": "51d7c98afb7df8dd5d9d67d75e73ab8fd80f278d5f6280f9bc982dd3de9e3136",
+ "predictions_sha256": "b413af3eccf8f2df1b91851bd4d997e075a664cc16e081aad1ad392992086e37",
  "why_not_yet": "The physical half needs a count of units sold and retired in Canada, a recycler's weigh tickets by stream for retired units, and the national tables: Statistics Canada 25-10-0015-01 for generation (found), and a national record of e-waste by stream and of minerals in it (not found). Rev 3.",
  "check": "design check of the materials file; the check against national records, as they appear",
  "counterpart": "national records of waste, minerals and generation (Rev 3)",
