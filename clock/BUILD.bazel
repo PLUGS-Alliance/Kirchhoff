@@ -1,0 +1,14 @@
+load("@rattle//bazel:rules.bzl", "rattle_library", "rattle_test")
+
+# The local clock as Python's datetime reads it: the system's time, the zone from TZif files (RFC 8536) and POSIX TZ
+# rules, and ISO 8601 dates as datetime.isoformat writes them and fromisoformat reads them.
+rattle_library(
+    name = "clock",
+    visibility = ["//visibility:public"],
+    deps = ["@rattle//library/std"],
+)
+
+rattle_test(
+    name = "clock_test",
+    crate = ":clock",
+)
