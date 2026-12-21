@@ -29,7 +29,7 @@ Each fact that the scripts held as literals is now in a data file. The Python sc
 `tests/control-faults.json`, read by tests/control.py and //planted:control:
 
 - `stations`: the 6 quick stations, in order.
-- `cases`: 37 changes, 31 faulty and 6 sound. Each case is `{name, faulty, edits: [[file, old, new]]}`. The faulty cases are tried first, then the sound ones, each group in file order. That is the order of `FAULTS` and `SOUND`.
+- `cases`: 39 changes, 33 faulty and 6 sound. Each case is `{name, faulty, edits: [[file, old, new]]}`. The faulty cases are tried first, then the sound ones, each group in file order. That is the order of `FAULTS` and `SOUND`.
 - `leave_out`: what the copy of the repository leaves out (`.git`, `bazel-*`, `results`, `runs`, `bench`).
 - `crate`, `folders` and `plain`: the crate whose files the cases change (`control`), its folders that are put back
   before each case (`src` and `specs`), and the folder of a file named without a folder (`src`). A file named with its
@@ -37,6 +37,8 @@ Each fact that the scripts held as literals is now in a data file. The Python sc
   alike.
 - `design`: the device composed with the specification for the stations (`devices/micro-inverter.json`).
 - `proof` and `build`: the words given to `bazel` to try the changed crate's proofs and to build the twin.
+  The first word is the command. As in the Python, the program is the one `BAZEL` names (`bazel` if none), and
+  `BAZEL_FLAGS`, split at white space, comes after the command.
 - `twin`: where the built twin is in the copy.
 - `build_edit`: the edit to `twin/BUILD.bazel` that builds the copy's twin without proofs.
 - `proof_error`: how a line of the proof's output that refuses starts (`error`).
