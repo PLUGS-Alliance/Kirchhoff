@@ -326,3 +326,23 @@ fn the_kept_tallies_are_rebuilt() {
     say(&wrong);
     assert!(wrong.is_empty());
 }
+
+/// bench/test.py's `a_planted_number_keeps_its_source`: a changed control number keeps the mark and the source it had.
+#[test]
+fn a_planted_number_keeps_its_source() {
+    let device = parsed(&device_text());
+    let edits = parsed("[{\"op\": \"control\", \"name\": \"low_frequency\", \"value\": \"55 Hz\"}]");
+    let changed = match faults::apply(&device, &edits, &facts().edits) {
+        Ok(changed) => changed,
+        Err(fault) => panic!("{}", told(&fault)),
+    };
+    let figure = |of: &Value| -> Vec<Value> {
+        match of.get("control").and_then(|c| c.get("low_frequency")).and_then(|f| f.items()) {
+            Some(items) => items.clone(),
+            None => panic!("no control.low_frequency"),
+        }
+    };
+    let mut want = vec![Value::Text(String::from("55 Hz"))];
+    want.extend(figure(&device)[1..].iter().cloned());
+    assert!(pyjson::dumps(&Value::List(figure(&changed))) == pyjson::dumps(&Value::List(want)));
+}
