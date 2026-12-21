@@ -1,0 +1,18 @@
+load("@rattle//bazel:rules.bzl", "rattle_binary")
+
+# The trial of 20 December on the guard itself: `seven [far near above aside sag wait]`. Each step is //control's own
+# `Guard::take`, which the build of //control proves to be `next` of control/specs/Lib.antt. It counts the copies of the
+# smallest machine with one wrong step that keep the guard's theorems, and the unsafe ones among them. It took over from
+# seven.py on 21 December 2026, with the same table (control/README.md).
+rattle_binary(
+    name = "seven",
+    srcs = ["seven.rs"],
+    proofs = [],
+    root = "seven.rs",
+    specs = [],
+    deps = [
+        "//control",
+        "//pyjson",
+        "@rattle//library/std",
+    ],
+)

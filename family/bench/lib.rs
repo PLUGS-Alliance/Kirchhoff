@@ -17,6 +17,7 @@ use circuit_stations::design::Design;
 use family::{build, derive, Given, Refused};
 use gates::circuit::{Circuit, Kinds};
 use gates::complete::{completeness, Functions};
+use gates::roles::Roles;
 use gates::small::{small, BoardFacts};
 use gates::stations::Station;
 use json::Json;
@@ -111,8 +112,16 @@ fn kinds() -> Kinds {
     }
 }
 
+/// Which net, pin and type plays which part, from the given copies of bench/family.json and bench/circuit.json.
+fn roles() -> Roles {
+    match Roles::from_json(&parsed(include_str!("given/family.json")), &parsed(include_str!("given/circuit.json"))) {
+        Ok(roles) => roles,
+        Err(fault) => panic!("{}", fault),
+    }
+}
+
 fn circuit(device: &Json) -> Circuit {
-    match Circuit::new(device, &kinds()) {
+    match Circuit::new(device, &kinds(), &roles()) {
         Ok(circuit) => circuit,
         Err(fault) => panic!("{}", fault),
     }
@@ -284,7 +293,7 @@ fn a_fuse_in_each_line() {
     set(&mut hand_in, &["parts", "K1", "pins", "C2"], one);
     set(&mut hand_in, &["sense", "neutral"], Json::Text(String::from("NG")));
     let engine = parsed(include_str!("given/engine.json"));
-    let told = match engine::stations::told_to_the_twin(&built(&hand_in), at(&engine, &["adapters", "trip"]), &kinds()) {
+    let told = match engine::stations::told_to_the_twin(&built(&hand_in), at(&engine, &["adapters", "trip"]), &kinds(), &roles()) {
         Ok(told) => told,
         Err(engine::ports::Refused(why)) => panic!("{}", why),
     };

@@ -1,4 +1,4 @@
-{"about": "What tests/score.py and the Rattle tests in server_tests/ judge the checks by. Distances and widths are in mm. The boards' changes are made to the example of example/switched_load.py: having changes the one edit of that tool whose arguments include `which`; without leaves out the one edit that has those values; pin changes one pin of a device; more adds edits at the end; bare takes a device's insulated sides away.",
+{"about": "What the score sets in server_tests/ judge the checks by, as tests/score.py did before it was retired. Distances and widths are in mm. The boards' changes are made to the example of record, given/example.json, which example/switched_load.py drew: having changes the one edit of that tool whose arguments include `which`; without leaves out the one edit that has those values; pin changes one pin of a device; more adds edits at the end; bare takes a device's insulated sides away.",
 "seed": 19,
 "pairs": 2000,
 "nudged": 600,

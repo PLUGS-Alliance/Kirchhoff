@@ -10,8 +10,6 @@ use crate::circuit::{net, Circuit, Net, Nets, Part};
 use crate::data::{path, Limits};
 use std::f64::consts::PI;
 
-const WAY: [&str; 4] = ["coil", "choke", "fuse", "relay"];
-
 #[derive(Clone)]
 pub struct Row {
     pub function: String,
@@ -85,7 +83,7 @@ pub fn cut(c: &Circuit, open: &[String], start: &str) -> Result<Nets, String> {
                     listed = true;
                 }
             }
-            let carries = WAY.contains(&p.kind.as_str()) || ["fet-high", "diode", "transformer", "fet-low"].contains(&p.kind.as_str());
+            let carries = c.roles.path.contains(&p.kind) || ["fet-high", "diode", "transformer", "fet-low"].contains(&p.kind.as_str());
             if listed || (!carries && !shunt) {
                 continue;
             }
@@ -106,17 +104,13 @@ pub fn cut(c: &Circuit, open: &[String], start: &str) -> Result<Nets, String> {
     Ok(seen)
 }
 
-/// The kind that a part's own type says, or what the reference's type names stand for.
+/// The kind that a part's own type says, or what the reference's type names stand for (bench/family.json's
+/// `reference_types.stand_for`).
 fn own(c: &Circuit, p: &Part) -> Result<Option<String>, String> {
     if let Some(kind) = c.own_kind(p)? {
         return Ok(Some(kind));
     }
-    Ok(match p.type_name.as_str() {
-        "film-x2" => Some(String::from("film-x2")),
-        "film-x2-small" => Some(String::from("film-x2")),
-        "bulk" => Some(String::from("bulk")),
-        _ => None,
-    })
+    Ok(c.roles.stands_for(p.type_name.as_str()))
 }
 
 fn is_own(c: &Circuit, p: &Part, kind: &str) -> Result<bool, String> {
@@ -201,13 +195,16 @@ fn across(p: &Part, to_l: &Nets, to_n: &Nets) -> Result<bool, String> {
 pub fn functions<L: Limits>(c: &Circuit, limits: &L, table: &Functions, low_line: f64) -> Result<Vec<Row>, String> {
     let mut rows = Rows { table, all: Vec::new() };
     let amps = mains_current(c, low_line)?;
-    let to_l = c.leading_to(&WAY, "L");
-    let to_n = c.leading_to(&WAY, "N");
+    let r = &c.roles;
+    let (line, neutral) = (r.line.as_str(), r.neutral.as_str());
+    let way = r.path_kinds();
+    let to_l = c.leading_to(&way, line);
+    let to_n = c.leading_to(&way, neutral);
     let mains = to_l.union(&to_n);
 
     // A contact that opens each line, each behind an output of its own.
     let relays = c.of(&["relay"]);
-    for (side, start, others) in [("line", "L", &to_l), ("neutral", "N", &to_n)] {
+    for (side, start, others) in [("line", line, &to_l), ("neutral", neutral, &to_n)] {
         let mut there = Vec::new();
         for name in &relays {
             if part(c, name).end_set()?.within(others) {
@@ -218,7 +215,7 @@ pub fn functions<L: Limits>(c: &Circuit, limits: &L, table: &Functions, low_line
         let mut wrong = String::new();
         if there.is_empty() {
             wrong = format!("no relay stands in the {}", side);
-        } else if left.has_name("LINK") || left.has_name("HRET") {
+        } else if left.has_name(r.link.as_str()) || left.has_name(r.link_return.as_str()) {
             wrong = format!("with {} open, the {} still reaches the bridge", there.join(" and "), side);
         } else {
             let mut weak = Vec::new();
@@ -244,8 +241,8 @@ pub fn functions<L: Limits>(c: &Circuit, limits: &L, table: &Functions, low_line
     let mut coils = Nets::new();
     for name in &relays {
         let p = part(c, name);
-        let coil = p.pin("COIL");
-        coils.add(&if crate::circuit::truthy(&coil) { coil } else { p.pin("A2") });
+        let coil = p.pin(r.relay_drive.as_str());
+        coils.add(&if crate::circuit::truthy(&coil) { coil } else { p.pin(r.relay_coil.1.as_str()) });
     }
     let wrong = if coils.len() >= 2 {
         String::new()
@@ -258,13 +255,14 @@ pub fn functions<L: Limits>(c: &Circuit, limits: &L, table: &Functions, low_line
 
     let mut fuses = Vec::new();
     for name in c.of(&["fuse"]) {
-        if part(c, &name).type_name.as_str() != "chip-fuse" {
+        let p = part(c, &name);
+        if !c.kinds.leaves_out(p.kind.as_str(), p.type_name.as_str()) {
             fuses.push(name);
         }
     }
     let mut first = Vec::new();
     for name in &fuses {
-        if part(c, name).end_set()?.has_name("L") {
+        if part(c, name).end_set()?.has_name(line) {
             first.push(name.clone());
         }
     }
@@ -284,7 +282,7 @@ pub fn functions<L: Limits>(c: &Circuit, limits: &L, table: &Functions, low_line
     rows.add("fuse", wrong, first.clone(), "", "")?;
     let mut before = Vec::new();
     for p in &c.parts {
-        if !first.contains(&p.name) && p.kind.as_str() != "mains" && p.kind.as_str() != "res" && p.touches(&net("L")) {
+        if !first.contains(&p.name) && p.kind.as_str() != "mains" && p.kind.as_str() != "res" && p.touches(&net(line)) {
             before.push(p.name.clone());
         }
     }
@@ -306,8 +304,8 @@ pub fn functions<L: Limits>(c: &Circuit, limits: &L, table: &Functions, low_line
     let mut outside = Vec::new();
     for name in &mov {
         let ends = part(c, name).end_set()?;
-        let line_side = cut(c, &relays, "L")?.union(&cut(c, &fuses, "L")?);
-        if ends.common(&line_side) > 0 && ends.common(&cut(c, &relays, "N")?) > 0 {
+        let line_side = cut(c, &relays, line)?.union(&cut(c, &fuses, line)?);
+        if ends.common(&line_side) > 0 && ends.common(&cut(c, &relays, neutral)?) > 0 {
             outside.push(name.clone());
         }
     }
@@ -333,7 +331,7 @@ pub fn functions<L: Limits>(c: &Circuit, limits: &L, table: &Functions, low_line
     let wrong = if isolated.is_empty() { String::from("no transformer stands between") } else { String::new() };
     rows.add("insulation", wrong, isolated, "", "")?;
     let panel = c.panel_side();
-    let bridge = mains.union(&Nets::of(&["LINK", "HRET", "BRET"]));
+    let bridge = mains.union(&Nets::of(&[r.link.as_str(), r.link_return.as_str(), r.bridge_return.as_str()]));
     let mut bad_y = Vec::new();
     for p in &c.parts {
         if p.kind.as_str() == "cap" && !is_own(c, p, "cap-y")? {
@@ -375,7 +373,7 @@ pub fn functions<L: Limits>(c: &Circuit, limits: &L, table: &Functions, low_line
         let p = part(c, &name);
         if c.figure_or(p, "ohms", 0.0)? != 0.0 && c.figure(p, "ohms")? < limits.limit("drain_most")? {
             let ends = p.end_set()?;
-            if ends.common(&mains) > 0 && ends.common(&Nets::of(&["BRET", "HRET"])) == 0 {
+            if ends.common(&mains) > 0 && ends.common(&Nets::of(&[r.bridge_return.as_str(), r.link_return.as_str()])) == 0 {
                 drains.push(name.clone());
             }
         }
@@ -386,18 +384,20 @@ pub fn functions<L: Limits>(c: &Circuit, limits: &L, table: &Functions, low_line
     let mut chokes = Vec::new();
     for name in c.of(&["choke"]) {
         let p = part(c, &name);
-        let winding = Nets::pair(&p.pin_strict("A1")?, &p.pin_strict("A2")?);
+        let windings = c.kinds.join_pins(p.kind.as_str())?;
+        let winding = Nets::pair(&p.pin_strict(windings[0].0.as_str())?, &p.pin_strict(windings[0].1.as_str())?);
         if winding.within(&mains) && c.figure_or(p, "most_mean", 4.0)? >= amps {
             chokes.push(name.clone());
         }
     }
     let wrong = if chokes.is_empty() { String::from("there is none, or it carries too little") } else { String::new() };
     rows.add("choke", wrong, chokes, "", "")?;
+    let panel_nets = Nets::of(&[r.panel.as_str(), r.panel_return.as_str()]);
     let wrong = if x_caps.is_empty() { String::from("there is none") } else { String::new() };
     rows.add("x_filter", wrong, x_caps.clone(), "", "")?;
     let mut y_caps = Vec::new();
     for p in &c.parts {
-        if is_own(c, p, "cap-y")? && p.end_set()?.common(&Nets::of(&["PV", "PGND"])) > 0 {
+        if is_own(c, p, "cap-y")? && p.end_set()?.common(&panel_nets) > 0 {
             y_caps.push(p.name.clone());
         }
     }
@@ -408,7 +408,8 @@ pub fn functions<L: Limits>(c: &Circuit, limits: &L, table: &Functions, low_line
     rows.add("coil", wrong, coil_list, "", "")?;
 
     for name in c.of(&["fet-low"]) {
-        let drain = part(c, &name).pin_strict("D")?;
+        let p = part(c, &name);
+        let drain = p.pin_strict(c.kinds.end_pins(p.kind.as_str())?.0.as_str())?;
         let mut clamps = Vec::new();
         for other in &c.parts {
             if other.name != name && other.touches(&drain) && ["diode", "tvs", "cap", "res"].contains(&other.kind.as_str()) {
@@ -420,7 +421,7 @@ pub fn functions<L: Limits>(c: &Circuit, limits: &L, table: &Functions, low_line
     }
     let mut bulk = Vec::new();
     for name in c.of(&["cap"]) {
-        if part(c, &name).end_set()?.same(&Nets::of(&["PV", "PGND"])) {
+        if part(c, &name).end_set()?.same(&panel_nets) {
             bulk.push(name);
         }
     }
@@ -453,13 +454,14 @@ pub fn functions<L: Limits>(c: &Circuit, limits: &L, table: &Functions, low_line
 pub fn ratings<L: Limits>(c: &Circuit, limits: &L, low_line: f64) -> Result<Vec<Rating>, String> {
     let mut rows = Vec::new();
     let amps = mains_current(c, low_line)?;
-    let to_l = c.leading_to(&WAY, "L");
-    let to_n = c.leading_to(&WAY, "N");
+    let way = c.roles.path_kinds();
+    let to_l = c.leading_to(&way, c.roles.line.as_str());
+    let to_n = c.leading_to(&way, c.roles.neutral.as_str());
     let mains = to_l.union(&to_n);
     for p in &c.parts {
         let kind = p.kind.as_str();
         let ends = if ["coil", "relay", "fuse", "varistor", "cap", "tvs"].contains(&kind) { p.end_set()? } else { Nets::new() };
-        if ["coil", "relay", "fuse"].contains(&kind) && p.type_name.as_str() != "chip-fuse" && ends.within(&mains) {
+        if ["coil", "relay", "fuse"].contains(&kind) && !c.kinds.leaves_out(kind, p.type_name.as_str()) && ends.within(&mains) {
             let coil = c.figure_or(p, "most_mean", 3.8)?;
             let relay = c.figure_or(p, "contact_amps", 16.0)?;
             let fuse = c.figure_or(p, "rated", 4.0)? * 0.8;
@@ -476,7 +478,7 @@ pub fn ratings<L: Limits>(c: &Circuit, limits: &L, low_line: f64) -> Result<Vec<
     let mut cans = Vec::new();
     for name in c.of(&["cap"]) {
         let p = part(c, &name);
-        if c.own_kind(p)?.as_deref() == Some("bulk") || p.type_name.as_str() == "bulk" {
+        if c.own_kind(p)?.as_deref() == Some("bulk") || c.roles.stands_for(p.type_name.as_str()).as_deref() == Some("bulk") {
             cans.push(name);
         }
     }

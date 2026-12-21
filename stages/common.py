@@ -1,4 +1,15 @@
-"""What every stage of the Bench shares: the stamp, the log, a prediction with its range, and the scores.
+"""Kept only for the grading group's Python, and retired with it (BENCH-IN-RATTLE.md). The stages run in Rattle since
+21 December 2026: `bazel run //place:stages`, with this file's stamp, log and scores in place/src/common.rs and its chances
+in lifecycle/src/chance.rs. What is still used of this file:
+
+- `stamp()`: bench/grade.py, bench/score.py, bench/classspec.py and bench/scorecard.py stamp their results with it;
+- `sha()`: bench/grade.py, for the stamp's id;
+- `stamped()`: review/check.py, its first gate;
+- `world()` and `ROOT`: stages/s04_test.py, kept for bench/stations_table.py.
+
+The rest (`Context`, `Log`, the scores, the chances, `self_test`) served the retired stages.
+
+What every stage of the Bench shares: the stamp, the log, a prediction with its range, and the scores.
 
 A stage is a module `stages/sNN_name.py`. It has
 

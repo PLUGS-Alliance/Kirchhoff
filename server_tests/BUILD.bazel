@@ -1,7 +1,7 @@
 load("@rattle//bazel:rules.bzl", "rattle_binary", "rattle_library", "rattle_test")
 load(":pipe.bzl", "pipe_test")
 
-# The tries and the example, as tries/ and given/ hold them (data.rs).
+# The tries and the example, as tries/ and given/ hold them (data.rs). //example reads the example's calls here.
 rattle_library(
     name = "tries_data",
     srcs = ["data.rs"] + glob([
@@ -11,13 +11,14 @@ rattle_library(
     proofs = [],
     root = "data.rs",
     specs = [],
+    visibility = ["//example:__pkg__"],
     deps = ["@rattle//library/std"],
 )
 
 # The drawing server's tests, in process (src/): the server's own session (//server:drawing_server), with the log and
-# the files it writes held in memory, and tests/refusals.py's and tests/score.py's tries read from tries/ and given/.
-# The session's claims are proved in //server. Proved here: score.py's score, and that a checker that gives every board
-# the same answer scores 0 (src/formula.rt).
+# the files it writes held in memory, and the tries read from tries/ and given/. The session's claims are proved in
+# //server. Proved here: the score, and that a checker that gives every board the same answer scores 0
+# (src/formula.rt).
 rattle_library(
     name = "server_tests",
     srcs = glob(["src/**"]),
@@ -34,7 +35,7 @@ rattle_library(
     ],
 )
 
-# Every try refusals.py and score.py make, in process. See README.md.
+# Every try, in process: the refusals, the four score sets, and each recorded label worked out again. See README.md.
 rattle_library(
     name = "tries",
     srcs = glob(["tests/**"]),
@@ -54,9 +55,27 @@ rattle_test(
     crate = ":tries",
 )
 
-# The built server over its MCP pipe, as tests/client.py speaks to it: all 162 of refusals.py's checks, and a handful
-# of score.py's boards, whose verdicts have to be the same as in process. It starts the server through //run, which
-# calls the C library and is unproved, so this is too. See pipe/main.rs.
+# The client's side of the pipe, as tests/client.py speaks it: the requests byte for byte, and the built server started
+# through //run on one log with all of its input. The pipe test and //example use it. //run calls the C library and is
+# unproved, so this is too. See pipe/client.rs.
+rattle_library(
+    name = "pipe_client",
+    srcs = ["pipe/client.rs"],
+    proofs = [],
+    proved = False,
+    root = "pipe/client.rs",
+    specs = [],
+    visibility = ["//example:__pkg__"],
+    deps = [
+        "//json",
+        "//run",
+        "@rattle//library/std",
+    ],
+)
+
+# The built server over its MCP pipe, as an agent's host speaks to it: all 165 refusal checks, and a handful of the
+# score sets' boards, whose verdicts have to be the same as in process. It starts the server through :pipe_client,
+# which is unproved, so this is too. See pipe/main.rs.
 rattle_binary(
     name = "pipe",
     srcs = ["pipe/main.rs"],
@@ -66,11 +85,11 @@ rattle_binary(
     root = "pipe/main.rs",
     specs = [],
     deps = [
+        ":pipe_client",
         ":server_tests",
         ":tries_data",
         "//json",
         "//pyjson",
-        "//run",
         "//server:drawing_server",
         "@rattle//library/std",
     ],
