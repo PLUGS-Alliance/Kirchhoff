@@ -43,6 +43,8 @@ pub fn join(folder: &str, name: &str) -> String {
         normal(name)
     } else if name.is_empty() {
         normal(folder)
+    } else if folder.ends_with('/') {
+        normal(&format!("{}{}", folder, name))
     } else {
         normal(&format!("{}/{}", folder, name))
     }
