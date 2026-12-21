@@ -1,11 +1,13 @@
 # planted
 
-Two Rattle programs that do what `tests/control.py` and `tests/planted.py` do. They take the same command lines, print the same lines, write the same files and exit with the same codes.
+Two Rattle programs that do what `tests/control.py` and `tests/planted.py` did. They take the same command lines, print the same lines, write the same files and exit with the same codes. Both Python scripts were retired on 21 December 2026, once these had matched them on the real proofs and stations (below, and `BENCH-IN-RATTLE.md`). Their last version is in git's history.
 
-| Rattle | Python | What it does |
+| Rattle | Python, until 21 December 2026 | What it does |
 |---|---|---|
 | `bazel run //planted:control -- OUT [PART ...]` | `python3 tests/control.py OUT [PART ...]` | Plants faults in the control code, one at a time, in a copy of the repository in OUT. Then it checks whether a proof or a station refuses each one. It writes `OUT/control-planted.json`. |
 | `bazel run //planted:proofs` | `python3 tests/planted.py` | Changes one thing at a time in a copy of the proved crates. Then it checks whether Rattle refuses the right changes. First run `bazel build //board:board.dev //circuit:circuit.dev`. |
+
+Outside `bazel run`, run `bazel-bin/planted/control` and `bazel-bin/planted/proofs` in the repository, or anywhere with `KIRCHHOFF_ROOT` set. `control` starts `bazel` as `BAZEL` names it, with `BAZEL_FLAGS` after the command, as the Python did.
 
 The crate has three parts:
 
@@ -26,7 +28,7 @@ The crate has three parts:
 
 Each fact that the scripts held as literals is now in a data file. The Python scripts and the Rattle programs read the same file.
 
-`tests/control-faults.json`, read by tests/control.py and //planted:control:
+`tests/control-faults.json`, read by //planted:control (and by tests/control.py until 21 December 2026):
 
 - `stations`: the 6 quick stations, in order.
 - `cases`: 39 changes, 33 faulty and 6 sound. Each case is `{name, faulty, edits: [[file, old, new]]}`. The faulty cases are tried first, then the sound ones, each group in file order. That is the order of `FAULTS` and `SOUND`.
@@ -46,7 +48,7 @@ Each fact that the scripts held as literals is now in a data file. The Python sc
 - `finding.figure.before` and `finding.figure.after`: the figure stands between these two, with a unit before `after`.
 - `finding.worse`: 1.25. A finding that the code as it is already has counts against a change only if its figure is worse by more than this factor.
 
-`tests/proof-faults.json`, read by tests/planted.py and //planted:proofs:
+`tests/proof-faults.json`, read by //planted:proofs (and by tests/planted.py until 21 December 2026):
 
 - `crates`: `board`, `circuit`, in order.
 - `sets`: three sets with their titles. Each change is `{crate, file, name, old, new}`.

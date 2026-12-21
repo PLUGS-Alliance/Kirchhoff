@@ -54,7 +54,7 @@ With a count for each band, `RunTrips` and `OnlyGoodRestarts` leave no unsafe co
 
 ### Faults that keep `take ≡ next`
 
-[`tests/control.py`](../tests/control.py) plants faults in the code and looks whether a proof or a station refuses each. Some change the specification's `next` and `guard.rt` alike, so that the code still keeps its contract, and only the promises can refuse them. The first two were written on 20 December for the guard with one count, and were rewritten for the guard of 21 December; the other four are new with it. The stations run BC Hydro's profile, which neither pauses nor has a band between its windows, so the promises refuse all six. A station sees only the last one, below.
+[`//planted:control`](../planted/README.md) (`bazel-bin/planted/control OUT [PART ...]`, from tests/control.py, retired on 21 December 2026) plants faults in the code and looks whether a proof or a station refuses each. Some change the specification's `next` and `guard.rt` alike, so that the code still keeps its contract, and only the promises can refuse them. The first two were written on 20 December for the guard with one count, and were rewritten for the guard of 21 December; the other four are new with it. The stations run BC Hydro's profile, which neither pauses nor has a band between its windows, so the promises refuse all six. A station sees only the last one, below.
 
 | Fault | Where the build of `//control` fails | Which promise is then false |
 |---|---|---|
