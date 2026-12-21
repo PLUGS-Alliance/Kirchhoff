@@ -17,3 +17,6 @@ pub mod stamp;
 pub mod stations;
 
 pub use grade::{grade, Ask};
+
+#[cfg(test)]
+mod tests;
