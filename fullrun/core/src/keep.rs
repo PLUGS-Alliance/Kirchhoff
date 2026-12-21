@@ -30,7 +30,8 @@ pub struct Rules {
     pub pass: String,
     pub fail: String,
     pub not_run: String,
-    /// The texts that mark a path of this machine: both make the paths of the run's folders `.`; the first refuses.
+    /// The marks of a path of this machine, `/NAME/` for each top folder that tests/run.json names: both make the paths
+    /// of the run's folders `.`; the first refuses.
     pub refused: String,
     pub machine: Vec<String>,
 }
@@ -78,8 +79,8 @@ pub fn rules(run: &Value) -> Result<Rules, String> {
         pass: text(verdicts, "pass")?,
         fail: text(verdicts, "fail")?,
         not_run: text(verdicts, "not_run")?,
-        refused: text(paths, "refused")?,
-        machine: texts(paths, "machine")?,
+        refused: format!("/{}/", text(paths, "refused")?),
+        machine: texts(paths, "machine")?.iter().map(|top| format!("/{}/", top)).collect(),
     })
 }
 

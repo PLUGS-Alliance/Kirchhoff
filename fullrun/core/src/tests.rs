@@ -6,10 +6,10 @@ use crate::pairs::each_profile;
 use crate::verdict::all_passed;
 use pyjson::{loads, Value};
 
-/// tests/run.json's `keep`, as it is in the file.
+/// tests/run.json's `keep`, as it is in the file, but with `users` for the top folder of the people's homes.
 const KEEP: &str = r#"{"keep": {"twin": ["schematic", "trip", "heat"], "files": ["trip.json"], "looked_in": ["", "firmware", "circuit"],
  "circuit": "circuit/circuit.json", "factory": "factory", "bench": "stations.json", "device": "the run that verdicts.txt is of",
- "verdicts": {"pass": "pass", "fail": "fail", "not_run": "not run"}, "paths": {"machine": ["/home/", "/tmp/"], "refused": "/home/"}}}"#;
+ "verdicts": {"pass": "pass", "fail": "fail", "not_run": "not run"}, "paths": {"machine": ["users", "tmp"], "refused": "users"}}}"#;
 
 fn kept_rules() -> Rules {
     match loads(KEEP) {
@@ -62,11 +62,11 @@ fn paths_are_taken_out_as_python_takes_them_out() {
         Ok((_, told)) => assert!(told.as_str() == TOLD.replace("/tmp/c", ".").as_str()),
         Err(why) => panic!("{}", why),
     }
-    match without_paths(&rules, "at /home/d/c/a\n", "{}", "/home/d/c", "/x") {
+    match without_paths(&rules, "at /users/d/c/a\n", "{}", "/users/d/c", "/x") {
         Ok((text, told)) => assert!(text.as_str() == "at ./a\n" && told.as_str() == "{}"),
         Err(why) => panic!("{}", why),
     }
-    assert!(without_paths(&rules, "at /home/d/q/a\n", "{}", "/home/d/c", "/x").is_err());
+    assert!(without_paths(&rules, "at /users/d/q/a\n", "{}", "/users/d/c", "/x").is_err());
     match without_paths(&rules, "at /tmp/q/a\n", "B /tmp/b", "/tmp/c", "/tmp/b") {
         Ok((text, told)) => assert!(text.as_str() == "at /tmp/q/a\n" && told.as_str() == "B ."),
         Err(why) => panic!("{}", why),

@@ -24,7 +24,7 @@ Code holds methods; files hold facts. Each fact these scripts held as a literal 
 | The design | `DESIGN` | tests/run.json `carry.design` |
 | The last word: "0.16 s trip", which station's first line, which line of the circuit's words | carry.py's last print | tests/run.json `carry.verdict` |
 | The stations whose words are kept, the files copied, where they are looked for | keep.py `TWIN`, `FILES` | tests/run.json `keep`; keep.py reads them |
-| The words of a verdict, the marks of a path of this machine | keep.py's code | tests/run.json `keep.verdicts`, `keep.paths` |
+| The words of a verdict, the top folders that mark a path of this machine (`home`, `tmp`) | keep.py's code | tests/run.json `keep.verdicts`, `keep.paths`; the core writes each as `/NAME/` |
 | KiCad's image | spice.py `IMAGE` | engine/engine.json `adapters.solver.image` (it was there already); spice.py reads it |
 | How many decks at once | spice.py's `12` | tests/run.json `spice.workers`; spice.py reads it |
 
