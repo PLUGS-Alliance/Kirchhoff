@@ -7,7 +7,7 @@ The loop review's two gates and its measures, in Rattle. It took the place of `r
 
 - **Gate 1, the stamp.** Every score the Bench keeps names the Specification revision it was graded against and the
   four other things it rests on: the stamp has `specification`, `tests`, `bench`, `pool`, `weights` and `id`, each
-  with a value that Python takes as true (`stages/common.py`'s `stamped`; the fields are engine/engine.json's `stamp.keys`). The gate is 100 %.
+  with a value that Python takes as true (as `stages/common.py`'s `stamped` read it, until 21 December 2026; the fields are engine/engine.json's `stamp.keys`). The gate is 100 %.
 - **Gate 2, a fate for each finding** in `review/findings.json`: changed with a version, parked with a reason and a
   date to look again, or dropped with a reason. After a review date has passed, a finding found before it with no
   decided fate fails the gate.

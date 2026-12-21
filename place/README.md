@@ -27,9 +27,14 @@ sha256; the library refuses bytes whose hash differs, in the words the Python us
 summary, `could not run`.
 
 Each stage writes `results/stages/NN-name/`: `inputs.jsonl`, one JSON-lines file for each part, `predictions.json` with
-`predictions.sha256`, `pool.jsonl` and `summary.json`. Every line carries the full stamp (`common.rs`, the same as
-`stages/common.py`: the Specification's pin, the limits, the requirement rows, the graders with their sha256, the
-pools).
+`predictions.sha256`, `pool.jsonl` and `summary.json`. Every line carries the full stamp (`common.rs`): the Specification's pin, the limits, the requirement rows, the
+graders with their sha256, the pools and the weights, as `stages/common.py` wrote them; and since 21 December 2026 the
+engine's three more, in the engine's order: the profile (the specification's default, or `none: why` when the
+specification can't be read), `inputs` (each file the stamp and the set-up read, by its full sha256, in the order read)
+and `proved` (each grader of the kind `stages` in `engine/engine.json`, with its state, checked against its Bazel rule).
+The `id` is the engine's: the sha256 of every other field. So the stages' stamp and the engine's are one shape, and
+`loopcheck/` reads both the same way. `inputs` names the files read before the first line is written, not every file a
+stage reads later: the stamp goes on every line, so it is made before the stage runs.
 
 ## Code holds methods, files hold facts
 
@@ -175,8 +180,8 @@ To be equal to the bit, both languages do the same IEEE 754 operations in the sa
 - SHA-256 (FIPS 180-4) in `sha.rs`, for the stamp and the predictions' hash.
 
 The stamp hashes the graders' files, `places/*.json` among them. Since 21 December 2026 the list is written once, in
-`engine/engine.json` under `stamp.graders`, and the engine, `stages/common.py` and `place/src/common.rs` all read it
-there. Before that each kept its own copy, and they fell out of step twice. The Rattle list had first
+`engine/engine.json` under `stamp.graders`, and the engine and `place/src/common.rs` read it there (and
+`stages/common.py` did, until it was retired on 21 December 2026). Before that each kept its own copy, and they fell out of step twice. The Rattle list had first
 fallen behind the Python's when the gates merged (0818bd7: 11 patterns against 16, 87 files against 96, so a different
 stamp on every line); it was brought level on 20 December 2026, with `place/main/*` added to both. Stage 10 at seed 7
 was then equal byte for byte again, stamps included, and so was its refusal when the pinned file's hash differs.

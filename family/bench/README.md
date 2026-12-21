@@ -1,6 +1,8 @@
 # bench/test.py in Rattle
 
-`bench/test.py`'s 14 tests, as `#[test]` functions beside the crates they check. 13 are ported; the Python stays.
+`bench/test.py`'s 15 checks, in Rattle. 13 are `#[test]` functions beside the crates they check; the other two read the
+live tree and are live tests (`once/`, and `//classspec:scorecard_live_test`). bench/test.py was retired on
+21 December 2026.
 
 | Test | Where | Planted fault (in both languages) |
 |---|---|---|
@@ -17,7 +19,8 @@
 | the_scorecard_adds_up | `classspec/bench` | the loss weight 0.45 for 0.35 |
 | a_requirement_names_a_figure_that_is_there | `classspec/bench` | the trip station's "longest island" renamed |
 | a_planted_number_keeps_its_source | `faults/tests` | a control number's mark and source dropped |
-| the_scorecard_is_of_this_run | Python only | |
+| the_scorecard_is_of_this_run | `//classspec:scorecard_live_test` | the kept scorecard's file changed; and in a scratch clone, a kept design's score changed |
+| each_fact_is_written_once | `//once:live_test` (`once/once.json`) | in a scratch clone, a copy of a fact outside its home, and a home without its fact |
 
 Each fault was planted alone, on the Python side in a copy of the repository, on the Rattle side in the code or in the
 test's copy of the file; each test failed in both, and passed again when the fault was taken out (21 December 2026).
@@ -28,11 +31,14 @@ The tests in `family/bench` build a hand-in or derive a device first, so they li
 call gates/, faults/, circuit_stations/ and engine/ for the rest. `given/` holds copies of the live files bench/test.py
 reads, as they were on 21 December 2026; `gates/tests/limits.json` matched `bench/spec.py limits` that day.
 
-`the_scorecard_is_of_this_run` stays in Python. It checks that the kept `results/micro-inverter/scorecard.json` is what
-the program makes now of the live files. A Bazel test sees only pinned copies, so it could not see a stale file.
+`the_scorecard_is_of_this_run` and `each_fact_is_written_once` read the live tree, which a Bazel test's pinned copies
+can't show. Each is now a live test in tree mode (`live.bzl`'s `tree = True`): it runs its program in the repository's
+own folder, tagged `local` and `external`, so Bazel runs it every time. `scorecard --check` compares the kept file with
+the new text byte for byte; the Python compared them as values, which is looser.
 
 ```sh
 BAZEL=bazel
 FLAGS="--disk_cache=$HOME/.cache/kirchhoff-disk-cache --jobs=4 --local_resources=cpu=4"
-$BAZEL test $FLAGS //gates:bench_test //family:bench_test //classspec:bench_test //faults:golden_test
+$BAZEL test $FLAGS //gates:bench_test //family:bench_test //classspec:bench_test //faults:golden_test \
+  //once:live_test //classspec:scorecard_live_test
 ```

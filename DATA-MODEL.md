@@ -28,7 +28,7 @@ The core is pure: it composes a design with a specification, asks the stations, 
 | **Model** | ask a model for a design | `claude -p`, started through `run` | |
 | **Draw** | random numbers from a seed | one generator, xoshiro256**, in Python and Rattle | |
 | **Store** | write findings, scores, logs | files under `results/` and `runs/` | |
-| **Front doors** | (these drive the core) | the command line; `bench/mcp.py` | the Rattle MCP server in `server/` |
+| **Front doors** | (these drive the core) | the command line; `//engine:mcp` (it took the place of `bench/mcp.py` on 21 December 2026) | the Rattle MCP server in `server/` |
 
 A new device, test, utility or simulator is then a new file or a new adapter, never a change to the core.
 
@@ -57,7 +57,7 @@ Every figure is written as `[value with its unit, mark, source]`: the mark is K 
 | **Weights** | how much each figure of merit counts in the index | `bench/weights.json` | the same, set by PLUGS |
 | **Finding** | one station's result: a stable id such as `H11.blade_v`, the figure, the limit key, the verdict | twin output files; ids are the start of a sentence today | the same, with stable ids |
 | **Score** | the gates, completeness, the index, the figures, and the stamp | `results/bench/`, `results/stages/` | the same |
-| **Stamp** | the specification's pin, the limits file, the requirement rows, the graders (and which of them are proved), the pool, the weights, the profile | `place/src/common.rs` for the stages, `stages/common.py` for the grading group's Python (8 fields each), the engine for a grade (with the profile, the inputs and the proofs) | the same, made by the Rattle engine |
+| **Stamp** | the specification's pin, the limits file, the requirement rows, the graders (and which of them are proved), the pool, the weights, the profile | the engine's fields everywhere since 21 December 2026, with the profile, the inputs and the proofs: the engine for a grade, `classspec/` for the class specification and the scorecard, `place/src/common.rs` for the stages | the same |
 
 ## The device file, sorted
 
@@ -82,30 +82,29 @@ When both sessions agree on these shapes, they become Rattle types in one crate,
 - **No literal of a device or a test in a grader.** A check lists every designator, net name, pin name and limit value in the data files and refuses a grader crate whose source contains one, outside its tests. It runs with the Bench's tests.
 - **Every figure has a mark and a source.** `//checks:live_test` checks this for the materials today. The `model/` crate will check it for every file.
 - **Every score has a full stamp.** `//loopcheck` does this today.
-- **Each fact is written once.** bench/test.py's `each_fact_is_written_once` checks the facts in "Facts written once".
+- **Each fact is written once.** `//once` checks the facts in "Facts written once" (`once/once.json`); it was bench/test.py's `each_fact_is_written_once` until 21 December 2026.
 
 ## Facts written once
 
-Each fact below was written in two or more places until 21 December 2026 (the first twelve rows in the first pass, the last seven in the second, the same day). Now it is written in its home, and every reader reads it there; the Rattle crates read the file at run time, as they read the rest. bench/test.py's `each_fact_is_written_once` fails if one of them gets a copy outside its home again (results, prose and test fixtures may quote them). The names of this device that the gates wrote in their code have a table of their own below ("Names of this device in the gates").
+Each fact below was written in two or more places until 21 December 2026 (the first twelve rows in the first pass, the last seven in the second, the same day). Now it is written in its home, and every reader reads it there; the Rattle crates read the file at run time, as they read the rest. `//once` (bench/test.py's `each_fact_is_written_once` until 21 December 2026) fails if one of them gets a copy outside its home again (results, prose and test fixtures may quote them). The names of this device that the gates wrote in their code have a table of their own below ("Names of this device in the gates").
 
 | Fact | Home | Readers |
 | --- | --- | --- |
-| The files the stamp hashes as the graders | `engine/engine.json` `stamp.graders` | the engine, `stages/common.py`, `place/`, `classspec/` |
-| Which way each figure is better | `engine/engine.json` `score.better` | the engine, `bench/score.py`, `bench/classspec.py`, `bench/scorecard.py`, `gates/` (by its command line), `classspec/` |
-| The clamp of a ratio, the floor of the least margin, what the least margin leaves out, the digits of a score | `engine/engine.json` `score` | the engine, `bench/score.py`, `gates/` (by its command line) |
-| The bounds and digits of a ratio against the best so far | `bench/classspec.json` `against_best` | `bench/classspec.py`, `classspec/`, `gates/`'s `best` |
-| The bill's plain parts and winding, the board's mark, the parts counted more than once | `engine/engine.json` `bill` | the engine, `bench/score.py` |
-| The trip station's file names, words, counts of characters and "it said nothing" | `engine/engine.json` `adapters.trip` | the engine, `bench/score.py` |
-| How the twin is run and read | `engine/engine.json` `adapters.twin`, `stations.device.run`, `design.device_has` | the engine, `bench/grade.py` |
-| What the Python judge answers with | `engine/engine.json` `adapters.python` | the engine, `bench/score.py`'s `judged` |
-| The low line, as a share of the rated voltage | `bench/circuit.json` `stations.stage.low_mains` | `bench/score.py`, `bench/complete.py`, `bench/classspec.py`, `circuit_stations/`, `gates/` (by the engine and its command line), `classspec/` |
+| The files the stamp hashes as the graders | `engine/engine.json` `stamp.graders` | the engine, `place/`, `classspec/` |
+| Which way each figure is better | `engine/engine.json` `score.better` | the engine, `gates/` (by its command line), `classspec/` |
+| The clamp of a ratio, the floor of the least margin, what the least margin leaves out, the digits of a score | `engine/engine.json` `score` | the engine, `gates/` (by its command line) |
+| The bounds and digits of a ratio against the best so far | `bench/classspec.json` `against_best` | `classspec/`, `gates/`'s `best` |
+| The bill's plain parts and winding, the board's mark, the parts counted more than once | `engine/engine.json` `bill` | the engine |
+| The trip station's file names, words, counts of characters and "it said nothing" | `engine/engine.json` `adapters.trip` | the engine |
+| How the twin is run and read | `engine/engine.json` `adapters.twin`, `stations.device.run`, `design.device_has` | the engine |
+| The low line, as a share of the rated voltage | `bench/circuit.json` `stations.stage.low_mains` | `circuit_stations/`, `gates/` (by the engine and its command line), `classspec/` |
 | The circuit stations, their order, and those for a whole device file | `bench/circuit.json` `run` | `bench/stations.py`, `circuit_stations/` (its judge, command line and golden test), the engine's circuit adapter |
-| The stamp's pool folders and files, test rows, stand-in for the weights, digits, and the fields every score's stamp must have | `engine/engine.json` `stamp` | the engine, `stages/common.py`, `place/`, `loopcheck/` |
-| Which file holds the weights, and which table in it | `engine/engine.json` `score.weights`, `score.weights_key` | the engine and its stamp, `bench/score.py`, `bench/classspec.py`, `stages/common.py`, `place/`, `classspec/` |
-| Where the limits file is, `requirements/limits/CLASS.json` | the Specification port: `bench/spec.py`'s `limits_path` and `//spec/pinned`'s `limits_path`, one method in two languages | `bench/spec.py` itself, `stages/common.py`'s stamp, `place/` (its binary asks the port and hands the path to the library's stamp), the engine's disk adapter |
+| The stamp's pool folders and files, test rows, digits, and the fields every score's stamp must have | `engine/engine.json` `stamp` | the engine, `place/`, `loopcheck/` |
+| Which file holds the weights, and which table in it | `engine/engine.json` `score.weights`, `score.weights_key` | the engine and its stamp, `place/`, `classspec/` |
+| Where the limits file is, `requirements/limits/CLASS.json` | the Specification port: `bench/spec.py`'s `limits_path` and `//spec/pinned`'s `limits_path`, one method in two languages | `bench/spec.py` itself, `place/` (its binary asks the port and hands the path to the library's stamp), the engine's disk adapter |
 | The trip time in the full run's headline ("0.16 s trip") | the limits file's `island` under its default profile; `tests/run.json` `carry.verdict.limit` names the key, and `headline` holds `{limit}` | `tests/carry.py`, `//fullrun:carry` |
 | The charge a drive in the harder house starts with (it was `volts * 0.9` in `twin/src/rig.rs`) | `devices/micro-inverter.json` `house.drive_start`, 90 % of the mains' peak | the twin (`twin/src/plan.rs` into `DrivePlan.start`, used by `rig.rs`'s `rectified`) |
-| The twin's program, and how much of what a station says is kept | `engine/engine.json` `adapters.twin.program` and `keep_said`, `adapters.trip.keep_said` | the engine, `bench/grade.py`, `bench/score.py`, `bench/ask.py`, `bench/faults/faults.py`, `ask/` |
+| The twin's program, and how much of what a station says is kept | `engine/engine.json` `adapters.twin.program` and `keep_said`, `adapters.trip.keep_said` | the engine, `ask/` |
 | The highest and the lowest good mains and the wait after a fault (H10), in the control board's rules | the limits file's `high_voltage`, `low_voltage` and `wait`, through the Specification port under the run's profile | `bench/small.py` (by `L`), `gates/`'s `small.rs` and `trace.rs` (by `small::Mains::read` over the `Limits` port: its command line's `--limits`; `circuit_stations/`, which the engine gives its Specification port) |
 | The mains' frequency in the control board's rules (the leak to the panel, a driver's half-cycle, how late a reading is) | `devices/micro-inverter.json` `rating.frequency` | `bench/small.py`, `gates/src/small.rs` |
 | The rules' figures in stage 8's words ("under 300 s (H10)", "over 20 % (H1)", "more than 20 % in 1 s") | the limits file's `wait`, `ramp` and `ramp_step`, and `places/city.json`'s `crowd_rule`, as the stage already read them for its verdicts | `place/src/s08.rs` |
