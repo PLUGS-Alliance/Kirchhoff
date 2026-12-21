@@ -5740,7 +5740,7 @@
      {
       "room": "trip",
       "what": "healthy mains that cut the inverter off",
-      "value": 0.28,
+      "value": 0.06,
       "limit": 0.5,
       "unit": "%",
       "sense": "at most",
@@ -5772,13 +5772,13 @@
      "url": ""
     },
     "state": "checked",
-    "how": "It holds for the standard's test load, and fails with a motor in the house. The standard test has no motor.",
-    "to_do": "Another way to notice the island, such as a step in the phase.",
+    "how": "It holds for the standard's test load, and in the twin with a second inverter or one of four kinds of motor in the house: the file's motor, the same with a flywheel, a fridge's compressor and a fan behind its own drive. The standard test has no motor.",
+    "to_do": "Figures for the new motors from a maker or a test, for most of them are guesses. A house with several motors at once.",
     "checks": [
      {
       "room": "trip",
       "what": "longest island",
-      "value": 73.687,
+      "value": 76.629,
       "limit": 160,
       "unit": "ms",
       "sense": "at most",
@@ -5788,7 +5788,7 @@
      {
       "room": "house",
       "what": "longest island with two inverters",
-      "value": 58.979,
+      "value": 60.359,
       "limit": 160,
       "unit": "ms",
       "sense": "at most",
@@ -5798,7 +5798,37 @@
      {
       "room": "house",
       "what": "longest island with a motor in the house",
-      "value": 93.388,
+      "value": 84.057,
+      "limit": 160,
+      "unit": "ms",
+      "sense": "at most",
+      "holds": true,
+      "verdict": "pass"
+     },
+     {
+      "room": "house",
+      "what": "longest island with a motor with a flywheel",
+      "value": 81.312,
+      "limit": 160,
+      "unit": "ms",
+      "sense": "at most",
+      "holds": true,
+      "verdict": "pass"
+     },
+     {
+      "room": "house",
+      "what": "longest island with a fridge compressor",
+      "value": 98.44,
+      "limit": 160,
+      "unit": "ms",
+      "sense": "at most",
+      "holds": true,
+      "verdict": "pass"
+     },
+     {
+      "room": "house",
+      "what": "longest island with a fan behind its own drive",
+      "value": 66.109,
       "limit": 160,
       "unit": "ms",
       "sense": "at most",
@@ -5944,7 +5974,7 @@
      {
       "room": "trip",
       "what": "distortion of the current at full load",
-      "value": 4.029,
+      "value": 4.022,
       "limit": 5,
       "unit": "%",
       "sense": "at most",
@@ -6173,7 +6203,7 @@
      "url": ""
     },
     "state": "designed",
-    "how": "SHA-256 678cec1ed3c3\u2026, 11444 bytes, by rustc 1.100.0. `firmware/release.py` builds it twice and compares it with the record. The label has the first 16 digits. A locked chip can't be read, so a unit in the hand shows its hash only by its label.",
+    "how": "SHA-256 3827ee10bd6f\u2026, 11588 bytes, by rustc 1.100.0. `firmware/release.py` builds it twice and compares it with the record. The label has the first 16 digits. A locked chip can't be read, so a unit in the hand shows its hash only by its label.",
     "to_do": "",
     "checks": [],
     "holds": null
@@ -6196,7 +6226,7 @@
      {
       "room": "firmware",
       "what": "a bit of the flash flips: time until the drivers are off",
-      "value": 259.74,
+      "value": 266.76,
       "limit": 1000,
       "unit": "ms",
       "sense": "at most",
@@ -6297,7 +6327,7 @@
      {
       "room": "firmware",
       "what": "something else in the program writes over a limit: time until the drivers are off",
-      "value": 0.035,
+      "value": 0.036,
       "limit": 10,
       "unit": "ms",
       "sense": "at most",

@@ -1,7 +1,7 @@
 {
  "device": "micro-inverter-250",
- "sha256": "678cec1ed3c359931c8a4bc8629150d5cd459e9d6d49fe2ccbd07390c636d8a5",
- "bytes": 11444,
+ "sha256": "3827ee10bd6f05c2c8eca37e0277134d6fa2639155a32ac854c62fd51ac4de67",
+ "bytes": 11588,
  "compiler": "rustc 1.100.0",
  "level": "2",
  "sources": {
@@ -11,9 +11,9 @@
   "main.rs": "f738815aba632e223b53c755f9a4f3fd4f8691e460205d5d5632ffcfd20c909d",
   "registers.rs": "2d968ca16fd99b22ebf2077c1f7ffaeeb5c38ac1c7d3b79fc43004b31b61af60",
   "relay.rs": "c8d3cd89969db4a1df8f0f484b92223928fefd8a528a4308896b732b5fead302",
-  "settings.rs": "7b50a3baea61c62d58256e08f893f2d9e59eb72f0997de10281d4c8695a90039",
+  "settings.rs": "bf0ead9d67c225e8aa9fac009af7e640bb379a61d277f6bdcc238b3af9b82196",
   "track.rs": "6c84cd9496e83c1e5f56c1ecafc91887008276abafa667997ee499afd158ad19",
-  "wave.rs": "ce1dc59ce103bcac345eee2e4b0e746640835af8fec45e95662ace8e34efdb03"
+  "wave.rs": "f6c5e11ba284117ec0e42599a232f5c8ed71401252cccdc5c9d7d1f242cd17d7"
  },
  "software": [
   {
