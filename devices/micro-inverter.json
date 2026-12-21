@@ -234,7 +234,21 @@
     "motor_pole_pairs": ["2 pieces", "E", "krause"],
     "motor_turns": ["1750 turns", "E", "krause, its speed in a minute, at which its load is stated"],
     "motor_shaft": ["90 W", "E", "design, half of what it can give, so that one inverter can carry it"],
-    "motor_energy": ["245 J", "E", "krause, what its rotor of 0.0146 kg m2 holds at that speed"]
+    "motor_energy": ["245 J", "E", "krause, what its rotor of 0.0146 kg m2 holds at that speed"],
+    "heavy_energy": ["1225 J", "?", "typical, a saw with the same motor: five times its rotor. A 254 mm blade of about 0.9 kg at 4,000 turns a minute holds about 0.6 kJ, and a saw's own motor and pulleys about as much again"],
+    "fridge_aux": ["7.14 ohm", "E", "krause, the second winding of the same motor, from memory"],
+    "fridge_aux_leak": ["8.54 mH", "E", "krause, 3.22 ohm at 60 Hz, from memory"],
+    "fridge_aux_turns": ["118 %", "E", "krause, the second winding's turns against the main winding's, from memory"],
+    "fridge_capacitor": ["15 uF", "?", "typical, a run capacitor that stays in while a compressor of a quarter horse runs"],
+    "fridge_pole_pairs": ["1 pieces", "E", "typical, a compressor turns at about 3,450 turns a minute"],
+    "fridge_turns": ["3450 turns", "E", "typical, its speed in a minute, at which its load is stated"],
+    "fridge_shaft": ["90 W", "?", "typical, a fridge takes 100 to 150 W while its compressor runs"],
+    "fridge_energy": ["20 J", "?", "typical, a rotor and a crank of about 0.0003 kg m2 at that speed"],
+    "drive_power": ["100 W", "?", "typical, a fan or a pump behind its own drive"],
+    "drive_capacitor": ["330 uF", "?", "typical, about 3 uF for each watt after a rectifier at 120 V"],
+    "drive_ohms": ["2 ohm", "?", "typical, the warm thermistor at the input, the wires and the capacitor's own resistance"],
+    "drive_least": ["100 V", "?", "typical, the drive stops under this on its capacitor"],
+    "drive_again": ["130 V", "?", "typical, and starts again over this"]
   },
   "lands": {
     "TO-263": {

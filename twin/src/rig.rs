@@ -4,7 +4,7 @@
 //! stage is averaged over each period of its switches, and everything after it is solved every two microseconds.
 //! None of this is proved. The circuit room has ngspice solve the worst runs again, as a second opinion.
 
-use crate::plan::{MotorPlan, Plan, Surge};
+use crate::plan::{DrivePlan, MotorPlan, Plan, Surge};
 use crate::soc::{Joined, Pins, Seen, Start, UNSEEN};
 use control::{Command, Controller, Flaw, Reading, Settings, Step};
 use std::f64::consts::PI;
@@ -136,10 +136,51 @@ pub struct Case {
     pub sun: f64,
     /// Whether the tracker starts anew when the run begins, and has yet to find its place.
     pub fresh: bool,
-    /// Whether the house has a motor.
-    pub motor: bool,
+    /// What turns in the house besides its load, if anything.
+    pub motor: Machine,
     /// Another inverter in the same house: how it's built, and what its power is as a part of the first one's.
     pub second: Option<(Build, f64)>,
+}
+
+/// What can turn in the house and hold its voltage up once the mains have gone.
+#[derive(Clone, Copy, PartialEq)]
+pub enum Machine {
+    None,
+    /// The device file's motor: one winding, with a fan or a pump on its shaft.
+    Motor,
+    /// The same motor with a flywheel, as on a saw.
+    Heavy,
+    /// A fridge's compressor, with a second winding and a capacitor that stay in while it runs.
+    Fridge,
+    /// A fan or a pump behind a rectifier and its own drive, which takes the same power whatever the voltage.
+    Drive,
+}
+
+impl Machine {
+    /// Its number in a file: 0 for none, then in the order above.
+    pub fn number(self) -> f64 {
+        match self {
+            Machine::None => 0.0,
+            Machine::Motor => 1.0,
+            Machine::Heavy => 2.0,
+            Machine::Fridge => 3.0,
+            Machine::Drive => 4.0,
+        }
+    }
+
+    pub fn of(number: f64) -> Machine {
+        if number > 3.5 { Machine::Drive } else if number > 2.5 { Machine::Fridge } else if number > 1.5 { Machine::Heavy } else if number > 0.5 { Machine::Motor } else { Machine::None }
+    }
+}
+
+/// The plan of a machine that turns with the mains, if it is one.
+fn turning(plan: &Plan, machine: Machine) -> Option<MotorPlan> {
+    match machine {
+        Machine::Motor => plan.motor,
+        Machine::Heavy => plan.heavy,
+        Machine::Fridge => plan.fridge,
+        _ => None,
+    }
 }
 
 /// A case at full power on the mains as they should be, with nothing wrong.
@@ -147,7 +188,7 @@ pub fn plain(plan: &Plan, event: Event, ends: f64, seed: u64, build: Build) -> C
     Case {
         power: 1.0, real: 1.0, reactive: 0.0, iron: false, quality: 1.0, hertz: plan.hertz, volts: plan.volts, fifth: 0.0, seventh: 0.0,
         phase: 0.0, event, ends, seed, build, weak: 1.0, begins: Begins::Feeding, contacts: [Contact::Good, Contact::Good],
-        cycles: 6.0, after: 0.02, risen: 1.0, sun: 0.0, fresh: false, motor: false, second: None,
+        cycles: 6.0, after: 0.02, risen: 1.0, sun: 0.0, fresh: false, motor: Machine::None, second: None,
     }
 }
 
@@ -677,6 +718,14 @@ impl Unit {
             None => self.controller.hertz(),
         }
     }
+
+    /// What its watch over the crossings holds. On the chip, the code beside it holds the same.
+    fn watched(&self) -> (i32, i32, i32, u32, u32) {
+        match &self.chip {
+            Some(joined) => joined.beside.watched(),
+            None => self.controller.watched(),
+        }
+    }
 }
 
 /// The volts that are left of `volts` once the varistor has taken its part of a capacitor's charge, over a step of `share`
@@ -706,18 +755,21 @@ fn held(surge: &Option<Surge>, volts: f64, share: f64) -> f64 {
     if volts < 0.0 { -v } else { v }
 }
 
-/// The motor's state: what its three windings have gathered, in volt seconds, and its speed in radians a second.
+/// The motor's state: what its three windings have gathered, in volt seconds, and its speed in radians a second. A motor with
+/// a second winding has what that has gathered too, and the voltage on its capacitor.
 struct Motor {
     plan: MotorPlan,
     stator: f64,
     along: f64,
     across: f64,
     speed: f64,
+    aux: f64,
+    charge: f64,
 }
 
 impl Motor {
     fn new(plan: &MotorPlan) -> Motor {
-        Motor { plan: *plan, stator: 0.0, along: 0.0, across: 0.0, speed: plan.speed }
+        Motor { plan: *plan, stator: 0.0, along: 0.0, across: 0.0, speed: plan.speed, aux: 0.0, charge: 0.0 }
     }
 
     /// One short step at this voltage. Gives the current that it takes.
@@ -725,6 +777,9 @@ impl Motor {
     /// The one stator winding, and the rotor as two windings, along it and across it. The turning rotor couples those two, and
     /// that is what keeps the voltage up when the mains is gone.
     fn step(&mut self, h: f64, volts: f64) -> f64 {
+        if self.plan.aux.is_some() {
+            return self.step_both(h, volts);
+        }
         let p = &self.plan;
         let apart = p.stator_henries * p.rotor_henries - p.shared * p.shared;
         let amps = (p.rotor_henries * self.stator - p.shared * self.along) / apart;
@@ -745,13 +800,89 @@ impl Motor {
         amps
     }
 
-    /// What its watch over the crossings holds. On the chip, the code beside it holds the same.
-    fn watched(&self) -> (i32, i32, i32, u32, u32) {
-        match &self.chip {
-            Some(joined) => joined.beside.watched(),
-            None => self.controller.watched(),
+    /// The same, for a motor with a second winding across the first and a capacitor in series with it. That winding and the
+    /// rotor across it share `turns` times the main winding's field. Gives the current of both windings.
+    fn step_both(&mut self, h: f64, volts: f64) -> f64 {
+        let p = &self.plan;
+        let (ohms, leak, turns, farads) = match &p.aux {
+            Some(second) => (second.ohms, second.leak, second.turns, second.farads),
+            None => (0.0, 0.0, 0.0, 1.0),
+        };
+        let apart = p.stator_henries * p.rotor_henries - p.shared * p.shared;
+        let amps = (p.rotor_henries * self.stator - p.shared * self.along) / apart;
+        let along = (p.stator_henries * self.along - p.shared * self.stator) / apart;
+        // Its current leads that of the main winding. It is joined so that the field that this makes turns the way the rotor runs.
+        let ratio = -turns;
+        let shared = ratio * p.shared;
+        let own = leak + ratio * shared;
+        let apart = own * p.rotor_henries - shared * shared;
+        let aux = (p.rotor_henries * self.aux - shared * self.across) / apart;
+        let across = (own * self.across - shared * self.aux) / apart;
+        let turns = p.pairs * self.speed;
+        self.stator += h * (volts - p.stator * amps);
+        self.aux += h * (volts - ohms * aux - self.charge);
+        self.charge += h * aux / farads;
+        let next = self.along + h * (-p.rotor * along - turns * self.across);
+        self.across += h * (-p.rotor * across + turns * self.along);
+        self.along = next;
+        // The second winding's current counts at its turns, across the rotor's current along the first.
+        let torque = p.pairs * p.shared * (ratio * aux * along - amps * across);
+        let part = self.speed / p.speed;
+        let load = if p.law > 0.0 { p.torque * part.powf(p.law) } else { p.torque };
+        self.speed += h * (torque - load) / p.inertia;
+        if self.speed < 0.0 {
+            self.speed = 0.0;
+        }
+        amps + aux
+    }
+}
+
+/// A fan or a pump behind its own drive: the voltage on the capacitor after the rectifier, and whether the drive runs.
+struct Drive {
+    plan: DrivePlan,
+    volts: f64,
+    runs: bool,
+}
+
+impl Drive {
+    /// One short step at this voltage. Gives the current that the rectifier takes. Two of its diodes carry it at a time.
+    fn step(&mut self, h: f64, volts: f64) -> f64 {
+        let p = &self.plan;
+        let size = if volts < 0.0 { -volts } else { volts };
+        let amps = if size > self.volts + 1.8 { (size - self.volts - 1.8) / p.ohms } else { 0.0 };
+        if self.runs && self.volts < p.least {
+            self.runs = false;
+        }
+        if !self.runs && self.volts > p.again {
+            self.runs = true;
+        }
+        let taken = if self.runs { p.watts / self.volts } else { 0.0 };
+        self.volts += h * (amps - taken) / p.farads;
+        if self.volts < 0.0 {
+            self.volts = 0.0;
+        }
+        if volts < 0.0 { -amps } else { amps }
+    }
+}
+
+/// What a drive takes once it runs evenly, in watts and in watts that only swing to and fro, and the drive as it is then.
+fn rectified(plan: &DrivePlan, volts: f64, hertz: f64, phase: f64) -> (f64, f64, Drive) {
+    let mut drive = Drive { plan: *plan, volts: 1.4142135623730951 * volts * 0.9, runs: true };
+    let h = 2.0e-6;
+    let cycles = 30;
+    let steps = (cycles as f64 / hertz / h) as usize;
+    let tail = (10.0 / hertz / h) as usize;
+    let (mut real, mut swing) = (0.0, 0.0);
+    for k in 0..steps {
+        let angle = 2.0 * PI * (phase + hertz * k as f64 * h);
+        let v = 1.4142135623730951 * volts * angle.sin();
+        let amps = drive.step(h, v);
+        if k + tail >= steps {
+            real += v * amps;
+            swing -= 1.4142135623730951 * volts * angle.cos() * amps;
         }
     }
+    (real / tail as f64, swing / tail as f64, drive)
 }
 
 /// What a motor takes once it runs evenly, in watts, and in watts that only swing to and fro, and the motor as it is then, at
@@ -785,6 +916,7 @@ struct House {
     /// Over this current its iron is full, and the coil holds much less.
     full: f64,
     motor: Option<Motor>,
+    drive: Option<Drive>,
 }
 
 /// The iron of a house's motors and transformers is full at this many times the peak that the mains bring it to. Then a coil
@@ -807,23 +939,30 @@ impl House {
         let swing = case.quality * watts;
         let (mut real, mut coil) = (watts * case.real, swing * (1.0 + case.reactive));
         let mut motor = None;
-        if let (true, Some(one)) = (case.motor, &plan.motor) {
-            let (takes, swings, ran) = settled(one, case.volts, case.hertz, case.phase);
+        if let Some(one) = turning(plan, case.motor) {
+            let (takes, swings, ran) = settled(&one, case.volts, case.hertz, case.phase);
             real -= takes;
             coil -= swings;
             motor = Some(ran);
         }
+        let mut drive = None;
+        if let (Machine::Drive, Some(one)) = (case.motor, &plan.drive) {
+            let (takes, swings, ran) = rectified(one, case.volts, case.hertz, case.phase);
+            real -= takes;
+            coil -= swings;
+            drive = Some(ran);
+        }
         // What the motor takes by itself is already more than the load should be: then it is all there is.
         let mut farads = swing / (round * square);
         // At -1 there is no coil at all. A tiny one would be a coil of many henries, which no house has, and it would swing.
-        let none = case.reactive <= -1.0 && !case.motor;
+        let none = case.reactive <= -1.0 && case.motor == Machine::None;
         if coil < 0.01 * watts && !none {
             farads += (0.01 * watts - coil) / (round * square);
             coil = 0.01 * watts;
         }
         House {
             volts: 0.0, ohms: if real > 1.0 { square / real } else { square }, henries: if none { 1.0e12 } else { square / (round * coil) },
-            farads: farads + least_farads(plan), coil: 0.0, motor,
+            farads: farads + least_farads(plan), coil: 0.0, motor, drive,
             full: if case.iron { FULL * 1.4142135623730951 * coil / case.volts } else { 1.0e12 },
         }
     }
@@ -835,6 +974,7 @@ impl House {
         self.farads = least_farads(plan);
         self.coil = 0.0;
         self.motor = None;
+        self.drive = None;
     }
 }
 
@@ -1016,6 +1156,9 @@ pub fn run_with(plan: &Plan, set: &Settings, case: &Case, trace: bool, steps: us
             if let Some(motor) = &mut house.motor {
                 takes += motor.step(h, volts);
             }
+            if let Some(drive) = &mut house.drive {
+                takes += drive.step(h, volts);
+            }
             if closed {
                 grid += h / (plan.mains_henries * case.weak) * (source - plan.mains_ohms * case.weak * grid - volts);
             }
@@ -1096,7 +1239,7 @@ pub fn run_with(plan: &Plan, set: &Settings, case: &Case, trace: bool, steps: us
             kept += 1;
             if kept % 10 == 0 {
                 let contacts = if unit.blades[0].closed { 1.0 } else { 0.0 } + if unit.blades[1].closed { 2.0 } else { 0.0 };
-                result.trace.push([time, house.volts, unit.amps, unit.hertz(), house.coil, unit.link, unit.panel, contacts, match &house.motor { Some(motor) => motor.speed, None => 0.0 }]);
+                result.trace.push([time, house.volts, unit.amps, unit.hertz(), house.coil, unit.link, unit.panel, contacts, match (&house.motor, &house.drive) { (Some(motor), _) => motor.speed, (None, Some(drive)) => drive.volts, _ => 0.0 }]);
             }
         }
         let mut over = !trace;

@@ -399,8 +399,16 @@ pub fn house(device: &Device, out: &str, size: usize, firmware: &str) -> Result<
     let mut all: Vec<Finding> = Vec::new();
     let mut rows = Vec::new();
     let mut parts = Vec::new();
-    for (name, kind) in [("one inverter", Kind::One), ("two inverters", Kind::Two), ("a motor in the house", Kind::Motor), ("an inverter on its ramp", Kind::Rising)] {
-        if kind == Kind::Motor && plan.motor.is_none() {
+    for (name, kind) in [("one inverter", Kind::One), ("two inverters", Kind::Two), ("a motor in the house", Kind::Motor), ("an inverter on its ramp", Kind::Rising),
+        ("a motor with a flywheel", Kind::Heavy), ("a fridge compressor", Kind::Fridge), ("a fan behind its own drive", Kind::Drive)] {
+        let missing = match kind {
+            Kind::Motor => plan.motor.is_none(),
+            Kind::Heavy => plan.heavy.is_none(),
+            Kind::Fridge => plan.fridge.is_none(),
+            Kind::Drive => plan.drive.is_none(),
+            _ => false,
+        };
+        if missing {
             continue;
         }
         let mut dice = Dice::new(41);

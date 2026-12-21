@@ -2,7 +2,7 @@
 //! it misses. A search looks for the worst island; nobody picks it.
 
 use crate::plan::Plan;
-use crate::rig::{any_build, lived, plain, run, starts, Case, Dice, Event, Outcome, AS_DESIGNED};
+use crate::rig::{any_build, lived, plain, run, starts, Case, Dice, Event, Machine, Outcome, AS_DESIGNED};
 use crate::soc::{Seen, UNSEEN};
 use control::Settings;
 use std::sync::Arc;
@@ -207,6 +207,12 @@ pub enum Kind {
     Motor,
     /// One inverter in full sun that is still on its ramp, from a fiftieth of its power on.
     Rising,
+    /// One inverter, and the motor with a flywheel, as on a saw.
+    Heavy,
+    /// One inverter, and a fridge's compressor with its capacitor.
+    Fridge,
+    /// One inverter, and a fan behind its own drive.
+    Drive,
 }
 
 impl Kind {
@@ -214,8 +220,19 @@ impl Kind {
     fn least(self) -> f64 {
         match self {
             Kind::Rising => 0.02,
-            Kind::Motor => 0.8,
+            Kind::Motor | Kind::Heavy | Kind::Fridge | Kind::Drive => 0.8,
             _ => 0.1,
+        }
+    }
+
+    /// What turns in the house of this kind.
+    pub fn machine(self) -> Machine {
+        match self {
+            Kind::Motor => Machine::Motor,
+            Kind::Heavy => Machine::Heavy,
+            Kind::Fridge => Machine::Fridge,
+            Kind::Drive => Machine::Drive,
+            _ => Machine::None,
         }
     }
 }
@@ -227,8 +244,8 @@ pub fn island(plan: &Plan, set: &Settings, dice: &mut Dice, seed: u64, kind: Kin
     match kind {
         Kind::One => {}
         Kind::Two => case.second = Some((any_build(plan, dice), dice.from(0.3, 1.0))),
-        Kind::Motor => {
-            case.motor = true;
+        Kind::Motor | Kind::Heavy | Kind::Fridge | Kind::Drive => {
+            case.motor = kind.machine();
             case.power = dice.from(kind.least(), 1.0);
         }
         Kind::Rising => {
@@ -268,7 +285,7 @@ fn near(plan: &Plan, set: &Settings, from: &Trial, size: f64, dice: &mut Dice) -
         let moved = value + (high - low) * size * dice.bell();
         if moved < low { low } else if moved > high { high } else { moved }
     };
-    let least = if case.motor { Kind::Motor.least() } else if case.risen < 1.0 { Kind::Rising.least() } else { 0.1 };
+    let least = if case.motor != Machine::None { Kind::Motor.least() } else if case.risen < 1.0 { Kind::Rising.least() } else { 0.1 };
     case.power = nudge(case.power, least, 1.0, dice);
     if case.risen < 1.0 {
         case.risen = case.power;

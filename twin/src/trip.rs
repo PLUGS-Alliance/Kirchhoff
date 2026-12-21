@@ -48,7 +48,8 @@ fn written(one: &Found) -> String {
         ("fifth", c.fifth), ("seventh", c.seventh), ("phase", c.phase), ("opens", opens(c)), ("ends", c.ends), ("weak", c.weak),
         ("line_gain", b.line_gain), ("neutral_gain", b.neutral_gain), ("current_gain", b.current_gain), ("panel_gain", b.panel_gain),
         ("coil", b.coil), ("filter_coil", b.filter_coil), ("capacitor", b.capacitor), ("clock", b.clock), ("offset", b.offset),
-        ("drop", b.drop), ("line_rest", b.line_rest), ("neutral_rest", b.neutral_rest), ("risen", c.risen), ("sun", c.sun), ("lived", one.took.unwrap_or(9.0)),
+        ("drop", b.drop), ("line_rest", b.line_rest), ("neutral_rest", b.neutral_rest), ("risen", c.risen), ("sun", c.sun), ("machine", c.motor.number()),
+        ("lived", one.took.unwrap_or(9.0)),
     ] {
         text.push_str(&format!("  \"{}\": {},\n", name, value));
     }
