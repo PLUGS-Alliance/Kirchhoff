@@ -1,0 +1,32 @@
+# The repository's own files that the live tests read, by folder. None of these folders has a BUILD file of its own,
+# and no folder under results/ may have one, so they belong to this package. A test takes them through `data` and
+# finds them at their paths in the tree: see live.bzl, //viewer_build:live_test and //checks:live_test.
+
+package(default_visibility = ["//visibility:public"])
+
+exports_files(["live.bzl"])
+
+# The micro-inverter: its device file, its last run and the files its page and its checks read beside them.
+filegroup(
+    name = "micro_inverter",
+    srcs = [
+        "bench/stations.json",
+        "devices/micro-inverter.json",
+        "rules.json",
+    ] + glob([
+        "requirements/**",
+        "results/micro-inverter/**",
+    ]),
+)
+
+# The viewer's page, its sheets of hints and its made-up findings.
+filegroup(
+    name = "viewer",
+    srcs = glob(["viewer/**"]),
+)
+
+# The materials check's facts, parts and prices.
+filegroup(
+    name = "materials",
+    srcs = glob(["materials/*.json"]),
+)

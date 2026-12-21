@@ -80,7 +80,7 @@ When both sessions agree on these shapes, they become Rattle types in one crate,
 ## Checks
 
 - **No literal of a device or a test in a grader.** A check lists every designator, net name, pin name and limit value in the data files and refuses a grader crate whose source contains one, outside its tests. It runs with the Bench's tests.
-- **Every figure has a mark and a source.** `materials/test.py` checks this for the materials today. The `model/` crate will check it for every file.
+- **Every figure has a mark and a source.** `//checks:live_test` checks this for the materials today. The `model/` crate will check it for every file.
 - **Every score has a full stamp.** `review/check.py` does this today.
 - **Each fact is written once.** bench/test.py's `each_fact_is_written_once` checks the facts in "Facts written once".
 

@@ -1,5 +1,5 @@
 {
- "about": "The facts of materials/check.py, which the Rattle port in checks/ reads too. Grams for each cubic centimetre are K (a handbook's figure for the stuff by name) or E (not for this maker's); each other figure is a design call or a guess, as its note says.",
+ "about": "The facts of the materials check in checks/, which materials/check.py read too until it was retired. Grams for each cubic centimetre are K (a handbook's figure for the stuff by name) or E (not for this maker's); each other figure is a design call or a guess, as its note says.",
  "off": {
   "K": 0.03,
   "E": 0.2,

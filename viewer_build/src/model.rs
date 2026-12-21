@@ -2041,7 +2041,7 @@ pub fn build<W: World>(facts: &Facts, world: &mut W, inputs: &mut Inputs, device
     };
     let scores = beside("scores", inputs, world)?;
     let materials = beside("materials", inputs, world)?;
-    // The box and the label that papers/build.py drew, as they are.
+    // The box and the label that papers_build drew, as they are.
     let folder = join(results, &facts.text(&["papers", "folder"])?);
     let box_json = join(&folder, &facts.text(&["papers", "box"])?);
     let papers = if world.exists(&box_json) {

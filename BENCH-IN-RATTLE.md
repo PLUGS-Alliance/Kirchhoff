@@ -133,7 +133,7 @@ The stamp: the Rattle stamp adds the profile, the inputs and whether the grader 
 
 | Group | Python | Its twin | Waits for |
 | --- | --- | --- | --- |
-| Viewer, papers, materials | `viewer/*.py`, `papers/build.py`, `materials/*.py` | `viewer_build/`, `papers_build/`, `checks/` | |
+| Viewer, papers, materials | `viewer/*.py`, `papers/build.py`, `materials/*.py` | `viewer_build/`, `papers_build/`, `checks/` | nothing: retired on 21 December, below |
 | Stages | `stages/*.py` | `place/`, `lifecycle/`, `worlds/` | |
 | Full run | `tests/carry.py`, `stations.py`, `keep.py`, `firmware.py`, `planted.py`, `spice*.py`, `bench/compare.py`, `bench/stations.py`, `deck.py`, `solve.py`, `judge.py`, `firmware/*.py` | `fullrun/`, `circuit_stations/`, `firmware_build/`, `firmware_planted/`, `compare/`, `spoil/` | the guard's band fix (`tests/control.py`) |
 | Grading and tools | `bench/score.py`, `grade.py`, `ask.py`, `mcp.py`, `keep.py`, `spec.py`, `classspec.py`, `scorecard.py`, `stations_table.py`, `complete.py`, `small.py`, `family.py`, `faults/faults.py`, `review/check.py`, `runs/log.py` | `engine/`, `spec/`, `classspec/`, `gates/`, `family/`, `faults/`, tools | the gates' names from data |
@@ -144,3 +144,74 @@ The stamp: the Rattle stamp adds the profile, the inputs and whether the grader 
 What stays in Python, and why:
 
 - `tests/kicad.py` and `tests/kicad_read.py`: KiCad's files are read only through KiCad's own Python module, `pcbnew`. Rattle can't load it.
+
+### Viewer, papers and materials: retired on 21 December
+
+Nine files went: `viewer/build.py`, `model.py`, `sheet.py`, `symbols.py` and `test.py`, `papers/build.py`, and
+`materials/check.py`, `add.py` and `test.py`. Nothing of this group stays in Python. `viewer/look.mjs` stays in
+JavaScript, which a browser runs.
+
+Each twin was shown equal to its Python. The Python ran on the tree as it was before (commit 67650e0), with CPython
+3.13, which has numpy. The twin ran on the tree as it is after.
+
+| Python | Its twin now | Shown equal on |
+| --- | --- | --- |
+| `viewer/build.py`, `model.py`, `sheet.py`, `symbols.py` | `//viewer_build:viewer_build_cli` | 21 pages: the micro-inverter on its run, the other six cases of test.py (a copy of the run, a part nobody has seen, no hints, fewer parts, no board, the made-up findings), and the device on each of 14 other folders under `results/`; with the line each printed and each `--check`. Every `--check` the same; each page and line byte for byte but in two places: the stamp's hash (it sums the builder's sources and `bench/stations.json`, which changed), and the sentence of `scores.js` that names the papers' builder |
+| `papers/build.py` | `//papers_build:papers_build_cli` | the five papers of a copy of `results/micro-inverter`, the line it printed and `--check` on the copy: byte for byte, but the declaration's sentence that names the papers' builder |
+| `materials/check.py`, `add.py` | `//checks:materials`, `//checks:add` | the device, `--count 1000`, `--before` the filled box, a sum of one file and of two: every file written and line printed byte for byte. A results folder that isn't there, and a sum's word with no `=`: the same last line and exit status, where the Python printed its traceback too. The kept `results/micro-inverter/materials.json` is what `materials/README.md`'s first line writes |
+| `viewer/test.py` | `//viewer_build:viewer_check`, run on the tree by `//viewer_build:live_test` | the same 29 lines on the live files, but the box's line, which names the builder; then six faults planted one at a time in the factory's files and `style.css`, and each made the same check fail in both, with the same lines (`viewer_build/README.md`) |
+| `materials/test.py` | `//checks:materials_test`, run on the tree by `//checks:live_test`; `//checks:golden_test` on copies | the same eight passes on the live files; then four faults planted one at a time in `parts.json` and `market.json`, and each made the same checks fail in both (`checks/README.md`) |
+
+The checks of test.py that a Rattle test already held: `//viewer_build:golden_test` held the page's checks that read
+the model (what the page lacks of the device file, what the schematic joins, what lies on what, the parts off the
+board, the figures and the names they give, the scores, materials and box, the network, home paths), the same bytes,
+and `--check` on a page in step, changed by hand and with a changed device file. `//checks:golden_test` held all
+eight of materials/test.py's, on copies. These were held by no test, and are now in `viewer_check`, which
+`live_test` runs: the board beside the factory's Gerber and drill files, what each track ends on, the page's colours
+at 4.5 to 1 in both themes, the page under 3 MB, and test.py's cases on the live device (a part nobody has seen, no
+hints, fewer parts, no board, the made-up findings). The eight materials checks now run on the live files too.
+
+The callers switched:
+
+- `viewer/README.md`, `materials/README.md`: the commands are `bazel run` of the twins, and `bazel test` of the live
+  tests.
+- `bench/stations.json`: the papers' and the materials' checks are made `by` `papers_build/` and `checks/`.
+  `STATIONS.md` was made again from it, and both of its generators agree on it.
+- `GAPS.md` (gap 6), `DATA-MODEL.md` (the check of marks and sources), `twin/README.md`, the root `README.md`:
+  they name the twins.
+- `viewer/scores.js` and the declaration in `papers/micro-inverter.json`: the sentence that names the papers' builder
+  names `papers_build`.
+- The twins' own READMEs, BUILD files and comments: they say the Python is retired.
+
+No program, BUILD file or JSON plan (`tests/run.json`, the full run's plan) called these files.
+
+Left as they are, in files that other work owns or that are records:
+
+- `review/findings.json`, gap 6's `why`: "`papers/build.py` draws the box". It is the review's record, and the kept
+  `results/micro-inverter/scorecard.json` copies it.
+- `classspec/tests/given/stations.json` and `classspec/tests/golden/STATIONS.md`: the frozen copies of the gates'
+  names group name `papers/build.py` and `materials/check.py` in `by`.
+- `DATA-MODEL.md`'s and `STATIONS.md`'s dated notes of what changed, which name the files as they were.
+- `results/` and `runs/`, which this work only read.
+
+The calls made, and why:
+
+- **The stamp sums the Rattle builder's sources** (`viewer.json`'s `own`, by path from the root: the page's files
+  and `viewer_build/src/*.rs`). A page is out of step when the code that decides its bytes changes. Every page's
+  stamp id changed once.
+- **The live tests are a rule of ours** (`live.bzl`), since Bazel 9 has no `sh_test` here. It runs a checker with
+  `$KIRCHHOFF_ROOT` at the runfiles' root, where the files named in `data` stand at their paths. The root's
+  `BUILD.bazel` names those files by folder, because no folder under `results/` may have a BUILD file.
+- **The checkers are command lines and are not proved**, as viewer_build's and checks' other command lines are not.
+  Their checks are test.py's own method, in code: the pairs of text and ground and the least ratio of 4.5 to 1, the
+  limit of 3 MB, the tolerance of 0.002 mm.
+- **Comments that say which Python a piece of Rattle is a port of stay.** They say where the code came from, and
+  git's history has the Python.
+- **The declaration's sentence names `papers_build/`.** Until the papers are made again, the kept
+  `results/micro-inverter/papers/declaration.md` differs from what they would be in that sentence, and
+  `papers_build_cli --check` on that folder says it is out of step. This work doesn't write to `results/`, and the
+  full run doesn't make the papers: `bazel run //papers_build:papers_build_cli -- devices/micro-inverter.json
+  results/micro-inverter` makes them again, which changes that one sentence.
+- **materials_test's words after a failing check's name** say what failed, where test.py's bare `assert` printed a
+  value. The checks and their verdicts are the same.
+

@@ -1,5 +1,8 @@
 load("@rattle//bazel:rules.bzl", "rattle_binary")
 
+# The viewer reads the table of stations in README.md: //viewer_build:live_test takes it.
+exports_files(["README.md"])
+
 rattle_binary(
     name = "twin",
     o3 = True,

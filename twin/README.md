@@ -63,7 +63,7 @@ The device file carries four utilities' tables, and one program carries all four
 
 Hydro-Québec's islands are long because the program pauses in them: under 51 % of the voltage it gives no power and waits for the mains, and trips when its count runs out. The time runs to the trip, though no power flows in the pause. FortisAlberta's and Hydro One's wider windows of frequency let a motor hold an island longer: up to 200.6 and 169.2 ms in the search, against BC Hydro's 143.9. On 21 December a pause began to end when no crossing comes while the blades hold 34 V or more, the rules' touch limit. Under Hydro-Québec the blades are under 34 V 43.2 to 45.5 ms after the plug comes out, where they took up to 767 ms; the other three profiles give the same figures as before. [`control/`](../control/README.md) has the rule and its proof. [`GAPS.md`](../GAPS.md) has what fails, in open gap 28.
 
-Three more things come from the same file, and none is a gate: [`papers/`](../papers/build.py) draws the box and writes the label, the declaration and the repair guide, [`materials/`](../materials/README.md) weighs what the device is made of, and [`requirements/`](../requirements/README.md) lists what the class asks of it, Secure and Circular too, with the station that checks each. The viewer shows both under Scores.
+Three more things come from the same file, and none is a gate: [`papers_build/`](../papers_build/README.md) draws the box and writes the label, the declaration and the repair guide, [`materials/`](../materials/README.md) weighs what the device is made of, and [`requirements/`](../requirements/README.md) lists what the class asks of it, Secure and Circular too, with the station that checks each. The viewer shows both under Scores.
 
 ## What it found
 

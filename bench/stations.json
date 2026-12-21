@@ -10,8 +10,8 @@
     {"id": "board", "kind": "design check", "of": "the layout", "asks": "Can it be placed and routed with every distance, width and joint?", "by": "the proved board crate"},
     {"id": "factory", "kind": "design check", "of": "the Gerber, drill, parts and placement files", "asks": "Do the factory files say the same board?", "by": "reading them back"},
     {"id": "firmware-settings", "kind": "design check", "of": "the program's settings", "asks": "Are the settings locked and the ones the profile names?", "by": "reading the build"},
-    {"id": "papers", "kind": "design check", "of": "the box drawing, label, declaration and repair guide", "asks": "Are the papers in step with the device file?", "by": "papers/build.py"},
-    {"id": "materials", "kind": "design check", "of": "the bill of materials and the routed copper", "asks": "What is it made of, and how sure is each mass?", "by": "materials/check.py"},
+    {"id": "papers", "kind": "design check", "of": "the box drawing, label, declaration and repair guide", "asks": "Are the papers in step with the device file?", "by": "papers_build/"},
+    {"id": "materials", "kind": "design check", "of": "the bill of materials and the routed copper", "asks": "What is it made of, and how sure is each mass?", "by": "checks/"},
     {"id": "heat-estimate", "kind": "design check", "of": "a hand-in's losses", "asks": "An estimate of each part's temperature, from the heat station's answer for the reference", "by": "bench/score.py"},
 
     {"id": "firmware", "kind": "test station", "rig": "the control board on a bench supply, a debug probe and a logic analyser, with faults put in: the crystal stopped, a bit of the flash flipped, the program hung", "test": "the fail-safe checks of a safety program, in the manner of IEC 60730-1 Annex H", "read": "not read", "asks": "Does the real program start, wait its five minutes, keep its time and fail safe?"},

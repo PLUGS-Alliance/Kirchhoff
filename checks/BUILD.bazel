@@ -1,3 +1,4 @@
+load("//:live.bzl", "live_test")
 load("@rattle//bazel:rules.bzl", "rattle_binary", "rattle_library", "rattle_test")
 
 # The design checks: so far the materials check (materials/check.py) and the sum of many devices (materials/add.py).
@@ -48,6 +49,23 @@ rattle_binary(
     ],
 )
 
+# `bazel run //checks:materials_test`: materials/test.py's eight checks on the live files (main/test.rs), which
+# replaced it. //checks:live_test runs it under `bazel test`.
+rattle_binary(
+    name = "materials_test",
+    srcs = ["main/common.rs", "main/test.rs"],
+    cc_deps = [],
+    proofs = [],
+    proved = False,
+    root = "main/test.rs",
+    specs = [],
+    deps = [
+        ":checks",
+        "//pyjson",
+        "@rattle//library/std",
+    ],
+)
+
 # Golden tests, which need no Python: materials/test.py's eight tests, and the materials check and its sum on 17 cases
 # against the sha256 of what check.py and add.py wrote and printed. The files read are copies in tests/given.
 rattle_library(
@@ -67,4 +85,15 @@ rattle_library(
 rattle_test(
     name = "golden_test",
     crate = ":golden",
+)
+
+# materials_test on the live files: materials/*.json, the micro-inverter's device file and its routed board. It fails
+# when one of the eight checks fails, as materials/test.py did.
+live_test(
+    name = "live_test",
+    data = [
+        "//:materials",
+        "//:micro_inverter",
+    ],
+    driver = ":materials_test",
 )
