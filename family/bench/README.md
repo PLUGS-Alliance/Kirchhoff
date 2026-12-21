@@ -32,7 +32,7 @@ reads, as they were on 21 December 2026; `gates/tests/limits.json` matched `benc
 the program makes now of the live files. A Bazel test sees only pinned copies, so it could not see a stale file.
 
 ```sh
-BAZEL=/home/david/.cache/bazelisk/downloads/sha256/7f775b54bbec487efaf0f49ccda1d2ed02cd34f582edfdd6aeeec76e39ef585c/bin/bazel
-FLAGS="--disk_cache=/home/david/.cache/kirchhoff-disk-cache --jobs=4 --local_resources=cpu=4"
+BAZEL=bazel
+FLAGS="--disk_cache=$HOME/.cache/kirchhoff-disk-cache --jobs=4 --local_resources=cpu=4"
 $BAZEL test $FLAGS //gates:bench_test //family:bench_test //classspec:bench_test //faults:golden_test
 ```

@@ -11,8 +11,8 @@ The Bench's design checks that need no simulation. So far that is the materials 
 The Python stays, and its callers are not switched.
 
 ```sh
-BAZEL=/home/david/.cache/bazelisk/downloads/sha256/7f775b54bbec487efaf0f49ccda1d2ed02cd34f582edfdd6aeeec76e39ef585c/bin/bazel
-FLAGS="--disk_cache=/home/david/.cache/kirchhoff-disk-cache --jobs=4 --local_resources=cpu=4"
+BAZEL=bazel
+FLAGS="--disk_cache=$HOME/.cache/kirchhoff-disk-cache --jobs=4 --local_resources=cpu=4"
 $BAZEL run $FLAGS //checks:materials -- devices/micro-inverter.json results/micro-inverter [--out F] [--count N] [--before F]
 $BAZEL run $FLAGS //checks:add -- 1000=results/micro-inverter/materials.json [--out F]
 $BAZEL test $FLAGS //checks:golden_test

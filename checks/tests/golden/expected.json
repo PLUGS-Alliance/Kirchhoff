@@ -22,7 +22,7 @@
    "error": null,
    "args": [
     "--before",
-    "/home/david/projects/kirchhoff-rattle-tests/results/micro-inverter/materials-filled.json"
+    "results/micro-inverter/materials-filled.json"
    ]
   },
   "before-same": {
@@ -32,7 +32,7 @@
    "error": null,
    "args": [
     "--before",
-    "/home/david/projects/kirchhoff-rattle-tests/results/micro-inverter/materials.json"
+    "results/micro-inverter/materials.json"
    ]
   },
   "count": {
@@ -59,7 +59,7 @@
    "error": null,
    "args": [
     "--before",
-    "/home/david/projects/kirchhoff-rattle-tests/results/micro-inverter/materials-filled.json"
+    "results/micro-inverter/materials-filled.json"
    ]
   },
   "no-case": {
