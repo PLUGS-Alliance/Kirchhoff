@@ -3,12 +3,16 @@
 
     python3 tests/control.py OUT [PART OF A NAME ...]
 
-Each one is a change to a file of control/src, in a copy of this repository in the folder OUT. The copy's twin is built without
-proofs, so that the rooms get to see code that a proof would have stopped, and the control crate's proofs are tried by
+Each one is a change to a file of control/src, in a copy of this repository in the folder OUT. A file named with its folder,
+such as `specs/Lib.antt`, is one of control/ instead: a fault that changes the specification and the code alike, so that the
+code still keeps its contract, and only the promises that the specification makes can refuse it. The copy's twin is built
+without proofs, so that the rooms get to see code that a proof would have stopped, and the control crate's proofs are tried by
 themselves. Then the quick rooms run with the compiled control code, and no chip. A fault counts as found if a proof or a room
 refuses it, and the rooms after the first one that does aren't asked. The sound changes have to pass them all. The exit code is 0 only if nothing was missed and nothing sound refused.
+
+BAZEL names the program to run for Bazel, and BAZEL_FLAGS adds options to each of its builds, such as a disk cache.
 """
-import json, pathlib, re, shutil, subprocess, sys
+import json, os, pathlib, re, shutil, subprocess, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 ROOMS = ['relay-quick', 'jump-quick', 'sun-quick', 'wave-quick', 'house-quick', 'trip-quick']
@@ -51,6 +55,15 @@ FAULTS = [
     ('the finer time of a crossing with the wrong sign', [('wave.rt', 'middle.saturating_sub(past)', 'middle.saturating_add(past)')]),
     ('each side held against the other one', [('wave.rt', 'let steady = if self.positive { self.steady_up }', 'let steady = if !self.positive { self.steady_up }')]),
     ('the resting points of the two pins taken as equal', [('wave.rt', 'apart.saturating_sub(self.apart / 256)', 'apart')]),
+    # The specification changed with the code, so that `take` still keeps its contract. Only the guard's promises can refuse
+    # these. Neither profile that the rooms run here pauses, so no room sees them.
+    ('a pause starts a tripped guard again, in the specification too', [
+        ('guard.rt', '        } else {\n            self.near += 1;\n        }\n    }\n}', '        } else {\n            self.near += 1;\n            if pause {\n                self.tripped = false;\n            }\n        }\n    }\n}'),
+        ('specs/Lib.antt', '  tripped = cond (leb most g.near) true g.tripped;', '  tripped = cond (leb most g.near) true (cond pause false g.tripped);')]),
+    ('a pause begins the count of readings anew, in the specification too', [
+        ('guard.rt', '        self.paused = pause;\n        self.far = 0;\n        self.good = 0;\n        if most <= self.near {\n            self.tripped = true;\n        } else {',
+         '        let fresh = pause && !self.paused;\n        self.paused = pause;\n        self.far = 0;\n        self.good = 0;\n        if most <= self.near {\n            self.tripped = true;\n        } else if fresh {\n            self.near = 1;\n        } else {'),
+        ('specs/Lib.antt', '  near = cond (leb most g.near) g.near (g.near + 1);', '  near = cond (leb most g.near) g.near (cond pause (cond g.paused (g.near + 1) 1) (g.near + 1));')]),
 ]
 
 SOUND = [
@@ -73,16 +86,18 @@ def figure(line):
     return float(found.group(1)) if found else 0.0
 
 
-def bazel(repository, *words):
-    return subprocess.run(['bazel', *words], cwd=repository, capture_output=True, text=True)
+def bazel(repository, command, *words):
+    flags = os.environ.get('BAZEL_FLAGS', '').split()
+    return subprocess.run([os.environ.get('BAZEL', 'bazel'), command, *flags, *words], cwd=repository, capture_output=True, text=True)
 
 
 def trial(repository, out, name, edits, faulty=False):
     """What refuses this change: the proofs, or the first room that does."""
-    shutil.rmtree(repository / 'control' / 'src')
-    shutil.copytree(out / 'as-it-is', repository / 'control' / 'src')
+    for folder in ('src', 'specs'):
+        shutil.rmtree(repository / 'control' / folder)
+        shutil.copytree(out / 'as-it-is' / folder, repository / 'control' / folder)
     for file, old, new in edits:
-        path = repository / 'control' / 'src' / file
+        path = repository / 'control' / (file if '/' in file else 'src/' + file)
         text = path.read_text()
         if text.count(old) != 1:
             raise SystemExit(f'{name}: the text to change stands there {text.count(old)} times: {old[:60]}')
@@ -124,7 +139,8 @@ def main():
     shutil.copytree(ROOT, repository, ignore=shutil.ignore_patterns('.git', 'bazel-*', 'results', 'runs', 'bench'))
     # What each change starts from, whatever happens to this repository meanwhile.
     shutil.rmtree(out / 'as-it-is', ignore_errors=True)
-    shutil.copytree(repository / 'control' / 'src', out / 'as-it-is')
+    for folder in ('src', 'specs'):
+        shutil.copytree(repository / 'control' / folder, out / 'as-it-is' / folder)
     shutil.copy(ROOT / 'devices' / 'micro-inverter.json', out / 'device.json')
     # The copy finds Rattle where this repository does.
     if not (out / 'rattle').exists():
