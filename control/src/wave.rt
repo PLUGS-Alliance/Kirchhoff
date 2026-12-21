@@ -77,7 +77,9 @@ pub struct Settings {
     /// too small to see in one cycle shows in this. Past `drift` nanoseconds the program asks whether the mains are there: the current is
     /// smaller by `ask_cut` of 65536ths for `ask_for` half-cycles, and not again for `ask_rest` of them. 0 leaves this out. If three cycles
     /// in a row are then longer by more than `grows` nanoseconds each, the frequency follows the inverter's power. So the mains are gone,
-    /// and it stops. The grid's own frequency slides too, and the grid needs the power most then. So a drift alone never stops it.
+    /// and it stops. It stops too if four cycles in a row are longer by more than four times `grows` than the longest of the four
+    /// before the question, and than twice the mains' learnt half-cycle. The grid's own frequency slides too, and the grid needs the
+    /// power most then. So a drift alone never stops it.
     pub drift: u32,
     pub ask_cut: u32,
     pub ask_for: u32,
@@ -111,12 +113,17 @@ pub struct Controller {
     pub held: bool,
     pub was_held: bool,
     /// How late the crossings have come, in nanoseconds. Half-cycles left of a question, in which the current is smaller, and
-    /// of the rest after it. How many cycles in a row have grown during it, and the last two cycles.
+    /// of the rest after it. How many cycles in a row have grown during it, and the last two cycles. How many in a row have stayed
+    /// longer than those before it, the two cycles before those, and the longest of the four before it began.
     lag: i32,
     asking: u32,
     grown: u32,
     cycle: u32,
     last_cycle: i32,
+    stayed: u32,
+    older_cycle: i32,
+    oldest_cycle: i32,
+    first_cycle: i32,
     /// The last sixteen voltages and the place of the oldest, and how far the finer times of the last two crossings lie after the rough ones.
     kept: [i32; 16],
     oldest: usize,
@@ -300,6 +307,10 @@ impl Controller {
             grown: 0,
             cycle: 0,
             last_cycle: 0,
+            stayed: 0,
+            older_cycle: 0,
+            oldest_cycle: 0,
+            first_cycle: 0,
             kept: [0; 16],
             oldest: 0,
             finer: 0,
@@ -512,13 +523,27 @@ impl Controller {
         if set.ask_rest <= self.asking && self.asking > 0 {
             // Mains that jump or ring make one cycle longer and the next one shorter. A motor that slows down makes each longer.
             self.grown = if self.last_cycle.saturating_add((set.grows & 1048575) as i32) < cycle { self.grown.saturating_add(1) } else { 0 };
-            if 3 <= self.grown {
+            // The smaller current moves an island's crossings within two half-cycles. A motor with a flywheel then holds the frequency
+            // there, so its cycles stop growing, and they stay longer than before. Each cycle spans two crossings, so a jump of the
+            // mains' angle makes three of them longer at most. A slide of the grid's frequency leaves the learnt half-cycle behind.
+            let over = (set.grows & 1048575).saturating_mul(4) as i32;
+            let pace = if self.pace < 50000000 { self.pace as i32 } else { 50000000 };
+            let stays = self.first_cycle.saturating_add(over) < cycle && pace.saturating_add(pace).saturating_add(over) < cycle;
+            self.stayed = if stays { self.stayed.saturating_add(1) } else { 0 };
+            if 3 <= self.grown || 4 <= self.stayed {
                 self.guard = Guard::new();
             }
         } else if self.asking == 0 && set.drift != 0 && set.drift < self.lag.unsigned_abs() {
             self.asking = set.ask_for.saturating_add(set.ask_rest);
             self.grown = 0;
+            self.stayed = 0;
+            // A jump of the angle that sets off the question makes three cycles shorter at most, so one of these four is whole.
+            let high = if self.last_cycle < cycle { cycle } else { self.last_cycle };
+            let low = if self.oldest_cycle < self.older_cycle { self.older_cycle } else { self.oldest_cycle };
+            self.first_cycle = if high < low { low } else { high };
         }
+        self.oldest_cycle = self.older_cycle;
+        self.older_cycle = self.last_cycle;
         self.last_cycle = cycle;
     }
 
