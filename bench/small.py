@@ -5,14 +5,17 @@ small parts: a divider that takes a pin past its range, a ground that hangs on n
 small to hold a driver's supply. Each rule here holds for any control board with a chip that reads, drivers that switch, and
 relays. None of them names a part.
 """
+import json
 import math
+from pathlib import Path
 from deck import si
 
-# What a gate takes at 12 V, where no sheet in the file says it: a fet-low of 200 V, a fet-high of 600 V.
-GATE = {'fet-low': 65e-9, 'fet-high': 25e-9, 'fet-small': 2e-9}
-TIES = 1.0                  # ohm: less than this joins two grounds
-PEOPLE = 0.5e-3             # A: what may leak to somebody's hand, for equipment with a plug
-DEGREE = 1.0                # how late the chip may read the mains, in degrees
+# What the rules take for granted where no sheet in the device file says it: bench/board.json, which the Rattle reads too.
+BOARD = json.loads((Path(__file__).resolve().parent / 'board.json').read_text())
+GATE = {kind: value for kind, value in BOARD['gate_charge'].items() if kind != 'about'}     # C, at 12 V
+TIES = BOARD['ties']['value']               # ohm: less than this joins two grounds
+PEOPLE = BOARD['people']['value']           # A: what may leak to somebody's hand, for equipment with a plug
+DEGREE = BOARD['degree']['value']           # how late the chip may read the mains, in degrees
 
 
 def walk(circuit, start, through):
@@ -29,7 +32,7 @@ def walk(circuit, start, through):
 
 
 # What a body stands, and gives off with the board at 85 degC: V and W. Vishay CRCW up to 70 degC and on its line to 155, and a 3 W film part.
-BODY = {'chip-0402': (50.0, 0.063 * 0.82), 'chip-0603': (75.0, 0.1 * 0.82), 'chip-0805': (150.0, 0.125 * 0.82), 'chip-1206': (200.0, 0.25 * 0.82), 'resistor-3W': (500.0, 3.0 * 0.82)}
+BODY = {name: (row['volts'], row['watts'] * row['derating']) for name, row in BOARD['bodies'].items() if name != 'about'}
 
 
 def spread(circuit, burns, resistors):
@@ -331,8 +334,8 @@ def small(circuit, finding, room):
 
 # What the program takes each net of the chip for. `twin/src/firmware.rs` gives the firmware its pins by the same names, so two
 # orders may trade pins of the chip and still come to the right switch.
-ORDERS = {'IN1': ('phase', 0), 'IN2': ('phase', 1), 'AH': ('high', 'L'), 'AL': ('low', 'L'), 'BH': ('high', 'N'), 'BL': ('low', 'N'), 'RL1': ('relay', 'L'), 'RL2': ('relay', 'N')}
-READS = {'VL': ('the line', 'L'), 'VN': ('neutral', 'N'), 'VK': ('the link', 'LINK')}
+ORDERS = {net: tuple(row) for net, row in BOARD['orders'].items() if net != 'about'}
+READS = {net: tuple(row) for net, row in BOARD['reads'].items() if net != 'about'}
 
 
 def trace(circuit, add, chip, resistors, ties):
