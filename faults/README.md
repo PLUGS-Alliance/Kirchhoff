@@ -1,6 +1,6 @@
 # faults
 
-The planted faults, `bench/faults/faults.py`, in Rattle. A model that hasn't seen the stations plants faults and sound
+The planted faults in Rattle. They took the place of `bench/faults/faults.py` on 21 December 2026. A model that hasn't seen the stations plants faults and sound
 changes in the design; another model judges each one without the answers; the stations judge each one; and the tally
 counts misses and false alarms where the planter and the reviewer agree.
 
@@ -11,7 +11,7 @@ counts misses and false alarms where the planter and the reviewer agree.
 | `//faults:test` | The core's tests on small devices made in `src/tests.rs`. |
 | `//faults:golden_test` | Golden tests on the kept sets, which need no Python and no model (`tests/lib.rs`), and bench/test.py's `a_planted_number_keeps_its_source`. |
 
-The facts come from `bench/faults/faults.json`, which faults.py reads too: the device, the brief's markers, the
+The facts come from `bench/faults/faults.json`, which faults.py read too: the device, the brief's markers, the
 headings and groups a model is shown, how each edit is made, the reviewer's seed and salt, and the tally's words.
 
 ## What is proved
@@ -49,10 +49,11 @@ What is not proved: that `flat::area` reads a row as faults.py means it (that is
 - **The kept files.** `planted*.json` rebuilt from `planted-answer*.json`, and `review*.json` from `review-answer*.json`
   and `shown.json`, are the kept files byte for byte, for all three sets. Each kept tally, `results/faults/set-N.json`,
   made again from the verdicts it lists, is the kept file byte for byte and prints what the Python printed.
-- **The command line.** `/tmp/.../scratchpad/rattle-tests/cli_compare.sh` runs faults.py and `//faults:cli` on two
+- **The command line.** A script kept outside the repository ran faults.py and `//faults:cli` on two
   clean copies of the committed tree with a stand-in model that prints a kept answer: `plant --set 2 --beside 1`,
   `review --set 2` and `tell OUT --set 2`. The prompts each side sent, every file each wrote and every line each printed
-  are the same.
+  are the same. On 21 December 2026, before faults.py went, `tell` was run again in both languages on each kept set,
+  from the verdicts each tally lists: the same printout, the same `result.json`, and each the kept tally byte for byte.
 
 ## Calls I made, and why
 
@@ -63,8 +64,10 @@ What is not proved: that `flat::area` reads a row as faults.py means it (that is
   review will be shown a different order than the old code would have drawn.
 - **Literals moved to `bench/faults/faults.json`.** Every figure and word that faults.py used is read from there now,
   with its outputs unchanged (150 cases, old and new code, `diff -r` identical).
-- **`run` stays in Python.** It puts each change through `score.judge`, the twin and ngspice. When the scorer has a
-  Rattle port this crate may call, the CLI can take `run` too. `apply` and the verdict file's shape are ready for it.
+- **`run` is not ported, and faults.py went without it.** It put each change through `score.judge`, the twin and
+  ngspice. It had not worked since bench/stations.py lost `SHARES` (29273fd), so the retirement took nothing that
+  worked. The engine (`//engine:grade`) now judges a device through the stations; a `run` that calls it, with
+  `apply`'s device and the verdict file's shape, is the next step. The CLI says so and stops.
 - **The CLI reads the device file as it is, not the composed file.** Composing is spec.py's; the design a model is
   shown and every edit are the same on both (checked on 156 cases), and only `run` needs the composed file.
 - **Errors are Python's.** `Refused` carries `ValueError`, `KeyError` (printed as the key's `repr`), `TypeError` and

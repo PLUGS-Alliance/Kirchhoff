@@ -1,0 +1,72 @@
+{
+ "type": "mlcc-25V",
+ "kind": "component",
+ "about": "What PLUGS buys for the type mlcc-25V of devices/micro-inverter.json: its maker, an order number for each value, its body, and the KiCad model or the shape that draws it.",
+ "device_part": "a 25 V X7R ceramic",
+ "maker": "any",
+ "land": "1210",
+ "orders": {
+  "10 uF": {
+   "maker": "TDK",
+   "number": "C3225X7R1E106K250AC",
+   "mark": "K",
+   "source": "tdk-c3225x7r1e106k250ac, TDK Product Center part page, status Production",
+   "read": "2026-12-20",
+   "description": "MLCC 10 uF ±10 %, 25 V, X7R, 1210",
+   "for": [
+    "C11",
+    "C15",
+    "C19",
+    "C20",
+    "C38"
+   ],
+   "note": "DC bias: a 25 V X7R 10 uF 1210 loses a large share of its capacitance at the working voltage; check the TDK DC-bias curve against the 12 V or 24 V rail it sits on.",
+   "alternates": [
+    "Murata GRM32ER71E106KA12L (not read)"
+   ]
+  },
+  "22 uF": {
+   "maker": "Murata",
+   "number": "GRM32ER71E226KE15L",
+   "mark": "K",
+   "source": "murata-grm32er71e226ke15l, Murata product page: status In Production; specifications",
+   "read": "2026-12-20",
+   "description": "MLCC 22 uF ±10 %, 25 V, X7R, 1210",
+   "for": [
+    "C17",
+    "C18"
+   ],
+   "note": "Chosen from Murata because the TDK 22 uF 25 V X7R 1210 numbers I tried (C3225X7R1E226K250AC and ...M250AC) are not on TDK's site (404)."
+  }
+ },
+ "body": {
+  "datasheet": {
+   "length": "3.20 ±0.40 mm",
+   "width": "2.50 ±0.30 mm",
+   "height": "2.50 ±0.30 mm",
+   "terminal": "0.20 mm min"
+  },
+  "datasheet_source": "tdk-c3225x7r1e106k250ac, TDK Product Center part page, status Production",
+  "kicad": {
+   "footprint": "C_1210_3225Metric",
+   "library": "Capacitor_SMD",
+   "model": "Capacitor_SMD.3dshapes/C_1210_3225Metric.step",
+   "licence": "KiCad libraries, CC-BY-SA 4.0 with the KiCad libraries exception; the footprint file is kept in catalogue/kicad, the model is read from a KiCad install"
+  },
+  "height": [
+   "2.5 mm",
+   "K",
+   "tdk-c3225x7r1e106k250ac, TDK Product Center part page, status Production"
+  ]
+ },
+ "sources": {
+  "tdk-c3225x7r1e106k250ac": "https://product.tdk.com/en/search/capacitor/ceramic/mlcc/info?part_no=C3225X7R1E106K250AC",
+  "murata-grm32er71e226ke15l": "https://pim.murata.com/en-global/pim/details/?partNum=GRM32ER71E226KE15L"
+ },
+ "notes": [],
+ "mass": [
+  "110 mg",
+  "K",
+  "murata-grm32er71e226ke15l, Murata product page: status In Production; specifications"
+ ]
+}

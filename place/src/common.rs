@@ -104,21 +104,127 @@ pub fn specification(root: &str) -> (String, Value) {
     (line, spec)
 }
 
-/// The stamp: the Specification, the test list, the graders, the pool and the weights, each by a hash of its files.
-/// `limits` is where the limits file is, from the root, as the Specification port names it (//spec/pinned's
-/// `limits_path`): this library reads files but does not know where the port keeps them.
-pub fn stamp(root: &str, limits: &str) -> Value {
-    let (line, spec) = specification(root);
+/// A file read for the stamp: its bytes, with its path and sha256 put in `read`, in the order read, once each.
+fn read_in(root: &str, path: &str, read: &mut Vec<(String, String)>) -> Vec<u8> {
+    let bytes = read_bytes(root, path);
+    let hash = sha::hex(&bytes);
+    let mut seen = false;
+    for (name, _) in read.iter() {
+        if name.as_str() == path {
+            seen = true;
+        }
+    }
+    if !seen {
+        read.push((String::from(path), hash));
+    }
+    bytes
+}
+
+/// A Bazel rule by its name, from a BUILD file's text: the lines from its opening to its closing `)`, as
+/// engine/src/stamp.rs finds it.
+fn rule(build: &str, name: &str) -> Option<String> {
+    let wanted = format!("name = \"{}\"", name);
+    let mut block = String::new();
+    let mut found = false;
+    for line in build.lines() {
+        let opens = line.len() > 0 && !line.starts_with(' ') && !line.starts_with('#') && line.ends_with('(');
+        if opens {
+            block.clear();
+        }
+        block.push_str(line);
+        block.push('\n');
+        if line.contains(wanted.as_str()) {
+            found = true;
+        }
+        if line == ")" {
+            if found {
+                return Some(block);
+            }
+            block.clear();
+        }
+    }
+    None
+}
+
+/// Which graders of the stages are proved, as the engine says it of a grade: engine/engine.json's `proved.graders`
+/// whose `in` names `stages`, each claim of `proved` or `checked` held to its Bazel rule, whose file is read.
+fn proved(root: &str, engine: &Value, read: &mut Vec<(String, String)>) -> Value {
+    let mut out = obj(vec![]);
+    for grader in engine.at("proved").at("graders").list() {
+        let mut used = false;
+        for kind in grader.at("in").list() {
+            if kind.text() == "stages" {
+                used = true;
+            }
+        }
+        if !used {
+            continue;
+        }
+        let label = grader.at("crate").text();
+        let state = grader.at("state").text();
+        if state == "proved" || state == "checked" {
+            let rest = match label.strip_prefix("//") {
+                Some(rest) => rest,
+                None => panic!("{} is said to be {}, but it is no Bazel crate", label, state),
+            };
+            let (package, name) = match rest.find(':') {
+                Some(at) => (&rest[..at], &rest[at + 1..]),
+                None => (rest, rest.rsplit('/').next().unwrap_or(rest)),
+            };
+            let path = format!("{}/BUILD.bazel", package);
+            let text = String::from_utf8(read_in(root, &path, read)).unwrap_or_default();
+            match rule(&text, name) {
+                None => panic!("{} is said to be {}, but {} has no rule named {}", label, state, path, name),
+                Some(block) => {
+                    let squeezed: String = block.chars().filter(|c| *c != ' ').collect();
+                    if squeezed.contains("proved=False") {
+                        panic!("{} is said to be {}, but its rule in {} has proved = False", label, state, path);
+                    }
+                }
+            }
+        }
+        let mut said = String::from(state);
+        if let Some(how) = grader.get("proved") {
+            said.push_str("; proved: ");
+            said.push_str(how.text());
+        }
+        if let Some(why) = grader.get("why") {
+            said.push_str(": ");
+            said.push_str(why.text());
+        }
+        out.set(label, s(&said));
+    }
+    out
+}
+
+/// The stamp, with the engine's fields (engine/src/stamp.rs): the Specification, the test list, the graders, the pool
+/// and the weights, each by a hash of its files; the profile the stages read their rules under; `inputs`, each file read
+/// for the stamp and the run's set-up, by path and sha256; and `proved`, which graders of the stages are proved. The
+/// id is of every other field. `limits` is where the limits file is, from the root, as the Specification port names it
+/// (//spec/pinned's `limits_path`), and `profile` the Specification's default profile, which the port reads: this
+/// library reads files but does not know where the port keeps them. `also` names files the set-up reads besides.
+///
+/// A stage's own files are not each in `inputs`: the stamp is written into every line of the log as the stages run,
+/// so it is made before they read. What they read is hashed in `bench` (the places and worlds), in `pool`, or is in
+/// `also`.
+pub fn stamp(root: &str, limits: &str, profile: &str, also: &[&str]) -> Value {
+    let mut read: Vec<(String, String)> = Vec::new();
+    let engine = match crate::value::parse(&String::from_utf8(read_in(root, "engine/engine.json", &mut read)).unwrap_or_default()) {
+        Ok(v) => v,
+        Err(why) => panic!("engine/engine.json: {}", why),
+    };
+    let pin = match crate::value::parse(&String::from_utf8(read_in(root, "requirements/specification.json", &mut read)).unwrap_or_default()) {
+        Ok(v) => v,
+        Err(why) => panic!("requirements/specification.json: {}", why),
+    };
+    let (line, spec) = (specification(root).0, pin);
     let class = String::from(spec.at("class").text());
-    // What the stamp names is written once, in engine/engine.json's `stamp`, for the engine, the Python stages and these alike.
-    let engine = load(root, "engine/engine.json");
+    // What the stamp names is written once, in engine/engine.json's `stamp`, for the engine and these alike.
     let facts = engine.at("stamp");
     let digits = facts.at("digits").int() as usize;
-    let mut pool = Vec::new();
-    for folder in facts.at("pool").list() {
-        glob_deep(root, folder.text(), facts.at("pool_files").text(), &mut pool);
-    }
-    sort_paths(&mut pool);
+    let limits_bytes = read_in(root, limits, &mut read);
+    let tests = facts.at("tests").text().replace("{class}", &class);
+    let tests_bytes = read_in(root, &tests, &mut read);
     let mut grader = Vec::new();
     for pattern in facts.at("graders").list() {
         let mut found = glob_one(root, pattern.text());
@@ -129,25 +235,53 @@ pub fn stamp(root: &str, limits: &str) -> Value {
     for p in &grader {
         all.extend_from_slice(&read_bytes(root, p));
     }
+    let mut pool = Vec::new();
+    for folder in facts.at("pool").list() {
+        glob_deep(root, folder.text(), facts.at("pool_files").text(), &mut pool);
+    }
+    sort_paths(&mut pool);
     let mut pooled = Vec::new();
     for p in &pool {
         pooled.extend_from_slice(&read_bytes(root, p));
     }
-    // The weights are the score's: engine/engine.json's score.weights.
-    let told = engine.at("score").at("weights").text();
-    let weights = if fs::metadata(format!("{}/{}", root, told)).is_ok() { told } else { facts.at("weights_else").text() };
-    let tests = facts.at("tests").text().replace("{class}", &class);
+    // The weights are the score's: engine/engine.json's score.weights. The engine refuses to stamp without them.
+    let weights = engine.at("score").at("weights").text();
+    if fs::metadata(format!("{}/{}", root, weights)).is_err() {
+        panic!("there are no weights at {}, so nothing can be scored", weights);
+    }
+    let weights_bytes = read_in(root, weights, &mut read);
+    let proved = proved(root, &engine, &mut read);
+    for path in also {
+        read_in(root, path, &mut read);
+    }
+    let mut inputs = obj(vec![]);
+    for (path, hash) in &read {
+        inputs.set(path, s(hash));
+    }
     let mut whole = obj(vec![
         ("specification", s(&line)),
         ("specification_files", spec.at("files").clone()),
-        ("limits", s(&format!("{}@{}", limits, sha::short(&read_bytes(root, limits), digits)))),
-        ("tests", s(&format!("{}@{}", tests, sha::short(&read_bytes(root, &tests), digits)))),
+        ("limits", s(&format!("{}@{}", limits, sha::short(&limits_bytes, digits)))),
+        ("tests", s(&format!("{}@{}", tests, sha::short(&tests_bytes, digits)))),
         ("bench", s(&format!("{} files of graders@{}", grader.len(), sha::short(&all, digits)))),
         ("pool", s(&format!("{} files@{}", pool.len(), sha::short(&pooled, digits)))),
-        ("weights", s(&format!("{}@{}", weights, sha::short(&read_bytes(root, weights), digits)))),
+        ("weights", s(&format!("{}@{}", weights, sha::short(&weights_bytes, digits)))),
+        ("profile", s(profile)),
+        ("inputs", inputs),
+        ("proved", proved),
     ]);
     let id = sha::short(whole.dumps(false, true).as_bytes(), digits);
-    whole.set("id", s(&id));
+    // The id stands before the profile, as in the engine's stamp.
+    let mut fields = Vec::new();
+    if let Value::Obj(pairs) = &whole {
+        for (key, value) in pairs {
+            if key.as_str() == "profile" {
+                fields.push((String::from("id"), s(&id)));
+            }
+            fields.push((key.clone(), value.clone()));
+        }
+    }
+    whole = Value::Obj(fields);
     whole
 }
 
@@ -208,15 +342,16 @@ pub struct Context {
 }
 
 impl Context {
-    /// `limits` is the limits file's path from the root, as the Specification port names it, for the stamp.
-    pub fn new(root: &str, out: &str, quick: bool, seed: u64, limits: &str) -> Context {
+    /// `limits` is the limits file's path from the root, as the Specification port names it, and `profile` the
+    /// Specification's default profile, for the stamp.
+    pub fn new(root: &str, out: &str, quick: bool, seed: u64, limits: &str, profile: &str) -> Context {
         Context {
             quick,
             seed,
             root: String::from(root),
             out: String::from(out),
             device: load(root, "devices/micro-inverter.json"),
-            stamp: stamp(root, limits),
+            stamp: stamp(root, limits, profile, &["devices/micro-inverter.json"]),
             keys: load(root, "engine/engine.json").at("stamp").at("keys").list().iter().map(|k| String::from(k.text())).collect(),
             rules: Err(String::from("the Specification's rules were not read")),
         }

@@ -1,0 +1,50 @@
+{
+ "type": "shunt",
+ "kind": "component",
+ "about": "What PLUGS buys for the type shunt of devices/micro-inverter.json: its maker, an order number for each value, its body, and the KiCad model or the shape that draws it.",
+ "device_part": "WSL2512R0200FEA",
+ "maker": "Vishay Dale",
+ "land": "2512",
+ "orders": {
+  "20 mohm": {
+   "maker": "Vishay Dale",
+   "number": "WSL2512R0200FEA",
+   "mark": "K",
+   "source": "vishay-dale-wsl2512r0200fea, Datasheet p.1 table and part-number key (R0200 FEA); dimensions table",
+   "read": "2026-12-20",
+   "description": "Power Metal Strip resistor 2512, 20 mohm, ±1 %, 1 W, reel of 2000",
+   "for": [
+    "R22"
+   ],
+   "note": "Number built from the maker's key (R0200 = 0.020 ohm, F = 1 %, EA = reel). The TCR figure is not read from the page for the 20 mohm range."
+  }
+ },
+ "body": {
+  "datasheet": {
+   "length": "6.35 ±0.254 mm",
+   "width": "3.18 ±0.254 mm",
+   "height": "0.635 ±0.254 mm"
+  },
+  "datasheet_source": "vishay-dale-wsl2512r0200fea, Datasheet p.1 table and part-number key (R0200 FEA); dimensions table",
+  "kicad": {
+   "footprint": "R_2512_6332Metric",
+   "library": "Resistor_SMD",
+   "model": "Resistor_SMD.3dshapes/R_2512_6332Metric.step",
+   "licence": "KiCad libraries, CC-BY-SA 4.0 with the KiCad libraries exception; the footprint file is kept in catalogue/kicad, the model is read from a KiCad install"
+  },
+  "height": [
+   "0.635 mm",
+   "K",
+   "vishay-dale-wsl2512r0200fea, Datasheet p.1 table and part-number key (R0200 FEA); dimensions table"
+  ]
+ },
+ "sources": {
+  "vishay-dale-wsl2512r0200fea": "https://www.vishay.com/docs/30100/wsl.pdf"
+ },
+ "notes": [],
+ "mass": [
+  "63.6 mg",
+  "K",
+  "vishay-dale-wsl2512r0200fea, Datasheet p.1 table and part-number key (R0200 FEA); dimensions table"
+ ]
+}

@@ -88,7 +88,7 @@ shows the gap, and the design still has it. **Scoped** means that we know what t
 
 Twelve causes came up again and again. Each has a fix that works for the next device too.
 
-1. **The stations test what the builder thought of.** No station read the requirements, so nothing said that a relay was missing. Fix: `bench/complete.py` has the functions that the class needs, and looks for a part for each.
+1. **The stations test what the builder thought of.** No station read the requirements, so nothing said that a relay was missing. Fix: `bench/functions.json` has the functions that the class needs, and the gates (`gates/`, `bench/complete.py` until 21 December 2026) look for a part for each.
 2. **Figures stand beside the parts, typed by hand.** The filter's 200 nF was a line of text. A changed capacitor would not have changed it. Fix: `family.derive` works them out from the parts.
 3. **Stations know this design by name.** The circuit check looked for `C24`. A new part was an error, or took an old part's figures. Fix: `bench/deck.py` reads what a part is and where it stands. The twin's own stations are partly moved over.
 4. **One author for the device, the stations and the faults.** The blind spot of one is the blind spot of all. Fix: faults by another model that never sees the stations, and a second model that judges them blind. Three sets scored the twin 0.63, 0.70 and 0.55. It catches more each time, and in the last one it also refused 4 of 15 sound changes ([`twin/README.md`](twin/README.md)).

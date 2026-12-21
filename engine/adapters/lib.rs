@@ -285,9 +285,10 @@ pub fn whole_path(path: &str) -> String {
 }
 
 /// The Solver port's adapter that engine.json's `adapters.solver` names: ngspice in KiCad's image, started through
-/// Docker as tests/spice.py starts it, each deck and its answer in OUT/decks, as bench/stations.py keeps them. With
-/// `$KIRCHHOFF_SPICE_CACHE` set to a folder, each answer is kept there by the sha256 of its deck, and a deck seen
-/// before is not solved again.
+/// Docker as tests/spice.py starts it, each deck in OUT/decks, as bench/stations.py keeps them. Each answer, NAME.raw,
+/// is removed from OUT/decks once it is read, as bench/score.py removed them: a hand-in's answers are some 35 files
+/// of several MB each. With `$KIRCHHOFF_SPICE_CACHE` set to a folder, each answer is kept there by the sha256 of its
+/// deck, and a deck seen before is not solved again.
 pub enum Ngspice {
     Plain(docker::Docker),
     Kept(docker::Cached<docker::Docker>),
@@ -296,7 +297,13 @@ pub enum Ngspice {
 impl solver::Solver for Ngspice {
     fn solve(&mut self, decks: &[(String, String)], workers: usize) -> Vec<solver::Told> {
         match self {
-            Ngspice::Plain(s) => s.solve(decks, workers),
+            Ngspice::Plain(s) => {
+                let told = s.solve(decks, workers);
+                for (name, _) in decks {
+                    let _ = std::fs::remove_file(format!("{}/{}.raw", s.folder, name).as_str());
+                }
+                told
+            }
             Ngspice::Kept(s) => s.solve(decks, workers),
         }
     }

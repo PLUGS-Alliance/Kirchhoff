@@ -136,6 +136,8 @@ tested in `src/tests.rs` and side by side with the Python.
 2. **An amount's value as exact arithmetic.** It is a double today, as in Python. The `units` crate holds amounts as
    whole steps; a limit could be read there, exactly, with the double kept only for the comparison with Python.
 3. **SHA-256 against FIPS 180-4 as a proof** (see `sha256/README.md`).
-4. **The callers.** `bench/*.py` and the twin still read `bench/spec.py`. The integrating session switches them once
-   this is shown equal, and removes the Python.
+4. **The callers.** The grading group's Python went on 21 December 2026, and the engine, `classspec/` and `place/`
+   read this port. `bench/spec.py` stays only for the full run's Python, which imports it (`bench/stations.py`,
+   `bench/judge.py`, `firmware/build.py`, `tests/carry.py`, `tests/firmware.py`, `tests/stations.py` and
+   `tests/control.py`); it goes with them.
 5. **The adapter's proof.** It starts `git` through `//run`, which no proof covers (see `run/README.md`).

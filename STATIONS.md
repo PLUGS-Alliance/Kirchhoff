@@ -1,6 +1,6 @@
 # Test stations and design checks
 
-Generated from [`bench/stations.json`](bench/stations.json) by `python3 bench/stations_table.py`. Do not edit by hand.
+Generated from [`bench/stations.json`](bench/stations.json) by `bazel run //classspec:stations_table`. Do not edit by hand.
 
 What judges the device, sorted in two kinds. A test station copies one rig of a laboratory: the rig is named, with the standard's test that it runs, so a laboratory can see what equipment running the Bench for real needs. A design check reads files alone (a schematic, a layout, a bill of materials, factory files, a declaration) and has no rig behind it. `read` says how we know the standard's test: own text, secondary (read in something that quotes it) or not read. Naming a test never means that the twin runs it as the standard says, or that anything here is certified. In code, the key `station` names either kind.
 
@@ -35,14 +35,14 @@ What judges the device, sorted in two kinds. A test station copies one rig of a 
 | `small` | Does each order of the program reach its switch, each reading come from what it stands for, each ground lead home? | the control board's schematic | 199 rules |
 | `stage` | Does the transformer empty in each period at the mains' peak? | the power stage's values | hand formulas |
 | `ratings` | Are the steady currents and voltages under each part's sheet? | the bill of materials | hand formulas |
-| `completeness` | Is there a part for each function that the class needs? | the bill of materials | bench/complete.py |
+| `completeness` | Is there a part for each function that the class needs? | the bill of materials | gates/ |
 | `circuit` | Do the real part values do what the other stations took as given? | the part values in ngspice | ngspice, outside the stack |
 | `board` | Can it be placed and routed with every distance, width and joint? | the layout | the proved board crate |
 | `factory` | Do the factory files say the same board? | the Gerber, drill, parts and placement files | reading them back |
 | `firmware-settings` | Are the settings locked and the ones the profile names? | the program's settings | reading the build |
 | `papers` | Are the papers in step with the device file? | the box drawing, label, declaration and repair guide | papers_build/ |
 | `materials` | What is it made of, and how sure is each mass? | the bill of materials and the routed copper | checks/ |
-| `heat-estimate` | An estimate of each part's temperature, from the heat station's answer for the reference | a hand-in's losses | bench/score.py |
+| `heat-estimate` | An estimate of each part's temperature, from the heat station's answer for the reference | a hand-in's losses | circuit_stations/ |
 
 ## Stage 4's test facility
 

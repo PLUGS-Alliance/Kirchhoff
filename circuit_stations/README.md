@@ -9,7 +9,7 @@ modules of the Bench do, and gives the same answers (below):
 | `bench/deck.py` (`write`, `Run`, `Deck`) | `src/deck.rs`, `src/design.rs` | Writes a deck: the design's power parts with their losses, the chip's sense dividers, the relays, the varistor and the rig (mains, plug, noise network, surge generator, the short or the open part). |
 | `bench/judge.py` | `src/judge.rs` | Reads ngspice's answer: power, losses (with Steinmetz's core loss), distortion, what each part has to stand, radio noise and the limit line. |
 | `bench/stations.py` | `src/stations.rs`, `src/station.rs` | The stations: `loads`, `surge`, `closing`, `weld`, `sensing`, `unplugged`, `noise`, and for a whole device file `small` (gates/) and `broken`. |
-| `bench/score.py` (`drained`, `heat`) | `src/stations.rs` (`stage`), `src/heat.rs` | The stage's check and the heat estimate that score.py adds for a hand-in. |
+| `bench/score.py` (`drained`, `heat`), retired on 21 December 2026 | `src/stations.rs` (`stage`), `src/heat.rs` | The stage's check and the heat estimate that score.py added for a hand-in, as the engine's score does now. |
 | numpy, Python's `round` and `format` | `src/numpy.rs`, `src/pyfmt.rs`, //fft | What the judges need of them, in the same order of operations. |
 
 The crate reads and writes nothing. Its caller gives it the design, the facts, the limits and a solver:
@@ -29,7 +29,7 @@ bazel-bin/circuit_stations/cli/stations DEVICE.json OUT [--only loads,surge,...]
     [--score] [--cache DIR] [--no-solve] [--root DIR]
 ```
 
-`--score` adds the stage's check first and the heat station last, as bench/score.py does for a hand-in. `--cache` keeps
+`--score` adds the stage's check first and the heat station last, as the engine's score does for a hand-in (and bench/score.py did). `--cache` keeps
 each answer by the sha256 of its deck; `--no-solve` gives a deck that is not there no answer.
 
 ## Methods and sources
@@ -75,8 +75,8 @@ largest gap is 0, not merely under 1e-9. Through the engine, the reference's gra
 trip station included (the twin told the same device, byte for byte).
 
 **Which Python.** The Bench's Python is the one the repository's folder runs, 3.11.3. Python 3.12 made `sum()` of
-floats compensated (Neumaier); bench/score.py's heat estimate adds the parts' losses with `sum()`, so under 3.12 or later
-a temperature can move in its last bit (3e-16, relatively). The Rattle adds one after another, as 3.11 does.
+floats compensated (Neumaier); bench/score.py's heat estimate added the parts' losses with `sum()`, so under 3.12 or later
+a temperature could move in its last bit (3e-16, relatively). The Rattle adds one after another, as 3.11 does.
 
 In the repository, `golden/` keeps the whole device file judged with a solver that answers nothing, beside what the
 Python gave it the same way: the 56 decks' names and sha256 (`decks.json`) and the 10 stations (`stations.json`); and
@@ -119,11 +119,9 @@ bazel test --disk_cache=$HOME/.cache/kirchhoff-disk-cache --jobs=4 //circuit_sta
 - The contract that a deck names only the design's parts and nets is a test on the golden device (`golden/`), not a
   proof. A part's own nodes are told by their prefix, which a part named as another's prefix would pass.
 - Only the verdict is proved. Nothing proves a judge's arithmetic; the equivalence runs stand for it.
-- The stamp's grader list (engine/engine.json `stamp.graders`, copied from stages/common.py) does not hash
-  circuit_stations/, fft/ or solver/ yet: stages/ is another helper's, and the two lists must change together. The
-  facts files that the stations read are in each stamp, as inputs.
+- The stamp's grader list is engine/engine.json `stamp.graders` alone since stages/common.py was retired (21 December
+  2026), and it hashes circuit_stations/, fft/ and solver/. The facts files that the stations read are in each stamp,
+  as inputs.
 - `small` and `broken` run for a whole device file only, as in Python; the engine runs a device through the twin.
-- Under Python 3.12 or later, bench/score.py's temperatures can differ from these in the last bit (above). If the
-  Bench moves to a newer Python, the heat estimate's sum should become Neumaier's here too.
 - A run holds every answer of a station in memory at once, as the Python does; `broken` on a whole device file takes
   some gigabytes.

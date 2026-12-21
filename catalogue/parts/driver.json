@@ -1,0 +1,51 @@
+{
+ "type": "driver",
+ "kind": "component",
+ "about": "What PLUGS buys for the type driver of devices/micro-inverter.json: its maker, an order number for each value, its body, and the KiCad model or the shape that draws it.",
+ "device_part": "UCC21520DW",
+ "maker": "Texas Instruments",
+ "land": "SOIC-16W",
+ "orders": {
+  "UCC21520": {
+   "maker": "Texas Instruments",
+   "number": "UCC21520DWR",
+   "mark": "K",
+   "source": "texas-instruments-ucc21520dwr, Package option addendum: UCC21520DWR Active; UCC21520DW Obsolete",
+   "read": "2026-12-20",
+   "description": "4 A/6 A dual-channel isolated gate driver, 5.7 kVrms, SOIC-16 wide (DW), reel of 2000",
+   "for": [
+    "U1",
+    "U4",
+    "U5"
+   ],
+   "note": "DISCREPANCY: the device file's UCC21520DW is marked Obsolete in TI's table. The orderable part is UCC21520DWR (tape and reel, 2000), Active. Check the 'A' version only if the input behaviour matters.",
+   "alternates": [
+    "UCC21520ADWR (Active, 'A' version with different input stage)"
+   ]
+  }
+ },
+ "body": {
+  "datasheet": {
+   "body_length": "10.3 mm (10.1-10.5)",
+   "body_width": "7.5 mm (7.4-7.6)",
+   "height": "2.65 mm max",
+   "pitch": "1.27 mm"
+  },
+  "datasheet_source": "texas-instruments-ucc21520dwr, Package option addendum: UCC21520DWR Active; UCC21520DW Obsolete",
+  "kicad": {
+   "footprint": "SOIC-16W_7.5x10.3mm_P1.27mm",
+   "library": "Package_SO",
+   "model": "Package_SO.3dshapes/SOIC-16W_7.5x10.3mm_P1.27mm.step",
+   "licence": "KiCad libraries, CC-BY-SA 4.0 with the KiCad libraries exception; the footprint file is kept in catalogue/kicad, the model is read from a KiCad install"
+  },
+  "height": [
+   "2.65 mm",
+   "K",
+   "texas-instruments-ucc21520dwr, Package option addendum: UCC21520DWR Active; UCC21520DW Obsolete"
+  ]
+ },
+ "sources": {
+  "texas-instruments-ucc21520dwr": "https://www.ti.com/lit/ds/symlink/ucc21520.pdf"
+ },
+ "notes": []
+}

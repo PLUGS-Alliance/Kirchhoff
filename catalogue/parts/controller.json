@@ -1,0 +1,50 @@
+{
+ "type": "controller",
+ "kind": "component",
+ "about": "What PLUGS buys for the type controller of devices/micro-inverter.json: its maker, an order number for each value, its body, and the KiCad model or the shape that draws it.",
+ "device_part": "STM32G431KBT6",
+ "maker": "STMicroelectronics",
+ "land": "LQFP-32",
+ "orders": {
+  "STM32G431KBT6": {
+   "maker": "STMicroelectronics",
+   "number": "STM32G431KBT6",
+   "mark": "K",
+   "source": "stmicroelectronics-stm32g431kbt6, DS12589 Rev 6, section 7 ordering (Table 101) and Table 90 LQFP32 mechanical data",
+   "read": "2026-12-20",
+   "description": "Arm Cortex-M4 MCU, 128 KB flash, LQFP32 7x7, -40 to 85 °C, tray. Tape and reel: STM32G431KBT6TR",
+   "for": [
+    "U6"
+   ],
+   "alternates": [
+    "STM32G431KBT6TR (tape and reel)"
+   ]
+  }
+ },
+ "body": {
+  "datasheet": {
+   "body_length": "7.0 mm",
+   "body_width": "7.0 mm",
+   "overall_span": "9.0 mm",
+   "height": "1.60 mm max",
+   "pitch": "0.80 mm",
+   "lead_width": "0.30-0.45 mm"
+  },
+  "datasheet_source": "stmicroelectronics-stm32g431kbt6, DS12589 Rev 6, section 7 ordering (Table 101) and Table 90 LQFP32 mechanical data",
+  "kicad": {
+   "footprint": "LQFP-32_7x7mm_P0.8mm",
+   "library": "Package_QFP",
+   "model": "Package_QFP.3dshapes/LQFP-32_7x7mm_P0.8mm.step",
+   "licence": "KiCad libraries, CC-BY-SA 4.0 with the KiCad libraries exception; the footprint file is kept in catalogue/kicad, the model is read from a KiCad install"
+  },
+  "height": [
+   "1.6 mm",
+   "K",
+   "stmicroelectronics-stm32g431kbt6, DS12589 Rev 6, section 7 ordering (Table 101) and Table 90 LQFP32 mechanical data"
+  ]
+ },
+ "sources": {
+  "stmicroelectronics-stm32g431kbt6": "https://www.st.com/resource/en/datasheet/stm32g431kb.pdf"
+ },
+ "notes": []
+}

@@ -86,7 +86,16 @@ fn main() {
     };
     // Where the limits file is, the Specification port says.
     let limits_file = spec_pinned::limits_path(common::specification(&root).1.at("class").text());
-    let mut ctx = common::Context::new(&root, &out, quick, seed, &limits_file);
+    // The profile the stages read their rules under, the Specification's default, which the stamp names. Without the
+    // Specification the stages that need its rules can't run (`rules`), and the stamp says why there is no profile.
+    let profile = match spec_pinned::load(&root, None, false) {
+        Ok(spec) => match spec.profile(None) {
+            Ok((name, _)) => name,
+            Err(why) => format!("none: {}", why.0),
+        },
+        Err(why) => format!("none: {}", why.0),
+    };
+    let mut ctx = common::Context::new(&root, &out, quick, seed, &limits_file, &profile);
     ctx.rules = rules(&root);
     if prompt || model.is_some() {
         if only.len() != 1 || (prompt && model.is_some()) {

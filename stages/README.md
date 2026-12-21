@@ -25,7 +25,7 @@ Each stage writes to `results/stages/NN-name/`:
 
 ## Every score names what it was graded against
 
-A score carries a stamp, and a score without one is refused. The stamp names the Specification revision (now *PLUGS Specification, Part 1 (plug-connected devices), micro-inverter class rev 0, common rev 0, PLUGS-Alliance/plugs@a3e957b*, pinned in [`requirements/specification.json`](../requirements/specification.json)), the test list, the graders, the pool of planted faults and the weights, each by a hash of its files. `python3 review/check.py` checks that every score in the repository is stamped. Change any of the five and the stamp changes, so two scores with different stamps are not compared.
+A score carries a stamp, and a score without one is refused. The stamp names the Specification revision (now *PLUGS Specification, Part 1 (plug-connected devices), micro-inverter class rev 0, common rev 0, PLUGS-Alliance/plugs@a3e957b*, pinned in [`requirements/specification.json`](../requirements/specification.json)), the test list, the graders, the pool of planted faults and the weights, each by a hash of its files. `bazel-bin/loopcheck/loopcheck` checks that every score in the repository is stamped. Change any of the five and the stamp changes, so two scores with different stamps are not compared.
 
 ## Test stations and design checks
 
@@ -47,7 +47,7 @@ Stage 1 is what the Bench already did, in the stages' form. It runs no new simul
 
 - **Stations.** All 21 stations and checks on the reference design, each a measure and a verdict.
 - **Predictions.** Eight figures of the reference design, each as a p5, p50 and p95, hashed before stage 4 measures anything: weighted efficiency, distortion, the time to let go after a jump, the voltage on the blades, the longest island, conducted noise, the hottest part's headroom and the share of false trips. Stage 4 checks them against what the unit does.
-- **Designs.** Each design the Bench scored, with its score against the reference and its index against the best design so far ([`bench/classspec.py`](../bench/classspec.py)).
+- **Designs.** Each design the Bench scored, with its score against the reference and its index against the best design so far ([`classspec/`](../classspec/README.md)).
 - **Pool.** The three fault sets that another model planted and a third judged blind. The stage's score is the newest set's detection score: 1 − missed/faulty − refused/sound.
 
 The physical form is Rev 1: the worst, the median and the best scored designs built as real units, and measured in stage 4.
@@ -65,7 +65,7 @@ scripted players: the **reference** (PLUGS's best), the **lazy** one (does the l
 Grades are diagnostics, not targets.
 
 A model can take each task once: `bazel run $FLAGS //place:stages -- --root "$PWD" --only N --ask claude-sonnet-5-5`
-asks it as `bench/ask.py` does, and keeps the answer in `results/stages/NN-name/answers/`, with its cost and its
+asks it as `ask/` does, and keeps the answer in `results/stages/NN-name/answers/`, with its cost and its
 prompt's hash; `--prompt` in place of `--ask MODEL` prints the task. The next run grades it. Claude
 Sonnet 5.5 was asked once for each stage on 20 December 2026, for US$0.41 in all. Three prompts changed after that one
 run (stage 3 gives J2's strip length, stage 4 the Specification's limits, stage 5 one word), and the grade of an answer
@@ -272,7 +272,7 @@ sets neither.
 
 ## Requirements that stages 4 and 5 check
 
-`bench/scorecard.py` reads a check that names a stage, such as `{"stage": 5, "check": "teardown check", "what": "..."}`,
+The scorecard (`//classspec:scorecard`) reads a check that names a stage, such as `{"stage": 5, "check": "teardown check", "what": "..."}`,
 from the `figures` in `results/stages/NN-name/summary.json`. C5 "Nothing live to touch" is checked by stage 4's bond,
 dead when off, touch current, insulation and withstand, from the 8 sound units drawn from the twin. Six Circular rows are
 checked by stage 5: "Most of it goes somewhere" (96.9 % against 90 %), "The parts that wear can be reached" (11.9 min
@@ -432,19 +432,13 @@ generation; no national record of e-waste by stream or of minerals in it was fou
 **What it cannot do yet.** Sales and lifetimes are guesses. Clipping at 250 W is left out of the yield. Rooftop systems
 carry their own materials, which this twin does not hold.
 
-## The Python that is left
+## The Python that was left
 
-Four files stay here, only because Python outside the stages still imports them: the grading group's, which waits to be
-retired (BENCH-IN-RATTLE.md). They run no stage. Each goes with the grading group.
+Four files stayed here after the stages went, only because the grading group's Python imported them: `common.py`
+(`stamp()`, `sha()`, `stamped()`, `world()`), `draw.py` (`Draw`), `s04_test.py` (stage 4's facility, for
+`bench/stations_table.py`) and `bench_device.py`. They went with the grading group's Python on 21 December 2026
+(BENCH-IN-RATTLE.md). No Python is left in `stages/`; `stages/pool/` is data that `place/` reads and the stamp hashes.
 
-| File | Who imports it | What of it they use |
-| --- | --- | --- |
-| `common.py` | `bench/grade.py`, `bench/score.py`, `bench/classspec.py`, `bench/scorecard.py`, `review/check.py`, and `s04_test.py` below | `stamp()` (grade, score, classspec, scorecard), `sha()` (grade), `stamped()` (review/check.py), and `world()` and `ROOT` (s04_test.py) |
-| `draw.py` | `bench/classspec.py`, `bench/scorecard.py`, `bench/faults/faults.py`, and `common.py` | `Draw` |
-| `s04_test.py` | `bench/stations_table.py`, for stage 4's facility in `STATIONS.md` | `STATIONS`, `RIGS` and `limits_from_specification()` |
-| `bench_device.py` | `s04_test.py`, as it loads | `device()` and `number()` |
-
-The stamp they make with `common.stamp()` has the 8 fields that `place/src/common.rs` writes on every line of the stages.
-The engine's stamp adds the profile, every input by its hash, and which graders are proved, so its id differs. Kept
-results that the Python writes carry the 8 fields: `results/micro-inverter/scorecard.json` and `results/bench/`. When the
-grading group goes, `classspec/` and the engine write them, with the engine's stamp.
+Every kept result now carries the engine's stamp: the 8 fields that `stages/common.py` made, and the profile, the files
+read for it by their hash, and which graders are proved (`place/src/common.rs` for the stages, the engine and
+`classspec/` for the rest).

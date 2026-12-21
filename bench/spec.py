@@ -2,7 +2,7 @@
 
 Three things meet when a design is graded, and each lives in its own place:
 
-- the **design**: a device file such as `devices/micro-inverter.json`, or a hand-in that `bench/family.py` turns into one.
+- the **design**: a device file such as `devices/micro-inverter.json`, or a hand-in that `family/` turns into one.
   It says what the device is, and what settings it carries. It says no limit that it is judged against.
 - the **specification**: PLUGS's class specification, in PLUGS's own repository, pinned here by commit and sha256 in
   `requirements/specification.json`, and our reading of it as figures a program can grade against, in
@@ -38,8 +38,8 @@ class Refused(Exception):
 
 def limits_path(cls):
     """Where our reading of a class as figures is, from the repository's root: `requirements/limits/CLASS.json`. The
-    Specification port says it, and every reader asks here (stages/common.py's stamp among them); //spec/pinned's
-    `limits_path` is its Rattle port."""
+    Specification port says it, and every Python reader asks here; //spec/pinned's
+    `limits_path` is its Rattle port, which the engine and the stages ask."""
     return f'requirements/limits/{cls}.json'
 
 
@@ -192,7 +192,8 @@ ACTIVE = {'profile': None}
 
 
 def use(profile):
-    """The profile that this run grades under. `bench/grade.py` sets it; every grader reads its limits through `L`."""
+    """The profile that this run grades under; with none set, the default. `bench/grade.py` set it until 21 December 2026,
+    and nothing does now. Every Python grader reads its limits through `L`."""
     ACTIVE['profile'] = default().profile(profile)[0]
     return ACTIVE['profile']
 

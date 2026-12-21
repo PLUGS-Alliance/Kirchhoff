@@ -1,0 +1,45 @@
+{
+ "type": "led",
+ "kind": "component",
+ "about": "What PLUGS buys for the type led of devices/micro-inverter.json: its maker, an order number for each value, its body, and the KiCad model or the shape that draws it.",
+ "device_part": "LTST-C190KGKT",
+ "maker": "Lite-On",
+ "land": "0603",
+ "orders": {
+  "green": {
+   "maker": "Lite-On",
+   "number": "LTST-C190KGKT",
+   "mark": "K",
+   "source": "lite-on-ltst-c190kgkt, Lite-On product table (LTST-C190KGKT row); datasheet DS22-2000-074 summary",
+   "read": "2026-12-20",
+   "description": "Green chip LED 0603, AlInGaP, water-clear, 130°",
+   "for": [
+    "D8"
+   ],
+   "note": "Dimensions from Lite-On product table. Electrical limits from the datasheet summary found by search; I did not open the PDF itself."
+  }
+ },
+ "body": {
+  "datasheet": {
+   "length": "1.60 mm",
+   "width": "0.80 mm",
+   "height": "0.80 mm"
+  },
+  "datasheet_source": "lite-on-ltst-c190kgkt, Lite-On product table (LTST-C190KGKT row); datasheet DS22-2000-074 summary",
+  "kicad": {
+   "footprint": "R_0603_1608Metric",
+   "library": "Resistor_SMD",
+   "model": "LED_SMD.3dshapes/LED_0603_1608Metric.step",
+   "licence": "KiCad libraries, CC-BY-SA 4.0 with the KiCad libraries exception; the footprint file is kept in catalogue/kicad, the model is read from a KiCad install"
+  },
+  "height": [
+   "0.8 mm",
+   "K",
+   "lite-on-ltst-c190kgkt, Lite-On product table (LTST-C190KGKT row); datasheet DS22-2000-074 summary"
+  ]
+ },
+ "sources": {
+  "lite-on-ltst-c190kgkt": "https://optoelectronics.liteon.com/en-global/Led/led-component/Detail/448"
+ },
+ "notes": []
+}

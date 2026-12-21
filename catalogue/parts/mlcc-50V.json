@@ -1,0 +1,101 @@
+{
+ "type": "mlcc-50V",
+ "kind": "component",
+ "about": "What PLUGS buys for the type mlcc-50V of devices/micro-inverter.json: its maker, an order number for each value, its body, and the KiCad model or the shape that draws it.",
+ "device_part": "a 50 V X7R or C0G ceramic",
+ "maker": "any",
+ "land": "0603",
+ "orders": {
+  "100 nF X7R": {
+   "maker": "TDK",
+   "number": "C1608X7R1H104K080AA",
+   "mark": "K",
+   "source": "tdk-c1608x7r1h104k080aa, TDK Product Center part page, Production",
+   "read": "2026-12-20",
+   "description": "MLCC 100 nF ±10 %, 50 V, X7R, 0603",
+   "for": [
+    "C12",
+    "C13",
+    "C21",
+    "C22",
+    "C29",
+    "C31",
+    "C32",
+    "C33",
+    "C34",
+    "C37"
+   ]
+  },
+  "1 nF": {
+   "maker": "TDK",
+   "number": "C1608X7R1H102K080AA",
+   "mark": "K",
+   "source": "tdk-c1608x7r1h102k080aa, TDK Product Center part page exists, status Production; capacitance and voltage read from the part code, not from the page",
+   "read": "2026-12-20",
+   "description": "MLCC 1 nF ±10 %, 50 V, X7R, 0603",
+   "for": [
+    "C26",
+    "C27",
+    "C28",
+    "C30"
+   ],
+   "note": "Capacitance and voltage decoded from the TDK code (102 = 1 nF, 1H = 50 V). Page confirms the number exists and is in production."
+  },
+  "470 pF": {
+   "maker": "TDK",
+   "number": "C1608C0G1H471J080AA",
+   "mark": "K",
+   "source": "tdk-c1608c0g1h471j080aa, TDK Product Center part page, Production",
+   "read": "2026-12-20",
+   "description": "MLCC 470 pF ±5 %, 50 V, C0G, 0603",
+   "for": [
+    "C25"
+   ],
+   "note": "X7R 470 pF (C1608X7R1H471K080AA) does not exist on TDK's site (404), so C0G is used; C0G is allowed by the 'X7R or C0G' rule."
+  },
+  "18 pF C0G": {
+   "maker": "KEMET",
+   "number": "C0603C180J5GACTU",
+   "mark": "E",
+   "source": "kemet-c0603c180j5gactu, Distributor listings (Digi-Key, Arrow, RS); KEMET datasheet not read",
+   "read": "2026-12-20",
+   "description": "MLCC 18 pF ±5 %, 50 V, C0G, 0603 (crystal load caps)",
+   "for": [
+    "C35",
+    "C36"
+   ],
+   "note": "Both makers I could read have this 18 pF 0603 C0G at Obsolete (TDK) or NRND (Murata). KEMET number is confirmed only on distributor pages (RS shows one listing as discontinued); the KEMET datasheet was not read. Check stock before release. If the crystal changes to 12 pF CL, these caps may need to stay at 18 pF; see the crystal record.",
+   "alternates": [
+    "TDK C1608C0G1H180J080AA (page says Obsolete)",
+    "Murata GRM1885C1H180JA01D (page says NRND; Murata's alternative on the page is a 0402 part)"
+   ]
+  }
+ },
+ "body": {
+  "datasheet": {
+   "length": "1.60 ±0.10 mm",
+   "width": "0.80 ±0.10 mm",
+   "height": "0.80 ±0.10 mm",
+   "terminal": "0.20 mm min"
+  },
+  "datasheet_source": "tdk-c1608x7r1h104k080aa, TDK Product Center part page, Production",
+  "kicad": {
+   "footprint": "R_0603_1608Metric",
+   "library": "Resistor_SMD",
+   "model": "Capacitor_SMD.3dshapes/C_0603_1608Metric.step",
+   "licence": "KiCad libraries, CC-BY-SA 4.0 with the KiCad libraries exception; the footprint file is kept in catalogue/kicad, the model is read from a KiCad install"
+  },
+  "height": [
+   "0.8 mm",
+   "K",
+   "tdk-c1608x7r1h104k080aa, TDK Product Center part page, Production"
+  ]
+ },
+ "sources": {
+  "tdk-c1608x7r1h104k080aa": "https://product.tdk.com/en/search/capacitor/ceramic/mlcc/info?part_no=C1608X7R1H104K080AA",
+  "tdk-c1608x7r1h102k080aa": "https://product.tdk.com/en/search/capacitor/ceramic/mlcc/info?part_no=C1608X7R1H102K080AA",
+  "tdk-c1608c0g1h471j080aa": "https://product.tdk.com/en/search/capacitor/ceramic/mlcc/info?part_no=C1608C0G1H471J080AA",
+  "kemet-c0603c180j5gactu": "https://www.digikey.ca/en/products/detail/kemet/C0603C180J5GACTU/411054"
+ },
+ "notes": []
+}
