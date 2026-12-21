@@ -1,0 +1,116 @@
+{
+ "stations": [
+  {
+   "id": "schematic",
+   "kind": "design check"
+  },
+  {
+   "id": "small",
+   "kind": "design check"
+  },
+  {
+   "id": "stage",
+   "kind": "design check"
+  },
+  {
+   "id": "ratings",
+   "kind": "design check"
+  },
+  {
+   "id": "completeness",
+   "kind": "design check"
+  },
+  {
+   "id": "circuit",
+   "kind": "design check"
+  },
+  {
+   "id": "board",
+   "kind": "design check"
+  },
+  {
+   "id": "factory",
+   "kind": "design check"
+  },
+  {
+   "id": "firmware-settings",
+   "kind": "design check"
+  },
+  {
+   "id": "papers",
+   "kind": "design check"
+  },
+  {
+   "id": "materials",
+   "kind": "design check"
+  },
+  {
+   "id": "heat-estimate",
+   "kind": "design check"
+  },
+  {
+   "id": "firmware",
+   "kind": "test station"
+  },
+  {
+   "id": "trip",
+   "kind": "test station"
+  },
+  {
+   "id": "house",
+   "kind": "test station"
+  },
+  {
+   "id": "relay",
+   "kind": "test station"
+  },
+  {
+   "id": "jump",
+   "kind": "test station"
+  },
+  {
+   "id": "sun",
+   "kind": "test station"
+  },
+  {
+   "id": "wave",
+   "kind": "test station"
+  },
+  {
+   "id": "loads",
+   "kind": "test station"
+  },
+  {
+   "id": "heat",
+   "kind": "test station"
+  },
+  {
+   "id": "surge",
+   "kind": "test station"
+  },
+  {
+   "id": "closing",
+   "kind": "test station"
+  },
+  {
+   "id": "weld",
+   "kind": "test station"
+  },
+  {
+   "id": "sensing",
+   "kind": "test station"
+  },
+  {
+   "id": "unplugged",
+   "kind": "test station"
+  },
+  {
+   "id": "noise",
+   "kind": "test station"
+  },
+  {
+   "id": "broken",
+   "kind": "test station"
+  }
+ ]
+}

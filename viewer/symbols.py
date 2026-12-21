@@ -3,25 +3,22 @@
 Each symbol is worked out here once, so that the page only has to draw lines, and the tests can look for overlaps.
 """
 
+import json
 import math
+from pathlib import Path
 
-# The widths of the page's typeface, in parts of the type size. A letter that isn't here counts as 0.62.
-WIDE = {
-    " ": .28, "!": .29, "%": .92, "&": .73, "(": .30, ")": .30, "+": .61, ",": .21, "-": .36, ".": .21, "/": .39, ":": .21,
-    "0": .65, "1": .41, "2": .55, "3": .58, "4": .61, "5": .59, "6": .60, "7": .51, "8": .61, "9": .59,
-    "A": .63, "B": .61, "C": .65, "D": .67, "E": .57, "F": .55, "G": .69, "H": .69, "I": .39, "J": .51, "K": .63, "L": .54,
-    "M": .82, "N": .69, "O": .71, "P": .59, "Q": .72, "R": .61, "S": .59, "T": .56, "U": .69, "V": .59, "W": .86, "X": .62,
-    "Y": .57, "Z": .61, "_": .37, "a": .53, "b": .57, "c": .48, "d": .56, "e": .54, "f": .31, "g": .56, "h": .55, "i": .25,
-    "j": .24, "k": .49, "l": .26, "m": .84, "n": .55, "o": .55, "p": .57, "q": .57, "r": .35, "s": .47, "t": .33, "u": .54,
-    "v": .46, "w": .68, "x": .48, "y": .45, "z": .46,
-}
+# The viewer's facts, among them the widths of the page's typeface in parts of the type size. A letter that isn't there
+# counts as `other`.
+FACTS = json.loads((Path(__file__).resolve().parent / "viewer.json").read_text(encoding="utf-8"))
+TYPE = FACTS["type"]
+WIDE = TYPE["widths"]
 
-REF, VALUE, PIN, TAG = 1.2, 1.1, 1.0, 1.1
+REF, VALUE, PIN, TAG = (TYPE["sizes"][k] for k in ("ref", "value", "pin", "tag"))
 
 
 def wide(text, size):
     """How wide a text is, with a little to spare for semibold."""
-    return sum(WIDE.get(c, .62) for c in text) * size * 1.05
+    return sum(WIDE.get(c, TYPE["other"]) for c in text) * size * TYPE["bold"]
 
 
 def arc(cx, cy, r, a0, a1, steps=8):

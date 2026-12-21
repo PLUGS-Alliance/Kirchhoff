@@ -1,0 +1,182 @@
+# viewer_build
+
+The viewer's builder in Rattle: a port of `viewer/build.py`, `model.py`, `sheet.py` and `symbols.py`. It writes the
+same `page.html` as the Python, byte for byte.
+
+    bazel run //viewer_build:viewer_build_cli -- devices/micro-inverter.json results/micro-inverter out.html [--check] [--sheets DIR] [--commit TEXT]
+    bazel run //viewer_build:viewer_check [-- DEVICE.json RESULTS_DIR]
+    bazel test //viewer_build:test //viewer_build:golden_test
+
+The Python stays, and its callers still call it. Nothing here switches them.
+
+## How it is built
+
+- `src/` is the core. It is pure: it reads files, asks for the specification and asks git for a commit only through
+  the `World` port (`src/lib.rs`).
+  - `model.rs` is model.py.
+  - `sheet.rs` is sheet.py.
+  - `symbols.rs` is symbols.py.
+  - `page.rs` is build.py's `make` and `check`.
+  - `py.rs` holds Python's own rules: str methods, `format`, floor division, round half to even, `==` on JSON, and
+    `json.dumps` as the page writes it.
+  - `checks.rs` holds the checks of viewer/test.py that read the model.
+- `disk/lib.rs` is the adapter. It serves the files through the standard library, the pinned specification through
+  `//spec/pinned`, and git through `//run`. The papers' command line uses it too.
+- `cli/viewer_build.rs` is build.py's command line. It takes the same arguments, prints the same line and gives the
+  same exit codes. `cli/viewer_check.rs` runs `checks.rs` on the live files.
+- Its regular expressions are Python's, through `//pyre`.
+- Its JSON is Python's, through `//pyjson`: ints stay apart from floats, and a float is written as `repr` writes it.
+
+## What stays in HTML, CSS and JavaScript, and why
+
+These files stay as they are, because a browser runs only HTML, CSS and JavaScript:
+
+- `page.html`
+- `style.css`
+- `app.js`
+- `solid.js`
+- `scores.js`
+- `look.mjs`
+
+The builder reads them and fills the page's holes. It changes nothing in them.
+
+## The facts
+
+Every word, figure, pattern and file name that the builders wrote as a literal is in `viewer/viewer.json`. The Python
+reads that file too. Commits 0ee68eb and db8c334 moved them there, and the Python's output did not change.
+
+The builders write no colour. The page's colours are CSS custom properties in `style.css`, which the page uses as they
+are. This repository has no brand tokens file.
+
+## Equal, and how that was checked
+
+The Rattle builder and the Python were each run with `--commit test`, and their pages were compared with `cmp`. They
+are the same, byte for byte, in each of these cases:
+
+- The device on its results. This page includes the stamp. Run without `--commit`, the two give the same git commit
+  too.
+- Seven scenarios made from the device. They are the same as viewer/test.py's:
+  - whole
+  - copied
+  - odd: a part of a type nobody has seen, on a net nobody has seen
+  - bare: no hints for the schematic
+  - fewer: 12 parts fewer
+  - early: no board and no results
+  - fixture: the made-up findings.json
+- The device on every other folder under `results/`. That is 14 folders, such as the stages and the bench.
+
+`--check` gives the same answer as the Python's on each of these:
+
+- a page in step
+- a page changed by hand
+- a page that isn't there
+
+The scripts that did this are outside the repository, as the brief asked.
+
+The golden tests (`tests/`) keep part of this check in the repository:
+
+- `tests/given/` is a small world cut from the micro-inverter: 25 of its parts and the nets they join. It also holds a
+  board log with a connect, a nested edit, a part that is gone and two removes, and the real verdicts.txt and papers.
+- `tests/golden/` is what viewer/model.py made of that world in four cases, as the page holds it, with the sums of
+  the files it read.
+- The device in `given/` was composed with the specification beforehand. The tests therefore need no specification,
+  no Python and no git.
+- These goldens were made by a script that cuts the world and runs the Python on it. The script stays outside the
+  repository.
+
+## viewer/test.py
+
+These checks are ported to `checks.rs`. They run on the golden world in `golden_test`, and on the live files in
+`viewer_check`:
+
+- what the page lacks of the device file
+- what the schematic joins, wire by wire
+- what lies on what in the schematic
+- which parts are off the board
+- what each track ends on
+- that each figure stands in the file it names
+- that each figure names a part or net that is there
+- that the scores, the materials and the box are those of the run
+- that the page asks the network for nothing
+- that the page holds no home path and no address of a person
+
+On the live files, `viewer_check` passes every one of these.
+
+`golden_test` also checks the page:
+
+- the same inputs give the same bytes
+- `check` passes a page in step
+- `check` catches a page changed by hand
+- `check` catches a changed device file
+
+These checks stay in Python only, for these reasons:
+
+- The comparison with the factory's Gerber and drill files reads KiCad's export of the whole board. There is no small
+  copy of it for a golden test. It checks the factory files as much as the model. It is the next one to port.
+- The contrast check reads `style.css`, not the model. It stays with the CSS.
+- The runs of build.py as a subprocess test the Python's command line. The Rattle command line was compared with it
+  directly, as above.
+
+No check of the viewer needs a browser except `look.mjs`, which stays in JavaScript.
+
+## What is proved
+
+`//page_safe` is proved (`page_safe/specs/Lib.antt`):
+
+- The words that the page puts in its HTML hold no `<`, `>` or `"`: the title, the rating, and the blocks' names and
+  sentences. So no word of a device file can open a tag or end an attribute.
+- The model's JSON holds no `<`. So no text in it can end the `<script>` that holds it.
+- findings.json never makes a station's verdict better. The verdict that stays is at least as bad as either.
+
+`page.rs` and `model.rs` call these functions. The rest of the core is Rattle with the compiler's own memory-safety
+theorem. Its promises of fidelity to the Python are tested, not proved.
+
+These are not proved yet:
+
+- that each part is in one block of the schematic
+- that the share of a limit is worked out as the Python works it
+- that a figure is copied and never worked out again
+
+The golden tests and the byte-for-byte runs check them.
+
+## Tactical calls
+
+- **The router's costs and the symbols' geometry stay in `sheet.rs` and `symbols.rs`.** These are the method of the
+  drawing, not facts about the device. They stay in sheet.py and symbols.py too. The type's widths, sizes and words
+  are in viewer.json.
+- **The stamp keeps the Python's fault, and it is reported here.** The Python keys each sum by the file's name alone.
+  - The device file, the specification's limits for it and the schematic's hints are all named `micro-inverter.json`.
+    The last one read wins, so the device file's own sum never reaches the stamp.
+  - As a result, `--check` catches a changed device file only as a page "changed by hand".
+  - The Rattle builder does the same, so that its page is the Python's.
+  - The fix is to key each sum by its path from the root. That fix changes every stamp, so it is for when the callers
+    switch.
+- **The stamp sums the Python builders as the viewer's own files** (`viewer.json`'s `own`). This is so that a page from
+  either builder is in step with the other's `--check`. When the callers switch, `own` should name the Rattle sources
+  instead.
+- **A station's verdict from findings.json is kept as the file gives it, even when it is none of "pass", "fail" and
+  "not run".** The Python does the same. An early draft of the port wrote "not run" there, and that was corrected.
+- **`\d` and `\w` read ASCII in `//pyre`, and Unicode in Python.** The device files and results are ASCII where these
+  patterns read them, so the outputs are the same.
+- **cos and sin are Rattle's almost-nearest ones.** On the 17 angles that the symbols' arcs take, they give CPython's
+  bits, and `tests.rs` checks each one.
+- **The golden crate and the command lines are not proved.** The command lines call C through `//run`. The golden
+  crate is test code that holds strings of up to 42 kB. The core is proved.
+- **The adapter is a library of its own** (`:disk`), so that the viewer's and the papers' command lines share one.
+
+## Build times
+
+These were measured on this machine with `--jobs=4`:
+
+| Step | Time |
+| --- | --- |
+| Build of the core, with its theorem, from cold | 3 m 16 s |
+| Build of the command line, after the core | 27 s |
+| Tests, after a change to the core | 3 m 05 s to 3 m 25 s |
+
+A run on the device:
+
+| Builder | Time |
+| --- | --- |
+| Rattle | 0.57 s |
+| Python | 4.4 s |
