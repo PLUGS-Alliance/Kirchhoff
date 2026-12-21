@@ -1,0 +1,25 @@
+load("@rattle//bazel:rules.bzl", "rattle_binary")
+
+# bench/compare.py in Rattle. It has ngspice solve the deck through //solver:docker, which starts Docker through //run,
+# which calls C, so it is not proved.
+rattle_binary(
+    name = "compare",
+    srcs = glob(["main/**"]),
+    cc_deps = [],
+    proofs = [],
+    proved = False,
+    root = "main/main.rs",
+    specs = [],
+    visibility = ["//visibility:public"],
+    deps = [
+        "//circuit_stations",
+        "//compare/core:compare_core",
+        "//json",
+        "//pyjson",
+        "//pypath",
+        "//solver",
+        "//solver:docker",
+        "//spec/pinned:spec_pinned",
+        "@rattle//library/std",
+    ],
+)
