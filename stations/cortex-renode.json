@@ -30,6 +30,11 @@
       "scenarios": [300, "K", "check"],
       "seed": [20261221, "K", "check"]
     },
+    "protection": {
+      "about": "Scenes for the memory protection unit, drawn from the seed: five regions that may overlap, with their sizes, parts and rights, and one access at one address, often at a region's edge, with or without privilege. The access is a load, a store, a jump, or an exception whose frame is stored and read back there. Every handler logs which faults it sees, the address and the way back, and the main program logs what was loaded and stored.",
+      "scenes": [2000, "K", "check"],
+      "seed": [20261221, "K", "check"]
+    },
     "watchdog": {
       "about": "The program starts the chip's watchdog, feeds it, and counts milliseconds with the tick timer until it bites. The two counts are compared, and each with the watchdog's own formula.",
       "cases": [
@@ -166,7 +171,7 @@
     {
       "id": "halfword-hints",
       "first_mask": "0xFE70", "first_value": "0xF830", "second_mask": "0xF000", "second_value": "0xF000",
-      "why": "Loads of a halfword into register 15. Arm's M-profile manual calls them unallocated memory hints that do nothing (from memory of section A5.3.9, E). LLVM reads them as the A profile's hint to prepare a store, which this processor lacks. Renode runs them as doing nothing, in the check `instructions`."
+      "why": "Loads of a halfword into register 15. Arm's M-profile manual, DDI 0403E.e section A5.3.8, calls them unallocated memory hints that do nothing. The one it leaves unpredictable, the unsigned load from beside the program, is not asked. LLVM reads them as the A profile's hint to prepare a store, which this processor lacks. Renode runs them as doing nothing, in the check `instructions`."
     }
   ],
   "planted": [
@@ -283,6 +288,14 @@
     {"id": "five-priority-bits", "check": "exceptions", "change": "priority_bits", "to": "5"},
     {"id": "eight-priority-bits", "check": "exceptions", "change": "priority_bits", "to": "8"},
     {"id": "few-interrupts", "check": "exceptions", "change": "interrupts", "to": "20"},
+    {"id": "lowest-region-wins", "check": "protection", "change": "protection", "to": "LowestRegionWins"},
+    {"id": "forgets-the-parts", "check": "protection", "change": "protection", "to": "ForgetsTheParts"},
+    {"id": "runs-anywhere", "check": "protection", "change": "protection", "to": "RunsAnywhere"},
+    {"id": "map-for-everyone", "check": "protection", "change": "protection", "to": "MapForEveryone"},
+    {"id": "reads-for-privileged-only", "check": "protection", "change": "protection", "to": "ReadsForPrivilegedOnly"},
+    {"id": "writes-as-reads", "check": "protection", "change": "protection", "to": "WritesAsReads"},
+    {"id": "one-byte-only", "check": "protection", "change": "protection", "to": "OneByteOnly"},
+    {"id": "frames-with-privilege", "check": "protection", "change": "protection", "to": "FramesWithPrivilege"},
     {"id": "fast-watchdog-clock", "check": "watchdog", "change": "watchdog clock", "to": "38000"},
     {"id": "slow-watchdog-clock", "check": "watchdog", "change": "watchdog clock", "to": "27000"}
   ],

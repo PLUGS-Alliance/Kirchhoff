@@ -87,12 +87,15 @@ pub fn tests(tests: &[Test], ours: &[u8], theirs: &[u8], records: u32, departure
     out
 }
 
-/// Compares two logs, line by line, up to the end of the longer one.
+/// Compares two logs, line by line, up to the end of the longer one. `main` and `names` are the words of a line of the
+/// main program and of a handler.
 pub fn logs(
+    check: &str,
     ours: &[u8],
     theirs: &[u8],
     variables: u32,
     records: (u32, u32),
+    main_names: &[&'static str; 3],
     names: &[&'static str],
     departures: &[Departure],
 ) -> (u32, Vec<Apart>) {
@@ -109,7 +112,7 @@ pub fn logs(
         for j in 0..long {
             let (mine, other) = (word(ours, at + 4 * j).unwrap_or(0), word(theirs, at + 4 * j).unwrap_or(1));
             if mine != other {
-                let name = if main && j == 2 { "stack pointer" } else { names[j as usize] };
+                let name = if main { main_names[j as usize] } else { names[j as usize] };
                 words.push((name, mine, other));
             }
         }
@@ -121,8 +124,9 @@ pub fn logs(
                 _ if main => "main program",
                 _ => "handler ends",
             });
-            let (words, known) = explain(departures, "exceptions", &kind, (0, 0), words);
-            out.push(Apart { at: lines, kind, what: format!("exception {}", line & 511), words, known });
+            let (words, known) = explain(departures, check, &kind, (0, 0), words);
+            let what = if main { format!("scene {} from the end", line & 0xFFFF) } else { format!("exception {}", line & 511) };
+            out.push(Apart { at: lines, kind, what, words, known });
         }
         at += 4 * long;
         lines += 1;

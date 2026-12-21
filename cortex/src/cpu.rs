@@ -4,6 +4,7 @@
 //! the model is never faster than the real one. Waiting for a slow flash isn't in them yet: see the README.
 
 use crate::decode::{decode, is_long, signed, Kind, Op, AFTER, ALWAYS, ANYWHERE, BEFORE, INDEXED, NONE, NOWHERE, OUTSIDE};
+use crate::mpu::{Access, Flaw, Right};
 use crate::nvic::{self, BUS, CALL, HARD, MEMORY, USAGE};
 use crate::Chip;
 
@@ -28,6 +29,8 @@ pub enum Trap {
     DividedByZero,
     /// Nothing answers at this address.
     Bus(u32),
+    /// The protection unit refuses the access at this address.
+    Refused(u32),
     /// Nothing answers where the next instruction should be.
     Fetch,
     /// The next instruction is where none may run.
@@ -168,17 +171,22 @@ impl Chip {
     }
 
     fn fetch(&mut self, at: u32) -> Result<Op, Trap> {
-        // No instruction runs from the parts' addresses or from the processor's own.
-        if at >> 29 == 2 || at >> 29 >= 5 {
-            return Err(Trap::FetchRefused);
-        }
+        self.may_run(at)?;
         let slot = (at >> 1 & 4095) as usize;
         let (tag, op) = self.known[slot];
         if tag == at | 1 {
+            if op.size == 4 {
+                self.may_run(at.wrapping_add(2))?;
+            }
             return Ok(op);
         }
-        let h = self.code(at).ok_or(Trap::Fetch)?;
-        let k = if is_long(h) { self.code(at.wrapping_add(2)).ok_or(Trap::Fetch)? } else { 0 };
+        let h = self.halfword(at)?;
+        let k = if is_long(h) {
+            self.may_run(at.wrapping_add(2))?;
+            self.halfword(at.wrapping_add(2))?
+        } else {
+            0
+        };
         let mut op = decode(h, k);
         if let Some((from, to)) = self.planted {
             if op.kind == from {
@@ -187,6 +195,28 @@ impl Chip {
         }
         self.known[slot] = (at | 1, op);
         Ok(op)
+    }
+
+    /// Whether an instruction may run from here at all.
+    fn may_run(&self, at: u32) -> Done {
+        let refused = match self.right(at, Access::Fetch, self.privileged()) {
+            // The architecture's own map: nothing runs from the parts' addresses or from the processor's own.
+            Right::Map => at >> 29 == 2 || at >> 29 >= 5,
+            Right::Refused => true,
+            _ => at >> 29 == 7,
+        };
+        if refused { Err(Trap::FetchRefused) } else { Ok(()) }
+    }
+
+    fn halfword(&mut self, at: u32) -> Result<u32, Trap> {
+        if let Some(half) = self.code(at) {
+            return Ok(half);
+        }
+        if at >> 29 == 2 {
+            self.stop(format!("an instruction from {:#010x}, among the parts", at));
+            return Err(Trap::Halted);
+        }
+        Err(Trap::Fetch)
     }
 
     fn holds(&self, cond: u8) -> bool {
@@ -826,6 +856,10 @@ impl Chip {
                 self.nvic.bus_address = address;
                 (BUS, nvic::DATA_FAILED | nvic::BUS_ADDRESS_VALID)
             }
+            Trap::Refused(address) => {
+                self.nvic.memory_address = address;
+                (MEMORY, nvic::DATA_REFUSED | nvic::MEMORY_ADDRESS_VALID)
+            }
             Trap::Fetch => (BUS, nvic::FETCH_FAILED),
             Trap::FetchRefused => (MEMORY, nvic::FETCH_REFUSED),
             Trap::Call => (CALL, 0),
@@ -883,13 +917,17 @@ impl Chip {
             (false, true) => 0xFFFF_FFFD,
         };
         let mut number = number;
+        // The frame is stored with the rights that the program had.
+        let privileged = self.privileged() || self.nvic.protection.flaw == Some(Flaw::FramesWithPrivilege);
         for (k, word) in words.iter().enumerate() {
-            if self.store(frame.wrapping_add(4 * k as u32), 4, *word, true).is_err() {
-                if self.halt.is_some() {
-                    return;
-                }
-                self.nvic.fault |= nvic::STACK_FAILED;
-                number = self.late(number);
+            if let Err(trap) = self.store(frame.wrapping_add(4 * k as u32), 4, *word, privileged) {
+                let (bits, fault) = match trap {
+                    Trap::Halted => return,
+                    Trap::Refused(_) => (nvic::STACK_REFUSED, MEMORY),
+                    _ => (nvic::STACK_FAILED, BUS),
+                };
+                self.nvic.fault |= bits;
+                number = self.late(number, fault);
                 break;
             }
         }
@@ -897,8 +935,8 @@ impl Chip {
     }
 
     /// A fault came while the processor was turning aside for `number`. The more urgent of the two goes first.
-    fn late(&mut self, number: u32) -> u32 {
-        let first = match self.escalate(BUS) {
+    fn late(&mut self, number: u32, fault: u32) -> u32 {
+        let first = match self.escalate(fault) {
             Some(fault) => fault,
             None => return number,
         };
@@ -915,7 +953,7 @@ impl Chip {
         self.exclusive = false;
         self.event = true;
         let slot = self.nvic.vectors.wrapping_add(4 * number);
-        match self.load(slot, 4, true) {
+        match self.bring(slot, 4, true) {
             Ok(to) => {
                 self.thumb = to & 1 == 1;
                 self.at = to & !1;
@@ -958,15 +996,19 @@ impl Chip {
         self.choose_stack(process);
         let frame = self.r[SP];
         let mut words = [0; 8];
+        // The frame comes back with the rights of what it goes back to.
+        let privileged = handler || !self.unprivileged || self.nvic.protection.flaw == Some(Flaw::FramesWithPrivilege);
         for k in 0..8 {
-            match self.load(frame.wrapping_add(4 * k as u32), 4, true) {
+            match self.load(frame.wrapping_add(4 * k as u32), 4, privileged) {
                 Ok(word) => words[k] = word,
-                Err(_) => {
-                    if self.halt.is_some() {
-                        return Err(Trap::Halted);
-                    }
-                    self.nvic.fault |= nvic::UNSTACK_FAILED;
-                    let Some(fault) = self.escalate(BUS) else {
+                Err(trap) => {
+                    let (bits, fault) = match trap {
+                        Trap::Halted => return Err(trap),
+                        Trap::Refused(_) => (nvic::UNSTACK_REFUSED, MEMORY),
+                        _ => (nvic::UNSTACK_FAILED, BUS),
+                    };
+                    self.nvic.fault |= bits;
+                    let Some(fault) = self.escalate(fault) else {
                         self.locked = true;
                         return Ok(());
                     };

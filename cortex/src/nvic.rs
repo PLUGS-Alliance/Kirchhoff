@@ -3,6 +3,8 @@
 //! Exceptions are numbered as the architecture does: 1 to 15 are the processor's own, and interrupt `k` of the chip is
 //! exception `16 + k`. How many there are, and how many bits of priority each has, are the chip's facts.
 
+use crate::mpu::Protection;
+
 /// The processor's own exceptions.
 pub const NMI: u32 = 2;
 pub const HARD: u32 = 3;
@@ -15,6 +17,10 @@ pub const TICK: u32 = 15;
 
 /// Bits of the fault status register.
 pub const FETCH_REFUSED: u32 = 1 << 0;
+pub const DATA_REFUSED: u32 = 1 << 1;
+pub const UNSTACK_REFUSED: u32 = 1 << 3;
+pub const STACK_REFUSED: u32 = 1 << 4;
+pub const MEMORY_ADDRESS_VALID: u32 = 1 << 7;
 pub const FETCH_FAILED: u32 = 1 << 8;
 pub const DATA_FAILED: u32 = 1 << 9;
 pub const UNSTACK_FAILED: u32 = 1 << 11;
@@ -110,12 +116,13 @@ pub struct Nvic {
     pub configuration: u32,
     pub fault: u32,
     pub hard_fault: u32,
-    memory_address: u32,
+    pub memory_address: u32,
     pub bus_address: u32,
     pub coprocessors: u32,
     auxiliary: u32,
     auxiliary_fault: u32,
     pub ticker: Ticker,
+    pub protection: Protection,
     /// The priority that the processor runs at: 256 with nothing active, below 0 in the fixed ones.
     now: i32,
     /// The exception to turn aside for, or 0.
@@ -152,6 +159,7 @@ impl Nvic {
         let mut made = Nvic {
             count: 16 + facts.interrupts.min(496),
             keeps: (0xFF00u32 >> bits) as u8,
+            protection: Protection::new(facts.mpu_regions),
             facts,
             enabled: [0; WORDS],
             pending: [0; WORDS],
@@ -183,9 +191,10 @@ impl Nvic {
 
     /// Everything as a reset leaves it.
     pub fn reset(&mut self) {
-        let lines = self.lines;
+        let (lines, flaw) = (self.lines, self.protection.flaw);
         *self = Nvic::new(self.facts.clone());
         self.lines = lines;
+        self.protection.flaw = flaw;
     }
 
     /// The priority of an exception before the grouping. Lower is more urgent.
@@ -465,8 +474,7 @@ impl Nvic {
             0xD6C => 0x0111_1131,
             0xD70 => 0x0131_0102,
             0xD88 => self.coprocessors,
-            0xD90 => self.facts.mpu_regions << 8,
-            0xD94..=0xDB8 => 0,
+            0xD90..=0xDB8 => return self.protection.read(offset),
             _ => return None,
         })
     }
@@ -577,12 +585,14 @@ impl Nvic {
             0xD38 => self.bus_address = value,
             0xD3C => self.auxiliary_fault = value,
             0xD88 => self.coprocessors = value & 0x00F0_0000,
-            0xD94 => {
-                if value & 1 == 1 && self.facts.mpu_regions > 0 {
-                    return Asked::Missing("the memory protection unit was switched on, and this model doesn't have it yet");
+            0xD90..=0xDB8 => {
+                if lanes != u32::MAX {
+                    return Asked::Missing("the protection unit's registers only take whole words");
+                }
+                if let Err(why) = self.protection.write(offset, value) {
+                    return Asked::Missing(why);
                 }
             }
-            0xD90 | 0xD98..=0xDB8 => {}
             _ => return Asked::Missing("no such register in the model"),
         }
         Asked::Nothing

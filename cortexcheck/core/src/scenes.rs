@@ -87,4 +87,5 @@ pub fn table(random: &mut Random, places: &Places, count: u32) -> Vec<u8> {
 }
 
 /// What each word of a line in the log is.
+pub const MAIN: [&str; 3] = ["line", "state", "stack pointer"];
 pub const FIELDS: [&str; 6] = ["line", "state", "active", "base priority", "hard fault", "stack pointer"];

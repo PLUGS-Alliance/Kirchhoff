@@ -1,7 +1,7 @@
 //! Runs the crate `cortex` beside Renode on the same programs, and judges how far apart the two are.
 //!
-//! `cortexcheck run STATION CHECK CHIP OUT RENODE` makes the programs of a check (`instructions`, `exceptions` or
-//! `watchdog`), runs them in Renode and in our model, and judges. It keeps the programs and Renode's answers in `OUT`.
+//! `cortexcheck run STATION CHECK CHIP OUT RENODE` makes the programs of a check (`instructions`, `exceptions`,
+//! `protection` or `watchdog`), runs them in Renode and in our model, and judges. It keeps the programs and Renode's answers in `OUT`.
 //! `cortexcheck judge STATION CHECK CHIP OUT` judges again with the answers in `OUT`, and starts no referee.
 //! `cortexcheck planted STATION CHECK CHIP OUT` plants the station's faults in our model, one at a time, against the
 //! same answers, and passes only if the judge refuses every one.
@@ -11,6 +11,7 @@
 
 use cortex::decode::{Kind, KINDS};
 use cortex::facts::{self, Facts, PartKind};
+use cortex::mpu::{Flaw, FLAWS};
 use cortex::Chip;
 use cortexcheck_core::judge::{self, Apart};
 use cortexcheck_core::one::{self, Tally, Test};
@@ -18,7 +19,7 @@ use cortexcheck_core::places::{places, Places};
 use cortexcheck_core::random::Random;
 use cortexcheck_core::renode::{self, Job};
 use cortexcheck_core::station::{self, Station, Watch};
-use cortexcheck_core::{elf, pairs, scenes};
+use cortexcheck_core::{elf, guards, pairs, scenes};
 
 /// How many of the tests that differ are shown for each kind.
 const SHOWN: usize = 2;
@@ -110,6 +111,7 @@ fn programs(s: &Setting) -> Result<Vec<Program>, String> {
     match s.check.as_str() {
         "instructions" => instructions(s),
         "exceptions" => exceptions(s),
+        "protection" => protection(s),
         "watchdog" => watchdogs(s),
         other => Err(format!("no check '{}'", other)),
     }
@@ -167,6 +169,38 @@ fn exceptions(s: &Setting) -> Result<Vec<Program>, String> {
     Ok(made)
 }
 
+fn protection(s: &Setting) -> Result<Vec<Program>, String> {
+    let p = &s.places;
+    if s.facts.processor.mpu_regions < 8 {
+        return Err(format!("{} has fewer than the eight regions that the program sets", s.facts.id));
+    }
+    let end = p.ram + p.ram_size.min(guards::LOG_TOP) - guards::LONGEST;
+    let with = |table: u32, count: u32| {
+        let mut names = p.names();
+        names.push(("RAM", p.ram));
+        names.push(("ARENA", p.ram + guards::ARENA));
+        // 32 KB that everyone may read and run.
+        names.push(("CODE_SHAPE", 0x060B_001D));
+        names.push(("TABLE", table));
+        names.push(("COUNT", count));
+        names.push(("LOG_END", end));
+        assemble(s, "protection", &names)
+    };
+    let length = with(p.code, 1)?.len() as u32;
+    let start = length + 63 & !63;
+    // Each program stops when its log is full, so it gets a few more than usually fit.
+    let count = ((end - p.records) / 48 + 1).min(s.station.guards);
+    let mut random = Random::new(s.station.guards_seed);
+    let mut made = Vec::new();
+    for k in 0..s.station.guards.div_ceil(count) {
+        let mut image = with(p.code + start, count)?;
+        image.resize(start as usize, 0);
+        image.extend_from_slice(&guards::table(&mut random, p.ram, count));
+        made.push(Program { id: format!("{}", k), image, tests: Vec::new(), millis: 60 });
+    }
+    Ok(made)
+}
+
 fn watchdogs(s: &Setting) -> Result<Vec<Program>, String> {
     let mut made = Vec::new();
     for watch in s.station.watches.iter().filter(|watch| watch.chip == s.facts.id) {
@@ -191,11 +225,23 @@ fn watchdogs(s: &Setting) -> Result<Vec<Program>, String> {
     Ok(made)
 }
 
+/// What is wrong with our model on purpose.
+#[derive(Clone, Copy)]
+enum Plant {
+    None,
+    Kind(Kind, Kind),
+    Flaw(Flaw),
+}
+
 /// Runs a program in our model, and gives what it leaves in RAM.
-fn ours(s: &Setting, facts: &Facts, program: &Program, plant: Option<(Kind, Kind)>) -> Result<Vec<u8>, String> {
+fn ours(s: &Setting, facts: &Facts, program: &Program, plant: Plant) -> Result<Vec<u8>, String> {
     let p = &s.places;
     let mut chip = Chip::new(facts.clone());
-    chip.planted = plant;
+    match plant {
+        Plant::None => {}
+        Plant::Kind(from, to) => chip.planted = Some((from, to)),
+        Plant::Flaw(flaw) => chip.spoil_protection(flaw),
+    }
     if !chip.program(p.code, &program.image) {
         return Err(format!("program {} doesn't fit in the flash", program.id));
     }
@@ -205,7 +251,7 @@ fn ours(s: &Setting, facts: &Facts, program: &Program, plant: Option<(Kind, Kind
         chip.run(10_000);
     }
     if let Some(why) = chip.halt.as_ref() {
-        if plant.is_none() {
+        if let Plant::None = plant {
             return Err(format!("program {}: our model stopped: {}", program.id, why));
         }
     }
@@ -287,8 +333,15 @@ fn compare(s: &Setting, program: &Program, mine: &[u8], other: &[u8], planted: b
             Ok(Found { compared: program.tests.len() as u32, apart })
         }
         "exceptions" => {
+            let (main, names) = (&scenes::MAIN, &scenes::FIELDS);
             let (compared, apart) =
-                judge::logs(mine, other, variables, (records, p.ram), &scenes::FIELDS, &s.station.departures);
+                judge::logs(&s.check, mine, other, variables, (records, p.ram), main, names, &s.station.departures);
+            Ok(Found { compared, apart })
+        }
+        "protection" => {
+            let (main, names) = (&guards::MAIN, &guards::FIELDS);
+            let (compared, apart) =
+                judge::logs(&s.check, mine, other, variables, (records, p.ram), main, names, &s.station.departures);
             Ok(Found { compared, apart })
         }
         _ => {
@@ -413,7 +466,7 @@ fn check(args: &[String], path: Option<&String>) -> Result<bool, String> {
                 None => kinds.push((name, 1)),
             }
         }
-        let mine = ours(&s, &s.facts, program, None)?;
+        let mine = ours(&s, &s.facts, program, Plant::None)?;
         let kept = format!("{}/{}.ours", s.out, program.id);
         std::fs::write(kept.as_str(), &mine).map_err(|_| format!("can't write {}", kept))?;
         let found = compare(&s, program, &mine, &theirs(&s, program)?, false)?;
@@ -480,10 +533,15 @@ fn planted(args: &[String]) -> Result<bool, String> {
     let (mut planted, mut seen) = (0, 0);
     for fault in s.station.planted.iter().filter(|fault| fault.check == s.check) {
         let mut facts = s.facts.clone();
-        let mut twist = None;
+        let mut twist = Plant::None;
         let kind = |name: &str| KINDS.iter().find(|kind| format!("{:?}", kind) == name).copied();
         if let (Some(from), Some(to)) = (kind(&fault.change), kind(&fault.to)) {
-            twist = Some((from, to));
+            twist = Plant::Kind(from, to);
+        } else if fault.change == "protection" {
+            let Some(flaw) = FLAWS.iter().find(|flaw| format!("{:?}", flaw) == fault.to) else {
+                return Err(format!("no flaw '{}' of the protection unit", fault.to));
+            };
+            twist = Plant::Flaw(*flaw);
         } else {
             change(&mut facts, &fault.change, &fault.to)?;
         }

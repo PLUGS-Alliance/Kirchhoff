@@ -9,6 +9,7 @@
 pub mod cpu;
 pub mod decode;
 pub mod facts;
+pub mod mpu;
 pub mod nvic;
 #[cfg(test)]
 mod tests;
@@ -17,6 +18,7 @@ pub mod watchdog;
 use cpu::Trap;
 use decode::{Kind, Op, FRESH};
 use facts::{Facts, PartKind};
+use mpu::{Access, Flaw, Right};
 use nvic::{Asked, Nvic};
 use watchdog::{Independent, Requests};
 
@@ -255,6 +257,11 @@ impl Chip {
         if k == 15 { self.at } else { self.r[k & 15] }
     }
 
+    /// Plants a fault in the protection unit, for a check. Never used otherwise.
+    pub fn spoil_protection(&mut self, flaw: Flaw) {
+        self.nvic.protection.flaw = Some(flaw);
+    }
+
     /// Whether the processor has locked up after a fault inside a hard fault.
     pub fn locked(&self) -> bool {
         self.locked
@@ -319,7 +326,75 @@ impl Chip {
         None
     }
 
+    /// What the protection unit says of an access at one address.
+    pub(crate) fn right(&self, at: u32, access: Access, privileged: bool) -> Right {
+        if !self.nvic.protection.is_on() || at >> 20 == 0xE00 {
+            return Right::Map;
+        }
+        self.nvic.protection.look(at, access, privileged, self.nvic.running() < 0)
+    }
+
+    /// Asks the protection unit about each byte of an access. `Ok` says how many may go ahead before it refuses one.
+    fn reach(&mut self, at: u32, size: u32, access: Access, privileged: bool) -> Result<u32, Trap> {
+        if let Some((byte, _)) = self.banded(at) {
+            let here = self.right(at, access, privileged) == Right::Refused;
+            if here != (self.right(byte, access, privileged) == Right::Refused) {
+                self.stop(format!("an access at {:#010x}: the protection unit allows the bit or its alias, not both", at));
+                return Err(Trap::Halted);
+            }
+        }
+        if at & (size - 1) == 0 || self.nvic.protection.flaw == Some(Flaw::OneByteOnly) {
+            // No region is smaller than an aligned access.
+            return Ok(if self.right(at, access, privileged) == Right::Refused { 0 } else { size });
+        }
+        let mut reach = 0;
+        let mut device = false;
+        while reach < size {
+            match self.right(at.wrapping_add(reach), access, privileged) {
+                Right::Refused => break,
+                right => device |= right == Right::Device,
+            }
+            reach += 1;
+        }
+        if device {
+            self.stop(format!("an access of {} bytes at {:#010x}, in a region that the program calls a device", size, at));
+            return Err(Trap::Halted);
+        }
+        Ok(reach)
+    }
+
+    /// Loads for the program: the protection unit has its say first.
     pub(crate) fn load(&mut self, at: u32, size: u32, privileged: bool) -> Result<u32, Trap> {
+        if self.nvic.protection.is_on() {
+            let reach = self.reach(at, size, Access::Load, privileged)?;
+            if reach < size {
+                return Err(Trap::Refused(at.wrapping_add(reach)));
+            }
+        }
+        self.bring(at, size, privileged)
+    }
+
+    /// Stores for the program. If the protection unit refuses a later byte, the ones before it are stored.
+    pub(crate) fn store(&mut self, at: u32, size: u32, value: u32, privileged: bool) -> Result<(), Trap> {
+        if self.nvic.protection.is_on() {
+            let reach = self.reach(at, size, Access::Store, privileged)?;
+            if reach < size {
+                for k in 0..reach {
+                    self.keep(at.wrapping_add(k), 1, value >> (8 * k) & 0xFF, privileged)?;
+                }
+                return Err(Trap::Refused(at.wrapping_add(reach)));
+            }
+        }
+        self.keep(at, size, value, privileged)
+    }
+
+    /// Whether an access has to be taken apart, because it starts in one memory and ends in the next.
+    fn straddles(&self, at: u32, size: u32) -> bool {
+        at & (size - 1) != 0 && at >> 29 != 2 && at >> 29 != 7
+    }
+
+    /// Loads without asking the protection unit, as the processor does for a vector.
+    pub(crate) fn bring(&mut self, at: u32, size: u32, privileged: bool) -> Result<u32, Trap> {
         if let Some(value) = self.peek(at, size) {
             return Ok(value);
         }
@@ -340,7 +415,14 @@ impl Chip {
             };
         }
         if let Some((byte, bit)) = self.banded(at) {
-            return Ok(self.load(byte, 1, privileged)? >> bit & 1);
+            return Ok(self.bring(byte, 1, privileged)? >> bit & 1);
+        }
+        if self.straddles(at, size) {
+            let mut value = 0;
+            for k in 0..size {
+                value |= self.bring(at.wrapping_add(k), 1, privileged)? << (8 * k);
+            }
+            return Ok(value);
         }
         if at >> 29 != 2 {
             return Err(Trap::Bus(at));
@@ -361,7 +443,7 @@ impl Chip {
         Err(Trap::Halted)
     }
 
-    pub(crate) fn store(&mut self, at: u32, size: u32, value: u32, privileged: bool) -> Result<(), Trap> {
+    fn keep(&mut self, at: u32, size: u32, value: u32, privileged: bool) -> Result<(), Trap> {
         if let Some((memory, from)) = self.find(at, size) {
             if self.memories[memory].fixed {
                 self.stop(format!("a store to {:#010x}, which only the flash's controller may change", at));
@@ -402,8 +484,14 @@ impl Chip {
             };
         }
         if let Some((byte, bit)) = self.banded(at) {
-            let old = self.load(byte, 1, privileged)?;
-            return self.store(byte, 1, old & !(1 << bit) | (value & 1) << bit, privileged);
+            let old = self.bring(byte, 1, privileged)?;
+            return self.keep(byte, 1, old & !(1 << bit) | (value & 1) << bit, privileged);
+        }
+        if self.straddles(at, size) {
+            for k in 0..size {
+                self.keep(at.wrapping_add(k), 1, value >> (8 * k) & 0xFF, privileged)?;
+            }
+            return Ok(());
         }
         if at >> 29 != 2 {
             return Err(Trap::Bus(at));
