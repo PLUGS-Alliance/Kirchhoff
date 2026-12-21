@@ -117,9 +117,11 @@ pub struct Controller {
     pub was_held: bool,
     /// How late the crossings have come, in nanoseconds. Half-cycles left of a question, in which the current is smaller, and
     /// of the rest after it. How many cycles in a row have grown during it, and the last two cycles. How many in a row have stayed
-    /// longer than those before it, the two cycles before those, and the longest of the four before it began.
+    /// longer than those before it, the two cycles before those, and the longest of the four before it began. How many
+    /// half-cycles in a row the crossings have come too late or too early for a question that hasn't begun.
     lag: i32,
     asking: u32,
+    due: u32,
     grown: u32,
     cycle: u32,
     last_cycle: i32,
@@ -313,6 +315,7 @@ impl Controller {
             was_held: false,
             lag: 0,
             asking: 0,
+            due: 0,
             grown: 0,
             cycle: 0,
             last_cycle: 0,
@@ -413,8 +416,10 @@ impl Controller {
         let over = set.bounds.mains <= size || self.risen > 0 && !self.guard.paused && set.bounds.link <= link;
         // The link alone doesn't count here. If a contact falls open, only the link rises, and a pause would hide that from the count.
         let high = set.bounds.top <= size;
-        // Mains that ring do it once. Without the mains it comes back with the next half-cycle's current.
-        let again = high && self.was_held;
+        // Mains that ring do it once. Without the mains it comes back with the next half-cycle's current. A half-cycle that is
+        // still held gives no current, so a reading over the bound in it is the mains' own: a ringing that a crossing too early
+        // carried past the half-cycle in which it began. The mains are judged by their fundamental, so that alone doesn't stop it.
+        let again = high && self.was_held && !self.held;
         if high {
             self.held = true;
         }
@@ -535,6 +540,7 @@ impl Controller {
         if self.guard.tripped || self.guard.paused {
             self.lag = 0;
             self.asking = 0;
+            self.due = 0;
             return;
         }
         self.lag = self.lag.saturating_sub(self.lag / 16).saturating_add(off);
@@ -555,13 +561,26 @@ impl Controller {
                 self.guard = Guard::new();
             }
         } else if self.asking == 0 && set.drift != 0 && set.drift < self.lag.unsigned_abs() {
-            self.asking = set.ask_for.saturating_add(set.ask_rest);
-            self.grown = 0;
-            self.stayed = 0;
-            // A jump of the angle that sets off the question makes three cycles shorter at most, so one of these four is whole.
-            let high = if self.last_cycle < cycle { cycle } else { self.last_cycle };
-            let low = if self.oldest_cycle < self.older_cycle { self.older_cycle } else { self.oldest_cycle };
-            self.first_cycle = if high < low { low } else { high };
+            // A step of the grid's frequency makes the crossings late at once, and the cycles change for three half-cycles at
+            // most, the first of them by as little as a part of the step. If the question began with them, the cycles after the
+            // step would stay longer than those before it, as an island's do, and it would stop. So the question waits for a
+            // second half-cycle in a row with the crossings late or early, and then for a cycle within four times `grows` of
+            // the one before it. Its cycles before the question are then those after the step. An island's slow drift waits
+            // one half-cycle.
+            self.due = self.due.saturating_add(1);
+            let over = (set.grows & 1048575).saturating_mul(4);
+            if 2 <= self.due && cycle.saturating_sub(self.last_cycle).unsigned_abs() <= over {
+                self.asking = set.ask_for.saturating_add(set.ask_rest);
+                self.due = 0;
+                self.grown = 0;
+                self.stayed = 0;
+                // A jump of the angle that sets off the question makes three cycles shorter at most, so one of these four is whole.
+                let high = if self.last_cycle < cycle { cycle } else { self.last_cycle };
+                let low = if self.oldest_cycle < self.older_cycle { self.older_cycle } else { self.oldest_cycle };
+                self.first_cycle = if high < low { low } else { high };
+            }
+        } else {
+            self.due = 0;
         }
         self.oldest_cycle = self.older_cycle;
         self.older_cycle = self.last_cycle;
