@@ -7,6 +7,11 @@
 //! The decision has three answers. Feed, trip, or pause: no power, the relays closed, and the inverter in step with the mains,
 //! for a bounded time. A trip opens the relays, and the inverter waits five minutes before it starts again. A pause ends with
 //! the first good reading.
+//!
+//! A pause is for a grid that is there and weak. A grid that is there crosses zero, or reads near nothing. So a reading that
+//! ends with no crossing of zero, while the voltage stands over what a person may touch at the blades, isn't the grid's: it is
+//! far out, and `far + 1` of them trip it. This is how a pulled plug ends a pause: the filter's charge stays on the blades, and
+//! it doesn't cross zero.
 
 /// What a reading says. Each class has its own count of readings in a row, which the profile gives.
 #[derive(Clone, Copy)]
@@ -19,9 +24,10 @@ pub enum Class {
     High,
     /// Out of the frequency's own window, and inside the outer one, so that `aside` readings may pass.
     Aside,
-    /// Out of it, by so much that `far` readings may pass.
+    /// Out of it, by so much that `far` readings may pass. And with no crossing of zero in time while the voltage stands at
+    /// `touch` or over: then it isn't the grid.
     Far,
-    /// Under `least`, where the profile pauses for `sag` readings at most.
+    /// Under `least`, where the profile pauses for `sag` readings at most. With no crossing in time, only under `touch` too.
     Sag,
     /// From `high` on, where the profile pauses for `above` readings at most.
     Swell,
@@ -54,6 +60,8 @@ pub struct Limits {
     pub swells: bool,
     /// How many good readings in a row let it start again.
     pub wait: u32,
+    /// The square of the most that may stand on the blades of a plug, in the same steps squared.
+    pub touch: u32,
 }
 
 #[derive(Clone, Copy)]
@@ -67,10 +75,16 @@ pub struct Guard {
     pub good: u32,
 }
 
-/// Puts one reading in its class. Under `least`, where a profile pauses, the crossings may not come, so nothing else counts.
-pub fn judge(limits: &Limits, cycle: u32, square: u32) -> Class
-    ensures { result ≡ specs.class_of limits.now cycle square }
+/// Puts one reading in its class. `crossed` says whether the mains crossed zero to end it, and not the time.
+///
+/// Under `least`, where a profile pauses, the crossings may not come, so the time doesn't count there. But a voltage with no
+/// crossing that a person may not touch is far out wherever it stands.
+pub fn judge(limits: &Limits, cycle: u32, square: u32, crossed: bool) -> Class
+    ensures { result ≡ specs.class_of limits.now cycle square crossed }
 {
+    if !crossed && limits.touch <= square {
+        return Class::Far;
+    }
     if square < limits.least {
         return if limits.sags { Class::Sag } else { Class::Far };
     }

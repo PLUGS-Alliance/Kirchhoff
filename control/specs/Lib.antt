@@ -10,13 +10,15 @@ from std.Bool use Bool, cond, false, true
 from std.List use List, [], ◌∷◌, ◌++◌
 from std.Path use ◌≡◌
 
--- The class of a reading. `cycle` is a time in nanoseconds, and `square` a mean square.
-abbrev pub class_of : guard-Limits → (cycle square : ℕ) → guard-Class
-class_of l cycle square =
-    cond (ltb square l.least) (cond l.sags Sag Far)
+-- The class of a reading. `cycle` is a time in nanoseconds, `square` a mean square, and `crossed` whether the mains crossed
+-- zero to end it. With no crossing, a voltage at the touch limit or over it is far out: it isn't the grid.
+abbrev pub class_of : guard-Limits → (cycle square : ℕ) → (crossed : Bool) → guard-Class
+class_of l cycle square crossed =
+    cond (cond crossed false (leb l.touch square)) Far
+      (cond (ltb square l.least) (cond l.sags Sag Far)
       (cond (ltb cycle l.shortest) Far (cond (ltb l.longest cycle) Far (cond (leb l.most square) Far
       (cond (ltb square l.low) Low (cond (leb l.high square) (cond l.swells Swell High)
-      (cond (ltb cycle l.quick) Aside (cond (ltb l.slow cycle) Aside Good)))))))
+      (cond (ltb cycle l.quick) Aside (cond (ltb l.slow cycle) Aside Good))))))))
 
 -- How many readings of a class in a row the profile allows.
 abbrev pub allowed : guard-Limits → guard-Class → ℕ
@@ -116,6 +118,19 @@ RidesThrough = (l : guard-Limits) (g : guard-Guard) (c : guard-Class) (n : ℕ)
 -- After a reading, the guard pauses just when its class asks for a pause.
 abbrev pub PausesWhen : Type 0
 PausesWhen = (l : guard-Limits) (g : guard-Guard) (c : guard-Class) → (next l g c).paused ≡ pauses c
+
+-- Readings that end with no crossing of zero: the `k`th has the time `cycle k` and the mean square `square k`.
+abbrev pub missed : guard-Limits → (cycle square : ℕ → ℕ) → ℕ → List guard-Class
+missed l cycle square zero = []
+missed l cycle square (suc n) = class_of l (cycle n) (square n) false ∷ missed l cycle square n
+
+-- A pause never outlasts `far + 1` readings with no crossing while the voltage stands at the touch limit or over: they trip
+-- the guard, whatever came before, and it doesn't pause.
+abbrev pub PauseEnds : Type 0
+PauseEnds = (l : guard-Limits) (g : guard-Guard) (before : List guard-Class) (cycle square : ℕ → ℕ)
+    → ((k : ℕ) → k ≤ l.far → l.touch ≤ square k)
+    → ((after l g (before ++ missed l cycle square (suc l.far))).tripped ≡ true)
+      × ((after l g (before ++ missed l cycle square (suc l.far))).paused ≡ false)
 
 -- Readings none of which is good.
 abbrev pub NoneGood : List guard-Class → Type 0

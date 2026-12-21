@@ -2,8 +2,8 @@
 
 from Prim.Native.Nat use suc, zero, ℕ, ◌+◌, ◌-◌, ◌<◌, ◌≤◌
 from Rattle.control.specs use
-    EachTrips, ForgivesShort, GoodRestarts, NeverCriesWolf, NeverMisses, NeverMissesBand, NoneGood, OnlyGoodRestarts, PausesWhen,
-    RidesThrough, RunTrips, StaysOff, Within, after, allowed, band, next, pauses, times
+    EachTrips, ForgivesShort, GoodRestarts, NeverCriesWolf, NeverMisses, NeverMissesBand, NoneGood, OnlyGoodRestarts, PauseEnds,
+    PausesWhen, RidesThrough, RunTrips, StaysOff, Within, after, allowed, band, class_of, missed, next, pauses, times
 from Rattle.control.types use Aside, Far, Good, High, Low, Sag, Swell, guard-Class, guard-Guard, guard-Limits
 from native.Bool use leb
 from native.List use length
@@ -99,6 +99,34 @@ pauses_when l g Aside = refl
 pauses_when l g Far = refl
 pauses_when l g Sag = refl
 pauses_when l g Swell = refl
+
+-- With no crossing, and the voltage at the touch limit or over, a reading is far out.
+missed_far : (l : guard-Limits) (cycle square : ℕ) → l.touch ≤ square → class_of l cycle square false ≡ Far
+missed_far l cycle square over = grind_qf
+
+missed_all : (l : guard-Limits) (cycle square : ℕ → ℕ) (n : ℕ) → ((k : ℕ) → suc k ≤ n → l.touch ≤ square k)
+    → missed l cycle square n ≡ times n Far
+missed_all l cycle square zero over = refl
+missed_all l cycle square (suc n) over =
+    let first : class_of l (cycle n) (square n) false ≡ Far = missed_far l (cycle n) (square n) (over n omega) in
+    let rest : missed l cycle square n ≡ times n Far = missed_all l cycle square n (λ k less. over k omega) in
+    ap (λ x. x ∷ missed l cycle square n) first ∙ ap (λ xs. Far ∷ xs) rest
+
+-- After far readings it doesn't pause.
+far_ends_pause : (l : guard-Limits) (g : guard-Guard) (n : ℕ) → (after l g (times (suc n) Far)).paused ≡ false
+far_ends_pause l g zero = refl
+far_ends_pause l g (suc n) = far_ends_pause l (next l g Far) n
+
+pub pause_ends : PauseEnds
+pause_ends l g before cycle square over =
+    let far : missed l cycle square (suc l.far) ≡ times (suc l.far) Far = missed_all l cycle square (suc l.far) (λ k less. over k omega) in
+    let whole : before ++ missed l cycle square (suc l.far) ≡ before ++ times (suc l.far) Far = ap (λ xs. before ++ xs) far in
+    let trips : (after l g (before ++ missed l cycle square (suc l.far))).tripped ≡ true =
+        ap (λ xs. (after l g xs).tripped) whole ∙ never_misses l g before in
+    let ends : (after l g (before ++ missed l cycle square (suc l.far))).paused ≡ false =
+        ap (λ xs. (after l g xs).paused) whole ∙ ap (λ z. z.paused) (after_both l g before (times (suc l.far) Far))
+          ∙ far_ends_pause l (after l g before) l.far in
+    (trips, ends)
 
 -- One reading that isn't good. Once the count has come to what its class allows, it trips the guard.
 step_trips : (l : guard-Limits) (g : guard-Guard) (c : guard-Class) → (c ≡ Good → ⊥) → allowed l c ≤ g.near

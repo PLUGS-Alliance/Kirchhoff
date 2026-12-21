@@ -634,6 +634,14 @@ pub fn limits(device: &Device, plan: &Plan) -> Result<Limits, String> {
     let longest = cycle("control.low_frequency")?;
     let near = small("control.near")?;
     let swells = device.has("control.swell");
+    // What may stand on the blades of a plug, from the rules. With no crossing of zero, a reading at it or over it isn't the grid.
+    // Without a touch limit no voltage may stay there, so each half-cycle with no crossing is far out.
+    let touch = if device.has("rules.touch_voltage") {
+        let steps = device.si("rules.touch_voltage", Quantity::Voltage)? / plan.line_step;
+        (steps * steps) as u32
+    } else {
+        0
+    };
     Ok(Limits {
         shortest,
         longest,
@@ -651,5 +659,6 @@ pub fn limits(device: &Device, plan: &Plan) -> Result<Limits, String> {
         sags: device.has("control.sag"),
         swells,
         wait: count("control.wait")?,
+        touch,
     })
 }
