@@ -7,7 +7,7 @@ it can take a circuit that somebody else designed, and on the reference the two 
 What it adds is what the first one leaves out: the relays, the varistor, the dividers that the chip reads the mains with,
 the earth, and the stray capacitances that carry noise to it.
 """
-import json, math, re
+import json, math, pathlib, re
 
 UNITS = {'p': 1e-12, 'n': 1e-9, 'u': 1e-6, 'm': 1e-3, '': 1.0, 'k': 1e3, 'M': 1e6, 'G': 1e9}
 BASES = ('ohm', 'mm2', 'mm3', 'degC', 'K/W', 'Hz', 'VAC', 'VDC', 'ppm', 'V', 'A', 'F', 'H', 'W', 'C', 's', 'T', 'g', 'J', '%')
@@ -45,15 +45,9 @@ def si(figure):
     raise ValueError(f'{text!r} has a unit that nobody here knows')
 
 
-# What a type of the reference does. A type of the catalogue says it itself, under `kind`.
-KINDS = {
-    'panel-terminal': 'panel', 'mains-terminal': 'mains', 'bulk': 'cap', 'mlcc-100V': 'cap', 'mlcc-250V': 'cap', 'film-x2': 'cap',
-    'film-x2-small': 'cap', 'cap-y': 'cap', 'mlcc-50V': 'cap', 'mlcc-25V': 'cap', 'flyback': 'transformer', 'flyback-sense': 'transformer',
-    'fet-200': 'fet-low', 'fet-600': 'fet-high', 'diode-sic': 'diode', 'diode-fast': 'diode', 'resistor-3W': 'res', 'shunt': 'res',
-    'chip-1206': 'res', 'chip-0603': 'res', 'chip-0805': 'res', 'coil': 'coil', 'choke': 'choke', 'fuse': 'fuse', 'varistor': 'varistor',
-    'relay': 'relay', 'tvs': 'tvs', 'fet-small': 'fet-small', 'thermistor': 'thermistor', 'controller': 'controller',
-}
-CATALOGUE_KINDS = {'bulk': 'cap', 'film-x2': 'cap', 'cap-y': 'cap', 'diode-out': 'diode', 'diode-clamp': 'diode'}
+# What a type of the reference does, and what a catalogue's kind means: bench/kinds.json.
+_KINDS = json.loads((pathlib.Path(__file__).resolve().parent / 'kinds.json').read_text())
+KINDS, CATALOGUE_KINDS = _KINDS['types'], _KINDS['catalogue']
 
 
 class Circuit:
