@@ -82,7 +82,24 @@ What stays in another language, and why:
 | 5 | The stages' judges and the stamp in Rattle; the world generators write hashed pools | 4 to 6 sessions |
 | 6 | `grade` and the MCP tools on `server/`, starting ngspice through the `run` crate | 1 to 2 sessions |
 
-That is about 11 to 17 sessions. Steps 1 to 3 give the Porting ngspice and the other simulators belongs to the session "Whole-stack Rattle integration". This plan only starts them through `run` and checks their answers. [PROOF.md](PROOF.md) says where proof stops in each layer and what closing each gap takes.. It would be the largest single piece, and ngspice's models are tested by many people. My recommendation is to keep it outside.
+That is about 11 to 17 sessions. Steps 1 to 3 give the grader's core in Rattle: every limit from the pinned specification, the gates and the score proved, and a builder that adds only the given board. Porting ngspice and the other simulators belongs to the session "Whole-stack Rattle integration". This plan only starts them through `run` and checks their answers. [PROOF.md](PROOF.md) says where proof stops in each layer and what closing each gap takes.
+
+## Where the port stands, night of 20 to 21 December
+
+Each port is merged into `whole-bench` only once it gives the Python's results on every case on file, rechecked by the integrating session. The Python stays, and callers keep using it, until each port has been shown equal; then the callers switch and the Python goes.
+
+| Piece | Crate | State | Equal to the Python | Proved |
+| --- | --- | --- | --- | --- |
+| the builder, `bench/family.py` | `family/` | merged (53d8b10) | 106 of 106 cases | a device holds only the hand-in and the listed board parts; no path joins the panel's nets to the mains' |
+| the specification, `bench/spec.py` | `spec/`, `sha256/`, `run/` | merged (41d7cdf) | 56 of 58 cases; the other 2 differ only in how an error prints | which figure a limit is (profile, then class, then Bench, else refused); SHA-256's word functions, a schedule word and a round, against FIPS 180-4 |
+| the gates and the score, `complete.py`, `small.py`, the formula | `gates/` | merged (0818bd7) | 150 devices, 135 of them with planted faults | over the reals: a failed gate scores 0; the score is the formula; the reference scores 1; the score never falls as a figure improves |
+| one generator; stages 6 to 10 | `draw/`, `place/` | merged (5dadda3) | byte for byte, every file, at seeds 7, 11 and 13 | xoshiro256** and SplitMix64's integer steps; FNV-1a |
+| `grade.py`, `mcp.py`, the stamp | `engine/` | in progress | | |
+| `runs/log.py`, `review/check.py`, `keep.py`, `ask.py` | new crates | in progress | | |
+| stages 1 to 5 | `place/` or beside it | in progress | | |
+| `deck.py`, `judge.py`, `rooms.py`, `solve.py` | the twin's circuit station | waits for the two twin branches | | |
+
+What a port found in the Python is in `review/findings.json`, with a fate for each: a hand-in could replace a board part (`J1_B`), three wiring rules the brief never stated, a stage 3 verdict that rests on one draw.
 
 ## Tonight's separation fixes
 
