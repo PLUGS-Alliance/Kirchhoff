@@ -33,6 +33,7 @@ Everything below is the twin's own calculation. Nothing has been measured on a r
 | `firmware/` | The program for the inverter's chip: the proved control code, with drivers, a small kernel and a watchdog round it. Don't run it on mains | Tested on `chip/` |
 | `chip/` | A model of that chip, an STM32G431, which runs the program's bytes | Tested |
 | `renode/` | The same program on Renode, a chip emulator that we didn't write | A check that the program starts |
+| `cortex/`, `chips/` | A Cortex-M4 with its interrupt controller and watchdogs, built from a chip's file. The device doesn't run on it yet | Tested against Renode by `cortexcheck/` on three chips |
 | `server/` | The MCP server | Tested |
 | `drawing/` | The tools, the translation to what the proved crates check, the KiCad and SVG output | Tested |
 | `device/`, `json/` | The reader of a device file | Tested |

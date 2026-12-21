@@ -264,10 +264,10 @@ fn draw(
         // The flags in these may be written without privilege. Renode refuses. The tests of `cortex` hold that case.
         test.control = 0;
     }
-    if op.kind == Kind::Msr && matches!(op.imm, 17 | 18) && op.n < 13 {
+    if op.kind == Kind::Msr && matches!(op.imm, 17 | 18) {
         test.registers[op.n as usize] &= places.priorities;
     }
-    if op.kind == Kind::Msr && op.imm == 20 && op.n < 13 {
+    if op.kind == Kind::Msr && op.imm == 20 {
         test.registers[op.n as usize] &= 3;
     }
     if op.kind == Kind::It {
@@ -298,6 +298,9 @@ fn block(random: &mut Random, departures: &[Departure], test: &mut Test, mask: u
             let (h, l) = bits(random);
             let op = decode(h, l);
             if quiet(&op) && !left_out(&op) && !known(departures, h, l) {
+                if op.kind == Kind::Mrs && matches!(op.imm, 8 | 9) {
+                    test.control = 0;
+                }
                 test.halfwords.push(h);
                 if op.size == 4 {
                     test.halfwords.push(l);

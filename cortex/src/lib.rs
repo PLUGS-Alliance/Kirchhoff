@@ -10,6 +10,8 @@ pub mod cpu;
 pub mod decode;
 pub mod facts;
 pub mod nvic;
+#[cfg(test)]
+mod tests;
 pub mod watchdog;
 
 use cpu::Trap;

@@ -727,7 +727,7 @@ impl Chip {
         }
     }
 
-    fn flags(&self) -> u32 {
+    pub(crate) fn flags(&self) -> u32 {
         (self.n as u32) << 31 | (self.z as u32) << 30 | (self.c as u32) << 29 | (self.v as u32) << 28
             | (self.q as u32) << 27 | (self.lanes as u32) << 16
     }
@@ -791,6 +791,10 @@ impl Chip {
                 self.nvic.refresh();
             }
             _ => {
+                if value & 4 != 0 && self.nvic.floating_point() {
+                    self.stop(format!("the program at {:#010x} turns on the floating point, which isn't modelled", self.at));
+                    return;
+                }
                 self.unprivileged = value & 1 == 1;
                 if self.running == 0 {
                     self.choose_stack(value & 2 != 0);
@@ -862,7 +866,7 @@ impl Chip {
     }
 
     /// Stores what a handler may change, and starts the handler.
-    fn enter(&mut self, number: u32, back: u32) {
+    pub(crate) fn enter(&mut self, number: u32, back: u32) {
         let status = self.status();
         let odd = self.r[SP] >> 2 & 1 == 1 && self.nvic.configuration & nvic::ALIGN_STACK != 0;
         let mut frame = self.r[SP].wrapping_sub(32);
