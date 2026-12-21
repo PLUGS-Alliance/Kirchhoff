@@ -111,6 +111,10 @@ pub fn check(station: &str, allowed: &str, sources: &[String]) -> Result<bool, S
     }
     let mut data: Vec<f64> = Vec::new();
     for f in files.iter() {
+        // A file that isn't JSON, such as an EPW weather file, holds measurements, not figures a coder would copy.
+        if !f.ends_with(".json") {
+            continue;
+        }
         // The station is named by its own path; the rest are from the root.
         let j = if f == station { load("", f)? } else { load(&root, f)? };
         numbers_in_json(&j, &mut data);

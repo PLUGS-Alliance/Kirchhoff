@@ -27,6 +27,7 @@ figure written `[value with its unit, mark, source]`:
 | `places/houses/gridlabd-default-furnished.json`, `gridlabd-default-resistance.json` | The default house with the check's appliances, and with resistance heat |
 | `catalogue/parts/fridge-150W.json` and two more | The appliances, as part types |
 | `conditions/weather/made-up-cold-day.json` | The made-up cold day, as a weather series |
+| `conditions/weather/calgary-cwec-2023.json` | Calgary's typical year, CWEC 2023: the EPW file it names, by path and sha256, and where it came from |
 | `stations/home-gridlabd.json` | The station: its cases, its limits and why each is what it is, its finding ids, its planted faults, and its solver settings |
 | `homecheck/literals.json` | The numbers the code may share with the data, each with the reason it is method |
 
@@ -43,8 +44,9 @@ before any case.
 
 ## What came out
 
-All five cases pass against GridLAB-D, run on 20 December 2026 with the proved build of `homecheck`, after the move
-to the data files. The port and GridLAB-D agree to rounding.
+All eight cases pass against GridLAB-D, run on 20 December 2026 with the proved build of `homecheck`, after the move
+to the data files. The port and GridLAB-D agree to rounding. The first five run a made-up day; the last three run
+Calgary's typical year.
 
 | Case | Four figures apart | Air and mass apart, at worst over 1,440 minutes | Heating switches, here and in GridLAB-D | Furthest switch | Heat in the day |
 |---|---|---|---|---|---|
@@ -53,6 +55,24 @@ to the data files. The port and GridLAB-D agree to rounding.
 | New two-storey, gas furnace | 4.1e-16 | 1.9e-12 K | 198 and 198 | 0 s | 324.31 MJ in both |
 | GridLAB-D's default house, floating | 3.5e-16 | 1.0e-12 K | 0 and 0 | | |
 | GridLAB-D's default house, resistance heat | 3.5e-16 | 2.0e-12 K | 264 and 264 | 0 s | 697.85 MJ in both |
+
+On Calgary's real weather, from the CWEC 2023 typical year (Environment and Climate Change Canada), read hour by hour
+from its EPW file:
+
+| Case | Four figures apart | Air and mass apart, at worst | Records | Heating switches, here and in GridLAB-D | Furthest switch | Heat |
+|---|---|---|---|---|---|---|
+| 1960s bungalow, floating, 15 to 21 January | 4.9e-16 | 6.2e-13 K | 10,080 | 0 and 0 | | |
+| 1960s bungalow, gas furnace, 15 to 21 January | 4.9e-16 | 7.2e-12 K | 10,080 | 3,306 and 3,306 | 0 s | 3,535.53 MJ in both |
+| New two-storey, gas furnace, the whole year | 4.1e-16 | 8.3e-12 K | 525,600 | 36,220 and 36,220 | 0 s | 57,663.01 MJ in both |
+
+The year case ran in about 10 minutes. GridLAB-D's 100 MB record of it isn't committed; `home/run.py` writes it
+again.
+
+**A finding from the year.** The first run of the year failed: records went missing near 26,794,260 s, the air was
+1.1 K apart, and GridLAB-D switched 36,224 times to our 36,220. GridLAB-D keeps local time, and the deck had asked
+for `MST+7MDT`, so its clock skipped an hour in March and repeated one in November. CWEC's hours are standard time
+all year. The station now gives the clock's zone as `MST7`, with no daylight time, and the year passes. The zone is a
+fact of the test, so it is in the station file, not in the code.
 
 The default house's two cases changed when its figures moved to `places/houses/gridlabd-default.json`. Before, they
 used R-1.67 windows and RSI values rounded to six places. Now they use GridLAB-D's own defaults exactly: two panes of
@@ -66,8 +86,8 @@ for each.
 
 **Planted faults.** `homecheck planted` changes one thing in the port's copy of a case, as the station's `faults`
 list says, such as the air-to-mass conductance by 0.1 %, the air's capacity by 0.1 %, one device's heat by 1 %, the
-outdoors by 0.01 K, the thermostat's band by 1 % or its wait by one second. The judge caught all 34 faults that changed
-the port's answer, in the five cases.
+outdoors by 0.01 K, the thermostat's band by 1 % or its wait by one second. The judge caught all 55 faults that changed
+the port's answer, in the eight cases.
 In two of them the thermostat never waits, since its cycles are longer than 120 s, so a longer wait changed nothing
 there. Those two are counted apart, as inert.
 
@@ -94,7 +114,8 @@ library than Pop!_OS 22.04 has.
 | `src/gld.rs` | GridLAB-D's units as it counts them. Its Btu is 1/3,412 of a kilowatt-hour |
 | `gridlabd/Dockerfile` | GridLAB-D 5.3.0 from PNNL's GitHub release |
 | `../homecheck/` | The adapter: the readers of the data files, the deck, the judge, the planted faults and the literals check |
-| `MATH.md` | The mathematics of the house, and the papers behind it |
+| `MATH.md` | The mathematics of the house, what is proved, and the papers behind it |
+| `../homelaw/` | The proofs: the closed form solves the house's equations over the reals, and the heat ledger holds over any interval |
 
 Units are SI inside.
 
@@ -102,13 +123,23 @@ Units are SI inside.
 
 - Heat pumps, with GridLAB-D's curves of capacity and efficiency against the outdoor temperature, and auxiliary heat.
 - Cooling, humidity and the latent load.
-- Solar gain through the windows, which needs GridLAB-D's climate module and a weather file.
+- Solar gain through the windows. The EPW reader already reads the sun's global, direct and diffuse light. The sun's
+  angles and the light on each wall are next, from GridLAB-D's `climate/solar_angles.cpp`. GridLAB-D 5.3 reads TMY2
+  and TMY3 files, not EPW, so the check will hand it the same hours as a TMY3 file.
 - GridLAB-D's own end uses and their daily shapes: water heater, refrigerator, lights, plugs, dryer, range, EV charger.
 - The fan, the panel's breakers, and power that depends on the voltage.
 - GridLAB-D's defaults for R-values by level of thermal integrity, and its window tables.
+
+## What is proved
+
+[`MATH.md`](MATH.md) sets the mathematics out. The crate `homelaw` proves, with no axiom, that the closed form solves
+both of the house's equations over the real numbers, that both of its rates are real, apart and below zero, and that
+over any interval the heat the house stores changes by the heat put in less UA times the integral of Ta − To. The
+floating-point code is checked against GridLAB-D, not proved: `MATH.md` says what blocks that.
 
 ## Licence
 
 GridLAB-D is under Battelle's licence, which allows a port and asks that its notice be kept. The notice is in
 [`../NOTICE`](../NOTICE), and the licence in [`GRIDLABD-LICENSE`](GRIDLABD-LICENSE). The equations were read from
-`residential/house_e.cpp` and written again in Rattle. No code was copied.
+`residential/house_e.cpp` and written again in Rattle. No code was copied. Calgary's weather is CWEC 2023, under the
+Open Government Licence – Canada, with its attribution in `NOTICE`.

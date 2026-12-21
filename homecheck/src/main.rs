@@ -4,6 +4,7 @@
 //! and the planted faults. This program holds none of them.
 //!
 //! `homecheck cases STATION` lists the station's cases.
+//! `homecheck files STATION CASE` lists the files the case rests on, from the repository's root, for a stamp.
 //! `homecheck literals STATION ALLOWED SOURCE...` refuses a number in the source that is a figure of the data files,
 //! unless `ALLOWED` gives the reason it belongs to the method.
 //! `homecheck deck STATION CASE OUT` writes the case as GridLAB-D's model, `OUT/house.glm`, with its weather file.
@@ -17,6 +18,7 @@
 //! The limits were set before the first comparison was run, and they are not to be widened to make a case pass.
 
 mod case;
+mod epw;
 mod figure;
 mod glm;
 mod judge;
@@ -49,6 +51,20 @@ fn main() {
         match literals::check(&args[2], &args[3], &sources) {
             Ok(true) => std::process::exit(0),
             Ok(false) => std::process::exit(1),
+            Err(e) => {
+                println!("homecheck: {}", e);
+                std::process::exit(2);
+            }
+        }
+    }
+    if args.len() == 4 && args[1] == "files" {
+        match case::read(&args[2], &args[3]) {
+            Ok(found) => {
+                for f in found.files.iter() {
+                    println!("{}", f);
+                }
+                std::process::exit(0);
+            }
             Err(e) => {
                 println!("homecheck: {}", e);
                 std::process::exit(2);

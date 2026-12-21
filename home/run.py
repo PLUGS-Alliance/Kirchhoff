@@ -13,9 +13,12 @@ the code of the home crate or of homecheck.
 HOMECHECK names another build of homecheck, such as an unproved one made while editing.
 
 Results go to results/home/<case>/: house.glm and outdoor.csv (the deck), gridlabd.csv and modes.csv (GridLAB-D's
-answer), verdict.json (the judge's). The exit code is 0 when every case passes. With --planted, each case's planted
+answer), verdict.json (the judge's), and stamp.json, the sha256 of each file the case rests on. A file that names
+another with its sha256, as a weather file names its EPW, is refused if the hash differs. The exit code is 0 when every case passes. With --planted, each case's planted
 faults are judged too, and a fault the judge misses is a fail.
 """
+import hashlib
+import json
 import os
 import pathlib
 import subprocess
@@ -47,6 +50,9 @@ def main(args):
         out.mkdir(parents=True, exist_ok=True)
         for stale in ('gridlabd.csv', 'modes.csv', 'verdict.json'):
             (out / stale).unlink(missing_ok=True)
+        if not _stamp(case, out):
+            failed += 1
+            continue
         if subprocess.run([str(CHECK), 'deck', str(STATION), case, str(out)]).returncode != 0:
             failed += 1
             continue
@@ -63,6 +69,28 @@ def main(args):
             failed += 1
     print(f'{len(cases) - failed} of {len(cases)} cases pass')
     return 1 if failed else 0
+
+
+def _stamp(case, out):
+    listed = subprocess.run([str(CHECK), 'files', str(STATION), case], capture_output=True, text=True)
+    if listed.returncode != 0:
+        print(listed.stdout + listed.stderr)
+        return False
+    stamp = {}
+    for name in listed.stdout.split('\n'):
+        if not name:
+            continue
+        path = pathlib.Path(name) if pathlib.Path(name).is_absolute() else ROOT / name
+        stamp[str(path.relative_to(ROOT))] = hashlib.sha256(path.read_bytes()).hexdigest()
+    for name in list(stamp):
+        if name.endswith('.json'):
+            data = json.loads((ROOT / name).read_text())
+            named, want = data.get('file'), data.get('sha256')
+            if named and want and stamp.get(named) != want:
+                print(f'{case}: {named} does not have the sha256 that {name} gives')
+                return False
+    (out / 'stamp.json').write_text(json.dumps({'case': case, 'sha256': stamp}, indent=2) + '\n')
+    return True
 
 
 def _uid():

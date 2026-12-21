@@ -8,3 +8,8 @@ GridLAB-D Version 5.3
 Copyright (C) 2004-2024 Battelle Memorial Institute
 All Rights Reserved
 GridLAB-D's licence, with its conditions and disclaimers, is in home/GRIDLABD-LICENSE.
+
+Calgary's weather (conditions/weather/epw/CAN_AB_CALGARY-INTL-A_3031092_CWEC.epw) is the Canadian Weather Year for
+Energy Calculation (CWEC) 2023, from Environment and Climate Change Canada and Natural Resources Canada.
+Contains information licensed under the Open Government Licence – Canada.
+https://open.canada.ca/en/open-government-licence-canada

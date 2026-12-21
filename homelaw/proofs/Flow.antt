@@ -1,0 +1,135 @@
+-- The two-node house over the real numbers. The closed form has the derivatives that the house's two equations ask
+-- for, at every moment; and over any interval the house keeps the first law, with the closed form's own integral of
+-- the air's temperature in place of an integral taken by steps.
+
+from Prim.Native.Nat use suc, zero, ℕ
+from reals.Analysis.Deriv use DerivEverywhere, after, constant, flat, identity, minus, plus, same, scaled
+from reals.Analysis.Exp use exp, exp_deriv
+from reals.Dedekind use ℝ
+from reals.Dedekind.Real use ℝ_archimedean, ℝ_complete, ℝ_field
+from reals.Field.CompleteField use inv, neg, 𝟘, 𝟙, ◌#◌, ◌*◌, ◌+◌, ◌-◌, ◌<◌, ◌≤◌
+from reals.Field.FieldLaws use mul-inv
+from reals.Field.Size use In, abs, ≤±-abs, ≤±-mul, ◌≤±◌
+from reals.Field.Solve use
+    algebra, fold-rat, reify, with, ◌▸◌, lin, multiple, of_≡, over, to_≡, ◌&◌, alike, follows, ring, var, ◌⊗◌
+from Rattle.homelaw.crate.proofs.Etp use closed_form, ledger_of, still
+from std.List use [], ◌∷◌
+from std.Logic use inl, inr
+from std.Path use ap, refl, sym, ◌∙◌, ◌≡◌
+
+-- d/dt k e^(r t) = r k e^(r t), on every interval.
+pub decay : (k r : ℝ) → DerivEverywhere (λ t. k * exp (r * t)) λ t. r * (k * exp (r * t))
+decay k r a b =
+    let m = abs r * (abs a + abs b) in
+    same _ _ (λ t i. refl) (λ t i. go k (exp (r * t)) r)
+      (scaled k (after (exp_deriv (neg m) m) (scaled r identity)
+        λ t i. ≤±-mul _ _ _ _ (≤±-abs r) (inside a b t _ _ i (≤±-abs a) (≤±-abs b))))
+  where
+    go : (k e r : ℝ) → k * (e * (r * 𝟙)) ≡ r * (k * e)
+    go = over (algebra ℝ) 3 _ λ ρ. simp (reify, fold-rat ρ) (ring _ _ _ _ unfold alike in tt)
+    inside : (a b y s t : ℝ) → In a b y → a ≤± s → b ≤± t → y ≤± s + t
+    inside = over (algebra ℝ) 5 _ λ ρ. simp reify λ i p q.
+        let all = i.0 & i.1 & p.0 & p.1 & q.0 & q.1 in
+        (lin all unfold follows in tt, lin all unfold follows in tt)
+
+-- The air by the closed form, and its first two derivatives.
+abbrev pub air : ℝ → ℝ → ℝ → ℝ → ℝ → ℝ → ℝ
+air k1 r1 k2 r2 teq t = k1 * exp (r1 * t) + k2 * exp (r2 * t) + teq
+
+abbrev pub air' : ℝ → ℝ → ℝ → ℝ → ℝ → ℝ
+air' k1 r1 k2 r2 t = r1 * (k1 * exp (r1 * t)) + r2 * (k2 * exp (r2 * t))
+
+abbrev pub air'' : ℝ → ℝ → ℝ → ℝ → ℝ → ℝ
+air'' k1 r1 k2 r2 t = r1 * (r1 * (k1 * exp (r1 * t))) + r2 * (r2 * (k2 * exp (r2 * t)))
+
+zero_end : (x : ℝ) → x + 𝟘 ≡ x
+zero_end = over (algebra ℝ) 1 _ λ ρ. simp (reify, fold-rat ρ) (ring _ _ _ _ unfold alike in tt)
+
+pub air_slope : (k1 r1 k2 r2 teq : ℝ) → DerivEverywhere (air k1 r1 k2 r2 teq) (air' k1 r1 k2 r2)
+air_slope k1 r1 k2 r2 teq a b =
+    same _ _ (λ t i. refl) (λ t i. zero_end _)
+      (plus (plus (decay k1 r1 a b) (decay k2 r2 a b)) (constant teq))
+
+pub air_bend : (k1 r1 k2 r2 : ℝ) → DerivEverywhere (air' k1 r1 k2 r2) (air'' k1 r1 k2 r2)
+air_bend k1 r1 k2 r2 a b = plus (scaled r1 (decay k1 r1 a b)) (scaled r2 (decay k2 r2 a b))
+
+-- The mass that the air's equation gives, Tm = (Ca Ta' + (UA + Hm) Ta - UA To - Qa) / Hm, and its derivative.
+abbrev pub mass : (ca hm ua qa to k1 r1 k2 r2 teq : ℝ) → hm # 𝟘 → ℝ → ℝ
+mass ca hm ua qa to k1 r1 k2 r2 teq h t =
+    inv hm h * (ca * air' k1 r1 k2 r2 t + (ua + hm) * air k1 r1 k2 r2 teq t - ua * to - qa)
+
+abbrev pub mass' : (ca hm ua k1 r1 k2 r2 : ℝ) → hm # 𝟘 → ℝ → ℝ
+mass' ca hm ua k1 r1 k2 r2 h t = inv hm h * (ca * air'' k1 r1 k2 r2 t + (ua + hm) * air' k1 r1 k2 r2 t)
+
+zero_ends : (x : ℝ) → x + 𝟘 + 𝟘 ≡ x
+zero_ends = over (algebra ℝ) 1 _ λ ρ. simp (reify, fold-rat ρ) (ring _ _ _ _ unfold alike in tt)
+
+pub mass_slope : (ca hm ua qa to k1 r1 k2 r2 teq : ℝ) (h : hm # 𝟘)
+    → DerivEverywhere (mass ca hm ua qa to k1 r1 k2 r2 teq h) (mass' ca hm ua k1 r1 k2 r2 h)
+mass_slope ca hm ua qa to k1 r1 k2 r2 teq h a b =
+    same _ _ (λ t i. refl) (λ t i. ap (λ w. inv hm h * w) (zero_ends _))
+      (scaled (inv hm h)
+        (plus
+          (plus
+            (plus (scaled ca (air_bend k1 r1 k2 r2 a b)) (scaled (ua + hm) (air_slope k1 r1 k2 r2 teq a b)))
+            (constant (neg (ua * to))))
+          (constant (neg qa))))
+
+undo : (x i y : ℝ) → x * i ≡ 𝟙 → x * (i * y) ≡ y
+undo = over (algebra ℝ) 3 _ λ ρ.
+    simp (reify, fold-rat ρ) λ e. to_≡ (lin (multiple (var 2) (of_≡ e)) unfold follows in tt)
+
+-- The house, solved. At the two roots of the house's polynomial, with the equilibrium Teq, the closed form for the air
+-- and the mass it gives meet both equations of the house at every moment t, and the house keeps the first law.
+pub house : (ca cm hm ua qa qm to k1 r1 k2 r2 teq : ℝ) (h : 𝟘 < hm)
+    → (ca * cm) * (r1 * r1) + (cm * (ua + hm) + ca * hm) * r1 + ua * hm ≡ 𝟘
+    → (ca * cm) * (r2 * r2) + (cm * (ua + hm) + ca * hm) * r2 + ua * hm ≡ 𝟘
+    → ua * teq ≡ qa + qm + ua * to
+    → (t : ℝ)
+    → let ta = air k1 r1 k2 r2 teq t in
+      let ta1 = air' k1 r1 k2 r2 t in
+      let tm = mass ca hm ua qa to k1 r1 k2 r2 teq (inr h) t in
+      let tm1 = mass' ca hm ua k1 r1 k2 r2 (inr h) t in
+      (ca * ta1 ≡ hm * (tm - ta) - ua * (ta - to) + qa)
+      × (cm * tm1 ≡ hm * (ta - tm) + qm)
+      × (ca * ta1 + cm * tm1 ≡ qa + qm - ua * (ta - to))
+house ca cm hm ua qa qm to k1 r1 k2 r2 teq h p1 p2 eq t =
+    closed_form ca cm hm ua qa qm to r1 r2 (k1 * exp (r1 * t)) (k2 * exp (r2 * t)) teq _ _ h p1 p2 eq
+      (undo hm (inv hm (inr h)) _ (mul-inv hm (inr h)))
+      (undo hm (inv hm (inr h)) _ (mul-inv hm (inr h)))
+
+-- The closed form's own integral of the air, given j1 and j2 with r1 j1 = k1 and r2 j2 = k2 (the rates are not zero).
+abbrev pub area : ℝ → ℝ → ℝ → ℝ → ℝ → ℝ → ℝ
+area j1 r1 j2 r2 teq t = j1 * exp (r1 * t) + j2 * exp (r2 * t) + teq * t
+
+pub area_slope : (j1 r1 j2 r2 teq : ℝ)
+    → DerivEverywhere (area j1 r1 j2 r2 teq) λ t. r1 * (j1 * exp (r1 * t)) + r2 * (j2 * exp (r2 * t)) + teq * 𝟙
+area_slope j1 r1 j2 r2 teq a b = plus (plus (decay j1 r1 a b) (decay j2 r2 a b)) (scaled teq identity)
+
+-- The first law over any interval, from x to y: the heat that the air and the mass store at y, less what they stored
+-- at x, is the heat put in, (Qa + Qm)(y - x), less the heat lost through the envelope, UA times the integral of
+-- Ta - To from x to y. The integral is the closed form's, with no step of time.
+pub ledger : (ca cm hm ua qa qm to k1 r1 k2 r2 teq j1 j2 : ℝ) (h : 𝟘 < hm)
+    → (ca * cm) * (r1 * r1) + (cm * (ua + hm) + ca * hm) * r1 + ua * hm ≡ 𝟘
+    → (ca * cm) * (r2 * r2) + (cm * (ua + hm) + ca * hm) * r2 + ua * hm ≡ 𝟘
+    → ua * teq ≡ qa + qm + ua * to
+    → r1 * j1 ≡ k1
+    → r2 * j2 ≡ k2
+    → (x y : ℝ)
+    → let ta = air k1 r1 k2 r2 teq in
+      let tm = mass ca hm ua qa to k1 r1 k2 r2 teq (inr h) in
+      let s = area j1 r1 j2 r2 teq in
+      ca * ta y + cm * tm y - (ca * ta x + cm * tm x) ≡ (qa + qm + ua * to) * (y - x) - ua * (s y - s x)
+ledger ca cm hm ua qa qm to k1 r1 k2 r2 teq j1 j2 h p1 p2 eq q1 q2 x y =
+    let q = qa + qm + ua * to in
+    let kept = flat
+        (λ a b. plus
+          (plus
+            (plus (scaled ca (air_slope k1 r1 k2 r2 teq a b))
+              (scaled cm (mass_slope ca hm ua qa to k1 r1 k2 r2 teq (inr h) a b)))
+            (scaled ua (area_slope j1 r1 j2 r2 teq a b)))
+          (minus (scaled q identity)))
+        (λ t. still ca cm ua qa qm to r1 r2 j1 j2 k1 k2 (exp (r1 * t)) (exp (r2 * t)) teq _ _ q1 q2
+          (house ca cm hm ua qa qm to k1 r1 k2 r2 teq h p1 p2 eq t).2)
+        x y in
+    ledger_of ca cm ua q _ _ _ _ _ _ x y kept

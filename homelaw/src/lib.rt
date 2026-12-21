@@ -1,0 +1,23 @@
+//! What is proved of the home rung.
+//!
+//! `proofs/Etp.antt` proves, over any ordered field, so over the reals, that the closed form which the home crate
+//! computes solves GridLAB-D's two-node house, and that along it the house's stored heat changes by exactly the heat
+//! put in less the heat lost through the envelope: the first law. `home/MATH.md` sets the mathematics out and says
+//! what is not yet proved.
+//!
+//! [`within`] is the verdict of one of the home station's measures, proved to mean what `specs.all_within` says.
+
+#![targets("x86_64-linux")]
+#![total]
+
+/// Whether no difference is more than the limit, in whole units such as nanokelvins or seconds.
+pub fn within(diffs: &[u64], limit: u64) -> bool
+    ensures { result ≡ specs.all_within diffs.now limit }
+{
+    for &d in diffs {
+        if d > limit {
+            return false;
+        }
+    }
+    true
+}

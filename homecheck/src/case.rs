@@ -57,6 +57,8 @@ pub struct Found {
     pub files: Vec<String>,
     /// How far above the heating's setpoint GridLAB-D's cooling setpoint is put, K, so that it never cools.
     pub cooling_above_heating: f64,
+    /// GridLAB-D's clock's time zone. It must keep no daylight time, or its records' times would jump an hour.
+    pub clock_zone: String,
 }
 
 fn need<T>(v: Option<T>, what: &str) -> Result<T, String> {
@@ -111,12 +113,67 @@ pub fn cases(station: &str) -> Result<Vec<String>, String> {
     Ok(ids)
 }
 
-/// A weather file of `conditions/weather/`: hourly outdoor temperatures from midnight of its first day.
-fn weather(root: &str, path: &str) -> Result<(Vec<(i64, f64)>, (i64, i64, i64)), String> {
+/// A day written `YYYY-MM-DD`.
+fn ymd(text: &str, what: &str) -> Result<(i64, i64, i64), String> {
+    let bits: Vec<&str> = text.split('-').collect();
+    if text.len() != 10 || bits.len() != 3 {
+        return Err(format!("{} is not YYYY-MM-DD", what));
+    }
+    let mut out = [0i64; 3];
+    let mut k = 0;
+    while k < 3 {
+        out[k] = match bits[k].parse::<i64>() {
+            Ok(v) => v,
+            Err(_) => return Err(format!("{} is not YYYY-MM-DD", what)),
+        };
+        k += 1;
+    }
+    Ok((out[0], out[1], out[2]))
+}
+
+/// A typical year from an EPW file, laid on the calendar from the day `from`, `YYYY-MM-DD`, for `length` seconds.
+/// Each hour's temperature holds from the start of that hour, so that EPW's hour 1, which ends at 01:00, holds from
+/// 00:00. Past the year's end it goes round to 1 January again.
+fn typical_year(root: &str, path: &str, w: &Json, from: &str, length: i64) -> Result<(Vec<(i64, f64)>, (i64, i64, i64)), String> {
+    let file = need(text(w, "file")?, "the weather's file")?;
+    let mark = need(text(w, "mark")?, "the weather's mark")?;
+    if mark != "K" && mark != "E" && mark != "?" {
+        return Err(format!("{} has the mark {}", path, mark));
+    }
+    need(text(w, "source")?, "the weather's source")?;
+    let (_, hours) = crate::epw::read(&format!("{}{}", root, file))?;
+    let (y, m, d) = ymd(from, "the case's from")?;
+    // The hour of the typical year at which the run starts.
+    let first = (days(y, m, d) - days(y, 1, 1)) * 24;
+    if first < 0 || first >= hours.len() as i64 {
+        return Err(format!("{} is not a day of a year of {} hours", from, hours.len()));
+    }
+    if m == 2 && d == 29 {
+        return Err(String::from("a typical year has no 29 February"));
+    }
+    let mut out = Vec::new();
+    let mut k = 0i64;
+    while k * 3600 <= length {
+        let at = ((first + k) % hours.len() as i64) as usize;
+        out.push((k * 3600, hours[at].dry_bulb));
+        k += 1;
+    }
+    Ok((out, (y, m, d)))
+}
+
+/// A weather file of `conditions/weather/`: hourly outdoor temperatures from midnight of its first day, or an EPW
+/// typical year, which the case lays on the calendar with its `from`.
+fn weather(root: &str, path: &str, from: Option<String>, length: i64) -> Result<(Vec<(i64, f64)>, (i64, i64, i64)), String> {
     let w = load(root, path)?;
     match text(&w, "kind")? {
         Some(k) if k == "weather" => {}
         _ => return Err(format!("{} is not of kind weather", path)),
+    }
+    if text(&w, "format")?.as_deref() == Some("epw") {
+        return match from {
+            Some(f) => typical_year(root, path, &w, &f, length),
+            None => Err(format!("{} is a typical year, and the case doesn't say from which day", path)),
+        };
     }
     let every = seconds(need(quantity(&w, "every", "s")?, "the weather's every")?, "the weather's every")?;
     let first = need(text(&w, "first_hour")?, "the weather's first_hour")?;
@@ -257,10 +314,10 @@ pub fn read(station: &str, id: &str) -> Result<Found, String> {
         None => false,
         Some(_) => return Err(String::from("free_floating is not true or false")),
     };
-    let (outdoor, date) = weather(&root, &weather_path)?;
     let settings = part(&s, "settings")?;
     let every = seconds(need(quantity(settings, "record_every", "s")?, "settings.record_every")?, "settings.record_every")?;
     let length = seconds(need(quantity(c, "length", "s")?, "the case's length")?, "the case's length")?;
+    let (outdoor, date) = weather(&root, &weather_path, text(c, "from")?, length)?;
     let mut thermostat = h.thermostat;
     thermostat.full = !floating;
     let case = Case {
@@ -279,7 +336,11 @@ pub fn read(station: &str, id: &str) -> Result<Found, String> {
     for f in h.files.iter() {
         files.push(f.clone());
     }
+    let w = load(&root, &weather_path)?;
     files.push(weather_path);
+    if let Some(f) = text(&w, "file")? {
+        files.push(f);
+    }
     if !files.contains(&reference) {
         files.push(reference);
     }
@@ -293,6 +354,7 @@ pub fn read(station: &str, id: &str) -> Result<Found, String> {
         faults: faults(&s)?,
         files,
         cooling_above_heating: need(quantity(settings, "cooling_above_heating", "K")?, "settings.cooling_above_heating")?,
+        clock_zone: need(text(settings, "clock_zone")?, "settings.clock_zone")?,
     })
 }
 

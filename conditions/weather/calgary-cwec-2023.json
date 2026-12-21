@@ -1,0 +1,19 @@
+{
+  "about": "Calgary International Airport's typical year, from Canada's Weather for Energy Calculations (CWEC 2023), as an EPW file: 8,760 hours, each month taken from the year whose month was most typical of up to 30 years, January from 2003. The file is as NRCan publishes it, unchanged.",
+  "sources": {
+    "cwec": "Natural Resources Canada and Environment and Climate Change Canada, CWEC 2023, ftp.maps.canada.ca/pub/nrcan_rncan/Solar-energy_Energie-solaire/CWEC_2023/AB/3031092/CAN_AB_CALGARY-INTL-A_3031092_CWEC.epw, dated 2023-04-05, downloaded 20 December 2026, under the Open Government Licence - Canada (open.canada.ca/data/en/dataset/55438acb-aa67-407a-9fdb-1cb21eb24e28)"
+  },
+  "kind": "weather",
+  "format": "epw",
+  "file": "conditions/weather/epw/CAN_AB_CALGARY-INTL-A_3031092_CWEC.epw",
+  "sha256": "b1c1a7d73233f1a9277de481048bbe2a1201de77b3d1c49137612e6e0dc3d847",
+  "station": {
+    "name": "CALGARY INTL A",
+    "climate_id": "3031092",
+    "latitude": ["51.11 deg", "K", "cwec"],
+    "longitude": ["-114.02 deg", "K", "cwec"],
+    "elevation": ["1084.1 m", "K", "cwec"]
+  },
+  "mark": "K",
+  "source": "cwec"
+}

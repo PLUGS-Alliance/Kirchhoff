@@ -4,7 +4,8 @@
     "limits-first": "set before the first comparison was run, kirchhoff whole-stack, commit ff19112, homecheck/src/judge.rs; the reasons are in `why` beside each",
     "gld-release": "GridLAB-D 5.3.0, github.com/gridlab-d/gridlab-d, release v5.3.0, GridLAB-D-5.3.0-Linux.tar.gz",
     "gld-house": "GridLAB-D 5.3.0, residential/house_e.cpp, commit 1b2e463",
-    "check": "our choice for the check, 20 December 2026"
+    "check": "our choice for the check, 20 December 2026",
+    "gld-tz": "GridLAB-D 5.3.0, share/tzinfo.txt:110, MST7, Mountain with no daylight time"
   },
   "kind": "port-check",
   "solver": "home",
@@ -21,7 +22,8 @@
   "settings": {
     "record_every": ["60 s", "K", "check"],
     "cooling_above_heating": ["20 degR", "K", "check: GridLAB-D's cooling setpoint is put this far above the heating's, so its thermostat never asks for cooling"],
-    "crossing_within": ["1 us", "K", "check: the port finds the moment the air reaches the thermostat's next temperature to a microsecond; GridLAB-D asks for 1e-8 h, 36 us (gldcore/solvers/etp.cpp)"]
+    "crossing_within": ["1 us", "K", "check: the port finds the moment the air reaches the thermostat's next temperature to a microsecond; GridLAB-D asks for 1e-8 h, 36 us (gldcore/solvers/etp.cpp)"],
+    "clock_zone": "MST7"
   },
   "limits": {
     "parameters": ["1e-9", "E", "limits-first"],
@@ -37,7 +39,8 @@
     "temperature_controlled": "a house under its thermostat switches at whole seconds, and a switch one second apart moves the air by a few thousandths of a kelvin.",
     "switch": "GridLAB-D rounds each crossing up to a whole second, so a crossing within rounding of a whole second may land one second apart; two is allowed.",
     "heat": "the heat is the capacity times the seconds on, so a switch a second apart moves it by a part in a thousand or less over a day.",
-    "same_answer": "a planted fault that moves no record by more than this leaves the port's answer as it was, and is counted apart, as inert."
+    "same_answer": "a planted fault that moves no record by more than this leaves the port's answer as it was, and is counted apart, as inert.",
+    "clock_zone": "GridLAB-D writes its records' times in the clock's zone. In a zone with daylight time, an hour is skipped in spring and repeated in autumn, and the records no longer line up with the port's seconds. CWEC's hours are in local standard time, UTC-7 for Calgary, so the clock keeps Mountain standard time all year (gld-tz). Found when the first full year failed on 20 December 2026."
   },
   "findings": {
     "home.parameters": "one of UA, Ca, Cm and Hm is further from GridLAB-D's than limits.parameters",
@@ -153,6 +156,36 @@
       "start_air": ["21 degC", "K", "check"],
       "start_mass": ["21 degC", "K", "check"],
       "length": ["24 h", "K", "check"]
+    },
+    {
+      "id": "bungalow-1960-floating-calgary-week",
+      "house": "places/houses/bungalow-1960.json",
+      "weather": "conditions/weather/calgary-cwec-2023.json",
+      "from": "2027-01-15",
+      "free_floating": true,
+      "start_air": ["20 degC", "K", "check"],
+      "start_mass": ["20 degC", "K", "check"],
+      "length": ["7 d", "K", "check"]
+    },
+    {
+      "id": "bungalow-1960-furnace-calgary-week",
+      "house": "places/houses/bungalow-1960.json",
+      "weather": "conditions/weather/calgary-cwec-2023.json",
+      "from": "2027-01-15",
+      "free_floating": false,
+      "start_air": ["20 degC", "K", "check"],
+      "start_mass": ["20 degC", "K", "check"],
+      "length": ["7 d", "K", "check"]
+    },
+    {
+      "id": "new-two-storey-furnace-calgary-year",
+      "house": "places/houses/new-two-storey.json",
+      "weather": "conditions/weather/calgary-cwec-2023.json",
+      "from": "2027-01-01",
+      "free_floating": false,
+      "start_air": ["21 degC", "K", "check"],
+      "start_mass": ["21 degC", "K", "check"],
+      "length": ["365 d", "K", "check"]
     }
   ]
 }

@@ -30,7 +30,8 @@ pub fn write(found: &Found, out: &str) -> Result<(), String> {
     g.push_str(&format!("// {} -- written by homecheck from the case file. Don't edit it.\n", found.name));
     g.push_str("#set double_format=%+.17lg\n");
     g.push_str(&format!(
-        "clock {{\n  timezone MST+7MDT;\n  starttime '{}';\n  stoptime '{}';\n}}\n",
+        "clock {{\n  timezone {};\n  starttime '{}';\n  stoptime '{}';\n}}\n",
+        found.clock_zone,
         stamp(found, 0),
         stamp(found, c.seconds)
     ));

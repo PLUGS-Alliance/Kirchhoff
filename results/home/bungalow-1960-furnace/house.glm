@@ -1,7 +1,7 @@
 // bungalow-1960-furnace -- written by homecheck from the case file. Don't edit it.
 #set double_format=%+.17lg
 clock {
-  timezone MST+7MDT;
+  timezone MST7;
   starttime '2027-01-15 00:00:00';
   stoptime '2027-01-16 00:00:00';
 }
