@@ -1,7 +1,7 @@
 {
   "case": "new-two-storey-heat-pump-calgary-sun-july",
   "sha256": {
-    "stations/home-gridlabd.json": "eba777e61c16eb4d5954e6faff77bf656b3af32b008b6957adaf15b278ef3b48",
+    "stations/home-gridlabd.json": "bd4ee6f8d3909602c0b049c074c9908313d3c1c9584b1a8d4ba2637f6ec091e8",
     "places/houses/new-two-storey-heat-pump.json": "99473e97b347a6e152b30c5ac32efb63370f6ad2b2dc082fa35a379a867dcdc6",
     "places/houses/new-two-storey.json": "c8b4e6e740096c35bb7bd94382b3f3b557da50e93be03631e41ed79f6dfdd6c6",
     "places/houses/gridlabd-default.json": "40a26cb535ad6b40dba1b94af6241a5a48f1211f1547a9bd6e4e63b1cb9240c6",
