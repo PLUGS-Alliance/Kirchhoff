@@ -1,0 +1,25 @@
+-- Why the checks in src/seal.rt keep their contracts. The tactic proves most of it: that a place found is named, and
+-- that each loop keeps its invariant (proofs/Invariants.antt). What it leaves is answered here.
+
+from RattleGenerated.Prelude use ThisTarget
+mod proofs {𝓁} ⦃this_target : ThisTarget⦄ where
+
+from Prim.Native.Nat use ℕ, ◌<◌, ◌≤◌
+use Rattle.engine.crate.needs {𝓁} as needs
+from Rattle.core.specs.Lemmas.Unsafe.Elements use at_bound
+from native.List use get_elem?, length
+from std.Option use some
+from std.Path use ◌≡◌
+
+pub from Rattle.core.specs.Lemmas.Auto use with_elements as default_tactic
+
+-- When the loop over the required keys ends, each place among them is below the count that it has checked.
+pub seal-complete-returns : needs.seal-complete-returns-goal
+seal-complete-returns known = λ _ j key at.
+    known.loop-i.invariant j key (omega only (at_bound known.args.required.now j at, known.loop-i-test.is, known.len.ensures.value)) at
+
+-- When the loop over the files read ends, each place among them is below the count that it has checked.
+pub seal-names_all-returns : needs.seal-names_all-returns-goal
+seal-names_all-returns known = λ _ j path hash at_path at_hash.
+    let (_, each) = known.loop-i.invariant in
+    each j path hash (omega only (at_bound known.args.read.now j at_path, known.loop-i-test.is, known.len-3.ensures.value)) at_path at_hash
