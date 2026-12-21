@@ -22,10 +22,10 @@
   },
   "limits": "requirements/limits/micro-inverter.json@ef3bd5a77b68",
   "tests": "requirements/micro-inverter.json@1802ac126bc7",
-  "bench": "170 files of graders@d85cf46263cb",
+  "bench": "170 files of graders@baa099bea7b6",
   "pool": "26 files@d3c4df0bb354",
   "weights": "bench/weights.json@a7b1d300776e",
-  "id": "6aad9e4e2b03",
+  "id": "cdea74cedfbf",
   "profile": "bc-hydro",
   "inputs": {
    "engine/engine.json": "2f13afd6a3cbc37497afb894a988503eeb3f6077fce358d36e435b3102ba9b28",
@@ -42,7 +42,7 @@
    "draw/BUILD.bazel": "9fb2c99a7e4cc7c4549b1c0044ce47d4dee5dad04f4346b95ac6ad080c012953",
    "pyjson/BUILD.bazel": "e48f89eb620ef420d8b09969b2d991a3f1d9968785d25ab6b2d458ebb95af711",
    "clock/BUILD.bazel": "d581be2686485115a854acefcf3216be10ecd87c7146a081c2e17909f4b2764b",
-   "devices/micro-inverter.json": "623ee66a819b0972b95274aa7c43a848d00db19ac17d183fd2bebbd2ed377a91"
+   "devices/micro-inverter.json": "a9ade2f368db49b80be5c44cac960ddc40f600f8ab2e31d2ff3c729f86bbbdc9"
   },
   "proved": {
    "//spec/core:spec_core": "checked; proved: which figure a limit is (spec/core/src/select.rt)",
@@ -99,7 +99,7 @@
   "?": 15
  },
  "inputs_line": "20 inputs: 4 K, 1 E, 15 ?",
- "predictions_sha256": "ab9d806a5124a57c2b9f30574560076d2ea4e56fd9b1202c9ca334b57e0fb7bf",
+ "predictions_sha256": "42f59903c1052a4c93cc8578eb82440ada53d412dd5545ccb016708c927d83ae",
  "why_not_yet": "The physical half needs a system operator's (AESO, BC Hydro, Hydro-Qu\u00e9bec, IESO) recorded frequency and voltage through real events, and a count of units by profile. A test station can trip one unit on a grid simulator at each setting (H5, H6); only the grid shows a fleet. Rev 3.",
  "check": "design check of each profile; the check for the crowd",
  "counterpart": "a system operator's records of real events (Rev 3)",

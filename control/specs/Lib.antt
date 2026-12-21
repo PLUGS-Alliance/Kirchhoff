@@ -10,15 +10,20 @@ from std.Bool use Bool, cond, false, true
 from std.List use List, [], ◌∷◌, ◌++◌
 from std.Path use ◌≡◌
 
--- The class of a reading. `cycle` is a time in nanoseconds, `square` a mean square, and `crossed` whether the mains crossed
--- zero to end it. With no crossing, a voltage at the touch limit or over it is far out: it isn't the grid.
-abbrev pub class_of : guard-Limits → (cycle square : ℕ) → (crossed : Bool) → guard-Class
-class_of l cycle square crossed =
+-- The cycle that the frequency's own window is judged on: the mean of many, once there is one.
+abbrev pub steady : (cycle mean : ℕ) → ℕ
+steady cycle mean = cond (ltb 0 mean) mean cycle
+
+-- The class of a reading. `cycle` is a time in nanoseconds, `mean` the mean cycle over many or 0, `square` a mean square,
+-- and `crossed` whether the mains crossed zero to end it. With no crossing, a voltage at the touch limit or over it is far
+-- out: it isn't the grid.
+abbrev pub class_of : guard-Limits → (cycle mean square : ℕ) → (crossed : Bool) → guard-Class
+class_of l cycle mean square crossed =
     cond (cond crossed false (leb l.touch square)) Far
       (cond (ltb square l.least) (cond l.sags Sag Far)
       (cond (ltb cycle l.shortest) Far (cond (ltb l.longest cycle) Far (cond (leb l.most square) Far
       (cond (ltb square l.low) Low (cond (leb l.high square) (cond l.swells Swell High)
-      (cond (ltb cycle l.quick) Aside (cond (ltb l.slow cycle) Aside Good))))))))
+      (cond (ltb (steady cycle mean) l.quick) Aside (cond (ltb l.slow (steady cycle mean)) Aside Good))))))))
 
 -- How many readings of a class in a row the profile allows.
 abbrev pub allowed : guard-Limits → guard-Class → ℕ
@@ -26,7 +31,7 @@ allowed l Good = 0
 allowed l Low = l.near
 allowed l High = l.above
 allowed l Aside = l.aside
-allowed l Far = l.near
+allowed l Far = l.far
 allowed l Sag = l.sag
 allowed l Swell = l.above
 
@@ -41,15 +46,41 @@ pauses Sag = true
 pauses Swell = true
 
 abbrev pub start : guard-Guard
-start = record { tripped = true; paused = false; far = 0; near = 0; good = 0; }
+start = record { tripped = true; paused = false; low = 0; high = 0; aside = 0; far = 0; sag = 0; good = 0; }
 
--- One reading out of the window that isn't far out, which `most` readings in a row may be.
-abbrev pub band : guard-Guard → ℕ → Bool → guard-Guard
-band g most pause = record {
-  tripped = cond (leb most g.near) true g.tripped;
-  paused = pause;
-  far = 0;
-  near = cond (leb most g.near) g.near (g.near + 1);
+-- A band's count, after a reading that isn't good and of a class allowed `most` in a row. The band allows `wide`. A class
+-- allowed more than the band starts its count again; any other counts in it, up to `wide`.
+abbrev pub counted : (most wide count : ℕ) → ℕ
+counted most wide count = cond (ltb wide most) 0 (cond (leb wide count) count (count + 1))
+
+-- Whether that reading finds the band full, which trips the guard.
+abbrev pub fills : (most wide count : ℕ) → Bool
+fills most wide count = cond (ltb wide most) false (leb wide count)
+
+-- Each band's count in the guard. The band of a class is the one that allows as many as the class: swell and high share one.
+-- Good has none, and its count is 0.
+abbrev pub count_of : guard-Guard → guard-Class → ℕ
+count_of g Good = 0
+count_of g Low = g.low
+count_of g High = g.high
+count_of g Aside = g.aside
+count_of g Far = g.far
+count_of g Sag = g.sag
+count_of g Swell = g.high
+
+-- A reading that isn't good: it counts in each band that allows as many of its class or more, and trips the guard if one of
+-- those is full.
+abbrev pub out : guard-Limits → guard-Guard → guard-Class → guard-Guard
+out l g c = record {
+  tripped = cond (fills (allowed l c) l.near g.low) true (cond (fills (allowed l c) l.above g.high) true
+    (cond (fills (allowed l c) l.aside g.aside) true (cond (fills (allowed l c) l.far g.far) true
+    (cond (fills (allowed l c) l.sag g.sag) true g.tripped))));
+  paused = pauses c;
+  low = counted (allowed l c) l.near g.low;
+  high = counted (allowed l c) l.above g.high;
+  aside = counted (allowed l c) l.aside g.aside;
+  far = counted (allowed l c) l.far g.far;
+  sag = counted (allowed l c) l.sag g.sag;
   good = 0;
 }
 
@@ -57,22 +88,19 @@ abbrev pub next : guard-Limits → guard-Guard → guard-Class → guard-Guard
 next l g Good = record {
   tripped = cond g.tripped (cond (leb l.wait g.good) false true) false;
   paused = false;
+  low = 0;
+  high = 0;
+  aside = 0;
   far = 0;
-  near = 0;
+  sag = 0;
   good = cond g.tripped (cond (leb l.wait g.good) 0 (g.good + 1)) g.good;
 }
-next l g Far = record {
-  tripped = cond (leb l.far g.far) true (cond (leb l.near g.near) true g.tripped);
-  paused = false;
-  far = cond (leb l.far g.far) g.far (g.far + 1);
-  near = cond (leb l.near g.near) g.near (g.near + 1);
-  good = 0;
-}
-next l g Low = band g l.near false
-next l g High = band g l.above false
-next l g Aside = band g l.aside false
-next l g Sag = band g l.sag true
-next l g Swell = band g l.above true
+next l g Low = out l g Low
+next l g High = out l g High
+next l g Aside = out l g Aside
+next l g Far = out l g Far
+next l g Sag = out l g Sag
+next l g Swell = out l g Swell
 
 -- The guard after a list of readings, the oldest first.
 abbrev pub after : guard-Limits → guard-Guard → List guard-Class → guard-Guard
@@ -119,18 +147,19 @@ RidesThrough = (l : guard-Limits) (g : guard-Guard) (c : guard-Class) (n : ℕ)
 abbrev pub PausesWhen : Type 0
 PausesWhen = (l : guard-Limits) (g : guard-Guard) (c : guard-Class) → (next l g c).paused ≡ pauses c
 
--- Readings that end with no crossing of zero: the `k`th has the time `cycle k` and the mean square `square k`.
-abbrev pub missed : guard-Limits → (cycle square : ℕ → ℕ) → ℕ → List guard-Class
-missed l cycle square zero = []
-missed l cycle square (suc n) = class_of l (cycle n) (square n) false ∷ missed l cycle square n
+-- Readings that end with no crossing of zero: the `k`th has the time `cycle k`, the mean cycle `mean k` and the mean square
+-- `square k`.
+abbrev pub missed : guard-Limits → (cycle mean square : ℕ → ℕ) → ℕ → List guard-Class
+missed l cycle mean square zero = []
+missed l cycle mean square (suc n) = class_of l (cycle n) (mean n) (square n) false ∷ missed l cycle mean square n
 
 -- A pause never outlasts `far + 1` readings with no crossing while the voltage stands at the touch limit or over: they trip
 -- the guard, whatever came before, and it doesn't pause.
 abbrev pub PauseEnds : Type 0
-PauseEnds = (l : guard-Limits) (g : guard-Guard) (before : List guard-Class) (cycle square : ℕ → ℕ)
+PauseEnds = (l : guard-Limits) (g : guard-Guard) (before : List guard-Class) (cycle mean square : ℕ → ℕ)
     → ((k : ℕ) → k ≤ l.far → l.touch ≤ square k)
-    → ((after l g (before ++ missed l cycle square (suc l.far))).tripped ≡ true)
-      × ((after l g (before ++ missed l cycle square (suc l.far))).paused ≡ false)
+    → ((after l g (before ++ missed l cycle mean square (suc l.far))).tripped ≡ true)
+      × ((after l g (before ++ missed l cycle mean square (suc l.far))).paused ≡ false)
 
 -- Readings none of which is good.
 abbrev pub NoneGood : List guard-Class → Type 0
@@ -148,11 +177,12 @@ abbrev pub RunTrips : Type 0
 RunTrips = (l : guard-Limits) (g : guard-Guard) (before run : List guard-Class) (m : ℕ)
     → Within l m run → m < length run → (after l g (before ++ run)).tripped ≡ true
 
--- The same, reading by reading: in a run of readings that aren't good, a reading trips it once as many readings stand before
--- it in the run as its own class allows in a row.
+-- Each band within its own time, reading by reading: a reading that isn't good trips it once as many readings stand right
+-- before it as its class allows, none good and none of a class allowed more, whatever came before.
 abbrev pub EachTrips : Type 0
 EachTrips = (l : guard-Limits) (g : guard-Guard) (before run : List guard-Class) (c : guard-Class)
-    → NoneGood run → (c ≡ Good → ⊥) → allowed l c ≤ length run → (after l g (before ++ (run ++ [ c ]))).tripped ≡ true
+    → Within l (allowed l c) run → (c ≡ Good → ⊥) → allowed l c ≤ length run
+    → (after l g (before ++ (run ++ [ c ]))).tripped ≡ true
 
 -- Nothing but good restarts it: after any reading that isn't good, a pausing one too, a tripped guard stays tripped, and
 -- its count of good readings is back at zero.
@@ -163,6 +193,19 @@ OnlyGoodRestarts = (l : guard-Limits) (g : guard-Guard) (c : guard-Class) → (c
 -- And `wait + 1` good readings in a row leave it running, from any guard.
 abbrev pub GoodRestarts : Type 0
 GoodRestarts = (l : guard-Limits) (g : guard-Guard) → (after l g (times (suc l.wait) Good)).tripped ≡ false
+
+-- No stretch of readings in a run is longer than the most that each class in it allows: whatever `m` every class of a
+-- stretch allows at most, the stretch is at most `m` long. A stretch with a good reading in it is never within any `m`.
+abbrev pub Calm : guard-Limits → List guard-Class → Type 0
+Calm l run = (a s b : List guard-Class) (m : ℕ) → run ≡ a ++ (s ++ b) → Within l m s → length s ≤ m
+
+-- Each band not before its own time, nor any mix of them: after a good reading that leaves the guard running, whether it
+-- ran before or starts again with it, the guard stays running through a calm run. With `RunTrips` it is exact: from a
+-- good reading the guard trips just when a stretch of readings, none good, is longer than the most that any class in it
+-- allows.
+abbrev pub Stays : Type 0
+Stays = (l : guard-Limits) (g : guard-Guard) (run : List guard-Class) → (next l g Good).tripped ≡ false → Calm l run
+    → (after l (next l g Good) run).tripped ≡ false
 
 -- What each step of the relays orders. The power stage runs in one step alone, with both relays closed.
 abbrev pub orders_of : relay-Step → relay-Orders

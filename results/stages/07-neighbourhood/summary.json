@@ -22,10 +22,10 @@
   },
   "limits": "requirements/limits/micro-inverter.json@ef3bd5a77b68",
   "tests": "requirements/micro-inverter.json@1802ac126bc7",
-  "bench": "170 files of graders@d85cf46263cb",
+  "bench": "170 files of graders@baa099bea7b6",
   "pool": "26 files@d3c4df0bb354",
   "weights": "bench/weights.json@a7b1d300776e",
-  "id": "6aad9e4e2b03",
+  "id": "cdea74cedfbf",
   "profile": "bc-hydro",
   "inputs": {
    "engine/engine.json": "2f13afd6a3cbc37497afb894a988503eeb3f6077fce358d36e435b3102ba9b28",
@@ -42,7 +42,7 @@
    "draw/BUILD.bazel": "9fb2c99a7e4cc7c4549b1c0044ce47d4dee5dad04f4346b95ac6ad080c012953",
    "pyjson/BUILD.bazel": "e48f89eb620ef420d8b09969b2d991a3f1d9968785d25ab6b2d458ebb95af711",
    "clock/BUILD.bazel": "d581be2686485115a854acefcf3216be10ecd87c7146a081c2e17909f4b2764b",
-   "devices/micro-inverter.json": "623ee66a819b0972b95274aa7c43a848d00db19ac17d183fd2bebbd2ed377a91"
+   "devices/micro-inverter.json": "a9ade2f368db49b80be5c44cac960ddc40f600f8ab2e31d2ff3c729f86bbbdc9"
   },
   "proved": {
    "//spec/core:spec_core": "checked; proved: which figure a limit is (spec/core/src/select.rt)",
@@ -78,7 +78,7 @@
  },
  "inputs_line": "31 inputs: 6 K, 8 E, 17 ?",
  "models_agree": "8 of 8 comparisons with plugs-models feeder",
- "predictions_sha256": "39c4c9ccbed05d2ad988da41d0bffc5beed8002efb8cf98eb19467d418f75c68",
+ "predictions_sha256": "f9bcc9c16cc2f6951c31c9fa1c9836185dcd20edc0b3cf96cffc3283ca468b79",
  "why_not_yet": "The physical half needs a wire owner and one transformer: meters at the transformer and at the far customer's service, the units in some homes on that street, and a year of 1-minute data. The island case needs the twin's Rust rig with many inverters on one bus (GAPS 12), then a test station with 4 or more units on one isolated transformer.",
  "check": "the check: predict now, measure at Rev 2",
  "counterpart": "a street on one transformer with a wire owner (Rev 2)",
