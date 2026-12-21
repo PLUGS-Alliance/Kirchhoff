@@ -86,6 +86,16 @@
           "90 s",
           "K",
           "hq-tables, Table 4: from 61.5 to 61.7 Hz and from 57.5 to 58.5 Hz for 90 s"
+        ],
+        "stay_low_frequency": [
+          "57.5 Hz",
+          "K",
+          "hq-tables, Table 4: the lowest frequency of the band from 57.5 to 58.5 Hz in which it has to stay on for 90 s. From 55.5 to 57.5 Hz Table 4 asks nothing, and Table 5 asks only that it stop within 180 s"
+        ],
+        "stay_high_frequency": [
+          "61.7 Hz",
+          "K",
+          "hq-tables, Table 4: the highest frequency of the band from 61.5 to 61.7 Hz in which it has to stay on for 90 s"
         ]
       }
     },
@@ -547,6 +557,8 @@
     "least_stay": "H7",
     "sag_stay": "H7",
     "aside_stay": "H7",
+    "stay_low_frequency": "H7",
+    "stay_high_frequency": "H7",
     "wait": "H10",
     "quality": "method: the islanding test's load (IEEE 1547.1)",
     "reactive_sweep": "method: the islanding test's load (IEEE 1547.1)",
