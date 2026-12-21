@@ -5,7 +5,7 @@
   "device_has": ["types", "nets"]
  },
  "stations": {
-  "about": "The stations a kind of design goes through, in order, and the adapter behind each. `twin` starts the twin's program on the composed device file; `circuit` runs the Rattle crate circuit_stations/ in the engine's own process (the ngspice stations through the Solver port, the stage and the heat estimate); `trip` rewrites the hand-in as bench/score.py's told_to_the_twin did and starts the twin's quick trip station; `gates` runs the Rattle crate gates/ in the engine's own process; `python` asks bench/score.py --judge for the stations, as before the port. A command line or an MCP call may name other stations of the device's adapter.",
+  "about": "The stations a kind of design goes through, in order, and the adapter behind each. `twin` starts the twin's program on the composed device file; `circuit` runs the Rattle crate circuit_stations/ in the engine's own process (the ngspice stations through the Solver port, the stage and the heat estimate); `trip` rewrites the hand-in as bench/score.py's told_to_the_twin did and starts the twin's quick trip station; `gates` runs the Rattle crate gates/ in the engine's own process. A command line or an MCP call may name other stations of the device's adapter.",
   "device": {"by": "twin", "run": ["schematic", "trip-quick", "relay-quick", "jump-quick", "sun-quick", "wave-quick", "house-quick"]},
   "hand-in": {"run": [
    {"id": "stage", "by": "circuit"},
@@ -25,7 +25,6 @@
  },
  "adapters": {
   "twin": {"program": "bazel-bin/twin/twin", "answer": "findings-{base}.json", "base_ends_at": "-", "keep_said": 400},
-  "python": {"program": "python3", "arguments": ["bench/score.py", "{device}", "{out}", "--judge", "--twin", "{twin}", "--workers", "{workers}", "--profile", "{profile}"], "answer": "judged.json", "stations": "stations", "completeness": "completeness", "efficiency": "weighted_efficiency", "temperatures": "temperatures"},
   "gates": {"kinds": "bench/kinds.json", "functions": "bench/functions.json", "board": "bench/board.json", "ratings_round": 3},
   "circuit": {"circuit": "bench/circuit.json", "family": "bench/family.json", "kinds": "bench/kinds.json", "board": "bench/board.json"},
   "solver": {"image": "kicad/kicad:10.0.9-full", "code": "tests", "inside": "spice_inside.py"},
@@ -53,11 +52,10 @@
   "board_mark": ["builder", "names", "board_mark"]
  },
  "stamp": {
-  "about": "What the stamp names by hash: the graders' files, the pool, the weights (the score's, `score.weights`; or, with none, `weights_else`) and the requirement rows, each hash cut to `digits`; and `keys`, the fields that every score's stamp must have. Each is written here once, and read by the engine, stages/common.py, the Rattle stages (place/) and the loop review's check (loopcheck/). The engine adds every input file it read, by path and sha256, and the graders' proof states below.",
+  "about": "What the stamp names by hash: the graders' files, the pool, the weights (the score's, `score.weights`; with none, nothing is scored) and the requirement rows, each hash cut to `digits`; and `keys`, the fields that every score's stamp must have. Each is written here once, and read by the engine, the stages (place/) and the loop review's check (loopcheck/). The engine adds every input file it read, by path and sha256, and the graders' proof states below.",
   "graders": ["bench/*.py", "bench/kinds.json", "bench/functions.json", "bench/board.json", "bench/family.json", "stages/*.py", "places/*.json", "worlds/*.json", "twin/src/*.rs", "control/src/*.rt", "control/specs/*.antt", "firmware/src/*.rs", "board/src/*.rt", "circuit/src/*.rt", "draw/src/*", "draw/specs/*.antt", "place/src/*", "place/main/*", "lifecycle/src/*", "lifecycle/judge/src/*", "lifecycle/judge/specs/*.antt", "bench/circuit.json", "circuit_stations/src/*", "circuit_stations/specs/*.antt", "fft/src/*", "fft/specs/*.antt", "solver/src/*", "gates/src/*", "gates/specs/*.antt", "family/src/*", "family/specs/*.antt", "spec/core/src/*", "spec/pinned/src/*", "engine/src/*", "bench/classspec.json", "bench/scorecard.json", "classspec/src/*", "classspec/specs/*.antt"],
   "pool": ["bench/faults", "results/faults", "stages/pool"],
   "pool_files": ".json",
-  "weights_else": "bench/score.py",
   "tests": "requirements/{class}.json",
   "keys": ["specification", "tests", "bench", "pool", "weights", "id"],
   "digits": 12

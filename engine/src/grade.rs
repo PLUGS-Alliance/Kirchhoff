@@ -27,7 +27,7 @@ pub struct Ask {
     pub stations: Option<Vec<String>>,
     /// The twin's program.
     pub twin: String,
-    /// How many simulations the Python stations may run at once.
+    /// How many simulations the circuit stations may run at once.
     pub workers: u32,
 }
 
@@ -258,14 +258,13 @@ where
     }
     world.tell(&said);
 
-    let mut judged: Option<Json> = None;
     let mut circuit: Option<stations::Circuit> = None;
     let mut found: Vec<Json> = Vec::new();
     for step in &config.hand_in_run {
         match step.by.as_str() {
             "gates" => {
                 let station = stations::ratings_station(config, &gates, &step.says)?;
-                tell_station(world, &station);
+                tell_station(world, &station, false);
                 found.push(station);
             }
             "circuit" => {
@@ -280,44 +279,23 @@ where
                 }
                 if let Some(got) = &circuit {
                     if let Some(station) = station_named(&got.stations, &step.id) {
-                        tell_station(world, station);
+                        tell_station(world, station, true);
                         found.push(station.clone());
                     }
                 }
             }
             "trip" => {
                 let station = stations::trip(world, config, spec, profile, &ask.twin, &composed, &ask.out)?;
-                tell_station(world, &station);
+                tell_station(world, &station, false);
                 found.push(station);
-            }
-            "python" => {
-                if judged.is_none() {
-                    let (got, log) = stations::python(world, config, &path, &ask.out, &ask.twin, ask.workers, profile)?;
-                    for line in log.lines() {
-                        world.tell(line);
-                    }
-                    judged = Some(got);
-                }
-                let stations = python_stations(config, judged.as_ref())?;
-                if let Some(station) = station_named(&stations, &step.id) {
-                    found.push(station.clone());
-                }
             }
             other => return refused(unknown(step, other)),
         }
     }
-    // The weighted efficiency and the temperatures: from the circuit stations, or from the Python judge's answer.
-    let (efficiency, temperatures) = match (circuit, judged) {
-        (Some(got), _) => (got.efficiency, got.temperatures),
-        (None, Some(judged)) => {
-            let block = config.adapter("python")?;
-            let rows = match judged.get(&need_text(block, &["temperatures"])?) {
-                Some(Json::List(rows)) => rows.clone(),
-                _ => Vec::new(),
-            };
-            (number(judged.get(&need_text(block, &["efficiency"])?)), rows)
-        }
-        (None, None) => (None, Vec::new()),
+    // The weighted efficiency and the temperatures, from the circuit stations.
+    let (efficiency, temperatures) = match circuit {
+        Some(got) => (got.efficiency, got.temperatures),
+        None => (None, Vec::new()),
     };
 
     // The figures, in bench/score.py's order.
@@ -426,6 +404,7 @@ where
     for (key, value) in &figures {
         figures_json.push((key.clone(), float(round(*value, places("figures")?))));
     }
+    let figures_json_said = figures_json.clone();
     let mut ratios_json = Vec::new();
     for (key, value) in &ratios {
         ratios_json.push((key.clone(), float(round(*value, places("ratios")?))));
@@ -464,7 +443,25 @@ where
         None => Json::List(Vec::new()),
     });
     set(&mut result, "stations", Json::List(found));
-    set(&mut result, "seconds", float(round(world.seconds() - begun, places("seconds")?)));
+    let seconds = round(world.seconds() - begun, places("seconds")?);
+    set(&mut result, "seconds", float(seconds));
+    // The line bench/score.py printed last.
+    let index_said = match index {
+        None => String::from("None"),
+        Some(x) if x == 0.0 => spec_core::python::float_repr(x),
+        Some(x) => spec_core::python::float_repr(round(x, 3)),
+    };
+    let progress = round(gates.share * passed, places("progress")?);
+    world.tell(&format!(
+        "score {} ({}), completeness {:.0}%, index {}, progress {:.0}%, figures {}, {} s",
+        spec_core::python::float_repr(the_score),
+        if ranked { "ranked" } else { "not ranked" },
+        gates.share * 100.0,
+        index_said,
+        progress * 100.0,
+        spec_core::python::repr(&Json::Object(figures_json_said)),
+        spec_core::python::float_repr(seconds)
+    ));
     Ok(result)
 }
 
@@ -472,19 +469,17 @@ fn unknown(step: &Station, by: &str) -> String {
     format!("{} runs {} by {}, an adapter this engine does not have", config::FILE, step.id, by)
 }
 
-/// The stations of the Python judge's answer.
-fn python_stations(config: &Config, judged: Option<&Json>) -> Result<Vec<Json>, Refused> {
-    let key = need_text(config.adapter("python")?, &["stations"])?;
-    match judged.and_then(|j| j.get(&key)) {
-        Some(Json::List(stations)) => Ok(stations.clone()),
-        _ => refused(format!("the Python judge's answer has no {}", key)),
-    }
-}
-
-/// A station's line and each finding that doesn't hold, as `bench/score.py`'s `judge` tells them.
-fn tell_station<W: Tell>(world: &mut W, station: &Json) {
+/// A station's line and each finding that doesn't hold, as bench/score.py's `judge` told them; with `timed`, the
+/// seconds the station took after its line, as bench/stations.py told a circuit station's.
+fn tell_station<W: Tell>(world: &mut W, station: &Json, timed: bool) {
     let name = field_text(station, "station");
-    world.tell(&format!("{} {} {}", pyjson::left(&name, 10), pyjson::left(&field_text(station, "verdict"), 8), field_text(station, "says")));
+    let mut line = format!("{} {} {}", pyjson::left(&name, 10), pyjson::left(&field_text(station, "verdict"), 8), field_text(station, "says"));
+    if timed {
+        if let Some(Json::Number(seconds)) = station.get("seconds") {
+            line.push_str(&format!("  ({} s)", spec_core::python::number_text(seconds)));
+        }
+    }
+    world.tell(&line);
     if let Some(Json::List(findings)) = station.get("findings") {
         for f in findings {
             if matches!(f.get("holds"), Some(Json::Bool(false))) {

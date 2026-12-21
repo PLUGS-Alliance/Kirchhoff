@@ -1,8 +1,6 @@
 //! The stations' adapters: how each kind of station named in `engine/engine.json` is run, behind the ports.
 //!
 //! - `twin`: the twin's program, started on the composed device file; its findings file is the station's result.
-//! - `python`: `bench/score.py --judge`, started once on the composed device file, for the stations that are not in Rattle
-//!   yet. Its stations are handed out by name.
 //! - `gates`: the Rattle crate gates/, in this process: the completeness and the ratings.
 //!
 //! Each gives a station as the Python Bench writes it, so the core collects them alike.
@@ -60,49 +58,6 @@ pub fn twin<W: Store + Programs + Clock>(
     let took = world.seconds() - begun;
     pyjson::set(&mut got, "seconds", pyjson::float(pyjson::round(took, 1)));
     Ok(Json::Object(got))
-}
-
-/// What `bench/score.py --judge` gives for a composed device file: its completeness, its stations in order, the
-/// weighted efficiency and each part's estimated temperature. It is started once a grade.
-pub fn python<W: Store + Programs>(
-    world: &mut W,
-    config: &Config,
-    device: &str,
-    out: &str,
-    twin: &str,
-    workers: u32,
-    profile: &str,
-) -> Result<(Json, String), Refused> {
-    let block = config.adapter("python")?;
-    let program = need_text(block, &["program"])?;
-    let answer = need_text(block, &["answer"])?;
-    let mut words = Vec::new();
-    if let Some(Json::List(items)) = block.get("arguments") {
-        for item in items {
-            if let Json::Text(word) = item {
-                words.push(
-                    word.replace("{device}", device)
-                        .replace("{out}", out)
-                        .replace("{twin}", twin)
-                        .replace("{workers}", &format!("{}", workers))
-                        .replace("{profile}", profile),
-                );
-            }
-        }
-    }
-    let ran = world.run(&program, &words, None)?;
-    let found = format!("{}/{}", out, answer);
-    let said = format!("{}{}", ran.stdout, ran.stderr);
-    if ran.code != 0 {
-        return refused(format!("{} {} ended with {}: {}", program, words.join(" "), ran.code, pyjson::last_chars(&said, 400)));
-    }
-    match world.output(&found) {
-        Some(bytes) => match json::parse(&String::from_utf8(bytes).unwrap_or_default()) {
-            Ok(judged) => Ok((judged, ran.stdout)),
-            Err(fault) => refused(format!("{}: {}", found, fault)),
-        },
-        None => refused(format!("{} wrote no {}", program, found)),
-    }
 }
 
 /// The Specification port under one profile, as gates/ asks for a limit.
