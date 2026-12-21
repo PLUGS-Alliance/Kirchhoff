@@ -1,0 +1,116 @@
+-- Why the check in changed.rt keeps its contracts. The tactic proves the rest: that `find` finds what it says, and
+-- that `among`'s loop keeps its invariant (proofs/Invariants.antt).
+
+from RattleGenerated.Prelude use ThisTarget
+mod proofs {𝓁} ⦃this_target : ThisTarget⦄ where
+
+from Prim.Native.Nat use ℕ, ◌+◌, ◌<◌, ◌≤◌
+use Rattle.faults.crate.needs {𝓁} as needs
+from Rattle.core.specs.Lemmas.Unsafe.Elements use at_bound
+from Rattle.faults.specs use Among, At, Has
+from native.List use get_elem?, length
+from std.List use List
+from std.Logic use inl, inr, ◌⊎◌
+from std.Option use some, some-injective
+from std.Path use ap, refl, subst, sym, ◌∙◌, ◌≡◌
+
+pub from Rattle.core.specs.Lemmas.Auto use with_elements as default_tactic
+
+-- A place below i + 1 is below i, or is i.
+pub below_next : (j i : ℕ) → j < i + 1 → (j < i) ⊎ (j ≡ i)
+below_next j i less = omega
+
+-- The leaf at place i of two lists is the pair of their elements there.
+pub leaf_is : (keys values : List (List ℕ)) (i : ℕ) (k v ek ev : List ℕ)
+    → At keys values i k v → get_elem? keys i ≡ some ek → get_elem? values i ≡ some ev → (k ≡ ek) × (v ≡ ev)
+leaf_is keys values i k v ek ev at is_k is_v =
+    (some-injective k ek (sym at.0 ∙ is_k), some-injective v ev (sym at.1 ∙ is_v))
+
+-- A place where both lists have an element is below a bound that one of them has reached.
+pub below_end : (keys values : List (List ℕ)) (j i : ℕ) (k v : List ℕ)
+    → At keys values j k v → (length keys ≤ i) ⊎ (length values ≤ i) → j < i
+below_end keys values j i k v at ended =
+    let in_keys = at_bound keys j at.0 in
+    let in_values = at_bound values j at.1 in
+    elim ended [ inl e ↦ omega only (in_keys, e) | inr e ↦ omega only (in_values, e) ]
+
+-- ## among
+
+pub changed-among-returns-clause-no : needs.changed-among-returns-clause-no-goal
+changed-among-returns-clause-no known _ (j, at) =
+    known.loop-i.invariant j known.args.x.now
+      (omega only (at_bound known.args.names.now j at, known.loop-i-test.is, known.len.ensures.value)) at refl
+
+-- ## kept
+
+pub changed-kept-loop-i-preserved : needs.changed-kept-loop-i-preserved-goal
+changed-kept-loop-i-preserved known j k v less at outside =
+    elim (below_next j known.loop-i.i (subst (λ n. j < n) known.i.is less))
+      [ inl before ↦ known.loop-i.invariant j k v before at outside
+      | inr same ↦
+          elim known.if-not-among.branch
+            [ inl way ↦
+                let (kis, vis) = leaf_is known.args.fk.now known.args.fv.now j k v known.element-fk.value way.element-fv.value
+                    at (ap (get_elem? known.args.fk.now) same ∙ known.element-fk.is)
+                    (ap (get_elem? known.args.fv.now) same ∙ way.element-fv.is) in
+                let found = way.find.ensures.value way.in-Some.field-0 way.in-Some.is in
+                (way.in-Some.field-0, rw (kis, vis) found)
+            | inr way ↦
+                let kis = some-injective k known.element-fk.value
+                    (sym at.0 ∙ ap (get_elem? known.args.fk.now) same ∙ known.element-fk.is) in
+                absurd (outside (rw kis (known.among.ensures.yes way.if-not-among.is))) ] ]
+
+pub changed-kept-returns : needs.changed-kept-returns-goal
+changed-kept-returns known _ j k v at outside =
+    let ended : (length known.args.fk.now ≤ known.loop-i.i) ⊎ (length known.args.fv.now ≤ known.loop-i.i) =
+        elim known.not-then-i-len.branch
+          [ inl way ↦ inl (omega only (way.if-i-len.is, known.len.ensures.value))
+          | inr way ↦ inr (omega only (way.if-i-len-then-i-len.is, way.len-then-i-len.ensures.value)) ] in
+    known.loop-i.invariant j k v (below_end known.args.fk.now known.args.fv.now j known.loop-i.i k v at ended) at outside
+
+-- ## within
+
+pub changed-within-loop-i-preserved : needs.changed-within-loop-i-preserved-goal
+changed-within-loop-i-preserved known j k v less at inside =
+    elim (below_next j known.loop-i.i (subst (λ n. j < n) known.i.is less))
+      [ inl before ↦ known.loop-i.invariant j k v before at inside
+      | inr same ↦
+          let kis = some-injective k known.element-ak.value
+              (sym at.0 ∙ ap (get_elem? known.args.ak.now) same ∙ known.element-ak.is) in
+          elim known.if-among.branch
+            [ inl way ↦
+                let (_, vis) = leaf_is known.args.ak.now known.args.av.now j k v known.element-ak.value way.element-av.value
+                    at (ap (get_elem? known.args.ak.now) same ∙ known.element-ak.is)
+                    (ap (get_elem? known.args.av.now) same ∙ way.element-av.is) in
+                let found = way.find.ensures.value way.in-Some.field-0 way.in-Some.is in
+                (way.in-Some.field-0, rw (kis, vis) found)
+            | inr way ↦ absurd (known.among.ensures.no way.if-among.is (rw (sym kis) inside)) ] ]
+
+pub changed-within-returns : needs.changed-within-returns-goal
+changed-within-returns known _ j k v at inside =
+    let ended : (length known.args.ak.now ≤ known.loop-i.i) ⊎ (length known.args.av.now ≤ known.loop-i.i) =
+        elim known.not-then-i-len.branch
+          [ inl way ↦ inl (omega only (way.if-i-len.is, known.len.ensures.value))
+          | inr way ↦ inr (omega only (way.if-i-len-then-i-len.is, way.len-then-i-len.ensures.value)) ] in
+    known.loop-i.invariant j k v (below_end known.args.ak.now known.args.av.now j known.loop-i.i k v at ended) at inside
+
+-- ## each
+
+pub changed-each-loop-i-preserved : needs.changed-each-loop-i-preserved-goal
+changed-each-loop-i-preserved known j k v less at =
+    elim (below_next j known.loop-i.i (subst (λ n. j < n) known.i.is less))
+      [ inl before ↦ known.loop-i.invariant j k v before at
+      | inr same ↦
+          let (kis, vis) = leaf_is known.args.wk.now known.args.wv.now j k v known.element-wk.value known.element-wv.value
+              at (ap (get_elem? known.args.wk.now) same ∙ known.element-wk.is)
+              (ap (get_elem? known.args.wv.now) same ∙ known.element-wv.is) in
+          let found = known.find.ensures.value known.in-Some.field-0 known.in-Some.is in
+          (known.in-Some.field-0, rw (kis, vis) found) ]
+
+pub changed-each-returns : needs.changed-each-returns-goal
+changed-each-returns known _ j k v at =
+    let ended : (length known.args.wk.now ≤ known.loop-i.i) ⊎ (length known.args.wv.now ≤ known.loop-i.i) =
+        elim known.not-then-i-len.branch
+          [ inl way ↦ inl (omega only (way.if-i-len.is, known.len.ensures.value))
+          | inr way ↦ inr (omega only (way.if-i-len-then-i-len.is, way.len-then-i-len.ensures.value)) ] in
+    known.loop-i.invariant j k v (below_end known.args.wk.now known.args.wv.now j known.loop-i.i k v at ended) at

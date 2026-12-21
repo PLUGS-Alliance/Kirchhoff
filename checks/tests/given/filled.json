@@ -1,0 +1,10 @@
+{
+ "about": "What results/micro-inverter/materials-filled.json says that --before reads.",
+ "mass": 3219.6,
+ "measured": {
+  "potted": true
+ },
+ "stream": {
+  "share": 0.2791
+ }
+}

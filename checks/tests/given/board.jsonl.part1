@@ -1,0 +1,151 @@
+{"tool":"new_board","args":{"name":"micro-inverter-250","width":235,"height":130}}
+{"tool":"add_net","args":{"name":"PV","kind":"low","why":"phono: its short-circuit current is 9.2 A, and each phase takes 8.5 A rms","amps":10}}
+{"tool":"add_net","args":{"name":"PGND","kind":"low","why":"phono: its short-circuit current is 9.2 A, and each phase takes 8.5 A rms","amps":10}}
+{"tool":"add_net","args":{"name":"SW1","kind":"swing","why":"design, 8.5 A rms in each phase at full power","amps":10}}
+{"tool":"add_net","args":{"name":"SW2","kind":"swing","why":"design, 8.5 A rms in each phase at full power","amps":10}}
+{"tool":"add_net","args":{"name":"CL1","kind":"swing","why":"design, the clamp passes 0.2 A on average","amps":1}}
+{"tool":"add_net","args":{"name":"CL2","kind":"swing","why":"design, the clamp passes 0.2 A on average","amps":1}}
+{"tool":"add_net","args":{"name":"PVA","kind":"low"}}
+{"tool":"add_net","args":{"name":"P12","kind":"low"}}
+{"tool":"add_net","args":{"name":"FB12","kind":"low"}}
+{"tool":"add_net","args":{"name":"GNDP","kind":"low"}}
+{"tool":"add_net","args":{"name":"OG1","kind":"low"}}
+{"tool":"add_net","args":{"name":"OG2","kind":"low"}}
+{"tool":"add_net","args":{"name":"G1","kind":"low"}}
+{"tool":"add_net","args":{"name":"G2","kind":"low"}}
+{"tool":"add_net","args":{"name":"L","kind":"live"}}
+{"tool":"add_net","args":{"name":"LG","kind":"live"}}
+{"tool":"add_net","args":{"name":"LF","kind":"live"}}
+{"tool":"add_net","args":{"name":"LC","kind":"live"}}
+{"tool":"add_net","args":{"name":"N","kind":"neutral"}}
+{"tool":"add_net","args":{"name":"NF","kind":"live"}}
+{"tool":"add_net","args":{"name":"LE","kind":"live"}}
+{"tool":"add_net","args":{"name":"NE","kind":"live"}}
+{"tool":"add_net","args":{"name":"NC","kind":"live"}}
+{"tool":"add_net","args":{"name":"HRET","kind":"rectified"}}
+{"tool":"add_net","args":{"name":"LINK","kind":"rectified"}}
+{"tool":"add_net","args":{"name":"AC1","kind":"rectified"}}
+{"tool":"add_net","args":{"name":"AC2","kind":"rectified"}}
+{"tool":"add_net","args":{"name":"SA1","kind":"rectified"}}
+{"tool":"add_net","args":{"name":"SA2","kind":"rectified"}}
+{"tool":"add_net","args":{"name":"BRET","kind":"rectified","stands_on":"HRET"}}
+{"tool":"add_net","args":{"name":"XM","kind":"divided"}}
+{"tool":"add_net","args":{"name":"XA","kind":"divided"}}
+{"tool":"add_net","args":{"name":"XB","kind":"divided"}}
+{"tool":"add_net","args":{"name":"LM","kind":"divided"}}
+{"tool":"add_net","args":{"name":"NM","kind":"divided"}}
+{"tool":"add_net","args":{"name":"KM","kind":"divided"}}
+{"tool":"add_net","args":{"name":"GNDM","kind":"riding","stands_on":"HRET"}}
+{"tool":"add_net","args":{"name":"M12","kind":"riding","stands_on":"HRET"}}
+{"tool":"add_net","args":{"name":"M33","kind":"riding","stands_on":"HRET"}}
+{"tool":"add_net","args":{"name":"IN1","kind":"riding","stands_on":"HRET"}}
+{"tool":"add_net","args":{"name":"IN2","kind":"riding","stands_on":"HRET"}}
+{"tool":"add_net","args":{"name":"AH","kind":"riding","stands_on":"HRET"}}
+{"tool":"add_net","args":{"name":"AL","kind":"riding","stands_on":"HRET"}}
+{"tool":"add_net","args":{"name":"BH","kind":"riding","stands_on":"HRET"}}
+{"tool":"add_net","args":{"name":"BL","kind":"riding","stands_on":"HRET"}}
+{"tool":"add_net","args":{"name":"DIS","kind":"riding","stands_on":"HRET"}}
+{"tool":"add_net","args":{"name":"DTA","kind":"riding","stands_on":"HRET"}}
+{"tool":"add_net","args":{"name":"DTB","kind":"riding","stands_on":"HRET"}}
+{"tool":"add_net","args":{"name":"OAL","kind":"riding","stands_on":"HRET"}}
+{"tool":"add_net","args":{"name":"OBL","kind":"riding","stands_on":"HRET"}}
+{"tool":"add_net","args":{"name":"GAL","kind":"riding","stands_on":"HRET"}}
+{"tool":"add_net","args":{"name":"GBL","kind":"riding","stands_on":"HRET"}}
+{"tool":"add_net","args":{"name":"VL","kind":"riding","stands_on":"HRET"}}
+{"tool":"add_net","args":{"name":"VN","kind":"riding","stands_on":"HRET"}}
+{"tool":"add_net","args":{"name":"VK","kind":"riding","stands_on":"HRET"}}
+{"tool":"add_net","args":{"name":"VP","kind":"riding","stands_on":"HRET"}}
+{"tool":"add_net","args":{"name":"VI","kind":"riding","stands_on":"HRET"}}
+{"tool":"add_net","args":{"name":"TH","kind":"riding","stands_on":"HRET"}}
+{"tool":"add_net","args":{"name":"AUX","kind":"riding","stands_on":"HRET"}}
+{"tool":"add_net","args":{"name":"PK","kind":"riding","stands_on":"HRET"}}
+{"tool":"add_net","args":{"name":"OSC1","kind":"riding","stands_on":"HRET"}}
+{"tool":"add_net","args":{"name":"OSC2","kind":"riding","stands_on":"HRET"}}
+{"tool":"add_net","args":{"name":"NRST","kind":"riding","stands_on":"HRET"}}
+{"tool":"add_net","args":{"name":"BOOT","kind":"riding","stands_on":"HRET"}}
+{"tool":"add_net","args":{"name":"RL1","kind":"riding","stands_on":"HRET"}}
+{"tool":"add_net","args":{"name":"RL2","kind":"riding","stands_on":"HRET"}}
+{"tool":"add_net","args":{"name":"KD1","kind":"riding","stands_on":"HRET"}}
+{"tool":"add_net","args":{"name":"KD2","kind":"riding","stands_on":"HRET"}}
+{"tool":"add_net","args":{"name":"SWDIO","kind":"riding","stands_on":"HRET"}}
+{"tool":"add_net","args":{"name":"SWCLK","kind":"riding","stands_on":"HRET"}}
+{"tool":"add_net","args":{"name":"LED","kind":"riding","stands_on":"HRET"}}
+{"tool":"add_net","args":{"name":"LEDA","kind":"riding","stands_on":"HRET"}}
+{"tool":"add_net","args":{"name":"KA","kind":"riding","stands_on":"AC1"}}
+{"tool":"add_net","args":{"name":"VA","kind":"riding","stands_on":"AC1"}}
+{"tool":"add_net","args":{"name":"OAH","kind":"riding","stands_on":"AC1"}}
+{"tool":"add_net","args":{"name":"GAH","kind":"riding","stands_on":"AC1"}}
+{"tool":"add_net","args":{"name":"KB","kind":"riding","stands_on":"AC2"}}
+{"tool":"add_net","args":{"name":"VB","kind":"riding","stands_on":"AC2"}}
+{"tool":"add_net","args":{"name":"OBH","kind":"riding","stands_on":"AC2"}}
+{"tool":"add_net","args":{"name":"GBH","kind":"riding","stands_on":"AC2"}}
+{"tool":"define_footprint","args":{"name":"TO-263","body":{"x0":-8.1,"y0":-5.4,"x1":8.1,"y1":5.4},"pads":[{"pin":"1","x":5.775,"y":-2.54,"w":4.6,"h":3.75},{"pin":"2","x":-3.375,"y":0,"w":9.4,"h":10.8},{"pin":"3","x":5.775,"y":2.54,"w":4.6,"h":3.75}]}}
+{"tool":"define_footprint","args":{"name":"TO-252","body":{"x0":-3.4,"y0":-5.2,"x1":3.4,"y1":5.2},"pads":[{"pin":"1","x":-2.285,"y":4.175,"w":1.3,"h":2},{"pin":"2","x":0,"y":-2.25,"w":5.6,"h":5.85},{"pin":"3","x":2.285,"y":4.175,"w":1.3,"h":2}]}}
+{"tool":"define_footprint","args":{"name":"TO-252-diode","body":{"x0":-3.4,"y0":-5.2,"x1":3.4,"y1":5.2},"pads":[{"pin":"1","x":-2.285,"y":4.175,"w":1.3,"h":2},{"pin":"1","x":0,"y":-2.25,"w":5.6,"h":5.85},{"pin":"2","x":2.285,"y":4.175,"w":1.3,"h":2}]}}
+{"tool":"define_footprint","args":{"name":"SMA","body":{"x0":-3.3,"y0":-1.3,"x1":3.3,"y1":1.3},"pads":[{"pin":"1","x":-2.4,"y":0,"w":1.7,"h":1.8},{"pin":"2","x":2.4,"y":0,"w":1.7,"h":1.8}]}}
+{"tool":"define_footprint","args":{"name":"SMB","body":{"x0":-3.3,"y0":-2,"x1":3.3,"y1":2},"pads":[{"pin":"1","x":-2.55,"y":0,"w":2,"h":2.4},{"pin":"2","x":2.55,"y":0,"w":2,"h":2.4}]}}
+{"tool":"define_footprint","args":{"name":"radial-18","body":{"x0":-9,"y0":-9,"x1":9,"y1":9},"pads":[{"pin":"1","x":-3.75,"y":0,"w":2.6,"h":3,"drill":1.2,"round":false},{"pin":"2","x":3.75,"y":0,"w":2.6,"h":3,"drill":1.2,"round":false}]}}
+{"tool":"define_footprint","args":{"name":"1210","body":{"x0":-1.65,"y0":-1.25,"x1":1.65,"y1":1.25},"pads":[{"pin":"1","x":-1.75,"y":0,"w":1.1,"h":2.2},{"pin":"2","x":1.75,"y":0,"w":1.1,"h":2.2}]}}
+{"tool":"define_footprint","args":{"name":"0603","body":{"x0":-0.8,"y0":-0.4,"x1":0.8,"y1":0.4},"pads":[{"pin":"1","x":-0.75,"y":0,"w":0.75,"h":1},{"pin":"2","x":0.75,"y":0,"w":0.75,"h":1}]}}
+{"tool":"define_footprint","args":{"name":"0805","body":{"x0":-1,"y0":-0.65,"x1":1,"y1":0.65},"pads":[{"pin":"1","x":-0.975,"y":0,"w":0.95,"h":1.45},{"pin":"2","x":0.975,"y":0,"w":0.95,"h":1.45}]}}
+{"tool":"define_footprint","args":{"name":"1206","body":{"x0":-1.6,"y0":-0.8,"x1":1.6,"y1":0.8},"pads":[{"pin":"1","x":-1.4625,"y":0,"w":1.125,"h":1.75},{"pin":"2","x":1.4625,"y":0,"w":1.125,"h":1.75}]}}
+{"tool":"define_footprint","args":{"name":"2512","body":{"x0":-3.2,"y0":-1.6,"x1":3.2,"y1":1.6},"pads":[{"pin":"1","x":-2.415,"y":0,"w":1.65,"h":4.06},{"pin":"2","x":2.415,"y":0,"w":1.65,"h":4.06}]}}
+{"tool":"define_footprint","args":{"name":"axial-3W","body":{"x0":-8.4,"y0":-2.6,"x1":8.4,"y1":2.6},"pads":[{"pin":"1","x":-10,"y":0,"w":2.4,"h":2.4,"drill":1.2,"round":true},{"pin":"2","x":10,"y":0,"w":2.4,"h":2.4,"drill":1.2,"round":true}]}}
+{"tool":"define_footprint","args":{"name":"SOIC-16W","body":{"x0":-3.75,"y0":-5.15,"x1":3.75,"y1":5.15},"pads":[{"pin":"1","x":-4.65,"y":-4.445,"w":2,"h":0.6},{"pin":"2","x":-4.65,"y":-3.175,"w":2,"h":0.6},{"pin":"3","x":-4.65,"y":-1.905,"w":2,"h":0.6},{"pin":"4","x":-4.65,"y":-0.635,"w":2,"h":0.6},{"pin":"5","x":-4.65,"y":0.635,"w":2,"h":0.6},{"pin":"6","x":-4.65,"y":1.905,"w":2,"h":0.6},{"pin":"7","x":-4.65,"y":3.175,"w":2,"h":0.6},{"pin":"8","x":-4.65,"y":4.445,"w":2,"h":0.6},{"pin":"9","x":4.65,"y":4.445,"w":2,"h":0.6},{"pin":"10","x":4.65,"y":3.175,"w":2,"h":0.6},{"pin":"11","x":4.65,"y":1.905,"w":2,"h":0.6},{"pin":"14","x":4.65,"y":-1.905,"w":2,"h":0.6},{"pin":"15","x":4.65,"y":-3.175,"w":2,"h":0.6},{"pin":"16","x":4.65,"y":-4.445,"w":2,"h":0.6}]}}
+{"tool":"define_footprint","args":{"name":"HVSSOP-8","body":{"x0":-1.5,"y0":-1.5,"x1":1.5,"y1":1.5},"pads":[{"pin":"1","x":-2.2,"y":-0.975,"w":1.4,"h":0.4},{"pin":"2","x":-2.2,"y":-0.325,"w":1.4,"h":0.4},{"pin":"3","x":-2.2,"y":0.325,"w":1.4,"h":0.4},{"pin":"4","x":-2.2,"y":0.975,"w":1.4,"h":0.4},{"pin":"5","x":2.2,"y":0.975,"w":1.4,"h":0.4},{"pin":"6","x":2.2,"y":0.325,"w":1.4,"h":0.4},{"pin":"7","x":2.2,"y":-0.325,"w":1.4,"h":0.4},{"pin":"8","x":2.2,"y":-0.975,"w":1.4,"h":0.4},{"pin":"9","x":0,"y":0,"w":1.88,"h":1.98}]}}
+{"tool":"define_footprint","args":{"name":"DIP-24-THM","body":{"x0":-15.9,"y0":-10.15,"x1":15.9,"y1":10.15},"pads":[{"pin":"2","x":11.36,"y":-7.62,"w":1.8,"h":1.8,"drill":1,"round":true},{"pin":"22","x":8.82,"y":7.62,"w":1.8,"h":1.8,"drill":1,"round":true},{"pin":"23","x":11.36,"y":7.62,"w":1.8,"h":1.8,"drill":1,"round":true},{"pin":"16","x":-6.42,"y":7.62,"w":1.8,"h":1.8,"drill":1,"round":true},{"pin":"14","x":-11.5,"y":7.62,"w":1.8,"h":1.8,"drill":1,"round":true}]}}
+{"tool":"define_footprint","args":{"name":"PQ-32-30","body":{"x0":-16.5,"y0":-17.5,"x1":16.5,"y1":17.5},"pads":[{"pin":"1","x":-12.5,"y":-15,"w":2.6,"h":3,"drill":1.1,"round":false},{"pin":"2","x":-7.5,"y":-15,"w":2.6,"h":3,"drill":1.1,"round":false},{"pin":"3","x":-2.5,"y":-15,"w":2.6,"h":3,"drill":1.1,"round":false},{"pin":"4","x":2.5,"y":-15,"w":2.6,"h":3,"drill":1.1,"round":false},{"pin":"5","x":7.5,"y":-15,"w":2.6,"h":3,"drill":1.1,"round":false},{"pin":"6","x":12.5,"y":-15,"w":2.6,"h":3,"drill":1.1,"round":false},{"pin":"7","x":12.5,"y":15,"w":1.8,"h":1.8,"drill":1.1,"round":true},{"pin":"8","x":7.5,"y":15,"w":1.8,"h":1.8,"drill":1.1,"round":true},{"pin":"9","x":2.5,"y":15,"w":1.8,"h":1.8,"drill":1.1,"round":true},{"pin":"11","x":-7.5,"y":15,"w":1.8,"h":1.8,"drill":1.1,"round":true},{"pin":"12","x":-12.5,"y":15,"w":1.8,"h":1.8,"drill":1.1,"round":true}]}}
+{"tool":"define_footprint","args":{"name":"MKDSN-2","body":{"x0":-5.08,"y0":-4.75,"x1":5.08,"y1":4.75},"pads":[{"pin":"1","x":-2.54,"y":0,"w":2.6,"h":3,"drill":1.3,"round":false},{"pin":"2","x":2.54,"y":0,"w":2.6,"h":3,"drill":1.3,"round":false}]}}
+{"tool":"define_footprint","args":{"name":"X2-22","body":{"x0":-13.25,"y0":-5.5,"x1":13.25,"y1":5.5},"pads":[{"pin":"1","x":-11.25,"y":0,"w":2,"h":2,"drill":1.1,"round":true},{"pin":"2","x":11.25,"y":0,"w":2,"h":2,"drill":1.1,"round":true}]}}
+{"tool":"define_footprint","args":{"name":"X2-15","body":{"x0":-9,"y0":-4.25,"x1":9,"y1":4.25},"pads":[{"pin":"1","x":-7.5,"y":0,"w":2,"h":2,"drill":1.1,"round":true},{"pin":"2","x":7.5,"y":0,"w":2,"h":2,"drill":1.1,"round":true}]}}
+{"tool":"define_footprint","args":{"name":"disc-10","body":{"x0":-6,"y0":-3.5,"x1":6,"y1":3.5},"pads":[{"pin":"1","x":-5,"y":0,"w":1.8,"h":1.8,"drill":1,"round":true},{"pin":"2","x":5,"y":0,"w":1.8,"h":1.8,"drill":1,"round":true}]}}
+{"tool":"define_footprint","args":{"name":"X2-15-small","body":{"x0":-9,"y0":-2.5,"x1":9,"y1":2.5},"pads":[{"pin":"1","x":-7.5,"y":0,"w":2,"h":2,"drill":1.1,"round":true},{"pin":"2","x":7.5,"y":0,"w":2,"h":2,"drill":1.1,"round":true}]}}
+{"tool":"define_footprint","args":{"name":"choke","body":{"x0":-13.75,"y0":-9.25,"x1":13.75,"y1":9.25},"pads":[{"pin":"1","x":-5,"y":6,"w":2.5,"h":2.5,"drill":1.3,"round":true},{"pin":"2","x":5,"y":6,"w":2.5,"h":2.5,"drill":1.3,"round":true},{"pin":"3","x":5,"y":-6,"w":2.5,"h":2.5,"drill":1.3,"round":true},{"pin":"4","x":-5,"y":-6,"w":2.5,"h":2.5,"drill":1.3,"round":true}]}}
+{"tool":"define_footprint","args":{"name":"disc-7mm5","body":{"x0":-8.5,"y0":-3,"x1":8.5,"y1":3},"pads":[{"pin":"1","x":-3.75,"y":0,"w":2.2,"h":2.2,"drill":1.2,"round":true},{"pin":"2","x":3.75,"y":0,"w":2.2,"h":2.2,"drill":1.2,"round":true}]}}
+{"tool":"define_footprint","args":{"name":"block-7mm62","body":{"x0":-7.62,"y0":-4.9,"x1":7.62,"y1":4.9},"pads":[{"pin":"1","x":-3.81,"y":0,"w":2.6,"h":2.6,"drill":1.5,"round":true},{"pin":"2","x":3.81,"y":0,"w":2.6,"h":2.6,"drill":1.5,"round":true}]}}
+{"tool":"define_footprint","args":{"name":"axial-fuse","body":{"x0":-10,"y0":-2.6,"x1":10,"y1":2.6},"pads":[{"pin":"1","x":-11.25,"y":0,"w":2,"h":2,"drill":1,"round":true},{"pin":"2","x":11.25,"y":0,"w":2,"h":2,"drill":1,"round":true}]}}
+{"tool":"define_footprint","args":{"name":"coil-12","body":{"x0":-6,"y0":-6,"x1":6,"y1":6},"pads":[{"pin":"1","x":0,"y":4.95,"w":5.4,"h":2.9},{"pin":"2","x":0,"y":-4.95,"w":5.4,"h":2.9}]}}
+{"tool":"define_footprint","args":{"name":"LQFP-32","body":{"x0":-3.5,"y0":-3.5,"x1":3.5,"y1":3.5},"pads":[{"pin":"1","x":-4.25,"y":-2.8,"w":1.2,"h":0.5},{"pin":"2","x":-4.25,"y":-2,"w":1.2,"h":0.5},{"pin":"3","x":-4.25,"y":-1.2,"w":1.2,"h":0.5},{"pin":"4","x":-4.25,"y":-0.4,"w":1.2,"h":0.5},{"pin":"5","x":-4.25,"y":0.4,"w":1.2,"h":0.5},{"pin":"6","x":-4.25,"y":1.2,"w":1.2,"h":0.5},{"pin":"7","x":-4.25,"y":2,"w":1.2,"h":0.5},{"pin":"8","x":-4.25,"y":2.8,"w":1.2,"h":0.5},{"pin":"9","x":-2.8,"y":4.25,"w":0.5,"h":1.2},{"pin":"10","x":-2,"y":4.25,"w":0.5,"h":1.2},{"pin":"11","x":-1.2,"y":4.25,"w":0.5,"h":1.2},{"pin":"12","x":-0.4,"y":4.25,"w":0.5,"h":1.2},{"pin":"13","x":0.4,"y":4.25,"w":0.5,"h":1.2},{"pin":"14","x":1.2,"y":4.25,"w":0.5,"h":1.2},{"pin":"15","x":2,"y":4.25,"w":0.5,"h":1.2},{"pin":"16","x":2.8,"y":4.25,"w":0.5,"h":1.2},{"pin":"17","x":4.25,"y":2.8,"w":1.2,"h":0.5},{"pin":"18","x":4.25,"y":2,"w":1.2,"h":0.5},{"pin":"19","x":4.25,"y":1.2,"w":1.2,"h":0.5},{"pin":"20","x":4.25,"y":0.4,"w":1.2,"h":0.5},{"pin":"21","x":4.25,"y":-0.4,"w":1.2,"h":0.5},{"pin":"22","x":4.25,"y":-1.2,"w":1.2,"h":0.5},{"pin":"23","x":4.25,"y":-2,"w":1.2,"h":0.5},{"pin":"24","x":4.25,"y":-2.8,"w":1.2,"h":0.5},{"pin":"25","x":2.8,"y":-4.25,"w":0.5,"h":1.2},{"pin":"26","x":2,"y":-4.25,"w":0.5,"h":1.2},{"pin":"27","x":1.2,"y":-4.25,"w":0.5,"h":1.2},{"pin":"28","x":0.4,"y":-4.25,"w":0.5,"h":1.2},{"pin":"29","x":-0.4,"y":-4.25,"w":0.5,"h":1.2},{"pin":"30","x":-1.2,"y":-4.25,"w":0.5,"h":1.2},{"pin":"31","x":-2,"y":-4.25,"w":0.5,"h":1.2},{"pin":"32","x":-2.8,"y":-4.25,"w":0.5,"h":1.2}]}}
+{"tool":"define_footprint","args":{"name":"relay-rt","body":{"x0":-14.5,"y0":-6.35,"x1":14.5,"y1":6.35},"pads":[{"pin":"A1","x":-12.5,"y":3.75,"w":2.2,"h":2.2,"drill":1.3,"round":true},{"pin":"A2","x":-12.5,"y":-3.75,"w":2.2,"h":2.2,"drill":1.3,"round":true},{"pin":"11","x":7.5,"y":3.75,"w":1.9,"h":3,"drill":1.3,"round":false},{"pin":"11","x":7.5,"y":-3.75,"w":1.9,"h":3,"drill":1.3,"round":false},{"pin":"14","x":12.5,"y":3.75,"w":1.9,"h":3,"drill":1.3,"round":false},{"pin":"14","x":12.5,"y":-3.75,"w":1.9,"h":3,"drill":1.3,"round":false}]}}
+{"tool":"define_footprint","args":{"name":"SOT-23","body":{"x0":-0.7,"y0":-1.5,"x1":0.7,"y1":1.5},"pads":[{"pin":"1","x":-1,"y":-0.95,"w":0.9,"h":0.8},{"pin":"2","x":-1,"y":0.95,"w":0.9,"h":0.8},{"pin":"3","x":1,"y":0,"w":0.9,"h":0.8}]}}
+{"tool":"define_footprint","args":{"name":"SOT-223","body":{"x0":-1.75,"y0":-3.25,"x1":1.75,"y1":3.25},"pads":[{"pin":"1","x":-3.15,"y":-2.3,"w":2,"h":1.5},{"pin":"2","x":-3.15,"y":0,"w":2,"h":1.5},{"pin":"3","x":-3.15,"y":2.3,"w":2,"h":1.5},{"pin":"2","x":3.15,"y":0,"w":2,"h":3.8}]}}
+{"tool":"define_footprint","args":{"name":"header-4","body":{"x0":-1.27,"y0":-5.08,"x1":1.27,"y1":5.08},"pads":[{"pin":"1","x":0,"y":-3.81,"w":1.7,"h":1.7,"drill":1,"round":true},{"pin":"2","x":0,"y":-1.27,"w":1.7,"h":1.7,"drill":1,"round":true},{"pin":"3","x":0,"y":1.27,"w":1.7,"h":1.7,"drill":1,"round":true},{"pin":"4","x":0,"y":3.81,"w":1.7,"h":1.7,"drill":1,"round":true}]}}
+{"tool":"define_footprint","args":{"name":"crystal-5032","body":{"x0":-2.5,"y0":-1.6,"x1":2.5,"y1":1.6},"pads":[{"pin":"1","x":-1.85,"y":0,"w":2,"h":2.4},{"pin":"2","x":1.85,"y":0,"w":2,"h":2.4}]}}
+{"tool":"define_footprint","args":{"name":"0603-LED","body":{"x0":-0.8,"y0":-0.4,"x1":0.8,"y1":0.4},"pads":[{"pin":"1","x":-0.75,"y":0,"w":0.75,"h":1},{"pin":"2","x":0.75,"y":0,"w":0.75,"h":1}]}}
+{"tool":"define_device","args":{"name":"fet-200","source":"IPB107N20N3 G: infineon","ground":"S","pins":[{"number":"1","name":"G","role":"input","min_v":-20,"max_v":20},{"number":"2","name":"D","role":"pulls","max_v":200},{"number":"3","name":"S","role":"passive"}]}}
+{"tool":"define_device","args":{"name":"fet-600","source":"IPD60R180P7: infineon-p7","ground":"S","pins":[{"number":"1","name":"G","role":"input","min_v":-20,"max_v":20},{"number":"2","name":"D","role":"passive","max_v":600},{"number":"3","name":"S","role":"passive"}]}}
+{"tool":"define_device","args":{"name":"diode-sic","source":"C4D02120E: wolfspeed","ground":"K","pins":[{"number":"1","name":"K","role":"passive"},{"number":"2","name":"A","role":"passive","min_v":-1000}]}}
+{"tool":"define_device","args":{"name":"diode-fast","source":"ES1J: onsemi","ground":"K","pins":[{"number":"1","name":"K","role":"passive"},{"number":"2","name":"A","role":"passive","min_v":-600}]}}
+{"tool":"define_device","args":{"name":"diode-clamp","source":"STTH2R06U: st-clamp","ground":"K","pins":[{"number":"1","name":"K","role":"passive"},{"number":"2","name":"A","role":"passive","min_v":-600}]}}
+{"tool":"define_device","args":{"name":"bulk","source":"UPW1J222MHD: nichicon","capacitor":true,"ground":"-","pins":[{"number":"1","name":"+","role":"passive","min_v":-1,"max_v":63},{"number":"2","name":"-","role":"passive"}]}}
+{"tool":"define_device","args":{"name":"mlcc-100V","source":"C3225X7S2A475K200AB: tdk-4u7","capacitor":true,"ground":"2","pins":[{"number":"1","name":"1","role":"passive","min_v":-100,"max_v":100},{"number":"2","name":"2","role":"passive"}]}}
+{"tool":"define_device","args":{"name":"mlcc-250V","source":"C3225X7R2E104M200AE: tdk-100n","capacitor":true,"ground":"2","pins":[{"number":"1","name":"1","role":"passive","min_v":-250,"max_v":250},{"number":"2","name":"2","role":"passive"}]}}
+{"tool":"define_device","args":{"name":"mlcc-25V","source":"a 25 V X7R ceramic: typical","capacitor":true,"ground":"2","pins":[{"number":"1","name":"1","role":"passive","min_v":-25,"max_v":25},{"number":"2","name":"2","role":"passive"}]}}
+{"tool":"define_device","args":{"name":"mlcc-50V","source":"a 50 V X7R or C0G ceramic: typical","capacitor":true,"ground":"2","pins":[{"number":"1","name":"1","role":"passive","min_v":-50,"max_v":50},{"number":"2","name":"2","role":"passive"}]}}
+{"tool":"define_device","args":{"name":"film-x2","source":"B32923C3105K000: tdk-x2","capacitor":true,"ground":"2","pins":[{"number":"1","name":"1","role":"passive","min_v":-630,"max_v":630},{"number":"2","name":"2","role":"passive"}]}}
+{"tool":"define_device","args":{"name":"film-x2-small","source":"B32922C3104K000: tdk-x2","capacitor":true,"ground":"2","pins":[{"number":"1","name":"1","role":"passive","min_v":-630,"max_v":630},{"number":"2","name":"2","role":"passive"}]}}
+{"tool":"define_device","args":{"name":"chip-0603","source":"CRCW0603: vishay-crcw","pins":[{"number":"1","name":"1","role":"passive"},{"number":"2","name":"2","role":"passive"}]}}
+{"tool":"define_device","args":{"name":"chip-0805","source":"CRCW0805: vishay-crcw","pins":[{"number":"1","name":"1","role":"passive"},{"number":"2","name":"2","role":"passive"}]}}
+{"tool":"define_device","args":{"name":"chip-1206","source":"CRCW1206: vishay-crcw","pins":[{"number":"1","name":"1","role":"passive"},{"number":"2","name":"2","role":"passive"}]}}
+{"tool":"define_device","args":{"name":"shunt","source":"WSL2512R0200FEA: vishay-wsl","pins":[{"number":"1","name":"1","role":"passive"},{"number":"2","name":"2","role":"passive"}]}}
+{"tool":"define_device","args":{"name":"resistor-3W","source":"PR03: vishay-pr","pins":[{"number":"1","name":"1","role":"passive"},{"number":"2","name":"2","role":"passive"}]}}
+{"tool":"define_device","args":{"name":"driver","source":"UCC21520DW: ti-ucc","sides":[{"name":"in","ground":"GND","supply":"VCCI"},{"name":"b","ground":"VSSB","supply":"VDDB"},{"name":"a","ground":"VSSA","supply":"VDDA"}],"pins":[{"number":"1","name":"INA","role":"input","side":"in","min_v":-0.5,"max_v":18},{"number":"2","name":"INB","role":"input","side":"in","min_v":-0.5,"max_v":18},{"number":"3","name":"VCCI","role":"power_in","side":"in","min_v":3,"max_v":18},{"number":"4","name":"GND","role":"passive","side":"in"},{"number":"5","name":"DIS","role":"input","side":"in","min_v":-0.5,"max_v":18},{"number":"6","name":"DT","role":"passive","side":"in","min_v":-0.5,"max_v":18},{"number":"7","name":"NC","role":"unused","side":"in"},{"number":"8","name":"VCCI","role":"power_in","side":"in","min_v":3,"max_v":18},{"number":"9","name":"VSSB","role":"passive","side":"b"},{"number":"10","name":"OUTB","role":"output","side":"b"},{"number":"11","name":"VDDB","role":"power_in","side":"b","min_v":9.2,"max_v":25},{"number":"14","name":"VSSA","role":"passive","side":"a"},{"number":"15","name":"OUTA","role":"output","side":"a"},{"number":"16","name":"VDDA","role":"power_in","side":"a","min_v":9.2,"max_v":25}]}}
+{"tool":"define_device","args":{"name":"ldo-100V","source":"TPS7A4001DGN: ti-tps","ground":"4","supply":"IN","pins":[{"number":"1","name":"OUT","role":"power_out","min_v":11.6,"max_v":12.6},{"number":"2","name":"FB","role":"input","min_v":-0.3,"max_v":3},{"number":"3","name":"NC1","role":"unused"},{"number":"4","name":"GND","role":"passive"},{"number":"5","name":"EN","role":"input","min_v":-0.3,"max_v":100},{"number":"6","name":"NC2","role":"unused"},{"number":"7","name":"NC3","role":"unused"},{"number":"8","name":"IN","role":"power_in","min_v":14,"max_v":100},{"number":"9","name":"GND","role":"passive"}]}}
+{"tool":"define_device","args":{"name":"module-12V","source":"THM 3-4812WI: traco","sides":[{"name":"in","ground":"-IN","supply":"+IN"},{"name":"out","ground":"-OUT"}],"pins":[{"number":"2","name":"-IN","role":"passive","side":"in"},{"number":"22","name":"+IN","role":"power_in","side":"in","min_v":18,"max_v":75},{"number":"23","name":"+IN","role":"power_in","side":"in","min_v":18,"max_v":75},{"number":"16","name":"-OUT","role":"passive","side":"out"},{"number":"14","name":"+OUT","role":"power_out","side":"out","min_v":11.4,"max_v":12.6}]}}
+{"tool":"define_device","args":{"name":"flyback-sense","source":"PQ 32/30 in N97, gapped, with a sense winding: tdk-pq","sides":[{"name":"primary"},{"name":"secondary"},{"name":"sense"}],"pins":[{"number":"1","name":"PV","role":"passive","side":"primary"},{"number":"2","name":"PV","role":"passive","side":"primary"},{"number":"3","name":"PV","role":"passive","side":"primary"},{"number":"4","name":"SW","role":"passive","side":"primary"},{"number":"5","name":"SW","role":"passive","side":"primary"},{"number":"6","name":"SW","role":"passive","side":"primary"},{"number":"12","name":"SA","role":"passive","side":"secondary"},{"number":"11","name":"SA","role":"passive","side":"secondary"},{"number":"9","name":"SR","role":"passive","side":"secondary"},{"number":"8","name":"AR","role":"passive","side":"sense"},{"number":"7","name":"AS","role":"passive","side":"sense"}]}}
+{"tool":"define_device","args":{"name":"flyback","source":"PQ 32/30 in N97, gapped: tdk-pq","sides":[{"name":"primary"},{"name":"secondary"},{"name":"sense"}],"pins":[{"number":"1","name":"PV","role":"passive","side":"primary"},{"number":"2","name":"PV","role":"passive","side":"primary"},{"number":"3","name":"PV","role":"passive","side":"primary"},{"number":"4","name":"SW","role":"passive","side":"primary"},{"number":"5","name":"SW","role":"passive","side":"primary"},{"number":"6","name":"SW","role":"passive","side":"primary"},{"number":"12","name":"SA","role":"passive","side":"secondary"},{"number":"11","name":"SA","role":"passive","side":"secondary"},{"number":"9","name":"SR","role":"passive","side":"secondary"},{"number":"8","name":"AR","role":"unused","side":"sense"},{"number":"7","name":"AS","role":"unused","side":"sense"}]}}
+{"tool":"define_device","args":{"name":"panel-terminal","source":"MKDSN 2,5/2-5,08: phoenix","ground":"PV-","pins":[{"number":"1","name":"PV+","role":"power_out","min_v":26,"max_v":45},{"number":"2","name":"PV-","role":"power_return"}]}}
+{"tool":"define_device","args":{"name":"mains-terminal","source":"691216410002: wurth-block","ground":"N","pins":[{"number":"1","name":"L","role":"power_out","min_v":-187,"max_v":187},{"number":"2","name":"N","role":"power_return"}]}}
+{"tool":"define_device","args":{"name":"fuse","source":"021506.3MXP, 6.3 A time-lag: littelfuse","pins":[{"number":"1","name":"1","role":"passive"},{"number":"2","name":"2","role":"passive"}]}}
+{"tool":"define_device","args":{"name":"chip-fuse","source":"a 1 A 63 V chip fuse: typical","pins":[{"number":"1","name":"1","role":"passive"},{"number":"2","name":"2","role":"passive"}]}}
+{"tool":"define_device","args":{"name":"choke","source":"744824433, 3.3 mH 4 A: wurth-choke","sides":[{"name":"a"},{"name":"b"}],"pins":[{"number":"1","name":"A1","role":"passive","side":"a"},{"number":"4","name":"A2","role":"passive","side":"a"},{"number":"2","name":"B1","role":"passive","side":"b"},{"number":"3","name":"B2","role":"passive","side":"b"}]}}
+{"tool":"define_device","args":{"name":"coil","source":"7447709470, 47 uH: wurth-coil","pins":[{"number":"1","name":"1","role":"passive"},{"number":"2","name":"2","role":"passive"}]}}
+{"tool":"define_device","args":{"name":"varistor","source":"V14P150P, with a phenolic coat: littelfuse-mov","pins":[{"number":"1","name":"1","role":"passive"},{"number":"2","name":"2","role":"passive"}]}}
+{"tool":"define_device","args":{"name":"controller","source":"STM32G431KBT6: stm32, Table 12 and the use that the code makes of each pin","ground":"16","supply":"1","pins":[{"number":"1","name":"VDD","role":"power_in","min_v":1.71,"max_v":3.6},{"number":"2","name":"OSC_IN","role":"passive"},{"number":"3","name":"OSC_OUT","role":"passive"},{"number":"4","name":"NRST","role":"pulled_input"},{"number":"5","name":"PA0","role":"input","min_v":-0.3,"max_v":3.6},{"number":"6","name":"PA1","role":"input","min_v":-0.3,"max_v":3.6},{"number":"7","name":"PA2","role":"unused"},{"number":"8","name":"PA3","role":"unused"},{"number":"9","name":"PA4","role":"input","min_v":-0.3,"max_v":3.6},{"number":"10","name":"PA5","role":"input","min_v":-0.3,"max_v":3.6},{"number":"11","name":"PA6","role":"input","min_v":-0.3,"max_v":3.6},{"number":"12","name":"PA7","role":"input","min_v":-0.3,"max_v":3.6},{"number":"13","name":"PB0","role":"output"},{"number":"14","name":"VSSA","role":"passive"},{"number":"15","name":"VDDA","role":"power_in","min_v":2,"max_v":3.6},{"number":"16","name":"VSS","role":"passive"},{"number":"17","name":"VDD","role":"power_in","min_v":1.71,"max_v":3.6},{"number":"18","name":"PA8","role":"output"},{"number":"19","name":"PA9","role":"output"},{"number":"20","name":"PA10","role":"pulls"},{"number":"21","name":"PA11","role":"output"},{"number":"22","name":"PA12","role":"output"},{"number":"23","name":"SWDIO","role":"both"},{"number":"24","name":"SWCLK","role":"pulled_input"},{"number":"25","name":"PA15","role":"output"},{"number":"26","name":"PB3","role":"output"},{"number":"27","name":"PB4","role":"unused"},{"number":"28","name":"PB5","role":"output"},{"number":"29","name":"PB6","role":"unused"},{"number":"30","name":"PB7","role":"output"},{"number":"31","name":"BOOT0","role":"input","min_v":-0.3,"max_v":5.5},{"number":"32","name":"VSS","role":"passive"}]}}
+{"tool":"define_device","args":{"name":"ldo-3V3","source":"MCP1703AT-3302E/DB: microchip","ground":"GND","pins":[{"number":"1","name":"IN","role":"power_in","min_v":3.9,"max_v":16},{"number":"2","name":"GND","role":"passive"},{"number":"3","name":"OUT","role":"power_out","min_v":3.234,"max_v":3.366}]}}
+{"tool":"define_device","args":{"name":"crystal","source":"an 8 MHz crystal, 50 ppm: typical","pins":[{"number":"1","name":"1","role":"passive"},{"number":"2","name":"2","role":"passive"}]}}
+{"tool":"define_device","args":{"name":"film-x2-330","source":"B32922C3334K000: tdk-x2","capacitor":true,"ground":"2","pins":[{"number":"1","name":"1","role":"passive","min_v":-630,"max_v":630},{"number":"2","name":"2","role":"passive"}]}}
+{"tool":"define_device","args":{"name":"cap-y","source":"DE1E3KX222MA4BN01F, and DE1E3KX472M for 4.7 nF: murata-y","capacitor":true,"sides":[{"name":"a"},{"name":"b"}],"pins":[{"number":"1","name":"1","role":"passive","side":"a"},{"number":"2","name":"2","role":"passive","side":"b"}]}}
+{"tool":"define_device","args":{"name":"relay","source":"G2RL-1A-E-CV, 16 A, 12 V coil: omron-relay","pins":[{"number":"A1","name":"A1","role":"passive"},{"number":"A2","name":"A2","role":"passive"},{"number":"11","name":"C1","role":"passive"},{"number":"14","name":"C2","role":"passive"}]}}
+{"tool":"define_device","args":{"name":"fet-small","source":"BSS138: bss138","ground":"S","pins":[{"number":"1","name":"G","role":"input","min_v":-20,"max_v":20},{"number":"3","name":"D","role":"pulls","max_v":50},{"number":"2","name":"S","role":"passive"}]}}
+{"tool":"define_device","args":{"name":"thermistor","

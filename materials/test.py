@@ -6,7 +6,7 @@ import copy, json, pathlib, sys
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parent / 'viewer')]
-import add, model, station
+import add, check as station, model
 
 DEVICE = json.loads((HERE.parent / 'devices/micro-inverter.json').read_text())
 BOARD = model.replay(model.read_lines(HERE.parent / 'results/micro-inverter/board.jsonl'))

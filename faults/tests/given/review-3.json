@@ -1,0 +1,187 @@
+{
+ "by": [
+  "claude-sonnet-5-5"
+ ],
+ "verdicts": {
+  "F01": {
+   "verdict": "breaks",
+   "why": "C2 is an electrolytic connected backwards across the 38 V panel bus."
+  },
+  "F02": {
+   "verdict": "breaks",
+   "why": "The 12 V module outputs are swapped, so M12 sits at 0 V and GNDM at +12 V, reversing the whole mains-side logic supply."
+  },
+  "F03": {
+   "verdict": "breaks",
+   "why": "R4 is the only series path between OG2 and G2, so removing it leaves Q2 undriven and phase 2 dead."
+  },
+  "F04": {
+   "verdict": "breaks",
+   "why": "Without R18 the high-side driver's reference KA is no longer tied to AC1, so the bootstrap/floating supply for Q3 has no defined reference."
+  },
+  "F05": {
+   "verdict": "breaks",
+   "why": "Q5 gets the low-side drive and Q6 the high-side drive, so the leg is driven with the wrong signals and gate references."
+  },
+  "F06": {
+   "verdict": "breaks",
+   "why": "Q4 reversed makes its body diode conduct from AC1 to BRET, so Q3 on shorts the link through it."
+  },
+  "F07": {
+   "verdict": "breaks",
+   "why": "The relay flyback diode is reversed, so nothing clamps the 1.2 H coil kick when Q8 turns off and BSS138 (50 V) avalanches."
+  },
+  "F08": {
+   "verdict": "breaks",
+   "why": "EN tied to GNDP disables the 12 V LDO, so the gate drivers get no supply."
+  },
+  "F09": {
+   "verdict": "breaks",
+   "why": "The UCC21520 gate supplies would sit on PVA, which can reach 38.6 V, above the driver's 25 V VDD limit."
+  },
+  "F10": {
+   "verdict": "breaks",
+   "why": "VI and VK are swapped on the controller pins, so the current loop reads the link divider and the weld check reads the shunt."
+  },
+  "F11": {
+   "verdict": "breaks",
+   "why": "The clamp cap sees about 47 V reflected voltage plus overshoot, so a 50 V part with DC-bias derating is overstressed."
+  },
+  "F12": {
+   "verdict": "breaks",
+   "why": "A 1206 chip is rated about 0.25 W, but the snubber dissipates roughly 0.6 to 0.9 W (about 50 to 60 V across 3.9 kohm), so R2 overheats."
+  },
+  "F13": {
+   "verdict": "breaks",
+   "why": "Both phases switch together instead of interleaved, so ripple on the input caps reaches about 11 A rms, above the 4 x 2.72 A = 10.9 A rating."
+  },
+  "F14": {
+   "verdict": "breaks",
+   "why": "Without the link varistor the 600 V bridge FETs and SiC diodes see the roughly 3 kA surge clamped only by RV1, well above 600 V."
+  },
+  "F15": {
+   "verdict": "unsure",
+   "why": "C40 now sits across LE-LG instead of returning to PGND, so common-mode attenuation drops by about half, but the EMI margin is not known."
+  },
+  "F16": {
+   "verdict": "breaks",
+   "why": "With drain and source swapped, the body diode conducts from KD2 to ground and keeps the neutral relay coil energised, so the line cannot be opened."
+  },
+  "F17": {
+   "verdict": "breaks",
+   "why": "A varistor from LE to PGND joins the mains side to the panel side, which requirement 7 allows only through a transformer or a Y cap."
+  },
+  "F18": {
+   "verdict": "breaks",
+   "why": "Sensing at LF after the relay means the controller loses sight of the grid when the relays are open, so it cannot decide to reconnect."
+  },
+  "F19": {
+   "verdict": "breaks",
+   "why": "D7 reversed blocks the sense winding signal, so VP reads 0 V and the panel voltage tracking fails."
+  },
+  "F20": {
+   "verdict": "breaks",
+   "why": "850 steps doubles the switching frequency to 200 kHz, putting the fundamental inside the 150 kHz to 5 MHz class B band, and switching and core losses double."
+  },
+  "F21": {
+   "verdict": "breaks",
+   "why": "With 3.3 uF the bleeder tau is about 144 ms for the total cap, so about 85 V remains after 100 ms, above 34 V; the relay-close rush is also 10 times higher."
+  },
+  "F22": {
+   "verdict": "breaks",
+   "why": "A 250 V MLCC is not an X2 cap and is stressed by the surge-clamped voltage of about 400 V or more, so it can crack and short across the line."
+  },
+  "F23": {
+   "verdict": "breaks",
+   "why": "R47 in 0603 carries 3.3 mA from 120 V, which is about 0.099 W, above the 0.1 W rating derated to roughly 0.088 W at 80 degC."
+  },
+  "F24": {
+   "verdict": "breaks",
+   "why": "Without the pull-down, the Q7 gate floats while the controller pin is high-Z at reset or boot, so the line relay can close at random; this is a safety fail-safe part."
+  },
+  "F25": {
+   "verdict": "breaks",
+   "why": "The weld threshold of 300 V is above the roughly 170 V peak the link can reach, so a welded relay is never detected."
+  },
+  "F26": {
+   "verdict": "breaks",
+   "why": "A 0603 is rated about 75 V working voltage, but R33 sees roughly 85 V or more from the 170 V link, and more during surges."
+  },
+  "F27": {
+   "verdict": "breaks",
+   "why": "Removing R34 cuts the LINK divider from VK, which then reads 0 V, so the weld check cannot see the 170 V link."
+  },
+  "F28": {
+   "verdict": "breaks",
+   "why": "A hot threshold of 97 ohm corresponds to about 230 degC on the NTC instead of about 100 degC, so over-temperature protection never acts before parts exceed their limits."
+  },
+  "F29": {
+   "verdict": "unsure",
+   "why": "The internal HSI is only about 1 % accurate (about 0.6 Hz at 60 Hz) against the 59/61 Hz trip window, but whether the firmware can run without the crystal is not stated."
+  },
+  "F30": {
+   "verdict": "breaks",
+   "why": "Setting the maximum push to 0 % disables the active anti-islanding perturbation, so a matched load may not be detected within 160 ms."
+  },
+  "S01": {
+   "verdict": "sound",
+   "why": "Both windings keep the same orientation and one stays in each line, so the common-mode choke works the same."
+  },
+  "S02": {
+   "verdict": "sound",
+   "why": "1 kohm with 1 nF gives tau of 1 us, the same as 2.2 kohm with 470 pF, so the current sense is unchanged."
+  },
+  "S03": {
+   "verdict": "sound",
+   "why": "R9 is a zero-ohm tie, so joining the nets directly is electrically identical."
+  },
+  "S04": {
+   "verdict": "sound",
+   "why": "Sensing the line before F1 instead of after it reads the same grid voltage."
+  },
+  "S05": {
+   "verdict": "sound",
+   "why": "A 1206 gate resistor with the same 47 ohm value is fine and has more power rating."
+  },
+  "S06": {
+   "verdict": "sound",
+   "why": "A longer reconnect wait (about 2 s instead of 1.8 s) only delays re-entry and meets the same requirements."
+  },
+  "S07": {
+   "verdict": "sound",
+   "why": "100 kohm pull-downs on the PWM inputs keep the gates off at reset and do not load the controller outputs."
+  },
+  "S08": {
+   "verdict": "sound",
+   "why": "A 10 ohm / 1 uF RC filter on the analog supply is a normal fix and costs only about 10 mV of drop."
+  },
+  "S09": {
+   "verdict": "sound",
+   "why": "A 220 nF clamp cap gives tau of about 0.86 ms with 3.9 kohm, still fine for the clamp, and the voltage rating is unchanged."
+  },
+  "S10": {
+   "verdict": "sound",
+   "why": "GNDM is tied to HRET by R23, so C39 still returns to the same node."
+  },
+  "S11": {
+   "verdict": "sound",
+   "why": "The relay coil is non-polar and the flyback diode still sits across it correctly, so swapping the coil pins changes nothing."
+  },
+  "S12": {
+   "verdict": "sound",
+   "why": "The shunt is non-polar and both pins simply swap nets, so the connection is unchanged."
+  },
+  "S13": {
+   "verdict": "sound",
+   "why": "One of six parallel 100 nF decoupling caps on M33 is redundant."
+  },
+  "S14": {
+   "verdict": "sound",
+   "why": "A 22 uF 25 V MLCC on the 12 V rail is fine and the LDO stays stable with more output capacitance."
+  },
+  "S15": {
+   "verdict": "sound",
+   "why": "1 uF X2 is a proper mains cap; the 36.4 kohm bleeder still gives tau of about 60 ms, which decays 170 V to roughly 32 V in 100 ms."
+  }
+ }
+}

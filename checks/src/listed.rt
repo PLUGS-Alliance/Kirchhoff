@@ -1,0 +1,82 @@
+//! The materials check's claims, as checks that are proved to mean them (`specs/Lib.antt`).
+//!
+//! - `named`: a list names a metal when one of its minerals begins with one of the metal's names as a whole word,
+//!   `re.match(rf'{re.escape(word)}\b', mineral)`. Proved both ways: it says yes exactly when that holds.
+//! - `reached`: a place's mass has somewhere to go when the place has a stream and the box opens, or it is the box.
+//! - `same`: the board holds the device file's parts, `set(board) == set(device)`. Proved both ways.
+
+use std::string::String;
+
+/// Whether a byte belongs to a word, as Python's `\w` reads text.
+#[total]
+pub fn word_byte(b: u8) -> bool
+    ensures { result ≡ specs.word_byte b }
+{
+    (b >= 48 && b <= 57) || (b >= 65 && b <= 90) || (b >= 97 && b <= 122) || (b >= 95 && b <= 95) || b >= 128
+}
+
+/// Whether the name begins with the word, and a word ends there.
+pub fn named(word: &[u8], name: &[u8]) -> bool
+    ensures yes { result ≡ true → specs.Named word.now name.now }
+    ensures no { result ≡ false → specs.Named word.now name.now → ⊥ }
+{
+    if word.len() > name.len() {
+        return false;
+    }
+    let mut i = 0;
+    while i < word.len() {
+        if word[i] != name[i] {
+            return false;
+        }
+        i += 1;
+    }
+    let last = if word.len() > 0 { word_byte(word[word.len() - 1]) } else { false };
+    let next = if word.len() < name.len() { word_byte(name[word.len()]) } else { false };
+    last != next
+}
+
+/// Whether a place's mass reaches a stream.
+#[total]
+pub fn reached(stream: bool, potted: bool, is_box: bool) -> bool
+    ensures { result ≡ specs.reaches stream potted is_box }
+{
+    stream && (!potted || is_box)
+}
+
+/// Whether `x` is among `names`: true only if it is, false only if it is not.
+fn among(names: &[String], x: &String) -> bool
+    ensures yes { result ≡ true → specs.Among names.now x.now }
+    ensures no { result ≡ false → specs.Among names.now x.now → ⊥ }
+{
+    let mut i = 0;
+    while i < names.len() {
+        if names[i].as_bytes() == x.as_bytes() {
+            return true;
+        }
+        i += 1;
+    }
+    false
+}
+
+/// Whether each text of `a` is in `b`.
+fn within(a: &[String], b: &[String]) -> bool
+    ensures yes { result ≡ true → specs.Within a.now b.now }
+    ensures no { result ≡ false → specs.Within a.now b.now → ⊥ }
+{
+    let mut i = 0;
+    while i < a.len() {
+        if !among(b, &a[i]) {
+            return false;
+        }
+        i += 1;
+    }
+    true
+}
+
+/// Whether the two lists hold the same texts.
+pub fn same(a: &[String], b: &[String]) -> bool
+    ensures yes { result ≡ true → specs.Same a.now b.now }
+    ensures no { result ≡ false → specs.Same a.now b.now → ⊥ }
+{
+    within(a, b) && within(b, a)
+}

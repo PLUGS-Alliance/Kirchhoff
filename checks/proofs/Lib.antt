@@ -1,0 +1,132 @@
+-- Why the checks in listed.rt keep their contracts. The tactic proves most of it; what is here is the word boundary
+-- of `named`, both ways, and the last steps of `among` and `within`.
+
+from RattleGenerated.Prelude use ThisTarget
+mod proofs {𝓁} ⦃this_target : ThisTarget⦄ where
+
+from Prim.Native.Nat use ℕ, ◌+◌, ◌-◌, ◌<◌, ◌≤◌
+use Rattle.checks.crate.needs {𝓁} as needs
+from Rattle.checks.specs use Among, Begins, LastIsWord, NextIsWord, word_byte
+from Rattle.core.specs.Lemmas.Traits.Cmp use by_bool
+from Rattle.core.specs.Lemmas.Unsafe.Elements use at_bound
+from native.List use get_elem?, length
+from std.Bool use Bool, beq, false, not, true
+from std.List use List
+from std.Logic use inl, inr, ◌⊎◌
+from std.Option use some, some-injective
+from std.Path use ap, refl, subst, sym, ◌∙◌, ◌≡◌
+
+pub from Rattle.core.specs.Lemmas.Auto use with_elements as default_tactic
+
+-- ## Two Bools
+
+pub differ : (a b : Bool) → not (beq a b) ≡ true → ((a ≡ true) × (b ≡ false)) ⊎ ((a ≡ false) × (b ≡ true))
+differ true true e = absurd (grind only e)
+differ true false _ = inl (refl, refl)
+differ false true _ = inr (refl, refl)
+differ false false e = absurd (grind only e)
+
+pub agree : (a b : Bool) → not (beq a b) ≡ false → a ≡ b
+agree true true _ = refl
+agree true false e = absurd (grind only e)
+agree false true e = absurd (grind only e)
+agree false false _ = refl
+
+-- ## The word's last byte, and the name's byte after the word
+
+-- What `named` knows of `last`: the word byte of the word's last byte, or false for an empty word.
+abbrev pub LastFact : List ℕ → Bool → Type 0
+LastFact w last = ((b : ℕ) × (0 < length w) × (get_elem? w (length w - 1) ≡ some b) × (last ≡ word_byte b))
+    ⊎ ((length w ≤ 0) × (last ≡ false))
+
+-- What `named` knows of `next`: the word byte of the name's byte after the word, or false if the name ends there.
+abbrev pub NextFact : List ℕ → List ℕ → Bool → Type 0
+NextFact w n next = ((b : ℕ) × (get_elem? n (length w) ≡ some b) × (next ≡ word_byte b))
+    ⊎ ((length n ≤ length w) × (next ≡ false))
+
+pub last_true : (w : List ℕ) (last : Bool) → LastFact w last → last ≡ true → LastIsWord w
+last_true w last fact is = elim fact
+  [ inl f ↦ (f.0, f.1, f.2, sym f.3 ∙ is)
+  | inr f ↦ absurd (grind only (sym f.1 ∙ is)) ]
+
+pub last_is : (w : List ℕ) (last : Bool) → LastFact w last → LastIsWord w → last ≡ true
+last_is w last fact lw = elim fact
+  [ inl f ↦ f.3 ∙ ap word_byte (some-injective f.0 lw.0 (sym f.2 ∙ lw.2)) ∙ lw.3
+  | inr f ↦ absurd (omega only (f.0, lw.1)) ]
+
+pub last_not : (w : List ℕ) (last : Bool) → LastFact w last → (LastIsWord w → ⊥) → last ≡ false
+last_not w last fact never = by_bool last (λ t. absurd (never (last_true w last fact t))) (λ f. f)
+
+pub last_false : (w : List ℕ) (last : Bool) → LastFact w last → last ≡ false → LastIsWord w → ⊥
+last_false w last fact is lw = grind only (sym (last_is w last fact lw) ∙ is)
+
+pub next_true : (w n : List ℕ) (next : Bool) → NextFact w n next → next ≡ true → NextIsWord w n
+next_true w n next fact is = elim fact
+  [ inl f ↦ (f.0, f.1, sym f.2 ∙ is)
+  | inr f ↦ absurd (grind only (sym f.1 ∙ is)) ]
+
+pub next_is : (w n : List ℕ) (next : Bool) → NextFact w n next → NextIsWord w n → next ≡ true
+next_is w n next fact nw = elim fact
+  [ inl f ↦ f.2 ∙ ap word_byte (some-injective f.0 nw.0 (sym f.1 ∙ nw.1)) ∙ nw.2
+  | inr f ↦ absurd (omega only (f.0, at_bound n (length w) nw.1)) ]
+
+pub next_not : (w n : List ℕ) (next : Bool) → NextFact w n next → (NextIsWord w n → ⊥) → next ≡ false
+next_not w n next fact never = by_bool next (λ t. absurd (never (next_true w n next fact t))) (λ f. f)
+
+pub next_false : (w n : List ℕ) (next : Bool) → NextFact w n next → next ≡ false → NextIsWord w n → ⊥
+next_false w n next fact is nw = grind only (sym (next_is w n next fact nw) ∙ is)
+
+-- ## named
+
+pub listed-named-returns-clause-yes : needs.listed-named-returns-clause-yes-goal
+listed-named-returns-clause-yes known differs =
+    let begins : Begins known.args.word.now known.args.name.now =
+        ( omega only (known.if-len-len.is, known.len.ensures.value, known.len-2.ensures.value)
+        , λ i less. known.loop-i.invariant i (omega only (less, known.loop-i-test.is, known.len-3.ensures.value)) ) in
+    let lf : LastFact known.args.word.now known.if-len-gt0.last = elim known.if-len-gt0.branch
+      [ inl way ↦ inl (way.element-word.value,
+            omega only (way.if-len-gt0.is, known.len-4.ensures.value),
+            subst (λ k. get_elem? known.args.word.now (k - 1) ≡ some way.element-word.value)
+                way.len-then-len-gt0.ensures.value way.element-word.is,
+            way.last-is ∙ way.word_byte-last.ensures.value)
+      | inr way ↦ inr (omega only (way.if-len-gt0.is, known.len-4.ensures.value), way.last-is) ] in
+    let nf : NextFact known.args.word.now known.args.name.now known.if-len-len-2.next = elim known.if-len-len-2.branch
+      [ inl way ↦ inl (way.element-name.value,
+            subst (λ k. get_elem? known.args.name.now k ≡ some way.element-name.value)
+                way.len-then-len-len.ensures.value way.element-name.is,
+            way.next-is ∙ way.word_byte-next.ensures.value)
+      | inr way ↦ inr (omega only (way.if-len-len-2.is, known.len-5.ensures.value, known.len-6.ensures.value), way.next-is) ] in
+    (begins, elim (differ known.if-len-gt0.last known.if-len-len-2.next differs)
+      [ inl d ↦ inl (last_true _ _ lf d.0, next_false _ _ _ nf d.1)
+      | inr d ↦ inr (last_false _ _ lf d.0, next_true _ _ _ nf d.1) ])
+
+pub listed-named-returns-clause-no : needs.listed-named-returns-clause-no-goal
+listed-named-returns-clause-no known same named =
+    let lf : LastFact known.args.word.now known.if-len-gt0.last = elim known.if-len-gt0.branch
+      [ inl way ↦ inl (way.element-word.value,
+            omega only (way.if-len-gt0.is, known.len-4.ensures.value),
+            subst (λ k. get_elem? known.args.word.now (k - 1) ≡ some way.element-word.value)
+                way.len-then-len-gt0.ensures.value way.element-word.is,
+            way.last-is ∙ way.word_byte-last.ensures.value)
+      | inr way ↦ inr (omega only (way.if-len-gt0.is, known.len-4.ensures.value), way.last-is) ] in
+    let nf : NextFact known.args.word.now known.args.name.now known.if-len-len-2.next = elim known.if-len-len-2.branch
+      [ inl way ↦ inl (way.element-name.value,
+            subst (λ k. get_elem? known.args.name.now k ≡ some way.element-name.value)
+                way.len-then-len-len.ensures.value way.element-name.is,
+            way.next-is ∙ way.word_byte-next.ensures.value)
+      | inr way ↦ inr (omega only (way.if-len-len-2.is, known.len-5.ensures.value, known.len-6.ensures.value), way.next-is) ] in
+    let eq = agree known.if-len-gt0.last known.if-len-len-2.next same in
+    elim named.1
+      [ inl b ↦ grind only (sym (last_is _ _ lf b.0) ∙ eq ∙ next_not _ _ _ nf b.1)
+      | inr b ↦ grind only (sym (last_not _ _ lf b.0) ∙ eq ∙ next_is _ _ _ nf b.1) ]
+
+-- ## among and within
+
+pub listed-among-returns-clause-no : needs.listed-among-returns-clause-no-goal
+listed-among-returns-clause-no known _ (j, at) =
+    known.loop-i.invariant j known.args.x.now
+      (omega only (at_bound known.args.names.now j at, known.loop-i-test.is, known.len.ensures.value)) at refl
+
+pub listed-within-returns-clause-yes : needs.listed-within-returns-clause-yes-goal
+listed-within-returns-clause-yes known _ i x at =
+    known.loop-i.invariant i x (omega only (at_bound known.args.a.now i at, known.loop-i-test.is, known.len.ensures.value)) at
