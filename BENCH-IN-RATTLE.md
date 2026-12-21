@@ -134,10 +134,10 @@ The stamp: the Rattle stamp adds the profile, the inputs and whether the grader 
 | Group | Python | Its twin | Waits for |
 | --- | --- | --- | --- |
 | Viewer, papers, materials | `viewer/*.py`, `papers/build.py`, `materials/*.py` | `viewer_build/`, `papers_build/`, `checks/` | nothing: retired on 21 December, below |
-| Stages | `stages/*.py` | `place/`, `lifecycle/`, `worlds/`, `draw/` | nothing: retired on 21 December, below. Four files stay for the grading group's Python and go with it |
+| Stages | `stages/*.py` | `place/`, `lifecycle/`, `worlds/`, `draw/` | nothing: retired on 21 December, below. The four files kept for the grading group's Python went with it |
 | Full run | `tests/carry.py`, `stations.py`, `keep.py`, `firmware.py`, `planted.py`, `spice*.py`, `bench/compare.py`, `bench/stations.py`, `deck.py`, `solve.py`, `judge.py`, `firmware/*.py` | `fullrun/`, `circuit_stations/`, `firmware_build/`, `firmware_planted/`, `compare/`, `spoil/` | the guard's band fix (`tests/control.py`) |
-| Grading and tools | `bench/score.py`, `grade.py`, `ask.py`, `mcp.py`, `keep.py`, `spec.py`, `classspec.py`, `scorecard.py`, `stations_table.py`, `complete.py`, `small.py`, `family.py`, `faults/faults.py`, `review/check.py`, `runs/log.py` | `engine/`, `spec/`, `classspec/`, `gates/`, `family/`, `faults/`, tools | the gates' names from data |
-| The Bench's tests | `bench/test.py` | `#[test]`s, and a Bazel test over the tree for facts written once | the gates' names from data |
+| Grading and tools | `bench/score.py`, `grade.py`, `ask.py`, `mcp.py`, `keep.py`, `spec.py`, `classspec.py`, `scorecard.py`, `stations_table.py`, `complete.py`, `small.py`, `family.py`, `faults/faults.py`, `review/check.py`, `runs/log.py` | `engine/`, `spec/`, `classspec/`, `gates/`, `family/`, `faults/`, `ask/`, `keep/`, `loopcheck/`, `runlog/` | nothing: retired on 21 December, below. `spec.py` and `small.py` stay for the full run's Python and go with it |
+| The Bench's tests | `bench/test.py` | `#[test]`s, and live tests over the tree for facts written once (`//once:live_test`) and the kept scorecard (`//classspec:scorecard_live_test`) | nothing: retired on 21 December, below |
 | The server's tests | `tests/refusals.py`, `score.py`, `server_tests/write_tries.py`: **retired 21 December**. `tests/client.py` stays (below) | `server_tests/` | done. On that day's tree: 165 refusal checks with the same names and order, and every request byte for byte; each of the 2,878 boards with the same verdict, and the score 0.889; every file `write_tries.py` writes the same bytes as recorded. 25 planted faults, each failing a Rattle test. score.py's draws stay as recorded data, see `server_tests/README.md` |
 | Goldens and trials | `spoil/make_goldens.py`, `spoil/check/`, `control/trials/seven.py`, `example/switched_load.py`: **retired 21 December** | the goldens they made, kept as data; `//control/trials:seven`; `//example:switched_load` | nothing: retired on 21 December, below |
 
@@ -145,6 +145,7 @@ What stays in Python, and why:
 
 - `tests/kicad.py` and `tests/kicad_read.py`: KiCad's files are read only through KiCad's own Python module, `pcbnew`. Rattle can't load it.
 - `tests/client.py`: the MCP client that `tests/kicad.py` speaks to the server through. Nothing else uses it: the example went to Rattle on 21 December.
+- `bench/spec.py` and `bench/small.py`: the full run's Python imports them (`bench/stations.py`, `judge.py`, `firmware/build.py`, `tests/carry.py`, `tests/firmware.py`, `tests/stations.py`, `tests/control.py`). They go with it. Their twins, `//spec` and `gates/`'s `small`, are what every Rattle reader uses.
 
 ### Viewer, papers and materials: retired on 21 December
 
@@ -222,8 +223,8 @@ Eleven files went: `stages/run.py`, `place.py`, `s01_design.py`, `s02_supply.py`
 and `s06_house.py` to `s10_country.py`. `//place:stages` runs all ten stages in their place: stages 1 to 5 in
 `lifecycle/`, 6 to 10 and what all ten share in `place/`, the draws in `draw/`.
 
-Four files stay, only because the grading group's Python imports them. Each says so in its header, and each goes with
-the grading group:
+Four files stayed, only because the grading group's Python imported them, and went with it later the same day
+("Grading and tools", below):
 
 | Kept | Imported by | What of it they use |
 | --- | --- | --- |
