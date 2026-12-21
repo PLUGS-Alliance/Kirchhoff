@@ -1,0 +1,13 @@
+{
+  "case": "gridlabd-default-resistance",
+  "sha256": {
+    "stations/home-gridlabd.json": "bd4ee6f8d3909602c0b049c074c9908313d3c1c9584b1a8d4ba2637f6ec091e8",
+    "places/houses/gridlabd-default-resistance.json": "efd7865260bea8be525a923b500586a2a644231d2defa131822a0609a40c0521",
+    "places/houses/gridlabd-default-furnished.json": "4db8cedf186ccea180162a127d0ba2d15a18d4808096842364799b57f351f8e4",
+    "places/houses/gridlabd-default.json": "40a26cb535ad6b40dba1b94af6241a5a48f1211f1547a9bd6e4e63b1cb9240c6",
+    "catalogue/parts/fridge-150W.json": "aa1271fa8304c5f78c94c7e428c80888bb584441c572f961bbb41a0333dadf4b",
+    "catalogue/parts/plug-loads-400W.json": "b70074c8a8699a952f693f6ef18c769d986ce2ae62669aead4bf5cf40de95ef4",
+    "catalogue/parts/lights-200W.json": "25db394efe7d6772ee7f8d7cb2535a934cf178276ac0720fd69281b835568c6d",
+    "conditions/weather/made-up-cold-day.json": "4927e6002cd069f1aadf4f8cd33aba0ae688f377b8da686fc4096f5b60079a80"
+  }
+}

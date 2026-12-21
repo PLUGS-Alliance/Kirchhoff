@@ -1,0 +1,40 @@
+{
+  "about": "GridLAB-D 5.3.0's default curves for a heat pump and an air conditioner: how each one's capacity and its coefficient of performance change with the outdoor temperature, as polynomials in degrees Fahrenheit from the constant term up (house_e::update_system). A capacity curve multiplies the rated capacity; a curve of performance divides the rated coefficient, and holds the temperature within its limit first. Of what an air conditioner moves, the part that cools the air is its capacity over 1 + base + share / (1 + e^(center - slope x humidity)), with the outdoor humidity as a fraction; the share is the house's. These are GridLAB-D's generic machine, not a measured one.",
+  "sources": {
+    "gld-house": "GridLAB-D 5.3.0, residential/house_e.cpp, PNNL, github.com/gridlab-d/gridlab-d, tag v5.3.0, commit 1b2e463"
+  },
+  "kind": "hvac-curves",
+  "heating_capacity": {
+    "unit": "degF",
+    "coefficients": [0.34148808, 0.00894102, 0.00010787],
+    "mark": "K",
+    "source": "gld-house:2346"
+  },
+  "heating_cop": {
+    "unit": "degF",
+    "coefficients": [2.03914613, -0.03906753, 0.00045617, -0.00000203],
+    "high": 80,
+    "divides": true,
+    "mark": "K",
+    "source": "gld-house:2297-2301"
+  },
+  "cooling_capacity": {
+    "unit": "degF",
+    "coefficients": [1.48924533, -0.00514995],
+    "mark": "K",
+    "source": "gld-house:2361"
+  },
+  "cooling_cop": {
+    "unit": "degF",
+    "coefficients": [-0.01363961, 0.01066989],
+    "low": 40,
+    "divides": true,
+    "mark": "K",
+    "source": "gld-house:2320-2324"
+  },
+  "latent": {
+    "base": ["0.1", "K", "gld-house:2504"],
+    "center": ["4", "K", "gld-house:2504"],
+    "slope": ["10", "K", "gld-house:2504"]
+  }
+}

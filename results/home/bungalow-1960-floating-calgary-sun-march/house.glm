@@ -1,0 +1,73 @@
+// bungalow-1960-floating-calgary-sun-march -- written by homecheck from the case file. Don't edit it.
+#set double_format=%+.17lg
+clock {
+  timezone MST7;
+  starttime '2027-03-15 00:00:00';
+  stoptime '2027-03-22 00:00:00';
+}
+module climate;
+module residential { implicit_enduses NONE; }
+module tape;
+object climate {
+  name weather;
+  tmyfile weather.tmy3;
+  interpolate NONE;
+}
+object house {
+  name house;
+  floor_area 1100.0716445877335;
+  number_of_stories 1.0;
+  ceiling_height 8.00524934383202;
+  aspect_ratio 1.5;
+  window_wall_ratio 0.12;
+  number_of_doors 2.0;
+  interior_exterior_wall_ratio 1.5;
+  exterior_wall_fraction 1.0;
+  exterior_ceiling_fraction 1.0;
+  exterior_floor_fraction 1.0;
+  Rroof 19.988316647207732;
+  Rwall 8.006683656978097;
+  Rfloor 9.994158323603866;
+  Rwindows 1.8171196952007032;
+  Rdoors 3.009604495176165;
+  airchange_per_hour 0.6;
+  total_thermal_mass_per_floor_area 2.0;
+  interior_surface_heat_transfer_coeff 1.46;
+  window_exterior_transmission_coefficient 0.6;
+  mass_internal_gain_fraction 0.5;
+  mass_solar_gain_fraction 0.5;
+  window_shading 0.67;
+  include_solar_quadrant N|E|S|W;
+  heating_system_type NONE;
+  cooling_system_type NONE;
+  auxiliary_system_type NONE;
+  fan_type NONE;
+  thermostat_control NONE;
+  heating_setpoint 68.0;
+  cooling_setpoint 88.0;
+  thermostat_deadband 2.0;
+  thermostat_cycle_time 120;
+  air_temperature 68.0;
+  mass_temperature 68.0;
+  object ZIPload { name fridge; base_power 0.15; heatgain_fraction 1.0; power_fraction 1.0; impedance_fraction 0.0; current_fraction 0.0; power_pf 1.0; };
+  object ZIPload { name plugs; base_power 0.4; heatgain_fraction 0.9; power_fraction 1.0; impedance_fraction 0.0; current_fraction 0.0; power_pf 1.0; };
+  object ZIPload { name lights; base_power 0.2; heatgain_fraction 1.0; power_fraction 1.0; impedance_fraction 0.0; current_fraction 0.0; power_pf 1.0; };
+}
+object recorder {
+  parent house;
+  property air_temperature,mass_temperature,outdoor_temperature,UA,air_heat_capacity,mass_heat_capacity,mass_heat_coeff,heat_cool_gain,internal_gain,system_mode,solar_gain;
+  interval 60;
+  file gridlabd.csv;
+}
+object recorder {
+  parent house;
+  property system_mode;
+  interval -1;
+  file modes.csv;
+}
+object recorder {
+  parent house;
+  property heat_cool_gain,hvac_load;
+  interval -1;
+  file gains.csv;
+}

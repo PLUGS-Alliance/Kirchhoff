@@ -1,0 +1,30 @@
+{
+  "about": "A 1960s bungalow in Calgary, as we guess one is: one storey, a gas furnace, little insulation. No real house was measured. Each figure is a guess until it is replaced by one from an EnerGuide record.",
+  "sources": {
+    "guess": "our guess at a 1960s Calgary bungalow, 20 December 2026, not a measured house",
+    "gld": "places/houses/gridlabd-default.json"
+  },
+  "kind": "house",
+  "like": "places/houses/gridlabd-default.json",
+  "envelope": {
+    "floor_area": ["102.2 m2", "?", "guess"],
+    "storeys": ["1", "?", "guess"],
+    "ceiling_height": ["2.44 m", "?", "guess"],
+    "window_wall_ratio": ["0.12", "?", "guess"],
+    "doors": ["2", "?", "guess"],
+    "roof": ["3.52 m2 K/W", "?", "guess"],
+    "wall": ["1.41 m2 K/W", "?", "guess"],
+    "floor": ["1.76 m2 K/W", "?", "guess"],
+    "window": ["0.32 m2 K/W", "?", "guess"],
+    "door": ["0.53 m2 K/W", "?", "guess"],
+    "air_changes": ["0.6 /h", "?", "guess"]
+  },
+  "heating": {
+    "kind": "gas",
+    "capacity": ["17585 W", "?", "guess: 60,000 Btu/h, a furnace of that time"]
+  },
+  "thermostat": {
+    "heat_setpoint": ["20 degC", "?", "guess"]
+  },
+  "appliances": ["catalogue/parts/fridge-150W.json", "catalogue/parts/plug-loads-400W.json", "catalogue/parts/lights-200W.json"]
+}

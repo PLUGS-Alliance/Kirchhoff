@@ -1,0 +1,172 @@
+-- The two-node house of GridLAB-D's residential module, by equivalent thermal parameters, over any ordered field.
+--
+-- The air (Ta) and the mass (Tm) of a house, with the outdoors at To and the gains Qa and Qm held:
+--   Ca Ta' = Hm (Tm - Ta) - UA (Ta - To) + Qa
+--   Cm Tm' = Hm (Ta - Tm) + Qm
+-- Below, ta1 and ta2 stand for Ta' and Ta'', tm1 for Tm'. The closed form is Ta = k1 e^(r1 t) + k2 e^(r2 t) + Teq;
+-- e1 and e2 stand for k1 e^(r1 t) and k2 e^(r2 t), so that Ta' = r1 e1 + r2 e2 and Ta'' = r1^2 e1 + r2^2 e2.
+-- Everything here is algebra, so it holds in any ordered field. `Flow.antt` adds the calculus over the reals.
+
+from Prim.Native.Nat use suc, zero, ℕ
+from reals.Field.CompleteField use OrderedField, neg, whole, 𝟘, 𝟙, ◌#◌, ◌*◌, ◌+◌, ◌-◌, ◌<◌, ◌^◌, ◌≤◌, inv
+from reals.Field.FieldLaws use <_of_gap, mul-pos, mul-inv, not-≤_of_<, ≤_of_<
+from reals.Field.Size use ◌≺◌
+from reals.Field.Solve use
+    algebra, fold-rat, reify, with, ◌▸◌, decide, lin, multiple, of_<, of_≡, over, refute, square, to_≡, ◌&◌, ◌✕◌,
+    con, var, ⊖, ◌⊕◌, ◌⊗◌, alike, follows, ring
+from std.List use [], ◌∷◌
+from std.Logic use inl, inr
+from std.Path use ◌≡◌
+
+mod _ {ℓ} {R : Type ℓ} ⦃𝓕 : OrderedField R⦄ where
+
+  -- The first law at each moment: what the air and the mass gain together is the heat put in less the heat lost.
+  pub first_law : (hm ua qa qm to ta tm : R)
+      → (hm * (tm - ta) - ua * (ta - to) + qa) + (hm * (ta - tm) + qm) ≡ qa + qm - ua * (ta - to)
+  first_law = over (algebra R) 7 _ λ ρ. simp (reify, fold-rat ρ) (ring _ _ _ _ unfold alike in tt)
+
+  -- Eliminate the mass: Hm times the air's equation of second order has these three coefficients.
+  -- A = Ca Cm, B = Cm (UA + Hm) + Ca Hm, C = UA Hm. Its discriminant is a square plus 4 Ca Cm Hm^2.
+  pub discriminant : (ca cm hm ua : R)
+      → (cm * (ua + hm) + ca * hm) ^ 2 - whole 4 * (ca * cm) * (ua * hm)
+        ≡ (cm * (ua + hm) - ca * hm) ^ 2 + whole 4 * (ca * cm * (hm * hm))
+  discriminant = over (algebra R) 4 _ λ ρ. simp (reify, fold-rat ρ) (ring _ _ _ _ unfold alike in tt)
+
+  -- The discriminant is above zero when the capacities and the coupling are, so the two rates are real and apart.
+  pub discriminant_pos : (ca cm hm ua : R) → 𝟘 < ca → 𝟘 < cm → 𝟘 < hm
+      → 𝟘 < (cm * (ua + hm) + ca * hm) ^ 2 - whole 4 * (ca * cm) * (ua * hm)
+  discriminant_pos ca cm hm ua h1 h2 h3 =
+      let d = mul-pos _ _ (mul-pos _ _ h1 h2) (mul-pos _ _ h3 h3) in
+      <_of_gap _ _ _ d (≤_of_< _ _ d ▸ go ca cm hm ua)
+    where
+      go : (ca cm hm ua : R) → 𝟘 ≤ ca * cm * (hm * hm)
+          → 𝟘 + ca * cm * (hm * hm) ≤ (cm * (ua + hm) + ca * hm) ^ 2 - whole 4 * (ca * cm) * (ua * hm)
+      go = over (algebra R) 4 _ λ ρ. simp (reify, fold-rat ρ) λ k.
+          lin (k & square (var 1 ⊗ (var 3 ⊕ var 2) ⊕ ⊖ (var 0 ⊗ var 2))) unfold follows in tt
+
+  -- The closed form solves the air's equation of second order, at each root of its polynomial.
+  pub solves : (ca cm hm ua qa qm to r1 r2 e1 e2 teq : R)
+      → (ca * cm) * (r1 * r1) + (cm * (ua + hm) + ca * hm) * r1 + ua * hm ≡ 𝟘
+      → (ca * cm) * (r2 * r2) + (cm * (ua + hm) + ca * hm) * r2 + ua * hm ≡ 𝟘
+      → ua * teq ≡ qa + qm + ua * to
+      → (ca * cm) * (r1 * (r1 * e1) + r2 * (r2 * e2)) + (cm * (ua + hm) + ca * hm) * (r1 * e1 + r2 * e2)
+          + (ua * hm) * (e1 + e2 + teq)
+        ≡ hm * (qa + qm + ua * to)
+  solves = over (algebra R) 12 _ λ ρ. simp (reify, fold-rat ρ) λ h1 h2 h3.
+      to_≡ (lin (multiple (var 9) (of_≡ h1) & multiple (var 10) (of_≡ h2) & multiple (var 2) (of_≡ h3))
+        unfold follows in tt)
+
+  -- With the mass taken from the air's equation, the mass's own equation holds, times Hm.
+  pub mass_follows : (ca cm hm ua qa qm to ta ta1 ta2 tm tm1 : R)
+      → hm * tm ≡ ca * ta1 + (ua + hm) * ta - ua * to - qa
+      → hm * tm1 ≡ ca * ta2 + (ua + hm) * ta1
+      → (ca * cm) * ta2 + (cm * (ua + hm) + ca * hm) * ta1 + (ua * hm) * ta ≡ hm * (qa + qm + ua * to)
+      → hm * (cm * tm1) ≡ hm * (hm * (ta - tm) + qm)
+  mass_follows = over (algebra R) 12 _ λ ρ. simp (reify, fold-rat ρ) λ h1 h2 h3.
+      to_≡ (lin (multiple (var 1) (of_≡ h2) & multiple (var 2) (of_≡ h1) & of_≡ h3) unfold follows in tt)
+
+  -- What is equal times a number that isn't zero is equal.
+  pub cancel_left : (c a b : R) (h : c # 𝟘) → c * a ≡ c * b → a ≡ b
+  cancel_left c a b h e = with [ inv c h, c, a, b ] λ ρ i x y z.
+      mul-inv c h ▸ e ▸ rw (i, x, y, z) (simp (reify, fold-rat ρ) λ k m.
+        to_≡ (lin (multiple (var 2) (of_≡ m) & multiple (var 3) (of_≡ m) & multiple (var 0) (of_≡ k))
+          unfold follows in tt))
+
+  -- The first law along the solution: with both equations, the stored heat Ca Ta + Cm Tm changes as the heat put in
+  -- less the heat lost through the envelope.
+  pub balance : (ca cm hm ua qa qm to ta ta1 tm tm1 : R)
+      → ca * ta1 ≡ hm * (tm - ta) - ua * (ta - to) + qa
+      → cm * tm1 ≡ hm * (ta - tm) + qm
+      → ca * ta1 + cm * tm1 ≡ qa + qm - ua * (ta - to)
+  balance = over (algebra R) 11 _ λ ρ. simp (reify, fold-rat ρ) λ h1 h2.
+      to_≡ (lin (of_≡ h1 & of_≡ h2) unfold follows in tt)
+
+  -- Both rates are below zero, so each term of the closed form dies away: no root is at or above zero.
+  pub decays : (ca cm hm ua r : R) → 𝟘 < ca → 𝟘 < cm → 𝟘 < hm → 𝟘 < ua
+      → (ca * cm) * (r * r) + (cm * (ua + hm) + ca * hm) * r + ua * hm ≡ 𝟘
+      → r ≺ 𝟘
+  decays ca cm hm ua r h1 h2 h3 h4 e =
+      ≤_of_< _ _ (mul-pos _ _ h1 h2)
+      ▸ ≤_of_< _ _ (mul-pos _ _ h2 h4)
+      ▸ ≤_of_< _ _ (mul-pos _ _ h2 h3)
+      ▸ ≤_of_< _ _ (mul-pos _ _ h1 h3)
+      ▸ not-≤_of_< _ _ (mul-pos _ _ h4 h3)
+      ▸ e
+      ▸ go ca cm hm ua r
+    where
+      go : (ca cm hm ua r : R)
+          → (ca * cm) * (r * r) + (cm * (ua + hm) + ca * hm) * r + ua * hm ≡ 𝟘
+          → 𝟘 ≺ ua * hm
+          → 𝟘 ≤ ca * hm
+          → 𝟘 ≤ cm * hm
+          → 𝟘 ≤ cm * ua
+          → 𝟘 ≤ ca * cm
+          → r ≺ 𝟘
+      go = over (algebra R) 5 _ λ ρ. simp (reify, fold-rat ρ) λ e c b3 b2 b1 a g.
+          refute (of_≡ e & of_< c & (a ✕ square (var 4)) & ((b1 & b2 & b3) ✕ g)) unfold follows in tt
+
+  -- The air's equation, from the mass that it gives.
+  pub air_from_mass : (ca hm ua qa to ta ta1 tm : R)
+      → hm * tm ≡ ca * ta1 + (ua + hm) * ta - ua * to - qa
+      → ca * ta1 ≡ hm * (tm - ta) - ua * (ta - to) + qa
+  air_from_mass = over (algebra R) 8 _ λ ρ. simp (reify, fold-rat ρ) λ h.
+      to_≡ (lin (of_≡ h) unfold follows in tt)
+
+  -- The whole: at the roots of the house's polynomial, the closed form for the air, and the mass that the air's
+  -- equation gives, solve both equations of the house, and the house keeps the first law.
+  pub closed_form : (ca cm hm ua qa qm to r1 r2 e1 e2 teq tm tm1 : R) → 𝟘 < hm
+      → (ca * cm) * (r1 * r1) + (cm * (ua + hm) + ca * hm) * r1 + ua * hm ≡ 𝟘
+      → (ca * cm) * (r2 * r2) + (cm * (ua + hm) + ca * hm) * r2 + ua * hm ≡ 𝟘
+      → ua * teq ≡ qa + qm + ua * to
+      → hm * tm ≡ ca * (r1 * e1 + r2 * e2) + (ua + hm) * (e1 + e2 + teq) - ua * to - qa
+      → hm * tm1 ≡ ca * (r1 * (r1 * e1) + r2 * (r2 * e2)) + (ua + hm) * (r1 * e1 + r2 * e2)
+      → (ca * (r1 * e1 + r2 * e2) ≡ hm * (tm - (e1 + e2 + teq)) - ua * ((e1 + e2 + teq) - to) + qa)
+        × (cm * tm1 ≡ hm * ((e1 + e2 + teq) - tm) + qm)
+        × (ca * (r1 * e1 + r2 * e2) + cm * tm1 ≡ qa + qm - ua * ((e1 + e2 + teq) - to))
+  closed_form ca cm hm ua qa qm to r1 r2 e1 e2 teq tm tm1 h k1 k2 eq m m1 =
+      let ta = e1 + e2 + teq in
+      let ta1 = r1 * e1 + r2 * e2 in
+      let ta2 = r1 * (r1 * e1) + r2 * (r2 * e2) in
+      let air = air_from_mass ca hm ua qa to ta ta1 tm m in
+      let mass = cancel_left hm (cm * tm1) (hm * (ta - tm) + qm) (inr h)
+          (mass_follows ca cm hm ua qa qm to ta ta1 ta2 tm tm1 m m1
+            (solves ca cm hm ua qa qm to r1 r2 e1 e2 teq k1 k2 eq)) in
+      (air, mass, balance ca cm hm ua qa qm to ta ta1 tm tm1 air mass)
+
+  -- GridLAB-D's start: its k1 and k2 (house_e.cpp:2259-2261) give the air its temperature and its rate at the start.
+  pub start : (r1 r2 ta dta teq k1 k2 : R)
+      → (r2 - r1) * k1 ≡ r2 * ta - r2 * teq - dta
+      → k2 ≡ ta - teq - k1
+      → (k1 + k2 + teq ≡ ta) × (r1 * k1 + r2 * k2 ≡ dta)
+  start = over (algebra R) 7 _ λ ρ. simp (reify, fold-rat ρ) λ h k.
+      (to_≡ (lin (of_≡ k) unfold follows in tt),
+        to_≡ (lin (of_≡ h & multiple (var 1) (of_≡ k)) unfold follows in tt))
+
+  -- GridLAB-D's mass (house_e.cpp:2670): Tm = A3 e1 + A4 e2 + Qm/Hm + (Qa + Qm)/UA + To, with A3 and A4 as at
+  -- lines 2184-2185 and Teq = (Qa + Qm)/UA + To, is the mass that the air's equation gives.
+  pub gridlabd_mass : (ca hm ua qa qm to r1 r2 e1 e2 teq a3 a4 tm : R)
+      → hm * a3 ≡ ca * r1 + (ua + hm)
+      → hm * a4 ≡ ca * r2 + (ua + hm)
+      → ua * teq ≡ qa + qm + ua * to
+      → hm * tm ≡ hm * (a3 * e1) + hm * (a4 * e2) + qm + hm * teq
+      → hm * tm ≡ ca * (r1 * e1 + r2 * e2) + (ua + hm) * (e1 + e2 + teq) - ua * to - qa
+  gridlabd_mass = over (algebra R) 14 _ λ ρ. simp (reify, fold-rat ρ) λ h3 h4 eq m.
+      to_≡ (lin (of_≡ m & multiple (var 8) (of_≡ h3) & multiple (var 9) (of_≡ h4) & of_≡ eq) unfold follows in tt)
+
+  -- What the ledger needs at each moment: with j1 r1 = k1 and j2 r2 = k2, the stored heat less the heat put in, plus
+  -- UA times the air's integral, does not change.
+  pub still : (ca cm ua qa qm to r1 r2 j1 j2 k1 k2 x1 x2 teq ta1 tm1 : R)
+      → r1 * j1 ≡ k1
+      → r2 * j2 ≡ k2
+      → ca * ta1 + cm * tm1 ≡ qa + qm - ua * (k1 * x1 + k2 * x2 + teq - to)
+      → ca * ta1 + cm * tm1 + ua * (r1 * (j1 * x1) + r2 * (j2 * x2) + teq * 𝟙) + neg ((qa + qm + ua * to) * 𝟙) ≡ 𝟘
+  still = over (algebra R) 17 _ λ ρ. simp (reify, fold-rat ρ) λ h1 h2 b.
+      to_≡ (lin (of_≡ b & multiple (var 2 ⊗ var 12) (of_≡ h1) & multiple (var 2 ⊗ var 13) (of_≡ h2))
+        unfold follows in tt)
+
+  -- The ledger from a quantity that does not change.
+  pub ledger_of : (ca cm ua q ax mx sx ay my sy x y : R)
+      → ca * ax + cm * mx + ua * sx - q * x ≡ ca * ay + cm * my + ua * sy - q * y
+      → ca * ay + cm * my - (ca * ax + cm * mx) ≡ q * (y - x) - ua * (sy - sx)
+  ledger_of = over (algebra R) 12 _ λ ρ. simp (reify, fold-rat ρ) λ h.
+      to_≡ (lin (of_≡ h) unfold follows in tt)

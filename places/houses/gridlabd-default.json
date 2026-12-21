@@ -1,0 +1,53 @@
+{
+  "about": "GridLAB-D 5.3.0's default house: each figure that house_e::init gives a house whose model names none, in GridLAB-D's own units, with the line it comes from. A house file that names this one under `like` takes from it each figure it doesn't give itself. GridLAB-D fixes the air's figures and the door's size whatever a model says, so a deck for GridLAB-D refuses a house that changes them. BtuGLD is GridLAB-D's Btu, 3,412 of them to a kilowatt-hour (residential/residential.h, BTUPHPKW).",
+  "sources": {
+    "gld-house": "GridLAB-D 5.3.0, residential/house_e.cpp, PNNL, github.com/gridlab-d/gridlab-d, tag v5.3.0, commit 1b2e463",
+    "gld-btu": "GridLAB-D 5.3.0, residential/residential.h:26, BTUPHPKW (1e3 * 3.4120), same commit"
+  },
+  "kind": "house",
+  "envelope": {
+    "floor_area": ["2500 ft2", "K", "gld-house:1734"],
+    "storeys": ["1", "K", "gld-house:1728"],
+    "ceiling_height": ["8 ft", "K", "gld-house:1735"],
+    "aspect_ratio": ["1.5", "K", "gld-house:1733"],
+    "window_wall_ratio": ["0.15", "K", "gld-house:1737"],
+    "doors": ["4", "K", "gld-house:1739"],
+    "door_width": ["3 ft", "K", "gld-house:1778"],
+    "door_height": ["78 in", "K", "gld-house:1778"],
+    "interior_exterior_wall_ratio": ["1.5", "K", "gld-house:1741, for six rooms on each floor"],
+    "exterior_wall_fraction": ["1", "K", "gld-house:1742"],
+    "exterior_ceiling_fraction": ["1", "K", "gld-house:1743"],
+    "exterior_floor_fraction": ["1", "K", "gld-house:1744"],
+    "roof": ["30 h ft2 degF/BtuGLD", "K", "gld-house:1748"],
+    "wall": ["19 h ft2 degF/BtuGLD", "K", "gld-house:1749"],
+    "floor": ["22 h ft2 degF/BtuGLD", "K", "gld-house:1750"],
+    "window": ["0.47 BtuGLD/(h ft2 degF)", "K", "gld-house:1241 by way of 1751: two panes of low-e glass in a thermal-break frame, the defaults at 593 to 596"],
+    "door": ["5 h ft2 degF/BtuGLD", "K", "gld-house:1752"],
+    "air_changes": ["0.5 /h", "K", "gld-house:1775"],
+    "mass_per_floor_area": ["2 BtuGLD/(degF ft2)", "K", "gld-house:1772"],
+    "surface_coefficient": ["1.46 BtuGLD/(h ft2 degF)", "K", "gld-house:1773"],
+    "glazing_shgc": ["0.67", "K", "gld-house:1074 by way of 1747: two clear panes in a thermal-break frame"],
+    "window_transmission": ["0.6", "K", "gld-house:1745, a window with a screen"],
+    "mass_internal_gain_fraction": ["0.5", "K", "gld-house:1768"],
+    "mass_solar_gain_fraction": ["0.5", "K", "gld-house:1767"]
+  },
+  "air": {
+    "density": ["0.0735 lb/ft3", "K", "gld-house:1754"],
+    "specific_heat": ["0.2402 BtuGLD/(lb degF)", "K", "gld-house:1755, at 80 degF"]
+  },
+  "heating": {
+    "kind": "none"
+  },
+  "cooling": {
+    "kind": "none"
+  },
+  "thermostat": {
+    "heat_setpoint": ["70 degF", "K", "gld-house:1791"],
+    "cool_setpoint": ["75 degF", "K", "gld-house:1792"],
+    "deadband": ["2 degR", "K", "gld-house:1797"],
+    "cycle_time": ["120 s", "K", "gld-house:1798"],
+    "last_mode_timer": ["6 h", "K", "gld-house:1846"],
+    "warn_high": ["95 degF", "K", "gld-house:192, the temperature the house watches for as too hot when it has no cooling"]
+  },
+  "appliances": []
+}

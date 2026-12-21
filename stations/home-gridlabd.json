@@ -1,0 +1,403 @@
+{
+  "about": "The home station: the home crate's house, run beside GridLAB-D 5.3.0's on the same house and weather, and judged by how far apart the two are. It is a check of a port, not of a device: GridLAB-D is the yardstick. The limits were set before the first comparison was run, from what each check ought to give if the port is faithful, and they are not to be widened to make a case pass. The planted faults are small changes to the port's copy of a case, each of which the judge has to refuse.",
+  "sources": {
+    "limits-first": "set before the first comparison was run, kirchhoff whole-stack, commit ff19112, homecheck/src/judge.rs; the reasons are in `why` beside each",
+    "gld-release": "GridLAB-D 5.3.0, github.com/gridlab-d/gridlab-d, release v5.3.0, GridLAB-D-5.3.0-Linux.tar.gz",
+    "gld-house": "GridLAB-D 5.3.0, residential/house_e.cpp, commit 1b2e463",
+    "check": "our choice for the check, 20 December 2026",
+    "gld-tz": "GridLAB-D 5.3.0, share/tzinfo.txt:110, MST7, Mountain with no daylight time",
+    "gld-climate": "GridLAB-D 5.3.0, climate/climate.cpp and climate/solar_angles.cpp, commit 1b2e463",
+    "gld-units": "GridLAB-D 5.3.0, gldcore/unitfile.txt, commit 1b2e463, which climate.cpp:894 uses to turn a TMY file's degC into degF",
+    "limits-planted-energy": "added after the first run of the heat pump's cases, kirchhoff whole-stack, 21 December 2026: the planted COP faults read as inert, since a COP changes what a machine draws and not the temperatures, and the test of inertness looked only at the temperatures and switches. This limit decides which faults count, not whether a case passes",
+    "limits-first-hvac": "set before the first comparison with cooling and a heat pump was run, kirchhoff whole-stack, 21 December 2026; the reasons are in `why` beside each",
+    "limits-first-sun": "set before the first comparison with the sun was run, kirchhoff whole-stack, 21 December 2026; the reasons are in `why` beside each"
+  },
+  "kind": "port-check",
+  "solver": "home",
+  "reference": {
+    "program": "GridLAB-D 5.3.0",
+    "image": "kirchhoff/gridlabd:5.3.0, built from home/gridlabd/Dockerfile",
+    "release_sha256": "160cff7ae04ec769ed89e6fa607f10907ff8a7868c22f8b4d6fa1ed2a5c91b6c"
+  },
+  "fixed_by_reference": {
+    "about": "GridLAB-D sets these whatever its model says (gld-house:1754, 1755 and 1778), so a house that changes them can't be checked against it.",
+    "house": "places/houses/gridlabd-default.json",
+    "keys": ["air.density", "air.specific_heat", "envelope.door_width", "envelope.door_height"],
+    "curves": "catalogue/parts/hvac-curves-gridlabd-default.json"
+  },
+  "settings": {
+    "record_every": ["60 s", "K", "check"],
+    "cooling_above_heating": ["20 degR", "K", "check: GridLAB-D's cooling setpoint is put this far above the heating's, so its thermostat never asks for cooling"],
+    "crossing_within": ["1 us", "K", "check: the port finds the moment the air reaches the thermostat's next temperature to a microsecond; GridLAB-D asks for 1e-8 h, 36 us (gldcore/solvers/etp.cpp)"],
+    "clock_zone": "MST7",
+    "tmy3_reading": {
+      "about": "How GridLAB-D lays a TMY3 typical year on its clock, for the cases the sun reaches. The port reads the same EPW hours the same way, so that the two take the same weather.",
+      "record_holds_from": ["1 h", "K", "gld-climate:2059-2073: in the hour from h:00, the climate takes the record of the hour that ends at h:00, the hour before, 'as TMY are summarized values for the preceding hour'"],
+      "sun_at": ["1 h", "K", "gld-climate:915: the sun's place for a record is worked out at its hour's end"],
+      "position_step": ["1 arcmin", "K", "gld-climate:314-321 and 805-815: the latitude and longitude are cut to whole degrees, and the rest rounded to whole minutes of arc"],
+      "kelvin_at_zero_celsius": ["273.14 K", "K", "gld-units:101, degC=K-273.14, where SI has 273.15"],
+      "rankine_at_zero_fahrenheit": ["459.65 degR", "K", "gld-units:102, degF=R-459.65, where the definition is 459.67"],
+      "kelvin_per_rankine": ["0.55555556", "K", "gld-units:100, R=0.55555556 K, where the definition is 5/9"],
+      "temperature_found": "The first case with the sun, on 21 December 2026, was 1.1 mK from GridLAB-D with the sun 1.6e-12 W apart: GridLAB-D's outdoor temperature at 5 degC was 41.001995994784068 degF, not 41. Its unit file's three rounded constants put every temperature it reads from a TMY file about 0.002 degF warm, so the port reads the same hours through the same three constants. A case the sun doesn't reach plays its temperatures to GridLAB-D in degF, which nothing converts."
+    }
+  },
+  "limits": {
+    "parameters": ["1e-9", "E", "limits-first"],
+    "temperature_floating": ["1e-6 K", "E", "limits-first"],
+    "temperature_controlled": ["0.01 K", "E", "limits-first"],
+    "switch": ["2 s", "E", "limits-first"],
+    "heat": ["1e-3", "E", "limits-first"],
+    "same_answer": ["1e-12 K", "E", "limits-first"],
+    "solar": ["1e-9", "E", "limits-first-sun"],
+    "cool": ["1e-3", "E", "limits-first-hvac"],
+    "hvac_energy": ["1e-3", "E", "limits-first-hvac"],
+    "same_energy": ["1e-12", "E", "limits-planted-energy"]
+  },
+  "why": {
+    "parameters": "UA, Ca, Cm and Hm are a few lines of algebra, so the port's and GridLAB-D's agree to rounding, and GridLAB-D writes 17 digits.",
+    "temperature_floating": "a house with no thermostat has an exact solution, two exponentials, so its temperatures agree to rounding too.",
+    "temperature_controlled": "a house under its thermostat switches at whole seconds, and a switch one second apart moves the air by a few thousandths of a kelvin.",
+    "switch": "GridLAB-D rounds each crossing up to a whole second, so a crossing within rounding of a whole second may land one second apart; two is allowed.",
+    "heat": "the heat is the capacity times the seconds on, so a switch a second apart moves it by a part in a thousand or less over a day.",
+    "same_answer": "a planted fault that moves no record by more than this leaves the port's answer as it was, and is counted apart, as inert.",
+    "solar": "the port and GridLAB-D work out the sun from the same whole numbers of watts by the same formulas, and differ only in the order of their sums and in GridLAB-D's turning watts per square metre into watts per square foot and Btu per hour, each a rounding of a part in 1e16; a part in 1e9 of the run's peak leaves room for many such steps and none for a mistake: an hour late, a minute of latitude or a thousandth of the window's aperture is a part in 1e4 or more.",
+    "cool": "the heat the cooling takes is its sensible capacity times the seconds it runs, so, as for the heating, a switch a second apart moves it by a part in a thousand or less over a day.",
+    "same_energy": "two runs of the port that differ only in rounding give energies a part in 10^15 apart or less; a planted fault that moves an energy by more than a part in 10^12 changed the answer, and the judge has to catch it.",
+    "hvac_energy": "the energy drawn is each machine's draw times the seconds it runs, so the same holds; GridLAB-D's draw, hvac_load, is in kW with 17 digits.",
+    "clock_zone": "GridLAB-D writes its records' times in the clock's zone. In a zone with daylight time, an hour is skipped in spring and repeated in autumn, and the records no longer line up with the port's seconds. CWEC's hours are in local standard time, UTC-7 for Calgary, so the clock keeps Mountain standard time all year (gld-tz). Found when the first full year failed on 20 December 2026."
+  },
+  "findings": {
+    "home.parameters": "one of UA, Ca, Cm and Hm is further from GridLAB-D's than limits.parameters",
+    "home.temperature": "the air or the mass is further from GridLAB-D's than the temperature limit, at some record",
+    "home.records": "a record that GridLAB-D wrote has none in the port, or too few were matched",
+    "home.switch_count": "the heating switched a different number of times",
+    "home.switch_direction": "a switch starts the heating in one and stops it in the other",
+    "home.switch_time": "a switch is further from GridLAB-D's than limits.switch",
+    "home.heat": "the heat over the run is further from GridLAB-D's than limits.heat",
+    "home.cool": "the heat the cooling took over the run is further from GridLAB-D's than limits.cool",
+    "home.heating_drawn": "the energy the heating and its fan drew over the run is further from GridLAB-D's than limits.hvac_energy",
+    "home.cooling_drawn": "the energy the cooling and its fan drew over the run is further from GridLAB-D's than limits.hvac_energy",
+    "home.solar": "in a case the sun reaches, the sun's heat through the windows is further from GridLAB-D's, at some record, than limits.solar of GridLAB-D's peak"
+  },
+  "faults": [
+    {
+      "id": "hm-high",
+      "says": "the air-to-mass conductance 0.1 % high",
+      "target": "house.hm",
+      "by": "times",
+      "amount": ["1.001", "K", "check"]
+    },
+    {
+      "id": "ua-high",
+      "says": "the envelope's conductance 0.1 % high",
+      "target": "house.ua",
+      "by": "times",
+      "amount": ["1.001", "K", "check"]
+    },
+    {
+      "id": "ca-low",
+      "says": "the air's heat capacity 0.1 % low",
+      "target": "house.ca",
+      "by": "times",
+      "amount": ["0.999", "K", "check"]
+    },
+    {
+      "id": "mass-gain-51",
+      "says": "51 % of the devices' heat into the mass, not 50",
+      "target": "house.mass_internal_gain_fraction",
+      "by": "set",
+      "amount": ["51 %", "K", "check"]
+    },
+    {
+      "id": "device-heat-low",
+      "says": "one device gives 1 % less of its power as heat",
+      "target": "first_device.heat_fraction",
+      "by": "add",
+      "amount": ["-1 %", "K", "check"]
+    },
+    {
+      "id": "outdoor-warm",
+      "says": "the outdoors 0.01 K warmer",
+      "target": "outdoor",
+      "by": "add",
+      "amount": ["0.01 K", "K", "check"]
+    },
+    {
+      "id": "cycle-121",
+      "says": "the thermostat waits 121 s after a switch, not 120",
+      "target": "thermostat.cycle_time",
+      "by": "add",
+      "amount": ["1 s", "K", "check"],
+      "when": "controlled"
+    },
+    {
+      "id": "band-wide",
+      "says": "the thermostat's band 1 % wider",
+      "target": "thermostat.deadband",
+      "by": "times",
+      "amount": ["1.01", "K", "check"],
+      "when": "controlled"
+    },
+    {
+      "id": "aperture-high",
+      "says": "the windows' solar aperture 0.1 % high",
+      "target": "house.solar_aperture",
+      "by": "times",
+      "amount": ["1.001", "K", "check"],
+      "when": "sun"
+    },
+    {
+      "id": "mass-solar-more",
+      "says": "a hundredth more of the sun's heat to the mass",
+      "target": "house.mass_solar_gain_fraction",
+      "by": "add",
+      "amount": ["0.01", "K", "check"],
+      "when": "sun"
+    },
+    {
+      "id": "latitude-minute",
+      "says": "the latitude a minute of arc further north",
+      "target": "sun.latitude",
+      "by": "add",
+      "amount": ["1 arcmin", "K", "check"],
+      "when": "sun"
+    },
+    {
+      "id": "sun-mid-hour",
+      "says": "the sun's place worked out at the middle of each hour, not its end",
+      "target": "sun.clock",
+      "by": "add",
+      "amount": ["-30 min", "K", "check"],
+      "when": "sun"
+    },
+    {
+      "id": "sky-hour-early",
+      "says": "each hour's light held from the start of its own hour, an hour early",
+      "target": "sun.from",
+      "by": "add",
+      "amount": ["-1 h", "K", "check"],
+      "when": "sun"
+    },
+    {
+      "id": "diffuse-half",
+      "says": "half the sky's diffuse light on each wall, as a wall that sees half the sky would get",
+      "target": "sun.diffuse",
+      "by": "times",
+      "amount": ["0.5", "K", "check"],
+      "when": "sun"
+    },
+    {
+      "id": "hp-cop-low",
+      "says": "the heat pump's rated COP 1 % low",
+      "target": "heating.cop",
+      "by": "times",
+      "amount": ["0.99", "K", "check"],
+      "when": "heat_pump"
+    },
+    {
+      "id": "hp-capacity-high",
+      "says": "the heat pump's rated capacity 0.1 % high",
+      "target": "heating.capacity",
+      "by": "times",
+      "amount": ["1.001", "K", "check"],
+      "when": "heat_pump"
+    },
+    {
+      "id": "ac-cop-low",
+      "says": "the air conditioner's rated COP 1 % low",
+      "target": "cooling.cop",
+      "by": "times",
+      "amount": ["0.99", "K", "check"],
+      "when": "cooling"
+    },
+    {
+      "id": "ac-capacity-high",
+      "says": "the air conditioner's rated capacity 0.1 % high",
+      "target": "cooling.capacity",
+      "by": "times",
+      "amount": ["1.001", "K", "check"],
+      "when": "cooling"
+    },
+    {
+      "id": "latent-more",
+      "says": "a latent share a hundredth higher",
+      "target": "cooling.latent_share",
+      "by": "add",
+      "amount": ["0.01", "K", "check"],
+      "when": "cooling"
+    },
+    {
+      "id": "fan-high",
+      "says": "the fan's power 1 % high",
+      "target": "fan.power",
+      "by": "times",
+      "amount": ["1.01", "K", "check"],
+      "when": "fan"
+    }
+  ],
+  "cases": [
+    {
+      "id": "bungalow-1960-floating",
+      "house": "places/houses/bungalow-1960.json",
+      "weather": "conditions/weather/made-up-cold-day.json",
+      "free_floating": true,
+      "start_air": ["20 degC", "K", "check"],
+      "start_mass": ["20 degC", "K", "check"],
+      "length": ["24 h", "K", "check"]
+    },
+    {
+      "id": "bungalow-1960-furnace",
+      "house": "places/houses/bungalow-1960.json",
+      "weather": "conditions/weather/made-up-cold-day.json",
+      "free_floating": false,
+      "start_air": ["20 degC", "K", "check"],
+      "start_mass": ["20 degC", "K", "check"],
+      "length": ["24 h", "K", "check"]
+    },
+    {
+      "id": "gridlabd-default-floating",
+      "house": "places/houses/gridlabd-default-furnished.json",
+      "weather": "conditions/weather/made-up-cold-day.json",
+      "free_floating": true,
+      "start_air": ["21 degC", "K", "check"],
+      "start_mass": ["21 degC", "K", "check"],
+      "length": ["24 h", "K", "check"]
+    },
+    {
+      "id": "gridlabd-default-resistance",
+      "house": "places/houses/gridlabd-default-resistance.json",
+      "weather": "conditions/weather/made-up-cold-day.json",
+      "free_floating": false,
+      "start_air": ["21 degC", "K", "check"],
+      "start_mass": ["21 degC", "K", "check"],
+      "length": ["24 h", "K", "check"]
+    },
+    {
+      "id": "new-two-storey-furnace",
+      "house": "places/houses/new-two-storey.json",
+      "weather": "conditions/weather/made-up-cold-day.json",
+      "free_floating": false,
+      "start_air": ["21 degC", "K", "check"],
+      "start_mass": ["21 degC", "K", "check"],
+      "length": ["24 h", "K", "check"]
+    },
+    {
+      "id": "bungalow-1960-floating-calgary-week",
+      "house": "places/houses/bungalow-1960.json",
+      "weather": "conditions/weather/calgary-cwec-2023.json",
+      "from": "2027-01-15",
+      "free_floating": true,
+      "start_air": ["20 degC", "K", "check"],
+      "start_mass": ["20 degC", "K", "check"],
+      "length": ["7 d", "K", "check"]
+    },
+    {
+      "id": "bungalow-1960-furnace-calgary-week",
+      "house": "places/houses/bungalow-1960.json",
+      "weather": "conditions/weather/calgary-cwec-2023.json",
+      "from": "2027-01-15",
+      "free_floating": false,
+      "start_air": ["20 degC", "K", "check"],
+      "start_mass": ["20 degC", "K", "check"],
+      "length": ["7 d", "K", "check"]
+    },
+    {
+      "id": "new-two-storey-furnace-calgary-year",
+      "house": "places/houses/new-two-storey.json",
+      "weather": "conditions/weather/calgary-cwec-2023.json",
+      "from": "2027-01-01",
+      "free_floating": false,
+      "start_air": ["21 degC", "K", "check"],
+      "start_mass": ["21 degC", "K", "check"],
+      "length": ["365 d", "K", "check"]
+    },
+    {
+      "id": "bungalow-1960-floating-calgary-sun-march",
+      "house": "places/houses/bungalow-1960.json",
+      "weather": "conditions/weather/calgary-cwec-2023.json",
+      "from": "2027-03-15",
+      "sun": true,
+      "free_floating": true,
+      "start_air": ["20 degC", "K", "check"],
+      "start_mass": ["20 degC", "K", "check"],
+      "length": ["7 d", "K", "check"]
+    },
+    {
+      "id": "bungalow-1960-furnace-calgary-sun-march",
+      "house": "places/houses/bungalow-1960.json",
+      "weather": "conditions/weather/calgary-cwec-2023.json",
+      "from": "2027-03-15",
+      "sun": true,
+      "free_floating": false,
+      "start_air": ["20 degC", "K", "check"],
+      "start_mass": ["20 degC", "K", "check"],
+      "length": ["7 d", "K", "check"]
+    },
+    {
+      "id": "gridlabd-default-floating-calgary-sun-july",
+      "house": "places/houses/gridlabd-default-furnished.json",
+      "weather": "conditions/weather/calgary-cwec-2023.json",
+      "from": "2027-07-10",
+      "sun": true,
+      "free_floating": true,
+      "start_air": ["22 degC", "K", "check"],
+      "start_mass": ["22 degC", "K", "check"],
+      "length": ["7 d", "K", "check"]
+    },
+    {
+      "id": "new-two-storey-furnace-calgary-sun-year",
+      "house": "places/houses/new-two-storey.json",
+      "weather": "conditions/weather/calgary-cwec-2023.json",
+      "from": "2027-01-01",
+      "sun": true,
+      "free_floating": false,
+      "start_air": ["21 degC", "K", "check"],
+      "start_mass": ["21 degC", "K", "check"],
+      "length": ["365 d", "K", "check"]
+    },
+    {
+      "id": "new-two-storey-heat-pump-calgary-sun-january",
+      "house": "places/houses/new-two-storey-heat-pump.json",
+      "weather": "conditions/weather/calgary-cwec-2023.json",
+      "from": "2027-01-15",
+      "sun": true,
+      "free_floating": false,
+      "start_air": ["21 degC", "K", "check"],
+      "start_mass": ["21 degC", "K", "check"],
+      "length": ["7 d", "K", "check"]
+    },
+    {
+      "id": "new-two-storey-heat-pump-calgary-sun-july",
+      "house": "places/houses/new-two-storey-heat-pump.json",
+      "weather": "conditions/weather/calgary-cwec-2023.json",
+      "from": "2027-07-10",
+      "sun": true,
+      "free_floating": false,
+      "start_air": ["21 degC", "K", "check"],
+      "start_mass": ["21 degC", "K", "check"],
+      "length": ["7 d", "K", "check"]
+    },
+    {
+      "id": "new-two-storey-heat-pump-calgary-sun-year",
+      "house": "places/houses/new-two-storey-heat-pump.json",
+      "weather": "conditions/weather/calgary-cwec-2023.json",
+      "from": "2027-01-01",
+      "sun": true,
+      "free_floating": false,
+      "start_air": ["21 degC", "K", "check"],
+      "start_mass": ["21 degC", "K", "check"],
+      "length": ["365 d", "K", "check"]
+    },
+    {
+      "id": "energuide-calgary-1979-furnace-sun-year",
+      "house": "places/houses/energuide-calgary-1979-two-storey.json",
+      "weather": "conditions/weather/calgary-cwec-2023.json",
+      "from": "2027-01-01",
+      "sun": true,
+      "free_floating": false,
+      "start_air": ["21 degC", "K", "check"],
+      "start_mass": ["21 degC", "K", "check"],
+      "length": ["365 d", "K", "check"]
+    }
+  ]
+}

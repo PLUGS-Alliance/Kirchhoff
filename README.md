@@ -38,6 +38,8 @@ Everything below is the twin's own calculation. Nothing has been measured on a r
 | `device/`, `json/` | The reader of a device file | Tested |
 | `layout/` | The search for places and for ways of the copper. The proved crate judges what it finds | Tested |
 | `twin/` | The stations | Tested |
+| `home/`, `homecheck/` | A house with devices in it: GridLAB-D's house, written again in Rattle, and the judge that runs GridLAB-D beside it. [`STACK.md`](STACK.md) maps the rest of the chain, from the circuit to the country | Tested against GridLAB-D 5.3.0. Proved memory-safe only, as the twin is |
+| `homelaw/` | The house's mathematics: the closed form solves its two equations over the real numbers, and its heat ledger holds over any interval. [`home/MATH.md`](home/MATH.md) | Proved, with no axiom |
 | `devices/` | The micro-inverter, with a source for each figure | |
 | `papers/`, `requirements/`, `materials/` | The facts of the device's box, label, declaration and repair guide; what the class asks of it; what it is made of. `papers_build/` and `checks/` read them | Tested, or a check that they are in step |
 | `results/` | What the stations gave for it: the verdicts, the board and the factory files. Don't order it | |

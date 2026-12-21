@@ -1,0 +1,10 @@
+# file...... gains.csv
+# date...... Mon Dec 21 06:41:19 2026
+# user...... (null)
+# host...... (null)
+# target.... house 1
+# trigger... (none)
+# interval.. -1
+# limit..... 0
+# timestamp,heat_cool_gain,hvac_load
+2027-07-10 00:00:00 MST,+0,+0

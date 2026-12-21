@@ -1,0 +1,9 @@
+{
+  "about": "GridLAB-D's default house with the three appliances of the home check in it: a fridge, plug loads and lights. Every figure of the house is GridLAB-D's default.",
+  "sources": {
+    "check": "our choice for the check, 20 December 2026"
+  },
+  "kind": "house",
+  "like": "places/houses/gridlabd-default.json",
+  "appliances": ["catalogue/parts/fridge-150W.json", "catalogue/parts/plug-loads-400W.json", "catalogue/parts/lights-200W.json"]
+}
