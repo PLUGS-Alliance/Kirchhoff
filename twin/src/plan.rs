@@ -78,6 +78,23 @@ pub struct Rules {
     pub nuisance: f64,
     /// Over this part of the nominal peak, the power has to end at once.
     pub jump: f64,
+    /// The profile's own bands. The frequency's own window, inside the far one, and how long the frequency may stay between
+    /// the two. The time from `high_voltage` on, and the far time for the frequency. Without them the file's own bands are
+    /// these: no window between, and the near and far times.
+    pub good_low_frequency: f64,
+    pub good_high_frequency: f64,
+    pub aside_time: f64,
+    pub high_time: f64,
+    pub frequency_time: f64,
+    /// Where the profile pauses under `least_voltage`: how long it may pause there until it trips. From `high_voltage` on,
+    /// `high_time` is the time until the trip, paused or not.
+    pub sag_time: Option<f64>,
+    /// How long it has to stay on, where the profile says so: under `low_voltage`, under the middle of the low band, aside,
+    /// and under `least_voltage` while it pauses.
+    pub low_stay: f64,
+    pub least_stay: f64,
+    pub aside_stay: f64,
+    pub sag_stay: f64,
 }
 
 pub struct Plan {
@@ -414,6 +431,16 @@ pub fn read(device: &Device) -> Result<Plan, String> {
             distortion: share("rules.distortion")?,
             nuisance: share("rules.nuisance")?,
             jump: if device.has("rules.jump_voltage") { share("rules.jump_voltage")? } else { 1.37 },
+            good_low_frequency: if device.has("rules.good_low_frequency") { hertz("rules.good_low_frequency")? } else { hertz("rules.low_frequency")? },
+            good_high_frequency: if device.has("rules.good_high_frequency") { hertz("rules.good_high_frequency")? } else { hertz("rules.high_frequency")? },
+            aside_time: if device.has("rules.aside_time") { seconds("rules.aside_time")? } else { 0.0 },
+            high_time: if device.has("rules.high_time") { seconds("rules.high_time")? } else { seconds("rules.near_time")? },
+            frequency_time: if device.has("rules.frequency_time") { seconds("rules.frequency_time")? } else { seconds("rules.far_time")? },
+            sag_time: if device.has("rules.sag_time") { Some(seconds("rules.sag_time")?) } else { None },
+            low_stay: if device.has("rules.low_stay") { seconds("rules.low_stay")? } else { 0.0 },
+            least_stay: if device.has("rules.least_stay") { seconds("rules.least_stay")? } else { 0.0 },
+            aside_stay: if device.has("rules.aside_stay") { seconds("rules.aside_stay")? } else { 0.0 },
+            sag_stay: if device.has("rules.sag_stay") { seconds("rules.sag_stay")? } else { 0.0 },
         },
         switching: hertz("stage.switching")?,
         phases: count("stage.phases")?,
@@ -490,11 +517,6 @@ pub fn settings(device: &Device, plan: &Plan) -> Result<Settings, String> {
     let nanoseconds = |path: &str| -> Result<u32, String> { Ok(device.get(path, Quantity::Time)? as u32) };
     let share = |path: &str| -> Result<f64, String> { device.si(path, Quantity::Share) };
     let count = |path: &str| -> Result<u32, String> { Ok(device.count(path)? as u32) };
-    let cycle = |path: &str| -> Result<f64, String> { Ok(1.0e9 / device.si(path, Quantity::Frequency)?) };
-    let square = |path: &str| -> Result<u32, String> {
-        let steps = device.si(path, Quantity::Share)? * plan.volts / plan.line_step;
-        Ok((steps * steps) as u32)
-    };
     // With no relay in either line there is nothing to check and nothing to wait for.
     let panel_steps = |path: &str| -> Result<u32, String> {
         let scale = plan.panel_step * plan.panel_volts / (plan.panel_volts - plan.panel_lost);
@@ -559,17 +581,7 @@ pub fn settings(device: &Device, plan: &Plan) -> Result<Settings, String> {
         bounds,
         hunt,
         ramp,
-        limits: Limits {
-            shortest: cycle("control.high_frequency")? as u32,
-            longest: cycle("control.low_frequency")? as u32,
-            least: square("control.least_voltage")?,
-            low: square("control.low_voltage")?,
-            high: square("control.high_voltage")?,
-            most: square("control.most_voltage")?,
-            far: count("control.far")? as u16,
-            near: count("control.near")? as u16,
-            wait: count("control.wait")?,
-        },
+        limits: limits(device, plan)?,
         tick: nanoseconds("control.tick")?,
         blank: nanoseconds("control.blank")?,
         late: nanoseconds("control.late")?,
@@ -602,5 +614,42 @@ pub fn settings(device: &Device, plan: &Plan) -> Result<Settings, String> {
         stage: (2.0 * plan.coil_henries * plan.switching / (plan.phases * plan.stage_share) * 1000.0) as u32,
         top: plan.top,
         most_duty: (share("control.most_on")? * plan.top as f64) as u32,
+    })
+}
+
+/// The trip guard's window and counts. A profile that names no window of its own for the frequency has none between, and one
+/// that names no pause doesn't pause.
+pub fn limits(device: &Device, plan: &Plan) -> Result<Limits, String> {
+    let count = |path: &str| -> Result<u32, String> { Ok(device.count(path)? as u32) };
+    let cycle = |path: &str| -> Result<u32, String> { Ok((1.0e9 / device.si(path, Quantity::Frequency)?) as u32) };
+    let square = |path: &str| -> Result<u32, String> {
+        let steps = device.si(path, Quantity::Share)? * plan.volts / plan.line_step;
+        Ok((steps * steps) as u32)
+    };
+    let small = |path: &str| -> Result<u16, String> {
+        let n = count(path)?;
+        if n > 65535 { Err(format!("{} is more readings than the guard counts", path)) } else { Ok(n as u16) }
+    };
+    let shortest = cycle("control.high_frequency")?;
+    let longest = cycle("control.low_frequency")?;
+    let near = small("control.near")?;
+    let swells = device.has("control.swell");
+    Ok(Limits {
+        shortest,
+        longest,
+        quick: if device.has("control.good_high_frequency") { cycle("control.good_high_frequency")? } else { shortest },
+        slow: if device.has("control.good_low_frequency") { cycle("control.good_low_frequency")? } else { longest },
+        least: square("control.least_voltage")?,
+        low: square("control.low_voltage")?,
+        high: square("control.high_voltage")?,
+        most: square("control.most_voltage")?,
+        far: small("control.far")?,
+        near,
+        above: if swells { small("control.swell")? } else if device.has("control.above") { small("control.above")? } else { near },
+        aside: if device.has("control.aside") { small("control.aside")? } else { 0 },
+        sag: if device.has("control.sag") { small("control.sag")? } else { 0 },
+        sags: device.has("control.sag"),
+        swells,
+        wait: count("control.wait")?,
     })
 }

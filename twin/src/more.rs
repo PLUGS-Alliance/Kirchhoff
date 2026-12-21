@@ -68,7 +68,7 @@ pub fn jump(device: &Device, out: &str, size: usize, firmware: &str) -> Result<b
         starts.push(at);
     }
     let (worst, mean) = longest(&each(&plan, &set, &cases), &|k| starts[k]);
-    all.push(most(&["net:LG"], "time from a jump of the mains to 137 % or more until the power ends", worst * 1000.0, within * 1000.0, "ms"));
+    all.push(most(&["net:LG"], &format!("time from a jump of the mains to {} % or more until the power ends", round(from * 100.0, 0)), worst * 1000.0, within * 1000.0, "ms"));
     figures.push(format!("    \"jumps\": {},\n    \"jump_to_no_power_ms\": {{\"mean\": {}, \"most\": {}}}", size, round(mean * 1000.0, 2), round(worst * 1000.0, 2)));
 
     // The same kinds of healthy mains as in the trip room.

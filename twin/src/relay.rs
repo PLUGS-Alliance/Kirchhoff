@@ -17,7 +17,7 @@ pub fn any_start(plan: &Plan, dice: &mut Dice, contacts: [Contact; 2]) -> Case {
     let build = any_build(plan, dice);
     let mut case = plain(plan, Event::None, 1.2, (dice.next() * 1.0e15) as u64, build);
     case.volts = plan.volts * dice.from(plan.rules.low_voltage + 0.03, plan.rules.high_voltage - 0.03);
-    case.hertz = dice.from(plan.rules.low_frequency + 0.1, plan.rules.high_frequency - 0.1);
+    case.hertz = dice.from(plan.rules.good_low_frequency + 0.1, plan.rules.good_high_frequency - 0.1);
     case.fifth = dice.from(-0.03, 0.03);
     case.seventh = dice.from(-0.02, 0.02);
     case.power = dice.from(0.1, 1.0);
@@ -129,7 +129,13 @@ pub fn room(device: &Device, out: &str, size: usize, firmware: &str) -> Result<b
     for k in 0..size {
         let build = any_build(&plan, &mut dice);
         let at = 0.5 + dice.from(0.0, 0.1);
-        let event = if k % 2 == 0 { Event::Opens(at) } else { Event::Sags(at, 9.0, dice.from(0.0, plan.rules.least_voltage - 0.02)) };
+        // A profile that pauses under `least_voltage` trips there only after a while, so its trips come from over `most_voltage`.
+        let far = if plan.rules.sag_time.is_some() {
+            dice.from(plan.rules.most_voltage + 0.02, plan.rules.most_voltage + 0.08)
+        } else {
+            dice.from(0.0, plan.rules.least_voltage - 0.02)
+        };
+        let event = if k % 2 == 0 { Event::Opens(at) } else { Event::Sags(at, 9.0, far) };
         let mut case = plain(&plan, event, at + 0.5, (dice.next() * 1.0e15) as u64, build);
         case.power = dice.from(0.1, 1.0);
         case.phase = dice.next();
