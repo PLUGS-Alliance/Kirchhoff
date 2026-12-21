@@ -38,7 +38,7 @@ The guard has seven classes and a pause now. The same trial on `next` as it is n
 | A copy has to keep | Copies that do | Unsafe ones of those |
 |---|---|---|
 | The trial's four theorems | 3,825 | 2,518 |
-| The seven theorems before tonight | 1,569 | 1,030 |
+| The seven theorems before these | 1,569 | 1,030 |
 | The seven, and `RunTrips` | 934 | 395 |
 | The seven, and `OnlyGoodRestarts` | 1,131 | 592 |
 | The seven, `RunTrips` and `OnlyGoodRestarts` | 569 | 30 |
@@ -63,7 +63,7 @@ At two smaller sets of limits the unsafe ones go from 163 and 156, past 4 and 2 
 
 Under Hydro-Québec's profile the guard pauses under 51 % of the voltage: no power, the relays closed, the inverter ready to go on. A pulled plug looked like such a sag. The filter's charge stayed on the blades with the relays closed, over 34 V for 654 to 781 ms, where 100 ms is allowed (H11).
 
-**David's call, for PLUGS, on 20 December.** A pause is for a grid that is there and weak. A grid that is there gives crossings of zero, or reads near nothing. So when no crossing comes for longer than a half-cycle and a margin, and the voltage stays over the touch limit, it isn't the grid, and the guard trips, which opens the relays. The ride-through holds for sags where the crossings come, and for a grid held near zero.
+**David's call, for PLUGS.** A pause is for a grid that is there and weak. A grid that is there gives crossings of zero, or reads near nothing. So when no crossing comes for longer than a half-cycle and a margin, and the voltage stays over the touch limit, it isn't the grid, and the guard trips, which opens the relays. The ride-through holds for sags where the crossings come, and for a grid held near zero.
 
 **How the code does it.** `wave.rt` already ends a reading after 11 ms with no crossing (`late`, a half-cycle of 8.3 ms and a margin). It now tells `judge` whether the mains crossed zero. With no crossing, and the reading's mean square at the touch limit's or over, `judge` gives far out. `far + 1` such readings trip the guard: 4 readings, 44 ms. The touch limit is the rules' `touch_voltage`, 34 V, read by the twin as the unplug test reads it, and put into each profile's `Limits` as its square in the converter's steps. A device file without it has 0 there, so that every reading with no crossing is far out. `PauseEnds` proves the rule over any profile.
 
@@ -76,7 +76,7 @@ The blades after a pulled plug, `jump-quick`, with sound relays, the line's cont
 | FortisAlberta | 43.1, 43.5 and 44.9 ms | The same |
 | Hydro One | 43.1, 43.5 and 44.9 ms | The same |
 
-`relay-quick` gives the same figures before and after under all four profiles. The short `trip` on the chip's model keeps its verdict under BC Hydro, Hydro-Québec and FortisAlberta: Hydro-Québec's still fails on its band from 61.5 to 61.7 Hz, with 2 of 214 bad mains and 3 of 516 healthy runs, as before, and its longest island is 1,659.8 ms against 1,663.7. Under Hydro One it went from 1 healthy run of 500 cut off to 3, and 0.5 % is allowed. Without the chip, on the later tree, Hydro One's short `trip` gives the same output line for line with and without the rule. On the chip's model, a firmware with the same code and the touch limit set out of reach, at 10,000 V, gives the same output line for line as the firmware with the rule: 2 healthy runs of 500 cut off, and 1 on the tree without the rule. So the rule changes nothing that the code decides there. The firmware with the rule is 96 to 104 bytes longer, its ticks fall otherwise, and that moves single runs both ways: BC Hydro's longest island went from 98.7 to 96.1 ms, FortisAlberta's from 96.2 to 80.7.
+`relay-quick` gives the same figures before and after under all four profiles. The short `trip` on the chip's model keeps its verdict under BC Hydro, Hydro-Québec and FortisAlberta: Hydro-Québec's still fails on its band from 61.5 to 61.7 Hz, with 2 of 214 bad mains and 3 of 516 healthy runs, as before, and its longest island is 1,659.8 ms against 1,663.7. Under Hydro One, on the earlier tree, it went from 1 healthy run of 500 cut off to 3, where 0.5 % is allowed, so from pass to fail. On the later tree it went from 1 to 2, and passes. Without the chip, on the later tree, Hydro One's short `trip` gives the same output line for line with and without the rule. On the chip's model, a firmware with the same code and the touch limit set out of reach, at 10,000 V, gives the same output line for line as the firmware with the rule: 2 healthy runs of 500 cut off, and 1 on the tree without the rule. So the rule changes nothing that the code decides there. The firmware with the rule is 96 to 104 bytes longer, its ticks fall otherwise, and that moves single runs both ways: BC Hydro's longest island went from 98.7 to 96.1 ms, FortisAlberta's from 96.2 to 80.7.
 
 Under Hydro-Québec a pulled plug still leaves the relays closed for up to 1.65 s in some runs. In those the blades are under 34 V within 46 ms all the same, so the readings with no crossing stand under the touch limit, and the guard rides through as for a grid held near zero, until the sag count runs out. Why the blades fall that fast in those runs, with the relays closed, the twin doesn't say.
 
