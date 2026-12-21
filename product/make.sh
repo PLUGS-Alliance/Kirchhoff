@@ -29,11 +29,13 @@ set +e
 bazel-bin/product/product check "$PRODUCT" "$RESULTS"
 verdict=$?
 set -e
+# The squeezed 3D files must decode, with meshoptimizer's own decoder, to what the plain ones hold.
+node product/viewer/meshopt-check.mjs product/viewer/vendor/meshopt/meshopt_decoder.module.js "$OUT" || exit 2
 
 mkdir -p "$OUT/viewer"
 cp product/viewer/index.html "$OUT/viewer/"
 cp -r product/viewer/vendor "$OUT/viewer/"
-for f in board.glb product.glb labels.json findings-fit.json findings-insulation.json findings-picture.json; do
+for f in board-view.glb board-view-plain.glb product.glb product-plain.glb labels.json findings-fit.json findings-insulation.json findings-picture.json; do
   [ -f "$OUT/$f" ] && cp "$OUT/$f" "$OUT/viewer/"
 done
 echo "viewer: $OUT/viewer/index.html"

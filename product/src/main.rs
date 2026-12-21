@@ -3,7 +3,9 @@
 //! `product kicad PRODUCT.json RESULTS` writes the board for KiCad with a model in each part and the holes that hold it
 //! down, in `RESULTS/product/`, for KiCad to turn into the parts' 3D picture.
 //! `product check PRODUCT.json RESULTS` builds the product, writes its 3D picture, its bill of parts and labels, and
-//! checks how it fits together and how far its bare metal stands from the earthed box. The answer is in the exit code:
+//! checks how it fits together and how far its bare metal stands from the earthed box. From KiCad's 3D picture of the
+//! board it also writes `board-view.glb`, the same picture light enough for a phone, and `-plain` copies of both 3D
+//! files for a browser that can't decode the squeezed ones. The answer is in the exit code:
 //! 0 for a pass, 1 for a fail, 2 if it couldn't work.
 //!
 //! `RESULTS` is the twin's folder for the device, which holds the board's log.
@@ -15,8 +17,11 @@ mod findings;
 mod geom;
 mod glb;
 mod kicad;
+mod lean;
 mod mesh;
+mod meshopt;
 mod mounts;
+mod pack;
 mod scene;
 
 use drawing::api;
@@ -47,7 +52,12 @@ fn check(product: &str, results: &str) -> Result<bool, String> {
     let found = mounts::find(&files)?;
     let models = kicad::models(&files)?;
     let scene = scene::build(&files, &found.sites)?;
-    findings::save_bytes(&out, "product.glb", &glb::write(&scene.things, &scene.materials))?;
+    // Squeezed for the viewer, and plain for a browser that can't run meshoptimizer's decoder.
+    let squeezed = glb::write(&scene.things, &scene.materials, true);
+    let plain = glb::write(&scene.things, &scene.materials, false);
+    findings::save_bytes(&out, "product.glb", &squeezed)?;
+    findings::save_bytes(&out, "product-plain.glb", &plain)?;
+    println!("product: {} bytes, {} plain", squeezed.len(), plain.len());
     let (lines, missing) = bom::write(&files, &scene, &out)?;
     bom::labels(&files, &scene, &out)?;
     println!("bill: {} lines, {} parts with no order number", lines, missing);
@@ -59,6 +69,15 @@ fn check(product: &str, results: &str) -> Result<bool, String> {
     let path = format!("{}/board.glb", out);
     match std::fs::read(&path) {
         Ok(bytes) => {
+            // KiCad's picture, light enough for a phone: one mesh for each look instead of one for each face.
+            let lean = lean::board(&bytes, true)?;
+            let plain = lean::board(&bytes, false)?;
+            findings::save_bytes(&out, "board-view.glb", &lean.bytes)?;
+            findings::save_bytes(&out, "board-view-plain.glb", &plain.bytes)?;
+            println!(
+                "view: {} meshes in place of {}, {} corners in place of {}, {} triangles, {} bytes ({} plain) in place of {}, a step of {} um",
+                lean.now, lean.was, lean.corners_now, lean.corners_was, lean.triangles, lean.bytes.len(), plain.bytes.len(), bytes.len(), pack::fixed(lean.step * 1_000_000.0, 3)
+            );
             let placed = glb::models(&bytes)?;
             let seen = checks::picture(&files, &scene, &models, &placed)?;
             // The picture is a yardstick for the renders, and judges nothing: the other checks use the datasheets.

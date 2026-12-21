@@ -54,94 +54,56 @@ fn hex(b: u8) -> u32 {
 }
 
 fn number(value: f64) -> String {
-    // Six places of a metre are a micrometre, finer than anything drawn here.
-    let scaled = (value * 1_000_000.0).round() as i64;
-    let sign = if scaled < 0 { "-" } else { "" };
-    let a = if scaled < 0 { -scaled } else { scaled };
-    format!("{}{}.{}", sign, a / 1_000_000, pad(a % 1_000_000))
+    // Six places are a micrometre of a metre, finer than anything drawn here.
+    crate::pack::fixed(value, 6)
 }
 
-fn pad(n: i64) -> String {
-    let text = format!("{}", n);
-    let mut out = String::new();
-    let mut k = text.len();
-    while k < 6 {
-        out.push('0');
-        k += 1;
-    }
-    out.push_str(&text);
-    out
-}
-
-fn push_f32(bytes: &mut Vec<u8>, value: f64) {
-    let bits = (value as f32).to_bits();
-    bytes.push((bits & 0xff) as u8);
-    bytes.push(((bits >> 8) & 0xff) as u8);
-    bytes.push(((bits >> 16) & 0xff) as u8);
-    bytes.push(((bits >> 24) & 0xff) as u8);
-}
-
-fn push_u32(bytes: &mut Vec<u8>, value: u32) {
-    bytes.push((value & 0xff) as u8);
-    bytes.push(((value >> 8) & 0xff) as u8);
-    bytes.push(((value >> 16) & 0xff) as u8);
-    bytes.push(((value >> 24) & 0xff) as u8);
-}
-
-/// The whole file. Lengths in the solids are millimetres; the file has metres.
-pub fn write(things: &Vec<Thing>, materials: &Vec<Material>) -> Vec<u8> {
-    let mut bin: Vec<u8> = Vec::new();
-    let (mut views, mut accessors, mut meshes, mut nodes) = (Vec::new(), Vec::new(), Vec::new(), Vec::new());
-    let mut children = Vec::new();
+/// The whole file, each thing's meshes packed small (see `pack`), and squeezed too if `squeeze`. Lengths in the solids
+/// are millimetres; the file has metres.
+pub fn write(things: &Vec<Thing>, materials: &Vec<Material>, squeeze: bool) -> Vec<u8> {
+    let mut out = crate::pack::Out::new(squeeze);
+    let (mut meshes, mut nodes, mut children) = (Vec::new(), Vec::new(), Vec::new());
     for thing in things {
-        let mut prims = Vec::new();
+        // The thing's own box, in metres, over all its colours: its meshes are packed in steps across it.
+        let (mut lo, mut hi) = ([f64::MAX; 3], [-f64::MAX; 3]);
         for prim in &thing.prims {
             if prim.idx.len() == 0 {
                 continue;
             }
-            let count = prim.pos.len() / 3;
-            let (mut lo, mut hi) = ([f64::MAX; 3], [-f64::MAX; 3]);
-            let start = bin.len();
             let mut k = 0;
             while k < prim.pos.len() {
                 let v = prim.pos[k] / 1000.0;
                 let axis = k % 3;
                 lo[axis] = if v < lo[axis] { v } else { lo[axis] };
                 hi[axis] = if v > hi[axis] { v } else { hi[axis] };
-                push_f32(&mut bin, v);
                 k += 1;
             }
-            views.push(format!("{{\"buffer\":0,\"byteOffset\":{},\"byteLength\":{},\"target\":34962}}", start, bin.len() - start));
-            accessors.push(format!(
-                "{{\"bufferView\":{},\"componentType\":5126,\"count\":{},\"type\":\"VEC3\",\"min\":[{},{},{}],\"max\":[{},{},{}]}}",
-                views.len() - 1, count, number(lo[0]), number(lo[1]), number(lo[2]), number(hi[0]), number(hi[1]), number(hi[2])
-            ));
-            let at_pos = accessors.len() - 1;
-            let start = bin.len();
-            for v in &prim.nor {
-                push_f32(&mut bin, *v);
+        }
+        if lo[0] == f64::MAX {
+            continue;
+        }
+        let frame = crate::pack::frame(lo, hi);
+        let mut prims = Vec::new();
+        for prim in &thing.prims {
+            if prim.idx.len() == 0 {
+                continue;
             }
-            views.push(format!("{{\"buffer\":0,\"byteOffset\":{},\"byteLength\":{},\"target\":34962}}", start, bin.len() - start));
-            accessors.push(format!("{{\"bufferView\":{},\"componentType\":5126,\"count\":{},\"type\":\"VEC3\"}}", views.len() - 1, count));
-            let at_nor = accessors.len() - 1;
-            let start = bin.len();
-            for i in &prim.idx {
-                push_u32(&mut bin, *i);
+            let mut metres = Vec::new();
+            for v in &prim.pos {
+                metres.push(*v / 1000.0);
             }
-            views.push(format!("{{\"buffer\":0,\"byteOffset\":{},\"byteLength\":{},\"target\":34963}}", start, bin.len() - start));
-            accessors.push(format!("{{\"bufferView\":{},\"componentType\":5125,\"count\":{},\"type\":\"SCALAR\"}}", views.len() - 1, prim.idx.len()));
-            prims.push(format!(
-                "{{\"attributes\":{{\"POSITION\":{},\"NORMAL\":{}}},\"indices\":{},\"material\":{}}}",
-                at_pos, at_nor, accessors.len() - 1, prim.material
-            ));
+            let packed = crate::pack::pack(&frame, &metres, &prim.nor, &prim.idx);
+            if packed.idx.len() > 0 {
+                prims.push(out.prim(&packed, prim.material));
+            }
         }
         if prims.len() == 0 {
             continue;
         }
         meshes.push(format!("{{\"name\":\"{}\",\"primitives\":[{}]}}", plain(&thing.name), prims.join(",")));
         nodes.push(format!(
-            "{{\"name\":\"{}\",\"mesh\":{},\"extras\":{{\"group\":\"{}\",\"what\":\"{}\"}}}}",
-            plain(&thing.name), meshes.len() - 1, plain(&thing.group), plain(&thing.what)
+            "{{\"name\":\"{}\",\"mesh\":{},{},\"extras\":{{\"group\":\"{}\",\"what\":\"{}\"}}}}",
+            plain(&thing.name), meshes.len() - 1, crate::pack::placing(&frame), plain(&thing.group), plain(&thing.what)
         ));
         children.push(format!("{}", nodes.len()));
     }
@@ -156,35 +118,11 @@ pub fn write(things: &Vec<Thing>, materials: &Vec<Material>) -> Vec<u8> {
     for node in nodes {
         all_nodes.push(node);
     }
-    while bin.len() % 4 != 0 {
-        bin.push(0);
-    }
-    let mut text = format!(
-        "{{\"asset\":{{\"version\":\"2.0\",\"generator\":\"Kirchhoff product designer\"}},\"scene\":0,\"scenes\":[{{\"nodes\":[0]}}],\"nodes\":[{}],\"meshes\":[{}],\"materials\":[{}],\"accessors\":[{}],\"bufferViews\":[{}],\"buffers\":[{{\"byteLength\":{}}}]}}",
-        all_nodes.join(","), meshes.join(","), mats.join(","), accessors.join(","), views.join(","), bin.len()
-    );
-    while text.len() % 4 != 0 {
-        text.push(' ');
-    }
-    let mut out = Vec::new();
-    push_u32(&mut out, 0x46546C67);
-    push_u32(&mut out, 2);
-    push_u32(&mut out, (12 + 8 + text.len() + 8 + bin.len()) as u32);
-    push_u32(&mut out, text.len() as u32);
-    push_u32(&mut out, 0x4E4F534A);
-    for b in text.as_bytes() {
-        out.push(*b);
-    }
-    push_u32(&mut out, bin.len() as u32);
-    push_u32(&mut out, 0x004E4942);
-    for b in bin {
-        out.push(b);
-    }
-    out
+    out.file(&all_nodes, &meshes, &mats, "Kirchhoff product designer")
 }
 
 /// A name as JSON may hold it without escapes.
-fn plain(text: &str) -> String {
+pub fn plain(text: &str) -> String {
     let mut out = String::new();
     for c in text.chars() {
         if c != '"' && c != '\\' && c >= ' ' {
@@ -196,13 +134,13 @@ fn plain(text: &str) -> String {
 
 /// Where a model lies: a turn and a shift, as a glTF node has them.
 #[derive(Clone, Copy)]
-struct Place {
-    at: P,
+pub struct Place {
+    pub at: P,
     /// A quaternion: x, y, z and w.
-    q: [f64; 4],
+    pub q: [f64; 4],
 }
 
-fn turn(q: [f64; 4], v: P) -> P {
+pub fn turn(q: [f64; 4], v: P) -> P {
     // v + 2w(q x v) + 2 q x (q x v)
     let u = p(q[0], q[1], q[2]);
     let t = crate::geom::scale(crate::geom::cross(u, v), 2.0);
@@ -218,11 +156,11 @@ fn times(a: [f64; 4], b: [f64; 4]) -> [f64; 4] {
     ]
 }
 
-fn then(outer: Place, inner: Place) -> Place {
+pub fn then(outer: Place, inner: Place) -> Place {
     Place { at: crate::geom::add(outer.at, turn(outer.q, inner.at)), q: times(outer.q, inner.q) }
 }
 
-fn numbers(value: Option<&Json>) -> Vec<f64> {
+pub fn numbers(value: Option<&Json>) -> Vec<f64> {
     let mut out = Vec::new();
     if let Some(Json::List(items)) = value {
         for item in items {
@@ -237,7 +175,7 @@ fn numbers(value: Option<&Json>) -> Vec<f64> {
     out
 }
 
-fn index(value: Option<&Json>) -> Option<usize> {
+pub fn index(value: Option<&Json>) -> Option<usize> {
     match value {
         Some(Json::Number(text)) => match text.parse::<usize>() {
             Ok(v) => Some(v),

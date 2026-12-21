@@ -7,9 +7,13 @@
 <meta name="claude:search" content="A 3D viewer of a 250 W micro-inverter in its machined box: the board with every part, the wiring, the lid and the cooling blocks. Tilt it, lift the lid, see through the walls or cut them away, and tap a part to see its maker's order number and what the fit and insulation checks found on it. A product model, exploded view and part inspector.">
 <!--
   The product designer's viewer. It shows two files that the product designer writes, and judges nothing:
-  board.glb, KiCad's own 3D picture of the board with a model in each part, and product.glb, the box, its lid, the
-  blocks, pads, wires and what comes through the walls, from the product file. labels.json says what each part is
-  and what to order; findings-*.json are what the checks found. Colours, type, spacing and radii are PLUGS's tokens.
+  board-view.glb, KiCad's own 3D picture of the board with a model in each part, gathered into one mesh for each look,
+  packed small and squeezed by EXT_meshopt_compression for a phone, and product.glb, the box, its lid, the blocks, pads, wires and what comes through the
+  walls, from the product file. labels.json says what each part is and what to order; findings-*.json are what the
+  checks found. Colours, type, spacing and radii are PLUGS's tokens.
+  For a phone: the box is drawn first and the board after it; a frame is drawn only when something moves; the shadow
+  is drawn again only when the box opens or closes; a phone too slow to turn it at full sharpness turns it a little
+  softer, and sharpens it again when it stops. Where meshoptimizer's decoder can't run, the -plain files serve.
 -->
 <style>
 @font-face { font-family: "Atkinson Hyperlegible Next"; src: url("vendor/fonts/AtkinsonHyperlegibleNext.ttf") format("truetype"); font-weight: 200 800; }
@@ -59,7 +63,7 @@ input[type=range] { flex: 1; accent-color: var(--button); height: 32px; }
 #busy { position: fixed; inset: 0; display: grid; place-items: center; color: var(--ink-muted); }
 body.clean #top, body.clean #sheet, body.clean #card, body.clean #list { display: none !important; }
 </style>
-<script type="importmap">{"imports":{"three":"./vendor/three/three.module.min.js","three/addons/":"./vendor/three/addons/"}}</script>
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.min.js","three/addons/":"./vendor/three/addons/","meshopt":"./vendor/meshopt/meshopt_decoder.module.js"}}</script>
 </head>
 <body>
 <div id="busy">Loading the device…</div>
@@ -95,7 +99,8 @@ if (clean) document.body.classList.add('clean');
 
 const css = getComputedStyle(document.documentElement);
 const token = name => css.getPropertyValue(name).trim();
-const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+// Only a picture for posting keeps what it drew, which costs a phone a copy of every frame.
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: clean });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.setSize(innerWidth, innerHeight);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -103,6 +108,8 @@ renderer.toneMappingExposure = 1.0;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+// The light stands still, so the shadow changes only when something in the box moves: see shade().
+renderer.shadowMap.autoUpdate = false;
 renderer.localClippingEnabled = true;
 document.body.prepend(renderer.domElement);
 
@@ -124,10 +131,19 @@ scene.add(new THREE.HemisphereLight(0xffffff, 0x8a7f74, 0.35));
 const get = url => fetch(url).then(r => r.ok ? r.json() : null).catch(() => null);
 const loader = new GLTFLoader();
 const glb = url => new Promise((ok, no) => loader.load(url, ok, undefined, no));
+// meshoptimizer's decoder runs WebAssembly. Where the page may not run it, or it does not start within 4 seconds, the
+// plain files carry the same picture, larger.
+const decoder = await Promise.race([
+  import('meshopt').then(m => m.MeshoptDecoder.ready.then(() => m.MeshoptDecoder.supported && m.MeshoptDecoder)),
+  new Promise(ok => setTimeout(() => ok(null), 4000)),
+]).catch(() => null);
+if (decoder) loader.setMeshoptDecoder(decoder);
+const file = name => (decoder ? `${name}.glb` : `${name}-plain.glb`);
 
-const [labels, fit, insulation, picture, product, board] = await Promise.all([
+// The box first, and the board once the box is on screen: a phone shows the device while its inside comes.
+const [labels, fit, insulation, picture, product] = await Promise.all([
   get('labels.json'), get('findings-fit.json'), get('findings-insulation.json'), get('findings-picture.json'),
-  glb('product.glb'), glb('board.glb').catch(() => null),
+  glb(file('product')),
 ]);
 document.getElementById('busy').remove();
 const mm = 0.001;
@@ -142,21 +158,18 @@ for (const node of [...product.scene.children[0]?.children ?? product.scene.chil
   (groups[group] || groups.base).add(node);
   things.push(node);
 }
-if (board) {
-  // KiCad's board has its back face at height 0 and the board's own millimetres in x and depth.
-  board.scene.position.y = box.below * mm;
-  groups.board.add(board.scene);
-}
-
 // Materials: keep each mesh's own, so that x-ray and highlights can change them and change them back.
 const meshes = [];
-scene.traverse(o => {
-  if (!o.isMesh) return;
-  o.castShadow = true;
-  o.receiveShadow = true;
-  o.userData.own = o.material;
-  meshes.push(o);
-});
+function adopt(root) {
+  root.traverse(o => {
+    if (!o.isMesh) return;
+    o.castShadow = true;
+    o.receiveShadow = true;
+    o.userData.own = o.material;
+    meshes.push(o);
+  });
+}
+adopt(scene);
 // The loader writes names without spaces, dots, colons or slashes; these give each back its own name.
 const sanitize = n => n.replace(/\s/g, '_').replace(/[\[\]\.:\/]/g, '');
 const unsan = {};
@@ -169,6 +182,17 @@ function ownerName(o) {
     if (labels.parts[n] || labels.things[n]) return n;
   }
   return '';
+}
+// A board mesh holds many parts, each a run of its triangles: [name, first triangle, how many], in order.
+function partAt(hit) {
+  const parts = hit.object.userData.parts;
+  if (!parts) return ownerName(hit.object);
+  let lo = 0, hi = parts.length - 1;
+  while (lo < hi) {
+    const mid = (lo + hi + 1) >> 1;
+    if (parts[mid][1] <= hit.faceIndex) lo = mid; else hi = mid - 1;
+  }
+  return parts[lo]?.[0] ?? '';
 }
 
 // A floor for the shadow.
@@ -205,6 +229,11 @@ var state;
 state = { open: +(ask.open || 0), lid: ask.lid !== '0', xray: ask.xray === '1', cut: ask.cut === '1', wires: ask.wires !== '0' };
 const cutPlane = new THREE.Plane(new THREE.Vector3(0, 0, -1), box.height * mm * 0.5);
 const press = (id, on) => document.getElementById(id).setAttribute('aria-pressed', String(on));
+// Drawing only when something changes: the view, the box, a highlight, the window.
+let dirty = true;
+const redraw = () => { dirty = true; };
+const shade = () => { renderer.shadowMap.needsUpdate = true; dirty = true; };
+controls.addEventListener('change', redraw);
 function apply() {
   const t = state.open;
   groups.lid.position.y = t * 0.075;
@@ -227,6 +256,7 @@ function apply() {
   }
   press('lid', state.lid); press('xray', state.xray); press('cut', state.cut); press('wires', state.wires);
   document.getElementById('open').value = t;
+  shade();
 }
 document.getElementById('open').addEventListener('input', e => { state.open = +e.target.value; apply(); });
 for (const id of ['lid', 'xray', 'cut', 'wires']) {
@@ -270,15 +300,36 @@ function targets(on) {
   }
   return new Set([...names].map(sanitize));
 }
+let litNow = [];
 function light(on) {
+  litNow = on;
   const names = targets(on);
   for (const m of meshes) {
+    if (m.userData.parts) { m.userData.lit = lightRuns(m, names); continue; }
     let hit = false;
     for (let p = m; p && !hit; p = p.parent) hit = names.has(p.name);
     m.userData.lit = hit;
     m.material = hit ? glow : m.userData.own;
   }
   apply();
+}
+// In a board mesh, the lit parts' runs of triangles take the glow and the rest keep their own look: two materials and
+// a few groups, so that a highlight costs a draw call or two and not a mesh for each part.
+function lightRuns(m, names) {
+  const g = m.geometry;
+  const runs = m.userData.parts.filter(([n]) => names.has(sanitize(n)));
+  g.clearGroups();
+  if (!runs.length) { m.material = m.userData.own; return false; }
+  const total = g.index.count;
+  let at = 0;
+  for (const [, first, count] of runs) {
+    if (first * 3 > at) g.addGroup(at, first * 3 - at, 0);
+    g.addGroup(first * 3, count * 3, 1);
+    at = (first + count) * 3;
+  }
+  if (at < total) g.addGroup(at, total - at, 0);
+  m.material = [m.userData.own, glow];
+  return true;
 }
 
 // Tapping a part.
@@ -292,7 +343,8 @@ renderer.domElement.addEventListener('pointerup', e => {
   const seen = meshes.filter(m => m.visible && m.parent && isShown(m) && !(state.xray && shell.includes(m)));
   const hit = ray.intersectObjects(seen, false).find(h => !(state.cut && shell.includes(h.object) && cutPlane.distanceToPoint(h.point) < 0));
   if (!hit) { card.style.display = 'none'; return; }
-  show(ownerName(hit.object) || 'the board');
+  const name = partAt(hit);
+  show(!name || name === 'board' ? 'the board' : name);
 });
 function isShown(o) { for (let p = o; p; p = p.parent) if (!p.visible) return false; return true; }
 function show(name) {
@@ -324,16 +376,55 @@ addEventListener('resize', () => {
   camera.aspect = innerWidth / innerHeight;
   camera.updateProjectionMatrix();
   renderer.setSize(innerWidth, innerHeight);
+  redraw();
 });
-let frames = 0;
-renderer.setAnimationLoop(() => {
-  controls.update();
-  renderer.render(scene, camera);
-  // A picture for posting is drawn a few times and then left still, so that a slow machine can take it.
-  if (++frames === 3) {
-    window.ready = true;
-    if (clean) renderer.setAnimationLoop(null);
+// The first few frames are drawn whatever happens, so that a slow machine has the picture before it is called ready.
+// A picture for posting waits for the board as well; on a phone the box is ready first, and the board is asked for
+// only then.
+let warm = 3;
+let boardIn = false;
+let boardAsked = false;
+// Sharpness: full, up to two device pixels to a CSS pixel. If frames come slower than 40 a second while the view
+// turns, the next ones are drawn half a device pixel softer, down to one; when it stops, it is drawn sharp again.
+const sharp = Math.min(devicePixelRatio, 2);
+let ratio = sharp, before = 0, slow = 0;
+renderer.setAnimationLoop(time => {
+  const moving = controls.update();
+  if (!dirty && !moving && warm <= 0) {
+    if (ratio < sharp) { ratio = sharp; renderer.setPixelRatio(ratio); dirty = true; }
+    before = 0;
+    return;
   }
+  if (moving && before && time - before > 25) {
+    if (++slow >= 3 && ratio > 1) { ratio = Math.max(1, ratio - 0.5); renderer.setPixelRatio(ratio); slow = 0; }
+  } else slow = 0;
+  before = moving ? time : 0;
+  dirty = false;
+  renderer.render(scene, camera);
+  if (warm > 0 && --warm === 0) {
+    if ((boardIn || !clean) && !window.ready) { window.ready = true; window.readyAt = performance.now(); }
+    if (!boardAsked) { boardAsked = true; askBoard(); }
+  }
+});
+
+// For product/viewer/perf.mjs, which times frames: what it needs to turn the view and draw.
+window.viewer = { renderer, scene, camera, controls };
+
+const subtitle = document.getElementById('subtitle');
+const said_before = subtitle.textContent;
+subtitle.textContent = 'the board is on its way…';
+const askBoard = () => glb(file('board-view')).catch(() => null).then(board => {
+  boardIn = true;
+  subtitle.textContent = board ? said_before : 'the board did not load';
+  if (board) {
+    // KiCad's board has its back face at height 0 and the board's own millimetres in x and depth.
+    board.scene.position.y = box.below * mm;
+    groups.board.add(board.scene);
+    adopt(board.scene);
+  }
+  light(litNow);
+  warm = 3;
+  window.inside = true;
 });
 document.getElementById('title').textContent = 'Micro-inverter, 250 W';
 </script>

@@ -3,3 +3,5 @@
 board.glb
 viewer/
 *.kicad_prl
+# The -plain twins of the 3D files, for a browser that cannot run meshoptimizer's decoder: product check writes them.
+*-plain.glb
