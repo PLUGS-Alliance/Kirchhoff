@@ -4,6 +4,8 @@
 //! big-endian number, to a multiple of 512 bits (5.1.1). Each 512-bit block is expanded to 64 words (6.2.2 step 1)
 //! and mixed into eight words of state by 64 rounds (steps 2 to 4). The digest is the state's eight words, big-endian.
 
+mod words;
+
 /// The first 32 bits of the fractional parts of the cube roots of the first 64 primes (4.2.2).
 const K: [u32; 64] = [
     0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
@@ -80,10 +82,7 @@ fn compress(state: &mut [u32; 8], block: &[u8; 64]) {
         t += 1;
     }
     while t < 64 {
-        w[t] = small_sigma1(w[t - 2])
-            .wrapping_add(w[t - 7])
-            .wrapping_add(small_sigma0(w[t - 15]))
-            .wrapping_add(w[t - 16]);
+        w[t] = words::next_word(w[t - 2], w[t - 7], w[t - 15], w[t - 16]);
         t += 1;
     }
 
@@ -91,13 +90,7 @@ fn compress(state: &mut [u32; 8], block: &[u8; 64]) {
     let mut v = *state;
     t = 0;
     while t < 64 {
-        let t1 = v[7]
-            .wrapping_add(big_sigma1(v[4]))
-            .wrapping_add(choose(v[4], v[5], v[6]))
-            .wrapping_add(K[t])
-            .wrapping_add(w[t]);
-        let t2 = big_sigma0(v[0]).wrapping_add(majority(v[0], v[1], v[2]));
-        v = [t1.wrapping_add(t2), v[0], v[1], v[2], v[3].wrapping_add(t1), v[4], v[5], v[6]];
+        v = words::round(v, K[t], w[t]);
         t += 1;
     }
     let mut i = 0;
@@ -105,32 +98,6 @@ fn compress(state: &mut [u32; 8], block: &[u8; 64]) {
         state[i] = state[i].wrapping_add(v[i]);
         i += 1;
     }
-}
-
-// 4.1.2: the six functions on 32-bit words.
-
-fn choose(x: u32, y: u32, z: u32) -> u32 {
-    (x & y) ^ (!x & z)
-}
-
-fn majority(x: u32, y: u32, z: u32) -> u32 {
-    (x & y) ^ (x & z) ^ (y & z)
-}
-
-fn big_sigma0(x: u32) -> u32 {
-    x.rotate_right(2) ^ x.rotate_right(13) ^ x.rotate_right(22)
-}
-
-fn big_sigma1(x: u32) -> u32 {
-    x.rotate_right(6) ^ x.rotate_right(11) ^ x.rotate_right(25)
-}
-
-fn small_sigma0(x: u32) -> u32 {
-    x.rotate_right(7) ^ x.rotate_right(18) ^ (x >> 3)
-}
-
-fn small_sigma1(x: u32) -> u32 {
-    x.rotate_right(17) ^ x.rotate_right(19) ^ (x >> 10)
 }
 
 #[cfg(test)]
