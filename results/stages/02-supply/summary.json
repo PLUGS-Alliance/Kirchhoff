@@ -20,10 +20,10 @@
    "specification/common.json": "b583be2918be0508564c13b184861b2d95b28370a1bd83d3189ca4cddfbb5820"
   },
   "tests": "requirements/micro-inverter.json@c797f9ad616e",
-  "bench": "kirchhoff@823b83a+changes",
+  "bench": "kirchhoff@98202d6",
   "pool": "19 files@8f9c977531ab",
   "weights": "bench/score.py@54d113977cae",
-  "id": "01e66ea0fcfb"
+  "id": "f91d6b2356d4"
  },
  "grades": {
   "reference": {
