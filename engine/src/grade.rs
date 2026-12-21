@@ -1,0 +1,498 @@
+//! `grade(design, specification, profile) -> stamped result`: the core of the engine.
+//!
+//! It reads the design through the Store, tells a whole device file from a hand-in, builds a hand-in through the
+//! Builder (the family's builder), composes the device with the profile through the Specification port, runs the
+//! stations that `engine/engine.json` names for its kind, collects what they find, scores a hand-in, stamps the result
+//! and writes OUT/grade.json. It is `bench/grade.py`'s `grade`, and with a hand-in `bench/score.py`'s `score`, and
+//! writes what they write.
+
+use crate::config::{self, need, need_number, need_text, Config, Station};
+use crate::ports::{refused, Builder, Clock, Programs, Refused, Specification, Store, Tell};
+use crate::pyjson::{self, float, round, set};
+use crate::score;
+use crate::stamp;
+use crate::stations;
+use json::Json;
+
+/// What a grade is asked to do.
+pub struct Ask {
+    /// The design: a hand-in or a whole device file.
+    pub design: String,
+    /// The folder for what the grade writes.
+    pub out: String,
+    pub profile: Option<String>,
+    /// A reference's kept score, whose figures a hand-in's are set beside. Without one, its own.
+    pub reference: Option<String>,
+    /// The device stations to run, in place of the engine's list.
+    pub stations: Option<Vec<String>>,
+    /// The twin's program.
+    pub twin: String,
+    /// How many simulations the Python rooms may run at once.
+    pub workers: u32,
+}
+
+/// The engine's own facts, read through the Store so the stamp names them.
+pub fn config<S: Store>(store: &mut S) -> Result<Config, Refused> {
+    Config::read(parse(store, config::FILE)?)
+}
+
+/// An input, parsed as JSON.
+pub fn parse<S: Store>(store: &mut S, path: &str) -> Result<Json, Refused> {
+    let bytes = store.input(path)?;
+    let Ok(text) = String::from_utf8(bytes) else {
+        return refused(format!("{} is not UTF-8", path));
+    };
+    match json::parse(&text) {
+        Ok(value) => Ok(value),
+        Err(fault) => refused(format!("{}: {}", path, fault)),
+    }
+}
+
+/// `kind`: a device file says its types and nets; a hand-in names parts and the control numbers alone.
+pub fn kind(config: &Config, design: &Json) -> &'static str {
+    let Json::Object(_) = design else {
+        return "hand-in";
+    };
+    for key in &config.device_has {
+        if design.get(key).is_none() {
+            return "hand-in";
+        }
+    }
+    "device"
+}
+
+fn text(value: &str) -> Json {
+    Json::Text(String::from(value))
+}
+
+fn texts(list: &[String]) -> Json {
+    let mut out = Vec::new();
+    for one in list {
+        out.push(text(one));
+    }
+    Json::List(out)
+}
+
+fn field_text(value: &Json, key: &str) -> String {
+    match value.get(key) {
+        Some(Json::Text(said)) => said.clone(),
+        _ => String::new(),
+    }
+}
+
+fn write_json<S: Store>(store: &mut S, path: &str, value: &Json, indent: usize, ascii: bool, newline: bool) -> Result<(), Refused> {
+    let mut written = pyjson::dumps(value, Some(indent), false, ascii);
+    if newline {
+        written.push('\n');
+    }
+    store.write(path, written.as_bytes())
+}
+
+/// Grades one design, writes OUT/grade.json, and returns the stamped result.
+pub fn grade<W, P, B>(world: &mut W, spec: &P, builder: &mut B, config: &Config, ask: &Ask) -> Result<Json, Refused>
+where
+    W: Store + Programs + Clock + Tell,
+    P: Specification,
+    B: Builder,
+{
+    let design = parse(world, &ask.design)?;
+    let profile = spec.profile_name(ask.profile.as_deref())?;
+    let begun = world.seconds();
+    world.tell(&format!("graded against {}, profile {} ({})", spec.line(), profile, spec.checked()));
+    let kind = kind(config, &design);
+    let mut result = if kind == "hand-in" {
+        let mut got = hand_in(world, spec, builder, config, ask, &design, &profile)?;
+        set(&mut got, "kind", text("hand-in"));
+        got
+    } else {
+        device(world, spec, config, ask, &design, &profile)?
+    };
+    set(&mut result, "seconds", float(round(world.seconds() - begun, 1)));
+    let sealed = stamp::make(world, spec, config, &profile, kind)?;
+    stamp::stamped(&mut result, spec, &profile, &sealed);
+    let whole = Json::Object(result);
+    if kind == "hand-in" {
+        // bench/score.py's own file, which keeps what grade.json keeps but the kind and the profile.
+        write_json(world, &format!("{}/score.json", ask.out), &whole, 1, true, true)?;
+    }
+    write_json(world, &format!("{}/grade.json", ask.out), &whole, 1, false, true)?;
+    Ok(whole)
+}
+
+/// A whole device file: the twin's stations, each on the design composed with the profile.
+fn device<W, P>(world: &mut W, spec: &P, config: &Config, ask: &Ask, design: &Json, profile: &str) -> Result<Vec<(String, Json)>, Refused>
+where
+    W: Store + Programs + Clock + Tell,
+    P: Specification,
+{
+    let composed = spec.compose(design, Some(profile))?;
+    let path = format!("{}/device.json", ask.out);
+    let mut written = spec_core::python::dumps(&composed);
+    written.push('\n');
+    world.write(&path, written.as_bytes())?;
+    if config.device_by.as_str() != "twin" {
+        return refused(format!("{} names the adapter {} for a device; this engine has twin", config::FILE, config.device_by));
+    }
+    let run = match &ask.stations {
+        Some(named) => named.clone(),
+        None => config.device_run.clone(),
+    };
+    let mut found = Vec::new();
+    for station in &run {
+        let got = stations::twin(world, config, &ask.twin, station, &path, &ask.out)?;
+        let verdict = field_text(&got, "verdict");
+        let says = field_text(&got, "says");
+        world.tell(&format!("{} {} {}", pyjson::left(station, 14), pyjson::left(&verdict, 8), pyjson::first_chars(&says, 120)));
+        found.push(got);
+    }
+    let mut passed = 0;
+    let mut failed = Vec::new();
+    let mut not_run = Vec::new();
+    let mut ran = 0;
+    for got in &found {
+        let verdict = field_text(got, "verdict");
+        let station = field_text(got, "station");
+        if verdict.as_str() == "not run" {
+            not_run.push(station);
+            continue;
+        }
+        ran += 1;
+        if verdict.as_str() == "pass" {
+            passed += 1;
+        } else if verdict.as_str() == "fail" {
+            failed.push(station);
+        }
+    }
+    let whole = ran > 0 && passed == ran && ran == found.len();
+    let name = match design.get("name") {
+        Some(name) => name.clone(),
+        None => Json::Null,
+    };
+    Ok(vec![
+        (String::from("name"), name),
+        (String::from("kind"), text("device")),
+        (String::from("stations"), Json::List(found)),
+        (String::from("passed"), Json::Number(format!("{}", passed))),
+        (String::from("failed"), texts(&failed)),
+        (String::from("not_run"), texts(&not_run)),
+        (String::from("verdict"), text(if whole { "pass" } else { "fail" })),
+    ])
+}
+
+fn room_named<'a>(rooms: &'a [Json], id: &str) -> Option<&'a Json> {
+    for room in rooms {
+        if field_text(room, "room").as_str() == id {
+            return Some(room);
+        }
+    }
+    None
+}
+
+fn number(value: Option<&Json>) -> Option<f64> {
+    value.and_then(config::number)
+}
+
+/// A hand-in: built, composed, judged by the stations its run names, and scored beside the reference.
+fn hand_in<W, P, B>(world: &mut W, spec: &P, builder: &mut B, config: &Config, ask: &Ask, design: &Json, profile: &str) -> Result<Vec<(String, Json)>, Refused>
+where
+    W: Store + Programs + Clock + Tell,
+    P: Specification,
+    B: Builder,
+{
+    let name = match design {
+        Json::Object(_) => match design.get("name") {
+            Some(name) => name.clone(),
+            None => Json::Null,
+        },
+        _ => Json::Null,
+    };
+    let mut result = vec![(String::from("name"), name)];
+    let begun = world.seconds();
+    let mut device = match builder.build(design)? {
+        Ok(device) => device,
+        Err(faults) => {
+            world.tell(&format!("it cannot be built:\n  {}", faults.join("\n  ")));
+            set(&mut result, "built", Json::Bool(false));
+            set(&mut result, "faults", texts(&faults));
+            set(&mut result, "score", float(0.0));
+            set(&mut result, "ranked", Json::Bool(false));
+            set(&mut result, "progress", float(0.0));
+            set(&mut result, "why", text("it cannot be built"));
+            return Ok(result);
+        }
+    };
+    // The design says what it is; the limits that it is judged by come from the specification, under one profile.
+    if let Json::Object(fields) = &mut device {
+        fields.retain(|(key, _)| key.as_str() != "rules");
+    }
+    let composed = spec.compose(&device, Some(profile))?;
+    let path = format!("{}/device.json", ask.out);
+    write_json(world, &path, &composed, 1, true, false)?;
+
+    let gates = stations::gates_of(world, config, spec, profile, &composed)?;
+    let mut said = format!("completeness {:.0}%", gates.share * 100.0);
+    if let Some(Json::List(missing)) = gates.whole.get("missing") {
+        for row in missing {
+            let must = matches!(row.get("must"), Some(Json::Bool(true)));
+            said.push_str(&format!("\n    {}{}: {}", if must { "MUST " } else { "" }, field_text(row, "function"), field_text(row, "wrong")));
+        }
+    }
+    if config.completeness_by.as_str() != "gates" {
+        return refused(format!("{} names the adapter {} for completeness; this engine has gates", config::FILE, config.completeness_by));
+    }
+    world.tell(&said);
+
+    let mut judged: Option<Json> = None;
+    let mut found: Vec<Json> = Vec::new();
+    for station in &config.hand_in_run {
+        match station.by.as_str() {
+            "gates" => {
+                let room = stations::ratings_room(config, &gates, &station.says)?;
+                tell_room(world, &room);
+                found.push(room);
+            }
+            "python" => {
+                if judged.is_none() {
+                    let (got, log) = stations::python(world, config, &path, &ask.out, &ask.twin, ask.workers, profile)?;
+                    for line in log.lines() {
+                        world.tell(line);
+                    }
+                    judged = Some(got);
+                }
+                let rooms = python_rooms(config, judged.as_ref())?;
+                if let Some(room) = room_named(&rooms, &station.id) {
+                    found.push(room.clone());
+                }
+            }
+            other => return refused(unknown(station, other)),
+        }
+    }
+    let judged = match judged {
+        Some(judged) => judged,
+        None => Json::Null,
+    };
+    let block = config.adapter("python")?;
+    let efficiency = number(judged.get(&need_text(block, &["efficiency"])?));
+    let temperatures = match judged.get(&need_text(block, &["temperatures"])?) {
+        Some(Json::List(rows)) => rows.clone(),
+        _ => Vec::new(),
+    };
+
+    // The figures, in bench/score.py's order.
+    let score_block = config.score()?;
+    let floor = need_number(score_block, &["floor"])?;
+    let hot_air = spec.limit(&need_text(score_block, &["hot_air"])?, Some(profile))?;
+    let mut figures: Vec<(String, f64)> = Vec::new();
+    if !temperatures.is_empty() {
+        let mut least: Option<f64> = None;
+        for row in &temperatures {
+            let Json::List(cells) = row else {
+                return refused(String::from("a temperature that is not [part, degC, limit]"));
+            };
+            let (Some(t), Some(limit)) = (number(cells.get(1)), number(cells.get(2))) else {
+                return refused(String::from("a temperature that is not [part, degC, limit]"));
+            };
+            let room = (limit - t) / (limit - hot_air);
+            least = Some(match least {
+                None => room,
+                Some(so_far) => if room < so_far { room } else { so_far },
+            });
+        }
+        let least = least.unwrap_or(floor);
+        figures.push((String::from("heat"), if least > floor { least } else { floor }));
+        match efficiency {
+            Some(e) => figures.push((String::from("loss"), 1.0 - e)),
+            None => return refused(String::from("the loads room gave temperatures but no weighted efficiency")),
+        }
+    }
+    let (share, least) = score::least_margin(config, &found)?;
+    figures.push((String::from("margin"), if share > floor { share } else { floor }));
+    let family_path = need_text(config.adapter("family")?, &["family"])?;
+    let family = parse(world, &family_path)?;
+    let catalogue_path = need_text(config.adapter("family")?, &["catalogue"])?;
+    let catalogue_key = need_text(config.adapter("family")?, &["catalogue_key"])?;
+    let catalogue = parse(world, &catalogue_path)?;
+    let offer = match catalogue.get(&catalogue_key) {
+        Some(offer) => offer.clone(),
+        None => return refused(format!("{} has no {}", catalogue_path, catalogue_key)),
+    };
+    let (price, mass) = score::bill(config, &composed, &offer, &family)?;
+    figures.push((String::from("price"), price));
+    figures.push((String::from("mass"), mass));
+
+    let mut failed = Vec::new();
+    let mut skipped = Vec::new();
+    let mut ran = 0usize;
+    for room in &found {
+        let verdict = field_text(room, "verdict");
+        if verdict.as_str() == "not run" {
+            skipped.push(field_text(room, "room"));
+            continue;
+        }
+        ran += 1;
+        if verdict.as_str() == "fail" {
+            failed.push(field_text(room, "room"));
+        }
+    }
+    let passed = (ran - failed.len()) as f64 / (ran + skipped.len()) as f64;
+    let weights_path = config.weights.clone();
+    let weights_file = parse(world, &weights_path)?;
+    let weights = score::weights(config, &weights_file)?;
+    let base = match &ask.reference {
+        Some(reference) => {
+            let kept = parse(world, reference)?;
+            let mut base = Vec::new();
+            if let Some(Json::Object(fields)) = kept.get("figures") {
+                for (key, value) in fields {
+                    if let Some(x) = config::number(value) {
+                        base.push((key.clone(), x));
+                    }
+                }
+            }
+            base
+        }
+        None => figures.clone(),
+    };
+    let mut every = true;
+    for (key, _) in &weights {
+        if gates::score::look(&figures, key).is_none() {
+            every = false;
+        }
+    }
+    let (ratios, index) = if every {
+        match score::against(config, &figures, &base, &weights)? {
+            Some((ratios, index)) => (ratios, Some(index)),
+            None => return refused(String::from("the reference lacks a figure that the weights name")),
+        }
+    } else {
+        (Vec::new(), None)
+    };
+    let ranked = failed.is_empty() && gates.fails.is_empty() && index.is_some();
+    let digits = need(score_block, &["digits"])?;
+    let places = |key: &str| -> Result<u32, Refused> {
+        match digits.get(key).and_then(config::number) {
+            Some(x) if x >= 0.0 && x <= 15.0 => Ok(x as u32),
+            _ => refused(format!("{}: score.digits.{} is not a number of digits", config::FILE, key)),
+        }
+    };
+    // gates/'s score: completeness x index, rounded to four places, if the gate holds; else 0 (its decision is proved).
+    let the_score = match index {
+        Some(index) => gates::score::score(ranked, gates.share, index),
+        None => 0.0,
+    };
+    let mut figures_json = Vec::new();
+    for (key, value) in &figures {
+        figures_json.push((key.clone(), float(round(*value, places("figures")?))));
+    }
+    let mut ratios_json = Vec::new();
+    for (key, value) in &ratios {
+        ratios_json.push((key.clone(), float(round(*value, places("ratios")?))));
+    }
+    let mut missing = Vec::new();
+    if let Some(Json::List(rows)) = gates.whole.get("missing") {
+        for row in rows {
+            let mut kept = Vec::new();
+            for key in ["function", "must", "why", "wrong"] {
+                kept.push((String::from(key), match row.get(key) {
+                    Some(value) => value.clone(),
+                    None => Json::Null,
+                }));
+            }
+            missing.push(Json::Object(kept));
+        }
+    }
+    set(&mut result, "built", Json::Bool(true));
+    set(&mut result, "ranked", Json::Bool(ranked));
+    set(&mut result, "score", float(the_score));
+    set(&mut result, "progress", float(round(gates.share * passed, places("progress")?)));
+    set(&mut result, "completeness", float(gates.share));
+    set(&mut result, "index", match index {
+        Some(index) if index != 0.0 => float(round(index, places("index")?)),
+        _ => Json::Null,
+    });
+    set(&mut result, "failed_rooms", texts(&failed));
+    set(&mut result, "not_run", texts(&skipped));
+    set(&mut result, "missing_musts", texts(&gates.fails));
+    set(&mut result, "figures", Json::Object(figures_json));
+    set(&mut result, "ratios", Json::Object(ratios_json));
+    set(&mut result, "least_margin", Json::Text(least));
+    set(&mut result, "missing", Json::List(missing));
+    set(&mut result, "functions", match gates.whole.get("functions") {
+        Some(functions) => functions.clone(),
+        None => Json::List(Vec::new()),
+    });
+    set(&mut result, "rooms", Json::List(found));
+    set(&mut result, "seconds", float(round(world.seconds() - begun, 1)));
+    Ok(result)
+}
+
+fn unknown(station: &Station, by: &str) -> String {
+    format!("{} runs {} by {}, an adapter this engine does not have", config::FILE, station.id, by)
+}
+
+/// The rooms of the Python judge's answer.
+fn python_rooms(config: &Config, judged: Option<&Json>) -> Result<Vec<Json>, Refused> {
+    let key = need_text(config.adapter("python")?, &["rooms"])?;
+    match judged.and_then(|j| j.get(&key)) {
+        Some(Json::List(rooms)) => Ok(rooms.clone()),
+        _ => refused(format!("the Python judge's answer has no {}", key)),
+    }
+}
+
+/// A room's line and each finding that doesn't hold, as `bench/score.py`'s `judge` tells them.
+fn tell_room<W: Tell>(world: &mut W, room: &Json) {
+    let name = field_text(room, "room");
+    world.tell(&format!("{} {} {}", pyjson::left(&name, 10), pyjson::left(&field_text(room, "verdict"), 8), field_text(room, "says")));
+    if let Some(Json::List(findings)) = room.get("findings") {
+        for f in findings {
+            if matches!(f.get("holds"), Some(Json::Bool(false))) {
+                let mut on = Vec::new();
+                if let Some(Json::List(places)) = f.get("on") {
+                    for place in places {
+                        if let Json::Text(t) = place {
+                            on.push(t.clone());
+                        }
+                    }
+                }
+                world.tell(&format!(
+                    "    {}: {}: {} {}, {} {}",
+                    on.join(" "),
+                    field_text(f, "what"),
+                    pyjson::general(number(f.get("value")).unwrap_or(0.0)),
+                    field_text(f, "unit"),
+                    field_text(f, "sense"),
+                    pyjson::general(number(f.get("limit")).unwrap_or(0.0))
+                ));
+            }
+        }
+    }
+}
+
+/// The lines of `bench/grade.py --list`: the specification, its profiles, and the stations.
+pub fn listing<S: Store, P: Specification>(store: &mut S, spec: &P, config: &Config) -> Result<Vec<String>, Refused> {
+    let mut lines = vec![format!("{} \n {}", spec.line(), spec.checked())];
+    let default = spec.default_profile();
+    let mut names = Vec::new();
+    for name in spec.profiles() {
+        names.push(if name.as_str() == default.as_str() { format!("{} (default)", name) } else { name.clone() });
+    }
+    lines.push(format!("profiles: {}", names.join(", ")));
+    for station in station_list(store, config)? {
+        lines.push(format!(
+            "  {} {} {}",
+            pyjson::left(&field_text(&station, "kind"), 13),
+            pyjson::left(&field_text(&station, "id"), 18),
+            pyjson::first_chars(&field_text(&station, "asks"), 90)
+        ));
+    }
+    Ok(lines)
+}
+
+/// The stations of `bench/stations.json`.
+pub fn station_list<S: Store>(store: &mut S, config: &Config) -> Result<Vec<Json>, Refused> {
+    let file = parse(store, &config.stations_list)?;
+    match file.get("stations") {
+        Some(Json::List(stations)) => Ok(stations.clone()),
+        _ => refused(format!("{} has no stations", config.stations_list)),
+    }
+}
