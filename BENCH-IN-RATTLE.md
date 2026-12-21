@@ -99,6 +99,10 @@ Each port is merged into `whole-bench` only once it gives the Python's results o
 | stages 1 to 5 | `lifecycle/`, `lifecycle/judge/`, beside `place/` | merged (17be0c0); rechecked at seed 13, 36 of 36 files | byte for byte, every file of all ten stages, stamps included, at seeds 7 and 11 (77 files a seed) | the verdict of stages 3 and 4 is the reference's expected misses and false alarms each under 1/2, and reads nothing else; the detection score is never under 0; a plan's chance of a clean pass is in [0, 1] |
 | `deck.py`, `judge.py`, `stations.py`, `solve.py` | `circuit_stations/`, `fft/`, `solver/` | merged (cc79416) | every finding on the reference, the device and nine hand-ins, judged from the same ngspice answers; rechecked on two | the FFT's indices stay in bounds; a station passes exactly when all its findings hold |
 | `classspec.py`, `scorecard.py`, `stations_table.py` | `classspec/` | merged (9725c49) | every kept design and the profiles' kept results, byte for byte with the stamp swapped | a held ratio lies in its bounds for any binary64; over the reals, a failed gate gives 0, a design best on every figure scores 1, the index never falls as a figure improves |
+| the rename of rooms | all | merged (9e92dc7) | 24 of 24 Bazel test targets; stages equal | every proof still proves |
+| `tests/carry.py`, `stations.py`, `keep.py`, `firmware.py`, `control.py`, `planted.py`, `spice.py`, `bench/compare.py`, `firmware/build.py` | new crate | in progress | | |
+| `materials/`, `bench/faults/`, `bench/test.py`, `tests/refusals.py`, `score.py`, `kicad*.py`, `client.py` | new crate and `#[test]`s | in progress | | |
+| `viewer/model.py`, `sheet.py`, `symbols.py`, `build.py`, `papers/build.py` | new crates; the page stays JavaScript, which a phone's browser runs | in progress | | |
 
 What a port found in the Python is in `review/findings.json`, with a fate for each: a hand-in could replace a board part (`J1_B`), three wiring rules the brief never stated, a stage 3 verdict that rests on one draw.
 
