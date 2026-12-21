@@ -22,3 +22,25 @@ rattle_test(
     name = "test",
     crate = ":faults",
 )
+
+# Golden tests on kept data, which need no Python and no model: every faulted device of the three kept sets and of
+# odd edits, against the sha256 of the Python's; the texts a model is shown; and the kept planted, review and tally
+# files rebuilt byte for byte. See tests/lib.rs.
+rattle_library(
+    name = "golden",
+    srcs = glob(["tests/**"]),
+    proofs = [],
+    root = "tests/lib.rs",
+    specs = [],
+    deps = [
+        ":faults",
+        "//pyjson",
+        "//sha256",
+        "@rattle//library/std",
+    ],
+)
+
+rattle_test(
+    name = "golden_test",
+    crate = ":golden",
+)
