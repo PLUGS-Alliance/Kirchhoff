@@ -71,7 +71,7 @@ Pins by kind:
 | ceramic | `1`, `2` | `value`, `volts`. Up to 22 uF at 100 V or 1 uF at 250 V |
 | shunt | `1`, `2` | `ohms` |
 
-With two phases, both transformers are alike. `control` is optional. Its numbers, with what the program has:
+With two phases, both transformers are alike. Every pin of a part is on a net that some other pin is on too, no part has both its ends on one net, and each given net that your circuit needs is wired to at least one of your parts. `control` is optional. Its numbers, with what the program has:
 
 | Number | Now | What it is |
 |---|---|---|

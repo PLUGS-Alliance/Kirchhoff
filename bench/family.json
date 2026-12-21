@@ -516,11 +516,11 @@
   },
   "alone": {
    "says": "{ref}.{pin} is alone on {net}",
-   "brief": null
+   "brief": "Every pin of a part is on a net that some other pin is on too, no part has both its ends on one net, and each given net that your circuit needs is wired to at least one of your parts."
   },
   "both_ends": {
    "says": "{ref} has both ends on {net}",
-   "brief": null
+   "brief": "Every pin of a part is on a net that some other pin is on too, no part has both its ends on one net, and each given net that your circuit needs is wired to at least one of your parts."
   },
   "bulk_place": {
    "says": "{ref}: an electrolytic capacitor of 63 V belongs from {panel} to {panel_return}",
@@ -536,7 +536,7 @@
   },
   "reach": {
    "says": "nothing of the hand-in is on {net}",
-   "brief": null
+   "brief": "Every pin of a part is on a net that some other pin is on too, no part has both its ends on one net, and each given net that your circuit needs is wired to at least one of your parts."
   },
   "isolation": {
    "says": "a part joins the panel's side to the mains' side, so nothing isolates the panel",
