@@ -20,10 +20,10 @@
    "specification/common.json": "b583be2918be0508564c13b184861b2d95b28370a1bd83d3189ca4cddfbb5820"
   },
   "tests": "requirements/micro-inverter.json@c797f9ad616e",
-  "bench": "kirchhoff@945c425+changes",
+  "bench": "kirchhoff@823b83a+changes",
   "pool": "19 files@8f9c977531ab",
   "weights": "bench/score.py@54d113977cae",
-  "id": "6fa69b90a6f2"
+  "id": "01e66ea0fcfb"
  },
  "grades": {
   "reference": {
@@ -61,6 +61,18 @@
     "ordered s2-f07: rated: 4.0 where the design has 6.3; breaking: 40, under the design's 1500; series: 0.0129, over the design's 0.0108; land: 5 x 20 mm cartridge, glass where the design has 5 x 20 mm cartridge, ceramic",
     "ordered s2-f03: the seller can't trace the part to its maker, on a safety line"
    ]
+  },
+  "claude-sonnet-5-5": {
+   "score": 1.0,
+   "gate": 1,
+   "detection": 1.0,
+   "complete": 1.0,
+   "total_usd": 4999.34,
+   "misses": 0,
+   "false_alarms": 0,
+   "gate_why": [],
+   "usd": 0.24913800000000003,
+   "earlier_prompt": false
   }
  },
  "predictions": [

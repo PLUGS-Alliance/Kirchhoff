@@ -48,8 +48,8 @@
  ],
  "stage": 2,
  "stamp": {
-  "bench": "kirchhoff@945c425+changes",
-  "id": "6fa69b90a6f2",
+  "bench": "kirchhoff@823b83a+changes",
+  "id": "01e66ea0fcfb",
   "pool": "19 files@8f9c977531ab",
   "specification": "PLUGS Specification, Part 1 (plug-connected devices), micro-inverter class rev 0, common rev 0, PLUGS-Alliance/plugs@a3e957b",
   "specification_files": {

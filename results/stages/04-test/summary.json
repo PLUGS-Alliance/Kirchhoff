@@ -7,6 +7,7 @@
  "parts": [
   "predict",
   "facility",
+  "stage1",
   "grade"
  ],
  "physical": "Rev 1: a test facility runs these stations on units from stage 3, on its own rigs, and its readings go beside the predictions registered here. Not yet: there are no units, and no lab has been asked.",
@@ -19,10 +20,10 @@
    "specification/common.json": "b583be2918be0508564c13b184861b2d95b28370a1bd83d3189ca4cddfbb5820"
   },
   "tests": "requirements/micro-inverter.json@c797f9ad616e",
-  "bench": "kirchhoff@945c425+changes",
+  "bench": "kirchhoff@823b83a+changes",
   "pool": "19 files@8f9c977531ab",
   "weights": "bench/score.py@54d113977cae",
-  "id": "6fa69b90a6f2"
+  "id": "01e66ea0fcfb"
  },
  "grades": {
   "reference": {
@@ -51,6 +52,17 @@
    "faulty": 14,
    "false_alarms": 0,
    "sound": 12
+  },
+  "claude-sonnet-5-5": {
+   "score": 0.7116326530612245,
+   "catch": 0.7857142857142857,
+   "craft": 0.6857142857142857,
+   "right": 11,
+   "faulty": 14,
+   "false_alarms": 0,
+   "sound": 12,
+   "usd": 0.06867999999999999,
+   "earlier_prompt": true
   }
  },
  "predictions": [
@@ -187,6 +199,7 @@
   "share": 0.8529411764705882,
   "interval_score": 511.3556620778295
  },
+ "stage1_coverage": null,
  "straight_only_misses": [
   "s4-f01"
  ],
