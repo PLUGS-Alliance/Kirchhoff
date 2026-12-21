@@ -13,7 +13,8 @@ fn run(check: bool) -> Result<bool, Refused> {
     let spec = specification(&mut disk, false)?;
     let stations = read(&mut disk, "bench/stations.json")?;
     let world = read(&mut disk, "worlds/test.json")?;
-    let device = read(&mut disk, "devices/micro-inverter.json")?;
+    // The device of the specification's class, as stages/bench_device.py reads it.
+    let device = read(&mut disk, &format!("devices/{}.json", spec.class()))?;
     let limits = AtProfile { spec: &spec, profile: spec.default_profile() };
     let text = classspec::stations::table(&stations, &world, &device, &limits)?;
     if check {
