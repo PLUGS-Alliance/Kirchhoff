@@ -73,6 +73,7 @@ fn main() {
     };
     let ctx = common::Context::new(&root, &out, quick, seed);
     let mut failed = false;
+    let mut rows = Vec::new();
     for n in 1..11 {
         if only.len() > 0 && !only.contains(&n) {
             continue;
@@ -112,6 +113,17 @@ fn main() {
             Some(v) => value::fixed(v.num(), 3),
         };
         println!("{:2}  {:38} {:12} {:>6}  {:6.1} s", n, row.at("title").text(), verdict, score, took);
+        let mut row = row;
+        row.set("seconds", value::f(took));
+        rows.push(row);
+    }
+    // The ten summaries in one file, for the viewer, on a full run only, as stages/run.py writes it.
+    let _ = std::fs::create_dir_all(&out);
+    if only.len() == 0 {
+        let whole = value::obj(vec![
+            ("stamp", ctx.stamp.clone()), ("specification", ctx.stamp.at("specification").clone()), ("stages", Value::List(rows)),
+        ]);
+        let _ = std::fs::write(format!("{}/stages.json", out), whole.dumps(true, false));
     }
     std::process::exit(if failed { 1 } else { 0 });
 }
