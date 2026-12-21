@@ -9,7 +9,7 @@
 
 use firmware_build::{build, composed, facts, Asked, Facts};
 use fullrun::{run_file, spice, spice_settings, Spice};
-use fullrun_core::plan::{read, Action, Plan, TwinStep};
+use fullrun_core::plan::{read, twin_words, Action, Plan, TwinStep};
 use fullrun_core::verdict::all_passed;
 use pypath::join;
 use std::sync::Mutex;
@@ -56,14 +56,7 @@ impl Run {
 
     fn visit(&self, step: &TwinStep) -> Result<(), String> {
         let began = Instant::now();
-        let device = match &step.profile {
-            Some(profile) => format!("{}:{}", self.device, profile),
-            None => self.device.clone(),
-        };
-        let mut words = vec![device, step.name.clone(), self.under(&step.folder)];
-        if step.chip {
-            words.push(self.firmware.clone());
-        }
+        let words = twin_words(step, &self.device, &self.out, &self.firmware);
         let started: Vec<&str> = words.iter().map(|w| w.as_str()).collect();
         let done = match run::run(&self.twin, &started, None, None) {
             Ok(done) => done,

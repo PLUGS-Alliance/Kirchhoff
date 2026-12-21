@@ -304,3 +304,18 @@ pub fn twin_steps(plan: &Plan) -> Vec<TwinStep> {
     }
     out
 }
+
+/// The words the twin is started with for one step: the composed device (with `:PROFILE` in a profile's lane), the
+/// station's name, its folder under `out`, and the firmware's folder if the program on the chip's model gives the
+/// orders.
+pub fn twin_words(step: &TwinStep, device: &str, out: &str, firmware: &str) -> Vec<String> {
+    let device = match &step.profile {
+        Some(profile) => format!("{}:{}", device, profile),
+        None => String::from(device),
+    };
+    let mut words = vec![device, step.name.clone(), pypath::join(out, &step.folder)];
+    if step.chip {
+        words.push(String::from(firmware));
+    }
+    words
+}

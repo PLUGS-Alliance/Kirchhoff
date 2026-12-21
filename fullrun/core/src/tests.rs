@@ -114,3 +114,113 @@ fn the_three_proved_functions_give_what_they_promise() {
     let bad = failing(&named);
     assert!(bad.len() == 2 && bad[0].as_str() == "a" && bad[1].as_str() == "c");
 }
+
+/// The plan of tests/run.json (a copy, golden/run.json), against the commands that tests/carry.py starts, as a stand-in
+/// for `subprocess.run` saw them (golden/quick.json and golden/full.json): the same twin commands, each as many times,
+/// in each lane's order; the firmware built into the same folder; ngspice on the same folders.
+fn same_commands(quick: bool, golden: &str) {
+    use crate::plan::{read, twin_words, Action};
+    let parsed = |text: &str| match loads(text) {
+        Ok(value) => value,
+        Err(_) => panic!("a golden file is no JSON"),
+    };
+    let run = parsed(include_str!("golden/run.json"));
+    let stations = parsed(include_str!("golden/stations.json"));
+    let wanted = parsed(golden);
+    let profiles: Vec<String> = ["bc-hydro", "hydro-quebec", "fortisalberta", "hydro-one"].iter().map(|p| String::from(*p)).collect();
+    let plan = match read(&run, &stations, &profiles, quick) {
+        Ok(plan) => plan,
+        Err(why) => panic!("{}", why),
+    };
+    let words = |value: &Value| -> Vec<String> {
+        let mut out = Vec::new();
+        if let Some(items) = value.items() {
+            for one in items {
+                if let Some(text) = one.as_text() {
+                    out.push(String::from(text));
+                }
+            }
+        }
+        out
+    };
+    let mut started: Vec<Vec<String>> = Vec::new();
+    if let Some(items) = wanted.get("twin").and_then(|v| v.items()) {
+        for one in items {
+            started.push(words(one));
+        }
+    }
+    // Every lane: its twin commands, in its order, are the stand-in's, in the order they started.
+    let mut all: Vec<&Action> = Vec::new();
+    for one in &plan.first {
+        all.push(one);
+    }
+    let mut lanes: Vec<Vec<&Action>> = Vec::new();
+    for lane in &plan.lanes {
+        let mut mine = Vec::new();
+        for one in &lane.actions {
+            mine.push(one);
+            all.push(one);
+        }
+        lanes.push(mine);
+    }
+    for one in &plan.last {
+        all.push(one);
+    }
+    let made = |action: &Action| -> Option<Vec<String>> {
+        match action {
+            Action::Twin(step) => Some(twin_words(step, "OUT/micro-inverter.json", "OUT", "OUT/firmware")),
+            _ => None,
+        }
+    };
+    let mut planned: Vec<Vec<String>> = Vec::new();
+    for one in &all {
+        if let Some(command) = made(one) {
+            planned.push(command);
+        }
+    }
+    assert!(planned.len() == started.len(), "{} and {}", planned.len(), started.len());
+    for command in &planned {
+        let times = |list: &Vec<Vec<String>>| list.iter().filter(|other| *other == command).count();
+        assert!(times(&planned) == times(&started), "{}", command.join(" "));
+    }
+    for lane in &lanes {
+        let mut at = 0;
+        for one in lane {
+            if let Some(command) = made(one) {
+                let mut found = false;
+                while at < started.len() && !found {
+                    found = started[at] == command;
+                    at += 1;
+                }
+                assert!(found, "out of order: {}", command.join(" "));
+            }
+        }
+    }
+    let mut built = Vec::new();
+    let mut solved = Vec::new();
+    for one in &all {
+        match one {
+            Action::Build { folder } => built.push(format!("OUT/{}", folder)),
+            Action::Solve { folder } => solved.push(format!("OUT/{}", folder)),
+            _ => {}
+        }
+    }
+    let mut others = Vec::new();
+    if let Some(items) = wanted.get("other").and_then(|v| v.items()) {
+        for one in items {
+            others.push(words(one));
+        }
+    }
+    assert!(built.len() == 1 && others[0].last() == Some(&built[0]));
+    assert!(solved.len() == 2 && others[1].last() == Some(&solved[0]) && others[2].last() == Some(&solved[1]));
+}
+
+#[test]
+fn a_quick_run_starts_what_carry_py_starts() {
+    same_commands(true, include_str!("golden/quick.json"));
+}
+
+#[test]
+fn a_full_run_starts_what_carry_py_starts() {
+    same_commands(false, include_str!("golden/full.json"));
+}
