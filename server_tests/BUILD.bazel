@@ -1,0 +1,52 @@
+load("@rattle//bazel:rules.bzl", "rattle_library", "rattle_test")
+
+# The tries and the example, as tries/ and given/ hold them (data.rs).
+rattle_library(
+    name = "tries_data",
+    srcs = ["data.rs"] + glob([
+        "given/**",
+        "tries/**",
+    ]),
+    proofs = [],
+    root = "data.rs",
+    specs = [],
+    deps = ["@rattle//library/std"],
+)
+
+# The drawing server's tests, in process (src/): server/src/main.rs's dispatch to drawing::api, with the log and the
+# files it writes held in memory, and tests/refusals.py's and tests/score.py's tries read from tries/ and given/.
+# Proved: a refused call leaves the session as it was, and a taken one adds at most one log line (src/session.rt);
+# score.py's score, and that a checker that gives every board the same answer scores 0 (src/formula.rt).
+rattle_library(
+    name = "server_tests",
+    srcs = glob(["src/**"]),
+    proofs = glob(["proofs/**"]),
+    specs = glob(["specs/**"]),
+    deps = [
+        ":tries_data",
+        "//drawing",
+        "//json",
+        "//pyjson",
+        "//sha256",
+        "@rattle//library/std",
+    ],
+)
+
+# Every try refusals.py and score.py make, in process. See README.md.
+rattle_library(
+    name = "tries",
+    srcs = glob(["tests/**"]),
+    proofs = [],
+    root = "tests/lib.rs",
+    specs = [],
+    deps = [
+        ":server_tests",
+        ":tries_data",
+        "@rattle//library/std",
+    ],
+)
+
+rattle_test(
+    name = "tries_test",
+    crate = ":tries",
+)
