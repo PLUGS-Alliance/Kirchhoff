@@ -21,17 +21,17 @@
   },
   "limits": "requirements/limits/micro-inverter.json@ef3bd5a77b68",
   "tests": "requirements/micro-inverter.json@1802ac126bc7",
-  "bench": "192 files of graders@5f5acbb697f4",
+  "bench": "192 files of graders@ea8574485830",
   "pool": "26 files@6dfbf90cc9ee",
   "weights": "bench/weights.json@477975a134f1",
-  "id": "f2c1df59761d"
+  "id": "a491b13c4697"
  },
  "failed": [
   "trip-hydro-quebec"
  ],
  "stations": 49,
  "predictions": 8,
- "predictions_sha256": "5e1b3233d252396256e717b7adfa5011daeda6a214ea4c0ea57c1014cf809f13",
+ "predictions_sha256": "aa584e0a39be1d659375f57bbeeb968ac8c9a761c9785cfa7cf3b9d9e4ea7852",
  "designs": {
   "fable-5-2-round-1": {
    "score": 0.0,

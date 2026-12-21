@@ -236,8 +236,8 @@
  ],
  "stage": 7,
  "stamp": {
-  "bench": "192 files of graders@5f5acbb697f4",
-  "id": "f2c1df59761d",
+  "bench": "192 files of graders@ea8574485830",
+  "id": "a491b13c4697",
   "limits": "requirements/limits/micro-inverter.json@ef3bd5a77b68",
   "pool": "26 files@6dfbf90cc9ee",
   "specification": "PLUGS Specification, Part 1 (plug-connected devices), micro-inverter class rev 0, common rev 0, PLUGS-Alliance/plugs@a3e957b",

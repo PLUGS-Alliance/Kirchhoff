@@ -22,10 +22,10 @@
   },
   "limits": "requirements/limits/micro-inverter.json@ef3bd5a77b68",
   "tests": "requirements/micro-inverter.json@1802ac126bc7",
-  "bench": "192 files of graders@5f5acbb697f4",
+  "bench": "192 files of graders@ea8574485830",
   "pool": "26 files@6dfbf90cc9ee",
   "weights": "bench/weights.json@477975a134f1",
-  "id": "f2c1df59761d"
+  "id": "a491b13c4697"
  },
  "device": {
   "profile": "BC Hydro, fixed",
@@ -67,7 +67,7 @@
   "?": 15
  },
  "inputs_line": "20 inputs: 4 K, 1 E, 15 ?",
- "predictions_sha256": "96966eebd393b1d0865e733e485deb3af307f67a368f71316c1ce8856131b8cc",
+ "predictions_sha256": "eab9fddf3ee620bb773f54d9921eac09757a87600ebd87346aac20f57bb131fa",
  "why_not_yet": "The physical half needs a system operator's (AESO, BC Hydro, Hydro-Qu\u00e9bec, IESO) recorded frequency and voltage through real events, and a count of units by profile. A test station can trip one unit on a grid simulator at each setting (H5, H6); only the grid shows a fleet. Rev 3.",
  "check": "design check of each profile; the check for the crowd",
  "counterpart": "a system operator's records of real events (Rev 3)",

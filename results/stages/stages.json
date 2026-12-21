@@ -7,10 +7,10 @@
   },
   "limits": "requirements/limits/micro-inverter.json@ef3bd5a77b68",
   "tests": "requirements/micro-inverter.json@1802ac126bc7",
-  "bench": "192 files of graders@5f5acbb697f4",
+  "bench": "192 files of graders@ea8574485830",
   "pool": "26 files@6dfbf90cc9ee",
   "weights": "bench/weights.json@477975a134f1",
-  "id": "f2c1df59761d"
+  "id": "a491b13c4697"
  },
  "specification": "PLUGS Specification, Part 1 (plug-connected devices), micro-inverter class rev 0, common rev 0, PLUGS-Alliance/plugs@a3e957b",
  "stages": [
@@ -37,17 +37,17 @@
     },
     "limits": "requirements/limits/micro-inverter.json@ef3bd5a77b68",
     "tests": "requirements/micro-inverter.json@1802ac126bc7",
-    "bench": "192 files of graders@5f5acbb697f4",
+    "bench": "192 files of graders@ea8574485830",
     "pool": "26 files@6dfbf90cc9ee",
     "weights": "bench/weights.json@477975a134f1",
-    "id": "f2c1df59761d"
+    "id": "a491b13c4697"
    },
    "failed": [
     "trip-hydro-quebec"
    ],
    "stations": 49,
    "predictions": 8,
-   "predictions_sha256": "5e1b3233d252396256e717b7adfa5011daeda6a214ea4c0ea57c1014cf809f13",
+   "predictions_sha256": "aa584e0a39be1d659375f57bbeeb968ac8c9a761c9785cfa7cf3b9d9e4ea7852",
    "designs": {
     "fable-5-2-round-1": {
      "score": 0.0,
@@ -156,10 +156,10 @@
     },
     "limits": "requirements/limits/micro-inverter.json@ef3bd5a77b68",
     "tests": "requirements/micro-inverter.json@1802ac126bc7",
-    "bench": "192 files of graders@5f5acbb697f4",
+    "bench": "192 files of graders@ea8574485830",
     "pool": "26 files@6dfbf90cc9ee",
     "weights": "bench/weights.json@477975a134f1",
-    "id": "f2c1df59761d"
+    "id": "a491b13c4697"
    },
    "grades": {
     "reference": {
@@ -326,7 +326,7 @@
     }
    ],
    "says": "PLUGS's order: 4 sellers, US$5,346 of a budget of US$6,700, the last line in on day 26 of 30.",
-   "seconds": 0.1
+   "seconds": 0.0
   },
   {
    "stage": 3,
@@ -351,10 +351,10 @@
     },
     "limits": "requirements/limits/micro-inverter.json@ef3bd5a77b68",
     "tests": "requirements/micro-inverter.json@1802ac126bc7",
-    "bench": "192 files of graders@5f5acbb697f4",
+    "bench": "192 files of graders@ea8574485830",
     "pool": "26 files@6dfbf90cc9ee",
     "weights": "bench/weights.json@477975a134f1",
-    "id": "f2c1df59761d"
+    "id": "a491b13c4697"
    },
    "grades": {
     "reference": {
@@ -524,10 +524,10 @@
     },
     "limits": "requirements/limits/micro-inverter.json@ef3bd5a77b68",
     "tests": "requirements/micro-inverter.json@1802ac126bc7",
-    "bench": "192 files of graders@5f5acbb697f4",
+    "bench": "192 files of graders@ea8574485830",
     "pool": "26 files@6dfbf90cc9ee",
     "weights": "bench/weights.json@477975a134f1",
-    "id": "f2c1df59761d"
+    "id": "a491b13c4697"
    },
    "grades": {
     "reference": {
@@ -841,7 +841,7 @@
     }
    ],
    "says": "PLUGS's plan: 14.00 of 14 faults expected caught at the station that reads them, 0.00 of 12 sound units expected refused, a clean pass with a chance of 0.9997, craft 1.00. Without the swapped outlet it misses s4-f01.",
-   "seconds": 0.2
+   "seconds": 0.0
   },
   {
    "stage": 5,
@@ -866,10 +866,10 @@
     },
     "limits": "requirements/limits/micro-inverter.json@ef3bd5a77b68",
     "tests": "requirements/micro-inverter.json@1802ac126bc7",
-    "bench": "192 files of graders@5f5acbb697f4",
+    "bench": "192 files of graders@ea8574485830",
     "pool": "26 files@6dfbf90cc9ee",
     "weights": "bench/weights.json@477975a134f1",
-    "id": "f2c1df59761d"
+    "id": "a491b13c4697"
    },
    "grades": {
     "reference": {
@@ -1432,10 +1432,10 @@
     },
     "limits": "requirements/limits/micro-inverter.json@ef3bd5a77b68",
     "tests": "requirements/micro-inverter.json@1802ac126bc7",
-    "bench": "192 files of graders@5f5acbb697f4",
+    "bench": "192 files of graders@ea8574485830",
     "pool": "26 files@6dfbf90cc9ee",
     "weights": "bench/weights.json@477975a134f1",
-    "id": "f2c1df59761d"
+    "id": "a491b13c4697"
    },
    "device": {
     "placement": "the outdoor receptacle, which shares its branch with the dining room",
@@ -1475,12 +1475,12 @@
    },
    "inputs_line": "51 inputs: 10 K, 17 E, 24 ?",
    "models_agree": "6 of 6 comparisons with plugs-models heat",
-   "predictions_sha256": "c6f683279db67d9c2c6b1126b86820901599db330945ed003b5a4c7a1c374e8a",
+   "predictions_sha256": "3147694941e4c972526f807832b0ea2073a241f0329c7829cb6be4d232a3472c",
    "why_not_yet": "The physical half needs a test house or 3 to 5 volunteer homes in Calgary, with a monitor on each circuit, thermocouples on the cable in the wall, and the device plugged in. Consent terms come first. Until then each figure here is a twin result.",
    "check": "the check: predict now, measure at Rev 1; the gauge gate is a design check",
    "counterpart": "a test house, then volunteer homes (Rev 1)",
    "place_file": "places/house.json@fa0322576682",
-   "seconds": 13.0
+   "seconds": 2.5
   },
   {
    "stage": 7,
@@ -1506,10 +1506,10 @@
     },
     "limits": "requirements/limits/micro-inverter.json@ef3bd5a77b68",
     "tests": "requirements/micro-inverter.json@1802ac126bc7",
-    "bench": "192 files of graders@5f5acbb697f4",
+    "bench": "192 files of graders@ea8574485830",
     "pool": "26 files@6dfbf90cc9ee",
     "weights": "bench/weights.json@477975a134f1",
-    "id": "f2c1df59761d"
+    "id": "a491b13c4697"
    },
    "device": {
     "street": "the default suburb: 50 kVA, 6 to 12 homes, rooftop systems on 0 to 30 % of homes",
@@ -1530,13 +1530,13 @@
    },
    "inputs_line": "31 inputs: 6 K, 8 E, 17 ?",
    "models_agree": "8 of 8 comparisons with plugs-models feeder",
-   "predictions_sha256": "024eb178d6abd0c14b44467bfcfc039fa2721331cffe77ddeb7f0b463ec64cfe",
+   "predictions_sha256": "1a83ccdd4b4f2321db0cc5579a60081bf082229a2ceeda14a8e791dafbf0ab7b",
    "why_not_yet": "The physical half needs a wire owner and one transformer: meters at the transformer and at the far customer's service, the units in some homes on that street, and a year of 1-minute data. The island case needs the twin's Rust rig with many inverters on one bus (GAPS 12), then a test station with 4 or more units on one isolated transformer.",
    "check": "the check: predict now, measure at Rev 2",
    "counterpart": "a street on one transformer with a wire owner (Rev 2)",
    "next_step": "the island of many units on one transformer, in the twin's Rust rig (GAPS 12)",
    "place_file": "places/neighbourhood.json@189fb57a5052",
-   "seconds": 0.1
+   "seconds": 0.0
   },
   {
    "stage": 8,
@@ -1562,10 +1562,10 @@
     },
     "limits": "requirements/limits/micro-inverter.json@ef3bd5a77b68",
     "tests": "requirements/micro-inverter.json@1802ac126bc7",
-    "bench": "192 files of graders@5f5acbb697f4",
+    "bench": "192 files of graders@ea8574485830",
     "pool": "26 files@6dfbf90cc9ee",
     "weights": "bench/weights.json@477975a134f1",
-    "id": "f2c1df59761d"
+    "id": "a491b13c4697"
    },
    "pool": {
     "score": 1.0,
@@ -1580,7 +1580,7 @@
     "?": 12
    },
    "inputs_line": "21 inputs: 3 K, 6 E, 12 ?",
-   "predictions_sha256": "d6a458640237adaedc124348de448e63231375e6ea472cb43a61519c3814946a",
+   "predictions_sha256": "8052fb4ae1e3a9b7d15bf64357da10384340a4411ea185604b9c1070df8332b4",
    "why_not_yet": "The physical half needs a wire owner's 1-second data at one substation through a few real outages and restorations, with a count of the units on its feeders. A test station can show one unit's wait and ramp (the twin does now); only the grid shows a crowd. Rev 3.",
    "check": "the check for the crowd; a design check of each declaration",
    "counterpart": "a wire owner's substation data around real outages (Rev 3)",
@@ -1588,7 +1588,7 @@
     "declaration_and_crowd_passed": true
    },
    "place_file": "places/city.json@b2ae82e5d89a",
-   "seconds": 0.4
+   "seconds": 0.2
   },
   {
    "stage": 9,
@@ -1614,10 +1614,10 @@
     },
     "limits": "requirements/limits/micro-inverter.json@ef3bd5a77b68",
     "tests": "requirements/micro-inverter.json@1802ac126bc7",
-    "bench": "192 files of graders@5f5acbb697f4",
+    "bench": "192 files of graders@ea8574485830",
     "pool": "26 files@6dfbf90cc9ee",
     "weights": "bench/weights.json@477975a134f1",
-    "id": "f2c1df59761d"
+    "id": "a491b13c4697"
    },
    "device": {
     "profile": "BC Hydro, fixed",
@@ -1659,13 +1659,13 @@
     "?": 15
    },
    "inputs_line": "20 inputs: 4 K, 1 E, 15 ?",
-   "predictions_sha256": "96966eebd393b1d0865e733e485deb3af307f67a368f71316c1ce8856131b8cc",
+   "predictions_sha256": "eab9fddf3ee620bb773f54d9921eac09757a87600ebd87346aac20f57bb131fa",
    "why_not_yet": "The physical half needs a system operator's (AESO, BC Hydro, Hydro-Qu\u00e9bec, IESO) recorded frequency and voltage through real events, and a count of units by profile. A test station can trip one unit on a grid simulator at each setting (H5, H6); only the grid shows a fleet. Rev 3.",
    "check": "design check of each profile; the check for the crowd",
    "counterpart": "a system operator's records of real events (Rev 3)",
    "place_file": "places/province.json@d747da064287",
    "finding": "This device's BC Hydro fixed profile trips the whole fleet at once in a dip under 59.0 Hz. Alberta and Qu\u00e9bec ask units to stay on there. It needs a profile for each province it is sold in (H8).",
-   "seconds": 0.6
+   "seconds": 0.2
   },
   {
    "stage": 10,
@@ -1691,10 +1691,10 @@
     },
     "limits": "requirements/limits/micro-inverter.json@ef3bd5a77b68",
     "tests": "requirements/micro-inverter.json@1802ac126bc7",
-    "bench": "192 files of graders@5f5acbb697f4",
+    "bench": "192 files of graders@ea8574485830",
     "pool": "26 files@6dfbf90cc9ee",
     "weights": "bench/weights.json@477975a134f1",
-    "id": "f2c1df59761d"
+    "id": "a491b13c4697"
    },
    "materials_file": {
     "passed": true,
@@ -1713,7 +1713,7 @@
     "?": 3
    },
    "inputs_line": "11 inputs: 2 K, 6 E, 3 ?",
-   "predictions_sha256": "2cf212d6e95ae54f04f59a6d33f31ad008e8ddc19ba4e0e36efa83639211b209",
+   "predictions_sha256": "4e6d84b9de6dd4cc565852e1519c43bf8bbcd26baaea5456e50afc602116b509",
    "why_not_yet": "The physical half needs a count of units sold and retired in Canada, a recycler's weigh tickets by stream for retired units, and the national tables: Statistics Canada 25-10-0015-01 for generation (found), and a national record of e-waste by stream and of minerals in it (not found). Rev 3.",
    "check": "design check of the materials file; the check against national records, as they appear",
    "counterpart": "national records of waste, minerals and generation (Rev 3)",
