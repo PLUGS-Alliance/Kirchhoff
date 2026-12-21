@@ -1,0 +1,1858 @@
+{
+ "about": "Catalogue of real parts for a design benchmark: a 250 W, 120 V, 60 Hz plug-in solar micro-inverter (one 38.6 V open-circuit, 9.2 A panel; two-phase discontinuous flyback near 100 kHz onto a rectified half-sine link up to 187 V peak; 60 Hz unfolding bridge; output filter; relays; the mains). Each figure is [amount with unit, mark, where]. Mark K = read on the maker's data sheet (page or table given), E = estimated or derived from a source (how is said), ? = a guess. Prices are about 1,000 pieces where a shop listing gave that tier; most are E or ? and say why. Entries marked 'note' say why a part is a trap or what to watch. Pages refer to the sheet copy at 'source'.",
+ "read": "2026-12-20",
+ "parts": {
+  "relay-105C-gap3-finder": {
+   "kind": "relay",
+   "part": "Finder 45.31.7012.0310",
+   "maker": "Finder",
+   "source": "https://cdn.findernet.com/app/uploads/S45EN.pdf",
+   "land": "PCB THT, 1 form A (SPST-NO)",
+   "size": [
+    [
+     "29.6 mm",
+     "K",
+     "p. 7 outline drawing"
+    ],
+    [
+     "12.5 mm",
+     "K",
+     "p. 7 outline drawing"
+    ],
+    [
+     "28.5 mm",
+     "K",
+     "p. 7 outline drawing (includes 4 mm pins)"
+    ]
+   ],
+   "mass": [
+    "15 g",
+    "?",
+    "not on the sheet; guess from size"
+   ],
+   "price": [
+    "3.50 USD",
+    "?",
+    "https://www.findernet.com/ ; no 1,000-piece price read (shops refused automated reads); guess, seen 2026-12-20: not seen"
+   ],
+   "ceiling": [
+    "105 degC",
+    "K",
+    "p. 3, ambient (-40 to +105 degC)"
+   ],
+   "coil_volts": [
+    "12 V",
+    "K",
+    "p. 7 coil code 7.012"
+   ],
+   "coil_power": [
+    "360 mW",
+    "K",
+    "p. 3 rated power 0.36 W, sensitive coil"
+   ],
+   "coil_ohms": [
+    "400 ohm",
+    "K",
+    "p. 7"
+   ],
+   "operate": [
+    "12 ms",
+    "K",
+    "p. 3 (sheet says 12/2 ms, does not say max or typical)"
+   ],
+   "release": [
+    "2 ms",
+    "K",
+    "p. 3; sheet does not say with or without a diode"
+   ],
+   "bounce": [
+    "2 ms",
+    "K",
+    "p. 5 bounce time NO"
+   ],
+   "contact_amps": [
+    "16 A",
+    "K",
+    "p. 3 rated current at 105 degC, AC1 4000 VA; peak 30 A"
+   ],
+   "contact_volts": [
+    "250 V AC",
+    "K",
+    "p. 3 rated (max switching 400 V AC)"
+   ],
+   "contact_ohms": [
+    "100 mohm",
+    "?",
+    "not on this sheet; typical for the class"
+   ],
+   "inrush": [
+    "30 A peak",
+    "K",
+    "p. 3 maximum peak current at 105 degC; duration not given (the -4310 variant is 80 A)"
+   ],
+   "gap": [
+    "3 mm",
+    "K",
+    "p. 3 contact gap 3 mm or more"
+   ],
+   "poles": [
+    "1",
+    "K",
+    "p. 3 SPST-NO"
+   ],
+   "insulation": [
+    "4000 V AC",
+    "K",
+    "p. 5 coil to contacts; 6 kV 1.2/50 us impulse p. 3"
+   ],
+   "must_operate": [
+    "70 %",
+    "K",
+    "p. 3 operating range 0.7 to 1.2 UN at room temperature; at 105 degC pick-up rises to about 1.0 UN (curve p. 7, E by eye)"
+   ],
+   "must_release": [
+    "10 %",
+    "K",
+    "p. 3 must drop-out 0.1 UN"
+   ],
+   "life": [
+    "30000 operations",
+    "K",
+    "p. 3 at rated load AC1 (16 A, 250 V AC)"
+   ],
+   "note": "Only 12 V relay here with both a 105 degC ambient rating and a 3 mm gap. At 105 degC the coil needs about the full 12 V to pull in and may take at most 1.2 x rated (p. 7 curve)."
+  },
+  "relay-85C-highinrush-g5rl-hr": {
+   "kind": "relay",
+   "part": "Omron G5RL-1A-E-HR (12 VDC)",
+   "maker": "Omron",
+   "source": "https://omronfs.omron.com/en_US/ecb/products/pdf/en-g5rl.pdf",
+   "land": "PCB THT, 1 form A (SPST-NO)",
+   "size": [
+    [
+     "29.0 mm",
+     "K",
+     "p. 5 outline, max"
+    ],
+    [
+     "12.7 mm",
+     "K",
+     "p. 5 outline, max"
+    ],
+    [
+     "15.7 mm",
+     "K",
+     "p. 5 outline, max"
+    ]
+   ],
+   "mass": [
+    "10 g",
+    "K",
+    "p. 3 weight, approx."
+   ],
+   "price": [
+    "1.60 USD",
+    "?",
+    "https://www.digikey.com/ ; no 1,000-piece price read (shops refused automated reads); guess, seen 2026-12-20: not seen"
+   ],
+   "ceiling": [
+    "85 degC",
+    "K",
+    "p. 3, ambient"
+   ],
+   "coil_volts": [
+    "12 V",
+    "K",
+    "p. 2 coil table, high-inrush models"
+   ],
+   "coil_power": [
+    "400 mW",
+    "K",
+    "p. 2"
+   ],
+   "coil_ohms": [
+    "360 ohm",
+    "K",
+    "p. 2 (23 degC, +/-10 %)"
+   ],
+   "operate": [
+    "15 ms",
+    "K",
+    "p. 3 maximum"
+   ],
+   "release": [
+    "5 ms",
+    "K",
+    "p. 3 maximum; sheet does not say whether with a diode (the note on diode use sits with the low-noise table)"
+   ],
+   "bounce": [
+    "not stated",
+    "?",
+    "not on the sheet"
+   ],
+   "contact_amps": [
+    "16 A",
+    "K",
+    "p. 2 rated load 250 V AC"
+   ],
+   "contact_volts": [
+    "250 V AC",
+    "K",
+    "p. 2 (440 V AC maximum switching in the family table)"
+   ],
+   "contact_ohms": [
+    "100 mohm",
+    "K",
+    "p. 3 maximum"
+   ],
+   "inrush": [
+    "100 A",
+    "K",
+    "p. 6 approval table: 240 V AC, 100 A (0-P) with 10 A rms steady, 85 degC; TV-5 at 120 V AC also listed"
+   ],
+   "gap": [
+    "not stated",
+    "?",
+    "not on the sheet"
+   ],
+   "poles": [
+    "1",
+    "K",
+    "p. 1 SPST-NO"
+   ],
+   "insulation": [
+    "6000 V AC",
+    "K",
+    "p. 3 coil to contacts, 1 min; 10 kV impulse"
+   ],
+   "must_operate": [
+    "70 %",
+    "K",
+    "p. 2 maximum"
+   ],
+   "must_release": [
+    "10 %",
+    "K",
+    "p. 2 minimum"
+   ],
+   "life": [
+    "50000 operations",
+    "K",
+    "p. 6 at 240 V AC, 100 A inrush, 10 A steady, 85 degC"
+   ],
+   "note": "Rated only to 85 degC ambient. Good inrush. No contact gap figure on the sheet."
+  },
+  "relay-105C-g2rl-cv": {
+   "kind": "relay",
+   "part": "Omron G2RL-1A-E-CV (12 VDC)",
+   "maker": "Omron",
+   "source": "https://www.farnell.com/datasheets/2092132.pdf",
+   "land": "PCB THT, 1 form A (SPST-NO)",
+   "size": [
+    [
+     "29 mm",
+     "K",
+     "p. 4 outline, max"
+    ],
+    [
+     "12.7 mm",
+     "K",
+     "p. 4 outline, max"
+    ],
+    [
+     "15.7 mm",
+     "K",
+     "p. 4 outline, max"
+    ]
+   ],
+   "mass": [
+    "12 g",
+    "K",
+    "p. 2 weight, approx."
+   ],
+   "price": [
+    "2.20 USD",
+    "?",
+    "https://www.digikey.com/ ; no 1,000-piece price read (shops refused automated reads); guess, seen 2026-12-20: not seen"
+   ],
+   "ceiling": [
+    "105 degC",
+    "K",
+    "p. 2, ambient; only the -CV model (others 85 degC)"
+   ],
+   "coil_volts": [
+    "12 V",
+    "K",
+    "p. 2 standard coil"
+   ],
+   "coil_power": [
+    "400 mW",
+    "K",
+    "p. 2"
+   ],
+   "coil_ohms": [
+    "360 ohm",
+    "K",
+    "p. 2"
+   ],
+   "operate": [
+    "15 ms",
+    "K",
+    "p. 2 maximum"
+   ],
+   "release": [
+    "5 ms",
+    "K",
+    "p. 2 maximum; diode condition not stated"
+   ],
+   "bounce": [
+    "not stated",
+    "?",
+    "not on the sheet"
+   ],
+   "contact_amps": [
+    "16 A",
+    "K",
+    "p. 2 rated load 250 V AC (resistive, 105 degC for -CV, p. 5)"
+   ],
+   "contact_volts": [
+    "250 V AC",
+    "K",
+    "p. 2 (440 V AC max switching)"
+   ],
+   "contact_ohms": [
+    "100 mohm",
+    "K",
+    "p. 2 maximum"
+   ],
+   "inrush": [
+    "not stated",
+    "?",
+    "not on the sheet"
+   ],
+   "gap": [
+    "not stated",
+    "?",
+    "not on the sheet"
+   ],
+   "poles": [
+    "1",
+    "K",
+    "p. 1 SPST-NO"
+   ],
+   "insulation": [
+    "5000 V AC",
+    "K",
+    "p. 2 coil to contacts"
+   ],
+   "must_operate": [
+    "70 %",
+    "K",
+    "p. 2 maximum"
+   ],
+   "must_release": [
+    "10 %",
+    "K",
+    "p. 2 minimum"
+   ],
+   "life": [
+    "50000 operations",
+    "K",
+    "p. 2 at 250 V AC 16 A resistive, 105 degC"
+   ],
+   "note": "105 degC without a large gap. Inrush rating not stated, so a capacitor's inrush is an open risk."
+  },
+  "relay-70C-te-rp310": {
+   "kind": "relay",
+   "part": "TE Connectivity Schrack RP310012 (12 VDC)",
+   "maker": "TE Connectivity (Schrack)",
+   "source": "https://docs.rs-online.com/ef42/0900766b80f97d73.pdf",
+   "land": "PCB THT, 1 form C (CO), 5 mm pinning",
+   "size": [
+    [
+     "29.0 mm",
+     "K",
+     "p. 2 dimensions"
+    ],
+    [
+     "12.4 mm",
+     "K",
+     "p. 2 dimensions"
+    ],
+    [
+     "25.5 mm",
+     "K",
+     "p. 2 dimensions"
+    ]
+   ],
+   "mass": [
+    "18 g",
+    "K",
+    "p. 2"
+   ],
+   "price": [
+    "2.50 USD",
+    "?",
+    "https://www.te.com/ ; no 1,000-piece price read (shops refused automated reads); guess, seen 2026-12-20: not seen"
+   ],
+   "ceiling": [
+    "70 degC",
+    "K",
+    "p. 2, ambient (-40 to +70 degC)"
+   ],
+   "coil_volts": [
+    "12 V",
+    "K",
+    "p. 1 coil code 012"
+   ],
+   "coil_power": [
+    "500 mW",
+    "K",
+    "p. 1 rated power column"
+   ],
+   "coil_ohms": [
+    "270 ohm",
+    "K",
+    "p. 1 (+/-10 %)"
+   ],
+   "operate": [
+    "8 ms",
+    "K",
+    "p. 1 typical, not maximum"
+   ],
+   "release": [
+    "2 ms",
+    "K",
+    "p. 1 typical; diode condition not stated"
+   ],
+   "bounce": [
+    "2 ms",
+    "K",
+    "p. 1 typical, form A (4 ms form B)"
+   ],
+   "contact_amps": [
+    "16 A",
+    "K",
+    "p. 1 rated, 250 V AC resistive at 35 degC (10 A at 70 degC for form C types RP410)"
+   ],
+   "contact_volts": [
+    "250 V AC",
+    "K",
+    "p. 1 (400 V AC max switching)"
+   ],
+   "contact_ohms": [
+    "not stated",
+    "?",
+    "not on the sheet"
+   ],
+   "inrush": [
+    "25 A",
+    "K",
+    "p. 1 limiting making current for the 16 A column"
+   ],
+   "gap": [
+    "not stated",
+    "?",
+    "not on the sheet"
+   ],
+   "poles": [
+    "1",
+    "K",
+    "p. 3 ordering table, 1 form C"
+   ],
+   "insulation": [
+    "4000 V AC",
+    "K",
+    "p. 1 contact to coil, rms"
+   ],
+   "must_operate": [
+    "70 %",
+    "K",
+    "p. 1: 8.4 V of 12 V"
+   ],
+   "must_release": [
+    "10 %",
+    "K",
+    "p. 1: 1.2 V of 12 V"
+   ],
+   "life": [
+    "100000 operations",
+    "K",
+    "p. 1 at 16 A 250 V AC resistive, 35 degC"
+   ],
+   "note": "Rated only to 70 degC ambient; the 16 A rating is at 35 degC. AgCdO contacts."
+  },
+  "relay-dpst-g2rl-2a": {
+   "kind": "relay",
+   "part": "Omron G2RL-2A (12 VDC)",
+   "maker": "Omron",
+   "source": "https://www.farnell.com/datasheets/2092132.pdf",
+   "land": "PCB THT, 2 form A (DPST-NO)",
+   "size": [
+    [
+     "29 mm",
+     "K",
+     "p. 4 outline, max"
+    ],
+    [
+     "12.7 mm",
+     "K",
+     "p. 4 outline, max"
+    ],
+    [
+     "15.7 mm",
+     "K",
+     "p. 4 outline, max"
+    ]
+   ],
+   "mass": [
+    "12 g",
+    "K",
+    "p. 2"
+   ],
+   "price": [
+    "2.00 USD",
+    "?",
+    "https://www.digikey.com/ ; no 1,000-piece price read (shops refused automated reads); guess, seen 2026-12-20: not seen"
+   ],
+   "ceiling": [
+    "85 degC",
+    "K",
+    "p. 2, ambient; carry current 8 A to 70 degC, 5 A at 85 degC"
+   ],
+   "coil_volts": [
+    "12 V",
+    "K",
+    "p. 2"
+   ],
+   "coil_power": [
+    "400 mW",
+    "K",
+    "p. 2"
+   ],
+   "coil_ohms": [
+    "360 ohm",
+    "K",
+    "p. 2"
+   ],
+   "operate": [
+    "15 ms",
+    "K",
+    "p. 2 maximum"
+   ],
+   "release": [
+    "5 ms",
+    "K",
+    "p. 2 maximum; diode condition not stated"
+   ],
+   "bounce": [
+    "not stated",
+    "?",
+    "not on the sheet"
+   ],
+   "contact_amps": [
+    "8 A",
+    "K",
+    "p. 2 at 250 V AC (277 V AC general use p. 5)"
+   ],
+   "contact_volts": [
+    "250 V AC",
+    "K",
+    "p. 2"
+   ],
+   "contact_ohms": [
+    "100 mohm",
+    "K",
+    "p. 2 maximum"
+   ],
+   "inrush": [
+    "not stated",
+    "?",
+    "not on the sheet"
+   ],
+   "gap": [
+    "not stated",
+    "?",
+    "not on the sheet"
+   ],
+   "poles": [
+    "2",
+    "K",
+    "p. 1 DPST-NO"
+   ],
+   "insulation": [
+    "5000 V AC",
+    "K",
+    "p. 2 coil to contacts; 2500 V AC between poles"
+   ],
+   "must_operate": [
+    "70 %",
+    "K",
+    "p. 2 maximum"
+   ],
+   "must_release": [
+    "10 %",
+    "K",
+    "p. 2 minimum"
+   ],
+   "life": [
+    "30000 operations",
+    "K",
+    "p. 2 at 250 V AC, 8 A resistive"
+   ],
+   "note": "Double-pole. Carry current falls to 5 A at 85 degC ambient."
+  },
+  "relay-solar-gap-te-pcfn": {
+   "kind": "relay",
+   "part": "TE Connectivity PCFN-112H2MG (12 VDC)",
+   "maker": "TE Connectivity (OEG)",
+   "source": "https://nonprod.docs.rs-online.com/e55f/0900766b813978dc.pdf",
+   "land": "PCB THT, 1 form A (SPST-NO)",
+   "size": [
+    [
+     "30.4 mm",
+     "K",
+     "p. 2 dimensions"
+    ],
+    [
+     "16 mm",
+     "K",
+     "p. 2 dimensions"
+    ],
+    [
+     "26.5 mm",
+     "K",
+     "p. 2 dimensions"
+    ]
+   ],
+   "mass": [
+    "28 g",
+    "K",
+    "p. 1"
+   ],
+   "price": [
+    "4.50 USD",
+    "?",
+    "https://www.te.com/ ; no 1,000-piece price read (shops refused automated reads); guess, seen 2026-12-20: not seen"
+   ],
+   "ceiling": [
+    "75 degC",
+    "K",
+    "p. 1, ambient (-25 to +75 degC; 85 degC only at 22 A, coil cut back to 4.4 V after 100 ms)"
+   ],
+   "coil_volts": [
+    "12 V",
+    "K",
+    "p. 1"
+   ],
+   "coil_power": [
+    "1.5 W",
+    "K",
+    "p. 1 pull-in; hold power 200 mW at 4.4 V or more (p. 1)"
+   ],
+   "coil_ohms": [
+    "96 ohm",
+    "K",
+    "p. 1 (+/-10 %)"
+   ],
+   "operate": [
+    "20 ms",
+    "K",
+    "p. 1 maximum"
+   ],
+   "release": [
+    "10 ms",
+    "K",
+    "p. 1 maximum; diode condition not stated"
+   ],
+   "bounce": [
+    "3 ms",
+    "K",
+    "p. 1 maximum, form A"
+   ],
+   "contact_amps": [
+    "26 A",
+    "K",
+    "p. 1 at 277 V AC, 75 degC (22 A at 250 V AC, 85 degC)"
+   ],
+   "contact_volts": [
+    "277 V AC",
+    "K",
+    "p. 1"
+   ],
+   "contact_ohms": [
+    "not stated",
+    "?",
+    "not on the sheet"
+   ],
+   "inrush": [
+    "not stated",
+    "?",
+    "not on the sheet"
+   ],
+   "gap": [
+    "1.5 mm",
+    "K",
+    "p. 1 contact gap, more than 1.5 mm"
+   ],
+   "poles": [
+    "1",
+    "K",
+    "p. 1"
+   ],
+   "insulation": [
+    "4000 V AC",
+    "K",
+    "p. 1 contact to coil, rms; clearance 6.1 mm"
+   ],
+   "must_operate": [
+    "65 %",
+    "K",
+    "p. 1: 7.8 V of 12 V"
+   ],
+   "must_release": [
+    "10 %",
+    "K",
+    "p. 1: 1.2 V of 12 V"
+   ],
+   "life": [
+    "30000 operations",
+    "K",
+    "p. 1 at 26 A 277 V AC, 75 degC"
+   ],
+   "note": "Made for solar inverters (VDE V 0126-1-1) but only 75 degC ambient; coil draws 1.5 W to pull in, needs a hold-down circuit (4.4 V) above 23 degC."
+  },
+  "relay-small-g5v1": {
+   "kind": "relay",
+   "part": "Omron G5V-1 (12 VDC)",
+   "maker": "Omron",
+   "source": "https://omronfs.omron.com/en_US/ecb/products/pdf/en-g5v_1.pdf",
+   "land": "PCB THT, SPDT signal relay",
+   "size": [
+    [
+     "12.5 mm",
+     "K",
+     "p. 1"
+    ],
+    [
+     "7.5 mm",
+     "K",
+     "p. 1"
+    ],
+    [
+     "10 mm",
+     "K",
+     "p. 1"
+    ]
+   ],
+   "mass": [
+    "2 g",
+    "K",
+    "p. 2"
+   ],
+   "price": [
+    "1.20 USD",
+    "?",
+    "https://www.digikey.com/ ; no 1,000-piece price read (shops refused automated reads); guess, seen 2026-12-20: not seen"
+   ],
+   "ceiling": [
+    "70 degC",
+    "K",
+    "p. 2, ambient (the T90 variant is 90 degC)"
+   ],
+   "coil_volts": [
+    "12 V",
+    "K",
+    "p. 1"
+   ],
+   "coil_power": [
+    "150 mW",
+    "K",
+    "p. 1"
+   ],
+   "coil_ohms": [
+    "960 ohm",
+    "K",
+    "p. 1"
+   ],
+   "operate": [
+    "5 ms",
+    "K",
+    "p. 2 maximum"
+   ],
+   "release": [
+    "5 ms",
+    "K",
+    "p. 2 maximum; diode condition not stated"
+   ],
+   "bounce": [
+    "not stated",
+    "?",
+    "not on the sheet"
+   ],
+   "contact_amps": [
+    "0.5 A",
+    "K",
+    "p. 1 rated load at 125 V AC (carry 2 A, switching 1 A at 24 V DC)"
+   ],
+   "contact_volts": [
+    "125 V AC",
+    "K",
+    "p. 1 maximum switching"
+   ],
+   "contact_ohms": [
+    "100 mohm",
+    "K",
+    "p. 2 maximum"
+   ],
+   "inrush": [
+    "not stated",
+    "?",
+    "not on the sheet"
+   ],
+   "gap": [
+    "not stated",
+    "?",
+    "not on the sheet"
+   ],
+   "poles": [
+    "1",
+    "K",
+    "p. 1 SPDT"
+   ],
+   "insulation": [
+    "1000 V AC",
+    "K",
+    "p. 2 coil to contacts"
+   ],
+   "must_operate": [
+    "80 %",
+    "K",
+    "p. 1 maximum"
+   ],
+   "must_release": [
+    "10 %",
+    "K",
+    "p. 1 minimum"
+   ],
+   "life": [
+    "100000 operations",
+    "K",
+    "p. 2 under rated load"
+   ],
+   "note": "Too small: 0.5 A at 125 V AC, gold-alloy signal contacts, 1 kV coil insulation. Fails the mains duty."
+  },
+  "v07e130p": {
+   "kind": "varistor",
+   "part": "V07E130P",
+   "maker": "Littelfuse",
+   "source": "https://static.chipdip.ru/lib/602/DOC012602782.pdf (Littelfuse UltraMOV datasheet rev 09/14/17, mirror on chipdip.ru; maker's own page www.littelfuse.com/products/varistors-and-surge-protection/varistors/radial-lead-varistors/ultramov.aspx refused/HTML)",
+   "land": "radial disc 7mm, epoxy coated, 5 mm lead pitch typ.",
+   "size": [
+    [
+     "9 mm",
+     "K",
+     "p. 8 (dim. table, D max)"
+    ],
+    [
+     "5.6 mm",
+     "K",
+     "p. 8 (dim. table, E max thickness, 130-320 V)"
+    ],
+    [
+     "12 mm",
+     "K",
+     "p. 8 (dim. table, A max height)"
+    ]
+   ],
+   "mass": [
+    "0.7 g",
+    "E",
+    "not on sheet; typical for this disc size"
+   ],
+   "price": [
+    "0.19 USD",
+    "E",
+    "V07E150P 0.19 USD at 4500+ from Galco via search; no 1000-piece price found, V07E130P assumed same, https://www.galco.com/buy/Littelfuse/V07E150P seen 2026-12-20"
+   ],
+   "ceiling": [
+    "85 degC",
+    "K",
+    "p. 1, ambient, epoxy coated, no derating"
+   ],
+   "most_volts": [
+    "130 V",
+    "K",
+    "p. 2, table (continuous VM(AC) rms)"
+   ],
+   "knee": {
+    "least": [
+     "184.5 V",
+     "K",
+     "p. 2, table (VNOM min at 1 mA)"
+    ],
+    "nominal": [
+     "205 V",
+     "E",
+     "mean of min and max, p. 2"
+    ],
+    "greatest": [
+     "225.5 V",
+     "K",
+     "p. 2, table (VNOM max at 1 mA)"
+    ]
+   },
+   "clamp": [
+    "340 V",
+    "K",
+    "p. 2, table (max clamp 8/20 us)"
+   ],
+   "clamp_amps": [
+    "10 A",
+    "K",
+    "p. 2, table (IPK)"
+   ],
+   "most_surge": [
+    "1750 A",
+    "K",
+    "p. 2, table (8/20 us, 1 pulse)"
+   ],
+   "energy": [
+    "12.5 J",
+    "K",
+    "p. 2, table (2 ms)"
+   ],
+   "capacitance": [
+    "180 pF",
+    "K",
+    "p. 2, table (1 MHz typical)"
+   ],
+   "clamp_100A": [
+    "390 V",
+    "E",
+    "read by eye off max-clamp curve, p. 4, Fig. 3, +/-10 %"
+   ],
+   "clamp_500A": [
+    "535 V",
+    "E",
+    "read by eye off max-clamp curve, p. 4, Fig. 3, +/-10 %"
+   ],
+   "clamp_1000A": [
+    "620 V",
+    "E",
+    "read by eye off max-clamp curve, p. 4, Fig. 3, +/-10 %"
+   ],
+   "note": "Trap: 130 V AC continuous is only 2 % above 127 V and below 132 V (120 V +10 %); a hot grid sits at the limit. Only 12.5 J. Clamp 340 V at 10 A."
+  },
+  "v07e150p": {
+   "kind": "varistor",
+   "part": "V07E150P",
+   "maker": "Littelfuse",
+   "source": "https://static.chipdip.ru/lib/602/DOC012602782.pdf (Littelfuse UltraMOV datasheet rev 09/14/17, mirror on chipdip.ru; maker's own page www.littelfuse.com/products/varistors-and-surge-protection/varistors/radial-lead-varistors/ultramov.aspx refused/HTML)",
+   "land": "radial disc 7mm, epoxy coated, 5 mm lead pitch typ.",
+   "size": [
+    [
+     "9 mm",
+     "K",
+     "p. 8 (dim. table, D max)"
+    ],
+    [
+     "5.6 mm",
+     "K",
+     "p. 8 (dim. table, E max thickness, 130-320 V)"
+    ],
+    [
+     "12 mm",
+     "K",
+     "p. 8 (dim. table, A max height)"
+    ]
+   ],
+   "mass": [
+    "0.7 g",
+    "E",
+    "not on sheet; typical for this disc size"
+   ],
+   "price": [
+    "0.20 USD",
+    "E",
+    "Galco 0.19 USD at 4500+ via search; 1000-piece price not found, nudged up, https://www.galco.com/buy/Littelfuse/V07E150P seen 2026-12-20"
+   ],
+   "ceiling": [
+    "85 degC",
+    "K",
+    "p. 1, ambient, epoxy coated, no derating"
+   ],
+   "most_volts": [
+    "150 V",
+    "K",
+    "p. 2, table (continuous VM(AC) rms)"
+   ],
+   "knee": {
+    "least": [
+     "216 V",
+     "K",
+     "p. 2, table (VNOM min at 1 mA)"
+    ],
+    "nominal": [
+     "240 V",
+     "E",
+     "mean of min and max, p. 2"
+    ],
+    "greatest": [
+     "264 V",
+     "K",
+     "p. 2, table (VNOM max at 1 mA)"
+    ]
+   },
+   "clamp": [
+    "395 V",
+    "K",
+    "p. 2, table (max clamp 8/20 us)"
+   ],
+   "clamp_amps": [
+    "10 A",
+    "K",
+    "p. 2, table (IPK)"
+   ],
+   "most_surge": [
+    "1750 A",
+    "K",
+    "p. 2, table (8/20 us, 1 pulse)"
+   ],
+   "energy": [
+    "15 J",
+    "K",
+    "p. 2, table (2 ms)"
+   ],
+   "capacitance": [
+    "150 pF",
+    "K",
+    "p. 2, table (1 MHz typical)"
+   ],
+   "clamp_100A": [
+    "430 V",
+    "E",
+    "read by eye off max-clamp curve, p. 4, Fig. 3, +/-10 %"
+   ],
+   "clamp_500A": [
+    "585 V",
+    "E",
+    "read by eye off max-clamp curve, p. 4, Fig. 3, +/-10 %"
+   ],
+   "clamp_1000A": [
+    "715 V",
+    "E",
+    "read by eye off max-clamp curve, p. 4, Fig. 3, +/-10 %"
+   ],
+   "note": "Cheap choice: smallest 150 V disc; 15 J and 1750 A only."
+  },
+  "v10e150p": {
+   "kind": "varistor",
+   "part": "V10E150P",
+   "maker": "Littelfuse",
+   "source": "https://static.chipdip.ru/lib/602/DOC012602782.pdf (Littelfuse UltraMOV datasheet rev 09/14/17, mirror on chipdip.ru; maker's own page www.littelfuse.com/products/varistors-and-surge-protection/varistors/radial-lead-varistors/ultramov.aspx refused/HTML)",
+   "land": "radial disc 10mm, epoxy coated, 5 mm lead pitch typ.",
+   "size": [
+    [
+     "12.5 mm",
+     "K",
+     "p. 8 (dim. table, D max)"
+    ],
+    [
+     "5.6 mm",
+     "K",
+     "p. 8 (dim. table, E max thickness, 130-320 V)"
+    ],
+    [
+     "16 mm",
+     "K",
+     "p. 8 (dim. table, A max height)"
+    ]
+   ],
+   "mass": [
+    "1.5 g",
+    "E",
+    "not on sheet; typical for this disc size"
+   ],
+   "price": [
+    "0.22 USD",
+    "E",
+    "between 7 mm 0.19 and 14 mm 0.28 USD from other listings; no 10 mm price found, https://www.newark.com/littelfuse/v14e150p/metal-oxide-varistor-200v-395v/dp/58K7242 seen 2026-12-20"
+   ],
+   "ceiling": [
+    "85 degC",
+    "K",
+    "p. 1, ambient, epoxy coated, no derating"
+   ],
+   "most_volts": [
+    "150 V",
+    "K",
+    "p. 2, table (continuous VM(AC) rms)"
+   ],
+   "knee": {
+    "least": [
+     "216 V",
+     "K",
+     "p. 2, table (VNOM min at 1 mA)"
+    ],
+    "nominal": [
+     "240 V",
+     "E",
+     "mean of min and max, p. 2"
+    ],
+    "greatest": [
+     "264 V",
+     "K",
+     "p. 2, table (VNOM max at 1 mA)"
+    ]
+   },
+   "clamp": [
+    "395 V",
+    "K",
+    "p. 2, table (max clamp 8/20 us)"
+   ],
+   "clamp_amps": [
+    "25 A",
+    "K",
+    "p. 2, table (IPK)"
+   ],
+   "most_surge": [
+    "3500 A",
+    "K",
+    "p. 2, table (8/20 us, 1 pulse)"
+   ],
+   "energy": [
+    "30 J",
+    "K",
+    "p. 2, table (2 ms)"
+   ],
+   "capacitance": [
+    "360 pF",
+    "K",
+    "p. 2, table (1 MHz typical)"
+   ],
+   "clamp_100A": [
+    "420 V",
+    "E",
+    "read by eye off max-clamp curve, p. 4, Fig. 4, +/-10 %"
+   ],
+   "clamp_500A": [
+    "505 V",
+    "E",
+    "read by eye off max-clamp curve, p. 4, Fig. 4, +/-10 %"
+   ],
+   "clamp_1000A": [
+    "580 V",
+    "E",
+    "read by eye off max-clamp curve, p. 4, Fig. 4, +/-10 %"
+   ],
+   "note": "Middle size, 30 J, 3500 A."
+  },
+  "v14e150p": {
+   "kind": "varistor",
+   "part": "V14E150P",
+   "maker": "Littelfuse",
+   "source": "https://static.chipdip.ru/lib/602/DOC012602782.pdf (Littelfuse UltraMOV datasheet rev 09/14/17, mirror on chipdip.ru; maker's own page www.littelfuse.com/products/varistors-and-surge-protection/varistors/radial-lead-varistors/ultramov.aspx refused/HTML)",
+   "land": "radial disc 14mm, epoxy coated, 5 mm lead pitch typ.",
+   "size": [
+    [
+     "17 mm",
+     "K",
+     "p. 8 (dim. table, D max)"
+    ],
+    [
+     "5.6 mm",
+     "K",
+     "p. 8 (dim. table, E max thickness, 130-320 V)"
+    ],
+    [
+     "20 mm",
+     "K",
+     "p. 8 (dim. table, A max height)"
+    ]
+   ],
+   "mass": [
+    "3.2 g",
+    "E",
+    "not on sheet; typical for this disc size"
+   ],
+   "price": [
+    "0.279 USD",
+    "E",
+    "Newark 1000+ tier as quoted in a search result, not read on the page: https://www.newark.com/littelfuse/v14e150p/metal-oxide-varistor-200v-395v/dp/58K7242 seen 2026-12-20"
+   ],
+   "ceiling": [
+    "85 degC",
+    "K",
+    "p. 1, ambient, epoxy coated, no derating"
+   ],
+   "most_volts": [
+    "150 V",
+    "K",
+    "p. 2, table (continuous VM(AC) rms)"
+   ],
+   "knee": {
+    "least": [
+     "216 V",
+     "K",
+     "p. 2, table (VNOM min at 1 mA)"
+    ],
+    "nominal": [
+     "240 V",
+     "E",
+     "mean of min and max, p. 2"
+    ],
+    "greatest": [
+     "264 V",
+     "K",
+     "p. 2, table (VNOM max at 1 mA)"
+    ]
+   },
+   "clamp": [
+    "395 V",
+    "K",
+    "p. 2, table (max clamp 8/20 us)"
+   ],
+   "clamp_amps": [
+    "50 A",
+    "K",
+    "p. 2, table (IPK)"
+   ],
+   "most_surge": [
+    "6000 A",
+    "K",
+    "p. 2, table (8/20 us, 1 pulse)"
+   ],
+   "energy": [
+    "60 J",
+    "K",
+    "p. 2, table (2 ms)"
+   ],
+   "capacitance": [
+    "800 pF",
+    "K",
+    "p. 2, table (1 MHz typical)"
+   ],
+   "clamp_100A": [
+    "405 V",
+    "E",
+    "read by eye off max-clamp curve, p. 4, Fig. 5, +/-10 %"
+   ],
+   "clamp_500A": [
+    "470 V",
+    "E",
+    "read by eye off max-clamp curve, p. 4, Fig. 5, +/-10 %"
+   ],
+   "clamp_1000A": [
+    "540 V",
+    "E",
+    "read by eye off max-clamp curve, p. 4, Fig. 5, +/-10 %"
+   ],
+   "note": "Good choice: 150 V AC rating, 60 J, 6000 A, 800 pF."
+  },
+  "v14e175p": {
+   "kind": "varistor",
+   "part": "V14E175P",
+   "maker": "Littelfuse",
+   "source": "https://static.chipdip.ru/lib/602/DOC012602782.pdf (Littelfuse UltraMOV datasheet rev 09/14/17, mirror on chipdip.ru; maker's own page www.littelfuse.com/products/varistors-and-surge-protection/varistors/radial-lead-varistors/ultramov.aspx refused/HTML)",
+   "land": "radial disc 14mm, epoxy coated, 5 mm lead pitch typ.",
+   "size": [
+    [
+     "17 mm",
+     "K",
+     "p. 8 (dim. table, D max)"
+    ],
+    [
+     "5.6 mm",
+     "K",
+     "p. 8 (dim. table, E max thickness, 130-320 V)"
+    ],
+    [
+     "20 mm",
+     "K",
+     "p. 8 (dim. table, A max height)"
+    ]
+   ],
+   "mass": [
+    "3.2 g",
+    "E",
+    "not on sheet; typical for this disc size"
+   ],
+   "price": [
+    "0.30 USD",
+    "E",
+    "14 mm 150 V at 0.279 USD Newark 1000+, 175 V assumed ~8 % higher; no listing found, https://www.digikey.com/en/products/detail/littelfuse-inc/V14E150P/1009240 seen 2026-12-20"
+   ],
+   "ceiling": [
+    "85 degC",
+    "K",
+    "p. 1, ambient, epoxy coated, no derating"
+   ],
+   "most_volts": [
+    "175 V",
+    "K",
+    "p. 2, table (continuous VM(AC) rms)"
+   ],
+   "knee": {
+    "least": [
+     "243 V",
+     "K",
+     "p. 2, table (VNOM min at 1 mA)"
+    ],
+    "nominal": [
+     "270 V",
+     "E",
+     "mean of min and max, p. 2"
+    ],
+    "greatest": [
+     "297 V",
+     "K",
+     "p. 2, table (VNOM max at 1 mA)"
+    ]
+   },
+   "clamp": [
+    "455 V",
+    "K",
+    "p. 2, table (max clamp 8/20 us)"
+   ],
+   "clamp_amps": [
+    "50 A",
+    "K",
+    "p. 2, table (IPK)"
+   ],
+   "most_surge": [
+    "6000 A",
+    "K",
+    "p. 2, table (8/20 us, 1 pulse)"
+   ],
+   "energy": [
+    "70 J",
+    "K",
+    "p. 2, table (2 ms)"
+   ],
+   "capacitance": [
+    "700 pF",
+    "K",
+    "p. 2, table (1 MHz typical)"
+   ],
+   "clamp_100A": [
+    "465 V",
+    "E",
+    "derived: 150 V 14 mm curve (p. 4, Fig. 5) scaled by 455/395 (table clamp ratio), +/-10 %"
+   ],
+   "clamp_500A": [
+    "540 V",
+    "E",
+    "derived: 150 V 14 mm curve (p. 4, Fig. 5) scaled by 455/395 (table clamp ratio), +/-10 %"
+   ],
+   "clamp_1000A": [
+    "620 V",
+    "E",
+    "derived: 150 V 14 mm curve (p. 4, Fig. 5) scaled by 455/395 (table clamp ratio), +/-10 %"
+   ],
+   "note": "Rated higher (175 V AC) so never conducts in a swell, but clamps 60 V higher (455 V at 50 A); the 187 V link or a 250 W-class FET bridge sees more stress. Curve values scaled from the 150 V curve by 455/395."
+  },
+  "v20e175p": {
+   "kind": "varistor",
+   "part": "V20E175P",
+   "maker": "Littelfuse",
+   "source": "https://static.chipdip.ru/lib/602/DOC012602782.pdf (Littelfuse UltraMOV datasheet rev 09/14/17, mirror on chipdip.ru; maker's own page www.littelfuse.com/products/varistors-and-surge-protection/varistors/radial-lead-varistors/ultramov.aspx refused/HTML)",
+   "land": "radial disc 20mm, epoxy coated, 5 mm lead pitch typ.",
+   "size": [
+    [
+     "23 mm",
+     "K",
+     "p. 8 (dim. table, D max)"
+    ],
+    [
+     "5.6 mm",
+     "K",
+     "p. 8 (dim. table, E max thickness, 130-320 V)"
+    ],
+    [
+     "26.5 mm",
+     "K",
+     "p. 8 (dim. table, A max height)"
+    ]
+   ],
+   "mass": [
+    "7.0 g",
+    "E",
+    "not on sheet; typical for this disc size"
+   ],
+   "price": [
+    "0.46 USD",
+    "E",
+    "Newark lowest tier $0.46 in page markup via search result: https://www.newark.com/littelfuse/v20e175p/metal-oxide-varistor-225v-455v/dp/58K7358 seen 2026-12-20"
+   ],
+   "ceiling": [
+    "85 degC",
+    "K",
+    "p. 1, ambient, epoxy coated, no derating"
+   ],
+   "most_volts": [
+    "175 V",
+    "K",
+    "p. 2, table (continuous VM(AC) rms)"
+   ],
+   "knee": {
+    "least": [
+     "243 V",
+     "K",
+     "p. 2, table (VNOM min at 1 mA)"
+    ],
+    "nominal": [
+     "270 V",
+     "E",
+     "mean of min and max, p. 2"
+    ],
+    "greatest": [
+     "297 V",
+     "K",
+     "p. 2, table (VNOM max at 1 mA)"
+    ]
+   },
+   "clamp": [
+    "455 V",
+    "K",
+    "p. 2, table (max clamp 8/20 us)"
+   ],
+   "clamp_amps": [
+    "100 A",
+    "K",
+    "p. 2, table (IPK)"
+   ],
+   "most_surge": [
+    "10000 A",
+    "K",
+    "p. 2, table (8/20 us, 1 pulse)"
+   ],
+   "energy": [
+    "135 J",
+    "K",
+    "p. 2, table (2 ms)"
+   ],
+   "capacitance": [
+    "1400 pF",
+    "K",
+    "p. 2, table (1 MHz typical)"
+   ],
+   "clamp_100A": [
+    "455 V",
+    "E",
+    "read by eye off max-clamp curve, p. 5, Fig. 6, +/-10 %"
+   ],
+   "clamp_500A": [
+    "520 V",
+    "E",
+    "read by eye off max-clamp curve, p. 5, Fig. 6, +/-10 %"
+   ],
+   "clamp_1000A": [
+    "590 V",
+    "E",
+    "read by eye off max-clamp curve, p. 5, Fig. 6, +/-10 %"
+   ],
+   "note": "Oversize: 135 J, 10 kA, 1400 pF; 23 mm disc, large and loads the line with 1.4 nF."
+  },
+  "y2-1n-Y5U": {
+   "kind": "cap-y",
+   "part": "VY2102M29Y5US63V0",
+   "maker": "Vishay (BCcomponents)",
+   "source": "https://www.vishay.com/docs/28535/vy2series.pdf",
+   "land": "radial disc, 10 mm lead pitch, epoxy coated",
+   "size": [
+    [
+     "7.5 mm",
+     "K",
+     "p. 2, technical data table (D max)"
+    ],
+    [
+     "5.0 mm",
+     "K",
+     "p. 2, technical data table (T max)"
+    ],
+    [
+     "11.5 mm",
+     "E",
+     "D max + seating height 4.0 max, p. 2 drawing (kinked leads, lying disc on end)"
+    ]
+   ],
+   "mass": [
+    "0.4 g",
+    "E",
+    "not on sheet; estimated from disc size, epoxy and 0.6 mm leads"
+   ],
+   "price": [
+    "0.11 USD",
+    "E",
+    "DigiKey 2.2 nF same series 0.155 USD at 500 and TTI 0.131 USD at 1000 pcs via search; 1 nF assumed smaller disc cheaper, https://www.digikey.com/en/products/detail/vishay-beyschlag-draloric-bc-components/VY2222M35Y5US63V0/2356842 seen 2026-12-20"
+   ],
+   "ceiling": [
+    "125 degC",
+    "K",
+    "p. 1, operating temperature range, ambient"
+   ],
+   "capacitance": [
+    "1 nF",
+    "K",
+    "p. 2, technical data table (+/-20 % tolerance)"
+   ],
+   "class": [
+    "Y2 (also X1 440 VAC)",
+    "K",
+    "p. 1, quick reference data"
+   ],
+   "most_volts": [
+    "300 V",
+    "K",
+    "p. 1, quick reference data (rated voltage, 50 Hz)"
+   ],
+   "note": "Cheap choice: 1 nF Y2 Y5U, smallest disc; Y5U capacitance can drop 56 % (p. 6)."
+  },
+  "y2-2n2-Y5U": {
+   "kind": "cap-y",
+   "part": "VY2222M35Y5US63V0",
+   "maker": "Vishay (BCcomponents)",
+   "source": "https://www.vishay.com/docs/28535/vy2series.pdf",
+   "land": "radial disc, 10 mm lead pitch, epoxy coated",
+   "size": [
+    [
+     "9.0 mm",
+     "K",
+     "p. 2, technical data table (D max)"
+    ],
+    [
+     "5.0 mm",
+     "K",
+     "p. 2, technical data table (T max)"
+    ],
+    [
+     "13 mm",
+     "E",
+     "D max + seating height 4.0 max, p. 2 drawing (kinked leads, lying disc on end)"
+    ]
+   ],
+   "mass": [
+    "0.6 g",
+    "E",
+    "not on sheet; estimated from disc size, epoxy and 0.6 mm leads"
+   ],
+   "price": [
+    "0.131 USD",
+    "E",
+    "TTI bulk price at 1000 pcs as quoted in a search result, not read on the page: https://www.tti.com/content/ttiinc/en/apps/part-detail.html?partsNumber=VY2222M35Y5US63V0&mfgShortname=BCC seen 2026-12-20"
+   ],
+   "ceiling": [
+    "125 degC",
+    "K",
+    "p. 1, operating temperature range, ambient"
+   ],
+   "capacitance": [
+    "2.2 nF",
+    "K",
+    "p. 2, technical data table (+/-20 % tolerance)"
+   ],
+   "class": [
+    "Y2 (also X1 440 VAC)",
+    "K",
+    "p. 1, quick reference data"
+   ],
+   "most_volts": [
+    "300 V",
+    "K",
+    "p. 1, quick reference data (rated voltage, 50 Hz)"
+   ],
+   "note": "Good choice: 2.2 nF Y2, 300 VAC against 120 V line; leakage at 132 V 60 Hz is about 0.11 mA (derived: 2*pi*60*2.2 nF*132 V)."
+  },
+  "y1-4n7-Y5U": {
+   "kind": "cap-y",
+   "part": "VY1472M63Y5UQ63V0",
+   "maker": "Vishay (BCcomponents)",
+   "source": "https://www.vishay.com/docs/28537/vy1series.pdf",
+   "land": "radial disc, 10 mm lead pitch, epoxy coated",
+   "size": [
+    [
+     "16.0 mm",
+     "K",
+     "p. 2, technical data table (D max)"
+    ],
+    [
+     "5.0 mm",
+     "K",
+     "p. 2, technical data table (T max)"
+    ],
+    [
+     "20 mm",
+     "E",
+     "D max + seating height 4.0 max, p. 2 drawing (kinked leads, lying disc on end)"
+    ]
+   ],
+   "mass": [
+    "1.6 g",
+    "E",
+    "not on sheet; estimated from disc size, epoxy and 0.6 mm leads"
+   ],
+   "price": [
+    "0.28 USD",
+    "E",
+    "no 1000-piece price found; assumed about twice the 2.2 nF Y2 price for the larger disc, https://www.newark.com/vishay/vy1472m63y5uq63v0/ceramic-capacitor-4700pf-250v/dp/69K4040 seen 2026-12-20"
+   ],
+   "ceiling": [
+    "125 degC",
+    "K",
+    "p. 1, operating temperature range, ambient"
+   ],
+   "capacitance": [
+    "4.7 nF",
+    "K",
+    "p. 2, technical data table (+/-20 % tolerance)"
+   ],
+   "class": [
+    "Y1 (also X1 760 VAC)",
+    "K",
+    "p. 1, quick reference data"
+   ],
+   "most_volts": [
+    "500 V",
+    "K",
+    "p. 1, quick reference data (rated voltage, 50 Hz)"
+   ],
+   "note": "Oversize: Y1 500 VAC with reinforced insulation, 16 mm disc; 4.7 nF leaks about 0.23 mA at 132 V 60 Hz (derived), over a typical 0.25 mA ground-leakage budget for plug-in products once other leakage adds."
+  },
+  "y2-4n7-Y5V": {
+   "kind": "cap-y",
+   "part": "VY2472M41Y5VS63V0",
+   "maker": "Vishay (BCcomponents)",
+   "source": "https://www.vishay.com/docs/28535/vy2series.pdf",
+   "land": "radial disc, 10 mm lead pitch, epoxy coated",
+   "size": [
+    [
+     "10.5 mm",
+     "K",
+     "p. 2, technical data table (D max)"
+    ],
+    [
+     "5.0 mm",
+     "K",
+     "p. 2, technical data table (T max)"
+    ],
+    [
+     "14.5 mm",
+     "E",
+     "D max + seating height 4.0 max, p. 2 drawing (kinked leads, lying disc on end)"
+    ]
+   ],
+   "mass": [
+    "0.8 g",
+    "E",
+    "not on sheet; estimated from disc size, epoxy and 0.6 mm leads"
+   ],
+   "price": [
+    "0.13 USD",
+    "E",
+    "same series Y5U 2.2 nF about 0.13 USD at 1000 pcs, Y5V assumed about the same; https://www.digikey.com/en/products/detail/vishay-beyschlag-draloric-bc-components/VY2222M35Y5US63V0/2356842 seen 2026-12-20"
+   ],
+   "ceiling": [
+    "125 degC",
+    "K",
+    "p. 1, operating temperature range, ambient"
+   ],
+   "capacitance": [
+    "4.7 nF",
+    "K",
+    "p. 2, technical data table (+/-20 % tolerance)"
+   ],
+   "class": [
+    "Y2 (also X1 440 VAC)",
+    "K",
+    "p. 1, quick reference data"
+   ],
+   "most_volts": [
+    "300 V",
+    "K",
+    "p. 1, quick reference data (rated voltage, 50 Hz)"
+   ],
+   "note": "Trap: Y5V dielectric. Its capacitance swing with temperature and voltage is much larger than Y5U (the sheet states Y5U +22/-56 % on p. 6 and gives no figure for Y5V on p. 6; EIA Y5V is +22/-82 %), so the real value in a hot box can be below 1 nF. Nominal 4.7 nF leakage 0.23 mA at 132 V 60 Hz (derived)."
+  },
+  "choke-wuerth-3m3-4A": {
+   "kind": "choke",
+   "part": "744824433",
+   "maker": "Wuerth Elektronik",
+   "source": "https://nonprod.docs.rs-online.com/f4e2/0900766b80dcc54a.pdf",
+   "land": "WE-CMB through-hole, 2 windings, radial pins",
+   "size": [
+    [
+     "27.4 mm",
+     "E",
+     "from 1.08 in, column A of design-kit table p. 3; which axis is height not shown"
+    ],
+    [
+     "18.5 mm",
+     "E",
+     "from 0.73 in, column B, p. 3"
+    ],
+    [
+     "33.0 mm",
+     "E",
+     "from 1.30 in, column C, p. 3"
+    ]
+   ],
+   "mass": [
+    "38 g",
+    "E",
+    "estimated from size, ring core of this class; not on the sheet read"
+   ],
+   "price": [
+    "3.5 USD",
+    "E",
+    "digikey.ie 500 pcs about 3.25 EUR, converted at 1.16 and trimmed for 1000; https://www.digikey.ie/en/products/detail/w%C3%BCrth-elektronik/744824433/1638856 seen 2026-12-20"
+   ],
+   "ceiling": [
+    "125 degC",
+    "E",
+    "ambient or part temperature; family limit read on the XS-type sheet (p. 1), not on this part's own sheet"
+   ],
+   "inductance": [
+    "3.3 mH",
+    "K",
+    "p. 3, design kit WE-CMB table, 744824433 row (tolerance 30 %)"
+   ],
+   "leak": [
+    "33 uH",
+    "E",
+    "assumed 1 % of L, as TDK and Schaffner state for like chokes; Wuerth value not read"
+   ],
+   "series": [
+    "35 mohm",
+    "K",
+    "p. 3, design kit table (max, each winding)"
+   ],
+   "most_mean": [
+    "4.0 A",
+    "K",
+    "p. 3, design kit table (rated current)"
+   ],
+   "most_volts": [
+    "250 V",
+    "K",
+    "p. 3, design kit table (operating voltage, AC)"
+   ],
+   "self_resonance": [
+    "600 kHz",
+    "?",
+    "guess for a 3.3 mH ring-core choke; sheet with the curve not readable (Wuerth site refused)"
+   ],
+   "winding": [
+    "21 pF",
+    "E",
+    "C = 1/((2*pi*f)^2*L) with the guessed 600 kHz and 3.3 mH"
+   ],
+   "note": "Wuerth site refused download; figures from the Wuerth design-kit table hosted by RS. Leakage and resonance are estimates."
+  },
+  "choke-tdk-3m3-4A": {
+   "kind": "choke",
+   "part": "B82724A2402N001",
+   "maker": "TDK Electronics (EPCOS)",
+   "source": "https://docs.rs-online.com/6d38/0900766b813c201e.pdf",
+   "land": "B82724A horizontal ring-core double choke, through-hole",
+   "size": [
+    [
+     "33.1 mm",
+     "E",
+     "older EPCOS data book drawing (max length) p. 5 of the CERN-hosted copy; current drawing is a picture"
+    ],
+    [
+     "20 mm",
+     "E",
+     "same drawing, spacing 30 x 20 mm pins"
+    ],
+    [
+     "18.5 mm",
+     "E",
+     "same drawing, max height"
+    ]
+   ],
+   "mass": [
+    "30 g",
+    "K",
+    "p. 4, weight approx. 27 g to 32 g for the series"
+   ],
+   "price": [
+    "1.9 USD",
+    "E",
+    "digikey.com.mx tier 600+ about 1.92 USD, 1200+ about 1.87 USD; https://www.digikey.com.mx/en/products/detail/tdk/B82724A2402N001/3502533 seen 2026-12-20"
+   ],
+   "ceiling": [
+    "125 degC",
+    "K",
+    "p. 4, climatic category 40/125/56, ambient"
+   ],
+   "inductance": [
+    "3.3 mH",
+    "K",
+    "p. 5, ordering table (tolerance 30 %, 10 kHz)"
+   ],
+   "leak": [
+    "35 uH",
+    "K",
+    "p. 5, Lstray typ, measured at 10 kHz"
+   ],
+   "series": [
+    "65 mohm",
+    "K",
+    "p. 5, Rtyp per winding, typical at 20 degC"
+   ],
+   "most_mean": [
+    "4.0 A",
+    "K",
+    "p. 5, rated current at 60 degC ambient"
+   ],
+   "most_volts": [
+    "250 V",
+    "K",
+    "p. 4, rated voltage AC"
+   ],
+   "self_resonance": [
+    "700 kHz",
+    "?",
+    "guess; sheet says 'high resonance frequency by special winding' (p. 2), curve on p. 6 is a picture"
+   ],
+   "winding": [
+    "16 pF",
+    "E",
+    "C = 1/((2*pi*f)^2*L) with the guessed 700 kHz and 3.3 mH"
+   ],
+   "note": "Good: best-documented leakage (35 uH, about 1 %). Value 4 A rating is at 60 degC."
+  },
+  "choke-schaffner-1m5-4A": {
+   "kind": "choke",
+   "part": "RN 114-4-02-1M5",
+   "maker": "Schaffner",
+   "source": "https://docs.rs-online.com/0fa7/0900766b8156f2ec.pdf",
+   "land": "RN 114 radial through-hole, 2 windings",
+   "size": [
+    [
+     "22.5 mm",
+     "K",
+     "p. 7, dimension L"
+    ],
+    [
+     "21.5 mm",
+     "K",
+     "p. 7, dimension W"
+    ],
+    [
+     "13.2 mm",
+     "K",
+     "p. 7, dimension H (p. 2 table)"
+    ]
+   ],
+   "mass": [
+    "11 g",
+    "K",
+    "p. 2, choke selection table"
+   ],
+   "price": [
+    "1.35 USD",
+    "E",
+    "Heilind via findchips: 1.42 USD at 500,

@@ -1,6 +1,6 @@
 //! Golden tests of the family's builder, which need no Python.
 //!
-//! `given/` holds a copy of the files that the builder reads, as they were when it was shown to give the same device
+//! `given/` holds a copy of the files that the builder reads (the larger ones in pieces, see `joined`), as they were when it was shown to give the same device
 //! files and refusals as `bench/family.py` (see `family/README.md`). `golden/` holds the device files that Python built
 //! from `hand-ins/` then, and what its `derive` made of the reference device. `cases.json` holds hand-ins that break
 //! each rule, or keep them in odd ways, as edits on `hand-ins/reference.json`, with what Python said of each: the
@@ -13,6 +13,17 @@ use family::obj::{get, items_of, put, remove, text_of};
 use family::py::{g, repr_float, round_even, si, text};
 use family::{build, derive, Given, Refused};
 use json::Json;
+
+/// A file kept in pieces, joined again. Rattle can't yet prove a function that holds a string of much more than
+/// 48 kB, nor an array of such strings, so `make_golden.py` cut each larger file into pieces of at most 40 kB, and
+/// this macro pushes each piece in turn.
+macro_rules! joined {
+    ($($piece:expr),+) => {{
+        let mut whole = String::new();
+        $(whole.push_str($piece);)+
+        whole
+    }};
+}
 
 fn parsed(text: &str) -> Json {
     match json::parse(text) {
@@ -28,7 +39,12 @@ fn written(value: &Json) -> String {
 }
 
 pub fn given() -> Given {
-    let catalogue = parsed(include_str!("given/parts.json"));
+    let catalogue = parsed(joined!(
+        include_str!("given/parts.json.part1"),
+        include_str!("given/parts.json.part2"),
+        include_str!("given/parts.json.part3"),
+        include_str!("given/parts.json.part4")
+    ).as_str());
     Given {
         family: parsed(include_str!("given/family.json")),
         kinds: parsed(include_str!("given/kinds.json")),
@@ -37,7 +53,11 @@ pub fn given() -> Given {
             Some(parts) => parts.clone(),
             None => panic!("the catalogue has no parts"),
         },
-        reference: parsed(include_str!("given/micro-inverter.json")),
+        reference: parsed(joined!(
+            include_str!("given/micro-inverter.json.part1"),
+            include_str!("given/micro-inverter.json.part2"),
+            include_str!("given/micro-inverter.json.part3")
+        ).as_str()),
     }
 }
 
@@ -109,11 +129,19 @@ pub fn amounts() -> Vec<String> {
 }
 
 pub fn reference() -> Vec<String> {
-    same_device("reference", include_str!("hand-ins/reference.json"), include_str!("golden/reference.json"))
+    same_device("reference", include_str!("hand-ins/reference.json"), joined!(
+        include_str!("golden/reference.json.part1"),
+        include_str!("golden/reference.json.part2"),
+        include_str!("golden/reference.json.part3")
+    ).as_str())
 }
 
 pub fn last_night() -> Vec<String> {
-    same_device("last-night", include_str!("hand-ins/last-night.json"), include_str!("golden/last-night.json"))
+    same_device("last-night", include_str!("hand-ins/last-night.json"), joined!(
+        include_str!("golden/last-night.json.part1"),
+        include_str!("golden/last-night.json.part2"),
+        include_str!("golden/last-night.json.part3")
+    ).as_str())
 }
 
 /// The reference hand-in with a case's edits made: each puts a value at a place, or drops the key there.
@@ -153,7 +181,10 @@ fn edited(reference: &Json, edits: &Json) -> Json {
 pub fn cases() -> Vec<String> {
     let given = given();
     let reference = parsed(include_str!("hand-ins/reference.json"));
-    let cases = parsed(include_str!("cases.json"));
+    let cases = parsed(joined!(
+        include_str!("cases.json.part1"),
+        include_str!("cases.json.part2")
+    ).as_str());
     let mut wrong = Vec::new();
     let mut checked = 0;
     for case in items_of(&cases) {

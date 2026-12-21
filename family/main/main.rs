@@ -41,8 +41,8 @@ fn write(device: &Json, path: &str) {
 
 fn main() {
     let mut args: Vec<String> = std::env::args().collect();
-    let deriving = args.len() > 1 && args[1].as_str() == "--derive";
-    if deriving {
+    let derive_only = args.len() > 1 && args[1].as_str() == "--derive";
+    if derive_only {
         args.remove(1);
     }
     if args.len() < 3 {
@@ -86,7 +86,7 @@ fn main() {
         }
     };
     let said = read(".", args[1].as_str());
-    if deriving {
+    if derive_only {
         match derive(&said, &data) {
             Ok(device) => write(&device, args[2].as_str()),
             Err(fault) => {
