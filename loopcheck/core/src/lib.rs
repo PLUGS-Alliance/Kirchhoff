@@ -15,8 +15,6 @@ mod tests;
 use clock::iso::{read_date, write_date};
 use pyjson::{str_of, Num, Value};
 
-/// The fields every stamp must have (`stages/common.py`'s `STAMP_KEYS`).
-pub const STAMP_KEYS: [&str; 6] = ["specification", "tests", "bench", "pool", "weights", "id"];
 
 /// The fates a finding can have.
 pub const FATES: [&str; 3] = ["changed", "parked", "dropped"];
@@ -69,8 +67,9 @@ fn date_of(value: Option<&Value>) -> Result<i64, Fault> {
     }
 }
 
-/// `stamped(row)`: the stamp's fields and whether each is true to Python, handed to the proved gate.
-pub fn stamped(row: &Value) -> Result<bool, Fault> {
+/// `stamped(row)`: the stamp's fields and whether each is true to Python, handed to the proved gate. `keys` are the
+/// fields every stamp must have, engine/engine.json's `stamp.keys`, which the binary reads.
+pub fn stamped(row: &Value, keys: &[String]) -> Result<bool, Fault> {
     let stamp = or_empty(get(row, "stamp")?);
     let Some(fields) = stamp.fields() else {
         return fault("AttributeError", format!("'{}' object has no attribute 'get'", stamp.type_name()));
@@ -81,11 +80,7 @@ pub fn stamped(row: &Value) -> Result<bool, Fault> {
         names.push(name.clone());
         truthy.push(value.truthy());
     }
-    let mut keys: Vec<String> = Vec::new();
-    for key in STAMP_KEYS {
-        keys.push(String::from(key));
-    }
-    Ok(stamp::full(&names, &truthy, &keys))
+    Ok(stamp::full(&names, &truthy, keys))
 }
 
 /// `well_formed(fate)`: what is wrong with a fate or a proposal, or the empty text.
@@ -200,10 +195,10 @@ fn at_least(x: &Value, y: &str) -> Result<bool, Fault> {
 }
 
 /// Gate 1's lines, given every kept score by its name, and its fault if it fails.
-pub fn gate_one(kept: &[(String, Value)], out: &mut String) -> Result<Option<String>, Fault> {
+pub fn gate_one(kept: &[(String, Value)], keys: &[String], out: &mut String) -> Result<Option<String>, Fault> {
     let mut bare: Vec<&str> = Vec::new();
     for (name, row) in kept {
-        if !stamped(row)? {
+        if !stamped(row, keys)? {
             bare.push(name);
         }
     }
@@ -400,10 +395,10 @@ pub fn gate_two(record: &Value, today: i64, faults: &mut Vec<String>, out: &mut 
 }
 
 /// What `check.py` prints and its exit status; or what it printed before it stopped, and why it stopped.
-pub fn report(kept: &[(String, Value)], record: Result<Value, Fault>, today: i64) -> (String, Result<i32, Fault>) {
+pub fn report(kept: &[(String, Value)], keys: &[String], record: Result<Value, Fault>, today: i64) -> (String, Result<i32, Fault>) {
     let mut out = String::new();
     let mut faults: Vec<String> = Vec::new();
-    match gate_one(kept, &mut out) {
+    match gate_one(kept, keys, &mut out) {
         Ok(Some(failed)) => faults.push(failed),
         Ok(None) => {}
         Err(why) => return (out, Err(why)),
