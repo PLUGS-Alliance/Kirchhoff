@@ -1,2 +1,10 @@
 Kirchhoff
 Copyright 2026 PLUGS Alliance Canada
+
+The home crate (home/) ports the house of GridLAB-D's residential module (residential/house_e.cpp, version 5.3.0):
+its equivalent thermal parameters, their defaults, and its thermostat's timing. The equations were written again in
+Rattle; no code was copied.
+GridLAB-D Version 5.3
+Copyright (C) 2004-2024 Battelle Memorial Institute
+All Rights Reserved
+GridLAB-D's licence, with its conditions and disclaimers, is in home/GRIDLABD-LICENSE.

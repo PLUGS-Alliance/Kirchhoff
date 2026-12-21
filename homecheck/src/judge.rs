@@ -7,7 +7,7 @@
 
 use crate::case::{second, Found};
 use home::gld;
-use home::run::run;
+use home::run::{run, Case};
 use json::{object, text, Json};
 
 /// The four parameters, as a part of GridLAB-D's.
@@ -66,7 +66,69 @@ fn num(x: f64) -> Json {
 }
 
 pub fn judge(found: &Found, out: &str) -> Result<bool, String> {
-    let c = &found.case;
+    compare(found, &found.case, out, true)
+}
+
+/// Small faults planted in the port's case, each of which the judge has to refuse. The score is the share caught.
+pub fn planted(found: &Found, out: &str) -> Result<bool, String> {
+    let mut faults: Vec<(&str, Case)> = Vec::new();
+    let mut f = found.case.clone();
+    f.house.hm *= 1.001;
+    faults.push(("the air-to-mass conductance 0.1 % high", f));
+    let mut f = found.case.clone();
+    f.house.ua *= 1.001;
+    faults.push(("the envelope's conductance 0.1 % high", f));
+    let mut f = found.case.clone();
+    f.house.ca *= 0.999;
+    faults.push(("the air's heat capacity 0.1 % low", f));
+    let mut f = found.case.clone();
+    f.house.mass_internal_gain_fraction = 0.51;
+    faults.push(("51 % of the devices' heat into the mass, not 50", f));
+    let mut f = found.case.clone();
+    if let Some(d) = f.devices.get_mut(0) {
+        d.heat_fraction -= 0.01;
+    }
+    faults.push(("one device gives 1 % less of its power as heat", f));
+    let mut f = found.case.clone();
+    f.weather = f.weather.iter().map(|(t, v)| (*t, *v + 0.01)).collect();
+    faults.push(("the outdoors 0.01 K warmer", f));
+    if found.controlled {
+        let mut f = found.case.clone();
+        f.thermostat.cycle_time += 1;
+        faults.push(("the thermostat waits 121 s after a switch, not 120", f));
+        let mut f = found.case.clone();
+        f.thermostat.deadband *= 1.01;
+        faults.push(("the thermostat's band 1 % wider", f));
+    }
+    // A fault that leaves the port's answer as it was can't be caught, so it is counted apart, as inert.
+    let clean = run(&found.case)?;
+    let (mut caught, mut inert, mut missed) = (0, 0, 0);
+    for (what, case) in faults.iter() {
+        let faulty = run(case)?;
+        let mut same = faulty.switches == clean.switches && faulty.records.len() == clean.records.len();
+        let mut k = 0;
+        while same && k < clean.records.len() {
+            let (a, b) = (&faulty.records[k], &clean.records[k]);
+            same = (a.air - b.air).abs() <= 1.0e-12 && (a.mass - b.mass).abs() <= 1.0e-12;
+            k += 1;
+        }
+        if same {
+            inert += 1;
+            println!("  inert here: {}", what);
+            continue;
+        }
+        if compare(found, case, out, false)? {
+            missed += 1;
+            println!("  missed: {}", what);
+        } else {
+            caught += 1;
+        }
+    }
+    println!("{}: the judge caught {} of {} planted faults that change the answer; {} changed nothing here", found.name, caught, caught + missed, inert);
+    Ok(missed == 0)
+}
+
+fn compare(found: &Found, c: &Case, out: &str, write: bool) -> Result<bool, String> {
     let ours = run(c)?;
     let theirs = rows(found, &format!("{}/gridlabd.csv", out))?;
     if theirs.is_empty() {
@@ -202,6 +264,9 @@ pub fn judge(found: &Found, out: &str) -> Result<bool, String> {
     }
 
     let pass = findings.is_empty();
+    if !write {
+        return Ok(pass);
+    }
     let mut said = Vec::new();
     for f in findings.iter() {
         said.push(text(f));
