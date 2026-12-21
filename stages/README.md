@@ -81,6 +81,11 @@ When an entity gets a file of its own (`stations/`, `instruments/`, `factories/`
 file. Moving the facts out of the code changed no output: stages 1 to 5 at seed 7 gave the same 36 files, byte for byte
 with the clock times and the stamp out (the stamp's bench hash changes with any change to `stages/*.py`).
 
+Stage 1's share of false trips reads its count and its runs from the trip station's own file,
+`results/micro-inverter/trip.json`: the sum of `wrong` and of `runs` over the groups whose name starts with
+`healthy`. They were typed into `s01_design.py` as 14 and 5,000 until 21 December 2026. The twin's last run gives the
+same 14 of 5,000, so no output changed; a new twin run now moves the figure with it.
+
 ## Stage 2, supply chain and logistics
 
 **What runs.** [`s02_supply.py`](s02_supply.py). The parts for three builds of five units each: the worst, the median and

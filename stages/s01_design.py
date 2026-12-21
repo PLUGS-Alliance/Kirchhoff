@@ -91,12 +91,14 @@ def run(ctx):
     trip = next(got for got in stations if got['room'] == false['station'])
     alarms = next((f for f in trip['findings'] if false['finding'] in f['what'] or 'false' in f['what']), None)
     if alarms:
-        # Wilson's interval on the share of healthy runs that cut it off.
-        hits, of = 14, 5000
+        # Wilson's interval on the share of healthy runs that cut it off. The count and the runs are the trip station's own,
+        # summed over its healthy groups in its file; they were typed here as 14 and 5,000 until 21 December 2026.
+        groups = [g for g in json.loads((ctx.root / false['file']).read_text())['groups'] if g['name'].startswith(false['groups'])]
+        hits, of = sum(g['wrong'] for g in groups), sum(g['runs'] for g in groups)
         z, p = false['z']['value'], hits / of
         mid, off = (p + z * z / 2 / of) / (1 + z * z / of), z / (1 + z * z / of) * math.sqrt(p * (1 - p) / of + z * z / 4 / of / of)
         row = log.write('predict', false['what'], unit=false['unit'], p5=100 * (mid - off), p50=100 * p, p95=100 * (mid + off), draws=of, mark=false['mark'],
-                        source='the trip station on the chip, 14 of 5,000 healthy runs, Wilson 90 % interval', case=false['station'])
+                        source=f'the trip station on the chip, {hits} of {of:,} healthy runs, Wilson 90 % interval', case=false['station'])
         predictions.append({k: row[k] for k in ('what', 'unit', 'p5', 'p50', 'p95', 'mark', 'source')} | {'station': false['station']})
     digest = common.register(ctx, STAGE, predictions)
 
