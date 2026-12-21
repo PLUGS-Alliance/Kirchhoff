@@ -87,5 +87,8 @@ The full stations on the later tree, with the rule, against the full run kept be
 | `jump`, BC Hydro | Pass. The blades under 34 V after 44.9, 45.1 and 45.5 ms | The same, line for line |
 | `jump`, Hydro-Québec | Fail. The blades under 34 V after 750.6, 653.8 and 780.9 ms. 0 of 1,016 healthy runs cut off | Pass. 44.5, 44.6 and 44.9 ms. 2 of 1,016 healthy runs cut off, 0.2 % of the 0.5 % allowed |
 | `trip`, BC Hydro, on the chip | Pass. The longest of 15,232 islands 76.6 ms, 3 of 5,000 healthy runs cut off | Pass. 74.5 ms, 3 of 5,000 |
+| `trip`, Hydro-Québec, on the chip | No full run was kept. The short one failed: 1,663.7 ms, 2 of 214 bad mains and 3 of 516 healthy runs | Fail, on the same band from 61.5 to 61.7 Hz: 1,608.1 ms, 2 of 2,120 bad mains go on too long, 17 of 5,080 healthy runs cut off (0.33 % of the 0.5 % allowed), and 11 of the 80 runs held as long as the tables ask are cut off |
+
+Without the chip, on the later tree, Hydro-Québec's short `trip` judges every healthy run and every bad mains the same with and without the rule: 4 of 516 healthy runs cut off, 0 of 214 bad mains missed. Its islands move a little. The longest goes from 1,626.8 to 1,644.8 ms, of 2,000, and the mean of the climbing search from 1,452.7 to 1,434.0 ms. A far reading is allowed the near count, 2,457 readings, where a sag reading is allowed 150. So where a reading with no crossing takes the place of the sag reading that would have tripped it, the trip can wait for the next sag reading. We didn't trace which runs moved, or why.
 
 The kept Hydro-Québec `jump` is from before the control code's other changes of 21 December. Without the rule, on the later tree, `jump-quick` cuts off 2 of 216 healthy runs too, so those cut-offs don't come from the rule.
