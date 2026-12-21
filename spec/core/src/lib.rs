@@ -10,6 +10,7 @@
 
 pub mod amount;
 pub mod python;
+pub mod select;
 
 use json::Json;
 
@@ -345,16 +346,24 @@ impl Spec {
     }
 
     /// One limit in SI units, by its key. A key that the specification lacks is refused, never guessed.
+    ///
+    /// Which figure it is, `select::choose` decides, and its contract is proved: the profile's own rule, else the
+    /// class's rule, else the Bench's figure, else none. That is the figure of `rules(name)`, which puts the profile's
+    /// rules over the class's, and then of `bench`, as Python's `limit` reads them.
     pub fn limit(&self, key: &str, name: Option<&str>) -> Result<f64, Refused> {
-        let rules = self.rules(name)?;
-        if let Some(figure) = lookup(&rules, key) {
-            return amount(figure).map_err(Refused);
-        }
+        let (_, profile) = self.profile(name)?;
+        let own = if truthy(profile.get("rules")) { object_or_empty(profile.get("rules")) } else { Vec::new() };
+        let class = object_or_empty(self.limits.get("rules"));
         let bench = self.bench();
-        if let Some(figure) = lookup(&bench, key) {
-            return amount(figure).map_err(Refused);
-        }
-        refused(format!("the {} class has no limit {}", self.class, python::repr_text(key)))
+        let figure = match select::choose(&keys(&own), &keys(&class), &keys(&bench), key) {
+            select::Source::Own(i) => &own[i].1,
+            select::Source::Class(i) => &class[i].1,
+            select::Source::Bench(i) => &bench[i].1,
+            select::Source::Missing => {
+                return refused(format!("the {} class has no limit {}", self.class, python::repr_text(key)));
+            }
+        };
+        amount(figure).map_err(Refused)
     }
 
     /// The figure as written, `[amount, mark, source]`, or `None` if no rule or Bench figure has the key.
@@ -657,6 +666,15 @@ impl Spec {
         }
         Ok((out, None))
     }
+}
+
+/// The keys of an object's fields, in order.
+fn keys(fields: &[(String, Json)]) -> Vec<String> {
+    let mut out = Vec::new();
+    for (key, _) in fields {
+        out.push(key.clone());
+    }
+    out
 }
 
 /// `figure[i]`: an item of a list, or a character of a text.

@@ -18,7 +18,7 @@ repository is `$PLUGS_REPOSITORY`, or a folder named `plugs` beside the root or 
 
 | Crate | What it holds | Reads files or starts programs | Proved |
 | --- | --- | --- | --- |
-| `//spec/core:spec_core` | every decision: the pin's checks, the profiles, a limit by key, `compose`, `check`'s problems, what each command prints | no | safe only (the build proves memory safety and no overflow); see "Not done yet" |
+| `//spec/core:spec_core` | every decision: the pin's checks, the profiles, a limit by key, `compose`, `check`'s problems, what each command prints | no | in part: which figure a limit is (`select.rt`) is proved correct; the rest is proved safe only (memory, no overflow); see "What is proved" |
 | `//spec/pinned:spec_pinned` | the first adapter: reads the pin and `requirements/limits/CLASS.json`, and PLUGS's files with `git show COMMIT:PATH` through `//run` | yes | no: it calls the C library through `//run` |
 | `//spec:spec` | the command line | through the adapter | no |
 
@@ -108,13 +108,29 @@ kind of problem that `check` finds; and the exact lines of `limits` and `profile
 - **Python's `repr` of a text** escapes the characters it can't print; this escapes controls, separators and the common
   format characters, which is the same for every text in the files.
 
+## What is proved
+
+`bazel test //spec/core:spec_core_test` builds the core proved, so a build that passes has checked these:
+
+- **Which figure a limit is** (`src/select.rt`, proofs in `proofs/`). `Spec::limit` takes its figure from
+  `select::choose`, whose contract holds for every list of keys and every key: it answers the profile's own rule `i`
+  only if that rule's key is the key; the class's rule `i` only if its key is the key and the profile has none; the
+  Bench's figure `i` only if its key is the key and neither the profile nor the class has one; and `Missing`, which
+  `limit` refuses, only if none of the three has the key. `position` underneath it is proved the same way, with a loop
+  invariant: every place before the one it is at holds another key. The check was shown to bite: a `choose` that
+  answers the class for the profile's key, and a `position` with its comparison turned round, each fail the build.
+- **The rest of the core is proved safe**: no read out of bounds, no overflow, no use after free. Not correct.
+
+What the proof does not cover: that `own`, `class` and `bench` are the right three lists (the profile's `rules`, the
+limits file's `rules` and its `bench`), and that the figure is read correctly as an amount. Those are plain code,
+tested in `src/tests.rs` and side by side with the Python.
+
 ## Not done yet
 
-1. **Proofs of what the core promises.** The build proves the core safe, not correct. The claims to prove, in `.rt`
-   with AnTT specifications: a limit returned is the figure under its key in the profile's rules, else the class's,
-   else the Bench's, as the file holds it; a key in none of them is an `Err`; `compose` adds nothing but `rules`, the
-   carried profiles' `rules` and `graded_against`; a file whose digest differs from the pin's is refused. The lookup
-   is a loop over a list of pairs with a key comparison, which the `rattle` skill's `find` example shows how to prove.
+1. **More of the core proved.** Next: an amount, as a function from the text to a rational number, proved against
+   the grammar above; `compose` adds nothing but `rules`, the carried profiles' `rules` and `graded_against`; a file
+   whose digest differs from the pin's is refused. Each needs the JSON value modelled in AnTT, which the `json`
+   crate does not have yet.
 2. **An amount's value as exact arithmetic.** It is a double today, as in Python. The `units` crate holds amounts as
    whole steps; a limit could be read there, exactly, with the double kept only for the comparison with Python.
 3. **SHA-256 against FIPS 180-4 as a proof** (see `sha256/README.md`).

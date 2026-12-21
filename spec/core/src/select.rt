@@ -1,0 +1,68 @@
+//! Which figure a limit is, proved.
+//!
+//! A limit by key under a profile is the profile's own rule if it has one, else the class's rule, else the Bench's
+//! figure. A key in none of them is missing, and the caller refuses it. This module decides that from the three
+//! lists of keys, and its contracts say so for every list and every key: `Own(i)` only if the profile's key `i` is
+//! the key, `Class(i)` only if the class's key `i` is and the profile has none, `Bench(i)` only if the Bench's is
+//! and neither of the others has one, and `Missing` only if none of the three has it.
+
+ghost { from native.List use get_elem? as item_at };
+
+/// Where a limit's figure is: an index into the profile's rules, the class's rules or the Bench's figures.
+#[derive(Clone, Copy)]
+pub enum Source {
+    Own(usize),
+    Class(usize),
+    Bench(usize),
+    Missing,
+}
+
+/// The first place in `keys` that holds `key`, or `None` if no place does.
+#[total]
+pub fn position(keys: &[String], key: &str) -> Option<usize>
+    ensures hit { (i : ℕ) → result ≡ Some i → item_at keys.now i ≡ Some key.now }
+    ensures miss { result ≡ None → (i : ℕ) → item_at keys.now i ≢ Some key.now }
+{
+    let mut i = 0;
+    while i < keys.len() {
+        if keys[i].as_bytes() == key.as_bytes() {
+            return Some(i);
+        }
+        i += 1;
+    }
+    None
+}
+
+/// Where the figure of `key` is, given the keys of the profile's own rules, the class's rules and the Bench's
+/// figures, in that order of precedence.
+#[total]
+pub fn choose(own: &[String], class: &[String], bench: &[String], key: &str) -> Source
+    ensures own { (i : ℕ) → result ≡ types.Own i → item_at own.now i ≡ Some key.now }
+    ensures class {
+        (i : ℕ) → result ≡ types.Class i
+          → (item_at class.now i ≡ Some key.now) × ((j : ℕ) → item_at own.now j ≢ Some key.now)
+    }
+    ensures bench {
+        (i : ℕ) → result ≡ types.Bench i
+          → (item_at bench.now i ≡ Some key.now)
+            × ((j : ℕ) → item_at own.now j ≢ Some key.now)
+            × ((j : ℕ) → item_at class.now j ≢ Some key.now)
+    }
+    ensures missing {
+        result ≡ types.Missing
+          → ((j : ℕ) → item_at own.now j ≢ Some key.now)
+            × ((j : ℕ) → item_at class.now j ≢ Some key.now)
+            × ((j : ℕ) → item_at bench.now j ≢ Some key.now)
+    }
+{
+    if let Some(i) = position(own, key) {
+        return Source::Own(i);
+    }
+    if let Some(i) = position(class, key) {
+        return Source::Class(i);
+    }
+    if let Some(i) = position(bench, key) {
+        return Source::Bench(i);
+    }
+    Source::Missing
+}
