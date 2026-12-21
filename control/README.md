@@ -52,7 +52,7 @@ At two smaller sets of limits the unsafe ones go from 163 and 156, past 4 and 2 
 
 ### Two faults that keep `take ≡ next`
 
-[`tests/control.py`](../tests/control.py) plants faults in the code and looks whether a proof or a room refuses each. Two of them now change the specification's `next` and `guard.rt` alike, so that the code still keeps its contract. Only the promises can refuse them. No profile that the rooms run there pauses, so no room sees them.
+[`tests/control.py`](../tests/control.py) plants faults in the code and looks whether a proof or a station refuses each. Two of them now change the specification's `next` and `guard.rt` alike, so that the code still keeps its contract. Only the promises can refuse them. No profile that the stations run there pauses, so no station sees them.
 
 | Fault | Build of `//control` | Old theorems |
 |---|---|---|

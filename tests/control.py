@@ -6,9 +6,9 @@
 Each one is a change to a file of control/src, in a copy of this repository in the folder OUT. A file named with its folder,
 such as `specs/Lib.antt`, is one of control/ instead: a fault that changes the specification and the code alike, so that the
 code still keeps its contract, and only the promises that the specification makes can refuse it. The copy's twin is built
-without proofs, so that the rooms get to see code that a proof would have stopped, and the control crate's proofs are tried by
-themselves. Then the quick rooms run with the compiled control code, and no chip. A fault counts as found if a proof or a room
-refuses it, and the rooms after the first one that does aren't asked. The sound changes have to pass them all. The exit code is 0 only if nothing was missed and nothing sound refused.
+without proofs, so that the stations get to see code that a proof would have stopped, and the control crate's proofs are tried by
+themselves. Then the quick stations run with the compiled control code, and no chip. A fault counts as found if a proof or a station
+refuses it, and the stations after the first one that does aren't asked. The sound changes have to pass them all. The exit code is 0 only if nothing was missed and nothing sound refused.
 
 BAZEL names the program to run for Bazel, and BAZEL_FLAGS adds options to each of its builds, such as a disk cache.
 """
@@ -58,7 +58,7 @@ FAULTS = [
     ('each side held against the other one', [('wave.rt', 'let steady = if self.positive { self.steady_up }', 'let steady = if !self.positive { self.steady_up }')]),
     ('the resting points of the two pins taken as equal', [('wave.rt', 'apart.saturating_sub(self.apart / 256)', 'apart')]),
     # The specification changed with the code, so that `take` still keeps its contract. Only the guard's promises can refuse
-    # these. Neither profile that the rooms run here pauses, so no room sees them.
+    # these. Neither profile that the stations run here pauses, so no station sees them.
     ('a pause starts a tripped guard again, in the specification too', [
         ('guard.rt', '        } else {\n            self.near += 1;\n        }\n    }\n}', '        } else {\n            self.near += 1;\n            if pause {\n                self.tripped = false;\n            }\n        }\n    }\n}'),
         ('specs/Lib.antt', '  tripped = cond (leb most g.near) true g.tripped;', '  tripped = cond (leb most g.near) true (cond pause false g.tripped);')]),
@@ -95,7 +95,7 @@ def bazel(repository, command, *words):
 
 
 def trial(repository, out, name, edits, faulty=False):
-    """What refuses this change: the proofs, or the first room that does."""
+    """What refuses this change: the proofs, or the first station that does."""
     for folder in ('src', 'specs'):
         shutil.rmtree(repository / 'control' / folder)
         shutil.copytree(out / 'as-it-is' / folder, repository / 'control' / folder)
