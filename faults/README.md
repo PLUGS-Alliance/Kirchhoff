@@ -9,7 +9,7 @@ counts misses and false alarms where the planter and the reviewer agree.
 | `//faults` | The core, pure: it takes the files' contents and returns what faults.py writes and prints. |
 | `//faults:cli` | The command line for `plant`, `review` and `tell`, reading and writing the files that faults.py does. |
 | `//faults:test` | The core's tests on small devices made in `src/tests.rs`. |
-| `//faults:golden_test` | Golden tests on the kept sets, which need no Python and no model (`tests/lib.rs`). |
+| `//faults:golden_test` | Golden tests on the kept sets, which need no Python and no model (`tests/lib.rs`), and bench/test.py's `a_planted_number_keeps_its_source`. |
 
 The facts come from `bench/faults/faults.json`, which faults.py reads too: the device, the brief's markers, the
 headings and groups a model is shown, how each edit is made, the reviewer's seed and salt, and the tally's words.
