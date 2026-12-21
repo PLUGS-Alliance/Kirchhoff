@@ -1,10 +1,10 @@
 //! The circuit stations from the command line: the adapter that reads the files, starts the solver and writes what
-//! the `circuit_stations` crate finds. As `bench/rooms.py` does, for a whole device file:
+//! the `circuit_stations` crate finds. As `bench/stations.py` does, for a whole device file:
 //!
 //!     stations DEVICE.json OUT [--only loads,surge,...] [--workers 4] [--profile NAME] [--score]
 //!              [--cache DIR] [--no-solve] [--root DIR]
 //!
-//! It writes OUT/rooms.json: `{"device": ..., "rooms": [...]}`. With `--score` the stage's room comes first and the
+//! It writes OUT/stations.json: `{"device": ..., "stations": [...]}`. With `--score` the stage's check comes first and the
 //! heat estimate's last, as bench/score.py puts them, with the estimate's rows as `temperatures`. The facts are bench/circuit.json, bench/family.json, bench/kinds.json and bench/board.json
 //! under the root; the limits come through the pinned specification (`spec_pinned`), under the profile; the solver is
 //! the one that engine/engine.json's `adapters.solver` names: ngspice in KiCad's image, run as tests/spice.py runs it.
@@ -82,7 +82,7 @@ struct Call {
 fn call(args: &[String]) -> Result<Call, String> {
     let mut plain = Vec::new();
     let mut only = Vec::new();
-    for name in circuit_stations::ROOMS {
+    for name in circuit_stations::STATIONS {
         only.push(String::from(name));
     }
     for name in circuit_stations::MORE {
@@ -175,11 +175,11 @@ fn run(c: &Call) -> Result<(), String> {
         let mut temperatures = Json::Null;
         if let Json::Object(fields) = &mut found {
             for field in fields.iter_mut() {
-                if field.0.as_str() == "rooms" {
-                    if let Json::List(rooms) = &mut field.1 {
-                        rooms.insert(0, stage.clone());
-                        if let Some((heat, rows)) = circuit_stations::heat(&device, &facts, &limits, rooms)? {
-                            rooms.push(heat);
+                if field.0.as_str() == "stations" {
+                    if let Json::List(stations) = &mut field.1 {
+                        stations.insert(0, stage.clone());
+                        if let Some((heat, rows)) = circuit_stations::heat(&device, &facts, &limits, stations)? {
+                            stations.push(heat);
                             temperatures = rows;
                         }
                     }
@@ -197,16 +197,16 @@ fn run(c: &Call) -> Result<(), String> {
     let mut text = String::new();
     found.write(&mut text);
     text.push('\n');
-    std::fs::write(format!("{}/rooms.json", out).as_str(), text.as_bytes()).map_err(|_| format!("couldn't write {}/rooms.json", out))?;
-    if let Some(Json::List(rooms)) = found.get("rooms") {
-        for room in rooms {
+    std::fs::write(format!("{}/stations.json", out).as_str(), text.as_bytes()).map_err(|_| format!("couldn't write {}/stations.json", out))?;
+    if let Some(Json::List(stations)) = found.get("stations") {
+        for station in stations {
             let field = |key: &str| -> String {
-                match room.get(key) {
+                match station.get(key) {
                     Some(Json::Text(t)) => t.clone(),
                     _ => String::new(),
                 }
             };
-            println!("{:10} {:8} {}", field("room"), field("verdict"), field("says"));
+            println!("{:10} {:8} {}", field("station"), field("verdict"), field("says"));
         }
     }
     Ok(())

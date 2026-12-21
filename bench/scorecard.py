@@ -3,7 +3,7 @@
     python3 bench/scorecard.py RESULTS_DIR [--requirements FILE] [--out FILE]
 
 It scores nothing itself. It reads what `keep.py` kept of each design, what `faults/` says of the twin, and the list of
-requirements, and puts them into one file that the viewer shows. A requirement names the room and the figure that checks it,
+requirements, and puts them into one file that the viewer shows. A requirement names the station and the figure that checks it,
 or a stage of the Bench and the figure in its summary, and this program looks that figure up. If it's gone or has another
 name, the program stops.
 
@@ -35,11 +35,11 @@ def design(path, base):
         if key in kept['figures'] and kept.get('ratios'):
             ratio, weight = kept['ratios'][key], score.WEIGHTS[key]
             merits.append({'id': code, 'key': key, 'name': name, 'unit': unit, 'value': round(kept['figures'][key] * times, DIGITS['value']), 'reference': round(base[key] * times, DIGITS['value']), 'better': CLASS['better'][key],
-                           'ratio': ratio, 'held': ratio >= held['at_least'] or ratio <= held['at_most'], 'weight': weight, 'adds': round(ratio ** weight, DIGITS['adds']), 'room': station or kept['least_margin'].split(',')[0], 'note': kept['least_margin'] if station is None else ''})
+                           'ratio': ratio, 'held': ratio >= held['at_least'] or ratio <= held['at_most'], 'weight': weight, 'adds': round(ratio ** weight, DIGITS['adds']), 'station': station or kept['least_margin'].split(',')[0], 'note': kept['least_margin'] if station is None else ''})
     gates = []
-    for got in kept['rooms']:
+    for got in kept['stations']:
         slim = lambda f: {k: f[k] for k in slim_keys}
-        gates.append({'room': got['room'], 'verdict': got['verdict'], 'says': got['says'], 'broken': [slim(f) for f in got['broken']][:cut['broken']], 'more_broken': max(0, len(got['broken']) - cut['broken']), 'nearest': [slim(f) for f in got['nearest']][:cut['nearest']]})
+        gates.append({'station': got['station'], 'verdict': got['verdict'], 'says': got['says'], 'broken': [slim(f) for f in got['broken']][:cut['broken']], 'more_broken': max(0, len(got['broken']) - cut['broken']), 'nearest': [slim(f) for f in got['nearest']][:cut['nearest']]})
     return {'id': path.stem, 'name': named.get(path.stem) or PEOPLE[kept['model']], 'round': kept.get('round'), 'usd': kept.get('usd'), 'score': kept['score'], 'ranked': kept['ranked'], 'completeness': kept['completeness'], 'index': kept['index'],
             'progress': kept['progress'], 'missing': [{k: row[k] for k in ('function', 'must', 'why')} for row in kept['missing']], 'merits': merits, 'gates': gates, 'file': f'{FILES["bench"]}/{path.name}', 'parts': len(kept['design'].get('parts', {})),
             'class_spec': kept.get('class_spec'), 'specification': kept.get('specification'), 'stamp': (kept.get('stamp') or {}).get('id')}
@@ -67,7 +67,7 @@ def likely(hits, of, z=FACTS['likely']['z']):
 
 
 def trust(folder):
-    sets, rooms = [], {}
+    sets, stations = [], {}
     for path in sorted(folder.glob(f'{FILES["faults_glob"]}*.json')):
         told = json.loads(path.read_text())
         caught = told['faults'] - len(told['missed'])
@@ -76,52 +76,52 @@ def trust(folder):
         for row in told['rows']:
             if row['sound'] or row['id'] in told['disputed'] or not row['stopped']:
                 continue
-            by = {re.split(r'[:,]| room', word)[0].strip() for word in row['by']}
-            for room in by:
-                cell = rooms.setdefault(room, {'caught': 0, 'alone': 0})
+            by = {re.split(r'[:,]| station', word)[0].strip() for word in row['by']}
+            for station in by:
+                cell = stations.setdefault(station, {'caught': 0, 'alone': 0})
                 cell['caught'] += 1
                 cell['alone'] += len(by) == 1
     last = sets[-1]
     missed, refused = last['faults'] - last['caught'], last['refused']
-    return {'sets': sets, 'rooms': dict(sorted(rooms.items(), key=lambda item: -item[1]['caught'])), 'newest': {'missed': missed, 'faults': last['faults'], 'missed_likely': likely(missed, last['faults']), 'refused': refused, 'sound': last['sound'], 'refused_likely': likely(refused, last['sound'])}}
+    return {'sets': sets, 'stations': dict(sorted(stations.items(), key=lambda item: -item[1]['caught'])), 'newest': {'missed': missed, 'faults': last['faults'], 'missed_likely': likely(missed, last['faults']), 'refused': refused, 'sound': last['sound'], 'refused_likely': likely(refused, last['sound'])}}
 
 
 def stage(n, check=None):
-    """A stage of the Bench, read as a room: its verdict and the figures in results/stages/NN-name/summary.json."""
+    """A stage of the Bench, read as a station: its verdict and the figures in results/stages/NN-name/summary.json."""
     hits = sorted((ROOT / FILES['stages']).glob(f'{int(n):02d}-*/{FILES["stages_summary"]}'))
     if not hits:
         raise SystemExit(f'a requirement names stage {n}, and it has no summary: run python3 stages/run.py --only {n}')
     kept = json.loads(hits[-1].read_text())
     name = f'stage {kept["stage"]}, {kept["name"]}' + (f', {check}' if check else '')
-    return {'room': name, 'verdict': kept['verdict'], 'findings': kept.get('figures') or []}
+    return {'station': name, 'verdict': kept['verdict'], 'findings': kept.get('figures') or []}
 
 
 def look_up(check, results):
     """The figure that a requirement names, out of the kept findings of this device, or out of a stage's summary when the check
     names a stage: {"stage": 5, "check": "teardown check", "what": "..."}."""
     if 'stage' in check:
-        room = stage(check['stage'], check.get('check'))
+        station = stage(check['stage'], check.get('check'))
     else:
-        room = next((r for r in results if r['room'] == check['room']), None)
-        if room is None:
-            raise SystemExit(f'a requirement names the room {check["room"]}, and there is none')
-    name = room['room']
+        station = next((r for r in results if r['station'] == check['station']), None)
+        if station is None:
+            raise SystemExit(f'a requirement names the station {check["station"]}, and there is none')
+    name = station['station']
     if 'what' not in check:
-        return {'room': name, 'verdict': room['verdict']}
-    hits = [f for f in room['findings'] if f['what'].startswith(check['what'])]
+        return {'station': name, 'verdict': station['verdict']}
+    hits = [f for f in station['findings'] if f['what'].startswith(check['what'])]
     if not hits:
         raise SystemExit(f'{name} has no figure that starts with: {check["what"]}')
     worst = next((f for f in hits if not f['holds']), hits[0])
-    return {'room': name, 'what': worst['what'], 'value': worst['value'], 'limit': worst['limit'], 'unit': worst['unit'], 'sense': worst['sense'], 'holds': all(f['holds'] for f in hits), 'verdict': room['verdict']}
+    return {'station': name, 'what': worst['what'], 'value': worst['value'], 'limit': worst['limit'], 'unit': worst['unit'], 'sense': worst['sense'], 'holds': all(f['holds'] for f in hits), 'verdict': station['verdict']}
 
 
 def fill(text, kept, found):
-    """Puts the run's own figures where a requirement's text says {firmware.waits_s}, {sha:12}, {share%} or {room: what}."""
+    """Puts the run's own figures where a requirement's text says {firmware.waits_s}, {sha:12}, {share%} or {station: what}."""
     def one(m):
         word = m.group(1)
         if ': ' in word:
-            room, what = word.split(': ', 1)
-            got = look_up({'room': room, 'what': what}, found)
+            station, what = word.split(': ', 1)
+            got = look_up({'station': station, 'what': what}, found)
             return f'{got["value"]:.4g} {got["unit"]}'
         path, _, cut = word.partition(':')
         share, at = path.endswith('%'), kept
@@ -180,7 +180,7 @@ def main():
     folder = ROOT / FILES['bench']
     base = json.loads((folder / f'{FILES["reference"]}.json').read_text())['figures']
     designs = sorted((design(path, base) for path in folder.glob('*.json')), key=lambda d: (-d['score'], -d['progress'], d['name']))
-    found = json.loads((said.results / FILES['findings']).read_text())['rooms']
+    found = json.loads((said.results / FILES['findings']).read_text())['stations']
     kept = {'device': json.loads((ROOT / FILES['devices'] / said.requirements.name).read_text()), **{p.stem: json.loads(p.read_text()) for p in said.results.glob('*.json') if p.stem in FILES['kept']}}
     if (said.results / FILES['box']).exists():
         kept['box'] = json.loads((said.results / FILES['box']).read_text())

@@ -307,8 +307,8 @@ class Block:
             symbol.name(value, side)
         self.symbols.append(symbol)
 
-    def stands(self, room_for_names=False):
-        """All that takes room: symbols, words, names, pins and wires. With `room_for_names`, also the place beside each
+    def stands(self, space_for_names=False):
+        """All that takes space: symbols, words, names, pins and wires. With `space_for_names`, also the place beside each
         pin where its net's name would stand, should no wire find a way to it."""
         out = self.solid() + [(x, y, x, y) for _, _, _, x, y, _, _ in self.pins()]
         for (x, y), nets in self.used.items():
@@ -316,7 +316,7 @@ class Block:
                 for d in ways:
                     dx, dy = WAYS[d]
                     out.append((min(x, x + dx / 2), min(y, y + dy / 2), max(x, x + dx / 2), max(y, y + dy / 2)))
-        if room_for_names:
+        if space_for_names:
             named = {(t.x, t.y) for t in self.tags}
             out += [Tag(net, x, y, (dx, dy)).box for _, _, net, x, y, dx, dy in self.pins() if net and (x, y) not in named]
         return out
@@ -329,7 +329,7 @@ class Block:
         return True
 
     def tag_pin(self, net, x, y, way, port=False):
-        """Puts a net's name at a pin, on the pin's own side if there is room."""
+        """Puts a net's name at a pin, on the pin's own side if there is station."""
         among = self.stands()
         for d in [way] + [w for w in WAYS if w != way]:
             tag = Tag(net, x, y, d, port)
@@ -390,7 +390,7 @@ def place_auto(block, part, hints):
     low = max([b[3] for b in block.solid()] + [y for _, y in block.used] + [0])
     best = None
     turns = (0, 90, 180, 270) if len(nets) == 2 else (0,)
-    among = block.stands(room_for_names=True)
+    among = block.stands(space_for_names=True)
     for rot in turns:
         for mirror in ((False, True) if len(nets) > 2 else (False,)):
             trial = make(part, hints).move(0, 0, rot, mirror)

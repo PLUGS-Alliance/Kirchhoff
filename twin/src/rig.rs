@@ -2,7 +2,7 @@
 //!
 //! It runs the very control code of the `control` crate, tick by tick, against a circuit in floating point. The power
 //! stage is averaged over each period of its switches, and everything after it is solved every two microseconds.
-//! None of this is proved. The circuit room has ngspice solve the worst runs again, as a second opinion.
+//! None of this is proved. The circuit check has ngspice solve the worst runs again, as a second opinion.
 
 use crate::plan::{DrivePlan, MotorPlan, Plan, Surge};
 use crate::soc::{Joined, Pins, Seen, Start, UNSEEN};
@@ -615,7 +615,7 @@ impl Unit {
             if closes {
                 self.closings.push((time, k, *house));
                 if self.joined() {
-                    // Two capacitors share their charge at once. The rush between them is the circuit room's.
+                    // Two capacitors share their charge at once. The rush between them is the circuit check's.
                     *house = (*house * house_farads + self.volts * self.out_farads) / (house_farads + self.out_farads);
                 }
             } else {

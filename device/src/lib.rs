@@ -1,9 +1,9 @@
-//! The device file: one file that says everything about one device, and that every room of the twin reads.
+//! The device file: one file that says everything about one device, and that every station of the twin reads.
 //!
 //! A figure in it is three texts: the amount with its unit, a mark, and where it came from, such as
-//! `["5.4 uH", "E", "design"]`. The mark is K for known from the source, E for estimated and ? for a guess. A room asks
+//! `["5.4 uH", "E", "design"]`. The mark is K for known from the source, E for estimated and ? for a guess. A station asks
 //! for a figure by its path and says which quantity it wants. If the unit in the file isn't one of that quantity's, the
-//! room gets a refusal and not a number.
+//! station gets a refusal and not a number.
 
 pub mod amount;
 
@@ -14,7 +14,7 @@ use units::Quantity;
 
 pub struct Device {
     pub root: Json,
-    /// The paths of the figures that a room has asked for.
+    /// The paths of the figures that a station has asked for.
     read: RefCell<Vec<String>>,
 }
 
@@ -174,7 +174,7 @@ impl Device {
         )])
     }
 
-    /// The figures that no room has asked for. A misspelt name ends up here.
+    /// The figures that no station has asked for. A misspelt name ends up here.
     pub fn unread(&self) -> Vec<String> {
         let read = self.read.borrow();
         let mut left = Vec::new();

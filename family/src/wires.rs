@@ -1,4 +1,4 @@
-//! What anybody would see in the drawing before any simulation, and the sums that the trip room's rig takes. A port of
+//! What anybody would see in the drawing before any simulation, and the sums that the trip station's rig takes. A port of
 //! `bench/family.py`'s `wrong_wires` and `summed`.
 //!
 //! The rules are properties of the netlist as a graph: a net's ends, a part's pairs of current-carrying pins, the
@@ -326,7 +326,7 @@ fn bridge(circuit: &Circuit, touched: &[Taken], data: &Data, faults: &mut Vec<St
     }
 }
 
-/// The figures that the trip room's rig takes as sums: the link, the filter, the store.
+/// The figures that the trip station's rig takes as sums: the link, the filter, the store.
 pub fn summed(device: &mut Json, circuit: &Circuit, touched: &[Taken], data: &Data) -> Result<(), String> {
     let family = &data.family;
     let why = "hand-in, summed over its parts";

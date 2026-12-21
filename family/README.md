@@ -1,6 +1,6 @@
 # The family's builder, in Rattle
 
-A model hands in a design of the micro-inverter family as JSON: a list of catalogue parts and the nets that each part joins (`bench/brief.md` tells it how). This crate checks the hand-in against the family's rules and builds a whole device file from it, by adding the given control board of the family's reference device. The twin's rooms and the Bench's stations read that file. A hand-in that breaks a rule gets no device file. It gets refusals instead, each a sentence that names the part and the rule, such as "Q3.S has to be on PGND, where its driver stands".
+A model hands in a design of the micro-inverter family as JSON: a list of catalogue parts and the nets that each part joins (`bench/brief.md` tells it how). This crate checks the hand-in against the family's rules and builds a whole device file from it, by adding the given control board of the family's reference device. The twin's stations and the Bench's stations read that file. A hand-in that breaks a rule gets no device file. It gets refusals instead, each a sentence that names the part and the rule, such as "Q3.S has to be on PGND, where its driver stands".
 
 It is a port of `bench/family.py`'s `build` and `derive` to Rattle, mostly in its Rust dialect, and it gives the same device files and the same refusals (see "Equal to the Python" below).
 

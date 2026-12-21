@@ -1,6 +1,6 @@
-//! A room's verdict, with its contract: a room passes exactly when every one of its findings holds, so its verdict
+//! A station's verdict, with its contract: a station passes exactly when every one of its findings holds, so its verdict
 //! comes from its findings and from nothing else. A finding holds when its value keeps to its limit
-//! (`room::finding`), and its limit is read through the `Limits` port.
+//! (`station::finding`), and its limit is read through the `Limits` port.
 
 /// Whether every finding holds.
 #[total]

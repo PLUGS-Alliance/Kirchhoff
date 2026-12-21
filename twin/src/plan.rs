@@ -1,4 +1,4 @@
-//! What the rooms need of the device file, read once. Each room gets SI floats for its simulator from here, and the
+//! What the stations need of the device file, read once. Each station gets SI floats for its simulator from here, and the
 //! control code gets its whole numbers.
 
 use crate::soc::{self, Booted};

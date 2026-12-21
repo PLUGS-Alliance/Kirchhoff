@@ -295,7 +295,7 @@ the gap. Up the ladder most checks are design checks or the check; each stage sa
 **What runs.** A 1960s Calgary bungalow on a 100 A service, the stage 5 paper's first slice: seven branches of 14 and
 12 AWG copper on 15 A and 20 A breakers, with lengths, a day of loads (fridge, lights, kettle, microwave, heaters at a
 35 % chance, a hair dryer, a washer) and the device on the outdoor receptacle, which shares its branch with the dining
-room. Minute by minute over a clear 1 March: the current in each conductor, a shared neutral where a receptacle is
+station. Minute by minute over a clear 1 March: the current in each conductor, a shared neutral where a receptacle is
 split, the breaker's thermal element, each conductor's temperature by the heat balance of PLUGS's heat model, the
 outlet's voltage, energy and trips. Each draw runs twice, with and without the device, so the gates count only what the
 device changes. Variants: a kit of 800 W not built to the Specification, a 4 to 10 kW rooftop system on the service,

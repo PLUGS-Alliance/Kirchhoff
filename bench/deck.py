@@ -1,6 +1,6 @@
 """Writes the power circuit of a device file for ngspice, for any design of the family.
 
-The circuit room in `twin/` does this too, in Rattle, for the device that it grew up with. This is a second writing of the
+The circuit check in `twin/` does this too, in Rattle, for the device that it grew up with. This is a second writing of the
 same thing, made without looking at part names: what a part does comes from its type, and where it stands from its nets. So
 it can take a circuit that somebody else designed, and on the reference the two can be compared.
 

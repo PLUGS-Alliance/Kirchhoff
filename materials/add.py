@@ -2,7 +2,7 @@
 
     python3 materials/add.py COUNT=materials.json [COUNT=other.json ...] [--out FILE]
 
-Each file is what `room.py` wrote for one device. The sum keeps each figure's least and most, and which lists a metal is on,
+Each file is what `check.py` wrote for one device. The sum keeps each figure's least and most, and which lists a metal is on,
 so that a home with three kinds of device adds up like one device. The marks stay too: a sum of guesses is a guess.
 """
 import argparse, json, pathlib

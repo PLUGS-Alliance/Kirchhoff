@@ -1,6 +1,6 @@
 //! The Kirchhoff Bench's circuit stations: each writes SPICE decks for a design, has a solver answer them, and judges
 //! what it answered against limits read through a port. Ported from bench/deck.py, bench/judge.py and
-//! bench/rooms.py, which read the same data files, and found equal to them on the same answers (README.md).
+//! bench/stations.py, which read the same data files, and found equal to them on the same answers (README.md).
 //!
 //! This crate reads and writes nothing. Its caller gives it the design, the facts (bench/circuit.json,
 //! bench/family.json, bench/kinds.json, bench/board.json), the limits (the `Limits` port) and a solver (the
@@ -13,12 +13,12 @@ pub mod heat;
 pub mod judge;
 pub mod numpy;
 pub mod pyfmt;
-pub mod room;
+pub mod station;
 pub mod stations;
 mod verdict;
 
 use json::Json;
-use room::{finding, on, room as make_room, Finding, Num};
+use station::{finding, on, station as make_station, Finding, Num};
 use solver::Solver;
 use stations::{Bench, Fault};
 
@@ -29,9 +29,9 @@ pub trait Limits {
     fn table(&self, key: &str) -> Result<Json, String>;
 }
 
-/// The stations of bench/rooms.py, in the order it runs them. `small` and `broken` are for a whole device file.
+/// The stations of bench/stations.py, in the order it runs them. `small` and `broken` are for a whole device file.
 pub const ORDER: [&str; 9] = ["loads", "surge", "closing", "weld", "sensing", "unplugged", "small", "broken", "noise"];
-pub const ROOMS: [&str; 7] = ["loads", "surge", "closing", "weld", "sensing", "unplugged", "noise"];
+pub const STATIONS: [&str; 7] = ["loads", "surge", "closing", "weld", "sensing", "unplugged", "noise"];
 pub const MORE: [&str; 2] = ["small", "broken"];
 
 fn listed(only: &[String], name: &str) -> bool {
@@ -50,22 +50,22 @@ fn trim_of(figures: &Json) -> Option<f64> {
     }
 }
 
-fn with_seconds(room: Json, seconds: f64) -> Json {
-    match room {
+fn with_seconds(found: Json, seconds: f64) -> Json {
+    match found {
         Json::Object(mut fields) => {
-            fields.push((String::from("seconds"), room::float(pyfmt::round_to(seconds, 1))));
+            fields.push((String::from("seconds"), station::float(pyfmt::round_to(seconds, 1))));
             Json::Object(fields)
         }
         other => other,
     }
 }
 
-/// Runs the stations named in `only`, as bench/rooms.py's `judge` does. A station that the design has no part for
+/// Runs the stations named in `only`, as bench/stations.py's `judge` does. A station that the design has no part for
 /// is not run; one whose run ends with no answer fails, with what ngspice said. A fault of another kind ends the
 /// whole run, as it ends Python's.
 pub fn judge<S: Solver, L: Limits>(device: &Json, facts: &facts::Facts, limits: &L, solver: &mut S, only: &[String], workers: usize) -> Result<Json, String> {
     let design = design::Design::new(device, facts)?;
-    let mut rooms = Vec::new();
+    let mut ran = Vec::new();
     let mut trim = 1.0;
     for name in ORDER {
         if !listed(only, name) {
@@ -82,7 +82,7 @@ pub fn judge<S: Solver, L: Limits>(device: &Json, facts: &facts::Facts, limits: 
             "unplugged" => stations::unplugged(&mut bench).map(|r| r.map(|r| r.json())),
             "small" => match gates::small::BoardFacts::from_json(&facts.board) {
                 Ok(board) => match gates::small::small(&design.c, &board) {
-                    Ok(found) => Ok(Some(small_room(found).json())),
+                    Ok(found) => Ok(Some(small_station(found).json())),
                     Err(why) => Err(stations::fault(why)),
                 },
                 Err(why) => Err(Fault::Crash(why)),
@@ -93,13 +93,13 @@ pub fn judge<S: Solver, L: Limits>(device: &Json, facts: &facts::Facts, limits: 
         let found = match got {
             Ok(Some(found)) => found,
             Ok(None) => {
-                let mut nothing = make_room(name, String::from("the design has no relay in both lines, so there is nothing to run"), Vec::new(), Vec::new());
+                let mut nothing = make_station(name, String::from("the design has no relay in both lines, so there is nothing to run"), Vec::new(), Vec::new());
                 nothing.given = Some(String::from("not run"));
                 nothing.json()
             }
-            Err(Fault::Room(why)) => {
+            Err(Fault::Station(why)) => {
                 let ended = finding(&on("device"), "runs that ended", 0.0, Num::Int(1), "run", false);
-                make_room(name, format!("no answer: {}", why), vec![ended], Vec::new()).json()
+                make_station(name, format!("no answer: {}", why), vec![ended], Vec::new()).json()
             }
             Err(Fault::Crash(why)) => return Err(format!("{}: {}", name, why)),
         };
@@ -111,31 +111,31 @@ pub fn judge<S: Solver, L: Limits>(device: &Json, facts: &facts::Facts, limits: 
             }
         }
         let seconds = begun.elapsed().as_secs_f64();
-        rooms.push(with_seconds(found, seconds));
+        ran.push(with_seconds(found, seconds));
     }
     let name = match device.get("name") {
         Some(Json::Text(t)) => Json::Text(t.clone()),
         _ => Json::Text(String::new()),
     };
-    Ok(json::object(vec![("device", name), ("rooms", Json::List(rooms))]))
+    Ok(json::object(vec![("device", name), ("stations", Json::List(ran))]))
 }
 
-/// The stage's room, that bench/score.py adds to every hand-in: whether it fills and empties in each period.
+/// The stage's check, that bench/score.py adds to every hand-in: whether it fills and empties in each period.
 pub fn stage<L: Limits>(device: &Json, facts: &facts::Facts, limits: &L) -> Result<Json, String> {
     let design = design::Design::new(device, facts)?;
     match stations::stage(&design, facts, limits) {
         Ok(found) => Ok(found.json()),
-        Err(Fault::Room(why)) | Err(Fault::Crash(why)) => Err(why),
+        Err(Fault::Station(why)) | Err(Fault::Crash(why)) => Err(why),
     }
 }
 
-/// The heat room from the loads' room among `rooms`, as bench/score.py adds it after the others, with the rows
+/// The heat station from the loads' station among `stations`, as bench/score.py adds it after the others, with the rows
 /// `[part, degrees, limit]` that the score's heat figure reads. `None` when the loads have no figures at full load.
-pub fn heat<L: Limits>(device: &Json, facts: &facts::Facts, limits: &L, rooms: &[Json]) -> Result<Option<(Json, Json)>, String> {
+pub fn heat<L: Limits>(device: &Json, facts: &facts::Facts, limits: &L, stations: &[Json]) -> Result<Option<(Json, Json)>, String> {
     let design = design::Design::new(device, facts)?;
     let mut loads = None;
-    for one in rooms {
-        if let Some(Json::Text(name)) = one.get("room") {
+    for one in stations {
+        if let Some(Json::Text(name)) = one.get("station") {
             if name.as_str() == "loads" {
                 loads = one.get("figures");
                 break;
@@ -143,7 +143,7 @@ pub fn heat<L: Limits>(device: &Json, facts: &facts::Facts, limits: &L, rooms: &
         }
     }
     let Some(loads) = loads else {
-        return Err(String::from("StopIteration: no loads room"));
+        return Err(String::from("StopIteration: no loads station"));
     };
     match heat::heat(&design, facts, limits, loads)? {
         Some((found, rows)) => Ok(Some((found.json(), rows))),
@@ -151,16 +151,16 @@ pub fn heat<L: Limits>(device: &Json, facts: &facts::Facts, limits: &L, rooms: &
     }
 }
 
-/// gates' small room as Python writes it. gates keeps each number as f64, and bench/small.py gives some limits as
+/// gates' small check as Python writes it. gates keeps each number as f64, and bench/small.py gives some limits as
 /// whole numbers: each rule with no unit counts something or says yes or no, with a limit of `1`, `0`, `2` or a `sum`;
 /// and the one rule in mT, a transformer's flux, rounds its limit with no places. Every other limit is a float, and
 /// every value is, as `finding` makes it.
-fn small_room(found: gates::rooms::Room) -> room::Room {
+fn small_station(found: gates::stations::Station) -> station::Station {
     let mut findings = Vec::new();
     for f in found.findings {
         let whole = f.unit.is_empty() || f.unit.as_str() == "mT";
         let limit = if whole && f.limit.fract() == 0.0 && f.limit.abs() < 9.0e15 { Num::Int(f.limit as i64) } else { Num::Float(f.limit) };
         findings.push(Finding { on: f.on, what: f.what, value: f.value, limit, unit: f.unit, at_most: f.at_most, holds: f.holds });
     }
-    make_room(found.name.as_str(), found.says, findings, Vec::new())
+    make_station(found.name.as_str(), found.says, findings, Vec::new())
 }

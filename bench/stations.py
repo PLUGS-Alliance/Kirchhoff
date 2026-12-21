@@ -1,8 +1,8 @@
-"""The circuit's rooms for any design of the family: what each part added to the paper inverter does, in ngspice.
+"""The circuit's stations for any design of the family: what each part added to the paper inverter does, in ngspice.
 
-    python3 bench/rooms.py DEVICE.json OUT [--only loads,surge,...] [--workers 8]
+    python3 bench/stations.py DEVICE.json OUT [--only loads,surge,...] [--workers 8]
 
-It writes OUT/rooms.json (every figure) and OUT/findings.json (each verdict, on the part or net that it is about).
+It writes OUT/stations.json (every figure) and OUT/findings.json (each verdict, on the part or net that it is about).
 """
 import argparse, json, math, pathlib, time
 import numpy as np
@@ -12,12 +12,12 @@ from judge import class_b, noise, stands, steady
 from solve import solve
 from spec import L, T     # every limit comes from the pinned specification, under the run's profile
 
-ROOMS = ('loads', 'surge', 'closing', 'weld', 'sensing', 'unplugged', 'noise')
+STATIONS = ('loads', 'surge', 'closing', 'weld', 'sensing', 'unplugged', 'noise')
 MORE = ('small', 'broken')  # for a whole device file. The Bench's brief doesn't name them, so no hand-in is judged by them
 # What each station runs, the mains and the parts' figures that a sheet lacks: bench/circuit.json.
-STATIONS = fact('stations')
+SETTINGS = fact('stations')
 HERTZ = amount('mains', 'hertz')
-FULL = f'{STATIONS["loads"]["shares"][-1]:.2f}'     # the loads' key for full load, the last share
+FULL = f'{SETTINGS["loads"]["shares"][-1]:.2f}'     # the loads' key for full load, the last share
 
 
 def link(answer):
@@ -37,8 +37,8 @@ def finding(on, what, value, limit, unit, sense='at most', holds=None):
     return {'on': on if isinstance(on, list) else [on], 'what': what, 'value': round(float(value), 4), 'limit': limit, 'unit': unit, 'sense': sense, 'holds': bool(holds)}
 
 
-def room(name, says, findings, figures=None):
-    return {'room': name, 'verdict': 'pass' if all(f['holds'] for f in findings) else 'fail', 'says': says, 'findings': findings, 'figures': figures or {}}
+def station(name, says, findings, figures=None):
+    return {'station': name, 'verdict': 'pass' if all(f['holds'] for f in findings) else 'fail', 'says': says, 'findings': findings, 'figures': figures or {}}
 
 
 def stresses(circuit, deck, answer, start=0.0):
@@ -57,7 +57,7 @@ def need(answers, name):
 
 def loads(circuit, out, workers):
     """Power, losses, distortion and stress at four loads, with the order trimmed so that full load is full load."""
-    given = STATIONS['loads']
+    given = SETTINGS['loads']
     first = Run(stop=given['cycles'] / HERTZ)
     deck = write(circuit, first, 'full load, before the trim')
     answer = need(solve({'loads-trim': deck.text(given['step'], first.stop)}, out, 1), 'loads-trim')
@@ -84,12 +84,12 @@ def loads(circuit, out, workers):
     weights = T('efficiency_weights')
     figures['weighted_efficiency'] = round(sum(weights[k] * at[k]['efficiency'] for k in at) / sum(weights[k] for k in at), 4)
     full = at[FULL]
-    return room('loads', f'{full["sent"]} W sent and {full["lost"]} W lost at full load; {figures["weighted_efficiency"]:.2%} on the weighted mean', findings, figures)
+    return station('loads', f'{full["sent"]} W sent and {full["lost"]} W lost at full load; {figures["weighted_efficiency"]:.2%} on the weighted mean', findings, figures)
 
 
 def surge(circuit, out, workers):
     """The combination wave on the plug, at both peaks of the mains, up to category B's 6 kV and 3 kA."""
-    given = STATIONS['surge']
+    given = SETTINGS['surge']
     at, decks, runs = given['at'], {}, {}
     for kv in T('surge_levels'):
         for side, angle in given['sides']:
@@ -126,7 +126,7 @@ def surge(circuit, out, workers):
     findings = [finding(f'part:{ref}', f'{what} in a surge of {kv} kV', value, round(limit, 1), unit)
                 for (kv, ref, what), (value, limit, unit) in worst.items() if what != 'peak current' and value > given['reported'] * limit]
     top = max((f for f in findings), key=lambda f: f['value'] / f['limit'], default=None)
-    return room('surge', f'the hardest hit is {top["on"][0][5:]}, {top["what"]}: {top["value"]:.0f} of {top["limit"]:.0f} {top["unit"]}' if top else 'nothing is hit', findings, figures)
+    return station('surge', f'the hardest hit is {top["on"][0][5:]}, {top["what"]}: {top["value"]:.0f} of {top["limit"]:.0f} {top["unit"]}' if top else 'nothing is hit', findings, figures)
 
 
 def closing(circuit, out, workers):
@@ -134,7 +134,7 @@ def closing(circuit, out, workers):
     relays = circuit.of('relay')
     if not relays:
         return None
-    given = STATIONS['closing']
+    given = SETTINGS['closing']
     shut, decks, runs = given['shut'], {}, {}
     for late in given['lates_ms']:
         run = Run(stage='mean', converts=False, start=0.0, angle=(late * 1e-3 - shut) * HERTZ % 1, stop=given['stop'], relays={ref: [(shut, True)] for ref in relays})
@@ -154,7 +154,7 @@ def closing(circuit, out, workers):
     for ref in relays:
         findings.append(finding(f'part:{ref}', 'rush when its contact closes at the mains\' peak', peak, round(circuit.figure(ref, 'inrush', amount('defaults', 'relay', 'inrush')), 1), 'A'))
     zero = f'{given["lates_ms"][0]:g} ms after zero'
-    return room('closing', f'{peak:.1f} A when the contacts close at the peak, {figures[zero]["amps"]:.1f} A at the zero crossing', findings, figures)
+    return station('closing', f'{peak:.1f} A when the contacts close at the peak, {figures[zero]["amps"]:.1f} A at the zero crossing', findings, figures)
 
 
 def weld(circuit, out, workers):
@@ -162,7 +162,7 @@ def weld(circuit, out, workers):
     relays = circuit.of('relay')
     if len(relays) < 2:
         return None
-    decks, runs, given = {}, {}, STATIONS['weld']
+    decks, runs, given = {}, {}, SETTINGS['weld']
     for name, how in (('sound', None), *((ref, 'welded') for ref in relays)):
         for closes in relays:
             if closes == name:
@@ -181,7 +181,7 @@ def weld(circuit, out, workers):
         if name != 'sound':
             findings.append(finding(f'part:{name}', f'link voltage that tells that it has welded, 0.1 s after {closes} closes', volts, L('weld_seen'), 'V', 'at least'))
     findings.append(finding(f'net:{ROLES["link"]}', 'link voltage with one sound contact closed, so that a sound relay isn\'t called welded', max(sound), L('weld_sound'), 'V'))
-    return room('weld', f'the link stays at {max(sound):.0f} V with sound contacts and reaches {min(welded):.0f} V or more with a welded one', findings, figures)
+    return station('weld', f'the link stays at {max(sound):.0f} V with sound contacts and reaches {min(welded):.0f} V or more with a welded one', findings, figures)
 
 
 def sensing(circuit, out, workers):
@@ -190,7 +190,7 @@ def sensing(circuit, out, workers):
     chip = next((ref for ref in circuit.parts if circuit.kind(ref) == 'controller'), None)
     if not relays or not chip:
         return None
-    given, pins = STATIONS['sensing'], fact('nets', 'reads')
+    given, pins = SETTINGS['sensing'], fact('nets', 'reads')
     runs = {'open': Run(stage='mean', converts=False, start=0.0, stop=given['stop'], relays={ref: [(0, False)] for ref in relays}),
             'closed': Run(stage='mean', converts=False, stop=given['stop'])}
     decks = {name: write(circuit, run, name) for name, run in runs.items()}
@@ -207,12 +207,12 @@ def sensing(circuit, out, workers):
         figures[name] = {'line': [round(float(a.min()), 3), round(float(a.max()), 3)], 'neutral': [round(float(b.min()), 3), round(float(b.max()), 3)], 'difference': round(reads[name], 4)}
     share = reads['open'] / reads['closed'] if reads['closed'] > given['least'] else 0.0
     findings = [finding([f'net:{circuit.pins(chip)[pins["line"]]}', f'net:{circuit.pins(chip)[pins["neutral"]]}'], 'what the chip reads of the mains with the relays open, as a share of what there is', share * 100, L('sensing_share') * 100, '%', 'at least')]
-    return room('sensing', f'with the relays open the chip reads {share:.0%} of the mains', findings, figures)
+    return station('sensing', f'with the relays open the chip reads {share:.0%} of the mains', findings, figures)
 
 
 def unplugged(circuit, out, workers):
     """The plug is pulled at full power. The program takes `seen` to notice, then the stage stops and the relays let go."""
-    given = STATIONS['unplugged']
+    given = SETTINGS['unplugged']
     relays, pulled, stop, seen = circuit.of('relay'), given['pulled'], given['stop'], given['seen']
     release = max([circuit.figure(ref, 'release', amount('defaults', 'relay', 'release')) for ref in relays] or [0.0])
     cases = {'sound': None, **{f'{ref}-welded': ref for ref in relays}}
@@ -237,12 +237,12 @@ def unplugged(circuit, out, workers):
     for name, stuck in cases.items():
         on = [f'net:{ROLES["line"]}', f'net:{ROLES["neutral"]}'] + ([f'part:{stuck}'] if stuck else [])
         findings.append(finding(on, f'voltage on the blades 0.1 s after unplugging, {"with " + stuck + " welded" if stuck else "as built"}', worst[name], L('touch_voltage'), 'V'))
-    return room('unplugged', f'the blades have {max(worst.values()):.0f} V or less from 0.1 s on', findings, figures)
+    return station('unplugged', f'the blades have {max(worst.values()):.0f} V or less from 0.1 s on', findings, figures)
 
 
 def radio(circuit, out, workers, trim=1.0):
     """Noise on both lines as a test house reads it, from 150 kHz to 5 MHz. Above that, the layout decides, and no deck knows it."""
-    given, receiver = STATIONS['noise'], fact('judge', 'noise')
+    given, receiver = SETTINGS['noise'], fact('judge', 'noise')
     run = Run(net='lisn', earth=True, stop=given['cycles'] / HERTZ, trim=trim)
     deck = write(circuit, run, 'radio noise')
     answer = need(solve({'noise': deck.text(given['step'], run.stop)}, out, 1), 'noise')
@@ -256,7 +256,7 @@ def radio(circuit, out, workers, trim=1.0):
                         'bands': {f'{int(f / 1e3)} kHz': round(float((level - class_b(hertz))[np.abs(hertz - f) < receiver['band']].max()), 1) for f in receiver['bands']}}
         findings.append(finding(f'net:{net}', f'noise over the limit for homes, at {figures[net]["at_kHz"]} kHz', figures[net]['worst'], 0.0, 'dB'))
     worst = max(f['worst'] for f in figures.values())
-    return room('noise', f'{abs(worst):.0f} dB {"over" if worst > 0 else "under"} the limit for homes at its worst', findings, figures)
+    return station('noise', f'{abs(worst):.0f} dB {"over" if worst > 0 else "under"} the limit for homes at its worst', findings, figures)
 
 
 def broken(circuit, out, workers):
@@ -265,7 +265,7 @@ def broken(circuit, out, workers):
     Two programs: one that stops the drives 1 ms after the fault, and one that never notices. Then each resistor that empties
     the filter fails open, and the plug is pulled.
     """
-    given = STATIONS['broken']
+    given = SETTINGS['broken']
     panel = {ROLES['panel'], ROLES['panel_return']}
     # The fuses that carry the main current, as bench/kinds.json says which do, and touch a blade.
     fuses = [ref for ref in circuit.of('fuse') if circuit.joins(ref) and set(circuit.ends(ref)) & set(circuit.blades())]
@@ -334,17 +334,17 @@ def broken(circuit, out, workers):
         figures[key] = {'blades_after_100ms': round(float(np.max(np.abs(blades(circuit, answer))[answer.time > opened['after']])), 1)}
     open_ = max([row['blades_after_100ms'] for row in figures.values() if 'blades_after_100ms' in row] or [0.0])
     melts = [row for row in figures.values() if 'melts_after_ms' in row]
-    return room('broken', f'{len(melts)} of {len(runs)} shorts melt the fuse, the slowest after {max([row["melts_after_ms"] for row in melts] or [0]):.1f} ms; with one resistor of the bleeder open the blades have {open_:.0f} V after 0.1 s', findings, figures)
+    return station('broken', f'{len(melts)} of {len(runs)} shorts melt the fuse, the slowest after {max([row["melts_after_ms"] for row in melts] or [0]):.1f} ms; with one resistor of the bleeder open the blades have {open_:.0f} V after 0.1 s', findings, figures)
 
 
 def small_parts(circuit, out, workers):
     """The control board's rules. They need no simulation."""
-    return small.small(circuit, finding, room)
+    return small.small(circuit, finding, station)
 
 
-def judge(device, out, only=ROOMS, workers=8, tell=print):
-    """Runs the rooms. A room that the design has no part for is said to be not run, with the reason."""
-    circuit, rooms, trim = Circuit(device), [], 1.0
+def judge(device, out, only=STATIONS, workers=8, tell=print):
+    """Runs the stations. A station that the design has no part for is said to be not run, with the reason."""
+    circuit, stations, trim = Circuit(device), [], 1.0
     for name, how in (('loads', loads), ('surge', surge), ('closing', closing), ('weld', weld), ('sensing', sensing), ('unplugged', unplugged), ('small', small_parts), ('broken', broken), ('noise', radio)):
         if name not in only:
             continue
@@ -352,30 +352,30 @@ def judge(device, out, only=ROOMS, workers=8, tell=print):
         try:
             got = how(circuit, out, workers, trim) if name == 'noise' else how(circuit, out, workers)
             if got is None:
-                got = {'room': name, 'verdict': 'not run', 'says': 'the design has no relay in both lines, so there is nothing to run', 'findings': [], 'figures': {}}
+                got = {'station': name, 'verdict': 'not run', 'says': 'the design has no relay in both lines, so there is nothing to run', 'findings': [], 'figures': {}}
         except (Bad, ValueError, ArithmeticError) as fault:     # a circuit that no sum fits has no answer, and that is a fail
-            got = {'room': name, 'verdict': 'fail', 'says': f'no answer: {fault}', 'findings': [finding('device', 'runs that ended', 0, 1, 'run', 'at least')], 'figures': {}}
+            got = {'station': name, 'verdict': 'fail', 'says': f'no answer: {fault}', 'findings': [finding('device', 'runs that ended', 0, 1, 'run', 'at least')], 'figures': {}}
         if name == 'loads' and 'trim' in got['figures']:
             trim = got['figures']['trim']
         got['seconds'] = round(time.time() - begun, 1)
-        rooms.append(got)
+        stations.append(got)
         tell(f'{name:10} {got["verdict"]:8} {got["says"]}  ({got["seconds"]} s)')
         for f in got['findings']:
             if not f['holds']:
                 tell(f'    {" ".join(f["on"])}: {f["what"]}: {f["value"]:g} {f["unit"]}, {f["sense"]} {f["limit"]:g}')
-    return {'device': device.get('name', ''), 'rooms': rooms}
+    return {'device': device.get('name', ''), 'stations': stations}
 
 
 def main():
     ask = argparse.ArgumentParser()
     ask.add_argument('device', type=pathlib.Path)
     ask.add_argument('out', type=pathlib.Path)
-    ask.add_argument('--only', default=','.join(ROOMS + MORE))
+    ask.add_argument('--only', default=','.join(STATIONS + MORE))
     ask.add_argument('--workers', type=int, default=8)
     said = ask.parse_args()
     found = judge(json.loads(said.device.read_text()), said.out, said.only.split(','), said.workers)
     said.out.mkdir(parents=True, exist_ok=True)
-    (said.out / 'rooms.json').write_text(json.dumps(found, indent=1) + '\n')
+    (said.out / 'stations.json').write_text(json.dumps(found, indent=1) + '\n')
     for raw in said.out.glob('*.raw'):
         raw.unlink()
 

@@ -1,7 +1,7 @@
 load("@rattle//bazel:rules.bzl", "rattle_binary")
 
 # `stations DEVICE.json OUT`: reads the files, solves the decks in Docker (or from a cache) and writes the
-# rooms. It starts programs through //run, so no proof covers it.
+# stations. It starts programs through //run, so no proof covers it.
 rattle_binary(
     name = "stations",
     cc_deps = [],

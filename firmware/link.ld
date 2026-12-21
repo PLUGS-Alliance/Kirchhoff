@@ -40,7 +40,7 @@ SECTIONS
   /* The handlers' stack: what is left, and at least a kilobyte of it. */
   __stack_low = ALIGN(__bss_end, 8);
   __stack_top = ORIGIN(RAM) + LENGTH(RAM);
-  ASSERT(__stack_top - __stack_low >= 1024, "no room for the handlers' stack")
+  ASSERT(__stack_top - __stack_low >= 1024, "no space for the handlers' stack")
 
   /DISCARD/ : { *(.ARM.exidx .ARM.exidx.* .ARM.extab .ARM.extab.* .comment .ARM.attributes) }
 }

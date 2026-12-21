@@ -197,9 +197,9 @@ fn first_chars(text: &str, count: usize) -> String {
     out
 }
 
-/// `ask(model, prompt, session, effort)`: one turn with the model's program, in the room, with the prompt on its
+/// `ask(model, prompt, session, effort)`: one turn with the model's program, at its desk, with the prompt on its
 /// standard input. Its answer is what it prints, read as JSON.
-fn ask(model: &str, prompt: &str, session: &Option<Value>, effort: Option<&str>, room: &str) -> Result<Value, Fault> {
+fn ask(model: &str, prompt: &str, session: &Option<Value>, effort: Option<&str>, desk: &str) -> Result<Value, Fault> {
     let resume = match session {
         Some(Value::Text(text)) if !text.is_empty() => Some(text.as_str()),
         Some(value) if value.truthy() => {
@@ -213,7 +213,7 @@ fn ask(model: &str, prompt: &str, session: &Option<Value>, effort: Option<&str>,
     for word in &words {
         arguments.push(word);
     }
-    let done = match run::run(&program, &arguments, Some(room), Some(prompt.as_bytes())) {
+    let done = match run::run(&program, &arguments, Some(desk), Some(prompt.as_bytes())) {
         Ok(done) => done,
         Err(why) => return Err(Fault(format!("FileNotFoundError: {}: {}", program, why))),
     };
@@ -303,14 +303,14 @@ fn rounds(given: &pyjson::args::Given) -> Result<(), Fault> {
         None => join(&root, "bazel-bin/twin/twin"),
     };
     make_folder(&out, true)?;
-    let room = join(&out, "room");
-    make_folder(&room, false)?;
-    let room = match std::fs::canonicalize(&room) {
+    let desk = join(&out, "desk");
+    make_folder(&desk, false)?;
+    let desk = match std::fs::canonicalize(&desk) {
         Ok(real) => match real.to_str() {
             Some(real) => String::from(real),
-            None => return Err(Fault(String::from("OSError: the room's name is not UTF-8"))),
+            None => return Err(Fault(String::from("OSError: the desk's name is not UTF-8"))),
         },
-        Err(why) => return Err(Fault(format!("OSError: {}: {}", room, why))),
+        Err(why) => return Err(Fault(format!("OSError: {}: {}", desk, why))),
     };
     let mut prompt = the_brief(&root)?;
     write_text(&join(&out, "prompt.md"), &prompt)?;
@@ -327,7 +327,7 @@ fn rounds(given: &pyjson::args::Given) -> Result<(), Fault> {
     while k <= rounds {
         let place = join(&out, &format!("round-{}", k));
         make_folder(&place, false)?;
-        let answer = ask(model, &prompt, &session, effort, &room)?;
+        let answer = ask(model, &prompt, &session, effort, &desk)?;
         write_text(&join(&place, "answer.json"), &pyjson::dumps_indent(&answer, 1))?;
         session = session_of(&answer)?;
         let hand_in = hand_in_of(&answer)?;

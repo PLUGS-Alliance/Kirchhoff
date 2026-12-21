@@ -43,7 +43,7 @@
    "held": false,
    "weight": 0.35,
    "adds": 1.0208,
-   "room": "loads",
+   "station": "loads",
    "note": ""
   },
   {
@@ -58,13 +58,13 @@
    "held": true,
    "weight": 0.2,
    "adds": 0.8027,
-   "room": "noise",
+   "station": "noise",
    "note": "noise, net:L: noise over the limit for homes, at 1602 kHz: 37.7 of 0 dB"
   },
   {
    "id": "M4",
    "key": "heat",
-   "name": "Room under the hottest part's limit",
+   "name": "Headroom under the hottest part's limit",
    "unit": "%",
    "value": 1.0,
    "reference": 1.77,
@@ -73,7 +73,7 @@
    "held": false,
    "weight": 0.15,
    "adds": 0.9179,
-   "room": "heat",
+   "station": "heat",
    "note": ""
   },
   {
@@ -88,7 +88,7 @@
    "held": false,
    "weight": 0.15,
    "adds": 1.0408,
-   "room": "catalogue",
+   "station": "catalogue",
    "note": ""
   },
   {
@@ -103,13 +103,13 @@
    "held": false,
    "weight": 0.15,
    "adds": 1.0331,
-   "room": "catalogue",
+   "station": "catalogue",
    "note": ""
   }
  ],
  "gates": [
   {
-   "room": "stage",
+   "station": "stage",
    "verdict": "pass",
    "says": "at the peak it fills for 54% and empties for 40% of a period",
    "broken": [],
@@ -140,7 +140,7 @@
    ]
   },
   {
-   "room": "ratings",
+   "station": "ratings",
    "verdict": "pass",
    "says": "steady currents and voltages beside the sheets",
    "broken": [],
@@ -182,7 +182,7 @@
    ]
   },
   {
-   "room": "loads",
+   "station": "loads",
    "verdict": "pass",
    "says": "250.23 W sent and 20.8 W lost at full load; 93.06% on the weighted mean",
    "broken": [],
@@ -224,7 +224,7 @@
    ]
   },
   {
-   "room": "surge",
+   "station": "surge",
    "verdict": "fail",
    "says": "the hardest hit is Q5, voltage in a surge of 6 kV: 925 of 600 V",
    "broken": [
@@ -322,7 +322,7 @@
    ]
   },
   {
-   "room": "closing",
+   "station": "closing",
    "verdict": "not run",
    "says": "the design has no relay in both lines, so there is nothing to run",
    "broken": [],
@@ -330,7 +330,7 @@
    "nearest": []
   },
   {
-   "room": "weld",
+   "station": "weld",
    "verdict": "not run",
    "says": "the design has no relay in both lines, so there is nothing to run",
    "broken": [],
@@ -338,7 +338,7 @@
    "nearest": []
   },
   {
-   "room": "sensing",
+   "station": "sensing",
    "verdict": "not run",
    "says": "the design has no relay in both lines, so there is nothing to run",
    "broken": [],
@@ -346,7 +346,7 @@
    "nearest": []
   },
   {
-   "room": "unplugged",
+   "station": "unplugged",
    "verdict": "fail",
    "says": "the blades have 41 V or less from 0.1 s on",
    "broken": [
@@ -367,7 +367,7 @@
    "nearest": []
   },
   {
-   "room": "noise",
+   "station": "noise",
    "verdict": "fail",
    "says": "38 dB over the limit for homes at its worst",
    "broken": [
@@ -398,7 +398,7 @@
    "nearest": []
   },
   {
-   "room": "trip",
+   "station": "trip",
    "verdict": "pass",
    "says": "PASS: the longest of 5104 islands lived 124.3 ms, and the rule allows 160 ms.",
    "broken": [],
@@ -440,7 +440,7 @@
    ]
   },
   {
-   "room": "heat",
+   "station": "heat",
    "verdict": "fail",
    "says": "about 82 degC in the box; the nearest to its limit is D2 at 148 of 125 degC",
    "broken": [
@@ -557,7 +557,7 @@
    {
     "id": "M4",
     "name": "Hot-day output",
-    "how": "graded: the least room under a part's greatest temperature at 50 degC and full load, estimated",
+    "how": "graded: the least headroom under a part's greatest temperature at 50 degC and full load, estimated",
     "key": "heat",
     "value": 0.01,
     "weight": 0.15,
@@ -586,7 +586,7 @@
    {
     "id": "M7",
     "name": "Margin on the hard limits",
-    "how": "graded: the least room under any hard limit, as a share of it",
+    "how": "graded: the least headroom under any hard limit, as a share of it",
     "key": "margin",
     "value": 0.01,
     "weight": 0.2,

@@ -139,7 +139,7 @@ def judge(folder=ROOT / 'results' / 'bench'):
             else:
                 row |= {'graded': False, 'weight': 0}
             merits.append(row)
-        failed = [got['room'] for got in result.get('rooms', []) if got.get('verdict') == 'fail']
+        failed = [got['station'] for got in result.get('stations', []) if got.get('verdict') == 'fail']
         result['class_spec'] = {
             'specification': stamp['specification'],
             'gate': {'passed': bool(result.get('ranked')), 'failed': failed, 'missing_musts': result.get('missing_musts', [m['function'] for m in result.get('missing', []) if m.get('must')]),

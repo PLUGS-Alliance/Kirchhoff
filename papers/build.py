@@ -15,7 +15,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / 'materials'))
 sys.path.insert(0, str(ROOT / 'bench'))
 import spec
-from room import amount
+from check import amount
 
 INK, LINE, SOFT = '#1c2b2a', '#31504d', '#8aa19e'
 BLANK = '______________'

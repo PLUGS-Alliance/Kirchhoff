@@ -16,7 +16,7 @@ names them. `v(a, b)` and `i(coil)` read them as bench/solve.py's `Answer` does 
 error, ground is `0`). `from_raw` reads ngspice's binary raw file, and `to_raw` writes one.
 
 A deck with no answer is an `Err` with what the solver said, worded as bench/solve.py words it ("ngspice gave no
-answer: ..."), so a station's failed room says the same in both languages.
+answer: ..."), so a station's failed station says the same in both languages.
 
 ## The adapters
 

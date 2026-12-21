@@ -1,4 +1,4 @@
-//! Turns a hand-in, a list of catalogue parts and the nets that they join, into a device file that the rooms can read.
+//! Turns a hand-in, a list of catalogue parts and the nets that they join, into a device file that the stations can read.
 //!
 //! The family is data, in `bench/family.json`: one or two flyback phases that empty in each period feed a half-sine
 //! link, four switches unfold it onto the mains, and a filter follows. The control board and its program are given, and
@@ -788,7 +788,7 @@ pub fn build(data: &Data, hand_in: &Json) -> Result<Json, Refused> {
     let (board, inner, _, _) = board(&device, hand_in, data)?;
     put(&mut device, "parts", board);
 
-    // The twin's own rooms ask that each figure names a source that the file lists.
+    // The twin's own stations ask that each figure names a source that the file lists.
     if let Some(sources) = get_mut(&mut device, "sources") {
         put(sources, "hand-in", text("the hand-in that this file was built from"));
     }

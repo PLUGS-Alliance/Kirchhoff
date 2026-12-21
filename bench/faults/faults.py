@@ -1,8 +1,8 @@
-"""Faults that somebody else plants, and what the rooms say of them.
+"""Faults that somebody else plants, and what the stations say of them.
 
-    python3 bench/faults/faults.py plant MODEL [--faults 30 --sound 15]     a model that hasn't seen the rooms writes them
+    python3 bench/faults/faults.py plant MODEL [--faults 30 --sound 15]     a model that hasn't seen the stations writes them
     python3 bench/faults/faults.py review MODEL                             another model judges each one, without the answers
-    python3 bench/faults/faults.py run OUT                                  the rooms judge them
+    python3 bench/faults/faults.py run OUT                                  the stations judge them
     python3 bench/faults/faults.py tell OUT                                 misses, false alarms, score
 """
 import argparse, concurrent.futures, copy, json, pathlib, random, sys, traceback
@@ -14,7 +14,7 @@ import ask, deck, family, score, spec
 # The design with the specification's rules beside it: each planted change runs through the twin, which reads its limits
 # from the file it is given. What a model is shown, design(), names no rule.
 DEVICE = spec.composed_path(HERE.parent.parent / 'devices' / 'micro-inverter.json')
-SET = ''                # '' is the first set, '-2' the second. A set that a room was written after can't score that room
+SET = ''                # '' is the first set, '-2' the second. A set that a station was written after can't score that station
 
 
 def requirements():
@@ -105,7 +105,7 @@ def plant(said):
     device = json.loads(DEVICE.read_text())
     prompt = fill('plant.md', FAULTS=said.faults, SOUND=said.sound, REQUIREMENTS=requirements(), DESIGN=design(device))
     if said.beside:
-        # A set that repeats what a room was written after would flatter it.
+        # A set that repeats what a station was written after would flatter it.
         made = [json.dumps(change['edits']) for name in said.beside.split(',') for change in json.loads((HERE / f'planted{"" if name == "1" else "-" + name}.json').read_text())['changes']]
         prompt += '\n\nOther testers have already made the changes below. Make different ones: another part, another pin or another mechanism, not only another value.\n\n' + '\n'.join('- ' + one for one in made) + '\n'
     answer = ask.ask(said.who, prompt)
@@ -136,10 +136,10 @@ def review(said):
 
 
 def run(said):
-    """Each change by itself through every room that a device file can go through."""
+    """Each change by itself through every station that a device file can go through."""
     device, planted, out = json.loads(DEVICE.read_text()), json.loads((HERE / f'planted{SET}.json').read_text()), pathlib.Path(said.who)
     out.mkdir(parents=True, exist_ok=True)
-    score.rooms.SHARES[:] = [0.25, 1.0]     # the two ends, to save time
+    score.stations.SHARES[:] = [0.25, 1.0]     # the two ends, to save time
 
     def one(change):
         place, lines = out / change['id'], []
@@ -149,10 +149,10 @@ def run(said):
         try:
             changed = family.derive(apply(device, change['edits']))
             _, whole, found, efficiency, _ = score.judge(changed, place, pathlib.Path(said.twin), said.workers, lines.append, drawn=True)
-            stopped = [got['room'] for got in found if got['verdict'] == 'fail'] + [f'completeness: {name}' for name in whole['fails']]
+            stopped = [got['station'] for got in found if got['verdict'] == 'fail'] + [f'completeness: {name}' for name in whole['fails']]
             verdict = {'id': change['id'], 'stopped': bool(stopped), 'by': stopped, 'completeness': whole['share'], 'efficiency': efficiency, 'first': next((line.strip() for line in lines if line.startswith('    ')), '')}
         except Exception as fault:
-            # A room that can't even read the design stops it, and says so.
+            # A station that can't even read the design stops it, and says so.
             lines.append(traceback.format_exc())
             verdict = {'id': change['id'], 'stopped': True, 'by': ['cannot be read'], 'first': f'{type(fault).__name__}: {fault}'[:300]}
         (place / 'said.txt').write_text('\n'.join(lines) + '\n')

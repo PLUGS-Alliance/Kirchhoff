@@ -5,7 +5,7 @@ use crate::deck::{Deck, Run, What, RIG};
 use crate::design::{low, named, Design};
 use crate::facts::Facts;
 use crate::numpy;
-use crate::room::{json_num, Num};
+use crate::station::{json_num, Num};
 use fft::{rfft, rfftfreq, size, Complex};
 use json::Json;
 use solver::Answer;

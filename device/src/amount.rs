@@ -1,4 +1,4 @@
-//! An amount as a person writes it, "5.4 uH", and as every room counts it, in whole steps of the shared list.
+//! An amount as a person writes it, "5.4 uH", and as every station counts it, in whole steps of the shared list.
 //!
 //! The exact part of the work is in the proved `units` crate. Here the text is read. An amount that isn't a whole number
 //! of steps is refused, and so is one whose unit isn't made of what the quantity is made of.
@@ -46,7 +46,7 @@ pub fn name(quantity: Quantity) -> &'static str {
     }
 }
 
-/// The step that each room counts in.
+/// The step that each station counts in.
 pub fn step(quantity: Quantity) -> &'static str {
     match quantity {
         Quantity::Length => "nm",

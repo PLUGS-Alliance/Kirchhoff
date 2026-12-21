@@ -24,9 +24,9 @@
   "mass": 0.9512
  },
  "least_margin": "noise, net:L: noise over the limit for homes, at 198 kHz: -0.4 of 0 dB",
- "rooms": [
+ "stations": [
   {
-   "room": "stage",
+   "station": "stage",
    "verdict": "pass",
    "says": "at the peak it fills for 49% and empties for 31% of a period",
    "broken": [],
@@ -56,7 +56,7 @@
    ]
   },
   {
-   "room": "ratings",
+   "station": "ratings",
    "verdict": "pass",
    "says": "steady currents and voltages beside the sheets",
    "broken": [],
@@ -97,7 +97,7 @@
    ]
   },
   {
-   "room": "loads",
+   "station": "loads",
    "verdict": "pass",
    "says": "249.53 W sent and 21.61 W lost at full load; 92.88% on the weighted mean",
    "broken": [],
@@ -138,7 +138,7 @@
    ]
   },
   {
-   "room": "surge",
+   "station": "surge",
    "verdict": "pass",
    "says": "the hardest hit is QAH, voltage in a surge of 6 kV: 624 of 800 V",
    "broken": [],
@@ -179,7 +179,7 @@
    ]
   },
   {
-   "room": "closing",
+   "station": "closing",
    "verdict": "pass",
    "says": "14.9 A when the contacts close at the peak, 0.2 A at the zero crossing",
    "broken": [],
@@ -209,7 +209,7 @@
    ]
   },
   {
-   "room": "weld",
+   "station": "weld",
    "verdict": "pass",
    "says": "the link stays at 5 V with sound contacts and reaches 168 V or more with a welded one",
    "broken": [],
@@ -250,7 +250,7 @@
    ]
   },
   {
-   "room": "sensing",
+   "station": "sensing",
    "verdict": "pass",
    "says": "with the relays open the chip reads 100% of the mains",
    "broken": [],
@@ -270,7 +270,7 @@
    ]
   },
   {
-   "room": "unplugged",
+   "station": "unplugged",
    "verdict": "pass",
    "says": "the blades have 29 V or less from 0.1 s on",
    "broken": [],
@@ -316,14 +316,14 @@
    ]
   },
   {
-   "room": "noise",
+   "station": "noise",
    "verdict": "pass",
    "says": "0 dB under the limit for homes at its worst",
    "broken": [],
    "nearest": []
   },
   {
-   "room": "trip",
+   "station": "trip",
    "verdict": "pass",
    "says": "PASS: the longest of 5104 islands lived 89 ms, and the rule allows 160 ms.",
    "broken": [],
@@ -364,7 +364,7 @@
    ]
   },
   {
-   "room": "heat",
+   "station": "heat",
    "verdict": "pass",
    "says": "about 84 degC in the box; the nearest to its limit is RV1 at 84 of 85 degC",
    "broken": [],
@@ -803,7 +803,7 @@
    {
     "id": "M4",
     "name": "Hot-day output",
-    "how": "graded: the least room under a part's greatest temperature at 50 degC and full load, estimated",
+    "how": "graded: the least headroom under a part's greatest temperature at 50 degC and full load, estimated",
     "key": "heat",
     "value": 0.04259,
     "weight": 0.15,
@@ -832,7 +832,7 @@
    {
     "id": "M7",
     "name": "Margin on the hard limits",
-    "how": "graded: the least room under any hard limit, as a share of it",
+    "how": "graded: the least headroom under any hard limit, as a share of it",
     "key": "margin",
     "value": 0.04501,
     "weight": 0.2,

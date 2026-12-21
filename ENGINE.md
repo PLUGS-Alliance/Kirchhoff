@@ -34,7 +34,7 @@ The audit of 20 December 2026 found that no grader read the class specification.
 | Coupling | Now |
 | --- | --- |
 | 37 limits inside the design file, copied into every hand-in | moved to `requirements/limits/`; the twin reads them from the design composed with the specification (`bench/spec.py compose`) |
-| About 32 limits as constants in `bench/rooms.py`, `score.py`, `judge.py`, `complete.py` and stage 4 | read from the limits file by key |
+| About 32 limits as constants in `bench/stations.py`, `score.py`, `judge.py`, `complete.py` and stage 4 | read from the limits file by key |
 | The class specification stamped by name, its hash never checked | checked by sha256 against PLUGS's repository at the pinned commit; a mismatch is refused |
 | One utility's settings (BC Hydro) | four profiles, each from its utility's text as the class records it |
 | The family's board carved out by the reference's part names in code | the family is data, `bench/family.json`, with the board's parts listed once |

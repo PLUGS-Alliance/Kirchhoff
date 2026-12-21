@@ -92,6 +92,16 @@ pub fn table<L: Limits>(stations: &Value, world: &Value, device: &Value, limits:
     for line in facility(world, device, limits)? {
         lines.push(line);
     }
+    // How the word changed, from stations.json's `word`, as bench/stations_table.py's `word` writes it.
+    let word = got(stations, "word");
+    if word.truthy() {
+        lines.push(String::new());
+        lines.push(format!("## {}", text(at(&word, "title")?)?));
+        lines.push(String::new());
+        for line in items(at(&word, "lines")?)? {
+            lines.push(pyjson::str_of(line));
+        }
+    }
     let mut out = lines.join("\n");
     out.push('\n');
     Ok(out)

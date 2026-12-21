@@ -8,8 +8,8 @@ modules of the Bench do, and gives the same answers (below):
 |---|---|---|
 | `bench/deck.py` (`write`, `Run`, `Deck`) | `src/deck.rs`, `src/design.rs` | Writes a deck: the design's power parts with their losses, the chip's sense dividers, the relays, the varistor and the rig (mains, plug, noise network, surge generator, the short or the open part). |
 | `bench/judge.py` | `src/judge.rs` | Reads ngspice's answer: power, losses (with Steinmetz's core loss), distortion, what each part has to stand, radio noise and the limit line. |
-| `bench/rooms.py` | `src/stations.rs`, `src/room.rs` | The stations: `loads`, `surge`, `closing`, `weld`, `sensing`, `unplugged`, `noise`, and for a whole device file `small` (gates/) and `broken`. |
-| `bench/score.py` (`drained`, `heat`) | `src/stations.rs` (`stage`), `src/heat.rs` | The stage's room and the heat estimate that score.py adds for a hand-in. |
+| `bench/stations.py` | `src/stations.rs`, `src/station.rs` | The stations: `loads`, `surge`, `closing`, `weld`, `sensing`, `unplugged`, `noise`, and for a whole device file `small` (gates/) and `broken`. |
+| `bench/score.py` (`drained`, `heat`) | `src/stations.rs` (`stage`), `src/heat.rs` | The stage's check and the heat estimate that score.py adds for a hand-in. |
 | numpy, Python's `round` and `format` | `src/numpy.rs`, `src/pyfmt.rs`, //fft | What the judges need of them, in the same order of operations. |
 
 The crate reads and writes nothing. Its caller gives it the design, the facts, the limits and a solver:
@@ -21,7 +21,7 @@ The crate reads and writes nothing. Its caller gives it the design, the facts, t
   through the Specification port under the run's profile; the `stations` program through spec_pinned.
 - **Solver**: //solver's port. Decks go in by name and text; answers come back by name.
 
-`cli/` is the `stations` program, bench/rooms.py's command line:
+`cli/` is the `stations` program, bench/stations.py's command line:
 
 ```sh
 bazel build --disk_cache=$HOME/.cache/kirchhoff-disk-cache --jobs=4 //circuit_stations/cli:stations
@@ -29,7 +29,7 @@ bazel-bin/circuit_stations/cli/stations DEVICE.json OUT [--only loads,surge,...]
     [--score] [--cache DIR] [--no-solve] [--root DIR]
 ```
 
-`--score` adds the stage's room first and the heat room last, as bench/score.py does for a hand-in. `--cache` keeps
+`--score` adds the stage's check first and the heat station last, as bench/score.py does for a hand-in. `--cache` keeps
 each answer by the sha256 of its deck; `--no-solve` gives a deck that is not there no answer.
 
 ## Methods and sources
@@ -50,7 +50,7 @@ each answer by the sha256 of its deck; `--no-solve` gives a deck that is not the
 
 ## Proved
 
-`src/verdict.rt`: a room's verdict is pass exactly when every one of its findings holds
+`src/verdict.rt`: a station's verdict is pass exactly when every one of its findings holds
 (`ensures result ≡ all_hold holds`), so a station's verdict comes from its findings and from nothing else. A finding
 holds when its value keeps to its limit on the side it names, and its limit comes through the `Limits` port. The rest of
 the crate is checked (memory-safe, no overflow), not proved.
@@ -60,10 +60,10 @@ the crate is checked (memory-safe, no overflow), not proved.
 Every station gives the findings, figures and words that the Python gives, on the same ngspice answers. Checked with a
 scratch harness outside the repository: each design's decks were solved once by the Python Bench (ngspice in KiCad's
 image, 4 workers), the answers kept by each deck's sha256, and both languages judged from them. For each design,
-each room was compared as parsed JSON: the same keys in the same order, the same texts, the same kind of number (whole
+each station was compared as parsed JSON: the same keys in the same order, the same texts, the same kind of number (whole
 or not), and numbers within 1e-9 of each other, relatively.
 
-| Design | Rooms compared | Differences | Largest relative gap |
+| Design | Stations compared | Differences | Largest relative gap |
 |---|---|---|---|
 | bench/reference.json | stage, loads, surge, closing, weld, sensing, unplugged, noise, heat | 0 | 0 |
 | devices/micro-inverter.json (its rules gone to requirements/limits/) | the same, and small and broken | 0 | 0 |
@@ -71,15 +71,15 @@ or not), and numbers within 1e-9 of each other, relatively.
 
 The heat estimate's temperatures and the weighted efficiency were compared too, and are equal on every design. No deck
 missed the cache, so the Rattle decks are the Python's byte for byte. The numbers are equal to the last bit: the
-largest gap is 0, not merely under 1e-9. Through the engine, the reference's grade has the same rooms as Python's, the
-trip room included (the twin told the same device, byte for byte).
+largest gap is 0, not merely under 1e-9. Through the engine, the reference's grade has the same stations as Python's, the
+trip station included (the twin told the same device, byte for byte).
 
 **Which Python.** The Bench's Python is the one the repository's folder runs, 3.11.3. Python 3.12 made `sum()` of
 floats compensated (Neumaier); bench/score.py's heat estimate adds the parts' losses with `sum()`, so under 3.12 or later
 a temperature can move in its last bit (3e-16, relatively). The Rattle adds one after another, as 3.11 does.
 
 In the repository, `golden/` keeps the whole device file judged with a solver that answers nothing, beside what the
-Python gave it the same way: the 56 decks' names and sha256 (`decks.json`) and the 10 rooms (`rooms.json`); and
+Python gave it the same way: the 56 decks' names and sha256 (`decks.json`) and the 10 stations (`stations.json`); and
 checks that each deck names only nodes of the design's nets and parts, or of the rig.
 
 ```sh
@@ -88,8 +88,8 @@ bazel test --disk_cache=$HOME/.cache/kirchhoff-disk-cache --jobs=4 //circuit_sta
 
 ## Tactical calls
 
-- **The name.** `circuit_stations`: what it holds, with "station" for what the Python calls a room. The rooms' JSON
-  keeps the key `room`, since the score, the engine and the kept results read it.
+- **The name.** `circuit_stations`: what it holds. The Python called a station a *room* until 21 December 2026; since
+  then both languages, the JSON's key and the kept results say `station`.
 - **A Limits port of its own.** spec_core's `Specification` trait has no table, and spec/ is not to change, so the crate
   asks for `limit` and `table` only. The engine's Specification port gained `table`; its adapter reads
   `requirements/limits/CLASS.json`'s tables as bench/spec.py's `T` does.
@@ -99,14 +99,14 @@ bazel test --disk_cache=$HOME/.cache/kirchhoff-disk-cache --jobs=4 //circuit_sta
 - **Python's number kinds kept.** A limit from a JSON table that is a whole number stays whole (`Num`), so `"limit":
   4000` stays 4000 and not 4000.0.
 - **Python's faults kept.** A station's error carries the name of the exception Python would raise. A run with no answer,
-  a ValueError or an ArithmeticError fails the room with "no answer: ...", as rooms.py's `judge` catches them; any other
+  a ValueError or an ArithmeticError fails the station with "no answer: ...", as stations.py's `judge` catches them; any other
   stops the run, as in Python.
 - **Stage and heat here.** They read the same design and facts as the stations, and the heat estimate reads the loads'
-  losses, so they sit beside them. The trip room is the twin's, so it went to the engine (engine/src/stations.rs).
+  losses, so they sit beside them. The trip station is the twin's, so it went to the engine (engine/src/stations.rs).
 - **Facts moved out of the Python.** The heat estimate's figures (the box's and each kind's spread, the margin, the
   board's watts, the ceilings, the plain parts' limits) left bench/score.py for bench/circuit.json's `heat`; the second
   board's mark is bench/family.json's; the full load's key (`"1.00"`) is the last share of `stations.loads.shares`, in
-  rooms.py and score.py. The moved Python gives the same rooms, efficiency and temperatures as before (checked on all
+  stations.py and score.py. The moved Python gives the same stations, efficiency and temperatures as before (checked on all
   11 designs, from the same answers).
 - **What stays in code.** The rig's node names (`mains`, `plug_l`, `gen_a`, ...) are the deck's own, not the design's,
   and stay in deck.py and deck.rs alike; the equations' constants (Onderdonk's 1083, 234 and 33; IPC-2221's 0.048, 0.44

@@ -3,7 +3,7 @@
 //! Nobody has to trust how the limits were found. `bounded` checks them against Kirchhoff's law, for every value that
 //! each resistor can have within its tolerance.
 //!
-//! Steady heat follows the same law, with temperatures for voltages and power for current. So the heat room gives its
+//! Steady heat follows the same law, with temperatures for voltages and power for current. So the heat station gives its
 //! temperatures in millionths of a kelvin to this very check, with what each part loses as the `feed` of its net.
 
 use std::vec::Vec;

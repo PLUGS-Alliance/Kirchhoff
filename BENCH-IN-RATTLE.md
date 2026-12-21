@@ -9,7 +9,7 @@ His decision, the same evening: "Unless there is critical reason for other langu
 Kirchhoff says of itself: "The checks are in Rattle." The Bench broke that rule, and nobody decided to break it. The Bench was built in one day, 20 December, to grade the designs that models hand in. Three things pushed it into Python:
 
 1. **Rattle can't start a process.** Its guide says so under "What is missing". The Bench has to run ngspice, which runs inside KiCad's Docker image. It also has to ask a model for a design, which it does through the `claude` command. Neither can start from Rattle. The twin has the same limit, so it writes a deck, a Python script runs ngspice, and the twin judges the answer.
-2. **The twin's rooms knew only the reference.** Its circuit, chip and firmware rooms find parts by the reference's designators, such as `Q7` and `K1`. A model's design has its own names. To grade any design of the family, the Bench wrote its own decks and judges in Python. It did not teach the twin to find parts by kind and net.
+2. **The twin's stations knew only the reference.** Its circuit, chip and firmware stations find parts by the reference's designators, such as `Q7` and `K1`. A model's design has its own names. To grade any design of the family, the Bench wrote its own decks and judges in Python. It did not teach the twin to find parts by kind and net.
 3. **Speed.** A Rattle build verifies the whole crate after every edit. Python, numpy and its FFT let one day's work produce a running grader.
 
 Tonight's helpers then wrote the ten stages in Python, following the Bench's pattern.
@@ -38,7 +38,7 @@ Lines are Python lines on `whole-bench` tonight.
 | `bench/complete.py` | 142 | the gates: what a working device must have | **Rattle, proved**, beside `circuit/` | each gate is a written property of the circuit's graph |
 | `bench/small.py` | 448 | the control board's rules: pins, supplies, senses | **Rattle, proved** | the board's rules hold for any hand-in |
 | `bench/family.py` + `family.json` | 441 | builds a hand-in into a device file | **Rattle, proved** | the builder adds only the given board |
-| `bench/deck.py`, `judge.py`, `rooms.py`, `solve.py` | 1,146 | writes ngspice decks for any design, judges the answers, FFT | **the twin's circuit room**, taught to find parts by kind and net; Rattle, unproved at first | one circuit room instead of two. The verdict layer can be proved once the figures are read |
+| `bench/deck.py`, `judge.py`, `stations.py`, `solve.py` | 1,146 | writes ngspice decks for any design, judges the answers, FFT | **the twin's circuit check**, taught to find parts by kind and net; Rattle, unproved at first | one circuit check instead of two. The verdict layer can be proved once the figures are read |
 | `bench/classspec.py`, `scorecard.py` | 351 | scores against the class's rows, writes the scorecard | the scoring part: **Rattle, proved**. The writing stays as glue | the class score is a formula of the rows |
 | stages 1 to 10 (`stages/s*.py`, `common.py`, `place.py`, `bench_device.py`) | 4,286 | each stage's world, its pool and its judge | **Rattle**: the judges and the stamp first, then the world generators, with a random-number generator written in Rattle. Each pool file is hashed and stamped | a stage's verdict follows from the pool. Whether the world is right remains a matter of sources and marks |
 | `bench/grade.py`, `bench/mcp.py` | 236 | one call that grades, over MCP | **tools on Kirchhoff's MCP server** (`server/`, already Rattle), which starts ngspice through the `run` crate | one engine |
@@ -78,7 +78,7 @@ What stays in another language, and why:
 | 1 | A `spec` crate: the pin, the limits file and profiles, read by the twin instead of `rules` in the device file | 1 session |
 | 2 | The score and the gates (`score` formula, `complete`, `small`), proved | 1 to 2 sessions |
 | 3 | The builder (`family`), proved | 1 to 2 sessions |
-| 4 | One circuit room for any design: the twin finds parts by kind and net, takes over `deck`, `judge` and `rooms`, and gets an FFT. This also clears the separation audit's main Rattle item | 3 to 4 sessions |
+| 4 | One circuit check for any design: the twin finds parts by kind and net, takes over `deck`, `judge` and `stations`, and gets an FFT. This also clears the separation audit's main Rattle item | 3 to 4 sessions |
 | 5 | The stages' judges and the stamp in Rattle; the world generators write hashed pools | 4 to 6 sessions |
 | 6 | `grade` and the MCP tools on `server/`, starting ngspice through the `run` crate | 1 to 2 sessions |
 
@@ -97,7 +97,7 @@ Each port is merged into `whole-bench` only once it gives the Python's results o
 | `grade.py`, `mcp.py`, the stamp | `engine/` | merged (b69f12d) | grade.json and score.json on the device and the reference; one MCP session | a sealed stamp names every field and every file read, with its hash |
 | `runs/log.py`, `review/check.py`, `keep.py`, `ask.py` | `runlog/`, `loopcheck/`, `keep/`, `ask/`, with `pyjson/` and `clock/` | merged (4f71cee) | 61, 8, 23 and 26 cases; `ask` with a stand-in for `claude` | the log's chain; review's first gate |
 | stages 1 to 5 | `lifecycle/`, `lifecycle/judge/`, beside `place/` | merged (17be0c0); rechecked at seed 13, 36 of 36 files | byte for byte, every file of all ten stages, stamps included, at seeds 7 and 11 (77 files a seed) | the verdict of stages 3 and 4 is the reference's expected misses and false alarms each under 1/2, and reads nothing else; the detection score is never under 0; a plan's chance of a clean pass is in [0, 1] |
-| `deck.py`, `judge.py`, `rooms.py`, `solve.py` | `circuit_stations/`, `fft/`, `solver/` | merged (cc79416) | every finding on the reference, the device and nine hand-ins, judged from the same ngspice answers; rechecked on two | the FFT's indices stay in bounds; a station passes exactly when all its findings hold |
+| `deck.py`, `judge.py`, `stations.py`, `solve.py` | `circuit_stations/`, `fft/`, `solver/` | merged (cc79416) | every finding on the reference, the device and nine hand-ins, judged from the same ngspice answers; rechecked on two | the FFT's indices stay in bounds; a station passes exactly when all its findings hold |
 | `classspec.py`, `scorecard.py`, `stations_table.py` | `classspec/` | merged (9725c49) | every kept design and the profiles' kept results, byte for byte with the stamp swapped | a held ratio lies in its bounds for any binary64; over the reals, a failed gate gives 0, a design best on every figure scores 1, the index never falls as a figure improves |
 
 What a port found in the Python is in `review/findings.json`, with a fate for each: a hand-in could replace a board part (`J1_B`), three wiring rules the brief never stated, a stage 3 verdict that rests on one draw.

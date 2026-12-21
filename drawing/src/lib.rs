@@ -1,4 +1,4 @@
-//! One board as it is drawn: the edits that an agent or a room of the twin can make, and what the proved crates say of
+//! One board as it is drawn: the edits that an agent or a station of the twin can make, and what the proved crates say of
 //! the result. The server and the twin both draw through `api`, so a board gets the same checks whoever draws it.
 
 pub mod api;

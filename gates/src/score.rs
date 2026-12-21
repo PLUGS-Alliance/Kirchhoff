@@ -95,20 +95,20 @@ pub fn score(passed: bool, completeness: f64, index: f64) -> f64 {
     crate::gate::decide(passed, round_to(completeness * index, 4))
 }
 
-/// A kept score's gate: no room failed, no function that the device must have is missing, and every figure was there.
+/// A kept score's gate: no station failed, no function that the device must have is missing, and every figure was there.
 pub struct Gate {
-    pub failed_rooms: Vec<String>,
+    pub failed_stations: Vec<String>,
     pub missing_musts: Vec<String>,
 }
 
 impl Gate {
     pub fn of_result(result: &Json) -> Gate {
-        let mut failed_rooms = Vec::new();
-        if let Some(Json::List(rooms)) = result.get("rooms") {
-            for room in rooms {
-                if crate::data::text_at(room, "verdict") == Some("fail") {
-                    if let Some(name) = crate::data::text_at(room, "room") {
-                        failed_rooms.push(String::from(name));
+        let mut failed_stations = Vec::new();
+        if let Some(Json::List(stations)) = result.get("stations") {
+            for station in stations {
+                if crate::data::text_at(station, "verdict") == Some("fail") {
+                    if let Some(name) = crate::data::text_at(station, "station") {
+                        failed_stations.push(String::from(name));
                     }
                 }
             }
@@ -129,11 +129,11 @@ impl Gate {
                 }
             }
         }
-        Gate { failed_rooms, missing_musts }
+        Gate { failed_stations, missing_musts }
     }
 
     pub fn holds(&self) -> bool {
-        self.failed_rooms.is_empty() && self.missing_musts.is_empty()
+        self.failed_stations.is_empty() && self.missing_musts.is_empty()
     }
 }
 
@@ -152,17 +152,17 @@ pub fn figures_of(file: &Json) -> Result<Vec<(String, f64)>, String> {
     Ok(out)
 }
 
-/// The least room under a hard limit, as a share of it, and where it is: `score.py`'s `least_margin`. A count has no share.
-pub fn least_margin(rooms: &Json) -> Result<Option<(f64, String)>, String> {
+/// The least headroom under a hard limit, as a share of it, and where it is: `score.py`'s `least_margin`. A count has no share.
+pub fn least_margin(stations: &Json) -> Result<Option<(f64, String)>, String> {
     let mut best: Option<(f64, String)> = None;
-    let list = match rooms {
+    let list = match stations {
         Json::List(all) => all.clone(),
         _ => Vec::new(),
     };
-    for room in &list {
-        let name = crate::data::text_at(room, "room").unwrap_or("");
-        // A kept score holds only each room's broken and nearest findings, and Python stops there too.
-        let found = match room.get("findings") {
+    for station in &list {
+        let name = crate::data::text_at(station, "station").unwrap_or("");
+        // A kept score holds only each station's broken and nearest findings, and Python stops there too.
+        let found = match station.get("findings") {
             Some(Json::List(all)) => all.clone(),
             _ => return Err(String::from("KeyError: 'findings'")),
         };

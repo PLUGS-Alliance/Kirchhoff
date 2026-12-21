@@ -1,7 +1,7 @@
-"""Does this folder's netlist agree with the circuit room's? Both get the same orders, those of the control code in the
-trip room, and the two sets of figures are laid side by side.
+"""Does this folder's netlist agree with the circuit check's? Both get the same orders, those of the control code in the
+trip station, and the two sets of figures are laid side by side.
 
-    python3 bench/compare.py DEVICE.json FOLDER-OF-THE-CIRCUIT-ROOM OUT
+    python3 bench/compare.py DEVICE.json FOLDER-OF-THE-CIRCUIT-STATION OUT
 """
 import json, pathlib, re, sys
 from deck import Circuit, Run, write
@@ -15,15 +15,15 @@ def blocks(text):
 
 
 def main():
-    device, room, out = (pathlib.Path(a) for a in sys.argv[1:4])
+    device, station, out = (pathlib.Path(a) for a in sys.argv[1:4])
     circuit = Circuit(json.loads(device.read_text()))
-    theirs = blocks((room / 'steady.cir').read_text())
+    theirs = blocks((station / 'steady.cir').read_text())
     gates = {re.match(r'V(\w+)g ', b)[1]: b for b in theirs if re.match(r'VQ\w+g ', b)}
     mains = next(b for b in theirs if b.startswith('Bmains'))
     angle = float(re.search(r'sin\([\d.e-]+\*time\+([\d.e-]+)\)', mains)[1]) / 6.283185307179586
     stop, record = 0.025, 0.00833333333
     run = Run(angle=angle, stop=stop)
-    deck = write(circuit, run, 'the circuit room\'s orders')
+    deck = write(circuit, run, 'the circuit check\'s orders')
     kept = []
     for line in deck.lines:
         if re.match(r'V(q\w+)g |Vway', line):
@@ -36,7 +36,7 @@ def main():
     if isinstance(answer, str):
         raise SystemExit(answer)
     mine = steady(circuit, deck, answer, run)
-    had = json.loads((room / 'losses.json').read_text())
+    had = json.loads((station / 'losses.json').read_text())
     rows = {'sent': (had['sent'], mine['sent'])}
     lost = [k for k in had if k not in ('sent', 'handed', 'share', 'distortion')]
     rows['lost, all parts together'] = (sum(had[k] for k in lost), sum(mine['losses'].get(k, 0) for k in lost))
@@ -45,7 +45,7 @@ def main():
     seen = {f'{r[0]} {r[1]}': r[2] for r in stands(circuit, deck, answer, record)}
     (out / 'compare.json').write_text(json.dumps({'figures': rows, 'stands': seen, 'seconds': getattr(answer, 'took', None)}, indent=1))
     for name, (a, b) in rows.items():
-        print(f'{name:28} circuit room {a:9.3f}   here {b:9.3f}   {100 * (b / a - 1) if a else 0:+.1f} %')
+        print(f'{name:28} circuit check {a:9.3f}   here {b:9.3f}   {100 * (b / a - 1) if a else 0:+.1f} %')
     for name in ('T1 flux', 'Q1 voltage', 'D3 voltage', 'L1 peak current'):
         print(name, round(seen.get(name, 0), 1))
 

@@ -27,7 +27,7 @@ pub const SYSTEM: &str = "You design power electronics. Answer with one JSON obj
 
 /// The fields of a score that each round's row repeats.
 pub const REPEATED: [&str; 10] =
-    ["built", "score", "ranked", "completeness", "index", "progress", "failed_rooms", "not_run", "missing_musts", "figures"];
+    ["built", "score", "ranked", "completeness", "index", "progress", "failed_stations", "not_run", "missing_musts", "figures"];
 
 fn field<'a>(value: &'a Value, name: &str) -> Result<&'a Value, Fault> {
     match value {
@@ -263,15 +263,15 @@ pub fn told_back(result: &Value) -> Result<String, Fault> {
             str_of(field(&row, "why")?)
         ));
     }
-    for room in iterate(field(result, "rooms")?)? {
+    for station in iterate(field(result, "stations")?)? {
         rows.push(format!(
             "- {}: {}. {}",
-            str_of(field(&room, "room")?),
-            str_of(field(&room, "verdict")?),
-            str_of(field(&room, "says")?)
+            str_of(field(&station, "station")?),
+            str_of(field(&station, "verdict")?),
+            str_of(field(&station, "says")?)
         ));
         let mut bad: Vec<Value> = Vec::new();
-        for finding in iterate(field(&room, "findings")?)? {
+        for finding in iterate(field(&station, "findings")?)? {
             if !field(&finding, "holds")?.truthy() {
                 bad.push(finding);
             }

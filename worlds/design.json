@@ -27,7 +27,7 @@
     "unit": "%",
     "how": "abs",
     "mark": "E",
-    "source": "E: the circuit station allows 5 % between a part's law and ngspice on the 20 W of loss, about 0.4 points, and the losses that no deck models add more"
+    "source": "E: the circuit check allows 5 % between a part's law and ngspice on the 20 W of loss, about 0.4 points, and the losses that no deck models add more"
    },
    "mark": "E"
   },
@@ -102,7 +102,7 @@
    "mark": "E"
   },
   {
-   "what": "room under the hottest part's limit at 50 degC",
+   "what": "headroom under the hottest part's limit at 50 degC",
    "station": "heat",
    "words": null,
    "unit": "degC",
@@ -116,7 +116,7 @@
    "mark": "E"
   }
  ],
- "predict_about": "Each prediction: the station whose figure it is, the words its finding starts with (null for heat: the part with the least room), and one standard deviation for the model's form, as a share of the figure (rel) or in its unit (abs). The prediction itself is marked E; the spread's own mark is in its source.",
+ "predict_about": "Each prediction: the station whose figure it is, the words its finding starts with (null for heat: the part with the least headroom), and one standard deviation for the model's form, as a share of the figure (rel) or in its unit (abs). The prediction itself is marked E; the spread's own mark is in its source.",
  "false_trips": {
   "what": "healthy mains that cut it off",
   "station": "trip",

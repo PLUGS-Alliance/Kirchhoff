@@ -168,25 +168,25 @@
       "net": "SW1",
       "min": "-1500 mV",
       "max": "180 V",
-      "why": "the clamp holds it to the panel and 135 V. The circuit room checks this"
+      "why": "the clamp holds it to the panel and 135 V. The circuit check looks at this"
     },
     {
       "net": "SW2",
       "min": "-1500 mV",
       "max": "180 V",
-      "why": "the clamp holds it to the panel and 135 V. The circuit room checks this"
+      "why": "the clamp holds it to the panel and 135 V. The circuit check looks at this"
     },
     {
       "net": "CL1",
       "min": "0 V",
       "max": "180 V",
-      "why": "R1 and R2 hold the clamp to 135 V above the panel. The circuit room checks this"
+      "why": "R1 and R2 hold the clamp to 135 V above the panel. The circuit check looks at this"
     },
     {
       "net": "CL2",
       "min": "0 V",
       "max": "180 V",
-      "why": "R1 and R2 hold the clamp to 135 V above the panel. The circuit room checks this"
+      "why": "R1 and R2 hold the clamp to 135 V above the panel. The circuit check looks at this"
     },
     {
       "net": "BRET",
@@ -334,7 +334,7 @@
     "warm": ["8.333333 ms", "K", "design, half a cycle before the figures count"],
     "agree": ["0.5 %", "K", "design, how well the sums of ngspice have to close"],
     "law": ["5 %", "E", "design, how well each part has to keep its own law when its curve is summed again by trapeziums. The fastest ringing is the hardest to sum"],
-    "same": ["3 %", "E", "design, how near the trip room and ngspice have to be to each other"]
+    "same": ["3 %", "E", "design, how near the trip station and ngspice have to be to each other"]
   },
   "factory": {
     "ring": ["130 um", "E", "typical, what a low-cost maker asks for"],
@@ -370,7 +370,7 @@
     "above": ["2 mm", "K", "design, from the tallest part to the lid"],
     "under": ["200 um", "?", "typical, between the board and a part that stands on it"],
     "wall": ["3 mm", "K", "design"],
-    "board": ["1 mm", "K", "design, the heat room chose it over 1.6 mm: the output diodes were too warm"],
+    "board": ["1 mm", "K", "design, the heat station chose it over 1.6 mm: the output diodes were too warm"],
     "copper": ["70 um", "K", "design"],
     "plating": ["25 um", "E", "typical, the copper in a plated hole"],
     "metal": ["209 W/(m K)", "K", "a6063"],
@@ -386,8 +386,8 @@
     "pin_long": ["5 mm", "E", "typical"],
     "lid": "open",
     "air": ["50 degC", "K", "design, still air in the shade of the panel"],
-    "more": ["10 %", "K", "design, on top of what the circuit room finds"],
-    "warm": ["100 degC", "K", "design, what the resistances in the circuit room hold for"],
+    "more": ["10 %", "K", "design, on top of what the circuit check finds"],
+    "warm": ["100 degC", "K", "design, what the resistances in the circuit check hold for"],
     "slope": ["8000 ppm", "E", "typical, what a 600 V switch gains in resistance for each kelvin above that. A type with a figure of its own has it in its heat"],
     "board_most": ["130 degC", "E", "typical, the glass point of common FR-4"],
     "blocks": {

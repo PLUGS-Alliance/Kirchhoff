@@ -1,5 +1,5 @@
 //! The family's builder: a hand-in, a list of catalogue parts and the nets that they join, becomes a device file that
-//! the twin's rooms and the Bench's stations can read, or a list of refusals that each name a rule of the family.
+//! the twin's stations and the Bench's stations can read, or a list of refusals that each name a rule of the family.
 //!
 //! The core is a pure function from data to a device or refusals: `build(&given.read()?, &hand_in)`. It reads nothing
 //! from disk. The files come in through `Given`, which the command line (`main/main.rs`) fills from

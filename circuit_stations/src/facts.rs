@@ -1,7 +1,7 @@
 //! The facts that the stations read, from the files that hold them: bench/circuit.json (the mains, the rig, the
 //! solver's settings, the figures that a part's sheet may lack, what each station runs), the nets' roles in
 //! bench/family.json, which pins carry the main current in bench/kinds.json, and the tie in bench/board.json. The
-//! Python Bench (bench/deck.py, judge.py, rooms.py) reads the same files. The caller reads them; this keeps them.
+//! Python Bench (bench/deck.py, judge.py, stations.py) reads the same files. The caller reads them; this keeps them.
 
 use gates::amount::si;
 use gates::circuit::Kinds;

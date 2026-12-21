@@ -1,7 +1,7 @@
 //! Rules 17 to 21 of the control board, as `bench/small.py`'s `trace` judges them: each order of the program, followed from the
 //! chip to the switch that it moves, and each reading back to what it measures.
 //!
-//! The trip room runs the program against a model of the power stage that takes for granted that the two are joined as they
+//! The trip station runs the program against a model of the power stage that takes for granted that the two are joined as they
 //! should be. This is where that is checked.
 
 use crate::amount::{round_to, si};

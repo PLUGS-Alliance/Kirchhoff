@@ -1,11 +1,11 @@
 //! The stations' adapters: how each kind of station named in `engine/engine.json` is run, behind the ports.
 //!
 //! - `twin`: the twin's program, started on the composed device file; its findings file is the station's result.
-//! - `python`: `bench/score.py --judge`, started once on the composed device file, for the rooms that are not in Rattle
-//!   yet. Its rooms are handed out by name.
+//! - `python`: `bench/score.py --judge`, started once on the composed device file, for the stations that are not in Rattle
+//!   yet. Its stations are handed out by name.
 //! - `gates`: the Rattle crate gates/, in this process: the completeness and the ratings.
 //!
-//! Each gives a room as the Python Bench writes it, so the core collects them alike.
+//! Each gives a station as the Python Bench writes it, so the core collects them alike.
 
 use crate::config::{need_text, number, Config};
 use crate::ports::{refused, Clock, Programs, Refused, Specification, Store};
@@ -57,7 +57,7 @@ pub fn twin<W: Store + Programs + Clock>(
     Ok(Json::Object(got))
 }
 
-/// What `bench/score.py --judge` gives for a composed device file: its completeness, its rooms in order, the
+/// What `bench/score.py --judge` gives for a composed device file: its completeness, its stations in order, the
 /// weighted efficiency and each part's estimated temperature. It is started once a grade.
 pub fn python<W: Store + Programs>(
     world: &mut W,
@@ -216,9 +216,9 @@ fn rewrite_weights(rows: &mut Json, as_written: &[(f64, Json)]) -> Result<(), Re
     Ok(())
 }
 
-/// The ratings room, as `bench/score.py`'s `judge` writes it: each steady current and voltage beside its sheet's
+/// The ratings check, as `bench/score.py`'s `judge` writes it: each steady current and voltage beside its sheet's
 /// most, the most rounded to the digits that engine.json gives.
-pub fn ratings_room(config: &Config, found: &Gates, says: &str) -> Result<Json, Refused> {
+pub fn ratings_station(config: &Config, found: &Gates, says: &str) -> Result<Json, Refused> {
     let digits = match config.adapter("gates")?.get("ratings_round").and_then(number) {
         Some(x) if x >= 0.0 && x <= 15.0 => x as u32,
         _ => return refused(format!("{}: adapters.gates.ratings_round is not a number of digits", crate::config::FILE)),
@@ -226,10 +226,10 @@ pub fn ratings_room(config: &Config, found: &Gates, says: &str) -> Result<Json, 
     let mut findings = Vec::new();
     for r in &found.ratings {
         let on = vec![format!("part:{}", r.part)];
-        findings.push(gates::rooms::finding(on, r.what.clone(), r.seen, pyjson::round(r.most, digits), r.unit.as_str(), true));
+        findings.push(gates::stations::finding(on, r.what.clone(), r.seen, pyjson::round(r.most, digits), r.unit.as_str(), true));
     }
-    let room = gates::rooms::Room { name: String::from("ratings"), says: String::from(says), findings };
-    Ok(room.to_json())
+    let station = gates::stations::Station { name: String::from("ratings"), says: String::from(says), findings };
+    Ok(station.to_json())
 }
 
 impl<'a, P: Specification> circuit_stations::Limits for AtProfile<'a, P> {
@@ -248,15 +248,15 @@ impl<'a, P: Specification> circuit_stations::Limits for AtProfile<'a, P> {
     }
 }
 
-/// What the circuit stations give a hand-in: the rooms by name, the weighted efficiency from the loads, and each
+/// What the circuit stations give a hand-in: the stations by name, the weighted efficiency from the loads, and each
 /// part's estimated temperature from the heat estimate.
 pub struct Circuit {
-    pub rooms: Vec<Json>,
+    pub stations: Vec<Json>,
     pub efficiency: Option<f64>,
     pub temperatures: Vec<Json>,
 }
 
-/// The circuit stations of circuit_stations/, in this process, on the composed device: the stage, the ngspice rooms
+/// The circuit stations of circuit_stations/, in this process, on the composed device: the stage, the ngspice stations
 /// that `ids` names (each deck solved through the Solver port) and the heat estimate, as bench/score.py's `judge` ran
 /// them. Their facts are the files that `adapters.circuit` names, read through the Store so the stamp names them.
 pub fn circuit<S: Store, P: Specification, V: solver::Solver>(
@@ -279,9 +279,9 @@ pub fn circuit<S: Store, P: Specification, V: solver::Solver>(
     .map_err(Refused)?;
     let limits = AtProfile { spec, profile: String::from(profile) };
     let named = |id: &str| ids.iter().any(|one| one.as_str() == id);
-    let mut rooms = Vec::new();
+    let mut stations = Vec::new();
     if named("stage") {
-        rooms.push(circuit_stations::stage(device, &facts, &limits).map_err(Refused)?);
+        stations.push(circuit_stations::stage(device, &facts, &limits).map_err(Refused)?);
     }
     let mut only = Vec::new();
     for id in ids {
@@ -290,25 +290,25 @@ pub fn circuit<S: Store, P: Specification, V: solver::Solver>(
         }
     }
     let judged = circuit_stations::judge(device, &facts, &limits, solver, &only, workers as usize).map_err(Refused)?;
-    if let Some(Json::List(found)) = judged.get("rooms") {
-        rooms.extend(found.iter().cloned());
+    if let Some(Json::List(found)) = judged.get("stations") {
+        stations.extend(found.iter().cloned());
     }
     let mut efficiency = None;
-    for room in &rooms {
-        if matches!(room.get("room"), Some(Json::Text(name)) if name.as_str() == "loads") {
-            efficiency = room.get("figures").and_then(|f| f.get("weighted_efficiency")).and_then(number);
+    for station in &stations {
+        if matches!(station.get("station"), Some(Json::Text(name)) if name.as_str() == "loads") {
+            efficiency = station.get("figures").and_then(|f| f.get("weighted_efficiency")).and_then(number);
         }
     }
     let mut temperatures = Vec::new();
     if named("heat") {
-        if let Some((heat, rows)) = circuit_stations::heat(device, &facts, &limits, &rooms).map_err(Refused)? {
-            rooms.push(heat);
+        if let Some((heat, rows)) = circuit_stations::heat(device, &facts, &limits, &stations).map_err(Refused)? {
+            stations.push(heat);
             if let Json::List(rows) = rows {
                 temperatures = rows;
             }
         }
     }
-    Ok(Circuit { rooms, efficiency, temperatures })
+    Ok(Circuit { stations, efficiency, temperatures })
 }
 
 /// One part of a pattern of the twin's words: text as it is, or a number. `{n}` is a whole number, `{N}` one that is
@@ -561,10 +561,10 @@ pub fn told_to_the_twin(device: &Json, block: &Json, kinds: &gates::circuit::Kin
     Ok(device)
 }
 
-/// The trip room's quick run for a hand-in, as bench/score.py's `trip` ran it: islands, bad mains and healthy mains,
+/// The trip station's quick run for a hand-in, as bench/score.py's `trip` ran it: islands, bad mains and healthy mains,
 /// with the program compiled and the parts' tolerances, on the device as `told_to_the_twin` writes it.
 pub fn trip<W: Store + Programs, P: Specification>(world: &mut W, config: &Config, spec: &P, profile: &str, twin: &str, device: &Json, out: &str) -> Result<Json, Refused> {
-    use circuit_stations::room::{finding, on, Num};
+    use circuit_stations::station::{finding, on, Num};
     let block = config.adapter("trip")?;
     let kinds_path = need_text(config.adapter("gates")?, &["kinds"])?;
     let kinds = gates::circuit::Kinds::from_json(&parse_input(world, &kinds_path)?).map_err(Refused)?;
@@ -622,9 +622,9 @@ pub fn trip<W: Store + Programs, P: Specification>(world: &mut W, config: &Confi
     if found.is_empty() {
         found.push(finding(&on("device"), "runs that ended", 0.0, Num::Int(1), "run", false));
     }
-    let mut room = circuit_stations::room::room("trip", says, found, Vec::new());
-    room.given = Some(String::from(if ok { "pass" } else { "fail" }));
-    let mut written = room.json();
+    let mut judged = circuit_stations::station::station("trip", says, found, Vec::new());
+    judged.given = Some(String::from(if ok { "pass" } else { "fail" }));
+    let mut written = judged.json();
     let small = pyjson::dumps(&figures, None, false, true).chars().count() < under;
     set_field(&mut written, "figures", if small { figures } else { Json::Object(Vec::new()) });
     Ok(written)

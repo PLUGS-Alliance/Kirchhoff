@@ -35,7 +35,7 @@
    "how": "It declares 300 W and waits 300 s; 3 last.",
    "checks": [
     {
-     "room": "sun",
+     "station": "sun",
      "what": "greatest rise of the power in one minute",
      "value": 31.5,
      "limit": 30,
@@ -55,7 +55,7 @@
    "how": "Hottest: 101 degC. 0123456789ab\u2026, 2048 bytes.",
    "checks": [
     {
-     "room": "heat",
+     "station": "heat",
      "verdict": "fail"
     }
    ],

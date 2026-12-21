@@ -39,7 +39,7 @@ Rattle checks its types and borrows, but no theorem covers it:
   library's, called through Rattle's C interface. The interface takes a foreign function's contract as an axiom, and
   these have none.
 - The structs that stand for glibc's `posix_spawn_file_actions_t` (80 bytes), `posix_spawnattr_t` (336) and
-  `sigset_t` (128) are byte arrays with room to spare. Nothing checks those sizes against the headers.
+  `sigset_t` (128) are byte arrays with margin to spare. Nothing checks those sizes against the headers.
 - `pipe2`, `read`, `write`, `poll` and `close` are Rattle's own system calls, with contracts, but this crate is in
   the Rust dialect and proves none of their `requires`.
 

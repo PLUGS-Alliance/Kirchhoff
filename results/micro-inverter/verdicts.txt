@@ -96,31 +96,31 @@ PASS: the current has 3.71 % of distortion and 0.6 mA of direct current at most,
   holds current into the house, against the declared one: 2.33 A (at most 3) on net:LF
   holds current into the house from a program that has forgotten its limits, against the declared one: 2.83 A (at most 3) on net:LF
 == circuit
-parts  holds the rooms' figures are the parts' figures: 13 of them agree
+parts  holds the stations' figures are the parts' figures: 13 of them agree
   steady holds Kirchhoff's current law: the currents at 79 nodes close within 0.087 % at 4840818 moments, worst at 0, and 12 more within a picosecond of the one before were not judged
   steady holds each part's own law: 122 branches keep theirs within 2.327 %, worst C10 between c10_c and pv
-  steady holds the voltages that the schematic room took as given: 32 of them hold
+  steady holds the voltages that the schematic check took as given: 32 of them hold
   steady holds what the parts stand: 31 limits hold, the nearest is T1 at 332.2 of 390 mT
-  steady holds the stage's share, as the trip room took it: 94 % by ngspice, and 93 % in the device file
+  steady holds the stage's share, as the trip station took it: 94 % by ngspice, and 93 % in the device file
   steady holds the power sent: 240.6 W into the mains at 250 W rated, and 19.8 W lost in the parts
   steady holds the current's distortion: 4.6 % by ngspice over one cycle, and the rule allows 5 %
   clamp  holds Kirchhoff's current law: the currents at 79 nodes close within 0.028 % at 2843573 moments, worst at 0, and 7 more within a picosecond of the one before were not judged
   clamp  holds each part's own law: 122 branches keep theirs within 0.757 %, worst T2 between t2_1 and t2_2
-  clamp  holds the voltages that the schematic room took as given: 32 of them hold
+  clamp  holds the voltages that the schematic check took as given: 32 of them hold
   clamp  holds what the parts stand: 31 limits hold, the nearest is Q2 at 166.3 of 200 V
   hard   holds Kirchhoff's current law: the currents at 79 nodes close within 0.012 % at 574925 moments, worst at 0
   hard   holds each part's own law: 122 branches keep theirs within 2.148 %, worst C10 between c10_c and pv
-  hard   holds the voltages that the schematic room took as given: 32 of them hold
+  hard   holds the voltages that the schematic check took as given: 32 of them hold
   hard   holds what the parts stand: 27 limits hold, the nearest is T1 at 323.8 of 390 mT
   quick  holds Kirchhoff's current law: the currents at 79 nodes close within 0.009 % at 372467 moments, worst at 0
   quick  holds each part's own law: 122 branches keep theirs within 0.511 %, worst T1 between t1_1 and t1_2
-  quick  holds the voltages that the schematic room took as given: 32 of them hold
+  quick  holds the voltages that the schematic check took as given: 32 of them hold
   quick  holds what the parts stand: 27 limits hold, the nearest is Q1 at 148.1 of 200 V
   island holds Kirchhoff's current law: the currents at 40 nodes close within 0.011 % at 153397 moments, worst at hret, and 3 more within a picosecond of the one before were not judged
   island holds each part's own law: 58 branches keep theirs within 0.305 %, worst L4 between l4_l and lf
-  island holds the voltages that the schematic room took as given: 23 of them hold
+  island holds the voltages that the schematic check took as given: 23 of them hold
   island holds the longest island by ngspice: power goes out for 44.9 ms after the switch opens, and the rule allows 160 ms
-  island holds the trip room's own rig against ngspice: 44.8 ms by the rig and 44.9 ms by ngspice, and the voltage is 0.11 % apart
+  island holds the trip station's own rig against ngspice: 44.8 ms by the rig and 44.9 ms by ngspice, and the voltage is 0.11 % apart
 circuit: PASS
 == board
 nets whose current sets their width, in mm: PV 2.40 PGND 2.40 SW1 2.40 SW2 2.40 CL1 0.15 CL2 0.15 L 1.30 LG 1.30 LF 1.30 LC 1.30 N 1.30 NF 1.30 LE 1.30 NE 1.30 NC 1.30 HRET 1.30 LINK 1.30 AC1 1.30 AC2 1.30 SA1 1.30 SA2 1.30 BRET 1.30

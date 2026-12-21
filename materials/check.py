@@ -1,9 +1,9 @@
-"""The materials room: what the device is made of, in grams, from its device file and its routed board.
+"""The materials check: what the device is made of, in grams, from its device file and its routed board.
 
-    python3 materials/room.py DEVICE.json RESULTS_DIR [--out materials.json] [--count N]
+    python3 materials/check.py DEVICE.json RESULTS_DIR [--out materials.json] [--count N]
 
 The copper comes from the board itself: each side is drawn on a grid of 0.1 mm, so that copper which lies on copper counts
-once. The box and what fills it come from the same figures that the heat room uses. Each part's materials are in
+once. The box and what fills it come from the same figures that the heat station uses. Each part's materials are in
 `parts.json`, and the minerals' lists, prices and recovery rates in `market.json`.
 
 Each figure is K (read in a maker's document), E (worked out from one) or ? (a guess). Their errors add up as if they were
@@ -93,7 +93,7 @@ def draw(device, board):
                 line(side, args['x'], args['y'], args['x'], args['y'], args['size'])
             holes.append((args['x'], args['y'], args['drill'], False))
         else:
-            raise ValueError(f'the board has a {kind}, and this room cannot weigh one')
+            raise ValueError(f'the board has a {kind}, and this station cannot weigh one')
     pads = 0
     for ref, part in board['parts'].items():
         if ref not in board['places']:
@@ -155,7 +155,7 @@ def weigh(device, board):
         for stuff, (mg, mark, source) in entry['materials'].items():
             pile.add(place, ref, stuff, mg / 1000, mark, source)
 
-    # The box, from the figures of the heat room: a floor, a lid and four walls.
+    # The box, from the figures of the heat station: a floor, a lid and four walls.
     side, wall = amount(box['side']), amount(box['wall'])
     inside = (board['w'] + 2 * side, board['h'] + 2 * side, amount(box['below']) + base + tall + amount(box['above']))
     shell = np.prod([d + 2 * wall for d in inside]) - np.prod(inside)
@@ -177,17 +177,17 @@ def weigh(device, board):
         lids += own * (drop + gap)
         pile.add('box', f'a block from the lid to {ref}', 'aluminium', g(own * max(drop, 0), 'aluminium 6063'), 'E', 'the lid\'s height over the part')
         pile.add('pads', f'a pad on {ref}', 'silicone pad', g(own * gap, 'pad'), '?', 'box.blocks.gap')
-    room = np.prod(inside) - area * base - filled - blocks * amount(box['below']) - lids
+    space = np.prod(inside) - area * base - filled - blocks * amount(box['below']) - lids
     potted = float(box['potting'][0].split()[0]) > 0.1
     if potted:
-        pile.add('filling', 'silicone that fills the box', 'silicone', g(room, 'silicone'), '?', f'{room / 1000:.0f} cm3 that nothing else takes')
+        pile.add('filling', 'silicone that fills the box', 'silicone', g(space, 'silicone'), '?', f'{space / 1000:.0f} cm3 that nothing else takes')
     measured = {'copper_area_cm2': {k: round(v / 100, 1) for k, v in flat.items()}, 'board_cm2': area / 100, 'holes': len(holes), 'copper_drawn': kinds,
-                'inside_mm': [round(float(d), 1) for d in inside], 'free_cm3': round(float(room) / 1000, 1), 'potted': potted}
+                'inside_mm': [round(float(d), 1) for d in inside], 'free_cm3': round(float(space) / 1000, 1), 'potted': potted}
     return pile, measured
 
 
 def block_area(device, board, refs):
-    """What the blocks on the floor cover: round each part, and clear of every pin. The heat room makes them the same way."""
+    """What the blocks on the floor cover: round each part, and clear of every pin. The heat station makes them the same way."""
     grid, cell = np.zeros((int(board['h'] / 0.5), int(board['w'] / 0.5)), bool), 0.5
     xs, ys = (np.arange(grid.shape[1]) + 0.5) * cell, (np.arange(grid.shape[0]) + 0.5) * cell
     around, clear = amount(device['box']['blocks']['around']), amount(device['box']['blocks']['clear'])
@@ -258,7 +258,7 @@ def main():
     ask.add_argument('results', type=pathlib.Path)
     ask.add_argument('--out', type=pathlib.Path)
     ask.add_argument('--count', type=float, default=1e6, help='how many devices the sum at the end is for')
-    ask.add_argument('--before', type=pathlib.Path, help='what this room said of an earlier design, to put beside it')
+    ask.add_argument('--before', type=pathlib.Path, help='what this station said of an earlier design, to put beside it')
     said = ask.parse_args()
     device = json.loads(said.device.read_text())
     board = model.replay(model.read_lines(said.results / 'board.jsonl'))

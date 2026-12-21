@@ -1,4 +1,4 @@
-//! What `bench/keep.py` keeps of a scored design: the hand-in, the score, and each room's verdict with what broke and
+//! What `bench/keep.py` keeps of a scored design: the hand-in, the score, and each station's verdict with what broke and
 //! the three findings nearest their limits. And the table of what was kept.
 //!
 //! This is the core, and it is pure: it is given the hand-in, the score and the kept files' texts, and returns what
@@ -82,13 +82,13 @@ fn nearness(finding: &Value) -> Result<f64, Fault> {
 
 /// `keep(hand_in, score, more)`: the kept design, as a JSON object.
 pub fn keep(hand_in: &Value, score: &Value, more: Vec<(String, Value)>) -> Result<Value, Fault> {
-    let mut rooms: Vec<Value> = Vec::new();
-    let listed = match get(score, "rooms")? {
-        Some(rooms) => iterate(rooms)?,
+    let mut stations: Vec<Value> = Vec::new();
+    let listed = match get(score, "stations")? {
+        Some(stations) => iterate(stations)?,
         None => Vec::new(),
     };
-    for room in &listed {
-        let findings = iterate(field(room, "findings")?)?;
+    for station in &listed {
+        let findings = iterate(field(station, "findings")?)?;
         let mut bad: Vec<Value> = Vec::new();
         let mut near: Vec<(f64, Value)> = Vec::new();
         for finding in &findings {
@@ -112,11 +112,11 @@ pub fn keep(hand_in: &Value, score: &Value, more: Vec<(String, Value)>) -> Resul
                 nearest.push(finding);
             }
         }
-        let room_name = field(room, "room")?.clone();
-        let verdict = field(room, "verdict")?.clone();
-        let says = field(room, "says")?.clone();
-        rooms.push(pyjson::object(vec![
-            ("room", room_name),
+        let station_name = field(station, "station")?.clone();
+        let verdict = field(station, "verdict")?.clone();
+        let says = field(station, "says")?.clone();
+        stations.push(pyjson::object(vec![
+            ("station", station_name),
             ("verdict", verdict),
             ("says", says),
             ("broken", Value::List(bad)),
@@ -132,7 +132,7 @@ pub fn keep(hand_in: &Value, score: &Value, more: Vec<(String, Value)>) -> Resul
             pyjson::put(&mut kept, name, value.clone());
         }
     }
-    pyjson::put(&mut kept, "rooms", Value::List(rooms));
+    pyjson::put(&mut kept, "stations", Value::List(stations));
     pyjson::put(&mut kept, "design", hand_in.clone());
     Ok(Value::Object(kept))
 }
@@ -169,14 +169,14 @@ pub fn stem(name: &str) -> String {
 /// One row of the table, for a kept file by its name and its JSON.
 pub fn row(name: &str, kept: &Value) -> Result<String, Fault> {
     let mut bad: Vec<String> = Vec::new();
-    for room in iterate(field(kept, "rooms")?)? {
-        let verdict = field(&room, "verdict")?;
+    for station in iterate(field(kept, "stations")?)? {
+        let verdict = field(&station, "verdict")?;
         if verdict.as_text() != Some("pass") {
-            let Value::Text(room_name) = field(&room, "room")? else {
+            let Value::Text(station_name) = field(&station, "station")? else {
                 return fault("TypeError", String::from("unsupported operand type(s) for +"));
             };
             let note = if verdict.as_text() == Some("not run") { " (not run)" } else { "" };
-            bad.push(format!("{}{}", room_name, note));
+            bad.push(format!("{}{}", station_name, note));
         }
     }
     let spent = match get(kept, "usd")? {
@@ -191,4 +191,4 @@ pub fn row(name: &str, kept: &Value) -> Result<String, Fault> {
 }
 
 /// The table's head.
-pub const HEAD: &str = "| Design | Score | Complete | Index | Rooms that fail | US$ |\n|---|---|---|---|---|---|";
+pub const HEAD: &str = "| Design | Score | Complete | Index | Stations that fail | US$ |\n|---|---|---|---|---|---|";

@@ -406,7 +406,7 @@
    "sigma": 0.0,
    "mark": "E",
    "source": "results/micro-inverter/verdicts.txt, heat: the least margin of any part, with the air at 50 degC",
-   "heat": "the least room of any part in verdicts.txt, heat",
+   "heat": "the least headroom of any part in verdicts.txt, heat",
    "unit": "K"
   },
   "trip_voltage": {

@@ -1,4 +1,4 @@
-//! A finding and a room, as bench/rooms.py's `finding` and `room` give them. A room's verdict is `verdict::passes` of
+//! A finding and a station, as bench/stations.py's `finding` and `station` give them. A station's verdict is `verdict::passes` of
 //! its findings and of nothing else (src/verdict.rt, proved), and a finding's `holds` is its value against its
 //! limit, judged before the value is rounded.
 
@@ -105,20 +105,20 @@ impl Finding {
     }
 }
 
-pub struct Room {
+pub struct Station {
     pub name: String,
     pub says: String,
     pub findings: Vec<Finding>,
     pub figures: Json,
-    /// What the room's verdict is when it was not run, or the run could not finish.
+    /// What the station's verdict is when it was not run, or the run could not finish.
     pub given: Option<String>,
 }
 
-pub fn room(name: &str, says: String, findings: Vec<Finding>, figures: Vec<(String, Json)>) -> Room {
-    Room { name: String::from(name), says, findings, figures: Json::Object(figures), given: None }
+pub fn station(name: &str, says: String, findings: Vec<Finding>, figures: Vec<(String, Json)>) -> Station {
+    Station { name: String::from(name), says, findings, figures: Json::Object(figures), given: None }
 }
 
-impl Room {
+impl Station {
     pub fn verdict(&self) -> String {
         if let Some(given) = &self.given {
             return given.clone();
@@ -136,7 +136,7 @@ impl Room {
             all.push(f.json());
         }
         json::object(vec![
-            ("room", text(self.name.as_str())),
+            ("station", text(self.name.as_str())),
             ("verdict", text(self.verdict().as_str())),
             ("says", text(self.says.as_str())),
             ("findings", Json::List(all)),

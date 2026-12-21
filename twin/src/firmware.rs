@@ -1,4 +1,4 @@
-//! The firmware room: the real program for the chip, run on the chip's model, in the rig.
+//! The firmware station: the real program for the chip, run on the chip's model, in the rig.
 
 use crate::findings::{most, note};
 use crate::plan::{self, Plan};
@@ -327,8 +327,8 @@ enum Harm {
     Stray,
 }
 
-/// The room for the firmware: what a real program has to do besides the trip, which is the next room's.
-pub fn room(device: &Device, out: &str, firmware: &str) -> Result<bool, String> {
+/// The station for the firmware: what a real program has to do besides the trip, which is the next station's.
+pub fn station(device: &Device, out: &str, firmware: &str) -> Result<bool, String> {
     let plan = plan::read(device)?;
     let set = plan::settings(device, &plan)?;
     let booted = soc::load(device, &plan, firmware)?;
@@ -610,7 +610,7 @@ pub fn room(device: &Device, out: &str, firmware: &str) -> Result<bool, String> 
         faults.push(String::from("the thermistor is 10 % from the limit, on the cool side, and the inverter is off"));
     }
 
-    // Room in the memories.
+    // Station in the memories.
     let chip = &quiet.joined.chip;
     let symbols = &booted.symbols;
     let spare = device.si("chip.stack_left", Quantity::Share)?;

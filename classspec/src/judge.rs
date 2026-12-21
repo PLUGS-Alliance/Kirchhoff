@@ -107,11 +107,11 @@ pub fn judge(kept: &[(String, Value)], shares: &[Option<f64>], class: &Class, we
             rows.push(Value::Object(row));
         }
         let mut failed = Vec::new();
-        if let Some(Value::List(stations)) = result.get("rooms") {
+        if let Some(Value::List(stations)) = result.get("stations") {
             for got_one in stations {
                 if let Some(Value::Text(verdict)) = got_one.get("verdict") {
                     if verdict.as_str() == "fail" {
-                        failed.push(at(got_one, "room")?.clone());
+                        failed.push(at(got_one, "station")?.clone());
                     }
                 }
             }
