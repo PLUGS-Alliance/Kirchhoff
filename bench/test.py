@@ -158,6 +158,30 @@ ONCE = {
         r"""['"]frequency['"]:\s*\[['"]60 Hz""", r"""(math\.pi|PI) \* 60(\.0)? \* (late|si\()""", r"""1\.5e-3 / 120\b"""]),
     'the rules in stage 8\'s words': ('requirements/limits/micro-inverter.json', [
         r"""['"]wait['"]:\s*\[\s*['"]300 s""", r"""under 300 s \(H1""", r"""over 20 % \(H1\)""", r"""more than 20 % in 1 s"""]),
+    # Added on 21 December 2026 (DATA-MODEL.md, "Names of this device in the gates", the third pass). Each home's pattern
+    # is its JSON, in double quotes; the others match the Rattle code's ways of writing a name. The Python twins
+    # (bench/complete.py, bench/small.py) keep their copies, in single quotes, until they go; the twin has its own.
+    'the given nets of the power stage, in the gates': ('bench/family.json', [
+        r'"bridge_return":\s*"BRET"',
+        r'\bnet\(\s*"(PV|PGND|L|N|LINK|HRET|BRET)"\s*\)', r'has_name\(\s*"(PV|PGND|L|N|LINK|HRET|BRET)"\s*\)',
+        r'Nets::of\(&\[[^\]]*"(PV|PGND|L|N|LINK|HRET|BRET)"', r'leading_to\([^)]*"(L|N)"\s*\)', r'String::from\("net:LINK"\)']),
+    'the chip\'s ground and supply, and the drivers\' ground, in the gates': ('bench/family.json', [
+        r'"drive_ground":\s*"GNDP"', r'\bnet\(\s*"(GNDM|M33|GNDP)"\s*\)', r'Nets::of\(&\[[^\]]*"(GNDM|M33|GNDP)"']),
+    'the chip\'s pins that read the line, the neutral and the link, in the gates': ('bench/circuit.json', [
+        r'"neutral":\s*"PA4"', r'\(\s*"(line|neutral|link|panel)",\s*"PA\d+"']),
+    'the chip\'s pins that stop the drivers, reset it and start it, in the gates': ('bench/family.json', [
+        r'"stop":\s*"PA10"', r'pin(_strict)?\(\s*"(PA10|NRST|BOOT0)"\s*\)']),
+    'the nets the chip reads the current and the heat on, in the gates': ('bench/family.json', [
+        r'"current":\s*"VI"', r'has_net\(\s*"(VI|TH)"\s*\)']),
+    'the orders of the two phases, in the gates': ('bench/board.json', [
+        r'"IN1":\s*\[\s*"phase"', r'\[\s*"IN1",\s*"IN2"\s*\]']),
+    'the reference\'s relay coil and store winding, and a hand-in relay\'s drive pin, in the gates': ('bench/family.json', [
+        r'"relay_coil":\s*\[\s*"A1"', r'pin(_strict)?\(\s*"(A1|A2|AS|COIL)"\s*\)', r'==\s*"AS"\s*\{']),
+    'which pins of a kind carry its main current, in the gates': ('bench/kinds.json', [
+        r'"power_pins":\s*\{', r'pin(_strict)?\(\s*"(C1|C2|B1|B2|SW|D|S|G|L|N)"\s*\)']),
+    'the types that the gates know by name': ('bench/family.json', [
+        r'"film-x2-small":\s*"film-x2"',
+        r'type_name[^\n]{0,24}(==|!=)\s*"(chip-fuse|mains-terminal|shunt|crystal|bulk|film-x2|film-x2-small)"', r'"film-x2-small"\s*=>\s*Some']),
 }
 
 
