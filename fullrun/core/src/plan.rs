@@ -52,7 +52,10 @@ pub struct Lane {
 /// The run's last word: the headline, the first line of one station's words, and a line of another's.
 #[derive(Clone)]
 pub struct Verdict {
+    /// The headline, with `{limit}` where the limit's figure goes.
     pub headline: String,
+    /// The key of the limit that the headline names, read under the limits file's default profile.
+    pub limit: String,
     pub first_line_of: String,
     pub line_of: String,
     pub line_with: String,
@@ -275,11 +278,20 @@ pub fn read(run: &Value, stations: &Value, profiles: &[String], quick: bool) -> 
         last,
         verdict: Verdict {
             headline: text(verdict, "headline", of_verdict)?,
+            limit: text(verdict, "limit", of_verdict)?,
             first_line_of: asked(field(verdict, "first_line_of", of_verdict)?, quick, of_verdict)?,
             line_of: asked(field(verdict, "line_of", of_verdict)?, quick, of_verdict)?,
             line_with: text(verdict, "line_with", of_verdict)?,
         },
     })
+}
+
+impl Verdict {
+    /// The headline with the limit's figure in its SI unit in place of `{limit}`, as Python's `format(figure, 'g')`
+    /// writes it: 0.16 for 160 ms.
+    pub fn headline_with(&self, figure: f64) -> String {
+        self.headline.replace("{limit}", &pyjson::general(figure, 6))
+    }
 }
 
 /// Every twin step of the plan, in the plan's order: the first steps, each lane in turn, the last steps.

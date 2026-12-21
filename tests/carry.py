@@ -8,7 +8,7 @@ firmware for the chip, and ngspice solves the circuit: `spice.py` runs it in a c
 station and the circuit check, the firmware on the chip's model gives every order. The exit code is 0 only if every station
 passes. With --quick the trip station runs a tenth of its islands.
 """
-import concurrent.futures, pathlib, subprocess, sys, time
+import concurrent.futures, json, pathlib, subprocess, sys, time
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / 'bench'))
@@ -16,6 +16,8 @@ import spec
 
 # The design with the specification's rules beside it: the twin reads its limits from the file it is given.
 DESIGN = HERE.parent / 'devices' / 'micro-inverter.json'
+# The run's last word: tests/run.json's `carry.verdict`. Its headline names a limit, which the limits file gives.
+VERDICT = json.loads((HERE / 'run.json').read_text())['carry']['verdict']
 
 
 def main():
@@ -93,9 +95,11 @@ def main():
     spice(out / 'heat')
     visit('heat-answer', title='heat, by ngspice')
     failed = [title for title, code, _ in results if code]
-    trip = (out / ('trip-quick.txt' if quick else 'trip.txt')).read_text().splitlines()[0]
-    isle = next((line.strip() for line in (out / 'circuit.txt').read_text().splitlines() if 'the longest island by ngspice' in line), '')
-    print(f"\n0.16 s trip: {'FAIL in ' + ', '.join(failed) if failed else 'PASS'}\n  {trip}\n  {isle}")
+    asked = lambda step: step.get('quick', step['twin']) if quick else step['twin']
+    trip = (out / f"{asked(VERDICT['first_line_of'])}.txt").read_text().splitlines()[0]
+    isle = next((line.strip() for line in (out / f"{asked(VERDICT['line_of'])}.txt").read_text().splitlines() if VERDICT['line_with'] in line), '')
+    headline = VERDICT['headline'].replace('{limit}', format(spec.default(False).limit(VERDICT['limit']), 'g'))
+    print(f"\n{headline}: {'FAIL in ' + ', '.join(failed) if failed else 'PASS'}\n  {trip}\n  {isle}")
     return 1 if failed else 0
 
 
