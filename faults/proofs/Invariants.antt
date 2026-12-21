@@ -1,0 +1,39 @@
+-- What each loop of changed.rt keeps.
+
+from RattleGenerated.Prelude use ThisTarget
+mod invariants {𝓁} ⦃this_target : ThisTarget⦄ where
+
+from Prim.Native.Nat use ℕ, ◌<◌
+use Rattle.faults.crate.given {𝓁} as given
+from Rattle.faults.specs use Among, At, Has
+from native.List use get_elem?
+from std.List use List
+from std.Option use some
+from std.Path use ◌≡◌
+
+abbrev pub changed-among : given.changed-among-given
+changed-among = record {
+  loop-i = λ now. (j : ℕ) (y : List ℕ) → j < now.i → get_elem? now.names.now j ≡ some y → y ≡ now.x.now → ⊥;
+}
+
+abbrev pub changed-find : given.changed-find-given
+changed-find = record {
+  loop-i = λ _. Unit {0};
+}
+
+abbrev pub changed-kept : given.changed-kept-given
+changed-kept = record {
+  loop-i = λ now. (j : ℕ) (k v : List ℕ) → j < now.i → At now.fk.now now.fv.now j k v → (Among now.allowed.now k → ⊥)
+      → Has now.tk.now now.tv.now k v;
+}
+
+abbrev pub changed-within : given.changed-within-given
+changed-within = record {
+  loop-i = λ now. (j : ℕ) (k v : List ℕ) → j < now.i → At now.ak.now now.av.now j k v → Among now.allowed.now k
+      → Has now.wk.now now.wv.now k v;
+}
+
+abbrev pub changed-each : given.changed-each-given
+changed-each = record {
+  loop-i = λ now. (j : ℕ) (k v : List ℕ) → j < now.i → At now.wk.now now.wv.now j k v → Has now.ak.now now.av.now k v;
+}

@@ -1,0 +1,563 @@
+{
+ "as_of": "2026-12-20",
+ "lists": {
+  "canada": {
+   "name": "Canada critical minerals list (34)",
+   "date": "2024-06-11 (update; page checked 2026-12-20, no newer list seen)",
+   "url": "https://www.canada.ca/en/campaign/critical-minerals-in-canada/critical-minerals-an-opportunity-for-canada.html",
+   "mark": "K",
+   "minerals": [
+    "Aluminum",
+    "Antimony",
+    "Bismuth",
+    "Cesium",
+    "Chromium",
+    "Cobalt",
+    "Copper",
+    "Fluorspar",
+    "Gallium",
+    "Germanium",
+    "Graphite",
+    "Helium",
+    "High-purity iron ore",
+    "Indium",
+    "Lithium",
+    "Magnesium",
+    "Manganese",
+    "Molybdenum",
+    "Nickel",
+    "Niobium",
+    "Phosphorus",
+    "Platinum group metals",
+    "Potash",
+    "Rare earth elements",
+    "Scandium",
+    "Silicon metal",
+    "Tantalum",
+    "Tellurium",
+    "Tin",
+    "Titanium",
+    "Tungsten",
+    "Uranium",
+    "Vanadium",
+    "Zinc"
+   ],
+   "notes": "Read via WebFetch (small-model extraction of page). Release date 2024-06 from NRCan news URL https://www.canada.ca/en/natural-resources-canada/news/2024/06/government-of-canada-releases-updated-critical-minerals-list.html (search result only; E). NOT on list: gold, silver, lead, barite, ruthenium, palladium named separately (only 'platinum group metals'), tungsten yes, tantalum yes."
+  },
+  "usa": {
+   "name": "USGS/DOI final 2025 List of Critical Minerals (60)",
+   "date": "2025-11-07 (90 FR 50494)",
+   "url": "https://www.govinfo.gov/content/pkg/FR-2025-11-07/html/2025-19813.htm",
+   "mark": "K",
+   "minerals": [
+    "aluminum",
+    "antimony",
+    "arsenic",
+    "barite",
+    "beryllium",
+    "bismuth",
+    "boron",
+    "cerium",
+    "cesium",
+    "chromium",
+    "cobalt",
+    "copper",
+    "dysprosium",
+    "erbium",
+    "europium",
+    "fluorspar",
+    "gadolinium",
+    "gallium",
+    "germanium",
+    "graphite",
+    "hafnium",
+    "holmium",
+    "indium",
+    "iridium",
+    "lanthanum",
+    "lead",
+    "lithium",
+    "lutetium",
+    "magnesium",
+    "manganese",
+    "metallurgical coal",
+    "neodymium",
+    "nickel",
+    "niobium",
+    "palladium",
+    "phosphate",
+    "platinum",
+    "potash",
+    "praseodymium",
+    "rhenium",
+    "rhodium",
+    "rubidium",
+    "ruthenium",
+    "samarium",
+    "scandium",
+    "silicon",
+    "silver",
+    "tantalum",
+    "tellurium",
+    "terbium",
+    "thulium",
+    "tin",
+    "titanium",
+    "tungsten",
+    "uranium",
+    "vanadium",
+    "ytterbium",
+    "yttrium",
+    "zinc",
+    "zirconium"
+   ],
+   "notes": "Gold NOT on list. Rare earths listed individually (Ce, Dy, Er, Eu, Gd, Ho, La, Lu, Nd, Pr, Sm, Tb, Tm, Yb, Y) plus Sc. Copper, silver, lead, silicon, tellurium, ruthenium, barite, tin, zinc, indium, graphite on list. 'High-purity iron' not on list."
+  },
+  "eu_critical": {
+   "name": "EU critical raw materials, Reg. (EU) 2024/1252 Annex II Section 1 (34 as read; includes the strategic ones)",
+   "date": "2024-04-11 (OJ 2024-05-03)",
+   "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=OJ:L_202401252",
+   "mark": "K",
+   "minerals": [
+    "antimony",
+    "arsenic",
+    "bauxite/alumina/aluminium",
+    "baryte",
+    "beryllium",
+    "bismuth",
+    "boron",
+    "cobalt",
+    "coking coal",
+    "copper",
+    "feldspar",
+    "fluorspar",
+    "gallium",
+    "germanium",
+    "hafnium",
+    "helium",
+    "heavy rare earth elements",
+    "light rare earth elements",
+    "lithium",
+    "magnesium",
+    "manganese",
+    "graphite",
+    "nickel (battery grade)",
+    "niobium",
+    "phosphate rock",
+    "phosphorus",
+    "platinum group metals",
+    "scandium",
+    "silicon metal",
+    "strontium",
+    "tantalum",
+    "titanium metal",
+    "tungsten",
+    "vanadium"
+   ],
+   "notes": "Read from the EUR-Lex HTML text chars 200000-300000. NOT on list: tin, silver, gold, zinc, indium, lead, tellurium, ruthenium, high-purity iron, tungsten is on. Tantalum on list. Rare earths as heavy and light REE. Nickel and manganese: nickel is 'battery grade' only; manganese appears as 'manganese' in critical and 'battery grade' in strategic."
+  },
+  "eu_strategic": {
+   "name": "EU strategic raw materials, Reg. (EU) 2024/1252 Annex I Section 1 (17)",
+   "date": "2024-04-11 (OJ 2024-05-03)",
+   "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=OJ:L_202401252",
+   "mark": "K",
+   "minerals": [
+    "bauxite/alumina/aluminium",
+    "bismuth",
+    "boron (metallurgy grade)",
+    "cobalt",
+    "copper",
+    "gallium",
+    "germanium",
+    "lithium (battery grade)",
+    "magnesium metal",
+    "manganese (battery grade)",
+    "graphite (battery grade)",
+    "nickel (battery grade)",
+    "platinum group metals",
+    "rare earth elements for permanent magnets (Nd, Pr, Tb, Dy, Gd, Sm, Ce)",
+    "silicon metal",
+    "titanium metal",
+    "tungsten"
+   ],
+   "notes": "Copper, aluminium/bauxite, bismuth, cobalt, gallium, silicon metal, PGM, titanium metal, tungsten, REE for magnets are strategic. Tantalum, antimony, baryte are critical but not strategic."
+  }
+ },
+ "prices": {
+  "copper": {
+   "usd_per_kg": 11.866,
+   "date": "2026-12-18",
+   "mark": "K",
+   "source": "LME cash settlement via Westmetall (11,866.00 US$/t)",
+   "url": "https://www.westmetall.com/en/markdaten.php"
+  },
+  "aluminium": {
+   "usd_per_kg": 2.925,
+   "date": "2026-12-18",
+   "mark": "K",
+   "source": "LME cash settlement via Westmetall (2,925.00 US$/t)",
+   "url": "https://www.westmetall.com/en/markdaten.php",
+   "note": "A search snippet showed 3,071 on 12-14 from another site; a 146 US$/t move in 4 days is large, unverified"
+  },
+  "tin": {
+   "usd_per_kg": 41.15,
+   "date": "2026-12-18",
+   "mark": "K",
+   "source": "LME cash via Westmetall (41,150 US$/t)",
+   "url": "https://www.westmetall.com/en/markdaten.php"
+  },
+  "nickel": {
+   "usd_per_kg": 14.805,
+   "date": "2026-12-18",
+   "mark": "K",
+   "source": "LME cash via Westmetall (14,805 US$/t)",
+   "url": "https://www.westmetall.com/en/markdaten.php"
+  },
+  "zinc": {
+   "usd_per_kg": 3.5365,
+   "date": "2026-12-18",
+   "mark": "K",
+   "source": "LME cash via Westmetall (3,536.50 US$/t)",
+   "url": "https://www.westmetall.com/en/markdaten.php"
+  },
+  "lead": {
+   "usd_per_kg": 1.847,
+   "date": "2026-12-18",
+   "mark": "K",
+   "source": "LME cash via Westmetall (1,847 US$/t)",
+   "url": "https://www.westmetall.com/en/markdaten.php"
+  },
+  "silver": {
+   "usd_per_kg": 1375.0874,
+   "date": "2026-12-20",
+   "mark": "E",
+   "source": "Kitco spot US$42.77/oz at 8:10 ET; per kg = 42.77/31.1035*1000",
+   "url": "https://www.kitco.com/charts/livesilver.html"
+  },
+  "gold": {
+   "usd_per_kg": 117572.0651,
+   "date": "2026-12-20",
+   "mark": "E",
+   "source": "Kitco spot US$3,656.90/oz at 8:10 ET; per kg = /31.1035*1000",
+   "url": "https://www.kitco.com/charts/gold",
+   "note": "Westmetall London fix 18 Dec: 3,647.10 US$/oz"
+  },
+  "palladium": {
+   "usd_per_kg": 29225.0286,
+   "date": "2026-12-20",
+   "mark": "E",
+   "source": "Kitco spot US$909/oz at 8:10 ET; per kg = /31.1035*1000",
+   "url": "https://www.kitco.com/charts/palladium",
+   "note": "Johnson Matthey page 404; not read"
+  },
+  "manganese": {
+   "usd_per_kg": 2.788,
+   "date": "2026-12-18",
+   "mark": "K",
+   "source": "Changjiang via Metalsline, 1# electrolytic manganese 2,788 US$/t (China market)",
+   "url": "https://metalsline.com/en/",
+   "note": "China price; Pink Sheet has none"
+  },
+  "cobalt": {
+   "usd_per_kg": 48.979,
+   "date": "2026-12-18",
+   "mark": "K",
+   "source": "Changjiang via Metalsline, 1# cobalt 48,979 US$/t (China market)",
+   "url": "https://metalsline.com/en/",
+   "note": "Search snippet: ~US$22.49/lb (~49.6/kg) at dailymetalprice 11 Dec (page returned 403, not read)"
+  },
+  "bismuth": {
+   "usd_per_kg": 20.501,
+   "date": "2026-12-18",
+   "mark": "K",
+   "source": "Changjiang via Metalsline, 1# bismuth 20,501 US$/t (China)",
+   "url": "https://metalsline.com/en/",
+   "note": "Snippet only: ex-China ~US$47/kg (not opened)"
+  },
+  "antimony": {
+   "usd_per_kg": 13.859,
+   "date": "2026-12-18",
+   "mark": "K",
+   "source": "Changjiang via Metalsline, 1# antimony 13,859 US$/t (China)",
+   "url": "https://metalsline.com/en/",
+   "note": "Retail dealer 30.91/kg and Rotterdam 18-19/kg were search snippets only (E/?)"
+  },
+  "gallium": {
+   "usd_per_kg": 267,
+   "date": "2026-12-18",
+   "mark": "K",
+   "source": "Changjiang via Metalsline, gallium 267 US$/kg (China)",
+   "url": "https://metalsline.com/en/",
+   "note": "Western price may be several times higher; snippets only"
+  },
+  "silicon_metal": {
+   "usd_per_kg": 1.461,
+   "date": "2026-12-18",
+   "mark": "K",
+   "source": "Changjiang via Metalsline, 553# silicon 1,461 US$/t (China)",
+   "url": "https://metalsline.com/en/",
+   "note": "Grades 1,461-2,311 US$/t"
+  },
+  "usd_cad": {
+   "rate": 1.4426,
+   "date": "2026-12-18",
+   "mark": "K",
+   "source": "Bank of Canada daily exchange rates (CAD per USD)",
+   "url": "https://www.bankofcanada.ca/rates/exchange/daily-exchange-rates/"
+  }
+ },
+ "scrap": [
+  {
+   "what": "Aluminium extrusion scrap, Canada national average (ScrapMonster)",
+   "usd_per_lb": 1.07,
+   "usd_per_kg": 2.359,
+   "date": "2026-12-04",
+   "mark": "K",
+   "source": "ScrapMonster",
+   "url": "https://www.scrapmonster.com/scrap-yard-prices/",
+   "note": "Bare extrusion 1.25/lb; price said USD/lb"
+  },
+  {
+   "what": "6063 aluminium scrap, US national average",
+   "usd_per_lb": 0.6,
+   "usd_per_kg": 1.323,
+   "date": "2026-12-02",
+   "mark": "K",
+   "source": "ScrapMonster",
+   "url": "https://www.scrapmonster.com/scrap-yard-prices/"
+  },
+  {
+   "what": "Aluminum 6063, RecycleFind index",
+   "usd_per_lb": 1.12,
+   "usd_per_kg": 2.469,
+   "date": "2026-12-06",
+   "mark": "K",
+   "source": "RecycleFind",
+   "url": "https://recyclefind.com/data/scrap-price-index",
+   "note": "range 1.10-1.13"
+  },
+  {
+   "what": "#1 insulated copper wire, Canada",
+   "usd_per_lb": 3.52,
+   "usd_per_kg": 7.76,
+   "date": "2026-12-04",
+   "mark": "K",
+   "source": "ScrapMonster",
+   "url": "https://www.scrapmonster.com/scrap-yard-prices/",
+   "note": "high 3.75 low 3.29; #2 2.66"
+  },
+  {
+   "what": "#1 insulated copper wire, US",
+   "usd_per_lb": 1.77,
+   "usd_per_kg": 3.902,
+   "date": "2026-12-02",
+   "mark": "K",
+   "source": "ScrapMonster",
+   "url": "https://www.scrapmonster.com/scrap-yard-prices/",
+   "note": "#2 1.34"
+  },
+  {
+   "what": "Bare bright copper",
+   "usd_per_lb": 4.8,
+   "usd_per_kg": 10.582,
+   "date": "2026-12-06",
+   "mark": "K",
+   "source": "RecycleFind",
+   "url": "https://recyclefind.com/data/scrap-price-index",
+   "note": "#1 copper 4.57"
+  },
+  {
+   "what": "Copper transformer scrap, North America",
+   "usd_per_lb": 0.61,
+   "usd_per_kg": 1.345,
+   "date": "2026-12-18",
+   "mark": "K",
+   "source": "ScrapMonster index",
+   "url": "https://www.scrapmonster.com/metal-prices/copper-transformer-scrap-price/32",
+   "note": "Region labels inferred by order; benchmark not yard quote. Small potted transformers with ferrite cores likely worth less (?)"
+  },
+  {
+   "what": "Circuit boards, high grade (low end)",
+   "usd_per_lb": 3.5,
+   "usd_per_kg": 7.716,
+   "date": "2026-04-03",
+   "mark": "K",
+   "source": "ScrapMyComputer price list",
+   "url": "https://www.scrapmycomputer.com/prices/circuit-boards.html",
+   "note": "range 3.50-4.50; page 8 months old"
+  },
+  {
+   "what": "Circuit boards, mid grade",
+   "usd_per_lb": 1.25,
+   "usd_per_kg": 2.756,
+   "date": "2026-04-03",
+   "mark": "K",
+   "source": "ScrapMyComputer",
+   "url": "https://www.scrapmycomputer.com/prices/circuit-boards.html",
+   "note": "range 1.25-2.00; mid-high 2.25-3.25"
+  },
+  {
+   "what": "Circuit boards, low grade (power boards, populated)",
+   "usd_per_lb": 0.4,
+   "usd_per_kg": 0.882,
+   "date": "2026-04-03",
+   "mark": "K",
+   "source": "ScrapMyComputer",
+   "url": "https://www.scrapmycomputer.com/prices/circuit-boards.html",
+   "note": "range 0.40-0.80; populated w/ steel or plastic 0.25-0.60. A power-electronics board is probably low/mid (?)"
+  }
+ ],
+ "smelter_terms": [
+  {
+   "what": "Specialty Metals (US refiner) computer/electronics scrap terms: payable gold 98%, silver 98%, platinum 97%, palladium 97%, copper not listed; processing fee US$350/lot; treatment fee per lb net: 5,000-9,999 lb $1.35, 10,000-25,000 $0.85, 25,001-40,000 $0.60; 5,000 lb minimum",
+   "date": "undated",
+   "mark": "K",
+   "url": "https://www.specialtymetals.com/smelting-refining/electronics-computer-scrap"
+  },
+  {
+   "what": "Umicore e-scrap page: 'assay-based settlement', no payables or charges published; names Ag, Au, Pd, Cu",
+   "date": "2026-12-20",
+   "mark": "K",
+   "url": "https://www.umicore.com/en/markets-products/recycling-solutions/precious-metals/e-scrap/"
+  },
+  {
+   "what": "Glencore Horne (Rouyn-Noranda): no payable or treatment-charge terms found. Glencore says ~110,000 t recyclables/yr, 34,000 t Cu and 1.5 Moz precious metals (search summary, page not opened: E)",
+   "date": "2026-12-20",
+   "mark": "E",
+   "url": "https://glencore.ca/en/horne/nos-innovations/le-recyclage-des-metaux"
+  },
+  {
+   "what": "J Refining (search snippet only, not opened): refining charges Au $35/oz, Pd $45/oz, Ag $3.50/oz, handling $80/lot",
+   "date": "2020-06",
+   "mark": "E",
+   "url": "https://jrefining.com/wp-content/uploads/2020/06/j-Refining-form-June.pdf"
+  }
+ ],
+ "recovery": {
+  "copper": {
+   "share": 0.98,
+   "mark": "K",
+   "source": "Ye, Liu, Xia 2021, Materials and Energy Balance of E-Waste Smelting: An Industrial Case Study in China, Metals 11:1814 (abstract read; body unreadable)",
+   "url": "https://mdpi-res.com/d_attachment/metals/metals-11-01814/article_deploy/metals-11-01814-v2.pdf?version=1636697578",
+   "note": "Cu, Au, Ag recovery 98% to crude copper"
+  },
+  "gold": {
+   "share": 0.9849,
+   "mark": "K",
+   "source": "Ye, Liu, Xia 2021, Materials and Energy Balance of E-Waste Smelting: An Industrial Case Study in China, Metals 11:1814 (abstract read; body unreadable)",
+   "url": "https://mdpi-res.com/d_attachment/metals/metals-11-01814/article_deploy/metals-11-01814-v2.pdf?version=1636697578"
+  },
+  "silver": {
+   "share": 0.9804,
+   "mark": "K",
+   "source": "Ye, Liu, Xia 2021, Materials and Energy Balance of E-Waste Smelting: An Industrial Case Study in China, Metals 11:1814 (abstract read; body unreadable)",
+   "url": "https://mdpi-res.com/d_attachment/metals/metals-11-01814/article_deploy/metals-11-01814-v2.pdf?version=1636697578"
+  },
+  "nickel": {
+   "share": 0.9411,
+   "mark": "K",
+   "source": "Ye, Liu, Xia 2021, Materials and Energy Balance of E-Waste Smelting: An Industrial Case Study in China, Metals 11:1814 (abstract read; body unreadable)",
+   "url": "https://mdpi-res.com/d_attachment/metals/metals-11-01814/article_deploy/metals-11-01814-v2.pdf?version=1636697578",
+   "note": "entered crude copper phase"
+  },
+  "tin": {
+   "share": 0.7913,
+   "mark": "K",
+   "source": "Ye, Liu, Xia 2021, Materials and Energy Balance of E-Waste Smelting: An Industrial Case Study in China, Metals 11:1814 (abstract read; body unreadable)",
+   "url": "https://mdpi-res.com/d_attachment/metals/metals-11-01814/article_deploy/metals-11-01814-v2.pdf?version=1636697578",
+   "note": "entered crude copper phase"
+  },
+  "lead": {
+   "share": 0.2327,
+   "mark": "E",
+   "source": "Ye, Liu, Xia 2021, Materials and Energy Balance of E-Waste Smelting: An Industrial Case Study in China, Metals 11:1814 (abstract read; body unreadable)",
+   "url": "https://mdpi-res.com/d_attachment/metals/metals-11-01814/article_deploy/metals-11-01814-v2.pdf?version=1636697578",
+   "note": "76.73% volatilised to dust, so ~23% not"
+  },
+  "zinc": {
+   "share": 0.3278,
+   "mark": "E",
+   "source": "Ye, Liu, Xia 2021, Materials and Energy Balance of E-Waste Smelting: An Industrial Case Study in China, Metals 11:1814 (abstract read; body unreadable)",
+   "url": "https://mdpi-res.com/d_attachment/metals/metals-11-01814/article_deploy/metals-11-01814-v2.pdf?version=1636697578",
+   "note": "67.22% to dust"
+  },
+  "palladium": {
+   "share": 0.95,
+   "mark": "E",
+   "source": "Review text 'over 95%' for black-copper smelting precious metals, and Umicore plant >95% (via search/MDPI review, not a Pd-specific figure)",
+   "url": "https://www.mdpi.com/2073-4352/16/1/67",
+   "note": "Pd not in Ye abstract"
+  },
+  "aluminium": {
+   "share": 0.0,
+   "mark": "E",
+   "source": "RETURN eWaste (secondary, commercial): Al removed in shredding before furnace; with Si, Mg, Be, Ta reported to slag in a search-summarised review",
+   "url": "https://return-ewaste.eu/e-waste-recycling-in-europe-why-we-still-melt-what-we-should-dissolve/",
+   "note": "Treat as ~0 in smelter; recovery needs mechanical sorting (?)"
+  },
+  "tantalum": {
+   "share": 0.0,
+   "mark": "E",
+   "source": "RETURN eWaste: REE and Ta 'locked in silicate slag... functionally lost'",
+   "url": "https://return-ewaste.eu/e-waste-recycling-in-europe-why-we-still-melt-what-we-should-dissolve/"
+  },
+  "rare_earths": {
+   "share": 0.0,
+   "mark": "E",
+   "source": "same RETURN article",
+   "url": "https://return-ewaste.eu/e-waste-recycling-in-europe-why-we-still-melt-what-we-should-dissolve/"
+  },
+  "silicon": {
+   "share": 0.0,
+   "mark": "E",
+   "source": "slag per RETURN (implied) and search-summarised review",
+   "url": "https://return-ewaste.eu/e-waste-recycling-in-europe-why-we-still-melt-what-we-should-dissolve/"
+  },
+  "gallium": {
+   "share": null,
+   "mark": "?",
+   "source": "No figure found. Slag-chemistry study (via search summary): Ga favours acidic slag, i.e. not recovered with copper",
+   "url": ""
+  },
+  "manganese": {
+   "share": null,
+   "mark": "?",
+   "source": "No figure found; Mn oxidises to slag (?)",
+   "url": ""
+  },
+  "overall_note": {
+   "share": 0.65,
+   "mark": "E",
+   "source": "RETURN: ~60-70% of all valuable metals in modern electronics; 85% target-metal recovery per a 2025 US LCA (cited second-hand)",
+   "url": "https://return-ewaste.eu/e-waste-recycling-in-europe-why-we-still-melt-what-we-should-dissolve/"
+  }
+ },
+ "dismantling": [
+  {
+   "what": "No published kg/h for inverters, drivers or PSUs found. Closest: ELV study says manual removal pays only for a few parts incl. hybrid-car inverter at EU labour (EUR 10/h Czech, EUR 20/h elsewhere); no minutes given in readable text",
+   "mark": "E",
+   "source": "Arnold et al. 2021, Economic Viability of Extracting High Value Metals from End of Life Vehicles, Sustainability 13:1902 (abstract read)",
+   "url": "https://mdpi-res.com/d_attachment/sustainability/sustainability-13-01902/article_deploy/sustainability-13-01902-v2.pdf?version=1613622133"
+  },
+  {
+   "what": "Manual disassembly ~9.6 min per phone at US$35/h; displays 9 min monitor, 12 min TV (search summaries, not opened)",
+   "mark": "E",
+   "source": "search results (arXiv 2509.23048 and a display study)",
+   "url": "https://arxiv.org/pdf/2509.23048"
+  }
+ ],
+ "potting": [
+  {
+   "what": "Epoxy and silicone potting treated as an obstacle: removal needed to expose components for test and repair; micro abrasion and laser ablation studied, laser ablation (epoxy) merits further work; no cost figures",
+   "mark": "K",
+   "source": "Sisak & Larrabee, RIT, REMADE Institute technical report, Feb 2022 (OSTI 1872218; abstract page read)",
+   "url": "https://www.osti.gov/biblio/1872218"
+  },
+  {
+   "what": "Potting makes assemblies harder to repair; conformal coating easier (search snippet, not opened)",
+   "mark": "E",
+   "source": "emobility-engineering.com",
+   "url": "https://www.emobility-engineering.com/potting-encapsulation/"
+  }
+ ]
+}

@@ -1,0 +1,1433 @@
+    },
+    {
+     "on": [
+      "part:R2"
+     ],
+     "what": "the heat in it, beside what its body gives off at 85 degC",
+     "value": 2016.129,
+     "limit": 2460.0,
+     "unit": "mW",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:R24"
+     ],
+     "what": "the highest voltage across it",
+     "value": 46.669,
+     "limit": 200.0,
+     "unit": "V",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:R24"
+     ],
+     "what": "the heat in it, beside what its body gives off at 85 degC",
+     "value": 119.6703,
+     "limit": 205.0,
+     "unit": "mW",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:R25"
+     ],
+     "what": "the highest voltage across it",
+     "value": 46.669,
+     "limit": 200.0,
+     "unit": "V",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:R25"
+     ],
+     "what": "the heat in it, beside what its body gives off at 85 degC",
+     "value": 119.6703,
+     "limit": 205.0,
+     "unit": "mW",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:R27"
+     ],
+     "what": "the highest voltage across it",
+     "value": 92.6901,
+     "limit": 200.0,
+     "unit": "V",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:R27"
+     ],
+     "what": "the heat in it, beside what its body gives off at 85 degC",
+     "value": 8.6087,
+     "limit": 205.0,
+     "unit": "mW",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:R28"
+     ],
+     "what": "the highest voltage across it",
+     "value": 92.6901,
+     "limit": 200.0,
+     "unit": "V",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:R28"
+     ],
+     "what": "the heat in it, beside what its body gives off at 85 degC",
+     "value": 8.6087,
+     "limit": 205.0,
+     "unit": "mW",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:R33"
+     ],
+     "what": "the highest voltage across it",
+     "value": 92.5903,
+     "limit": 200.0,
+     "unit": "V",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:R33"
+     ],
+     "what": "the heat in it, beside what its body gives off at 85 degC",
+     "value": 8.5901,
+     "limit": 205.0,
+     "unit": "mW",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:R34"
+     ],
+     "what": "the highest voltage across it",
+     "value": 92.5903,
+     "limit": 200.0,
+     "unit": "V",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:R34"
+     ],
+     "what": "the heat in it, beside what its body gives off at 85 degC",
+     "value": 8.5901,
+     "limit": 205.0,
+     "unit": "mW",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:R46"
+     ],
+     "what": "the highest voltage across it",
+     "value": 46.669,
+     "limit": 200.0,
+     "unit": "V",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:R46"
+     ],
+     "what": "the heat in it, beside what its body gives off at 85 degC",
+     "value": 119.6703,
+     "limit": 205.0,
+     "unit": "mW",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:R47"
+     ],
+     "what": "the highest voltage across it",
+     "value": 46.669,
+     "limit": 200.0,
+     "unit": "V",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:R47"
+     ],
+     "what": "the heat in it, beside what its body gives off at 85 degC",
+     "value": 119.6703,
+     "limit": 205.0,
+     "unit": "mW",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:D7",
+      "net:PK"
+     ],
+     "what": "whether it points from its winding to the store",
+     "value": 1.0,
+     "limit": 1,
+     "unit": "",
+     "sense": "at least",
+     "holds": true
+    },
+    {
+     "on": [
+      "device"
+     ],
+     "what": "places where the rule \"leads to a return\" had something to judge",
+     "value": 17.0,
+     "limit": 1,
+     "unit": "",
+     "sense": "at least",
+     "holds": true
+    },
+    {
+     "on": [
+      "device"
+     ],
+     "what": "places where the rule \"whether something feeds\" had something to judge",
+     "value": 19.0,
+     "limit": 1,
+     "unit": "",
+     "sense": "at least",
+     "holds": true
+    },
+    {
+     "on": [
+      "device"
+     ],
+     "what": "places where the rule \"loses in a half-cycle\" had something to judge",
+     "value": 2.0,
+     "limit": 1,
+     "unit": "",
+     "sense": "at least",
+     "holds": true
+    },
+    {
+     "on": [
+      "device"
+     ],
+     "what": "places where the rule \"diodes beside its coil\" had something to judge",
+     "value": 2.0,
+     "limit": 1,
+     "unit": "",
+     "sense": "at least",
+     "holds": true
+    },
+    {
+     "on": [
+      "device"
+     ],
+     "what": "places where the rule \"the current amplifier gives\" had something to judge",
+     "value": 1.0,
+     "limit": 1,
+     "unit": "",
+     "sense": "at least",
+     "holds": true
+    },
+    {
+     "on": [
+      "device"
+     ],
+     "what": "places where the rule \"the most that comes to the pin\" had something to judge",
+     "value": 4.0,
+     "limit": 1,
+     "unit": "",
+     "sense": "at least",
+     "holds": true
+    },
+    {
+     "on": [
+      "device"
+     ],
+     "what": "places where the rule \"hold its gate off\" had something to judge",
+     "value": 8.0,
+     "limit": 1,
+     "unit": "",
+     "sense": "at least",
+     "holds": true
+    },
+    {
+     "on": [
+      "device"
+     ],
+     "what": "places where the rule \"how long its gate takes\" had something to judge",
+     "value": 6.0,
+     "limit": 1,
+     "unit": "",
+     "sense": "at least",
+     "holds": true
+    },
+    {
+     "on": [
+      "device"
+     ],
+     "what": "places where the rule \"drivers off while the chip starts\" had something to judge",
+     "value": 1.0,
+     "limit": 1,
+     "unit": "",
+     "sense": "at least",
+     "holds": true
+    },
+    {
+     "on": [
+      "device"
+     ],
+     "what": "places where the rule \"the pause between its two\" had something to judge",
+     "value": 4.0,
+     "limit": 1,
+     "unit": "",
+     "sense": "at least",
+     "holds": true
+    },
+    {
+     "on": [
+      "device"
+     ],
+     "what": "places where the rule \"capacitance at its pin\" had something to judge",
+     "value": 14.0,
+     "limit": 1,
+     "unit": "",
+     "sense": "at least",
+     "holds": true
+    },
+    {
+     "on": [
+      "device"
+     ],
+     "what": "places where the rule \"what it gives\" had something to judge",
+     "value": 2.0,
+     "limit": 1,
+     "unit": "",
+     "sense": "at least",
+     "holds": true
+    },
+    {
+     "on": [
+      "device"
+     ],
+     "what": "places where the rule \"lowest voltage that comes\" had something to judge",
+     "value": 19.0,
+     "limit": 1,
+     "unit": "",
+     "sense": "at least",
+     "holds": true
+    },
+    {
+     "on": [
+      "device"
+     ],
+     "what": "places where the rule \"takes the energy of the leak\" had something to judge",
+     "value": 2.0,
+     "limit": 1,
+     "unit": "",
+     "sense": "at least",
+     "holds": true
+    },
+    {
+     "on": [
+      "device"
+     ],
+     "what": "places where the rule \"the highest voltage across it\" had something to judge",
+     "value": 10.0,
+     "limit": 1,
+     "unit": "",
+     "sense": "at least",
+     "holds": true
+    },
+    {
+     "on": [
+      "device"
+     ],
+     "what": "places where the rule \"from its winding to the store\" had something to judge",
+     "value": 1.0,
+     "limit": 1,
+     "unit": "",
+     "sense": "at least",
+     "holds": true
+    }
+   ],
+   "figures": {},
+   "seconds": 0.3
+  },
+  {
+   "station": "broken",
+   "verdict": "pass",
+   "says": "24 of 24 shorts melt the fuse, the slowest after 8.9 ms; with one resistor of the bleeder open the blades have 8 V after 0.1 s",
+   "findings": [
+    {
+     "on": [
+      "part:F1",
+      "part:Q3"
+     ],
+     "what": "current that the fuse has to break when Q3 fails shorted, noticed",
+     "value": 257.0,
+     "limit": 1500.0,
+     "unit": "A",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:F1",
+      "part:Q3"
+     ],
+     "what": "current that the fuse has to break when Q3 fails shorted, unnoticed",
+     "value": 257.0,
+     "limit": 1500.0,
+     "unit": "A",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:F1",
+      "part:Q4"
+     ],
+     "what": "current that the fuse has to break when Q4 fails shorted, noticed",
+     "value": 228.0,
+     "limit": 1500.0,
+     "unit": "A",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:F1",
+      "part:Q4"
+     ],
+     "what": "current that the fuse has to break when Q4 fails shorted, unnoticed",
+     "value": 228.0,
+     "limit": 1500.0,
+     "unit": "A",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:F1",
+      "part:Q5"
+     ],
+     "what": "current that the fuse has to break when Q5 fails shorted, noticed",
+     "value": 228.0,
+     "limit": 1500.0,
+     "unit": "A",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:F1",
+      "part:Q5"
+     ],
+     "what": "current that the fuse has to break when Q5 fails shorted, unnoticed",
+     "value": 228.0,
+     "limit": 1500.0,
+     "unit": "A",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:F1",
+      "part:Q6"
+     ],
+     "what": "current that the fuse has to break when Q6 fails shorted, noticed",
+     "value": 257.0,
+     "limit": 1500.0,
+     "unit": "A",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:F1",
+      "part:Q6"
+     ],
+     "what": "current that the fuse has to break when Q6 fails shorted, unnoticed",
+     "value": 257.0,
+     "limit": 1500.0,
+     "unit": "A",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:F1",
+      "part:RV1"
+     ],
+     "what": "current that the fuse has to break when RV1 fails shorted, noticed",
+     "value": 452.0,
+     "limit": 1500.0,
+     "unit": "A",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:F1",
+      "part:RV1"
+     ],
+     "what": "current that the fuse has to break when RV1 fails shorted, unnoticed",
+     "value": 452.0,
+     "limit": 1500.0,
+     "unit": "A",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:F1",
+      "part:RV2"
+     ],
+     "what": "current that the fuse has to break when RV2 fails shorted, noticed",
+     "value": 241.0,
+     "limit": 1500.0,
+     "unit": "A",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:F1",
+      "part:RV2"
+     ],
+     "what": "current that the fuse has to break when RV2 fails shorted, unnoticed",
+     "value": 242.0,
+     "limit": 1500.0,
+     "unit": "A",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:F1",
+      "part:C16"
+     ],
+     "what": "current that the fuse has to break when C16 fails shorted, noticed",
+     "value": 241.0,
+     "limit": 1500.0,
+     "unit": "A",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:F1",
+      "part:C16"
+     ],
+     "what": "current that the fuse has to break when C16 fails shorted, unnoticed",
+     "value": 242.0,
+     "limit": 1500.0,
+     "unit": "A",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:F1",
+      "part:C23"
+     ],
+     "what": "current that the fuse has to break when C23 fails shorted, noticed",
+     "value": 295.0,
+     "limit": 1500.0,
+     "unit": "A",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:F1",
+      "part:C23"
+     ],
+     "what": "current that the fuse has to break when C23 fails shorted, unnoticed",
+     "value": 295.0,
+     "limit": 1500.0,
+     "unit": "A",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:F1",
+      "part:C24"
+     ],
+     "what": "current that the fuse has to break when C24 fails shorted, noticed",
+     "value": 410.0,
+     "limit": 1500.0,
+     "unit": "A",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:F1",
+      "part:C24"
+     ],
+     "what": "current that the fuse has to break when C24 fails shorted, unnoticed",
+     "value": 410.0,
+     "limit": 1500.0,
+     "unit": "A",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:F1",
+      "part:C42"
+     ],
+     "what": "current that the fuse has to break when C42 fails shorted, noticed",
+     "value": 343.0,
+     "limit": 1500.0,
+     "unit": "A",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:F1",
+      "part:C42"
+     ],
+     "what": "current that the fuse has to break when C42 fails shorted, unnoticed",
+     "value": 343.0,
+     "limit": 1500.0,
+     "unit": "A",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:F1",
+      "part:D3"
+     ],
+     "what": "current that the fuse has to break when D3 fails shorted, noticed",
+     "value": 222.0,
+     "limit": 1500.0,
+     "unit": "A",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:F1",
+      "part:D3"
+     ],
+     "what": "current that the fuse has to break when D3 fails shorted, unnoticed",
+     "value": 223.0,
+     "limit": 1500.0,
+     "unit": "A",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:F1",
+      "part:D4"
+     ],
+     "what": "current that the fuse has to break when D4 fails shorted, noticed",
+     "value": 222.0,
+     "limit": 1500.0,
+     "unit": "A",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:F1",
+      "part:D4"
+     ],
+     "what": "current that the fuse has to break when D4 fails shorted, unnoticed",
+     "value": 223.0,
+     "limit": 1500.0,
+     "unit": "A",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "net:LG"
+     ],
+     "what": "square of the current over time that the fuse lets through, beside what its track stands",
+     "value": 519.0,
+     "limit": 562,
+     "unit": "A2s",
+     "sense": "at most",
+     "holds": true
+    }
+   ],
+   "figures": {
+    "Q3-noticed": {
+     "peak": 257,
+     "rms": 128.52,
+     "melts_after_ms": 8.93,
+     "let_through": 275
+    },
+    "Q3-unnoticed": {
+     "peak": 257,
+     "rms": 128.85,
+     "melts_after_ms": 8.92,
+     "let_through": 277
+    },
+    "Q4-noticed": {
+     "peak": 228,
+     "rms": 126.38,
+     "melts_after_ms": 4.17,
+     "let_through": 130
+    },
+    "Q4-unnoticed": {
+     "peak": 228,
+     "rms": 126.69,
+     "melts_after_ms": 4.08,
+     "let_through": 130
+    },
+    "Q5-noticed": {
+     "peak": 228,
+     "rms": 126.38,
+     "melts_after_ms": 4.17,
+     "let_through": 130
+    },
+    "Q5-unnoticed": {
+     "peak": 228,
+     "rms": 126.69,
+     "melts_after_ms": 4.08,
+     "let_through": 130
+    },
+    "Q6-noticed": {
+     "peak": 257,
+     "rms": 128.52,
+     "melts_after_ms": 8.93,
+     "let_through": 275
+    },
+    "Q6-unnoticed": {
+     "peak": 257,
+     "rms": 128.85,
+     "melts_after_ms": 8.92,
+     "let_through": 277
+    },
+    "RV1-noticed": {
+     "peak": 452,
+     "rms": 360.51,
+     "melts_after_ms": 1.25,
+     "let_through": 519
+    },
+    "RV1-unnoticed": {
+     "peak": 452,
+     "rms": 360.38,
+     "melts_after_ms": 1.25,
+     "let_through": 519
+    },
+    "RV2-noticed": {
+     "peak": 241,
+     "rms": 168.46,
+     "melts_after_ms": 6.66,
+     "let_through": 355
+    },
+    "RV2-unnoticed": {
+     "peak": 242,
+     "rms": 169.29,
+     "melts_after_ms": 6.61,
+     "let_through": 358
+    },
+    "C16-noticed": {
+     "peak": 241,
+     "rms": 168.46,
+     "melts_after_ms": 6.66,
+     "let_through": 355
+    },
+    "C16-unnoticed": {
+     "peak": 242,
+     "rms": 169.29,
+     "melts_after_ms": 6.61,
+     "let_through": 358
+    },
+    "C23-noticed": {
+     "peak": 295,
+     "rms": 232.32,
+     "melts_after_ms": 2.08,
+     "let_through": 218
+    },
+    "C23-unnoticed": {
+     "peak": 295,
+     "rms": 232.24,
+     "melts_after_ms": 2.09,
+     "let_through": 218
+    },
+    "C24-noticed": {
+     "peak": 410,
+     "rms": 322.47,
+     "melts_after_ms": 1.35,
+     "let_through": 420
+    },
+    "C24-unnoticed": {
+     "peak": 410,
+     "rms": 322.35,
+     "melts_after_ms": 1.35,
+     "let_through": 420
+    },
+    "C42-noticed": {
+     "peak": 343,
+     "rms": 270.07,
+     "melts_after_ms": 1.68,
+     "let_through": 295
+    },
+    "C42-unnoticed": {
+     "peak": 343,
+     "rms": 269.98,
+     "melts_after_ms": 1.68,
+     "let_through": 294
+    },
+    "D3-noticed": {
+     "peak": 222,
+     "rms": 155.41,
+     "melts_after_ms": 7.34,
+     "let_through": 303
+    },
+    "D3-unnoticed": {
+     "peak": 223,
+     "rms": 155.8,
+     "melts_after_ms": 7.33,
+     "let_through": 304
+    },
+    "D4-noticed": {
+     "peak": 222,
+     "rms": 155.41,
+     "melts_after_ms": 7.34,
+     "let_through": 303
+    },
+    "D4-unnoticed": {
+     "peak": 223,
+     "rms": 155.8,
+     "melts_after_ms": 7.33,
+     "let_through": 304
+    },
+    "open-R24": {
+     "blades_after_100ms": 7.6
+    },
+    "open-R25": {
+     "blades_after_100ms": 7.6
+    },
+    "open-R46": {
+     "blades_after_100ms": 7.6
+    },
+    "open-R47": {
+     "blades_after_100ms": 7.6
+    }
+   },
+   "seconds": 7.4
+  },
+  {
+   "station": "noise",
+   "verdict": "pass",
+   "says": "7 dB under the limit for homes at its worst",
+   "findings": [
+    {
+     "on": [
+      "net:L"
+     ],
+     "what": "noise over the limit for homes, at 4991 kHz",
+     "value": -7.4,
+     "limit": 0.0,
+     "unit": "dB",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "net:N"
+     ],
+     "what": "noise over the limit for homes, at 4991 kHz",
+     "value": -7.4,
+     "limit": 0.0,
+     "unit": "dB",
+     "sense": "at most",
+     "holds": true
+    }
+   ],
+   "figures": {
+    "L": {
+     "worst": -7.4,
+     "at_kHz": 4991,
+     "level": 48.6,
+     "bands": {
+      "200 kHz": -15.6,
+      "300 kHz": -12.6,
+      "400 kHz": -9.7,
+      "600 kHz": -7.8,
+      "1000 kHz": -7.6,
+      "1400 kHz": -7.4,
+      "2000 kHz": -7.4,
+      "3000 kHz": -7.4,
+      "4000 kHz": -7.4
+     }
+    },
+    "N": {
+     "worst": -7.4,
+     "at_kHz": 4991,
+     "level": 48.6,
+     "bands": {
+      "200 kHz": -16.5,
+      "300 kHz": -12.4,
+      "400 kHz": -9.7,
+      "600 kHz": -7.8,
+      "1000 kHz": -7.6,
+      "1400 kHz": -7.4,
+      "2000 kHz": -7.4,
+      "3000 kHz": -7.4,
+      "4000 kHz": -7.4
+     }
+    }
+   },
+   "seconds": 19.5
+  },
+  {
+   "station": "trip-bc-hydro",
+   "verdict": "pass",
+   "says": "the longest of 5304 islands lived 98.7 ms",
+   "findings": [
+    {
+     "on": [
+      "net:LG"
+     ],
+     "what": "longest island",
+     "value": 98.718,
+     "limit": 160,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "net:LG"
+     ],
+     "what": "runs on bad mains that went on for too long",
+     "value": 0,
+     "limit": 0,
+     "unit": "%",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "device"
+     ],
+     "what": "healthy mains that cut the inverter off",
+     "value": 0.2,
+     "limit": 0.5,
+     "unit": "%",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "net:LF"
+     ],
+     "what": "distortion of the current at full load",
+     "value": 3.96,
+     "limit": 5,
+     "unit": "%",
+     "sense": "at most",
+     "holds": true
+    }
+   ]
+  },
+  {
+   "station": "trip-deep-short-bc-hydro",
+   "verdict": "pass",
+   "says": "the longest of 14400 islands lived 60 ms, 0 of them over the rule",
+   "findings": [
+    {
+     "on": [
+      "net:LG"
+     ],
+     "what": "longest island in the deep search",
+     "value": 60.024,
+     "limit": 160,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    }
+   ]
+  },
+  {
+   "station": "firmware-hydro-quebec",
+   "verdict": "pass",
+   "says": "the longest run of the control's interrupt takes 24.45 us, and 0 of 6165663 ticks gave other orders than the proved code",
+   "findings": [
+    {
+     "on": [
+      "part:U6"
+     ],
+     "what": "longest run of the control's interrupt",
+     "value": 24.447,
+     "limit": 35,
+     "unit": "us",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:U6"
+     ],
+     "what": "numbers that the lamp gives wrong, of four: the power in tenths, heat, a damaged program, an unlocked chip",
+     "value": 0,
+     "limit": 0,
+     "unit": "",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:J3",
+      "part:U6"
+     ],
+     "what": "chips that the factory hasn't locked and that feed the wires, of six",
+     "value": 0,
+     "limit": 0,
+     "unit": "",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:J3",
+      "part:U6"
+     ],
+     "what": "changes after the first start that change the settings profile, of 9",
+     "value": 0,
+     "limit": 0,
+     "unit": "",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:J3",
+      "part:U6"
+     ],
+     "what": "new chips that keep another profile than their link picks, or feed with none, of six",
+     "value": 0,
+     "limit": 0,
+     "unit": "",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:U6"
+     ],
+     "what": "flashes of the lamp with no settings profile, against 8",
+     "value": 0,
+     "limit": 0,
+     "unit": "",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:U6"
+     ],
+     "what": "the program hangs: time until the drivers are off",
+     "value": 4.331,
+     "limit": 10,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:K1",
+      "part:K2"
+     ],
+     "what": "the program hangs: time until both relays' coils are off",
+     "value": 4.331,
+     "limit": 10.01,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:T1"
+     ],
+     "what": "the program hangs: longest that a switch at the panel stays on",
+     "value": 4.1,
+     "limit": 7.816,
+     "unit": "us",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:U6"
+     ],
+     "what": "the crystal stops: time until the drivers are off",
+     "value": 0.005,
+     "limit": 10,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:K1",
+      "part:K2"
+     ],
+     "what": "the crystal stops: time until both relays' coils are off",
+     "value": 0.015,
+     "limit": 10.01,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:T1"
+     ],
+     "what": "the crystal stops: longest that a switch at the panel stays on",
+     "value": 4.8,
+     "limit": 7.816,
+     "unit": "us",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:U6"
+     ],
+     "what": "a bit of the flash flips: time until the drivers are off",
+     "value": 314.35,
+     "limit": 1000,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:K1",
+      "part:K2"
+     ],
+     "what": "a bit of the flash flips: time until both relays' coils are off",
+     "value": 314.35,
+     "limit": 1000.01,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:T1"
+     ],
+     "what": "a bit of the flash flips: longest that a switch at the panel stays on",
+     "value": 4.3,
+     "limit": 7.816,
+     "unit": "us",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:U6"
+     ],
+     "what": "the thermistor says 5 % over the limit: time until the drivers are off",
+     "value": 7.759,
+     "limit": 100,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:K1",
+      "part:K2"
+     ],
+     "what": "the thermistor says 5 % over the limit: time until both relays' coils are off",
+     "value": 7.769,
+     "limit": 100.01,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:T1"
+     ],
+     "what": "the thermistor says 5 % over the limit: longest that a switch at the panel stays on",
+     "value": 4.2,
+     "limit": 7.816,
+     "unit": "us",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:U6"
+     ],
+     "what": "the thermistor comes off: time until the drivers are off",
+     "value": 7.227,
+     "limit": 100,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:K1",
+      "part:K2"
+     ],
+     "what": "the thermistor comes off: time until both relays' coils are off",
+     "value": 7.237,
+     "limit": 100.01,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:T1"
+     ],
+     "what": "the thermistor comes off: longest that a switch at the panel stays on",
+     "value": 4.2,
+     "limit": 7.816,
+     "unit": "us",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:U6"
+     ],
+     "what": "something else in the program writes over a limit: time until the drivers are off",
+     "value": 0.039,
+     "limit": 10,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:K1",
+      "part:K2"
+     ],
+     "what": "something else in the program writes over a limit: time until both relays' coils are off",
+     "value": 0.039,
+     "limit": 10.01,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:T1"
+     ],
+     "what": "something else in the program writes over a limit: longest that a switch at the panel stays on",
+     "value": 4.1,
+     "limit": 7.816,
+     "unit": "us",
+     "sense": "at most",
+     "holds": true
+    }
+   ]
+  },
+  {
+   "station": "house-hydro-quebec",
+   "verdict": "pass",
+   "says": "the longest island lives 1551.5 ms with one inverter, 1575.7 ms with two inverters, 1321 ms with a motor in the house, 1582.8 ms with an inverter on its ramp",
+   "findings": [
+    {
+     "on": [
+      "net:LG"
+     ],
+     "what": "longest island with one inverter",
+     "value": 1551.53,
+     "limit": 2000,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "net:LG"
+     ],
+     "what": "longest island with two inverters",
+     "value": 1575.65,
+     "limit": 2000,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "net:LG"
+     ],
+     "what": "longest island with a motor in the house",
+     "value": 1320.972,
+     "limit": 2000,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "net:LG"
+     ],
+     "what": "longest island with an inverter on its ramp",
+     "value": 1582.822,
+     "limit": 2000,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    }
+   ],
+   "figures": {
+    "islands": [
+     {
+      "with": "one inverter",
+      "islands": 2000,
+      "longest_ms": 1551.5,
+      "mean_ms": 1111.5,
+      "over_100_ms": 2000,
+      "over_the_limit": 0
+     },
+     {
+      "with": "two inverters",
+      "islands": 2000,
+      "longest_ms": 1575.7,
+      "mean_ms": 1186.6,
+      "over_100_ms": 2000,
+      "over_the_limit": 0
+     },
+     {
+      "with": "a motor in the house",
+      "islands": 2000,
+      "longest_ms": 1321,
+      "mean_ms": 58.4,
+      "over_100_ms": 42,
+      "over_the_limit": 0
+     },
+     {
+      "with": "an inverter on its ramp",
+      "islands": 2000,
+      "longest_ms": 1582.8,
+      "mean_ms": 1106.8,
+      "over_100_ms": 2000,
+      "over_the_limit": 0
+     }
+    ]
+   }
+  },
+  {
+   "station": "jump-hydro-quebec",
+   "verdict": "fail",
+   "says": "the power ends 8.5 ms after a jump to 137 % at the latest, and 1653.4 ms after the plug is pulled",
+   "findings": [
+    {
+     "on": [
+      "net:LG"
+     ],
+     "what": "time from a jump of the mains to 137 % or more until the power ends",
+     "value": 8.531,
+     "limit": 17,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "net:LG"
+     ],
+     "what": "healthy mains that cut the inverter off",
+     "value": 0,
+     "limit": 0.5,
+     "unit": "%",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "net:LF"
+     ],
+     "what": "power two seconds after a small rise of the mains' voltage, as a part of what it was",
+     "value": 98.084,
+     "limit": 95,
+     "unit": "%",
+     "sense": "at least",
+     "holds": true
+    },
+    {
+     "on": [
+      "net:LF"
+     ],
+     "what": "power while the grid's frequency slides by up to 3 Hz a second, as a part of what it was",
+     "value": 91.166,
+     "limit": 90,
+     "unit": "%",
+     "sense": "at least",
+     "holds": true
+    },
+    {
+     "on": [
+      "net:L",
+      "net:N"
+     ],
+     "what": "time from pulling the plug until the blades have under 34 V for good, with sound relays",
+     "value": 750.564,
+     "limit": 100,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": false
+    },
+    {
+     "on": [
+      "net:L",
+      "net:N"
+     ],
+     "what": "time from pulling the plug until the blades have under 34 V for good, with the line's contact welded",
+     "value": 653.82,
+     "limit": 100,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": false
+    },
+    {
+     "on": [
+      "net:L",
+      "net:N"
+     ],
+     "what": "time from pulling the plug until the blades have under 34 V for good, with the neutral's contact welded",
+     "value": 780.912,
+     "limit": 100,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": false
+    },
+    {
+     "on": [
+      "net:LG"
