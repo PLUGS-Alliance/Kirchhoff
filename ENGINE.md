@@ -1,5 +1,7 @@
 # One engine: design, specification and grader apart
 
+See also [PROOF.md](PROOF.md), where proof stops in each layer, and [BENCH-IN-RATTLE.md](BENCH-IN-RATTLE.md), the move of the Bench to Rattle.
+
 The Bench grades a design against one revision of a class specification. Three inputs meet there, and each now lives in one place:
 
 | Input | Where it lives | What reads it |
