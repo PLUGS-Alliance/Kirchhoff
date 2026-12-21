@@ -270,7 +270,7 @@ look(order[viewAt]);
 const checks = [['fit', fit], ['insulation', insulation], ['picture', picture]].filter(r => r[1]);
 const failing = checks.flatMap(([check, f]) => f.findings.filter(x => !x.holds).map(x => ({ ...x, check })));
 const tally = document.getElementById('tally');
-tally.textContent = rooms.map(([room, f]) => `${room} ${f.findings.filter(x => x.holds).length}/${f.findings.length}`).join(' · ');
+tally.textContent = checks.map(([check, f]) => `${check} ${f.findings.filter(x => x.holds).length}/${f.findings.length}`).join(' · ');
 const list = document.getElementById('list');
 const card = document.getElementById('card');
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -279,7 +279,7 @@ tally.addEventListener('click', () => {
   card.style.display = 'none';
   if (list.style.display === 'block') { list.style.display = 'none'; light([]); return; }
   list.innerHTML = `<button class="close" type="button">Close</button><h2>What the checks found</h2>
-    <p class="muted">${rooms.map(([room, f]) => `${esc(room)}: ${esc(f.verdict)}, ${f.findings.filter(x => x.holds).length} of ${f.findings.length} hold. ${esc(f.says)}`).join('<br>')}</p>
+    <p class="muted">${checks.map(([check, f]) => `${esc(check)}: ${esc(f.verdict)}, ${f.findings.filter(x => x.holds).length} of ${f.findings.length} hold. ${esc(f.says)}`).join('<br>')}</p>
     <p class="muted">Tap a finding to light the parts it is about.</p>` +
     failing.map((f, i) => `<div class="find" data-i="${i}">${esc(f.check)} · ${said(f)}<br><span class="muted">${esc(f.on.join(', '))}</span></div>`).join('');
   list.style.display = 'block';
