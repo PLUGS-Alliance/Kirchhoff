@@ -457,7 +457,13 @@
   }
  },
  "reference_types": {
-  "about": "What the gates need of the reference's own types, which say no kind of their own, where bench/kinds.json doesn't say it: the pins of its relay's coil, the supply's end first, and the pin of its transformer's winding that fills a store through a diode. A hand-in's types come from the catalogue. bench/complete.py and bench/small.py hold these in their code.",
+  "about": "What the gates need of the reference's own types, which say no kind of their own, where bench/kinds.json doesn't say it: what a capacitor type stands for, the type of the chip's crystal, the pins of its relay's coil, the supply's end first, and the pin of its transformer's winding that fills a store through a diode. A hand-in's types come from the catalogue and say their kind. bench/complete.py and bench/small.py hold these in their code.",
+  "stand_for": {
+   "film-x2": "film-x2",
+   "film-x2-small": "film-x2",
+   "bulk": "bulk"
+  },
+  "crystal": "crystal",
   "relay_coil": [
    "A1",
    "A2"

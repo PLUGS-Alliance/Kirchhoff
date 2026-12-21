@@ -1,5 +1,5 @@
 //! The names of one device that the gates ask about, read from the family's files and not written in the gates' code:
-//! which net plays which part, and which pins of the chip read or hold what.
+//! which net plays which part, which pins of the chip read or hold what, and what the reference's own types stand for.
 //!
 //! `bench/family.json` holds them all but three: the chip's pins that read the line, the neutral and the link are
 //! `nets.reads` of `bench/circuit.json`, which the decks read too. A second device of the family, or a copy of this one
@@ -26,6 +26,8 @@ pub struct Roles {
     pub bridge_return: String,
     /// The pin of a switch that its driver moves.
     pub gate_pin: String,
+    /// The kinds through which a power net leads to the line or the neutral.
+    pub path: Vec<String>,
     /// The pin of a hand-in's relay that its coil is driven on: the pin of `pins.relay` that `roles.drive_pins` names.
     pub relay_drive: String,
     /// `sense`: the chip's ground and supply, the nets it reads the current and the heat on, and its pin for the panel.
@@ -44,10 +46,14 @@ pub struct Roles {
     pub stop_pin: String,
     pub reset_pin: String,
     pub start_pin: String,
-    /// `reference_types`: the pins of the reference's relay's coil, the supply's end first, and the pin of its
-    /// transformer's winding that fills a store.
+    /// `reference_types`: what the reference's own types stand for where they say no kind, the type of its crystal, the
+    /// pins of its relay's coil (the supply's end first), and the pin of its transformer's winding that fills a store.
+    pub stands_for: Vec<(String, String)>,
+    pub crystal: String,
     pub relay_coil: (String, String),
     pub store_winding: String,
+    /// `builder.derive.shunt_type`: the type that the builder gives a shunt.
+    pub shunt_type: String,
 }
 
 fn found<'a>(file: &'a Json, keys: &[&str], whose: &str) -> Result<&'a Json, String> {
@@ -102,6 +108,13 @@ impl Roles {
             Some(pin) => pin,
             None => return Err(format!("{}: sense.reads has no pin for the panel", whose)),
         };
+        let mut stands_for = Vec::new();
+        for (name, said) in crate::data::fields(found(family, &["reference_types", "stand_for"], whose)?) {
+            match text(&said) {
+                Some(kind) => stands_for.push((name, String::from(kind))),
+                None => return Err(format!("{}: reference_types.stand_for.{} is no name", whose, name)),
+            }
+        }
         let coil = words(family, &["reference_types", "relay_coil"], whose)?;
         if coil.len() != 2 {
             return Err(format!("{}: reference_types.relay_coil names two pins", whose));
@@ -116,6 +129,7 @@ impl Roles {
             link_return: word(family, &["roles", "link_return"], whose)?,
             bridge_return: word(family, &["roles", "bridge_return"], whose)?,
             gate_pin: word(family, &["roles", "gate_pin"], whose)?,
+            path: words(family, &["roles", "path"], whose)?,
             relay_drive,
             ground: word(family, &["sense", "ground"], whose)?,
             supply: word(family, &["sense", "supply"], whose)?,
@@ -129,8 +143,30 @@ impl Roles {
             stop_pin: word(family, &["board", "chip", "stop"], whose)?,
             reset_pin: word(family, &["board", "chip", "reset"], whose)?,
             start_pin: word(family, &["board", "chip", "start"], whose)?,
+            stands_for,
+            crystal: word(family, &["reference_types", "crystal"], whose)?,
             relay_coil: (coil[0].clone(), coil[1].clone()),
             store_winding: word(family, &["reference_types", "store_winding"], whose)?,
+            shunt_type: word(family, &["builder", "derive", "shunt_type"], whose)?,
         })
+    }
+
+    /// The kinds of `path`, as the circuit's questions take them.
+    pub fn path_kinds(&self) -> Vec<&str> {
+        let mut out = Vec::new();
+        for kind in &self.path {
+            out.push(kind.as_str());
+        }
+        out
+    }
+
+    /// What a type of the reference that says no kind stands for, if `reference_types.stand_for` names it.
+    pub fn stands_for(&self, type_name: &str) -> Option<String> {
+        for (name, kind) in &self.stands_for {
+            if name.as_str() == type_name {
+                return Some(kind.clone());
+            }
+        }
+        None
     }
 }

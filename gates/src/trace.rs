@@ -83,7 +83,7 @@ pub fn trace(b: &mut Board, at: usize) -> Result<(), String> {
     let mut terminal_l = net(roles.line.as_str());
     let mut terminal_n = net(roles.neutral.as_str());
     for p in &c.parts {
-        if p.type_name.as_str() == "mains-terminal" {
+        if p.kind.as_str() == "mains" {
             let blades = c.kinds.join_pins(p.kind.as_str())?;
             terminal_l = p.pin(blades[0].0.as_str());
             terminal_n = p.pin(blades[0].1.as_str());

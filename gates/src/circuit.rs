@@ -209,6 +209,20 @@ impl Kinds {
         None
     }
 
+    /// Whether `carry` leaves this type out of its kind's main current (`except`): a chip's fuse is no fuse of the mains.
+    pub fn leaves_out(&self, kind: &str, type_name: &str) -> bool {
+        for (name, except, _) in &self.carry {
+            if name.as_str() == kind {
+                for named in except {
+                    if named.as_str() == type_name {
+                        return true;
+                    }
+                }
+            }
+        }
+        false
+    }
+
     /// The two pins that `ends` names for a kind: a switch's drain, then its source; a relay's two contacts.
     pub fn end_pins(&self, kind: &str) -> Result<(String, String), String> {
         for (name, pair) in &self.ends {

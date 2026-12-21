@@ -219,7 +219,7 @@ impl<'a> Board<'a> {
     }
 
     pub(crate) fn is_shunt(&self, p: &Part) -> Result<bool, String> {
-        Ok(p.type_name.as_str() == "shunt" || self.c.own_kind(p)?.as_deref() == Some("shunt"))
+        Ok(p.type_name == self.c.roles.shunt_type || self.c.own_kind(p)?.as_deref() == Some("shunt"))
     }
 
     pub(crate) fn shunts(&self) -> Result<Vec<String>, String> {
@@ -690,7 +690,7 @@ fn rules(b: &mut Board) -> Result<(), String> {
 
     // 14. The crystal's two capacitors suit it.
     for p in &c.parts {
-        if p.type_name.as_str() != "crystal" {
+        if p.type_name != r.crystal {
             continue;
         }
         let mut sides = Vec::new();
@@ -1092,7 +1092,7 @@ fn clamps(b: &mut Board, burns: &mut Vec<(String, f64, f64)>) -> Result<(), Stri
 /// their highest: a relaxation of the resistor network, with the mains, the link and the grounds held.
 fn spread(c: &Circuit, burns: &mut Vec<(String, f64, f64)>, resistors: &[Edge], ties: f64, high: f64) -> Result<(), String> {
     let top = si(path(&c.device, &["rating", "voltage"])?)? * high * 2.0f64.sqrt();
-    let way = ["fuse", "relay", "coil", "choke"];
+    let way = c.roles.path_kinds();
     let mut fixed: Vec<(Net, f64)> = Vec::new();
     let set = |fixed: &mut Vec<(Net, f64)>, at: &Net, volts: f64| {
         for row in fixed.iter_mut() {

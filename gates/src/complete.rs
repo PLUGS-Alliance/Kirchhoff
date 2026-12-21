@@ -10,8 +10,6 @@ use crate::circuit::{net, Circuit, Net, Nets, Part};
 use crate::data::{path, Limits};
 use std::f64::consts::PI;
 
-const WAY: [&str; 4] = ["coil", "choke", "fuse", "relay"];
-
 #[derive(Clone)]
 pub struct Row {
     pub function: String,
@@ -85,7 +83,7 @@ pub fn cut(c: &Circuit, open: &[String], start: &str) -> Result<Nets, String> {
                     listed = true;
                 }
             }
-            let carries = WAY.contains(&p.kind.as_str()) || ["fet-high", "diode", "transformer", "fet-low"].contains(&p.kind.as_str());
+            let carries = c.roles.path.contains(&p.kind) || ["fet-high", "diode", "transformer", "fet-low"].contains(&p.kind.as_str());
             if listed || (!carries && !shunt) {
                 continue;
             }
@@ -106,17 +104,13 @@ pub fn cut(c: &Circuit, open: &[String], start: &str) -> Result<Nets, String> {
     Ok(seen)
 }
 
-/// The kind that a part's own type says, or what the reference's type names stand for.
+/// The kind that a part's own type says, or what the reference's type names stand for (bench/family.json's
+/// `reference_types.stand_for`).
 fn own(c: &Circuit, p: &Part) -> Result<Option<String>, String> {
     if let Some(kind) = c.own_kind(p)? {
         return Ok(Some(kind));
     }
-    Ok(match p.type_name.as_str() {
-        "film-x2" => Some(String::from("film-x2")),
-        "film-x2-small" => Some(String::from("film-x2")),
-        "bulk" => Some(String::from("bulk")),
-        _ => None,
-    })
+    Ok(c.roles.stands_for(p.type_name.as_str()))
 }
 
 fn is_own(c: &Circuit, p: &Part, kind: &str) -> Result<bool, String> {
@@ -203,8 +197,9 @@ pub fn functions<L: Limits>(c: &Circuit, limits: &L, table: &Functions, low_line
     let amps = mains_current(c, low_line)?;
     let r = &c.roles;
     let (line, neutral) = (r.line.as_str(), r.neutral.as_str());
-    let to_l = c.leading_to(&WAY, line);
-    let to_n = c.leading_to(&WAY, neutral);
+    let way = r.path_kinds();
+    let to_l = c.leading_to(&way, line);
+    let to_n = c.leading_to(&way, neutral);
     let mains = to_l.union(&to_n);
 
     // A contact that opens each line, each behind an output of its own.
@@ -260,7 +255,8 @@ pub fn functions<L: Limits>(c: &Circuit, limits: &L, table: &Functions, low_line
 
     let mut fuses = Vec::new();
     for name in c.of(&["fuse"]) {
-        if part(c, &name).type_name.as_str() != "chip-fuse" {
+        let p = part(c, &name);
+        if !c.kinds.leaves_out(p.kind.as_str(), p.type_name.as_str()) {
             fuses.push(name);
         }
     }
@@ -458,13 +454,14 @@ pub fn functions<L: Limits>(c: &Circuit, limits: &L, table: &Functions, low_line
 pub fn ratings<L: Limits>(c: &Circuit, limits: &L, low_line: f64) -> Result<Vec<Rating>, String> {
     let mut rows = Vec::new();
     let amps = mains_current(c, low_line)?;
-    let to_l = c.leading_to(&WAY, c.roles.line.as_str());
-    let to_n = c.leading_to(&WAY, c.roles.neutral.as_str());
+    let way = c.roles.path_kinds();
+    let to_l = c.leading_to(&way, c.roles.line.as_str());
+    let to_n = c.leading_to(&way, c.roles.neutral.as_str());
     let mains = to_l.union(&to_n);
     for p in &c.parts {
         let kind = p.kind.as_str();
         let ends = if ["coil", "relay", "fuse", "varistor", "cap", "tvs"].contains(&kind) { p.end_set()? } else { Nets::new() };
-        if ["coil", "relay", "fuse"].contains(&kind) && p.type_name.as_str() != "chip-fuse" && ends.within(&mains) {
+        if ["coil", "relay", "fuse"].contains(&kind) && !c.kinds.leaves_out(kind, p.type_name.as_str()) && ends.within(&mains) {
             let coil = c.figure_or(p, "most_mean", 3.8)?;
             let relay = c.figure_or(p, "contact_amps", 16.0)?;
             let fuse = c.figure_or(p, "rated", 4.0)? * 0.8;
@@ -481,7 +478,7 @@ pub fn ratings<L: Limits>(c: &Circuit, limits: &L, low_line: f64) -> Result<Vec<
     let mut cans = Vec::new();
     for name in c.of(&["cap"]) {
         let p = part(c, &name);
-        if c.own_kind(p)?.as_deref() == Some("bulk") || p.type_name.as_str() == "bulk" {
+        if c.own_kind(p)?.as_deref() == Some("bulk") || c.roles.stands_for(p.type_name.as_str()).as_deref() == Some("bulk") {
             cans.push(name);
         }
     }
