@@ -1,0 +1,17 @@
+load("@rattle//bazel:rules.bzl", "rattle_library", "rattle_test")
+
+# Paths and files as Python's pathlib, shutil and subprocess (text mode) give them, for the ports of the full run's
+# scripts. It reads and writes files through Rattle's own library and starts no program, so it is proved memory-safe.
+rattle_library(
+    name = "pypath",
+    visibility = ["//visibility:public"],
+    deps = [
+        "//pyjson",
+        "@rattle//library/std",
+    ],
+)
+
+rattle_test(
+    name = "pypath_test",
+    crate = ":pypath",
+)
