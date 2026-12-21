@@ -2,13 +2,14 @@
 
 A model hands in a design of the micro-inverter family as JSON: a list of catalogue parts and the nets that each part joins (`bench/brief.md` tells it how). This crate checks the hand-in against the family's rules and builds a whole device file from it, by adding the given control board of the family's reference device. The twin's rooms and the Bench's stations read that file. A hand-in that breaks a rule gets no device file. It gets refusals instead, each a sentence that names the part and the rule, such as "Q3.S has to be on PGND, where its driver stands".
 
-It is a port of `bench/family.py`'s `build` to Rattle's Rust dialect, and it gives the same device files and the same refusals (see "Equal to the Python" below).
+It is a port of `bench/family.py`'s `build` and `derive` to Rattle, mostly in its Rust dialect, and it gives the same device files and the same refusals (see "Equal to the Python" below).
 
 ```
 bazel run //family:build -- HAND-IN.json OUT.json [ROOT]
+bazel run //family:build -- --derive DEVICE.json OUT.json [ROOT]
 ```
 
-It writes `OUT.json` and exits with 0, or prints each refusal on a line and exits with 1. It exits with 2 if a data file lacks something it needs. `ROOT` is the repository's folder; without it, the folder `bazel run` was called from.
+The first writes `OUT.json` and exits with 0, or prints each refusal on a line and exits with 1. It exits with 2 if a data file lacks something it needs. `ROOT` is the repository's folder; without it, the folder `bazel run` was called from. `--derive` writes a device file whose sums (the link, the store, the filter, the dividers of the senses) follow from its parts, as `family.derive` does.
 
 ## How it is built
 
@@ -38,7 +39,16 @@ It writes `OUT.json` and exits with 0, or prints each refusal on a line and exit
 - C(V) ∝ 1/√(1 + V/φ) is the textbook model of an abrupt p-n junction's depletion capacitance, as in Sze's *Physics of Semiconductor Devices* [not checked here]. A power MOSFET's C_oss falls faster than that over its first tens of volts, so the 0 V figure is a rough one.
 - 2.3e-8 ohm·m agrees with copper's 1.72e-8 ohm·m at 20 °C, rising about 0.39 % a degree, at 100 °C [not checked here].
 
-**A promise, with a proof.** `src/holds.rt` is plain Rattle, with a contract: if `holds(device, hand_in, board)` says true, the device holds each part that the hand-in kept, and each of its parts is the hand-in's or the board's (`specs/Lib.antt`, `Holds`). `build` runs it on each device that it returns. Writing this contract found a fault, in Python's builder too: a hand-in part named `J1_B` took the place of the board's panel terminal `J1`, and the device was built without it. The brief asks for names of letters and digits, so the Rattle builder now refuses such a name with the brief's sentence. That is the one place where it parts from the Python on purpose.
+## What is proved
+
+The whole crate builds with a verdict: Rattle's prover checks that no part of it has undefined behaviour, in the Rust dialect too. Two modules are plain Rattle, with contracts in `specs/Lib.antt` and proofs in `proofs/`:
+
+- **`src/holds.rt`, what the device holds.** If `holds(device, hand_in, board)` says true, the device holds each part that the hand-in kept, and each of its parts is the hand-in's or one of the board's listed parts (`Holds`). `build` runs it on each device that it returns. Writing this contract found a fault, in Python's builder too: a hand-in part named `J1_B` took the place of the board's panel terminal `J1`, and the device was built without it. The brief asks for names of letters and digits, so the Rattle builder now refuses such a name with the brief's sentence. That is the one place where it parts from the Python on purpose.
+- **`src/apart.rt`, the isolation rule.** If `apart(count, joins, from, to)` says true, no way through the joins leads from a net of `from` to a net of `to` (`Apart`). The isolation rule asks it of the panel's nets and the mains' nets, where each hand-in part gives joins as `roles` in `bench/family.json` says. It marks the nets that the first set reaches, round after round, until a round marks nothing. Then the marks agree across every join (`Closed`), so by induction along a way they agree at its two ends (`alike_along`, `proofs/Apart.antt`); a net of `from` is marked and a net of `to` is not, so no way joins them. It replaces the union-find, which gave the same answers on every case.
+
+Both proofs are of soundness: a true answer means what the spec says. That `holds` and `apart` say true whenever the spec holds is tested, not proved.
+
+A third promise is checked by a test, as it is about data and not code: each refusal quotes a line of `bench/brief.md` that states its rule, and the line is in the brief word for word (`tests/lib.rs`, `brief`).
 
 ## Equal to the Python
 
@@ -47,12 +57,12 @@ Two scripts compare the builders. They are outside the repository, as the task a
 | What | How many | Differ |
 | --- | --- | --- |
 | Hand-ins on file: `bench/reference.json`, `bench/last-night.json`, each `results/bench/*.json` with a design | 12, all built | 0 |
-| Hand-ins made to break each rule, or to keep the rules in odd ways (amounts as numbers, lists, objects, bad units; names; controls; senses; gate parts; and the cases of `bench/test.py`) | 84: 56 refused, 28 built | 0 |
-| `derive` on the reference device, the 12 built hand-ins and 133 devices with the planted faults of `bench/faults/` | 146: 136 derived, 10 refused by both | 0 |
+| Hand-ins made to break each rule, or to keep the rules in odd ways (amounts as numbers, lists, objects, bad units; names; controls; senses; gate parts; twelve ways across the isolation barrier or not; and the cases of `bench/test.py`) | 94: 64 refused, 30 built | 0 |
+| `derive` on the reference device, the built hand-ins (10 distinct) and 135 devices with the planted faults of `bench/faults/` | 146: 136 derived, the 10 built hand-ins refused by both | 0 |
 
 The device files of the reference and last night's hand-in are equal to Python's byte for byte, in the same key order. A check of the comparison itself: a changed amount, a number off by 1e-11 and a missing net each show as a difference.
 
-The tests in `tests/lib.rs` need no Python. `tests/given/` is a copy of the data files as they were when the builders were shown equal. `tests/golden/` holds the device files that Python built then, and what its `derive` made of the reference device. `tests/cases.json` holds the 84 cases as edits on the reference hand-in, with what Python said of each: its refusals, or the names of the device's parts. The tests also check that each refusal quotes a line that is in the brief word for word, and that only the three named below quote none.
+The tests in `tests/lib.rs` need no Python. `tests/given/` is a copy of the data files as they were when the builders were shown equal. `tests/golden/` holds the device files that Python built then, and what its `derive` made of the reference device. `tests/cases.json` holds the 94 cases as edits on the reference hand-in, with what Python said of each: its refusals, or the names of the device's parts. The tests also check that each refusal quotes a line that is in the brief word for word, and that only the three named below quote none.
 
 ```
 bazel test //family:test
@@ -71,4 +81,23 @@ These are left as they are, so that the builders stay equal, except the first.
 
 ## Not done yet
 
-FILLED IN AFTER THE BUILD.
+What a stranger would need to build or prove next, roughly in order of what it buys:
+
+1. **Tie the proofs to the device file.** `holds` and `apart` are proved, but the code that gives them their lists (the names of the device's parts, the joins of each part) is in the Rust dialect, which has no contracts. To prove "if `build` returns a device, it holds the hand-in's parts and only the board's besides", `json::Json` needs a model in AnTT (an object as a list of keys and values), and the end of `build` and `wires::isolation` need to move into `.rt` with contracts over it.
+2. **Prove that the checks are complete.** That `apart` says true whenever the nets are apart needs a bound on the rounds: each round that marks something marks a new net, so `count` rounds reach the fixed point. The proof is a measure (the number of unmarked nets) over the round loop.
+3. **State the other rules as properties of the graph.** Each refusal of `wires.rs` (open pins, shorted pairs, reach from the panel and the mains, the bridge's halves and their way to the blades, the shunt) is a property of the netlist graph that can be written in AnTT the way `Apart` is, and then proved of its check. `reach` is a closure like `apart`'s marks; the halves' way to the blades is a path search with a restricted set of kinds; open pins and shorts are counts. The circuit crate's `Route` and `Along` (circuit/specs/Lib.antt) are the same idea and could be shared.
+4. **Prove the number formats.** `py.rs` writes numbers as Python's `%g` and `repr` do, and reads amounts as `deck.si` does. They are tested on every case, not proved. A proof needs a spec of Python's formats in AnTT; Rattle's own float printing is shortest round-trip, which `repr` relies on.
+5. **Read the pins from `bench/kinds.json`.** `family/pins.json` is a stand-in until another session moves deck.py's `ends` and `joins` there. The builder reads it in one place (`data.rs`, `read_pins`).
+6. **Move the callers.** `bench/score.py`, `bench/ask.py`, `bench/test.py`, `bench/classspec.py`, `bench/faults/faults.py` and `stages/s02_supply.py` still call Python's `family.build` or `family.derive`. They can call `bazel run //family:build` (and `--derive`) instead, and Python's builder can stay as the oracle of `compare.py` until they do.
+7. **Names in the code.** Kind names (`res`, `cap`, `coil`, `fet-low` and the like) are still written in `build.rs`, `circuit.rs` and `wires.rs` where a rule is about one kind. They are the family's vocabulary more than its facts, but a rule table in `bench/family.json` could hold them.
+8. **The models behind the figures.** The square-root law for a switch's output capacitance, the knee and slope of a diode, and the winding resistance from the window are the Python Bench's first-order models, with figures from the family file. Each needs a source checked against a data sheet before the decks lean on it.
+
+## Building
+
+| What | Time |
+| --- | --- |
+| First Bazel build of the library on this machine (Rattle's `core` theorem, shared with other sessions) | 54 min, at a load of 45 to 95 on 20 cores |
+| `bazel test //family:build //family:test` after a change to `family/` | 1 to 2 min |
+| A proof trial of the crate outside Bazel, on a library another worktree built | 10 s for one module, 45 s for the crate |
+| An unproved compile of the crate outside Bazel | under 1 s |
+| One build of a hand-in, proved binary | 0.04 s |
