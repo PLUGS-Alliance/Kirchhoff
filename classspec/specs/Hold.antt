@@ -1,0 +1,8 @@
+-- A binary64 number between two bounds, both counted: what `hold` in `src/hold.rt` returns.
+
+from RattleIeee.Compare use le
+from RattleIeee.Float use Float
+from RattleTriples.Tests use T
+
+abbrev pub Held : Float → Float → Float → Type 0
+Held least most x = T (le least x) × T (le x most)

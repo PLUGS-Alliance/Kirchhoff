@@ -1,0 +1,24 @@
+{
+ "rating": {
+  "power": [
+   "250 W",
+   "K",
+   "design"
+  ],
+  "most_current": [
+   "3 A",
+   "E",
+   "design, the most that it ever sends into the house, also with a program that has forgotten its limits"
+  ],
+  "voltage": [
+   "120 V",
+   "K",
+   "dgtir, App D.1"
+  ],
+  "frequency": [
+   "60 Hz",
+   "K",
+   "dgtir, App D.1"
+  ]
+ }
+}

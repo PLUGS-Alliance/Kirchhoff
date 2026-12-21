@@ -1,0 +1,933 @@
+{
+ "model": "claude-sonnet-5-5",
+ "round": 3,
+ "usd": 0.4333,
+ "built": true,
+ "score": 0.9448,
+ "ranked": true,
+ "completeness": 1.0,
+ "index": 0.9448,
+ "progress": 1.0,
+ "missing": [],
+ "figures": {
+  "heat": 0.04259,
+  "loss": 0.0712,
+  "margin": 0.04501,
+  "price": 55.348,
+  "mass": 417.67
+ },
+ "ratios": {
+  "loss": 1.0337,
+  "margin": 0.409,
+  "heat": 2.4047,
+  "price": 0.9127,
+  "mass": 0.9512
+ },
+ "least_margin": "noise, net:L: noise over the limit for homes, at 198 kHz: -0.4 of 0 dB",
+ "rooms": [
+  {
+   "room": "stage",
+   "verdict": "pass",
+   "says": "at the peak it fills for 49% and empties for 31% of a period",
+   "broken": [],
+   "nearest": [
+    {
+     "on": [
+      "device"
+     ],
+     "what": "the share of a period that a switch is on",
+     "value": 48.8974,
+     "limit": 60.0,
+     "unit": "%",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "device"
+     ],
+     "what": "the share of a period that the stage needs to fill and empty at the peak",
+     "value": 79.4489,
+     "limit": 98.0,
+     "unit": "%",
+     "sense": "at most",
+     "holds": true
+    }
+   ]
+  },
+  {
+   "room": "ratings",
+   "verdict": "pass",
+   "says": "steady currents and voltages beside the sheets",
+   "broken": [],
+   "nearest": [
+    {
+     "on": [
+      "part:RV1"
+     ],
+     "what": "steady voltage",
+     "value": 132.0,
+     "limit": 175.0,
+     "unit": "V",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:CM1"
+     ],
+     "what": "steady current",
+     "value": 2.3148,
+     "limit": 4.0,
+     "unit": "A",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:CM2"
+     ],
+     "what": "steady current",
+     "value": 2.3148,
+     "limit": 4.0,
+     "unit": "A",
+     "sense": "at most",
+     "holds": true
+    }
+   ]
+  },
+  {
+   "room": "loads",
+   "verdict": "pass",
+   "says": "249.53 W sent and 21.61 W lost at full load; 92.88% on the weighted mean",
+   "broken": [],
+   "nearest": [
+    {
+     "on": [
+      "device"
+     ],
+     "what": "distortion of the current at 100% load, as a share of the rated current",
+     "value": 4.0503,
+     "limit": 5.0,
+     "unit": "%",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:D2"
+     ],
+     "what": "voltage",
+     "value": 383.1065,
+     "limit": 650.0,
+     "unit": "V",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:D1"
+     ],
+     "what": "voltage",
+     "value": 382.5911,
+     "limit": 650.0,
+     "unit": "V",
+     "sense": "at most",
+     "holds": true
+    }
+   ]
+  },
+  {
+   "room": "surge",
+   "verdict": "pass",
+   "says": "the hardest hit is QAH, voltage in a surge of 6 kV: 624 of 800 V",
+   "broken": [],
+   "nearest": [
+    {
+     "on": [
+      "part:QAH"
+     ],
+     "what": "voltage in a surge of 6 kV",
+     "value": 624.4583,
+     "limit": 800.0,
+     "unit": "V",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:QAH2"
+     ],
+     "what": "voltage in a surge of 6 kV",
+     "value": 624.4583,
+     "limit": 800.0,
+     "unit": "V",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:QBL"
+     ],
+     "what": "voltage in a surge of 6 kV",
+     "value": 624.4555,
+     "limit": 800.0,
+     "unit": "V",
+     "sense": "at most",
+     "holds": true
+    }
+   ]
+  },
+  {
+   "room": "closing",
+   "verdict": "pass",
+   "says": "14.9 A when the contacts close at the peak, 0.2 A at the zero crossing",
+   "broken": [],
+   "nearest": [
+    {
+     "on": [
+      "part:K1"
+     ],
+     "what": "rush when its contact closes at the mains' peak",
+     "value": 14.9,
+     "limit": 30.0,
+     "unit": "A",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:K2"
+     ],
+     "what": "rush when its contact closes at the mains' peak",
+     "value": 14.9,
+     "limit": 30.0,
+     "unit": "A",
+     "sense": "at most",
+     "holds": true
+    }
+   ]
+  },
+  {
+   "room": "weld",
+   "verdict": "pass",
+   "says": "the link stays at 5 V with sound contacts and reaches 168 V or more with a welded one",
+   "broken": [],
+   "nearest": [
+    {
+     "on": [
+      "net:LINK"
+     ],
+     "what": "link voltage with one sound contact closed, so that a sound relay isn't called welded",
+     "value": 5.2318,
+     "limit": 40.0,
+     "unit": "V",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:K1"
+     ],
+     "what": "link voltage that tells that it has welded, 0.1 s after K2 closes",
+     "value": 168.0071,
+     "limit": 80.0,
+     "unit": "V",
+     "sense": "at least",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:K2"
+     ],
+     "what": "link voltage that tells that it has welded, 0.1 s after K1 closes",
+     "value": 168.0071,
+     "limit": 80.0,
+     "unit": "V",
+     "sense": "at least",
+     "holds": true
+    }
+   ]
+  },
+  {
+   "room": "sensing",
+   "verdict": "pass",
+   "says": "with the relays open the chip reads 100% of the mains",
+   "broken": [],
+   "nearest": [
+    {
+     "on": [
+      "net:VL",
+      "net:VN"
+     ],
+     "what": "what the chip reads of the mains with the relays open, as a share of what there is",
+     "value": 99.9974,
+     "limit": 98.0,
+     "unit": "%",
+     "sense": "at least",
+     "holds": true
+    }
+   ]
+  },
+  {
+   "room": "unplugged",
+   "verdict": "pass",
+   "says": "the blades have 29 V or less from 0.1 s on",
+   "broken": [],
+   "nearest": [
+    {
+     "on": [
+      "net:L",
+      "net:N",
+      "part:K1"
+     ],
+     "what": "voltage on the blades 0.1 s after unplugging, with K1 welded",
+     "value": 28.6121,
+     "limit": 34.0,
+     "unit": "V",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "net:L",
+      "net:N",
+      "part:K2"
+     ],
+     "what": "voltage on the blades 0.1 s after unplugging, with K2 welded",
+     "value": 28.495,
+     "limit": 34.0,
+     "unit": "V",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "net:L",
+      "net:N"
+     ],
+     "what": "voltage on the blades 0.1 s after unplugging, as built",
+     "value": 13.1804,
+     "limit": 34.0,
+     "unit": "V",
+     "sense": "at most",
+     "holds": true
+    }
+   ]
+  },
+  {
+   "room": "noise",
+   "verdict": "pass",
+   "says": "0 dB under the limit for homes at its worst",
+   "broken": [],
+   "nearest": []
+  },
+  {
+   "room": "trip",
+   "verdict": "pass",
+   "says": "PASS: the longest of 5104 islands lived 89 ms, and the rule allows 160 ms.",
+   "broken": [],
+   "nearest": [
+    {
+     "on": [
+      "device"
+     ],
+     "what": "distortion in the closed loop",
+     "value": 4.1,
+     "limit": 5.0,
+     "unit": "%",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "device"
+     ],
+     "what": "the longest island",
+     "value": 89.0,
+     "limit": 160.0,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "device"
+     ],
+     "what": "healthy mains that cut it off",
+     "value": 0.2,
+     "limit": 0.5,
+     "unit": "%",
+     "sense": "at most",
+     "holds": true
+    }
+   ]
+  },
+  {
+   "room": "heat",
+   "verdict": "pass",
+   "says": "about 84 degC in the box; the nearest to its limit is RV1 at 84 of 85 degC",
+   "broken": [],
+   "nearest": [
+    {
+     "on": [
+      "part:RV1"
+     ],
+     "what": "temperature at 50 degC and full load, estimated",
+     "value": 83.5095,
+     "limit": 85.0,
+     "unit": "degC",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:DC2"
+     ],
+     "what": "temperature at 50 degC and full load, estimated",
+     "value": 144.6068,
+     "limit": 150.0,
+     "unit": "degC",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:DC1"
+     ],
+     "what": "temperature at 50 degC and full load, estimated",
+     "value": 144.5331,
+     "limit": 150.0,
+     "unit": "degC",
+     "sense": "at most",
+     "holds": true
+    }
+   ]
+  }
+ ],
+ "design": {
+  "name": "two-phase-DCM-flyback-unfolding-microinverter-v3",
+  "sense": {
+   "line": "LF",
+   "neutral": "NF"
+  },
+  "control": {
+   "switching": "100 kHz"
+  },
+  "parts": {
+   "T1": {
+    "type": "core-pq35-35-n97",
+    "primary": 8,
+    "secondary": 24,
+    "magnetising": "4.5 uH",
+    "pins": {
+     "PV": "PV",
+     "SW": "SW1",
+     "SA": "SA1",
+     "SR": "HRET"
+    }
+   },
+   "T2": {
+    "type": "core-pq35-35-n97",
+    "primary": 8,
+    "secondary": 24,
+    "magnetising": "4.5 uH",
+    "pins": {
+     "PV": "PV",
+     "SW": "SW2",
+     "SA": "SA2",
+     "SR": "HRET"
+    }
+   },
+   "Q1": {
+    "type": "fet-low-200V-10m7",
+    "pins": {
+     "G": "PHASE1",
+     "D": "SW1",
+     "S": "PGND"
+    }
+   },
+   "Q2": {
+    "type": "fet-low-200V-10m7",
+    "pins": {
+     "G": "PHASE2",
+     "D": "SW2",
+     "S": "PGND"
+    }
+   },
+   "D1": {
+    "type": "sic-650V-4A-STPSC4H065B",
+    "pins": {
+     "A": "SA1",
+     "K": "LINK"
+    }
+   },
+   "D2": {
+    "type": "sic-650V-4A-STPSC4H065B",
+    "pins": {
+     "A": "SA2",
+     "K": "LINK"
+    }
+   },
+   "DC1": {
+    "type": "ufast-600V-2A-STTH2R06U",
+    "pins": {
+     "A": "SW1",
+     "K": "CLP1"
+    }
+   },
+   "CC1": {
+    "type": "ceramic",
+    "value": "100 nF",
+    "volts": "250 V",
+    "pins": {
+     "1": "CLP1",
+     "2": "PV"
+    }
+   },
+   "RC1": {
+    "type": "res",
+    "ohms": "4.7 kohm",
+    "watts": "5 W",
+    "pins": {
+     "1": "CLP1",
+     "2": "PV"
+    }
+   },
+   "DC2": {
+    "type": "ufast-600V-2A-STTH2R06U",
+    "pins": {
+     "A": "SW2",
+     "K": "CLP2"
+    }
+   },
+   "CC2": {
+    "type": "ceramic",
+    "value": "100 nF",
+    "volts": "250 V",
+    "pins": {
+     "1": "CLP2",
+     "2": "PV"
+    }
+   },
+   "RC2": {
+    "type": "res",
+    "ohms": "4.7 kohm",
+    "watts": "5 W",
+    "pins": {
+     "1": "CLP2",
+     "2": "PV"
+    }
+   },
+   "CB1": {
+    "type": "bulk-upw1j222",
+    "pins": {
+     "+": "PV",
+     "-": "PGND"
+    }
+   },
+   "CB2": {
+    "type": "bulk-upw1j222",
+    "pins": {
+     "+": "PV",
+     "-": "PGND"
+    }
+   },
+   "CB3": {
+    "type": "bulk-upw1j222",
+    "pins": {
+     "+": "PV",
+     "-": "PGND"
+    }
+   },
+   "CB4": {
+    "type": "bulk-upw1j222",
+    "pins": {
+     "+": "PV",
+     "-": "PGND"
+    }
+   },
+   "CP1": {
+    "type": "ceramic",
+    "value": "22 uF",
+    "volts": "100 V",
+    "pins": {
+     "1": "PV",
+     "2": "PGND"
+    }
+   },
+   "CP2": {
+    "type": "ceramic",
+    "value": "22 uF",
+    "volts": "100 V",
+    "pins": {
+     "1": "PV",
+     "2": "PGND"
+    }
+   },
+   "CLK": {
+    "type": "x2-2p2uF-22.5mm",
+    "pins": {
+     "1": "LINK",
+     "2": "HRET"
+    }
+   },
+   "TVS1": {
+    "type": "tvs-200V-1500W-SMCJ200A",
+    "pins": {
+     "1": "LINK",
+     "2": "HRET"
+    }
+   },
+   "QAH": {
+    "type": "fet-high-800V-280m",
+    "pins": {
+     "G": "AH",
+     "D": "LINK",
+     "S": "HA"
+    }
+   },
+   "QAH2": {
+    "type": "fet-high-800V-280m",
+    "pins": {
+     "G": "AH",
+     "D": "LINK",
+     "S": "HA"
+    }
+   },
+   "QAL": {
+    "type": "fet-high-800V-280m",
+    "pins": {
+     "G": "AL",
+     "D": "HA",
+     "S": "BRET"
+    }
+   },
+   "QAL2": {
+    "type": "fet-high-800V-280m",
+    "pins": {
+     "G": "AL",
+     "D": "HA",
+     "S": "BRET"
+    }
+   },
+   "QBH": {
+    "type": "fet-high-800V-280m",
+    "pins": {
+     "G": "BH",
+     "D": "LINK",
+     "S": "HB"
+    }
+   },
+   "QBH2": {
+    "type": "fet-high-800V-280m",
+    "pins": {
+     "G": "BH",
+     "D": "LINK",
+     "S": "HB"
+    }
+   },
+   "QBL": {
+    "type": "fet-high-800V-280m",
+    "pins": {
+     "G": "BL",
+     "D": "HB",
+     "S": "BRET"
+    }
+   },
+   "QBL2": {
+    "type": "fet-high-800V-280m",
+    "pins": {
+     "G": "BL",
+     "D": "HB",
+     "S": "BRET"
+    }
+   },
+   "RS": {
+    "type": "shunt",
+    "ohms": "20 mohm",
+    "pins": {
+     "1": "BRET",
+     "2": "HRET"
+    }
+   },
+   "LDA": {
+    "type": "coil-bourns-33u-11A",
+    "pins": {
+     "1": "HA",
+     "2": "CA"
+    }
+   },
+   "LDB": {
+    "type": "coil-bourns-33u-11A",
+    "pins": {
+     "1": "HB",
+     "2": "CB"
+    }
+   },
+   "XC2": {
+    "type": "x2-220nF-15mm",
+    "pins": {
+     "1": "CA",
+     "2": "CB"
+    }
+   },
+   "CM1": {
+    "type": "choke-tdk-3m3-4A",
+    "pins": {
+     "A1": "CA",
+     "A2": "LM",
+     "B1": "CB",
+     "B2": "NM"
+    }
+   },
+   "CM2": {
+    "type": "choke-tdk-3m3-4A",
+    "pins": {
+     "A1": "LM",
+     "A2": "LR",
+     "B1": "NM",
+     "B2": "NR"
+    }
+   },
+   "K1": {
+    "type": "relay-105C-gap3-finder",
+    "pins": {
+     "COIL": "RELAY1",
+     "C1": "LR",
+     "C2": "LF"
+    }
+   },
+   "K2": {
+    "type": "relay-105C-gap3-finder",
+    "pins": {
+     "COIL": "RELAY2",
+     "C1": "NR",
+     "C2": "NF"
+    }
+   },
+   "F1": {
+    "type": "fuse-6A3-ceramic-021506.3",
+    "pins": {
+     "1": "L",
+     "2": "LF"
+    }
+   },
+   "F2": {
+    "type": "fuse-6A3-ceramic-021506.3",
+    "pins": {
+     "1": "N",
+     "2": "NF"
+    }
+   },
+   "RV1": {
+    "type": "v20e175p",
+    "pins": {
+     "1": "LF",
+     "2": "NF"
+    }
+   },
+   "XC1": {
+    "type": "x2-220nF-15mm",
+    "pins": {
+     "1": "LF",
+     "2": "NF"
+    }
+   },
+   "RB1": {
+    "type": "res",
+    "ohms": "68 kohm",
+    "watts": "0.5 W",
+    "pins": {
+     "1": "LF",
+     "2": "BLM"
+    }
+   },
+   "RB2": {
+    "type": "res",
+    "ohms": "68 kohm",
+    "watts": "0.5 W",
+    "pins": {
+     "1": "BLM",
+     "2": "NF"
+    }
+   },
+   "CY1": {
+    "type": "y2-4n7-Y5V",
+    "pins": {
+     "1": "PGND",
+     "2": "HRET"
+    }
+   }
+  },
+  "why": "The last design passed everything except heat: the 800 V bridge FETs reached 147 degC against 125 degC allowed, and the varistor was slightly over its 85 degC ceiling because the box ran at 87 degC. I put two 800 V FETs in parallel in each bridge position. This halves the bridge conduction loss and the temperature rise of each FET, and it also lowers box heat so the varistor stays under 85 degC. The surge, noise, weld and unplug protections are unchanged: 100 kHz with 4.5 uH, two series CM chokes, the V20E175P varistor, and fuses and bleeders on the blade side."
+ },
+ "class_spec": {
+  "specification": "PLUGS Specification, Part 1 (plug-connected devices), micro-inverter class rev 0, common rev 0, PLUGS-Alliance/plugs@a3e957b",
+  "gate": {
+   "passed": true,
+   "failed": [],
+   "missing_musts": [],
+   "rule": "any hard limit broken, or a part missing that the device cannot be safe without, gives 0 and no rank"
+  },
+  "merits": [
+   {
+    "id": "M1",
+    "name": "Weighted efficiency",
+    "how": "graded: 1 less the energy lost on the weighted mean of the loads",
+    "key": "loss",
+    "value": 0.0712,
+    "weight": 0.35,
+    "graded": true,
+    "vs_reference": 1.0337,
+    "vs_best": 0.9663,
+    "best": {
+     "value": 0.0688,
+     "design": "opus-5-5-round-3"
+    }
+   },
+   {
+    "id": "M2",
+    "name": "Night draw",
+    "how": "not graded: the control board, the relays and the supply that run at night are given, the same for every hand-in",
+    "graded": false,
+    "weight": 0
+   },
+   {
+    "id": "M3",
+    "name": "Energy from a standard year",
+    "how": "not graded apart from M1: the tracker and the program are given, so a year's energy follows the weighted efficiency",
+    "graded": false,
+    "weight": 0
+   },
+   {
+    "id": "M4",
+    "name": "Hot-day output",
+    "how": "graded: the least room under a part's greatest temperature at 50 degC and full load, estimated",
+    "key": "heat",
+    "value": 0.04259,
+    "weight": 0.15,
+    "graded": true,
+    "vs_reference": 2.4047,
+    "vs_best": 0.5871,
+    "best": {
+     "value": 0.07254,
+     "design": "opus-5-5-round-3"
+    }
+   },
+   {
+    "id": "M5",
+    "name": "Energy kept in part shade",
+    "how": "not graded: the tracker is given",
+    "graded": false,
+    "weight": 0
+   },
+   {
+    "id": "M6",
+    "name": "Nuisance trips",
+    "how": "not graded: the program is given. The trip station counts them for the whole device",
+    "graded": false,
+    "weight": 0
+   },
+   {
+    "id": "M7",
+    "name": "Margin on the hard limits",
+    "how": "graded: the least room under any hard limit, as a share of it",
+    "key": "margin",
+    "value": 0.04501,
+    "weight": 0.2,
+    "graded": true,
+    "vs_reference": 0.409,
+    "vs_best": 0.409,
+    "best": {
+     "value": 0.11004,
+     "design": "reference"
+    }
+   },
+   {
+    "id": "M8",
+    "name": "Builds that pass",
+    "how": "shown, weight 0 until PLUGS sets one: the share of 500 draws of the uncertain figures in which the hand-formula checks hold",
+    "value": 100.0,
+    "unit": "%",
+    "weight": 0,
+    "graded": false
+   },
+   {
+    "id": "M9",
+    "name": "Price for each watt",
+    "how": "graded: the parts at 1,000 pieces, mostly estimated",
+    "key": "price",
+    "value": 55.348,
+    "weight": 0.15,
+    "graded": true,
+    "vs_reference": 0.9127,
+    "vs_best": 0.852,
+    "best": {
+     "value": 47.155,
+     "design": "opus-5-5-round-3"
+    }
+   },
+   {
+    "id": "M10",
+    "name": "Mass and volume",
+    "how": "graded: the mass of the parts, mostly estimated. No volume, for a hand-in has no board",
+    "key": "mass",
+    "value": 417.67,
+    "weight": 0.15,
+    "graded": true,
+    "vs_reference": 0.9512,
+    "vs_best": 0.9229,
+    "best": {
+     "value": 385.476,
+     "design": "opus-5-5-round-3"
+    }
+   },
+   {
+    "id": "M11",
+    "name": "Warranty",
+    "how": "not graded: a maker declares it",
+    "graded": false,
+    "weight": 0
+   },
+   {
+    "id": "M12",
+    "name": "Swap and recover",
+    "how": "not graded per hand-in: the box is given. Stage 5 of the Bench scores it for the whole device",
+    "graded": false,
+    "weight": 0
+   }
+  ],
+  "shared_core": "the shared core of design bench v2: margins, losses, cost and size, and how robust a design is",
+  "core": {
+   "parts": 43,
+   "price_usd": 55.348,
+   "mass_g": 417.67,
+   "least_margin": "noise, net:L: noise over the limit for homes, at 198 kHz: -0.4 of 0 dB",
+   "builds_that_pass": 1.0
+  },
+  "index_reference": 0.9448,
+  "index_best": 0.7358,
+  "spreads": {
+   "magnetising": "E: a gapped ferrite core is usually held to +-10 % of its inductance",
+   "panel": "E: the panel's best voltage moves about 0.35 % for each degree, and a day spans some 25 degrees",
+   "clock": "E: an oscillator inside a chip is held to about +-1 %",
+   "mains": "K: CSA C235 and ANSI C84.1 range A runs from 0.95 to 1.05 of 120 V at the service, and B from 0.917 to 1.058; 0.90 is the twin's own low line"
+  },
+  "note": "A diagnostic. No grade here is a target, a reward or a ranking for the first three passes of the loop."
+ },
+ "specification": "PLUGS Specification, Part 1 (plug-connected devices), micro-inverter class rev 0, common rev 0, PLUGS-Alliance/plugs@a3e957b",
+ "stamp": {
+  "specification": "PLUGS Specification, Part 1 (plug-connected devices), micro-inverter class rev 0, common rev 0, PLUGS-Alliance/plugs@a3e957b",
+  "specification_files": {
+   "specification/classes/micro-inverter.json": "08be0db8ee2b8d31471fff7485829d655ea0d44022430b35fa31d1d564b95127",
+   "specification/common.json": "b583be2918be0508564c13b184861b2d95b28370a1bd83d3189ca4cddfbb5820"
+  },
+  "limits": "requirements/limits/micro-inverter.json@c9b023693e2f",
+  "tests": "requirements/micro-inverter.json@ac469d1044db",
+  "bench": "117 files of graders@58b95d396451",
+  "pool": "24 files@d0394692e219",
+  "weights": "bench/weights.json@477975a134f1",
+  "id": "0c1c68eee53b"
+ }
+}
