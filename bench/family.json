@@ -426,6 +426,16 @@
    "least_capacitor": 1e-09,
    "most_contact": 0.03,
    "switches_per_pair": 4
+  },
+  "derive": {
+   "leak_share": 0.006,
+   "supply_volts": 3.3,
+   "shunt_type": "shunt",
+   "least_link": 1e-09,
+   "least_store": 1e-06,
+   "least_coil": 1e-06,
+   "least_leak": 1e-07,
+   "least_capacitor": 1e-09
   }
  },
  "refusals": {

@@ -1,4 +1,5 @@
 //! `build HAND-IN.json OUT.json [ROOT]`: builds a hand-in of the family into a device file.
+//! `build --derive DEVICE.json OUT.json [ROOT]`: writes a device file whose sums follow from its parts.
 //!
 //! It writes the device file to OUT.json and exits with 0, or prints each refusal on a line of its own and exits with 1.
 //! It exits with 2 if it can't read its files. ROOT is the repository's folder, where `bench/family.json` is; without
@@ -7,7 +8,7 @@
 //!
 //! This is the file adapter: it reads the files and hands them to the builder's core, which reads nothing itself.
 
-use family::{build, Given, Refused};
+use family::{build, derive, Given, Refused};
 use json::Json;
 
 fn read(root: &str, path: &str) -> Json {
@@ -28,10 +29,24 @@ fn read(root: &str, path: &str) -> Json {
     }
 }
 
+fn write(device: &Json, path: &str) {
+    let mut out = String::new();
+    device.write(&mut out);
+    out.push('\n');
+    if std::fs::write(path, out).is_err() {
+        eprintln!("build: couldn't write {}", path);
+        std::process::exit(2);
+    }
+}
+
 fn main() {
-    let args: Vec<String> = std::env::args().collect();
+    let mut args: Vec<String> = std::env::args().collect();
+    let deriving = args.len() > 1 && args[1].as_str() == "--derive";
+    if deriving {
+        args.remove(1);
+    }
     if args.len() < 3 {
-        eprintln!("usage: build HAND-IN.json OUT.json [ROOT]");
+        eprintln!("usage: build [--derive] HAND-IN.json OUT.json [ROOT]");
         std::process::exit(2);
     }
     let root = if args.len() > 3 {
@@ -71,20 +86,22 @@ fn main() {
         }
     };
     let said = read(".", args[1].as_str());
+    if deriving {
+        match derive(&said, &data) {
+            Ok(device) => write(&device, args[2].as_str()),
+            Err(fault) => {
+                eprintln!("build: {}", fault);
+                std::process::exit(2);
+            }
+        }
+        return;
+    }
     let hand_in = match said.get("design") {
         Some(design) if matches!(design, Json::Object(_)) => design.clone(),
         _ => said,
     };
     match build(&data, &hand_in) {
-        Ok(device) => {
-            let mut out = String::new();
-            device.write(&mut out);
-            out.push('\n');
-            if std::fs::write(&args[2], out).is_err() {
-                eprintln!("build: couldn't write {}", args[2]);
-                std::process::exit(2);
-            }
-        }
+        Ok(device) => write(&device, args[2].as_str()),
         Err(Refused::Wrong(faults)) => {
             for fault in faults {
                 println!("{}", fault);

@@ -1,0 +1,556 @@
+{
+ "about": "The family of designs that the Bench grades, as data: one or two flyback phases that empty in each period feed a half-sine link, four switches unfold it onto the mains, and a filter follows. bench/family.py reads this file and the reference device to build a device file from a hand-in. The nets, pins, kinds and control numbers here are what bench/brief.md tells the designer. `board` is what every hand-in keeps of the reference: the control board, the panel and the mains terminal, named by reference designator. It was worked out once, on 20 December 2026, by the rule that bench/family.py held in code: the parts that touch no power net, and the small resistors that sense them, less the relays, the gate drivers' own parts and the fuse that a hand-in brings. A second family is a second file like this one, with its own reference.",
+ "reference": "devices/micro-inverter.json",
+ "given_nets": [
+  "PV",
+  "PGND",
+  "L",
+  "N",
+  "LINK",
+  "HRET",
+  "BRET"
+ ],
+ "phases": [
+  "PHASE1",
+  "PHASE2"
+ ],
+ "gates": [
+  "AH",
+  "AL",
+  "BH",
+  "BL"
+ ],
+ "coils": [
+  "RELAY1",
+  "RELAY2"
+ ],
+ "pins": {
+  "relay": [
+   "COIL",
+   "C1",
+   "C2"
+  ],
+  "choke": [
+   "A1",
+   "A2",
+   "B1",
+   "B2"
+  ],
+  "fet-low": [
+   "G",
+   "D",
+   "S"
+  ],
+  "fet-high": [
+   "G",
+   "D",
+   "S"
+  ],
+  "diode-out": [
+   "A",
+   "K"
+  ],
+  "diode-clamp": [
+   "A",
+   "K"
+  ],
+  "bulk": [
+   "+",
+   "-"
+  ],
+  "core": [
+   "PV",
+   "SW",
+   "SA",
+   "SR"
+  ]
+ },
+ "offered": [
+  "core",
+  "fet-low",
+  "fet-high",
+  "diode-out",
+  "diode-clamp",
+  "bulk",
+  "film-x2",
+  "cap-y",
+  "coil",
+  "choke",
+  "relay",
+  "varistor",
+  "tvs",
+  "fuse"
+ ],
+ "plain": [
+  "res",
+  "ceramic",
+  "shunt"
+ ],
+ "control": {
+  "switching": [
+   "Hz",
+   50000.0,
+   200000.0
+  ],
+  "rest": [
+   "s",
+   5e-05,
+   0.0004
+  ],
+  "push": [
+   "%",
+   0.0,
+   0.05
+  ],
+  "swap": [
+   "half-cycles",
+   2,
+   60
+  ],
+  "gain": [
+   "%",
+   0.0,
+   40.0
+  ],
+  "most_push": [
+   "%",
+   0.0,
+   0.6
+  ],
+  "far": [
+   "readings",
+   1,
+   100
+  ],
+  "near": [
+   "readings",
+   10,
+   230
+  ]
+ },
+ "board": {
+  "parts": [
+   "J1",
+   "R3",
+   "R5",
+   "R4",
+   "R6",
+   "U1",
+   "C11",
+   "C12",
+   "C13",
+   "U2",
+   "R7",
+   "R8",
+   "C14",
+   "U3",
+   "C15",
+   "R9",
+   "U4",
+   "U5",
+   "R10",
+   "R11",
+   "R12",
+   "R13",
+   "R14",
+   "R15",
+   "R16",
+   "R17",
+   "R18",
+   "R19",
+   "D5",
+   "D6",
+   "C17",
+   "C18",
+   "C19",
+   "C20",
+   "C21",
+   "C22",
+   "R20",
+   "R21",
+   "R23",
+   "J2",
+   "R26",
+   "C25",
+   "R27",
+   "R28",
+   "R29",
+   "C26",
+   "R30",
+   "R31",
+   "R32",
+   "C27",
+   "R33",
+   "R34",
+   "R35",
+   "C28",
+   "D7",
+   "C29",
+   "R36",
+   "R37",
+   "C30",
+   "U6",
+   "C31",
+   "C32",
+   "C33",
+   "C34",
+   "Y1",
+   "C35",
+   "C36",
+   "R38",
+   "R39",
+   "R40",
+   "D8",
+   "R41",
+   "RT1",
+   "C37",
+   "J3",
+   "U7",
+   "C38",
+   "R44",
+   "R45"
+  ],
+  "line": "LG",
+  "neutral": "N",
+  "cut": [
+   "AC1",
+   "AC2"
+  ]
+ },
+ "sense": {
+  "ground": "GNDM",
+  "supply": "M33",
+  "reads": [
+   {
+    "name": "line",
+    "pin": "PA0",
+    "tops": [
+     "LG",
+     "L"
+    ],
+    "middle": true
+   },
+   {
+    "name": "link",
+    "pin": "PA6",
+    "tops": [
+     "LINK"
+    ]
+   },
+   {
+    "name": "panel",
+    "pin": "PA5",
+    "tops": [
+     "PK"
+    ]
+   }
+  ]
+ },
+ "roles": {
+  "about": "Which given net, gate and pin plays which part in the rules of bench/brief.md, so that the builder in family/ names none of them in code. A kind's pins carry current in pairs, in the order of `pins` above with the drive pins left out: a switch's drain, then its source; a core's primary, its panel pin first, then its secondary; a bulk capacitor's +, then its -. A kind that `pins` doesn't list has the pins of `two_ends`. bench/family.py names these in its code and doesn't read this block.",
+  "panel": "PV",
+  "panel_return": "PGND",
+  "line": "L",
+  "neutral": "N",
+  "link": "LINK",
+  "link_return": "HRET",
+  "bridge_return": "BRET",
+  "halves": [
+   {
+    "name": "A",
+    "high": "AH",
+    "low": "AL",
+    "blade": "L"
+   },
+   {
+    "name": "B",
+    "high": "BH",
+    "low": "BL",
+    "blade": "N"
+   }
+  ],
+  "most_at_each_place": 2,
+  "drive_pins": [
+   "G",
+   "COIL"
+  ],
+  "gate_pin": "G",
+  "two_ends": [
+   "1",
+   "2"
+  ],
+  "path": [
+   "coil",
+   "choke",
+   "fuse",
+   "relay"
+  ]
+ },
+ "builder": {
+  "about": "The figures and limits that the builder uses to read a hand-in and to give its parts the figures that the decks ask for. bench/family.py holds the same numbers in its code. `brief` quotes the line of bench/brief.md that states a limit, and is null where the brief states none.",
+  "amounts": {
+   "res.ohms": {
+    "unit": "ohm",
+    "least": 0.1,
+    "most": 100000000.0,
+    "brief": null
+   },
+   "res.watts": {
+    "unit": "W",
+    "least": 0.05,
+    "most": 10,
+    "brief": "`ohms`, `watts`, up to 10 W",
+    "unsaid": "0.25 W"
+   },
+   "shunt.ohms": {
+    "unit": "ohm",
+    "least": 0.001,
+    "most": 1.0,
+    "brief": null
+   },
+   "ceramic.value": {
+    "unit": "F",
+    "least": 1e-12,
+    "most": 2.2e-05,
+    "brief": "Up to 22 uF at 100 V or 1 uF at 250 V"
+   },
+   "ceramic.volts": {
+    "unit": "V",
+    "least": 10,
+    "most": 1000,
+    "brief": null
+   },
+   "core.primary": {
+    "unit": "turns",
+    "least": 1,
+    "most": 200,
+    "brief": null
+   },
+   "core.secondary": {
+    "unit": "turns",
+    "least": 1,
+    "most": 200,
+    "brief": null
+   },
+   "core.magnetising": {
+    "unit": "H",
+    "least": 2e-07,
+    "most": 0.001,
+    "brief": null
+   }
+  },
+  "names": {
+   "part_longest": 12,
+   "net_longest": 16,
+   "device_longest": 60,
+   "unnamed": "hand-in"
+  },
+  "resistor_types": {
+   "from_watts": 1,
+   "big": "resistor-3W",
+   "small": "chip-1206"
+  },
+  "ceramic_sizes": {
+   "low": [
+    2.2e-05,
+    100
+   ],
+   "high": [
+    1e-06,
+    250
+   ]
+  },
+  "plain_types": {
+   "ceramic": {
+    "kind": "cap",
+    "model": {
+     "series": [
+      "10 mohm",
+      "?",
+      "typical"
+     ]
+    }
+   }
+  },
+  "output_at": {
+   "fet-low-200V-10m7": 100,
+   "fet-low-150V-20m": 75,
+   "fet-high-600V-180m": 400,
+   "fet-high-600V-600m": 400,
+   "fet-high-800V-280m": 500,
+   "otherwise": 25,
+   "knee": 1.3
+  },
+  "diodes": {
+   "out_amps": 2.0,
+   "out_knee": 0.9,
+   "clamp_amps": 1.0,
+   "clamp_knee": 0.7,
+   "clamp_slope": 0.3
+  },
+  "coil_core": [
+   "10 kohm",
+   "?",
+   "typical"
+  ],
+  "fuse_series": [
+   "20 mohm",
+   "E",
+   "typical"
+  ],
+  "winding": {
+   "copper": 2.3e-08,
+   "fill": 0.3,
+   "skin": 1.5,
+   "core": [
+    "3 kohm",
+    "?",
+    "typical"
+   ],
+   "between": [
+    "60 pF",
+    "?",
+    "typical"
+   ],
+   "steep": [
+    "250 %",
+    "E",
+    "typical"
+   ]
+  },
+  "sums": {
+   "least_link": 1e-09,
+   "least_store": 1e-06,
+   "least_coil": 1e-06,
+   "least_leak": 1e-07,
+   "least_capacitor": 1e-09,
+   "most_contact": 0.03,
+   "switches_per_pair": 4
+  },
+  "derive": {
+   "leak_share": 0.006,
+   "supply_volts": 3.3,
+   "shunt_type": "shunt",
+   "least_link": 1e-09,
+   "least_store": 1e-06,
+   "least_coil": 1e-06,
+   "least_leak": 1e-07,
+   "least_capacitor": 1e-09
+  }
+ },
+ "refusals": {
+  "about": "Each sentence that the builder refuses a hand-in with, and the line of bench/brief.md that states its rule. `{name}` is filled in. `brief` is null where the brief states no such rule: then the builder enforces something unsaid. bench/family.py writes the same sentences in its code.",
+  "no_parts": {
+   "says": "there are no parts",
+   "brief": "Your answer is a list of parts from the catalogue below and the nets that each part joins."
+  },
+  "part_name": {
+   "says": "{said} is no name for a part: use letters and digits",
+   "brief": "Give each part a name of letters and digits."
+  },
+  "type_and_pins": {
+   "says": "{ref} needs a type and pins",
+   "brief": "The `type` of a part is its name in the catalogue"
+  },
+  "no_type": {
+   "says": "{ref}: the catalogue has no {said}",
+   "brief": "The `type` of a part is its name in the catalogue"
+  },
+  "pins": {
+   "says": "{ref}: a {kind} has the pins {wanted}, and this has {pins}",
+   "brief": "Pins by kind:"
+  },
+  "net_name": {
+   "says": "{ref}: {said} is no name for a net",
+   "brief": "Name your own nets with letters and digits."
+  },
+  "no_amount": {
+   "says": "{name}: {said} is no amount",
+   "brief": "Amounts are texts with a unit"
+  },
+  "outside": {
+   "says": "{name}: {said} is outside {least} to {most}",
+   "brief": "Amounts are texts with a unit"
+  },
+  "ceramic_size": {
+   "says": "{ref}: no ceramic capacitor of this size holds {farads} at {volts}",
+   "brief": "Up to 22 uF at 100 V or 1 uF at 250 V"
+  },
+  "phases": {
+   "says": "the family has one or two phases, each with one transformer and one low-side switch: this has {windings} and {switches}",
+   "brief": "one or two flyback phases. Each one fills a transformer from the panel through a low-side switch"
+  },
+  "phase_gates": {
+   "says": "the gates of the low-side switches go to {first}, and to {second} if there is a second phase, one switch each",
+   "brief": "gate drive for the low-side switches, whose sources are on `PGND`. With two phases, they take turns."
+  },
+  "bridge_gates": {
+   "says": "the bridge has four high-voltage switches, with one gate each on {gates}. Two alike may stand beside each other at each place",
+   "brief": "Each place takes one switch, or two alike beside each other"
+  },
+  "alike": {
+   "says": "both transformers have to be alike, for the program knows one set of figures",
+   "brief": "With two phases, both transformers are alike."
+  },
+  "control_name": {
+   "says": "the program has no number {said} that a hand-in can set",
+   "brief": "`control` is optional. Its numbers, with what the program has:"
+  },
+  "drive_only": {
+   "says": "{ref}.{pin} is on {net}, which only drives a gate or a coil",
+   "brief": "You don't design it. It offers these nets:"
+  },
+  "not_driven": {
+   "says": "{ref}.{pin} is on {net}, and nothing drives it from there",
+   "brief": "You don't design it. It offers these nets:"
+  },
+  "alone": {
+   "says": "{ref}.{pin} is alone on {net}",
+   "brief": null
+  },
+  "both_ends": {
+   "says": "{ref} has both ends on {net}",
+   "brief": null
+  },
+  "bulk_place": {
+   "says": "{ref}: an electrolytic capacitor of 63 V belongs from {panel} to {panel_return}",
+   "brief": "`+` on `PV`, `-` on `PGND`. Electrolytic capacitors go there and nowhere else"
+  },
+  "core_panel": {
+   "says": "{ref}.{pin} has to be on {panel}",
+   "brief": "`PV` (on the net `PV`)"
+  },
+  "low_source": {
+   "says": "{ref}.{pin} has to be on {panel_return}, where its driver stands",
+   "brief": "gate drive for the low-side switches, whose sources are on `PGND`"
+  },
+  "reach": {
+   "says": "nothing of the hand-in is on {net}",
+   "brief": null
+  },
+  "isolation": {
+   "says": "a part joins the panel's side to the mains' side, so nothing isolates the panel",
+   "brief": "Nothing but a transformer or a capacitor of class Y joins the panel's side to the mains' side."
+  },
+  "high_drain": {
+   "says": "{ref}: {gate} drives a switch from {link}",
+   "brief": "`AH` and `BH` drive switches whose drain is on `LINK`."
+  },
+  "low_source_bridge": {
+   "says": "{ref}: {gate} drives a switch to {bridge_return}",
+   "brief": "`AL` and `BL` drive switches whose source is on `BRET`."
+  },
+  "halves_meet": {
+   "says": "each half of the bridge has to meet in one net of its own: {high1} and {low1} in one, {high2} and {low2} in the other",
+   "brief": "`AH` and `AL` meet in one net of yours, and that half leads to `L`. `BH` and `BL` meet in another, and that half leads to `N`."
+  },
+  "halves_lead": {
+   "says": "the half {half1} of the bridge has to lead to {blade1} and the half {half2} to {blade2}, through coils, chokes, relays or a fuse",
+   "brief": "`AH` and `AL` meet in one net of yours, and that half leads to `L`. `BH` and `BL` meet in another, and that half leads to `N`."
+  },
+  "shunt": {
+   "says": "the board reads the current from {bridge_return} to {link_return}, and no shunt stands there",
+   "brief": "a shunt that you place from `BRET` to `HRET`"
+  }
+ }
+}
