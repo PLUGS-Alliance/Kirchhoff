@@ -66,7 +66,8 @@ def stamp():
 
 
 STAMP_KEYS = ('specification', 'tests', 'bench', 'pool', 'weights', 'id')
-GRADER = ('bench/*.py', 'stages/*.py', 'twin/src/*.rs', 'control/src/*.rt', 'control/specs/*.antt', 'firmware/src/*.rs', 'board/src/*.rt', 'circuit/src/*.rt',
+GRADER = ('bench/*.py', 'bench/kinds.json', 'bench/functions.json', 'bench/board.json', 'bench/family.json', 'stages/*.py', 'places/*.json',
+          'twin/src/*.rs', 'control/src/*.rt', 'control/specs/*.antt', 'firmware/src/*.rs', 'board/src/*.rt', 'circuit/src/*.rt',
           'draw/src/*', 'draw/specs/*.antt', 'place/src/*')
 
 
