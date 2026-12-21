@@ -163,10 +163,15 @@ impl Pipe {
         Ended { status, answers }
     }
 
-    /// A session of tool calls: initialize, then each call, as client.py makes them. Each answer is the call's text and
-    /// whether it was refused, with its id checked as client.py checks it.
+    /// A session of tool calls on a new log: initialize, then each call, as client.py makes them. Each answer is the
+    /// call's text and whether it was refused, with its id checked as client.py checks it.
     fn session(&self, log: &str, made: &[(String, Json)]) -> Vec<(String, bool)> {
         let _ = fs::remove_file(self.path(log));
+        self.again(log, made)
+    }
+
+    /// The same, on the log as it is: the server opens it first.
+    fn again(&self, log: &str, made: &[(String, Json)]) -> Vec<(String, bool)> {
         let mut input = opening();
         for (k, (tool, args)) in made.iter().enumerate() {
             input.push_str(&call_request(k + 2, tool, args));
@@ -252,7 +257,8 @@ fn refusals(pipe: &Pipe, text: &str, example: &[(String, Json)], c: &mut Checks)
 }
 
 /// 4-server.json, over the pipe: the log opens as the same board, a log with mains moved by hand stops the server with
-/// status 1, and text that isn't a request gets an error, or nothing, and leaves the server answering.
+/// status 1, refused calls leave the log's bytes as they were, and text that isn't a request gets an error, or nothing,
+/// and leaves the server answering.
 fn server_only(pipe: &Pipe, text: &str, example: &[(String, Json)], c: &mut Checks) {
     let all = tries::parsed(text);
     let logs = get(&all, "logs");
@@ -290,16 +296,45 @@ fn server_only(pipe: &Pipe, text: &str, example: &[(String, Json)], c: &mut Chec
     // The server's own replay and this crate's agree on that log.
     assert!(replay(&text).is_err(), "FAIL the moved log opens in process");
 
+    // Refused calls, made by a server opened again on a log: the log keeps its bytes, and opens as the board it was.
+    let refused = get(&all, "refused");
+    let log = text_of(get(refused, "log"));
+    let mut made = Vec::new();
+    {
+        let mut recorder = Recorder { made: Vec::new() };
+        calls(&mut recorder, &empty(), text_of(get(refused, "calls")), None, example, &Checks::new(false, false));
+        made.extend(recorder.made);
+    }
+    made.push((String::from("describe"), empty()));
+    let answers = pipe.session(log, &made);
+    for (k, (said, refused)) in answers.iter().enumerate() {
+        assert!(!refused, "FAIL {} was refused: {}", made[k].0, said);
+    }
+    let before = answers[answers.len() - 1].0.clone();
+    let logged = fs::read_to_string(pipe.path(log)).expect("the log");
+    let tries_made = tries::refused_tries(refused);
+    let made: Vec<(String, Json)> = tries_made.iter().map(|(tool, args, _)| (tool.clone(), args.clone())).collect();
+    let answers = pipe.again(log, &made);
+    let each = tries::all_refused(&tries_made, &answers);
+    c.check(text_of(get(refused, "each")), each.is_ok(), &format!("{:?}", each));
+    let now = fs::read_to_string(pipe.path(log)).expect("the log");
+    c.check(text_of(get(refused, "unlogged")), now == logged, &now);
+    let mut input = opening();
+    input.push_str(&call_request(2, "describe", &empty()));
+    let again = pipe.run(log, &input);
+    let same = match again.answers.get(1) {
+        Some(answer) => text_of(get(&list_of(get(get(answer, "result"), "content"))[0], "text")) == before,
+        None => false,
+    };
+    c.check(text_of(get(refused, "same")), same, &format!("status {}", again.status));
+
     let texts = get(&all, "texts");
     let log = text_of(get(texts, "log"));
     let _ = fs::remove_file(pipe.path(log));
     let mut input = opening();
     let mut sent = Vec::new();
     for line in list_of(get(texts, "lines")) {
-        let bad = match line {
-            Json::Text(bad) => bad.clone(),
-            repeat => text_of(get(repeat, "repeat")).repeat(server_tests::number::of(get(repeat, "times")).micro as usize / 1_000_000),
-        };
+        let bad = tries::bad_text(line);
         input.push_str(&bad);
         input.push('\n');
         let silent = list_of(get(texts, "silent")).iter().any(|s| text_of(s) == bad);

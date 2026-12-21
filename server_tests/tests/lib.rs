@@ -11,7 +11,7 @@ fn checks() -> Checks {
     Checks::new(true, true)
 }
 
-/// How many checks refusals.py makes from each file: 102, 22, 28 and 2, and 8 of raw text that pipe/ makes, 162 in all.
+/// How many checks refusals.py makes from each file: 102, 22, 28 and 13, 165 in all.
 fn made(c: &Checks, wanted: usize) {
     assert!(c.passed == wanted, "{} checks made, not {}", c.passed, wanted);
 }
@@ -38,10 +38,10 @@ fn refusals_schematic() {
 }
 
 #[test]
-fn refusals_logs() {
+fn refusals_server() {
     let mut c = checks();
-    tries::logs_in_process(data::refusals()[3], &tries::example(), &mut c);
-    made(&c, 2);
+    tries::server_in_process(data::refusals()[3], &tries::example(), &mut c);
+    made(&c, 13);
 }
 
 fn each() -> bool {

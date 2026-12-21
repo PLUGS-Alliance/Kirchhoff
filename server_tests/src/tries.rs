@@ -331,21 +331,58 @@ pub fn changed_by_hand(lines: &[String], tool: &str, set: &Json) -> Vec<String> 
     out
 }
 
-/// 4-server.json's logs, in process: the log opens as the same board, and a log with mains moved by hand doesn't
-/// open, as the server's `replay` sees them. (Its texts need the server itself; pipe/ makes them.)
-pub fn logs_in_process(text: &str, example: &[(String, Json)], c: &mut Checks) {
+/// What one line of text that isn't a request stands for: a line of 4-server.json's `texts`, with a `repeat` made
+/// whole.
+pub fn bad_text(line: &Json) -> String {
+    match line {
+        Json::Text(bad) => bad.clone(),
+        repeat => text_of(get(repeat, "repeat")).repeat(crate::number::of(get(repeat, "times")).micro as usize / 1_000_000),
+    }
+}
+
+/// The calls of 4-server.json's `refused`: each its tool, its arguments and the words it has to be refused with.
+pub fn refused_tries(refused: &Json) -> Vec<(String, Json, String)> {
+    let mut out = Vec::new();
+    for one in list_of(get(refused, "tries")) {
+        let args = match one.get("args") {
+            Some(args) => args.clone(),
+            None => empty(),
+        };
+        out.push((String::from(text_of(get(one, "call"))), args, String::from(text_of(get(one, "refused")))));
+    }
+    out
+}
+
+/// Whether every one of these answers is a refusal with its words. Else the first that isn't.
+pub fn all_refused(tries: &[(String, Json, String)], answers: &[(String, bool)]) -> Result<(), String> {
+    for (k, (tool, _, words)) in tries.iter().enumerate() {
+        let (said, refused) = &answers[k];
+        if !*refused || !said.contains(words.as_str()) {
+            return Err(format!("{}: {}", tool, said));
+        }
+    }
+    Ok(())
+}
+
+/// The board a log opens as, as `describe` gives it, or why it doesn't open.
+fn opened(log: &str) -> String {
+    match replay(log) {
+        Ok(Some(design)) => drawing::api::describe(&design),
+        Ok(None) => String::from("no board"),
+        Err(fault) => fault,
+    }
+}
+
+/// 4-server.json, in process, as the server's own session and protocol see it: the log opens as the same board, a log
+/// with mains moved by hand doesn't open, refused calls add nothing to the log, and text that isn't a request gets an
+/// error, or nothing, and leaves the server answering.
+pub fn server_in_process(text: &str, example: &[(String, Json)], c: &mut Checks) {
     let all = parsed(text);
     let logs = get(&all, "logs");
     let mut server = held(&format!("{}.jsonl", text_of(get(logs, "log"))));
     calls(&mut server, &empty(), text_of(get(logs, "calls")), None, example, c);
     let whole = c.taken("describe", server.call("describe", &empty()));
-    let log = server.session.log.concat();
-    let again = match replay(&log) {
-        Ok(Some(design)) => drawing::api::describe(&design),
-        Ok(None) => String::from("no board"),
-        Err(fault) => fault,
-    };
-    c.check(text_of(get(logs, "same")), again == whole, "");
+    c.check(text_of(get(logs, "same")), opened(&server.session.log.concat()) == whole, "");
     let moved = get(logs, "moved");
     let lines = changed_by_hand(&server.session.log, text_of(get(moved, "tool")), get(moved, "set"));
     let mut text = lines.join("\n");
@@ -357,4 +394,58 @@ pub fn logs_in_process(text: &str, example: &[(String, Json)], c: &mut Checks) {
     };
     let wanted = crate::number::of(get(moved, "status")).micro / crate::number::MM;
     c.check(text_of(get(moved, "try")), status == wanted, &said);
+
+    // Refused calls, and then the log: the lines it had, and the board they make.
+    let refused = get(&all, "refused");
+    let mut server = held(&format!("{}.jsonl", text_of(get(refused, "log"))));
+    calls(&mut server, &empty(), text_of(get(refused, "calls")), None, example, c);
+    let before = c.taken("describe", server.call("describe", &empty()));
+    let logged = server.session.log.clone();
+    let tries = refused_tries(refused);
+    let mut answers = Vec::new();
+    for (tool, args, _) in &tries {
+        answers.push(server.call(tool, args));
+    }
+    let each = all_refused(&tries, &answers);
+    c.check(text_of(get(refused, "each")), each.is_ok(), &format!("{:?}", each));
+    c.check(text_of(get(refused, "unlogged")), server.session.log == logged, &server.session.log.concat());
+    c.check(text_of(get(refused, "same")), opened(&server.session.log.concat()) == before, "");
+
+    // Text that isn't a request, through the server's own reading of a line.
+    let texts = get(&all, "texts");
+    let mut session = drawing_server::held(&format!("{}.jsonl", text_of(get(texts, "log"))));
+    let mut quiet = true;
+    let opening = [
+        r#"{"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-06-18"}}"#,
+        r#"{"jsonrpc": "2.0", "method": "notifications/initialized"}"#,
+    ];
+    for (k, line) in opening.iter().enumerate() {
+        let out = protocol::respond(&mut session, line);
+        quiet = quiet && out.is_some() == (k == 0);
+    }
+    for line in list_of(get(texts, "lines")) {
+        let bad = bad_text(line);
+        let out = protocol::respond(&mut session, &format!("{}\n", bad));
+        if list_of(get(texts, "silent")).iter().any(|s| text_of(s) == bad) {
+            quiet = quiet && out.is_none();
+            continue;
+        }
+        let first: String = bad.chars().take(12).collect();
+        let shown = match &out {
+            Some(shown) => shown.clone(),
+            None => String::from("nothing"),
+        };
+        let error = match &out {
+            Some(line) => matches!(parse(line), Ok(answer) if answer.get("error").is_some()),
+            None => false,
+        };
+        c.check(&format!("bad text {}", pyjson::repr_text(&first)), error, &shown);
+    }
+    let pong = match protocol::respond(&mut session, r#"{"jsonrpc": "2.0", "id": 2, "method": "ping", "params": {}}"#) {
+        Some(line) => parsed(&line),
+        None => Json::Null,
+    };
+    let good = matches!(pong.get("id"), Some(Json::Number(id)) if id == "2")
+        && matches!(pong.get("result"), Some(Json::Object(fields)) if fields.is_empty());
+    c.check(text_of(get(texts, "then")), good && quiet, "");
 }
