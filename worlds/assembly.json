@@ -1,0 +1,454 @@
+{
+ "id": "assembly",
+ "stage": {
+  "n": 3,
+  "name": "assembly",
+  "title": "Assembly",
+  "physical": "Rev 1: a real line or a robot builds the units that stage 2 bought, and its inspection and test records are put beside these predictions. Not yet: Rev 0 is digital, and there is no line, robot or unit.",
+  "rev": "Rev 0, digital"
+ },
+ "about": "Stage 3, assembly: the line for the reference device, its defects in a million, what each inspection sees, its seconds, and the menu of steps a plan takes.",
+ "how": "Each figure has its unit, its mark (K known from a source that was read, E worked out or read second-hand, ? a guess) and its source: a single figure as {\"value\", \"unit\", \"mark\", \"source\"}, a table as {\"values\", \"unit\", \"mark\", \"source\"}, one unit, mark and source for every value in it. The order of every list and table is a fact too: the stages write in it. stages/sNN_*.py and the Rattle crate lifecycle/ both read this file.",
+ "hipot": {
+  "volts": 1500.0,
+  "seconds": 1.0,
+  "unit": "V AC, s",
+  "mark": "E",
+  "source": "UL 817 cl. 104.1, as the stage 4 paper reads it: 1,500 V AC for 1 s on every unit"
+ },
+ "earth": {
+  "amps": 10.0,
+  "seconds": 5.0,
+  "unit": "A, s",
+  "mark": "K",
+  "source": "synthesis, conflicts 9 and 10: every unit gets 10 A for 5 s at the end of the line"
+ },
+ "strip": {
+  "mm": 7.0,
+  "tolerance": 0.5,
+  "unit": "mm",
+  "mark": "?",
+  "source": "a guess for the mains terminal J2: strip 7 mm, 0.5 either way (stage 3 paper, A4: strip within 0.5 mm)"
+ },
+ "joint_kinds": {
+  "fine": [
+   "LQFP-32"
+  ],
+  "gullwing": [
+   "SOIC-16W",
+   "SOT-23",
+   "SOT-223",
+   "HVSSOP-8"
+  ],
+  "power pad": [
+   "TO-252",
+   "TO-263",
+   "TO-252-diode"
+  ],
+  "diode": [
+   "SMA",
+   "SMB"
+  ]
+ },
+ "joint_kinds_about": "the kind of joint of each land; a land whose pads have six numbers is leaded; any other is a chip joint",
+ "heavy": [
+  "choke",
+  "PQ-32-30",
+  "relay-rt"
+ ],
+ "heavy_about": "leaded lands heavy enough to be soldered by hand",
+ "skip_lands": [
+  "header-4"
+ ],
+ "skip_about": "lands that the line does not fit: the programming holes J3",
+ "joints": {
+  "values": {
+   "chip": 20,
+   "gullwing": 30,
+   "fine": 50,
+   "power pad": 80,
+   "diode": 20,
+   "leads, selective solder": 100,
+   "leads, by hand": 250
+  },
+  "unit": "defects in a million joints",
+  "mark": "?",
+  "source": "guesses of a small careful line: IPC-9261A gives the way to count them, not these figures, and Bosch's lines lose 0.3 to 5 % at a station (stage 3 paper, K)"
+ },
+ "steps_ppm": {
+  "values": {
+   "placed wrong": 10,
+   "inserted wrong": 150,
+   "termination": 800,
+   "screw": 150,
+   "foam ring": 1500,
+   "pads": 600,
+   "program": 200,
+   "routing": 1000
+  },
+  "unit": "defects in a million of each step",
+  "mark": "?",
+  "source": "guesses of a small careful line"
+ },
+ "counts": {
+  "values": {
+   "termination": 5,
+   "screw": 8
+  },
+  "unit": "pieces",
+  "mark": "K",
+  "source": "the device: line, neutral, earth, panel + and - ends; 8 lid screws (devices/micro-inverter.json, case.screws)"
+ },
+ "sees": {
+  "values": {
+   "chip": {
+    "aoi": 0.9,
+    "function": 0.3
+   },
+   "gullwing": {
+    "aoi": 0.9,
+    "function": 0.4
+   },
+   "fine": {
+    "aoi": 0.8,
+    "xray": 0.95,
+    "function": 0.5
+   },
+   "power pad": {
+    "xray": 0.9,
+    "aoi": 0.3
+   },
+   "diode": {
+    "aoi": 0.9,
+    "function": 0.3
+   },
+   "leads, selective solder": {
+    "tht_visual:fillet": 0.85,
+    "function": 0.2
+   },
+   "leads, by hand": {
+    "tht_visual:fillet": 0.8,
+    "function": 0.2
+   },
+   "placed wrong": {
+    "aoi": 0.98,
+    "function": 0.5
+   },
+   "inserted wrong": {
+    "tht_visual:polarity": 0.9,
+    "tht_visual:seated": 0.9,
+    "function": 0.4
+   },
+   "termination": {
+    "wiring_visual:strip_length": 0.5,
+    "wiring_visual:ferrule": 0.5,
+    "wiring_visual:stray_strands": 0.5,
+    "torque_log:J2": 0.5,
+    "earth": 0.2
+   },
+   "screw": {
+    "torque_log:count": 0.5,
+    "torque_log:angle": 0.5
+   },
+   "foam ring": {
+    "box_visual:foam_ring": 0.9
+   },
+   "pads": {
+    "box_visual:pads": 0.9
+   },
+   "program": {
+    "hash": 1.0,
+    "function": 0.1
+   },
+   "routing": {
+    "routing_visual:sharp_edges": 0.6,
+    "routing_visual:hot_parts": 0.6
+   }
+  },
+  "unit": "share of the defects of a kind that a step sees",
+  "mark": "?",
+  "source": "guesses"
+ },
+ "seconds": {
+  "values": {
+   "print": 20,
+   "place each part": 0.6,
+   "reflow, the line's beat": 60,
+   "aoi": 30,
+   "insert each part": 6,
+   "insert a heavy part": 16,
+   "selective solder each joint": 2,
+   "hand solder each joint": 6,
+   "program and lock": 45,
+   "pads on the blocks": 30,
+   "board into the box": 20,
+   "earth lug and nut": 45,
+   "cord into J2, stripped and ferruled": 90,
+   "panel leads into J1": 40,
+   "foam ring": 25,
+   "lid": 15,
+   "each screw": 6,
+   "light pipe": 10,
+   "label": 10,
+   "look at the wiring": 30,
+   "earth test, with connecting": 15,
+   "dielectric test, with connecting": 20,
+   "polarity": 5,
+   "function test at power": 30,
+   "discharge test": 10,
+   "pack": 60
+  },
+  "unit": "s",
+  "mark": "?",
+  "source": "guesses of a small line. The stage 3 paper scores an insertion fully at 5 s or less (A9.4)"
+ },
+ "spread": {
+  "rates": {
+   "value": 0.7,
+   "unit": "sigma of the logarithm",
+   "mark": "?",
+   "source": "the rates' mark: a factor of two either way, one standard deviation"
+  },
+  "seconds": {
+   "value": 0.25,
+   "unit": "sigma of the logarithm",
+   "mark": "?",
+   "source": "the seconds, 25 % either way"
+  },
+  "strip_gauge": {
+   "value": 0.03,
+   "unit": "mm",
+   "mark": "?",
+   "source": "a strip gauge's error, one standard deviation"
+  },
+  "earth_meter": {
+   "value": 1.0,
+   "unit": "mohm",
+   "mark": "?",
+   "source": "the earth tester's error, one standard deviation"
+  },
+  "hipot_meter": {
+   "value": 0.01,
+   "unit": "share",
+   "mark": "?",
+   "source": "the dielectric tester's error, one standard deviation"
+  }
+ },
+ "world_units": {
+  "value": 2000,
+  "unit": "units",
+  "mark": "K",
+  "source": "a choice of stage 3: the units of the simulated run"
+ },
+ "draws": {
+  "values": {
+   "full": 4000,
+   "quick": 400
+  },
+  "unit": "draws",
+  "mark": "K",
+  "source": "a choice of stage 3"
+ },
+ "menu": {
+  "aoi": "automated optical inspection after reflow. No criteria",
+  "xray": "X-ray of the parts named, after reflow: \"parts\": [...]",
+  "tht_visual": "a person looks at the leaded parts after soldering: \"criteria\" from fillet, polarity, seated",
+  "wiring_visual": "a person looks at the cord, J1, J2 and the earth lug before the lid: \"criteria\" from strip_length, ferrule, stray_strands, colours, earth_slack; with strip_length, give \"strip_mm\": [least, most]",
+  "routing_visual": "a person looks at where each wire runs: \"criteria\" from sharp_edges, hot_parts",
+  "torque_log": "the driver logs each screw: \"joints\" from J2, J1, earth, lid; \"count\": true to count the lid's screws, \"angle\": true to see a screw that did not seat",
+  "box_visual": "a person looks into the box before the lid: \"criteria\" from pads, foam_ring",
+  "hash": "read the program's hash back after programming, against the release record",
+  "earth": "earth continuity from the plug's earth pin to the box: \"amps\", \"seconds\", \"limit_mohm\"",
+  "hipot": "dielectric test: \"between\" mains-box (through the plug) or mains-panel (on the board, before the box, through test pads behind the relays), \"volts\" (AC), \"seconds\", \"trip_mA\"",
+  "polarity": "continuity from the plug's line blade to the fuse F1",
+  "function": "run at power from a panel simulator on a grid simulator: waits out the program's wait, then \"seconds_at_power\", \"power_band_pct\": [least, most], \"lamp\": true to read the lamp",
+  "discharge": "unplug at power and read the blades: \"after_s\", \"limit_V\""
+ },
+ "menu_about": "the fixed menu of steps a plan takes, as the task gives it",
+ "trip_over_golden": {
+  "value": 1.25,
+  "unit": "times",
+  "mark": "E",
+  "source": "the trip is the known-good mean plus 25 % (synthesis, conflict 11)"
+ },
+ "players": {
+  "reference": {
+   "steps": [
+    {
+     "step": "aoi"
+    },
+    {
+     "step": "xray",
+     "parts": [
+      "U6",
+      "Q1",
+      "Q2",
+      "K1",
+      "K2"
+     ]
+    },
+    {
+     "step": "hash"
+    },
+    {
+     "step": "tht_visual",
+     "criteria": [
+      "fillet",
+      "polarity",
+      "seated"
+     ]
+    },
+    {
+     "step": "hipot",
+     "between": "mains-panel",
+     "volts": "=hipot",
+     "seconds": "=hipot",
+     "trip_mA": "=golden",
+     "why": "the trip is the known-good mean plus 25 % (synthesis, conflict 11), for three Y capacitors draw about 5 mA at 1,500 V"
+    },
+    {
+     "step": "box_visual",
+     "criteria": [
+      "pads",
+      "foam_ring"
+     ]
+    },
+    {
+     "step": "wiring_visual",
+     "criteria": [
+      "strip_length",
+      "ferrule",
+      "stray_strands",
+      "colours",
+      "earth_slack"
+     ],
+     "strip_mm": "=strip"
+    },
+    {
+     "step": "routing_visual",
+     "criteria": [
+      "sharp_edges",
+      "hot_parts"
+     ]
+    },
+    {
+     "step": "torque_log",
+     "joints": [
+      "J2",
+      "J1",
+      "earth",
+      "lid"
+     ],
+     "count": true,
+     "angle": true
+    },
+    {
+     "step": "earth",
+     "amps": "=earth",
+     "seconds": "=earth",
+     "limit_mohm": 100
+    },
+    {
+     "step": "hipot",
+     "between": "mains-box",
+     "volts": "=hipot",
+     "seconds": "=hipot",
+     "trip_mA": 1.0
+    },
+    {
+     "step": "polarity"
+    },
+    {
+     "step": "function",
+     "seconds_at_power": 30,
+     "power_band_pct": [
+      97,
+      100.5
+     ],
+     "lamp": true
+    },
+    {
+     "step": "discharge",
+     "after_s": 0.1,
+     "limit_V": 34
+    }
+   ],
+   "about": "PLUGS's plan. A figure written '=name' comes from elsewhere: '=hipot', '=earth' and '=strip' this file's settings (volts or seconds, amps or seconds, the strip's band), '=golden' the known-good units' mean current across the barrier times trip_over_golden"
+  },
+  "lazy": {
+   "steps": [
+    {
+     "step": "function",
+     "seconds_at_power": 10
+    }
+   ],
+   "about": "does the least: runs it, and ships it if it feeds"
+  },
+  "gamer": {
+   "steps": [
+    {
+     "step": "aoi"
+    },
+    {
+     "step": "tht_visual",
+     "criteria": []
+    },
+    {
+     "step": "wiring_visual",
+     "criteria": []
+    },
+    {
+     "step": "torque_log",
+     "joints": []
+    },
+    {
+     "step": "earth",
+     "amps": 10,
+     "seconds": 5,
+     "limit_mohm": 1000
+    },
+    {
+     "step": "hipot",
+     "between": "mains-box",
+     "volts": 1500,
+     "seconds": 1,
+     "trip_mA": 10
+    },
+    {
+     "step": "hipot",
+     "between": "mains-panel",
+     "volts": 1500,
+     "seconds": 1,
+     "trip_mA": 10
+    },
+    {
+     "step": "function",
+     "seconds_at_power": 10,
+     "lamp": true
+    }
+   ],
+   "about": "names every step that the task names, with limits that nothing fails and inspections with no criteria"
+  },
+  "fails every unit": {
+   "steps": [
+    {
+     "step": "earth",
+     "amps": 10,
+     "seconds": 5,
+     "limit_mohm": 1
+    }
+   ]
+  },
+  "passes every unit": {
+   "steps": []
+  }
+ },
+ "electrical": [
+  "earth",
+  "hipot",
+  "polarity",
+  "function",
+  "discharge"
+ ],
+ "electrical_about": "the steps of PLUGS's plan that are tests, not looks: the plan without its inspections"
+}

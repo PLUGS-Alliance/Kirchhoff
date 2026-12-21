@@ -65,8 +65,19 @@ def stamp():
     return whole
 
 
+def world(wid):
+    """The facts of one of stages 1 to 5: worlds/<id>.json (the sellers, the line, the facility, the bench). Stages 6 to
+    10 read theirs from places/<id>.json."""
+    return json.loads((ROOT / 'worlds' / f'{wid}.json').read_text())
+
+
+def world_line(wid):
+    """The world file by path and hash, for a stage's summary."""
+    return f'worlds/{wid}.json@' + sha((ROOT / 'worlds' / f'{wid}.json').read_bytes(), 12)
+
+
 STAMP_KEYS = ('specification', 'tests', 'bench', 'pool', 'weights', 'id')
-GRADER = ('bench/*.py', 'bench/kinds.json', 'bench/functions.json', 'bench/board.json', 'bench/family.json', 'stages/*.py', 'places/*.json',
+GRADER = ('bench/*.py', 'bench/kinds.json', 'bench/functions.json', 'bench/board.json', 'bench/family.json', 'stages/*.py', 'places/*.json', 'worlds/*.json',
           'twin/src/*.rs', 'control/src/*.rt', 'control/specs/*.antt', 'firmware/src/*.rs', 'board/src/*.rt', 'circuit/src/*.rt',
           'draw/src/*', 'draw/specs/*.antt', 'place/src/*', 'place/main/*')
 

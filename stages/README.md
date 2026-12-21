@@ -66,6 +66,21 @@ asked with an older prompt says `earlier_prompt`.
 No figure here is measured. Every figure is a twin result, with a mark: K read from a source, E worked out or read
 second-hand, ? a guess.
 
+**The facts sit in `worlds/`, the methods in code.** Each of stages 1 to 5 reads its facts from one file beside
+`places/`: `worlds/design.json`, `worlds/supply.json`, `worlds/assembly.json`, `worlds/test.json` and
+`worlds/teardown.json`. Each figure has its unit, its mark and its source, as a single figure (`value`, `unit`, `mark`,
+`source`) or as a table with one unit, mark and source for every value in it. The scripted players' plans are there too,
+since a plan is a choice of steps and settings, the same kind of thing as a model's answer, and the grader reads both the
+same way. The code keeps the methods: how a draw is made, how a step sees a defect, how a teardown runs for a design.
+
+Why `worlds/` and one file a stage. DATA-MODEL.md names the entities: a seller, a factory's line, a station, an
+instrument. Stages 6 to 10 read **places**; stages 1 to 5 run in a made **world** of sellers, a line, a lab and a
+workshop, which is what each file holds and what each stage's docstring calls it. One file a stage, not one an entity,
+because the order of each list is a fact the outputs depend on, and one hash names all of a stage's facts in the stamp.
+When an entity gets a file of its own (`stations/`, `instruments/`, `factories/`), its section moves out of the world
+file. Moving the facts out of the code changed no output: stages 1 to 5 at seed 7 gave the same 36 files, byte for byte
+with the clock times and the stamp out (the stamp's bench hash changes with any change to `stages/*.py`).
+
 ## Stage 2, supply chain and logistics
 
 **What runs.** [`s02_supply.py`](s02_supply.py). The parts for three builds of five units each: the worst, the median and

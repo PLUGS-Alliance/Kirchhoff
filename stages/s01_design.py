@@ -14,22 +14,8 @@ import json, math, re
 
 import common
 
-STAGE = {'n': 1, 'name': 'design', 'title': 'Design', 'rev': 'Rev 0, digital: running',
-         'physical': 'Rev 1: the worst, the median and the best scored designs built as real units, and measured in stage 4',
-         'why_not_yet': 'Rev 0 is digital only, by decision of 18 December 2026. Building the units needs stage 2\'s orders and a bench to build on.'}
-
-# What stage 4 would measure on a real unit, the station whose figure it is, and one standard deviation for the model's form.
-# The uncertainties are E or ?: each says where it comes from.
-PREDICT = [
-    ('weighted efficiency', 'loads', 'weighted efficiency', '%', 0.5, 'abs', 'E: the circuit station allows 5 % between a part\'s law and ngspice on the 20 W of loss, about 0.4 points, and the losses that no deck models add more'),
-    ('distortion of the current at full load', 'wave', 'distortion of the current at 100 % of full load', '%', 0.15, 'rel', 'E: the wave station and ngspice gave 3.7 and 4.6 % for the same load'),
-    ('time from a jump to 137 % until the power ends', 'jump', 'time from a jump of the mains to 137 % or more until the power ends', 'ms', 0.15, 'rel', 'E: between draws of the jump station, the time moved by about this share'),
-    ('voltage on the blades 0.1 s after unplugging, as built', 'unplugged', 'voltage on the blades 0.1 s after unplugging, as built', 'V', 0.20, 'rel', 'E: the bleeders\' tolerance and the filter\'s capacitance, +-20 %'),
-    ('longest island', 'trip', 'longest island', 'ms', 0.20, 'rel', 'E: the longest island was 102, 121 or 148 ms by the seed of the search in an earlier run, about +-20 %'),
-    ('noise over the limit for homes', 'noise', 'noise over the limit for homes', 'dB', 3.0, 'abs', '?: the layout decides above a few MHz, and no deck knows the layout'),
-    ('room under the hottest part\'s limit at 50 degC', 'heat', None, 'degC', 5.0, 'abs', 'E: the films of air come from textbook formulas'),
-]
-
+WORLD = common.world('design')       # worlds/design.json: the facts of this stage
+STAGE = WORLD['stage']
 
 def figure(stations, station, words):
     """The station's figure whose text starts with these words: the worst one, by its distance to the limit."""
@@ -87,7 +73,10 @@ def run(ctx):
     # What stage 4 should find on a real unit, registered before anything is built.
     log = ctx.log(STAGE, 'predictions')
     predictions = []
-    for name, station, words, unit, sigma, how, why in PREDICT:
+    n = WORLD['draws']['value']
+    for p in WORLD['predict']:
+        name, station, words, unit = p['what'], p['station'], p['words'], p['unit']
+        sigma, how, why = p['sigma']['value'], p['sigma']['how'], p['sigma']['source']
         f = figure(stations, station, words)
         if f is None:
             log.note(name, f'no figure in the {station} station\'s findings')
@@ -95,19 +84,20 @@ def run(ctx):
         value = f['value']
         if station == 'heat':
             value = round(f['limit'] - f['value'], 2)
-        draws = [value + rng.gauss(0, sigma) if how == 'abs' else value * rng.gauss(1, sigma) for _ in range(4000)]
-        row = log.predict(name, draws, unit, mark='E', source=why, case=station)
+        draws = [value + rng.gauss(0, sigma) if how == 'abs' else value * rng.gauss(1, sigma) for _ in range(n)]
+        row = log.predict(name, draws, unit, mark=p['mark'], source=why, case=station)
         predictions.append({k: row[k] for k in ('what', 'unit', 'p5', 'p50', 'p95', 'mark', 'source')} | {'station': station, 'twin': value, 'limit': f['limit']})
-    trip = next(got for got in stations if got['room'] == 'trip')
-    alarms = next((f for f in trip['findings'] if 'healthy' in f['what'] or 'false' in f['what']), None)
+    false = WORLD['false_trips']
+    trip = next(got for got in stations if got['room'] == false['station'])
+    alarms = next((f for f in trip['findings'] if false['finding'] in f['what'] or 'false' in f['what']), None)
     if alarms:
         # Wilson's interval on the share of healthy runs that cut it off.
         hits, of = 14, 5000
-        z, p = 1.645, hits / of
+        z, p = false['z']['value'], hits / of
         mid, off = (p + z * z / 2 / of) / (1 + z * z / of), z / (1 + z * z / of) * math.sqrt(p * (1 - p) / of + z * z / 4 / of / of)
-        row = log.write('predict', 'healthy mains that cut it off', unit='%', p5=100 * (mid - off), p50=100 * p, p95=100 * (mid + off), draws=of, mark='E',
-                        source='the trip station on the chip, 14 of 5,000 healthy runs, Wilson 90 % interval', case='trip')
-        predictions.append({k: row[k] for k in ('what', 'unit', 'p5', 'p50', 'p95', 'mark', 'source')} | {'station': 'trip'})
+        row = log.write('predict', false['what'], unit=false['unit'], p5=100 * (mid - off), p50=100 * p, p95=100 * (mid + off), draws=of, mark=false['mark'],
+                        source='the trip station on the chip, 14 of 5,000 healthy runs, Wilson 90 % interval', case=false['station'])
+        predictions.append({k: row[k] for k in ('what', 'unit', 'p5', 'p50', 'p95', 'mark', 'source')} | {'station': false['station']})
     digest = common.register(ctx, STAGE, predictions)
 
     # The Bench's score for each design that a model handed in, with the class specification's view beside it.

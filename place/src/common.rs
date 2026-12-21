@@ -8,9 +8,9 @@ use std::io::Write;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 /// The files whose text names the graders, as `common.GRADER` lists them.
-pub const GRADER: [&str; 17] = [
+pub const GRADER: [&str; 18] = [
     "bench/*.py", "bench/kinds.json", "bench/functions.json", "bench/board.json", "bench/family.json", "stages/*.py",
-    "places/*.json", "twin/src/*.rs", "control/src/*.rt", "control/specs/*.antt", "firmware/src/*.rs", "board/src/*.rt",
+    "places/*.json", "worlds/*.json", "twin/src/*.rs", "control/src/*.rt", "control/specs/*.antt", "firmware/src/*.rs", "board/src/*.rt",
     "circuit/src/*.rt", "draw/src/*", "draw/specs/*.antt", "place/src/*", "place/main/*",
 ];
 pub const POOL_FOLDERS: [&str; 3] = ["bench/faults", "results/faults", "stages/pool"];
