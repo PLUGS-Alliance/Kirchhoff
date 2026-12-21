@@ -2,15 +2,6 @@
  "about": "Facts that were written in more than one place and are now written once (DATA-MODEL.md, \"Facts written once\"): each with its one home and the ways a second copy was written before. A home is one file, or a Python program and its own Rattle port while both run. The patterns are Python's re, as //pyre reads them. `bazel run //once` checks that each home still holds its fact and that no other tracked file has a copy; results, prose, test fixtures and this file may quote them (once/README.md). Moved here from bench/test.py on 21 December 2026, when it was retired.",
  "facts": [
   {
-   "fact": "the files the stamp hashes as the graders",
-   "homes": [
-    "engine/engine.json"
-   ],
-   "patterns": [
-    "['\"]stages/\\*\\.py['\"]"
-   ]
-  },
-  {
    "fact": "which way each figure is better",
    "homes": [
     "engine/engine.json"

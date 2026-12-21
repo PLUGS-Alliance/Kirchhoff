@@ -1,7 +1,7 @@
 {
  "about": "The grading engine's own facts (engine/README.md). The engine's code holds methods: compose, run, collect, score, stamp. This file holds what it runs and what it names: the stations each kind of design goes through and which adapter runs each, the files the stamp hashes, and which graders are proved. Every grade names this file by its sha256 in the stamp's inputs.",
  "design": {
-  "about": "A design file that has both of these is a whole device file; anything else is a hand-in, as bench/grade.py's kind() tells them apart.",
+  "about": "A design file that has both of these is a whole device file; anything else is a hand-in, as the engine tells them apart (bench/grade.py's kind() did the same, until 21 December 2026).",
   "device_has": ["types", "nets"]
  },
  "stations": {
@@ -44,7 +44,7 @@
   "digits": {"score": 4, "progress": 4, "index": 4, "figures": 5, "ratios": 4, "seconds": 1}
  },
  "bill": {
-  "about": "What the parts that a hand-in brings cost and weigh, as bench/score.py's bill() and the engine work it out. Plain parts have no catalogue entry, so their price and mass are these; a wound core adds its winding. The control board is the same for every hand-in, so its parts (marked as bench/family.json's builder.names.board_mark says) are left out. The figures are guesses (?), without a source. They are written here once: score.py read its own copy until 21 December 2026.",
+  "about": "What the parts that a hand-in brings cost and weigh, as the engine works it out (bench/score.py's bill() did the same, until 21 December 2026). Plain parts have no catalogue entry, so their price and mass are these; a wound core adds its winding. The control board is the same for every hand-in, so its parts (marked as bench/family.json's builder.names.board_mark says) are left out. The figures are guesses (?), without a source. They are written here once: score.py read its own copy until 21 December 2026.",
   "plain": {"res": ["0.01 USD", "0.1 g", "?"], "ceramic": ["0.10 USD", "0.2 g", "?"], "shunt": ["0.15 USD", "0.1 g", "?"]},
   "times": {"resistor-3W": 3},
   "winding": ["1.5 USD", "25 g", "?"],
@@ -53,7 +53,7 @@
  },
  "stamp": {
   "about": "What the stamp names by hash: the graders' files, the pool, the weights (the score's, `score.weights`; with none, nothing is scored) and the requirement rows, each hash cut to `digits`; and `keys`, the fields that every score's stamp must have. Each is written here once, and read by the engine, the stages (place/) and the loop review's check (loopcheck/). The engine adds every input file it read, by path and sha256, and the graders' proof states below.",
-  "graders": ["bench/*.py", "bench/kinds.json", "bench/functions.json", "bench/board.json", "bench/family.json", "stages/*.py", "places/*.json", "worlds/*.json", "twin/src/*.rs", "control/src/*.rt", "control/specs/*.antt", "firmware/src/*.rs", "board/src/*.rt", "circuit/src/*.rt", "draw/src/*", "draw/specs/*.antt", "place/src/*", "place/main/*", "lifecycle/src/*", "lifecycle/judge/src/*", "lifecycle/judge/specs/*.antt", "bench/circuit.json", "circuit_stations/src/*", "circuit_stations/specs/*.antt", "fft/src/*", "fft/specs/*.antt", "solver/src/*", "gates/src/*", "gates/specs/*.antt", "family/src/*", "family/specs/*.antt", "spec/core/src/*", "spec/pinned/src/*", "engine/src/*", "bench/classspec.json", "bench/scorecard.json", "classspec/src/*", "classspec/specs/*.antt"],
+  "graders": ["bench/*.py", "bench/kinds.json", "bench/functions.json", "bench/board.json", "bench/family.json", "places/*.json", "worlds/*.json", "twin/src/*.rs", "control/src/*.rt", "control/specs/*.antt", "firmware/src/*.rs", "board/src/*.rt", "circuit/src/*.rt", "draw/src/*", "draw/specs/*.antt", "place/src/*", "place/main/*", "lifecycle/src/*", "lifecycle/judge/src/*", "lifecycle/judge/specs/*.antt", "bench/circuit.json", "circuit_stations/src/*", "circuit_stations/specs/*.antt", "fft/src/*", "fft/specs/*.antt", "solver/src/*", "gates/src/*", "gates/specs/*.antt", "family/src/*", "family/specs/*.antt", "spec/core/src/*", "spec/pinned/src/*", "engine/src/*", "engine/adapters/*", "engine/engine.json", "bench/classspec.json", "bench/scorecard.json", "classspec/src/*", "classspec/specs/*.antt"],
   "pool": ["bench/faults", "results/faults", "stages/pool"],
   "pool_files": ".json",
   "tests": "requirements/{class}.json",
