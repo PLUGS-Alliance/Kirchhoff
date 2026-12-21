@@ -1,5 +1,6 @@
 {
  "type": "ring-lug",
+ "kind": "hardware",
  "about": "A part of the product that is not on the board: the ring terminal on the earth wire and the lid's bond wire, on the M4 stud.",
  "maker": "TE Connectivity",
  "orders": {

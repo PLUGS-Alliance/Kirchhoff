@@ -1,5 +1,6 @@
 {
  "type": "liner",
+ "kind": "hardware",
  "about": "A part of the product that is not on the board: an insulating sheet on the floor under the board, proposed here so that the copper under the board need not keep 6 mm from the floor.",
  "maker": "ITW Formex",
  "orders": {

@@ -1,5 +1,6 @@
 {
  "type": "light-pipe",
+ "kind": "hardware",
  "about": "A part of the product that is not on the board: the sealed light pipe from the lamp on the board through the lid.",
  "maker": "Bivar",
  "orders": {

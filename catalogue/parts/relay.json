@@ -1,5 +1,6 @@
 {
  "type": "relay",
+ "kind": "component",
  "about": "What PLUGS buys for the type relay of devices/micro-inverter.json: its maker, an order number for each value, its body, and the KiCad model or the shape that draws it.",
  "device_part": "G2RL-1A-E-CV, 16 A, 12 V coil",
  "maker": "Omron",

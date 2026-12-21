@@ -1,5 +1,6 @@
 {
  "type": "gasket",
+ "kind": "hardware",
  "about": "A part of the product that is not on the board: the ring of silicone foam between the base and the lid.",
  "maker": "Rogers Corporation (BISCO)",
  "orders": {

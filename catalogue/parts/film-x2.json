@@ -1,5 +1,6 @@
 {
  "type": "film-x2",
+ "kind": "component",
  "about": "What PLUGS buys for the type film-x2 of devices/micro-inverter.json: its maker, an order number for each value, its body, and the KiCad model or the shape that draws it.",
  "device_part": "B32923C3105K000",
  "maker": "TDK",

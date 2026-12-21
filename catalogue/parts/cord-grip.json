@@ -1,5 +1,6 @@
 {
  "type": "cord-grip",
+ "kind": "hardware",
  "about": "A part of the product that is not on the board: the grip that holds the mains cord where it comes through the right wall.",
  "maker": "Lapp",
  "orders": {

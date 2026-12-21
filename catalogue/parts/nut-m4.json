@@ -1,5 +1,6 @@
 {
  "type": "nut-m4",
+ "kind": "hardware",
  "about": "A part of the product that is not on the board: the nut on the earth stud.",
  "maker": "any",
  "orders": {

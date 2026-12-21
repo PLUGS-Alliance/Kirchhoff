@@ -1,5 +1,6 @@
 {
  "type": "mc4-plug",
+ "kind": "hardware",
  "about": "A part of the product that is not on the board: the panel input for the other lead of the panel, male, through the left wall.",
  "maker": "Staubli (Multi-Contact)",
  "orders": {

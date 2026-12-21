@@ -1,5 +1,6 @@
 {
  "type": "mc4-socket",
+ "kind": "hardware",
  "about": "A part of the product that is not on the board: the panel input for one lead of the panel, female, through the left wall.",
  "maker": "Staubli (Multi-Contact)",
  "orders": {

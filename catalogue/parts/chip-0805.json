@@ -1,5 +1,6 @@
 {
  "type": "chip-0805",
+ "kind": "component",
  "about": "What PLUGS buys for the type chip-0805 of devices/micro-inverter.json: its maker, an order number for each value, its body, and the KiCad model or the shape that draws it.",
  "device_part": "CRCW0805",
  "maker": "Vishay",

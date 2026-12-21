@@ -1,5 +1,6 @@
 {
  "type": "ldo-3V3",
+ "kind": "component",
  "about": "What PLUGS buys for the type ldo-3V3 of devices/micro-inverter.json: its maker, an order number for each value, its body, and the KiCad model or the shape that draws it.",
  "device_part": "MCP1703AT-3302E/DB",
  "maker": "Microchip",

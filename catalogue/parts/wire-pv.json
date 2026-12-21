@@ -1,5 +1,6 @@
 {
  "type": "wire-pv",
+ "kind": "hardware",
  "about": "A part of the product that is not on the board: the two wires from the panel inputs to the panel terminal.",
  "maker": "Belden",
  "orders": {

@@ -1,5 +1,6 @@
 {
  "type": "controller",
+ "kind": "component",
  "about": "What PLUGS buys for the type controller of devices/micro-inverter.json: its maker, an order number for each value, its body, and the KiCad model or the shape that draws it.",
  "device_part": "STM32G431KBT6",
  "maker": "STMicroelectronics",

@@ -1,5 +1,6 @@
 {
  "type": "earth-stud",
+ "kind": "hardware",
  "about": "A part of the product that is not on the board: the stud clinched into the right wall, threads inside, that the earth wire and the lid's bond wire are bolted to.",
  "maker": "PEM (Penn Engineering)",
  "orders": {

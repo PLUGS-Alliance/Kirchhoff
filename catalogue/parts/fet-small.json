@@ -1,5 +1,6 @@
 {
  "type": "fet-small",
+ "kind": "component",
  "about": "What PLUGS buys for the type fet-small of devices/micro-inverter.json: its maker, an order number for each value, its body, and the KiCad model or the shape that draws it.",
  "device_part": "BSS138",
  "maker": "onsemi",

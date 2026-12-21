@@ -1,5 +1,6 @@
 {
  "type": "gap-pad",
+ "kind": "hardware",
  "about": "A part of the product that is not on the board: the soft pad on each block under the board and under the lid.",
  "maker": "Henkel (Bergquist)",
  "orders": {

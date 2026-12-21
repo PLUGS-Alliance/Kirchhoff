@@ -1,5 +1,6 @@
 {
  "type": "cord",
+ "kind": "hardware",
  "about": "A part of the product that is not on the board: the mains cord with its plug.",
  "maker": "Southwire",
  "orders": {

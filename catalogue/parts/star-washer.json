@@ -1,5 +1,6 @@
 {
  "type": "star-washer",
+ "kind": "hardware",
  "about": "A part of the product that is not on the board: the toothed washer under each ring terminal, that bites through what anodising is left.",
  "maker": "any",
  "orders": {

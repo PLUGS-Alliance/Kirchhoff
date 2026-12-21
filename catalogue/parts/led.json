@@ -1,5 +1,6 @@
 {
  "type": "led",
+ "kind": "component",
  "about": "What PLUGS buys for the type led of devices/micro-inverter.json: its maker, an order number for each value, its body, and the KiCad model or the shape that draws it.",
  "device_part": "LTST-C190KGKT",
  "maker": "Lite-On",

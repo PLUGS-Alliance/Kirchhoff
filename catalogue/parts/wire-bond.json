@@ -1,5 +1,6 @@
 {
  "type": "wire-bond",
+ "kind": "hardware",
  "about": "A part of the product that is not on the board: the short wire that bonds the lid to the earth stud.",
  "maker": "Alpha Wire",
  "orders": {

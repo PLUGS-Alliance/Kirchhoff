@@ -1,5 +1,6 @@
 {
  "type": "ferrule-14",
+ "kind": "hardware",
  "about": "A part of the product that is not on the board: the sleeve crimped on each wire end that goes into a screw terminal.",
  "maker": "Phoenix Contact",
  "orders": {

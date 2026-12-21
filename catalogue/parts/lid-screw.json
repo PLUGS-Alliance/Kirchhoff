@@ -1,5 +1,6 @@
 {
  "type": "lid-screw",
+ "kind": "hardware",
  "about": "A part of the product that is not on the board: the eight screws that hold the lid.",
  "maker": "any",
  "orders": {

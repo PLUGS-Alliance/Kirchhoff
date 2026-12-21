@@ -1,5 +1,6 @@
 {
  "type": "crystal",
+ "kind": "component",
  "about": "What PLUGS buys for the type crystal of devices/micro-inverter.json: its maker, an order number for each value, its body, and the KiCad model or the shape that draws it.",
  "device_part": "an 8 MHz crystal, 50 ppm",
  "maker": "any",

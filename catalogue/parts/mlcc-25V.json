@@ -1,5 +1,6 @@
 {
  "type": "mlcc-25V",
+ "kind": "component",
  "about": "What PLUGS buys for the type mlcc-25V of devices/micro-inverter.json: its maker, an order number for each value, its body, and the KiCad model or the shape that draws it.",
  "device_part": "a 25 V X7R ceramic",
  "maker": "any",

@@ -1,5 +1,6 @@
 {
  "type": "thermistor",
+ "kind": "component",
  "about": "What PLUGS buys for the type thermistor of devices/micro-inverter.json: its maker, an order number for each value, its body, and the KiCad model or the shape that draws it.",
  "device_part": "NCU18XH103F60RB",
  "maker": "Murata",

@@ -1,5 +1,6 @@
 {
  "type": "clinch-nut",
+ "kind": "hardware",
  "about": "A part of the product that is not on the board: the threads that the lid screws go into, pressed into the base's rim, since 3 mm of tapped aluminium holds an M4 by only 0.75 of its diameter.",
  "maker": "PEM (Penn Engineering)",
  "orders": {

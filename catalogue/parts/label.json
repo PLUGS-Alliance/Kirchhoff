@@ -1,5 +1,6 @@
 {
  "type": "label",
+ "kind": "hardware",
  "about": "A part of the product that is not on the board: the rating label on the lid.",
  "maker": "Brady",
  "orders": {
