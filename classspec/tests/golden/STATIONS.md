@@ -1,6 +1,6 @@
 # Test stations and design checks
 
-Generated from [`bench/stations.json`](bench/stations.json) by `python3 bench/stations_table.py`. Do not edit by hand.
+Generated from [`bench/stations.json`](bench/stations.json) by `bazel run //classspec:stations_table`. Do not edit by hand.
 
 What judges the device, sorted in two kinds. A test station copies one rig of a laboratory: the rig is named, with the standard's test that it runs, so a laboratory can see what equipment running the Bench for real needs. A design check reads files alone (a schematic, a layout, a bill of materials, factory files, a declaration) and has no rig behind it. `read` says how we know the standard's test: own text, secondary (read in something that quotes it) or not read. Naming a test never means that the twin runs it as the standard says, or that anything here is certified. In code, the key `station` names either kind.
 
