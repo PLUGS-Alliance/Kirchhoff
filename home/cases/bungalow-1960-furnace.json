@@ -1,0 +1,85 @@
+{
+ "name": "bungalow-1960-furnace",
+ "house": {
+  "floor_area_m2": 102.2,
+  "stories": 1,
+  "ceiling_height_m": 2.44,
+  "rsi": {
+   "roof": 3.52,
+   "wall": 1.41,
+   "floor": 1.76,
+   "window": 0.32,
+   "door": 0.53
+  },
+  "air_changes_per_hour": 0.6,
+  "window_wall_ratio": 0.12,
+  "doors": 2,
+  "mark": "?",
+  "source": "a guess at a 1960s Calgary bungalow, not a measured house"
+ },
+ "heating": {
+  "kind": "gas",
+  "watts": 17585.0
+ },
+ "thermostat": {
+  "control": "full",
+  "heat_setpoint_c": 20.0,
+  "deadband_k": 1.1111111111111112,
+  "cycle_time_s": 120
+ },
+ "devices": [
+  {
+   "name": "fridge",
+   "watts": 150,
+   "heat_fraction": 1.0
+  },
+  {
+   "name": "plugs",
+   "watts": 400,
+   "heat_fraction": 0.9
+  },
+  {
+   "name": "lights",
+   "watts": 200,
+   "heat_fraction": 1.0
+  }
+ ],
+ "weather": {
+  "first_day": "2027-01-15",
+  "hourly_outdoor_c": [
+   -11.536,
+   -12.33,
+   -12.83,
+   -13.0,
+   -12.83,
+   -12.33,
+   -11.536,
+   -10.5,
+   -9.294,
+   -8.0,
+   -6.706,
+   -5.5,
+   -4.464,
+   -3.67,
+   -3.17,
+   -3.0,
+   -3.17,
+   -3.67,
+   -4.464,
+   -5.5,
+   -6.706,
+   -8.0,
+   -9.294,
+   -10.5,
+   -11.536
+  ],
+  "mark": "?",
+  "source": "made up for the check: a smooth day from -13 to -3 C, not a real record"
+ },
+ "start": {
+  "air_c": 20.0,
+  "mass_c": 20.0
+ },
+ "hours": 24,
+ "every_s": 60
+}

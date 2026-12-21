@@ -1,0 +1,11 @@
+load("@rattle//bazel:rules.bzl", "rattle_binary")
+
+rattle_binary(
+    name = "homecheck",
+    o3 = True,
+    deps = [
+        "//home",
+        "//json",
+        "@rattle//library/std",
+    ],
+)
