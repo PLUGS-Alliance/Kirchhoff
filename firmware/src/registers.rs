@@ -101,6 +101,7 @@ pub const OPAMP1_CSR: Register = Register(0x4001_0300);
 
 pub const SYST_CSR: Register = Register(0xE000_E010);
 pub const SYST_RVR: Register = Register(0xE000_E014);
+pub const SYST_CVR: Register = Register(0xE000_E018);
 pub const NVIC_ISER0: Register = Register(0xE000_E100);
 pub const NVIC_IPR4: Register = Register(0xE000_E410);
 pub const SCB_ICSR: Register = Register(0xE000_ED04);

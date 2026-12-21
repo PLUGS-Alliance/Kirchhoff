@@ -224,6 +224,10 @@ impl Chip {
         self.r[3] = frame[3];
         self.r[12] = frame[4];
         self.r[LR] = frame[5];
+        if frame[6] & 1 == 1 {
+            // The processor's manual leaves this open, and some chips fault. Only the lowest bit clear is sure.
+            self.note(format!("an exception returns to {:#010x}, an address with its lowest bit set", frame[6]));
+        }
         self.r[PC] = frame[6] & !1;
         self.flags(frame[7]);
         self.r[SP] = sp + 32 + (frame[7] >> 9 & 1) * 4;
