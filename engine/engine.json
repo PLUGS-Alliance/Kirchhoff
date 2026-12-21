@@ -63,26 +63,33 @@
   "digits": 12
  },
  "proved": {
-  "about": "Which graders are proved, by crate, as PROOF.md sorts them: proved (Rattle checks the code against a written specification), checked (Rattle proves it memory-safe and free of overflow only), not proved (built with proved = False, or not Rattle). The engine refuses a stamp that calls a crate proved or checked when its Bazel rule says proved = False. `in` says which kinds of design a grader judges.",
+  "about": "Which graders are proved, by crate, as PROOF.md sorts them: proved (Rattle checks the code against a written specification), checked (Rattle proves it memory-safe and free of overflow only), not proved (built with proved = False, or not Rattle). The engine refuses a stamp that calls a crate proved or checked when its Bazel rule says proved = False. `in` says which kinds of design a grader judges, and `stages` the stages' run (//place:stages), whose stamp names its graders too (place/src/common.rs).",
   "graders": [
    {"crate": "//engine:engine", "state": "checked", "proved": "the stamp's two checks (engine/src/seal.rt): a sealed stamp names every key it must, and every input file read, with its sha256", "in": ["device", "hand-in"]},
-   {"crate": "//spec/core:spec_core", "state": "checked", "proved": "which figure a limit is (spec/core/src/select.rt)", "in": ["device", "hand-in"]},
+   {"crate": "//spec/core:spec_core", "state": "checked", "proved": "which figure a limit is (spec/core/src/select.rt)", "in": ["device", "hand-in", "stages"]},
    {"crate": "//sha256:sha256", "state": "checked", "proved": "the word functions and a round of FIPS 180-4", "in": ["device", "hand-in"]},
-   {"crate": "//json:json", "state": "checked", "in": ["device", "hand-in"]},
+   {"crate": "//json:json", "state": "checked", "in": ["device", "hand-in", "stages"]},
    {"crate": "//twin:twin", "state": "checked", "in": ["device", "hand-in"]},
    {"crate": "//board:board", "state": "proved", "proved": "distances, copper against schematic and fuse", "in": ["device"]},
    {"crate": "//circuit:circuit", "state": "proved", "proved": "wiring, insulation, voltage limits", "in": ["device"]},
    {"crate": "//units:units", "state": "proved", "proved": "exact units", "in": ["device"]},
    {"crate": "//control:control", "state": "checked", "proved": "the trip guard never misses a trip and never trips falsely", "in": ["device", "hand-in"]},
-   {"crate": "//family:family", "state": "checked", "proved": "what a built device holds (holds.rt) and the isolation rule (apart.rt)", "in": ["hand-in"]},
+   {"crate": "//family:family", "state": "checked", "proved": "what a built device holds (holds.rt) and the isolation rule (apart.rt)", "in": ["hand-in", "stages"]},
    {"crate": "//gates:gates", "state": "checked", "proved": "the score's decision (gate.rt) and its properties over the reals", "in": ["hand-in"]},
-   {"crate": "//spec/pinned:spec_pinned", "state": "not proved", "why": "it starts git through //run, which calls the C library", "in": ["device", "hand-in"]},
-   {"crate": "//run:run", "state": "not proved", "why": "it calls the C library's posix_spawnp", "in": ["device", "hand-in"]},
+   {"crate": "//spec/pinned:spec_pinned", "state": "not proved", "why": "it starts git through //run, which calls the C library", "in": ["device", "hand-in", "stages"]},
+   {"crate": "//run:run", "state": "not proved", "why": "it calls the C library's posix_spawnp", "in": ["device", "hand-in", "stages"]},
    {"crate": "//engine:adapters", "state": "not proved", "why": "it reads files and starts programs through //run", "in": ["device", "hand-in"]},
    {"crate": "//circuit_stations:circuit_stations", "state": "checked", "proved": "a station's verdict is pass exactly when every one of its findings holds (circuit_stations/src/verdict.rt)", "in": ["hand-in"]},
    {"crate": "//fft:fft", "state": "checked", "proved": "every index of the transform stays inside its table and its list (fft/src/index.rt)", "in": ["hand-in"]},
    {"crate": "//solver:solver", "state": "checked", "in": ["hand-in"]},
-   {"crate": "//solver:docker", "state": "not proved", "why": "it starts ngspice in KiCad's image through //run, which calls the C library; ngspice is C, and tests/spice_inside.py starts it in Python inside the image", "in": ["hand-in"]}
+   {"crate": "//solver:docker", "state": "not proved", "why": "it starts ngspice in KiCad's image through //run, which calls the C library; ngspice is C, and tests/spice_inside.py starts it in Python inside the image", "in": ["hand-in"]},
+   {"crate": "//place:place", "state": "checked", "in": ["stages"]},
+   {"crate": "//lifecycle:lifecycle", "state": "checked", "in": ["stages"]},
+   {"crate": "//lifecycle/judge:judge", "state": "proved", "proved": "a stage's verdict comes from the reference plan's two expected counts only, and Python's max(0.0, x) and max(0.0, min(1.0, x)) keep their bounds (lifecycle/judge/specs/Judge.antt)", "in": ["stages"]},
+   {"crate": "//draw:draw", "state": "checked", "proved": "SplitMix64, FNV-1a and xoshiro256** (src/words.rt)", "in": ["stages"]},
+   {"crate": "//pyjson:pyjson", "state": "checked", "in": ["stages"]},
+   {"crate": "//clock:clock", "state": "checked", "in": ["stages"]},
+   {"crate": "//place:stages", "state": "not proved", "why": "it starts git and a model's program through //run, which calls the C library", "in": ["stages"]}
   ]
  }
 }
