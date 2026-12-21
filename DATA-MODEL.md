@@ -86,7 +86,7 @@ When both sessions agree on these shapes, they become Rattle types in one crate,
 
 ## Facts written once
 
-Each fact below was written in two or more places until 21 December 2026 (the first twelve rows in the first pass, the last seven in the second, the same day). Now it is written in its home, and every reader reads it there; the Rattle crates read the file at run time, as they read the rest. bench/test.py's `each_fact_is_written_once` fails if one of them gets a copy outside its home again (results, prose and test fixtures may quote them).
+Each fact below was written in two or more places until 21 December 2026 (the first twelve rows in the first pass, the last seven in the second, the same day). Now it is written in its home, and every reader reads it there; the Rattle crates read the file at run time, as they read the rest. bench/test.py's `each_fact_is_written_once` fails if one of them gets a copy outside its home again (results, prose and test fixtures may quote them). The names of this device that the gates wrote in their code have a table of their own below ("Names of this device in the gates").
 
 | Fact | Home | Readers |
 | --- | --- | --- |
@@ -159,9 +159,77 @@ The second pass searched the Python and Rattle code of `bench/`, `stages/`, `pla
 - **Words that give a figure the stage already reads as an input.** The figures that the stages compute come from the device file, `worlds/`, `places/` and the limits file; these words copy them. Stage 2 to 10 and `lifecycle/`: "250 W" (the device's `rating.power`); stage 6: "3 A", "15 A" (`rating.current`, the receptacle's rating in `places/house.json`); stage 5: "8 screws" (`case.screws`); stages 3 and 4: the Y capacitors' 4.7 and 2.2 nF (the parts' values), the hipot's 1500 V and the golden unit's 1240 (`worlds/assembly.json`); stage 4's prompt: "120 %" and "61 Hz"; `bench/stations_table.py` and `classspec/`: "25 %"; stage 7: "the 160 ms of BC Hydro DGTIR", and stage 8: "every unit stops within 0.16 s" (the limits file's `island`). A device with another rating gets the right figures and stale words. Each belongs read from its home and written as stage 8's rules now are. Left for the pass that gives each stage a file of its own (Not done yet, 3), because each needs its format in two languages. The two words of `island` wait also for a reader: `place/`'s library has `rule_figure`, which gives a rule's first word (160), but no SI reader, and it is proved and reads no Specification.
 - **Figures that belong in `places/` or `worlds/` and are not there yet**: the house's 120 V leg in stage 6's arithmetic (`trip_high * 120`, a kettle's amps), the rooftop's 240 V; stage 9's 59.0 Hz and the dips' recovery thresholds; stage 4's thresholds; the draw counts of stages 6 to 10. Their home is the place's or the world's file. Adding a figure there changes that file, and the stages print `places/*.json@HASH` in each summary, so the move changes outputs beyond the stamps. Left for a pass that may change outputs.
 - **Lists that copy a file.** Stage 9 names its seven profiles and "BC Hydro, fixed" in code: a copy of `places/province.json` `profiles`, `utility` and the input `device_profile`; stage 7 names some too. `bench/score.py`'s list of the twin's other stations (relay, jump, sun, wave) copies `engine/engine.json`'s adapters. Their home is the file each copies; left because each is the order of a loop whose outputs are written in that order, and the file's order must be shown to be the same first.
-- **Part types, designators and nets named in code.** `chip-fuse` and `mains-terminal` in `bench/complete.py`, `bench/family.py`, `bench/small.py`, `gates/src/complete.rs` and `gates/src/trace.rs`; the nets PV, PGND, L and N in `gates/src/circuit.rs` (`Nets::of`), which `bench/family.json`'s roles name for the Python deck; GNDM, M33, PA0 to PA6, IN1, IN2, VI and TH in the control board's rules; the designators K1, C1 to C4, T1, T2, L3, L4, J1 to J3, F1 and U6 in stages 3 and 5 and `lifecycle/`. Their home is `bench/family.json` (roles), `bench/kinds.json` (a type's kind) and the device file. Left because each is a rule's subject: reading it from data means the rule says which role it checks, a change of the gates' method and not a swap of constants. `gates/src/circuit.rs`'s nets come first, since the Python already reads them.
+- **Part types, designators and nets named in code.** The gates (`gates/`) read theirs from data since the third pass ("Names of this device in the gates", below). Still in code: `chip-fuse` and `mains-terminal` in `bench/complete.py`, `bench/family.py` and `bench/small.py`, and the nets and pins in `bench/small.py`'s and `bench/complete.py`'s rules, the Python twins of `gates/`, which go when their port is equal; the nets PV, PGND, LINK, HRET, BRET, L and N and each kind's pin pairs in `bench/family.py`, the Python twin of `family/`, which reads them from `roles`; the designators K1, C1 to C4, T1, T2, L3, L4, J1 to J3, F1 and U6 in stages 3 and 5 and `lifecycle/`. Their home is `bench/family.json` (roles), `bench/kinds.json` (a type's kind) and the device file.
 - **The device and folders that the programs use by default**: `devices/micro-inverter.json`, `results/micro-inverter`, `results/bench`, `results/stages`, `specification/common.json` and the catalogue's path. Each can be changed with a flag; their home is `engine/engine.json`, as the twin's program now is. Left because `results/` is not touched in this pass.
 - **Settings of a method, not facts of a device**: the Onderdonk constants of a fuse's melt, the deck's node names, workers and timeouts, the KEPT keys, the SPREAD marks, seed 7, and the top folders `home` and `tmp` that mark a path of this machine in `bench/keep.py` and `keep/core` (a copy of `tests/run.json` `keep.paths.machine`, which `keep/core` reads in the full run). They stay in code with the method.
+
+## Names of this device in the gates
+
+On 21 December 2026 (the third pass) the gates (`gates/`) stopped naming this device's nets, pins and part types in their code. David asked for a platform of configuration files and specifications, with no value in code that belongs to one device or one test. The gates now take each name from the file where the Python Bench or another reader already reads it, or from `bench/family.json` where no file held it. Code holds the method; files hold the facts.
+
+`gates/src/roles.rs` reads them once, into `Roles`, and `Circuit::new(device, kinds, roles)` keeps the roles and the kinds beside the parts. Every caller hands them in: the gates' command line (its new `--family`, beside `--circuit` and `--board`), the engine (`gates_of` and the trip station, from the files that `adapters.circuit` names), `circuit_stations/` (its `Design`), `classspec/` (`builds::share` and its command line) and `family/bench/`. `told_to_the_twin` takes the roles too.
+
+| Name in the gates' code before | Now read from | Read there before by |
+| --- | --- | --- |
+| The nets PV, PGND, L and N that the power starts from (`circuit.rs` `Nets::of`), and PV, PGND (`panel_side`) | `bench/family.json` `roles.panel`, `panel_return`, `line`, `neutral` | `bench/deck.py`, `family/`, `circuit_stations/` |
+| L, N, LINK, HRET, BRET in `complete.rs`, `small.rs` and `trace.rs` | `roles.line`, `neutral`, `link`, `link_return`, `bridge_return` | the same |
+| The chip's ground GNDM and supply M33 | `bench/family.json` `sense.ground`, `sense.supply` | `bench/deck.py`, `bench/family.py`, `family/` |
+| The drivers' ground GNDP | `bench/family.json` `board.drive_ground` (new) | — |
+| The chip's pins that read the line, the neutral and the link, PA0, PA4, PA6 | `bench/circuit.json` `nets.reads` | `bench/stations.py`, `bench/deck.py`, `circuit_stations/` |
+| The chip's pin that reads the panel, PA5 | `bench/family.json` `sense.reads` (the read named `panel`) | `bench/family.py`, `family/` |
+| The chip's pins PA10 (holds the drivers off), NRST and BOOT0 | `bench/family.json` `board.chip.stop`, `reset`, `start` (new) | — |
+| The nets the chip reads the current and the heat on, VI and TH | `bench/family.json` `sense.current`, `sense.heat` (new) | — |
+| The orders of the two phases, IN1 and IN2 | `bench/board.json` `orders`, the rows whose role is `phase`, in the file's order | `bench/small.py`, `gates/` (rule 17) |
+| A relay's contacts C1 and C2 | `bench/kinds.json` `power_pins.ends.relay` | `bench/deck.py`, `gates/` (`Kinds`) |
+| A choke's windings A1–A2 and B1–B2 | `power_pins.joins.choke` | the same |
+| A switch's drain D and source S | `power_pins.ends` of its kind | the same |
+| A transformer's switched end SW | `power_pins.joins.transformer`, the second pin of the first pair | the same |
+| The mains terminal's blades L and N | `power_pins.joins.mains` | the same |
+| A switch's gate G | `bench/family.json` `roles.gate_pin` | `family/` |
+| A hand-in relay's drive pin COIL | `bench/family.json` `pins.relay`, the pin that `roles.drive_pins` names | `bench/family.py`, `family/` |
+| The reference relay's coil A1 and A2 | `bench/family.json` `reference_types.relay_coil` (new) | — |
+| The reference transformer's winding AS that fills a store | `reference_types.store_winding` (new) | — |
+| The chip fuse, `chip-fuse`, as no fuse of the mains | `bench/kinds.json` `power_pins.carry.fuse.except` | `bench/deck.py`, `gates/` (`Kinds`, for the power) |
+| The mains terminal, found by its type `mains-terminal` | found by its kind, `mains`, which `bench/kinds.json` gives the type | `bench/deck.py`'s `blades` |
+| The shunt's type, `shunt` | `bench/family.json` `builder.derive.shunt_type` | `family/` (`derive.rs`) |
+| What the reference's `film-x2`, `film-x2-small` and `bulk` stand for | `reference_types.stand_for` (new) | — |
+| The crystal's type, `crystal` | `reference_types.crystal` (new) | — |
+| The kinds on the way to the mains, `coil`, `choke`, `fuse`, `relay` (`complete.rs`'s `WAY`, `small.rs`'s `spread`) | `bench/family.json` `roles.path` | `bench/deck.py`, `family/`, `circuit_stations/` |
+
+bench/test.py's `each_fact_is_written_once` now checks these too, as nine facts: each home's pattern is its JSON, and the others match the Rattle code's ways of writing a name (`net("…")`, `Nets::of(&["…"`, `pin("…")`, `type_name == "…"`), so a name written back into a grader's Rust fails the test. A planted copy of each, in `gates/src/small.rs`, failed all nine.
+
+### The renamed copy
+
+As a test that the names come from data, a copy was made of 148 device files (the reference, 12 built hand-ins and the 135 devices of the three fault sets), of `bench/family.json`, `bench/circuit.json` and `bench/board.json`, with every net and every designator given the prefix `Q_`; no copy held an old name. The gates' command line ran `complete` and `small` on each copy, with `--family`, `--circuit` and `--board` pointing at the copies. With the prefix taken off, 287 of the 296 answers were the same as on the originals, byte for byte. The other 9 had the same findings, and differed only in `small`'s summary, which cuts its first broken place at five characters (`small.py`'s `[5:]`, `small.rs`'s `after_five`): five is `part:`, and for a net (`net:`) it eats the net's first letter too, so `net:VK` gives `K` and `net:Q_VK` gives `_VK`. That cut is the method's, the same in both languages; it is left, since a fix changes the summaries. The script is not kept in the repository.
+
+### What changed in the outputs
+
+Every output is the same as before apart from the stamps' hash of the graders, and so each stamp's `id`: `bench/family.json` and the gates' files are graders. `bench/family.json` gained `board.drive_ground`, `board.chip`, `sense.current`, `sense.heat` and `reference_types`; no reader of the file before looks at them. The fixtures `family/bench/given/family.json` and `circuit_stations/golden/given/family.json` are copies of it again.
+
+### The proofs
+
+No proved function took a name. `gates/src/gate.rt` (`decide`) and `gates/specs/Score.antt` take scores and weights, and `family/`'s `holds.rt` and `apart.rt` already read their names from data. Every proof is unchanged and still checked.
+
+### Tactical calls of the third pass
+
+- **The read pins stay where the decks read them.** `bench/circuit.json` `nets.reads` names the chip's pins that read the line, the neutral and the link, and its `about` says so; the gates read them there. The panel's pin is only in `bench/family.json` `sense.reads`, so the gates read it there. `bench/family.json`'s `sense.reads` holds the line's and the link's pins again, a copy that was there before this pass. Its home is one of the two; left because `bench/circuit.json` is outside this pass, and `bench/family.py` reads the divider's top nets beside each pin.
+- **New names went to `bench/family.json`**, the family's file, which the Python reads, beside the names of its kind: the drivers' ground and the chip's three pins under `board` (the control board that every hand-in keeps), the current's and the heat's nets under `sense` (what the chip reads), and what the reference's own types are under a new `reference_types`. `bench/kinds.json` would be the home of a type's kind (crystal, chip-fuse have none there), but it is outside this pass.
+- **Pins of a kind come from `bench/kinds.json` by name, and the part's own pin is still asked strictly.** A relay's contacts are `ends.relay`; the gates ask `pin_strict("C1")` with the name from there, so a part that lacks the pin gives the same error as before.
+- **The mains terminal is found by its kind**, `mains`, as `bench/deck.py`'s `blades` finds it. Only the terminal has that kind.
+- **The chip's fuse is left out by `carry`'s `except`**, which says the same thing: its type carries no main current. A coil or a relay has no `except`, so it is never left out, as before.
+- **The role words stay in the code**: `line`, `neutral`, `link` and `panel` for the reads, `phase`, `high`, `low` and `relay` for the orders. They are the method's names for what a rule checks, and the files name which net or pin plays each.
+- **`Roles` is read from two files**, `bench/family.json` and `bench/circuit.json`, and every caller hands both; the engine reads both from `adapters.circuit`, already read before the gates run, so the stamp's ledger keeps its order.
+
+### Left in the gates' code, and why
+
+- **Kind words**: `res`, `cap`, `cap-y`, `relay`, `fet-low`, `fet-high`, `fet-small`, `choke`, `transformer`, `fuse`, `mains` and the like. A rule is about a kind, and which kind it checks is the method; each type's kind is data (`bench/kinds.json`), so a device with other types needs no change. `family/README.md` (Not done yet 7) says the same of `family/`.
+- **Role words**: the net kinds `riding` and `divided`, the reads' `line`, `neutral`, `link` and `panel`, the orders' `phase`, `high`, `low` and `relay`, and which reads sit at the middle. The files say which net or pin plays each role; the rule is what it checks of that role.
+- **A kind's word in a type's name**: `contains("fuse")` in `small.rs` and `contains("thermistor")` in `trace.rs`, as `bench/small.py` does, and a catalogue part's plain word `shunt`. `bench/kinds.json` gives the chip fuse no kind and has no kind for a thermistor. Their home is a kind there; left because `bench/kinds.json` is outside this pass, and a new kind changes what `bench/deck.py` and `family/` take each type for.
+- **The pins of the control board's drivers and supplies**: `GND`, `VSS`, `VSSA`, `VSSB`, `VDD`, `VDDA`, `VDDB`, `VCCI`, `DT`, `DIS`, `FB`, `EN`, `IN`, `OUT`, `INA`, `INB`, `OUTA`, `OUTB`, `+IN`, `-IN`, `-OUT`. They are the sheet's names of the pins of the given board's chip types, a fact of each part type and not of this device: a second device with the same chips has the same names. Their home is each type's pin list with a function role (Not done yet, 2), which a rule would ask for by function; left for that pass, with the same names in `bench/small.py`.
+- **The thresholds of each rule**, as `gates/README.md` says ("Not yet so").
+- **The Python twins**, `bench/complete.py` and `bench/small.py`, keep their copies of every name above, in single quotes, until they go; the guard's patterns match the Rattle code only, so they don't fail on them.
+- **The trip adapter's words in `engine/engine.json`** (`terminal_type` `mains-terminal`, `terminal_pins` `L` and `N`, `main_fuse_type` `chip-fuse`, `relay_pins` `C1` and `C2`), which the engine's trip station reads to rewrite a hand-in for the twin: a copy, in data, of `bench/kinds.json`'s facts. Left because `engine/engine.json` is outside this pass.
+- **The engine calls the gates**, so `engine/src/stations.rs` changed where it does (`gates_of`, the trip station, `roles_of`): `Circuit::new` and `told_to_the_twin` take the roles. Nothing else in the engine changed.
 
 ## Not done yet
 

@@ -17,7 +17,7 @@ The first writes `OUT.json` and exits with 0, or prints each refusal on a line a
 
 | File | What the builder reads in it |
 | --- | --- |
-| `bench/family.json` | the given nets, phases, gates and coils; each kind's pins; the kinds offered; the control numbers and their ranges; the board's parts; and three blocks added for this port: `roles` (which given net plays which part in a rule: the panel, its return, the blades, the link and its returns, the two halves of the bridge, the drive pins), `builder` (the limits on amounts, the figures given to catalogue parts, the floors of the sums) and `refusals` (each sentence, with the line of the brief that states its rule) |
+| `bench/family.json` | the given nets, phases, gates and coils; each kind's pins; the kinds offered; the control numbers and their ranges; the board's parts; and three blocks added for this port: `roles` (which given net plays which part in a rule: the panel, its return, the blades, the link and its returns, the two halves of the bridge, the drive pins), `builder` (the limits on amounts, the figures given to catalogue parts, the floors of the sums) and `refusals` (each sentence, with the line of the brief that states its rule). `board.drive_ground`, `board.chip`, `sense.current`, `sense.heat` and `reference_types` are for gates/ (its `roles.rs`); the builder doesn't read them |
 | `bench/kinds.json` | what each type of part is |
 | `family/pins.json` | which pins carry each kind's main current. A stand-in until `bench/kinds.json` holds them (another session is moving them there); the builder reads it in one place |
 | `bench/catalogue/parts.json` | the parts a hand-in may use, with their figures |
