@@ -1,4 +1,4 @@
-load("@rattle//bazel:rules.bzl", "rattle_library")
+load("@rattle//bazel:rules.bzl", "rattle_library", "rattle_test")
 
 # The Bench's gates and score. The `gates` program in cli/ reads the files and calls this.
 rattle_library(
@@ -8,4 +8,10 @@ rattle_library(
         "//json",
         "@rattle//library/std",
     ],
+)
+
+# The #[test] functions in src/: reading amounts, rounding and writing numbers as Python does, and the score's formula.
+rattle_test(
+    name = "test",
+    crate = ":gates",
 )
