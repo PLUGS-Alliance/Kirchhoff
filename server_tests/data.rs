@@ -82,6 +82,10 @@ fn nudged_2() -> &'static str {
     include_str!("tries/score/nudged-2.json")
 }
 
+fn keeps_text() -> &'static str {
+    include_str!("tries/score/keeps.json")
+}
+
 /// The example's calls, as example/switched_load.py makes them.
 pub fn example() -> &'static str {
     example_text()
@@ -115,4 +119,9 @@ pub fn shapes() -> [&'static str; 10] {
 /// The nudged boards' files, in order.
 pub fn nudged() -> [&'static str; 2] {
     [nudged_1(), nudged_2()]
+}
+
+/// keeps.json, the boards made by hand for the labelling geometry.
+pub fn keeps() -> &'static str {
+    keeps_text()
 }

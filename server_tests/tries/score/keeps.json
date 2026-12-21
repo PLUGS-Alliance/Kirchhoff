@@ -1,0 +1,11 @@
+{
+ "about": "Boards made by hand for two parts of the labelling geometry (src/label.rs, keeps) that no recorded nudged board turns on: no plate may be left over, and two plates join only where they share at least 0.01 mm one way and at least `wide` the other. Each is the example as the nudged boards start from it, with edges of its plates moved ([the edit's place, the side, its new value in mm], as in nudged-N.json) and edits added at the end ([tool, args]). Each comes in a pair, either side of its bound. The label is what keeps gives, and the server has to agree with it.",
+ "boards": [
+  ["a NEUTRAL plate on its own, beside LOAD", false, [], [["add_plate", {"net": "NEUTRAL", "x0": 60.5, "y0": 31, "x1": 70, "y1": 40}]]],
+  ["a NEUTRAL plate on the NEUTRAL bridge", true, [], [["add_plate", {"net": "NEUTRAL", "x0": 30, "y0": 15, "x1": 40, "y1": 20}]]],
+  ["NEUTRAL's joint 4.139999 mm by 3 mm", false, [[52, "y1", 18], [53, "x0", 17.880001]], []],
+  ["NEUTRAL's joint 4.14 mm by 3 mm", true, [[52, "y1", 18], [53, "x0", 17.88]], []],
+  ["NEUTRAL's joint 5 mm by 0.009999 mm", false, [[52, "y1", 15.009999]], []],
+  ["NEUTRAL's joint 5 mm by 0.01 mm", true, [[52, "y1", 15.01]], []]
+ ]
+}

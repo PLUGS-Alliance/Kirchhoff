@@ -182,3 +182,23 @@ fn labels_nudged() {
     assert!(cases.len() == 600, "{} boards, not 600", cases.len());
     println!("ok   labels: each of score.py's {} nudged boards, worked out again by keeps", cases.len());
 }
+
+/// The boards made by hand in tries/score/keeps.json, for the two parts of `label::keeps` that no nudged board turns
+/// on: no plate may be left over, and how long a joint has to be. Each is labelled again by `keeps`, and the server's
+/// verdict has to agree: no miss and no false alarm.
+#[test]
+fn labels_by_hand() {
+    let f = score::facts();
+    let cases = score::by_hand(&tries::example());
+    for case in &cases {
+        let good = label::keeps(&f, &case.edits);
+        assert!(good == case.good, "FAIL by hand {}: labelled {}, and keeps says {}", case.name, case.good, good);
+        let why = score::verdict(case);
+        match &why {
+            Some(why) => assert!(!case.good, "FAIL by hand {}: a false alarm: {}", case.name, why),
+            None => assert!(case.good, "FAIL by hand {}: a miss", case.name),
+        }
+        println!("ok   labels: by hand: {}: {}", case.name, if case.good { "good" } else { "bad" });
+    }
+    assert!(cases.len() == 6, "{} boards, not 6", cases.len());
+}
