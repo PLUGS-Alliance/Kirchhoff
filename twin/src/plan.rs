@@ -50,6 +50,31 @@ pub struct MotorPlan {
     pub speed: f64,
     pub torque: f64,
     pub inertia: f64,
+    /// The load goes with the speed to this power: 2 for a fan or a pump, 0 for a piston.
+    pub law: f64,
+    /// A second winding across the first, with a capacitor in series, if the motor runs with one.
+    pub aux: Option<Winding>,
+}
+
+/// The second winding of a motor that runs with a capacitor: its resistance and its own inductance, its turns against those of
+/// the main winding, and the capacitor in series with it.
+#[derive(Clone, Copy)]
+pub struct Winding {
+    pub ohms: f64,
+    pub leak: f64,
+    pub turns: f64,
+    pub farads: f64,
+}
+
+/// A fan or a pump behind a rectifier and its own drive. The drive takes the same power whatever the voltage on its capacitor,
+/// until that falls under `least`, and starts again over `again`. `ohms` is what holds back the rectifier's current.
+#[derive(Clone, Copy)]
+pub struct DrivePlan {
+    pub farads: f64,
+    pub ohms: f64,
+    pub watts: f64,
+    pub least: f64,
+    pub again: f64,
 }
 
 /// What holds a surge at the outlet: the volts at which it passes 1 mA, and those at which it passes so many amperes.
@@ -151,6 +176,11 @@ pub struct Plan {
     /// The resistance that empties the filter's capacitors when the relays are open.
     pub bleed_ohms: f64,
     pub motor: Option<MotorPlan>,
+    /// Three more kinds of motor for the house: the same motor with a flywheel, a fridge's compressor with its capacitor, and a fan
+    /// behind its own drive.
+    pub heavy: Option<MotorPlan>,
+    pub fridge: Option<MotorPlan>,
+    pub drive: Option<DrivePlan>,
     /// The most that the panel can give at each four hundredth of full light, in watts, and the voltage at which it does.
     pub bests: Vec<(f64, f64)>,
     /// The chip with its firmware, if the rig is to run that. Without it, the rig runs the control code as it's compiled
@@ -176,6 +206,67 @@ fn motor(device: &Device) -> Result<Option<MotorPlan>, String> {
         speed,
         torque: device.si("house.motor_shaft", Quantity::Power)? / speed,
         inertia: 2.0 * device.si("house.motor_energy", Quantity::Energy)? / (speed * speed),
+        // A fan or a pump: its load goes with the square of the speed.
+        law: 2.0,
+        aux: None,
+    }))
+}
+
+/// The house's motor with a flywheel, as on a saw: the same motor and load, holding `house.heavy_energy` at its speed.
+fn heavy(device: &Device, motor: &Option<MotorPlan>) -> Result<Option<MotorPlan>, String> {
+    let one = match motor {
+        Some(one) => *one,
+        None => return Ok(None),
+    };
+    if !device.has("house.heavy_energy") {
+        return Ok(None);
+    }
+    let inertia = 2.0 * device.si("house.heavy_energy", Quantity::Energy)? / (one.speed * one.speed);
+    Ok(Some(MotorPlan {
+        stator: one.stator, rotor: one.rotor, stator_henries: one.stator_henries, rotor_henries: one.rotor_henries, shared: one.shared,
+        pairs: one.pairs, speed: one.speed, torque: one.torque, inertia, law: one.law, aux: None,
+    }))
+}
+
+/// A fridge's compressor: the windings of the house's motor, with a second winding and its capacitor that stay in while it runs.
+/// It turns at its own speed, with its own load and rotor. A piston's load is much the same at any speed.
+fn fridge(device: &Device, motor: &Option<MotorPlan>) -> Result<Option<MotorPlan>, String> {
+    let one = match motor {
+        Some(one) => *one,
+        None => return Ok(None),
+    };
+    if !device.has("house.fridge_capacitor") {
+        return Ok(None);
+    }
+    let speed = device.count("house.fridge_turns")? as f64 * 2.0 * 3.141592653589793 / 60.0;
+    Ok(Some(MotorPlan {
+        stator: one.stator, rotor: one.rotor, stator_henries: one.stator_henries, rotor_henries: one.rotor_henries, shared: one.shared,
+        pairs: device.count("house.fridge_pole_pairs")? as f64,
+        speed,
+        torque: device.si("house.fridge_shaft", Quantity::Power)? / speed,
+        inertia: 2.0 * device.si("house.fridge_energy", Quantity::Energy)? / (speed * speed),
+        law: 0.0,
+        aux: Some(Winding {
+            ohms: device.si("house.fridge_aux", Quantity::Resistance)?,
+            leak: device.si("house.fridge_aux_leak", Quantity::Inductance)?,
+            turns: device.si("house.fridge_aux_turns", Quantity::Share)?,
+            farads: device.si("house.fridge_capacitor", Quantity::Capacitance)?,
+        }),
+    }))
+}
+
+/// A fan or a pump behind a rectifier and its own drive.
+fn drive(device: &Device) -> Result<Option<DrivePlan>, String> {
+    if !device.has("house.drive_power") {
+        return Ok(None);
+    }
+    let volts = |name: &str| device.si(&format!("house.{}", name), Quantity::Voltage);
+    Ok(Some(DrivePlan {
+        farads: device.si("house.drive_capacitor", Quantity::Capacitance)?,
+        ohms: device.si("house.drive_ohms", Quantity::Resistance)?,
+        watts: device.si("house.drive_power", Quantity::Power)?,
+        least: volts("drive_least")?,
+        again: volts("drive_again")?,
     }))
 }
 
@@ -489,6 +580,9 @@ pub fn read(device: &Device) -> Result<Plan, String> {
         },
         bleed_ohms: bleed(device, &contacts)?,
         motor: motor(device)?,
+        heavy: heavy(device, &motor(device)?)?,
+        fridge: fridge(device, &motor(device)?)?,
+        drive: drive(device)?,
         bests: Vec::new(),
         relays: contacts,
         surge: surge(device, true)?,

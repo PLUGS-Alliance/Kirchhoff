@@ -1,0 +1,14 @@
+load("@rattle//bazel:rules.bzl", "rattle_binary")
+
+# The command line of review/check.py. It reads files and the clock and starts no program, so it is proved
+# memory-safe like the core; gate 1 is proved in //loopcheck/core.
+rattle_binary(
+    name = "loopcheck",
+    visibility = ["//visibility:public"],
+    deps = [
+        "//clock",
+        "//loopcheck/core:loopcheck_core",
+        "//pyjson",
+        "@rattle//library/std",
+    ],
+)

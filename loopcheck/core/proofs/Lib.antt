@@ -1,0 +1,8 @@
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+from Rattle.core.specs.Lemmas.Auto use with_lists
+from Rattle.core.specs.Lemmas.Unsafe.Elements use at_back, at_bound, at_front, at_take, has_some, take_next
+from native.List use elements, get_elem?-eq-none, lengths
+
+pub ruleset default_tactic = (with_lists, elements, lengths, get_elem?-eq-none, at_bound, has_some, at_front, at_back)

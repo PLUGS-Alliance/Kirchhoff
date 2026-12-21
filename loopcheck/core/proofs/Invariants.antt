@@ -1,0 +1,26 @@
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from Rattle.loopcheck_core.crate.given use stamp-full-given, stamp-position-given
+from Rattle.loopcheck_core.specs use Has
+from Prim.Native.Nat use suc, zero
+from RattleGenerated.Prelude use
+    Bool, Err, List, None, Ok, Option, Result, Some, [], bit_and, bit_or, bit_xor, cond, drop, eqb, false,
+    inl, inr, leb, length, ltb, max, min, not, pos, refl, take, true, ℕ, ℤ, ⊤, ◌%◌, ◌&&◌, ◌*◌, ◌*ℤ◌, ◌++◌,
+    ◌+◌, ◌+ℤ◌, ◌-◌, ◌-ℤ◌, ◌/◌, ◌<◌, ◌<ℤ◌, ◌>◌, ◌^◌, ◌||◌, ◌↔◌, ◌∷◌, ◌≡◌, ◌≢◌, ◌≤◌, ◌≤ℤ◌, ◌≥◌, ◌⊎◌
+from native.List use get_elem?
+
+-- Nothing is owed before the key is found: `position` only promises what it returns.
+abbrev pub stamp-position {𝓁} : stamp-position-given {𝓁, _}
+stamp-position = record {
+  loop-i = λ now. ⊤;
+  loop-i-measure = λ now. length now.names - now.i;
+}
+
+-- Every key before `k` is in the stamp, with a value that is true.
+abbrev pub stamp-full {𝓁} : stamp-full-given {𝓁, _}
+stamp-full = record {
+  loop-k = λ now. (j : ℕ) → j < now.k → (key : List ℕ) → get_elem? now.keys.now j ≡ Some key
+    → Has now.names.now now.truthy.now key;
+  loop-k-measure = λ now. length now.keys - now.k;
+}
