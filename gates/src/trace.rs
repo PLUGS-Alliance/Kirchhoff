@@ -16,11 +16,13 @@ struct Lines {
     contacts: Vec<Edge>,
     terminal_l: Net,
     terminal_n: Net,
+    /// The line's own name, which board.json's orders and reads give as their side.
+    line: String,
 }
 
 impl Lines {
     fn terminal(&self, side: &str) -> Net {
-        if side == "L" { self.terminal_l.clone() } else { self.terminal_n.clone() }
+        if side == self.line.as_str() { self.terminal_l.clone() } else { self.terminal_n.clone() }
     }
 }
 
@@ -48,6 +50,7 @@ fn reached(b: &Board, lines: &Lines, start: &Net) -> Result<Vec<String>, String>
 
 pub fn trace(b: &mut Board, at: usize) -> Result<(), String> {
     let c = b.c;
+    let roles = &c.roles;
     let chip = b.part(at);
     let mut small_ones = Vec::new();
     for r in &b.resistors {
@@ -75,8 +78,8 @@ pub fn trace(b: &mut Board, at: usize) -> Result<(), String> {
         }
     }
     let shunts = b.shunts()?;
-    let mut terminal_l = net("L");
-    let mut terminal_n = net("N");
+    let mut terminal_l = net(roles.line.as_str());
+    let mut terminal_n = net(roles.neutral.as_str());
     for p in &c.parts {
         if p.type_name.as_str() == "mains-terminal" {
             terminal_l = p.pin("L");
@@ -84,7 +87,7 @@ pub fn trace(b: &mut Board, at: usize) -> Result<(), String> {
             break;
         }
     }
-    let lines = Lines { small_ones, power, contacts, terminal_l, terminal_n };
+    let lines = Lines { small_ones, power, contacts, terminal_l, terminal_n, line: roles.line.clone() };
     let pins = chip.pins.clone();
     let has_net = |name: &str| -> Net {
         for (_, place) in &pins {
@@ -102,7 +105,7 @@ pub fn trace(b: &mut Board, at: usize) -> Result<(), String> {
             grounding.push(r.clone());
         }
     }
-    let ground = walk(&net("GNDM"), &grounding);
+    let ground = walk(&net(roles.ground.as_str()), &grounding);
     let mut both_ways = lines.power.clone();
     both_ways.extend(lines.contacts.clone());
     let orders = b.facts.orders.clone();
@@ -125,7 +128,7 @@ pub fn trace(b: &mut Board, at: usize) -> Result<(), String> {
                     }
                 }
             }
-            if (role == "high" || role == "low") && p.kind.as_str() == "fet-high" && ((p.pin_strict("D")? == net("LINK")) == (role == "high")) {
+            if (role == "high" || role == "low") && p.kind.as_str() == "fet-high" && ((p.pin_strict("D")? == net(roles.link.as_str())) == (role == "high")) {
                 let middle = if role == "high" { p.pin_strict("S")? } else { p.pin_strict("D")? };
                 if walk(&middle, &both_ways).has(&lines.terminal(side)) {
                     right += 1;
@@ -205,7 +208,7 @@ pub fn trace(b: &mut Board, at: usize) -> Result<(), String> {
         let (reading, name, side) = (reading.as_str(), name.as_str(), side.as_str());
         let begin = has_net(reading);
         let mut home = ground.clone();
-        home.add(&net("M33"));
+        home.add(&net(roles.supply.as_str()));
         let mut seen = Nets::new();
         seen.add(&begin);
         let mut queue = vec![begin.clone()];
@@ -232,7 +235,7 @@ pub fn trace(b: &mut Board, at: usize) -> Result<(), String> {
                 ends.push(n.clone());
             }
         }
-        let at_terminal = side == "L" || side == "N";
+        let at_terminal = side == roles.line.as_str() || side == roles.neutral.as_str();
         let asks = if at_terminal { lines.terminal(side) } else { net(side) };
         let mut found = false;
         for end in &ends {
@@ -288,7 +291,7 @@ pub fn trace(b: &mut Board, at: usize) -> Result<(), String> {
             }
         }
     }
-    let above = b.resistors_between(&heat, &net("M33")).len();
+    let above = b.resistors_between(&heat, &net(roles.supply.as_str())).len();
     b.add(vec![on_part(&chip.name), on_net(&heat)], String::from("thermistors between the pin for heat and ground, with a resistor above them"), (if both < above { both } else { above }) as f64, 1.0, "", false);
 
     // 19. What feeds a supply pin has a voltage that the pin can use.
@@ -322,8 +325,8 @@ pub fn trace(b: &mut Board, at: usize) -> Result<(), String> {
             }
         }
     }
-    if c.has_net("PV") {
-        put(&mut volts, &net("PV"), 22.0);
+    if c.has_net(roles.panel.as_str()) {
+        put(&mut volts, &net(roles.panel.as_str()), 22.0);
     }
     let near = b.passes()?;
     for (one, v) in volts.clone() {

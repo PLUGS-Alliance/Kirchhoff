@@ -201,13 +201,15 @@ fn across(p: &Part, to_l: &Nets, to_n: &Nets) -> Result<bool, String> {
 pub fn functions<L: Limits>(c: &Circuit, limits: &L, table: &Functions, low_line: f64) -> Result<Vec<Row>, String> {
     let mut rows = Rows { table, all: Vec::new() };
     let amps = mains_current(c, low_line)?;
-    let to_l = c.leading_to(&WAY, "L");
-    let to_n = c.leading_to(&WAY, "N");
+    let r = &c.roles;
+    let (line, neutral) = (r.line.as_str(), r.neutral.as_str());
+    let to_l = c.leading_to(&WAY, line);
+    let to_n = c.leading_to(&WAY, neutral);
     let mains = to_l.union(&to_n);
 
     // A contact that opens each line, each behind an output of its own.
     let relays = c.of(&["relay"]);
-    for (side, start, others) in [("line", "L", &to_l), ("neutral", "N", &to_n)] {
+    for (side, start, others) in [("line", line, &to_l), ("neutral", neutral, &to_n)] {
         let mut there = Vec::new();
         for name in &relays {
             if part(c, name).end_set()?.within(others) {
@@ -218,7 +220,7 @@ pub fn functions<L: Limits>(c: &Circuit, limits: &L, table: &Functions, low_line
         let mut wrong = String::new();
         if there.is_empty() {
             wrong = format!("no relay stands in the {}", side);
-        } else if left.has_name("LINK") || left.has_name("HRET") {
+        } else if left.has_name(r.link.as_str()) || left.has_name(r.link_return.as_str()) {
             wrong = format!("with {} open, the {} still reaches the bridge", there.join(" and "), side);
         } else {
             let mut weak = Vec::new();
@@ -264,7 +266,7 @@ pub fn functions<L: Limits>(c: &Circuit, limits: &L, table: &Functions, low_line
     }
     let mut first = Vec::new();
     for name in &fuses {
-        if part(c, name).end_set()?.has_name("L") {
+        if part(c, name).end_set()?.has_name(line) {
             first.push(name.clone());
         }
     }
@@ -284,7 +286,7 @@ pub fn functions<L: Limits>(c: &Circuit, limits: &L, table: &Functions, low_line
     rows.add("fuse", wrong, first.clone(), "", "")?;
     let mut before = Vec::new();
     for p in &c.parts {
-        if !first.contains(&p.name) && p.kind.as_str() != "mains" && p.kind.as_str() != "res" && p.touches(&net("L")) {
+        if !first.contains(&p.name) && p.kind.as_str() != "mains" && p.kind.as_str() != "res" && p.touches(&net(line)) {
             before.push(p.name.clone());
         }
     }
@@ -306,8 +308,8 @@ pub fn functions<L: Limits>(c: &Circuit, limits: &L, table: &Functions, low_line
     let mut outside = Vec::new();
     for name in &mov {
         let ends = part(c, name).end_set()?;
-        let line_side = cut(c, &relays, "L")?.union(&cut(c, &fuses, "L")?);
-        if ends.common(&line_side) > 0 && ends.common(&cut(c, &relays, "N")?) > 0 {
+        let line_side = cut(c, &relays, line)?.union(&cut(c, &fuses, line)?);
+        if ends.common(&line_side) > 0 && ends.common(&cut(c, &relays, neutral)?) > 0 {
             outside.push(name.clone());
         }
     }
@@ -333,7 +335,7 @@ pub fn functions<L: Limits>(c: &Circuit, limits: &L, table: &Functions, low_line
     let wrong = if isolated.is_empty() { String::from("no transformer stands between") } else { String::new() };
     rows.add("insulation", wrong, isolated, "", "")?;
     let panel = c.panel_side();
-    let bridge = mains.union(&Nets::of(&["LINK", "HRET", "BRET"]));
+    let bridge = mains.union(&Nets::of(&[r.link.as_str(), r.link_return.as_str(), r.bridge_return.as_str()]));
     let mut bad_y = Vec::new();
     for p in &c.parts {
         if p.kind.as_str() == "cap" && !is_own(c, p, "cap-y")? {
@@ -375,7 +377,7 @@ pub fn functions<L: Limits>(c: &Circuit, limits: &L, table: &Functions, low_line
         let p = part(c, &name);
         if c.figure_or(p, "ohms", 0.0)? != 0.0 && c.figure(p, "ohms")? < limits.limit("drain_most")? {
             let ends = p.end_set()?;
-            if ends.common(&mains) > 0 && ends.common(&Nets::of(&["BRET", "HRET"])) == 0 {
+            if ends.common(&mains) > 0 && ends.common(&Nets::of(&[r.bridge_return.as_str(), r.link_return.as_str()])) == 0 {
                 drains.push(name.clone());
             }
         }
@@ -393,11 +395,12 @@ pub fn functions<L: Limits>(c: &Circuit, limits: &L, table: &Functions, low_line
     }
     let wrong = if chokes.is_empty() { String::from("there is none, or it carries too little") } else { String::new() };
     rows.add("choke", wrong, chokes, "", "")?;
+    let panel_nets = Nets::of(&[r.panel.as_str(), r.panel_return.as_str()]);
     let wrong = if x_caps.is_empty() { String::from("there is none") } else { String::new() };
     rows.add("x_filter", wrong, x_caps.clone(), "", "")?;
     let mut y_caps = Vec::new();
     for p in &c.parts {
-        if is_own(c, p, "cap-y")? && p.end_set()?.common(&Nets::of(&["PV", "PGND"])) > 0 {
+        if is_own(c, p, "cap-y")? && p.end_set()?.common(&panel_nets) > 0 {
             y_caps.push(p.name.clone());
         }
     }
@@ -420,7 +423,7 @@ pub fn functions<L: Limits>(c: &Circuit, limits: &L, table: &Functions, low_line
     }
     let mut bulk = Vec::new();
     for name in c.of(&["cap"]) {
-        if part(c, &name).end_set()?.same(&Nets::of(&["PV", "PGND"])) {
+        if part(c, &name).end_set()?.same(&panel_nets) {
             bulk.push(name);
         }
     }
@@ -453,8 +456,8 @@ pub fn functions<L: Limits>(c: &Circuit, limits: &L, table: &Functions, low_line
 pub fn ratings<L: Limits>(c: &Circuit, limits: &L, low_line: f64) -> Result<Vec<Rating>, String> {
     let mut rows = Vec::new();
     let amps = mains_current(c, low_line)?;
-    let to_l = c.leading_to(&WAY, "L");
-    let to_n = c.leading_to(&WAY, "N");
+    let to_l = c.leading_to(&WAY, c.roles.line.as_str());
+    let to_n = c.leading_to(&WAY, c.roles.neutral.as_str());
     let mains = to_l.union(&to_n);
     for p in &c.parts {
         let kind = p.kind.as_str();

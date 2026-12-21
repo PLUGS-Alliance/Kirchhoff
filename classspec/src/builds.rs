@@ -9,6 +9,7 @@ use engine::ports::{refused, Builder, Refused};
 use gates::amount::si;
 use gates::circuit::{Circuit, Kinds};
 use gates::data::Limits;
+use gates::roles::Roles;
 use json::Json;
 
 fn figure<'a>(device: &'a Json, keys: &[&str]) -> Result<&'a Json, String> {
@@ -105,7 +106,7 @@ fn times(dice: &mut Xoshiro, class: &Class, drawn: &Drawn) -> Result<f64, Refuse
 
 /// The share of draws in which a built device's stage empties in each period and every steady rating holds; `None`
 /// for a hand-in that the family's builder refuses.
-pub fn share<B: Builder, L: Limits>(builder: &mut B, kinds: &Kinds, limits: &L, class: &Class, hand_in: &Json) -> Result<Option<f64>, Refused> {
+pub fn share<B: Builder, L: Limits>(builder: &mut B, kinds: &Kinds, roles: &Roles, limits: &L, class: &Class, hand_in: &Json) -> Result<Option<f64>, Refused> {
     let device = match builder.build(hand_in)? {
         Ok(device) => device,
         Err(_) => return Ok(None),
@@ -122,7 +123,7 @@ pub fn share<B: Builder, L: Limits>(builder: &mut B, kinds: &Kinds, limits: &L, 
             let x = times(&mut dice, class, drawn)?;
             scale(&mut trial, &drawn.at, x, &drawn.unit).map_err(Refused)?;
         }
-        let circuit = Circuit::new(&trial, kinds).map_err(Refused)?;
+        let circuit = Circuit::new(&trial, kinds, roles).map_err(Refused)?;
         let (on, off) = drained(&trial, low_line(class)?).map_err(Refused)?;
         let mut ok = on + off <= fill_and_empty && on <= on_most;
         if ok {

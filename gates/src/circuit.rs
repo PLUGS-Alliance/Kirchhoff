@@ -2,10 +2,12 @@
 //!
 //! A net is `Option<String>`: a pin that the file leaves empty (`null`) is `None`, and two such pins are the same net, as they
 //! are in Python's sets. What a part does comes from its type through `bench/kinds.json`, and which of its pins carry the main
-//! current comes from the same file, so no pin's name is written here.
+//! current comes from the same file, so no pin's name is written here. Which net plays which part comes from the family's
+//! files through `Roles`, so no net's name is written here either.
 
 use crate::amount::si;
 use crate::data::{fields, items, text, text_at};
+use crate::roles::Roles;
 use json::Json;
 
 pub type Net = Option<String>;
@@ -308,6 +310,9 @@ pub struct Circuit {
     pub types: Json,
     pub nets: Vec<(String, Json)>,
     pub power: Nets,
+    /// The kinds of part, and which net plays which part, that the circuit was read with.
+    pub kinds: Kinds,
+    pub roles: Roles,
 }
 
 fn pins_of(body: &Json) -> Vec<(String, Net)> {
@@ -384,7 +389,7 @@ fn joins_of(kinds: &Kinds, part: &Part) -> Result<Vec<(Net, Net)>, String> {
 
 impl Circuit {
     /// The circuit of a device file. Like Python's, it fails if a part that joins nets lacks one of its pins.
-    pub fn new(device: &Json, kinds: &Kinds) -> Result<Circuit, String> {
+    pub fn new(device: &Json, kinds: &Kinds, roles: &Roles) -> Result<Circuit, String> {
         let types = match device.get("types") {
             Some(found) => found.clone(),
             None => return Err(String::from("KeyError: 'types'")),
@@ -423,7 +428,7 @@ impl Circuit {
                 }
             }
         }
-        let mut circuit = Circuit { device: device.clone(), parts, types, nets, power: Nets::new() };
+        let mut circuit = Circuit { device: device.clone(), parts, types, nets, power: Nets::new(), kinds: kinds.clone(), roles: roles.clone() };
         circuit.power = circuit.reach_power();
         Ok(circuit)
     }
@@ -526,7 +531,8 @@ impl Circuit {
         }
     }
 
-    /// The nets that the main current can reach from the panel and from the mains.
+    /// The nets that the main current can reach from the panel and from the mains: from the panel, its return, the line
+    /// and the neutral, in that order.
     fn reach_power(&self) -> Nets {
         let mut riding = Nets::new();
         for (name, body) in &self.nets {
@@ -534,7 +540,8 @@ impl Circuit {
                 riding.add(&net(name.as_str()));
             }
         }
-        let mut found = Nets::of(&["PV", "PGND", "L", "N"]);
+        let r = &self.roles;
+        let mut found = Nets::of(&[r.panel.as_str(), r.panel_return.as_str(), r.line.as_str(), r.neutral.as_str()]);
         let mut grown = true;
         while grown {
             grown = false;
@@ -556,7 +563,7 @@ impl Circuit {
 
     /// The power nets on the panel's side of the transformers' insulation, found from the circuit and not by name.
     pub fn panel_side(&self) -> Nets {
-        let mut found = Nets::of(&["PV", "PGND"]);
+        let mut found = Nets::of(&[self.roles.panel.as_str(), self.roles.panel_return.as_str()]);
         let mut grown = true;
         while grown {
             grown = false;

@@ -399,6 +399,7 @@ pub fn small<L: Limits>(c: &Circuit, facts: &BoardFacts, limits: &L) -> Result<S
 
 fn rules(b: &mut Board) -> Result<(), String> {
     let c = b.c;
+    let r = &c.roles;
     // 1. Each ground of a chip leads to the return of its side, or to the switched net that its driver stands on.
     let mut feet = Nets::new();
     for name in c.of(&["fet-high", "fet-low"]) {
@@ -407,14 +408,14 @@ fn rules(b: &mut Board) -> Result<(), String> {
         }
     }
     let mut swinging = Nets::new();
-    let fixed_returns = Nets::of(&["PGND", "BRET", "HRET", "GNDM", "GNDP"]);
+    let fixed_returns = Nets::of(&[r.panel_return.as_str(), r.bridge_return.as_str(), r.link_return.as_str(), r.ground.as_str(), r.drive_ground.as_str()]);
     for one in &feet.items {
         if !fixed_returns.has(one) {
             swinging.add(one);
         }
     }
     let mut returns = Nets::new();
-    for one in &Nets::of(&["PGND", "HRET", "BRET"]).union(&feet).items {
+    for one in &Nets::of(&[r.panel_return.as_str(), r.link_return.as_str(), r.bridge_return.as_str()]).union(&feet).items {
         returns.join(&walk(one, &b.ties));
     }
     let chips = b.chips.clone();
@@ -445,7 +446,7 @@ fn rules(b: &mut Board) -> Result<(), String> {
     let passes = b.passes()?;
     let mut fed = Nets::new();
     let mut starts = sources.clone();
-    starts.add(&net("PV"));
+    starts.add(&net(r.panel.as_str()));
     for one in &starts.items {
         fed.join(&walk(one, &passes));
     }
@@ -528,7 +529,7 @@ fn rules(b: &mut Board) -> Result<(), String> {
     }
 
     // 8. What leaks through the capacitors between the two sides goes through whoever touches the panel.
-    let sides = Nets::of(&["PV", "PGND", "GNDP"]);
+    let sides = Nets::of(&[r.panel.as_str(), r.panel_return.as_str(), r.drive_ground.as_str()]);
     let mut across = Vec::new();
     for cap in b.caps.clone() {
         let p = match c.part(cap.part.as_str()) {
@@ -624,8 +625,8 @@ fn rules(b: &mut Board) -> Result<(), String> {
         if truthy(&p.pin("PA10")) {
             let stop = p.pin_strict("PA10")?;
             let mut held = 0.0;
-            for r in &b.resistors {
-                if r.between(&stop, &net("M33")) && r.ohms <= 1e5 {
+            for one in &b.resistors {
+                if one.between(&stop, &net(r.supply.as_str())) && one.ohms <= 1e5 {
                     held += 1.0;
                 }
             }
@@ -678,8 +679,8 @@ fn rules(b: &mut Board) -> Result<(), String> {
         if truthy(&p.pin("NRST")) {
             let reset = p.pin_strict("NRST")?;
             let mut down = 0.0;
-            for r in &b.resistors {
-                if r.touches(&reset) && r.touches(&net("GNDM")) {
+            for one in &b.resistors {
+                if one.touches(&reset) && one.touches(&net(r.ground.as_str())) {
                     down += 1.0;
                 }
             }
@@ -697,7 +698,7 @@ fn rules(b: &mut Board) -> Result<(), String> {
             if truthy(place) {
                 let mut held = 0.0;
                 for cap in &b.caps {
-                    if cap.touches(place) && cap.touches(&net("GNDM")) {
+                    if cap.touches(place) && cap.touches(&net(r.ground.as_str())) {
                         held = held + b.farads_of(&cap.part)?;
                     }
                 }
@@ -741,8 +742,8 @@ fn rules(b: &mut Board) -> Result<(), String> {
     }
     if has(&settings, "weld_volts") {
         let weld = si(path(&settings, &["weld_volts"])?)?;
-        b.add(vec![String::from("net:LINK")], String::from("the link voltage from which the program calls a contact welded"), weld, 45.0, "V", false);
-        b.add(vec![String::from("net:LINK")], String::from("the same, well under what a welded one gives in a low mains"), weld, 100.0, "V", true);
+        b.add(vec![on_net(&net(r.link.as_str()))], String::from("the link voltage from which the program calls a contact welded"), weld, 45.0, "V", false);
+        b.add(vec![on_net(&net(r.link.as_str()))], String::from("the same, well under what a welded one gives in a low mains"), weld, 100.0, "V", true);
     }
     if has(&settings, "wait") {
         let wait = plain(c, "wait")? / (2.0 * si(path(&settings, &["high_frequency"])?)?);
@@ -868,6 +869,7 @@ fn rules(b: &mut Board) -> Result<(), String> {
 /// 5 and 6: the current amplifier and the dividers that bring the mains, the link and the panel to the chip.
 fn reads(b: &mut Board, at: usize) -> Result<(), String> {
     let c = b.c;
+    let (ground, supply_net) = (net(c.roles.ground.as_str()), net(c.roles.supply.as_str()));
     let chip = b.part(at);
     let sense = path(&c.device, &["sense"])?;
     let supply = si(path(sense, &["reference"])?)?;
@@ -915,11 +917,11 @@ fn reads(b: &mut Board, at: usize) -> Result<(), String> {
     for (name, pin, volts, middle) in [("line", "PA0", peak * 1.25, true), ("neutral", "PA4", peak * 1.25, true), ("link", "PA6", peak * 1.25, false), ("panel", "PA5", open, false)] {
         let place = chip.pin(pin);
         let mut below = Vec::new();
-        for r in b.resistors_between(&place, &net("GNDM")) {
+        for r in b.resistors_between(&place, &ground) {
             below.push(r.ohms);
         }
         let mut above = Vec::new();
-        for r in b.resistors_between(&place, &net("M33")) {
+        for r in b.resistors_between(&place, &supply_net) {
             above.push(r.ohms);
         }
         let mut rest = 0.0;
@@ -928,8 +930,8 @@ fn reads(b: &mut Board, at: usize) -> Result<(), String> {
         seen.add(&place);
         loop {
             let mut stop = seen.clone();
-            stop.add(&net("GNDM"));
-            stop.add(&net("M33"));
+            stop.add(&ground);
+            stop.add(&supply_net);
             let mut step = None;
             for r in &b.resistors {
                 if r.touches(&here) && !stop.has(&r.other(&here)) {
@@ -976,7 +978,7 @@ fn reads(b: &mut Board, at: usize) -> Result<(), String> {
             b.add(vec![on_net(&place), on_part(&chip.name)], format!("how far the {} rests from the middle", name), (stands / supply - 0.5).abs() * 100.0, 2.0, "%", true);
         }
         // 6. The filter at the pin makes the reading late.
-        let late = b.held_between(&place, &net("GNDM"))? * (low * rest / (low + rest));
+        let late = b.held_between(&place, &ground)? * (low * rest / (low + rest));
         if name == "line" || name == "neutral" || name == "link" {
             b.add(vec![on_net(&place), on_part(&chip.name)], format!("how late the reading of the {} is", name), degrees((2.0 * PI * si(path(&c.device, &["rating", "frequency"])?)? * late).atan()), b.facts.degree, "degrees", true);
         }
@@ -986,13 +988,13 @@ fn reads(b: &mut Board, at: usize) -> Result<(), String> {
     let boot = chip.pin("BOOT0");
     if truthy(&boot) {
         let mut held = 0.0;
-        for r in b.resistors_between(&boot, &net("GNDM")) {
+        for r in b.resistors_between(&boot, &ground) {
             if r.ohms <= 1e5 {
                 held += 1.0;
             }
         }
         b.add(vec![on_net(&boot), on_part(&chip.name)], String::from("resistors that hold the start pin at ground"), held, 1.0, "", false);
-        let up = b.resistors_between(&boot, &net("M33")).len() as f64;
+        let up = b.resistors_between(&boot, &supply_net).len() as f64;
         b.add(vec![on_net(&boot), on_part(&chip.name)], String::from("resistors that pull the start pin up"), up, 0.0, "", true);
     }
     Ok(())
@@ -1022,7 +1024,7 @@ fn clamps(b: &mut Board, burns: &mut Vec<(String, f64, f64)>) -> Result<(), Stri
             let mut rows = Vec::new();
             if a == drain {
                 for r in &b.resistors {
-                    if r.between(&k, &net("PV")) {
+                    if r.between(&k, &net(c.roles.panel.as_str())) {
                         rows.push(r.clone());
                     }
                 }
@@ -1093,17 +1095,18 @@ fn spread(c: &Circuit, burns: &mut Vec<(String, f64, f64)>, resistors: &[Edge], 
         }
         fixed.push((at.clone(), volts));
     };
-    let line = net("L");
-    let neutral = net("N");
+    let r = &c.roles;
+    let line = net(r.line.as_str());
+    let neutral = net(r.neutral.as_str());
     for one in &c.power.items {
         if *one == line || c.series(&way, one, &line).is_some() {
             set(&mut fixed, one, top);
-        } else if *one == neutral || c.series(&way, one, &neutral).is_some() || *one == net("HRET") || *one == net("BRET") {
+        } else if *one == neutral || c.series(&way, one, &neutral).is_some() || *one == net(r.link_return.as_str()) || *one == net(r.bridge_return.as_str()) {
             set(&mut fixed, one, 0.0);
         }
     }
-    set(&mut fixed, &net("LINK"), top);
-    set(&mut fixed, &net("GNDM"), 0.0);
+    set(&mut fixed, &net(r.link.as_str()), top);
+    set(&mut fixed, &net(r.ground.as_str()), 0.0);
     let is_fixed = |fixed: &Vec<(Net, f64)>, at: &Net| -> bool {
         for row in fixed {
             if row.0 == *at {

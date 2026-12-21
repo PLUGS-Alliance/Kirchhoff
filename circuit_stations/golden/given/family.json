@@ -215,7 +215,8 @@
   "cut": [
    "AC1",
    "AC2"
-  ]
+  ],
+  "drive_ground": "GNDP"
  },
  "sense": {
   "ground": "GNDM",
