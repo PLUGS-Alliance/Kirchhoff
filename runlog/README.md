@@ -64,7 +64,8 @@ written in another zone).
 - **Prices in a file, built in.** Files hold facts; the binary needs no file at run time to price tokens.
 - **The repository's root** stands in for the folder of `log.py`, since a binary has no such folder.
 - **Where Python stops with a traceback** (a line that is not JSON, a time that can't be read), this writes
-  `runlog: ERROR: message` to standard error and exits with 1, as Python does. Standard output is the same.
+  the exception's kind and message (`runlog: KeyError: 'after'`) to standard error and exits with 1, as Python does.
+  Standard output is the same.
 - **A transcript is read once** and summed twice (all together, and each alone); Python reads it twice.
 
 ## Not done yet

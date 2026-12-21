@@ -8,8 +8,8 @@
 //!
 //! This is the adapter: it reads the log, the clock, Claude Code's transcripts (`RUN_TRANSCRIPT`) and the `--outside`
 //! files, starts `git` through //run, appends the new line, and prints. What a line says, whether a log holds and
-//! what its table is are the core's (`runlog_core`). Where Python would stop with a traceback, this writes
-//! `runlog: ERROR: message` to standard error and exits with 1, as Python does.
+//! what its table is are the core's (`runlog_core`). Where Python would stop with a traceback, this writes the
+//! exception's kind and message (`runlog: KeyError: 'after'`) to standard error and exits with 1, as Python does.
 
 use pyjson::args::{prog, read, usage, Count, Given, Kind, Optional, Positional, Read};
 use pyjson::Value;
