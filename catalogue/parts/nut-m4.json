@@ -1,0 +1,30 @@
+{
+ "type": "nut-m4",
+ "kind": "hardware",
+ "about": "A part of the product that is not on the board: the nut on the earth stud.",
+ "maker": "any",
+ "orders": {
+  "*": {
+   "maker": "any",
+   "number": "ISO 4032 M4 A2-70",
+   "mark": "?",
+   "source": "design, ISO 4032 as commonly tabled",
+   "read": "2026-12-20",
+   "description": "the nut on the earth stud",
+   "note": ""
+  }
+ },
+ "sources": {},
+ "body": {
+  "across": [
+   "7 mm",
+   "K",
+   "design, ISO 4032"
+  ],
+  "thick": [
+   "3.2 mm",
+   "K",
+   "design, ISO 4032"
+  ]
+ }
+}

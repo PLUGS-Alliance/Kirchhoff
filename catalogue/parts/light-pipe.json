@@ -1,0 +1,88 @@
+{
+ "type": "light-pipe",
+ "kind": "hardware",
+ "about": "A part of the product that is not on the board: the sealed light pipe from the lamp on the board through the lid.",
+ "maker": "Bivar",
+ "orders": {
+  "*": {
+   "maker": "Bivar",
+   "number": "PLTR5-40MM-PR2",
+   "mark": "K",
+   "source": "research, Bivar catalogue (read)",
+   "read": "2026-12-20",
+   "description": "Rigid panel-mount light pipe, 5 mm lens, IP67 seal (white seal), round lens round face, clear, body 40 mm (1.575 in). Variants by colour -PR1 (black) / -PR2 (white); other lengths exist as PLTR5-xxx.",
+   "note": "Bivar's PLTR5 comes in 40 and 48 mm (metric) and 38.1 and 50.8 mm (inch), nothing between: 40 mm ends 4.2 mm above the lamp under a flat lid, so the lid is bored 3.5 mm deep where it goes through, and the pipe stands on a 2 mm web (products/micro-inverter.json, through, lamp). Also read on 21 December: VCC LCS (IP67, panel 0.8 to 3.18 mm) runs 1.32 or 1.77 in, too short or 0.76 mm too long; Mentor 1293.8001 is 43 mm with a 45 degree face, for a lamp beside it, not under it; Mentor's straight 1293 pipes are 12 or 45 mm."
+  }
+ },
+ "sources": {
+  "research": "https://catalog.bivar.com/item/rigid-panel-press-fit/pltr/pltr5-40mm-pr2",
+  "bivar-datasheet": "https://www.bivar.com/parts_content/Datasheets/PLTR5-XXX-PRX.pdf, rev E, Table A and the drawing; read by the product designer session on 21 December 2026"
+ },
+ "body": {
+  "frame": "x and y as the board, z up. The origin is on the pipe's axis at the outside face of the lid.",
+  "shape": [
+   {
+    "form": "cylinder",
+    "axis": "z",
+    "centre": [
+     "0 mm",
+     "0 mm",
+     "1.5 mm"
+    ],
+    "diameter": "6.5 mm",
+    "length": "3 mm",
+    "colour": "#e8eef2"
+   },
+   {
+    "form": "cylinder",
+    "axis": "z",
+    "centre": [
+     "0 mm",
+     "0 mm",
+     "-20 mm"
+    ],
+    "diameter": "5 mm",
+    "length": "40 mm",
+    "colour": "#dfe9ee"
+   }
+  ],
+  "shape_mark": "E",
+  "shape_source": "research, a 5 mm pipe 40 mm long under the panel",
+  "long": [
+   "40 mm",
+   "K",
+   "research, the part number; Bivar's Table A lists the metric body lengths 8 to 72 mm in steps of 8. Where the length is measured from is not said in words: taken here from under the head, as the drawing shows it"
+  ],
+  "gap_most": [
+   "1 mm",
+   "E",
+   "design, how far the pipe may end above the lamp before it loses most of its light"
+  ],
+  "hole": [
+   "4.5 mm",
+   "K",
+   "bivar-datasheet: the panel hole, 4.50 mm +0.08/-0.03"
+  ],
+  "panel_least": [
+   "1.19 mm",
+   "K",
+   "bivar-datasheet: panels 0.047 to 0.093 in"
+  ],
+  "panel_most": [
+   "2.36 mm",
+   "K",
+   "bivar-datasheet: panels 0.047 to 0.093 in"
+  ]
+ },
+ "figures": {
+  "ip": "IP67",
+  "lens": "5 mm",
+  "body_length": "40 mm"
+ },
+ "dimensions_read": {
+  "hole": "4.50 mm +0.08/-0.03 (Table A)",
+  "panel": "0.047 to 0.093 in, 1.19 to 2.36 mm",
+  "length": "40 mm"
+ },
+ "listing": "n/a"
+}

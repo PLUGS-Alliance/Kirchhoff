@@ -1,0 +1,120 @@
+{
+ "type": "mc4-socket",
+ "kind": "hardware",
+ "about": "A part of the product that is not on the board: the panel input for one lead of the panel, female, through the left wall.",
+ "maker": "Staubli (Multi-Contact)",
+ "orders": {
+  "*": {
+   "maker": "Staubli (Multi-Contact)",
+   "number": "PV-ADBP4-S2-UR/2,5 (the UL-listed variant; order number 32.xxxx not confirmed)",
+   "mark": "K",
+   "source": "research, Stäubli MA275 assembly instructions, index h, 12.2025 (read the PDF text)",
+   "read": "2026-12-20",
+   "description": "MC4 female panel receptacle for 1.5-2.5 mm2 wire. The -UR variant (PV-ADBP4-S2-UR/2,5) is the UL-listed one. Order numbers (32.xxxx) NOT confirmed.",
+   "note": "Type designations and every figure K from MA275. Panel gasket must sit on the insulator or IP66/68 is lost. Mark polarity on the box (+ / -). Need /2,5 versions for 14 AWG. Use the -UR type if the box must be UL listed. Order numbers not found: ask Stäubli or a distributor for PV-ADBP4-S2-UR/2,5 and PV-ADSP4-S2-UR/2,5."
+  }
+ },
+ "sources": {
+  "research": "https://www.staubli.com/content/dam/spot/PV_MA275-en.pdf"
+ },
+ "body": {
+  "frame": "x points into the box from the inside face of the wall, along the hole; y along the wall; z up. The origin is on the hole's axis at the inside face.",
+  "shape": [
+   {
+    "form": "cylinder",
+    "axis": "x",
+    "centre": [
+     "-17 mm",
+     "0 mm",
+     "0 mm"
+    ],
+    "diameter": "15 mm",
+    "length": "28 mm",
+    "colour": "#1b1c1f"
+   },
+   {
+    "form": "cylinder",
+    "axis": "x",
+    "centre": [
+     "-4 mm",
+     "0 mm",
+     "0 mm"
+    ],
+    "diameter": "19 mm",
+    "length": "2 mm",
+    "colour": "#1b1c1f"
+   },
+   {
+    "form": "cylinder",
+    "axis": "x",
+    "centre": [
+     "2.5 mm",
+     "0 mm",
+     "0 mm"
+    ],
+    "diameter": "20 mm",
+    "length": "5 mm",
+    "colour": "#2a2b2e"
+   },
+   {
+    "form": "cylinder",
+    "axis": "x",
+    "centre": [
+     "14 mm",
+     "0 mm",
+     "0 mm"
+    ],
+    "diameter": "12 mm",
+    "length": "18 mm",
+    "colour": "#1b1c1f"
+   }
+  ],
+  "shape_mark": "?",
+  "shape_source": "research, the drawing was not read: sizes guessed from the maker's photos",
+  "hole": [
+   "12.5 mm",
+   "K",
+   "research, MA275 sketch, 12.5 +0.2/-0.4 mm"
+  ],
+  "wall_least": [
+   "2 mm",
+   "K",
+   "research, MA275"
+  ],
+  "wall_most": [
+   "6 mm",
+   "K",
+   "research, MA275"
+  ],
+  "spacing": [
+   "25 mm",
+   "K",
+   "research, MA275, centre to centre"
+  ],
+  "wire_end": [
+   "23 mm",
+   "?",
+   "design, where the wire leaves the rear of the body, from the wall's inside face"
+  ]
+ },
+ "figures": {
+  "rated_voltage": "DC 1250 V (IEC); DC 600 V / 1500 V (UL)",
+  "rated_current_85C": "22.5 A at 2.5 mm2 / 14 AWG (17 A at 1.5 mm2)",
+  "ip_mated": "IP66/IP68 (1 m, 1 h)",
+  "ip_unmated": "IP2X",
+  "temp": "-40..+85 C ambient, 105 C upper limit",
+  "flame": "UL 94 V0",
+  "contact": "MULTILAM, tin-plated copper, crimp",
+  "wire_inside": "1.5-2.5 mm2 (14 AWG), strip 6.0-7.5 mm, flexible class 5/6 (IEC) or class B or higher (UL); tinned copper recommended",
+  "wall": "2 mm min, 6 mm max (3 mm box wall is inside the range)",
+  "torque": "typical 2 N m, verify in end use",
+  "spacing": "at least 25 mm centre to centre recommended",
+  "crimp_tool": "Stäubli PV-CZM-61100 (32.6020-61100) or PV-CZM-60100 (32.6020-60100); strip pliers PV-AZM-1.5/6 (32.6027-156)"
+ },
+ "dimensions_read": {
+  "cutout": "round, 12.5 mm nominal (sketch in MA275 shows 12.5 +0.2/-0.4; maker says verify in end use); deburr; wall 2-6 mm",
+  "length": "not read (drawing, not text)",
+  "diameter": "nut/gasket outer size not read"
+ },
+ "listing": "IEC 62852 TUV Rheinland R60127181; UL 6703 file E343181; CSA not stated on this page"
+}

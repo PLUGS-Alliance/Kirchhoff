@@ -1,0 +1,71 @@
+{
+ "type": "lid-stud",
+ "kind": "hardware",
+ "about": "A part of the product that is not on the board: the stud pressed into the lid from above, threads down, that the lid's bond wire is bolted to.",
+ "maker": "PEM (Penn Engineering)",
+ "orders": {
+  "*": {
+   "maker": "PEM (Penn Engineering)",
+   "number": "FHS-M4-8 (stainless; 6061-T6 at about HB 95 is too hard for FHA)",
+   "mark": "K",
+   "source": "research, PEM bulletin 2013 hosted copy (read); catalogue values agree via search",
+   "read": "2026-12-20",
+   "description": "Self-clinching stud M4 x 0.7. Code: FH steel / FHS stainless / FHA aluminium. Length codes 6, 8, 10, 12, 15, 18, 20, 25, 30, 35 mm.",
+   "note": "8 mm holds the bond wire's ring, a star washer and an M4 nut (about 5 mm) with thread to spare. Mask the anodising round it under the lid, or the bond fails."
+  }
+ },
+ "sources": {
+  "research": "https://extranet.mandieselturbo.com/electronics/datasheets/PennEngineering/FH/Old/fhdata_2013.pdf"
+ },
+ "body": {
+  "frame": "x points down from the lid's underside, along the stud; y and z across. The origin is on the stud's axis at the lid's underside.",
+  "shape": [
+   {
+    "form": "cylinder",
+    "axis": "x",
+    "centre": [
+     "4 mm",
+     "0 mm",
+     "0 mm"
+    ],
+    "diameter": "4 mm",
+    "length": "8 mm",
+    "colour": "#c9ccd1"
+   }
+  ],
+  "shape_mark": "K",
+  "shape_source": "research, PEM bulletin FH: M4, 8 mm long",
+  "hole": [
+   "4 mm",
+   "K",
+   "research, PEM bulletin, +0.08/-0 mm"
+  ],
+  "sheet_least": [
+   "1 mm",
+   "K",
+   "research, PEM bulletin"
+  ],
+  "edge": [
+   "7.2 mm",
+   "K",
+   "research, PEM bulletin, hole centre to the edge"
+  ],
+  "long": [
+   "8 mm",
+   "K",
+   "research, PEM length codes"
+  ]
+ },
+ "figures": {
+  "thread": "M4 x 0.7",
+  "sheet_hardness": "FH: HRB 80 / HB 150 or less; FHS: HRB 70 / HB 125; FHA: HRB 50 / HB 82 (PEM bulletin)"
+ },
+ "dimensions_read": {
+  "hole": "4.0 mm +0.08/-0",
+  "min_sheet": "1.0 mm",
+  "edge": "7.2 mm from hole centre to edge",
+  "head": "H 5.9 mm; max hole in attached part 4.6 mm; unthreaded S 2.4 mm (read in PEM bulletin FH-5)"
+ },
+ "listing": "n/a",
+ "earthed": "yes: pressed into the lid, it is the lid's earth point"
+}

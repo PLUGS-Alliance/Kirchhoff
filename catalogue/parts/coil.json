@@ -1,0 +1,59 @@
+{
+ "type": "coil",
+ "kind": "component",
+ "about": "What PLUGS buys for the type coil of devices/micro-inverter.json: its maker, an order number for each value, its body, and the KiCad model or the shape that draws it.",
+ "device_part": "7447709470, 47 uH",
+ "maker": "Wuerth Elektronik",
+ "land": "coil-12",
+ "orders": {
+  "7447709470": {
+   "maker": "Würth Elektronik",
+   "number": "7447709470",
+   "mark": "K",
+   "source": "w-rth-elektronik-7447709470, Datasheet p.1",
+   "read": "2026-12-20",
+   "description": "WE-PD shielded SMT power inductor 47 uH ±20 %, 3.8 A rated (4.9 performance), Isat 4.5 A (10 %), Rdc 46/60 mohm",
+   "for": [
+    "L1",
+    "L2"
+   ]
+  }
+ },
+ "body": {
+  "datasheet": {
+   "length": "12.0 ±0.5 mm",
+   "width": "12.0 ±0.5 mm",
+   "height": "10.0 mm max",
+   "pad_width": "5.0 ±0.2 mm"
+  },
+  "datasheet_source": "w-rth-elektronik-7447709470, Datasheet p.1",
+  "shape": [
+   {
+    "form": "box",
+    "from": [
+     "-6 mm",
+     "-6 mm",
+     "0 mm"
+    ],
+    "to": [
+     "6 mm",
+     "6 mm",
+     "10 mm"
+    ],
+    "colour": "#2a2c30"
+   }
+  ],
+  "shape_mark": "K",
+  "shape_source": "wurth-coil, p. 2",
+  "colours": "colours are for the picture, chosen here from the maker photos",
+  "height": [
+   "10 mm",
+   "K",
+   "w-rth-elektronik-7447709470, Datasheet p.1"
+  ]
+ },
+ "sources": {
+  "w-rth-elektronik-7447709470": "https://www.we-online.com/components/products/datasheet/7447709470.pdf"
+ },
+ "notes": []
+}

@@ -1,0 +1,71 @@
+{
+ "type": "earth-stud",
+ "kind": "hardware",
+ "about": "A part of the product that is not on the board: the stud clinched into the right wall, threads inside, that the earth wire and the lid's bond wire are bolted to.",
+ "maker": "PEM (Penn Engineering)",
+ "orders": {
+  "*": {
+   "maker": "PEM (Penn Engineering)",
+   "number": "FHS-M4-12 (stainless; 6061-T6 at about HB 95 is too hard for FHA)",
+   "mark": "K",
+   "source": "research, PEM bulletin 2013 hosted copy (read); catalogue values agree via search",
+   "read": "2026-12-20",
+   "description": "Self-clinching stud M4 x 0.7. Code: FH steel / FHS stainless / FHA aluminium. Length codes 6, 8, 10, 12, 15, 18, 20, 25, 30, 35 mm.",
+   "note": "The thread side faces in, so the clinch is not a path for water if it is sealed. Mask the anodising round the stud on the inside, and under the star washer, or the 100 mohm bond fails."
+  }
+ },
+ "sources": {
+  "research": "https://extranet.mandieselturbo.com/electronics/datasheets/PennEngineering/FH/Old/fhdata_2013.pdf"
+ },
+ "body": {
+  "frame": "x points into the box from the inside face of the wall, along the hole; y along the wall; z up. The origin is on the hole's axis at the inside face.",
+  "shape": [
+   {
+    "form": "cylinder",
+    "axis": "x",
+    "centre": [
+     "6 mm",
+     "0 mm",
+     "0 mm"
+    ],
+    "diameter": "4 mm",
+    "length": "12 mm",
+    "colour": "#c9ccd1"
+   }
+  ],
+  "shape_mark": "K",
+  "shape_source": "research, PEM bulletin FH: M4, 12 mm long",
+  "hole": [
+   "4 mm",
+   "K",
+   "research, PEM bulletin, +0.08/-0 mm"
+  ],
+  "sheet_least": [
+   "1 mm",
+   "K",
+   "research, PEM bulletin"
+  ],
+  "edge": [
+   "7.2 mm",
+   "K",
+   "research, PEM bulletin, hole centre to the edge"
+  ],
+  "long": [
+   "12 mm",
+   "K",
+   "research, PEM length codes"
+  ]
+ },
+ "figures": {
+  "thread": "M4 x 0.7",
+  "sheet_hardness": "FH: HRB 80 / HB 150 or less; FHS: HRB 70 / HB 125; FHA: HRB 50 / HB 82 (PEM bulletin)"
+ },
+ "dimensions_read": {
+  "hole": "4.0 mm +0.08/-0",
+  "min_sheet": "1.0 mm",
+  "edge": "7.2 mm from hole centre to edge",
+  "head": "H 5.9 mm; max hole in attached part 4.6 mm; unthreaded S 2.4 mm (read in PEM bulletin FH-5)"
+ },
+ "listing": "n/a",
+ "earthed": "yes: pressed into the box, it is the box's earth point, and what is on it is at earth"
+}

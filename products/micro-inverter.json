@@ -1,0 +1,610 @@
+{
+ "name": "micro-inverter",
+ "about": "The whole product around the board of the device file: the box, what holds the board in it, what comes through its walls and lid, the wires inside, and the screws. The device file says what the box must be (case, box); this file says how it is made and where each thing goes. Places in the box are in millimetres from the board's corner where the board's files have x and y at 0: x along the board's width, y along its height as the board's files draw it (down the page), and up from the inside face of the box's floor. Each figure is [amount, mark, source]: K known from the source, E estimated, ? a guess. Chosen on 20 December 2026 by the product designer session, to be checked by the board, heat and fit rooms.",
+ "device": "devices/micro-inverter.json",
+ "catalogue": "catalogue/parts",
+ "kicad": "catalogue/kicad",
+ "limits": "requirements/limits/micro-inverter-product.json",
+ "sources": {
+  "design": "chosen here, for this product, on 20 December 2026; each choice is said in PRODUCT.md",
+  "research": "the part research of 20 December 2026, kept with each part in catalogue/parts",
+  "ipc-610": "IPC-A-610, the lead that stands out below a board, as it is commonly quoted; not read",
+  "formex": "https://www.itwformex.com/"
+ },
+ "box": {
+  "made": "machined from one plate of 6061-T6 aluminium for the base and one for the lid, by a CNC shop to the drawing that BUILD.md lists",
+  "finish": "anodised to MIL-A-8625 Type II Class 2, black; masked where it has to conduct: the earth stud's seat inside, under the star washers, the rim's faces where the lid's bond wire lands",
+  "corner": [
+   "6 mm",
+   "E",
+   "design, the radius of the walls' outside corners; the rim's corners follow it"
+  ],
+  "lid": [
+   "3 mm",
+   "E",
+   "design, a flat plate as thick as the wall"
+  ],
+  "colour": "#2b2e33",
+  "inside": "#3a3e44",
+  "screws": {
+   "part": "lid-screw",
+   "nut": "clinch-nut",
+   "at": [
+    [
+     [
+      "20 mm",
+      "E",
+      "design, 21 December 2026"
+     ],
+     [
+      "-14 mm",
+      "E",
+      "design, 21 December 2026"
+     ]
+    ],
+    [
+     [
+      "128.5 mm",
+      "E",
+      "design, 21 December 2026"
+     ],
+     [
+      "-14 mm",
+      "E",
+      "design, 21 December 2026"
+     ]
+    ],
+    [
+     [
+      "237 mm",
+      "E",
+      "design, 21 December 2026"
+     ],
+     [
+      "-14 mm",
+      "E",
+      "design, 21 December 2026"
+     ]
+    ],
+    [
+     [
+      "20 mm",
+      "E",
+      "design, 21 December 2026"
+     ],
+     [
+      "144 mm",
+      "E",
+      "design, 21 December 2026"
+     ]
+    ],
+    [
+     [
+      "128.5 mm",
+      "E",
+      "design, 21 December 2026"
+     ],
+     [
+      "144 mm",
+      "E",
+      "design, 21 December 2026"
+     ]
+    ],
+    [
+     [
+      "237 mm",
+      "E",
+      "design, 21 December 2026"
+     ],
+     [
+      "144 mm",
+      "E",
+      "design, 21 December 2026"
+     ]
+    ],
+    [
+     [
+      "-16 mm",
+      "E",
+      "design, 21 December 2026"
+     ],
+     [
+      "65 mm",
+      "E",
+      "design, 21 December 2026"
+     ]
+    ],
+    [
+     [
+      "272 mm",
+      "E",
+      "design, 21 December 2026"
+     ],
+     [
+      "65 mm",
+      "E",
+      "design, 21 December 2026"
+     ]
+    ]
+   ],
+   "about": "In the middle of the rim's flange, 7 mm out from the wall: three on each long side, evenly from 20 mm to 237 mm along the board, and one at the middle of each end."
+  },
+  "gasket": "gasket",
+  "stand": {
+   "about": "How far each wall stands from the board's edge, inside, where it is more than the heat station's box.side. A larger box is the cooler one, so the heat station's answer holds; the fit check says that no wall stands nearer.",
+   "left": [
+    "6 mm",
+    "E",
+    "design, 21 December 2026: C4's can lies 0.4 mm in from the board's left edge and J1's pad 1.66 mm, and the rules ask 6 mm from either to the earthed wall"
+   ],
+   "right": [
+    "27 mm",
+    "E",
+    "design, 21 December 2026: J2's wires go in from the right edge, and each needs 23.9 mm straight before the wall for its 14 mm ferrule and a bend of three times its 3.3 mm conductor, with half a conductor and 1 mm to spare"
+   ]
+  },
+  "stop": {
+   "about": "The hard stop: a land 1 mm high, the gasket's squeezed thickness, machined on the rim's flange outside the gasket. The lid comes down on it, so the gasket is squeezed by the same amount whatever the screws' torque, and the lid's bond to the base is metal to metal there.",
+   "gasket": [
+    "3 mm",
+    "E",
+    "design, 21 December 2026: how far the gasket reaches out past the walls' outside face, onto the flange"
+   ],
+   "from": [
+    "3.5 mm",
+    "E",
+    "design, 21 December 2026: the stop's inside edge, out from the walls' outside face: 0.5 mm past the gasket, for the squeezed foam to spread"
+   ]
+  },
+  "lid_stud": {
+   "part": "lid-stud",
+   "under": "earth",
+   "about": "The stud pressed into the lid, threads down, that the lid's bond wire is bolted to, over the earth stud's end."
+  }
+ },
+ "liner": {
+  "part": "liner",
+  "margin": [
+   "0.5 mm",
+   "E",
+   "design, the liner's holes round the blocks and the bosses, cut to the block's own outline with room to fit"
+  ]
+ },
+ "pads": {
+  "part": "gap-pad",
+  "overhang": [
+   "6 mm",
+   "E",
+   "design, as far as the board's rules ask of any kind of net to earth (6 mm, for the panel's side and the switching nodes), so that air round a pad's edge is never nearer the block than the rule; each pad has a hole round each lead that comes through the board"
+  ]
+ },
+ "pedestals": {
+  "least": [
+   "2 mm",
+   "E",
+   "design, 21 December 2026: the thinnest piece of a pedestal that is left standing where it is cut back from a part's can, about what a 6 mm end mill leaves on a 3:1 wall"
+  ]
+ },
+ "leads": {
+  "out": [
+   "1.5 mm",
+   "E",
+   "ipc-610, how far a lead stands out below the board once it is cut"
+  ],
+  "fillet": [
+   "0.5 mm",
+   "E",
+   "design, the solder below a plated hole's pad"
+  ]
+ },
+ "mounts": {
+  "count": [
+   "6 pieces",
+   "E",
+   "design, two at each end and one at the middle of each long side, so the board sits flat on the blocks' pads"
+  ],
+  "hole": [
+   "3.2 mm",
+   "K",
+   "design, for an M3 screw, as KiCad's MountingHole_3.2mm_M3"
+  ],
+  "boss": [
+   "7 mm",
+   "E",
+   "design, a boss machined up from the floor, as wide as this, tapped M3 4 mm deep"
+  ],
+  "screw": "board-screw",
+  "keep": [
+   "0.5 mm",
+   "E",
+   "design, the least room between a screw's head and a part's body"
+  ],
+  "step": [
+   "500 um",
+   "E",
+   "design, the step of the search for a place"
+  ],
+  "apart": [
+   "20 mm",
+   "E",
+   "design, the least distance between two holes, so that the six spread over the board"
+  ],
+  "reach": [
+   "60 mm",
+   "E",
+   "design, how far from each anchor the search looks for a place"
+  ],
+  "tap": [
+   "2.5 mm",
+   "K",
+   "ISO 2306, the tap drill for M3 x 0.5"
+  ],
+  "thread": [
+   "4 mm",
+   "E",
+   "design, 21 December 2026: the depth of full thread in each boss; the board screw reaches 3.5 mm into it"
+  ],
+  "drill": [
+   "5 mm",
+   "E",
+   "design, 21 December 2026: the tap drill's depth below the boss's top, one more millimetre for the tap's lead; 1 mm of the 3 mm floor stays under it, so the box stays closed"
+  ]
+ },
+ "through": [
+  {
+   "name": "PV+ in",
+   "part": "mc4-socket",
+   "wall": "top",
+   "along": [
+    "20 mm",
+    "E",
+    "design, on the wall above the board's top edge, where no tall part stands within 40 mm"
+   ],
+   "up": [
+    "24 mm",
+    "E",
+    "design, half the box's height inside"
+   ]
+  },
+  {
+   "name": "PV- in",
+   "part": "mc4-plug",
+   "wall": "top",
+   "along": [
+    "45 mm",
+    "E",
+    "design, 25 mm from the other, as the maker asks"
+   ],
+   "up": [
+    "24 mm",
+    "E",
+    "design"
+   ]
+  },
+  {
+   "name": "cord",
+   "part": "cord-grip",
+   "wall": "right",
+   "along": [
+    "104 mm",
+    "E",
+    "design, clear of the choke and the capacitor near the mains terminal"
+   ],
+   "up": [
+    "24 mm",
+    "E",
+    "design"
+   ]
+  },
+  {
+   "name": "earth",
+   "part": "earth-stud",
+   "wall": "right",
+   "along": [
+    "124 mm",
+    "E",
+    "design"
+   ],
+   "up": [
+    "30 mm",
+    "E",
+    "design"
+   ]
+  },
+  {
+   "name": "lamp",
+   "part": "light-pipe",
+   "lid": "over",
+   "over": "D8",
+   "sunk": [
+    "3.5 mm",
+    "E",
+    "design, 21 December 2026: Bivar's 40 mm pipe, sunk this far below the lid's top in a bore, ends 0.7 mm above the lamp; a flat lid left it 4.2 mm above, and the next length, 48 mm, would stand on the lamp"
+   ],
+   "bore": [
+    "8 mm",
+    "E",
+    "design, 21 December 2026: round the pipe's 6.5 mm head, with room for the fitter's fingers"
+   ],
+   "web": [
+    "2 mm",
+    "E",
+    "design, 21 December 2026: the panel at the foot of the bore that the pipe's nut clamps, inside its 1.19 to 2.36 mm"
+   ],
+   "cup": [
+    "14 mm",
+    "E",
+    "design, 21 December 2026: the outside of the cup under the lid that holds the web, as wide as the nut's washer and a 3 mm wall"
+   ]
+  }
+ ],
+ "wires": [
+  {
+   "name": "PV+",
+   "part": "wire-pv",
+   "colour": "PV+",
+   "from": {
+    "through": "PV+ in"
+   },
+   "to": {
+    "terminal": "J1",
+    "pin": "1"
+   },
+   "via": [
+    [
+     [
+      "20 mm",
+      "E",
+      "design"
+     ],
+     [
+      "10 mm",
+      "E",
+      "design"
+     ],
+     [
+      "34 mm",
+      "E",
+      "design"
+     ]
+    ],
+    [
+     [
+      "-2 mm",
+      "E",
+      "design"
+     ],
+     [
+      "10 mm",
+      "E",
+      "design"
+     ],
+     [
+      "34 mm",
+      "E",
+      "design"
+     ]
+    ],
+    [
+     [
+      "-2 mm",
+      "E",
+      "design"
+     ],
+     [
+      "86 mm",
+      "E",
+      "design"
+     ],
+     [
+      "10 mm",
+      "E",
+      "design"
+     ]
+    ]
+   ]
+  },
+  {
+   "name": "PV-",
+   "part": "wire-pv",
+   "colour": "PV-",
+   "from": {
+    "through": "PV- in"
+   },
+   "to": {
+    "terminal": "J1",
+    "pin": "2"
+   },
+   "via": [
+    [
+     [
+      "45 mm",
+      "E",
+      "design"
+     ],
+     [
+      "12 mm",
+      "E",
+      "design"
+     ],
+     [
+      "30 mm",
+      "E",
+      "design"
+     ]
+    ],
+    [
+     [
+      "-1 mm",
+      "E",
+      "design"
+     ],
+     [
+      "12 mm",
+      "E",
+      "design"
+     ],
+     [
+      "30 mm",
+      "E",
+      "design"
+     ]
+    ],
+    [
+     [
+      "-1 mm",
+      "E",
+      "design"
+     ],
+     [
+      "88 mm",
+      "E",
+      "design"
+     ],
+     [
+      "7 mm",
+      "E",
+      "design"
+     ]
+    ]
+   ]
+  },
+  {
+   "name": "L",
+   "part": "cord",
+   "colour": "L",
+   "from": {
+    "through": "cord"
+   },
+   "to": {
+    "terminal": "J2",
+    "pin": "1"
+   },
+   "via": [
+    [
+     "255 mm",
+     "96 mm",
+     "18 mm"
+    ],
+    [
+     "255 mm",
+     "59 mm",
+     "9 mm"
+    ]
+   ]
+  },
+  {
+   "name": "N",
+   "part": "cord",
+   "colour": "N",
+   "from": {
+    "through": "cord"
+   },
+   "to": {
+    "terminal": "J2",
+    "pin": "2"
+   },
+   "via": [
+    [
+     "258 mm",
+     "98 mm",
+     "14 mm"
+    ],
+    [
+     "258 mm",
+     "51.4 mm",
+     "9 mm"
+    ]
+   ]
+  },
+  {
+   "name": "G",
+   "part": "cord",
+   "colour": "G",
+   "from": {
+    "through": "cord"
+   },
+   "to": {
+    "through": "earth"
+   },
+   "via": [
+    [
+     "254 mm",
+     "114 mm",
+     "28 mm"
+    ]
+   ]
+  },
+  {
+   "name": "lid bond",
+   "part": "wire-bond",
+   "colour": "bond",
+   "from": {
+    "through": "earth"
+   },
+   "to": {
+    "lid": "earth"
+   },
+   "via": [
+    [
+     "252 mm",
+     "124 mm",
+     "40 mm"
+    ]
+   ]
+  }
+ ],
+ "hardware": [
+  {
+   "part": "ferrule-14",
+   "count": "one on each wire end in a screw terminal"
+  },
+  {
+   "part": "lid-stud",
+   "count": [
+    "1 pieces",
+    "K",
+    "design, 21 December 2026: the lid's stud, that the bond wire's ring is bolted to"
+   ]
+  },
+  {
+   "part": "ring-lug",
+   "count": [
+    "3 pieces",
+    "K",
+    "design, the cord's earth wire and both ends of the lid's bond wire"
+   ]
+  },
+  {
+   "part": "star-washer",
+   "count": [
+    "2 pieces",
+    "K",
+    "design, under the rings on the earth stud and on the lid's stud"
+   ]
+  },
+  {
+   "part": "nut-m4",
+   "count": [
+    "2 pieces",
+    "K",
+    "design, on the earth stud and on the lid's stud"
+   ]
+  },
+  {
+   "part": "label",
+   "count": [
+    "1 pieces",
+    "K",
+    "design, the rating label on the lid"
+   ]
+  }
+ ],
+ "harness": {
+  "cut_more": [
+   "20 mm",
+   "E",
+   "design, what each wire is cut longer than it lies, for stripping and for the hands"
+  ]
+ }
+}

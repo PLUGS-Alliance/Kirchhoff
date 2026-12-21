@@ -1,0 +1,48 @@
+{
+ "type": "fet-200",
+ "kind": "component",
+ "about": "What PLUGS buys for the type fet-200 of devices/micro-inverter.json: its maker, an order number for each value, its body, and the KiCad model or the shape that draws it.",
+ "device_part": "IPB107N20N3 G",
+ "maker": "Infineon",
+ "land": "TO-263",
+ "orders": {
+  "IPB107N20N3 G": {
+   "maker": "Infineon",
+   "number": "IPB107N20N3GATMA1",
+   "mark": "K",
+   "source": "infineon-ipb107n20n3gatma1, Infineon part page (OPN IPB107N20N3GATMA1, status active); datasheet Rev 2.3 p.9 outline",
+   "read": "2026-12-20",
+   "description": "OptiMOS 3 N-channel 200 V, 10.7 mohm, 88 A, PG-TO263-3 (D2PAK), reel of 1000",
+   "for": [
+    "Q1",
+    "Q2"
+   ],
+   "note": "Dimensions from the combined IPB107/IPP110/IPI110 datasheet (infineon-ipp-i-110n20n3g-datasheet-en.pdf). 'D' and 'E' in the drawing are tab-face dimensions; board footprint F1 16.05-16.25 x F4 10.70-10.90."
+  }
+ },
+ "body": {
+  "datasheet": {
+   "body_length": "9.8-10.31 mm (width E)",
+   "body_width": "8.51-9.45 mm (D)",
+   "height": "4.30-4.57 mm",
+   "lead_pitch": "2.54 mm (2 leads)",
+   "overall_length_incl_leads": "14.61-15.88 mm"
+  },
+  "datasheet_source": "infineon-ipb107n20n3gatma1, Infineon part page (OPN IPB107N20N3GATMA1, status active); datasheet Rev 2.3 p.9 outline",
+  "kicad": {
+   "footprint": "TO-263-2",
+   "library": "Package_TO_SOT_SMD",
+   "model": "Package_TO_SOT_SMD.3dshapes/TO-263-2.step",
+   "licence": "KiCad libraries, CC-BY-SA 4.0 with the KiCad libraries exception; the footprint file is kept in catalogue/kicad, the model is read from a KiCad install"
+  },
+  "height": [
+   "4.3 mm",
+   "K",
+   "infineon-ipb107n20n3gatma1, Infineon part page (OPN IPB107N20N3GATMA1, status active); datasheet Rev 2.3 p.9 outline"
+  ]
+ },
+ "sources": {
+  "infineon-ipb107n20n3gatma1": "https://www.infineon.com/part/IPB107N20N3-G"
+ },
+ "notes": []
+}

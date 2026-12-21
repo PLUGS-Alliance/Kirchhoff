@@ -1,0 +1,44 @@
+{
+ "type": "wire-pv",
+ "kind": "hardware",
+ "about": "A part of the product that is not on the board: the two wires from the panel inputs to the panel terminal.",
+ "maker": "Belden",
+ "orders": {
+  "*": {
+   "maker": "Belden",
+   "number": "8916 002100 (red, PV+) and 8916 010100 (black, PV-): UL 1015, 14 AWG, 600 V, 105 C",
+   "mark": "E",
+   "source": "research, Belden page via search snippet",
+   "read": "2026-12-20",
+   "description": "14 AWG 41 x 30 tinned copper, PVC, AWM 1015/1230, CSA TEW, 600 V, 105 C.",
+   "note": "Alt: Alpha Wire 461419-BK005 (19/0.0147 in, 100 ft)."
+  }
+ },
+ "sources": {
+  "research": "https://www.belden.com/products/cable/electronic-wire-cable/lead-wire-hook-up-wire/8916"
+ },
+ "body": {
+  "outside": [
+   "3.1 mm",
+   "E",
+   "design, UL 1015 14 AWG as commonly tabled"
+  ],
+  "bend": [
+   "3 pieces",
+   "E",
+   "design, the least bend as a multiple of the outside, for a wire that is laid once"
+  ],
+  "colours": {
+   "PV+": "#c0262d",
+   "PV-": "#1a1a1a"
+  }
+ },
+ "figures": {
+  "awg": 14,
+  "strands": "41/30",
+  "voltage": "600 V",
+  "temp": "105 C"
+ },
+ "dimensions_read": {},
+ "listing": "UL 1015, CSA TEW"
+}

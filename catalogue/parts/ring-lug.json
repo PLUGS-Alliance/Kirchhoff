@@ -1,0 +1,40 @@
+{
+ "type": "ring-lug",
+ "kind": "hardware",
+ "about": "A part of the product that is not on the board: the ring terminal on the earth wire and the lid's bond wire, on the M4 stud.",
+ "maker": "TE Connectivity",
+ "orders": {
+  "*": {
+   "maker": "TE Connectivity",
+   "number": "8-34160-1",
+   "mark": "E",
+   "source": "research, DigiKey snippet",
+   "read": "2026-12-20",
+   "description": "Insulated ring terminal, copper tin-plated, 16-14 AWG, #8 / M4 stud (E from DigiKey snippet). Alt: TE 8-55851-2 (partly insulated), Molex 0190690104 (non-insulated, 14-16 AWG).",
+   "note": "Use a green or non-insulated one if the code wants a green marked bond. Crimp tool family: TE/Molex ring-terminal dies, not researched."
+  }
+ },
+ "sources": {
+  "research": "https://www.digikey.com/en/products/detail/te-connectivity-amp-connectors/8-34160-1/2259479"
+ },
+ "body": {
+  "outside": [
+   "8 mm",
+   "E",
+   "design, a #8 ring"
+  ],
+  "thick": [
+   "1 mm",
+   "E",
+   "design"
+  ]
+ },
+ "figures": {
+  "wire": "16-14 AWG",
+  "stud": "#8 / M4"
+ },
+ "dimensions_read": {
+  "hole": "M4 class (about 4.3 mm, not confirmed)"
+ },
+ "listing": "? (not stated)"
+}

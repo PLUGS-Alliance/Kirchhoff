@@ -1,0 +1,40 @@
+{
+ "type": "board-screw",
+ "kind": "hardware",
+ "about": "A part of the product that is not on the board: the screws that hold the board down onto the bosses and the blocks' pads.",
+ "maker": "any",
+ "orders": {
+  "*": {
+   "maker": "any",
+   "number": "ISO 7045 M3 x 5 in PA66 (nylon), with a PA66 washer",
+   "mark": "?",
+   "source": "design, ISO 7045 as commonly tabled",
+   "read": "2026-12-20",
+   "description": "the screws that hold the board down onto the bosses and the blocks' pads",
+   "note": ""
+  }
+ },
+ "sources": {},
+ "body": {
+  "head": [
+   "6 mm",
+   "K",
+   "design, ISO 7045 M3 head 5.6 mm, rounded up"
+  ],
+  "head_tall": [
+   "2.4 mm",
+   "K",
+   "design, ISO 7045"
+  ],
+  "long": [
+   "5 mm",
+   "E",
+   "design, 21 December 2026: 5 mm under the head, through the 1 mm board and a 0.5 mm washer, reaches 3.5 mm into a thread 4 mm deep; a 6 mm screw would bottom out"
+  ],
+  "washer": [
+   "0.5 mm",
+   "K",
+   "ISO 7089, an M3 washer is 0.5 mm thick"
+  ]
+ }
+}

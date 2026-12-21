@@ -1,0 +1,25 @@
+{
+ "type": "header",
+ "kind": "component",
+ "about": "What PLUGS buys for the type header of devices/micro-inverter.json: its maker, an order number for each value, its body, and the KiCad model or the shape that draws it.",
+ "device_part": "no part: four bare holes for the factory's probe, under the lid. They are at mains voltage",
+ "maker": "any",
+ "land": "header-4",
+ "orders": {},
+ "body": {
+  "shape": [],
+  "shape_mark": "E",
+  "shape_source": "kicad-lands",
+  "colours": "colours are for the picture, chosen here from the maker photos",
+  "height": [
+   "8.5 mm",
+   "E",
+   "kicad-lands, the land's own height; no datasheet figure was read"
+  ]
+ },
+ "sources": {
+  "kicad-lands": "https://gitlab.com/kicad/libraries/kicad-footprints"
+ },
+ "notes": [],
+ "fitted": "no: J3 is the factory's programming header; its pads are left bare and a pogo-pin fixture meets them, so nothing is ordered for it"
+}
