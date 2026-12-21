@@ -1,0 +1,24 @@
+load("@rattle//bazel:rules.bzl", "rattle_library", "rattle_test")
+
+# The planted faults: bench/faults/faults.py's core in Rattle. Pure: it takes the files' contents and returns what the
+# Python writes and prints. Each edit is checked by changed.rt, which is proved to mean that the edit changed exactly
+# what its row says.
+rattle_library(
+    name = "faults",
+    srcs = glob(["src/**"]),
+    proofs = glob(["proofs/**"]),
+    specs = glob(["specs/**"]),
+    visibility = ["//visibility:public"],
+    deps = [
+        "//ask/core:ask_core",
+        "//draw",
+        "//pyjson",
+        "@rattle//library/std",
+    ],
+)
+
+# The core's #[test] functions on small devices made in src/tests.rs.
+rattle_test(
+    name = "test",
+    crate = ":faults",
+)
