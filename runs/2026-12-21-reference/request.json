@@ -1,0 +1,132 @@
+{
+  "id": "2026-12-21-reference",
+  "about": "The first run with a request of its own: PLUGS's reference micro-inverter, every station under the four profiles and the ten stages, on one page. It gathers the results kept on 21 December 2026 rather than running the stations again, and adds two traces of the worst island that the twin ran for it the same day. A request says who asked, which design, against what, and which files hold what the run produced; runview reads it and nothing else names those files.",
+  "asked_by": {
+    "kind": "person",
+    "who": "David",
+    "words": "How do we create like the single result viewer, you know? Like, where we tie this into like an overall run.",
+    "when": "2026-12-21"
+  },
+  "asked": "The whole micro-inverter, every station and stage, on one page",
+  "made": "2026-12-21",
+  "class": "micro-inverter",
+  "design": {
+    "from": "file",
+    "path": "devices/micro-inverter.json"
+  },
+  "profiles": [
+    "bc-hydro",
+    "fortisalberta",
+    "hydro-one",
+    "hydro-quebec"
+  ],
+  "stations": "all",
+  "stages": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+  ],
+  "seed": 7,
+  "weights": "runview/weights/2026-12-21.json",
+  "weights_for": "solar-kit",
+  "note": "The stations' and stages' files are the ones kept in results/ on 21 December 2026, as the scorecard of that day read them. Their stamps are older than today's graders (DATA-MODEL.md, 'What changed in the outputs'); the sha256 of each is in the result's stamp. Nothing here was measured.",
+  "files": {
+    "device": "devices/micro-inverter.json",
+    "stations": "bench/stations.json",
+    "sheets": "viewer/sheets/micro-inverter.json",
+    "findings": "results/micro-inverter/findings.json",
+    "verdicts": "results/micro-inverter/verdicts.txt",
+    "scorecard": "results/micro-inverter/scorecard.json",
+    "materials": "results/micro-inverter/materials.json",
+    "firmware": "results/micro-inverter/firmware.json",
+    "release": "results/micro-inverter/release.json",
+    "trip": "results/micro-inverter/trip.json",
+    "worst_island": "results/micro-inverter/worst-island.json",
+    "circuit": "results/micro-inverter/circuit.json",
+    "board": "results/micro-inverter/board.jsonl",
+    "stages": "results/stages/stages.json",
+    "teardown": "results/stages/05-teardown/summary.json",
+    "design_score": "results/bench/reference.json"
+  },
+  "traces": [
+    {
+      "name": "the worst island, on the proved control code",
+      "file": "runs/2026-12-21-reference/traces/island-trace-code.csv",
+      "watch": "runs/2026-12-21-reference/traces/island-watch-code.csv",
+      "on": [
+        "net:LG",
+        "part:K1",
+        "part:K2",
+        "part:U6"
+      ],
+      "made_by": "bazel-bin/twin/twin COMPOSED.json trip-island-trace OUT FIRMWARE, with OUT/trace-island.json = results/micro-inverter/worst-island.json (copied to traces/trace-island.json) and COMPOSED.json = devices/micro-inverter.json composed under bc-hydro",
+      "said": "on the code: the island lived 52.5 ms",
+      "window": [
+        -60,
+        180
+      ],
+      "profile": "bc-hydro"
+    },
+    {
+      "name": "the worst island, on the chip running the firmware's bytes",
+      "file": "runs/2026-12-21-reference/traces/island-trace-chip.csv",
+      "watch": "runs/2026-12-21-reference/traces/island-watch-chip.csv",
+      "on": [
+        "net:LG",
+        "part:K1",
+        "part:K2",
+        "part:U6"
+      ],
+      "made_by": "the same call; FIRMWARE built by bazel-bin/firmware_build/build, 12904 bytes, sha256 51f7b850389093428a3707a73f9edb60f6a1f949eeed74a01b4fa515d6d66f8e, the same as results/micro-inverter/release.json (traces/firmware-release.json)",
+      "said": "on the chip: the island lived 76 ms",
+      "window": [
+        -60,
+        180
+      ],
+      "profile": "bc-hydro"
+    },
+    {
+      "name": "the Hydro-Québec gate's worst island, on the proved control code",
+      "file": "runs/2026-12-21-reference/traces/hq-island-trace-code.csv",
+      "watch": "runs/2026-12-21-reference/traces/hq-island-watch-code.csv",
+      "window": [
+        -60,
+        1700
+      ],
+      "profile": "hydro-quebec",
+      "on": [
+        "net:LG",
+        "part:K1",
+        "part:K2",
+        "part:U6"
+      ],
+      "made_by": "bazel-bin/twin/twin COMPOSED-HQ.json:hydro-quebec trip-quick OUT FIRMWARE found the worst island again (traces/hq-findings-trip-quick.json and hq-trip-quick.txt: the same 1581.6 ms and the same two faults as results/micro-inverter/findings.json); then trip-island-trace on that island (traces/hq-trace-island.json). COMPOSED-HQ.json is devices/micro-inverter.json composed under hydro-quebec by bazel-bin/spec/spec compose",
+      "said": "on the code: the island lived 1414.2 ms"
+    },
+    {
+      "name": "the Hydro-Québec gate's worst island, on the chip running the firmware's bytes",
+      "file": "runs/2026-12-21-reference/traces/hq-island-trace-chip.csv",
+      "watch": "runs/2026-12-21-reference/traces/hq-island-watch-chip.csv",
+      "window": [
+        -60,
+        1700
+      ],
+      "profile": "hydro-quebec",
+      "on": [
+        "net:LG",
+        "part:K1",
+        "part:K2",
+        "part:U6"
+      ],
+      "made_by": "the same call, with the firmware of traces 1 and 2",
+      "said": "on the chip: the island lived 1581.6 ms"
+    }
+  ]
+}

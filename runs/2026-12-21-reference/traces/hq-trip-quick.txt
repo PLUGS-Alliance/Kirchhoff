@@ -1,0 +1,22 @@
+FAIL: the longest of 5304 islands lived 1581.6 ms, and the rule allows 2000 ms.
+  missed islands 0 of 5304, missed bad mains 2 of 214, false alarms 4 of 516, distortion 3.94 %
+  the chip ran 245372348 ticks, 0 of them unlike the code beside it, 0 late, the longest 30.58 us
+  fault: 2 of 214 runs on bad mains went on for too long
+  fault: 4 of 516 runs on healthy mains were cut off
+  island, the standard test's loads           264 runs,    0 wrong, longest 1458.3  ms, mean 1184.5  ms
+  island, any load and any build             1000 runs,    0 wrong, longest 1510.5  ms, mean 1154.5  ms
+  voltage far out                             100 runs,    0 wrong, longest 1261.4  ms, mean 632     ms
+  voltage near out                             10 runs,    0 wrong, longest 20483.9 ms, mean 16244.6 ms
+  frequency far out                           100 runs,    0 wrong, longest 46.4    ms, mean 40.3    ms
+  healthy, steady                             100 runs,    0 wrong, longest 0       ms, mean 0       ms
+  healthy, frequency slides                   100 runs,    0 wrong, longest 0       ms, mean 0       ms
+  healthy, angle jumps                        100 runs,    0 wrong, longest 0       ms, mean 0       ms
+  healthy, notches and ringing                100 runs,    2 wrong, longest 4.5     ms, mean 4.4     ms
+  healthy, short sags                         100 runs,    0 wrong, longest 0       ms, mean 0       ms
+  island, the worst found by climbing        4040 runs,    0 wrong, longest 1581.6  ms, mean 1432.6  ms
+  frequency between its two windows             4 runs,    2 wrong, longest 44.9    ms, mean 43.1    ms
+  healthy, as long as the profile's tables ask     16 runs,    2 wrong, longest 41.6    ms, mean 40.3    ms
+
+real	16m8.630s
+user	100m44.982s
+sys	0m2.922s

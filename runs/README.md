@@ -16,3 +16,9 @@ for a Bazel build that is running. `RUN_TRANSCRIPT` names the session's transcri
 
 A line is never changed. Each one carries the link of the line before it, so `check` finds an edit, and it compares the
 log with the one in the last commit.
+
+## A run's folder
+
+`runs/2026-12-21-reference/` is the first: a run of the whole micro-inverter under four profiles, made from the results
+kept on 21 December. `request.json` says who asked and which files it reads; `traces/` keeps the island traces it made;
+`result.json` and `result.html` are what `//runview` makes of them. See `runview/README.md`.

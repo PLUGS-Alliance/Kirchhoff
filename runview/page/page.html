@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>{{title}}</title>
+<meta name="claude:search" content="The result of one run of a test bench for a plug-in solar micro-inverter's design, on one page. It opens on the integrated score and the gate that failed, and drills down to the board, its subsystems, parts and nets, each test station's findings, circularity, firmware and island traces from simulation. A scorecard and engineering results viewer.">
+<style>{{style}}</style>
+</head>
+<body>
+<header class="top">
+  <div class="name">
+    <h1 id="title">One run</h1>
+    <p id="subtitle"></p>
+  </div>
+  <button class="icon" id="theme" type="button" aria-label="Light or dark">Theme</button>
+</header>
+<nav class="nav" id="nav" aria-label="Parts of the result"></nav>
+<main id="main"></main>
+<aside class="drawer" id="drawer" hidden aria-live="polite">
+  <div class="drawer-top"><button class="icon" id="back" type="button">Back</button><button class="icon" id="close" type="button">Close</button></div>
+  <div class="drawer-body" id="drawer-body"></div>
+</aside>
+<script type="application/json" id="bundle">{{bundle}}</script>
+<script>{{code}}</script>
+</body>
+</html>
