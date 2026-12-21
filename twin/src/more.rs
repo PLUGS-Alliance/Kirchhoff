@@ -147,11 +147,13 @@ pub fn jump(device: &Device, out: &str, size: usize, firmware: &str) -> Result<b
             continue;
         }
         let mut late = 0.0;
+        // A profile that pauses keeps its contacts closed until its count runs out, so the run lasts until then.
+        let long = if plan.rules.island > 0.3 { plan.rules.island + 0.5 } else { 0.4 };
         for power in [0.1, 0.25, 0.5, 0.75, 1.0] {
             let (mut cases, mut starts) = (Vec::new(), Vec::new());
             for _ in 0..size / 4 {
                 let at = 0.5 + dice.from(0.0, 0.0167);
-                let mut case = any_run(&plan, &mut dice, Event::Unplugged(at), at + 0.4, power);
+                let mut case = any_run(&plan, &mut dice, Event::Unplugged(at), at + long, power);
                 case.contacts = contacts;
                 case.after = 0.12;
                 cases.push(case);
