@@ -559,6 +559,71 @@
     "look_again": "2027-01-03"
    },
    "fate": null
+  },
+  {
+   "id": "builder-replaces-board-part",
+   "found": "2026-12-20",
+   "source": "the Rattle port of the builder, family/",
+   "what": "A hand-in part named J1_B replaces the board's panel terminal J1 without a word in bench/family.py",
+   "why": "A hand-in could swap a part of the given board, and the device graded would not be the one the brief describes",
+   "proposed": {
+    "fate": "changed",
+    "version": "family/ in Rattle, 20 December (merge 53d8b10)",
+    "reason": "The Rattle builder refuses the name with the brief's sentence on names, and proves that a device holds only the hand-in's parts and the board parts that family.json lists. bench/family.py keeps the fault until its callers move to the Rattle builder"
+   },
+   "fate": null
+  },
+  {
+   "id": "builder-unstated-rules",
+   "found": "2026-12-20",
+   "source": "the Rattle port of the builder, family/",
+   "what": "The builder refused a pin alone on a net, a part with both ends on one net, and a needed given net with nothing on it, and the brief said none of the three",
+   "why": "A model is graded by rules it was never told",
+   "proposed": {
+    "fate": "changed",
+    "version": "bench/brief.md, commit 28d7699 (a prompt change)",
+    "reason": "The brief now states the three rules, and each refusal in bench/family.json quotes the brief's line"
+   },
+   "fate": null
+  },
+  {
+   "id": "builder-alike-switches",
+   "found": "2026-12-20",
+   "source": "the Rattle port of the builder, family/",
+   "what": "The brief says two switches may share a place if they are alike. The builder never checks that they are alike",
+   "why": "Two unlike switches in one place would share current unevenly, and the Bench would not say so",
+   "proposed": {
+    "fate": "parked",
+    "reason": "No hand-in on file puts two unlike switches in one place. The check goes into the Rattle builder with the next round of graph rules",
+    "look_again": "2027-01-03"
+   },
+   "fate": null
+  },
+  {
+   "id": "derive-refuses-built-hand-ins",
+   "found": "2026-12-20",
+   "source": "the Rattle port of the builder, family/",
+   "what": "derive, which plants faults in a device, refuses every built hand-in in both languages, because a catalogue coil's type has no `value` figure",
+   "why": "Planted faults can be made only in the reference, not in a model's design",
+   "proposed": {
+    "fate": "parked",
+    "reason": "Planted faults are made in the reference today. Give catalogue coils a value figure, or have derive read inductance, when faults are planted in hand-ins",
+    "look_again": "2027-01-03"
+   },
+   "fate": null
+  },
+  {
+   "id": "builder-percent-text",
+   "found": "2026-12-20",
+   "source": "the Rattle port of the builder, family/",
+   "what": "Control ranges in per cent print wrongly in the builder's refusals: gain reads '0 % to 40 %' where the brief says up to 4000 %, and push's top reads '50 m%'",
+   "why": "A model told the wrong range by a refusal may correct the wrong thing",
+   "proposed": {
+    "fate": "parked",
+    "reason": "Only the text of a refusal is wrong, not the check. Fixed when the Rattle builder replaces the Python one and its number formats are written to match the brief",
+    "look_again": "2027-01-03"
+   },
+   "fate": null
   }
  ]
 }
