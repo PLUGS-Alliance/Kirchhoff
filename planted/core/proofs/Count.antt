@@ -1,0 +1,24 @@
+-- The tallies hold together: no more cases missed than faulty ones, no more false alarms than sound ones, and every
+-- case is faulty or sound.
+
+from Prim.Native.Nat use ℕ, ◌+◌, ◌≤◌
+from RattleGenerated.Prelude use Bool, List, [], cond, ◌++◌, ◌∷◌, ◌≡◌
+from native.List use length, length-append
+from Rattle.planted_core.specs use alarms, faulty, missed, sound
+
+pub missed-fewer : (xs : List (List ℕ × (Bool × Bool))) → length (missed xs) ≤ length (faulty xs)
+missed-fewer [] = grind
+missed-fewer (x ∷ rest) =
+  grind (missed-fewer rest, length-append (cond x.1.0 (cond x.1.1 [] [ x.0 ]) []) (missed rest),
+         length-append (cond x.1.0 [ x.0 ] []) (faulty rest))
+
+pub alarms-fewer : (xs : List (List ℕ × (Bool × Bool))) → length (alarms xs) ≤ length (sound xs)
+alarms-fewer [] = grind
+alarms-fewer (x ∷ rest) =
+  grind (alarms-fewer rest, length-append (cond x.1.0 [] (cond x.1.1 [ x.0 ] [])) (alarms rest),
+         length-append (cond x.1.0 [] [ x.0 ]) (sound rest))
+
+pub faulty-or-sound : (xs : List (List ℕ × (Bool × Bool))) → length (faulty xs) + length (sound xs) ≡ length xs
+faulty-or-sound [] = grind
+faulty-or-sound (x ∷ rest) =
+  grind (faulty-or-sound rest, length-append (cond x.1.0 [ x.0 ] []) (faulty rest), length-append (cond x.1.0 [] [ x.0 ]) (sound rest))

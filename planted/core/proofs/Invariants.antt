@@ -1,0 +1,35 @@
+-- What each loop of src/ keeps.
+
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from RattleGenerated.Prelude use ◌++◌, ◌≡◌
+from Rattle.planted_core.crate.given use ask-ask_next-given, tally-alarms-given, tally-faulty-given, tally-missed-given, tally-sound-given
+from Rattle.planted_core.specs use alarms, faulty, missed, none, sound
+
+-- What is left of the answers holds no refusal exactly when all of them hold none, until the first refusal.
+abbrev pub ask-ask_next {𝓁} : ask-ask_next-given {𝓁, _}
+ask-ask_next = record {
+  loop-one = λ now. none now.one-iterator ≡ none now.refused.now;
+}
+
+-- What is kept so far, then the rule's picks among what is left, is the rule's picks among them all.
+abbrev pub tally-faulty {𝓁} : tally-faulty-given {𝓁, _}
+tally-faulty = record {
+  loop-one = λ now. now.out ++ faulty now.one-iterator ≡ faulty now.cases.now;
+}
+
+abbrev pub tally-sound {𝓁} : tally-sound-given {𝓁, _}
+tally-sound = record {
+  loop-one = λ now. now.out ++ sound now.one-iterator ≡ sound now.cases.now;
+}
+
+abbrev pub tally-missed {𝓁} : tally-missed-given {𝓁, _}
+tally-missed = record {
+  loop-one = λ now. now.out ++ missed now.one-iterator ≡ missed now.cases.now;
+}
+
+abbrev pub tally-alarms {𝓁} : tally-alarms-given {𝓁, _}
+tally-alarms = record {
+  loop-one = λ now. now.out ++ alarms now.one-iterator ≡ alarms now.cases.now;
+}
