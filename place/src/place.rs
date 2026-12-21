@@ -387,3 +387,43 @@ pub fn share(flags: &[bool]) -> f64 {
     }
     k as f64 / flags.len() as f64
 }
+
+/// What the adapter found when it asked `git` for a pinned file of another of PLUGS's repositories.
+pub enum Shown {
+    /// No copy of the repository beside Kirchhoff, and none named by the environment.
+    NoRepository,
+    /// `git show COMMIT:PATH` could not be started, or failed.
+    Failed,
+    /// The file's bytes at the commit.
+    Bytes(Vec<u8>),
+}
+
+/// A pinned file, checked: its bytes if their sha256 is the pin's, or the refusal in the words that
+/// `stages/place.py`'s `pinned` uses. The pin is `{"repository", "commit", "path", "sha256"}`.
+pub fn pinned(pin: &Value, shown: Shown) -> Result<Vec<u8>, String> {
+    let named = format!("{} of {}@{}", pin.at("path").text(), pin.at("repository").text(), pin.at("commit").text());
+    let want = pin.at("sha256").text();
+    match shown {
+        Shown::NoRepository => Err(format!("{} is needed, and PLUGS's models repository is not here. Set PLUGS_MODELS_REPOSITORY.", named)),
+        Shown::Failed => Err(format!("{} can't be read: git show failed", named)),
+        Shown::Bytes(bytes) => {
+            let got = sha::hex(&bytes);
+            if got.as_str() != want {
+                return Err(format!("{} has sha256 {}, and the pin says {}", named, first(&got, 12), first(want, 12)));
+            }
+            Ok(bytes)
+        }
+    }
+}
+
+/// The first `n` characters of a text, as Python's `text[:n]`.
+fn first(text: &str, n: usize) -> String {
+    let mut out = String::new();
+    for (k, c) in text.chars().enumerate() {
+        if k >= n {
+            break;
+        }
+        out.push(c);
+    }
+    out
+}

@@ -1,12 +1,35 @@
-load("@rattle//bazel:rules.bzl", "rattle_binary", "rattle_test")
+load("@rattle//bazel:rules.bzl", "rattle_binary", "rattle_library", "rattle_test")
 
-# Stages 6 to 10 of the Bench, the device in place, as stages/run.py --only 6 7 8 9 10 runs them.
-rattle_binary(
+# Stages 6 to 10 of the Bench, the device in place, and what every stage shares. It reads files and decides; it starts
+# no program, and it is proved safe.
+rattle_library(
     name = "place",
-    o3 = True,
+    srcs = glob(["src/**"]),
+    proofs = [],
+    root = "src/lib.rs",
+    specs = [],
+    visibility = ["//visibility:public"],
     deps = [
         "//draw",
         "//json",
+        "@rattle//library/std",
+    ],
+)
+
+# The command line, as stages/run.py runs the stages. It starts git through //run for a file pinned in PLUGS's models
+# repository, so it is unproved; every decision is the library's.
+rattle_binary(
+    name = "stages",
+    srcs = glob(["main/**"]),
+    cc_deps = [],
+    o3 = True,
+    proofs = [],
+    proved = False,
+    root = "main/main.rs",
+    specs = [],
+    deps = [
+        ":place",
+        "//run",
         "@rattle//library/std",
     ],
 )

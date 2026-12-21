@@ -4,10 +4,22 @@ The Bench's stages 6 to 10, the device in place, ported from `stages/s06_house.p
 binary does what `python3 stages/run.py --only 6 7 8 9 10` does, and writes the same files.
 
 ```
-bazel run //place:place -- --root "$PWD"                 # the full run, into results/stages/
-bazel run //place:place -- --root "$PWD" --quick --out /tmp/x
+bazel run //place:stages -- --root "$PWD"                # the full run, into results/stages/
+bazel run //place:stages -- --root "$PWD" --quick --out /tmp/x
 bazel test //place:place_test                            # golden tests; no Python needed
 ```
+
+Two crates, as `spec/` has a core and an adapter:
+
+| Crate | What it holds | Starts a program | Proved |
+| --- | --- | --- | --- |
+| `//place:place`, `src/` | the stages and what they share: the stamp, the log, the JSON writer, the draws, every decision, and the check of a pinned file's sha256 (`place::pinned`) | no; it reads the repository's own files | safe (memory, no overflow, no panic it does not mean); no functional contracts yet |
+| `//place:stages`, `main/` | the command line, and `git show COMMIT:PATH` through `//run` for a file pinned in another of PLUGS's repositories | yes | no: `//run` calls the C library |
+
+Stage 10 needs PLUGS's models repository (private) for its yields: `$PLUGS_MODELS_REPOSITORY`, or a folder named
+`plugs-models` beside the root or beside its parent. `places/country.json` pins the file by repository, commit, path and
+sha256; the library refuses bytes whose hash differs, in the words `stages/place.py` uses, and the stage then writes
+only its summary, `could not run`.
 
 Each stage writes `results/stages/NN-name/`: `inputs.jsonl`, one JSON-lines file for each part, `predictions.json` with
 `predictions.sha256`, `pool.jsonl` and `summary.json`. Every line carries the full stamp (`common.rs`, the same as
@@ -147,6 +159,11 @@ To be equal to the bit, both languages do the same IEEE 754 operations in the sa
 - Python's `repr`, `:g`, `.Nf` and `round(x, n)` for floats, and `json.dumps`' escapes and separators, in `value.rs`;
 - SHA-256 (FIPS 180-4) in `sha.rs`, for the stamp and the predictions' hash.
 
+The stamp hashes the graders' files, `places/*.json` among them, as `common.GRADER` lists them. The Rattle list had
+fallen behind the Python's when the gates merged (0818bd7: 11 patterns against 16, 87 files against 96, so a different
+stamp on every line); it was brought level on 20 December 2026, with `place/main/*` added to both. Stage 10 at seed 7
+was then equal byte for byte again, stamps included, and so was its refusal when the pinned file's hash differs.
+
 `tests.rs` holds golden values the Python printed (sums, interpolation, percentiles of `split`, formats, `dumps`,
 SHA-256's own test vectors), so the tests need no Python.
 
@@ -217,5 +234,3 @@ events (a system operator's frequency and voltage), which is data, not a solver.
 6. **Stage 9's events** are synthetic. Recorded events from AESO, BC Hydro, Hydro-Québec or IESO would replace them.
 7. **Stage 10's records**: no national record of e-waste by stream or of minerals in it was found; Canada's e-waste
    figure is secondary and partial.
-8. **The stamp** names `places/*.json` through each summary's `place_file`; the stamp itself does not yet hash the
-   place files.

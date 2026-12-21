@@ -13,7 +13,7 @@ its logarithm. The shape is this file's choice: Reckon's own shape may differ in
 
 This file has no stage of its own: `stages/run.py` runs only files named `sNN_*.py`.
 """
-import json, math, pathlib
+import hashlib, json, math, os, pathlib, subprocess
 from collections import Counter
 
 import numpy as np
@@ -28,6 +28,33 @@ PLACES = common.ROOT / 'places'
 def place_file(pid):
     """A place's file: its stage, its inputs and its tables (places/<id>.json)."""
     return json.loads((PLACES / f'{pid}.json').read_text())
+
+
+def plugs_models_repository():
+    """Where PLUGS's models repository is: $PLUGS_MODELS_REPOSITORY, or a folder named plugs-models beside this one, as
+    bench/spec.py's plugs_repository() finds PLUGS's own."""
+    named = os.environ.get('PLUGS_MODELS_REPOSITORY')
+    for folder in ([pathlib.Path(named)] if named else []) + [common.ROOT.parent / 'plugs-models', common.ROOT.parent.parent / 'plugs-models']:
+        if (folder / '.git').exists():
+            return folder
+    return None
+
+
+def pinned(pin):
+    """A file of another of PLUGS's repositories, as it was at the pinned commit, read with `git show COMMIT:PATH` and
+    refused if its sha256 differs from the pin's. The words of each refusal name no folder on this machine, so the
+    Rattle port (place/main) writes the same ones."""
+    named = f"{pin['path']} of {pin['repository']}@{pin['commit']}"
+    repository = plugs_models_repository()
+    if repository is None:
+        raise SystemExit(f"{named} is needed, and PLUGS's models repository is not here. Set PLUGS_MODELS_REPOSITORY.")
+    done = subprocess.run(['git', '-C', str(repository), 'show', f"{pin['commit']}:{pin['path']}"], capture_output=True)
+    if done.returncode != 0:
+        raise SystemExit(f"{named} can't be read: git show failed")
+    got = hashlib.sha256(done.stdout).hexdigest()
+    if got != pin['sha256']:
+        raise SystemExit(f"{named} has sha256 {got[:12]}, and the pin says {pin['sha256'][:12]}")
+    return done.stdout
 
 
 def stage_of(pid):

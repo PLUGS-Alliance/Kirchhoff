@@ -8,9 +8,10 @@ use std::io::Write;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 /// The files whose text names the graders, as `common.GRADER` lists them.
-pub const GRADER: [&str; 11] = [
-    "bench/*.py", "stages/*.py", "twin/src/*.rs", "control/src/*.rt", "control/specs/*.antt", "firmware/src/*.rs",
-    "board/src/*.rt", "circuit/src/*.rt", "draw/src/*", "draw/specs/*.antt", "place/src/*",
+pub const GRADER: [&str; 17] = [
+    "bench/*.py", "bench/kinds.json", "bench/functions.json", "bench/board.json", "bench/family.json", "stages/*.py",
+    "places/*.json", "twin/src/*.rs", "control/src/*.rt", "control/specs/*.antt", "firmware/src/*.rs", "board/src/*.rt",
+    "circuit/src/*.rt", "draw/src/*", "draw/specs/*.antt", "place/src/*", "place/main/*",
 ];
 pub const POOL_FOLDERS: [&str; 3] = ["bench/faults", "results/faults", "stages/pool"];
 pub const STAMP_KEYS: [&str; 6] = ["specification", "tests", "bench", "pool", "weights", "id"];
@@ -59,8 +60,15 @@ fn glob_one(root: &str, pattern: &str) -> Vec<String> {
     let cut = pattern.rfind('/').unwrap();
     let folder = &pattern[..cut];
     let tail = &pattern[cut + 1..];
-    let suffix = &tail[1..];
     let mut out = Vec::new();
+    if !tail.starts_with('*') {
+        // A name with no star is that one file, if it is there.
+        if fs::metadata(format!("{}/{}", root, pattern)).is_ok() {
+            out.push(String::from(pattern));
+        }
+        return out;
+    }
+    let suffix = &tail[1..];
     for (name, _) in names(&format!("{}/{}", root, folder)) {
         if name.ends_with(suffix) {
             out.push(format!("{}/{}", folder, name));

@@ -1,0 +1,185 @@
+//! The Bench's stages 6 to 10, the device in place, in Rattle: the house, the neighbourhood, the city, the province and
+//! the country. It runs as `python3 stages/run.py --only 6 7 8 9 10` does and writes the same files.
+//!
+//! `stages [--quick] [--only N ...] [--seed 7] [--out results/stages] [--root .]`
+//!
+//! Each stage reads its facts from `places/<id>.json` and its pool from `stages/pool/`, draws from the Draw port (the
+//! crate `draw`, xoshiro256** seeded by SplitMix64), and writes `results/stages/NN-name/`: one JSON-lines file for each
+//! part, `predictions.json` with its hash, and `summary.json`. The exit code is 0 when no stage fails.
+//!
+//! This is the adapter around the library `place`: it reads the command line, and it starts `git` through `//run` for a
+//! file pinned in another of PLUGS's repositories (stage 10's yields), which the library checks by its sha256. `run`
+//! calls the C library, so this binary is unproved; the library is proved safe.
+
+#![targets("x86_64-linux")]
+
+use place::common::{self, Context, Stage};
+use place::place::Shown;
+use place::value::{self, s, Value};
+use std::time::{SystemTime, UNIX_EPOCH};
+
+fn seconds() -> f64 {
+    match SystemTime::now().duration_since(UNIX_EPOCH) {
+        Ok(d) => d.as_secs_f64(),
+        Err(_) => 0.0,
+    }
+}
+
+fn usage() -> ! {
+    eprintln!("usage: stages [--quick] [--only N ...] [--seed 7] [--out results/stages] [--root .]");
+    std::process::exit(2);
+}
+
+fn main() {
+    let args: Vec<String> = std::env::args().collect();
+    let mut quick = false;
+    let mut only: Vec<i64> = Vec::new();
+    let mut seed: u64 = 7;
+    let mut root = String::from(".");
+    let mut out: Option<String> = None;
+    let mut k = 1;
+    while k < args.len() {
+        let arg = args[k].as_str();
+        if arg == "--quick" {
+            quick = true;
+        } else if arg == "--only" {
+            while k + 1 < args.len() && !args[k + 1].starts_with("--") {
+                k += 1;
+                match args[k].parse::<i64>() {
+                    Ok(n) => only.push(n),
+                    Err(_) => usage(),
+                }
+            }
+        } else if arg == "--seed" && k + 1 < args.len() {
+            k += 1;
+            seed = match args[k].parse::<u64>() {
+                Ok(n) => n,
+                Err(_) => usage(),
+            };
+        } else if arg == "--out" && k + 1 < args.len() {
+            k += 1;
+            out = Some(args[k].clone());
+        } else if arg == "--root" && k + 1 < args.len() {
+            k += 1;
+            root = args[k].clone();
+        } else {
+            usage();
+        }
+        k += 1;
+    }
+    let out = match out {
+        Some(path) => path,
+        None => format!("{}/results/stages", root),
+    };
+    let ctx = common::Context::new(&root, &out, quick, seed);
+    let mut failed = false;
+    for n in 6..11 {
+        if only.len() > 0 && !only.contains(&n) {
+            continue;
+        }
+        let began = seconds();
+        let row = match n {
+            6 => place::s06::run(&ctx),
+            7 => place::s07::run(&ctx),
+            8 => place::s08::run(&ctx),
+            9 => place::s09::run(&ctx),
+            _ => {
+                let pin = place::s10::yields_pin(&ctx);
+                match place::place::pinned(&pin, show(&root, &pin)) {
+                    Ok(bytes) => match String::from_utf8(bytes) {
+                        Ok(text) => place::s10::run(&ctx, &text),
+                        Err(_) => could_not_run(&ctx, "country", String::from("the yields file is not UTF-8")),
+                    },
+                    Err(why) => could_not_run(&ctx, "country", why),
+                }
+            }
+        };
+        let took = value::round_to(seconds() - began, 1);
+        let verdict = row.at("verdict").text();
+        if verdict == "fail" {
+            failed = true;
+        }
+        let score = match row.get("score") {
+            Some(Value::Null) | None => String::new(),
+            Some(v) => value::fixed(v.num(), 3),
+        };
+        println!("{:2}  {:38} {:12} {:>6}  {:6.1} s", n, row.at("title").text(), verdict, score, took);
+    }
+    std::process::exit(if failed { 1 } else { 0 });
+}
+
+/// A stage that can't run writes only its summary, with why, as `stages/run.py` does on a `SystemExit`.
+fn could_not_run(ctx: &Context, id: &str, why: String) -> Value {
+    let stage = Stage::from(place::place::place_file(ctx, id).at("stage"));
+    common::summary(ctx, &stage, "could not run", Value::Null, &[], vec![("why", s(&why))])
+}
+
+fn exists(path: &str) -> bool {
+    std::fs::metadata(path).is_ok()
+}
+
+/// The folder that holds `path`, as `pathlib`'s `parent` gives it.
+fn parent(path: &str) -> String {
+    let trimmed = path.trim_end_matches('/');
+    match trimmed.rfind('/') {
+        Some(0) => String::from("/"),
+        Some(at) => String::from(&trimmed[..at]),
+        None => String::from("."),
+    }
+}
+
+/// The root as a whole path, as Python's `Path.resolve` gives it for a plain folder.
+fn whole(root: &str) -> String {
+    if root.starts_with('/') {
+        return String::from(root.trim_end_matches('/'));
+    }
+    let here = match std::env::current_dir() {
+        Ok(path) => match path.to_str() {
+            Some(text) => String::from(text),
+            None => return String::from(root),
+        },
+        Err(_) => return String::from(root),
+    };
+    if root == "." || root.is_empty() {
+        return here;
+    }
+    format!("{}/{}", here, root.trim_start_matches("./").trim_end_matches('/'))
+}
+
+/// Where PLUGS's models repository is: `$PLUGS_MODELS_REPOSITORY`, or a folder named `plugs-models` beside the root or
+/// beside its parent, as `stages/place.py`'s `plugs_models_repository` finds it.
+fn models_repository(root: &str) -> Option<String> {
+    let mut places = Vec::new();
+    if let Ok(named) = std::env::var("PLUGS_MODELS_REPOSITORY") {
+        if !named.is_empty() {
+            places.push(named);
+        }
+    }
+    let root = whole(root);
+    places.push(format!("{}/plugs-models", parent(&root)));
+    places.push(format!("{}/plugs-models", parent(&parent(&root))));
+    for place in places {
+        if exists(&format!("{}/.git", place)) {
+            return Some(place);
+        }
+    }
+    None
+}
+
+/// A pinned file's bytes at its commit, by `git show COMMIT:PATH`. The library checks them.
+fn show(root: &str, pin: &Value) -> Shown {
+    let Some(repository) = models_repository(root) else {
+        return Shown::NoRepository;
+    };
+    let at = format!("{}:{}", pin.at("commit").text(), pin.at("path").text());
+    match run::run("git", &["-C", &repository, "show", &at], None, None) {
+        Ok(done) => {
+            if done.succeeded() {
+                Shown::Bytes(done.stdout)
+            } else {
+                Shown::Failed
+            }
+        }
+        Err(_) => Shown::Failed,
+    }
+}

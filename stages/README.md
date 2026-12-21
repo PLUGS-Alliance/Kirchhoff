@@ -332,6 +332,13 @@ bands are from memory.
 
 ## Stage 10, the country
 
+**What it needs to run again.** PLUGS's models repository, `PLUGS-Alliance/plugs-models`, which is private. Merit M3
+reads `models/household/yields.csv` from it at commit `46d1458`, pinned by sha256 in `places/country.json`. The stage
+finds the repository as `$PLUGS_MODELS_REPOSITORY`, or a folder named `plugs-models` beside Kirchhoff or beside its
+parent, reads the file with `git show 46d1458:models/household/yields.csv`, and refuses it if its sha256 differs. With
+no copy of the repository the stage writes only its summary, `could not run`, and says why. The Rattle port
+(`place/`) does the same through `//run`.
+
 **What runs.** A design check of `results/micro-inverter/materials.json` first: rows, places and substances add up to
 the mass, every range is in order, every list of critical minerals adds up to its metals, and the grams a watt match.
 Then units sold a year (3,000 .. 30,000 .. 300,000, ?), retired a lifetime later (10 .. 15 .. 25 years, ?), give tonnes a
