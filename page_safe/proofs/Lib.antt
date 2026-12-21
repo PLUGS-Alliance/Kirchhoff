@@ -1,0 +1,104 @@
+-- Why the page's guards keep their contracts. The tactic proves each loop's start and end from the invariants of
+-- proofs/Invariants.antt; a loop's step is proved here, one pushed byte at a time.
+
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+from Prim.Native.Nat use suc, zero, ℕ
+from Rattle.core.specs.Lemmas.Auto use with_lists
+from Rattle.core.specs.Lemmas.Unsafe.Elements use at_back, at_bound, at_front, at_take, has_some, take_next
+from Rattle.page_safe.crate.needs use escape-loop-i-preserved-goal, guard-loop-i-preserved-goal
+from Rattle.page_safe.specs use Escaped, Without
+from native.List use elements, get_elem?-eq-none, lengths
+from std.List use List, [], ◌++◌, ◌∷◌
+from std.Logic use inl, inr, ◌≢◌
+from std.Option use some-injective
+from std.Path use subst, sym, ◌≡◌
+
+pub ruleset default_tactic = (with_lists, elements, lengths, get_elem?-eq-none, at_bound, has_some, at_front, at_back)
+
+-- A byte other than `b`, pushed onto a text without `b`, leaves it without `b`.
+pub pushed : (b : ℕ) (xs : List ℕ) (v : ℕ) → Without xs b → v ≢ b → Without (xs ++ [ v ]) b
+pushed b [] v _ other zero x found = subst (λ y. y ≢ b) (some-injective v x found) other
+pushed b [] v _ other (suc i) x found = absurd cc
+pushed b (z ∷ xs) v without other zero x found = without zero x found
+pushed b (z ∷ xs) v without other (suc i) x found = pushed b xs v (λ j. without (suc j)) other i x found
+
+-- A byte that is none of `<`, `>` and `"`, pushed onto an escaped text, leaves it escaped.
+pub step : (xs ys : List ℕ) (v : ℕ) → ys ≡ xs ++ [ v ] → Escaped xs → v ≢ 60 → v ≢ 62 → v ≢ 34 → Escaped ys
+step xs ys v grown had n60 n62 n34 =
+    let (a, b, c) = had in
+    subst Escaped (sym grown) (pushed 60 xs v a n60, pushed 62 xs v b n62, pushed 34 xs v c n34)
+
+-- Each round of `escape` writes either an entity, whose bytes are none of the three, or a byte that it has just
+-- found to be none of them.
+pub escape-loop-i-preserved {𝓁} : escape-loop-i-preserved-goal {𝓁}
+escape-loop-i-preserved known =
+    let old = known.loop-i.out in
+    let had : Escaped old = known.loop-i.invariant in
+    let v = known.element-text.value in
+    elim known.if-b-eq38.branch
+      [ inl way ↦
+          let w1 : Escaped way.borrow-push.new = step old way.borrow-push.new 38 way.push.ensures.value had (λ e. omega only e) (λ e. omega only e) (λ e. omega only e) in
+          let w2 : Escaped way.borrow-push-then-b-eq38.new = step way.borrow-push.new way.borrow-push-then-b-eq38.new 97 way.push-then-b-eq38.ensures.value w1 (λ e. omega only e) (λ e. omega only e) (λ e. omega only e) in
+          let w3 : Escaped way.borrow-push-then-b-eq38-2.new = step way.borrow-push-then-b-eq38.new way.borrow-push-then-b-eq38-2.new 109 way.push-then-b-eq38-2.ensures.value w2 (λ e. omega only e) (λ e. omega only e) (λ e. omega only e) in
+          let w4 : Escaped way.borrow-push-then-b-eq38-3.new = step way.borrow-push-then-b-eq38-2.new way.borrow-push-then-b-eq38-3.new 112 way.push-then-b-eq38-3.ensures.value w3 (λ e. omega only e) (λ e. omega only e) (λ e. omega only e) in
+          let w5 : Escaped way.borrow-push-then-b-eq38-4.new = step way.borrow-push-then-b-eq38-3.new way.borrow-push-then-b-eq38-4.new 59 way.push-then-b-eq38-4.ensures.value w4 (λ e. omega only e) (λ e. omega only e) (λ e. omega only e) in
+          subst Escaped (sym way.out-is) w5
+      | inr way ↦
+          let inner : Escaped way.if-b-eq60.out =
+            elim way.if-b-eq60.branch
+              [ inl way2 ↦
+                  let w1 : Escaped way2.borrow-push-then-b-eq60.new = step old way2.borrow-push-then-b-eq60.new 38 way2.push-then-b-eq60.ensures.value had (λ e. omega only e) (λ e. omega only e) (λ e. omega only e) in
+                  let w2 : Escaped way2.borrow-push-then-b-eq60-2.new = step way2.borrow-push-then-b-eq60.new way2.borrow-push-then-b-eq60-2.new 108 way2.push-then-b-eq60-2.ensures.value w1 (λ e. omega only e) (λ e. omega only e) (λ e. omega only e) in
+                  let w3 : Escaped way2.borrow-push-then-b-eq60-3.new = step way2.borrow-push-then-b-eq60-2.new way2.borrow-push-then-b-eq60-3.new 116 way2.push-then-b-eq60-3.ensures.value w2 (λ e. omega only e) (λ e. omega only e) (λ e. omega only e) in
+                  let w4 : Escaped way2.borrow-push-then-b-eq60-4.new = step way2.borrow-push-then-b-eq60-3.new way2.borrow-push-then-b-eq60-4.new 59 way2.push-then-b-eq60-4.ensures.value w3 (λ e. omega only e) (λ e. omega only e) (λ e. omega only e) in
+                  subst Escaped (sym way2.out-is) w4
+              | inr way2 ↦
+                  let inner2 : Escaped way2.if-b-eq62.out =
+                    elim way2.if-b-eq62.branch
+                      [ inl way3 ↦
+                          let w1 : Escaped way3.borrow-push-then-b-eq62.new = step old way3.borrow-push-then-b-eq62.new 38 way3.push-then-b-eq62.ensures.value had (λ e. omega only e) (λ e. omega only e) (λ e. omega only e) in
+                          let w2 : Escaped way3.borrow-push-then-b-eq62-2.new = step way3.borrow-push-then-b-eq62.new way3.borrow-push-then-b-eq62-2.new 103 way3.push-then-b-eq62-2.ensures.value w1 (λ e. omega only e) (λ e. omega only e) (λ e. omega only e) in
+                          let w3 : Escaped way3.borrow-push-then-b-eq62-3.new = step way3.borrow-push-then-b-eq62-2.new way3.borrow-push-then-b-eq62-3.new 116 way3.push-then-b-eq62-3.ensures.value w2 (λ e. omega only e) (λ e. omega only e) (λ e. omega only e) in
+                          let w4 : Escaped way3.borrow-push-then-b-eq62-4.new = step way3.borrow-push-then-b-eq62-3.new way3.borrow-push-then-b-eq62-4.new 59 way3.push-then-b-eq62-4.ensures.value w3 (λ e. omega only e) (λ e. omega only e) (λ e. omega only e) in
+                          subst Escaped (sym way3.out-is) w4
+                      | inr way3 ↦
+                          let inner3 : Escaped way3.if-b-eq34.out =
+                            elim way3.if-b-eq34.branch
+                              [ inl way4 ↦
+                                  let w1 : Escaped way4.borrow-push-then-b-eq34.new = step old way4.borrow-push-then-b-eq34.new 38 way4.push-then-b-eq34.ensures.value had (λ e. omega only e) (λ e. omega only e) (λ e. omega only e) in
+                                  let w2 : Escaped way4.borrow-push-then-b-eq34-2.new = step way4.borrow-push-then-b-eq34.new way4.borrow-push-then-b-eq34-2.new 113 way4.push-then-b-eq34-2.ensures.value w1 (λ e. omega only e) (λ e. omega only e) (λ e. omega only e) in
+                                  let w3 : Escaped way4.borrow-push-then-b-eq34-3.new = step way4.borrow-push-then-b-eq34-2.new way4.borrow-push-then-b-eq34-3.new 117 way4.push-then-b-eq34-3.ensures.value w2 (λ e. omega only e) (λ e. omega only e) (λ e. omega only e) in
+                                  let w4 : Escaped way4.borrow-push-then-b-eq34-4.new = step way4.borrow-push-then-b-eq34-3.new way4.borrow-push-then-b-eq34-4.new 111 way4.push-then-b-eq34-4.ensures.value w3 (λ e. omega only e) (λ e. omega only e) (λ e. omega only e) in
+                                  let w5 : Escaped way4.borrow-push-then-b-eq34-5.new = step way4.borrow-push-then-b-eq34-4.new way4.borrow-push-then-b-eq34-5.new 116 way4.push-then-b-eq34-5.ensures.value w4 (λ e. omega only e) (λ e. omega only e) (λ e. omega only e) in
+                                  let w6 : Escaped way4.borrow-push-then-b-eq34-6.new = step way4.borrow-push-then-b-eq34-5.new way4.borrow-push-then-b-eq34-6.new 59 way4.push-then-b-eq34-6.ensures.value w5 (λ e. omega only e) (λ e. omega only e) (λ e. omega only e) in
+                                  subst Escaped (sym way4.out-is) w6
+                              | inr way4 ↦
+                                  let w : Escaped way4.borrow-push-else-b-eq34.new =
+                                    step old way4.borrow-push-else-b-eq34.new v way4.push-else-b-eq34.ensures.value had
+                                      way2.if-b-eq60.is way3.if-b-eq62.is way4.if-b-eq34.is in
+                                  subst Escaped (sym way4.out-is) w ] in
+                          subst Escaped (sym way3.out-is) inner3 ] in
+                  subst Escaped (sym way2.out-is) inner2 ] in
+          subst Escaped (sym way.out-is) inner ]
+
+-- Each round of `guard` writes either `\u003c`, whose bytes are none of them `<`, or a byte that it has just found
+-- not to be `<`.
+pub guard-loop-i-preserved {𝓁} : guard-loop-i-preserved-goal {𝓁}
+guard-loop-i-preserved known =
+    let old = known.loop-i.out in
+    let had : Without old 60 = known.loop-i.invariant in
+    elim known.if-b-eq60.branch
+      [ inl way ↦
+          let w1 : Without way.borrow-push.new 60 = subst (λ o. Without o 60) (sym way.push.ensures.value) (pushed 60 old 92 had (λ e. omega only e)) in
+          let w2 : Without way.borrow-push-then-b-eq60.new 60 = subst (λ o. Without o 60) (sym way.push-then-b-eq60.ensures.value) (pushed 60 way.borrow-push.new 117 w1 (λ e. omega only e)) in
+          let w3 : Without way.borrow-push-then-b-eq60-2.new 60 = subst (λ o. Without o 60) (sym way.push-then-b-eq60-2.ensures.value) (pushed 60 way.borrow-push-then-b-eq60.new 48 w2 (λ e. omega only e)) in
+          let w4 : Without way.borrow-push-then-b-eq60-3.new 60 = subst (λ o. Without o 60) (sym way.push-then-b-eq60-3.ensures.value) (pushed 60 way.borrow-push-then-b-eq60-2.new 48 w3 (λ e. omega only e)) in
+          let w5 : Without way.borrow-push-then-b-eq60-4.new 60 = subst (λ o. Without o 60) (sym way.push-then-b-eq60-4.ensures.value) (pushed 60 way.borrow-push-then-b-eq60-3.new 51 w4 (λ e. omega only e)) in
+          let w6 : Without way.borrow-push-then-b-eq60-5.new 60 = subst (λ o. Without o 60) (sym way.push-then-b-eq60-5.ensures.value) (pushed 60 way.borrow-push-then-b-eq60-4.new 99 w5 (λ e. omega only e)) in
+          subst (λ o. Without o 60) (sym way.out-is) w6
+      | inr way ↦
+          let w : Without way.borrow-push-else-b-eq60.new 60 =
+            subst (λ o. Without o 60) (sym way.push-else-b-eq60.ensures.value) (pushed 60 old known.element-data.value had way.if-b-eq60.is) in
+          subst (λ o. Without o 60) (sym way.out-is) w ]

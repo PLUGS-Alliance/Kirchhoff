@@ -1,0 +1,21 @@
+-- What each loop of lib.rt keeps, and what shrinks in it: the bytes written so far hold no byte that the result may
+-- not hold.
+
+from RattleGenerated.Prelude use ThisTarget
+mod invariants {𝓁} ⦃this_target : ThisTarget⦄ where
+
+from Rattle.page_safe.crate.given use escape-given, guard-given
+from Rattle.page_safe.specs use Escaped, Without
+from RattleGenerated.Prelude use length, ℕ, ◌-◌
+
+abbrev pub escape : escape-given {𝓁, _}
+escape = record {
+  loop-i = λ now. Escaped now.out;
+  loop-i-measure = λ now. length now.text - now.i;
+}
+
+abbrev pub guard : guard-given {𝓁, _}
+guard = record {
+  loop-i = λ now. Without now.out 60;
+  loop-i-measure = λ now. length now.data - now.i;
+}
