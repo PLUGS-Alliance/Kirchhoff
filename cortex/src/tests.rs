@@ -202,6 +202,23 @@ fn a_store_of_many_moves_its_base_even_if_it_stores_it() {
 }
 
 #[test]
+fn a_halfword_into_the_program_counter_does_nothing_or_is_unpredictable() {
+    // DDI 0403E.e, tables A5-19 and A5-20: the first halfword, the second, and whether it does nothing.
+    let cases: [([u16; 2], bool); 9] = [
+        ([0xF8B0, 0xF004], true), ([0xF830, 0xFC04], true), ([0xF830, 0xF001], true), ([0xF830, 0xFB04], false),
+        ([0xF830, 0xFE04], false), ([0xF8BF, 0xF004], false), ([0xF9BF, 0xF004], true), ([0xF89F, 0xF004], true),
+        ([0xF99F, 0xF004], true),
+    ];
+    for (halves, nothing) in cases {
+        let mut chip = chip(4);
+        assert!(chip.program(CODE, &[halves[0] as u8, (halves[0] >> 8) as u8, halves[1] as u8, (halves[1] >> 8) as u8]));
+        chip.r[0] = RAM;
+        chip.step();
+        assert_eq!(chip.halt.is_none(), nothing);
+    }
+}
+
+#[test]
 fn sums_side_by_side() {
     // Each by hand: r0 and r1, the instruction into r2, the answer, and the four flags where it sets them.
     let cases: [(u32, u32, [u16; 2], u32, Option<u8>); 7] = [

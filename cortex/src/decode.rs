@@ -821,6 +821,8 @@ fn single(h: u32, k: u32, n: u32, t: u32, m: u32) -> Op {
     let ahead = load && t == 15 && width != 2;
     let mut wrong = !ahead && if width == 2 { t == 15 && !load } else { bad(t) };
     if n == 15 {
+        // Arm leaves the unsigned halfword from beside the program unpredictable here, and the other three do nothing.
+        wrong |= ahead && kind == Kind::Ldrh;
         let far = k & 4095;
         made.imm = if h >> 7 & 1 == 1 { far } else { far.wrapping_neg() };
     } else if h >> 7 & 1 == 1 {

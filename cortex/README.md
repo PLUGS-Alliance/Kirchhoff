@@ -24,8 +24,9 @@ A processor, its interrupt controller, its tick timer and two kinds of watchdog,
 
 ## Not done yet
 
-- **The device does not run on it.** Clocks, timers, converters, pins and flash programming are missing. They need ST's reference manual, RM0440, which we haven't read.
-- **Arm's manual was not at hand.** Its rules here are from memory, as are many figures in the chip files, which carry the mark E or ?.
+- **The device does not run on it.** Clocks, timers, converters, pins and flash programming are missing. ST's reference manual, RM0440, has been read for them.
+- **Arm's manual was read after the code was written.** On 21 December 2026 we held the rules against the Armv7-M Architecture Reference Manual, DDI 0403E.e. One was wrong and is fixed: an unsigned halfword load from beside the program into register 15 is unpredictable, and we did nothing. The manual doesn't say whether the pending exception shown in ICSR leaves out what BASEPRI holds back, so that rule stays an estimate. The manual isn't in this repository.
+- **Some chip figures are still from memory.** In the files for the F407 and the nRF52840 they carry the mark E or ?.
 - The floating-point unit and the memory protection unit.
 - Time: flash wait states and the clock tree. The tick and the watchdogs count, but a program's own speed isn't refereed.
 - Nothing outside has checked bus faults, sleep (`wfi`, `wfe`) or `bkpt`.

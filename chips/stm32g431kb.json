@@ -1,5 +1,5 @@
 {
-  "about": "The microcontroller STM32G431KB, as much of it as the crate cortex needs. Each figure is a value, a mark (K known, E estimated, ? a guess) and a source from the list below. E here means that the figure is from memory of a manual that this repository doesn't hold.",
+  "about": "The microcontroller STM32G431KB, as much of it as the crate cortex needs. Each figure is a value, a mark (K known, E estimated, ? a guess) and a source from the list below. E here means that the figure is from memory.",
   "id": "stm32g431kb",
   "maker": "STMicroelectronics",
   "processor": {
@@ -9,10 +9,10 @@
     "priority_bits": ["4 bits", "K", "header"],
     "mpu_regions": [8, "E", "memory"],
     "floating_point": [true, "K", "header"],
-    "bit_band": [true, "E", "memory"],
+    "bit_band": [true, "K", "manual"],
     "clock_after_reset": ["16 MHz", "K", "header"],
-    "tick_calibration": ["0x3E8", "?", "memory"],
-    "tick_reference_divider": [8, "E", "memory"]
+    "tick_calibration": ["0x3E8", "K", "manual"],
+    "tick_reference_divider": [8, "K", "manual"]
   },
   "memories": [
     {"id": "flash", "kind": "flash", "at": [["0x08000000", "0x00000000"], "K", "platform"], "size": ["128 KiB", "K", "platform"]},
@@ -25,7 +25,7 @@
       "kind": "st-independent-watchdog",
       "at": ["0x40003000", "K", "header"],
       "size": ["1 KiB", "K", "header"],
-      "clock": ["32 kHz", "E", "memory"],
+      "clock": ["32 kHz", "K", "manual"],
       "window": [true, "K", "header"],
       "interrupt": [null, "E", "memory"]
     }
@@ -33,6 +33,7 @@
   "sources": {
     "header": "ST's CMSIS header stm32g431xx.h, which the firmware's session read on 2026-12-20",
     "platform": "renode/g431kb.repl and firmware/link.ld in this repository, which name the header",
-    "memory": "from memory of ST's RM0440 and Arm's Cortex-M4 manual, neither of which is in this repository. To be read"
+    "manual": "ST's reference manual RM0440, revision 9, March 2025, read on 2026-12-21: sections 2.2 and 2.4 for the memories, 14.1 and 14.2 for the interrupts and the tick, 7.2 for the clocks, 35 for the watchdog. It is not in this repository",
+    "memory": "from memory of Arm's manual for the Cortex-M4 itself, which hasn't been read"
   }
 }

@@ -16,7 +16,7 @@ All 115 planted faults are caught on each chip: 104 instructions swapped for ano
 ## Read this before you trust the table
 
 - **Two thirds of the interrupt lines differ from Renode**, always in the same two fields of one register: ISRPENDING and VECTPENDING of the interrupt control and state register. Renode doesn't model the first and gives a narrower second. So Renode says nothing about those two fields. All the other words of those lines are equal.
-- **"Leaves Arm's manual" is our judgement**, and the manual is from memory. The faults in Renode's side-by-side sums stand on arithmetic alone: we worked out 574 such sums a second way, ours was right in all of them, and Renode was wrong in six kinds.
+- **"Leaves Arm's manual" is our judgement**, held against the manual itself (DDI 0403E.e) on 21 December 2026. The faults in Renode's side-by-side sums stand on arithmetic alone: we worked out 574 such sums a second way, ours was right in all of them, and Renode was wrong in six kinds.
 - **Departures were added after the first comparison**, each with its evidence. No limit was widened. The instruction check was made harder along the way: from 6,000 tests to 20,000 on each chip, and from 10 of each kind to 40.
 - **Some tests are not drawn,** because Renode can't answer them: jumps to even addresses, unaligned faults, and some writes without privilege. The tests in `cortex/src/tests.rs` hold those. `wfi`, `wfe` and `bkpt` are not drawn either, and nothing holds them.
 - **Left out of the first row:** 259,681 encodings of coprocessors and 289,539 that the decoder calls unpredictable.
