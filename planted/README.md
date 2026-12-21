@@ -124,10 +124,23 @@ The adapters were checked against the Python with stand-ins only. No real bazel 
 
 Timing with the stand-ins was the same within the noise, for example 4.1 s and 6.0 s for Python against 4.5 s and 5.7 s for Rattle on the same cases. This held once both found the same `python3` first on `PATH`. Through the pyenv shim, every start of a stand-in costs about 0.2 s more.
 
+## Against the real proofs and stations, 21 December 2026
+
+Before the Python went, both programs ran on the tree of that day's full run (a6bcdcf), one after the other.
+
+- `proofs` and tests/planted.py, every case, with the real proof trials of `//board:board.dev` and
+  `//circuit:circuit.dev`: the same 61 lines byte for byte (31 bugs, 13 harmless changes, 4 checkers too strict; 0
+  missed, 2 false alarms, score 0.846), nothing on stderr, exit 0. 6 min 53 s in Python, 11 min 38 s in Rattle, with
+  the machine's load from other runs.
+- `control` and tests/control.py, on a clean clone of the same commit (the worktree held a full run's 12 GB, which both
+  would copy), with the real bazel, proofs, twin and stations, on the code as it is and two faults, one refused by a
+  proof and a station ("a far reading allowed as many as one under low, in the specification too") and one by a
+  station alone ("the mean of a block taken as a half-cycle"): the same 4 lines byte for byte, nothing on stderr, exit
+  0; `control-planted.json`, `device.json`, `as-it-is/` and the stations' findings the same; the repository's copies
+  the same file for file but Bazel's own links. 6 min 16 s in Python, 5 min 47 s in Rattle.
+
 ## What is not done
 
-- No run against the real bazel, real proof trials or a full copy of the repository.
-- tests/control.py and tests/planted.py stay, and nothing calls the Rattle programs yet.
 - The repository has no `bazel test` that runs the adapters with stand-ins. Such a test would need the stand-ins, which are Python and shell scripts, as test data.
 - Not like Python:
   - Copies keep no times.
