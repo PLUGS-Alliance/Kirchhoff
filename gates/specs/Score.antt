@@ -1,0 +1,99 @@
+-- The Bench's score over the real numbers: what `src/score.rs` and `bench/score.py` compute in binary64.
+--
+--     index ts          = exp (Σ w · ln r)       the weighted geometric mean of the ratios
+--     score true c ts   = c · index ts           when every gate holds
+--     score false c ts  = 0                      when one fails
+--
+-- Each term is a figure of merit: its weight `w` from `bench/weights.json`, and its ratio `r` to the reference's figure,
+-- turned so that more is better and held in [1/3, 3]. Below are what follows: a failed gate scores 0, the score is the
+-- formula as written, the reference scores 1, and the score never falls when one figure improves and the rest stay.
+
+from reals.Analysis.Exp use exp, exp-zero, exp_mono, exp_reflects
+from reals.Analysis.Log use exp-log, log, log-exp
+from reals.Dedekind use ℝ
+from reals.Dedekind.Real use ℝ_archimedean, ℝ_complete, ℝ_field
+from reals.Field.CompleteField use 𝟘, 𝟙, ◌*◌, ◌+◌, ◌<◌, ◌≤◌
+from reals.Field.FieldLaws use add-zero, add_comm, add_mono, mul-one, mul-zero, zero-add, ≤_refl, ≤_trans
+from reals.Field.Size use mul_mono, ≤_of_≡
+from reals.Field.Strict use zero-lt-one
+from std.Bool use Bool, cond, false, true
+from std.List use Forall₂, List, [], ◌∷◌
+from std.Path use ap, refl, subst, subst₂, sym, ◌∙◌, ◌≡◌
+
+-- One figure of merit.
+pub record Term : Type 1 where
+  pub weight : ℝ
+  pub ratio : ℝ
+  pub positive : 𝟘 < ratio
+
+-- Σ w · ln r, from the first term.
+pub logsum : List Term → ℝ
+logsum [] = 𝟘
+logsum (t ∷ rest) = t.weight * log t.ratio t.positive + logsum rest
+
+pub index : List Term → ℝ
+index ts = exp (logsum ts)
+
+pub score : Bool → ℝ → List Term → ℝ
+score passed c ts = cond passed (c * index ts) 𝟘
+
+-- A failed gate scores 0, whatever the figures.
+pub failed : (c : ℝ) (ts : List Term) → score false c ts ≡ 𝟘
+unfolding reals.Field.CompleteField.rat score
+failed c ts = refl
+
+-- When every gate holds, the score is completeness times the weighted geometric mean, as written.
+pub as_written : (c : ℝ) (ts : List Term) → score true c ts ≡ c * exp (logsum ts)
+unfolding ◌*◌ score exp index
+as_written c ts = refl
+
+-- The reference beside itself: each ratio is 1.
+pub reference : List ℝ → List Term
+reference [] = []
+reference (w ∷ ws) = record { weight = w; ratio = 𝟙; positive = zero-lt-one ℝ } ∷ reference ws
+
+log-one : (h : 𝟘 < 𝟙) → log 𝟙 h ≡ 𝟘
+log-one = subst (λ y. (k : 𝟘 < y) → log y k ≡ 𝟘) exp-zero (log-exp 𝟘)
+
+reference-logsum : (ws : List ℝ) → logsum (reference ws) ≡ 𝟘
+unfolding reals.Field.CompleteField.rat logsum ℝ_field reference
+reference-logsum [] = refl
+reference-logsum (w ∷ ws) =
+    ap (λ l. w * l + logsum (reference ws)) (log-one (zero-lt-one ℝ))
+      ∙ ap (λ m. m + logsum (reference ws)) (mul-zero w)
+      ∙ zero-add (logsum (reference ws))
+      ∙ reference-logsum ws
+
+-- A complete reference scores 1, whatever the weights.
+pub reference_scores_one : (ws : List ℝ) → score true 𝟙 (reference ws) ≡ 𝟙
+unfolding score ◌*◌ index exp
+reference_scores_one ws = ap (λ s. 𝟙 * exp s) (reference-logsum ws) ∙ ap (λ e. 𝟙 * e) exp-zero ∙ mul-one 𝟙
+
+-- The logarithm keeps order.
+log_mono : (x y : ℝ) (h : 𝟘 < x) (k : 𝟘 < y) → x ≤ y → log x h ≤ log y k
+log_mono x y h k le =
+    exp_reflects (log x h) (log y k)
+      (≤_trans _ _ _ (≤_of_≡ _ _ (exp-log x h)) (≤_trans _ _ _ le (≤_of_≡ _ _ (sym (exp-log y k)))))
+
+-- One design is at least as good as another, figure by figure: the same weights, none negative, and no ratio lower.
+abbrev pub AtLeast : Term → Term → Type 1
+AtLeast t u = (t.weight ≡ u.weight) × (𝟘 ≤ t.weight) × (t.ratio ≤ u.ratio)
+
+logsum_mono : (ts us : List Term) → Forall₂ AtLeast ts us → logsum ts ≤ logsum us
+unfolding logsum ◌+◌
+logsum_mono [] [] Forall₂.nil = ≤_refl (logsum [])
+logsum_mono [] (u ∷ us) x = elim x [ ]
+logsum_mono (t ∷ ts) [] x = elim x [ ]
+logsum_mono (t ∷ ts) (u ∷ us) (Forall₂.cons (same, nonneg, le) rest) =
+    let one : t.weight * log t.ratio t.positive ≤ u.weight * log u.ratio u.positive =
+          subst (λ w. t.weight * log t.ratio t.positive ≤ w * log u.ratio u.positive) same
+            (mul_mono t.weight _ _ nonneg (log_mono t.ratio u.ratio t.positive u.positive le)) in
+    let others = logsum_mono ts us rest in
+    ≤_trans _ _ _
+      (add_mono ℝ _ _ (logsum ts) one)
+      (subst₂ ◌≤◌ (add_comm _ _) (add_comm _ _) (add_mono ℝ _ _ (u.weight * log u.ratio u.positive) others))
+
+-- The score never falls when one figure improves and the rest stay: nor when several do.
+pub never_falls : (c : ℝ) (ts us : List Term) → 𝟘 ≤ c → Forall₂ AtLeast ts us → score true c ts ≤ score true c us
+unfolding score ◌*◌ index exp
+never_falls c ts us nonneg better = mul_mono c _ _ nonneg (exp_mono _ _ (logsum_mono ts us better))

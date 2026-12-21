@@ -1,0 +1,8 @@
+-- The proofs of the contracts in src/: so far, the score's decision.
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+from Rattle.gates.crate.needs use gate-decide-returns-goal
+
+-- `decide` gives the formula's value when every gate holds, and positive zero when one fails.
+pub gate-decide-returns {𝓁} : gate-decide-returns-goal {𝓁}
+gate-decide-returns known = grind_qf

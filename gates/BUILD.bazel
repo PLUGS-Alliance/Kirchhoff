@@ -1,0 +1,11 @@
+load("@rattle//bazel:rules.bzl", "rattle_library")
+
+# The Bench's gates and score. The `gates` program in cli/ reads the files and calls this.
+rattle_library(
+    name = "gates",
+    visibility = ["//visibility:public"],
+    deps = [
+        "//json",
+        "@rattle//library/std",
+    ],
+)
