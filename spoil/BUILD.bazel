@@ -1,0 +1,21 @@
+load("@rattle//bazel:rules.bzl", "rattle_binary")
+
+# tests/stations.py in Rattle: spoil TWIN schematic|board|circuit|devices [OUT]. It starts the twin through //run, which
+# calls the C library, and ngspice through //fullrun, so it is unproved. The edits and the tally are //spoil/core's.
+rattle_binary(
+    name = "spoil",
+    cc_deps = [],
+    proved = False,
+    visibility = ["//visibility:public"],
+    deps = [
+        "//draw",
+        "//firmware_build",
+        "//fullrun",
+        "//pyjson",
+        "//pypath",
+        "//run",
+        "//spec/pinned:spec_pinned",
+        "//spoil/core:spoil_core",
+        "@rattle//library/std",
+    ],
+)
