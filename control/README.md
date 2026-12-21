@@ -78,7 +78,7 @@ The blades after a pulled plug, `jump-quick`, with sound relays, the line's cont
 
 `relay-quick` gives the same figures before and after under all four profiles. The short `trip` on the chip's model keeps its verdict under BC Hydro, Hydro-Québec and FortisAlberta: Hydro-Québec's still fails on its band from 61.5 to 61.7 Hz, with 2 of 214 bad mains and 3 of 516 healthy runs, as before, and its longest island is 1,659.8 ms against 1,663.7. Under Hydro One it went from 1 healthy run of 500 cut off to 3, and 0.5 % is allowed. Without the chip, on the later tree, Hydro One's short `trip` gives the same output line for line with and without the rule. On the chip's model, a firmware with the same code and the touch limit set out of reach, at 10,000 V, gives the same output line for line as the firmware with the rule: 2 healthy runs of 500 cut off, and 1 on the tree without the rule. So the rule changes nothing that the code decides there. The firmware with the rule is 96 to 104 bytes longer, its ticks fall otherwise, and that moves single runs both ways: BC Hydro's longest island went from 98.7 to 96.1 ms, FortisAlberta's from 96.2 to 80.7.
 
-Under Hydro-Québec a pulled plug still leaves the relays closed for up to 1.6 s in some runs. There the plug came out near a crossing, the filter holds less than 34 V, and the guard rides through as for a grid held near zero, until the sag count runs out. Nothing over 34 V stays on the blades.
+Under Hydro-Québec a pulled plug still leaves the relays closed for up to 1.65 s in some runs. In those the blades are under 34 V within 46 ms all the same, so the readings with no crossing stand under the touch limit, and the guard rides through as for a grid held near zero, until the sag count runs out. Why the blades fall that fast in those runs, with the relays closed, the twin doesn't say.
 
 The full stations on the later tree, with the rule, against the full run kept before it:
 
@@ -88,4 +88,4 @@ The full stations on the later tree, with the rule, against the full run kept be
 | `jump`, Hydro-Québec | Fail. The blades under 34 V after 750.6, 653.8 and 780.9 ms. 0 of 1,016 healthy runs cut off | Pass. 44.5, 44.6 and 44.9 ms. 2 of 1,016 healthy runs cut off, 0.2 % of the 0.5 % allowed |
 | `trip`, BC Hydro, on the chip | Pass. The longest of 15,232 islands 76.6 ms, 3 of 5,000 healthy runs cut off | Pass. 74.5 ms, 3 of 5,000 |
 
-The kept Hydro-Québec `jump` is from before the control code's other changes of 21 December. Without the rule, on the later tree, `jump-quick` cuts off 2 of 216 healthy runs too, so those cut-offs don't come from the rule. Under Hydro-Québec a pulled plug still leaves the relays closed for up to 1.65 s in some runs, with nothing over 34 V on the blades.
+The kept Hydro-Québec `jump` is from before the control code's other changes of 21 December. Without the rule, on the later tree, `jump-quick` cuts off 2 of 216 healthy runs too, so those cut-offs don't come from the rule.
