@@ -2,11 +2,14 @@
 
 It weighs what the device is made of, from its device file and its routed board, and says which metals are on a list of critical minerals, where each could go at the end, and what a recycler could be paid.
 
+```sh
+FLAGS="--disk_cache=$HOME/.cache/kirchhoff-disk-cache --jobs=4 --local_resources=cpu=4"
+bazel run $FLAGS //checks:materials -- devices/micro-inverter.json results/micro-inverter --before results/micro-inverter/materials-filled.json --out results/micro-inverter/materials.json
+bazel run $FLAGS //checks:add -- 1000=results/micro-inverter/materials.json        # a feeder with 1,000 of them
+bazel test $FLAGS //checks:live_test
 ```
-python3 materials/check.py devices/micro-inverter.json results/micro-inverter --out results/micro-inverter/materials.json
-python3 materials/add.py 1000=results/micro-inverter/materials.json        a feeder with 1,000 of them
-python3 materials/test.py
-```
+
+The check is in `checks/`, in Rattle. It replaced `check.py`, `add.py` and `test.py` on 21 December 2026, and writes the files they wrote, byte for byte. The files here are its facts (`check.json`), its parts (`parts.json`) and its prices (`market.json`). `--before` reads an earlier run, here the box filled with silicone, and adds a line on how the two differ. The kept `results/micro-inverter/materials.json` is what the first line writes.
 
 It is no gate. The class names no least share that has to come back, so there is nothing to pass or fail.
 

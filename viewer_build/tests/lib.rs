@@ -180,7 +180,7 @@ fn the_whole_world_is_python_s() {
     none("materials on the page are those of the run", checks::beside(&made, "materials", &materials, &["rows"]));
     let papers = made.get("papers").and_then(|p| p.get("box")).cloned().unwrap_or(Value::Null);
     let drawn = sure(model::loads(include_str!("given/results/papers/box.json"), "box.json"));
-    assert!(py::same(&papers, &drawn), "the box on the page is not the one that papers/build.py drew");
+    assert!(py::same(&papers, &drawn), "the box on the page is not the one that papers_build drew");
 }
 
 #[test]
