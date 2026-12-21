@@ -42,7 +42,7 @@ moving facts out of the code would have taken them out of the stamp. `bench/kind
 
 The core functions take values and return values. Reading files happens only in `cli/src/main.rs`.
 
-No net, chip pin, designator or part type of this device is written in the crate's code (since 21 December 2026, `DATA-MODEL.md`
+No net, designator or part type of this device, and no pin of its controller chip, is written in the crate's code (since 21 December 2026, `DATA-MODEL.md`
 "Names of this device in the gates"). `src/roles.rs` reads them from `bench/family.json` and `bench/circuit.json` into `Roles`,
 and `Circuit::new(device, kinds, roles)` keeps the roles and the kinds; the command line takes `--family` beside `--circuit`.
 A copy of every device and of those files with every net and designator renamed gives the same findings.

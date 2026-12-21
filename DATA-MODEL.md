@@ -204,7 +204,7 @@ As a test that the names come from data, a copy was made of 148 device files (th
 
 ### What changed in the outputs
 
-Every output is the same as before apart from the stamps' hash of the graders, and so each stamp's `id`: `bench/family.json` and the gates' files are graders. `bench/family.json` gained `board.drive_ground`, `board.chip`, `sense.current`, `sense.heat` and `reference_types`; no reader of the file before looks at them. The fixtures `family/bench/given/family.json` and `circuit_stations/golden/given/family.json` are copies of it again.
+Every output is the same as before apart from the stamps' hash of the graders, and so each stamp's `id`: `bench/family.json` and the gates' files are graders, and `gates/src/roles.rs` is a new one (192 files of graders become 193). So bench/test.py's `the_scorecard_is_of_this_run` fails on `results/micro-inverter/scorecard.json`'s `stamp.bench` and `stamp.id` alone, as after the first pass; `results/` is left as it is. `bench/family.json` gained `board.drive_ground`, `board.chip`, `sense.current`, `sense.heat` and `reference_types`; no reader of the file before looks at them. The fixtures `family/bench/given/family.json` and `circuit_stations/golden/given/family.json` are copies of it again.
 
 ### The proofs
 
