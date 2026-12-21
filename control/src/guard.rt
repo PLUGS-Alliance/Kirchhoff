@@ -12,6 +12,15 @@
 //! ends with no crossing of zero, while the voltage stands over what a person may touch at the blades, isn't the grid's: it is
 //! far out, and `far + 1` of them trip it. This is how a pulled plug ends a pause: the filter's charge stays on the blades, and
 //! it doesn't cross zero.
+//!
+//! Each band keeps its own count, as a utility's table gives each band its own time. A band counts the readings in a row that
+//! aren't good and that are of a class allowed no more readings than the band allows: a reading far out counts in the band
+//! of a sag, and a sag's in the band under `low`. A reading of a class allowed more starts the band's count again, so one
+//! stray reading far out in a long run aside trips nothing but its own count. A run that mixes classes still trips once it
+//! is longer than the most that any class in it allows, for that class's band counts every reading of the run.
+//!
+//! The frequency's own window, inside the far one, is judged on the mean of many cycles, which `wave` gives: a stray cycle
+//! a little off then neither starts a band's count again nor trips it.
 
 /// What a reading says. Each class has its own count of readings in a row, which the profile gives.
 #[derive(Clone, Copy)]
@@ -69,9 +78,15 @@ pub struct Guard {
     pub tripped: bool,
     /// Whether the last reading asks for a pause.
     pub paused: bool,
-    /// How many far readings came in a row, how many out of the window, and how many good ones since it tripped.
+    /// Each band's count of readings in a row: under `low`, which `near` may last, from `high` on (`above`), aside
+    /// (`aside`), far out (`far`) and under `least` where the profile pauses (`sag`). Each counts the readings of its own
+    /// classes and of those allowed fewer.
+    pub low: u16,
+    pub high: u16,
+    pub aside: u16,
     pub far: u16,
-    pub near: u16,
+    pub sag: u16,
+    /// How many good readings in a row since it tripped.
     pub good: u32,
 }
 
@@ -115,10 +130,42 @@ pub fn allowed(limits: &Limits, class: Class) -> u16
         Class::Low => limits.near,
         Class::High => limits.above,
         Class::Aside => limits.aside,
-        Class::Far => limits.near,
+        Class::Far => limits.far,
         Class::Sag => limits.sag,
         Class::Swell => limits.above,
     }
+}
+
+/// Whether a class asks for a pause.
+pub fn pauses(class: Class) -> bool
+    ensures { result ≡ specs.pauses class }
+{
+    match class {
+        Class::Sag => true,
+        Class::Swell => true,
+        _ => false,
+    }
+}
+
+/// One band's count after a reading that isn't good, of a class allowed `most` readings in a row. The band allows `wide`. A
+/// class allowed more starts the band's count again. Any other counts in it, up to `wide`.
+fn counted(most: u16, wide: u16, count: u16) -> u16
+    ensures { result ≡ specs.counted most wide count }
+{
+    if wide < most {
+        0
+    } else if wide <= count {
+        count
+    } else {
+        count + 1
+    }
+}
+
+/// Whether that reading finds the band full: then it trips the guard.
+fn fills(most: u16, wide: u16, count: u16) -> bool
+    ensures { result ≡ specs.fills most wide count }
+{
+    if wide < most { false } else { wide <= count }
 }
 
 impl Guard {
@@ -126,61 +173,64 @@ impl Guard {
     pub fn new() -> Guard
         ensures { result ≡ specs.start }
     {
-        Guard { tripped: true, paused: false, far: 0, near: 0, good: 0 }
+        Guard { tripped: true, paused: false, low: 0, high: 0, aside: 0, far: 0, sag: 0, good: 0 }
+    }
+
+    /// A guard set by a debugger, with its counts of readings out of the window at zero. The rig of the twin sets the program
+    /// so when the five minutes are over.
+    pub fn set(tripped: bool, good: u32) -> Guard {
+        Guard { tripped, paused: false, low: 0, high: 0, aside: 0, far: 0, sag: 0, good }
     }
 
     /// Takes one more reading.
     pub fn take(&mut self, limits: &Limits, class: Class)
         ensures { self.new ≡ specs.next limits.now self.old class }
     {
-        let most = allowed(limits, class);
-        match class {
-            Class::Good => {
-                self.paused = false;
-                self.far = 0;
-                self.near = 0;
-                if self.tripped {
-                    if limits.wait <= self.good {
-                        self.tripped = false;
-                        self.good = 0;
-                    } else {
-                        self.good += 1;
-                    }
+        if let Class::Good = class {
+            self.paused = false;
+            self.low = 0;
+            self.high = 0;
+            self.aside = 0;
+            self.far = 0;
+            self.sag = 0;
+            if self.tripped {
+                if limits.wait <= self.good {
+                    self.tripped = false;
+                    self.good = 0;
+                } else {
+                    self.good += 1;
                 }
             }
-            Class::Far => {
-                self.paused = false;
-                self.good = 0;
-                if most > self.near {
-                    self.near += 1;
-                } else {
-                    self.tripped = true;
-                }
-                if limits.far <= self.far {
-                    self.tripped = true;
-                } else {
-                    self.far += 1;
-                }
-            }
-            Class::Sag => self.band(most, true),
-            Class::Swell => self.band(most, true),
-            Class::Low => self.band(most, false),
-            Class::High => self.band(most, false),
-            Class::Aside => self.band(most, false),
+            return;
         }
+        self.out(limits, class);
     }
 
-    /// A reading out of the window, and not far out: it counts against `most`, and pauses if the profile says so.
-    fn band(&mut self, most: u16, pause: bool)
-        ensures { self.new ≡ specs.band self.old most pause }
+    /// A reading that isn't good: it counts in each band that allows as many of it or more, trips the guard if one of those
+    /// is full, and pauses if the profile says so.
+    fn out(&mut self, limits: &Limits, class: Class)
+        ensures { self.new ≡ specs.out limits.now self.old class }
     {
-        self.paused = pause;
-        self.far = 0;
-        self.good = 0;
-        if most <= self.near {
-            self.tripped = true;
+        let most = allowed(limits, class);
+        self.tripped = if fills(most, limits.near, self.low) {
+            true
+        } else if fills(most, limits.above, self.high) {
+            true
+        } else if fills(most, limits.aside, self.aside) {
+            true
+        } else if fills(most, limits.far, self.far) {
+            true
+        } else if fills(most, limits.sag, self.sag) {
+            true
         } else {
-            self.near += 1;
-        }
+            self.tripped
+        };
+        self.paused = pauses(class);
+        self.low = counted(most, limits.near, self.low);
+        self.high = counted(most, limits.above, self.high);
+        self.aside = counted(most, limits.aside, self.aside);
+        self.far = counted(most, limits.far, self.far);
+        self.sag = counted(most, limits.sag, self.sag);
+        self.good = 0;
     }
 }
