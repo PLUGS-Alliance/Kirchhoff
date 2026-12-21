@@ -1,5 +1,5 @@
-//! The Bench's stages 6 to 10, the device in place, in Rattle: the house, the neighbourhood, the city, the province and
-//! the country. It runs as `python3 stages/run.py --only 6 7 8 9 10` does and writes the same files.
+//! The Bench's stages in Rattle: 1 to 5, the device's life (the crate `lifecycle`), and 6 to 10, the device in place
+//! (the crate `place`). It runs as `python3 stages/run.py` does and writes the same files.
 //!
 //! `stages [--quick] [--only N ...] [--seed 7] [--out results/stages] [--root .]`
 //!
@@ -73,12 +73,20 @@ fn main() {
     };
     let ctx = common::Context::new(&root, &out, quick, seed);
     let mut failed = false;
-    for n in 6..11 {
+    for n in 1..11 {
         if only.len() > 0 && !only.contains(&n) {
             continue;
         }
         let began = seconds();
         let row = match n {
+            1 => or_not(&ctx, "design", lifecycle::s01::run(&ctx)),
+            2 => or_not(&ctx, "supply", lifecycle::s02::run(&ctx)),
+            3 => or_not(&ctx, "assembly", lifecycle::s03::run(&ctx)),
+            4 => match limits(&root, &lifecycle::s04::spec_keys(&ctx)) {
+                Ok(found) => or_not(&ctx, "test", lifecycle::s04::run(&ctx, &found)),
+                Err(why) => could_not_run_world(&ctx, "test", why),
+            },
+            5 => or_not(&ctx, "teardown", lifecycle::s05::run(&ctx)),
             6 => place::s06::run(&ctx),
             7 => place::s07::run(&ctx),
             8 => place::s08::run(&ctx),
@@ -106,6 +114,36 @@ fn main() {
         println!("{:2}  {:38} {:12} {:>6}  {:6.1} s", n, row.at("title").text(), verdict, score, took);
     }
     std::process::exit(if failed { 1 } else { 0 });
+}
+
+/// A stage of 1 to 5 that stopped, as a Python stage stops with `SystemExit`: its summary says why.
+fn or_not(ctx: &Context, id: &str, done: Result<Value, String>) -> Value {
+    match done {
+        Ok(row) => row,
+        Err(why) => could_not_run_world(ctx, id, why),
+    }
+}
+
+fn could_not_run_world(ctx: &Context, id: &str, why: String) -> Value {
+    let stage = Stage::from(common::world(&ctx.root, id).at("stage"));
+    common::summary(ctx, &stage, "could not run", Value::Null, &[], vec![("why", s(&why))])
+}
+
+/// The Specification's limits for keys, under the default profile, as `bench/spec.py`'s `L` gives them: the pinned
+/// class read through git by //spec/pinned, and our reading of it as figures.
+fn limits(root: &str, keys: &[String]) -> Result<Vec<(String, f64)>, String> {
+    let spec = match spec_pinned::load(root, None, false) {
+        Ok(spec) => spec,
+        Err(why) => return Err(why.0),
+    };
+    let mut out = Vec::new();
+    for key in keys {
+        match spec.limit(key, None) {
+            Ok(x) => out.push((key.clone(), x)),
+            Err(why) => return Err(why.0),
+        }
+    }
+    Ok(out)
 }
 
 /// A stage that can't run writes only its summary, with why, as `stages/run.py` does on a `SystemExit`.

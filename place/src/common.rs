@@ -8,10 +8,10 @@ use std::io::Write;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 /// The files whose text names the graders, as `common.GRADER` lists them.
-pub const GRADER: [&str; 18] = [
+pub const GRADER: [&str; 19] = [
     "bench/*.py", "bench/kinds.json", "bench/functions.json", "bench/board.json", "bench/family.json", "stages/*.py",
     "places/*.json", "worlds/*.json", "twin/src/*.rs", "control/src/*.rt", "control/specs/*.antt", "firmware/src/*.rs", "board/src/*.rt",
-    "circuit/src/*.rt", "draw/src/*", "draw/specs/*.antt", "place/src/*", "place/main/*",
+    "circuit/src/*.rt", "draw/src/*", "draw/specs/*.antt", "place/src/*", "place/main/*", "lifecycle/src/*",
 ];
 pub const POOL_FOLDERS: [&str; 3] = ["bench/faults", "results/faults", "stages/pool"];
 pub const STAMP_KEYS: [&str; 6] = ["specification", "tests", "bench", "pool", "weights", "id"];
@@ -38,7 +38,7 @@ pub fn load(root: &str, path: &str) -> Value {
 }
 
 /// The names in a folder, files and folders both; none if it isn't there.
-fn names(path: &str) -> Vec<(String, bool)> {
+pub fn names(path: &str) -> Vec<(String, bool)> {
     let mut out = Vec::new();
     if let Ok(entries) = fs::read_dir(path) {
         for entry in entries {
@@ -56,7 +56,7 @@ fn names(path: &str) -> Vec<(String, bool)> {
 }
 
 /// The paths a pattern `dir/*.ext` or `dir/*` names, relative to the root, as Python's `Path.glob` finds them.
-fn glob_one(root: &str, pattern: &str) -> Vec<String> {
+pub fn glob_one(root: &str, pattern: &str) -> Vec<String> {
     let cut = pattern.rfind('/').unwrap();
     let folder = &pattern[..cut];
     let tail = &pattern[cut + 1..];
@@ -90,7 +90,7 @@ fn glob_deep(root: &str, folder: &str, out: &mut Vec<String>) {
 }
 
 /// Paths in the order of Python's `sorted` on `Path`: part by part.
-fn sort_paths(paths: &mut Vec<String>) {
+pub fn sort_paths(paths: &mut Vec<String>) {
     paths.sort_by(|a, b| {
         let pa: Vec<&str> = a.split('/').collect();
         let pb: Vec<&str> = b.split('/').collect();
@@ -301,6 +301,86 @@ impl Log {
     pub fn note(&mut self, what: &str, text: &str) -> Value {
         self.write("note", what, vec![("text", s(text))])
     }
+
+    /// `Log.measure`: a figure beside its limit. `limit`, `better`, `passed`, `case`, `station` and `check` may be null.
+    pub fn measure(&mut self, what: &str, value: Value, unit: &str, m: Measure) -> Value {
+        self.write("measure", what, vec![
+            ("case", m.case), ("value", value), ("unit", s(unit)), ("limit", m.limit), ("better", m.better), ("passed", m.passed),
+            ("mark", s(&m.mark)), ("source", s(&m.source)), ("station", m.station), ("check", m.check),
+        ])
+    }
+
+    /// `Log.verdict`: a pass or a fail, and why.
+    pub fn verdict(&mut self, what: &str, passed: bool, why: &str, case: Value, station: Value, check: Value) -> Value {
+        self.write("verdict", what, vec![("case", case), ("passed", Value::Bool(passed)), ("why", s(why)), ("station", station), ("check", check)])
+    }
+}
+
+/// The keywords of `Log.measure` past its first three, with Python's defaults: all null, mark E, source empty.
+pub struct Measure {
+    pub limit: Value,
+    pub better: Value,
+    pub passed: Value,
+    pub mark: String,
+    pub source: String,
+    pub case: Value,
+    pub station: Value,
+    pub check: Value,
+}
+
+impl Measure {
+    pub fn new() -> Measure {
+        Measure { limit: Value::Null, better: Value::Null, passed: Value::Null, mark: String::from("E"), source: String::new(),
+                  case: Value::Null, station: Value::Null, check: Value::Null }
+    }
+    pub fn limit(mut self, v: Value) -> Measure { self.limit = v; self }
+    pub fn better(mut self, v: &str) -> Measure { self.better = s(v); self }
+    pub fn passed(mut self, v: bool) -> Measure { self.passed = Value::Bool(v); self }
+    pub fn mark(mut self, v: &str) -> Measure { self.mark = String::from(v); self }
+    pub fn source(mut self, v: &str) -> Measure { self.source = String::from(v); self }
+    pub fn case(mut self, v: Value) -> Measure { self.case = v; self }
+    pub fn station(mut self, v: Value) -> Measure { self.station = v; self }
+    pub fn check(mut self, v: &str) -> Measure { self.check = s(v); self }
+}
+
+/// `common.tester`: catch x (0.7 + 0.3 craft), and the catch. A tester that fails every unit scores 0.
+pub fn tester(right: usize, faulty: usize, false_alarms: usize, sound: usize, craft: f64) -> (f64, f64) {
+    let catch = if faulty > 0 && sound > 0 {
+        let v = right as f64 / faulty as f64 - false_alarms as f64 / sound as f64;
+        if v > 0.0 { v } else { 0.0 }
+    } else {
+        0.0
+    };
+    let c = if craft < 0.0 { 0.0 } else if craft > 1.0 { 1.0 } else { craft };
+    (catch * (0.7 + 0.3 * c), catch)
+}
+
+/// `common.coverage`: how often the 90 % ranges held, and the interval score. Each row is (p5, p95, measured).
+pub fn coverage(rows: &[(f64, f64, f64)]) -> Value {
+    let mut inside = 0;
+    let alpha = 0.10;
+    let mut total = 0.0;
+    for (lo, hi, x) in rows {
+        if lo <= x && x <= hi {
+            inside += 1;
+        }
+        let below = if lo - x > 0.0 { lo - x } else { 0.0 };
+        let above = if x - hi > 0.0 { x - hi } else { 0.0 };
+        total += (hi - lo) + (2.0 / alpha) * below + (2.0 / alpha) * above;
+    }
+    let n = rows.len();
+    obj(vec![("inside", i(inside as i64)), ("of", i(n as i64)), ("share", f(inside as f64 / n as f64)), ("interval_score", f(total / n as f64))])
+}
+
+/// A world file of stages 1 to 5: `worlds/<id>.json`.
+pub fn world(root: &str, wid: &str) -> Value {
+    load(root, &format!("worlds/{}.json", wid))
+}
+
+/// The world file by path and hash, for a stage's summary.
+pub fn world_line(root: &str, wid: &str) -> String {
+    let path = format!("worlds/{}.json", wid);
+    format!("{}@{}", path, sha::short(&read_bytes(root, &path), 12))
 }
 
 /// Python's `sorted` on floats: ascending, with infinities at the ends. No draw here is NaN.
