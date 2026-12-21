@@ -48,6 +48,8 @@ def si(figure):
 # What a type of the reference does, and what a catalogue's kind means: bench/kinds.json.
 _KINDS = json.loads((pathlib.Path(__file__).resolve().parent / 'kinds.json').read_text())
 KINDS, CATALOGUE_KINDS = _KINDS['types'], _KINDS['catalogue']
+# Which pins carry the main current, by kind: the same file.
+POWER_PINS = _KINDS['power_pins']
 
 
 class Circuit:
@@ -85,27 +87,22 @@ class Circuit:
     def ends(self, ref):
         """The two power pins of a part with two of them."""
         pins, kind = self.pins(ref), self.kind(ref)
-        names = {'relay': ('C1', 'C2'), 'fet-low': ('D', 'S'), 'fet-high': ('D', 'S'), 'fet-small': ('D', 'S'), 'diode': ('A', 'K'), 'tvs': ('1', '2')}.get(kind)
+        names = POWER_PINS['ends'].get(kind)
         if names and names[0] in pins:
             return pins[names[0]], pins[names[1]]
-        if '+' in pins:
-            return pins['+'], pins['-']
-        return pins['1'], pins['2']
+        *tried, last = POWER_PINS['ends_otherwise']
+        for first, second in tried:
+            if first in pins:
+                return pins[first], pins[second]
+        return pins[last[0]], pins[last[1]]
 
     def joins(self, ref):
         """The pairs of nets that a part joins for the main current."""
-        pins, kind = self.pins(ref), self.kind(ref)
-        if kind == 'panel':
-            return [(pins['PV+'], pins['PV-'])]
-        if kind == 'mains':
-            return [(pins['L'], pins['N'])]
-        if kind == 'transformer':
-            return [(pins['PV'], pins['SW']), (pins['SA'], pins['SR']), (pins['PV'], pins['SA'])]
-        if kind == 'choke':
-            return [(pins['A1'], pins['A2']), (pins['B1'], pins['B2'])]
-        if kind in ('fet-low', 'fet-high', 'diode', 'coil', 'relay') or kind == 'fuse' and self.parts[ref]['type'] != 'chip-fuse':
-            return [self.ends(ref)]
-        if kind == 'res' and self.parts[ref]['type'] == 'shunt':
+        pins, kind, named = self.pins(ref), self.kind(ref), self.parts[ref]['type']
+        if kind in POWER_PINS['joins']:
+            return [(pins[a], pins[b]) for a, b in POWER_PINS['joins'][kind]]
+        carries = POWER_PINS['carry'].get(kind)
+        if carries is not None and named not in carries.get('except', []) and ('only' not in carries or named in carries['only']):
             return [self.ends(ref)]
         return []
 
