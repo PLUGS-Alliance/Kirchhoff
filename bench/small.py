@@ -1,6 +1,6 @@
-"""The control board's room: do the small parts give the chip what its program takes for granted?
+"""The control board's check: do the small parts give the chip what its program takes for granted?
 
-The power rooms look at what carries the current. The trip room takes its figures from the device file. Between the two are the
+The stations of the power stage look at what carries the current. The trip station takes its figures from the device file. Between the two are the
 small parts: a divider that takes a pin past its range, a ground that hangs on nothing, a coil with no diode, a capacitor too
 small to hold a driver's supply. Each rule here holds for any control board with a chip that reads, drivers that switch, and
 relays. None of them names a part.
@@ -72,7 +72,7 @@ def spread(circuit, burns, resistors):
         burns[ref] = (over, over ** 2 / 2 / circuit.figure(ref, 'ohms'))
 
 
-def small(circuit, finding, room):
+def small(circuit, finding, station):
     device, findings = circuit.device, []
     parts, types = circuit.parts, circuit.types
     ohms = lambda ref: circuit.figure(ref, 'ohms', 0.0)
@@ -329,7 +329,7 @@ def small(circuit, finding, room):
                      'hold its gate off', 'how long its gate takes', 'drivers off while the chip starts', 'the pause between its two', 'capacitance at its pin', 'what it gives', 'lowest voltage that comes', 'takes the energy of the leak', 'the highest voltage across it', 'from its winding to the store'):
             add('device', f'places where the rule "{said}" had something to judge', sum(1 for f in findings if said in f['what']), 1, '', 'at least')
     worst = [f for f in findings if not f['holds']]
-    return room('small', f'{len(findings)} rules for the control board, and {len(worst)} broken' + (f', the first at {worst[0]["on"][0][5:]}' if worst else ''), findings)
+    return station('small', f'{len(findings)} rules for the control board, and {len(worst)} broken' + (f', the first at {worst[0]["on"][0][5:]}' if worst else ''), findings)
 
 
 # What the program takes each net of the chip for. `twin/src/firmware.rs` gives the firmware its pins by the same names, so two
@@ -341,7 +341,7 @@ READS = {net: tuple(row) for net, row in BOARD['reads'].items() if net != 'about
 def trace(circuit, add, chip, resistors, ties):
     """Follows each order of the program from the chip to the switch that it moves, and each reading back to what it measures.
 
-    The trip room runs the program against a model of the power stage that takes for granted that the two are joined as they should be.
+    The trip station runs the program against a model of the power stage that takes for granted that the two are joined as they should be.
     """
     parts, types, pins = circuit.parts, circuit.types, circuit.pins(chip)
     ohms = lambda ref: circuit.figure(ref, 'ohms', 0.0)

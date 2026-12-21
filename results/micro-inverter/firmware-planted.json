@@ -94,7 +94,7 @@
    "faulty": true,
    "refused": true,
    "why": "firmware: the crystal stops, and the relays stay closed for 4.33 ms after the drivers are off",
-   "again": "run again after the firmware room asked that the relays open within 1 ms of the drivers"
+   "again": "run again after the firmware station asked that the relays open within 1 ms of the drivers"
   },
   {
    "name": "the two relays swapped",

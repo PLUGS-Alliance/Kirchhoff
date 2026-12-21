@@ -1,4 +1,4 @@
-//! The room for the relays at the mains: that a sound inverter starts, that a welded or a dead contact is caught before the
+//! The station for the relays at the mains: that a sound inverter starts, that a welded or a dead contact is caught before the
 //! power stage runs, how near to a crossing of the mains the contacts meet, and how soon after a trip they are open.
 
 use crate::findings::{least, most, not_run, report, Finding};
@@ -45,7 +45,7 @@ fn from_crossing(case: &Case, time: f64) -> f64 {
     (if part > 0.5 { 1.0 - part } else { part }) / (2.0 * case.hertz)
 }
 
-pub fn room(device: &Device, out: &str, size: usize, firmware: &str) -> Result<bool, String> {
+pub fn station(device: &Device, out: &str, size: usize, firmware: &str) -> Result<bool, String> {
     let plan = Arc::new(plan::read_with(device, firmware)?);
     let (first, second) = match (&plan.relays[0], &plan.relays[1]) {
         (Some(first), Some(second)) => (first, second),

@@ -30,14 +30,14 @@ def materials(name='materials'):
 
 
 def findings():
-    """The twin's findings, by station (the key 'room' in findings.json) and by the start of what each says."""
-    return {room['room']: room for room in load('results/micro-inverter/findings.json')['rooms']}
+    """The twin's findings, by station (the key 'station' in findings.json) and by the start of what each says."""
+    return {station['station']: station for station in load('results/micro-inverter/findings.json')['stations']}
 
 
-def finding(rooms, room, what):
-    hits = [f for f in rooms[room]['findings'] if f['what'].startswith(what)]
+def finding(stations, station, what):
+    hits = [f for f in stations[station]['findings'] if f['what'].startswith(what)]
     if not hits:
-        raise SystemExit(f'the twin has no figure in {room} that starts with: {what}')
+        raise SystemExit(f'the twin has no figure in {station} that starts with: {what}')
     return hits[0]
 
 
@@ -97,7 +97,7 @@ def ask(model, system, prompt, timeout=1800):
                '--system-prompt', system]
     began = time.time()
     with tempfile.TemporaryDirectory() as empty:
-        done = subprocess.run(command, input=prompt, capture_output=True, text=True, cwd=os.environ.get('BENCH_ROOM') or empty, timeout=timeout)
+        done = subprocess.run(command, input=prompt, capture_output=True, text=True, cwd=os.environ.get('BENCH_DESK') or empty, timeout=timeout)
     try:
         said = json.loads(done.stdout)
     except json.JSONDecodeError:

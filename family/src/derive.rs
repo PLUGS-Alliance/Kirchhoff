@@ -1,4 +1,4 @@
-//! A device file whose sums follow from its parts: what the trip room's rig takes for the link, the store, the filter
+//! A device file whose sums follow from its parts: what the trip station's rig takes for the link, the store, the filter
 //! and the dividers. A port of `bench/family.py`'s `derive`.
 //!
 //! The file states these sums by hand, beside the parts. So a part could change, and the rig would go on with the old

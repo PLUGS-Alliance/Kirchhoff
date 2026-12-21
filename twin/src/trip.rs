@@ -1,4 +1,4 @@
-//! The room for the trip: runs the search, prints the answer, and writes the runs' counts and the worst islands.
+//! The station for the trip: runs the search, prints the answer, and writes the runs' counts and the worst islands.
 
 use crate::plan;
 use crate::rig::{self, lived, starts, Case, Dice, Event};
@@ -144,7 +144,7 @@ pub fn deep(device: &Device, out: &str, name: &str, kind: Kind, seeds: u64, draw
     Ok(missed == 0)
 }
 
-pub fn room(device: &Device, out: &str, size: usize, firmware: &str) -> Result<bool, String> {
+pub fn station(device: &Device, out: &str, size: usize, firmware: &str) -> Result<bool, String> {
     let plan = Arc::new(plan::read_with(device, firmware)?);
     let set = plan::settings(device, &plan)?;
     // The chip is slow to run. The code for this computer looks first, and the chip starts from what that found.
@@ -232,7 +232,7 @@ pub fn room(device: &Device, out: &str, size: usize, firmware: &str) -> Result<b
     Ok(pass)
 }
 
-/// Scores the room itself on controls with a planted fault, and on controls with none.
+/// Scores the station itself on controls with a planted fault, and on controls with none.
 pub fn planted(device: &Device, out: &str) -> Result<bool, String> {
     let set = plan::settings(device, &plan::read(device)?)?;
     let (mut faulty, mut missed, mut sound, mut alarms) = (0, 0, 0, 0);

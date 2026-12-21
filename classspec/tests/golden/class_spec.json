@@ -49,7 +49,7 @@
    {
     "id": "M4",
     "name": "Hot-day output",
-    "how": "graded: the least room under a part's greatest temperature at 50 degC and full load, estimated",
+    "how": "graded: the least headroom under a part's greatest temperature at 50 degC and full load, estimated",
     "key": "heat",
     "value": 0.01,
     "weight": 0.15,
@@ -78,7 +78,7 @@
    {
     "id": "M7",
     "name": "Margin on the hard limits",
-    "how": "graded: the least room under any hard limit, as a share of it",
+    "how": "graded: the least headroom under any hard limit, as a share of it",
     "key": "margin",
     "value": 0.01,
     "weight": 0.2,
@@ -203,7 +203,7 @@
    {
     "id": "M4",
     "name": "Hot-day output",
-    "how": "graded: the least room under a part's greatest temperature at 50 degC and full load, estimated",
+    "how": "graded: the least headroom under a part's greatest temperature at 50 degC and full load, estimated",
     "key": "heat",
     "value": 0.07254,
     "weight": 0.15,
@@ -232,7 +232,7 @@
    {
     "id": "M7",
     "name": "Margin on the hard limits",
-    "how": "graded: the least room under any hard limit, as a share of it",
+    "how": "graded: the least headroom under any hard limit, as a share of it",
     "key": "margin",
     "value": 0.07668,
     "weight": 0.2,
@@ -357,7 +357,7 @@
    {
     "id": "M4",
     "name": "Hot-day output",
-    "how": "graded: the least room under a part's greatest temperature at 50 degC and full load, estimated",
+    "how": "graded: the least headroom under a part's greatest temperature at 50 degC and full load, estimated",
     "key": "heat",
     "value": 0.01771,
     "weight": 0.15,
@@ -386,7 +386,7 @@
    {
     "id": "M7",
     "name": "Margin on the hard limits",
-    "how": "graded: the least room under any hard limit, as a share of it",
+    "how": "graded: the least headroom under any hard limit, as a share of it",
     "key": "margin",
     "value": 0.11004,
     "weight": 0.2,
@@ -511,7 +511,7 @@
    {
     "id": "M4",
     "name": "Hot-day output",
-    "how": "graded: the least room under a part's greatest temperature at 50 degC and full load, estimated",
+    "how": "graded: the least headroom under a part's greatest temperature at 50 degC and full load, estimated",
     "key": "heat",
     "value": 0.04259,
     "weight": 0.15,
@@ -540,7 +540,7 @@
    {
     "id": "M7",
     "name": "Margin on the hard limits",
-    "how": "graded: the least room under any hard limit, as a share of it",
+    "how": "graded: the least headroom under any hard limit, as a share of it",
     "key": "margin",
     "value": 0.04501,
     "weight": 0.2,

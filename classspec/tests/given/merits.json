@@ -79,7 +79,7 @@
    "name": "Margin on the hard limits",
    "unit": "% of the limit left unused, at the worst corner",
    "better": "higher",
-   "why": "Two units can both pass. The one that passes with room to spare keeps passing as parts age.",
+   "why": "Two units can both pass. The one that passes with margin to spare keeps passing as parts age.",
    "source": [
     {
      "plugs_proposal": true

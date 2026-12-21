@@ -3627,7 +3627,7 @@
     "K",
     "p. 2, thermal table, junction to case, typ"
    ],
-   "note": "Cheap one and the trap: 650 V leaves little room if the reflected panel voltage plus 187 V link plus spike is high; only 12 A repetitive peak (8 A at 110 degC case, p. 1) and 18 K/W through a small SMA body. Maker XCH is a minor Chinese brand."
+   "note": "Cheap one and the trap: 650 V leaves little margin if the reflected panel voltage plus 187 V link plus spike is high; only 12 A repetitive peak (8 A at 110 degC case, p. 1) and 18 K/W through a small SMA body. Maker XCH is a minor Chinese brand."
   },
   "sic-650V-4A-STPSC4H065B": {
    "kind": "diode-out",

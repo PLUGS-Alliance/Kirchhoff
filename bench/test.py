@@ -6,7 +6,7 @@ import copy, json, math, pathlib, subprocess, sys, tempfile
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE / 'faults')]
-import complete, family, faults, rooms, score, scorecard, small
+import complete, family, faults, stations, score, scorecard, small
 from deck import Circuit, si
 
 REFERENCE = json.loads((HERE / 'reference.json').read_text())
@@ -48,7 +48,7 @@ def names_dont_matter():
 
 
 def a_fuse_in_each_line():
-    """The trip room knows the neutral's relay by the terminal's net, so a fuse before it has to go."""
+    """The trip station knows the neutral's relay by the terminal's net, so a fuse before it has to go."""
     hand_in = copy.deepcopy(REFERENCE)
     parts = hand_in['parts']
     parts['F9'] = {'type': parts['F1']['type'], 'pins': {'1': 'N', '2': 'NG'}}
@@ -61,10 +61,10 @@ def a_fuse_in_each_line():
 
 
 def the_control_board_holds():
-    got = small.small(Circuit(DEVICE), rooms.finding, rooms.room)
+    got = small.small(Circuit(DEVICE), stations.finding, stations.station)
     assert got['verdict'] == 'pass', got['says']
     for edit in ({'op': 'remove', 'part': 'R9'}, {'op': 'remove', 'part': 'D9'}, {'op': 'value', 'part': 'R22', 'value': '200 mohm'}):
-        broken = small.small(Circuit(faults.apply(DEVICE, [edit])), rooms.finding, rooms.room)
+        broken = small.small(Circuit(faults.apply(DEVICE, [edit])), stations.finding, stations.station)
         assert broken['verdict'] == 'fail', edit
 
 
@@ -85,18 +85,18 @@ def a_planted_number_keeps_its_source():
 
 def noise_has_a_margin():
     """A design that was 0.4 dB under the limit for noise had its margin told by a voltage far from its limit."""
-    noise = {'room': 'noise', 'findings': [{'on': ['net:L'], 'what': 'noise over the limit', 'value': -0.4, 'limit': 0.0, 'unit': 'dB', 'sense': 'at most', 'holds': True}]}
+    noise = {'station': 'noise', 'findings': [{'on': ['net:L'], 'what': 'noise over the limit', 'value': -0.4, 'limit': 0.0, 'unit': 'dB', 'sense': 'at most', 'holds': True}]}
     share, _ = score.least_margin([noise])
     assert abs(share - 0.045) < 0.001
 
 
 def the_faults_that_got_through_once():
-    """Every planted fault that the rooms missed in three sets, and every sound change of them. No simulation: the rules of the control board alone."""
+    """Every planted fault that the stations missed in three sets, and every sound change of them. No simulation: the rules of the control board alone."""
     for path in sorted((HERE.parent / 'results' / 'faults').glob('set-[123].json')):
         kept = json.loads(path.read_text())
         for row in kept['rows']:
             if row['sound'] or row['id'] in kept['missed']:
-                got = small.small(Circuit(family.derive(faults.apply(DEVICE, row['edits']))), rooms.finding, rooms.room)
+                got = small.small(Circuit(family.derive(faults.apply(DEVICE, row['edits']))), stations.finding, stations.station)
                 broken = [f['what'] for f in got['findings'] if not f['holds']]
                 assert bool(broken) != row['sound'], (path.name, row['id'], broken)
 
@@ -122,8 +122,8 @@ def the_scorecard_adds_up():
 
 def a_requirement_names_a_figure_that_is_there():
     """A requirement that points at nothing would look like one that holds."""
-    found = json.loads((HERE.parent / 'results/micro-inverter/findings.json').read_text())['rooms']
-    for check in ({'room': 'nowhere'}, {'room': 'trip', 'what': 'a figure that was renamed'}, {'stage': 99, 'what': 'anything'},
+    found = json.loads((HERE.parent / 'results/micro-inverter/findings.json').read_text())['stations']
+    for check in ({'station': 'nowhere'}, {'station': 'trip', 'what': 'a figure that was renamed'}, {'stage': 99, 'what': 'anything'},
                   {'stage': 5, 'check': 'teardown check', 'what': 'a figure that was renamed'}):
         try:
             scorecard.look_up(check, found)
@@ -131,8 +131,8 @@ def a_requirement_names_a_figure_that_is_there():
             continue
         raise AssertionError(f'{check} was found')
     worse = copy.deepcopy(found)
-    next(f for r in worse if r['room'] == 'trip' for f in r['findings'] if f['what'] == 'longest island')['holds'] = False
-    assert scorecard.look_up({'room': 'trip', 'what': 'longest island'}, worse)['holds'] is False
+    next(f for r in worse if r['station'] == 'trip' for f in r['findings'] if f['what'] == 'longest island')['holds'] = False
+    assert scorecard.look_up({'station': 'trip', 'what': 'longest island'}, worse)['holds'] is False
 
 
 def the_scorecard_is_of_this_run():

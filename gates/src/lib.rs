@@ -11,7 +11,7 @@ pub mod complete;
 pub mod data;
 pub mod gate;
 pub mod output;
-pub mod rooms;
+pub mod stations;
 pub mod score;
 pub mod small;
 pub mod trace;

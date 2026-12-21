@@ -37,7 +37,7 @@ pub struct Track {
     up: bool,
 }
 
-/// The same number with room for a sign.
+/// The same number with space for a sign.
 fn signed(n: u64) -> i64 {
     if n < 4611686018427387904 { n as i64 } else { 4611686018427387904 }
 }

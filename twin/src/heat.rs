@@ -1,4 +1,4 @@
-//! The heat room: how warm each part gets in the closed box, at full power, for as long as it likes.
+//! The heat station: how warm each part gets in the closed box, at full power, for as long as it likes.
 //!
 //! The board is a grid of square cells on both faces, with the copper that really joins each cell to the next. The box's
 //! floor, lid and walls are a grid too, and every part that loses much stands on its cells with its inside as one point.
@@ -15,7 +15,7 @@ use drawing::design::{placed, turn, Design, Shape};
 use json::Json;
 use units::Quantity;
 
-/// What the room takes from the device file, in SI units.
+/// What the station takes from the device file, in SI units.
 #[derive(Clone)]
 pub struct Set {
     cell: f64,
@@ -41,9 +41,9 @@ pub struct Set {
     air: f64,
     /// Whether the lid gives heat to the air. Close behind a hot panel it doesn't.
     lid_open: bool,
-    /// How much more each part loses than the circuit room found, as a factor.
+    /// How much more each part loses than the circuit check found, as a factor.
     more: f64,
-    /// The temperature that the circuit room's resistances hold for, and how much more a part loses for each kelvin above.
+    /// The temperature that the circuit check's resistances hold for, and how much more a part loses for each kelvin above.
     warm: f64,
     slope: f64,
     board_most: f64,
@@ -65,7 +65,7 @@ struct Body {
     kind: String,
     inside: f64,
     ceiling: f64,
-    /// How much more it loses for each kelvin above what the circuit room took.
+    /// How much more it loses for each kelvin above what the circuit check took.
     slope: f64,
     /// Its footprint on the board, in metres.
     x0: f64,
@@ -114,7 +114,7 @@ fn read_with(device: &Device, out: &str, list: &str) -> Result<Set, String> {
     let path = format!("{}/{}", out, list);
     let text = match std::fs::read_to_string(&path) {
         Ok(text) => text,
-        Err(_) => return Err(format!("there is no {}: run the circuit room first", path)),
+        Err(_) => return Err(format!("there is no {}: run the circuit check first", path)),
     };
     let found = json::parse(&text)?;
     let Json::Object(fields) = &found else {
@@ -136,7 +136,7 @@ fn read_with(device: &Device, out: &str, list: &str) -> Result<Set, String> {
     for (name, _) in device.fields("box.losses")? {
         losses.push((name.clone(), device.si(&format!("box.losses.{}", name), Quantity::Power)?, false));
     }
-    // `parts` are those whose copper the board room grows over a block. `floor` has more blocks, under parts whose copper
+    // `parts` are those whose copper the board check grows over a block. `floor` has more blocks, under parts whose copper
     // stays as it is, and `lid` has the parts that the lid comes down to.
     let (mut blocks, mut lid_blocks) = (Vec::new(), Vec::new());
     for list in ["parts", "floor", "lid"] {
@@ -148,7 +148,7 @@ fn read_with(device: &Device, out: &str, list: &str) -> Result<Set, String> {
             let Json::Text(name) = name else {
                 return Err(format!("{} holds something that is no name", path));
             };
-            // A pad on nothing would cool nothing, and the room would say so of the wrong part.
+            // A pad on nothing would cool nothing, and the station would say so of the wrong part.
             if !device.has(&format!("parts.{}", name)) {
                 return Err(format!("{} names {}, and there is no such part", path, name));
             }
@@ -835,9 +835,9 @@ fn picture(design: &Design, set: &Set, found: &Found) -> String {
     text
 }
 
-/// The room judges the heat twice. If the clamp's diodes turn off slowly, they take much of what the transformers leak. If
+/// The station judges the heat twice. If the clamp's diodes turn off slowly, they take much of what the transformers leak. If
 /// they are quick, the clamp's resistors take it. Any speed between the two loses less.
-pub fn room(device: &Device, out: &str) -> Result<bool, String> {
+pub fn station(device: &Device, out: &str) -> Result<bool, String> {
     let slow = once(device, out, "slow clamp diodes", "losses.json", "heat")?;
     let quick = once(device, out, "quick clamp diodes", "losses-clamp.json", "heat-clamp")?;
     println!("heat: {}", if slow && quick { "PASS. The proved check takes every temperature, and each part is below its ceiling" } else { "FAIL" });
@@ -874,7 +874,7 @@ fn once(device: &Device, out: &str, title: &str, list: &str, name: &str) -> Resu
     }
 }
 
-/// The grid that ngspice gets, in metres. The room's own is finer.
+/// The grid that ngspice gets, in metres. The station's own is finer.
 const COARSE: f64 = 0.005;
 
 /// Writes the network of heat as a circuit for ngspice: kelvins for volts, watts for amperes, and the air for ground.
@@ -906,7 +906,7 @@ pub fn deck(device: &Device, out: &str) -> Result<bool, String> {
     Ok(true)
 }
 
-/// Holds ngspice's temperatures against the room's own.
+/// Holds ngspice's temperatures against the station's own.
 pub fn answer(device: &Device, out: &str) -> Result<bool, String> {
     let drawn = replay(out)?;
     let set = Set { cell: COARSE, ..read(device, out)? };
@@ -928,7 +928,7 @@ pub fn answer(device: &Device, out: &str) -> Result<bool, String> {
     Ok(holds)
 }
 
-/// Spoils the box, the figures and the temperatures one at a time, and looks whether the room notices.
+/// Spoils the box, the figures and the temperatures one at a time, and looks whether the station notices.
 pub fn planted(device: &Device, out: &str) -> Result<bool, String> {
     let drawn = replay(out)?;
     let design = drawn.design()?;

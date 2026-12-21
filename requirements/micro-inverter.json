@@ -1,6 +1,6 @@
 {
  "device": "micro-inverter-250",
- "about": "Safe, Secure, Connected and Circular are the four parts of PLUGS's Specification, which is a draft. \"Checked\" means that a room of the twin has a figure for it. \"Designed to\" means that the design does it and no room shows it. This device was never tested by anyone, and nothing here is certified.",
+ "about": "Safe, Secure, Connected and Circular are the four parts of PLUGS's Specification, which is a draft. \"Checked\" means that a station of the twin has a figure for it. \"Designed to\" means that the design does it and no station shows it. This device was never tested by anyone, and nothing here is certified.",
  "rows": [
   {
    "part": "safe",
@@ -18,11 +18,11 @@
    "to_do": "",
    "checks": [
     {
-     "room": "sun",
+     "station": "sun",
      "what": "greatest rise of the power in one second"
     },
     {
-     "room": "sun",
+     "station": "sun",
      "what": "time from the first power to 95 %"
     }
    ]
@@ -43,11 +43,11 @@
    "to_do": "",
    "checks": [
     {
-     "room": "wave",
+     "station": "wave",
      "what": "power at full sun"
     },
     {
-     "room": "wave",
+     "station": "wave",
      "what": "current into the house from a program"
     }
    ]
@@ -83,7 +83,7 @@
    "to_do": "",
    "checks": [
     {
-     "room": "trip",
+     "station": "trip",
      "what": "runs on bad mains that went on for too long"
     }
    ]
@@ -104,11 +104,11 @@
    "to_do": "",
    "checks": [
     {
-     "room": "trip",
+     "station": "trip",
      "what": "healthy mains that cut the inverter off"
     },
     {
-     "room": "jump",
+     "station": "jump",
      "what": "healthy mains that cut the inverter off"
     }
    ]
@@ -129,27 +129,27 @@
    "to_do": "Figures for the new motors from a maker or a test, for most of them are guesses. A house with several motors at once.",
    "checks": [
     {
-     "room": "trip",
+     "station": "trip",
      "what": "longest island"
     },
     {
-     "room": "house",
+     "station": "house",
      "what": "longest island with two inverters"
     },
     {
-     "room": "house",
+     "station": "house",
      "what": "longest island with a motor in the house"
     },
     {
-     "room": "house",
+     "station": "house",
      "what": "longest island with a motor with a flywheel"
     },
     {
-     "room": "house",
+     "station": "house",
      "what": "longest island with a fridge compressor"
     },
     {
-     "room": "house",
+     "station": "house",
      "what": "longest island with a fan behind its own drive"
     }
    ]
@@ -170,10 +170,10 @@
    "to_do": "",
    "checks": [
     {
-     "room": "firmware"
+     "station": "firmware"
     },
     {
-     "room": "relay",
+     "station": "relay",
      "what": "sound inverters that start after the wait"
     }
    ]
@@ -194,19 +194,19 @@
    "to_do": "Tell a pulled plug from a deep sag, or open the contacts in a pause, or bleed the filter faster. PLUGS decides what the class asks of a unit that pauses.",
    "checks": [
     {
-     "room": "unplugged",
+     "station": "unplugged",
      "what": "voltage on the blades 0.1 s after unplugging, as built"
     },
     {
-     "room": "unplugged",
+     "station": "unplugged",
      "what": "voltage on the blades 0.1 s after unplugging, with K2 welded"
     },
     {
-     "room": "jump",
+     "station": "jump",
      "what": "time from pulling the plug until the blades have under 34 V for good, with the neutral"
     },
     {
-     "room": "jump-hydro-quebec",
+     "station": "jump-hydro-quebec",
      "what": "time from pulling the plug until the blades have under 34 V for good"
     }
    ]
@@ -227,11 +227,11 @@
    "to_do": "",
    "checks": [
     {
-     "room": "jump",
+     "station": "jump",
      "what": "time from a jump of the mains to 137 %"
     },
     {
-     "room": "jump",
+     "station": "jump",
      "what": "time from 137 % at the outlet"
     }
    ]
@@ -252,11 +252,11 @@
    "to_do": "",
    "checks": [
     {
-     "room": "trip",
+     "station": "trip",
      "what": "distortion of the current at full load"
     },
     {
-     "room": "wave",
+     "station": "wave",
      "what": "direct current in the output, as a part"
     }
    ]
@@ -277,7 +277,7 @@
    "to_do": "",
    "checks": [
     {
-     "room": "wave",
+     "station": "wave",
      "what": "power factor"
     }
    ]
@@ -298,7 +298,7 @@
    "to_do": "",
    "checks": [
     {
-     "room": "sun",
+     "station": "sun",
      "what": "voltage of the open panel"
     }
    ]
@@ -319,7 +319,7 @@
    "to_do": "",
    "checks": [
     {
-     "room": "wave",
+     "station": "wave",
      "what": "direct current in the output, against the figure of the United Kingdom"
     }
    ]
@@ -336,8 +336,8 @@
     "url": ""
    },
    "state": "outside",
-   "how": "Only a laboratory can give this, for a real unit. Nobody here has read the standard, so we don't say \"designed to\" either. What we can say is which of its kinds of test a room copies: single faults in the power parts, surges, a welded relay, heat and the grid functions.",
-   "to_do": "Buy the standard, check the rooms against it, build a unit, and take it to a laboratory. Stage 4's test stations copy its kinds of test in the twin; a lab needs units from a real line, the standard's own text, and each test run on its own rig."
+   "how": "Only a laboratory can give this, for a real unit. Nobody here has read the standard, so we don't say \"designed to\" either. What we can say is which of its kinds of test a station copies: single faults in the power parts, surges, a welded relay, heat and the grid functions.",
+   "to_do": "Buy the standard, check the stations against it, build a unit, and take it to a laboratory. Stage 4's test stations copy its kinds of test in the twin; a lab needs units from a real line, the standard's own text, and each test run on its own rig."
   },
   {
    "part": "safe",
@@ -351,7 +351,7 @@
     "url": ""
    },
    "state": "outside",
-   "how": "Only a laboratory can give this, for a real unit with exactly this program. The program is fixed by its hash, and the unit is locked to it. The rooms test the limits of BC Hydro's guide, the fast stop, the island and the slow return, and they aren't the standard's own procedure, which we haven't read.",
+   "how": "Only a laboratory can give this, for a real unit with exactly this program. The program is fixed by its hash, and the unit is locked to it. The stations test the limits of BC Hydro's guide, the fast stop, the island and the slow return, and they aren't the standard's own procedure, which we haven't read.",
    "to_do": "The same: read it, build it, then a laboratory."
   },
   {
@@ -370,7 +370,7 @@
    "to_do": "The layout's inductances in the deck.",
    "checks": [
     {
-     "room": "noise",
+     "station": "noise",
      "what": "noise over the limit for homes"
     }
    ]
@@ -387,7 +387,7 @@
     "url": ""
    },
    "state": "checked",
-   "how": "The cord has an earth pin, and the earth goes to a stud on the metal box. If a wire inside comes off and touches the box, {box.earth_fault_A} A flow, and a 15 A breaker opens at once from {box.breaker_opens_at_A} A. The noise room already had the box at earth. No part opens without a key.",
+   "how": "The cord has an earth pin, and the earth goes to a stud on the metal box. If a wire inside comes off and touches the box, {box.earth_fault_A} A flow, and a 15 A breaker opens at once from {box.breaker_opens_at_A} A. The noise station already had the box at earth. No part opens without a key.",
    "to_do": "Stage 4's readings come from a simulated facility. A lab measures the bond at 25 A for 2 min, the insulation and dead when off on both polarities, on real units.",
    "checks": [
     {
@@ -444,7 +444,7 @@
     "url": ""
    },
    "state": "designed",
-   "how": "The design, each room, each verdict and what the twin missed are kept in this repository.",
+   "how": "The design, each station, each verdict and what the twin missed are kept in this repository.",
    "to_do": ""
   },
   {
@@ -478,7 +478,7 @@
    "to_do": "SHA-256 at the start, and a blink code of its own.",
    "checks": [
     {
-     "room": "firmware",
+     "station": "firmware",
      "what": "a bit of the flash flips: time until the drivers are off"
     }
    ]
@@ -499,7 +499,7 @@
    "to_do": "Read ST's manual RM0440 on the option bytes, and try it on a real chip.",
    "checks": [
     {
-     "room": "firmware",
+     "station": "firmware",
      "what": "chips that the factory hasn't locked and that feed"
     }
    ]
@@ -520,7 +520,7 @@
    "to_do": "Try it on a real chip. The level can't be undone, so the test costs the chip.",
    "checks": [
     {
-     "room": "firmware",
+     "station": "firmware",
      "what": "chips that the factory hasn't locked and that feed"
     }
    ]
@@ -556,7 +556,7 @@
    "to_do": "",
    "checks": [
     {
-     "room": "firmware",
+     "station": "firmware",
      "what": "something else in the program writes over a limit: time until the drivers"
     }
    ]
@@ -667,43 +667,43 @@
    "to_do": "Log each try to change the profile, as the class's check asks, and show the profile on the lamp. Each utility's own wait before it reconnects. Hydro-Québec's band from 61.5 to 61.7 Hz on the chip.",
    "checks": [
     {
-     "room": "firmware",
+     "station": "firmware",
      "what": "changes after the first start that change the settings profile"
     },
     {
-     "room": "firmware",
+     "station": "firmware",
      "what": "new chips that keep another profile than their link picks"
     },
     {
-     "room": "trip-bc-hydro",
+     "station": "trip-bc-hydro",
      "what": "longest island"
     },
     {
-     "room": "trip-deep-short-bc-hydro",
+     "station": "trip-deep-short-bc-hydro",
      "what": "longest island in the deep search"
     },
     {
-     "room": "trip-hydro-quebec",
+     "station": "trip-hydro-quebec",
      "what": "longest island"
     },
     {
-     "room": "trip-deep-short-hydro-quebec",
+     "station": "trip-deep-short-hydro-quebec",
      "what": "longest island in the deep search"
     },
     {
-     "room": "trip-fortisalberta",
+     "station": "trip-fortisalberta",
      "what": "longest island"
     },
     {
-     "room": "trip-deep-short-fortisalberta",
+     "station": "trip-deep-short-fortisalberta",
      "what": "longest island in the deep search"
     },
     {
-     "room": "trip-hydro-one",
+     "station": "trip-hydro-one",
      "what": "longest island"
     },
     {
-     "room": "trip-deep-short-hydro-one",
+     "station": "trip-deep-short-hydro-one",
      "what": "longest island in the deep search"
     }
    ]
@@ -814,11 +814,11 @@
    "to_do": "A short random wait on top.",
    "checks": [
     {
-     "room": "sun",
+     "station": "sun",
      "what": "greatest rise of the power in one second"
     },
     {
-     "room": "relay",
+     "station": "relay",
      "what": "sound inverters that start after the wait"
     }
    ]
@@ -839,7 +839,7 @@
    "to_do": "A meter in the plug, if the owner wants the energy.",
    "checks": [
     {
-     "room": "firmware",
+     "station": "firmware",
      "what": "numbers that the lamp gives wrong"
     }
    ]
@@ -1008,7 +1008,7 @@
    "to_do": "",
    "checks": [
     {
-     "room": "firmware",
+     "station": "firmware",
      "what": "numbers that the lamp gives wrong"
     }
    ]

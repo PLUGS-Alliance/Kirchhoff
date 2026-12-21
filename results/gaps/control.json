@@ -419,7 +419,7 @@
    "note": "The difference in false trips is inside of what luck does. All of them are mains with notches and ringing."
   },
   "firmware": {
-   "room": "firmware",
+   "station": "firmware",
    "verdict": "pass",
    "says": "the longest run of the control's interrupt takes 22.97 us, and 0 of 6115663 ticks gave other orders than the proved code",
    "findings": [
@@ -641,13 +641,13 @@
    {"name": "the check for a welded neutral contact always says good", "faulty": true, "refused_by": "relay-quick: FAILS inverters whose neutral contact is welded that are held off and say so: 0 % (at least 100) on part:K2"},
    {"name": "a contact that never closes not noticed", "faulty": true, "refused_by": "relay-quick: FAILS inverters whose line contact never closes that are held off and say so: 0 % (at least 100) on part:K1"}
   ],
-  "note": "Run in four parts while the control code and the rooms changed. Four of them, on the welded and dead contacts and on the contacts after a trip, ran on commit 4db5e9f, the later ones on the states after it. The two that were mended ran again on the last state."
+  "note": "Run in four parts while the control code and the stations changed. Four of them, on the welded and dead contacts and on the contacts after a trip, ran on commit 4db5e9f, the later ones on the states after it. The two that were mended ran again on the last state."
  },
  "what_fails": [
-  {"room": "house", "what": "a motor in the house keeps an island alive for too long", "worst_ms": 747.2, "worst_found_by": "climbing", "over_the_limit": "35 of 2000 draws in the room house, 95 of 4000 draws in the deep search"},
-  {"room": "trip, with the real program", "what": "no fail, but thin: the longest tick takes 34.11 of 35 us", "ticks": 104324706},
-  {"room": "relay", "what": "no fail, but it rests on a guess: one relay repeats its own time within 0.4 ms. At 0.6 ms the contacts would meet about 1.23 ms from a crossing, and the limit is 1.2"},
-  {"room": "circuit", "what": "not judged here on the new design. The island deck had no path from the filter to the house before commit 333a687, because the deck left the relays out"}
+  {"station": "house", "what": "a motor in the house keeps an island alive for too long", "worst_ms": 747.2, "worst_found_by": "climbing", "over_the_limit": "35 of 2000 draws in the station house, 95 of 4000 draws in the deep search"},
+  {"station": "trip, with the real program", "what": "no fail, but thin: the longest tick takes 34.11 of 35 us", "ticks": 104324706},
+  {"station": "relay", "what": "no fail, but it rests on a guess: one relay repeats its own time within 0.4 ms. At 0.6 ms the contacts would meet about 1.23 ms from a crossing, and the limit is 1.2"},
+  {"station": "circuit", "what": "not judged here on the new design. The island deck had no path from the filter to the house before commit 333a687, because the deck left the relays out"}
  ],
  "not_modelled": [
   "Contacts that bounce. The sheet of the relay says nothing about it.",
@@ -687,7 +687,7 @@
   ],
   "outside the sections that were open": [
    "sense.link_top, sense.link_bottom and sense.panel_hold, which the rig needs to read the link and the panel as the board does",
-   "types.varistor.model, for the circuit room",
+   "types.varistor.model, for the circuit check",
    "sources: ieee-1547, hydro-quebec and krause"
   ]
  }

@@ -135,17 +135,17 @@ fn scored(c: &Call) -> Result<Json, String> {
         }
     }
     let mut failed = Vec::new();
-    for room in &gate.failed_rooms {
-        failed.push(text(room.as_str()));
+    for station in &gate.failed_stations {
+        failed.push(text(station.as_str()));
     }
     let mut musts = Vec::new();
     for must in &gate.missing_musts {
         musts.push(text(must.as_str()));
     }
-    fields.push((String::from("failed_rooms"), Json::List(failed)));
+    fields.push((String::from("failed_stations"), Json::List(failed)));
     fields.push((String::from("missing_musts"), Json::List(musts)));
-    if let Some(rooms) = result.get("rooms") {
-        match score::least_margin(rooms) {
+    if let Some(stations) = result.get("stations") {
+        match score::least_margin(stations) {
             Ok(Some((share, says))) => fields.push((String::from("least_margin"), object(vec![("share", num(share)), ("says", text(says.as_str())), ("margin", num(round_to(if 0.01 < share { share } else { 0.01 }, 5)))]))),
             Ok(None) => fields.push((String::from("least_margin"), Json::Null)),
             Err(why) => fields.push((String::from("least_margin"), object(vec![("error", text(why.as_str()))]))),

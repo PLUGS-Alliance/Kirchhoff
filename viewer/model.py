@@ -1,4 +1,4 @@
-"""Reads the device file and what the rooms gave for it, and works the page's model out of them.
+"""Reads the device file and what the stations gave for it, and works the page's model out of them.
 
 Nothing here knows a part of the device by its name. Every figure is copied from a file, never worked out again, apart from
 the share of a limit that is used and the sums that are named so.
@@ -52,11 +52,11 @@ ROLES = {
 
 MARKS = {"K": "Known", "E": "Estimated", "?": "A guess"}
 
-ROOMS = {     # used where twin/README.md can't be read
+STATIONS = {     # used where twin/README.md can't be read
     "schematic": "Is everything wired, insulated, and inside its voltage limits?",
     "firmware": "Does the real program start, wait its five minutes, keep its time and fail safe?",
     "trip": "Does the inverter let go in time in every island that we can find, and hold on when the mains are healthy?",
-    "circuit": "Do the real part values do what the other rooms took as given?",
+    "circuit": "Do the real part values do what the other stations took as given?",
     "board": "Can it be placed and routed with every distance, width and joint?",
     "factory": "Do the Gerber, drill, parts and placement files say the same board?",
     "heat": "Is each part below its ceiling, in still air?",
@@ -183,13 +183,13 @@ def turn(x, y, degrees):
     return (round(x, 6) + 0.0, round(y, 6) + 0.0)
 
 
-# ---- the rooms ----
+# ---- the stations ----
 
 class Findings:
     def __init__(self, parts, nets):
         self.parts, self.nets, self.rows = set(parts), set(nets), []
 
-    def add(self, room, on, what, value, limit=None, unit="", sense="at most", holds=None, note="", mark="", src=""):
+    def add(self, station, on, what, value, limit=None, unit="", sense="at most", holds=None, note="", mark="", src=""):
         value, limit = number(value), None if limit is None else number(limit)
         if limit is not None and holds is None:
             holds = value <= limit if sense == "at most" else value >= limit
@@ -200,9 +200,9 @@ class Findings:
             # All of them, none of them, three of something: such a check holds or it doesn't, and "100 % of its limit" would look like a near miss.
             if holds and (limit == 0 or sense == "at least" and (limit == 100 and unit == "%" or unit == "" and limit == int(limit))):
                 share = None
-        row = {"room": room, "on": list(on) or ["device"], "what": what, "value": value, "limit": limit, "unit": nice("1 " + unit)[2:] if unit else "",
+        row = {"station": station, "on": list(on) or ["device"], "what": what, "value": value, "limit": limit, "unit": nice("1 " + unit)[2:] if unit else "",
                "sense": sense, "holds": holds, "share": share, "note": note, "mark": mark, "src": src}
-        same = ("room", "on", "what", "value", "limit", "unit")
+        same = ("station", "on", "what", "value", "limit", "unit")
         if not any(all(row[k] == old[k] for k in same) for old in self.rows):
             self.rows.append(row)
 
@@ -214,7 +214,7 @@ BY_UNIT = {"mT": "Magnetic flux in the core", "V": "Voltage", "A": "Current", "W
 
 
 def sections(text):
-    """verdicts.txt, cut at its headings. What stands after the last room is the carry's own summary."""
+    """verdicts.txt, cut at its headings. What stands after the last station is the carry's own summary."""
     out, name = {}, None
     for line in text.splitlines():
         if line.startswith("== "):
@@ -241,11 +241,11 @@ def line_after(lines, word="PASS"):
     return ""
 
 
-def read_rooms(device, results, parts, nets, asks, inputs):
+def read_stations(device, results, parts, nets, asks, inputs):
     found = Findings([p["ref"] for p in parts], [n["name"] for n in nets])
     path = results / "verdicts.txt"
     cut = sections(inputs.text(path)) if path.exists() else {}
-    rooms = {name: {"room": name, "asks": ask, "verdict": "not run", "says": "", "lines": []} for name, ask in asks.items()}
+    stations = {name: {"station": name, "asks": ask, "verdict": "not run", "says": "", "lines": []} for name, ask in asks.items()}
 
     def limit(key):
         """A limit that the device file states, such as rules.island, as an amount and a unit."""
@@ -267,16 +267,16 @@ def read_rooms(device, results, parts, nets, asks, inputs):
     cores = [p["ref"] for p in parts if p["sym"] == "transformer"]
 
     for name, lines in cut.items():
-        base = name if name in rooms or "-" not in name else name.split("-")[0]
-        if base in rooms and base != name and rooms[base]["lines"]:      # a second look at a room, such as heat-answer
-            room = rooms[base]
-            room["lines"] += lines
+        base = name if name in stations or "-" not in name else name.split("-")[0]
+        if base in stations and base != name and stations[base]["lines"]:      # a second look at a station, such as heat-answer
+            station = stations[base]
+            station["lines"] += lines
             if verdict_of(lines) == "fail":
-                room["verdict"] = "fail"
+                station["verdict"] = "fail"
         else:
-            room = rooms.setdefault(name, {"room": name, "asks": "", "verdict": "not run", "says": "", "lines": []})
-            room.update(verdict=verdict_of(lines), says=line_after(lines), lines=list(lines))
-        where, src = room["room"], "verdicts.txt"
+            station = stations.setdefault(name, {"station": name, "asks": "", "verdict": "not run", "says": "", "lines": []})
+            station.update(verdict=verdict_of(lines), says=line_after(lines), lines=list(lines))
+        where, src = station["station"], "verdicts.txt"
         text = "\n".join(lines)
 
         # "<what> is 6.075 mm, and has to be 6.000"
@@ -382,43 +382,43 @@ def read_rooms(device, results, parts, nets, asks, inputs):
 
     # A sentence of our own where the verdict's line says little.
     def say(name, pattern, words):
-        if name in rooms and name in cut:
+        if name in stations and name in cut:
             m = re.search(pattern, "\n".join(cut[name]))
             if m:
-                rooms[name]["says"] = words.format(*m.groups())
+                stations[name]["says"] = words.format(*m.groups())
     say("factory", r"(\d+) pieces read back from (\d+) files, and each is on the board", "{0} pieces read back from {1} files, and each is on the board.")
     if "circuit" in cut:
         held = [l for l in cut["circuit"] if re.search(r"\bholds\b", l)]
         runs = {l.split()[0] for l in held} - {"parts"}
-        if rooms["circuit"]["verdict"] == "pass" and held:
-            rooms["circuit"]["says"] = f"All {len(held)} checks hold, over {len(runs)} runs of ngspice."
+        if stations["circuit"]["verdict"] == "pass" and held:
+            stations["circuit"]["says"] = f"All {len(held)} checks hold, over {len(runs)} runs of ngspice."
 
     extra = results / "findings.json"
     if extra.exists():
-        for new in json.loads(inputs.text(extra))["rooms"]:
-            name = new["room"]
-            room = rooms.setdefault(name, {"room": name, "asks": new.get("asks", ""), "verdict": "not run", "says": "", "lines": []})
+        for new in json.loads(inputs.text(extra))["stations"]:
+            name = new["station"]
+            station = stations.setdefault(name, {"station": name, "asks": new.get("asks", ""), "verdict": "not run", "says": "", "lines": []})
             worse = {"not run": 0, "pass": 1, "fail": 2}
-            if worse.get(new["verdict"], 0) >= worse[room["verdict"]]:
-                room["verdict"] = new["verdict"] if new["verdict"] in worse else "not run"
+            if worse.get(new["verdict"], 0) >= worse[station["verdict"]]:
+                station["verdict"] = new["verdict"] if new["verdict"] in worse else "not run"
             if new.get("says"):
-                room["says"] = new["says"]
+                station["says"] = new["says"]
             for f in new.get("findings", []):
                 found.add(name, f.get("on") or ["device"], f["what"], f["value"], f.get("limit"), f.get("unit", ""), f.get("sense", "at most"),
                           f.get("holds"), f.get("note", ""), f.get("mark", ""), "findings.json")
 
     rows = sorted(found.rows, key=lambda f: (f["holds"] is not False, -(f["share"] if f["share"] is not None else -1)))
-    for room in rooms.values():
-        mine = [f for f in rows if f["room"] == room["room"]]
-        if any(f["holds"] is False for f in mine) and room["verdict"] == "pass":
-            room["odd"] = "A figure of this room is past its limit, but the room says pass."
-    return list(rooms.values()), rows, notes
+    for station in stations.values():
+        mine = [f for f in rows if f["station"] == station["station"]]
+        if any(f["holds"] is False for f in mine) and station["verdict"] == "pass":
+            station["odd"] = "A figure of this station is past its limit, but the station says pass."
+    return list(stations.values()), rows, notes
 
 
 # ---- the whole model ----
 
 def asks_of(root, inputs):
-    """What each room asks, from the table in twin/README.md, and the rooms' order."""
+    """What each station asks, from the table in twin/README.md, and the stations' order."""
     path = root / "twin" / "README.md"
     out = {}
     if path.exists():
@@ -427,8 +427,8 @@ def asks_of(root, inputs):
             if m and m.group(1) not in out:
                 out[m.group(1)] = m.group(2).strip()
     if len(out) < 3:
-        out = dict(ROOMS)
-    inputs.note("twin/README.md (its table of rooms)", json.dumps(out, ensure_ascii=False))
+        out = dict(STATIONS)
+    inputs.note("twin/README.md (its table of stations)", json.dumps(out, ensure_ascii=False))
     return out
 
 
@@ -544,7 +544,11 @@ def build(device_path, results, sheets, root, inputs):
         off = [p["ref"] for p in parts]
     gone = sorted(set(drawn["places"]) - set(device["parts"])) if drawn else []
 
-    rooms, findings, widths = read_rooms(device, results, parts, nets, asks_of(root, inputs), inputs)
+    stations, findings, widths = read_stations(device, results, parts, nets, asks_of(root, inputs), inputs)
+    # Each station's kind, test station or design check, from bench/stations.json: a figure says "Trip station." or
+    # "Schematic check.".
+    sorted_by = Path(root) / "bench" / "stations.json"
+    kinds = {s["id"]: s["kind"] for s in json.loads(inputs.text(sorted_by))["stations"]} if sorted_by.exists() else {}
     for n in nets:
         if n["name"] in widths:
             n["width"] = widths[n["name"]]
@@ -613,6 +617,6 @@ def build(device_path, results, sheets, root, inputs):
         "name": name, "title": re.sub(r"-(?=\d)", " ", name).capitalize(), "about": nice(device.get("about", "")),
         "rating": " ".join(nice(v[0]) for v in device.get("rating", {}).values()).replace(" V ", " V, ").replace(" W ", " W, "),
         "parts": parts, "nets": nets, "board": board, "off": off, "changed": changed, "gone": gone,
-        "rooms": rooms, "findings": findings, "marks": MARKS, "scores": beside("scorecard.json"), "materials": beside("materials.json"), "papers": papers(),
+        "stations": stations, "kinds": kinds, "findings": findings, "marks": MARKS, "scores": beside("scorecard.json"), "materials": beside("materials.json"), "papers": papers(),
         "sheet": {"blocks": blocks, "wide": wide_rows, "flow": [b for b in hints.get("flow", []) if b in placed]},
     }

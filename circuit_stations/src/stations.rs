@@ -1,6 +1,6 @@
-//! The circuit stations, as bench/rooms.py runs them: each writes its decks, has the solver answer them, and judges
+//! The circuit stations, as bench/stations.py runs them: each writes its decks, has the solver answer them, and judges
 //! the answers against limits read through the `Limits` port. What each station runs (times, steps, levels) comes
-//! from bench/circuit.json, which bench/rooms.py reads too.
+//! from bench/circuit.json, which bench/stations.py reads too.
 
 use crate::deck::{write, Deck, Relay, Run, What};
 use crate::design::{low, named, one, Design};
@@ -8,24 +8,24 @@ use crate::facts::{list, number, text, Facts};
 use crate::judge::{class_b, noise, stands, steady};
 use crate::numpy;
 use crate::pyfmt::{fixed, general, json_number, percent, repr, round_int, round_to};
-use crate::room::{finding, float, int, on, round_num, room, Finding, Num, Room};
+use crate::station::{finding, float, int, on, round_num, station, Finding, Num, Station};
 use crate::Limits;
 use gates::circuit::{Net, Nets};
 use json::Json;
 use solver::{Answer, Solver};
 
-/// Why a station stopped: a fault that the Python Bench turns into a failed room (a run with no answer, a ValueError
+/// Why a station stopped: a fault that the Python Bench turns into a failed station (a run with no answer, a ValueError
 /// or an ArithmeticError), or one that it lets through.
 pub enum Fault {
-    Room(String),
+    Station(String),
     Crash(String),
 }
 
-/// A fault of Python's own kinds: "ValueError: ..." or "ZeroDivisionError: ..." fails the room; any other stops.
+/// A fault of Python's own kinds: "ValueError: ..." or "ZeroDivisionError: ..." fails the station; any other stops.
 pub fn fault(why: String) -> Fault {
     for kind in ["ValueError: ", "ZeroDivisionError: ", "ArithmeticError: ", "OverflowError: "] {
         if why.starts_with(kind) {
-            return Fault::Room(String::from(&why[kind.len()..]));
+            return Fault::Station(String::from(&why[kind.len()..]));
         }
     }
     Fault::Crash(why)
@@ -57,13 +57,13 @@ fn solve<S: Solver, L: Limits>(b: &mut Bench<S, L>, decks: Vec<(String, String)>
     out
 }
 
-/// The answer of one deck; a deck with none fails the room, as bench/rooms.py's `need` does.
+/// The answer of one deck; a deck with none fails the station, as bench/stations.py's `need` does.
 fn need<'x>(answers: &'x [(String, Result<Answer, String>)], name: &str) -> Result<&'x Answer, Fault> {
     for (key, answer) in answers {
         if key.as_str() == name {
             return match answer {
                 Ok(answer) => Ok(answer),
-                Err(why) => Err(Fault::Room(format!("{}: {}", name, why))),
+                Err(why) => Err(Fault::Station(format!("{}: {}", name, why))),
             };
         }
     }
@@ -119,7 +119,7 @@ fn stresses(design: &Design, facts: &Facts, answer: &Answer, start: f64) -> Resu
 }
 
 /// Power, losses, distortion and stress at four loads, with the order trimmed so that full load is full load.
-pub fn loads<S: Solver, L: Limits>(b: &mut Bench<S, L>) -> Result<Option<Room>, Fault> {
+pub fn loads<S: Solver, L: Limits>(b: &mut Bench<S, L>) -> Result<Option<Station>, Fault> {
     let (design, facts) = (b.design, b.facts);
     let cycles = k!(facts.number(&["stations", "loads", "cycles"]));
     let step = k!(facts.number(&["stations", "loads", "step"]));
@@ -210,7 +210,7 @@ pub fn loads<S: Solver, L: Limits>(b: &mut Bench<S, L>) -> Result<Option<Room>, 
         None => return Err(Fault::Crash(String::from("KeyError: the full load"))),
     };
     let says = format!("{} W sent and {} W lost at full load; {} on the weighted mean", repr(sent), repr(lost), percent(weighted, 2));
-    Ok(Some(room("loads", says, findings, vec![
+    Ok(Some(station("loads", says, findings, vec![
         (String::from("trim"), float(round_to(trim, 4))),
         (String::from("loads"), Json::Object(at)),
         (String::from("weighted_efficiency"), float(weighted)),
@@ -230,7 +230,7 @@ fn levels(table: &Json) -> Result<Vec<(f64, String)>, String> {
 }
 
 /// The combination wave on the plug, at both peaks of the mains, up to category B's 6 kV and 3 kA.
-pub fn surge<S: Solver, L: Limits>(b: &mut Bench<S, L>) -> Result<Option<Room>, Fault> {
+pub fn surge<S: Solver, L: Limits>(b: &mut Bench<S, L>) -> Result<Option<Station>, Fault> {
     let (design, facts) = (b.design, b.facts);
     let at = k!(facts.number(&["stations", "surge", "at"]));
     let stop = k!(facts.number(&["stations", "surge", "stop"]));
@@ -384,7 +384,7 @@ pub fn surge<S: Solver, L: Limits>(b: &mut Bench<S, L>) -> Result<Option<Room>, 
         }
         None => String::from("nothing is hit"),
     };
-    Ok(Some(room("surge", says, findings, figures)))
+    Ok(Some(station("surge", says, findings, figures)))
 }
 
 fn relays_closing(relays: &[String], at: f64, closed: bool) -> Vec<(String, Relay)> {
@@ -396,7 +396,7 @@ fn relays_closing(relays: &[String], at: f64, closed: bool) -> Vec<(String, Rela
 }
 
 /// The rush through the contacts when they close, from the mains' zero crossing to its peak.
-pub fn closing<S: Solver, L: Limits>(b: &mut Bench<S, L>) -> Result<Option<Room>, Fault> {
+pub fn closing<S: Solver, L: Limits>(b: &mut Bench<S, L>) -> Result<Option<Station>, Fault> {
     let (design, facts) = (b.design, b.facts);
     let relays = design.of(&["relay"]);
     if relays.is_empty() {
@@ -454,12 +454,12 @@ pub fn closing<S: Solver, L: Limits>(b: &mut Bench<S, L>) -> Result<Option<Room>
         findings.push(finding(&on(format!("part:{}", part).as_str()), "rush when its contact closes at the mains' peak", peak, Num::Float(round_to(k!(design.figure_or(part.as_str(), "inrush", inrush)), 1)), "A", true));
     }
     let says = format!("{} A when the contacts close at the peak, {} A at the zero crossing", fixed(peak, 1), fixed(amps_each[0], 1));
-    Ok(Some(room("closing", says, findings, figures)))
+    Ok(Some(station("closing", says, findings, figures)))
 }
 
 /// With one relay closed and the other open, the link stays empty. If the other has welded, the link fills through
 /// the bridge's own diodes.
-pub fn weld<S: Solver, L: Limits>(b: &mut Bench<S, L>) -> Result<Option<Room>, Fault> {
+pub fn weld<S: Solver, L: Limits>(b: &mut Bench<S, L>) -> Result<Option<Station>, Fault> {
     let (design, facts) = (b.design, b.facts);
     let relays = design.of(&["relay"]);
     if relays.len() < 2 {
@@ -514,7 +514,7 @@ pub fn weld<S: Solver, L: Limits>(b: &mut Bench<S, L>) -> Result<Option<Room>, F
     let least_welded = k!(least(&welded));
     findings.push(finding(&on(format!("net:{}", design.roles.link).as_str()), "link voltage with one sound contact closed, so that a sound relay isn't called welded", most_sound, Num::Float(k!(b.limits.limit("weld_sound"))), "V", true));
     let says = format!("the link stays at {} V with sound contacts and reaches {} V or more with a welded one", fixed(most_sound, 0), fixed(least_welded, 0));
-    Ok(Some(room("weld", says, findings, figures)))
+    Ok(Some(station("weld", says, findings, figures)))
 }
 
 fn clip(x: f64, low: f64, high: f64) -> f64 {
@@ -522,7 +522,7 @@ fn clip(x: f64, low: f64, high: f64) -> f64 {
 }
 
 /// What the chip's pins read of the mains while the relays are open, and it has to decide whether to close them.
-pub fn sensing<S: Solver, L: Limits>(b: &mut Bench<S, L>) -> Result<Option<Room>, Fault> {
+pub fn sensing<S: Solver, L: Limits>(b: &mut Bench<S, L>) -> Result<Option<Station>, Fault> {
     let (design, facts) = (b.design, b.facts);
     let relays = design.of(&["relay"]);
     let chip = design.chip();
@@ -590,11 +590,11 @@ pub fn sensing<S: Solver, L: Limits>(b: &mut Bench<S, L>) -> Result<Option<Room>
         "%",
         false,
     )];
-    Ok(Some(room("sensing", format!("with the relays open the chip reads {} of the mains", percent(share, 0)), findings, figures)))
+    Ok(Some(station("sensing", format!("with the relays open the chip reads {} of the mains", percent(share, 0)), findings, figures)))
 }
 
 /// The plug is pulled at full power. The program takes `seen` to notice, then the stage stops and the relays let go.
-pub fn unplugged<S: Solver, L: Limits>(b: &mut Bench<S, L>) -> Result<Option<Room>, Fault> {
+pub fn unplugged<S: Solver, L: Limits>(b: &mut Bench<S, L>) -> Result<Option<Station>, Fault> {
     let (design, facts) = (b.design, b.facts);
     let relays = design.of(&["relay"]);
     let pulled = k!(facts.number(&["stations", "unplugged", "pulled"]));
@@ -710,11 +710,11 @@ pub fn unplugged<S: Solver, L: Limits>(b: &mut Bench<S, L>) -> Result<Option<Roo
         first = false;
         findings.push(finding(&places, format!("voltage on the blades 0.1 s after unplugging, {}", how).as_str(), value, Num::Float(touch), "V", true));
     }
-    Ok(Some(room("unplugged", format!("the blades have {} V or less from 0.1 s on", fixed(largest, 0)), findings, figures)))
+    Ok(Some(station("unplugged", format!("the blades have {} V or less from 0.1 s on", fixed(largest, 0)), findings, figures)))
 }
 
 /// Noise on both lines as a test house reads it, from 150 kHz to 5 MHz.
-pub fn radio<S: Solver, L: Limits>(b: &mut Bench<S, L>, trim: f64) -> Result<Option<Room>, Fault> {
+pub fn radio<S: Solver, L: Limits>(b: &mut Bench<S, L>, trim: f64) -> Result<Option<Station>, Fault> {
     let (design, facts) = (b.design, b.facts);
     let cycles = k!(facts.number(&["stations", "noise", "cycles"]));
     let step = k!(facts.number(&["stations", "noise", "step"]));
@@ -753,7 +753,7 @@ pub fn radio<S: Solver, L: Limits>(b: &mut Bench<S, L>, trim: f64) -> Result<Opt
             i += 1;
         }
         if over.is_empty() {
-            return Err(Fault::Room(String::from("attempt to get argmax of an empty sequence")));
+            return Err(Fault::Station(String::from("attempt to get argmax of an empty sequence")));
         }
         let at = numpy::argmax(&over);
         let worst = round_to(over[at], 1);
@@ -784,7 +784,7 @@ pub fn radio<S: Solver, L: Limits>(b: &mut Bench<S, L>, trim: f64) -> Result<Opt
     }
     let worst = worst_all.unwrap_or(0.0);
     let says = format!("{} dB {} the limit for homes at its worst", fixed(worst.abs(), 0), if worst > 0.0 { "over" } else { "under" });
-    Ok(Some(room("noise", says, findings, figures)))
+    Ok(Some(station("noise", says, findings, figures)))
 }
 
 fn dict_has(row: &[(String, Json)], key: &str) -> Option<f64> {
@@ -798,7 +798,7 @@ fn dict_has(row: &[(String, Json)], key: &str) -> Option<f64> {
 
 /// Each power part fails shorted while the inverter feeds the mains. The fuse has to melt, or the current has to stay
 /// one that the parts stand. Then each resistor that empties the filter fails open, and the plug is pulled.
-pub fn broken<S: Solver, L: Limits>(b: &mut Bench<S, L>) -> Result<Option<Room>, Fault> {
+pub fn broken<S: Solver, L: Limits>(b: &mut Bench<S, L>) -> Result<Option<Station>, Fault> {
     let (design, facts) = (b.design, b.facts);
     let r = design.roles.clone();
     let panel = Nets::of(&[r.panel.as_str(), r.panel_return.as_str()]);
@@ -847,7 +847,7 @@ pub fn broken<S: Solver, L: Limits>(b: &mut Bench<S, L>) -> Result<Option<Room>,
                 });
             }
             let Some(m) = most_ohms else {
-                return Err(Fault::Room(String::from("max() arg is an empty sequence")));
+                return Err(Fault::Station(String::from("max() arg is an empty sequence")));
             };
             let value = (one(r.link.as_str()), one(r.link_return.as_str()), short + m);
             let mut placed = false;
@@ -1047,11 +1047,11 @@ pub fn broken<S: Solver, L: Limits>(b: &mut Bench<S, L>) -> Result<Option<Room>,
     for (key, row) in figures {
         all.push((key, Json::Object(row)));
     }
-    Ok(Some(room("broken", says, findings, all)))
+    Ok(Some(station("broken", says, findings, all)))
 }
 
 /// Whether the stage can empty in each period at the mains' peak and full load, as its program takes for granted.
-pub fn stage<L: Limits>(design: &Design, facts: &Facts, limits: &L) -> Result<Room, Fault> {
+pub fn stage<L: Limits>(design: &Design, facts: &Facts, limits: &L) -> Result<Station, Fault> {
     let volts = k!(design.device_figure(&["panel", "best_voltage"]));
     let henries = k!(design.device_figure(&["stage", "magnetising"]));
     let watts = 2.0 * k!(design.device_figure(&["rating", "power"])) / k!(design.device_figure(&["stage", "share"])) / k!(design.device_figure(&["stage", "phases"]));
@@ -1064,5 +1064,5 @@ pub fn stage<L: Limits>(design: &Design, facts: &Facts, limits: &L) -> Result<Ro
         finding(&on("device"), "the share of a period that the stage needs to fill and empty at the peak", (fills + empties) * 100.0, Num::Float(k!(limits.limit("stage_period")) * 100.0), "%", true),
         finding(&on("device"), "the share of a period that a switch is on", fills * 100.0, Num::Float(k!(limits.limit("switch_on_share")) * 100.0), "%", true),
     ];
-    Ok(room("stage", format!("at the peak it fills for {} and empties for {} of a period", percent(fills, 0), percent(empties, 0)), findings, Vec::new()))
+    Ok(station("stage", format!("at the peak it fills for {} and empties for {} of a period", percent(fills, 0), percent(empties, 0)), findings, Vec::new()))
 }

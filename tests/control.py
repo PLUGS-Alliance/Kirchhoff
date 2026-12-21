@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
-"""Plants faults in the control code, one at a time, and looks whether a proof or a room refuses them.
+"""Plants faults in the control code, one at a time, and looks whether a proof or a station refuses them.
 
     python3 tests/control.py OUT [PART OF A NAME ...]
 
 Each one is a change to a file of control/src, in a copy of this repository in the folder OUT. The copy's twin is built without
-proofs, so that the rooms get to see code that a proof would have stopped, and the control crate's proofs are tried by
-themselves. Then the quick rooms run with the compiled control code, and no chip. A fault counts as found if a proof or a room
-refuses it, and the rooms after the first one that does aren't asked. The sound changes have to pass them all. The exit code is 0 only if nothing was missed and nothing sound refused.
+proofs, so that the stations get to see code that a proof would have stopped, and the control crate's proofs are tried by
+themselves. Then the quick stations run with the compiled control code, and no chip. A fault counts as found if a proof or a station
+refuses it, and the stations after the first one that does aren't asked. The sound changes have to pass them all. The exit code is 0 only if nothing was missed and nothing sound refused.
 """
 import json, pathlib, re, shutil, subprocess, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-ROOMS = ['relay-quick', 'jump-quick', 'sun-quick', 'wave-quick', 'house-quick', 'trip-quick']
+STATIONS = ['relay-quick', 'jump-quick', 'sun-quick', 'wave-quick', 'house-quick', 'trip-quick']
 
 FAULTS = [
     ('the contacts stay closed after a trip', [
@@ -81,7 +81,7 @@ def bazel(repository, *words):
 
 
 def trial(repository, out, name, edits, faulty=False):
-    """What refuses this change: the proofs, or the first room that does."""
+    """What refuses this change: the proofs, or the first station that does."""
     shutil.rmtree(repository / 'control' / 'src')
     shutil.copytree(out / 'as-it-is', repository / 'control' / 'src')
     for file, old, new in edits:
@@ -100,18 +100,18 @@ def trial(repository, out, name, edits, faulty=False):
     made = bazel(repository, 'build', '//twin')
     if made.returncode:
         raise SystemExit(f'{name}: the changed program does not compile, which shows nothing\n{made.stderr[-2000:]}')
-    for room in ROOMS:
-        done = subprocess.run([str(repository / 'bazel-bin' / 'twin' / 'twin'), str(out / 'device.json'), room, str(out / 'rooms')], capture_output=True, text=True)
+    for station in STATIONS:
+        done = subprocess.run([str(repository / 'bazel-bin' / 'twin' / 'twin'), str(out / 'device.json'), station, str(out / 'stations')], capture_output=True, text=True)
         if done.returncode:
             lines = [line.strip() for line in (done.stdout + done.stderr).splitlines()]
             why = [line for line in lines if line.startswith(('FAILS', 'fault:', 'twin:'))] or lines or ['it stopped']
-            # What the room says of a finding, without its figures.
+            # What the station says of a finding, without its figures.
             kinds = [re.sub(r'[0-9.]+', '', line.split(':')[0]) for line in why]
             if not edits:
-                KNOWN.update(((room, kind), figure(line)) for line, kind in zip(why, kinds))
-            new = [line for line, kind in zip(why, kinds) if (room, kind) not in KNOWN or figure(line) > 1.25 * KNOWN[room, kind] > 0]
+                KNOWN.update(((station, kind), figure(line)) for line, kind in zip(why, kinds))
+            new = [line for line, kind in zip(why, kinds) if (station, kind) not in KNOWN or figure(line) > 1.25 * KNOWN[station, kind] > 0]
             if new or not edits:
-                refused.append(f"{room}: {(new or why)[0][:170]}")
+                refused.append(f"{station}: {(new or why)[0][:170]}")
                 if faulty:
                     break
     return refused
@@ -122,7 +122,7 @@ def main():
     only = sys.argv[2:] or ['']
     repository = out / 'repository'
     out.mkdir(parents=True, exist_ok=True)
-    (out / 'rooms').mkdir(exist_ok=True)
+    (out / 'stations').mkdir(exist_ok=True)
     shutil.rmtree(repository, ignore_errors=True)
     shutil.copytree(ROOT, repository, ignore=shutil.ignore_patterns('.git', 'bazel-*', 'results', 'runs', 'bench'))
     # What each change starts from, whatever happens to this repository meanwhile.

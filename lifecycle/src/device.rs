@@ -19,25 +19,25 @@ pub fn materials(root: &str, name: &str) -> Value {
     load(root, &format!("results/micro-inverter/{}.json", name))
 }
 
-/// The twin's findings, by station: the key `room` of each room of `findings.json`, in its order.
+/// The twin's findings, by station: the key `station` of each station of `findings.json`, in its order.
 pub fn findings(root: &str) -> Value {
     let mut out = Vec::new();
-    for room in load(root, "results/micro-inverter/findings.json").at("rooms").list() {
-        out.push((String::from(room.at("room").text()), room.clone()));
+    for station in load(root, "results/micro-inverter/findings.json").at("stations").list() {
+        out.push((String::from(station.at("station").text()), station.clone()));
     }
     Value::Obj(out)
 }
 
 /// The first finding of a station whose words start with `what`.
-pub fn finding(rooms: &Value, room: &str, what: &str) -> Result<Value, String> {
-    if let Some(r) = rooms.get(room) {
+pub fn finding(stations: &Value, station: &str, what: &str) -> Result<Value, String> {
+    if let Some(r) = stations.get(station) {
         for found in r.at("findings").list() {
             if found.at("what").text().starts_with(what) {
                 return Ok(found.clone());
             }
         }
     }
-    Err(format!("the twin has no figure in {} that starts with: {}", room, what))
+    Err(format!("the twin has no figure in {} that starts with: {}", station, what))
 }
 
 fn is_word(c: char) -> bool {

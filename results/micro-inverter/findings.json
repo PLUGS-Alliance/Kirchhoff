@@ -1,8 +1,8 @@
 {
  "device": "the run that verdicts.txt is of",
- "rooms": [
+ "stations": [
   {
-   "room": "firmware",
+   "station": "firmware",
    "verdict": "pass",
    "says": "the longest run of the control's interrupt takes 24.24 us, and 0 of 6115663 ticks gave other orders than the proved code",
    "findings": [
@@ -247,7 +247,7 @@
    ]
   },
   {
-   "room": "house",
+   "station": "house",
    "verdict": "pass",
    "says": "the longest island lives 53.7 ms with one inverter, 60.4 ms with two inverters, 84.1 ms with a motor in the house, 57.5 ms with an inverter on its ramp, 81.3 ms with a motor with a flywheel, 98.4 ms with a fridge compressor, 66.1 ms with a fan behind its own drive",
    "findings": [
@@ -391,7 +391,7 @@
    }
   },
   {
-   "room": "jump",
+   "station": "jump",
    "verdict": "pass",
    "says": "the power ends 7.7 ms after a jump to 137 % at the latest, and 37.5 ms after the plug is pulled",
    "findings": [
@@ -887,7 +887,7 @@
    }
   },
   {
-   "room": "relay",
+   "station": "relay",
    "verdict": "pass",
    "says": "both contacts are open 4.9 ms after a trip at the latest, they meet 0.8 ms from a crossing at most, and no welded or dead contact lets the power stage run",
    "findings": [
@@ -1011,7 +1011,7 @@
    }
   },
   {
-   "room": "sun",
+   "station": "sun",
    "verdict": "pass",
    "says": "the tracker takes 100.2 % of the panel's best on the mean of five lights, and after a start the power rises by 1.9 % a second at most",
    "findings": [
@@ -1217,7 +1217,7 @@
    }
   },
   {
-   "room": "trip",
+   "station": "trip",
    "verdict": "pass",
    "says": "the longest of 15232 islands lived 76.6 ms",
    "findings": [
@@ -1268,7 +1268,7 @@
    ]
   },
   {
-   "room": "wave",
+   "station": "wave",
    "verdict": "pass",
    "says": "the current has 3.71 % of distortion and 0.6 mA of direct current at most, over 400 builds",
    "findings": [
@@ -1442,7 +1442,7 @@
    }
   },
   {
-   "room": "loads",
+   "station": "loads",
    "verdict": "pass",
    "says": "250.55 W sent and 19.96 W lost at full load; 93.22% on the weighted mean",
    "findings": [
@@ -2010,7 +2010,7 @@
    "seconds": 59.1
   },
   {
-   "room": "surge",
+   "station": "surge",
    "verdict": "pass",
    "says": "the hardest hit is Q5, voltage in a surge of 6 kV: 415 of 600 V",
    "findings": [
@@ -2353,7 +2353,7 @@
    "seconds": 1.0
   },
   {
-   "room": "closing",
+   "station": "closing",
    "verdict": "pass",
    "says": "13.5 A when the contacts close at the peak, 0.2 A at the zero crossing",
    "findings": [
@@ -2409,7 +2409,7 @@
    "seconds": 3.0
   },
   {
-   "room": "weld",
+   "station": "weld",
    "verdict": "pass",
    "says": "the link stays at 11 V with sound contacts and reaches 168 V or more with a welded one",
    "findings": [
@@ -2456,7 +2456,7 @@
    "seconds": 1.2
   },
   {
-   "room": "sensing",
+   "station": "sensing",
    "verdict": "pass",
    "says": "with the relays open the chip reads 100% of the mains",
    "findings": [
@@ -2500,7 +2500,7 @@
    "seconds": 0.6
   },
   {
-   "room": "unplugged",
+   "station": "unplugged",
    "verdict": "pass",
    "says": "the blades have 24 V or less from 0.1 s on",
    "findings": [
@@ -2584,7 +2584,7 @@
    "seconds": 2.3
   },
   {
-   "room": "small",
+   "station": "small",
    "verdict": "pass",
    "says": "199 rules for the control board, and 0 broken",
    "findings": [
@@ -4932,7 +4932,7 @@
    "seconds": 0.3
   },
   {
-   "room": "broken",
+   "station": "broken",
    "verdict": "pass",
    "says": "24 of 24 shorts melt the fuse, the slowest after 8.9 ms; with one resistor of the bleeder open the blades have 8 V after 0.1 s",
    "findings": [
@@ -5397,7 +5397,7 @@
    "seconds": 7.4
   },
   {
-   "room": "noise",
+   "station": "noise",
    "verdict": "pass",
    "says": "7 dB under the limit for homes at its worst",
    "findings": [
@@ -5461,7 +5461,7 @@
    "seconds": 19.5
   },
   {
-   "room": "trip-bc-hydro",
+   "station": "trip-bc-hydro",
    "verdict": "pass",
    "says": "the longest of 5304 islands lived 98.7 ms",
    "findings": [
@@ -5512,7 +5512,7 @@
    ]
   },
   {
-   "room": "trip-deep-short-bc-hydro",
+   "station": "trip-deep-short-bc-hydro",
    "verdict": "pass",
    "says": "the longest of 14400 islands lived 60 ms, 0 of them over the rule",
    "findings": [
@@ -5530,7 +5530,7 @@
    ]
   },
   {
-   "room": "firmware-hydro-quebec",
+   "station": "firmware-hydro-quebec",
    "verdict": "pass",
    "says": "the longest run of the control's interrupt takes 24.45 us, and 0 of 6165663 ticks gave other orders than the proved code",
    "findings": [
@@ -5810,7 +5810,7 @@
    ]
   },
   {
-   "room": "house-hydro-quebec",
+   "station": "house-hydro-quebec",
    "verdict": "pass",
    "says": "the longest island lives 1551.5 ms with one inverter, 1575.7 ms with two inverters, 1321 ms with a motor in the house, 1582.8 ms with an inverter on its ramp",
    "findings": [
@@ -5897,7 +5897,7 @@
    }
   },
   {
-   "room": "jump-hydro-quebec",
+   "station": "jump-hydro-quebec",
    "verdict": "fail",
    "says": "the power ends 8.5 ms after a jump to 137 % at the latest, and 1653.4 ms after the plug is pulled",
    "findings": [
@@ -6393,7 +6393,7 @@
    }
   },
   {
-   "room": "relay-hydro-quebec",
+   "station": "relay-hydro-quebec",
    "verdict": "pass",
    "says": "both contacts are open 4.9 ms after a trip at the latest, they meet 0.8 ms from a crossing at most, and no welded or dead contact lets the power stage run",
    "findings": [
@@ -6517,7 +6517,7 @@
    }
   },
   {
-   "room": "trip-deep-short-hydro-quebec",
+   "station": "trip-deep-short-hydro-quebec",
    "verdict": "pass",
    "says": "the longest of 14400 islands lived 1626.8 ms, 0 of them over the rule",
    "findings": [
@@ -6535,7 +6535,7 @@
    ]
   },
   {
-   "room": "trip-hydro-quebec",
+   "station": "trip-hydro-quebec",
    "verdict": "fail",
    "says": "the longest of 5304 islands lived 1663.7 ms",
    "findings": [
@@ -6586,7 +6586,7 @@
    ]
   },
   {
-   "room": "firmware-fortisalberta",
+   "station": "firmware-fortisalberta",
    "verdict": "pass",
    "says": "the longest run of the control's interrupt takes 24.51 us, and 0 of 6135662 ticks gave other orders than the proved code",
    "findings": [
@@ -6866,7 +6866,7 @@
    ]
   },
   {
-   "room": "house-fortisalberta",
+   "station": "house-fortisalberta",
    "verdict": "pass",
    "says": "the longest island lives 56.8 ms with one inverter, 61.1 ms with two inverters, 179.5 ms with a motor in the house, 60.9 ms with an inverter on its ramp",
    "findings": [
@@ -6953,7 +6953,7 @@
    }
   },
   {
-   "room": "jump-fortisalberta",
+   "station": "jump-fortisalberta",
    "verdict": "pass",
    "says": "the power ends 7.7 ms after a jump to 137 % at the latest, and 37.5 ms after the plug is pulled",
    "findings": [
@@ -7449,7 +7449,7 @@
    }
   },
   {
-   "room": "relay-fortisalberta",
+   "station": "relay-fortisalberta",
    "verdict": "pass",
    "says": "both contacts are open 5 ms after a trip at the latest, they meet 0.8 ms from a crossing at most, and no welded or dead contact lets the power stage run",
    "findings": [
@@ -7573,7 +7573,7 @@
    }
   },
   {
-   "room": "trip-deep-short-fortisalberta",
+   "station": "trip-deep-short-fortisalberta",
    "verdict": "pass",
    "says": "the longest of 14400 islands lived 66.9 ms, 0 of them over the rule",
    "findings": [
@@ -7591,7 +7591,7 @@
    ]
   },
   {
-   "room": "trip-fortisalberta",
+   "station": "trip-fortisalberta",
    "verdict": "pass",
    "says": "the longest of 5304 islands lived 96.2 ms",
    "findings": [
@@ -7642,7 +7642,7 @@
    ]
   },
   {
-   "room": "firmware-hydro-one",
+   "station": "firmware-hydro-one",
    "verdict": "pass",
    "says": "the longest run of the control's interrupt takes 24.51 us, and 0 of 6135662 ticks gave other orders than the proved code",
    "findings": [
@@ -7922,7 +7922,7 @@
    ]
   },
   {
-   "room": "house-hydro-one",
+   "station": "house-hydro-one",
    "verdict": "pass",
    "says": "the longest island lives 56.8 ms with one inverter, 61.1 ms with two inverters, 139.1 ms with a motor in the house, 60.9 ms with an inverter on its ramp",
    "findings": [
@@ -8009,7 +8009,7 @@
    }
   },
   {
-   "room": "jump-hydro-one",
+   "station": "jump-hydro-one",
    "verdict": "pass",
    "says": "the power ends 8.8 ms after a jump to 137 % at the latest, and 37.5 ms after the plug is pulled",
    "findings": [
@@ -8505,7 +8505,7 @@
    }
   },
   {
-   "room": "relay-hydro-one",
+   "station": "relay-hydro-one",
    "verdict": "pass",
    "says": "both contacts are open 5 ms after a trip at the latest, they meet 0.8 ms from a crossing at most, and no welded or dead contact lets the power stage run",
    "findings": [
@@ -8629,7 +8629,7 @@
    }
   },
   {
-   "room": "trip-deep-short-hydro-one",
+   "station": "trip-deep-short-hydro-one",
    "verdict": "pass",
    "says": "the longest of 14400 islands lived 66.3 ms, 0 of them over the rule",
    "findings": [
@@ -8647,7 +8647,7 @@
    ]
   },
   {
-   "room": "trip-hydro-one",
+   "station": "trip-hydro-one",
    "verdict": "pass",
    "says": "the longest of 5304 islands lived 101.9 ms",
    "findings": [
@@ -8698,7 +8698,7 @@
    ]
   },
   {
-   "room": "trip-deep-motor-short-bc-hydro",
+   "station": "trip-deep-motor-short-bc-hydro",
    "verdict": "pass",
    "says": "the longest of 7200 islands lived 143.9 ms, 0 of them over the rule",
    "findings": [
@@ -8716,7 +8716,7 @@
    ]
   },
   {
-   "room": "trip-deep-motor-short-fortisalberta",
+   "station": "trip-deep-motor-short-fortisalberta",
    "verdict": "pass",
    "says": "the longest of 7200 islands lived 200.6 ms, 0 of them over the rule",
    "findings": [
@@ -8734,7 +8734,7 @@
    ]
   },
   {
-   "room": "trip-deep-motor-short-hydro-one",
+   "station": "trip-deep-motor-short-hydro-one",
    "verdict": "pass",
    "says": "the longest of 7200 islands lived 169.2 ms, 0 of them over the rule",
    "findings": [
@@ -8752,7 +8752,7 @@
    ]
   },
   {
-   "room": "trip-deep-motor-short-hydro-quebec",
+   "station": "trip-deep-motor-short-hydro-quebec",
    "verdict": "pass",
    "says": "the longest of 7200 islands lived 1322 ms, 0 of them over the rule",
    "findings": [

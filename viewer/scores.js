@@ -1,6 +1,6 @@
 // The scores: each design beside the reference, how far the twin's word goes, the requirements, and what the device is made of.
 // It works nothing out but sums for show. Every figure comes from scorecard.json and materials.json.
-function Scores({ M, el, icon, num, withUnit, percent, several, roomName, verdict, openRoom, root, strip }) {
+function Scores({ M, el, icon, num, withUnit, percent, several, stationName, verdict, openStation, root, strip }) {
   const S = M.scores, W = M.materials, PAGES = [];
   const two = v => v.toFixed(2), whole = v => v > 0 && v < .005 ? "under 1 %" : Math.round(v * 100) + " %";
   const ranked = (rows, key) => Object.entries(rows).sort((a, b) => b[1][key] - a[1][key]);
@@ -17,11 +17,11 @@ function Scores({ M, el, icon, num, withUnit, percent, several, roomName, verdic
     const doubt = `The twin let ${T.missed} of the ${T.faults} newest planted faults through, and refused ${T.refused} of ${T.sound} sound designs.`;
     const card = d => {
       const bad = d.gates.filter(g => g.verdict === "fail"), idle = d.gates.filter(g => g.verdict === "not run"), musts = d.missing.filter(m => m.must);
-      const why = d.ranked ? `All ${d.gates.length} rooms pass, and ${whole(d.completeness)} of the needed functions are there`
-        : [bad.length ? `${several(bad.length, "room fails", "rooms fail")}: ${bad.map(g => g.room).join(", ")}` : "", idle.length ? `${idle.length} not run` : "", musts.length ? `${several(musts.length, "must is", "musts are")} missing` : ""].filter(Boolean).join(". ");
-      const gate = g => el("details", { class: "gate" }, el("summary", {}, el("span", { class: "gname" }, roomName(g.room)), verdict(g.verdict)),
+      const why = d.ranked ? `All ${d.gates.length} stations pass, and ${whole(d.completeness)} of the needed functions are there`
+        : [bad.length ? `${several(bad.length, "station fails", "stations fail")}: ${bad.map(g => g.station).join(", ")}` : "", idle.length ? `${idle.length} not run` : "", musts.length ? `${several(musts.length, "must is", "musts are")} missing` : ""].filter(Boolean).join(". ");
+      const gate = g => el("details", { class: "gate" }, el("summary", {}, el("span", { class: "gname" }, stationName(g.station)), verdict(g.verdict)),
         el("p", { class: "says" }, g.says), ...g.broken.map(fig), g.more_broken ? el("p", { class: "hint" }, `And ${g.more_broken} more.`) : null, g.nearest.length ? el("p", { class: "hint" }, "Closest to a limit, of what holds:") : null, ...g.nearest.map(fig));
-      return el("article", { class: "room score" },
+      return el("article", { class: "station score" },
         el("header", {}, el("h3", {}, title(d)), el("b", { class: "big" + (d.ranked ? "" : " zero") }, d.ranked ? two(d.score) : "0")),
         d.ranked ? bar(d.score / most) : null, el("p", { class: "says" }, why + "."),
         el("details", {}, el("summary", {}, "Where this number comes from"),
@@ -29,7 +29,7 @@ function Scores({ M, el, icon, num, withUnit, percent, several, roomName, verdic
           el("h4", {}, "Figures of merit, beside the reference"),
           ...d.merits.map(m => el("div", { class: "merit" },
             el("p", { class: "line" }, el("span", {}, `${m.id} ${m.name}`), el("b", {}, withUnit(m.value, m.unit))),
-            el("p", { class: "hint" }, `Reference ${withUnit(m.reference, m.unit)}, less is ${m.better === "less" ? "better" : "worse"}. Ratio ${two(m.ratio)}${m.held ? ", held at the cap" : ""}, weight ${whole(m.weight)}: × ${m.adds.toFixed(3)}. From the ${m.room} ${m.room === "catalogue" ? "of parts" : "room"}.`),
+            el("p", { class: "hint" }, `Reference ${withUnit(m.reference, m.unit)}, less is ${m.better === "less" ? "better" : "worse"}. Ratio ${two(m.ratio)}${m.held ? ", held at the cap" : ""}, weight ${whole(m.weight)}: × ${m.adds.toFixed(3)}. From the ${m.station} ${m.station === "catalogue" ? "of parts" : "station"}.`),
             m.note ? el("p", { class: "hint" }, "The least one: " + m.note) : null)),
           el("p", { class: "sum" }, `${whole(d.completeness)} complete × index ${two(d.index)} = ${two(d.completeness * d.index)}${d.ranked ? "" : ", and 0 since it isn't allowed to be ranked"}.`),
           d.class_spec ? el("div", {}, el("h4", {}, "The class specification's figures"),
@@ -38,32 +38,32 @@ function Scores({ M, el, icon, num, withUnit, percent, several, roomName, verdic
             el("p", { class: "hint" }, d.class_spec.merits.filter(m => !m.graded).map(m => `${m.id}: ${m.how.replace(/^[^:]*: /, "")}`).join(" ")),
             d.class_spec.index_best !== null ? el("p", { class: "sum" }, `Index against the best so far: ${two(d.class_spec.index_best)}. It is 1 only for a design that is best on every figure.`) : null,
             el("p", { class: "hint" }, `Graded against ${d.class_spec.specification}. Stamp ${d.stamp}. A diagnostic, not a target.`)) : null,
-          el("h4", {}, "Its rooms"), ...d.gates.map(gate), el("p", { class: "hint" }, `The run: ${d.file}${d.usd ? `. Its answers cost US$${two(d.usd)}` : ""}.`)));
+          el("h4", {}, "Its stations"), ...d.gates.map(gate), el("p", { class: "hint" }, `The run: ${d.file}${d.usd ? `. Its answers cost US$${two(d.usd)}` : ""}.`)));
     };
     PAGES.push(["designs", "Designs", () => {
       const steady = Object.entries(S.first_under_any_weights).sort((a, b) => b[1] - a[1])[0], top = best[0];
-      return [el("h2", {}, `${top.name} leads with ${two(top.score)}`), el("p", {}, `${best.length} of ${S.designs.length} designs pass each room. PLUGS's reference is 1.00 by definition.`),
+      return [el("h2", {}, `${top.name} leads with ${two(top.score)}`), el("p", {}, `${best.length} of ${S.designs.length} designs pass each station. PLUGS's reference is 1.00 by definition.`),
         el("div", { class: "two" }, el("div", { class: "near" }, el("h3", {}, "How a score is made"),
           el("ol", { class: "steps" },
-            el("li", {}, el("b", {}, "Each room is a gate."), " One failed room, or one missing must such as a fuse, makes the score 0."),
+            el("li", {}, el("b", {}, "Each station is a gate."), " One failed station, or one missing must such as a fuse, makes the score 0."),
             el("li", {}, el("b", {}, "Is it complete?"), " The share of the needed functions that have a part."),
             el("li", {}, el("b", {}, "How good is it?"), " " + top.merits.map((m, i) => `${i ? m.name.toLowerCase() : m.name} ${whole(m.weight)}`).join(", ") + ". Each is a ratio to the reference, held between a third and three."),
             el("li", {}, el("b", {}, "Score = complete × index."), " The index is the weighted geometric mean of the ratios.")),
           el("p", { class: "again" }, "How far to trust it: " + doubt + " So a pass here isn't proof, and nothing was measured on a bench."),
           el("p", { class: "hint" }, `The weights are a placeholder, and PLUGS has to set them. ${S.designs.find(d => d.id === steady[0]).name} comes first under ${steady[1] === 1 ? "each" : whole(steady[1])} of 20,000 other sets of weights too, drawn at random.`),
           el("p", { class: "hint" }, "These designs are power circuits. The control board, the program and the box were given, so no design has a score for Secure or Circular.")),
-        el("div", { class: "rooms" }, el("h3", {}, "The designs"), S.designs.map(card)))];
+        el("div", { class: "stations" }, el("h3", {}, "The designs"), S.designs.map(card)))];
     }]);
     PAGES.push(["twin", "The twin", () => {
-      const last = S.trust.sets[S.trust.sets.length - 1], caught = ranked(S.trust.rooms, "caught"), peak = caught[0][1].caught, CALLED = { small: "Small, the control board", completeness: "List of needed functions", "cannot be read": "Refused before any room" };
+      const last = S.trust.sets[S.trust.sets.length - 1], caught = ranked(S.trust.stations, "caught"), peak = caught[0][1].caught, CALLED = { small: "Small, the control board", completeness: "List of needed functions", "cannot be read": "Refused before any station" };
       return [el("h2", {}, `The twin scores ${two(last.score)} on faults that it had never seen`), el("p", {}, "Another model planted faults in our own inverter, and sound changes beside them. The score is 1, less the share of faults missed, less the share of sound changes refused."),
         el("div", { class: "two" }, el("div", { class: "near" }, el("h3", {}, "Three sets, each planted anew"),
           ...S.trust.sets.map((s, k) => el("details", { class: "gate" }, el("summary", {}, el("span", { class: "gname" }, `Set ${k + 1}, by ${s.by}`), el("b", { class: "mid" }, two(s.score))),
             el("p", { class: "says" }, `${s.caught} of ${s.faults} faults caught. ${s.refused} of ${s.sound} sound changes refused.`), ...s.missed.map(m => el("p", { class: "line past" }, el("span", {}, `${m.id}: ${m.breaks}`), el("b", {}, "missed"))), el("p", { class: "hint" }, "The run: " + s.file))),
           el("p", { class: "again" }, `With so few faults, the true share missed could be anywhere from ${whole(T.missed_likely[0])} to ${whole(T.missed_likely[1])}.`),
-          el("p", { class: "hint" }, "The rooms were mended after each set. Now they catch all that they missed, and still refuse 2 sound changes. That isn't a score, for they were fitted to these sets. Only a new set is.")),
-        el("div", { class: "near" }, el("h3", {}, "What each room caught"), el("p", { class: "hint" }, "Planted faults that a room stopped, over all three sets. A room that was never tested by a fault hasn't shown that it can fail."),
-          ...caught.map(([name, r]) => el("div", { class: "merit" }, el("p", { class: "line" }, el("span", {}, CALLED[name] || roomName(name)), el("b", {}, `${r.caught}${r.alone ? `, ${r.alone} of them alone` : ""}`)), bar(r.caught / peak)))))];
+          el("p", { class: "hint" }, "The stations were mended after each set. Now they catch all that they missed, and still refuse 2 sound changes. That isn't a score, for they were fitted to these sets. Only a new set is.")),
+        el("div", { class: "near" }, el("h3", {}, "What each station caught"), el("p", { class: "hint" }, "Planted faults that a station stopped, over all three sets. A station that was never tested by a fault hasn't shown that it can fail."),
+          ...caught.map(([name, r]) => el("div", { class: "merit" }, el("p", { class: "line" }, el("span", {}, CALLED[name] || stationName(name)), el("b", {}, `${r.caught}${r.alone ? `, ${r.alone} of them alone` : ""}`)), bar(r.caught / peak)))))];
     }]);
     const STATE = { checked: "Checked", broken: "Fails", designed: "Designed to", outside: "Needs a lab, a maker or a real unit", open: "Not covered" }, PART = { safe: "Safe", secure: "Secure", connected: "Connected", circular: "Circular" };
     PAGES.push(["asks", "Requirements", () => {
@@ -71,7 +71,7 @@ function Scores({ M, el, icon, num, withUnit, percent, several, roomName, verdic
       const state = r => r.state === "not asked" ? "none" : r.holds === false ? "broken" : r.state;
       const item = r => el("details", { class: "gate" }, el("summary", {}, el("span", { class: "gname" }, r.title, el("small", {}, [r.id, r.source.standard].filter(Boolean).join(", "))), el("span", { class: "chip " + state(r) }, STATE[state(r)] || "Not asked of it")),
         el("p", { class: "says" }, r.asks), r.how ? el("p", {}, r.how) : null,
-        ...r.checks.map(c => el("button", { class: "line go" + (c.holds === false ? " past" : ""), on: () => openRoom(c.room) }, el("span", {}, `${roomName(c.room)} room${c.what ? ": " + c.what : ""}`), el("b", {}, c.what ? (c.limit === null ? withUnit(c.value, c.unit) : c.sense === "at least" ? `${withUnit(c.value, c.unit)}, at least ${num(c.limit)}` : `${num(c.value)} of ${withUnit(c.limit, c.unit)}`) + (c.holds === false ? ", over" : "") : c.verdict))),
+        ...r.checks.map(c => el("button", { class: "line go" + (c.holds === false ? " past" : ""), on: () => openStation(c.station) }, el("span", {}, `${stationName(c.station)} station${c.what ? ": " + c.what : ""}`), el("b", {}, c.what ? (c.limit === null ? withUnit(c.value, c.unit) : c.sense === "at least" ? `${withUnit(c.value, c.unit)}, at least ${num(c.limit)}` : `${num(c.value)} of ${withUnit(c.limit, c.unit)}`) + (c.holds === false ? ", over" : "") : c.verdict))),
         r.to_do ? el("p", {}, el("b", {}, "To do: "), r.to_do) : null,
         el("p", { class: "hint" }, "Source: ", link(r.source.url, [r.source.standard, r.source.clause].filter(Boolean).join(", ")), r.source.read ? `. ${{ "own text": "We read its own text", secondary: "We read it second-hand", "not read": "We haven't read it", proposal: "A proposal of PLUGS" }[r.source.read]}.` : "."));
       return [el("h2", {}, `${held} of ${all} requirements are checked and hold`), el("p", {}, Q.about),
@@ -93,7 +93,7 @@ function Scores({ M, el, icon, num, withUnit, percent, several, roomName, verdic
       el("p", { class: "hint" }, `Parts: ${(r.parts || []).join(", ")}. Each writes one file of lines in results/stages.`));
     return [el("h2", {}, `${ran.length} of ${rows.length} stages run in the twin`),
       el("p", {}, "Five stages on the bench, for one device from its design to the day it is taken apart, and five in place, from the house to the country. Each predicts with a range what its physical half would measure, and stores the prediction with its hash before anything is measured. Rev 0 is digital only."),
-      el("div", { class: "rooms" }, rows.map(stage)),
+      el("div", { class: "stations" }, rows.map(stage)),
       el("p", { class: "hint" }, `Graded against ${G.specification}. Stamp ${G.stamp}. The grades are for learning: none is a target, a reward or a ranking.`)];
   }]);
   const L = S && S.loop;
@@ -103,7 +103,7 @@ function Scores({ M, el, icon, num, withUnit, percent, several, roomName, verdic
       el("p", {}, p.reason || ""), p.look_again ? el("p", { class: "hint" }, "Look again: " + p.look_again) : null, p.version ? el("p", { class: "hint" }, "Lands in: " + p.version) : null, f.to_do ? el("p", { class: "hint" }, "To do: " + f.to_do) : null); };
     return [el("h2", {}, `${L.findings.length} findings, ${L.waiting} waiting for David`),
       el("p", {}, `Each finding gets a fate within one pass of the loop: changed, with the version it lands in; parked, with a reason and a date; or dropped, with a reason. A session proposes, and David decides at the review. ${next ? "The first review is proposed for " + next + "." : ""}`),
-      el("div", { class: "rooms" }, L.findings.map(row))];
+      el("div", { class: "stations" }, L.findings.map(row))];
   }]);
 
   if (W) PAGES.push(["materials", "Materials", () => {

@@ -1,5 +1,5 @@
 //! Judges what ngspice answered. The laws come first: an answer that breaks one is refused, whatever else it says. Then
-//! come the figures that the other rooms rest on, and the limits of the parts.
+//! come the figures that the other stations rest on, and the limits of the parts.
 
 use crate::circuit::{runs, Branch, Law, Run};
 use crate::draw::{field, must};
@@ -351,7 +351,7 @@ fn stands<'a>(device: &'a Device, net: &str) -> Result<&'a str, String> {
     Ok("")
 }
 
-/// The voltages that the schematic room took as given.
+/// The voltages that the schematic check took as given.
 fn levels(device: &Device, answer: &Answer, ready: f64, judged: &mut Judged) -> Result<(), String> {
     let (mut count, mut bad) = (0, String::new());
     for level in device.list("levels")? {
@@ -375,7 +375,7 @@ fn levels(device: &Device, answer: &Answer, ready: f64, judged: &mut Judged) -> 
         }
     }
     let holds = bad.len() == 0;
-    judged.find("the voltages that the schematic room took as given", if holds { format!("{} of them hold", count) } else { bad }, holds);
+    judged.find("the voltages that the schematic check took as given", if holds { format!("{} of them hold", count) } else { bad }, holds);
     Ok(())
 }
 
@@ -568,7 +568,7 @@ fn steady(device: &Device, plan: &Plan, answer: &Answer, judged: &mut Judged, lo
     let total = squares / seconds;
     let distortion = if total > first { (total - first).sqrt() / (plan.watts / plan.volts) } else { 0.0 };
     let same = device.si("circuit.same", Quantity::Share)?;
-    judged.find("the stage's share, as the trip room took it", format!("{} % by ngspice, and {} % in the device file", round(share * 100.0, 1), round(plan.stage_share * 100.0, 1)),
+    judged.find("the stage's share, as the trip station took it", format!("{} % by ngspice, and {} % in the device file", round(share * 100.0, 1), round(plan.stage_share * 100.0, 1)),
         abs(share - plan.stage_share) <= same);
     judged.find("the power sent", format!("{} W into the mains at {} W rated, and {} W lost in the parts", round(sent, 1), round(plan.watts, 0), round(all, 1)),
         abs(sent / plan.watts - 1.0) <= 2.0 * same);
@@ -577,7 +577,7 @@ fn steady(device: &Device, plan: &Plan, answer: &Answer, judged: &mut Judged, lo
     Ok(format!("  \"sent\": {},\n  \"handed\": {},\n  \"share\": {},\n  \"distortion\": {}\n}}\n", round(sent, 3), round(handed, 3), round(share, 4), round(distortion, 5)))
 }
 
-/// The island once more: how long the power went on by ngspice, and how near the trip room's own rig came to it.
+/// The island once more: how long the power went on by ngspice, and how near the trip station's own rig came to it.
 fn island(device: &Device, plan: &Plan, answer: &Answer, run: &Run, judged: &mut Judged) -> Result<(), String> {
     let (time, line, amps) = (answer.column("time")?, answer.column("v(l)")?, answer.column("i(@rf1[i])")?);
     let (mut last, mut row) = (run.opens, 0);
@@ -607,12 +607,12 @@ fn island(device: &Device, plan: &Plan, answer: &Answer, run: &Run, judged: &mut
         lived <= plan.rules.island && count > 100);
     let off = if size > 0.0 { (wrong / size).sqrt() } else { 1.0 };
     let same = device.si("circuit.same", Quantity::Share)?;
-    judged.find("the trip room's own rig against ngspice", format!("{} ms by the rig and {} ms by ngspice, and the voltage is {} % apart", round(rig * 1000.0, 1), round(lived * 1000.0, 1), round(off * 100.0, 2)),
+    judged.find("the trip station's own rig against ngspice", format!("{} ms by the rig and {} ms by ngspice, and the voltage is {} % apart", round(rig * 1000.0, 1), round(lived * 1000.0, 1), round(off * 100.0, 2)),
         off <= same && abs(lived - rig) < 0.5 / plan.hertz);
     Ok(())
 }
 
-/// Whether the sums that the trip room uses are the sums of the parts.
+/// Whether the sums that the trip station uses are the sums of the parts.
 fn agreement(device: &Device, findings: &mut Vec<Finding>) -> Result<(), String> {
     let value = |name: &str, quantity: Quantity| -> Result<f64, String> {
         Ok(si(read(device.text(&format!("parts.{}.value", name))?, quantity)?, quantity))
@@ -672,12 +672,12 @@ fn agreement(device: &Device, findings: &mut Vec<Finding>) -> Result<(), String>
         }
     }
     let holds = bad.len() == 0;
-    findings.push(Finding { name: String::from("the rooms' figures are the parts' figures"), says: if holds { format!("{} of them agree", rows.len()) } else { bad }, holds });
+    findings.push(Finding { name: String::from("the stations' figures are the parts' figures"), says: if holds { format!("{} of them agree", rows.len()) } else { bad }, holds });
     Ok(())
 }
 
-/// The room: every answer against the laws, and then what it says.
-pub fn room(device: &Device, out: &str, short: bool, firmware: &str) -> Result<bool, String> {
+/// The station: every answer against the laws, and then what it says.
+pub fn station(device: &Device, out: &str, short: bool, firmware: &str) -> Result<bool, String> {
     let plan = plan::read(device)?;
     let agree = device.si("circuit.agree", Quantity::Share)?;
     let mut pass = true;

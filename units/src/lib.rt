@@ -1,5 +1,5 @@
-//! The shared list of units. Every room of the twin counts each quantity in the whole steps that stand here, so no
-//! figure is rounded where it passes from one room to another.
+//! The shared list of units. Every station of the twin counts each quantity in the whole steps that stand here, so no
+//! figure is rounded where it passes from one station to another.
 //!
 //! The list knows what each quantity is made of: volts times amperes are watts. So a product of two amounts can be
 //! taken only if the list has a place for it, and the proved code says on which side it was rounded.

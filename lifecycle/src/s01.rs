@@ -21,11 +21,11 @@ fn got(v: &Value, key: &str) -> Value {
 /// to the limit, the first of equals.
 fn figure(stations: &[Value], station: &str, words: &Value) -> Option<Value> {
     let mut best: Option<(f64, Value)> = None;
-    for room in stations {
-        if room.at("room").text() != station {
+    for got_one in stations {
+        if got_one.at("station").text() != station {
             continue;
         }
-        for found in room.at("findings").list() {
+        for found in got_one.at("findings").list() {
             if !words.is_null() && !found.at("what").text().starts_with(words.text()) {
                 continue;
             }
@@ -159,7 +159,7 @@ fn lower(text: &str) -> String {
     out
 }
 
-/// The stations that keep their word in `verdicts.txt` alone: each one's first line, and for heat each part's room.
+/// The stations that keep their word in `verdicts.txt` alone: each one's first line, and for heat each part's station.
 fn verdicts(text: &str) -> Result<Vec<Value>, String> {
     let mut sections: Vec<(String, Vec<String>)> = Vec::new();
     for line in text.lines() {
@@ -203,7 +203,7 @@ fn verdicts(text: &str) -> Result<Vec<Value>, String> {
         }
         let says = if lines.len() > 0 { first(&lines[0], 300) } else { String::new() };
         out.push(obj(vec![
-            ("room", s(name)), ("verdict", s(if passed { "pass" } else { "fail" })), ("says", s(&says)), ("findings", Value::List(findings)),
+            ("station", s(name)), ("verdict", s(if passed { "pass" } else { "fail" })), ("says", s(&says)), ("findings", Value::List(findings)),
         ]));
     }
     Ok(out)
@@ -274,28 +274,28 @@ pub fn run(ctx: &Context) -> Result<Value, String> {
     let stage = Stage::from(world.at("stage"));
     let st = &stage;
     let kept = common::load(&ctx.root, "results/micro-inverter/findings.json");
-    let mut stations: Vec<Value> = kept.at("rooms").list().clone();
+    let mut stations: Vec<Value> = kept.at("stations").list().clone();
     let mut have: Vec<String> = Vec::new();
-    for room in &stations {
-        have.push(String::from(room.at("room").text()));
+    for station in &stations {
+        have.push(String::from(station.at("station").text()));
     }
-    for room in verdicts(&common::read(&ctx.root, "results/micro-inverter/verdicts.txt"))? {
-        let name = String::from(room.at("room").text());
+    for station in verdicts(&common::read(&ctx.root, "results/micro-inverter/verdicts.txt"))? {
+        let name = String::from(station.at("station").text());
         if !have.contains(&name) && name.as_str() != "heat-answer" {
-            stations.push(room);
+            stations.push(station);
         }
     }
-    for room in stations.iter_mut() {
-        if room.at("room").text() != "loads" {
+    for station in stations.iter_mut() {
+        if station.at("station").text() != "loads" {
             continue;
         }
-        if let Some(mean) = weighted_mean(room.at("says").text()) {
+        if let Some(mean) = weighted_mean(station.at("says").text()) {
             let x = number(&mean)?;
             let row = obj(vec![
                 ("on", texts(&[String::from("device")])), ("what", s("weighted efficiency, on the weighted mean")), ("value", f(x)),
                 ("limit", f(0.0)), ("unit", s("%")), ("sense", s("at least")), ("holds", Value::Bool(true)),
             ]);
-            if let Value::List(items) = room.get_mut("findings") {
+            if let Value::List(items) = station.get_mut("findings") {
                 items.push(row);
             }
         }
@@ -306,9 +306,9 @@ pub fn run(ctx: &Context) -> Result<Value, String> {
     // The twin's verdicts, station by station.
     let mut log = ctx.log(st, "stations");
     let mut failed: Vec<String> = Vec::new();
-    for room in &stations {
-        let name = room.at("room").text();
-        for found in room.at("findings").list() {
+    for station in &stations {
+        let name = station.at("station").text();
+        for found in station.at("findings").list() {
             let mut on = Vec::new();
             for part in found.at("on").list() {
                 on.push(String::from(part.text()));
@@ -319,8 +319,8 @@ pub fn run(ctx: &Context) -> Result<Value, String> {
             m.passed = found.at("holds").clone();
             log.measure(found.at("what").text(), found.at("value").clone(), found.at("unit").text(), m);
         }
-        log.verdict(name, room.at("verdict").text() == "pass", room.at("says").text(), Value::Null, s(name), Value::Null);
-        if room.at("verdict").text() == "fail" {
+        log.verdict(name, station.at("verdict").text() == "pass", station.at("says").text(), Value::Null, s(name), Value::Null);
+        if station.at("verdict").text() == "fail" {
             failed.push(String::from(name));
         }
     }
@@ -363,9 +363,9 @@ pub fn run(ctx: &Context) -> Result<Value, String> {
     let false_trips = world.at("false_trips");
     let trip_name = false_trips.at("station").text();
     let mut trip: Option<&Value> = None;
-    for room in &stations {
-        if room.at("room").text() == trip_name {
-            trip = Some(room);
+    for station in &stations {
+        if station.at("station").text() == trip_name {
+            trip = Some(station);
             break;
         }
     }
@@ -493,11 +493,11 @@ mod tests {
 
     #[test]
     fn the_worst_figure() {
-        let rooms = vec![obj(vec![("room", s("wave")), ("findings", Value::List(vec![
+        let stations = vec![obj(vec![("station", s("wave")), ("findings", Value::List(vec![
             obj(vec![("what", s("a")), ("value", f(3.0)), ("limit", f(5.0)), ("sense", s("at most"))]),
             obj(vec![("what", s("a")), ("value", f(4.5)), ("limit", f(5.0)), ("sense", s("at most"))]),
         ]))])];
-        let found = figure(&rooms, "wave", &s("a"));
+        let found = figure(&stations, "wave", &s("a"));
         assert!(found.is_some() && found.unwrap().at("value").num() == 4.5);
     }
 }

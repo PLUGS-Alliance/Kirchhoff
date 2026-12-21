@@ -27,7 +27,7 @@ pub struct Ask {
     pub stations: Option<Vec<String>>,
     /// The twin's program.
     pub twin: String,
-    /// How many simulations the Python rooms may run at once.
+    /// How many simulations the Python stations may run at once.
     pub workers: u32,
 }
 
@@ -193,10 +193,10 @@ where
     ])
 }
 
-fn room_named<'a>(rooms: &'a [Json], id: &str) -> Option<&'a Json> {
-    for room in rooms {
-        if field_text(room, "room").as_str() == id {
-            return Some(room);
+fn station_named<'a>(stations: &'a [Json], id: &str) -> Option<&'a Json> {
+    for station in stations {
+        if field_text(station, "station").as_str() == id {
+            return Some(station);
         }
     }
     None
@@ -261,12 +261,12 @@ where
     let mut judged: Option<Json> = None;
     let mut circuit: Option<stations::Circuit> = None;
     let mut found: Vec<Json> = Vec::new();
-    for station in &config.hand_in_run {
-        match station.by.as_str() {
+    for step in &config.hand_in_run {
+        match step.by.as_str() {
             "gates" => {
-                let room = stations::ratings_room(config, &gates, &station.says)?;
-                tell_room(world, &room);
-                found.push(room);
+                let station = stations::ratings_station(config, &gates, &step.says)?;
+                tell_station(world, &station);
+                found.push(station);
             }
             "circuit" => {
                 if circuit.is_none() {
@@ -279,16 +279,16 @@ where
                     circuit = Some(stations::circuit(world, config, spec, profile, &composed, &ids, solver, ask.workers)?);
                 }
                 if let Some(got) = &circuit {
-                    if let Some(room) = room_named(&got.rooms, &station.id) {
-                        tell_room(world, room);
-                        found.push(room.clone());
+                    if let Some(station) = station_named(&got.stations, &step.id) {
+                        tell_station(world, station);
+                        found.push(station.clone());
                     }
                 }
             }
             "trip" => {
-                let room = stations::trip(world, config, spec, profile, &ask.twin, &composed, &ask.out)?;
-                tell_room(world, &room);
-                found.push(room);
+                let station = stations::trip(world, config, spec, profile, &ask.twin, &composed, &ask.out)?;
+                tell_station(world, &station);
+                found.push(station);
             }
             "python" => {
                 if judged.is_none() {
@@ -298,12 +298,12 @@ where
                     }
                     judged = Some(got);
                 }
-                let rooms = python_rooms(config, judged.as_ref())?;
-                if let Some(room) = room_named(&rooms, &station.id) {
-                    found.push(room.clone());
+                let stations = python_stations(config, judged.as_ref())?;
+                if let Some(station) = station_named(&stations, &step.id) {
+                    found.push(station.clone());
                 }
             }
-            other => return refused(unknown(station, other)),
+            other => return refused(unknown(step, other)),
         }
     }
     // The weighted efficiency and the temperatures: from the circuit stations, or from the Python judge's answer.
@@ -334,17 +334,17 @@ where
             let (Some(t), Some(limit)) = (number(cells.get(1)), number(cells.get(2))) else {
                 return refused(String::from("a temperature that is not [part, degC, limit]"));
             };
-            let room = (limit - t) / (limit - hot_air);
+            let headroom = (limit - t) / (limit - hot_air);
             least = Some(match least {
-                None => room,
-                Some(so_far) => if room < so_far { room } else { so_far },
+                None => headroom,
+                Some(so_far) => if headroom < so_far { headroom } else { so_far },
             });
         }
         let least = least.unwrap_or(floor);
         figures.push((String::from("heat"), if least > floor { least } else { floor }));
         match efficiency {
             Some(e) => figures.push((String::from("loss"), 1.0 - e)),
-            None => return refused(String::from("the loads room gave temperatures but no weighted efficiency")),
+            None => return refused(String::from("the loads station gave temperatures but no weighted efficiency")),
         }
     }
     let (share, least) = score::least_margin(config, &found)?;
@@ -365,15 +365,15 @@ where
     let mut failed = Vec::new();
     let mut skipped = Vec::new();
     let mut ran = 0usize;
-    for room in &found {
-        let verdict = field_text(room, "verdict");
+    for station in &found {
+        let verdict = field_text(station, "verdict");
         if verdict.as_str() == "not run" {
-            skipped.push(field_text(room, "room"));
+            skipped.push(field_text(station, "station"));
             continue;
         }
         ran += 1;
         if verdict.as_str() == "fail" {
-            failed.push(field_text(room, "room"));
+            failed.push(field_text(station, "station"));
         }
     }
     let passed = (ran - failed.len()) as f64 / (ran + skipped.len()) as f64;
@@ -452,7 +452,7 @@ where
         Some(index) if index != 0.0 => float(round(index, places("index")?)),
         _ => Json::Null,
     });
-    set(&mut result, "failed_rooms", texts(&failed));
+    set(&mut result, "failed_stations", texts(&failed));
     set(&mut result, "not_run", texts(&skipped));
     set(&mut result, "missing_musts", texts(&gates.fails));
     set(&mut result, "figures", Json::Object(figures_json));
@@ -463,29 +463,29 @@ where
         Some(functions) => functions.clone(),
         None => Json::List(Vec::new()),
     });
-    set(&mut result, "rooms", Json::List(found));
+    set(&mut result, "stations", Json::List(found));
     set(&mut result, "seconds", float(round(world.seconds() - begun, 1)));
     Ok(result)
 }
 
-fn unknown(station: &Station, by: &str) -> String {
-    format!("{} runs {} by {}, an adapter this engine does not have", config::FILE, station.id, by)
+fn unknown(step: &Station, by: &str) -> String {
+    format!("{} runs {} by {}, an adapter this engine does not have", config::FILE, step.id, by)
 }
 
-/// The rooms of the Python judge's answer.
-fn python_rooms(config: &Config, judged: Option<&Json>) -> Result<Vec<Json>, Refused> {
-    let key = need_text(config.adapter("python")?, &["rooms"])?;
+/// The stations of the Python judge's answer.
+fn python_stations(config: &Config, judged: Option<&Json>) -> Result<Vec<Json>, Refused> {
+    let key = need_text(config.adapter("python")?, &["stations"])?;
     match judged.and_then(|j| j.get(&key)) {
-        Some(Json::List(rooms)) => Ok(rooms.clone()),
+        Some(Json::List(stations)) => Ok(stations.clone()),
         _ => refused(format!("the Python judge's answer has no {}", key)),
     }
 }
 
-/// A room's line and each finding that doesn't hold, as `bench/score.py`'s `judge` tells them.
-fn tell_room<W: Tell>(world: &mut W, room: &Json) {
-    let name = field_text(room, "room");
-    world.tell(&format!("{} {} {}", pyjson::left(&name, 10), pyjson::left(&field_text(room, "verdict"), 8), field_text(room, "says")));
-    if let Some(Json::List(findings)) = room.get("findings") {
+/// A station's line and each finding that doesn't hold, as `bench/score.py`'s `judge` tells them.
+fn tell_station<W: Tell>(world: &mut W, station: &Json) {
+    let name = field_text(station, "station");
+    world.tell(&format!("{} {} {}", pyjson::left(&name, 10), pyjson::left(&field_text(station, "verdict"), 8), field_text(station, "says")));
+    if let Some(Json::List(findings)) = station.get("findings") {
         for f in findings {
             if matches!(f.get("holds"), Some(Json::Bool(false))) {
                 let mut on = Vec::new();

@@ -245,7 +245,7 @@ with tempfile.TemporaryDirectory() as folder:
         *two_loads, ("V1", "two", {"1": ("LIVE_IN", (20, 110)), "2": ("NEUTRAL", (40, 110))})], ten_and_five, [], nets=("A", "B"))
 
     def run(x0=72):
-        """One fused load, with room on the neutral for what the tests put there."""
+        """One fused load, with space on the neutral for what the tests put there."""
         return [("J1", "mains", dict(L=("LIVE_IN", (10, 10)), N=("NEUTRAL", (10, 62)))),
                 ("F1", "two", {"1": ("LIVE_IN", (30, 10)), "2": ("A", (50, 10))}),
                 ("O1", "two", {"1": ("A", (70, 10)), "2": ("NEUTRAL", (70, 66.5))})]

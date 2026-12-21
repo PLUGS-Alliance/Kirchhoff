@@ -1,4 +1,4 @@
-//! The board room: places the parts, routes the copper, and has the proved crate judge every distance, joint and width.
+//! The board check: places the parts, routes the copper, and has the proved crate judge every distance, joint and width.
 
 use crate::draw::{number, schematic, Drawn};
 use board::{limits, width_for, Kind};
@@ -110,7 +110,7 @@ fn blocks(device: &Device, design: &Design, nets: &Nets) -> Result<Vec<Block>, S
                     kind: nets.kinds[net],
                     stand: nets.stands[net],
                     net: if heavy { net } else { usize::MAX },
-                    // A chip with many pins needs room for what leaves it.
+                    // A chip with many pins needs space for what leaves it.
                     room: if heavy { 0.5 + 0.4 * mm(nets.widths[net] as i64) } else { 0.35 + 0.05 * kind.pins.len() as f64 },
                 });
             }
@@ -611,9 +611,9 @@ pub fn span(first: u64, last: u64) -> Vec<u64> {
     seeds
 }
 
-/// The room. A board that can be routed takes a few hundred routes. One that can't takes all the tries and turns it's given,
+/// The station. A board that can be routed takes a few hundred routes. One that can't takes all the tries and turns it's given,
 /// so a search over many seeds gives each of them few.
-pub fn room(device: &Device, out: &str, seeds: &Vec<u64>, tries: usize, turns: u64, enough: usize) -> Result<bool, String> {
+pub fn station(device: &Device, out: &str, seeds: &Vec<u64>, tries: usize, turns: u64, enough: usize) -> Result<bool, String> {
     let (mut drawn, fault) = search(device, seeds, 1_500_000, tries, turns, enough)?;
     super::trip::save(out, "board-routed.jsonl", &drawn.log)?;
     if let Some(fault) = fault {

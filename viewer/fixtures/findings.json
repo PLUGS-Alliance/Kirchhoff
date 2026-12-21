@@ -1,8 +1,8 @@
 {
-  "device": "made up for the viewer's own test: no room has given these figures",
-  "rooms": [
+  "device": "made up for the viewer's own test: no station has given these figures",
+  "stations": [
     {
-      "room": "fixture-relay",
+      "station": "fixture-relay",
       "verdict": "pass",
       "says": "Made up for a test: both contacts open in time.",
       "findings": [
@@ -11,7 +11,7 @@
       ]
     },
     {
-      "room": "fixture-surge",
+      "station": "fixture-surge",
       "verdict": "fail",
       "says": "Made up for a test: one switch goes past its limit.",
       "findings": [
@@ -20,6 +20,6 @@
         {"on": ["device"], "what": "A figure with no limit", "value": 42.42, "unit": "A"}
       ]
     },
-    {"room": "fixture-noise", "verdict": "not run", "says": "Made up for a test: this room has not been run."}
+    {"station": "fixture-noise", "verdict": "not run", "says": "Made up for a test: this station has not been run."}
   ]
 }

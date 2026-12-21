@@ -1,7 +1,7 @@
-//! The twin: carries one device through every room, from one device file.
+//! The twin: carries one device through every station, from one device file.
 //!
-//! `twin DEVICE.json ROOM [OUT [FIRMWARE]]` runs one room, writes what it found to the folder `OUT`, and prints it in
-//! short. The answer is in the exit code: 0 for a pass, 1 for a fail, 2 if the room couldn't work. `FIRMWARE` is a folder
+//! `twin DEVICE.json STATION [OUT [FIRMWARE]]` runs one station, writes what it found to the folder `OUT`, and prints it in
+//! short. The answer is in the exit code: 0 for a pass, 1 for a fail, 2 if the station couldn't work. `FIRMWARE` is a folder
 //! that `firmware/build.py` made. With it, the chip with that program gives the orders in the rig. Without it, the control
 //! code does, as Rattle compiles it for this computer.
 //!
@@ -28,31 +28,31 @@ mod verdict;
 use device::Device;
 use crate::verdict::Kind;
 
-fn room(device: &Device, name: &str, out: &str, firmware: &str) -> Result<bool, String> {
+fn station(device: &Device, name: &str, out: &str, firmware: &str) -> Result<bool, String> {
     match name {
-        "schematic" => draw::room(device, out),
-        "board" => build::room(device, out, &vec![build::seed(device)?], 4000, 24, 1),
-        "board-search" => build::room(device, out, &build::span(1, 200), 900, 3, 2),
+        "schematic" => draw::station(device, out),
+        "board" => build::station(device, out, &vec![build::seed(device)?], 4000, 24, 1),
+        "board-search" => build::station(device, out, &build::span(1, 200), 900, 3, 2),
         "board-cool" => build::cooled(device, out),
         "board-judge" => build::judged(out),
         "kicad" => build::kicad(out),
-        "factory" => factory::room(device, out),
+        "factory" => factory::station(device, out),
         "factory-planted" => factory::planted(device, out),
-        "circuit" => answer::room(device, out, false, firmware),
-        "circuit-short" => answer::room(device, out, true, firmware),
+        "circuit" => answer::station(device, out, false, firmware),
+        "circuit-short" => answer::station(device, out, true, firmware),
         "circuit-decks" => circuit::write(device, out, false, firmware),
         "circuit-decks-short" => circuit::write(device, out, true, firmware),
-        "heat" => heat::room(device, out),
+        "heat" => heat::station(device, out),
         "heat-planted" => heat::planted(device, out),
         "heat-deck" => heat::deck(device, out),
         "heat-answer" => heat::answer(device, out),
         "firmware-settings" => firmware::settings(device, out),
         "firmware-boot" => firmware::boot(device, firmware),
-        "firmware" => firmware::room(device, out, firmware),
-        "relay" => asked(relay::room(device, out, 400, firmware), out, "relay"),
-        "relay-quick" => asked(relay::room(device, out, 80, firmware), out, "relay"),
-        "trip" => trip::room(device, out, 10000, firmware),
-        "trip-quick" => trip::room(device, out, 1000, firmware),
+        "firmware" => firmware::station(device, out, firmware),
+        "relay" => asked(relay::station(device, out, 400, firmware), out, "relay"),
+        "relay-quick" => asked(relay::station(device, out, 80, firmware), out, "relay"),
+        "trip" => trip::station(device, out, 10000, firmware),
+        "trip-quick" => trip::station(device, out, 1000, firmware),
         "trip-deep" => trip::deep(device, out, "trip-deep", Kind::One, 10, 20000, 120),
         "trip-deep-half" => trip::deep(device, out, "trip-deep-half", Kind::One, 10, 10000, 60),
         "trip-deep-short" => trip::deep(device, out, "trip-deep-short", Kind::One, 2, 4000, 40),
@@ -84,14 +84,14 @@ fn room(device: &Device, name: &str, out: &str, firmware: &str) -> Result<bool, 
         "trip-healthy-quick" => trip::healthy(device, out, 1000, firmware),
         "trip-healthy-trace" => trip::healthy_traced(device, out, 10000, firmware),
         "trip-island-trace" => trip::island_traced(device, out, firmware),
-        _ => Err(format!("there is no room {}", name)),
+        _ => Err(format!("there is no station {}", name)),
     }
 }
 
-/// A room whose limit the device file doesn't state has nothing to judge by, so it says that it did not run.
-fn asked(found: Result<bool, String>, out: &str, room: &str) -> Result<bool, String> {
+/// A station whose limit the device file doesn't state has nothing to judge by, so it says that it did not run.
+fn asked(found: Result<bool, String>, out: &str, station: &str) -> Result<bool, String> {
     match found {
-        Err(why) if why.contains("has no rules.") => findings::not_run(out, room, &why),
+        Err(why) if why.contains("has no rules.") => findings::not_run(out, station, &why),
         _ => found,
     }
 }
@@ -99,7 +99,7 @@ fn asked(found: Result<bool, String>, out: &str, room: &str) -> Result<bool, Str
 fn main() {
     let args: Vec<String> = std::env::args().collect();
     if args.len() < 3 {
-        eprintln!("usage: twin DEVICE.json ROOM [OUT [FIRMWARE]]");
+        eprintln!("usage: twin DEVICE.json STATION [OUT [FIRMWARE]]");
         std::process::exit(2);
     }
     let out = if args.len() > 3 { args[3].clone() } else { String::from("out") };
@@ -119,7 +119,7 @@ fn main() {
     let result = match Device::parse(&text) {
         Ok(device) => match device.check() {
             Ok(_) => match profile::named(&device, &profile) {
-                Ok(device) => room(&device, &args[2], &out, &firmware),
+                Ok(device) => station(&device, &args[2], &out, &firmware),
                 Err(fault) => Err(fault),
             },
             Err(faults) => Err(faults.join("\n")),

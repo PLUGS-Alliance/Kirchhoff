@@ -1,10 +1,10 @@
-//! An estimate of each part's temperature at full load, with the spread that the heat room found for the reference,
+//! An estimate of each part's temperature at full load, with the spread that the heat station found for the reference,
 //! as bench/score.py's `heat` works it out from the loads' losses. Its figures are bench/circuit.json's `heat`.
 
 use crate::design::Design;
 use crate::facts::{number, text, Facts};
 use crate::pyfmt::{fixed, round_to};
-use crate::room::{finding, on, room, Num, Room};
+use crate::station::{finding, on, station, Num, Station};
 use crate::Limits;
 use json::Json;
 
@@ -118,9 +118,9 @@ pub fn estimate<L: Limits>(design: &Design, facts: &Facts, limits: &L, lost: &[(
     Ok((rows, box_air))
 }
 
-/// The heat room, from the loads' figures at full load, as bench/score.py adds it; `None` when the loads have none.
+/// The heat station, from the loads' figures at full load, as bench/score.py adds it; `None` when the loads have none.
 /// With it, the rows `[part, degrees, limit]` that the score's heat figure reads.
-pub fn heat<L: Limits>(design: &Design, facts: &Facts, limits: &L, loads: &Json) -> Result<Option<(Room, Json)>, String> {
+pub fn heat<L: Limits>(design: &Design, facts: &Facts, limits: &L, loads: &Json) -> Result<Option<(Station, Json)>, String> {
     let shares = facts.numbers(&["stations", "loads", "shares"])?;
     let full_key = match shares.last() {
         Some(last) => fixed(*last, 2),
@@ -179,7 +179,7 @@ pub fn heat<L: Limits>(design: &Design, facts: &Facts, limits: &L, loads: &Json)
     );
     let mut table = Vec::new();
     for row in &rows {
-        table.push(Json::List(vec![json::text(row.part.as_str()), crate::room::float(row.degrees), crate::room::float(row.limit)]));
+        table.push(Json::List(vec![json::text(row.part.as_str()), crate::station::float(row.degrees), crate::station::float(row.limit)]));
     }
-    Ok(Some((room("heat", says, findings, Vec::new()), Json::List(table))))
+    Ok(Some((station("heat", says, findings, Vec::new()), Json::List(table))))
 }

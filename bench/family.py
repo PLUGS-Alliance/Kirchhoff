@@ -1,4 +1,4 @@
-"""Turns a hand-in, a list of catalogue parts and the nets that they join, into a device file that the rooms can read.
+"""Turns a hand-in, a list of catalogue parts and the nets that they join, into a device file that the stations can read.
 
 The family is data, in `bench/family.json`: one or two flyback phases that empty in each period feed a half-sine link,
 four switches unfold it onto the mains, and a filter follows. The control board and its program are given, and come from
@@ -139,7 +139,7 @@ def build(hand_in):
                 part['pins'][pin] = None
     device['parts'] = {ref: part for ref, part in device['parts'].items() if None not in (part['pins'].get('1', ''), part['pins'].get('2', ''))}
 
-    # The twin's own rooms ask that each figure names a source that the file lists.
+    # The twin's own stations ask that each figure names a source that the file lists.
     device['sources']['hand-in'] = 'the hand-in that this file was built from'
     device['types'] = dict(device['types'])
     touched = {}
@@ -356,7 +356,7 @@ def wrong_wires(circuit, touched):
 
 
 def summed(device, circuit, touched):
-    """The figures that the trip room's rig takes as sums: the link, the filter, the store."""
+    """The figures that the trip station's rig takes as sums: the link, the filter, the store."""
     k = lambda number, unit: [text(number, unit), 'E', 'hand-in, summed over its parts']
     of = lambda *kinds: [(ref, part) for ref, (kind, part) in touched.items() if kind in kinds]
     farads = lambda ref: circuit.figure(ref, 'value') if 'value' in circuit.parts[ref] else circuit.figure(ref, 'capacitance')
@@ -381,7 +381,7 @@ def summed(device, circuit, touched):
 
 
 def derive(device):
-    """A device file whose sums follow from its parts: what the trip room's rig takes for the link, the store, the filter and the dividers.
+    """A device file whose sums follow from its parts: what the trip station's rig takes for the link, the store, the filter and the dividers.
 
     The file states them by hand, beside the parts. So a part could change, and the rig would go on with the old figure.
     """

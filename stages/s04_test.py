@@ -75,12 +75,12 @@ def limits_from_specification():
 NOMINAL = {k: (v['value'], v['sigma'], v['mark'], v['source']) for k, v in WORLD['nominal'].items()}
 
 
-def nominal(rooms):
+def nominal(stations):
     n = dict(NOMINAL)
-    n['island'] = (bd.finding(rooms, 'trip', 'longest island')['value'],) + NOMINAL['island'][1:]
-    n['distortion'] = (bd.finding(rooms, 'wave', 'distortion of the current at 100 % of full load')['value'],) + NOMINAL['distortion'][1:]
-    n['direct'] = (bd.finding(rooms, 'wave', 'direct current in the output, against the figure')['value'],) + NOMINAL['direct'][1:]
-    n['unplug'] = (bd.finding(rooms, 'jump', 'time from pulling the plug until the blades have under 34 V for good, with sound relays')['value'],) + NOMINAL['unplug'][1:]
+    n['island'] = (bd.finding(stations, 'trip', 'longest island')['value'],) + NOMINAL['island'][1:]
+    n['distortion'] = (bd.finding(stations, 'wave', 'distortion of the current at 100 % of full load')['value'],) + NOMINAL['distortion'][1:]
+    n['direct'] = (bd.finding(stations, 'wave', 'direct current in the output, against the figure')['value'],) + NOMINAL['direct'][1:]
+    n['unplug'] = (bd.finding(stations, 'jump', 'time from pulling the plug until the blades have under 34 V for good, with sound relays')['value'],) + NOMINAL['unplug'][1:]
     n['reconnect'] = (bd.load('results/micro-inverter/firmware.json')['waits_s'],) + NOMINAL['reconnect'][1:]
     heat = bd.heat_rows()
     n['heat'] = (min(c - t for t, c in heat.values()),) + NOMINAL['heat'][1:]
@@ -368,8 +368,8 @@ def prompt_of(ctx):
 def run(ctx):
     limits_from_specification()
     pool = json.loads((bd.ROOT / 'stages/pool/s04-units.json').read_text())
-    rooms = bd.findings()
-    nom, heat = nominal(rooms)
+    stations = bd.findings()
+    nom, heat = nominal(stations)
     ceilings = {ref: c for ref, (t, c) in heat.items()}
 
     log = ctx.log(STAGE, 'predict')
@@ -412,7 +412,7 @@ def run(ctx):
         sealed = first.with_suffix('.sha256')
         if sealed.exists() and sealed.read_text().split()[0] != hashlib.sha256(first.read_bytes()).hexdigest():
             plog.note('changed', 'stage 1\'s predictions.json differs from its sha256: it changed after it was registered')
-        pairs = {('wave', 'distortion of the current at full load'): 'distortion', ('trip', 'longest island'): 'island', ('heat', 'room under the hottest part'): 'heat'}
+        pairs = {('wave', 'distortion of the current at full load'): 'distortion', ('trip', 'longest island'): 'island', ('heat', 'headroom under the hottest part'): 'heat'}
         rows1 = []
         for p in json.loads(first.read_text())['predictions']:
             mine = next((v for (st, what), v in pairs.items() if p.get('station') == st and str(p.get('what', '')).startswith(what)), None)

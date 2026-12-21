@@ -453,9 +453,9 @@ pub fn healthy(plan: &Plan, dice: &mut Dice, each: usize) -> Vec<Trial> {
                 }
                 6 => {
                     let rate = dice.from(0.2, 3.0);
-                    let room = 0.6;
-                    case.event = Event::Slides(start, if k % 2 == 0 { rate } else { -rate }, room);
-                    case.ends = start + room / rate + 0.5;
+                    let span = 0.6;
+                    case.event = Event::Slides(start, if k % 2 == 0 { rate } else { -rate }, span);
+                    case.ends = start + span / rate + 0.5;
                 }
                 7 => case.event = Event::Jumps(start, dice.from(-20.0, 20.0)),
                 8 => {
@@ -683,7 +683,7 @@ pub fn deep(plan: &Arc<Plan>, set: &Settings, kind: Kind, seeds: u64, draws: usi
     (drawn, climbed)
 }
 
-/// What the room says of one inverter.
+/// What the station says of one inverter.
 pub struct Verdict {
     pub islands: usize,
     pub island_misses: usize,
@@ -748,7 +748,7 @@ pub fn judge_all(plan: &Plan, found: &Vec<Found>) -> Verdict {
     v
 }
 
-/// Controls with one thing wrong, and controls with one thing a little different and nothing wrong. The room has to
+/// Controls with one thing wrong, and controls with one thing a little different and nothing wrong. The station has to
 /// refuse each of the first kind and none of the second.
 pub fn planted(set: &Settings) -> Vec<(String, bool, Settings, f64)> {
     let mut all = Vec::new();

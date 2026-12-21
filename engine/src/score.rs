@@ -1,10 +1,10 @@
-//! The score of a hand-in, after its rooms are judged, as `bench/score.py`'s `score` works it out: its figures (heat,
+//! The score of a hand-in, after its stations are judged, as `bench/score.py`'s `score` works it out: its figures (heat,
 //! loss, the least margin, price and mass), their ratios to the reference's, the index, and the score.
 //!
-//!     score = completeness x index if no room failed and no function the device must have is missing, else 0
+//!     score = completeness x index if no station failed and no function the device must have is missing, else 0
 //!     index = exp(sum_k w_k ln r_k),  r_k = clamp((x_k / x_k_ref)^d_k, least_ratio, most_ratio)
 //!
-//! The weights, the directions, the clamp, the floor and the rooms the least margin leaves out are in
+//! The weights, the directions, the clamp, the floor and the stations the least margin leaves out are in
 //! `engine/engine.json`; the weights themselves are `bench/weights.json`. The arithmetic of the index is gates/'s
 //! (`gates::score`), whose properties are proved over the reals there.
 
@@ -27,18 +27,18 @@ fn number_of(value: Option<&Json>) -> Result<f64, Refused> {
     }
 }
 
-/// `least_margin`: the least room under a hard limit, as a share of it, and the finding it is, in words. Rooms and
+/// `least_margin`: the least headroom under a hard limit, as a share of it, and the finding it is, in words. Stations and
 /// findings that `engine.json` names are left out; a finding in decibels counts as its share of the voltage.
-pub fn least_margin(config: &Config, rooms: &[Json]) -> Result<(f64, String), Refused> {
+pub fn least_margin(config: &Config, stations: &[Json]) -> Result<(f64, String), Refused> {
     let block = need(config.score()?, &["margin"])?;
-    let leave_rooms = texts(block.get("leave_out_rooms"));
+    let leave_stations = texts(block.get("leave_out_stations"));
     let leave_words = texts(block.get("leave_out_words"));
     let decibels = need_text(block, &["decibels"])?;
     let mut best: Option<(f64, String)> = None;
-    for room in rooms {
-        let name = text_of(room.get("room"));
+    for station in stations {
+        let name = text_of(station.get("station"));
         let mut out = false;
-        for one in &leave_rooms {
+        for one in &leave_stations {
             if one.as_str() == name.as_str() {
                 out = true;
             }
@@ -46,7 +46,7 @@ pub fn least_margin(config: &Config, rooms: &[Json]) -> Result<(f64, String), Re
         if out {
             continue;
         }
-        let Some(Json::List(findings)) = room.get("findings") else {
+        let Some(Json::List(findings)) = station.get("findings") else {
             continue;
         };
         for f in findings {

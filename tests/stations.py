@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
-"""Spoils the micro-inverter one thing at a time, and looks whether the rooms notice.
+"""Spoils the micro-inverter one thing at a time, and looks whether the stations notice.
 
-    python3 tests/rooms.py TWIN schematic|board|circuit|devices [OUT]
+    python3 tests/stations.py TWIN schematic|board|circuit|devices [OUT]
 
-TWIN is the built program, and OUT the folder that its rooms wrote to (default: out). Each case is faulty or sound. A
+TWIN is the built program, and OUT the folder that its stations wrote to (default: out). Each case is faulty or sound. A
 faulty one that passes is a miss, and a sound one that is refused is a false alarm. The score is 1, less the share of
 misses, less the share of false alarms. Nothing here is a part of the twin: it only changes its inputs.
 
-  schematic   changes the device file, and runs the schematic room
+  schematic   changes the device file, and runs the schematic check
   board       changes the released board's edits, and has the proved crate judge them again
-  circuit     tampers with what ngspice answered, and runs the circuit room on it
-  devices     changes the device file, has ngspice solve the new circuit round the peak, and runs the circuit room on it
+  circuit     tampers with what ngspice answered, and runs the circuit check on it
+  devices     changes the device file, has ngspice solve the new circuit round the peak, and runs the circuit check on it
 """
 import copy, json, pathlib, shutil, subprocess, sys
 
@@ -22,9 +22,9 @@ import spec
 DEVICE = spec.composed_path(HERE.parent / 'devices' / 'micro-inverter.json')
 
 
-def twin(device, room, out):
+def twin(device, station, out):
     # The same firmware as in the run that is spoiled here, if there was one.
-    done = subprocess.run([TWIN, str(device), room, str(out), *FIRMWARE], capture_output=True, text=True)
+    done = subprocess.run([TWIN, str(device), station, str(out), *FIRMWARE], capture_output=True, text=True)
     said = (done.stdout + done.stderr).strip().splitlines()
     # A panic or a signal is no verdict.
     assert done.returncode in (0, 1, 2), said[-3:]
@@ -253,12 +253,12 @@ def circuit(out):
 
 def devices(out):
     cases = [
-        # The room passed this one until it also ran diodes that give nothing back: a slow diode empties the clamp.
+        # The station passed this one until it also ran diodes that give nothing back: a slow diode empties the clamp.
         ('a clamp resistor ten times too large', 1, lambda d: [value(r, '39 kohm')(d) for r in ('R1', 'R2')]),
         ('a transformer wound so that three times as much leaks', 1, lambda d: d['stage'].update(leak=['5 %', '?', 'design'])),
         ('a shunt of ten times the resistance', 1, value('R22', '200 mohm')),
         ('an output diode of 400 V', 1, lambda d: d['types']['diode-sic']['model'].update(most_volts=['400 V', 'K', 'design'])),
-        ('the output diode the wrong way round, which the schematic room misses', 1, part('D3', K='SA1', A='LINK')),
+        ('the output diode the wrong way round, which the schematic check misses', 1, part('D3', K='SA1', A='LINK')),
         ('a core of half the section', 1, lambda d: [d['types'][t]['model'].update(area=['63.7 mm2', 'K', 'design']) for t in ('flyback', 'flyback-sense')]),
         ('a clamp resistor a tenth smaller', 0, lambda d: [value(r, '3.6 kohm')(d) for r in ('R1', 'R2')]),
         # We first took this for a fault. For the same power, less inductance means less flux, and no limit is broken.

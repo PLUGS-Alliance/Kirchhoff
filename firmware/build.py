@@ -5,7 +5,7 @@
 
 TWIN is the built program of the twin. It writes `settings.rs` from the device file. The control code is the Rattle
 crate `control`. Rattle has no backend for this chip yet, so this script leaves out the contracts, and Rust's compiler
-turns the rest into Thumb code. Rattle proves the code, and nobody proves this step: the firmware room runs both
+turns the rest into Thumb code. Rattle proves the code, and nobody proves this step: the firmware station runs both
 compilers' versions side by side, at every tick.
 
 It needs Rust with its component `rust-src`, and nothing from the network. OUT gets `firmware.bin`, `symbols.json` and

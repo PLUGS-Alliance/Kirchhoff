@@ -307,7 +307,7 @@ fn rig_of<'a>(world: &'a World, key: &str) -> &'a Rig {
 
 /// The nominal figures of a sound unit, with the twin's own where the world names them, and the heat station's rows.
 fn nominal(ctx: &Context, world: &World) -> Result<(Vec<Nom>, Vec<(String, f64, f64)>), String> {
-    let rooms = device::findings(&ctx.root);
+    let stations = device::findings(&ctx.root);
     let heat = device::heat_rows(&ctx.root)?;
     let mut out = Vec::new();
     for (key, v) in world.file.at("nominal").fields() {
@@ -317,13 +317,13 @@ fn nominal(ctx: &Context, world: &World) -> Result<(Vec<Nom>, Vec<(String, f64, 
         };
         let k = key.as_str();
         if k == "island" {
-            value = device::finding(&rooms, "trip", "longest island")?.at("value").num();
+            value = device::finding(&stations, "trip", "longest island")?.at("value").num();
         } else if k == "distortion" {
-            value = device::finding(&rooms, "wave", "distortion of the current at 100 % of full load")?.at("value").num();
+            value = device::finding(&stations, "wave", "distortion of the current at 100 % of full load")?.at("value").num();
         } else if k == "direct" {
-            value = device::finding(&rooms, "wave", "direct current in the output, against the figure")?.at("value").num();
+            value = device::finding(&stations, "wave", "direct current in the output, against the figure")?.at("value").num();
         } else if k == "unplug" {
-            value = device::finding(&rooms, "jump", "time from pulling the plug until the blades have under 34 V for good, with sound relays")?
+            value = device::finding(&stations, "jump", "time from pulling the plug until the blades have under 34 V for good, with sound relays")?
                 .at("value")
                 .num();
         } else if k == "reconnect" {
@@ -332,9 +332,9 @@ fn nominal(ctx: &Context, world: &World) -> Result<(Vec<Nom>, Vec<(String, f64, 
             let mut least = 0.0;
             let mut first = true;
             for (_, t, c) in &heat {
-                let room = *c - *t;
-                if first || room < least {
-                    least = room;
+                let headroom = *c - *t;
+                if first || headroom < least {
+                    least = headroom;
                 }
                 first = false;
             }
@@ -511,9 +511,9 @@ fn true_value(world: &World, station: &str, unit: &Unit, settings: &Value, polar
         let mut least = 0.0;
         let mut first = true;
         for (name, c) in ceilings {
-            let room = *c - (ambient + (part_of(unit, name) - 50.0) * share);
-            if first || room < least {
-                least = room;
+            let headroom = *c - (ambient + (part_of(unit, name) - 50.0) * share);
+            if first || headroom < least {
+                least = headroom;
             }
             first = false;
         }
@@ -1158,7 +1158,7 @@ const FIGURES: [(&str, &str); 5] = [("bond", "at most"), ("dead_off", "at most")
 const PAIRS: [(&str, &str, &str); 3] = [
     ("wave", "distortion of the current at full load", "distortion"),
     ("trip", "longest island", "island"),
-    ("heat", "room under the hottest part", "heat"),
+    ("heat", "headroom under the hottest part", "heat"),
 ];
 
 pub fn run(ctx: &Context, limits: &[(String, f64)]) -> Result<Value, String> {

@@ -119,7 +119,7 @@ pub fn design(card: &Card, weights: &Value, path: &str, kept: &Value, base: &Val
         let weight = at(weights, key)?.clone();
         let r = float(&ratio)?;
         let least_margin = got(kept, "least_margin");
-        let room = match station {
+        let seen_at = match station {
             other if other.truthy() => other.clone(),
             _ => {
                 let said = text(&least_margin)?;
@@ -147,12 +147,12 @@ pub fn design(card: &Card, weights: &Value, path: &str, kept: &Value, base: &Val
             ("held", Value::Bool(r >= at_least || r <= at_most)),
             ("weight", weight.clone()),
             ("adds", round(power(number(&ratio)?, number(&weight)?), card.digits("adds")?)),
-            ("room", room),
+            ("station", seen_at),
             ("note", note),
         ]));
     }
     let mut stations = Vec::new();
-    for got_one in items(at(kept, "rooms")?)? {
+    for got_one in items(at(kept, "stations")?)? {
         let broken = items(at(got_one, "broken")?)?;
         let nearest = items(at(got_one, "nearest")?)?;
         let mut slim_broken = Vec::new();
@@ -167,7 +167,7 @@ pub fn design(card: &Card, weights: &Value, path: &str, kept: &Value, base: &Val
         slim_nearest.truncate(nearest_cut);
         let more = if broken.len() > broken_cut { broken.len() - broken_cut } else { 0 };
         stations.push(object(vec![
-            ("room", at(got_one, "room")?.clone()),
+            ("station", at(got_one, "station")?.clone()),
             ("verdict", at(got_one, "verdict")?.clone()),
             ("says", at(got_one, "says")?.clone()),
             ("broken", Value::List(slim_broken)),
@@ -333,13 +333,13 @@ fn int_of(value: &Value) -> Result<i128, Refused> {
     }
 }
 
-/// The station a fault set's line names: the words before the first colon, comma or " room".
+/// The station a fault set's line names: the words before the first colon, comma or " station".
 fn station_named(word: &str) -> String {
     let bytes = word.as_bytes();
     let mut end = bytes.len();
     let mut i = 0;
     while i < bytes.len() {
-        if bytes[i] == b':' || bytes[i] == b',' || bytes[i..].starts_with(b" room") {
+        if bytes[i] == b':' || bytes[i] == b',' || bytes[i..].starts_with(b" station") {
             end = i;
             break;
         }
@@ -439,11 +439,11 @@ pub fn trust<S: Store>(store: &mut S, card: &Card) -> Result<Value, Refused> {
         ("refused_likely", likely(card, refused_count, sound)?),
     ]);
     stations.sort_by(|a, b| b.1.cmp(&a.1));
-    let mut rooms = Vec::new();
+    let mut tally = Vec::new();
     for (name, caught, alone) in stations {
-        rooms.push((name, object(vec![("caught", pyjson::int(caught)), ("alone", pyjson::int(alone))])));
+        tally.push((name, object(vec![("caught", pyjson::int(caught)), ("alone", pyjson::int(alone))])));
     }
-    Ok(object(vec![("sets", Value::List(sets)), ("rooms", Value::Object(rooms)), ("newest", newest)]))
+    Ok(object(vec![("sets", Value::List(sets)), ("stations", Value::Object(tally)), ("newest", newest)]))
 }
 
 /// A stage of the Bench, read as a station: its verdict and the figures in its summary.
@@ -480,7 +480,7 @@ fn stage<S: Store>(store: &mut S, card: &Card, n: &Value, check: &Value) -> Resu
         Some(found) if found.truthy() => found.clone(),
         _ => Value::List(Vec::new()),
     };
-    Ok(object(vec![("room", text_value(&name)), ("verdict", at(&kept, "verdict")?.clone()), ("findings", findings)]))
+    Ok(object(vec![("station", text_value(&name)), ("verdict", at(&kept, "verdict")?.clone()), ("findings", findings)]))
 }
 
 /// The figure that a requirement names, out of the kept findings of this device, or out of a stage's summary when the
@@ -489,22 +489,22 @@ pub fn look_up<S: Store>(store: &mut S, card: &Card, check: &Value, results: &Va
     let station = if has(check, "stage") {
         stage(store, card, at(check, "stage")?, &got(check, "check"))?
     } else {
-        let wanted = at(check, "room")?;
+        let wanted = at(check, "station")?;
         let mut found = None;
         for r in items(results)? {
-            if same(at(r, "room")?, wanted) {
+            if same(at(r, "station")?, wanted) {
                 found = Some(r.clone());
                 break;
             }
         }
         match found {
             Some(r) => r,
-            None => return refused(format!("a requirement names the room {}, and there is none", pyjson::str_of(wanted))),
+            None => return refused(format!("a requirement names the station {}, and there is none", pyjson::str_of(wanted))),
         }
     };
-    let name = at(&station, "room")?.clone();
+    let name = at(&station, "station")?.clone();
     if !has(check, "what") {
-        return Ok(object(vec![("room", name), ("verdict", at(&station, "verdict")?.clone())]));
+        return Ok(object(vec![("station", name), ("verdict", at(&station, "verdict")?.clone())]));
     }
     let what = text(at(check, "what")?)?;
     let mut hits = Vec::new();
@@ -530,7 +530,7 @@ pub fn look_up<S: Store>(store: &mut S, card: &Card, check: &Value, results: &Va
         }
     }
     Ok(object(vec![
-        ("room", name),
+        ("station", name),
         ("what", at(worst, "what")?.clone()),
         ("value", at(worst, "value")?.clone()),
         ("limit", at(worst, "limit")?.clone()),
@@ -545,7 +545,7 @@ pub fn look_up<S: Store>(store: &mut S, card: &Card, check: &Value, results: &Va
 /// `{a.b:12}` with its first characters, `{a.b%}` as a whole percent.
 fn fill_one<S: Store>(store: &mut S, card: &Card, word: &str, kept: &Value, found: &Value) -> Result<String, Refused> {
     if let Some(at_colon) = word.find(": ") {
-        let check = object(vec![("room", text_value(&word[..at_colon])), ("what", text_value(&word[at_colon + 2..]))]);
+        let check = object(vec![("station", text_value(&word[..at_colon])), ("what", text_value(&word[at_colon + 2..]))]);
         let got_one = look_up(store, card, &check, found)?;
         return Ok(format!("{} {}", pyjson::general(float(at(&got_one, "value")?)?, 4), pyjson::str_of(at(&got_one, "unit")?)));
     }
@@ -816,7 +816,7 @@ pub fn card<S: Store>(store: &mut S, card: &Card, asked: &Asked) -> Result<Vec<(
     }
     sort_designs(&mut designs)?;
     let findings = read(store, &format!("{}/{}", asked.results, card.file("findings")?))?;
-    let found = at(&findings, "rooms")?.clone();
+    let found = at(&findings, "stations")?.clone();
     let mut kept = vec![(
         String::from("device"),
         read(store, &format!("{}/{}", card.file("devices")?, crate::value::name_of(&asked.requirements)))?,

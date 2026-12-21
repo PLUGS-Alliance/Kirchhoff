@@ -4,7 +4,7 @@
 //! pins that read, and levels at the pins that drive. What the firmware does wrong on the way, such as writing to a part
 //! whose clock is off, goes on a list, because the real chip would say nothing.
 //!
-//! None of this is proved. The firmware room runs each tick of the control code a second time, as Rattle compiles it for
+//! None of this is proved. The firmware station runs each tick of the control code a second time, as Rattle compiles it for
 //! this computer, and both have to say the same.
 
 mod cpu;
@@ -157,7 +157,7 @@ impl Chip {
     /// capacitance of what drives it.
     pub fn new(facts: Facts, image: &[u8], sources: &[(f64, f64); 8]) -> Result<Chip, String> {
         if image.len() > facts.flash {
-            return Err(format!("the firmware has {} bytes, and the flash has room for {}", image.len(), facts.flash));
+            return Err(format!("the firmware has {} bytes, and the flash has space for {}", image.len(), facts.flash));
         }
         let mut flash = image.to_vec();
         while flash.len() % 8 != 0 {

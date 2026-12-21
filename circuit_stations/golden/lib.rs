@@ -1,7 +1,7 @@
 //! Golden tests: the whole device file devices/micro-inverter.json, with the facts in given/ (copies of bench/'s)
 //! and the limits in limits.json, judged by every station with a solver that answers nothing. What the Python Bench
-//! gives the same file that way is kept here: each deck's name and sha256 (decks.json) and each room (rooms.json).
-//! So the decks are Python's byte for byte, and the rooms that need no answer (the stage, the small parts) are its
+//! gives the same file that way is kept here: each deck's name and sha256 (decks.json) and each station (stations.json).
+//! So the decks are Python's byte for byte, and the stations that need no answer (the stage, the small parts) are its
 //! too. The decks are also checked to name only the design's parts and nets, and the rig's own.
 
 use circuit_stations::facts::Facts;
@@ -95,10 +95,10 @@ fn judged() -> (Json, Vec<(String, String)>) {
         Ok(stage) => stage,
         Err(why) => panic!("the stage: {}", why),
     };
-    let mut rooms = vec![stage];
-    if let Some(Json::List(all)) = found.get("rooms") {
-        for room in all {
-            let Json::Object(fields) = room else {
+    let mut stations = vec![stage];
+    if let Some(Json::List(all)) = found.get("stations") {
+        for station in all {
+            let Json::Object(fields) = station else {
                 continue;
             };
             let mut kept = Vec::new();
@@ -107,10 +107,10 @@ fn judged() -> (Json, Vec<(String, String)>) {
                     kept.push((key.clone(), value.clone()));
                 }
             }
-            rooms.push(Json::Object(kept));
+            stations.push(Json::Object(kept));
         }
     }
-    (Json::Object(vec![(String::from("rooms"), Json::List(rooms))]), solver.decks)
+    (Json::Object(vec![(String::from("stations"), Json::List(stations))]), solver.decks)
 }
 
 fn written(value: &Json) -> String {
@@ -144,9 +144,9 @@ fn the_decks_are_pythons_byte_for_byte() {
 
 #[test]
 fn the_rooms_are_pythons() {
-    let (rooms, _) = judged();
-    let kept = parsed(&joined!(include_str!("rooms.json.part1"), include_str!("rooms.json.part2")));
-    let (mine, python) = (written(&rooms), written(&kept));
+    let (stations, _) = judged();
+    let kept = parsed(&joined!(include_str!("stations.json.part1"), include_str!("stations.json.part2")));
+    let (mine, python) = (written(&stations), written(&kept));
     if mine != python {
         let a: Vec<char> = mine.chars().collect();
         let b: Vec<char> = python.chars().collect();
@@ -157,7 +157,7 @@ fn the_rooms_are_pythons() {
         let from = if at > 200 { at - 200 } else { 0 };
         let mine_near: String = a[from..(at + 200).min(a.len())].iter().collect();
         let python_near: String = b[from..(at + 200).min(b.len())].iter().collect();
-        panic!("the rooms differ from Python's at {}:\n  Rattle: {}\n  Python: {}", at, mine_near, python_near);
+        panic!("the stations differ from Python's at {}:\n  Rattle: {}\n  Python: {}", at, mine_near, python_near);
     }
 }
 

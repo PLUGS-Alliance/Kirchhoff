@@ -1,4 +1,4 @@
-//! A finding and a room, as `bench/rooms.py`'s `finding` and `room` give them.
+//! A finding and a station, as `bench/stations.py`'s `finding` and `station` give them.
 
 use crate::amount::{num, round_to};
 use json::{object, text, Json};
@@ -43,13 +43,13 @@ impl Finding {
     }
 }
 
-pub struct Room {
+pub struct Station {
     pub name: String,
     pub says: String,
     pub findings: Vec<Finding>,
 }
 
-impl Room {
+impl Station {
     pub fn passes(&self) -> bool {
         for f in &self.findings {
             if !f.holds {
@@ -65,7 +65,7 @@ impl Room {
             all.push(f.to_json());
         }
         object(vec![
-            ("room", text(self.name.as_str())),
+            ("station", text(self.name.as_str())),
             ("verdict", text(if self.passes() { "pass" } else { "fail" })),
             ("says", text(self.says.as_str())),
             ("findings", Json::List(all)),

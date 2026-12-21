@@ -388,17 +388,17 @@
     "weld_seen": [
       "80 V",
       "E",
-      "ours, bench/rooms.py: the link voltage 0.1 s after a welded contact closes, high enough that the chip can tell"
+      "ours, bench/stations.py: the link voltage 0.1 s after a welded contact closes, high enough that the chip can tell"
     ],
     "weld_sound": [
       "40 V",
       "E",
-      "ours, bench/rooms.py: the link voltage with one sound contact closed, low enough that it is not called welded"
+      "ours, bench/stations.py: the link voltage with one sound contact closed, low enough that it is not called welded"
     ],
     "sensing_share": [
       "98 %",
       "E",
-      "ours, bench/rooms.py: what the chip reads of the mains with the relays open, against what there is"
+      "ours, bench/stations.py: what the chip reads of the mains with the relays open, against what there is"
     ],
     "stage_period": [
       "98 %",

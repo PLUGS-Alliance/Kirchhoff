@@ -98,8 +98,8 @@
     "magnetising": ["5.4 uH", "E", "design"],
     "primary": ["5 turns", "K", "design"],
     "secondary": ["18 turns", "K", "design"],
-    "share": ["93 %", "E", "design, what leaves of what is taken, checked by the circuit room"],
-    "link": ["1 uF", "K", "design, the circuit room and the trip room chose it over 0.68 uF: less distortion"],
+    "share": ["93 %", "E", "design, what leaves of what is taken, checked by the circuit check"],
+    "link": ["1 uF", "K", "design, the circuit check and the trip station chose it over 0.68 uF: less distortion"],
     "leak": ["1.5 %", "?", "typical, windings in three layers"],
     "between": ["40 pF", "?", "typical, from the primary to the secondary of one transformer"]
   },

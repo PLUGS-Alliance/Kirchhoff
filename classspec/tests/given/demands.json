@@ -10,7 +10,7 @@
     "how": "It declares {device.rating.power.0} and waits {firmware.waits_s} s; {firmware.list.-1} last.",
     "checks": [
      {
-      "room": "sun",
+      "station": "sun",
       "what": "greatest rise of the power"
      }
     ]
@@ -23,7 +23,7 @@
     "how": "Hottest: {heat: hottest}. {release.sha256:12}\u2026, {release.bytes} bytes.",
     "checks": [
      {
-      "room": "heat"
+      "station": "heat"
      }
     ]
    },
@@ -52,7 +52,7 @@
  },
  "found": [
   {
-   "room": "sun",
+   "station": "sun",
    "verdict": "pass",
    "findings": [
     {
@@ -74,7 +74,7 @@
    ]
   },
   {
-   "room": "heat",
+   "station": "heat",
    "verdict": "fail",
    "findings": [
     {

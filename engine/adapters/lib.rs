@@ -285,7 +285,7 @@ pub fn whole_path(path: &str) -> String {
 }
 
 /// The Solver port's adapter that engine.json's `adapters.solver` names: ngspice in KiCad's image, started through
-/// Docker as tests/spice.py starts it, each deck and its answer in OUT/decks, as bench/rooms.py keeps them. With
+/// Docker as tests/spice.py starts it, each deck and its answer in OUT/decks, as bench/stations.py keeps them. With
 /// `$KIRCHHOFF_SPICE_CACHE` set to a folder, each answer is kept there by the sha256 of its deck, and a deck seen
 /// before is not solved again.
 pub enum Ngspice {

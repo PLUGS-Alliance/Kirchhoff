@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Makes the viewer: one HTML file that shows a device's board, its schematic, what the rooms said, and the board in 3D.
+"""Makes the viewer: one HTML file that shows a device's board, its schematic, what the stations said, and the board in 3D.
 
     python3 viewer/build.py DEVICE.json RESULTS_DIR OUT.html
     python3 viewer/build.py --check DEVICE.json RESULTS_DIR OUT.html
@@ -129,7 +129,7 @@ def main():
     Path(args.out).write_text(page, encoding="utf-8")
     board = made["board"]
     print(f"{args.out}: {len(page.encode()) / 1e6:.2f} MB, {len(made['parts'])} parts, {len(made['nets'])} nets, "
-          f"{len(made['rooms'])} rooms, {len(made['findings'])} figures, "
+          f"{len(made['stations'])} stations, {len(made['findings'])} figures, "
           + (f"{len(board['plates'])} plates, {len(board['tracks'])} tracks, {len(board['vias'])} vias" if board else "no board yet")
           + f", stamp {made['stamp']['hash']}")
     if made["off"] and board:

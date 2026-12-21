@@ -279,9 +279,9 @@ def figures(made, device_path, results):
         if src not in known:
             known[src] = numbers(results / src)
         if round(float(f["value"]), 9) not in known[src]:
-            yield f"{f['room']}: {f['what']}: {f['value']} isn't in {src}"
+            yield f"{f['station']}: {f['what']}: {f['value']} isn't in {src}"
         if f["limit"] is not None and round(float(f["limit"]), 9) not in known[src] | of_device:
-            yield f"{f['room']}: {f['what']}: the limit {f['limit']} isn't in {src} nor in the device file"
+            yield f"{f['station']}: {f['what']}: the limit {f['limit']} isn't in {src} nor in the device file"
 
 
 def contrast():
@@ -327,7 +327,7 @@ def main():
         check("each track ends on a pad of its own net", nets_of_copper(made))
     elif made["board"]:
         skip("each track ends on a pad of its own net", f"the device file has changed {len(made['changed'])} parts since the board was drawn")
-    check("every figure is in the results", figures(made, device_path, results), f"{len(made['findings'])} figures of {len(made['rooms'])} rooms")
+    check("every figure is in the results", figures(made, device_path, results), f"{len(made['findings'])} figures of {len(made['stations'])} stations")
     for name, key, gone in (("scorecard.json", "scores", set()), ("materials.json", "materials", {"rows"})):
         if (results / name).exists():
             kept = {k: v for k, v in json.loads((results / name).read_text(encoding="utf-8")).items() if k not in gone}
@@ -392,21 +392,21 @@ def main():
         (tmp / "empty").mkdir()
         early = read_back(build.make(dev, tmp / "empty", commit="test")[0])
         check("a device with no board and no results comes through", [*whole(early, device), *joined(early, device), *(["it has a board"] if early["board"] else []),
-              *(f"{r['room']} says {r['verdict']}" for r in early["rooms"] if r["verdict"] != "not run"), *([] if len(early["off"]) == len(device["parts"]) else ["it doesn't say that no part is placed"])])
+              *(f"{r['station']} says {r['verdict']}" for r in early["stations"] if r["verdict"] != "not run"), *([] if len(early["off"]) == len(device["parts"]) else ["it doesn't say that no part is placed"])])
 
         shutil.copy(HERE / "fixtures" / "findings.json", res / "findings.json")
         made_up = json.loads((HERE / "fixtures" / "findings.json").read_text(encoding="utf-8"))
         more = read_back(build.make(dev, res, commit="test")[0])
-        rooms, bad = {r["room"]: r for r in more["rooms"]}, []
-        for room in made_up["rooms"]:
-            if rooms.get(room["room"], {}).get("verdict") != room["verdict"]:
-                bad.append(f"{room['room']} isn't shown as {room['verdict']}")
-            for f in room.get("findings", []):
-                if not any(g["room"] == room["room"] and g["value"] == f["value"] and g["limit"] == f.get("limit") and g["sense"] == f.get("sense", "at most") for g in more["findings"]):
+        stations, bad = {r["station"]: r for r in more["stations"]}, []
+        for station in made_up["stations"]:
+            if stations.get(station["station"], {}).get("verdict") != station["verdict"]:
+                bad.append(f"{station['station']} isn't shown as {station['verdict']}")
+            for f in station.get("findings", []):
+                if not any(g["station"] == station["station"] and g["value"] == f["value"] and g["limit"] == f.get("limit") and g["sense"] == f.get("sense", "at most") for g in more["findings"]):
                     bad.append(f"{f['what']} isn't shown")
-        if more["findings"][0]["room"] != "fixture-surge" or more["findings"][0]["share"] < 1.9:
+        if more["findings"][0]["station"] != "fixture-surge" or more["findings"][0]["share"] < 1.9:
             bad.append("the figure past its limit doesn't come first")
-        check("findings.json is shown as the rest is (made-up figures, from fixtures/)", bad, f"{len(made_up['rooms'])} rooms")
+        check("findings.json is shown as the rest is (made-up figures, from fixtures/)", bad, f"{len(made_up['stations'])} stations")
 
     print(f"{len(faults)} of the checks fail" if faults else "all of the checks pass")
     sys.exit(1 if faults else 0)

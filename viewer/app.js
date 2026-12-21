@@ -18,8 +18,9 @@ M.sheet.blocks.forEach((b, i) => {
 });
 parts.forEach(p => { p.block = M.sheet.blocks.findIndex(b => b.symbols.some(s => s.ref === p.ref)); });
 
-// ---- the rooms' figures, by the part or net that they are about ----
-const roomName = r => r.charAt(0).toUpperCase() + r.slice(1).replace(/-/g, " ");
+// ---- the stations' figures, by the part or net that they are about ----
+const stationName = r => r.charAt(0).toUpperCase() + r.slice(1).replace(/-/g, " ");
+const kindOf = r => (M.kinds || {})[r] === "design check" || (M.kinds || {})[r.split("-")[0]] === "design check" ? "check" : "station";
 const about = (t, name) => M.findings.filter(f => f.on.includes(t + ":" + name));
 parts.forEach(p => { p.figures = about("part", p.ref); p.heat = p.figures.find(f => f.unit === "°C" && f.limit !== null); });
 nets.forEach(n => { n.figures = about("net", n.name); });
@@ -623,7 +624,7 @@ function figure(f, open) {
   const what = open ? [on ? el("b", {}, nameOf(on)) : el("b", {}, "Board"), ", " + f.what.charAt(0).toLowerCase() + f.what.slice(1)] : f.what;
   return el(open && on ? "button" : "div", { class: "fig", on: open && on ? () => jump(on) : undefined },
     el("span", { class: "what" }, el("span", {}, what), el("span", { class: "num" }, said(f))), bar,
-    el("span", { class: "more" }, f.holds === false ? el("span", { class: "over" }, "Past its limit. ") : null, roomName(f.room) + " room.", f.mark ? ` ${mark(f.mark)}.` : "", !open && f.note ? " " + f.note : ""));
+    el("span", { class: "more" }, f.holds === false ? el("span", { class: "over" }, "Past its limit. ") : null, stationName(f.station) + " " + kindOf(f.station) + ".", f.mark ? ` ${mark(f.mark)}.` : "", !open && f.note ? " " + f.note : ""));
 }
 const netButton = i => el("button", { class: "tag", on: () => choose({ t: "net", i }, { move: true }) }, nets[i].name);
 const partButton = (i, more) => el("button", { class: "tag", on: () => choose({ t: "part", i }, { move: true }) }, parts[i].ref, more ? el("small", {}, more) : null);
@@ -635,7 +636,7 @@ function describePart(p) {
   return [
     el("p", { class: "does" }, p.says || p.does),
     M.off.includes(p.ref) ? el("p", { class: "again" }, "Not on the board yet. It is in the device file and in the schematic.") : M.changed.includes(p.ref) ? el("p", { class: "again" }, "The device file has changed this part since the board was drawn. Its place is from before that, and its figures may be too.") : null,
-    p.figures.length ? p.figures.map(f => figure(f)) : el("p", { class: "hint" }, "No room gives a figure for this part alone."),
+    p.figures.length ? p.figures.map(f => figure(f)) : el("p", { class: "hint" }, "No station gives a figure for this part alone."),
     el("h3", {}, "Joins"),
     el("ul", { class: "pins" }, p.pins.map(pin => {
       const others = pin.n >= 0 ? nets[pin.n].ends.filter(([i]) => parts[i] !== p) : [], limits = pin.min || pin.max;
@@ -654,7 +655,7 @@ function describePart(p) {
       row("Case", `${p.land}, ${num(p.height)} mm high`),
       p.place ? row("On the board", `${num(p.place.x)} mm from the left, ${num(p.place.y)} mm from the top, turned ${p.place.turn}°`) : [],
       p.ceiling ? row("Ceiling", p.ceiling.amount, p.ceiling.mark ? el("em", {}, ` ${mark(p.ceiling.mark)}: ${p.ceiling.from}`) : null) : []),
-    p.facts.length ? el("details", {}, el("summary", {}, "Figures that the rooms use for it"),
+    p.facts.length ? el("details", {}, el("summary", {}, "Figures that the stations use for it"),
       el("dl", {}, p.facts.map(f => row(f.name, f.amount, f.mark ? el("em", {}, ` ${mark(f.mark)}: ${f.from}`) : null)))) : null,
   ];
 }
@@ -679,7 +680,7 @@ function describeNet(n, i) {
     levels.length ? [el("h3", {}, "Voltage, as the design states it"), el("ul", { class: "pins" }, levels)] : null,
     el("h3", {}, "The copper"),
     el("dl", {}, row("Current", n.amps, n.why ? el("em", {}, ` ${n.why}`) : ""),
-      n.width ? row("Least width", `${num(n.width)} mm`, el("em", {}, " for its current, says the board room")) : [],
+      n.width ? row("Least width", `${num(n.width)} mm`, el("em", {}, " for its current, says the board check")) : [],
       row("Pieces", copperOf(i))),
   ];
 }
@@ -694,7 +695,7 @@ function fill() {
   const box = $("said"), s = state.sel;
   box.replaceChildren();
   $("sheet").hidden = !s && !large.matches;
-  $("lead").hidden = !!s || large.matches || state.view === "rooms";
+  $("lead").hidden = !!s || large.matches || state.view === "stations";
   $("legend").hidden = !!s && !large.matches;
   if (!s) { box.append(...nothingChosen().flat(9).filter(Boolean)); return; }
   const p = s.t === "part" ? parts[s.i] : null, n = p ? null : nets[s.i];
@@ -745,13 +746,13 @@ function hidden(p) {
 }
 function jump(sel) {
   const there = sel.t === "part" ? parts[sel.i].place : board && netBox(sel.i);
-  if (state.view === "rooms") view(there ? "board" : "schematic");
+  if (state.view === "stations") view(there ? "board" : "schematic");
   else if (state.view !== "schematic" && !there) view("schematic");
   choose(sel, { move: true });
 }
 
 // ---- views, and the address ----
-const VIEWS = ["board", "schematic", "rooms", "scores", "3d"].filter(v => v !== "scores" || M.scores || M.materials);
+const VIEWS = ["board", "schematic", "stations", "scores", "3d"].filter(v => v !== "scores" || M.scores || M.materials);
 const slug = t => t.replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "") || "x";
 let quietHash = "";
 function hash() {
@@ -763,7 +764,7 @@ function fromHash(first) {
   if (location.hash === quietHash && !first) return;
   const s = location.hash.match(/^#scores(?:-(\w+))?$/);
   if (s && scores) { scores.show(s[1]); view("scores"); return; }
-  const m = location.hash.match(/^#(board|schematic|rooms|3d)(?:-(part|net)-(.+))?$/);
+  const m = location.hash.match(/^#(board|schematic|stations|3d)(?:-(part|net)-(.+))?$/);
   if (!m) { if (first) view("board"); return; }
   view(m[1]);
   if (m[2]) { const i = (m[2] === "part" ? parts.map(p => p.ref) : nets.map(n => n.name)).findIndex(n => slug(n) === m[3]); if (i >= 0) choose({ t: m[2], i }, { move: true, jump: true }); }
@@ -772,7 +773,7 @@ function view(name) {
   state.view = name; state.again = null;
   for (const v of VIEWS) $("v-" + v).hidden = v !== name;
   for (const b of document.querySelectorAll(".tabs button")) b.setAttribute("aria-current", b.dataset.view === name);
-  const full = name === "rooms" || name === "scores";
+  const full = name === "stations" || name === "scores";
   document.querySelector("main").classList.toggle("full", full);
   hover(null);
   if (name === "3d" && !solid) solid = Solid({ M, parts, nets, board, canvas: $("c-3d"), note: $("w-3d"), ink, state, calm, large, choose, hover, litNow: () => litNow, texture, low: () => large.matches || $("sheet").hidden ? 0 : $("sheet").offsetHeight });
@@ -813,12 +814,12 @@ function texture(canvas, back) {
   }
 }
 
-// ---- the rooms ----
+// ---- the stations ----
 function headline() {
-  const bad = M.rooms.filter(r => r.verdict === "fail"), idle = M.rooms.filter(r => r.verdict === "not run");
-  if (bad.length) return `${several(bad.length, "room")} of ${M.rooms.length} ${bad.length === 1 ? "fails" : "fail"}`;
-  if (idle.length === M.rooms.length) return "No room has been run yet";
-  return idle.length ? `${M.rooms.length - idle.length} of ${M.rooms.length} rooms pass, ${idle.length} not run` : `All ${M.rooms.length} rooms pass`;
+  const bad = M.stations.filter(r => r.verdict === "fail"), idle = M.stations.filter(r => r.verdict === "not run");
+  if (bad.length) return `${several(bad.length, "station")} of ${M.stations.length} ${bad.length === 1 ? "fails" : "fail"}`;
+  if (idle.length === M.stations.length) return "No station has been run yet";
+  return idle.length ? `${M.stations.length - idle.length} of ${M.stations.length} stations pass, ${idle.length} not run` : `All ${M.stations.length} stations pass`;
 }
 const verdict = v => el("span", { class: "verdict" + (v === "fail" ? " fail" : v === "pass" ? "" : " none") }, icon(v === "pass" || v === "fail" ? v : "none"), v === "pass" ? "Pass" : v === "fail" ? "Fail" : "Not run");
 const behind = () => {
@@ -827,7 +828,7 @@ const behind = () => {
   if (!board) return "The board has not been placed yet. The schematic shows every part.";
   return [M.off.length ? `Not on the board yet: ${list(M.off)}.` : "", M.changed.length ? `Changed in the device file since the board was drawn: ${list(M.changed)}.` : "", M.gone.length ? `On the board and no longer in the device file: ${list(M.gone)}.` : ""].filter(Boolean).join(" ");
 };
-function rooms() {
+function stations() {
   const rows = M.findings.filter(f => f.share !== null), late = behind();
   let open = false;
   const list = el("div", { id: "closest" }), more = el("button", { class: "all", on: () => { open = !open; write(); } });
@@ -837,21 +838,21 @@ function rooms() {
   };
   write();
   more.hidden = rows.length <= 8;
-  addEventListener("claude:export", e => e.detail.setRows("#closest", rows.map(f => ({ On: f.on.map(o => o.replace(/^\w+:/, "")).join(", "), What: f.what, Figure: said(f), "Part of limit": percent(f.share), Room: f.room, Note: f.note }))));
+  addEventListener("claude:export", e => e.detail.setRows("#closest", rows.map(f => ({ On: f.on.map(o => o.replace(/^\w+:/, "")).join(", "), What: f.what, Figure: said(f), "Part of limit": percent(f.share), Station: f.station, Note: f.note }))));
   const files = M.stamp.files.join(", ");
-  $("v-rooms").append(el("div", { class: "wide" },
+  $("v-stations").append(el("div", { class: "wide" },
     el("h2", {}, headline()),
-    el("p", {}, "Each room reads the same device file, asks one question and ends in a pass or a fail."),
+    el("p", {}, "A test station measures a built unit as a laboratory's rig would; a design check reads the files alone. Each reads the same device file, asks one question and ends in a pass or a fail."),
     late ? el("p", { class: "warn" }, board ? late + " A verdict here may be from before that change." : late) : null,
     el("div", { class: "two" },
-      rows.length ? el("div", { class: "near" }, el("h3", {}, "Closest to the limit"), el("p", { class: "hint" }, "How much of each limit is used, over all rooms. Tap a row to see it on the board."), list, more) : el("p", {}, "No room has given a figure yet."),
-      el("div", { class: "rooms" }, el("h3", {}, "The rooms"), M.rooms.map(r => {
-        const mine = rows.find(f => f.room === r.room);
-        return el("article", { class: "room", id: "room-" + slug(r.room) }, el("header", {}, el("h3", {}, roomName(r.room)), verdict(r.verdict)),
+      rows.length ? el("div", { class: "near" }, el("h3", {}, "Closest to the limit"), el("p", { class: "hint" }, "How much of each limit is used, over all stations. Tap a row to see it on the board."), list, more) : el("p", {}, "No station has given a figure yet."),
+      el("div", { class: "stations" }, el("h3", {}, "The stations"), M.stations.map(r => {
+        const mine = rows.find(f => f.station === r.station);
+        return el("article", { class: "station", id: "station-" + slug(r.station) }, el("header", {}, el("h3", {}, stationName(r.station) + " " + kindOf(r.station)), verdict(r.verdict)),
           r.asks ? el("p", { class: "ask" }, r.asks) : null, r.says ? el("p", { class: "says" }, r.says.replace(/ us\b/g, " μs")) : null,
           r.odd ? el("p", { class: "again" }, r.odd) : null,
-          mine ? figure(mine, true) : el("p", { class: "hint" }, r.verdict === "not run" ? "There is no result for this room yet." : "This room gives no figure beside a limit."),
-          r.lines.length ? el("details", {}, el("summary", {}, "What the room printed"), el("pre", { tabindex: "0" }, r.lines.join("\n"))) : null);
+          mine ? figure(mine, true) : el("p", { class: "hint" }, r.verdict === "not run" ? "There is no result for this station yet." : "This station gives no figure beside a limit."),
+          r.lines.length ? el("details", {}, el("summary", {}, "What the station printed"), el("pre", { tabindex: "0" }, r.lines.join("\n"))) : null);
       }))),
     el("div", { class: "foot" }, el("p", {}, M.about),
       el("p", {}, "A bar shows the figure as a part of its limit. Where the limit is a least, it shows the limit as a part of the figure. So 100 % is the limit itself."),
@@ -868,7 +869,7 @@ function search() {
   const found = all.filter(h => q.split(/\s+/).every(w => h.key.includes(w))).sort((a, b) => q ? rank(a) - rank(b) : 0);
   const line = h => {
     const p = h.t === "part" ? parts[h.i] : null, n = nets[h.i], f = p && p.figures[0];
-    return el("button", { class: "hit", on: () => { find(false); if (state.view === "rooms") view(p && !p.place ? "schematic" : "board"); choose(h, { move: true }); } },
+    return el("button", { class: "hit", on: () => { find(false); if (state.view === "stations") view(p && !p.place ? "schematic" : "board"); choose(h, { move: true }); } },
       el("b", {}, nameOf(h)), el("span", {}, p ? p.what + (p.value ? ", " + p.value : "") : n.word), el("em", {}, p ? (f && f.share !== null ? percent(f.share) : "") : several(n.ends.length, "pin")));
   };
   const group = t => { const g = found.filter(h => h.t === t); return g.length ? [el("h3", {}, several(g.length, t)), ...g.map(line)] : []; };
@@ -906,10 +907,10 @@ addEventListener("keydown", e => {
   if (e.key === "Escape") { if (!$("find").hidden) find(false); else if (state.sel) choose(null); }
   else if (e.key === "/" && $("find").hidden && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); find(true); }
 });
-$("lead").addEventListener("click", () => view("rooms"));
+$("lead").addEventListener("click", () => view("stations"));
 {
   const f = M.findings.find(q => q.share !== null && target(q)) || M.findings[0];
-  $("lead").append(el("span", {}, el("b", {}, headline() + ". "), f ? el("span", { class: "then" }, `Closest ${f.on[0].split(":")[0]}: ${f.on[0].replace(/^\w+:/, "")}, ${said(f)}.`) : ""), el("span", { class: "go" }, "Rooms"));
+  $("lead").append(el("span", {}, el("b", {}, headline() + ". "), f ? el("span", { class: "then" }, `Closest ${f.on[0].split(":")[0]}: ${f.on[0].replace(/^\w+:/, "")}, ${said(f)}.`) : ""), el("span", { class: "go" }, "Stations"));
 }
 {
   // The panel's height: drag the grip, or tap it to go between short and tall.
@@ -933,13 +934,13 @@ if (!board) { $("layers").hidden = true; for (const q of document.querySelectorA
 function theme() { colours(); copper.key = null; repaint(); if (solid) solid.theme(); }
 matchMedia("(prefers-color-scheme:dark)").addEventListener("change", theme);
 new MutationObserver(theme).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
-large.addEventListener("change", () => { fill(); if (state.view === "rooms" || state.view === "scores") $("sheet").hidden = true; });
+large.addEventListener("change", () => { fill(); if (state.view === "stations" || state.view === "scores") $("sheet").hidden = true; });
 addEventListener("hashchange", () => fromHash(false));
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(repaint);
-const scores = M.scores || M.materials ? Scores({ M, el, icon, num, withUnit, percent, several, roomName, verdict, root: $("score-page"), strip: $("score-pages"), openRoom: name => { view("rooms"); const r = $("room-" + slug(name)); if (r) r.scrollIntoView({ block: "start" }); } }) : null;
+const scores = M.scores || M.materials ? Scores({ M, el, icon, num, withUnit, percent, several, stationName, verdict, root: $("score-page"), strip: $("score-pages"), openStation: name => { view("stations"); const r = $("station-" + slug(name)); if (r) r.scrollIntoView({ block: "start" }); } }) : null;
 if (scores) $("score-pages").addEventListener("turned", hash); else document.querySelector("[data-view=scores]").remove();
 document.querySelector(".tabs").style.setProperty("--tabs", VIEWS.length);
-colours(); rooms(); fromHash(true);
+colours(); stations(); fromHash(true);
 // For the test in a browser: where a thing is on the screen now, and what is chosen.
 window.viewer = {
   state, M,

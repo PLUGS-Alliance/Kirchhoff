@@ -3,7 +3,7 @@
  "figures": {
   "loss": {"name": "Energy lost", "unit": "%", "times": 100, "station": "loads"},
   "margin": {"name": "Least margin on a hard limit", "unit": "%", "times": 100, "station": null},
-  "heat": {"name": "Room under the hottest part's limit", "unit": "%", "times": 100, "station": "heat"},
+  "heat": {"name": "Headroom under the hottest part's limit", "unit": "%", "times": 100, "station": "heat"},
   "price": {"name": "Price of the parts", "unit": "US$", "times": 1, "station": "catalogue"},
   "mass": {"name": "Mass of the parts", "unit": "g", "times": 1, "station": "catalogue"}
  },

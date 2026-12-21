@@ -7,7 +7,7 @@
 use crate::amount::{round_to, si};
 use crate::circuit::{net, truthy, Circuit, Net, Nets, Part};
 use crate::data::{has, items, path, text_at};
-use crate::rooms::{finding, Finding, Room};
+use crate::stations::{finding, Finding, Station};
 use json::Json;
 use std::f64::consts::PI;
 
@@ -328,7 +328,7 @@ fn after_five(text: &str) -> String {
     out
 }
 
-pub fn small(c: &Circuit, facts: &BoardFacts) -> Result<Room, String> {
+pub fn small(c: &Circuit, facts: &BoardFacts) -> Result<Station, String> {
     let mut listed = Vec::new();
     for p in &c.parts {
         listed.push(listed_pins(c, p)?);
@@ -376,7 +376,7 @@ pub fn small(c: &Circuit, facts: &BoardFacts) -> Result<Room, String> {
         };
         says.push_str(format!(", the first at {}", after_five(place.as_str())).as_str());
     }
-    Ok(Room { name: String::from("small"), says, findings: b.findings })
+    Ok(Station { name: String::from("small"), says, findings: b.findings })
 }
 
 fn rules(b: &mut Board) -> Result<(), String> {

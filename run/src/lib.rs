@@ -133,7 +133,7 @@ fn pipe() -> Result<(Descriptor, Descriptor), String> {
 
 // ---- The C library's part
 
-/// glibc's `posix_spawn_file_actions_t` has 80 bytes, and its `posix_spawnattr_t` 336. These have room to spare.
+/// glibc's `posix_spawn_file_actions_t` has 80 bytes, and its `posix_spawnattr_t` 336. These have margin to spare.
 #[repr(C)]
 struct FileActions {
     space: [u64; 16],

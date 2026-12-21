@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Plants faults in the firmware, one at a time, and looks whether the rooms refuse them.
+"""Plants faults in the firmware, one at a time, and looks whether the stations refuse them.
 
     python3 tests/firmware.py TWIN OUT
 
 Each one is a change to the program's source, to how it's built, or to what stands on the board around the chip. The
-changed program is built for the chip and runs on the chip's model: first the firmware room, then, if that one finds
-nothing, the quick search of the trip room. A fault counts as found if a room fails, or if the build stops. The sound
-changes have to pass both rooms. The score is 1, less the share of faults missed, less the share of sound ones refused.
+changed program is built for the chip and runs on the chip's model: first the firmware station, then, if that one finds
+nothing, the quick search of the trip station. A fault counts as found if a station fails, or if the build stops. The sound
+changes have to pass both stations. The score is 1, less the share of faults missed, less the share of sound ones refused.
 """
 import json, pathlib, shutil, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
@@ -119,13 +119,13 @@ def trial(twin, out, name, edits, more):
     return look(twin, out, 'firmware')
 
 
-def look(twin, out, room):
-    """Whether a room refuses the program in this folder, and why."""
-    done = subprocess.run([twin, str(out / 'board.json'), room, str(out / room), str(out)], capture_output=True, text=True)
+def look(twin, out, station):
+    """Whether a station refuses the program in this folder, and why."""
+    done = subprocess.run([twin, str(out / 'board.json'), station, str(out / station), str(out)], capture_output=True, text=True)
     if not done.returncode:
         return None
     said = [line.strip() for line in (done.stdout + done.stderr).splitlines() if 'fault:' in line or line.startswith('twin:')]
-    return f"{room}: {said[0].replace('fault: ', '') if said else 'it stopped'}"
+    return f"{station}: {said[0].replace('fault: ', '') if said else 'it stopped'}"
 
 
 def main():
@@ -133,7 +133,7 @@ def main():
     only = sys.argv[3] if len(sys.argv) > 3 else ''
     cases, missed, alarms = [], 0, 0
     all = [(faulty, *one) for faulty, group in ((True, FAULTS), (False, SOUND)) for one in group if only in one[0]]
-    # The firmware room takes one core, and the trip room takes twelve.
+    # The firmware station takes one core, and the trip station takes twelve.
     with ThreadPoolExecutor(10) as several, ThreadPoolExecutor(2) as few:
         first = [several.submit(trial, twin, out / f'trial-{k}', name, edits, more) for k, (_, name, edits, more) in enumerate(all)]
         second = [few.submit(lambda k=k, one=one: one.result() or look(twin, out / f'trial-{k}', 'trip-quick')) for k, one in enumerate(first)]
