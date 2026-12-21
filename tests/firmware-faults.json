@@ -88,8 +88,8 @@
    "faulty": true,
    "edits": [],
    "device": [
-    "\"sampling\": [\"95 half-cycles\"",
-    "\"sampling\": [\"5 half-cycles\""
+    "\"sampling\": [\n      \"95 half-cycles\"",
+    "\"sampling\": [\n      \"5 half-cycles\""
    ]
   },
   {
@@ -245,8 +245,8 @@
    "faulty": true,
    "edits": [],
    "device": [
-    "\"watchdog\": [\"32 steps\"",
-    "\"watchdog\": [\"4000 steps\""
+    "\"watchdog\": [\n      \"32 steps\"",
+    "\"watchdog\": [\n      \"4000 steps\""
    ]
   },
   {
@@ -325,8 +325,8 @@
    "edits": [
     [
      "main.rs",
-     "    if !locked() {",
-     "    if false {"
+     "    let lock = locked();",
+     "    let lock = true;"
     ]
    ]
   },
@@ -442,12 +442,10 @@
   {
    "name": "the control’s wait cut to a minute",
    "faulty": true,
-   "edits": [
-    [
-     "settings",
-     "wait: 36660,",
-     "wait: 7332,"
-    ]
+   "edits": [],
+   "device": [
+    "\"wait\": [\n      \"36660 readings\"",
+    "\"wait\": [\n      \"7332 readings\""
    ]
   },
   {
@@ -493,8 +491,8 @@
    "faulty": true,
    "edits": [],
    "board": [
-    "\"crystal\": [\"8 MHz\"",
-    "\"crystal\": [\"8.4 MHz\""
+    "\"crystal\": [\n      \"8 MHz\"",
+    "\"crystal\": [\n      \"8.4 MHz\""
    ]
   },
   {
@@ -520,8 +518,8 @@
    "faulty": false,
    "edits": [],
    "device": [
-    "\"watchdog\": [\"32 steps\"",
-    "\"watchdog\": [\"33 steps\""
+    "\"watchdog\": [\n      \"32 steps\"",
+    "\"watchdog\": [\n      \"33 steps\""
    ]
   },
   {
@@ -529,8 +527,8 @@
    "faulty": false,
    "edits": [],
    "board": [
-    "\"slow_clock\": [\"29.5 kHz\"",
-    "\"slow_clock\": [\"34 kHz\""
+    "\"slow_clock\": [\n      \"29.5 kHz\"",
+    "\"slow_clock\": [\n      \"34 kHz\""
    ]
   },
   {
@@ -538,8 +536,8 @@
    "faulty": false,
    "edits": [],
    "board": [
-    "\"crystal_starts\": [\"2 ms\"",
-    "\"crystal_starts\": [\"5 ms\""
+    "\"crystal_starts\": [\n      \"2 ms\"",
+    "\"crystal_starts\": [\n      \"5 ms\""
    ]
   },
   {
@@ -547,8 +545,8 @@
    "faulty": false,
    "edits": [],
    "device": [
-    "\"sampling\": [\"95 half-cycles\"",
-    "\"sampling\": [\"185 half-cycles\""
+    "\"sampling\": [\n      \"95 half-cycles\"",
+    "\"sampling\": [\n      \"185 half-cycles\""
    ]
   },
   {
