@@ -1,0 +1,44 @@
+load("@rattle//bazel:rules.bzl", "rattle_binary", "rattle_library", "rattle_test")
+
+# The papers that go with the device, and a drawing of its box: a port of papers/build.py that writes the same files,
+# byte for byte. A pure core: it reads files and the specification only through viewer_build's World port. Its words,
+# colours, limits and file names are papers/<device>.json's, the file the Python reads too.
+rattle_library(
+    name = "papers_build",
+    srcs = glob(["src/**"]),
+    visibility = ["//visibility:public"],
+    deps = [
+        "//pyjson",
+        "//pyre",
+        "//viewer_build",
+        "@rattle//library/std",
+    ],
+)
+
+# The core's #[test] functions: format, fill, escape, amounts and the screws' places, against what Python gives.
+rattle_test(
+    name = "test",
+    crate = ":papers_build",
+)
+
+# `bazel run //papers_build:papers_build_cli -- DEVICE.json RESULTS_DIR [--check]`: papers/build.py's command line.
+# It reads and writes files and composes with the pinned specification through //viewer_build:disk, which calls the
+# C library, so no proof covers it.
+rattle_binary(
+    name = "papers_build_cli",
+    srcs = ["cli/papers_build.rs"],
+    cc_deps = [],
+    o3 = True,
+    proofs = [],
+    proved = False,
+    root = "cli/papers_build.rs",
+    specs = [],
+    deps = [
+        ":papers_build",
+        "//pyjson",
+        "//spec/core:spec_core",
+        "//spec/pinned:spec_pinned",
+        "//viewer_build:disk",
+        "@rattle//library/std",
+    ],
+)
