@@ -102,7 +102,7 @@ Each port is merged into `whole-bench` only once it gives the Python's results o
 | the rename of *room* to station | all | merged (9e92dc7) | 24 of 24 Bazel test targets; stages equal | every proof still proves |
 | `tests/carry.py`, `stations.py`, `keep.py`, `firmware.py`, `control.py`, `planted.py`, `spice.py`, `bench/compare.py`, `firmware/build.py` | new crate | in progress | | |
 | `materials/`, `bench/faults/`, `bench/test.py`, `tests/refusals.py`, `score.py`, `kicad*.py`, `client.py` | new crate and `#[test]`s | in progress | | |
-| `viewer/model.py`, `sheet.py`, `symbols.py`, `build.py`, `papers/build.py` | new crates; the page stays JavaScript, which a phone's browser runs | in progress | | |
+| `viewer/model.py`, `sheet.py`, `symbols.py`, `build.py`, `papers/build.py` | `viewer_build/`, `papers_build/`, `page_safe/`, `pyre/`; the page stays JavaScript, which a phone's browser runs | merged (867e396) | every page and paper, byte for byte, on seven scenarios and fifteen results folders; rechecked on three | the page escapes its words; its model can't close the script tag; findings never make a verdict better |
 
 What a port found in the Python is in `review/findings.json`, with a fate for each: a hand-in could replace a board part (`J1_B`), three wiring rules the brief never stated, a stage 3 verdict that rests on one draw.
 
