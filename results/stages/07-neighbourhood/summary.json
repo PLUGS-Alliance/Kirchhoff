@@ -20,12 +20,12 @@
    "specification/classes/micro-inverter.json": "08be0db8ee2b8d31471fff7485829d655ea0d44022430b35fa31d1d564b95127",
    "specification/common.json": "b583be2918be0508564c13b184861b2d95b28370a1bd83d3189ca4cddfbb5820"
   },
-  "limits": "requirements/limits/micro-inverter.json@bf06bfa404f5",
-  "tests": "requirements/micro-inverter.json@c797f9ad616e",
-  "bench": "87 files of graders@6ee17c574410",
+  "limits": "requirements/limits/micro-inverter.json@c9b023693e2f",
+  "tests": "requirements/micro-inverter.json@ac469d1044db",
+  "bench": "117 files of graders@4dc1fa7081b5",
   "pool": "24 files@d0394692e219",
   "weights": "bench/weights.json@477975a134f1",
-  "id": "66597c751045"
+  "id": "0c16c2ebd6d7"
  },
  "device": {
   "street": "the default suburb: 50 kVA, 6 to 12 homes, rooftop systems on 0 to 30 % of homes",
@@ -46,7 +46,7 @@
  },
  "inputs_line": "31 inputs: 6 K, 8 E, 17 ?",
  "models_agree": "8 of 8 comparisons with plugs-models feeder",
- "predictions_sha256": "28eb93bcc83c4cb0c6f4ed108289898190123543e2f7870ed0efdca9c402d762",
+ "predictions_sha256": "f1b4bc2e804e225f6540836c0533e9907fb0496c8839865f953f2e677a46e971",
  "why_not_yet": "The physical half needs a wire owner and one transformer: meters at the transformer and at the far customer's service, the units in some homes on that street, and a year of 1-minute data. The island case needs the twin's Rust rig with many inverters on one bus (GAPS 12), then a test station with 4 or more units on one isolated transformer.",
  "check": "the check: predict now, measure at Rev 2",
  "counterpart": "a street on one transformer with a wire owner (Rev 2)",
