@@ -40,7 +40,7 @@ pub struct Departure {
     pub second: (u32, u32),
 }
 
-/// A place where the referee's protection unit leaves Arm's manual, and the flaw that makes ours do the same.
+/// A place where a unit or a part of the referee's leaves its manual, and the flaw that makes ours do the same.
 pub struct Followed {
     pub id: String,
     pub flaw: String,
@@ -75,6 +75,16 @@ pub struct Station {
     pub departures: Vec<Departure>,
     pub llvm: Vec<Slip>,
     pub followed: Vec<Followed>,
+    /// How many scenes each kind of part has, their seed, and the converters' reference in volts.
+    pub timer_scenes: u32,
+    pub port_scenes: u32,
+    pub converter_scenes: u32,
+    pub parts_seed: u64,
+    pub reference: f64,
+    pub part_clocks_apart: u32,
+    pub codes_apart: u32,
+    /// Where the referee's parts leave their maker's manual.
+    pub bent: Vec<Followed>,
 }
 
 fn field<'a>(of: &'a Json, path: &str) -> Result<&'a Json, String> {
@@ -193,6 +203,17 @@ pub fn read(source: &str) -> Result<Station, String> {
     for item in list(file, "protection_departures")? {
         followed.push(Followed { id: text(item, "id")?, flaw: text(item, "flaw")? });
     }
+    let mut bent = Vec::new();
+    for item in list(file, "part_departures")? {
+        bent.push(Followed { id: text(item, "id")?, flaw: text(item, "flaw")? });
+    }
+    let reference = match field(file, "checks.parts.reference")? {
+        Json::List(three) => match three.first() {
+            Some(Json::Text(volts)) => cortex::facts::measure(volts),
+            _ => None,
+        },
+        _ => None,
+    };
     Ok(Station {
         toolchain: text(file, "assembler.toolchain")?,
         mips: number(file, "referee.million_instructions_per_second")?,
@@ -215,5 +236,13 @@ pub fn read(source: &str) -> Result<Station, String> {
         departures,
         llvm,
         followed,
+        timer_scenes: number(file, "checks.parts.timer_scenes")?,
+        port_scenes: number(file, "checks.parts.port_scenes")?,
+        converter_scenes: number(file, "checks.parts.converter_scenes")?,
+        parts_seed: number(file, "checks.parts.seed")? as u64,
+        reference: reference.ok_or_else(|| String::from("'checks.parts.reference' is not a voltage"))?,
+        part_clocks_apart: number(file, "limits.part_clocks_apart")?,
+        codes_apart: number(file, "limits.codes_apart")?,
+        bent,
     })
 }

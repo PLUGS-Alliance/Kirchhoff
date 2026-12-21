@@ -5,6 +5,8 @@
 //! another part would see. Counting down, capturing, following another timer, dead time and breaks are not in it, and
 //! the model stops if a program asks for them.
 
+use crate::flaws::{Flaws, PartFlaw};
+
 /// What the chip's file says of a timer.
 #[derive(Clone, Copy)]
 pub struct TimerFacts {
@@ -19,22 +21,6 @@ pub struct TimerFacts {
     /// The interrupt of its compares, if that is another one than the update's.
     pub compare_interrupt: Option<u32>,
 }
-
-/// A way in which a check spoils the timers. Never set in use.
-#[derive(Clone, Copy, PartialEq, Debug)]
-pub enum TimerFlaw {
-    /// The period is one count short.
-    ShortPeriod,
-    /// The divider divides by its register, not by one more.
-    DividesByLess,
-    /// A match comes one count late.
-    LateMatch,
-    /// New values are taken at once, whatever the program asked for.
-    TakesAtOnce,
-}
-
-pub const TIMER_FLAWS: [TimerFlaw; 4] =
-    [TimerFlaw::ShortPeriod, TimerFlaw::DividesByLess, TimerFlaw::LateMatch, TimerFlaw::TakesAtOnce];
 
 const NEVER: u64 = u64::MAX;
 
@@ -71,7 +57,7 @@ pub struct Timer {
     /// The time at which all this holds, and how many of the processor's clocks one of its own takes.
     at: u64,
     pub ratio: u64,
-    pub flaw: Option<TimerFlaw>,
+    pub flaws: Flaws,
 }
 
 impl Timer {
@@ -80,7 +66,7 @@ impl Timer {
         Timer {
             facts, control: 0, tells: 0, interrupts: 0, status: 0, modes: [0; 2], outputs: 0, main: 0, count: 0,
             phase: 0, divide: 0, next_divide: 0, end, next_end: end, repeats: 0, left: 0,
-            channels: [Channel { value: 0, next: 0, level: false }; 4], at: 0, ratio: 1, flaw: None,
+            channels: [Channel { value: 0, next: 0, level: false }; 4], at: 0, ratio: 1, flaws: Flaws::NONE,
         }
     }
 
@@ -96,11 +82,11 @@ impl Timer {
 
     /// The last count of a period.
     fn last(&self) -> u32 {
-        if self.flaw == Some(TimerFlaw::ShortPeriod) { self.end - 1 } else { self.end }
+        if self.flaws.has(PartFlaw::ShortPeriod) { self.end - 1 } else { self.end }
     }
 
     fn by(&self) -> u64 {
-        if self.flaw == Some(TimerFlaw::DividesByLess) { self.divide.max(1) as u64 } else { self.divide as u64 + 1 }
+        if self.flaws.has(PartFlaw::DividesByLess) { self.divide.max(1) as u64 } else { self.divide as u64 + 1 }
     }
 
     fn mode(&self, k: usize) -> u32 {
@@ -109,13 +95,13 @@ impl Timer {
     }
 
     fn is_preloaded(&self, k: usize) -> bool {
-        self.modes[k >> 1] >> (8 * (k & 1) + 3) & 1 == 1 && self.flaw != Some(TimerFlaw::TakesAtOnce)
+        self.modes[k >> 1] >> (8 * (k & 1) + 3) & 1 == 1 && !self.flaws.has(PartFlaw::TakesAtOnce)
     }
 
     /// The counter has passed from one value to the next, up to another. Each compare on the way matches.
     fn pass(&mut self, first: u32, last: u32) {
         for k in 0..self.facts.channels as usize {
-            let late = (self.flaw == Some(TimerFlaw::LateMatch)) as u32;
+            let late = (self.flaws.has(PartFlaw::LateMatch)) as u32;
             let value = self.channels[k].value.saturating_add(late);
             if value >= first && value <= last {
                 self.matches(k);
@@ -325,13 +311,13 @@ impl Timer {
             }
             0x28 => {
                 self.next_divide = value & 0xFFFF;
-                if self.flaw == Some(TimerFlaw::TakesAtOnce) {
+                if self.flaws.has(PartFlaw::TakesAtOnce) {
                     self.divide = self.next_divide;
                 }
             }
             0x2C => {
                 self.next_end = value & self.top();
-                if self.control >> 7 & 1 == 0 || self.flaw == Some(TimerFlaw::TakesAtOnce) {
+                if self.control >> 7 & 1 == 0 || self.flaws.has(PartFlaw::TakesAtOnce) {
                     if self.end == 0 {
                         self.at = now;
                     }

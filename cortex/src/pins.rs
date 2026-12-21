@@ -3,6 +3,8 @@
 //! The rules are those of ST's manual RM0440, chapter 9. What stands at a pin from outside, and what a timer sends to
 //! it, comes from the chip around the port.
 
+use crate::flaws::{Flaws, PartFlaw};
+
 /// What a port's registers hold after a reset.
 #[derive(Clone, Copy)]
 pub struct PortFacts {
@@ -38,6 +40,7 @@ pub struct Port {
     locks: u32,
     key: u32,
     locked: bool,
+    pub flaws: Flaws,
 }
 
 /// Two bits for each pin that `pins` names.
@@ -54,7 +57,7 @@ impl Port {
     pub fn new(facts: PortFacts) -> Port {
         Port {
             facts, mode: facts.mode, open: 0, speed: facts.speed, pull: facts.pull, out: 0, roles: [0; 2], locks: 0,
-            key: 0, locked: false,
+            key: 0, locked: false, flaws: Flaws::NONE,
         }
     }
 
@@ -75,6 +78,7 @@ impl Port {
     /// The level that the chip's own weak resistor pulls to.
     pub fn pull(&self, pin: u32) -> Option<bool> {
         match self.pull >> (2 * pin) & 3 {
+            _ if self.flaws.has(PartFlaw::NoPulls) => None,
             1 => Some(true),
             2 => Some(false),
             _ => None,
@@ -105,7 +109,7 @@ impl Port {
 
     /// Writes the bits of a register that `lanes` covers. False if there is no such register.
     pub fn write(&mut self, offset: u32, value: u32, lanes: u32) -> bool {
-        let shut = if self.locked { self.locks } else { 0 };
+        let shut = if self.locked && !self.flaws.has(PartFlaw::ForgetsTheKey) { self.locks } else { 0 };
         let mixed = |old: u32, fixed: u32| {
             let free = lanes & !fixed;
             old & !free | value & free
@@ -117,6 +121,9 @@ impl Port {
             0x0C => self.pull = mixed(self.pull, pairs(shut)),
             0x10 => {}
             0x14 => self.out = mixed(self.out, 0) & 0xFFFF,
+            0x18 if self.flaws.has(PartFlaw::ClearingWins) => {
+                self.out = (self.out | value & lanes & 0xFFFF) & !((value & lanes) >> 16);
+            }
             // Setting a pin wins over clearing it.
             0x18 => self.out = self.out & !((value & lanes) >> 16) | value & lanes & 0xFFFF,
             0x1C => self.turn_key(value & lanes),

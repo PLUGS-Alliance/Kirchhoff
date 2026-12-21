@@ -8,13 +8,14 @@
 use crate::amplifier::Amplifier;
 use crate::board::{Board, Pin, Source};
 use crate::clocks::{After, Clocks, Gate, Supply};
-use crate::converter::{Ask, ConverterFlaw, Converters, Input, Moment};
+use crate::converter::{Ask, Converters, Input, Moment};
 use crate::cpu::Trap;
 use crate::facts::{Facts, PartKind};
+use crate::flaws::PartFlaw;
 use crate::flash::{Flash, Stored};
 use crate::nvic;
 use crate::pins::{Mode, Port};
-use crate::timer::{Timer, TimerFlaw};
+use crate::timer::Timer;
 use crate::watchdog::{Independent, Requests};
 use crate::{Cause, Chip};
 
@@ -62,8 +63,9 @@ impl Chip {
                     (Part::Clocks(new), Part::Clocks(old)) => *new = old.restarted(after),
                     (Part::Supply(new), Part::Supply(old)) => *new = old.restarted(),
                     (Part::Flash(new), Part::Flash(old)) => *new = old.restarted(),
-                    (Part::Timer(new), Part::Timer(old)) => new.flaw = old.flaw,
-                    (Part::Converters(new), Part::Converters(old)) => new.flaw = old.flaw,
+                    (Part::Timer(new), Part::Timer(old)) => new.flaws = old.flaws,
+                    (Part::Converters(new), Part::Converters(old)) => new.flaws = old.flaws,
+                    (Part::Port(new), Part::Port(old)) => new.flaws = old.flaws,
                     _ => {}
                 }
             }
@@ -580,20 +582,17 @@ impl Chip {
         }
     }
 
-    /// Plants a fault in every timer, for a check. Never used otherwise.
-    pub fn spoil_timers(&mut self, flaw: TimerFlaw) {
+    /// Bends the parts on purpose, for a check. Never used otherwise.
+    pub fn spoil_parts(&mut self, spoils: &[PartFlaw]) {
         for part in self.parts.iter_mut() {
-            if let Part::Timer(timer) = part {
-                timer.flaw = Some(flaw);
-            }
-        }
-    }
-
-    /// Plants a fault in the converters, for a check. Never used otherwise.
-    pub fn spoil_converters(&mut self, flaw: ConverterFlaw) {
-        for part in self.parts.iter_mut() {
-            if let Part::Converters(converters) = part {
-                converters.flaw = Some(flaw);
+            let flaws = match part {
+                Part::Timer(part) => &mut part.flaws,
+                Part::Converters(part) => &mut part.flaws,
+                Part::Port(part) => &mut part.flaws,
+                _ => continue,
+            };
+            for &flaw in spoils {
+                *flaws = flaws.with(flaw);
             }
         }
     }

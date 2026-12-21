@@ -14,6 +14,7 @@ pub mod cpu;
 pub mod decode;
 pub mod facts;
 pub mod flash;
+pub mod flaws;
 pub mod mpu;
 pub mod nvic;
 #[cfg(test)]

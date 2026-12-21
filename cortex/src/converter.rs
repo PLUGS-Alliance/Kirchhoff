@@ -9,6 +9,7 @@
 //! capacitor has when the sampling ends.
 
 use crate::board::Pin;
+use crate::flaws::{Flaws, PartFlaw};
 
 /// Where a channel's voltage comes from.
 #[derive(Clone, Copy)]
@@ -38,22 +39,6 @@ pub struct ConverterFacts {
     /// The most clocks a second.
     pub most: u64,
 }
-
-/// A way in which a check spoils the converters. Never set in use.
-#[derive(Clone, Copy, PartialEq, Debug)]
-pub enum ConverterFlaw {
-    /// The first channel of a sequence is converted again and again.
-    StaysAtFirst,
-    /// Results of the injected sequence go to the registers in the wrong order.
-    TurnsRound,
-    /// The end of a sequence isn't shown.
-    NoEnd,
-    /// The value is four steps too high.
-    TooHigh,
-}
-
-pub const CONVERTER_FLAWS: [ConverterFlaw; 4] =
-    [ConverterFlaw::StaysAtFirst, ConverterFlaw::TurnsRound, ConverterFlaw::NoEnd, ConverterFlaw::TooHigh];
 
 const NEVER: u64 = u64::MAX;
 
@@ -157,7 +142,7 @@ pub struct Converters {
     pub facts: ConverterFacts,
     units: Vec<Unit>,
     common: u32,
-    pub flaw: Option<ConverterFlaw>,
+    pub flaws: Flaws,
 }
 
 /// The time now, in clocks of the processor and in seconds, and the processor's rate.
@@ -171,7 +156,7 @@ pub struct Moment {
 impl Converters {
     pub fn new(facts: ConverterFacts) -> Converters {
         let units = vec![FRESH; facts.inputs.len()];
-        Converters { facts, units, common: 0, flaw: None }
+        Converters { facts, units, common: 0, flaws: Flaws::NONE }
     }
 
     /// The processor's clocks in one of the converters'.
@@ -270,7 +255,7 @@ impl Converters {
     /// The channel at a sequence's place.
     fn channel(&self, k: usize, injected: bool, place: u32) -> u32 {
         let unit = &self.units[k];
-        let place = if self.flaw == Some(ConverterFlaw::StaysAtFirst) { 0 } else { place };
+        let place = if self.flaws.has(PartFlaw::StaysAtFirst) { 0 } else { place };
         if injected {
             return unit.injected >> (9 + 6 * place) & 31;
         }
@@ -336,7 +321,7 @@ impl Converters {
         let less = self.units[k].settings >> 3 & 3;
         let steps = (1u32 << (self.facts.bits - 2 * less)) as f64;
         let mut near = (volts / reference * steps).round();
-        if self.flaw == Some(ConverterFlaw::TooHigh) {
+        if self.flaws.has(PartFlaw::TooHigh) {
             near += 4.0;
         }
         let unit = &mut self.units[k];
@@ -346,7 +331,7 @@ impl Converters {
 
     /// A conversion is done: its result goes to its place, and the next one follows at once.
     fn finish(&mut self, k: usize, injected: bool) {
-        let flaw = self.flaw;
+        let flaws = self.flaws;
         let unit = &mut self.units[k];
         let which = injected as usize;
         let mut run = unit.runs[which];
@@ -367,7 +352,7 @@ impl Converters {
         let last = if injected { unit.injected & 3 } else { unit.order[0] & 15 };
         let done = run.place == last;
         if injected {
-            let slot = if flaw == Some(ConverterFlaw::TurnsRound) { last - run.place } else { run.place };
+            let slot = if flaws.has(PartFlaw::TurnsRound) { last - run.place } else { run.place };
             unit.results[slot as usize & 3] = value;
             unit.flags |= INJECTED_DONE;
         } else {
@@ -382,7 +367,7 @@ impl Converters {
         }
         run.place += 1;
         if done {
-            if flaw != Some(ConverterFlaw::NoEnd) {
+            if !flaws.has(PartFlaw::NoEnd) {
                 unit.flags |= if injected { INJECTED_ALL } else { ALL_DONE };
             }
             let again = !injected && unit.settings >> 13 & 1 == 1;

@@ -35,6 +35,15 @@
       "scenes": [2000, "K", "check"],
       "seed": [20261221, "K", "check"]
     },
+    "parts": {
+      "about": "Scenes for the parts around the processor, drawn from the seed, for a chip whose file has them: timers that go round, stop, get a new end, start from a count, compare, and drive a pin; ports whose registers and pins are set and read, some of them fixed by a key first; and the converters' regular and injected sequences from fixed voltages. A program carries out a table of stores, loads and waits, and writes down registers, and clocks since a mark. No interrupt is taken: the program looks at the pending bits. What Renode can't answer is named in cortexcheck/core/src/parts.rs, and the tests of the crate cortex hold it. Renode has no model of the clocks, the supply, the flash's controller and the amplifier of this family.",
+      "chips": ["stm32g431kb"],
+      "timer_scenes": [400, "K", "check"],
+      "port_scenes": [200, "K", "check"],
+      "converter_scenes": [200, "K", "check"],
+      "seed": [20261221, "K", "check"],
+      "reference": ["3.3 V", "K", "check"]
+    },
     "watchdog": {
       "about": "The program starts the chip's watchdog, feeds it, and counts milliseconds with the tick timer until it bites. The two counts are compared, and each with the watchdog's own formula.",
       "cases": [
@@ -55,13 +64,17 @@
     "words_apart": [0, "K", "limits-first"],
     "encodings_apart": [0, "K", "encodings-first"],
     "watchdog_counts_apart": [2, "K", "limits-first"],
-    "watchdog_ticks_apart": [1, "K", "limits-first"]
+    "watchdog_ticks_apart": [1, "K", "limits-first"],
+    "part_clocks_apart": [64, "K", "parts-first"],
+    "codes_apart": [1, "K", "parts-first"]
   },
   "why": {
     "words_apart": "An instruction or an exception has one right answer in every register, so no word may differ.",
     "encodings_apart": "Bits are an instruction or they are not.",
     "watchdog_counts_apart": "Renode's ST watchdog bites after RL counts where ST's formula gives RL + 1, and a divider that runs on after a feed can take up to one count more. So two of the watchdog's own counts.",
-    "watchdog_ticks_apart": "The program sees whole milliseconds, so one more tick of the program's clock."
+    "watchdog_ticks_apart": "The program sees whole milliseconds, so one more tick of the program's clock.",
+    "part_clocks_apart": "The program sees a flag when its loop comes round. That takes some 15 clocks in ours and 8 in Renode, whose instructions take one clock each, and the way from the mark to the start of the timer differs as much. So a few turns of the loop. A count of a timer may differ by as many of its counts, and one more.",
+    "codes_apart": "Renode scales the reference to 4,095 steps and ours to 4,096, as the chip's data sheet draws it. That is at most one step apart."
   },
   "departures": [
     {
@@ -166,6 +179,10 @@
   "protection_departures": [
     {"id": "only-the-first-byte", "flaw": "FirstByteOnly", "why": "An access that starts in one region and ends in the next. Arm's manual, DDI 0403E.e section B2.3.5, takes an access that isn't aligned apart, and the unit looks at each byte. Renode's unit looks only at where it starts."},
     {"id": "frame-stored-with-privilege", "flaw": "StacksWithPrivilege", "why": "An exception that comes while the program has no privilege. By section B1.5.6 its frame is stored before the processor changes to the handler's mode, so with the program's own rights. Renode stores it with the handler's. Both read it back with the program's."}
+  ],
+  "part_departures": [
+    {"id": "period-one-count-short", "flaw": "ShortPeriod", "why": "ST's manual RM0440 lets a timer count from 0 to its end register, so a period is one count more than the register says. Renode's STM32_Timer goes round after as many counts as the register says. Read in its source before the first run. It shows where a count is longer than the limit."},
+    {"id": "no-weak-resistors", "flaw": "NoPulls", "why": "Renode's STM32_GPIOPort keeps the setting of a pin's weak resistors, but no level follows from it: an input with nothing on it always reads low. On the chip a resistor to the supply makes it read high. Read in its source before the first run."}
   ],
   "llvm_departures": [
     {
@@ -301,11 +318,21 @@
     {"id": "writes-as-reads", "check": "protection", "change": "protection", "to": "WritesAsReads"},
     {"id": "unstacks-with-privilege", "check": "protection", "change": "protection", "to": "UnstacksWithPrivilege"},
     {"id": "fast-watchdog-clock", "check": "watchdog", "change": "watchdog clock", "to": "38000"},
-    {"id": "slow-watchdog-clock", "check": "watchdog", "change": "watchdog clock", "to": "27000"}
+    {"id": "slow-watchdog-clock", "check": "watchdog", "change": "watchdog clock", "to": "27000"},
+    {"id": "timer-divides-by-less", "check": "parts", "change": "parts", "to": "DividesByLess"},
+    {"id": "timer-matches-late", "check": "parts", "change": "parts", "to": "LateMatch"},
+    {"id": "timer-takes-at-once", "check": "parts", "change": "parts", "to": "TakesAtOnce"},
+    {"id": "converter-stays-at-first", "check": "parts", "change": "parts", "to": "StaysAtFirst"},
+    {"id": "converter-turns-results-round", "check": "parts", "change": "parts", "to": "TurnsRound"},
+    {"id": "converter-shows-no-end", "check": "parts", "change": "parts", "to": "NoEnd"},
+    {"id": "converter-too-high", "check": "parts", "change": "parts", "to": "TooHigh"},
+    {"id": "port-clearing-wins", "check": "parts", "change": "parts", "to": "ClearingWins"},
+    {"id": "port-forgets-the-key", "check": "parts", "change": "parts", "to": "ForgetsTheKey"}
   ],
   "sources": {
     "limits-first": "set before the first comparison was run, kirchhoff cortex-core, 21 December 2026; the reasons are in `why`",
     "encodings-first": "set before the check `encodings` was first run, but after the first run of the others had shown that Renode can't answer this question, 21 December 2026",
+    "parts-first": "set before the check `parts` was first run, after Renode's own sources of these parts were read, 21 December 2026; the reasons are in `why`",
     "check": "our choice for the check, 21 December 2026"
   }
 }

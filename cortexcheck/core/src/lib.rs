@@ -6,6 +6,7 @@ pub mod guards;
 pub mod judge;
 pub mod one;
 pub mod pairs;
+pub mod parts;
 pub mod places;
 pub mod random;
 pub mod renode;

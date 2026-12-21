@@ -1,7 +1,7 @@
 //! Runs the crate `cortex` beside Renode on the same programs, and judges how far apart the two are.
 //!
 //! `cortexcheck run STATION CHECK CHIP OUT RENODE` makes the programs of a check (`instructions`, `exceptions`,
-//! `protection` or `watchdog`), runs them in Renode and in our model, and judges. It keeps the programs and Renode's answers in `OUT`.
+//! `protection`, `watchdog` or `parts`), runs them in Renode and in our model, and judges. It keeps the programs and Renode's answers in `OUT`.
 //! `cortexcheck judge STATION CHECK CHIP OUT` judges again with the answers in `OUT`, and starts no referee.
 //! `cortexcheck planted STATION CHECK CHIP OUT` plants the station's faults in our model, one at a time, against the
 //! same answers, and passes only if the judge refuses every one.
@@ -11,12 +11,15 @@
 //! The station's file holds the chips, the cases, the seeds, the limits and the planted faults. This program holds none.
 
 use cortex::decode::{Kind, KINDS};
+use cortex::board::{Board, Pin, Source};
 use cortex::facts::{self, Facts, PartFacts, PartKind};
+use cortex::flaws::{PartFlaw, PART_FLAWS};
 use cortex::mpu::{Flaw, FLAWS};
 use cortex::watchdog::Slow;
 use cortex::Chip;
 use cortexcheck_core::judge::{self, Apart, Follower};
 use cortexcheck_core::one::{self, Tally, Test};
+use cortexcheck_core::parts::{self, Scene};
 use cortexcheck_core::places::{places, Places};
 use cortexcheck_core::random::Random;
 use cortexcheck_core::renode::{self, Job};
@@ -33,8 +36,18 @@ struct Program {
     image: Vec<u8>,
     /// What each part of it tests, for the instructions.
     tests: Vec<Test>,
+    /// What each word of its log is, for the parts.
+    scenes: Vec<Scene>,
+    /// Whether voltages stand at the converters' pins.
+    fed: bool,
     /// How long it may run, in thousandths of a second of the chip's time.
     millis: u32,
+}
+
+impl Program {
+    fn new(id: String, image: Vec<u8>, millis: u32) -> Program {
+        Program { id, image, tests: Vec::new(), scenes: Vec::new(), fed: false, millis }
+    }
 }
 
 fn main() {
@@ -120,6 +133,7 @@ fn programs(s: &Setting) -> Result<Vec<Program>, String> {
         "exceptions" => exceptions(s),
         "protection" => protection(s),
         "watchdog" => watchdogs(s),
+        "parts" => part_scenes(s),
         other => Err(format!("no check '{}'", other)),
     }
 }
@@ -146,7 +160,9 @@ fn instructions(s: &Setting) -> Result<Vec<Program>, String> {
         }
         let image = one::image(p, &monitor, &batch);
         // A test and its record take some 900 clocks, at 16 million a second.
-        made.push(Program { id: format!("{}", k), image, tests: batch.tests, millis: 10 + count / 10 });
+        let mut program = Program::new(format!("{}", k), image, 10 + count / 10);
+        program.tests = batch.tests;
+        made.push(program);
     }
     Ok(made)
 }
@@ -171,7 +187,7 @@ fn exceptions(s: &Setting) -> Result<Vec<Program>, String> {
         let mut image = with(p.code + start, count)?;
         image.resize(start as usize, 0);
         image.extend_from_slice(&scenes::table(&mut random, p, count));
-        made.push(Program { id: format!("{}", k), image, tests: Vec::new(), millis: 60 });
+        made.push(Program::new(format!("{}", k), image, 60));
     }
     Ok(made)
 }
@@ -203,9 +219,44 @@ fn protection(s: &Setting) -> Result<Vec<Program>, String> {
         let mut image = with(p.code + start, count)?;
         image.resize(start as usize, 0);
         image.extend_from_slice(&guards::table(&mut random, p.ram, count));
-        made.push(Program { id: format!("{}", k), image, tests: Vec::new(), millis: 60 });
+        made.push(Program::new(format!("{}", k), image, 60));
     }
     Ok(made)
+}
+
+/// The scenes for ports, timers and converters. The program is the same each time, and its table comes after it.
+fn part_scenes(s: &Setting) -> Result<Vec<Program>, String> {
+    let p = &s.places;
+    let with = |table: u32| {
+        let mut names = p.names();
+        names.push(("TABLE", table));
+        assemble(s, "parts", &names)
+    };
+    let length = with(p.code)?.len() as u32;
+    let start = length + 63 & !63;
+    let monitor = with(p.code + start)?;
+    let mut made = Vec::new();
+    for (k, script) in parts::scripts(&s.station, &s.facts, (p.code_size - start, p.room() / 4)).into_iter().enumerate() {
+        if script.scenes.is_empty() {
+            return Err(format!("{} has no part of a kind that the check draws scenes for", s.facts.id));
+        }
+        let mut image = monitor.clone();
+        image.resize(start as usize, 0);
+        image.extend_from_slice(&script.table);
+        // The clocks are only about right, so half as many again, and some.
+        let millis = 20 + (script.clocks * 1500 / s.facts.hertz) as u32;
+        let mut program = Program::new(format!("{}", k), image, millis);
+        program.scenes = script.scenes;
+        program.fed = script.fed;
+        made.push(program);
+    }
+    Ok(made)
+}
+
+/// What stands at the pins while a program runs, in millionths of a volt.
+fn volts(s: &Setting) -> Vec<(Pin, u32)> {
+    let share = parts::volts(&s.facts, s.station.parts_seed);
+    share.into_iter().map(|(pin, share)| (pin, (share as f64 * s.station.reference).round() as u32)).collect()
 }
 
 /// The chip's watchdog, its clock, and whether it is ST's kind.
@@ -236,7 +287,7 @@ fn watchdogs(s: &Setting) -> Result<Vec<Program>, String> {
         names.push(("FEEDS", watch.feeds));
         names.push(("APART", watch.apart));
         let image = assemble(s, "watchdog", &names)?;
-        made.push(Program { id: watch.id.clone(), image, tests: Vec::new(), millis: watch.runs });
+        made.push(Program::new(watch.id.clone(), image, watch.runs));
     }
     Ok(made)
 }
@@ -247,6 +298,22 @@ enum Plant {
     None,
     Kind(Kind, Kind),
     Flaw(Flaw),
+    Part(PartFlaw),
+}
+
+/// The flaw of a part that has this name.
+fn part_flaw(name: &str) -> Result<PartFlaw, String> {
+    match PART_FLAWS.iter().find(|flaw| format!("{:?}", flaw) == name) {
+        Some(flaw) => Ok(*flaw),
+        None => Err(format!("no flaw '{}' of a part", name)),
+    }
+}
+
+/// How our model is bent to do as the referee does.
+#[derive(Clone, Default)]
+struct Bent {
+    unit: Vec<Flaw>,
+    parts: Vec<PartFlaw>,
 }
 
 /// The flaw of the protection unit that has this name.
@@ -257,39 +324,58 @@ fn flaw(name: &str) -> Result<Flaw, String> {
     }
 }
 
-/// Our model again, as it would be if it left Arm's manual where Renode does: by each departure alone, and by all.
+/// Our model again, as it would be if it left the manual where Renode does: by each departure alone, and by all.
 fn followers(s: &Setting, facts: &Facts, program: &Program, plant: Plant) -> Result<Vec<Follower>, String> {
     let mut made = Vec::new();
-    if s.check != "protection" {
-        return Ok(made);
+    let mut all = Bent::default();
+    let from = match s.check.as_str() {
+        "protection" => &s.station.followed,
+        "parts" => &s.station.bent,
+        _ => return Ok(made),
+    };
+    for departure in from.iter() {
+        let mut one = Bent::default();
+        if s.check == "protection" {
+            one.unit.push(flaw(&departure.flaw)?);
+        } else {
+            one.parts.push(part_flaw(&departure.flaw)?);
+        }
+        all.unit.extend_from_slice(&one.unit);
+        all.parts.extend_from_slice(&one.parts);
+        made.push((departure.id.clone(), run_ours(s, facts, program, plant, &one)?));
     }
-    let mut all = Vec::new();
-    for one in s.station.followed.iter() {
-        all.push(flaw(&one.flaw)?);
-        made.push((one.id.clone(), run_ours(s, facts, program, plant, &all[all.len() - 1..])?));
+    if from.len() > 1 {
+        made.push((String::from("several departures at once"), run_ours(s, facts, program, plant, &all)?));
     }
-    made.push((String::from("several departures at once"), run_ours(s, facts, program, plant, &all)?));
     Ok(made)
 }
 
 /// Runs a program in our model, and gives what it leaves in RAM.
 fn ours(s: &Setting, facts: &Facts, program: &Program, plant: Plant) -> Result<Vec<u8>, String> {
-    run_ours(s, facts, program, plant, &[])
+    run_ours(s, facts, program, plant, &Bent::default())
 }
 
-fn run_ours(s: &Setting, facts: &Facts, program: &Program, plant: Plant, also: &[Flaw]) -> Result<Vec<u8>, String> {
+fn run_ours(s: &Setting, facts: &Facts, program: &Program, plant: Plant, also: &Bent) -> Result<Vec<u8>, String> {
     let p = &s.places;
-    let mut chip = Chip::new(facts.clone());
+    let reference = if program.fed { s.station.reference } else { 0.0 };
+    let mut chip = Chip::on(facts.clone(), Board { crystal: None, reference });
     match plant {
         Plant::None => {}
         Plant::Kind(from, to) => chip.planted = Some((from, to)),
         Plant::Flaw(flaw) => chip.spoil_protection(&[flaw]),
+        Plant::Part(flaw) => chip.spoil_parts(&[flaw]),
     }
-    chip.spoil_protection(also);
+    chip.spoil_protection(&also.unit);
+    chip.spoil_parts(&also.parts);
     if !chip.program(p.code, &program.image) {
         return Err(format!("program {} doesn't fit in the flash", program.id));
     }
     chip.power_up();
+    if program.fed {
+        for (pin, micro) in volts(s) {
+            chip.drive(pin, Source { volts: micro as f64 / 1e6, ohms: 0.0, farads: 0.0 });
+        }
+    }
     let end = facts.hertz * program.millis as u64 / 1000;
     while chip.time < end && chip.halt.is_none() && chip.peek(p.variables + 12, 4) != Some(0x600D_F00D) {
         chip.run(10_000);
@@ -307,7 +393,11 @@ fn referee(s: &Setting, programs: &[Program], path: &str) -> Result<(), String> 
         std::fs::write(name, bytes).map_err(|_| format!("can't write {}", name))
     };
     let platform = format!("{}/chip.repl", s.out);
-    write(&platform, renode::platform(&s.facts).as_bytes())?;
+    let mut described = renode::platform(&s.facts);
+    if s.check == "parts" {
+        described.push_str(&renode::parts(&s.facts, &volts(s), s.station.reference));
+    }
+    write(&platform, described.as_bytes())?;
     let mut jobs = Vec::new();
     for program in programs {
         let image = format!("{}/{}.bin", s.out, program.id);
@@ -349,11 +439,12 @@ fn compare(
     s: &Setting,
     program: &Program,
     mine: &[u8],
-    other: &[u8],
+    theirs: &[u8],
     followers: &[Follower],
     planted: bool,
 ) -> Result<Found, String> {
     let p = &s.places;
+    let other = theirs;
     let (variables, records) = (p.variables - p.ram, p.records - p.ram);
     if !judge::finished(other, variables) {
         let next = judge::word(other, variables + 8).unwrap_or(0);
@@ -394,6 +485,30 @@ fn compare(
             let (compared, apart) =
                 judge::by_scene(followers, mine, other, variables, (records, p.ram), main, names);
             Ok(Found { compared, apart })
+        }
+        "parts" => {
+            let (one, other) = (&judge::words(mine, records), &judge::words(other, records));
+            let follow: Vec<(&String, Vec<u32>)> =
+                followers.iter().map(|(name, ram)| (name, judge::words(ram, records))).collect();
+            let end = p.records + 4 * program.scenes.iter().map(|scene| scene.logs.len() as u32).sum::<u32>();
+            for (who, ram) in [("Renode", theirs), ("ours", mine)] {
+                if judge::word(ram, variables) != Some(end) && (who == "Renode" || !planted) {
+                    return Err(format!("program {}: {}'s log has the wrong length", program.id, who));
+                }
+            }
+            let mut apart = Vec::new();
+            let mut at = 0;
+            for (k, scene) in program.scenes.iter().enumerate() {
+                let next = at + scene.logs.len();
+                let words = parts::apart(&s.station, scene, &one[at..next], &other[at..next]);
+                if !words.is_empty() {
+                    let same = |ram: &Vec<u32>| parts::apart(&s.station, scene, &ram[at..next], &other[at..next]).is_empty();
+                    let known = follow.iter().find(|(_, ram)| same(ram)).map(|(name, _)| (*name).clone());
+                    apart.push(Apart { at: k as u32, kind: scene.kind.clone(), what: scene.what.clone(), words, known });
+                }
+                at = next;
+            }
+            Ok(Found { compared: program.scenes.len() as u32, apart })
         }
         _ => {
             let Some(watch) = s.station.watches.iter().find(|watch| watch.id == program.id) else {
@@ -589,6 +704,8 @@ fn planted(args: &[String]) -> Result<bool, String> {
             twist = Plant::Kind(from, to);
         } else if fault.change == "protection" {
             twist = Plant::Flaw(flaw(&fault.to)?);
+        } else if fault.change == "parts" {
+            twist = Plant::Part(part_flaw(&fault.to)?);
         } else {
             change(&mut facts, &fault.change, &fault.to)?;
         }

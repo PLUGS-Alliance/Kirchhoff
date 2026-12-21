@@ -20,6 +20,11 @@ pub fn word(bytes: &[u8], at: u32) -> Option<u32> {
     Some(four[0] as u32 | (four[1] as u32) << 8 | (four[2] as u32) << 16 | (four[3] as u32) << 24)
 }
 
+/// All the words from a place on.
+pub fn words(ram: &[u8], from: u32) -> Vec<u32> {
+    (from as usize / 4..ram.len() / 4).map(|k| word(ram, 4 * k as u32).unwrap_or(0)).collect()
+}
+
 /// Whether the program wrote that it finished.
 pub fn finished(ram: &[u8], variables: u32) -> bool {
     word(ram, variables + 12) == Some(0x600D_F00D)

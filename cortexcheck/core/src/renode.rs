@@ -3,6 +3,8 @@
 //! The memories' places, the priority bits, the clock and the parts come from the chip's file. The processor, the
 //! interrupt controller, the tick timer and the watchdogs are Renode's own.
 
+use cortex::board::Pin;
+use cortex::converter::Input;
 use cortex::facts::{Facts, PartKind};
 
 /// Renode's processor carries out this many million instructions in a second of its time. Its clock and its
@@ -32,6 +34,87 @@ pub fn platform(facts: &Facts) -> String {
                 out.push_str(&format!("\n{}: Timers.NRF52840_Watchdog @ sysbus {:#x}\n", part.id, part.base));
                 if let Some(interrupt) = part.interrupt {
                     out.push_str(&format!("    -> nvic@{}\n", interrupt));
+                }
+            }
+            _ => {}
+        }
+    }
+    out
+}
+
+/// A name that Renode's platform files take.
+fn plain(id: &str) -> String {
+    id.replace('-', "_")
+}
+
+/// The ports, timers and converters, for the check that reaches them: Renode's own models, with what the chip's file
+/// says of their places, their reset values, their interrupts and the pins they drive. `volts` are the voltages at the
+/// pins, in millionths of a volt.
+pub fn parts(facts: &Facts, volts: &[(Pin, u32)], reference: f64) -> String {
+    let mut out = String::new();
+    let port_of = |pin: Pin| {
+        facts.parts.iter().find(|part| matches!(&part.kind, PartKind::Port(port) if port.letter == pin.letter))
+    };
+    // The ports first, because the timers name them.
+    for part in facts.parts.iter() {
+        if let PartKind::Port(port) = &part.kind {
+            out.push_str(&format!(
+                "\n{}: GPIOPort.STM32_GPIOPort @ sysbus <{:#x}, +{:#x}>\n    modeResetValue: {:#x}\n    \
+                 outputSpeedResetValue: {:#x}\n    pullUpPullDownResetValue: {:#x}\n",
+                plain(&part.id), part.base, part.size, port.mode, port.speed, port.pull
+            ));
+        }
+    }
+    for (k, part) in facts.parts.iter().enumerate() {
+        match &part.kind {
+            PartKind::Timer(timer) => {
+                let top = if timer.wide { u32::MAX } else { 0xFFFF };
+                out.push_str(&format!(
+                    "\n{}: Timers.STM32_Timer @ sysbus <{:#x}, +{:#x}>\n    frequency: {}\n    initialLimit: {:#x}\n",
+                    plain(&part.id), part.base, part.size, facts.hertz, top
+                ));
+                match (part.interrupt, timer.compare_interrupt) {
+                    (Some(own), Some(other)) => out.push_str(&format!(
+                        "    UpdateInterrupt -> nvic@{}\n    CaptureCompareInterrupt -> nvic@{}\n", own, other
+                    )),
+                    (Some(own), None) => out.push_str(&format!("    IRQ -> nvic@{}\n", own)),
+                    _ => {}
+                }
+                for channel in 0..timer.channels as usize {
+                    let mut ends = Vec::new();
+                    for (pin, role, timer, driven) in facts.wires.iter() {
+                        if *timer == k && *driven == channel {
+                            if let Some(port) = port_of(*pin) {
+                                ends.push(format!("{}#{}@{}", plain(&port.id), pin.number, role));
+                            }
+                        }
+                    }
+                    if !ends.is_empty() {
+                        out.push_str(&format!("    {} -> {}\n", channel, ends.join(" | ")));
+                    }
+                }
+            }
+            PartKind::Converters(converters) => {
+                for (unit, inputs) in converters.inputs.iter().enumerate() {
+                    let name = format!("{}_{}", plain(&part.id), unit + 1);
+                    out.push_str(&format!(
+                        "\n{}: Analog.STM32L5_ADC @ sysbus <{:#x}, +0x100>\n    referenceVoltage: {:?}\n    \
+                         externalEventFrequency: 1000\n",
+                        name, part.base + 0x100 * unit as u32, reference
+                    ));
+                    if let Some(interrupt) = part.interrupt {
+                        out.push_str(&format!("    IRQ -> nvic@{}\n", interrupt));
+                    }
+                    for (channel, input) in inputs.iter() {
+                        let Input::Pin(pin) = input else { continue };
+                        if let Some(one) = volts.iter().find(|one| one.0 == *pin) {
+                            out.push_str(&format!(
+                                "\n{}_at_{}: Analog.NamedDiscreteValues @ {} {}\n    namedMicroVoltValues: \
+                                 {{\"on\": {}}}\n",
+                                name, channel, name, channel, one.1
+                            ));
+                        }
+                    }
                 }
             }
             _ => {}
