@@ -22,8 +22,8 @@ rattle_test(
     crate = ":runview",
 )
 
-# `bazel-bin/runview/runview_cli RUN_FOLDER [--check] [--commit TEXT]`: the adapter. It reads files through the standard
-# library, which calls the C library, so no proof covers it.
+# `bazel-bin/runview/runview_cli RUN_FOLDER [--check] [--commit TEXT]` and `runview_cli run RUN_FOLDER [--quick] [--fresh]`:
+# the adapter. It reads files through the standard library and starts programs through //run, so no proof covers it.
 rattle_binary(
     name = "runview_cli",
     srcs = ["cli/main.rs"],
@@ -35,6 +35,7 @@ rattle_binary(
     deps = [
         ":runview",
         "//pyjson",
+        "//run",
         "//sha256",
         "@rattle//library/std",
     ],

@@ -1,12 +1,19 @@
 //! `runview_cli RUN_FOLDER [--check] [--commit TEXT]`: one run's result page.
+//! `runview_cli run RUN_FOLDER [--quick] [--fresh]`: run the Bench for that request, then make its page.
 //!
-//! Reads RUN_FOLDER/request.json, the files it names (paths from the repository's root), runview/runview.json and the
-//! page's own files; writes RUN_FOLDER/result.json and RUN_FOLDER/result.html. With `--check` it writes nothing and
-//! exits with 1 if either file is not what the inputs make now. The root is `$KIRCHHOFF_ROOT`, or the folder at or
-//! above the working folder that holds `runview/runview.json`.
+//! Making a page reads RUN_FOLDER/request.json, the files it names (paths from the repository's root), RUN_FOLDER/made.json
+//! if a run made some of them, runview/runview.json and the page's own files; it writes RUN_FOLDER/result.json and
+//! RUN_FOLDER/result.html. With `--check` it writes nothing and exits with 1 if either file is not what the inputs make
+//! now. The root is `$KIRCHHOFF_ROOT`, or the folder at or above the working folder that holds `runview/runview.json`.
 //!
-//! This is the adapter: it reads files through the standard library, which calls the C library, so no proof covers
-//! it. The decisions are the core's (src/), and the page's guard is page_safe's, proved.
+//! `run` builds what runview.json's `run.build` names, then starts the steps of the core's plan (src/plan.rs): the
+//! twin through every station (//fullrun:carry), the results kept (//fullrun:keep), and the island station on each
+//! profile's worst island. Each step's output goes to RUN_FOLDER/logs/. It writes RUN_FOLDER/made.json, which names the
+//! commit, the key, the steps and the file each role now comes from, and then makes the page. A run whose made.json
+//! has this tree's key, as quick or as full, is not run again unless `--fresh`.
+//!
+//! This is the adapter: it reads files through the standard library and starts programs through //run, so no proof
+//! covers it. The decisions are the core's (src/), and the page's guard is page_safe's, proved.
 
 use pyjson::Value;
 use runview::util::{at, items, text};
@@ -101,8 +108,34 @@ fn from_root(root: &str, folder: &str) -> String {
     }
 }
 
+const USAGE: &str = "usage: runview_cli RUN_FOLDER [--check] [--commit TEXT] | runview_cli run RUN_FOLDER [--quick] [--fresh]";
+
 fn main() {
     let args: Vec<String> = std::env::args().collect();
+    if args.len() > 1 && args[1] == "run" {
+        let mut folder = String::new();
+        let mut quick = false;
+        let mut fresh = false;
+        for a in &args[2..] {
+            if a == "--quick" {
+                quick = true;
+            } else if a == "--fresh" {
+                fresh = true;
+            } else if folder.is_empty() && !a.starts_with("--") {
+                folder = a.clone();
+            } else {
+                fail(USAGE);
+            }
+        }
+        if folder.is_empty() {
+            fail(USAGE);
+        }
+        let root = root();
+        let run = from_root(&root, &folder);
+        rerun(&root, &run, quick, fresh);
+        make(&root, &run, false, "");
+        return;
+    }
     let mut folder = String::new();
     let mut check = false;
     let mut commit = String::new();
@@ -117,15 +150,23 @@ fn main() {
         } else if folder.is_empty() && !a.starts_with("--") {
             folder = args[i].clone();
         } else {
-            fail("usage: runview RUN_FOLDER [--check] [--commit TEXT]");
+            fail(USAGE);
         }
         i += 1;
     }
     if folder.is_empty() {
-        fail("usage: runview RUN_FOLDER [--check] [--commit TEXT]");
+        fail(USAGE);
     }
     let root = root();
     let run = from_root(&root, &folder);
+    make(&root, &run, check, &commit);
+}
+
+/// Makes RUN/result.json and RUN/result.html, or with `check` says whether they are what the inputs make now.
+fn make(root: &str, run: &str, check: bool, commit: &str) {
+    let root = String::from(root);
+    let run = String::from(run);
+    let commit = String::from(commit);
 
     let facts_bytes = match read(&root, "runview/runview.json") {
         Ok(b) => b,
@@ -152,12 +193,22 @@ fn main() {
     };
     inputs.push(request);
     let mut missing: Vec<String> = Vec::new();
-    if let Some(Value::Object(files)) = request_value.get("files") {
-        for (role, path) in files {
-            match input(&root, role, &text(Some(path))) {
-                Ok(i) => inputs.push(i),
-                Err(e) => missing.push(e),
+    // A run that made some of the files (`runview run`) names them in made.json; each stands in for the one asked.
+    let made_path = format!("{}/made.json", run);
+    let made_value: Option<Value> = match input(&root, "rerun", &made_path) {
+        Ok(m) => match pyjson::loads(&m.text) {
+            Ok(v) => {
+                inputs.push(m);
+                Some(v)
             }
+            Err(e) => fail(&format!("{}: {}", made_path, e.text())),
+        },
+        Err(_) => None,
+    };
+    for (role, path) in runview::plan::files(&request_value, made_value.as_ref()) {
+        match input(&root, &role, &path) {
+            Ok(i) => inputs.push(i),
+            Err(e) => missing.push(e),
         }
     }
     let weights = text(request_value.get("weights"));
@@ -165,22 +216,6 @@ fn main() {
         match input(&root, "weights", &weights) {
             Ok(i) => inputs.push(i),
             Err(e) => missing.push(e),
-        }
-    }
-    let mut k = 0;
-    for tr in items(request_value.get("traces")) {
-        k += 1;
-        let path = text(tr.get("file"));
-        match input(&root, &format!("trace:{}", k), &path) {
-            Ok(i) => inputs.push(i),
-            Err(e) => missing.push(e),
-        }
-        let watch = text(tr.get("watch"));
-        if !watch.is_empty() {
-            match input(&root, &format!("watch:{}", k), &watch) {
-                Ok(i) => inputs.push(i),
-                Err(e) => missing.push(e),
-            }
         }
     }
     for m in &missing {
@@ -249,4 +284,176 @@ fn num_text(v: Option<&Value>) -> String {
         Some(Value::Int(t)) => t.clone(),
         _ => String::from("none"),
     }
+}
+
+/// What `git` prints, or "" if it fails.
+fn git(root: &str, args: &[&str]) -> String {
+    match run::run("git", args, Some(root), None) {
+        Ok(out) if out.succeeded() => String::from(String::from_utf8_lossy(&out.stdout).trim()),
+        _ => String::new(),
+    }
+}
+
+/// The key of the tree a run is made from: the sha256 of the commit's top folders and files, all but `runs/`. It is ""
+/// when anything outside `runs/` is not committed, so a run of work in progress is never reused.
+fn tree_key(root: &str) -> String {
+    let changed = git(root, &["status", "--porcelain", "--", ".", ":(exclude)runs"]);
+    if !changed.is_empty() {
+        return String::new();
+    }
+    let listed = git(root, &["ls-tree", "HEAD"]);
+    if listed.is_empty() {
+        return String::new();
+    }
+    let kept: Vec<&str> = listed.lines().filter(|l| !l.ends_with("\truns")).collect();
+    sha256::hex(kept.join("\n").as_bytes())
+}
+
+fn write_file(root: &str, path: &str, bytes: &[u8]) {
+    let full = format!("{}/{}", root, path);
+    if let Some(i) = full.rfind('/') {
+        if let Err(e) = std::fs::create_dir_all(&full[..i]) {
+            fail(&format!("couldn't make the folder of {}: {}", path, e));
+        }
+    }
+    if let Err(e) = std::fs::write(&full, bytes) {
+        fail(&format!("couldn't write {}: {}", path, e));
+    }
+}
+
+fn seconds_text(s: f64) -> Value {
+    Value::Float(((s * 10.0).round()) / 10.0)
+}
+
+/// made.json: what the run did and the file each role now comes from.
+fn made_json(commit: &str, key: &str, quick: bool, done: bool, said: &str, steps: &[Value], made: &[(String, String)]) -> Value {
+    let mut files = Vec::new();
+    for (role, path) in made {
+        files.push((role.clone(), Value::Text(path.clone())));
+    }
+    Value::Object(vec![
+        (String::from("about"), Value::Text(String::from("What `runview_cli run` did for this run: the commit and the key of the tree it ran on (the sha256 of the commit's top entries but runs/; \"\" when the tree had changes not committed), quick or full, each step with its exit code and seconds, carry's last word, and the file each role came from. See runview/README.md."))),
+        (String::from("commit"), Value::Text(String::from(commit))),
+        (String::from("key"), Value::Text(String::from(key))),
+        (String::from("quick"), Value::Bool(quick)),
+        (String::from("done"), Value::Bool(done)),
+        (String::from("said"), Value::Text(String::from(said))),
+        (String::from("steps"), Value::List(steps.to_vec())),
+        (String::from("files"), Value::Object(files)),
+    ])
+}
+
+/// Runs the Bench for RUN's request, unless made.json already holds this tree's run.
+fn rerun(root: &str, run: &str, quick: bool, fresh: bool) {
+    let facts = match read(root, "runview/runview.json").map(|b| pyjson::loads(&String::from_utf8_lossy(&b)).ok()) {
+        Ok(Some(v)) => v,
+        _ => fail("couldn't read runview/runview.json"),
+    };
+    let Some(run_facts) = facts.get("run") else { fail("runview/runview.json has no `run`") };
+    let request = match read(root, &format!("{}/request.json", run)).map(|b| pyjson::loads(&String::from_utf8_lossy(&b)).ok()) {
+        Ok(Some(v)) => v,
+        _ => fail(&format!("couldn't read {}/request.json", run)),
+    };
+    let plan = match runview::plan::plan(&request, run_facts, run, quick) {
+        Ok(p) => p,
+        Err(e) => fail(&e),
+    };
+    let key = tree_key(root);
+    let commit = git(root, &["rev-parse", "--short=12", "HEAD"]);
+    if !fresh {
+        if let Ok(bytes) = read(root, &format!("{}/made.json", run)) {
+            if let Ok(made) = pyjson::loads(&String::from_utf8_lossy(&bytes)) {
+                if runview::plan::reusable(&made, &key, quick) {
+                    println!("{}: made.json already holds this tree's run ({}); making the page only. --fresh runs it again.", run, commit);
+                    return;
+                }
+            }
+        }
+    }
+    if key.is_empty() {
+        println!("{}: the tree has changes not committed, so this run will not be reused", run);
+    }
+
+    // Build what the run starts. A binary older than its source would run old code under this tree's key.
+    let bazel = match std::env::var("BAZEL") {
+        Ok(b) if !b.is_empty() => b,
+        _ => String::from("bazel"),
+    };
+    let home = std::env::var("HOME").unwrap_or_default();
+    let mut build: Vec<String> = vec![String::from("build")];
+    for f in items(at(run_facts, &["build", "flags"])) {
+        build.push(text(Some(f)).replace("{HOME}", &home));
+    }
+    for t in items(at(run_facts, &["build", "targets"])) {
+        build.push(text(Some(t)));
+    }
+    println!("{}: building {} targets", run, items(at(run_facts, &["build", "targets"])).len());
+    let build_refs: Vec<&str> = build.iter().map(|s| s.as_str()).collect();
+    match run::run(&bazel, &build_refs, Some(root), None) {
+        Ok(out) if out.succeeded() => {}
+        Ok(out) => fail(&format!("the build failed:\n{}", String::from_utf8_lossy(&out.stderr))),
+        Err(e) => fail(&format!("couldn't start {} (set BAZEL to Bazel's path): {}", bazel, e)),
+    }
+
+    // Each folder the run writes starts empty: carry wants an empty folder, and nothing of an earlier run may stay.
+    for key in ["carried", "kept", "logs"] {
+        let folder = format!("{}/{}/{}", root, run, text(run_facts.get(key)));
+        let _ = std::fs::remove_dir_all(&folder);
+    }
+    for r in items(request.get("rerun_traces")) {
+        let folder = format!("{}/{}/{}/{}", root, run, text(run_facts.get("traces")), text(r.get("profile")));
+        let _ = std::fs::remove_dir_all(&folder);
+    }
+    let _ = std::fs::remove_file(format!("{}/{}/made.json", root, run));
+
+    let mut steps: Vec<Value> = Vec::new();
+    let mut said = String::new();
+    for step in &plan.steps {
+        match step {
+            runview::plan::Step::Copy { from, to } => match read(root, from) {
+                Ok(bytes) => write_file(root, to, &bytes),
+                Err(e) => fail(&e),
+            },
+            runview::plan::Step::Start { name, program, args, said: log, fails_are_verdicts } => {
+                println!("{}: {} ...", run, name);
+                let program_path = if program.contains('/') && !program.starts_with('/') { format!("{}/{}", root, program) } else { program.clone() };
+                let arg_refs: Vec<&str> = args.iter().map(|s| s.as_str()).collect();
+                let began = std::time::Instant::now();
+                let out = match run::run(&program_path, &arg_refs, Some(root), None) {
+                    Ok(o) => o,
+                    Err(e) => fail(&format!("couldn't start {}: {}", program, e)),
+                };
+                let took = began.elapsed().as_secs_f64();
+                let mut printed = out.stdout.clone();
+                printed.extend_from_slice(&out.stderr);
+                write_file(root, log, &printed);
+                let code: i64 = match out.status {
+                    run::Status::Exited(c) => c as i64,
+                    run::Status::Killed(s) => 128 + s as i64,
+                };
+                if name == "carry" {
+                    // carry's last word is its headline, as `0.16 s trip: FAIL in trip, hydro-quebec`.
+                    let printed = String::from_utf8_lossy(&out.stdout).into_owned();
+                    if let Some(line) = printed.lines().filter(|l| l.contains(" trip: ")).last() {
+                        said = String::from(line.trim());
+                    }
+                }
+                steps.push(Value::Object(vec![
+                    (String::from("name"), Value::Text(name.clone())),
+                    (String::from("code"), Value::Int(format!("{}", code))),
+                    (String::from("seconds"), seconds_text(took)),
+                ]));
+                println!("{}: {} ended with {} after {:.0} s; its words are in {}", run, name, code, took, log);
+                let ok = code == 0 || (code == 1 && *fails_are_verdicts);
+                if !ok {
+                    let m = made_json(&commit, &key, quick, false, &said, &steps, &plan.made);
+                    write_file(root, &format!("{}/made.json", run), pyjson::dumps(&m).as_bytes());
+                    fail(&format!("{} failed with {}; see {}", name, code, log));
+                }
+            }
+        }
+    }
+    let m = made_json(&commit, &key, quick, true, &said, &steps, &plan.made);
+    write_file(root, &format!("{}/made.json", run), pyjson::dumps(&m).as_bytes());
+    println!("{}: the run is done at {}: {}", run, commit, said);
 }

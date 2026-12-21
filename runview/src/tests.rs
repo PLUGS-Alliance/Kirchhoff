@@ -130,3 +130,89 @@ fn a_sentence_takes_its_figures_from_the_device_file() {
     assert!(put_figures("an open {brace", &device) == "an open {brace");
     assert!(put_figures("U2 makes {U2.value}", &device) == "U2 makes 12 V");
 }
+
+fn parsed(text: &str) -> pyjson::Value {
+    match pyjson::loads(text) {
+        Ok(v) => v,
+        Err(_) => pyjson::Value::Null,
+    }
+}
+
+const RUN_FACTS: &str = r#"{"twin": "bin/twin", "carry": "bin/carry", "keep": "bin/keep", "bench": "bench",
+    "carried": "carried", "kept": "results", "logs": "logs", "traces": "traces", "device": "device.json",
+    "firmware": "firmware", "island_station": "trip-island-trace", "island_in": "trace-island.json",
+    "made": {"findings": "findings.json", "trip": "trip.json"}}"#;
+
+const RERUN_REQUEST: &str = r#"{"files": {"device": "devices/d.json", "findings": "results/old/findings.json"},
+    "rerun_traces": [{"profile": "bc-hydro", "island": "worst-island.json"},
+                     {"profile": "hydro-quebec", "island": "profiles/hydro-quebec/worst-island.json"}],
+    "traces": [{"profile": "bc-hydro", "side": "code"}, {"profile": "hydro-quebec", "side": "chip"}]}"#;
+
+#[test]
+fn a_run_carries_keeps_then_traces_each_profile() {
+    let p = match crate::plan::plan(&parsed(RERUN_REQUEST), &parsed(RUN_FACTS), "runs/r", true) {
+        Ok(p) => p,
+        Err(_) => return assert!(false),
+    };
+    assert!(p.steps.len() == 6);
+    let names: Vec<String> = p
+        .steps
+        .iter()
+        .map(|s| match s {
+            crate::plan::Step::Start { name, .. } => name.clone(),
+            crate::plan::Step::Copy { .. } => String::from("copy"),
+        })
+        .collect();
+    assert!(names == vec!["carry", "keep", "copy", "trace, bc-hydro", "copy", "trace, hydro-quebec"]);
+    match &p.steps[0] {
+        crate::plan::Step::Start { args, fails_are_verdicts, .. } => {
+            assert!(args == &vec![String::from("bin/twin"), String::from("runs/r/carried"), String::from("--quick")]);
+            assert!(*fails_are_verdicts);
+        }
+        _ => assert!(false),
+    }
+    match &p.steps[5] {
+        crate::plan::Step::Start { args, .. } => {
+            assert!(args[0] == "runs/r/carried/device.json:hydro-quebec");
+            assert!(args[2] == "runs/r/traces/hydro-quebec");
+        }
+        _ => assert!(false),
+    }
+    assert!(p.made.iter().any(|(r, f)| r == "findings" && f == "runs/r/results/findings.json"));
+    assert!(p.made.iter().any(|(r, f)| r == "trace:2" && f == "runs/r/traces/hydro-quebec/island-trace-chip.csv"));
+    assert!(p.made.iter().any(|(r, f)| r == "said:1" && f == "runs/r/logs/trace-bc-hydro.txt"));
+}
+
+#[test]
+fn a_trace_no_rerun_makes_is_refused() {
+    let request = parsed(r#"{"rerun_traces": [{"profile": "bc-hydro", "island": "w.json"}], "traces": [{"profile": "hydro-one", "side": "code"}]}"#);
+    assert!(crate::plan::plan(&request, &parsed(RUN_FACTS), "runs/r", false).is_err());
+}
+
+#[test]
+fn a_run_is_reused_only_at_the_same_clean_key() {
+    let made = parsed(r#"{"done": true, "quick": false, "key": "abc"}"#);
+    assert!(crate::plan::reusable(&made, "abc", false));
+    assert!(!crate::plan::reusable(&made, "abc", true));
+    assert!(!crate::plan::reusable(&made, "abd", false));
+    assert!(!crate::plan::reusable(&made, "", false));
+    assert!(!crate::plan::reusable(&parsed(r#"{"done": false, "quick": false, "key": "abc"}"#), "abc", false));
+}
+
+#[test]
+fn what_a_run_made_stands_in_for_what_the_request_names() {
+    let made = parsed(r#"{"files": {"findings": "runs/r/results/findings.json", "trace:1": "runs/r/traces/x.csv"}}"#);
+    let f = crate::plan::files(&parsed(RERUN_REQUEST), Some(&made));
+    assert!(f.iter().any(|(r, p)| r == "findings" && p == "runs/r/results/findings.json"));
+    assert!(f.iter().any(|(r, p)| r == "device" && p == "devices/d.json"));
+    assert!(f.iter().any(|(r, p)| r == "trace:1" && p == "runs/r/traces/x.csv"));
+    assert!(f.len() == 3);
+}
+
+#[test]
+fn the_island_station_says_a_line_for_each_side() {
+    let printed = "PASS\non the code: the island lived 52.5 ms\n  on the chip: the island lived 76 ms\n";
+    assert!(crate::plan::said_line(printed, "chip") == Some(String::from("on the chip: the island lived 76 ms")));
+    assert!(crate::plan::said_line(printed, "code") == Some(String::from("on the code: the island lived 52.5 ms")));
+    assert!(crate::plan::said_line(printed, "board").is_none());
+}

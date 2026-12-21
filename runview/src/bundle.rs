@@ -146,6 +146,24 @@ fn figure_at(device: &Value, path: &str) -> Option<String> {
     }
 }
 
+/// An object with one field set, the rest as they were.
+fn with_field(v: &Value, key: &str, value: Value) -> Value {
+    let mut out: Vec<(String, Value)> = Vec::new();
+    let mut found = false;
+    for (k, x) in fields(Some(v)) {
+        if k == key {
+            out.push((String::from(k), value.clone()));
+            found = true;
+        } else {
+            out.push((String::from(k), x.clone()));
+        }
+    }
+    if !found {
+        out.push((String::from(key), value));
+    }
+    Value::Object(out)
+}
+
 /// verdicts.txt: blocks that begin `== name`, the next line saying PASS or FAIL. Returns (name, verdict, first line).
 pub fn verdicts(text: &str) -> Vec<(String, String, String)> {
     let mut out: Vec<(String, String, String)> = Vec::new();
@@ -711,7 +729,15 @@ pub fn compose(inputs: &[Input], facts: &Facts, commit: &str) -> Result<Value, S
             None => break,
         };
         let about = items(request.get("traces"));
-        let meta = if i <= about.len() { about[i - 1].clone() } else { Value::Null };
+        let asked = if i <= about.len() { about[i - 1].clone() } else { Value::Null };
+        // A run that made its own traces kept what the station printed: its line for this side stands as `said`.
+        let meta = match files.raw(&format!("said:{}", i)) {
+            Some(printed) => match crate::plan::said_line(&printed.text, &text(asked.get("side"))) {
+                Some(line) => with_field(&asked, "said", Value::Text(line)),
+                None => asked,
+            },
+            None => asked,
+        };
         // A trace may name its own window, [from, to], in its first column's unit; else runview.json's.
         let window = items(meta.get("window"));
         let (from, to) = if window.len() == 2 {
@@ -783,6 +809,8 @@ pub fn compose(inputs: &[Input], facts: &Facts, commit: &str) -> Result<Value, S
             ("stages", copy(request.get("stages"))),
             ("seed", copy(request.get("seed"))),
             ("note", copy(request.get("note"))),
+            // What `runview run` did, when it made this run's results: its commit, its key, its steps and their times.
+            ("rerun", copy(files.json("rerun"))),
         ])),
         ("score", score_out),
         ("blocks", Value::List(blocks_out)),
