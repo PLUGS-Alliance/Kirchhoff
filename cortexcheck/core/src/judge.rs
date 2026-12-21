@@ -8,8 +8,8 @@ pub struct Apart {
     pub at: u32,
     pub kind: String,
     pub what: String,
-    /// The words that differ: which, ours, the referee's.
-    pub words: Vec<(&'static str, u32, u32)>,
+    /// The words that differ and that no departure explains: which, ours, the referee's.
+    pub words: Words,
     /// The departure that explains all of it, if one does.
     pub known: Option<String>,
 }
@@ -25,18 +25,33 @@ pub fn finished(ram: &[u8], variables: u32) -> bool {
     word(ram, variables + 12) == Some(0x600D_F00D)
 }
 
-/// The departure that covers these words of this kind, if there is one.
-fn known(departures: &[Departure], check: &str, kind: &str, words: &[(&'static str, u32, u32)]) -> Option<String> {
-    for departure in departures {
-        let kinds = departure.kinds.iter().any(|one| one == kind || one == "any");
-        let fields = words.iter().all(|word| {
-            (word.1 ^ word.2) & !departure.bits == 0 && departure.fields.iter().any(|field| field == word.0)
-        });
-        if departure.check == check && kinds && fields {
-            return Some(departure.id.clone());
+type Words = Vec<(&'static str, u32, u32)>;
+
+/// Takes out the words whose every differing bit is explained by a departure, and names the departures. What is left
+/// is not explained.
+fn explain(departures: &[Departure], check: &str, kind: &str, code: (u32, u32), words: Words) -> (Words, Option<String>) {
+    let mut left = Vec::new();
+    let mut names: Vec<String> = Vec::new();
+    for word in words {
+        let mut bits = word.1 ^ word.2;
+        for departure in departures {
+            let kinds = departure.kinds.iter().any(|one| one == kind || one == "any");
+            let field = departure.fields.iter().any(|field| field == word.0);
+            let first = code.0 & departure.first.0 == departure.first.1;
+            let code = first && code.1 & departure.second.0 == departure.second.1;
+            if departure.check == check && kinds && field && code && bits & departure.bits != 0 {
+                bits &= !departure.bits;
+                if !names.contains(&departure.id) {
+                    names.push(departure.id.clone());
+                }
+            }
+        }
+        if bits != 0 {
+            left.push(word);
         }
     }
-    None
+    let known = if left.is_empty() { Some(names.join(" and ")) } else { None };
+    (left, known)
 }
 
 /// Compares the records of one batch of tests. `records` is where they start in the RAM.
@@ -55,17 +70,18 @@ pub fn tests(tests: &[Test], ours: &[u8], theirs: &[u8], records: u32, departure
         if words.is_empty() {
             continue;
         }
-        let (kind, what) = if k == 0 {
-            (String::from("Start"), String::new())
+        let (kind, what, code) = if k == 0 {
+            (String::from("Start"), String::new(), (0, 0))
         } else {
             let test = &tests[k as usize - 1];
             let mut what = String::new();
             for half in test.halfwords.iter() {
                 what.push_str(&format!("{:04x} ", half));
             }
-            (format!("{:?}", test.kind), what)
+            let code = (test.halfwords[0], test.halfwords.get(1).copied().unwrap_or(0));
+            (format!("{:?}", test.kind), what, code)
         };
-        let known = known(departures, "instructions", &kind, &words);
+        let (words, known) = explain(departures, "instructions", &kind, code, words);
         out.push(Apart { at: k, kind, what, words, known });
     }
     out
@@ -105,7 +121,7 @@ pub fn logs(
                 _ if main => "main program",
                 _ => "handler ends",
             });
-            let known = known(departures, "exceptions", &kind, &words);
+            let (words, known) = explain(departures, "exceptions", &kind, (0, 0), words);
             out.push(Apart { at: lines, kind, what: format!("exception {}", line & 511), words, known });
         }
         at += 4 * long;

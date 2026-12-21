@@ -13,7 +13,7 @@ use cortex::decode::{Kind, KINDS};
 use cortex::facts::{self, Facts, PartKind};
 use cortex::Chip;
 use cortexcheck_core::judge::{self, Apart};
-use cortexcheck_core::one::{self, Test};
+use cortexcheck_core::one::{self, Tally, Test};
 use cortexcheck_core::places::{places, Places};
 use cortexcheck_core::random::Random;
 use cortexcheck_core::renode::{self, Job};
@@ -127,15 +127,17 @@ fn instructions(s: &Setting) -> Result<Vec<Program>, String> {
     let length = with(p.code, 1)?.len() as u32;
     let count = one::fits(p, length).min(s.station.tests);
     let mut random = Random::new(s.station.seed);
+    let mut tally = Tally::new(s.station.least);
     let mut made = Vec::new();
     for k in 0..s.station.tests.div_ceil(count) {
-        let batch = one::batch(&mut random, p, &s.station.left_out, length, count);
+        let batch = one::batch(&mut random, p, &s.station.departures, length, count, &mut tally);
         let monitor = with(batch.table, count)?;
         if monitor.len() as u32 != length {
             return Err(String::from("the program's length changed with its numbers"));
         }
         let image = one::image(p, &monitor, &batch);
-        made.push(Program { id: format!("{}", k), image, tests: batch.tests, millis: 40 });
+        // A test and its record take some 900 clocks, at 16 million a second.
+        made.push(Program { id: format!("{}", k), image, tests: batch.tests, millis: 10 + count / 10 });
     }
     Ok(made)
 }
@@ -253,7 +255,7 @@ struct Found {
 }
 
 /// Compares the two answers to one program.
-fn compare(s: &Setting, program: &Program, mine: &[u8], other: &[u8]) -> Result<Found, String> {
+fn compare(s: &Setting, program: &Program, mine: &[u8], other: &[u8], planted: bool) -> Result<Found, String> {
     let p = &s.places;
     let (variables, records) = (p.variables - p.ram, p.records - p.ram);
     if !judge::finished(other, variables) {
@@ -267,8 +269,20 @@ fn compare(s: &Setting, program: &Program, mine: &[u8], other: &[u8]) -> Result<
         return Err(format!("program {} {} in Renode at test {}: {}", program.id, how, next, bits));
     }
     let done = judge::finished(mine, variables);
+    if !done && s.check != "watchdog" {
+        println!("  program {}: ours didn't finish", program.id);
+    }
     match s.check.as_str() {
         "instructions" => {
+            // Two empty records would be equal, so both have to have written every one.
+            let end = p.records + 4 * one::RECORD * (program.tests.len() as u32 + 1);
+            for (who, ram) in [("Renode", other), ("ours", mine)] {
+                let reached = judge::word(ram, variables).unwrap_or(0);
+                if reached != end && (who == "Renode" || !planted) {
+                    let next = judge::word(ram, variables + 8).unwrap_or(0);
+                    return Err(format!("program {}: {} lost its records near test {}", program.id, who, next));
+                }
+            }
             let apart = judge::tests(&program.tests, mine, other, records, &s.station.departures);
             Ok(Found { compared: program.tests.len() as u32, apart })
         }
@@ -364,15 +378,17 @@ fn encodings(s: &Setting, ask: bool) -> Result<bool, String> {
     if theirs.len() != questions.len() {
         return Err(format!("{} has the wrong length", answered));
     }
-    let answers = pairs::judge(&questions, &theirs);
+    let answers = pairs::judge(&questions, &theirs, &s.station.llvm);
     for &(h, l, ours, other) in answers.apart.iter().take(40) {
         println!("  {:04x} {:04x}: ours {} bytes, LLVM {}: {:?}", h, l, ours, other, cortex::decode::decode(h, l).kind);
     }
     let apart = answers.apart.len() as u32;
     let passed = apart <= s.station.encodings_apart && answers.compared > 0;
     println!(
-        "{}: encodings: {} compared, {} apart; left out: {} of the coprocessors, {} unpredictable",
-        if passed { "PASS" } else { "FAIL" }, answers.compared, apart, answers.coprocessor, answers.unpredictable
+        "{}: encodings: {} compared, {} equal, {} where LLVM leaves Arm's manual, {} apart; left out: {} of the \
+         coprocessors, {} unpredictable",
+        if passed { "PASS" } else { "FAIL" }, answers.compared, answers.compared - answers.known - apart, answers.known,
+        apart, answers.coprocessor, answers.unpredictable
     );
     Ok(passed)
 }
@@ -398,7 +414,9 @@ fn check(args: &[String], path: Option<&String>) -> Result<bool, String> {
             }
         }
         let mine = ours(&s, &s.facts, program, None)?;
-        let found = compare(&s, program, &mine, &theirs(&s, program)?)?;
+        let kept = format!("{}/{}.ours", s.out, program.id);
+        std::fs::write(kept.as_str(), &mine).map_err(|_| format!("can't write {}", kept))?;
+        let found = compare(&s, program, &mine, &theirs(&s, program)?, false)?;
         compared += found.compared;
         for mut one in found.apart {
             one.what = format!("{} (program {})", one.what, program.id);
@@ -413,7 +431,7 @@ fn check(args: &[String], path: Option<&String>) -> Result<bool, String> {
     let unknown = apart.iter().filter(|one| one.known.is_none()).count() as u32;
     let passed = unknown <= s.station.words_apart && thin.is_empty() && compared > 0;
     println!(
-        "{}: {} on {}: {} compared, {} equal, {} where Renode leaves Arm's manual, {} apart{}",
+        "{}: {} on {}: {} compared, {} equal, {} differ only where Renode leaves Arm's manual, {} apart{}",
         if passed { "PASS" } else { "FAIL" },
         s.check,
         s.facts.id,
@@ -426,33 +444,33 @@ fn check(args: &[String], path: Option<&String>) -> Result<bool, String> {
     Ok(passed)
 }
 
-/// Shows the differences by kind: how many, and the first few in full.
+/// Shows the differences by kind: how many, and the first few in full. Then how often each departure was met.
 fn show(apart: &[Apart]) {
     let mut seen: Vec<(String, usize)> = Vec::new();
+    let mut count = |name: &String| match seen.iter_mut().find(|kind| kind.0 == *name) {
+        Some(kind) => {
+            kind.1 += 1;
+            kind.1
+        }
+        None => {
+            seen.push((name.clone(), 1));
+            1
+        }
+    };
     for one in apart {
-        let name = match &one.known {
-            Some(id) => format!("{} [{}]", one.kind, id),
-            None => one.kind.clone(),
-        };
-        let shown = match seen.iter_mut().find(|kind| kind.0 == name) {
-            Some(kind) => {
-                kind.1 += 1;
-                kind.1
-            }
-            None => {
-                seen.push((name.clone(), 1));
-                1
-            }
-        };
-        if shown <= SHOWN {
-            println!("  {} {}, number {}:", name, one.what, one.at);
+        if let Some(id) = &one.known {
+            count(&format!("differs only by {}", id));
+            continue;
+        }
+        if count(&format!("{} apart", one.kind)) <= SHOWN {
+            println!("  {} {}, number {}:", one.kind, one.what, one.at);
             for (field, mine, other) in one.words.iter().take(8) {
                 println!("      {}: ours {:#010x}, Renode {:#010x}", field, mine, other);
             }
         }
     }
     for (name, count) in seen.iter() {
-        println!("  {} apart: {}", name, count);
+        println!("  {}: {}", name, count);
     }
 }
 
@@ -473,7 +491,7 @@ fn planted(args: &[String]) -> Result<bool, String> {
         let mut found = 0;
         for program in programs.iter() {
             let mine = ours(&s, &facts, program, twist)?;
-            let answer = compare(&s, program, &mine, &theirs(&s, program)?)?;
+            let answer = compare(&s, program, &mine, &theirs(&s, program)?, true)?;
             found += answer.apart.iter().filter(|one| one.known.is_none()).count() as u32;
             if found > s.station.words_apart {
                 break;

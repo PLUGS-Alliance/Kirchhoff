@@ -51,6 +51,11 @@ reset:
     b .
 
 handler:
+    @ The four greater-or-equal flags, as bytes of r12. An exception doesn't change them. They are read with an
+    @ instruction that uses them, because Renode leaves them out of the status that it saves.
+    mov.w r1, #-1
+    movs r2, #0
+    sel r12, r1, r2
     tst lr, #4
     ite eq
     mrseq r0, msp
@@ -61,11 +66,17 @@ handler:
     stmia r2!, {r3, lr}
     str r0, [r2], #4
     stmia r2!, {r4-r11}
+    @ Two things are not asked, because Renode gets them wrong every time: the four flags in the saved status, which
+    @ it leaves out, and the choice of stack in the control register, which a chip clears for a handler. The tests of
+    @ the crate cortex hold both. The frame may lie in the scratch memory, so it is cleared there as well.
     ldmia r0!, {r4-r11}
+    bic r11, r11, #0xF0000
+    str r11, [r0, #-4]
     stmia r2!, {r4-r11}
     mrs r3, msp
     mrs r4, psp
     mrs r5, control
+    bic r5, r5, #2
     mrs r6, primask
     mrs r7, basepri
     stmia r2!, {r3-r7}
@@ -82,7 +93,7 @@ handler:
     add r5, r3, r5, ror #27
     subs r4, #1
     bne 1b
-    str r5, [r2], #4
+    stmia r2!, {r5, r12}
     str r2, [r1]
 
     @ The next test, if there is one.
@@ -125,6 +136,16 @@ handler:
     msr psp, r0
     ldmia r3!, {r4-r11}
     stmia r0!, {r4-r11}
+
+    @ Set the greater-or-equal flags with a sum that carries out of each byte whose flag is 1. A chip takes them from
+    @ the frame as well, so for a chip this changes nothing.
+    ubfx r11, r11, #16, #4
+    put r4, 0x00204081
+    put r5, 0x01010101
+    mul r11, r11, r4
+    and r11, r11, r5
+    rsb r11, r11, r11, lsl #8
+    uadd8 r11, r11, r5
     ldmia r3!, {r4-r11}
     put r1, MAIN_STACK
     msr msp, r1

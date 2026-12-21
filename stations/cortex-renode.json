@@ -20,10 +20,10 @@
       "seed": [20261221, "K", "check"]
     },
     "instructions": {
-      "about": "One instruction at a time, drawn as bits from the seed, each from a drawn state of all registers and flags. After it, all registers, flags, stacks, masks, fault registers and the memory it may have touched are compared. The kinds left out are named in cortexcheck/core/src/one.rs with the reason for each.",
-      "tests": [6000, "K", "check"],
+      "about": "One instruction at a time, drawn as bits from the seed, each from a drawn state of all registers and flags. After it, all registers, flags, stacks, masks, fault registers and the memory it may have touched are compared. The kinds left out are named in cortexcheck/core/src/one.rs with the reason for each, and what Renode can't answer at all is held by the tests of the crate cortex.",
+      "tests": [20000, "K", "check"],
       "seed": [20261221, "K", "check"],
-      "least_of_a_kind": [10, "K", "check"]
+      "least_of_a_kind": [40, "K", "check"]
     },
     "exceptions": {
       "about": "Scenarios with eight exceptions each, drawn from the seed: priorities, groupings, ties, masks, and handlers that ask for each other, call each other off and move priorities. Every handler logs what it sees three times. The logs are compared word by word.",
@@ -60,6 +60,95 @@
   },
   "departures": [
     {
+      "id": "status-in-a-read",
+      "check": "instructions",
+      "kinds": ["Mrs"],
+      "fields": ["r0", "r1", "r2", "r3", "r4", "r5", "r6", "r7", "r8", "r9", "r10", "r11", "r12", "lr"],
+      "bits": "0x070FFC00",
+      "first_mask": "0xFFFF", "first_value": "0xF3EF", "second_mask": "0xF0F8", "second_value": "0x8000",
+      "why": "The status read with mrs. Arm's manual gives the four greater-or-equal flags in bits 19 to 16, and 0 for the execution bits 26 to 24 and 15 to 10. Renode gives 0 for the four flags, and shows the execution bits."
+    },
+    {
+      "id": "lanes-written",
+      "check": "instructions",
+      "kinds": ["Msr"],
+      "fields": ["lanes"],
+      "bits": "0xFFFFFFFF",
+      "first_mask": "0xFFF0", "first_value": "0xF380", "second_mask": "0xF4FC", "second_value": "0x8400",
+      "why": "msr to the flags with the mask's bit for the four greater-or-equal flags. Arm's manual writes them. Renode never does: in all 11 such tests of seeds 1 to 3 it kept the old ones."
+    },
+    {
+      "id": "flags-written-whole",
+      "check": "instructions",
+      "kinds": ["Msr"],
+      "fields": ["status"],
+      "bits": "0xF8000000",
+      "first_mask": "0xFFF0", "first_value": "0xF380", "second_mask": "0xFCFC", "second_value": "0x8400",
+      "why": "msr to the flags with the mask that names only the four greater-or-equal flags. Arm's manual writes those four alone. Renode writes the other five."
+    },
+    {
+      "id": "execution-written",
+      "check": "instructions",
+      "kinds": ["Msr"],
+      "fields": ["status"],
+      "bits": "0x0600FC00",
+      "first_mask": "0xFFF0", "first_value": "0xF380", "second_mask": "0xF0F8", "second_value": "0x8000",
+      "why": "msr to a status that includes the execution bits. Arm's manual ignores the write to those bits. Renode writes the if-then bits, 26, 25 and 15 to 10."
+    },
+    {
+      "id": "execution-written-skips",
+      "check": "instructions",
+      "kinds": ["Msr"],
+      "fields": ["pc"],
+      "bits": "0xFFFFFFFF",
+      "first_mask": "0xFFF0", "first_value": "0xF380", "second_mask": "0xF0F8", "second_value": "0x8000",
+      "why": "The same write. Renode then takes the next instructions for an if-then block and may skip some."
+    },
+    {
+      "id": "store-moves-its-base",
+      "check": "instructions",
+      "kinds": ["Stm"],
+      "fields": ["r0", "r1", "r2", "r3", "r4", "r5", "r6", "r7"],
+      "bits": "0xFFFFFFFF",
+      "first_mask": "0xF800", "first_value": "0xC000", "second_mask": 0, "second_value": 0,
+      "why": "The short store of many registers when its base is one of them. Arm's manual moves the base on in every case. Renode doesn't when the base is in the list."
+    },
+    {
+      "id": "no-coprocessor",
+      "check": "instructions",
+      "kinds": ["Coprocessor"],
+      "fields": ["fault"],
+      "bits": "0x00090000",
+      "why": "An instruction for a coprocessor that isn't there or is off. Arm's manual sets the bit NOCP of the usage fault, bit 19. For some of these encodings Renode sets UNDEFINSTR, bit 16. Both take the usage fault."
+    },
+    {
+      "id": "halved-bytes",
+      "check": "instructions",
+      "kinds": ["Lanes"],
+      "fields": ["r0", "r1", "r2", "r3", "r4", "r5", "r6", "r7", "r8", "r9", "r10", "r11", "r12", "lr"],
+      "bits": "0xFFFFFFFF",
+      "first_mask": "0xFFB0", "first_value": "0xFA80", "second_mask": "0xF0F0", "second_value": "0xF060",
+      "why": "uhadd8 and uhsub8, which add or subtract bytes and halve. Renode gets some wrong. In one test with r5 = 0xFFFFFFFE and r4 = 0x20 the lowest bytes are 0xFE and 0x20: their sum is 0x11E and half of it 0x8F, which ours gives. Renode gives 0x0F: a bit of the next byte leaks in."
+    },
+    {
+      "id": "usub16",
+      "check": "instructions",
+      "kinds": ["Lanes"],
+      "fields": ["lanes"],
+      "bits": "0xFFFFFFFF",
+      "first_mask": "0xFFF0", "first_value": "0xFAD0", "second_mask": "0xF0F0", "second_value": "0xF040",
+      "why": "Renode sets the greater-or-equal flags wrongly. In one test the halves are 0x0010 - 0x9930 and 0x0000 - 0x6551. Both are below zero, so all four flags are 0, which ours gives. Renode sets the lower two."
+    },
+    {
+      "id": "exchange-sums",
+      "check": "instructions",
+      "kinds": ["Lanes"],
+      "fields": ["lanes"],
+      "bits": "0xFFFFFFFF",
+      "first_mask": "0xFFB0", "first_value": "0xFAA0", "second_mask": "0xF0B0", "second_value": "0xF000",
+      "why": "sasx, ssax, uasx and usax, which add one half and subtract the other. Renode swaps the greater-or-equal flags of the two halves. In one test of uasx the lower half is 0xEF - 0, not below zero, so its flags are 1, and the upper is 0x2A + 2, without a carry, so its flags are 0. In one of ssax the lower half is 0x787 + 0, not below zero, and the upper is 0xD200 - 0x1F, below zero. Ours gives both, and Renode the opposite."
+    },
+    {
       "id": "state-register",
       "check": "exceptions",
       "kinds": ["handler starts", "between its jobs", "handler ends", "main program"],
@@ -68,7 +157,18 @@
       "why": "The interrupt control and state register's fields ISRPENDING (bit 22) and VECTPENDING (bits 20 to 12). Renode has no ISRPENDING: its NVIC.cs marks the bit as one it doesn't model, so it always reads 0. And its VECTPENDING names only an exception that could start now, where Arm's names the most urgent one that is enabled and pending, held back only by BASEPRI and FAULTMASK. All other bits of the register still have to be equal."
     }
   ],
-  "left_out": [],
+  "llvm_departures": [
+    {
+      "id": "pairs-on-the-stack",
+      "first_mask": "0xFF6F", "first_value": "0xE96D", "second_mask": 0, "second_value": 0,
+      "why": "The load and store of two registers that move the stack pointer first, such as strd r2, r3, [sp, #-8]!. LLVM's assembler makes e96d 2302 of that line, and its disassembler then calls e96d 2302 no instruction. Seen by running both, 21 December 2026."
+    },
+    {
+      "id": "halfword-hints",
+      "first_mask": "0xFE70", "first_value": "0xF830", "second_mask": "0xF000", "second_value": "0xF000",
+      "why": "Loads of a halfword into register 15. Arm's M-profile manual calls them unallocated memory hints that do nothing (from memory of section A5.3.9, E). LLVM reads them as the A profile's hint to prepare a store, which this processor lacks. Renode runs them as doing nothing, in the check `instructions`."
+    }
+  ],
   "planted": [],
   "sources": {
     "limits-first": "set before the first comparison was run, kirchhoff cortex-core, 21 December 2026; the reasons are in `why`",

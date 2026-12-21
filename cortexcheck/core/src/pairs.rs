@@ -2,6 +2,7 @@
 
 use crate::one::bits;
 use crate::random::Random;
+use crate::station::Slip;
 use cortex::decode::{decode, is_long, Kind};
 
 /// What comes after a halfword that is an instruction by itself. It changes nothing.
@@ -46,11 +47,13 @@ pub struct Answers {
     pub coprocessor: u32,
     /// The bits that the decoder calls unpredictable. LLVM knows only some of those, and says 0 for them.
     pub unpredictable: u32,
-    /// Each pair that differs, with our length and LLVM's.
+    /// Differences that the station explains.
+    pub known: u32,
+    /// Each other pair that differs, with our length and LLVM's.
     pub apart: Vec<(u32, u32, u32, u32)>,
 }
 
-pub fn judge(questions: &[(u32, u32)], theirs: &[u8]) -> Answers {
+pub fn judge(questions: &[(u32, u32)], theirs: &[u8], slips: &[Slip]) -> Answers {
     let mut out = Answers::default();
     for (k, &(h, l)) in questions.iter().enumerate() {
         let op = decode(h, l);
@@ -65,7 +68,13 @@ pub fn judge(questions: &[(u32, u32)], theirs: &[u8]) -> Answers {
         let ours = if op.kind == Kind::Undefined && !is_udf(h, l) { 0 } else { op.size as u32 };
         let other = theirs[k] as u32;
         out.compared += 1;
-        if ours != other {
+        if ours == other {
+            continue;
+        }
+        let slip = |slip: &Slip| h & slip.first.0 == slip.first.1 && l & slip.second.0 == slip.second.1;
+        if slips.iter().any(slip) {
+            out.known += 1;
+        } else {
             out.apart.push((h, l, ours, other));
         }
     }

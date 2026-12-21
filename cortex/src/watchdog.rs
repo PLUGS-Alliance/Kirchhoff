@@ -80,9 +80,10 @@ impl Independent {
             }
             0x10 if self.facts.window => {
                 if self.open {
+                    // Writing the window starts the count again, and is never too early.
                     self.limit = value & 0xFFF;
                     self.cross(4);
-                    return Some(self.feed());
+                    self.count = self.reload;
                 }
             }
             0x04 | 0x08 | 0x0C => {}

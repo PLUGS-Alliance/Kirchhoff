@@ -32,9 +32,16 @@ fn main() {
         );
         assert!(!of.is_null(), "LLVM has no such disassembler");
         let mut text = [0 as c_char; 256];
+        // LLVM remembers an if-then instruction and reads the next four as its block. These four end the block.
+        let mut filler = [0x00u8, 0xBF, 0x00, 0xBF];
         for pair in pairs.chunks_exact(4) {
             let mut four = [pair[0], pair[1], pair[2], pair[3]];
             answers.push(LLVMDisasmInstruction(of, four.as_mut_ptr(), 4, 0, text.as_mut_ptr(), 256) as u8);
+            if pair[1] == 0xBF {
+                for _ in 0..4 {
+                    LLVMDisasmInstruction(of, filler.as_mut_ptr(), 4, 0, text.as_mut_ptr(), 256);
+                }
+            }
         }
     }
     std::fs::write(&args[2], answers).expect("the answers");

@@ -7,12 +7,14 @@
 use crate::pairs::is_udf;
 use crate::places::{Places, SCRATCH};
 use crate::random::Random;
-use crate::station::LeftOut;
-use cortex::decode::{decode, is_long, Kind, Op, AFTER, INDEXED, NOWHERE};
+use crate::station::Departure;
+use cortex::decode::{decode, is_long, Kind, Op, AFTER, INDEXED, KINDS, NOWHERE};
 
 /// Words of a test's row in the table, and of its record.
 pub const ROW: u32 = 22;
-pub const RECORD: u32 = 27;
+pub const RECORD: u32 = 28;
+/// How far above the scratch memory a test's stack may reach.
+const STACK_TOP: u32 = 0x1F0;
 /// Bytes of a slot, and where in it the instruction stands. The rest is `svc 0`.
 pub const SLOT: u32 = 40;
 const HERE: u32 = 12;
@@ -97,9 +99,12 @@ pub fn bits(random: &mut Random) -> (u32, u32) {
     (CALL, CALL)
 }
 
-/// Whether the station says that the referee can't be asked about these bits.
-fn barred(bars: &[LeftOut], h: u32, l: u32) -> bool {
-    bars.iter().any(|bar| h & bar.first.0 == bar.first.1 && l & bar.second.0 == bar.second.1)
+/// Whether Renode is known to get exactly this encoding wrong. It is still tested by itself, where the station says
+/// what may differ, but not inside an if-then block, where the difference would hide in the block's.
+fn known(departures: &[Departure], h: u32, l: u32) -> bool {
+    departures.iter().any(|one| {
+        one.first.0 != 0 && h & one.first.0 == one.first.1 && l & one.second.0 == one.second.1
+    })
 }
 
 /// Kinds that can't be tested this way, each with the reason.
@@ -136,11 +141,28 @@ fn pad(random: &mut Random, slots: u32, k: u32) -> u32 {
     slots + k * SLOT + 2 * random.under(HERE / 2)
 }
 
-/// Draws one test for slot `k`. `None` if the draw can't be tested.
-fn draw(random: &mut Random, places: &Places, bars: &[LeftOut], slots: u32, count: u32, k: u32) -> Option<Test> {
-    let (mut h, mut l) = bits(random);
+/// Bits that the decoder takes for this kind, if a few hundred thousand draws find any.
+fn bits_of(random: &mut Random, kind: Kind) -> (u32, u32) {
+    let mut pair = bits(random);
+    for _ in 0..300_000 {
+        if decode(pair.0, pair.1).kind == kind {
+            break;
+        }
+        pair = bits(random);
+    }
+    pair
+}
+
+/// Draws one test for slot `k`, of the kind that is wanted if there is one. `None` if the draw can't be tested.
+fn draw(
+    random: &mut Random, places: &Places, departures: &[Departure], slots: u32, count: u32, k: u32, wanted: Option<Kind>,
+) -> Option<Test> {
+    let (mut h, mut l) = match wanted {
+        Some(kind) => bits_of(random, kind),
+        None => bits(random),
+    };
     let mut op = decode(h, l);
-    if left_out(&op) || barred(bars, h, l) {
+    if left_out(&op) {
         return None;
     }
     // Renode runs some encodings that Arm leaves undefined as other instructions, so it can't say what is undefined.
@@ -173,13 +195,13 @@ fn draw(random: &mut Random, places: &Places, bars: &[LeftOut], slots: u32, coun
             op = decode(h, l);
         }
         Kind::Bx | Kind::Blx => {
+            // Always an odd address. An even one faults, but Renode faults at the jump and Arm's manual at its target.
+            // The tests of `cortex` hold that case.
             let to = random.under(count);
-            let odd = !random.often(10) as u32;
-            if op.m < 13 {
-                test.registers[op.m as usize] = pad(random, slots, to) | odd;
-            } else if op.m == 14 {
-                test.registers[14] = pad(random, slots, to) | odd;
+            if op.m == 13 || op.m == 15 {
+                return None;
             }
+            test.registers[op.m as usize] = pad(random, slots, to) | 1;
         }
         Kind::Tbb | Kind::Tbh => {
             if op.n == 15 || op.n == op.m {
@@ -195,15 +217,22 @@ fn draw(random: &mut Random, places: &Places, bars: &[LeftOut], slots: u32, coun
         }
         Kind::Ldr | Kind::Ldrb | Kind::Ldrh | Kind::Ldrsb | Kind::Ldrsh | Kind::Str | Kind::Strb | Kind::Strh
         | Kind::Ldrd | Kind::Strd | Kind::Ldrex | Kind::Strex | Kind::Ldm | Kind::Stm => {
-            address(random, &op, &mut test, scratch)?;
+            let at = address(random, &op, &mut test, scratch)?;
+            if op.kind == Kind::Ldr && (op.d == 13 || op.d == 15) && at & 3 != 0 {
+                return None;
+            }
             let list = op.kind == Kind::Ldm && op.imm >> 15 & 1 == 1;
+            if (list || op.d == 15 && op.kind == Kind::Ldr) && op.n == 13 && at < test.registers[13] {
+                // Below the stack lies the frame that the test starts from, and no address to go to.
+                return None;
+            }
             if list || op.kind == Kind::Ldr && op.d == 15 {
                 // What it loads is where it goes on.
                 if op.n == 15 {
                     return None;
                 }
                 let to = random.under(count);
-                test.first = pad(random, slots, to) | !random.often(10) as u32;
+                test.first = pad(random, slots, to) | 1;
                 test.step = 0;
             }
             if op.kind == Kind::Ldr && op.d == 13 {
@@ -227,6 +256,14 @@ fn draw(random: &mut Random, places: &Places, bars: &[LeftOut], slots: u32, coun
         let to = pad(random, slots, to) | random.under(2);
         test.registers[op.m as usize] = if op.kind == Kind::MovR { to } else { to.wrapping_sub(here + 4) };
     }
+    if op.kind == Kind::Mrs && matches!(op.imm, 8 | 9) {
+        // Without privilege a stack pointer reads as 0. Renode gives it away. The tests of `cortex` hold that case.
+        test.control = 0;
+    }
+    if op.kind == Kind::Msr && op.imm < 4 {
+        // The flags in these may be written without privilege. Renode refuses. The tests of `cortex` hold that case.
+        test.control = 0;
+    }
     if op.kind == Kind::Msr && matches!(op.imm, 17 | 18) && op.n < 13 {
         test.registers[op.n as usize] &= places.priorities;
     }
@@ -235,7 +272,7 @@ fn draw(random: &mut Random, places: &Places, bars: &[LeftOut], slots: u32, coun
     }
     if op.kind == Kind::It {
         test.halfwords.push(h);
-        block(random, bars, &mut test, h & 15);
+        block(random, departures, &mut test, h & 15);
         return Some(test);
     }
     if quiet(&op) && random.often(15) {
@@ -244,7 +281,7 @@ fn draw(random: &mut Random, places: &Places, bars: &[LeftOut], slots: u32, coun
         let state = random.under(14) << 4 | mask;
         test.flags |= (state & 3) << 25 | (state >> 2) << 10;
         test.kind = Kind::It;
-        block(random, bars, &mut test, mask);
+        block(random, departures, &mut test, mask);
         return Some(test);
     }
     test.halfwords.push(h);
@@ -255,12 +292,12 @@ fn draw(random: &mut Random, places: &Places, bars: &[LeftOut], slots: u32, coun
 }
 
 /// Fills an if-then block of as many instructions as the mask says.
-fn block(random: &mut Random, bars: &[LeftOut], test: &mut Test, mask: u32) {
+fn block(random: &mut Random, departures: &[Departure], test: &mut Test, mask: u32) {
     for _ in 0..4 - mask.trailing_zeros() {
         loop {
             let (h, l) = bits(random);
             let op = decode(h, l);
-            if quiet(&op) && !left_out(&op) && !barred(bars, h, l) {
+            if quiet(&op) && !left_out(&op) && !known(departures, h, l) {
                 test.halfwords.push(h);
                 if op.size == 4 {
                     test.halfwords.push(l);
@@ -323,11 +360,15 @@ fn aim(random: &mut Random, op: Op, h: u32, l: u32, here: u32, slots: u32, count
     None
 }
 
-/// Chooses the registers of a load or a store so that it lands in the scratch memory.
-fn address(random: &mut Random, op: &Op, test: &mut Test, scratch: u32) -> Option<()> {
+/// Chooses the registers of a load or a store so that it lands in the scratch memory, and says where.
+fn address(random: &mut Random, op: &Op, test: &mut Test, scratch: u32) -> Option<u32> {
     if op.n == 15 {
         // It loads from beside the program, which is the same for both.
-        return Some(());
+        let at = (test.registers[15] + 4 & !3).wrapping_add(op.imm);
+        if at & 3 != 0 {
+            test.configuration &= !8;
+        }
+        return Some(at);
     }
     let whole = matches!(op.kind, Kind::Ldm | Kind::Stm | Kind::Ldrd | Kind::Strd | Kind::Ldrex | Kind::Strex);
     let bytes = match op.kind {
@@ -335,8 +376,11 @@ fn address(random: &mut Random, op: &Op, test: &mut Test, scratch: u32) -> Optio
         _ => 8,
     };
     let mut at = scratch + 4 * random.under((SCRATCH - bytes) / 4 + 1);
-    if op.n != 13 && random.often(if whole { 10 } else { 50 }) {
+    // Off a word's edge only where the processor allows it: Renode never faults there. The tests of `cortex` hold the
+    // cases that fault.
+    if op.n != 13 && !whole && random.often(50) {
         at += random.under(4);
+        test.configuration &= !8;
     }
     let base = match op.kind {
         Kind::Ldm | Kind::Stm => if op.by == 1 { at + bytes } else { at },
@@ -354,8 +398,15 @@ fn address(random: &mut Random, op: &Op, test: &mut Test, scratch: u32) -> Optio
     if op.n == 13 && base & 3 != 0 {
         return None;
     }
+    if op.n == 13 {
+        // The frame goes below the stack pointer, before and after. It must stay clear of the program's own variables.
+        let after = if op.shift == AFTER { base.wrapping_add(op.imm) } else { base };
+        if base > scratch + STACK_TOP || after > scratch + STACK_TOP {
+            return None;
+        }
+    }
     test.registers[op.n as usize & 15] = base;
-    Some(())
+    Some(at)
 }
 
 /// Chooses the registers of a sum that goes into the stack pointer, so that there is a stack afterwards.
@@ -381,14 +432,51 @@ pub fn fits(places: &Places, monitor: u32) -> u32 {
     by_records.min(by_flash)
 }
 
-/// Draws tests for one program whose first part, the monitor, is so many bytes long.
-pub fn batch(random: &mut Random, places: &Places, bars: &[LeftOut], monitor: u32, count: u32) -> Batch {
+/// How many tests of each kind there are so far, in the order of `KINDS`, and how many the station asks for.
+pub struct Tally {
+    pub seen: Vec<u32>,
+    pub least: u32,
+}
+
+impl Tally {
+    pub fn new(least: u32) -> Tally {
+        Tally { seen: vec![0; KINDS.len()], least }
+    }
+
+    /// The kind with the fewest tests, if that is too few.
+    fn thinnest(&self) -> Option<Kind> {
+        let mut best: Option<usize> = None;
+        for (k, &kind) in KINDS.iter().enumerate() {
+            let never = matches!(kind, Kind::Unpredictable | Kind::Wfi | Kind::Wfe | Kind::Bkpt);
+            if !never && self.seen[k] < self.least && best.map_or(true, |one| self.seen[k] < self.seen[one]) {
+                best = Some(k);
+            }
+        }
+        best.map(|k| KINDS[k])
+    }
+
+    fn add(&mut self, kind: Kind) {
+        for (k, &one) in KINDS.iter().enumerate() {
+            if one == kind {
+                self.seen[k] += 1;
+            }
+        }
+    }
+}
+
+/// Draws tests for one program whose first part, the monitor, is so many bytes long. Half of them go to the kinds that
+/// have too few.
+pub fn batch(
+    random: &mut Random, places: &Places, departures: &[Departure], monitor: u32, count: u32, tally: &mut Tally,
+) -> Batch {
     let table = places.code + (monitor + 63 & !63);
     let slots = table + count * ROW * 4 + TAIL;
     let mut tests = Vec::new();
     while (tests.len() as u32) < count {
         let k = tests.len() as u32;
-        if let Some(test) = draw(random, places, bars, slots, count, k) {
+        let wanted = if k % 2 == 0 { tally.thinnest() } else { None };
+        if let Some(test) = draw(random, places, departures, slots, count, k, wanted) {
+            tally.add(test.kind);
             tests.push(test);
         }
     }
@@ -437,7 +525,8 @@ pub fn image(places: &Places, monitor: &[u8], batch: &Batch) -> Vec<u8> {
 }
 
 /// What each word of a record is.
-pub const FIELDS: [&str; 27] = [
+pub const FIELDS: [&str; 28] = [
     "exception", "return value", "frame", "r4", "r5", "r6", "r7", "r8", "r9", "r10", "r11", "r0", "r1", "r2", "r3", "r12",
     "lr", "pc", "status", "main stack", "process stack", "control", "primask", "basepri", "fault", "hard fault", "scratch",
+    "lanes",
 ];

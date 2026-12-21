@@ -33,10 +33,13 @@ pub struct Departure {
     pub fields: Vec<String>,
     /// The bits of a word that may differ. The others still have to be equal.
     pub bits: u32,
+    /// The encodings it holds for, as bits of the two halfwords. All, if the station names none.
+    pub first: (u32, u32),
+    pub second: (u32, u32),
 }
 
-/// Encodings that the referee can't be asked about, as bits of the two halfwords.
-pub struct LeftOut {
+/// Encodings that LLVM's disassembler gets wrong, as bits of the two halfwords.
+pub struct Slip {
     pub id: String,
     pub first: (u32, u32),
     pub second: (u32, u32),
@@ -60,7 +63,7 @@ pub struct Station {
     pub ticks_apart: u32,
     pub planted: Vec<Planted>,
     pub departures: Vec<Departure>,
-    pub left_out: Vec<LeftOut>,
+    pub llvm: Vec<Slip>,
 }
 
 fn field<'a>(of: &'a Json, path: &str) -> Result<&'a Json, String> {
@@ -120,6 +123,15 @@ fn texts(of: &Json, path: &str) -> Result<Vec<String>, String> {
     Ok(out)
 }
 
+/// Which bits of a halfword count, and what they are. Every halfword fits if the station names none.
+fn mask(of: &Json, half: &str) -> Result<(u32, u32), String> {
+    let (mask, value) = (format!("{}_mask", half), format!("{}_value", half));
+    if of.get(&mask).is_none() && of.get(&value).is_none() {
+        return Ok((0, 0));
+    }
+    Ok((number(of, &mask)?, number(of, &value)?))
+}
+
 pub fn read(source: &str) -> Result<Station, String> {
     let file = &json::parse(source)?;
     let mut watches = Vec::new();
@@ -153,14 +165,16 @@ pub fn read(source: &str) -> Result<Station, String> {
             kinds: texts(item, "kinds")?,
             fields: texts(item, "fields")?,
             bits: number(item, "bits")?,
+            first: mask(item, "first")?,
+            second: mask(item, "second")?,
         });
     }
-    let mut left_out = Vec::new();
-    for item in list(file, "left_out")? {
-        left_out.push(LeftOut {
+    let mut llvm = Vec::new();
+    for item in list(file, "llvm_departures")? {
+        llvm.push(Slip {
             id: text(item, "id")?,
-            first: (number(item, "first_mask")?, number(item, "first_value")?),
-            second: (number(item, "second_mask")?, number(item, "second_value")?),
+            first: mask(item, "first")?,
+            second: mask(item, "second")?,
         });
     }
     Ok(Station {
@@ -181,6 +195,6 @@ pub fn read(source: &str) -> Result<Station, String> {
         ticks_apart: number(file, "limits.watchdog_ticks_apart")?,
         planted,
         departures,
-        left_out,
+        llvm,
     })
 }

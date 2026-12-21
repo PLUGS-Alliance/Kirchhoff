@@ -42,8 +42,9 @@ first:
 
     put r5, WATCHDOG
 .if KIND == 1
-    @ ST's, in the order of its manual: start, open the registers, set the divider and the count, and the window if
-    @ there is one, wait until they have arrived, and feed. It counts from 0xFFF until it is first fed.
+    @ ST's, in the order of its manual: start, open the registers, set the divider and the count, wait until they have
+    @ arrived, and feed. It counts from 0xFFF until it is first fed. With a window, writing the window feeds it, and
+    @ to feed it again at once would be too early.
     movw r0, #0xCCCC
     str r0, [r5]
     movw r0, #0x5555
@@ -52,16 +53,15 @@ first:
     str r0, [r5, #4]
     put r0, RELOAD
     str r0, [r5, #8]
-.if WINDOW != 0xFFF
-    put r0, WINDOW
-    str r0, [r5, #16]
-.endif
 1:  ldr r0, [r5, #12]
     cmp r0, #0
     bne 1b
     movw r4, #0xAAAA
     mov r3, r5
-.if FIRST_FEED != 0
+.if WINDOW != 0xFFF
+    put r0, WINDOW
+    str r0, [r5, #16]
+.elseif FIRST_FEED != 0
     str r4, [r3]
 .endif
 .else

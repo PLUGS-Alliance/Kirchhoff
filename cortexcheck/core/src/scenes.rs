@@ -37,7 +37,8 @@ fn job(random: &mut Random, places: &Places, player: u32, last: bool) -> u32 {
         11 => TRIGGER,
         // A call inside the NMI, or with all faults masked, would lock the processor.
         12 if player != NMI => CALL_SYSTEM,
-        13 if last => MASK_FAULTS,
+        // Inside the NMI this does nothing. Renode sets the mask there. The tests of `cortex` hold that case.
+        13 if last && player != NMI => MASK_FAULTS,
         14 => RAISE_BASE,
         15 => DROP_BASE,
         _ => ASK,
