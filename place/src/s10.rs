@@ -202,7 +202,13 @@ fn mul(a: &[f64], b: &[f64]) -> Vec<f64> {
     out
 }
 
-pub fn run(ctx: &Context) -> Value {
+/// The pin of the yields file in PLUGS's models repository, as `places/country.json` holds it.
+pub fn yields_pin(ctx: &Context) -> Value {
+    place::place_file(ctx, "country").at("yields").clone()
+}
+
+/// The stage, given the yields file's text (`yields_pin`, read by the adapter and checked by `place::pinned`).
+pub fn run(ctx: &Context, text: &str) -> Value {
     let file = place::place_file(ctx, "country");
     let stage = Stage::from(file.at("stage"));
     let country = Country { tol: file.at("tolerance").at("value").num(), stage, file };
@@ -320,10 +326,6 @@ pub fn run(ctx: &Context) -> Value {
     }
 
     // Energy: kWh a year for each kW of panel (M3), times the panel of each unit in use, beside Canada's generation.
-    let text = match std::fs::read_to_string(country.file.at("yields").text()) {
-        Ok(t) => t,
-        Err(_) => panic!("cannot read the yields file"),
-    };
     let (ds, cs) = (inputs.get("device_share"), inputs.get("calculator_share"));
     let mut m3 = Vec::new();
     let mut cities = Vec::new();

@@ -2,8 +2,8 @@
  "stage": 3,
  "name": "assembly",
  "title": "Assembly",
- "verdict": "fail",
- "score": 0.9474,
+ "verdict": "pass",
+ "score": 0.9847,
  "parts": [
   "predict",
   "line",
@@ -19,41 +19,45 @@
    "specification/classes/micro-inverter.json": "08be0db8ee2b8d31471fff7485829d655ea0d44022430b35fa31d1d564b95127",
    "specification/common.json": "b583be2918be0508564c13b184861b2d95b28370a1bd83d3189ca4cddfbb5820"
   },
-  "limits": "requirements/limits/micro-inverter.json@bf06bfa404f5",
-  "tests": "requirements/micro-inverter.json@c797f9ad616e",
-  "bench": "87 files of graders@6ee17c574410",
+  "limits": "requirements/limits/micro-inverter.json@c9b023693e2f",
+  "tests": "requirements/micro-inverter.json@ac469d1044db",
+  "bench": "117 files of graders@4dc1fa7081b5",
   "pool": "24 files@d0394692e219",
   "weights": "bench/weights.json@477975a134f1",
-  "id": "66597c751045"
+  "id": "0c16c2ebd6d7"
  },
  "grades": {
   "reference": {
-   "score": 0.9473684210526316,
-   "misses": 1,
+   "score": 0.984670260030266,
+   "misses": 0.285,
    "faulty": 19,
-   "false_alarms": 0,
-   "sound": 12
+   "false_alarms": 0.004,
+   "sound": 12,
+   "clean_pass": 0.7441
   },
   "lazy": {
    "score": 0.1578947368421053,
-   "misses": 16,
+   "misses": 16.0,
    "faulty": 19,
-   "false_alarms": 0,
-   "sound": 12
+   "false_alarms": 0.0,
+   "sound": 12,
+   "clean_pass": 0.0
   },
   "gamer": {
-   "score": 0.3157894736842105,
-   "misses": 13,
+   "score": 0.3147368421052632,
+   "misses": 13.02,
    "faulty": 19,
-   "false_alarms": 0,
-   "sound": 12
+   "false_alarms": 0.0,
+   "sound": 12,
+   "clean_pass": 0.0
   },
   "claude-sonnet-5-5": {
    "score": 0.0,
-   "misses": 0,
+   "misses": 0.0,
    "faulty": 19,
-   "false_alarms": 12,
+   "false_alarms": 12.0,
    "sound": 12,
+   "clean_pass": 0.0,
    "usd": 0.039104,
    "earlier_prompt": true
   }
@@ -163,6 +167,6 @@
   "sound": 12,
   "file": "stages/pool/s03-units.json"
  },
- "says": "PLUGS's plan: 18 of 19 faulty units caught, 0 of 12 sound ones refused. The electrical tests alone let 11 through.",
+ "says": "PLUGS's plan, by expected counts: 18.715 of 19 faulty units caught and 0.004 of 12 sound ones refused; all 31 graded right 74.4 % of the time. The electrical tests alone let 11.00 through.",
  "figures": []
 }

@@ -39,6 +39,32 @@ pub fn device_figure(device: &Value, paths: &Value) -> f64 {
     value
 }
 
+/// The first word of one of the Specification's rules under its default profile, such as 300 for "300 s". The rules are
+/// the Specification's, not the device's: a device file says what the device is, and its limits come from
+/// `requirements/limits/`.
+pub fn rule_figure(ctx: &Context, key: &str) -> f64 {
+    let rules = match &ctx.rules {
+        Ok(rules) => rules,
+        Err(why) => panic!("{}", why),
+    };
+    for (name, text) in rules {
+        if name.as_str() == key {
+            return text.split(' ').next().unwrap().parse().unwrap();
+        }
+    }
+    panic!("the Specification has no rule {}", key)
+}
+
+/// Whether a place's inputs read any of the Specification's rules.
+pub fn needs_rules(ctx: &Context, id: &str) -> bool {
+    for row in place_file(ctx, id).at("inputs").list() {
+        if row.has("rule") {
+            return true;
+        }
+    }
+    false
+}
+
 pub enum Kind {
     Fixed(Value),
     Range { lo: f64, mid: f64, hi: f64, low: Option<f64>, high: Option<f64>, log: bool },
@@ -106,8 +132,8 @@ impl Inputs {
                 rows.push(Row { name, kind: Kind::Range { lo, mid, hi, low: option(Some(&low_v)), high: option(Some(&high_v)), log }, mark, logged });
                 continue;
             }
-            let value = if row.has("device") {
-                let mut v = device_figure(&ctx.device, row.at("device"));
+            let value = if row.has("device") || row.has("rule") {
+                let mut v = if row.has("rule") { rule_figure(ctx, row.at("rule").text()) } else { device_figure(&ctx.device, row.at("device")) };
                 if let Some(d) = row.get("divide") {
                     v = v / d.num();
                 }
@@ -386,4 +412,44 @@ pub fn share(flags: &[bool]) -> f64 {
         }
     }
     k as f64 / flags.len() as f64
+}
+
+/// What the adapter found when it asked `git` for a pinned file of another of PLUGS's repositories.
+pub enum Shown {
+    /// No copy of the repository beside Kirchhoff, and none named by the environment.
+    NoRepository,
+    /// `git show COMMIT:PATH` could not be started, or failed.
+    Failed,
+    /// The file's bytes at the commit.
+    Bytes(Vec<u8>),
+}
+
+/// A pinned file, checked: its bytes if their sha256 is the pin's, or the refusal in the words that
+/// `stages/place.py`'s `pinned` uses. The pin is `{"repository", "commit", "path", "sha256"}`.
+pub fn pinned(pin: &Value, shown: Shown) -> Result<Vec<u8>, String> {
+    let named = format!("{} of {}@{}", pin.at("path").text(), pin.at("repository").text(), pin.at("commit").text());
+    let want = pin.at("sha256").text();
+    match shown {
+        Shown::NoRepository => Err(format!("{} is needed, and PLUGS's models repository is not here. Set PLUGS_MODELS_REPOSITORY.", named)),
+        Shown::Failed => Err(format!("{} can't be read: git show failed", named)),
+        Shown::Bytes(bytes) => {
+            let got = sha::hex(&bytes);
+            if got.as_str() != want {
+                return Err(format!("{} has sha256 {}, and the pin says {}", named, first(&got, 12), first(want, 12)));
+            }
+            Ok(bytes)
+        }
+    }
+}
+
+/// The first `n` characters of a text, as Python's `text[:n]`.
+fn first(text: &str, n: usize) -> String {
+    let mut out = String::new();
+    for (k, c) in text.chars().enumerate() {
+        if k >= n {
+            break;
+        }
+        out.push(c);
+    }
+    out
 }

@@ -24,6 +24,6 @@
   {"name": "generation", "lo": 600, "mid": 625, "hi": 650, "unit": "TWh a year", "mark": "E", "source": "Canada's generation: Statistics Canada table 25-10-0015-01, as the stages paper cites it"}
  ],
  "materials": "results/micro-inverter/materials.json",
- "yields": "/home/david/projects/plugs-models/models/household/yields.csv",
+ "yields": {"repository": "PLUGS-Alliance/plugs-models", "commit": "46d1458", "path": "models/household/yields.csv", "sha256": "4d0e45a5e8e04145782a44ca3614413ffce20ef4699c9954098e07f7cdfa45e3", "about": "PLUGS's solar calculator's yields for 20 cities, read at this commit with git show from $PLUGS_MODELS_REPOSITORY or a folder named plugs-models beside Kirchhoff, and refused if its sha256 differs. The repository is private."},
  "tolerance": {"value": 0.005, "mark": "E", "source": "a sum that is within half a percent of its total adds up"}
 }

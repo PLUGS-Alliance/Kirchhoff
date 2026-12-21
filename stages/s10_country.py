@@ -11,7 +11,7 @@ What runs is a design check of the materials file, then the check of the stages 
 generation, as they appear, against these figures. No national record of e-waste by stream or of minerals in it was
 found; the check waits on one.
 """
-import copy, csv, json, pathlib
+import copy, csv, io, json
 
 import numpy as np
 
@@ -21,7 +21,7 @@ COUNTRY = place.place_file('country')
 STAGE = COUNTRY['stage']
 WHY_NOT_YET = COUNTRY['why_not_yet']
 
-YIELDS = pathlib.Path(COUNTRY['yields'])
+YIELDS = COUNTRY['yields']        # a pin: PLUGS's models repository at a commit, by sha256
 MATERIALS = common.ROOT / COUNTRY['materials']
 TOL = COUNTRY['tolerance']['value']
 
@@ -32,8 +32,8 @@ def inputs(ctx, mat):
     return place.Inputs.load('country', ctx.device, fill={'materials': words})
 
 
-def yields(I):
-    rows = list(csv.DictReader(YIELDS.open()))
+def yields(text):
+    rows = list(csv.DictReader(io.StringIO(text)))
     per_kw = {r['name']: float(r['kwh_800']) / 0.96 for r in rows}        # kWh a year for each kW of DC panel
     return per_kw
 
@@ -116,6 +116,7 @@ def planted(base, change):
 # ---- the stage -----------------------------------------------------------------------------------------------------------
 
 def run(ctx):
+    text = place.pinned(YIELDS).decode()      # before anything is written, so a refusal leaves only the summary
     mat = json.loads(MATERIALS.read_text())
     I = inputs(ctx, mat)
     n = place.draws(ctx, full=4000, quick=600)
@@ -169,7 +170,7 @@ def run(ctx):
         place.predict(log, preds, f'{metal} a year, on no Canadian list', kg, 'kg', 'E', src, case=metal)
 
     # Energy: kWh a year for each kW of panel (M3), times the panel of each unit in use, beside Canada's generation.
-    per_kw = yields(I)
+    per_kw = yields(text)
     cities = np.array(list(per_kw.values()))
     m3 = cities * I['device_share'] / I['calculator_share']
     log.write('predict', 'merit M3: kWh a year for each kW of panel, by city', unit='kWh/kW', mark='E',

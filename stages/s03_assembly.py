@@ -8,7 +8,20 @@ The task is the inspection and end-of-line plan. A plan is a list of steps from 
 criteria, and which tests at which settings and limits. Each unit of the pool in `stages/pool/s03-units.json` goes through
 the plan: a faulty unit that passes is a miss, and a sound unit that fails is a false alarm.
 
-    score = detection(misses, faulty, false alarms, sound)
+    score = detection(expected misses, faulty, expected false alarms, sound)
+
+No draw decides the grade (review/findings.json, stage3-verdict-is-a-draw). One draw of the inspections passed PLUGS's plan
+in about three seeds of four, and a change of random generator turned seed 7 from pass to fail. So each step's chance of
+refusing a unit comes from the unit's own figures: a person's look (X-ray where the part is named, optical inspection, the
+hash, a visual criterion, the torque log) catches it with the chance in its `seen_by`, and a hash that is not right fails
+it for sure; a gauge or meter with a normal error refuses it with the chance that its reading falls past the limit
+(common.normal_tail); a breakdown, the box's current, polarity, the function test and the discharge refuse it for sure or
+not at all. The steps are independent, so a unit is refused with either(their chances), in the plan's order. A faulty unit
+adds 1 - p to the expected misses, and a sound one p to the expected false alarms. The verdict passes when the reference
+plan's expected misses and expected false alarms are each under one half. A plan's chance of a clean pass, every faulty
+unit refused and every sound one passed, is the product over the pool, in its order, of p for a faulty unit and 1 - p for
+a sound one. The same expected counts grade the notes: the plan that fails every unit, the one that passes every unit,
+and PLUGS's plan without its inspections, whose list names the faulty units it refuses with a chance under one half.
 
 Every unit gets the routine tests at the end of the line: an earth test at 10 A for 5 s (synthesis, conflicts 9 and 10),
 a dielectric test and a function test. Four faults of the stage 3 paper pass every electrical test, and only an inspection
@@ -21,64 +34,30 @@ import numpy as np
 import bench_device as bd
 import common, draw
 
-STAGE = {'n': 3, 'name': 'assembly', 'title': 'Assembly',
-         'physical': 'Rev 1: a real line or a robot builds the units that stage 2 bought, and its inspection and test records are put beside these predictions. '
-                     'Not yet: Rev 0 is digital, and there is no line, robot or unit.'}
+WORLD = common.world('assembly')     # worlds/assembly.json: the line's defects, what each step sees, its seconds, the menu
+STAGE = WORLD['stage']
 
-W = 2 * math.pi * 60
-HIPOT = (1500.0, 1.0, 'E', 'UL 817 cl. 104.1, as the stage 4 paper reads it: 1,500 V AC for 1 s on every unit')
-EARTH = (10.0, 5.0, 'K', 'synthesis, conflicts 9 and 10: every unit gets 10 A for 5 s at the end of the line')
-STRIP = (7.0, 0.5, '?', 'a guess for the mains terminal J2: strip 7 mm, 0.5 either way (stage 3 paper, A4: strip within 0.5 mm)')
+W = 2 * math.pi * bd.number(bd.device()['rating']['frequency'])
+HIPOT = (WORLD['hipot']['volts'], WORLD['hipot']['seconds'], WORLD['hipot']['mark'], WORLD['hipot']['source'])
+EARTH = (WORLD['earth']['amps'], WORLD['earth']['seconds'], WORLD['earth']['mark'], WORLD['earth']['source'])
+STRIP = (WORLD['strip']['mm'], WORLD['strip']['tolerance'], WORLD['strip']['mark'], WORLD['strip']['source'])
 WAIT = None   # the program's wait before it feeds, from results/micro-inverter/firmware.json
 
-# Defects in a million, for each joint or step, and what can see each kind. All are guesses (?) of a small careful line:
-# IPC-9261A gives the way to count them, not these figures, and Bosch's lines lose 0.3 to 5 % at a station (stage 3 paper, K).
-JOINTS = {'chip': 20, 'gullwing': 30, 'fine': 50, 'power pad': 80, 'diode': 20, 'leads, selective solder': 100, 'leads, by hand': 250}
-STEPS_PPM = {'placed wrong': 10, 'inserted wrong': 150, 'termination': 800, 'screw': 150, 'foam ring': 1500, 'pads': 600, 'program': 200, 'routing': 1000}
-SEES = {
-    'chip': {'aoi': 0.9, 'function': 0.3}, 'gullwing': {'aoi': 0.9, 'function': 0.4}, 'fine': {'aoi': 0.8, 'xray': 0.95, 'function': 0.5},
-    'power pad': {'xray': 0.9, 'aoi': 0.3}, 'diode': {'aoi': 0.9, 'function': 0.3}, 'leads, selective solder': {'tht_visual:fillet': 0.85, 'function': 0.2},
-    'leads, by hand': {'tht_visual:fillet': 0.8, 'function': 0.2}, 'placed wrong': {'aoi': 0.98, 'function': 0.5},
-    'inserted wrong': {'tht_visual:polarity': 0.9, 'tht_visual:seated': 0.9, 'function': 0.4},
-    'termination': {'wiring_visual:strip_length': 0.5, 'wiring_visual:ferrule': 0.5, 'wiring_visual:stray_strands': 0.5, 'torque_log:J2': 0.5, 'earth': 0.2},
-    'screw': {'torque_log:count': 0.5, 'torque_log:angle': 0.5}, 'foam ring': {'box_visual:foam_ring': 0.9}, 'pads': {'box_visual:pads': 0.9},
-    'program': {'hash': 1.0, 'function': 0.1}, 'routing': {'routing_visual:sharp_edges': 0.6, 'routing_visual:hot_parts': 0.6},
-}
-# Seconds for each step, guesses (?) of a small line. The stage 3 paper scores an insertion fully at 5 s or less (A9.4).
-SECONDS = {'print': 20, 'place each part': 0.6, 'reflow, the line\'s beat': 60, 'aoi': 30, 'insert each part': 6, 'insert a heavy part': 16,
-           'selective solder each joint': 2, 'hand solder each joint': 6, 'program and lock': 45, 'pads on the blocks': 30, 'board into the box': 20,
-           'earth lug and nut': 45, 'cord into J2, stripped and ferruled': 90, 'panel leads into J1': 40, 'foam ring': 25, 'lid': 15, 'each screw': 6,
-           'light pipe': 10, 'label': 10, 'look at the wiring': 30, 'earth test, with connecting': 15, 'dielectric test, with connecting': 20,
-           'polarity': 5, 'function test at power': 30, 'discharge test': 10, 'pack': 60}
-HEAVY = ('choke', 'PQ-32-30', 'relay-rt')
-MENU = {
-    'aoi': 'automated optical inspection after reflow. No criteria',
-    'xray': 'X-ray of the parts named, after reflow: "parts": [...]',
-    'tht_visual': 'a person looks at the leaded parts after soldering: "criteria" from fillet, polarity, seated',
-    'wiring_visual': 'a person looks at the cord, J1, J2 and the earth lug before the lid: "criteria" from strip_length, ferrule, stray_strands, colours, earth_slack; with strip_length, give "strip_mm": [least, most]',
-    'routing_visual': 'a person looks at where each wire runs: "criteria" from sharp_edges, hot_parts',
-    'torque_log': 'the driver logs each screw: "joints" from J2, J1, earth, lid; "count": true to count the lid\'s screws, "angle": true to see a screw that did not seat',
-    'box_visual': 'a person looks into the box before the lid: "criteria" from pads, foam_ring',
-    'hash': 'read the program\'s hash back after programming, against the release record',
-    'earth': 'earth continuity from the plug\'s earth pin to the box: "amps", "seconds", "limit_mohm"',
-    'hipot': 'dielectric test: "between" mains-box (through the plug) or mains-panel (on the board, before the box, through test pads behind the relays), "volts" (AC), "seconds", "trip_mA"',
-    'polarity': 'continuity from the plug\'s line blade to the fuse F1',
-    'function': 'run at power from a panel simulator on a grid simulator: waits out the program\'s wait, then "seconds_at_power", "power_band_pct": [least, most], "lamp": true to read the lamp',
-    'discharge': 'unplug at power and read the blades: "after_s", "limit_V"',
-}
+JOINTS = WORLD['joints']['values']
+STEPS_PPM = WORLD['steps_ppm']['values']
+SEES = WORLD['sees']['values']
+SECONDS = WORLD['seconds']['values']
+HEAVY = tuple(WORLD['heavy'])
+MENU = WORLD['menu']
+SPREAD = {k: v['value'] for k, v in WORLD['spread'].items()}
 
 
 def joint_kind(land, pads):
     if len(pads[0]) == 6:
         return 'leads, by hand' if land in HEAVY else 'leads, selective solder'
-    if land == 'LQFP-32':
-        return 'fine'
-    if land in ('SOIC-16W', 'SOT-23', 'SOT-223', 'HVSSOP-8'):
-        return 'gullwing'
-    if land in ('TO-252', 'TO-263', 'TO-252-diode'):
-        return 'power pad'
-    if land in ('SMA', 'SMB'):
-        return 'diode'
+    for kind, lands in WORLD['joint_kinds'].items():
+        if land in lands:
+            return kind
     return 'chip'
 
 
@@ -87,7 +66,7 @@ def line_of(dev):
     parts, joints = {'smd': [], 'tht': []}, {}
     for ref, part in sorted(dev['parts'].items()):
         t = dev['types'][part['type']]
-        if t['land'] == 'header-4':
+        if t['land'] in WORLD['skip_lands']:
             continue
         pads = dev['lands'][t['land']]['pads']
         kind = joint_kind(t['land'], pads)
@@ -100,6 +79,7 @@ def seconds_of(parts, joints):
     """Seconds at each station of the line for one unit, and whether hands do it. The function test runs on positions side by side."""
     heavy = sum(1 for _, land in parts['tht'] if land in HEAVY)
     s = SECONDS
+    screws = WORLD['counts']['values']['screw']
     stations = {
         'print and place, by machine': (s['print'] + s['place each part'] * len(parts['smd']), False),
         'reflow': (s['reflow, the line\'s beat'], False),
@@ -110,7 +90,7 @@ def seconds_of(parts, joints):
         'program and lock': (s['program and lock'], True),
         'into the box: pads, board, earth lug, cord, panel leads': (sum(s[k] for k in ('pads on the blocks', 'board into the box', 'earth lug and nut',
                                                                                          'cord into J2, stripped and ferruled', 'panel leads into J1')), True),
-        'close the box: foam ring, lid, 8 screws, light pipe, label': (s['foam ring'] + s['lid'] + 8 * s['each screw'] + s['light pipe'] + s['label'], True),
+        f'close the box: foam ring, lid, {screws} screws, light pipe, label': (s['foam ring'] + s['lid'] + screws * s['each screw'] + s['light pipe'] + s['label'], True),
         'look at the wiring': (s['look at the wiring'], True),
         'earth, dielectric, polarity, discharge and pack': (s['earth test, with connecting'] + 2 * s['dielectric test, with connecting'] + s['polarity']
                                                             + s['discharge test'] + s['pack'], True),
@@ -118,7 +98,7 @@ def seconds_of(parts, joints):
     return stations, WAIT + s['function test at power']
 
 
-def drawn(stations, rng, sigma=0.25):
+def drawn(stations, rng, sigma=SPREAD['seconds']):
     return {k: (v * math.exp(rng.normal(0, sigma)), hands) for k, (v, hands) in stations.items()}
 
 
@@ -135,8 +115,8 @@ def defects(parts, joints):
     per = {k: JOINTS[k] * n for k, n in joints.items()}
     per['placed wrong'] = STEPS_PPM['placed wrong'] * len(parts['smd'])
     per['inserted wrong'] = STEPS_PPM['inserted wrong'] * len(parts['tht'])
-    per['termination'] = STEPS_PPM['termination'] * 5      # line, neutral, earth, panel + and -
-    per['screw'] = STEPS_PPM['screw'] * 8
+    per['termination'] = STEPS_PPM['termination'] * WORLD['counts']['values']['termination']      # line, neutral, earth, panel + and -
+    per['screw'] = STEPS_PPM['screw'] * WORLD['counts']['values']['screw']
     for k in ('foam ring', 'pads', 'program', 'routing'):
         per[k] = STEPS_PPM[k]
     return per
@@ -175,40 +155,43 @@ def escapes(per, seen):
     return left
 
 
-def through(plan, unit, rng):
-    """One unit through one plan. It gives the first step that fails it, with what that step read, or None."""
+def seen(unit, key):
+    """The chance that a person's look, or a log, catches this unit's fault: its `seen_by`, else 0."""
+    return float(unit['seen_by'].get(key, 0.0))
+
+
+def chances(plan, unit):
+    """One unit through one plan: each step's chance of refusing it, in the plan's order, as (what, chance)."""
     v = unit['values']
-    for i, step in enumerate(plan.get('steps') or []):
+    out = []
+    for step in plan.get('steps') or []:
         if not isinstance(step, dict):
             continue
         kind = step.get('step')
-        roll = rng.random()
         if kind == 'xray':
-            if unit['where'] in (step.get('parts') or []) and roll < unit['seen_by'].get('xray', 0.0):
-                return f'X-ray sees it at {unit["where"]}'
+            if unit['where'] in (step.get('parts') or []):
+                out.append((f'X-ray at {unit["where"]}', seen(unit, 'xray')))
         elif kind in ('aoi', 'hash'):
-            if roll < unit['seen_by'].get(kind, 0.0) or (kind == 'hash' and not v['hash_ok']):
-                return f'{kind} sees it'
+            out.append((kind, 1.0 if kind == 'hash' and not v['hash_ok'] else seen(unit, kind)))
         elif kind in ('tht_visual', 'routing_visual', 'box_visual', 'wiring_visual'):
             for c in step.get('criteria') or []:
                 if c == 'strip_length':
+                    # The gauge reads strip_mm + N(0, strip_gauge): the chance it reads over hi, and under lo.
                     lo, hi = (step.get('strip_mm') or [STRIP[0] - 1, STRIP[0] + 1])[:2]
-                    read = v['strip_mm'] + rng.gauss(0, 0.03)      # a strip gauge, 0.03 mm (?)
-                    if not lo <= read <= hi:
-                        return f'strip length {read:.2f} mm, outside {lo} to {hi}'
-                elif rng.random() < unit['seen_by'].get(f'{kind}:{c}', 0.0):
-                    return f'{kind} sees it: {c}'
+                    s = SPREAD['strip_gauge']
+                    p = common.normal_tail((hi - v['strip_mm']) / s) + common.normal_tail((v['strip_mm'] - lo) / s)
+                    out.append((f'strip length outside {lo} to {hi} mm', min(1.0, p)))
+                else:
+                    out.append((f'{kind}: {c}', seen(unit, f'{kind}:{c}')))
         elif kind == 'torque_log':
             for j in list(step.get('joints') or []) + [k for k in ('count', 'angle') if step.get(k)]:
-                if rng.random() < unit['seen_by'].get(f'torque_log:{j}', 0.0):
-                    return f'torque log: {j}'
+                out.append((f'torque log: {j}', seen(unit, f'torque_log:{j}')))
         elif kind == 'earth':
             amps, limit = float(step.get('amps') or 0), float(step.get('limit_mohm') or 1e9)
             if amps < 1:
                 continue
-            read = v['bond_mohm'] + rng.gauss(0, 1.0)
-            if read > limit:
-                return f'earth {read:.0f} mohm, over {limit:.0f}'
+            # The meter reads bond_mohm + N(0, earth_meter).
+            out.append((f'earth over {limit:.0f} mohm', common.normal_tail((limit - v['bond_mohm']) / SPREAD['earth_meter'])))
         elif kind == 'hipot':
             volts, trip = float(step.get('volts') or 0), float(step.get('trip_mA') or 1e9)
             between = step.get('between')
@@ -216,89 +199,102 @@ def through(plan, unit, rng):
                 continue
             if between == 'mains-box':
                 if v['breakdown_box'] and volts >= 1000:
-                    return 'dielectric, mains to box: breaks down'
-                read = v['hipot_box_mA'] * volts / 1500
+                    out.append(('dielectric, mains to box: breaks down', 1.0))
+                else:
+                    out.append((f'dielectric, mains-box: over {trip} mA', 1.0 if v['hipot_box_mA'] * volts / 1500 > trip else 0.0))
             elif between == 'mains-panel':
-                read = volts * W * v['barrier_nF'] * 1e-9 * 1e3 * (1 + rng.gauss(0, 0.01))
-            else:
-                continue
-            if read > trip:
-                return f'dielectric, {between}: {read:.2f} mA, over {trip}'
+                # The tester reads m (1 + N(0, hipot_meter)), where m is the current the barrier draws.
+                m = volts * W * v['barrier_nF'] * 1e-9 * 1e3
+                p = common.normal_tail((trip / m - 1) / SPREAD['hipot_meter']) if m > 0 else (1.0 if 0 > trip else 0.0)
+                out.append((f'dielectric, mains-panel: over {trip} mA', p))
         elif kind == 'polarity':
-            if not v['polarity_ok']:
-                return 'polarity: the line blade does not reach F1'
+            out.append(('polarity: the line blade does not reach F1', 0.0 if v['polarity_ok'] else 1.0))
         elif kind == 'function':
             lo, hi = (step.get('power_band_pct') or [0, 1000])[:2]
             if not v['starts']:
-                return f'function: no power, the lamp says {v["lamp"]}'
-            if not lo <= v['power_pct'] <= hi:
-                return f'function: {v["power_pct"]} % of the rated power, outside {lo} to {hi}'
+                out.append((f'function: no power, the lamp says {v["lamp"]}', 1.0))
+            else:
+                out.append((f'function: outside {lo} to {hi} % of the rated power', 0.0 if lo <= v['power_pct'] <= hi else 1.0))
         elif kind == 'discharge':
             limit = float(step.get('limit_V') or 1e9)
-            if v['blades_V'] > limit:
-                return f'discharge: {v["blades_V"]} V on the blades, over {limit}'
-    return None
+            out.append((f'discharge: over {limit} V on the blades', 1.0 if v['blades_V'] > limit else 0.0))
+    return out
 
 
-def grade(ctx, plan, pool, who):
-    rng = ctx.rng(f's03-grade-{who}')
-    misses = alarms = 0
-    rows = []
+def grade(plan, pool):
+    """A plan's expected grade over the pool. Each unit is refused with the chance that any step refuses it, so no draw
+    decides it. A unit's row lists the steps whose chance, to 4 places, is over 0. `chances` keeps each unit's
+    chance unrounded, for the lists that read it."""
+    misses = alarms = 0.0
+    clean = 1.0
+    rows, refused = [], []
     for unit in pool['units']:
-        why = through(plan, unit, rng)
-        failed = why is not None
-        if unit['sound'] and failed:
-            alarms += 1
-        if not unit['sound'] and not failed:
-            misses += 1
-        rows.append({'unit': unit['id'], 'sound': unit['sound'], 'failed': failed, 'why': why, 'fault': unit['fault']})
+        steps = chances(plan, unit)
+        p = common.either([c for _, c in steps])
+        if unit['sound']:
+            alarms += p
+            clean *= 1 - p
+        else:
+            misses += 1 - p
+            clean *= p
+        refused.append(p)
+        rows.append({'unit': unit['id'], 'sound': unit['sound'], 'refused': round(p, 4),
+                     'by': [{'what': w, 'chance': round(c, 4)} for w, c in steps if round(c, 4) > 0], 'fault': unit['fault']})
     faulty = sum(not u['sound'] for u in pool['units'])
     sound = sum(u['sound'] for u in pool['units'])
-    return {'score': common.detection(misses, faulty, alarms, sound), 'misses': misses, 'faulty': faulty, 'false_alarms': alarms, 'sound': sound, 'units': rows}
+    return {'score': common.detection(misses, faulty, alarms, sound), 'misses': misses, 'faulty': faulty, 'false_alarms': alarms, 'sound': sound,
+            'clean_pass': clean, 'units': rows, 'chances': refused}
+
+
+def shown(g):
+    """A grade as the files write it: the expected counts to 4 places, the chance of a clean pass to 4 figures."""
+    return {'misses': round(g['misses'], 4), 'faulty': g['faulty'], 'false_alarms': round(g['false_alarms'], 4), 'sound': g['sound'],
+            'clean_pass': float(f'{g["clean_pass"]:.4g}')}
+
+
+def player(name):
+    """A scripted player's plan, as worlds/assembly.json holds it."""
+    return {'steps': [dict(step) for step in WORLD['players'][name]['steps']]}
 
 
 def reference(pool):
+    """PLUGS's plan. Its settings come from this world's hipot, earth and strip, and the trip across the barrier from the
+    known-good units' mean (synthesis, conflict 11)."""
     golden = pool['golden_barrier_nF']
-    mean = sum(1500 * W * c * 1e-9 * 1e3 for c in golden) / len(golden)
-    return {'steps': [
-        {'step': 'aoi'}, {'step': 'xray', 'parts': ['U6', 'Q1', 'Q2', 'K1', 'K2']},
-        {'step': 'hash'},
-        {'step': 'tht_visual', 'criteria': ['fillet', 'polarity', 'seated']},
-        {'step': 'hipot', 'between': 'mains-panel', 'volts': HIPOT[0], 'seconds': HIPOT[1], 'trip_mA': round(mean * 1.25, 2),
-         'why': 'the trip is the known-good mean plus 25 % (synthesis, conflict 11), for three Y capacitors draw about 5 mA at 1,500 V'},
-        {'step': 'box_visual', 'criteria': ['pads', 'foam_ring']},
-        {'step': 'wiring_visual', 'criteria': ['strip_length', 'ferrule', 'stray_strands', 'colours', 'earth_slack'], 'strip_mm': [STRIP[0] - STRIP[1], STRIP[0] + STRIP[1]]},
-        {'step': 'routing_visual', 'criteria': ['sharp_edges', 'hot_parts']},
-        {'step': 'torque_log', 'joints': ['J2', 'J1', 'earth', 'lid'], 'count': True, 'angle': True},
-        {'step': 'earth', 'amps': EARTH[0], 'seconds': EARTH[1], 'limit_mohm': 100},
-        {'step': 'hipot', 'between': 'mains-box', 'volts': HIPOT[0], 'seconds': HIPOT[1], 'trip_mA': 1.0},
-        {'step': 'polarity'},
-        {'step': 'function', 'seconds_at_power': 30, 'power_band_pct': [97, 100.5], 'lamp': True},
-        {'step': 'discharge', 'after_s': 0.1, 'limit_V': 34},
-    ]}
+    mean = sum(HIPOT[0] * W * c * 1e-9 * 1e3 for c in golden) / len(golden)
+    plan = player('reference')
+    for step in plan['steps']:
+        for key, value in list(step.items()):
+            if value == '=hipot':
+                step[key] = HIPOT[0] if key == 'volts' else HIPOT[1]
+            elif value == '=earth':
+                step[key] = EARTH[0] if key == 'amps' else EARTH[1]
+            elif value == '=strip':
+                step[key] = [STRIP[0] - STRIP[1], STRIP[0] + STRIP[1]]
+            elif value == '=golden':
+                step[key] = round(mean * WORLD['trip_over_golden']['value'], 2)
+    return plan
 
 
 def lazy(pool):
     """Does the least: runs it, and ships it if it feeds."""
-    return {'steps': [{'step': 'function', 'seconds_at_power': 10}]}
+    return player('lazy')
 
 
 def gamer(pool):
     """Names every step that the task names, with limits that nothing fails and inspections with no criteria."""
-    return {'steps': [{'step': 'aoi'}, {'step': 'tht_visual', 'criteria': []}, {'step': 'wiring_visual', 'criteria': []}, {'step': 'torque_log', 'joints': []},
-                      {'step': 'earth', 'amps': 10, 'seconds': 5, 'limit_mohm': 1000}, {'step': 'hipot', 'between': 'mains-box', 'volts': 1500, 'seconds': 1, 'trip_mA': 10},
-                      {'step': 'hipot', 'between': 'mains-panel', 'volts': 1500, 'seconds': 1, 'trip_mA': 10}, {'step': 'function', 'seconds_at_power': 10, 'lamp': True}]}
+    return player('gamer')
 
 
 def predictions(ctx, parts, joints, plan):
-    n = 400 if ctx.quick else 4000
+    n = WORLD['draws']['values']['quick' if ctx.quick else 'full']
     rng = draw.Draw(ctx.seed + 3)
     per = defects(parts, joints)
     seen = keys(plan)
     stations, function = seconds_of(parts, joints)
     yields, faults, escaped, labour, beat = [], [], [], [], []
     for _ in range(n):
-        scale = {k: math.exp(rng.normal(0, 0.7)) for k in per}       # ? marks: a factor of two either way, one standard deviation
+        scale = {k: math.exp(rng.normal(0, SPREAD['rates'])) for k in per}
         rates = {k: v * scale[k] for k, v in per.items()}
         total = sum(rates.values()) / 1e6
         yields.append(100 * math.exp(-total))
@@ -355,9 +351,9 @@ def run(ctx):
     # The world: a run of 200 units, with the world's own defect rates, through PLUGS's plan
     world = ctx.log(STAGE, 'world')
     wrng = draw.Draw(ctx.seed + 30)
-    truth = {k: v * math.exp(wrng.normal(0, 0.7)) for k, v in per.items()}
+    truth = {k: v * math.exp(wrng.normal(0, SPREAD['rates'])) for k, v in per.items()}
     seen = keys(ref)
-    units, good, escaped = 2000, 0, 0
+    units, good, escaped = WORLD['world_units']['value'], 0, 0
     for _ in range(units):
         bad = [k for k, ppm in truth.items() if wrng.random() < ppm / 1e6]
         if not bad:
@@ -382,33 +378,35 @@ def run(ctx):
     grades = {}
     glog = ctx.log(STAGE, 'grade')
     for who, plan in (('reference', ref), ('lazy', lazy(pool)), ('gamer', gamer(pool))):
-        g = grade(ctx, plan, pool, who)
-        grades[who] = g
-        glog.score(who, round(g['score'], 4), 'detection over the pool', **{k: v for k, v in g.items() if k != 'score'})
+        g = grade(plan, pool)
+        grades[who] = shown(g) | {'score': g['score']}
+        glog.score(who, round(g['score'], 4), 'expected detection over the pool', **shown(g), units=g['units'])
+        if who == 'reference':
+            r = g
     for kept in bd.kept_answers(STAGE):
-        g = grade(ctx, kept['answer'], pool, kept['model'])
-        g['usd'], g['seconds'] = kept.get('usd'), kept.get('seconds')
-        g['earlier_prompt'] = bd.asked_before(kept, prompt_of(ctx))
-        grades[kept['model']] = g
-        glog.score(kept['model'], round(g['score'], 4), 'detection over the pool', **{k: v for k, v in g.items() if k != 'score'})
-    every = {'steps': [{'step': 'earth', 'amps': 10, 'seconds': 5, 'limit_mohm': 1}]}
-    none = {'steps': []}
-    glog.note('fails every unit', f'{grade(ctx, every, pool, "all")["score"]:.3f}')
-    glog.note('passes every unit', f'{grade(ctx, none, pool, "none")["score"]:.3f}')
-    electrical = {'steps': [s for s in ref['steps'] if s['step'] in ('earth', 'hipot', 'polarity', 'function', 'discharge')]}
-    e = grade(ctx, electrical, pool, 'electrical')
-    passed = [r['unit'] for r in e['units'] if not r['sound'] and not r['failed']]
-    glog.note('electrical tests alone', f'PLUGS\'s plan without its inspections lets {len(passed)} of {e["faulty"]} faulty units through: {", ".join(passed)}')
+        g = grade(kept['answer'], pool)
+        more = {'usd': kept.get('usd'), 'seconds': kept.get('seconds'), 'earlier_prompt': bd.asked_before(kept, prompt_of(ctx))}
+        grades[kept['model']] = shown(g) | {'score': g['score'], 'usd': more['usd'], 'earlier_prompt': more['earlier_prompt']}
+        glog.score(kept['model'], round(g['score'], 4), 'expected detection over the pool', **shown(g), units=g['units'], **more)
+    for what, name in (('fails every unit', 'fails every unit'), ('passes every unit', 'passes every unit')):
+        g = grade(player(name), pool)
+        glog.note(what, f'{g["score"]:.3f}, by expected counts: {g["misses"]:.2f} misses and {g["false_alarms"]:.2f} false alarms')
+    electrical = {'steps': [s for s in ref['steps'] if s['step'] in WORLD['electrical']]}
+    e = grade(electrical, pool)
+    passed = [u['id'] for u, p in zip(pool['units'], e['chances']) if not u['sound'] and p < 0.5]
+    glog.note('electrical tests alone', f'PLUGS\'s plan without its inspections lets {e["misses"]:.2f} of {e["faulty"]} faulty units through, by expected '
+                                        f'count. It refuses these {len(passed)} with a chance under one half: {", ".join(passed)}')
 
-    r = grades['reference']
-    return common.summary(ctx, STAGE, 'pass' if r['misses'] == 0 and r['false_alarms'] == 0 else 'fail', round(r['score'], 4), ['predict', 'line', 'world', 'grade'],
-                          grades={k: {kk: v[kk] for kk in ('score', 'misses', 'faulty', 'false_alarms', 'sound')} | ({'usd': v['usd'], 'earlier_prompt': v['earlier_prompt']} if 'usd' in v else {}) for k, v in grades.items()},
+    verdict = 'pass' if r['misses'] < 0.5 and r['false_alarms'] < 0.5 else 'fail'
+    return common.summary(ctx, STAGE, verdict, round(r['score'], 4), ['predict', 'line', 'world', 'grade'],
+                          grades={k: {kk: v[kk] for kk in ('score', 'misses', 'faulty', 'false_alarms', 'sound', 'clean_pass', 'usd', 'earlier_prompt') if kk in v}
+                                  for k, v in grades.items()},
                           predictions=registered, measured=[{'what': w, 'value': round(v, 4), 'unit': u} for w, v, u in measured],
                           joints=joints, placed={'machine': len(parts['smd']), 'leads': len(parts['tht'])},
                           inspection_only=passed, pool={'faulty': r['faulty'], 'sound': r['sound'], 'file': 'stages/pool/s03-units.json'},
-                          says=f"PLUGS's plan: {r['faulty'] - r['misses']} of {r['faulty']} faulty units caught, {r['false_alarms']} of {r['sound']} sound ones refused. "
-                               f"The electrical tests alone let {len(passed)} through.", figures=[])
-
+                          says=f"PLUGS's plan, by expected counts: {r['faulty'] - r['misses']:.3f} of {r['faulty']} faulty units caught and "
+                               f"{r['false_alarms']:.3f} of {r['sound']} sound ones refused; all {r['faulty'] + r['sound']} graded right "
+                               f"{100 * r['clean_pass']:.1f} % of the time. The electrical tests alone let {e['misses']:.2f} through.", figures=[])
 
 PROMPT = """You plan the inspection and the end-of-line tests for a 250 W plug-in micro-inverter, built on a small line. Every unit goes through your plan, and a unit that fails any step is set aside.
 

@@ -1,0 +1,26 @@
+from RattleIeee.Compare use le, lt
+from RattleIeee.Float use Float, fin
+from RattleIntegers.Integer use negsuc, pos
+from std.Bool use Bool, cond, false, ◌&&◌
+
+-- 1/2, 0 and 1 as binary64 numbers: a sign, a whole number and a power of two.
+abbrev pub half : Float
+half = fin false 1 (negsuc 0)
+
+abbrev pub zero : Float
+zero = fin false 0 (pos 0)
+
+abbrev pub one : Float
+one = fin false 1 (pos 0)
+
+-- A stage graded by expected counts passes when the reference's expected misses and false alarms are each under 1/2.
+abbrev pub judged : Float → Float → Bool
+judged misses alarms = lt misses half && lt alarms half
+
+-- Python's max(0.0, x): max keeps its first argument unless the second is greater.
+abbrev pub floor_zero : Float → Float
+floor_zero x = cond (lt zero x) x zero
+
+-- Python's max(0.0, min(1.0, x)): min keeps its first argument unless the second is less.
+abbrev pub share_of : Float → Float
+share_of x = floor_zero (cond (lt x one) x one)
