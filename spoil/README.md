@@ -92,11 +92,10 @@ below).
   - spoil does the same with positional reads and writes (`FileExt::read_exact_at` and `write_all_at`), 4 MiB of rows
     at a time. It does not load a whole answer: the real ones are large.
 - **A path is resolved with one leading slash.**
-  - `pypath::resolve` gives `//tmp/...` for an absolute path. It joins each part to `/`, and two leading slashes are
-    kept.
-  - spoil takes one slash off TWIN and OUT, because the twin is given these words.
-  - //fullrun's `spice` also uses `pypath::resolve`, so docker gets `-v //tmp/...:/work`. Linux reads that as the same
-    folder. It is not fixed here: fullrun and pypath are not this crate's. The fix belongs in `pypath::resolve`.
+  - `pypath::resolve` gave `//tmp/...` for an absolute path when this crate was written. spoil takes one slash off
+    TWIN and OUT, because the twin is given these words.
+  - pypath's `join` now gives one slash, as pathlib does (commit 9a63562), so that step no longer changes a path. It
+    stays as a guard.
 - **Errors end like Python's.** Where Python stops with a traceback, spoil writes the exception's last line to
   stderr and exits with 1, which is Python's code for an uncaught exception. This includes:
   - the assertion that the twin ended with 0, 1 or 2;
@@ -182,7 +181,6 @@ groups, the stdout, the logs and the stderr were the same, and the stderr was em
 - The noise cases' values differ from Python's (above).
 - The score formula is not proved: it is a float.
 - A traceback's text is not reproduced, only its last line and the code 1.
-- Docker gets `//tmp/...` from //fullrun (above).
 - The tracebacks of Python's own errors in a malformed tests/spoiled.json may name other keys first. spoil reads some
   fields in another order.
 - make_goldens.py and the check are Python and shell. They write and check Python's answers, so they must run Python.

@@ -78,7 +78,7 @@ These are how the programs read and print, not facts about the device or the tes
 - **The stations of a faulty change stop at the first refusal through the proved `ask_next`.** Python does this with `break`. The tallies come from the proved `tally` functions.
 - **The plans are read whole at the start.** A plan with a malformed case, such as an edit without three parts, is refused before any trial. Python would stop when it reached that case.
 - **Where Python stops with a traceback, Rattle prints only its last line**, for example `FileExistsError: ...` when OUT/rattle is a link to nothing. Both exit with 1.
-- **`planted::real` removes the second leading slash that `pypath::resolve` gives an absolute path.** `pypath::join("/", name)` keeps two slashes, as `os.path.normpath("//name")` does. This crate does not change //pypath, because other crates read it.
+- **`planted::real` removes a second leading slash from a resolved path.** `pypath::resolve` gave one when this crate was written; pypath's `join` now gives one slash, as pathlib does (commit 9a63562), so the step no longer changes a path. It stays as a guard.
 - **The temporary folder** is `$TMPDIR` or `/tmp`, then `tmp` and 8 random characters from `[a-z0-9_]`, with mode 0700. It is removed on every way out, and each folder in it is made writable first, as `TemporaryDirectory` does. Links are removed and never followed.
 - **Copies follow links and keep each file's and folder's mode**, as `copytree` and `copy2` do. They do not keep times, because nothing reads them.
 
