@@ -6,7 +6,9 @@ mod invariants {𝓁} ⦃this_target : ThisTarget⦄ where
 from Prim.Native.Nat use ℕ, ◌-◌, ◌<◌
 use Rattle.family.crate.given {𝓁} as given
 from Rattle.family.specs use Among
+from Rattle.family.types use apart-Join
 from native.List use get_elem?, length
+from std.Bool use Bool, false, true
 from std.List use List
 from std.Logic use ◌⊎◌
 from std.Option use some
@@ -26,4 +28,25 @@ abbrev pub holds-each_among_either : given.holds-each_among_either-given
 holds-each_among_either = record {
   loop-i = λ now. (j : ℕ) (x : List ℕ) → j < now.i → get_elem? now.names.now j ≡ some x
       → Among now.one.now x ⊎ Among now.other.now x;
+}
+
+-- ## Apart
+
+-- Each net of `from` is marked.
+abbrev pub Marked : List ℕ → List Bool → Type 0
+Marked from reached = (i m : ℕ) → get_elem? from i ≡ some m → get_elem? reached m ≡ some true
+
+-- Each join before `k` has its two ends marked alike.
+abbrev pub Closed : List apart-Join → List Bool → ℕ → Type 0
+Closed joins reached k = (l : ℕ) (p : apart-Join) → l < k → get_elem? joins l ≡ some p
+    → get_elem? reached p.a ≡ get_elem? reached p.b
+
+abbrev pub apart-apart : given.apart-apart-given
+apart-apart = record {
+  loop-n = λ _. Unit {0};
+  loop-i = λ now. (l m : ℕ) → l < now.i → get_elem? now.from.now l ≡ some m → get_elem? now.reached m ≡ some true;
+  loop-round = λ now. Marked now.from.now now.reached;
+  loop-k = λ now. Marked now.from.now now.reached × (now.changed ≡ false → Closed now.joins.now now.reached now.k);
+  loop-j = λ now. Marked now.from.now now.reached × Closed now.joins.now now.reached (length now.joins.now)
+      × ((l m : ℕ) → l < now.j → get_elem? now.to.now l ≡ some m → get_elem? now.reached m ≡ some false);
 }

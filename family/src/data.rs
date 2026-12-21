@@ -57,6 +57,8 @@ pub struct Family {
     pub gate_pin: String,
     pub two_ends: Vec<String>,
     pub path: Vec<String>,
+    pub joined_in_pairs: Vec<String>,
+    pub joins_nothing: Vec<String>,
 }
 
 /// What each type of part is: `bench/kinds.json`.
@@ -182,6 +184,8 @@ fn read_family(family: &Json) -> Result<Family, String> {
         gate_pin: need_text(roles, "gate_pin", whose)?,
         two_ends: need_texts(roles, "two_ends", whose)?,
         path: need_texts(roles, "path", whose)?,
+        joined_in_pairs: need_texts(roles, "joined_in_pairs", whose)?,
+        joins_nothing: need_texts(roles, "joins_nothing", whose)?,
     })
 }
 

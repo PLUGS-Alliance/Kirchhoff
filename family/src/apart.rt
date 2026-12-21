@@ -1,0 +1,72 @@
+//! Whether two sets of nets are apart: no way through the joins of parts leads from one to the other.
+//!
+//! The isolation rule asks this of the panel's nets and the mains' nets. The answer comes from marking each net that
+//! a way reaches, as a fixed point: each round marks both ends of a join with one end marked, until a round marks
+//! nothing. The marks then agree across every join, so they agree along every way, and a net that the first set
+//! reaches is marked. `specs/Lib.antt` says what a true answer means, and `proofs/` proves it. The check is sound by
+//! proof. That it says true whenever the sets are apart is only tested, against Python's union-find.
+
+use std::vec::Vec;
+
+/// Two nets that a part joins. Nets are numbers.
+#[derive(Clone, Copy)]
+pub struct Join {
+    pub a: usize,
+    pub b: usize,
+}
+
+/// Whether no way through `joins` leads from a net of `from` to a net of `to`. Each net is a number below `count`,
+/// and a net outside them gets the answer false.
+pub fn apart(count: usize, joins: &[Join], from: &[usize], to: &[usize]) -> bool
+    ensures { result ≡ true → specs.Apart joins.now from.now to.now }
+{
+    let mut reached: Vec<bool> = Vec::new();
+    let mut n = 0;
+    while n < count {
+        reached.push(false);
+        n += 1;
+    }
+    let mut i = 0;
+    while i < from.len() {
+        let net = from[i];
+        if net >= reached.len() {
+            return false;
+        }
+        reached[net] = true;
+        i += 1;
+    }
+    let mut round = 0;
+    while round <= count {
+        let mut changed = false;
+        let mut k = 0;
+        while k < joins.len() {
+            let join = joins[k];
+            if join.a >= reached.len() || join.b >= reached.len() {
+                return false;
+            }
+            if reached[join.a] != reached[join.b] {
+                reached[join.a] = true;
+                reached[join.b] = true;
+                changed = true;
+            }
+            k += 1;
+        }
+        if !changed {
+            let mut j = 0;
+            while j < to.len() {
+                let net = to[j];
+                if net >= reached.len() || reached[net] {
+                    return false;
+                }
+                j += 1;
+            }
+            return true;
+        }
+        // Each round that marks something marks a net more, so `count` rounds are enough.
+        if round == count {
+            return false;
+        }
+        round += 1;
+    }
+    false
+}

@@ -247,7 +247,7 @@
   ]
  },
  "roles": {
-  "about": "Which given net, gate and pin plays which part in the rules of bench/brief.md, so that the builder in family/ names none of them in code. A kind's pins carry current in pairs, in the order of `pins` above with the drive pins left out: a switch's drain, then its source; a core's primary, its panel pin first, then its secondary; a bulk capacitor's +, then its -. A kind that `pins` doesn't list has the pins of `two_ends`. bench/family.py names these in its code and doesn't read this block.",
+  "about": "Which given net, gate and pin plays which part in the rules of bench/brief.md, so that the builder in family/ names none of them in code. A kind's pins carry current in pairs, in the order of `pins` above with the drive pins left out: a switch's drain, then its source; a core's primary, its panel pin first, then its secondary; a bulk capacitor's +, then its -. A kind that `pins` doesn't list has the pins of `two_ends`. bench/family.py names these in its code and doesn't read this block. For isolation, a part of a kind in joined_in_pairs joins only the two nets of each of its pairs, one of a kind in joins_nothing joins no nets, and any other joins the nets of all its pins but the drive pins.",
   "panel": "PV",
   "panel_return": "PGND",
   "line": "L",
@@ -284,6 +284,14 @@
    "choke",
    "fuse",
    "relay"
+  ],
+  "joined_in_pairs": [
+   "core",
+   "relay",
+   "choke"
+  ],
+  "joins_nothing": [
+   "cap-y"
   ]
  },
  "builder": {

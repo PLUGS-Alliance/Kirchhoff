@@ -5,8 +5,9 @@
 -- and besides those only the board's. A name is compared as its bytes.
 
 from Prim.Native.Nat use ℕ
+from Rattle.family.types use apart-Join
 from native.List use get_elem?
-from std.List use List
+from std.List use List, [], ◌∷◌
 from std.Logic use ◌⊎◌
 from std.Option use some
 from std.Path use ◌≡◌
@@ -26,3 +27,24 @@ EachAmongEither names one other = (i : ℕ) (x : List ℕ) → get_elem? names i
 -- The device holds each part of the hand-in, and each of its parts is the hand-in's or the board's.
 abbrev pub Holds : (device hand_in board : List (List ℕ)) → Type 0
 Holds device hand_in board = EachAmong hand_in device × EachAmongEither device hand_in board
+
+-- ## Apart: the isolation rule
+--
+-- Nets are numbers, and each part that conducts gives joins between them.
+
+-- Two nets that a join links, either way round.
+abbrev pub Links : List apart-Join → ℕ → ℕ → Type 0
+Links joins m n =
+    (k : ℕ) × (p : apart-Join) × (get_elem? joins k ≡ some p) × (((p.a ≡ m) × (p.b ≡ n)) ⊎ ((p.a ≡ n) × (p.b ≡ m)))
+
+-- A way from one net to another, each step through a join.
+abbrev pub Along : List apart-Join → ℕ → List ℕ → ℕ → Type 0
+Along joins m [] n = m ≡ n
+Along joins m (o ∷ rest) n = Links joins m o × Along joins o rest n
+
+abbrev pub Joined : List apart-Join → ℕ → ℕ → Type 0
+Joined joins m n = (way : List ℕ) × Along joins m way n
+
+-- No way through the joins leads from a net of the first list to a net of the second.
+abbrev pub Apart : List apart-Join → List ℕ → List ℕ → Type 0
+Apart joins from to = (i j m n : ℕ) → get_elem? from i ≡ some m → get_elem? to j ≡ some n → Joined joins m n → ⊥

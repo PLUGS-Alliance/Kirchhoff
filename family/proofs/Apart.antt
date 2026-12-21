@@ -1,0 +1,45 @@
+-- Why marks that agree across each join agree along each way, and other facts that the proofs of apart.rt use.
+
+from Prim.Native.Nat use suc, zero, ℕ, ◌<◌
+from Rattle.core.specs.Lemmas.Unsafe.Elements use at_bound, at_set_other, at_set_same
+from Rattle.family.specs use Along, Links
+from Rattle.family.types use apart-Join
+from native.List use get_elem?, length, set
+from std.Bool use Bool, true
+from std.List use List, [], ◌∷◌
+from std.Logic use inl, inr, ◌⊎◌
+from std.Option use Option, some
+from std.Path use ap, refl, subst, sym, ◌∙◌, ◌≡◌
+
+pub order : (i j : ℕ) → (i < j) ⊎ ((i ≡ j) ⊎ (j < i))
+order zero zero = inr (inl refl)
+order zero (suc j) = inl omega
+order (suc i) zero = inr (inr omega)
+order (suc i) (suc j) =
+    elim (order i j)
+      [ inl less ↦ inl (omega only less)
+      | inr (inl same) ↦ inr (inl (omega only same))
+      | inr (inr more) ↦ inr (inr (omega only more)) ]
+
+-- Marking a net keeps the marks that were there.
+pub set_keeps : (list : List Bool) (i k : ℕ) → get_elem? list k ≡ some true → get_elem? (set list i true) k ≡ some true
+set_keeps list i k marked =
+    elim (order k i)
+      [ inl less ↦ at_set_other list i k true omega ∙ marked
+      | inr (inl same) ↦
+          subst (λ z. get_elem? (set list i true) z ≡ some true) (sym same)
+            (at_set_same list i true (subst (λ z. z < length list) same (at_bound list k marked)))
+      | inr (inr more) ↦ at_set_other list i k true omega ∙ marked ]
+
+-- If each join's two ends have alike marks, so do the two ends of a way.
+pub alike_along : (joins : List apart-Join) (reached : List Bool)
+    → ((l : ℕ) (p : apart-Join) → get_elem? joins l ≡ some p → get_elem? reached p.a ≡ get_elem? reached p.b)
+    → (m : ℕ) (way : List ℕ) (n : ℕ) → Along joins m way n → get_elem? reached m ≡ get_elem? reached n
+alike_along joins reached closed m [] n same = ap (get_elem? reached) same
+alike_along joins reached closed m (o ∷ rest) n (link, along) =
+    let (l, p, at, ends) = link in
+    let step : get_elem? reached m ≡ get_elem? reached o =
+        elim ends
+          [ inl (ea, eb) ↦ ap (get_elem? reached) (sym ea) ∙ closed l p at ∙ ap (get_elem? reached) eb
+          | inr (ea, eb) ↦ sym (ap (get_elem? reached) (sym ea) ∙ closed l p at ∙ ap (get_elem? reached) eb) ] in
+    step ∙ alike_along joins reached closed o rest n along

@@ -9,6 +9,7 @@
 //! This is a port of `bench/family.py`'s `build`, and gives the same device files and the same refusals, in the same
 //! order. See README.md for how that was checked and what isn't done yet.
 
+pub mod apart;
 pub mod build;
 pub mod circuit;
 pub mod data;

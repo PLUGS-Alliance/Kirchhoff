@@ -2,23 +2,23 @@
 //! `bench/family.py`'s `wrong_wires` and `summed`.
 //!
 //! The rules are properties of the netlist as a graph: a net's ends, a part's pairs of current-carrying pins, the
-//! classes of nets that parts join (found with a union-find), and ways between nets through parts of some kinds.
+//! whether ways through the joins of parts lead from one set of nets to another (`apart.rt`, proved), and ways between nets through parts of some kinds.
 
 use crate::build::{pin_of, taken_pins, Taken};
 use crate::circuit::Circuit;
 use crate::data::Data;
 use crate::obj::{contains, figure, get_mut, put};
 use crate::py::text as amount_text;
+use crate::apart::{apart, Join};
 use json::Json;
 
-/// Classes of nets, joined one pair at a time.
-struct Classes {
+/// The nets of the hand-in, numbered in the order that they are first met.
+struct Numbered {
     names: Vec<String>,
-    parent: Vec<usize>,
 }
 
-impl Classes {
-    fn index(&mut self, net: &str) -> usize {
+impl Numbered {
+    fn number(&mut self, net: &str) -> usize {
         let mut i = 0;
         while i < self.names.len() {
             if self.names[i].as_str() == net {
@@ -27,21 +27,7 @@ impl Classes {
             i += 1;
         }
         self.names.push(String::from(net));
-        self.parent.push(i);
         i
-    }
-
-    fn root(&mut self, net: &str) -> usize {
-        let mut at = self.index(net);
-        while self.parent[at] != at {
-            at = self.parent[at];
-        }
-        at
-    }
-
-    fn join(&mut self, a: &str, b: &str) {
-        let (ra, rb) = (self.root(a), self.root(b));
-        self.parent[ra] = rb;
     }
 }
 
@@ -184,54 +170,59 @@ fn touched_kind<'a>(touched: &'a [Taken], name: &str) -> Option<&'a Taken> {
 }
 
 /// The panel's side and the mains' side may meet only in a transformer or a capacitor that is made to keep them apart.
+/// Each hand-in part joins nets, as `roles` in the family file says, and `apart` (proved in `apart.rt`) says whether
+/// a way through those joins leads from the panel's nets to the mains'.
 fn isolation(circuit: &Circuit, touched: &[Taken], data: &Data, faults: &mut Vec<String>) {
     let family = &data.family;
-    let mut classes = Classes { names: Vec::new(), parent: Vec::new() };
+    let mut nets = Numbered { names: Vec::new() };
     for part in &circuit.parts {
         for (_, net) in &part.pins {
             if let Some(net) = net {
-                classes.index(net.as_str());
+                nets.number(net.as_str());
             }
         }
     }
-    let pairwise = ["core", "relay", "choke"];
+    let mut joins: Vec<Join> = Vec::new();
     for part in &circuit.parts {
         let one = match touched_kind(touched, part.name.as_str()) {
             Some(one) => one,
             None => continue,
         };
         let kind = one.kind.as_str();
-        if pairwise.contains(&kind) || kind == "cap-y" {
+        if contains(&family.joined_in_pairs, kind) || contains(&family.joins_nothing, kind) {
             continue;
         }
-        let mut nets: Vec<Option<String>> = Vec::new();
+        let mut first: Option<usize> = None;
         for (pin, net) in &part.pins {
-            if !contains(&family.drive_pins, pin.as_str()) {
-                nets.push(net.clone());
+            if contains(&family.drive_pins, pin.as_str()) {
+                continue;
             }
-        }
-        if let Some(Some(first)) = nets.first() {
-            let first = first.clone();
-            for net in nets.iter().skip(1) {
-                if let Some(net) = net {
-                    classes.join(net.as_str(), first.as_str());
+            if let Some(net) = net {
+                let at = nets.number(net.as_str());
+                match first {
+                    Some(a) => joins.push(Join { a, b: at }),
+                    None => first = Some(at),
                 }
             }
         }
     }
     for one in touched {
-        if pairwise.contains(&one.kind.as_str()) {
+        if contains(&family.joined_in_pairs, one.kind.as_str()) {
             for (a, b) in data.pairs_of(one.kind.as_str()) {
                 let (na, nb) = (pin_of(&one.part, a.as_str()), pin_of(&one.part, b.as_str()));
-                classes.join(na.as_str(), nb.as_str());
+                let (a, b) = (nets.number(na.as_str()), nets.number(nb.as_str()));
+                joins.push(Join { a, b });
             }
         }
     }
-    let panel = classes.root(family.panel.as_str());
-    let panel_return = classes.root(family.panel_return.as_str());
-    let line = classes.root(family.line.as_str());
-    let link_return = classes.root(family.link_return.as_str());
-    if panel == line || panel_return == link_return || panel == link_return {
+    let panel = nets.number(family.panel.as_str());
+    let panel_return = nets.number(family.panel_return.as_str());
+    let line = nets.number(family.line.as_str());
+    let link_return = nets.number(family.link_return.as_str());
+    let count = nets.names.len();
+    let isolated = apart(count, joins.as_slice(), &[panel], &[line, link_return])
+        && apart(count, joins.as_slice(), &[panel_return], &[link_return]);
+    if !isolated {
         faults.push(data.say("isolation", &[]));
     }
 }
