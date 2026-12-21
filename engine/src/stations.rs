@@ -150,8 +150,14 @@ pub fn gates_of<S: Store, P: Specification>(
     let table = gates::complete::Functions::from_json(&functions).map_err(Refused)?;
     let circuit = gates::circuit::Circuit::new(device, &kinds).map_err(Refused)?;
     let limits = AtProfile { spec, profile: String::from(profile) };
-    let whole = gates::complete::completeness(&circuit, &limits, &table).map_err(Refused)?;
-    let ratings = gates::complete::ratings(&circuit, &limits).map_err(Refused)?;
+    // The low line is the circuit stations' fact: bench/circuit.json's stations.stage.low_mains.
+    let facts = parse_input(store, &need_text(config.adapter("circuit")?, &["circuit"])?)?;
+    let low_line = match crate::config::need(&facts, &["stations", "stage", "low_mains"]).ok().and_then(number) {
+        Some(x) => x,
+        None => return refused(String::from("bench/circuit.json has no number at stations.stage.low_mains")),
+    };
+    let whole = gates::complete::completeness(&circuit, &limits, &table, low_line).map_err(Refused)?;
+    let ratings = gates::complete::ratings(&circuit, &limits, low_line).map_err(Refused)?;
     let mut written = gates::output::completeness(&whole, &ratings);
     let as_written = weights_as_written(&functions)?;
     if let Json::Object(fields) = &mut written {
@@ -288,9 +294,10 @@ pub fn circuit<S: Store, P: Specification, V: solver::Solver>(
     if named("stage") {
         stations.push(circuit_stations::stage(device, &facts, &limits).map_err(Refused)?);
     }
+    let order = facts.order().map_err(Refused)?;
     let mut only = Vec::new();
     for id in ids {
-        if circuit_stations::ORDER.contains(&id.as_str()) {
+        if order.contains(id) {
             only.push(id.clone());
         }
     }

@@ -78,7 +78,16 @@ fn slot<'a>(value: &'a mut Json, key: &str) -> Option<&'a mut Json> {
     None
 }
 
-/// One draw for one figure: a normal of mean 1 and the spread's sigma, or a uniform over its range, divided by `over`.
+/// The low line that the class's facts were read with: bench/circuit.json's, which M8's draws need.
+fn low_line(class: &Class) -> Result<f64, Refused> {
+    match class.plan.low_line {
+        Some(x) => Ok(x),
+        None => refused(String::from("the class's facts were read without bench/circuit.json's low line, which M8's draws need")),
+    }
+}
+
+/// One draw for one figure: a normal of mean 1 and the spread's sigma, or a uniform over its range, divided by the low
+/// line where the figure says so.
 fn times(dice: &mut Xoshiro, class: &Class, drawn: &Drawn) -> Result<f64, Refused> {
     let Some(spread) = class.spread(&drawn.spread) else {
         return refused(format!("there is no spread {}", drawn.spread));
@@ -88,8 +97,8 @@ fn times(dice: &mut Xoshiro, class: &Class, drawn: &Drawn) -> Result<f64, Refuse
         (None, Some(sigma)) => dice.normal(1.0, sigma),
         (None, None) => return refused(format!("the spread {} has neither a sigma nor a range", spread.key)),
     };
-    if let Some(over) = drawn.over {
-        x = x / over;
+    if drawn.over_low_line {
+        x = x / low_line(class)?;
     }
     Ok(x)
 }
@@ -114,10 +123,10 @@ pub fn share<B: Builder, L: Limits>(builder: &mut B, kinds: &Kinds, limits: &L, 
             scale(&mut trial, &drawn.at, x, &drawn.unit).map_err(Refused)?;
         }
         let circuit = Circuit::new(&trial, kinds).map_err(Refused)?;
-        let (on, off) = drained(&trial, plan.low_line).map_err(Refused)?;
+        let (on, off) = drained(&trial, low_line(class)?).map_err(Refused)?;
         let mut ok = on + off <= fill_and_empty && on <= on_most;
         if ok {
-            for rating in gates::complete::ratings(&circuit, limits).map_err(Refused)? {
+            for rating in gates::complete::ratings(&circuit, limits, low_line(class)?).map_err(Refused)? {
                 if !(rating.seen <= rating.most) {
                     ok = false;
                 }

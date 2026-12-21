@@ -1,6 +1,6 @@
 //! The gates and the score from the command line. This is the adapter that reads files; the `gates` crate judges.
 //!
-//!     gates complete DEVICE.json [--kinds bench/kinds.json] [--limits LIMITS.json] [--functions bench/functions.json]
+//!     gates complete DEVICE.json [--kinds bench/kinds.json] [--limits LIMITS.json] [--functions bench/functions.json] [--circuit bench/circuit.json]
 //!     gates small DEVICE.json [--kinds bench/kinds.json] [--board bench/board.json]
 //!     gates score RESULT.json REFERENCE.json [--weights bench/weights.json] [--engine engine/engine.json]
 //!     gates best RESULT.json... [--weights bench/weights.json] [--engine engine/engine.json] [--class bench/classspec.json]
@@ -42,6 +42,7 @@ struct Call {
     board: String,
     engine: String,
     class: String,
+    circuit_facts: String,
 }
 
 fn call(args: &[String]) -> Result<Call, String> {
@@ -53,10 +54,11 @@ fn call(args: &[String]) -> Result<Call, String> {
     let mut board = String::from("bench/board.json");
     let mut engine = String::from("engine/engine.json");
     let mut class = String::from("bench/classspec.json");
+    let mut circuit_facts = String::from("bench/circuit.json");
     let mut at = 0;
     while at < args.len() {
         let word = args[at].clone();
-        if ["--kinds", "--limits", "--weights", "--functions", "--board", "--engine", "--class"].contains(&word.as_str()) {
+        if ["--kinds", "--limits", "--weights", "--functions", "--board", "--engine", "--class", "--circuit"].contains(&word.as_str()) {
             if at + 1 >= args.len() {
                 return Err(format!("{} needs a path", word));
             }
@@ -68,6 +70,7 @@ fn call(args: &[String]) -> Result<Call, String> {
                 "--board" => board = path,
                 "--engine" => engine = path,
                 "--class" => class = path,
+                "--circuit" => circuit_facts = path,
                 _ => weights = path,
             }
             at += 2;
@@ -76,7 +79,12 @@ fn call(args: &[String]) -> Result<Call, String> {
             at += 1;
         }
     }
-    Ok(Call { plain, kinds, limits, weights, functions, board, engine, class })
+    Ok(Call { plain, kinds, limits, weights, functions, board, engine, class, circuit_facts })
+}
+
+/// The low line, as a share of the rated voltage: bench/circuit.json's `stations.stage.low_mains`.
+fn low_line(c: &Call) -> Result<f64, String> {
+    number_at(&read(c.circuit_facts.as_str())?, &["stations", "stage", "low_mains"], c.circuit_facts.as_str())
 }
 
 /// engine/engine.json's `score` block.
@@ -128,8 +136,9 @@ fn complete(c: &Call) -> Result<Json, String> {
     let circuit = circuit(device.as_str(), c.kinds.as_str())?;
     let limits = Given::from_json(&read(c.limits.as_str())?)?;
     let table = gates::complete::Functions::from_json(&read(c.functions.as_str())?)?;
-    let whole = gates::complete::completeness(&circuit, &limits, &table)?;
-    let ratings = gates::complete::ratings(&circuit, &limits)?;
+    let low = low_line(c)?;
+    let whole = gates::complete::completeness(&circuit, &limits, &table, low)?;
+    let ratings = gates::complete::ratings(&circuit, &limits, low)?;
     Ok(output::completeness(&whole, &ratings))
 }
 
@@ -333,7 +342,7 @@ fn check(c: &Call) -> Result<bool, String> {
             None => continue,
         };
         let device = format!("{}/{}.device.json", folder, name);
-        let one = Call { plain: vec![device], kinds: c.kinds.clone(), limits: c.limits.clone(), weights: c.weights.clone(), functions: c.functions.clone(), board: c.board.clone(), engine: c.engine.clone(), class: c.class.clone() };
+        let one = Call { plain: vec![device], kinds: c.kinds.clone(), limits: c.limits.clone(), weights: c.weights.clone(), functions: c.functions.clone(), board: c.board.clone(), engine: c.engine.clone(), class: c.class.clone(), circuit_facts: c.circuit_facts.clone() };
         for (command, got) in [("complete", complete(&one)), ("small", small(&one))] {
             let want = read(format!("{}/{}.{}.json", folder, name, command).as_str())?;
             let got = match got {

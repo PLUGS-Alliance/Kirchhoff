@@ -21,7 +21,7 @@
  "gate_rule": "any hard limit broken, or a part missing that the device cannot be safe without, gives 0 and no rank",
  "note": "A diagnostic. No grade here is a target, a reward or a ranking for the first three passes of the loop.",
  "builds": {
-  "about": "M8: each design's hand-formula checks run again on `draws` draws of its uncertain figures, from the Draw port (stages/draw.py, draw/) with this seed and salt, so every design meets the same draws. Each draw takes, in this order, one number for each figure below: a normal of mean 1 and the spread's sigma, or a uniform over the spread's range, divided by `over`. The figure at `at` in the built device file is multiplied by it and written back with six significant digits and `unit`. The ngspice stations are not drawn again, for that would be `draws` runs of each.",
+  "about": "M8: each design's hand-formula checks run again on `draws` draws of its uncertain figures, from the Draw port (stages/draw.py, draw/) with this seed and salt, so every design meets the same draws. Each draw takes, in this order, one number for each figure below: a normal of mean 1 and the spread's sigma, or a uniform over the spread's range, divided by the low line where `over_low_line` says so. The figure at `at` in the built device file is multiplied by it and written back with six significant digits and `unit`. The ngspice stations are not drawn again, for that would be `draws` runs of each.",
   "draws": 500,
   "seed": 7,
   "salt": "builds",
@@ -29,10 +29,9 @@
    {"spread": "magnetising", "at": ["stage", "magnetising"], "unit": "H"},
    {"spread": "panel", "at": ["panel", "best_voltage"], "unit": "V"},
    {"spread": "clock", "at": ["stage", "switching"], "unit": "Hz"},
-   {"spread": "mains", "at": ["rating", "voltage"], "unit": "V", "over": 0.9}
+   {"spread": "mains", "at": ["rating", "voltage"], "unit": "V", "over_low_line": true}
   ],
-  "low_line": 0.9,
-  "low_line_why": "The hand formulas take 90 % of the rated voltage as the low line (bench/score.py's drained, bench/complete.py's mains_current), so the mains' draw is divided by it, so that 90 % of the drawn rating is the drawn line.",
+  "low_line_why": "The hand formulas take a share of the rated voltage as the low line (bench/score.py's drained, bench/complete.py's mains_current), so the mains' draw is divided by it, so that the low line of the drawn rating is the drawn line. The share is written once, in bench/circuit.json (`stations.stage.low_mains`), which both programs read.",
   "limits": {"fill_and_empty": "stage_period", "on": "switch_on_share"},
   "digits": {"share": 4, "percent": 1}
  },

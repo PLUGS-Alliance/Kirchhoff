@@ -27,11 +27,12 @@ HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent / 'stages'))
 import common, complete, draw, family, score, spec  # noqa: E402
-from deck import Circuit, si  # noqa: E402
+from deck import Circuit, fact, si  # noqa: E402
 
 ROOT = HERE.parent
 FACTS = json.loads((HERE / 'classspec.json').read_text())
 BETTER = score.BETTER       # which way each figure is better: engine/engine.json's score.better
+LOW_LINE = fact('stations', 'stage', 'low_mains')       # the hand formulas' low line: bench/circuit.json
 
 
 def merit_rows():
@@ -73,9 +74,9 @@ def builds(design):
         for figure in plan['figures']:
             spread = SPREAD[figure['spread']][0]
             times = dice.uniform(*spread) if isinstance(spread, tuple) else dice.gauss(1, spread)
-            # The hand formulas take 90 % of the rated voltage as the low line, so the mains' draw is written so that 90 % of it is the line.
-            if 'over' in figure:
-                times = times / figure['over']
+            # The hand formulas take the low line as the line, so the mains' draw is written so that the low line of it is the line.
+            if figure.get('over_low_line'):
+                times = times / LOW_LINE
             where = trial
             for step in figure['at'][:-1]:
                 where = where[step]

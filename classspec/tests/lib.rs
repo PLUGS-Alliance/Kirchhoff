@@ -34,7 +34,8 @@ fn class() -> Class {
     // The given copy is from before the directions moved to engine/engine.json's score.better, and it still holds them:
     // the test gives them as the command lines give engine.json's.
     let better = sure(classspec::value::at(&raw, "better")).clone();
-    sure(Class::read(&raw, &better))
+    let low_line = sure(classspec::value::float(sure(classspec::value::at(sure(classspec::value::at(&raw, "builds")), "low_line"))));
+    sure(Class::read(&raw, &better, Some(low_line)))
 }
 
 fn weights_file() -> Value {

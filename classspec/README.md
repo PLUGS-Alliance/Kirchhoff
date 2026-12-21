@@ -13,8 +13,8 @@ The Python stays, and its callers are not switched.
 ## Run it
 
 ```
-BAZEL=/home/david/.cache/bazelisk/downloads/sha256/7f775b54bbec487efaf0f49ccda1d2ed02cd34f582edfdd6aeeec76e39ef585c/bin/bazel
-FLAGS="--disk_cache=/home/david/.cache/kirchhoff-disk-cache --jobs=4 --local_resources=cpu=4"
+BAZEL=bazel
+FLAGS="--disk_cache=$HOME/.cache/kirchhoff-disk-cache --jobs=4 --local_resources=cpu=4"
 $BAZEL run $FLAGS //classspec:classspec_cli -- [results/bench]
 $BAZEL run $FLAGS //classspec:scorecard -- RESULTS_DIR [--requirements FILE] [--out FILE]
 $BAZEL run $FLAGS //classspec:stations_table [-- --check]
@@ -82,7 +82,7 @@ The golden tests in `tests/` hold four of the kept designs and what Python made 
 - **A fault set's stations.** Python makes a set of the stations on each fault row, and a set's order rests on string hashes, which change with each run. The Rattle port takes them in the order the row first gives them. On the kept fault sets, Python's output is the same under 15 hash seeds, so no tie there rests on that order.
 - **"station".** The data key is `station` (`bench/scorecard.json`'s figures). The output said *room* until 21 December 2026, when the word changed in both languages and in the viewer at once (STATIONS.md says how).
 - **Which way each figure is better.** It is in `bench/classspec.json` as `more` or `less`. bench/score.py and engine/engine.json hold the same facts for the Bench's own score. Those files were outside this work, so the duplication stays. They should read one file.
-- **The low line.** bench/score.py's `drained` keeps 0.9 as a literal. bench/score.py is outside this work. The Rattle `drained` reads it from `bench/classspec.json` (`builds.low_line`), and the Python M8 calls bench/score.py's.
+- **The low line.** The share of the rated voltage taken as the line is written once, in bench/circuit.json (`stations.stage.low_mains`). bench/score.py's `drained`, bench/complete.py, gates/ and the Rattle `drained` read it there; bench/classspec.json says only which draw is divided by it (`over_low_line`). It was a second copy in `builds.low_line` and a third as the mains draw's `over` until 21 December 2026, all 0.9.
 - **The stamp's graders.** The engine filters graders by the kind of run. The class specification is a new kind (`class-spec`, `scorecard`). Each facts file names the engine's crates whose states it takes from engine.json, and adds its own: this crate, draw/ and pyjson/. Python's stamp has no such field.
 - **Strings in the golden tests.** Each golden file is under 30 kB and has its own function, because Rattle can't yet prove a function that holds a much longer string.
 

@@ -25,7 +25,8 @@ pub struct Drawn {
     pub spread: String,
     pub at: Vec<String>,
     pub unit: String,
-    pub over: Option<f64>,
+    /// Whether the draw is divided by the low line.
+    pub over_low_line: bool,
 }
 
 /// How far a figure can sit from what the design says: one standard deviation (a normal draw of mean 1), or the
@@ -42,7 +43,8 @@ pub struct Plan {
     pub seed: u64,
     pub salt: String,
     pub figures: Vec<Drawn>,
-    pub low_line: f64,
+    /// bench/circuit.json's low line, where the caller read it: only M8's draws need it.
+    pub low_line: Option<f64>,
     pub fill_and_empty: String,
     pub on: String,
     pub share_digits: i64,
@@ -79,8 +81,10 @@ fn whole(value: &Value) -> Result<i64, Refused> {
 pub const SCORE: &str = "engine/engine.json";
 
 impl Class {
-    /// `raw` is bench/classspec.json; `senses` is engine/engine.json's `score.better`.
-    pub fn read(raw: &Value, senses: &Value) -> Result<Class, Refused> {
+    /// `raw` is bench/classspec.json; `senses` is engine/engine.json's `score.better`; `low_line` is bench/circuit.json's
+    /// `stations.stage.low_mains`, the share of the rated voltage that the hand formulas take as the line, for a caller
+    /// that makes M8's draws.
+    pub fn read(raw: &Value, senses: &Value, low_line: Option<f64>) -> Result<Class, Refused> {
         let mut merits = Vec::new();
         for (id, row) in crate::value::fields(at(raw, "merits")?)? {
             let figure = match at(row, "figure")? {
@@ -109,7 +113,7 @@ impl Class {
                 spread: text(at(figure, "spread")?)?,
                 at: texts(at(figure, "at")?)?,
                 unit: text(at(figure, "unit")?)?,
-                over: if has(figure, "over") { Some(float(at(figure, "over")?)?) } else { None },
+                over_low_line: has(figure, "over_low_line") && at(figure, "over_low_line")?.truthy(),
             });
         }
         let limits = at(builds, "limits")?;
@@ -119,7 +123,7 @@ impl Class {
             seed: whole(at(builds, "seed")?)? as u64,
             salt: text(at(builds, "salt")?)?,
             figures,
-            low_line: float(at(builds, "low_line")?)?,
+            low_line,
             fill_and_empty: text(at(limits, "fill_and_empty")?)?,
             on: text(at(limits, "on")?)?,
             share_digits: whole(at(digits, "share")?)?,

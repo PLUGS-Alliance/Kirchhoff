@@ -30,7 +30,7 @@
    {"spread": "magnetising", "at": ["stage", "magnetising"], "unit": "H"},
    {"spread": "panel", "at": ["panel", "best_voltage"], "unit": "V"},
    {"spread": "clock", "at": ["stage", "switching"], "unit": "Hz"},
-   {"spread": "mains", "at": ["rating", "voltage"], "unit": "V", "over": 0.9}
+   {"spread": "mains", "at": ["rating", "voltage"], "unit": "V", "over_low_line": true}
   ],
   "low_line": 0.9,
   "low_line_why": "The hand formulas take 90 % of the rated voltage as the low line (bench/score.py's drained, bench/complete.py's mains_current), so the mains' draw is divided by it, so that 90 % of the drawn rating is the drawn line.",
