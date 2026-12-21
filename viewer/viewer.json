@@ -81,6 +81,10 @@
   "verdicts": "verdicts.txt",
   "findings": "findings.json",
   "beside": {"scores": "scorecard.json", "materials": "materials.json"},
+  "board_log": "board.jsonl",
+  "papers": {"folder": "papers", "box": "box.json", "drawing": "box.svg", "label": "label.svg"},
+  "rating_joins": [[" V ", " V, "], [" W ", " W, "]],
+  "dirty": ", with later changes",
   "twin": {"readme": "twin/README.md", "table": "\\| `([a-z-]+)` \\| (.+?\\?) \\|", "least": 3, "named": "twin/README.md (its table of stations)"},
   "sorted": "bench/stations.json",
   "limits": "requirements/limits/micro-inverter.json",
@@ -154,7 +158,8 @@
     "per_row": 4,
     "names_only_from": 8,
     "ground_has": "GND",
-    "grounds": ["VSS", "EARTH", "PE"]
+    "grounds": ["VSS", "EARTH", "PE"],
+    "own_block": {"id": "at-", "name": "Round {ref}"}
   },
   "type": {
     "about": "The widths of the page's typeface, in parts of the type size, and the sizes of the schematic's words. A letter that isn't here counts as `other`; `bold` leaves a little to spare for semibold.",

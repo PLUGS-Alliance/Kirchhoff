@@ -465,7 +465,7 @@ def build(device_path, results, sheets, root, inputs):
                       "ceiling": figure(heat.get("ceiling")), "body": box})
 
     # ---- the board ----
-    log = results / "board.jsonl"
+    log = results / FACTS["board_log"]
     drawn = replay([json.loads(l) for l in inputs.text(log).splitlines() if l.strip()]) if log.exists() else None
     if drawn and not drawn["places"]:
         drawn = None
@@ -567,19 +567,23 @@ def build(device_path, results, sheets, root, inputs):
 
     def papers():
         """The box and the label that papers/build.py drew, as they are."""
-        folder = results / "papers"
-        if not (folder / "box.json").exists():
+        names = FACTS["papers"]
+        folder = results / names["folder"]
+        if not (folder / names["box"]).exists():
             return None
-        return {"box": json.loads(inputs.text(folder / "box.json")), "drawing": inputs.text(folder / "box.svg"), "label": inputs.text(folder / "label.svg")}
+        return {"box": json.loads(inputs.text(folder / names["box"])), "drawing": inputs.text(folder / names["drawing"]), "label": inputs.text(folder / names["label"])}
 
     for p in parts:
         p.pop("shown")
         p.pop("sides")
         p.pop("body")
     name = device["name"]
+    rating = " ".join(nice(v[0]) for v in device.get("rating", {}).values())
+    for plain, joined in FACTS["rating_joins"]:
+        rating = rating.replace(plain, joined)
     return {
         "name": name, "title": re.sub(r"-(?=\d)", " ", name).capitalize(), "about": nice(device.get("about", "")),
-        "rating": " ".join(nice(v[0]) for v in device.get("rating", {}).values()).replace(" V ", " V, ").replace(" W ", " W, "),
+        "rating": rating,
         "parts": parts, "nets": nets, "board": board, "off": off, "changed": changed, "gone": gone,
         "stations": stations, "kinds": kinds, "findings": findings, "marks": MARKS, "scores": beside(FACTS["beside"]["scores"]), "materials": beside(FACTS["beside"]["materials"]), "papers": papers(),
         "sheet": {"blocks": blocks, "wide": wide_rows, "flow": [b for b in hints.get("flow", []) if b in placed]},

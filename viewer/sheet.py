@@ -447,7 +447,8 @@ def lay_out(parts, nets, hints, fill):
     if not specs:
         anchors = [r for r in strange if len(by_ref[r]["pins"]) > 2] or strange[:1]
         for r in anchors:
-            specs.append({"id": "at-" + re.sub(r"[^a-z0-9]+", "-", r.lower()), "name": f"Round {r}", "does": "", "parts": {}})
+            own = SHEET["own_block"]
+            specs.append({"id": own["id"] + re.sub(r"[^a-z0-9]+", "-", r.lower()), "name": own["name"].replace("{ref}", r), "does": "", "parts": {}})
             home[r] = specs[-1]["id"]
     waiting, rounds = [r for r in strange if r not in home], 0
     while waiting and rounds < 12:
