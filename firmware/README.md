@@ -2,7 +2,7 @@
 
 The program for the inverter's chip, an STM32G431KB. It is a real image for the real part: about 11 KB that starts from reset, sets up the clocks, the timers, the converters and the pins, and runs the control code 20,000 times a second in an interrupt, above a small kernel with three tasks and a watchdog.
 
-**It never ran on a real chip.** It ran on `chip/`, our own model of one. Don't put it into anything that meets the mains.
+**It never ran on a real chip.** It ran on `chip/`, our own model of one, and on Renode, which has a processor that we didn't write ([`renode/`](../renode/README.md)). Renode found that the kernel's timer could hold back its first beat past the watchdog, and that is mended. Don't put it into anything that meets the mains.
 
 ## Where the parts come from
 
@@ -42,4 +42,4 @@ python3 firmware/build.py bazel-bin/twin/twin out/firmware
 ## What is missing
 
 - No check of the converters against each other, no way to talk to it, and no update.
-- We didn't read ST's manual RM0440 or its list of the chip's errors. The registers come from ST's header file and datasheet. Two settings are from memory: 4 waits for the flash at 170 MHz, and which value of a supply bit gives the stronger supply. What the lock's levels mean is from memory too. The places of its bits are from the header file. So is the one-time area: its place, its size, the double word, and that zeros can go over a written one. The strap at J3 uses the debug port's two pins, which a locked chip no longer needs; nobody tried that on a real one.
+- We didn't read ST's manual RM0440 or its list of the chip's errors. The registers come from ST's header file and datasheet. Two settings were from memory, 4 waits for the flash at 170 MHz and which value of a supply bit gives the stronger supply, and ST's HAL sources agree with both. What the lock's levels mean is from memory too. The places of its bits are from the header file. So is the one-time area: its place, its size, the double word, and that zeros can go over a written one. The strap at J3 uses the debug port's two pins, which a locked chip no longer needs; nobody tried that on a real one.

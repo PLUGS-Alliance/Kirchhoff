@@ -66,7 +66,8 @@ pub fn start(tasks: [extern "C" fn() -> !; TASKS - 1], beat: u32) -> ! {
                     top.add(word).write_volatile(0);
                 }
                 top.add(13).write_volatile(0xFFFF_FFFF);
-                top.add(14).write_volatile(tasks[k] as usize as u32);
+                // The address of a Thumb function has its lowest bit set, and a return from an exception must not.
+                top.add(14).write_volatile(tasks[k] as usize as u32 & !1);
                 top.add(15).write_volatile(1 << 24);
             }
             TASK[k].stack.store(top as u32, Relaxed);
@@ -77,7 +78,9 @@ pub fn start(tasks: [extern "C" fn() -> !; TASKS - 1], beat: u32) -> ! {
     SCB_SHPR3.set(0xE0 << 24 | 0xF0 << 16);
     let mine = TASK[TASKS - 1].stack.load(Relaxed);
     unsafe { asm!("msr psp, {0}", "msr control, {1}", "isb", in(reg) mine, in(reg) 2) };
+    // The count is unknown after a reset, and could hold the first beat back for 2^24 cycles, past the watchdog.
     SYST_RVR.set(beat - 1);
+    SYST_CVR.set(0);
     SYST_CSR.set(7);
     loop {
         unsafe { asm!("wfi") };

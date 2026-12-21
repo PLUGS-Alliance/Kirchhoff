@@ -21,6 +21,8 @@ DEVICE = spec.composed_path(ROOT / 'devices' / 'micro-inverter.json')
 
 FAULTS = [
     ('built without any optimisation', [], {'level': '0'}),
+    ("the kernel's timer started with its count not cleared", [('kernel.rs', '    SYST_CVR.set(0);\n', '')], {}),
+    ('a task started from its address with the lowest bit set', [('kernel.rs', 'tasks[k] as usize as u32 & !1', 'tasks[k] as usize as u32')], {}),
     ('the clock stays at 16 MHz', [('main.rs', 'RCC_CFGR.field(0, 2, 3);\n    while RCC_CFGR.get() >> 2 & 3 != 3 {}', 'RCC_CFGR.field(0, 2, 1);')], {}),
     ('three waits too few for the flash', [('main.rs', 'FLASH_ACR.field(0, 4, FLASH_WAITS);', 'FLASH_ACR.field(0, 4, FLASH_WAITS - 3);'),
                                           ('main.rs', 'while FLASH_ACR.get() & 15 != FLASH_WAITS {}', '')], {}),

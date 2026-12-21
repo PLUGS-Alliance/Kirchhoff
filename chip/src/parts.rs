@@ -58,6 +58,8 @@ pub struct Core {
     pub vectors: u32,
     beat_control: u32,
     beat_load: u32,
+    /// Whether the count has been written since the reset. Until then it is unknown, and this model takes the longest.
+    beat_cleared: bool,
     pub beat_next: u64,
     /// Whether something may have to interrupt. It's looked at again only then.
     pub look: bool,
@@ -65,7 +67,7 @@ pub struct Core {
 
 pub const CORE: Core = Core {
     waiting: 0, enabled: 0, order: [0; 64], switch: false, beat: false, failing: false, switch_order: 0, beat_order: 0,
-    vectors: 0, beat_control: 0, beat_load: 0, beat_next: NEVER, look: false,
+    vectors: 0, beat_control: 0, beat_load: 0, beat_cleared: false, beat_next: NEVER, look: false,
 };
 
 /// Two ports of pins.
@@ -719,7 +721,7 @@ impl Chip {
                     value
                 }
                 0x14 => self.core.beat_load,
-                0x18 => if self.core.beat_next == NEVER { 0 } else { (self.core.beat_next - self.cycle) as u32 },
+                0x18 => if self.core.beat_next != NEVER { (self.core.beat_next - self.cycle) as u32 } else if self.core.beat_cleared { 0 } else { 0xFF_FFFF },
                 _ => return None,
             },
             0xE000ED => match low {
@@ -808,13 +810,29 @@ impl Chip {
                 match low {
                     0x10 => {
                         self.core.beat_control = value & 7;
-                        self.core.beat_next = if value & 1 == 1 { self.cycle + self.core.beat_load as u64 + 1 } else { NEVER };
+                        let count = if self.core.beat_cleared || value & 1 == 0 {
+                            self.core.beat_load
+                        } else {
+                            self.note(String::from(
+                                "the kernel's timer starts with its count never cleared, which is unknown after a reset: this model takes the longest, 2^24 cycles",
+                            ));
+                            0xFF_FFFF
+                        };
+                        if value & 1 == 1 {
+                            self.core.beat_cleared = true;
+                        }
+                        self.core.beat_next = if value & 1 == 1 { self.cycle + count as u64 + 1 } else { NEVER };
                         if value & 4 == 0 && value & 1 == 1 {
                             self.note(String::from("the kernel's timer isn't set to the processor's clock, which this model needs"));
                         }
                     }
                     0x14 => self.core.beat_load = value & 0xFF_FFFF,
-                    0x18 => if self.core.beat_next != NEVER { self.core.beat_next = self.cycle + self.core.beat_load as u64 + 1 },
+                    0x18 => {
+                        self.core.beat_cleared = true;
+                        if self.core.beat_next != NEVER {
+                            self.core.beat_next = self.cycle + self.core.beat_load as u64 + 1;
+                        }
+                    }
                     _ => return false,
                 }
                 self.plan();

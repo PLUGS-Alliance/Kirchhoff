@@ -16,6 +16,7 @@ On this branch the same checks carry a whole device: one file says everything ab
 | `control/` | The inverter's control code. Its trip guard never misses and never cries wolf | Proved in Rattle: the guard keeps `control/specs/`. The rest is proved not to panic or overflow |
 | `firmware/` | The program for the inverter's chip: the proved control code, with drivers, a small kernel and a watchdog round it. Don't run it on mains | Tested on `chip/` |
 | `chip/` | A model of that chip, an STM32G431, which runs the program's bytes | Tested |
+| `renode/` | The same program on Renode, a chip emulator that we didn't write | A check that the program starts |
 | `server/` | The MCP server | Tested |
 | `drawing/` | The tools, the translation to what the proved crates check, the KiCad and SVG output | Tested |
 | `device/`, `json/` | The reader of a device file | Tested |
