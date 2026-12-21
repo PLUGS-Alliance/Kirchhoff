@@ -13,6 +13,7 @@ rattle_library(
         "//draw",
         "//family",
         "//json",
+        "//lifecycle/judge",
         "//place",
         "@rattle//library/std",
     ],

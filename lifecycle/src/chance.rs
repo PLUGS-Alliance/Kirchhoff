@@ -97,29 +97,28 @@ pub fn either(chances: &[f64]) -> f64 {
     1.0 - none
 }
 
-/// `common.detection` on expected counts: 1 - misses/faulty - false alarms/sound, never under 0.
+/// `common.detection` on expected counts: 1 - misses/faulty - false alarms/sound, never under 0 (`judge::at_least_zero`,
+/// proved).
 pub fn detection(misses: f64, faulty: usize, false_alarms: f64, sound: usize) -> f64 {
     if faulty == 0 || sound == 0 {
         panic!("a detection score needs faulty cases and sound cases both");
     }
-    let v = 1.0 - misses / faulty as f64 - false_alarms / sound as f64;
-    if v > 0.0 { v } else { 0.0 }
+    judge::at_least_zero(1.0 - misses / faulty as f64 - false_alarms / sound as f64)
 }
 
-/// `common.tester` on expected counts: catch x (0.7 + 0.3 craft), and the catch.
+/// `common.tester` on expected counts: catch x (0.7 + 0.3 craft), and the catch. The catch is never under 0 and craft
+/// is held in [0, 1], as Python's max and min do it (`judge`, proved).
 pub fn tester(right: f64, faulty: usize, false_alarms: f64, sound: usize, craft: f64) -> (f64, f64) {
     let catch = if faulty > 0 && sound > 0 {
-        let v = right / faulty as f64 - false_alarms / sound as f64;
-        if v > 0.0 { v } else { 0.0 }
+        judge::at_least_zero(right / faulty as f64 - false_alarms / sound as f64)
     } else {
         0.0
     };
-    let c = if craft < 0.0 { 0.0 } else if craft > 1.0 { 1.0 } else { craft };
-    (catch * (0.7 + 0.3 * c), catch)
+    (catch * (0.7 + 0.3 * judge::share(craft)), catch)
 }
 
 /// The verdict of a stage graded by expected counts: the reference plan's expected misses and expected false alarms
-/// are each under one half.
+/// are each under one half (`judge::verdict`, proved).
 pub fn verdict(misses: f64, false_alarms: f64) -> bool {
-    misses < 0.5 && false_alarms < 0.5
+    judge::verdict(misses, false_alarms)
 }

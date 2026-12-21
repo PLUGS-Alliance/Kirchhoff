@@ -922,7 +922,7 @@ fn grade(world: &World, plan: &Value, units: &[Unit], ceilings: &[(String, f64)]
         }
     }
     Grade {
-        score, catch, craft, right, faulty, misses: faulty as f64 - right, false_alarms: alarms, sound, clean, refused: first_six, units: rows,
+        score, catch, craft, right, faulty, misses: faulty as f64 - right, false_alarms: alarms, sound, clean: judge::share(clean), refused: first_six, units: rows,
         caught: caught_list,
     }
 }

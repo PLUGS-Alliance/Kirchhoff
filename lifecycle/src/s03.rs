@@ -664,7 +664,7 @@ fn grade(world: &World, plan: &Value, pool: &Value) -> Grade {
             ("fault", unit.at("fault").clone()),
         ]));
     }
-    Grade { score: chance::detection(misses, faulty, alarms, sound), misses, faulty, false_alarms: alarms, sound, clean_pass: clean, units: rows, chances: refused }
+    Grade { score: chance::detection(misses, faulty, alarms, sound), misses, faulty, false_alarms: alarms, sound, clean_pass: judge::share(clean), units: rows, chances: refused }
 }
 
 /// `float(f'{x:.4g}')`: the chance of a clean pass to 4 figures.
