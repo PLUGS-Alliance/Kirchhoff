@@ -132,7 +132,7 @@ function Scores({ M, el, icon, num, withUnit, percent, several, stationName, ver
   if (B) PAGES.push(["box", "Box", () => {
     const picture = text => { const d = new DOMParser().parseFromString(text, "image/svg+xml").documentElement; d.setAttribute("role", "img"); return el("div", { class: "paper" }, document.importNode(d, true)); }, b = B.box;
     return [el("h2", {}, `${b.outside_mm.join(" × ")} mm, ${b.screws} screws, and nothing glued`),
-      el("p", {}, "Drawn from the device file by papers/build.py, beside the label, a declaration and a repair guide. The parts in orange wear, and the guide has the way to each."),
+      el("p", {}, "Drawn from the device file by papers_build, beside the label, a declaration and a repair guide. The parts in orange wear, and the guide has the way to each."),
       el("div", { class: "two" }, el("div", { class: "near" }, picture(B.drawing)),
         el("div", { class: "near" }, el("h3", {}, "The label"), picture(B.label),
           el("h3", {}, "What the papers work out"),

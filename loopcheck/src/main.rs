@@ -43,7 +43,7 @@ fn is_dir(path: &str) -> bool {
 }
 
 /// The root of Kirchhoff's repository: `$KIRCHHOFF_ROOT`; or, under `bazel run`, the workspace; or the nearest folder
-/// at or above the working folder that holds `review/check.py`.
+/// at or above the working folder that holds `review/findings.json`, the findings the review reads.
 fn root() -> Result<String, Fault> {
     if let Some(named) = variable("KIRCHHOFF_ROOT") {
         return Ok(named);
@@ -59,13 +59,13 @@ fn root() -> Result<String, Fault> {
     };
     let mut place = String::from(here);
     loop {
-        if exists(&join(&place, "review/check.py")) {
+        if exists(&join(&place, "review/findings.json")) {
             return Ok(place);
         }
         let up = parent(&place);
         if up == place {
             return Err(Fault(String::from(
-                "LookupError: no review/check.py here or above, so this is not in Kirchhoff's repository. Set KIRCHHOFF_ROOT.",
+                "LookupError: no review/findings.json here or above, so this is not in Kirchhoff's repository. Set KIRCHHOFF_ROOT.",
             )));
         }
         place = up;

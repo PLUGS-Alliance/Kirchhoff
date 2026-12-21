@@ -1,6 +1,6 @@
 {
-  "about": "The viewer's facts: the words it shows for a kind of part, a net, a pin and a mark; the station figures that it reads out of verdicts.txt; the type's widths; the sizes of the schematic. viewer/model.py, sheet.py and symbols.py read this file, and so does the Rattle port in viewer_build/. Nothing here is a fact of one device: a device's own hints are in sheets/<device>.json.",
-  "own": ["build.py", "model.py", "sheet.py", "symbols.py", "viewer.json", "page.html", "style.css", "app.js", "solid.js", "scores.js", "font.woff2"],
+  "about": "The viewer's facts: the words it shows for a kind of part, a net, a pin and a mark; the station figures that it reads out of verdicts.txt; the type's widths; the sizes of the schematic. The viewer's builder, viewer_build/, reads this file. `own` names the files of the viewer and of its builder, from the repository's root: the page's stamp holds their sums and leaves them out of its list of files. Nothing here is a fact of one device: a device's own hints are in sheets/<device>.json.",
+  "own": ["viewer/viewer.json", "viewer/page.html", "viewer/style.css", "viewer/app.js", "viewer/solid.js", "viewer/scores.js", "viewer/font.woff2", "viewer_build/src/facts.rs", "viewer_build/src/lib.rs", "viewer_build/src/model.rs", "viewer_build/src/page.rs", "viewer_build/src/py.rs", "viewer_build/src/sheet.rs", "viewer_build/src/symbols.rs"],
   "kinds": {
     "R": ["resistor", "Resistor", "Lets a current through in proportion to the voltage across it."],
     "C": ["capacitor", "Capacitor", "Holds charge, and keeps a voltage steady for a moment."],

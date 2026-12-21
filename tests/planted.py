@@ -16,7 +16,7 @@ harmless changes too, which leave what the code does as it was. One that is refu
 a proof to mend, and no safety. The score is 1, less the share of bugs missed, less the share of false alarms.
 
 Last come checkers that refuse good boards. The proofs let them through, because they only say what a pass means. That
-isn't a miss by the proofs, and it is why tests/score.py is there.
+isn't a miss by the proofs, and it is why the score sets in server_tests/ are there.
 """
 import json, os, re, shutil, subprocess, sys, tempfile
 

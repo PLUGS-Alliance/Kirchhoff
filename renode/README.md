@@ -6,14 +6,14 @@
 sh renode/check.sh RENODE FIRMWARE_FOLDER [SECONDS]
 ```
 
-`RENODE` is the launcher of Renode 1.17.1, portable (`renode-1.17.1.linux-portable.tar.gz` from its releases page, 72.8 MB). `FIRMWARE_FOLDER` is what [`firmware/build.py`](../firmware/build.py) makes. A simulated second takes about two minutes. The check passes if the watchdog never restarts the chip and nothing faults, the control interrupt runs 20,000 times a second, and the program holds the drivers off with lamp code 7, because a chip in Renode is one that the factory never locked.
+`RENODE` is the launcher of Renode 1.17.1, portable (`renode-1.17.1.linux-portable.tar.gz` from its releases page, 72.8 MB). `FIRMWARE_FOLDER` is what the firmware's build, [`firmware_build/`](../firmware_build/README.md), makes. A simulated second takes about two minutes. The check passes if the watchdog never restarts the chip and nothing faults, the control interrupt runs 20,000 times a second, and the program holds the drivers off with lamp code 7, because a chip in Renode is one that the factory never locked.
 
 ## What it found
 
 **The program restarted 250 times a second, and our model didn't see it.** The kernel set the reload of its 1 ms timer and turned it on, but never cleared its count. Arm leaves that count unknown after a reset. Renode starts it at its largest, so the first beat came after 2^24 cycles, about 99 ms. The watchdog bites after 4 ms, so the chip started again before a task ever ran. Our model started the first beat from the reload. Whether a real chip loops depends on what its count holds at power-up.
 
 - **The program** now clears the count before it starts the timer, as Arm's manual asks. It also clears the lowest bit of each task's first address before it puts it in the task's frame. A return from an exception to an odd address is left open by the manual, and neither emulator checks it.
-- **Our model** now takes the largest count until the program writes one, and puts "the kernel's timer starts with its count never cleared" on its list of misuse. A return from an exception to an odd address goes on that list too. Each has a planted fault in `tests/firmware.py`, and both are caught.
+- **Our model** now takes the largest count until the program writes one, and puts "the kernel's timer starts with its count never cleared" on its list of misuse. A return from an exception to an odd address goes on that list too. Each has a planted fault in `tests/firmware-faults.json`, which [`firmware_planted/`](../firmware_planted/README.md) plants, and both are caught.
 
 With the fixed program, over 2 simulated seconds on Renode:
 

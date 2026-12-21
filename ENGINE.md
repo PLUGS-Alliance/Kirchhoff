@@ -6,22 +6,27 @@ The Bench grades a design against one revision of a class specification. Three i
 
 | Input | Where it lives | What reads it |
 | --- | --- | --- |
-| The design | a device file (`devices/*.json`) or a hand-in that [`bench/family.py`](bench/family.py) builds into one | the twin and the Bench's stations |
-| The specification | PLUGS's class file, pinned by commit and sha256 in [`requirements/specification.json`](requirements/specification.json); our reading of it as figures, in [`requirements/limits/micro-inverter.json`](requirements/limits/micro-inverter.json) | [`bench/spec.py`](bench/spec.py), which checks the pin and gives every grader its limits |
-| The grader | the twin's test stations and design checks (`twin/src/`), the Bench's Python stations (`bench/`), the stages (`stages/`) | [`bench/grade.py`](bench/grade.py), one call for any design |
+| The design | a device file (`devices/*.json`) or a hand-in that [`family/`](family/README.md) builds into one, by [`bench/family.json`](bench/family.json) | the twin and the Bench's stations |
+| The specification | PLUGS's class file, pinned by commit and sha256 in [`requirements/specification.json`](requirements/specification.json); our reading of it as figures, in [`requirements/limits/micro-inverter.json`](requirements/limits/micro-inverter.json) | the Specification port, [`spec/`](spec/README.md) (`bench/spec.py` for the Python stations until they go), which checks the pin and gives every grader its limits |
+| The grader | the twin's test stations and design checks (`twin/src/`), the circuit stations (`circuit_stations/`), the gates (`gates/`), the stages (`place/`, `lifecycle/`) | the engine, [`engine/`](engine/README.md): `//engine:grade`, one call for any design |
 
 ```
-python3 bench/spec.py check                                   # the pin, PLUGS's files and the limits file agree
-python3 bench/spec.py limits --profile hydro-quebec           # every limit under one profile
-python3 bench/grade.py --list                                 # the profiles and the stations
-python3 bench/grade.py bench/reference.json out/ref           # a hand-in, under the default profile
-python3 bench/grade.py devices/micro-inverter.json out/dev --profile fortisalberta --stations trip-quick,relay-quick
-python3 bench/mcp.py                                          # the same, as an MCP server over standard input and output
+bazel build --disk_cache=$HOME/.cache/kirchhoff-disk-cache //spec //engine:grade //engine:score //engine:mcp //twin
+bazel-bin/spec/spec check                                     # the pin, PLUGS's files and the limits file agree
+bazel-bin/spec/spec limits --profile hydro-quebec             # every limit under one profile
+bazel-bin/engine/grade --list                                 # the profiles and the stations
+bazel-bin/engine/grade bench/reference.json out/ref           # a hand-in, under the default profile
+bazel-bin/engine/grade devices/micro-inverter.json out/dev --profile fortisalberta --stations trip-quick,relay-quick
+bazel-bin/engine/score bench/reference.json out/ref           # a hand-in's score alone, as bench/score.py gave it
+bazel-bin/engine/mcp                                          # the same, as an MCP server over standard input and output
 ```
+
+Run them from the repository's root. They took the place of `bench/grade.py`, `bench/score.py` and `bench/mcp.py` on
+21 December 2026.
 
 ## What each part may hold
 
-- **A design says what it is and what it carries.** Its parts, nets, figures and the settings its program holds for each profile. It holds no limit it is judged against. `bench/spec.py` refuses a design file that brings its own `rules`.
+- **A design says what it is and what it carries.** Its parts, nets, figures and the settings its program holds for each profile. It holds no limit it is judged against. The Specification port (`spec/`, and `bench/spec.py`) refuses a design file that brings its own `rules`.
 - **The specification says what is asked.** Every limit has a key, a value with its mark (K known, E estimated, ? a guess), its source, and the row of the class it comes from (H1 to H20, M1 to M12, C1 to C14). A limit that no row sets is marked `ours` with its reason; a condition of a test is marked `method`. A profile is one utility's column of the class's `settings_by_utility`, over the class's figures.
 - **The grader holds no limit.** It reads each one through `L(key)` under the run's profile. A key the specification lacks is refused, never guessed.
 
@@ -41,14 +46,14 @@ The audit of 20 December 2026 found that no grader read the class specification.
 | The chip's clock typed in as 170 MHz | read from the design's `chip.clock` |
 | A Y-capacitor check that knew the panel's side by the reference's net names | the panel's side found from the circuit |
 | A rule on the bulk capacitors that the builder enforced and the brief never said | said in the brief |
-| No call that grades a design | `bench/grade.py`, and `bench/mcp.py` over MCP |
+| No call that grades a design | `bench/grade.py`, and `bench/mcp.py` over MCP; since 21 December 2026 `//engine:grade` and `//engine:mcp` |
 
 ## What is still tied, and what it would take
 
 | Coupling | What breaks | What it would take |
 | --- | --- | --- |
 | The twin's circuit, chip and firmware stations find parts by the reference's designators (`answer.rs`, `soc.rs`, `firmware.rs`) | they can't judge a hand-in or a second design, so a hand-in goes through 11 stations and not 21 | find parts by kind and net in Rust, as the Python stations do (medium to large) |
-| The twin's rig knows one relay in each line, so `bench/score.py` rewrites a hand-in to fit | a design with a fuse in the line is judged as a wire | the rig takes any number of relays and fuses in the lines (Rust, medium) |
+| The twin's rig knows one relay in each line, so the engine's trip adapter rewrites a hand-in to fit, as `bench/score.py` did | a design with a fuse in the line is judged as a wire | the rig takes any number of relays and fuses in the lines (Rust, medium) |
 | One topology and one control program: the family, the decks, the rig and `control/src/wave.rt` | another topology or class needs a new family | one family per topology, chosen by the class: its builder, decks, rig and program (large) |
 | The class's values are prose, so the limits file is our reading | whoever reads the prose decides what is graded | a `limits` block in each row of PLUGS's class file, which is David's call on PLUGS's format |
 | The control board's rules in `bench/small.py` and the sensing station name the chip's pins | fair while the board is given; a second control board needs its own | pin roles on the controller's type |

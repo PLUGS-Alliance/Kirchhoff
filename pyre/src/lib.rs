@@ -896,12 +896,40 @@ impl Regex {
         Some(self.found(text, &slots))
     }
 
-    /// The first match at or after `start`, as `pattern.search(text, start)`.
+    /// The instruction that every match must take its first character by, if there is one: the first of the main
+    /// program after the ones that take no character, when it is a character or a set.
+    fn first_taken(&self) -> Option<usize> {
+        let code = &self.programs[0];
+        let mut pc = 0;
+        while pc < code.len() {
+            match &code[pc] {
+                Inst::Save(_) | Inst::LineStart | Inst::LineEnd | Inst::TextStart | Inst::TextEnd | Inst::Boundary(_) => pc += 1,
+                Inst::Look { .. } => pc += 1,
+                Inst::Char(_) | Inst::Set(_) => return Some(pc),
+                _ => return None,
+            }
+        }
+        None
+    }
+
+    /// The first match at or after `start`, as `pattern.search(text, start)`. A place whose character can't begin a
+    /// match is passed over without running the pattern there; that changes how fast, never what is found.
     pub fn search_chars(&self, text: &[char], start: usize) -> Option<Match> {
+        let first = self.first_taken();
         let mut at = start;
         while at <= text.len() {
-            if let Some(m) = self.match_chars(text, at, false) {
-                return Some(m);
+            let may = match first {
+                Some(pc) => at < text.len() && match &self.programs[0][pc] {
+                    Inst::Char(c) => text[at] == *c,
+                    Inst::Set(k) => in_set(&self.sets[*k], text[at]),
+                    _ => true,
+                },
+                None => true,
+            };
+            if may {
+                if let Some(m) = self.match_chars(text, at, false) {
+                    return Some(m);
+                }
             }
             at += 1;
         }

@@ -8,7 +8,7 @@
   "rev": "Rev 0, digital"
  },
  "about": "Stage 8, the city: a substation's worth of homes, with the units as a crowd.",
- "how": "Each input is a value, or a range lo .. mid .. hi read as its 10th, 50th and 90th percentiles, with its unit, its mark (K known from a source that was read, E worked out or read second-hand, ? a guess) and its source. \"device\" takes the figure from devices/micro-inverter.json: the first word of each named field, multiplied, then divided by \"divide\" and rounded to \"round\" places. \"low\" and \"high\" cut the draws; a range that spans a factor of ten or more is drawn in its logarithm unless \"log\" says otherwise. stages/place.py and the Rattle crate place/ both read this file.",
+ "how": "Each input is a value, or a range lo .. mid .. hi read as its 10th, 50th and 90th percentiles, with its unit, its mark (K known from a source that was read, E worked out or read second-hand, ? a guess) and its source. \"device\" takes the figure from devices/micro-inverter.json: the first word of each named field, multiplied, then divided by \"divide\" and rounded to \"round\" places. \"low\" and \"high\" cut the draws; a range that spans a factor of ten or more is drawn in its logarithm unless \"log\" says otherwise. The Rattle crate place/ reads this file.",
  "why_not_yet": "The physical half needs a wire owner's 1-second data at one substation through a few real outages and restorations, with a count of the units on its feeders. A test station can show one unit's wait and ramp (the twin does now); only the grid shows a crowd. Rev 3.",
  "inputs": [
   {"name": "device_power", "device": ["rating.power"], "unit": "W", "mark": "K", "source": "devices/micro-inverter.json, rating.power"},

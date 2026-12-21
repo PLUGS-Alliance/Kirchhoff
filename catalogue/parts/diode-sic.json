@@ -1,0 +1,47 @@
+{
+ "type": "diode-sic",
+ "kind": "component",
+ "about": "What PLUGS buys for the type diode-sic of devices/micro-inverter.json: its maker, an order number for each value, its body, and the KiCad model or the shape that draws it.",
+ "device_part": "C4D02120E",
+ "maker": "Wolfspeed",
+ "land": "TO-252-diode",
+ "orders": {
+  "C4D02120E": {
+   "maker": "Wolfspeed",
+   "number": "C4D02120E",
+   "mark": "K",
+   "source": "wolfspeed-c4d02120e, Rev 14 Sept 2026, package dimensions and ordering table",
+   "read": "2026-12-20",
+   "description": "4th-gen 1200 V, 2 A SiC Schottky, TO-252-2",
+   "for": [
+    "D3",
+    "D4"
+   ]
+  }
+ },
+ "body": {
+  "datasheet": {
+   "body_length": "5.87-6.25 mm (D)",
+   "body_width": "6.35-6.73 mm (E)",
+   "height": "2.18-2.39 mm",
+   "lead_pitch": "4.52-4.62 mm (e)",
+   "overall": "9.65-10.41 mm (H)"
+  },
+  "datasheet_source": "wolfspeed-c4d02120e, Rev 14 Sept 2026, package dimensions and ordering table",
+  "kicad": {
+   "footprint": "TO-252-2",
+   "library": "Package_TO_SOT_SMD",
+   "model": "Package_TO_SOT_SMD.3dshapes/TO-252-2.step",
+   "licence": "KiCad libraries, CC-BY-SA 4.0 with the KiCad libraries exception; the footprint file is kept in catalogue/kicad, the model is read from a KiCad install"
+  },
+  "height": [
+   "2.39 mm",
+   "K",
+   "wolfspeed-c4d02120e, Rev 14 Sept 2026, package dimensions and ordering table: the most of its 2.18 to 2.39 mm, which the lid's pedestal has to clear through its pad"
+  ]
+ },
+ "sources": {
+  "wolfspeed-c4d02120e": "https://assets.wolfspeed.com/uploads/2020/12/C4D02120E.pdf"
+ },
+ "notes": []
+}

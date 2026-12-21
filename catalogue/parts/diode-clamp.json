@@ -1,0 +1,52 @@
+{
+ "type": "diode-clamp",
+ "kind": "component",
+ "about": "What PLUGS buys for the type diode-clamp of devices/micro-inverter.json: its maker, an order number for each value, its body, and the KiCad model or the shape that draws it.",
+ "device_part": "STTH2R06U",
+ "maker": "STMicroelectronics",
+ "land": "SMB",
+ "orders": {
+  "STTH2R06U": {
+   "maker": "STMicroelectronics",
+   "number": "STTH2R06U",
+   "mark": "K",
+   "source": "stmicroelectronics-stth2r06u, Table 10 ordering information; Table 8 SMB dimensions",
+   "read": "2026-12-20",
+   "description": "Turbo 2 ultrafast 600 V, 2 A rectifier, SMB, reel of 2500",
+   "for": [
+    "D1",
+    "D2"
+   ],
+   "note": "Order code is STTH2R06U (marking R6U, 2500 per reel)."
+  }
+ },
+ "body": {
+  "datasheet": {
+   "body_length": "4.05-4.60 mm (E1)",
+   "body_width": "3.30-3.95 mm (D)",
+   "height": "1.90-2.45 mm",
+   "overall_length": "5.10-5.60 mm (E)"
+  },
+  "datasheet_source": "stmicroelectronics-stth2r06u, Table 10 ordering information; Table 8 SMB dimensions",
+  "kicad": {
+   "footprint": "D_SMB",
+   "library": "Diode_SMD",
+   "model": "Diode_SMD.3dshapes/D_SMB.step",
+   "licence": "KiCad libraries, CC-BY-SA 4.0 with the KiCad libraries exception; the footprint file is kept in catalogue/kicad, the model is read from a KiCad install"
+  },
+  "height": [
+   "1.9 mm",
+   "K",
+   "stmicroelectronics-stth2r06u, Table 10 ordering information; Table 8 SMB dimensions"
+  ]
+ },
+ "sources": {
+  "stmicroelectronics-stth2r06u": "https://www.st.com/resource/en/datasheet/stth2r06.pdf"
+ },
+ "notes": [],
+ "mass": [
+  "0.11 g",
+  "K",
+  "stmicroelectronics-stth2r06u, Table 10 ordering information; Table 8 SMB dimensions"
+ ]
+}

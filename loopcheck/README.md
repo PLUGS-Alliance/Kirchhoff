@@ -1,12 +1,13 @@
 # loopcheck
 
-`review/check.py` in Rattle: the loop review's two gates and its measures. Same output, same exit status.
+The loop review's two gates and its measures, in Rattle. It took the place of `review/check.py`, which was retired on
+21 December 2026 (`BENCH-IN-RATTLE.md`), with the same output and exit status.
 
-    loopcheck            # prints the measures; exit status 1 if a gate fails
+    bazel run --disk_cache=$HOME/.cache/kirchhoff-disk-cache //loopcheck    # prints the measures; exit status 1 if a gate fails
 
 - **Gate 1, the stamp.** Every score the Bench keeps names the Specification revision it was graded against and the
   four other things it rests on: the stamp has `specification`, `tests`, `bench`, `pool`, `weights` and `id`, each
-  with a value that Python takes as true (`stages/common.py`'s `stamped`; the fields are engine/engine.json's `stamp.keys`). The gate is 100 %.
+  with a value that Python takes as true (as `stages/common.py`'s `stamped` read it, until 21 December 2026; the fields are engine/engine.json's `stamp.keys`). The gate is 100 %.
 - **Gate 2, a fate for each finding** in `review/findings.json`: changed with a version, parked with a reason and a
   date to look again, or dropped with a reason. After a review date has passed, a finding found before it with no
   decided fate fails the gate.
@@ -35,6 +36,9 @@ is `score`. Run it in Kirchhoff's repository, under `bazel run //loopcheck`, or 
 
 ## Equal to Python
 
+- On 21 December 2026, before `check.py` was retired: both on the repository as it was (57 scores, 47 findings), from
+  the root and from a folder below it: the same standard output and error, byte for byte, and exit status 0.
+
 - `core/src/golden.rs`: Python 3.11.3's own answers for `main()` on 9 made-up cases, with the day fixed: decided,
   waiting and late findings; more than ten scores without a full stamp; revisions with an empty text and a non-ASCII
   one; an even and an odd number of ages; and five ways to stop (a null look-again date, an id that is not a text,
@@ -48,8 +52,8 @@ is `score`. Run it in Kirchhoff's repository, under `bazel run //loopcheck`, or 
 
 - **Where Python stops with a traceback** this prints what Python printed before it, then `loopcheck: KIND: message`
   on standard error, and exits with 1.
-- **The root** is found from `KIRCHHOFF_ROOT`, the Bazel workspace, or `review/check.py` above the working folder,
-  since a binary has no folder of its own as `check.py` has.
+- **The root** is found from `KIRCHHOFF_ROOT`, the Bazel workspace, or `review/findings.json` above the working folder,
+  since a binary has no folder of its own as `check.py` had.
 
 ## Not done yet
 

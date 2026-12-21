@@ -1,12 +1,17 @@
 # engine/: the Bench's grading engine, in Rattle
 
-One engine: `grade(design, specification, profile) -> stamped result`. It takes the place of `bench/grade.py`,
-`bench/mcp.py` and the stamp in `stages/common.py`, and writes what they write.
+One engine: `grade(design, specification, profile) -> stamped result`. It took the place of `bench/grade.py`,
+`bench/score.py`, `bench/mcp.py` and the stamp in `stages/common.py` on 21 December 2026, and writes what they wrote.
 
-    bazel build //engine:grade //engine:mcp
+    bazel build //engine:grade //engine:score //engine:mcp
     bazel-bin/engine/grade --list
     bazel-bin/engine/grade DESIGN OUT [--profile NAME] [--reference SCORE.json] [--stations a,b] [--twin PATH] [--workers N] [--strict]
+    bazel-bin/engine/score HAND_IN OUT [--reference SCORE.json] [--twin PATH] [--workers N]
     bazel-bin/engine/mcp          # the five MCP tools, JSON-RPC on standard input and output
+
+`score` is `bench/score.py`'s command line: a hand-in's grade under the default profile, with `OUT/score.json` holding
+the keys that score.py wrote, and no `grade.json`. It prints what score.py printed, its last line included (the
+score, completeness, index, progress, figures and seconds). `//ask` runs it for each answer.
     bazel test //engine:test
 
 A design is a hand-in (a few parts and the control numbers) or a whole device file (it has `types` and `nets`). A
@@ -38,8 +43,6 @@ The stations are adapters too (`src/stations.rs`), named in `engine.json`:
   go to the `Solver` port, and its facts are the files that `adapters.circuit` names.
 - `trip`: the twin's `trip-quick` station on the composed device, told the relay's and the varistor's figures as
   bench/score.py tells them (`told_to_the_twin`), judged in Rattle. The words and keys it reads are `adapters.trip`'s.
-- `python`: `bench/score.py --judge` on the composed device file, for a station that `engine.json` gives to it. None is
-  given to it now; it stays for a station that is not in Rattle yet.
 
 The facts are in `engine.json`, never in the code: which stations each kind of design runs, the adapters' programs and
 answer files, the score's directions, clamp, floor and digits, the bill's prices for plain parts, the stamp's grader
@@ -47,8 +50,8 @@ list and pool, and which crates are proved. Code holds methods, files hold facts
 
 ## The stamp
 
-The stamp has the same fields as `stages/common.py`'s, in the same order (`specification`, `specification_files`,
-`limits`, `tests`, `bench`, `pool`, `weights`, `id`), with the profile, as `bench/grade.py` writes it. It adds two:
+The stamp has the same fields as `stages/common.py`'s had, in the same order (`specification`, `specification_files`,
+`limits`, `tests`, `bench`, `pool`, `weights`, `id`), with the profile, as `bench/grade.py` wrote it. It adds two:
 
 - `inputs`: every file that the engine read, by its path and its sha256 at the time it was read.
 - `proved`: each crate that graded this kind of design, and how far it is proved: `proved`, `checked` (Rattle's
@@ -81,6 +84,13 @@ prints the same lines. The MCP server answers the same session of eight messages
 tools/list, specification, limits, stations, compose, an unknown tool, an unknown profile) with the same JSON, and its
 composed file is the same, byte for byte. The scripts that ran the Python side are kept outside the repository.
 
+Checked again on 21 December 2026, on the tree merged with whole-bench, before the Python went (BENCH-IN-RATTLE.md,
+"Grading and tools: retired"): a device grade (grade.json equal but the seconds and the stamp; the 21 other files byte for
+byte), the reference hand-in (grade.json and score.json equal but the seconds and the stamp; the printout the same but
+the seconds), `//engine:score` against score.py on the reference and on a hand-in that can't be built (score.json byte
+for byte with the stamp swapped, and the seconds masked), and a session of ten MCP messages (byte for byte, with the
+output folder's path masked).
+
 The tests in `src/tests.rs` run the core on ports held in memory: a device grade with a station that did not run, the
 stamp naming every input by its sha256, a changed input changing the stamp, a claim of proof that its rule denies, a
 hand-in that cannot be built, an unknown profile, and the seal's refusals.
@@ -91,7 +101,7 @@ hand-in that cannot be built, an unknown profile, and the seal's refusals.
   two checks mean `Complete` and `NamesAll` (specs/Lib.antt).
 - The crates it uses keep their own proofs: gates/ (the score's decision), spec/'s core (which figure a limit is),
   sha256/ (the word functions and a round of FIPS 180-4), family/ (holds and apart).
-- Not proved: `//engine:adapters`, `//engine:grade` and `//engine:mcp`. They read files and start programs through
+- Not proved: `//engine:adapters`, `//engine:grade`, `//engine:score` and `//engine:mcp`. They read files and start programs through
   //run and spec_pinned, which call the C library, so their rules have `proved = False`.
 
 ## Tactical calls, and why
@@ -130,20 +140,15 @@ hand-in that cannot be built, an unknown profile, and the seal's refusals.
 - **ngspice in Rattle.** The circuit stations are Rattle, but ngspice is C, started in Docker, and read through
   `tests/spice_inside.py` (Python with ctypes, inside the image). The Rattle ngspice (branch `whole-stack`) plugs in as a
   second `Solver` adapter in `adapters/lib.rs`; solver/README.md gives the shape it needs.
-- **The `python` adapter** is kept for a station that is not in Rattle yet; none uses it now. Remove it, and `bench/score.py
-  --judge`, when nothing needs them.
 - **A confined core.** When json/ (and spec/'s core, family/ and gates/) have plain Rattle roots (`mod all; pub use
   all::*;` with the body in the Rust dialect), the core can be confined, and "no IO except through the ports" proved
   by confinement rather than kept by review.
 - **The step from the stamp's JSON to the seal's lists** (`stamp::seal`) is checked, not proved.
 - **The twin in process.** twin/ is a binary; the engine starts it as a program. An in-process adapter needs twin/ to
   offer a library.
-- **The grader list is in two places:** `engine.json` and `stages/common.py`. One should read the other.
-- **The engine's own sources are not in the graders' hash,** because the hash must equal the Python's while both run.
-  Add `engine/src/*`, `engine/adapters/*` and `engine.json` when the Python is retired.
-- **The bill's prices for plain parts** are copied from `bench/score.py` into `engine.json`; they can drift apart
-  until score.py reads them from there.
 - **Only one profile exists** (bc-hydro), so "each profile" was one run. A second profile needs no code.
 - **The log is not Python's, line for line.** The engine tells the completeness, then each station in the order of
-  `engine.json`'s stations, as score.py's judge tells them, with the ratings check after the stage. grade.json is the
-  same; Python's judge told the completeness twice and its stations before the ratings check.
+  `engine.json`'s stations, as score.py's judge told them, with the ratings check after the stage. grade.json is the
+  same; Python's judge told the completeness twice and its stations before the ratings check. Since 21 December 2026
+  each circuit station's line ends with its seconds, and a hand-in's grade ends with score.py's last line, so a
+  hand-in's printout is score.py's but the seconds.

@@ -4,18 +4,22 @@ A model gets a brief and a catalogue of 70 real parts. It answers with a list of
 builds the circuit, runs it through the twin's stations, and gives a score. No person is in the loop, and the model has no tools.
 
 ```
-python3 bench/score.py bench/reference.json OUT                     PLUGS's reference, which sets the index of 1
-python3 bench/ask.py MODEL OUT --reference REF/score.json           one answer, scored
-python3 bench/ask.py MODEL OUT --reference REF/score.json --rounds 3     the model sees its verdicts and tries again
-python3 bench/stations.py devices/micro-inverter.json OUT              the stations alone, for a whole device file
+bazel build --disk_cache=$HOME/.cache/kirchhoff-disk-cache //engine:score //engine:grade //ask //twin
+bazel-bin/engine/score bench/reference.json OUT                     PLUGS's reference, which sets the index of 1
+bazel-bin/ask/ask MODEL OUT --reference REF/score.json              one answer, scored
+bazel-bin/ask/ask MODEL OUT --reference REF/score.json --rounds 3   the model sees its verdicts and tries again
+bazel-bin/engine/grade devices/micro-inverter.json OUT              a whole device file, through the twin's stations
+python3 bench/stations.py devices/micro-inverter.json OUT           the circuit stations alone, for a whole device file
 ```
 
-It needs Docker with KiCad's image (ngspice runs in it, with no network), numpy, and `bazel build //twin`.
+Run them from the repository's root. They need Docker with KiCad's image (ngspice runs in it, with no network).
+`bench/stations.py` needs numpy too. The engine (`engine/`, [ENGINE.md](../ENGINE.md)) took the place of `score.py`,
+`grade.py` and `mcp.py` on 21 December 2026, and `ask/` of `ask.py`.
 
 ## How a design is scored
 
 1. **Can it be built?** Names, pins, amounts, one circuit per phase, nothing that joins the panel's side to the mains' side.
-2. **Is it complete?** `complete.py` has the functions that a device of this class needs. It looks for a part for each one, in the right place, with a fit rating. Some of them are musts: without a fuse or the relays, the score is 0, also when the simulation runs well.
+2. **Is it complete?** `functions.json` has the functions that a device of this class needs, and `gates/` reads it. It looks for a part for each one, in the right place, with a fit rating. Some of them are musts: without a fuse or the relays, the score is 0, also when the simulation runs well.
 3. **Hard limits.** Each station is a gate. One failed station makes the score 0.
 4. **Figures of merit.** Energy lost (35 %), the least margin on a hard limit (20 %, and for noise the share of the voltage), the headroom under the greatest temperature (15 %), price (15 %), mass (15 %). Each one is a ratio to the reference, held between 1/3 and 3. The index is their weighted geometric mean.
 5. **Score** = completeness x index. The weights are a placeholder, and PLUGS has to set them.
@@ -25,8 +29,11 @@ It needs Docker with KiCad's image (ngspice runs in it, with no network), numpy,
 ## The scorecard
 
 ```
-python3 bench/scorecard.py results/micro-inverter        writes results/micro-inverter/scorecard.json, and the viewer shows it
+bazel run --disk_cache=$HOME/.cache/kirchhoff-disk-cache //classspec:scorecard -- results/micro-inverter
 ```
+
+It writes results/micro-inverter/scorecard.json, and the viewer shows it. With `--check` it writes nothing and fails if
+the kept scorecard is not what its files make now; `bazel test //classspec:scorecard_live_test` runs that.
 
 It scores nothing itself. It puts three things side by side, each with the run that it's from:
 
@@ -94,12 +101,15 @@ Sonnet had 1.31 until the margin under the noise limit counted. Opus gains most 
 |---|---|
 | `brief.md` | what the model is told |
 | `catalogue/parts.json` | 70 parts with 942 figures. 708 were read on a sheet, 195 are estimates and 39 are guesses |
-| `family.py` | a hand-in to a device file, and the sums that follow from the parts |
-| `complete.py` | the functions that a device needs, and steady ratings |
+| `family.json` | a hand-in to a device file, and the sums that follow from the parts: [`family/`](../family/README.md) reads it |
+| `functions.json`, `kinds.json`, `board.json` | the functions that a device needs, steady ratings and the control board's rules: [`gates/`](../gates/README.md) reads them |
 | `deck.py`, `solve.py`, `judge.py`, `stations.py` | the circuit for ngspice, and its verdicts |
-| `score.py`, `ask.py` | one score, and the loop with a model |
+| `spec.py`, `small.py` | the Specification and the control board's check, for `stations.py` until it goes |
 | `last-night.json` | the inverter before its relays, as a hand-in |
-| `scorecard.py` | puts each score beside the run that it's from, the twin's own score and the class's requirements |
-| `keep.py` | keeps a score in [`results/bench`](../results/bench), with the design, each station's verdict and what broke |
-| `test.py` | what went wrong in this harness before, kept from going wrong again |
-| `faults/` | faults that another model wrote, and how many the stations caught |
+| `classspec.json`, `scorecard.json` | the class specification and the scorecard, which [`classspec/`](../classspec/README.md) makes: each score beside the run that it's from, the twin's own score and the class's requirements |
+| `faults/` | faults that another model wrote, and how many the stations caught: [`faults/`](../faults/README.md) is the program |
+
+One score is made by [`engine/`](../engine/README.md) (`//engine:score`, `//engine:grade`), the loop with a model by
+[`ask/`](../ask/README.md), and a score is kept in [`results/bench`](../results/bench) by [`keep/`](../keep/README.md).
+What went wrong in this harness before is kept from going wrong again by the `#[test]`s of `family/bench`, `gates/bench`,
+`faults/tests` and `classspec/bench`, by [`once/`](../once/README.md) and by `//classspec:scorecard_live_test`.

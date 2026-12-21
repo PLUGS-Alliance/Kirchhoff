@@ -468,7 +468,7 @@ fn stage<S: Store>(store: &mut S, card: &Card, n: &Value, check: &Value) -> Resu
     }
     engine::stamp::sort_paths(&mut hits);
     let Some(last) = hits.last() else {
-        return refused(format!("a requirement names stage {}, and it has no summary: run python3 stages/run.py --only {}", number_of, number_of));
+        return refused(format!("a requirement names stage {}, and it has no summary: run bazel run //place:stages -- --root \"$PWD\" --only {}", number_of, number_of));
     };
     let kept = read(store, last)?;
     let mut name = format!("stage {}, {}", pyjson::str_of(at(&kept, "stage")?), pyjson::str_of(at(&kept, "name")?));

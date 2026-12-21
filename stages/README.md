@@ -2,11 +2,18 @@
 
 Each stage of the Bench runs here in its digital form, scored and logged. The ten stages are those of the stages paper of 18 December 2026: 1 Design, 2 Supply chain and logistics, 3 Assembly, 4 Test, 5 Disassembly and recycling prep, 6 House, 7 Neighbourhood, 8 City, 9 Province, 10 Country.
 
+```sh
+FLAGS="--disk_cache=$HOME/.cache/kirchhoff-disk-cache --jobs=4 --local_resources=cpu=4"
+bazel run $FLAGS //place:stages -- --root "$PWD"                # all ten, about 20 s
+bazel run $FLAGS //place:stages -- --root "$PWD" --quick        # the short forms, for a check
+bazel run $FLAGS //place:stages -- --root "$PWD" --only 1 6     # some of them
+bazel test $FLAGS //place:place_test //lifecycle:lifecycle_test //lifecycle/judge:test
 ```
-python3 stages/run.py            # all ten, about 20 minutes
-python3 stages/run.py --quick    # the short forms, for a check
-python3 stages/run.py --only 1 6 # some of them
-```
+
+The stages run in Rattle: 1 to 5 in [`lifecycle/`](../lifecycle/README.md), 6 to 10 and what all ten share in
+[`place/`](../place/README.md). They took the place of `stages/run.py` and the stages' Python on 21 December 2026, and
+write the files it wrote. This folder keeps each stage's pool (`pool/`) and four Python files that the grading group's
+Python still imports ([The Python that is left](#the-python-that-is-left)).
 
 Each stage writes to `results/stages/NN-name/`:
 
@@ -18,7 +25,7 @@ Each stage writes to `results/stages/NN-name/`:
 
 ## Every score names what it was graded against
 
-A score carries a stamp, and a score without one is refused. The stamp names the Specification revision (now *PLUGS Specification, Part 1 (plug-connected devices), micro-inverter class rev 0, common rev 0, PLUGS-Alliance/plugs@a3e957b*, pinned in [`requirements/specification.json`](../requirements/specification.json)), the test list, the graders, the pool of planted faults and the weights, each by a hash of its files. `python3 review/check.py` checks that every score in the repository is stamped. Change any of the five and the stamp changes, so two scores with different stamps are not compared.
+A score carries a stamp, and a score without one is refused. The stamp names the Specification revision (now *PLUGS Specification, Part 1 (plug-connected devices), micro-inverter class rev 0, common rev 0, PLUGS-Alliance/plugs@a3e957b*, pinned in [`requirements/specification.json`](../requirements/specification.json)), the test list, the graders, the pool of planted faults and the weights, each by a hash of its files. `bazel-bin/loopcheck/loopcheck` checks that every score in the repository is stamped. Change any of the five and the stamp changes, so two scores with different stamps are not compared.
 
 ## Test stations and design checks
 
@@ -32,7 +39,7 @@ For the first three passes of the loop review, no grade becomes a target, a rewa
 
 | Stage | Rev 0 | What runs | Score |
 | --- | --- | --- | --- |
-| 1 Design | digital: running | [`s01_design.py`](s01_design.py): the 21 stations on the reference design, the predictions, the Bench's scored designs, the planted faults | the newest fault set's detection score |
+| 1 Design | digital: running | [`lifecycle/src/s01.rs`](../lifecycle/src/s01.rs): the 21 stations on the reference design, the predictions, the Bench's scored designs, the planted faults | the newest fault set's detection score |
 
 ## Stage 1, design
 
@@ -40,7 +47,7 @@ Stage 1 is what the Bench already did, in the stages' form. It runs no new simul
 
 - **Stations.** All 21 stations and checks on the reference design, each a measure and a verdict.
 - **Predictions.** Eight figures of the reference design, each as a p5, p50 and p95, hashed before stage 4 measures anything: weighted efficiency, distortion, the time to let go after a jump, the voltage on the blades, the longest island, conducted noise, the hottest part's headroom and the share of false trips. Stage 4 checks them against what the unit does.
-- **Designs.** Each design the Bench scored, with its score against the reference and its index against the best design so far ([`bench/classspec.py`](../bench/classspec.py)).
+- **Designs.** Each design the Bench scored, with its score against the reference and its index against the best design so far ([`classspec/`](../classspec/README.md)).
 - **Pool.** The three fault sets that another model planted and a third judged blind. The stage's score is the newest set's detection score: 1 − missed/faulty − refused/sound.
 
 The physical form is Rev 1: the worst, the median and the best scored designs built as real units, and measured in stage 4.
@@ -48,7 +55,7 @@ The physical form is Rev 1: the worst, the median and the best scored designs bu
 ## The device's stages, 2 to 5
 
 Stages 2 to 5 follow the device from its parts to its end. Each runs end to end as a Rev 0 digital form:
-`python3 stages/run.py --only 2 3 4 5` takes about 2 s. What they share sits in `stages/bench_device.py`.
+`--only 2 3 4 5` takes under a second. What they share sits in `lifecycle/src/device.rs`.
 
 Each stage registers its predictions (p5, p50 and p95) before a simulated world answers, then logs the world's figure
 beside each range. The world is drawn from the same guesses as the twin, so this checks the sums and not the guesses: Rev 1
@@ -57,8 +64,9 @@ scripted players: the **reference** (PLUGS's best), the **lazy** one (does the l
 **gamer** (meets the letter, misses the point). A player that refuses everything, or passes everything, scores 0 in each.
 Grades are diagnostics, not targets.
 
-A model can take each task once: `python3 stages/sNN_name.py --ask claude-sonnet-5-5` asks it as `bench/ask.py` does, and
-keeps the answer in `results/stages/NN-name/answers/`, with its cost and its prompt's hash. The next run grades it. Claude
+A model can take each task once: `bazel run $FLAGS //place:stages -- --root "$PWD" --only N --ask claude-sonnet-5-5`
+asks it as `ask/` does, and keeps the answer in `results/stages/NN-name/answers/`, with its cost and its
+prompt's hash; `--prompt` in place of `--ask MODEL` prints the task. The next run grades it. Claude
 Sonnet 5.5 was asked once for each stage on 20 December 2026, for US$0.41 in all. Three prompts changed after that one
 run (stage 3 gives J2's strip length, stage 4 the Specification's limits, stage 5 one word), and the grade of an answer
 asked with an older prompt says `earlier_prompt`.
@@ -79,26 +87,27 @@ workshop, which is what each file holds and what each stage's docstring calls it
 because the order of each list is a fact the outputs depend on, and one hash names all of a stage's facts in the stamp.
 When an entity gets a file of its own (`stations/`, `instruments/`, `factories/`), its section moves out of the world
 file. Moving the facts out of the code changed no output: stages 1 to 5 at seed 7 gave the same 36 files, byte for byte
-with the clock times and the stamp out (the stamp's bench hash changes with any change to `stages/*.py`).
+with the clock times and the stamp out (the stamp's bench hash changes with any change to a grader's file).
 
 Stage 1's share of false trips reads its count and its runs from the trip station's own file,
 `results/micro-inverter/trip.json`: the sum of `wrong` and of `runs` over the groups whose name starts with
-`healthy`. They were typed into `s01_design.py` as 14 and 5,000 until 21 December 2026, when the twin's run gave the
+`healthy`. They were typed into the stage's Python as 14 and 5,000 until 21 December 2026, when the twin's run gave the
 same 14 of 5,000, so no output changed then. The next twin run (the chip's pins follow their source to each reading,
 merged from `whole-bench`) gives 3 of 5,000, and the prediction moved with it. That run also judges each of four
 settings profiles, and Hydro-Québec's fails the trip and jump stations (GAPS 28), so stage 1 now fails with them, in
 both languages.
 
-**Stages 1 to 5 in Rattle.** `lifecycle/` ports them, and `//place:stages` runs all ten stages and writes the same files,
-byte for byte, at seeds 7 and 11 (`lifecycle/README.md`). Two changes to the Python came with the port, each so that a
-figure does not hang on the processor or the C library: stage 2 sums its products left to right and calls `exp` one
-number at a time, where numpy's vectorised `exp` and matrix product rounded as the processor chose (the largest change
-4.6e-16 relative); and the exact chances of stages 3 and 4 use an erfc and an exp written out step by step in
-`common.py`, the same in both languages, not `math.erfc` and `math.exp`.
+**The stages in Rattle.** `lifecycle/` ported stages 1 to 5 and `place/` stages 6 to 10. Two changes to the Python came
+with the port, each so that a figure does not hang on the processor or the C library: stage 2 sums its products left to
+right and calls `exp` one number at a time, where numpy's vectorised `exp` and matrix product rounded as the processor
+chose (the largest change 4.6e-16 relative); and the exact chances of stages 3 and 4 use an erfc and an exp written out
+step by step, the same in both languages, not `math.erfc` and `math.exp`. On 21 December 2026, before the Python was
+retired, both ran on the same tree at seeds 7, 11 and 13: the same 77 files each time, byte for byte, stamps included,
+but the clock time that begins each JSON line and each stage's seconds in `stages.json` ([BENCH-IN-RATTLE.md](../BENCH-IN-RATTLE.md)).
 
 ## Stage 2, supply chain and logistics
 
-**What runs.** [`s02_supply.py`](s02_supply.py). The parts for three builds of five units each: the worst, the median and
+**What runs.** [`lifecycle/src/s02.rs`](../lifecycle/src/s02.rs). The parts for three builds of five units each: the worst, the median and
 the best designs that pass stage 1 (Claude Sonnet 5.5's third answer at 0.94, PLUGS's reference at 1.00, Claude Opus
 5.5's third answer at 1.14), with a spare of each part that wears for each unit. That is 88 lines, from the catalogue
 and the device file. A distributor, a board house and a metal and wire shop are approved. A second distributor and a
@@ -133,7 +142,7 @@ so no gland is bought.
 
 ## Stage 3, assembly
 
-**What runs.** [`s03_assembly.py`](s03_assembly.py). The line for the reference device, from its lands: 105 parts placed
+**What runs.** [`lifecycle/src/s03.rs`](../lifecycle/src/s03.rs). The line for the reference device, from its lands: 105 parts placed
 by machine, 25 with leads, of which T1, T2, L3, L4, K1 and K2 are soldered by hand. The joints by kind: 164 chip, 61
 gull-wing, 32 fine pitch, 24 power pads, 14 diodes, 41 leaded by selective solder, 42 leaded by hand. Defects in a million
 for each kind of joint and step (all ?, IPC-9261A as the way to count, Bosch's 0.3 to 5 % a station as a bound, K). Eleven
@@ -185,7 +194,7 @@ minutes.
 
 ## Stage 4, test
 
-**What runs.** [`s04_test.py`](s04_test.py). A simulated test facility with 14 test stations, each named by its rig and
+**What runs.** [`lifecycle/src/s04.rs`](../lifecycle/src/s04.rs). A simulated test facility with 14 test stations, each named by its rig and
 the standard's test: earth bond on a safety tester at 25 A for 2 min (IEC 60335-1 cl. 27.5 and CSA C22.2 No. 0.4, as
 the stage 4 paper reads them); dielectric withstand at 1,240 V for 60 s, mains to box and mains to the panel's side
 (CSA C22.2 No. 107.1), with a trip at the known-good mean + 25 %; insulation at 500 V DC; touch current on the UL network
@@ -230,7 +239,7 @@ standards. The faults are made up. The test stations are not yet in `bench/stati
 
 ## Stage 5, disassembly and recycling prep
 
-**What runs.** [`s05_teardown.py`](s05_teardown.py). The teardown from the device file, the materials file and the box's
+**What runs.** [`lifecycle/src/s05.rs`](../lifecycle/src/s05.rs). The teardown from the device file, the materials file and the box's
 guide: 13 steps in the eDiM's kinds of action, each with its tool, fastener, count and seconds (all ?; the eDiM's own
 times were seen in summaries only). The hazard first: unplug, panel off, wait five minutes, measure C1 to C4 and the link.
 There is no battery. Five common tools: a 3 mm hex key, a 7 mm nut driver, a small flat screwdriver, side cutters and a
@@ -263,7 +272,7 @@ sets neither.
 
 ## Requirements that stages 4 and 5 check
 
-`bench/scorecard.py` reads a check that names a stage, such as `{"stage": 5, "check": "teardown check", "what": "..."}`,
+The scorecard (`//classspec:scorecard`) reads a check that names a stage, such as `{"stage": 5, "check": "teardown check", "what": "..."}`,
 from the `figures` in `results/stages/NN-name/summary.json`. C5 "Nothing live to touch" is checked by stage 4's bond,
 dead when off, touch current, insulation and withstand, from the 8 sound units drawn from the twin. Six Circular rows are
 checked by stage 5: "Most of it goes somewhere" (96.9 % against 90 %), "The parts that wear can be reached" (11.9 min
@@ -274,16 +283,16 @@ out" and "The large capacitors come out" (0 joints to break). H17's to-do says w
 ## The stages in place, 6 to 10
 
 Stages 6 to 10 put the device where it lives, from one house to the country. Each runs end to end as a first, Rev 0
-digital form: `python3 stages/run.py --only 6 7 8 9 10` takes about 30 s, and `--quick` about 15 s.
+digital form: `--only 6 7 8 9 10` takes about 20 s, and `--quick` about 2 s.
 
-What they share sits in `stages/place.py`. Every input is a row with a mark (K known from a source that was read, E
+What they share sits in `place/src/place.rs`. Every input is a row with a mark (K known from a source that was read, E
 worked out or read second-hand, ? a guess) and its source. A range `lo .. mid .. hi` is read as the 10th, 50th and 90th
 percentiles, as PLUGS's Reckon models read theirs. Each prediction gives its 5th, 50th and 95th percentiles over the
 draws, and is registered before any verdict is written. A limit comes from whoever is harmed: a code, a utility's rule,
 a conductor's rating. It never comes from the device's own figure. No figure here is measured: each is a twin result.
 
 Each stage has a pool in `stages/pool/NN-name.json`: faulty cases and sound cases, labelled from what was planted and a
-hand sum, never from the stage's code. The score is `common.detection`: 1, less the share of faulty cases passed, less
+hand sum, never from the stage's code. The score is `common::detection`: 1, less the share of faulty cases passed, less
 the share of sound cases refused. A gate refuses a case when more than 1 day in 20 breaks it. Grades are diagnostics,
 not targets.
 
@@ -397,8 +406,8 @@ bands are from memory.
 reads `models/household/yields.csv` from it at commit `46d1458`, pinned by sha256 in `places/country.json`. The stage
 finds the repository as `$PLUGS_MODELS_REPOSITORY`, or a folder named `plugs-models` beside Kirchhoff or beside its
 parent, reads the file with `git show 46d1458:models/household/yields.csv`, and refuses it if its sha256 differs. With
-no copy of the repository the stage writes only its summary, `could not run`, and says why. The Rattle port
-(`place/`) does the same through `//run`.
+no copy of the repository the stage writes only its summary, `could not run`, and says why. `place/`'s command line
+starts `git` through `//run`.
 
 **What runs.** A design check of `results/micro-inverter/materials.json` first: rows, places and substances add up to
 the mass, every range is in order, every list of critical minerals adds up to its metals, and the grams a watt match.
@@ -422,3 +431,14 @@ generation; no national record of e-waste by stream or of minerals in it was fou
 
 **What it cannot do yet.** Sales and lifetimes are guesses. Clipping at 250 W is left out of the yield. Rooftop systems
 carry their own materials, which this twin does not hold.
+
+## The Python that was left
+
+Four files stayed here after the stages went, only because the grading group's Python imported them: `common.py`
+(`stamp()`, `sha()`, `stamped()`, `world()`), `draw.py` (`Draw`), `s04_test.py` (stage 4's facility, for
+`bench/stations_table.py`) and `bench_device.py`. They went with the grading group's Python on 21 December 2026
+(BENCH-IN-RATTLE.md). No Python is left in `stages/`; `stages/pool/` is data that `place/` reads and the stamp hashes.
+
+Every kept result now carries the engine's stamp: the 8 fields that `stages/common.py` made, and the profile, the files
+read for it by their hash, and which graders are proved (`place/src/common.rs` for the stages, the engine and
+`classspec/` for the rest).

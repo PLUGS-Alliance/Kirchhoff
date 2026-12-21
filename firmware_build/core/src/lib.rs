@@ -6,6 +6,7 @@
 #[cfg(test)]
 mod tests;
 
+pub mod release;
 pub mod sum;
 
 use pyjson::Value;

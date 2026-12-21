@@ -1,5 +1,5 @@
 {
-  "about": "What a micro-inverter of this class has to do, in the order bench/complete.py and gates/src/complete.rs look for it: each function's name, whether a design without it fails (must), its weight in completeness, and the requirement behind it. {side} is the line or the neutral; {part} is a switch's designator. The code decides whether a function is there; this file says what it is called and what it counts for.",
+  "about": "What a micro-inverter of this class has to do, in the order gates/src/complete.rs looks for it (and bench/complete.py did, until 21 December 2026): each function's name, whether a design without it fails (must), its weight in completeness, and the requirement behind it. {side} is the line or the neutral; {part} is a switch's designator. The code decides whether a function is there; this file says what it is called and what it counts for.",
   "functions": {
     "contact": {"function": "a contact that opens the {side}", "must": true, "weight": 3, "why": "H11: unplugged, or the mains gone, both lines are open within 100 ms"},
     "two_contacts": {"function": "two contacts that the program can move one at a time", "must": true, "weight": 2, "why": "H11: also with one relay welded, so the program has to find a welded one"},

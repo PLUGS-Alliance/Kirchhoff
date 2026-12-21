@@ -410,13 +410,13 @@
    "edits": [
     [
      "guard.rt",
-     "        } else {\n            self.near += 1;\n        }\n    }\n}",
-     "        } else {\n            self.near += 1;\n            if pause {\n                self.tripped = false;\n            }\n        }\n    }\n}"
+     "        } else {\n            self.tripped\n        };\n        self.paused = pauses(class);",
+     "        } else if pauses(class) {\n            false\n        } else {\n            self.tripped\n        };\n        self.paused = pauses(class);"
     ],
     [
      "specs/Lib.antt",
-     "  tripped = cond (leb most g.near) true g.tripped;",
-     "  tripped = cond (leb most g.near) true (cond pause false g.tripped);"
+     "    (cond (fills (allowed l c) l.sag g.sag) true g.tripped))));",
+     "    (cond (fills (allowed l c) l.sag g.sag) true (cond (pauses c) false g.tripped)))));"
     ]
    ]
   },
@@ -426,13 +426,114 @@
    "edits": [
     [
      "guard.rt",
-     "        self.paused = pause;\n        self.far = 0;\n        self.good = 0;\n        if most <= self.near {\n            self.tripped = true;\n        } else {",
-     "        let fresh = pause && !self.paused;\n        self.paused = pause;\n        self.far = 0;\n        self.good = 0;\n        if most <= self.near {\n            self.tripped = true;\n        } else if fresh {\n            self.near = 1;\n        } else {"
+     "        self.paused = pauses(class);\n        self.low = counted(most, limits.near, self.low);",
+     "        let fresh = pauses(class) && !self.paused;\n        self.paused = pauses(class);\n        self.low = if fresh { 1 } else { counted(most, limits.near, self.low) };"
     ],
     [
      "specs/Lib.antt",
-     "  near = cond (leb most g.near) g.near (g.near + 1);",
-     "  near = cond (leb most g.near) g.near (cond pause (cond g.paused (g.near + 1) 1) (g.near + 1));"
+     "  low = counted (allowed l c) l.near g.low;",
+     "  low = cond (cond (pauses c) (cond g.paused false true) false) 1 (counted (allowed l c) l.near g.low);"
+    ]
+   ]
+  },
+  {
+   "name": "a reading counts only in its own band, in the specification too",
+   "faulty": true,
+   "edits": [
+    [
+     "guard.rt",
+     "    if wide < most {\n        0\n    } else if wide <= count {",
+     "    if wide != most {\n        0\n    } else if wide <= count {"
+    ],
+    [
+     "guard.rt",
+     "    if wide < most { false } else { wide <= count }",
+     "    if wide != most { false } else { wide <= count }"
+    ],
+    [
+     "specs/Lib.antt",
+     "counted most wide count = cond (ltb wide most) 0 (",
+     "counted most wide count = cond (ltb wide most) 0 (cond (ltb most wide) 0 ("
+    ],
+    [
+     "specs/Lib.antt",
+     "(cond (leb wide count) count (count + 1))\n",
+     "(cond (leb wide count) count (count + 1)))\n"
+    ],
+    [
+     "specs/Lib.antt",
+     "fills most wide count = cond (ltb wide most) false (leb wide count)",
+     "fills most wide count = cond (ltb wide most) false (cond (ltb most wide) false (leb wide count))"
+    ]
+   ]
+  },
+  {
+   "name": "a reading of a class allowed more leaves a band's count as it was, in the specification too",
+   "faulty": true,
+   "edits": [
+    [
+     "guard.rt",
+     "    if wide < most {\n        0\n    } else if wide <= count {",
+     "    if wide < most {\n        count\n    } else if wide <= count {"
+    ],
+    [
+     "specs/Lib.antt",
+     "counted most wide count = cond (ltb wide most) 0 (",
+     "counted most wide count = cond (ltb wide most) count ("
+    ]
+   ]
+  },
+  {
+   "name": "a good reading leaves the count aside as it was, in the specification too",
+   "faulty": true,
+   "edits": [
+    [
+     "guard.rt",
+     "            self.aside = 0;\n            self.far = 0;\n            self.sag = 0;\n            if self.tripped {",
+     "            self.far = 0;\n            self.sag = 0;\n            if self.tripped {"
+    ],
+    [
+     "specs/Lib.antt",
+     "  aside = 0;\n  far = 0;\n  sag = 0;\n  good = cond g.tripped",
+     "  aside = g.aside;\n  far = 0;\n  sag = 0;\n  good = cond g.tripped"
+    ]
+   ]
+  },
+  {
+   "name": "a far reading allowed as many as one under low, in the specification too",
+   "faulty": true,
+   "edits": [
+    [
+     "guard.rt",
+     "        Class::Far => limits.far,",
+     "        Class::Far => limits.near,"
+    ],
+    [
+     "specs/Lib.antt",
+     "allowed l Far = l.far\n",
+     "allowed l Far = l.near\n"
+    ]
+   ]
+  },
+  {
+   "name": "the mean of a block taken as a half-cycle",
+   "faulty": true,
+   "edits": [
+    [
+     "wave.rt",
+     "let whole = self.span.saturating_mul(2) / self.spans as u64;",
+     "let whole = self.span / self.spans as u64;"
+    ]
+   ]
+  },
+  {
+   "name": "a block of the mean keeps cycles out of the far window",
+   "faulty": true,
+   "edits": [
+    [
+     "wave.rt",
+     "set.limits.least <= square && set.limits.shortest <= cycle && cycle <= set.limits.longest && set.mean > 0",
+     "set.limits.least <= square && set.mean > 0"
     ]
    ]
   },

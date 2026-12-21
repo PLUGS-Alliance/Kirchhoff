@@ -28,22 +28,31 @@ drift:
 |---|---|---|
 | `bench/kinds.json` | The kind of each type of part, and (`power_pins`) which pins carry the main current for each kind. | `deck.py`, `circuit.rs` |
 | `bench/functions.json` | Each function that `complete` looks for: its name, whether a design fails without it, its weight, the requirement behind it. | `complete.py`, `complete.rs` |
-| `bench/board.json` | What the control board's rules take for granted: gate charges, the resistance that ties two grounds, the touch current, the phase delay, resistor bodies, and what the program takes each chip net for. | `small.py`, `small.rs`, `trace.rs` |
+| `bench/board.json` | What the control board's rules take for granted: gate charges, the resistance that ties two grounds, the touch current, the phase delay, resistor bodies, and what the program takes each chip net for (its orders, the phases' among them, and its reads). | `small.py`, `small.rs`, `trace.rs` |
+| `bench/family.json` | Which net plays which part (`roles`: the panel, the line, the link and their returns; the gate pin; the kinds on the way to the mains), the chip's ground, supply, read nets and panel pin (`sense`), the drivers' ground and the chip's pins that stop, reset and start it (`board`), what the reference's own types are (`reference_types`), and the shunt's type (`builder.derive`). | `family.py`, `family/`, `circuit_stations/`, `roles.rs` |
+| `bench/circuit.json` | `nets.reads`: the chip's pins that read the line, the neutral and the link. | `stations.py`, `deck.py`, `circuit_stations/`, `roles.rs` |
 | `bench/weights.json` | The weights of the index. | `score.py`, `classspec.py`, `score.rs` |
 
 The limits of the specification come in through the `Limits` port (`src/data.rs`). The program's adapter reads a flat JSON
 map; `gates/tests/limits.json` is the default profile's, made from `bench/spec.py` (below).
 
-`stages/common.py` names the Bench in each run's stamp by hashing its graders. It hashed `bench/*.py` but no facts file, so
-moving facts out of the code would have taken them out of the stamp. `bench/kinds.json`, `bench/functions.json` and
-`bench/board.json` are now in its list.
+Each run's stamp names the Bench by hashing its graders, the list in `engine/engine.json`'s `stamp.graders`. It hashed
+`bench/*.py` but no facts file, so moving facts out of the code would have taken them out of the stamp.
+`bench/kinds.json`, `bench/functions.json` and `bench/board.json` are now in its list.
 
 The core functions take values and return values. Reading files happens only in `cli/src/main.rs`.
 
-**Not yet so.** The rules still name nets and pins in code: nets such as `PV`, `PGND`, `GNDM`, `M33`, `LINK`, `HRET`, `L`,
-`N`; chip pins such as `PA0`, `VDDA`, `DT`, `FB`, `EN`; and the thresholds written into each rule (100 ohm for a supply path,
-1 to 100 kohm for a gate pull-down, 1.5 V, 6 A, 300 ns, 90 nF, 8 to 33 pF, 10.5 to 13.5 V, 1.173 V, and the like). The Python
-holds them in code too. "Not done yet" says how to move them.
+No net, designator or part type of this device, and no pin of its controller chip, is written in the crate's code (since 21 December 2026, `DATA-MODEL.md`
+"Names of this device in the gates"). `src/roles.rs` reads them from `bench/family.json` and `bench/circuit.json` into `Roles`,
+and `Circuit::new(device, kinds, roles)` keeps the roles and the kinds; the command line takes `--family` beside `--circuit`.
+A copy of every device and of those files with every net and designator renamed gives the same findings.
+
+**Not yet so.** The rules still name the pins of the control board's drivers and supplies (`VDDA`, `VSSA`, `DT`, `DIS`, `FB`,
+`EN`, `INA`, `OUTA`, `+IN` and the like), whose home is each type's pin list with a function role (`DATA-MODEL.md`, Not done yet
+2), and the thresholds written into each rule (100 ohm for a supply path, 1 to 100 kohm for a gate pull-down, 1.5 V, 6 A,
+300 ns, 90 nF, 8 to 33 pF, 10.5 to 13.5 V, 1.173 V, and the like). They match a fuse and a thermistor by the kind's word in the
+type's name (`contains("fuse")`), as `small.py` does. The Python holds all these in code too. "Not done yet" says how to move
+them.
 
 ## The mathematics, and where it comes from
 
@@ -89,9 +98,9 @@ designs and clamped to [1/3, 1].
 A device file is a graph: nets are vertices, and each part joins the nets at its pins. `deck.py`'s questions, and so every
 gate, are reachability on a subgraph:
 
-- `Circuit.power`: the nets reachable from the panel and mains nets (`PV`, `PGND`, `L`, `N`) through the edges of parts that
-  carry the main current. Which pins of a part are such an edge is a fact per kind (`power_pins` in `bench/kinds.json`).
-- `panel_side`: the same from `PV` and `PGND`, through the primary of each transformer only.
+- `Circuit.power`: the nets reachable from the panel and mains nets (the panel, its return, the line and the neutral, which
+  `roles` of `bench/family.json` names) through the edges of parts that carry the main current. Which pins of a part are such an edge is a fact per kind (`power_pins` in `bench/kinds.json`).
+- `panel_side`: the same from the panel and its return, through the primary of each transformer only.
 - `series(a, b, kinds)`: a path from `a` to `b` through parts of the given kinds, found breadth first.
 - `beside(at, ...)`: the parts across a net and a reachable return.
 
@@ -194,10 +203,10 @@ Checked on 20 December 2026, with the script outside the repository:
 
 ## Not done yet
 
-1. **Net and pin names, and the thresholds in each rule** (above). The way: a `roles` table in `bench/board.json` (line,
-   neutral, panel plus, panel return, the controls' ground, the logic supply, the link, the bridge returns) and a `pins` table
-   (which pin of a chip is its ground, its supply, its dead time, its enable), each rule's limit as a named row, and both
-   `small.py` and `small.rs` reading them, checked as above.
+1. **The drivers' and supplies' pin names, and the thresholds in each rule** (above). The nets, the chip's pins and the types
+   are read from data since 21 December 2026. The way for the rest: a function role on each pin of a type (which pin of a chip
+   is its ground, its supply, its dead time, its enable), each rule's limit as a named row, and both `small.py` and `small.rs`
+   reading them, checked as above.
 2. **The float code against the real-number score.** `src/score.rs` computes the index in binary64. To prove it refines
    `specs/Score.antt` needs an error bound for `f64` `ln` and `exp` (Rattle's core rounds them within a part in 2^52 of the
    value, `rattle/examples/rounding/README.md`), the bound carried through the sum, and either a proof that rounding to four
@@ -207,8 +216,9 @@ Checked on 20 December 2026, with the script outside the repository:
    AnTT (nets, parts, and the edge relation that `power_pins` gives), a proof that `walk` and `cut` compute the
    reflexive-transitive closure of the edges they are given, then each function of `complete` as a statement about that closure.
    The proofs would move `complete.rs` to plain Rattle (`.rt`).
-4. **Callers.** Nothing calls the Rattle yet; the Bench still runs the Python. Switching `stages/` to the `gates` program is a
-   separate step.
+4. **Callers.** Done on 21 December 2026. The engine runs the gates for a hand-in, `classspec/` for its builds, and the
+   stages run in Rattle. `bench/complete.py` was retired that day; `bench/small.py` stays while `bench/stations.py` imports
+   it, and goes with the full run's Python.
 5. **The order of a Python set.** `small.py` relaxes the resistor network over a Python set of nets, whose order depends on the
    hash seed. The answers were the same under seeds 1, 2 and 3 after rounding to four places, and the Rattle uses one fixed
    order. A change to the rule that makes the order matter would show only as a difference past the fourth place.

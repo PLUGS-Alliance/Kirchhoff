@@ -1,3 +1,4 @@
+load("//:live.bzl", "live_test")
 load("@rattle//bazel:rules.bzl", "rattle_binary", "rattle_library", "rattle_test")
 
 # The viewer's builder: a port of viewer/build.py, model.py, sheet.py and symbols.py that writes the same page, byte for
@@ -67,11 +68,17 @@ rattle_binary(
     ],
 )
 
-# `bazel run //viewer_build:viewer_check [-- DEVICE.json RESULTS_DIR]`: the checks of viewer/test.py that read the
-# page's model, on the live files.
+# `bazel run //viewer_build:viewer_check [-- DEVICE.json RESULTS_DIR]`: the viewer's checks without a browser, on
+# the live files, in the order and with the lines of viewer/test.py, which it replaced: the model's checks
+# (src/checks.rs), the board beside the factory's Gerber and drill files (cli/factory.rs), the page's colours
+# (cli/contrast.rs), and the cases test.py made in a temporary folder, made here in memory.
 rattle_binary(
     name = "viewer_check",
-    srcs = ["cli/viewer_check.rs"],
+    srcs = [
+        "cli/contrast.rs",
+        "cli/factory.rs",
+        "cli/viewer_check.rs",
+    ],
     cc_deps = [],
     o3 = True,
     proofs = [],
@@ -82,6 +89,7 @@ rattle_binary(
         ":disk",
         ":viewer_build",
         "//pyjson",
+        "//pyre",
         "//spec/core:spec_core",
         "//spec/pinned:spec_pinned",
         "@rattle//library/std",
@@ -108,4 +116,17 @@ rattle_test(
     name = "golden_test",
     crate = ":golden",
     proved = False,
+)
+
+# viewer_check on the live files: the micro-inverter's device file and its last run, the viewer's own files and the
+# builder's sources, which the page's stamp sums. It fails when a check fails, as viewer/test.py did.
+live_test(
+    name = "live_test",
+    data = [
+        ":viewer_build_files",
+        "//:micro_inverter",
+        "//:viewer",
+        "//twin:README.md",
+    ],
+    driver = ":viewer_check",
 )

@@ -22,10 +22,42 @@
   },
   "limits": "requirements/limits/micro-inverter.json@ef3bd5a77b68",
   "tests": "requirements/micro-inverter.json@1802ac126bc7",
-  "bench": "192 files of graders@6bbc502d1577",
-  "pool": "26 files@6dfbf90cc9ee",
-  "weights": "bench/weights.json@477975a134f1",
-  "id": "92de46a01459"
+  "bench": "170 files of graders@baa099bea7b6",
+  "pool": "26 files@d3c4df0bb354",
+  "weights": "bench/weights.json@a7b1d300776e",
+  "id": "cdea74cedfbf",
+  "profile": "bc-hydro",
+  "inputs": {
+   "engine/engine.json": "2f13afd6a3cbc37497afb894a988503eeb3f6077fce358d36e435b3102ba9b28",
+   "requirements/specification.json": "7b1da46476db134e6701d016bb22f56bb8c4cd7a50576df2bac43a1563a54a09",
+   "requirements/limits/micro-inverter.json": "ef3bd5a77b689eef871d2e72ad0f4ea68a2f0fac456d87b3c5f3d0613279f6cd",
+   "requirements/micro-inverter.json": "1802ac126bc7605c746b1fb31ef657c048de8dd78a4ca58c2239ee13db743207",
+   "bench/weights.json": "a7b1d300776e530db00a47b30460f4122faaf63e0ebfafaea2531ddc5074b381",
+   "spec/core/BUILD.bazel": "dcdf80b2989baad8afbfc5b9612fe3ba0072e98a8feddd417674224fb56481d0",
+   "json/BUILD.bazel": "3e1d7353537b05c724404d429460bd2025b7074f213082c9f4e2756605716056",
+   "family/BUILD.bazel": "d27499d94b549c53242228b5400bbbd22b3d13fdcde662b2c4e6306c54bc514c",
+   "place/BUILD.bazel": "469e463c84956ce1f69149fce269b01ec297df5f8663070b76e393b4fb7784b6",
+   "lifecycle/BUILD.bazel": "ee8643f30435b4bf2129a62410b04e4e7d58d3f625faf375438600170d644850",
+   "lifecycle/judge/BUILD.bazel": "64e6d455b0255afce0c965d9e2dbb09bb2ebb6a0f87040ceab77cb9e80b7d8e8",
+   "draw/BUILD.bazel": "9fb2c99a7e4cc7c4549b1c0044ce47d4dee5dad04f4346b95ac6ad080c012953",
+   "pyjson/BUILD.bazel": "e48f89eb620ef420d8b09969b2d991a3f1d9968785d25ab6b2d458ebb95af711",
+   "clock/BUILD.bazel": "d581be2686485115a854acefcf3216be10ecd87c7146a081c2e17909f4b2764b",
+   "devices/micro-inverter.json": "a9ade2f368db49b80be5c44cac960ddc40f600f8ab2e31d2ff3c729f86bbbdc9"
+  },
+  "proved": {
+   "//spec/core:spec_core": "checked; proved: which figure a limit is (spec/core/src/select.rt)",
+   "//json:json": "checked",
+   "//family:family": "checked; proved: what a built device holds (holds.rt) and the isolation rule (apart.rt)",
+   "//spec/pinned:spec_pinned": "not proved: it starts git through //run, which calls the C library",
+   "//run:run": "not proved: it calls the C library's posix_spawnp",
+   "//place:place": "checked",
+   "//lifecycle:lifecycle": "checked",
+   "//lifecycle/judge:judge": "proved; proved: a stage's verdict comes from the reference plan's two expected counts only, and Python's max(0.0, x) and max(0.0, min(1.0, x)) keep their bounds (lifecycle/judge/specs/Judge.antt)",
+   "//draw:draw": "checked; proved: SplitMix64, FNV-1a and xoshiro256** (src/words.rt)",
+   "//pyjson:pyjson": "checked",
+   "//clock:clock": "checked",
+   "//place:stages": "not proved: it starts git and a model's program through //run, which calls the C library"
+  }
  },
  "device": {
   "profile": "BC Hydro, fixed",
@@ -67,10 +99,10 @@
   "?": 15
  },
  "inputs_line": "20 inputs: 4 K, 1 E, 15 ?",
- "predictions_sha256": "3a5200324f2ce7fc5aad7806c1effa262ee07e6d341c067d8b86cfa48d23a5b7",
+ "predictions_sha256": "42f59903c1052a4c93cc8578eb82440ada53d412dd5545ccb016708c927d83ae",
  "why_not_yet": "The physical half needs a system operator's (AESO, BC Hydro, Hydro-Qu\u00e9bec, IESO) recorded frequency and voltage through real events, and a count of units by profile. A test station can trip one unit on a grid simulator at each setting (H5, H6); only the grid shows a fleet. Rev 3.",
  "check": "design check of each profile; the check for the crowd",
  "counterpart": "a system operator's records of real events (Rev 3)",
- "place_file": "places/province.json@d747da064287",
+ "place_file": "places/province.json@e80dbf30e283",
  "finding": "This device's BC Hydro fixed profile trips the whole fleet at once in a dip under 59.0 Hz. Alberta and Qu\u00e9bec ask units to stay on there. It needs a profile for each province it is sold in (H8)."
 }

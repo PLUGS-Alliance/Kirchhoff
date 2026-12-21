@@ -1,0 +1,57 @@
+{
+ "type": "resistor-3W",
+ "kind": "component",
+ "about": "What PLUGS buys for the type resistor-3W of devices/micro-inverter.json: its maker, an order number for each value, its body, and the KiCad model or the shape that draws it.",
+ "device_part": "PR03",
+ "maker": "Vishay",
+ "land": "axial-3W",
+ "orders": {
+  "3.9 kohm": {
+   "maker": "Vishay",
+   "number": "PR03000203901JAC00",
+   "mark": "K",
+   "source": "vishay-pr03000203901jac00, Rev 08-Jul-2025: p.2 part-number key; p.3 packaging (AC = ammo 500); p.4 dimensions",
+   "read": "2026-12-20",
+   "description": "PR03 power metal film resistor 3.9 kohm ±5 %, 3 W, 750 V, Cu leads 0.78 mm, ammo pack 500 (AC)",
+   "for": [
+    "R1",
+    "R2"
+   ],
+   "note": "Key: PR0300 + 0 (variant) + 2 (Cu 0.78 wire) + 0 (TCR) + 390 and multiplier 1 (=3.9 kohm) + J (±5 %) + AC (ammo 500) + 00. The same style of number (e.g. PR03000205101JAC00) is on distributor pages, which is a cross-check. Pitch for mounting is not fixed by the datasheet; choose it for creepage (PR03 hot spot to 250 °C).",
+   "alternates": [
+    "PR03000203901FAC00 (±1 %)"
+   ]
+  }
+ },
+ "body": {
+  "datasheet": {
+   "body_length": "16.7 mm max (L1)",
+   "overall_length_with_leads": "19.5 mm max (L2)",
+   "diameter": "5.2 mm max",
+   "lead_diameter": "0.78 ±0.05 mm",
+   "lead_pitch": "not fixed for straight leads; the maker's double-kink drawing gives P1 per type (PR03 value not read)"
+  },
+  "datasheet_source": "vishay-pr03000203901jac00, Rev 08-Jul-2025: p.2 part-number key; p.3 packaging (AC = ammo 500); p.4 dimensions",
+  "kicad": {
+   "footprint": "R_Axial_DIN0617_L17.0mm_D6.0mm_P20.32mm_Horizontal",
+   "library": "Resistor_THT",
+   "model": "Resistor_THT.3dshapes/R_Axial_DIN0617_L17.0mm_D6.0mm_P20.32mm_Horizontal.step",
+   "licence": "KiCad libraries, CC-BY-SA 4.0 with the KiCad libraries exception; the footprint file is kept in catalogue/kicad, the model is read from a KiCad install"
+  },
+  "height": [
+   "5.2 mm",
+   "E",
+   "kicad-lands, the land's own height; no datasheet figure was read"
+  ]
+ },
+ "sources": {
+  "vishay-pr03000203901jac00": "https://www.vishay.com/docs/28729/pr010203.pdf",
+  "kicad-lands": "https://gitlab.com/kicad/libraries/kicad-footprints"
+ },
+ "notes": [],
+ "mass": [
+  "1192 mg (Cu leads 0.78)",
+  "K",
+  "vishay-pr03000203901jac00, Rev 08-Jul-2025: p.2 part-number key; p.3 packaging (AC = ammo 500); p.4 dimensions"
+ ]
+}

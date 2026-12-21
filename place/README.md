@@ -2,12 +2,16 @@
 
 The Bench's stages 6 to 10, the device in place, ported from `stages/s06_house.py` .. `stages/s10_country.py`, and the
 machinery that all ten stages share. Stages 1 to 5 are in `lifecycle/`, beside it. The binary `//place:stages` runs all
-ten, as `python3 stages/run.py` does, and writes the same files, `stages.json` included.
+ten and writes `results/stages/`, `stages.json` included. It took the place of `python3 stages/run.py` and the stages'
+Python, which were retired on 21 December 2026 once it had written the same files at seeds 7, 11 and 13.
 
-```
-bazel run //place:stages -- --root "$PWD"                # the full run, into results/stages/
-bazel run //place:stages -- --root "$PWD" --quick --out /tmp/x
-bazel test //place:place_test                            # golden tests; no Python needed
+```sh
+FLAGS="--disk_cache=$HOME/.cache/kirchhoff-disk-cache --jobs=4 --local_resources=cpu=4"
+bazel run $FLAGS //place:stages -- --root "$PWD"                         # the full run, into results/stages/
+bazel run $FLAGS //place:stages -- --root "$PWD" --quick --out /tmp/stages-quick
+bazel run $FLAGS //place:stages -- --root "$PWD" --only 4 --prompt       # stage 4's task, as a model is asked it
+bazel run $FLAGS //place:stages -- --root "$PWD" --only 4 --ask MODEL    # ask it once; the next run grades the answer
+bazel test $FLAGS //place:place_test                                     # golden tests
 ```
 
 Two crates, as `spec/` has a core and an adapter:
@@ -15,22 +19,26 @@ Two crates, as `spec/` has a core and an adapter:
 | Crate | What it holds | Starts a program | Proved |
 | --- | --- | --- | --- |
 | `//place:place`, `src/` | the stages and what they share: the stamp, the log, the JSON writer, the draws, every decision, and the check of a pinned file's sha256 (`place::pinned`) | no; it reads the repository's own files | safe (memory, no overflow, no panic it does not mean); no functional contracts yet |
-| `//place:stages`, `main/` | the command line, and `git show COMMIT:PATH` through `//run` for a file pinned in another of PLUGS's repositories | yes | no: `//run` calls the C library |
+| `//place:stages`, `main/` | the command line; `git show COMMIT:PATH` through `//run` for a file pinned in another of PLUGS's repositories; and a stage's task for a model, `claude` started through `//run` (`main/ask.rs`) | yes | no: `//run` calls the C library |
 
 Stage 10 needs PLUGS's models repository (private) for its yields: `$PLUGS_MODELS_REPOSITORY`, or a folder named
 `plugs-models` beside the root or beside its parent. `places/country.json` pins the file by repository, commit, path and
-sha256; the library refuses bytes whose hash differs, in the words `stages/place.py` uses, and the stage then writes
-only its summary, `could not run`.
+sha256; the library refuses bytes whose hash differs, in the words the Python used, and the stage then writes only its
+summary, `could not run`.
 
 Each stage writes `results/stages/NN-name/`: `inputs.jsonl`, one JSON-lines file for each part, `predictions.json` with
-`predictions.sha256`, `pool.jsonl` and `summary.json`. Every line carries the full stamp (`common.rs`, the same as
-`stages/common.py`: the Specification's pin, the limits, the requirement rows, the graders with their sha256, the
-pools).
+`predictions.sha256`, `pool.jsonl` and `summary.json`. Every line carries the full stamp (`common.rs`): the Specification's pin, the limits, the requirement rows, the
+graders with their sha256, the pools and the weights, as `stages/common.py` wrote them; and since 21 December 2026 the
+engine's three more, in the engine's order: the profile (the specification's default, or `none: why` when the
+specification can't be read), `inputs` (each file the stamp and the set-up read, by its full sha256, in the order read)
+and `proved` (each grader of the kind `stages` in `engine/engine.json`, with its state, checked against its Bazel rule).
+The `id` is the engine's: the sha256 of every other field. So the stages' stamp and the engine's are one shape, and
+`loopcheck/` reads both the same way. `inputs` names the files read before the first line is written, not every file a
+stage reads later: the stamp goes on every line, so it is made before the stage runs.
 
 ## Code holds methods, files hold facts
 
-Following `DATA-MODEL.md`, the code here holds the equations and nothing of a place. The facts are files, read the same
-way by the Python and the Rattle:
+Following `DATA-MODEL.md`, the code here holds the equations and nothing of a place. The facts are files:
 
 | Stage | Place file | Pool |
 | --- | --- | --- |
@@ -43,8 +51,8 @@ way by the Python and the Rattle:
 Each place file has `about`, `how`, `why_not_yet`, `inputs` and `tables`. Each input is a value, or a range
 `lo .. mid .. hi` read as its 10th, 50th and 90th percentiles, with its unit, its mark (K known, E estimated, ? a guess)
 and its source; `device` takes the figure from `devices/micro-inverter.json`, and `rule` from the Specification's rules
-under its default profile (`requirements/limits/micro-inverter.json`, read through the Specification port by the binary,
-and by `bench/spec.py` in Python). The rules left the device file when the limits moved (whole-bench, c553432): a device
+under its default profile (`requirements/limits/micro-inverter.json`, read through the Specification port by the
+binary). The rules left the device file when the limits moved (whole-bench, c553432): a device
 file says what the device is, and its limits are the Specification's. Each summary names its place file by path and
 sha256 in `place_file`. The marks today:
 
@@ -140,7 +148,15 @@ Guesses (?): units sold, life, the share that reaches a recycler.
 
 ## Equal to the Python
 
-The two are compared by a script outside the repository: every file of both runs is parsed and compared, strings,
+The Python was retired on 21 December 2026, after the last comparison: both ran on the same tree (8605ba3) at seeds 7, 11
+and 13, all ten stages, and gave the same 77 files each time, byte for byte, stamps and `predictions.sha256` included,
+but two fields named and masked: the clock time (`at`) that begins each JSON line, and each stage's `seconds` in
+`stages.json`. A quick run at seed 7 and `--only 2 6` at seed 11 were the same too, and so were the lines each printed but
+their seconds. A stage's task for a model (`--prompt`, `--ask`) was compared with a stand-in for `claude` and no model
+called: 65 files over 15 cases, the four prompts byte for byte, and each kept answer and printed line but the turn's
+seconds and the minute it was asked (BENCH-IN-RATTLE.md).
+
+Before that, the two were compared by a script outside the repository: every file of both runs is parsed and compared, strings,
 booleans and nulls exactly, numbers within 1e-9 relative, with the clock time of each line left out; each side's
 `predictions.sha256` must be the hash of its own `predictions.json`.
 
@@ -164,8 +180,8 @@ To be equal to the bit, both languages do the same IEEE 754 operations in the sa
 - SHA-256 (FIPS 180-4) in `sha.rs`, for the stamp and the predictions' hash.
 
 The stamp hashes the graders' files, `places/*.json` among them. Since 21 December 2026 the list is written once, in
-`engine/engine.json` under `stamp.graders`, and the engine, `stages/common.py` and `place/src/common.rs` all read it
-there. Before that each kept its own copy, and they fell out of step twice. The Rattle list had first
+`engine/engine.json` under `stamp.graders`, and the engine and `place/src/common.rs` read it there (and
+`stages/common.py` did, until it was retired on 21 December 2026). Before that each kept its own copy, and they fell out of step twice. The Rattle list had first
 fallen behind the Python's when the gates merged (0818bd7: 11 patterns against 16, 87 files against 96, so a different
 stamp on every line); it was brought level on 20 December 2026, with `place/main/*` added to both. Stage 10 at seed 7
 was then equal byte for byte again, stamps included, and so was its refusal when the pinned file's hash differs.
@@ -224,9 +240,9 @@ events (a system operator's frequency and voltage), which is data, not a solver.
 
 ## Not done yet
 
-1. **A comparison in the repository.** The comparison of the two ports runs Python, so it lives outside the
-   repository. A golden copy of one quick run's files, held under `place/golden/` and checked by a `#[test]`, would
-   keep the port honest without Python.
+1. **A golden run in the repository.** With the Python retired, nothing compares a run's files with an earlier one but
+   a person reading the diff of `results/stages/`. A golden copy of one quick run's files, held under `place/golden/`
+   and checked by a test with the stamp, the clock times and the seconds masked, would catch a change no one meant.
 2. **Contracts.** The crate is in Rattle's Rust dialect, proved safe by the build but with no functional contracts.
    The first to add: `split` returns values inside its cuts; `pairwise` equals the sum of its terms within
    `n * eps * sum |x|`; `quantile` lies between the samples around it; a gate's share is in [0, 1]; the solved branch

@@ -1265,6 +1265,19 @@ fn prompt_of(facts: &Facts, lines: &[Line], offers: &[Offer], budget: i64) -> St
     out
 }
 
+/// What a model is told it is before the prompt, as `SYSTEM` was in the Python.
+pub const SYSTEM: &str = "You buy parts for electronics builds. Answer with one JSON object and nothing else.";
+
+/// The prompt that a model is asked with, from the run's world (its seed), as `prompt_of(ctx)` made it in the Python.
+pub fn prompt(ctx: &Context) -> Result<String, String> {
+    let facts = Facts::read(&ctx.root);
+    let pool = device::load(&ctx.root, POOL);
+    let lines = need(ctx, &facts)?;
+    let (offers, _, _) = world(ctx, &facts, &lines, &pool);
+    let budget = budget_of(&facts, &lines, &offers);
+    Ok(prompt_of(&facts, &lines, &offers, budget))
+}
+
 /// The budget: PLUGS's own order times the world's margin over it, rounded up to US$100.
 fn budget_of(facts: &Facts, lines: &[Line], offers: &[Offer]) -> i64 {
     let plan = reference(facts, lines, offers);

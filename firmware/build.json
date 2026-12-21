@@ -30,5 +30,9 @@
     {"name": "control", "what": "the proved control code", "from": "control/"},
     {"name": "firmware", "what": "the start, the kernel and the tasks", "from": "firmware/src/"},
     {"name": "core and compiler_builtins", "what": "Rust's own library", "from": "rust-src {version}"}
-  ]
+  ],
+  "release": {
+    "about": "What firmware_build's `release` compares two new builds with, unless it is given another record: the kept release.json of the full run.",
+    "record": "results/micro-inverter/release.json"
+  }
 }

@@ -1,5 +1,5 @@
-//! The built drawing server, over its pipe, as tests/client.py speaks to it: every try of tests/refusals.py, and a
-//! handful of tests/score.py's boards, whose verdicts have to be the same as the in-process tests give.
+//! The built drawing server, over its pipe, as tests/client.py speaks to it: every refusal try (tries/refusals/), and a
+//! handful of the score sets' boards, whose verdicts have to be the same as the in-process tests give.
 //!
 //!     pipe SERVER [FOLDER]
 //!
@@ -7,124 +7,22 @@
 //! written to FILE as tests/client.py writes it (`json.dumps`, with Python's spaces and `\u` escapes), after a line
 //! `=== LOG` for each server started, so the comparison can hold the two side by side.
 //!
-//! The `run` crate gives a program all its input at once and collects its output whole, where client.py waits for
-//! each answer. No try's request depends on an answer, so each session is made twice: once to record its requests,
-//! which are then sent to one server, and once more to check each answer in order, as refusals.py checks it.
+//! The requests and the server's start are `pipe_client`'s (pipe/client.rs), which gives the server all its input at
+//! once and reads its answers when it ends, where client.py waits for each answer. No try's request depends on an
+//! answer, so each session is made twice: once to record its requests, which are then sent to one server, and once more
+//! to check each answer in order, as refusals.py checks it.
 
-use json::{parse, Json};
-use server_tests::looks::replay;
+use drawing_server::dispatch::replay;
+use json::Json;
+use pipe_client::{call_request, initialize, opening, request, Ended};
 use server_tests::score::{self, Case};
 use server_tests::tries::{self, calls, changed_by_hand, empty, get, list_of, text_of, Checks, Server};
 use std::fs;
-
-/// Python's `json.dumps` with its defaults: `", "` and `": "`, and every character outside ASCII's printable ones
-/// escaped. A number is written as its text, which in these files is already what Python's `repr` writes.
-fn py_dumps(value: &Json, out: &mut String) {
-    match value {
-        Json::Null => out.push_str("null"),
-        Json::Bool(true) => out.push_str("true"),
-        Json::Bool(false) => out.push_str("false"),
-        Json::Number(text) => out.push_str(text),
-        Json::Text(text) => py_text(text, out),
-        Json::List(items) => {
-            out.push('[');
-            for (k, item) in items.iter().enumerate() {
-                if k > 0 {
-                    out.push_str(", ");
-                }
-                py_dumps(item, out);
-            }
-            out.push(']');
-        }
-        Json::Object(fields) => {
-            out.push('{');
-            for (k, (name, item)) in fields.iter().enumerate() {
-                if k > 0 {
-                    out.push_str(", ");
-                }
-                py_text(name, out);
-                out.push_str(": ");
-                py_dumps(item, out);
-            }
-            out.push('}');
-        }
-    }
-}
-
-fn py_text(text: &str, out: &mut String) {
-    out.push('"');
-    for c in text.chars() {
-        match c {
-            '"' => out.push_str("\\\""),
-            '\\' => out.push_str("\\\\"),
-            '\n' => out.push_str("\\n"),
-            '\r' => out.push_str("\\r"),
-            '\t' => out.push_str("\\t"),
-            '\u{8}' => out.push_str("\\b"),
-            '\u{c}' => out.push_str("\\f"),
-            ' '..='~' => out.push(c),
-            _ => {
-                let mut units = [0u16; 2];
-                for unit in c.encode_utf16(&mut units) {
-                    out.push_str(&format!("\\u{:04x}", unit));
-                }
-            }
-        }
-    }
-    out.push('"');
-}
-
-fn obj(fields: Vec<(&str, Json)>) -> Json {
-    json::object(fields)
-}
-
-fn txt(text: &str) -> Json {
-    Json::Text(String::from(text))
-}
-
-fn number(n: usize) -> Json {
-    Json::Number(format!("{}", n))
-}
-
-fn request(id: usize, method: &str, params: Json) -> String {
-    let mut line = String::new();
-    py_dumps(&obj(vec![("jsonrpc", txt("2.0")), ("id", number(id)), ("method", txt(method)), ("params", params)]), &mut line);
-    line.push('\n');
-    line
-}
-
-/// client.py's first request.
-fn initialize() -> String {
-    let about = obj(vec![
-        ("protocolVersion", txt("2025-06-18")),
-        ("capabilities", empty()),
-        ("clientInfo", obj(vec![("name", txt("tests")), ("version", txt("0"))])),
-    ]);
-    request(1, "initialize", about)
-}
-
-/// What client.py sends first: `initialize` as request 1, and then, once that is answered, the notification.
-fn opening() -> String {
-    let mut text = initialize();
-    py_dumps(&obj(vec![("jsonrpc", txt("2.0")), ("method", txt("notifications/initialized"))]), &mut text);
-    text.push('\n');
-    text
-}
-
-fn call_request(id: usize, tool: &str, args: &Json) -> String {
-    request(id, "tools/call", obj(vec![("name", txt(tool)), ("arguments", args.clone())]))
-}
 
 struct Pipe {
     server: String,
     folder: String,
     requests: Option<String>,
-}
-
-/// How one server ended: its status, and each line it wrote, read as JSON.
-struct Ended {
-    status: i32,
-    answers: Vec<Json>,
 }
 
 impl Pipe {
@@ -140,33 +38,21 @@ impl Pipe {
             all.push_str(input);
             fs::write(file, all).expect("the requests' file");
         }
-        let path = self.path(log);
-        let done = match run::run(&self.server, &[path.as_str()], None, Some(input.as_bytes())) {
-            Ok(done) => done,
-            Err(fault) => panic!("FAIL the server didn't start: {}", fault),
-        };
-        let status = match done.status {
-            run::Status::Exited(code) => code as i32,
-            run::Status::Killed(signal) => panic!("FAIL the server was killed by signal {}", signal),
-        };
-        let text = match String::from_utf8(done.stdout) {
-            Ok(text) => text,
-            Err(_) => panic!("FAIL the server wrote text that isn't UTF-8"),
-        };
-        let mut answers = Vec::new();
-        for line in text.lines() {
-            match parse(line) {
-                Ok(answer) => answers.push(answer),
-                Err(fault) => panic!("FAIL the server wrote a line that isn't JSON: {}: {}", fault, line),
-            }
+        match pipe_client::start(&self.server, &self.path(log), input) {
+            Ok(ended) => ended,
+            Err(why) => panic!("FAIL {}", why),
         }
-        Ended { status, answers }
     }
 
-    /// A session of tool calls: initialize, then each call, as client.py makes them. Each answer is the call's text and
-    /// whether it was refused, with its id checked as client.py checks it.
+    /// A session of tool calls on a new log: initialize, then each call, as client.py makes them. Each answer is the
+    /// call's text and whether it was refused, with its id checked as client.py checks it.
     fn session(&self, log: &str, made: &[(String, Json)]) -> Vec<(String, bool)> {
         let _ = fs::remove_file(self.path(log));
+        self.again(log, made)
+    }
+
+    /// The same, on the log as it is: the server opens it first.
+    fn again(&self, log: &str, made: &[(String, Json)]) -> Vec<(String, bool)> {
         let mut input = opening();
         for (k, (tool, args)) in made.iter().enumerate() {
             input.push_str(&call_request(k + 2, tool, args));
@@ -252,7 +138,8 @@ fn refusals(pipe: &Pipe, text: &str, example: &[(String, Json)], c: &mut Checks)
 }
 
 /// 4-server.json, over the pipe: the log opens as the same board, a log with mains moved by hand stops the server with
-/// status 1, and text that isn't a request gets an error, or nothing, and leaves the server answering.
+/// status 1, refused calls leave the log's bytes as they were, and text that isn't a request gets an error, or nothing,
+/// and leaves the server answering.
 fn server_only(pipe: &Pipe, text: &str, example: &[(String, Json)], c: &mut Checks) {
     let all = tries::parsed(text);
     let logs = get(&all, "logs");
@@ -290,16 +177,45 @@ fn server_only(pipe: &Pipe, text: &str, example: &[(String, Json)], c: &mut Chec
     // The server's own replay and this crate's agree on that log.
     assert!(replay(&text).is_err(), "FAIL the moved log opens in process");
 
+    // Refused calls, made by a server opened again on a log: the log keeps its bytes, and opens as the board it was.
+    let refused = get(&all, "refused");
+    let log = text_of(get(refused, "log"));
+    let mut made = Vec::new();
+    {
+        let mut recorder = Recorder { made: Vec::new() };
+        calls(&mut recorder, &empty(), text_of(get(refused, "calls")), None, example, &Checks::new(false, false));
+        made.extend(recorder.made);
+    }
+    made.push((String::from("describe"), empty()));
+    let answers = pipe.session(log, &made);
+    for (k, (said, refused)) in answers.iter().enumerate() {
+        assert!(!refused, "FAIL {} was refused: {}", made[k].0, said);
+    }
+    let before = answers[answers.len() - 1].0.clone();
+    let logged = fs::read_to_string(pipe.path(log)).expect("the log");
+    let tries_made = tries::refused_tries(refused);
+    let made: Vec<(String, Json)> = tries_made.iter().map(|(tool, args, _)| (tool.clone(), args.clone())).collect();
+    let answers = pipe.again(log, &made);
+    let each = tries::all_refused(&tries_made, &answers);
+    c.check(text_of(get(refused, "each")), each.is_ok(), &format!("{:?}", each));
+    let now = fs::read_to_string(pipe.path(log)).expect("the log");
+    c.check(text_of(get(refused, "unlogged")), now == logged, &now);
+    let mut input = opening();
+    input.push_str(&call_request(2, "describe", &empty()));
+    let again = pipe.run(log, &input);
+    let same = match again.answers.get(1) {
+        Some(answer) => text_of(get(&list_of(get(get(answer, "result"), "content"))[0], "text")) == before,
+        None => false,
+    };
+    c.check(text_of(get(refused, "same")), same, &format!("status {}", again.status));
+
     let texts = get(&all, "texts");
     let log = text_of(get(texts, "log"));
     let _ = fs::remove_file(pipe.path(log));
     let mut input = opening();
     let mut sent = Vec::new();
     for line in list_of(get(texts, "lines")) {
-        let bad = match line {
-            Json::Text(bad) => bad.clone(),
-            repeat => text_of(get(repeat, "repeat")).repeat(server_tests::number::of(get(repeat, "times")).micro as usize / 1_000_000),
-        };
+        let bad = tries::bad_text(line);
         input.push_str(&bad);
         input.push('\n');
         let silent = list_of(get(texts, "silent")).iter().any(|s| text_of(s) == bad);
@@ -361,7 +277,7 @@ fn boards(pipe: &Pipe, example: &[(String, Json)], c: &mut Checks) {
             }
             let here = score::verdict(case);
             c.check(&format!("pipe and process agree: {}: {}", title, case.name), why == here, &format!("{:?} and {:?}", why, here));
-            c.check(&format!("labelled as score.py labels it: {}: {}", title, case.name), why.is_none() == case.good || known, "");
+            c.check(&format!("labelled as recorded: {}: {}", title, case.name), why.is_none() == case.good || known, "");
         }
     }
 }

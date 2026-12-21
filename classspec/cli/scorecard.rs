@@ -1,6 +1,8 @@
-//! `scorecard RESULTS_DIR [--requirements FILE] [--out FILE]`: bench/scorecard.py's command line, in Rattle. It reads
-//! what was kept of each design, the fault sets and the requirements through the engine's Store port, writes the
-//! scorecard with the engine's sealed stamp, and prints what it found.
+//! `scorecard RESULTS_DIR [--requirements FILE] [--out FILE] [--check]`: bench/scorecard.py's command line, in Rattle.
+//! It reads what was kept of each design, the fault sets and the requirements through the engine's Store port, writes
+//! the scorecard with the engine's sealed stamp, and prints what it found. With `--check` it writes nothing: it says
+//! whether the scorecard kept at OUT is the one its files make now, and exits with 1 if not, as bench/test.py's
+//! `the_scorecard_is_of_this_run` did.
 
 use adapters::{root, specification, whole_path, Disk};
 use classspec::facts::{graders, Class, CARD, CLASS};
@@ -10,12 +12,12 @@ use engine::ports::{Refused, Specification, Store};
 use pyjson::Value;
 
 fn usage(why: &str) -> ! {
-    eprintln!("usage: scorecard.py [-h] [--requirements REQUIREMENTS] [--out OUT] results");
-    eprintln!("scorecard.py: error: {}", why);
+    eprintln!("usage: scorecard [-h] [--requirements REQUIREMENTS] [--out OUT] [--check] results");
+    eprintln!("scorecard: error: {}", why);
     std::process::exit(2);
 }
 
-fn run(results: String, requirements: Option<String>, out: Option<String>) -> Result<(), Refused> {
+fn run(results: String, requirements: Option<String>, out: Option<String>, check: bool) -> Result<bool, Refused> {
     let root = root()?;
     let mut disk = Disk::new(&root, false);
     let mut config = engine::grade::config(&mut disk)?;
@@ -45,11 +47,23 @@ fn run(results: String, requirements: Option<String>, out: Option<String>) -> Re
     };
     let mut text = pyjson::dumps_indent(&whole, 1);
     text.push('\n');
+    if check {
+        let same = match disk.output(&out) {
+            Some(bytes) => bytes == text.as_bytes(),
+            None => false,
+        };
+        if same {
+            println!("{} is what its files make now", out);
+        } else {
+            println!("{} is older than what it is made from: run the scorecard again", out);
+        }
+        return Ok(same);
+    }
     disk.write(&out, text.as_bytes())?;
     for line in classspec::scorecard::said(&whole)? {
         println!("{}", line);
     }
-    Ok(())
+    Ok(true)
 }
 
 /// The scorecard's own list of graders, from bench/scorecard.json.
@@ -62,9 +76,15 @@ fn main() {
     let mut results = None;
     let mut requirements = None;
     let mut out = None;
+    let mut check = false;
     let mut i = 1;
     while i < args.len() {
         let word = args[i].as_str();
+        if word == "--check" {
+            check = true;
+            i += 1;
+            continue;
+        }
         if word == "--requirements" || word == "--out" {
             if i + 1 >= args.len() {
                 usage(&format!("argument {}: expected one argument", word));
@@ -87,8 +107,12 @@ fn main() {
     let Some(results) = results else {
         usage("the following arguments are required: results");
     };
-    if let Err(Refused(why)) = run(results, requirements, out) {
-        eprintln!("refused: {}", why);
-        std::process::exit(1);
+    match run(results, requirements, out, check) {
+        Ok(true) => {}
+        Ok(false) => std::process::exit(1),
+        Err(Refused(why)) => {
+            eprintln!("refused: {}", why);
+            std::process::exit(1);
+        }
     }
 }

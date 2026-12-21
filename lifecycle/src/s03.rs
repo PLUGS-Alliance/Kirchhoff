@@ -780,6 +780,18 @@ fn predictions(ctx: &Context, world: &World, per: &[(String, Num)], seen: &[Stri
     ]
 }
 
+/// What a model is told it is before the prompt, as `SYSTEM` was in the Python.
+pub const SYSTEM: &str = "You plan inspection and production tests for electronics. Answer with one JSON object and nothing else.";
+
+/// The task as a model is asked it, as `prompt_of(ctx)` made it in the Python.
+pub fn prompt(ctx: &Context) -> String {
+    let world = World::load(ctx);
+    let wait_value = device::load(&ctx.root, "results/micro-inverter/firmware.json").at("waits_s").clone();
+    let pool = common::load(&ctx.root, "stages/pool/s03-units.json");
+    let line = line_of(&world, &ctx.device);
+    prompt_of(ctx, &world, &line, &pool, &wait_value)
+}
+
 /// The task as a model is asked it, byte for byte as `prompt_of` writes it.
 fn prompt_of(ctx: &Context, world: &World, line: &Line, pool: &Value, wait: &Value) -> String {
     let smd = format!("{}", line.smd.len());

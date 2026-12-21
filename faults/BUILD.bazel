@@ -1,8 +1,8 @@
 load("@rattle//bazel:rules.bzl", "rattle_binary", "rattle_library", "rattle_test")
 
-# The planted faults: bench/faults/faults.py's core in Rattle. Pure: it takes the files' contents and returns what the
-# Python writes and prints. Each edit is checked by changed.rt, which is proved to mean that the edit changed exactly
-# what its row says.
+# The planted faults in Rattle: bench/faults/faults.py's core, which it replaced on 21 December 2026. Pure: it takes
+# the files' contents and returns what the Python wrote and printed. Each edit is checked by changed.rt, which is
+# proved to mean that the edit changed exactly what its row says.
 rattle_library(
     name = "faults",
     srcs = glob(["src/**"]),

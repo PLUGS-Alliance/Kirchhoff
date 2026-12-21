@@ -33,8 +33,7 @@ Run it from inside the repository: it finds the top of the repository through `s
   - It starts the twin through //run, which calls the C library, so it can't be proved.
   - It runs ngspice through //fullrun's `spice`, as tests/spice.py does.
   - It reads and writes the binary answers in place, in blocks of 4 MiB.
-- **spoil/make_goldens.py**. It writes `core/src/golden.rs`, which holds Python's own answers on small inputs.
-- **spoil/check/**. The stand-in check: `run.sh`, a stand-in `twin` and `docker`, `make_fixture.py` and `compare.py`.
+- **spoil/core/src/golden.rs**. Python's own answers on small inputs, kept as data: see "Where the goldens came from".
 
 ## The facts moved to tests/spoiled.json
 
@@ -116,7 +115,26 @@ below).
     - the board lines that the cases pick, with the lines beside them;
     - two small answers of ngspice whose numbers are exact in binary.
   - This keeps each string under 30 kB.
-  - make_goldens.py writes these answers with tests/stations.py's own functions, with a stand-in in the twin's place.
+  - spoil/make_goldens.py wrote these answers with tests/stations.py's own functions, with a stand-in in the twin's
+    place (below).
+
+## Where the goldens came from
+
+`core/src/golden.rs` was written by `spoil/make_goldens.py`, a Python script, at 5fc5f8e. It ran tests/stations.py's own
+functions under CPython 3.11.3 and numpy 2.4.1, on small inputs made from the real ones, with a stand-in in the twin's
+place. It read tests/spoiled.json, the design and `results/micro-inverter/board.jsonl`.
+
+On 21 December 2026, at 73563f0, it was run once more, and it wrote golden.rs byte for byte as committed (SHA-256
+`b99e1161c2e58dbdca8ce701e9f218d1a87136e29e48221045c295d7cffd5e11`). Then it was deleted, with the stand-in check below,
+when the Python of the goldens and trials was retired (`BENCH-IN-RATTLE.md`).
+
+The goldens now stand as data, like any golden file: nothing makes them again. golden.rs keeps the header that
+make_goldens.py wrote, so its bytes are still the Python's. To change a golden, change golden.rs by hand, and say why in
+the commit.
+
+golden.rs holds its own copy of tests/spoiled.json, `SPOILED`, as it was on that day: the cases that its answers are for.
+The tests read that copy. `//spoil:spoil` reads tests/spoiled.json itself, so a case added there or changed is run by spoil
+and tried by no golden, until one is written for it by hand.
 
 ## Proved, and only checked
 
@@ -140,36 +158,42 @@ A tally broken on purpose (a miss counted when the case was refused) is refused 
 - the tally's lines, including the score's rounding and its floor of 0;
 - the score formula is a float and is only checked, not proved.
 
-**Checked with stand-ins** (`spoil/check/run.sh WORK REAL_OUT`). It runs no twin and no docker. Each group runs in
-Python and in Rattle, on fresh copies of one fixture:
+**Checked with stand-ins, until 21 December 2026.** `spoil/check/run.sh WORK REAL_OUT` ran no twin and no docker. It
+ran each group in Python (tests/stations.py) and in Rattle, on fresh copies of one fixture, and `compare.py` held the two
+side by side. `make_fixture.py` made the fixture:
 
 - the real board.jsonl;
 - a worst island;
-- ngspice answers with the real headers (182 and 88 columns) and made-up rows;
-- the stand-in `twin`, which logs its words and the SHA-256 of the device file and of its input, and answers by a
+- ngspice answers with the real headers and made-up rows;
+- the stand-in `twin`, which logged its words and the SHA-256 of the device file and of its input, and answered by a
   fixed rule;
-- the stand-in `docker`, which logs its words and the deck.
+- the stand-in `docker`, which logged its words and the deck.
 
-What compare.py found:
+Its last run was on 21 December 2026, at 73563f0, with the fixture made from a run of the twin on 19 December, whose
+answers have 155 and 70 columns (the first run's had 182 and 88). What compare.py found:
 
 | Group | Calls | Printed lines and exit code | Each call's words and the SHA-256 of each spoiled file |
 |---|---|---|---|
 | schematic | 20 | the same | the same |
 | board | 18 | the same | the same |
 | circuit | 12 | the same | the same, except the 3 noise cases |
-| devices | 12 (one is docker) | the same | the same |
+| devices | 22 (6 are docker) | the same | the same |
 
-Both programs also leave the answers of ngspice as they were, and no spoiled folder. Python's verdicts with the
-stand-ins:
+Both programs also left the answers of ngspice as they were, and no spoiled folder, and neither wrote to stderr. The
+verdicts with the stand-ins, the same in both:
 
 | Group | Missed | False alarms | Score | Exit |
 |---|---|---|---|---|
-| schematic | 4 of 14 | 4 of 6 | 0.048 | 1 |
+| schematic | 6 of 14 | 5 of 6 | 0.000 | 1 |
 | board | 8 of 12 | 3 of 6 | 0.000 | 1 |
 | circuit | 0 of 8 | 0 of 4 | 1.000 | 0 |
-| devices | 1 of 6 | 4 of 4 | 0.000 | 1 |
+| devices | 2 of 6 | 1 of 4 | 0.417 | 1 |
 
-These are the stand-in's rule, not the twin's.
+These are the stand-in's rule, not the twin's. The rule reads the hash of what the stand-in is given, so the verdicts
+and the number of docker calls are not those of the first run, when the device file was another.
+
+Then the check was deleted with make_goldens.py: `run.sh`, `make_fixture.py`, `compare.py`, and the stand-in `twin` and
+`docker`, which were Python scripts too. It held spoil to tests/stations.py, so it can't run without the Python.
 
 tests/stations.py itself was checked the same way before and after its cases moved to tests/spoiled.json. On all four
 groups, the stdout, the logs and the stderr were the same, and the stderr was empty.
@@ -183,5 +207,6 @@ groups, the stdout, the logs and the stderr were the same, and the stderr was em
 - A traceback's text is not reproduced, only its last line and the code 1.
 - The tracebacks of Python's own errors in a malformed tests/spoiled.json may name other keys first. spoil reads some
   fields in another order.
-- make_goldens.py and the check are Python and shell. They write and check Python's answers, so they must run Python.
-  They are not part of a run.
+- Nothing checks the adapter (`src/main.rs`: the command line, the words given to the twin and to docker, the files
+  in place) since the stand-in check was deleted. The tests check the core, against the goldens.
+- A new case in tests/spoiled.json has no golden (above).

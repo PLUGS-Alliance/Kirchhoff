@@ -1,0 +1,7 @@
+-- The tactic proves the session's claims: on each path that returns `Err`, the board and the log were not written,
+-- and on a refusal by the rules nothing was.
+
+from RattleGenerated.Prelude use ThisTarget
+mod proofs {𝓁} ⦃this_target : ThisTarget⦄ where
+
+pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic

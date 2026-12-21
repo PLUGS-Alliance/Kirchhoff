@@ -1,0 +1,47 @@
+{
+ "type": "fet-small",
+ "kind": "component",
+ "about": "What PLUGS buys for the type fet-small of devices/micro-inverter.json: its maker, an order number for each value, its body, and the KiCad model or the shape that draws it.",
+ "device_part": "BSS138",
+ "maker": "onsemi",
+ "land": "SOT-23",
+ "orders": {
+  "N-channel logic MOSFET": {
+   "maker": "onsemi",
+   "number": "BSS138",
+   "mark": "K",
+   "source": "onsemi-bss138, Rev 7 Apr 2024, p.1 ordering information; case 318 drawing; status Active",
+   "read": "2026-12-20",
+   "description": "N-channel logic-level enhancement MOSFET 50 V, SOT-23-3, Pb-free, 3000 per reel",
+   "for": [
+    "Q7",
+    "Q8"
+   ],
+   "note": "onsemi orders it as BSS138 (BSS138-G also shown in the table). Body size is the case 318 outline title '2.90x1.30x1.00 1.90P'."
+  }
+ },
+ "body": {
+  "datasheet": {
+   "length": "2.90 mm",
+   "width": "1.30 mm",
+   "height": "1.00 mm",
+   "pitch": "1.90 mm (outer pins)"
+  },
+  "datasheet_source": "onsemi-bss138, Rev 7 Apr 2024, p.1 ordering information; case 318 drawing; status Active",
+  "kicad": {
+   "footprint": "SOT-23",
+   "library": "Package_TO_SOT_SMD",
+   "model": "Package_TO_SOT_SMD.3dshapes/SOT-23.step",
+   "licence": "KiCad libraries, CC-BY-SA 4.0 with the KiCad libraries exception; the footprint file is kept in catalogue/kicad, the model is read from a KiCad install"
+  },
+  "height": [
+   "1 mm",
+   "K",
+   "onsemi-bss138, Rev 7 Apr 2024, p.1 ordering information; case 318 drawing; status Active"
+  ]
+ },
+ "sources": {
+  "onsemi-bss138": "https://www.onsemi.com/pdf/datasheet/bss138-d.pdf"
+ },
+ "notes": []
+}

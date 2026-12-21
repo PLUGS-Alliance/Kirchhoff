@@ -23,7 +23,7 @@ The last question is one rule. If the mains go away, the inverter has to stop. B
 | `factory` | Do the Gerber, drill, parts and placement files say the same board? | The station reads its own files back and measures them |
 | `heat` | Is each part below its ceiling, in still air at 50 °C? | The station solves the heat. The proved `circuit` crate judges the answer |
 
-The control code in `control/` is whole numbers alone, and the chip runs it 20,000 times a second. [`firmware/`](../firmware/README.md) puts it into a real program for an STM32G431, and [`chip/`](../chip/README.md) is our model of that chip. At each tick Rattle's own build of the control code runs beside the chip on the same readings, and one different order is a fail. Its trip guard is proved: after so many far readings in a row it has tripped, whatever came before, and while the readings are good it doesn't trip. A run of readings that aren't good, pauses too, trips it once the run outlasts what each class allows, nothing but good readings starts it again, and a pause ends when no crossing comes while the blades hold a voltage that may not be touched. [`control/`](../control/README.md) lists the promises.
+The control code in `control/` is whole numbers alone, and the chip runs it 20,000 times a second. [`firmware/`](../firmware/README.md) puts it into a real program for an STM32G431, and [`chip/`](../chip/README.md) is our model of that chip. At each tick Rattle's own build of the control code runs beside the chip on the same readings, and one different order is a fail. Its trip guard is proved: after so many far readings in a row it has tripped, whatever came before, and while the readings are good it doesn't trip. A run of readings that aren't good, pauses too, trips it once the run outlasts what each class allows, each band keeps its own count and doesn't trip before it is full, nothing but good readings starts it again, and a pause ends when no crossing comes while the blades hold a voltage that may not be touched. [`control/`](../control/README.md) lists the promises.
 
 ## Units
 
@@ -63,7 +63,7 @@ The device file carries four utilities' tables, and one program carries all four
 
 Hydro-Québec's islands are long because the program pauses in them: under 51 % of the voltage it gives no power and waits for the mains, and trips when its count runs out. The time runs to the trip, though no power flows in the pause. FortisAlberta's and Hydro One's wider windows of frequency let a motor hold an island longer: up to 200.6 and 169.2 ms in the search, against BC Hydro's 143.9. On 21 December a pause began to end when no crossing comes while the blades hold 34 V or more, the rules' touch limit. Under Hydro-Québec the blades are under 34 V 43.2 to 45.5 ms after the plug comes out, where they took up to 767 ms; the other three profiles give the same figures as before. [`control/`](../control/README.md) has the rule and its proof. [`GAPS.md`](../GAPS.md) has what fails, in open gap 28.
 
-Three more things come from the same file, and none is a gate: [`papers/`](../papers/build.py) draws the box and writes the label, the declaration and the repair guide, [`materials/`](../materials/README.md) weighs what the device is made of, and [`requirements/`](../requirements/README.md) lists what the class asks of it, Secure and Circular too, with the station that checks each. The viewer shows both under Scores.
+Three more things come from the same file, and none is a gate: [`papers_build/`](../papers_build/README.md) draws the box and writes the label, the declaration and the repair guide, [`materials/`](../materials/README.md) weighs what the device is made of, and [`requirements/`](../requirements/README.md) lists what the class asks of it, Secure and Circular too, with the station that checks each. The viewer shows both under Scores.
 
 ## What it found
 
@@ -137,11 +137,11 @@ We chose the other cases ourselves, so a score of 1 means that a station catches
 ## Run it
 
 ```bash
-bazel build //twin
+bazel build --disk_cache=$HOME/.cache/kirchhoff-disk-cache //twin //fullrun:carry
 ```
 
 ```bash
-python3 tests/carry.py bazel-bin/twin/twin out
+bazel-bin/fullrun/carry bazel-bin/twin/twin out
 ```
 
 This took us about 30 minutes on 20 cores, with 12 GB of disk. It needs Rust with its component `rust-src`. ngspice can need about 20 GB of memory. ngspice runs in the image `kicad/kicad:10.0.9-full` with no network. To run one station:
@@ -167,7 +167,8 @@ bazel-bin/twin/twin devices/micro-inverter.json:hydro-quebec trip-quick out/hydr
 The exit code is 0 for a pass, 1 for a fail, and 2 if the station couldn't work. To plant faults in the stations:
 
 ```bash
-python3 tests/stations.py bazel-bin/twin/twin schematic
+bazel build --disk_cache=$HOME/.cache/kirchhoff-disk-cache //spoil //firmware_planted
+bazel-bin/spoil/spoil bazel-bin/twin/twin schematic
 ```
 
-The same script takes `board`, `circuit` and `devices`. `tests/firmware.py` plants faults in the program, and takes about an hour. `tests/control.py` plants them in the control code, and builds a twin for each. The stations `trip-planted`, `factory-planted` and `heat-planted` plant their own.
+The same program takes `board`, `circuit` and `devices`. `bazel-bin/firmware_planted/firmware_planted bazel-bin/twin/twin OUT` plants faults in the program, and takes about an hour. `tests/control.py` plants them in the control code, and builds a twin for each. The stations `trip-planted`, `factory-planted` and `heat-planted` plant their own.

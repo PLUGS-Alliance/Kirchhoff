@@ -1,0 +1,66 @@
+{
+ "type": "cap-y",
+ "kind": "component",
+ "about": "What PLUGS buys for the type cap-y of devices/micro-inverter.json: its maker, an order number for each value, its body, and the KiCad model or the shape that draws it.",
+ "device_part": "DE1E3KX222MA4BN01F, and DE1E3KX472M for 4.7 nF",
+ "maker": "Murata",
+ "land": "disc-10",
+ "orders": {
+  "2.2 nF Y1": {
+   "maker": "Murata",
+   "number": "DE1E3RA222MA4BN01F",
+   "mark": "K",
+   "source": "murata-de1e3ra222ma4bn01f, Murata page: In Production; Appearance & Shape",
+   "read": "2026-12-20",
+   "description": "Safety-certified Y1/X1 disc ceramic, 2200 pF, lead type, bulk",
+   "for": [
+    "C40",
+    "C41"
+   ],
+   "note": "DISCREPANCY: DE1E3KX222MA4BN01F exists but Murata marks it NRND (not recommended for new designs) and names DE1E3RA222MA4BN01F as the alternative. The RA is thinner (4 mm vs 7 mm). Murata page list the 'KX' rating as X1 440 Vac, Y1 250 Vac.",
+   "alternates": [
+    "DE1E3KX222MA4BN01F (device file; Murata page says NRND, 9 mm dia, 7 mm thick, 0.59 g)"
+   ]
+  },
+  "4.7 nF Y1": {
+   "maker": "Murata",
+   "number": "DE1E3RA472MA4BN01F",
+   "mark": "K",
+   "source": "murata-de1e3ra472ma4bn01f, Murata page: In Production; Appearance & Shape",
+   "read": "2026-12-20",
+   "description": "Safety-certified Y1/X1 disc ceramic, 4700 pF, lead type, bulk",
+   "for": [
+    "C39"
+   ],
+   "note": "DISCREPANCY: your 'DE1E3KX472M' stem completes to DE1E3KX472MA4BN01F, but Murata's page for that number is blank (not found). The in-production 4.7 nF number is DE1E3RA472MA4BN01F. The 4.7 nF disc is 12 mm, so it is larger than the 2.2 nF disc. Y1 AC rating of the RA472 was not read."
+  }
+ },
+ "body": {
+  "datasheet": {
+   "diameter": "9 mm max",
+   "thickness": "4 mm max",
+   "lead_pitch": "10 ±1 mm",
+   "lead_diameter": "0.6 ±0.05 mm",
+   "lead_length": "25 mm min",
+   "height_above_board": "about 9 mm plus stand-off (L5 3 mm max)"
+  },
+  "datasheet_source": "murata-de1e3ra222ma4bn01f, Murata page: In Production; Appearance & Shape",
+  "kicad": {
+   "footprint": "C_Disc_D11.0mm_W5.0mm_P10.00mm",
+   "library": "Capacitor_THT",
+   "model": "Capacitor_THT.3dshapes/C_Disc_D11.0mm_W5.0mm_P10.00mm.step",
+   "licence": "KiCad libraries, CC-BY-SA 4.0 with the KiCad libraries exception; the footprint file is kept in catalogue/kicad, the model is read from a KiCad install"
+  },
+  "height": [
+   "15 mm",
+   "E",
+   "kicad-lands, the land's own height; no datasheet figure was read"
+  ]
+ },
+ "sources": {
+  "murata-de1e3ra222ma4bn01f": "https://pim.murata.com/en-global/pim/details/?partNum=DE1E3RA222MA4BN01F",
+  "murata-de1e3ra472ma4bn01f": "https://pim.murata.com/en-global/pim/details/?partNum=DE1E3RA472MA4BN01F",
+  "kicad-lands": "https://gitlab.com/kicad/libraries/kicad-footprints"
+ },
+ "notes": []
+}

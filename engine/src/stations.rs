@@ -1,8 +1,6 @@
 //! The stations' adapters: how each kind of station named in `engine/engine.json` is run, behind the ports.
 //!
 //! - `twin`: the twin's program, started on the composed device file; its findings file is the station's result.
-//! - `python`: `bench/score.py --judge`, started once on the composed device file, for the stations that are not in Rattle
-//!   yet. Its stations are handed out by name.
 //! - `gates`: the Rattle crate gates/, in this process: the completeness and the ratings.
 //!
 //! Each gives a station as the Python Bench writes it, so the core collects them alike.
@@ -62,49 +60,6 @@ pub fn twin<W: Store + Programs + Clock>(
     Ok(Json::Object(got))
 }
 
-/// What `bench/score.py --judge` gives for a composed device file: its completeness, its stations in order, the
-/// weighted efficiency and each part's estimated temperature. It is started once a grade.
-pub fn python<W: Store + Programs>(
-    world: &mut W,
-    config: &Config,
-    device: &str,
-    out: &str,
-    twin: &str,
-    workers: u32,
-    profile: &str,
-) -> Result<(Json, String), Refused> {
-    let block = config.adapter("python")?;
-    let program = need_text(block, &["program"])?;
-    let answer = need_text(block, &["answer"])?;
-    let mut words = Vec::new();
-    if let Some(Json::List(items)) = block.get("arguments") {
-        for item in items {
-            if let Json::Text(word) = item {
-                words.push(
-                    word.replace("{device}", device)
-                        .replace("{out}", out)
-                        .replace("{twin}", twin)
-                        .replace("{workers}", &format!("{}", workers))
-                        .replace("{profile}", profile),
-                );
-            }
-        }
-    }
-    let ran = world.run(&program, &words, None)?;
-    let found = format!("{}/{}", out, answer);
-    let said = format!("{}{}", ran.stdout, ran.stderr);
-    if ran.code != 0 {
-        return refused(format!("{} {} ended with {}: {}", program, words.join(" "), ran.code, pyjson::last_chars(&said, 400)));
-    }
-    match world.output(&found) {
-        Some(bytes) => match json::parse(&String::from_utf8(bytes).unwrap_or_default()) {
-            Ok(judged) => Ok((judged, ran.stdout)),
-            Err(fault) => refused(format!("{}: {}", found, fault)),
-        },
-        None => refused(format!("{} wrote no {}", program, found)),
-    }
-}
-
 /// The Specification port under one profile, as gates/ asks for a limit.
 pub struct AtProfile<'a, P: Specification> {
     pub spec: &'a P,
@@ -148,10 +103,12 @@ pub fn gates_of<S: Store, P: Specification>(
     let functions = parse_input(store, &need_text(block, &["functions"])?)?;
     let kinds = gates::circuit::Kinds::from_json(&kinds).map_err(Refused)?;
     let table = gates::complete::Functions::from_json(&functions).map_err(Refused)?;
-    let circuit = gates::circuit::Circuit::new(device, &kinds).map_err(Refused)?;
-    let limits = AtProfile { spec, profile: String::from(profile) };
-    // The low line is the circuit stations' fact: bench/circuit.json's stations.stage.low_mains.
+    // The low line is the circuit stations' fact: bench/circuit.json's stations.stage.low_mains. Which net, pin and
+    // type plays which part is the family's: bench/family.json, with the chip's reads in bench/circuit.json.
     let facts = parse_input(store, &need_text(config.adapter("circuit")?, &["circuit"])?)?;
+    let roles = roles_of(store, config, &facts)?;
+    let circuit = gates::circuit::Circuit::new(device, &kinds, &roles).map_err(Refused)?;
+    let limits = AtProfile { spec, profile: String::from(profile) };
     let low_line = match crate::config::need(&facts, &["stations", "stage", "low_mains"]).ok().and_then(number) {
         Some(x) => x,
         None => return refused(String::from("bench/circuit.json has no number at stations.stage.low_mains")),
@@ -447,11 +404,18 @@ fn set_field(value: &mut Json, key: &str, to: Json) {
     }
 }
 
+/// Which net, pin and type of the device plays which part, for gates/: the family file that `adapters.circuit` names,
+/// with the circuit stations' facts (bench/circuit.json) already read.
+fn roles_of<S: Store>(store: &mut S, config: &Config, facts: &Json) -> Result<gates::roles::Roles, Refused> {
+    let family = parse_input(store, &need_text(config.adapter("circuit")?, &["family"])?)?;
+    gates::roles::Roles::from_json(&family, facts).map_err(Refused)
+}
+
 /// The hand-in's device as the twin's rig reads it, as bench/score.py's `told_to_the_twin` makes it: each catalogue
 /// type keeps only the figures that the rig reads, with the hand-in as their source; a fuse in a line that is not the
 /// main fuse is taken as a wire, since the rig finds the relay of the neutral by the terminal's own net; and a relay
 /// drawn the other way round is turned so that its first contact pin is on the terminal's side.
-pub fn told_to_the_twin(device: &Json, block: &Json, kinds: &gates::circuit::Kinds) -> Result<Json, Refused> {
+pub fn told_to_the_twin(device: &Json, block: &Json, kinds: &gates::circuit::Kinds, roles: &gates::roles::Roles) -> Result<Json, Refused> {
     let mut device = device.clone();
     let models = crate::config::need(block, &["models"])?.clone();
     let cut = need_text(block, &["model_cut"])?;
@@ -495,7 +459,7 @@ pub fn told_to_the_twin(device: &Json, block: &Json, kinds: &gates::circuit::Kin
             }
         }
     }
-    let circuit = gates::circuit::Circuit::new(&device, kinds).map_err(Refused)?;
+    let circuit = gates::circuit::Circuit::new(&device, kinds, roles).map_err(Refused)?;
     let terminal_type = need_text(block, &["terminal_type"])?;
     let main_fuse = need_text(block, &["main_fuse_type"])?;
     let terminal_pins = texts_at(block, &["terminal_pins"])?;
@@ -580,7 +544,9 @@ pub fn trip<W: Store + Programs, P: Specification>(world: &mut W, config: &Confi
     let block = config.adapter("trip")?;
     let kinds_path = need_text(config.adapter("gates")?, &["kinds"])?;
     let kinds = gates::circuit::Kinds::from_json(&parse_input(world, &kinds_path)?).map_err(Refused)?;
-    let told = told_to_the_twin(device, block, &kinds)?;
+    let facts = parse_input(world, &need_text(config.adapter("circuit")?, &["circuit"])?)?;
+    let roles = roles_of(world, config, &facts)?;
+    let told = told_to_the_twin(device, block, &kinds, &roles)?;
     let path = format!("{}/{}", out, need_text(block, &["device"])?);
     world.write(&path, pyjson::dumps(&told, None, false, true).as_bytes())?;
     let station = need_text(block, &["station"])?;

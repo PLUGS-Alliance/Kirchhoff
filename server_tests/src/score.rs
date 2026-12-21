@@ -1,4 +1,4 @@
-//! tests/score.py's four sets, made again from tries/score/ and judged by the session in process.
+//! The four score sets of tests/score.py (retired), made again from tries/score/ and judged by the session in process.
 //!
 //! Each board is made as score.py makes it, and every set's boards, written as score.py's `json.dumps` writes them,
 //! have the sha256 that tries/score/sets.json gives (`made`). Then each is judged as score.py's `verdict` judges it,
@@ -56,7 +56,7 @@ pub fn facts() -> Facts {
 
 impl Facts {
     /// `apart(a, b)`, in nanometres.
-    fn apart(&self, a: &str, b: &str) -> i64 {
+    pub fn apart(&self, a: &str, b: &str) -> i64 {
         let table = get(&self.all, "apart");
         match get(table, a).get(b) {
             Some(value) => of(value).micro,
@@ -64,7 +64,7 @@ impl Facts {
         }
     }
 
-    fn edge(&self, a: &str) -> i64 {
+    pub fn edge(&self, a: &str) -> i64 {
         of(get(get(&self.all, "edges"), a)).micro
     }
 
@@ -449,6 +449,19 @@ pub fn boards(f: &Facts, example: &[(String, Json)]) -> Vec<Case> {
     out
 }
 
+/// The example with edges of its plates moved: each change is [the edit's place, the side, its new value].
+fn plates_moved(base: &[(String, Json)], changes: &Json) -> Vec<(String, Json)> {
+    let mut edits = base.to_vec();
+    for change in list_of(changes) {
+        let change = list_of(change);
+        let at = whole(&change[0]) as usize;
+        let side = text_of(&change[1]);
+        assert!(edits[at].0 == "add_plate");
+        edits[at].1 = updated(&edits[at].1, &obj(vec![(side, change[2].clone())]));
+    }
+    edits
+}
+
 /// The nudged set: the example with some edges of its mains plates moved, as score.py drew them.
 pub fn nudged(example: &[(String, Json)]) -> Vec<Case> {
     let base = recorded(example);
@@ -456,16 +469,26 @@ pub fn nudged(example: &[(String, Json)]) -> Vec<Case> {
     for text in tries_data::nudged() {
         for row in list_of(&parsed(text)) {
             let row = list_of(row);
-            let mut edits = base.clone();
-            for change in list_of(&row[2]) {
-                let change = list_of(change);
-                let at = whole(&change[0]) as usize;
-                let side = text_of(&change[1]);
-                assert!(edits[at].0 == "add_plate");
-                edits[at].1 = updated(&edits[at].1, &obj(vec![(side, change[2].clone())]));
-            }
+            let edits = plates_moved(&base, &row[2]);
             out.push(Case { name: String::from(text_of(&row[0])), good: flag(&row[1]), edits, last: String::from("check") });
         }
+    }
+    out
+}
+
+/// The boards made by hand for the labelling geometry (tries/score/keeps.json): the example as the nudged boards start
+/// from it, with edges of its plates moved and edits added at the end.
+pub fn by_hand(example: &[(String, Json)]) -> Vec<Case> {
+    let base = recorded(example);
+    let mut out = Vec::new();
+    for row in list_of(get(&parsed(tries_data::keeps()), "boards")) {
+        let row = list_of(row);
+        let mut edits = plates_moved(&base, &row[2]);
+        for edit in list_of(&row[3]) {
+            let edit = list_of(edit);
+            edits.push((String::from(text_of(&edit[0])), edit[1].clone()));
+        }
+        out.push(Case { name: String::from(text_of(&row[0])), good: flag(&row[1]), edits, last: String::from("check") });
     }
     out
 }

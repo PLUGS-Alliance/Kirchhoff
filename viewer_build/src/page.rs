@@ -92,12 +92,13 @@ pub fn make<W: World>(world: &mut W, root: &str, device: &str, results: &str, sh
         _ => join(&here, "sheets"),
     };
     let mut made = model::build(&facts, world, &mut inputs, device, results, &sheets, root)?;
+    // The viewer's own files and its builder's sources, named from the root: the stamp holds their sums, so a page
+    // made by other code is out of step, and leaves them out of its list of files.
     let mut own: Vec<String> = Vec::new();
     for name in facts.texts(&["own"])? {
-        let bytes = world.read(&join(&here, &name))?;
-        let kept = format!("{}/{}", VIEWER, name);
-        inputs.note(&kept, &sha256::hex(&bytes));
-        own.push(kept);
+        let bytes = world.read(&join(root, &name))?;
+        inputs.note(&name, &sha256::hex(&bytes));
+        own.push(name);
     }
     let commit = match commit {
         Some(c) => String::from(c),

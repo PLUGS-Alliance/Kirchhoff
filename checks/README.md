@@ -6,16 +6,17 @@ The Bench's design checks that need no simulation. So far that is the materials 
 |---|---|---|
 | `materials/check.py` | `src/board.rs`, `src/grid.rs`, `src/weigh.rs`, `src/report.rs`, `main/materials.rs` | What a device is made of, in grams, from its device file and its routed board; which lists name each metal; what a recycler could pay; where each gram can go. Writes `materials.json` and prints a table. |
 | `materials/add.py` | `src/add.rs`, `main/add.rs` | The sum of many devices: a home, a feeder or a country. |
-| `materials/test.py` | `tests/lib.rs` | Its eight tests, as `#[test]` functions. |
+| `materials/test.py` | `tests/lib.rs`, `main/test.rs` | Its eight tests: as `#[test]` functions on copies in `tests/given/`, and on the live files as `materials_test`, which `live_test` runs. |
 
-The Python stays, and its callers are not switched.
+These replaced the Python on 21 December 2026: `materials/check.py`, `add.py` and `test.py` are deleted, and every
+caller calls these. Their last version is in git's history.
 
 ```sh
 BAZEL=bazel
 FLAGS="--disk_cache=$HOME/.cache/kirchhoff-disk-cache --jobs=4 --local_resources=cpu=4"
 $BAZEL run $FLAGS //checks:materials -- devices/micro-inverter.json results/micro-inverter [--out F] [--count N] [--before F]
 $BAZEL run $FLAGS //checks:add -- 1000=results/micro-inverter/materials.json [--out F]
-$BAZEL test $FLAGS //checks:golden_test
+$BAZEL test $FLAGS //checks:golden_test //checks:live_test
 ```
 
 Each program takes the same arguments as its Python, writes the same file byte for byte, prints the same lines, and
@@ -84,6 +85,22 @@ One fault was planted at a time, in both languages, and both test suites run; th
 
 No other test failed in either language. A listed mass is not in the report, so the equality tests didn't see that one.
 
+### On the live files
+
+`materials_test` (`main/test.rs`) runs the same eight checks on the files in the tree: `materials/*.json`, the
+micro-inverter's device file and its routed board. `//checks:live_test` runs it under `bazel test`. On 21 December
+2026, before test.py was deleted, both passed all eight on the live files. Then a fault was planted in a copy of the
+files, one at a time, and both were run on it; the same checks failed in each:
+
+| Fault planted | The checks that failed, in both |
+|---|---|
+| The first kind's listed mass is doubled, and 200 mg more (`parts.json`) | each part closes |
+| The first price's address is `http://` (`market.json`) | prices have a day and a place |
+| The first price has no day (`market.json`) | prices have a day and a place |
+| A kind of chip is renamed, so `parts.json` lacks it | each kind is there; nothing is lost; devices add up |
+
+Their words after the name differ only where test.py's `assert` printed a value that the check doesn't need.
+
 ## Calls made, and why
 
 - **numpy's floats and Python's.** check.py sums most figures as Python floats, but two rows are numpy float64: the
@@ -94,8 +111,8 @@ No other test failed in either language. A listed mass is not in the report, so 
 - **A word byte past ASCII.** Python's `\b` reads a character past ASCII as a letter when it is one. The proved check
   works on bytes and takes every byte past ASCII as a word byte: the same for letters such as é, not for marks such as
   an em dash. Every mineral on file is ASCII.
-- **`materials/test.py` imported `station`**, a module that had become `check.py`, so it could not run. It imports
-  `check as station` now. That is the only change to it.
+- **`materials/test.py` imported `station`**, a module that had become `check.py`, so it could not run. It imported
+  `check as station` from then until it was retired. That was the only change to it.
 - **`PASTE`** in check.py is read into `check.json` but nothing uses it, in either language.
 - **The program's name in an argument fault** is `check.py` or `add.py`, as the Python prints it, so that the two print
   the same line. `-h` is not served.
