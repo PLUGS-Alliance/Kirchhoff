@@ -481,6 +481,84 @@
     "look_again": "2027-01-12"
    },
    "fate": null
+  },
+  {
+   "id": "grader-tuned-on-answers",
+   "found": "2026-12-20",
+   "source": "stages 4 and 5, the device helper's report",
+   "what": "Two of the stages' judges were loosened after Sonnet's answers were seen: stage 4 takes a rig named by its key, and stage 5 takes a bleed resistor as a common tool. Both raised Sonnet's grade",
+   "why": "A judge changed after seeing a model's answers is fitted to that model. The change may be right, but the grade it gives that model is not blind",
+   "proposed": {
+    "fate": "parked",
+    "reason": "Keep the changes, which read as fair, and mark the grades given after them. The next run of stages 4 and 5 asks a model that the judges have not seen",
+    "look_again": "2027-01-03"
+   },
+   "fate": null
+  },
+  {
+   "id": "prompt-changed-after-run",
+   "found": "2026-12-20",
+   "source": "stages 3, 4 and 5",
+   "what": "Three stage prompts changed after one run: stage 3 gives the strip length of J2, stage 4 the Specification's limits, stage 5 one word. Those grades are flagged earlier_prompt",
+   "why": "Sonnet scored 0 on stage 3 because the prompt left out a figure it needed. The grade measured the prompt, not the model",
+   "proposed": {
+    "fate": "changed",
+    "version": "this run: the prompts carry their hash, and a grade on an older prompt says so",
+    "reason": "A prompt that leaves out what the task needs grades the prompt. Each prompt now carries its hash"
+   },
+   "fate": null
+  },
+  {
+   "id": "stage-pools-easy",
+   "found": "2026-12-20",
+   "source": "stages 2 to 10",
+   "what": "Every stage's judge scores 1.000 on its own pool, and the reference scores 1.00 in stages 2 to 5",
+   "why": "A pool written beside its judge, by the same session, is passed by that judge. The score says the judge does what its writer meant, not that it catches what a real fault does",
+   "proposed": {
+    "fate": "parked",
+    "reason": "Folds into pool-beside-grader: a pool for each stage written by a session that never sees its judge",
+    "look_again": "2027-01-12"
+   },
+   "fate": null
+  },
+  {
+   "id": "province-fleet-trips",
+   "found": "2026-12-20",
+   "source": "stage 9, the province",
+   "what": "The device's BC Hydro profile passes in British Columbia, and in a 58.9 Hz dip it trips the whole fleet in Alberta, Quebec and Ontario, where units must stay on (H7)",
+   "why": "One fixed setting cannot meet every province. H8 asks for a locked profile by province",
+   "proposed": {
+    "fate": "changed",
+    "version": "this run: the device carries four profiles (H8), and stage 9 runs each",
+    "reason": "H8 asks for a locked profile by province, and the device now carries four"
+   },
+   "fate": null
+  },
+  {
+   "id": "engine-not-separate",
+   "found": "2026-12-20",
+   "source": "the separation audit of 20 December, asked for by David",
+   "what": "No grader read the class specification; the limits lived in the design file (37) and as constants in the Python Bench (about 32), and the two could disagree; the Rust circuit, chip and firmware stations find parts by reference name; no API or MCP graded a design",
+   "why": "A second design, a second revision of the class, or a second class could not be graded without editing code, and a change to the specification moved one half of the grader and not the other",
+   "proposed": {
+    "fate": "changed",
+    "version": "this run: limits move to requirements/limits/, read through bench/spec.py and checked against the pin; bench/grade.py and bench/mcp.py grade any design under any profile. The Rust part-name lookups stay, and are written up with a plan",
+    "reason": "David asked on 20 December that one engine run any design against any class specification, with nothing hard-coded"
+   },
+   "fate": null
+  },
+  {
+   "id": "spec-row-values",
+   "found": "2026-12-20",
+   "source": "the separation audit",
+   "what": "The class specification's values are prose, so our limits file is a reading of it. H9 says 2 s where BC Hydro's 0.16 s is graded; H14 says 1.0 where 98 % is graded",
+   "why": "Whoever reads the prose into figures decides what is graded. A limits block in each row of the class, in PLUGS's own file, would make the reading PLUGS's",
+   "proposed": {
+    "fate": "parked",
+    "reason": "A format change to PLUGS's specification is David's to make. Until then requirements/limits/ holds our reading, pinned to the class file by sha256, with each limit's row and source",
+    "look_again": "2027-01-03"
+   },
+   "fate": null
   }
  ]
 }
