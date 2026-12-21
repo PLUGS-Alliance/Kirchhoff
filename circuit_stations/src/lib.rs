@@ -18,7 +18,7 @@ pub mod stations;
 mod verdict;
 
 use json::Json;
-use room::{finding, on, room as make_room, Num};
+use room::{finding, on, room as make_room, Finding, Num};
 use solver::Solver;
 use stations::{Bench, Fault};
 
@@ -82,7 +82,7 @@ pub fn judge<S: Solver, L: Limits>(device: &Json, facts: &facts::Facts, limits: 
             "unplugged" => stations::unplugged(&mut bench).map(|r| r.map(|r| r.json())),
             "small" => match gates::small::BoardFacts::from_json(&facts.board) {
                 Ok(board) => match gates::small::small(&design.c, &board) {
-                    Ok(found) => Ok(Some(found.to_json())),
+                    Ok(found) => Ok(Some(small_room(found).json())),
                     Err(why) => Err(stations::fault(why)),
                 },
                 Err(why) => Err(Fault::Crash(why)),
@@ -149,4 +149,18 @@ pub fn heat<L: Limits>(device: &Json, facts: &facts::Facts, limits: &L, rooms: &
         Some((found, rows)) => Ok(Some((found.json(), rows))),
         None => Ok(None),
     }
+}
+
+/// gates' small room as Python writes it. gates keeps each number as f64, and bench/small.py gives some limits as
+/// whole numbers: each rule with no unit counts something or says yes or no, with a limit of `1`, `0`, `2` or a `sum`;
+/// and the one rule in mT, a transformer's flux, rounds its limit with no places. Every other limit is a float, and
+/// every value is, as `finding` makes it.
+fn small_room(found: gates::rooms::Room) -> room::Room {
+    let mut findings = Vec::new();
+    for f in found.findings {
+        let whole = f.unit.is_empty() || f.unit.as_str() == "mT";
+        let limit = if whole && f.limit.fract() == 0.0 && f.limit.abs() < 9.0e15 { Num::Int(f.limit as i64) } else { Num::Float(f.limit) };
+        findings.push(Finding { on: f.on, what: f.what, value: f.value, limit, unit: f.unit, at_most: f.at_most, holds: f.holds });
+    }
+    make_room(found.name.as_str(), found.says, findings, Vec::new())
 }

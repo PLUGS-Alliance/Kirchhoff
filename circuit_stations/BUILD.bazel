@@ -23,3 +23,25 @@ rattle_test(
     name = "test",
     crate = ":circuit_stations",
 )
+
+# Golden tests: the whole device file, judged with a solver that answers nothing, beside what the Python Bench gave
+# it (golden/): the same decks, byte for byte, and the same rooms; and the decks name only the design's nets and parts.
+rattle_library(
+    name = "golden",
+    srcs = glob(["golden/**"]),
+    proofs = [],
+    root = "golden/lib.rs",
+    specs = [],
+    deps = [
+        ":circuit_stations",
+        "//json",
+        "//sha256",
+        "//solver",
+        "@rattle//library/std",
+    ],
+)
+
+rattle_test(
+    name = "golden_test",
+    crate = ":golden",
+)

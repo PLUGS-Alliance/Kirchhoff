@@ -1,0 +1,59 @@
+{
+ "limits": {
+  "distortion": 0.05,
+  "weld_seen": 80.0,
+  "weld_sound": 40.0,
+  "sensing_share": 0.98,
+  "touch_voltage": 34.0,
+  "touch_time": 0.1,
+  "stage_period": 0.98,
+  "switch_on_share": 0.6,
+  "hot_air": 50.0,
+  "resistor_derating": 0.8
+ },
+ "tables": {
+  "efficiency_weights": {
+   "0.25": 0.15,
+   "0.50": 0.27,
+   "0.75": 0.53,
+   "1.00": 0.05
+  },
+  "surge_levels": [
+   1,
+   2,
+   6
+  ],
+  "noise_line": [
+   [
+    150000.0,
+    66.0
+   ],
+   [
+    500000.0,
+    56.0
+   ],
+   [
+    5000000.0,
+    56.0
+   ],
+   [
+    5000000.0,
+    60.0
+   ],
+   [
+    30000000.0,
+    60.0
+   ]
+  ],
+  "cold_margin": {
+   "fet-low": 25,
+   "fet-high": 25,
+   "diode-out": 25,
+   "diode-clamp": 25,
+   "tvs": 25,
+   "cap": 10,
+   "coil": 10,
+   "choke": 10
+  }
+ }
+}
