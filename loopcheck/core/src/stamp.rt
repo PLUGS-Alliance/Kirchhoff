@@ -1,0 +1,49 @@
+//! Gate 1 of the loop review, proved: a score passes only if its stamp has every field, each with a value that Python
+//! takes as true (`stages/common.py`'s `stamped`: `all(st.get(k) for k in STAMP_KEYS)`).
+//!
+//! The stamp is given as its field names and, for each, whether its value is true to Python. What is not proved here:
+//! that the names and the truth of each value are read rightly from the JSON (the `pyjson` crate, tested against
+//! Python's own answers).
+
+ghost { from native.List use get_elem? as item_at };
+
+/// Where `key` is among `names`, the first place if it is there more than once.
+#[total]
+pub fn position(names: &[String], key: &str) -> Option<usize>
+    ensures hit { (i : ℕ) → result ≡ Some i → item_at names.now i ≡ Some key.now }
+{
+    let mut i = 0;
+    while i < names.len() {
+        if names[i].as_bytes() == key.as_bytes() {
+            return Some(i);
+        }
+        i += 1;
+    }
+    None
+}
+
+/// Whether the stamp has the field `key` with a value that is true.
+#[total]
+pub fn has(names: &[String], truthy: &[bool], key: &str) -> bool
+    ensures yes { result ≡ true → specs.Has names.now truthy.now key.now }
+{
+    match position(names, key) {
+        Some(i) => i < truthy.len() && truthy[i],
+        None => false,
+    }
+}
+
+/// Whether the stamp has every field of `keys`, each with a value that is true.
+#[total]
+pub fn full(names: &[String], truthy: &[bool], keys: &[String]) -> bool
+    ensures yes { result ≡ true → specs.Full names.now truthy.now keys.now }
+{
+    let mut k = 0;
+    while k < keys.len() {
+        if !has(names, truthy, &keys[k]) {
+            return false;
+        }
+        k += 1;
+    }
+    true
+}

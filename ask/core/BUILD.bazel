@@ -1,0 +1,18 @@
+load("@rattle//bazel:rules.bzl", "rattle_library", "rattle_test")
+
+# What bench/ask.py decides and writes: the catalogue the designer sees, the brief, the command for one turn, the
+# design in an answer, what is told back, and each round's row. Pure: no file, no program.
+rattle_library(
+    name = "ask_core",
+    visibility = ["//visibility:public"],
+    deps = [
+        "//pyjson",
+        "//sha256",
+        "@rattle//library/std",
+    ],
+)
+
+rattle_test(
+    name = "ask_core_test",
+    crate = ":ask_core",
+)
