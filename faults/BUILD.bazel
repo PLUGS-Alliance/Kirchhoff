@@ -1,4 +1,4 @@
-load("@rattle//bazel:rules.bzl", "rattle_library", "rattle_test")
+load("@rattle//bazel:rules.bzl", "rattle_binary", "rattle_library", "rattle_test")
 
 # The planted faults: bench/faults/faults.py's core in Rattle. Pure: it takes the files' contents and returns what the
 # Python writes and prints. Each edit is checked by changed.rt, which is proved to mean that the edit changed exactly
@@ -43,4 +43,24 @@ rattle_library(
 rattle_test(
     name = "golden_test",
     crate = ":golden",
+)
+
+# `bazel run //faults:cli -- plant|review|tell ...`: faults.py's command line for the steps that need no station. It starts
+# the model's program through //run, so it is unproved; the decisions are the library's. `run` stays in Python.
+rattle_binary(
+    name = "cli",
+    srcs = glob(["main/**"]),
+    cc_deps = [],
+    proofs = [],
+    proved = False,
+    root = "main/main.rs",
+    specs = [],
+    visibility = ["//visibility:public"],
+    deps = [
+        ":faults",
+        "//ask/core:ask_core",
+        "//pyjson",
+        "//run",
+        "@rattle//library/std",
+    ],
 )
