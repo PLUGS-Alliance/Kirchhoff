@@ -24,7 +24,10 @@ rattle_binary(
     proofs = [],
     root = "src/main.rs",
     specs = [],
-    visibility = ["//server_tests:__pkg__"],
+    visibility = [
+        "//example:__pkg__",
+        "//server_tests:__pkg__",
+    ],
     deps = [
         ":drawing_server",
         "@rattle//library/std",
