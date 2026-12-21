@@ -96,7 +96,7 @@ Each port is merged into `whole-bench` only once it gives the Python's results o
 | one generator; stages 6 to 10 | `draw/`, `place/` | merged (5dadda3) | byte for byte, every file, at seeds 7, 11 and 13 | xoshiro256** and SplitMix64's integer steps; FNV-1a |
 | `grade.py`, `mcp.py`, the stamp | `engine/` | in progress | | |
 | `runs/log.py`, `review/check.py`, `keep.py`, `ask.py` | new crates | in progress | | |
-| stages 1 to 5 | `place/` or beside it | in progress | | |
+| stages 1 to 5 | `lifecycle/`, `lifecycle/judge/`, beside `place/` | on branch `rattle-stages`, for the integrating session's check | byte for byte, every file of all ten stages, stamps included, at seeds 7 and 11 (77 files a seed) | the verdict of stages 3 and 4 is the reference's expected misses and false alarms each under 1/2, and reads nothing else; the detection score is never under 0; a plan's chance of a clean pass is in [0, 1] |
 | `deck.py`, `judge.py`, `rooms.py`, `solve.py` | the twin's circuit station | waits for the two twin branches | | |
 
 What a port found in the Python is in `review/findings.json`, with a fate for each: a hand-in could replace a board part (`J1_B`), three wiring rules the brief never stated, a stage 3 verdict that rests on one draw.

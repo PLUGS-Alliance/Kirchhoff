@@ -214,6 +214,45 @@ impl Value {
         out
     }
 
+    /// `json.dumps(self, separators=(',', ':'))`: no spaces, keys in their order.
+    pub fn dumps_compact(&self) -> String {
+        let mut out = String::new();
+        self.write_compact(&mut out);
+        out
+    }
+
+    fn write_compact(&self, out: &mut String) {
+        match self {
+            Value::List(items) => {
+                out.push('[');
+                let mut first = true;
+                for item in items {
+                    if !first {
+                        out.push(',');
+                    }
+                    first = false;
+                    item.write_compact(out);
+                }
+                out.push(']');
+            }
+            Value::Obj(fields) => {
+                out.push('{');
+                let mut first = true;
+                for (k, v) in fields {
+                    if !first {
+                        out.push(',');
+                    }
+                    first = false;
+                    quote(k, out);
+                    out.push(':');
+                    v.write_compact(out);
+                }
+                out.push('}');
+            }
+            _ => self.write(out, false, false, 0),
+        }
+    }
+
     fn write(&self, out: &mut String, indent: bool, sort: bool, depth: usize) {
         match self {
             Value::Null => out.push_str("null"),
@@ -426,6 +465,83 @@ pub fn round_to(x: f64, places: usize) -> f64 {
         return x;
     }
     fixed(x, places).parse().unwrap()
+}
+
+/// `f'{x:.Pg}'` in Python: P significant digits (at least 1), trailing zeros dropped, and an exponent when the decimal
+/// exponent is under -4 or at least P.
+pub fn general_p(x: f64, precision: usize) -> String {
+    let p = if precision == 0 { 1 } else { precision };
+    if x.is_nan() {
+        return String::from("nan");
+    }
+    if x.is_infinite() {
+        return String::from(if x > 0.0 { "inf" } else { "-inf" });
+    }
+    if x == 0.0 {
+        return String::from(if x.is_sign_negative() { "-0" } else { "0" });
+    }
+    let text = format!("{:.*e}", p - 1, x);
+    let at = text.find('e').unwrap();
+    let e: i32 = text[at + 1..].parse().unwrap();
+    if e < -4 || e >= p as i32 {
+        let mut mantissa = String::from(&text[..at]);
+        if mantissa.contains('.') {
+            while mantissa.ends_with('0') {
+                mantissa.pop();
+            }
+            if mantissa.ends_with('.') {
+                mantissa.pop();
+            }
+        }
+        let size = e.abs();
+        return format!("{}e{}{}{}", mantissa, if e < 0 { '-' } else { '+' }, if size < 10 { "0" } else { "" }, size);
+    }
+    let mut out = format!("{:.*}", (p as i32 - 1 - e) as usize, x);
+    if out.contains('.') {
+        while out.ends_with('0') {
+            out.pop();
+        }
+        if out.ends_with('.') {
+            out.pop();
+        }
+    }
+    out
+}
+
+/// `f'{x:.N%}'` in Python: x times 100 as a double, at N places, and a percent sign.
+pub fn percent(x: f64, places: usize) -> String {
+    let mut out = fixed(x * 100.0, places);
+    out.push('%');
+    out
+}
+
+/// Commas between each three digits of the whole part of a number already written out, as Python's `,` option.
+fn commas(text: &str) -> String {
+    let (sign, rest) = if text.starts_with('-') { ("-", &text[1..]) } else { ("", text) };
+    let (whole, tail) = match rest.find('.') {
+        Some(at) => (&rest[..at], &rest[at..]),
+        None => (rest, ""),
+    };
+    let digits: Vec<char> = whole.chars().collect();
+    let mut out = String::from(sign);
+    for (k, c) in digits.iter().enumerate() {
+        if k > 0 && (digits.len() - k) % 3 == 0 {
+            out.push(',');
+        }
+        out.push(*c);
+    }
+    out.push_str(tail);
+    out
+}
+
+/// `f'{x:,.Nf}'` in Python.
+pub fn thousands(x: f64, places: usize) -> String {
+    commas(&fixed(x, places))
+}
+
+/// `f'{n:,}'` of a Python int.
+pub fn int_thousands(n: i64) -> String {
+    commas(&format!("{}", n))
 }
 
 /// `f'{x:g}'` in Python: six significant digits, trailing zeros dropped, and an exponent outside 1e-4 to 1e6.

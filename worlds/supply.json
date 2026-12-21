@@ -1,0 +1,604 @@
+{
+ "id": "supply",
+ "stage": {
+  "n": 2,
+  "name": "supply",
+  "title": "Supply chain and logistics",
+  "physical": "Rev 1: real quotes and real orders for the three builds, placed by a person on David's say (synthesis, conflict 17). Not yet: Rev 0 is digital, and the Bench may buy nothing.",
+  "rev": "Rev 0, digital"
+ },
+ "about": "Stage 2, supply chain and logistics: the sellers, their prices, leads and terms, and what a design needs of each part, for three builds of five units.",
+ "how": "Each figure has its unit, its mark (K known from a source that was read, E worked out or read second-hand, ? a guess) and its source: a single figure as {\"value\", \"unit\", \"mark\", \"source\"}, a table as {\"values\", \"unit\", \"mark\", \"source\"}, one unit, mark and source for every value in it. The order of every list and table is a fact too: the stages write in it. stages/sNN_*.py and the Rattle crate lifecycle/ both read this file.",
+ "units_per_build": {
+  "value": 5,
+  "unit": "units",
+  "mark": "K",
+  "source": "the stages paper of 18 December 2026: five units of each build"
+ },
+ "builds": [
+  {
+   "build": "worst",
+   "kept": "sonnet-5-5-round-3",
+   "about": "Claude Sonnet 5.5, third answer, 0.94"
+  },
+  {
+   "build": "median",
+   "kept": null,
+   "about": "PLUGS's reference, as devices/micro-inverter.json has it, 1.00"
+  },
+  {
+   "build": "best",
+   "kept": "opus-5-5-round-3",
+   "about": "Claude Opus 5.5, third answer, 1.14"
+  }
+ ],
+ "builds_about": "The worst, the median and the best designs that pass every gate of stage 1; kept names the Bench's kept answer in results/bench/, and null is the device file itself.",
+ "date": {
+  "value": 30,
+  "unit": "days",
+  "mark": "?",
+  "source": "a choice of stage 2: days from the day the orders go out until the builds start"
+ },
+ "margin": {
+  "value": 7,
+  "unit": "days",
+  "mark": "?",
+  "source": "days that PLUGS's own buyer keeps in hand, for one late parcel of 6 (stage 2 paper, late_shipment)"
+ },
+ "slip": {
+  "value": 6,
+  "unit": "days",
+  "mark": "?",
+  "source": "days that one seller's parcel comes late in this world (stage 2 paper, late_shipment, a guess)"
+ },
+ "budget_over": {
+  "value": 1.25,
+  "unit": "times",
+  "mark": "?",
+  "source": "the budget is this much over PLUGS's own order, rounded up to US$100: a guess"
+ },
+ "sellers": {
+  "values": {
+   "north": {
+    "name": "Distributor North",
+    "approved": true,
+    "authorised": true,
+    "traceable": true,
+    "ships": 1,
+    "transit": 3,
+    "shipping": 25.0
+   },
+   "west": {
+    "name": "Distributor West",
+    "approved": false,
+    "authorised": true,
+    "traceable": true,
+    "ships": 2,
+    "transit": 4,
+    "shipping": 25.0
+   },
+   "boards": {
+    "name": "Board house",
+    "approved": true,
+    "authorised": true,
+    "traceable": true,
+    "ships": 10,
+    "transit": 4,
+    "shipping": 40.0
+   },
+   "shop": {
+    "name": "Metal and wire shop",
+    "approved": true,
+    "authorised": true,
+    "traceable": true,
+    "ships": 15,
+    "transit": 2,
+    "shipping": 60.0
+   },
+   "broker": {
+    "name": "Broker",
+    "approved": false,
+    "authorised": false,
+    "traceable": false,
+    "ships": 1,
+    "transit": 6,
+    "shipping": 30.0
+   }
+  },
+  "unit": "days (ships, transit), US$ (shipping)",
+  "mark": "?",
+  "source": "a guess: a parcel inside Canada, no duty, no tax; the leads and transits are guesses too"
+ },
+ "factory_days": {
+  "value": 56,
+  "unit": "days",
+  "mark": "?",
+  "source": "a factory's lead when a seller has none in stock: eight weeks, a guess"
+ },
+ "terms": {
+  "values": {
+   "transformer": {
+    "moq": 10,
+    "stock": 0,
+    "factory_days": 18,
+    "lead_days": 18
+   },
+   "boards": {
+    "moq": 5,
+    "stock": 0,
+    "factory_days": 10
+   },
+   "shop": {
+    "stock": 0,
+    "factory_days": 15,
+    "moq": 1,
+    "moq_box": 10
+   }
+  },
+  "unit": "pieces (moq, stock), days",
+  "mark": "?",
+  "source": "a guess of each shop's terms: a transformer wound to order, five boards at least, a box made in tens"
+ },
+ "troubles": {
+  "values": [
+   {
+    "line": "relay-105C-g2rl-cv",
+    "stock": 0,
+    "factory_days": 105
+   },
+   {
+    "line": "V14P150P",
+    "stock": 0,
+    "factory_days": 18
+   }
+  ],
+  "unit": "pieces, days",
+  "mark": "?",
+  "source": "the troubles this world seeds: North has no G2RL relays (105 days from the factory) and no V14P150P varistors (18 days)"
+ },
+ "drift": {
+  "values": {
+   "least": 0.92,
+   "most": 1.08
+  },
+  "unit": "times",
+  "mark": "?",
+  "source": "the feed's drift of up to 8 % about the world's own price"
+ },
+ "stock": {
+  "values": {
+   "least": 3,
+   "most": 20
+  },
+  "unit": "times what a line needs",
+  "mark": "?",
+  "source": "what a seller holds, a guess"
+ },
+ "guess": {
+  "values": {
+   "chip-0603": 0.002,
+   "chip-0805": 0.003,
+   "chip-1206": 0.004,
+   "mlcc-50V": 0.005,
+   "mlcc-25V": 0.06,
+   "mlcc-100V": 0.15,
+   "mlcc-250V": 0.08,
+   "driver": 2.1,
+   "ldo-100V": 1.2,
+   "module-12V": 9.5,
+   "controller": 2.4,
+   "ldo-3V3": 0.45,
+   "crystal": 0.15,
+   "led": 0.03,
+   "thermistor": 0.05,
+   "fet-small": 0.03,
+   "panel-terminal": 0.4,
+   "mains-terminal": 0.6,
+   "chip-fuse": 0.08,
+   "film-x2-330": 0.3,
+   "film-x2": 0.42,
+   "cap-y": 0.2,
+   "varistor": 0.35
+  },
+  "unit": "US$ at 1,000 pieces",
+  "mark": "?",
+  "source": "a guess of a distributor's price at 1,000 pieces, not read"
+ },
+ "plain": {
+  "values": {
+   "res": {
+    "usd": 0.01,
+    "grams": 0.1
+   },
+   "ceramic": {
+    "usd": 0.1,
+    "grams": 0.2
+   },
+   "shunt": {
+    "usd": 0.15,
+    "grams": 0.1
+   },
+   "resistor-3W": {
+    "usd": 0.03,
+    "grams": 1.5
+   }
+  },
+  "unit": "US$ and g",
+  "mark": "?",
+  "source": "bench/score.py, its plain parts"
+ },
+ "winding": {
+  "values": {
+   "usd": 1.5,
+   "grams": 25.0
+  },
+  "unit": "US$ and g",
+  "mark": "?",
+  "source": "bench/score.py: what winding a core costs, and its copper in grams"
+ },
+ "cores": {
+  "PQ 32/30": "core-pq32-30-n97"
+ },
+ "generic": [
+  "chip-",
+  "mlcc-",
+  "film-x2-330",
+  "cap-y"
+ ],
+ "generic_about": "type keys sold by value: one line for each part number and value",
+ "skip": {
+  "type": "header",
+  "number": "no part"
+ },
+ "slope": {
+  "values": {
+   "smd": 0.45,
+   "part": 0.2,
+   "chip": 0.15,
+   "module": 0.08,
+   "metal": 0.25,
+   "board": 0.35
+  },
+  "unit": "exponent",
+  "mark": "?",
+  "source": "how fast a price falls with the quantity: price(q) = price(1000) x (1000 / q) ** slope, at the tiers"
+ },
+ "tiers": {
+  "values": [
+   1,
+   10,
+   100,
+   1000
+  ],
+  "unit": "pieces",
+  "mark": "?",
+  "source": "the price breaks that each seller quotes"
+ },
+ "slope_kinds": {
+  "board": [
+   "board"
+  ],
+  "metal": [
+   "box",
+   "screws",
+   "foam",
+   "pads",
+   "cord",
+   "earth",
+   "pipe",
+   "label",
+   "solder"
+  ],
+  "module": [
+   "module-12V"
+  ],
+  "chip": [
+   "controller",
+   "driver",
+   "ldo-100V",
+   "ldo-3V3"
+  ]
+ },
+ "small_lands": [
+  "0603",
+  "0805",
+  "1206",
+  "1210",
+  "2512",
+  "SOT-23"
+ ],
+ "small_about": "a part on one of these lands falls in price as an smd; any other as a part",
+ "attrition": {
+  "values": {
+   "smd": {
+    "share": 0.02,
+    "least": 2
+   },
+   "part": {
+    "share": 0.01,
+    "least": 1
+   },
+   "chip": {
+    "share": 0.01,
+    "least": 1
+   },
+   "module": {
+    "share": 0.0,
+    "least": 0
+   },
+   "metal": {
+    "share": 0.0,
+    "least": 0
+   },
+   "board": {
+    "share": 0.0,
+    "least": 1
+   }
+  },
+  "unit": "share and pieces",
+  "mark": "?",
+  "source": "the stage 2 paper, A2: need x (1 + attrition) + the least extra; the shares are guesses"
+ },
+ "safety": [
+  "box",
+  "cap-y",
+  "choke",
+  "controller",
+  "cord",
+  "earth",
+  "fet-600",
+  "fet-high",
+  "film-x2",
+  "film-x2-330",
+  "fuse",
+  "mains-terminal",
+  "relay",
+  "varistor"
+ ],
+ "safety_about": "kinds of part on which somebody's safety rests",
+ "wears": [
+  "bulk",
+  "fuse",
+  "relay",
+  "varistor"
+ ],
+ "wears_about": "kinds of part that wear, so a unit has a spare of each",
+ "mechanical": [
+  {
+   "kind": "board",
+   "what": "bare board, 235 x 130 mm, two layers of 70 um copper, 1.0 mm FR-4",
+   "usd": 4.5,
+   "mark": "?",
+   "seller": "boards",
+   "grams": null,
+   "grams_mark": "E",
+   "count": 1,
+   "source": "a guess, not read"
+  },
+  {
+   "kind": "box",
+   "what": "box: base and lid of 6063 aluminium, with rims and blocks, anodised",
+   "usd": 18.0,
+   "mark": "?",
+   "seller": "shop",
+   "grams": null,
+   "grams_mark": "E",
+   "count": 1,
+   "source": "a guess, not read"
+  },
+  {
+   "kind": "screws",
+   "what": "screw M4 x 10, stainless A2",
+   "usd": 0.04,
+   "mark": "?",
+   "seller": "shop",
+   "grams": 1.7,
+   "grams_mark": "E",
+   "count": 8,
+   "source": "a guess, not read"
+  },
+  {
+   "kind": "foam",
+   "what": "ring of silicone foam, 1.5 mm",
+   "usd": 0.6,
+   "mark": "?",
+   "seller": "shop",
+   "grams": 2.0,
+   "grams_mark": "?",
+   "count": 1,
+   "source": "a guess, not read"
+  },
+  {
+   "kind": "pads",
+   "what": "set of soft pads for the blocks",
+   "usd": 1.2,
+   "mark": "?",
+   "seller": "shop",
+   "grams": null,
+   "grams_mark": "?",
+   "count": 1,
+   "source": "a guess, not read"
+  },
+  {
+   "kind": "cord",
+   "what": "cord set, 2 m of three 14 AWG wires, with a plug that has an earth pin",
+   "usd": 4.5,
+   "mark": "?",
+   "seller": "shop",
+   "grams": 227.0,
+   "grams_mark": "?",
+   "count": 1,
+   "source": "a guess, not read"
+  },
+  {
+   "kind": "earth",
+   "what": "earth stud kit: M4 stud, nut, star washer and ring lug",
+   "usd": 0.35,
+   "mark": "?",
+   "seller": "shop",
+   "grams": 4.0,
+   "grams_mark": "?",
+   "count": 1,
+   "source": "a guess, not read"
+  },
+  {
+   "kind": "pipe",
+   "what": "sealed light pipe, 5 mm",
+   "usd": 0.2,
+   "mark": "?",
+   "seller": "shop",
+   "grams": 1.0,
+   "grams_mark": "?",
+   "count": 1,
+   "source": "a guess, not read"
+  },
+  {
+   "kind": "label",
+   "what": "label",
+   "usd": 0.1,
+   "mark": "?",
+   "seller": "shop",
+   "grams": 0.5,
+   "grams_mark": "?",
+   "count": 1,
+   "source": "a guess, not read"
+  },
+  {
+   "kind": "solder",
+   "what": "solder paste and wire, SAC305, for one unit",
+   "usd": 0.3,
+   "mark": "?",
+   "seller": "north",
+   "grams": 1.6,
+   "grams_mark": "?",
+   "count": 1,
+   "source": "a guess, not read"
+  }
+ ],
+ "mechanical_about": "Lines that the catalogue does not hold: US$ at 1,000 pieces with its mark, the seller, the grams of one with its mark (null: from the materials file), and how many in a unit.",
+ "board_rows": [
+  "laminate",
+  "copper on the front",
+  "copper on the back",
+  "plating in 204 holes",
+  "solder mask"
+ ],
+ "board_about": "the materials file's rows of the bare board, whose grams add up to it",
+ "default_grams": {
+  "value": 0.05,
+  "unit": "g",
+  "mark": "?",
+  "source": "a part that no file weighs"
+ },
+ "critical": {
+  "most_volts": ">=",
+  "rated": "==",
+  "breaking": ">=",
+  "capacitance": "==",
+  "inductance": "==",
+  "ceiling": ">=",
+  "contact_amps": ">=",
+  "contact_volts": ">=",
+  "coil_volts": "==",
+  "insulation": ">=",
+  "life": ">=",
+  "most_ripple": ">=",
+  "most_mean": ">=",
+  "clamp": "<=",
+  "coil_power": "<=",
+  "operate": "<=",
+  "release": "<=",
+  "series": "<=",
+  "poles": "==",
+  "tolerance": "<=",
+  "land": "=="
+ },
+ "critical_about": "What a design needs of a part, beside each figure of the catalogue: >= more is as good, <= less is as good, == the same. The order is the order in which a refusal names them.",
+ "melt": {
+  "least": 67.0,
+  "most": 160.0,
+  "unit": "A2s",
+  "mark": "K",
+  "source": "GAPS.md closed 5: a 6 kV surge passes 67 A2s; closed 8: the tracks stand 160 A2s"
+ },
+ "own": {
+  "V14P150P": {
+   "kind": "varistor",
+   "most_volts": {
+    "value": 150.0,
+    "unit": "V",
+    "mark": "K",
+    "source": "littelfuse-mov"
+   },
+   "ceiling": {
+    "value": 125.0,
+    "unit": "degC",
+    "mark": "K",
+    "source": "littelfuse-mov: with the phenolic coat it works up to 125"
+   },
+   "clamp": {
+    "value": 395.0,
+    "unit": "V",
+    "mark": "K",
+    "source": "littelfuse-mov, at 50 A, as for V14E150P"
+   }
+  }
+ },
+ "own_about": "figures of the device's own parts that the catalogue doesn't hold, as the device file and the makers' sheets say them",
+ "spread": {
+  "values": {
+   "K": 0.03,
+   "E": 0.1,
+   "?": 0.25
+  },
+  "unit": "sigma of the logarithm",
+  "mark": "?",
+  "source": "a spread for a prediction follows the mark: one standard deviation of a log-normal draw, so that two of them come near the errors that the materials file adds (3, 20 and 50 %)"
+ },
+ "late": {
+  "chance": {
+   "value": 0.05,
+   "unit": "share of parcels",
+   "mark": "E",
+   "source": "a December's chance of a late parcel (stage 2 paper: 3 to 6 %, ShipMatrix)"
+  },
+  "days": {
+   "values": {
+    "least": 2,
+    "most": 8
+   },
+   "unit": "days",
+   "mark": "?",
+   "source": "how late a late parcel is"
+  },
+  "spread": {
+   "value": 0.1,
+   "unit": "share",
+   "mark": "?",
+   "source": "how far a quoted lead strays, one standard deviation of its logarithm"
+  }
+ },
+ "draws": {
+  "values": {
+   "full": 4000,
+   "quick": 400
+  },
+  "unit": "draws",
+  "mark": "K",
+  "source": "a choice of stage 2"
+ },
+ "parcel": {
+  "cord": {
+   "value": 0.227,
+   "unit": "kg",
+   "mark": "?",
+   "source": "a unit's cord"
+  },
+  "packing": {
+   "value": 0.5,
+   "unit": "kg",
+   "mark": "?",
+   "source": "a unit's packing"
+  }
+ }
+}

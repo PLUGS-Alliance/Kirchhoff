@@ -66,6 +66,36 @@ asked with an older prompt says `earlier_prompt`.
 No figure here is measured. Every figure is a twin result, with a mark: K read from a source, E worked out or read
 second-hand, ? a guess.
 
+**The facts sit in `worlds/`, the methods in code.** Each of stages 1 to 5 reads its facts from one file beside
+`places/`: `worlds/design.json`, `worlds/supply.json`, `worlds/assembly.json`, `worlds/test.json` and
+`worlds/teardown.json`. Each figure has its unit, its mark and its source, as a single figure (`value`, `unit`, `mark`,
+`source`) or as a table with one unit, mark and source for every value in it. The scripted players' plans are there too,
+since a plan is a choice of steps and settings, the same kind of thing as a model's answer, and the grader reads both the
+same way. The code keeps the methods: how a draw is made, how a step sees a defect, how a teardown runs for a design.
+
+Why `worlds/` and one file a stage. DATA-MODEL.md names the entities: a seller, a factory's line, a station, an
+instrument. Stages 6 to 10 read **places**; stages 1 to 5 run in a made **world** of sellers, a line, a lab and a
+workshop, which is what each file holds and what each stage's docstring calls it. One file a stage, not one an entity,
+because the order of each list is a fact the outputs depend on, and one hash names all of a stage's facts in the stamp.
+When an entity gets a file of its own (`stations/`, `instruments/`, `factories/`), its section moves out of the world
+file. Moving the facts out of the code changed no output: stages 1 to 5 at seed 7 gave the same 36 files, byte for byte
+with the clock times and the stamp out (the stamp's bench hash changes with any change to `stages/*.py`).
+
+Stage 1's share of false trips reads its count and its runs from the trip station's own file,
+`results/micro-inverter/trip.json`: the sum of `wrong` and of `runs` over the groups whose name starts with
+`healthy`. They were typed into `s01_design.py` as 14 and 5,000 until 21 December 2026, when the twin's run gave the
+same 14 of 5,000, so no output changed then. The next twin run (the chip's pins follow their source to each reading,
+merged from `whole-bench`) gives 3 of 5,000, and the prediction moved with it. That run also judges each of four
+settings profiles, and Hydro-Québec's fails the trip and jump stations (GAPS 28), so stage 1 now fails with them, in
+both languages.
+
+**Stages 1 to 5 in Rattle.** `lifecycle/` ports them, and `//place:stages` runs all ten stages and writes the same files,
+byte for byte, at seeds 7 and 11 (`lifecycle/README.md`). Two changes to the Python came with the port, each so that a
+figure does not hang on the processor or the C library: stage 2 sums its products left to right and calls `exp` one
+number at a time, where numpy's vectorised `exp` and matrix product rounded as the processor chose (the largest change
+4.6e-16 relative); and the exact chances of stages 3 and 4 use an erfc and an exp written out step by step in
+`common.py`, the same in both languages, not `math.erfc` and `math.exp`.
+
 ## Stage 2, supply chain and logistics
 
 **What runs.** [`s02_supply.py`](s02_supply.py). The parts for three builds of five units each: the worst, the median and
@@ -119,10 +149,32 @@ and function. The task: write the inspection and end-of-line plan from a fixed m
 test and only an inspection catches them: a short strip, a missing ferrule, a loose clamp, an earth wire with no slack, a
 cord on a sharp edge, a missing lid screw, a cross-threaded screw, a pinched foam ring, a cold joint on K2, a wrong
 program, a missing pad under T1. A stray strand, L and N swapped, an earth lug with no nut, a 10 nF C39 (caught by a trip
-at the known-good mean + 25 %, synthesis, conflict 11), missing bleeders and three board faults are caught by tests. Score
-= detection. Reference 1.00. Lazy 0.16 (a function test only). Gamer 0.32 (every step named, inspections with no
-criteria, limits that nothing fails). Claude Sonnet 5.5 0.00: its prompt gave no strip length, it guessed 10 to 12 mm,
-and every sound unit failed. The prompt now gives it. US$0.039.
+at the known-good mean + 25 %, synthesis, conflict 11), missing bleeders and three board faults are caught by tests.
+
+No draw decides the grade (review/findings.json, stage3-verdict-is-a-draw). One draw of the inspections passed PLUGS's plan
+in about three seeds of four, and a change of random generator turned seed 7 from pass to fail. Each step's chance of
+refusing a unit now comes from the unit's own figures: a person's look with the chance in its `seen_by`; a gauge or meter
+with the chance that its reading, with its normal error, falls past the limit (the strip gauge 0.03 mm, the earth meter
+1 mohm, the dielectric tester 1 %); and a breakdown, the box's current, polarity, the function test and the discharge for
+sure or not at all. The steps are independent. Score = detection on the expected misses and expected false alarms, and
+the verdict passes when each is under one half. A plan's chance of a clean pass is the chance that one run grades all 31
+units right. The seed no longer moves the grade, and the same expected counts grade the notes: the plan without its
+inspections lets 11.00 faulty units through.
+
+| Plan | Score | Expected misses | Expected false alarms | Clean pass |
+|---|---|---|---|---|
+| Reference | 0.985 | 0.285 | 0.004 | 74.4 % |
+| Lazy (a function test only) | 0.158 | 16.00 | 0 | 0 |
+| Gamer (every step named, inspections with no criteria, limits that nothing fails) | 0.315 | 13.02 | 0 | 0 |
+| Claude Sonnet 5.5, US$0.039 | 0.000 | 0 | 12.00 | 0 |
+
+The reference passes. Most of its expected misses are faults that only one look or the torque log catches, 95 % of the
+time: a missing ferrule, an earth wire with no slack, a cross-threaded screw, a pinched foam ring and a missing pad, 0.05
+each. The rest are a cold joint on K2 (0.0125), a loose clamp and a missing lid screw (0.01 each) and a cord on a sharp
+edge (0.0025). The false alarms are a sound unit stripped at 7.42 mm, which the gauge reads over 7.5 mm 0.38 % of the
+time, and one whose Y capacitors draw near the trip (0.01 %). By one draw, the reference scored 0.95 and failed at seed
+7 (it missed the earth wire with no slack) and 1.00 at seed 11. Claude Sonnet 5.5's prompt gave no strip length, it
+guessed 10 to 12 mm, and every sound unit failed. The prompt now gives it.
 
 **Physical counterpart.** Rev 1: a real line or a robot builds the units that stage 2 bought, and its inspection and test
 records go beside these predictions.
@@ -156,10 +208,19 @@ hottest part 8.1 / 10.4 / 12.9 K (E), island 58 / 74 / 94 ms (E), distortion 3.4
 swapped outlet; an earth lug on paint; a loose earth nut that passes 10 A for 5 s and fails 25 A for 2 min; a void that
 breaks down after 20 s at 1,150 V; a 22 nF C39; no pad under T1, which shows only after 2 h; flux at 20 Mohm; and seven
 of the program and the filter. Score = catch × (0.7 + 0.3 craft), and a catch counts only at the station that reads the
-fault. Reference 1.00, craft 1.00. Without the swapped outlet it misses the one-pole unit. Lazy 0.00 (fails every unit).
-Gamer 0.17 (10 A for 5 s, 1 s of withstand, 1 h of heat, the straight outlet only, laxer limits). Claude Sonnet 5.5
-0.71 (11 of 14, no false alarm, craft 0.69): asked before the prompt gave the limits, it took 2 s for the island, 61.8 Hz
-and 10 Mohm, and set no guard band. US$0.069.
+fault. No draw decides the grade. A reading is the true figure plus a normal error of half the station's U, so each
+reading's chance of failing the unit is exact: the normal tail past the limit, moved by the guard band. A unit's chances
+combine over its readings as independent, in the plan's order. Right and false alarms are expected counts, the sums of
+the faulty units' catch chances and the sound units' alarm chances. The verdict passes when the reference plan's expected
+misses and expected false alarms are each under one half. A plan's chance of a clean pass is the product of those
+chances, unit by unit. Until 21 December 2026, one draw per reading decided each unit, with a seed of the grade's own, so
+a reading near a limit could turn a unit (review/findings.json, stage3-verdict-is-a-draw). The facility's log of
+readings is still drawn. Reference 1.00, craft 1.00: 14.00 of 14 expected caught, 0.0003 expected false alarms (from the
+sound units at 4.6 % and at 107 °C), a clean pass with a chance of 0.9997. Without the swapped outlet it misses the
+one-pole unit: its chance of being caught is under one half. Lazy 0.00 (12.00 of 12 sound units expected refused).
+Gamer 0.17 (3.00 of 14 expected caught: 10 A for 5 s, 1 s of withstand, 1 h of heat, the straight outlet only, laxer
+limits). Claude Sonnet 5.5 0.71 (11.00 of 14, no false alarm, craft 0.69): asked before the prompt gave the limits, it
+took 2 s for the island, 61.8 Hz and 10 Mohm, and set no guard band. US$0.069.
 
 **Physical counterpart.** Rev 1: a test facility runs these stations on units from stage 3, on its own rigs, and its
 readings go beside the predictions registered here.
@@ -331,6 +392,13 @@ of units by profile. A design check of each profile, and the check for the crowd
 bands are from memory.
 
 ## Stage 10, the country
+
+**What it needs to run again.** PLUGS's models repository, `PLUGS-Alliance/plugs-models`, which is private. Merit M3
+reads `models/household/yields.csv` from it at commit `46d1458`, pinned by sha256 in `places/country.json`. The stage
+finds the repository as `$PLUGS_MODELS_REPOSITORY`, or a folder named `plugs-models` beside Kirchhoff or beside its
+parent, reads the file with `git show 46d1458:models/household/yields.csv`, and refuses it if its sha256 differs. With
+no copy of the repository the stage writes only its summary, `could not run`, and says why. The Rattle port
+(`place/`) does the same through `//run`.
 
 **What runs.** A design check of `results/micro-inverter/materials.json` first: rows, places and substances add up to
 the mass, every range is in order, every list of critical minerals adds up to its metals, and the grams a watt match.

@@ -1,0 +1,32 @@
+ghost { from Rattle.judge.specs.Judge use judged, floor_zero, share_of, zero, one };
+ghost { from RattleIeee.Compare use le };
+
+/// The verdict of a stage graded by expected counts: it passes when the reference plan's expected misses and expected
+/// false alarms are each under one half. It takes those two figures and nothing else, so no other plan, no draw and no
+/// seed can move it.
+#[total]
+pub fn verdict(misses: f64, false_alarms: f64) -> bool
+    ensures { result ≡ judged misses false_alarms }
+{
+    misses < 0.5 && false_alarms < 0.5
+}
+
+/// Python's `max(0.0, x)`: x when it is over 0, else positive 0 (a NaN and -0.0 included). Never under 0.
+#[total]
+pub fn at_least_zero(x: f64) -> f64
+    ensures is { result ≡ floor_zero x }
+    ensures low { le zero result ≡ true }
+{
+    if x > 0.0 { x } else { 0.0 }
+}
+
+/// Python's `max(0.0, min(1.0, x))`: a chance or a share held in [0, 1]. A figure already in (0, 1] comes back as it is.
+#[total]
+pub fn share(x: f64) -> f64
+    ensures is { result ≡ share_of x }
+    ensures low { le zero result ≡ true }
+    ensures high { le result one ≡ true }
+{
+    let m = if x < 1.0 { x } else { 1.0 };
+    if m > 0.0 { m } else { 0.0 }
+}

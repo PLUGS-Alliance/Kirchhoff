@@ -19,12 +19,12 @@
    "specification/classes/micro-inverter.json": "08be0db8ee2b8d31471fff7485829d655ea0d44022430b35fa31d1d564b95127",
    "specification/common.json": "b583be2918be0508564c13b184861b2d95b28370a1bd83d3189ca4cddfbb5820"
   },
-  "limits": "requirements/limits/micro-inverter.json@bf06bfa404f5",
-  "tests": "requirements/micro-inverter.json@c797f9ad616e",
-  "bench": "87 files of graders@6ee17c574410",
+  "limits": "requirements/limits/micro-inverter.json@c9b023693e2f",
+  "tests": "requirements/micro-inverter.json@ac469d1044db",
+  "bench": "117 files of graders@4dc1fa7081b5",
   "pool": "24 files@d0394692e219",
   "weights": "bench/weights.json@477975a134f1",
-  "id": "66597c751045"
+  "id": "0c16c2ebd6d7"
  },
  "grades": {
   "reference": {
@@ -79,18 +79,18 @@
   {
    "what": "parts of one unit at 1,000 pieces, worst build (Claude Sonnet 5.5, third answer, 0.94)",
    "unit": "US$",
-   "p5": 98.77377431090511,
+   "p5": 98.77377431090513,
    "p50": 109.57313971693185,
-   "p95": 122.71192056480318,
+   "p95": 122.71192056480317,
    "mark": "E",
    "source": "catalogue and stage 2's guesses, each drawn by its mark"
   },
   {
    "what": "parts of one unit at 1,000 pieces, median build (PLUGS's reference, as devices/micro-inverter.json has it, 1.00)",
    "unit": "US$",
-   "p5": 93.43276054664281,
+   "p5": 93.43276054664285,
    "p50": 102.91419634642358,
-   "p95": 114.64710703001339,
+   "p95": 114.6471070300134,
    "mark": "E",
    "source": "catalogue and stage 2's guesses, each drawn by its mark"
   },
@@ -99,16 +99,16 @@
    "unit": "US$",
    "p5": 90.92219717793581,
    "p50": 101.63484086891415,
-   "p95": 114.03558848325237,
+   "p95": 114.03558848325233,
    "mark": "E",
    "source": "catalogue and stage 2's guesses, each drawn by its mark"
   },
   {
    "what": "cost of PLUGS's order for the three builds, with shipping",
    "unit": "US$",
-   "p5": 4913.553635005774,
+   "p5": 4913.553635005773,
    "p50": 5359.001590936521,
-   "p95": 5887.7327291927695,
+   "p95": 5887.73272919277,
    "mark": "E",
    "source": "the same draws, at the price break of each quantity"
   },
