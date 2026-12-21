@@ -11,7 +11,7 @@ From the micro-inverter's device file, the board room's log and one new product 
 | Output | What it is |
 | --- | --- |
 | `board3d.kicad_pcb` | The released board for KiCad. The stack is 1.0 mm, as the design says, not KiCad's default 1.6 mm. 115 of the 131 parts carry KiCad's own 3D model, each turned and offset onto the land the board room drew. Six mounting holes are added. |
-| `board.glb` | KiCad's 3D picture of that board (11 MB). |
+| `board.glb` | KiCad's 3D picture of that board (11 MB). It is made again by `make.sh` and is not committed. |
 | `product.glb` | The rest of the device, as solids from the product file (1.5 MB). It holds the machined box and lid, the gasket, the lid's eight screws and the nuts in the rim, the blocks and gap pads that cool the board, and the liner. It also holds the bosses and nylon screws that hold the board down, and the lid's pedestals. It adds two MC4 inputs, a cord grip, an earth stud and a light pipe, and the 16 parts that KiCad has no model for, drawn from their datasheets. It ends with the six wires inside. |
 | `bom.csv` | 55 lines covering all 131 parts. Each line gives the maker's order number with its mark: 57 orders known (K), 16 estimated (E) and 12 guessed (?) across the catalogue. The two transformers are listed as made to order, from their TDK core and former. |
 | `mechanical.csv` | 24 lines: the box, the screws, the sheets, what goes through the walls, each wire with its cut length, and the ferrules, lugs and label. |
@@ -19,7 +19,8 @@ From the micro-inverter's device file, the board room's log and one new product 
 | `findings-insulation.json` | How far every piece of bare metal stands from the earthed box. |
 | `findings-picture.json` | How KiCad's models compare with the datasheets. |
 | `labels.json` | What each part is and what to order, for the viewer. |
-| `viewer/` | The phone viewer: tilt, open, X-ray, cut away, tap a part to see its order number and what the checks found on it. |
+| `viewer/` | The phone viewer: tilt, open, X-ray, cut away, tap a part to see its order number and what the checks found on it. `make.sh` copies it and its files here; it is not committed. |
+| `shots/` | Eight pictures for posting, 3200 by 2000 pixels: closed, open, inside, X-ray, cut away, from above, the wire entries and the clearances that fail. |
 
 Run it from the repository's root, after the twin's board room:
 
