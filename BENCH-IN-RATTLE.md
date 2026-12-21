@@ -1,6 +1,8 @@
 # Moving the Bench's Python to Rattle: a plan
 
-David asked on 20 December 2026: why is any of this in Python, when Kirchhoff is written in Rattle? This file answers that and plans the move. Nothing here has been ported yet.
+David asked on 20 December 2026: why is any of this in Python, when Kirchhoff is written in Rattle? This file answers that and plans the move.
+
+His decision, the same evening: "Unless there is critical reason for other language. Go with rattle everywhere". So every Python file moves, not only the graders. The port started that night with the specification loader, the builder, and the gates and the score. The Python stays only until each port is shown to give the same results, as the reference to compare against.
 
 ## Why it is in Python
 
@@ -38,22 +40,30 @@ Lines are Python lines on `whole-bench` tonight.
 | `bench/family.py` + `family.json` | 441 | builds a hand-in into a device file | **Rattle, proved** | the builder adds only the given board |
 | `bench/deck.py`, `judge.py`, `rooms.py`, `solve.py` | 1,146 | writes ngspice decks for any design, judges the answers, FFT | **the twin's circuit room**, taught to find parts by kind and net; Rattle, unproved at first | one circuit room instead of two. The verdict layer can be proved once the figures are read |
 | `bench/classspec.py`, `scorecard.py` | 351 | scores against the class's rows, writes the scorecard | the scoring part: **Rattle, proved**. The writing stays as glue | the class score is a formula of the rows |
-| stages 1 to 10 (`stages/s*.py`, `common.py`, `place.py`, `bench_device.py`) | 4,286 | each stage's world, its pool and its judge | the **judges and the stamp** go to Rattle, unproved first. The **world generators** stay outside: they write a pool file that is hashed and stamped | a stage's verdict follows from the pool. Whether the world is right remains a matter of sources and marks |
+| stages 1 to 10 (`stages/s*.py`, `common.py`, `place.py`, `bench_device.py`) | 4,286 | each stage's world, its pool and its judge | **Rattle**: the judges and the stamp first, then the world generators, with a random-number generator written in Rattle. Each pool file is hashed and stamped | a stage's verdict follows from the pool. Whether the world is right remains a matter of sources and marks |
 | `bench/grade.py`, `bench/mcp.py` | 236 | one call that grades, over MCP | **tools on Kirchhoff's MCP server** (`server/`, already Rattle), plus a small outside runner | one engine. The runner only moves files |
-| `bench/ask.py` | 125 | gets a design from a model through `claude -p` | **stays outside** | none needed: it judges nothing |
-| `tests/spice.py`, the ngspice runner in `solve.py` | ~80 | runs ngspice in Docker | **stays outside** until a Rattle solver replaces ngspice, if ever | none |
-| `runs/log.py`, `review/check.py` | 299 | the time and token log, the loop-review gates | **stays outside** | bookkeeping, not grading |
-| `bench/faults/`, `bench/test.py`, `tests/*.py` | ~2,600 | plants faults, tests | **stay as test drivers**. New Rattle code gets `#[test]` functions | |
-| `viewer/`, `papers/`, `materials/`, `firmware/build.py`, `stations_table.py`, `keep.py`, `compare.py` | ~3,200 | pictures, papers, build scripts, tables | **stay outside** | they show results and grade nothing |
+| `bench/ask.py` | 125 | gets a design from a model through `claude -p` | **Rattle**, starting `claude` through the `run` crate | none needed: it judges nothing |
+| `tests/spice.py`, the ngspice runner in `solve.py` | ~80 | runs ngspice in Docker | **Rattle**, starting Docker through the `run` crate. ngspice itself stays a C program in KiCad's image | none |
+| `runs/log.py`, `review/check.py` | 299 | the time and token log, the loop-review gates | **Rattle** | bookkeeping, not grading |
+| `bench/faults/`, `bench/test.py`, `tests/*.py` | ~2,600 | plants faults, tests | **Rattle**: `#[test]` functions and golden files | |
+| `viewer/`, `papers/`, `materials/`, `firmware/build.py`, `stations_table.py`, `keep.py`, `compare.py` | ~3,200 | pictures, papers, build scripts, tables | **Rattle**, last | they show results and grade nothing |
 
-About 5,000 lines would move, about 1,500 of them into proved crates. About 8,900 stay outside as glue, tests and presentation, and none of those lines may decide a score.
+All of it moves. About 5,000 lines decide a score, and about 1,500 of those go into proved crates. The other 8,900 lines are runners, tests and presentation; they move after the graders.
+
+What stays in another language, and why:
+
+| What | Language | Critical reason |
+| --- | --- | --- |
+| ngspice | C, in KiCad's Docker image | a circuit solver that many people test. Writing one in Rattle is the largest single piece and not planned |
+| `claude`, `git`, `docker` | their own | programs that Kirchhoff starts, through the `run` crate. Rattle can't start a program itself, so `run` calls libc's `posix_spawnp`, which no proof covers |
+| HTTPS to a model | none | Rattle has no TLS, so the model's turn goes through `claude` |
 
 ## What Rattle can't do yet, and what that costs
 
 | Gap | Where it bites | Way round |
 | --- | --- | --- |
-| No process start | ngspice in Docker; the model's turn | a runner outside moves files: the twin writes decks, the runner solves them, the twin judges. The twin works this way already |
-| No TLS | asking a model over HTTPS | stays outside, in `ask.py` |
+| No process start | ngspice in Docker; the model's turn; `git` | the `run` crate calls libc's `posix_spawnp` through Rattle's C interface. That call is taken on trust, not proved |
+| No TLS | asking a model over HTTPS | start `claude` through the `run` crate |
 | Float arithmetic must be proved free of NaN | the score's geometric mean, the judges | prove the score in exact units where it can be, as `units/` does. Elsewhere use `MaybeNan` and prove only the decision layer |
 | Few library contracts, for example on what iterators yield | proofs over lists of parts and nets | write loops with indices, as `circuit/` does |
 | No FFT, no numpy | distortion and noise | write an FFT in Rattle's Rust dialect, unproved. The ray tracer and zlib show numeric code is feasible |
@@ -76,11 +86,10 @@ That is about 11 to 17 sessions. Steps 1 to 3 give the most per line, because th
 
 Replacing ngspice with a solver written in Rattle is not in this plan. It would be the largest single piece, and ngspice's models are tested by many people. My recommendation is to keep it outside.
 
-## Tonight's separation fixes: Python now, port later
+## Tonight's separation fixes
 
-They land in Python tonight, for four reasons:
+They landed in Python first, before David's decision, and they are what the port copies:
 
-1. The separation lives in the data and in the call, not in the language. The pinned class, the limits file, the four profiles, `family.json` and `grade(design, spec, profile) → stamped score` carry over to Rattle unchanged. A port reads the same files.
+1. The separation lives in the data and in the call: the pinned class, the limits file, the four profiles, `family.json`, `kinds.json` and `grade(design, spec, profile) → stamped score`. The Rattle crates read the same files.
 2. The fixes on the twin's side go straight into Rattle, because the twin is Rattle: the touch voltage read from the specification, parts found by role, and stable finding ids.
-3. A proved port needs its specification written first: what the score means, what a gate promises. That is design work, not translation, and translating at night would give unproved code with Rattle's slower edits.
-4. Two helpers are changing the twin tonight. A port now would collide with them.
+3. Each Python module stays until its Rattle port gives the same results on every design on file. Then the callers switch and the Python goes.
