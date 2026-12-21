@@ -116,6 +116,7 @@
     "gain": ["1300 %", "E", "design"],
     "most_push": ["30 %", "E", "design"],
     "follow": ["32 half-cycles", "E", "design"],
+    "mean": ["64 half-cycles", "E", "design, the frequency's own window is judged on the mean cycle of so many half-cycles in a row. A crossing found a little off moves two half-cycles of a block by as much each way, so the mean is off by 1/32 of a single cycle's error at most: 0.07 Hz in one cycle is 0.002 Hz in the mean. It takes 0.53 s, against 90 s or more that a frequency band has to stay"],
     "calm": ["120 half-cycles", "E", "design, how slowly the mains' own voltage is followed"],
     "lean_free": ["1 %", "E", "design, so far under that the voltage may fall before the current falls with it"],
     "lean": ["2000 %", "E", "design, the current's fall for each part of the voltage's fall past that"],

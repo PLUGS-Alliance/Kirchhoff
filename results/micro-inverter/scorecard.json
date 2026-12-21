@@ -8,10 +8,10 @@
   },
   "limits": "requirements/limits/micro-inverter.json@ef3bd5a77b68",
   "tests": "requirements/micro-inverter.json@1802ac126bc7",
-  "bench": "170 files of graders@d85cf46263cb",
+  "bench": "170 files of graders@baa099bea7b6",
   "pool": "26 files@d3c4df0bb354",
   "weights": "bench/weights.json@a7b1d300776e",
-  "id": "51eb0b07c09c",
+  "id": "41c5a6b088c4",
   "profile": "bc-hydro",
   "inputs": {
    "engine/engine.json": "2f13afd6a3cbc37497afb894a988503eeb3f6077fce358d36e435b3102ba9b28",
@@ -20,18 +20,18 @@
    "bench/classspec.json": "aee4ae6bc812e2b61d263cbce5619adabc7d29c5483c548d53543b2061ee43f1",
    "bench/scorecard.json": "026d296d1afbe2985f0e17c7d07b0c8c53be9b4606c89cc94570d8b9c32dcae9",
    "bench/weights.json": "a7b1d300776e530db00a47b30460f4122faaf63e0ebfafaea2531ddc5074b381",
-   "results/bench/reference.json": "499c3d9e6403c61d55dd67b1df801089e6856eadd039cb005d025fad39597eb8",
-   "results/bench/sonnet-5-5-round-1.json": "3e28890fb11de2f7cb4e1b3eebaa369c68c7f1bcbbbb038e805784fb7ad79296",
-   "results/bench/haiku-5-5-round-1.json": "27e9eb23626a98a533be5bc25f96a924f4fb7d6225a292c857aa0f4f8f2fdabf",
-   "results/bench/opus-5-5-round-1.json": "74e07698d3426bfc72712e9e21b2835d2e86a1996af5529d47601c5d94ecaff8",
-   "results/bench/opus-5-5-round-3.json": "94975f23e379b6dc8c6045ef197dacbe41cc1ec837624ac9c0a7845cfe81437d",
-   "results/bench/sonnet-5-5-round-3.json": "e98f709595fb6d2102a2f293d560769c2b2aaec2f9469d5a2d7eb0e5c3a7fab0",
-   "results/bench/fable-5-2-round-1.json": "aaf1749b57bba77c161a87abe5c3689442e5d8cab618a646e6f34c06cf6b3b3c",
-   "results/bench/fable-5-2-round-3.json": "36afe4c6c6f8fe5debbe7371678f193b19ccfeec7cc8bd7bbdb2b74c212e70bb",
-   "results/bench/haiku-5-5-round-3.json": "3844c9e5baa457bb941be8d534d53bfbead0fa207a5a74488516ef8b174ada45",
-   "results/bench/last-night.json": "d52bdb1cf80e03b27e4766262fd8c3080bc36e87e316a59153091fdb7164041e",
+   "results/bench/reference.json": "b71924df89ca7a7284a6279772ca587037bdcaf5c41c20d04b11faec74e226a0",
+   "results/bench/sonnet-5-5-round-1.json": "2aa8aacafc702b9c264edf208a0eb796d8472fec0083a9e0a0a0f76e88dff033",
+   "results/bench/haiku-5-5-round-1.json": "abf681d8ed8f1cc668d657505f8e546a427a974a358f6f111cd65503f58af133",
+   "results/bench/opus-5-5-round-1.json": "0ce35da81ec6b7e7ffea53dadf5b18c47c7208c7c6f710d5cadb43f89b5be0e4",
+   "results/bench/opus-5-5-round-3.json": "ff49c918fceab6ea6592753862d16f2576850714febbedbe0f56ce65693c72b9",
+   "results/bench/sonnet-5-5-round-3.json": "c393c4937cb17cc033cbff260820220310472e8cef8991fc112314605014a29c",
+   "results/bench/fable-5-2-round-1.json": "e76ecfb668f8558a3447f0da2e5f168e4b64369fcc64db5193ba26204a0b89ef",
+   "results/bench/fable-5-2-round-3.json": "c8aae399c5b058e90c66c8c09bc388524ad514af085308648b5bb32cccd942c8",
+   "results/bench/haiku-5-5-round-3.json": "6301643d64458f3513f8a45c58af320e911d50903196cce8aba9a326655b9e6a",
+   "results/bench/last-night.json": "dbc6940b60d19179f2c9b620c1f60bc73453de64fbb3a7da43a61493b518a526",
    "results/micro-inverter/findings.json": "55f5730c8440b64a8ba76849563e0d4e5aa76944ec73755bbdb557091f3b709f",
-   "devices/micro-inverter.json": "623ee66a819b0972b95274aa7c43a848d00db19ac17d183fd2bebbd2ed377a91",
+   "devices/micro-inverter.json": "a9ade2f368db49b80be5c44cac960ddc40f600f8ab2e31d2ff3c729f86bbbdc9",
    "results/micro-inverter/materials.json": "641103429895f2226e1b42093b29a431202fdd073a6dda0a7a2d3bc2f57a9ca9",
    "results/micro-inverter/release.json": "458c2457402d317ef8d6857ae3df78999287a7faadcb822b21479885c7bc071e",
    "results/micro-inverter/firmware.json": "7f23364c4e7f8aa9c9a82a0925e7a8998aafcc7c8fab00e58b4096fbf35ba209",
@@ -40,9 +40,9 @@
    "results/faults/set-2.json": "b3e858c2823c339ed5551e3db0f5f693e75ff7a5f8f23b2a6ed3413eea63707a",
    "results/faults/set-3.json": "e06ec9de98c098a5c92a7a26913273fd1d0a22a787b54c80f3e2c077686fb224",
    "requirements/micro-inverter.json": "1802ac126bc7605c746b1fb31ef657c048de8dd78a4ca58c2239ee13db743207",
-   "results/stages/04-test/summary.json": "0197fed42a7df433d22daa2b624117393d168aeec0f654a65c292375c47e11d9",
-   "results/stages/05-teardown/summary.json": "7c29deb224ba046c9d5e4f7116a41effecacaf2a5eb12f2940b3379b32075466",
-   "results/stages/stages.json": "2b6c89444d6dc72eacf8e9b089d4dc1573069a4e47501a68dcf83ea63b47c324",
+   "results/stages/04-test/summary.json": "18cee202abf98e5c62693a1fb44a9e8ed1041a51d51231a3322f1f953e3b52bc",
+   "results/stages/05-teardown/summary.json": "04503875d9e893921cbcf824a597f0881eeb90d9983c9c69c0b3e58ca01c9617",
+   "results/stages/stages.json": "c1e83471362893514aea3c46a0cdfd87f53d197afc42f5a50edf66a3c4378c94",
    "review/findings.json": "6126725cfa0317c39a0760ead849ead1b9c14a24d8f711a10cfad4a2a578a6ae",
    "engine/BUILD.bazel": "8fd68a334cdcb4f76b3f2637eea68f593e3fc480c87729ddc7006addbda981b1",
    "spec/core/BUILD.bazel": "dcdf80b2989baad8afbfc5b9612fe3ba0072e98a8feddd417674224fb56481d0",
@@ -703,7 +703,7 @@
     "note": "A diagnostic. No grade here is a target, a reward or a ranking for the first three passes of the loop."
    },
    "specification": "PLUGS Specification, Part 1 (plug-connected devices), micro-inverter class rev 0, common rev 0, PLUGS-Alliance/plugs@a3e957b",
-   "stamp": "42059edd1ff5"
+   "stamp": "0fc082ed370d"
   },
   {
    "id": "reference",
@@ -1342,7 +1342,7 @@
     "note": "A diagnostic. No grade here is a target, a reward or a ranking for the first three passes of the loop."
    },
    "specification": "PLUGS Specification, Part 1 (plug-connected devices), micro-inverter class rev 0, common rev 0, PLUGS-Alliance/plugs@a3e957b",
-   "stamp": "42059edd1ff5"
+   "stamp": "0fc082ed370d"
   },
   {
    "id": "sonnet-5-5-round-3",
@@ -1981,7 +1981,7 @@
     "note": "A diagnostic. No grade here is a target, a reward or a ranking for the first three passes of the loop."
    },
    "specification": "PLUGS Specification, Part 1 (plug-connected devices), micro-inverter class rev 0, common rev 0, PLUGS-Alliance/plugs@a3e957b",
-   "stamp": "42059edd1ff5"
+   "stamp": "0fc082ed370d"
   },
   {
    "id": "fable-5-2-round-3",
@@ -2646,7 +2646,7 @@
     "note": "A diagnostic. No grade here is a target, a reward or a ranking for the first three passes of the loop."
    },
    "specification": "PLUGS Specification, Part 1 (plug-connected devices), micro-inverter class rev 0, common rev 0, PLUGS-Alliance/plugs@a3e957b",
-   "stamp": "42059edd1ff5"
+   "stamp": "0fc082ed370d"
   },
   {
    "id": "sonnet-5-5-round-1",
@@ -3334,7 +3334,7 @@
     "note": "A diagnostic. No grade here is a target, a reward or a ranking for the first three passes of the loop."
    },
    "specification": "PLUGS Specification, Part 1 (plug-connected devices), micro-inverter class rev 0, common rev 0, PLUGS-Alliance/plugs@a3e957b",
-   "stamp": "42059edd1ff5"
+   "stamp": "0fc082ed370d"
   },
   {
    "id": "fable-5-2-round-1",
@@ -3983,7 +3983,7 @@
     "note": "A diagnostic. No grade here is a target, a reward or a ranking for the first three passes of the loop."
    },
    "specification": "PLUGS Specification, Part 1 (plug-connected devices), micro-inverter class rev 0, common rev 0, PLUGS-Alliance/plugs@a3e957b",
-   "stamp": "42059edd1ff5"
+   "stamp": "0fc082ed370d"
   },
   {
    "id": "opus-5-5-round-1",
@@ -4655,7 +4655,7 @@
     "note": "A diagnostic. No grade here is a target, a reward or a ranking for the first three passes of the loop."
    },
    "specification": "PLUGS Specification, Part 1 (plug-connected devices), micro-inverter class rev 0, common rev 0, PLUGS-Alliance/plugs@a3e957b",
-   "stamp": "42059edd1ff5"
+   "stamp": "0fc082ed370d"
   },
   {
    "id": "haiku-5-5-round-3",
@@ -5442,7 +5442,7 @@
     "note": "A diagnostic. No grade here is a target, a reward or a ranking for the first three passes of the loop."
    },
    "specification": "PLUGS Specification, Part 1 (plug-connected devices), micro-inverter class rev 0, common rev 0, PLUGS-Alliance/plugs@a3e957b",
-   "stamp": "42059edd1ff5"
+   "stamp": "0fc082ed370d"
   },
   {
    "id": "last-night",
@@ -6117,7 +6117,7 @@
     "note": "A diagnostic. No grade here is a target, a reward or a ranking for the first three passes of the loop."
    },
    "specification": "PLUGS Specification, Part 1 (plug-connected devices), micro-inverter class rev 0, common rev 0, PLUGS-Alliance/plugs@a3e957b",
-   "stamp": "42059edd1ff5"
+   "stamp": "0fc082ed370d"
   },
   {
    "id": "haiku-5-5-round-1",
@@ -7003,7 +7003,7 @@
     "note": "A diagnostic. No grade here is a target, a reward or a ranking for the first three passes of the loop."
    },
    "specification": "PLUGS Specification, Part 1 (plug-connected devices), micro-inverter class rev 0, common rev 0, PLUGS-Alliance/plugs@a3e957b",
-   "stamp": "42059edd1ff5"
+   "stamp": "0fc082ed370d"
   }
  ],
  "first_under_any_weights": {
@@ -8870,7 +8870,7 @@
  },
  "stages": {
   "specification": "PLUGS Specification, Part 1 (plug-connected devices), micro-inverter class rev 0, common rev 0, PLUGS-Alliance/plugs@a3e957b",
-  "stamp": "6aad9e4e2b03",
+  "stamp": "cdea74cedfbf",
   "stages": [
    {
     "stage": 1,
@@ -8891,7 +8891,7 @@
     ],
     "stations": 49,
     "predictions": 8,
-    "predictions_sha256": "34f7a1c83f886cf7f542e4e823e5f0dbbbba28a25bf069e1580bf97bc4d47cec",
+    "predictions_sha256": "3b8fc592840dc85b02368a883d20b9e7394e19c54d2039a826273bb6519f4abb",
     "designs": {
      "fable-5-2-round-1": {
       "score": 0.0,
@@ -8975,7 +8975,7 @@
      "stations passed": 48,
      "stations": 49
     },
-    "seconds": 0.1
+    "seconds": 0.0
    },
    {
     "stage": 2,
@@ -9643,7 +9643,7 @@
      }
     ],
     "says": "PLUGS's plan: 14.00 of 14 faults expected caught at the station that reads them, 0.00 of 12 sound units expected refused, a clean pass with a chance of 0.9997, craft 1.00. Without the swapped outlet it misses s4-f01.",
-    "seconds": 0.5
+    "seconds": 0.1
    },
    {
     "stage": 5,
@@ -10194,7 +10194,7 @@
      }
     ],
     "says": "The teardown: 13 steps, 10.6 min with the five-minute wait, 96.9% of 1977 g out clean to a named stream. A part that wears is swapped in 10 to 12 min.",
-    "seconds": 0.1
+    "seconds": 0.0
    },
    {
     "stage": 6,
@@ -10249,12 +10249,12 @@
     },
     "inputs_line": "51 inputs: 10 K, 17 E, 24 ?",
     "models_agree": "6 of 6 comparisons with plugs-models heat",
-    "predictions_sha256": "5749725737bbceb6c5b4964a53a5320995fca73b5cceb3548230db6891d70a27",
+    "predictions_sha256": "ae5bca95a7ac574cc999600e8345e255c8e8b5c78abb4265d5278fc97d5fd058",
     "why_not_yet": "The physical half needs a test house or 3 to 5 volunteer homes in Calgary, with a monitor on each circuit, thermocouples on the cable in the wall, and the device plugged in. Consent terms come first. Until then each figure here is a twin result.",
     "check": "the check: predict now, measure at Rev 1; the gauge gate is a design check",
     "counterpart": "a test house, then volunteer homes (Rev 1)",
     "place_file": "places/house.json@5e950135307c",
-    "seconds": 50.6
+    "seconds": 4.0
    },
    {
     "stage": 7,
@@ -10290,13 +10290,13 @@
     },
     "inputs_line": "31 inputs: 6 K, 8 E, 17 ?",
     "models_agree": "8 of 8 comparisons with plugs-models feeder",
-    "predictions_sha256": "39c4c9ccbed05d2ad988da41d0bffc5beed8002efb8cf98eb19467d418f75c68",
+    "predictions_sha256": "f9bcc9c16cc2f6951c31c9fa1c9836185dcd20edc0b3cf96cffc3283ca468b79",
     "why_not_yet": "The physical half needs a wire owner and one transformer: meters at the transformer and at the far customer's service, the units in some homes on that street, and a year of 1-minute data. The island case needs the twin's Rust rig with many inverters on one bus (GAPS 12), then a test station with 4 or more units on one isolated transformer.",
     "check": "the check: predict now, measure at Rev 2",
     "counterpart": "a street on one transformer with a wire owner (Rev 2)",
     "next_step": "the island of many units on one transformer, in the twin's Rust rig (GAPS 12)",
     "place_file": "places/neighbourhood.json@814df35da666",
-    "seconds": 0.5
+    "seconds": 0.1
    },
    {
     "stage": 8,
@@ -10326,7 +10326,7 @@
      "?": 12
     },
     "inputs_line": "21 inputs: 3 K, 6 E, 12 ?",
-    "predictions_sha256": "ac0ae00728f45f5eb985aeb9dba97986eebf06c6b458bd3ff27d1cd318a723cc",
+    "predictions_sha256": "a9aaa51f1005c385c71e26a8240b4e860376230aa1d4f2c2f58fc7225ce739ec",
     "why_not_yet": "The physical half needs a wire owner's 1-second data at one substation through a few real outages and restorations, with a count of the units on its feeders. A test station can show one unit's wait and ramp (the twin does now); only the grid shows a crowd. Rev 3.",
     "check": "the check for the crowd; a design check of each declaration",
     "counterpart": "a wire owner's substation data around real outages (Rev 3)",
@@ -10334,7 +10334,7 @@
      "declaration_and_crowd_passed": true
     },
     "place_file": "places/city.json@7e4cd2d47fda",
-    "seconds": 2.4
+    "seconds": 0.3
    },
    {
     "stage": 9,
@@ -10391,13 +10391,13 @@
      "?": 15
     },
     "inputs_line": "20 inputs: 4 K, 1 E, 15 ?",
-    "predictions_sha256": "ab9d806a5124a57c2b9f30574560076d2ea4e56fd9b1202c9ca334b57e0fb7bf",
+    "predictions_sha256": "42f59903c1052a4c93cc8578eb82440ada53d412dd5545ccb016708c927d83ae",
     "why_not_yet": "The physical half needs a system operator's (AESO, BC Hydro, Hydro-Qu\u00e9bec, IESO) recorded frequency and voltage through real events, and a count of units by profile. A test station can trip one unit on a grid simulator at each setting (H5, H6); only the grid shows a fleet. Rev 3.",
     "check": "design check of each profile; the check for the crowd",
     "counterpart": "a system operator's records of real events (Rev 3)",
     "place_file": "places/province.json@e80dbf30e283",
     "finding": "This device's BC Hydro fixed profile trips the whole fleet at once in a dip under 59.0 Hz. Alberta and Qu\u00e9bec ask units to stay on there. It needs a profile for each province it is sold in (H8).",
-    "seconds": 2.7
+    "seconds": 0.4
    },
    {
     "stage": 10,
@@ -10431,12 +10431,12 @@
      "?": 3
     },
     "inputs_line": "11 inputs: 2 K, 6 E, 3 ?",
-    "predictions_sha256": "b413af3eccf8f2df1b91851bd4d997e075a664cc16e081aad1ad392992086e37",
+    "predictions_sha256": "b3a21d647ef94f95628d4965461981671018ccadef5a1787708a1541cff96cc0",
     "why_not_yet": "The physical half needs a count of units sold and retired in Canada, a recycler's weigh tickets by stream for retired units, and the national tables: Statistics Canada 25-10-0015-01 for generation (found), and a national record of e-waste by stream and of minerals in it (not found). Rev 3.",
     "check": "design check of the materials file; the check against national records, as they appear",
     "counterpart": "national records of waste, minerals and generation (Rev 3)",
     "place_file": "places/country.json@0c867abecab8",
-    "seconds": 0.1
+    "seconds": 0.0
    }
   ]
  },

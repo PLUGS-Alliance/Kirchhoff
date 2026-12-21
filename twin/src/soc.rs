@@ -94,9 +94,10 @@ pub struct Symbols {
     pub top: u32,
     /// The settings profile that the program keeps, by its place in the table, or 255 for none.
     pub profile: u32,
-    /// Where the guard's fields lie in the controller, the drive in the setup, the words of a task's stack, and where the
-    /// relays' step and its ticks, the ramp, and the tracker's aim and its share lie in the controller.
-    pub places: [u32; 13],
+    /// Where the guard's fields lie in the controller, the drive in the setup, the words of a task's stack, where the
+    /// relays' step and its ticks, the ramp, and the tracker's aim and its share lie in the controller, and last the guard's
+    /// three other counts.
+    pub places: [u32; 16],
 }
 
 /// What the five pins read, in steps of the converter.
@@ -124,7 +125,7 @@ pub struct Start {
 
 impl Start {
     pub fn give(&self, controller: &mut Controller) {
-        controller.guard = Guard { tripped: self.tripped, paused: false, far: 0, near: 0, good: self.good };
+        controller.guard = Guard::set(self.tripped, self.good);
         controller.relays = Relays::new();
         controller.relays.step = self.step;
         controller.risen = self.risen;
@@ -274,9 +275,9 @@ pub fn load_with(device: &Device, plan: &Plan, folder: &str, held: [Option<bool>
     let places = at("WHERE")?;
     let mut symbols = Symbols {
         controller: at("CONTROLLER")?, setup: at("SETUP")?, hold: at("HOLD")?, stacks: at("STACKS")?, low: at("__stack_low")?,
-        top: at("__stack_top")?, profile: at("PROFILE")?, places: [0; 13],
+        top: at("__stack_top")?, profile: at("PROFILE")?, places: [0; 16],
     };
-    for k in 0..13 {
+    for k in 0..16 {
         symbols.places[k] = chip.peek(places + 4 * k as u32);
     }
     let above = ohms(device, "R41")?;
@@ -401,7 +402,7 @@ impl Joined {
     pub fn begin(&mut self, start: &Start) {
         let (base, places) = (self.symbols.controller, self.symbols.places);
         self.chip.poke(base + places[0], if start.tripped { 1 } else { 0 });
-        for place in [1, 2] {
+        for place in [1, 2, 13, 14, 15] {
             for k in 0..2 {
                 self.chip.poke(base + places[place] + k, 0);
             }

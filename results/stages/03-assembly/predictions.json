@@ -48,12 +48,12 @@
  ],
  "stage": 3,
  "stamp": {
-  "bench": "170 files of graders@d85cf46263cb",
-  "id": "6aad9e4e2b03",
+  "bench": "170 files of graders@baa099bea7b6",
+  "id": "cdea74cedfbf",
   "inputs": {
    "bench/weights.json": "a7b1d300776e530db00a47b30460f4122faaf63e0ebfafaea2531ddc5074b381",
    "clock/BUILD.bazel": "d581be2686485115a854acefcf3216be10ecd87c7146a081c2e17909f4b2764b",
-   "devices/micro-inverter.json": "623ee66a819b0972b95274aa7c43a848d00db19ac17d183fd2bebbd2ed377a91",
+   "devices/micro-inverter.json": "a9ade2f368db49b80be5c44cac960ddc40f600f8ab2e31d2ff3c729f86bbbdc9",
    "draw/BUILD.bazel": "9fb2c99a7e4cc7c4549b1c0044ce47d4dee5dad04f4346b95ac6ad080c012953",
    "engine/engine.json": "2f13afd6a3cbc37497afb894a988503eeb3f6077fce358d36e435b3102ba9b28",
    "family/BUILD.bazel": "d27499d94b549c53242228b5400bbbd22b3d13fdcde662b2c4e6306c54bc514c",

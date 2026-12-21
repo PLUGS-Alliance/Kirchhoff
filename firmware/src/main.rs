@@ -46,14 +46,15 @@ static CONTROLLER: Own<Controller> = Own(UnsafeCell::new(MaybeUninit::uninit()))
 #[no_mangle]
 static SETUP: Own<Settings> = Own(UnsafeCell::new(MaybeUninit::uninit()));
 
-/// Where the guard's fields lie in `CONTROLLER`, the drive in `SETUP`, how many words each task's stack has, and where the
-/// relays' step, the ramp, the tracker and the mains' own half-cycle lie in `CONTROLLER`, for whoever looks at the program from outside.
+/// Where the guard's fields lie in `CONTROLLER`, the drive in `SETUP`, how many words each task's stack has, where the
+/// relays' step, the ramp, the tracker and the mains' own half-cycle lie in `CONTROLLER`, and last the guard's three other
+/// counts, for whoever looks at the program from outside.
 #[no_mangle]
 #[used]
-static WHERE: [u32; 13] = [
+static WHERE: [u32; 16] = [
     (offset_of!(Controller, guard) + offset_of!(Guard, tripped)) as u32,
     (offset_of!(Controller, guard) + offset_of!(Guard, far)) as u32,
-    (offset_of!(Controller, guard) + offset_of!(Guard, near)) as u32,
+    (offset_of!(Controller, guard) + offset_of!(Guard, low)) as u32,
     (offset_of!(Controller, guard) + offset_of!(Guard, good)) as u32,
     offset_of!(Settings, drive) as u32,
     kernel::WORDS as u32,
@@ -64,6 +65,9 @@ static WHERE: [u32; 13] = [
     (offset_of!(Controller, track) + offset_of!(Track, base)) as u32,
     offset_of!(Controller, own) as u32,
     offset_of!(Controller, pace) as u32,
+    (offset_of!(Controller, guard) + offset_of!(Guard, high)) as u32,
+    (offset_of!(Controller, guard) + offset_of!(Guard, aside)) as u32,
+    (offset_of!(Controller, guard) + offset_of!(Guard, sag)) as u32,
 ];
 
 /// Passes of the control interrupt, and what keeps the inverter off, one bit for each reason.
