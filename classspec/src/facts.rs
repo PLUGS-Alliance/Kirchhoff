@@ -1,7 +1,7 @@
 //! The facts that the three programs read, which bench/classspec.py and bench/scorecard.py read too: how a hand-in
-//! meets each merit, which way each figure is better, the bounds of the ratio against the best so far, M8's draws
-//! (bench/classspec.json), and how the scorecard shows each figure (bench/scorecard.json). No figure, row id or station
-//! name is written in the code.
+//! meets each merit, the bounds of the ratio against the best so far, M8's draws (bench/classspec.json), how the
+//! scorecard shows each figure (bench/scorecard.json), and which way each figure is better, a fact of the score that is
+//! written once in engine/engine.json (`score.better`). No figure, row id or station name is written in the code.
 
 use crate::value::{at, float, has, items, number, path, text, texts};
 use engine::config::{Config, Grader};
@@ -10,7 +10,6 @@ use pyjson::Value;
 
 pub const CLASS: &str = "bench/classspec.json";
 pub const CARD: &str = "bench/scorecard.json";
-pub const WEIGHTS: &str = "bench/weights.json";
 
 /// How a hand-in meets one of the class's merits: the figure that grades it, if any, and how.
 pub struct Meets {
@@ -25,7 +24,8 @@ pub struct Drawn {
     pub spread: String,
     pub at: Vec<String>,
     pub unit: String,
-    pub over: Option<f64>,
+    /// Whether the draw is divided by the low line.
+    pub over_low_line: bool,
 }
 
 /// How far a figure can sit from what the design says: one standard deviation (a normal draw of mean 1), or the
@@ -42,14 +42,15 @@ pub struct Plan {
     pub seed: u64,
     pub salt: String,
     pub figures: Vec<Drawn>,
-    pub low_line: f64,
+    /// bench/circuit.json's low line, where the caller read it: only M8's draws need it.
+    pub low_line: Option<f64>,
     pub fill_and_empty: String,
     pub on: String,
     pub share_digits: i64,
     pub percent_digits: i64,
 }
 
-/// bench/classspec.json.
+/// bench/classspec.json, with engine/engine.json's `score.better`.
 pub struct Class {
     pub merits: Vec<Meets>,
     pub builds_figure: String,
@@ -75,8 +76,14 @@ fn whole(value: &Value) -> Result<i64, Refused> {
     }
 }
 
+/// Where the score's facts are, and the key of `better` in them.
+pub const SCORE: &str = "engine/engine.json";
+
 impl Class {
-    pub fn read(raw: &Value) -> Result<Class, Refused> {
+    /// `raw` is bench/classspec.json; `senses` is engine/engine.json's `score.better`; `low_line` is bench/circuit.json's
+    /// `stations.stage.low_mains`, the share of the rated voltage that the hand formulas take as the line, for a caller
+    /// that makes M8's draws.
+    pub fn read(raw: &Value, senses: &Value, low_line: Option<f64>) -> Result<Class, Refused> {
         let mut merits = Vec::new();
         for (id, row) in crate::value::fields(at(raw, "merits")?)? {
             let figure = match at(row, "figure")? {
@@ -87,12 +94,12 @@ impl Class {
         }
         let mut better = Vec::new();
         let mut better_words = Vec::new();
-        for (key, word) in crate::value::fields(at(raw, "better")?)? {
+        for (key, word) in crate::value::fields(senses)? {
             let word = text(word)?;
             let sense = match word.as_str() {
                 "more" => 1,
                 "less" => -1,
-                _ => return refused(format!("{}: {} is better {}, which is neither more nor less", CLASS, key, word)),
+                _ => return refused(format!("{}: {} is better {}, which is neither more nor less", SCORE, key, word)),
             };
             better.push((key.clone(), sense));
             better_words.push((key.clone(), word));
@@ -105,7 +112,7 @@ impl Class {
                 spread: text(at(figure, "spread")?)?,
                 at: texts(at(figure, "at")?)?,
                 unit: text(at(figure, "unit")?)?,
-                over: if has(figure, "over") { Some(float(at(figure, "over")?)?) } else { None },
+                over_low_line: has(figure, "over_low_line") && at(figure, "over_low_line")?.truthy(),
             });
         }
         let limits = at(builds, "limits")?;
@@ -115,7 +122,7 @@ impl Class {
             seed: whole(at(builds, "seed")?)? as u64,
             salt: text(at(builds, "salt")?)?,
             figures,
-            low_line: float(at(builds, "low_line")?)?,
+            low_line,
             fill_and_empty: text(at(limits, "fill_and_empty")?)?,
             on: text(at(limits, "on")?)?,
             share_digits: whole(at(digits, "share")?)?,
@@ -239,9 +246,11 @@ pub struct Weights {
 }
 
 impl Weights {
-    pub fn read(raw: &Value, class: &Class) -> Result<Weights, Refused> {
+    /// `raw` is the weights file and `key` the table in it that the score weighs by: engine/engine.json's
+    /// `score.weights` and `score.weights_key`.
+    pub fn read(raw: &Value, key: &str, class: &Class) -> Result<Weights, Refused> {
         let mut index = Vec::new();
-        for (key, weight) in crate::value::fields(at(raw, "index")?)? {
+        for (key, weight) in crate::value::fields(at(raw, key)?)? {
             number(weight)?;
             index.push((key.clone(), weight.clone()));
         }

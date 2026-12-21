@@ -8,7 +8,8 @@ or a stage of the Bench and the figure in its summary, and this program looks th
 name, the program stops.
 
 Its facts are in `bench/scorecard.json` (how each figure is shown, who handed in each design, the states, the draws) and
-`bench/classspec.json` (which class row each figure meets, and which way it is better), which the Rattle port reads too.
+`bench/classspec.json` (which class row each figure meets), which the Rattle port reads too. Which way each figure is better
+is the score's fact, in `engine/engine.json`.
 """
 import argparse, json, math, pathlib, re, sys
 import score
@@ -19,6 +20,7 @@ import common, draw  # noqa: E402
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 FACTS = json.loads((ROOT / 'bench' / 'scorecard.json').read_text())
 CLASS = json.loads((ROOT / 'bench' / 'classspec.json').read_text())
+BETTER = score.SCORE['better']      # which way each figure is better, as words: engine/engine.json's score.better
 FILES = FACTS['files']
 ROW = {mine['figure']: code for code, mine in CLASS['merits'].items() if mine['figure']}
 MERITS = {key: (ROW[key], shown['name'], shown['unit'], shown['times'], shown['station']) for key, shown in FACTS['figures'].items()}
@@ -34,7 +36,7 @@ def design(path, base):
     for key, (code, name, unit, times, station) in MERITS.items():
         if key in kept['figures'] and kept.get('ratios'):
             ratio, weight = kept['ratios'][key], score.WEIGHTS[key]
-            merits.append({'id': code, 'key': key, 'name': name, 'unit': unit, 'value': round(kept['figures'][key] * times, DIGITS['value']), 'reference': round(base[key] * times, DIGITS['value']), 'better': CLASS['better'][key],
+            merits.append({'id': code, 'key': key, 'name': name, 'unit': unit, 'value': round(kept['figures'][key] * times, DIGITS['value']), 'reference': round(base[key] * times, DIGITS['value']), 'better': BETTER[key],
                            'ratio': ratio, 'held': ratio >= held['at_least'] or ratio <= held['at_most'], 'weight': weight, 'adds': round(ratio ** weight, DIGITS['adds']), 'station': station or kept['least_margin'].split(',')[0], 'note': kept['least_margin'] if station is None else ''})
     gates = []
     for got in kept['stations']:

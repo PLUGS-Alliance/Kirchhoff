@@ -6,7 +6,7 @@ A missing function marked `must` fails the design. The others lower its score.
 import json
 import math
 from pathlib import Path
-from deck import Circuit, si
+from deck import Circuit, fact, si
 from spec import L, T     # every limit comes from the pinned specification, under the run's profile
 
 # What each function is called, whether a design fails without it, its weight, and the requirement behind it.
@@ -16,8 +16,8 @@ WAY = ('coil', 'choke', 'fuse', 'relay')
 
 
 def mains_current(circuit):
-    """The greatest steady current: the rated power at 90 % of the rated voltage."""
-    return si(circuit.device['rating']['power']) / (si(circuit.device['rating']['voltage']) * 0.9)
+    """The greatest steady current: the rated power at the low line, a share of the rated voltage (bench/circuit.json)."""
+    return si(circuit.device['rating']['power']) / (si(circuit.device['rating']['voltage']) * fact('stations', 'stage', 'low_mains'))
 
 
 def cut(circuit, refs, start):

@@ -47,21 +47,23 @@ def stamp():
     """One stamp naming the five things a score rests on: the Specification, the test list, the Bench, the pool and the
     weights (meta specification, fix 2). A score without all five is not a score."""
     line, spec = specification()
-    pool = sorted(p for folder in ('bench/faults', 'results/faults', 'stages/pool') for p in (ROOT / folder).glob('**/*.json'))
-    weights = ROOT / 'bench' / 'weights.json'
+    digits = STAMPS['digits']
+    pool = sorted(p for folder in STAMPS['pool'] for p in (ROOT / folder).glob('**/*' + STAMPS['pool_files']))
+    weights = WEIGHTS if (ROOT / WEIGHTS).exists() else STAMPS['weights_else']
+    tests = STAMPS['tests'].replace('{class}', spec['class'])
     # The Bench is named by what its graders say, not by a commit, so a score worked out again from the same code has the same stamp.
     grader = sorted(p for pattern in GRADER for p in ROOT.glob(pattern))
     whole = {
         'specification': line,
         'specification_files': spec['files'],
         # Our reading of it as figures, which every grader takes its limits from (bench/spec.py).
-        'limits': f"requirements/limits/{spec['class']}.json@" + sha((ROOT / 'requirements' / 'limits' / f"{spec['class']}.json").read_bytes(), 12),
-        'tests': 'requirements/micro-inverter.json@' + sha((ROOT / 'requirements' / 'micro-inverter.json').read_bytes(), 12),
-        'bench': f'{len(grader)} files of graders@' + sha(b''.join(p.read_bytes() for p in grader), 12),
-        'pool': f'{len(pool)} files@' + sha(b''.join(p.read_bytes() for p in pool), 12),
-        'weights': ('bench/weights.json@' + sha(weights.read_bytes(), 12)) if weights.exists() else 'bench/score.py@' + sha((ROOT / 'bench' / 'score.py').read_bytes(), 12),
+        'limits': f"requirements/limits/{spec['class']}.json@" + sha((ROOT / 'requirements' / 'limits' / f"{spec['class']}.json").read_bytes(), digits),
+        'tests': f'{tests}@' + sha((ROOT / tests).read_bytes(), digits),
+        'bench': f'{len(grader)} files of graders@' + sha(b''.join(p.read_bytes() for p in grader), digits),
+        'pool': f'{len(pool)} files@' + sha(b''.join(p.read_bytes() for p in pool), digits),
+        'weights': f'{weights}@' + sha((ROOT / weights).read_bytes(), digits),
     }
-    whole['id'] = sha(json.dumps(whole, sort_keys=True), 12)
+    whole['id'] = sha(json.dumps(whole, sort_keys=True), digits)
     return whole
 
 
@@ -73,13 +75,15 @@ def world(wid):
 
 def world_line(wid):
     """The world file by path and hash, for a stage's summary."""
-    return f'worlds/{wid}.json@' + sha((ROOT / 'worlds' / f'{wid}.json').read_bytes(), 12)
+    return f'worlds/{wid}.json@' + sha((ROOT / 'worlds' / f'{wid}.json').read_bytes(), STAMPS['digits'])
 
 
-STAMP_KEYS = ('specification', 'tests', 'bench', 'pool', 'weights', 'id')
-# The files the stamp hashes as the graders: written once, in engine/engine.json, and read by the engine, the Rattle stages
-# and this file alike.
-GRADER = tuple(json.loads((ROOT / 'engine' / 'engine.json').read_text())['stamp']['graders'])
+# What the stamp names, and the fields every score's stamp must have: written once, in engine/engine.json's `stamp`, and
+# read by the engine, the Rattle stages and this file alike.
+ENGINE = json.loads((ROOT / 'engine' / 'engine.json').read_text())
+STAMPS, WEIGHTS = ENGINE['stamp'], ENGINE['score']['weights']
+STAMP_KEYS = tuple(STAMPS['keys'])
+GRADER = tuple(STAMPS['graders'])
 
 
 def stamped(row):

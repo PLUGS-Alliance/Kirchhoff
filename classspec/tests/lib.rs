@@ -30,7 +30,12 @@ fn sure<T>(said: Result<T, Refused>) -> T {
 }
 
 fn class() -> Class {
-    sure(Class::read(&given(include_str!("given/classspec.json"), "classspec.json")))
+    let raw = given(include_str!("given/classspec.json"), "classspec.json");
+    // The given copy is from before the directions moved to engine/engine.json's score.better, and it still holds them:
+    // the test gives them as the command lines give engine.json's.
+    let better = sure(classspec::value::at(&raw, "better")).clone();
+    let low_line = sure(classspec::value::float(sure(classspec::value::at(sure(classspec::value::at(&raw, "builds")), "low_line"))));
+    sure(Class::read(&raw, &better, Some(low_line)))
 }
 
 fn weights_file() -> Value {
@@ -161,7 +166,7 @@ pub fn stations_table() -> Option<String> {
 
 pub fn class_spec() -> Option<String> {
     let class = class();
-    let weights = sure(Weights::read(&weights_file(), &class));
+    let weights = sure(Weights::read(&weights_file(), "index", &class));
     let merits = sure(merit_rows(&given(include_str!("given/merits.json"), "merits.json"), &class));
     let golden = given(include_str!("golden/class_spec.json"), "class_spec.json");
     let kept = kept();

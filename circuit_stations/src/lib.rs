@@ -29,11 +29,6 @@ pub trait Limits {
     fn table(&self, key: &str) -> Result<Json, String>;
 }
 
-/// The stations of bench/stations.py, in the order it runs them. `small` and `broken` are for a whole device file.
-pub const ORDER: [&str; 9] = ["loads", "surge", "closing", "weld", "sensing", "unplugged", "small", "broken", "noise"];
-pub const STATIONS: [&str; 7] = ["loads", "surge", "closing", "weld", "sensing", "unplugged", "noise"];
-pub const MORE: [&str; 2] = ["small", "broken"];
-
 fn listed(only: &[String], name: &str) -> bool {
     for one in only {
         if one.as_str() == name {
@@ -67,7 +62,8 @@ pub fn judge<S: Solver, L: Limits>(device: &Json, facts: &facts::Facts, limits: 
     let design = design::Design::new(device, facts)?;
     let mut ran = Vec::new();
     let mut trim = 1.0;
-    for name in ORDER {
+    for name in facts.order()? {
+        let name = name.as_str();
         if !listed(only, name) {
             continue;
         }
@@ -88,7 +84,8 @@ pub fn judge<S: Solver, L: Limits>(device: &Json, facts: &facts::Facts, limits: 
                 Err(why) => Err(Fault::Crash(why)),
             },
             "broken" => stations::broken(&mut bench).map(|r| r.map(|r| r.json())),
-            _ => stations::radio(&mut bench, trim).map(|r| r.map(|r| r.json())),
+            "noise" => stations::radio(&mut bench, trim).map(|r| r.map(|r| r.json())),
+            _ => Err(Fault::Crash(format!("bench/circuit.json's run.order names {}, a station this crate does not have", name))),
         };
         let found = match got {
             Ok(Some(found)) => found,

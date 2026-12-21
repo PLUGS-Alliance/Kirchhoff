@@ -7,8 +7,6 @@ use std::fs;
 use std::io::Write;
 use std::time::{SystemTime, UNIX_EPOCH};
 
-pub const POOL_FOLDERS: [&str; 3] = ["bench/faults", "results/faults", "stages/pool"];
-pub const STAMP_KEYS: [&str; 6] = ["specification", "tests", "bench", "pool", "weights", "id"];
 
 pub fn read(root: &str, path: &str) -> String {
     match fs::read_to_string(format!("{}/{}", root, path)) {
@@ -72,12 +70,12 @@ pub fn glob_one(root: &str, pattern: &str) -> Vec<String> {
 }
 
 /// Every `.json` below a folder, at any depth, as `Path.glob('**/*.json')` finds them.
-fn glob_deep(root: &str, folder: &str, out: &mut Vec<String>) {
+fn glob_deep(root: &str, folder: &str, ending: &str, out: &mut Vec<String>) {
     for (name, is_folder) in names(&format!("{}/{}", root, folder)) {
         let path = format!("{}/{}", folder, name);
         if is_folder {
-            glob_deep(root, &path, out);
-        } else if name.ends_with(".json") {
+            glob_deep(root, &path, ending, out);
+        } else if name.ends_with(ending) {
             out.push(path);
         }
     }
@@ -110,15 +108,17 @@ pub fn specification(root: &str) -> (String, Value) {
 pub fn stamp(root: &str) -> Value {
     let (line, spec) = specification(root);
     let class = String::from(spec.at("class").text());
+    // What the stamp names is written once, in engine/engine.json's `stamp`, for the engine, the Python stages and these alike.
+    let engine = load(root, "engine/engine.json");
+    let facts = engine.at("stamp");
+    let digits = facts.at("digits").int() as usize;
     let mut pool = Vec::new();
-    for folder in POOL_FOLDERS {
-        glob_deep(root, folder, &mut pool);
+    for folder in facts.at("pool").list() {
+        glob_deep(root, folder.text(), facts.at("pool_files").text(), &mut pool);
     }
     sort_paths(&mut pool);
     let mut grader = Vec::new();
-    // The graders' files are listed once, in engine/engine.json, for the engine, the Python stages and these alike.
-    let engine = load(root, "engine/engine.json");
-    for pattern in engine.at("stamp").at("graders").list() {
+    for pattern in facts.at("graders").list() {
         let mut found = glob_one(root, pattern.text());
         grader.append(&mut found);
     }
@@ -132,29 +132,29 @@ pub fn stamp(root: &str) -> Value {
         pooled.extend_from_slice(&read_bytes(root, p));
     }
     let limits = format!("requirements/limits/{}.json", class);
-    let weights = if fs::metadata(format!("{}/bench/weights.json", root)).is_ok() {
-        format!("bench/weights.json@{}", sha::short(&read_bytes(root, "bench/weights.json"), 12))
-    } else {
-        format!("bench/score.py@{}", sha::short(&read_bytes(root, "bench/score.py"), 12))
-    };
+    // The weights are the score's: engine/engine.json's score.weights.
+    let told = engine.at("score").at("weights").text();
+    let weights = if fs::metadata(format!("{}/{}", root, told)).is_ok() { told } else { facts.at("weights_else").text() };
+    let tests = facts.at("tests").text().replace("{class}", &class);
     let mut whole = obj(vec![
         ("specification", s(&line)),
         ("specification_files", spec.at("files").clone()),
-        ("limits", s(&format!("{}@{}", limits, sha::short(&read_bytes(root, &limits), 12)))),
-        ("tests", s(&format!("requirements/micro-inverter.json@{}", sha::short(&read_bytes(root, "requirements/micro-inverter.json"), 12)))),
-        ("bench", s(&format!("{} files of graders@{}", grader.len(), sha::short(&all, 12)))),
-        ("pool", s(&format!("{} files@{}", pool.len(), sha::short(&pooled, 12)))),
-        ("weights", s(&weights)),
+        ("limits", s(&format!("{}@{}", limits, sha::short(&read_bytes(root, &limits), digits)))),
+        ("tests", s(&format!("{}@{}", tests, sha::short(&read_bytes(root, &tests), digits)))),
+        ("bench", s(&format!("{} files of graders@{}", grader.len(), sha::short(&all, digits)))),
+        ("pool", s(&format!("{} files@{}", pool.len(), sha::short(&pooled, digits)))),
+        ("weights", s(&format!("{}@{}", weights, sha::short(&read_bytes(root, weights), digits)))),
     ]);
-    let id = sha::short(whole.dumps(false, true).as_bytes(), 12);
+    let id = sha::short(whole.dumps(false, true).as_bytes(), digits);
     whole.set("id", s(&id));
     whole
 }
 
-pub fn stamped(row: &Value) -> bool {
+/// Whether a score row carries a full stamp: each of `keys`, engine/engine.json's `stamp.keys`, with a true value.
+pub fn stamped(row: &Value, keys: &[String]) -> bool {
     match row.get("stamp") {
         Some(st) => {
-            for k in STAMP_KEYS {
+            for k in keys {
                 match st.get(k) {
                     Some(v) => {
                         if !v.truth() {
@@ -199,6 +199,8 @@ pub struct Context {
     pub out: String,
     pub device: Value,
     pub stamp: Value,
+    /// The fields every score's stamp must have: engine/engine.json's `stamp.keys`.
+    pub keys: Vec<String>,
     /// The Specification's rules under its default profile, each as its figure's text ("300 s"), which the binary reads
     /// through the Specification port; or why they could not be read.
     pub rules: Result<Vec<(String, String)>, String>,
@@ -213,6 +215,7 @@ impl Context {
             out: String::from(out),
             device: load(root, "devices/micro-inverter.json"),
             stamp: stamp(root),
+            keys: load(root, "engine/engine.json").at("stamp").at("keys").list().iter().map(|k| String::from(k.text())).collect(),
             rules: Err(String::from("the Specification's rules were not read")),
         }
     }
@@ -226,7 +229,7 @@ impl Context {
     pub fn log(&self, stage: &Stage, part: &str) -> Log {
         let path = format!("{}/{}.jsonl", self.folder(stage), part);
         let _ = fs::write(&path, "");
-        Log { stage: stage.n, part: String::from(part), path, specification: self.stamp.at("specification").clone(), stamp: self.stamp.clone() }
+        Log { stage: stage.n, part: String::from(part), path, specification: self.stamp.at("specification").clone(), stamp: self.stamp.clone(), keys: self.keys.clone() }
     }
 
     /// The Draw port: one stream from the run's seed and a salt.
@@ -263,6 +266,7 @@ pub struct Log {
     pub path: String,
     specification: Value,
     stamp: Value,
+    keys: Vec<String>,
 }
 
 impl Log {
@@ -273,7 +277,7 @@ impl Log {
         }
         row.set("specification", self.specification.clone());
         row.set("stamp", self.stamp.clone());
-        if kind == "score" && !stamped(&row) {
+        if kind == "score" && !stamped(&row, &self.keys) {
             panic!("a score without a full stamp: {}", what);
         }
         let mut line = row.dumps(false, false);
@@ -377,10 +381,15 @@ pub fn world(root: &str, wid: &str) -> Value {
     load(root, &format!("worlds/{}.json", wid))
 }
 
+/// How many hex digits a file's hash is cut to in a stamp or a summary's line: engine/engine.json's `stamp.digits`.
+pub fn digits(root: &str) -> usize {
+    load(root, "engine/engine.json").at("stamp").at("digits").int() as usize
+}
+
 /// The world file by path and hash, for a stage's summary.
 pub fn world_line(root: &str, wid: &str) -> String {
     let path = format!("worlds/{}.json", wid);
-    format!("{}@{}", path, sha::short(&read_bytes(root, &path), 12))
+    format!("{}@{}", path, sha::short(&read_bytes(root, &path), digits(root)))
 }
 
 /// Python's `sorted` on floats: ascending, with infinities at the ends. No draw here is NaN.

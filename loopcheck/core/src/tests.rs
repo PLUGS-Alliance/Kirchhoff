@@ -32,7 +32,9 @@ fn the_review_prints_what_python_prints() {
                 Err(why) => Err(Fault(format!("json.decoder.JSONDecodeError: {}", why.text()))),
             },
         };
-        let (printed, status) = report(&kept, record, case.today);
+        // The keys as engine/engine.json's stamp.keys held them when these cases were written.
+        let keys: Vec<String> = ["specification", "tests", "bench", "pool", "weights", "id"].iter().map(|k| String::from(*k)).collect();
+        let (printed, status) = report(&kept, &keys, record, case.today);
         assert!(printed.as_str() == case.printed, "printed:\n{}\nPython printed:\n{}", printed, case.printed);
         match status {
             Ok(code) => assert!(format!("{}", code).as_str() == case.status, "status {} is not {}", code, case.status),

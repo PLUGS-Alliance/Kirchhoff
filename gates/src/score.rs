@@ -5,6 +5,9 @@
 //!     index = exp(Σ w_k · ln r_k),         r_k = clamp((figure_k / reference_k)^d_k, 1/3, 3)
 //!
 //! with the weights `w_k` from `bench/weights.json` (they sum to 1) and `d_k` = +1 where more is better and −1 where less is.
+//! Which way each figure is better, the clamp and what the least margin leaves out are facts of the score, written once in
+//! `engine/engine.json` (`score`), and the bounds against the best so far in `bench/classspec.json` (`against_best`). The
+//! caller reads them and gives them here, as `Held`.
 //! The index is the weighted geometric mean of the ratios. `README.md` says where this aggregate comes from, and
 //! `specs/Score.antt` states and proves its properties over the real numbers, and `src/gate.rt` proves the decision.
 
@@ -12,21 +15,45 @@ use crate::amount::{general, round_to};
 use crate::data::{fields, number};
 use json::Json;
 
-/// Which way each figure of merit is better: +1 if more is better, −1 if less is. A figure's meaning, as `score.py`'s `better`.
-pub fn direction(key: &str) -> Result<f64, String> {
-    match key {
-        "loss" => Ok(-1.0),
-        "margin" => Ok(1.0),
-        "heat" => Ok(1.0),
-        "price" => Ok(-1.0),
-        "mass" => Ok(-1.0),
-        _ => Err(format!("no direction is known for the figure '{}'", key)),
+/// How the figures are held: which way each is better, +1 if more is better and −1 if less is, in the order the facts
+/// give them, and the bounds of a ratio, so that no one figure can carry a design.
+pub struct Held {
+    pub better: Vec<(String, f64)>,
+    pub least: f64,
+    pub most: f64,
+}
+
+impl Held {
+    /// `better` as the facts write it, `{figure: "more" or "less"}`, and the bounds.
+    pub fn read(better: &Json, least: f64, most: f64) -> Result<Held, String> {
+        let mut out = Vec::new();
+        for (key, word) in fields(better) {
+            let sense = match crate::data::text(&word) {
+                Some("more") => 1.0,
+                Some("less") => -1.0,
+                _ => return Err(format!("the facts say {} is better neither more nor less", key)),
+            };
+            out.push((key, sense));
+        }
+        Ok(Held { better: out, least, most })
+    }
+
+    /// Which way a figure is better.
+    pub fn direction(&self, key: &str) -> Result<f64, String> {
+        match look(&self.better, key) {
+            Some(sense) => Ok(sense),
+            None => Err(format!("no direction is known for the figure '{}'", key)),
+        }
     }
 }
 
-/// The ratios are held between these, so that no one figure can carry a design.
-pub const LEAST_RATIO: f64 = 1.0 / 3.0;
-pub const MOST_RATIO: f64 = 3.0;
+/// What the least margin leaves out: stations by name, findings whose words hold one of these, and the unit that is
+/// told in decibels. `engine/engine.json`'s `score.margin`.
+pub struct Leave {
+    pub stations: Vec<String>,
+    pub words: Vec<String>,
+    pub decibels: String,
+}
 
 /// The weights of the index, in the order the file gives them: `bench/weights.json`'s `index`.
 pub fn weights(file: &Json) -> Result<Vec<(String, f64)>, String> {
@@ -67,14 +94,14 @@ pub fn ratio(figure: f64, base: f64, direction: f64, least: f64, most: f64) -> f
 }
 
 /// Each figure beside the reference's, and the index of them all. `None` if a weighted figure is missing.
-pub fn against(figures: &[(String, f64)], base: &[(String, f64)], weights: &[(String, f64)]) -> Result<Option<(Vec<(String, f64)>, f64)>, String> {
+pub fn against(figures: &[(String, f64)], base: &[(String, f64)], weights: &[(String, f64)], held: &Held) -> Result<Option<(Vec<(String, f64)>, f64)>, String> {
     let mut ratios = Vec::new();
     for (key, _) in weights {
         let (mine, theirs) = match (look(figures, key), look(base, key)) {
             (Some(m), Some(t)) => (m, t),
             _ => return Ok(None),
         };
-        ratios.push((key.clone(), ratio(mine, theirs, direction(key)?, LEAST_RATIO, MOST_RATIO)));
+        ratios.push((key.clone(), ratio(mine, theirs, held.direction(key)?, held.least, held.most)));
     }
     Ok(Some((ratios.clone(), mean(&ratios, weights))))
 }
@@ -90,9 +117,10 @@ pub fn mean(ratios: &[(String, f64)], weights: &[(String, f64)]) -> f64 {
     total.exp()
 }
 
-/// The score: completeness × index, rounded to four places as the Bench keeps it, if the gate holds; else 0.
-pub fn score(passed: bool, completeness: f64, index: f64) -> f64 {
-    crate::gate::decide(passed, round_to(completeness * index, 4))
+/// The score: completeness × index, rounded to the places the Bench keeps it to (`engine/engine.json`'s
+/// `score.digits.score`), if the gate holds; else 0.
+pub fn score(passed: bool, completeness: f64, index: f64, places: u32) -> f64 {
+    crate::gate::decide(passed, round_to(completeness * index, places))
 }
 
 /// A kept score's gate: no station failed, no function that the device must have is missing, and every figure was there.
@@ -153,7 +181,7 @@ pub fn figures_of(file: &Json) -> Result<Vec<(String, f64)>, String> {
 }
 
 /// The least headroom under a hard limit, as a share of it, and where it is: `score.py`'s `least_margin`. A count has no share.
-pub fn least_margin(stations: &Json) -> Result<Option<(f64, String)>, String> {
+pub fn least_margin(stations: &Json, leave: &Leave) -> Result<Option<(f64, String)>, String> {
     let mut best: Option<(f64, String)> = None;
     let list = match stations {
         Json::List(all) => all.clone(),
@@ -168,7 +196,7 @@ pub fn least_margin(stations: &Json) -> Result<Option<(f64, String)>, String> {
         };
         for f in &found {
             let what = crate::data::text_at(f, "what").unwrap_or("");
-            if crate::data::text_at(f, "sense") != Some("at most") || name == "heat" || name == "stage" || name == "ratings" || what.contains("false") || what.contains("healthy") {
+            if crate::data::text_at(f, "sense") != Some("at most") || leave.stations.iter().any(|one| one.as_str() == name) || leave.words.iter().any(|word| what.contains(word.as_str())) {
                 continue;
             }
             let value = match f.get("value") {
@@ -180,7 +208,7 @@ pub fn least_margin(stations: &Json) -> Result<Option<(f64, String)>, String> {
                 None => return Err(String::from("a finding with no limit")),
             };
             let unit = crate::data::text_at(f, "unit").unwrap_or("");
-            let share = if unit == "dB" {
+            let share = if unit == leave.decibels.as_str() {
                 1.0 - 10.0f64.powf((value - limit) / 20.0)
             } else if limit != 0.0 {
                 1.0 - value / limit
@@ -209,10 +237,10 @@ pub fn least_margin(stations: &Json) -> Result<Option<(f64, String)>, String> {
 }
 
 /// For each figure, the best value that any ranked design has reached, and which design: `classspec.py`'s `best_so_far`.
-pub fn best_so_far(kept: &[(String, Json)]) -> Result<Vec<(String, f64, String)>, String> {
+pub fn best_so_far(kept: &[(String, Json)], held: &Held) -> Result<Vec<(String, f64, String)>, String> {
     let mut best: Vec<(String, f64, String)> = Vec::new();
-    for key in ["loss", "margin", "heat", "price", "mass"] {
-        let sense = direction(key)?;
+    for (figure, sense) in &held.better {
+        let (key, sense) = (figure.as_str(), *sense);
         for (name, result) in kept {
             if !crate::data::is_true(result, "ranked") {
                 continue;
@@ -240,8 +268,9 @@ pub fn best_so_far(kept: &[(String, Json)]) -> Result<Vec<(String, f64, String)>
     Ok(best)
 }
 
-/// Each figure beside the best so far, held in [1/3, 1], and their weighted geometric mean: `classspec.py`'s `against_best`.
-pub fn against_best(figures: &[(String, f64)], best: &[(String, f64, String)], weights: &[(String, f64)]) -> Result<(Vec<(String, f64)>, Option<f64>), String> {
+/// Each figure beside the best so far, held in `held`'s bounds, and their weighted geometric mean: `classspec.py`'s
+/// `against_best`.
+pub fn against_best(figures: &[(String, f64)], best: &[(String, f64, String)], weights: &[(String, f64)], held: &Held) -> Result<(Vec<(String, f64)>, Option<f64>), String> {
     let mut ratios = Vec::new();
     for (key, _) in weights {
         let mine = look(figures, key);
@@ -252,7 +281,7 @@ pub fn against_best(figures: &[(String, f64)], best: &[(String, f64, String)], w
             }
         }
         if let (Some(m), Some(t)) = (mine, theirs) {
-            ratios.push((key.clone(), ratio(m, t, direction(key)?, LEAST_RATIO, 1.0)));
+            ratios.push((key.clone(), ratio(m, t, held.direction(key)?, held.least, held.most)));
         }
     }
     if ratios.len() < weights.len() {
@@ -262,22 +291,32 @@ pub fn against_best(figures: &[(String, f64)], best: &[(String, f64, String)], w
     Ok((ratios, Some(index)))
 }
 
+#[cfg(test)]
+fn held() -> Held {
+    let mut better = Vec::new();
+    for (key, sense) in [("loss", -1.0), ("margin", 1.0), ("heat", 1.0), ("price", -1.0), ("mass", -1.0)] {
+        better.push((String::from(key), sense));
+    }
+    Held { better, least: 1.0 / 3.0, most: 3.0 }
+}
+
 #[test]
 fn the_reference_scores_one() {
     let weights = vec![(String::from("loss"), 0.35), (String::from("margin"), 0.2), (String::from("heat"), 0.15), (String::from("price"), 0.15), (String::from("mass"), 0.15)];
     let figures = vec![(String::from("loss"), 0.0736), (String::from("margin"), 0.11004), (String::from("heat"), 0.01771), (String::from("price"), 50.518), (String::from("mass"), 397.28)];
-    let found = against(&figures, &figures, &weights);
+    let found = against(&figures, &figures, &weights, &held());
     assert!(matches!(found, Ok(Some(_))));
     if let Ok(Some((_, index))) = found {
         assert!(index == 1.0);
-        assert!(score(true, 1.0, index) == 1.0);
-        assert!(score(false, 1.0, index) == 0.0);
+        assert!(score(true, 1.0, index, 4) == 1.0);
+        assert!(score(false, 1.0, index, 4) == 0.0);
     }
 }
 
 #[test]
 fn a_clamped_ratio_stays_in_its_bounds() {
-    assert!(ratio(10.0, 1.0, 1.0, LEAST_RATIO, MOST_RATIO) == 3.0);
-    assert!(ratio(10.0, 1.0, -1.0, LEAST_RATIO, MOST_RATIO) == 1.0 / 3.0);
-    assert!(ratio(2.0, 1.0, -1.0, LEAST_RATIO, MOST_RATIO) == 0.5);
+    let held = held();
+    assert!(ratio(10.0, 1.0, 1.0, held.least, held.most) == 3.0);
+    assert!(ratio(10.0, 1.0, -1.0, held.least, held.most) == 1.0 / 3.0);
+    assert!(ratio(2.0, 1.0, -1.0, held.least, held.most) == 0.5);
 }

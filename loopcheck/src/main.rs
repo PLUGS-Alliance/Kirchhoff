@@ -167,6 +167,24 @@ fn scores(root: &str) -> Result<Vec<(String, Value)>, Fault> {
     Ok(found)
 }
 
+/// The fields every score's stamp must have: engine/engine.json's `stamp.keys`, written there once.
+fn stamp_keys(root: &str) -> Result<Vec<String>, Fault> {
+    let engine = json_of(&read_text(&join(root, "engine/engine.json"))?)?;
+    let mut keys = Vec::new();
+    if let Some(stamp) = engine.get("stamp") {
+        if let Some(listed) = stamp.get("keys").and_then(|k| k.items()) {
+            for key in listed {
+                match key {
+                    Value::Text(text) => keys.push(text.clone()),
+                    _ => return Err(Fault(String::from("engine/engine.json's stamp.keys holds a value that is no text"))),
+                }
+            }
+            return Ok(keys);
+        }
+    }
+    Err(Fault(String::from("engine/engine.json has no stamp.keys")))
+}
+
 fn stop(why: Fault) -> ! {
     eprintln!("loopcheck: {}", why.0);
     std::process::exit(1)
@@ -191,7 +209,11 @@ fn main() {
     } else {
         Err(Fault(format!("FileNotFoundError: [Errno 2] No such file or directory: '{}'", findings)))
     };
-    let (printed, status) = report(&kept, record, today);
+    let keys = match stamp_keys(&root) {
+        Ok(keys) => keys,
+        Err(why) => stop(why),
+    };
+    let (printed, status) = report(&kept, &keys, record, today);
     print!("{}", printed);
     match status {
         Ok(code) => std::process::exit(code),

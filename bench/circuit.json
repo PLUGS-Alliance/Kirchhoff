@@ -479,6 +479,11 @@
    ]
   }
  },
+ "run": {
+  "about": "The circuit stations, in the order bench/stations.py and circuit_stations/ run them, written once here. Those named in `whole_device` are for a whole device file: the Bench's brief doesn't name them, so no hand-in is judged by them. Which stations grade a hand-in, and by which adapter, is engine/engine.json's `stations`.",
+  "order": ["loads", "surge", "closing", "weld", "sensing", "unplugged", "small", "broken", "noise"],
+  "whole_device": ["small", "broken"]
+ },
  "stations": {
   "about": "What each station runs, in s, as shares of a turn of the mains, or as shares of the rated power. `step` is the deck's time step. A station's limits are not here: they come from the specification.",
   "stage": {

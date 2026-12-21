@@ -81,11 +81,11 @@ fn facts() -> Facts {
 fn judged() -> (Json, Vec<(String, String)>) {
     let limits = Kept { file: parsed(include_str!("limits.json")) };
     let mut solver = Keeping { decks: Vec::new() };
-    let mut only = Vec::new();
-    for name in circuit_stations::ORDER {
-        only.push(String::from(name));
-    }
     let facts = facts();
+    let only = match facts.order() {
+        Ok(order) => order,
+        Err(why) => panic!("the facts: {}", why),
+    };
     let device = device();
     let found = match circuit_stations::judge(&device, &facts, &limits, &mut solver, &only, 1) {
         Ok(found) => found,

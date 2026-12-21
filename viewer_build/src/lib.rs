@@ -35,15 +35,27 @@ pub trait World {
     fn commit_of(&mut self, root: &str, paths: &[String], dirty: &str) -> String;
 }
 
-/// The sums of all that was read, so that the page can say what it was made from: build.py's `Inputs`. A name read
-/// twice keeps the last sum, as a dict does.
+/// The sums of all that was read, so that the page can say what it was made from: build.py's `Inputs`. A file is kept
+/// under its path from the repository's root, so that two files of one name are two; a file outside the repository,
+/// under its name alone. A name read twice keeps the last sum, as a dict does.
 pub struct Inputs {
     pub sums: Vec<(String, String)>,
+    root: String,
 }
 
 impl Inputs {
-    pub fn new() -> Inputs {
-        Inputs { sums: Vec::new() }
+    /// `root` is the repository's root, as an absolute path.
+    pub fn new(root: &str) -> Inputs {
+        Inputs { sums: Vec::new(), root: String::from(root.trim_end_matches('/')) }
+    }
+
+    /// The name a file's sum is kept under: its path from the root, or its name if it is outside the root.
+    pub fn key(&self, path: &str) -> String {
+        let inside = format!("{}/", self.root);
+        match path.strip_prefix(inside.as_str()) {
+            Some(rest) if !rest.is_empty() => String::from(rest),
+            _ => model::name_of(path),
+        }
     }
 
     fn put(&mut self, name: &str, sum: String) {
@@ -59,7 +71,8 @@ impl Inputs {
     /// Reads a file as UTF-8 text, and keeps its sum under its name.
     pub fn text<W: World>(&mut self, world: &mut W, path: &str) -> Result<String, Fault> {
         let bytes = world.read(path)?;
-        self.put(&model::name_of(path), sha256::hex(&bytes));
+        let key = self.key(path);
+        self.put(&key, sha256::hex(&bytes));
         model::utf8(bytes, path)
     }
 
@@ -83,8 +96,3 @@ impl Inputs {
     }
 }
 
-impl Default for Inputs {
-    fn default() -> Inputs {
-        Inputs::new()
-    }
-}

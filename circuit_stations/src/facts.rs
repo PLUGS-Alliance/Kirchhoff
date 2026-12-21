@@ -108,6 +108,28 @@ impl Facts {
         Ok(out)
     }
 
+    /// The stations in the order they run: bench/circuit.json's `run.order`.
+    pub fn order(&self) -> Result<Vec<String>, String> {
+        self.texts(&["run", "order"])
+    }
+
+    /// The stations for a whole device file, which no hand-in is judged by: bench/circuit.json's `run.whole_device`.
+    pub fn whole_device(&self) -> Result<Vec<String>, String> {
+        self.texts(&["run", "whole_device"])
+    }
+
+    /// The stations that a hand-in is judged by: the order, without those for a whole device file.
+    pub fn stations(&self) -> Result<Vec<String>, String> {
+        let more = self.whole_device()?;
+        let mut out = Vec::new();
+        for name in self.order()? {
+            if !more.contains(&name) {
+                out.push(name);
+            }
+        }
+        Ok(out)
+    }
+
     pub fn roles(&self) -> Result<Roles, String> {
         let role = |name: &str| -> Result<String, String> { text(path(&self.family, &["roles", name])?) };
         let mut route = Vec::new();

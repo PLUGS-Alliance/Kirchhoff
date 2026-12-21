@@ -12,8 +12,11 @@ from judge import class_b, noise, stands, steady
 from solve import solve
 from spec import L, T     # every limit comes from the pinned specification, under the run's profile
 
-STATIONS = ('loads', 'surge', 'closing', 'weld', 'sensing', 'unplugged', 'noise')
-MORE = ('small', 'broken')  # for a whole device file. The Bench's brief doesn't name them, so no hand-in is judged by them
+# The stations in the order they run, and those for a whole device file (the Bench's brief doesn't name them, so no hand-in
+# is judged by them): bench/circuit.json's `run`, which circuit_stations/ reads too.
+ORDER = tuple(fact('run', 'order'))
+MORE = tuple(fact('run', 'whole_device'))
+STATIONS = tuple(name for name in ORDER if name not in MORE)
 # What each station runs, the mains and the parts' figures that a sheet lacks: bench/circuit.json.
 SETTINGS = fact('stations')
 HERTZ = amount('mains', 'hertz')
@@ -345,9 +348,11 @@ def small_parts(circuit, out, workers):
 def judge(device, out, only=STATIONS, workers=8, tell=print):
     """Runs the stations. A station that the design has no part for is said to be not run, with the reason."""
     circuit, stations, trim = Circuit(device), [], 1.0
-    for name, how in (('loads', loads), ('surge', surge), ('closing', closing), ('weld', weld), ('sensing', sensing), ('unplugged', unplugged), ('small', small_parts), ('broken', broken), ('noise', radio)):
+    how_of = {'loads': loads, 'surge': surge, 'closing': closing, 'weld': weld, 'sensing': sensing, 'unplugged': unplugged, 'small': small_parts, 'broken': broken, 'noise': radio}
+    for name in ORDER:
         if name not in only:
             continue
+        how = how_of[name]
         begun = time.time()
         try:
             got = how(circuit, out, workers, trim) if name == 'noise' else how(circuit, out, workers)

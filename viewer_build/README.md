@@ -144,13 +144,18 @@ The golden tests and the byte-for-byte runs check them.
 - **The router's costs and the symbols' geometry stay in `sheet.rs` and `symbols.rs`.** These are the method of the
   drawing, not facts about the device. They stay in sheet.py and symbols.py too. The type's widths, sizes and words
   are in viewer.json.
-- **The stamp keeps the Python's fault, and it is reported here.** The Python keys each sum by the file's name alone.
-  - The device file, the specification's limits for it and the schematic's hints are all named `micro-inverter.json`.
-    The last one read wins, so the device file's own sum never reaches the stamp.
-  - As a result, `--check` catches a changed device file only as a page "changed by hand".
-  - The Rattle builder does the same, so that its page is the Python's.
-  - The fix is to key each sum by its path from the root. That fix changes every stamp, so it is for when the callers
-    switch.
+- **The stamp keys each sum by the file's path from the repository's root** (21 December 2026), in the Python and
+  here alike.
+  - Until then both keyed each sum by the file's name alone. The device file, the specification's limits for it and
+    the schematic's hints are all named `micro-inverter.json`, so the last one read won, the device file's own sum never
+    reached the stamp, and `--check` caught a changed device file only as a page "changed by hand".
+  - A file outside the repository, such as a results folder in a temporary folder, is still keyed by its name alone, so
+    that no folder of the machine is on the page.
+  - The stamp leaves out the viewer's own files (`viewer.json`'s `own`) by their exact names. It used to leave out every
+    name that starts with `viewer/`; with paths, that would have dropped the schematic's hints in `viewer/sheets/`.
+  - Every page's stamp hash changed once, and its list of files now shows paths. The golden sums in `tests/golden/`
+    were made again with viewer/build.py's `Inputs` and viewer/model.py on the given world, with `/w` as the root; each
+    old sum is still there, and the device file's sum is there besides.
 - **The stamp sums the Python builders as the viewer's own files** (`viewer.json`'s `own`). This is so that a page from
   either builder is in step with the other's `--check`. When the callers switch, `own` should name the Rattle sources
   instead.

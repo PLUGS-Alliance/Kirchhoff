@@ -86,7 +86,7 @@ fn facts() -> Facts {
 /// The model of a case, and the sums of what it read, one "name sum" a line in the order of the names.
 fn build(loose: bool, results: &str, sheets: &str) -> (Value, String) {
     let mut w = world(loose);
-    let mut inputs = Inputs::new();
+    let mut inputs = Inputs::new("/w");
     let made = sure(model::build(&facts(), &mut w, &mut inputs, DEVICE, results, sheets, "/w"));
     let mut rows: Vec<&(String, String)> = inputs.sums.iter().collect();
     rows.sort_by(|a, b| a.0.as_bytes().cmp(b.0.as_bytes()));

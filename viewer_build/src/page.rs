@@ -86,15 +86,18 @@ fn read_text<W: World>(world: &mut W, path: &str) -> Result<String, Fault> {
 pub fn make<W: World>(world: &mut W, root: &str, device: &str, results: &str, sheets: Option<&str>, commit: Option<&str>) -> Result<Made, Fault> {
     let here = join(root, VIEWER);
     let facts = Facts::read(&read_text(world, &join(&here, "viewer.json"))?)?;
-    let mut inputs = Inputs::new();
+    let mut inputs = Inputs::new(root);
     let sheets = match sheets {
         Some(s) if !s.is_empty() => String::from(s),
         _ => join(&here, "sheets"),
     };
     let mut made = model::build(&facts, world, &mut inputs, device, results, &sheets, root)?;
+    let mut own: Vec<String> = Vec::new();
     for name in facts.texts(&["own"])? {
         let bytes = world.read(&join(&here, &name))?;
-        inputs.note(&format!("{}/{}", VIEWER, name), &sha256::hex(&bytes));
+        let kept = format!("{}/{}", VIEWER, name);
+        inputs.note(&kept, &sha256::hex(&bytes));
+        own.push(kept);
     }
     let commit = match commit {
         Some(c) => String::from(c),
@@ -112,7 +115,7 @@ pub fn make<W: World>(world: &mut W, root: &str, device: &str, results: &str, sh
     };
     let mut files: Vec<String> = Vec::new();
     for (name, _) in &inputs.sums {
-        if !name.starts_with("viewer/") {
+        if !own.contains(name) {
             files.push(name.clone());
         }
     }

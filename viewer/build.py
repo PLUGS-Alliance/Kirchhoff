@@ -12,6 +12,7 @@ import argparse
 import base64
 import hashlib
 import json
+import os
 import re
 import subprocess
 import sys
@@ -27,14 +28,23 @@ OWN = model.FACTS["own"]      # the viewer's own files, whose sums the stamp hol
 
 
 class Inputs:
-    """Reads files and keeps a sum of all that was read, so that the page can say what it was made from."""
+    """Reads files and keeps a sum of all that was read, so that the page can say what it was made from. Each file is
+    kept under its path from the repository's root, so that two files of one name (the device, its limits and its hints
+    are all micro-inverter.json) are two; a file outside the repository, under its name alone, so that no folder of the
+    machine it was made on is on the page."""
 
-    def __init__(self):
-        self.sums = {}
+    def __init__(self, root):
+        self.root, self.sums = os.path.abspath(root), {}
+
+    def key(self, path):
+        whole = os.path.abspath(path)
+        if whole.startswith(self.root + os.sep):
+            return whole[len(self.root) + 1:].replace(os.sep, "/")
+        return Path(whole).name
 
     def text(self, path):
         data = Path(path).read_bytes()
-        self.sums[Path(path).name] = hashlib.sha256(data).hexdigest()
+        self.sums[self.key(path)] = hashlib.sha256(data).hexdigest()
         return data.decode("utf-8")
 
     def note(self, name, text):
@@ -64,13 +74,14 @@ def make(device, results, sheets=None, commit=None):
     """The page, as text, and its model."""
     device, results = Path(device).resolve(), Path(results).resolve()
     root = HERE.parent
-    inputs = Inputs()
+    inputs = Inputs(root)
     made = model.build(device, results, Path(sheets) if sheets else HERE / "sheets", root, inputs)
-    for name in OWN:
-        inputs.note("viewer/" + name, hashlib.sha256((HERE / name).read_bytes()).hexdigest())
+    own = ["viewer/" + name for name in OWN]
+    for name, kept in zip(OWN, own):
+        inputs.note(kept, hashlib.sha256((HERE / name).read_bytes()).hexdigest())
     if commit is None:
         commit = commit_of(root, [device] + [results / n for n in (model.FACTS["board_log"], model.FACTS["verdicts"], model.FACTS["findings"]) if (results / n).exists()])
-    made["stamp"] = {"hash": inputs.stamp()[:12], "commit": commit, "files": sorted(n for n in inputs.sums if not n.startswith("viewer/"))}
+    made["stamp"] = {"hash": inputs.stamp()[:12], "commit": commit, "files": sorted(n for n in inputs.sums if n not in own)}
 
     read = lambda name: (HERE / name).read_text(encoding="utf-8")
     data = json.dumps(made, ensure_ascii=False, separators=(",", ":"), sort_keys=True)

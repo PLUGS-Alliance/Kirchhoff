@@ -18,7 +18,7 @@ pub fn place_file(ctx: &Context, pid: &str) -> Value {
 /// The place file by path and hash, for a stage's summary.
 pub fn file_line(ctx: &Context, pid: &str) -> String {
     let path = format!("places/{}.json", pid);
-    format!("{}@{}", path, sha::short(&common::read_bytes(&ctx.root, &path), 12))
+    format!("{}@{}", path, sha::short(&common::read_bytes(&ctx.root, &path), common::digits(&ctx.root)))
 }
 
 /// The product of the first words of the named fields of a device file.

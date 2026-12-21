@@ -87,7 +87,7 @@ pub fn against_best(figures: &Value, best: &[Best], weights: &Weights, class: &C
             continue;
         };
         let Some(sense) = class.sense(key) else {
-            return refused(format!("bench/classspec.json does not say which way {} is better", key));
+            return refused(format!("engine/engine.json does not say which way {} is better", key));
         };
         let x = number(value)?.div(number(&top.value)?).float();
         ratios.push((key.clone(), hold(class.least, class.most, turned(x, sense))));

@@ -81,13 +81,8 @@ struct Call {
 
 fn call(args: &[String]) -> Result<Call, String> {
     let mut plain = Vec::new();
-    let mut only = Vec::new();
-    for name in circuit_stations::STATIONS {
-        only.push(String::from(name));
-    }
-    for name in circuit_stations::MORE {
-        only.push(String::from(name));
-    }
+    // No --only runs every station of bench/circuit.json's run.order, as bench/stations.py's default does.
+    let only = Vec::new();
     let mut c = Call { device: String::new(), out: String::new(), only, workers: 4, profile: None, stage: false, cache: None, solve: true, root: None };
     let mut at = 0;
     while at < args.len() {
@@ -169,7 +164,8 @@ fn run(c: &Call) -> Result<(), String> {
         Some(_) => Either::Kept(Cached::new(docker, folder.as_str(), c.solve)),
         None => Either::Plain(docker),
     };
-    let mut found = circuit_stations::judge(&device, &facts, &limits, &mut solver, &c.only, c.workers)?;
+    let only = if c.only.is_empty() { facts.order()? } else { c.only.clone() };
+    let mut found = circuit_stations::judge(&device, &facts, &limits, &mut solver, &only, c.workers)?;
     if c.stage {
         let stage = circuit_stations::stage(&device, &facts, &limits)?;
         let mut temperatures = Json::Null;

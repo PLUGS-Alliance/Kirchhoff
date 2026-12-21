@@ -36,7 +36,11 @@ fn sure<T>(said: Result<T, Refused>) -> T {
 }
 
 fn card() -> Card {
-    let class = sure(Class::read(&given(include_str!("given/classspec.json"), "classspec.json")));
+    // The given copy is from before the directions and the low line had their homes, and still holds them; the scorecard
+    // draws nothing, so the low line is not given.
+    let raw = given(include_str!("given/classspec.json"), "classspec.json");
+    let better = sure(classspec::value::at(&raw, "better")).clone();
+    let class = sure(Class::read(&raw, &better, None));
     sure(Card::read(&given(include_str!("given/scorecard.json"), "scorecard.json"), &class))
 }
 

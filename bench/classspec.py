@@ -13,8 +13,8 @@ ranking (meta specification, 20 December 2026).
 The class's twelve figures of merit come from PLUGS's class specification (draft rev 0, read at the pinned commit through
 `bench/spec.py`). A hand-in to the Bench is the power circuit alone, so some of them can't differ between hand-ins: the
 control board, the program, the box and the tracker are given. Those are listed, with the reason, and count for nothing.
-How a hand-in meets each merit, which way each figure is better and the draws below are facts in `bench/classspec.json`,
-which the Rattle port (classspec/) reads too.
+How a hand-in meets each merit and the draws below are facts in `bench/classspec.json`, which the Rattle port (classspec/)
+reads too. Which way each figure is better is a fact of the score, in `engine/engine.json`.
 
 M8, builds that pass, is worked out here: each design's hand-formula checks are run again on draws of its uncertain
 figures (the transformer's magnetising inductance, the panel's voltage, the clock, the mains), from the Draw port
@@ -27,11 +27,12 @@ HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent / 'stages'))
 import common, complete, draw, family, score, spec  # noqa: E402
-from deck import Circuit, si  # noqa: E402
+from deck import Circuit, fact, si  # noqa: E402
 
 ROOT = HERE.parent
 FACTS = json.loads((HERE / 'classspec.json').read_text())
-BETTER = {k: {'more': 1, 'less': -1}[v] for k, v in FACTS['better'].items()}
+BETTER = score.BETTER       # which way each figure is better: engine/engine.json's score.better
+LOW_LINE = fact('stations', 'stage', 'low_mains')       # the hand formulas' low line: bench/circuit.json
 
 
 def merit_rows():
@@ -73,9 +74,9 @@ def builds(design):
         for figure in plan['figures']:
             spread = SPREAD[figure['spread']][0]
             times = dice.uniform(*spread) if isinstance(spread, tuple) else dice.gauss(1, spread)
-            # The hand formulas take 90 % of the rated voltage as the low line, so the mains' draw is written so that 90 % of it is the line.
-            if 'over' in figure:
-                times = times / figure['over']
+            # The hand formulas take the low line as the line, so the mains' draw is written so that the low line of it is the line.
+            if figure.get('over_low_line'):
+                times = times / LOW_LINE
             where = trial
             for step in figure['at'][:-1]:
                 where = where[step]
@@ -112,8 +113,9 @@ def against_best(figures, best, weights):
 
 
 def judge(folder=ROOT / 'results' / 'bench'):
-    told = json.loads((ROOT / 'bench' / 'weights.json').read_text())
-    weights, builds_weight = told['index'], told
+    # The score's weights, by the file and key that engine/engine.json's score names.
+    told = json.loads((ROOT / score.SCORE['weights']).read_text())
+    weights, builds_weight = told[score.SCORE['weights_key']], told
     for step in FACTS['builds_weight']:
         builds_weight = builds_weight[step]
     stamp, digits, plan = common.stamp(), FACTS['against_best']['digits'], FACTS['builds']['digits']

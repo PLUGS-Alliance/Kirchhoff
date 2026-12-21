@@ -64,9 +64,10 @@ fn part<'a>(c: &'a Circuit, name: &str) -> &'a Part {
     }
 }
 
-/// The greatest steady current: the rated power at 90 % of the rated voltage.
-pub fn mains_current(c: &Circuit) -> Result<f64, String> {
-    Ok(si(path(&c.device, &["rating", "power"])?)? / (si(path(&c.device, &["rating", "voltage"])?)? * 0.9))
+/// The greatest steady current: the rated power at the low line, a share of the rated voltage
+/// (bench/circuit.json's `stations.stage.low_mains`, which the caller reads).
+pub fn mains_current(c: &Circuit, low_line: f64) -> Result<f64, String> {
+    Ok(si(path(&c.device, &["rating", "power"])?)? / (si(path(&c.device, &["rating", "voltage"])?)? * low_line))
 }
 
 /// The nets that a net reaches through the power path when these parts are open.
@@ -197,9 +198,9 @@ fn across(p: &Part, to_l: &Nets, to_n: &Nets) -> Result<bool, String> {
     Ok(ends.common(to_l) == 1 && ends.common(to_n) == 1)
 }
 
-pub fn functions<L: Limits>(c: &Circuit, limits: &L, table: &Functions) -> Result<Vec<Row>, String> {
+pub fn functions<L: Limits>(c: &Circuit, limits: &L, table: &Functions, low_line: f64) -> Result<Vec<Row>, String> {
     let mut rows = Rows { table, all: Vec::new() };
-    let amps = mains_current(c)?;
+    let amps = mains_current(c, low_line)?;
     let to_l = c.leading_to(&WAY, "L");
     let to_n = c.leading_to(&WAY, "N");
     let mains = to_l.union(&to_n);
@@ -449,9 +450,9 @@ pub fn functions<L: Limits>(c: &Circuit, limits: &L, table: &Functions) -> Resul
 }
 
 /// The steady ratings that no deck looks at: (part, what, seen, most, unit).
-pub fn ratings<L: Limits>(c: &Circuit, limits: &L) -> Result<Vec<Rating>, String> {
+pub fn ratings<L: Limits>(c: &Circuit, limits: &L, low_line: f64) -> Result<Vec<Rating>, String> {
     let mut rows = Vec::new();
-    let amps = mains_current(c)?;
+    let amps = mains_current(c, low_line)?;
     let to_l = c.leading_to(&WAY, "L");
     let to_n = c.leading_to(&WAY, "N");
     let mains = to_l.union(&to_n);
@@ -491,8 +492,8 @@ pub fn ratings<L: Limits>(c: &Circuit, limits: &L) -> Result<Vec<Rating>, String
 }
 
 /// The share of the functions that are there, by weight, and the ones without which the design fails.
-pub fn completeness<L: Limits>(c: &Circuit, limits: &L, table: &Functions) -> Result<Completeness, String> {
-    let rows = functions(c, limits, table)?;
+pub fn completeness<L: Limits>(c: &Circuit, limits: &L, table: &Functions, low_line: f64) -> Result<Completeness, String> {
+    let rows = functions(c, limits, table, low_line)?;
     let mut whole = 0.0;
     let mut there = 0.0;
     for row in &rows {
