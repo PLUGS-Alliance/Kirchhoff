@@ -624,6 +624,19 @@
     "look_again": "2027-01-03"
    },
    "fate": null
+  },
+  {
+   "id": "stage3-verdict-is-a-draw",
+   "found": "2026-12-20",
+   "source": "the one generator for all stages (merge 5dadda3)",
+   "what": "Stage 3's verdict rests on one draw of the inspections. PLUGS's plan catches every faulty unit in 74 % of seeds with the new generator and 78 % with the old one, so seed 7 turned from pass to fail when the generator changed: the plan misses s3-f07, an earth wire shorter than line and neutral, which a person sees 95 % of the time",
+   "why": "A verdict that a change of random generator can flip says more about luck than about the plan. And the plan's real weakness is that only a person's look catches an earth wire that takes a pull first",
+   "proposed": {
+    "fate": "changed",
+    "version": "the Rattle port of stages 1 to 5",
+    "reason": "Stage 3 grades each unit by its exact chance of being caught, from the same figures, so no draw decides it: the score is the expected detection, and the verdict passes when the expected misses and the expected false alarms are each under half a unit. The seed is not changed to make it pass. A cord-pull step on the menu, the way a line finds an earth that takes the strain first, is for David's class specification and the next pool"
+   },
+   "fate": null
   }
  ]
 }
