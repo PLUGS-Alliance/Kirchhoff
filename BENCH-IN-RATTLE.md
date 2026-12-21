@@ -139,12 +139,12 @@ The stamp: the Rattle stamp adds the profile, the inputs and whether the grader 
 | Grading and tools | `bench/score.py`, `grade.py`, `ask.py`, `mcp.py`, `keep.py`, `spec.py`, `classspec.py`, `scorecard.py`, `stations_table.py`, `complete.py`, `small.py`, `family.py`, `faults/faults.py`, `review/check.py`, `runs/log.py` | `engine/`, `spec/`, `classspec/`, `gates/`, `family/`, `faults/`, tools | the gates' names from data |
 | The Bench's tests | `bench/test.py` | `#[test]`s, and a Bazel test over the tree for facts written once | the gates' names from data |
 | The server's tests | `tests/refusals.py`, `score.py`, `server_tests/write_tries.py`: **retired 21 December**. `tests/client.py` stays (below) | `server_tests/` | done. On that day's tree: 165 refusal checks with the same names and order, and every request byte for byte; each of the 2,878 boards with the same verdict, and the score 0.889; every file `write_tries.py` writes the same bytes as recorded. 25 planted faults, each failing a Rattle test. score.py's draws stay as recorded data, see `server_tests/README.md` |
-| Goldens and trials | `spoil/*.py`, `control/trials/seven.py`, `example/switched_load.py` | the goldens they made are kept as data; the trial in Rattle | |
+| Goldens and trials | `spoil/make_goldens.py`, `spoil/check/`, `control/trials/seven.py`, `example/switched_load.py`: **retired 21 December** | the goldens they made, kept as data; `//control/trials:seven`; `//example:switched_load` | nothing: retired on 21 December, below |
 
 What stays in Python, and why:
 
 - `tests/kicad.py` and `tests/kicad_read.py`: KiCad's files are read only through KiCad's own Python module, `pcbnew`. Rattle can't load it.
-- `tests/client.py`: the MCP client that `tests/kicad.py` speaks to the server through. `example/switched_load.py` uses it too, until the goldens and trials go.
+- `tests/client.py`: the MCP client that `tests/kicad.py` speaks to the server through. Nothing else uses it: the example went to Rattle on 21 December.
 
 ### Viewer, papers and materials: retired on 21 December
 
@@ -360,3 +360,76 @@ What changes when the grading group goes:
   graders' list (and the check of it in `bench/test.py`). `bench/stations_table.py` gives way to `classspec/`'s stations
   table.
 - `place/src/common.rs`'s stamp can then take the engine's fields, and every kept result names one kind of stamp.
+
+### Goldens and trials: retired on 21 December
+
+Eight files went: `spoil/make_goldens.py`; the stand-in check in `spoil/check/` (`run.sh`, `make_fixture.py`,
+`compare.py`, and the stand-in `twin` and `docker`, which are Python scripts too); `control/trials/seven.py`; and
+`example/switched_load.py`. Nothing of this group stays in Python.
+
+Each was run on this tree (73563f0) before it went, the Python under CPython 3.11.3 with numpy 2.4.1:
+
+| Python | What stands in its place | Shown equal on |
+| --- | --- | --- |
+| `spoil/make_goldens.py` | `spoil/core/src/golden.rs`, kept as data | run once more, it wrote golden.rs byte for byte as committed, where it was first written at 5fc5f8e. `//spoil/core:spoil_core_test` passes on it |
+| `spoil/check/` | nothing: it compared `//spoil:spoil` with tests/stations.py | run once more, on a fixture made from the twin's run of 19 December: each of the four groups printed and ended alike in both, and gave the stand-ins the same words and files (20, 18, 12 and 22 calls), but the three noise cases, whose draws are not numpy's, as before. Neither wrote to stderr or left a spoiled folder |
+| `control/trials/seven.py` | `//control/trials:seven` (`control/trials/seven.rs`) | the same lines and exit status, byte for byte: the three sets it tries with no limits given, twelve other sets of six limits (each 0 to 6, zeros included), and three words, which give the three sets. A word that isn't a whole number ends with Python's last line (`ValueError: invalid literal for int() with base 10: 'x'`) and 1 |
+| `example/switched_load.py` | `//example:switched_load` (`example/switched_load.rs`), and its test `//example:switched_load_test` | through a recorder in the server's place, with the same log's path: the 70 requests, the 69 answers, the 79 lines printed, the log, the picture and the three KiCad files, byte for byte. The Python's 65 calls before `check`, `view` and `release` are `server_tests/given/example.json`'s, by value and by Python type. With a server that stops at once, a log that can't be written, and a server that refuses the first track: the same lines, the same last line on stderr, and 1 |
+
+The callers switched:
+
+- `tests/kicad.py` imported `draw` from `example/switched_load.py`. It now reads the calls from
+  `server_tests/given/example.json`. Its `draw` makes the same calls as the old one, with the same Python types, alone
+  and through its `vary` at ten seeds, with and without refused moves, and leaves the random generator in the same
+  state. `python3 tests/kicad.py bazel-bin/server/server 2` printed the same lines before and after.
+- `README.md` ("Use it"): the example's command is the Rattle binary, and its test.
+- `control/README.md`: the trial's paragraph names `trials/seven.rs` and its command.
+- `spoil/README.md`: where the goldens came from, that they now stand as data, and the stand-in check's last run.
+- `server_tests/README.md` and `server_tests/data.rs`: `//example:switched_load` and `tests/kicad.py` read the example
+  of record; only `tests/kicad.py` uses `tests/client.py`.
+
+No BUILD file, JSON plan or other program ran these files.
+
+Left as they are:
+
+- `control/README.md`'s table of two faults says they were checked "by `faults.py`, beside `seven.py`". The table is
+  outside the trial's paragraph, which is all of `control/README.md` this work could touch, and branch `hq-band`
+  rewrites it. `faults.py` was never in the repository.
+- The first lines of `spoil/core/src/golden.rs` and `spoil/core/src/tests.rs`, which say that make_goldens.py wrote the
+  goldens. That is where they came from.
+- `server_tests/README.md`'s records of what was compared with the Python on that day.
+- `results/` and `runs/`, which this work didn't touch.
+
+The calls made, and why:
+
+- **The goldens keep the bytes the Python wrote**, their header too, so golden.rs is what make_goldens.py last wrote.
+  spoil's README says they now stand as data, and that a change to one is made by hand, with its reason.
+- **All of `spoil/check/` went, not only its two `.py` files.** `run.sh` called them, and the stand-in `twin` and
+  `docker` are Python too. The check held spoil to tests/stations.py, which goes with the full run. A check of the
+  adapter alone would need stand-ins in Rattle; spoil's README lists it under "Not done".
+- **The trial counts the guard itself.** `seven.rs` steps `control::Guard::take`, which building `//control` proves to
+  be `next`, where seven.py had a copy of `next`. Its `key` names every field of `Guard` in a pattern without `..`, so a
+  field added to the guard stops the build there, instead of two states being taken for one. `allowed` stays a copy of
+  the specification's, since `//control` doesn't export it; the theorems are asked with it, and the trial first asserts
+  that the guard itself keeps them all.
+- **The trial is proved safe**: it is in the Rust dialect and calls no foreign code, so its build proves it, in 19 s.
+- **A limit has to fit the guard's field**, from 0 to 65,535, and to 4,294,967,295 for `wait`; any other is refused
+  with a line and 1. Python took any whole number, ended with an AssertionError under 0, and would have run for hours
+  on a large one.
+- **The example reads its calls from `given/example.json`**, the example of record, instead of holding them in code.
+  The calls are written once, and the server's tests, the example and `tests/kicad.py` draw the same board.
+- **The example speaks through `//server_tests:pipe_client`**, the pipe test's client moved into a library of its own,
+  so the requests are client.py's, byte for byte. The pipe test's requests, printout and logs were the same before and
+  after the move. `//server:server` and `//server_tests:tries_data` are visible to `//example` now.
+- **On a refused call the server has had the later calls too.** The `run` crate gives a program all its input at once.
+  The example prints what client.py would, and ends as it did, but the server takes the later calls that it can: with
+  the first track refused, the log held 64 lines where Python's held 57, and `view` drew the picture. The example of
+  record refuses nothing, and its test fails on any refusal.
+- **The example's test checks that every call is taken**, into the test's own folder. The board's bytes are the
+  server's tests' to hold: they make the same calls.
+
+When branch `hq-band` merges: it gives each band of the guard its own count, so `Guard` loses `near` and gains `low`,
+`high`, `aside` and `sag`, and `allowed` gives `far` for a far reading. `seven.rs` then stops building at `key`, by
+design. Name the new fields there, and make its `allowed` the specification's again. The trial then counts the guard
+of 21 December, whose states are the product of five counts, so its table will not be the one in `control/README.md`,
+which `hq-band` says is the guard of 20 December. That paragraph of the README is changed on both branches.
