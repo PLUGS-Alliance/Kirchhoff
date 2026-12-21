@@ -1,0 +1,19 @@
+load("@rattle//bazel:rules.bzl", "rattle_library", "rattle_test")
+
+# The full run's core: its plan from tests/run.json, what keep keeps and writes, and three proved promises (src/*.rt):
+# each profile runs each step of its lane exactly once, the run passes exactly when every step ended with 0, and keep's
+# failing stations are exactly those whose verdict is fail. Pure: it reads no file and starts no program.
+rattle_library(
+    name = "fullrun_core",
+    visibility = ["//visibility:public"],
+    deps = [
+        "//pyjson",
+        "//pypath",
+        "@rattle//library/std",
+    ],
+)
+
+rattle_test(
+    name = "fullrun_core_test",
+    crate = ":fullrun_core",
+)

@@ -1,0 +1,17 @@
+load("@rattle//bazel:rules.bzl", "rattle_binary")
+
+# The command line of runs/log.py: start, finish, note, check, table. It starts git through //run, which calls the
+# C library, so it is unproved. The decisions are in //runlog/core, which is pure and proved.
+rattle_binary(
+    name = "runlog",
+    cc_deps = [],
+    proved = False,
+    visibility = ["//visibility:public"],
+    deps = [
+        "//clock",
+        "//pyjson",
+        "//run",
+        "//runlog/core:runlog_core",
+        "@rattle//library/std",
+    ],
+)

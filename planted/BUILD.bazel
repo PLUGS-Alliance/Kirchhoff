@@ -1,0 +1,57 @@
+load("@rattle//bazel:rules.bzl", "rattle_binary", "rattle_library")
+
+# The adapters of tests/control.py and tests/planted.py: files and folders as shutil, os and tempfile handle them, and
+# programs started through //run, which calls C, so they are not proved. What they decide is //planted/core's.
+rattle_library(
+    name = "planted",
+    cc_deps = [],
+    proved = False,
+    visibility = ["//visibility:public"],
+    deps = [
+        "//pyjson",
+        "//pypath",
+        "//run",
+        "@rattle//library/std",
+    ],
+)
+
+# tests/control.py: faults planted in the control code, refused by a proof or a station.
+rattle_binary(
+    name = "control",
+    srcs = ["bin/control.rs"],
+    cc_deps = [],
+    proofs = [],
+    proved = False,
+    root = "bin/control.rs",
+    specs = [],
+    visibility = ["//visibility:public"],
+    deps = [
+        ":planted",
+        "//planted/core:planted_core",
+        "//pyjson",
+        "//pypath",
+        "//spec/core:spec_core",
+        "//spec/pinned:spec_pinned",
+        "@rattle//library/std",
+    ],
+)
+
+# tests/planted.py: changes in copies of the proved crates, refused by Rattle's proofs or let through.
+rattle_binary(
+    name = "proofs",
+    srcs = ["bin/proofs.rs"],
+    cc_deps = [],
+    proofs = [],
+    proved = False,
+    root = "bin/proofs.rs",
+    specs = [],
+    visibility = ["//visibility:public"],
+    deps = [
+        ":planted",
+        "//planted/core:planted_core",
+        "//pyjson",
+        "//pypath",
+        "//spec/pinned:spec_pinned",
+        "@rattle//library/std",
+    ],
+)

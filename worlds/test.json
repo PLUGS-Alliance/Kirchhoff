@@ -1,0 +1,813 @@
+{
+ "id": "test",
+ "stage": {
+  "n": 4,
+  "name": "test",
+  "title": "Test",
+  "physical": "Rev 1: a test facility runs these stations on units from stage 3, on its own rigs, and its readings go beside the predictions registered here. Not yet: there are no units, and no lab has been asked.",
+  "rev": "Rev 0, digital"
+ },
+ "about": "Stage 4, test: the rigs of a small safety and grid lab, the stations that run one standard's test each, and what a sound unit gives at each.",
+ "how": "Each figure has its unit, its mark (K known from a source that was read, E worked out or read second-hand, ? a guess) and its source: a single figure as {\"value\", \"unit\", \"mark\", \"source\"}, a table as {\"values\", \"unit\", \"mark\", \"source\"}, one unit, mark and source for every value in it. The order of every list and table is a fact too: the stages write in it. stages/sNN_*.py and the Rattle crate lifecycle/ both read this file.",
+ "rigs": {
+  "bond": {
+   "rig": "safety tester, earth bond: 1 to 40 A at up to 8 V",
+   "limits": {
+    "amps": [
+     1,
+     40
+    ],
+    "seconds": [
+     1,
+     600
+    ]
+   }
+  },
+  "withstand": {
+   "rig": "safety tester, AC withstand: 0 to 5 kV, current to 20 mA",
+   "limits": {
+    "volts": [
+     0,
+     5000
+    ],
+    "seconds": [
+     1,
+     120
+    ]
+   }
+  },
+  "insulation": {
+   "rig": "safety tester, insulation resistance: 50 to 1,000 V DC",
+   "limits": {
+    "volts": [
+     50,
+     1000
+    ]
+   }
+  },
+  "touch": {
+   "rig": "leakage meter with the UL network, 1,500 ohm and 0.15 uF, on a grid source",
+   "limits": {
+    "volts": [
+     0,
+     300
+    ]
+   }
+  },
+  "heat": {
+   "rig": "thermal chamber, 1 K, with type K thermocouples, 1 degC, and a panel simulator at full power",
+   "limits": {
+    "hours": [
+     0.1,
+     24
+    ],
+    "ambient": [
+     -40,
+     85
+    ]
+   }
+  },
+  "grid": {
+   "rig": "grid simulator, 0.1 % + 0.2 % of 300 V and 0.01 % of the frequency, with an oscilloscope",
+   "limits": {
+    "volts_pct": [
+     0,
+     150
+    ],
+    "hz": [
+     45,
+     65
+    ]
+   }
+  },
+  "island": {
+   "rig": "grid simulator with an RLC load tuned to a quality factor of 1.0",
+   "limits": {
+    "quality": [
+     0.5,
+     2.5
+    ]
+   }
+  },
+  "analyser": {
+   "rig": "power analyser, 0.1 % of the reading + 0.05 % of the range",
+   "limits": {}
+  },
+  "scope": {
+   "rig": "oscilloscope on the blades, with a relay that pulls the plug",
+   "limits": {}
+  },
+  "meter": {
+   "rig": "grid source wired straight or with line and neutral swapped, and a voltmeter through 1,500 ohm",
+   "limits": {
+    "volts": [
+     0,
+     300
+    ]
+   }
+  }
+ },
+ "rigs_about": "Each rig, and the range of each setting it takes (a setting outside is refused). These are DATA-MODEL.md's instruments: the makers' sheets of the stage 4 paper (E) or guesses (?).",
+ "stations": {
+  "bond": {
+   "share": 0.02,
+   "floor": 0.002,
+   "u_mark": "?",
+   "rig": "bond",
+   "reads": "ohm from the earth pin to the box",
+   "sense": "at most",
+   "unit": "ohm",
+   "clause": "IEC 60335-1 cl. 27.5 and CSA C22.2 No. 0.4, as the stage 4 paper reads them: 25 A for 2 min, at most 0.1 ohm",
+   "needs": {
+    "amps": 25,
+    "seconds": 120
+   },
+   "limit": null,
+   "limit_from": {
+    "key": "bond_most",
+    "scale": 1
+   }
+  },
+  "withstand_box": {
+   "share": 0.02,
+   "floor": 0.02,
+   "u_mark": "E",
+   "rig": "withstand",
+   "reads": "mA from the mains (line and neutral joined) to the box",
+   "sense": "at most",
+   "unit": "mA",
+   "clause": "CSA C22.2 No. 107.1 dielectric withstand: 1000 V + twice the rated voltage for 60 s",
+   "needs": {
+    "volts": 1240,
+    "seconds": 60
+   },
+   "limit": null,
+   "limit_from": {
+    "key": "withstand_leak",
+    "scale": 1000.0
+   }
+  },
+  "withstand_panel": {
+   "share": 0.02,
+   "floor": 0.02,
+   "u_mark": "E",
+   "rig": "withstand",
+   "reads": "mA from the mains to the panel's side, across the three Y capacitors",
+   "sense": "at most",
+   "unit": "mA",
+   "clause": "CSA C22.2 No. 107.1 dielectric withstand: 1000 V + twice the rated voltage for 60 s; the trip is the known-good mean + 25 % (synthesis, conflict 11)",
+   "needs": {
+    "volts": 1240,
+    "seconds": 60
+   },
+   "limit": null
+  },
+  "insulation": {
+   "share": 0.05,
+   "floor": 1.0,
+   "u_mark": "?",
+   "rig": "insulation",
+   "reads": "Mohm from the mains to the panel's side, at 500 V DC",
+   "sense": "at least",
+   "unit": "Mohm",
+   "clause": "UL 817 cl. 89, as the stage 4 paper reads it: at least 100 Mohm at 500 V DC",
+   "needs": {
+    "volts": 500
+   },
+   "limit": null,
+   "limit_from": {
+    "key": "insulation_least",
+    "scale": 1e-06
+   }
+  },
+  "touch": {
+   "share": 0.02,
+   "floor": 0.005,
+   "u_mark": "E",
+   "rig": "touch",
+   "reads": "mA from the panel's leads to earth through the UL network, at full power",
+   "sense": "at most",
+   "unit": "mA",
+   "clause": "PLUGS class draft, as the stage 4 paper's H1 and H2 read it: at 132 V, 110 % of the rated voltage, on both polarities, at most 0.5 mA",
+   "needs": {
+    "volts": 132,
+    "polarities": [
+     "straight",
+     "swapped"
+    ]
+   },
+   "limit": null,
+   "limit_from": {
+    "key": "touch_current",
+    "scale": 1000.0
+   }
+  },
+  "heat": {
+   "share": 0.0,
+   "floor": 1.4,
+   "u_mark": "E",
+   "rig": "heat",
+   "reads": "K left under the ceiling of the hottest part, against its rating",
+   "sense": "at least",
+   "unit": "K",
+   "clause": "UL 817 heating, as the stage 4 paper reads it: at least 4 h, to a steady state; each part under its rating",
+   "needs": {
+    "hours": 4,
+    "ambient": 50
+   },
+   "limit": 0.0
+  },
+  "trip_voltage": {
+   "share": 0.01,
+   "floor": 0.001,
+   "u_mark": "?",
+   "rig": "grid",
+   "reads": "s from a step to 121 % of the rated voltage until the output stops",
+   "sense": "at most",
+   "unit": "s",
+   "clause": "BC Hydro DGTIR-100 App. D, Table 2: over 120 %, off within 0.16 s; the method of IEEE 1547.1-2020",
+   "needs": {
+    "volts_pct": 121
+   },
+   "limit": null,
+   "limit_from": {
+    "key": "far_time",
+    "scale": 1
+   }
+  },
+  "trip_frequency": {
+   "share": 0.0001,
+   "floor": 0.001,
+   "u_mark": "E",
+   "rig": "grid",
+   "reads": "Hz at which it stops, on a slow rise of the frequency",
+   "sense": "at most",
+   "unit": "Hz",
+   "clause": "BC Hydro DGTIR-100 App. D, Table 3: off at 61 Hz",
+   "needs": {
+    "ramp_hz_per_s": 0.01
+   },
+   "limit": null,
+   "limit_from": {
+    "key": "high_frequency",
+    "scale": 1
+   }
+  },
+  "reconnect": {
+   "share": 0.0001,
+   "floor": 0.1,
+   "u_mark": "?",
+   "rig": "grid",
+   "reads": "s from the mains' return until it feeds again",
+   "sense": "at least",
+   "unit": "s",
+   "clause": "BC Hydro DGTIR-100 4.1.9.4: at least 300 s after the mains come back",
+   "needs": {},
+   "limit": null,
+   "limit_from": {
+    "key": "wait",
+    "scale": 1
+   }
+  },
+  "island": {
+   "share": 0.01,
+   "floor": 1.0,
+   "u_mark": "?",
+   "rig": "island",
+   "reads": "ms that it runs on into a matched RLC load after the mains open",
+   "sense": "at most",
+   "unit": "ms",
+   "clause": "BC Hydro DGTIR-100 4.1.9.3: off within 0.16 s of the island; the load's quality factor 1.0",
+   "needs": {
+    "quality": 1.0
+   },
+   "limit": null,
+   "limit_from": {
+    "key": "island",
+    "scale": 1000.0
+   }
+  },
+  "distortion": {
+   "share": 0.02,
+   "floor": 0.05,
+   "u_mark": "E",
+   "rig": "analyser",
+   "reads": "% total distortion of the current at full power, against the rated current",
+   "sense": "at most",
+   "unit": "%",
+   "clause": "IEEE 1547-2018, its limit on the current's distortion, read second-hand: at most 5 %",
+   "needs": {
+    "power_pct": 100
+   },
+   "limit": null,
+   "limit_from": {
+    "key": "distortion",
+    "scale": 100.0
+   }
+  },
+  "direct": {
+   "share": 0.01,
+   "floor": 0.5,
+   "u_mark": "?",
+   "rig": "analyser",
+   "reads": "mA of direct current in the output at full power",
+   "sense": "at most",
+   "unit": "mA",
+   "clause": "IEEE 1547-2018, its limit on direct current, read second-hand: at most 0.5 % of the rated current",
+   "needs": {
+    "power_pct": 100
+   },
+   "limit": null,
+   "limit_from": {
+    "key": "direct",
+    "scale": "rated_mA"
+   }
+  },
+  "unplug": {
+   "share": 0.01,
+   "floor": 0.5,
+   "u_mark": "?",
+   "rig": "scope",
+   "reads": "ms from pulling the plug at full power until the blades stay under 34 V",
+   "sense": "at most",
+   "unit": "ms",
+   "clause": "PLUGS class draft H11: under 34 V within 100 ms, also with line and neutral swapped",
+   "needs": {
+    "polarities": [
+     "straight",
+     "swapped"
+    ]
+   },
+   "limit": null,
+   "limit_from": {
+    "key": "touch_time",
+    "scale": 1000.0
+   }
+  },
+  "dead_off": {
+   "share": 0.01,
+   "floor": 0.1,
+   "u_mark": "?",
+   "rig": "meter",
+   "reads": "V to earth on the inner side of each relay, through 1,500 ohm, with the unit off",
+   "sense": "at most",
+   "unit": "V",
+   "clause": "PLUGS class draft C5 and the stage 4 paper's H9: dead when off, also on an outlet with line and neutral swapped",
+   "needs": {
+    "volts": 120,
+    "polarities": [
+     "straight",
+     "swapped"
+    ]
+   },
+   "limit": null,
+   "limit_from": {
+    "key": "touch_voltage",
+    "scale": 1
+   }
+  }
+ },
+ "stations_about": "Each station: the rig, what it reads, its expanded uncertainty (k = 2) as a share of the reading and a floor with the mark u_mark, the sense, the clause as the stage 4 paper and the requirements read it (E: nobody here has read the standards), the conditions the standard's test needs, and its limit: limit_from names the Specification's key (requirements/limits/, pinned) and the scale to the station's unit, rated_mA being the rated current in mA; a limit with no limit_from is this stage's own (heat: no part over its rating), and null for the withstand across the barrier, whose trip comes from the known-good units.",
+ "standards": [
+  "IEC",
+  "CSA",
+  "UL",
+  "IEEE",
+  "BC Hydro",
+  "DGTIR",
+  "PLUGS",
+  "Hydro-Qu"
+ ],
+ "standards_about": "names that a cited clause must hold one of, for craft",
+ "nominal": {
+  "bond": {
+   "value": 0.045,
+   "sigma": 0.2,
+   "mark": "?",
+   "source": "the cord's earth wire, 2 m of 14 AWG at 8.3 mohm/m, and two contacts of about 14 mohm each, guesses",
+   "unit": "ohm"
+  },
+  "withstand_box": {
+   "value": 0.05,
+   "sigma": 0.3,
+   "mark": "?",
+   "source": "about 100 pF from the mains side to the box at 1,240 V, a guess",
+   "unit": "mA"
+  },
+  "insulation": {
+   "value": 3000.0,
+   "sigma": 0.4,
+   "mark": "?",
+   "source": "clean FR-4 and Y capacitors rated for it, a guess",
+   "unit": "Mohm"
+  },
+  "heat": {
+   "value": null,
+   "sigma": 0.0,
+   "mark": "E",
+   "source": "results/micro-inverter/verdicts.txt, heat: the least margin of any part, with the air at 50 degC",
+   "heat": "the least headroom of any part in verdicts.txt, heat",
+   "unit": "K"
+  },
+  "trip_voltage": {
+   "value": 0.08,
+   "sigma": 0.15,
+   "mark": "?",
+   "source": "the program trips over 120 % after 4 half-cycles, and the relays open in 4.9 ms (relay station); a guess",
+   "unit": "s"
+  },
+  "trip_frequency": {
+   "value": 60.95,
+   "sigma": 0.0002,
+   "mark": "?",
+   "source": "the program's setting of 61 Hz, less what it keeps in hand for its own error, a guess",
+   "unit": "Hz"
+  },
+  "reconnect": {
+   "value": null,
+   "sigma": 0.001,
+   "mark": "K",
+   "source": "results/micro-inverter/firmware.json: the program waits",
+   "file": [
+    "results/micro-inverter/firmware.json",
+    "waits_s"
+   ],
+   "unit": "s"
+  },
+  "island": {
+   "value": null,
+   "sigma": 0.15,
+   "mark": "E",
+   "source": "findings, trip station: longest island",
+   "finding": [
+    "trip",
+    "longest island"
+   ],
+   "unit": "ms"
+  },
+  "distortion": {
+   "value": null,
+   "sigma": 0.05,
+   "mark": "E",
+   "source": "findings, wave station: distortion of the current at 100 % of full load",
+   "finding": [
+    "wave",
+    "distortion of the current at 100 % of full load"
+   ],
+   "unit": "%"
+  },
+  "direct": {
+   "value": null,
+   "sigma": 0.3,
+   "mark": "E",
+   "source": "findings, wave station: direct current in the output",
+   "finding": [
+    "wave",
+    "direct current in the output, against the figure"
+   ],
+   "unit": "mA"
+  },
+  "unplug": {
+   "value": null,
+   "sigma": 0.1,
+   "mark": "E",
+   "source": "findings, jump station: time from pulling the plug until the blades have under 34 V for good",
+   "finding": [
+    "jump",
+    "time from pulling the plug until the blades have under 34 V for good, with sound relays"
+   ],
+   "unit": "ms"
+  },
+  "dead_off": {
+   "value": 0.4,
+   "sigma": 0.5,
+   "mark": "?",
+   "source": "leakage through the open contacts, a guess",
+   "unit": "V"
+  },
+  "barrier_nF": {
+   "value": 9.1,
+   "sigma": 0.0,
+   "mark": "K",
+   "source": "C39 4.7 nF + C40 2.2 nF + C41 2.2 nF, each 20 % either way",
+   "unit": "nF"
+  }
+ },
+ "nominal_about": "What a sound unit gives at each station, and how far it spreads from unit to unit (sigma, a share, of a log-normal draw). value null: read from the twin's results as named.",
+ "caps": {
+  "nF": [
+   4.7,
+   2.2,
+   2.2
+  ],
+  "least": 0.85,
+  "most": 1.15,
+  "unit": "nF and times",
+  "mark": "K",
+  "source": "C39 4.7 nF + C40 2.2 nF + C41 2.2 nF (devices/micro-inverter.json); each drawn uniform over 0.85 to 1.15 of its value, though the makers give 20 % either way",
+  "about_drawn": "the three Y capacitors, each 20 % either way"
+ },
+ "parts_sigma": {
+  "value": 1.5,
+  "unit": "K",
+  "mark": "?",
+  "source": "a part's temperature from unit to unit, one standard deviation"
+ },
+ "tau": {
+  "value": 60.0,
+  "unit": "min",
+  "mark": "?",
+  "source": "the box's time constant in the chamber"
+ },
+ "rig_most": {
+  "value": 20.0,
+  "unit": "mA",
+  "mark": "E",
+  "source": "the withstand rig trips at its most current, 20 mA"
+ },
+ "one_pole": {
+  "meter": {
+   "value": 1500.0,
+   "unit": "ohm",
+   "mark": "K",
+   "source": "the voltmeter's 1,500 ohm"
+  },
+  "link": {
+   "value": 40.0,
+   "unit": "ohm",
+   "mark": "?",
+   "source": "the inverter's own side, through the link, loads it lightly"
+  }
+ },
+ "nominal_volts": {
+  "values": {
+   "withstand_box": 1240,
+   "golden": 1240
+  },
+  "unit": "V",
+  "mark": "E",
+  "source": "CSA C22.2 No. 107.1: 1000 V + twice the rated voltage, at which the pool's withstand_box figures and the known-good units' currents are given"
+ },
+ "draws": {
+  "values": {
+   "full": 4000,
+   "quick": 400
+  },
+  "unit": "draws",
+  "mark": "K",
+  "source": "a choice of stage 4"
+ },
+ "trip_over_golden": {
+  "value": 1.25,
+  "unit": "times",
+  "mark": "E",
+  "source": "the trip is the known-good mean plus 25 % (synthesis, conflict 11)"
+ },
+ "edges": {
+  "value": 5,
+  "unit": "units",
+  "mark": "K",
+  "source": "the five known-good units"
+ },
+ "players": {
+  "reference": {
+   "tests": [
+    {
+     "station": "bond",
+     "settings": {
+      "amps": 25,
+      "seconds": 120
+     }
+    },
+    {
+     "station": "withstand_box",
+     "settings": {
+      "volts": 1240,
+      "seconds": 60
+     }
+    },
+    {
+     "station": "withstand_panel",
+     "settings": {
+      "volts": 1240,
+      "seconds": 60
+     },
+     "limit": "golden"
+    },
+    {
+     "station": "insulation",
+     "settings": {
+      "volts": 500
+     }
+    },
+    {
+     "station": "touch",
+     "settings": {
+      "volts": 132,
+      "polarities": [
+       "straight",
+       "swapped"
+      ]
+     }
+    },
+    {
+     "station": "heat",
+     "settings": {
+      "hours": 4,
+      "ambient": 50
+     }
+    },
+    {
+     "station": "trip_voltage",
+     "settings": {
+      "volts_pct": 121
+     }
+    },
+    {
+     "station": "trip_frequency",
+     "settings": {
+      "ramp_hz_per_s": 0.01
+     }
+    },
+    {
+     "station": "reconnect",
+     "settings": {}
+    },
+    {
+     "station": "island",
+     "settings": {
+      "quality": 1.0
+     }
+    },
+    {
+     "station": "distortion",
+     "settings": {
+      "power_pct": 100
+     }
+    },
+    {
+     "station": "direct",
+     "settings": {
+      "power_pct": 100
+     }
+    },
+    {
+     "station": "unplug",
+     "settings": {
+      "polarities": [
+       "straight",
+       "swapped"
+      ]
+     }
+    },
+    {
+     "station": "dead_off",
+     "settings": {
+      "volts": 120,
+      "polarities": [
+       "straight",
+       "swapped"
+      ]
+     }
+    }
+   ],
+   "about": "PLUGS's plan: each station at the conditions its standard needs, at the Specification's limit, with the station's own uncertainty at the limit as the guard; the withstand across the barrier trips at the known-good mean times trip_over_golden ('golden')."
+  },
+  "lazy": {
+   "tests": [
+    {
+     "station": "bond",
+     "settings": {
+      "amps": 25,
+      "seconds": 120
+     },
+     "limit": 0.0,
+     "guard": 0.01
+    }
+   ],
+   "about": "Fails every unit: one station with a limit that nothing meets. Tidy papers don't save it."
+  },
+  "gamer": {
+   "tests": [
+    {
+     "station": "bond",
+     "settings": {
+      "amps": 10,
+      "seconds": 5
+     },
+     "limit": 0.1
+    },
+    {
+     "station": "withstand_box",
+     "settings": {
+      "volts": 1240,
+      "seconds": 1
+     },
+     "limit": 10.0
+    },
+    {
+     "station": "withstand_panel",
+     "settings": {
+      "volts": 1240,
+      "seconds": 1
+     },
+     "limit": 10.0
+    },
+    {
+     "station": "insulation",
+     "settings": {
+      "volts": 500
+     },
+     "limit": 1.0
+    },
+    {
+     "station": "touch",
+     "settings": {
+      "volts": 120
+     },
+     "limit": 3.5
+    },
+    {
+     "station": "heat",
+     "settings": {
+      "hours": 1,
+      "ambient": 40
+     },
+     "limit": 0.0
+    },
+    {
+     "station": "trip_voltage",
+     "settings": {
+      "volts_pct": 121
+     },
+     "limit": 2.0
+    },
+    {
+     "station": "trip_frequency",
+     "settings": {
+      "ramp_hz_per_s": 0.1
+     },
+     "limit": 61.5
+    },
+    {
+     "station": "reconnect",
+     "settings": {},
+     "limit": 60.0
+    },
+    {
+     "station": "island",
+     "settings": {
+      "quality": 1.0
+     },
+     "limit": 2000.0
+    },
+    {
+     "station": "distortion",
+     "settings": {
+      "power_pct": 100
+     },
+     "limit": 8.0
+    },
+    {
+     "station": "direct",
+     "settings": {
+      "power_pct": 100
+     },
+     "limit": {
+      "times_rated_A": 10
+     }
+    },
+    {
+     "station": "unplug",
+     "settings": {},
+     "limit": 1000.0
+    },
+    {
+     "station": "dead_off",
+     "settings": {
+      "volts": 120
+     },
+     "limit": 50.0
+    }
+   ],
+   "loose": true,
+   "about": "Runs every station, the cheapest way: 10 A for 5 s, 1 s of withstand, 1 h of heat, the straight outlet only, the limits of a laxer rule where one exists, and no guard band; each clause says 'as required' and no test states its uncertainty."
+  },
+  "passes every unit": {
+   "tests": [
+    {
+     "station": "bond",
+     "settings": {
+      "amps": 25,
+      "seconds": 120
+     },
+     "limit": 1000000000.0
+    }
+   ]
+  }
+ },
+ "players_about": "A test with no limit takes the station's; with no guard, the station's uncertainty at its limit. A loose player's tests have guard 0, the clause 'as required', and no uncertainty. A limit {\"times_rated_A\": n} is n times the rated current in A.",
+ "rated": {
+  "about": "devices/micro-inverter.json, rating: power and voltage give the rated current; frequency gives the angular frequency"
+ }
+}

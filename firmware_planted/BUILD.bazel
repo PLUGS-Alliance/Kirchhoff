@@ -1,0 +1,26 @@
+load("@rattle//bazel:rules.bzl", "rattle_binary")
+
+# tests/firmware.py in Rattle: plants each fault in the firmware, builds it in this program (//firmware_build), and
+# runs the stations through //run, which calls C, so it is not proved. What it decides is the core's, and the counts
+# are //spoil/core's proved tally.
+rattle_binary(
+    name = "firmware_planted",
+    srcs = glob(["main/**"]),
+    cc_deps = [],
+    proofs = [],
+    proved = False,
+    root = "main/main.rs",
+    specs = [],
+    visibility = ["//visibility:public"],
+    deps = [
+        "//firmware_build",
+        "//firmware_planted/core:firmware_planted_core",
+        "//pyjson",
+        "//pypath",
+        "//run",
+        "//spec/core:spec_core",
+        "//spec/pinned:spec_pinned",
+        "//spoil/core:spoil_core",
+        "@rattle//library/std",
+    ],
+)

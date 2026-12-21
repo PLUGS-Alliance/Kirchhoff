@@ -1,0 +1,17 @@
+-- How many times a run stands in the profiles' runs: once if its profile and its step are in range, never otherwise.
+
+from Prim.Native.Nat use suc, zero, ℕ, ◌+◌
+from RattleGenerated.Prelude use List, [], cond, eqb, ltb, ◌&&◌, ◌++◌, ◌∷◌, ◌≡◌
+from Rattle.fullrun_core.specs use pairs, row, times
+
+pub times-append : (p s : ℕ) (xs ys : List (ℕ × ℕ)) → times p s (xs ++ ys) ≡ times p s xs + times p s ys
+times-append p s [] ys = grind
+times-append p s (x ∷ xs) ys = grind (times-append p s xs ys)
+
+pub times-row : (p s q m : ℕ) → times p s (row q m) ≡ cond (eqb q p && ltb s m) 1 0
+times-row p s q zero = grind
+times-row p s q (suc m) = grind (times-append p s (row q m) [ (q, m) ], times-row p s q m)
+
+pub times-pairs : (p s n m : ℕ) → times p s (pairs n m) ≡ cond (ltb p n && ltb s m) 1 0
+times-pairs p s zero m = grind
+times-pairs p s (suc n) m = grind (times-append p s (pairs n m) (row n m), times-pairs p s n m, times-row p s n m)

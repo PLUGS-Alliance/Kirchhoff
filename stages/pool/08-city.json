@@ -1,0 +1,33 @@
+{
+ "stage": 8,
+ "about": "Fleets, each with one declared return after an outage: the wait, a spread of the wait across the fleet, and the ramp from zero to full (0 for a step). A faulty case breaks a rule that the Specification takes from the utilities' interconnection rules and IEEE 1547: a wait of at least 300 s (H10), and a ramp of at least 300 s from zero to full with no 1 s step over 20 % of the rating, where a random delay and then a step does not pass (H1). The labels come from the declared figures against those rules, not from the stage's code. The stage judges each fleet by its declaration and by the crowd: the fleet's greatest 1 s step at a substation and on one transformer.",
+ "cases": [
+  {"case": "identical waits, then a step", "faulty": true,
+   "fault": "Every unit waits 300 s, then steps to full: the whole fleet comes back in one second.",
+   "declares": {"wait": 300, "spread": 0, "ramp": 0, "unit_step": 100}},
+  {"case": "no wait, back at once", "faulty": true,
+   "fault": "Every unit comes back as soon as the voltage does, at full power. It breaks H10 and H1.",
+   "declares": {"wait": 0, "spread": 0, "ramp": 0, "unit_step": 100}},
+  {"case": "a random delay, then a step", "faulty": true,
+   "fault": "Each unit waits 300 s and a random time up to 300 s more, then steps to full. IEEE 1547 allows it for small units; H1 does not.",
+   "declares": {"wait": 300, "spread": 300, "ramp": 0, "unit_step": 100}},
+  {"case": "a 50 s ramp", "faulty": true,
+   "fault": "California's 2014 proposal: 2 % of the rating a second, full in 50 s. H1 asks for 300 s.",
+   "declares": {"wait": 300, "spread": 0, "ramp": 50, "unit_step": 2}},
+  {"case": "a 30 s wait", "faulty": true,
+   "fault": "The unit waits 30 s of steady voltage, not 300 s, then ramps. It breaks H10.",
+   "declares": {"wait": 30, "spread": 0, "ramp": 300, "unit_step": 0.4}},
+  {"case": "this device's declaration", "faulty": false,
+   "fault": "",
+   "declares": {"wait": 305.8, "spread": 0, "ramp": 301.6, "unit_step": 2.7}},
+  {"case": "spread waits, then a 300 s ramp", "faulty": false,
+   "fault": "",
+   "declares": {"wait": 300, "spread": 300, "ramp": 300, "unit_step": 0.4}},
+  {"case": "a 300 s wait, then a 600 s ramp", "faulty": false,
+   "fault": "",
+   "declares": {"wait": 300, "spread": 0, "ramp": 600, "unit_step": 0.2}},
+  {"case": "a 300 s wait, then a ramp at 20 % a second at most in any one second", "faulty": false,
+   "fault": "",
+   "declares": {"wait": 300, "spread": 0, "ramp": 300, "unit_step": 20}}
+ ]
+}

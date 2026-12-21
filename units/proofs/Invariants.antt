@@ -1,0 +1,14 @@
+-- What each loop keeps, and what shrinks in it.
+
+from RattleGenerated.Prelude use ThisTarget
+mod invariants {𝓁} ⦃this_target : ThisTarget⦄ where
+
+from Prim.Native.Nat use ℕ, ◌-◌, ◌^◌, ◌≤◌
+use Rattle.units.crate.given {𝓁} as given
+from std.Path use ◌≡◌
+
+abbrev pub ten : given.ten-given
+ten = record {
+  loop-k = λ now. (now.k ≤ now.power) × (now.n ≡ 10 ^ now.k);
+  loop-k-measure = λ now. now.power - now.k;
+}

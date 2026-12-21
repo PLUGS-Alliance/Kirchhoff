@@ -1,0 +1,156 @@
+board passes as it is
+  bugs
+    no proof     a pad’s radius left out of the distance            board-check-goal, board-other
+    passes       the last earlier item never compared               
+    passes       the far edge of the board not checked              
+    proof fails  distance through the board forgotten               board/proofs/Lib.antt:12, board/proofs/Count.antt:7
+    no proof     a fuse that leads out of the area not counted      board-check-goal, board-other
+    no proof     15 A allowed on 3 mm                               board-check-goal, board-other
+    BROKEN       two ways in for the mains not noticed              error[E0308]: mismatched types — é
+  --> board/src/space.rt:44:5
+  --> board/proofs/Lib.antt:3
+  note: a long line of the compiler's words, number 1
+  note: a long line of the compiler's words, number 2
+  note: a long line of the compiler's words, number 3
+  note: a long line of the compiler's words, number 4
+  note: a long line of the compiler's words, number 5
+  note: a long line of the compiler
+    passes       links not looked at                                
+    BROKEN       the fuses added up for another net                 error[E0308]: mismatched types — é
+  --> board/src/space.rt:44:5
+  --> board/proofs/Lib.antt:3
+  note: a long line of the compiler's words, number 1
+  note: a long line of the compiler's words, number 2
+  note: a long line of the compiler's words, number 3
+  note: a long line of the compiler's words, number 4
+  note: a long line of the compiler's words, number 5
+  note: a long line of the compiler
+    BROKEN       a narrow joint taken as wide enough                error[E0308]: mismatched types — é
+  --> board/src/space.rt:44:5
+  --> board/proofs/Lib.antt:3
+  note: a long line of the compiler's words, number 1
+  note: a long line of the compiler's words, number 2
+  note: a long line of the compiler's words, number 3
+  note: a long line of the compiler's words, number 4
+  note: a long line of the compiler's words, number 5
+  note: a long line of the compiler
+    no proof     pads that the copper doesn’t join let through      board-check-goal, board-other
+    BROKEN       a pin without a pad let through                    error[E0308]: mismatched types — é
+  --> board/src/space.rt:44:5
+  --> board/proofs/Lib.antt:3
+  note: a long line of the compiler's words, number 1
+  note: a long line of the compiler's words, number 2
+  note: a long line of the compiler's words, number 3
+  note: a long line of the compiler's words, number 4
+  note: a long line of the compiler's words, number 5
+  note: a long line of the compiler
+    passes       thin copper let through                            
+    no proof     a via on a fused net let through                   board-check-goal, board-other
+    no proof     the check for loose copper never called            board-check-goal, board-other
+    no proof     two items joined whose nets differ                 board-check-goal, board-other
+    proof fails  two nets that stand on nothing taken as together   board/proofs/Lib.antt:12, board/proofs/Count.antt:7
+    proof fails  less insulation between nets that stand together   board/proofs/Lib.antt:12, board/proofs/Count.antt:7
+    no proof     a stated current forgotten                         board-check-goal, board-other
+    proof fails  a large current let through any pad                board/proofs/Lib.antt:12, board/proofs/Count.antt:7
+    proof fails  a pad taken as broad by its longer side            board/proofs/Lib.antt:12, board/proofs/Count.antt:7
+    no proof     one of two pads not looked at                      board-check-goal, board-other
+  harmless changes
+    passes       a sum the other way round                          
+    passes       a comparison the other way round                   
+    proof fails  the four edges in another order                    board/proofs/Lib.antt:12, board/proofs/Count.antt:7
+    no proof     a sum written out                                  board-check-goal, board-other
+    no proof     the steps of a search renamed                      board-check-goal, board-other
+    BROKEN       two limits in the other order                      error[E0308]: mismatched types — é
+  --> board/src/space.rt:44:5
+  --> board/proofs/Lib.antt:3
+  note: a long line of the compiler's words, number 1
+  note: a long line of the compiler's words, number 2
+  note: a long line of the compiler's words, number 3
+  note: a long line of the compiler's words, number 4
+  note: a long line of the compiler's words, number 5
+  note: a long line of the compiler
+    passes       the test for a via in another order                
+    no proof     the pad’s breadth looked at first                  board-check-goal, board-other
+  checkers that are too strict
+    BROKEN       no copper is ever far enough apart                 error[E0308]: mismatched types — é
+  --> board/src/space.rt:44:5
+  --> board/proofs/Lib.antt:3
+  note: a long line of the compiler's words, number 1
+  note: a long line of the compiler's words, number 2
+  note: a long line of the compiler's words, number 3
+  note: a long line of the compiler's words, number 4
+  note: a long line of the compiler's words, number 5
+  note: a long line of the compiler
+    passes       every board with copper is refused a release       
+    BROKEN       15 A needs 5.14 mm                                 error[E0308]: mismatched types — é
+  --> board/src/space.rt:44:5
+  --> board/proofs/Lib.antt:3
+  note: a long line of the compiler's words, number 1
+  note: a long line of the compiler's words, number 2
+  note: a long line of the compiler's words, number 3
+  note: a long line of the compiler's words, number 4
+  note: a long line of the compiler's words, number 5
+  note: a long line of the compiler
+circuit passes as it is
+  bugs
+    no proof     the two roundings swapped                          circuit-check-goal, circuit-other
+    BROKEN       a conductance rounded down                         error[E0308]: mismatched types — é
+  --> circuit/src/space.rt:44:5
+  --> circuit/proofs/Lib.antt:3
+  note: a long line of the compiler's words, number 1
+  note: a long line of the compiler's words, number 2
+  note: a long line of the compiler's words, number 3
+  note: a long line of the compiler's words, number 4
+  note: a long line of the compiler's words, number 5
+  note: a long line of the comp
+    passes       a tie taken as settled                             
+    proof fails  the heat put into a place forgotten                circuit/proofs/Lib.antt:12, circuit/proofs/Count.antt:7
+    proof fails  too high a voltage let through                     circuit/proofs/Lib.antt:12, circuit/proofs/Count.antt:7
+    BROKEN       a supply that doesn’t count as a driver            error[E0308]: mismatched types — é
+  --> circuit/src/space.rt:44:5
+  --> circuit/proofs/Lib.antt:3
+  note: a long line of the compiler's words, number 1
+  note: a long line of the compiler's words, number 2
+  note: a long line of the compiler's words, number 3
+  note: a long line of the compiler's words, number 4
+  note: a long line of the compiler's words, number 5
+  note: a long line of the comp
+    BROKEN       a part that bridges the insulation let through     error[E0308]: mismatched types — é
+  --> circuit/src/space.rt:44:5
+  --> circuit/proofs/Lib.antt:3
+  note: a long line of the compiler's words, number 1
+  note: a long line of the compiler's words, number 2
+  note: a long line of the compiler's words, number 3
+  note: a long line of the compiler's words, number 4
+  note: a long line of the compiler's words, number 5
+  note: a long line of the comp
+    no proof     an input that nothing speaks to let through        circuit-check-goal, circuit-other
+    passes       a level passed on through any part                 
+  harmless changes
+    BROKEN       the two sides in the other order                   error[E0308]: mismatched types — é
+  --> circuit/src/space.rt:44:5
+  --> circuit/proofs/Lib.antt:3
+  note: a long line of the compiler's words, number 1
+  note: a long line of the compiler's words, number 2
+  note: a long line of the compiler's words, number 3
+  note: a long line of the compiler's words, number 4
+  note: a long line of the compiler's words, number 5
+  note: a long line of the comp
+    proof fails  a product the other way round                      circuit/proofs/Lib.antt:12, circuit/proofs/Count.antt:7
+    BROKEN       a limit the other way round                        error[E0308]: mismatched types — é
+  --> circuit/src/space.rt:44:5
+  --> circuit/proofs/Lib.antt:3
+  note: a long line of the compiler's words, number 1
+  note: a long line of the compiler's words, number 2
+  note: a long line of the compiler's words, number 3
+  note: a long line of the compiler's words, number 4
+  note: a long line of the compiler's words, number 5
+  note: a long line of the comp
+    passes       two pins in the other order                        
+    passes       two nets in the other order                        
+  checkers that are too strict
+    passes       every schematic with a pin is refused              
+31 bugs: 7 BROKEN, 11 no proof, 6 passes, 7 proof fails
+13 harmless changes: 3 BROKEN, 3 no proof, 5 passes, 2 proof fails
+4 checkers that are too strict: 2 BROKEN, 2 passes
+13 bugs missed, 5 false alarms, score 0.196

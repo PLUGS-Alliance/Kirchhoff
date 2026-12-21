@@ -1,0 +1,112 @@
+{
+ "predictions": [
+  {
+   "limit": 0.0,
+   "mark": "E",
+   "p5": 92.41267080470233,
+   "p50": 93.20425475506889,
+   "p95": 94.03717178539847,
+   "source": "E: the circuit check allows 5 % between a part's law and ngspice on the 20 W of loss, about 0.4 points, and the losses that no deck models add more",
+   "station": "loads",
+   "twin": 93.22,
+   "unit": "%",
+   "what": "weighted efficiency"
+  },
+  {
+   "limit": 5,
+   "mark": "E",
+   "p5": 2.760292276315553,
+   "p50": 3.6923532436307758,
+   "p95": 4.6246103177011895,
+   "source": "E: the wave station and ngspice gave 3.7 and 4.6 % for the same load",
+   "station": "wave",
+   "twin": 3.707,
+   "unit": "%",
+   "what": "distortion of the current at full load"
+  },
+  {
+   "limit": 17,
+   "mark": "E",
+   "p5": 5.756757327625132,
+   "p50": 7.690675788047836,
+   "p95": 9.674513250420967,
+   "source": "E: between draws of the jump station, the time moved by about this share",
+   "station": "jump",
+   "twin": 7.687,
+   "unit": "ms",
+   "what": "time from a jump to 137 % until the power ends"
+  },
+  {
+   "limit": 34.0,
+   "mark": "E",
+   "p5": 2.725838925795262,
+   "p50": 4.0088938263487135,
+   "p95": 5.267922078086148,
+   "source": "E: the bleeders' tolerance and the filter's capacitance, +-20 %",
+   "station": "unplugged",
+   "twin": 3.9898,
+   "unit": "V",
+   "what": "voltage on the blades 0.1 s after unplugging, as built"
+  },
+  {
+   "limit": 160,
+   "mark": "E",
+   "p5": 50.33625560166697,
+   "p50": 76.12646328426851,
+   "p95": 100.53216687046924,
+   "source": "E: the longest island was 102, 121 or 148 ms by the seed of the search in an earlier run, about +-20 %",
+   "station": "trip",
+   "twin": 75.967,
+   "unit": "ms",
+   "what": "longest island"
+  },
+  {
+   "limit": 0.0,
+   "mark": "E",
+   "p5": -12.311764407553534,
+   "p50": -7.350063374608724,
+   "p95": -2.505340620556899,
+   "source": "?: the layout decides above a few MHz, and no deck knows the layout",
+   "station": "noise",
+   "twin": -7.4,
+   "unit": "dB",
+   "what": "noise over the limit for homes"
+  },
+  {
+   "limit": 110.0,
+   "mark": "E",
+   "p5": 1.5222229720484592,
+   "p50": 9.659727310869814,
+   "p95": 17.880858216275577,
+   "source": "E: the films of air come from textbook formulas",
+   "station": "heat",
+   "twin": 9.5,
+   "unit": "degC",
+   "what": "headroom under the hottest part's limit at 50 degC"
+  },
+  {
+   "mark": "E",
+   "p5": 0.023979540371359076,
+   "p50": 0.06,
+   "p95": 0.15004677571624275,
+   "source": "the trip station on the chip, 3 of 5,000 healthy runs, Wilson 90 % interval",
+   "station": "trip",
+   "unit": "%",
+   "what": "healthy mains that cut it off"
+  }
+ ],
+ "stage": 1,
+ "stamp": {
+  "bench": "192 files of graders@ea8574485830",
+  "id": "a491b13c4697",
+  "limits": "requirements/limits/micro-inverter.json@ef3bd5a77b68",
+  "pool": "26 files@6dfbf90cc9ee",
+  "specification": "PLUGS Specification, Part 1 (plug-connected devices), micro-inverter class rev 0, common rev 0, PLUGS-Alliance/plugs@a3e957b",
+  "specification_files": {
+   "specification/classes/micro-inverter.json": "08be0db8ee2b8d31471fff7485829d655ea0d44022430b35fa31d1d564b95127",
+   "specification/common.json": "b583be2918be0508564c13b184861b2d95b28370a1bd83d3189ca4cddfbb5820"
+  },
+  "tests": "requirements/micro-inverter.json@1802ac126bc7",
+  "weights": "bench/weights.json@477975a134f1"
+ }
+}

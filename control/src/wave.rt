@@ -1,0 +1,690 @@
+//! Measuring the mains, and shaping the current that goes out with it.
+//!
+//! The current is a sine that ends a little before the mains crosses zero, or starts a little after. On the mains that
+//! changes nothing, since the mains keeps its own time. On an island the load's voltage follows the current, so each
+//! half-cycle comes out shorter, or longer, than the last. The code answers a change with more of the same, and the
+//! frequency runs out of the window. This is the known method of Sandia's frequency shift, with two changes: the first
+//! push swaps its sign now and then, so that no load can balance it, and the push follows the change from the mains' own
+//! recent frequency, so that slow drifts of the mains don't distort the current.
+
+use crate::guard::{judge, Class, Guard, Limits};
+use crate::jump::{paused, Bounds, Jump};
+use crate::relay::{Contacts, Relays};
+use crate::track::{Hunt, Track};
+
+/// What the chip's converter reads at one tick, each from 0 to 4095.
+#[derive(Clone, Copy)]
+pub struct Reading {
+    pub line: u16,
+    pub neutral: u16,
+    pub current: u16,
+    pub panel: u16,
+    /// The link's voltage, between the power stage and the bridge.
+    pub link: u16,
+}
+
+/// What goes to the power stage until the next tick.
+#[derive(Clone, Copy)]
+pub struct Command {
+    /// Whether the two switches at the panel may run at all. Off is the safe state.
+    pub run: bool,
+    /// For how many steps of the timer each of them is on.
+    pub duty: u32,
+    /// Whether the bridge at the mains is on, and which way round.
+    pub bridge: bool,
+    pub positive: bool,
+    /// Whether the relay in the line is closed, and the one in the neutral.
+    pub first: bool,
+    pub second: bool,
+}
+
+/// Whole numbers that are worked out once, from the device file.
+#[derive(Clone, Copy)]
+pub struct Settings {
+    pub limits: Limits,
+    pub contacts: Contacts,
+    pub bounds: Bounds,
+    pub hunt: Hunt,
+    /// After so many half-cycles a start has come to full power. It rises evenly. 0 is at once.
+    pub ramp: u32,
+    /// Nanoseconds between two ticks.
+    pub tick: u32,
+    /// A half-cycle isn't believed before `blank` nanoseconds, and not waited for after `late`.
+    pub blank: u32,
+    pub late: u32,
+    /// How long the bridge rests on each side of a crossing.
+    pub rest: u32,
+    /// The first push, in millionths of a half-cycle, and after how many half-cycles it swaps its sign.
+    pub push: u32,
+    pub swap: u32,
+    /// How much push there is for each part of change in the half-cycle, in thousandths.
+    pub gain: u32,
+    pub most_push: u32,
+    /// The mains' own half-cycle is followed by one part in this many at each half-cycle.
+    pub follow: u32,
+    /// The mains' own voltage is followed by one part in `calm` at each half-cycle of the same side. If the voltage falls under
+    /// that by more than `free` of 4096ths, the current falls by `lean` of 65536ths for each 4096th past it. 0 leaves this out.
+    pub calm: u32,
+    pub free: u32,
+    pub lean: u32,
+    /// After a rise by more than `try_free` of 4096ths, the current is smaller by `try_cut` of 65536ths for `try_for` half-cycles, and not again
+    /// for `try_rest` of them.
+    pub try_free: u32,
+    pub try_cut: u32,
+    pub try_for: u32,
+    pub try_rest: u32,
+    /// How late or early the crossings come by the mains' own time is added up, and a sixteenth of it forgotten at each one. A drift
+    /// too small to see in one cycle shows in this. Past `drift` nanoseconds the program asks whether the mains are there: the current is
+    /// smaller by `ask_cut` of 65536ths for `ask_for` half-cycles, and not again for `ask_rest` of them. 0 leaves this out. If three cycles
+    /// in a row are then longer by more than `grows` nanoseconds each, the frequency follows the inverter's power. So the mains are gone,
+    /// and it stops. It stops too if four cycles in a row are longer by more than four times `grows` than the longest of the four
+    /// before the question, and than twice the mains' learnt half-cycle. The grid's own frequency slides too, and the grid needs the
+    /// power most then. So a drift alone never stops it.
+    pub drift: u32,
+    pub ask_cut: u32,
+    pub ask_for: u32,
+    pub ask_rest: u32,
+    pub grows: u32,
+    /// The peak current to send out, in milliamperes times the converter's steps of the mains voltage.
+    pub drive: u32,
+    pub most_current: u32,
+    /// One step of the converter in microvolts of the mains and of the panel, and in microamperes.
+    pub line_step: u32,
+    pub panel_step: u32,
+    pub current_step: u32,
+    /// The panel's voltage shows only while the switches run. A reading under the first of these, in steps, says nothing, and
+    /// then the second counts, the panel's voltage with no load. So the first pulses are too short and not too long.
+    pub panel_least: u32,
+    pub panel_open: u32,
+    /// The power stage: the square of on-time share times panel voltage is the power times this, in milliohms.
+    pub stage: u32,
+    /// The timer's steps in a period, and the most of them that a switch may be on.
+    pub top: u32,
+    pub most_duty: u32,
+}
+
+#[derive(Clone, Copy)]
+pub struct Controller {
+    pub guard: Guard,
+    pub relays: Relays,
+    pub jump: Jump,
+    /// Whether the voltage stood over the second bound, or missed a crossing of zero, since the last good half-cycle, and whether
+    /// it had before this one.
+    pub held: bool,
+    pub was_held: bool,
+    /// How late the crossings have come, in nanoseconds. Half-cycles left of a question, in which the current is smaller, and
+    /// of the rest after it. How many cycles in a row have grown during it, and the last two cycles. How many in a row have stayed
+    /// longer than those before it, the two cycles before those, and the longest of the four before it began.
+    lag: i32,
+    asking: u32,
+    grown: u32,
+    cycle: u32,
+    last_cycle: i32,
+    stayed: u32,
+    older_cycle: i32,
+    oldest_cycle: i32,
+    first_cycle: i32,
+    /// The last sixteen voltages and the place of the oldest, and how far the finer times of the last two crossings lie after the rough ones.
+    kept: [i32; 16],
+    oldest: usize,
+    finer: i32,
+    was_finer: i32,
+    /// The mains' own half-cycle by the finer times, followed more slowly.
+    pub pace: u32,
+    pub track: Track,
+    /// Which side of zero the mains is on, as far as the code has seen.
+    positive: bool,
+    /// Nanoseconds since the last crossing.
+    since: u32,
+    /// The last tick's voltage, in steps.
+    last: i32,
+    /// How long before the last tick the voltage changed sides, if it has and one more tick has to confirm it. The time
+    /// lies between two ticks, by their two voltages. 0 if it hasn't.
+    seen: u32,
+    /// The last half-cycle, and the mains' own, followed slowly.
+    half: u32,
+    pub own: u32,
+    /// The mains' own voltage on each side, followed slowly, in eighths of a step.
+    steady_up: u32,
+    steady_down: u32,
+    /// Half-cycles left of a try, in which the current is smaller, and of the rest after it.
+    tries: u32,
+    /// What has been added up since the last crossing.
+    squares: u64,
+    leaned: u64,
+    sent: u64,
+    sum: i32,
+    flowed: u64,
+    asked: u64,
+    ticks: u32,
+    /// The sum and the ticks of the half-cycle before, and how far apart the two pins rest, in 256ths of a step.
+    before: i32,
+    passed: u32,
+    apart: i32,
+    /// What the two pins read together while the ground floats, in 256ths of a step.
+    middle: i32,
+    /// The same of the half-cycle before, for the tracker: the panel's voltage as far as current was asked for, that current,
+    /// and the power sent.
+    was_leaned: u64,
+    was_asked: u64,
+    was_sent: u64,
+    /// How the next half-cycle's current starts late, and how long it lasts.
+    start: u32,
+    lasts: u32,
+    /// Half-cycles until the first push swaps its sign, and that sign.
+    left: u32,
+    ahead: bool,
+    /// The peak current in milliamperes, and the correction of the power stage in thousandths.
+    peak: u32,
+    trim: u32,
+    /// How much less to ask for in the half-cycles on the positive side, and more on the other, in 65536ths, and what flowed in
+    /// the half-cycle before.
+    tilt: i32,
+    was_flowed: u32,
+    /// Half-cycles since the power stage began, and the share of the peak that the ramp and the tracker allow, in 65536ths.
+    pub risen: u32,
+    pub share: u32,
+}
+
+/// Sines of a quarter turn in 64 steps, in 32768ths.
+const SINE: [u16; 65] = [
+    0, 804, 1608, 2411, 3212, 4011, 4808, 5602, 6393, 7180, 7962, 8740, 9512, 10279, 11039, 11793, 12540, 13279, 14010,
+    14733, 15447, 16151, 16846, 17531, 18205, 18868, 19520, 20160, 20788, 21403, 22006, 22595, 23170, 23732, 24279, 24812,
+    25330, 25833, 26320, 26791, 27246, 27684, 28106, 28511, 28899, 29269, 29622, 29957, 30274, 30572, 30853, 31114, 31357,
+    31581, 31786, 31972, 32138, 32286, 32413, 32522, 32610, 32679, 32729, 32758, 32768,
+];
+
+/// `a * b / c`, as much as a `u32` holds, and 0 if `c` is.
+fn part(a: u32, b: u32, c: u32) -> u32 {
+    if c == 0 {
+        return 0;
+    }
+    let whole = a as u64 * b as u64 / c as u64;
+    if whole < 4294967296 { whole as u32 } else { 4294967295 }
+}
+
+/// `a * b / 65536`, as much as a `u32` holds. The chip divides long numbers slowly, and this needs no division.
+fn scaled(a: u32, b: u32) -> u32 {
+    let whole = (a as u64 * b as u64) >> 16;
+    if whole < 4294967296 { whole as u32 } else { 4294967295 }
+}
+
+/// The sine at `at` of 16384ths of half a turn.
+fn sine(at: u32) -> u32
+    ensures { result < 65536 }
+{
+    let at = at & 16383;
+    let back = if at > 8192 { 16384 - at } else { at };
+    let k = (back >> 7) as usize;
+    let rest = back & 127;
+    if k >= 64 {
+        return 32768;
+    }
+    let (low, high) = (SINE[k] as u32, SINE[k + 1] as u32);
+    if high < low {
+        return low;
+    }
+    let between = (low * (128 - rest) + high * rest) >> 7;
+    if between < 32768 { between } else { 32768 }
+}
+
+/// The whole part of a square root.
+fn root(n: u32) -> u32
+    ensures { result < 65536 }
+{
+    let mut found: u32 = 0;
+    let mut bit: u32 = 32768;
+    while bit > 0 {
+        if found + bit < 65536 {
+            let tried = found + bit;
+            if tried as u64 * tried as u64 <= n as u64 {
+                found = tried;
+            }
+        }
+        bit >>= 1;
+    }
+    found
+}
+
+/// Moves one number towards another by a part of the way, and by at least 1.
+fn towards(now: u32, aim: u32, parts: u32) -> u32 {
+    if parts == 0 {
+        return aim;
+    }
+    if now < aim { now + (aim - now - 1) / parts + 1 } else if aim < now { now - (now - aim - 1) / parts - 1 } else { now }
+}
+
+/// The most by which the two pins at the mains may rest apart, in 256ths of a step of the converter.
+const MOST_APART: i32 = 64 * 256;
+
+/// The finer pace of the mains is followed by one part in this many at each half-cycle.
+const PACE: u32 = 128;
+
+/// The most that one side's half-cycles may be made smaller, in 65536ths.
+const MOST_TILT: i32 = 3276;
+
+/// Keeps the two sides alike. `up` flowed in a half-cycle on the positive side and `down` in the one beside it, and one
+/// amplifier has measured both. If one side has more, the current has a steady part, whatever made it. This takes a sixteenth
+/// of it away.
+fn level(now: i32, up: u32, down: u32) -> i32 {
+    let whole = up / 2 + down / 2;
+    let step = (if down < up { up - down } else { down - up }) / (whole / 2048 + 1);
+    let step = if step < 64 { step as i32 } else { 64 };
+    let next = if down < up { now.saturating_add(step) } else { now.saturating_sub(step) };
+    if next > MOST_TILT { MOST_TILT } else if next < -MOST_TILT { -MOST_TILT } else { next }
+}
+
+/// Where the mains' zero lies, in 256ths of a step. The resting points of the two pins are a little apart, and over a whole
+/// cycle the mains has no mean of its own, so what is left is theirs. `sum` is that of the readings of one cycle. It's learnt
+/// fast while the inverter waits, and slowly while it feeds: the converter reads a pin that moves a little differently from
+/// one that rests. A difference between the two dividers passes for an offset here, and `level` makes good for that.
+fn zero(now: i32, sum: i32, ticks: u32, waits: bool) -> i32 {
+    if ticks == 0 || ticks > 1000 {
+        return now;
+    }
+    let mean = sum.saturating_mul(256) / ticks as i32;
+    let next = now.saturating_add(mean.saturating_sub(now) / if waits { 4 } else { 64 });
+    if next > MOST_APART { MOST_APART } else if next < -MOST_APART { -MOST_APART } else { next }
+}
+
+/// Everything off, and both relays open.
+fn off(positive: bool) -> Command
+    ensures { result ≡ specs.all_off positive }
+{
+    Command { run: false, duty: 0, bridge: false, positive, first: false, second: false }
+}
+
+impl Controller {
+    pub fn new(set: &Settings) -> Controller {
+        Controller {
+            guard: Guard::new(),
+            relays: Relays::new(),
+            jump: Jump::new(),
+            held: false,
+            was_held: false,
+            lag: 0,
+            asking: 0,
+            grown: 0,
+            cycle: 0,
+            last_cycle: 0,
+            stayed: 0,
+            older_cycle: 0,
+            oldest_cycle: 0,
+            first_cycle: 0,
+            kept: [0; 16],
+            oldest: 0,
+            finer: 0,
+            was_finer: 0,
+            pace: 8333333,
+            track: Track::new(&set.hunt),
+            positive: true,
+            since: 0,
+            last: 0,
+            seen: 0,
+            half: 8333333,
+            own: 8333333,
+            steady_up: 0,
+            steady_down: 0,
+            tries: 0,
+            squares: 0,
+            leaned: 0,
+            sent: 0,
+            was_leaned: 0,
+            was_asked: 0,
+            was_sent: 0,
+            risen: 0,
+            share: 0,
+            sum: 0,
+            before: 0,
+            apart: 0,
+            middle: 4096 * 256,
+            flowed: 0,
+            asked: 0,
+            ticks: 0,
+            passed: 0,
+            start: 0,
+            lasts: 8333333,
+            left: set.swap,
+            ahead: true,
+            peak: 0,
+            trim: 1000,
+            tilt: 0,
+            was_flowed: 0,
+        }
+    }
+
+    /// Takes one set of readings, and says what the power stage does until the next.
+    pub fn tick(&mut self, set: &Settings, read: Reading) -> Command
+        ensures off { self.new.guard.tripped ≡ true → specs.Off result }
+        ensures closed { result.run ≡ true → specs.Closed result }
+        ensures jumped { specs.run_stops set.now.bounds.ticks self.new.jump.run ≡ true → specs.Off result }
+        ensures rests { self.new.guard.paused ≡ true → specs.Quiet result }
+    {
+        let apart = (read.line & 4095) as i32 - (read.neutral & 4095) as i32;
+        self.sum = self.sum.saturating_add(apart);
+        let volts = apart.saturating_sub(self.apart / 256);
+        // Both readings together stand still while the ground floats halfway between the lines. With a contact closed it doesn't,
+        // and that tells when one closes.
+        let both = ((read.line & 4095) as i32 + (read.neutral & 4095) as i32) * 256;
+        let moved = both.saturating_sub(self.middle).unsigned_abs() / 256;
+        if self.guard.tripped {
+            self.middle = self.middle.saturating_add(both.saturating_sub(self.middle) / 256);
+        }
+        let size = volts.unsigned_abs();
+        self.since = self.since.saturating_add(set.tick);
+        // A crossing counts once two ticks in a row stand on the new side, so that a short notch in the voltage isn't one.
+        // Its time is that of the first of them.
+        let other = self.positive != (volts >= 0) && set.blank <= self.since;
+        if other && self.seen != 0 {
+            self.cross(set, self.seen.saturating_add(set.tick), true);
+            self.seen = 0;
+        } else if set.late <= self.since {
+            self.cross(set, 0, false);
+            self.seen = 0;
+        } else if other {
+            let past = self.last.unsigned_abs();
+            let same_side = (self.last >= 0) != self.positive;
+            self.seen = if same_side { 1 } else { part(set.tick, size, size.saturating_add(past)).saturating_add(1) };
+        } else {
+            self.seen = 0;
+        }
+        self.last = volts;
+        self.kept[self.oldest & 15] = volts;
+        self.oldest = (self.oldest & 15) + 1;
+        self.squares = self.squares.saturating_add(size as u64 * size as u64);
+        self.flowed = self.flowed.saturating_add((read.current & 4095) as u64);
+        self.ticks = self.ticks.saturating_add(1);
+        let link = (read.link & 4095) as u32;
+        // Before the bridge runs, the link holds the highest peak that came, and that says nothing.
+        // In a pause the bridge rests too, and the link keeps the peak with which the mains came back.
+        let over = set.bounds.mains <= size || self.risen > 0 && !self.guard.paused && set.bounds.link <= link;
+        // The link alone doesn't count here. If a contact falls open, only the link rises, and a pause would hide that from the count.
+        let high = set.bounds.top <= size;
+        // Mains that ring do it once. Without the mains it comes back with the next half-cycle's current.
+        let again = high && self.was_held;
+        if high {
+            self.held = true;
+        }
+        if self.jump.take(set.bounds.ticks, over) || again {
+            self.guard = Guard::new();
+        }
+        if self.ticks == 7 {
+            self.watch(set);
+        }
+        // The mains' own voltage is learnt only while the power stage runs. With the contacts open the pins see it another way.
+        if self.guard.tripped {
+            self.peak = 0;
+            self.steady_up = 0;
+            self.steady_down = 0;
+            self.risen = 0;
+            self.share = 0;
+            self.track = Track::new(&set.hunt);
+            self.relays.rest();
+            return off(self.positive);
+        }
+        let orders = self.relays.take(&set.contacts, link, moved, self.since, self.half, set.tick);
+        // A pause: no power, and the relays stay as they are. The ramp, the tracker and the peak stay too, so the power is back
+        // with the first good half-cycle.
+        if self.guard.paused {
+            return Command { run: false, duty: 0, bridge: false, positive: self.positive, first: orders.first, second: orders.second };
+        }
+        if !orders.run {
+            self.peak = 0;
+            self.steady_up = 0;
+            self.steady_down = 0;
+            self.risen = 0;
+            self.share = 0;
+            return Command { run: false, duty: 0, bridge: false, positive: self.positive, first: orders.first, second: orders.second };
+        }
+        // Some ticks after the crossing, for the crossing has enough to work out.
+        if self.ticks == 4 {
+            self.rise(set);
+        }
+        let shown = (read.panel & 4095) as u32;
+        let panel = if shown < set.panel_least { set.panel_open } else { shown };
+        // Where the current's own half-sine stands.
+        let asks = if self.since < self.start || self.lasts <= self.since - self.start {
+            0
+        } else {
+            part(self.peak, sine(part(self.since - self.start, 16384, self.lasts)), 32768)
+        };
+        let asks = scaled(asks, self.track.folded(&set.hunt, self.share, panel));
+        let tilt = if self.positive { 65536i32.saturating_sub(self.tilt) } else { 65536i32.saturating_add(self.tilt) };
+        let asks = scaled(asks, tilt.unsigned_abs());
+        // A question leaves the peak as it is, so the current is back at once after it.
+        let asks = if set.ask_rest < self.asking { scaled(asks, 65536u32.saturating_sub(set.ask_cut)) } else { asks };
+        self.leaned = self.leaned.saturating_add(asks as u64 * panel as u64);
+        self.sent = self.sent.saturating_add((read.current & 4095) as u64 * size as u64);
+        self.asked = self.asked.saturating_add(asks as u64);
+        // The power to take from the panel now, in milliwatts.
+        // Round a crossing the bridge rests, and there is nothing to work out. The tick that sees the crossing has enough to do.
+        let bridge = 1 < self.ticks && set.rest <= self.since && self.since < self.half.saturating_sub(set.rest);
+        let duty = if bridge {
+            let power = part(part(asks, part(size, set.line_step, 1000), 1000), self.trim, 1000);
+            part(root(part(power, set.stage, 1)), set.top, part(panel, set.panel_step, 1000))
+        } else {
+            0
+        };
+        Command {
+            run: true,
+            duty: paused(self.held, if set.most_duty < duty { set.most_duty } else { duty }),
+            bridge,
+            positive: self.positive,
+            first: orders.first,
+            second: orders.second,
+        }
+    }
+
+    /// The frequency of the last half-cycle in hertz, for a trace. The chip doesn't need it.
+    #[partial]
+    pub fn hertz(&self) -> f64 {
+        if self.half == 0 { 0.0 } else { 500000000.0 / self.half as f64 }
+    }
+
+    /// What the watch over the crossings holds, for a trace: the finer time of the last crossing after the rough one, the last
+    /// cycle and how late the crossings have come, in nanoseconds, the half-cycles left of a question, and the cycles in a row
+    /// that have grown during it. The chip doesn't need it.
+    pub fn watched(&self) -> (i32, i32, i32, u32, u32) {
+        (self.finer, self.last_cycle, self.lag, self.asking, self.grown)
+    }
+
+    /// Adds up how late the crossings come, and says whether to ask for the mains, or whether the answer is that they are gone. With a motor
+    /// in the house the voltage hardly follows the power. The motor's speed does, and the frequency with it.
+    ///
+    /// The rough time of a crossing comes from two readings, and a step of the converter moves it by 3 microseconds. This one comes from
+    /// eight on each side.
+    fn watch(&mut self, set: &Settings)
+        ensures jump { self.new.jump ≡ self.old.jump }
+        ensures stays { self.old.guard.tripped ≡ true → self.new.guard.tripped ≡ true }
+    {
+        let (mut before, mut after) = (0i32, 0i32);
+        let first = self.oldest & 15;
+        for k in 0..8usize {
+            before = before.saturating_add(self.kept[(first + k) & 15]);
+            after = after.saturating_add(self.kept[(first + k + 8) & 15]);
+        }
+        // The two sums lie eight ticks apart, so a tick brings a 64th of their difference. The middle of them all lies seven and a half
+        // ticks back.
+        let (all, rise) = (before.saturating_add(after), after.saturating_sub(before));
+        let past = part(all.unsigned_abs(), set.tick.saturating_mul(4), rise.unsigned_abs());
+        let past = if past < 400000 { past as i32 } else { 400000 };
+        let past = if (all >= 0) == (rise >= 0) { past } else { -past };
+        let middle = if self.since < 2000000 { self.since as i32 } else { 2000000 }.saturating_sub(if set.tick < 1000000 { (set.tick * 15 / 2) as i32 } else { 0 });
+        let finer = middle.saturating_sub(past);
+        let cycle = if self.cycle < 100000000 { self.cycle as i32 } else { 100000000 };
+        let cycle = cycle.saturating_add(finer).saturating_sub(self.was_finer);
+        self.was_finer = self.finer;
+        self.finer = finer;
+        let off = (cycle / 2).saturating_sub(if self.pace < 50000000 { self.pace as i32 } else { 50000000 });
+        self.pace = towards(self.pace, (cycle / 2).unsigned_abs(), PACE);
+        let off = if off > 100000 { 100000 } else if off < -100000 { -100000 } else { off };
+        // In a pause no current flows to ask with, and the crossings that a deep sag hides say nothing of the frequency.
+        if self.guard.tripped || self.guard.paused {
+            self.lag = 0;
+            self.asking = 0;
+            return;
+        }
+        self.lag = self.lag.saturating_sub(self.lag / 16).saturating_add(off);
+        if self.asking > 0 {
+            self.asking -= 1;
+        }
+        if set.ask_rest <= self.asking && self.asking > 0 {
+            // Mains that jump or ring make one cycle longer and the next one shorter. A motor that slows down makes each longer.
+            self.grown = if self.last_cycle.saturating_add((set.grows & 1048575) as i32) < cycle { self.grown.saturating_add(1) } else { 0 };
+            // The smaller current moves an island's crossings within two half-cycles. A motor with a flywheel then holds the frequency
+            // there, so its cycles stop growing, and they stay longer than before. Each cycle spans two crossings, so a jump of the
+            // mains' angle makes three of them longer at most. A slide of the grid's frequency leaves the learnt half-cycle behind.
+            let over = (set.grows & 1048575).saturating_mul(4) as i32;
+            let pace = if self.pace < 50000000 { self.pace as i32 } else { 50000000 };
+            let stays = self.first_cycle.saturating_add(over) < cycle && pace.saturating_add(pace).saturating_add(over) < cycle;
+            self.stayed = if stays { self.stayed.saturating_add(1) } else { 0 };
+            if 3 <= self.grown || 4 <= self.stayed {
+                self.guard = Guard::new();
+            }
+        } else if self.asking == 0 && set.drift != 0 && set.drift < self.lag.unsigned_abs() {
+            self.asking = set.ask_for.saturating_add(set.ask_rest);
+            self.grown = 0;
+            self.stayed = 0;
+            // A jump of the angle that sets off the question makes three cycles shorter at most, so one of these four is whole.
+            let high = if self.last_cycle < cycle { cycle } else { self.last_cycle };
+            let low = if self.oldest_cycle < self.older_cycle { self.older_cycle } else { self.oldest_cycle };
+            self.first_cycle = if high < low { low } else { high };
+        }
+        self.oldest_cycle = self.older_cycle;
+        self.older_cycle = self.last_cycle;
+        self.last_cycle = cycle;
+    }
+
+    /// Ends a half-cycle that was over `back` nanoseconds ago: judges it, and shapes the next.
+    /// What the ramp and the tracker allow in this half-cycle, from what the one before brought.
+    fn rise(&mut self, set: &Settings)
+        ensures guard { self.new.guard ≡ self.old.guard }
+        ensures jump { self.new.jump ≡ self.old.jump }
+    {
+        if self.risen < set.ramp {
+            self.risen += 1;
+        }
+        let ceiling = if set.ramp <= self.risen { 65536 } else { part(self.risen, 65536, set.ramp) };
+        let mean = if self.was_asked == 0 { set.panel_open as u64 } else { self.was_leaned / self.was_asked };
+        let volts = if mean < 4096 { mean as u32 } else { 4095 };
+        self.share = self.track.take(&set.hunt, ceiling, volts, self.was_sent);
+    }
+
+    fn cross(&mut self, set: &Settings, back: u32, crossed: bool) {
+        let half = self.since.saturating_sub(back);
+        let cycle = half.saturating_add(self.half);
+        let mean = if self.ticks == 0 { 0 } else { self.squares / self.ticks as u64 };
+        let square = if mean < 4294967296 { mean as u32 } else { 4294967295 };
+        // guard-promises: whether the mains crossed zero goes to the guard. Without a crossing, a voltage that may not be touched
+        // isn't the grid, and ends a pause.
+        let class = judge(&set.limits, cycle, square, crossed);
+        self.guard.take(&set.limits, class);
+        // Power comes back with the first half-cycle that looks like healthy mains. A half-cycle in a pause doesn't count as held:
+        // the mains that come back after a deep sag ring once, and the pause has to go on from there.
+        self.was_held = (self.held || !crossed) && !self.guard.paused;
+        if let Class::Good = class {
+            self.held = false;
+        }
+        // Healthy mains always cross zero in time. If they didn't, a second half-cycle of current on the same side would fill the
+        // iron in the house's motors, and that throws the voltage up when it empties.
+        if !crossed {
+            self.held = true;
+        }
+        if let Class::Far = class {
+        } else {
+            self.apart = zero(self.apart, self.sum.saturating_add(self.before), self.ticks.saturating_add(self.passed), self.guard.tripped);
+        }
+
+        // The mains' own time, learnt only from good readings.
+        if let Class::Good = class {
+            self.own = towards(self.own, half, set.follow);
+        }
+        // An island's voltage follows the current, and the mains' own doesn't. So if the voltage falls, the current falls by more.
+        let fine = root(if square < 67108864 { square * 64 } else { 4294967295 });
+        // Each side has its own pin and its own divider, so each is held against its own past.
+        let steady = if self.positive { self.steady_up } else { self.steady_down };
+        let away = if fine < steady { steady - fine } else { fine - steady };
+        let away = if steady == 0 || away > 65535 { 0 } else { away * 4096 / steady };
+        let cut = if fine < steady && set.free < away { (away - set.free).saturating_mul(set.lean) } else { 0 };
+        // An island whose load takes less than the inverter gives has a rising voltage. So after a rise the program tries: for a
+        // few half-cycles the current is smaller. The mains don't mind, and an island's voltage falls.
+        if self.tries > 0 {
+            self.tries -= 1;
+        } else if steady < fine && set.try_free < away {
+            self.tries = set.try_for.saturating_add(set.try_rest);
+        }
+        self.cycle = cycle;
+        let cut = if set.try_rest < self.tries && cut < set.try_cut { set.try_cut } else { cut };
+        if let Class::Good = class {
+            let next = if steady == 0 { fine } else { towards(steady, fine, set.calm) };
+            if self.positive {
+                self.steady_up = next;
+            } else {
+                self.steady_down = next;
+            }
+        }
+        // The push for the next half-cycle: the first push with its sign, and more of any change.
+        if self.left <= 1 {
+            self.left = set.swap;
+            self.ahead = !self.ahead;
+        } else {
+            self.left -= 1;
+        }
+        // The change is that of the last two half-cycles together. One alone would let an island hide: a short one and a
+        // long one by turns, whose mean looks healthy.
+        let mean = cycle / 2;
+        let short = mean < self.own;
+        let change = part(part(if short { self.own - mean } else { mean - self.own }, 1000000, self.own), set.gain, 1000);
+        // Ahead means that the current ends early.
+        let (ahead, push) = if short == self.ahead {
+            (short, change.saturating_add(set.push))
+        } else if change < set.push {
+            (self.ahead, set.push - change)
+        } else {
+            (short, change - set.push)
+        };
+        let push = part(if set.most_push < push { set.most_push } else { push }, half, 1000000);
+        self.start = if ahead { 0 } else { push };
+        self.lasts = half.saturating_sub(push);
+
+        // The size of the next half-cycle's current. What flowed is compared with what was asked for.
+        let aim = part(set.drive, 8, fine);
+        let aim = if set.most_current < aim { set.most_current } else { aim };
+        self.peak = towards(self.peak, aim, 16);
+        let most = if cut < 65536 { scaled(aim, 65536 - cut) } else { 0 };
+        if cut > 0 && most < self.peak {
+            self.peak = most;
+        }
+        let flowed = self.flowed.saturating_mul(set.current_step as u64) / 1000;
+        if !self.guard.tripped && self.asked > 50000 {
+            if flowed < self.asked && self.trim < 1200 {
+                self.trim += 1;
+            }
+            if flowed > self.asked && self.trim > 800 {
+                self.trim -= 1;
+            }
+            let flowed = if flowed < 4294967296 { flowed as u32 } else { 4294967295 };
+            if crossed && self.was_flowed > 0 {
+                self.tilt = if self.positive { level(self.tilt, flowed, self.was_flowed) } else { level(self.tilt, self.was_flowed, flowed) };
+            }
+            self.was_flowed = flowed;
+        } else {
+            self.was_flowed = 0;
+        }
+        self.half = half;
+        self.positive = if crossed { !self.positive } else { self.positive };
+        self.since = back;
+        self.squares = 0;
+        self.was_leaned = self.leaned;
+        self.was_asked = self.asked;
+        self.was_sent = self.sent;
+        self.leaned = 0;
+        self.sent = 0;
+        self.before = self.sum;
+        self.sum = 0;
+        self.passed = self.ticks;
+        self.flowed = 0;
+        self.asked = 0;
+        self.ticks = 0;
+    }
+}

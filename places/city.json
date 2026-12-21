@@ -1,0 +1,53 @@
+{
+ "id": "city",
+ "stage": {
+  "n": 8,
+  "name": "city",
+  "title": "The city",
+  "physical": "Rev 3: a wire owner's substation data around real outages, with the share of homes that have a unit",
+  "rev": "Rev 0, digital"
+ },
+ "about": "Stage 8, the city: a substation's worth of homes, with the units as a crowd.",
+ "how": "Each input is a value, or a range lo .. mid .. hi read as its 10th, 50th and 90th percentiles, with its unit, its mark (K known from a source that was read, E worked out or read second-hand, ? a guess) and its source. \"device\" takes the figure from devices/micro-inverter.json: the first word of each named field, multiplied, then divided by \"divide\" and rounded to \"round\" places. \"low\" and \"high\" cut the draws; a range that spans a factor of ten or more is drawn in its logarithm unless \"log\" says otherwise. stages/place.py and the Rattle crate place/ both read this file.",
+ "why_not_yet": "The physical half needs a wire owner's 1-second data at one substation through a few real outages and restorations, with a count of the units on its feeders. A test station can show one unit's wait and ramp (the twin does now); only the grid shows a crowd. Rev 3.",
+ "inputs": [
+  {"name": "device_power", "device": ["rating.power"], "unit": "W", "mark": "K", "source": "devices/micro-inverter.json, rating.power"},
+  {"name": "panel_dc", "device": ["panel.best_voltage", "panel.best_current"], "round": 1, "unit": "W", "mark": "K", "source": "devices/micro-inverter.json, panel"},
+  {"name": "device_share", "value": 0.932, "unit": "share", "mark": "E", "source": "GAPS.md, closed gap 13, from the twin"},
+  {"name": "wait_rule", "rule": "wait", "unit": "s", "mark": "K", "source": "the Specification's rule wait, default profile (requirements/limits/micro-inverter.json): BC Hydro DGTIR-100 cl 4.1.9.4; Specification H10"},
+  {"name": "ramp_rule", "rule": "ramp", "unit": "s", "mark": "E", "source": "the Specification's rule ramp, default profile (requirements/limits/micro-inverter.json): IEEE 1547 cl 4.10.3, read second-hand; Specification H1"},
+  {"name": "step_rule", "rule": "ramp_step", "unit": "% of rating in 1 s", "mark": "E", "source": "the Specification's rule ramp_step, default profile (requirements/limits/micro-inverter.json): IEEE 1547 cl 4.10.3, read second-hand"},
+  {"name": "wait_twin", "value": 305.8, "unit": "s", "mark": "E", "source": "results/micro-inverter/verdicts.txt: the program waits 305.8 s (the twin)"},
+  {"name": "t95_twin", "value": 286.53, "unit": "s", "mark": "E", "source": "results/micro-inverter/verdicts.txt, sun: first power to 95 % of the rating (the twin)"},
+  {"name": "unit_step", "lo": 1.87, "mid": 2.3, "hi": 2.7, "unit": "% of rating in 1 s", "mark": "E", "source": "the twin's greatest 1 s rise after a start: 1.87 % (verdicts.txt, sun) to 2.7 % (GAPS.md, gap 14)", "low": 1.87, "high": 2.7},
+  {"name": "crowd_rule", "value": 20, "unit": "% of the fleet in 1 s", "mark": "?", "source": "H1's 20 % a unit, applied to the fleet: a PLUGS reading, no rule sets a crowd's step"},
+  {"name": "homes", "lo": 6000, "mid": 12000, "hi": 24000, "unit": "homes", "mark": "?", "source": "a guess: the homes on one urban substation's feeders", "low": 1000},
+  {"name": "adoption", "lo": 0.01, "mid": 0.05, "hi": 0.2, "unit": "share of homes", "mark": "?", "source": "a guess: homes with a unit"},
+  {"name": "sun", "lo": 0.3, "mid": 0.7, "hi": 0.95, "unit": "share", "mark": "?", "source": "a guess: the light when the event comes, as a share of the unit's full output", "high": 1.0},
+  {"name": "home_kw", "lo": 0.8, "mid": 1.5, "hi": 2.5, "unit": "kW", "mark": "?", "source": "a guess: a home's load in that hour, after diversity", "low": 0.3},
+  {"name": "pickup", "lo": 1.5, "mid": 2.0, "hi": 3.0, "unit": "times", "mark": "?", "source": "a guess: cold load pickup, the load just after a long outage over the load before it", "low": 1.0},
+  {"name": "pickup_tau", "lo": 10, "mid": 20, "hi": 40, "unit": "min", "mark": "?", "source": "a guess: how fast cold load pickup fades", "low": 2},
+  {"name": "roof_share", "lo": 0.02, "mid": 0.05, "hi": 0.1, "unit": "share of homes", "mark": "?", "source": "a guess: homes with a hardwired rooftop system"},
+  {"name": "rooftop", "lo": 4, "mid": 7, "hi": 10, "unit": "kW", "mark": "?", "source": "a guess: a rooftop system, DC"},
+  {"name": "roof_ramped", "lo": 0.3, "mid": 0.5, "hi": 0.8, "unit": "share", "mark": "?", "source": "a guess: rooftop inverters set to IEEE 1547-2018, which ramp; the rest wait 300 s and step", "high": 1.0},
+  {"name": "street_units", "lo": 6, "mid": 8, "hi": 12, "unit": "units", "mark": "?", "source": "a guess: the units on one transformer (stage 7)", "low": 2},
+  {"name": "latency", "lo": 1, "mid": 2, "hi": 10, "unit": "s", "mark": "?", "source": "a guess: how long a linked unit takes to act on a price it is sent", "low": 0.1}
+ ],
+ "horizon": 1800,
+ "share": {"value": 0.05, "mark": "E", "source": "a gate fails when more than 1 day in 20 breaks it (stages README)"},
+ "fleets": [
+  {"key": "A", "words": "this device: 305.8 s, then its ramp", "wait": "wait_twin", "spread": 0, "ramp": "device", "unit_step": 0},
+  {"key": "B", "words": "spread waits, 300 to 600 s, then a 300 s ramp", "wait": 300, "spread": 300, "ramp": 300, "unit_step": 0.4},
+  {"key": "C", "words": "identical waits of 300 s, then a step", "wait": 300, "spread": 0, "ramp": 0, "unit_step": 100},
+  {"key": "D", "words": "a random delay of 300 to 600 s, then a step", "wait": 300, "spread": 300, "ramp": 0, "unit_step": 100},
+  {"key": "E", "words": "no wait, then a step", "wait": 0, "spread": 0, "ramp": 0, "unit_step": 100},
+  {"key": "F", "words": "a 300 s wait, then a 50 s ramp", "wait": 300, "spread": 0, "ramp": 50, "unit_step": 2}
+ ],
+ "fleets_about": "Each fleet's declaration: its wait in s (or an input's name), the spread of its waits in s, its ramp to full in s (0 is a step; 'device' is the twin's 95 % point over 0.95), and its greatest 1 s rise above the ramp's own slope, in % of rating. A is this device; B to F are fleets that are not, for the comparison.",
+ "declaration_sources": {
+  "wait": ["BC Hydro DGTIR-100 cl 4.1.9.4, Hydro-Québec E.12-07 s. 7.3, FortisAlberta DER-01 s. 4.10.4", "K"],
+  "ramp": ["IEEE 1547 cl 4.10.3, read second-hand", "E"],
+  "step": ["IEEE 1547 cl 4.10.3, read second-hand", "E"],
+  "crowd": ["H1's 20 % applied to the fleet (a PLUGS reading)", "?"]
+ }
+}

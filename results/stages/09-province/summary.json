@@ -1,0 +1,76 @@
+{
+ "stage": 9,
+ "name": "province",
+ "title": "The province",
+ "verdict": "pass",
+ "score": 1.0,
+ "parts": [
+  "inputs",
+  "fleet",
+  "gates",
+  "models",
+  "pool"
+ ],
+ "physical": "Rev 3: a system operator's frequency and voltage records of real events, beside a count of units by profile",
+ "rev": "Rev 0, digital",
+ "specification": "PLUGS Specification, Part 1 (plug-connected devices), micro-inverter class rev 0, common rev 0, PLUGS-Alliance/plugs@a3e957b",
+ "stamp": {
+  "specification": "PLUGS Specification, Part 1 (plug-connected devices), micro-inverter class rev 0, common rev 0, PLUGS-Alliance/plugs@a3e957b",
+  "specification_files": {
+   "specification/classes/micro-inverter.json": "08be0db8ee2b8d31471fff7485829d655ea0d44022430b35fa31d1d564b95127",
+   "specification/common.json": "b583be2918be0508564c13b184861b2d95b28370a1bd83d3189ca4cddfbb5820"
+  },
+  "limits": "requirements/limits/micro-inverter.json@ef3bd5a77b68",
+  "tests": "requirements/micro-inverter.json@1802ac126bc7",
+  "bench": "192 files of graders@ea8574485830",
+  "pool": "26 files@6dfbf90cc9ee",
+  "weights": "bench/weights.json@477975a134f1",
+  "id": "a491b13c4697"
+ },
+ "device": {
+  "profile": "BC Hydro, fixed",
+  "own_province_passed": true,
+  "needs_a_profile_in": [
+   {
+    "province": "Alberta",
+    "breaks": [
+     "frequency at 58.9 for 10 s: 100 % of the fleet trips where Alberta asks it to stay on (H7)",
+     "voltage at 80 for 3 s: 100 % of the fleet trips where Alberta asks it to stay on (H7)"
+    ]
+   },
+   {
+    "province": "Qu\u00e9bec",
+    "breaks": [
+     "frequency at 58.9 for 10 s: 100 % of the fleet trips where Qu\u00e9bec asks it to stay on (H7)",
+     "voltage at 80 for 3 s: 100 % of the fleet trips where Qu\u00e9bec asks it to stay on (H7)"
+    ]
+   },
+   {
+    "province": "Ontario",
+    "breaks": [
+     "frequency at 58.9 for 10 s: 100 % of the fleet trips where Ontario asks it to stay on (H7)",
+     "voltage at 80 for 3 s: 100 % of the fleet trips where Ontario asks it to stay on (H7)"
+    ]
+   }
+  ]
+ },
+ "pool": {
+  "score": 1.0,
+  "faulty": 5,
+  "missed": [],
+  "sound": 5,
+  "refused_sound": []
+ },
+ "inputs": {
+  "K": 4,
+  "E": 1,
+  "?": 15
+ },
+ "inputs_line": "20 inputs: 4 K, 1 E, 15 ?",
+ "predictions_sha256": "eab9fddf3ee620bb773f54d9921eac09757a87600ebd87346aac20f57bb131fa",
+ "why_not_yet": "The physical half needs a system operator's (AESO, BC Hydro, Hydro-Qu\u00e9bec, IESO) recorded frequency and voltage through real events, and a count of units by profile. A test station can trip one unit on a grid simulator at each setting (H5, H6); only the grid shows a fleet. Rev 3.",
+ "check": "design check of each profile; the check for the crowd",
+ "counterpart": "a system operator's records of real events (Rev 3)",
+ "place_file": "places/province.json@d747da064287",
+ "finding": "This device's BC Hydro fixed profile trips the whole fleet at once in a dip under 59.0 Hz. Alberta and Qu\u00e9bec ask units to stay on there. It needs a profile for each province it is sold in (H8)."
+}

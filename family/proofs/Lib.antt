@@ -1,0 +1,106 @@
+-- Why the check in holds.rt keeps its contracts. The tactic proves the rest: that a name found is among the names,
+-- and that each loop keeps its invariant (proofs/Invariants.antt).
+
+from RattleGenerated.Prelude use ThisTarget
+mod proofs {𝓁} ⦃this_target : ThisTarget⦄ where
+
+from Prim.Native.Nat use ℕ, ◌<◌, ◌≤◌
+use Rattle.family.crate.needs {𝓁} as needs
+from Rattle.core.specs.Lemmas.Unsafe.Elements use at_bound, at_set_same
+from Rattle.family.crate.proofs.Apart use alike_along, order, set_keeps
+from native.List use get_elem?, length, set
+from std.Bool use Bool, false, true
+from std.Logic use inl, inr
+from std.Option use some, some-injective
+from std.Path use ap, subst, sym, ◌∙◌, ◌≡◌
+
+pub mod Apart
+pub from Rattle.core.specs.Lemmas.Auto use with_elements as default_tactic
+
+-- When the loop ends, each place in the names is below the count that it has checked.
+pub holds-each_among-returns : needs.holds-each_among-returns-goal
+holds-each_among-returns known = λ _ j x at.
+    known.loop-i.invariant j x (omega only (at_bound known.args.names.now j at, known.loop-i-test.is, known.len.ensures.value)) at
+
+pub holds-each_among_either-returns : needs.holds-each_among_either-returns-goal
+holds-each_among_either-returns known = λ _ j x at.
+    known.loop-i.invariant j x (omega only (at_bound known.args.names.now j at, known.loop-i-test.is, known.len.ensures.value)) at
+
+-- ## Apart
+
+-- Marking a net of `from` keeps the marks before it, and makes its own.
+pub apart-apart-loop-i-preserved : needs.apart-apart-loop-i-preserved-goal
+apart-apart-loop-i-preserved it l m less at =
+    let old = it.loop-i.reached in
+    let net = it.element-from.value in
+    let written : it.borrow-deref_mut.new ≡ set old net true =
+        sym it.deref_mut.ensures.after ∙ it.end-value ∙ ap (λ z. set z net true) it.deref_mut.ensures.before in
+    let marked : get_elem? (set old net true) m ≡ some true =
+        elim (order l it.loop-i.i)
+          [ inl before ↦ set_keeps old net m (it.loop-i.invariant l m before at)
+          | inr (inl same) ↦
+              let is : m ≡ net = some-injective m net (sym at ∙ ap (get_elem? it.args.from.now) same ∙ it.element-from.is) in
+              subst (λ z. get_elem? (set old net true) z ≡ some true) (sym is)
+                (at_set_same old net true (omega only (it.if-net-len.is, it.len-2.ensures.value)))
+          | inr (inr after) ↦ absurd (omega only (less, after, it.i.is)) ] in
+    subst (λ z. get_elem? z m ≡ some true) (sym written) marked
+
+-- When the loop over `from` ends, each of its nets is marked.
+pub apart-apart-loop-round-init : needs.apart-apart-loop-round-init-goal
+apart-apart-loop-round-init it l m at =
+    it.loop-i.invariant l m (omega only (at_bound it.args.from.now l at, it.loop-i-test.is, it.len.ensures.value)) at
+
+-- A join whose ends were marked unlike has both marked now; one whose ends were alike keeps the round closed.
+pub apart-apart-loop-k-preserved : needs.apart-apart-loop-k-preserved-goal
+apart-apart-loop-k-preserved it =
+    let (marked, closed) = it.loop-k.invariant in
+    let old = it.loop-k.reached in
+    let join = it.element-joins.value in
+    let chose = it.if-deref-deref in
+    elim chose.branch
+      [ inl way ↦
+          let mid = way.borrow-deref_mut-then-deref-deref.new in
+          let first : mid ≡ set old join.a true =
+              sym way.deref_mut-then-deref-deref.ensures.after ∙ way.end-value
+                ∙ ap (λ z. set z join.a true) way.deref_mut-then-deref-deref.ensures.before in
+          let second : way.borrow-deref_mut-then-deref-deref-2.new ≡ set mid join.b true =
+              sym way.deref_mut-then-deref-deref-2.ensures.after ∙ way.end-value-2
+                ∙ ap (λ z. set z join.b true) way.deref_mut-then-deref-deref-2.ensures.before in
+          let now : chose.reached ≡ set (set old join.a true) join.b true =
+              way.reached-is ∙ second ∙ ap (λ z. set z join.b true) first in
+          ( λ l m at. subst (λ z. get_elem? z m ≡ some true) (sym now)
+                (set_keeps (set old join.a true) join.b m (set_keeps old join.a m (marked l m at)))
+          , λ unchanged. absurd (grind only (sym way.changed-is ∙ unchanged)) )
+      | inr way ↦
+          let same_value : it.element-value.value ≡ it.element-value-2.value = grind only (way.if-deref-deref.is) in
+          let at_a : get_elem? old join.a ≡ some it.element-value.value =
+              subst (λ z. get_elem? z join.a ≡ some it.element-value.value) it.deref.ensures.value it.element-value.is in
+          let at_b : get_elem? old join.b ≡ some it.element-value-2.value =
+              subst (λ z. get_elem? z join.b ≡ some it.element-value-2.value) it.deref-2.ensures.value
+                it.element-value-2.is in
+          let alike : get_elem? old join.a ≡ get_elem? old join.b = at_a ∙ ap some same_value ∙ sym at_b in
+          let now : chose.reached ≡ old = way.reached-is in
+          ( λ l m at. subst (λ z. get_elem? z m ≡ some true) (sym now) (marked l m at)
+          , λ unchanged l p less at.
+              let was : it.loop-k.changed ≡ false = sym way.changed-is ∙ unchanged in
+              subst (λ z. get_elem? z p.a ≡ get_elem? z p.b) (sym now)
+                (elim (order l it.loop-k.k)
+                  [ inl before ↦ closed was l p before at
+                  | inr (inl here) ↦
+                      let is : p ≡ join =
+                          some-injective p join (sym at ∙ ap (get_elem? it.args.joins.now) here ∙ it.element-joins.is) in
+                      subst (λ q. get_elem? old q.a ≡ get_elem? old q.b) (sym is) alike
+                  | inr (inr later) ↦ absurd (omega only (less, later, it.k.is)) ]) ) ]
+
+-- A round that marked nothing left every join's ends alike, so marks agree along every way; and each net of `from`
+-- is marked, while no net of `to` is.
+pub apart-apart-returns-then-not-changed : needs.apart-apart-returns-then-not-changed-goal
+apart-apart-returns-then-not-changed it _ i j m n at_m at_n (way, along) =
+    let (marked, closed, unmarked) = it.loop-j.invariant in
+    let reached = it.loop-k.reached in
+    let joins = it.args.joins.now in
+    let alike = alike_along joins reached (λ l p at. closed l p (at_bound joins l at) at) m way n along in
+    let yes = marked i m at_m in
+    let no = unmarked j n
+        (omega only (at_bound it.args.to.now j at_n, it.loop-j-test.is, it.len-then-not-changed.ensures.value)) at_n in
+    absurd (grind only (sym yes ∙ alike ∙ no))

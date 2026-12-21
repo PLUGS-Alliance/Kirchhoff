@@ -1,0 +1,12 @@
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from Rattle.draw.crate.given use words-fnv1a-given
+from Rattle.draw.specs use fnv, fnv_from
+from Prim.Native.Nat use ℕ
+from std.Path use ◌≡◌
+
+abbrev pub words-fnv1a {𝓁} : words-fnv1a-given {𝓁, _}
+words-fnv1a = record {
+  loop-b = λ now. fnv_from now.h now.b-iterator ≡ fnv now.bytes.now;
+}

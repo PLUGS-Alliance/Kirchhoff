@@ -1,0 +1,166 @@
+{
+ "about": "The facts of materials/check.py, which the Rattle port in checks/ reads too. Grams for each cubic centimetre are K (a handbook's figure for the stuff by name) or E (not for this maker's); each other figure is a design call or a guess, as its note says.",
+ "off": {
+  "K": 0.03,
+  "E": 0.2,
+  "?": 0.5
+ },
+ "grid_mm": 0.1,
+ "units": {
+  "mm": 1.0,
+  "um": 0.001,
+  "m": 1000.0,
+  "": 1.0
+ },
+ "density": {
+  "copper": [
+   8.96,
+   "K"
+  ],
+  "aluminium 6063": [
+   2.7,
+   "K"
+  ],
+  "laminate": [
+   1.85,
+   "E"
+  ],
+  "solder": [
+   7.4,
+   "K"
+  ],
+  "silicone": [
+   1.43,
+   "?"
+  ],
+  "pad": [
+   3.0,
+   "?"
+  ],
+  "mask": [
+   1.4,
+   "?"
+  ]
+ },
+ "glass": 0.6,
+ "solder": {
+  "tin": 0.965,
+  "silver": 0.03,
+  "copper": 0.005
+ },
+ "paste": 0.5,
+ "mask_mm": 0.02,
+ "joint": {
+  "hole": 0.785,
+  "pin": 0.64,
+  "fillet": 0.5
+ },
+ "round_land": {
+  "land": "radial-18",
+  "share": 0.785
+ },
+ "places": {
+  "bulk": "capacitors",
+  "flyback": "windings",
+  "flyback-sense": "windings",
+  "choke": "windings",
+  "coil": "windings"
+ },
+ "place": "board",
+ "streams": {
+  "box": "aluminium extrusion scrap",
+  "windings": "copper and ferrite, by hand",
+  "board": "circuit board to a copper smelter",
+  "filling": null,
+  "pads": null,
+  "capacitors": "aluminium, by hand"
+ },
+ "block_cell_mm": 0.5,
+ "potted_above": 0.1,
+ "opens_anyway": "box",
+ "metals": [
+  "copper",
+  "aluminium",
+  "iron",
+  "tin",
+  "silver",
+  "gold",
+  "palladium",
+  "nickel",
+  "zinc",
+  "manganese",
+  "cobalt",
+  "bismuth",
+  "antimony",
+  "gallium",
+  "silicon",
+  "titanium",
+  "barium",
+  "tantalum",
+  "tungsten",
+  "lead",
+  "ruthenium",
+  "chromium",
+  "indium",
+  "phosphorus",
+  "molybdenum",
+  "vanadium"
+ ],
+ "names": {
+  "aluminium": [
+   "aluminum",
+   "bauxite",
+   "aluminium"
+  ],
+  "silicon": [
+   "silicon metal",
+   "silicon"
+  ],
+  "palladium": [
+   "palladium",
+   "platinum group metals",
+   "platinum group"
+  ],
+  "ruthenium": [
+   "ruthenium",
+   "platinum group"
+  ],
+  "barium": [
+   "barite",
+   "baryte"
+  ],
+  "phosphorus": [
+   "phosphorus",
+   "phosphate"
+  ],
+  "titanium": [
+   "titanium"
+  ],
+  "iron": []
+ },
+ "scrap": {
+  "box": "Aluminium extrusion scrap, Canada",
+  "windings": "Copper transformer scrap",
+  "board": "Circuit boards, low grade"
+ },
+ "count": 1000000.0,
+ "report": "Grams in one device. K is read from a maker, E worked out, ? a guess. least and most add the errors up as if all were wrong the same way.",
+ "notes": {
+  "off": "how far a figure of each mark may be off; the errors add up as if all were wrong the same way",
+  "grid_mm": "each side of the board is drawn on a grid of this pitch, so that copper on copper counts once",
+  "glass": "the glass in a laminate by mass, a guess. The rest is epoxy",
+  "solder": "SAC305 by its name",
+  "paste": "of a paste's volume that is metal (not used yet)",
+  "mask_mm": "the solder mask on each side",
+  "joint": "a pin fills 0.8 of its hole's width (0.64 of its area, of a hole that is 0.785 of its square), and a fillet of 0.5 d2 stands round it",
+  "round_land": "a round can on this land fills this share of its square",
+  "places": "where a part of each type goes at the end; any other type stays on the board",
+  "streams": "what takes each place back as a material; null: nobody",
+  "block_cell_mm": "the grid of the heat station's blocks",
+  "potted_above": "a box whose filling conducts more than this, in W/(m K), is filled with silicone",
+  "opens_anyway": "the place that is reached when the box is filled",
+  "names": "the names a list may give each metal, when not its own: ores and groups",
+  "scrap": "the scrap price each place is sold at, by the start of its name in market.json",
+  "count": "how many devices the sum at the end is for, unless --count says"
+ }
+}

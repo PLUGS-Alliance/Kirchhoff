@@ -1,0 +1,97 @@
+-- The list agrees with physics: each law here is a product that the units have to allow.
+
+from Rattle.units.specs use Multiplies, SameKind, made_of
+from Rattle.units.types use
+    Area, Capacitance, Charge, Conductivity, Count, Current, Density, Energy, Field, Force, Frequency, HeatCapacity, Inductance,
+    Length, Mass, Power, Pressure, Quantity, Resistance, Share, SpecificHeat, Sunlight, Temperature, ThermalResistance,
+    Time, Voltage, Volume, Warming
+from Prim.Native.Nat use ◌+◌
+from std.Path use refl, ◌≡◌
+
+abbrev Law : (a b c : Quantity) → Type 0
+Law a b c = Multiplies (made_of a) (made_of b) (made_of c)
+
+watts : Law Voltage Current Power
+watts = (refl, refl, refl, refl, refl)
+
+ohm : Law Current Resistance Voltage
+ohm = (refl, refl, refl, refl, refl)
+
+charge : Law Current Time Charge
+charge = (refl, refl, refl, refl, refl)
+
+capacitor : Law Capacitance Voltage Charge
+capacitor = (refl, refl, refl, refl, refl)
+
+-- A coil's flux, in volt-seconds, is a voltage for a time. So its voltage is inductance times current over time.
+coil : Law Inductance Frequency Resistance
+coil = (refl, refl, refl, refl, refl)
+
+joules : Law Power Time Energy
+joules = (refl, refl, refl, refl, refl)
+
+stored : Law Charge Voltage Energy
+stored = (refl, refl, refl, refl, refl)
+
+work : Law Force Length Energy
+work = (refl, refl, refl, refl, refl)
+
+push : Law Pressure Area Force
+push = (refl, refl, refl, refl, refl)
+
+warms : Law ThermalResistance Power Warming
+warms = (refl, refl, refl, refl, refl)
+
+soaks : Law HeatCapacity Warming Energy
+soaks = (refl, refl, refl, refl, refl)
+
+holds : Law SpecificHeat Mass HeatCapacity
+holds = (refl, refl, refl, refl, refl)
+
+weighs : Law Density Volume Mass
+weighs = (refl, refl, refl, refl, refl)
+
+sun : Law Sunlight Area Power
+sun = (refl, refl, refl, refl, refl)
+
+-- A field through an area, so many times a second, is a voltage. The list has no place for the flux between them.
+winding : (made_of Field).metre + (made_of Area).metre + (made_of Frequency).metre ≡ (made_of Voltage).metre + 16
+winding = refl
+
+winding_seconds : (made_of Field).second + (made_of Area).second + (made_of Frequency).second ≡ (made_of Voltage).second + 16
+winding_seconds = refl
+
+winding_kilogram : (made_of Field).kilogram + (made_of Area).kilogram + (made_of Frequency).kilogram ≡ (made_of Voltage).kilogram + 16
+winding_kilogram = refl
+
+winding_ampere : (made_of Field).ampere + (made_of Area).ampere + (made_of Frequency).ampere ≡ (made_of Voltage).ampere + 16
+winding_ampere = refl
+
+part : (q : Quantity) → Law Share q q
+part Length = (refl, refl, refl, refl, refl)
+part Area = (refl, refl, refl, refl, refl)
+part Volume = (refl, refl, refl, refl, refl)
+part Mass = (refl, refl, refl, refl, refl)
+part Time = (refl, refl, refl, refl, refl)
+part Frequency = (refl, refl, refl, refl, refl)
+part Voltage = (refl, refl, refl, refl, refl)
+part Current = (refl, refl, refl, refl, refl)
+part Resistance = (refl, refl, refl, refl, refl)
+part Capacitance = (refl, refl, refl, refl, refl)
+part Inductance = (refl, refl, refl, refl, refl)
+part Power = (refl, refl, refl, refl, refl)
+part Energy = (refl, refl, refl, refl, refl)
+part Temperature = (refl, refl, refl, refl, refl)
+part Warming = (refl, refl, refl, refl, refl)
+part ThermalResistance = (refl, refl, refl, refl, refl)
+part HeatCapacity = (refl, refl, refl, refl, refl)
+part SpecificHeat = (refl, refl, refl, refl, refl)
+part Conductivity = (refl, refl, refl, refl, refl)
+part Density = (refl, refl, refl, refl, refl)
+part Force = (refl, refl, refl, refl, refl)
+part Pressure = (refl, refl, refl, refl, refl)
+part Sunlight = (refl, refl, refl, refl, refl)
+part Share = (refl, refl, refl, refl, refl)
+part Count = (refl, refl, refl, refl, refl)
+part Charge = (refl, refl, refl, refl, refl)
+part Field = (refl, refl, refl, refl, refl)

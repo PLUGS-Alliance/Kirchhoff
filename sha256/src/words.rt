@@ -1,0 +1,68 @@
+//! SHA-256's word functions (FIPS 180-4, section 4.1.2), a round and a word of the message schedule (section 6.2.2),
+//! each proved equal to the standard's definition in `specs/Lib.antt`.
+
+ghost {
+    from Rattle.sha256.specs use
+        big_sigma0 as spec_big_sigma0, big_sigma1 as spec_big_sigma1, ch, maj, next_word as spec_next_word,
+        round as spec_round, small_sigma0 as spec_small_sigma0, small_sigma1 as spec_small_sigma1
+};
+
+#[total]
+pub fn choose(x: u32, y: u32, z: u32) -> u32
+    ensures { result ≡ ch x y z }
+{
+    (x & y) ^ (!x & z)
+}
+
+#[total]
+pub fn majority(x: u32, y: u32, z: u32) -> u32
+    ensures { result ≡ maj x y z }
+{
+    (x & y) ^ (x & z) ^ (y & z)
+}
+
+#[total]
+pub fn big_sigma0(x: u32) -> u32
+    ensures { result ≡ spec_big_sigma0 x }
+{
+    x.rotate_right(2) ^ x.rotate_right(13) ^ x.rotate_right(22)
+}
+
+#[total]
+pub fn big_sigma1(x: u32) -> u32
+    ensures { result ≡ spec_big_sigma1 x }
+{
+    x.rotate_right(6) ^ x.rotate_right(11) ^ x.rotate_right(25)
+}
+
+#[total]
+pub fn small_sigma0(x: u32) -> u32
+    ensures { result ≡ spec_small_sigma0 x }
+{
+    x.rotate_right(7) ^ x.rotate_right(18) ^ (x >> 3)
+}
+
+#[total]
+pub fn small_sigma1(x: u32) -> u32
+    ensures { result ≡ spec_small_sigma1 x }
+{
+    x.rotate_right(17) ^ x.rotate_right(19) ^ (x >> 10)
+}
+
+/// W_t of the message schedule, from W_{t-2}, W_{t-7}, W_{t-15} and W_{t-16}.
+#[total]
+pub fn next_word(w2: u32, w7: u32, w15: u32, w16: u32) -> u32
+    ensures { result ≡ spec_next_word w2 w7 w15 w16 }
+{
+    small_sigma1(w2).wrapping_add(w7).wrapping_add(small_sigma0(w15)).wrapping_add(w16)
+}
+
+/// One round on the working variables a to h, with K_t and W_t.
+#[total]
+pub fn round(v: [u32; 8], k: u32, w: u32) -> [u32; 8]
+    ensures { result ≡ spec_round v k w }
+{
+    let t1 = v[7].wrapping_add(big_sigma1(v[4])).wrapping_add(choose(v[4], v[5], v[6])).wrapping_add(k).wrapping_add(w);
+    let t2 = big_sigma0(v[0]).wrapping_add(majority(v[0], v[1], v[2]));
+    [t1.wrapping_add(t2), v[0], v[1], v[2], v[3].wrapping_add(t1), v[4], v[5], v[6]]
+}

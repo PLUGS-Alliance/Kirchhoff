@@ -1,0 +1,2 @@
+-- What the judge's functions mean, on binary64 numbers.
+pub mod Judge

@@ -1,0 +1,207 @@
+-- When the inverter must let go of the wires, and when it must not.
+
+from Prim.Native.Nat use suc, zero, ℕ, ◌+◌, ◌<◌, ◌≤◌
+from Rattle.control.types use
+    Aside, Close, Far, Feed, First, Good, High, Low, Sag, Second, Swell, guard-Class, guard-Guard, guard-Limits, relay-Orders, relay-Step,
+    wave-Command
+from native.Bool use leb, ltb
+from native.List use length
+from std.Bool use Bool, cond, false, true
+from std.List use List, [], ◌∷◌, ◌++◌
+from std.Path use ◌≡◌
+
+-- The class of a reading. `cycle` is a time in nanoseconds, `square` a mean square, and `crossed` whether the mains crossed
+-- zero to end it. With no crossing, a voltage at the touch limit or over it is far out: it isn't the grid.
+abbrev pub class_of : guard-Limits → (cycle square : ℕ) → (crossed : Bool) → guard-Class
+class_of l cycle square crossed =
+    cond (cond crossed false (leb l.touch square)) Far
+      (cond (ltb square l.least) (cond l.sags Sag Far)
+      (cond (ltb cycle l.shortest) Far (cond (ltb l.longest cycle) Far (cond (leb l.most square) Far
+      (cond (ltb square l.low) Low (cond (leb l.high square) (cond l.swells Swell High)
+      (cond (ltb cycle l.quick) Aside (cond (ltb l.slow cycle) Aside Good))))))))
+
+-- How many readings of a class in a row the profile allows.
+abbrev pub allowed : guard-Limits → guard-Class → ℕ
+allowed l Good = 0
+allowed l Low = l.near
+allowed l High = l.above
+allowed l Aside = l.aside
+allowed l Far = l.near
+allowed l Sag = l.sag
+allowed l Swell = l.above
+
+-- Whether a class asks for a pause.
+abbrev pub pauses : guard-Class → Bool
+pauses Good = false
+pauses Low = false
+pauses High = false
+pauses Aside = false
+pauses Far = false
+pauses Sag = true
+pauses Swell = true
+
+abbrev pub start : guard-Guard
+start = record { tripped = true; paused = false; far = 0; near = 0; good = 0; }
+
+-- One reading out of the window that isn't far out, which `most` readings in a row may be.
+abbrev pub band : guard-Guard → ℕ → Bool → guard-Guard
+band g most pause = record {
+  tripped = cond (leb most g.near) true g.tripped;
+  paused = pause;
+  far = 0;
+  near = cond (leb most g.near) g.near (g.near + 1);
+  good = 0;
+}
+
+abbrev pub next : guard-Limits → guard-Guard → guard-Class → guard-Guard
+next l g Good = record {
+  tripped = cond g.tripped (cond (leb l.wait g.good) false true) false;
+  paused = false;
+  far = 0;
+  near = 0;
+  good = cond g.tripped (cond (leb l.wait g.good) 0 (g.good + 1)) g.good;
+}
+next l g Far = record {
+  tripped = cond (leb l.far g.far) true (cond (leb l.near g.near) true g.tripped);
+  paused = false;
+  far = cond (leb l.far g.far) g.far (g.far + 1);
+  near = cond (leb l.near g.near) g.near (g.near + 1);
+  good = 0;
+}
+next l g Low = band g l.near false
+next l g High = band g l.above false
+next l g Aside = band g l.aside false
+next l g Sag = band g l.sag true
+next l g Swell = band g l.above true
+
+-- The guard after a list of readings, the oldest first.
+abbrev pub after : guard-Limits → guard-Guard → List guard-Class → guard-Guard
+after l g [] = g
+after l g (c ∷ rest) = after l (next l g c) rest
+
+abbrev pub times : ℕ → guard-Class → List guard-Class
+times zero c = []
+times (suc n) c = c ∷ times n c
+
+-- It never misses: after `far + 1` far readings in a row it has tripped, whatever came before them.
+abbrev pub NeverMisses : Type 0
+NeverMisses = (l : guard-Limits) (g : guard-Guard) (before : List guard-Class)
+    → (after l g (before ++ times (suc l.far) Far)).tripped ≡ true
+
+-- It never cries wolf: while readings are good, a guard that hasn't tripped doesn't trip.
+abbrev pub NeverCriesWolf : Type 0
+NeverCriesWolf = (l : guard-Limits) (g : guard-Guard) (n : ℕ)
+    → g.tripped ≡ false → (after l g (times n Good)).tripped ≡ false
+
+-- Nor for fewer than `far + 1` far readings, if good ones stand before them and the near limit is not shorter.
+abbrev pub ForgivesShort : Type 0
+ForgivesShort = (l : guard-Limits) (g : guard-Guard) (n : ℕ)
+    → g.tripped ≡ false → n ≤ l.far → n ≤ l.near
+    → (after l (next l g Good) (times n Far)).tripped ≡ false
+
+-- It stays off: from any reading that isn't good, it takes more than `wait` good ones in a row to start again.
+abbrev pub StaysOff : Type 0
+StaysOff = (l : guard-Limits) (g : guard-Guard) (n : ℕ)
+    → g.tripped ≡ true → g.good ≡ 0 → n ≤ l.wait → (after l g (times n Good)).tripped ≡ true
+
+-- Each band out of the window ends in a trip: after one more reading of a class than the profile allows, whatever came before.
+abbrev pub NeverMissesBand : Type 0
+NeverMissesBand = (l : guard-Limits) (g : guard-Guard) (before : List guard-Class) (c : guard-Class) → (c ≡ Good → ⊥)
+    → (after l g (before ++ times (suc (allowed l c)) c)).tripped ≡ true
+
+-- And rides through: from good readings, so many readings of a band as the profile allows don't trip it. Far out has its own count too.
+abbrev pub RidesThrough : Type 0
+RidesThrough = (l : guard-Limits) (g : guard-Guard) (c : guard-Class) (n : ℕ)
+    → g.tripped ≡ false → (c ≡ Far → ⊥) → n ≤ allowed l c
+    → (after l (next l g Good) (times n c)).tripped ≡ false
+
+-- After a reading, the guard pauses just when its class asks for a pause.
+abbrev pub PausesWhen : Type 0
+PausesWhen = (l : guard-Limits) (g : guard-Guard) (c : guard-Class) → (next l g c).paused ≡ pauses c
+
+-- Readings that end with no crossing of zero: the `k`th has the time `cycle k` and the mean square `square k`.
+abbrev pub missed : guard-Limits → (cycle square : ℕ → ℕ) → ℕ → List guard-Class
+missed l cycle square zero = []
+missed l cycle square (suc n) = class_of l (cycle n) (square n) false ∷ missed l cycle square n
+
+-- A pause never outlasts `far + 1` readings with no crossing while the voltage stands at the touch limit or over: they trip
+-- the guard, whatever came before, and it doesn't pause.
+abbrev pub PauseEnds : Type 0
+PauseEnds = (l : guard-Limits) (g : guard-Guard) (before : List guard-Class) (cycle square : ℕ → ℕ)
+    → ((k : ℕ) → k ≤ l.far → l.touch ≤ square k)
+    → ((after l g (before ++ missed l cycle square (suc l.far))).tripped ≡ true)
+      × ((after l g (before ++ missed l cycle square (suc l.far))).paused ≡ false)
+
+-- Readings none of which is good.
+abbrev pub NoneGood : List guard-Class → Type 0
+NoneGood [] = Unit {0}
+NoneGood (c ∷ rest) = (c ≡ Good → ⊥) × NoneGood rest
+
+-- Readings none of which is good, each of a class of which the profile allows at most `m` in a row.
+abbrev pub Within : guard-Limits → ℕ → List guard-Class → Type 0
+Within l m [] = Unit {0}
+Within l m (c ∷ rest) = (c ≡ Good → ⊥) × (allowed l c ≤ m) × Within l m rest
+
+-- A run trips it whatever its mix: readings that aren't good, of any classes, pausing ones too, trip it once the run is
+-- longer than the most that the profile allows of any class in it, whatever came before.
+abbrev pub RunTrips : Type 0
+RunTrips = (l : guard-Limits) (g : guard-Guard) (before run : List guard-Class) (m : ℕ)
+    → Within l m run → m < length run → (after l g (before ++ run)).tripped ≡ true
+
+-- The same, reading by reading: in a run of readings that aren't good, a reading trips it once as many readings stand before
+-- it in the run as its own class allows in a row.
+abbrev pub EachTrips : Type 0
+EachTrips = (l : guard-Limits) (g : guard-Guard) (before run : List guard-Class) (c : guard-Class)
+    → NoneGood run → (c ≡ Good → ⊥) → allowed l c ≤ length run → (after l g (before ++ (run ++ [ c ]))).tripped ≡ true
+
+-- Nothing but good restarts it: after any reading that isn't good, a pausing one too, a tripped guard stays tripped, and
+-- its count of good readings is back at zero.
+abbrev pub OnlyGoodRestarts : Type 0
+OnlyGoodRestarts = (l : guard-Limits) (g : guard-Guard) (c : guard-Class) → (c ≡ Good → ⊥) → g.tripped ≡ true
+    → ((next l g c).tripped ≡ true) × ((next l g c).good ≡ 0)
+
+-- And `wait + 1` good readings in a row leave it running, from any guard.
+abbrev pub GoodRestarts : Type 0
+GoodRestarts = (l : guard-Limits) (g : guard-Guard) → (after l g (times (suc l.wait) Good)).tripped ≡ false
+
+-- What each step of the relays orders. The power stage runs in one step alone, with both relays closed.
+abbrev pub orders_of : relay-Step → relay-Orders
+orders_of Second = record { first = false; second = true; run = false; }
+orders_of First = record { first = true; second = false; run = false; }
+orders_of Close = record { first = true; second = true; run = false; }
+orders_of Feed = record { first = true; second = true; run = true; }
+orders_of _ = record { first = false; second = false; run = false; }
+
+-- Everything off: the power stage, the bridge and both relays. This is all that a tripped guard lets through.
+abbrev pub all_off : Bool → wave-Command
+all_off side = record { run = false; duty = 0; bridge = false; positive = side; first = false; second = false; }
+
+abbrev pub Off : wave-Command → Type 0
+Off c = (c.run ≡ false) × (c.bridge ≡ false) × (c.duty ≡ 0) × (c.first ≡ false) × (c.second ≡ false)
+
+-- The count of ticks in a row over a bound. It stands still once it has come to `most`.
+abbrev pub run_next : (most run : ℕ) → Bool → ℕ
+run_next most run true = cond (ltb run most) (run + 1) run
+run_next most run false = 0
+
+abbrev pub run_stops : (most run : ℕ) → Bool
+run_stops most run = cond (ltb 0 most) (leb most run) false
+
+abbrev pub run_after : (most run n : ℕ) → ℕ
+run_after most run zero = run
+run_after most run (suc n) = run_after most (run_next most run true) n
+
+-- `most` ticks in a row over a bound stop the inverter, whatever came before them.
+abbrev pub AlwaysStops : Type 0
+AlwaysStops = (most run : ℕ) → 1 ≤ most → run_stops most (run_after most run most) ≡ true
+
+-- And after one tick under it, fewer than `most` don't.
+abbrev pub NeverTooSoon : Type 0
+NeverTooSoon = (most run n : ℕ) → n < most → run_stops most (run_after most (run_next most run false) n) ≡ false
+
+abbrev pub Closed : wave-Command → Type 0
+Closed c = (c.first ≡ true) × (c.second ≡ true)
+
+-- No power: the switches at the panel and the bridge are off. The relays do as they were told.
+abbrev pub Quiet : wave-Command → Type 0
+Quiet c = (c.run ≡ false) × (c.bridge ≡ false) × (c.duty ≡ 0)

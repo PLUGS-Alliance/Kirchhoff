@@ -3,21 +3,21 @@
 from RattleGenerated.Prelude use ThisTarget
 mod proofs {𝓁} ⦃this_target : ThisTarget⦄ where
 
-from Prim.Native.Nat use suc, zero, ℕ, ◌*◌, ◌+◌, ◌-◌, ◌<◌, ◌≤◌
+from Prim.Native.Nat use max, suc, zero, ℕ, ◌*◌, ◌+◌, ◌-◌, ◌<◌, ◌≤◌
 use Rattle.board.crate.needs {𝓁} as needs
 from Rattle.board.crate.proofs.Board use entry, matches, one_entry, sized
 from Rattle.board.crate.proofs.Limits use next_fuse
 from Rattle.board.crate.proofs.Lists use each_pushed, follow_on, get_found, get_missing, order, paired_pushed
 from Rattle.board.crate.proofs.Space use all_apart, cores_apart
 from Rattle.board.crate.proofs.Table use
-    up_to_250, up_to_1000, up_to_2000, up_to_5000, up_to_10000, up_to_15000, up_to_16000, up_to_20000
+    up_to_250, up_to_1000, up_to_2000, up_to_5000, up_to_6300, up_to_10000, up_to_15000, up_to_16000, up_to_20000
 from Rattle.board.specs use
     AllLimited, AllWide, AreLanded, AreLed, AreLimits, AreWidths, At, Bounded, Carries, IsFed, Joined, Lands, NoneLoose,
-    PadsAgree, TapAt, aslant, between, crossing, distance, in_area, limit_at, thickness
-from Rattle.board.types use class-Kind, copper-Item, copper-Pin
+    PadsAgree, TapAt, aslant, between, crossing, in_area, limit_at, needs_fuse, spacing, stated_at, thickness
+from Rattle.board.types use Live, class-Kind, copper-Flat, copper-Item, copper-Pin
 from Rattle.core.specs.Lemmas.Unsafe.Elements use at_bound, at_end
-from native.List use drop, length, lengths, set
-from std.Bool use false, true
+from native.List use drop, get_or, length, lengths, set
+from std.Bool use cond, false, true
 from std.List use List, [], ◌++◌, ◌∷◌
 from std.Logic use inl, inr, ◌≢◌, ◌⊎◌
 from std.Option use some, some-injective
@@ -48,6 +48,10 @@ current-width_for-returns-then-milliamps-le2000-clause-enough it w same wide mor
 pub current-width_for-returns-then-milliamps-le5000-clause-enough : needs.current-width_for-returns-then-milliamps-le5000-clause-enough-goal
 current-width_for-returns-then-milliamps-le5000-clause-enough it w same wide more =
     up_to_5000 it.args.milliamps wide it.if-milliamps-le5000.is (subst (λ z. z ≤ wide) (sym (some-injective _ _ same)) more)
+
+pub current-width_for-returns-then-milliamps-le6300-clause-enough : needs.current-width_for-returns-then-milliamps-le6300-clause-enough-goal
+current-width_for-returns-then-milliamps-le6300-clause-enough it w same wide more =
+    up_to_6300 it.args.milliamps wide it.if-milliamps-le6300.is (subst (λ z. z ≤ wide) (sym (some-injective _ _ same)) more)
 
 pub current-width_for-returns-then-milliamps-le10000-clause-enough : needs.current-width_for-returns-then-milliamps-le10000-clause-enough-goal
 current-width_for-returns-then-milliamps-le10000-clause-enough it w same wide more =
@@ -112,6 +116,34 @@ current-crossing-loop-k-preserved it =
     , subst (λ z. it.sum.result + crossing area (drop z fuses) ≡ crossing area fuses) (sym there)
         (omega only (it.sum.is, it.adds.ensures.value, next, so_far)) )
 
+-- What was stated for a net, once its kind is known.
+stated_for : (flat : copper-Flat) (net : ℕ) (kind : class-Kind) → get_or flat.nets net Live ≡ kind
+    → stated_at flat net ≡ cond (needs_fuse kind) 0 (limit_at flat.stated net)
+stated_for flat net kind is = ap (λ z. cond (needs_fuse z) 0 (limit_at flat.stated net)) is
+
+pub current-stated_of-returns-then-len-net : needs.current-stated_of-returns-then-len-net-goal
+current-stated_of-returns-then-len-net it =
+    let flat = it.args.flat.now in
+    sym (stated_for flat it.args.net Live
+      (get_missing flat.nets it.args.net Live (omega only (it.len.ensures.value, it.if-len-net.is))))
+
+pub current-stated_of-returns-then-needs_fuse : needs.current-stated_of-returns-then-needs_fuse-goal
+current-stated_of-returns-then-needs_fuse it =
+    let flat = it.args.flat.now in
+    let found : At flat.nets it.args.net it.element-value.value =
+        subst (λ z. At z it.args.net it.element-value.value) it.deref.ensures.value it.element-value.is in
+    sym (stated_for flat it.args.net it.element-value.value (get_found flat.nets it.args.net Live found)
+      ∙ ap (λ z. cond z 0 (limit_at flat.stated it.args.net)) (sym it.needs_fuse.ensures.value ∙ it.if-needs_fuse.is))
+
+pub current-stated_of-returns : needs.current-stated_of-returns-goal
+current-stated_of-returns it =
+    let flat = it.args.flat.now in
+    let found : At flat.nets it.args.net it.element-value.value =
+        subst (λ z. At z it.args.net it.element-value.value) it.deref.ensures.value it.element-value.is in
+    it.limit_of.ensures.value ∙ ap (λ z. limit_at z it.args.net) it.deref-2.ensures.value
+      ∙ sym (stated_for flat it.args.net it.element-value.value (get_found flat.nets it.args.net Live found)
+        ∙ ap (λ z. cond z 0 (limit_at flat.stated it.args.net)) (sym it.needs_fuse.ensures.value ∙ it.if-needs_fuse.is))
+
 pub current-limits-loop-net-preserved : needs.current-limits-loop-net-preserved-goal
 current-limits-loop-net-preserved it =
     let flat = it.args.flat.now in
@@ -121,16 +153,19 @@ current-limits-loop-net-preserved it =
     ( grind only (grown, long, it.net.is, lengths)
     , omega only (it.loop-net-test.is, it.len.ensures.value, it.net.is)
     , subst (λ list. (n limit : ℕ) → At list n limit → Bounded flat n limit) (sym grown)
-        (each_pushed (Bounded flat) it.loop-net.limits it.in-Some.field-0 each
-          (subst (λ z. Bounded flat z it.in-Some.field-0) (sym long)
+        (each_pushed (Bounded flat) it.loop-net.limits it.larger.result each
+          (subst (λ z. Bounded flat z it.larger.result) (sym long)
             ( area
             , ap (λ z. in_area z it.loop-net.net) (sym it.deref.ensures.value) ∙ sym it.is_in.ensures.value
                 ∙ it.if-not-is_in.is
             , subst (λ z. IsFed flat z) it.deref-else-not-is_in.ensures.value
                 (it.is_fed.ensures.value it.if-not-is_fed.is)
-            , ap (λ z. crossing z flat.fuses) (sym it.deref-2.ensures.value)
-                ∙ ap (crossing it.deref-2.result.now) (sym it.deref-3.ensures.value)
-                ∙ it.crossing.ensures.value it.in-Some.field-0 it.in-Some.is ))) )
+            , it.larger.ensures.value
+                ∙ ap (max it.in-Some.field-0) it.stated_of.ensures.value
+                ∙ ap (λ z. max z (stated_at flat it.loop-net.net))
+                    (sym (ap (λ z. crossing z flat.fuses) (sym it.deref-2.ensures.value)
+                      ∙ ap (crossing it.deref-2.result.now) (sym it.deref-3.ensures.value)
+                      ∙ it.crossing.ensures.value it.in-Some.field-0 it.in-Some.is)) ))) )
 
 -- ## Connection
 
@@ -328,15 +363,22 @@ pub space-apart-returns : needs.space-apart-returns-goal
 space-apart-returns it found _ =
     let a = it.args.a.now in
     let b = it.args.b.now in
-    let sum : it.least.result ≡ distance it.args.a_kind it.args.b_kind + a.radius + b.radius =
-        it.least.is ∙ ap (λ z. z + a.radius + b.radius) it.distance.ensures.value in
-    cores_apart (distance it.args.a_kind it.args.b_kind) a b
+    let sum : it.least.result ≡ spacing it.args.near it.args.a_kind it.args.b_kind + a.radius + b.radius =
+        it.least.is ∙ ap (λ z. z + a.radius + b.radius) it.spacing.ensures.value in
+    cores_apart (spacing it.args.near it.args.a_kind it.args.b_kind) a b
       (elim it.after-if-clear.branch
         [ inl way ↦ elim way.after-if-clear-2.branch
             [ inl flat ↦ inl (subst (λ z. z * z ≤ between a.core b.core) sum (it.clear.ensures.value flat.if-clear.is))
             | inr slant ↦ inr (subst (λ z. 2 * (z * z) ≤ aslant a.slant b.slant) sum
                 (slant.clear_aslant.ensures.value slant.if-clear_aslant.is)) ]
         | inr way ↦ absurd (grind only (found, way.value-is)) ])
+
+pub space-stand_of-returns-then-net-len : needs.space-stand_of-returns-then-net-len-goal
+space-stand_of-returns-then-net-len it = sym (get_found it.args.stands.now it.args.net 0 it.element-stands.is)
+
+pub space-stand_of-returns : needs.space-stand_of-returns-goal
+space-stand_of-returns it =
+    sym (get_missing it.args.stands.now it.args.net 0 (omega only (it.len.ensures.value, it.if-net-len.is)))
 
 pub space-check_edges-returns : needs.space-check_edges-returns-goal
 space-check_edges-returns it _ i a at =

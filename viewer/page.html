@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{{title}}</title>
+<meta name="claude:search" content="Interactive viewer for a circuit board design, made from the design's own files. Look through the board layer by layer, follow a net through the schematic, see each check's verdict and the figures closest to their limits, and turn the board in 3D. Light and dark. Also called a PCB viewer, board viewer or schematic viewer.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+{{style}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="name"><h1>{{title}}</h1><p>{{rating}}</p></div>
+  <button id="open-find" class="icon" aria-label="Search for a part, a value or a net"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.5 5.5"/></svg><span>Search</span></button>
+</header>
+<nav class="tabs" aria-label="Views">
+  <button data-view="board"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M7 9h4v6h6"/><circle cx="7" cy="9" r="1.2"/><circle cx="17" cy="15" r="1.2"/></svg>Board</button>
+  <button data-view="schematic"><svg viewBox="0 0 24 24"><path d="M2 12h4l1.5-4 3 8 3-8 3 8 1.5-4h4"/></svg>Schematic</button>
+  <button data-view="stations"><svg viewBox="0 0 24 24"><path d="M4 6l1.5 1.5L8 5M4 12l1.5 1.5L8 11M4 18l1.5 1.5L8 17M12 6.5h8M12 12.5h8M12 18.5h8"/></svg>Stations</button>
+  <button data-view="scores"><svg viewBox="0 0 24 24"><path d="M4 20V11M10 20V5M16 20v-6M22 20H2"/></svg>Scores</button>
+  <button data-view="3d"><svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9"/></svg>3D</button>
+</nav>
+<main>
+  <section id="v-board" class="view" aria-label="Board">
+    <div class="strip" id="layers" role="group" aria-label="Layers"></div>
+    <p class="key" id="heat-key" hidden>Part of its own ceiling <b>60 %</b><i></i><b>100 %</b></p>
+    <div class="stage"><canvas id="c-board" tabindex="0" role="img" aria-label="The board, drawn layer by layer. Every part and net is also in the search."></canvas>
+      <div class="tools"><button id="flip" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 3v18M9 7L3 17h6zM15 7l6 10h-6z"/></svg>Flip</button><button id="turn"><svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.5-5.4M19 3v4.5h-4.5"/></svg>Turn</button><button id="fit"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>Fit</button><p id="side">Front</p></div>
+    </div>
+    <div class="note" id="n-board" hidden></div>
+  </section>
+  <section id="v-schematic" class="view" aria-label="Schematic" hidden>
+    <div class="strip" id="blocks" role="group" aria-label="Blocks"></div>
+    <div class="stage"><canvas id="c-schematic" tabindex="0" role="img" aria-label="The schematic, in named blocks. The list after it says what each block does."></canvas>
+      <div class="tools"><button id="fit-s"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>Fit</button></div>
+      <p class="side" id="legend"><s class="hot"></s>At mains potential <s class="cold"></s>Panel side</p>
+    </div>
+    <ol class="unseen">{{blocks}}</ol>
+  </section>
+  <section id="v-stations" class="view scroll" aria-label="Stations" hidden></section>
+  <section id="v-scores" class="view" aria-label="Scores" hidden><div class="strip" id="score-pages" role="group" aria-label="Pages of the scores"></div><div class="scroll page" id="score-page" tabindex="0"></div></section>
+  <section id="v-3d" class="view" aria-label="3D" hidden>
+    <div class="stage"><p class="without" id="w-3d" hidden></p><canvas id="c-3d" tabindex="0" role="img" aria-label="The board in 3D"></canvas>
+      <div class="tools"><button id="under" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 9l9-4 9 4-9 4zM12 16v5M9 18.5l3 3 3-3"/></svg>Under</button><button id="fit-3"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>Fit</button></div>
+    </div>
+    <div class="note" id="n-3d" hidden></div>
+  </section>
+  <button id="lead" class="lead"></button>
+  <aside id="sheet" aria-label="What is chosen" hidden>
+    <button id="grip" class="grip" aria-label="Make this panel taller or shorter"><i></i></button>
+    <div id="said" class="said" aria-live="polite"></div>
+  </aside>
+  <div id="hover" class="hover" hidden></div>
+</main>
+<div id="find" class="find" hidden>
+  <div class="seek"><label for="q" class="unseen">Part, value or net</label><input id="q" type="search" placeholder="Part, value or net" autocomplete="off" autocapitalize="off" spellcheck="false"><button id="shut-find">Close</button></div>
+  <div id="hits" class="hits scroll"></div>
+</div>
+<script type="application/json" id="model">{{data}}</script>
+<script>
+{{solid}}
+</script>
+<script>
+{{scores}}
+</script>
+<script>
+{{app}}
+</script>
+</body>
+</html>

@@ -1,0 +1,1733 @@
+    ]
+   ],
+   "mass": [
+    "0.33 g",
+    "E",
+    "not on sheet; same as ST DPAK 0.32 g, STPSC4H065B sheet p. 12"
+   ],
+   "price": [
+    "1.12 USD",
+    "E",
+    "TME 525 pc 1.15, 3600 pc 1.09, interpolated to 1000 pc; https://www.findchips.com/search/C4D02120E seen 2026-12-20"
+   ],
+   "ceiling": [
+    "175 degC",
+    "K",
+    "junction, p. 1, ratings table"
+   ],
+   "most_volts": [
+    "1200 V",
+    "K",
+    "p. 1, VRRM"
+   ],
+   "forward": [
+    "1.4 V",
+    "K",
+    "p. 2, electrical table, typ at 2 A, 25 degC (max 1.8 V)"
+   ],
+   "forward_hot": [
+    "1.9 V",
+    "K",
+    "p. 2, electrical table, typ at 2 A, 175 degC (max 3 V)"
+   ],
+   "junction": [
+    "199 pF",
+    "K",
+    "p. 2, electrical table, VR = 0 V, 1 MHz"
+   ],
+   "most_mean": [
+    "5 A",
+    "K",
+    "p. 1, ratings table, at case 135 degC (2 A at 165 degC, 10 A at 25 degC)"
+   ],
+   "inside": [
+    "2.5 K/W",
+    "K",
+    "p. 2, thermal table, junction to case, typ"
+   ],
+   "note": "Good choice: 1200 V margin, zero recovery charge (13 nC at 800 V, p. 2). Surge: 8.4 A repetitive at 110 degC case (p. 1), so check the peak current of a 125 W phase."
+  },
+  "sic-650V-2A-X1D02065A": {
+   "kind": "diode-out",
+   "part": "X1D02065A",
+   "maker": "XCH",
+   "source": "https://datasheet.lcsc.com/datasheet/pdf/f180534ff0ec6a6eac640c871fc2542e.pdf?productCode=C53155295",
+   "land": "SMA (DO-214AC)",
+   "size": [
+    [
+     "4.5 mm",
+     "K",
+     "p. 4, package outline, D max"
+    ],
+    [
+     "2.7 mm",
+     "K",
+     "p. 4, E max"
+    ],
+    [
+     "2.4 mm",
+     "K",
+     "p. 4, A max"
+    ]
+   ],
+   "mass": [
+    "0.06 g",
+    "E",
+    "not on sheet; typical for SMA body, from experience"
+   ],
+   "price": [
+    "0.12 USD",
+    "E",
+    "LCSC ladder 500 pc 0.1243, 2000 pc 0.1138 USD, interpolated to 1000 pc; https://www.lcsc.com/product-detail/C53155295.html seen 2026-12-20"
+   ],
+   "ceiling": [
+    "175 degC",
+    "K",
+    "junction, p. 1, ratings table"
+   ],
+   "most_volts": [
+    "650 V",
+    "K",
+    "p. 1, VRRM"
+   ],
+   "forward": [
+    "1.3 V",
+    "K",
+    "p. 2, static table, typ at 2 A, 25 degC (max 1.5 V)"
+   ],
+   "forward_hot": [
+    "1.4 V",
+    "K",
+    "p. 2, static table, typ at 2 A, 175 degC"
+   ],
+   "junction": [
+    "180 pF",
+    "K",
+    "p. 2, AC table, VR = 0 V, 1 MHz"
+   ],
+   "most_mean": [
+    "2 A",
+    "K",
+    "p. 1, ratings table, at case 150 degC"
+   ],
+   "inside": [
+    "18 K/W",
+    "K",
+    "p. 2, thermal table, junction to case, typ"
+   ],
+   "note": "Cheap one and the trap: 650 V leaves little margin if the reflected panel voltage plus 187 V link plus spike is high; only 12 A repetitive peak (8 A at 110 degC case, p. 1) and 18 K/W through a small SMA body. Maker XCH is a minor Chinese brand."
+  },
+  "sic-650V-4A-STPSC4H065B": {
+   "kind": "diode-out",
+   "part": "STPSC4H065B-TR",
+   "maker": "STMicroelectronics",
+   "source": "https://www.st.com/resource/en/datasheet/stpsc4h065.pdf",
+   "land": "DPAK",
+   "size": [
+    [
+     "10.1 mm",
+     "K",
+     "p. 11, table 7, H max"
+    ],
+    [
+     "6.6 mm",
+     "K",
+     "p. 11, E max"
+    ],
+    [
+     "2.4 mm",
+     "K",
+     "p. 11, A max"
+    ]
+   ],
+   "mass": [
+    "0.32 g",
+    "K",
+    "p. 12, ordering table, DPAK"
+   ],
+   "price": [
+    "0.69 USD",
+    "E",
+    "Avnet 2500 pc reel 0.6861 USD (nearest break above 1000); Newark 1000 pc lists 1.67 CAD; https://www.findchips.com/search/STPSC4H065B-TR seen 2026-12-20"
+   ],
+   "ceiling": [
+    "175 degC",
+    "K",
+    "junction, p. 2, table 1"
+   ],
+   "most_volts": [
+    "650 V",
+    "K",
+    "p. 2, table 1, VRRM"
+   ],
+   "forward": [
+    "1.25 V",
+    "E",
+    "sheet gives 1.56 V typ at 4 A, 25 degC (p. 2, table 3) and no 2 A point; estimated with a knee of about 0.95 V"
+   ],
+   "forward_hot": [
+    "1.5 V",
+    "E",
+    "sheet gives 1.98 V typ at 4 A, 150 degC (p. 2, table 3); estimated for 2 A"
+   ],
+   "junction": [
+    "200 pF",
+    "K",
+    "p. 3, table 4, VR = 0 V, 1 MHz"
+   ],
+   "most_mean": [
+    "4 A",
+    "K",
+    "p. 2, table 1, at case 145 degC, DC"
+   ],
+   "inside": [
+    "1.8 K/W",
+    "K",
+    "p. 2, table 2, junction to case, typ (max 2.7)"
+   ],
+   "note": "Good choice for 650 V link designs: 4 A, 38 A surge (10 ms, p. 2), repetitive peak 17 A. Extra figures: forward_at_4A 1.56 V typ (p. 2).",
+   "forward_at_4A": [
+    "1.56 V",
+    "K",
+    "p. 2, table 3, typ, 25 degC"
+   ]
+  },
+  "sic-1200V-2A-STPSC2H12B": {
+   "kind": "diode-out",
+   "part": "STPSC2H12B-TR1",
+   "maker": "STMicroelectronics",
+   "source": "https://www.st.com/resource/en/datasheet/stpsc2h12.pdf",
+   "land": "DPAK HV 2L",
+   "size": [
+    [
+     "10.08 mm",
+     "K",
+     "p. 8, table 7, H max"
+    ],
+    [
+     "6.73 mm",
+     "K",
+     "p. 8, E max"
+    ],
+    [
+     "2.40 mm",
+     "K",
+     "p. 8, A max"
+    ]
+   ],
+   "mass": [
+    "0.368 g",
+    "K",
+    "p. 9, ordering table"
+   ],
+   "price": [
+    "1.22 USD",
+    "K",
+    "Rochester Electronics 1000 pc; https://www.findchips.com/search/STPSC2H12B-TR1 seen 2026-12-20"
+   ],
+   "ceiling": [
+    "175 degC",
+    "K",
+    "junction, p. 2, table 2"
+   ],
+   "most_volts": [
+    "1200 V",
+    "K",
+    "p. 2, table 2, VRRM"
+   ],
+   "forward": [
+    "1.35 V",
+    "K",
+    "p. 2, table 4, typ at 2 A, 25 degC (max 1.5 V)"
+   ],
+   "forward_hot": [
+    "1.75 V",
+    "K",
+    "p. 2, table 4, typ at 2 A, 150 degC (max 2.25 V)"
+   ],
+   "junction": [
+    "190 pF",
+    "K",
+    "p. 2, table 5, VR = 0 V, 1 MHz"
+   ],
+   "most_mean": [
+    "2 A",
+    "K",
+    "p. 2, table 2, at case 160 degC, DC (5 A at 120 degC)"
+   ],
+   "inside": [
+    "1.9 K/W",
+    "K",
+    "p. 2, table 3, junction to case, typ (max 2.7)"
+   ],
+   "note": "Second 1200 V choice in a surface-mount DPAK with 5 A at 120 degC case. Surge 15 A for 10 ms (p. 2) is lower than the 650 V 4 A part's 38 A."
+  },
+  "core-pq26-25-n97": {
+   "kind": "core",
+   "part": "B65877A0000R097",
+   "maker": "TDK Electronics (EPCOS)",
+   "source": "https://www.tdk-electronics.tdk.com/inf/80/db/fer/pq_26_25.pdf",
+   "land": "PQ 26/25 core set, N97, with bobbin B65878E1012D001",
+   "size": [
+    [
+     "31.5 mm",
+     "E",
+     "from the size name; the drawing on the sheet is a picture"
+    ],
+    [
+     "26.5 mm",
+     "E",
+     "same"
+    ],
+    [
+     "25 mm",
+     "E",
+     "same"
+    ]
+   ],
+   "mass": [
+    "36 g",
+    "K",
+    "p. 2 'approx. weight per set' (core only, no bobbin)"
+   ],
+   "price": [
+    "2.6 USD",
+    "E",
+    "guess: set plus bobbin for this class at 1000, no listing read"
+   ],
+   "ceiling": [
+    "100 degC",
+    "E",
+    "core; Pv and Bs are given at 100 degC; Curie above 210 degC (N97 sheet p. 2)"
+   ],
+   "area": [
+    "108.8 mm2",
+    "K",
+    "p. 2 magnetic characteristics, Amin (smallest section)"
+   ],
+   "volume": [
+    "6540 mm3",
+    "K",
+    "p. 2 magnetic characteristics, Ve"
+   ],
+   "window": [
+    "47 mm2",
+    "K",
+    "p. 3, bobbin table, winding cross section AN"
+   ],
+   "turn_length": [
+    "56 mm",
+    "K",
+    "p. 3, bobbin table, average length of turn lN"
+   ],
+   "core_loss": [
+    "3.3 W",
+    "K",
+    "p. 2, N97 ungapped row, Pv per set, 200 mT, 100 kHz, 100 degC (a limit, not typical)"
+   ],
+   "most_flux": [
+    "390 mT",
+    "K",
+    "N97 material sheet p. 2, Bs at 100 degC (H = 1200 A/m)"
+   ],
+   "resistance": [
+    "18 K/W",
+    "E",
+    "not stated on the sheet; estimated 1/(h*A) with h = 12 W/m2K and box area from the E size"
+   ],
+   "gap": [
+    "0.61 mm",
+    "E",
+    "total gap for AL of 250 nH: g = mu0*Ae/AL"
+   ],
+   "note": "Smallest; core loss at limit and low window."
+  },
+  "core-pq32-30-n97": {
+   "kind": "core",
+   "part": "B65879B0000R097",
+   "maker": "TDK Electronics (EPCOS)",
+   "source": "https://www.tdk-electronics.tdk.com/inf/80/db/fer/pq_32_30.pdf",
+   "land": "PQ 32/30 core set, N97, with bobbin B65880E2012D001",
+   "size": [
+    [
+     "37 mm",
+     "E",
+     "from the size name; the drawing on the sheet is a picture"
+    ],
+    [
+     "32 mm",
+     "E",
+     "same"
+    ],
+    [
+     "30 mm",
+     "E",
+     "same"
+    ]
+   ],
+   "mass": [
+    "57.4 g",
+    "K",
+    "p. 2 'approx. weight per set' (core only, no bobbin)"
+   ],
+   "price": [
+    "4.0 USD",
+    "?",
+    "guess: set plus bobbin for this class at 1000, no listing read"
+   ],
+   "ceiling": [
+    "100 degC",
+    "E",
+    "core; Pv and Bs are given at 100 degC; Curie above 210 degC (N97 sheet p. 2)"
+   ],
+   "area": [
+    "127.5 mm2",
+    "K",
+    "p. 2 magnetic characteristics, Amin (smallest section)"
+   ],
+   "volume": [
+    "10440 mm3",
+    "K",
+    "p. 2 magnetic characteristics, Ve"
+   ],
+   "window": [
+    "104 mm2",
+    "K",
+    "p. 3, bobbin table, winding cross section AN"
+   ],
+   "turn_length": [
+    "62 mm",
+    "K",
+    "p. 3, bobbin table, average length of turn lN"
+   ],
+   "core_loss": [
+    "5.8 W",
+    "K",
+    "p. 2, N97 ungapped row, Pv per set, 200 mT, 100 kHz, 100 degC (a limit, not typical)"
+   ],
+   "most_flux": [
+    "390 mT",
+    "K",
+    "N97 material sheet p. 2, Bs at 100 degC (H = 1200 A/m)"
+   ],
+   "resistance": [
+    "13 K/W",
+    "E",
+    "not stated on the sheet; estimated 1/(h*A) with h = 12 W/m2K and box area from the E size"
+   ],
+   "gap": [
+    "0.77 mm",
+    "E",
+    "total gap for AL of 250 nH: g = mu0*Ae/AL"
+   ],
+   "note": "Required N97 part. Bobbin B65880E2012D001."
+  },
+  "core-pq35-35-n97": {
+   "kind": "core",
+   "part": "B65881A0000R097",
+   "maker": "TDK Electronics (EPCOS)",
+   "source": "https://www.tdk-electronics.tdk.com/inf/80/db/fer/pq_35_35.pdf",
+   "land": "PQ 35/35 core set, N97, with bobbin B65882B0012T001",
+   "size": [
+    [
+     "41 mm",
+     "E",
+     "from the size name; the drawing on the sheet is a picture"
+    ],
+    [
+     "35 mm",
+     "E",
+     "same"
+    ],
+    [
+     "35 mm",
+     "E",
+     "same"
+    ]
+   ],
+   "mass": [
+    "74 g",
+    "K",
+    "p. 2 'approx. weight per set' (core only, no bobbin)"
+   ],
+   "price": [
+    "5.5 USD",
+    "?",
+    "guess: set plus bobbin for this class at 1000, no listing read"
+   ],
+   "ceiling": [
+    "100 degC",
+    "E",
+    "core; Pv and Bs are given at 100 degC; Curie above 210 degC (N97 sheet p. 2)"
+   ],
+   "area": [
+    "161 mm2",
+    "K",
+    "p. 2 magnetic characteristics, Amin (smallest section)"
+   ],
+   "volume": [
+    "13650 mm3",
+    "K",
+    "p. 2 magnetic characteristics, Ve"
+   ],
+   "window": [
+    "158 mm2",
+    "K",
+    "p. 3, bobbin table, winding cross section AN"
+   ],
+   "turn_length": [
+    "76 mm",
+    "K",
+    "p. 3, bobbin table, average length of turn lN"
+   ],
+   "core_loss": [
+    "7.1 W",
+    "K",
+    "p. 2, N97 ungapped row, Pv per set, 200 mT, 100 kHz, 100 degC (a limit, not typical)"
+   ],
+   "most_flux": [
+    "390 mT",
+    "K",
+    "N97 material sheet p. 2, Bs at 100 degC (H = 1200 A/m)"
+   ],
+   "resistance": [
+    "10 K/W",
+    "E",
+    "not stated on the sheet; estimated 1/(h*A) with h = 12 W/m2K and box area from the E size"
+   ],
+   "gap": [
+    "0.86 mm",
+    "E",
+    "total gap for AL of 250 nH: g = mu0*Ae/AL"
+   ],
+   "note": "Largest section and window; bigger and heavier."
+  },
+  "core-etd34-n97": {
+   "kind": "core",
+   "part": "B66361G0000X197",
+   "maker": "TDK Electronics (EPCOS)",
+   "source": "https://www.tdk-electronics.tdk.com/inf/80/db/fer/etd_34_17_11.pdf",
+   "land": "ETD 34/17/11 core set, N97, with bobbin B66362B1014T001",
+   "size": [
+    [
+     "35 mm",
+     "E",
+     "from the size name; the drawing on the sheet is a picture"
+    ],
+    [
+     "26 mm",
+     "E",
+     "same"
+    ],
+    [
+     "35 mm",
+     "E",
+     "same"
+    ]
+   ],
+   "mass": [
+    "40 g",
+    "K",
+    "p. 2 'approx. weight per set' (core only, no bobbin)"
+   ],
+   "price": [
+    "3.2 USD",
+    "?",
+    "guess: set plus bobbin for this class at 1000, no listing read"
+   ],
+   "ceiling": [
+    "100 degC",
+    "E",
+    "core; Pv and Bs are given at 100 degC; Curie above 210 degC (N97 sheet p. 2)"
+   ],
+   "area": [
+    "91.6 mm2",
+    "K",
+    "p. 2 magnetic characteristics, Amin (smallest section)"
+   ],
+   "volume": [
+    "7630 mm3",
+    "K",
+    "p. 2 magnetic characteristics, Ve"
+   ],
+   "window": [
+    "122 mm2",
+    "K",
+    "p. 4, bobbin table, winding cross section AN"
+   ],
+   "turn_length": [
+    "60.5 mm",
+    "K",
+    "p. 4, bobbin table, average length of turn lN"
+   ],
+   "core_loss": [
+    "3.4 W",
+    "K",
+    "p. 2, N97 ungapped row, Pv per set, 200 mT, 100 kHz, 100 degC (a limit, not typical)"
+   ],
+   "most_flux": [
+    "390 mT",
+    "K",
+    "N97 material sheet p. 2, Bs at 100 degC (H = 1200 A/m)"
+   ],
+   "resistance": [
+    "14 K/W",
+    "E",
+    "not stated on the sheet; estimated 1/(h*A) with h = 12 W/m2K and box area from the E size"
+   ],
+   "gap": [
+    "0.49 mm",
+    "E",
+    "total gap for AL of 250 nH: g = mu0*Ae/AL"
+   ],
+   "note": "Smallest section but the biggest window per size; ungapped set; gap to be ground or ordered."
+  },
+  "core-rm14-n97": {
+   "kind": "core",
+   "part": "B65887E0000R097",
+   "maker": "TDK Electronics (EPCOS)",
+   "source": "https://www.tdk-electronics.tdk.com/inf/80/db/fer/rm_14.pdf",
+   "land": "RM 14 core set, N97, with bobbin B65888N1010D001",
+   "size": [
+    [
+     "43 mm",
+     "E",
+     "from the size name; the drawing on the sheet is a picture"
+    ],
+    [
+     "36 mm",
+     "E",
+     "same"
+    ],
+    [
+     "30 mm",
+     "E",
+     "same"
+    ]
+   ],
+   "mass": [
+    "74 g",
+    "K",
+    "p. 2 'approx. weight per set' (core only, no bobbin)"
+   ],
+   "price": [
+    "4.5 USD",
+    "?",
+    "guess: set plus bobbin for this class at 1000, no listing read"
+   ],
+   "ceiling": [
+    "100 degC",
+    "E",
+    "core; Pv and Bs are given at 100 degC; Curie above 210 degC (N97 sheet p. 2)"
+   ],
+   "area": [
+    "170 mm2",
+    "K",
+    "p. 2 magnetic characteristics, Amin (smallest section)"
+   ],
+   "volume": [
+    "14000 mm3",
+    "K",
+    "p. 2 magnetic characteristics, Ve"
+   ],
+   "window": [
+    "107 mm2",
+    "K",
+    "p. 5, bobbin table, winding cross section AN"
+   ],
+   "turn_length": [
+    "71.5 mm",
+    "K",
+    "p. 5, bobbin table, average length of turn lN"
+   ],
+   "core_loss": [
+    "5.6 W",
+    "K",
+    "p. 4, N97 ungapped row, Pv per set, 200 mT, 100 kHz, 100 degC (a limit, not typical)"
+   ],
+   "most_flux": [
+    "390 mT",
+    "K",
+    "N97 material sheet p. 2, Bs at 100 degC (H = 1200 A/m)"
+   ],
+   "resistance": [
+    "11 K/W",
+    "E",
+    "not stated on the sheet; estimated 1/(h*A) with h = 12 W/m2K and box area from the E size"
+   ],
+   "gap": [
+    "1.01 mm",
+    "E",
+    "total gap for AL of 250 nH: g = mu0*Ae/AL"
+   ],
+   "note": "Power-optimised RM 14 (increased cross section), window small; closed shape helps EMI."
+  },
+  "bulk-upw1j222": {
+   "kind": "bulk",
+   "part": "UPW1J222MHD",
+   "maker": "Nichicon",
+   "source": "https://www.datasheets.com/nichicon/upw2a391mhd1yq/datasheet.pdf",
+   "land": "radial can, 7.5 mm pitch, 18 mm diameter",
+   "size": [
+    [
+     "18 mm",
+     "K",
+     "p. 5, case size 18 x 40"
+    ],
+    [
+     "18 mm",
+     "K",
+     "p. 5"
+    ],
+    [
+     "40 mm",
+     "K",
+     "p. 5"
+    ]
+   ],
+   "mass": [
+    "23 g",
+    "E",
+    "estimated for an 18 x 40 mm can; not on sheet"
+   ],
+   "price": [
+    "1.25 USD",
+    "E",
+    "DigiKey UK 0.927 GBP at 1000 converted at 1.35; https://www.digikey.co.uk/en/products/detail/nichicon/UPW1J222MHD/589701 seen 2026-12-20"
+   ],
+   "ceiling": [
+    "105 degC",
+    "K",
+    "p. 1, category temperature range upper limit, ambient"
+   ],
+   "capacitance": [
+    "2200 uF",
+    "K",
+    "p. 5, standard ratings table"
+   ],
+   "most_volts": [
+    "63 V",
+    "K",
+    "p. 5, standard ratings, 63 V (1J) column"
+   ],
+   "series": [
+    "28 mohm",
+    "K",
+    "p. 5, impedance 20 degC / 100 kHz, max"
+   ],
+   "most_ripple": [
+    "2.7 A",
+    "E",
+    "3200 mA at 105 degC / 100 kHz (p. 5) times 0.85 for 120 Hz, 1200 uF and up (p. 1 coefficient table)"
+   ],
+   "life": [
+    "8000 h",
+    "K",
+    "p. 1, endurance, 8000 h at 105 degC for 18 mm diameter"
+   ],
+   "note": "Required part; DigiKey marks it Not For New Designs."
+  },
+  "bulk-ups1j222": {
+   "kind": "bulk",
+   "part": "UPS1J222MHD",
+   "maker": "Nichicon",
+   "source": "https://www.datasheets.com/nichicon/ups1j222mhd/datasheet.pdf",
+   "land": "radial can, 7.5 mm pitch, 18 mm diameter",
+   "size": [
+    [
+     "18 mm",
+     "K",
+     "p. 2"
+    ],
+    [
+     "18 mm",
+     "K",
+     "p. 2"
+    ],
+    [
+     "40 mm",
+     "K",
+     "p. 2"
+    ]
+   ],
+   "mass": [
+    "23 g",
+    "E",
+    "estimated for an 18 x 40 mm can"
+   ],
+   "price": [
+    "0.995 USD",
+    "K",
+    "Future Electronics, 1000+ tier; https://www.futureelectronics.com/p/passives--capacitors--aluminum-electrolytic-capacitors/ups1j222mhd-nichicon-1772680 seen 2026-12-20"
+   ],
+   "ceiling": [
+    "105 degC",
+    "K",
+    "p. 1, category temperature range upper limit, ambient"
+   ],
+   "capacitance": [
+    "2200 uF",
+    "K",
+    "p. 2, standard ratings table"
+   ],
+   "most_volts": [
+    "63 V",
+    "K",
+    "p. 2, 63 V (1J) column"
+   ],
+   "series": [
+    "32 mohm",
+    "K",
+    "p. 2, impedance 20 degC / 100 kHz max"
+   ],
+   "most_ripple": [
+    "1.84 A",
+    "E",
+    "2120 mA at 105 degC / 100 kHz (p. 2) times 0.87 for 120 Hz, 1000 uF and up (p. 1)"
+   ],
+   "life": [
+    "3000 h",
+    "K",
+    "p. 1, endurance 3000 h at 105 degC (diameter above 10 mm)"
+   ],
+   "note": "Cheap: 3000 h; the rated ripple gives few hours margin at a hot 90 degC can."
+  },
+  "bulk-uhw1j222": {
+   "kind": "bulk",
+   "part": "UHW1J222MHD",
+   "maker": "Nichicon",
+   "source": "https://sy-dep-epc-lpc.web.cern.ch/components/datasheets/epc-lpc%20(converters)/UHW-Aluminium-Capacitor_Nichicon.pdf",
+   "land": "radial can, 7.5 mm pitch, 18 mm diameter",
+   "size": [
+    [
+     "18 mm",
+     "K",
+     "p. 3"
+    ],
+    [
+     "18 mm",
+     "K",
+     "p. 3"
+    ],
+    [
+     "40 mm",
+     "K",
+     "p. 3"
+    ]
+   ],
+   "mass": [
+    "23 g",
+    "E",
+    "estimated for an 18 x 40 mm can"
+   ],
+   "price": [
+    "2.01 USD",
+    "K",
+    "Future Electronics 1000+ tier (currency taken as USD); https://www.futureelectronics.com/p/6158900 seen 2026-12-20"
+   ],
+   "ceiling": [
+    "105 degC",
+    "K",
+    "p. 1, category temperature range upper limit, ambient"
+   ],
+   "capacitance": [
+    "2200 uF",
+    "K",
+    "p. 3, 63 V (1J) block"
+   ],
+   "most_volts": [
+    "63 V",
+    "K",
+    "p. 3, 63 V (1J) block"
+   ],
+   "series": [
+    "20 mohm",
+    "K",
+    "p. 3, impedance 20 degC / 100 kHz max"
+   ],
+   "most_ripple": [
+    "2.9 A",
+    "E",
+    "3860 mA at 105 degC / 100 kHz (p. 3) times 0.75 for 120 Hz, 2200 to 3900 uF (p. 1 table)"
+   ],
+   "life": [
+    "10000 h",
+    "K",
+    "p. 1, endurance 10000 h at 105 degC"
+   ],
+   "note": "Good: lowest impedance, longest life, highest ripple."
+  },
+  "bulk-uvz1j222": {
+   "kind": "bulk",
+   "part": "UVZ1J222MHD",
+   "maker": "Nichicon",
+   "source": "https://www.datasheets.com/nichicon/uvz1j222mhd/datasheet.pdf",
+   "land": "radial can, 7.5 mm pitch, 18 mm diameter",
+   "size": [
+    [
+     "18 mm",
+     "K",
+     "p. 2, 18 x 35.5"
+    ],
+    [
+     "18 mm",
+     "K",
+     "p. 2"
+    ],
+    [
+     "35.5 mm",
+     "K",
+     "p. 2"
+    ]
+   ],
+   "mass": [
+    "20 g",
+    "E",
+    "estimated for an 18 x 35.5 mm can"
+   ],
+   "price": [
+    "1.30 USD",
+    "E",
+    "Future Electronics 1250+ tier about 1.28 USD; https://www.futureelectronics.com/p/passives--capacitors--aluminum-electrolytic-capacitors/uvz1j222mhd-nichicon-7495328 seen 2026-12-20"
+   ],
+   "ceiling": [
+    "105 degC",
+    "K",
+    "p. 1, category temperature range upper limit, ambient"
+   ],
+   "capacitance": [
+    "2200 uF",
+    "K",
+    "p. 2, ratings table"
+   ],
+   "most_volts": [
+    "63 V",
+    "K",
+    "p. 2, 1J column"
+   ],
+   "series": [
+    "0.04 ohm",
+    "?",
+    "sheet has no 100 kHz impedance; tan delta 0.09 at 120 Hz gives about 54 mohm at 120 Hz; guess for 100 kHz"
+   ],
+   "most_ripple": [
+    "1.65 A",
+    "K",
+    "p. 2, rated ripple at 105 degC, 120 Hz, 18 x 35.5 case"
+   ],
+   "life": [
+    "1000 h",
+    "K",
+    "p. 1, endurance 1000 h at 105 degC"
+   ],
+   "note": "TRAP: general purpose; 1000 h life and 1.65 A ripple, short of the ripple at this panel current."
+  },
+  "tvs-200V-1500W-SMCJ200A": {
+   "kind": "tvs",
+   "part": "SMCJ200A",
+   "maker": "Littelfuse",
+   "source": "https://download.siliconexpert.com/pdfs2/2020/11/14/4/19/38/287232/ltf_/manual/littelfuse_tvs_diode_smcj_datasheet.pdf.pdf (copy of the Littelfuse sheet, revised 10/29/20; littelfuse.com refused download)",
+   "land": "SMC (DO-214AB)",
+   "size": [
+    [
+     "8.13 mm",
+     "K",
+     "p. 5, dimensions table, G max (overall length)"
+    ],
+    [
+     "6.22 mm",
+     "K",
+     "p. 5, dimensions table, C max (width)"
+    ],
+    [
+     "2.62 mm",
+     "K",
+     "p. 5, dimensions table, D max (height)"
+    ]
+   ],
+   "mass": [
+    "0.21 g",
+    "K",
+    "p. 5, physical specifications"
+   ],
+   "price": [
+    "0.40 USD",
+    "E",
+    "Newark 1000 pc 0.549 CAD for Littelfuse, converted at 0.73; https://www.findchips.com/search/SMCJ200A seen 2026-12-20"
+   ],
+   "ceiling": [
+    "150 degC",
+    "K",
+    "junction, p. 1, operating temperature range"
+   ],
+   "stand_off": [
+    "200 V",
+    "K",
+    "p. 2, electrical table"
+   ],
+   "breakdown": [
+    "224 V least, 247 V greatest",
+    "K",
+    "p. 2, electrical table, at 1 mA"
+   ],
+   "clamp": [
+    "324 V",
+    "K",
+    "p. 2, electrical table, greatest clamp at the peak pulse current"
+   ],
+   "clamp_amps": [
+    "4.6 A",
+    "K",
+    "p. 2, electrical table, peak pulse current at the clamp"
+   ],
+   "pulse_power": [
+    "1500 W",
+    "K",
+    "p. 1, ratings table, 10/1000 us waveform, one shot"
+   ],
+   "leakage": [
+    "1 uA",
+    "K",
+    "p. 2, electrical table, greatest at stand-off voltage"
+   ],
+   "inside": [
+    "15 K/W",
+    "K",
+    "p. 1, thermal table, junction to lead, typ"
+   ],
+   "note": "Good choice: highest pulse power of the three, same 324 V clamp. 324 V clamp is below the 500-800 V switch ratings but above a 250 V FET: check which switch sits on the link. A TVS is for rare surges: at 100 kHz its steady dissipation is far under the pulse figure."
+  },
+  "tvs-200V-600W-SMBJ200A": {
+   "kind": "tvs",
+   "part": "SMBJ200A-13-F",
+   "maker": "Diodes Incorporated",
+   "source": "https://www.diodes.com/assets/Datasheets/ds19002.pdf",
+   "land": "SMB (DO-214AA)",
+   "size": [
+    [
+     "5.59 mm",
+     "K",
+     "p. 5, package outline table, E max (overall length)"
+    ],
+    [
+     "3.94 mm",
+     "K",
+     "p. 5, A max (width)"
+    ],
+    [
+     "2.5 mm",
+     "E",
+     "p. 5, J max read as overall height; C max 2.21 mm is the body thickness"
+    ]
+   ],
+   "mass": [
+    "0.1 g",
+    "K",
+    "p. 1, mechanical data, approximate"
+   ],
+   "price": [
+    "0.133 USD",
+    "K",
+    "TME 1000 pc; https://www.findchips.com/search/SMBJ200A-13-F seen 2026-12-20"
+   ],
+   "ceiling": [
+    "150 degC",
+    "K",
+    "junction, p. 2, operating temperature range"
+   ],
+   "stand_off": [
+    "200 V",
+    "K",
+    "p. 3, electrical table"
+   ],
+   "breakdown": [
+    "224 V least, 247 V greatest",
+    "K",
+    "p. 3, electrical table, at 1 mA"
+   ],
+   "clamp": [
+    "324 V",
+    "K",
+    "p. 3, electrical table, greatest clamp at the peak pulse current"
+   ],
+   "clamp_amps": [
+    "1.9 A",
+    "K",
+    "p. 3, electrical table, peak pulse current at the clamp"
+   ],
+   "pulse_power": [
+    "600 W",
+    "K",
+    "p. 2, ratings table, one shot, derated above 25 degC ambient (4.8 W/degC)"
+   ],
+   "leakage": [
+    "1 uA",
+    "K",
+    "p. 3, electrical table, greatest at stand-off voltage"
+   ],
+   "note": "Cheap choice: a quarter of the cost of the 1500 W part, same voltages, a third of the current at the clamp (1.9 A against 4.6 A)."
+  },
+  "tvs-200V-400W-SMAJ200A": {
+   "kind": "tvs",
+   "part": "SMAJ200A",
+   "maker": "Littelfuse",
+   "source": "https://static.mercateo.com/c8/34f4cafe25e94508b8eeb4d338befcb1/pdf/Littelfuse_SMAJ_Series_eng_tds.pdf?v=426 (copy of the Littelfuse sheet, revised GD 02/22/22)",
+   "land": "SMA (DO-214AC)",
+   "size": [
+    [
+     "5.28 mm",
+     "K",
+     "p. 5, dimensions table, G max (overall length)"
+    ],
+    [
+     "2.79 mm",
+     "K",
+     "p. 5, C max (width)"
+    ],
+    [
+     "2.29 mm",
+     "K",
+     "p. 5, D max (height)"
+    ]
+   ],
+   "mass": [
+    "0.061 g",
+    "K",
+    "p. 5, physical specifications"
+   ],
+   "price": [
+    "0.25 USD",
+    "E",
+    "Newark 250 pc 0.343 CAD for Littelfuse, no 1000 pc break shown, converted at 0.73; https://www.findchips.com/search/SMAJ200A seen 2026-12-20"
+   ],
+   "ceiling": [
+    "150 degC",
+    "K",
+    "junction, p. 1, operating temperature range"
+   ],
+   "stand_off": [
+    "200 V",
+    "K",
+    "p. 2, electrical table"
+   ],
+   "breakdown": [
+    "224 V least, 247 V greatest",
+    "K",
+    "p. 2, electrical table, at 1 mA"
+   ],
+   "clamp": [
+    "324 V",
+    "K",
+    "p. 2, electrical table, greatest clamp at the peak pulse current"
+   ],
+   "clamp_amps": [
+    "1.2 A",
+    "K",
+    "p. 2, electrical table, peak pulse current at the clamp"
+   ],
+   "pulse_power": [
+    "400 W",
+    "K",
+    "p. 1, ratings table, 10/1000 us waveform, one shot"
+   ],
+   "leakage": [
+    "1 uA",
+    "K",
+    "p. 2, electrical table, greatest at stand-off voltage"
+   ],
+   "note": "Trap: same voltages but the smallest body and only 400 W (1.2 A at the clamp). Leakage-inductance energy at 100 kHz repeats every cycle; this part is rated for one shot at a time, so it overheats or fails if the primary spike goes through it."
+  },
+  "ufast-600V-1A-ES1J": {
+   "kind": "diode-clamp",
+   "part": "ES1J",
+   "maker": "onsemi",
+   "source": "https://www.onsemi.com/pdf/datasheet/es1j-d.pdf",
+   "land": "SMA (DO-214AC)",
+   "size": [
+    [
+     "5.60 mm",
+     "K",
+     "p. 3, case outline 403AE, overall length max"
+    ],
+    [
+     "2.95 mm",
+     "K",
+     "p. 3, top view, width max"
+    ],
+    [
+     "2.50 mm",
+     "K",
+     "p. 3, side view, height max"
+    ]
+   ],
+   "mass": [
+    "0.064 g",
+    "E",
+    "not on onsemi sheet; SMA weight from Diodes US1 sheet p. 1"
+   ],
+   "price": [
+    "0.178 USD",
+    "K",
+    "Avnet 1000 pc, onsemi ES1J; https://www.findchips.com/search/ES1J seen 2026-12-20"
+   ],
+   "ceiling": [
+    "150 degC",
+    "K",
+    "junction, p. 1, operating junction temperature range"
+   ],
+   "most_volts": [
+    "600 V",
+    "K",
+    "p. 1, VRRM, ES1J column"
+   ],
+   "forward": [
+    "1.7 V",
+    "K",
+    "p. 1, electrical table, greatest at 1.0 A (ES1H-ES1J column)"
+   ],
+   "junction": [
+    "8 pF",
+    "K",
+    "p. 1, electrical table, typ at 4 V, 1 MHz"
+   ],
+   "recovery": [
+    "35 ns",
+    "K",
+    "p. 1, electrical table, greatest, IF 0.5 A, IR 1.0 A, Irr 0.25 A"
+   ],
+   "most_mean": [
+    "1.0 A",
+    "K",
+    "p. 1, ratings table; derating curve fig. 1, p. 2, is against lead temperature"
+   ],
+   "inside": [
+    "35 K/W",
+    "K",
+    "p. 1, thermal table, junction to lead, on 5 x 5 mm copper pad"
+   ],
+   "note": "Middle choice: 600 V gives margin over a 200 V-class switch; 35 ns recovery. Surge only 30 A for 8.3 ms; leakage 5 uA at 25 degC and 100 uA at 100 degC (p. 1)."
+  },
+  "ufast-600V-2A-STTH2R06U": {
+   "kind": "diode-clamp",
+   "part": "STTH2R06U",
+   "maker": "STMicroelectronics",
+   "source": "https://www.st.com/resource/en/datasheet/stth2r06.pdf",
+   "land": "SMB (DO-214AA)",
+   "size": [
+    [
+     "5.60 mm",
+     "K",
+     "p. 7, table 8, E max (overall length)"
+    ],
+    [
+     "3.95 mm",
+     "K",
+     "p. 7, D max (width)"
+    ],
+    [
+     "2.45 mm",
+     "K",
+     "p. 7, A1 max (height)"
+    ]
+   ],
+   "mass": [
+    "0.11 g",
+    "K",
+    "p. 9, ordering table"
+   ],
+   "price": [
+    "0.139 USD",
+    "K",
+    "TME 1000 pc; https://www.findchips.com/search/STTH2R06U seen 2026-12-20"
+   ],
+   "ceiling": [
+    "175 degC",
+    "K",
+    "junction, p. 2, table 2"
+   ],
+   "most_volts": [
+    "600 V",
+    "K",
+    "p. 2, table 2, VRRM"
+   ],
+   "forward": [
+    "1.5 V",
+    "E",
+    "read from the 25 degC maximum curve, fig. 2 p. 3; sheet gives 1.7 V greatest at 2 A (p. 2, table 4)"
+   ],
+   "junction": [
+    "16 pF",
+    "E",
+    "read from fig. 10, p. 4, at 4 V; the sheet gives no table figure"
+   ],
+   "recovery": [
+    "30 ns",
+    "K",
+    "p. 3, table 5, greatest, IF 0.5 A, IR 1 A, Irr 0.25 A (typ 35 ns, greatest 50 ns at 1 A, -50 A/us)"
+   ],
+   "most_mean": [
+    "2 A",
+    "K",
+    "p. 2, table 2, SMB at lead 100 degC, delta 0.5"
+   ],
+   "inside": [
+    "25 K/W",
+    "K",
+    "p. 2, table 3, junction to lead, SMB"
+   ],
+   "note": "Good choice: 2 A, 600 V, 175 degC junction. Surge 40 A (10 ms), lowest recovery time of the three."
+  },
+  "fast-200V-1A-US1D": {
+   "kind": "diode-clamp",
+   "part": "US1D-13-F",
+   "maker": "Diodes Incorporated",
+   "source": "https://www.diodes.com/assets/Datasheets/ds16008.pdf",
+   "land": "SMA (DO-214AC)",
+   "size": [
+    [
+     "5.59 mm",
+     "K",
+     "p. 4, package outline table, E max (overall length)"
+    ],
+    [
+     "2.92 mm",
+     "K",
+     "p. 4, A max (width)"
+    ],
+    [
+     "2.4 mm",
+     "E",
+     "p. 4, J max read as overall height"
+    ]
+   ],
+   "mass": [
+    "0.064 g",
+    "K",
+    "p. 1, approximate"
+   ],
+   "price": [
+    "0.099 USD",
+    "K",
+    "TME 1000 pc; https://www.findchips.com/search/US1D-13-F seen 2026-12-20"
+   ],
+   "ceiling": [
+    "150 degC",
+    "K",
+    "junction, p. 2, operating and storage temperature range"
+   ],
+   "most_volts": [
+    "200 V",
+    "K",
+    "p. 2, ratings table, VRRM, US1D column"
+   ],
+   "forward": [
+    "1.0 V",
+    "K",
+    "p. 2, electrical table, at 1.0 A, US1A-US1D columns"
+   ],
+   "junction": [
+    "20 pF",
+    "K",
+    "p. 2, electrical table, typ, 4 V, 1 MHz"
+   ],
+   "recovery": [
+    "50 ns",
+    "K",
+    "p. 2, electrical table, IF 0.5 A, IR 1.0 A, Irr 0.25 A"
+   ],
+   "most_mean": [
+    "1.0 A",
+    "K",
+    "p. 2, ratings table, at terminal 75 degC"
+   ],
+   "inside": [
+    "30 K/W",
+    "K",
+    "p. 2, thermal table, junction to terminal"
+   ],
+   "note": "Cheap one and the trap: 200 V is the least the job allows. A clamp on a 100-250 V switch sees the link or panel voltage plus the reflected step plus a spike, so a 200 V diode has no margin."
+  },
+  "fuse-4A-ceramic-0215004": {
+   "kind": "fuse",
+   "part": "0215004.MXEP",
+   "maker": "Littelfuse",
+   "source": "https://static.chipdip.ru/lib/571/DOC016571120.pdf (copy of the Littelfuse 215 series sheet, revised GD 10/13/21)",
+   "land": "5 x 20 mm cartridge, ceramic",
+   "size": [
+    [
+     "20.5 mm",
+     "K",
+     "p. 4, dimensions, 20 +/- 0.5 mm"
+    ],
+    [
+     "5.3 mm",
+     "K",
+     "p. 4, dimensions, diameter 5.2 +0.1/-0.2 mm"
+    ],
+    [
+     "5.3 mm",
+     "K",
+     "p. 4, dimensions, round body"
+    ]
+   ],
+   "mass": [
+    "0.8 g",
+    "E",
+    "not on sheet; typical for a 5 x 20 mm ceramic cartridge"
+   ],
+   "price": [
+    "0.68 USD",
+    "K",
+    "TME 1000 pc, bulk; https://www.findchips.com/search/0215004.MXEP seen 2026-12-20"
+   ],
+   "ceiling": [
+    "125 degC",
+    "K",
+    "ambient, p. 2, product characteristics, operating temperature -55 to +125 degC"
+   ],
+   "rated": [
+    "4 A",
+    "K",
+    "p. 2, electrical table, 250 V AC"
+   ],
+   "melt": [
+    "46.96 A2s",
+    "K",
+    "p. 2, electrical table, nominal melting I2t, test at 10 times rated current"
+   ],
+   "breaking": [
+    "1500 A at 250 V AC",
+    "K",
+    "p. 2, electrical table, interrupting rating (4 A to 6.3 A lower under some agency marks: 100 A at 305 V AC, see footnote p. 2)"
+   ],
+   "series": [
+    "18.5 mohm",
+    "K",
+    "p. 2, electrical table, nominal cold resistance"
+   ],
+   "drop": [
+    "100 mV",
+    "K",
+    "p. 2, electrical table, greatest at rated current"
+   ],
+   "note": "Ceramic body, 1500 A breaking. Trap: a surge of 6 kV through a varistor behind it passes about 90 A2s, and it melts at 47."
+  },
+  "fuse-6A3-ceramic-021506.3": {
+   "kind": "fuse",
+   "part": "021506.3MXP",
+   "maker": "Littelfuse",
+   "source": "https://static.chipdip.ru/lib/571/DOC016571120.pdf (copy of the Littelfuse 215 series sheet, revised GD 10/13/21)",
+   "land": "5 x 20 mm cartridge, ceramic",
+   "size": [
+    [
+     "20.5 mm",
+     "K",
+     "p. 4, dimensions, 20 +/- 0.5 mm"
+    ],
+    [
+     "5.3 mm",
+     "K",
+     "p. 4, dimensions, diameter 5.2 +0.1/-0.2 mm"
+    ],
+    [
+     "5.3 mm",
+     "K",
+     "p. 4, dimensions, round body"
+    ]
+   ],
+   "mass": [
+    "0.8 g",
+    "E",
+    "not on sheet; typical for a 5 x 20 mm ceramic cartridge"
+   ],
+   "price": [
+    "0.75 USD",
+    "?",
+    "a guess from the 4 A part of the same series"
+   ],
+   "ceiling": [
+    "125 degC",
+    "K",
+    "ambient, p. 2, product characteristics, operating temperature -55 to +125 degC"
+   ],
+   "rated": [
+    "6.3 A",
+    "K",
+    "p. 2, electrical table, 250 V AC"
+   ],
+   "melt": [
+    "128.75 A2s",
+    "K",
+    "p. 2, electrical table, nominal melting I2t, test at 10 times rated current"
+   ],
+   "breaking": [
+    "1500 A at 250 V AC",
+    "K",
+    "p. 2, electrical table, interrupting rating (4 A to 6.3 A lower under some agency marks: 100 A at 305 V AC, see footnote p. 2)"
+   ],
+   "series": [
+    "10.8 mohm",
+    "K",
+    "p. 2, electrical table, nominal cold resistance"
+   ],
+   "drop": [
+    "100 mV",
+    "K",
+    "p. 2, electrical table, greatest at rated current"
+   ],
+   "note": "Outlasts the combination wave of 6 kV behind a varistor, about 90 A2s, which the 4 A part doesn't."
+  },
+  "fuse-3p15A-ceramic-S505": {
+   "kind": "fuse",
+   "part": "S505-3.15-R",
+   "maker": "Eaton Bussmann",
+   "source": "https://media.digikey.com/pdf/Data%20Sheets/Cooper%20Bussmann%20PDFs/S505_Series_rev2011.pdf",
+   "land": "5 x 20 mm cartridge, ceramic",
+   "size": [
+    [
+     "20 mm",
+     "K",
+     "p. 1, 5 x 20 mm physical size (no tolerance given)"
+    ],
+    [
+     "5 mm",
+     "K",
+     "p. 1, 5 x 20 mm physical size"
+    ],
+    [
+     "5 mm",
+     "K",
+     "p. 1, round body"
+    ]
+   ],
+   "mass": [
+    "0.8 g",
+    "E",
+    "not on sheet; typical for a 5 x 20 mm ceramic cartridge"
+   ],
+   "price": [
+    "0.16 USD",
+    "E",
+    "Newark BK1- bulk bag, 1000 pc 0.214 CAD converted at 0.73; https://www.findchips.com/search/S505-3.15-R seen 2026-12-20"
+   ],
+   "ceiling": [
+    "125 degC",
+    "E",
+    "ambient, the sheet gives none; same class as the Littelfuse 215 series sheet p. 2"
+   ],
+   "rated": [
+    "3.15 A",
+    "K",
+    "p. 1, specifications table, 250 V AC"
+   ],
+   "melt": [
+    "36.6 A2s",
+    "K",
+    "p. 1, specifications table, typical pre-arcing I2t"
+   ],
+   "breaking": [
+    "1500 A at 250 V AC",
+    "K",
+    "p. 1, specifications table, interrupting rating at rated voltage 50 Hz"
+   ],
+   "series": [
+    "30.5 mohm",
+    "K",
+    "p. 1, specifications table, typical DC cold resistance"
+   ],
+   "drop": [
+    "102.5 mV",
+    "K",
+    "p. 1, specifications table, typical at rated current"
+   ],
+   "note": "Cheap choice: 3.15 A leaves only about 1.5 times the 2.1 A rms output current (250 W at 120 V), so it may open in a hot box; less margin than the 4 A parts. Opens in 0.095 s to 5 s at 4 times rated current (p. 1)."
+  },
+  "fuse-4A-glass-0218004": {
+   "kind": "fuse",
+   "part": "0218004.HXP",
+   "maker": "Littelfuse",
+   "source": "https://www.fusibles-electricos.com/wp-content/uploads/2024/12/FUSIBLES-218-LITTELFUSE-TRANSMEXICANA.pdf (copy of the Littelfuse 218 series sheet, revised GD 02/09/24)",
+   "land": "5 x 20 mm cartridge, glass",
+   "size": [
+    [
+     "20.5 mm",
+     "K",
+     "p. 3, dimensions, 20 +0.5 mm"
+    ],
+    [
+     "5.3 mm",
+     "K",
+     "p. 3, dimensions, diameter 5.2 +0.1/-0.2 mm"
+    ],
+    [
+     "5.3 mm",
+     "K",
+     "p. 3, dimensions, round body"
+    ]
+   ],
+   "mass": [
+    "0.5 g",
+    "E",
+    "not on sheet; typical for a 5 x 20 mm glass cartridge"
+   ],
+   "price": [
+    "0.125 USD",
+    "K",
+    "TME 1000 pc; https://www.findchips.com/search/0218004.HXP seen 2026-12-20"
+   ],
+   "ceiling": [
+    "125 degC",
+    "K",
+    "ambient, p. 3, product characteristics, operating temperature -55 to +125 degC"
+   ],
+   "rated": [
+    "4 A",
+    "K",
+    "p. 2, electrical table, 250 V AC"
+   ],
+   "melt": [
+    "69.1 A2s",
+    "K",
+    "p. 2, electrical table, nominal melting I2t"
+   ],
+   "breaking": [
+    "40 A at 250 V AC",
+    "K",
+    "p. 2, electrical table, interrupting rating"
+   ],
+   "series": [
+    "12.9 mohm",
+    "K",
+    "p. 2, electrical table, nominal cold resistance"
+   ],
+   "drop": [
+    "100 mV",
+    "K",
+    "p. 2, electrical table, greatest at rated current"
+   ],
+   "note": "Trap: glass body, breaking capacity only 40 A. A short at the mains side of a 120 V branch can reach thousands of amperes, so this fuse may fail to clear it (arc, rupture). Lowest price of the three."
+  },
+  "fet-small-60V-2N7002": {
+   "kind": "fet-small",
+   "part": "2N7002-7-F",
+   "maker": "Diodes Incorporated",
+   "source": "https://www.diodes.com/assets/Datasheets/ds11303.pdf",
+   "land": "SOT23",
+   "size": [
+    [
+     "3.00 mm",
+     "K",
+     "p. 4, package outline, H max"
+    ],
+    [
+     "1.40 mm",
+     "K",
+     "p. 4, B max"
+    ],
+    [
+     "1.10 mm",
+     "K",
+     "p. 4, K max"
+    ]
+   ],
+   "mass": [
+    "0.008 g",
+    "K",
+    "p. 1, mechanical data, approximate"
+   ],
+   "price": [
+    "0.082 USD",
+    "K",
+    "Avnet 1000 pc; https://www.findchips.com/search/2N7002-7-F seen 2026-12-20"
+   ],
+   "ceiling": [
+    "150 degC",
+    "K",
+    "junction, p. 2, operating and storage temperature range"
+   ],
+   "most_volts": [
+    "60 V",
+    "K",
+    "p. 2, ratings table, drain to source"
+   ],
+   "on": [
+    "7.5 ohm",
+    "K",
+    "p. 2, electrical table, greatest at 5 V gate, 50 mA; the sheet gives no 3.3 V or 2.5 V figure (5 ohm typ at 10 V, 0.5 A)"
+   ],
+   "on_3v3": [
+    "15 ohm",
+    "?",
+    "guess: gate at 3.3 V is only 0.8 V above the greatest threshold 2.5 V; no sheet figure"
+   ],
+   "threshold": [
+    "1.0 V least, 2.5 V greatest",
+    "K",
+    "p. 2, electrical table, at 250 uA"
+   ],
+   "most_mean": [
+    "0.17 A",
+    "K",
+    "p. 2, ratings table, at 25 degC ambient on a minimum pad (0.21 A on a 1 inch square board)"
+   ],
+   "note": "Cheap one and the trap: threshold up to 2.5 V and no on-resistance given below 5 V, so a 3.3 V logic pin may leave it only partly on; the on-resistance of several ohms with a relay coil current of 50-100 mA drops 0.4-0.8 V and heats the part."
+  },
+  "fet-small-60V-NTR5198NL": {
+   "kind": "fet-small",
+   "part": "NTR5198NLT1G",
+   "maker": "onsemi",
+   "source": "https://www.onsemi.com/pdf/datasheet/ntr5198nl-d.pdf",
+   "land": "SOT-23-3 (TO-236, case 318)",
+   "size": [
+    [
+     "2.90 mm",
+     "K",
+     "p. 7, case outline title, nominal length"
+    ],
+    [
+     "1.30 mm",
+     "K",
+     "p. 7, case outline title, nominal width"
+    ],
+    [
+     "1.00 mm",
+     "K",
+     "p. 7, case outline title, nominal height (maximum not read)"
+    ]
+   ],
+   "mass": [
+    "0.008 g",
+    "E",
+    "not on sheet; SOT-23 weight from Diodes 2N7002 sheet p. 1"
+   ],
+   "price": [
+    "0.101 USD",
+    "K",
+    "TME 1000 pc; https://www.findchips.com/search/NTR5198NLT1G seen 2026-12-20"
+   ],
+   "ceiling": [
+    "150 degC",
+    "K",
+    "junction, p. 1, ratings table"
+   ],
+   "most_volts": [
+    "60 V",
+    "K",
+    "p. 1, ratings table, drain to source"
+   ],
+   "on": [
+    "0.4 ohm",
+    "E",
+    "read from fig. 3, p. 3, typical at 3.3 V gate, 1 A, 25 degC; lowest gate point stated in the table is 4.5 V: 205 mohm greatest, 142 mohm typ (p. 2)"
+   ],
+   "threshold": [
+    "1.5 V least, 2.5 V greatest",
+    "K",
+    "p. 2, electrical table, at 250 uA"
+   ],
+   "most_mean": [
+    "1.7 A",
+    "K",
+    "p. 1, ratings table, at 25 degC ambient on a 650 mm2 pad (2.2 A by junction to board)"
+   ],
+   "note": "Good choice: sheet is a logic-level part with on-resistance stated at 4.5 V; at 3.3 V the curve shows a steep rise below 3.5 V,

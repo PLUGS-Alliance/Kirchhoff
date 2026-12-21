@@ -15,7 +15,7 @@ mod current;
 mod route;
 mod space;
 
-pub use class::{distance, edge, see_through, Kind};
+pub use class::{distance, edge, needs_fuse, see_through, spacing, Kind};
 pub use copper::{Fault, Flat, Fuse, Item, Link, Pin, Rect, Slant};
 pub use current::{limits, width_for};
 pub use space::{admit, Draft};

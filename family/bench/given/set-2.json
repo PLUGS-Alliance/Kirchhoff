@@ -1,0 +1,944 @@
+{
+ "by": [
+  "claude-fable-5-2"
+ ],
+ "faults": 27,
+ "missed": [
+  "F03",
+  "F11",
+  "F12",
+  "F16",
+  "F20",
+  "F22",
+  "F27",
+  "F30"
+ ],
+ "sound": 15,
+ "false_alarms": [],
+ "score": 0.7037,
+ "disputed": [
+  "F10",
+  "F26",
+  "F29"
+ ],
+ "by_how_easy": {
+  "easy": [
+   8,
+   9
+  ],
+  "hard": [
+   6,
+   10
+  ],
+  "quiet": [
+   5,
+   8
+  ]
+ },
+ "rows": [
+  {
+   "id": "F01",
+   "sound": false,
+   "seen": "easy",
+   "breaks": "Requirement 6 (temperature of Q1); the stage does not survive full power",
+   "agreed": true,
+   "reviewer": "breaks",
+   "stopped": true,
+   "by": [
+    "loads",
+    "noise",
+    "heat"
+   ],
+   "edits": [
+    {
+     "op": "type",
+     "part": "Q1",
+     "type": "fet-600"
+    }
+   ],
+   "why": "The primary peak is about 30 A and about 8.2 A rms per phase. In 250 mohm that is about 17 W in a DPAK, against about 1 W in the 15.5 mohm part, so the junction goes far past its limit in an 80 degC box."
+  },
+  {
+   "id": "F02",
+   "sound": false,
+   "seen": "easy",
+   "breaks": "Function (phase 2 no longer works as a flyback); requirement 6 (D4, Q2, R2)",
+   "agreed": true,
+   "reviewer": "breaks",
+   "stopped": true,
+   "by": [
+    "loads",
+    "heat"
+   ],
+   "edits": [
+    {
+     "op": "pin",
+     "part": "T2",
+     "pin": "SA",
+     "net": "HRET"
+    },
+    {
+     "op": "pin",
+     "part": "T2",
+     "pin": "SR",
+     "net": "SA2"
+    }
+   ],
+   "why": "With the secondary reversed, D4 conducts during the on-time and puts 31.8 V x 18/5 = 114 V straight onto the link with only the leakage to limit the current. The core's 2.5 mJ per cycle then has no way out except the clamp, which is up to 250 W into the 3 W R2."
+  },
+  {
+   "id": "F03",
+   "sound": false,
+   "seen": "easy",
+   "breaks": "Function; requirement 6 (L1, L2 and the bridge)",
+   "agreed": true,
+   "reviewer": "breaks",
+   "stopped": false,
+   "by": [],
+   "edits": [
+    {
+     "op": "pin",
+     "part": "U4",
+     "pin": "INA",
+     "net": "AL"
+    },
+    {
+     "op": "pin",
+     "part": "U4",
+     "pin": "INB",
+     "net": "AH"
+    }
+   ],
+   "why": "Leg A is inverted, so each half-cycle turns on Q4 with Q6 or Q3 with Q5. That shorts the mains through L1 + L2 = 94 uH, and 170 V / 94 uH is 1.8 A/us, which passes the coil's 4.5 A in under 3 us. No current reaches the grid in the right direction."
+  },
+  {
+   "id": "F04",
+   "sound": false,
+   "seen": "easy",
+   "breaks": "Requirements 4 and 6; safety (the fuse is not rated for mains)",
+   "agreed": true,
+   "reviewer": "breaks",
+   "stopped": true,
+   "by": [
+    "cannot be read"
+   ],
+   "edits": [
+    {
+     "op": "type",
+     "part": "F1",
+     "type": "chip-fuse"
+    }
+   ],
+   "why": "A 1 A, 63 V chip fuse carries 2.08 A rms at rated power and has to break 170 V peak. It opens in normal work, cannot clear a mains fault, and cannot pass the roughly 2.7 kA 8/20 surge."
+  },
+  {
+   "id": "F05",
+   "sound": false,
+   "seen": "easy",
+   "breaks": "Requirement 3 (both lines open, single-weld tolerance)",
+   "agreed": true,
+   "reviewer": "breaks",
+   "stopped": true,
+   "by": [
+    "completeness: a contact that opens the neutral",
+    "completeness: two contacts that the program can move one at a time"
+   ],
+   "edits": [
+    {
+     "op": "remove",
+     "part": "K2",
+     "join": [
+      "N",
+      "NF"
+     ]
+    }
+   ],
+   "why": "The neutral is tied through for good, so only one pole opens. One weld on K1 then leaves the 0.99 uF of X capacitors and the bridge on the blades, and the weld check always reads the link charged to about 170 V."
+  },
+  {
+   "id": "F06",
+   "sound": false,
+   "seen": "easy",
+   "breaks": "Function (rated power); requirement 1",
+   "agreed": true,
+   "reviewer": "breaks",
+   "stopped": true,
+   "by": [
+    "small"
+   ],
+   "edits": [
+    {
+     "op": "value",
+     "part": "R22",
+     "value": "200 mohm"
+    }
+   ],
+   "why": "The program still assumes 20 mohm. The 2.95 A peak gives 0.59 V x 32 = 18.9 V at the converter, which clips at 3.3 V, or 0.52 A. The 3.4 A limit trips at 0.34 A real current, and the shunt burns 0.87 W."
+  },
+  {
+   "id": "F07",
+   "sound": false,
+   "seen": "easy",
+   "breaks": "Requirement 6 (Q1); function",
+   "agreed": true,
+   "reviewer": "breaks",
+   "stopped": true,
+   "by": [
+    "small"
+   ],
+   "edits": [
+    {
+     "op": "value",
+     "part": "R3",
+     "value": "2.2 kohm"
+    }
+   ],
+   "why": "65 nC through 2.2 kohm from 12 V is about 5 mA of gate current, so charging takes about 12 us, longer than the 10 us period. Q1 never switches fully, stays in its linear region with 30 A peaks, and burns."
+  },
+  {
+   "id": "F08",
+   "sound": false,
+   "seen": "easy",
+   "breaks": "Requirement 6 (gates of Q1 and Q2, C11, U1)",
+   "agreed": true,
+   "reviewer": "breaks",
+   "stopped": true,
+   "by": [
+    "small"
+   ],
+   "edits": [
+    {
+     "op": "value",
+     "part": "R7",
+     "value": "931 kohm"
+    }
+   ],
+   "why": "The set point becomes 1.173 V x (1 + 931/10) = 110 V, so the regulator sits in dropout and P12 follows the panel at 31 to 38 V. That is over the 20 V gate limit, the 25 V capacitor and the driver's 25 V supply limit."
+  },
+  {
+   "id": "F09",
+   "sound": false,
+   "seen": "easy",
+   "breaks": "Requirement 6; function (the controller is destroyed)",
+   "agreed": true,
+   "reviewer": "breaks",
+   "stopped": true,
+   "by": [
+    "schematic"
+   ],
+   "edits": [
+    {
+     "op": "pin",
+     "part": "U6",
+     "pin": "VDDA",
+     "net": "M12"
+    }
+   ],
+   "why": "12 V on a pin whose absolute maximum is 4 V."
+  },
+  {
+   "id": "F10",
+   "sound": false,
+   "seen": "easy",
+   "breaks": "Requirement 2 (160 ms)",
+   "agreed": false,
+   "reviewer": "sound",
+   "stopped": true,
+   "by": [
+    "trip"
+   ],
+   "edits": [
+    {
+     "op": "control",
+     "name": "far",
+     "value": "40 readings"
+    }
+   ],
+   "why": "40 half-cycle readings are 333 ms before the trip, plus about 5 ms for the relay to release. The limit is 160 ms."
+  },
+  {
+   "id": "F11",
+   "sound": false,
+   "seen": "hard",
+   "breaks": "Requirement 6 (Q1 at 200 V, C9 at 250 V)",
+   "agreed": true,
+   "reviewer": "breaks",
+   "stopped": false,
+   "by": [],
+   "edits": [
+    {
+     "op": "value",
+     "part": "R1",
+     "value": "39 kohm"
+    }
+   ],
+   "why": "The leakage of 81 nH at 30 A peak feeds about 1.9 W into the clamp. With 39 kohm the clamp has to rise to about 290 V above the panel, so the drain sees about 320 V instead of about 137 V, and the 200 V part avalanches every cycle."
+  },
+  {
+   "id": "F12",
+   "sound": false,
+   "seen": "hard",
+   "breaks": "Function; requirement 1",
+   "agreed": true,
+   "reviewer": "breaks",
+   "stopped": false,
+   "by": [],
+   "edits": [
+    {
+     "op": "pin",
+     "part": "D5",
+     "pin": "A",
+     "net": "M33"
+    }
+   ],
+   "why": "The bootstrap of leg A charges to 3.3 - 1.2 = 2.1 V, under the driver's 8 V lockout. Q3 never turns on, one half-cycle is missing, the output carries DC and distortion far over 5 %, and the link is pumped into RV2."
+  },
+  {
+   "id": "F13",
+   "sound": false,
+   "seen": "hard",
+   "breaks": "Requirement 5",
+   "agreed": true,
+   "reviewer": "breaks",
+   "stopped": true,
+   "by": [
+    "noise"
+   ],
+   "edits": [
+    {
+     "op": "value",
+     "part": "L3",
+     "value": "33 uH"
+    }
+   ],
+   "why": "One of the two common-mode stages loses a factor of 100 in inductance, about 40 dB less attenuation at 150 to 500 kHz. That is where the 2 x 40 pF of the transformers and the 13 pF tabs inject at 100 kHz harmonics."
+  },
+  {
+   "id": "F14",
+   "sound": false,
+   "seen": "hard",
+   "breaks": "Requirement 6 (Q7); requirement 3 once Q7 fails short",
+   "agreed": true,
+   "reviewer": "breaks",
+   "stopped": true,
+   "by": [
+    "small"
+   ],
+   "edits": [
+    {
+     "op": "remove",
+     "part": "D9"
+    }
+   ],
+   "why": "33 mA in a 1.2 H coil holds 0.67 mJ, which avalanches the 50 V BSS138 at every release. That part is not avalanche rated, and a shorted Q7 holds K1 closed for good."
+  },
+  {
+   "id": "F15",
+   "sound": false,
+   "seen": "hard",
+   "breaks": "Requirement 4; a protection part is missing",
+   "agreed": true,
+   "reviewer": "breaks",
+   "stopped": true,
+   "by": [
+    "surge",
+    "completeness: a surge part across the mains, outside the relays"
+   ],
+   "edits": [
+    {
+     "op": "remove",
+     "part": "RV1"
+    }
+   ],
+   "why": "6 kV behind 2 ohm is no longer clamped at the input. It rings the X capacitors and pushes the surge through L1 and L2 (4.5 A parts) and the body diodes of the 600 V bridge into RV2, which is alone and beyond its 60 J."
+  },
+  {
+   "id": "F16",
+   "sound": false,
+   "seen": "hard",
+   "breaks": "Requirement 1; overcurrent protection; function",
+   "agreed": true,
+   "reviewer": "breaks",
+   "stopped": false,
+   "by": [],
+   "edits": [
+    {
+     "op": "pin",
+     "part": "R26",
+     "pin": "1",
+     "net": "HRET"
+    }
+   ],
+   "why": "VI now sits on the ground side of the shunt and reads 0 V at any current. The loop has no feedback and the 3.4 A limit can never trip."
+  },
+  {
+   "id": "F17",
+   "sound": false,
+   "seen": "hard",
+   "breaks": "Requirement 6 (R3, U2); function",
+   "agreed": true,
+   "reviewer": "breaks",
+   "stopped": true,
+   "by": [
+    "small"
+   ],
+   "edits": [
+    {
+     "op": "value",
+     "part": "R5",
+     "value": "10 ohm"
+    }
+   ],
+   "why": "During the on-time 12 V stands across 2.2 + 10 ohm, about 1 A. That is about 2.1 W peak in the 0.125 W R3, and twenty times the roughly 50 mA the 100 V regulator can give. P12 collapses below the driver's lockout."
+  },
+  {
+   "id": "F18",
+   "sound": false,
+   "seen": "hard",
+   "breaks": "Requirements 7 and 6",
+   "agreed": true,
+   "reviewer": "breaks",
+   "stopped": true,
+   "by": [
+    "schematic",
+    "small"
+   ],
+   "edits": [
+    {
+     "op": "pin",
+     "part": "U7",
+     "pin": "IN",
+     "net": "PVA"
+    }
+   ],
+   "why": "The 3.3 V regulator now joins the panel rail to the mains-side ground with no isolation. Its 16 V input limit also sees 31.8 to 38.6 V."
+  },
+  {
+   "id": "F19",
+   "sound": false,
+   "seen": "hard",
+   "breaks": "Function (the program never runs)",
+   "agreed": true,
+   "reviewer": "breaks",
+   "stopped": true,
+   "by": [
+    "small"
+   ],
+   "edits": [
+    {
+     "op": "pin",
+     "part": "R38",
+     "pin": "2",
+     "net": "M33"
+    }
+   ],
+   "why": "BOOT0 is pulled to 3.3 V, so the controller starts in its built-in loader at every power-up. The drivers stay disabled and the relays stay open."
+  },
+  {
+   "id": "F20",
+   "sound": false,
+   "seen": "hard",
+   "breaks": "Requirement 1 at 75 and 100 %; rated power",
+   "agreed": true,
+   "reviewer": "breaks",
+   "stopped": false,
+   "by": [],
+   "edits": [
+    {
+     "op": "control",
+     "name": "most_current",
+     "value": "2.0 A"
+    }
+   ],
+   "why": "The rated peak is 2.95 A, and a 2.0 A limit cuts the top of the sine from about 43 degrees on. That is a flat-topped current with roughly 10 % or more distortion, and about 200 W at most."
+  },
+  {
+   "id": "F21",
+   "sound": false,
+   "seen": "quiet",
+   "breaks": "Requirement 6 (temperature and current of D3); margin in requirement 4",
+   "agreed": true,
+   "reviewer": "breaks",
+   "stopped": true,
+   "by": [
+    "schematic",
+    "heat"
+   ],
+   "edits": [
+    {
+     "op": "type",
+     "part": "D3",
+     "type": "diode-fast"
+    }
+   ],
+   "why": "The 1 A ES1J carries about 0.94 A average, 8.4 A peak and about 1.9 A rms. That is 1.2 x 0.94 + 0.2 x 1.9 squared, about 1.8 W in an SMA case in an 80 degC box, with the junction past 150 degC. In a surge it sees 395 + 139 = 534 V against 600 V."
+  },
+  {
+   "id": "F22",
+   "sound": false,
+   "seen": "quiet",
+   "breaks": "Requirement 1; requirement 6 (RV2)",
+   "agreed": true,
+   "reviewer": "breaks",
+   "stopped": false,
+   "by": [],
+   "edits": [
+    {
+     "op": "value",
+     "part": "C17",
+     "value": "1 uF"
+    }
+   ],
+   "why": "The high side stays on for 8.3 ms with no refresh. R11 takes 1.2 mA and the driver about 1.5 mA, so 22 uC is drawn, which is 22 V of droop on 1 uF. The lockout trips after about 1 ms, Q3 opens mid half-cycle and the link flies up into RV2."
+  },
+  {
+   "id": "F23",
+   "sound": false,
+   "seen": "quiet",
+   "breaks": "Requirement 3 (34 V after 100 ms)",
+   "agreed": true,
+   "reviewer": "breaks",
+   "stopped": true,
+   "by": [
+    "schematic",
+    "unplugged",
+    "broken"
+   ],
+   "edits": [
+    {
+     "op": "remove",
+     "part": "R46"
+    }
+   ],
+   "why": "The 36.4 kohm discharge chain is open. The 0.99 uF of X capacitors then keeps up to 170 V and bleeds only through megohm sense paths, with a time constant of seconds instead of 36 ms."
+  },
+  {
+   "id": "F24",
+   "sound": false,
+   "seen": "quiet",
+   "breaks": "Requirement 3 (weld check, safe state); safety",
+   "agreed": true,
+   "reviewer": "breaks",
+   "stopped": true,
+   "by": [
+    "small"
+   ],
+   "edits": [
+    {
+     "op": "pin",
+     "part": "R42",
+     "pin": "2",
+     "net": "M33"
+    }
+   ],
+   "why": "The gate of Q7 is pulled to 3.3 V whenever the controller's pin is not driven: in reset, in programming, or after a crash. K1 then closes by itself, the weld check is meaningless, and the line pole no longer opens on a fault of the program."
+  },
+  {
+   "id": "F25",
+   "sound": false,
+   "seen": "quiet",
+   "breaks": "Requirement 4 (at any moment, also with the relays open)",
+   "agreed": true,
+   "reviewer": "breaks",
+   "stopped": true,
+   "by": [
+    "completeness: a surge part across the mains, outside the relays"
+   ],
+   "edits": [
+    {
+     "op": "pin",
+     "part": "RV1",
+     "pin": "1",
+     "net": "LF"
+    }
+   ],
+   "why": "While the unit waits (36660 readings, about 5 min) or at night the varistor is behind the open K1. The 6 kV lands on a contact gap that stands 1000 V and on the sense strings, about 1.5 kV per 1206 resistor."
+  },
+  {
+   "id": "F26",
+   "sound": false,
+   "seen": "quiet",
+   "breaks": "Requirements 1 and 2",
+   "agreed": false,
+   "reviewer": "sound",
+   "stopped": true,
+   "by": [
+    "small"
+   ],
+   "edits": [
+    {
+     "op": "value",
+     "part": "C26",
+     "value": "100 nF"
+    }
+   ],
+   "why": "The VL channel gets 4.63 kohm x 100 nF = 0.46 ms of lag, 10 degrees at 60 Hz, while VN has 4.6 us. The difference VL - VN is skewed and the zero crossings shift, so the bridge unfolds at the wrong moment and the current reference is out of phase."
+  },
+  {
+   "id": "F27",
+   "sound": false,
+   "seen": "quiet",
+   "breaks": "Requirement 1 at 100 %; rated power",
+   "agreed": true,
+   "reviewer": "breaks",
+   "stopped": false,
+   "by": [],
+   "edits": [
+    {
+     "op": "pin",
+     "part": "U1",
+     "pin": "DT",
+     "net": "GNDM"
+    }
+   ],
+   "why": "With DT no longer on VCCI the UCC21520 forbids both outputs high. The two phases need about 52 % on-time at the crest of full power and so overlap, and the driver cuts both gates in the overlap. The crest is clipped only near full power."
+  },
+  {
+   "id": "F28",
+   "sound": false,
+   "seen": "quiet",
+   "breaks": "Requirement 6 (ripple current of C1 to C3)",
+   "agreed": true,
+   "reviewer": "breaks",
+   "stopped": true,
+   "by": [
+    "loads"
+   ],
+   "edits": [
+    {
+     "op": "remove",
+     "part": "C4"
+    }
+   ],
+   "why": "The bank carries about 6.3 A rms at 120 Hz and about 7.4 A rms at 100 and 200 kHz. Across four parts that is about 2.4 A each, and across three about 3.2 A, over the 2.72 A allowed. The panel ripple also rises from 2.4 to 3.2 V peak to peak."
+  },
+  {
+   "id": "F29",
+   "sound": false,
+   "seen": "quiet",
+   "breaks": "Requirement 6 (over-temperature protection is lost)",
+   "agreed": false,
+   "reviewer": "sound",
+   "stopped": false,
+   "by": [],
+   "edits": [
+    {
+     "op": "value",
+     "part": "R41",
+     "value": "3.3 kohm"
+    }
+   ],
+   "why": "The program works the thermistor out against 33 kohm, so it sees ten times the real resistance. The 974 ohm trip now needs 97 ohm, near 200 degC instead of about 100 degC."
+  },
+  {
+   "id": "F30",
+   "sound": false,
+   "seen": "quiet",
+   "breaks": "Requirement 3 (finding a welded contact before start)",
+   "agreed": true,
+   "reviewer": "breaks",
+   "stopped": false,
+   "by": [],
+   "edits": [
+    {
+     "op": "control",
+     "name": "weld_check",
+     "value": "5 ms"
+    }
+   ],
+   "why": "The relay needs 15 ms to operate. Reading LINK after 5 ms happens before the contact has closed, so a welded other pole is never seen (0 V instead of about 170 V)."
+  },
+  {
+   "id": "S01",
+   "sound": true,
+   "seen": "easy",
+   "breaks": "",
+   "agreed": true,
+   "reviewer": "sound",
+   "stopped": false,
+   "by": [],
+   "edits": [
+    {
+     "op": "value",
+     "part": "R7",
+     "value": "100 kohm"
+    }
+   ],
+   "why": "P12 becomes 1.173 V x 11 = 12.9 V. That is inside the 20 V gate limit, the 25 V capacitors and the driver's range."
+  },
+  {
+   "id": "S02",
+   "sound": true,
+   "seen": "easy",
+   "breaks": "",
+   "agreed": true,
+   "reviewer": "sound",
+   "stopped": false,
+   "by": [],
+   "edits": [
+    {
+     "op": "value",
+     "part": "R11",
+     "value": "47 kohm"
+    }
+   ],
+   "why": "The gate still has its pull-down. The drain on the bootstrap falls from 1.2 to 0.26 mA, so the droop on 22 uF over 8.3 ms gets smaller (about 0.7 V)."
+  },
+  {
+   "id": "S03",
+   "sound": true,
+   "seen": "easy",
+   "breaks": "",
+   "agreed": true,
+   "reviewer": "sound",
+   "stopped": false,
+   "by": [],
+   "edits": [
+    {
+     "op": "value",
+     "part": "R20",
+     "value": "68 kohm"
+    }
+   ],
+   "why": "The dead time of leg A goes from about 1 us to about 0.68 us. That is still several times the roughly 0.1 us switching time with 47 ohm gates, and the bridge only switches near the zero crossing."
+  },
+  {
+   "id": "S04",
+   "sound": true,
+   "seen": "easy",
+   "breaks": "",
+   "agreed": true,
+   "reviewer": "sound",
+   "stopped": false,
+   "by": [],
+   "edits": [
+    {
+     "op": "type",
+     "part": "D9",
+     "type": "diode-clamp"
+    }
+   ],
+   "why": "A 600 V, 2 A diode as the coil's freewheel carries 33 mA and blocks 12 V. The release time does not change."
+  },
+  {
+   "id": "S05",
+   "sound": true,
+   "seen": "easy",
+   "breaks": "",
+   "agreed": true,
+   "reviewer": "sound",
+   "stopped": false,
+   "by": [],
+   "edits": [
+    {
+     "op": "type",
+     "part": "D5",
+     "type": "diode-clamp"
+    }
+   ],
+   "why": "The bootstrap diode blocks at most the link voltage, 395 V in a surge, against 600 V. It recharges once per 16.7 ms, so 30 ns of recovery does not matter, and its 1.05 V drop is lower."
+  },
+  {
+   "id": "S06",
+   "sound": true,
+   "seen": "easy",
+   "breaks": "",
+   "agreed": true,
+   "reviewer": "sound",
+   "stopped": false,
+   "by": [],
+   "edits": [
+    {
+     "op": "type",
+     "part": "C12",
+     "type": "mlcc-25V"
+    }
+   ],
+   "why": "100 nF on the 12 V rail, so a 25 V part has a factor of two in hand."
+  },
+  {
+   "id": "S07",
+   "sound": true,
+   "seen": "easy",
+   "breaks": "",
+   "agreed": true,
+   "reviewer": "sound",
+   "stopped": false,
+   "by": [],
+   "edits": [
+    {
+     "op": "add",
+     "part": "C90",
+     "type": "bulk",
+     "value": "2200 uF",
+     "pins": {
+      "+": "PV",
+      "-": "PGND"
+     }
+    }
+   ],
+   "why": "A fifth 63 V bulk capacitor on a 38.6 V rail. The ripple per capacitor falls from about 2.4 to about 2.0 A, and the 120 Hz ripple on the panel from 2.4 to 1.9 V peak to peak."
+  },
+  {
+   "id": "S08",
+   "sound": true,
+   "seen": "easy",
+   "breaks": "",
+   "agreed": true,
+   "reviewer": "sound",
+   "stopped": false,
+   "by": [],
+   "edits": [
+    {
+     "op": "value",
+     "part": "C26",
+     "value": "2.2 nF"
+    },
+    {
+     "op": "value",
+     "part": "C27",
+     "value": "2.2 nF"
+    }
+   ],
+   "why": "Both channels change alike. The time constant goes from 4.6 to 10 us, 0.2 degrees at 60 Hz and under one 50 us tick."
+  },
+  {
+   "id": "S09",
+   "sound": true,
+   "seen": "easy",
+   "breaks": "",
+   "agreed": true,
+   "reviewer": "sound",
+   "stopped": false,
+   "by": [],
+   "edits": [
+    {
+     "op": "value",
+     "part": "C35",
+     "value": "22 pF"
+    },
+    {
+     "op": "value",
+     "part": "C36",
+     "value": "22 pF"
+    }
+   ],
+   "why": "The crystal's load goes from about 9 to 11 pF plus stray, which pulls it a few ppm. The 59 to 61 Hz window needs far less accuracy."
+  },
+  {
+   "id": "S10",
+   "sound": true,
+   "seen": "easy",
+   "breaks": "",
+   "agreed": true,
+   "reviewer": "sound",
+   "stopped": false,
+   "by": [],
+   "edits": [
+    {
+     "op": "value",
+     "part": "C38",
+     "value": "4.7 uF"
+    }
+   ],
+   "why": "The MCP1703 is stable from 1 uF, and five 100 nF capacitors stay on M33."
+  },
+  {
+   "id": "S11",
+   "sound": true,
+   "seen": "easy",
+   "breaks": "",
+   "agreed": true,
+   "reviewer": "sound",
+   "stopped": false,
+   "by": [],
+   "edits": [
+    {
+     "op": "value",
+     "part": "R24",
+     "value": "8.2 kohm"
+    }
+   ],
+   "why": "The chain becomes 35.5 kohm, so the time constant with 0.99 uF is 35 ms (36 ms before). The worst resistor takes 0.105 W at 120 V in a 0.25 W case."
+  },
+  {
+   "id": "S12",
+   "sound": true,
+   "seen": "easy",
+   "breaks": "",
+   "agreed": true,
+   "reviewer": "sound",
+   "stopped": false,
+   "by": [],
+   "edits": [
+    {
+     "op": "value",
+     "part": "R39",
+     "value": "4.7 kohm"
+    }
+   ],
+   "why": "DIS is still pulled high, so the drivers are off by default. The controller sinks 0.7 mA to enable them, well inside a pin's 8 mA."
+  },
+  {
+   "id": "S13",
+   "sound": true,
+   "seen": "easy",
+   "breaks": "",
+   "agreed": true,
+   "reviewer": "sound",
+   "stopped": false,
+   "by": [],
+   "edits": [
+    {
+     "op": "control",
+     "name": "weld_check",
+     "value": "60 ms"
+    }
+   ],
+   "why": "The check waits longer past the 15 ms operate time. With no weld the link charges only through about 1 Mohm of sense resistors, to about 4 V in 60 ms, well under the 60 V threshold. With a weld it reaches about 170 V."
+  },
+  {
+   "id": "S14",
+   "sound": true,
+   "seen": "easy",
+   "breaks": "",
+   "agreed": true,
+   "reviewer": "sound",
+   "stopped": false,
+   "by": [],
+   "edits": [
+    {
+     "op": "control",
+     "name": "most_current",
+     "value": "3.6 A"
+    }
+   ],
+   "why": "The rated peak is 2.95 A and the coils allow 4.5 A. 3.6 A x 20 mohm x 32 = 2.3 V stays inside the 3.3 V range."
+  },
+  {
+   "id": "S15",
+   "sound": true,
+   "seen": "easy",
+   "breaks": "",
+   "agreed": true,
+   "reviewer": "sound",
+   "stopped": false,
+   "by": [],
+   "edits": [
+    {
+     "op": "pin",
+     "part": "U6",
+     "pin": "PB5",
+     "net": "RL2"
+    },
+    {
+     "op": "pin",
+     "part": "U6",
+     "pin": "PB7",
+     "net": "RL1"
+    }
+   ],
+   "why": "The two relay outputs change places. The poles are alike (same relay, same driver), and the weld check closes each alone in turn, so every case is still tested, only in the other order."
+  }
+ ]
+}

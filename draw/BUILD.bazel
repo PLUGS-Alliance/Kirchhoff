@@ -1,0 +1,14 @@
+load("@rattle//bazel:rules.bzl", "rattle_library", "rattle_test")
+
+# The Draw port: one random-number generator for every stage, the same as stages/draw.py.
+rattle_library(
+    name = "draw",
+    visibility = ["//visibility:public"],
+    deps = ["@rattle//library/std"],
+)
+
+rattle_test(
+    name = "draw_test",
+    size = "small",
+    crate = ":draw",
+)

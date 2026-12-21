@@ -2,6 +2,9 @@
 //!
 //! Nobody has to trust how the limits were found. `bounded` checks them against Kirchhoff's law, for every value that
 //! each resistor can have within its tolerance.
+//!
+//! Steady heat follows the same law, with temperatures for voltages and power for current. So the heat station gives its
+//! temperatures in millionths of a kelvin to this very check, with what each part loses as the `feed` of its net.
 
 use std::vec::Vec;
 
@@ -12,6 +15,9 @@ pub struct Level {
     pub high: u32,
     /// Whether something holds the net in these limits, such as the mains or a supply. If not, resistors alone set it.
     pub held: bool,
+    /// The most current that anything but the resistors brings to the net, in microamperes. Any amount from 0 to this
+    /// may come, and it counts only if nothing holds the net.
+    pub feed: u32,
 }
 
 /// A resistor between two nets, and the least and the greatest that it can be, in milliohms.
@@ -97,7 +103,7 @@ fn follows(levels: &[Level], resistors: &[Resistor], net: usize) -> bool
     requires few { length resistors.now ≤ 1000000 }
     requires joined { specs.AllJoined (length levels.now) resistors.now }
     requires real { specs.AllReal resistors.now }
-    ensures falls { result ≡ true → specs.Falls specs.least_of specs.most_of (specs.high_at levels.now) net resistors.now }
+    ensures falls { result ≡ true → specs.Falls specs.least_of specs.most_of (specs.high_at levels.now) (specs.feed_at levels.now net) net resistors.now }
     ensures rises { result ≡ true → specs.Rises specs.least_of specs.most_of (specs.low_at levels.now) net resistors.now }
 {
     let here = levels[net];
@@ -120,7 +126,7 @@ fn follows(levels: &[Level], resistors: &[Resistor], net: usize) -> bool
         }
         k += 1;
     }
-    high_in < high_out && low_out < low_in
+    high_in + here.feed as u128 * 1000000000000 < high_out && low_out < low_in
 }
 
 fn check_resistors(levels: &[Level], resistors: &[Resistor]) -> Result<(), Strain>

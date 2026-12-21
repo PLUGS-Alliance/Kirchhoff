@@ -1,0 +1,36 @@
+load("@rattle//bazel:rules.bzl", "rattle_library", "rattle_test")
+
+# The Bench's gates and score. The `gates` program in cli/ reads the files and calls this.
+rattle_library(
+    name = "gates",
+    visibility = ["//visibility:public"],
+    deps = [
+        "//json",
+        "@rattle//library/std",
+    ],
+)
+
+# The #[test] functions in src/: reading amounts, rounding and writing numbers as Python does, and the score's formula.
+rattle_test(
+    name = "test",
+    crate = ":gates",
+)
+
+# bench/test.py's tests of what this crate ports: `units` and `noise_has_a_margin`. See bench/lib.rs.
+rattle_library(
+    name = "bench",
+    srcs = glob(["bench/**"]),
+    proofs = [],
+    root = "bench/lib.rs",
+    specs = [],
+    deps = [
+        ":gates",
+        "//json",
+        "@rattle//library/std",
+    ],
+)
+
+rattle_test(
+    name = "bench_test",
+    crate = ":bench",
+)

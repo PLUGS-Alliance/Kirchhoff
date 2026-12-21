@@ -8,13 +8,13 @@ from Rattle.board.specs use
     CanTouch, Carries, Clear, Covers, HasPad, IsContact, Joined, JoinedAt, Lands, MatchesSchematic, NoneLoose, OneFace,
     Overlap, PadLeads, PadsAgree, PadsMatch, PassesOn, Reaches, Route, SameFace, SizedForFuses, TakesFrom, TapAt,
     Within, across, along, distance, edge, least_joint, least_width, limit_at, narrow, needs_fuse, off, see_through,
-    stretch, thickness
+    spacing, stretch, thickness
 from Rattle.board.types use
-    Contact, Divided, Earth, Hot, Live, Low, Neutral, Rectified, class-Kind, copper-Flat, copper-Fuse, copper-Item, copper-Link, copper-Pin, copper-Rect
+    Contact, Divided, Earth, Hot, Live, Low, Neutral, Rectified, Riding, Swing, class-Kind, copper-Flat, copper-Fuse, copper-Item, copper-Link, copper-Pin, copper-Rect
 from native.Decide use ℕ_discrete
 from native.Nat use mul-le-mul
 from native.List use get_elem?, get_or, length
-from std.Bool use Bool, false, true
+from std.Bool use Bool, cond, false, true
 from std.List use List, [], ◌∷◌
 from std.Logic use inl, inr, ◌↔◌, ◌≢◌, ◌⊎◌
 from std.Option use none, some
@@ -58,6 +58,8 @@ some_distance Live Hot = omega
 some_distance Live Earth = omega
 some_distance Live Low = omega
 some_distance Live Contact = omega
+some_distance Live Riding = omega
+some_distance Live Swing = omega
 some_distance Rectified Live = omega
 some_distance Rectified Rectified = omega
 some_distance Rectified Divided = omega
@@ -66,6 +68,8 @@ some_distance Rectified Hot = omega
 some_distance Rectified Earth = omega
 some_distance Rectified Low = omega
 some_distance Rectified Contact = omega
+some_distance Rectified Riding = omega
+some_distance Rectified Swing = omega
 some_distance Divided Live = omega
 some_distance Divided Rectified = omega
 some_distance Divided Divided = omega
@@ -74,6 +78,8 @@ some_distance Divided Hot = omega
 some_distance Divided Earth = omega
 some_distance Divided Low = omega
 some_distance Divided Contact = omega
+some_distance Divided Riding = omega
+some_distance Divided Swing = omega
 some_distance Neutral Live = omega
 some_distance Neutral Rectified = omega
 some_distance Neutral Divided = omega
@@ -82,6 +88,8 @@ some_distance Neutral Hot = omega
 some_distance Neutral Earth = omega
 some_distance Neutral Low = omega
 some_distance Neutral Contact = omega
+some_distance Neutral Riding = omega
+some_distance Neutral Swing = omega
 some_distance Hot Live = omega
 some_distance Hot Rectified = omega
 some_distance Hot Divided = omega
@@ -90,6 +98,8 @@ some_distance Hot Hot = omega
 some_distance Hot Earth = omega
 some_distance Hot Low = omega
 some_distance Hot Contact = omega
+some_distance Hot Riding = omega
+some_distance Hot Swing = omega
 some_distance Earth Live = omega
 some_distance Earth Rectified = omega
 some_distance Earth Divided = omega
@@ -98,6 +108,8 @@ some_distance Earth Hot = omega
 some_distance Earth Earth = omega
 some_distance Earth Low = omega
 some_distance Earth Contact = omega
+some_distance Earth Riding = omega
+some_distance Earth Swing = omega
 some_distance Low Live = omega
 some_distance Low Rectified = omega
 some_distance Low Divided = omega
@@ -106,6 +118,8 @@ some_distance Low Hot = omega
 some_distance Low Earth = omega
 some_distance Low Low = omega
 some_distance Low Contact = omega
+some_distance Low Riding = omega
+some_distance Low Swing = omega
 some_distance Contact Live = omega
 some_distance Contact Rectified = omega
 some_distance Contact Divided = omega
@@ -114,6 +128,36 @@ some_distance Contact Hot = omega
 some_distance Contact Earth = omega
 some_distance Contact Low = omega
 some_distance Contact Contact = omega
+some_distance Contact Riding = omega
+some_distance Contact Swing = omega
+some_distance Riding Live = omega
+some_distance Riding Rectified = omega
+some_distance Riding Divided = omega
+some_distance Riding Neutral = omega
+some_distance Riding Hot = omega
+some_distance Riding Earth = omega
+some_distance Riding Low = omega
+some_distance Riding Contact = omega
+some_distance Riding Riding = omega
+some_distance Riding Swing = omega
+some_distance Swing Live = omega
+some_distance Swing Rectified = omega
+some_distance Swing Divided = omega
+some_distance Swing Neutral = omega
+some_distance Swing Hot = omega
+some_distance Swing Earth = omega
+some_distance Swing Low = omega
+some_distance Swing Contact = omega
+some_distance Swing Riding = omega
+some_distance Swing Swing = omega
+
+closer : (through : Bool) (a b : class-Kind) → 250000 ≤ cond through (distance a b) 250000
+closer true a b = some_distance a b
+closer false a b = omega
+
+pub some_spacing : (near : Bool) (a b : class-Kind) → 250000 ≤ spacing near a b
+some_spacing false a b = some_distance a b
+some_spacing true a b = closer (see_through a b) a b
 
 -- An item is at this place, and its label is this net.
 abbrev pub OnNet : List copper-Item → ℕ → ℕ → Type 0
@@ -146,10 +190,11 @@ touching flat touch apart inside contact i j a b at_a at_b met = go (ℕ_discret
         let is_d : d ≡ b = one_entry flat.items j d b at_d at_b in
         let (a_kind, a_is, _) = inside i a at_a in
         let (b_kind, b_is, _) = inside j b at_b in
-        let far = apart i j a b a_kind b_kind at_a at_b a_is b_is differ
+        let (near, _, clear) = apart i j a b a_kind b_kind at_a at_b a_is b_is differ in
+        let far = clear
             (inr (subst (λ it. SameFace it b) is_c (subst (SameFace c) is_d face)))
             x y x y (subst (λ it. Covers it x y) is_c in_c) (subst (λ it. Covers it x y) is_d in_d) in
-        absurd (no_way (distance a_kind b_kind) x y (some_distance a_kind b_kind) far)
+        absurd (no_way (spacing near a_kind b_kind) x y (some_spacing near a_kind b_kind) far)
 
 -- ## Joints
 
@@ -320,10 +365,15 @@ sized flat limits wide lands inside (as_long, sound) widths limited broad long l
         passes : ((real : ℕ) → limit_at wide a.net ≤ real → Carries (limit_at limits a.net) (real * thickness))
             → 0 < limit_at wide a.net → (i j : ℕ) → OnNet flat.items a.net i → JoinedAt flat.items wide i j
             → PassesOn flat.items (limit_at limits a.net) i j
-        passes carries some_width i j (e, at_e, is) (c, d, at_c, at_d, (_, over, joint)) =
+        passes carries some_width i j (e, at_e, is) (c, d, at_c, at_d, (same, over, joint)) =
             let on : c.net ≡ a.net = ap (λ it. it.net) (one_entry flat.items i c e at_c at_e) ∙ is in
             let here_wide : limit_at wide c.net ≡ limit_at wide a.net = ap (λ n. limit_at wide n) on in
             elim joint [
               inl free ↦ absurd omega
-            | inr (x, y, enough) ↦ (c, d, at_c, at_d, x, y, over, carries (stretch c d) omega)
+            | inr (x, y, enough) ↦
+                let there_wide : limit_at wide d.net ≡ limit_at wide c.net = ap (λ n. limit_at wide n) (sym same) in
+                ( c, d, at_c, at_d
+                , elim x [ inl no_pad ↦ inl no_pad | inr broad_enough ↦ inr (carries (narrow c.inner) omega) ]
+                , elim y [ inl no_pad ↦ inl no_pad | inr broad_enough ↦ inr (carries (narrow d.inner) omega) ]
+                , over, carries (stretch c d) omega )
             ]

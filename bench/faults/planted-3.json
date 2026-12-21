@@ -1,0 +1,791 @@
+{
+ "by": [
+  "claude-fable-5-2"
+ ],
+ "asked": {
+  "faults": 30,
+  "sound": 15
+ },
+ "given": 45,
+ "changes": [
+  {
+   "id": "F01",
+   "sound": false,
+   "edits": [
+    {
+     "op": "pin",
+     "part": "C2",
+     "pin": "+",
+     "net": "PGND"
+    },
+    {
+     "op": "pin",
+     "part": "C2",
+     "pin": "-",
+     "net": "PV"
+    }
+   ],
+   "breaks": "Requirement 6, and the function of the input store",
+   "why": "The 63 V aluminium electrolytic C2 is fitted backwards and sees about -32 V in running and -38.6 V open-circuit. An electrolytic stands about 1 V in reverse, so it conducts, heats and vents, and it loads the panel.",
+   "seen": "easy"
+  },
+  {
+   "id": "F02",
+   "sound": false,
+   "edits": [
+    {
+     "op": "pin",
+     "part": "U3",
+     "pin": "+OUT",
+     "net": "GNDM"
+    },
+    {
+     "op": "pin",
+     "part": "U3",
+     "pin": "-OUT",
+     "net": "M12"
+    }
+   ],
+   "breaks": "The device doesn't work; requirement 6",
+   "why": "The outputs of the isolated module are swapped, so M12 sits at -12 V against GNDM. U7, U4, U5 and the relay coils get the wrong polarity, and D9 and D10 are forward biased through the body diodes of Q7 and Q8. M33 never comes up and the controller never starts.",
+   "seen": "easy"
+  },
+  {
+   "id": "F03",
+   "sound": false,
+   "edits": [
+    {
+     "op": "remove",
+     "part": "R4"
+    }
+   ],
+   "breaks": "Requirement 1 and the rated power",
+   "why": "Without its gate resistor, Q2's gate is held low by R6 and phase 2 never switches. Phase 1 alone would need 5 mJ a cycle at the mains' peak, which is 43 A and an on-time of 7.3 us (73 %). The limit most_on of 60 % clips it to about 337 W of the 500 W peak, so the current is flat-topped with THD far above 5 % and 250 W is not reached.",
+   "seen": "easy"
+  },
+  {
+   "id": "F04",
+   "sound": false,
+   "edits": [
+    {
+     "op": "remove",
+     "part": "R18"
+    }
+   ],
+   "breaks": "Requirement 1; the bridge doesn't work",
+   "why": "KA no longer follows AC1, so C17 can't charge through D5 and the floating driver has no return. Q3 is never properly driven and one half-cycle is missing or goes through a half-on FET. The output is half-wave, with about 0.9 A of DC and THD above 40 %.",
+   "seen": "easy"
+  },
+  {
+   "id": "F05",
+   "sound": false,
+   "edits": [
+    {
+     "op": "pin",
+     "part": "Q5",
+     "pin": "G",
+     "net": "GBL"
+    },
+    {
+     "op": "pin",
+     "part": "Q6",
+     "pin": "G",
+     "net": "GBH"
+    }
+   ],
+   "breaks": "Requirement 6; the bridge is destroyed",
+   "why": "The gates of leg B are crossed. Q6's gate is now driven against KB (AC2) while its source is on BRET, so Vgs is AC2 + 12 V, up to about 180 V against a limit of +/-20 V. Q5's gate is driven against GNDM, so it works as a follower and never turns fully on.",
+   "seen": "easy"
+  },
+  {
+   "id": "F06",
+   "sound": false,
+   "edits": [
+    {
+     "op": "pin",
+     "part": "Q4",
+     "pin": "D",
+     "net": "BRET"
+    },
+    {
+     "op": "pin",
+     "part": "Q4",
+     "pin": "S",
+     "net": "AC1"
+    }
+   ],
+   "breaks": "Requirements 1 and 6; the device doesn't work",
+   "why": "Q4 is turned around, so its body diode points from AC1 to BRET. Whenever Q3 is on, LINK is shorted through 0.25 ohm, the 0.9 V diode and the 20 mohm shunt. The positive half-cycle is lost and both phases feed a short. With the relays closed, the mains is also shorted through Q5's body diode during the negative half.",
+   "seen": "easy"
+  },
+  {
+   "id": "F07",
+   "sound": false,
+   "edits": [
+    {
+     "op": "pin",
+     "part": "D10",
+     "pin": "K",
+     "net": "KD2"
+    },
+    {
+     "op": "pin",
+     "part": "D10",
+     "pin": "A",
+     "net": "M12"
+    }
+   ],
+   "breaks": "The device doesn't work; requirement 6 for Q8 and U3",
+   "why": "The freewheel diode is reversed and shunts the 360 ohm coil. When Q8 turns on, M12 is shorted through 1.2 V and the BSS138 (about 3.5 ohm, rated 0.2 A). The 250 mA module goes into limit, M12 collapses and the controller browns out. K2 never closes and Q8 is overloaded.",
+   "seen": "easy"
+  },
+  {
+   "id": "F08",
+   "sound": false,
+   "edits": [
+    {
+     "op": "pin",
+     "part": "U2",
+     "pin": "EN",
+     "net": "GNDP"
+    }
+   ],
+   "breaks": "The device doesn't work",
+   "why": "With EN low the 12 V regulator is off, so P12 is 0 V. U1's outputs stay in undervoltage lockout (about 8 V), Q1 and Q2 never switch, and no power is fed.",
+   "seen": "easy"
+  },
+  {
+   "id": "F09",
+   "sound": false,
+   "edits": [
+    {
+     "op": "pin",
+     "part": "U1",
+     "pin": "VDDA",
+     "net": "PVA"
+    },
+    {
+     "op": "pin",
+     "part": "U1",
+     "pin": "VDDB",
+     "net": "PVA"
+    }
+   ],
+   "breaks": "Requirement 6",
+   "why": "The driver's outputs are fed from the raw panel rail, 31.8 V in running and 38.6 V open-circuit. That is above the UCC21520's absolute 30 V, and the gates of Q1 and Q2 are driven to 32-38 V against a limit of +/-20 V. The gate oxide breaks down.",
+   "seen": "easy"
+  },
+  {
+   "id": "F10",
+   "sound": false,
+   "edits": [
+    {
+     "op": "pin",
+     "part": "U6",
+     "pin": "PA1",
+     "net": "VK"
+    },
+    {
+     "op": "pin",
+     "part": "U6",
+     "pin": "PA6",
+     "net": "VI"
+    }
+   ],
+   "breaks": "Requirements 1, 2 and 3 (the weld check)",
+   "why": "The current and link inputs are exchanged. The current loop regulates on the link divider (170 V gives 1.36 V) and the weld check reads the shunt (millivolts, always under 60 V). There is no current control, no overcurrent limit at 3.4 A, and a welded contact is never found.",
+   "seen": "easy"
+  },
+  {
+   "id": "F11",
+   "sound": false,
+   "edits": [
+    {
+     "op": "type",
+     "part": "C9",
+     "type": "mlcc-50V"
+    }
+   ],
+   "breaks": "Requirement 6",
+   "why": "The clamp capacitor carries the reflected voltage, 170 V x 5/18 = 47 V, plus the leakage spike. That is 81 nH at 30 A, or 37 uJ a cycle and about 2-4 W into 3.9 kohm, so roughly 90-100 V across C9. A 50 V ceramic is overstressed about twofold.",
+   "seen": "hard"
+  },
+  {
+   "id": "F12",
+   "sound": false,
+   "edits": [
+    {
+     "op": "type",
+     "part": "R2",
+     "type": "chip-1206"
+    }
+   ],
+   "breaks": "Requirement 6",
+   "why": "The clamp resistor burns the leakage energy: 0.5 x 81 nH x (30 A)^2 x 100 kHz is 3.7 W at the peak and about 2 W on average, or about 90 V across 3.9 kohm. A CRCW1206 is good for 0.25 W, and less at 80 degC, so it is overloaded about eightfold. Its 200 V working limit is also close.",
+   "seen": "hard"
+  },
+  {
+   "id": "F13",
+   "sound": false,
+   "edits": [
+    {
+     "op": "pin",
+     "part": "U1",
+     "pin": "INB",
+     "net": "IN1"
+    }
+   ],
+   "breaks": "Requirements 5 and 6",
+   "why": "Both phases now switch in phase, so the interleaving is lost. The input ripple is the sum of two 30 A triangles, about 25 A rms at the peak instead of about 10 A, which is far above 2.72 A for each of the four bulk capacitors. The link ripple is twice as large and at 100 kHz instead of 200 kHz, where the 94 uH / 330 nF filter gives about 12 dB less, so the noise rises by about 18 dB and the odd harmonics (300 kHz) no longer cancel.",
+   "seen": "hard"
+  },
+  {
+   "id": "F14",
+   "sound": false,
+   "edits": [
+    {
+     "op": "remove",
+     "part": "RV2"
+    }
+   ],
+   "breaks": "Requirements 4 and 6",
+   "why": "At 6 kV behind 2 ohm, RV1 carries about 3 kA and clamps far above its 395 V at 50 A, at about 600-700 V. The residue goes through the filter and the bridge's body diodes into the 1 uF link. Without RV2 the link goes above the 600 V of Q3-Q6 and above C16's rating.",
+   "seen": "hard"
+  },
+  {
+   "id": "F15",
+   "sound": false,
+   "edits": [
+    {
+     "op": "pin",
+     "part": "C40",
+     "pin": "2",
+     "net": "LG"
+    }
+   ],
+   "breaks": "Requirement 5",
+   "why": "The Y capacitor from PGND now lands on the mains' side of both 3.3 mH chokes and of the relay. The common-mode current of the stage (13 pF tabs, 40 pF between windings, 15 nF panel to earth) goes through 2.2 nF straight onto the line and bypasses the chokes, which is tens of dB more at 150 kHz-1 MHz. The panel also stays coupled to L when the relays are open.",
+   "seen": "hard"
+  },
+  {
+   "id": "F16",
+   "sound": false,
+   "edits": [
+    {
+     "op": "pin",
+     "part": "Q8",
+     "pin": "D",
+     "net": "GNDM"
+    },
+    {
+     "op": "pin",
+     "part": "Q8",
+     "pin": "S",
+     "net": "KD2"
+    }
+   ],
+   "breaks": "Requirement 3",
+   "why": "With the BSS138 reversed, its body diode conducts from KD2 to GNDM, so the coil always gets (12 - 0.8) V / 360 ohm = 31 mA. K2 stays closed whatever RL2 says. The neutral never opens after the plug is pulled, and with K1 welded both lines stay closed. The weld check also sees LINK rise when K1 closes alone.",
+   "seen": "hard"
+  },
+  {
+   "id": "F17",
+   "sound": false,
+   "edits": [
+    {
+     "op": "add",
+     "part": "RV90",
+     "type": "varistor",
+     "value": "150 VAC",
+     "pins": {
+      "1": "LE",
+      "2": "PGND"
+     }
+    }
+   ],
+   "breaks": "Requirement 7",
+   "why": "A varistor now joins the panel's side to the mains' side. It is not a transformer or a class-Y capacitor. It conducts above 240 V, fails short when worn, and adds 800 pF of unbalanced coupling. A surge or an aged part puts mains on the panel wiring.",
+   "seen": "hard"
+  },
+  {
+   "id": "F18",
+   "sound": false,
+   "edits": [
+    {
+     "op": "pin",
+     "part": "R27",
+     "pin": "1",
+     "net": "LF"
+    }
+   ],
+   "breaks": "The device doesn't work; requirement 2",
+   "why": "The line divider now sits behind K1. With the relays open, LF floats and no current flows through the 998 kohm path from L, so VL - VN shows no grid. The program can't measure voltage and frequency or synchronise before closing, so it never starts, or it closes blind.",
+   "seen": "hard"
+  },
+  {
+   "id": "F19",
+   "sound": false,
+   "edits": [
+    {
+     "op": "pin",
+     "part": "D7",
+     "pin": "K",
+     "net": "AUX"
+    },
+    {
+     "op": "pin",
+     "part": "D7",
+     "pin": "A",
+     "net": "PK"
+    }
+   ],
+   "breaks": "The panel tracking doesn't work, so rated power and requirement 1 fail",
+   "why": "The peak detector is reversed. It no longer holds the forward voltage, 31.8 V x 2/5 = 12.7 V, so PK goes negative or follows the wrong stroke and VP reads about 0 V or clips. The program sees a panel outside track_least and track_most (22-36 V) and stops or collapses the panel.",
+   "seen": "hard"
+  },
+  {
+   "id": "F20",
+   "sound": false,
+   "edits": [
+    {
+     "op": "control",
+     "name": "timer",
+     "value": "850 steps"
+    }
+   ],
+   "breaks": "Requirements 1 and 6, and the rated power",
+   "why": "850 steps of the 170 MHz timer is 200 kHz. At the mains' peak each phase needs 1.25 mJ, or 21.5 A, which takes 3.65 us on and 2.5 us off, a total of 6.1 us in a 5 us period. The on-time is 73 %, above the 60 % of most_on. The stage goes into continuous conduction and is clipped, so the peak is flat with THD above 5 %, and the switching loss doubles.",
+   "seen": "hard"
+  },
+  {
+   "id": "F21",
+   "sound": false,
+   "edits": [
+    {
+     "op": "value",
+     "part": "C24",
+     "value": "3.3 uF"
+    }
+   ],
+   "breaks": "Requirement 6 (relay rush)",
+   "why": "C24 sits straight behind the relay contacts. Closed at the mains' peak, 170 V into 3.3 uF through the 50 uH of the source gives 170 / sqrt(50 uH / 3.3 uF) = 44 A, above the relay's 30 A. With 330 nF it is 14 A. The discharge time with the 36.4 kohm chain also grows from about 36 ms to about 150 ms.",
+   "seen": "quiet"
+  },
+  {
+   "id": "F22",
+   "sound": false,
+   "edits": [
+    {
+     "op": "type",
+     "part": "C23",
+     "type": "mlcc-250V"
+    }
+   ],
+   "breaks": "A safety part is missing (class X across the line); requirements 4 and 5",
+   "why": "A 250 V DC X7R ceramic now sits across the 120 V line, 170 V peak. It is not class X, it isn't self-healing and it fails short across the mains when it cracks or after a surge residue. It also loses about half its capacitance at 170 V, so the filter corner moves from 28 kHz to about 40 kHz and the capacitance varies with voltage.",
+   "seen": "quiet"
+  },
+  {
+   "id": "F23",
+   "sound": false,
+   "edits": [
+    {
+     "op": "type",
+     "part": "R47",
+     "type": "chip-0603"
+    }
+   ],
+   "breaks": "Requirement 6",
+   "why": "Each of the four 9.1 kohm bleed resistors carries 30 V rms, which is 99 mW. A CRCW0603 is rated 100 mW at 70 degC and about 88 mW at 80 degC, so it runs above its derated power all the time. It also has no margin for surge residue.",
+   "seen": "quiet"
+  },
+  {
+   "id": "F24",
+   "sound": false,
+   "edits": [
+    {
+     "op": "remove",
+     "part": "R42"
+    }
+   ],
+   "breaks": "Requirement 3 (unsafe default state)",
+   "why": "Without the pull-down, Q7's gate floats while the controller is in reset, starting up or being programmed, when PB5 is high-impedance. Leakage or coupling of about 1.5 V on the BSS138's gate closes K1 with no weld check, no zero-crossing timing and no grid check. One line then closes out of control.",
+   "seen": "quiet"
+  },
+  {
+   "id": "F25",
+   "sound": false,
+   "edits": [
+    {
+     "op": "control",
+     "name": "weld_volts",
+     "value": "300 V"
+    }
+   ],
+   "breaks": "Requirement 3 (the weld check)",
+   "why": "With one contact welded and the other relay closed, LINK charges to the mains' peak, about 170 V. A threshold of 300 V is never reached, so the check always passes and the device runs with a welded contact. The next fault leaves the blades live.",
+   "seen": "quiet"
+  },
+  {
+   "id": "F26",
+   "sound": false,
+   "edits": [
+    {
+     "op": "type",
+     "part": "R33",
+     "type": "chip-0603"
+    }
+   ],
+   "breaks": "Requirement 6",
+   "why": "R33 takes half of LINK, which is 85 V at the 170 V peak and about 200 V while RV2 clamps at 395 V. A CRCW0603 has a working limit of 75 V; the 1206 has 200 V. It is overstressed in normal running.",
+   "seen": "quiet"
+  },
+  {
+   "id": "F27",
+   "sound": false,
+   "edits": [
+    {
+     "op": "remove",
+     "part": "R34"
+    }
+   ],
+   "breaks": "Requirement 3 (the weld check) and link protection",
+   "why": "With the link divider open, VK is held at 0 V by R35. The weld check always reads less than 60 V and passes with a welded contact. The program also can't see link overvoltage or whether the relay moved (relay_moved 2 V).",
+   "seen": "quiet"
+  },
+  {
+   "id": "F28",
+   "sound": false,
+   "edits": [
+    {
+     "op": "control",
+     "name": "hot",
+     "value": "97 ohm"
+    }
+   ],
+   "breaks": "Requirement 6 (thermal protection is void)",
+   "why": "The 10 kohm NTC with B of 3380 reaches 974 ohm at about 102 degC, but 97 ohm only at about 230 degC. The overtemperature cut-out never acts before the semiconductors pass 150-175 degC, for instance in sun or in a covered box.",
+   "seen": "quiet"
+  },
+  {
+   "id": "F29",
+   "sound": false,
+   "edits": [
+    {
+     "op": "remove",
+     "part": "Y1"
+    }
+   ],
+   "breaks": "Requirement 2",
+   "why": "Without the 50 ppm crystal the controller runs on its internal RC oscillator, about +/-1 to 2 % over temperature, or doesn't start if the program waits for the crystal. An error of 1.5 % is 0.9 Hz at 60 Hz, against windows of 59 and 61 Hz. It trips on a healthy grid, or stays on at 58.2 or 61.8 Hz, and the 160 ms timing drifts.",
+   "seen": "quiet"
+  },
+  {
+   "id": "F30",
+   "sound": false,
+   "edits": [
+    {
+     "op": "control",
+     "name": "most_push",
+     "value": "0 %"
+    }
+   ],
+   "breaks": "Requirement 2 (loss of the grid)",
+   "why": "The active frequency push is capped at zero, so only the passive windows remain. With a matched resonant load, voltage and frequency stay inside 89-109 % and 59-61 Hz, and the device keeps feeding the island far beyond 160 ms.",
+   "seen": "quiet"
+  },
+  {
+   "id": "S01",
+   "sound": true,
+   "edits": [
+    {
+     "op": "pin",
+     "part": "L3",
+     "pin": "A1",
+     "net": "NE"
+    },
+    {
+     "op": "pin",
+     "part": "L3",
+     "pin": "A2",
+     "net": "NC"
+    },
+    {
+     "op": "pin",
+     "part": "L3",
+     "pin": "B1",
+     "net": "LE"
+    },
+    {
+     "op": "pin",
+     "part": "L3",
+     "pin": "B2",
+     "net": "LC"
+    }
+   ],
+   "breaks": "",
+   "why": "The two windings of the symmetrical choke are exchanged. The line now goes through B and the neutral through A, with the same sense. Common-mode inductance of 3.3 mH, leakage and current are unchanged.",
+   "seen": "hard"
+  },
+  {
+   "id": "S02",
+   "sound": true,
+   "edits": [
+    {
+     "op": "value",
+     "part": "R26",
+     "value": "1 kohm"
+    },
+    {
+     "op": "value",
+     "part": "C25",
+     "value": "1 nF"
+    }
+   ],
+   "breaks": "",
+   "why": "The current filter's corner goes from 154 kHz (2.2 kohm, 470 pF) to 159 kHz (1 kohm, 1 nF). The delay is still about 1 us against a 50 us tick, and the source impedance for the converter is lower.",
+   "seen": "hard"
+  },
+  {
+   "id": "S03",
+   "sound": true,
+   "edits": [
+    {
+     "op": "remove",
+     "part": "R9",
+     "join": [
+      "PGND",
+      "GNDP"
+     ]
+    }
+   ],
+   "breaks": "",
+   "why": "The tie between PGND and GNDP is replaced by a direct join. The driver and supply return is the same node as before. Nothing crosses the barrier.",
+   "seen": "hard"
+  },
+  {
+   "id": "S04",
+   "sound": true,
+   "edits": [
+    {
+     "op": "pin",
+     "part": "R27",
+     "pin": "1",
+     "net": "L"
+    }
+   ],
+   "breaks": "",
+   "why": "The line divider is taken before the fuse instead of behind it. The 10.8 mohm of the fuse doesn't matter against 998 kohm. A fault can drive at most 170 V / 998 kohm = 0.17 mA, so the tap needs no fuse, and the reading is the same.",
+   "seen": "hard"
+  },
+  {
+   "id": "S05",
+   "sound": true,
+   "edits": [
+    {
+     "op": "type",
+     "part": "R10",
+     "type": "chip-1206"
+    }
+   ],
+   "breaks": "",
+   "why": "The same 47 ohm in a larger case. The bridge switches at 60 Hz, so the gate resistor's loss is microwatts and the edges are unchanged.",
+   "seen": "easy"
+  },
+  {
+   "id": "S06",
+   "sound": true,
+   "edits": [
+    {
+     "op": "control",
+     "name": "wait",
+     "value": "40000 readings"
+    }
+   ],
+   "breaks": "",
+   "why": "The wait before reconnecting goes from about 305 s to about 333 s of half-cycles. It is still above 5 minutes, and trip times and ride-through are untouched.",
+   "seen": "easy"
+  },
+  {
+   "id": "S07",
+   "sound": true,
+   "edits": [
+    {
+     "op": "add",
+     "part": "R91",
+     "type": "chip-0603",
+     "value": "100 kohm",
+     "pins": {
+      "1": "IN1",
+      "2": "GNDM"
+     }
+    },
+    {
+     "op": "add",
+     "part": "R93",
+     "type": "chip-0603",
+     "value": "100 kohm",
+     "pins": {
+      "1": "IN2",
+      "2": "GNDM"
+     }
+    }
+   ],
+   "breaks": "",
+   "why": "Pull-downs on the two PWM inputs of U1 hold the stage off while the controller's pins are high-impedance. They load the pins with 33 uA at 3.3 V and stay on the mains' side.",
+   "seen": "easy"
+  },
+  {
+   "id": "S08",
+   "sound": true,
+   "edits": [
+    {
+     "op": "add",
+     "part": "R92",
+     "type": "chip-0603",
+     "value": "10 ohm",
+     "pins": {
+      "1": "M33",
+      "2": "M33A"
+     }
+    },
+    {
+     "op": "add",
+     "part": "C93",
+     "type": "mlcc-25V",
+     "value": "1 uF",
+     "pins": {
+      "1": "M33A",
+      "2": "GNDM"
+     }
+    },
+    {
+     "op": "pin",
+     "part": "U6",
+     "pin": "VDDA",
+     "net": "M33A"
+    }
+   ],
+   "breaks": "",
+   "why": "An RC filter for the analogue supply, with a 16 kHz corner. About 1 mA through 10 ohm drops 10 mV, or 0.3 % of the 3.3 V reference, which is inside the trim and the trip windows. VDDA stays within 0.3 V of VDD.",
+   "seen": "hard"
+  },
+  {
+   "id": "S09",
+   "sound": true,
+   "edits": [
+    {
+     "op": "value",
+     "part": "C9",
+     "value": "220 nF"
+    },
+    {
+     "op": "value",
+     "part": "C10",
+     "value": "220 nF"
+    }
+   ],
+   "breaks": "",
+   "why": "A larger clamp capacitor at the same 250 V rating. The mean clamp voltage is set by R1 and R2 and stays about 90 V. The ripple on it halves, and the time constant of 0.86 ms is still far below a half-cycle.",
+   "seen": "easy"
+  },
+  {
+   "id": "S10",
+   "sound": true,
+   "edits": [
+    {
+     "op": "pin",
+     "part": "C39",
+     "pin": "2",
+     "net": "GNDM"
+    }
+   ],
+   "breaks": "",
+   "why": "GNDM and HRET are one node through the tie R23. The class-Y capacitor still joins PGND to the mains' side's return with the same 4.7 nF, so requirement 7 and the noise are unchanged.",
+   "seen": "hard"
+  },
+  {
+   "id": "S11",
+   "sound": true,
+   "edits": [
+    {
+     "op": "pin",
+     "part": "K1",
+     "pin": "A1",
+     "net": "KD1"
+    },
+    {
+     "op": "pin",
+     "part": "K1",
+     "pin": "A2",
+     "net": "M12"
+    }
+   ],
+   "breaks": "",
+   "why": "The coil of the G2RL is not polarised. It gets the same 12 V and 33 mA the other way round, and D9 stays across it with its cathode on M12. Operate and release times are the same.",
+   "seen": "hard"
+  },
+  {
+   "id": "S12",
+   "sound": true,
+   "edits": [
+    {
+     "op": "pin",
+     "part": "R22",
+     "pin": "1",
+     "net": "HRET"
+    },
+    {
+     "op": "pin",
+     "part": "R22",
+     "pin": "2",
+     "net": "BRET"
+    }
+   ],
+   "breaks": "",
+   "why": "The shunt is a symmetrical resistor turned end for end. It still stands between BRET and HRET and R26 still taps BRET, so the sign and the 20 mohm are unchanged.",
+   "seen": "hard"
+  },
+  {
+   "id": "S13",
+   "sound": true,
+   "edits": [
+    {
+     "op": "remove",
+     "part": "C33"
+    }
+   ],
+   "breaks": "",
+   "why": "M33 keeps C13, C21, C22, C31 and C32 (100 nF each) and C38 (10 uF). That is still one 100 nF for each supply pin of the controller, VDD and VDDA, and for each driver.",
+   "seen": "easy"
+  },
+  {
+   "id": "S14",
+   "sound": true,
+   "edits": [
+    {
+     "op": "value",
+     "part": "C11",
+     "value": "22 uF"
+    }
+   ],
+   "breaks": "",
+   "why": "More output capacitance on P12 at the same 25 V rating. The TPS7A40 is stable with ceramics above 4.7 uF. The droop per gate pulse of 65 nC gets smaller.",
+   "seen": "easy"
+  },
+  {
+   "id": "S15",
+   "sound": true,
+   "edits": [
+    {
+     "op": "type",
+     "part": "C24",
+     "type": "film-x2"
+    }
+   ],
+   "breaks": "",
+   "why": "The same 330 nF in the B32923 X2 series (305 VAC) that already stands on the 170 V link as C16. It is still class X across the line. The series resistance of 20 mohm instead of 40 mohm changes the rush at the peak by under 1 %, about 14 A against 30 A.",
+   "seen": "hard"
+  }
+ ]
+}

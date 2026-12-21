@@ -1,0 +1,129 @@
+load("@rattle//bazel:rules.bzl", "rattle_binary", "rattle_library", "rattle_test")
+
+# The class specification's scoring, the scorecard and the stations table: ports of bench/classspec.py,
+# bench/scorecard.py and bench/stations_table.py. A pure core: it reads through the engine's ports. Its held ratio is
+# proved (src/hold.rt), and specs/Best.antt proves what the two indexes promise over the real numbers.
+rattle_library(
+    name = "classspec",
+    srcs = glob(["src/**"]),
+    proofs = glob(["proofs/**"]),
+    specs = glob(["specs/**"]),
+    visibility = ["//visibility:public"],
+    deps = [
+        "//draw",
+        "//engine",
+        "//gates",
+        "//json",
+        "//pyjson",
+        "@rattle//library/std",
+    ],
+)
+
+# The core's #[test] functions: the held ratio, the best so far, the draws and the fill of a requirement's text.
+rattle_test(
+    name = "test",
+    crate = ":classspec",
+)
+
+# `bazel run //classspec:classspec -- [results/bench]`: bench/classspec.py's command line. It reads files and the
+# pinned specification through engine's adapters (git through //run), so no proof covers it.
+rattle_binary(
+    name = "classspec_cli",
+    srcs = ["cli/classspec.rs"],
+    cc_deps = [],
+    o3 = True,
+    proofs = [],
+    proved = False,
+    root = "cli/classspec.rs",
+    specs = [],
+    deps = [
+        ":classspec",
+        "//engine",
+        "//engine:adapters",
+        "//gates",
+        "//json",
+        "//pyjson",
+        "@rattle//library/std",
+    ],
+)
+
+# `bazel run //classspec:scorecard -- RESULTS_DIR [--requirements FILE] [--out FILE]`: bench/scorecard.py's.
+rattle_binary(
+    name = "scorecard",
+    srcs = ["cli/scorecard.rs"],
+    cc_deps = [],
+    o3 = True,
+    proofs = [],
+    proved = False,
+    root = "cli/scorecard.rs",
+    specs = [],
+    deps = [
+        ":classspec",
+        "//engine",
+        "//engine:adapters",
+        "//json",
+        "//pyjson",
+        "@rattle//library/std",
+    ],
+)
+
+# `bazel run //classspec:stations_table [-- --check]`: bench/stations_table.py's.
+rattle_binary(
+    name = "stations_table",
+    srcs = ["cli/stations_table.rs"],
+    cc_deps = [],
+    proofs = [],
+    proved = False,
+    root = "cli/stations_table.rs",
+    specs = [],
+    deps = [
+        ":classspec",
+        "//engine",
+        "//engine:adapters",
+        "//json",
+        "//pyjson",
+        "@rattle//library/std",
+    ],
+)
+
+# Golden tests on kept data, which need no Python and no git. See tests/lib.rs.
+rattle_library(
+    name = "golden",
+    srcs = glob(["tests/**"]),
+    proofs = [],
+    root = "tests/lib.rs",
+    specs = [],
+    deps = [
+        ":classspec",
+        "//engine",
+        "//gates",
+        "//json",
+        "//pyjson",
+        "@rattle//library/std",
+    ],
+)
+
+rattle_test(
+    name = "golden_test",
+    crate = ":golden",
+)
+
+# bench/test.py's tests of the scorecard, on the port. See bench/lib.rs.
+rattle_library(
+    name = "bench",
+    srcs = glob(["bench/**"]),
+    proofs = [],
+    root = "bench/lib.rs",
+    specs = [],
+    deps = [
+        ":classspec",
+        "//engine",
+        "//pyjson",
+        "@rattle//library/std",
+    ],
+)
+
+rattle_test(
+    name = "bench_test",
+    crate = ":bench",
+)

@@ -1,0 +1,89 @@
+{
+ "about": "The ids of bench/stations.json, as they were when the golden commands were made.",
+ "stations": [
+  {
+   "id": "schematic"
+  },
+  {
+   "id": "small"
+  },
+  {
+   "id": "stage"
+  },
+  {
+   "id": "ratings"
+  },
+  {
+   "id": "completeness"
+  },
+  {
+   "id": "circuit"
+  },
+  {
+   "id": "board"
+  },
+  {
+   "id": "factory"
+  },
+  {
+   "id": "firmware-settings"
+  },
+  {
+   "id": "papers"
+  },
+  {
+   "id": "materials"
+  },
+  {
+   "id": "heat-estimate"
+  },
+  {
+   "id": "firmware"
+  },
+  {
+   "id": "trip"
+  },
+  {
+   "id": "house"
+  },
+  {
+   "id": "relay"
+  },
+  {
+   "id": "jump"
+  },
+  {
+   "id": "sun"
+  },
+  {
+   "id": "wave"
+  },
+  {
+   "id": "loads"
+  },
+  {
+   "id": "heat"
+  },
+  {
+   "id": "surge"
+  },
+  {
+   "id": "closing"
+  },
+  {
+   "id": "weld"
+  },
+  {
+   "id": "sensing"
+  },
+  {
+   "id": "unplugged"
+  },
+  {
+   "id": "noise"
+  },
+  {
+   "id": "broken"
+  }
+ ]
+}

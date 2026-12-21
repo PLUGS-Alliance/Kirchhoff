@@ -1,0 +1,185 @@
+{
+ "stage": {
+  "switching": [
+   "100 kHz",
+   "K",
+   "design"
+  ],
+  "phases": [
+   "2 pieces",
+   "K",
+   "design"
+  ],
+  "magnetising": [
+   "5.4 uH",
+   "E",
+   "design"
+  ],
+  "primary": [
+   "5 turns",
+   "K",
+   "design"
+  ],
+  "secondary": [
+   "18 turns",
+   "K",
+   "design"
+  ],
+  "share": [
+   "93 %",
+   "E",
+   "design, what leaves of what is taken, checked by the circuit check"
+  ],
+  "link": [
+   "1 uF",
+   "E",
+   "design, summed over the parts"
+  ],
+  "leak": [
+   "1.5 %",
+   "?",
+   "typical, windings in three layers"
+  ],
+  "between": [
+   "40 pF",
+   "?",
+   "typical, from the primary to the secondary of one transformer"
+  ]
+ },
+ "panel": {
+  "open_voltage": [
+   "38.6 V",
+   "K",
+   "phono"
+  ],
+  "short_current": [
+   "9.2 A",
+   "K",
+   "phono"
+  ],
+  "cold": [
+   "118 %",
+   "E",
+   "typical, the open voltage at -40 °C against that at 25 °C, for a silicon panel"
+  ],
+  "best_voltage": [
+   "31.81 V",
+   "K",
+   "phono"
+  ],
+  "best_current": [
+   "8.96 A",
+   "K",
+   "phono"
+  ],
+  "store": [
+   "8.8188 mF",
+   "E",
+   "design, summed over the parts"
+  ]
+ },
+ "filter": {
+  "coil": [
+   "94 uH",
+   "E",
+   "design, summed over the parts"
+  ],
+  "choke_leak": [
+   "39.6 uH",
+   "E",
+   "design, summed over the parts"
+  ],
+  "resistance": [
+   "331 mohm",
+   "E",
+   "design, two coils, both windings of two chokes, two relays, fuse and shunt"
+  ],
+  "capacitor": [
+   "990 nF",
+   "E",
+   "design, summed over the parts"
+  ],
+  "bridge_resistance": [
+   "500 mohm",
+   "E",
+   "design, two switches at 100 degC"
+  ]
+ },
+ "sense": {
+  "reference": [
+   "3.3 V",
+   "K",
+   "design"
+  ],
+  "levels": [
+   "4096 steps",
+   "K",
+   "stm32, p. 1: 12 bits"
+  ],
+  "line_top": [
+   "998 kohm",
+   "E",
+   "design, summed over the parts"
+  ],
+  "line_bottom": [
+   "4.655 kohm",
+   "E",
+   "design, summed over the parts"
+  ],
+  "line_middle": [
+   "1.65 V",
+   "E",
+   "design, summed over the parts"
+  ],
+  "link_top": [
+   "998 kohm",
+   "E",
+   "design, summed over the parts"
+  ],
+  "link_bottom": [
+   "8.06 kohm",
+   "E",
+   "design, summed over the parts"
+  ],
+  "panel_top": [
+   "68 kohm",
+   "E",
+   "design, summed over the parts"
+  ],
+  "panel_bottom": [
+   "8.06 kohm",
+   "E",
+   "design, summed over the parts"
+  ],
+  "shunt": [
+   "20 mohm",
+   "E",
+   "design, summed over the parts"
+  ],
+  "gain": [
+   "32 pieces",
+   "K",
+   "stm32, Table 74"
+  ],
+  "noise": [
+   "1 steps",
+   "E",
+   "typical"
+  ],
+  "panel_turns": [
+   "2 turns",
+   "K",
+   "design, a sense winding on the first transformer"
+  ],
+  "panel_drop": [
+   "700 mV",
+   "E",
+   "typical, ES1J at a few milliamperes"
+  ],
+  "panel_hold": [
+   "7.6 ms",
+   "K",
+   "design, C29 of 100 nF and its divider of 76 kohm: so long does the reading last when no switch runs"
+  ]
+ }
+}

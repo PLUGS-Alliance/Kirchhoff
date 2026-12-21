@@ -1,0 +1,73 @@
+{
+ "stage": 6,
+ "name": "house",
+ "title": "The house",
+ "verdict": "pass",
+ "score": 1.0,
+ "parts": [
+  "inputs",
+  "house",
+  "gates",
+  "models",
+  "pool"
+ ],
+ "physical": "Rev 1: a test house built like a real home and run by the model, then real homes that share their data",
+ "rev": "Rev 0, digital",
+ "specification": "PLUGS Specification, Part 1 (plug-connected devices), micro-inverter class rev 0, common rev 0, PLUGS-Alliance/plugs@a3e957b",
+ "stamp": {
+  "specification": "PLUGS Specification, Part 1 (plug-connected devices), micro-inverter class rev 0, common rev 0, PLUGS-Alliance/plugs@a3e957b",
+  "specification_files": {
+   "specification/classes/micro-inverter.json": "08be0db8ee2b8d31471fff7485829d655ea0d44022430b35fa31d1d564b95127",
+   "specification/common.json": "b583be2918be0508564c13b184861b2d95b28370a1bd83d3189ca4cddfbb5820"
+  },
+  "limits": "requirements/limits/micro-inverter.json@ef3bd5a77b68",
+  "tests": "requirements/micro-inverter.json@1802ac126bc7",
+  "bench": "192 files of graders@ea8574485830",
+  "pool": "26 files@6dfbf90cc9ee",
+  "weights": "bench/weights.json@477975a134f1",
+  "id": "a491b13c4697"
+ },
+ "device": {
+  "placement": "the outdoor receptacle, which shares its branch with the dining room",
+  "gates_failed": [],
+  "shares": {
+   "heat": 0.00125,
+   "adds": 0.0,
+   "hides": 0.0125,
+   "voltage": 0.0
+  }
+ },
+ "hazards": [
+  {
+   "placement": "an 800 W kit, not built to the Specification, on one leg of the split kitchen receptacle",
+   "gates": [
+    "adds"
+   ],
+   "shares": {
+    "heat": 0.0,
+    "adds": 0.70625,
+    "hides": 0.0,
+    "voltage": 0.00875
+   }
+  }
+ ],
+ "pool": {
+  "score": 1.0,
+  "faulty": 5,
+  "missed": [],
+  "sound": 7,
+  "refused_sound": []
+ },
+ "inputs": {
+  "K": 10,
+  "E": 17,
+  "?": 24
+ },
+ "inputs_line": "51 inputs: 10 K, 17 E, 24 ?",
+ "models_agree": "6 of 6 comparisons with plugs-models heat",
+ "predictions_sha256": "3147694941e4c972526f807832b0ea2073a241f0329c7829cb6be4d232a3472c",
+ "why_not_yet": "The physical half needs a test house or 3 to 5 volunteer homes in Calgary, with a monitor on each circuit, thermocouples on the cable in the wall, and the device plugged in. Consent terms come first. Until then each figure here is a twin result.",
+ "check": "the check: predict now, measure at Rev 1; the gauge gate is a design check",
+ "counterpart": "a test house, then volunteer homes (Rev 1)",
+ "place_file": "places/house.json@fa0322576682"
+}

@@ -1,0 +1,26 @@
+load("@rattle//bazel:rules.bzl", "rattle_library", "rattle_test")
+
+# Stages 1 to 5 of the Bench, the device's life, ported from stages/s01_design.py to stages/s05_teardown.py. It shares
+# place's stage machinery (the context, the log, the stamp, Python's formats) and is run by //place:stages.
+rattle_library(
+    name = "lifecycle",
+    srcs = glob(["src/**"]),
+    proofs = [],
+    root = "src/lib.rs",
+    specs = [],
+    visibility = ["//visibility:public"],
+    deps = [
+        "//draw",
+        "//family",
+        "//json",
+        "//lifecycle/judge",
+        "//place",
+        "@rattle//library/std",
+    ],
+)
+
+rattle_test(
+    name = "lifecycle_test",
+    size = "small",
+    crate = ":lifecycle",
+)

@@ -1,0 +1,16 @@
+{
+  "about": "The revision of PLUGS's Specification that this device's requirements, test stations and design checks were graded against. Every Bench score names it, through stages/common.py's stamp. The files themselves stay in PLUGS's own repository; here they are named by commit and hash, so a changed file shows. Nothing in them is adopted: they are drafts.",
+  "name": "PLUGS Specification, Part 1 (plug-connected devices)",
+  "class": "micro-inverter",
+  "rev": "class rev 0, common rev 0",
+  "status": "draft: nothing here is adopted",
+  "written": "2026-12-19",
+  "repository": "PLUGS-Alliance/plugs",
+  "commit": "a3e957b",
+  "files": {
+    "specification/classes/micro-inverter.json": "08be0db8ee2b8d31471fff7485829d655ea0d44022430b35fa31d1d564b95127",
+    "specification/common.json": "b583be2918be0508564c13b184861b2d95b28370a1bd83d3189ca4cddfbb5820"
+  },
+  "scheme": "Lean turn 18 of the scheme, of 18 December 2026 (declare, protect, publish; scope at the connection)",
+  "pinned": "2026-12-20"
+}

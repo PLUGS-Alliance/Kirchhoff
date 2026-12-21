@@ -1,0 +1,131 @@
+{
+ "duration_api_ms": 150269,
+ "stop_reason": "end_turn",
+ "session_id": "55f220c5-fcc4-4ba6-ad85-e02ac02d9107",
+ "total_cost_usd": 0.23058800000000002,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 10976,
+  "cache_read_input_tokens": 0,
+  "output_tokens": 18668,
+  "output_tokens_details": {
+   "thinking_tokens": 15636
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 10976,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 18668,
+    "cache_read_input_tokens": 0,
+    "cache_creation_input_tokens": 10976,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 10976
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-sonnet-5-5": {
+   "inputTokens": 2,
+   "outputTokens": 18668,
+   "cacheReadInputTokens": 0,
+   "cacheCreationInputTokens": 10976,
+   "webSearchRequests": 0,
+   "costUSD": 0.23058800000000002,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 15636,
+   "canonicalModel": "claude-sonnet-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 1,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "{\"verdicts\":[\n{\"id\":\"X01\",\"verdict\":\"sound\",\"why\":\"A 10 ohm / 1 uF RC filter on the analog supply is a normal fix and costs only about 10 mV of drop.\"},\n{\"id\":\"X02\",\"verdict\":\"breaks\",\"why\":\"VI and VK are swapped on the controller pins, so the current loop reads the link divider and the weld check reads the shunt.\"},\n{\"id\":\"X03\",\"verdict\":\"sound\",\"why\":\"1 uF X2 is a proper mains cap; the 36.4 kohm bleeder still gives tau of about 60 ms, which decays 170 V to roughly 32 V in 100 ms.\"},\n{\"id\":\"X04\",\"verdict\":\"breaks\",\"why\":\"Without the link varistor the 600 V bridge FETs and SiC diodes see the roughly 3 kA surge clamped only by RV1, well above 600 V.\"},\n{\"id\":\"X05\",\"verdict\":\"sound\",\"why\":\"The shunt is non-polar and both pins simply swap nets, so the connection is unchanged.\"},\n{\"id\":\"X06\",\"verdict\":\"sound\",\"why\":\"Sensing the line before F1 instead of after it reads the same grid voltage.\"},\n{\"id\":\"X07\",\"verdict\":\"sound\",\"why\":\"GNDM is tied to HRET by R23, so C39 still returns to the same node.\"},\n{\"id\":\"X08\",\"verdict\":\"sound\",\"why\":\"R9 is a zero-ohm tie, so joining the nets directly is electrically identical.\"},\n{\"id\":\"X09\",\"verdict\":\"breaks\",\"why\":\"A 250 V MLCC is not an X2 cap and is stressed by the surge-clamped voltage of about 400 V or more, so it can crack and short across the line.\"},\n{\"id\":\"X10\",\"verdict\":\"breaks\",\"why\":\"Q5 gets the low-side drive and Q6 the high-side drive, so the leg is driven with the wrong signals and gate references.\"},\n{\"id\":\"X11\",\"verdict\":\"breaks\",\"why\":\"A 1206 chip is rated about 0.25 W, but the snubber dissipates roughly 0.6 to 0.9 W (about 50 to 60 V across 3.9 kohm), so R2 overheats.\"},\n{\"id\":\"X12\",\"verdict\":\"sound\",\"why\":\"One of six parallel 100 nF decoupling caps on M33 is redundant.\"},\n{\"id\":\"X13\",\"verdict\":\"breaks\",\"why\":\"With 3.3 uF the bleeder tau is about 144 ms for the total cap, so about 85 V remains after 100 ms, above 34 V; the relay-close rush is also 10 times higher.\"},\n{\"id\":\"X14\",\"verdict\":\"breaks\",\"why\":\"Both phases switch together instead of interleaved, so ripple on the input caps reaches about 11 A rms, above the 4 x 2.72 A = 10.9 A rating.\"},\n{\"id\":\"X15\",\"verdict\":\"sound\",\"why\":\"100 kohm pull-downs on the PWM inputs keep the gates off at reset and do not load the controller outputs.\"},\n{\"id\":\"X16\",\"verdict\":\"breaks\",\"why\":\"A varistor from LE to PGND joins the mains side to the panel side, which requirement 7 allows only through a transformer or a Y cap.\"},\n{\"id\":\"X17\",\"verdict\":\"sound\",\"why\":\"1 kohm with 1 nF gives tau of 1 us, the same as 2.2 kohm with 470 pF, so the current sense is unchanged.\"},\n{\"id\":\"X18\",\"verdict\":\"breaks\",\"why\":\"Removing R34 cuts the LINK divider from VK, which then reads 0 V, so the weld check cannot see the 170 V link.\"},\n{\"id\":\"X19\",\"verdict\":\"breaks\",\"why\":\"Without R18 the high-side driver's reference KA is no longer tied to AC1, so the bootstrap/floating supply for Q3 has no defined reference.\"},\n{\"id\":\"X20\",\"verdict\":\"unsure\",\"why\":\"The internal HSI is only about 1 % accurate (about 0.6 Hz at 60 Hz) against the 59/61 Hz trip window, but whether the firmware can run without the crystal is not stated.\"},\n{\"id\":\"X21\",\"verdict\":\"breaks\",\"why\":\"R4 is the only series path between OG2 and G2, so removing it leaves Q2 undriven and phase 2 dead.\"},\n{\"id\":\"X22\",\"verdict\":\"breaks\",\"why\":\"A hot threshold of 97 ohm corresponds to about 230 degC on the NTC instead of about 100 degC, so over-temperature protection never acts before parts exceed their limits.\"},\n{\"id\":\"X23\",\"verdict\":\"breaks\",\"why\":\"Setting the maximum push to 0 % disables the active anti-islanding perturbation, so a matched load may not be detected within 160 ms.\"},\n{\"id\":\"X24\",\"verdict\":\"sound\",\"why\":\"Both windings keep the same orientation and one stays in each line, so the common-mode choke works the same.\"},\n{\"id\":\"X25\",\"verdict\":\"breaks\",\"why\":\"The UCC21520 gate supplies would sit on PVA, which can reach 38.6 V, above the driver's 25 V VDD limit.\"},\n{\"id\":\"X26\",\"verdict\":\"breaks\",\"why\":\"A 0603 is rated about 75 V working voltage, but R33 sees roughly 85 V or more from the 170 V link, and more during surges.\"},\n{\"id\":\"X27\",\"verdict\":\"breaks\",\"why\":\"Sensing at LF after the relay means the controller loses sight of the grid when the relays are open, so it cannot decide to reconnect.\"},\n{\"id\":\"X28\",\"verdict\":\"breaks\",\"why\":\"With drain and source swapped, the body diode conducts from KD2 to ground and keeps the neutral relay coil energised, so the line cannot be opened.\"},\n{\"id\":\"X29\",\"verdict\":\"breaks\",\"why\":\"Without the pull-down, the Q7 gate floats while the controller pin is high-Z at reset or boot, so the line relay can close at random; this is a safety fail-safe part.\"},\n{\"id\":\"X30\",\"verdict\":\"sound\",\"why\":\"A 22 uF 25 V MLCC on the 12 V rail is fine and the LDO stays stable with more output capacitance.\"},\n{\"id\":\"X31\",\"verdict\":\"breaks\",\"why\":\"EN tied to GNDP disables the 12 V LDO, so the gate drivers get no supply.\"},\n{\"id\":\"X32\",\"verdict\":\"breaks\",\"why\":\"850 steps doubles the switching frequency to 200 kHz, putting the fundamental inside the 150 kHz to 5 MHz class B band, and switching and core losses double.\"},\n{\"id\":\"X33\",\"verdict\":\"breaks\",\"why\":\"The 12 V module outputs are swapped, so M12 sits at 0 V and GNDM at +12 V, reversing the whole mains-side logic supply.\"},\n{\"id\":\"X34\",\"verdict\":\"breaks\",\"why\":\"The clamp cap sees about 47 V reflected voltage plus overshoot, so a 50 V part with DC-bias derating is overstressed.\"},\n{\"id\":\"X35\",\"verdict\":\"breaks\",\"why\":\"C2 is an electrolytic connected backwards across the 38 V panel bus.\"},\n{\"id\":\"X36\",\"verdict\":\"breaks\",\"why\":\"R47 in 0603 carries 3.3 mA from 120 V, which is about 0.099 W, above the 0.1 W rating derated to roughly 0.088 W at 80 degC.\"},\n{\"id\":\"X37\",\"verdict\":\"unsure\",\"why\":\"C40 now sits across LE-LG instead of returning to PGND, so common-mode attenuation drops by about half, but the EMI margin is not known.\"},\n{\"id\":\"X38\",\"verdict\":\"sound\",\"why\":\"The relay coil is non-polar and the flyback diode still sits across it correctly, so swapping the coil pins changes nothing.\"},\n{\"id\":\"X39\",\"verdict\":\"sound\",\"why\":\"A longer reconnect wait (about 2 s instead of 1.8 s) only delays re-entry and meets the same requirements.\"},\n{\"id\":\"X40\",\"verdict\":\"breaks\",\"why\":\"The weld threshold of 300 V is above the roughly 170 V peak the link can reach, so a welded relay is never detected.\"},\n{\"id\":\"X41\",\"verdict\":\"breaks\",\"why\":\"D7 reversed blocks the sense winding signal, so VP reads 0 V and the panel voltage tracking fails.\"},\n{\"id\":\"X42\",\"verdict\":\"breaks\",\"why\":\"The relay flyback diode is reversed, so nothing clamps the 1.2 H coil kick when Q8 turns off and BSS138 (50 V) avalanches.\"},\n{\"id\":\"X43\",\"verdict\":\"sound\",\"why\":\"A 1206 gate resistor with the same 47 ohm value is fine and has more power rating.\"},\n{\"id\":\"X44\",\"verdict\":\"breaks\",\"why\":\"Q4 reversed makes its body diode conduct from AC1 to BRET, so Q3 on shorts the link through it.\"},\n{\"id\":\"X45\",\"verdict\":\"sound\",\"why\":\"A 220 nF clamp cap gives tau of about 0.86 ms with 3.9 kohm, still fine for the clamp, and the voltage rating is unchanged.\"}\n]}",
+ "ttft_ms": 131912,
+ "type": "result",
+ "duration_ms": 153497,
+ "uuid": "87ccad9e-1047-4fc2-a78e-a3f2f74f5952",
+ "ttft_stream_ms": 1166,
+ "time_to_request_ms": 371,
+ "time_to_request_phases_ms": {
+  "other": 64,
+  "system_prompt": 1,
+  "resume_other": 1,
+  "process_user_input": 4,
+  "input_attachments": 48,
+  "input_hooks": 3,
+  "transcript_persist": 142,
+  "tool_pool_refresh": 6,
+  "init_message": 17,
+  "engine_pickup": 8,
+  "message_prep": 1,
+  "model_config_wait": 7,
+  "autocompact": 8,
+  "query_setup": 5,
+  "model_gates": 0,
+  "tool_schema_build": 8,
+  "message_normalization": 7,
+  "client_creation": 25,
+  "request_build": 16
+ },
+ "turn_start_resume_kind": "none",
+ "process_turn_index": 0,
+ "time_to_request_loop_lag_ms": 130,
+ "time_to_request_cpu_ms": 321,
+ "time_to_request_major_faults": 0,
+ "input_attachments_detail": {
+  "slowest_producer": "session_settings",
+  "slowest_producer_ms": 39,
+  "cpu_ms": 41,
+  "major_faults": 0
+ },
+ "first_content_frame_ms": 1166,
+ "queued_turn_count": 0,
+ "result_index": 0
+}

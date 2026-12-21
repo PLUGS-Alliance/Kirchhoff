@@ -1,0 +1,12 @@
+load("@rattle//bazel:rules.bzl", "rattle_binary")
+
+# `gates complete|small|score|best`: reads the files and prints what the `gates` crate finds, as JSON.
+rattle_binary(
+    name = "gates_cli",
+    o3 = True,
+    deps = [
+        "//gates",
+        "//json",
+        "@rattle//library/std",
+    ],
+)

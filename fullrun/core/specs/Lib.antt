@@ -1,0 +1,30 @@
+-- What the full run promises (src/pairs.rt, src/verdict.rt, src/kept.rt).
+
+from Prim.Native.Nat use suc, zero, ℕ
+from RattleGenerated.Prelude use Bool, List, [], cond, eqb, false, true, ◌&&◌, ◌++◌, ◌+◌, ◌∷◌
+from Rattle.fullrun_core.types use kept-Verdict, Fail
+
+-- The runs of one profile's lane: (p, 0), (p, 1), …, (p, s - 1).
+abbrev pub row : ℕ → ℕ → List (ℕ × ℕ)
+row p zero = []
+row p (suc s) = row p s ++ [ (p, s) ]
+
+-- The runs of the first n profiles' lanes, m steps each, profile by profile.
+abbrev pub pairs : ℕ → ℕ → List (ℕ × ℕ)
+pairs zero m = []
+pairs (suc n) m = pairs n m ++ row n m
+
+-- How many times the run (p, s) stands in a list of runs.
+abbrev pub times : ℕ → ℕ → List (ℕ × ℕ) → ℕ
+times p s [] = 0
+times p s (x ∷ rest) = cond (eqb x.0 p && eqb x.1 s) 1 0 + times p s rest
+
+-- Whether every step of a run ended with 0.
+abbrev pub all_zero : List ℕ → Bool
+all_zero [] = true
+all_zero (x ∷ rest) = cond (eqb x 0) (all_zero rest) false
+
+-- The names of the stations whose verdict is fail, in their order.
+abbrev pub failing : List (List ℕ × kept-Verdict) → List (List ℕ)
+failing [] = []
+failing (x ∷ rest) = elim x.1 [ Fail ↦ [ x.0 ] | _ ↦ [] ] ++ failing rest

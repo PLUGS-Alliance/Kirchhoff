@@ -1,0 +1,31 @@
+{
+ "stage": 9,
+ "about": "Fleets in a province, each set to one profile of trip settings, and one event: a frequency or a voltage held at a level for a time. A faulty case either trips the fleet in an event that the province asks units to ride through (Specification H7: Hydro-Québec's own list in Québec; IEEE 1547 Category II elsewhere), or leaves it on past the time that the province's utility allows (H5, H6). The labels come from the profile's settings, the event and the province's rules, by hand, and not from the stage's code. Settings are the Specification's settings_by_utility, from each utility's own text (2026-12-19).",
+ "cases": [
+  {"case": "units locked to BC Hydro's fixed profile, in Québec, at 58.8 Hz for 30 s", "faulty": true,
+   "fault": "They trip under 59 Hz in 0.16 s. Québec asks them to stay on from 58.5 to 59.4 Hz for 660 s.",
+   "profile": "BC Hydro, fixed", "province": "Québec", "event": {"kind": "frequency", "level": 58.8, "for": 30}},
+  {"case": "units set to trip at 59.5 Hz, in Alberta, at 59.3 Hz for 10 s", "faulty": true,
+   "fault": "They trip in 0.16 s. Category II asks them to stay on from 58.8 to 61.2 Hz.",
+   "profile": "set at 59.5 Hz", "province": "Alberta", "event": {"kind": "frequency", "level": 59.3, "for": 10}},
+  {"case": "units that trip under 88 % in 0.16 s, in Québec, at 80 % for 3 s", "faulty": true,
+   "fault": "Québec asks them to stay on from 70 to 88 % for 20 s.",
+   "profile": "88 % in 0.16 s", "province": "Québec", "event": {"kind": "voltage", "level": 80, "for": 3}},
+  {"case": "this device's BC Hydro profile, in Alberta, at 58.9 Hz for 10 s", "faulty": true,
+   "fault": "It trips under 59 Hz in 0.16 s. Category II asks units to stay on from 58.8 to 61.2 Hz.",
+   "profile": "BC Hydro, fixed", "province": "Alberta", "event": {"kind": "frequency", "level": 58.9, "for": 10}},
+  {"case": "units with their frequency trip turned off, in Alberta, at 56.3 Hz for 2 s", "faulty": true,
+   "fault": "FortisAlberta wants them off within 0.16 s under 56.5 Hz. They stay on.",
+   "profile": "no frequency trip", "province": "Alberta", "event": {"kind": "frequency", "level": 56.3, "for": 2}},
+  {"case": "FortisAlberta's profile, in Alberta, at 59.3 Hz for 10 s", "faulty": false,
+   "fault": "", "profile": "FortisAlberta", "province": "Alberta", "event": {"kind": "frequency", "level": 59.3, "for": 10}},
+  {"case": "Hydro-Québec's profile, in Québec, at 58.8 Hz for 30 s", "faulty": false,
+   "fault": "", "profile": "Hydro-Québec", "province": "Québec", "event": {"kind": "frequency", "level": 58.8, "for": 30}},
+  {"case": "BC Hydro's fixed profile, in British Columbia, at 59.3 Hz for 10 s", "faulty": false,
+   "fault": "", "profile": "BC Hydro, fixed", "province": "British Columbia", "event": {"kind": "frequency", "level": 59.3, "for": 10}},
+  {"case": "BC Hydro's fixed profile, in British Columbia, at 56.3 Hz for 2 s", "faulty": false,
+   "fault": "", "profile": "BC Hydro, fixed", "province": "British Columbia", "event": {"kind": "frequency", "level": 56.3, "for": 2}},
+  {"case": "Hydro One's profile, in Ontario, at 80 % for 3 s", "faulty": false,
+   "fault": "", "profile": "Hydro One", "province": "Ontario", "event": {"kind": "voltage", "level": 80, "for": 3}}
+ ]
+}

@@ -1,0 +1,276 @@
+-- The class specification's indexes over the real numbers: what `src/best.rs` and `bench/classspec.py` compute in
+-- binary64, against the reference and against the best so far.
+--
+--     raw more v b       = v / b               raw less v b = b / v        a figure v beside another b, turned so
+--                                                                          that more is better
+--     ratio k r          = clamp lo hi (raw r)                             held in [lo, hi]
+--     index k rs         = exp (Σ w · ln (ratio k r))                      the weighted geometric mean
+--     decided passed k rs = index k rs when every gate holds, 0 when one fails
+--
+-- Against the reference, b is the reference's figure and [lo, hi] = [1/3, 3]; `gates/specs/Score.antt` states the
+-- Bench's own score with the ratios given. Against the best so far, b is the best figure that any ranked design has
+-- reached and [lo, hi] = [1/3, 1] (bench/classspec.json's `against_best`). What follows, for any bounds with
+-- 0 < lo ≤ hi: a failed gate gives 0; each ratio lies in [lo, hi]; a design that holds the other figure on every
+-- row scores 1 when lo ≤ 1 ≤ hi; against the best (hi = 1) a design at least as good as the best on every row scores
+-- 1; and the index never falls when a figure improves and the rest stay.
+
+from reals.Analysis.Exp use exp, exp-zero, exp_mono, exp_reflects
+from reals.Analysis.Log use exp-log, log, log-exp
+from reals.Dedekind use ℝ
+from reals.Dedekind.Real use ℝ_archimedean, ℝ_complete, ℝ_field
+from reals.Field.CompleteField use inv, max, min, 𝟘, 𝟙, ◌*◌, ◌+◌, ◌<◌, ◌≤◌
+from reals.Field.FieldLaws use
+    <_of_<_of_≤, add-zero, add_comm, add_mono, max-eq_right, min-eq_left, mul-inv, mul-one, mul-zero, one-mul,
+    mul_comm, zero-add, ≤_of_<, ≤_refl, ≤_trans
+from reals.Field.Size use In, add_nonneg, mul_mono, zero-≤-one, ≤_of_≡
+from reals.Field.Strict use In-clamp, clamp, clamp_inside, clamp_mono, inv-pos, inv_anti, zero-lt-one
+from std.Bool use Bool, cond, false, true
+from std.List use Forall₂, List, [], ◌∷◌
+from std.Logic use inl, inr
+from std.Path use ap, refl, subst, subst₂, sym, ◌∙◌, ◌≡◌
+
+-- Which way a figure is better.
+pub data Sense : Type 0 where
+  more : Sense
+  less : Sense
+
+-- The bounds a ratio is held in.
+pub record Bounds : Type 1 where
+  pub lo : ℝ
+  pub hi : ℝ
+  pub lo_pos : 𝟘 < lo
+  pub ordered : lo ≤ hi
+
+-- One row of the index: a figure of merit, its weight, which way it is better and the figure it is set beside (the
+-- reference's, or the best so far), with the design's own figure.
+pub record Row : Type 1 where
+  pub weight : ℝ
+  pub sense : Sense
+  pub other : ℝ
+  pub other_pos : 𝟘 < other
+  pub value : ℝ
+  pub value_pos : 𝟘 < value
+
+-- v / b where more is better, b / v where less is: (v / b)^d with d = +1 or −1.
+pub turned : Sense → (v b : ℝ) → 𝟘 < v → 𝟘 < b → ℝ
+turned more v b p q = v * inv b (inr q)
+turned less v b p q = b * inv v (inr p)
+
+pub raw : Row → ℝ
+raw r = turned r.sense r.value r.other r.value_pos r.other_pos
+
+pub ratio : Bounds → Row → ℝ
+ratio k r = clamp k.lo k.hi (raw r)
+
+-- Each ratio lies in [lo, hi].
+pub within : (k : Bounds) (r : Row) → In k.lo k.hi (ratio k r)
+unfolding ratio
+within k r = In-clamp k.lo k.hi (raw r) k.ordered
+
+ratio_pos : (k : Bounds) (r : Row) → 𝟘 < ratio k r
+ratio_pos k r = <_of_<_of_≤ _ _ _ k.lo_pos (within k r).0
+
+-- Σ w · ln (ratio), from the first row.
+pub logsum : Bounds → List Row → ℝ
+logsum k [] = 𝟘
+logsum k (r ∷ rest) = r.weight * log (ratio k r) (ratio_pos k r) + logsum k rest
+
+pub index : Bounds → List Row → ℝ
+index k rs = exp (logsum k rs)
+
+pub decided : Bool → Bounds → List Row → ℝ
+decided passed k rs = cond passed (index k rs) 𝟘
+
+-- A failed gate gives 0, whatever the figures.
+pub failed : (k : Bounds) (rs : List Row) → decided false k rs ≡ 𝟘
+unfolding decided
+failed k rs = refl
+
+-- When every gate holds, the index is the weighted geometric mean, as written.
+pub as_written : (k : Bounds) (rs : List Row) → decided true k rs ≡ exp (logsum k rs)
+unfolding decided index
+as_written k rs = refl
+
+-- What holds of every row of a list.
+pub data Each {κ} (P : Row → Type κ) : List Row → Type (1 ⊔ κ) where
+  nil : Each P []
+  cons : {r : Row} {rs : List Row} → P r → Each P rs → Each P (r ∷ rs)
+
+-- The logarithm keeps order (as in gates/specs/Score.antt, which does not export it).
+log_mono : (x y : ℝ) (h : 𝟘 < x) (k : 𝟘 < y) → x ≤ y → log x h ≤ log y k
+log_mono x y h k le =
+    exp_reflects (log x h) (log y k)
+      (≤_trans _ _ _ (≤_of_≡ _ _ (exp-log x h)) (≤_trans _ _ _ le (≤_of_≡ _ _ (sym (exp-log y k)))))
+
+log-one : (h : 𝟘 < 𝟙) → log 𝟙 h ≡ 𝟘
+log-one = subst (λ y. (k : 𝟘 < y) → log y k ≡ 𝟘) exp-zero (log-exp 𝟘)
+
+log_at_one : (x : ℝ) → x ≡ 𝟙 → (h : 𝟘 < x) → log x h ≡ 𝟘
+log_at_one x e = subst (λ y. (h : 𝟘 < y) → log y h ≡ 𝟘) (sym e) log-one
+
+-- Rows whose ratios are all 1 sum to 0.
+logsum-ones : (k : Bounds) (rs : List Row) → Each (λ r. ratio k r ≡ 𝟙) rs → logsum k rs ≡ 𝟘
+unfolding logsum
+logsum-ones k [] e = refl
+logsum-ones k (r ∷ rs) (Each.cons one rest) =
+    ap (λ l. r.weight * l + logsum k rs) (log_at_one (ratio k r) one (ratio_pos k r))
+      ∙ ap (λ m. m + logsum k rs) (mul-zero r.weight)
+      ∙ zero-add (logsum k rs)
+      ∙ logsum-ones k rs rest
+
+index-ones : (k : Bounds) (rs : List Row) → Each (λ r. ratio k r ≡ 𝟙) rs → index k rs ≡ 𝟙
+unfolding index
+index-ones k rs e = ap exp (logsum-ones k rs e) ∙ exp-zero
+
+-- A row that holds the other figure itself: the reference beside itself, or the design that set the best so far.
+pub Holds : Row → Type 1
+Holds r = r.value ≡ r.other
+
+turned-same : (s : Sense) (v b : ℝ) (p : 𝟘 < v) (q : 𝟘 < b) → v ≡ b → turned s v b p q ≡ 𝟙
+unfolding turned
+turned-same more v b p q e = ap (λ x. x * inv b (inr q)) e ∙ mul-inv b (inr q)
+turned-same less v b p q e = ap (λ x. x * inv v (inr p)) (sym e) ∙ mul-inv v (inr p)
+
+ratio-same : (k : Bounds) → k.lo ≤ 𝟙 → 𝟙 ≤ k.hi → (r : Row) → Holds r → ratio k r ≡ 𝟙
+unfolding ratio raw Holds
+ratio-same k a b r e =
+    ap (clamp k.lo k.hi) (turned-same r.sense r.value r.other r.value_pos r.other_pos e) ∙ clamp_inside k.lo k.hi 𝟙 (a, b)
+
+each-same : (k : Bounds) → k.lo ≤ 𝟙 → 𝟙 ≤ k.hi → (rs : List Row) → Each Holds rs → Each (λ r. ratio k r ≡ 𝟙) rs
+each-same k a b [] Each.nil = Each.nil
+each-same k a b (r ∷ rs) (Each.cons one rest) = Each.cons (ratio-same k a b r one) (each-same k a b rs rest)
+
+-- A design that holds the other figure on every row scores 1, when 1 lies in [lo, hi]: the reference beside itself,
+-- and against the best so far, a design that holds the best on every figure.
+pub holds_scores_one : (k : Bounds) → k.lo ≤ 𝟙 → 𝟙 ≤ k.hi → (rs : List Row) → Each Holds rs → index k rs ≡ 𝟙
+holds_scores_one k a b rs e = index-ones k rs (each-same k a b rs e)
+
+-- At least as good as the other figure: no less where more is better, no more where less is.
+pub beats : Sense → ℝ → ℝ → Type 0
+beats more v b = b ≤ v
+beats less v b = v ≤ b
+
+pub Beats : Row → Type 0
+Beats r = beats r.sense r.value r.other
+
+-- 1 ≤ x · inv b when b ≤ x.
+one_below : (b x : ℝ) (q : 𝟘 < b) → b ≤ x → 𝟙 ≤ x * inv b (inr q)
+one_below b x q le =
+    ≤_trans _ _ _ (≤_of_≡ _ _ (sym (mul-inv b (inr q)) ∙ mul_comm b _))
+      (≤_trans _ _ _ (mul_mono (inv b (inr q)) b x (≤_of_< _ _ (inv-pos b (inr q) q)) le) (≤_of_≡ _ _ (mul_comm _ x)))
+
+turned-beats : (s : Sense) (v b : ℝ) (p : 𝟘 < v) (q : 𝟘 < b) → beats s v b → 𝟙 ≤ turned s v b p q
+unfolding turned beats
+turned-beats more v b p q le = one_below b v q le
+turned-beats less v b p q le = one_below v b p le
+
+ratio-beats : (k : Bounds) → k.hi ≡ 𝟙 → (r : Row) → Beats r → ratio k r ≡ 𝟙
+unfolding ratio raw Beats clamp
+ratio-beats k top r le =
+    let one : 𝟙 ≤ raw r = turned-beats r.sense r.value r.other r.value_pos r.other_pos le in
+    let lo : k.lo ≤ 𝟙 = subst (λ h. k.lo ≤ h) top k.ordered in
+    ap (λ h. max k.lo (min h (raw r))) top
+      ∙ ap (max k.lo) (min-eq_left ℝ 𝟙 (raw r) one)
+      ∙ max-eq_right ℝ k.lo 𝟙 lo
+
+each-beats : (k : Bounds) → k.hi ≡ 𝟙 → (rs : List Row) → Each Beats rs → Each (λ r. ratio k r ≡ 𝟙) rs
+each-beats k top [] Each.nil = Each.nil
+each-beats k top (r ∷ rs) (Each.cons one rest) = Each.cons (ratio-beats k top r one) (each-beats k top rs rest)
+
+-- Against the best so far (hi = 1), a design at least as good as the best on every figure scores 1.
+pub best_scores_one : (k : Bounds) → k.hi ≡ 𝟙 → (rs : List Row) → Each Beats rs → index k rs ≡ 𝟙
+best_scores_one k top rs e = index-ones k rs (each-beats k top rs e)
+
+-- A value no worse: no less where more is better, no more where less is.
+pub improves : Sense → ℝ → ℝ → Type 0
+improves more v w = v ≤ w
+improves less v w = w ≤ v
+
+-- The second row is the first with a value no worse, and the first's weight is not below 0: one figure improves
+-- and the rest of the row stays.
+pub Better : Row → Row → Type 1
+Better r s = (s ≡ record r { value = s.value; value_pos = s.value_pos }) × (𝟘 ≤ r.weight) × improves r.sense r.value s.value
+
+turned_mono : (s : Sense) (b v w : ℝ) (pb : 𝟘 < b) (p : 𝟘 < v) (q : 𝟘 < w)
+    → improves s v w → turned s v b p pb ≤ turned s w b q pb
+unfolding turned improves
+turned_mono more b v w pb p q le =
+    subst₂ ◌≤◌ (mul_comm _ v) (mul_comm _ w) (mul_mono (inv b (inr pb)) v w (≤_of_< _ _ (inv-pos b (inr pb) pb)) le)
+turned_mono less b v w pb p q le = mul_mono b _ _ (≤_of_< _ _ pb) (inv_anti w v (inr q) (inr p) q le)
+
+step : (k : Bounds) (r s : Row) → Better r s
+    → r.weight * log (ratio k r) (ratio_pos k r) ≤ s.weight * log (ratio k s) (ratio_pos k s)
+unfolding ratio raw Better
+step k r s (e, nonneg, better) =
+    let moved = record r { value = s.value; value_pos = s.value_pos } in
+    let base : r.weight * log (ratio k r) (ratio_pos k r) ≤ moved.weight * log (ratio k moved) (ratio_pos k moved) =
+        mul_mono r.weight _ _ nonneg
+          (log_mono _ _ _ _
+            (clamp_mono k.lo k.hi _ _
+              (turned_mono r.sense r.other r.value s.value r.other_pos r.value_pos s.value_pos better))) in
+    subst (λ x. r.weight * log (ratio k r) (ratio_pos k r) ≤ x.weight * log (ratio k x) (ratio_pos k x)) (sym e) base
+
+logsum_mono : (k : Bounds) (rs ss : List Row) → Forall₂ Better rs ss → logsum k rs ≤ logsum k ss
+unfolding logsum
+logsum_mono k [] [] Forall₂.nil = ≤_refl (logsum k [])
+logsum_mono k [] (s ∷ ss) x = elim x [ ]
+logsum_mono k (r ∷ rs) [] x = elim x [ ]
+logsum_mono k (r ∷ rs) (s ∷ ss) (Forall₂.cons b rest) =
+    let one = step k r s b in
+    let others = logsum_mono k rs ss rest in
+    ≤_trans _ _ _
+      (add_mono ℝ _ _ (logsum k rs) one)
+      (subst₂ ◌≤◌ (add_comm _ _) (add_comm _ _) (add_mono ℝ _ _ (s.weight * log (ratio k s) (ratio_pos k s)) others))
+
+-- The index never falls when one figure improves and the rest stay, nor when several do.
+pub never_falls : (k : Bounds) (rs ss : List Row) → Forall₂ Better rs ss → index k rs ≤ index k ss
+unfolding index
+never_falls k rs ss better = exp_mono _ _ (logsum_mono k rs ss better)
+
+-- The two bounds the class specification uses: [1/3, 3] against the reference, [1/3, 1] against the best so far
+-- (bench/classspec.json's `against_best`).
+pub three : ℝ
+three = (𝟙 + 𝟙) + 𝟙
+
+one-≤-three : 𝟙 ≤ three
+unfolding three
+one-≤-three =
+    ≤_trans _ _ _ (≤_of_≡ _ _ (sym (zero-add 𝟙)))
+      (add_mono ℝ 𝟘 (𝟙 + 𝟙) 𝟙 (add_nonneg 𝟙 𝟙 (zero-≤-one ℝ) (zero-≤-one ℝ)))
+
+three-pos : 𝟘 < three
+three-pos = <_of_<_of_≤ _ _ _ (zero-lt-one ℝ) one-≤-three
+
+pub third : ℝ
+third = inv three (inr three-pos)
+
+third-pos : 𝟘 < third
+unfolding third
+third-pos = inv-pos three (inr three-pos) three-pos
+
+third-≤-one : third ≤ 𝟙
+unfolding third
+third-≤-one =
+    ≤_trans _ _ _ (inv_anti 𝟙 three (inr (zero-lt-one ℝ)) (inr three-pos) (zero-lt-one ℝ) one-≤-three)
+      (≤_of_≡ _ _ (sym (one-mul (inv 𝟙 (inr (zero-lt-one ℝ)))) ∙ mul-inv 𝟙 (inr (zero-lt-one ℝ))))
+
+pub against_reference : Bounds
+against_reference = record { lo = third; hi = three; lo_pos = third-pos; ordered = ≤_trans _ _ _ third-≤-one one-≤-three }
+
+pub against_best : Bounds
+against_best = record { lo = third; hi = 𝟙; lo_pos = third-pos; ordered = third-≤-one }
+
+-- Each ratio against the best so far lies in [1/3, 1].
+pub best_within : (r : Row) → In third 𝟙 (ratio against_best r)
+unfolding against_best
+best_within r = within against_best r
+
+-- The reference beside itself scores 1.
+pub reference_scores_one : (rs : List Row) → Each Holds rs → index against_reference rs ≡ 𝟙
+unfolding against_reference
+reference_scores_one rs e = holds_scores_one against_reference third-≤-one one-≤-three rs e
+
+-- A design at least as good as the best so far on every figure scores 1 against it.
+pub best_on_every_figure : (rs : List Row) → Each Beats rs → index against_best rs ≡ 𝟙
+unfolding against_best
+best_on_every_figure rs e = best_scores_one against_best refl rs e

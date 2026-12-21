@@ -1,0 +1,12 @@
+//! The score's decision, in plain Rattle with its contract: the formula's value when every gate holds, and 0 when one fails.
+//! `specs/Gate.antt` says what `decided` is; `specs/Score.antt` says, over the real numbers, what the value is.
+
+ghost { from Rattle.gates.specs.Gate use decided };
+
+/// The score that the Bench keeps, given whether every gate held and what the formula gave.
+#[total]
+pub fn decide(passed: bool, value: f64) -> f64
+    ensures { result ≡ decided passed value }
+{
+    if passed { value } else { 0.0 }
+}

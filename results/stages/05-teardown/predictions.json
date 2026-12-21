@@ -1,0 +1,54 @@
+{
+ "predictions": [
+  {
+   "mark": "?",
+   "p5": 8.129046646382005,
+   "p50": 11.05110750667048,
+   "p95": 15.858794191029066,
+   "source": "the step table, each time a guess; the masses from the materials file",
+   "unit": "min",
+   "what": "minutes for the whole teardown, the five-minute wait included"
+  },
+  {
+   "mark": "?",
+   "p5": 5.965462152372858,
+   "p50": 8.59147203502349,
+   "p95": 13.490800704281332,
+   "source": "the step table, each time a guess; the masses from the materials file",
+   "unit": "min",
+   "what": "minutes until the board is out"
+  },
+  {
+   "mark": "?",
+   "p5": 6.731758341806565,
+   "p50": 9.380907772611323,
+   "p95": 14.189570801568976,
+   "source": "the step table, each time a guess; the masses from the materials file",
+   "unit": "min",
+   "what": "minutes until C1 to C4 are out"
+  },
+  {
+   "mark": "?",
+   "p5": 0.9546246147166757,
+   "p50": 0.9693522177276728,
+   "p95": 0.9829067575373732,
+   "source": "the step table, each time a guess; the masses from the materials file",
+   "unit": "share",
+   "what": "share of the mass out and clean at the end"
+  }
+ ],
+ "stage": 5,
+ "stamp": {
+  "bench": "192 files of graders@ea8574485830",
+  "id": "a491b13c4697",
+  "limits": "requirements/limits/micro-inverter.json@ef3bd5a77b68",
+  "pool": "26 files@6dfbf90cc9ee",
+  "specification": "PLUGS Specification, Part 1 (plug-connected devices), micro-inverter class rev 0, common rev 0, PLUGS-Alliance/plugs@a3e957b",
+  "specification_files": {
+   "specification/classes/micro-inverter.json": "08be0db8ee2b8d31471fff7485829d655ea0d44022430b35fa31d1d564b95127",
+   "specification/common.json": "b583be2918be0508564c13b184861b2d95b28370a1bd83d3189ca4cddfbb5820"
+  },
+  "tests": "requirements/micro-inverter.json@1802ac126bc7",
+  "weights": "bench/weights.json@477975a134f1"
+ }
+}

@@ -1,0 +1,11 @@
+load("@rattle//bazel:rules.bzl", "rattle_library")
+
+# What the viewer's page promises of the text it puts around a browser's code, proved (specs/Lib.antt): its words hold
+# no `<`, `>` or `"`, its model's JSON no `<`, and findings.json never makes a station's verdict better.
+rattle_library(
+    name = "page_safe",
+    proofs = glob(["proofs/**"]),
+    specs = glob(["specs/**"]),
+    visibility = ["//visibility:public"],
+    deps = ["@rattle//library/std"],
+)

@@ -1,0 +1,55 @@
+{
+ "stage": 7,
+ "name": "neighbourhood",
+ "title": "The neighbourhood",
+ "verdict": "pass",
+ "score": 1.0,
+ "parts": [
+  "inputs",
+  "street",
+  "gates",
+  "models",
+  "pool"
+ ],
+ "physical": "Rev 2: a street of homes on one transformer, with a wire owner metering the transformer and the far customer",
+ "rev": "Rev 0, digital",
+ "specification": "PLUGS Specification, Part 1 (plug-connected devices), micro-inverter class rev 0, common rev 0, PLUGS-Alliance/plugs@a3e957b",
+ "stamp": {
+  "specification": "PLUGS Specification, Part 1 (plug-connected devices), micro-inverter class rev 0, common rev 0, PLUGS-Alliance/plugs@a3e957b",
+  "specification_files": {
+   "specification/classes/micro-inverter.json": "08be0db8ee2b8d31471fff7485829d655ea0d44022430b35fa31d1d564b95127",
+   "specification/common.json": "b583be2918be0508564c13b184861b2d95b28370a1bd83d3189ca4cddfbb5820"
+  },
+  "limits": "requirements/limits/micro-inverter.json@ef3bd5a77b68",
+  "tests": "requirements/micro-inverter.json@1802ac126bc7",
+  "bench": "192 files of graders@ea8574485830",
+  "pool": "26 files@6dfbf90cc9ee",
+  "weights": "bench/weights.json@477975a134f1",
+  "id": "a491b13c4697"
+ },
+ "device": {
+  "street": "the default suburb: 50 kVA, 6 to 12 homes, rooftop systems on 0 to 30 % of homes",
+  "gates_failed": [],
+  "two_a_home_failed": []
+ },
+ "pool": {
+  "score": 1.0,
+  "faulty": 4,
+  "missed": [],
+  "sound": 4,
+  "refused_sound": []
+ },
+ "inputs": {
+  "K": 6,
+  "E": 8,
+  "?": 17
+ },
+ "inputs_line": "31 inputs: 6 K, 8 E, 17 ?",
+ "models_agree": "8 of 8 comparisons with plugs-models feeder",
+ "predictions_sha256": "1a83ccdd4b4f2321db0cc5579a60081bf082229a2ceeda14a8e791dafbf0ab7b",
+ "why_not_yet": "The physical half needs a wire owner and one transformer: meters at the transformer and at the far customer's service, the units in some homes on that street, and a year of 1-minute data. The island case needs the twin's Rust rig with many inverters on one bus (GAPS 12), then a test station with 4 or more units on one isolated transformer.",
+ "check": "the check: predict now, measure at Rev 2",
+ "counterpart": "a street on one transformer with a wire owner (Rev 2)",
+ "next_step": "the island of many units on one transformer, in the twin's Rust rig (GAPS 12)",
+ "place_file": "places/neighbourhood.json@189fb57a5052"
+}

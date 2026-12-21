@@ -3,8 +3,8 @@ load("@rattle//bazel:rules.bzl", "rattle_binary")
 rattle_binary(
     name = "server",
     deps = [
-        "//board",
-        "//circuit",
+        "//drawing",
+        "//json",
         "@rattle//library/std",
     ],
 )

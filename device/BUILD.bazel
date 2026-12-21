@@ -1,0 +1,11 @@
+load("@rattle//bazel:rules.bzl", "rattle_library")
+
+rattle_library(
+    name = "device",
+    visibility = ["//visibility:public"],
+    deps = [
+        "//json",
+        "//units",
+        "@rattle//library/std",
+    ],
+)

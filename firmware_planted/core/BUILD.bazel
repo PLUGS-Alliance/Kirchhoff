@@ -1,0 +1,19 @@
+load("@rattle//bazel:rules.bzl", "rattle_library", "rattle_test")
+
+# What tests/firmware.py decides: its cases from tests/firmware-faults.json, a change to a text, what a refused build
+# and a station say, each case's line, and firmware-planted.json. Pure: it reads no file and starts no program. Its
+# counts are //spoil/core's tally, which is proved.
+rattle_library(
+    name = "firmware_planted_core",
+    visibility = ["//visibility:public"],
+    deps = [
+        "//pyjson",
+        "//pypath",
+        "@rattle//library/std",
+    ],
+)
+
+rattle_test(
+    name = "firmware_planted_core_test",
+    crate = ":firmware_planted_core",
+)

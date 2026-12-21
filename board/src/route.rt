@@ -1,6 +1,6 @@
 //! Connection: the copper joins exactly the pads that the schematic joins, and is wide enough for its fuse.
 
-use crate::class::{Kind, LEAST_JOINT, LEAST_WIDTH};
+use crate::class::{needs_fuse, LEAST_JOINT, LEAST_WIDTH};
 use crate::copper::{same_face, Fault, Flat, Item, Rect};
 use crate::current::{limit_of, limits, width_for};
 use crate::space::Draft;
@@ -57,13 +57,20 @@ fn stretch(a: &Item, b: &Item) -> Option<u32>
     Some(most(across, along))
 }
 
+/// Whether the current of a net that needs `wide` may pass through an item: a plate, a track, or a pad that is so broad.
+fn bears(a: &Item, wide: u32) -> bool
+    ensures { result ≡ true → specs.Bears wide a.now }
+{
+    a.pin == 0 || wide <= narrow(&a.inner)
+}
+
 /// Whether two items of one net are joined by copper at least `wide` across. With `wide` at 0 they only have to overlap.
-/// Otherwise neither may be a pad: `taps` says where a pad takes its current from.
+/// Otherwise a pad counts only if it is that broad itself: `taps` says where any other pad takes its current from.
 fn joined(a: &Item, b: &Item, wide: u32) -> bool
     ensures { result ≡ true → specs.Joined wide a.now b.now }
 {
     match stretch(a, b) {
-        Some(long) => wide == 0 || (a.pin == 0 && b.pin == 0 && wide <= long),
+        Some(long) => wide == 0 || (bears(a, wide) && bears(b, wide) && wide <= long),
         None => false,
     }
 }
@@ -229,22 +236,6 @@ fn has_pad(items: &[Item], k: usize) -> bool
         i += 1;
     }
     false
-}
-
-/// Whether a net of this kind has to have a fuse.
-fn needs_fuse(kind: Kind) -> bool
-    ensures { result ≡ specs.needs_fuse kind }
-{
-    match kind {
-        Kind::Live => true,
-        Kind::Rectified => true,
-        Kind::Divided => false,
-        Kind::Neutral => true,
-        Kind::Hot => false,
-        Kind::Earth => false,
-        Kind::Low => false,
-        Kind::Contact => false,
-    }
 }
 
 /// The narrower side of a box.

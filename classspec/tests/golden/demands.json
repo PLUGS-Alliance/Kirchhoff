@@ -1,0 +1,92 @@
+{
+ "about": "made up for the golden test",
+ "parts": {
+  "safe": {
+   "asked": 2,
+   "checked": 0,
+   "broken": 2,
+   "designed": 0,
+   "outside": 0,
+   "open": 0
+  },
+  "circular": {
+   "asked": 1,
+   "checked": 0,
+   "broken": 0,
+   "designed": 1,
+   "outside": 0,
+   "open": 0
+  },
+  "secure": {
+   "asked": 1,
+   "checked": 0,
+   "broken": 0,
+   "designed": 0,
+   "outside": 0,
+   "open": 1
+  }
+ },
+ "rows": [
+  {
+   "part": "safe",
+   "id": "X1",
+   "title": "One",
+   "state": "checked",
+   "how": "It declares 300 W and waits 300 s; 3 last.",
+   "checks": [
+    {
+     "station": "sun",
+     "what": "greatest rise of the power in one minute",
+     "value": 31.5,
+     "limit": 30,
+     "unit": "%",
+     "sense": "at most",
+     "holds": false,
+     "verdict": "pass"
+    }
+   ],
+   "holds": false
+  },
+  {
+   "part": "safe",
+   "id": "X2",
+   "title": "Two",
+   "state": "checked",
+   "how": "Hottest: 101 degC. 0123456789ab\u2026, 2048 bytes.",
+   "checks": [
+    {
+     "station": "heat",
+     "verdict": "fail"
+    }
+   ],
+   "holds": false
+  },
+  {
+   "part": "circular",
+   "id": "X3",
+   "title": "Three",
+   "state": "designed",
+   "how": "81% of 212.5 g, {} and {212.5, { unclosed",
+   "checks": [],
+   "holds": null
+  },
+  {
+   "part": "circular",
+   "id": "X4",
+   "title": "Four",
+   "state": "not asked",
+   "how": "",
+   "checks": [],
+   "holds": null
+  },
+  {
+   "part": "secure",
+   "id": "X5",
+   "title": "Five",
+   "state": "open",
+   "how": "none",
+   "checks": [],
+   "holds": null
+  }
+ ]
+}

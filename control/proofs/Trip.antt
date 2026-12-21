@@ -1,0 +1,232 @@
+-- What the guard promises over any run of readings.
+
+from Prim.Native.Nat use suc, zero, ℕ, ◌+◌, ◌-◌, ◌<◌, ◌≤◌
+from Rattle.control.specs use
+    EachTrips, ForgivesShort, GoodRestarts, NeverCriesWolf, NeverMisses, NeverMissesBand, NoneGood, OnlyGoodRestarts, PauseEnds,
+    PausesWhen, RidesThrough, RunTrips, StaysOff, Within, after, allowed, band, class_of, missed, next, pauses, times
+from Rattle.control.types use Aside, Far, Good, High, Low, Sag, Swell, guard-Class, guard-Guard, guard-Limits
+from native.Bool use leb
+from native.List use length
+from std.Bool use Bool, cond, false, true
+from std.List use List, [], ◌++◌, ◌∷◌
+from std.Logic use inl, inr, ◌⊎◌
+from std.Path use ap, refl, sym, ◌∙◌, ◌≡◌
+
+-- Readings in two parts.
+after_both : (l : guard-Limits) (g : guard-Guard) (a b : List guard-Class) → after l g (a ++ b) ≡ after l (after l g a) b
+after_both l g [] b = refl
+after_both l g (c ∷ a) b = after_both l (next l g c) a b
+
+-- Far readings keep it tripped.
+still : (l : guard-Limits) (g : guard-Guard) (n : ℕ) → g.tripped ≡ true → (after l g (times n Far)).tripped ≡ true
+still l g zero is = is
+still l g (suc n) is = still l (next l g Far) n grind_qf
+
+-- With `left` far readings to go before the limit, one more than that trips it.
+counts : (l : guard-Limits) (g : guard-Guard) (left : ℕ) → l.far ≤ g.far + left
+    → (after l g (times (suc left) Far)).tripped ≡ true
+counts l g zero near = grind_qf
+counts l g (suc left) near = counts l (next l g Far) left grind_qf
+
+-- The guard's count can stand above the limit only from before, and then it trips sooner. `l.far` readings suffice.
+pub never_misses : NeverMisses
+never_misses l g before =
+    ap (λ z. z.tripped) (after_both l g before (times (suc l.far) Far))
+      ∙ counts l (after l g before) l.far omega
+
+pub never_cries_wolf : NeverCriesWolf
+never_cries_wolf l g zero is = is
+never_cries_wolf l g (suc n) is = never_cries_wolf l (next l g Good) n grind_qf
+
+short : (l : guard-Limits) (g : guard-Guard) (n : ℕ)
+    → g.tripped ≡ false → g.far + n ≤ l.far → g.near + n ≤ l.near → (after l g (times n Far)).tripped ≡ false
+short l g zero is far near = is
+short l g (suc n) is far near = short l (next l g Far) n grind_qf grind_qf grind_qf
+
+pub forgives_short : ForgivesShort
+forgives_short l g n is far near = short l (next l g Good) n grind_qf (omega only (far)) (omega only (near))
+
+waits : (l : guard-Limits) (g : guard-Guard) (n : ℕ)
+    → g.tripped ≡ true → g.good + n ≤ l.wait → (after l g (times n Good)).tripped ≡ true
+waits l g zero is less = is
+waits l g (suc n) is less = waits l (next l g Good) n grind_qf grind_qf
+
+pub stays_off : StaysOff
+stays_off l g n is none less = waits l g n is (omega only (none, less))
+
+-- With `left` readings of a band to go before the count that the profile allows, one more than that trips it.
+band_counts : (l : guard-Limits) (g : guard-Guard) (c : guard-Class) (left : ℕ) → (c ≡ Good → ⊥) → allowed l c ≤ g.near + left
+    → (after l g (times (suc left) c)).tripped ≡ true
+band_counts l g Good left isnt near = absurd (isnt refl)
+band_counts l g Low zero isnt near = grind_qf
+band_counts l g Low (suc left) isnt near = band_counts l (next l g Low) Low left isnt grind_qf
+band_counts l g High zero isnt near = grind_qf
+band_counts l g High (suc left) isnt near = band_counts l (next l g High) High left isnt grind_qf
+band_counts l g Aside zero isnt near = grind_qf
+band_counts l g Aside (suc left) isnt near = band_counts l (next l g Aside) Aside left isnt grind_qf
+band_counts l g Far zero isnt near = grind_qf
+band_counts l g Far (suc left) isnt near = band_counts l (next l g Far) Far left isnt grind_qf
+band_counts l g Sag zero isnt near = grind_qf
+band_counts l g Sag (suc left) isnt near = band_counts l (next l g Sag) Sag left isnt grind_qf
+band_counts l g Swell zero isnt near = grind_qf
+band_counts l g Swell (suc left) isnt near = band_counts l (next l g Swell) Swell left isnt grind_qf
+
+pub never_misses_band : NeverMissesBand
+never_misses_band l g before c isnt =
+    ap (λ z. z.tripped) (after_both l g before (times (suc (allowed l c)) c))
+      ∙ band_counts l (after l g before) c (allowed l c) isnt omega
+
+-- A band's readings, fewer than it allows, from a guard that hasn't tripped.
+band_short : (l : guard-Limits) (g : guard-Guard) (c : guard-Class) (n : ℕ)
+    → g.tripped ≡ false → (c ≡ Far → ⊥) → g.near + n ≤ allowed l c → (after l g (times n c)).tripped ≡ false
+band_short l g c zero is isnt near = is
+band_short l g Good (suc n) is isnt near = absurd (omega only (near))
+band_short l g Low (suc n) is isnt near = band_short l (next l g Low) Low n grind_qf isnt grind_qf
+band_short l g High (suc n) is isnt near = band_short l (next l g High) High n grind_qf isnt grind_qf
+band_short l g Aside (suc n) is isnt near = band_short l (next l g Aside) Aside n grind_qf isnt grind_qf
+band_short l g Far (suc n) is isnt near = absurd (isnt refl)
+band_short l g Sag (suc n) is isnt near = band_short l (next l g Sag) Sag n grind_qf isnt grind_qf
+band_short l g Swell (suc n) is isnt near = band_short l (next l g Swell) Swell n grind_qf isnt grind_qf
+
+pub rides_through : RidesThrough
+rides_through l g c n is isnt less = band_short l (next l g Good) c n grind_qf isnt (omega only (less))
+
+pub pauses_when : PausesWhen
+pauses_when l g Good = refl
+pauses_when l g Low = refl
+pauses_when l g High = refl
+pauses_when l g Aside = refl
+pauses_when l g Far = refl
+pauses_when l g Sag = refl
+pauses_when l g Swell = refl
+
+-- With no crossing, and the voltage at the touch limit or over, a reading is far out.
+missed_far : (l : guard-Limits) (cycle square : ℕ) → l.touch ≤ square → class_of l cycle square false ≡ Far
+missed_far l cycle square over = grind_qf
+
+missed_all : (l : guard-Limits) (cycle square : ℕ → ℕ) (n : ℕ) → ((k : ℕ) → suc k ≤ n → l.touch ≤ square k)
+    → missed l cycle square n ≡ times n Far
+missed_all l cycle square zero over = refl
+missed_all l cycle square (suc n) over =
+    let first : class_of l (cycle n) (square n) false ≡ Far = missed_far l (cycle n) (square n) (over n omega) in
+    let rest : missed l cycle square n ≡ times n Far = missed_all l cycle square n (λ k less. over k omega) in
+    ap (λ x. x ∷ missed l cycle square n) first ∙ ap (λ xs. Far ∷ xs) rest
+
+-- After far readings it doesn't pause.
+far_ends_pause : (l : guard-Limits) (g : guard-Guard) (n : ℕ) → (after l g (times (suc n) Far)).paused ≡ false
+far_ends_pause l g zero = refl
+far_ends_pause l g (suc n) = far_ends_pause l (next l g Far) n
+
+pub pause_ends : PauseEnds
+pause_ends l g before cycle square over =
+    let far : missed l cycle square (suc l.far) ≡ times (suc l.far) Far = missed_all l cycle square (suc l.far) (λ k less. over k omega) in
+    let whole : before ++ missed l cycle square (suc l.far) ≡ before ++ times (suc l.far) Far = ap (λ xs. before ++ xs) far in
+    let trips : (after l g (before ++ missed l cycle square (suc l.far))).tripped ≡ true =
+        ap (λ xs. (after l g xs).tripped) whole ∙ never_misses l g before in
+    let ends : (after l g (before ++ missed l cycle square (suc l.far))).paused ≡ false =
+        ap (λ xs. (after l g xs).paused) whole ∙ ap (λ z. z.paused) (after_both l g before (times (suc l.far) Far))
+          ∙ far_ends_pause l (after l g before) l.far in
+    (trips, ends)
+
+-- One reading that isn't good. Once the count has come to what its class allows, it trips the guard.
+step_trips : (l : guard-Limits) (g : guard-Guard) (c : guard-Class) → (c ≡ Good → ⊥) → allowed l c ≤ g.near
+    → (next l g c).tripped ≡ true
+step_trips l g Good isnt full = absurd (isnt refl)
+step_trips l g Low isnt full = grind_qf
+step_trips l g High isnt full = grind_qf
+step_trips l g Aside isnt full = grind_qf
+step_trips l g Far isnt full = grind_qf
+step_trips l g Sag isnt full = grind_qf
+step_trips l g Swell isnt full = grind_qf
+
+-- Until then, it counts one more.
+step_counts : (l : guard-Limits) (g : guard-Guard) (c : guard-Class) → (c ≡ Good → ⊥) → g.near < allowed l c
+    → (next l g c).near ≡ g.near + 1
+step_counts l g Good isnt less = absurd (isnt refl)
+step_counts l g Low isnt less = grind_qf
+step_counts l g High isnt less = grind_qf
+step_counts l g Aside isnt less = grind_qf
+step_counts l g Far isnt less = grind_qf
+step_counts l g Sag isnt less = grind_qf
+step_counts l g Swell isnt less = grind_qf
+
+-- A tripped guard stays tripped.
+step_stays : (l : guard-Limits) (g : guard-Guard) (c : guard-Class) → (c ≡ Good → ⊥) → g.tripped ≡ true
+    → (next l g c).tripped ≡ true
+step_stays l g Good isnt is = absurd (isnt refl)
+step_stays l g Low isnt is = grind_qf
+step_stays l g High isnt is = grind_qf
+step_stays l g Aside isnt is = grind_qf
+step_stays l g Far isnt is = grind_qf
+step_stays l g Sag isnt is = grind_qf
+step_stays l g Swell isnt is = grind_qf
+
+-- And its count of good readings is back at zero.
+step_zero : (l : guard-Limits) (g : guard-Guard) (c : guard-Class) → (c ≡ Good → ⊥) → (next l g c).good ≡ 0
+step_zero l g Good isnt = absurd (isnt refl)
+step_zero l g Low isnt = refl
+step_zero l g High isnt = refl
+step_zero l g Aside isnt = refl
+step_zero l g Far isnt = refl
+step_zero l g Sag isnt = refl
+step_zero l g Swell isnt = refl
+
+pub only_good_restarts : OnlyGoodRestarts
+only_good_restarts l g c isnt is = (step_stays l g c isnt is, step_zero l g c isnt)
+
+-- Readings that aren't good keep a tripped guard tripped.
+stays_all : (l : guard-Limits) (g : guard-Guard) (run : List guard-Class) → NoneGood run → g.tripped ≡ true
+    → (after l g run).tripped ≡ true
+stays_all l g [] none is = is
+stays_all l g (c ∷ run) none is = stays_all l (next l g c) run none.1 (step_stays l g c none.0 is)
+
+-- With the guard's count and the run before a reading together as long as the reading's class allows, that reading trips it.
+each_counts : (l : guard-Limits) (g : guard-Guard) (run : List guard-Class) (c : guard-Class) → NoneGood run → (c ≡ Good → ⊥)
+    → allowed l c ≤ g.near + length run → (after l g (run ++ [ c ])).tripped ≡ true
+each_counts l g [] c none isnt enough = step_trips l g c isnt omega
+each_counts l g (d ∷ run) c none isnt enough =
+    let cases : (allowed l d ≤ g.near) ⊎ (g.near < allowed l d) = omega in
+    elim cases [
+      inl full ↦ ap (λ z. z.tripped) (after_both l (next l g d) run [ c ])
+        ∙ step_stays l (after l (next l g d) run) c isnt (stays_all l (next l g d) run none.1 (step_trips l g d none.0 full))
+    | inr less ↦ each_counts l (next l g d) run c none.1 isnt (omega (step_counts l g d none.0 less))
+    ]
+
+pub each_trips : EachTrips
+each_trips l g before run c none isnt enough =
+    ap (λ z. z.tripped) (after_both l g before (run ++ [ c ])) ∙ each_counts l (after l g before) run c none isnt omega
+
+within_none : (l : guard-Limits) (m : ℕ) (run : List guard-Class) → Within l m run → NoneGood run
+within_none l m [] within = tt
+within_none l m (c ∷ run) within = (within.0, within_none l m run within.2)
+
+-- A run within `m` whose readings after the first, with the guard's count, come to `m`.
+run_counts : (l : guard-Limits) (g : guard-Guard) (c : guard-Class) (rest : List guard-Class) (m : ℕ) → Within l m (c ∷ rest)
+    → m ≤ g.near + length rest → (after l g (c ∷ rest)).tripped ≡ true
+run_counts l g c [] m within enough = step_trips l g c within.0 (omega (within.1))
+run_counts l g c (d ∷ rest) m within enough =
+    let cases : (allowed l c ≤ g.near) ⊎ (g.near < allowed l c) = omega in
+    elim cases [
+      inl full ↦ stays_all l (next l g c) (d ∷ rest) (within_none l m (d ∷ rest) within.2) (step_trips l g c within.0 full)
+    | inr less ↦ run_counts l (next l g c) d rest m within.2 (omega (step_counts l g c within.0 less))
+    ]
+
+pub run_trips : RunTrips
+run_trips l g before [] m within longer = absurd omega
+run_trips l g before (c ∷ rest) m within longer =
+    ap (λ z. z.tripped) (after_both l g before (c ∷ rest)) ∙ run_counts l (after l g before) c rest m within omega
+
+-- After one good reading, a guard that has tripped and counted so far that `n` more come to its wait is past it, or still
+-- on its way.
+restarts_by : (l : guard-Limits) (g : guard-Guard) (n : ℕ) (b : Bool) → (next l g Good).tripped ≡ b → l.wait ≤ g.good + suc n
+    → (l.wait ≤ (next l g Good).good + n → (after l (next l g Good) (times (suc n) Good)).tripped ≡ false)
+    → (after l (next l g Good) (times (suc n) Good)).tripped ≡ false
+restarts_by l g n false is enough more = never_cries_wolf l (next l g Good) (suc n) is
+restarts_by l g n true is enough more = more grind_qf
+
+restarts : (l : guard-Limits) (g : guard-Guard) (n : ℕ) → l.wait ≤ g.good + n → (after l g (times (suc n) Good)).tripped ≡ false
+restarts l g zero enough = grind_qf
+restarts l g (suc n) enough = restarts_by l g n (next l g Good).tripped refl enough (restarts l (next l g Good) n)
+
+pub good_restarts : GoodRestarts
+good_restarts l g = restarts l g l.wait omega

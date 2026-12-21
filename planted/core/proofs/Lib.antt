@@ -1,0 +1,29 @@
+-- The proofs of the contracts in src/. The tactic proves the loops (proofs/Invariants.antt); what it leaves is answered
+-- here, from the lemmas of proofs/Count.antt.
+
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+from Rattle.core.specs.Lemmas.Auto use auto
+from std.List use append-nil, append_assoc
+from native.List use length-append
+from Rattle.planted_core.specs use alarms, missed
+from Rattle.planted_core.crate.needs use tally-alarms-returns-clause-fewer-goal, tally-missed-returns-clause-fewer-goal
+from Rattle.planted_core.crate.proofs.Count use alarms-fewer, missed-fewer
+
+pub mod Count
+
+pub ruleset default_tactic = (auto, append-nil, append_assoc)
+
+-- The names kept so far are a part of all that are missed (the loop's invariant), and those are no more than the
+-- faulty ones (Count.missed-fewer).
+pub tally-missed-returns-clause-fewer {𝓁} : tally-missed-returns-clause-fewer-goal {𝓁}
+tally-missed-returns-clause-fewer known =
+  grind (known.loop-one.invariant, length-append known.loop-one.out (missed known.loop-one.one-iterator),
+         missed-fewer known.args.cases.now)
+
+-- The same for the false alarms and the sound cases (Count.alarms-fewer).
+pub tally-alarms-returns-clause-fewer {𝓁} : tally-alarms-returns-clause-fewer-goal {𝓁}
+tally-alarms-returns-clause-fewer known =
+  grind (known.loop-one.invariant, length-append known.loop-one.out (alarms known.loop-one.one-iterator),
+         alarms-fewer known.args.cases.now)

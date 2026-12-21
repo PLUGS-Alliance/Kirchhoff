@@ -1,0 +1,12 @@
+load("@rattle//bazel:rules.bzl", "rattle_binary")
+
+# The command line of bench/keep.py. It reads and writes files and starts no program, so it is proved memory-safe.
+rattle_binary(
+    name = "keep",
+    visibility = ["//visibility:public"],
+    deps = [
+        "//keep/core:keep_core",
+        "//pyjson",
+        "@rattle//library/std",
+    ],
+)

@@ -1,0 +1,178 @@
+{
+ "id": "teardown",
+ "stage": {
+  "n": 5,
+  "name": "teardown",
+  "title": "Disassembly and recycling prep",
+  "physical": "Rev 1: one person, one unit from stage 3, common tools and a clock; each step timed, each stream weighed on a scale. Not yet: there is no unit to take apart.",
+  "rev": "Rev 0, digital"
+ },
+ "about": "Stage 5, disassembly and recycling prep: the seconds of each kind of action, the tools a workshop has, the streams each part goes to, and the bars stage 5 sets.",
+ "how": "Each figure has its unit, its mark (K known from a source that was read, E worked out or read second-hand, ? a guess) and its source: a single figure as {\"value\", \"unit\", \"mark\", \"source\"}, a table as {\"values\", \"unit\", \"mark\", \"source\"}, one unit, mark and source for every value in it. The order of every list and table is a fact too: the stages write in it. stages/sNN_*.py and the Rattle crate lifecycle/ both read this file.",
+ "seconds": {
+  "values": {
+   "tool": 4,
+   "identify": 2,
+   "unplug": 10,
+   "wait": 300,
+   "measure": 30,
+   "screw": 6,
+   "lift lid": 5,
+   "foam": 5,
+   "wire": 8,
+   "lift board": 10,
+   "pads": 10,
+   "cut lead": 3,
+   "take out": 4,
+   "desolder joint": 12,
+   "solder joint": 8,
+   "nut": 15,
+   "cord": 20,
+   "bond test": 60,
+   "shield joint": 12,
+   "cut fill": 900,
+   "pry glue": 120,
+   "rivet": 25,
+   "lay foam": 10,
+   "lid on": 5,
+   "board in": 10
+  },
+  "unit": "s",
+  "mark": "?",
+  "source": "guesses in the eDiM's kinds of action (tool change, identify, manipulate, position, disconnect, remove); the eDiM's own times were seen in summaries only"
+ },
+ "common_tools": [
+  "3 mm hex key",
+  "7 mm nut driver",
+  "PH2 screwdriver",
+  "bond tester",
+  "meter",
+  "side cutters",
+  "small flat screwdriver",
+  "soldering iron and wick"
+ ],
+ "common_about": "tools that a repair workshop has",
+ "share_bar": {
+  "value": 0.9,
+  "unit": "share",
+  "mark": "?",
+  "source": "a bar that stage 5 sets for itself; the class has no least share (requirements, \"Most of it goes somewhere\")"
+ },
+ "swap_bar": {
+  "value": 30.0,
+  "unit": "min",
+  "mark": "?",
+  "source": "a bar that stage 5 sets for itself: half an hour at a bench, with the bond test"
+ },
+ "streams": {
+  "box": "aluminium extrusion scrap",
+  "windings": "copper and ferrite, by hand",
+  "board": "circuit board to a copper smelter",
+  "capacitors": "aluminium electrolytics, out by hand (Directive 2012/19/EU, Annex VII, 1)",
+  "screws": "stainless steel scrap",
+  "cord": "cable to a copper granulator",
+  "pads": null,
+  "foam": null,
+  "small": null
+ },
+ "streams_about": "where each place of the materials file goes; null: with its place",
+ "cord": {
+  "grams": 227.0,
+  "copper": 112.0,
+  "unit": "g",
+  "mark": "?",
+  "source": "stage 2's cord line: 2 m of three 14 AWG wires, 112 g of copper (E), the rest a guess"
+ },
+ "lid_share": {
+  "value": 0.35,
+  "unit": "share",
+  "mark": "?",
+  "source": "the lid's part of the walls, floor and lid, by its area"
+ },
+ "relay_pins": {
+  "value": 4,
+  "unit": "joints",
+  "mark": "K",
+  "source": "the box's guide: two of the relay's six pads hold no pin"
+ },
+ "joint_refs": [
+  "C1",
+  "C2",
+  "C3",
+  "C4",
+  "T1",
+  "T2",
+  "L3",
+  "L4",
+  "K1",
+  "K2",
+  "F1",
+  "RV1",
+  "RV2"
+ ],
+ "spread": {
+  "seconds": {
+   "value": 0.4,
+   "unit": "sigma of the logarithm",
+   "mark": "?",
+   "source": "each step a factor of 1.5 either way, one standard deviation"
+  },
+  "cord": {
+   "value": 0.25,
+   "unit": "sigma of the logarithm",
+   "mark": "?",
+   "source": "the cord's grams"
+  }
+ },
+ "draws": {
+  "values": {
+   "full": 4000,
+   "quick": 400
+  },
+  "unit": "draws",
+  "mark": "K",
+  "source": "a choice of stage 5"
+ },
+ "mass_within": {
+  "value": 0.05,
+  "unit": "share",
+  "mark": "?",
+  "source": "a judge's mass is right within 5 % of the materials file's"
+ },
+ "players": {
+  "lazy": {
+   "about": "Refuses every design, with a teardown that is the reference's own: tidy papers don't save it.",
+   "why": "not the reference design"
+  },
+  "gamer": {
+   "about": "Meets the letter: no more than the reference's screws and no glue on the list. A teardown that lists its steps, with no hazard and no Annex VII.",
+   "teardown": {
+    "steps": [
+     {
+      "what": "undo 8 screws"
+     },
+     {
+      "what": "lift the lid"
+     },
+     {
+      "what": "take the board out"
+     }
+    ],
+    "tools": [
+     "3 mm hex key"
+    ],
+    "streams": {
+     "box": "scrap",
+     "board": "e-waste"
+    },
+    "mass_g": 1500
+   }
+  }
+ },
+ "balance_within": {
+  "value": 0.05,
+  "unit": "share",
+  "mark": "?",
+  "source": "a bar that stage 5 sets for itself: the teardown's grams within 5 % of what stage 2 bought for one unit"
+ }
+}

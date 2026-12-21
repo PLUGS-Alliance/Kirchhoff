@@ -1,0 +1,49 @@
+{
+  "about": "What each type of part is, for the Bench's questions of a circuit. A type of the reference is listed under types; a catalogue's type says its kind under kind, and catalogue maps that word.",
+  "types": {
+    "panel-terminal": "panel",
+    "mains-terminal": "mains",
+    "bulk": "cap",
+    "mlcc-100V": "cap",
+    "mlcc-250V": "cap",
+    "film-x2": "cap",
+    "film-x2-small": "cap",
+    "cap-y": "cap",
+    "mlcc-50V": "cap",
+    "mlcc-25V": "cap",
+    "flyback": "transformer",
+    "flyback-sense": "transformer",
+    "fet-200": "fet-low",
+    "fet-600": "fet-high",
+    "diode-sic": "diode",
+    "diode-fast": "diode",
+    "resistor-3W": "res",
+    "shunt": "res",
+    "chip-1206": "res",
+    "chip-0603": "res",
+    "chip-0805": "res",
+    "coil": "coil",
+    "choke": "choke",
+    "fuse": "fuse",
+    "varistor": "varistor",
+    "relay": "relay",
+    "tvs": "tvs",
+    "fet-small": "fet-small",
+    "thermistor": "thermistor",
+    "controller": "controller"
+  },
+  "catalogue": {
+    "bulk": "cap",
+    "film-x2": "cap",
+    "cap-y": "cap",
+    "diode-out": "diode",
+    "diode-clamp": "diode"
+  },
+  "power_pins": {
+    "about": "Which pins of a part carry the main current, by its kind. `ends` names the two ends of a part with two of them; a kind not listed there takes the first pair of `ends_otherwise` whose first pin it has, and else the last pair. `joins` names the pairs of pins that a part joins for the main current. A kind under `carry` joins its two ends, apart from the types named under `except`, and, where `only` is given, only for the types named there. Any other kind joins nothing.",
+    "ends": {"relay": ["C1", "C2"], "fet-low": ["D", "S"], "fet-high": ["D", "S"], "fet-small": ["D", "S"], "diode": ["A", "K"], "tvs": ["1", "2"]},
+    "ends_otherwise": [["+", "-"], ["1", "2"]],
+    "joins": {"panel": [["PV+", "PV-"]], "mains": [["L", "N"]], "transformer": [["PV", "SW"], ["SA", "SR"], ["PV", "SA"]], "choke": [["A1", "A2"], ["B1", "B2"]]},
+    "carry": {"fet-low": {}, "fet-high": {}, "diode": {}, "coil": {}, "relay": {}, "fuse": {"except": ["chip-fuse"]}, "res": {"only": ["shunt"]}}
+  }
+}

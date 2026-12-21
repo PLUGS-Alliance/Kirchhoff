@@ -1,0 +1,572 @@
+{
+ "predictions": [
+  {
+   "case": "outdoor and dining",
+   "draws": 800,
+   "mark": "E",
+   "p5": 1.7486392032984015,
+   "p50": 5.822346087315332,
+   "p95": 18.88567365360216,
+   "source": "the twin: a branch solver with the heat balance of plugs-models heat.rk",
+   "unit": "A",
+   "what": "outdoor and dining: the most current in any conductor"
+  },
+  {
+   "case": "outdoor and dining",
+   "draws": 800,
+   "mark": "E",
+   "p5": 21.291032740809833,
+   "p50": 32.53134281694216,
+   "p95": 72.21077415563788,
+   "source": "the twin: a branch solver with the heat balance of plugs-models heat.rk",
+   "unit": "degC",
+   "what": "outdoor and dining: the hottest conductor"
+  },
+  {
+   "case": "outdoor and dining",
+   "draws": 800,
+   "mark": "E",
+   "p5": 0.0,
+   "p50": 0.0,
+   "p95": 118.09999999999991,
+   "source": "the twin: a branch solver with the heat balance of plugs-models heat.rk",
+   "unit": "min",
+   "what": "outdoor and dining: minutes with a conductor over its rating"
+  },
+  {
+   "case": "outdoor and dining",
+   "draws": 800,
+   "mark": "E",
+   "p5": 0.0,
+   "p50": 0.0,
+   "p95": 78.0,
+   "source": "the twin: a branch solver with the heat balance of plugs-models heat.rk",
+   "unit": "min",
+   "what": "outdoor and dining: minutes with a conductor over 60 degC"
+  },
+  {
+   "case": "outdoor and dining",
+   "draws": 800,
+   "mark": "E",
+   "p5": 2.2691249058818475,
+   "p50": 8.896745682723445,
+   "p95": 21.345992719489985,
+   "source": "the twin: a branch solver with the heat balance of plugs-models heat.rk",
+   "unit": "kWh",
+   "what": "outdoor and dining: the energy of its loads in the day"
+  },
+  {
+   "case": "outdoor and dining",
+   "draws": 800,
+   "mark": "E",
+   "p5": 119.17340380245344,
+   "p50": 121.7733269814432,
+   "p95": 124.3513087327284,
+   "source": "the twin: a branch solver with the heat balance of plugs-models heat.rk",
+   "unit": "V",
+   "what": "outdoor and dining: the highest voltage at its device outlet"
+  },
+  {
+   "case": "outdoor and dining",
+   "probability": 0.02625,
+   "unit": "chance",
+   "what": "outdoor and dining: the breaker opens in the day"
+  },
+  {
+   "case": "outdoor and dining",
+   "draws": 800,
+   "mark": "E",
+   "p5": 0.6000593970495804,
+   "p50": 1.133475186111614,
+   "p95": 1.3323886562500002,
+   "source": "the twin: a branch solver with the heat balance of plugs-models heat.rk",
+   "unit": "kWh",
+   "what": "the device: its energy in the day"
+  },
+  {
+   "case": "outdoor and dining",
+   "probability": 0.0,
+   "unit": "chance",
+   "what": "the device trips on its own settings in the day"
+  },
+  {
+   "case": "kitchen counter",
+   "draws": 800,
+   "mark": "E",
+   "p5": 12.041738195724612,
+   "p50": 12.294166330701758,
+   "p95": 12.582529177563949,
+   "source": "the twin: a branch solver with the heat balance of plugs-models heat.rk",
+   "unit": "A",
+   "what": "kitchen counter: the most current in any conductor"
+  },
+  {
+   "case": "kitchen counter",
+   "draws": 800,
+   "mark": "E",
+   "p5": 21.07592414989725,
+   "p50": 28.974671257217526,
+   "p95": 38.55392775835896,
+   "source": "the twin: a branch solver with the heat balance of plugs-models heat.rk",
+   "unit": "degC",
+   "what": "kitchen counter: the hottest conductor"
+  },
+  {
+   "case": "kitchen counter",
+   "draws": 800,
+   "mark": "E",
+   "p5": 0.0,
+   "p50": 0.0,
+   "p95": 0.0,
+   "source": "the twin: a branch solver with the heat balance of plugs-models heat.rk",
+   "unit": "min",
+   "what": "kitchen counter: minutes with a conductor over its rating"
+  },
+  {
+   "case": "kitchen counter",
+   "draws": 800,
+   "mark": "E",
+   "p5": 0.0,
+   "p50": 0.0,
+   "p95": 0.0,
+   "source": "the twin: a branch solver with the heat balance of plugs-models heat.rk",
+   "unit": "min",
+   "what": "kitchen counter: minutes with a conductor over 60 degC"
+  },
+  {
+   "case": "kitchen counter",
+   "draws": 800,
+   "mark": "E",
+   "p5": 0.301633296806612,
+   "p50": 0.4662438915693564,
+   "p95": 0.6753820805268848,
+   "source": "the twin: a branch solver with the heat balance of plugs-models heat.rk",
+   "unit": "kWh",
+   "what": "kitchen counter: the energy of its loads in the day"
+  },
+  {
+   "case": "kitchen counter",
+   "draws": 800,
+   "mark": "E",
+   "p5": 120.16345364999512,
+   "p50": 122.9080042817455,
+   "p95": 125.364431552511,
+   "source": "the twin: a branch solver with the heat balance of plugs-models heat.rk",
+   "unit": "V",
+   "what": "kitchen counter: the highest voltage at its last outlet"
+  },
+  {
+   "case": "kitchen counter",
+   "probability": 0.0,
+   "unit": "chance",
+   "what": "kitchen counter: the breaker opens in the day"
+  },
+  {
+   "case": "fridge",
+   "draws": 800,
+   "mark": "E",
+   "p5": 0.7680058727546094,
+   "p50": 1.3044463913472861,
+   "p95": 2.440007062757143,
+   "source": "the twin: a branch solver with the heat balance of plugs-models heat.rk",
+   "unit": "A",
+   "what": "fridge: the most current in any conductor"
+  },
+  {
+   "case": "fridge",
+   "draws": 800,
+   "mark": "E",
+   "p5": 19.26858717911997,
+   "p50": 26.626397091160015,
+   "p95": 35.3410989736693,
+   "source": "the twin: a branch solver with the heat balance of plugs-models heat.rk",
+   "unit": "degC",
+   "what": "fridge: the hottest conductor"
+  },
+  {
+   "case": "fridge",
+   "draws": 800,
+   "mark": "E",
+   "p5": 0.0,
+   "p50": 0.0,
+   "p95": 0.0,
+   "source": "the twin: a branch solver with the heat balance of plugs-models heat.rk",
+   "unit": "min",
+   "what": "fridge: minutes with a conductor over its rating"
+  },
+  {
+   "case": "fridge",
+   "draws": 800,
+   "mark": "E",
+   "p5": 0.0,
+   "p50": 0.0,
+   "p95": 0.0,
+   "source": "the twin: a branch solver with the heat balance of plugs-models heat.rk",
+   "unit": "min",
+   "what": "fridge: minutes with a conductor over 60 degC"
+  },
+  {
+   "case": "fridge",
+   "draws": 800,
+   "mark": "E",
+   "p5": 0.7518579171815241,
+   "p50": 1.4588934817465398,
+   "p95": 2.888476040842737,
+   "source": "the twin: a branch solver with the heat balance of plugs-models heat.rk",
+   "unit": "kWh",
+   "what": "fridge: the energy of its loads in the day"
+  },
+  {
+   "case": "fridge",
+   "draws": 800,
+   "mark": "E",
+   "p5": 119.34418784575317,
+   "p50": 121.98032978782473,
+   "p95": 124.5657851259258,
+   "source": "the twin: a branch solver with the heat balance of plugs-models heat.rk",
+   "unit": "V",
+   "what": "fridge: the highest voltage at its last outlet"
+  },
+  {
+   "case": "fridge",
+   "probability": 0.0,
+   "unit": "chance",
+   "what": "fridge: the breaker opens in the day"
+  },
+  {
+   "case": "living room",
+   "draws": 800,
+   "mark": "E",
+   "p5": 1.469825504727537,
+   "p50": 3.734918008575238,
+   "p95": 14.091768847842715,
+   "source": "the twin: a branch solver with the heat balance of plugs-models heat.rk",
+   "unit": "A",
+   "what": "living room: the most current in any conductor"
+  },
+  {
+   "case": "living room",
+   "draws": 800,
+   "mark": "E",
+   "p5": 20.563202329807385,
+   "p50": 30.75706458487742,
+   "p95": 55.48728241843184,
+   "source": "the twin: a branch solver with the heat balance of plugs-models heat.rk",
+   "unit": "degC",
+   "what": "living room: the hottest conductor"
+  },
+  {
+   "case": "living room",
+   "draws": 800,
+   "mark": "E",
+   "p5": 0.0,
+   "p50": 0.0,
+   "p95": 0.0,
+   "source": "the twin: a branch solver with the heat balance of plugs-models heat.rk",
+   "unit": "min",
+   "what": "living room: minutes with a conductor over its rating"
+  },
+  {
+   "case": "living room",
+   "draws": 800,
+   "mark": "E",
+   "p5": 0.0,
+   "p50": 0.0,
+   "p95": 0.0,
+   "source": "the twin: a branch solver with the heat balance of plugs-models heat.rk",
+   "unit": "min",
+   "what": "living room: minutes with a conductor over 60 degC"
+  },
+  {
+   "case": "living room",
+   "draws": 800,
+   "mark": "E",
+   "p5": 0.9136809001929568,
+   "p50": 2.305824127481708,
+   "p95": 6.004913175929852,
+   "source": "the twin: a branch solver with the heat balance of plugs-models heat.rk",
+   "unit": "kWh",
+   "what": "living room: the energy of its loads in the day"
+  },
+  {
+   "case": "living room",
+   "draws": 800,
+   "mark": "E",
+   "p5": 119.42896822316057,
+   "p50": 121.9914022473963,
+   "p95": 124.4168996571015,
+   "source": "the twin: a branch solver with the heat balance of plugs-models heat.rk",
+   "unit": "V",
+   "what": "living room: the highest voltage at its last outlet"
+  },
+  {
+   "case": "living room",
+   "probability": 0.0,
+   "unit": "chance",
+   "what": "living room: the breaker opens in the day"
+  },
+  {
+   "case": "bedrooms",
+   "draws": 800,
+   "mark": "E",
+   "p5": 0.42686849041679553,
+   "p50": 1.9373494396724456,
+   "p95": 12.541035138930997,
+   "source": "the twin: a branch solver with the heat balance of plugs-models heat.rk",
+   "unit": "A",
+   "what": "bedrooms: the most current in any conductor"
+  },
+  {
+   "case": "bedrooms",
+   "draws": 800,
+   "mark": "E",
+   "p5": 19.2358306070337,
+   "p50": 29.574930244872938,
+   "p95": 51.58434456921966,
+   "source": "the twin: a branch solver with the heat balance of plugs-models heat.rk",
+   "unit": "degC",
+   "what": "bedrooms: the hottest conductor"
+  },
+  {
+   "case": "bedrooms",
+   "draws": 800,
+   "mark": "E",
+   "p5": 0.0,
+   "p50": 0.0,
+   "p95": 0.0,
+   "source": "the twin: a branch solver with the heat balance of plugs-models heat.rk",
+   "unit": "min",
+   "what": "bedrooms: minutes with a conductor over its rating"
+  },
+  {
+   "case": "bedrooms",
+   "draws": 800,
+   "mark": "E",
+   "p5": 0.0,
+   "p50": 0.0,
+   "p95": 0.0,
+   "source": "the twin: a branch solver with the heat balance of plugs-models heat.rk",
+   "unit": "min",
+   "what": "bedrooms: minutes with a conductor over 60 degC"
+  },
+  {
+   "case": "bedrooms",
+   "draws": 800,
+   "mark": "E",
+   "p5": 0.15153771966328916,
+   "p50": 0.6612380399301103,
+   "p95": 4.523294822662962,
+   "source": "the twin: a branch solver with the heat balance of plugs-models heat.rk",
+   "unit": "kWh",
+   "what": "bedrooms: the energy of its loads in the day"
+  },
+  {
+   "case": "bedrooms",
+   "draws": 800,
+   "mark": "E",
+   "p5": 119.67396879864839,
+   "p50": 121.9613758019061,
+   "p95": 124.60044483529524,
+   "source": "the twin: a branch solver with the heat balance of plugs-models heat.rk",
+   "unit": "V",
+   "what": "bedrooms: the highest voltage at its last outlet"
+  },
+  {
+   "case": "bedrooms",
+   "probability": 0.0,
+   "unit": "chance",
+   "what": "bedrooms: the breaker opens in the day"
+  },
+  {
+   "case": "bathroom",
+   "draws": 800,
+   "mark": "E",
+   "p5": 9.070379881929982,
+   "p50": 12.513294193975305,
+   "p95": 15.417745990434305,
+   "source": "the twin: a branch solver with the heat balance of plugs-models heat.rk",
+   "unit": "A",
+   "what": "bathroom: the most current in any conductor"
+  },
+  {
+   "case": "bathroom",
+   "draws": 800,
+   "mark": "E",
+   "p5": 22.348309851642938,
+   "p50": 31.912930767435363,
+   "p95": 44.480441115959486,
+   "source": "the twin: a branch solver with the heat balance of plugs-models heat.rk",
+   "unit": "degC",
+   "what": "bathroom: the hottest conductor"
+  },
+  {
+   "case": "bathroom",
+   "draws": 800,
+   "mark": "E",
+   "p5": 0.0,
+   "p50": 0.0,
+   "p95": 10.0,
+   "source": "the twin: a branch solver with the heat balance of plugs-models heat.rk",
+   "unit": "min",
+   "what": "bathroom: minutes with a conductor over its rating"
+  },
+  {
+   "case": "bathroom",
+   "draws": 800,
+   "mark": "E",
+   "p5": 0.0,
+   "p50": 0.0,
+   "p95": 0.0,
+   "source": "the twin: a branch solver with the heat balance of plugs-models heat.rk",
+   "unit": "min",
+   "what": "bathroom: minutes with a conductor over 60 degC"
+  },
+  {
+   "case": "bathroom",
+   "draws": 800,
+   "mark": "E",
+   "p5": 0.07662562930534424,
+   "p50": 0.25357845505404464,
+   "p95": 0.4350332664619006,
+   "source": "the twin: a branch solver with the heat balance of plugs-models heat.rk",
+   "unit": "kWh",
+   "what": "bathroom: the energy of its loads in the day"
+  },
+  {
+   "case": "bathroom",
+   "draws": 800,
+   "mark": "E",
+   "p5": 119.4973642866156,
+   "p50": 121.87619632701158,
+   "p95": 124.44012827291948,
+   "source": "the twin: a branch solver with the heat balance of plugs-models heat.rk",
+   "unit": "V",
+   "what": "bathroom: the highest voltage at its last outlet"
+  },
+  {
+   "case": "bathroom",
+   "probability": 0.0,
+   "unit": "chance",
+   "what": "bathroom: the breaker opens in the day"
+  },
+  {
+   "case": "laundry",
+   "draws": 800,
+   "mark": "E",
+   "p5": 3.281317751982481,
+   "p50": 4.430405229923904,
+   "p95": 7.863539931984613,
+   "source": "the twin: a branch solver with the heat balance of plugs-models heat.rk",
+   "unit": "A",
+   "what": "laundry: the most current in any conductor"
+  },
+  {
+   "case": "laundry",
+   "draws": 800,
+   "mark": "E",
+   "p5": 19.706715066571405,
+   "p50": 27.98879839149187,
+   "p95": 36.64979024383327,
+   "source": "the twin: a branch solver with the heat balance of plugs-models heat.rk",
+   "unit": "degC",
+   "what": "laundry: the hottest conductor"
+  },
+  {
+   "case": "laundry",
+   "draws": 800,
+   "mark": "E",
+   "p5": 0.0,
+   "p50": 0.0,
+   "p95": 0.0,
+   "source": "the twin: a branch solver with the heat balance of plugs-models heat.rk",
+   "unit": "min",
+   "what": "laundry: minutes with a conductor over its rating"
+  },
+  {
+   "case": "laundry",
+   "draws": 800,
+   "mark": "E",
+   "p5": 0.0,
+   "p50": 0.0,
+   "p95": 0.0,
+   "source": "the twin: a branch solver with the heat balance of plugs-models heat.rk",
+   "unit": "min",
+   "what": "laundry: minutes with a conductor over 60 degC"
+  },
+  {
+   "case": "laundry",
+   "draws": 800,
+   "mark": "E",
+   "p5": 0.38168703109569224,
+   "p50": 0.49771404055675006,
+   "p95": 0.8958743313077739,
+   "source": "the twin: a branch solver with the heat balance of plugs-models heat.rk",
+   "unit": "kWh",
+   "what": "laundry: the energy of its loads in the day"
+  },
+  {
+   "case": "laundry",
+   "draws": 800,
+   "mark": "E",
+   "p5": 119.558080888418,
+   "p50": 121.88003085802693,
+   "p95": 124.38998213815016,
+   "source": "the twin: a branch solver with the heat balance of plugs-models heat.rk",
+   "unit": "V",
+   "what": "laundry: the highest voltage at its last outlet"
+  },
+  {
+   "case": "laundry",
+   "probability": 0.0,
+   "unit": "chance",
+   "what": "laundry: the breaker opens in the day"
+  },
+  {
+   "case": "800 W kit",
+   "draws": 800,
+   "mark": "E",
+   "p5": 21.76181851324127,
+   "p50": 32.95316433778771,
+   "p95": 70.99602054722654,
+   "source": "the twin, with a kit not built to the Specification",
+   "unit": "degC",
+   "what": "outdoor and dining, with an 800 W kit: the hottest conductor"
+  },
+  {
+   "case": "800 W kit",
+   "draws": 800,
+   "mark": "E",
+   "p5": 0.0,
+   "p50": 0.0,
+   "p95": 110.09999999999991,
+   "source": "the twin, with a kit not built to the Specification",
+   "unit": "min",
+   "what": "outdoor and dining, with an 800 W kit: minutes with a conductor over its rating"
+  },
+  {
+   "case": "rooftop",
+   "draws": 800,
+   "mark": "E",
+   "p5": 119.34405975127643,
+   "p50": 122.07684358467222,
+   "p95": 125.08131335572862,
+   "source": "the twin, with a hardwired system not built to the Specification",
+   "unit": "V",
+   "what": "outdoor and dining, with a rooftop system on the service: the highest voltage at the device"
+  }
+ ],
+ "stage": 6,
+ "stamp": {
+  "bench": "192 files of graders@ea8574485830",
+  "id": "a491b13c4697",
+  "limits": "requirements/limits/micro-inverter.json@ef3bd5a77b68",
+  "pool": "26 files@6dfbf90cc9ee",
+  "specification": "PLUGS Specification, Part 1 (plug-connected devices), micro-inverter class rev 0, common rev 0, PLUGS-Alliance/plugs@a3e957b",
+  "specification_files": {
+   "specification/classes/micro-inverter.json": "08be0db8ee2b8d31471fff7485829d655ea0d44022430b35fa31d1d564b95127",
+   "specification/common.json": "b583be2918be0508564c13b184861b2d95b28370a1bd83d3189ca4cddfbb5820"
+  },
+  "tests": "requirements/micro-inverter.json@1802ac126bc7",
+  "weights": "bench/weights.json@477975a134f1"
+ }
+}

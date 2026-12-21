@@ -1,0 +1,70 @@
+load("@rattle//bazel:rules.bzl", "rattle_binary", "rattle_library", "rattle_test")
+
+# The design checks: so far the materials check (materials/check.py) and the sum of many devices (materials/add.py).
+# The claims the check makes are made by checks proved to mean them (src/listed.rt, specs/Lib.antt).
+rattle_library(
+    name = "checks",
+    srcs = glob(["src/**"]),
+    proofs = glob(["proofs/**"]),
+    specs = glob(["specs/**"]),
+    visibility = ["//visibility:public"],
+    deps = [
+        "//pyjson",
+        "@rattle//library/std",
+    ],
+)
+
+# `bazel run //checks:materials -- DEVICE.json RESULTS_DIR [--out F] [--count N] [--before F]`: materials/check.py.
+rattle_binary(
+    name = "materials",
+    srcs = ["main/common.rs", "main/materials.rs"],
+    cc_deps = [],
+    proofs = [],
+    proved = False,
+    root = "main/materials.rs",
+    specs = [],
+    visibility = ["//visibility:public"],
+    deps = [
+        ":checks",
+        "//pyjson",
+        "@rattle//library/std",
+    ],
+)
+
+# `bazel run //checks:add -- COUNT=materials.json ... [--out F]`: materials/add.py.
+rattle_binary(
+    name = "add",
+    srcs = ["main/common.rs", "main/add.rs"],
+    cc_deps = [],
+    proofs = [],
+    proved = False,
+    root = "main/add.rs",
+    specs = [],
+    visibility = ["//visibility:public"],
+    deps = [
+        ":checks",
+        "//pyjson",
+        "@rattle//library/std",
+    ],
+)
+
+# Golden tests, which need no Python: materials/test.py's eight tests, and the materials check and its sum on 17 cases
+# against the sha256 of what check.py and add.py wrote and printed. The files read are copies in tests/given.
+rattle_library(
+    name = "golden",
+    srcs = glob(["tests/**"]),
+    proofs = [],
+    root = "tests/lib.rs",
+    specs = [],
+    deps = [
+        ":checks",
+        "//pyjson",
+        "//sha256",
+        "@rattle//library/std",
+    ],
+)
+
+rattle_test(
+    name = "golden_test",
+    crate = ":golden",
+)

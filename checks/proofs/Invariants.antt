@@ -1,0 +1,27 @@
+-- What each loop of listed.rt keeps.
+
+from RattleGenerated.Prelude use ThisTarget
+mod invariants {𝓁} ⦃this_target : ThisTarget⦄ where
+
+from Prim.Native.Nat use ℕ, ◌<◌
+use Rattle.checks.crate.given {𝓁} as given
+from Rattle.checks.specs use Among
+from native.List use get_elem?
+from std.List use List
+from std.Option use some
+from std.Path use ◌≡◌
+
+abbrev pub listed-named : given.listed-named-given
+listed-named = record {
+  loop-i = λ now. (j : ℕ) → j < now.i → get_elem? now.word.now j ≡ get_elem? now.name.now j;
+}
+
+abbrev pub listed-among : given.listed-among-given
+listed-among = record {
+  loop-i = λ now. (j : ℕ) (y : List ℕ) → j < now.i → get_elem? now.names.now j ≡ some y → y ≡ now.x.now → ⊥;
+}
+
+abbrev pub listed-within : given.listed-within-given
+listed-within = record {
+  loop-i = λ now. (j : ℕ) (x : List ℕ) → j < now.i → get_elem? now.a.now j ≡ some x → Among now.b.now x;
+}

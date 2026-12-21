@@ -1,0 +1,13 @@
+-- The decision of the score, on binary64 numbers: what `decide` in `src/gate.rt` returns.
+
+from RattleIeee.Float use Float, fin
+from RattleIntegers.Integer use pos
+from std.Bool use Bool, cond, false
+
+-- Positive zero, which is what `0.0` is.
+abbrev pub zero : Float
+zero = fin false 0 (pos 0)
+
+-- The formula's value when every gate holds, and 0 when one fails.
+abbrev pub decided : Bool → Float → Float
+decided passed value = cond passed value zero

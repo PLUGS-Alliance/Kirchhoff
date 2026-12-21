@@ -1,0 +1,28 @@
+//! What keep says failed, with its contract: the stations it names as failing are exactly those of the kept stations
+//! whose verdict is `fail`, in their order. A verdict is one of the words the twin and the Bench write; a findings file
+//! with any other, or none, is refused before this is asked (`keep.rs`), so a station that did not finish its file is
+//! never kept.
+
+use std::string::String;
+use std::vec::Vec;
+
+/// A station's verdict, as its findings file writes it.
+#[derive(Clone, Copy, PartialEq)]
+pub enum Verdict {
+    Pass,
+    Fail,
+    NotRun,
+}
+
+/// The names of the stations that failed, in their order.
+pub fn failing(stations: &[(String, Verdict)]) -> Vec<String>
+    ensures { result ≡ specs.failing stations.now }
+{
+    let mut out = Vec::new();
+    for one in stations {
+        if let Verdict::Fail = one.1 {
+            out.push(one.0.clone());
+        }
+    }
+    out
+}

@@ -1,0 +1,886 @@
+{
+ "about": "What PLUGS's reference order buys, line by line, with the grams of each, for stage 5's mass balance.",
+ "units_per_build": 5,
+ "lines": {
+  "a 25 V X7R ceramic 10 uF": {
+   "line": "a 25 V X7R ceramic 10 uF",
+   "what": "any a 25 V X7R ceramic 10 uF",
+   "grams_each": 0.045,
+   "grams_mark": "?",
+   "per_unit_median": 5,
+   "spares_per_unit_median": 0,
+   "required": 79,
+   "need": 75
+  },
+  "a 50 V X7R or C0G ceramic 100 nF": {
+   "line": "a 50 V X7R or C0G ceramic 100 nF",
+   "what": "any a 50 V X7R or C0G ceramic 100 nF",
+   "grams_each": 0.005,
+   "grams_mark": "?",
+   "per_unit_median": 10,
+   "spares_per_unit_median": 0,
+   "required": 155,
+   "need": 150
+  },
+  "C3225X7S2A475K200AB 4.7 uF": {
+   "line": "C3225X7S2A475K200AB 4.7 uF",
+   "what": "TDK C3225X7S2A475K200AB 4.7 uF",
+   "grams_each": 0.085,
+   "grams_mark": "?",
+   "per_unit_median": 5,
+   "spares_per_unit_median": 0,
+   "required": 38,
+   "need": 35
+  },
+  "a 25 V X7R ceramic 22 uF": {
+   "line": "a 25 V X7R ceramic 22 uF",
+   "what": "any a 25 V X7R ceramic 22 uF",
+   "grams_each": 0.045,
+   "grams_mark": "?",
+   "per_unit_median": 2,
+   "spares_per_unit_median": 0,
+   "required": 33,
+   "need": 30
+  },
+  "a 50 V X7R or C0G ceramic 470 pF": {
+   "line": "a 50 V X7R or C0G ceramic 470 pF",
+   "what": "any a 50 V X7R or C0G ceramic 470 pF",
+   "grams_each": 0.006,
+   "grams_mark": "?",
+   "per_unit_median": 1,
+   "spares_per_unit_median": 0,
+   "required": 18,
+   "need": 15
+  },
+  "a 50 V X7R or C0G ceramic 1 nF": {
+   "line": "a 50 V X7R or C0G ceramic 1 nF",
+   "what": "any a 50 V X7R or C0G ceramic 1 nF",
+   "grams_each": 0.006,
+   "grams_mark": "?",
+   "per_unit_median": 4,
+   "spares_per_unit_median": 0,
+   "required": 64,
+   "need": 60
+  },
+  "a 50 V X7R or C0G ceramic 18 pF": {
+   "line": "a 50 V X7R or C0G ceramic 18 pF",
+   "what": "any a 50 V X7R or C0G ceramic 18 pF",
+   "grams_each": 0.006,
+   "grams_mark": "?",
+   "per_unit_median": 2,
+   "spares_per_unit_median": 0,
+   "required": 33,
+   "need": 30
+  },
+  "bulk-upw1j222": {
+   "line": "bulk-upw1j222",
+   "what": "Nichicon UPW1J222MHD",
+   "grams_each": 16.0,
+   "grams_mark": "?",
+   "per_unit_median": 4,
+   "spares_per_unit_median": 4,
+   "required": 123,
+   "need": 120
+  },
+  "ceramic 100 nF": {
+   "line": "ceramic 100 nF",
+   "what": "ceramic 100 nF 250 V",
+   "grams_each": 0.2,
+   "grams_mark": "?",
+   "per_unit_median": 0,
+   "spares_per_unit_median": 0,
+   "required": 12,
+   "need": 10
+  },
+  "x2-2p2uF-22.5mm": {
+   "line": "x2-2p2uF-22.5mm",
+   "what": "TDK (EPCOS) B32923P3225M000",
+   "grams_each": 9.1,
+   "grams_mark": "E",
+   "per_unit_median": 0,
+   "spares_per_unit_median": 0,
+   "required": 7,
+   "need": 5
+  },
+  "choke-tdk-3m3-4A": {
+   "line": "choke-tdk-3m3-4A",
+   "what": "TDK Electronics (EPCOS) B82724A2402N001",
+   "grams_each": 30.0,
+   "grams_mark": "K",
+   "per_unit_median": 0,
+   "spares_per_unit_median": 0,
+   "required": 17,
+   "need": 15
+  },
+  "ceramic 22 uF": {
+   "line": "ceramic 22 uF",
+   "what": "ceramic 22 uF 100 V",
+   "grams_each": 0.2,
+   "grams_mark": "?",
+   "per_unit_median": 0,
+   "spares_per_unit_median": 0,
+   "required": 32,
+   "need": 30
+  },
+  "y2-4n7-Y5V": {
+   "line": "y2-4n7-Y5V",
+   "what": "Vishay (BCcomponents) VY2472M41Y5VS63V0",
+   "grams_each": 0.8,
+   "grams_mark": "E",
+   "per_unit_median": 0,
+   "spares_per_unit_median": 0,
+   "required": 7,
+   "need": 5
+  },
+  "sic-650V-4A-STPSC4H065B": {
+   "line": "sic-650V-4A-STPSC4H065B",
+   "what": "STMicroelectronics STPSC4H065B-TR",
+   "grams_each": 0.32,
+   "grams_mark": "K",
+   "per_unit_median": 0,
+   "spares_per_unit_median": 0,
+   "required": 12,
+   "need": 10
+  },
+  "ufast-600V-1A-ES1J": {
+   "line": "ufast-600V-1A-ES1J",
+   "what": "onsemi ES1J",
+   "grams_each": 0.064,
+   "grams_mark": "?",
+   "per_unit_median": 5,
+   "spares_per_unit_median": 0,
+   "required": 57,
+   "need": 55
+  },
+  "LTST-C190KGKT": {
+   "line": "LTST-C190KGKT",
+   "what": "Lite-On LTST-C190KGKT green",
+   "grams_each": 0.004,
+   "grams_mark": "?",
+   "per_unit_median": 1,
+   "spares_per_unit_median": 0,
+   "required": 18,
+   "need": 15
+  },
+  "ufast-600V-2A-STTH2R06U": {
+   "line": "ufast-600V-2A-STTH2R06U",
+   "what": "STMicroelectronics STTH2R06U",
+   "grams_each": 0.11,
+   "grams_mark": "?",
+   "per_unit_median": 2,
+   "spares_per_unit_median": 0,
+   "required": 42,
+   "need": 40
+  },
+  "fuse-6A3-ceramic-021506.3": {
+   "line": "fuse-6A3-ceramic-021506.3",
+   "what": "Littelfuse 021506.3MXP",
+   "grams_each": 1.0,
+   "grams_mark": "?",
+   "per_unit_median": 1,
+   "spares_per_unit_median": 1,
+   "required": 42,
+   "need": 40
+  },
+  "MKDSN 2,5/2-5,08": {
+   "line": "MKDSN 2,5/2-5,08",
+   "what": "Phoenix Contact MKDSN 2,5/2-5,08 panel",
+   "grams_each": 3.4,
+   "grams_mark": "?",
+   "per_unit_median": 1,
+   "spares_per_unit_median": 0,
+   "required": 17,
+   "need": 15
+  },
+  "691216410002": {
+   "line": "691216410002",
+   "what": "Wuerth Elektronik 691216410002 120 V",
+   "grams_each": 6.0,
+   "grams_mark": "?",
+   "per_unit_median": 1,
+   "spares_per_unit_median": 0,
+   "required": 17,
+   "need": 15
+  },
+  "relay-105C-gap3-finder": {
+   "line": "relay-105C-gap3-finder",
+   "what": "Finder 45.31.7012.0310",
+   "grams_each": 15.0,
+   "grams_mark": "?",
+   "per_unit_median": 0,
+   "spares_per_unit_median": 0,
+   "required": 42,
+   "need": 40
+  },
+  "coil-bourns-33u-11A": {
+   "line": "coil-bourns-33u-11A",
+   "what": "Bourns SRP1265A-330M",
+   "grams_each": 4.5,
+   "grams_mark": "?",
+   "per_unit_median": 0,
+   "spares_per_unit_median": 0,
+   "required": 22,
+   "need": 20
+  },
+  "fet-low-200V-10m7": {
+   "line": "fet-low-200V-10m7",
+   "what": "Infineon IPB107N20N3 G",
+   "grams_each": 1.564,
+   "grams_mark": "?",
+   "per_unit_median": 2,
+   "spares_per_unit_median": 0,
+   "required": 32,
+   "need": 30
+  },
+  "fet-high-800V-280m": {
+   "line": "fet-high-800V-280m",
+   "what": "Infineon IPD80R280P7",
+   "grams_each": 0.3,
+   "grams_mark": "E",
+   "per_unit_median": 0,
+   "spares_per_unit_median": 0,
+   "required": 42,
+   "need": 40
+  },
+  "CRCW0805 47 ohm": {
+   "line": "CRCW0805 47 ohm",
+   "what": "Vishay CRCW0805 47 ohm",
+   "grams_each": 0.005,
+   "grams_mark": "?",
+   "per_unit_median": 4,
+   "spares_per_unit_median": 0,
+   "required": 64,
+   "need": 60
+  },
+  "CRCW0603 10 kohm": {
+   "line": "CRCW0603 10 kohm",
+   "what": "Vishay CRCW0603 10 kohm",
+   "grams_each": 0.002,
+   "grams_mark": "?",
+   "per_unit_median": 11,
+   "spares_per_unit_median": 0,
+   "required": 150,
+   "need": 145
+  },
+  "CRCW0603 100 kohm": {
+   "line": "CRCW0603 100 kohm",
+   "what": "Vishay CRCW0603 100 kohm",
+   "grams_each": 0.002,
+   "grams_mark": "?",
+   "per_unit_median": 2,
+   "spares_per_unit_median": 0,
+   "required": 33,
+   "need": 30
+  },
+  "CRCW1206 a tie": {
+   "line": "CRCW1206 a tie",
+   "what": "Vishay CRCW1206 a tie",
+   "grams_each": 0.01,
+   "grams_mark": "?",
+   "per_unit_median": 4,
+   "spares_per_unit_median": 0,
+   "required": 43,
+   "need": 40
+  },
+  "CRCW0603 2.2 kohm": {
+   "line": "CRCW0603 2.2 kohm",
+   "what": "Vishay CRCW0603 2.2 kohm",
+   "grams_each": 0.002,
+   "grams_mark": "?",
+   "per_unit_median": 1,
+   "spares_per_unit_median": 0,
+   "required": 18,
+   "need": 15
+  },
+  "CRCW1206 499 kohm": {
+   "line": "CRCW1206 499 kohm",
+   "what": "Vishay CRCW1206 499 kohm",
+   "grams_each": 0.01,
+   "grams_mark": "?",
+   "per_unit_median": 6,
+   "spares_per_unit_median": 0,
+   "required": 94,
+   "need": 90
+  },
+  "CRCW0603 9.31 kohm": {
+   "line": "CRCW0603 9.31 kohm",
+   "what": "Vishay CRCW0603 9.31 kohm",
+   "grams_each": 0.002,
+   "grams_mark": "?",
+   "per_unit_median": 4,
+   "spares_per_unit_median": 0,
+   "required": 64,
+   "need": 60
+  },
+  "CRCW0603 8.06 kohm": {
+   "line": "CRCW0603 8.06 kohm",
+   "what": "Vishay CRCW0603 8.06 kohm",
+   "grams_each": 0.002,
+   "grams_mark": "?",
+   "per_unit_median": 2,
+   "spares_per_unit_median": 0,
+   "required": 33,
+   "need": 30
+  },
+  "CRCW0603 68 kohm": {
+   "line": "CRCW0603 68 kohm",
+   "what": "Vishay CRCW0603 68 kohm",
+   "grams_each": 0.002,
+   "grams_mark": "?",
+   "per_unit_median": 1,
+   "spares_per_unit_median": 0,
+   "required": 18,
+   "need": 15
+  },
+  "CRCW0805 2.2 ohm": {
+   "line": "CRCW0805 2.2 ohm",
+   "what": "Vishay CRCW0805 2.2 ohm",
+   "grams_each": 0.005,
+   "grams_mark": "?",
+   "per_unit_median": 2,
+   "spares_per_unit_median": 0,
+   "required": 33,
+   "need": 30
+  },
+  "CRCW0603 1 kohm": {
+   "line": "CRCW0603 1 kohm",
+   "what": "Vishay CRCW0603 1 kohm",
+   "grams_each": 0.002,
+   "grams_mark": "?",
+   "per_unit_median": 1,
+   "spares_per_unit_median": 0,
+   "required": 18,
+   "need": 15
+  },
+  "CRCW0603 33 kohm": {
+   "line": "CRCW0603 33 kohm",
+   "what": "Vishay CRCW0603 33 kohm",
+   "grams_each": 0.002,
+   "grams_mark": "?",
+   "per_unit_median": 1,
+   "spares_per_unit_median": 0,
+   "required": 18,
+   "need": 15
+  },
+  "CRCW0603 93.1 kohm": {
+   "line": "CRCW0603 93.1 kohm",
+   "what": "Vishay CRCW0603 93.1 kohm",
+   "grams_each": 0.002,
+   "grams_mark": "?",
+   "per_unit_median": 1,
+   "spares_per_unit_median": 0,
+   "required": 18,
+   "need": 15
+  },
+  "CRCW1206 68 kohm": {
+   "line": "CRCW1206 68 kohm",
+   "what": "Vishay CRCW1206 68 kohm",
+   "grams_each": 0.01,
+   "grams_mark": "?",
+   "per_unit_median": 0,
+   "spares_per_unit_median": 0,
+   "required": 13,
+   "need": 10
+  },
+  "resistor-3W 4.7 kohm": {
+   "line": "resistor-3W 4.7 kohm",
+   "what": "resistor-3W 4.7 kohm",
+   "grams_each": 1.5,
+   "grams_mark": "?",
+   "per_unit_median": 0,
+   "spares_per_unit_median": 0,
+   "required": 22,
+   "need": 20
+  },
+  "shunt 20 mohm": {
+   "line": "shunt 20 mohm",
+   "what": "shunt 20 mohm",
+   "grams_each": 0.064,
+   "grams_mark": "?",
+   "per_unit_median": 1,
+   "spares_per_unit_median": 0,
+   "required": 13,
+   "need": 10
+  },
+  "NCU18XH103F60RB": {
+   "line": "NCU18XH103F60RB",
+   "what": "Murata NCU18XH103F60RB 10 kohm",
+   "grams_each": 0.004,
+   "grams_mark": "?",
+   "per_unit_median": 1,
+   "spares_per_unit_median": 0,
+   "required": 18,
+   "need": 15
+  },
+  "v20e175p": {
+   "line": "v20e175p",
+   "what": "Littelfuse V20E175P",
+   "grams_each": 7.0,
+   "grams_mark": "E",
+   "per_unit_median": 0,
+   "spares_per_unit_median": 0,
+   "required": 12,
+   "need": 10
+  },
+  "transformer core-pq35-35-n97-8-24": {
+   "line": "transformer core-pq35-35-n97-8-24",
+   "what": "B65881A0000R097 core, wound to order (core-pq35-35-n97-8-24)",
+   "grams_each": 99.0,
+   "grams_mark": "?",
+   "per_unit_median": 0,
+   "spares_per_unit_median": 0,
+   "required": 12,
+   "need": 10
+  },
+  "tvs-200V-1500W-SMCJ200A": {
+   "line": "tvs-200V-1500W-SMCJ200A",
+   "what": "Littelfuse SMCJ200A",
+   "grams_each": 0.21,
+   "grams_mark": "K",
+   "per_unit_median": 0,
+   "spares_per_unit_median": 0,
+   "required": 7,
+   "need": 5
+  },
+  "UCC21520DW": {
+   "line": "UCC21520DW",
+   "what": "Texas Instruments UCC21520DW",
+   "grams_each": 0.4,
+   "grams_mark": "?",
+   "per_unit_median": 3,
+   "spares_per_unit_median": 0,
+   "required": 47,
+   "need": 45
+  },
+  "TPS7A4001DGN": {
+   "line": "TPS7A4001DGN",
+   "what": "Texas Instruments TPS7A4001DGN 12 V",
+   "grams_each": 0.04,
+   "grams_mark": "?",
+   "per_unit_median": 1,
+   "spares_per_unit_median": 0,
+   "required": 17,
+   "need": 15
+  },
+  "THM 3-4812WI": {
+   "line": "THM 3-4812WI",
+   "what": "Traco Power THM 3-4812WI 12 V, 3 W",
+   "grams_each": 14.0,
+   "grams_mark": "?",
+   "per_unit_median": 1,
+   "spares_per_unit_median": 0,
+   "required": 15,
+   "need": 15
+  },
+  "STM32G431KBT6": {
+   "line": "STM32G431KBT6",
+   "what": "STMicroelectronics STM32G431KBT6",
+   "grams_each": 0.1,
+   "grams_mark": "?",
+   "per_unit_median": 1,
+   "spares_per_unit_median": 0,
+   "required": 17,
+   "need": 15
+  },
+  "MCP1703AT-3302E/DB": {
+   "line": "MCP1703AT-3302E/DB",
+   "what": "Microchip MCP1703AT-3302E/DB 3.3 V",
+   "grams_each": 0.115,
+   "grams_mark": "?",
+   "per_unit_median": 1,
+   "spares_per_unit_median": 0,
+   "required": 17,
+   "need": 15
+  },
+  "x2-220nF-15mm": {
+   "line": "x2-220nF-15mm",
+   "what": "TDK (EPCOS) B32922P3224M189",
+   "grams_each": 1.3,
+   "grams_mark": "E",
+   "per_unit_median": 0,
+   "spares_per_unit_median": 0,
+   "required": 12,
+   "need": 10
+  },
+  "an 8 MHz crystal": {
+   "line": "an 8 MHz crystal",
+   "what": "any an 8 MHz crystal 8 MHz",
+   "grams_each": 0.025,
+   "grams_mark": "?",
+   "per_unit_median": 1,
+   "spares_per_unit_median": 0,
+   "required": 17,
+   "need": 15
+  },
+  "C3225X7R2E104M200AE 100 nF": {
+   "line": "C3225X7R2E104M200AE 100 nF",
+   "what": "TDK C3225X7R2E104M200AE 100 nF",
+   "grams_each": 0.09,
+   "grams_mark": "?",
+   "per_unit_median": 2,
+   "spares_per_unit_median": 0,
+   "required": 13,
+   "need": 10
+  },
+  "B32923C3105K000": {
+   "line": "B32923C3105K000",
+   "what": "TDK B32923C3105K000 1 uF",
+   "grams_each": 6.0,
+   "grams_mark": "?",
+   "per_unit_median": 1,
+   "spares_per_unit_median": 0,
+   "required": 7,
+   "need": 5
+  },
+  "B32922C3334K000 330 nF": {
+   "line": "B32922C3334K000 330 nF",
+   "what": "TDK B32922C3334K000 330 nF",
+   "grams_each": 1.6,
+   "grams_mark": "?",
+   "per_unit_median": 3,
+   "spares_per_unit_median": 0,
+   "required": 17,
+   "need": 15
+  },
+  "DE1E3KX222MA4BN01F 4.7 nF": {
+   "line": "DE1E3KX222MA4BN01F 4.7 nF",
+   "what": "Murata DE1E3KX222MA4BN01F 4.7 nF",
+   "grams_each": 0.9,
+   "grams_mark": "?",
+   "per_unit_median": 1,
+   "spares_per_unit_median": 0,
+   "required": 7,
+   "need": 5
+  },
+  "DE1E3KX222MA4BN01F 2.2 nF": {
+   "line": "DE1E3KX222MA4BN01F 2.2 nF",
+   "what": "Murata DE1E3KX222MA4BN01F 2.2 nF",
+   "grams_each": 0.9,
+   "grams_mark": "?",
+   "per_unit_median": 2,
+   "spares_per_unit_median": 0,
+   "required": 12,
+   "need": 10
+  },
+  "sic-1200V-2A-C4D02120E": {
+   "line": "sic-1200V-2A-C4D02120E",
+   "what": "Wolfspeed C4D02120E",
+   "grams_each": 0.33,
+   "grams_mark": "?",
+   "per_unit_median": 2,
+   "spares_per_unit_median": 0,
+   "required": 12,
+   "need": 10
+  },
+  "a 1 A 63 V chip fuse 1 A": {
+   "line": "a 1 A 63 V chip fuse 1 A",
+   "what": "any a 1 A 63 V chip fuse 1 A",
+   "grams_each": 0.01,
+   "grams_mark": "?",
+   "per_unit_median": 1,
+   "spares_per_unit_median": 0,
+   "required": 8,
+   "need": 5
+  },
+  "relay-105C-g2rl-cv": {
+   "line": "relay-105C-g2rl-cv",
+   "what": "Omron G2RL-1A-E-CV (12 VDC)",
+   "grams_each": 12.0,
+   "grams_mark": "?",
+   "per_unit_median": 2,
+   "spares_per_unit_median": 2,
+   "required": 22,
+   "need": 20
+  },
+  "coil-wuerth-47u-4A5": {
+   "line": "coil-wuerth-47u-4A5",
+   "what": "Wuerth Elektronik 7447709470",
+   "grams_each": 4.05,
+   "grams_mark": "?",
+   "per_unit_median": 2,
+   "spares_per_unit_median": 0,
+   "required": 13,
+   "need": 10
+  },
+  "choke-wuerth-3m3-4A": {
+   "line": "choke-wuerth-3m3-4A",
+   "what": "Wuerth Elektronik 744824433",
+   "grams_each": 48.0,
+   "grams_mark": "?",
+   "per_unit_median": 2,
+   "spares_per_unit_median": 0,
+   "required": 12,
+   "need": 10
+  },
+  "fet-high-600V-180m": {
+   "line": "fet-high-600V-180m",
+   "what": "Infineon IPD60R180P7",
+   "grams_each": 0.324,
+   "grams_mark": "?",
+   "per_unit_median": 4,
+   "spares_per_unit_median": 0,
+   "required": 42,
+   "need": 40
+  },
+  "BSS138": {
+   "line": "BSS138",
+   "what": "onsemi BSS138",
+   "grams_each": 0.009,
+   "grams_mark": "?",
+   "per_unit_median": 2,
+   "spares_per_unit_median": 0,
+   "required": 13,
+   "need": 10
+  },
+  "resistor-3W 3.9 kohm": {
+   "line": "resistor-3W 3.9 kohm",
+   "what": "resistor-3W 3.9 kohm",
+   "grams_each": 0.8,
+   "grams_mark": "?",
+   "per_unit_median": 2,
+   "spares_per_unit_median": 0,
+   "required": 12,
+   "need": 10
+  },
+  "CRCW1206 9.1 kohm": {
+   "line": "CRCW1206 9.1 kohm",
+   "what": "Vishay CRCW1206 9.1 kohm",
+   "grams_each": 0.01,
+   "grams_mark": "?",
+   "per_unit_median": 4,
+   "spares_per_unit_median": 0,
+   "required": 23,
+   "need": 20
+  },
+  "V14P150P": {
+   "line": "V14P150P",
+   "what": "Littelfuse V14P150P 150 VAC",
+   "grams_each": 2.634,
+   "grams_mark": "?",
+   "per_unit_median": 2,
+   "spares_per_unit_median": 2,
+   "required": 22,
+   "need": 20
+  },
+  "transformer flyback-sense": {
+   "line": "transformer flyback-sense",
+   "what": "B65879B0000R097 core, wound to order (flyback-sense)",
+   "grams_each": 72.987,
+   "grams_mark": "?",
+   "per_unit_median": 1,
+   "spares_per_unit_median": 0,
+   "required": 7,
+   "need": 5
+  },
+  "transformer flyback": {
+   "line": "transformer flyback",
+   "what": "B65879B0000R097 core, wound to order (flyback)",
+   "grams_each": 72.674,
+   "grams_mark": "?",
+   "per_unit_median": 1,
+   "spares_per_unit_median": 0,
+   "required": 7,
+   "need": 5
+  },
+  "ceramic 470 nF": {
+   "line": "ceramic 470 nF",
+   "what": "ceramic 470 nF 250 V",
+   "grams_each": 0.2,
+   "grams_mark": "?",
+   "per_unit_median": 0,
+   "spares_per_unit_median": 0,
+   "required": 12,
+   "need": 10
+  },
+  "x2-1uF-22.5mm": {
+   "line": "x2-1uF-22.5mm",
+   "what": "TDK (EPCOS) B32923P3105M189",
+   "grams_each": 4.8,
+   "grams_mark": "E",
+   "per_unit_median": 0,
+   "spares_per_unit_median": 0,
+   "required": 7,
+   "need": 5
+  },
+  "x2-470nF-15mm": {
+   "line": "x2-470nF-15mm",
+   "what": "TDK (EPCOS) B32922P3474M189",
+   "grams_each": 2.3,
+   "grams_mark": "E",
+   "per_unit_median": 0,
+   "spares_per_unit_median": 0,
+   "required": 17,
+   "need": 15
+  },
+  "y1-4n7-Y5U": {
+   "line": "y1-4n7-Y5U",
+   "what": "Vishay (BCcomponents) VY1472M63Y5UQ63V0",
+   "grams_each": 1.6,
+   "grams_mark": "E",
+   "per_unit_median": 0,
+   "spares_per_unit_median": 0,
+   "required": 12,
+   "need": 10
+  },
+  "sic-1200V-2A-STPSC2H12B": {
+   "line": "sic-1200V-2A-STPSC2H12B",
+   "what": "STMicroelectronics STPSC2H12B-TR1",
+   "grams_each": 0.368,
+   "grams_mark": "K",
+   "per_unit_median": 0,
+   "spares_per_unit_median": 0,
+   "required": 12,
+   "need": 10
+  },
+  "shunt 10 mohm": {
+   "line": "shunt 10 mohm",
+   "what": "shunt 10 mohm",
+   "grams_each": 0.1,
+   "grams_mark": "?",
+   "per_unit_median": 0,
+   "spares_per_unit_median": 0,
+   "required": 8,
+   "need": 5
+  },
+  "resistor-3W 56 kohm": {
+   "line": "resistor-3W 56 kohm",
+   "what": "resistor-3W 56 kohm",
+   "grams_each": 1.5,
+   "grams_mark": "?",
+   "per_unit_median": 0,
+   "spares_per_unit_median": 0,
+   "required": 12,
+   "need": 10
+  },
+  "v14e150p": {
+   "line": "v14e150p",
+   "what": "Littelfuse V14E150P",
+   "grams_each": 3.2,
+   "grams_mark": "E",
+   "per_unit_median": 0,
+   "spares_per_unit_median": 0,
+   "required": 12,
+   "need": 10
+  },
+  "v07e150p": {
+   "line": "v07e150p",
+   "what": "Littelfuse V07E150P",
+   "grams_each": 0.7,
+   "grams_mark": "E",
+   "per_unit_median": 0,
+   "spares_per_unit_median": 0,
+   "required": 12,
+   "need": 10
+  },
+  "transformer core-pq35-35-n97-5-30": {
+   "line": "transformer core-pq35-35-n97-5-30",
+   "what": "B65881A0000R097 core, wound to order (core-pq35-35-n97-5-30)",
+   "grams_each": 99.0,
+   "grams_mark": "?",
+   "per_unit_median": 0,
+   "spares_per_unit_median": 0,
+   "required": 12,
+   "need": 10
+  },
+  "board": {
+   "line": "board",
+   "what": "bare board, 235 x 130 mm, two layers of 70 um copper, 1.0 mm FR-4",
+   "grams_each": 61.839,
+   "grams_mark": "E",
+   "per_unit_median": 1,
+   "spares_per_unit_median": 0,
+   "required": 16,
+   "need": 15
+  },
+  "box": {
+   "line": "box",
+   "what": "box: base and lid of 6063 aluminium, with rims and blocks, anodised",
+   "grams_each": 1221.101,
+   "grams_mark": "E",
+   "per_unit_median": 1,
+   "spares_per_unit_median": 0,
+   "required": 15,
+   "need": 15
+  },
+  "screws": {
+   "line": "screws",
+   "what": "screw M4 x 10, stainless A2",
+   "grams_each": 1.7,
+   "grams_mark": "E",
+   "per_unit_median": 8,
+   "spares_per_unit_median": 0,
+   "required": 120,
+   "need": 120
+  },
+  "foam": {
+   "line": "foam",
+   "what": "ring of silicone foam, 1.5 mm",
+   "grams_each": 2.0,
+   "grams_mark": "?",
+   "per_unit_median": 1,
+   "spares_per_unit_median": 0,
+   "required": 15,
+   "need": 15
+  },
+  "pads": {
+   "line": "pads",
+   "what": "set of soft pads for the blocks",
+   "grams_each": 60.768,
+   "grams_mark": "?",
+   "per_unit_median": 1,
+   "spares_per_unit_median": 0,
+   "required": 15,
+   "need": 15
+  },
+  "cord": {
+   "line": "cord",
+   "what": "cord set, 2 m of three 14 AWG wires, with a plug that has an earth pin",
+   "grams_each": 227.0,
+   "grams_mark": "?",
+   "per_unit_median": 1,
+   "spares_per_unit_median": 0,
+   "required": 15,
+   "need": 15
+  },
+  "earth": {
+   "line": "earth",
+   "what": "earth stud kit: M4 stud, nut, star washer and ring lug",
+   "grams_each": 4.0,
+   "grams_mark": "?",
+   "per_unit_median": 1,
+   "spares_per_unit_median": 0,
+   "required": 15,
+   "need": 15
+  },
+  "pipe": {
+   "line": "pipe",
+   "what": "sealed light pipe, 5 mm",
+   "grams_each": 1.0,
+   "grams_mark": "?",
+   "per_unit_median": 1,
+   "spares_per_unit_median": 0,
+   "required": 15,
+   "need": 15
+  },
+  "label": {
+   "line": "label",
+   "what": "label",
+   "grams_each": 0.5,
+   "grams_mark": "?",
+   "per_unit_median": 1,
+   "spares_per_unit_median": 0,
+   "required": 15,
+   "need": 15
+  },
+  "solder": {
+   "line": "solder",
+   "what": "solder paste and wire, SAC305, for one unit",
+   "grams_each": 1.6,
+   "grams_mark": "?",
+   "per_unit_median": 1,
+   "spares_per_unit_median": 0,
+   "required": 15,
+   "need": 15
+  }
+ }
+}

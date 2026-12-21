@@ -1,0 +1,20 @@
+-- What the fast stop promises over any run of ticks.
+
+from Prim.Native.Nat use suc, zero, ℕ, ◌+◌, ◌<◌, ◌≤◌
+from Rattle.control.specs use AlwaysStops, NeverTooSoon, run_after, run_next, run_stops
+from std.Bool use Bool, cond, false, true
+from std.Path use refl, ◌≡◌
+
+reaches : (most run n : ℕ) → 1 ≤ most → most ≤ run + n → run_stops most (run_after most run n) ≡ true
+reaches most run zero some near = grind_qf
+reaches most run (suc n) some near = reaches most (run_next most run true) n some grind_qf
+
+pub always_stops : AlwaysStops
+always_stops most run some = reaches most run most some omega
+
+stays : (most run n : ℕ) → run + n < most → run_stops most (run_after most run n) ≡ false
+stays most run zero less = grind_qf
+stays most run (suc n) less = stays most (run_next most run true) n grind_qf
+
+pub never_too_soon : NeverTooSoon
+never_too_soon most run n less = stays most 0 n (omega only (less))

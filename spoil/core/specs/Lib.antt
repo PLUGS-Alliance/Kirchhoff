@@ -1,0 +1,23 @@
+-- What the tally of the spoil cases counts (src/tally.rt). A case is (faulty, refused).
+
+from RattleGenerated.Prelude use Bool, List, [], cond, false, not, true, ℕ, ◌&&◌, ◌+◌, ◌∷◌
+
+-- The faulty cases.
+abbrev pub faulty : List (Bool × Bool) → ℕ
+faulty [] = 0
+faulty (x ∷ rest) = cond x.0 1 0 + faulty rest
+
+-- The sound cases.
+abbrev pub sound : List (Bool × Bool) → ℕ
+sound [] = 0
+sound (x ∷ rest) = cond x.0 0 1 + sound rest
+
+-- The faulty cases that passed.
+abbrev pub missed : List (Bool × Bool) → ℕ
+missed [] = 0
+missed (x ∷ rest) = cond (x.0 && not x.1) 1 0 + missed rest
+
+-- The sound cases that were refused.
+abbrev pub alarms : List (Bool × Bool) → ℕ
+alarms [] = 0
+alarms (x ∷ rest) = cond (not x.0 && x.1) 1 0 + alarms rest

@@ -29,6 +29,9 @@ up_to_2000 = row 2000 300000 omega
 pub up_to_5000 : (m w : ℕ) → m ≤ 5000 → 1000000 ≤ w → Carries m (w * 70000)
 up_to_5000 = row 5000 1000000 omega
 
+pub up_to_6300 : (m w : ℕ) → m ≤ 6300 → 1300000 ≤ w → Carries m (w * 70000)
+up_to_6300 = row 6300 1300000 omega
+
 pub up_to_10000 : (m w : ℕ) → m ≤ 10000 → 2400000 ≤ w → Carries m (w * 70000)
 up_to_10000 = row 10000 2400000 omega
 

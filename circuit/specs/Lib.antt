@@ -195,29 +195,33 @@ abbrev pub flow : (weight : ℕ → volts-Resistor → ℕ) → (of : ℕ → �
 flow weight of net k [] = 0
 flow weight of net k (r ∷ rest) = times (weight k r) of (far r net) + flow weight of net (suc k) rest
 
--- One state that the network can be in. The voltage of a net is `v net / d` microvolts above -1000 V, and the
--- conductance of resistor `k` is `c k / e` per milliohm, so any state in fractions can be written so.
-pub record Solves (levels : List volts-Level) (resistors : List volts-Resistor) (v c : ℕ → ℕ) (d e : ℕ) : Type 0 where
+-- One state that the network can be in. The voltage of a net is `v net / d` microvolts above -1000 V, the conductance of
+-- resistor `k` is `c k / e` per milliohm, and `j net / (d * e)` milliamperes come to a net from anything but the
+-- resistors. Any state in fractions can be written so.
+pub record Solves (levels : List volts-Level) (resistors : List volts-Resistor) (v c j : ℕ → ℕ) (d e : ℕ) : Type 0 where
   pub parts : (0 < d) × (0 < e)
   -- What holds a net keeps it in its limits.
   pub held : (net : ℕ) (level : volts-Level) → At levels net level → level.held ≡ true
       → (level.low * d ≤ v net) × (v net ≤ level.high * d)
   -- Each resistor is within its tolerance.
   pub within : (k : ℕ) (r : volts-Resistor) → At resistors k r → (r.least * c k ≤ e) × (e ≤ r.most * c k)
+  -- No net is fed more than it can be. The feed is in microamperes.
+  pub fed : (net : ℕ) (level : volts-Level) → At levels net level → level.held ≡ false
+      → j net * 1000 ≤ level.feed * (d * e)
   -- As much current flows into every other net as out of it.
   pub balanced : (net : ℕ) (level : volts-Level) → At levels net level → level.held ≡ false
-      → flow (λ k _. c k) v net 0 resistors ≡ flow (λ k _. c k) (λ _. v net) net 0 resistors
+      → flow (λ k _. c k) v net 0 resistors + j net ≡ flow (λ k _. c k) (λ _. v net) net 0 resistors
 
 -- In every state, each net is within its limits.
 abbrev pub IsBounded : List volts-Level → List volts-Resistor → Type 0
 IsBounded levels resistors =
-    (v c : ℕ → ℕ) (d e : ℕ) → Solves levels resistors v c d e
+    (v c j : ℕ → ℕ) (d e : ℕ) → Solves levels resistors v c j d e
     → (net : ℕ) (level : volts-Level) → At levels net level → (level.low * d ≤ v net) × (v net ≤ level.high * d)
 
 -- In every state, each pin's net is within what the pin can take, measured from its ground's net.
 abbrev pub IsInRange : List volts-Level → List volts-Resistor → List volts-Rating → Type 0
 IsInRange levels resistors ratings =
-    (v c : ℕ → ℕ) (d e : ℕ) → Solves levels resistors v c d e
+    (v c j : ℕ → ℕ) (d e : ℕ) → Solves levels resistors v c j d e
     → (k : ℕ) (r : volts-Rating) → At ratings k r
     → (r.low * d + v r.ground ≤ v r.net + 1000000000 * d) × (v r.net + 1000000000 * d ≤ r.high * d + v r.ground)
 
@@ -238,6 +242,13 @@ low_of (some level) = level.low
 abbrev pub high_of : Option volts-Level → ℕ
 high_of none = 0
 high_of (some level) = level.high
+
+abbrev pub feed_of : Option volts-Level → ℕ
+feed_of none = 0
+feed_of (some level) = level.feed
+
+abbrev pub feed_at : List volts-Level → ℕ → ℕ
+feed_at levels net = feed_of (get_elem? levels net)
 
 abbrev pub low_at : List volts-Level → ℕ → ℕ
 low_at levels net = low_of (get_elem? levels net)
@@ -273,9 +284,10 @@ abbrev pub AllJoined : (nets : ℕ) → List volts-Resistor → Type 0
 AllJoined nets resistors = (k : ℕ) (r : volts-Resistor) → At resistors k r → (r.a < nets) × (r.b < nets)
 
 -- At its upper limit a net loses more than it can gain, and at its lower limit it gains more than it can lose.
-abbrev pub Falls : (least most : volts-Resistor → ℕ) → (of : ℕ → ℕ) → (net : ℕ) → List volts-Resistor → Type 0
-Falls least most of net resistors =
-    flow (λ _ r. most r) (λ o. of o - of net) net 0 resistors < flow (λ _ r. least r) (λ o. of net - of o) net 0 resistors
+abbrev pub Falls : (least most : volts-Resistor → ℕ) → (of : ℕ → ℕ) → (feed net : ℕ) → List volts-Resistor → Type 0
+Falls least most of feed net resistors =
+    flow (λ _ r. most r) (λ o. of o - of net) net 0 resistors + feed * 1000000000000
+    < flow (λ _ r. least r) (λ o. of net - of o) net 0 resistors
 
 abbrev pub Rises : (least most : volts-Resistor → ℕ) → (of : ℕ → ℕ) → (net : ℕ) → List volts-Resistor → Type 0
 Rises least most of net resistors =

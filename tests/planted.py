@@ -18,56 +18,18 @@ a proof to mend, and no safety. The score is 1, less the share of bugs missed, l
 Last come checkers that refuse good boards. The proofs let them through, because they only say what a pass means. That
 isn't a miss by the proofs, and it is why tests/score.py is there.
 """
-import os, re, shutil, subprocess, sys, tempfile
+import json, os, re, shutil, subprocess, sys, tempfile
 
 PCB = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-BUGS = [
- ('board','space.rt','a pad’s radius left out of the distance','distance(a_kind, b_kind) as u64 + a.radius as u64 + b.radius as u64','distance(a_kind, b_kind) as u64 + a.radius as u64'),
- ('board','space.rt','the last earlier item never compared','        while j < i {','        while j + 1 < i {'),
- ('board','space.rt','the far edge of the board not checked','a.core.x1 + off <= width && ',''),
- ('board','space.rt','distance through the board forgotten','if !see_through(a_kind, b_kind) && !same_face(a, b)','if !same_face(a, b)'),
- ('board','current.rt','a fuse that leads out of the area not counted','if is_in(area, fuse.b) { 0 } else { fuse.milliamps }','0'),
- ('board','current.rt','15 A allowed on 3 mm','return Some(4140000);','return Some(3000000);'),
- ('board','current.rt','two ways in for the mains not noticed','one_in(&flat.sources, area) && ',''),
- ('board','current.rt','links not looked at','return leads_to(&flat.returns, &flat.links, area);','return true;'),
- ('board','current.rt','the fuses added up for another net','        net += 1;\n    }\n    Ok(limits)','        net += 2;\n    }\n    Ok(limits)'),
- ('board','route.rt','a narrow joint taken as wide enough',' && wide <= long)',')'),
- ('board','route.rt','pads that the copper doesn’t join let through',' && lead[i] != lead[j]',' && lead[i] != lead[j] && i < 100'),
- ('board','route.rt','a pin without a pad let through','if !has_pad(&flat.items, k)','if !has_pad(&flat.items, k) && k != 7'),
- ('board','route.rt','thin copper let through','if has < LEAST_WIDTH || has < needs','if has < LEAST_WIDTH'),
- ('board','route.rt','a via on a fused net let through','if needs != 0 && item.front && item.back','if needs > 4000000 && item.front && item.back'),
- ('board','route.rt','the check for loose copper never called','    check_loose(&flat.items, &lands)?;\n',''),
- ('board','route.rt','two items joined whose nets differ','if a.net != b.net || !same_face(a, b)','if !same_face(a, b)'),
- ('circuit','volts.rt','the two roundings swapped','high_in += most * above','high_in += least * above'),
- ('circuit','volts.rt','a conductance rounded down','(ONE - 1) / least + 1','ONE / least'),
- ('circuit','volts.rt','a tie taken as settled','high_in < high_out','high_in <= high_out'),
- ('circuit','volts.rt','too high a voltage let through','        if r.high as u64 + (ground.low as u64) < net.high as u64 + 1000000000 {\n            return Err(Strain::TooHigh(k));\n        }\n',''),
- ('circuit','wiring.rt','a supply that doesn’t count as a driver','Role::PowerOut => true,\n        Role::Return => false,\n        Role::Passive => false,\n        Role::Unused => false,\n    }\n}\n\n/// Whether a pin asks','Role::PowerOut => false,\n        Role::Return => false,\n        Role::Passive => false,\n        Role::Unused => false,\n    }\n}\n\n/// Whether a pin asks'),
- ('circuit','wiring.rt','a part that bridges the insulation let through','if wiring.insulated[m] != wiring.insulated[n]','if wiring.insulated[m] && !wiring.insulated[n]'),
- ('circuit','wiring.rt','an input that nothing speaks to let through','    check_need(&wiring, Need::Spoken)?;\n',''),
- ('circuit','wiring.rt','a level passed on through any part','if carries(need, pass.through)','if carries(Need::Set, pass.through)'),
-]
-HARMLESS = [
- ('board','space.rt','a sum the other way round','let off = least + a.radius;','let off = a.radius + least;'),
- ('board','space.rt','a comparison the other way round','if a.net != b.net && !apart(','if b.net != a.net && !apart('),
- ('board','space.rt','the four edges in another order','off <= a.core.x0 && off <= a.core.y0 &&','off <= a.core.y0 && off <= a.core.x0 &&'),
- ('board','current.rt','a sum written out','sum += adds(area, &fuses[k]) as u64;','sum = adds(area, &fuses[k]) as u64 + sum;'),
- ('board','current.rt','the steps of a search renamed','    let mut k = 0;\n    while k < nets.len() {\n        if nets[k] == net {\n            return true;\n        }\n        k += 1;\n    }','    let mut at = 0;\n    while at < nets.len() {\n        if nets[at] == net {\n            return true;\n        }\n        at += 1;\n    }'),
- ('board','route.rt','two limits in the other order','if has < LEAST_WIDTH || has < needs','if has < needs || has < LEAST_WIDTH'),
- ('board','route.rt','the test for a via in another order','if needs != 0 && item.front && item.back','if item.front && item.back && needs != 0'),
- ('circuit','volts.rt','the two sides in the other order','high_in < high_out && low_out < low_in','low_out < low_in && high_in < high_out'),
- ('circuit','volts.rt','a product the other way round','high_in += most * above(there.high, here.high) as u128;','high_in += above(there.high, here.high) as u128 * most;'),
- ('circuit','volts.rt','a limit the other way round','if MOST_RESISTORS < resistors.len()','if resistors.len() > MOST_RESISTORS'),
- ('circuit','wiring.rt','two pins in the other order','(clash(&a, &b) || clash(&b, &a))','(clash(&b, &a) || clash(&a, &b))'),
- ('circuit','wiring.rt','two nets in the other order','if wiring.insulated[m] != wiring.insulated[n]','if wiring.insulated[n] != wiring.insulated[m]'),
-]
-TOO_STRICT = [
- ('board','space.rt','no copper is ever far enough apart','if a.net != b.net && !apart(a, b, flat.nets[a.net], flat.nets[b.net])','if a.net != b.net || !apart(a, b, flat.nets[a.net], flat.nets[b.net])'),
- ('board','route.rt','every board with copper is refused a release','    let flat = draft.into_flat();\n','    let flat = draft.into_flat();\n    if flat.items.len() > 0 {\n        return Err(Fault::NoSource);\n    }\n'),
- ('board','current.rt','15 A needs 5.14 mm','return Some(4140000);','return Some(5140000);'),
- ('circuit','wiring.rt','every schematic with a pin is refused','    check_places(&wiring)?;\n','    check_places(&wiring)?;\n    if wiring.terminals.len() > 0 {\n        return Err(Flaw::NoNet(0));\n    }\n'),
-]
-SETS = [('bugs', BUGS), ('harmless changes', HARMLESS), ('checkers that are too strict', TOO_STRICT)]
+# The crates, and the changes of each set with what a refusal in it counts as: tests/proof-faults.json.
+with open(os.path.join(PCB, 'tests', 'proof-faults.json'), encoding='utf-8') as file:
+    PLAN = json.load(file)
+CRATES = PLAN['crates']
+SETS = [(one['title'], [tuple(change[key] for key in ('crate', 'file', 'name', 'old', 'new')) for change in one['changes']]) for one in PLAN['sets']]
+MISSED = next(one['title'] for one in PLAN['sets'] if one['counts'] == 'missed')
+ALARMS = next(one['title'] for one in PLAN['sets'] if one['counts'] == 'false alarm')
+BUGS = dict(SETS)[MISSED]
+HARMLESS = dict(SETS)[ALARMS]
 
 
 def copy(crate, into):
@@ -97,7 +59,7 @@ def judge(crate, passes, said):
 def main():
     count = {title: {} for title, _ in SETS}
     with tempfile.TemporaryDirectory() as root:
-        for crate in ('board', 'circuit'):
+        for crate in CRATES:
             into = os.path.join(root, crate)
             copy(crate, into)
             passes, said = trial(into)
@@ -120,7 +82,7 @@ def main():
     for title, changes in SETS:
         print('%d %s: %s' % (len(changes), title, ', '.join('%d %s' % (n, verdict) for verdict, n in sorted(count[title].items()))))
     refused = lambda title: count[title].get('no proof', 0) + count[title].get('proof fails', 0)
-    missed, alarms = len(BUGS) - refused('bugs'), refused('harmless changes')
+    missed, alarms = len(BUGS) - refused(MISSED), refused(ALARMS)
     print('%d bugs missed, %d false alarms, score %.3f' % (missed, alarms, max(0, 1 - missed / len(BUGS) - alarms / len(HARMLESS))))
     broken = any('BROKEN' in verdicts for verdicts in count.values())
     sys.exit(1 if missed or broken else 0)

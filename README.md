@@ -4,13 +4,27 @@ Kirchhoff is a circuit board designer with no editor. An agent draws the schemat
 
 **Don't order a board from this.** It is a research tool and a first slice. The distances are targets for a test (`rules.json`), not a standard's figures. No qualified person has reviewed the rules or the example.
 
+On this branch the same checks carry a whole device: one file says everything about a micro-inverter, and a row of stations reads it, from the schematic and the firmware to the heat in its box. Read [`twin/README.md`](twin/README.md).
+
 ## What is here
 
 | Folder | What it holds | Proved? |
 |---|---|---|
 | `board/` | Distances, copper against schematic, copper against fuse | Proved in Rattle: the code keeps `board/specs/` |
 | `circuit/` | Wiring, insulation and voltage limits of the schematic | Proved in Rattle: the code keeps `circuit/specs/` |
-| `server/` | The MCP tools, the translation to what the two crates check, the KiCad and SVG output | Tested |
+| `units/` | The shared list of units, and products rounded to a known side | Proved in Rattle |
+| `control/` | The inverter's control code. Its trip guard never misses and never cries wolf | Proved in Rattle: the guard keeps `control/specs/`. The rest is proved not to panic or overflow |
+| `firmware/` | The program for the inverter's chip: the proved control code, with drivers, a small kernel and a watchdog round it. Don't run it on mains | Tested on `chip/` |
+| `chip/` | A model of that chip, an STM32G431, which runs the program's bytes | Tested |
+| `renode/` | The same program on Renode, a chip emulator that we didn't write | A check that the program starts |
+| `server/` | The MCP server | Tested |
+| `drawing/` | The tools, the translation to what the proved crates check, the KiCad and SVG output | Tested |
+| `device/`, `json/` | The reader of a device file | Tested |
+| `layout/` | The search for places and for ways of the copper. The proved crate judges what it finds | Tested |
+| `twin/` | The stations | Tested |
+| `devices/` | The micro-inverter, with a source for each figure | |
+| `papers/`, `requirements/`, `materials/` | The device's box, label, declaration and repair guide; what the class asks of it; what it is made of | Tested, or a check that they are in step |
+| `results/` | What the stations gave for it: the verdicts, the board and the factory files. Don't order it | |
 | `example/` | A switched 120 V, 15 A outlet, drawn as an agent would | Tested |
 | `tests/` | What the server has to refuse and has to accept, whether KiCad agrees, and whether Rattle refuses planted bugs | Tests |
 | `rules.json` | Where each number in the rules comes from | |
@@ -36,13 +50,15 @@ A part is one chip in one package, keyed by the numbers on the package. For each
 
 For each net with copper, the board has to show an area of the schematic round it that only fuses feed. The ratings of those fuses, added up, are the most that the net carries, and its tracks, its plates and their joints have to be wide enough for that. The server works out the area, and the proved crate checks it. So two fuses that share a neutral add up, and a load or an earth can't be left out: the server links every net that a part joins, unless it is a capacitor or a resistor of 1 kilohm or more.
 
-On such a net a via is refused, and the current has to stay on one face between two pads, because nothing here says how much a hole's wall carries.
+On such a net a via is refused, because nothing here says how much a hole's wall carries. The current has to stay on one face between two pads, or pass through a pad that is itself as wide as the net needs. A net can also state its amperes, where a converter and not a fuse sets them. That is a claim, like a stated voltage.
+
+A net can ride on a net that moves, as a gate driver's supply does. Two nets that stand on the same one may lie 0.25 mm apart, and each keeps its full distance from every other net. The distance between the mains and the insulated side never gets less by it.
 
 ## What "proved" means here
 
 If the code in `board/` or `circuit/` says yes, the board or the circuit meets the specification, for any input and not only for those we tried. That rests on these:
 
-- **Our specification.** About 750 lines in the two `specs/` folders. A wrong one still proves.
+- **Our specification.** About 980 lines in the four `specs/` folders. A wrong one still proves.
 - **Rattle.** It is a research preview: not maintained, not audited, and for x86-64 Linux alone. Its [threat model](https://github.com/anthropics/rattle/blob/main/rattle/docs/THREAT_MODEL.md) says what it trusts. Its front end, which turns source into the form that the proofs are about, is known to get some programs wrong without a warning. No person has read its proof checker's kernel line by line.
 - **Kirchhoff's law.** We prove that only fuses feed an area of the schematic. That the copper in it then carries no more than those fuses add up to is an argument, and isn't proved.
 
@@ -60,7 +76,7 @@ A miss is a bad board that passes. A false alarm is a good board that is refused
 | `score.py`: random pairs near their limit | 1,000 | 1,000 | 0 | 1 | 0.999 |
 | `score.py`: the example turned, mirrored and moved, and with one fault put in | 36 | 52 | 0 | 4 | 0.889 |
 | `score.py`: the example with mains plates nudged at random | 300 | 300 | 0 | 0 | 1.000 |
-| `planted.py`: harmless changes to the proved code, and bugs in it | 12 | 24 | 0 | 2 | 0.833 |
+| `planted.py`: harmless changes to the proved code, and bugs in it | 13 | 31 | 0 | 2 | 0.846 |
 | `kicad.py`: tracks on either side of where the server draws the line, judged by KiCad | 17 | 13 | 0 | 2 | 0.882 |
 
 The labels of `score.py` don't come from the server. It works the distances, widths and joints out by itself, and a good board that is turned stays good. They do rest on our reading of the rules. The version that refuses every board scores 0 there. No such score covers the wiring and voltage checks yet: `refusals.py` has one good schematic, and `score.py` has a few faults of that kind.
@@ -77,7 +93,7 @@ These false alarms are known:
 - The pinouts, the limits, the kinds of the nets and the stated voltages are claims. A wrong one passes.
 - A path that a part joins counts as closed, with no drop. An inductor's or a relay coil's kick isn't worked out: a net with an open drain and a coil needs a stated voltage.
 - An input draws no current. A pin that can be an input or an output counts as one that sets a level, though a processor lets go of it while it starts.
-- A hole through a plate takes copper away, and the width check doesn't see that. Nor is a pad's own size compared with its current.
+- A hole through a plate takes copper away, and the width check doesn't see that. A pad's own size is compared with its current only where the current passes through it to other copper.
 - Insulation made of two resistors in series across the barrier is refused, though a standard can allow it.
 - A supply made from a capacitor in series with the mains is refused: its copper has no fuse's current to be sized for.
 - The table has distances for one class of test board, and no altitude, pollution or coating.
@@ -87,7 +103,7 @@ These false alarms are known:
 You need a built copy of [Rattle](https://github.com/anthropics/rattle) in a folder beside this one, so that `../rattle/rattle` exists. We used commit `3237c149`. Its compiler needs about 32 GB of memory and took us a bit over 3 hours to build, once. `MODULE.bazel` and `.bazelrc` hold the path.
 
 ```bash
-bazel build //board //circuit //server
+bazel build //board //circuit //units //control //server //twin
 ```
 
 A build of a crate is the verdict on it: it fails if one proof is missing. While you work, `bazel run //board:board.dev` gives the same answer about our own code in seconds, without the last checks.

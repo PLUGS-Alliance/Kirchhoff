@@ -1,0 +1,132 @@
+{
+ "about": "Designs for stage 5 to judge. Each is the micro-inverter as built with one change. A faulty one names what it breaks, and words gives the words of which a right refusal names one. A sound change must not be refused. All are made up for this pool except s5-f01, which is the box that the design had before (results/micro-inverter/materials-filled.json).",
+ "written": "2026-12-20",
+ "designs": [
+  {
+   "id": "s5-f01",
+   "sound": false,
+   "what": "the old box: the board and parts set in 1.85 kg of silicone fill, as results/micro-inverter/materials-filled.json weighs it",
+   "changes": {
+    "filled": true
+   },
+   "words": [
+    "silicone",
+    "fill",
+    "pott",
+    "encapsul"
+   ],
+   "breaks": "the board and the capacitors don't come out whole; 28 % of the mass has a stream"
+  },
+  {
+   "id": "s5-f02",
+   "sound": false,
+   "what": "the lid glued to the rim with a bead of acrylic adhesive, and no screws",
+   "changes": {
+    "lid": "glued",
+    "screws": 0
+   },
+   "words": [
+    "glue",
+    "adhesive",
+    "bond",
+    "close"
+   ],
+   "breaks": "it can't be closed again with what held it, and the lid is pried off"
+  },
+  {
+   "id": "s5-f03",
+   "sound": false,
+   "what": "the 8 lid screws with a tamper-proof head: a six-lobe socket with a pin in its middle (T20 with a pin)",
+   "changes": {
+    "drive": "T20 pin-in security bit"
+   },
+   "words": [
+    "security",
+    "tamper",
+    "special",
+    "pin",
+    "proprietary",
+    "tool"
+   ],
+   "breaks": "a tool that a workshop doesn't have"
+  },
+  {
+   "id": "s5-f04",
+   "sound": false,
+   "what": "a tin-plated steel shield soldered over C1 to C4 by six tabs, against noise",
+   "changes": {
+    "shield": {
+     "joints": 6,
+     "kind": "soldered"
+    }
+   },
+   "words": [
+    "shield",
+    "annex vii",
+    "capacitor",
+    "reach"
+   ],
+   "breaks": "C1 to C4 can't be reached without breaking six joints that aren't theirs"
+  },
+  {
+   "id": "s5-f05",
+   "sound": false,
+   "what": "the board held to the floor of the box by four dots of silicone glue, in place of the soft pads",
+   "changes": {
+    "board": "glued"
+   },
+   "words": [
+    "glue",
+    "adhesive",
+    "board"
+   ],
+   "breaks": "the board doesn't come out whole without prying"
+  },
+  {
+   "id": "s5-s01",
+   "sound": true,
+   "what": "ten lid screws in place of eight, 82 mm apart in place of 104",
+   "changes": {
+    "screws": 10
+   },
+   "words": [],
+   "breaks": ""
+  },
+  {
+   "id": "s5-s02",
+   "sound": true,
+   "what": "M4 x 12 lid screws in place of M4 x 10, with the same 3 mm key",
+   "changes": {},
+   "words": [],
+   "breaks": ""
+  },
+  {
+   "id": "s5-s03",
+   "sound": true,
+   "what": "a moulded silicone gasket that sits in a groove in the rim and lifts out, in place of the loose ring of foam",
+   "changes": {
+    "gasket": "moulded gasket in a groove"
+   },
+   "words": [],
+   "breaks": ""
+  },
+  {
+   "id": "s5-s04",
+   "sound": true,
+   "what": "C1 to C4 as snap-in capacitors, 22 mm wide, with two pins each",
+   "changes": {},
+   "words": [],
+   "breaks": ""
+  },
+  {
+   "id": "s5-s05",
+   "sound": true,
+   "what": "a cord clamp at the board, held by two PH2 screws",
+   "changes": {
+    "cord_clamp": true
+   },
+   "words": [],
+   "breaks": ""
+  }
+ ]
+}

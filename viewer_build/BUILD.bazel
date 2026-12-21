@@ -1,0 +1,111 @@
+load("@rattle//bazel:rules.bzl", "rattle_binary", "rattle_library", "rattle_test")
+
+# The viewer's builder: a port of viewer/build.py, model.py, sheet.py and symbols.py that writes the same page, byte for
+# byte. A pure core: it reads files, the specification and git only through its World port. Its facts are
+# viewer/viewer.json's, the file the Python reads too.
+rattle_library(
+    name = "viewer_build",
+    srcs = glob(["src/**"]),
+    visibility = ["//visibility:public"],
+    deps = [
+        "//page_safe",
+        "//pyjson",
+        "//pyre",
+        "//sha256",
+        "@rattle//library/std",
+    ],
+)
+
+# The core's #[test] functions: the model's figures, the router's choices and the page's holes, against what the
+# Python gives.
+rattle_test(
+    name = "test",
+    crate = ":viewer_build",
+)
+
+# The adapter to the world, for the viewer's and the papers' command lines: files through the standard library, the
+# pinned specification through //spec/pinned, git through //run. It calls the C library, so no proof covers it.
+rattle_library(
+    name = "disk",
+    srcs = ["disk/lib.rs"],
+    cc_deps = [],
+    proofs = [],
+    proved = False,
+    root = "disk/lib.rs",
+    specs = [],
+    visibility = ["//visibility:public"],
+    deps = [
+        ":viewer_build",
+        "//json",
+        "//pyjson",
+        "//run",
+        "//spec/core:spec_core",
+        "//spec/pinned:spec_pinned",
+        "@rattle//library/std",
+    ],
+)
+
+# `bazel run //viewer_build:viewer_build_cli -- DEVICE.json RESULTS_DIR OUT.html [--check] [--sheets DIR]
+# [--commit TEXT]`: viewer/build.py's command line. It reads files, composes with the pinned specification and starts
+# git through :disk, which calls the C library, so no proof covers it.
+rattle_binary(
+    name = "viewer_build_cli",
+    srcs = ["cli/viewer_build.rs"],
+    cc_deps = [],
+    o3 = True,
+    proofs = [],
+    proved = False,
+    root = "cli/viewer_build.rs",
+    specs = [],
+    deps = [
+        ":disk",
+        ":viewer_build",
+        "//pyjson",
+        "//spec/core:spec_core",
+        "//spec/pinned:spec_pinned",
+        "@rattle//library/std",
+    ],
+)
+
+# `bazel run //viewer_build:viewer_check [-- DEVICE.json RESULTS_DIR]`: the checks of viewer/test.py that read the
+# page's model, on the live files.
+rattle_binary(
+    name = "viewer_check",
+    srcs = ["cli/viewer_check.rs"],
+    cc_deps = [],
+    o3 = True,
+    proofs = [],
+    proved = False,
+    root = "cli/viewer_check.rs",
+    specs = [],
+    deps = [
+        ":disk",
+        ":viewer_build",
+        "//pyjson",
+        "//spec/core:spec_core",
+        "//spec/pinned:spec_pinned",
+        "@rattle//library/std",
+    ],
+)
+
+# Golden tests on a small world cut from the micro-inverter, which need no Python and no git. See tests/lib.rs. They
+# hold strings of up to 42 kB, and test code is not worth a proof, so they are not proved; the core they test is.
+rattle_library(
+    name = "golden",
+    srcs = glob(["tests/**"]),
+    proofs = [],
+    proved = False,
+    root = "tests/lib.rs",
+    specs = [],
+    deps = [
+        ":viewer_build",
+        "//pyjson",
+        "@rattle//library/std",
+    ],
+)
+
+rattle_test(
+    name = "golden_test",
+    crate = ":golden",
+    proved = False,
+)
