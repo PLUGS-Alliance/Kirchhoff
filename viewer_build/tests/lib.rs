@@ -216,24 +216,28 @@ fn a_root_without_the_twin_s_table_or_the_stations_kinds_is_python_s() {
 }
 
 /// The page around the model, with stand-ins for the viewer's own files: the same inputs give the same bytes, and
-/// `check` passes a page in step and catches a changed device file and a page changed by hand.
+/// `check` passes a page in step and catches a changed device file, a page changed by hand and a change to the
+/// builder's own code.
 #[test]
 fn the_page_and_its_check() {
     let mut w = world(false);
     let own = [
-        ("build.py", "b"),
-        ("model.py", "m"),
-        ("sheet.py", "s"),
-        ("symbols.py", "y"),
-        ("page.html", "<title>{{title}}</title><p>{{rating}}<style>{{style}}</style><script type=\"application/json\" id=\"model\">{{data}}</script><script>{{solid}}{{scores}}{{app}}</script><ul>{{blocks}}</ul>\n"),
-        ("style.css", "@font-face{src:url(data:font/woff2;base64,{{font}})}"),
-        ("app.js", "app()"),
-        ("solid.js", "solid()"),
-        ("scores.js", "scores()"),
-        ("font.woff2", "\u{0}\u{1}font"),
+        ("viewer_build/src/facts.rs", "f"),
+        ("viewer_build/src/lib.rs", "l"),
+        ("viewer_build/src/model.rs", "m"),
+        ("viewer_build/src/page.rs", "p"),
+        ("viewer_build/src/py.rs", "y"),
+        ("viewer_build/src/sheet.rs", "s"),
+        ("viewer_build/src/symbols.rs", "o"),
+        ("viewer/page.html", "<title>{{title}}</title><p>{{rating}}<style>{{style}}</style><script type=\"application/json\" id=\"model\">{{data}}</script><script>{{solid}}{{scores}}{{app}}</script><ul>{{blocks}}</ul>\n"),
+        ("viewer/style.css", "@font-face{src:url(data:font/woff2;base64,{{font}})}"),
+        ("viewer/app.js", "app()"),
+        ("viewer/solid.js", "solid()"),
+        ("viewer/scores.js", "scores()"),
+        ("viewer/font.woff2", "\u{0}\u{1}font"),
     ];
     for (name, text) in own {
-        w.files.push((format!("/w/viewer/{}", name), text.as_bytes().to_vec()));
+        w.files.push((format!("/w/{}", name), text.as_bytes().to_vec()));
     }
     let one = sure(page::make(&mut w, "/w", DEVICE, RESULTS, None, None));
     let two = sure(page::make(&mut w, "/w", DEVICE, RESULTS, None, None));
@@ -253,8 +257,15 @@ fn the_page_and_its_check() {
     let changed = String::from(include_str!("given/micro-inverter.json")).replacen("\"value\":\"", "\"value\":\"9", 1);
     w.files.retain(|f| f.0.as_str() != DEVICE);
     w.files.push((String::from(DEVICE), changed.as_bytes().to_vec()));
-    // The stamp keys each sum by the file's name alone, and the schematic's hints share the device file's name and are
-    // read after it, so the device file's sum never reaches the stamp: --check catches the change only as a page
-    // "changed by hand". viewer/build.py does the same; viewer_build/README.md says so.
-    assert!(sure(page::check(&mut w, "/w", DEVICE, RESULTS, "/w/page.html", None)).is_some(), "--check misses a changed device file");
+    // The stamp keys each sum by the file's path from the root, so a changed device file changes the stamp.
+    let said = sure(page::check(&mut w, "/w", DEVICE, RESULTS, "/w/page.html", None));
+    assert!(matches!(&said, Some(why) if why.contains("was made from other inputs")), "--check misses a changed device file");
+    // A change to the builder's own code puts the page out of step too.
+    w.files.retain(|f| f.0.as_str() != DEVICE);
+    w.files.push((String::from(DEVICE), include_str!("given/micro-inverter.json").as_bytes().to_vec()));
+    assert!(sure(page::check(&mut w, "/w", DEVICE, RESULTS, "/w/page.html", None)).is_none(), "--check fails the page again in step");
+    w.files.retain(|f| f.0.as_str() != "/w/viewer_build/src/model.rs");
+    w.files.push((String::from("/w/viewer_build/src/model.rs"), String::from("m2").as_bytes().to_vec()));
+    let said = sure(page::check(&mut w, "/w", DEVICE, RESULTS, "/w/page.html", None));
+    assert!(matches!(&said, Some(why) if why.contains("was made from other inputs")), "--check misses a change to the builder");
 }
