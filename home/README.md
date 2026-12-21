@@ -9,7 +9,9 @@ equivalent thermal parameters (ETP). A house is built from its real properties: 
 roof, walls, floor, windows and doors, air changes, and mass. From these come four figures: the conductance to the
 outdoors, the air's heat capacity, the mass's heat capacity, and the conductance between air and mass. Between two
 moments when nothing but the temperatures changes, the air and the mass have an exact solution. The devices' power
-becomes heat in the house, and a furnace runs under a thermostat with a deadband and a wait after each switch.
+becomes heat in the house. A furnace, resistance heat or a heat pump heats it, and an air conditioner cools it, under
+a thermostat with three modes, a deadband and a wait after each switch. The sun comes in through the windows, worked
+out hour by hour from a typical year's light by GridLAB-D's climate module, which is ported too.
 
 **Nothing here was measured on a real house.** The houses are guesses at real ones, marked `?` in their files, beside
 GridLAB-D's own default house. The check says that the port does what GridLAB-D does. It doesn't say that GridLAB-D's
@@ -25,10 +27,12 @@ figure written `[value with its unit, mark, source]`:
 | `places/houses/gridlabd-default.json` | GridLAB-D 5.3.0's default house, each figure with the line of `house_e.cpp` it comes from |
 | `places/houses/bungalow-1960.json`, `new-two-storey.json` | Our two guessed houses. Each names the default under `like` and gives only what differs |
 | `places/houses/gridlabd-default-furnished.json`, `gridlabd-default-resistance.json` | The default house with the check's appliances, and with resistance heat |
+| `places/houses/new-two-storey-heat-pump.json` | The new two-storey house with a three-ton heat pump, an air conditioner and a fan in place of its furnace |
 | `catalogue/parts/fridge-150W.json` and two more | The appliances, as part types |
+| `catalogue/parts/hvac-curves-gridlabd-default.json` | GridLAB-D's curves of a heat pump's and an air conditioner's capacity and COP against the outdoor temperature, and its latent load |
 | `conditions/weather/made-up-cold-day.json` | The made-up cold day, as a weather series |
 | `conditions/weather/calgary-cwec-2023.json` | Calgary's typical year, CWEC 2023: the EPW file it names, by path and sha256, and where it came from |
-| `stations/home-gridlabd.json` | The station: its cases, its limits and why each is what it is, its finding ids, its planted faults, and its solver settings |
+| `stations/home-gridlabd.json` | The station: its cases, its limits and why each is what it is, its finding ids, its planted faults, its solver settings, and how GridLAB-D reads a TMY3 year |
 | `homecheck/literals.json` | The numbers the code may share with the data, each with the reason it is method |
 
 A house file may give a figure in any units: `30 h ft2 degF/BtuGLD`, `3.52 m2 K/W`, or a window's U-value in
@@ -44,9 +48,9 @@ before any case.
 
 ## What came out
 
-All eight cases pass against GridLAB-D, run on 20 December 2026 with the proved build of `homecheck`, after the move
-to the data files. The port and GridLAB-D agree to rounding. The first five run a made-up day; the last three run
-Calgary's typical year.
+All 15 cases pass against GridLAB-D, run on 21 December 2026. The port and GridLAB-D agree to rounding. The first five
+run a made-up day. The next three run Calgary's typical year with no sun, as slice 1 did. The last seven add the sun,
+and three of them a heat pump and an air conditioner.
 
 | Case | Four figures apart | Air and mass apart, at worst over 1,440 minutes | Heating switches, here and in GridLAB-D | Furthest switch | Heat in the day |
 |---|---|---|---|---|---|
@@ -64,6 +68,50 @@ from its EPW file:
 | 1960s bungalow, floating, 15 to 21 January | 4.9e-16 | 6.2e-13 K | 10,080 | 0 and 0 | | |
 | 1960s bungalow, gas furnace, 15 to 21 January | 4.9e-16 | 7.2e-12 K | 10,080 | 3,306 and 3,306 | 0 s | 3,535.53 MJ in both |
 | New two-storey, gas furnace, the whole year | 4.1e-16 | 8.3e-12 K | 525,600 | 36,220 and 36,220 | 0 s | 57,663.01 MJ in both |
+
+With the sun through the windows, from the same year, laid on GridLAB-D's clock as its climate module lays a TMY3
+file:
+
+| Case | Air and mass apart, at worst | Sun's heat apart, of GridLAB-D's peak | Switches, here and in GridLAB-D | Heat |
+|---|---|---|---|---|
+| 1960s bungalow, floating, 15 to 21 March | 8.7e-13 K | 1.6e-12 W of 1,853 W | 0 and 0 | |
+| 1960s bungalow, gas furnace, 15 to 21 March | 2.0e-12 K | 1.6e-12 W of 1,853 W | 1,580 and 1,580, 0 s apart | 1,667.06 MJ in both |
+| GridLAB-D's default house, floating, 10 to 16 July | 2.0e-12 K | 1.4e-12 W of 3,970 W | 0 and 0 | |
+| New two-storey, gas furnace, the whole year | 6.4e-12 K | 5.5e-12 W of 5,754 W | 21,556 and 21,556, 0 s apart | 35,443.79 MJ in both |
+
+The sun cuts the new two-storey house's heating for the year from 57,663 MJ to 35,444 MJ, by 39 %. That house is a
+guess, with 15 % of its walls in glass.
+
+With a heat pump that heats and an air conditioner that cools, by GridLAB-D's default curves, a three-ton machine and
+a half-horsepower fan, in the same house:
+
+| Case | Air and mass apart | Mode changes, here and in GridLAB-D | Heat given | Heat taken | Drawn while heating | Drawn while cooling |
+|---|---|---|---|---|---|---|
+| 15 to 21 January | 3.9e-12 K | 273 and 273, 0 s apart | 1,607.99 MJ | 0 | 1,102.96 MJ | 0 |
+| 10 to 16 July | 1.6e-12 K | 478 and 478, 0 s apart | 5.30 MJ | 1,058.79 MJ | 2.12 MJ | 339.88 MJ |
+| The whole year | 5.7e-12 K | 17,333 and 17,333, 0 s apart | 35,976.36 MJ | 17,303.24 MJ | 23,197.10 MJ | 5,401.91 MJ |
+
+Each figure is the same in both to the digits shown, and the draws agree to a part in 10^14.
+
+**A finding from the heat pump's year.** GridLAB-D's default heat pump, with no backup heat, can't hold this house in
+a Calgary winter. Its curve gives a heat pump 20 % of its rated heat at −30 °C. On 8 March the typical year reaches
+−31.1 °C, and the air inside falls to 1.7 °C the next morning. Over the year the air is below 18 °C for 290 hours on
+23 days, and below 10 °C for 91 hours. Both programs agree on this, to the second. The house is a guess and the curve is
+GridLAB-D's generic machine, not a cold-climate heat pump: backup heat and measured curves are slice 3.
+
+**A finding from the sun.** The first case with the sun failed by 1.1 mK while the sun matched to 1e-12 W. GridLAB-D's
+unit file puts 0 °C at 273.14 K, not 273.15, and 0 °F at 459.65 °R, not 459.67, with a rankine of 0.55555556 K. So
+every temperature it reads from a TMY3 file comes out about 0.002 °F warm: 5 °C becomes 41.001995994784068 °F. The
+three constants are now in the station file (`settings.tmy3_reading`), and the port reads its TMY temperatures through
+them. No limit was changed.
+
+**Limits first, again.** The sun's limit, its heat within a part in a billion of GridLAB-D's peak, was committed
+before its first comparison (`f62cb3b`), and the cooling's and heat pump's, each energy within a part in a thousand,
+before theirs (`ec5cc5a`). After the first run of the heat pump, the planted faults on its COP read as inert: a COP
+changes what a machine draws, not the temperatures, and the test of inertness looked only at temperatures. That test
+now counts any energy that moves by a part in 10^12. Then one fault was missed: the heat pump's COP 1 % low in July,
+when it heats for 2 MJ of a 342 MJ week. The judge now checks the draw while heating and while cooling apart, each
+against its own total, and catches it. The pass limit didn't change.
 
 The year case ran in about 10 minutes. GridLAB-D's 100 MB record of it isn't committed; `home/run.py` writes it
 again.
@@ -87,9 +135,12 @@ for each.
 **Planted faults.** `homecheck planted` changes one thing in the port's copy of a case, as the station's `faults`
 list says, such as the air-to-mass conductance by 0.1 %, the air's capacity by 0.1 %, one device's heat by 1 %, the
 outdoors by 0.01 K, the thermostat's band by 1 % or its wait by one second. The judge caught all 55 faults that changed
-the port's answer, in the eight cases.
-In two of them the thermostat never waits, since its cycles are longer than 120 s, so a longer wait changed nothing
-there. Those two are counted apart, as inert.
+the port's answer, in the eight cases of slice 1. Slice 2 adds six for the sun (the window's aperture, the mass's share
+of the sun, the latitude by one minute of arc, the sun's place half an hour early, the sky an hour early, the diffuse
+light halved) and six for the machines (each rated capacity and COP, the latent share and the fan). A fault that
+changes nothing in a case, such as a longer wait where the thermostat never waits or the air conditioner's COP in
+January, is counted apart, as inert. Over the 15 cases the judge caught 160 of the 160 faults that changed the
+port's answer, and 10 changed nothing.
 
 ## How to run it
 
@@ -110,10 +161,12 @@ library than Pop!_OS 22.04 has.
 |---|---|
 | `src/house.rs` | Properties to the four figures: GridLAB-D's method, with no figure of its own |
 | `src/etp.rs` | The two temperatures' exact course, and when the air reaches a temperature |
-| `src/run.rs` | A house through time: devices, heating, thermostat, on GridLAB-D's whole-second clock |
+| `src/run.rs` | A house through time: devices, heating, cooling, the thermostat's three modes, on GridLAB-D's whole-second clock |
+| `src/sun.rs` | The sun's angles and the light on eight walls, from GridLAB-D's `climate/solar_angles.cpp` |
+| `src/hvac.rs` | A heat pump's and an air conditioner's curves, and the latent load, from `house_e::update_system` |
 | `src/gld.rs` | GridLAB-D's units as it counts them. Its Btu is 1/3,412 of a kilowatt-hour |
 | `gridlabd/Dockerfile` | GridLAB-D 5.3.0 from PNNL's GitHub release |
-| `../homecheck/` | The adapter: the readers of the data files, the deck, the judge, the planted faults and the literals check |
+| `../homecheck/` | The adapter: the readers of the data files, the EPW reader and the TMY3 writer, the deck, the judge, the planted faults and the literals check |
 | `MATH.md` | The mathematics of the house, what is proved, and the papers behind it |
 | `../homelaw/` | The proofs: the closed form solves the house's equations over the reals, and the heat ledger holds over any interval |
 
@@ -121,11 +174,11 @@ Units are SI inside.
 
 ## What is not ported yet
 
-- Heat pumps, with GridLAB-D's curves of capacity and efficiency against the outdoor temperature, and auxiliary heat.
-- Cooling, humidity and the latent load.
-- Solar gain through the windows. The EPW reader already reads the sun's global, direct and diffuse light. The sun's
-  angles and the light on each wall are next, from GridLAB-D's `climate/solar_angles.cpp`. GridLAB-D 5.3 reads TMY2
-  and TMY3 files, not EPW, so the check will hand it the same hours as a TMY3 file.
+- Auxiliary heat behind a heat pump, with its deadband, timer and lockout strategies. A heat pump here has none, as
+  the case writes for GridLAB-D too.
+- A two-speed fan, demand response's offsets, and opening windows.
+- GridLAB-D's sun when it has no TMY file: its climate then works the sun out at every step from the light it is
+  given, not hour by hour. And its linear and quadratic interpolation between hours.
 - GridLAB-D's own end uses and their daily shapes: water heater, refrigerator, lights, plugs, dryer, range, EV charger.
 - The fan, the panel's breakers, and power that depends on the voltage.
 - GridLAB-D's defaults for R-values by level of thermal integrity, and its window tables.

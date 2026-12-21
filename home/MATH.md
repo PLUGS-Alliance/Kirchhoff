@@ -99,7 +99,74 @@ The port works in SI. GridLAB-D works in Btu, °F and hours. Its Btu is 3,600,00
 (`residential.h:25–26`). That is 4 parts in 100,000 more than the international table's Btu, 1,055.056 J. A check to
 a part in a billion has to know which Btu a figure is in, so the unit is written `BtuGLD` in the data files.
 
-## 6. What is proved, and what is not
+## 6. The sun on the walls
+
+GridLAB-D's climate module works out, for each hour of a typical year, the light on a vertical wall facing each of
+eight points of the compass, and its house takes their mean (`climate/solar_angles.cpp`, `climate/climate.cpp`,
+`residential/house_e.cpp` 2205 to 2239). `home/src/sun.rs` does the same. With the day of the year n, from 1:
+
+- The declination, by Cooper's formula: δ = 0.409280 sin(2π (284 + n) / 365), in radians; 0.409280 is 23.45°.
+- The equation of time, in hours, a Fourier fit that GridLAB-D credits to Bill Murphy of Texas A&M: with
+  b = 2πn/365, E = (0.5501 cos b − 3.0195 cos 2b − 0.0771 cos 3b − 7.3403 sin b − 9.4583 sin 2b − 0.3284 sin 3b) / 60.
+- Solar time from standard clock time: t_s = t + E + (12/π)(λ − λ_z), with λ the longitude and λ_z the meridian of the
+  time zone, both east and in radians.
+- The hour angle, ω = −(π/12)(t_s − 12), and the cosine of the angle between the sun and a surface's normal, for a
+  surface at tilt β facing γ from south, east positive, at latitude φ (Duffie and Beckman, equation 1.6.2):
+  cos θ = sin δ sin φ cos β − sin δ cos φ sin β cos γ + cos δ cos φ cos β cos ω + cos δ sin φ sin β cos γ cos ω +
+  cos δ sin β sin γ sin ω, and 0 when it is below 0.
+- The light on the wall: the direct normal light times cos θ, plus all the diffuse light on level ground.
+
+GridLAB-D gives a wall all the sky's diffuse light and none reflected from the ground. An isotropic sky would give a
+vertical wall half the diffuse light and a share of the ground's: GridLAB-D's code keeps that formula in a comment
+and uses the simpler one. The port keeps GridLAB-D's, since it is the yardstick, and a planted fault that halves the
+diffuse light is caught.
+
+The gain through the windows is the mean light times the window area, times the glazing's solar heat gain
+coefficient, times the transmission of the screen or shade outside it. The house splits it between the air and the
+mass by its fraction, as it does the devices' heat.
+
+How GridLAB-D lays a TMY3 year on its clock is a fact of GridLAB-D, so it sits in the station file
+(`settings.tmy3_reading`), not in the code:
+
+| What | GridLAB-D | Line |
+|---|---|---|
+| Which record holds in the hour from h:00 | the one that ends at h:00, the hour before | `climate.cpp` 2059 to 2073 |
+| When the sun's place is worked out for a record | at the hour's end | `climate.cpp` 915 |
+| The latitude and longitude | whole degrees, then whole minutes of arc | `climate.cpp` 314 to 321, 805 to 815 |
+| 0 °C, 0 °F and the rankine | 273.14 K, 459.65 °R and 0.55555556 K | `gldcore/unitfile.txt` 100 to 102 |
+
+The last row is a finding. SI puts 0 °C at 273.15 K, and 0 °F is 459.67 °R. GridLAB-D's rounded constants make every
+temperature it reads from a TMY file about 0.002 °F warm: 5 °C becomes 41.001995994784068 °F. The first case with
+the sun found it, 1.1 mK apart with the sun matching to 1e-12 W.
+
+## 7. The machines that move heat
+
+A heat pump or an air conditioner is rated at a capacity Q₀ and a coefficient of performance COP₀. Away from its
+design conditions, GridLAB-D changes both with the outdoor temperature T, in °F, by polynomials
+(`house_e::update_system`, lines 2295 to 2365):
+
+- capacity Q(T) = Q₀ p(T), and COP(T) = COP₀ / q(T), with q's temperature held at 80 °F or below for heating and at
+  40 °F or above for cooling;
+- the draw is Q(T) / COP(T).
+
+The polynomials are in `catalogue/parts/hvac-curves-gridlabd-default.json`, not the code, so a measured machine's
+curves can take their place. GridLAB-D's heating curve gives a heat pump 20 % of its rated capacity at −22 °F
+(−30 °C), and the curve is cut off at no temperature: the port, like this case of GridLAB-D's, has no backup heat
+yet.
+
+An air conditioner also dries the air. GridLAB-D counts only part of what it moves as cooling the air:
+
+  Q_sensible = Q(T) / (1 + 0.1 + L / (1 + e^(4 − 10 h)))
+
+with L the house's latent share, 0.3 by default, and h the outdoor humidity as a fraction. At h = 0.4 the air gets
+Q/1.25 of it; at h = 0.8, Q/1.39. The rest, the water, has no node in a two-node house.
+
+The thermostat has three modes, off, heat and cool. From off it cools if the air is above the cooling's upper
+temperature and heats if below the heating's lower one; from heat or cool it goes back to off. Before it acts, it
+keeps the two bands apart: if they overlap, the last mode wins for six hours after a switch, and after that cooling
+wins (`sync_thermostat`, 3173 to 3195).
+
+## 8. What is proved, and what is not
 
 The crate `homelaw` proves these, with no axiom. `bazel build //homelaw` checks them. The algebra holds in any ordered
 field. The calculus holds over the real numbers of Rattle's `reals` library, with e^x as that library's series.
@@ -138,7 +205,7 @@ What isn't proved:
   because neither rate is 0. `decays` shows that no rate is at or above 0, but the library's constructive order
   needs one more step to divide by r.
 
-## 7. Sources
+## 9. Sources
 
 **K, found by us.** Each DOI resolves on Crossref to the title and authors shown.
 
@@ -163,6 +230,10 @@ What isn't proved:
 - GridLAB-D's documentation of the closed-form solution:
   https://gridlab-d.readthedocs.io/en/docs/docs/3.0%20-%20Modeling%20Reference/Modules/Residential/ETP_closed_form_solution/
 - GridLAB-D 5.3.0's source, `residential/house_e.cpp` and `residential/solvers.cpp`, BSD-style licence (Battelle)
+- Cooper, P. I. (1969). The absorption of radiation in solar stills. Solar Energy 12.
+  doi:10.1016/0038-092X(69)90047-4. The declination's formula
+- Duffie, J. A., Beckman, W. A. (2013). Solar Engineering of Thermal Processes, 4th edition. Wiley.
+  doi:10.1002/9781118671603. Solar time, the hour angle and the angle on a tilted surface, chapter 1
 
 **E, named by GridLAB-D's page on the closed form, not found by us:** Sonderegger (1978); Subbarao (1981); Wilson and
 others (1985); Pratt and Taylor (1994); R. G. Pratt, "ETP Solution", a PNNL worksheet of 27 May 2008. The same page

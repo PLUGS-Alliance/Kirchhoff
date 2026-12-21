@@ -172,7 +172,13 @@ pub fn planted(found: &Found, out: &str) -> Result<bool, String> {
     let (mut caught, mut inert, mut missed) = (0, 0, 0);
     for (what, case) in faults.iter() {
         let faulty = run(case)?;
-        let mut same = faulty.switches == clean.switches && faulty.records.len() == clean.records.len();
+        let alike = |a: f64, b: f64| (a - b).abs() <= found.limits.same_energy * b.abs();
+        let mut same = faulty.switches == clean.switches
+            && faulty.records.len() == clean.records.len()
+            && alike(faulty.heat, clean.heat)
+            && alike(faulty.cool, clean.cool)
+            && alike(faulty.heating_drawn, clean.heating_drawn)
+            && alike(faulty.cooling_drawn, clean.cooling_drawn);
         let mut k = 0;
         while same && k < clean.records.len() {
             let (a, b) = (&faulty.records[k], &clean.records[k]);
@@ -334,6 +340,7 @@ fn compare(found: &Found, c: &Case, out: &str, write: bool) -> Result<bool, Stri
     // until the next change (gains.csv).
     let gains = rows(found, &format!("{}/gains.csv", out))?;
     let (mut their_heat, mut their_cool, mut their_hvac) = (0.0, 0.0, 0.0);
+    let (mut their_heating_drawn, mut their_cooling_drawn) = (0.0, 0.0);
     let mut k = 0;
     while k < gains.len() {
         let from = gains[k].t;
@@ -341,12 +348,15 @@ fn compare(found: &Found, c: &Case, out: &str, write: bool) -> Result<bool, Stri
         let span = (to.min(c.seconds) - from.max(0)) as f64;
         if span > 0.0 {
             let q = gld::watts(value(&gains[k], 0)?);
+            let draw = value(&gains[k], 1)? * 1.0e3;
             if q > 0.0 {
                 their_heat += q * span;
+                their_heating_drawn += draw * span;
             } else {
                 their_cool -= q * span;
+                their_cooling_drawn += draw * span;
             }
-            their_hvac += value(&gains[k], 1)? * 1.0e3 * span;
+            their_hvac += draw * span;
         }
         k += 1;
     }
@@ -363,10 +373,18 @@ fn compare(found: &Found, c: &Case, out: &str, write: bool) -> Result<bool, Stri
             format!("the cooling took {:.1} MJ here and {:.1} MJ in GridLAB-D", ours.cool / 1.0e6, their_cool / 1.0e6),
         ));
     }
-    if !(part(ours.hvac, their_hvac) <= found.limits.hvac) {
+    // What the machines drew while heating and while cooling, each against its own total, so that a heat pump that
+    // runs an hour in July is checked as closely as one that runs all January.
+    if !(part(ours.heating_drawn, their_heating_drawn) <= found.limits.hvac) {
         findings.push((
-            "home.hvac_energy",
-            format!("the heating, cooling and fan drew {:.1} MJ here and {:.1} MJ in GridLAB-D", ours.hvac / 1.0e6, their_hvac / 1.0e6),
+            "home.heating_drawn",
+            format!("the heating and its fan drew {:.3} MJ here and {:.3} MJ in GridLAB-D", ours.heating_drawn / 1.0e6, their_heating_drawn / 1.0e6),
+        ));
+    }
+    if !(part(ours.cooling_drawn, their_cooling_drawn) <= found.limits.hvac) {
+        findings.push((
+            "home.cooling_drawn",
+            format!("the cooling and its fan drew {:.3} MJ here and {:.3} MJ in GridLAB-D", ours.cooling_drawn / 1.0e6, their_cooling_drawn / 1.0e6),
         ));
     }
 
@@ -400,6 +418,10 @@ fn compare(found: &Found, c: &Case, out: &str, write: bool) -> Result<bool, Stri
         ("gridlabd_cool_mj", num(their_cool / 1.0e6)),
         ("hvac_mj", num(ours.hvac / 1.0e6)),
         ("gridlabd_hvac_mj", num(their_hvac / 1.0e6)),
+        ("heating_drawn_mj", num(ours.heating_drawn / 1.0e6)),
+        ("gridlabd_heating_drawn_mj", num(their_heating_drawn / 1.0e6)),
+        ("cooling_drawn_mj", num(ours.cooling_drawn / 1.0e6)),
+        ("gridlabd_cooling_drawn_mj", num(their_cooling_drawn / 1.0e6)),
         ("limits", object(vec![
             ("parameters_part", num(found.limits.parameters)),
             ("temperature_k", num(limit)),

@@ -11,8 +11,10 @@ weather (CWEC 2023), the longest a whole year. Every furnace switch falls on the
 year, the temperatures agree to 8e-12 K, and the judge catches 55 of 55 planted faults
 ([`home/README.md`](home/README.md)). The house's facts are in data files, and its code holds none.
 [`homelaw/`](homelaw/) proves over the real numbers that the closed form solves the house's equations and that the
-house keeps its heat ledger over any interval ([`home/MATH.md`](home/MATH.md)). Slice 2 has started: the EPW reader
-and the real weather. Eight other tools were installed and run on pop-os. Everything here is on the branch
+house keeps its heat ledger over any interval ([`home/MATH.md`](home/MATH.md)). Slice 2 is ported: CWEC's weather,
+the sun on eight walls from GridLAB-D's climate module, cooling with the latent load, and a heat pump's curves, each
+matched against GridLAB-D on Calgary's typical year. In the new two-storey house the sun cuts the year's heating by
+39 %. Eight other tools were installed and run on pop-os. Everything here is on the branch
 `whole-stack` and has not been pushed.
 
 Marks: **K** read or run by us, **E** our estimate. Sizes are lines of code as `cloc` counts them, without comments,
@@ -143,7 +145,7 @@ port. The first slice read about 1,000 lines of GridLAB-D and came to 652 lines 
 | # | Slice | Rung | Read from | Source lines | Rattle lines (E) | Yardstick | Sessions (E) |
 |---|---|---|---|---|---|---|---|
 | 1 | **The house's heat and thermostat (done)**, its facts in data files, and its mathematics proved | home | GridLAB-D `house_e` | about 1,000 | 1,327, and the proofs | GridLAB-D | done |
-| 2 | Real weather and the sun: a CWEC reader, the sun's angles, gains through the windows, cooling, and the heat pump's curves against the outdoor temperature. **Started: the CWEC reader, and a year in Calgary** | home | GridLAB-D climate and the rest of `house_e` | 2,700 | 1,200 | GridLAB-D, with a CWEC file for Calgary | 2 |
+| 2 | Real weather and the sun: a CWEC reader, the sun's angles, gains through the windows, cooling, and the heat pump's curves against the outdoor temperature. **Done: 7 Calgary cases match GridLAB-D, a year among them** | home | GridLAB-D climate and the rest of `house_e` | 2,700 | 1,200 | GridLAB-D, with a CWEC file for Calgary | 2 |
 | 3 | Equipment: heat pump with backup, water heater, EV charger, PV and battery | home | OCHRE equipment; GridLAB-D's water heater | 4,700 | 2,000 | OCHRE and GridLAB-D | 2–3 |
 | 4 | Real houses: EnerGuide records turned into houses, and the micro-inverter in the house on stage 6's branch circuits | home | EnerGuide's data dictionary; the twin | | 800 | EnergyPlus on two houses | 2 |
 | 5 | Sparse LU, real and complex | shared | The published method, and ngspice's BSD matrix code | 4,620 | 900 | Dense LU, and planted faults | 1–2 |

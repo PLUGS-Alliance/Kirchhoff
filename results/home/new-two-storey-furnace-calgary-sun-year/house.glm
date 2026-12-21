@@ -39,10 +39,10 @@ object house {
   window_shading 0.67;
   include_solar_quadrant N|E|S|W;
   heating_system_type GAS;
+  design_heating_capacity 39998.876000000004;
   cooling_system_type NONE;
   auxiliary_system_type NONE;
   fan_type NONE;
-  design_heating_capacity 39998.876000000004;
   thermostat_control FULL;
   heating_setpoint 69.8;
   cooling_setpoint 89.80000000000001;
@@ -65,4 +65,10 @@ object recorder {
   property system_mode;
   interval -1;
   file modes.csv;
+}
+object recorder {
+  parent house;
+  property heat_cool_gain,hvac_load;
+  interval -1;
+  file gains.csv;
 }

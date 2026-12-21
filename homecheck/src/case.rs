@@ -22,8 +22,10 @@ pub struct Limits {
     pub switch: i64,
     /// The heat over the run, as a part of GridLAB-D's.
     pub heat: f64,
-    /// Two runs of the port are the same answer when no record differs by more than this, K.
+    /// Two runs of the port are the same answer when no record differs by more than `same`, K, and no energy over the
+    /// run by more than `same_energy`, as a part of it.
     pub same: f64,
+    pub same_energy: f64,
     /// The sun's heat through the windows at each record, as a part of GridLAB-D's peak over the run.
     pub solar: f64,
     /// The heat the cooling took from the air, and the energy the heating, cooling and fan drew, over the run, each as
@@ -324,6 +326,7 @@ fn limits(s: &Json) -> Result<Limits, String> {
         same: need(quantity(l, "same_answer", "K")?, "limits.same_answer")?,
         solar: need(quantity(l, "solar", "")?, "limits.solar")?,
         cool: need(quantity(l, "cool", "")?, "limits.cool")?,
+        same_energy: need(quantity(l, "same_energy", "")?, "limits.same_energy")?,
         hvac: need(quantity(l, "hvac_energy", "")?, "limits.hvac_energy")?,
     })
 }

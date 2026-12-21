@@ -65,3 +65,9 @@ object recorder {
   interval -1;
   file modes.csv;
 }
+object recorder {
+  parent house;
+  property heat_cool_gain,hvac_load;
+  interval -1;
+  file gains.csv;
+}

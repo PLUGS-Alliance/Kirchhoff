@@ -13,3 +13,8 @@ Calgary's weather (conditions/weather/epw/CAN_AB_CALGARY-INTL-A_3031092_CWEC.epw
 Energy Calculation (CWEC) 2023, from Environment and Climate Change Canada and Natural Resources Canada.
 Contains information licensed under the Open Government Licence – Canada.
 https://open.canada.ca/en/open-government-licence-canada
+
+The house in places/houses/energuide-calgary-1979-two-storey.json is taken from Natural Resources Canada's EnerGuide
+Rating System open data (open.canada.ca/data/en/dataset/0a7619fd-2ffe-44b5-9027-3dfcec0866fd).
+Contains information licensed under the Open Government Licence – Canada.
+https://open.canada.ca/en/open-government-licence-canada

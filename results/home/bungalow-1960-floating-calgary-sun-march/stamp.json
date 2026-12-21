@@ -1,9 +1,9 @@
 {
   "case": "bungalow-1960-floating-calgary-sun-march",
   "sha256": {
-    "stations/home-gridlabd.json": "0bb8b8a45eab1898b7726d11b1312b456435dfda6ca7b64b77a7037cb8fa994b",
+    "stations/home-gridlabd.json": "eba777e61c16eb4d5954e6faff77bf656b3af32b008b6957adaf15b278ef3b48",
     "places/houses/bungalow-1960.json": "efcb928dba189d83c217e511fbe38823b000ce3ba94578c1f9e392eef496010d",
-    "places/houses/gridlabd-default.json": "d32d45a7366dec62eccf4166371dbc80658da8e56ce7bad0d273014416e147ef",
+    "places/houses/gridlabd-default.json": "40a26cb535ad6b40dba1b94af6241a5a48f1211f1547a9bd6e4e63b1cb9240c6",
     "catalogue/parts/fridge-150W.json": "aa1271fa8304c5f78c94c7e428c80888bb584441c572f961bbb41a0333dadf4b",
     "catalogue/parts/plug-loads-400W.json": "b70074c8a8699a952f693f6ef18c769d986ce2ae62669aead4bf5cf40de95ef4",
     "catalogue/parts/lights-200W.json": "25db394efe7d6772ee7f8d7cb2535a934cf178276ac0720fd69281b835568c6d",

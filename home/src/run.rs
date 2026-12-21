@@ -116,8 +116,11 @@ pub struct Outcome {
     pub heat: f64,
     /// Heat that the cooling took from the air over the run, net of its fan, J.
     pub cool: f64,
-    /// Energy that the heating, the cooling and the fan drew, J.
+    /// Energy that the heating, the cooling and the fan drew, J; and of it, what they drew while heating and while
+    /// cooling.
     pub hvac: f64,
+    pub heating_drawn: f64,
+    pub cooling_drawn: f64,
     /// Energy that they and the devices drew, J.
     pub drawn: f64,
 }
@@ -206,6 +209,7 @@ pub fn run(case: &Case) -> Result<Outcome, String> {
     let mut records: Vec<Record> = Vec::new();
     let mut switches: Vec<(i64, Mode)> = Vec::new();
     let (mut heat, mut cool, mut hvac, mut drawn) = (0.0, 0.0, 0.0, 0.0);
+    let (mut heating_drawn, mut cooling_drawn) = (0.0, 0.0);
     let mut weather = Cursor::new(&case.weather, "outdoor temperature")?;
     let mut humidity = Cursor::new(&case.humidity, "outdoor humidity")?;
     let light: Vec<(i64, f64)> = match &case.sun {
@@ -359,8 +363,10 @@ pub fn run(case: &Case) -> Result<Outcome, String> {
         let span = (next - t) as f64;
         if system > 0.0 {
             heat += system * span;
+            heating_drawn += power * span;
         } else {
             cool -= system * span;
+            cooling_drawn += power * span;
         }
         hvac += power * span;
         drawn += (drawn_by_devices + power) * span;
@@ -370,5 +376,5 @@ pub fn run(case: &Case) -> Result<Outcome, String> {
         before = t;
         t = next;
     }
-    Ok(Outcome { records, switches, heat, cool, hvac, drawn })
+    Ok(Outcome { records, switches, heat, cool, hvac, heating_drawn, cooling_drawn, drawn })
 }

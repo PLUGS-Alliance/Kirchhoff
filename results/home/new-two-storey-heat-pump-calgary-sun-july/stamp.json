@@ -1,0 +1,15 @@
+{
+  "case": "new-two-storey-heat-pump-calgary-sun-july",
+  "sha256": {
+    "stations/home-gridlabd.json": "eba777e61c16eb4d5954e6faff77bf656b3af32b008b6957adaf15b278ef3b48",
+    "places/houses/new-two-storey-heat-pump.json": "99473e97b347a6e152b30c5ac32efb63370f6ad2b2dc082fa35a379a867dcdc6",
+    "places/houses/new-two-storey.json": "c8b4e6e740096c35bb7bd94382b3f3b557da50e93be03631e41ed79f6dfdd6c6",
+    "places/houses/gridlabd-default.json": "40a26cb535ad6b40dba1b94af6241a5a48f1211f1547a9bd6e4e63b1cb9240c6",
+    "catalogue/parts/hvac-curves-gridlabd-default.json": "9f011a541dfec37304024eb0a51c033ad3c301a28cf5b83d7c2a8b067509cac9",
+    "catalogue/parts/fridge-150W.json": "aa1271fa8304c5f78c94c7e428c80888bb584441c572f961bbb41a0333dadf4b",
+    "catalogue/parts/plug-loads-400W.json": "b70074c8a8699a952f693f6ef18c769d986ce2ae62669aead4bf5cf40de95ef4",
+    "catalogue/parts/lights-200W.json": "25db394efe7d6772ee7f8d7cb2535a934cf178276ac0720fd69281b835568c6d",
+    "conditions/weather/calgary-cwec-2023.json": "70a4a4ddf2e14d75fd741514e929a1bee332374f3c8ae331fbe776e1342bda18",
+    "conditions/weather/epw/CAN_AB_CALGARY-INTL-A_3031092_CWEC.epw": "b1c1a7d73233f1a9277de481048bbe2a1201de77b3d1c49137612e6e0dc3d847"
+  }
+}
