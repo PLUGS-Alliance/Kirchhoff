@@ -362,6 +362,156 @@ What changes when the grading group goes:
   table.
 - `place/src/common.rs`'s stamp can then take the engine's fields, and every kept result names one kind of stamp.
 
+### Grading and tools: retired on 21 December
+
+Eighteen files went: `bench/score.py`, `grade.py`, `ask.py`, `mcp.py`, `keep.py`, `classspec.py`, `scorecard.py`,
+`stations_table.py`, `complete.py`, `family.py`, `bench/faults/faults.py` and `bench/test.py`; `review/check.py` and
+`runs/log.py`; and the four files the stages had kept for them, `stages/common.py`, `draw.py`, `s04_test.py` and
+`bench_device.py`. No Python is left in `stages/`. Two files of the group stay, `bench/spec.py` and `bench/small.py`
+(below).
+
+Each twin was shown equal to its Python before the Python went, on the tree merged with whole-bench (a84059e) unless
+the row says otherwise. The Python ran under CPython 3.11 with numpy, the twin as Bazel built it. No model was asked:
+a stand-in for `claude`, first on `PATH` and in `BENCH_CLAUDE`, kept what it was given and answered from a file.
+
+| Python | Its twin now | Shown equal on |
+| --- | --- | --- |
+| `bench/score.py` | `//engine:score` (new: the engine's grade of a hand-in, with score.py's command line and `score.json`) | the reference and a hand-in that can't be built: the printout the same but the seconds; `score.json` byte for byte with the stamp swapped (below) and `seconds` masked |
+| `bench/grade.py` | `//engine:grade` | `devices/micro-inverter.json` without its `rules`: the printout the same; 21 files byte for byte; `grade.json` equal but `seconds` and the stamp. The reference hand-in: `grade.json` and `score.json` equal but the seconds and the stamp; the printout the same but the seconds |
+| `bench/mcp.py` | `//engine:mcp` | a session of ten messages (initialize, a notification, tools/list, specification, limits, stations by kind, compose, an unknown tool, an unknown profile, stations): byte for byte, with the output folder's path masked; the composed file byte for byte |
+| `bench/ask.py` | `//ask`, which now runs `//engine:score` | a hand-in that can't be built, two rounds: the same printout, what the stand-in was given the same, the same 8 files, each `score.json` byte for byte with the stamp swapped. The reference, one round, with ngspice run afresh: the same printout but the seconds, what the stand-in was given the same, the same 48 files, each byte for byte but `score.json`, which is byte for byte with the stamp swapped and `seconds` masked |
+| `bench/keep.py` | `//keep` | the table of `results/bench/` (12 lines); the reference kept with `--round 1 --usd 0.5 --model m`, and a hand-in that can't be built kept with no options: the printout, exit status and kept file byte for byte |
+| `bench/classspec.py` | `//classspec:classspec_cli` | `results/bench/` before the merge: each of the 10 files byte for byte with the stamp swapped; the table the same but the stamp's id |
+| `bench/scorecard.py` | `//classspec:scorecard` | `results/micro-inverter`: byte for byte with the stamp swapped; the same printout |
+| `bench/stations_table.py`, `stages/s04_test.py`, `stages/bench_device.py` | `//classspec:stations_table`, which reads stage 4's facility from `worlds/test.json` | `STATIONS.md` the same but its first line, which names the generator |
+| `bench/family.py` | `//family:build` (`--derive`) | 42 hand-ins built to the same device file, 64 refused with the same lines; 136 devices derived the same, and 10 refused by both. The hand-ins on file, the 94 cases of `tests/cases.json` and the 135 changes of the fault sets |
+| `bench/complete.py` | `//gates/cli:gates_cli complete` | 146 of 146 devices equal as values (gates_cli writes a weight of 3 as 3.0) |
+| `bench/faults/faults.py` | `//faults:cli` | `tell` on each kept set, from the verdicts its tally lists: the same printout and `result.json`, each the kept tally byte for byte. `plant` and `review` were shown equal before (`faults/README.md`) |
+| `review/check.py` | `//loopcheck` | the kept results: the same standard output and error, exit 0 |
+| `runs/log.py` | `//runlog` | 14 steps: the same standard output and exit status but the clock; on standard error, only the program's name and argparse's quotes differ; the logs equal with `at`, `written` and `after` masked |
+| `stages/common.py` | the engine's stamp (`engine/src/stamp.rs`), and `place/src/common.rs` for the stages | below: every kept result now has the engine's stamp |
+| `stages/draw.py` | `//draw` | the golden values in `draw/src/tests.rs`, which the Python printed |
+
+"The stamp swapped" means: the Rattle stamp has the Python's eight fields with the same values (`specification`,
+`specification_files`, `limits`, `tests`, `bench`, `pool`, `weights`) but `id`, and adds `profile`, `inputs` and
+`proved`; the Python's stamp was put in its place, and then the file was compared byte for byte. The masks, and no
+others: `seconds` (a score's, and each station's), the clock in the run log, the output folder's path, and the
+stamp's `id`, which covers the added fields.
+
+#### bench/test.py
+
+Each of its 15 checks is now a Rattle test. Thirteen were ported before as `#[test]`s on frozen copies of the files
+they read, each with a fault planted in both languages (`family/bench/README.md`). The other two read the live tree,
+which a Bazel test's pinned copies can't show, so each is a live test in a new tree mode of `live.bzl`:
+
+| Check | Where it lives now | Faults planted in a scratch clone |
+| --- | --- | --- |
+| `units`, `noise_has_a_margin` | `//gates:bench_test` | (before) |
+| `the_reference_is_whole`, `last_night_lacks_its_relays`, `names_dont_matter`, `a_fuse_in_each_line`, `the_control_board_holds`, `two_switches_may_share_a_place`, `the_faults_that_got_through_once`, `a_part_on_the_controls_ground_is_in_the_deck` | `//family:bench_test` | (before) |
+| `a_planted_number_keeps_its_source` | `//faults:golden_test` | (before) |
+| `the_scorecard_adds_up`, `a_requirement_names_a_figure_that_is_there` | `//classspec:bench_test` | (before) |
+| `each_fact_is_written_once` | `//once:live_test`: `once/`, with its table in `once/once.json` | the clamp of a ratio copied into `classspec/src/best.rs`; the clamp taken out of `engine/engine.json`. Each failed with the Python's words, and the Python failed with the same words on the same clone; it passed again when each was taken out |
+| `the_scorecard_is_of_this_run` | `//classspec:scorecard_live_test`: `scorecard --check` | one byte of the kept scorecard changed by hand; one miss taken out of `results/faults/set-3.json`. Each failed; it passed again when each was taken out |
+
+#### The callers switched
+
+- `bench/README.md`, `ENGINE.md`, `requirements/README.md`, `viewer/README.md`, `GAPS.md`, `DATA-MODEL.md`: the
+  commands are `bazel-bin/engine/score`, `grade`, `mcp`, `bazel-bin/ask/ask` and `bazel run //classspec:scorecard`, with
+  the disk cache's flag; the readers in "Facts written once" and the Stamp row name the Rattle; the facts check is
+  `//once`.
+- `bench/stations.json`: `completeness` is made `by` `gates/`, and `heat-estimate` by `circuit_stations/`. `STATIONS.md`
+  was made again from it with `//classspec:stations_table`.
+- `ask/`'s default scorer is `bazel-bin/engine/score` (`ask/src/main.rs`); the faults' command line finds the root by
+  `bench/faults/faults.json` and says that `run` is not ported; the scorecard's refusal names `//place:stages`.
+- The twins' READMEs (`engine/`, `ask/`, `keep/`, `classspec/`, `family/`, `family/bench/`, `faults/`, `gates/`,
+  `spec/`, `draw/`, `place/`, `circuit_stations/`) and the `stages/README.md` section on the kept files: they say the
+  Python is retired and how each twin was shown equal. `family/README.md` step 6 and `gates/README.md` step 4 are
+  done.
+- The "about" notes of `bench/circuit.json`, `classspec.json`, `scorecard.json`, `functions.json`, `family.json`,
+  `weights.json`, `faults/faults.json`, `faults/shown.json` and `requirements/specification.json`: they name the
+  Rattle as the reader.
+- `engine/engine.json`: the graders' list loses `stages/*.py` and gains `engine/adapters/*` and `engine/engine.json`;
+  the `python` adapter and `weights_else` went before (with the score binary), and its notes name the Rattle.
+  `once/once.json` loses its first fact, the stages' Python pattern in the graders' list.
+
+No BUILD file or JSON plan (`tests/run.json`, the full run's plan) ran these files.
+
+Left as they are, in files that other work owns or that are records:
+
+- The full run's Python imports `bench/spec.py` and `bench/small.py`, which stay; none imports a deleted file.
+- `requirements/limits/micro-inverter.json`: eight sources read "ours, bench/score.py: ..." or "ours, bench/complete.py:
+  ...". They say where each figure was first set, and the limits file is the Specification port's, by hash.
+- `worlds/supply.json`: two sources name `bench/score.py`, where the plain parts' prices came from.
+- `stages/pool/s04-units.json`: its note names `stages/s04_test.py` NOMINAL, where the units were drawn. A change to a
+  pool file would change the pool's hash in every stamp.
+- `review/findings.json`, and the dated notes in `DATA-MODEL.md` and `bench/stations.json`, which name the files as
+  they were.
+- The frozen copies under `given/` and `golden/`, which hold the files as they were on the day each test was made.
+- Comments that say which Python a piece of Rattle is a port of.
+- `runs/`, which this work only read.
+
+#### What stays in Python, of this group
+
+- `bench/spec.py`: the Specification port in Python. `bench/stations.py`, `judge.py`, `firmware/build.py`,
+  `tests/carry.py`, `tests/firmware.py`, `tests/stations.py` and `tests/control.py` import it; they are the full run's,
+  and it goes with them. `//spec` is its twin and every Rattle reader uses that.
+- `bench/small.py`: the control board's rules in Python. `bench/stations.py` imports it for the `small` station; it
+  goes with the full run's Python. `gates/`'s `small` is its twin.
+
+#### The kept results, made again with the Rattle twins
+
+On the final tree (8fb659f), each kept result was made again by its twin:
+
+- `results/stages`: `bazel-bin/place/stages --root "$PWD"`, seed 7, exit 1 as before (stage 1 fails on
+  Hydro-Québec's trip, gap 28). The same 81 files; the four kept model answers under `answers/` untouched. Against the
+  kept files: 5 byte for byte; the other 76 differ only in the stamp, `at`, `seconds` and the predictions' hash, which
+  covers the stamp (`predictions.sha256`, each `predictions_sha256`, and the short hash in the "registered" line of
+  stages 2 to 5's `predict.jsonl`).
+- `results/bench/`: `bazel-bin/classspec/classspec_cli results/bench`. Each of the 10 files byte for byte with the
+  stamp swapped. The table printed the same scores (1.140, 1.000, 0.945 and seven 0).
+- `results/micro-inverter/scorecard.json`: `bazel-bin/classspec/scorecard results/micro-inverter`. It differs in its
+  own stamp, in the stamps it copies of each design and of the stages, and in the stages' `seconds` and
+  `predictions_sha256`. `--check` passes, and `bazel-bin/loopcheck/loopcheck` and `--check` say both gates hold.
+
+What changed in every stamp: it gains `profile` (bc-hydro), `inputs` (each file read for it, by full sha256) and
+`proved` (each grader of that kind of run, and its state); `bench` went from 183 to 170 files of graders (15 `.py`
+files out of the list, `engine/adapters/*` and `engine/engine.json` in), with a new hash; `pool` and `weights` have new
+hashes, because the notes in `bench/faults/*.json` and `bench/weights.json` now name the Rattle; and so `id` is new.
+`specification`, `specification_files`, `limits` and `tests` are as they were. No figure, verdict or score changed.
+
+#### The calls made, and why
+
+- **`//engine:score` is a new binary, not a flag of `grade`.** `ask` and the README run score.py's command line, and
+  `score.json` without `grade.json`; one more front door over the same `grade::hand_in` keeps both command lines as
+  they were. A hand-in's grade now prints score.py's last line, and each circuit station's seconds, so the two
+  printouts are the same.
+- **The engine's plain solver removes each answer file once it is read.** score.py removed `OUT/decks/*.raw` after
+  each score; the engine left some 35 files of several MB each. With `$KIRCHHOFF_SPICE_CACHE` set the answers are kept
+  in the cache, as before.
+- **`ask`'s scorer is `bazel-bin/engine/score`**, run directly; `BENCH_SCORE` still names another. The command line and
+  `score.json` are score.py's, so nothing else in `ask/` changed.
+- **The facts check is its own package, `once/`, with its table as JSON** (`once/once.json`, made from bench/test.py's
+  `ONCE`). It runs `git ls-files` through `//run`, reads every tracked file but results, fixtures, frozen copies and
+  prose, and fails with the Python's words. It leaves out its own table. One pattern changed form, as pyre has no back
+  references: `(['"])loss\1` is `(?:'loss'|"loss")`.
+- **pyre skips a start that can't match the first character** (`first_taken`). The check took 28 s; it takes 6.
+- **A live test can run in the tree** (`live.bzl`, `tree = True`): it finds the repository through `live.bzl`'s own
+  link in the runfiles, runs there with `$KIRCHHOFF_ROOT` set, and is tagged `local` and `external`, so Bazel runs it
+  every time and never caches it. The facts check and the scorecard's check need every tracked file and `results/`,
+  which `data` can't list.
+- **`scorecard --check` compares bytes**, where the Python compared values. A file the program wrote is its own text,
+  so bytes are the closer test.
+- **The stages' stamp has the engine's eleven fields** (`place/src/common.rs`). Its `inputs` are the files read for
+  the stamp and the set-up, in the order read, not every file a stage reads later: the stamp goes on every line, so it
+  is made before the stage runs. Its `profile` is the specification's default, or `none: why` when the specification
+  can't be read, so a stage still runs. Its `proved` lists the graders whose `in` has `stages` in `engine/engine.json`;
+  `place`, `lifecycle`, `lifecycle/judge`, `draw`, `pyjson`, `clock` and `//place:stages` were added there.
+- **The graders' list gains `engine/adapters/*` and `engine/engine.json`**, as `engine/README.md` asked once the Python
+  went: the hash no longer has to equal the Python's.
+- **The faults' `run` went without a twin.** It had not worked since `bench/stations.py` lost `SHARES` (29273fd), so
+  nothing that worked was lost. `//faults:cli run` says it is not ported; a `run` over `//engine:grade` is the next step.
+- **`bench/spec.py` and `bench/small.py` stay** while the full run's Python imports them (above).
+
 ### Goldens and trials: retired on 21 December
 
 Eight files went: `spoil/make_goldens.py`; the stand-in check in `spoil/check/` (`run.sh`, `make_fixture.py`,
