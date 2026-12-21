@@ -59,7 +59,7 @@
    "p5": 0.06286150327933482,
    "p50": 0.07989199090282267,
    "p95": 0.10285044028645315,
-   "source": "the program trips over 120 % after 4 half-cycles, and the relays open in 4.9 ms (relay room); a guess",
+   "source": "the program trips over 120 % after 4 half-cycles, and the relays open in 4.9 ms (relay station); a guess",
    "unit": "s",
    "what": "trip_voltage: s from a step to 121 % of the rated voltage until the output stops, a sound unit"
   },
@@ -86,7 +86,7 @@
    "p5": 57.59954170426998,
    "p50": 73.96509851353167,
    "p95": 93.59130437955385,
-   "source": "findings, trip room: longest island",
+   "source": "findings, trip station: longest island",
    "unit": "ms",
    "what": "island: ms that it runs on into a matched RLC load after the mains open, a sound unit"
   },
@@ -95,7 +95,7 @@
    "p5": 3.415160652102133,
    "p50": 3.7087327686878133,
    "p95": 4.029677043161476,
-   "source": "findings, wave room: distortion of the current at 100 % of full load",
+   "source": "findings, wave station: distortion of the current at 100 % of full load",
    "unit": "%",
    "what": "distortion: % total distortion of the current at full power, against the rated current, a sound unit"
   },
@@ -104,7 +104,7 @@
    "p5": 0.37158344776117674,
    "p50": 0.621030984338744,
    "p95": 1.0078050889043322,
-   "source": "findings, wave room: direct current in the output",
+   "source": "findings, wave station: direct current in the output",
    "unit": "mA",
    "what": "direct: mA of direct current in the output at full power, a sound unit"
   },
@@ -113,7 +113,7 @@
    "p5": 37.91078699997091,
    "p50": 44.99212088165592,
    "p95": 52.55896224223584,
-   "source": "findings, jump room: time from pulling the plug until the blades have under 34 V for good",
+   "source": "findings, jump station: time from pulling the plug until the blades have under 34 V for good",
    "unit": "ms",
    "what": "unplug: ms from pulling the plug at full power until the blades stay under 34 V, a sound unit"
   },
@@ -129,9 +129,9 @@
  ],
  "stage": 4,
  "stamp": {
-  "bench": "kirchhoff@98202d6",
-  "id": "f91d6b2356d4",
-  "pool": "19 files@8f9c977531ab",
+  "bench": "kirchhoff@5fde664",
+  "id": "5ed0ee3ae1c7",
+  "pool": "19 files@805d7235a8ba",
   "specification": "PLUGS Specification, Part 1 (plug-connected devices), micro-inverter class rev 0, common rev 0, PLUGS-Alliance/plugs@a3e957b",
   "specification_files": {
    "specification/classes/micro-inverter.json": "08be0db8ee2b8d31471fff7485829d655ea0d44022430b35fa31d1d564b95127",

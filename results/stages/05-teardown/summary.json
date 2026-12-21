@@ -20,10 +20,10 @@
    "specification/common.json": "b583be2918be0508564c13b184861b2d95b28370a1bd83d3189ca4cddfbb5820"
   },
   "tests": "requirements/micro-inverter.json@c797f9ad616e",
-  "bench": "kirchhoff@98202d6",
-  "pool": "19 files@8f9c977531ab",
+  "bench": "kirchhoff@5fde664",
+  "pool": "19 files@805d7235a8ba",
   "weights": "bench/score.py@54d113977cae",
-  "id": "f91d6b2356d4"
+  "id": "5ed0ee3ae1c7"
  },
  "grades": {
   "reference": {
@@ -62,7 +62,7 @@
    "false_alarms": 0,
    "sound": 5,
    "usd": 0.05528799999999999,
-   "earlier_prompt": false
+   "earlier_prompt": true
   }
  },
  "predictions": [
@@ -73,7 +73,7 @@
    "p50": 11.146056992688834,
    "p95": 15.90087314001053,
    "mark": "?",
-   "source": "the step table, each time a guess; the masses from the materials room"
+   "source": "the step table, each time a guess; the masses from the materials file"
   },
   {
    "what": "minutes until the board is out",
@@ -82,7 +82,7 @@
    "p50": 8.62971437719386,
    "p95": 13.210250155421477,
    "mark": "?",
-   "source": "the step table, each time a guess; the masses from the materials room"
+   "source": "the step table, each time a guess; the masses from the materials file"
   },
   {
    "what": "minutes until C1 to C4 are out",
@@ -91,7 +91,7 @@
    "p50": 9.336808091337495,
    "p95": 14.175451618593122,
    "mark": "?",
-   "source": "the step table, each time a guess; the masses from the materials room"
+   "source": "the step table, each time a guess; the masses from the materials file"
   },
   {
    "what": "share of the mass out and clean at the end",
@@ -100,7 +100,7 @@
    "p50": 0.9695509237057481,
    "p95": 0.9830844325141239,
    "mark": "?",
-   "source": "the step table, each time a guess; the masses from the materials room"
+   "source": "the step table, each time a guess; the masses from the materials file"
   }
  ],
  "coverage": {
@@ -480,7 +480,7 @@
   "bought_g": 1984.4,
   "out_g": 1984.2,
   "gap": -0.0001,
-  "note": "Bought: each line of the median build, at the grams that stage 2 gives it. Out: the materials room's mass with the cord, the earth kit, the light pipe, the label and the foam, which the materials room doesn't weigh. Solder, attrition and spares stay with the line. Both sides take most of their grams from the materials room, so this shows that each line bought has a place to go and none is counted twice. It is not a weighing."
+  "note": "Bought: each line of the median build, at the grams that stage 2 gives it. Out: the materials file's mass with the cord, the earth kit, the light pipe, the label and the foam, which the materials file doesn't weigh. Solder, attrition and spares stay with the line. Both sides take most of their grams from the materials file, so this shows that each line bought has a place to go and none is counted twice. It is not a weighing."
  },
  "pool": {
   "faulty": 5,
@@ -496,7 +496,7 @@
    "sense": "at least",
    "holds": true,
    "mark": "E",
-   "source": "stage 5, teardown check: materials room and the cord; the bar is a bar that stage 5 sets for itself; the class has no least share (requirements, \"Most of it goes somewhere\")"
+   "source": "stage 5, teardown check: materials file and the cord; the bar is a bar that stage 5 sets for itself; the class has no least share (requirements, \"Most of it goes somewhere\")"
   },
   {
    "what": "minutes to swap the slowest part that wears (K2), with the bond test after",
@@ -556,7 +556,7 @@
    "sense": "at most",
    "holds": true,
    "mark": "E",
-   "source": "Bought: each line of the median build, at the grams that stage 2 gives it. Out: the materials room's mass with the cord, the earth kit, the light pipe, the label and the foam, which the materials room doesn't weigh. Solder, attrition and spares stay with the line. Both sides take most of their grams from the materials room, so this shows that each line bought has a place to go and none is counted twice. It is not a weighing."
+   "source": "Bought: each line of the median build, at the grams that stage 2 gives it. Out: the materials file's mass with the cord, the earth kit, the light pipe, the label and the foam, which the materials file doesn't weigh. Solder, attrition and spares stay with the line. Both sides take most of their grams from the materials file, so this shows that each line bought has a place to go and none is counted twice. It is not a weighing."
   }
  ],
  "says": "The teardown: 13 steps, 10.6 min with the five-minute wait, 96.9% of 1977 g out clean to a named stream. A part that wears is swapped in 10 to 12 min."

@@ -20,10 +20,10 @@
    "specification/common.json": "b583be2918be0508564c13b184861b2d95b28370a1bd83d3189ca4cddfbb5820"
   },
   "tests": "requirements/micro-inverter.json@c797f9ad616e",
-  "bench": "kirchhoff@98202d6",
-  "pool": "19 files@8f9c977531ab",
+  "bench": "kirchhoff@5fde664",
+  "pool": "19 files@805d7235a8ba",
   "weights": "bench/score.py@54d113977cae",
-  "id": "f91d6b2356d4"
+  "id": "5ed0ee3ae1c7"
  },
  "grades": {
   "reference": {
@@ -127,7 +127,7 @@
    "p50": 0.07989199090282267,
    "p95": 0.10285044028645315,
    "mark": "?",
-   "source": "the program trips over 120 % after 4 half-cycles, and the relays open in 4.9 ms (relay room); a guess"
+   "source": "the program trips over 120 % after 4 half-cycles, and the relays open in 4.9 ms (relay station); a guess"
   },
   {
    "what": "trip_frequency: Hz at which it stops, on a slow rise of the frequency, a sound unit",
@@ -154,7 +154,7 @@
    "p50": 73.96509851353167,
    "p95": 93.59130437955385,
    "mark": "E",
-   "source": "findings, trip room: longest island"
+   "source": "findings, trip station: longest island"
   },
   {
    "what": "distortion: % total distortion of the current at full power, against the rated current, a sound unit",
@@ -163,7 +163,7 @@
    "p50": 3.7087327686878133,
    "p95": 4.029677043161476,
    "mark": "E",
-   "source": "findings, wave room: distortion of the current at 100 % of full load"
+   "source": "findings, wave station: distortion of the current at 100 % of full load"
   },
   {
    "what": "direct: mA of direct current in the output at full power, a sound unit",
@@ -172,7 +172,7 @@
    "p50": 0.621030984338744,
    "p95": 1.0078050889043322,
    "mark": "E",
-   "source": "findings, wave room: direct current in the output"
+   "source": "findings, wave station: direct current in the output"
   },
   {
    "what": "unplug: ms from pulling the plug at full power until the blades stay under 34 V, a sound unit",
@@ -181,7 +181,7 @@
    "p50": 44.99212088165592,
    "p95": 52.55896224223584,
    "mark": "E",
-   "source": "findings, jump room: time from pulling the plug until the blades have under 34 V for good"
+   "source": "findings, jump station: time from pulling the plug until the blades have under 34 V for good"
   },
   {
    "what": "dead_off: V to earth on the inner side of each relay, through 1,500 ohm, with the unit off, a sound unit",
