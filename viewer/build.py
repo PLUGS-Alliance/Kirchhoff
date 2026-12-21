@@ -23,7 +23,7 @@ sys.dont_write_bytecode = True
 
 import model  # noqa: E402
 
-OWN = ["build.py", "model.py", "sheet.py", "symbols.py", "page.html", "style.css", "app.js", "solid.js", "scores.js", "font.woff2"]
+OWN = model.FACTS["own"]      # the viewer's own files, whose sums the stamp holds
 
 
 class Inputs:
@@ -69,7 +69,7 @@ def make(device, results, sheets=None, commit=None):
     for name in OWN:
         inputs.note("viewer/" + name, hashlib.sha256((HERE / name).read_bytes()).hexdigest())
     if commit is None:
-        commit = commit_of(root, [device] + [results / n for n in ("board.jsonl", "verdicts.txt", "findings.json") if (results / n).exists()])
+        commit = commit_of(root, [device] + [results / n for n in ("board.jsonl", model.FACTS["verdicts"], model.FACTS["findings"]) if (results / n).exists()])
     made["stamp"] = {"hash": inputs.stamp()[:12], "commit": commit, "files": sorted(n for n in inputs.sums if not n.startswith("viewer/"))}
 
     read = lambda name: (HERE / name).read_text(encoding="utf-8")

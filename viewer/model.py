@@ -10,59 +10,17 @@ from pathlib import Path
 
 import sheet
 
-# What a part is, by the letters of its reference, and what such a part does.
-KINDS = {
-    "R": ("resistor", "Resistor", "Lets a current through in proportion to the voltage across it."),
-    "C": ("capacitor", "Capacitor", "Holds charge, and keeps a voltage steady for a moment."),
-    "L": ("coil", "Coil", "Holds energy in a magnetic field, and keeps a current steady for a moment."),
-    "D": ("diode", "Diode", "Lets current through one way only."),
-    "Q": ("transistor", "Transistor, used as a switch", "Opens and closes a path when its gate is told to."),
-    "T": ("transformer", "Transformer", "Passes energy between windings that don't touch."),
-    "U": ("chip", "Chip", "Many small circuits in one case."),
-    "F": ("fuse", "Fuse", "Opens for good when too much current flows."),
-    "RV": ("varistor", "Varistor", "Stays out of the way until the voltage is too high, then takes the surge."),
-    "RT": ("thermistor", "Thermistor", "A resistor that changes with its temperature."),
-    "J": ("connector", "Connector", "Where wires join the board."),
-    "Y": ("crystal", "Crystal", "Swings at one exact frequency, and so keeps time."),
-    "K": ("relay", "Relay", "A switch with real contacts, moved by a coil."),
-    "CY": ("capacitor", "Capacitor", "Holds charge, and passes fast noise."),
-    "CX": ("capacitor", "Capacitor", "Holds charge, and passes fast noise."),
-    "FB": ("coil", "Ferrite bead", "Turns fast noise into a little heat."),
-    "SW": ("plain", "Switch", "Opens and closes a path by hand."),
-}
-
-NET_KINDS = {
-    "live": ("Live", "Joined to the mains' live wire, before or after a fuse or a switch."),
-    "rectified": ("Rectified", "At mains potential, after a rectifier or a bridge."),
-    "divided": ("Divided", "Part-way down a chain of resistors from the mains."),
-    "neutral": ("Neutral", "Joined to the mains' neutral wire."),
-    "hot": ("Hot ground", "Low voltage that isn't insulated from the mains."),
-    "earth": ("Earth", "Joined to the protective earth."),
-    "low": ("Low voltage", "Low voltage, insulated from the mains."),
-    "contact": ("Open contact", "A switch's unused contact."),
-    "riding": ("Standing low voltage", "Low voltage that stands on a net at mains potential. Don't touch it."),
-    "swing": ("Insulated, over 60 V", "Insulated from the mains, and above 60 V."),
-}
-
-ROLES = {
-    "input": "input", "pulled_input": "input with its own pull", "asked": "input that asks for a level", "output": "output",
-    "both": "input and output", "tri_state": "output that can let go", "pulls": "pulls down, or lets go",
-    "power_in": "takes power", "power_out": "gives power", "power_return": "power's return", "passive": "", "unused": "not used",
-}
-
-MARKS = {"K": "Known", "E": "Estimated", "?": "A guess"}
-
-STATIONS = {     # used where twin/README.md can't be read
-    "schematic": "Is everything wired, insulated, and inside its voltage limits?",
-    "firmware": "Does the real program start, wait its five minutes, keep its time and fail safe?",
-    "trip": "Does the inverter let go in time in every island that we can find, and hold on when the mains are healthy?",
-    "circuit": "Do the real part values do what the other stations took as given?",
-    "board": "Can it be placed and routed with every distance, width and joint?",
-    "factory": "Do the Gerber, drill, parts and placement files say the same board?",
-    "heat": "Is each part below its ceiling, in still air?",
-}
-
-LENGTHS = {"nm": 1e-6, "um": 1e-3, "mm": 1.0, "cm": 10.0, "m": 1000.0}
+# The viewer's facts: what a kind of part, a net, a pin and a mark are called, and the figures that it reads out of
+# verdicts.txt. The Rattle port in viewer_build/ reads the same file.
+FACTS = json.loads((Path(__file__).resolve().parent / "viewer.json").read_text(encoding="utf-8"))
+KINDS = {k: tuple(v) for k, v in FACTS["kinds"].items()}
+NET_KINDS = {k: tuple(v) for k, v in FACTS["net_kinds"].items()}
+ROLES = FACTS["roles"]
+MARKS = FACTS["marks"]
+STATIONS = {k: v for k, v in FACTS["stations"].items() if k != "about"}     # used where twin/README.md can't be read
+LENGTHS = FACTS["lengths"]
+SHAPES = FACTS["shapes"]
+READS = FACTS["figures"]
 
 
 def mm(text):
@@ -72,9 +30,10 @@ def mm(text):
 
 def nice(text):
     """A text of the device file with the usual signs for its units."""
-    for ugly, sign in (("degC", "°C"), ("Mohm", "MΩ"), ("kohm", "kΩ"), ("mohm", "mΩ"), ("uohm", "μΩ"), ("ohm", "Ω"), ("A2s", "A²s"), ("mm2", "mm²")):
+    for ugly, sign in FACTS["signs"]:
         text = re.sub(rf"(?<![A-Za-z]){ugly}\b", sign, text)
-    return re.sub(r"(?<=\d )u(?=(F|H|A|V|W|s|m|J)\b)", "μ", text)
+    micro = FACTS["micro"]
+    return re.sub(rf"(?<=\d ){micro['from']}(?=({'|'.join(micro['units'])})\b)", micro["to"], text)
 
 
 def number(text):
@@ -90,21 +49,14 @@ def kind_of(ref, name):
     word = letters(ref)
     while word and word not in KINDS:
         word = word[:-1]
-    sym, says, does = KINDS.get(word, ("plain", "Part", ""))
+    sym, says, does = KINDS.get(word, tuple(FACTS["other_kind"]))
     low = name.lower()
-    if sym == "diode" and "led" in re.split(r"[^a-z]", low):
-        return "led", "Light", "Glows when a current passes."
-    if sym == "coil" and "choke" in low:
-        return "choke", "Choke", "Two coils on one core. They let the mains' current through and hold back noise that both wires carry."
-    if word == "J" and "header" in low:
-        return sym, "Pin header", does
-    if sym == "chip":
-        for key, words, does in (("driver", "Gate driver", "Turns a weak order into a strong push for a switch's gate."),
-                                 ("ldo", "Voltage regulator", "Holds a steady voltage below the one it is fed."),
-                                 ("module", "Supply module", "Makes one voltage out of another."),
-                                 ("controller", "Microcontroller", "A small computer. It runs the inverter's program.")):
-            if key in low:
-                return sym, words, does
+    for row in FACTS["named"]["rows"]:
+        if row.get("sym", sym) != sym or row.get("letters", word) != word:
+            continue
+        if row["word"] in (re.split(r"[^a-z]", low) if row.get("whole") else low):
+            told = row["is"]
+            return told[0] or sym, told[1] or says, told[2] or does
     return sym, says, does
 
 
@@ -112,9 +64,9 @@ def shape_of(sym, land, name, height, box):
     """The simple solid that stands for a part in the 3D view."""
     land, name = land.lower(), name.lower()
     w, d = box[2] - box[0], box[3] - box[1]
-    if sym == "capacitor" and ("radial" in land or "bulk" in name) and abs(w - d) < .5:
+    if sym == "capacitor" and ("radial" in land or "bulk" in name) and abs(w - d) < SHAPES["square_within"]:
         return "can"
-    if "axial" in land or sym == "fuse" and height > 3:
+    if "axial" in land or sym == "fuse" and height > SHAPES["glass_fuse_over"]:
         return "rod-glass" if sym == "fuse" else "rod"
     if sym == "varistor" or land.startswith("disc"):
         return "disc"
@@ -123,18 +75,18 @@ def shape_of(sym, land, name, height, box):
     if sym == "transformer":
         return "core"
     if sym == "coil":
-        return "drum" if height > 2 else "chip2"
+        return "drum" if height > SHAPES["drum_over"] else "chip2"
     if sym == "connector":
         return "pins" if "header" in land or "header" in name else "terminal"
     if sym == "crystal":
         return "metal"
     if sym == "relay":
         return "box"
-    if sym in ("transistor", "chip", "diode") and height <= 6:
+    if sym in ("transistor", "chip", "diode") and height <= SHAPES["case_at_most"]:
         return "case"
     if sym == "chip":
         return "module"
-    if sym == "capacitor" and height > 4:
+    if sym == "capacitor" and height > SHAPES["film_over"]:
         return "film"
     if sym in ("resistor", "capacitor", "led", "thermistor", "fuse"):
         return "chip2"
@@ -210,17 +162,14 @@ class Findings:
         return [f"part:{r}" for r in refs if r in self.parts]
 
 
-BY_UNIT = {"mT": "Magnetic flux in the core", "V": "Voltage", "A": "Current", "W": "Heat", "degC": "Temperature"}
-
-
 def sections(text):
     """verdicts.txt, cut at its headings. What stands after the last station is the carry's own summary."""
-    out, name = {}, None
+    out, name, head = {}, None, READS["heading"]
     for line in text.splitlines():
-        if line.startswith("== "):
-            name = line[3:].strip()
+        if line.startswith(head):
+            name = line[len(head):].strip()
             out[name] = []
-        elif name and re.match(r"\d+(\.\d+)? s [a-z-]+: (PASS|FAIL)", line):
+        elif name and re.match(READS["end"], line):
             name = None
         elif name is not None:
             out[name].append(line.rstrip())
@@ -228,13 +177,13 @@ def sections(text):
 
 
 def verdict_of(lines):
-    words = [m.group() for l in lines for m in [re.search(r"\b(PASS|FAIL)\b", l)] if m and not l.startswith("  ")]
+    words = [m.group() for l in lines for m in [re.search(READS["verdict"], l)] if m and not l.startswith("  ")]
     return "fail" if "FAIL" in words else "pass" if words else "not run"
 
 
 def line_after(lines, word="PASS"):
     for l in lines:
-        m = re.match(rf"(?:[a-z-]+: )?(PASS|FAIL)[.:]?\s*(.*)", l)
+        m = re.match(READS["said"], l)
         if m and m.group(2):
             said = m.group(2).rstrip(".")
             return said[0].upper() + said[1:] + "."
@@ -243,7 +192,7 @@ def line_after(lines, word="PASS"):
 
 def read_stations(device, results, parts, nets, asks, inputs):
     found = Findings([p["ref"] for p in parts], [n["name"] for n in nets])
-    path = results / "verdicts.txt"
+    path = results / FACTS["verdicts"]
     cut = sections(inputs.text(path)) if path.exists() else {}
     stations = {name: {"station": name, "asks": ask, "verdict": "not run", "says": "", "lines": []} for name, ask in asks.items()}
 
@@ -263,7 +212,7 @@ def read_stations(device, results, parts, nets, asks, inputs):
     live = [n["name"] for n in nets if n["kind"] == "live"]
     mains = [r for r in pin_roles("power_out") if any(pin["net"] in live for p in parts if p["ref"] == r for pin in p["pins"])]
     at_mains = found.known(*mains) + [f"net:{pin['net']}" for p in parts if p["ref"] in mains for pin in p["pins"] if pin["net"] in live]
-    brains = [p["ref"] for p in parts if p["what"] == "Microcontroller"]
+    brains = [p["ref"] for p in parts if p["what"] == FACTS["brains"]]
     cores = [p["ref"] for p in parts if p["sym"] == "transformer"]
 
     for name, lines in cut.items():
@@ -276,106 +225,118 @@ def read_stations(device, results, parts, nets, asks, inputs):
         else:
             station = stations.setdefault(name, {"station": name, "asks": "", "verdict": "not run", "says": "", "lines": []})
             station.update(verdict=verdict_of(lines), says=line_after(lines), lines=list(lines))
-        where, src = station["station"], "verdicts.txt"
+        where, src = station["station"], FACTS["verdicts"]
         text = "\n".join(lines)
 
         # "<what> is 6.075 mm, and has to be 6.000"
-        for m in re.finditer(r"^\s*(?:the )?(.+?) is ([\d.]+) (\S+), and has to be ([\d.]+)$", text, re.M):
+        for m in re.finditer(READS["has_to_be"], text, re.M):
             what = m.group(1)[0].upper() + m.group(1)[1:]
             found.add(where, ["device"], what, m.group(2), m.group(4), m.group(3), "at least", src=src)
 
-        if where == "heat" and name == "heat":
+        heat = READS["heat"]
+        if where == heat["station"] and name == heat["station"]:
             rows, case = {}, ""
             for l in lines:
-                m = re.match(r"\s*with (.+):$", l)
+                m = re.match(heat["case"], l)
                 if m:
                     case = m.group(1)
-                m = re.match(r"\s*(\S+)\s+([\d.]+) W\s+(-?[\d.]+) degC inside, and ([\d.]+) at most", l)
+                m = re.match(heat["part"], l)
                 if m:
                     rows.setdefault(m.group(1), []).append((float(m.group(3)), m.group(3), m.group(4), m.group(2), case))
-                m = re.search(r"the board at ([\d.]+) at most", l)
+                m = re.search(heat["board"], l)
                 if m:
                     rows.setdefault(" board", []).append((float(m.group(1)), m.group(1), None, "", case))
             for ref, cases in rows.items():
                 cases.sort(key=lambda c: -c[0])
                 worst, rest = cases[0], cases[1:]
-                note = f"{worst[3]} W of heat goes in. " if worst[3] else ""
+                note = heat["goes_in"].format(worst[3]) if worst[3] else ""
                 if worst[4]:
-                    note += f"This is with {worst[4]}."
+                    note += heat["with"].format(worst[4])
                 for other in rest:
-                    note += f" With {other[4]} it is {other[1]} °C."
+                    note += heat["other"].format(other[4], other[1])
                 if ref == " board":
-                    most = limit("box.board_most")
-                    found.add(where, ["device"], "The hottest place in the board", worst[1], most and most[0], "degC", note=note.strip(), src=src)
+                    most = limit(heat["board_key"])
+                    found.add(where, ["device"], heat["board_what"], worst[1], most and most[0], heat["unit"], note=note.strip(), src=src)
                 elif ref in found.parts:
-                    found.add(where, [f"part:{ref}"], "Temperature inside", worst[1], worst[2], "degC", note=note.strip(), src=src)
+                    found.add(where, [f"part:{ref}"], heat["part_what"], worst[1], worst[2], heat["unit"], note=note.strip(), src=src)
 
-        for m in re.finditer(r"^\s*(\S+)\s+holds what the parts stand: (\d+) limits hold, the nearest is (\S+) at ([\d.]+) of ([\d.]+) (\S+)$", text, re.M):
+        for m in re.finditer(READS["stands"]["pattern"], text, re.M):
             run, many, ref, value, most, unit = m.groups()
-            found.add(where, found.known(ref), BY_UNIT.get(unit, "Nearest of its limits"), value, most, unit,
-                      note=f"The nearest of {many} limits in the run “{run}”.", src=src)
-        for pattern, what, key in (
-            (r"holds each part's own law: \d+ branches keep theirs within ([\d.]+) %, worst (\S+) ", "How far the simulation strays from a part's own law", "circuit.law"),
-            (r"holds Kirchhoff's current law: the currents at \d+ nodes close within ([\d.]+) %", "How far the currents into a joint are from adding up to nothing", "circuit.agree"),
-        ):
+            found.add(where, found.known(ref), FACTS["by_unit"].get(unit, FACTS["by_unit_else"]), value, most, unit,
+                      note=READS["stands"]["note"].format(run, many), src=src)
+        laws = READS["laws"]
+        for row in laws["rows"]:
+            pattern, what, key = row["pattern"], row["what"], row["key"]
             hits = [(float(m.group(1)), m) for m in re.finditer(pattern, text)]
             if hits and limit(key):
                 m = max(hits, key=lambda h: h[0])[1]
                 ref = m.group(2) if m.re.groups > 1 else None
-                found.add(where, found.known(ref) if ref else ["device"], what, m.group(1), limit(key)[0], "%",
-                          note="The worst of the runs. This judges the simulation, not the part.", src=src)
-        m = re.search(r"holds the current's distortion: ([\d.]+) % by ngspice over one cycle, and the rule allows ([\d.]+) %", text)
+                found.add(where, found.known(ref) if ref else ["device"], what, m.group(1), limit(key)[0], laws["unit"],
+                          note=laws["note"], src=src)
+        row = READS["distortion"]
+        m = re.search(row["pattern"], text)
         if m:
-            found.add(where, at_mains, "Distortion of the current into the mains", m.group(1), m.group(2), "%", note="By ngspice.", src=src)
-        m = re.search(r"power goes out for ([\d.]+) ms after the switch opens, and the rule allows ([\d.]+) ms", text)
+            found.add(where, at_mains, row["what"], m.group(1), m.group(2), row["unit"], note=row["note"], src=src)
+        row = READS["lives"]
+        m = re.search(row["pattern"], text)
         if m:
-            found.add(where, at_mains, "How long power still goes out after the mains are gone", m.group(1), m.group(2), "ms",
-                      note="The island that lived longest, solved again by ngspice.", src=src)
-        m = re.search(r"holds the power sent: ([\d.]+) W into the mains at ([\d.]+) W rated, and ([\d.]+) W lost", text)
+            found.add(where, at_mains, row["what"], m.group(1), m.group(2), row["unit"], note=row["note"], src=src)
+        row = READS["sent"]
+        m = re.search(row["pattern"], text)
         if m:
-            found.add(where, at_mains, "Power into the mains", m.group(1), None, "W",
-                      note=f"Rated {m.group(2)} W. {m.group(3)} W is lost in the parts.", src=src)
+            found.add(where, at_mains, row["what"], m.group(1), None, row["unit"], note=row["note"].format(*m.groups()), src=src)
 
-        if where == "trip" and name == "trip":
-            m = re.search(r"the longest of (\d+) islands lived ([\d.]+) ms, and the rule allows ([\d.]+) ms", text)
+        trip = READS["trip"]
+        if where == trip["station"] and name == trip["station"]:
+            row = trip["islands"]
+            m = re.search(row["pattern"], text)
             if m:
-                found.add(where, at_mains, "How long power still goes out after the mains are gone", m.group(2), m.group(3), "ms",
-                          note=f"The longest of {m.group(1)} islands.", src=src)
-            m = re.search(r"distortion ([\d.]+) %", text)
-            if m and limit("rules.distortion"):
-                found.add(where, at_mains, "Distortion of the current into the mains", m.group(1), limit("rules.distortion")[0], "%", src=src)
-            for group, key, scale in (("voltage far out", "rules.far_time", 1), ("frequency far out", "rules.far_time", 1), ("voltage near out", "rules.near_time", 1000)):
-                m = re.search(rf"{group}\s+(\d+) runs,.*?longest ([\d.]+)\s+ms", text)
+                found.add(where, at_mains, row["what"], m.group(2), m.group(3), row["unit"], note=row["note"].format(*m.groups()), src=src)
+            row = trip["distortion"]
+            m = re.search(row["pattern"], text)
+            if m and limit(row["key"]):
+                found.add(where, at_mains, row["what"], m.group(1), limit(row["key"])[0], row["unit"], src=src)
+            groups = trip["groups"]
+            for group, key in groups["rows"]:
+                m = re.search(groups["pattern"].replace("{group}", group), text)
                 most = limit(key)
                 if m and most:
                     most_ms = float(most[0]) * (1000 if most[1] == "s" else 1)
-                    found.add(where, at_mains, f"Time to let go, {group}", m.group(2), most_ms, "ms", note=f"The longest of {m.group(1)} runs.", src=src)
-            m = re.search(r"the longest ([\d.]+) us", text)
-            if m and limit("chip.busy") and limit("control.tick"):
-                most = float(limit("control.tick")[0]) * float(limit("chip.busy")[0]) / 100
-                found.add(where, found.known(*brains), "The longest tick of the program", m.group(1), most, "us", src=src)
+                    found.add(where, at_mains, groups["what"].replace("{group}", group), m.group(2), most_ms, groups["unit"],
+                              note=groups["note"].format(*m.groups()), src=src)
+            row = trip["tick"]
+            m = re.search(row["pattern"], text)
+            if m and limit(row["busy"]) and limit(row["tick"]):
+                most = float(limit(row["tick"])[0]) * float(limit(row["busy"])[0]) / 100
+                found.add(where, found.known(*brains), row["what"], m.group(1), most, row["unit"], src=src)
 
-        if where == "firmware" and name == "firmware":
-            m = re.search(r"its longest tick takes ([\d.]+) of ([\d.]+) us", text)
+        firmware = READS["firmware"]
+        if where == firmware["station"] and name == firmware["station"]:
+            row = firmware["tick"]
+            m = re.search(row["pattern"], text)
             if m:
-                found.add(where, found.known(*brains), "The longest tick of the program", m.group(1), m.group(2), "us", src=src)
-            m = re.search(r"waits ([\d.]+) s before it feeds", text)
-            if m and limit("rules.wait"):
-                found.add(where, found.known(*brains), "Wait before it feeds the wires", m.group(1), limit("rules.wait")[0], "s", "at least", src=src)
-            hits = [(float(m.group(2)), m) for m in re.finditer(r"^\s*(.+?): drivers off within [\d.]+ ms, a switch on for ([\d.]+) us of the ([\d.]+) us", text, re.M)]
+                found.add(where, found.known(*brains), row["what"], m.group(1), m.group(2), row["unit"], src=src)
+            row = firmware["wait"]
+            m = re.search(row["pattern"], text)
+            if m and limit(row["key"]):
+                found.add(where, found.known(*brains), row["what"], m.group(1), limit(row["key"])[0], row["unit"], "at least", src=src)
+            row = firmware["faults"]
+            hits = [(float(m.group(2)), m) for m in re.finditer(row["pattern"], text, re.M)]
             if hits:
                 m = max(hits, key=lambda h: h[0])[1]
-                found.add(where, found.known(*cores), "How long a fault can leave the switch on", m.group(2), m.group(3), "us",
-                          note=f"The worst of {len(hits)} faults: {m.group(1).strip()}.", src=src)
-            hits = [(int(m.group(2)) / int(m.group(3)), m) for m in re.finditer(r"stack of (.+?): (\d+) of (\d+) bytes", text)]
+                found.add(where, found.known(*cores), row["what"], m.group(2), m.group(3), row["unit"],
+                          note=row["note"].replace("{n}", str(len(hits))).format(m.group(1).strip()), src=src)
+            row = firmware["stacks"]
+            hits = [(int(m.group(2)) / int(m.group(3)), m) for m in re.finditer(row["pattern"], text)]
             if hits:
                 m = max(hits, key=lambda h: h[0])[1]
-                found.add(where, found.known(*brains), f"Memory for the stack of {m.group(1)}", m.group(2), m.group(3), "bytes", note="The fullest of its stacks.", src=src)
+                found.add(where, found.known(*brains), row["what"].format(m.group(1)), m.group(2), m.group(3), row["unit"], note=row["note"], src=src)
 
     notes = {}
-    board_lines = cut.get("board", [])
+    widths = READS["widths"]
+    board_lines = cut.get(widths["station"], [])
     for l in board_lines:
-        m = re.match(r"nets whose current sets their width, in mm: (.+)", l)
+        m = re.match(widths["pattern"], l)
         if m:
             words = m.group(1).split()
             notes = {n: number(w) for n, w in zip(words[::2], words[1::2]) if n in found.nets}
@@ -386,14 +347,16 @@ def read_stations(device, results, parts, nets, asks, inputs):
             m = re.search(pattern, "\n".join(cut[name]))
             if m:
                 stations[name]["says"] = words.format(*m.groups())
-    say("factory", r"(\d+) pieces read back from (\d+) files, and each is on the board", "{0} pieces read back from {1} files, and each is on the board.")
-    if "circuit" in cut:
-        held = [l for l in cut["circuit"] if re.search(r"\bholds\b", l)]
-        runs = {l.split()[0] for l in held} - {"parts"}
-        if stations["circuit"]["verdict"] == "pass" and held:
-            stations["circuit"]["says"] = f"All {len(held)} checks hold, over {len(runs)} runs of ngspice."
+    for row in READS["says"]:
+        say(row["station"], row["pattern"], row["words"])
+    checks = READS["checks"]
+    if checks["station"] in cut:
+        held = [l for l in cut[checks["station"]] if re.search(checks["pattern"], l)]
+        runs = {l.split()[0] for l in held} - {checks["not_a_run"]}
+        if stations[checks["station"]]["verdict"] == "pass" and held:
+            stations[checks["station"]]["says"] = checks["words"].format(len(held), len(runs))
 
-    extra = results / "findings.json"
+    extra = results / FACTS["findings"]
     if extra.exists():
         for new in json.loads(inputs.text(extra))["stations"]:
             name = new["station"]
@@ -405,13 +368,13 @@ def read_stations(device, results, parts, nets, asks, inputs):
                 station["says"] = new["says"]
             for f in new.get("findings", []):
                 found.add(name, f.get("on") or ["device"], f["what"], f["value"], f.get("limit"), f.get("unit", ""), f.get("sense", "at most"),
-                          f.get("holds"), f.get("note", ""), f.get("mark", ""), "findings.json")
+                          f.get("holds"), f.get("note", ""), f.get("mark", ""), FACTS["findings"])
 
     rows = sorted(found.rows, key=lambda f: (f["holds"] is not False, -(f["share"] if f["share"] is not None else -1)))
     for station in stations.values():
         mine = [f for f in rows if f["station"] == station["station"]]
         if any(f["holds"] is False for f in mine) and station["verdict"] == "pass":
-            station["odd"] = "A figure of this station is past its limit, but the station says pass."
+            station["odd"] = FACTS["odd"]
     return list(stations.values()), rows, notes
 
 
@@ -419,16 +382,17 @@ def read_stations(device, results, parts, nets, asks, inputs):
 
 def asks_of(root, inputs):
     """What each station asks, from the table in twin/README.md, and the stations' order."""
-    path = root / "twin" / "README.md"
+    twin = FACTS["twin"]
+    path = root / twin["readme"]
     out = {}
     if path.exists():
         for line in path.read_text(encoding="utf-8").splitlines():
-            m = re.match(r"\| `([a-z-]+)` \| (.+?\?) \|", line)
+            m = re.match(twin["table"], line)
             if m and m.group(1) not in out:
                 out[m.group(1)] = m.group(2).strip()
-    if len(out) < 3:
+    if len(out) < twin["least"]:
         out = dict(STATIONS)
-    inputs.note("twin/README.md (its table of stations)", json.dumps(out, ensure_ascii=False))
+    inputs.note(twin["named"], json.dumps(out, ensure_ascii=False))
     return out
 
 
@@ -439,7 +403,7 @@ def build(device_path, results, sheets, root, inputs):
         import sys
         sys.path.insert(0, str(Path(root) / "bench"))
         import spec
-        inputs.text(Path(root) / "requirements" / "limits" / "micro-inverter.json")
+        inputs.text(Path(root) / FACTS["limits"])
         device = spec.composed_data(device)
     results = Path(results)
     sources = device.get("sources", {})
@@ -462,7 +426,7 @@ def build(device_path, results, sheets, root, inputs):
     for n in device["nets"]:
         word, says = NET_KINDS.get(n["kind"], (n["kind"], ""))
         nets.append({"name": n["name"], "kind": n["kind"], "word": word, "says": says, "amps": nice(n.get("amps", "")), "why": nice(n.get("why", "")),
-                     "stands_on": n.get("stands_on", ""), "mains": n["kind"] not in ("low", "swing"),
+                     "stands_on": n.get("stands_on", ""), "mains": n["kind"] not in FACTS["insulated"],
                      "levels": [{"min": l["min"], "max": l["max"], "from": l.get("from", ""), "why": nice(l.get("why", ""))}
                                 for l in device.get("levels", []) if l["net"] == n["name"]]})
     names = {n["name"] for n in nets}
@@ -485,7 +449,7 @@ def build(device_path, results, sheets, root, inputs):
         for pin in pins:
             if pin["net"] and pin["net"] not in names:
                 names.add(pin["net"])
-                nets.append({"name": pin["net"], "kind": "", "word": "Not in the device's list of nets", "says": "", "amps": "", "why": "", "stands_on": "", "mains": False, "levels": []})
+                nets.append({"name": pin["net"], "kind": "", "word": FACTS["unlisted_net"], "says": "", "amps": "", "why": "", "stands_on": "", "mains": False, "levels": []})
         sides = []
         for side in t.get("sides", []):
             sides.append([side["name"], [q["name"] for q in pins if q["side"] == side["name"]]])
@@ -530,7 +494,7 @@ def build(device_path, results, sheets, root, inputs):
                     w, h = h, w
                 hole = mm(pad[5]) if len(pad) > 5 else 0
                 p["pads"].append([numbers.get(pad[0], -1), round(x + dx, 4), round(y + dy, 4), w, h, hole, 1 if hole and pad[3] == pad[4] else 0, pad[0]])
-        board = {"w": drawn["w"], "h": drawn["h"], "thick": mm(device["box"]["board"][0]) if "board" in device.get("box", {}) else 1.6,
+        board = {"w": drawn["w"], "h": drawn["h"], "thick": mm(device["box"]["board"][0]) if "board" in device.get("box", {}) else FACTS["board_thickness"],
                  "plates": [], "tracks": [], "vias": []}
         for what, _, a in drawn["copper"]:
             net, back = index.get(a["net"], -1), 1 if a.get("side") == "back" else 0
@@ -547,7 +511,7 @@ def build(device_path, results, sheets, root, inputs):
     stations, findings, widths = read_stations(device, results, parts, nets, asks_of(root, inputs), inputs)
     # Each station's kind, test station or design check, from bench/stations.json: a figure says "Trip station." or
     # "Schematic check.".
-    sorted_by = Path(root) / "bench" / "stations.json"
+    sorted_by = Path(root) / FACTS["sorted"]
     kinds = {s["id"]: s["kind"] for s in json.loads(inputs.text(sorted_by))["stations"]} if sorted_by.exists() else {}
     for n in nets:
         if n["name"] in widths:
@@ -591,7 +555,7 @@ def build(device_path, results, sheets, root, inputs):
     wide_rows = [[c for c in row if c] for row in wide_rows]
     told = {b for row in wide_rows for c in row for b in c}
     rest = [b["id"] for b in blocks if b["id"] not in told]
-    per = 4
+    per = FACTS["sheet"]["per_row"]
     wide_rows += [[[b] for b in rest[i:i + per]] for i in range(0, len(rest), per)]
 
     def beside(name):
@@ -617,6 +581,6 @@ def build(device_path, results, sheets, root, inputs):
         "name": name, "title": re.sub(r"-(?=\d)", " ", name).capitalize(), "about": nice(device.get("about", "")),
         "rating": " ".join(nice(v[0]) for v in device.get("rating", {}).values()).replace(" V ", " V, ").replace(" W ", " W, "),
         "parts": parts, "nets": nets, "board": board, "off": off, "changed": changed, "gone": gone,
-        "stations": stations, "kinds": kinds, "findings": findings, "marks": MARKS, "scores": beside("scorecard.json"), "materials": beside("materials.json"), "papers": papers(),
+        "stations": stations, "kinds": kinds, "findings": findings, "marks": MARKS, "scores": beside(FACTS["beside"]["scores"]), "materials": beside(FACTS["beside"]["materials"]), "papers": papers(),
         "sheet": {"blocks": blocks, "wide": wide_rows, "flow": [b for b in hints.get("flow", []) if b in placed]},
     }

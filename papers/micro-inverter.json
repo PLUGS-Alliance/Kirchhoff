@@ -1,0 +1,228 @@
+{
+ "about": "The papers of the micro-inverter, as papers/build.py and the Rattle port in papers_build/ write them: the words, the colours and the limits that they show. A hole such as {device.rating.power.0} is filled from the device file composed with the specification, {release.sha256:.16} from the run's release.json, with Python's format after the colon. Every figure comes from the device file or the run; only the words are here.",
+ "colours": {
+  "ink": "#1c2b2a",
+  "line": "#31504d",
+  "paper": "#fff",
+  "wears": "#f3d9b8",
+  "part": "#dfe9e7",
+  "cut": "#c9d6d4"
+ },
+ "font": "Atkinson Hyperlegible Next, sans-serif",
+ "blank": "______________",
+ "beside": {
+  "about": "The parts drawn in the box beside those that wear: the connectors, where the cables come in.",
+  "parts": [
+   "J1",
+   "J2",
+   "J3"
+  ]
+ },
+ "metal": {
+  "place": "box",
+  "stuff": "aluminium"
+ },
+ "unsourced": [
+  "design",
+  "typical"
+ ],
+ "screws_apart_most_mm": 120,
+ "refused": {
+  "earth": "a wire on the box drives {found.earth_fault_A} A, and the breaker opens at once only from {found.breaker_opens_at_A} A",
+  "screws": "{found.between_screws_mm} mm between two screws is too far for the ring of foam"
+ },
+ "drawing": {
+  "above": "From above, with the lid off. Millimetres.",
+  "earth": "earth",
+  "cut": "Cut through its length",
+  "lid": "the lid, with blocks that press the board down",
+  "screws": "{found.screws} screws M4, one 3 mm key, and a loose ring of foam.",
+  "wears": "The parts in orange wear. Their joints are on the back of the board."
+ },
+ "label": [
+  "{device.name}",
+  "Out: {device.rating.voltage.0} ~ {device.rating.frequency.0}, {device.rating.power.0}, {device.rating.most_current.0} at most, power factor 1",
+  "In: one solar panel, {device.panel.open_voltage.0} open, {device.panel.short_current.0} short",
+  "Settings: BC Hydro DGTIR-100, locked. Off in {device.rules.island.0} without the grid",
+  "Program {release.sha256:.16}",
+  "Serial {blank}   Made {blank}",
+  "Security fixes until {blank}",
+  "Not certified. Not tested by any laboratory.",
+  "Mains voltage inside. Unplug both ends and wait five minutes."
+ ],
+ "limits": {
+  "about": "The rows of the declaration's table of limits: what the limit does, its key in the device file's rules, and the words before and after its figure.",
+  "row": "| {what} | {before}{amount}{after} | {source} | {mark} |",
+  "rows": [
+   {
+    "what": "Stops when the grid goes",
+    "key": "island",
+    "before": "within ",
+    "after": ""
+   },
+   {
+    "what": "Stops over",
+    "key": "most_voltage",
+    "before": "",
+    "after": ""
+   },
+   {
+    "what": "… in",
+    "key": "far_time",
+    "before": "at most ",
+    "after": ""
+   },
+   {
+    "what": "Stops over",
+    "key": "high_voltage",
+    "before": "",
+    "after": ""
+   },
+   {
+    "what": "Stops under",
+    "key": "low_voltage",
+    "before": "",
+    "after": ""
+   },
+   {
+    "what": "… in",
+    "key": "near_time",
+    "before": "at most ",
+    "after": ""
+   },
+   {
+    "what": "Stops under",
+    "key": "least_voltage",
+    "before": "",
+    "after": ""
+   },
+   {
+    "what": "Stops under",
+    "key": "low_frequency",
+    "before": "",
+    "after": ""
+   },
+   {
+    "what": "Stops over",
+    "key": "high_frequency",
+    "before": "",
+    "after": ""
+   },
+   {
+    "what": "Waits before it comes back",
+    "key": "wait",
+    "before": "at least ",
+    "after": ""
+   },
+   {
+    "what": "Then climbs to full power over",
+    "key": "ramp",
+    "before": "",
+    "after": ""
+   },
+   {
+    "what": "Stops when the voltage jumps past",
+    "key": "jump_voltage",
+    "before": "",
+    "after": ""
+   },
+   {
+    "what": "… in",
+    "key": "jump_time",
+    "before": "at most ",
+    "after": ""
+   },
+   {
+    "what": "Distortion of the current",
+    "key": "distortion",
+    "before": "at most ",
+    "after": ""
+   },
+   {
+    "what": "Direct current",
+    "key": "direct",
+    "before": "",
+    "after": " of the rated current"
+   }
+  ]
+ },
+ "wears": {
+  "about": "A row of the guide's table of parts that wear. Opening the box takes `steps_before` steps before the part's own joints.",
+  "row": "| {ref} | {maker} {part}, {value} | {why} | {joints} | {steps} |",
+  "steps_before": 4
+ },
+ "declaration": [
+  "# What this inverter is",
+  "",
+  "**This is a design on paper. Nobody has built it, no laboratory has tested it, and it has no certificate.** This page is made from the device file and the last run by `papers/build.py`, so it can't say anything else than they do.",
+  "",
+  "| | |",
+  "|---|---|",
+  "| Model | {device.name} |",
+  "| Into the house | {device.rating.power.0} at {device.rating.voltage.0} and {device.rating.frequency.0}. Never more than {device.rating.most_current.0}, also with a program that has forgotten its limits |",
+  "| From the panel | One panel: {device.panel.open_voltage.0} open, {device.panel.short_current.0} short |",
+  "| Program | SHA-256 `{release.sha256}`, {release.bytes} bytes |",
+  "| Settings | BC Hydro's, and no others. They are built into the program and locked in the factory. A unit for another province holds another program, with another hash |",
+  "| Serial number, date, maker | {blank} |",
+  "",
+  "## The limits that it keeps",
+  "",
+  "K: read in the source. E: second-hand or an estimate.",
+  "",
+  "| What | Limit | From | |",
+  "|---|---|---|---|",
+  "{rows}",
+  "",
+  "## Why it has no update",
+  "",
+  "It has no radio, no port and no account, so nobody can reach it from outside. Its chip is locked in the factory: the debug port is shut for good, and no page of the program can be written. A certificate is for one program, and an update would end it. If a fault in the program is found, the unit is swapped.",
+  "",
+  "- Security fixes, as a free swap, until: {blank}",
+  "- To report a weakness: {blank}. An answer comes within {blank} days.",
+  "- At its end, send it back to: {blank}",
+  "",
+  "## What it's made of",
+  "",
+  "{materials.mass:.0f} g, and {materials.stream.share:.0%} of it has a place to go. The box is bought with {device.case.recycled.0} recycled metal, on the mill's certificate: {found.recycled_g} g, or {found.recycled_share:.0%} of the whole.",
+  ""
+ ],
+ "guide": [
+  "# Opening and mending it",
+  "",
+  "**Mains voltage inside, on the capacitors and on the four holes of J3 too.** Unplug it from the wall, then take the panel off, and wait five minutes. Measure C1 to C4 and the link before you touch anything.",
+  "",
+  "## What the lamp says",
+  "",
+  "| Lamp | Means |",
+  "|---|---|",
+  "| Slow, even blinks | It waits. After a cut that's five minutes |",
+  "| Lit, with short winks and a pause | It feeds the house. Each wink is a tenth of {device.rating.power.0} |",
+  "| 1, 2 or 3 flashes and a pause | A relay's contact has welded: the line's, the neutral's, or both. Change K1, K2 or both |",
+  "| 4 | A contact doesn't close |",
+  "| 5 | Too hot. It goes on by itself when it's cooler |",
+  "| 6 | The program is damaged. Swap the unit |",
+  "| 7 | The chip was never locked in the factory. Swap the unit |",
+  "| Dark | No sun, or F1 or F2 has melted |",
+  "",
+  "## The way in",
+  "",
+  "1. Undo {found.screws} screws with a 3 mm key. They go back into the same threads.",
+  "2. Lift the lid. Its blocks let go of the parts, for nothing is glued.",
+  "3. Undo the four wires at J1 and J2.",
+  "4. Lift the board out. It lies on soft pads.",
+  "5. Unsolder the part from the back, one pin at a time.",
+  "",
+  "## The parts that wear",
+  "",
+  "| Part | What to buy | Why it goes | Joints | Steps in all |",
+  "|---|---|---|---|---|",
+  "{rows}",
+  "",
+  "A soldering iron, solder wick, a 3 mm key, a small screwdriver and a meter are enough. Each part is a catalogue part, and none is paired with the program.",
+  "",
+  "## Closing it",
+  "",
+  "Lay the ring of foam back in the rim, and turn each screw until the lid touches. Then measure from the plug's earth pin to the box: {device.case.bond.0} at most. If it's more, don't plug it in.",
+  ""
+ ]
+}
