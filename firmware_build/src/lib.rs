@@ -34,6 +34,8 @@ pub struct Facts {
     pub cfg: Vec<String>,
     pub edition: String,
     pub software: Value,
+    /// The record that `release` compares a build with unless it is given another: `release.record`.
+    pub record: String,
 }
 
 fn text(value: &Value, key: &str) -> Result<String, String> {
@@ -81,6 +83,9 @@ pub fn facts(root: &str) -> Result<Facts, String> {
     let Some(software) = value.get("software") else {
         return Err(String::from("firmware/build.json has no `software`"));
     };
+    let Some(release) = value.get("release") else {
+        return Err(String::from("firmware/build.json has no `release`"));
+    };
     Ok(Facts {
         target: text(&value, "target")?,
         flash,
@@ -104,6 +109,7 @@ pub fn facts(root: &str) -> Result<Facts, String> {
         cfg: texts(library, "cfg")?,
         edition: text(&value, "edition")?,
         software: software.clone(),
+        record: join(root, &text(release, "record")?),
     })
 }
 

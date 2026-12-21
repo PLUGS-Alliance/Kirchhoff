@@ -36,3 +36,25 @@ rattle_binary(
         "@rattle//library/std",
     ],
 )
+
+# firmware/release.py: two builds, each with its own Rust library, held against each other and a kept record.
+rattle_binary(
+    name = "release",
+    srcs = glob(["release/**"]),
+    cc_deps = [],
+    proofs = [],
+    proved = False,
+    root = "release/main.rs",
+    specs = [],
+    visibility = ["//visibility:public"],
+    deps = [
+        ":firmware_build",
+        "//firmware_build/core:firmware_build_core",
+        "//planted",
+        "//pyjson",
+        "//pypath",
+        "//spec/core:spec_core",
+        "//spec/pinned:spec_pinned",
+        "@rattle//library/std",
+    ],
+)

@@ -1,5 +1,5 @@
 {
- "about": "Every limit of the default profile in SI units, as bench/spec.py limit(key) gives it, for the tests of gates/. Made by: python3 -c \"import sys,json; sys.path.insert(0,'bench'); import spec; ...\" (see gates/README.md).",
+ "about": "Every limit of the default profile in SI units, as bench/spec.py limit(key) gives it, for the tests of gates/. Made by: python3 -c \"import sys,json; sys.path.insert(0,'bench'); import spec; ...\" (see gates/README.md), before bench/spec.py was retired on 21 December 2026; bazel-bin/spec/spec limits prints the same limits.",
  "profile": "bc-hydro",
  "island": 0.16,
  "far_time": 0.16,

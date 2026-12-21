@@ -5,7 +5,7 @@
 #     sh renode/check.sh RENODE FIRMWARE_FOLDER [SECONDS]
 #
 # RENODE is the launcher of Renode 1.17.1, portable. FIRMWARE_FOLDER holds firmware.bin and firmware.elf, as
-# firmware/build.py makes them. A simulated second takes about two minutes. Everything that Renode writes stays in a
+# //firmware_build:build makes them. A simulated second takes about two minutes. Everything that Renode writes stays in a
 # new temporary folder, which the last line names.
 set -e
 here=$(cd "$(dirname "$0")" && pwd)
