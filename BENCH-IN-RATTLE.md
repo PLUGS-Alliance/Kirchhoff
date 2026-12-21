@@ -94,10 +94,11 @@ Each port is merged into `whole-bench` only once it gives the Python's results o
 | the specification, `bench/spec.py` | `spec/`, `sha256/`, `run/` | merged (41d7cdf) | 56 of 58 cases; the other 2 differ only in how an error prints | which figure a limit is (profile, then class, then Bench, else refused); SHA-256's word functions, a schedule word and a round, against FIPS 180-4 |
 | the gates and the score, `complete.py`, `small.py`, the formula | `gates/` | merged (0818bd7) | 150 devices, 135 of them with planted faults | over the reals: a failed gate scores 0; the score is the formula; the reference scores 1; the score never falls as a figure improves |
 | one generator; stages 6 to 10 | `draw/`, `place/` | merged (5dadda3) | byte for byte, every file, at seeds 7, 11 and 13 | xoshiro256** and SplitMix64's integer steps; FNV-1a |
-| `grade.py`, `mcp.py`, the stamp | `engine/` | in progress | | |
-| `runs/log.py`, `review/check.py`, `keep.py`, `ask.py` | new crates | in progress | | |
-| stages 1 to 5 | `lifecycle/`, `lifecycle/judge/`, beside `place/` | on branch `rattle-stages`, for the integrating session's check | byte for byte, every file of all ten stages, stamps included, at seeds 7 and 11 (77 files a seed) | the verdict of stages 3 and 4 is the reference's expected misses and false alarms each under 1/2, and reads nothing else; the detection score is never under 0; a plan's chance of a clean pass is in [0, 1] |
-| `deck.py`, `judge.py`, `rooms.py`, `solve.py` | the twin's circuit station | waits for the two twin branches | | |
+| `grade.py`, `mcp.py`, the stamp | `engine/` | merged (b69f12d) | grade.json and score.json on the device and the reference; one MCP session | a sealed stamp names every field and every file read, with its hash |
+| `runs/log.py`, `review/check.py`, `keep.py`, `ask.py` | `runlog/`, `loopcheck/`, `keep/`, `ask/`, with `pyjson/` and `clock/` | merged (4f71cee) | 61, 8, 23 and 26 cases; `ask` with a stand-in for `claude` | the log's chain; review's first gate |
+| stages 1 to 5 | `lifecycle/`, `lifecycle/judge/`, beside `place/` | merged (17be0c0); rechecked at seed 13, 36 of 36 files | byte for byte, every file of all ten stages, stamps included, at seeds 7 and 11 (77 files a seed) | the verdict of stages 3 and 4 is the reference's expected misses and false alarms each under 1/2, and reads nothing else; the detection score is never under 0; a plan's chance of a clean pass is in [0, 1] |
+| `deck.py`, `judge.py`, `rooms.py`, `solve.py` | `circuit_stations/`, `fft/`, `solver/` | merged (cc79416) | every finding on the reference, the device and nine hand-ins, judged from the same ngspice answers; rechecked on two | the FFT's indices stay in bounds; a station passes exactly when all its findings hold |
+| `classspec.py`, `scorecard.py`, `stations_table.py` | new crate | in progress | | |
 
 What a port found in the Python is in `review/findings.json`, with a fate for each: a hand-in could replace a board part (`J1_B`), three wiring rules the brief never stated, a stage 3 verdict that rests on one draw.
 
