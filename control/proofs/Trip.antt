@@ -101,16 +101,16 @@ pauses_when l g Sag = refl
 pauses_when l g Swell = refl
 
 -- With no crossing, and the voltage at the touch limit or over, a reading is far out.
-missed_far : (l : guard-Limits) (cycle square : ℕ) → l.touch ≤ square → class_of l cycle square false ≡ Far
-missed_far l cycle square over = grind_qf
+missed_far : (l : guard-Limits) (cycle mean square : ℕ) → l.touch ≤ square → class_of l cycle mean square false ≡ Far
+missed_far l cycle mean square over = grind_qf
 
-missed_all : (l : guard-Limits) (cycle square : ℕ → ℕ) (n : ℕ) → ((k : ℕ) → suc k ≤ n → l.touch ≤ square k)
-    → missed l cycle square n ≡ times n Far
-missed_all l cycle square zero over = refl
-missed_all l cycle square (suc n) over =
-    let first : class_of l (cycle n) (square n) false ≡ Far = missed_far l (cycle n) (square n) (over n omega) in
-    let rest : missed l cycle square n ≡ times n Far = missed_all l cycle square n (λ k less. over k omega) in
-    ap (λ x. x ∷ missed l cycle square n) first ∙ ap (λ xs. Far ∷ xs) rest
+missed_all : (l : guard-Limits) (cycle mean square : ℕ → ℕ) (n : ℕ) → ((k : ℕ) → suc k ≤ n → l.touch ≤ square k)
+    → missed l cycle mean square n ≡ times n Far
+missed_all l cycle mean square zero over = refl
+missed_all l cycle mean square (suc n) over =
+    let first : class_of l (cycle n) (mean n) (square n) false ≡ Far = missed_far l (cycle n) (mean n) (square n) (over n omega) in
+    let rest : missed l cycle mean square n ≡ times n Far = missed_all l cycle mean square n (λ k less. over k omega) in
+    ap (λ x. x ∷ missed l cycle mean square n) first ∙ ap (λ xs. Far ∷ xs) rest
 
 -- After far readings it doesn't pause.
 far_ends_pause : (l : guard-Limits) (g : guard-Guard) (n : ℕ) → (after l g (times (suc n) Far)).paused ≡ false
@@ -118,12 +118,13 @@ far_ends_pause l g zero = refl
 far_ends_pause l g (suc n) = far_ends_pause l (next l g Far) n
 
 pub pause_ends : PauseEnds
-pause_ends l g before cycle square over =
-    let far : missed l cycle square (suc l.far) ≡ times (suc l.far) Far = missed_all l cycle square (suc l.far) (λ k less. over k omega) in
-    let whole : before ++ missed l cycle square (suc l.far) ≡ before ++ times (suc l.far) Far = ap (λ xs. before ++ xs) far in
-    let trips : (after l g (before ++ missed l cycle square (suc l.far))).tripped ≡ true =
+pause_ends l g before cycle mean square over =
+    let far : missed l cycle mean square (suc l.far) ≡ times (suc l.far) Far =
+        missed_all l cycle mean square (suc l.far) (λ k less. over k omega) in
+    let whole : before ++ missed l cycle mean square (suc l.far) ≡ before ++ times (suc l.far) Far = ap (λ xs. before ++ xs) far in
+    let trips : (after l g (before ++ missed l cycle mean square (suc l.far))).tripped ≡ true =
         ap (λ xs. (after l g xs).tripped) whole ∙ never_misses l g before in
-    let ends : (after l g (before ++ missed l cycle square (suc l.far))).paused ≡ false =
+    let ends : (after l g (before ++ missed l cycle mean square (suc l.far))).paused ≡ false =
         ap (λ xs. (after l g xs).paused) whole ∙ ap (λ z. z.paused) (after_both l g before (times (suc l.far) Far))
           ∙ far_ends_pause l (after l g before) l.far in
     (trips, ends)

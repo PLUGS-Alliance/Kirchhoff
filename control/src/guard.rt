@@ -75,12 +75,14 @@ pub struct Guard {
     pub good: u32,
 }
 
-/// Puts one reading in its class. `crossed` says whether the mains crossed zero to end it, and not the time.
+/// Puts one reading in its class. `cycle` is the last whole cycle, and `mean` the mean cycle over many, or 0 if there is
+/// none yet. `crossed` says whether the mains crossed zero to end it, and not the time.
 ///
 /// Under `least`, where a profile pauses, the crossings may not come, so the time doesn't count there. But a voltage with no
-/// crossing that a person may not touch is far out wherever it stands.
-pub fn judge(limits: &Limits, cycle: u32, square: u32, crossed: bool) -> Class
-    ensures { result ≡ specs.class_of limits.now cycle square crossed }
+/// crossing that a person may not touch is far out wherever it stands. The far window is judged on the last cycle, so that it
+/// trips fast. The frequency's own window is judged on the mean alone: one cycle can be off by more than the band is wide.
+pub fn judge(limits: &Limits, cycle: u32, mean: u32, square: u32, crossed: bool) -> Class
+    ensures { result ≡ specs.class_of limits.now cycle mean square crossed }
 {
     if !crossed && limits.touch <= square {
         return Class::Far;
@@ -97,7 +99,8 @@ pub fn judge(limits: &Limits, cycle: u32, square: u32, crossed: bool) -> Class
     if limits.high <= square {
         return if limits.swells { Class::Swell } else { Class::High };
     }
-    if cycle < limits.quick || limits.slow < cycle {
+    let steady = if 0 < mean { mean } else { cycle };
+    if steady < limits.quick || limits.slow < steady {
         return Class::Aside;
     }
     Class::Good

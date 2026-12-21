@@ -10,15 +10,20 @@ from std.Bool use Bool, cond, false, true
 from std.List use List, [], ◌∷◌, ◌++◌
 from std.Path use ◌≡◌
 
--- The class of a reading. `cycle` is a time in nanoseconds, `square` a mean square, and `crossed` whether the mains crossed
--- zero to end it. With no crossing, a voltage at the touch limit or over it is far out: it isn't the grid.
-abbrev pub class_of : guard-Limits → (cycle square : ℕ) → (crossed : Bool) → guard-Class
-class_of l cycle square crossed =
+-- The cycle that the frequency's own window is judged on: the mean of many, once there is one.
+abbrev pub steady : (cycle mean : ℕ) → ℕ
+steady cycle mean = cond (ltb 0 mean) mean cycle
+
+-- The class of a reading. `cycle` is a time in nanoseconds, `mean` the mean cycle over many or 0, `square` a mean square,
+-- and `crossed` whether the mains crossed zero to end it. With no crossing, a voltage at the touch limit or over it is far
+-- out: it isn't the grid.
+abbrev pub class_of : guard-Limits → (cycle mean square : ℕ) → (crossed : Bool) → guard-Class
+class_of l cycle mean square crossed =
     cond (cond crossed false (leb l.touch square)) Far
       (cond (ltb square l.least) (cond l.sags Sag Far)
       (cond (ltb cycle l.shortest) Far (cond (ltb l.longest cycle) Far (cond (leb l.most square) Far
       (cond (ltb square l.low) Low (cond (leb l.high square) (cond l.swells Swell High)
-      (cond (ltb cycle l.quick) Aside (cond (ltb l.slow cycle) Aside Good))))))))
+      (cond (ltb (steady cycle mean) l.quick) Aside (cond (ltb l.slow (steady cycle mean)) Aside Good))))))))
 
 -- How many readings of a class in a row the profile allows.
 abbrev pub allowed : guard-Limits → guard-Class → ℕ
@@ -119,18 +124,19 @@ RidesThrough = (l : guard-Limits) (g : guard-Guard) (c : guard-Class) (n : ℕ)
 abbrev pub PausesWhen : Type 0
 PausesWhen = (l : guard-Limits) (g : guard-Guard) (c : guard-Class) → (next l g c).paused ≡ pauses c
 
--- Readings that end with no crossing of zero: the `k`th has the time `cycle k` and the mean square `square k`.
-abbrev pub missed : guard-Limits → (cycle square : ℕ → ℕ) → ℕ → List guard-Class
-missed l cycle square zero = []
-missed l cycle square (suc n) = class_of l (cycle n) (square n) false ∷ missed l cycle square n
+-- Readings that end with no crossing of zero: the `k`th has the time `cycle k`, the mean cycle `mean k` and the mean square
+-- `square k`.
+abbrev pub missed : guard-Limits → (cycle mean square : ℕ → ℕ) → ℕ → List guard-Class
+missed l cycle mean square zero = []
+missed l cycle mean square (suc n) = class_of l (cycle n) (mean n) (square n) false ∷ missed l cycle mean square n
 
 -- A pause never outlasts `far + 1` readings with no crossing while the voltage stands at the touch limit or over: they trip
 -- the guard, whatever came before, and it doesn't pause.
 abbrev pub PauseEnds : Type 0
-PauseEnds = (l : guard-Limits) (g : guard-Guard) (before : List guard-Class) (cycle square : ℕ → ℕ)
+PauseEnds = (l : guard-Limits) (g : guard-Guard) (before : List guard-Class) (cycle mean square : ℕ → ℕ)
     → ((k : ℕ) → k ≤ l.far → l.touch ≤ square k)
-    → ((after l g (before ++ missed l cycle square (suc l.far))).tripped ≡ true)
-      × ((after l g (before ++ missed l cycle square (suc l.far))).paused ≡ false)
+    → ((after l g (before ++ missed l cycle mean square (suc l.far))).tripped ≡ true)
+      × ((after l g (before ++ missed l cycle mean square (suc l.far))).paused ≡ false)
 
 -- Readings none of which is good.
 abbrev pub NoneGood : List guard-Class → Type 0

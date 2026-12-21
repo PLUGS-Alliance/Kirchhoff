@@ -690,6 +690,13 @@ pub fn settings(device: &Device, plan: &Plan) -> Result<Settings, String> {
         gain: (share("control.gain")? * 1.0e3) as u32,
         most_push: (share("control.most_push")? * 1.0e6) as u32,
         follow: count("control.follow")?,
+        mean: if device.has("control.mean") {
+            let n = count("control.mean")?;
+            if n % 2 == 1 { return Err("control.mean is an odd number of half-cycles: a mean needs whole cycles".to_string()); }
+            n
+        } else {
+            0
+        },
         calm: if device.has("control.calm") { count("control.calm")? / 2 } else { 0 },
         free: if device.has("control.lean_free") { (share("control.lean_free")? * 4096.0) as u32 } else { 0 },
         try_free: if device.has("control.try_free") { (share("control.try_free")? * 4096.0) as u32 } else { 4096 },
