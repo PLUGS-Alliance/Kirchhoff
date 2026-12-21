@@ -1,0 +1,47 @@
+load("@rattle//bazel:rules.bzl", "rattle_binary", "rattle_library", "rattle_test")
+
+# The family's builder: a pure core from data to a device file or refusals.
+rattle_library(
+    name = "family",
+    srcs = glob(["src/**"]),
+    proofs = glob(["proofs/**"]),
+    specs = glob(["specs/**"]),
+    visibility = ["//visibility:public"],
+    deps = [
+        "//json",
+        "@rattle//library/std",
+    ],
+)
+
+# `bazel run //family:build -- HAND-IN.json OUT.json`: the file adapter around it.
+rattle_binary(
+    name = "build",
+    srcs = glob(["main/**"]),
+    proofs = [],
+    root = "main/main.rs",
+    specs = [],
+    deps = [
+        ":family",
+        "//json",
+        "@rattle//library/std",
+    ],
+)
+
+# Golden tests on pinned data, which need no Python. See tests/lib.rs.
+rattle_library(
+    name = "golden",
+    srcs = glob(["tests/**"]),
+    proofs = [],
+    root = "tests/lib.rs",
+    specs = [],
+    deps = [
+        ":family",
+        "//json",
+        "@rattle//library/std",
+    ],
+)
+
+rattle_test(
+    name = "test",
+    crate = ":golden",
+)

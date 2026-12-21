@@ -1,0 +1,184 @@
+ so keep 3.3 V drive for coils under about 0.3 A. The sheet marks the T3G reel option as discontinued; the T1G reel is the one priced."
+  },
+  "zener-12V-500mW-MMSZ5242B": {
+   "kind": "zener",
+   "part": "MMSZ5242B-7-F",
+   "maker": "Diodes Incorporated",
+   "source": "https://www.diodes.com/assets/Datasheets/ds18010.pdf",
+   "land": "SOD-123",
+   "size": [
+    [
+     "2.85 mm",
+     "K",
+     "p. 4, package outline, E max"
+    ],
+    [
+     "1.70 mm",
+     "K",
+     "p. 4, D max"
+    ],
+    [
+     "1.35 mm",
+     "K",
+     "p. 4, A max"
+    ]
+   ],
+   "mass": [
+    "0.01 g",
+    "K",
+    "p. 1, mechanical data, approximate"
+   ],
+   "price": [
+    "0.017 USD",
+    "E",
+    "Avnet 3000 pc 0.0168 USD (nearest break above 1000); https://www.findchips.com/search/MMSZ5242B-7-F seen 2026-12-20"
+   ],
+   "ceiling": [
+    "150 degC",
+    "K",
+    "junction, p. 2, operating and storage temperature range"
+   ],
+   "volts": [
+    "12 V",
+    "K",
+    "p. 2, electrical table, nominal; 11.40 V least to 12.60 V greatest at 20 mA"
+   ],
+   "power": [
+    "0.5 W",
+    "K",
+    "p. 2, thermal table, at lead 75 degC (0.37 W at 25 degC ambient on the test board)"
+   ],
+   "inside": [
+    "338 K/W",
+    "K",
+    "p. 2, thermal table, junction to ambient (no junction to lead figure on the sheet)"
+   ],
+   "impedance": [
+    "30 ohm",
+    "K",
+    "p. 2, electrical table, greatest, at the test current"
+   ],
+   "note": "Cheap one. Coil current decays at a rate set by the zener voltage plus the series diode drop: about 12.7 V here against about 0.7 V with a diode alone, so release is faster than with a plain diode but about half as fast as with 24 V. The 500 mW rating is steady; a coil turn-off pulse is short, so check its energy against it."
+  },
+  "zener-24V-500mW-MMSZ5252B": {
+   "kind": "zener",
+   "part": "MMSZ5252B-7-F",
+   "maker": "Diodes Incorporated",
+   "source": "https://www.diodes.com/assets/Datasheets/ds18010.pdf",
+   "land": "SOD-123",
+   "size": [
+    [
+     "2.85 mm",
+     "K",
+     "p. 4, package outline, E max"
+    ],
+    [
+     "1.70 mm",
+     "K",
+     "p. 4, D max"
+    ],
+    [
+     "1.35 mm",
+     "K",
+     "p. 4, A max"
+    ]
+   ],
+   "mass": [
+    "0.01 g",
+    "K",
+    "p. 1, mechanical data, approximate"
+   ],
+   "price": [
+    "0.025 USD",
+    "K",
+    "TME 1000 pc; https://www.findchips.com/search/MMSZ5252B-7-F seen 2026-12-20"
+   ],
+   "ceiling": [
+    "150 degC",
+    "K",
+    "junction, p. 2, operating and storage temperature range"
+   ],
+   "volts": [
+    "24 V",
+    "K",
+    "p. 2, electrical table, nominal; 22.80 V least to 25.20 V greatest at 5.2 mA"
+   ],
+   "power": [
+    "0.5 W",
+    "K",
+    "p. 2, thermal table, at lead 75 degC (0.37 W at 25 degC ambient on the test board)"
+   ],
+   "inside": [
+    "338 K/W",
+    "K",
+    "p. 2, thermal table, junction to ambient (no junction to lead figure on the sheet)"
+   ],
+   "impedance": [
+    "33 ohm",
+    "K",
+    "p. 2, electrical table, greatest, at the test current"
+   ],
+   "note": "Middle choice: 24 V clamp leaves a wide margin below a 60 V signal switch with a 12 V coil supply (12 + 25.2 = 37.2 V). Small SOD-123 body, 338 K/W, so only short pulses."
+  },
+  "zener-24V-1W-SMAZ24": {
+   "kind": "zener",
+   "part": "SMAZ24-13-F",
+   "maker": "Diodes Incorporated",
+   "source": "https://www.diodes.com/assets/Datasheets/SMAZ5V1-SMAZ39.pdf",
+   "land": "SMA (DO-214AC)",
+   "size": [
+    [
+     "5.59 mm",
+     "K",
+     "p. 4, package outline, E max"
+    ],
+    [
+     "2.92 mm",
+     "K",
+     "p. 4, A max"
+    ],
+    [
+     "2.4 mm",
+     "E",
+     "p. 4, J max read as overall height"
+    ]
+   ],
+   "mass": [
+    "0.064 g",
+    "K",
+    "p. 1, mechanical data, approximate"
+   ],
+   "price": [
+    "0.108 USD",
+    "K",
+    "TME 1000 pc; https://www.findchips.com/search/SMAZ24-13-F seen 2026-12-20"
+   ],
+   "ceiling": [
+    "150 degC",
+    "K",
+    "junction, p. 2, operating and storage temperature range"
+   ],
+   "volts": [
+    "24 V",
+    "K",
+    "p. 2, electrical table, nominal; 22.80 V least to 25.20 V greatest at 25 mA"
+   ],
+   "power": [
+    "1.0 W",
+    "K",
+    "p. 2, thermal table, at 50 degC ambient on the test board (derate 8 mW/degC)"
+   ],
+   "inside": [
+    "30 K/W",
+    "K",
+    "p. 2, thermal table, junction to terminal, typ"
+   ],
+   "impedance": [
+    "15 ohm",
+    "K",
+    "p. 2, electrical table, greatest, at 25 mA"
+   ],
+   "note": "Good choice: twice the power of the SOD-123 part and 30 K/W to the terminal, 3 times the price of the 500 mW 24 V part. Leakage 0.5 uA at 18.2 V (p. 2)."
+  }
+ }
+}

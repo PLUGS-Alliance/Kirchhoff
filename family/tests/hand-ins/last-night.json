@@ -1,0 +1,295 @@
+{
+ "name": "last night's inverter",
+ "parts": {
+  "T1": {
+   "type": "core-pq32-30-n97",
+   "primary": 5,
+   "secondary": 18,
+   "magnetising": "5.4 uH",
+   "pins": {
+    "PV": "PV",
+    "SW": "SW1",
+    "SA": "SA1",
+    "SR": "HRET"
+   }
+  },
+  "Q1": {
+   "type": "fet-low-200V-10m7",
+   "pins": {
+    "G": "PHASE1",
+    "D": "SW1",
+    "S": "PGND"
+   }
+  },
+  "D1": {
+   "type": "ufast-600V-1A-ES1J",
+   "pins": {
+    "A": "SW1",
+    "K": "CL1"
+   }
+  },
+  "C9": {
+   "type": "ceramic",
+   "value": "100 nF",
+   "volts": "250 V",
+   "pins": {
+    "1": "CL1",
+    "2": "PV"
+   }
+  },
+  "R1": {
+   "type": "res",
+   "ohms": "3.9 kohm",
+   "watts": "3 W",
+   "pins": {
+    "1": "CL1",
+    "2": "PV"
+   }
+  },
+  "D3": {
+   "type": "sic-1200V-2A-C4D02120E",
+   "pins": {
+    "A": "SA1",
+    "K": "LINK"
+   }
+  },
+  "T2": {
+   "type": "core-pq32-30-n97",
+   "primary": 5,
+   "secondary": 18,
+   "magnetising": "5.4 uH",
+   "pins": {
+    "PV": "PV",
+    "SW": "SW2",
+    "SA": "SA2",
+    "SR": "HRET"
+   }
+  },
+  "Q2": {
+   "type": "fet-low-200V-10m7",
+   "pins": {
+    "G": "PHASE2",
+    "D": "SW2",
+    "S": "PGND"
+   }
+  },
+  "D2": {
+   "type": "ufast-600V-1A-ES1J",
+   "pins": {
+    "A": "SW2",
+    "K": "CL2"
+   }
+  },
+  "C10": {
+   "type": "ceramic",
+   "value": "100 nF",
+   "volts": "250 V",
+   "pins": {
+    "1": "CL2",
+    "2": "PV"
+   }
+  },
+  "R2": {
+   "type": "res",
+   "ohms": "3.9 kohm",
+   "watts": "3 W",
+   "pins": {
+    "1": "CL2",
+    "2": "PV"
+   }
+  },
+  "D4": {
+   "type": "sic-1200V-2A-C4D02120E",
+   "pins": {
+    "A": "SA2",
+    "K": "LINK"
+   }
+  },
+  "C1": {
+   "type": "bulk-upw1j222",
+   "pins": {
+    "+": "PV",
+    "-": "PGND"
+   }
+  },
+  "C5": {
+   "type": "ceramic",
+   "value": "4.7 uF",
+   "volts": "100 V",
+   "pins": {
+    "1": "PV",
+    "2": "PGND"
+   }
+  },
+  "C2": {
+   "type": "bulk-upw1j222",
+   "pins": {
+    "+": "PV",
+    "-": "PGND"
+   }
+  },
+  "C6": {
+   "type": "ceramic",
+   "value": "4.7 uF",
+   "volts": "100 V",
+   "pins": {
+    "1": "PV",
+    "2": "PGND"
+   }
+  },
+  "C3": {
+   "type": "bulk-upw1j222",
+   "pins": {
+    "+": "PV",
+    "-": "PGND"
+   }
+  },
+  "C7": {
+   "type": "ceramic",
+   "value": "4.7 uF",
+   "volts": "100 V",
+   "pins": {
+    "1": "PV",
+    "2": "PGND"
+   }
+  },
+  "C4": {
+   "type": "bulk-upw1j222",
+   "pins": {
+    "+": "PV",
+    "-": "PGND"
+   }
+  },
+  "C8": {
+   "type": "ceramic",
+   "value": "4.7 uF",
+   "volts": "100 V",
+   "pins": {
+    "1": "PV",
+    "2": "PGND"
+   }
+  },
+  "C16": {
+   "type": "x2-1uF-22.5mm",
+   "pins": {
+    "1": "LINK",
+    "2": "HRET"
+   }
+  },
+  "RS": {
+   "type": "shunt",
+   "ohms": "20 mohm",
+   "pins": {
+    "1": "BRET",
+    "2": "HRET"
+   }
+  },
+  "Q3": {
+   "type": "fet-high-600V-180m",
+   "pins": {
+    "G": "AH",
+    "D": "LINK",
+    "S": "AC1"
+   }
+  },
+  "Q4": {
+   "type": "fet-high-600V-180m",
+   "pins": {
+    "G": "AL",
+    "D": "AC1",
+    "S": "BRET"
+   }
+  },
+  "Q5": {
+   "type": "fet-high-600V-180m",
+   "pins": {
+    "G": "BH",
+    "D": "LINK",
+    "S": "AC2"
+   }
+  },
+  "Q6": {
+   "type": "fet-high-600V-180m",
+   "pins": {
+    "G": "BL",
+    "D": "AC2",
+    "S": "BRET"
+   }
+  },
+  "L1": {
+   "type": "coil-wuerth-47u-4A5",
+   "pins": {
+    "1": "AC1",
+    "2": "LC"
+   }
+  },
+  "L2": {
+   "type": "coil-wuerth-47u-4A5",
+   "pins": {
+    "1": "AC2",
+    "2": "NC"
+   }
+  },
+  "C23": {
+   "type": "x2-100nF-15mm",
+   "pins": {
+    "1": "LC",
+    "2": "NC"
+   }
+  },
+  "C24": {
+   "type": "x2-100nF-15mm",
+   "pins": {
+    "1": "LF",
+    "2": "N"
+   }
+  },
+  "L3": {
+   "type": "choke-wuerth-3m3-4A",
+   "pins": {
+    "A1": "LF",
+    "A2": "LC",
+    "B1": "N",
+    "B2": "NC"
+   }
+  },
+  "R24": {
+   "type": "res",
+   "ohms": "150 kohm",
+   "watts": "0.25 W",
+   "pins": {
+    "1": "LF",
+    "2": "XM"
+   }
+  },
+  "R25": {
+   "type": "res",
+   "ohms": "150 kohm",
+   "watts": "0.25 W",
+   "pins": {
+    "1": "XM",
+    "2": "N"
+   }
+  },
+  "F1": {
+   "type": "fuse-4A-ceramic-0215004",
+   "pins": {
+    "1": "L",
+    "2": "LF"
+   }
+  },
+  "RV1": {
+   "type": "v14e150p",
+   "pins": {
+    "1": "LF",
+    "2": "N"
+   }
+  }
+ },
+ "sense": {
+  "line": "LF",
+  "neutral": "N"
+ },
+ "control": {},
+ "why": "The design of 19 December, before the relays, as a hand-in with the same parts or the nearest ones of the catalogue."
+}

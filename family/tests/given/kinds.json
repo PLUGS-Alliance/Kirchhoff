@@ -1,0 +1,42 @@
+{
+  "about": "What each type of part is, for the Bench's questions of a circuit. A type of the reference is listed under types; a catalogue's type says its kind under kind, and catalogue maps that word.",
+  "types": {
+    "panel-terminal": "panel",
+    "mains-terminal": "mains",
+    "bulk": "cap",
+    "mlcc-100V": "cap",
+    "mlcc-250V": "cap",
+    "film-x2": "cap",
+    "film-x2-small": "cap",
+    "cap-y": "cap",
+    "mlcc-50V": "cap",
+    "mlcc-25V": "cap",
+    "flyback": "transformer",
+    "flyback-sense": "transformer",
+    "fet-200": "fet-low",
+    "fet-600": "fet-high",
+    "diode-sic": "diode",
+    "diode-fast": "diode",
+    "resistor-3W": "res",
+    "shunt": "res",
+    "chip-1206": "res",
+    "chip-0603": "res",
+    "chip-0805": "res",
+    "coil": "coil",
+    "choke": "choke",
+    "fuse": "fuse",
+    "varistor": "varistor",
+    "relay": "relay",
+    "tvs": "tvs",
+    "fet-small": "fet-small",
+    "thermistor": "thermistor",
+    "controller": "controller"
+  },
+  "catalogue": {
+    "bulk": "cap",
+    "film-x2": "cap",
+    "cap-y": "cap",
+    "diode-out": "diode",
+    "diode-clamp": "diode"
+  }
+}
