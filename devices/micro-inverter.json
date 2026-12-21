@@ -124,7 +124,7 @@
     "try_cut": ["80 %", "E", "design, how much smaller the current gets for this try"],
     "try_for": ["6 half-cycles", "E", "design, for how long"],
     "try_rest": ["20 half-cycles", "E", "design, the least time between two tries"],
-    "drift": ["6 us", "E", "design, so far late or early that the crossings may come, added up, before the program asks whether the mains are there: for two half-cycles in a row, and then from the first cycle within four times `grows` of the one before it, so that a step of the grid's frequency has settled. At 8 us an island with a motor with a flywheel lived 165 ms in the twin, for its crossings hardly drifted. At 6 us, steady healthy mains were asked once in 26 s"],
+    "drift": ["6 us", "E", "design, so far late or early that the crossings may come, added up, before the program asks whether the mains are there. If one half-cycle alone was late or early by more than this, as after a step of the grid's frequency, it waits for a second half-cycle in a row, and then for the first cycle within four times `grows` of the one before it, so that the step has settled. At 8 us an island with a motor with a flywheel lived 165 ms in the twin, for its crossings hardly drifted. At 6 us, steady healthy mains were asked once in 26 s"],
     "ask_cut": ["50 %", "E", "design, how much smaller the current gets for this question"],
     "ask_for": ["6 half-cycles", "E", "design, for how long"],
     "ask_rest": ["20 half-cycles", "E", "design, the least time between two questions"],

@@ -561,15 +561,17 @@ impl Controller {
                 self.guard = Guard::new();
             }
         } else if self.asking == 0 && set.drift != 0 && set.drift < self.lag.unsigned_abs() {
-            // A step of the grid's frequency makes the crossings late at once, and the cycles change for three half-cycles at
-            // most, the first of them by as little as a part of the step. If the question began with them, the cycles after the
-            // step would stay longer than those before it, as an island's do, and it would stop. So the question waits for a
-            // second half-cycle in a row with the crossings late or early, and then for a cycle within four times `grows` of
-            // the one before it. Its cycles before the question are then those after the step. An island's slow drift waits
-            // one half-cycle.
+            // An island's drift adds up to `drift` over half-cycles, each a little late or early, and the question begins at
+            // once. A step of the grid's frequency makes one half-cycle late by more than `drift` alone, and the cycles change
+            // for three half-cycles at most, the first of them by as little as a part of the step. If the question began with
+            // them, the cycles after the step would stay longer than those before it, as an island's do, and it would stop. So
+            // after such a half-cycle the question waits for a second one in a row with the crossings late or early, and then
+            // for a cycle within four times `grows` of the one before it. Its cycles before the question are then those after
+            // the step. An island whose frequency drops at once, as with a heavy motor, is asked once the drop is over.
             self.due = self.due.saturating_add(1);
             let over = (set.grows & 1048575).saturating_mul(4);
-            if 2 <= self.due && cycle.saturating_sub(self.last_cycle).unsigned_abs() <= over {
+            let crept = off.unsigned_abs() <= set.drift;
+            if (crept || 2 <= self.due) && cycle.saturating_sub(self.last_cycle).unsigned_abs() <= over {
                 self.asking = set.ask_for.saturating_add(set.ask_rest);
                 self.due = 0;
                 self.grown = 0;
