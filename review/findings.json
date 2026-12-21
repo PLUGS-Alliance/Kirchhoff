@@ -633,7 +633,7 @@
    "why": "A verdict that a change of random generator can flip says more about luck than about the plan. And the plan's real weakness is that only a person's look catches an earth wire that takes a pull first",
    "proposed": {
     "fate": "changed",
-    "version": "the Rattle port of stages 1 to 5",
+    "version": "merge 17be0c0, lifecycle/ and stages/s03_assembly.py: exact chances; the reference plan expects 0.285 misses and 0.004 false alarms, and passes at every seed",
     "reason": "Stage 3 grades each unit by its exact chance of being caught, from the same figures, so no draw decides it: the score is the expected detection, and the verdict passes when the expected misses and the expected false alarms are each under half a unit. The seed is not changed to make it pass. A cord-pull step on the menu, the way a line finds an earth that takes the strain first, is for David's class specification and the next pool"
    },
    "fate": null
