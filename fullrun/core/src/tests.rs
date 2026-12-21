@@ -224,3 +224,24 @@ fn a_quick_run_starts_what_carry_py_starts() {
 fn a_full_run_starts_what_carry_py_starts() {
     same_commands(false, include_str!("golden/full.json"));
 }
+
+/// The headline names the limit that golden/run.json's verdict gives, with its figure written as Python's `format(x, 'g')`:
+/// the limits file's 160 ms, read by //spec as 160 times 0.001, is "0.16 s trip", as carry.py printed it.
+#[test]
+fn the_headline_names_the_limit_as_python_writes_it() {
+    use crate::plan::read;
+    let parsed = |text: &str| match loads(text) {
+        Ok(value) => value,
+        Err(_) => panic!("a golden file is no JSON"),
+    };
+    let run = parsed(include_str!("golden/run.json"));
+    let stations = parsed(include_str!("golden/stations.json"));
+    let profiles: Vec<String> = vec![String::from("bc-hydro")];
+    let plan = match read(&run, &stations, &profiles, true) {
+        Ok(plan) => plan,
+        Err(why) => panic!("{}", why),
+    };
+    assert!(plan.verdict.limit.as_str() == "island");
+    assert!(plan.verdict.headline_with(160.0 * 0.001).as_str() == "0.16 s trip");
+    assert!(plan.verdict.headline_with(2.0).as_str() == "2 s trip");
+}
