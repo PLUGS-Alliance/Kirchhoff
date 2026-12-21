@@ -181,15 +181,15 @@ pub never_cries_wolf : NeverCriesWolf
 never_cries_wolf l g zero is = is
 never_cries_wolf l g (suc n) is = never_cries_wolf l (next l g Good) n grind_qf
 
--- Readings of one class, from a running guard whose bands have room for them, don't trip it.
+-- Readings of one class, from a running guard whose bands have space for them, don't trip it.
 rides : (l : guard-Limits) (g : guard-Guard) (c : guard-Class) (n : ℕ) → (c ≡ Good → ⊥) → g.tripped ≡ false
     → ((b : guard-Class) → allowed l c ≤ allowed l b → count_of g b + n ≤ allowed l b) → (after l g (times n c)).tripped ≡ false
-rides l g c zero isnt is room = is
-rides l g c (suc n) isnt is room =
+rides l g c zero isnt is space = is
+rides l g c (suc n) isnt is space =
     let quiet : (next l g c).tripped ≡ false =
-        step_quiet l g c isnt is (λ b le. let r : count_of g b + suc n ≤ allowed l b = room b le in omega) in
+        step_quiet l g c isnt is (λ b le. let r : count_of g b + suc n ≤ allowed l b = space b le in omega) in
     rides l (next l g c) c n isnt quiet (λ b le.
-        let r : count_of g b + suc n ≤ allowed l b = room b le in
+        let r : count_of g b + suc n ≤ allowed l b = space b le in
         let count : count_of (next l g c) b ≡ counted (allowed l c) (allowed l b) (count_of g b) = step_count l g c b isnt in
         let more : count_of (next l g c) b ≡ count_of g b + 1 = grind in
         omega)
@@ -376,9 +376,9 @@ stays_from l g (c ∷ rest) is calm start =
             let short : length s ≤ allowed l d = after_one s b (allowed l d) f w in
             omega)
     | inr isnt ↦
-        let room : (d : guard-Class) → allowed l c ≤ allowed l d → count_of g d < allowed l d =
+        let space : (d : guard-Class) → allowed l c ≤ allowed l d → count_of g d < allowed l d =
             λ d le. let one : count_of g d + length (c ∷ []) ≤ allowed l d = start (c ∷ []) rest d refl (isnt, le, tt) in omega in
-        stays_from l (next l g c) rest (step_quiet l g c isnt is room) calm_rest (λ s b d f w.
+        stays_from l (next l g c) rest (step_quiet l g c isnt is space) calm_rest (λ s b d f w.
             let count : count_of (next l g c) d ≡ counted (allowed l c) (allowed l d) (count_of g d) = step_count l g c d isnt in
             let cases : (allowed l d < allowed l c) ⊎ (allowed l c ≤ allowed l d) = omega in
             elim cases [
@@ -387,7 +387,7 @@ stays_from l g (c ∷ rest) is calm start =
                 let short : length s ≤ allowed l d = after_one s b (allowed l d) f w in
                 omega
             | inr le ↦
-                let under : count_of g d < allowed l d = room d le in
+                let under : count_of g d < allowed l d = space d le in
                 let more : count_of (next l g c) d ≡ count_of g d + 1 = count ∙ grind in
                 let longer : count_of g d + length (c ∷ s) ≤ allowed l d = start (c ∷ s) b d (ap (λ xs. c ∷ xs) f) (isnt, le, w) in
                 omega
