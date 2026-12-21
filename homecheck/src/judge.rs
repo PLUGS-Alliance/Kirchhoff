@@ -74,6 +74,34 @@ fn plant(case: &Case, target: &str, change: Change) -> Result<Case, String> {
         "house.mass_internal_gain_fraction" => {
             f.house.mass_internal_gain_fraction = apply(f.house.mass_internal_gain_fraction)
         }
+        "house.mass_solar_gain_fraction" => f.house.mass_solar_gain_fraction = apply(f.house.mass_solar_gain_fraction),
+        "house.solar_aperture" => f.house.solar_aperture = apply(f.house.solar_aperture),
+        "sun.latitude" | "sun.longitude" | "sun.clock" | "sun.from" | "sun.direct" | "sun.diffuse" => {
+            let sun = match f.sun.as_mut() {
+                Some(s) => s,
+                None => return Err(format!("a fault targets {}, and the case has no sun", target)),
+            };
+            match target {
+                "sun.latitude" => sun.latitude = apply(sun.latitude),
+                "sun.longitude" => sun.longitude = apply(sun.longitude),
+                _ => {
+                    for sky in sun.skies.iter_mut() {
+                        match target {
+                            "sun.clock" => sky.clock = apply(sky.clock),
+                            "sun.direct" => sky.direct = apply(sky.direct),
+                            "sun.diffuse" => sky.diffuse = apply(sky.diffuse),
+                            _ => {
+                                let v = apply(sky.from as f64);
+                                if v != v.floor() {
+                                    return Err(String::from("a fault leaves the sky's hours short of a whole second"));
+                                }
+                                sky.from = v as i64
+                            }
+                        }
+                    }
+                }
+            }
+        }
         "first_device.heat_fraction" => match f.devices.get_mut(0) {
             Some(d) => d.heat_fraction = apply(d.heat_fraction),
             None => return Err(String::from("a fault targets the first device, and the house has none")),
@@ -102,6 +130,9 @@ pub fn planted(found: &Found, out: &str) -> Result<bool, String> {
     let mut faults: Vec<(String, Case)> = Vec::new();
     for fault in found.faults.iter() {
         if fault.controlled_only && !found.controlled {
+            continue;
+        }
+        if fault.sun_only && found.case.sun.is_none() {
             continue;
         }
         faults.push((format!("{} ({})", fault.says, fault.id), plant(&found.case, &fault.target, fault.change)?));
@@ -166,6 +197,11 @@ fn compare(found: &Found, c: &Case, out: &str, write: bool) -> Result<bool, Stri
     let mut worst_air = 0.0f64;
     let mut worst_mass = 0.0f64;
     let mut worst_at = 0i64;
+    // The heat from the sun through the windows, W, at each record: how far apart at worst, and its peak in GridLAB-D.
+    let sunny = c.sun.is_some();
+    let mut worst_solar = 0.0f64;
+    let mut worst_solar_at = 0i64;
+    let mut peak_solar = 0.0f64;
     let mut matched = 0usize;
     let mut k = 0usize;
     for row in theirs.iter() {
@@ -188,6 +224,17 @@ fn compare(found: &Found, c: &Case, out: &str, write: bool) -> Result<bool, Stri
         if !(mass <= worst_mass) {
             worst_mass = mass;
         }
+        if sunny {
+            let theirs = gld::watts(value(row, 10)?);
+            if theirs > peak_solar {
+                peak_solar = theirs;
+            }
+            let off = (r.solar - theirs).abs();
+            if !(off <= worst_solar) {
+                worst_solar = off;
+                worst_solar_at = row.t;
+            }
+        }
         matched += 1;
     }
     if !(worst_air <= limit) || !(worst_mass <= limit) {
@@ -196,6 +243,15 @@ fn compare(found: &Found, c: &Case, out: &str, write: bool) -> Result<bool, Stri
             format!(
                 "the air is {:.3e} K and the mass {:.3e} K from GridLAB-D at worst, at {} s, and {:.0e} K is allowed",
                 worst_air, worst_mass, worst_at, limit
+            ),
+        ));
+    }
+    if sunny && !(worst_solar <= found.limits.solar * peak_solar) {
+        findings.push((
+            "home.solar",
+            format!(
+                "the sun's heat through the windows is {:.3e} W from GridLAB-D's at worst, at {} s, and {:.0e} of its peak, {:.1} W, is allowed",
+                worst_solar, worst_solar_at, found.limits.solar, peak_solar
             ),
         ));
     }
@@ -288,6 +344,8 @@ fn compare(found: &Found, c: &Case, out: &str, write: bool) -> Result<bool, Stri
         ("worst_parameter_part", num(worst_parameter)),
         ("worst_air_k", num(worst_air)),
         ("worst_mass_k", num(worst_mass)),
+        ("worst_solar_w", num(worst_solar)),
+        ("gridlabd_peak_solar_w", num(peak_solar)),
         ("records_matched", num(matched as f64)),
         ("switches", num(our_switches.len() as f64)),
         ("gridlabd_switches", num(their_switches.len() as f64)),
@@ -299,6 +357,7 @@ fn compare(found: &Found, c: &Case, out: &str, write: bool) -> Result<bool, Stri
             ("temperature_k", num(limit)),
             ("switch_s", num(found.limits.switch as f64)),
             ("heat_part", num(found.limits.heat)),
+            ("solar_part_of_peak", num(found.limits.solar)),
         ])),
         ("findings", Json::List(said)),
         ("rests_on", Json::List(rests)),
@@ -324,6 +383,9 @@ fn compare(found: &Found, c: &Case, out: &str, write: bool) -> Result<bool, Stri
         ours.heat / 1.0e6,
         their_heat / 1.0e6
     );
+    if sunny {
+        println!("  the sun's heat: {:.2e} W apart at worst, against GridLAB-D's peak of {:.1} W", worst_solar, peak_solar);
+    }
     for (id, f) in findings.iter() {
         println!("  {}: {}", id, f);
     }

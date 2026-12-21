@@ -8,10 +8,12 @@
 //! (`sync_thermostat`), then set the heating and the gains, and work out the course to the next moment (`sync`).
 //!
 //! Only heating is ported yet, by gas or by resistance, without a fan, and only in degrees: no cooling, heat pump,
-//! auxiliary heat, solar gain, humidity, voltage or schedule.
+//! auxiliary heat, humidity, voltage or schedule. The sun comes in through the windows when the case gives its light
+//! on the walls, hour by hour, as GridLAB-D's climate module works it out (`sun.rs`).
 
 use crate::etp::{after, course, reaches, split, Course};
 use crate::house::Etp;
+use crate::sun::{series, Sun};
 
 /// The heating.
 #[derive(Clone, Copy, PartialEq)]
@@ -52,6 +54,8 @@ pub struct Case {
     pub devices: Vec<Device>,
     /// The outdoor temperature, °C, from each second given until the next.
     pub weather: Vec<(i64, f64)>,
+    /// The sky, hour by hour, and where the house is under it, or None for a house that the sun doesn't reach.
+    pub sun: Option<Sun>,
     /// The air and the mass at the start, °C.
     pub air: f64,
     pub mass: f64,
@@ -73,6 +77,8 @@ pub struct Record {
     pub heating: f64,
     /// Heat from the devices, W.
     pub internal: f64,
+    /// Heat from the sun through the windows, W.
+    pub solar: f64,
     pub on: bool,
 }
 
@@ -87,27 +93,46 @@ pub struct Outcome {
     pub drawn: f64,
 }
 
-fn outdoor(weather: &Vec<(i64, f64)>, t: i64) -> Result<f64, String> {
-    let mut found: Option<f64> = None;
-    for (from, value) in weather.iter() {
-        if *from <= t {
-            found = Some(*value);
-        }
-    }
-    match found {
-        Some(v) => Ok(v),
-        None => Err(format!("no outdoor temperature at {} s", t)),
-    }
+/// A series of values, each from its second until the next, read forward as time moves on.
+struct Cursor<'a> {
+    series: &'a Vec<(i64, f64)>,
+    at: usize,
 }
 
-fn next_weather(weather: &Vec<(i64, f64)>, t: i64) -> i64 {
-    let mut next = i64::MAX;
-    for (from, _) in weather.iter() {
-        if *from > t && *from < next {
-            next = *from;
+impl<'a> Cursor<'a> {
+    fn new(series: &'a Vec<(i64, f64)>, what: &str) -> Result<Cursor<'a>, String> {
+        let mut k = 1;
+        while k < series.len() {
+            if series[k].0 <= series[k - 1].0 {
+                return Err(format!("the {} doesn't run forward in time at {} s", what, series[k].0));
+            }
+            k += 1;
+        }
+        Ok(Cursor { series, at: 0 })
+    }
+
+    /// The value at second t, which is never before the last one asked for.
+    fn value(&mut self, t: i64) -> Option<f64> {
+        while self.at + 1 < self.series.len() && self.series[self.at + 1].0 <= t {
+            self.at += 1;
+        }
+        match self.series.get(self.at) {
+            Some((from, v)) if *from <= t => Some(*v),
+            _ => None,
         }
     }
-    next
+
+    /// The first second after t at which the value changes, or i64::MAX.
+    fn next(&self, t: i64) -> i64 {
+        let mut k = self.at;
+        while k < self.series.len() {
+            if self.series[k].0 > t {
+                return self.series[k].0;
+            }
+            k += 1;
+        }
+        i64::MAX
+    }
 }
 
 /// Runs the house from second 0 to `case.seconds`.
@@ -153,6 +178,12 @@ pub fn run(case: &Case) -> Result<Outcome, String> {
     let mut switches: Vec<(i64, bool)> = Vec::new();
     let mut heat = 0.0;
     let mut drawn = 0.0;
+    let mut weather = Cursor::new(&case.weather, "outdoor temperature")?;
+    let light: Vec<(i64, f64)> = match &case.sun {
+        Some(s) => series(s),
+        None => Vec::new(),
+    };
+    let mut sun = Cursor::new(&light, "sky")?;
     loop {
         // The thermostat acts on the temperatures carried to this moment.
         let mut wait_ends = i64::MAX;
@@ -173,9 +204,20 @@ pub fn run(case: &Case) -> Result<Outcome, String> {
             }
         }
         // The heating and the gains, and the course to the next moment.
-        let tout = outdoor(&case.weather, t)?;
+        let tout = match weather.value(t) {
+            Some(v) => v,
+            None => return Err(format!("no outdoor temperature at {} s", t)),
+        };
+        let solar = if light.is_empty() {
+            0.0
+        } else {
+            match sun.value(t) {
+                Some(v) => house.solar_aperture * v,
+                None => return Err(format!("no sun at {} s", t)),
+            }
+        };
         let heating = if on { capacity } else { 0.0 };
-        let (qa, qm) = split(house, heating, internal, 0.0);
+        let (qa, qm) = split(house, heating, internal, solar);
         let now: Course = course(house, air, mass, tout, qa, qm);
         rate_before = now.dta;
         if stat.full {
@@ -193,15 +235,19 @@ pub fn run(case: &Case) -> Result<Outcome, String> {
             }
         }
         if t % case.every == 0 {
-            records.push(Record { t, air, mass, outdoor: tout, heating, internal, on });
+            records.push(Record { t, air, mass, outdoor: tout, heating, internal, solar, on });
         }
         if t >= case.seconds {
             break;
         }
         let mut next = (t / case.every + 1) * case.every;
-        let w = next_weather(&case.weather, t);
+        let w = weather.next(t);
         if w < next {
             next = w;
+        }
+        let s = sun.next(t);
+        if s < next {
+            next = s;
         }
         if wait_ends < next {
             next = wait_ends;

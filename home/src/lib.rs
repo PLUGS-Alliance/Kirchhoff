@@ -19,3 +19,4 @@ pub mod etp;
 pub mod gld;
 pub mod house;
 pub mod run;
+pub mod sun;

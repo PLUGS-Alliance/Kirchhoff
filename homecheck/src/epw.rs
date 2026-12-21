@@ -4,15 +4,19 @@
 //! hour that ends at that time), minute, a field of data flags, then the dry-bulb temperature (°C), the dew point, the
 //! relative humidity, the pressure, and the radiation: global, direct normal and diffuse horizontal, W·h/m² over the
 //! hour, in the 14th, 15th and 16th fields. A typical year is made of months from different years, so the year column
-//! changes from month to month. Only the month, day and hour place a row.
+//! changes from month to month. Only the month, day and hour place a row. Further along each line are the sky cover,
+//! in tenths, in the 23rd and 24th fields, and the wind, its direction and speed, in the 21st and 22nd.
 //!
 //! The format is EnergyPlus's (Crawley, Lawrie and others, EnergyPlus's Auxiliary Programs, "Weather Converter
-//! Program"). This reader takes what the house needs now: the temperature, and the radiation for the sun's gains to
-//! come. It refuses a file whose rows aren't the 8,760 hours of a year in order.
+//! Program"). This reader takes what the house needs, the temperature and the light, and what GridLAB-D's climate
+//! reads besides, so that `tmy3.rs` can hand GridLAB-D the same year. It refuses a file whose rows aren't the 8,760
+//! hours of a year in order.
 
 /// One hour of the year.
 #[derive(Clone, Copy)]
 pub struct Hour {
+    /// The year that the month was taken from.
+    pub year: i64,
     pub month: i64,
     pub day: i64,
     /// 1 to 24: the hour that ends at this time.
@@ -23,11 +27,27 @@ pub struct Hour {
     pub global: f64,
     pub direct_normal: f64,
     pub diffuse: f64,
+    /// W·h/m² over the hour above the air: on level ground, and square to the sun.
+    pub extraterrestrial: f64,
+    pub extraterrestrial_normal: f64,
+    /// %.
+    pub humidity: f64,
+    /// Pa.
+    pub pressure: f64,
+    /// Degrees from north, and m/s.
+    pub wind_direction: f64,
+    pub wind_speed: f64,
+    /// Tenths of the sky.
+    pub total_cover: f64,
+    pub opaque_cover: f64,
 }
 
 /// The year's place, from the EPW's first line.
 pub struct Location {
     pub city: String,
+    pub region: String,
+    /// The station's number.
+    pub id: String,
     pub latitude: f64,
     pub longitude: f64,
     /// Hours from UTC.
@@ -79,6 +99,8 @@ pub fn read(path: &str) -> Result<(Location, Vec<Hour>), String> {
             }
             location = Some(Location {
                 city: String::from(parts[1]),
+                region: String::from(parts[2]),
+                id: String::from(parts[5]),
                 latitude: field(&parts, 6, line)?,
                 longitude: field(&parts, 7, line)?,
                 zone: field(&parts, 8, line)?,
@@ -93,6 +115,7 @@ pub fn read(path: &str) -> Result<(Location, Vec<Hour>), String> {
             continue;
         }
         let h = Hour {
+            year: whole(&parts, 0, line)?,
             month: whole(&parts, 1, line)?,
             day: whole(&parts, 2, line)?,
             hour: whole(&parts, 3, line)?,
@@ -100,6 +123,14 @@ pub fn read(path: &str) -> Result<(Location, Vec<Hour>), String> {
             global: field(&parts, 13, line)?,
             direct_normal: field(&parts, 14, line)?,
             diffuse: field(&parts, 15, line)?,
+            extraterrestrial: field(&parts, 10, line)?,
+            extraterrestrial_normal: field(&parts, 11, line)?,
+            humidity: field(&parts, 8, line)?,
+            pressure: field(&parts, 9, line)?,
+            wind_direction: field(&parts, 20, line)?,
+            wind_speed: field(&parts, 21, line)?,
+            total_cover: field(&parts, 22, line)?,
+            opaque_cover: field(&parts, 23, line)?,
         };
         // Each row must be the hour after the one before it.
         let (m, d, hr) = match hours.last() {

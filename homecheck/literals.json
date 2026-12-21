@@ -89,6 +89,14 @@
       "value": 365,
       "in": ["homecheck/src/case.rs"],
       "why": "days in a year that is not a leap year, in Howard Hinnant's day count"
-    }
+    },
+    {"value": 365, "in": ["home/src/sun.rs"], "why": "days in a year, in Cooper's declination and the equation of time's Fourier fit (home/src/sun.rs), as GridLAB-D's climate writes them"},
+    {"value": 60, "in": ["home/src/sun.rs"], "why": "minutes in an hour, turning the equation of time from minutes to hours"},
+    {"value": 30, "in": ["home/src/sun.rs"], "why": "the days of April, June, September and November, in the calendar of a year of 365 days"},
+    {"value": 3600, "in": ["home/src/sun.rs"], "why": "seconds in an hour, turning a sky's clock to hours"},
+    {"value": 20, "in": ["homecheck/src/epw.rs"], "why": "the place of the wind's direction in an EPW line, counted from 0 (EnergyPlus's weather format)"},
+    {"value": 21, "in": ["homecheck/src/epw.rs"], "why": "the place of the wind's speed in an EPW line, counted from 0"},
+    {"value": 22, "in": ["homecheck/src/epw.rs"], "why": "the place of the total sky cover in an EPW line, counted from 0"},
+    {"value": 100, "in": ["homecheck/src/tmy3.rs"], "why": "pascals in a millibar, from EPW's pressure to TMY3's"}
   ]
 }

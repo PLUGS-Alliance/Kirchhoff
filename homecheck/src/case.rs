@@ -8,6 +8,7 @@ use crate::figure::{amount, figure, quantity, temperature, text};
 use crate::place::{differs, house, load};
 use home::house::{etp, Properties};
 use home::run::{Case, Heating};
+use home::sun::{day_of_year, Sky, Sun};
 use json::Json;
 
 /// What the judge allows, from the station's `limits`.
@@ -23,6 +24,8 @@ pub struct Limits {
     pub heat: f64,
     /// Two runs of the port are the same answer when no record differs by more than this, K.
     pub same: f64,
+    /// The sun's heat through the windows at each record, as a part of GridLAB-D's peak over the run.
+    pub solar: f64,
 }
 
 /// How a planted fault changes its target.
@@ -39,8 +42,19 @@ pub struct Fault {
     pub says: String,
     pub target: String,
     pub change: Change,
-    /// Planted only in a case whose thermostat acts.
+    /// Planted only in a case whose thermostat acts, or only in one the sun reaches.
     pub controlled_only: bool,
+    pub sun_only: bool,
+}
+
+/// How GridLAB-D lays a TMY3 typical year on its clock, from the station's `settings.tmy3_reading`.
+pub struct Reading {
+    /// Whole hours after the start of its own hour from which a record holds, for an hour.
+    pub hold: i64,
+    /// Seconds after the start of its own hour at which the sun's place is worked out for a record.
+    pub sun_at: f64,
+    /// The latitude and longitude are rounded to this, radians.
+    pub step: f64,
 }
 
 pub struct Found {
@@ -59,6 +73,10 @@ pub struct Found {
     pub cooling_above_heating: f64,
     /// GridLAB-D's clock's time zone. It must keep no daylight time, or its records' times would jump an hour.
     pub clock_zone: String,
+    /// For a case the sun reaches, the EPW file that GridLAB-D is given as TMY3, from the repository's root.
+    pub tmy3: Option<String>,
+    /// The repository's root, ending in a slash, or empty for the folder the program runs in.
+    pub root: String,
 }
 
 fn need<T>(v: Option<T>, what: &str) -> Result<T, String> {
@@ -134,14 +152,21 @@ fn ymd(text: &str, what: &str) -> Result<(i64, i64, i64), String> {
 /// A typical year from an EPW file, laid on the calendar from the day `from`, `YYYY-MM-DD`, for `length` seconds.
 /// Each hour's temperature holds from the start of that hour, so that EPW's hour 1, which ends at 01:00, holds from
 /// 00:00. Past the year's end it goes round to 1 January again.
-fn typical_year(root: &str, path: &str, w: &Json, from: &str, length: i64) -> Result<(Vec<(i64, f64)>, (i64, i64, i64)), String> {
+fn typical_year(
+    root: &str,
+    path: &str,
+    w: &Json,
+    from: &str,
+    length: i64,
+    reading: Option<&Reading>,
+) -> Result<(Vec<(i64, f64)>, Option<Sun>, (i64, i64, i64)), String> {
     let file = need(text(w, "file")?, "the weather's file")?;
     let mark = need(text(w, "mark")?, "the weather's mark")?;
     if mark != "K" && mark != "E" && mark != "?" {
         return Err(format!("{} has the mark {}", path, mark));
     }
     need(text(w, "source")?, "the weather's source")?;
-    let (_, hours) = crate::epw::read(&format!("{}{}", root, file))?;
+    let (place, hours) = crate::epw::read(&format!("{}{}", root, file))?;
     let (y, m, d) = ymd(from, "the case's from")?;
     // The hour of the typical year at which the run starts.
     let first = (days(y, m, d) - days(y, 1, 1)) * 24;
@@ -151,19 +176,60 @@ fn typical_year(root: &str, path: &str, w: &Json, from: &str, length: i64) -> Re
     if m == 2 && d == 29 {
         return Err(String::from("a typical year has no 29 February"));
     }
+    let year = hours.len() as i64;
+    let hold = match reading {
+        Some(r) => r.hold,
+        None => 0,
+    };
     let mut out = Vec::new();
+    let mut skies = Vec::new();
     let mut k = 0i64;
     while k * 3600 <= length {
-        let at = ((first + k) % hours.len() as i64) as usize;
-        out.push((k * 3600, hours[at].dry_bulb));
+        // The record held from this hour: the one whose own hour began `hold` hours before.
+        let at = (((first + k - hold) % year + year) % year) as usize;
+        let h = &hours[at];
+        out.push((k * 3600, h.dry_bulb));
+        if let Some(r) = reading {
+            skies.push(Sky {
+                from: k * 3600,
+                direct: h.direct_normal,
+                diffuse: h.diffuse,
+                day: day_of_year(h.month, h.day)?,
+                clock: (h.hour - 1) as f64 * 3600.0 + r.sun_at,
+            });
+        }
         k += 1;
     }
-    Ok((out, (y, m, d)))
+    let sun = match reading {
+        None => None,
+        Some(r) => {
+            // The station's place, rounded as GridLAB-D rounds it: whole degrees, then the rest to the step.
+            let round = |deg: f64| -> f64 {
+                let x = deg.to_radians();
+                let whole = deg.trunc().to_radians();
+                whole + ((x - whole) / r.step).round() * r.step
+            };
+            Some(Sun {
+                latitude: round(place.latitude),
+                longitude: round(place.longitude),
+                // The clock keeps the mean solar time of the meridian a 24th of a turn east for each hour of its zone.
+                meridian: place.zone * std::f64::consts::PI / 12.0,
+                skies,
+            })
+        }
+    };
+    Ok((out, sun, (y, m, d)))
 }
 
 /// A weather file of `conditions/weather/`: hourly outdoor temperatures from midnight of its first day, or an EPW
 /// typical year, which the case lays on the calendar with its `from`.
-fn weather(root: &str, path: &str, from: Option<String>, length: i64) -> Result<(Vec<(i64, f64)>, (i64, i64, i64)), String> {
+fn weather(
+    root: &str,
+    path: &str,
+    from: Option<String>,
+    length: i64,
+    reading: Option<&Reading>,
+) -> Result<(Vec<(i64, f64)>, Option<Sun>, (i64, i64, i64)), String> {
     let w = load(root, path)?;
     match text(&w, "kind")? {
         Some(k) if k == "weather" => {}
@@ -171,9 +237,12 @@ fn weather(root: &str, path: &str, from: Option<String>, length: i64) -> Result<
     }
     if text(&w, "format")?.as_deref() == Some("epw") {
         return match from {
-            Some(f) => typical_year(root, path, &w, &f, length),
+            Some(f) => typical_year(root, path, &w, &f, length, reading),
             None => Err(format!("{} is a typical year, and the case doesn't say from which day", path)),
         };
+    }
+    if reading.is_some() {
+        return Err(format!("{} is not a typical year, so it has no sun", path));
     }
     let every = seconds(need(quantity(&w, "every", "s")?, "the weather's every")?, "the weather's every")?;
     let first = need(text(&w, "first_hour")?, "the weather's first_hour")?;
@@ -218,7 +287,7 @@ fn weather(root: &str, path: &str, from: Option<String>, length: i64) -> Result<
         }
         _ => return Err(format!("{} has no outdoor temperatures", path)),
     }
-    Ok((out, (ymd[0], ymd[1], ymd[2])))
+    Ok((out, None, (ymd[0], ymd[1], ymd[2])))
 }
 
 fn limits(s: &Json) -> Result<Limits, String> {
@@ -231,6 +300,7 @@ fn limits(s: &Json) -> Result<Limits, String> {
         switch: if switch >= 0.0 && switch == switch.floor() { switch as i64 } else { return Err(String::from("limits.switch is not whole seconds")) },
         heat: need(quantity(l, "heat", "")?, "limits.heat")?,
         same: need(quantity(l, "same_answer", "K")?, "limits.same_answer")?,
+        solar: need(quantity(l, "solar", "")?, "limits.solar")?,
     })
 }
 
@@ -255,10 +325,13 @@ fn faults(s: &Json) -> Result<Vec<Fault>, String> {
                     says: need(text(item, "says")?, "a fault's says")?,
                     target: need(text(item, "target")?, "a fault's target")?,
                     change,
-                    controlled_only: match text(item, "when")?.as_deref() {
-                        None => false,
-                        Some("controlled") => true,
-                        Some(other) => return Err(format!("the fault {} is planted when {}, and only controlled is known", id, other)),
+                    controlled_only: text(item, "when")?.as_deref() == Some("controlled"),
+                    sun_only: match text(item, "when")?.as_deref() {
+                        None | Some("controlled") => false,
+                        Some("sun") => true,
+                        Some(other) => {
+                            return Err(format!("the fault {} is planted when {}, and only controlled and sun are known", id, other))
+                        }
                     },
                     id,
                 });
@@ -317,7 +390,13 @@ pub fn read(station: &str, id: &str) -> Result<Found, String> {
     let settings = part(&s, "settings")?;
     let every = seconds(need(quantity(settings, "record_every", "s")?, "settings.record_every")?, "settings.record_every")?;
     let length = seconds(need(quantity(c, "length", "s")?, "the case's length")?, "the case's length")?;
-    let (outdoor, date) = weather(&root, &weather_path, text(c, "from")?, length)?;
+    let sunny = match c.get("sun") {
+        Some(Json::Bool(b)) => *b,
+        None => false,
+        Some(_) => return Err(String::from("sun is not true or false")),
+    };
+    let reading = if sunny { Some(tmy3_reading(settings)?) } else { None };
+    let (outdoor, sun, date) = weather(&root, &weather_path, text(c, "from")?, length, reading.as_ref())?;
     let mut thermostat = h.thermostat;
     thermostat.full = !floating;
     let case = Case {
@@ -326,6 +405,7 @@ pub fn read(station: &str, id: &str) -> Result<Found, String> {
         thermostat,
         devices: h.devices.clone(),
         weather: outdoor,
+        sun,
         air: need(temperature(c, "start_air")?, "the case's start_air")?,
         mass: need(temperature(c, "start_mass")?, "the case's start_mass")?,
         seconds: length,
@@ -338,9 +418,18 @@ pub fn read(station: &str, id: &str) -> Result<Found, String> {
     }
     let w = load(&root, &weather_path)?;
     files.push(weather_path);
-    if let Some(f) = text(&w, "file")? {
-        files.push(f);
+    let weather_file = text(&w, "file")?;
+    if let Some(f) = &weather_file {
+        files.push(f.clone());
     }
+    let tmy3 = if sunny {
+        match weather_file {
+            Some(f) => Some(f),
+            None => return Err(String::from("a case the sun reaches needs a typical year's file")),
+        }
+    } else {
+        None
+    };
     if !files.contains(&reference) {
         files.push(reference);
     }
@@ -355,6 +444,22 @@ pub fn read(station: &str, id: &str) -> Result<Found, String> {
         files,
         cooling_above_heating: need(quantity(settings, "cooling_above_heating", "K")?, "settings.cooling_above_heating")?,
         clock_zone: need(text(settings, "clock_zone")?, "settings.clock_zone")?,
+        tmy3,
+        root: root.clone(),
+    })
+}
+
+/// The station's `settings.tmy3_reading`.
+fn tmy3_reading(settings: &Json) -> Result<Reading, String> {
+    let r = part(settings, "tmy3_reading")?;
+    let hold = need(quantity(r, "record_holds_from", "s")?, "tmy3_reading.record_holds_from")?;
+    if hold < 0.0 || hold != (hold / 3600.0).floor() * 3600.0 {
+        return Err(String::from("tmy3_reading.record_holds_from is not whole hours"));
+    }
+    Ok(Reading {
+        hold: (hold / 3600.0) as i64,
+        sun_at: need(quantity(r, "sun_at", "s")?, "tmy3_reading.sun_at")?,
+        step: need(quantity(r, "position_step", "")?, "tmy3_reading.position_step")?,
     })
 }
 

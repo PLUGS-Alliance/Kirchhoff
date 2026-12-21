@@ -76,6 +76,9 @@ fn unit(symbol: &str) -> Option<(f64, Dims)> {
         "W" => Some((1.0, power)),
         "kW" => Some((1.0e3, power)),
         "%" => Some((0.01, NUMBER)),
+        // Angles are numbers, in radians inside.
+        "deg" => Some((std::f64::consts::PI / 180.0, NUMBER)),
+        "arcmin" => Some((std::f64::consts::PI / 10800.0, NUMBER)),
         _ => None,
     }
 }

@@ -7,7 +7,8 @@
 //! `homecheck files STATION CASE` lists the files the case rests on, from the repository's root, for a stamp.
 //! `homecheck literals STATION ALLOWED SOURCE...` refuses a number in the source that is a figure of the data files,
 //! unless `ALLOWED` gives the reason it belongs to the method.
-//! `homecheck deck STATION CASE OUT` writes the case as GridLAB-D's model, `OUT/house.glm`, with its weather file.
+//! `homecheck deck STATION CASE OUT` writes the case as GridLAB-D's model, `OUT/house.glm`, with its weather file:
+//! `OUT/outdoor.csv`, or `OUT/weather.tmy3` for a case the sun reaches.
 //! A runner outside starts GridLAB-D on it, since Rattle can't start a process (`home/run.py`).
 //! `homecheck judge STATION CASE OUT` runs the same case in Rattle, reads what GridLAB-D wrote, and judges the
 //! difference against the station's limits. It writes `OUT/verdict.json` and says pass or fail in its exit code: 0 for
@@ -24,6 +25,7 @@ mod glm;
 mod judge;
 mod literals;
 mod place;
+mod tmy3;
 
 fn main() {
     let args: Vec<String> = std::env::args().collect();

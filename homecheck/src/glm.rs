@@ -2,8 +2,10 @@
 //!
 //! Every figure that GridLAB-D would otherwise default is written out, so that the two runs start from the same house.
 //! The figures that GridLAB-D fixes whatever its model says, the air's and the door's size, are checked against
-//! GridLAB-D's own when the case is read. The solar gain is turned off, and so are GridLAB-D's own end uses: the
-//! devices are the case's, as ZIP loads. The cooling's setpoint sits above the heating's by the station's
+//! GridLAB-D's own when the case is read. GridLAB-D's own end uses are turned off: the devices are the case's, as ZIP
+//! loads. In a case the sun doesn't reach, the solar gain is turned off and the weather is the case's own hours, played
+//! to GridLAB-D's climate. In a case the sun reaches, GridLAB-D's climate reads the typical year itself, as TMY3,
+//! `weather.tmy3` (`tmy3.rs`), and the house takes the sun on all four sides, as GridLAB-D's house does by default. The cooling's setpoint sits above the heating's by the station's
 //! `cooling_above_heating`, so that GridLAB-D's thermostat never asks for cooling.
 
 use crate::case::{stamp, Found};
@@ -36,10 +38,17 @@ pub fn write(found: &Found, out: &str) -> Result<(), String> {
         stamp(found, c.seconds)
     ));
     g.push_str("module climate;\nmodule residential { implicit_enduses NONE; }\nmodule tape;\n");
-    g.push_str(&format!(
-        "object climate {{\n  name weather;\n  temperature {};\n  object player {{ property temperature; file outdoor.csv; }};\n}}\n",
-        f(gld::fahrenheit(c.weather[0].1))
-    ));
+    let mut tmy3 = String::new();
+    match &found.tmy3 {
+        Some(epw) => {
+            tmy3 = crate::tmy3::text(&format!("{}{}", found.root, epw))?;
+            g.push_str("object climate {\n  name weather;\n  tmyfile weather.tmy3;\n  interpolate NONE;\n}\n");
+        }
+        None => g.push_str(&format!(
+            "object climate {{\n  name weather;\n  temperature {};\n  object player {{ property temperature; file outdoor.csv; }};\n}}\n",
+            f(gld::fahrenheit(c.weather[0].1))
+        )),
+    }
     g.push_str("object house {\n  name house;\n");
     let mut line = |key: &str, value: String| {
         g.push_str(&format!("  {} {};\n", key, value));
@@ -71,7 +80,8 @@ pub fn write(found: &Found, out: &str) -> Result<(), String> {
     line("window_exterior_transmission_coefficient", f(p.window_transmission));
     line("mass_internal_gain_fraction", f(p.mass_internal_gain_fraction));
     line("mass_solar_gain_fraction", f(p.mass_solar_gain_fraction));
-    line("include_solar_quadrant", String::from("NONE"));
+    line("window_shading", f(p.glazing_shgc));
+    line("include_solar_quadrant", String::from(if found.tmy3.is_some() { "N|E|S|W" } else { "NONE" }));
     line("heating_system_type", String::from(kind));
     line("cooling_system_type", String::from("NONE"));
     line("auxiliary_system_type", String::from("NONE"));
@@ -96,12 +106,18 @@ pub fn write(found: &Found, out: &str) -> Result<(), String> {
     }
     g.push_str("}\n");
     g.push_str(&format!(
-        "object recorder {{\n  parent house;\n  property air_temperature,mass_temperature,outdoor_temperature,UA,air_heat_capacity,mass_heat_capacity,mass_heat_coeff,heat_cool_gain,internal_gain,system_mode;\n  interval {};\n  file gridlabd.csv;\n}}\n",
+        "object recorder {{\n  parent house;\n  property air_temperature,mass_temperature,outdoor_temperature,UA,air_heat_capacity,mass_heat_capacity,mass_heat_coeff,heat_cool_gain,internal_gain,system_mode,solar_gain;\n  interval {};\n  file gridlabd.csv;\n}}\n",
         c.every
     ));
     g.push_str("object recorder {\n  parent house;\n  property system_mode;\n  interval -1;\n  file modes.csv;\n}\n");
     let _ = std::fs::create_dir_all(out);
-    for (name, text) in [("house.glm", &g), ("outdoor.csv", &weather)].iter() {
+    let mut files = vec![("house.glm", &g)];
+    if found.tmy3.is_some() {
+        files.push(("weather.tmy3", &tmy3));
+    } else {
+        files.push(("outdoor.csv", &weather));
+    }
+    for (name, text) in files.iter() {
         let path = format!("{}/{}", out, name);
         if std::fs::write(&path, text.as_str()).is_err() {
             return Err(format!("couldn't write {}", path));

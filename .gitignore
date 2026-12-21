@@ -3,3 +3,4 @@ __pycache__/
 out/
 # A full year of GridLAB-D records is 100 MB: its verdict, stamp, deck and switches are kept, and run.py makes the rest again.
 results/home/*-year/gridlabd.csv
+results/home/*/weather.tmy3
