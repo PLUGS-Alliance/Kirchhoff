@@ -22,10 +22,10 @@
   },
   "limits": "requirements/limits/micro-inverter.json@ef3bd5a77b68",
   "tests": "requirements/micro-inverter.json@1802ac126bc7",
-  "bench": "192 files of graders@6bbc502d1577",
+  "bench": "193 files of graders@a17fd0a08db8",
   "pool": "26 files@6dfbf90cc9ee",
   "weights": "bench/weights.json@477975a134f1",
-  "id": "92de46a01459"
+  "id": "3c5f5d4b6831"
  },
  "pool": {
   "score": 1.0,
@@ -40,7 +40,7 @@
   "?": 12
  },
  "inputs_line": "21 inputs: 3 K, 6 E, 12 ?",
- "predictions_sha256": "33b833f307e19af23b1f527c66ff34fa85d1cc083b8c779accb38d590176c40d",
+ "predictions_sha256": "f32e73463e5c21929f7e3db3edff563740b037d3b27cb4580cd912101eb943c2",
  "why_not_yet": "The physical half needs a wire owner's 1-second data at one substation through a few real outages and restorations, with a count of the units on its feeders. A test station can show one unit's wait and ramp (the twin does now); only the grid shows a crowd. Rev 3.",
  "check": "the check for the crowd; a design check of each declaration",
  "counterpart": "a wire owner's substation data around real outages (Rev 3)",

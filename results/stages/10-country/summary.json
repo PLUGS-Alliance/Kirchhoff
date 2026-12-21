@@ -22,10 +22,10 @@
   },
   "limits": "requirements/limits/micro-inverter.json@ef3bd5a77b68",
   "tests": "requirements/micro-inverter.json@1802ac126bc7",
-  "bench": "192 files of graders@6bbc502d1577",
+  "bench": "193 files of graders@a17fd0a08db8",
   "pool": "26 files@6dfbf90cc9ee",
   "weights": "bench/weights.json@477975a134f1",
-  "id": "92de46a01459"
+  "id": "3c5f5d4b6831"
  },
  "materials_file": {
   "passed": true,
@@ -44,7 +44,7 @@
   "?": 3
  },
  "inputs_line": "11 inputs: 2 K, 6 E, 3 ?",
- "predictions_sha256": "b9959c154d0c036e9721268f8ba50dfef8f2c1176f8d756ad1d5ab1afdb7dec2",
+ "predictions_sha256": "4b193ed24598324e3ce8d3c24c27e9bf44609bc6a64ba04e54e138f9e29065e6",
  "why_not_yet": "The physical half needs a count of units sold and retired in Canada, a recycler's weigh tickets by stream for retired units, and the national tables: Statistics Canada 25-10-0015-01 for generation (found), and a national record of e-waste by stream and of minerals in it (not found). Rev 3.",
  "check": "design check of the materials file; the check against national records, as they appear",
  "counterpart": "national records of waste, minerals and generation (Rev 3)",
