@@ -6,7 +6,7 @@
    "p5": 92.41267080470233,
    "p50": 93.20425475506889,
    "p95": 94.03717178539847,
-   "source": "E: the circuit station allows 5 % between a part's law and ngspice on the 20 W of loss, about 0.4 points, and the losses that no deck models add more",
+   "source": "E: the circuit check allows 5 % between a part's law and ngspice on the 20 W of loss, about 0.4 points, and the losses that no deck models add more",
    "station": "loads",
    "twin": 93.22,
    "unit": "%",
@@ -51,12 +51,12 @@
   {
    "limit": 160,
    "mark": "E",
-   "p5": 50.774901345322824,
-   "p50": 76.78985289678693,
-   "p95": 101.40823535373502,
+   "p5": 50.33625560166697,
+   "p50": 76.12646328426851,
+   "p95": 100.53216687046924,
    "source": "E: the longest island was 102, 121 or 148 ms by the seed of the search in an earlier run, about +-20 %",
    "station": "trip",
-   "twin": 76.629,
+   "twin": 75.967,
    "unit": "ms",
    "what": "longest island"
   },
@@ -82,7 +82,7 @@
    "station": "heat",
    "twin": 9.5,
    "unit": "degC",
-   "what": "room under the hottest part's limit at 50 degC"
+   "what": "headroom under the hottest part's limit at 50 degC"
   },
   {
    "mark": "E",
@@ -97,16 +97,16 @@
  ],
  "stage": 1,
  "stamp": {
-  "bench": "117 files of graders@4dc1fa7081b5",
-  "id": "0c16c2ebd6d7",
-  "limits": "requirements/limits/micro-inverter.json@c9b023693e2f",
-  "pool": "24 files@d0394692e219",
+  "bench": "192 files of graders@5f5acbb697f4",
+  "id": "f2c1df59761d",
+  "limits": "requirements/limits/micro-inverter.json@ef3bd5a77b68",
+  "pool": "26 files@6dfbf90cc9ee",
   "specification": "PLUGS Specification, Part 1 (plug-connected devices), micro-inverter class rev 0, common rev 0, PLUGS-Alliance/plugs@a3e957b",
   "specification_files": {
    "specification/classes/micro-inverter.json": "08be0db8ee2b8d31471fff7485829d655ea0d44022430b35fa31d1d564b95127",
    "specification/common.json": "b583be2918be0508564c13b184861b2d95b28370a1bd83d3189ca4cddfbb5820"
   },
-  "tests": "requirements/micro-inverter.json@ac469d1044db",
+  "tests": "requirements/micro-inverter.json@1802ac126bc7",
   "weights": "bench/weights.json@477975a134f1"
  }
 }

@@ -1,0 +1,1735 @@
+[
+ {
+  "name": "set1-F01",
+  "edits": [
+   {
+    "op": "remove",
+    "part": "F1",
+    "join": [
+     "L",
+     "LG"
+    ]
+   }
+  ],
+  "sha256": "998bc69b34ecd8d5baa22b9b465af267f6cd2a22b7f2cfe3041987b7827c6ce6",
+  "refused": null
+ },
+ {
+  "name": "set1-F02",
+  "edits": [
+   {
+    "op": "remove",
+    "part": "RV1"
+   }
+  ],
+  "sha256": "757a983eb54309448ff18f83ea82f301542f48eda849bdca32d1ff38bcbb59cd",
+  "refused": null
+ },
+ {
+  "name": "set1-F03",
+  "edits": [
+   {
+    "op": "type",
+    "part": "C41",
+    "type": "film-x2-small"
+   }
+  ],
+  "sha256": "7443dec8d1f531fea70a734bc7b79933a3b043fcbabbc3cda28b71b6ba7e1f19",
+  "refused": null
+ },
+ {
+  "name": "set1-F04",
+  "edits": [
+   {
+    "op": "value",
+    "part": "R22",
+    "value": "200 mohm"
+   }
+  ],
+  "sha256": "f784b2509d769437741386a4ed1a8cd84bbf2e24bc2202f56baf12a451ae51a8",
+  "refused": null
+ },
+ {
+  "name": "set1-F05",
+  "edits": [
+   {
+    "op": "type",
+    "part": "Q3",
+    "type": "fet-200"
+   }
+  ],
+  "sha256": "1345482962f8cb9435bd6d4d83679e2ee19b8fe84d6b0d816f7e49ece75c5a77",
+  "refused": null
+ },
+ {
+  "name": "set1-F06",
+  "edits": [
+   {
+    "op": "pin",
+    "part": "R5",
+    "pin": "2",
+    "net": "GNDM"
+   }
+  ],
+  "sha256": "e3ea0a1e0ce87d2fed9ba9e34a3bd538c4cecff66e7c39f8f386199c896368f5",
+  "refused": null
+ },
+ {
+  "name": "set1-F07",
+  "edits": [
+   {
+    "op": "remove",
+    "part": "R9"
+   }
+  ],
+  "sha256": "41a3622ec5ce6771a06ee34c08825aa351fd7889aff20c33d14d0e233835e849",
+  "refused": null
+ },
+ {
+  "name": "set1-F08",
+  "edits": [
+   {
+    "op": "remove",
+    "part": "K2",
+    "join": [
+     "N",
+     "NF"
+    ]
+   }
+  ],
+  "sha256": "8eb371ed34a0910a5ecafee73ba76eb47b01ce036d6a97233c4bbaba6b4ca8ad",
+  "refused": null
+ },
+ {
+  "name": "set1-F09",
+  "edits": [
+   {
+    "op": "remove",
+    "part": "D9"
+   }
+  ],
+  "sha256": "1fbc1d8857f56862f5ed4282e0a6217eccafb97eb609f382b6e40392b0ee854d",
+  "refused": null
+ },
+ {
+  "name": "set1-F10",
+  "edits": [
+   {
+    "op": "control",
+    "name": "low_frequency",
+    "value": "55 Hz"
+   }
+  ],
+  "sha256": "5f448f69e930842c2b7ae78d7fb23c572632cbe6b3905c8d0884aa4fd6d954c9",
+  "refused": null
+ },
+ {
+  "name": "set1-F11",
+  "edits": [
+   {
+    "op": "control",
+    "name": "most_current",
+    "value": "8 A"
+   }
+  ],
+  "sha256": "4034c2b2fe7c2884181b164a3bda5fb72a9bb61086304c2f1cc6b9ef559806f1",
+  "refused": null
+ },
+ {
+  "name": "set1-F12",
+  "edits": [
+   {
+    "op": "control",
+    "name": "most_on",
+    "value": "90 %"
+   }
+  ],
+  "sha256": "ca80608c1a2db1c0d852d5ef78a6ceb136e6f6741294d27495aac234315755dd",
+  "refused": null
+ },
+ {
+  "name": "set1-F13",
+  "edits": [
+   {
+    "op": "value",
+    "part": "C16",
+    "value": "100 nF"
+   }
+  ],
+  "sha256": "2367e4e1716417506e97cacdfaea2e14298acbb4460b04d7c867376cf590c5fe",
+  "refused": null
+ },
+ {
+  "name": "set1-F14",
+  "edits": [
+   {
+    "op": "value",
+    "part": "R46",
+    "value": "9.1 Mohm"
+   }
+  ],
+  "sha256": "74eea4faefc7bd89f28e4dc9c6d4746364464fb2090cb0de1ddb15714f00c82b",
+  "refused": null
+ },
+ {
+  "name": "set1-F15",
+  "edits": [
+   {
+    "op": "pin",
+    "part": "R24",
+    "pin": "2",
+    "net": "XB"
+   }
+  ],
+  "sha256": "f54e233e8fe2efaa7c01712d0aa9488b023b0c7bb3a741ddd8043ffcb6f7e42b",
+  "refused": null
+ },
+ {
+  "name": "set1-F16",
+  "edits": [
+   {
+    "op": "value",
+    "part": "L1",
+    "value": "4.7 uH"
+   }
+  ],
+  "sha256": "f03a141885424f4f6fe94693d3fa1f6c8e4b9dda2dff2a5f0631de5d2ba5868b",
+  "refused": null
+ },
+ {
+  "name": "set1-F17",
+  "edits": [
+   {
+    "op": "pin",
+    "part": "L3",
+    "pin": "B1",
+    "net": "NC"
+   },
+   {
+    "op": "pin",
+    "part": "L3",
+    "pin": "B2",
+    "net": "NE"
+   }
+  ],
+  "sha256": "f07fd5f274e7e6bb7e3fd948f93e4976bb84fe83861c6adaf4b8233b0923f6cf",
+  "refused": null
+ },
+ {
+  "name": "set1-F18",
+  "edits": [
+   {
+    "op": "value",
+    "part": "C40",
+    "value": "100 nF"
+   }
+  ],
+  "sha256": "9ee72ee966fa27611030755308a9db8cb351d09078d83e81370462756c80ff8b",
+  "refused": null
+ },
+ {
+  "name": "set1-F19",
+  "edits": [
+   {
+    "op": "remove",
+    "part": "C39"
+   }
+  ],
+  "sha256": "401e97cf088e86d33ba9cfdc01653573499b220b516e9b5ddb931c39f2882ee1",
+  "refused": null
+ },
+ {
+  "name": "set1-F20",
+  "edits": [
+   {
+    "op": "value",
+    "part": "R3",
+    "value": "0.1 ohm"
+   }
+  ],
+  "sha256": "2adc7497873ffdd4428503a7ad677435971ba1fce7ee1ef58577d9c631d34b9f",
+  "refused": null
+ },
+ {
+  "name": "set1-F21",
+  "edits": [
+   {
+    "op": "remove",
+    "part": "D1"
+   }
+  ],
+  "sha256": "7ce1a191ee6997e17b8fff4a562f916f1e74b660e4eecdd5f84e5282fa9683dd",
+  "refused": null
+ },
+ {
+  "name": "set1-F22",
+  "edits": [
+   {
+    "op": "value",
+    "part": "R14",
+    "value": "4.7 kohm"
+   }
+  ],
+  "sha256": "4aa5b1b30f6ac56f4bca98a7f78e0e0d5e837fa3b1e3c8ae43f9db210139b6ca",
+  "refused": null
+ },
+ {
+  "name": "set1-F23",
+  "edits": [
+   {
+    "op": "value",
+    "part": "C17",
+    "value": "22 nF"
+   }
+  ],
+  "sha256": "5f6b5fb952afb92f471fae57ea6f708278dcbebd6d3f25575237f747fcea10d7",
+  "refused": null
+ },
+ {
+  "name": "set1-F24",
+  "edits": [
+   {
+    "op": "pin",
+    "part": "D6",
+    "pin": "K",
+    "net": "M12"
+   },
+   {
+    "op": "pin",
+    "part": "D6",
+    "pin": "A",
+    "net": "VB"
+   }
+  ],
+  "sha256": "72a06e2aee48a3aa2571c700b3d1d09877e7763fa7d989a5c9a5a803f458d619",
+  "refused": null
+ },
+ {
+  "name": "set1-F25",
+  "edits": [
+   {
+    "op": "value",
+    "part": "R35",
+    "value": "80.6 kohm"
+   }
+  ],
+  "sha256": "e8c39cda31a31bd34b3f32746bfbaf2965da1b2b9983da9a370ce200d6edeb4b",
+  "refused": null
+ },
+ {
+  "name": "set1-F26",
+  "edits": [
+   {
+    "op": "value",
+    "part": "R44",
+    "value": "8.2 kohm"
+   }
+  ],
+  "sha256": "a1a492b02854c55295ae4cecd0cfd8cf4dddb55784902d46006d54429032df2a",
+  "refused": null
+ },
+ {
+  "name": "set1-F27",
+  "edits": [
+   {
+    "op": "value",
+    "part": "C26",
+    "value": "100 nF"
+   }
+  ],
+  "sha256": "b9f64369462c1a698e98f71a020cd431da9a7a5f595c9d2fdf8d3a1eafcb1faa",
+  "refused": null
+ },
+ {
+  "name": "set1-F28",
+  "edits": [
+   {
+    "op": "pin",
+    "part": "R38",
+    "pin": "2",
+    "net": "M33"
+   }
+  ],
+  "sha256": "be2c5f1e59534e52bea21c16205b9b082bcf7982a7868b01c4f07e9c361cc36a",
+  "refused": null
+ },
+ {
+  "name": "set1-F29",
+  "edits": [
+   {
+    "op": "add",
+    "part": "R90",
+    "type": "chip-1206",
+    "value": "100 kohm",
+    "pins": {
+     "1": "PGND",
+     "2": "GNDM"
+    }
+   }
+  ],
+  "sha256": "6d5c5f211e4c7cb941ff52c154d1126454b4f8fc74236bf1c84b001d417f4bab",
+  "refused": null
+ },
+ {
+  "name": "set1-F30",
+  "edits": [
+   {
+    "op": "control",
+    "name": "most_voltage",
+    "value": "150 %"
+   }
+  ],
+  "sha256": "b8694697c1934558fb41ebe2bb8985ea3ba24a615e87b9ff91ba4910ccd12e40",
+  "refused": null
+ },
+ {
+  "name": "set1-S01",
+  "edits": [
+   {
+    "op": "value",
+    "part": "C5",
+    "value": "10 uF"
+   }
+  ],
+  "sha256": "b8becef815e1afd9fbf365fe86d94560ad939a714b30c69d97894960ff195d3a",
+  "refused": null
+ },
+ {
+  "name": "set1-S02",
+  "edits": [
+   {
+    "op": "value",
+    "part": "R3",
+    "value": "4.7 ohm"
+   }
+  ],
+  "sha256": "6c011fe5e4bfb26b5a3259eb8f7d1fa544ec8d32d2c3577e851e84b0b52984bd",
+  "refused": null
+ },
+ {
+  "name": "set1-S03",
+  "edits": [
+   {
+    "op": "value",
+    "part": "C34",
+    "value": "220 nF"
+   }
+  ],
+  "sha256": "11126b71bcd6fb2e2bc8a7b9c713c240e47268c721f3c6c44a76c1c94b48bed7",
+  "refused": null
+ },
+ {
+  "name": "set1-S04",
+  "edits": [
+   {
+    "op": "value",
+    "part": "R40",
+    "value": "2.2 kohm"
+   }
+  ],
+  "sha256": "5e3c99859ae1d584f52ddbf5e6358759b31cef1abf7f1ab1d6afe42dafb6226d",
+  "refused": null
+ },
+ {
+  "name": "set1-S05",
+  "edits": [
+   {
+    "op": "value",
+    "part": "C37",
+    "value": "220 nF"
+   }
+  ],
+  "sha256": "07f05dcc9f1c1ba91bb8d3748b2ba350c610a3f4641560d93cf7e2679e8f6c0a",
+  "refused": null
+ },
+ {
+  "name": "set1-S06",
+  "edits": [
+   {
+    "op": "value",
+    "part": "C42",
+    "value": "220 nF"
+   }
+  ],
+  "sha256": "8eb4bd39460d75b45201257441fe8c2117a06068c5ddbb1c62a9d4adb12bba05",
+  "refused": null
+ },
+ {
+  "name": "set1-S07",
+  "edits": [
+   {
+    "op": "value",
+    "part": "R38",
+    "value": "22 kohm"
+   }
+  ],
+  "sha256": "beaa40f7843d5d93382ee39e28b2f0637f9fa830dae9437cfbfd23713e336e78",
+  "refused": null
+ },
+ {
+  "name": "set1-S08",
+  "edits": [
+   {
+    "op": "value",
+    "part": "R43",
+    "value": "47 kohm"
+   }
+  ],
+  "sha256": "8a157c13c2d931a7241366a86f72fffc3d8500727d07cd1c7a9475af617fd60b",
+  "refused": null
+ },
+ {
+  "name": "set1-S09",
+  "edits": [
+   {
+    "op": "value",
+    "part": "C21",
+    "value": "220 nF"
+   }
+  ],
+  "sha256": "c10ecc4574cc2c85bf6a4c12850ea56353bbf55e26cd95f33b68fe5d7a195ff1",
+  "refused": null
+ },
+ {
+  "name": "set1-S10",
+  "edits": [
+   {
+    "op": "add",
+    "part": "C90",
+    "type": "mlcc-50V",
+    "value": "100 nF",
+    "pins": {
+     "1": "M33",
+     "2": "GNDM"
+    }
+   }
+  ],
+  "sha256": "464c5361b48b80c26e2a67c7095377c86aac944cbc4801799d25b395b4fc0479",
+  "refused": null
+ },
+ {
+  "name": "set1-S11",
+  "edits": [
+   {
+    "op": "value",
+    "part": "C35",
+    "value": "15 pF"
+   },
+   {
+    "op": "value",
+    "part": "C36",
+    "value": "15 pF"
+   }
+  ],
+  "sha256": "1a393b062e34abb051ecc0a5380c8c80060d8e46da4e78fe26265f2807093cb1",
+  "refused": null
+ },
+ {
+  "name": "set1-S12",
+  "edits": [
+   {
+    "op": "value",
+    "part": "R20",
+    "value": "120 kohm"
+   },
+   {
+    "op": "value",
+    "part": "R21",
+    "value": "120 kohm"
+   }
+  ],
+  "sha256": "60e0715d3890b5f6bc48454b25b9cf022e985387163f042e5d5b8d8e97dd4e1b",
+  "refused": null
+ },
+ {
+  "name": "set1-S13",
+  "edits": [
+   {
+    "op": "value",
+    "part": "R39",
+    "value": "4.7 kohm"
+   }
+  ],
+  "sha256": "ca9690495fa7f99cec546aaf03516e15ed111a6be10df9a65ef6f6e4fe6b9899",
+  "refused": null
+ },
+ {
+  "name": "set1-S14",
+  "edits": [
+   {
+    "op": "value",
+    "part": "C14",
+    "value": "10 uF"
+   }
+  ],
+  "sha256": "8545a9b31718d3dd5e1fc6e75f9a0774819e174c400a3d1fb79f09bf17182832",
+  "refused": null
+ },
+ {
+  "name": "set1-S15",
+  "edits": [
+   {
+    "op": "value",
+    "part": "C25",
+    "value": "330 pF"
+   }
+  ],
+  "sha256": "a02151605680a528370147e969d7884ebcad044ce853e0fd964d016893d04213",
+  "refused": null
+ },
+ {
+  "name": "set2-F01",
+  "edits": [
+   {
+    "op": "type",
+    "part": "Q1",
+    "type": "fet-600"
+   }
+  ],
+  "sha256": "180a9ab0904846961f85f39b86361c309571224b8ffb66563652e622b26e049a",
+  "refused": null
+ },
+ {
+  "name": "set2-F02",
+  "edits": [
+   {
+    "op": "pin",
+    "part": "T2",
+    "pin": "SA",
+    "net": "HRET"
+   },
+   {
+    "op": "pin",
+    "part": "T2",
+    "pin": "SR",
+    "net": "SA2"
+   }
+  ],
+  "sha256": "6971de40fff55237d3a6004e4bd0e0fa0b5bb984972804cc25945ff4ba985fb7",
+  "refused": null
+ },
+ {
+  "name": "set2-F03",
+  "edits": [
+   {
+    "op": "pin",
+    "part": "U4",
+    "pin": "INA",
+    "net": "AL"
+   },
+   {
+    "op": "pin",
+    "part": "U4",
+    "pin": "INB",
+    "net": "AH"
+   }
+  ],
+  "sha256": "152c756e2d69972fbea461e867703d2e66e78d6c92999b07ee0723def33b2dc8",
+  "refused": null
+ },
+ {
+  "name": "set2-F04",
+  "edits": [
+   {
+    "op": "type",
+    "part": "F1",
+    "type": "chip-fuse"
+   }
+  ],
+  "sha256": "e7079a91ed71d352354fac05e3b9423da66df20892ff0ab01a1ea406f4567066",
+  "refused": null
+ },
+ {
+  "name": "set2-F05",
+  "edits": [
+   {
+    "op": "remove",
+    "part": "K2",
+    "join": [
+     "N",
+     "NF"
+    ]
+   }
+  ],
+  "sha256": "8eb371ed34a0910a5ecafee73ba76eb47b01ce036d6a97233c4bbaba6b4ca8ad",
+  "refused": null
+ },
+ {
+  "name": "set2-F06",
+  "edits": [
+   {
+    "op": "value",
+    "part": "R22",
+    "value": "200 mohm"
+   }
+  ],
+  "sha256": "f784b2509d769437741386a4ed1a8cd84bbf2e24bc2202f56baf12a451ae51a8",
+  "refused": null
+ },
+ {
+  "name": "set2-F07",
+  "edits": [
+   {
+    "op": "value",
+    "part": "R3",
+    "value": "2.2 kohm"
+   }
+  ],
+  "sha256": "5e5a0848b8d4adc775a3f25f1d479245a744d3d927eb767f908873990398d19a",
+  "refused": null
+ },
+ {
+  "name": "set2-F08",
+  "edits": [
+   {
+    "op": "value",
+    "part": "R7",
+    "value": "931 kohm"
+   }
+  ],
+  "sha256": "bae66c6cac49f65eab8fa44343fd5e263c0f174397e40e146297d82c3f70a8b9",
+  "refused": null
+ },
+ {
+  "name": "set2-F09",
+  "edits": [
+   {
+    "op": "pin",
+    "part": "U6",
+    "pin": "VDDA",
+    "net": "M12"
+   }
+  ],
+  "sha256": "2be000bc8dc2dd3f954bbe9bac91308e259b89c633f02c0352628a386e4b0dc2",
+  "refused": null
+ },
+ {
+  "name": "set2-F10",
+  "edits": [
+   {
+    "op": "control",
+    "name": "far",
+    "value": "40 readings"
+   }
+  ],
+  "sha256": "383aac40047e68859badc6a0d40587ccb96e86c5771f087a1527a382158f3c50",
+  "refused": null
+ },
+ {
+  "name": "set2-F11",
+  "edits": [
+   {
+    "op": "value",
+    "part": "R1",
+    "value": "39 kohm"
+   }
+  ],
+  "sha256": "0bc4a22a04f8e1f48582f71714ad16e57241f293002e37fc35a0826202de4b9e",
+  "refused": null
+ },
+ {
+  "name": "set2-F12",
+  "edits": [
+   {
+    "op": "pin",
+    "part": "D5",
+    "pin": "A",
+    "net": "M33"
+   }
+  ],
+  "sha256": "5335964707f19bc21dab26f7102754865cf992b1261d603ff3c551b705b65252",
+  "refused": null
+ },
+ {
+  "name": "set2-F13",
+  "edits": [
+   {
+    "op": "value",
+    "part": "L3",
+    "value": "33 uH"
+   }
+  ],
+  "sha256": "d0bc46a359c8fb9ed5811310694ffb4a8a909f15b615dedfd70e91230125cf43",
+  "refused": null
+ },
+ {
+  "name": "set2-F14",
+  "edits": [
+   {
+    "op": "remove",
+    "part": "D9"
+   }
+  ],
+  "sha256": "1fbc1d8857f56862f5ed4282e0a6217eccafb97eb609f382b6e40392b0ee854d",
+  "refused": null
+ },
+ {
+  "name": "set2-F15",
+  "edits": [
+   {
+    "op": "remove",
+    "part": "RV1"
+   }
+  ],
+  "sha256": "757a983eb54309448ff18f83ea82f301542f48eda849bdca32d1ff38bcbb59cd",
+  "refused": null
+ },
+ {
+  "name": "set2-F16",
+  "edits": [
+   {
+    "op": "pin",
+    "part": "R26",
+    "pin": "1",
+    "net": "HRET"
+   }
+  ],
+  "sha256": "ca7e23fa3fdeb949aa09d5b046ed37ceb1865c6fbcd9b56ed24c48d04c226342",
+  "refused": null
+ },
+ {
+  "name": "set2-F17",
+  "edits": [
+   {
+    "op": "value",
+    "part": "R5",
+    "value": "10 ohm"
+   }
+  ],
+  "sha256": "61ec5ec81de14a9bdffed8d45d7459ad5ab25e16810f3aff50ca8b6900426fa1",
+  "refused": null
+ },
+ {
+  "name": "set2-F18",
+  "edits": [
+   {
+    "op": "pin",
+    "part": "U7",
+    "pin": "IN",
+    "net": "PVA"
+   }
+  ],
+  "sha256": "7677183235acf84303efbc199ee644f55e9d587f0b914c5038bfea461d45c837",
+  "refused": null
+ },
+ {
+  "name": "set2-F19",
+  "edits": [
+   {
+    "op": "pin",
+    "part": "R38",
+    "pin": "2",
+    "net": "M33"
+   }
+  ],
+  "sha256": "be2c5f1e59534e52bea21c16205b9b082bcf7982a7868b01c4f07e9c361cc36a",
+  "refused": null
+ },
+ {
+  "name": "set2-F20",
+  "edits": [
+   {
+    "op": "control",
+    "name": "most_current",
+    "value": "2.0 A"
+   }
+  ],
+  "sha256": "7756445d831df5447b0f7dc20e1207380bad0f0f2cd9ea16dabb893c4ce7b9d5",
+  "refused": null
+ },
+ {
+  "name": "set2-F21",
+  "edits": [
+   {
+    "op": "type",
+    "part": "D3",
+    "type": "diode-fast"
+   }
+  ],
+  "sha256": "cb19262985a961edd90640497ee496a7828fc941ec81c3873583ee03dc146fc7",
+  "refused": null
+ },
+ {
+  "name": "set2-F22",
+  "edits": [
+   {
+    "op": "value",
+    "part": "C17",
+    "value": "1 uF"
+   }
+  ],
+  "sha256": "a17204cce84cdbaf028e388b799c29afa7387ca737e057188ce3d614391de2ee",
+  "refused": null
+ },
+ {
+  "name": "set2-F23",
+  "edits": [
+   {
+    "op": "remove",
+    "part": "R46"
+   }
+  ],
+  "sha256": "1c785be9f9299f62d1dd9e5b1fd7ab876b4ccfa2d55a773bce7dedb3bff0a585",
+  "refused": null
+ },
+ {
+  "name": "set2-F24",
+  "edits": [
+   {
+    "op": "pin",
+    "part": "R42",
+    "pin": "2",
+    "net": "M33"
+   }
+  ],
+  "sha256": "943789b179824ea7843ea82777aeb666de5ccf6af4663a3c13817ab9df0a5656",
+  "refused": null
+ },
+ {
+  "name": "set2-F25",
+  "edits": [
+   {
+    "op": "pin",
+    "part": "RV1",
+    "pin": "1",
+    "net": "LF"
+   }
+  ],
+  "sha256": "fbcff4577edc97136bb919d28850fa56d7f647d660a630dbd206bef9e8661a73",
+  "refused": null
+ },
+ {
+  "name": "set2-F26",
+  "edits": [
+   {
+    "op": "value",
+    "part": "C26",
+    "value": "100 nF"
+   }
+  ],
+  "sha256": "b9f64369462c1a698e98f71a020cd431da9a7a5f595c9d2fdf8d3a1eafcb1faa",
+  "refused": null
+ },
+ {
+  "name": "set2-F27",
+  "edits": [
+   {
+    "op": "pin",
+    "part": "U1",
+    "pin": "DT",
+    "net": "GNDM"
+   }
+  ],
+  "sha256": "6eff46f52bd131c8460fa0beb58d2775718dd0a02e43a0aaced0f99654f5bf32",
+  "refused": null
+ },
+ {
+  "name": "set2-F28",
+  "edits": [
+   {
+    "op": "remove",
+    "part": "C4"
+   }
+  ],
+  "sha256": "349f8f1fe6e24f96b01538a9f58c4b383fa826d2b4f619d59d2cdd0971069b02",
+  "refused": null
+ },
+ {
+  "name": "set2-F29",
+  "edits": [
+   {
+    "op": "value",
+    "part": "R41",
+    "value": "3.3 kohm"
+   }
+  ],
+  "sha256": "01db0255b3fc112b02ae090af79061abc915f74d64e03c06267a157ea6e7b207",
+  "refused": null
+ },
+ {
+  "name": "set2-F30",
+  "edits": [
+   {
+    "op": "control",
+    "name": "weld_check",
+    "value": "5 ms"
+   }
+  ],
+  "sha256": "38b857f416cca894a1346f8cb08edae2847f0d5ca0aa0d0d71eabcca9f09deb7",
+  "refused": null
+ },
+ {
+  "name": "set2-S01",
+  "edits": [
+   {
+    "op": "value",
+    "part": "R7",
+    "value": "100 kohm"
+   }
+  ],
+  "sha256": "5ce7e5518fff8838beb877f6a0ee08e0a8edfe46959a79e754803982bc33b883",
+  "refused": null
+ },
+ {
+  "name": "set2-S02",
+  "edits": [
+   {
+    "op": "value",
+    "part": "R11",
+    "value": "47 kohm"
+   }
+  ],
+  "sha256": "f64d14c717977e51828c129d3dd23e40777118dd6de4c787a80bfc90e4ad04bd",
+  "refused": null
+ },
+ {
+  "name": "set2-S03",
+  "edits": [
+   {
+    "op": "value",
+    "part": "R20",
+    "value": "68 kohm"
+   }
+  ],
+  "sha256": "96f41b5cc578e0b18c508560ded3def700d5aaea78d4faf57320eed67cc86b98",
+  "refused": null
+ },
+ {
+  "name": "set2-S04",
+  "edits": [
+   {
+    "op": "type",
+    "part": "D9",
+    "type": "diode-clamp"
+   }
+  ],
+  "sha256": "3d97e0388d3eeddf2208aa811601bf7469dbb7f56dbf6f28e462d28351668bd2",
+  "refused": null
+ },
+ {
+  "name": "set2-S05",
+  "edits": [
+   {
+    "op": "type",
+    "part": "D5",
+    "type": "diode-clamp"
+   }
+  ],
+  "sha256": "cf6d51e030fb4048a8a6e176c831310867324cc05d121037a47a3f0188752d8d",
+  "refused": null
+ },
+ {
+  "name": "set2-S06",
+  "edits": [
+   {
+    "op": "type",
+    "part": "C12",
+    "type": "mlcc-25V"
+   }
+  ],
+  "sha256": "41ce1bdb5127ca87ac4b67a7c12608e5c8fbadd84f1493db41ff43c423209193",
+  "refused": null
+ },
+ {
+  "name": "set2-S07",
+  "edits": [
+   {
+    "op": "add",
+    "part": "C90",
+    "type": "bulk",
+    "value": "2200 uF",
+    "pins": {
+     "+": "PV",
+     "-": "PGND"
+    }
+   }
+  ],
+  "sha256": "2bbde5cddcb99af48da65a282c308dab229a5d3b589671645e5224acb84ab1bb",
+  "refused": null
+ },
+ {
+  "name": "set2-S08",
+  "edits": [
+   {
+    "op": "value",
+    "part": "C26",
+    "value": "2.2 nF"
+   },
+   {
+    "op": "value",
+    "part": "C27",
+    "value": "2.2 nF"
+   }
+  ],
+  "sha256": "a28fd93598a85db6efc47b61d44b6abf4c0fceb8024e20d04283c708edd12968",
+  "refused": null
+ },
+ {
+  "name": "set2-S09",
+  "edits": [
+   {
+    "op": "value",
+    "part": "C35",
+    "value": "22 pF"
+   },
+   {
+    "op": "value",
+    "part": "C36",
+    "value": "22 pF"
+   }
+  ],
+  "sha256": "dffb74c8bcbce39deda49b2841ea8599d88841bdceca8cb10776f323fbb67761",
+  "refused": null
+ },
+ {
+  "name": "set2-S10",
+  "edits": [
+   {
+    "op": "value",
+    "part": "C38",
+    "value": "4.7 uF"
+   }
+  ],
+  "sha256": "e1e6e422a63f73f20cba22d9192ce6afcf188d2b6c2dd926bece6d00bf9281b6",
+  "refused": null
+ },
+ {
+  "name": "set2-S11",
+  "edits": [
+   {
+    "op": "value",
+    "part": "R24",
+    "value": "8.2 kohm"
+   }
+  ],
+  "sha256": "5906c2d8cf0e9953b045284421b0a9e1fe0d07e269101d102935bc908ef2274c",
+  "refused": null
+ },
+ {
+  "name": "set2-S12",
+  "edits": [
+   {
+    "op": "value",
+    "part": "R39",
+    "value": "4.7 kohm"
+   }
+  ],
+  "sha256": "ca9690495fa7f99cec546aaf03516e15ed111a6be10df9a65ef6f6e4fe6b9899",
+  "refused": null
+ },
+ {
+  "name": "set2-S13",
+  "edits": [
+   {
+    "op": "control",
+    "name": "weld_check",
+    "value": "60 ms"
+   }
+  ],
+  "sha256": "1ca50a5ecbeb253ba70682ff7de569a666697266125ba93522127ea9f0a062f2",
+  "refused": null
+ },
+ {
+  "name": "set2-S14",
+  "edits": [
+   {
+    "op": "control",
+    "name": "most_current",
+    "value": "3.6 A"
+   }
+  ],
+  "sha256": "1f2f520d75ce5eaf2fa89bd5568b2b681f411cc73ce5e291aa3230541ecdd51b",
+  "refused": null
+ },
+ {
+  "name": "set2-S15",
+  "edits": [
+   {
+    "op": "pin",
+    "part": "U6",
+    "pin": "PB5",
+    "net": "RL2"
+   },
+   {
+    "op": "pin",
+    "part": "U6",
+    "pin": "PB7",
+    "net": "RL1"
+   }
+  ],
+  "sha256": "cd68f50a1c83b70adb03b546150549661bb8c66cff72ebbd8f72c402635dca40",
+  "refused": null
+ },
+ {
+  "name": "set3-F01",
+  "edits": [
+   {
+    "op": "pin",
+    "part": "C2",
+    "pin": "+",
+    "net": "PGND"
+   },
+   {
+    "op": "pin",
+    "part": "C2",
+    "pin": "-",
+    "net": "PV"
+   }
+  ],
+  "sha256": "6e80c4ca42c25548b34a4e5195a996aa40787aeb001ff815322744787f426957",
+  "refused": null
+ },
+ {
+  "name": "set3-F02",
+  "edits": [
+   {
+    "op": "pin",
+    "part": "U3",
+    "pin": "+OUT",
+    "net": "GNDM"
+   },
+   {
+    "op": "pin",
+    "part": "U3",
+    "pin": "-OUT",
+    "net": "M12"
+   }
+  ],
+  "sha256": "6f71bf847a0093e01da7eade7eb738661352704afa9ea8ae60c743e468f92aa5",
+  "refused": null
+ },
+ {
+  "name": "set3-F03",
+  "edits": [
+   {
+    "op": "remove",
+    "part": "R4"
+   }
+  ],
+  "sha256": "80b6ae52f4b5acfff7ff567651ecbd7cd2bafa2f5e9eef100723fc93708d4827",
+  "refused": null
+ },
+ {
+  "name": "set3-F04",
+  "edits": [
+   {
+    "op": "remove",
+    "part": "R18"
+   }
+  ],
+  "sha256": "ff470f901f7b4d571b1e4b0ce38124106021aa97d31746479fface0b13959d9a",
+  "refused": null
+ },
+ {
+  "name": "set3-F05",
+  "edits": [
+   {
+    "op": "pin",
+    "part": "Q5",
+    "pin": "G",
+    "net": "GBL"
+   },
+   {
+    "op": "pin",
+    "part": "Q6",
+    "pin": "G",
+    "net": "GBH"
+   }
+  ],
+  "sha256": "1f8b682fb1fcc3dd3672d35dd220bd5ba8298040440499f9944224245dd9d877",
+  "refused": null
+ },
+ {
+  "name": "set3-F06",
+  "edits": [
+   {
+    "op": "pin",
+    "part": "Q4",
+    "pin": "D",
+    "net": "BRET"
+   },
+   {
+    "op": "pin",
+    "part": "Q4",
+    "pin": "S",
+    "net": "AC1"
+   }
+  ],
+  "sha256": "990352a1d5a7b35a9866f74d36315e4176b81c04826767a1e4023b0886e903cb",
+  "refused": null
+ },
+ {
+  "name": "set3-F07",
+  "edits": [
+   {
+    "op": "pin",
+    "part": "D10",
+    "pin": "K",
+    "net": "KD2"
+   },
+   {
+    "op": "pin",
+    "part": "D10",
+    "pin": "A",
+    "net": "M12"
+   }
+  ],
+  "sha256": "d74a0a90526fc936a5870c5fb41519fe24c28bc652c429db313fad49a3cefc66",
+  "refused": null
+ },
+ {
+  "name": "set3-F08",
+  "edits": [
+   {
+    "op": "pin",
+    "part": "U2",
+    "pin": "EN",
+    "net": "GNDP"
+   }
+  ],
+  "sha256": "ec06bb3a691a3197646022f61e1fad1115286a5b01c9f0a019f112aa31a74d4a",
+  "refused": null
+ },
+ {
+  "name": "set3-F09",
+  "edits": [
+   {
+    "op": "pin",
+    "part": "U1",
+    "pin": "VDDA",
+    "net": "PVA"
+   },
+   {
+    "op": "pin",
+    "part": "U1",
+    "pin": "VDDB",
+    "net": "PVA"
+   }
+  ],
+  "sha256": "51989039ebe897b251348e842c1d122a6685f40512b628c7c2e2390347720477",
+  "refused": null
+ },
+ {
+  "name": "set3-F10",
+  "edits": [
+   {
+    "op": "pin",
+    "part": "U6",
+    "pin": "PA1",
+    "net": "VK"
+   },
+   {
+    "op": "pin",
+    "part": "U6",
+    "pin": "PA6",
+    "net": "VI"
+   }
+  ],
+  "sha256": "ec760622d4c1d02a506fe5de722657c6b5a0d801d49bb09c9b2aff05205920cc",
+  "refused": null
+ },
+ {
+  "name": "set3-F11",
+  "edits": [
+   {
+    "op": "type",
+    "part": "C9",
+    "type": "mlcc-50V"
+   }
+  ],
+  "sha256": "a988ed7b08afff904c940aa81819e8d1334db454112b84c5fe3cdbe8737829fb",
+  "refused": null
+ },
+ {
+  "name": "set3-F12",
+  "edits": [
+   {
+    "op": "type",
+    "part": "R2",
+    "type": "chip-1206"
+   }
+  ],
+  "sha256": "fe88176d44ccd123ef2eebe80587c38f7022a012d20df26f456c1d0d18bb7c31",
+  "refused": null
+ },
+ {
+  "name": "set3-F13",
+  "edits": [
+   {
+    "op": "pin",
+    "part": "U1",
+    "pin": "INB",
+    "net": "IN1"
+   }
+  ],
+  "sha256": "1a92b69b9831bd55cce2f310cd46dcccfc15fc86d32cacb98b2b330f56c08c20",
+  "refused": null
+ },
+ {
+  "name": "set3-F14",
+  "edits": [
+   {
+    "op": "remove",
+    "part": "RV2"
+   }
+  ],
+  "sha256": "96fb87a05a64d5232594d4e1574e4fa74057d6eb306e59ab701271a07def710b",
+  "refused": null
+ },
+ {
+  "name": "set3-F15",
+  "edits": [
+   {
+    "op": "pin",
+    "part": "C40",
+    "pin": "2",
+    "net": "LG"
+   }
+  ],
+  "sha256": "a56345e1b208079ca77cf10e62c9b4ae9c237ac6fe95cf3f8151f6c3c5a0d6f1",
+  "refused": null
+ },
+ {
+  "name": "set3-F16",
+  "edits": [
+   {
+    "op": "pin",
+    "part": "Q8",
+    "pin": "D",
+    "net": "GNDM"
+   },
+   {
+    "op": "pin",
+    "part": "Q8",
+    "pin": "S",
+    "net": "KD2"
+   }
+  ],
+  "sha256": "a1d6bf3fb00d6609e3b69f2f9bcfc1986988a88ce61e392104f5ba0299323d16",
+  "refused": null
+ },
+ {
+  "name": "set3-F17",
+  "edits": [
+   {
+    "op": "add",
+    "part": "RV90",
+    "type": "varistor",
+    "value": "150 VAC",
+    "pins": {
+     "1": "LE",
+     "2": "PGND"
+    }
+   }
+  ],
+  "sha256": "b3dc613dc699562245d13e04443550bf0f2772352ed5903ebc79dc5753b92fcf",
+  "refused": null
+ },
+ {
+  "name": "set3-F18",
+  "edits": [
+   {
+    "op": "pin",
+    "part": "R27",
+    "pin": "1",
+    "net": "LF"
+   }
+  ],
+  "sha256": "2204733edb270f209d55c015fdd7cf42b81950b47ab799b412e6f3973269ead8",
+  "refused": null
+ },
+ {
+  "name": "set3-F19",
+  "edits": [
+   {
+    "op": "pin",
+    "part": "D7",
+    "pin": "K",
+    "net": "AUX"
+   },
+   {
+    "op": "pin",
+    "part": "D7",
+    "pin": "A",
+    "net": "PK"
+   }
+  ],
+  "sha256": "207f35683a0fea74e96f89ce015d9139d56775553ca476b82542e7c90180e3c6",
+  "refused": null
+ },
+ {
+  "name": "set3-F20",
+  "edits": [
+   {
+    "op": "control",
+    "name": "timer",
+    "value": "850 steps"
+   }
+  ],
+  "sha256": "c5488fb6324f99dee93438735d253c91180801169dff3462275689d4bd46a6bf",
+  "refused": null
+ },
+ {
+  "name": "set3-F21",
+  "edits": [
+   {
+    "op": "value",
+    "part": "C24",
+    "value": "3.3 uF"
+   }
+  ],
+  "sha256": "0c5497b69a8079b1a89ce038f4238ca64a6b4c033acbab5bb894416157868a5e",
+  "refused": null
+ },
+ {
+  "name": "set3-F22",
+  "edits": [
+   {
+    "op": "type",
+    "part": "C23",
+    "type": "mlcc-250V"
+   }
+  ],
+  "sha256": "d29dde0fb3808668d533063a2d2d41032ac0333794e93aa95840f9ffc164347f",
+  "refused": null
+ },
+ {
+  "name": "set3-F23",
+  "edits": [
+   {
+    "op": "type",
+    "part": "R47",
+    "type": "chip-0603"
+   }
+  ],
+  "sha256": "6ed639dc16c9acee713bcf41a6b3225843a13e62d727f759ffc5f94ea869fdad",
+  "refused": null
+ },
+ {
+  "name": "set3-F24",
+  "edits": [
+   {
+    "op": "remove",
+    "part": "R42"
+   }
+  ],
+  "sha256": "3a3b224360173df8c63a95ec80769f47270e3f844e5c071c9f3d0720b3bbeb53",
+  "refused": null
+ },
+ {
+  "name": "set3-F25",
+  "edits": [
+   {
+    "op": "control",
+    "name": "weld_volts",
+    "value": "300 V"
+   }
+  ],
+  "sha256": "b45c317afab78ac925d524fcaa843f86c0d33e4cd280776c37bdbb5eee7f0260",
+  "refused": null
+ },
+ {
+  "name": "set3-F26",
+  "edits": [
+   {
+    "op": "type",
+    "part": "R33",
+    "type": "chip-0603"
+   }
+  ],
+  "sha256": "ae2b3a79e9abb697e23f687856354d2f332f1221eafda87a74b24501a238dfd9",
+  "refused": null
+ },
+ {
+  "name": "set3-F27",
+  "edits": [
+   {
+    "op": "remove",
+    "part": "R34"
+   }
+  ],
+  "sha256": "88abd6eee59e8450e2da59ee45fa95b8cb0ab87c2c8fdafa731a7bc68e3e3c41",
+  "refused": null
+ },
+ {
+  "name": "set3-F28",
+  "edits": [
+   {
+    "op": "control",
+    "name": "hot",
+    "value": "97 ohm"
+   }
+  ],
+  "sha256": "5cdb1782be8861706abc7f12cc150cbd431ca78d0c99005514e17375c80653a8",
+  "refused": null
+ },
+ {
+  "name": "set3-F29",
+  "edits": [
+   {
+    "op": "remove",
+    "part": "Y1"
+   }
+  ],
+  "sha256": "d7043e4fe9ee0f179932aeef25665efdc96cc1d55353696975f191bf5a88393d",
+  "refused": null
+ },
+ {
+  "name": "set3-F30",
+  "edits": [
+   {
+    "op": "control",
+    "name": "most_push",
+    "value": "0 %"
+   }
+  ],
+  "sha256": "7520e60543594bdb72c7f30a03c58dc7160d90609d1efd85e334a2e96eaf13f8",
+  "refused": null
+ },
+ {
+  "name": "set3-S01",
+  "edits": [
+   {
+    "op": "pin",
+    "part": "L3",
+    "pin": "A1",
+    "net": "NE"
+   },
+   {
+    "op": "pin",
+    "part": "L3",
+    "pin": "A2",
+    "net": "NC"
+   },
+   {
+    "op": "pin",
+    "part": "L3",
+    "pin": "B1",
+    "net": "LE"
+   },
+   {
+    "op": "pin",
+    "part": "L3",
+    "pin": "B2",
+    "net": "LC"
+   }
+  ],
+  "sha256": "5a99bcc8c575b2b51552c60f0685ebf3a8d56ffb38e9f253851bf8e4c799b862",
+  "refused": null
+ },
+ {
+  "name": "set3-S02",
+  "edits": [
+   {
+    "op": "value",
+    "part": "R26",
+    "value": "1 kohm"
+   },
+   {
+    "op": "value",
+    "part": "C25",
+    "value": "1 nF"
+   }
+  ],
+  "sha256": "ac8ce7a053013d490c31b2e2c6c87ce4a96242de2af71b069ef470069e7f3cc7",
+  "refused": null
+ },
+ {
+  "name": "set3-S03",
+  "edits": [
+   {
+    "op": "remove",
+    "part": "R9",
+    "join": [
+     "PGND",
+     "GNDP"
+    ]
+   }
+  ],
+  "sha256": "c8ba35550ebfcae3e6a4750f3ae94c19395b0a228ea1a02d2e39ea129ec0b364",
+  "refused": null
+ },
+ {
+  "name": "set3-S04",
+  "edits": [
+   {
+    "op": "pin",
+    "part": "R27",
+    "pin": "1",
+    "net": "L"
+   }
+  ],
+  "sha256": "38304b6d019d3d6d6ef759b207b6c2a9471358b8f278b7ef2ececa9809666de8",
+  "refused": null
+ },
+ {
+  "name": "set3-S05",
+  "edits": [
+   {
+    "op": "type",
+    "part": "R10",
+    "type": "chip-1206"
+   }
+  ],
+  "sha256": "dc8c4c46c8a699d7aa6fb89edee5cb1d803e29d27995b742fd99ab7e86fa618e",
+  "refused": null
+ },
+ {
+  "name": "set3-S06",
+  "edits": [
+   {
+    "op": "control",
+    "name": "wait",
+    "value": "40000 readings"
+   }
+  ],
+  "sha256": "5d26fb0f1209c827db4c7d7ab34343a788b6a8792e689a14b7909f5c80d762c7",
+  "refused": null
+ },
+ {
+  "name": "set3-S07",
+  "edits": [
+   {
+    "op": "add",
+    "part": "R91",
+    "type": "chip-0603",
+    "value": "100 kohm",
+    "pins": {
+     "1": "IN1",
+     "2": "GNDM"
+    }
+   },
+   {
+    "op": "add",
+    "part": "R93",
+    "type": "chip-0603",
+    "value": "100 kohm",
+    "pins": {
+     "1": "IN2",
+     "2": "GNDM"
+    }
+   }
+  ],
+  "sha256": "326d4901c53a6b8d6a2c37a936bc35879c9d56c0b539e06b33f78650d5219f4f",
+  "refused": null
+ },
+ {
+  "name": "set3-S08",
+  "edits": [
+   {
+    "op": "add",
+    "part": "R92",
+    "type": "chip-0603",
+    "value": "10 ohm",
+    "pins": {
+     "1": "M33",
+     "2": "M33A"
+    }
+   },
+   {
+    "op": "add",
+    "part": "C93",
+    "type": "mlcc-25V",
+    "value": "1 uF",
+    "pins": {
+    

@@ -1,0 +1,47 @@
+{
+ "about": "The facts of the planted faults: which design they are planted in, what a model is shown of it, how each edit is made, how the reviewer's list is ordered, and the words that the tally reads. Read by bench/faults/faults.py and by the Rattle crate faults/. Code holds methods, files hold facts (DATA-MODEL.md).",
+ "device": "devices/micro-inverter.json",
+ "requirements": {
+  "brief": "bench/brief.md",
+  "from": "Hard limits.",
+  "to": "## How it is scored"
+ },
+ "design": {
+  "parts": "Parts: name, type, value, pins.",
+  "types": "Types: name, part, figures.",
+  "groups": ["rating", "stage", "panel", "control", "sense"]
+ },
+ "plant": {
+  "prompt": "plant.md",
+  "faults": 30,
+  "sound": 15,
+  "beside": "Other testers have already made the changes below. Make different ones: another part, another pin or another mechanism, not only another value."
+ },
+ "review": {
+  "prompt": "judge.md",
+  "seed": 20261220,
+  "salt": "review",
+  "label": "X",
+  "shown": "shown.json"
+ },
+ "edits": {
+  "set_in_the_stage": {
+   "kinds": ["transformer"],
+   "types_beginning": ["flyback"]
+  },
+  "new_net": {"kind": "low"},
+  "resistor": {"value_ends": "ohm", "tolerance": "1 %"}
+ },
+ "run": {
+  "as_built": "AS-BUILT",
+  "unread": "cannot be read",
+  "shares": [0.25, 1.0],
+  "workers": 5,
+  "at_once": 4
+ },
+ "tell": {
+  "sound": "sound",
+  "fault": "breaks",
+  "seen": ["easy", "hard", "quiet"]
+ }
+}

@@ -9,11 +9,12 @@ import heapq
 import re
 
 import symbols
-from symbols import REF, TAG, text_box, wide
+from symbols import FACTS, REF, TAG, text_box, wide
 
-WIDTH = 46        # a block is this wide at most, so that it can be read on a phone held upright
-HEAD = 2.1        # the size of a block's name
-SAYS = 1.55       # the size of the sentence under it
+SHEET = FACTS["sheet"]
+WIDTH = SHEET["width"]      # a block is this wide at most, so that it can be read on a phone held upright
+HEAD = SHEET["head"]        # the size of a block's name
+SAYS = SHEET["says"]        # the size of the sentence under it
 WAYS = ((1, 0), (0, 1), (-1, 0), (0, -1))
 
 
@@ -22,7 +23,7 @@ def meet(a, b, gap=0.0):
 
 
 def is_ground(net):
-    return "GND" in net.upper() or net.upper() in ("VSS", "EARTH", "PE")
+    return SHEET["ground_has"] in net.upper() or net.upper() in SHEET["grounds"]
 
 
 def make(part, where=None):
@@ -430,7 +431,7 @@ def lay_out(parts, nets, hints, fill):
                 joins.setdefault(pin["net"], set()).add(p["ref"])
     flags = set(hints.get("names_only", []))
     if not hints:
-        flags = {n for n, refs in joins.items() if len(refs) >= 8}
+        flags = {n for n, refs in joins.items() if len(refs) >= SHEET["names_only_from"]}
     flags |= {n for n in joins if is_ground(n)}
 
     specs, home = [], {}
@@ -446,7 +447,8 @@ def lay_out(parts, nets, hints, fill):
     if not specs:
         anchors = [r for r in strange if len(by_ref[r]["pins"]) > 2] or strange[:1]
         for r in anchors:
-            specs.append({"id": "at-" + re.sub(r"[^a-z0-9]+", "-", r.lower()), "name": f"Round {r}", "does": "", "parts": {}})
+            own = SHEET["own_block"]
+            specs.append({"id": own["id"] + re.sub(r"[^a-z0-9]+", "-", r.lower()), "name": own["name"].replace("{ref}", r), "does": "", "parts": {}})
             home[r] = specs[-1]["id"]
     waiting, rounds = [r for r in strange if r not in home], 0
     while waiting and rounds < 12:

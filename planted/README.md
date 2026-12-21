@@ -31,7 +31,10 @@ Each fact that the scripts held as literals is now in a data file. The Python sc
 - `stations`: the 6 quick stations, in order.
 - `cases`: 37 changes, 31 faulty and 6 sound. Each case is `{name, faulty, edits: [[file, old, new]]}`. The faulty cases are tried first, then the sound ones, each group in file order. That is the order of `FAULTS` and `SOUND`.
 - `leave_out`: what the copy of the repository leaves out (`.git`, `bazel-*`, `results`, `runs`, `bench`).
-- `changed`: the folder that the cases change (`control/src`).
+- `crate`, `folders` and `plain`: the crate whose files the cases change (`control`), its folders that are put back
+  before each case (`src` and `specs`), and the folder of a file named without a folder (`src`). A file named with its
+  folder, such as `specs/Lib.antt`, is in the crate's folder: a fault that changes the specification and the code
+  alike.
 - `design`: the device composed with the specification for the stations (`devices/micro-inverter.json`).
 - `proof` and `build`: the words given to `bazel` to try the changed crate's proofs and to build the twin.
 - `twin`: where the built twin is in the copy.

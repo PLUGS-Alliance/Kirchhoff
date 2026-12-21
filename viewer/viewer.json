@@ -1,0 +1,179 @@
+{
+  "about": "The viewer's facts: the words it shows for a kind of part, a net, a pin and a mark; the station figures that it reads out of verdicts.txt; the type's widths; the sizes of the schematic. viewer/model.py, sheet.py and symbols.py read this file, and so does the Rattle port in viewer_build/. Nothing here is a fact of one device: a device's own hints are in sheets/<device>.json.",
+  "own": ["build.py", "model.py", "sheet.py", "symbols.py", "viewer.json", "page.html", "style.css", "app.js", "solid.js", "scores.js", "font.woff2"],
+  "kinds": {
+    "R": ["resistor", "Resistor", "Lets a current through in proportion to the voltage across it."],
+    "C": ["capacitor", "Capacitor", "Holds charge, and keeps a voltage steady for a moment."],
+    "L": ["coil", "Coil", "Holds energy in a magnetic field, and keeps a current steady for a moment."],
+    "D": ["diode", "Diode", "Lets current through one way only."],
+    "Q": ["transistor", "Transistor, used as a switch", "Opens and closes a path when its gate is told to."],
+    "T": ["transformer", "Transformer", "Passes energy between windings that don't touch."],
+    "U": ["chip", "Chip", "Many small circuits in one case."],
+    "F": ["fuse", "Fuse", "Opens for good when too much current flows."],
+    "RV": ["varistor", "Varistor", "Stays out of the way until the voltage is too high, then takes the surge."],
+    "RT": ["thermistor", "Thermistor", "A resistor that changes with its temperature."],
+    "J": ["connector", "Connector", "Where wires join the board."],
+    "Y": ["crystal", "Crystal", "Swings at one exact frequency, and so keeps time."],
+    "K": ["relay", "Relay", "A switch with real contacts, moved by a coil."],
+    "CY": ["capacitor", "Capacitor", "Holds charge, and passes fast noise."],
+    "CX": ["capacitor", "Capacitor", "Holds charge, and passes fast noise."],
+    "FB": ["coil", "Ferrite bead", "Turns fast noise into a little heat."],
+    "SW": ["plain", "Switch", "Opens and closes a path by hand."]
+  },
+  "other_kind": ["plain", "Part", ""],
+  "named": {
+    "about": "A part whose type's name holds a word is told more closely, in this order. `sym` or `letters` says which parts a row is for; `whole` asks for the word alone, between letters that are not a to z. `is` gives the symbol, the words and what it does; null keeps the kind's own.",
+    "rows": [
+      {"sym": "diode", "word": "led", "whole": true, "is": ["led", "Light", "Glows when a current passes."]},
+      {"sym": "coil", "word": "choke", "is": ["choke", "Choke", "Two coils on one core. They let the mains' current through and hold back noise that both wires carry."]},
+      {"letters": "J", "word": "header", "is": [null, "Pin header", null]},
+      {"sym": "chip", "word": "driver", "is": [null, "Gate driver", "Turns a weak order into a strong push for a switch's gate."]},
+      {"sym": "chip", "word": "ldo", "is": [null, "Voltage regulator", "Holds a steady voltage below the one it is fed."]},
+      {"sym": "chip", "word": "module", "is": [null, "Supply module", "Makes one voltage out of another."]},
+      {"sym": "chip", "word": "controller", "is": [null, "Microcontroller", "A small computer. It runs the inverter's program."]}
+    ]
+  },
+  "brains": "Microcontroller",
+  "shapes": {
+    "about": "The solids of the 3D view: sizes in mm where a part's shape changes.",
+    "square_within": 0.5,
+    "glass_fuse_over": 3,
+    "drum_over": 2,
+    "case_at_most": 6,
+    "film_over": 4
+  },
+  "net_kinds": {
+    "live": ["Live", "Joined to the mains' live wire, before or after a fuse or a switch."],
+    "rectified": ["Rectified", "At mains potential, after a rectifier or a bridge."],
+    "divided": ["Divided", "Part-way down a chain of resistors from the mains."],
+    "neutral": ["Neutral", "Joined to the mains' neutral wire."],
+    "hot": ["Hot ground", "Low voltage that isn't insulated from the mains."],
+    "earth": ["Earth", "Joined to the protective earth."],
+    "low": ["Low voltage", "Low voltage, insulated from the mains."],
+    "contact": ["Open contact", "A switch's unused contact."],
+    "riding": ["Standing low voltage", "Low voltage that stands on a net at mains potential. Don't touch it."],
+    "swing": ["Insulated, over 60 V", "Insulated from the mains, and above 60 V."]
+  },
+  "insulated": ["low", "swing"],
+  "unlisted_net": "Not in the device's list of nets",
+  "roles": {
+    "input": "input", "pulled_input": "input with its own pull", "asked": "input that asks for a level", "output": "output",
+    "both": "input and output", "tri_state": "output that can let go", "pulls": "pulls down, or lets go",
+    "power_in": "takes power", "power_out": "gives power", "power_return": "power's return", "passive": "", "unused": "not used"
+  },
+  "marks": {"K": "Known", "E": "Estimated", "?": "A guess"},
+  "stations": {
+    "about": "What each station asks, used where twin/README.md can't be read.",
+    "schematic": "Is everything wired, insulated, and inside its voltage limits?",
+    "firmware": "Does the real program start, wait its five minutes, keep its time and fail safe?",
+    "trip": "Does the inverter let go in time in every island that we can find, and hold on when the mains are healthy?",
+    "circuit": "Do the real part values do what the other stations took as given?",
+    "board": "Can it be placed and routed with every distance, width and joint?",
+    "factory": "Do the Gerber, drill, parts and placement files say the same board?",
+    "heat": "Is each part below its ceiling, in still air?"
+  },
+  "lengths": {"nm": 1e-6, "um": 1e-3, "mm": 1.0, "cm": 10.0, "m": 1000.0},
+  "board_thickness": 1.6,
+  "signs": [["degC", "°C"], ["Mohm", "MΩ"], ["kohm", "kΩ"], ["mohm", "mΩ"], ["uohm", "μΩ"], ["ohm", "Ω"], ["A2s", "A²s"], ["mm2", "mm²"]],
+  "micro": {"from": "u", "to": "μ", "units": ["F", "H", "A", "V", "W", "s", "m", "J"]},
+  "by_unit": {"mT": "Magnetic flux in the core", "V": "Voltage", "A": "Current", "W": "Heat", "degC": "Temperature"},
+  "by_unit_else": "Nearest of its limits",
+  "verdicts": "verdicts.txt",
+  "findings": "findings.json",
+  "beside": {"scores": "scorecard.json", "materials": "materials.json"},
+  "board_log": "board.jsonl",
+  "papers": {"folder": "papers", "box": "box.json", "drawing": "box.svg", "label": "label.svg"},
+  "rating_joins": [[" V ", " V, "], [" W ", " W, "]],
+  "dirty": ", with later changes",
+  "twin": {"readme": "twin/README.md", "table": "\\| `([a-z-]+)` \\| (.+?\\?) \\|", "least": 3, "named": "twin/README.md (its table of stations)"},
+  "sorted": "bench/stations.json",
+  "limits": "requirements/limits/micro-inverter.json",
+  "odd": "A figure of this station is past its limit, but the station says pass.",
+  "figures": {
+    "about": "The figures that the viewer reads out of verdicts.txt: the sentence that gives each, as a Python regular expression, and the words that it shows. `{0}` and the like are the sentence's own groups. A limit's key such as rules.island is read from the device file.",
+    "heading": "== ",
+    "end": "\\d+(\\.\\d+)? s [a-z-]+: (PASS|FAIL)",
+    "verdict": "\\b(PASS|FAIL)\\b",
+    "said": "(?:[a-z-]+: )?(PASS|FAIL)[.:]?\\s*(.*)",
+    "has_to_be": "^\\s*(?:the )?(.+?) is ([\\d.]+) (\\S+), and has to be ([\\d.]+)$",
+    "heat": {
+      "station": "heat",
+      "case": "\\s*with (.+):$",
+      "part": "\\s*(\\S+)\\s+([\\d.]+) W\\s+(-?[\\d.]+) degC inside, and ([\\d.]+) at most",
+      "board": "the board at ([\\d.]+) at most",
+      "board_key": "box.board_most",
+      "board_what": "The hottest place in the board",
+      "part_what": "Temperature inside",
+      "unit": "degC",
+      "goes_in": "{0} W of heat goes in. ",
+      "with": "This is with {0}.",
+      "other": " With {0} it is {1} °C."
+    },
+    "stands": {
+      "pattern": "^\\s*(\\S+)\\s+holds what the parts stand: (\\d+) limits hold, the nearest is (\\S+) at ([\\d.]+) of ([\\d.]+) (\\S+)$",
+      "note": "The nearest of {1} limits in the run “{0}”."
+    },
+    "laws": {
+      "rows": [
+        {"pattern": "holds each part's own law: \\d+ branches keep theirs within ([\\d.]+) %, worst (\\S+) ", "what": "How far the simulation strays from a part's own law", "key": "circuit.law"},
+        {"pattern": "holds Kirchhoff's current law: the currents at \\d+ nodes close within ([\\d.]+) %", "what": "How far the currents into a joint are from adding up to nothing", "key": "circuit.agree"}
+      ],
+      "unit": "%",
+      "note": "The worst of the runs. This judges the simulation, not the part."
+    },
+    "distortion": {"pattern": "holds the current's distortion: ([\\d.]+) % by ngspice over one cycle, and the rule allows ([\\d.]+) %", "what": "Distortion of the current into the mains", "unit": "%", "note": "By ngspice."},
+    "lives": {"pattern": "power goes out for ([\\d.]+) ms after the switch opens, and the rule allows ([\\d.]+) ms", "what": "How long power still goes out after the mains are gone", "unit": "ms", "note": "The island that lived longest, solved again by ngspice."},
+    "sent": {"pattern": "holds the power sent: ([\\d.]+) W into the mains at ([\\d.]+) W rated, and ([\\d.]+) W lost", "what": "Power into the mains", "unit": "W", "note": "Rated {1} W. {2} W is lost in the parts."},
+    "trip": {
+      "station": "trip",
+      "islands": {"pattern": "the longest of (\\d+) islands lived ([\\d.]+) ms, and the rule allows ([\\d.]+) ms", "what": "How long power still goes out after the mains are gone", "unit": "ms", "note": "The longest of {0} islands."},
+      "distortion": {"pattern": "distortion ([\\d.]+) %", "key": "rules.distortion", "what": "Distortion of the current into the mains", "unit": "%"},
+      "groups": {
+        "pattern": "{group}\\s+(\\d+) runs,.*?longest ([\\d.]+)\\s+ms",
+        "rows": [["voltage far out", "rules.far_time"], ["frequency far out", "rules.far_time"], ["voltage near out", "rules.near_time"]],
+        "what": "Time to let go, {group}",
+        "unit": "ms",
+        "note": "The longest of {0} runs."
+      },
+      "tick": {"pattern": "the longest ([\\d.]+) us", "tick": "control.tick", "busy": "chip.busy", "what": "The longest tick of the program", "unit": "us"}
+    },
+    "firmware": {
+      "station": "firmware",
+      "tick": {"pattern": "its longest tick takes ([\\d.]+) of ([\\d.]+) us", "what": "The longest tick of the program", "unit": "us"},
+      "wait": {"pattern": "waits ([\\d.]+) s before it feeds", "key": "rules.wait", "what": "Wait before it feeds the wires", "unit": "s"},
+      "faults": {"pattern": "^\\s*(.+?): drivers off within [\\d.]+ ms, a switch on for ([\\d.]+) us of the ([\\d.]+) us", "what": "How long a fault can leave the switch on", "unit": "us", "note": "The worst of {n} faults: {0}."},
+      "stacks": {"pattern": "stack of (.+?): (\\d+) of (\\d+) bytes", "what": "Memory for the stack of {0}", "unit": "bytes", "note": "The fullest of its stacks."}
+    },
+    "widths": {"station": "board", "pattern": "nets whose current sets their width, in mm: (.+)"},
+    "says": [
+      {"station": "factory", "pattern": "(\\d+) pieces read back from (\\d+) files, and each is on the board", "words": "{0} pieces read back from {1} files, and each is on the board."}
+    ],
+    "checks": {"station": "circuit", "pattern": "\\bholds\\b", "not_a_run": "parts", "words": "All {0} checks hold, over {1} runs of ngspice."}
+  },
+  "sheet": {
+    "about": "The schematic's sizes, in grid steps. A step is about the height of a capital letter.",
+    "width": 46,
+    "head": 2.1,
+    "says": 1.55,
+    "per_row": 4,
+    "names_only_from": 8,
+    "ground_has": "GND",
+    "grounds": ["VSS", "EARTH", "PE"],
+    "own_block": {"id": "at-", "name": "Round {ref}"}
+  },
+  "type": {
+    "about": "The widths of the page's typeface, in parts of the type size, and the sizes of the schematic's words. A letter that isn't here counts as `other`; `bold` leaves a little to spare for semibold.",
+    "widths": {
+      " ": 0.28, "!": 0.29, "%": 0.92, "&": 0.73, "(": 0.30, ")": 0.30, "+": 0.61, ",": 0.21, "-": 0.36, ".": 0.21, "/": 0.39, ":": 0.21,
+      "0": 0.65, "1": 0.41, "2": 0.55, "3": 0.58, "4": 0.61, "5": 0.59, "6": 0.60, "7": 0.51, "8": 0.61, "9": 0.59,
+      "A": 0.63, "B": 0.61, "C": 0.65, "D": 0.67, "E": 0.57, "F": 0.55, "G": 0.69, "H": 0.69, "I": 0.39, "J": 0.51, "K": 0.63, "L": 0.54,
+      "M": 0.82, "N": 0.69, "O": 0.71, "P": 0.59, "Q": 0.72, "R": 0.61, "S": 0.59, "T": 0.56, "U": 0.69, "V": 0.59, "W": 0.86, "X": 0.62,
+      "Y": 0.57, "Z": 0.61, "_": 0.37, "a": 0.53, "b": 0.57, "c": 0.48, "d": 0.56, "e": 0.54, "f": 0.31, "g": 0.56, "h": 0.55, "i": 0.25,
+      "j": 0.24, "k": 0.49, "l": 0.26, "m": 0.84, "n": 0.55, "o": 0.55, "p": 0.57, "q": 0.57, "r": 0.35, "s": 0.47, "t": 0.33, "u": 0.54,
+      "v": 0.46, "w": 0.68, "x": 0.48, "y": 0.45, "z": 0.46
+    },
+    "other": 0.62,
+    "bold": 1.05,
+    "sizes": {"ref": 1.2, "value": 1.1, "pin": 1.0, "tag": 1.1}
+  }
+}

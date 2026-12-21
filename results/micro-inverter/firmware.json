@@ -1,11 +1,34 @@
 {
   "pass": true,
-  "ready_ms": 2.7,
+  "ready_ms": 3.2,
   "waits_s": 305.78,
   "unlocked_chips_tried": 6,
   "unlocked_chips_that_feed": 0,
-  "flash_bytes": 11588,
-  "longest_tick_us": 24.24,
+  "profile": 0,
+  "profile_changes_tried": 9,
+  "profile_changes_that_took": 0,
+  "profile_changes": [
+    {"what": "the link moved to the one for profile 1", "profile": 0, "feeds": true},
+    {"what": "the link moved to the one for profile 2", "profile": 0, "feeds": true},
+    {"what": "the link moved to the one for profile 3", "profile": 0, "feeds": true},
+    {"what": "the link taken away", "profile": 0, "feeds": true},
+    {"what": "both pins linked", "profile": 0, "feeds": true},
+    {"what": "a debugger writes the record of profile 1", "profile": 0, "feeds": true},
+    {"what": "the program writes the record of profile 1", "profile": 0, "feeds": true},
+    {"what": "the program writes a word of the record without the program step", "profile": 0, "feeds": true},
+    {"what": "the program writes zeros over the record", "profile": 255, "feeds": false}
+  ],
+  "first_starts": [
+    {"link": 0, "profile": 0, "feeds": true},
+    {"link": 1, "profile": 1, "feeds": true},
+    {"link": 2, "profile": 2, "feeds": true},
+    {"link": 3, "profile": 3, "feeds": true},
+    {"link": 4, "profile": 255, "feeds": false},
+    {"link": 5, "profile": 255, "feeds": false}
+  ],
+  "no_profile_flashes": 8,
+  "flash_bytes": 12904,
+  "longest_tick_us": 24.76,
   "ticks": 6115663,
   "ticks_unlike_the_code_beside": 0,
   "lamp": [
@@ -15,15 +38,15 @@
     {"what": "a chip that isn't locked", "flashes": 7}
   ],
   "harms": [
-    {"what": "the program hangs", "off_in_ms": 4.337, "coils_off_in_ms": 4.337, "switch_on_us": 4.1},
+    {"what": "the program hangs", "off_in_ms": 4.335, "coils_off_in_ms": 4.335, "switch_on_us": 4.1},
     {"what": "the crystal stops", "off_in_ms": 0.005, "coils_off_in_ms": 0.015, "switch_on_us": 4.8},
-    {"what": "a bit of the flash flips", "off_in_ms": 266.76, "coils_off_in_ms": 266.76, "switch_on_us": 4.3},
-    {"what": "the thermistor says 5 % over the limit", "off_in_ms": 7.614, "coils_off_in_ms": 7.624, "switch_on_us": 4.2},
-    {"what": "the thermistor comes off", "off_in_ms": 7.221, "coils_off_in_ms": 7.231, "switch_on_us": 4.3},
-    {"what": "something else in the program writes over a limit", "off_in_ms": 0.036, "coils_off_in_ms": 0.046, "switch_on_us": 4.1}
+    {"what": "a bit of the flash flips", "off_in_ms": 328.25, "coils_off_in_ms": 328.25, "switch_on_us": 4.3},
+    {"what": "the thermistor says 5 % over the limit", "off_in_ms": 7.544, "coils_off_in_ms": 7.554, "switch_on_us": 4.2},
+    {"what": "the thermistor comes off", "off_in_ms": 7.217, "coils_off_in_ms": 7.227, "switch_on_us": 4.2},
+    {"what": "something else in the program writes over a limit", "off_in_ms": 0.035, "coils_off_in_ms": 0.045, "switch_on_us": 4.1}
   ],
   "stacks": [
-    {"of": "handlers", "used": 312, "size": 18896},
+    {"of": "handlers", "used": 448, "size": 18384},
     {"of": "task 1", "used": 80, "size": 512},
     {"of": "task 2", "used": 72, "size": 512},
     {"of": "task 3", "used": 68, "size": 512},

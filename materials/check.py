@@ -8,6 +8,8 @@ once. The box and what fills it come from the same figures that the heat station
 
 Each figure is K (read in a maker's document), E (worked out from one) or ? (a guess). Their errors add up as if they were
 all wrong the same way, which is the careful way to add guesses: K 3 %, E 20 %, ? 50 %.
+
+The facts it uses are in `check.json`, which the Rattle port in checks/ reads too.
 """
 import argparse, json, pathlib, re, sys
 import numpy as np
@@ -16,18 +18,16 @@ HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / 'viewer'))
 import model  # noqa: E402  the viewer's reader of a routed board
 
-OFF = {'K': 0.03, 'E': 0.20, '?': 0.50}
-GRID = 0.1      # mm
+FACTS = json.loads((HERE / 'check.json').read_text())
+OFF = FACTS['off']
+GRID = FACTS['grid_mm']
 # Grams for each cubic centimetre. What is E is a handbook's figure for the stuff by name, not for this maker's.
-DENSITY = {'copper': (8.96, 'K'), 'aluminium 6063': (2.70, 'K'), 'laminate': (1.85, 'E'), 'solder': (7.4, 'K'), 'silicone': (1.43, '?'), 'pad': (3.0, '?'), 'mask': (1.4, '?')}
-GLASS = 0.60    # the glass in a laminate by mass, a guess. The rest is epoxy.
-SOLDER = {'tin': 0.965, 'silver': 0.03, 'copper': 0.005}    # SAC305 by its name
-PASTE = 0.5     # of a paste's volume that is metal
+DENSITY = FACTS['density']
+GLASS = FACTS['glass']      # the glass in a laminate by mass, a guess. The rest is epoxy.
+SOLDER = FACTS['solder']    # SAC305 by its name
+PASTE = FACTS['paste']      # of a paste's volume that is metal
 # What has no stream of its own: nobody takes it back as a material.
-STREAMS = {
-    'box': 'aluminium extrusion scrap', 'windings': 'copper and ferrite, by hand', 'board': 'circuit board to a copper smelter',
-    'filling': None, 'pads': None, 'capacitors': 'aluminium, by hand',
-}
+STREAMS = FACTS['streams']
 
 
 def amount(text):
@@ -35,7 +35,7 @@ def amount(text):
     if isinstance(text, list):
         text = text[0]
     value, unit = re.fullmatch(r'(-?[\d.]+) ?(.*)', text).groups()
-    return float(value) * {'mm': 1.0, 'um': 1e-3, 'm': 1e3, '': 1.0}[unit]
+    return float(value) * FACTS['units'][unit]
 
 
 class Pile:
@@ -135,9 +135,10 @@ def weigh(device, board):
     gone = sum(np.pi * d * d / 4 for _, _, d, _ in holes)
     for stuff, share in (('glass', GLASS), ('epoxy', 1 - GLASS)):
         pile.add('board', 'laminate', stuff, g((area - gone) * base, 'laminate') * share, 'E', 'box.board, and 60 % glass by mass, a guess')
-    pile.add('board', 'solder mask', 'epoxy', g(2 * area * 0.02, 'mask'), '?', '20 um on both sides')
+    pile.add('board', 'solder mask', 'epoxy', g(2 * area * FACTS['mask_mm'], 'mask'), '?', '20 um on both sides')
     stencil = amount(box['solder_thick'])
-    joints = sum(0.785 * d * d * (1 - 0.64) * base + 0.5 * d * d for _, _, d, pin in holes if pin)     # a pin fills 0.8 of its hole's width, and a fillet stands round it
+    joint = FACTS['joint']
+    joints = sum(joint['hole'] * d * d * (1 - joint['pin']) * base + joint['fillet'] * d * d for _, _, d, pin in holes if pin)     # a pin fills 0.8 of its hole's width, and a fillet stands round it
     for stuff, share in SOLDER.items():
         pile.add('board', 'solder under the parts', stuff, g(paste * stencil, 'solder') * share, 'E', f'{paste / 100:.1f} cm2 of pads at box.solder_thick, as SAC305')
         pile.add('board', 'solder in the pins\' holes', stuff, g(joints, 'solder') * share, '?', 'the pins\' holes')
@@ -149,9 +150,9 @@ def weigh(device, board):
             raise ValueError(f'parts.json has no {part["type"]}, which {ref} is')
         entry, land = table[part['type']], device['lands'][device['types'][part['type']]['land']]
         x0, y0, x1, y1 = (amount(v) for v in land['body'])
-        filled += (x1 - x0) * (y1 - y0) * amount(land['height']) * (0.785 if land is device['lands'].get('radial-18') else 1.0)
+        filled += (x1 - x0) * (y1 - y0) * amount(land['height']) * (FACTS['round_land']['share'] if land is device['lands'].get(FACTS['round_land']['land']) else 1.0)
         tall = max(tall, amount(land['height']))
-        place = {'bulk': 'capacitors', 'flyback': 'windings', 'flyback-sense': 'windings', 'choke': 'windings', 'coil': 'windings'}.get(part['type'], 'board')
+        place = FACTS['places'].get(part['type'], FACTS['place'])
         for stuff, (mg, mark, source) in entry['materials'].items():
             pile.add(place, ref, stuff, mg / 1000, mark, source)
 
@@ -178,7 +179,7 @@ def weigh(device, board):
         pile.add('box', f'a block from the lid to {ref}', 'aluminium', g(own * max(drop, 0), 'aluminium 6063'), 'E', 'the lid\'s height over the part')
         pile.add('pads', f'a pad on {ref}', 'silicone pad', g(own * gap, 'pad'), '?', 'box.blocks.gap')
     space = np.prod(inside) - area * base - filled - blocks * amount(box['below']) - lids
-    potted = float(box['potting'][0].split()[0]) > 0.1
+    potted = float(box['potting'][0].split()[0]) > FACTS['potted_above']
     if potted:
         pile.add('filling', 'silicone that fills the box', 'silicone', g(space, 'silicone'), '?', f'{space / 1000:.0f} cm3 that nothing else takes')
     measured = {'copper_area_cm2': {k: round(v / 100, 1) for k, v in flat.items()}, 'board_cm2': area / 100, 'holes': len(holes), 'copper_drawn': kinds,
@@ -188,7 +189,8 @@ def weigh(device, board):
 
 def block_area(device, board, refs):
     """What the blocks on the floor cover: round each part, and clear of every pin. The heat station makes them the same way."""
-    grid, cell = np.zeros((int(board['h'] / 0.5), int(board['w'] / 0.5)), bool), 0.5
+    cell = FACTS['block_cell_mm']
+    grid = np.zeros((int(board['h'] / cell), int(board['w'] / cell)), bool)
     xs, ys = (np.arange(grid.shape[1]) + 0.5) * cell, (np.arange(grid.shape[0]) + 0.5) * cell
     around, clear = amount(device['box']['blocks']['around']), amount(device['box']['blocks']['clear'])
 
@@ -216,14 +218,12 @@ def block_area(device, board, refs):
     return float(grid.sum()) * cell * cell
 
 
-METALS = ('copper', 'aluminium', 'iron', 'tin', 'silver', 'gold', 'palladium', 'nickel', 'zinc', 'manganese', 'cobalt', 'bismuth', 'antimony', 'gallium', 'silicon',
-          'titanium', 'barium', 'tantalum', 'tungsten', 'lead', 'ruthenium', 'chromium', 'indium', 'phosphorus', 'molybdenum', 'vanadium')
+METALS = tuple(FACTS['metals'])
 
 
 def critical(market):
     """Each element that is on a list, and on which. A list names ores and groups, so a few names are matched by hand."""
-    other = {'aluminium': ('aluminum', 'bauxite', 'aluminium'), 'silicon': ('silicon metal', 'silicon'), 'palladium': ('palladium', 'platinum group metals', 'platinum group'), 'ruthenium': ('ruthenium', 'platinum group'),
-             'barium': ('barite', 'baryte'), 'phosphorus': ('phosphorus', 'phosphate'), 'titanium': ('titanium',), 'iron': ()}
+    other = FACTS['names']
     made = {}
     for name, entry in market['lists'].items():
         said = [m.lower() for m in entry['minerals']]
@@ -244,11 +244,11 @@ def worth(pile, market, potted):
             share = market['recovery'].get(metal, {}).get('share')
             rows.append({'metal': metal, 'grams': grams, 'cad': grams / 1000 * price['usd_per_kg'] * rate, 'share': share, 'cad_back': grams / 1000 * price['usd_per_kg'] * rate * share if share is not None else None, 'price_mark': price['mark'], 'date': price['date']})
     places = {place: cell['grams'] for place, cell in pile.by('place').items()}
-    scrap = {'box': 'Aluminium extrusion scrap, Canada', 'windings': 'Copper transformer scrap', 'board': 'Circuit boards, low grade'}
+    scrap = FACTS['scrap']
     paid = []
     for place, words in scrap.items():
         entry = next(s for s in market['scrap'] if s['what'].startswith(words))
-        paid.append({'place': place, 'grams': places.get(place, 0.0), 'as': entry['what'], 'cad': places.get(place, 0.0) / 1000 * entry['usd_per_kg'] * rate, 'date': entry['date'], 'mark': entry['mark'], 'url': entry['url'], 'reached': not potted or place == 'box'})
+        paid.append({'place': place, 'grams': places.get(place, 0.0), 'as': entry['what'], 'cad': places.get(place, 0.0) / 1000 * entry['usd_per_kg'] * rate, 'date': entry['date'], 'mark': entry['mark'], 'url': entry['url'], 'reached': not potted or place == FACTS['opens_anyway']})
     return rows, paid, rate
 
 
@@ -257,7 +257,7 @@ def main():
     ask.add_argument('device', type=pathlib.Path)
     ask.add_argument('results', type=pathlib.Path)
     ask.add_argument('--out', type=pathlib.Path)
-    ask.add_argument('--count', type=float, default=1e6, help='how many devices the sum at the end is for')
+    ask.add_argument('--count', type=float, default=FACTS['count'], help='how many devices the sum at the end is for')
     ask.add_argument('--before', type=pathlib.Path, help='what this station said of an earlier design, to put beside it')
     said = ask.parse_args()
     device = json.loads(said.device.read_text())
@@ -275,7 +275,7 @@ def main():
     tell(result)
 
 
-def report(device, pile, measured, market, count=1e6):
+def report(device, pile, measured, market, count=FACTS['count']):
     lists = critical(market)
     total = sum(row['grams'] for row in pile.rows)
     cell = lambda c: {'grams': round(c['grams'], 4), 'least': round(c['grams'] - c['off'], 4), 'most': round(c['grams'] + c['off'], 4), 'marks': {k: round(v, 4) for k, v in sorted(c['marks'].items())}}
@@ -283,10 +283,10 @@ def report(device, pile, measured, market, count=1e6):
     metals = {k: {**v, 'lists': lists.get(k, []), 'most_in': [{'what': w, 'grams': round(c['grams'], 4)} for w, c in list(pile.by('what', lambda row, k=k: row['stuff'] == k).items())[:4]]} for k, v in stuffs.items() if k in METALS}
     rows, paid, rate = worth(pile, market, measured['potted'])
     places = {k: {**cell(v), 'stream': STREAMS.get(k)} for k, v in pile.by('place').items()}
-    reached = [place for place in places if STREAMS.get(place) and (not measured['potted'] or place == 'box')]
+    reached = [place for place in places if STREAMS.get(place) and (not measured['potted'] or place == FACTS['opens_anyway'])]
     watts = float(device['rating']['power'][0].split()[0])
     return {
-        'device': device['name'], 'about': 'Grams in one device. K is read from a maker, E worked out, ? a guess. least and most add the errors up as if all were wrong the same way.',
+        'device': device['name'], 'about': FACTS['report'],
         'mass': round(total, 1), 'count': len(stuffs), 'measured': measured, 'places': places, 'stuffs': stuffs, 'metals': metals,
         'sure': {mark: round(sum(row['grams'] for row in pile.rows if row['mark'] == mark) / total, 4) for mark in OFF},
         'critical': {name: {'list': entry['name'], 'date': entry['date'], 'url': entry['url'], 'grams': round(sum(v['grams'] for k, v in metals.items() if name in v['lists']), 2), 'metals': [k for k, v in metals.items() if name in v['lists']]} for name, entry in market['lists'].items()},

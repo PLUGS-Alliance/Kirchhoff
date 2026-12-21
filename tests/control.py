@@ -3,15 +3,20 @@
 
     python3 tests/control.py OUT [PART OF A NAME ...]
 
-Each one is a change to a file of control/src, in a copy of this repository in the folder OUT. The copy's twin is built without
-proofs, so that the stations get to see code that a proof would have stopped, and the control crate's proofs are tried by
+Each one is a change to a file of control/src, in a copy of this repository in the folder OUT. A file named with its folder,
+such as `specs/Lib.antt`, is one of control/ instead: a fault that changes the specification and the code alike, so that the
+code still keeps its contract, and only the promises that the specification makes can refuse it. The copy's twin is built
+without proofs, so that the stations get to see code that a proof would have stopped, and the control crate's proofs are tried by
 themselves. Then the quick stations run with the compiled control code, and no chip. A fault counts as found if a proof or a station
 refuses it, and the stations after the first one that does aren't asked. The sound changes have to pass them all. The exit code is 0 only if nothing was missed and nothing sound refused.
+
+BAZEL names the program to run for Bazel, and BAZEL_FLAGS adds options to each of its builds, such as a disk cache.
 """
-import json, pathlib, re, shutil, subprocess, sys
+import json, os, pathlib, re, shutil, subprocess, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-# The stations, the planted changes, what the copy leaves out and how a finding is read: tests/control-faults.json.
+# The stations, the planted changes, the folders they change, what the copy leaves out and how a finding is read:
+# tests/control-faults.json.
 PLAN = json.loads((ROOT / 'tests' / 'control-faults.json').read_text())
 STATIONS = PLAN['stations']
 FAULTS = [(one['name'], [tuple(edit) for edit in one['edits']]) for one in PLAN['cases'] if one['faulty']]
@@ -31,16 +36,23 @@ def figure(line):
     return float(found.group(1)) if found else 0.0
 
 
-def bazel(repository, *words):
-    return subprocess.run(['bazel', *words], cwd=repository, capture_output=True, text=True)
+def bazel(repository, command, *words):
+    flags = os.environ.get('BAZEL_FLAGS', '').split()
+    return subprocess.run([os.environ.get('BAZEL', 'bazel'), command, *flags, *words], cwd=repository, capture_output=True, text=True)
+
+
+def place(file):
+    """Where an edit's file is, from the crate's folder: in the plain folder, unless its name has a folder in it."""
+    return file if '/' in file else PLAN['plain'] + '/' + file
 
 
 def trial(repository, out, name, edits, faulty=False):
     """What refuses this change: the proofs, or the first station that does."""
-    shutil.rmtree(repository / PLAN['changed'])
-    shutil.copytree(out / 'as-it-is', repository / PLAN['changed'])
+    for folder in PLAN['folders']:
+        shutil.rmtree(repository / PLAN['crate'] / folder)
+        shutil.copytree(out / 'as-it-is' / folder, repository / PLAN['crate'] / folder)
     for file, old, new in edits:
-        path = repository / PLAN['changed'] / file
+        path = repository / PLAN['crate'] / place(file)
         text = path.read_text()
         if text.count(old) != 1:
             raise SystemExit(f'{name}: the text to change stands there {text.count(old)} times: {old[:60]}')
@@ -82,7 +94,8 @@ def main():
     shutil.copytree(ROOT, repository, ignore=shutil.ignore_patterns(*PLAN['leave_out']))
     # What each change starts from, whatever happens to this repository meanwhile.
     shutil.rmtree(out / 'as-it-is', ignore_errors=True)
-    shutil.copytree(repository / PLAN['changed'], out / 'as-it-is')
+    for folder in PLAN['folders']:
+        shutil.copytree(repository / PLAN['crate'] / folder, out / 'as-it-is' / folder)
     sys.path.insert(0, str(ROOT / 'bench'))
     import spec
     (out / 'device.json').write_text(json.dumps(spec.composed_data(json.loads((ROOT / PLAN['design']).read_text())), indent=2, ensure_ascii=False) + '\n')

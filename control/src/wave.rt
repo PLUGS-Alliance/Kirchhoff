@@ -575,7 +575,9 @@ impl Controller {
         let cycle = half.saturating_add(self.half);
         let mean = if self.ticks == 0 { 0 } else { self.squares / self.ticks as u64 };
         let square = if mean < 4294967296 { mean as u32 } else { 4294967295 };
-        let class = judge(&set.limits, cycle, square);
+        // guard-promises: whether the mains crossed zero goes to the guard. Without a crossing, a voltage that may not be touched
+        // isn't the grid, and ends a pause.
+        let class = judge(&set.limits, cycle, square, crossed);
         self.guard.take(&set.limits, class);
         // Power comes back with the first half-cycle that looks like healthy mains. A half-cycle in a pause doesn't count as held:
         // the mains that come back after a deep sag ring once, and the pause has to go on from there.

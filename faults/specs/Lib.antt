@@ -1,0 +1,45 @@
+-- What an edit of a planted fault promises: the device after it is the device before it, except in the edit's area,
+-- where it holds exactly what the edit's row says.
+--
+-- A device is seen as its leaves: each scalar of the JSON, with the path that leads to it as its key, and the value as
+-- Python's json writes it. The keys and the values are two lists of the same length; a leaf is a key and a value at the
+-- same place. A key and a value are compared as their bytes. The area of an edit is a list of keys (`allowed`), and
+-- what the row says is a list of leaves (`wanted`).
+
+from Prim.Native.Nat use ℕ
+from native.List use get_elem?
+from std.List use List
+from std.Option use some
+from std.Path use ◌≡◌
+
+-- A key is at some place in a list of keys.
+abbrev pub Among : List (List ℕ) → List ℕ → Type 0
+Among names x = (i : ℕ) × (get_elem? names i ≡ some x)
+
+-- The leaf (k, v) is the leaf at place i.
+abbrev pub At : (keys values : List (List ℕ)) → ℕ → List ℕ → List ℕ → Type 0
+At keys values i k v = (get_elem? keys i ≡ some k) × (get_elem? values i ≡ some v)
+
+-- The leaf (k, v) is a leaf of the device.
+abbrev pub Has : (keys values : List (List ℕ)) → List ℕ → List ℕ → Type 0
+Has keys values k v = (i : ℕ) × At keys values i k v
+
+-- Each leaf of the first device outside the area is a leaf of the second.
+abbrev pub Kept : (fk fv tk tv allowed : List (List ℕ)) → Type 0
+Kept fk fv tk tv allowed =
+    (i : ℕ) (k v : List ℕ) → At fk fv i k v → (Among allowed k → ⊥) → Has tk tv k v
+
+-- Each leaf of the device inside the area is one that the row names.
+abbrev pub Within : (ak av allowed wk wv : List (List ℕ)) → Type 0
+Within ak av allowed wk wv =
+    (i : ℕ) (k v : List ℕ) → At ak av i k v → Among allowed k → Has wk wv k v
+
+-- Each leaf that the row names is a leaf of the device.
+abbrev pub Each : (wk wv ak av : List (List ℕ)) → Type 0
+Each wk wv ak av = (i : ℕ) (k v : List ℕ) → At wk wv i k v → Has ak av k v
+
+-- After the edit, the device is the one before it outside the area, both ways, and inside the area it holds exactly
+-- the leaves that the row names.
+abbrev pub Exactly : (bk bv ak av allowed wk wv : List (List ℕ)) → Type 0
+Exactly bk bv ak av allowed wk wv =
+    Kept bk bv ak av allowed × Kept ak av bk bv allowed × Within ak av allowed wk wv × Each wk wv ak av

@@ -13,8 +13,8 @@ The Python stays, and its callers are not switched.
 ## Run it
 
 ```
-BAZEL=/home/david/.cache/bazelisk/downloads/sha256/7f775b54bbec487efaf0f49ccda1d2ed02cd34f582edfdd6aeeec76e39ef585c/bin/bazel
-FLAGS="--disk_cache=/home/david/.cache/kirchhoff-disk-cache --jobs=4 --local_resources=cpu=4"
+BAZEL=bazel
+FLAGS="--disk_cache=$HOME/.cache/kirchhoff-disk-cache --jobs=4 --local_resources=cpu=4"
 $BAZEL run $FLAGS //classspec:classspec_cli -- [results/bench]
 $BAZEL run $FLAGS //classspec:scorecard -- RESULTS_DIR [--requirements FILE] [--out FILE]
 $BAZEL run $FLAGS //classspec:stations_table [-- --check]

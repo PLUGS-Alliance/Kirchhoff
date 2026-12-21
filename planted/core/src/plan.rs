@@ -60,8 +60,11 @@ pub struct ControlPlan {
     pub stations: Vec<String>,
     /// The names the copy of the repository leaves out, as `shutil.ignore_patterns` reads them.
     pub leave_out: Vec<String>,
-    /// The folder of the repository whose files the cases change.
-    pub changed: String,
+    /// The folder of the crate whose files the cases change, the folders of it that are put back before each case, and
+    /// the folder of it where a file named without a folder is.
+    pub crate_folder: String,
+    pub folders: Vec<String>,
+    pub plain: String,
     /// The design, composed with the specification for the stations.
     pub design: String,
     /// `bazel`'s words that try the changed crate's proofs, and that build the twin.
@@ -131,7 +134,9 @@ pub fn control_plan(value: &Value) -> Result<ControlPlan, String> {
     Ok(ControlPlan {
         stations: texts(value, "stations", of)?,
         leave_out: texts(value, "leave_out", of)?,
-        changed: text(value, "changed", of)?,
+        crate_folder: text(value, "crate", of)?,
+        folders: texts(value, "folders", of)?,
+        plain: text(value, "plain", of)?,
         design: text(value, "design", of)?,
         proof: texts(value, "proof", of)?,
         build: texts(value, "build", of)?,
@@ -148,6 +153,16 @@ pub fn control_plan(value: &Value) -> Result<ControlPlan, String> {
         worse,
         cases,
     })
+}
+
+/// Where an edit's file is, from the crate's folder: in the plain folder, unless its name has a folder in it, as
+/// `specs/Lib.antt` has.
+pub fn place(plan: &ControlPlan, file: &str) -> String {
+    if file.contains('/') {
+        String::from(file)
+    } else {
+        format!("{}/{}", plan.plain, file)
+    }
 }
 
 /// The cases in the order tests/control.py tries them: the faulty ones, then the sound ones, each in the file's order.

@@ -1,0 +1,167 @@
+{
+ "about": "What materials/check.py and add.py made of the files in given/ on 21 December 2026. See checks/README.md.",
+ "pieces": {
+  "device": 4,
+  "board": 8,
+  "parts": 3,
+  "market": 1,
+  "check": 1
+ },
+ "cases": {
+  "base": {
+   "code": 0,
+   "json": "cf34ba9bb46531830a42d63a0ed08f1a18d51d95b0d7a2b304ec55626ebcd694",
+   "printed": "4728a1bc50613d1585752d6a5d9e39934ec5241bf9a1807d29179e0c00988197",
+   "error": null,
+   "args": []
+  },
+  "before-filled": {
+   "code": 0,
+   "json": "641103429895f2226e1b42093b29a431202fdd073a6dda0a7a2d3bc2f57a9ca9",
+   "printed": "4728a1bc50613d1585752d6a5d9e39934ec5241bf9a1807d29179e0c00988197",
+   "error": null,
+   "args": [
+    "--before",
+    "results/micro-inverter/materials-filled.json"
+   ]
+  },
+  "before-same": {
+   "code": 0,
+   "json": "fa3eae196bd1008cab91157e6d2a50b3ec1c81083fb028781fe0889a3bd0025d",
+   "printed": "4728a1bc50613d1585752d6a5d9e39934ec5241bf9a1807d29179e0c00988197",
+   "error": null,
+   "args": [
+    "--before",
+    "results/micro-inverter/materials.json"
+   ]
+  },
+  "count": {
+   "code": 0,
+   "json": "eb32fcccdbdc90bd62d53f36beb0b25cbb2267ddd43d46792d3e7fd416c7fbb9",
+   "printed": "4728a1bc50613d1585752d6a5d9e39934ec5241bf9a1807d29179e0c00988197",
+   "error": null,
+   "args": [
+    "--count",
+    "1000"
+   ]
+  },
+  "potted": {
+   "code": 0,
+   "json": "e767ed7ae206f4937d6095c4da28fed3117c020d7102da712a09e836a7ca9650",
+   "printed": "6a77381e4ae5f2543279ed30f7f127f04ad703751c2d1ace83c95a72e93fae90",
+   "error": null,
+   "args": []
+  },
+  "potted-before": {
+   "code": 0,
+   "json": "2d2c31b90c552394f252a84174719bcb4594b7b8360b8ffc3be6b5114017e918",
+   "printed": "6a77381e4ae5f2543279ed30f7f127f04ad703751c2d1ace83c95a72e93fae90",
+   "error": null,
+   "args": [
+    "--before",
+    "results/micro-inverter/materials-filled.json"
+   ]
+  },
+  "no-case": {
+   "code": 0,
+   "json": "0218838da2e81ed367cfce26f6ea23c15087ce42d39fedd0f222cd34795e0b8a",
+   "printed": "84af41f72f1faeb3feb06534c23491a1caa72b34d2129017a87ecc963fe03799",
+   "error": null,
+   "args": []
+  },
+  "no-lid-no-floor": {
+   "code": 0,
+   "json": "cd852154cf782aa2933a9d221eb792fe15f0c7bb4bdfa002aa71f7a2153c620d",
+   "printed": "a4a7ec61783d514691197014196cba06d948e3a54caf2962905b13ed6c88f93d",
+   "error": null,
+   "args": []
+  },
+  "lid-drop-negative": {
+   "code": 0,
+   "json": "1ad4dd1be794c53032fd66d12f656692f13c0fda2c1bd3b8b264a740653cebfb",
+   "printed": "44f9803e37e5aa236b2070144153dd13aa5f29e303b38adda9b791f2b6c0b25c",
+   "error": null,
+   "args": []
+  },
+  "lid-under-gap": {
+   "code": 1,
+   "json": null,
+   "printed": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "error": "ValueError: blocks on the floor has -372.19095000000004 g of aluminium",
+   "args": []
+  },
+  "more-parts": {
+   "code": 1,
+   "json": null,
+   "printed": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "error": "the board has other parts than the device file: R999",
+   "args": []
+  },
+  "small": {
+   "code": 0,
+   "json": "6400cf6410686770aa1bd0b61f2474b283356d510aa1be59a532edeb721a5878",
+   "printed": "5910bfa76d1cf65fe10e7258bf311b740a73719597374e517c0e6edd8ddc658b",
+   "error": null,
+   "args": []
+  },
+  "small-turn180": {
+   "code": 0,
+   "json": "4c51eaa4326f75a3bc46a2a7a9a637194abe502c613fafe70dab740748d81f39",
+   "printed": "12b98eb8820996befcccd03c513b29a2a6d9dcce2f7196b44953bd8a5155ebe1",
+   "error": null,
+   "args": []
+  },
+  "small-turn270": {
+   "code": 0,
+   "json": "6400cf6410686770aa1bd0b61f2474b283356d510aa1be59a532edeb721a5878",
+   "printed": "5910bfa76d1cf65fe10e7258bf311b740a73719597374e517c0e6edd8ddc658b",
+   "error": null,
+   "args": []
+  },
+  "small-turn-90": {
+   "code": 0,
+   "json": "6400cf6410686770aa1bd0b61f2474b283356d510aa1be59a532edeb721a5878",
+   "printed": "5910bfa76d1cf65fe10e7258bf311b740a73719597374e517c0e6edd8ddc658b",
+   "error": null,
+   "args": []
+  },
+  "small-turn450": {
+   "code": 0,
+   "json": "6400cf6410686770aa1bd0b61f2474b283356d510aa1be59a532edeb721a5878",
+   "printed": "5910bfa76d1cf65fe10e7258bf311b740a73719597374e517c0e6edd8ddc658b",
+   "error": null,
+   "args": []
+  },
+  "small-potted": {
+   "code": 0,
+   "json": "0011c22f33937164175788c05f7950157d2e4c2280d8fbe4011670cbf960a603",
+   "printed": "0bd1e99994c5fae61f8224411da7edb8d63713f4291ffe25412ade94025a4e5d",
+   "error": null,
+   "args": []
+  }
+ },
+ "add": {
+  "one-thousand": {
+   "files": [
+    "1000=base.json"
+   ],
+   "json": "da44beac89329d32b14ac551026467395dd704f7f5fa2c43be4b8634fe075d50",
+   "printed": "a91a38cb8b8d4558be36d2bd0904d82f9c274b3fa8fe7988be69150b41797709"
+  },
+  "three-and-two": {
+   "files": [
+    "3=base.json",
+    "2=potted.json"
+   ],
+   "json": "721e406bc622e4fdf498d6c89851b6a761bac90bb1ea69dc8baf929a0e3e361a",
+   "printed": "847a9987152e604ef920083f67f0552fa6a0e5f371ddaf9bf3fdbf2753da34fd"
+  },
+  "small": {
+   "files": [
+    "2.5=small.json"
+   ],
+   "json": "8ed434b5c22fecb0323358dece3e702ee50bc0af59dc8709f82451a7c933e211",
+   "printed": "811f54731848ca8053b87d943321c413488bd555fd09c07bcd112c89ecc711d3"
+  }
+ }
+}

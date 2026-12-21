@@ -107,3 +107,23 @@ rattle_test(
     name = "golden_test",
     crate = ":golden",
 )
+
+# bench/test.py's tests of the scorecard, on the port. See bench/lib.rs.
+rattle_library(
+    name = "bench",
+    srcs = glob(["bench/**"]),
+    proofs = [],
+    root = "bench/lib.rs",
+    specs = [],
+    deps = [
+        ":classspec",
+        "//engine",
+        "//pyjson",
+        "@rattle//library/std",
+    ],
+)
+
+rattle_test(
+    name = "bench_test",
+    crate = ":bench",
+)

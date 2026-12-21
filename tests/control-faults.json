@@ -1,9 +1,14 @@
 {
- "about": "What tests/control.py plants in the control code, one change at a time, and how it reads what refuses a change. Each case is a change to files of the folder changed (control/src), as (file, text that stands there once, what to put there); a faulty one has to be refused by a proof or a station, and a sound one has to pass them all. The copy of the repository leaves out the folders named in leave_out, and its twin is built without proofs by the edit in build_edit; then the proofs of the changed crate are tried with `bazel` and the words of proof, the twin is built with the words of build and found at twin in the copy, and the stations get the design composed with the specification. A station's finding is a line that starts with one of the starts; its figure is the number between figure.before and a unit then figure.after; a finding that the code as it is has already counts against a change only if its figure is worse by the factor worse. Read by tests/control.py and by //planted:control.",
+ "about": "What tests/control.py plants in the control code, one change at a time, and how it reads what refuses a change. Each case is a change to files of the crate's folder (crate), as (file, text that stands there once, what to put there): a file named without a folder is in the folder plain (control/src), and a file named with its folder, such as specs/Lib.antt, is in the crate's folder, so that a fault can change the specification and the code alike. Before each case, the folders named in folders are put back as they were; a faulty one has to be refused by a proof or a station, and a sound one has to pass them all. The copy of the repository leaves out the folders named in leave_out, and its twin is built without proofs by the edit in build_edit; then the proofs of the changed crate are tried with `bazel` and the words of proof, the twin is built with the words of build and found at twin in the copy, and the stations get the design composed with the specification. A station's finding is a line that starts with one of the starts; its figure is the number between figure.before and a unit then figure.after; a finding that the code as it is has already counts against a change only if its figure is worse by the factor worse. Read by tests/control.py and by //planted:control.",
  "sources": [
   "tests/control.py"
  ],
- "changed": "control/src",
+ "crate": "control",
+ "folders": [
+  "src",
+  "specs"
+ ],
+ "plain": "src",
  "design": "devices/micro-inverter.json",
  "proof": [
   "run",
@@ -396,6 +401,38 @@
      "wave.rt",
      "apart.saturating_sub(self.apart / 256)",
      "apart"
+    ]
+   ]
+  },
+  {
+   "name": "a pause starts a tripped guard again, in the specification too",
+   "faulty": true,
+   "edits": [
+    [
+     "guard.rt",
+     "        } else {\n            self.near += 1;\n        }\n    }\n}",
+     "        } else {\n            self.near += 1;\n            if pause {\n                self.tripped = false;\n            }\n        }\n    }\n}"
+    ],
+    [
+     "specs/Lib.antt",
+     "  tripped = cond (leb most g.near) true g.tripped;",
+     "  tripped = cond (leb most g.near) true (cond pause false g.tripped);"
+    ]
+   ]
+  },
+  {
+   "name": "a pause begins the count of readings anew, in the specification too",
+   "faulty": true,
+   "edits": [
+    [
+     "guard.rt",
+     "        self.paused = pause;\n        self.far = 0;\n        self.good = 0;\n        if most <= self.near {\n            self.tripped = true;\n        } else {",
+     "        let fresh = pause && !self.paused;\n        self.paused = pause;\n        self.far = 0;\n        self.good = 0;\n        if most <= self.near {\n            self.tripped = true;\n        } else if fresh {\n            self.near = 1;\n        } else {"
+    ],
+    [
+     "specs/Lib.antt",
+     "  near = cond (leb most g.near) g.near (g.near + 1);",
+     "  near = cond (leb most g.near) g.near (cond pause (cond g.paused (g.near + 1) 1) (g.near + 1));"
     ]
    ]
   },

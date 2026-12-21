@@ -1,0 +1,56 @@
+-- What the materials check's decisions mean. The check has no gate: it weighs, and these are the claims it makes on
+-- the way. A list names a metal; a place's mass has somewhere to go; the board is the device file's board.
+--
+-- A text is seen as its bytes (UTF-8), as a list of natural numbers.
+
+from Prim.Native.Nat use ℕ, ◌<◌, ◌≤◌, ◌-◌
+from native.Bool use ltb
+from native.List use get_elem?, length
+from std.Bool use Bool, not, true, ◌&&◌, ◌||◌
+from std.Logic use ◌⊎◌
+from std.List use List
+from std.Option use some
+from std.Path use ◌≡◌
+
+-- low ≤ b ≤ high.
+abbrev pub within : ℕ → ℕ → ℕ → Bool
+within low high b = not (ltb b low) && not (ltb high b)
+
+-- A byte of a word, as Python's `\w` reads text: an ASCII letter, digit or underscore, or a byte of a character
+-- beyond ASCII (which `\w` reads as a letter when it is one).
+abbrev pub word_byte : ℕ → Bool
+word_byte b = within 48 57 b || within 65 90 b || within 97 122 b || within 95 95 b || not (ltb b 128)
+
+-- The word is where the name begins: the name is at least as long, and has the word's bytes first.
+abbrev pub Begins : List ℕ → List ℕ → Type 0
+Begins word name = (length word ≤ length name) × ((i : ℕ) → i < length word → get_elem? word i ≡ get_elem? name i)
+
+-- The word's last byte is a word byte.
+abbrev pub LastIsWord : List ℕ → Type 0
+LastIsWord word = (b : ℕ) × (0 < length word) × (get_elem? word (length word - 1) ≡ some b) × (word_byte b ≡ true)
+
+-- The byte of the name just after the word is a word byte.
+abbrev pub NextIsWord : List ℕ → List ℕ → Type 0
+NextIsWord word name = (b : ℕ) × (get_elem? name (length word) ≡ some b) × (word_byte b ≡ true)
+
+-- `re.match(re.escape(word) + r'\b', name)`: the name begins with the word, and a word ends there, at the end of the
+-- word or of the name: one side of that place is a word byte and the other is not.
+abbrev pub Named : List ℕ → List ℕ → Type 0
+Named word name = Begins word name
+    × ((LastIsWord word × (NextIsWord word name → ⊥)) ⊎ ((LastIsWord word → ⊥) × NextIsWord word name))
+
+-- A place's mass reaches a stream: the place has one, and the box opens or the place is the box.
+abbrev pub reaches : Bool → Bool → Bool → Bool
+reaches stream potted is_box = stream && (not potted || is_box)
+
+-- A text is at some place in a list of texts.
+abbrev pub Among : List (List ℕ) → List ℕ → Type 0
+Among names x = (i : ℕ) × (get_elem? names i ≡ some x)
+
+-- Each text of the first list is in the second.
+abbrev pub Within : List (List ℕ) → List (List ℕ) → Type 0
+Within a b = (i : ℕ) (x : List ℕ) → get_elem? a i ≡ some x → Among b x
+
+-- The two lists hold the same texts: `set(a) == set(b)`.
+abbrev pub Same : List (List ℕ) → List (List ℕ) → Type 0
+Same a b = Within a b × Within b a

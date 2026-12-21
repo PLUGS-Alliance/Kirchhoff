@@ -172,7 +172,8 @@ fn findings_count_against_a_change_as_control_py_counts_them() {
 }
 
 /// A small plan in the shape of tests/control-faults.json.
-const PLAN: &str = r#"{"stations": ["relay-quick", "trip-quick"], "leave_out": [".git", "bazel-*"], "changed": "control/src",
+const PLAN: &str = r#"{"stations": ["relay-quick", "trip-quick"], "leave_out": [".git", "bazel-*"], "crate": "control",
+ "folders": ["src", "specs"], "plain": "src",
  "design": "devices/d.json", "proof": ["run", "//control:control.dev"], "build": ["build", "//twin"], "twin": "bazel-bin/twin/twin",
  "build_edit": {"file": "twin/BUILD.bazel", "old": "a", "new": "b"}, "proof_error": "error",
  "finding": {"starts": ["FAILS", "fault:", "twin:"], "figure": {"before": ": ", "after": " (at most"}, "worse": 1.25},
@@ -308,4 +309,20 @@ fn the_sets_and_the_score_are_as_planted_py_printed_them() {
         assert!(ended[k].as_str() == wanted[k].as_str(), "{} / {}", ended[k], wanted[k]);
         k += 1;
     }
+}
+
+#[test]
+fn a_file_named_with_its_folder_is_of_the_crate_and_one_without_is_of_the_plain_folder() {
+    use crate::plan::place;
+    let value = match pyjson::loads(PLAN) {
+        Ok(value) => value,
+        Err(_) => panic!("PLAN is no JSON"),
+    };
+    let plan = match crate::plan::control_plan(&value) {
+        Ok(plan) => plan,
+        Err(why) => panic!("{}", why),
+    };
+    assert!(plan.crate_folder.as_str() == "control" && plan.folders.len() == 2 && plan.folders[1].as_str() == "specs");
+    assert!(place(&plan, "guard.rt").as_str() == "src/guard.rt");
+    assert!(place(&plan, "specs/Lib.antt").as_str() == "specs/Lib.antt");
 }

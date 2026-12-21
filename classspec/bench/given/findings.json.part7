@@ -1,0 +1,116 @@
+"what": "longest island",
+     "value": 101.949,
+     "limit": 2000,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "net:LG"
+     ],
+     "what": "runs on bad mains that went on for too long",
+     "value": 0,
+     "limit": 0,
+     "unit": "%",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "device"
+     ],
+     "what": "healthy mains that cut the inverter off",
+     "value": 0.2,
+     "limit": 0.5,
+     "unit": "%",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "net:LF"
+     ],
+     "what": "distortion of the current at full load",
+     "value": 3.852,
+     "limit": 5,
+     "unit": "%",
+     "sense": "at most",
+     "holds": true
+    }
+   ]
+  },
+  {
+   "station": "trip-deep-motor-short-bc-hydro",
+   "verdict": "pass",
+   "says": "the longest of 7200 islands lived 143.9 ms, 0 of them over the rule",
+   "findings": [
+    {
+     "on": [
+      "net:LG"
+     ],
+     "what": "longest island in the deep search",
+     "value": 143.853,
+     "limit": 160,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    }
+   ]
+  },
+  {
+   "station": "trip-deep-motor-short-fortisalberta",
+   "verdict": "pass",
+   "says": "the longest of 7200 islands lived 200.6 ms, 0 of them over the rule",
+   "findings": [
+    {
+     "on": [
+      "net:LG"
+     ],
+     "what": "longest island in the deep search",
+     "value": 200.593,
+     "limit": 2000,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    }
+   ]
+  },
+  {
+   "station": "trip-deep-motor-short-hydro-one",
+   "verdict": "pass",
+   "says": "the longest of 7200 islands lived 169.2 ms, 0 of them over the rule",
+   "findings": [
+    {
+     "on": [
+      "net:LG"
+     ],
+     "what": "longest island in the deep search",
+     "value": 169.227,
+     "limit": 2000,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    }
+   ]
+  },
+  {
+   "station": "trip-deep-motor-short-hydro-quebec",
+   "verdict": "pass",
+   "says": "the longest of 7200 islands lived 1322 ms, 0 of them over the rule",
+   "findings": [
+    {
+     "on": [
+      "net:LG"
+     ],
+     "what": "longest island in the deep search",
+     "value": 1322.028,
+     "limit": 2000,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    }
+   ]
+  }
+ ]
+}

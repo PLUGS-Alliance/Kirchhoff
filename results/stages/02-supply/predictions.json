@@ -48,16 +48,16 @@
  ],
  "stage": 2,
  "stamp": {
-  "bench": "117 files of graders@4dc1fa7081b5",
-  "id": "0c16c2ebd6d7",
-  "limits": "requirements/limits/micro-inverter.json@c9b023693e2f",
-  "pool": "24 files@d0394692e219",
+  "bench": "192 files of graders@5f5acbb697f4",
+  "id": "f2c1df59761d",
+  "limits": "requirements/limits/micro-inverter.json@ef3bd5a77b68",
+  "pool": "26 files@6dfbf90cc9ee",
   "specification": "PLUGS Specification, Part 1 (plug-connected devices), micro-inverter class rev 0, common rev 0, PLUGS-Alliance/plugs@a3e957b",
   "specification_files": {
    "specification/classes/micro-inverter.json": "08be0db8ee2b8d31471fff7485829d655ea0d44022430b35fa31d1d564b95127",
    "specification/common.json": "b583be2918be0508564c13b184861b2d95b28370a1bd83d3189ca4cddfbb5820"
   },
-  "tests": "requirements/micro-inverter.json@ac469d1044db",
+  "tests": "requirements/micro-inverter.json@1802ac126bc7",
   "weights": "bench/weights.json@477975a134f1"
  }
 }

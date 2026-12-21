@@ -5,14 +5,16 @@
 //! the changed crate's proofs are tried by themselves. Then the quick stations run with the compiled control code, and
 //! no chip. A fault counts as found if a proof or a station refuses it, and the stations after the first one that
 //! does aren't asked (//planted/core's `ask_next`, proved). The sound changes have to pass them all. The exit code is 0
-//! only if nothing was missed and nothing sound refused. The stations, the changes, what the copy leaves out, the
-//! bazel words and how a finding is read are tests/control-faults.json's; bazel and the copy's twin are started
-//! through //run.
+//! only if nothing was missed and nothing sound refused. A file named with its folder, such as `specs/Lib.antt`, is one
+//! of the crate's folder, not of its plain folder: a fault that changes the specification and the code alike. The
+//! stations, the changes, the folders, what the copy leaves out, the bazel words and how a finding is read are
+//! tests/control-faults.json's; BAZEL names the program to run for Bazel and BAZEL_FLAGS adds options to each of its
+//! commands, as for the Python. Bazel and the copy's twin are started through //run.
 
 use planted::{copy_tree, json_file, real, start, stop, symlink};
 use planted_core::ask::ask_next;
 use planted_core::finding::{proof_refusal, refusal, Known};
-use planted_core::plan::{control_plan, in_turn, ControlPlan, Edit};
+use planted_core::plan::{control_plan, in_turn, place, ControlPlan, Edit};
 use planted_core::report::{case_line, control_json, control_summary, counted, known_line, Tried};
 use pypath::join;
 
@@ -33,14 +35,17 @@ struct Run {
 impl Run {
     /// What refuses this change: the proofs, or the first station that does.
     fn trial(&self, known: &mut Known, name: &str, edits: &[Edit], faulty: bool) -> Result<Vec<String>, String> {
-        let changed = join(&self.repository, &self.plan.changed);
-        if !pypath::is_dir(&changed) {
-            return Err(format!("FileNotFoundError: [Errno 2] No such file or directory: '{}'", changed));
+        let crate_folder = join(&self.repository, &self.plan.crate_folder);
+        for folder in &self.plan.folders {
+            let changed = join(&crate_folder, folder);
+            if !pypath::is_dir(&changed) {
+                return Err(format!("FileNotFoundError: [Errno 2] No such file or directory: '{}'", changed));
+            }
+            pypath::remove_tree(&changed);
+            copy_tree(&join(&join(&self.out, "as-it-is"), folder), &changed, &[])?;
         }
-        pypath::remove_tree(&changed);
-        copy_tree(&join(&self.out, "as-it-is"), &changed, &[])?;
         for edit in edits {
-            let path = join(&changed, &edit.file);
+            let path = join(&crate_folder, &place(&self.plan, &edit.file));
             let text = pypath::read_text(&path)?;
             let times = text.matches(edit.old.as_str()).count();
             if times != 1 {
@@ -58,11 +63,11 @@ impl Run {
         if !edited {
             known.clear();
         }
-        let proof = start("bazel", &self.plan.proof, Some(&self.repository))?;
+        let proof = bazel(&self.plan.proof, &self.repository)?;
         if let Some(line) = proof_refusal(&self.plan, &format!("{}{}", proof.stdout, proof.stderr)) {
             refused.push(line);
         }
-        let made = start("bazel", &self.plan.build, Some(&self.repository))?;
+        let made = bazel(&self.plan.build, &self.repository)?;
         if !made.passed {
             return Err(format!(
                 "{}: the changed program does not compile, which shows nothing\n{}",
@@ -91,6 +96,30 @@ impl Run {
         }
         Ok(refused)
     }
+}
+
+/// Bazel, started in the copy: the program BAZEL names (`bazel` if none), the command, BAZEL_FLAGS split at white
+/// space, and the rest of the words.
+fn bazel(words: &[String], repository: &str) -> Result<planted::Done, String> {
+    let program = match std::env::var("BAZEL") {
+        Ok(program) => program,
+        Err(_) => String::from("bazel"),
+    };
+    let flags = match std::env::var("BAZEL_FLAGS") {
+        Ok(flags) => flags,
+        Err(_) => String::new(),
+    };
+    let mut all = Vec::new();
+    if let Some(command) = words.first() {
+        all.push(command.clone());
+    }
+    for flag in flags.split_whitespace() {
+        all.push(String::from(flag));
+    }
+    for word in words.iter().skip(1) {
+        all.push(word.clone());
+    }
+    start(&program, &all, Some(repository))
 }
 
 /// The design with the specification's rules beside it, as `spec.composed_data` gives it, written as
@@ -150,7 +179,9 @@ fn main() {
     // What each change starts from, whatever happens to this repository meanwhile.
     let as_it_is = join(&out, "as-it-is");
     pypath::remove_tree(&as_it_is);
-    or_stop(copy_tree(&join(&repository, &plan.changed), &as_it_is, &[]));
+    for folder in &plan.folders {
+        or_stop(copy_tree(&join(&join(&repository, &plan.crate_folder), folder), &join(&as_it_is, folder), &[]));
+    }
     or_stop(pypath::write_text(&join(&out, "device.json"), &or_stop(composed(&root, &plan.design))));
     // The copy finds Rattle where this repository does.
     let rattle = join(&out, "rattle");

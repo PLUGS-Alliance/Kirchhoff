@@ -1,0 +1,709 @@
+ ["8", "7.5 mm", "15 mm", "1.8 mm", "1.8 mm", "1.1 mm"],
+        ["9", "2.5 mm", "15 mm", "1.8 mm", "1.8 mm", "1.1 mm"],
+        ["11", "-7.5 mm", "15 mm", "1.8 mm", "1.8 mm", "1.1 mm"],
+        ["12", "-12.5 mm", "15 mm", "1.8 mm", "1.8 mm", "1.1 mm"]
+      ]
+    },
+    "MKDSN-2": {
+      "source": "phoenix",
+      "mark": "E",
+      "body": ["-5.08 mm", "-4.75 mm", "5.08 mm", "4.75 mm"],
+      "height": "18.5 mm",
+      "pads": [["1", "-2.54 mm", "0 mm", "2.6 mm", "3 mm", "1.3 mm"], ["2", "2.54 mm", "0 mm", "2.6 mm", "3 mm", "1.3 mm"]]
+    },
+    "X2-22": {
+      "source": "tdk-x2",
+      "mark": "K",
+      "body": ["-13.25 mm", "-5.5 mm", "13.25 mm", "5.5 mm"],
+      "height": "20.5 mm",
+      "pads": [["1", "-11.25 mm", "0 mm", "2 mm", "2 mm", "1.1 mm"], ["2", "11.25 mm", "0 mm", "2 mm", "2 mm", "1.1 mm"]]
+    },
+    "X2-15": {
+      "source": "tdk-x2",
+      "mark": "E",
+      "body": ["-9 mm", "-4.25 mm", "9 mm", "4.25 mm"],
+      "height": "14.5 mm",
+      "pads": [["1", "-7.5 mm", "0 mm", "2 mm", "2 mm", "1.1 mm"], ["2", "7.5 mm", "0 mm", "2 mm", "2 mm", "1.1 mm"]]
+    },
+    "disc-10": {
+      "source": "murata-y, with the greatest pitch that its leads allow",
+      "mark": "E",
+      "body": ["-6 mm", "-3.5 mm", "6 mm", "3.5 mm"],
+      "height": "15 mm",
+      "pads": [["1", "-5 mm", "0 mm", "1.8 mm", "1.8 mm", "1 mm"], ["2", "5 mm", "0 mm", "1.8 mm", "1.8 mm", "1 mm"]]
+    },
+    "X2-15-small": {
+      "source": "tdk-x2",
+      "mark": "K",
+      "body": ["-9 mm", "-2.5 mm", "9 mm", "2.5 mm"],
+      "height": "10.5 mm",
+      "pads": [["1", "-7.5 mm", "0 mm", "2 mm", "2 mm", "1.1 mm"], ["2", "7.5 mm", "0 mm", "2 mm", "2 mm", "1.1 mm"]]
+    },
+    "choke": {
+      "source": "wurth-choke",
+      "mark": "K",
+      "body": ["-13.75 mm", "-9.25 mm", "13.75 mm", "9.25 mm"],
+      "height": "33 mm",
+      "pads": [
+        ["1", "-5 mm", "6 mm", "2.5 mm", "2.5 mm", "1.3 mm"],
+        ["2", "5 mm", "6 mm", "2.5 mm", "2.5 mm", "1.3 mm"],
+        ["3", "5 mm", "-6 mm", "2.5 mm", "2.5 mm", "1.3 mm"],
+        ["4", "-5 mm", "-6 mm", "2.5 mm", "2.5 mm", "1.3 mm"]
+      ]
+    },
+    "disc-7mm5": {
+      "source": "littelfuse-mov",
+      "mark": "E",
+      "body": ["-8.5 mm", "-3 mm", "8.5 mm", "3 mm"],
+      "height": "20 mm",
+      "pads": [
+        ["1", "-3.75 mm", "0 mm", "2.2 mm", "2.2 mm", "1.2 mm"],
+        ["2", "3.75 mm", "0 mm", "2.2 mm", "2.2 mm", "1.2 mm"]
+      ]
+    },
+    "block-7mm62": {
+      "source": "wurth-block",
+      "mark": "K",
+      "body": ["-7.62 mm", "-4.9 mm", "7.62 mm", "4.9 mm"],
+      "height": "13.8 mm",
+      "pads": [
+        ["1", "-3.81 mm", "0 mm", "2.6 mm", "2.6 mm", "1.5 mm"],
+        ["2", "3.81 mm", "0 mm", "2.6 mm", "2.6 mm", "1.5 mm"]
+      ]
+    },
+    "axial-fuse": {
+      "source": "littelfuse, and a pitch chosen here",
+      "mark": "E",
+      "body": ["-10 mm", "-2.6 mm", "10 mm", "2.6 mm"],
+      "height": "5.3 mm",
+      "pads": [["1", "-11.25 mm", "0 mm", "2 mm", "2 mm", "1 mm"], ["2", "11.25 mm", "0 mm", "2 mm", "2 mm", "1 mm"]]
+    },
+    "coil-12": {
+      "source": "wurth-coil",
+      "mark": "K",
+      "body": ["-6 mm", "-6 mm", "6 mm", "6 mm"],
+      "height": "10 mm",
+      "pads": [["1", "0 mm", "4.95 mm", "5.4 mm", "2.9 mm"], ["2", "0 mm", "-4.95 mm", "5.4 mm", "2.9 mm"]]
+    },
+    "LQFP-32": {
+      "source": "stm32, Figure 44",
+      "mark": "K",
+      "body": ["-3.5 mm", "-3.5 mm", "3.5 mm", "3.5 mm"],
+      "height": "1.6 mm",
+      "pads": [
+        ["1", "-4.25 mm", "-2.8 mm", "1.2 mm", "0.5 mm"],
+        ["2", "-4.25 mm", "-2 mm", "1.2 mm", "0.5 mm"],
+        ["3", "-4.25 mm", "-1.2 mm", "1.2 mm", "0.5 mm"],
+        ["4", "-4.25 mm", "-0.4 mm", "1.2 mm", "0.5 mm"],
+        ["5", "-4.25 mm", "0.4 mm", "1.2 mm", "0.5 mm"],
+        ["6", "-4.25 mm", "1.2 mm", "1.2 mm", "0.5 mm"],
+        ["7", "-4.25 mm", "2 mm", "1.2 mm", "0.5 mm"],
+        ["8", "-4.25 mm", "2.8 mm", "1.2 mm", "0.5 mm"],
+        ["9", "-2.8 mm", "4.25 mm", "0.5 mm", "1.2 mm"],
+        ["10", "-2 mm", "4.25 mm", "0.5 mm", "1.2 mm"],
+        ["11", "-1.2 mm", "4.25 mm", "0.5 mm", "1.2 mm"],
+        ["12", "-0.4 mm", "4.25 mm", "0.5 mm", "1.2 mm"],
+        ["13", "0.4 mm", "4.25 mm", "0.5 mm", "1.2 mm"],
+        ["14", "1.2 mm", "4.25 mm", "0.5 mm", "1.2 mm"],
+        ["15", "2 mm", "4.25 mm", "0.5 mm", "1.2 mm"],
+        ["16", "2.8 mm", "4.25 mm", "0.5 mm", "1.2 mm"],
+        ["17", "4.25 mm", "2.8 mm", "1.2 mm", "0.5 mm"],
+        ["18", "4.25 mm", "2 mm", "1.2 mm", "0.5 mm"],
+        ["19", "4.25 mm", "1.2 mm", "1.2 mm", "0.5 mm"],
+        ["20", "4.25 mm", "0.4 mm", "1.2 mm", "0.5 mm"],
+        ["21", "4.25 mm", "-0.4 mm", "1.2 mm", "0.5 mm"],
+        ["22", "4.25 mm", "-1.2 mm", "1.2 mm", "0.5 mm"],
+        ["23", "4.25 mm", "-2 mm", "1.2 mm", "0.5 mm"],
+        ["24", "4.25 mm", "-2.8 mm", "1.2 mm", "0.5 mm"],
+        ["25", "2.8 mm", "-4.25 mm", "0.5 mm", "1.2 mm"],
+        ["26", "2 mm", "-4.25 mm", "0.5 mm", "1.2 mm"],
+        ["27", "1.2 mm", "-4.25 mm", "0.5 mm", "1.2 mm"],
+        ["28", "0.4 mm", "-4.25 mm", "0.5 mm", "1.2 mm"],
+        ["29", "-0.4 mm", "-4.25 mm", "0.5 mm", "1.2 mm"],
+        ["30", "-1.2 mm", "-4.25 mm", "0.5 mm", "1.2 mm"],
+        ["31", "-2 mm", "-4.25 mm", "0.5 mm", "1.2 mm"],
+        ["32", "-2.8 mm", "-4.25 mm", "0.5 mm", "1.2 mm"]
+      ]
+    },
+    "relay-rt": {
+      "source": "te-rt, its drawing, with the pins in their usual 5 mm grid, and pads that leave 3.1 mm between the contacts",
+      "mark": "E",
+      "body": ["-14.5 mm", "-6.35 mm", "14.5 mm", "6.35 mm"],
+      "height": "15.7 mm",
+      "pads": [
+        ["A1", "-12.5 mm", "3.75 mm", "2.2 mm", "2.2 mm", "1.3 mm"],
+        ["A2", "-12.5 mm", "-3.75 mm", "2.2 mm", "2.2 mm", "1.3 mm"],
+        ["11", "7.5 mm", "3.75 mm", "1.9 mm", "3 mm", "1.3 mm"],
+        ["11", "7.5 mm", "-3.75 mm", "1.9 mm", "3 mm", "1.3 mm"],
+        ["14", "12.5 mm", "3.75 mm", "1.9 mm", "3 mm", "1.3 mm"],
+        ["14", "12.5 mm", "-3.75 mm", "1.9 mm", "3 mm", "1.3 mm"]
+      ]
+    },
+    "SOT-23": {
+      "source": "bss138, and KiCad",
+      "mark": "E",
+      "body": ["-700 um", "-1.5 mm", "700 um", "1.5 mm"],
+      "height": "1.1 mm",
+      "pads": [["1", "-1 mm", "-950 um", "900 um", "800 um"], ["2", "-1 mm", "950 um", "900 um", "800 um"], ["3", "1 mm", "0 mm", "900 um", "800 um"]]
+    },
+    "SOT-223": {
+      "source": "kicad-lands",
+      "mark": "E",
+      "body": ["-1.75 mm", "-3.25 mm", "1.75 mm", "3.25 mm"],
+      "height": "1.8 mm",
+      "pads": [
+        ["1", "-3.15 mm", "-2.3 mm", "2 mm", "1.5 mm"],
+        ["2", "-3.15 mm", "0 mm", "2 mm", "1.5 mm"],
+        ["3", "-3.15 mm", "2.3 mm", "2 mm", "1.5 mm"],
+        ["2", "3.15 mm", "0 mm", "2 mm", "3.8 mm"]
+      ]
+    },
+    "header-4": {
+      "source": "kicad-lands",
+      "mark": "E",
+      "body": ["-1.27 mm", "-5.08 mm", "1.27 mm", "5.08 mm"],
+      "height": "8.5 mm",
+      "pads": [
+        ["1", "0 mm", "-3.81 mm", "1.7 mm", "1.7 mm", "1 mm"],
+        ["2", "0 mm", "-1.27 mm", "1.7 mm", "1.7 mm", "1 mm"],
+        ["3", "0 mm", "1.27 mm", "1.7 mm", "1.7 mm", "1 mm"],
+        ["4", "0 mm", "3.81 mm", "1.7 mm", "1.7 mm", "1 mm"]
+      ]
+    },
+    "crystal-5032": {
+      "source": "typical, two pads of a 5 by 3.2 mm crystal",
+      "mark": "E",
+      "body": ["-2.5 mm", "-1.6 mm", "2.5 mm", "1.6 mm"],
+      "height": "1.3 mm",
+      "pads": [["1", "-1.85 mm", "0 mm", "2 mm", "2.4 mm"], ["2", "1.85 mm", "0 mm", "2 mm", "2.4 mm"]]
+    },
+    "0603-LED": {
+      "source": "vishay-crcw",
+      "mark": "K",
+      "body": ["-0.8 mm", "-0.4 mm", "0.8 mm", "0.4 mm"],
+      "height": "0.8 mm",
+      "pads": [["1", "-0.75 mm", "0 mm", "0.75 mm", "1 mm"], ["2", "0.75 mm", "0 mm", "0.75 mm", "1 mm"]]
+    }
+  },
+  "types": {
+    "fet-200": {
+      "part": "IPB107N20N3 G",
+      "maker": "Infineon",
+      "source": "infineon",
+      "mark": "K",
+      "land": "TO-263",
+      "ground": "S",
+      "pins": [
+        {"pin": "1", "name": "G", "role": "input", "min": "-20 V", "max": "20 V"},
+        {"pin": "2", "name": "D", "role": "pulls", "max": "200 V"},
+        {"pin": "3", "name": "S", "role": "passive"}
+      ],
+      "heat": {
+        "inside": ["500 mK/W", "K", "infineon, p. 2, junction to case"],
+        "ceiling": ["150 degC", "K", "design, 25 degrees below its limit of 175"],
+        "mass": ["1.4 g", "?", "typical"]
+      },
+      "model": {
+        "on": ["15.5 mohm", "E", "infineon, Figure 9, at 100 degC"],
+        "charge": ["65 nC", "K", "infineon, p. 3"],
+        "output": ["4 nF", "E", "infineon, p. 3, so at 0 V that its 401 pF at 100 V comes out"],
+        "most_volts": ["200 V", "K", "infineon, p. 2"],
+        "most_peak": ["352 A", "K", "infineon, p. 1"],
+        "body": ["1 V", "K", "infineon, p. 3, typical"],
+        "fall": ["11 ns", "K", "infineon, p. 3, typical, at 44 A"]
+      }
+    },
+    "fet-600": {
+      "part": "IPD60R180P7",
+      "maker": "Infineon",
+      "source": "infineon-p7",
+      "mark": "K",
+      "land": "TO-252",
+      "ground": "S",
+      "pins": [
+        {"pin": "1", "name": "G", "role": "input", "min": "-20 V", "max": "20 V"},
+        {"pin": "2", "name": "D", "role": "passive", "max": "600 V"},
+        {"pin": "3", "name": "S", "role": "passive"}
+      ],
+      "heat": {
+        "inside": ["1.74 K/W", "K", "infineon-p7"],
+        "ceiling": ["125 degC", "K", "design, 25 degrees below its limit of 150"],
+        "mass": ["330 mg", "?", "typical"]
+      },
+      "model": {
+        "on": ["250 mohm", "E", "infineon-p7, between its figures at 25 and 150 degC"],
+        "most_volts": ["600 V", "K", "infineon-p7"],
+        "output": ["600 pF", "E", "infineon-p7, so at 0 V that its 19 pF at 400 V comes out"],
+        "body": ["900 mV", "K", "infineon-p7, typical"]
+      }
+    },
+    "diode-sic": {
+      "part": "C4D02120E",
+      "maker": "Wolfspeed",
+      "source": "wolfspeed",
+      "mark": "K",
+      "land": "TO-252-diode",
+      "ground": "K",
+      "pins": [{"pin": "1", "name": "K", "role": "passive"}, {"pin": "2", "name": "A", "role": "passive", "min": "-1000 V"}],
+      "heat": {
+        "slope": ["2000 ppm", "E", "wolfspeed, p. 2, from 1.65 V at 100 degC to 1.9 V at 175 degC, at 2 A"],
+        "inside": ["2.5 K/W", "K", "wolfspeed, p. 2"],
+        "ceiling": ["150 degC", "K", "design, 25 degrees below its limit of 175"],
+        "mass": ["330 mg", "?", "typical"]
+      },
+      "model": {
+        "forward": ["900 mV", "E", "wolfspeed, p. 2, so at 2 A that 1.65 V comes out, between its 1.4 V at 25 degC and 1.9 V at 175 degC"],
+        "slope": ["375 mohm", "E", "wolfspeed, p. 2, as forward"],
+        "junction": ["199 pF", "K", "wolfspeed, p. 2, at 0 V"],
+        "most_volts": ["1000 V", "K", "wolfspeed, p. 1, gives 1200 V, and the drawing library goes down to -1000 V"]
+      }
+    },
+    "diode-fast": {
+      "part": "ES1J",
+      "maker": "onsemi",
+      "source": "onsemi",
+      "mark": "K",
+      "land": "SMA",
+      "ground": "K",
+      "pins": [{"pin": "1", "name": "K", "role": "passive"}, {"pin": "2", "name": "A", "role": "passive", "min": "-600 V"}],
+      "heat": {
+        "inside": ["35 K/W", "?", "typical, junction to lead"],
+        "ceiling": ["125 degC", "K", "design, 25 degrees below its limit of 150"],
+        "mass": ["64 mg", "?", "typical"]
+      },
+      "model": {
+        "forward": ["1.2 V", "E", "onsemi, at most 1.7 V at 1 A"],
+        "slope": ["200 mohm", "E", "typical"],
+        "junction": ["8 pF", "E", "typical"],
+        "recovery": ["20 ns", "?", "typical, how long it goes on conducting backwards when it turns off"],
+        "recovery_least": ["1 ns", "?", "design, the worst for the clamp: a diode that gives nothing back"],
+        "most_volts": ["600 V", "K", "onsemi"]
+      }
+    },
+    "diode-clamp": {
+      "part": "STTH2R06U",
+      "maker": "STMicroelectronics",
+      "source": "st-clamp",
+      "mark": "K",
+      "land": "SMB",
+      "ground": "K",
+      "pins": [{"pin": "1", "name": "K", "role": "passive"}, {"pin": "2", "name": "A", "role": "passive", "min": "-600 V"}],
+      "heat": {
+        "inside": ["25 K/W", "K", "st-clamp, p. 2, junction to lead"],
+        "ceiling": ["150 degC", "K", "design, 25 degrees below its limit of 175"],
+        "mass": ["110 mg", "K", "st-clamp, p. 9"]
+      },
+      "model": {
+        "forward": ["1.05 V", "E", "st-clamp, Figure 2, its greatest at 25 degC is 1.5 V at 1 A"],
+        "slope": ["450 mohm", "E", "st-clamp, as forward"],
+        "junction": ["16 pF", "E", "st-clamp, Figure 10, at 4 V"],
+        "recovery": ["30 ns", "K", "st-clamp, p. 3, at most"],
+        "recovery_least": ["1 ns", "?", "design, the worst for the clamp: a diode that gives nothing back"],
+        "most_volts": ["600 V", "K", "st-clamp"]
+      }
+    },
+    "bulk": {
+      "part": "UPW1J222MHD",
+      "maker": "Nichicon",
+      "source": "nichicon",
+      "mark": "K",
+      "land": "radial-18",
+      "ground": "-",
+      "capacitor": "yes",
+      "pins": [
+        {"pin": "1", "name": "+", "role": "passive", "min": "-1 V", "max": "63 V"},
+        {"pin": "2", "name": "-", "role": "passive"}
+      ],
+      "heat": {
+        "inside": ["3 K/W", "?", "typical, core to can"],
+        "ceiling": ["95 degC", "K", "design, 10 degrees below its limit of 105"],
+        "mass": ["13 g", "?", "typical"]
+      },
+      "model": {
+        "series": ["28 mohm", "K", "nichicon, at 100 kHz and 20 degC"],
+        "most_ripple": ["2.72 A", "K", "nichicon, at 120 Hz"],
+        "most_volts": ["63 V", "K", "nichicon"]
+      }
+    },
+    "mlcc-100V": {
+      "part": "C3225X7S2A475K200AB",
+      "maker": "TDK",
+      "source": "tdk-4u7",
+      "mark": "E",
+      "land": "1210",
+      "ground": "2",
+      "capacitor": "yes",
+      "pins": [
+        {"pin": "1", "name": "1", "role": "passive", "min": "-100 V", "max": "100 V"},
+        {"pin": "2", "name": "2", "role": "passive"}
+      ],
+      "model": {"series": ["4 mohm", "?", "typical, at 100 kHz"]}
+    },
+    "mlcc-250V": {
+      "part": "C3225X7R2E104M200AE",
+      "maker": "TDK",
+      "source": "tdk-100n",
+      "mark": "K",
+      "land": "1210",
+      "ground": "2",
+      "capacitor": "yes",
+      "pins": [
+        {"pin": "1", "name": "1", "role": "passive", "min": "-250 V", "max": "250 V"},
+        {"pin": "2", "name": "2", "role": "passive"}
+      ],
+      "model": {"series": ["20 mohm", "?", "typical, at 100 kHz"]}
+    },
+    "mlcc-25V": {
+      "part": "a 25 V X7R ceramic",
+      "maker": "any",
+      "source": "typical",
+      "mark": "E",
+      "land": "1210",
+      "ground": "2",
+      "capacitor": "yes",
+      "pins": [
+        {"pin": "1", "name": "1", "role": "passive", "min": "-25 V", "max": "25 V"},
+        {"pin": "2", "name": "2", "role": "passive"}
+      ]
+    },
+    "mlcc-50V": {
+      "part": "a 50 V X7R or C0G ceramic",
+      "maker": "any",
+      "source": "typical",
+      "mark": "E",
+      "land": "0603",
+      "ground": "2",
+      "capacitor": "yes",
+      "pins": [
+        {"pin": "1", "name": "1", "role": "passive", "min": "-50 V", "max": "50 V"},
+        {"pin": "2", "name": "2", "role": "passive"}
+      ]
+    },
+    "film-x2": {
+      "part": "B32923C3105K000",
+      "maker": "TDK",
+      "source": "tdk-x2",
+      "mark": "E",
+      "heat": {"inside": ["20 K/W", "?", "typical"], "ceiling": ["110 degC", "E", "tdk-x2, less 15 degrees for its life"], "mass": ["5 g", "?", "typical"]},
+      "land": "X2-22",
+      "ground": "2",
+      "capacitor": "yes",
+      "pins": [
+        {"pin": "1", "name": "1", "role": "passive", "min": "-630 V", "max": "630 V"},
+        {"pin": "2", "name": "2", "role": "passive"}
+      ],
+      "model": {"series": ["20 mohm", "?", "typical, at 100 kHz"]}
+    },
+    "film-x2-small": {
+      "part": "B32922C3104K000",
+      "maker": "TDK",
+      "source": "tdk-x2",
+      "mark": "E",
+      "heat": {"inside": ["20 K/W", "?", "typical"], "ceiling": ["110 degC", "E", "tdk-x2, less 15 degrees for its life"], "mass": ["5 g", "?", "typical"]},
+      "land": "X2-15-small",
+      "ground": "2",
+      "capacitor": "yes",
+      "pins": [
+        {"pin": "1", "name": "1", "role": "passive", "min": "-630 V", "max": "630 V"},
+        {"pin": "2", "name": "2", "role": "passive"}
+      ],
+      "model": {"series": ["50 mohm", "?", "typical, at 100 kHz"]}
+    },
+    "chip-0603": {
+      "part": "CRCW0603",
+      "maker": "Vishay",
+      "source": "vishay-crcw",
+      "mark": "K",
+      "land": "0603",
+      "most_volts": ["75 V", "K", "vishay-crcw"],
+      "pins": [{"pin": "1", "name": "1", "role": "passive"}, {"pin": "2", "name": "2", "role": "passive"}]
+    },
+    "chip-0805": {
+      "part": "CRCW0805",
+      "maker": "Vishay",
+      "source": "vishay-crcw",
+      "mark": "K",
+      "land": "0805",
+      "most_volts": ["150 V", "K", "vishay-crcw"],
+      "pins": [{"pin": "1", "name": "1", "role": "passive"}, {"pin": "2", "name": "2", "role": "passive"}]
+    },
+    "chip-1206": {
+      "part": "CRCW1206",
+      "maker": "Vishay",
+      "source": "vishay-crcw",
+      "mark": "K",
+      "heat": {"slope": ["0 ppm", "E", "typical, a thick film hardly changes"], "inside": ["32 K/W", "E", "typical, from the film of a 1206 to its two ends"], "ceiling": ["120 degC", "E", "vishay-crcw, 0.1 W of its 0.25 W, on the line from 70 to 155 degC"], "mass": ["10 mg", "?", "typical"]},
+      "land": "1206",
+      "most_volts": ["200 V", "K", "vishay-crcw"],
+      "pins": [{"pin": "1", "name": "1", "role": "passive"}, {"pin": "2", "name": "2", "role": "passive"}]
+    },
+    "shunt": {
+      "part": "WSL2512R0200FEA",
+      "maker": "Vishay Dale",
+      "source": "vishay-wsl",
+      "mark": "K",
+      "land": "2512",
+      "pins": [{"pin": "1", "name": "1", "role": "passive"}, {"pin": "2", "name": "2", "role": "passive"}],
+      "heat": {
+        "inside": ["20 K/W", "?", "typical"],
+        "ceiling": ["145 degC", "K", "design, 25 degrees below its limit of 170"],
+        "mass": ["100 mg", "?", "typical"]
+      }
+    },
+    "resistor-3W": {
+      "part": "PR03",
+      "maker": "Vishay",
+      "source": "vishay-pr",
+      "mark": "K",
+      "land": "axial-3W",
+      "pins": [{"pin": "1", "name": "1", "role": "passive"}, {"pin": "2", "name": "2", "role": "passive"}],
+      "heat": {
+        "slope": ["0 ppm", "E", "design, it burns what the transformer leaks, however hot it is"],
+        "inside": ["20 K/W", "?", "typical, hot spot to coat"],
+        "ceiling": ["180 degC", "K", "design, far below its limit of 250"],
+        "mass": ["1.5 g", "?", "typical"]
+      }
+    },
+    "driver": {
+      "part": "UCC21520DW",
+      "maker": "Texas Instruments",
+      "source": "ti-ucc",
+      "mark": "K",
+      "land": "SOIC-16W",
+      "sides": [
+        {"name": "in", "ground": "GND", "supply": "VCCI"},
+        {"name": "b", "ground": "VSSB", "supply": "VDDB"},
+        {"name": "a", "ground": "VSSA", "supply": "VDDA"}
+      ],
+      "pins": [
+        {"pin": "1", "name": "INA", "role": "input", "side": "in", "min": "-500 mV", "max": "18 V"},
+        {"pin": "2", "name": "INB", "role": "input", "side": "in", "min": "-500 mV", "max": "18 V"},
+        {"pin": "3", "name": "VCCI", "role": "power_in", "side": "in", "min": "3 V", "max": "18 V"},
+        {"pin": "4", "name": "GND", "role": "passive", "side": "in"},
+        {"pin": "5", "name": "DIS", "role": "input", "side": "in", "min": "-500 mV", "max": "18 V"},
+        {"pin": "6", "name": "DT", "role": "passive", "side": "in", "min": "-500 mV", "max": "18 V"},
+        {"pin": "7", "name": "NC", "role": "unused", "side": "in"},
+        {"pin": "8", "name": "VCCI", "role": "power_in", "side": "in", "min": "3 V", "max": "18 V"},
+        {"pin": "9", "name": "VSSB", "role": "passive", "side": "b"},
+        {"pin": "10", "name": "OUTB", "role": "output", "side": "b"},
+        {"pin": "11", "name": "VDDB", "role": "power_in", "side": "b", "min": "9.2 V", "max": "25 V"},
+        {"pin": "14", "name": "VSSA", "role": "passive", "side": "a"},
+        {"pin": "15", "name": "OUTA", "role": "output", "side": "a"},
+        {"pin": "16", "name": "VDDA", "role": "power_in", "side": "a", "min": "9.2 V", "max": "25 V"}
+      ],
+      "heat": {
+        "inside": ["33 K/W", "K", "ti-ucc, junction to top"],
+        "ceiling": ["125 degC", "K", "design, 25 degrees below its limit of 150"],
+        "mass": ["450 mg", "?", "typical"]
+      }
+    },
+    "ldo-100V": {
+      "part": "TPS7A4001DGN",
+      "maker": "Texas Instruments",
+      "source": "ti-tps",
+      "mark": "K",
+      "land": "HVSSOP-8",
+      "ground": "4",
+      "supply": "IN",
+      "pins": [
+        {"pin": "1", "name": "OUT", "role": "power_out", "min": "11.6 V", "max": "12.6 V"},
+        {"pin": "2", "name": "FB", "role": "input", "min": "-300 mV", "max": "3 V"},
+        {"pin": "3", "name": "NC1", "role": "unused"},
+        {"pin": "4", "name": "GND", "role": "passive"},
+        {"pin": "5", "name": "EN", "role": "input", "min": "-300 mV", "max": "100 V"},
+        {"pin": "6", "name": "NC2", "role": "unused"},
+        {"pin": "7", "name": "NC3", "role": "unused"},
+        {"pin": "8", "name": "IN", "role": "power_in", "min": "14 V", "max": "100 V"},
+        {"pin": "9", "name": "GND", "role": "passive"}
+      ],
+      "heat": {
+        "inside": ["15.5 K/W", "K", "ti-tps, junction to pad"],
+        "ceiling": ["110 degC", "K", "design, 15 degrees below its limit of 125"],
+        "mass": ["30 mg", "?", "typical"]
+      }
+    },
+    "module-12V": {
+      "part": "THM 3-4812WI",
+      "maker": "Traco Power",
+      "source": "traco",
+      "mark": "K",
+      "land": "DIP-24-THM",
+      "sides": [{"name": "in", "ground": "-IN", "supply": "+IN"}, {"name": "out", "ground": "-OUT"}],
+      "pins": [
+        {"pin": "2", "name": "-IN", "role": "passive", "side": "in"},
+        {"pin": "22", "name": "+IN", "role": "power_in", "side": "in", "min": "18 V", "max": "75 V"},
+        {"pin": "23", "name": "+IN", "role": "power_in", "side": "in", "min": "18 V", "max": "75 V"},
+        {"pin": "16", "name": "-OUT", "role": "passive", "side": "out"},
+        {"pin": "14", "name": "+OUT", "role": "power_out", "side": "out", "min": "11.4 V", "max": "12.6 V"}
+      ],
+      "heat": {
+        "inside": ["5 K/W", "?", "typical, inside to case"],
+        "ceiling": ["105 degC", "K", "traco, p. 4, its case"],
+        "mass": ["14 g", "K", "traco, p. 4"]
+      }
+    },
+    "flyback-sense": {
+      "part": "PQ 32/30 in N97, gapped, with a sense winding",
+      "maker": "TDK core, wound to order",
+      "source": "tdk-pq",
+      "mark": "E",
+      "land": "PQ-32-30",
+      "sides": [{"name": "primary"}, {"name": "secondary"}, {"name": "sense"}],
+      "pins": [
+        {"pin": "1", "name": "PV", "role": "passive", "side": "primary"},
+        {"pin": "2", "name": "PV", "role": "passive", "side": "primary"},
+        {"pin": "3", "name": "PV", "role": "passive", "side": "primary"},
+        {"pin": "4", "name": "SW", "role": "passive", "side": "primary"},
+        {"pin": "5", "name": "SW", "role": "passive", "side": "primary"},
+        {"pin": "6", "name": "SW", "role": "passive", "side": "primary"},
+        {"pin": "12", "name": "SA", "role": "passive", "side": "secondary"},
+        {"pin": "11", "name": "SA", "role": "passive", "side": "secondary"},
+        {"pin": "9", "name": "SR", "role": "passive", "side": "secondary"},
+        {"pin": "8", "name": "AR", "role": "passive", "side": "sense"},
+        {"pin": "7", "name": "AS", "role": "passive", "side": "sense"}
+      ],
+      "heat": {
+        "inside": ["4 K/W", "?", "typical, winding to its face"],
+        "ceiling": ["110 degC", "K", "design, the core loses least near 100 degC"],
+        "mass": ["80 g", "E", "tdk-pq, core set and an estimate for copper"]
+      },
+      "model": {
+        "primary_ohms": ["4 mohm", "?", "typical, 5 turns of litz with what the frequency adds"],
+        "secondary_ohms": ["60 mohm", "?", "typical, 18 turns of litz with what the frequency adds"],
+        "core": ["3 kohm", "?", "typical, across the primary"],
+        "winding": ["60 pF", "?", "typical, across the secondary"],
+        "area": ["127.5 mm2", "K", "tdk-pq, its smallest section"],
+        "most_flux": ["390 mT", "K", "tdk-pq, N97 at 100 degC"],
+        "core_loss": ["5.8 W", "K", "tdk-pq, at most, for a set at 200 mT, 100 kHz and 100 degC"],
+        "steep": ["250 %", "E", "typical, how the loss grows with the flux"]
+      }
+    },
+    "flyback": {
+      "part": "PQ 32/30 in N97, gapped",
+      "maker": "TDK core, wound to order",
+      "source": "tdk-pq",
+      "mark": "E",
+      "land": "PQ-32-30",
+      "sides": [{"name": "primary"}, {"name": "secondary"}, {"name": "sense"}],
+      "pins": [
+        {"pin": "1", "name": "PV", "role": "passive", "side": "primary"},
+        {"pin": "2", "name": "PV", "role": "passive", "side": "primary"},
+        {"pin": "3", "name": "PV", "role": "passive", "side": "primary"},
+        {"pin": "4", "name": "SW", "role": "passive", "side": "primary"},
+        {"pin": "5", "name": "SW", "role": "passive", "side": "primary"},
+        {"pin": "6", "name": "SW", "role": "passive", "side": "primary"},
+        {"pin": "12", "name": "SA", "role": "passive", "side": "secondary"},
+        {"pin": "11", "name": "SA", "role": "passive", "side": "secondary"},
+        {"pin": "9", "name": "SR", "role": "passive", "side": "secondary"},
+        {"pin": "8", "name": "AR", "role": "unused", "side": "sense"},
+        {"pin": "7", "name": "AS", "role": "unused", "side": "sense"}
+      ],
+      "heat": {
+        "inside": ["4 K/W", "?", "typical, winding to its face"],
+        "ceiling": ["110 degC", "K", "design, the core loses least near 100 degC"],
+        "mass": ["80 g", "E", "tdk-pq, core set and an estimate for copper"]
+      },
+      "model": {
+        "primary_ohms": ["4 mohm", "?", "typical, 5 turns of litz with what the frequency adds"],
+        "secondary_ohms": ["60 mohm", "?", "typical, 18 turns of litz with what the frequency adds"],
+        "core": ["3 kohm", "?", "typical, across the primary"],
+        "winding": ["60 pF", "?", "typical, across the secondary"],
+        "area": ["127.5 mm2", "K", "tdk-pq, its smallest section"],
+        "most_flux": ["390 mT", "K", "tdk-pq, N97 at 100 degC"],
+        "core_loss": ["5.8 W", "K", "tdk-pq, at most, for a set at 200 mT, 100 kHz and 100 degC"],
+        "steep": ["250 %", "E", "typical, how the loss grows with the flux"]
+      }
+    },
+    "panel-terminal": {
+      "part": "MKDSN 2,5/2-5,08",
+      "maker": "Phoenix Contact",
+      "source": "phoenix",
+      "mark": "K",
+      "land": "MKDSN-2",
+      "ground": "PV-",
+      "pins": [
+        {"pin": "1", "name": "PV+", "role": "power_out", "min": "26 V", "max": "45 V"},
+        {"pin": "2", "name": "PV-", "role": "power_return"}
+      ]
+    },
+    "mains-terminal": {
+      "part": "691216410002",
+      "maker": "Wuerth Elektronik",
+      "source": "wurth-block",
+      "mark": "K",
+      "land": "block-7mm62",
+      "ground": "N",
+      "pins": [
+        {"pin": "1", "name": "L", "role": "power_out", "min": "-187 V", "max": "187 V"},
+        {"pin": "2", "name": "N", "role": "power_return"}
+      ]
+    },
+    "fuse": {
+      "part": "021506.3MXP, 6.3 A time-lag",
+      "maker": "Littelfuse",
+      "source": "littelfuse",
+      "mark": "K",
+      "land": "axial-fuse",
+      "pins": [{"pin": "1", "name": "1", "role": "passive"}, {"pin": "2", "name": "2", "role": "passive"}],
+      "heat": {"inside": ["20 K/W", "?", "typical"], "ceiling": ["100 degC", "?", "typical"], "mass": ["1 g", "?", "typical"]},
+      "model": {"series": ["10.8 mohm", "K", "littelfuse, p. 2, when cold"],
+        "rated": ["6.3 A", "K", "littelfuse, p. 2"],
+        "melt": "128.75 A2s",
+        "breaking": ["1500 A", "K", "littelfuse, p. 2, at 250 V AC"]}
+    },
+    "chip-fuse": {
+      "part": "a 1 A 63 V chip fuse",
+      "maker": "any",
+      "source": "typical",
+      "mark": "E",
+      "land": "1206",
+      "pins": [{"pin": "1", "name": "1", "role": "passive"}, {"pin": "2", "name": "2", "role": "passive"}]
+    },
+    "choke": {
+      "part": "744824433, 3.3 mH 4 A",
+      "maker": "Wuerth Elektronik",
+      "source": "wurth-choke",
+      "mark": "K",
+      "land": "choke",
+      "sides": [{"name": "a"}, {"name": "b"}],
+      "pins": [
+        {"pin": "1", "name": "A1", "role": "passive", "side": "a"},
+        {"pin": "4", "name": "A2", "role": "passive", "side": "a"},
+        {"pin": "2", "name": "B1", "role": "passive", "side": "b"},
+        {"pin": "3", "name": "B2", "role": "passive", "side": "b"}
+      ],
+      "heat": {
+        "inside": ["5 K/W", "?", "typical"],
+        "ceiling": ["115 degC", "E", "typical, class B less 15 degrees"],
+        "mass": ["30 g", "?", "typical"]
+      },
+      "model": {
+        "series": ["35 mohm", "K", "wurth-choke, its greatest for each winding"],
+        "core": ["10 kohm", "?", "typical, its core as a resistor beside the leakage"]
+      }
+    },
+    "coil": {
+      "part": "7447709470, 47 uH",
+      "maker": "Wuerth Elektronik",
+      "source": "wurth-coil",
+      "mark": "K",
+      "land": "coil-12",
+      "pins": [{"pin": "1", "name": "1", "role": "passive"}, {"pin": "2", "name": "2", "role": "passive"}],
+      "heat": {
+        "inside": ["10 K/W", "?", "typical"],
+        "ceiling": ["115 degC", "E", "typical, 10 degrees below 125"],
+        "mass": ["6 g", "?", "typical"]
+      },
+      "model": {
+        "series": ["60 mohm", "K", "wurth-coil, its greatest at 20 degC"],
+        "most_peak": ["4.5 A", "K", "wurth-coil, its saturation current"],
+        "most_volts": ["120 V", "K", "wurth-coil, its operating voltage"],
+        "core": ["10 kohm", "?", "typical, its core as a resistor beside it"]
+      }
+    },
+    "varistor": {
+      "part": "V14P150P, with a phenolic coat",
+      "maker": "Littelfuse",
+      "source": "littelfuse-mov",
+      "mark": "K",
+      "heat": {"inside": ["20 K/W", "?", "typical"], "ceiling": ["105 degC", "E", "littelfuse-mov, with the phenolic 

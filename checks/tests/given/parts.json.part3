@@ -1,0 +1,124 @@
+als": {
+   "copper": [
+    3600,
+    "?",
+    "coil ~360 Ohm (12 V, from memory of the series) with 0.07 mm wire: l=360x0.00385/1.72e-5 = 80.6 m, V=310 mm3 = 2.8 g; +0.8 g contact carriers/terminals brass"
+   ],
+   "zinc": [
+    350,
+    "?",
+    "brass"
+   ],
+   "iron": [
+    2500,
+    "?",
+    "yoke, core, armature"
+   ],
+   "silver": [
+    176,
+    "?",
+    "contacts ~0.2 g AgSnO2 88/12 or similar Ag alloy (Cd-free per Omron listing)"
+   ],
+   "tin": [
+    47,
+    "?",
+    "12 % of contact + plating"
+   ],
+   "oxygen": [
+    7,
+    "?",
+    "SnO2"
+   ],
+   "nickel": [
+    10,
+    "?",
+    "plating"
+   ],
+   "plastic": [
+    5310,
+    "?",
+    "PBT bobbin, case, sealant"
+   ]
+  },
+  "doc": "https://www.farnell.com/datasheets/2092132.pdf",
+  "notes": "Contact alloy not confirmed (AgSnIn is a different suffix)."
+ },
+ "crystal": {
+  "part": "8 MHz SMD crystal",
+  "mass_mg": [
+   25,
+   "?",
+   "3.2x2.5x0.8 package ~25 mg typical"
+  ],
+  "materials": {
+   "ceramic": [
+    14,
+    "?",
+    "alumina"
+   ],
+   "iron": [
+    2.0,
+    "?",
+    "kovar lid Fe-Ni-Co"
+   ],
+   "nickel": [
+    1.8,
+    "?",
+    "kovar + plating"
+   ],
+   "cobalt": [
+    0.6,
+    "?",
+    "kovar 17 %"
+   ],
+   "silicon": [
+    0.5,
+    "?",
+    "quartz blank"
+   ],
+   "oxygen": [
+    0.5,
+    "?",
+    "quartz"
+   ],
+   "silver": [
+    0.5,
+    "?",
+    "conductive adhesive/electrode"
+   ],
+   "gold": [
+    0.2,
+    "?",
+    "plating"
+   ],
+   "tungsten": [
+    1.0,
+    "?",
+    "metallisation"
+   ],
+   "plastic": [
+    0.8,
+    "?",
+    "adhesive"
+   ],
+   "other": [
+    3.1,
+    "?",
+    "remainder to total mass; unlisted fillers, dopants, glue, plating"
+   ]
+  },
+  "doc": "none",
+  "notes": "Package not specified; 3.2x2.5 assumed."
+ },
+ "header": {
+  "part": "nothing: four bare holes",
+  "mass_mg": [
+   0,
+   "K",
+   "design"
+  ],
+  "materials": {},
+  "doc": "none",
+  "notes": "The factory's probe touches the holes, and no part is fitted."
+ }
+}
