@@ -1,13 +1,13 @@
 //! A house from its properties: R-values, areas, air changes and mass, turned into the four equivalent thermal
 //! parameters that the air and the mass need.
 //!
-//! The figures and the defaults are GridLAB-D's (`house_e::init`, `residential/house_e.cpp`, lines 1727 to 1889 of
-//! version 5.3.0). Where GridLAB-D counts in feet and Btu, the constant is written here in its own units and converted
-//! once, by [`crate::gld`].
+//! The method is GridLAB-D's (`house_e::init`, `residential/house_e.cpp`, lines 1727 to 1889 of version 5.3.0). The
+//! figures are not here: they come from a house's file, `places/houses/<id>.json`, and GridLAB-D's own defaults are in
+//! `places/houses/gridlabd-default.json`, each with the line it comes from. What stays in this file is the method:
+//! which areas make the envelope, and GridLAB-D's choice to count the air three times over for the surfaces that move
+//! with it (line 1760) and to take the air twice out of the mass (line 1883).
 
-use crate::gld;
-
-/// What a house is made of. Every field is in SI units. [`Properties::gridlabd`] gives GridLAB-D's defaults.
+/// What a house is made of. Every field is in SI units. A house's file gives them, by way of `homecheck`'s reader.
 #[derive(Clone)]
 pub struct Properties {
     /// Conditioned floor area, m².
@@ -20,8 +20,11 @@ pub struct Properties {
     pub aspect_ratio: f64,
     /// Window area over gross exterior wall area.
     pub window_wall_ratio: f64,
-    /// Doors, each 3 ft by 78 in. GridLAB-D rounds it down to a whole number.
+    /// Doors. GridLAB-D rounds it down to a whole number.
     pub doors: f64,
+    /// Each door's width and height, m.
+    pub door_width: f64,
+    pub door_height: f64,
     /// Interior wall area over exterior wall area.
     pub interior_exterior_wall_ratio: f64,
     /// The parts of the wall, ceiling and floor that face the outdoors.
@@ -34,7 +37,7 @@ pub struct Properties {
     pub rsi_floor: f64,
     pub rsi_window: f64,
     pub rsi_door: f64,
-    /// Air changes an hour by infiltration.
+    /// Air changes by infiltration, each second: 0.5 an hour is 0.5/3600.
     pub air_changes: f64,
     /// Heat capacity of the whole house per floor area, J/(K·m²), of which the air is a part.
     pub mass_per_floor_area: f64,
@@ -46,42 +49,14 @@ pub struct Properties {
     /// How much of the internal and of the solar gain warms the mass first, not the air.
     pub mass_internal_gain_fraction: f64,
     pub mass_solar_gain_fraction: f64,
+    /// The air's density, kg/m³, and its specific heat, J/(kg·K).
+    pub air_density: f64,
+    pub air_specific_heat: f64,
 }
 
-/// Air's density times its heat capacity at 80 °F, J/(m³·K): GridLAB-D's 0.0735 lb/ft³ and 0.2402 Btu/(lb·°F).
-pub fn air_volumetric_heat() -> f64 {
-    0.0735 * 0.2402 * gld::BTU / (gld::CUBIC_FOOT * gld::DEGREE_F)
-}
-
-impl Properties {
-    /// GridLAB-D's defaults. The five RSI values are 0 and must be given: GridLAB-D's own defaults for them depend on
-    /// its glazing tables and its levels of thermal integrity, which are not ported yet.
-    pub fn gridlabd() -> Properties {
-        Properties {
-            floor_area: 2500.0 * gld::SQUARE_FOOT,
-            stories: 1.0,
-            ceiling_height: 8.0 * gld::FOOT,
-            aspect_ratio: 1.5,
-            window_wall_ratio: 0.15,
-            doors: 4.0,
-            interior_exterior_wall_ratio: 1.5,
-            exterior_wall_fraction: 1.0,
-            exterior_ceiling_fraction: 1.0,
-            exterior_floor_fraction: 1.0,
-            rsi_roof: 0.0,
-            rsi_wall: 0.0,
-            rsi_floor: 0.0,
-            rsi_window: 0.0,
-            rsi_door: 0.0,
-            air_changes: 0.5,
-            mass_per_floor_area: 2.0 * gld::BTU / (gld::DEGREE_F * gld::SQUARE_FOOT),
-            surface_coefficient: 1.46 * gld::BTU / (gld::HOUR * gld::DEGREE_F * gld::SQUARE_FOOT),
-            glazing_shgc: 0.0,
-            window_transmission: 0.60,
-            mass_internal_gain_fraction: 0.5,
-            mass_solar_gain_fraction: 0.5,
-        }
-    }
+/// The air's heat capacity per volume, J/(m³·K).
+pub fn air_volumetric_heat(p: &Properties) -> f64 {
+    p.air_density * p.air_specific_heat
 }
 
 /// The house as the air and the mass see it.
@@ -133,6 +108,8 @@ pub fn etp(p: &Properties) -> Result<Etp, String> {
         ("rsi_door", p.rsi_door),
         ("mass_per_floor_area", p.mass_per_floor_area),
         ("surface_coefficient", p.surface_coefficient),
+        ("air_density", p.air_density),
+        ("air_specific_heat", p.air_specific_heat),
     ];
     for (name, value) in checks.iter() {
         if !(*value > 0.0) {
@@ -147,9 +124,9 @@ pub fn etp(p: &Properties) -> Result<Etp, String> {
     let gross_wall_area =
         2.0 * stories * (p.aspect_ratio + 1.0) * p.ceiling_height * (p.floor_area / p.aspect_ratio / stories).sqrt();
     let volume = p.ceiling_height * p.floor_area;
-    let air = air_volumetric_heat();
-    let infiltration_ua = p.air_changes * volume * air / gld::HOUR;
-    let door_area = doors * (3.0 * gld::FOOT) * (78.0 * gld::INCH);
+    let air = air_volumetric_heat(p);
+    let infiltration_ua = p.air_changes * volume * air;
+    let door_area = doors * p.door_width * p.door_height;
     let window_area = gross_wall_area * p.window_wall_ratio * p.exterior_wall_fraction;
     let net_wall_area = p.exterior_wall_fraction * gross_wall_area - window_area - door_area;
     let ceiling_area = p.floor_area * p.exterior_ceiling_fraction / stories;

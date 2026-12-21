@@ -1,0 +1,15 @@
+{
+  "about": "GridLAB-D's default house, with the check's three appliances, and electric resistance heat of 15 kW and a setpoint of 21 degC.",
+  "sources": {
+    "guess": "our choice for the check, 20 December 2026"
+  },
+  "kind": "house",
+  "like": "places/houses/gridlabd-default-furnished.json",
+  "heating": {
+    "kind": "resistance",
+    "capacity": ["15000 W", "?", "guess"]
+  },
+  "thermostat": {
+    "heat_setpoint": ["21 degC", "?", "guess"]
+  }
+}

@@ -82,9 +82,9 @@ fn slope(c: &Course, t: f64) -> f64 {
 /// How many seconds until the air first reaches `target`, °C, or `None` if it never does.
 ///
 /// The air's course has at most one turning point, so the time is found in the first stretch, from now to the turn or
-/// from the turn on, whose ends lie on both sides of the target. A bisection narrows it to a microsecond. GridLAB-D's
-/// solver (`gldcore/solvers/etp.cpp`) asks for 1e-8 hours, 36 microseconds.
-pub fn reaches(c: &Course, target: f64) -> Option<f64> {
+/// from the turn on, whose ends lie on both sides of the target. A bisection narrows it to `within` seconds, a solver
+/// setting of the station's. GridLAB-D's solver (`gldcore/solvers/etp.cpp`) asks for 1e-8 hours, 36 microseconds.
+pub fn reaches(c: &Course, target: f64, within: f64) -> Option<f64> {
     let gap = |t: f64| air(c, t) - target;
     let now = gap(0.0);
     if now == 0.0 {
@@ -108,7 +108,7 @@ pub fn reaches(c: &Course, target: f64) -> Option<f64> {
             return Some(*stop);
         }
         if (there > 0.0) != (from_gap > 0.0) {
-            return Some(narrow(&gap, from, *stop));
+            return Some(narrow(&gap, from, *stop, within));
         }
         from = *stop;
         from_gap = there;
@@ -129,15 +129,15 @@ pub fn reaches(c: &Course, target: f64) -> Option<f64> {
             return None;
         }
     }
-    Some(narrow(&gap, from, to))
+    Some(narrow(&gap, from, to, within))
 }
 
-fn narrow<F: Fn(f64) -> f64>(gap: &F, low: f64, high: f64) -> f64 {
+fn narrow<F: Fn(f64) -> f64>(gap: &F, low: f64, high: f64, within: f64) -> f64 {
     let mut lo = low;
     let mut hi = high;
     let below = gap(lo) < 0.0;
     let mut turns = 0;
-    while hi - lo > 1.0e-6 && turns < 200 {
+    while hi - lo > within && turns < 200 {
         let mid = 0.5 * (lo + hi);
         if (gap(mid) < 0.0) == below {
             lo = mid;

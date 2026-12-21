@@ -11,28 +11,63 @@ outdoors, the air's heat capacity, the mass's heat capacity, and the conductance
 moments when nothing but the temperatures changes, the air and the mass have an exact solution. The devices' power
 becomes heat in the house, and a furnace runs under a thermostat with a deadband and a wait after each switch.
 
-**Nothing here was measured on a real house.** The five houses are guesses at real ones, marked `?` in their files.
-The check says that the port does what GridLAB-D does. It doesn't say that GridLAB-D's house is right.
+**Nothing here was measured on a real house.** The houses are guesses at real ones, marked `?` in their files, beside
+GridLAB-D's own default house. The check says that the port does what GridLAB-D does. It doesn't say that GridLAB-D's
+house is right.
+
+## Code holds methods, files hold facts
+
+The code holds no figure of a house, a weather or a test, as `DATA-MODEL.md` asks. Each lives in one file, each
+figure written `[value with its unit, mark, source]`:
+
+| File | What it holds |
+|---|---|
+| `places/houses/gridlabd-default.json` | GridLAB-D 5.3.0's default house, each figure with the line of `house_e.cpp` it comes from |
+| `places/houses/bungalow-1960.json`, `new-two-storey.json` | Our two guessed houses. Each names the default under `like` and gives only what differs |
+| `places/houses/gridlabd-default-furnished.json`, `gridlabd-default-resistance.json` | The default house with the check's appliances, and with resistance heat |
+| `catalogue/parts/fridge-150W.json` and two more | The appliances, as part types |
+| `conditions/weather/made-up-cold-day.json` | The made-up cold day, as a weather series |
+| `stations/home-gridlabd.json` | The station: its cases, its limits and why each is what it is, its finding ids, its planted faults, and its solver settings |
+| `homecheck/literals.json` | The numbers the code may share with the data, each with the reason it is method |
+
+A house file may give a figure in any units: `30 h ft2 degF/BtuGLD`, `3.52 m2 K/W`, or a window's U-value in
+`BtuGLD/(h ft2 degF)`, which the reader turns into an RSI. A figure in the wrong kind of unit, such as a length where
+an area belongs, is refused. `BtuGLD` is GridLAB-D's Btu, 3,412 to a kilowatt-hour, 4 parts in 100,000 more than the
+international table's, and a check to a part in a billion has to know which one a figure is in.
+
+`homecheck literals` reads every number in the files a station's cases rest on and every number in the code of `home`
+and `homecheck`, and refuses a number that is in both, unless `homecheck/literals.json` lists it for that source file,
+with its reason, such as 86,400 seconds in a day. Whole numbers up to 10 are let through, since they count and index
+things in any code. With 5 limits and figures planted in a copy of the code, it refused all 5. `home/run.py` runs it
+before any case.
 
 ## What came out
 
-All five cases pass against GridLAB-D, run on 20 December 2026. The port and GridLAB-D agree to rounding.
+All five cases pass against GridLAB-D, run on 20 December 2026 with the proved build of `homecheck`, after the move
+to the data files. The port and GridLAB-D agree to rounding.
 
 | Case | Four figures apart | Air and mass apart, at worst over 1,440 minutes | Heating switches, here and in GridLAB-D | Furthest switch | Heat in the day |
 |---|---|---|---|---|---|
 | 1960s bungalow, floating | 4.9e-16 | 5.4e-13 K | 0 and 0 | | |
 | 1960s bungalow, gas furnace | 4.9e-16 | 4.8e-12 K | 499 and 499 | 0 s | 525.86 MJ in both |
 | New two-storey, gas furnace | 4.1e-16 | 1.9e-12 K | 198 and 198 | 0 s | 324.31 MJ in both |
-| GridLAB-D's default house, floating | 3.6e-16 | 6.3e-13 K | 0 and 0 | | |
-| GridLAB-D's default house, resistance heat | 3.6e-16 | 7.4e-13 K | 259 and 259 | 0 s | 739.80 MJ in both |
+| GridLAB-D's default house, floating | 3.5e-16 | 1.0e-12 K | 0 and 0 | | |
+| GridLAB-D's default house, resistance heat | 3.5e-16 | 2.0e-12 K | 264 and 264 | 0 s | 697.85 MJ in both |
 
-The limits were set and committed before the first comparison ran (`kirchhoff@d8bccfc`): the four figures within a
-part in a billion, a floating house within a microkelvin, a controlled house within 0.01 K, each switch within 2 s,
-and the day's heat within 0.1 %.
+The default house's two cases changed when its figures moved to `places/houses/gridlabd-default.json`. Before, they
+used R-1.67 windows and RSI values rounded to six places. Now they use GridLAB-D's own defaults exactly: two panes of
+low-e glass in a thermal-break frame, U 0.47 Btu/(h ft² °F), and R-values of 30, 19, 22 and 5. So the resistance case
+switches 264 times, not 259.
 
-**Planted faults.** `homecheck planted` changes one thing in the port's copy of a case, such as the air-to-mass
-conductance by 0.1 %, the air's capacity by 0.1 %, one device's heat by 1 %, the outdoors by 0.01 K, the thermostat's
-band by 1 % or its wait by one second. The judge caught all 34 faults that changed the port's answer, in the five cases.
+The limits were set and committed before the first comparison ran (`kirchhoff@ff19112` after the rebase): the four
+figures within a part in a billion, a floating house within a microkelvin, a controlled house within 0.01 K, each
+switch within 2 s, and the day's heat within 0.1 %. They are now in `stations/home-gridlabd.json`, with the reason
+for each.
+
+**Planted faults.** `homecheck planted` changes one thing in the port's copy of a case, as the station's `faults`
+list says, such as the air-to-mass conductance by 0.1 %, the air's capacity by 0.1 %, one device's heat by 1 %, the
+outdoors by 0.01 K, the thermostat's band by 1 % or its wait by one second. The judge caught all 34 faults that changed
+the port's answer, in the five cases.
 In two of them the thermostat never waits, since its cycles are longer than 120 s, so a longer wait changed nothing
 there. Those two are counted apart, as inert.
 
@@ -41,12 +76,11 @@ there. Those two are counted apart, as inert.
 ```
 docker build -t kirchhoff/gridlabd:5.3.0 home/gridlabd     # once: PNNL's release, checked by its sha256
 bazel build //homecheck
-python3 home/run.py                                        # every case: deck, GridLAB-D, judge
-bazel-bin/homecheck/homecheck planted home/cases/bungalow-1960-furnace.json results/home/bungalow-1960-furnace
+python3 home/run.py --planted                              # literals, then every case: deck, GridLAB-D, judge, faults
 ```
 
-`homecheck deck` writes the case as GridLAB-D's model, and `homecheck judge` runs the case in Rattle and judges
-GridLAB-D's answer. `home/run.py` only moves files and starts programs, since Rattle can't start a process. This is
+`homecheck deck STATION CASE OUT` writes the case as GridLAB-D's model, and `homecheck judge STATION CASE OUT` runs the
+case in Rattle and judges GridLAB-D's answer. Each verdict lists the files it rests on. `home/run.py` only moves files and starts programs, since Rattle can't start a process. This is
 the twin's pattern with ngspice. GridLAB-D runs in an Ubuntu 24.04 container, since PNNL's build needs a newer C
 library than Pop!_OS 22.04 has.
 
@@ -54,15 +88,15 @@ library than Pop!_OS 22.04 has.
 
 | File | What it holds |
 |---|---|
-| `src/house.rs` | Properties to the four figures, with GridLAB-D's defaults |
+| `src/house.rs` | Properties to the four figures: GridLAB-D's method, with no figure of its own |
 | `src/etp.rs` | The two temperatures' exact course, and when the air reaches a temperature |
 | `src/run.rs` | A house through time: devices, heating, thermostat, on GridLAB-D's whole-second clock |
 | `src/gld.rs` | GridLAB-D's units as it counts them. Its Btu is 1/3,412 of a kilowatt-hour |
-| `cases/*.json` | Five houses, each with its devices, heating, thermostat and a made-up cold day |
 | `gridlabd/Dockerfile` | GridLAB-D 5.3.0 from PNNL's GitHub release |
-| `../homecheck/` | The deck, the judge and the planted faults |
+| `../homecheck/` | The adapter: the readers of the data files, the deck, the judge, the planted faults and the literals check |
+| `MATH.md` | The mathematics of the house, and the papers behind it |
 
-Units are SI inside. A case gives RSI values in m²·K/W, as NRCan's EnerGuide files do.
+Units are SI inside.
 
 ## What is not ported yet
 

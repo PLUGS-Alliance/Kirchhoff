@@ -1,0 +1,30 @@
+{
+  "about": "A new two-storey house in Calgary, as we guess one built near Canada's 2020 code is: tight, well insulated, a smaller gas furnace. No real house was measured.",
+  "sources": {
+    "guess": "our guess at a new two-storey Calgary house, 20 December 2026, not a measured house"
+  },
+  "kind": "house",
+  "like": "places/houses/gridlabd-default.json",
+  "envelope": {
+    "floor_area": ["186 m2", "?", "guess"],
+    "storeys": ["2", "?", "guess"],
+    "ceiling_height": ["2.59 m", "?", "guess"],
+    "window_wall_ratio": ["0.15", "?", "guess"],
+    "doors": ["2", "?", "guess"],
+    "roof": ["8.8 m2 K/W", "?", "guess"],
+    "wall": ["4.2 m2 K/W", "?", "guess"],
+    "floor": ["3.5 m2 K/W", "?", "guess"],
+    "window": ["0.62 m2 K/W", "?", "guess"],
+    "door": ["1.0 m2 K/W", "?", "guess"],
+    "air_changes": ["0.15 /h", "?", "guess"],
+    "mass_per_floor_area": ["3 BtuGLD/(degF ft2)", "?", "guess: half again GridLAB-D's default, for drywall and contents"]
+  },
+  "heating": {
+    "kind": "gas",
+    "capacity": ["11723 W", "?", "guess: 40,000 Btu/h"]
+  },
+  "thermostat": {
+    "heat_setpoint": ["21 degC", "?", "guess"]
+  },
+  "appliances": ["catalogue/parts/fridge-150W.json", "catalogue/parts/plug-loads-400W.json", "catalogue/parts/lights-200W.json"]
+}

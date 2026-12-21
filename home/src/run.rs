@@ -58,6 +58,8 @@ pub struct Case {
     pub seconds: i64,
     /// A record every so many seconds.
     pub every: i64,
+    /// How closely, in seconds, the time at which the air reaches the thermostat's next temperature is found.
+    pub within: f64,
 }
 
 /// The house at one record.
@@ -205,7 +207,7 @@ pub fn run(case: &Case) -> Result<Outcome, String> {
             next = wait_ends;
         }
         if let Some(target) = watch {
-            if let Some(dt) = reaches(&now, target) {
+            if let Some(dt) = reaches(&now, target, case.within) {
                 let event = if dt < 1.0 { t + 1 } else { t + dt.ceil() as i64 };
                 if event < next {
                     next = event;

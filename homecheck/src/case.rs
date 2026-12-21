@@ -1,8 +1,47 @@
-//! A case: one house, its devices, its heating and thermostat, and its weather, read from a JSON file in SI units.
+//! A case of the home station: the station's file, `stations/home-gridlabd.json`, names its houses, its weather, its
+//! limits and its planted faults; one case of it is a house, a weather, a start and a length.
+//!
+//! Every figure comes from a file. The paths in the station's file are from the repository's root, which is the
+//! folder above the station's own folder.
 
+use crate::figure::{amount, figure, quantity, temperature, text};
+use crate::place::{differs, house, load};
 use home::house::{etp, Properties};
-use home::run::{Case, Device, Heating, Thermostat};
+use home::run::{Case, Heating};
 use json::Json;
+
+/// What the judge allows, from the station's `limits`.
+pub struct Limits {
+    /// The four parameters, as a part of GridLAB-D's.
+    pub parameters: f64,
+    /// The air and the mass at each record, K, for a house that floats and for one under its thermostat.
+    pub floating: f64,
+    pub controlled: f64,
+    /// Each start and stop of the heating, s.
+    pub switch: i64,
+    /// The heat over the run, as a part of GridLAB-D's.
+    pub heat: f64,
+    /// Two runs of the port are the same answer when no record differs by more than this, K.
+    pub same: f64,
+}
+
+/// How a planted fault changes its target.
+#[derive(Clone, Copy)]
+pub enum Change {
+    Times(f64),
+    Set(f64),
+    Add(f64),
+}
+
+/// One planted fault, from the station's `faults`.
+pub struct Fault {
+    pub id: String,
+    pub says: String,
+    pub target: String,
+    pub change: Change,
+    /// Planted only in a case whose thermostat acts.
+    pub controlled_only: bool,
+}
 
 pub struct Found {
     pub name: String,
@@ -12,30 +51,18 @@ pub struct Found {
     pub date: (i64, i64, i64),
     /// Whether the thermostat acts, so that switches are judged.
     pub controlled: bool,
+    pub limits: Limits,
+    pub faults: Vec<Fault>,
+    /// The files the case rests on, from the repository's root.
+    pub files: Vec<String>,
+    /// How far above the heating's setpoint GridLAB-D's cooling setpoint is put, K, so that it never cools.
+    pub cooling_above_heating: f64,
 }
 
-fn number(j: &Json, key: &str) -> Result<f64, String> {
-    match j.get(key) {
-        Some(Json::Number(text)) => match text.parse::<f64>() {
-            Ok(v) => Ok(v),
-            Err(_) => Err(format!("{} is not a number", key)),
-        },
-        Some(_) => Err(format!("{} is not a number", key)),
-        None => Err(format!("{} is missing", key)),
-    }
-}
-
-fn number_or(j: &Json, key: &str, default: f64) -> Result<f64, String> {
-    match j.get(key) {
-        None => Ok(default),
-        Some(_) => number(j, key),
-    }
-}
-
-fn text(j: &Json, key: &str) -> Result<String, String> {
-    match j.get(key) {
-        Some(Json::Text(t)) => Ok(t.clone()),
-        _ => Err(format!("{} is missing or not text", key)),
+fn need<T>(v: Option<T>, what: &str) -> Result<T, String> {
+    match v {
+        Some(x) => Ok(x),
+        None => Err(format!("{} is missing", what)),
     }
 }
 
@@ -46,109 +73,227 @@ fn part<'a>(j: &'a Json, key: &str) -> Result<&'a Json, String> {
     }
 }
 
-pub fn read(path: &str) -> Result<Found, String> {
-    let source = match std::fs::read_to_string(path) {
-        Ok(s) => s,
-        Err(_) => return Err(format!("couldn't read {}", path)),
-    };
-    let top = json::parse(&source)?;
-    let name = text(&top, "name")?;
-    let h = part(&top, "house")?;
-    let rsi = part(h, "rsi")?;
-    let mut p = Properties::gridlabd();
-    p.floor_area = number(h, "floor_area_m2")?;
-    p.stories = number_or(h, "stories", p.stories)?;
-    p.ceiling_height = number_or(h, "ceiling_height_m", p.ceiling_height)?;
-    p.aspect_ratio = number_or(h, "aspect_ratio", p.aspect_ratio)?;
-    p.window_wall_ratio = number_or(h, "window_wall_ratio", p.window_wall_ratio)?;
-    p.doors = number_or(h, "doors", p.doors)?;
-    p.interior_exterior_wall_ratio = number_or(h, "interior_exterior_wall_ratio", p.interior_exterior_wall_ratio)?;
-    p.rsi_roof = number(rsi, "roof")?;
-    p.rsi_wall = number(rsi, "wall")?;
-    p.rsi_floor = number(rsi, "floor")?;
-    p.rsi_window = number(rsi, "window")?;
-    p.rsi_door = number(rsi, "door")?;
-    p.air_changes = number(h, "air_changes_per_hour")?;
-    p.mass_per_floor_area = number_or(h, "mass_per_floor_area_j_per_k_m2", p.mass_per_floor_area)?;
-    p.surface_coefficient = number_or(h, "surface_coefficient_w_per_k_m2", p.surface_coefficient)?;
-    let house = etp(&p)?;
-
-    let heat = part(&top, "heating")?;
-    let heating = match text(heat, "kind")?.as_str() {
-        "none" => Heating::None,
-        "gas" => Heating::Gas(number(heat, "watts")?),
-        "resistance" => Heating::Resistance(number(heat, "watts")?),
-        other => return Err(format!("no heating of kind {}", other)),
-    };
-    let st = part(&top, "thermostat")?;
-    let controlled = match text(st, "control")?.as_str() {
-        "full" => true,
-        "none" => false,
-        other => return Err(format!("no thermostat control {}", other)),
-    };
-    let thermostat = Thermostat {
-        full: controlled,
-        heat_setpoint: number(st, "heat_setpoint_c")?,
-        deadband: number(st, "deadband_k")?,
-        cycle_time: number(st, "cycle_time_s")? as i64,
-    };
-    let mut devices = Vec::new();
-    if let Some(Json::List(items)) = top.get("devices") {
-        for item in items.iter() {
-            devices.push(Device {
-                name: text(item, "name")?,
-                power: number(item, "watts")?,
-                heat_fraction: number(item, "heat_fraction")?,
-            });
-        }
+fn seconds(v: f64, what: &str) -> Result<i64, String> {
+    if !(v > 0.0) || v != v.floor() {
+        return Err(format!("{} is not a whole number of seconds above 0", what));
     }
-    let w = part(&top, "weather")?;
-    let mut weather = Vec::new();
-    match w.get("hourly_outdoor_c") {
+    Ok(v as i64)
+}
+
+/// The root of the repository, from the station's path: the folder above the station's folder, ending in a slash.
+pub fn root_of(station: &str) -> String {
+    let parts: Vec<&str> = station.split('/').collect();
+    if parts.len() <= 2 {
+        return String::new();
+    }
+    let mut root = String::new();
+    let mut k = 0;
+    while k + 2 < parts.len() {
+        root.push_str(parts[k]);
+        root.push('/');
+        k += 1;
+    }
+    root
+}
+
+/// The ids of the station's cases.
+pub fn cases(station: &str) -> Result<Vec<String>, String> {
+    let s = load("", station)?;
+    let mut ids = Vec::new();
+    match s.get("cases") {
         Some(Json::List(items)) => {
-            let mut hour = 0;
             for item in items.iter() {
-                let value = match item {
-                    Json::Number(t) => match t.parse::<f64>() {
-                        Ok(v) => v,
-                        Err(_) => return Err(String::from("an outdoor temperature is not a number")),
-                    },
-                    _ => return Err(String::from("an outdoor temperature is not a number")),
-                };
-                weather.push((hour * 3600, value));
-                hour += 1;
+                ids.push(need(text(item, "id")?, "a case's id")?);
             }
         }
-        _ => return Err(String::from("weather.hourly_outdoor_c is missing")),
+        _ => return Err(String::from("the station has no cases")),
     }
-    let date = text(w, "first_day")?;
-    let bits: Vec<&str> = date.split('-').collect();
+    Ok(ids)
+}
+
+/// A weather file of `conditions/weather/`: hourly outdoor temperatures from midnight of its first day.
+fn weather(root: &str, path: &str) -> Result<(Vec<(i64, f64)>, (i64, i64, i64)), String> {
+    let w = load(root, path)?;
+    match text(&w, "kind")? {
+        Some(k) if k == "weather" => {}
+        _ => return Err(format!("{} is not of kind weather", path)),
+    }
+    let every = seconds(need(quantity(&w, "every", "s")?, "the weather's every")?, "the weather's every")?;
+    let first = need(text(&w, "first_hour")?, "the weather's first_hour")?;
+    if first.len() != 16 || &first[10..] != " 00:00" {
+        return Err(format!("{}'s first_hour is not YYYY-MM-DD 00:00", path));
+    }
+    let bits: Vec<&str> = first[..10].split('-').collect();
     if bits.len() != 3 {
-        return Err(String::from("weather.first_day is not YYYY-MM-DD"));
+        return Err(format!("{}'s first_hour is not YYYY-MM-DD 00:00", path));
     }
     let mut ymd = [0i64; 3];
     let mut k = 0;
     while k < 3 {
         ymd[k] = match bits[k].parse::<i64>() {
             Ok(v) => v,
-            Err(_) => return Err(String::from("weather.first_day is not YYYY-MM-DD")),
+            Err(_) => return Err(format!("{}'s first_hour is not YYYY-MM-DD 00:00", path)),
         };
         k += 1;
     }
-    let start = part(&top, "start")?;
-    let hours = number(&top, "hours")?;
-    let case = Case {
-        house,
-        heating,
-        thermostat,
-        devices,
-        weather,
-        air: number(start, "air_c")?,
-        mass: number(start, "mass_c")?,
-        seconds: (hours * 3600.0) as i64,
-        every: number(&top, "every_s")? as i64,
+    let series = part(&w, "outdoor_temperature")?;
+    let unit = need(text(series, "unit")?, "the outdoor temperature's unit")?;
+    let mark = need(text(series, "mark")?, "the outdoor temperature's mark")?;
+    if mark != "K" && mark != "E" && mark != "?" {
+        return Err(format!("{}'s outdoor temperature has the mark {}", path, mark));
+    }
+    need(text(series, "source")?, "the outdoor temperature's source")?;
+    let mut out = Vec::new();
+    match series.get("values") {
+        Some(Json::List(items)) => {
+            let mut at = 0i64;
+            for item in items.iter() {
+                let v = match item {
+                    Json::Number(t) => amount(&format!("{} {}", t, unit))?,
+                    _ => return Err(format!("{} has an outdoor temperature that is not a number", path)),
+                };
+                if !v.temperature {
+                    return Err(format!("{}'s outdoor temperature is not in degC or degF", path));
+                }
+                out.push((at, v.value));
+                at += every;
+            }
+        }
+        _ => return Err(format!("{} has no outdoor temperatures", path)),
+    }
+    Ok((out, (ymd[0], ymd[1], ymd[2])))
+}
+
+fn limits(s: &Json) -> Result<Limits, String> {
+    let l = part(s, "limits")?;
+    let switch = need(quantity(l, "switch", "s")?, "limits.switch")?;
+    Ok(Limits {
+        parameters: need(quantity(l, "parameters", "")?, "limits.parameters")?,
+        floating: need(quantity(l, "temperature_floating", "K")?, "limits.temperature_floating")?,
+        controlled: need(quantity(l, "temperature_controlled", "K")?, "limits.temperature_controlled")?,
+        switch: if switch >= 0.0 && switch == switch.floor() { switch as i64 } else { return Err(String::from("limits.switch is not whole seconds")) },
+        heat: need(quantity(l, "heat", "")?, "limits.heat")?,
+        same: need(quantity(l, "same_answer", "K")?, "limits.same_answer")?,
+    })
+}
+
+fn faults(s: &Json) -> Result<Vec<Fault>, String> {
+    let mut all = Vec::new();
+    match s.get("faults") {
+        Some(Json::List(items)) => {
+            for item in items.iter() {
+                let id = need(text(item, "id")?, "a fault's id")?;
+                let by = need(text(item, "by")?, "a fault's by")?;
+                let size = match figure(item, "amount")? {
+                    Some(f) => f.amount.value,
+                    None => return Err(format!("the fault {} has no amount", id)),
+                };
+                let change = match by.as_str() {
+                    "times" => Change::Times(size),
+                    "set" => Change::Set(size),
+                    "add" => Change::Add(size),
+                    other => return Err(format!("the fault {} changes by {}, not times, set or add", id, other)),
+                };
+                all.push(Fault {
+                    says: need(text(item, "says")?, "a fault's says")?,
+                    target: need(text(item, "target")?, "a fault's target")?,
+                    change,
+                    controlled_only: match text(item, "when")?.as_deref() {
+                        None => false,
+                        Some("controlled") => true,
+                        Some(other) => return Err(format!("the fault {} is planted when {}, and only controlled is known", id, other)),
+                    },
+                    id,
+                });
+            }
+        }
+        _ => return Err(String::from("the station has no faults")),
+    }
+    Ok(all)
+}
+
+/// The case `id` of the station at `station`.
+pub fn read(station: &str, id: &str) -> Result<Found, String> {
+    let root = root_of(station);
+    let s = load("", station)?;
+    match text(&s, "kind")? {
+        Some(k) if k == "port-check" => {}
+        _ => return Err(format!("{} is not a station of kind port-check", station)),
+    }
+    let mut chosen: Option<&Json> = None;
+    if let Some(Json::List(items)) = s.get("cases") {
+        for item in items.iter() {
+            if text(item, "id")?.as_deref() == Some(id) {
+                chosen = Some(item);
+            }
+        }
+    }
+    let c = match chosen {
+        Some(c) => c,
+        None => return Err(format!("{} has no case {}", station, id)),
     };
-    Ok(Found { name, properties: p, case, date: (ymd[0], ymd[1], ymd[2]), controlled })
+    let house_path = need(text(c, "house")?, "the case's house")?;
+    let weather_path = need(text(c, "weather")?, "the case's weather")?;
+    let h = house(&root, &house_path)?;
+
+    // A figure that GridLAB-D fixes whatever its model says has to be GridLAB-D's in the house too, or the two runs
+    // would not be of the same house.
+    let fixed = part(&s, "fixed_by_reference")?;
+    let reference = need(text(fixed, "house")?, "fixed_by_reference.house")?;
+    let mut keys = Vec::new();
+    if let Some(Json::List(items)) = fixed.get("keys") {
+        for item in items.iter() {
+            if let Json::Text(t) = item {
+                keys.push(t.clone());
+            }
+        }
+    }
+    if let Some(k) = differs(&root, &house_path, &reference, &keys)? {
+        return Err(format!("{} changes {}, which GridLAB-D fixes, so it can't be checked against GridLAB-D", house_path, k));
+    }
+
+    let floating = match c.get("free_floating") {
+        Some(Json::Bool(b)) => *b,
+        None => false,
+        Some(_) => return Err(String::from("free_floating is not true or false")),
+    };
+    let (outdoor, date) = weather(&root, &weather_path)?;
+    let settings = part(&s, "settings")?;
+    let every = seconds(need(quantity(settings, "record_every", "s")?, "settings.record_every")?, "settings.record_every")?;
+    let length = seconds(need(quantity(c, "length", "s")?, "the case's length")?, "the case's length")?;
+    let mut thermostat = h.thermostat;
+    thermostat.full = !floating;
+    let case = Case {
+        house: etp(&h.properties)?,
+        heating: if floating { Heating::None } else { h.heating },
+        thermostat,
+        devices: h.devices.clone(),
+        weather: outdoor,
+        air: need(temperature(c, "start_air")?, "the case's start_air")?,
+        mass: need(temperature(c, "start_mass")?, "the case's start_mass")?,
+        seconds: length,
+        every,
+        within: need(quantity(settings, "crossing_within", "s")?, "settings.crossing_within")?,
+    };
+    let mut files = vec![String::from(station)];
+    for f in h.files.iter() {
+        files.push(f.clone());
+    }
+    files.push(weather_path);
+    if !files.contains(&reference) {
+        files.push(reference);
+    }
+    Ok(Found {
+        name: String::from(id),
+        properties: h.properties,
+        case,
+        date,
+        controlled: !floating,
+        limits: limits(&s)?,
+        faults: faults(&s)?,
+        files,
+        cooling_above_heating: need(quantity(settings, "cooling_above_heating", "K")?, "settings.cooling_above_heating")?,
+    })
 }
 
 /// Days from 1970-01-01 to a civil date (Howard Hinnant's method).

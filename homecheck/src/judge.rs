@@ -1,25 +1,14 @@
 //! Judges the port against GridLAB-D's answer to the same case.
 //!
-//! The limits were written before the first comparison was run, from what each check ought to give if the port is
-//! faithful: the parameters are a few lines of algebra, so they agree to rounding; a floating house has an exact
-//! solution, so its temperatures agree to rounding too; a house under its thermostat switches at whole seconds, and a
-//! crossing that falls within rounding of a whole second may land one second apart.
+//! The limits are the station's, in `stations/home-gridlabd.json`, and this file holds none. They were written before
+//! the first comparison was run, and the station's file says why each is what it is.
+//!
+//! Each finding has a stable id that the station's file lists, such as `home.temperature`.
 
-use crate::case::{second, Found};
+use crate::case::{second, Change, Found};
 use home::gld;
 use home::run::{run, Case};
 use json::{object, text, Json};
-
-/// The four parameters, as a part of GridLAB-D's.
-const PARAMETERS: f64 = 1.0e-9;
-/// The air and the mass at each record, K, for a house that floats.
-const FLOATING: f64 = 1.0e-6;
-/// The same, K, for a house under its thermostat.
-const CONTROLLED: f64 = 0.01;
-/// Each start and stop of the heating, seconds.
-const SWITCH: i64 = 2;
-/// The heat over the run, as a part of GridLAB-D's.
-const HEAT: f64 = 1.0e-3;
 
 struct Row {
     t: i64,
@@ -69,36 +58,53 @@ pub fn judge(found: &Found, out: &str) -> Result<bool, String> {
     compare(found, &found.case, out, true)
 }
 
+/// Puts one planted fault into a copy of the case. The targets are the names of the case's own fields.
+fn plant(case: &Case, target: &str, change: Change) -> Result<Case, String> {
+    let mut f = case.clone();
+    let apply = |x: f64| match change {
+        Change::Times(k) => x * k,
+        Change::Set(k) => k,
+        Change::Add(k) => x + k,
+    };
+    match target {
+        "house.ua" => f.house.ua = apply(f.house.ua),
+        "house.ca" => f.house.ca = apply(f.house.ca),
+        "house.cm" => f.house.cm = apply(f.house.cm),
+        "house.hm" => f.house.hm = apply(f.house.hm),
+        "house.mass_internal_gain_fraction" => {
+            f.house.mass_internal_gain_fraction = apply(f.house.mass_internal_gain_fraction)
+        }
+        "first_device.heat_fraction" => match f.devices.get_mut(0) {
+            Some(d) => d.heat_fraction = apply(d.heat_fraction),
+            None => return Err(String::from("a fault targets the first device, and the house has none")),
+        },
+        "first_device.power" => match f.devices.get_mut(0) {
+            Some(d) => d.power = apply(d.power),
+            None => return Err(String::from("a fault targets the first device, and the house has none")),
+        },
+        "outdoor" => f.weather = f.weather.iter().map(|(t, v)| (*t, apply(*v))).collect(),
+        "thermostat.deadband" => f.thermostat.deadband = apply(f.thermostat.deadband),
+        "thermostat.heat_setpoint" => f.thermostat.heat_setpoint = apply(f.thermostat.heat_setpoint),
+        "thermostat.cycle_time" => {
+            let v = apply(f.thermostat.cycle_time as f64);
+            if v != v.floor() {
+                return Err(String::from("a fault leaves the cycle time short of a whole second"));
+            }
+            f.thermostat.cycle_time = v as i64
+        }
+        other => return Err(format!("no fault can target {}", other)),
+    }
+    Ok(f)
+}
+
 /// Small faults planted in the port's case, each of which the judge has to refuse. The score is the share caught.
 pub fn planted(found: &Found, out: &str) -> Result<bool, String> {
-    let mut faults: Vec<(&str, Case)> = Vec::new();
-    let mut f = found.case.clone();
-    f.house.hm *= 1.001;
-    faults.push(("the air-to-mass conductance 0.1 % high", f));
-    let mut f = found.case.clone();
-    f.house.ua *= 1.001;
-    faults.push(("the envelope's conductance 0.1 % high", f));
-    let mut f = found.case.clone();
-    f.house.ca *= 0.999;
-    faults.push(("the air's heat capacity 0.1 % low", f));
-    let mut f = found.case.clone();
-    f.house.mass_internal_gain_fraction = 0.51;
-    faults.push(("51 % of the devices' heat into the mass, not 50", f));
-    let mut f = found.case.clone();
-    if let Some(d) = f.devices.get_mut(0) {
-        d.heat_fraction -= 0.01;
-    }
-    faults.push(("one device gives 1 % less of its power as heat", f));
-    let mut f = found.case.clone();
-    f.weather = f.weather.iter().map(|(t, v)| (*t, *v + 0.01)).collect();
-    faults.push(("the outdoors 0.01 K warmer", f));
-    if found.controlled {
-        let mut f = found.case.clone();
-        f.thermostat.cycle_time += 1;
-        faults.push(("the thermostat waits 121 s after a switch, not 120", f));
-        let mut f = found.case.clone();
-        f.thermostat.deadband *= 1.01;
-        faults.push(("the thermostat's band 1 % wider", f));
+    let mut faults: Vec<(String, Case)> = Vec::new();
+    for fault in found.faults.iter() {
+        if fault.controlled_only && !found.controlled {
+            continue;
+        }
+        faults.push((format!("{} ({})", fault.says, fault.id), plant(&found.case, &fault.target, fault.change)?));
     }
     // A fault that leaves the port's answer as it was can't be caught, so it is counted apart, as inert.
     let clean = run(&found.case)?;
@@ -109,7 +115,7 @@ pub fn planted(found: &Found, out: &str) -> Result<bool, String> {
         let mut k = 0;
         while same && k < clean.records.len() {
             let (a, b) = (&faulty.records[k], &clean.records[k]);
-            same = (a.air - b.air).abs() <= 1.0e-12 && (a.mass - b.mass).abs() <= 1.0e-12;
+            same = (a.air - b.air).abs() <= found.limits.same && (a.mass - b.mass).abs() <= found.limits.same;
             k += 1;
         }
         if same {
@@ -134,7 +140,7 @@ fn compare(found: &Found, c: &Case, out: &str, write: bool) -> Result<bool, Stri
     if theirs.is_empty() {
         return Err(String::from("GridLAB-D wrote no rows"));
     }
-    let mut findings: Vec<String> = Vec::new();
+    let mut findings: Vec<(&str, String)> = Vec::new();
 
     // The parameters, from GridLAB-D's first row.
     let first = &theirs[0];
@@ -150,13 +156,13 @@ fn compare(found: &Found, c: &Case, out: &str, write: bool) -> Result<bool, Stri
         if off > worst_parameter {
             worst_parameter = off;
         }
-        if !(off <= PARAMETERS) {
-            findings.push(format!("{} is {:?} here and {:?} in GridLAB-D", name, mine, gl));
+        if !(off <= found.limits.parameters) {
+            findings.push(("home.parameters", format!("{} is {:?} here and {:?} in GridLAB-D", name, mine, gl)));
         }
     }
 
     // The temperatures at each record.
-    let limit = if found.controlled { CONTROLLED } else { FLOATING };
+    let limit = if found.controlled { found.limits.controlled } else { found.limits.floating };
     let mut worst_air = 0.0f64;
     let mut worst_mass = 0.0f64;
     let mut worst_at = 0i64;
@@ -168,7 +174,7 @@ fn compare(found: &Found, c: &Case, out: &str, write: bool) -> Result<bool, Stri
         }
         if k >= ours.records.len() || ours.records[k].t != row.t {
             if row.t < c.seconds {
-                findings.push(format!("GridLAB-D has a record at {} s and the port has none", row.t));
+                findings.push(("home.records", format!("GridLAB-D has a record at {} s and the port has none", row.t)));
             }
             continue;
         }
@@ -185,13 +191,16 @@ fn compare(found: &Found, c: &Case, out: &str, write: bool) -> Result<bool, Stri
         matched += 1;
     }
     if !(worst_air <= limit) || !(worst_mass <= limit) {
-        findings.push(format!(
-            "the air is {:.3e} K and the mass {:.3e} K from GridLAB-D at worst, at {} s, and {:.0e} K is allowed",
-            worst_air, worst_mass, worst_at, limit
+        findings.push((
+            "home.temperature",
+            format!(
+                "the air is {:.3e} K and the mass {:.3e} K from GridLAB-D at worst, at {} s, and {:.0e} K is allowed",
+                worst_air, worst_mass, worst_at, limit
+            ),
         ));
     }
     if matched + 1 < theirs.len() {
-        findings.push(format!("only {} of GridLAB-D's {} records were matched", matched, theirs.len()));
+        findings.push(("home.records", format!("only {} of GridLAB-D's {} records were matched", matched, theirs.len())));
     }
 
     // The heating's starts and stops, and its heat.
@@ -208,10 +217,9 @@ fn compare(found: &Found, c: &Case, out: &str, write: bool) -> Result<bool, Stri
     let our_switches: Vec<(i64, bool)> = ours.switches.iter().filter(|s| s.0 > 0).cloned().collect();
     let mut worst_switch = 0i64;
     if our_switches.len() != their_switches.len() {
-        findings.push(format!(
-            "the heating switched {} times here and {} times in GridLAB-D",
-            our_switches.len(),
-            their_switches.len()
+        findings.push((
+            "home.switch_count",
+            format!("the heating switched {} times here and {} times in GridLAB-D", our_switches.len(), their_switches.len()),
         ));
     } else {
         let mut j = 0;
@@ -223,12 +231,12 @@ fn compare(found: &Found, c: &Case, out: &str, write: bool) -> Result<bool, Stri
                 worst_switch = gap;
             }
             if on_a != on_b {
-                findings.push(format!("switch {} starts the heating in one and stops it in the other", j + 1));
+                findings.push(("home.switch_direction", format!("switch {} starts the heating in one and stops it in the other", j + 1)));
             }
             j += 1;
         }
-        if worst_switch > SWITCH {
-            findings.push(format!("a switch is {} s from GridLAB-D's, and {} s is allowed", worst_switch, SWITCH));
+        if worst_switch > found.limits.switch {
+            findings.push(("home.switch_time", format!("a switch is {} s from GridLAB-D's, and {} s is allowed", worst_switch, found.limits.switch)));
         }
     }
     let capacity = match c.heating {
@@ -255,11 +263,10 @@ fn compare(found: &Found, c: &Case, out: &str, write: bool) -> Result<bool, Stri
         their_heat += capacity * (c.seconds - s) as f64;
     }
     let heat_off = if their_heat > 0.0 { ((ours.heat - their_heat) / their_heat).abs() } else { ours.heat.abs() };
-    if !(heat_off <= HEAT) {
-        findings.push(format!(
-            "the heating gave {:.1} MJ here and {:.1} MJ in GridLAB-D",
-            ours.heat / 1.0e6,
-            their_heat / 1.0e6
+    if !(heat_off <= found.limits.heat) {
+        findings.push((
+            "home.heat",
+            format!("the heating gave {:.1} MJ here and {:.1} MJ in GridLAB-D", ours.heat / 1.0e6, their_heat / 1.0e6),
         ));
     }
 
@@ -268,8 +275,12 @@ fn compare(found: &Found, c: &Case, out: &str, write: bool) -> Result<bool, Stri
         return Ok(pass);
     }
     let mut said = Vec::new();
-    for f in findings.iter() {
-        said.push(text(f));
+    for (id, f) in findings.iter() {
+        said.push(object(vec![("id", text(id)), ("says", text(f))]));
+    }
+    let mut rests = Vec::new();
+    for f in found.files.iter() {
+        rests.push(text(f));
     }
     let verdict = object(vec![
         ("case", text(&found.name)),
@@ -284,12 +295,13 @@ fn compare(found: &Found, c: &Case, out: &str, write: bool) -> Result<bool, Stri
         ("heat_mj", num(ours.heat / 1.0e6)),
         ("gridlabd_heat_mj", num(their_heat / 1.0e6)),
         ("limits", object(vec![
-            ("parameters_part", num(PARAMETERS)),
+            ("parameters_part", num(found.limits.parameters)),
             ("temperature_k", num(limit)),
-            ("switch_s", num(SWITCH as f64)),
-            ("heat_part", num(HEAT)),
+            ("switch_s", num(found.limits.switch as f64)),
+            ("heat_part", num(found.limits.heat)),
         ])),
         ("findings", Json::List(said)),
+        ("rests_on", Json::List(rests)),
     ]);
     let mut written = String::new();
     verdict.write(&mut written);
@@ -312,8 +324,8 @@ fn compare(found: &Found, c: &Case, out: &str, write: bool) -> Result<bool, Stri
         ours.heat / 1.0e6,
         their_heat / 1.0e6
     );
-    for f in findings.iter() {
-        println!("  {}", f);
+    for (id, f) in findings.iter() {
+        println!("  {}: {}", id, f);
     }
     Ok(pass)
 }

@@ -1,7 +1,10 @@
 //! The case as GridLAB-D's model: `house.glm` and its weather, `outdoor.csv`, in GridLAB-D's units.
 //!
 //! Every figure that GridLAB-D would otherwise default is written out, so that the two runs start from the same house.
-//! The solar gain is turned off, and so are GridLAB-D's own end uses: the devices are the case's, as ZIP loads.
+//! The figures that GridLAB-D fixes whatever its model says, the air's and the door's size, are checked against
+//! GridLAB-D's own when the case is read. The solar gain is turned off, and so are GridLAB-D's own end uses: the
+//! devices are the case's, as ZIP loads. The cooling's setpoint sits above the heating's by the station's
+//! `cooling_above_heating`, so that GridLAB-D's thermostat never asks for cooling.
 
 use crate::case::{stamp, Found};
 use home::gld;
@@ -55,7 +58,7 @@ pub fn write(found: &Found, out: &str) -> Result<(), String> {
     line("Rfloor", f(gld::r_value(p.rsi_floor)));
     line("Rwindows", f(gld::r_value(p.rsi_window)));
     line("Rdoors", f(gld::r_value(p.rsi_door)));
-    line("airchange_per_hour", f(p.air_changes));
+    line("airchange_per_hour", f(p.air_changes * gld::HOUR));
     line(
         "total_thermal_mass_per_floor_area",
         f(p.mass_per_floor_area / (gld::BTU / (gld::DEGREE_F * gld::SQUARE_FOOT))),
@@ -77,7 +80,7 @@ pub fn write(found: &Found, out: &str) -> Result<(), String> {
     }
     line("thermostat_control", String::from(if c.thermostat.full { "FULL" } else { "NONE" }));
     line("heating_setpoint", f(gld::fahrenheit(c.thermostat.heat_setpoint)));
-    line("cooling_setpoint", f(gld::fahrenheit(c.thermostat.heat_setpoint) + 20.0));
+    line("cooling_setpoint", f(gld::fahrenheit(c.thermostat.heat_setpoint + found.cooling_above_heating)));
     line("thermostat_deadband", f(c.thermostat.deadband / gld::DEGREE_F));
     line("thermostat_cycle_time", format!("{}", c.thermostat.cycle_time));
     line("air_temperature", f(gld::fahrenheit(c.air)));

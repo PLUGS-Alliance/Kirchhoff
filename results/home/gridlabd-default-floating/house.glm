@@ -25,11 +25,11 @@ object house {
   exterior_wall_fraction 1.0;
   exterior_ceiling_fraction 1.0;
   exterior_floor_fraction 1.0;
-  Rroof 29.99999881887219;
-  Rwall 19.000002280485212;
-  Rfloor 21.999998755273005;
-  Rwindows 1.6666678629371323;
-  Rdoors 4.9999979103123495;
+  Rroof 30.000000000000004;
+  Rwall 19.0;
+  Rfloor 22.0;
+  Rwindows 2.127659574468085;
+  Rdoors 5.000000000000001;
   airchange_per_hour 0.5;
   total_thermal_mass_per_floor_area 2.0;
   interior_surface_heat_transfer_coeff 1.46;
@@ -42,8 +42,8 @@ object house {
   auxiliary_system_type NONE;
   fan_type NONE;
   thermostat_control NONE;
-  heating_setpoint 68.0;
-  cooling_setpoint 88.0;
+  heating_setpoint 70.0;
+  cooling_setpoint 90.0;
   thermostat_deadband 2.0;
   thermostat_cycle_time 120;
   air_temperature 69.8;
