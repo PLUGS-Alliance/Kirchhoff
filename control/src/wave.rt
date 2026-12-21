@@ -62,6 +62,9 @@ pub struct Settings {
     pub most_push: u32,
     /// The mains' own half-cycle is followed by one part in this many at each half-cycle.
     pub follow: u32,
+    /// The frequency's own window is judged on the mean cycle of this many half-cycles in a row, an even number. 0 leaves the
+    /// mean out, and each cycle is judged by itself.
+    pub mean: u32,
     /// The mains' own voltage is followed by one part in `calm` at each half-cycle of the same side. If the voltage falls under
     /// that by more than `free` of 4096ths, the current falls by `lean` of 65536ths for each 4096th past it. 0 leaves this out.
     pub calm: u32,
@@ -131,6 +134,12 @@ pub struct Controller {
     was_finer: i32,
     /// The mains' own half-cycle by the finer times, followed more slowly.
     pub pace: u32,
+    /// The mean cycle of the last whole block of `mean` half-cycles, or 0 before the first. The nanoseconds and the half-cycles
+    /// of the block so far, and whether the last half-cycle ended with a crossing.
+    pub mean: u32,
+    span: u64,
+    spans: u32,
+    was_crossed: bool,
     pub track: Track,
     /// Which side of zero the mains is on, as far as the code has seen.
     positive: bool,
@@ -316,6 +325,10 @@ impl Controller {
             finer: 0,
             was_finer: 0,
             pace: 8333333,
+            mean: 0,
+            span: 0,
+            spans: 0,
+            was_crossed: false,
             track: Track::new(&set.hunt),
             positive: true,
             since: 0,
@@ -575,9 +588,29 @@ impl Controller {
         let cycle = half.saturating_add(self.half);
         let mean = if self.ticks == 0 { 0 } else { self.squares / self.ticks as u64 };
         let square = if mean < 4294967296 { mean as u32 } else { 4294967295 };
+        // The mean cycle of a block of half-cycles in a row, each from a crossing to the next, over `least`, and each with its
+        // cycle inside the far window. A crossing that is found a little off makes one half-cycle longer and the next shorter,
+        // so in a block only its first and last crossings count. The frequency's own window is judged on it, and a stray cycle a
+        // little off no longer counts. A crossing found where there was none, as when the program starts on the wrong side of
+        // zero, makes a cycle far shorter, and starts the block again: else the block would hold one half-cycle too many. So
+        // the mean is that of whole cycles inside the far window, and lies inside it. Until a block is whole, the last mean holds.
+        if crossed && self.was_crossed && set.limits.least <= square && set.limits.shortest <= cycle && cycle <= set.limits.longest && set.mean > 0 {
+            self.span = self.span.saturating_add(half as u64);
+            self.spans = self.spans.saturating_add(1);
+            if set.mean <= self.spans {
+                let whole = self.span.saturating_mul(2) / self.spans as u64;
+                self.mean = if whole < 4294967296 { whole as u32 } else { 4294967295 };
+                self.span = 0;
+                self.spans = 0;
+            }
+        } else {
+            self.span = 0;
+            self.spans = 0;
+        }
+        self.was_crossed = crossed;
         // guard-promises: whether the mains crossed zero goes to the guard. Without a crossing, a voltage that may not be touched
         // isn't the grid, and ends a pause.
-        let class = judge(&set.limits, cycle, square, crossed);
+        let class = judge(&set.limits, cycle, self.mean, square, crossed);
         self.guard.take(&set.limits, class);
         // Power comes back with the first half-cycle that looks like healthy mains. A half-cycle in a pause doesn't count as held:
         // the mains that come back after a deep sag ring once, and the pause has to go on from there.

@@ -4,7 +4,9 @@
 //!
 //! Each step of a machine here is a step of //control's own `Guard::take`, which the build proves to be `next` of
 //! control/specs/Lib.antt. So the trial counts the guard that the inverter runs, not a copy of it. It took over from
-//! seven.py, which wrote `next` again in Python, and prints the same table (README.md, BENCH-IN-RATTLE.md).
+//! seven.py, which wrote `next` again in Python, and printed the same table on the guard of 20 December (README.md,
+//! BENCH-IN-RATTLE.md). Since 21 December the guard keeps a count for each band, `EachTrips` is restated, and `Stays` is
+//! asked too.
 //!
 //! Each of the seven classes is a reading, and what the outside sees of a guard is two things: whether it has tripped, and
 //! whether it pauses. It makes the smallest machine that behaves as the guard does at small limits, then every copy of it
@@ -57,7 +59,7 @@ impl Trial {
             1 => self.near as usize,
             2 => self.above as usize,
             3 => self.aside as usize,
-            4 => self.near as usize,
+            4 => self.far as usize,
             5 => self.sag as usize,
             _ => self.above as usize,
         }
@@ -103,16 +105,25 @@ struct Machine {
 
 /// A state of the guard, told apart by every field. The pattern names them all, so a field added to `Guard` stops the build
 /// here: it has to be added, or two states would be taken for one.
-fn key(guard: &Guard) -> [u32; 5] {
-    let Guard { tripped, paused, far, near, good } = *guard;
-    [if tripped { 1 } else { 0 }, if paused { 1 } else { 0 }, far as u32, near as u32, good]
+fn key(guard: &Guard) -> [u32; 8] {
+    let Guard { tripped, paused, low, high, aside, far, sag, good } = *guard;
+    [
+        if tripped { 1 } else { 0 },
+        if paused { 1 } else { 0 },
+        low as u32,
+        high as u32,
+        aside as u32,
+        far as u32,
+        sag as u32,
+        good,
+    ]
 }
 
 /// Every state that readings reach from the start, numbered in the order that they are met, each class in turn.
 fn machine(trial: &Trial) -> Machine {
     let limits = trial.limits();
     let mut states: Vec<Guard> = vec![Guard::new()];
-    let mut keys: Vec<[u32; 5]> = vec![key(&states[0])];
+    let mut keys: Vec<[u32; 8]> = vec![key(&states[0])];
     let mut after = Vec::new();
     let mut at = 0;
     while at < states.len() {
@@ -411,28 +422,28 @@ fn promise_a(m: &Machine, l: &Trial) -> bool {
     true
 }
 
-/// EachTrips, the same reading by reading: in a run of readings that aren't good, a reading trips it once as many readings
-/// of the run stand before it as its own class allows in a row.
+/// EachTrips, the same reading by reading, as restated on 21 December: a reading that isn't good trips it once as many
+/// readings stand right before it as its own class allows, none of them good and none of a class allowed more. Until then
+/// it asked any readings that aren't good, which the guard with one count for all bands kept, and the guard with a count
+/// for each band doesn't: a far reading after a long run aside counts only in the far band.
 fn promise_each(m: &Machine, l: &Trial) -> bool {
-    let bad = [1, 2, 3, 4, 5, 6];
-    let mut now = reached(&m.after);
-    let mut most = 0;
-    for &k in &bad {
-        if most < l.allowed(k) {
-            most = l.allowed(k);
-        }
-    }
-    for n in 0..most + 1 {
-        for &k in &bad {
-            if l.allowed(k) <= n {
-                for t in 0..now.len() {
-                    if now[t] && !m.shows[m.after[t][k]].0 {
-                        return false;
-                    }
-                }
+    let start = reached(&m.after);
+    for k in 1..COUNT {
+        let mut classes = Vec::new();
+        for j in 1..COUNT {
+            if l.allowed(j) <= l.allowed(k) {
+                classes.push(j);
             }
         }
-        now = step_all(&m.after, &now, &bad);
+        let mut now = start.clone();
+        for _ in 0..l.allowed(k) {
+            now = step_all(&m.after, &now, &classes);
+        }
+        for t in 0..now.len() {
+            if now[t] && !m.shows[m.after[t][k]].0 {
+                return false;
+            }
+        }
     }
     true
 }
@@ -457,6 +468,86 @@ fn promise_c(m: &Machine, l: &Trial) -> bool {
     for s in reachable(&m.after) {
         if m.shows[run(&m.after, s, GOOD, l.wait as usize + 1)].0 {
             return false;
+        }
+    }
+    true
+}
+
+/// The most limits that `Stays` tracks: one for each class that isn't good.
+const LIMITS: usize = 6;
+
+/// Where a set of counts, each from 0 to its limit, lies in a table of all of them.
+fn place(counts: &[usize; LIMITS], limits: &[usize]) -> usize {
+    let mut at = 0;
+    for j in 0..limits.len() {
+        at = at * (limits[j] + 1) + counts[j];
+    }
+    at
+}
+
+/// Stays, new on 21 December: after a good reading that leaves the guard running, whether it ran before or starts again
+/// with it, the guard stays running through any run in which no stretch of readings is longer than the most that each class
+/// in it allows. Asked from every state that readings reach. Beside each state it keeps, for each limit that a class has, how many readings in a row stand of classes
+/// allowed that many or fewer: a run is calm while none of those counts passes its limit.
+fn promise_stays(m: &Machine, l: &Trial) -> bool {
+    let mut limits: Vec<usize> = Vec::new();
+    for k in 1..COUNT {
+        let a = l.allowed(k);
+        let mut there = false;
+        for &v in &limits {
+            if v == a {
+                there = true;
+            }
+        }
+        if !there {
+            limits.push(a);
+        }
+    }
+    let mut size = 1usize;
+    for &v in &limits {
+        size *= v + 1;
+    }
+    let mut seen = vec![false; m.after.len() * size];
+    let mut queue: Vec<(usize, [usize; LIMITS])> = Vec::new();
+    for s in reachable(&m.after) {
+        if !m.shows[m.after[s][GOOD]].0 {
+            let t = m.after[s][GOOD];
+            let zero = [0usize; LIMITS];
+            let at = t * size + place(&zero, &limits);
+            if !seen[at] {
+                seen[at] = true;
+                queue.push((t, zero));
+            }
+        }
+    }
+    let mut i = 0;
+    while i < queue.len() {
+        let (t, counts) = queue[i];
+        i += 1;
+        if m.shows[t].0 {
+            return false;
+        }
+        for k in 0..COUNT {
+            let mut next = [0usize; LIMITS];
+            let mut calm = true;
+            if k != GOOD {
+                for j in 0..limits.len() {
+                    if l.allowed(k) <= limits[j] {
+                        next[j] = counts[j] + 1;
+                        if next[j] > limits[j] {
+                            calm = false;
+                        }
+                    }
+                }
+            }
+            if calm {
+                let u = m.after[t][k];
+                let at = u * size + place(&next, &limits);
+                if !seen[at] {
+                    seen[at] = true;
+                    queue.push((u, next));
+                }
+            }
         }
     }
     true
@@ -495,7 +586,8 @@ fn trial(l: &Trial) {
             && promise_a(&right, l)
             && promise_each(&right, l)
             && promise_b(&right)
-            && promise_c(&right, l),
+            && promise_c(&right, l)
+            && promise_stays(&right, l),
         "AssertionError: the guard itself doesn't keep the theorems as this trial asks them"
     );
     let mut wrong = 0usize;
@@ -568,6 +660,13 @@ fn trial(l: &Trial) {
         }
     }
     rows.push(("and GoodRestarts too", ebc.len(), count(&right, &ebc)));
+    let mut all = Vec::new();
+    for m in &ebc {
+        if promise_stays(m, l) {
+            all.push(m.clone());
+        }
+    }
+    rows.push(("and Stays too", all.len(), count(&right, &all)));
     println!(
         "limits: {}. The smallest machine has {} states, and {} guards have one wrong step.",
         l.named(),

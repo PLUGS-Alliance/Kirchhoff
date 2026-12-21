@@ -584,4 +584,4 @@ When branch `hq-band` merges: it gives each band of the guard its own count, so 
 `high`, `aside` and `sag`, and `allowed` gives `far` for a far reading. `seven.rs` then stops building at `key`, by
 design. Name the new fields there, and make its `allowed` the specification's again. The trial then counts the guard
 of 21 December, whose states are the product of five counts, so its table will not be the one in `control/README.md`,
-which `hq-band` says is the guard of 20 December. That paragraph of the README is changed on both branches.
+which `hq-band` says is the guard of 20 December. That paragraph of the README is changed on both branches. Done on `hq-band` after it merged `whole-bench`: `key` names the five counts, `allowed` gives `far`, and the trial asks `EachTrips` as restated and `Stays` too. At far 3, near 6, above 4, aside 8, sag 2 and wait 5 the machine has 169 states and 198,744 copies; `control/README.md` gives the table.
