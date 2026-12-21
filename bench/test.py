@@ -135,6 +135,42 @@ def a_requirement_names_a_figure_that_is_there():
     assert scorecard.look_up({'station': 'trip', 'what': 'longest island'}, worse)['holds'] is False
 
 
+# Facts that were written in more than one place and are now written once (DATA-MODEL.md, "Facts written once"): each
+# with its one home and the ways a second copy was written before. Results, prose and test fixtures may quote them.
+ONCE = {
+    'the files the stamp hashes as the graders': ('engine/engine.json', [r"""['"]stages/\*\.py['"]"""]),
+    'which way each figure is better': ('engine/engine.json', [r"""(['"])loss\1\s*(:|=>)\s*(Ok\()?\s*(['"]less['"]|-1)"""]),
+    'the clamp of a ratio': ('engine/engine.json', [r"""LEAST_RATIO|MOST_RATIO|(least|most)_ratio['"]?\s*:\s*\d"""]),
+    'the circuit stations and their order': ('bench/circuit.json', [r"""['"]loads['"],\s*['"]surge['"],\s*['"]closing['"]""", r"""['"]small['"],\s*['"]broken['"]"""]),
+    'the low line': ('bench/circuit.json', [r"""(low_line|low_mains)['"]?\s*:\s*\d""", r"""voltage[^\n]{0,40}\*\s*0\.9\b"""]),
+    'the fields every stamp must have': ('engine/engine.json', [r"""['"]specification['"],\s*['"]tests['"],\s*['"]bench['"],\s*['"]pool['"]"""]),
+    'the folders of the pool': ('engine/engine.json', [r"""['"]bench/faults['"],\s*['"]results/faults['"]"""]),
+}
+
+
+def each_fact_is_written_once():
+    import re
+    root = HERE.parent
+    tracked = subprocess.run(['git', '-C', str(root), 'ls-files'], capture_output=True, text=True, check=True).stdout.split()
+    quoted = ('results/', 'fixtures/')
+    fixture = ('/given/', '/golden/', '/tests/')
+    looked = [f for f in tracked if f != 'bench/test.py' and not f.startswith(quoted) and not any(part in '/' + f for part in fixture)
+              and not f.endswith(('tests.rs', '.md', '.svg', '.html', '.jsonl', '.woff2', '.pdf', '.png', '.txt'))]
+    texts = {}
+    for f in looked:
+        try:
+            texts[f] = (root / f).read_text(encoding='utf-8')
+        except (OSError, UnicodeDecodeError):
+            continue
+    copies = []
+    for fact, (home, patterns) in ONCE.items():
+        assert any(re.search(p, texts[home]) for p in patterns), f'{fact}: {home} no longer holds it'
+        for f, text in texts.items():
+            if f != home and any(re.search(p, text) for p in patterns):
+                copies.append(f'{fact}: {f} has a copy; its home is {home}')
+    assert not copies, '\n'.join(copies)
+
+
 def the_scorecard_is_of_this_run():
     results = HERE.parent / 'results/micro-inverter'
     kept = json.loads((results / 'scorecard.json').read_text())
@@ -145,6 +181,6 @@ def the_scorecard_is_of_this_run():
 
 
 if __name__ == '__main__':
-    for test in (units, the_reference_is_whole, last_night_lacks_its_relays, names_dont_matter, a_fuse_in_each_line, the_control_board_holds, a_planted_number_keeps_its_source, two_switches_may_share_a_place, noise_has_a_margin, the_faults_that_got_through_once, a_part_on_the_controls_ground_is_in_the_deck, the_scorecard_adds_up, a_requirement_names_a_figure_that_is_there, the_scorecard_is_of_this_run):
+    for test in (each_fact_is_written_once, units, the_reference_is_whole, last_night_lacks_its_relays, names_dont_matter, a_fuse_in_each_line, the_control_board_holds, a_planted_number_keeps_its_source, two_switches_may_share_a_place, noise_has_a_margin, the_faults_that_got_through_once, a_part_on_the_controls_ground_is_in_the_deck, the_scorecard_adds_up, a_requirement_names_a_figure_that_is_there, the_scorecard_is_of_this_run):
         test()
         print('ok  ', test.__name__.replace('_', ' '))
