@@ -32,6 +32,12 @@ function Scores({ M, el, icon, num, withUnit, percent, several, roomName, verdic
             el("p", { class: "hint" }, `Reference ${withUnit(m.reference, m.unit)}, less is ${m.better === "less" ? "better" : "worse"}. Ratio ${two(m.ratio)}${m.held ? ", held at the cap" : ""}, weight ${whole(m.weight)}: × ${m.adds.toFixed(3)}. From the ${m.room} ${m.room === "catalogue" ? "of parts" : "room"}.`),
             m.note ? el("p", { class: "hint" }, "The least one: " + m.note) : null)),
           el("p", { class: "sum" }, `${whole(d.completeness)} complete × index ${two(d.index)} = ${two(d.completeness * d.index)}${d.ranked ? "" : ", and 0 since it isn't allowed to be ranked"}.`),
+          d.class_spec ? el("div", {}, el("h4", {}, "The class specification's figures"),
+            el("p", { class: "hint" }, `The Specification is the gate: ${d.class_spec.gate.passed ? "it passes" : "it fails, so it has no rank"}. Then the class's twelve figures of merit, each beside the best design so far as well as the reference.`),
+            ...d.class_spec.merits.map(m => el("p", { class: "line" + (m.graded ? "" : " quiet") }, el("span", {}, `${m.id} ${m.name}`), el("b", {}, m.graded ? (m.vs_best === null || m.vs_best === undefined ? "graded" : `${two(m.vs_best)} of the best`) : m.value !== null && m.value !== undefined ? `${m.value} ${m.unit}, weight 0` : "not graded"))),
+            el("p", { class: "hint" }, d.class_spec.merits.filter(m => !m.graded).map(m => `${m.id}: ${m.how.replace(/^[^:]*: /, "")}`).join(" ")),
+            d.class_spec.index_best !== null ? el("p", { class: "sum" }, `Index against the best so far: ${two(d.class_spec.index_best)}. It is 1 only for a design that is best on every figure.`) : null,
+            el("p", { class: "hint" }, `Graded against ${d.class_spec.specification}. Stamp ${d.stamp}. A diagnostic, not a target.`)) : null,
           el("h4", {}, "Its rooms"), ...d.gates.map(gate), el("p", { class: "hint" }, `The run: ${d.file}${d.usd ? `. Its answers cost US$${two(d.usd)}` : ""}.`)));
     };
     PAGES.push(["designs", "Designs", () => {
@@ -76,6 +82,30 @@ function Scores({ M, el, icon, num, withUnit, percent, several, roomName, verdic
     }]);
   }
 
+  const G = S && S.stages;
+  if (G) PAGES.push(["stages", "Stages", () => {
+    const rows = G.stages, ran = rows.filter(r => r.verdict === "pass" || r.verdict === "fail"), CHIP = { pass: "checked", fail: "broken", "not run": "outside", "could not run": "open" };
+    const figs = r => Object.entries(r.figures || {}).slice(0, 8).map(([k, v]) => el("p", { class: "line" }, el("span", {}, k), el("b", {}, typeof v === "number" ? num(v) : String(v))));
+    const base = r => Object.entries(r.baselines || {}).map(([k, v]) => el("p", { class: "line" }, el("span", {}, k), el("b", {}, typeof v === "number" ? two(v) : String(v))));
+    const stage = r => el("details", { class: "gate" }, el("summary", {}, el("span", { class: "gname" }, `${r.stage}. ${r.title}`, el("small", {}, r.rev || "")), el("span", { class: "chip " + (CHIP[r.verdict] || "outside") }, r.verdict + (r.score === null || r.score === undefined ? "" : ", " + two(r.score)))),
+      ...figs(r), r.baselines ? el("h4", {}, "The graded answers") : null, ...base(r),
+      el("p", {}, el("b", {}, "Its physical half: "), r.physical || "not named"), r.why_not_yet ? el("p", { class: "hint" }, "Why not yet: " + r.why_not_yet) : null,
+      el("p", { class: "hint" }, `Parts: ${(r.parts || []).join(", ")}. Each writes one file of lines in results/stages.`));
+    return [el("h2", {}, `${ran.length} of ${rows.length} stages run in the twin`),
+      el("p", {}, "Five stages on the bench, for one device from its design to the day it is taken apart, and five in place, from the house to the country. Each predicts with a range what its physical half would measure, and stores the prediction with its hash before anything is measured. Rev 0 is digital only."),
+      el("div", { class: "rooms" }, rows.map(stage)),
+      el("p", { class: "hint" }, `Graded against ${G.specification}. Stamp ${G.stamp}. The grades are for learning: none is a target, a reward or a ranking.`)];
+  }]);
+  const L = S && S.loop;
+  if (L) PAGES.push(["loop", "Loop review", () => {
+    const FATE = { changed: "checked", parked: "designed", dropped: "outside" }, next = (L.reviews || []).map(r => r.date).sort()[0];
+    const row = f => { const p = f.fate || f.proposed || {}; return el("details", { class: "gate" }, el("summary", {}, el("span", { class: "gname" }, f.what, el("small", {}, f.source)), el("span", { class: "chip " + (FATE[p.fate] || "open") }, (f.fate ? "" : "proposed: ") + (p.fate || "none"))),
+      el("p", {}, p.reason || ""), p.look_again ? el("p", { class: "hint" }, "Look again: " + p.look_again) : null, p.version ? el("p", { class: "hint" }, "Lands in: " + p.version) : null, f.to_do ? el("p", { class: "hint" }, "To do: " + f.to_do) : null); };
+    return [el("h2", {}, `${L.findings.length} findings, ${L.waiting} waiting for David`),
+      el("p", {}, `Each finding gets a fate within one pass of the loop: changed, with the version it lands in; parked, with a reason and a date; or dropped, with a reason. A session proposes, and David decides at the review. ${next ? "The first review is proposed for " + next + "." : ""}`),
+      el("div", { class: "rooms" }, L.findings.map(row))];
+  }]);
+
   if (W) PAGES.push(["materials", "Materials", () => {
     const LIST = { canada: "Canada", usa: "USA", eu_critical: "EU critical", eu_strategic: "EU strategic" }, WHERE = { box: "Aluminium box", filling: "Silicone filling", windings: "Transformers and coils", board: "Board and its small parts", capacitors: "Large capacitors", pads: "Soft pads" };
     const places = ranked(W.places, "grams"), top = places[0][1].grams, metals = ranked(W.metals, "grams"), listed = metals.filter(([, m]) => m.lists.includes("canada"));
@@ -117,7 +147,7 @@ function Scores({ M, el, icon, num, withUnit, percent, several, roomName, verdic
     if (!page || page[0] === now) return;
     now = page[0];
     for (const b of strip.children) b.setAttribute("aria-current", b.dataset.page === now);
-    root.replaceChildren(el("div", { class: "wide" }, page[2](), el("div", { class: "foot" }, el("p", {}, M.about), el("p", {}, `Stamp ${M.stamp.hash}${M.stamp.commit ? `, commit ${M.stamp.commit}` : ""}.`))));
+    root.replaceChildren(el("div", { class: "wide" }, page[2](), el("div", { class: "foot" }, el("p", {}, M.about), el("p", {}, `Stamp ${M.stamp.hash}${M.stamp.commit ? `, commit ${M.stamp.commit}` : ""}.`), S && S.specification ? el("p", {}, `Every score here was graded against ${S.specification}, stamp ${S.stamp.id}.`) : null)));
     root.scrollTo(0, 0);
   }
   strip.append(...PAGES.map(([id, name]) => el("button", { "data-page": id, on: () => { show(id); strip.dispatchEvent(new Event("turned")); } }, name)));
