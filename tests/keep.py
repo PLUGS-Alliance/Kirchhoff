@@ -9,8 +9,10 @@ stations that write them one by one.
 """
 import json, pathlib, shutil, sys
 
-TWIN = ('schematic', 'firmware', 'trip', 'relay', 'jump', 'sun', 'house', 'wave', 'circuit', 'board', 'factory', 'heat', 'heat-answer')
-FILES = ('board.jsonl', 'board.svg', 'heat.svg', 'trip.json', 'worst-island.json', 'firmware.json', 'release.json')
+# The stations whose words are kept, and the files copied: tests/run.json's keep.
+KEEP = json.loads((pathlib.Path(__file__).resolve().parent / 'run.json').read_text())['keep']
+TWIN = tuple(KEEP['twin'])
+FILES = tuple(KEEP['files'])
 
 
 def main():
