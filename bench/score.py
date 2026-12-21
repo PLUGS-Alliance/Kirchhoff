@@ -8,11 +8,14 @@ rank. `progress` then says how far it got, for a person who wants to know why. A
     completeness x index,    index = the weighted geometric mean of each figure's ratio to the reference, each held in 1/3 to 3
 """
 import argparse, json, math, pathlib, subprocess, time
-import complete, family, rooms
+import complete, family, rooms, sys
 from deck import Circuit, si
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent / 'stages'))
+import common  # noqa: E402    the stamp: which Specification revision, test list, Bench, pool and weights a score rests on
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-WEIGHTS = {'loss': 0.35, 'margin': 0.20, 'heat': 0.15, 'price': 0.15, 'mass': 0.15}
+WEIGHTS = json.loads((ROOT / 'bench' / 'weights.json').read_text())['index']    # a placeholder: PLUGS sets them
 NAMES = {'loss': 'M1, the share of the energy lost, on the weighted mean', 'margin': 'M7, the least margin on a hard limit', 'heat': 'M4, the least room under a part\'s greatest temperature, at 50 degC (estimated)',
          'price': 'M9, the parts in US$ at 1,000 pieces (mostly estimated)', 'mass': 'M10, the parts in grams (mostly estimated)'}
 AIR = 50.0
@@ -212,6 +215,8 @@ def again(path, base):
     result['figures']['margin'] = round(max(0.01, share), 5)
     ratios, index = against(result['figures'], base)
     result |= {'ratios': {k: round(v, 4) for k, v in ratios.items()}, 'index': round(index, 4), 'score': round(result['completeness'] * index, 4) if result['ranked'] else 0.0}
+    stamp = common.stamp()
+    result |= {'specification': stamp['specification'], 'stamp': stamp}
     path.write_text(json.dumps(result, indent=1) + '\n')
     return result
 
@@ -226,6 +231,8 @@ def score(hand_in, out, reference=None, twin=ROOT / 'bazel-bin/twin/twin', worke
         faults = wrong.args[0]
         tell('it cannot be built:\n  ' + '\n  '.join(faults))
         result |= {'built': False, 'faults': faults, 'score': 0.0, 'ranked': False, 'progress': 0.0, 'why': 'it cannot be built'}
+        stamp = common.stamp()
+        result |= {'specification': stamp['specification'], 'stamp': stamp}
         (out / 'score.json').write_text(json.dumps(result, indent=1) + '\n')
         return result
     (out / 'device.json').write_text(json.dumps(device, indent=1))
@@ -253,6 +260,8 @@ def score(hand_in, out, reference=None, twin=ROOT / 'bazel-bin/twin/twin', worke
         'failed_rooms': failed, 'not_run': skipped, 'missing_musts': whole['fails'], 'figures': {k: round(v, 5) for k, v in figures.items()}, 'ratios': {k: round(v, 4) for k, v in ratios.items()},
 'least_margin': least,
         'missing': [{k: row[k] for k in ('function', 'must', 'why', 'wrong')} for row in whole['missing']], 'functions': whole['functions'], 'rooms': found, 'seconds': round(time.time() - begun, 1)}
+    stamp = common.stamp()
+    result |= {'specification': stamp['specification'], 'stamp': stamp}
     (out / 'score.json').write_text(json.dumps(result, indent=1) + '\n')
     for raw in (out / 'decks').glob('*.raw'):
         raw.unlink()

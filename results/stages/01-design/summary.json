@@ -1,0 +1,115 @@
+{
+ "stage": 1,
+ "name": "design",
+ "title": "Design",
+ "verdict": "pass",
+ "score": 0.5548,
+ "parts": [
+  "stations",
+  "predictions",
+  "designs",
+  "pool"
+ ],
+ "physical": "Rev 1: the worst, the median and the best scored designs built as real units, and measured in stage 4",
+ "rev": "Rev 0, digital: running",
+ "specification": "PLUGS Specification, Part 1 (plug-connected devices), micro-inverter class rev 0, common rev 0, PLUGS-Alliance/plugs@a3e957b",
+ "stamp": {
+  "specification": "PLUGS Specification, Part 1 (plug-connected devices), micro-inverter class rev 0, common rev 0, PLUGS-Alliance/plugs@a3e957b",
+  "specification_files": {
+   "specification/classes/micro-inverter.json": "08be0db8ee2b8d31471fff7485829d655ea0d44022430b35fa31d1d564b95127",
+   "specification/common.json": "b583be2918be0508564c13b184861b2d95b28370a1bd83d3189ca4cddfbb5820"
+  },
+  "tests": "requirements/micro-inverter.json@f863236f3e08",
+  "bench": "52 files of graders@cc1f028fffcc",
+  "pool": "15 files@d7a9e42fa161",
+  "weights": "bench/weights.json@477975a134f1",
+  "id": "b0cb4a15ec72"
+ },
+ "failed": [],
+ "stations": 21,
+ "predictions": 8,
+ "predictions_sha256": "e6dc42f647e6041094be81ff24bf9d8dc67c216b6ecfb125871e0b59d688d9cd",
+ "designs": {
+  "fable-5-2-round-1": {
+   "score": 0.0,
+   "ranked": false,
+   "index_best": null
+  },
+  "fable-5-2-round-3": {
+   "score": 0.0,
+   "ranked": false,
+   "index_best": null
+  },
+  "haiku-5-5-round-1": {
+   "score": 0.0,
+   "ranked": false,
+   "index_best": null
+  },
+  "haiku-5-5-round-3": {
+   "score": 0.0,
+   "ranked": false,
+   "index_best": null
+  },
+  "last-night": {
+   "score": 0.0,
+   "ranked": false,
+   "index_best": null
+  },
+  "opus-5-5-round-1": {
+   "score": 0.0,
+   "ranked": false,
+   "index_best": null
+  },
+  "opus-5-5-round-3": {
+   "score": 1.14,
+   "ranked": true,
+   "index_best": 0.9303
+  },
+  "reference": {
+   "score": 1.0,
+   "ranked": true,
+   "index_best": 0.8161
+  },
+  "sonnet-5-5-round-1": {
+   "score": 0.0,
+   "ranked": false,
+   "index_best": null
+  },
+  "sonnet-5-5-round-3": {
+   "score": 0.9448,
+   "ranked": true,
+   "index_best": 0.7358
+  }
+ },
+ "pool": [
+  {
+   "set": "set-1",
+   "score": 0.6296,
+   "missed": 10,
+   "faulty": 27,
+   "refused": 0,
+   "sound": 15
+  },
+  {
+   "set": "set-2",
+   "score": 0.7037,
+   "missed": 8,
+   "faulty": 27,
+   "refused": 0,
+   "sound": 15
+  },
+  {
+   "set": "set-3",
+   "score": 0.5548,
+   "missed": 5,
+   "faulty": 28,
+   "refused": 4,
+   "sound": 15
+  }
+ ],
+ "why_not_yet": "Rev 0 is digital only, by decision of 18 December 2026. Building the units needs stage 2's orders and a bench to build on.",
+ "figures": {
+  "stations passed": 21,
+  "stations": 21
+ }
+}

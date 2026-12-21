@@ -6,8 +6,11 @@ It scores nothing itself. It reads what `keep.py` kept of each design, what `fau
 requirements, and puts them into one file that the viewer shows. A requirement names the room and the figure that checks it,
 and this program looks that figure up. If it's gone or has another name, the program stops.
 """
-import argparse, json, math, pathlib, random, re
+import argparse, json, math, pathlib, random, re, sys
 import score
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent / 'stages'))
+import common  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 MERITS = {'loss': ('M1', 'Energy lost', '%', 100, 'loads'), 'margin': ('M7', 'Least margin on a hard limit', '%', 100, None), 'heat': ('M4', 'Room under the hottest part\'s limit', '%', 100, 'heat'),
@@ -30,7 +33,8 @@ def design(path, base):
         slim = lambda f: {k: f[k] for k in ('on', 'what', 'value', 'limit', 'unit', 'sense', 'holds')}
         gates.append({'room': got['room'], 'verdict': got['verdict'], 'says': got['says'], 'broken': [slim(f) for f in got['broken']][:6], 'more_broken': max(0, len(got['broken']) - 6), 'nearest': [slim(f) for f in got['nearest']][:3]})
     return {'id': path.stem, 'name': named.get(path.stem) or PEOPLE[kept['model']], 'round': kept.get('round'), 'usd': kept.get('usd'), 'score': kept['score'], 'ranked': kept['ranked'], 'completeness': kept['completeness'], 'index': kept['index'],
-            'progress': kept['progress'], 'missing': [{k: row[k] for k in ('function', 'must', 'why')} for row in kept['missing']], 'merits': merits, 'gates': gates, 'file': f'results/bench/{path.name}', 'parts': len(kept['design'].get('parts', {}))}
+            'progress': kept['progress'], 'missing': [{k: row[k] for k in ('function', 'must', 'why')} for row in kept['missing']], 'merits': merits, 'gates': gates, 'file': f'results/bench/{path.name}', 'parts': len(kept['design'].get('parts', {})),
+            'class_spec': kept.get('class_spec'), 'specification': kept.get('specification'), 'stamp': (kept.get('stamp') or {}).get('id')}
 
 
 def steady(designs, runs=20000):
@@ -121,6 +125,26 @@ def demands(path, found, kept):
     return {'about': told['about'], 'parts': parts, 'rows': rows}
 
 
+def stages(path):
+    """The ten stages of the Bench, as `stages/run.py` left them: each one's verdict, score and parts, without the stamp each repeats."""
+    if not path.exists():
+        return None
+    told = json.loads(path.read_text())
+    return {'specification': told['specification'], 'stamp': told['stamp']['id'],
+            'stages': [{k: v for k, v in row.items() if k not in ('stamp', 'specification')} for row in told['stages']]}
+
+
+def loop(path):
+    """The loop review's record: each finding with its fate, or the fate that a session proposes for David to decide."""
+    if not path.exists():
+        return None
+    told = json.loads(path.read_text())
+    rows = told['findings']
+    count = lambda key: sum(1 for f in rows if (f.get('fate') or {}).get('fate') == key)
+    return {'about': told.get('about'), 'reviews': told.get('reviews', []), 'decided': {k: count(k) for k in ('changed', 'parked', 'dropped')},
+            'waiting': sum(1 for f in rows if not f.get('fate')), 'findings': rows}
+
+
 def main():
     ask = argparse.ArgumentParser()
     ask.add_argument('results', type=pathlib.Path)
@@ -134,7 +158,10 @@ def main():
     kept = {'device': json.loads((ROOT / f'devices/{said.requirements.name}').read_text()), **{p.stem: json.loads(p.read_text()) for p in said.results.glob('*.json') if p.stem in ('firmware', 'release', 'materials')}}
     if (said.results / 'papers/box.json').exists():
         kept['box'] = json.loads((said.results / 'papers/box.json').read_text())
-    card = {'designs': designs, 'first_under_any_weights': steady(designs), 'trust': trust(ROOT / 'results/faults'), 'requirements': demands(said.requirements, found, kept)}
+    stamp = common.stamp()
+    card = {'specification': stamp['specification'], 'stamp': stamp,
+            'designs': designs, 'first_under_any_weights': steady(designs), 'trust': trust(ROOT / 'results/faults'), 'requirements': demands(said.requirements, found, kept),
+            'stages': stages(ROOT / 'results/stages/stages.json'), 'loop': loop(ROOT / 'review/findings.json')}
     out = said.out or said.results / 'scorecard.json'
     out.write_text(json.dumps(card, indent=1) + '\n')
     print(f'{len(designs)} designs, {sum(d["ranked"] for d in designs)} of them ranked. First under any weights: {card["first_under_any_weights"]}')

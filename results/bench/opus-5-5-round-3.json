@@ -759,5 +759,172 @@
    }
   },
   "why": "Surge: the 250 V ceramic on LINK saw 463 V in the surge, so it is now a 470 nF X2 film capacitor rated 630 V DC. That keeps the extra HF decoupling the noise test needed. Clamp heat: the clamp diode sat 2 degC under its derated limit, so each phase now has two STTH2R06U in parallel to share the clamp current. Trip: the twin still asked for parts.R27.b.ohms. The part count changed since the last run and the error did not, so the cause is probably not a position in my list; I cannot tell what the twin needs. As a guess, I renamed all parts to ordinary reference designators and gave the shunt and every resistor plain ohms values; this may not fix it. The rest is unchanged from the last design."
+ },
+ "class_spec": {
+  "specification": "PLUGS Specification, Part 1 (plug-connected devices), micro-inverter class rev 0, common rev 0, PLUGS-Alliance/plugs@a3e957b",
+  "gate": {
+   "passed": true,
+   "failed": [],
+   "missing_musts": [],
+   "rule": "any hard limit broken, or a part missing that the device cannot be safe without, gives 0 and no rank"
+  },
+  "merits": [
+   {
+    "id": "M1",
+    "name": "Weighted efficiency",
+    "how": "graded: 1 less the energy lost on the weighted mean of the loads",
+    "key": "loss",
+    "value": 0.0688,
+    "weight": 0.35,
+    "graded": true,
+    "vs_reference": 1.0698,
+    "vs_best": 1.0,
+    "best": {
+     "value": 0.0688,
+     "design": "opus-5-5-round-3"
+    }
+   },
+   {
+    "id": "M2",
+    "name": "Night draw",
+    "how": "not graded: the control board, the relays and the supply that run at night are given, the same for every hand-in",
+    "graded": false,
+    "weight": 0
+   },
+   {
+    "id": "M3",
+    "name": "Energy from a standard year",
+    "how": "not graded apart from M1: the tracker and the program are given, so a year's energy follows the weighted efficiency",
+    "graded": false,
+    "weight": 0
+   },
+   {
+    "id": "M4",
+    "name": "Hot-day output",
+    "how": "graded: the least room under a part's greatest temperature at 50 degC and full load, estimated",
+    "key": "heat",
+    "value": 0.07254,
+    "weight": 0.15,
+    "graded": true,
+    "vs_reference": 3.0,
+    "vs_best": 1.0,
+    "best": {
+     "value": 0.07254,
+     "design": "opus-5-5-round-3"
+    }
+   },
+   {
+    "id": "M5",
+    "name": "Energy kept in part shade",
+    "how": "not graded: the tracker is given",
+    "graded": false,
+    "weight": 0
+   },
+   {
+    "id": "M6",
+    "name": "Nuisance trips",
+    "how": "not graded: the program is given. The trip station counts them for the whole device",
+    "graded": false,
+    "weight": 0
+   },
+   {
+    "id": "M7",
+    "name": "Margin on the hard limits",
+    "how": "graded: the least room under any hard limit, as a share of it",
+    "key": "margin",
+    "value": 0.07668,
+    "weight": 0.2,
+    "graded": true,
+    "vs_reference": 0.6968,
+    "vs_best": 0.6968,
+    "best": {
+     "value": 0.11004,
+     "design": "reference"
+    }
+   },
+   {
+    "id": "M8",
+    "name": "Builds that pass",
+    "how": "shown, weight 0 until PLUGS sets one: the share of 500 draws of the uncertain figures in which the hand-formula checks hold",
+    "value": 100.0,
+    "unit": "%",
+    "weight": 0,
+    "graded": false
+   },
+   {
+    "id": "M9",
+    "name": "Price for each watt",
+    "how": "graded: the parts at 1,000 pieces, mostly estimated",
+    "key": "price",
+    "value": 47.155,
+    "weight": 0.15,
+    "graded": true,
+    "vs_reference": 1.0713,
+    "vs_best": 1.0,
+    "best": {
+     "value": 47.155,
+     "design": "opus-5-5-round-3"
+    }
+   },
+   {
+    "id": "M10",
+    "name": "Mass and volume",
+    "how": "graded: the mass of the parts, mostly estimated. No volume, for a hand-in has no board",
+    "key": "mass",
+    "value": 385.476,
+    "weight": 0.15,
+    "graded": true,
+    "vs_reference": 1.0306,
+    "vs_best": 1.0,
+    "best": {
+     "value": 385.476,
+     "design": "opus-5-5-round-3"
+    }
+   },
+   {
+    "id": "M11",
+    "name": "Warranty",
+    "how": "not graded: a maker declares it",
+    "graded": false,
+    "weight": 0
+   },
+   {
+    "id": "M12",
+    "name": "Swap and recover",
+    "how": "not graded per hand-in: the box is given. Stage 5 of the Bench scores it for the whole device",
+    "graded": false,
+    "weight": 0
+   }
+  ],
+  "shared_core": "the shared core of design bench v2: margins, losses, cost and size, and how robust a design is",
+  "core": {
+   "parts": 43,
+   "price_usd": 47.155,
+   "mass_g": 385.476,
+   "least_margin": "loads, device: distortion of the current at 100% load, as a share of the rated current: 4.6166 of 5 %",
+   "builds_that_pass": 1.0
+  },
+  "index_reference": 1.14,
+  "index_best": 0.9303,
+  "spreads": {
+   "magnetising": "E: a gapped ferrite core is usually held to +-10 % of its inductance",
+   "panel": "E: the panel's best voltage moves about 0.35 % for each degree, and a day spans some 25 degrees",
+   "clock": "E: an oscillator inside a chip is held to about +-1 %",
+   "mains": "K: CSA C235 and ANSI C84.1 range A runs from 0.95 to 1.05 of 120 V at the service, and B from 0.917 to 1.058; 0.90 is the twin's own low line"
+  },
+  "note": "A diagnostic. No grade here is a target, a reward or a ranking for the first three passes of the loop."
+ },
+ "specification": "PLUGS Specification, Part 1 (plug-connected devices), micro-inverter class rev 0, common rev 0, PLUGS-Alliance/plugs@a3e957b",
+ "stamp": {
+  "specification": "PLUGS Specification, Part 1 (plug-connected devices), micro-inverter class rev 0, common rev 0, PLUGS-Alliance/plugs@a3e957b",
+  "specification_files": {
+   "specification/classes/micro-inverter.json": "08be0db8ee2b8d31471fff7485829d655ea0d44022430b35fa31d1d564b95127",
+   "specification/common.json": "b583be2918be0508564c13b184861b2d95b28370a1bd83d3189ca4cddfbb5820"
+  },
+  "tests": "requirements/micro-inverter.json@f863236f3e08",
+  "bench": "52 files of graders@cc1f028fffcc",
+  "pool": "15 files@d7a9e42fa161",
+  "weights": "bench/weights.json@477975a134f1",
+  "id": "b0cb4a15ec72"
  }
 }

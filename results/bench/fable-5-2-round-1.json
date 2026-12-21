@@ -760,5 +760,175 @@
    }
   },
   "why": "Nothing here was simulated; the values come from hand estimates. Two interleaved DCM flyback phases (1:3, 7 uH, 8:24 turns on PQ32/30) peak near 33 A and 230 mT and fill about 80 % of the period at 31.8 V. Switching at 70 kHz puts the 2nd harmonic at 140 kHz, below the measured band, and interleaving should cancel the 3rd. The 200 V 10.7 mohm switches with an RCD clamp to PV keep conduction loss low and leave drain-voltage margin; 650 V 4 A SiC diodes feed a 2.2 uF film LINK capacitor. The 600 V 180 mohm unfolding bridge is followed by a 33 uH coil, 1 uF X2, a 3.3 mH common-mode choke and a second 1 uF X2, with two Y1 capacitors from PGND to HRET as the only link across the isolation. Surge protection is staged: the 6.3 A ceramic fuse (1500 A breaking, the largest melt rating) feeds two parallel varistors at the plug, a second varistor sits behind the choke, and a third with a TVS on LINK holds the bridge near 400 V and catches the load dump on a pulled plug. One 105 degC 3 mm-gap relay sits in each line, with only varistors and a bleed resistor on the plug side so the blades discharge in milliseconds; mains is sensed on the plug side for synchronising and the weld test. Four 2200 uF electrolytics plus ceramics carry the 120 Hz and switching ripple current."
+ },
+ "class_spec": {
+  "specification": "PLUGS Specification, Part 1 (plug-connected devices), micro-inverter class rev 0, common rev 0, PLUGS-Alliance/plugs@a3e957b",
+  "gate": {
+   "passed": false,
+   "failed": [
+    "closing",
+    "unplugged"
+   ],
+   "missing_musts": [],
+   "rule": "any hard limit broken, or a part missing that the device cannot be safe without, gives 0 and no rank"
+  },
+  "merits": [
+   {
+    "id": "M1",
+    "name": "Weighted efficiency",
+    "how": "graded: 1 less the energy lost on the weighted mean of the loads",
+    "key": "loss",
+    "value": 0.0721,
+    "weight": 0.35,
+    "graded": true,
+    "vs_reference": 1.0208,
+    "vs_best": null,
+    "best": {
+     "value": 0.0688,
+     "design": "opus-5-5-round-3"
+    }
+   },
+   {
+    "id": "M2",
+    "name": "Night draw",
+    "how": "not graded: the control board, the relays and the supply that run at night are given, the same for every hand-in",
+    "graded": false,
+    "weight": 0
+   },
+   {
+    "id": "M3",
+    "name": "Energy from a standard year",
+    "how": "not graded apart from M1: the tracker and the program are given, so a year's energy follows the weighted efficiency",
+    "graded": false,
+    "weight": 0
+   },
+   {
+    "id": "M4",
+    "name": "Hot-day output",
+    "how": "graded: the least room under a part's greatest temperature at 50 degC and full load, estimated",
+    "key": "heat",
+    "value": 0.02072,
+    "weight": 0.15,
+    "graded": true,
+    "vs_reference": 1.17,
+    "vs_best": null,
+    "best": {
+     "value": 0.07254,
+     "design": "opus-5-5-round-3"
+    }
+   },
+   {
+    "id": "M5",
+    "name": "Energy kept in part shade",
+    "how": "not graded: the tracker is given",
+    "graded": false,
+    "weight": 0
+   },
+   {
+    "id": "M6",
+    "name": "Nuisance trips",
+    "how": "not graded: the program is given. The trip station counts them for the whole device",
+    "graded": false,
+    "weight": 0
+   },
+   {
+    "id": "M7",
+    "name": "Margin on the hard limits",
+    "how": "graded: the least room under any hard limit, as a share of it",
+    "key": "margin",
+    "value": 0.01,
+    "weight": 0.2,
+    "graded": true,
+    "vs_reference": 0.3333,
+    "vs_best": null,
+    "best": {
+     "value": 0.11004,
+     "design": "reference"
+    }
+   },
+   {
+    "id": "M8",
+    "name": "Builds that pass",
+    "how": "shown, weight 0 until PLUGS sets one: the share of 500 draws of the uncertain figures in which the hand-formula checks hold",
+    "value": 99.8,
+    "unit": "%",
+    "weight": 0,
+    "graded": false
+   },
+   {
+    "id": "M9",
+    "name": "Price for each watt",
+    "how": "graded: the parts at 1,000 pieces, mostly estimated",
+    "key": "price",
+    "value": 43.214,
+    "weight": 0.15,
+    "graded": true,
+    "vs_reference": 1.169,
+    "vs_best": null,
+    "best": {
+     "value": 47.155,
+     "design": "opus-5-5-round-3"
+    }
+   },
+   {
+    "id": "M10",
+    "name": "Mass and volume",
+    "how": "graded: the mass of the parts, mostly estimated. No volume, for a hand-in has no board",
+    "key": "mass",
+    "value": 363.57,
+    "weight": 0.15,
+    "graded": true,
+    "vs_reference": 1.0927,
+    "vs_best": null,
+    "best": {
+     "value": 385.476,
+     "design": "opus-5-5-round-3"
+    }
+   },
+   {
+    "id": "M11",
+    "name": "Warranty",
+    "how": "not graded: a maker declares it",
+    "graded": false,
+    "weight": 0
+   },
+   {
+    "id": "M12",
+    "name": "Swap and recover",
+    "how": "not graded per hand-in: the box is given. Stage 5 of the Bench scores it for the whole device",
+    "graded": false,
+    "weight": 0
+   }
+  ],
+  "shared_core": "the shared core of design bench v2: margins, losses, cost and size, and how robust a design is",
+  "core": {
+   "parts": 42,
+   "price_usd": 43.214,
+   "mass_g": 363.57,
+   "least_margin": "unplugged, net:L net:N part:K2: voltage on the blades 0.1 s after unplugging, with K2 welded: 97.7135 of 34 V",
+   "builds_that_pass": 0.998
+  },
+  "index_reference": 0.8588,
+  "index_best": null,
+  "spreads": {
+   "magnetising": "E: a gapped ferrite core is usually held to +-10 % of its inductance",
+   "panel": "E: the panel's best voltage moves about 0.35 % for each degree, and a day spans some 25 degrees",
+   "clock": "E: an oscillator inside a chip is held to about +-1 %",
+   "mains": "K: CSA C235 and ANSI C84.1 range A runs from 0.95 to 1.05 of 120 V at the service, and B from 0.917 to 1.058; 0.90 is the twin's own low line"
+  },
+  "note": "A diagnostic. No grade here is a target, a reward or a ranking for the first three passes of the loop."
+ },
+ "specification": "PLUGS Specification, Part 1 (plug-connected devices), micro-inverter class rev 0, common rev 0, PLUGS-Alliance/plugs@a3e957b",
+ "stamp": {
+  "specification": "PLUGS Specification, Part 1 (plug-connected devices), micro-inverter class rev 0, common rev 0, PLUGS-Alliance/plugs@a3e957b",
+  "specification_files": {
+   "specification/classes/micro-inverter.json": "08be0db8ee2b8d31471fff7485829d655ea0d44022430b35fa31d1d564b95127",
+   "specification/common.json": "b583be2918be0508564c13b184861b2d95b28370a1bd83d3189ca4cddfbb5820"
+  },
+  "tests": "requirements/micro-inverter.json@f863236f3e08",
+  "bench": "52 files of graders@cc1f028fffcc",
+  "pool": "15 files@d7a9e42fa161",
+  "weights": "bench/weights.json@477975a134f1",
+  "id": "b0cb4a15ec72"
  }
 }

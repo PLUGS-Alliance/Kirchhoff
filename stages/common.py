@@ -47,13 +47,13 @@ def stamp():
     line, spec = specification()
     pool = sorted(p for folder in ('bench/faults', 'results/faults', 'stages/pool') for p in (ROOT / folder).glob('**/*.json'))
     weights = ROOT / 'bench' / 'weights.json'
-    head = _git('rev-parse', '--short=7', 'HEAD') or 'no-git'
-    dirty = _git('status', '--porcelain', '--untracked-files=no')
+    # The Bench is named by what its graders say, not by a commit, so a score worked out again from the same code has the same stamp.
+    grader = sorted(p for pattern in GRADER for p in ROOT.glob(pattern))
     whole = {
         'specification': line,
         'specification_files': spec['files'],
         'tests': 'requirements/micro-inverter.json@' + sha((ROOT / 'requirements' / 'micro-inverter.json').read_bytes(), 12),
-        'bench': 'kirchhoff@' + head + ('+changes' if dirty else ''),
+        'bench': f'{len(grader)} files of graders@' + sha(b''.join(p.read_bytes() for p in grader), 12),
         'pool': f'{len(pool)} files@' + sha(b''.join(p.read_bytes() for p in pool), 12),
         'weights': ('bench/weights.json@' + sha(weights.read_bytes(), 12)) if weights.exists() else 'bench/score.py@' + sha((ROOT / 'bench' / 'score.py').read_bytes(), 12),
     }
@@ -62,6 +62,7 @@ def stamp():
 
 
 STAMP_KEYS = ('specification', 'tests', 'bench', 'pool', 'weights', 'id')
+GRADER = ('bench/*.py', 'stages/*.py', 'twin/src/*.rs', 'control/src/*.rt', 'control/specs/*.antt', 'firmware/src/*.rs', 'board/src/*.rt', 'circuit/src/*.rt')
 
 
 def stamped(row):

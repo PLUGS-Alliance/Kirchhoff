@@ -1,0 +1,486 @@
+{
+ "about": "The loop review's record for the Bench (meta specification, 20 December 2026, fix 1). Each finding gets a fate within one pass: changed, with the version it lands in; parked, with a reason and a date to look again; or dropped, with a reason. A session proposes, and David decides at the review: `fate` stays empty until he does. The grades are for learning: none is a target, a reward or a ranking for the first three passes.",
+ "reviews": [
+  {
+   "date": "2027-01-03",
+   "state": "proposed",
+   "note": "The meta specification recommends a review every second week, the first on Sunday 3 January 2027. David has not decided."
+  }
+ ],
+ "findings": [
+  {
+   "id": "gap-1",
+   "found": "2026-12-20",
+   "source": "GAPS.md, open gap 1",
+   "what": "Nothing is measured",
+   "why": "Every room checks one calculation with another. Both can be wrong in the same way",
+   "to_do": "Build the power stage on a bench. Measure losses, the link, the clamp and the noise, and put the figures beside the rooms'",
+   "proposed": {
+    "fate": "parked",
+    "reason": "Rev 0 is digital by decision of 18 December. Stage 1 now registers what a unit should measure, with ranges, so the first built unit can be scored against it",
+    "look_again": "2027-01-17"
+   },
+   "fate": null
+  },
+  {
+   "id": "gap-2",
+   "found": "2026-12-20",
+   "source": "GAPS.md, open gap 2",
+   "what": "The earth is on paper",
+   "why": "The cord has an earth pin and the box has a stud now. A wire that comes off inside drives 277 A through it, and a 15 A breaker opens at once from 150. The resistances are typical ones",
+   "to_do": "Measure the bond and the insulation on a real unit",
+   "proposed": {
+    "fate": "parked",
+    "reason": "Only a real unit settles it. Stage 4 predicts the bond and the insulation",
+    "look_again": "2027-01-17"
+   },
+   "fate": null
+  },
+  {
+   "id": "gap-3",
+   "found": "2026-12-20",
+   "source": "GAPS.md, open gap 3",
+   "what": "Surge has no requirement",
+   "why": "The class draft doesn't name a surge. The Bench uses 6 kV (IEEE C62.41.2, category B) as a gate of its own",
+   "to_do": "PLUGS decides whether the class asks for it, and how hard",
+   "proposed": {
+    "fate": "parked",
+    "reason": "A PLUGS decision: whether the class asks for a surge, and how hard. The Bench keeps 6 kV as its own gate until then",
+    "look_again": "2027-01-03"
+   },
+   "fate": null
+  },
+  {
+   "id": "gap-4",
+   "found": "2026-12-20",
+   "source": "GAPS.md, open gap 4",
+   "what": "Other provinces (H7, H8)",
+   "why": "The trip settings are for BC Hydro, built in and locked. Quebec's aren't a matter of numbers. E.12-07 wants the inverter to pause and stay ready for a second under half of the voltage, and to go on from 55.5 to 61.7 Hz. This program stops in both. And a wide band makes an island harder to see",
+   "to_do": "A program with a pause and a wide band, and then each test of the island again. Ontario and Alberta after that",
+   "proposed": {
+    "fate": "parked",
+    "reason": "A program with a pause and a wide band is a design job of its own; see the fate after the helper reports",
+    "look_again": "2027-01-03"
+   },
+   "fate": null
+  },
+  {
+   "id": "gap-5",
+   "found": "2026-12-20",
+   "source": "GAPS.md, open gap 5",
+   "what": "Fire beyond the fuse",
+   "why": "The room says that the fuse melts. It doesn't say what a varistor or a capacitor does in those milliseconds",
+   "to_do": "A fuse with a thermal link beside each varistor, then a test",
+   "proposed": {
+    "fate": "parked",
+    "reason": "A fuse with a thermal link beside each varistor is a design change, then a test that only a laboratory can run",
+    "look_again": "2027-01-31"
+   },
+   "fate": null
+  },
+  {
+   "id": "gap-6",
+   "found": "2026-12-20",
+   "source": "GAPS.md, open gap 6",
+   "what": "Enclosure",
+   "why": "`papers/build.py` draws the box from the device file: rims, eight screws, a ring of foam, an earth stud. It has no hole for the cords, no vent and no mount, and the heat room doesn't have the rims",
+   "to_do": "The cable entries and a mount, then the heat room on that box",
+   "proposed": {
+    "fate": "parked",
+    "reason": "Cable entries and a mount are a drawing job; the heat station runs on that box after",
+    "look_again": "2027-01-31"
+   },
+   "fate": null
+  },
+  {
+   "id": "gap-7",
+   "found": "2026-12-20",
+   "source": "GAPS.md, open gap 7",
+   "what": "Price",
+   "why": "The power parts come to about US$50 at 1,000 pieces. 14 of 70 prices were read from a listing, and the others are estimates or guesses. The control board and the assembly have none",
+   "to_do": "Quotes for the 40 parts that carry the cost",
+   "proposed": {
+    "fate": "parked",
+    "reason": "Stage 2 predicts the price with a range from simulated suppliers. Real quotes are Rev 1",
+    "look_again": "2027-01-31"
+   },
+   "fate": null
+  },
+  {
+   "id": "gap-8",
+   "found": "2026-12-20",
+   "source": "GAPS.md, open gap 8",
+   "what": "Life",
+   "why": "Electrolytic capacitors at about 80 degC. Their sheet says 8,000 hours at 105",
+   "to_do": "A life room: ripple and heat by the hour over a year",
+   "proposed": {
+    "fate": "parked",
+    "reason": "A life station needs ripple and heat by the hour over a year; scoped, not built",
+    "look_again": "2027-01-31"
+   },
+   "fate": null
+  },
+  {
+   "id": "gap-9",
+   "found": "2026-12-20",
+   "source": "GAPS.md, open gap 9",
+   "what": "Radio noise above 5 MHz, and radiated",
+   "why": "The layout decides there, and no deck knows the layout",
+   "to_do": "Inductances from the routed board into the deck",
+   "proposed": {
+    "fate": "parked",
+    "reason": "Needs the routed board's inductances in the noise deck",
+    "look_again": "2027-01-31"
+   },
+   "fate": null
+  },
+  {
+   "id": "gap-10",
+   "found": "2026-12-20",
+   "source": "GAPS.md, open gap 10",
+   "what": "Touch and fast bursts (IEC 61000-4-2 and 4-4)",
+   "why": "They come in through the plug and the box, at the chip's pins",
+   "to_do": "A deck with the control board in it",
+   "proposed": {
+    "fate": "parked",
+    "reason": "Needs a deck with the control board in it",
+    "look_again": "2027-01-31"
+   },
+   "fate": null
+  },
+  {
+   "id": "gap-11",
+   "found": "2026-12-20",
+   "source": "GAPS.md, open gap 11",
+   "what": "Links to the utility and the owner (H2, H19), metering",
+   "why": "No radio, no display, no meter on the board",
+   "to_do": "Choose the interface, then the board again",
+   "proposed": {
+    "fate": "parked",
+    "reason": "Waits on PLUGS choosing the interface (H19); then the board again",
+    "look_again": "2027-01-17"
+   },
+   "fate": null
+  },
+  {
+   "id": "gap-12",
+   "found": "2026-12-20",
+   "source": "GAPS.md, open gap 12",
+   "what": "The feeder and fleets",
+   "why": "Two inverters in a house were tried. Many on one transformer were not",
+   "to_do": "A model of a street, with this control code in each inverter",
+   "proposed": {
+    "fate": "parked",
+    "reason": "Stage 7 now runs the street in steady state. An island with this control code in each of many inverters needs the twin's rig, scoped",
+    "look_again": "2027-01-17"
+   },
+   "fate": null
+  },
+  {
+   "id": "gap-13",
+   "found": "2026-12-20",
+   "source": "GAPS.md, open gap 13",
+   "what": "The chip's program in an independent emulator",
+   "why": "The same session wrote the program and the model of the chip",
+   "to_do": "Renode, which has its own model of this chip. It needs a download, and nobody has said yes to that",
+   "proposed": {
+    "fate": "parked",
+    "reason": "Waits on David's yes to download Renode (Ops question q-may-a-run-download-renode-2)",
+    "look_again": "2027-01-03"
+   },
+   "fate": null
+  },
+  {
+   "id": "gap-14",
+   "found": "2026-12-20",
+   "source": "GAPS.md, open gap 14",
+   "what": "The chip has little time left",
+   "why": "The longest pass of the control takes about 30 of the 35 us that we allow, and 50 is the end. It was 35.2 with the memory protection on, until the pass that sees a crossing left its next current to the one after it",
+   "to_do": "Move the tracker out of the fast loop before the next large addition",
+   "proposed": {
+    "fate": "parked",
+    "reason": "Move the tracker out of the fast loop before the next large addition to the program",
+    "look_again": "2027-01-17"
+   },
+   "fate": null
+  },
+  {
+   "id": "gap-15",
+   "found": "2026-12-20",
+   "source": "GAPS.md, open gap 15",
+   "what": "Standards tests",
+   "why": "H17 and H18 need an accredited laboratory",
+   "to_do": "Later, and the rooms can say which tests are the risk",
+   "proposed": {
+    "fate": "parked",
+    "reason": "Only an accredited laboratory can run H17 and H18",
+    "look_again": "2027-03-01"
+   },
+   "fate": null
+  },
+  {
+   "id": "gap-16",
+   "found": "2026-12-20",
+   "source": "GAPS.md, open gap 16",
+   "what": "What the house sees in such an outage",
+   "why": "The limits are from slides that quote IEEE 1547-2018, and the class draft has none. How the iron in a house's motors fills up is a guess. Four other guesses gave 0.5 to 2.4 ms over 238 V, of 3. With the iron that fills first, one run of 24,000 took 17.2 ms from 137 % until the power ended, where 17 is allowed. That time counts the charge that leaves the filter too. And the room draws at random: three faults planted in this code got past it",
+   "to_do": "Read the standard itself, and put its limit in the class. A search in the room that climbs towards the worst case. Measure an outage with a lamp and a motor on a bench",
+   "proposed": {
+    "fate": "parked",
+    "reason": "Read IEEE 1547 itself and put its limit in the class; then a station that climbs towards the worst case",
+    "look_again": "2027-01-17"
+   },
+   "fate": null
+  },
+  {
+   "id": "gap-17",
+   "found": "2026-12-20",
+   "source": "GAPS.md, open gap 17",
+   "what": "What the silicone also did",
+   "why": "It kept water out and held the large parts still. The box that opens has a ring of foam now, and no room looks at water or shaking. The blocks stand close to wires that switch, so the noise may change too",
+   "to_do": "A coat on the board and a strap on the large parts. Then the noise room with the blocks in its deck, and a test with water",
+   "proposed": {
+    "fate": "parked",
+    "reason": "A coat and straps are a design change; water and shaking need a laboratory",
+    "look_again": "2027-01-31"
+   },
+   "fate": null
+  },
+  {
+   "id": "gap-18",
+   "found": "2026-12-20",
+   "source": "GAPS.md, open gap 18",
+   "what": "The factory's lock is from memory (C2, C4)",
+   "why": "J3 is four bare holes now. The factory locks the chip: the debug port shut for good, each page write-protected, and one place to start from. The program never feeds the wires without them, and six kinds of unlocked chip were tried. What the lock's bits mean comes from memory. ST's header file gave only their places. And nobody can read a locked chip, so its hash stands on the label alone",
+   "to_do": "Read ST's manual RM0440 on the option bytes. Then lock one real chip and try to get in",
+   "proposed": {
+    "fate": "parked",
+    "reason": "Read ST's RM0440 on the option bytes, then lock one real chip",
+    "look_again": "2027-01-17"
+   },
+   "fate": null
+  },
+  {
+   "id": "gap-19",
+   "found": "2026-12-20",
+   "source": "GAPS.md, open gap 19",
+   "what": "Five blanks that only a maker can fill (C10, C14)",
+   "why": "The declaration says why there is no update and that a unit with a flaw is swapped. Until when, who answers a report, how soon, who takes it back, and the serial number are blank lines",
+   "to_do": "A maker. For the open design, PLUGS could answer the reports",
+   "proposed": {
+    "fate": "parked",
+    "reason": "Only a maker can fill them; for the open design PLUGS could answer reports, which is David's call",
+    "look_again": "2027-01-17"
+   },
+   "fate": null
+  },
+  {
+   "id": "gap-20",
+   "found": "2026-12-20",
+   "source": "GAPS.md, open gap 20",
+   "what": "The declared maximum rests on the panel (H3)",
+   "why": "It declares 250 W and 3 A. No build sent more than 99.7 % of the 250 W, after the old setting gave 104.3 %. A program that forgets its limits reached 2.86 A, for the panel has no more to give. With a larger panel nothing but the program holds it",
+   "to_do": "A limit in the circuit itself, if the class wants to allow larger panels",
+   "proposed": {
+    "fate": "parked",
+    "reason": "A PLUGS decision: whether the class allows larger panels, which would need a limit in the circuit",
+    "look_again": "2027-01-17"
+   },
+   "fate": null
+  },
+  {
+   "id": "gap-21",
+   "found": "2026-12-20",
+   "source": "GAPS.md, open gap 21",
+   "what": "The makers don't say",
+   "why": "Of 38 kinds of part, one has a full declaration of materials that we could open. 31 masses are guesses",
+   "to_do": "Choose parts with a declaration and count it in the Bench. Weigh one of each, beginning with the two chokes, which hold half the copper",
+   "proposed": {
+    "fate": "parked",
+    "reason": "Choose parts with a declaration of materials; weigh one of each, starting with the two chokes",
+    "look_again": "2027-01-31"
+   },
+   "fate": null
+  },
+  {
+   "id": "gap-22",
+   "found": "2026-12-20",
+   "source": "GAPS.md, open gap 22",
+   "what": "Where it goes at its end",
+   "why": "No province that we read names an inverter in its rules for electronics. Nobody publishes how long such a box takes to open",
+   "to_do": "Ask Alberta's recycling authority. Time one person with one box",
+   "proposed": {
+    "fate": "parked",
+    "reason": "Stage 5 now writes the teardown and the streams. Ask Alberta's recycling authority, and time one person with one box, in Rev 1",
+    "look_again": "2027-01-17"
+   },
+   "fate": null
+  },
+  {
+   "id": "gap-23",
+   "found": "2026-12-20",
+   "source": "GAPS.md, open gap 23",
+   "what": "Secure and Circular have no score",
+   "why": "The Bench scores power circuits. It gives the box, the control board and the program, so a design can't win or lose on those",
+   "to_do": "The whole device as the hand-in, then the requirements as gates and the share with a place to go as a figure of merit",
+   "proposed": {
+    "fate": "changed",
+    "reason": "Stage 5 now scores Circular for the whole device, and stage 4 tests the box; see the fate after the helpers report",
+    "version": "this run"
+   },
+   "fate": null
+  },
+  {
+   "id": "gap-24",
+   "found": "2026-12-20",
+   "source": "GAPS.md, open gap 24",
+   "what": "Two half-cycles judged as one",
+   "why": "The program adds two half-cycles together before it judges the mains. One of 10.8 ms and one of 6 look like a good cycle of 60 Hz. No run in the rooms did this, and nothing rules it out",
+   "to_do": "A bound on each half by itself, with a proof, and mains like that as a planted case",
+   "proposed": {
+    "fate": "parked",
+    "reason": "A bound on each half-cycle by itself, with a proof, and a planted case",
+    "look_again": "2027-01-17"
+   },
+   "fate": null
+  },
+  {
+   "id": "gap-25",
+   "found": "2026-12-20",
+   "source": "GAPS.md, open gap 25",
+   "what": "A very heavy motor",
+   "why": "A saw with a flywheel can hold more than five times the energy of the motor in the file. Then the crossings drift too slowly, and 0.5 % of the islands go over 0.16 s, up to 0.34 s",
+   "to_do": "More of the house's motors in the room, and a smaller `grows` for slow drifts. The standard test has no motor at all",
+   "proposed": {
+    "fate": "parked",
+    "reason": "See the fate after the helper reports",
+    "look_again": "2027-01-03"
+   },
+   "fate": null
+  },
+  {
+   "id": "gap-26",
+   "found": "2026-12-20",
+   "source": "GAPS.md, open gap 26",
+   "what": "The motor is one kind",
+   "why": "Its figures are a textbook's quarter-horse motor with one winding. A fridge with a capacitor, or a motor behind its own electronics, was not tried",
+   "to_do": "Two more kinds in the room",
+   "proposed": {
+    "fate": "parked",
+    "reason": "See the fate after the helper reports",
+    "look_again": "2027-01-03"
+   },
+   "fate": null
+  },
+  {
+   "id": "gap-27",
+   "found": "2026-12-20",
+   "source": "GAPS.md, open gap 27",
+   "what": "More false trips on the chip",
+   "why": "With the real program on the chip's model, healthy mains cut the inverter off 14 times in 5,000, where the program before the motor fix did so 3 times. 3 of them follow a jump of the mains' angle, and 11 notches and ringing. Without the chip, the same code does it twice. So the chip's readings make the finer time of a crossing rougher, and the growth that ends an island is sometimes seen in noise. 0.28 % is under the 0.5 % that the file allows, and nothing sets that limit",
+   "to_do": "Find which of the chip's readings makes the time rough. Then ask that the growth also lie above the learnt cycle, and run the trip room on the chip and the motor rooms again",
+   "proposed": {
+    "fate": "parked",
+    "reason": "See the fate after the helper reports",
+    "look_again": "2027-01-03"
+   },
+   "fate": null
+  },
+  {
+   "id": "stamp",
+   "found": "2026-12-20",
+   "source": "meta specification, 20 December, fix 2",
+   "what": "No Bench score names the Specification revision it was graded against",
+   "proposed": {
+    "fate": "changed",
+    "reason": "Every score now carries a five-part stamp: the Specification revision, the test list, the Bench, the pool and the weights; review/check.py holds it at 100 %",
+    "version": "this run"
+   },
+   "fate": null
+  },
+  {
+   "id": "rooms",
+   "found": "2026-12-20",
+   "source": "David, 20 December, 8:24 MT",
+   "what": "The word \"room\" is confusing: say test station or design check",
+   "proposed": {
+    "fate": "changed",
+    "reason": "Renamed everywhere, with the rig and the standard's test behind each station",
+    "version": "this run"
+   },
+   "fate": null
+  },
+  {
+   "id": "lazy-tester",
+   "found": "2026-12-19",
+   "source": "Ops question q-should-a-tester-that-fails",
+   "what": "A tester that fails every unit scored 0.30 for tidy papers",
+   "proposed": {
+    "fate": "changed",
+    "reason": "catch x (0.7 + 0.3 craft) in stage 4 here and in the plugs harness",
+    "version": "this run"
+   },
+   "fate": null
+  },
+  {
+   "id": "swapped-wire",
+   "found": "2026-12-19",
+   "source": "Ops question q-should-the-bench-fail-a",
+   "what": "A device live when off on a reversed-polarity outlet did not fail",
+   "proposed": {
+    "fate": "changed",
+    "reason": "A gate in stage 4 here and in the plugs harness",
+    "version": "this run"
+   },
+   "fate": null
+  },
+  {
+   "id": "sound-refused",
+   "found": "2026-12-20",
+   "source": "twin/README.md, faults set 3",
+   "what": "Two sound changes are still refused: a supply pin behind a 10 ohm filter, and a pin that sees 4.5 V in a surge behind 998 kohm",
+   "proposed": {
+    "fate": "parked",
+    "reason": "Each needs a rule that knows the filter or the current limit; scoped",
+    "look_again": "2027-01-17"
+   },
+   "fate": null
+  },
+  {
+   "id": "quick-misses",
+   "found": "2026-12-20",
+   "source": "twin/README.md, planted faults in the control code",
+   "what": "The quick stations miss 8 of 29 faults in the control code; three are in the stop after a missed crossing",
+   "proposed": {
+    "fate": "parked",
+    "reason": "Needs a search that climbs towards the worst case in the quick stations",
+    "look_again": "2027-01-17"
+   },
+   "fate": null
+  },
+  {
+   "id": "weights",
+   "found": "2026-12-15",
+   "source": "bench/weights.json",
+   "what": "The index weights are a placeholder; M8 has no weight",
+   "proposed": {
+    "fate": "parked",
+    "reason": "PLUGS sets the weights from the cost of harm",
+    "look_again": "2027-01-17"
+   },
+   "fate": null
+  },
+  {
+   "id": "pool-beside-grader",
+   "found": "2026-12-20",
+   "source": "meta specification, fix 4",
+   "what": "The pool sits beside the grader, in the same repository, and was built by the sessions that wrote the stations",
+   "proposed": {
+    "fate": "parked",
+    "reason": "A hidden pool of about 30 hand-ins, built by a session that never sees the grader, after 11 January 2027 unless David says otherwise",
+    "look_again": "2027-01-12"
+   },
+   "fate": null
+  }
+ ]
+}
