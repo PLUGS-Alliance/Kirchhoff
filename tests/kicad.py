@@ -60,7 +60,7 @@ def vary(rng, call):
     """Replays the example with each length moved a little. A move that is refused is drawn unmoved instead.
 
     Most variants still end with a fault, and then the server doesn't release them. Whether it is right to is for
-    tests/score.py to say, because a board that isn't released has no file for KiCad to read."""
+    the score sets in server_tests/ to say, because a board that isn't released has no file for KiCad to read."""
     moved = []
 
     def wobbled(tool, /, **args):

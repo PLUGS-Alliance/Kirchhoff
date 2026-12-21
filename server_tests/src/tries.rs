@@ -1,6 +1,6 @@
-//! tests/refusals.py's tries, read from tries/refusals/ and made against a server: the server's own session in process
-//! (`Held`, for the tests) or the built server over its pipe (pipe/main.rs). Each step means what refusals.py's
-//! docstring says.
+//! The refusals' tries (once tests/refusals.py's), read from tries/refusals/ and made against a server: the server's
+//! own session in process (`Held`, for the tests) or the built server over its pipe (pipe/main.rs). Each step means
+//! what README.md's table of steps says.
 
 use drawing_server::dispatch::{replay, stem};
 use drawing_server::{protocol, Session};

@@ -1,7 +1,8 @@
-//! tests/refusals.py and tests/score.py, in process: every try they make, made against the drawing server's own
-//! dispatch to `drawing::api`, from the same data files. A failure names the check, as refusals.py's does.
+//! The drawing server's tests, in process: every try that tests/refusals.py and tests/score.py made before they were
+//! retired, made against the drawing server's own dispatch to `drawing::api`, from the data files in tries/ and given/.
+//! A failure names the check.
 //!
-//! Set `SERVER_TESTS_EACH=1` to print each score board's verdict too, for the comparison with Python.
+//! Set `SERVER_TESTS_EACH=1` to print each score board's verdict too.
 
 use tries_data as data;
 use json::Json;
@@ -13,7 +14,7 @@ fn checks() -> Checks {
     Checks::new(true, true)
 }
 
-/// How many checks refusals.py makes from each file: 102, 22, 28 and 13, 165 in all.
+/// How many checks each file makes, as refusals.py made them: 102, 22, 28 and 13, 165 in all.
 fn made(c: &Checks, wanted: usize) {
     assert!(c.passed == wanted, "{} checks made, not {}", c.passed, wanted);
 }
@@ -53,16 +54,17 @@ fn each() -> bool {
     }
 }
 
-/// A set, made again: as many boards as score.py drew, and the same bytes.
+/// A set, made again from the recorded draws: as many boards as score.py drew, and the same bytes. The sha256 is the
+/// one score.py's boards had when they were recorded; now it checks that the data and the making haven't changed.
 fn same_as_python(title: &str, cases: &[Case]) {
     let (count, hash) = score::made(cases);
     let (wanted, wanted_hash) = score::expected(title);
     assert!(count == wanted, "{}: {} boards, not {}", title, count, wanted);
-    assert!(hash == wanted_hash, "{}: the boards differ from score.py's: sha256 {}, not {}", title, hash, wanted_hash);
-    println!("ok   {}: the same {} boards as score.py, sha256 {}", title, count, hash);
+    assert!(hash == wanted_hash, "{}: the boards differ from the recorded ones: sha256 {}, not {}", title, hash, wanted_hash);
+    println!("ok   {}: the same {} boards as recorded, sha256 {}", title, count, hash);
 }
 
-/// A set judged, held to score.py's rule: no miss, and no false alarm but the known ones.
+/// A set judged, held to the score's rule: no miss, and no false alarm but the known ones.
 fn judged(title: &str, cases: &[Case]) -> (Tally, Vec<Wrong>) {
     let mut wrong = Vec::new();
     let tally = score::judge(title, cases, &mut wrong, each());
@@ -118,8 +120,8 @@ fn score_nudged() {
     judged("nudged", &cases);
 }
 
-/// What score.py prints, line for line, from the four sets: the comparison reads this. It judges every board again,
-/// so it runs only when asked: `SERVER_TESTS_TABLE=1`.
+/// The whole table, line for line as score.py printed it, from the four sets. It judges every board again, so it runs
+/// only when asked: `SERVER_TESTS_TABLE=1`.
 #[test]
 fn score_table() {
     match std::env::var("SERVER_TESTS_TABLE") {
@@ -181,4 +183,24 @@ fn labels_nudged() {
     }
     assert!(cases.len() == 600, "{} boards, not 600", cases.len());
     println!("ok   labels: each of score.py's {} nudged boards, worked out again by keeps", cases.len());
+}
+
+/// The boards made by hand in tries/score/keeps.json, for the two parts of `label::keeps` that no nudged board turns
+/// on: no plate may be left over, and how long a joint has to be. Each is labelled again by `keeps`, and the server's
+/// verdict has to agree: no miss and no false alarm.
+#[test]
+fn labels_by_hand() {
+    let f = score::facts();
+    let cases = score::by_hand(&tries::example());
+    for case in &cases {
+        let good = label::keeps(&f, &case.edits);
+        assert!(good == case.good, "FAIL by hand {}: labelled {}, and keeps says {}", case.name, case.good, good);
+        let why = score::verdict(case);
+        match &why {
+            Some(why) => assert!(!case.good, "FAIL by hand {}: a false alarm: {}", case.name, why),
+            None => assert!(case.good, "FAIL by hand {}: a miss", case.name),
+        }
+        println!("ok   labels: by hand: {}: {}", case.name, if case.good { "good" } else { "bad" });
+    }
+    assert!(cases.len() == 6, "{} boards, not 6", cases.len());
 }

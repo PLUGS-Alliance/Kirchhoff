@@ -1,5 +1,5 @@
-//! tests/score.py's `score`, as a share, with what it promises for every count of boards. score.py checks the
-//! two lazy checkers on each set's own counts as it runs; here they are proved for all counts.
+//! tests/score.py's `score`, as a share, with what it promises for every count of boards. score.py checked the
+//! two lazy checkers on each set's own counts as it ran; here they are proved for all counts.
 
 /// A share: `top / bottom`.
 #[derive(Clone, Copy, Drop)]
