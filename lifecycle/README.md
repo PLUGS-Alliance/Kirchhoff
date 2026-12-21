@@ -1,18 +1,20 @@
 # lifecycle: stages 1 to 5 in Rattle
 
 The Bench's stages 1 to 5, the device's life from design to teardown, ported from `stages/s01_design.py` ..
-`stages/s05_teardown.py`. `//place:stages` runs them with stages 6 to 10, and writes the same files as
-`python3 stages/run.py`.
+`stages/s05_teardown.py`. `//place:stages` runs them with stages 6 to 10. The stages' Python was retired on 21 December
+2026, once both had written the same files at seeds 7, 11 and 13 (below).
 
-```
-bazel run //place:stages -- --root "$PWD"                         # all ten stages, into results/stages/
-bazel run //place:stages -- --root "$PWD" --only 3 4 --out /tmp/x
-bazel test //lifecycle:lifecycle_test //lifecycle/judge:test       # no Python needed
+```sh
+FLAGS="--disk_cache=$HOME/.cache/kirchhoff-disk-cache --jobs=4 --local_resources=cpu=4"
+bazel run $FLAGS //place:stages -- --root "$PWD"                            # all ten stages, into results/stages/
+bazel run $FLAGS //place:stages -- --root "$PWD" --only 3 4 --out /tmp/stages-3-4
+bazel run $FLAGS //place:stages -- --root "$PWD" --only 3 --prompt          # stage 3's task, as a model is asked it
+bazel test $FLAGS //lifecycle:lifecycle_test //lifecycle/judge:test
 ```
 
 | Crate | What it holds | Proved |
 | --- | --- | --- |
-| `//lifecycle:lifecycle`, `src/` | the five stages (`s01.rs` .. `s05.rs`), `bench_device` (`device.rs`), and the exact chances that stages 3 and 4 grade by (`chance.rs`) | safe (memory, no overflow, no panic it does not mean); no functional contracts |
+| `//lifecycle:lifecycle`, `src/` | the five stages (`s01.rs` .. `s05.rs`), with the task and the system prompt that stages 2 to 5 set a model (`prompt`, `SYSTEM`); what they share (`device.rs`); and the exact chances that stages 3 and 4 grade by (`chance.rs`) | safe (memory, no overflow, no panic it does not mean); no functional contracts |
 | `//lifecycle/judge`, `judge/` | the verdict of stages 3 and 4, and Python's `max(0.0, x)` and `max(0.0, min(1.0, x))` | contracts, below |
 
 Why a crate beside `place/` and not more of `place/`: `place/` is the stages' machinery (the context, the log, the
@@ -24,8 +26,7 @@ only contracts, and it takes 30 s to 2.5 min to prove under load, where `lifecyc
 ## Code holds methods, files hold facts
 
 Each stage reads its facts from `worlds/<id>.json` (`design`, `supply`, `assembly`, `test`, `teardown`): each figure
-with its unit, its mark (K, E or ?) and its source, and the scripted players' plans. The Python and the Rattle read the
-same files. Stage 1 reads the twin's last run in `results/micro-inverter/` and the kept answers in `results/bench/`; it
+with its unit, its mark (K, E or ?) and its source, and the scripted players' plans. Stage 1 reads the twin's last run in `results/micro-inverter/` and the kept answers in `results/bench/`; it
 runs no twin. Its false trips are the trip station's own count over its healthy groups, not a figure typed into code.
 
 ## Method and sources
@@ -92,9 +93,12 @@ with Rattle's default tactic.
 
 Compared file by file at seeds 7 and 11, every line and every number byte for byte with only the clock times left out,
 the stamps included, against `python3 stages/run.py` run at the same commit; the binary checked is the one Bazel builds
-and proves. The comparison script runs Python, so it lives outside the repository; `#[test]`s hold golden values from
-Python: the chances, a stage 3 unit's step chances and a two-unit grade, a reading at the moved limit and the guard
-band, prices at their breaks, sums in Python's order, and how each stage reads numbers and texts as Python does.
+and proves. Compared again on 21 December 2026 at seeds 7, 11 and 13, all ten stages, before the Python was retired: the
+same, with each stage's seconds in `stages.json` masked too; and each task of stages 2 to 5 with a stand-in for `claude`
+(BENCH-IN-RATTLE.md). The comparison scripts ran Python, so they were kept outside the repository; `#[test]`s hold
+golden values from Python: the chances, a stage 3 unit's step chances and a two-unit grade, a reading at the moved limit
+and the guard band, prices at their breaks, sums in Python's order, how each stage reads numbers and texts as Python
+does, and the checks of `common.py`'s self-test that `stages/run.py` ran before every run.
 
 ## Not done yet
 

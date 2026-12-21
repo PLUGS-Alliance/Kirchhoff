@@ -1,7 +1,7 @@
 //! The gates and the score from the command line. This is the adapter that reads files; the `gates` crate judges.
 //!
-//!     gates complete DEVICE.json [--kinds bench/kinds.json] [--limits LIMITS.json] [--functions bench/functions.json] [--circuit bench/circuit.json]
-//!     gates small DEVICE.json [--kinds bench/kinds.json] [--board bench/board.json]
+//!     gates complete DEVICE.json [--kinds bench/kinds.json] [--limits LIMITS.json] [--functions bench/functions.json] [--circuit bench/circuit.json] [--family bench/family.json]
+//!     gates small DEVICE.json [--kinds bench/kinds.json] [--board bench/board.json] [--limits LIMITS.json] [--circuit bench/circuit.json] [--family bench/family.json]
 //!     gates score RESULT.json REFERENCE.json [--weights bench/weights.json] [--engine engine/engine.json]
 //!     gates best RESULT.json... [--weights bench/weights.json] [--engine engine/engine.json] [--class bench/classspec.json]
 //!     gates check gates/golden [--kinds bench/kinds.json] [--limits gates/tests/limits.json]
@@ -11,6 +11,8 @@
 //! within 1e-12 of each other, relatively. It prints what differs and exits 1 if anything does.
 //!
 //! Each prints one JSON value. LIMITS.json is `{key: value in SI units}` for one profile, as `bench/spec.py` reads them.
+//! Which net, pin and type of the device plays which part is read from `--family` and `--circuit` (`gates::roles`), so
+//! a copy of the device and those files with every net renamed gives the same answers under the new names.
 //! The score's facts (which way each figure is better, the clamp, the floor, what the least margin leaves out, the digits)
 //! are read from engine/engine.json's `score`, and the bounds against the best so far from bench/classspec.json's
 //! `against_best`: each is written there once.
@@ -19,6 +21,7 @@ use gates::amount::{num, round_to};
 use gates::circuit::{Circuit, Kinds};
 use gates::data::Given;
 use gates::output;
+use gates::roles::Roles;
 use gates::score;
 use json::{object, parse, text, Json};
 
@@ -43,6 +46,7 @@ struct Call {
     engine: String,
     class: String,
     circuit_facts: String,
+    family: String,
 }
 
 fn call(args: &[String]) -> Result<Call, String> {
@@ -55,10 +59,11 @@ fn call(args: &[String]) -> Result<Call, String> {
     let mut engine = String::from("engine/engine.json");
     let mut class = String::from("bench/classspec.json");
     let mut circuit_facts = String::from("bench/circuit.json");
+    let mut family = String::from("bench/family.json");
     let mut at = 0;
     while at < args.len() {
         let word = args[at].clone();
-        if ["--kinds", "--limits", "--weights", "--functions", "--board", "--engine", "--class", "--circuit"].contains(&word.as_str()) {
+        if ["--kinds", "--limits", "--weights", "--functions", "--board", "--engine", "--class", "--circuit", "--family"].contains(&word.as_str()) {
             if at + 1 >= args.len() {
                 return Err(format!("{} needs a path", word));
             }
@@ -71,6 +76,7 @@ fn call(args: &[String]) -> Result<Call, String> {
                 "--engine" => engine = path,
                 "--class" => class = path,
                 "--circuit" => circuit_facts = path,
+                "--family" => family = path,
                 _ => weights = path,
             }
             at += 2;
@@ -79,7 +85,7 @@ fn call(args: &[String]) -> Result<Call, String> {
             at += 1;
         }
     }
-    Ok(Call { plain, kinds, limits, weights, functions, board, engine, class, circuit_facts })
+    Ok(Call { plain, kinds, limits, weights, functions, board, engine, class, circuit_facts, family })
 }
 
 /// The low line, as a share of the rated voltage: bench/circuit.json's `stations.stage.low_mains`.
@@ -122,10 +128,11 @@ fn texts_at(value: &Json, keys: &[&str], file: &str) -> Result<Vec<String>, Stri
     Ok(out)
 }
 
-fn circuit(path: &str, kinds: &str) -> Result<Circuit, String> {
+fn circuit(path: &str, c: &Call) -> Result<Circuit, String> {
     let device = read(path)?;
-    let kinds = Kinds::from_json(&read(kinds)?)?;
-    Circuit::new(&device, &kinds)
+    let kinds = Kinds::from_json(&read(c.kinds.as_str())?)?;
+    let roles = Roles::from_json(&read(c.family.as_str())?, &read(c.circuit_facts.as_str())?)?;
+    Circuit::new(&device, &kinds, &roles)
 }
 
 fn complete(c: &Call) -> Result<Json, String> {
@@ -133,7 +140,7 @@ fn complete(c: &Call) -> Result<Json, String> {
         Some(p) => p.clone(),
         None => return Err(String::from("usage: gates complete DEVICE.json")),
     };
-    let circuit = circuit(device.as_str(), c.kinds.as_str())?;
+    let circuit = circuit(device.as_str(), c)?;
     let limits = Given::from_json(&read(c.limits.as_str())?)?;
     let table = gates::complete::Functions::from_json(&read(c.functions.as_str())?)?;
     let low = low_line(c)?;
@@ -147,9 +154,10 @@ fn small(c: &Call) -> Result<Json, String> {
         Some(p) => p.clone(),
         None => return Err(String::from("usage: gates small DEVICE.json")),
     };
-    let circuit = circuit(device.as_str(), c.kinds.as_str())?;
+    let circuit = circuit(device.as_str(), c)?;
     let facts = gates::small::BoardFacts::from_json(&read(c.board.as_str())?)?;
-    Ok(gates::small::small(&circuit, &facts)?.to_json())
+    let limits = Given::from_json(&read(c.limits.as_str())?)?;
+    Ok(gates::small::small(&circuit, &facts, &limits)?.to_json())
 }
 
 fn scored(c: &Call) -> Result<Json, String> {
@@ -342,7 +350,7 @@ fn check(c: &Call) -> Result<bool, String> {
             None => continue,
         };
         let device = format!("{}/{}.device.json", folder, name);
-        let one = Call { plain: vec![device], kinds: c.kinds.clone(), limits: c.limits.clone(), weights: c.weights.clone(), functions: c.functions.clone(), board: c.board.clone(), engine: c.engine.clone(), class: c.class.clone(), circuit_facts: c.circuit_facts.clone() };
+        let one = Call { plain: vec![device], kinds: c.kinds.clone(), limits: c.limits.clone(), weights: c.weights.clone(), functions: c.functions.clone(), board: c.board.clone(), engine: c.engine.clone(), class: c.class.clone(), circuit_facts: c.circuit_facts.clone(), family: c.family.clone() };
         for (command, got) in [("complete", complete(&one)), ("small", small(&one))] {
             let want = read(format!("{}/{}.{}.json", folder, name, command).as_str())?;
             let got = match got {

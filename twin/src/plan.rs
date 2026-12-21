@@ -68,6 +68,8 @@ pub struct Winding {
 
 /// A fan or a pump behind a rectifier and its own drive. The drive takes the same power whatever the voltage on its capacitor,
 /// until that falls under `least`, and starts again over `again`. `ohms` is what holds back the rectifier's current.
+/// `start` is the share of the mains' peak that its capacitor holds when a case begins (the device file's
+/// `house.drive_start`).
 #[derive(Clone, Copy)]
 pub struct DrivePlan {
     pub farads: f64,
@@ -75,6 +77,7 @@ pub struct DrivePlan {
     pub watts: f64,
     pub least: f64,
     pub again: f64,
+    pub start: f64,
 }
 
 /// What holds a surge at the outlet: the volts at which it passes 1 mA, and those at which it passes so many amperes.
@@ -271,6 +274,7 @@ fn drive(device: &Device) -> Result<Option<DrivePlan>, String> {
         watts: device.si("house.drive_power", Quantity::Power)?,
         least: volts("drive_least")?,
         again: volts("drive_again")?,
+        start: device.si("house.drive_start", Quantity::Share)?,
     }))
 }
 

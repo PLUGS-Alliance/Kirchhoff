@@ -1,0 +1,121 @@
+{"about": "The example board, and edits that would break it; shapes at 45 degrees and on two faces; boards that keep their distances but fail a check of the release.",
+"sessions": [
+  {"log": "a", "steps": [
+    {"calls": "example"},
+    {"try": "the example passes", "call": "check", "says": "Every check passes"},
+    {"try": "spacing, live to neutral, 2.999 mm", "call": "add_plate", "args": {"net": "LIVE_IN", "x0": 12, "y0": 20, "x1": 14.021, "y1": 26}, "refused": "spacing: plate17 on LIVE_IN and plate2 on NEUTRAL"},
+    {"try": "spacing, live to low, 5.999 mm", "call": "add_track", "args": {"net": "GND", "x0": 20, "y0": 41.749, "x1": 40, "y1": 41.749, "width": 0.5}, "refused": "spacing:"},
+    {"try": "spacing, on the other face", "call": "add_track", "args": {"net": "GND", "x0": 20, "y0": 17, "x1": 40, "y1": 17, "width": 0.5, "side": "back"}, "refused": "spacing:"},
+    {"try": "spacing, a via under mains", "call": "add_via", "args": {"net": "GND", "x": 40, "y": 17, "size": 0.8, "drill": 0.4}, "refused": "spacing:"},
+    {"try": "a short", "call": "add_plate", "args": {"net": "LOAD", "x0": 40, "y0": 24, "x1": 50, "y1": 34}, "refused": "spacing:"},
+    {"try": "edge, live at 2.999 mm", "call": "add_plate", "args": {"net": "LOAD", "x0": 66.54, "y0": 2.999, "x1": 71.54, "y1": 9}, "refused": "edge:"},
+    {"try": "edge, low at 0.999 mm", "call": "add_track", "args": {"net": "GND", "x0": 12, "y0": 58.751, "x1": 20, "y1": 58.751, "width": 0.5}, "refused": "edge:"},
+    {"try": "off the board", "call": "place_part", "args": {"part": "J1", "x": -5, "y": 8}, "refused": "off the board"},
+    {"try": "past the right edge", "call": "place_part", "args": {"part": "J1", "x": 70, "y": 8}, "refused": "edge:"},
+    {"try": "a part moved into mains", "call": "place_part", "args": {"part": "J3", "x": 40, "y": 30}, "refused": "spacing:"},
+    {"try": "a pin moved to a net with mains on it", "call": "connect", "args": {"part": "J3", "pin": "2", "net": "LOAD"}, "refused": "spacing:"},
+    {"try": "a track at 30 degrees", "call": "add_track", "args": {"net": "GND", "x0": 12, "y0": 53, "x1": 14, "y1": 54, "width": 0.5}, "refused": "45 degrees"},
+    {"try": "a 45 degree track too close to another net", "call": "add_track", "args": {"net": "GND", "x0": 14, "y0": 53.53, "x1": 16.5, "y1": 51.03, "width": 0.5}, "refused": "spacing:"},
+    {"try": "half a nanometre", "call": "place_part", "args": {"part": "J3", "x": 12.0000005, "y": 48.45}, "refused": "6 decimals"},
+    {"try": "an exponent", "call": "place_part", "args": {"part": "J3", "x": 1e-07, "y": 48.45}, "refused": "6 decimals"},
+    {"try": "an unknown net", "call": "add_via", "args": {"net": "NOPE", "x": 5, "y": 50, "size": 1, "drill": 0.5}, "refused": "there is no net"},
+    {"try": "a name with a quote", "call": "add_net", "args": {"name": "A\"B", "kind": "low"}, "refused": "may have only"},
+    {"try": "a value with a quote", "call": "add_part", "args": {"name": "R9", "device": "resistor", "value": "1\"", "pins": {"1": "GND", "2": "V5"}}, "refused": "quotes"},
+    {"try": "a pin left out", "call": "add_part", "args": {"name": "R9", "device": "resistor", "pins": {"1": "GND"}}, "refused": "isn't mentioned"},
+    {"try": "a pin that isn't there", "call": "add_part", "args": {"name": "R9", "device": "resistor", "pins": {"1": "GND", "2": "V5", "3": "V5"}}, "refused": "has no pin 3"},
+    {"try": "a footprint with other pads", "call": "add_part", "args": {"name": "R9", "device": "resistor", "footprint": "SOT-23", "pins": {"1": "GND", "2": "V5"}}, "refused": "has a pad 3, and resistor has no pin of that number"},
+    {"try": "a device with no source", "call": "define_device", "args": {"name": "x", "source": " ", "pins": [{"number": "1", "role": "input"}]}, "refused": "source has to say"},
+    {"try": "limits with no ground", "call": "define_device", "args": {"name": "x", "source": "test", "pins": [{"number": "1", "role": "input", "max_v": 5}]}, "refused": "needs a ground"},
+    {"try": "ohms with no tolerance", "call": "add_part", "args": {"name": "R9", "device": "resistor", "ohms": 10, "pins": {"1": "GND", "2": "V5"}}, "refused": "tolerance is missing"},
+    {"try": "an asked pin that names no answer", "call": "define_device", "args": {"name": "x", "source": "test", "pins": [{"number": "1", "role": "asked"}]}, "refused": "names the output"},
+    {"try": "a level with no reason", "call": "set_level", "args": {"net": "V5", "min_v": 0, "max_v": 5, "why": ""}, "refused": "why"},
+    {"try": "a list with one bad edit", "call": "edits", "args": {"edits": [{"tool": "add_net", "args": {"name": "N9", "kind": "low"}}, {"tool": "add_via", "args": {"net": "NOPE", "x": 1, "y": 1, "size": 1, "drill": 0.5}}]}, "refused": "edit 2, add_via: there is no net NOPE"},
+    {"try": "a list whose copper is too close", "call": "edits", "args": {"edits": [{"tool": "add_via", "args": {"net": "GND", "x": 40, "y": 17, "size": 0.8, "drill": 0.4}}]}, "refused": "spacing:"},
+    {"try": "a list in a list", "call": "edits", "args": {"edits": [{"tool": "edits", "args": {"edits": []}}]}, "refused": "can't be in a list"},
+    {"try": "an unknown tool", "call": "order_board", "refused": "there is no tool"},
+    {"try": "a second board", "call": "new_board", "args": {"name": "b", "width": 10, "height": 10}, "refused": "already has a board"},
+    {"try": "spacing, live to neutral, exactly 3 mm", "call": "add_plate", "args": {"net": "LIVE_IN", "x0": 12, "y0": 20, "x1": 14.02, "y1": 26}},
+    {"call": "remove", "args": {"id": "plate17"}},
+    {"try": "spacing, live to low, exactly 6 mm", "call": "add_track", "args": {"net": "GND", "x0": 20, "y0": 41.75, "x1": 40, "y1": 41.75, "width": 0.5}},
+    {"try": "copper that floats", "call": "release", "refused": "netlist: track18 on GND is joined to no pad"},
+    {"call": "remove", "args": {"id": "track18"}},
+    {"try": "the board passes again", "call": "check", "says": "Every check passes"},
+    {"try": "nothing was written by a refused release", "unwritten": ".kicad_pcb"},
+    {"try": "a plate with no corners", "call": "add_plate", "args": {"net": "LIVE_IN"}, "refused": "is missing"}
+  ]},
+  {"log": "shapes", "steps": [
+    {"call": "new_board", "args": {"name": "shapes", "width": 60, "height": 60}},
+    {"call": "add_net", "args": {"name": "A", "kind": "low"}},
+    {"call": "add_net", "args": {"name": "B", "kind": "low"}},
+    {"call": "add_net", "args": {"name": "L1", "kind": "live"}},
+    {"call": "add_net", "args": {"name": "N", "kind": "neutral"}},
+    {"call": "add_track", "args": {"net": "A", "x0": 10, "y0": 10, "x1": 20, "y1": 20, "width": 0.5}},
+    {"try": "two 45 degree tracks 0.2499 mm apart", "call": "add_track", "args": {"net": "B", "x0": 11.0605, "y0": 10, "x1": 21.0605, "y1": 20, "width": 0.5}, "refused": "spacing:"},
+    {"try": "two 45 degree tracks 0.2501 mm apart", "call": "add_track", "args": {"net": "B", "x0": 11.0608, "y0": 10, "x1": 21.0608, "y1": 20, "width": 0.5}},
+    {"try": "a corner 0.245 mm from a 45 degree track", "call": "add_plate", "args": {"net": "B", "x0": 12, "y0": 15.7, "x1": 15, "y1": 18}, "refused": "spacing:"},
+    {"try": "a corner 0.287 mm from a 45 degree track", "call": "add_plate", "args": {"net": "B", "x0": 12, "y0": 15.76, "x1": 15, "y1": 18}},
+    {"call": "add_plate", "args": {"net": "L1", "x0": 30, "y0": 30, "x1": 50, "y1": 36}},
+    {"try": "neutral beside live on one face", "call": "add_plate", "args": {"net": "N", "x0": 36, "y0": 38, "x1": 42, "y1": 50}, "refused": "spacing:"},
+    {"try": "neutral across live on the other face", "call": "add_plate", "args": {"net": "N", "x0": 36, "y0": 24, "x1": 42, "y1": 50, "side": "back"}},
+    {"try": "low under live on the other face", "call": "add_plate", "args": {"net": "A", "x0": 44, "y0": 24, "x1": 48, "y1": 50, "side": "back"}, "refused": "spacing:"},
+    {"try": "a net that says it's a switch's contact", "call": "add_net", "args": {"name": "X", "kind": "contact"}, "refused": "kind has to be"},
+    {"call": "define_device", "args": {"name": "relay", "source": "test", "pins": [{"number": "COM", "role": "passive"}, {"number": "NO", "role": "passive"}, {"number": "NC", "role": "passive"}]}},
+    {"call": "define_footprint", "args": {"name": "relay", "pads": [{"pin": "COM", "x": 0, "y": 0, "w": 1, "h": 1}, {"pin": "NO", "x": -5, "y": 0, "w": 1, "h": 1}, {"pin": "NC", "x": 0, "y": -4, "w": 1, "h": 1}]}},
+    {"call": "add_part", "args": {"name": "K1", "device": "relay", "footprint": "relay", "pins": {"COM": "L1", "NO": "L1", "NC": null}}},
+    {"try": "an unused contact 3 mm from its live common", "call": "place_part", "args": {"part": "K1", "x": 50, "y": 20}},
+    {"try": "neutral 2.5 mm from an unused contact", "call": "add_plate", "args": {"net": "N", "x0": 53, "y0": 15, "x1": 56, "y1": 17}, "refused": "spacing:"}
+  ]},
+  {"log": "b", "steps": [
+    {"calls": "example"},
+    {"call": "remove", "args": {"id": "plate3"}},
+    {"try": "an open in the neutral", "call": "release", "refused": "share a net, but no copper wide enough joins them"}
+  ]},
+  {"log": "b", "steps": [
+    {"calls": "example"},
+    {"call": "remove", "args": {"id": "track12"}},
+    {"try": "an open in a signal", "call": "release", "refused": "netlist: pad R1.1 and pad J3.2 (CTRL)"}
+  ]},
+  {"log": "b", "steps": [
+    {"calls": "example"},
+    {"call": "remove", "args": {"id": "R2"}},
+    {"try": "a part that isn't placed", "call": "release", "refused": "netlist: R2.1 has no pad"}
+  ]},
+  {"log": "b", "steps": [
+    {"calls": "example"},
+    {"call": "remove", "args": {"id": "track13"}},
+    {"call": "connect", "args": {"part": "R2", "pin": "1", "net": "CTRL"}},
+    {"call": "add_track", "args": {"net": "GATE", "x0": 28.95, "y0": 50.99, "x1": 30.5, "y1": 50.99, "width": 0.3}},
+    {"call": "add_track", "args": {"net": "GATE", "x0": 30.5, "y0": 50.99, "x1": 30.5, "y1": 49.6, "width": 0.3}},
+    {"call": "add_track", "args": {"net": "GATE", "x0": 30.5, "y0": 49.6, "x1": 35.61, "y1": 49.6, "width": 0.3}},
+    {"call": "add_track", "args": {"net": "GATE", "x0": 35.61, "y0": 49.6, "x1": 37, "y1": 50.99, "width": 0.3}},
+    {"try": "a schematic that moved on", "call": "release", "refused": "netlist: pad R2.1 and pad J3.2 (CTRL) share a net"}
+  ]},
+  {"log": "b", "steps": [
+    {"calls": "example"},
+    {"call": "remove", "args": {"id": "plate5"}},
+    {"call": "add_plate", "args": {"net": "LIVE_IN", "x0": 8.361, "y0": 5, "x1": 12.5, "y1": 35.5}},
+    {"try": "mains copper 0.001 mm too narrow", "call": "release", "refused": "current: plate17 on LIVE_IN is too narrow"}
+  ]},
+  {"log": "b", "steps": [
+    {"calls": "example"},
+    {"call": "remove", "args": {"id": "plate2"}},
+    {"call": "remove", "args": {"id": "plate3"}},
+    {"call": "add_plate", "args": {"net": "NEUTRAL", "x0": 21, "y0": 15, "x1": 62.02, "y1": 20}},
+    {"call": "add_plate", "args": {"net": "NEUTRAL", "x0": 17.02, "y0": 5, "x1": 22.02, "y1": 19.139}},
+    {"try": "a joint 0.001 mm too narrow", "call": "release", "refused": "netlist: pad J2.2 (N) and pad J1.2 (N)"}
+  ]},
+  {"log": "e", "steps": [
+    {"calls": "example"},
+    {"call": "remove", "args": {"id": "plate2"}},
+    {"call": "remove", "args": {"id": "plate3"}},
+    {"call": "add_plate", "args": {"net": "NEUTRAL", "x0": 21, "y0": 15, "x1": 62.02, "y1": 20}},
+    {"call": "add_plate", "args": {"net": "NEUTRAL", "x0": 17.02, "y0": 5, "x1": 22.02, "y1": 19.14}},
+    {"try": "a joint exactly wide enough", "call": "check", "says": "Every check passes"}
+  ]},
+  {"log": "b", "steps": [
+    {"calls": "example"},
+    {"call": "add_net", "args": {"name": "LIVE_X", "kind": "live"}},
+    {"call": "add_plate", "args": {"net": "LIVE_X", "x0": 66, "y0": 35, "x1": 75, "y1": 45}},
+    {"try": "a live net with no fuse", "call": "release", "refused": "that no fuse feeds"}
+  ]}
+]}

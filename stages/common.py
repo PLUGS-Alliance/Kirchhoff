@@ -1,4 +1,15 @@
-"""What every stage of the Bench shares: the stamp, the log, a prediction with its range, and the scores.
+"""Kept only for the grading group's Python, and retired with it (BENCH-IN-RATTLE.md). The stages run in Rattle since
+21 December 2026: `bazel run //place:stages`, with this file's stamp, log and scores in place/src/common.rs and its chances
+in lifecycle/src/chance.rs. What is still used of this file:
+
+- `stamp()`: bench/grade.py, bench/score.py, bench/classspec.py and bench/scorecard.py stamp their results with it;
+- `sha()`: bench/grade.py, for the stamp's id;
+- `stamped()`: review/check.py, its first gate;
+- `world()` and `ROOT`: stages/s04_test.py, kept for bench/stations_table.py.
+
+The rest (`Context`, `Log`, the scores, the chances, `self_test`) served the retired stages.
+
+What every stage of the Bench shares: the stamp, the log, a prediction with its range, and the scores.
 
 A stage is a module `stages/sNN_name.py`. It has
 
@@ -16,7 +27,7 @@ declaration. Nothing physical stands behind it.
 The grades are for learning. No grade here is a target, a reward or a ranking for anybody, for the first three passes of
 the loop at least (meta specification, 20 December 2026). They are read at the loop review, to choose what to fix next.
 """
-import datetime, hashlib, json, math, pathlib, subprocess
+import datetime, hashlib, json, math, pathlib, subprocess, sys
 
 import draw
 
@@ -47,6 +58,10 @@ def stamp():
     """One stamp naming the five things a score rests on: the Specification, the test list, the Bench, the pool and the
     weights (meta specification, fix 2). A score without all five is not a score."""
     line, spec = specification()
+    # Where the limits file is, the Specification port says (bench/spec.py's limits_path).
+    sys.path.insert(0, str(ROOT / 'bench'))
+    import spec as port
+    limits = port.limits_path(spec['class'])
     digits = STAMPS['digits']
     pool = sorted(p for folder in STAMPS['pool'] for p in (ROOT / folder).glob('**/*' + STAMPS['pool_files']))
     weights = WEIGHTS if (ROOT / WEIGHTS).exists() else STAMPS['weights_else']
@@ -57,7 +72,7 @@ def stamp():
         'specification': line,
         'specification_files': spec['files'],
         # Our reading of it as figures, which every grader takes its limits from (bench/spec.py).
-        'limits': f"requirements/limits/{spec['class']}.json@" + sha((ROOT / 'requirements' / 'limits' / f"{spec['class']}.json").read_bytes(), digits),
+        'limits': f'{limits}@' + sha((ROOT / limits).read_bytes(), digits),
         'tests': f'{tests}@' + sha((ROOT / tests).read_bytes(), digits),
         'bench': f'{len(grader)} files of graders@' + sha(b''.join(p.read_bytes() for p in grader), digits),
         'pool': f'{len(pool)} files@' + sha(b''.join(p.read_bytes() for p in pool), digits),

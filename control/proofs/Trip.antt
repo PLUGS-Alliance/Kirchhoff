@@ -396,7 +396,7 @@ stays_from l g (c ∷ rest) is calm start =
 
 pub stays : Stays
 stays l g run is calm =
-    stays_from l (next l g Good) run (good_quiet l g is) calm (λ s b d e w.
+    stays_from l (next l g Good) run is calm (λ s b d e w.
         let zero_count : count_of (next l g Good) d ≡ 0 = good_count l g d in
         let short : length s ≤ allowed l d = calm [] s b (allowed l d) e w in
         omega)

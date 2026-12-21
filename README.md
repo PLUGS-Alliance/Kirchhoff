@@ -23,7 +23,7 @@ On this branch the same checks carry a whole device: one file says everything ab
 | `layout/` | The search for places and for ways of the copper. The proved crate judges what it finds | Tested |
 | `twin/` | The stations | Tested |
 | `devices/` | The micro-inverter, with a source for each figure | |
-| `papers/`, `requirements/`, `materials/` | The device's box, label, declaration and repair guide; what the class asks of it; what it is made of | Tested, or a check that they are in step |
+| `papers/`, `requirements/`, `materials/` | The facts of the device's box, label, declaration and repair guide; what the class asks of it; what it is made of. `papers_build/` and `checks/` read them | Tested, or a check that they are in step |
 | `results/` | What the stations gave for it: the verdicts, the board and the factory files. Don't order it | |
 | `example/` | A switched 120 V, 15 A outlet, drawn as an agent would | Tested |
 | `tests/` | What the server has to refuse and has to accept, whether KiCad agrees, and whether Rattle refuses planted bugs | Tests |
@@ -72,14 +72,14 @@ A miss is a bad board that passes. A false alarm is a good board that is refused
 
 | Test | Good | Bad | Misses | False alarms | Score |
 |---|---|---|---|---|---|
-| `score.py`: two pieces of copper exactly at their limit, and 1 nm closer | 128 | 62 | 0 | 0 | 1.000 |
-| `score.py`: random pairs near their limit | 1,000 | 1,000 | 0 | 1 | 0.999 |
-| `score.py`: the example turned, mirrored and moved, and with one fault put in | 36 | 52 | 0 | 4 | 0.889 |
-| `score.py`: the example with mains plates nudged at random | 300 | 300 | 0 | 0 | 1.000 |
+| `score_limits`: two pieces of copper exactly at their limit, and 1 nm closer | 128 | 62 | 0 | 0 | 1.000 |
+| `score_shapes`: random pairs near their limit | 1,000 | 1,000 | 0 | 1 | 0.999 |
+| `score_boards`: the example turned, mirrored and moved, and with one fault put in | 36 | 52 | 0 | 4 | 0.889 |
+| `score_nudged`: the example with mains plates nudged at random | 300 | 300 | 0 | 0 | 1.000 |
 | `planted.py`: harmless changes to the proved code, and bugs in it | 13 | 31 | 0 | 2 | 0.846 |
 | `kicad.py`: tracks on either side of where the server draws the line, judged by KiCad | 17 | 13 | 0 | 2 | 0.882 |
 
-The labels of `score.py` don't come from the server. It works the distances, widths and joints out by itself, and a good board that is turned stays good. They do rest on our reading of the rules. The version that refuses every board scores 0 there. No such score covers the wiring and voltage checks yet: `refusals.py` has one good schematic, and `score.py` has a few faults of that kind.
+The four `score_` sets are tests in `//server_tests:tries_test`. Their labels don't come from the server. They were worked out apart from it, from the distances, widths and joints, and are recorded with each board, and `server_tests/src/label.rs` works each one out again. A good board that is turned stays good. They do rest on our reading of the rules. The version that refuses every board scores 0 there. No such score covers the wiring and voltage checks yet: the refusals' tries have one good schematic, and the score sets have a few faults of that kind.
 
 These false alarms are known:
 
@@ -109,12 +109,10 @@ bazel build //board //circuit //units //control //server //twin
 A build of a crate is the verdict on it: it fails if one proof is missing. While you work, `bazel run //board:board.dev` gives the same answer about our own code in seconds, without the last checks.
 
 ```bash
-python3 tests/refusals.py bazel-bin/server/server
+bazel test --disk_cache=$HOME/.cache/kirchhoff-disk-cache //server_tests:tries_test //server_tests:pipe_test
 ```
 
-```bash
-python3 tests/score.py bazel-bin/server/server
-```
+This tries what an agent might get wrong, each refused by name, and scores the checks on the four sets above: in process, on the server's own session, and through the built server over its pipe. `server_tests/README.md` says what each checks.
 
 ```bash
 bazel build //board:board.dev //circuit:circuit.dev && python3 tests/planted.py
@@ -129,10 +127,11 @@ python3 tests/kicad.py bazel-bin/server/server 40
 ## Use it
 
 ```bash
-python3 example/switched_load.py bazel-bin/server/server /tmp/switched-load.jsonl
+bazel build //server //example:switched_load
+bazel-bin/example/switched_load bazel-bin/server/server /tmp/switched-load.jsonl
 ```
 
-This draws the example, and writes the picture and the KiCad files beside the log. To let an agent draw, give its host this command as an MCP server over standard input and output:
+This draws the example, one call at a time, as an agent would, and writes the picture and the KiCad files beside the log. Its calls are [`server_tests/given/example.json`](server_tests/given/example.json). `bazel test //example:switched_load_test` draws it into a folder of the test's own. To let an agent draw, give its host this command as an MCP server over standard input and output:
 
 ```bash
 bazel-bin/server/server my-board.jsonl

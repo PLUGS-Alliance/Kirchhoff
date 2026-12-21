@@ -16,8 +16,9 @@ rattle_library(
     ],
 )
 
-# The command line, as stages/run.py runs the stages, 1 to 10. It starts git through //run for a file pinned in PLUGS's
-# models repository and for the pinned Specification, so it is unproved; every decision is the libraries'.
+# The command line that runs the stages, 1 to 10, in place of stages/run.py (retired on 21 December 2026). It starts git
+# through //run for a file pinned in PLUGS's models repository and for the pinned Specification, and `claude` for a
+# stage's task (main/ask.rs), so it is unproved; every decision is the libraries'.
 rattle_binary(
     name = "stages",
     srcs = glob(["main/**"]),
@@ -29,8 +30,10 @@ rattle_binary(
     specs = [],
     deps = [
         ":place",
+        "//clock",
         "//json",
         "//lifecycle",
+        "//pyjson",
         "//run",
         "//spec/core:spec_core",
         "//spec/pinned:spec_pinned",

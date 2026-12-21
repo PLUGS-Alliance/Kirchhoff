@@ -26,7 +26,6 @@ import argparse, copy, hashlib, json, os, pathlib, re, subprocess, sys
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent
 PIN = ROOT / 'requirements' / 'specification.json'
-LIMITS = ROOT / 'requirements' / 'limits'
 
 PREFIX = {'p': 1e-12, 'n': 1e-9, 'u': 1e-6, 'm': 1e-3, '': 1.0, 'k': 1e3, 'M': 1e6, 'G': 1e9}
 BASES = ('Hz', 'V', 'A', 'W', 's', 'ohm', 'F', 'H', 'J', 'A2s', 'VA', 'Wh')
@@ -35,6 +34,13 @@ PLAIN = ('degC', 'K', 'readings', 'half-cycles', 'cycles', 'x')
 
 class Refused(Exception):
     """The specification can't be read as pinned. Nothing is graded against it."""
+
+
+def limits_path(cls):
+    """Where our reading of a class as figures is, from the repository's root: `requirements/limits/CLASS.json`. The
+    Specification port says it, and every reader asks here (stages/common.py's stamp among them); //spec/pinned's
+    `limits_path` is its Rattle port."""
+    return f'requirements/limits/{cls}.json'
 
 
 def amount(figure):
@@ -160,8 +166,8 @@ class Spec:
         return out
 
     def limits_name(self):
-        path = LIMITS / f'{self.cls}.json'
-        return f"requirements/limits/{self.cls}.json@" + hashlib.sha256(path.read_bytes()).hexdigest()[:12]
+        named = limits_path(self.cls)
+        return f"{named}@" + hashlib.sha256((ROOT / named).read_bytes()).hexdigest()[:12]
 
 
 def load(cls=None, strict=True):
@@ -170,7 +176,7 @@ def load(cls=None, strict=True):
     pin = json.loads(PIN.read_text())
     if cls and cls != pin['class']:
         raise Refused(f"the pin names the {pin['class']} class, not {cls}")
-    path = LIMITS / f"{pin['class']}.json"
+    path = ROOT / limits_path(pin['class'])
     if not path.exists():
         raise Refused(f'no limits file for the {pin["class"]} class at {path.relative_to(ROOT)}')
     limits = json.loads(path.read_text())

@@ -867,7 +867,8 @@ impl Drive {
 
 /// What a drive takes once it runs evenly, in watts and in watts that only swing to and fro, and the drive as it is then.
 fn rectified(plan: &DrivePlan, volts: f64, hertz: f64, phase: f64) -> (f64, f64, Drive) {
-    let mut drive = Drive { plan: *plan, volts: 1.4142135623730951 * volts * 0.9, runs: true };
+    // Its capacitor starts at the plan's share of the peak, near where it runs, so that the cycles below settle it.
+    let mut drive = Drive { plan: *plan, volts: 1.4142135623730951 * volts * plan.start, runs: true };
     let h = 2.0e-6;
     let cycles = 30;
     let steps = (cycles as f64 / hertz / h) as usize;

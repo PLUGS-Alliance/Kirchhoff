@@ -1,10 +1,35 @@
-load("@rattle//bazel:rules.bzl", "rattle_binary")
+load("@rattle//bazel:rules.bzl", "rattle_binary", "rattle_library")
 
-rattle_binary(
-    name = "server",
+# The session: one board, its log, and the server's dispatch of each call (session/src/). The server and the tests in
+# //server_tests both use it. Proved: a call refused by the rules leaves the session as it was, no refused call changes
+# the board or the log, and a call adds at most one line to the log (session/src/session.rt).
+rattle_library(
+    name = "drawing_server",
+    srcs = glob(["session/src/**"]),
+    proofs = glob(["proofs/**"]),
+    root = "session/src/lib.rs",
+    specs = glob(["specs/**"]),
+    visibility = ["//server_tests:__pkg__"],
     deps = [
         "//drawing",
         "//json",
+        "@rattle//library/std",
+    ],
+)
+
+# The server: the session, with standard input and output around it (src/main.rs).
+rattle_binary(
+    name = "server",
+    srcs = ["src/main.rs"],
+    proofs = [],
+    root = "src/main.rs",
+    specs = [],
+    visibility = [
+        "//example:__pkg__",
+        "//server_tests:__pkg__",
+    ],
+    deps = [
+        ":drawing_server",
         "@rattle//library/std",
     ],
 )

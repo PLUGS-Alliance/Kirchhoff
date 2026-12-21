@@ -1,5 +1,5 @@
 {
- "about": "The papers of the micro-inverter, as papers/build.py and the Rattle port in papers_build/ write them: the words, the colours and the limits that they show. A hole such as {device.rating.power.0} is filled from the device file composed with the specification, {release.sha256:.16} from the run's release.json, with Python's format after the colon. Every figure comes from the device file or the run; only the words are here.",
+ "about": "The papers of the micro-inverter, as papers_build/ writes them: the words, the colours and the limits that they show. A hole such as {device.rating.power.0} is filled from the device file composed with the specification, {release.sha256:.16} from the run's release.json, with Python's format after the colon. Every figure comes from the device file or the run; only the words are here.",
  "colours": {
   "ink": "#1c2b2a",
   "line": "#31504d",
@@ -166,7 +166,7 @@
  "declaration": [
   "# What this inverter is",
   "",
-  "**This is a design on paper. Nobody has built it, no laboratory has tested it, and it has no certificate.** This page is made from the device file and the last run by `papers/build.py`, so it can't say anything else than they do.",
+  "**This is a design on paper. Nobody has built it, no laboratory has tested it, and it has no certificate.** This page is made from the device file and the last run by `papers_build/`, so it can't say anything else than they do.",
   "",
   "| | |",
   "|---|---|",

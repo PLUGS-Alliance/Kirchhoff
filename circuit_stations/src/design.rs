@@ -44,7 +44,7 @@ pub fn one(name: &str) -> Net {
 
 impl Design {
     pub fn new(device: &Json, facts: &Facts) -> Result<Design, String> {
-        let c = Circuit::new(device, &facts.kinds)?;
+        let c = Circuit::new(device, &facts.kinds, &gates::roles::Roles::from_json(&facts.family, &facts.circuit)?)?;
         let roles = facts.roles()?;
         let mut design = Design { c, power: Nets::new(), roles, ties: facts.ties };
         design.power = design.reach_power();

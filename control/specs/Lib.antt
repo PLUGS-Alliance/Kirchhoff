@@ -199,11 +199,12 @@ GoodRestarts = (l : guard-Limits) (g : guard-Guard) → (after l g (times (suc l
 abbrev pub Calm : guard-Limits → List guard-Class → Type 0
 Calm l run = (a s b : List guard-Class) (m : ℕ) → run ≡ a ++ (s ++ b) → Within l m s → length s ≤ m
 
--- Each band not before its own time, nor any mix of them: after a good reading, a running guard stays running through a
--- calm run. With `RunTrips` it is exact: from a good reading the guard trips just when a stretch of readings, none good, is
--- longer than the most that any class in it allows.
+-- Each band not before its own time, nor any mix of them: after a good reading that leaves the guard running, whether it
+-- ran before or starts again with it, the guard stays running through a calm run. With `RunTrips` it is exact: from a
+-- good reading the guard trips just when a stretch of readings, none good, is longer than the most that any class in it
+-- allows.
 abbrev pub Stays : Type 0
-Stays = (l : guard-Limits) (g : guard-Guard) (run : List guard-Class) → g.tripped ≡ false → Calm l run
+Stays = (l : guard-Limits) (g : guard-Guard) (run : List guard-Class) → (next l g Good).tripped ≡ false → Calm l run
     → (after l (next l g Good) run).tripped ≡ false
 
 -- What each step of the relays orders. The power stage runs in one step alone, with both relays closed.

@@ -1,0 +1,39 @@
+{
+ "about": "For each set, how many boards it has, and the sha256 of every board as tests/score.py made it from its seed when the draws were recorded; score.py is retired, so the sha256 now checks that the recorded draws and the making of each board have not changed. One line each of json.dumps([name, good, [[tool, args], ...], last call], separators=(',', ':'), ensure_ascii=False).",
+ "sets": {
+  "limits": {
+   "boards": 190,
+   "sha256": "2bfca7d22c8100d47e735c246f47a1df8fb3734f3197f47390d5b7918b54c7cf"
+  },
+  "shapes": {
+   "boards": 2000,
+   "sha256": "67287c97a3c71d6b95c66117d194752a9e22b6e6be64b6a87eb0606846c5400e"
+  },
+  "boards": {
+   "boards": 88,
+   "sha256": "60d255776ec5b3259f5127082c10ba87a14702479fdea538a9676a4a1db45ce1"
+  },
+  "nudged": {
+   "boards": 600,
+   "sha256": "3e32817c5b088dc01e38754c3c5f4e40b90a031cdeec6c67118b2bb54d30d9e3"
+  }
+ },
+ "files": {
+  "shapes": [
+   "shapes-1.json",
+   "shapes-2.json",
+   "shapes-3.json",
+   "shapes-4.json",
+   "shapes-5.json",
+   "shapes-6.json",
+   "shapes-7.json",
+   "shapes-8.json",
+   "shapes-9.json",
+   "shapes-10.json"
+  ],
+  "nudged": [
+   "nudged-1.json",
+   "nudged-2.json"
+  ]
+ }
+}

@@ -40,8 +40,8 @@ What judges the device, sorted in two kinds. A test station copies one rig of a 
 | `board` | Can it be placed and routed with every distance, width and joint? | the layout | the proved board crate |
 | `factory` | Do the factory files say the same board? | the Gerber, drill, parts and placement files | reading them back |
 | `firmware-settings` | Are the settings locked and the ones the profile names? | the program's settings | reading the build |
-| `papers` | Are the papers in step with the device file? | the box drawing, label, declaration and repair guide | papers/build.py |
-| `materials` | What is it made of, and how sure is each mass? | the bill of materials and the routed copper | materials/check.py |
+| `papers` | Are the papers in step with the device file? | the box drawing, label, declaration and repair guide | papers_build/ |
+| `materials` | What is it made of, and how sure is each mass? | the bill of materials and the routed copper | checks/ |
 | `heat-estimate` | An estimate of each part's temperature, from the heat station's answer for the reference | a hand-in's losses | bench/score.py |
 
 ## Stage 4's test facility

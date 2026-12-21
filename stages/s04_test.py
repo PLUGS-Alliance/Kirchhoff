@@ -1,4 +1,8 @@
-"""Stage 4, test: a simulated test facility, type tests on sample units, and a tester's plan graded over sound and faulty units.
+"""Kept only for bench/stations_table.py, which reads `STATIONS`, `RIGS` and `limits_from_specification()` to write
+stage 4's facility into STATIONS.md. It goes with the grading group (BENCH-IN-RATTLE.md). Stage 4 runs in Rattle since 21
+December 2026 (lifecycle/src/s04.rs, by `bazel run //place:stages`), and its task is asked there (`--only 4 --ask MODEL`).
+
+Stage 4, test: a simulated test facility, type tests on sample units, and a tester's plan graded over sound and faulty units.
 
 The facility has the rigs of a small safety and grid lab, each with its own uncertainty. A test station copies one rig and
 runs one test of a standard: the earth bond at 25 A for 2 min, the dielectric withstand for 60 s, the insulation, the touch

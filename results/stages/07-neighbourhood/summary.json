@@ -22,10 +22,10 @@
   },
   "limits": "requirements/limits/micro-inverter.json@ef3bd5a77b68",
   "tests": "requirements/micro-inverter.json@1802ac126bc7",
-  "bench": "192 files of graders@ea8574485830",
+  "bench": "183 files of graders@ea7c6e7bc8e4",
   "pool": "26 files@6dfbf90cc9ee",
   "weights": "bench/weights.json@477975a134f1",
-  "id": "a491b13c4697"
+  "id": "5e02bb4a0097"
  },
  "device": {
   "street": "the default suburb: 50 kVA, 6 to 12 homes, rooftop systems on 0 to 30 % of homes",
@@ -46,10 +46,10 @@
  },
  "inputs_line": "31 inputs: 6 K, 8 E, 17 ?",
  "models_agree": "8 of 8 comparisons with plugs-models feeder",
- "predictions_sha256": "1a83ccdd4b4f2321db0cc5579a60081bf082229a2ceeda14a8e791dafbf0ab7b",
+ "predictions_sha256": "2d1ffe584489c4304590e99dcf335d864225a6656be322a36648d23d59b07a93",
  "why_not_yet": "The physical half needs a wire owner and one transformer: meters at the transformer and at the far customer's service, the units in some homes on that street, and a year of 1-minute data. The island case needs the twin's Rust rig with many inverters on one bus (GAPS 12), then a test station with 4 or more units on one isolated transformer.",
  "check": "the check: predict now, measure at Rev 2",
  "counterpart": "a street on one transformer with a wire owner (Rev 2)",
  "next_step": "the island of many units on one transformer, in the twin's Rust rig (GAPS 12)",
- "place_file": "places/neighbourhood.json@189fb57a5052"
+ "place_file": "places/neighbourhood.json@814df35da666"
 }

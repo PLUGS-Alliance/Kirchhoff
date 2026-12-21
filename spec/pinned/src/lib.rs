@@ -15,6 +15,12 @@ fn refused<T>(why: String) -> Result<T, Refused> {
 /// Where the pin is, under the root.
 pub const PIN: &str = "requirements/specification.json";
 
+/// Where our reading of a class as figures is, under the root: `requirements/limits/CLASS.json`. Every reader asks the
+/// port for it (the engine's disk adapter, the stages' stamp); bench/spec.py's `limits_path` is its Python twin.
+pub fn limits_path(class: &str) -> String {
+    format!("requirements/limits/{}.json", class)
+}
+
 fn exists(path: &str) -> bool {
     std::fs::metadata(path).is_ok()
 }
@@ -104,7 +110,7 @@ pub fn load(root: &str, class: Option<&str>, strict: bool) -> Result<Spec, Refus
             return refused(format!("the pin names the {} class, not {}", pinned_class, asked));
         }
     }
-    let named = format!("requirements/limits/{}.json", pinned_class);
+    let named = limits_path(&pinned_class);
     let path = join(root, &named);
     if !exists(&path) {
         return refused(format!("no limits file for the {} class at {}", pinned_class, named));

@@ -162,6 +162,16 @@ fn make_folder(path: &str, parents: bool) -> Result<(), Fault> {
     Ok(())
 }
 
+/// The twin's program, from the root: engine/engine.json's `adapters.twin.program`, as bench/ask.py reads it through
+/// bench/score.py.
+fn twin_program(root: &str) -> Result<String, Fault> {
+    let engine = json_of(&read_text(&join(root, "engine/engine.json"))?)?;
+    match engine.get("adapters").and_then(|a| a.get("twin")).and_then(|t| t.get("program")).and_then(|p| p.as_text()) {
+        Some(program) => Ok(String::from(program)),
+        None => Err(Fault(String::from("KeyError: 'program' (engine/engine.json's adapters.twin)"))),
+    }
+}
+
 /// `brief()`: the brief, with the catalogue as the designer sees it.
 fn the_brief(root: &str) -> Result<String, Fault> {
     let family = json_of(&read_text(&join(root, "bench/family.json"))?)?;
@@ -300,7 +310,7 @@ fn rounds(given: &pyjson::args::Given) -> Result<(), Fault> {
     let root = root()?;
     let twin = match given.word(5) {
         Some(twin) => String::from(twin),
-        None => join(&root, "bazel-bin/twin/twin"),
+        None => join(&root, &twin_program(&root)?),
     };
     make_folder(&out, true)?;
     let desk = join(&out, "desk");
