@@ -1,0 +1,38 @@
+{
+  "about": "The microcontroller STM32G431KB, as much of it as the crate cortex needs. Each figure is a value, a mark (K known, E estimated, ? a guess) and a source from the list below. E here means that the figure is from memory of a manual that this repository doesn't hold.",
+  "id": "stm32g431kb",
+  "maker": "STMicroelectronics",
+  "processor": {
+    "kind": "cortex-m4",
+    "cpuid": ["0x410FC241", "E", "memory"],
+    "interrupts": [102, "K", "header"],
+    "priority_bits": ["4 bits", "K", "header"],
+    "mpu_regions": [8, "E", "memory"],
+    "floating_point": [true, "K", "header"],
+    "bit_band": [true, "E", "memory"],
+    "clock_after_reset": ["16 MHz", "K", "header"],
+    "tick_calibration": ["0x3E8", "?", "memory"],
+    "tick_reference_divider": [8, "E", "memory"]
+  },
+  "memories": [
+    {"id": "flash", "kind": "flash", "at": [["0x08000000", "0x00000000"], "K", "platform"], "size": ["128 KiB", "K", "platform"]},
+    {"id": "sram", "kind": "ram", "at": [["0x20000000"], "K", "header"], "size": ["22 KiB", "K", "platform"]},
+    {"id": "ccm", "kind": "ram", "at": [["0x10000000", "0x20005800"], "K", "platform"], "size": ["10 KiB", "K", "platform"]}
+  ],
+  "parts": [
+    {
+      "id": "iwdg",
+      "kind": "st-independent-watchdog",
+      "at": ["0x40003000", "K", "header"],
+      "size": ["1 KiB", "K", "header"],
+      "clock": ["32 kHz", "E", "memory"],
+      "window": [true, "K", "header"],
+      "interrupt": [null, "E", "memory"]
+    }
+  ],
+  "sources": {
+    "header": "ST's CMSIS header stm32g431xx.h, which the firmware's session read on 2026-12-20",
+    "platform": "renode/g431kb.repl and firmware/link.ld in this repository, which name the header",
+    "memory": "from memory of ST's RM0440 and Arm's Cortex-M4 manual, neither of which is in this repository. To be read"
+  }
+}

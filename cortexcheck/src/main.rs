@@ -1,0 +1,442 @@
+//! Runs the crate `cortex` beside Renode on the same programs, and judges how far apart the two are.
+//!
+//! `cortexcheck run STATION CHECK CHIP OUT RENODE` makes the programs of a check (`instructions`, `exceptions` or
+//! `watchdog`), runs them in Renode and in our model, and judges. It keeps the programs and Renode's answers in `OUT`.
+//! `cortexcheck judge STATION CHECK CHIP OUT` judges again with the answers in `OUT`, and starts no referee.
+//! `cortexcheck planted STATION CHECK CHIP OUT` plants the station's faults in our model, one at a time, against the
+//! same answers, and passes only if the judge refuses every one.
+//!
+//! It is started from the repository's root. The exit code is 0 for a pass, 1 for a fail, 2 if it couldn't judge.
+//! The station's file holds the chips, the cases, the seeds, the limits and the planted faults. This program holds none.
+
+use cortex::decode::{Kind, KINDS};
+use cortex::facts::{self, Facts, PartKind};
+use cortex::Chip;
+use cortexcheck_core::judge::{self, Apart};
+use cortexcheck_core::one::{self, Test};
+use cortexcheck_core::places::{places, Places};
+use cortexcheck_core::random::Random;
+use cortexcheck_core::renode::{self, Job};
+use cortexcheck_core::station::{self, Station, Watch};
+use cortexcheck_core::{elf, scenes};
+
+/// How many of the tests that differ are shown for each kind.
+const SHOWN: usize = 2;
+
+struct Program {
+    id: String,
+    image: Vec<u8>,
+    /// What each part of it tests, for the instructions.
+    tests: Vec<Test>,
+    /// How long it may run, in thousandths of a second of the chip's time.
+    millis: u32,
+}
+
+fn main() {
+    let args: Vec<String> = std::env::args().collect();
+    let count = args.len();
+    let code = if count == 7 && args[1] == "run" {
+        check(&args, Some(&args[6]))
+    } else if count == 6 && args[1] == "judge" {
+        check(&args, None)
+    } else if count == 6 && args[1] == "planted" {
+        planted(&args)
+    } else {
+        Err(String::from("usage: cortexcheck run STATION CHECK CHIP OUT RENODE | judge|planted STATION CHECK CHIP OUT"))
+    };
+    std::process::exit(match code {
+        Ok(true) => 0,
+        Ok(false) => 1,
+        Err(why) => {
+            println!("cortexcheck: {}", why);
+            2
+        }
+    });
+}
+
+fn text(path: &str) -> Result<String, String> {
+    std::fs::read_to_string(path).map_err(|_| format!("can't read {}", path))
+}
+
+struct Setting {
+    station: Station,
+    facts: Facts,
+    places: Places,
+    check: String,
+    out: String,
+}
+
+fn setting(args: &[String]) -> Result<Setting, String> {
+    let station = station::read(&text(&args[2])?).map_err(|why| format!("{}: {}", args[2], why))?;
+    let path = format!("chips/{}.json", args[4]);
+    let facts = facts::read(&text(&path)?).map_err(|why| format!("{}: {}", path, why))?;
+    if !station.chips.contains(&args[4]) {
+        return Err(format!("the station has no chip {}", args[4]));
+    }
+    let places = places(&facts)?;
+    Ok(Setting { station, facts, places, check: args[3].clone(), out: format!("{}/{}-{}", args[5], args[3], args[4]) })
+}
+
+/// Assembles a program with Rust's own assembler.
+fn assemble(s: &Setting, program: &str, names: &[(&str, u32)]) -> Result<Vec<u8>, String> {
+    let mut source = String::from(
+        "#![feature(no_core, rustc_attrs)]\n#![allow(internal_features)]\n#![no_core]\n#![crate_type = \"rlib\"]\n\
+         #[rustc_builtin_macro]\nmacro_rules! global_asm { () => {}; }\n\
+         global_asm!(r#\".section .image,\"ax\"\n",
+    );
+    for (name, value) in names {
+        source.push_str(&format!(".equ {}, {:#x}\n", name, value));
+    }
+    source.push_str(&text(&format!("cortexcheck/programs/{}.s", program))?);
+    source.push_str("\n\"#, options(raw));\n");
+    let (from, to) = (format!("{}/{}.rs", s.out, program), format!("{}/{}.o", s.out, program));
+    std::fs::write(from.as_str(), source.as_bytes()).map_err(|_| format!("can't write {}", from))?;
+    let toolchain = format!("+{}", s.station.toolchain);
+    let done = run::run(
+        "rustc",
+        &[&toolchain, "--target", "thumbv7em-none-eabi", "--emit", "obj", "-o", &to, &from],
+        None,
+        None,
+    )?;
+    if !done.succeeded() {
+        return Err(format!("{}: {}", from, String::from_utf8_lossy(&done.stderr)));
+    }
+    let object = std::fs::read(to.as_str()).map_err(|_| format!("can't read {}", to))?;
+    elf::section(&object, ".image")
+}
+
+/// The programs of the check. The same station and chip always give the same bytes.
+fn programs(s: &Setting) -> Result<Vec<Program>, String> {
+    match s.check.as_str() {
+        "instructions" => instructions(s),
+        "exceptions" => exceptions(s),
+        "watchdog" => watchdogs(s),
+        other => Err(format!("no check '{}'", other)),
+    }
+}
+
+fn instructions(s: &Setting) -> Result<Vec<Program>, String> {
+    let p = &s.places;
+    let with = |table: u32, count: u32| {
+        let mut names = p.names();
+        names.push(("TABLE", table));
+        names.push(("COUNT", count));
+        assemble(s, "one", &names)
+    };
+    // The program's length doesn't depend on the values, so a first try gives it.
+    let length = with(p.code, 1)?.len() as u32;
+    let count = one::fits(p, length).min(s.station.tests);
+    let mut random = Random::new(s.station.seed);
+    let mut made = Vec::new();
+    for k in 0..s.station.tests.div_ceil(count) {
+        let batch = one::batch(&mut random, p, length, count);
+        let monitor = with(batch.table, count)?;
+        if monitor.len() as u32 != length {
+            return Err(String::from("the program's length changed with its numbers"));
+        }
+        let image = one::image(p, &monitor, &batch);
+        made.push(Program { id: format!("{}", k), image, tests: batch.tests, millis: 40 });
+    }
+    Ok(made)
+}
+
+fn exceptions(s: &Setting) -> Result<Vec<Program>, String> {
+    let p = &s.places;
+    let end = (p.ram + p.ram_size - scenes::LONGEST).max(p.records + 4);
+    let with = |table: u32, count: u32| {
+        let mut names = p.names();
+        names.push(("TABLE", table));
+        names.push(("COUNT", count));
+        names.push(("LOG_END", end));
+        assemble(s, "exceptions", &names)
+    };
+    let length = with(p.code, 1)?.len() as u32;
+    let start = length + 63 & !63;
+    // Each program stops when its log is full, so it gets a few more than usually fit.
+    let count = ((end - p.records) / 1200 + 1).min(s.station.scenarios);
+    let mut random = Random::new(s.station.scenario_seed);
+    let mut made = Vec::new();
+    for k in 0..s.station.scenarios.div_ceil(count) {
+        let mut image = with(p.code + start, count)?;
+        image.resize(start as usize, 0);
+        image.extend_from_slice(&scenes::table(&mut random, p, count));
+        made.push(Program { id: format!("{}", k), image, tests: Vec::new(), millis: 60 });
+    }
+    Ok(made)
+}
+
+fn watchdogs(s: &Setting) -> Result<Vec<Program>, String> {
+    let mut made = Vec::new();
+    for watch in s.station.watches.iter().filter(|watch| watch.chip == s.facts.id) {
+        let Some(part) = s.facts.parts.first() else { return Err(String::from("the chip has no watchdog")) };
+        let kind = match part.kind {
+            PartKind::Independent(_) => 1,
+            PartKind::Requests(_) => 2,
+        };
+        let mut names = s.places.names();
+        names.push(("HERTZ", s.facts.hertz as u32));
+        names.push(("WATCHDOG", part.base));
+        names.push(("KIND", kind));
+        names.push(("PRESCALER", watch.prescaler));
+        names.push(("RELOAD", watch.reload));
+        names.push(("WINDOW", watch.window));
+        names.push(("FEEDS", watch.feeds));
+        names.push(("APART", watch.apart));
+        let image = assemble(s, "watchdog", &names)?;
+        made.push(Program { id: watch.id.clone(), image, tests: Vec::new(), millis: watch.runs });
+    }
+    Ok(made)
+}
+
+/// Runs a program in our model, and gives what it leaves in RAM.
+fn ours(s: &Setting, facts: &Facts, program: &Program, plant: Option<(Kind, Kind)>) -> Result<Vec<u8>, String> {
+    let p = &s.places;
+    let mut chip = Chip::new(facts.clone());
+    chip.planted = plant;
+    if !chip.program(p.code, &program.image) {
+        return Err(format!("program {} doesn't fit in the flash", program.id));
+    }
+    chip.power_up();
+    let end = facts.hertz * program.millis as u64 / 1000;
+    while chip.time < end && chip.halt.is_none() && chip.peek(p.variables + 12, 4) != Some(0x600D_F00D) {
+        chip.run(10_000);
+    }
+    if let Some(why) = chip.halt.as_ref() {
+        if plant.is_none() {
+            return Err(format!("program {}: our model stopped: {}", program.id, why));
+        }
+    }
+    chip.copy(p.ram, p.ram_size).ok_or(String::from("no RAM"))
+}
+
+fn referee(s: &Setting, programs: &[Program], path: &str) -> Result<(), String> {
+    let write = |name: &str, bytes: &[u8]| {
+        std::fs::write(name, bytes).map_err(|_| format!("can't write {}", name))
+    };
+    let platform = format!("{}/chip.repl", s.out);
+    write(&platform, renode::platform(&s.facts).as_bytes())?;
+    let mut jobs = Vec::new();
+    for program in programs {
+        let image = format!("{}/{}.bin", s.out, program.id);
+        write(&image, &program.image)?;
+        let seconds = format!("{}.{:03}", program.millis / 1000, program.millis % 1000);
+        jobs.push(Job { image, out: format!("{}/{}.ram", s.out, program.id), seconds });
+    }
+    let p = &s.places;
+    let script = renode::script(&s.facts, &platform, p.code, (p.ram, p.ram_size), s.station.mips, &jobs);
+    let file = format!("{}/run.resc", s.out);
+    write(&file, script.as_bytes())?;
+    let include = format!("include @{}", file);
+    let done = run::run(path, &["--console", "--plain", "--disable-gui", "-e", &include], None, None)?;
+    write(&format!("{}/renode.log", s.out), &done.stdout)?;
+    if !done.succeeded() {
+        return Err(format!("Renode ended badly: see {}/renode.log", s.out));
+    }
+    Ok(())
+}
+
+fn theirs(s: &Setting, program: &Program) -> Result<Vec<u8>, String> {
+    let path = format!("{}/{}.ram", s.out, program.id);
+    let ram = std::fs::read(path.as_str()).map_err(|_| format!("no answer from Renode: {}", path))?;
+    if ram.len() as u32 != s.places.ram_size {
+        return Err(format!("{} has the wrong length", path));
+    }
+    Ok(ram)
+}
+
+/// What a comparison found.
+struct Found {
+    /// Tests, lines of a log, or watchdogs.
+    compared: u32,
+    apart: Vec<Apart>,
+}
+
+/// Compares the two answers to one program.
+fn compare(s: &Setting, program: &Program, mine: &[u8], other: &[u8]) -> Result<Found, String> {
+    let p = &s.places;
+    let (variables, records) = (p.variables - p.ram, p.records - p.ram);
+    if !judge::finished(other, variables) {
+        return Err(format!("program {} didn't finish in Renode", program.id));
+    }
+    let done = judge::finished(mine, variables);
+    match s.check.as_str() {
+        "instructions" => {
+            let apart = judge::tests(&program.tests, mine, other, records, &s.station.departures);
+            Ok(Found { compared: program.tests.len() as u32, apart })
+        }
+        "exceptions" => {
+            let (compared, apart) =
+                judge::logs(mine, other, variables, (records, p.ram), &scenes::FIELDS, &s.station.departures);
+            Ok(Found { compared, apart })
+        }
+        _ => {
+            let Some(watch) = s.station.watches.iter().find(|watch| watch.id == program.id) else {
+                return Err(format!("no case {}", program.id));
+            };
+            let count = |ram: &[u8]| judge::word(ram, variables + 4).unwrap_or(0);
+            let mut apart = Vec::new();
+            let (one, two, formula, allowed) = times(s, watch, count(mine), count(other));
+            println!(
+                "  {}: ours {} ms, Renode {} ms, formula {} ms, allowed {} us apart{}",
+                watch.id, one, two, formula, allowed, if done { "" } else { ", and ours didn't bite" }
+            );
+            let far = |a: u32, b: u32| a.abs_diff(b) as u64 * 1000 > allowed;
+            if !done || far(one, two) || far(one, formula) {
+                apart.push(Apart {
+                    at: 0,
+                    kind: String::from("watchdog"),
+                    what: watch.id.clone(),
+                    words: vec![("milliseconds", one, two)],
+                    known: None,
+                });
+            }
+            Ok(Found { compared: 1, apart })
+        }
+    }
+}
+
+/// Both counts, the formula's, and how far apart they may be in millionths of a second.
+fn times(s: &Setting, watch: &Watch, mine: u32, other: u32) -> (u32, u32, u32, u64) {
+    let (hertz, divider, st) = match s.facts.parts[0].kind {
+        PartKind::Independent(slow) => (slow.hertz, 4u64 << watch.prescaler, true),
+        PartKind::Requests(slow) => (slow.hertz, 1, false),
+    };
+    let count = 1_000_000 * divider / hertz;
+    let whole = (watch.reload as u64 + 1) * divider * 1000 / hertz;
+    // Fed while more than the window is left, ST's bites at once.
+    let left = (watch.reload as u64).saturating_sub(watch.apart as u64 * hertz / 1000 / divider);
+    let early = st && watch.feeds > 0 && left > watch.window as u64;
+    let formula = if early { 0 } else { whole as u32 };
+    (mine, other, formula, s.station.counts_apart as u64 * count + s.station.ticks_apart as u64 * 1000)
+}
+
+fn check(args: &[String], path: Option<&String>) -> Result<bool, String> {
+    let s = setting(args)?;
+    let programs = programs(&s)?;
+    if let Some(path) = path {
+        referee(&s, &programs, path)?;
+    }
+    let mut compared = 0;
+    let mut apart: Vec<Apart> = Vec::new();
+    let mut kinds: Vec<(String, u32)> = Vec::new();
+    for program in programs.iter() {
+        for test in program.tests.iter() {
+            let name = format!("{:?}", test.kind);
+            match kinds.iter_mut().find(|kind| kind.0 == name) {
+                Some(kind) => kind.1 += 1,
+                None => kinds.push((name, 1)),
+            }
+        }
+        let mine = ours(&s, &s.facts, program, None)?;
+        let found = compare(&s, program, &mine, &theirs(&s, program)?)?;
+        compared += found.compared;
+        for mut one in found.apart {
+            one.what = format!("{} (program {})", one.what, program.id);
+            apart.push(one);
+        }
+    }
+    show(&apart);
+    let thin: Vec<&(String, u32)> = kinds.iter().filter(|kind| kind.1 < s.station.least).collect();
+    for kind in thin.iter() {
+        println!("  only {} tests of {}, and the station asks for {}", kind.1, kind.0, s.station.least);
+    }
+    let unknown = apart.iter().filter(|one| one.known.is_none()).count() as u32;
+    let passed = unknown <= s.station.words_apart && thin.is_empty() && compared > 0;
+    println!(
+        "{}: {} on {}: {} compared, {} equal, {} where Renode leaves Arm's manual, {} apart{}",
+        if passed { "PASS" } else { "FAIL" },
+        s.check,
+        s.facts.id,
+        compared,
+        compared - apart.len() as u32,
+        apart.len() as u32 - unknown,
+        unknown,
+        if kinds.is_empty() { String::new() } else { format!(", {} kinds of instruction", kinds.len()) }
+    );
+    Ok(passed)
+}
+
+/// Shows the differences by kind: how many, and the first few in full.
+fn show(apart: &[Apart]) {
+    let mut seen: Vec<(String, usize)> = Vec::new();
+    for one in apart {
+        let name = match &one.known {
+            Some(id) => format!("{} [{}]", one.kind, id),
+            None => one.kind.clone(),
+        };
+        let shown = match seen.iter_mut().find(|kind| kind.0 == name) {
+            Some(kind) => {
+                kind.1 += 1;
+                kind.1
+            }
+            None => {
+                seen.push((name.clone(), 1));
+                1
+            }
+        };
+        if shown <= SHOWN {
+            println!("  {} {}, number {}:", name, one.what, one.at);
+            for (field, mine, other) in one.words.iter().take(8) {
+                println!("      {}: ours {:#010x}, Renode {:#010x}", field, mine, other);
+            }
+        }
+    }
+    for (name, count) in seen.iter() {
+        println!("  {} apart: {}", name, count);
+    }
+}
+
+fn planted(args: &[String]) -> Result<bool, String> {
+    let s = setting(args)?;
+    let programs = programs(&s)?;
+    let (mut planted, mut seen) = (0, 0);
+    for fault in s.station.planted.iter().filter(|fault| fault.check == s.check) {
+        let mut facts = s.facts.clone();
+        let mut twist = None;
+        let kind = |name: &str| KINDS.iter().find(|kind| format!("{:?}", kind) == name).copied();
+        if let (Some(from), Some(to)) = (kind(&fault.change), kind(&fault.to)) {
+            twist = Some((from, to));
+        } else {
+            change(&mut facts, &fault.change, &fault.to)?;
+        }
+        planted += 1;
+        let mut found = 0;
+        for program in programs.iter() {
+            let mine = ours(&s, &facts, program, twist)?;
+            let answer = compare(&s, program, &mine, &theirs(&s, program)?)?;
+            found += answer.apart.iter().filter(|one| one.known.is_none()).count() as u32;
+            if found > s.station.words_apart {
+                break;
+            }
+        }
+        if found > s.station.words_apart {
+            seen += 1;
+        } else {
+            println!("  not seen: {} ({} as {})", fault.id, fault.change, fault.to);
+        }
+    }
+    let passed = planted > 0 && seen == planted;
+    println!(
+        "{}: {} on {}: {} of {} planted faults seen",
+        if passed { "PASS" } else { "FAIL" }, s.check, s.facts.id, seen, planted
+    );
+    Ok(passed)
+}
+
+/// Changes one figure of the chip's file, in our model alone.
+fn change(facts: &mut Facts, what: &str, to: &str) -> Result<(), String> {
+    let Ok(value) = to.parse::<u64>() else { return Err(format!("'{}' is not a kind or a number", to)) };
+    match what {
+        "priority_bits" => facts.processor.priority_bits = value as u32,
+        "interrupts" => facts.processor.interrupts = value as u32,
+        "watchdog clock" => {
+            for part in facts.parts.iter_mut() {
+                match &mut part.kind {
+                    PartKind::Independent(slow) | PartKind::Requests(slow) => slow.hertz = value,
+                }
+            }
+        }
+        _ => return Err(format!("nothing called '{}' to change", what)),
+    }
+    Ok(())
+}

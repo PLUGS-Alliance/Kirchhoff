@@ -1,0 +1,59 @@
+{
+  "about": "The processor station: the crate cortex, a Cortex-M4 with its interrupt controller and watchdogs, run beside Renode on the same programs. It is a check of a model, not of a device: Renode is the yardstick, and Arm's manual is the judge where the two differ. The limits were set before the first comparison was run, and they are not to be widened to make a case pass. A place where Renode is found to leave Arm's manual goes under `departures` with its evidence, and the answers there are counted apart and shown, never as a match.",
+  "id": "cortex-renode",
+  "kind": "port-check",
+  "solver": "cortex",
+  "referee": {
+    "program": "Renode 1.17.1 (1.17.1+20261123gite91f8232b), portable, run outside and never linked",
+    "platform": "written by cortexcheck from the chip's file. The processor, the interrupt controller, the tick timer and the watchdogs in it are Renode's own",
+    "million_instructions_per_second": [16, "K", "check"]
+  },
+  "assembler": {
+    "toolchain": "nightly-2026-08-15",
+    "why": "The test programs are assembled by LLVM inside Rust's compiler, which the firmware's build already uses, so the crate's reading of an instruction is not checked against itself."
+  },
+  "chips": ["stm32g431kb", "stm32f407vg", "nrf52840"],
+  "checks": {
+    "instructions": {
+      "about": "One instruction at a time, drawn as bits from the seed, each from a drawn state of all registers and flags. After it, all registers, flags, stacks, masks, fault registers and the memory it may have touched are compared. The kinds left out are named in cortexcheck/core/src/one.rs with the reason for each.",
+      "tests": [6000, "K", "check"],
+      "seed": [20261221, "K", "check"],
+      "least_of_a_kind": [10, "K", "check"]
+    },
+    "exceptions": {
+      "about": "Scenarios with eight exceptions each, drawn from the seed: priorities, groupings, ties, masks, and handlers that ask for each other, call each other off and move priorities. Every handler logs what it sees three times. The logs are compared word by word.",
+      "scenarios": [300, "K", "check"],
+      "seed": [20261221, "K", "check"]
+    },
+    "watchdog": {
+      "about": "The program starts the chip's watchdog, feeds it, and counts milliseconds with the tick timer until it bites. The two counts are compared, and each with the watchdog's own formula.",
+      "cases": [
+        {"id": "g431-short", "chip": "stm32g431kb", "prescaler": 0, "reload": 200, "window": "0xFFF", "feeds": 0, "apart": 0, "runs": "100 ms"},
+        {"id": "g431-fed", "chip": "stm32g431kb", "prescaler": 1, "reload": 100, "window": "0xFFF", "feeds": 4, "apart": 15, "runs": "150 ms"},
+        {"id": "g431-slow", "chip": "stm32g431kb", "prescaler": 4, "reload": 99, "window": "0xFFF", "feeds": 1, "apart": 50, "runs": "400 ms"},
+        {"id": "g431-window-kept", "chip": "stm32g431kb", "prescaler": 1, "reload": 200, "window": 100, "feeds": 2, "apart": 35, "runs": "200 ms"},
+        {"id": "g431-window-early", "chip": "stm32g431kb", "prescaler": 1, "reload": 200, "window": 100, "feeds": 1, "apart": 10, "runs": "100 ms"},
+        {"id": "f407-short", "chip": "stm32f407vg", "prescaler": 0, "reload": 200, "window": "0xFFF", "feeds": 0, "apart": 0, "runs": "100 ms"},
+        {"id": "f407-fed", "chip": "stm32f407vg", "prescaler": 2, "reload": 60, "window": "0xFFF", "feeds": 3, "apart": 20, "runs": "150 ms"},
+        {"id": "nrf-short", "chip": "nrf52840", "prescaler": 0, "reload": 1000, "window": "0xFFF", "feeds": 0, "apart": 0, "runs": "80 ms"},
+        {"id": "nrf-fed", "chip": "nrf52840", "prescaler": 0, "reload": 655, "window": "0xFFF", "feeds": 3, "apart": 12, "runs": "100 ms"}
+      ]
+    }
+  },
+  "limits": {
+    "words_apart": [0, "K", "limits-first"],
+    "watchdog_counts_apart": [2, "K", "limits-first"],
+    "watchdog_ticks_apart": [1, "K", "limits-first"]
+  },
+  "why": {
+    "words_apart": "An instruction or an exception has one right answer in every register, so no word may differ.",
+    "watchdog_counts_apart": "Renode's ST watchdog bites after RL counts where ST's formula gives RL + 1, and a divider that runs on after a feed can take up to one count more. So two of the watchdog's own counts.",
+    "watchdog_ticks_apart": "The program sees whole milliseconds, so one more tick of the program's clock."
+  },
+  "departures": [],
+  "planted": [],
+  "sources": {
+    "limits-first": "set before the first comparison was run, kirchhoff cortex-core, 21 December 2026; the reasons are in `why`",
+    "check": "our choice for the check, 21 December 2026"
+  }
+}

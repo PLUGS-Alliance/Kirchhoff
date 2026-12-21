@@ -1,0 +1,157 @@
+//! Reads the station's file, `stations/cortex-renode.json`: the chips, the cases, the limits and the planted faults.
+
+use json::Json;
+
+pub struct Watch {
+    pub id: String,
+    pub chip: String,
+    pub prescaler: u32,
+    pub reload: u32,
+    pub window: u32,
+    pub feeds: u32,
+    pub apart: u32,
+    /// How long both simulators run, in thousandths of a second.
+    pub runs: u32,
+}
+
+/// A fault that is planted in our model, and the check that has to see it.
+pub struct Planted {
+    pub id: String,
+    pub check: String,
+    /// What is changed: a kind of instruction, or a figure of the chip's file.
+    pub change: String,
+    pub to: String,
+}
+
+/// A place where the referee is known to leave Arm's manual, so its answer doesn't count there.
+pub struct Departure {
+    pub id: String,
+    pub check: String,
+    pub kinds: Vec<String>,
+    pub fields: Vec<String>,
+}
+
+pub struct Station {
+    pub toolchain: String,
+    pub mips: u32,
+    pub chips: Vec<String>,
+    pub tests: u32,
+    pub seed: u64,
+    pub least: u32,
+    pub scenarios: u32,
+    pub scenario_seed: u64,
+    pub watches: Vec<Watch>,
+    pub words_apart: u32,
+    pub counts_apart: u32,
+    pub ticks_apart: u32,
+    pub planted: Vec<Planted>,
+    pub departures: Vec<Departure>,
+}
+
+fn field<'a>(of: &'a Json, path: &str) -> Result<&'a Json, String> {
+    let mut at = of;
+    for key in path.split('.') {
+        match at.get(key) {
+            Some(next) => at = next,
+            None => return Err(format!("the station has no '{}'", path)),
+        }
+    }
+    Ok(at)
+}
+
+fn text(of: &Json, path: &str) -> Result<String, String> {
+    match field(of, path)? {
+        Json::Text(text) => Ok(text.clone()),
+        _ => Err(format!("'{}' is not text", path)),
+    }
+}
+
+/// A whole number: by itself, or as the first of a figure with its mark and source.
+fn number(of: &Json, path: &str) -> Result<u32, String> {
+    let mut value = field(of, path)?;
+    if let Json::List(three) = value {
+        if three.len() == 3 {
+            value = &three[0];
+        }
+    }
+    let digits = match value {
+        Json::Number(digits) => digits,
+        Json::Text(digits) => digits,
+        _ => return Err(format!("'{}' is not a number", path)),
+    };
+    let first = digits.split(' ').next().unwrap_or("");
+    let parsed = match first.strip_prefix("0x") {
+        Some(rest) => u32::from_str_radix(rest, 16),
+        None => first.parse(),
+    };
+    parsed.map_err(|_| format!("'{}' is not a whole number", path))
+}
+
+fn list<'a>(of: &'a Json, path: &str) -> Result<&'a [Json], String> {
+    match field(of, path)? {
+        Json::List(items) => Ok(items),
+        _ => Err(format!("'{}' is not a list", path)),
+    }
+}
+
+fn texts(of: &Json, path: &str) -> Result<Vec<String>, String> {
+    let mut out = Vec::new();
+    for item in list(of, path)? {
+        match item {
+            Json::Text(text) => out.push(text.clone()),
+            _ => return Err(format!("'{}' holds something other than text", path)),
+        }
+    }
+    Ok(out)
+}
+
+pub fn read(source: &str) -> Result<Station, String> {
+    let file = &json::parse(source)?;
+    let mut watches = Vec::new();
+    for item in list(file, "checks.watchdog.cases")? {
+        watches.push(Watch {
+            id: text(item, "id")?,
+            chip: text(item, "chip")?,
+            prescaler: number(item, "prescaler")?,
+            reload: number(item, "reload")?,
+            window: number(item, "window")?,
+            feeds: number(item, "feeds")?,
+            apart: number(item, "apart")?,
+            runs: number(item, "runs")?,
+        });
+    }
+    let mut planted = Vec::new();
+    for item in list(file, "planted")? {
+        planted.push(Planted {
+            id: text(item, "id")?,
+            check: text(item, "check")?,
+            change: text(item, "change")?,
+            to: text(item, "to")?,
+        });
+    }
+    let mut departures = Vec::new();
+    for item in list(file, "departures")? {
+        departures.push(Departure {
+            id: text(item, "id")?,
+            check: text(item, "check")?,
+            kinds: texts(item, "kinds")?,
+            fields: texts(item, "fields")?,
+        });
+    }
+    Ok(Station {
+        toolchain: text(file, "assembler.toolchain")?,
+        mips: number(file, "referee.million_instructions_per_second")?,
+        chips: texts(file, "chips")?,
+        tests: number(file, "checks.instructions.tests")?,
+        seed: number(file, "checks.instructions.seed")? as u64,
+        least: number(file, "checks.instructions.least_of_a_kind")?,
+        scenarios: number(file, "checks.exceptions.scenarios")?,
+        scenario_seed: number(file, "checks.exceptions.seed")? as u64,
+        watches,
+        words_apart: number(file, "limits.words_apart")?,
+        counts_apart: number(file, "limits.watchdog_counts_apart")?,
+        ticks_apart: number(file, "limits.watchdog_ticks_apart")?,
+        planted,
+        departures,
+    })
+}

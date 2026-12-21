@@ -1,0 +1,36 @@
+{
+  "about": "The microcontroller nRF52840, as much of it as the crate cortex needs. No device here uses it. It is here because it differs from ST's chips in what a careless model would fix: flash at 0, three bits of priority, no bit band, no second clock for the tick timer, and another kind of watchdog. Each figure is a value, a mark (K known, E estimated, ? a guess) and a source from the list below.",
+  "id": "nrf52840",
+  "maker": "Nordic Semiconductor",
+  "processor": {
+    "kind": "cortex-m4",
+    "cpuid": ["0x410FC241", "E", "memory"],
+    "interrupts": [48, "E", "memory"],
+    "priority_bits": ["3 bits", "E", "memory"],
+    "mpu_regions": [8, "E", "memory"],
+    "floating_point": [true, "E", "memory"],
+    "bit_band": [false, "E", "memory"],
+    "clock_after_reset": ["64 MHz", "E", "memory"],
+    "tick_calibration": ["0x80000000", "?", "memory"],
+    "tick_reference_divider": [null, "E", "memory"]
+  },
+  "memories": [
+    {"id": "flash", "kind": "flash", "at": [["0x00000000"], "K", "platform"], "size": ["1 MiB", "K", "platform"]},
+    {"id": "ram", "kind": "ram", "at": [["0x20000000", "0x00800000"], "K", "platform"], "size": ["256 KiB", "K", "platform"]}
+  ],
+  "parts": [
+    {
+      "id": "wdt",
+      "kind": "nordic-watchdog",
+      "at": ["0x40010000", "K", "platform"],
+      "size": ["4 KiB", "K", "platform"],
+      "clock": ["32768 Hz", "E", "memory"],
+      "window": [false, "E", "memory"],
+      "interrupt": [16, "K", "platform"]
+    }
+  ],
+  "sources": {
+    "platform": "Renode 1.17.1, platforms/cpus/nrf52840.repl",
+    "memory": "from memory of Nordic's product specification, which is not in this repository. To be read"
+  }
+}
