@@ -1,0 +1,21 @@
+load("@rattle//bazel:rules.bzl", "rattle_library", "rattle_test")
+
+# The run log's core: pure, with no file, clock or process. The chain's decisions are proved (src/chain.rt).
+rattle_library(
+    name = "runlog_core",
+    srcs = glob(["src/**"]),
+    proofs = glob(["proofs/**"]),
+    specs = glob(["specs/**"]),
+    visibility = ["//visibility:public"],
+    deps = [
+        "//clock",
+        "//pyjson",
+        "//sha256",
+        "@rattle//library/std",
+    ],
+)
+
+rattle_test(
+    name = "runlog_core_test",
+    crate = ":runlog_core",
+)

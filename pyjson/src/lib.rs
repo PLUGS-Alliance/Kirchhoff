@@ -7,6 +7,7 @@
 //!
 //! It is pure: it reads no file and starts no program. See README.md.
 
+pub mod args;
 pub mod format;
 pub mod text;
 pub mod value;

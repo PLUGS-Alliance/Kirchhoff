@@ -92,3 +92,74 @@ fn a_surrogate_alone_becomes_a_replacement_character() {
     };
     assert!(dumps(&value).as_str() == "\"\\ufffdA\"");
 }
+
+/// `argparse`'s answers for `runs/log.py`'s command line, from a run of Python 3.11.3: each line is the words, then
+/// what was read (log, event, part, verdict, agents) or the error.
+const ARGPARSE: [(&str, &str); 14] = [
+    ("L start P", "L|start|P|-|"),
+    ("L finish P --verdict ok", "L|finish|P|ok|"),
+    ("L finish --verdict ok P", "error: unrecognized arguments: P"),
+    ("--verdict ok L finish P", "L|finish|P|ok|"),
+    ("L finish P --agents a b --verdict v", "L|finish|P|v|a,b"),
+    ("L finish --agents a b P", "L|finish|-|-|a,b,P"),
+    ("L start", "L|start|-|-|"),
+    ("L bad", "error: argument event: invalid choice: 'bad' (choose from 'start', 'finish', 'note', 'check', 'table')"),
+    ("L", "error: the following arguments are required: event"),
+    ("L start P extra", "error: unrecognized arguments: extra"),
+    ("L start P --ver=x", "L|start|P|x|"),
+    ("L start P --a x", "error: ambiguous option: --a could match --at, --agents"),
+    ("L start P --at", "error: argument --at: expected one argument"),
+    ("L start P --verdict -x", "error: argument --verdict: expected one argument"),
+];
+
+#[test]
+fn a_command_line_is_read_as_argparse_reads_it() {
+    use crate::args::{read, Count, Kind, Optional, Positional, Read};
+    let positionals = [
+        Positional { name: "log", count: Count::One, choices: &[], kind: Kind::Text },
+        Positional { name: "event", count: Count::One, choices: &["start", "finish", "note", "check", "table"], kind: Kind::Text },
+        Positional { name: "part", count: Count::Optional, choices: &[], kind: Kind::Text },
+    ];
+    let options = [
+        Optional { name: "--verdict", count: Count::One, required: false, kind: Kind::Text },
+        Optional { name: "--note", count: Count::One, required: false, kind: Kind::Text },
+        Optional { name: "--at", count: Count::One, required: false, kind: Kind::Text },
+        Optional { name: "--agents", count: Count::Star, required: false, kind: Kind::Text },
+        Optional { name: "--outside", count: Count::Star, required: false, kind: Kind::Text },
+    ];
+    for (words, wanted) in ARGPARSE {
+        let mut given_words: Vec<String> = Vec::new();
+        for word in words.split(' ') {
+            given_words.push(String::from(word));
+        }
+        let got = match read(&positionals, &options, &given_words) {
+            Read::Given(given) => {
+                let mut agents = String::new();
+                if let Some(list) = given.option(3) {
+                    agents = list.join(",");
+                }
+                format!(
+                    "{}|{}|{}|{}|{}",
+                    given.positional(0).unwrap_or("-"),
+                    given.positional(1).unwrap_or("-"),
+                    given.positional(2).unwrap_or("-"),
+                    given.word(0).unwrap_or("-"),
+                    agents
+                )
+            }
+            Read::Help => String::from("help"),
+            Read::Wrong(why) => format!("error: {}", why),
+        };
+        assert!(got.as_str() == wanted, "{}: {} is not {}", words, got, wanted);
+    }
+}
+
+#[test]
+fn a_long_usage_is_wrapped_as_argparse_wraps_it() {
+    let text = crate::args::usage(
+        "runlog",
+        &["[-h]", "[--verdict VERDICT]", "[--note NOTE]", "[--at AT]", "[--agents [AGENTS ...]]", "[--outside [OUTSIDE ...]]"],
+        &["log", "{start,finish,note,check,table}", "[part]"],
+    );
+    assert!(text.as_str() == "usage: runlog [-h] [--verdict VERDICT] [--note NOTE] [--at AT]\n              [--agents [AGENTS ...]] [--outside [OUTSIDE ...]]\n              log {start,finish,note,check,table} [part]");
+}
