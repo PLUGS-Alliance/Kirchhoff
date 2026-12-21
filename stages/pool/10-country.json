@@ -1,0 +1,23 @@
+{
+ "stage": 10,
+ "about": "Materials files, each the device's own results/micro-inverter/materials.json with one change or none. The country's tonnes and kilograms rest on that file, so this design check reads it before it multiplies: the rows add up to the mass, the places and the substances add up to the mass, least is never over most, each list of critical minerals adds up to its metals, the grams per watt match the grams, and the share with a recycling stream is a share. A faulty case plants one break; a sound case changes the file in a way that keeps it whole. The labels come from what was planted.",
+ "cases": [
+  {"case": "one row's grams a thousand times too many", "faulty": true, "change": {"row_times": [0, 1000]},
+   "fault": "The first row of the file, times 1000: the rows no longer add up to the mass."},
+  {"case": "a stream share over 1", "faulty": true, "change": {"set": ["stream", "share", 1.2]},
+   "fault": "More than the whole device has a place to go."},
+  {"case": "copper's least over its most", "faulty": true, "change": {"swap_least_most": "copper"},
+   "fault": "The range of copper is upside down."},
+  {"case": "Canada's list does not add up to its metals", "faulty": true, "change": {"list_plus": ["canada", 100]},
+   "fault": "100 g added to the list's total and to none of its metals."},
+  {"case": "a list names a metal the file does not hold", "faulty": true, "change": {"list_add": ["canada", "lithium"]},
+   "fault": "Lithium is on Canada's list in the file, with no grams anywhere."},
+  {"case": "copper's grams per watt ten times too many", "faulty": true, "change": {"per_watt_times": ["copper", 10]},
+   "fault": "The per-watt figure no longer matches the grams in the device."},
+  {"case": "the file as it is", "faulty": false, "change": {}, "fault": ""},
+  {"case": "the box filled with silicone, as it was before", "faulty": false, "change": {"file": "results/micro-inverter/materials-filled.json"},
+   "fault": ""},
+  {"case": "the file with its rows in reverse order", "faulty": false, "change": {"reverse_rows": true}, "fault": ""},
+  {"case": "the file with every gram doubled", "faulty": false, "change": {"scale": 2}, "fault": ""}
+ ]
+}
