@@ -200,3 +200,112 @@ fn faulty_cases_come_first_and_a_refused_fault_asks_no_more() {
     assert!(m.len() == 1 && m[0].as_str() == "a" && a.len() == 1 && a[0].as_str() == "c");
     assert!(crate::tally::faulty(&cases).len() == 2 && crate::tally::sound(&cases).len() == 2);
 }
+
+/// What tests/control.py printed and wrote with the stand-in bazel and twin (see planted/README.md), and what
+/// tests/planted.py printed with the stand-in trial.
+const CONTROL_JSON: &str = include_str!("golden/control-planted.json");
+const CONTROL_OUT: &str = include_str!("golden/control.out");
+const PROOFS_OUT: &str = include_str!("golden/proofs.out");
+
+fn texts_of(value: Option<&pyjson::Value>) -> Vec<String> {
+    let mut out = Vec::new();
+    if let Some(items) = value.and_then(|found| found.items()) {
+        for one in items {
+            if let Some(text) = one.as_text() {
+                out.push(String::from(text));
+            }
+        }
+    }
+    out
+}
+
+#[test]
+fn control_planted_json_and_the_lines_are_as_control_py_wrote_them() {
+    let whole = match pyjson::loads(CONTROL_JSON) {
+        Ok(whole) => whole,
+        Err(_) => panic!("the golden control-planted.json is no JSON"),
+    };
+    let known = texts_of(whole.get("known"));
+    let mut tried = Vec::new();
+    if let Some(cases) = whole.get("cases").and_then(|found| found.items()) {
+        for one in cases {
+            let name = match one.get("name").and_then(|found| found.as_text()) {
+                Some(name) => String::from(name),
+                None => panic!("a case has no name"),
+            };
+            let faulty = matches!(one.get("faulty"), Some(pyjson::Value::Bool(true)));
+            tried.push(crate::report::Tried { name, faulty, refused_by: texts_of(one.get("refused_by")) });
+        }
+    }
+    let counts = crate::report::counted(&tried);
+    assert!(crate::report::control_json(&known, &tried, &counts).as_str() == CONTROL_JSON);
+    let mut lines = vec![crate::report::known_line(&known)];
+    for one in &tried {
+        lines.push(crate::report::case_line(one));
+    }
+    lines.push(crate::report::control_summary(&counts));
+    let mut printed = lines.join("\n");
+    printed.push('\n');
+    assert!(printed.as_str() == CONTROL_OUT);
+}
+
+#[test]
+fn the_sets_and_the_score_are_as_planted_py_printed_them() {
+    // The sets' titles of tests/proof-faults.json, and the verdicts. A BROKEN line goes on over the lines of what the
+    // trial said, so a line counts only if it is a title, a change's line, or one of the last lines, which start with
+    // a figure.
+    let titles = ["bugs", "harmless changes", "checkers that are too strict"];
+    let verdicts = ["passes", "no proof", "proof fails", "BROKEN"];
+    let mut counts: Vec<(Verdicts, usize)> = Vec::new();
+    for _ in titles {
+        counts.push((Verdicts::new(), 0));
+    }
+    let mut at = 0;
+    let mut ended = Vec::new();
+    for line in PROOFS_OUT.lines() {
+        let mut k = 0;
+        while k < titles.len() {
+            if line.strip_prefix("  ") == Some(titles[k]) {
+                at = k;
+            }
+            k += 1;
+        }
+        if let Some(change) = line.strip_prefix("    ") {
+            let verdict: String = change.chars().take(11).collect();
+            let gap: String = change.chars().skip(11).take(2).collect();
+            if verdicts.contains(&verdict.trim_end()) && gap.as_str() == "  " {
+                counts[at].0.add(verdict.trim_end());
+                counts[at].1 += 1;
+            }
+        } else if line.starts_with(|c: char| c.is_ascii_digit()) {
+            ended.push(String::from(line));
+        }
+    }
+    let mut wanted = Vec::new();
+    let mut k = 0;
+    while k < titles.len() {
+        wanted.push(set_line(counts[k].1, titles[k], &counts[k].0));
+        k += 1;
+    }
+    let refused = |verdicts: &Verdicts| {
+        let mut n = 0;
+        for (verdict, count) in &verdicts.counts {
+            if verdict.as_str() == "no proof" || verdict.as_str() == "proof fails" {
+                n += count;
+            }
+        }
+        n
+    };
+    let missed = counts[0].1 - refused(&counts[0].0);
+    let alarms = refused(&counts[1].0);
+    match score(missed, counts[0].1, alarms, counts[1].1) {
+        Ok(x) => wanted.push(score_line(missed, alarms, x)),
+        Err(why) => panic!("{}", why),
+    }
+    assert!(ended.len() == wanted.len(), "{} lines at the end", ended.len());
+    let mut k = 0;
+    while k < wanted.len() {
+        assert!(ended[k].as_str() == wanted[k].as_str(), "{} / {}", ended[k], wanted[k]);
+        k += 1;
+    }
+}
