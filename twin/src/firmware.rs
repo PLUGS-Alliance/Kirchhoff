@@ -155,7 +155,7 @@ fn limits_text(l: &control::Limits, by: &str) -> String {
     for (name, value) in [
         ("shortest", l.shortest), ("longest", l.longest), ("quick", l.quick), ("slow", l.slow), ("least", l.least), ("low", l.low),
         ("high", l.high), ("most", l.most), ("far", l.far as u32), ("near", l.near as u32), ("above", l.above as u32),
-        ("aside", l.aside as u32), ("sag", l.sag as u32), ("wait", l.wait),
+        ("aside", l.aside as u32), ("sag", l.sag as u32), ("wait", l.wait), ("touch", l.touch),
     ] {
         text.push_str(&format!("{}    {}: {},\n", by, name, value));
     }
