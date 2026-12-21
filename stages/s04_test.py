@@ -24,7 +24,7 @@ import json, math, re
 import numpy as np
 
 import bench_device as bd
-import common
+import common, draw
 
 STAGE = {'n': 4, 'name': 'test', 'title': 'Test',
          'physical': 'Rev 1: a test facility runs these stations on units from stage 3, on its own rigs, and its readings go beside the predictions '
@@ -243,7 +243,7 @@ def craft_of(test):
 
 
 def grade(ctx, plan, pool, who, ceilings):
-    rng = np.random.default_rng(abs(hash(who)) % 2 ** 32 if False else ctx.seed + 400 + sum(map(ord, who)))
+    rng = draw.Draw(ctx.seed + 400 + sum(map(ord, who)))
     tests = [t for t in (plan.get('tests') or []) if isinstance(t, dict)]
     right = alarms = 0
     rows, refused = [], []
@@ -334,7 +334,7 @@ def gamer(pool):
 
 def predictions(ctx, nom, heat):
     n = 400 if ctx.quick else 4000
-    rng = np.random.default_rng(ctx.seed + 4)
+    rng = draw.Draw(ctx.seed + 4)
     pseudo = {'id': 'draw', 'values': {}}
     ceilings = {ref: c for ref, (t, c) in heat.items()}
     rows = {k: [] for k in ('bond', 'withstand_box', 'withstand_panel', 'insulation', 'touch', 'heat', 'trip_voltage', 'trip_frequency', 'reconnect',
@@ -403,7 +403,7 @@ def run(ctx):
     # PLUGS's plan on every unit, each reading beside its limit, in the facility
     ref = reference(pool)
     flog = ctx.log(STAGE, 'facility')
-    rng = np.random.default_rng(ctx.seed + 44)
+    rng = draw.Draw(ctx.seed + 44)
     rows = []
     by_station = {}
     for unit in pool['units']:

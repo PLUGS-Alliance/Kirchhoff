@@ -19,7 +19,7 @@ import copy, json, math, sys
 import numpy as np
 
 import bench_device as bd
-import common
+import common, draw
 
 STAGE = {'n': 2, 'name': 'supply', 'title': 'Supply chain and logistics',
          'physical': 'Rev 1: real quotes and real orders for the three builds, placed by a person on David\'s say (synthesis, conflict 17). '
@@ -457,7 +457,7 @@ def predictions(ctx, lines, plan, offers):
     """The twin's predictions, with ranges, before any order goes out: from the catalogue's prices and their marks, and from
     the leads that the sellers quote, with a December's chance of a late parcel (stage 2 paper: 3 to 6 %, ShipMatrix, E)."""
     n = 400 if ctx.quick else 4000
-    rng = np.random.default_rng(ctx.seed)
+    rng = draw.Draw(ctx.seed)
     marks = np.array([bd.SPREAD[l['mark']] for l in lines.values()])
     base = np.array([l['p1000'] for l in lines.values()])
     draws = base * np.exp(rng.normal(0.0, 1.0, (n, len(base))) * marks)

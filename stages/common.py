@@ -16,7 +16,9 @@ declaration. Nothing physical stands behind it.
 The grades are for learning. No grade here is a target, a reward or a ranking for anybody, for the first three passes of
 the loop at least (meta specification, 20 December 2026). They are read at the loop review, to choose what to fix next.
 """
-import datetime, hashlib, json, math, pathlib, random, subprocess
+import datetime, hashlib, json, math, pathlib, subprocess
+
+import draw
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / 'results' / 'stages'
@@ -64,7 +66,8 @@ def stamp():
 
 
 STAMP_KEYS = ('specification', 'tests', 'bench', 'pool', 'weights', 'id')
-GRADER = ('bench/*.py', 'stages/*.py', 'twin/src/*.rs', 'control/src/*.rt', 'control/specs/*.antt', 'firmware/src/*.rs', 'board/src/*.rt', 'circuit/src/*.rt')
+GRADER = ('bench/*.py', 'stages/*.py', 'twin/src/*.rs', 'control/src/*.rt', 'control/specs/*.antt', 'firmware/src/*.rs', 'board/src/*.rt', 'circuit/src/*.rt',
+          'draw/src/*', 'draw/specs/*.antt', 'place/src/*')
 
 
 def stamped(row):
@@ -90,7 +93,8 @@ class Context:
         return Log(self, stage, part)
 
     def rng(self, salt=''):
-        return random.Random(f'{self.seed}:{salt}')
+        """The Draw port: one stream of random numbers for one part of a stage, from the run's seed and a salt."""
+        return draw.Draw(self.seed, salt)
 
 
 class Log:
@@ -130,18 +134,20 @@ class Log:
         return self.write('note', what, text=text)
 
 
+def quantile(s, q):
+    """The q-quantile of sorted draws, by linear interpolation: x = q (n - 1), then s[lo] + (s[hi] - s[lo]) (x - lo)."""
+    x = q * (len(s) - 1)
+    lo = math.floor(x)
+    hi = min(lo + 1, len(s) - 1)
+    return s[lo] + (s[hi] - s[lo]) * (x - lo)
+
+
 def spread(samples):
     """The 5th, 50th and 95th percentiles of a list of draws."""
     s = sorted(samples)
     if not s:
         raise SystemExit('a prediction with no draws')
-
-    def at(q):
-        x = q * (len(s) - 1)
-        lo = math.floor(x)
-        hi = min(lo + 1, len(s) - 1)
-        return s[lo] + (s[hi] - s[lo]) * (x - lo)
-    return {'p5': at(0.05), 'p50': at(0.5), 'p95': at(0.95), 'draws': len(s)}
+    return {'p5': quantile(s, 0.05), 'p50': quantile(s, 0.5), 'p95': quantile(s, 0.95), 'draws': len(s)}
 
 
 def register(ctx, stage, predictions):
