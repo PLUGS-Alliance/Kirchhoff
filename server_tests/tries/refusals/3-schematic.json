@@ -1,0 +1,181 @@
+{"about": "The schematic alone, before there is any copper: each try is the board `schematic` with the values in `with` and the calls after it.",
+"boards": {
+  "schematic": {"defaults": {"en": "HELD", "rx": "TX", "nc": null, "sense": "S2", "upper": 470000, "vdd": "V33", "vdd_kind": "low", "tx": "TX", "reply": "SPARE"}, "calls": [
+    ["new_board", {"name": "s", "width": 50, "height": 50}],
+    ["add_net", {"name": "V33", "kind": {"$": "vdd_kind"}}],
+    ["add_net", {"name": "GND", "kind": {"$": "vdd_kind"}}],
+    ["add_net", {"name": "HELD", "kind": {"$": "vdd_kind"}}],
+    ["add_net", {"name": "TX", "kind": {"$": "vdd_kind"}}],
+    ["add_net", {"name": "S1", "kind": {"$": "vdd_kind"}}],
+    ["add_net", {"name": "S2", "kind": {"$": "vdd_kind"}}],
+    ["add_net", {"name": "AC", "kind": {"$": "vdd_kind"}}],
+    ["add_net", {"name": "FAR", "kind": "live"}],
+    ["add_net", {"name": "SPARE", "kind": {"$": "vdd_kind"}}],
+    ["define_device", {"name": "mcu", "source": "test", "ground": "4", "supply": "1", "pins": [{"number": "1", "name": "VDD", "role": "power_in", "min_v": 3, "max_v": 3.6}, {"number": "2", "name": "EN", "role": "input", "min_v": -0.3, "max_v": 3.6}, {"number": "3", "name": "TX", "role": "output"}, {"number": "4", "name": "GND", "role": "power_in"}, {"number": "5", "name": "SENSE", "role": "input", "min_v": -0.1, "max_v": 0.1}]}],
+    ["define_device", {"name": "meter", "source": "test", "ground": "3", "supply": "1", "pins": [{"number": "1", "name": "VDD", "role": "power_in"}, {"number": "2", "name": "RX", "role": "asked", "answers": "TX", "min_v": -0.3, "max_v": 3.6}, {"number": "3", "name": "GND", "role": "power_in"}, {"number": "4", "name": "NC", "role": "unused"}, {"number": "5", "name": "TX", "role": "tri_state"}]}],
+    ["define_device", {"name": "supply", "source": "test", "ground": "2", "pins": [{"number": "1", "name": "OUT", "role": "power_out", "min_v": 3.2, "max_v": 3.4}, {"number": "2", "name": "GND", "role": "power_return"}]}],
+    ["define_device", {"name": "coupler", "source": "test", "sides": [{"name": "led"}, {"name": "out"}], "pins": [{"number": "1", "name": "A", "role": "passive", "side": "led"}, {"number": "2", "name": "K", "role": "passive", "side": "led"}, {"number": "3", "name": "E", "role": "passive", "side": "out"}, {"number": "4", "name": "C", "role": "pulls", "side": "out"}]}],
+    ["define_device", {"name": "r", "source": "test", "pins": [{"number": "1", "role": "passive"}, {"number": "2", "role": "passive"}]}],
+    ["define_device", {"name": "c", "source": "test", "capacitor": true, "pins": [{"number": "1", "role": "passive"}, {"number": "2", "role": "passive"}]}],
+    ["add_part", {"name": "U1", "device": "mcu", "pins": {"VDD": {"$": "vdd"}, "EN": {"$": "en"}, "TX": {"$": "tx"}, "GND": "GND", "SENSE": {"$": "sense"}}}],
+    ["add_part", {"name": "U2", "device": "meter", "pins": {"VDD": "V33", "RX": {"$": "rx"}, "GND": "GND", "NC": {"$": "nc"}, "TX": {"$": "reply"}}}],
+    ["add_part", {"name": "U3", "device": "supply", "pins": {"OUT": "V33", "GND": "GND"}}],
+    ["add_part", {"name": "R1", "device": "r", "ohms": 10000, "tolerance": 1, "pins": {"1": "V33", "2": "HELD"}}],
+    ["add_part", {"name": "R2", "device": "r", "ohms": {"$": "upper"}, "tolerance": 1, "pins": {"1": "AC", "2": "S1"}}],
+    ["add_part", {"name": "R3", "device": "r", "ohms": 470000, "tolerance": 1, "pins": {"1": "S1", "2": "S2"}}],
+    ["add_part", {"name": "R4", "device": "r", "ohms": 470, "tolerance": 1, "pins": {"1": "S2", "2": "GND"}}],
+    ["add_part", {"name": "C1", "device": "c", "pins": {"1": "S2", "2": "GND"}}],
+    ["add_part", {"name": "R6", "device": "r", "ohms": 1000, "tolerance": 1, "pins": {"1": "SPARE", "2": "GND"}}],
+    ["add_part", {"name": "R5", "device": "r", "ohms": 1000, "tolerance": 1, "pins": {"1": "AC", "2": "GND"}}],
+    ["set_level", {"net": "GND", "min_v": 0, "max_v": 0, "why": "the reference"}],
+    ["set_level", {"net": "AC", "min_v": -187, "max_v": 187, "why": "120 V and 10 %, at the peak"}]
+  ]}
+},
+"sessions": [
+  {"log": "s", "steps": [
+    {"calls": "schematic"},
+    {"try": "a schematic that passes", "call": "check", "answers": "netlist: U1.1 (VDD) has no pad"},
+    {"call": "voltages", "checks": [{"try": "a net between resistors is proved, and is no more than 2 % wide", "net": "S2", "proved": "proved from its resistors", "peak": 187, "low": 474.7, "high": 465300, "wider": 1.02}, {"try": "a net that a part drives is taken as given", "has": "TX: 0 to 3.4 V, taken as given (driven by U1.3 (TX))"}]}
+  ]},
+  {"log": "s", "steps": [
+    {"calls": "schematic", "with": {"rx": null, "tx": null}},
+    {"try": "an input that nothing speaks to", "call": "check", "answers": "U2.2 (RX) has to be spoken to, and it is left open"}
+  ]},
+  {"log": "s", "steps": [
+    {"calls": "schematic", "with": {"rx": "HELD", "tx": null}},
+    {"try": "an input that only a pull-up holds", "call": "check", "answers": "U2.2 (RX) has to be spoken to, and it is on HELD"}
+  ]},
+  {"log": "s", "steps": [
+    {"calls": "schematic", "with": {"rx": "HELD", "tx": null, "reply": null}},
+    {"call": "connect", "args": {"part": "R6", "pin": "1", "net": "GND"}},
+    {"try": "and it needn't be spoken to if nobody reads its answer", "call": "check", "answers": "netlist: U1.1 (VDD) has no pad"},
+    {"call": "voltages"}
+  ]},
+  {"log": "s", "steps": [
+    {"calls": "schematic", "with": {"en": null}},
+    {"call": "connect", "args": {"part": "R1", "pin": "2", "net": "SPARE"}},
+    {"call": "connect", "args": {"part": "R1", "pin": "1", "net": "SPARE"}},
+    {"try": "an input left open", "call": "check", "answers": "U1.2 (EN) is an input, left open, and nothing gives it a level"}
+  ]},
+  {"log": "s", "steps": [
+    {"calls": "schematic"},
+    {"call": "connect", "args": {"part": "R1", "pin": "2", "net": "SPARE"}},
+    {"call": "connect", "args": {"part": "R1", "pin": "1", "net": "SPARE"}},
+    {"call": "add_part", "args": {"name": "C2", "device": "c", "pins": {"1": "HELD", "2": "GND"}}},
+    {"try": "an input with only a capacitor", "call": "check", "answers": "U1.2 (EN) is an input, on HELD, and nothing gives it a level"}
+  ]},
+  {"log": "s", "steps": [
+    {"calls": "schematic", "with": {"vdd": "HELD"}},
+    {"try": "a supply pin that nothing feeds", "call": "check", "answers": "U1.1 (VDD) takes a supply, and it is on HELD, which nothing supplies"}
+  ]},
+  {"log": "s", "steps": [
+    {"calls": "schematic", "with": {"vdd": null}},
+    {"try": "a supply pin left open", "call": "check", "answers": "U1.1 (VDD) takes a supply, and it is left open"}
+  ]},
+  {"log": "s", "steps": [
+    {"calls": "schematic", "with": {"nc": "GND"}},
+    {"try": "a pin that isn't joined inside", "call": "check", "answers": "U2.4 (NC) isn't joined to anything"}
+  ]},
+  {"log": "s", "steps": [
+    {"calls": "schematic", "with": {"rx": "HELD"}},
+    {"try": "a pin alone on its net", "call": "check", "answers": "U1.3 (TX) is the only pin on TX"}
+  ]},
+  {"log": "s", "steps": [
+    {"calls": "schematic", "with": {"tx": "V33", "rx": "V33"}},
+    {"try": "two outputs on one net", "call": "check", "answers": "U1.3 (TX) and U3.1 (OUT) short each other or drive one net against each other, on V33"}
+  ]},
+  {"log": "s", "steps": [
+    {"calls": "schematic"},
+    {"call": "add_part", "args": {"name": "U4", "device": "supply", "pins": {"OUT": "SPARE", "GND": "GND"}}},
+    {"try": "two supplies whose grounds meet", "call": "check", "answers": "netlist: U1.1 (VDD) has no pad"},
+    {"call": "voltages"}
+  ]},
+  {"log": "s", "steps": [
+    {"calls": "schematic"},
+    {"call": "connect", "args": {"part": "U3", "pin": "OUT", "net": "GND"}},
+    {"try": "a supply whose output is on its own return", "call": "check", "answers": "U3.1 (OUT) and U3.2 (GND) short each other"}
+  ]},
+  {"log": "s", "steps": [
+    {"calls": "schematic", "with": {"tx": "GND", "rx": "HELD", "reply": null}},
+    {"call": "connect", "args": {"part": "R6", "pin": "1", "net": "GND"}},
+    {"try": "an output on ground", "call": "check", "answers": "U1.3 (TX) and U3.2 (GND) short each other"}
+  ]},
+  {"log": "s", "steps": [
+    {"calls": "schematic"},
+    {"call": "add_net", "args": {"name": "V66", "kind": "low"}},
+    {"call": "add_part", "args": {"name": "U4", "device": "supply", "pins": {"OUT": "V66", "GND": "V33"}}},
+    {"call": "add_part", "args": {"name": "C3", "device": "c", "pins": {"1": "V66", "2": "GND"}}},
+    {"try": "two supplies in series", "call": "check", "answers": "netlist: U1.1 (VDD) has no pad"},
+    {"call": "voltages"}
+  ]},
+  {"log": "s", "steps": [
+    {"calls": "schematic"},
+    {"call": "define_device", "args": {"name": "nmos", "source": "test", "ground": "3", "pins": [{"number": "1", "name": "G", "role": "input"}, {"number": "2", "name": "D", "role": "pulls", "max_v": 30}, {"number": "3", "name": "S", "role": "passive"}]}},
+    {"call": "define_device", "args": {"name": "coil", "source": "test", "pins": [{"number": "1", "role": "passive"}, {"number": "2", "role": "passive"}]}},
+    {"call": "add_net", "args": {"name": "COIL", "kind": "low"}},
+    {"call": "add_part", "args": {"name": "U5", "device": "nmos", "pins": {"1": "TX", "2": "COIL", "3": "GND"}}},
+    {"call": "add_part", "args": {"name": "L1", "device": "coil", "pins": {"1": "COIL", "2": "V33"}}},
+    {"try": "a coil on an open drain, whose kick nobody knows", "call": "check", "answers": "voltage: U5.2 (D) has limits, and nothing says"}
+  ]},
+  {"log": "s", "steps": [
+    {"calls": "schematic"},
+    {"call": "add_net", "args": {"name": "HOTGND", "kind": "hot"}},
+    {"call": "add_net", "args": {"name": "N", "kind": "neutral"}},
+    {"call": "set_level", "args": {"net": "N", "min_v": -187, "max_v": 187, "why": "the mains"}},
+    {"call": "set_level", "args": {"net": "HOTGND", "min_v": 0, "max_v": 0, "why": "the reference, on the live line"}},
+    {"try": "a hot ground that stands on the live line", "call": "check", "answers": "voltage: HOTGND is hot, so it has to stay within 60 V of neutral"}
+  ]},
+  {"log": "s", "steps": [
+    {"calls": "schematic", "with": {"upper": 300000}},
+    {"try": "a divider that lets too much through", "call": "check", "answers": "voltage: U1.5 (SENSE) can see -0.117281 V on S2, and it takes at least -0.1 V"}
+  ]},
+  {"log": "s", "steps": [
+    {"calls": "schematic", "with": {"en": "AC"}},
+    {"call": "connect", "args": {"part": "R1", "pin": "2", "net": "V33"}},
+    {"try": "a pin below its limit", "call": "check", "answers": "voltage: U1.2 (EN) can see -187 V on AC, and it takes at least -0.3 V"}
+  ]},
+  {"log": "s", "steps": [
+    {"calls": "schematic", "with": {"en": "S1"}},
+    {"call": "connect", "args": {"part": "R1", "pin": "2", "net": "V33"}},
+    {"call": "set_level", "args": {"net": "S1", "min_v": 0, "max_v": 10, "why": "a test"}},
+    {"try": "a pin above its limit", "call": "check", "answers": "voltage: U1.2 (EN) can see 10 V on S1, and it takes at most"}
+  ]},
+  {"log": "s", "steps": [
+    {"calls": "schematic"},
+    {"call": "define_device", "args": {"name": "strap", "source": "test", "ground": "4", "supply": "1", "pins": [{"number": "1", "name": "VDD", "role": "power_in"}, {"number": "2", "name": "SEL", "role": "pulled_input"}, {"number": "3", "name": "MODE", "role": "input", "min_v": -0.3, "max_v": 3.6}, {"number": "4", "name": "GND", "role": "power_in"}]}},
+    {"call": "add_part", "args": {"name": "U5", "device": "strap", "pins": {"1": "V33", "2": null, "3": "V33", "4": "GND"}}},
+    {"try": "an input with a pull inside the part, left open", "call": "check", "answers": "netlist: U1.1 (VDD) has no pad"},
+    {"call": "voltages"}
+  ]},
+  {"log": "s", "steps": [
+    {"calls": "schematic"},
+    {"call": "define_device", "args": {"name": "strap", "source": "test", "ground": "4", "supply": "1", "pins": [{"number": "1", "name": "VDD", "role": "power_in"}, {"number": "2", "name": "SEL", "role": "pulled_input"}, {"number": "3", "name": "MODE", "role": "input", "min_v": -0.3, "max_v": 3.6}, {"number": "4", "name": "GND", "role": "power_in"}]}},
+    {"call": "add_net", "args": {"name": "STRAP", "kind": "low"}},
+    {"call": "add_part", "args": {"name": "U5", "device": "strap", "pins": {"1": "V33", "2": "STRAP", "3": "STRAP", "4": "GND"}}},
+    {"try": "and another input on its net has a level", "call": "check", "answers": "netlist: U1.1 (VDD) has no pad"},
+    {"call": "voltages"}
+  ]},
+  {"log": "s", "steps": [
+    {"calls": "schematic"},
+    {"call": "define_device", "args": {"name": "strap", "source": "test", "ground": "4", "supply": "1", "pins": [{"number": "1", "name": "VDD", "role": "power_in"}, {"number": "2", "name": "SEL", "role": "pulled_input"}, {"number": "3", "name": "MODE", "role": "input", "min_v": -0.3, "max_v": 3.6}, {"number": "4", "name": "GND", "role": "power_in"}]}},
+    {"call": "add_part", "args": {"name": "U5", "device": "strap", "pins": {"1": "V33", "2": null, "3": null, "4": "GND"}}},
+    {"try": "but an input beside it, with no pull, can't be left open", "call": "check", "answers": "U5.3 (MODE) is an input, left open"}
+  ]},
+  {"log": "s", "steps": [
+    {"calls": "schematic"},
+    {"call": "add_part", "args": {"name": "C2", "device": "c", "pins": {"1": "HELD", "2": "TX"}}},
+    {"try": "a voltage that nobody knows", "call": "check", "answers": "voltage: U1.2 (EN) has limits, and nothing says"}
+  ]},
+  {"log": "s", "steps": [
+    {"calls": "schematic"},
+    {"call": "add_part", "args": {"name": "R9", "device": "r", "ohms": 1000000, "tolerance": 1, "pins": {"1": "FAR", "2": "S1"}}},
+    {"call": "add_part", "args": {"name": "R8", "device": "r", "ohms": 1000000, "tolerance": 1, "pins": {"1": "FAR", "2": "FAR"}}},
+    {"try": "mains joined to the insulated side", "call": "check", "answers": "insulation: R9.1 is on FAR and R9.2 is on S1, with nothing insulating them"}
+  ]},
+  {"log": "s", "steps": [
+    {"calls": "schematic"},
+    {"call": "add_part", "args": {"name": "OC1", "device": "coupler", "pins": {"A": "FAR", "K": "FAR", "E": "GND", "C": null}}},
+    {"try": "an optocoupler across the insulation", "call": "check", "answers": "netlist: U1.1 (VDD) has no pad"},
+    {"call": "voltages"}
+  ]}
+]}

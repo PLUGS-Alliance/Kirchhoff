@@ -1,0 +1,52 @@
+{"about": "What tests/score.py and the Rattle tests in server_tests/ judge the checks by. Distances and widths are in mm. The boards' changes are made to the example of example/switched_load.py: having changes the one edit of that tool whose arguments include `which`; without leaves out the one edit that has those values; pin changes one pin of a device; more adds edits at the end; bare takes a device's insulated sides away.",
+"seed": 19,
+"pairs": 2000,
+"nudged": 600,
+"kinds": ["live", "rectified", "divided", "neutral", "hot", "earth", "low"],
+"apart_about": "The least distance between copper of two kinds of net, written down a second time from the rules and not read from the code.",
+"apart": {
+  "live": {"live": 3, "rectified": 1.5, "divided": 1.5, "neutral": 3, "hot": 3, "earth": 3, "low": 6},
+  "rectified": {"rectified": 1.5, "divided": 1.5, "neutral": 3, "hot": 1.5, "earth": 3, "low": 6},
+  "divided": {"divided": 1.5, "neutral": 1.5, "hot": 1.5, "earth": 3, "low": 6},
+  "neutral": {"neutral": 0.25, "hot": 0.25, "earth": 3, "low": 6},
+  "hot": {"hot": 0.25, "earth": 3, "low": 6},
+  "earth": {"earth": 3, "low": 6},
+  "low": {"low": 0.25}
+},
+"edges": {"live": 3, "rectified": 3, "divided": 3, "neutral": 3, "hot": 3, "earth": 3, "low": 1},
+"known_about": "A known false alarm: where a 45 degree track ends near a plate's corner, the check can ask for up to 0.031 mm more than the distance (measured over widths of 0.2 to 4 mm, three distances and every 5 degrees).",
+"known": {"shapes": ["plate", "slant"], "within": 0.035},
+"wide_about": "What 15 A needs. 16 A needs 4.52 mm, and the narrowest mains copper in the example is 4.6 mm wide.",
+"wide": 4.14,
+"order": ["new_board", "add_net", "define_footprint", "define_device", "add_part", "set_level", "add_path", "place_part"],
+"good": [
+  ["as it is", {}],
+  ["a fuse of 16 A", {"having": ["add_path", {"part": "F1"}, {"fuse_amps": 16}]}],
+  ["a fuse of 10 A", {"having": ["add_path", {"part": "F1"}, {"fuse_amps": 10}]}],
+  ["mains copper of exactly 4.14 mm", {"having": ["add_plate", {"net": "LIVE_IN"}, {"x0": 8.36}]}],
+  ["a gate that stands 5.3 V", {"pin": ["n-mosfet", "1", {"min_v": -5.3, "max_v": 5.3}]}],
+  ["a wider track", {"having": ["add_track", {"net": "GATE"}, {"width": 0.8}]}],
+  ["a signal track of 0.1 mm", {"having": ["add_track", {"net": "GATE"}, {"width": 0.1}]}],
+  ["a second track along the first", {"more": [["add_track", {"net": "V5", "x0": 20, "y0": 48.45, "x1": 40, "y1": 48.45, "width": 0.6}]]}],
+  ["[known] spare neutral behind live, joined through a hole", {"more": [
+    ["add_plate", {"net": "NEUTRAL", "x0": 5, "y0": 15, "x1": 22.02, "y1": 20, "side": "back"}],
+    ["add_plate", {"net": "NEUTRAL", "x0": 17.02, "y0": 5, "x1": 22.02, "y1": 20, "side": "back"}]]}]
+],
+"bad": [
+  ["an open in the neutral", {"without": ["add_plate", {"net": "NEUTRAL", "y0": 15}]}],
+  ["an open in a signal", {"without": ["add_track", {"net": "CTRL"}]}],
+  ["a part that isn't placed", {"without": ["place_part", {"part": "R2"}]}],
+  ["mains copper 0.001 mm too narrow", {"having": ["add_plate", {"net": "LIVE_IN"}, {"x0": 8.361}]}],
+  ["a fuse of 20 A", {"having": ["add_path", {"part": "F1"}, {"fuse_amps": 20}]}],
+  ["a fuse that nobody names", {"without": ["add_path", {"part": "F1"}]}],
+  ["copper that floats", {"more": [["add_track", {"net": "GND", "x0": 20, "y0": 41.75, "x1": 40, "y1": 41.75, "width": 0.5}]]}],
+  ["live 2.999 mm from neutral", {"more": [["add_plate", {"net": "LIVE_IN", "x0": 12, "y0": 20, "x1": 14.021, "y1": 26}]]}],
+  ["low 5.999 mm from live", {"more": [
+    ["add_track", {"net": "GND", "x0": 12, "y0": 41.749, "x1": 12, "y1": 53.53, "width": 0.5}],
+    ["add_track", {"net": "GND", "x0": 12, "y0": 41.749, "x1": 40, "y1": 41.749, "width": 0.5}]]}],
+  ["a thin earth", {"having": ["add_plate", {"net": "EARTH"}, {"y0": 7.75, "y1": 8.25}]}],
+  ["a gate that stands 5.2 V", {"pin": ["n-mosfet", "1", {"min_v": -5.2, "max_v": 5.2}]}],
+  ["a gate that nothing drives", {"pin": ["control-header", "2", {"role": "passive"}]}],
+  ["a relay with no insulation", {"bare": "relay"}]
+]
+}

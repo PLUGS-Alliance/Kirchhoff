@@ -1,0 +1,40 @@
+//! tests/score.py's `score`, as a share, with what it promises for every count of boards. score.py checks the
+//! two lazy checkers on each set's own counts as it runs; here they are proved for all counts.
+
+/// A share: `top / bottom`.
+#[derive(Clone, Copy, Drop)]
+pub struct Share {
+    pub top: u64,
+    pub bottom: u64,
+}
+
+/// 1, less the share of bad boards missed, less the share of good boards refused, and never below 0, as a share of
+/// `good * bad`. None if a product doesn't fit in 64 bits.
+///
+/// - `exact`: the top is `good * bad - alarms * bad - good * misses` in the natural numbers, where a difference
+///   below 0 is 0. That is score.py's `max(0, 1 - misses / bad - alarms / good)` times `good * bad`.
+/// - `refuser`: a checker that refuses every board, so that every good board is a false alarm, scores 0.
+/// - `accepter`: a checker that accepts every board, so that every bad board is missed, scores 0.
+/// - `at_most_one`: no checker scores above 1.
+pub fn score(good: u64, bad: u64, misses: u64, alarms: u64) -> Option<Share>
+    ensures exact { (s : _) → result ≡ Some s → (s.bottom ≡ good * bad) × (s.top ≡ good * bad - alarms * bad - good * misses) }
+    ensures refuser { (s : _) → result ≡ Some s → alarms ≡ good → s.top ≡ 0 }
+    ensures accepter { (s : _) → result ≡ Some s → misses ≡ bad → s.top ≡ 0 }
+    ensures at_most_one { (s : _) → result ≡ Some s → s.top ≤ s.bottom }
+{
+    let whole = match good.checked_mul(bad) {
+        Some(whole) => whole,
+        None => return None,
+    };
+    let refused = match alarms.checked_mul(bad) {
+        Some(refused) => refused,
+        None => return None,
+    };
+    let missed = match good.checked_mul(misses) {
+        Some(missed) => missed,
+        None => return None,
+    };
+    let left = if refused < whole { whole - refused } else { 0 };
+    let top = if missed < left { left - missed } else { 0 };
+    Some(Share { top, bottom: whole })
+}
