@@ -9,7 +9,7 @@
   "why_not_yet": "Rev 0 is digital only, by decision of 18 December 2026. Building the units needs stage 2's orders and a bench to build on."
  },
  "about": "Stage 1, design: what stage 4 should find on a real unit, as a range about the twin's own figure, and how the twin's false trips are put as a share.",
- "how": "Each figure has its unit, its mark (K known from a source that was read, E worked out or read second-hand, ? a guess) and its source: a single figure as {\"value\", \"unit\", \"mark\", \"source\"}, a table as {\"values\", \"unit\", \"mark\", \"source\"}, one unit, mark and source for every value in it. The order of every list and table is a fact too: the stages write in it. stages/sNN_*.py and the Rattle crate lifecycle/ both read this file.",
+ "how": "Each figure has its unit, its mark (K known from a source that was read, E worked out or read second-hand, ? a guess) and its source: a single figure as {\"value\", \"unit\", \"mark\", \"source\"}, a table as {\"values\", \"unit\", \"mark\", \"source\"}, one unit, mark and source for every value in it. The order of every list and table is a fact too: the stages write in it. The Rattle crate lifecycle/ reads this file.",
  "draws": {
   "value": 4000,
   "unit": "draws",

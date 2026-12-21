@@ -1,4 +1,9 @@
-"""The Draw port: one random-number generator for every stage, the same in Python and in Rattle (`draw/`).
+"""Kept only for the grading group's Python, and retired with it (BENCH-IN-RATTLE.md): bench/classspec.py,
+bench/scorecard.py and bench/faults/faults.py draw from `Draw`, and stages/common.py imports it. The stages draw from
+draw/, the Draw port in Rattle, since 21 December 2026. `python3 stages/draw.py` still prints the golden values that
+draw/src/tests.rs holds.
+
+The Draw port: one random-number generator for every stage, the same in Python and in Rattle (`draw/`).
 
 A stage asks this file for its random numbers and nothing else. The Rattle crate `draw/` gives the same integers bit for
 bit, and the same doubles to within 1e-15 relative (the logarithm in the normal's tails may differ by one unit in the
