@@ -145,6 +145,19 @@ ONCE = {
     'the low line': ('bench/circuit.json', [r"""(low_line|low_mains)['"]?\s*:\s*\d""", r"""voltage[^\n]{0,40}\*\s*0\.9\b"""]),
     'the fields every stamp must have': ('engine/engine.json', [r"""['"]specification['"],\s*['"]tests['"],\s*['"]bench['"],\s*['"]pool['"]"""]),
     'the folders of the pool': ('engine/engine.json', [r"""['"]bench/faults['"],\s*['"]results/faults['"]"""]),
+    # Added on 21 December 2026 (DATA-MODEL.md, "Facts written once", the second pass).
+    'where the limits file is': (('bench/spec.py', 'spec/pinned/src/lib.rs'), [r"""requirements/limits/\{""", r"""['"]requirements['"]\s*/\s*['"]limits['"]"""]),
+    'the trip time in the full run\'s headline': ('requirements/limits/micro-inverter.json', [r"""['"]island['"]:\s*\[\s*['"]160 ms""", r"""0\.16 s trip"""]),
+    'the start charge of a drive in the house': ('devices/micro-inverter.json', [r"""['"]drive_start['"]""", r"""\bvolts \* 0\.9\b"""]),
+    'the twin\'s program': ('engine/engine.json', [r"""['"]program['"]:\s*['"]bazel-bin/twin/twin['"]""", r"""(ROOT|parent|root)\b[^\n]{0,8}['"]bazel-bin/twin/twin['"]"""]),
+    'how much of the twin\'s words are kept': ('engine/engine.json', [r"""['"]keep_said['"]:\s*400""", r"""['"]says['"]: said\[:400\]""", r"""\]\[0\]\[:300\]"""]),
+    'the highest and lowest good mains and the wait, in the control board\'s rules': ('requirements/limits/micro-inverter.json', [
+        r"""['"]high_voltage['"]:\s*\[\s*['"]110 %""", r"""\*\s*1\.1\s*\*\s*(math\.sqrt|2\.0f64)""", r"""\*\s*1\.1\s*$""", r"""\(0\.88\s*\*""",
+        r"""\(H10\)['"]\)?,[^\n]*\b300\.0\b"""]),
+    'the mains\' frequency, in the control board\'s rules': ('devices/micro-inverter.json', [
+        r"""['"]frequency['"]:\s*\[['"]60 Hz""", r"""(math\.pi|PI) \* 60(\.0)? \* (late|si\()""", r"""1\.5e-3 / 120\b"""]),
+    'the rules in stage 8\'s words': ('requirements/limits/micro-inverter.json', [
+        r"""['"]wait['"]:\s*\[\s*['"]300 s""", r"""under 300 s \(H1""", r"""over 20 % \(H1\)""", r"""more than 20 % in 1 s"""]),
 }
 
 
@@ -164,10 +177,13 @@ def each_fact_is_written_once():
             continue
     copies = []
     for fact, (home, patterns) in ONCE.items():
-        assert any(re.search(p, texts[home]) for p in patterns), f'{fact}: {home} no longer holds it'
+        # A home is one file, or a Python program and its own Rattle port while both run (DATA-MODEL.md).
+        homes = (home,) if isinstance(home, str) else home
+        for one in homes:
+            assert any(re.search(p, texts[one]) for p in patterns), f'{fact}: {one} no longer holds it'
         for f, text in texts.items():
-            if f != home and any(re.search(p, text) for p in patterns):
-                copies.append(f'{fact}: {f} has a copy; its home is {home}')
+            if f not in homes and any(re.search(p, text) for p in patterns):
+                copies.append(f'{fact}: {f} has a copy; its home is {" and ".join(homes)}')
     assert not copies, '\n'.join(copies)
 
 

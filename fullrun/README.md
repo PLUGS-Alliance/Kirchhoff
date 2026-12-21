@@ -22,7 +22,8 @@ Code holds methods; files hold facts. Each fact these scripts held as a literal 
 | Which station each step serves | nowhere | tests/run.json `carry.*.station`, checked against bench/stations.json's ids |
 | The profiles the run goes through | `spec.default(False).order` | the pinned limits file, through //spec/pinned (unchanged) |
 | The design | `DESIGN` | tests/run.json `carry.design` |
-| The last word: "0.16 s trip", which station's first line, which line of the circuit's words | carry.py's last print | tests/run.json `carry.verdict` |
+| The last word: "0.16 s trip", which station's first line, which line of the circuit's words | carry.py's last print | tests/run.json `carry.verdict`; carry.py reads it too |
+| The trip time in the last word, 0.16 s | text in tests/run.json | the limits file's `island` under the default profile; `carry.verdict.limit` names the key and `headline` holds `{limit}`, written as Python's `format(x, 'g')` (`Verdict::headline_with`) |
 | The stations whose words are kept, the files copied, where they are looked for | keep.py `TWIN`, `FILES` | tests/run.json `keep`; keep.py reads them |
 | The words of a verdict, the top folders that mark a path of this machine (`home`, `tmp`) | keep.py's code | tests/run.json `keep.verdicts`, `keep.paths`; the core writes each as `/NAME/` |
 | KiCad's image | spice.py `IMAGE` | engine/engine.json `adapters.solver.image` (it was there already); spice.py reads it |
@@ -30,9 +31,10 @@ Code holds methods; files hold facts. Each fact these scripts held as a literal 
 
 ## Tactical calls
 
-- **tests/run.json holds carry's plan, and carry.py does not read it.** Making carry.py interpret the plan would rewrite
-  it, and it is the reference the port is checked against. So the plan has two copies until the Python goes; then the
-  file is the only one. keep.py and spice.py do read the file: their change was a swap of constants.
+- **tests/run.json holds carry's plan, and carry.py does not read its steps.** Making carry.py interpret the plan would
+  rewrite it, and it is the reference the port is checked against. So the steps have two copies until the Python goes;
+  then the file is the only one. keep.py and spice.py do read the file: their change was a swap of constants. carry.py
+  reads the verdict's block (21 December 2026, the second pass): a swap of constants in its last print.
 - **Stations named by each step.** `trip-deep-short` serves `trip`, `trip-deep-motor-short` serves `house` (it is a
   motor's short in the harder house), `heat-deck` and `heat-answer` serve `heat`, `circuit-decks` serves `circuit`. A
   step whose station is not in bench/stations.json stops the run before it starts.
@@ -91,6 +93,5 @@ processes run at once.
 
 ## Not done yet
 
-- carry.py does not read tests/run.json (see above).
-- The "0.16 s" of the headline is text in the data, not read from the limits file.
+- carry.py does not read the steps of tests/run.json (see above).
 - No `bazel test` runs the adapters themselves; their check against the Python is by hand.

@@ -1,6 +1,9 @@
 {
  "limits": {
   "distortion": 0.05,
+  "high_voltage": 1.1,
+  "low_voltage": 0.88,
+  "wait": 300.0,
   "weld_seen": 80.0,
   "weld_sound": 40.0,
   "sensing_share": 0.98,

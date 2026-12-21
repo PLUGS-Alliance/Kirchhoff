@@ -151,7 +151,12 @@ fn last_word(run: &Run, plan: &Plan) -> Result<(String, bool), String> {
         }
     }
     let said = if passed { String::from("PASS") } else { format!("FAIL in {}", failed.join(", ")) };
-    Ok((format!("\n{}: {}\n  {}\n  {}", plan.verdict.headline, said, trip, isle), passed))
+    // The headline's figure is the limits file's, under its default profile.
+    let figure = match run.spec.limit(&plan.verdict.limit, None) {
+        Ok(figure) => figure,
+        Err(why) => return Err(why.0),
+    };
+    Ok((format!("\n{}: {}\n  {}\n  {}", plan.verdict.headline_with(figure), said, trip, isle), passed))
 }
 
 fn main() {

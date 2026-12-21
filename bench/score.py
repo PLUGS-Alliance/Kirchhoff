@@ -22,6 +22,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # hand-in's plain parts, and the words of the trip station.
 ENGINE = json.loads((ROOT / 'engine' / 'engine.json').read_text())
 SCORE, BILL, TRIP, ASKED = ENGINE['score'], ENGINE['bill'], ENGINE['adapters']['trip'], ENGINE['adapters']['python']
+TWIN = ENGINE['adapters']['twin']       # the twin's program, and how much of what it says is kept
 WEIGHTS = json.loads((ROOT / SCORE['weights']).read_text())[SCORE['weights_key']]    # a placeholder: PLUGS sets them
 BETTER = {k: {'more': 1, 'less': -1}[v] for k, v in SCORE['better'].items()}
 DIGITS = SCORE['digits']
@@ -153,7 +154,7 @@ def schematic(device, out, twin):
     path.write_text(json.dumps(device))
     done = subprocess.run([str(twin), str(path), 'schematic', str(out)], capture_output=True, text=True, timeout=600)
     said = (done.stdout + done.stderr).strip()
-    return {'station': 'schematic', 'verdict': 'pass' if done.returncode == 0 else 'fail', 'says': said[:400], 'findings': [stations.finding('device', 'the drawing holds', int(done.returncode == 0), 1, '', 'at least')], 'figures': {}}
+    return {'station': 'schematic', 'verdict': 'pass' if done.returncode == 0 else 'fail', 'says': said[:TWIN['keep_said']], 'findings': [stations.finding('device', 'the drawing holds', int(done.returncode == 0), 1, '', 'at least')], 'figures': {}}
 
 
 def judge(device, out, twin, workers=8, tell=print, drawn=False):
@@ -197,7 +198,7 @@ def program(device, out, twin):
     path.write_text(json.dumps(told_to_the_twin(device)))
     for name in ('relay', 'jump', 'sun', 'wave'):
         done = subprocess.run([str(twin), str(path), f'{name}-quick', str(out)], capture_output=True, text=True, timeout=900)
-        said = ((done.stdout + done.stderr).strip().splitlines() or [TRIP['said_nothing']])[0][:300]
+        said = ((done.stdout + done.stderr).strip().splitlines() or [TRIP['said_nothing']])[0][:TRIP['keep_said']]
         found.append(stations.station(name, said, [stations.finding('device', f'the {name} station holds', int(done.returncode == 0), 1, '', 'at least')]))
     return found
 
@@ -237,7 +238,7 @@ def again(path, base):
     return result
 
 
-def score(hand_in, out, reference=None, twin=ROOT / 'bazel-bin/twin/twin', workers=8, tell=print, profile=None):
+def score(hand_in, out, reference=None, twin=ROOT / TWIN['program'], workers=8, tell=print, profile=None):
     out.mkdir(parents=True, exist_ok=True)
     begun = time.time()
     result = {'name': hand_in.get('name') if isinstance(hand_in, dict) else None}
@@ -310,7 +311,7 @@ def main():
     ask.add_argument('hand_in', type=pathlib.Path)
     ask.add_argument('out', type=pathlib.Path)
     ask.add_argument('--reference', type=pathlib.Path)
-    ask.add_argument('--twin', type=pathlib.Path, default=ROOT / 'bazel-bin/twin/twin')
+    ask.add_argument('--twin', type=pathlib.Path, default=ROOT / TWIN['program'])
     ask.add_argument('--workers', type=int, default=8)
     ask.add_argument('--judge', action='store_true', help='HAND_IN is a device file composed with the specification: run its stations only, and write OUT/judged.json')
     ask.add_argument('--profile')

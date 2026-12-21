@@ -34,7 +34,9 @@ refuses one whose digest differs: `PATH at COMMIT has sha256 GOT, and the pin sa
 commit is refused. Without PLUGS's repository, `check` refuses and the other commands go on, and `compose` writes
 `not checked: no copy of PLUGS's repository` into what it writes.
 
-**The limits file.** `requirements/limits/CLASS.json` must say, under `of`, that it was read from a file the pin names,
+**The limits file.** Where it is, `requirements/limits/CLASS.json` from the repository's root, is the port's to say:
+`bench/spec.py`'s `limits_path(cls)` and `spec_pinned::limits_path(class)`. The stamps of the stages and the engine's disk
+adapter ask there; none builds the path itself. It must say, under `of`, that it was read from a file the pin names,
 with the pin's sha256 for it. Otherwise it is refused.
 
 **A profile** is one utility's column of the class's `settings_by_utility`. Its rules are the class's rules with the

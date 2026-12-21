@@ -105,7 +105,9 @@ pub fn specification(root: &str) -> (String, Value) {
 }
 
 /// The stamp: the Specification, the test list, the graders, the pool and the weights, each by a hash of its files.
-pub fn stamp(root: &str) -> Value {
+/// `limits` is where the limits file is, from the root, as the Specification port names it (//spec/pinned's
+/// `limits_path`): this library reads files but does not know where the port keeps them.
+pub fn stamp(root: &str, limits: &str) -> Value {
     let (line, spec) = specification(root);
     let class = String::from(spec.at("class").text());
     // What the stamp names is written once, in engine/engine.json's `stamp`, for the engine, the Python stages and these alike.
@@ -131,7 +133,6 @@ pub fn stamp(root: &str) -> Value {
     for p in &pool {
         pooled.extend_from_slice(&read_bytes(root, p));
     }
-    let limits = format!("requirements/limits/{}.json", class);
     // The weights are the score's: engine/engine.json's score.weights.
     let told = engine.at("score").at("weights").text();
     let weights = if fs::metadata(format!("{}/{}", root, told)).is_ok() { told } else { facts.at("weights_else").text() };
@@ -139,7 +140,7 @@ pub fn stamp(root: &str) -> Value {
     let mut whole = obj(vec![
         ("specification", s(&line)),
         ("specification_files", spec.at("files").clone()),
-        ("limits", s(&format!("{}@{}", limits, sha::short(&read_bytes(root, &limits), digits)))),
+        ("limits", s(&format!("{}@{}", limits, sha::short(&read_bytes(root, limits), digits)))),
         ("tests", s(&format!("{}@{}", tests, sha::short(&read_bytes(root, &tests), digits)))),
         ("bench", s(&format!("{} files of graders@{}", grader.len(), sha::short(&all, digits)))),
         ("pool", s(&format!("{} files@{}", pool.len(), sha::short(&pooled, digits)))),
@@ -207,14 +208,15 @@ pub struct Context {
 }
 
 impl Context {
-    pub fn new(root: &str, out: &str, quick: bool, seed: u64) -> Context {
+    /// `limits` is the limits file's path from the root, as the Specification port names it, for the stamp.
+    pub fn new(root: &str, out: &str, quick: bool, seed: u64, limits: &str) -> Context {
         Context {
             quick,
             seed,
             root: String::from(root),
             out: String::from(out),
             device: load(root, "devices/micro-inverter.json"),
-            stamp: stamp(root),
+            stamp: stamp(root, limits),
             keys: load(root, "engine/engine.json").at("stamp").at("keys").list().iter().map(|k| String::from(k.text())).collect(),
             rules: Err(String::from("the Specification's rules were not read")),
         }

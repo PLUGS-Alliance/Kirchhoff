@@ -124,7 +124,11 @@ fn board_rules(device: &Json) -> Station {
         Ok(facts) => facts,
         Err(fault) => panic!("{}", fault),
     };
-    match small(&circuit(device), &facts) {
+    let limits = match gates::data::Given::from_json(&parsed(include_str!("given/limits.json"))) {
+        Ok(limits) => limits,
+        Err(fault) => panic!("{}", fault),
+    };
+    match small(&circuit(device), &facts, &limits) {
         Ok(station) => station,
         Err(fault) => panic!("{}", fault),
     }

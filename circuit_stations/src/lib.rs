@@ -29,6 +29,17 @@ pub trait Limits {
     fn table(&self, key: &str) -> Result<Json, String>;
 }
 
+/// The stations' limits, as gates/'s Specification port asks for them (the control board's rules read three).
+struct Gated<'a, L: Limits> {
+    limits: &'a L,
+}
+
+impl<'a, L: Limits> gates::data::Limits for Gated<'a, L> {
+    fn limit(&self, key: &str) -> Result<f64, String> {
+        self.limits.limit(key)
+    }
+}
+
 fn listed(only: &[String], name: &str) -> bool {
     for one in only {
         if one.as_str() == name {
@@ -77,7 +88,7 @@ pub fn judge<S: Solver, L: Limits>(device: &Json, facts: &facts::Facts, limits: 
             "sensing" => stations::sensing(&mut bench).map(|r| r.map(|r| r.json())),
             "unplugged" => stations::unplugged(&mut bench).map(|r| r.map(|r| r.json())),
             "small" => match gates::small::BoardFacts::from_json(&facts.board) {
-                Ok(board) => match gates::small::small(&design.c, &board) {
+                Ok(board) => match gates::small::small(&design.c, &board, &Gated { limits }) {
                     Ok(found) => Ok(Some(small_station(found).json())),
                     Err(why) => Err(stations::fault(why)),
                 },

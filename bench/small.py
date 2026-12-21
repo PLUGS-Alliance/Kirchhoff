@@ -9,6 +9,7 @@ import json
 import math
 from pathlib import Path
 from deck import si
+from spec import L     # the Specification's limits, under the run's profile: the highest and lowest good mains, the wait
 
 # What the rules take for granted where no sheet in the device file says it: bench/board.json, which the Rattle reads too.
 BOARD = json.loads((Path(__file__).resolve().parent / 'board.json').read_text())
@@ -37,7 +38,7 @@ BODY = {name: (row['volts'], row['watts'] * row['derating']) for name, row in BO
 
 def spread(circuit, burns, resistors):
     """The peak voltage across each resistor between the mains or the link and their return, and its mean heat, with the mains at their highest."""
-    top = si(circuit.device['rating']['voltage']) * 1.1 * math.sqrt(2)
+    top = si(circuit.device['rating']['voltage']) * L('high_voltage') * math.sqrt(2)
     way = ('fuse', 'relay', 'coil', 'choke')
     fixed = {}
     for net in circuit.power:
@@ -120,7 +121,7 @@ def small(circuit, finding, station):
         for high, foot in (('VDDA', 'VSSA'), ('VDDB', 'VSSB')):
             if pins.get(high) and pins.get(foot) in tied:
                 holds = sum(farads(c) for c, a, b in caps if {a, b} == {pins[high], pins[foot]})
-                takes = GATE['fet-high'] + 1.5e-3 / 120       # the gate, and 1.5 mA of the driver for a half-cycle
+                takes = GATE['fet-high'] + 1.5e-3 / (2 * si(circuit.device['rating']['frequency']))       # the gate, and 1.5 mA of the driver for a half-cycle
                 add([f'part:{ref}', f'net:{pins[high]}'], f'what the supply of its {high} loses in a half-cycle', takes / holds if holds else 99.0, 1.5, 'V')
 
     # 4. Each coil of a relay has a diode that takes its current when the transistor lets go.
@@ -176,7 +177,7 @@ def small(circuit, finding, station):
             # 6. The filter at the pin makes the reading late.
             late = sum(farads(c) for c, a, b in caps if {a, b} == {net, 'GNDM'}) * (low * rest / (low + rest))
             if name in ('line', 'neutral', 'link'):
-                add([f'net:{net}', f'part:{chip}'], f'how late the reading of the {name} is', math.degrees(math.atan(2 * math.pi * 60 * late)), DEGREE, 'degrees')
+                add([f'net:{net}', f'part:{chip}'], f'how late the reading of the {name} is', math.degrees(math.atan(2 * math.pi * si(circuit.device['rating']['frequency']) * late)), DEGREE, 'degrees')
 
         # 7. The pin that says where the chip starts from is held low, and the one that resets it has nothing that holds it there.
         boot = pins.get('BOOT0')
@@ -187,7 +188,7 @@ def small(circuit, finding, station):
     # 8. What leaks through the capacitors between the two sides goes through whoever touches the panel.
     sides = {'PV', 'PGND', 'GNDP'}
     across = [(ref, farads(ref)) for ref, a, b in caps if len({a, b} & sides) == 1 and types[parts[ref]['type']].get('kind') == 'cap-y']
-    leak = sum(value for _, value in across) * 2 * math.pi * 60 * si(device['rating']['voltage']) * 1.1
+    leak = sum(value for _, value in across) * 2 * math.pi * si(device['rating']['frequency']) * si(device['rating']['voltage']) * L('high_voltage')
     add([f'part:{ref}' for ref, _ in across] or ['device'], 'what leaks from the mains to the panel through them', leak * 1e3, PEOPLE * 1e3, 'mA')
 
     # 9. The most that the program allows, beside what the parts stand.
@@ -267,7 +268,7 @@ def small(circuit, finding, station):
         add('net:LINK', 'the link voltage from which the program calls a contact welded', si(control['weld_volts']), 45.0, 'V', 'at least')
         add('net:LINK', 'the same, well under what a welded one gives in a low mains', si(control['weld_volts']), 100.0, 'V')
     if 'wait' in control:
-        add('device', 'how long it waits after a fault, at the highest frequency that counts as good (H10)', plain('wait') / (2 * si(control['high_frequency'])), 300.0, 's', 'at least')
+        add('device', 'how long it waits after a fault, at the highest frequency that counts as good (H10)', plain('wait') / (2 * si(control['high_frequency'])), L('wait'), 's', 'at least')
     if 'timer' in control and 'clock' in device['chip']:
         add('device', 'how far the timer is from the switching frequency', abs(si(device['chip']['clock']) / plain('timer') / si(device['stage']['switching']) - 1) * 100, 1.0, '%')
     if 'trim' in control:
@@ -446,6 +447,6 @@ def trace(circuit, add, chip, resistors, ties):
     # welded contact for as long as the link takes to fill.
     control, rating = circuit.device['control'], circuit.device['rating']
     if 'most_current' in control:
-        add('device', 'the most current that the program allows, beside the peak at rated power in the lowest good mains', si(control['most_current']), round(si(rating['power']) / (0.88 * si(rating['voltage'])) * math.sqrt(2), 2), 'A', 'at least')
+        add('device', 'the most current that the program allows, beside the peak at rated power in the lowest good mains', si(control['most_current']), round(si(rating['power']) / (L('low_voltage') * si(rating['voltage'])) * math.sqrt(2), 2), 'A', 'at least')
     if 'weld_check' in control:
         add('device', 'how long the program looks for a welded contact: two cycles of the mains', si(control['weld_check']) * 1e3, 33.3, 'ms', 'at least')

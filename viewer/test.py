@@ -273,7 +273,7 @@ def figures(made, device_path, results):
     """Every figure on the page stands in the file that it names, and its limit there or in the device file."""
     numbers = lambda path: {round(float(v), 9) for v in re.findall(r"-?\d+(?:\.\d+)?(?:e-?\d+)?", path.read_text(encoding="utf-8"))}
     known = {}
-    of_device = numbers(device_path) | numbers(ROOT / "rules.json") | numbers(ROOT / "requirements" / "limits" / "micro-inverter.json")
+    of_device = numbers(device_path) | numbers(ROOT / "rules.json") | numbers(ROOT / model_of.FACTS["limits"])
     for f in made["findings"]:
         src = f["src"]
         if src not in known:

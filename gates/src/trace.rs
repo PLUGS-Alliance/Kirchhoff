@@ -396,7 +396,7 @@ pub fn trace(b: &mut Board, at: usize) -> Result<(), String> {
     // a welded contact for as long as the link takes to fill.
     let settings = path(&c.device, &["control"])?;
     if has(settings, "most_current") {
-        let peak = round_to(si(path(&c.device, &["rating", "power"])?)? / (0.88 * si(path(&c.device, &["rating", "voltage"])?)?) * 2.0f64.sqrt(), 2);
+        let peak = round_to(si(path(&c.device, &["rating", "power"])?)? / (b.mains.low * si(path(&c.device, &["rating", "voltage"])?)?) * 2.0f64.sqrt(), 2);
         b.add(vec![String::from("device")], String::from("the most current that the program allows, beside the peak at rated power in the lowest good mains"), si(path(settings, &["most_current"])?)?, peak, "A", false);
     }
     if has(settings, "weld_check") {
