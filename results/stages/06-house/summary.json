@@ -22,10 +22,10 @@
   },
   "limits": "requirements/limits/micro-inverter.json@ef3bd5a77b68",
   "tests": "requirements/micro-inverter.json@1802ac126bc7",
-  "bench": "170 files of graders@d85cf46263cb",
+  "bench": "170 files of graders@baa099bea7b6",
   "pool": "26 files@d3c4df0bb354",
   "weights": "bench/weights.json@a7b1d300776e",
-  "id": "6aad9e4e2b03",
+  "id": "cdea74cedfbf",
   "profile": "bc-hydro",
   "inputs": {
    "engine/engine.json": "2f13afd6a3cbc37497afb894a988503eeb3f6077fce358d36e435b3102ba9b28",
@@ -42,7 +42,7 @@
    "draw/BUILD.bazel": "9fb2c99a7e4cc7c4549b1c0044ce47d4dee5dad04f4346b95ac6ad080c012953",
    "pyjson/BUILD.bazel": "e48f89eb620ef420d8b09969b2d991a3f1d9968785d25ab6b2d458ebb95af711",
    "clock/BUILD.bazel": "d581be2686485115a854acefcf3216be10ecd87c7146a081c2e17909f4b2764b",
-   "devices/micro-inverter.json": "623ee66a819b0972b95274aa7c43a848d00db19ac17d183fd2bebbd2ed377a91"
+   "devices/micro-inverter.json": "a9ade2f368db49b80be5c44cac960ddc40f600f8ab2e31d2ff3c729f86bbbdc9"
   },
   "proved": {
    "//spec/core:spec_core": "checked; proved: which figure a limit is (spec/core/src/select.rt)",
@@ -97,7 +97,7 @@
  },
  "inputs_line": "51 inputs: 10 K, 17 E, 24 ?",
  "models_agree": "6 of 6 comparisons with plugs-models heat",
- "predictions_sha256": "5749725737bbceb6c5b4964a53a5320995fca73b5cceb3548230db6891d70a27",
+ "predictions_sha256": "ae5bca95a7ac574cc999600e8345e255c8e8b5c78abb4265d5278fc97d5fd058",
  "why_not_yet": "The physical half needs a test house or 3 to 5 volunteer homes in Calgary, with a monitor on each circuit, thermocouples on the cable in the wall, and the device plugged in. Consent terms come first. Until then each figure here is a twin result.",
  "check": "the check: predict now, measure at Rev 1; the gauge gate is a design check",
  "counterpart": "a test house, then volunteer homes (Rev 1)",
