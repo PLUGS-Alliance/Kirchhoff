@@ -13,17 +13,17 @@ from deck import Circuit, si
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent / 'stages'))
 import common  # noqa: E402    the stamp: which Specification revision, test list, Bench, pool and weights a score rests on
+import spec as specification  # noqa: E402
+from spec import L, T  # noqa: E402    every limit comes from the pinned specification, under the run's profile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 WEIGHTS = json.loads((ROOT / 'bench' / 'weights.json').read_text())['index']    # a placeholder: PLUGS sets them
 NAMES = {'loss': 'M1, the share of the energy lost, on the weighted mean', 'margin': 'M7, the least margin on a hard limit', 'heat': 'M4, the least room under a part\'s greatest temperature, at 50 degC (estimated)',
          'price': 'M9, the parts in US$ at 1,000 pieces (mostly estimated)', 'mass': 'M10, the parts in grams (mostly estimated)'}
-AIR = 50.0
 # From the heat room's answer for the reference: the box over the air for each watt, and each part over the box for each of its own.
 BOX = 1.3
 BOARD_WATTS = 2.0
 OVER_BOX = {'transformer': 11.0, 'fet-low': 7.5, 'fet-high': 22.0, 'diode-out': 15.5, 'diode-clamp': 42.0, 'res': 54.0, 'coil': 25.0, 'choke': 12.0, 'cap': 10.0, 'relay': 55.0, 'fuse': 60.0, 'varistor': 40.0, 'tvs': 40.0}
-COLD = {'fet-low': 25, 'fet-high': 25, 'diode-out': 25, 'diode-clamp': 25, 'tvs': 25, 'cap': 10, 'coil': 10, 'choke': 10}    # kept free below the sheet's limit
 PLAIN = {'res': (0.01, 0.1, 155.0), 'ceramic': (0.10, 0.2, 125.0), 'shunt': (0.15, 0.1, 155.0)}     # US$, grams, greatest degC
 WINDING = (1.5, 25.0)       # what winding a core costs, and the copper on it
 
@@ -31,7 +31,7 @@ WINDING = (1.5, 25.0)       # what winding a core costs, and the copper on it
 def heat(circuit, lost):
     """An estimate of each part's temperature, with the spread that the heat room found for the reference."""
     total, rows = sum(lost.values()) * 1.1 + BOARD_WATTS, []
-    box = AIR + BOX * total
+    box = L('hot_air') + BOX * total
     for ref in circuit.parts:
         if ref.endswith('_B'):
             continue
@@ -46,7 +46,7 @@ def heat(circuit, lost):
         inside = circuit.figure(ref, 'inside', 0.0) if key in ('fet-low', 'fet-high', 'diode-out', 'diode-clamp', 'tvs') else 0.0
         plain = circuit.parts[ref].get('plain')
         limit = PLAIN[plain][2] if plain else circuit.figure(ref, 'ceiling', 110.0 if kind == 'transformer' else 125.0)
-        rows.append((ref, box + watts * (inside + OVER_BOX.get(key, 40.0)), limit - (0 if 'heat' in own else COLD.get(key if key in COLD else kind, 0))))    # a device file has that taken off already
+        rows.append((ref, box + watts * (inside + OVER_BOX.get(key, 40.0)), limit - (0 if 'heat' in own else T('cold_margin').get(key if key in T('cold_margin') else kind, 0))))    # a device file has that taken off already
     return rows, box
 
 
@@ -122,10 +122,10 @@ def trip(device, out, twin):
     counts = re.search(r'missed islands (\d+) of (\d+), missed bad mains (\d+) of (\d+), false alarms (\d+) of (\d+), distortion ([\d.]+)', said)
     if counts:
         a, b, c, d, e, f, g = (float(x) for x in counts.groups())
-        found = [rooms.finding('device', 'islands that lived past 160 ms (H9)', a, 0, f'of {b:.0f}'), rooms.finding('device', 'bad mains that it stayed on too long (H5, H6)', c, 0, f'of {d:.0f}'),
-                 rooms.finding('device', 'healthy mains that cut it off', round(e / f * 100, 3), 0.5, '%'), rooms.finding('device', 'distortion in the closed loop', g, 5.0, '%')]
+        found = [rooms.finding('device', f'islands that lived past {L("island") * 1000:.0f} ms (H9)', a, 0, f'of {b:.0f}'), rooms.finding('device', 'bad mains that it stayed on too long (H5, H6)', c, 0, f'of {d:.0f}'),
+                 rooms.finding('device', 'healthy mains that cut it off', round(e / f * 100, 3), L('nuisance') * 100, '%'), rooms.finding('device', 'distortion in the closed loop', g, L('distortion') * 100, '%')]
     if longest:
-        found.append(rooms.finding('device', 'the longest island', float(longest[1]), 160.0, 'ms'))
+        found.append(rooms.finding('device', 'the longest island', float(longest[1]), L('island') * 1000, 'ms'))
     ok = done.returncode == 0 and bool(found) and all(f['holds'] for f in found)
     return {'room': 'trip', 'verdict': 'pass' if ok else 'fail', 'says': said.splitlines()[0][:300] if said else 'it said nothing', 'findings': found or [rooms.finding('device', 'runs that ended', 0, 1, 'run', 'at least')], 'figures': told if len(json.dumps(told)) < 4000 else {}}
 
@@ -145,7 +145,7 @@ def judge(device, out, twin, workers=8, tell=print, drawn=False):
     whole = complete.completeness(circuit)
     tell(f'completeness {whole["share"]:.0%}' + ''.join(f'\n    {"MUST " if row["must"] else ""}{row["function"]}: {row["wrong"]}' for row in whole['missing']))
     on, off = drained(circuit)
-    stage = [rooms.finding('device', 'the share of a period that the stage needs to fill and empty at the peak', (on + off) * 100, 98.0, '%'), rooms.finding('device', 'the share of a period that a switch is on', on * 100, 60.0, '%')]
+    stage = [rooms.finding('device', 'the share of a period that the stage needs to fill and empty at the peak', (on + off) * 100, L('stage_period') * 100, '%'), rooms.finding('device', 'the share of a period that a switch is on', on * 100, L('switch_on_share') * 100, '%')]
     rates = [rooms.finding(f'part:{ref}', what, value, round(limit, 3), unit) for ref, what, value, limit, unit in complete.ratings(circuit)]
     found = [schematic(device, out, twin)] if drawn else []
     found += [rooms.room('stage', f'at the peak it fills for {on:.0%} and empties for {off:.0%} of a period', stage), rooms.room('ratings', 'steady currents and voltages beside the sheets', rates)]
@@ -165,8 +165,8 @@ def judge(device, out, twin, workers=8, tell=print, drawn=False):
         temperatures, box = heat(circuit, full['losses'])
         rows = [rooms.finding(f'part:{ref}', 'temperature at 50 degC and full load, estimated', t, limit, 'degC') for ref, t, limit in temperatures]
         # What a resistor may lose falls by a fifth in a box this hot.
-        rows += [rooms.finding(f'part:{ref}', 'what it loses', full['losses'].get(ref, 0.0), round(circuit.figure(ref, 'watts') * 0.8, 3), 'W') for ref in circuit.parts if circuit.parts[ref].get('plain') == 'res' and 'watts' in circuit.parts[ref]]
-        hot = max(temperatures, key=lambda row: (row[1] - AIR) / (row[2] - AIR))
+        rows += [rooms.finding(f'part:{ref}', 'what it loses', full['losses'].get(ref, 0.0), round(circuit.figure(ref, 'watts') * L('resistor_derating'), 3), 'W') for ref in circuit.parts if circuit.parts[ref].get('plain') == 'res' and 'watts' in circuit.parts[ref]]
+        hot = max(temperatures, key=lambda row: (row[1] - L('hot_air')) / (row[2] - L('hot_air')))
         got = rooms.room('heat', f'about {box:.0f} degC in the box; the nearest to its limit is {hot[0]} at {hot[1]:.0f} of {hot[2]:.0f} degC', rows)
         tell(f'heat       {got["verdict"]:8} {got["says"]}')
         found.append(got)
@@ -221,7 +221,7 @@ def again(path, base):
     return result
 
 
-def score(hand_in, out, reference=None, twin=ROOT / 'bazel-bin/twin/twin', workers=8, tell=print):
+def score(hand_in, out, reference=None, twin=ROOT / 'bazel-bin/twin/twin', workers=8, tell=print, profile=None):
     out.mkdir(parents=True, exist_ok=True)
     begun = time.time()
     result = {'name': hand_in.get('name') if isinstance(hand_in, dict) else None}
@@ -235,11 +235,15 @@ def score(hand_in, out, reference=None, twin=ROOT / 'bazel-bin/twin/twin', worke
         result |= {'specification': stamp['specification'], 'stamp': stamp}
         (out / 'score.json').write_text(json.dumps(result, indent=1) + '\n')
         return result
+    # The design says what it is; the limits that it is judged by come from the specification, under one profile.
+    profile = specification.use(profile)
+    device.pop('rules', None)
+    device = specification.default().compose(device, profile)
     (out / 'device.json').write_text(json.dumps(device, indent=1))
     circuit, whole, found, efficiency, temperatures = judge(device, out, twin, workers, tell)
     figures = {}
     if temperatures:
-        figures['heat'] = max(0.01, min((limit - t) / (limit - AIR) for _, t, limit in temperatures))
+        figures['heat'] = max(0.01, min((limit - t) / (limit - L('hot_air')) for _, t, limit in temperatures))
         figures['loss'] = 1 - efficiency
     share, least = least_margin(found)
     figures['margin'] = max(0.01, share)

@@ -84,6 +84,21 @@ STATIONS = {
 }
 STANDARDS = ('IEC', 'CSA', 'UL', 'IEEE', 'BC Hydro', 'DGTIR', 'PLUGS', 'Hydro-Qu')
 
+# Each station's limit comes from the pinned specification, under the run's profile, in the unit that the station reads.
+FROM_SPEC = {'bond': ('bond_most', 1), 'withstand_box': ('withstand_leak', 1e3), 'insulation': ('insulation_least', 1e-6), 'touch': ('touch_current', 1e3),
+             'trip_voltage': ('far_time', 1), 'trip_frequency': ('high_frequency', 1), 'reconnect': ('wait', 1), 'island': ('island', 1e3),
+             'distortion': ('distortion', 1e2), 'unplug': ('touch_time', 1e3), 'dead_off': ('touch_voltage', 1)}
+
+
+def limits_from_specification():
+    import sys
+    sys.path.insert(0, str(common.ROOT / 'bench'))
+    from spec import L
+    for station, (key, scale) in FROM_SPEC.items():
+        STATIONS[station]['limit'] = round(L(key) * scale, 6)
+    STATIONS['direct']['limit'] = round(L('direct') * RATED_A * 1000, 2)
+    return {station: STATIONS[station]['limit'] for station in FROM_SPEC}
+
 # What a sound unit gives, from the twin, and how far it spreads from unit to unit: (value, sigma as a share, mark, source)
 NOMINAL = {
     'bond': (0.045, 0.20, '?', 'the cord\'s earth wire, 2 m of 14 AWG at 8.3 mohm/m, and two contacts of about 14 mohm each, guesses'),
@@ -371,6 +386,7 @@ def prompt_of(ctx):
 
 
 def run(ctx):
+    limits_from_specification()
     pool = json.loads((bd.ROOT / 'stages/pool/s04-units.json').read_text())
     rooms = bd.findings()
     nom, heat = nominal(rooms)

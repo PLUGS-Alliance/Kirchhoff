@@ -29,7 +29,24 @@ def table():
     lines += ['', '## Design checks', '', '| Check | What it asks | What it reads | Who answers |', '| --- | --- | --- | --- |']
     for s in checks:
         lines.append(f"| `{s['id']}` | {cell(s.get('asks'))} | {cell(s.get('of'))} | {cell(s.get('by'))} |")
+    lines += facility()
     return '\n'.join(lines) + '\n'
+
+
+def facility():
+    """Stage 4's simulated test facility: the end-of-line tests on a built unit, each on a rig, with its limit from the
+    specification. They sit in stages/s04_test.py, and are listed here so that a laboratory sees them beside the rest."""
+    import sys
+    sys.path.insert(0, str(ROOT / 'stages'))
+    import s04_test as test
+    test.limits_from_specification()
+    lines = ['', '## Stage 4\'s test facility', '',
+             f'Stage 4 tests built units in a simulated facility of {len(test.STATIONS)} test stations on {len(test.RIGS)} rigs. Each limit is read from the specification under the default profile.', '',
+             '| Station | What it reads | Limit | The rig | The standard\'s test |', '| --- | --- | --- | --- | --- |']
+    for name, st in test.STATIONS.items():
+        limit = f"{st['sense']} {st['limit']:g} {st['unit']}" if st.get('limit') is not None else 'the known-good mean and 25 %'
+        lines.append(f"| `{name}` | {cell(st['reads'])} | {limit} | {cell(test.RIGS[st['rig']]['rig'])} | {cell(st.get('clause'))} |")
+    return lines
 
 
 def main():

@@ -43,3 +43,24 @@ What judges the device, sorted in two kinds. A test station copies one rig of a 
 | `papers` | Are the papers in step with the device file? | the box drawing, label, declaration and repair guide | papers/build.py |
 | `materials` | What is it made of, and how sure is each mass? | the bill of materials and the routed copper | materials/room.py |
 | `heat-estimate` | An estimate of each part's temperature, from the heat station's answer for the reference | a hand-in's losses | bench/score.py |
+
+## Stage 4's test facility
+
+Stage 4 tests built units in a simulated facility of 14 test stations on 10 rigs. Each limit is read from the specification under the default profile.
+
+| Station | What it reads | Limit | The rig | The standard's test |
+| --- | --- | --- | --- | --- |
+| `bond` | ohm from the earth pin to the box | at most 0.1 ohm | safety tester, earth bond: 1 to 40 A at up to 8 V | IEC 60335-1 cl. 27.5 and CSA C22.2 No. 0.4, as the stage 4 paper reads them: 25 A for 2 min, at most 0.1 ohm |
+| `withstand_box` | mA from the mains (line and neutral joined) to the box | at most 1 mA | safety tester, AC withstand: 0 to 5 kV, current to 20 mA | CSA C22.2 No. 107.1 dielectric withstand: 1000 V + twice the rated voltage for 60 s |
+| `withstand_panel` | mA from the mains to the panel's side, across the three Y capacitors | the known-good mean and 25 % | safety tester, AC withstand: 0 to 5 kV, current to 20 mA | CSA C22.2 No. 107.1 dielectric withstand: 1000 V + twice the rated voltage for 60 s; the trip is the known-good mean + 25 % (synthesis, conflict 11) |
+| `insulation` | Mohm from the mains to the panel's side, at 500 V DC | at least 100 Mohm | safety tester, insulation resistance: 50 to 1,000 V DC | UL 817 cl. 89, as the stage 4 paper reads it: at least 100 Mohm at 500 V DC |
+| `touch` | mA from the panel's leads to earth through the UL network, at full power | at most 0.5 mA | leakage meter with the UL network, 1,500 ohm and 0.15 uF, on a grid source | PLUGS class draft, as the stage 4 paper's H1 and H2 read it: at 132 V, 110 % of the rated voltage, on both polarities, at most 0.5 mA |
+| `heat` | K left under the ceiling of the hottest part, against its rating | at least 0 K | thermal chamber, 1 K, with type K thermocouples, 1 degC, and a panel simulator at full power | UL 817 heating, as the stage 4 paper reads it: at least 4 h, to a steady state; each part under its rating |
+| `trip_voltage` | s from a step to 121 % of the rated voltage until the output stops | at most 0.16 s | grid simulator, 0.1 % + 0.2 % of 300 V and 0.01 % of the frequency, with an oscilloscope | BC Hydro DGTIR-100 App. D, Table 2: over 120 %, off within 0.16 s; the method of IEEE 1547.1-2020 |
+| `trip_frequency` | Hz at which it stops, on a slow rise of the frequency | at most 61 Hz | grid simulator, 0.1 % + 0.2 % of 300 V and 0.01 % of the frequency, with an oscilloscope | BC Hydro DGTIR-100 App. D, Table 3: off at 61 Hz |
+| `reconnect` | s from the mains' return until it feeds again | at least 300 s | grid simulator, 0.1 % + 0.2 % of 300 V and 0.01 % of the frequency, with an oscilloscope | BC Hydro DGTIR-100 4.1.9.4: at least 300 s after the mains come back |
+| `island` | ms that it runs on into a matched RLC load after the mains open | at most 160 ms | grid simulator with an RLC load tuned to a quality factor of 1.0 | BC Hydro DGTIR-100 4.1.9.3: off within 0.16 s of the island; the load's quality factor 1.0 |
+| `distortion` | % total distortion of the current at full power, against the rated current | at most 5 % | power analyser, 0.1 % of the reading + 0.05 % of the range | IEEE 1547-2018, its limit on the current's distortion, read second-hand: at most 5 % |
+| `direct` | mA of direct current in the output at full power | at most 10.42 mA | power analyser, 0.1 % of the reading + 0.05 % of the range | IEEE 1547-2018, its limit on direct current, read second-hand: at most 0.5 % of the rated current |
+| `unplug` | ms from pulling the plug at full power until the blades stay under 34 V | at most 100 ms | oscilloscope on the blades, with a relay that pulls the plug | PLUGS class draft H11: under 34 V within 100 ms, also with line and neutral swapped |
+| `dead_off` | V to earth on the inner side of each relay, through 1,500 ohm, with the unit off | at most 34 V | grid source wired straight or with line and neutral swapped, and a voltmeter through 1,500 ohm | PLUGS class draft C5 and the stage 4 paper's H9: dead when off, also on an outlet with line and neutral swapped |

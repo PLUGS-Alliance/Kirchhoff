@@ -142,7 +142,16 @@ def noise(answer, side):
 
 
 def class_b(hertz):
-    """The quasi-peak limit at the mains for homes, in dB over a microvolt: 66 falling to 56, then 56, then 60."""
+    """The quasi-peak limit at the mains for homes, in dB over a microvolt, from the specification's table `noise_line`:
+    each pair of points a straight line over the log of the frequency, a repeated frequency a step. Below the first
+    segment its line goes on."""
+    from spec import T
+    points = T('noise_line')
     hertz = np.asarray(hertz, float)
-    falling = 66 - 10 * np.log10(np.maximum(hertz, 1) / 150e3) / math.log10(500 / 150)
-    return np.where(hertz < 500e3, falling, np.where(hertz < 5e6, 56.0, 60.0))
+    out = np.full(hertz.shape, float(points[-1][1]))
+    segments = [(a, b) for a, b in zip(points, points[1:]) if b[0] > a[0]]
+    for n, ((f0, v0), (f1, v1)) in enumerate(segments):
+        inside = (hertz < f1) if n == 0 else (hertz >= f0) & (hertz < f1)
+        slope = (v1 - v0) / math.log10(f1 / f0)
+        out = np.where(inside, v0 + slope * np.log10(np.maximum(hertz, 1) / f0), out)
+    return out

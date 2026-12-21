@@ -1,0 +1,432 @@
+{
+  "about": "Our reading of the class specification as figures a program can grade against: the limits that every test station and design check of the micro-inverter judges by, and nothing else. The design file holds none of them. `rules` are the class's figures under the first profile; each other profile says only what it changes, from its utility's own text as the class records it in settings_by_utility. `bench` and `tables` are the Bench's own criteria, each marked ours where no rule sets it. `rows` names the row of the class each limit comes from; method is the test's own condition. bench/spec.py reads this file, checks it against the pin, and gives each grader its limits.",
+  "class": "micro-inverter",
+  "of": {
+    "file": "specification/classes/micro-inverter.json",
+    "sha256": "08be0db8ee2b8d31471fff7485829d655ea0d44022430b35fa31d1d564b95127",
+    "commit": "a3e957b"
+  },
+  "default": "bc-hydro",
+  "profiles": {
+    "bc-hydro": {
+      "title": "BC Hydro, DGTIR-100",
+      "column": "BC Hydro",
+      "rules": {}
+    }
+  },
+  "rules": {
+    "island": [
+      "160 ms",
+      "K",
+      "dgtir, cl 4.1.9.3, p. 23: from when the island forms"
+    ],
+    "far_time": [
+      "160 ms",
+      "K",
+      "dgtir, Tables 2 and 3, p. 35"
+    ],
+    "near_time": [
+      "2 s",
+      "K",
+      "dgtir, Table 2, p. 35"
+    ],
+    "least_voltage": [
+      "50 %",
+      "K",
+      "dgtir, Table 2, p. 35"
+    ],
+    "low_voltage": [
+      "88 %",
+      "K",
+      "dgtir, Table 2, p. 35"
+    ],
+    "high_voltage": [
+      "110 %",
+      "K",
+      "dgtir, Table 2, p. 35"
+    ],
+    "most_voltage": [
+      "120 %",
+      "K",
+      "dgtir, Table 2, p. 35"
+    ],
+    "low_frequency": [
+      "59 Hz",
+      "K",
+      "dgtir, Table 3, p. 35, fixed set point"
+    ],
+    "high_frequency": [
+      "61 Hz",
+      "K",
+      "dgtir, Table 3, p. 35"
+    ],
+    "wait": [
+      "300 s",
+      "K",
+      "dgtir, cl 4.1.9.4, p. 23"
+    ],
+    "quality": [
+      "100 %",
+      "K",
+      "sandia, Table I: the load's quality factor is 1"
+    ],
+    "reactive_sweep": [
+      "5 %",
+      "K",
+      "gonzalez, Table I: the load's reactive power is off by up to this, both ways"
+    ],
+    "distortion": [
+      "5 %",
+      "E",
+      "typical, IEEE 1547's limit for the current's total distortion"
+    ],
+    "nuisance": [
+      "0.5 %",
+      "?",
+      "design, the share of healthy events that may cut the inverter off. No rule sets one"
+    ],
+    "jump_voltage": [
+      "137 %",
+      "K",
+      "hydro-quebec, Table 3, notes 1 and 3: of the rated voltage, and the voltage is the RMS of the fundamental"
+    ],
+    "jump_time": [
+      "17 ms",
+      "K",
+      "hydro-quebec, Table 3, note 3: it has to block or trip within 0.017 s"
+    ],
+    "surge_first_voltage": [
+      "200 %",
+      "E",
+      "overvoltage, Figure 13: of the rated peak, and never over it"
+    ],
+    "surge_first_time": [
+      "0 ms",
+      "E",
+      "overvoltage, Figure 13"
+    ],
+    "surge_second_voltage": [
+      "170 %",
+      "E",
+      "overvoltage, Figure 13"
+    ],
+    "surge_second_time": [
+      "1.6 ms",
+      "E",
+      "overvoltage, Figure 13: all moments in a minute added up"
+    ],
+    "surge_third_voltage": [
+      "140 %",
+      "E",
+      "overvoltage, Figure 13"
+    ],
+    "surge_third_time": [
+      "3 ms",
+      "E",
+      "overvoltage, Figure 13"
+    ],
+    "surge_fourth_voltage": [
+      "130 %",
+      "E",
+      "overvoltage, Figure 13"
+    ],
+    "surge_fourth_time": [
+      "16 ms",
+      "E",
+      "overvoltage, Figure 13"
+    ],
+    "ramp": [
+      "300 s",
+      "E",
+      "ieee-1547, cl 4.10.3, read second-hand"
+    ],
+    "ramp_step": [
+      "20 %",
+      "E",
+      "ieee-1547, cl 4.10.3, read second-hand: the most that the power may rise by in one second, as a part of the rated one"
+    ],
+    "touch_voltage": [
+      "34 V",
+      "E",
+      "typical, what a person may touch at the blades of a plug"
+    ],
+    "touch_time": [
+      "100 ms",
+      "E",
+      "typical, from when the plug comes out"
+    ],
+    "over": [
+      "100 %",
+      "E",
+      "design, the most that any build may send, against the rated power"
+    ],
+    "panel_most": [
+      "64 V",
+      "E",
+      "typical, UL 3700 1.3, read second-hand: the most that an open panel may give"
+    ],
+    "bright": [
+      "125 %",
+      "E",
+      "typical, sun at the edge of a cloud, against the light that the panel is rated at"
+    ],
+    "power_factor": [
+      "98 %",
+      "E",
+      "design, the rules ask for 1.0 and name no tolerance that we read"
+    ],
+    "direct": [
+      "0.5 %",
+      "E",
+      "ieee-1547, read second-hand: the direct current in the output as a part of the rated current"
+    ],
+    "direct_smooth": [
+      "5 mA",
+      "E",
+      "typical, a figure of the United Kingdom for smooth direct current"
+    ],
+    "tracked": [
+      "99 %",
+      "E",
+      "design, the share of the panel's best that the tracker has to take in steady light. No rule sets one"
+    ],
+    "crossing": [
+      "1.2 ms",
+      "E",
+      "design, so far from a crossing the mains has 83 V at most, and the rush into the filter stays under half of that at the peak"
+    ],
+    "apart": [
+      "100 ms",
+      "E",
+      "design, the longest from a trip until the contacts are open. No rule that we read sets one"
+    ]
+  },
+  "bench": {
+    "hot_air": [
+      "50 degC",
+      "K",
+      "plugs-class, M4: the output held at 50 degC, with no wind"
+    ],
+    "weld_seen": [
+      "80 V",
+      "E",
+      "ours, bench/rooms.py: the link voltage 0.1 s after a welded contact closes, high enough that the chip can tell"
+    ],
+    "weld_sound": [
+      "40 V",
+      "E",
+      "ours, bench/rooms.py: the link voltage with one sound contact closed, low enough that it is not called welded"
+    ],
+    "sensing_share": [
+      "98 %",
+      "E",
+      "ours, bench/rooms.py: what the chip reads of the mains with the relays open, against what there is"
+    ],
+    "stage_period": [
+      "98 %",
+      "E",
+      "ours, bench/score.py: the share of a period that the stage needs to fill and empty at the peak"
+    ],
+    "switch_on_share": [
+      "60 %",
+      "E",
+      "ours, bench/score.py: the share of a period that a switch is on"
+    ],
+    "resistor_derating": [
+      "80 %",
+      "E",
+      "ours, bench/score.py: what a resistor may lose in a box this hot, against its rating"
+    ],
+    "most_line_voltage": [
+      "132 V",
+      "K",
+      "CSA C22.2 No. 235 and ANSI C84.1 range B: 120 V and 10 %"
+    ],
+    "current_headroom": [
+      "125 %",
+      "E",
+      "ours, bench/complete.py: a part in the line carries 1.25 times the rated current"
+    ],
+    "fault_current": [
+      "1500 A",
+      "E",
+      "ours, bench/complete.py: what a home outlet can give in a short circuit, at least"
+    ],
+    "outside_surge": [
+      "3 kA",
+      "E",
+      "ours, bench/complete.py: the surge that a part at the blades bears, at least"
+    ],
+    "drain_most": [
+      "250 kohm",
+      "E",
+      "ours, bench/complete.py: the most that a resistor may have to drain the mains' capacitors"
+    ],
+    "panel_swing": [
+      "8.5 %",
+      "E",
+      "ours, bench/complete.py: the panel's swing between the mains' peaks, past which it costs 2 % of its energy"
+    ],
+    "bond_most": [
+      "0.1 ohm",
+      "E",
+      "IEC 60335-1 cl. 27.5 and CSA C22.2 No. 0.4, as the stage 4 paper reads them: 25 A for 2 min, at most 0.1 ohm"
+    ],
+    "withstand_leak": [
+      "1 mA",
+      "E",
+      "CSA C22.2 No. 107.1 dielectric withstand, as the stage 4 paper reads it: 1000 V and twice the rated voltage for 60 s, the leak at most"
+    ],
+    "insulation_least": [
+      "100 Mohm",
+      "?",
+      "UL 817 cl. 89, as the stage 4 paper reads it: at least 100 Mohm at 500 V DC"
+    ],
+    "touch_current": [
+      "0.5 mA",
+      "E",
+      "PLUGS class draft, as the stage 4 paper reads it: at 132 V, on both polarities, through the UL network"
+    ]
+  },
+  "tables": {
+    "efficiency_weights": {
+      "row": "M1",
+      "source": "method: the California Energy Commission's weights, over the loads that the Bench runs: 10 and 20 % count as 25 %, and 30 % as half of each",
+      "values": {
+        "0.25": 0.15,
+        "0.50": 0.27,
+        "0.75": 0.53,
+        "1.00": 0.05
+      }
+    },
+    "surge_levels": {
+      "row": "method: IEC 61000-4-5 and IEEE C62.41, category B",
+      "source": "the combination wave between the blades, in kV; 6 kV behind 2 ohm is category B",
+      "values": [
+        1,
+        2,
+        6
+      ]
+    },
+    "cold_margin": {
+      "row": "ours: M4",
+      "source": "kept free below a part's greatest temperature on its sheet, in degC, by kind",
+      "values": {
+        "fet-low": 25,
+        "fet-high": 25,
+        "diode-out": 25,
+        "diode-clamp": 25,
+        "tvs": 25,
+        "cap": 10,
+        "coil": 10,
+        "choke": 10
+      }
+    },
+    "noise_line": {
+      "row": "H20",
+      "source": "method: the quasi-peak limit for homes at the mains, CISPR 11 class B as ICES-001 group 1 takes it, in dB over a microvolt: 66 falling to 56 by the log of frequency from 150 to 500 kHz, then 56 to 5 MHz, then 60 to 30 MHz",
+      "values": [
+        [
+          150000.0,
+          66.0
+        ],
+        [
+          500000.0,
+          56.0
+        ],
+        [
+          5000000.0,
+          56.0
+        ],
+        [
+          5000000.0,
+          60.0
+        ],
+        [
+          30000000.0,
+          60.0
+        ]
+      ]
+    }
+  },
+  "rows": {
+    "island": "H9",
+    "far_time": "H5",
+    "near_time": "H5",
+    "least_voltage": "H5",
+    "low_voltage": "H5",
+    "high_voltage": "H5",
+    "most_voltage": "H5",
+    "high_time": "H5",
+    "sag_time": "H5",
+    "low_frequency": "H6",
+    "high_frequency": "H6",
+    "frequency_time": "H6",
+    "good_low_frequency": "H6",
+    "good_high_frequency": "H6",
+    "aside_time": "H6",
+    "low_stay": "H7",
+    "least_stay": "H7",
+    "sag_stay": "H7",
+    "aside_stay": "H7",
+    "wait": "H10",
+    "quality": "method: the islanding test's load (IEEE 1547.1)",
+    "reactive_sweep": "method: the islanding test's load (IEEE 1547.1)",
+    "distortion": "H13",
+    "direct": "H13",
+    "nuisance": "ours: M6, no rule sets one",
+    "jump_voltage": "H12",
+    "jump_time": "H12",
+    "ramp": "H1",
+    "ramp_step": "H1",
+    "touch_voltage": "H11",
+    "touch_time": "H11",
+    "over": "H3",
+    "panel_most": "H15",
+    "bright": "method: the light at the edge of a cloud",
+    "power_factor": "H14",
+    "direct_smooth": "H16",
+    "tracked": "ours: M1, no rule sets one",
+    "crossing": "ours: from the filter's rush, no rule sets one",
+    "apart": "ours: no rule that we read sets one",
+    "surge_first_voltage": "ours: IEEE 1547's limit on transient overvoltage, which no row of the class names yet",
+    "surge_first_time": "ours: IEEE 1547's limit on transient overvoltage, which no row of the class names yet",
+    "surge_second_voltage": "ours: IEEE 1547's limit on transient overvoltage, which no row of the class names yet",
+    "surge_second_time": "ours: IEEE 1547's limit on transient overvoltage, which no row of the class names yet",
+    "surge_third_voltage": "ours: IEEE 1547's limit on transient overvoltage, which no row of the class names yet",
+    "surge_third_time": "ours: IEEE 1547's limit on transient overvoltage, which no row of the class names yet",
+    "surge_fourth_voltage": "ours: IEEE 1547's limit on transient overvoltage, which no row of the class names yet",
+    "surge_fourth_time": "ours: IEEE 1547's limit on transient overvoltage, which no row of the class names yet",
+    "hot_air": "M4",
+    "weld_seen": "ours: H11, so a welded relay is caught",
+    "weld_sound": "ours: H11",
+    "sensing_share": "ours: H5, H6, so the chip judges the mains before it closes",
+    "stage_period": "ours: the stage works at full power",
+    "switch_on_share": "ours: the stage works at full power",
+    "resistor_derating": "ours: M4",
+    "most_line_voltage": "H5",
+    "current_headroom": "ours: H17",
+    "fault_current": "ours: H17",
+    "outside_surge": "ours: H17",
+    "drain_most": "H11",
+    "panel_swing": "M3",
+    "efficiency_weights": "M1",
+    "surge_levels": "method: IEC 61000-4-5 and IEEE C62.41, category B",
+    "cold_margin": "ours: M4",
+    "noise_line": "H20",
+    "bond_most": "H17",
+    "withstand_leak": "H17",
+    "insulation_least": "H17",
+    "touch_current": "C5"
+  },
+  "sources": {
+    "dgtir": "BC Hydro, DGTIR-100 Rev 3, 15 July 2026, https://www.bchydro.com/content/dam/BCHydro/customer-portal/documents/distribution/standards/ds-dgi-100kw-and-below-requirements.pdf",
+    "sandia": "Sandia, SAND2019-6655C, https://www.osti.gov/servlets/purl/1640766",
+    "gonzalez": "Gonzalez, Kern and Ropp, https://www.osti.gov/servlets/purl/1648671",
+    "ieee-1547": "IEEE 1547-2018, not read here: its figures are as others quote them",
+    "hydro-quebec": "Hydro-Quebec, E.12-07, in force 2025-07-10, 7.1 with Tables 2 and 3, read in its own French text on 20 December 2026. Its 6.1 asks for the overvoltage tests of IEEE 1547-2018, cl 7.4",
+    "overvoltage": "IEEE 1547-2018, cl 7.4, as B. Enayati quotes it in a talk for the IEEE, 2018, slides 21 and 22: https://site.ieee.org/sas-pesias/files/2018/11/IEEE1547-and-DER-Interconnection-Babak-Enayati.pdf. The standard itself wasn't read",
+    "design": "chosen or worked out for this device",
+    "typical": "a usual value for such a part or place, not read from a data sheet"
+  }
+}

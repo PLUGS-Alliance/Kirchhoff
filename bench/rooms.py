@@ -10,14 +10,11 @@ import small
 from deck import Circuit, Run, low, si, write
 from judge import class_b, noise, stands, steady
 from solve import solve
+from spec import L, T     # every limit comes from the pinned specification, under the run's profile
 
 ROOMS = ('loads', 'surge', 'closing', 'weld', 'sensing', 'unplugged', 'noise')
 MORE = ('small', 'broken')  # for a whole device file. The Bench's brief doesn't name them, so no hand-in is judged by them
-SAFE_VOLTS = 34.0           # on the blades, and the time to get there
-SAFE_TIME = 0.1
-DISTORTION = 0.05
 SHARES = [0.25, 0.5, 0.75, 1.0]
-SURGES = (1, 2, 6)          # kV. 6 kV behind 2 ohm is category B's combination wave
 
 
 def finding(on, what, value, limit, unit, sense='at most', holds=None):
@@ -64,12 +61,12 @@ def loads(circuit, out, workers):
         figures['loads'][f'{share:.2f}'] = {
             'sent': round(got['sent'], 2), 'lost': round(got['lost'], 2), 'efficiency': round(got['sent'] / (got['sent'] + got['lost']), 4),
             'distortion': round(got['distortion'], 4), 'losses': {k: round(v, 3) for k, v in sorted(got['losses'].items(), key=lambda x: -x[1]) if v >= 0.005}}
-        findings.append(finding('device', f'distortion of the current at {share:.0%} load, as a share of the rated current', got['distortion'] * 100, DISTORTION * 100, '%'))
+        findings.append(finding('device', f'distortion of the current at {share:.0%} load, as a share of the rated current', got['distortion'] * 100, L('distortion') * 100, '%'))
         if share == 1.0:
             findings += stresses(circuit, deck, answer)
     at = figures['loads']
     # California's weights over the loads that we have: 10 and 20 % count as 25 %, and 30 % as half of each.
-    weights = {'0.25': 0.09 + 0.06, '0.50': 0.06 + 0.21, '0.75': 0.53, '1.00': 0.05}
+    weights = T('efficiency_weights')
     figures['weighted_efficiency'] = round(sum(weights[k] * at[k]['efficiency'] for k in at) / sum(weights[k] for k in at), 4)
     return room('loads', f'{at["1.00"]["sent"]} W sent and {at["1.00"]["lost"]} W lost at full load; {figures["weighted_efficiency"]:.2%} on the weighted mean', findings, figures)
 
@@ -77,7 +74,7 @@ def loads(circuit, out, workers):
 def surge(circuit, out, workers):
     """The combination wave on the plug, at both peaks of the mains, up to category B's 6 kV and 3 kA."""
     at, decks, runs = 1e-4, {}, {}
-    for kv in SURGES:
+    for kv in T('surge_levels'):
         for side, angle in (('with', 0.25), ('against', 0.75)):
             for gives in (False, True):
                 name = f'surge-{kv}kV-{side}{"-saturated" if gives else ""}'
@@ -160,8 +157,8 @@ def weld(circuit, out, workers):
         figures[key] = round(volts, 1)
         (sound if name == 'sound' else welded).append(volts)
         if name != 'sound':
-            findings.append(finding(f'part:{name}', f'link voltage that tells that it has welded, 0.1 s after {closes} closes', volts, 80.0, 'V', 'at least'))
-    findings.append(finding('net:LINK', 'link voltage with one sound contact closed, so that a sound relay isn\'t called welded', max(sound), 40.0, 'V'))
+            findings.append(finding(f'part:{name}', f'link voltage that tells that it has welded, 0.1 s after {closes} closes', volts, L('weld_seen'), 'V', 'at least'))
+    findings.append(finding('net:LINK', 'link voltage with one sound contact closed, so that a sound relay isn\'t called welded', max(sound), L('weld_sound'), 'V'))
     return room('weld', f'the link stays at {max(sound):.0f} V with sound contacts and reaches {min(welded):.0f} V or more with a welded one', findings, figures)
 
 
@@ -185,7 +182,7 @@ def sensing(circuit, out, workers):
         reads[name] = float(np.max(np.clip(a, 0, 3.3) - np.clip(b, 0, 3.3)))
         figures[name] = {'line': [round(float(a.min()), 3), round(float(a.max()), 3)], 'neutral': [round(float(b.min()), 3), round(float(b.max()), 3)], 'difference': round(reads[name], 4)}
     share = reads['open'] / reads['closed'] if reads['closed'] > 0.01 else 0.0
-    findings = [finding([f'net:{circuit.pins(chip)["PA0"]}', f'net:{circuit.pins(chip)["PA4"]}'], 'what the chip reads of the mains with the relays open, as a share of what there is', share * 100, 98.0, '%', 'at least')]
+    findings = [finding([f'net:{circuit.pins(chip)["PA0"]}', f'net:{circuit.pins(chip)["PA4"]}'], 'what the chip reads of the mains with the relays open, as a share of what there is', share * 100, L('sensing_share') * 100, '%', 'at least')]
     return room('sensing', f'with the relays open the chip reads {share:.0%} of the mains', findings, figures)
 
 
@@ -206,15 +203,15 @@ def unplugged(circuit, out, workers, seen=0.017):
     for key, (name, stuck, deck) in runs.items():
         answer = need(answers, key)
         volts, after = np.abs(answer.v('l', 'n')), answer.time - pulled
-        over = after[(volts > SAFE_VOLTS) & (after > 0)]
+        over = after[(volts > L('touch_voltage')) & (after > 0)]
         late = float(over.max()) if len(over) else 0.0
-        left = float(np.max(volts[after > SAFE_TIME])) if (after > SAFE_TIME).any() else 0.0
+        left = float(np.max(volts[after > L('touch_time')])) if (after > L('touch_time')).any() else 0.0
         figures[key] = {'peak': round(float(volts[after > 0].max())), 'last_over_34V_ms': round(late * 1e3, 1), 'most_after_100ms': round(left, 1), 'link_peak': round(float(answer.v('link', 'hret')[after > 0].max()))}
         worst[name] = max(worst.get(name, 0.0), left)
     findings = []
     for name, stuck in cases.items():
         on = ['net:L', 'net:N'] + ([f'part:{stuck}'] if stuck else [])
-        findings.append(finding(on, f'voltage on the blades 0.1 s after unplugging, {"with " + stuck + " welded" if stuck else "as built"}', worst[name], SAFE_VOLTS, 'V'))
+        findings.append(finding(on, f'voltage on the blades 0.1 s after unplugging, {"with " + stuck + " welded" if stuck else "as built"}', worst[name], L('touch_voltage'), 'V'))
     return room('unplugged', f'the blades have {max(worst.values()):.0f} V or less from 0.1 s on', findings, figures)
 
 

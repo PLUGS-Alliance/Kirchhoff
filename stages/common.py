@@ -52,6 +52,8 @@ def stamp():
     whole = {
         'specification': line,
         'specification_files': spec['files'],
+        # Our reading of it as figures, which every grader takes its limits from (bench/spec.py).
+        'limits': f"requirements/limits/{spec['class']}.json@" + sha((ROOT / 'requirements' / 'limits' / f"{spec['class']}.json").read_bytes(), 12),
         'tests': 'requirements/micro-inverter.json@' + sha((ROOT / 'requirements' / 'micro-inverter.json').read_bytes(), 12),
         'bench': f'{len(grader)} files of graders@' + sha(b''.join(p.read_bytes() for p in grader), 12),
         'pool': f'{len(pool)} files@' + sha(b''.join(p.read_bytes() for p in pool), 12),

@@ -5,8 +5,8 @@ A missing function marked `must` fails the design. The others lower its score.
 """
 import math
 from deck import Circuit, si
+from spec import L, T     # every limit comes from the pinned specification, under the run's profile
 
-MOST_VOLTS = 132.0          # 120 V and 10 %
 WAY = ('coil', 'choke', 'fuse', 'relay')
 
 
@@ -57,8 +57,8 @@ def functions(circuit):
         elif 'LINK' in left or 'HRET' in left:
             wrong = f'with {" and ".join(there)} open, the {side} still reaches the bridge'
         else:
-            weak = [ref for ref in there if (figure(ref, 'contact_amps') or figure(ref, 'most_amps')) < 1.25 * amps]
-            near = [ref for ref in there if figure(ref, 'contact_volts', 250) < MOST_VOLTS]
+            weak = [ref for ref in there if (figure(ref, 'contact_amps') or figure(ref, 'most_amps')) < L('current_headroom') * amps]
+            near = [ref for ref in there if figure(ref, 'contact_volts', 250) < L('most_line_voltage')]
             wrong = f'{weak[0]} carries too little current' if weak else f'{near[0]} is for a lower voltage' if near else ''
         add(f'a contact that opens the {side}', True, 3, 'H11: unplugged, or the mains gone, both lines are open within 100 ms', wrong, there)
     coils = {c.pins(ref).get('COIL') or c.pins(ref).get('A2') for ref in relays}
@@ -69,14 +69,14 @@ def functions(circuit):
     wrong = 'nothing melts when the inverter shorts the line'
     if first:
         rated, breaks = figure(first[0], 'rated', 4.0), figure(first[0], 'breaking', 1500.0)
-        wrong = f'{first[0]} is rated at {rated:g} A, and the current is {amps:.2f} A' if rated < 1.25 * amps else f'{first[0]} breaks {breaks:g} A, and a home outlet can give 1500 A or more' if breaks < 1500 else ''
+        wrong = f'{first[0]} is rated at {rated:g} A, and the current is {amps:.2f} A' if rated < L('current_headroom') * amps else f'{first[0]} breaks {breaks:g} A, and a home outlet can give {L("fault_current"):g} A or more' if breaks < L('fault_current') else ''
     add('a fuse between the line and the inverter', True, 2, 'H17: the product standard asks what a short inside does', wrong, first)
     before = [ref for ref in c.parts if ref not in first and c.kind(ref) not in ('mains', 'res') and 'L' in c.pins(ref).values()]
     add('every part across the line behind the fuse', False, 1.5, 'a varistor wears out and then shorts, and before the fuse only the breaker of the house stops that', f'{before[0]} stands before it' if first and before else '' if first else 'there is no fuse', before)
 
     mov = [ref for ref in of('varistor') if across(ref)]
     outside = [ref for ref in mov if ends(ref) & (cut(c, relays, 'L') | cut(c, fuses, 'L')) and ends(ref) & cut(c, relays, 'N')]
-    good = [ref for ref in outside if figure(ref, 'most_volts', 150) >= MOST_VOLTS and figure(ref, 'most_surge', 6000) >= 3000]
+    good = [ref for ref in outside if figure(ref, 'most_volts', 150) >= L('most_line_voltage') and figure(ref, 'most_surge', 6000) >= L('outside_surge')]
     add('a surge part across the mains, outside the relays', True, 2, 'H17: the utility-interactive tests send 6 kV and 3 kA into the plug', '' if good else 'there is none' if not mov else 'it stands behind the relays' if not outside else f'{outside[0]} is rated for too little voltage or surge', mov)
 
     isolated = [ref for ref in of('transformer')]
@@ -88,7 +88,7 @@ def functions(circuit):
     plain = [ref for ref in x_caps if own(ref) != 'film-x2']
     add('only capacitors of class X across the mains', True, 2, 'H17: one that fails there starts a fire', f'{plain[0]} is none' if plain else '', x_caps)
     farads = sum(c.figure(ref, 'value') if 'value' in c.parts[ref] else c.figure(ref, 'capacitance') for ref in x_caps)
-    drains = [ref for ref in of('res') if c.figure(ref, 'ohms', 0.0) and c.figure(ref, 'ohms') < 250e3 and ends(ref) & (to_l | to_n) and not ends(ref) & {'BRET', 'HRET'}]
+    drains = [ref for ref in of('res') if c.figure(ref, 'ohms', 0.0) and c.figure(ref, 'ohms') < L('drain_most') and ends(ref) & (to_l | to_n) and not ends(ref) & {'BRET', 'HRET'}]
     add('resistors that empty the filter', False, 1.5, 'H11: under 34 V within 100 ms', '' if drains or farads < 100e-9 else 'nothing empties its capacitors but the sensing', drains)
 
     chokes = [ref for ref in of('choke') if {c.pins(ref)['A1'], c.pins(ref)['A2']} <= to_l | to_n and figure(ref, 'most_mean', 4.0) >= amps]
@@ -107,7 +107,7 @@ def functions(circuit):
     store = sum(c.figure(ref, 'value') if 'value' in c.parts[ref] else c.figure(ref, 'capacitance') for ref in bulk)
     volts, watts = si(c.device['panel']['best_voltage']), si(c.device['rating']['power']) / 0.93
     swing = watts / (2 * math.pi * 120 * max(store, 1e-9) * volts)
-    add('a store that holds the panel still between the mains\' peaks', False, 1.5, 'M3: a panel that swings gives less', '' if swing < 0.085 * volts else f'the panel swings by {swing:.1f} V, and more than 8.5 % costs 2 % of its energy', bulk)
+    add('a store that holds the panel still between the mains\' peaks', False, 1.5, 'M3: a panel that swings gives less', '' if swing < L('panel_swing') * volts else f'the panel swings by {swing:.1f} V, and more than {L("panel_swing"):.1%} costs 2 % of its energy', bulk)
     fast = [ref for ref in bulk if own(ref) != 'bulk']
     add('a fast capacitor beside the stage', False, 0.5, 'the electrolytic ones are too slow for the switching', '' if fast else 'there is none', fast)
     return rows
@@ -126,7 +126,7 @@ def ratings(circuit):
         if kind == 'choke':
             rows.append((ref, 'steady current', amps, c.figure(ref, 'most_mean', 4.0), 'A'))
         if kind == 'varistor' and len(ends & to_l) == 1 and len(ends & to_n) == 1:
-            rows.append((ref, 'steady voltage', MOST_VOLTS, c.figure(ref, 'most_volts', 150), 'V'))
+            rows.append((ref, 'steady voltage', L('most_line_voltage'), c.figure(ref, 'most_volts', 150), 'V'))
     cans = [ref for ref in c.of('cap') if c.types[c.parts[ref]['type']].get('kind') == 'bulk' or c.parts[ref]['type'] == 'bulk']
     if cans:
         watts, volts = si(c.device['rating']['power']) / 0.93, si(c.device['panel']['best_voltage'])
