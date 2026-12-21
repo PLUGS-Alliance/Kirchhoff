@@ -397,7 +397,8 @@ def run(ctx):
                 if unit['sound']:
                     p = next(x for x in registered if x['what'].startswith(t['station'] + ':'))
                     rows.append((p['p5'], p['p95'], r['value']))
-                    by_station.setdefault(t['station'], []).append(r['value'])
+                    if not unit.get('edge'):
+                        by_station.setdefault(t['station'], []).append(r['value'])
     held = common.coverage(rows)
     flog.note('coverage', f'{held["inside"]} of {held["of"]} readings of sound units inside the twin\'s 90 % ranges. The sound units come from the same '
                           f'spreads as the predictions, with a few set near a limit on purpose, so this checks the sums and the rigs\' errors, not the twin.')
@@ -428,7 +429,8 @@ def run(ctx):
         worst = max(vals) if sense == 'at most' else min(vals)
         st = STATIONS[station]
         t = next(x for x in ref['tests'] if x['station'] == station)
-        figures.append(bd.figure_row(f'{station} station, worst of {sum(u["sound"] for u in pool["units"])} sound units: {st["reads"]}', round(worst, 4), t['limit'], st['unit'], sense,
+        drawn = sum(u['sound'] and not u.get('edge') for u in pool['units'])
+        figures.append(bd.figure_row(f'{station} station, worst of {drawn} sound units drawn from the twin: {st["reads"]}', round(worst, 4), t['limit'], st['unit'], sense,
                                      mark='E', source=f'stage 4, simulated facility; {st["clause"]}', station=station))
     r = grades['reference']
     verdict = 'pass' if r['right'] == r['faulty'] and r['false_alarms'] == 0 else 'fail'

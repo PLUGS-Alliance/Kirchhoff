@@ -1,5 +1,5 @@
 {
- "about": "Units for the stage 4 test facility. A sound unit is drawn from the twin's own figures with each part's spread (stages/s04_test.py, NOMINAL); four sound ones are set near a limit on purpose. Each faulty unit is a sound one with one fault, and breaks names the stations whose figure it breaks. parts_K is each part's temperature at a steady state with the air at 50 degC; tau_min is how fast the box warms. All faults are made up for this pool.",
+ "about": "Units for the stage 4 test facility. A sound unit is drawn from the twin's own figures with each part's spread (stages/s04_test.py, NOMINAL); four sound ones are set near a limit on purpose. Each faulty unit is a sound one with one fault, and breaks names the stations whose figure it breaks. parts_K is each part's temperature at a steady state with the air at 50 degC; tau_min is how fast the box warms. All faults are made up for this pool. edge marks a sound unit set near a limit by hand; the figures for the requirements leave those out.",
  "written": "2026-12-20",
  "golden_caps_nF": [
   [
@@ -792,7 +792,8 @@
      "RV2": 83.96
     },
     "tau_min": 60.0
-   }
+   },
+   "edge": true
   },
   {
    "id": "s4-s10",
@@ -877,7 +878,8 @@
      "RV2": 86.5
     },
     "tau_min": 60.0
-   }
+   },
+   "edge": true
   },
   {
    "id": "s4-s11",
@@ -962,7 +964,8 @@
      "RV2": 84.44
     },
     "tau_min": 60.0
-   }
+   },
+   "edge": true
   },
   {
    "id": "s4-s12",
@@ -1047,7 +1050,8 @@
      "RV2": 85.33
     },
     "tau_min": 60.0
-   }
+   },
+   "edge": true
   },
   {
    "id": "s4-f01",
