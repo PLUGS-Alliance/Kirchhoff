@@ -253,7 +253,7 @@ pub fn specification(disk: &mut Disk, strict: bool) -> Result<Pinned, Refused> {
     let spec = spec_pinned::load(&disk.root, None, strict)?;
     let pin_bytes = disk.input(spec_pinned::PIN)?;
     let pin = spec_core::read_json(&pin_bytes, spec_pinned::PIN)?;
-    let limits = format!("requirements/limits/{}.json", spec.class);
+    let limits = spec_pinned::limits_path(&spec.class);
     let limits_bytes = disk.input(&limits)?;
     let pinned = Pinned { spec, pin };
     same_limits(&pinned, &sha256::hex(&limits_bytes))?;
