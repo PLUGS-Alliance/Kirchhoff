@@ -1,0 +1,734 @@
+{
+ "about": "Units off the line for stage 3, each with the figures that the end-of-line tests would read and what an inspection can see of its fault. barrier_nF is the capacitance across the barrier from the mains side to the panel's side, from the three Y capacitors, each 20 % either way. seen_by gives the chance that an inspection step with that criterion sees the fault, as a guess (?). The sound units are drawn from the same spreads. A person's look with a named criterion and a photo of a good joint sees its fault 95 times in 100 (?); a cold joint under a relay is harder, 75 (?), and X-ray sees it 95 times in 100 when the plan names the part.",
+ "written": "2026-12-20",
+ "golden_barrier_nF": [
+  9.404,
+  8.416,
+  8.476,
+  9.035,
+  9.024
+ ],
+ "units": [
+  {
+   "id": "s3-f01",
+   "sound": false,
+   "fault": "the cord's line wire stripped 3 mm short at J2",
+   "where": "J2",
+   "breaks": "the clamp holds 4 mm of copper where it needs 7, and the joint runs hot",
+   "values": {
+    "bond_mohm": 54.9,
+    "hipot_box_mA": 0.061,
+    "barrier_nF": 8.532,
+    "breakdown_box": false,
+    "breakdown_panel": false,
+    "starts": true,
+    "power_pct": 98.69,
+    "lamp": "feeds",
+    "polarity_ok": true,
+    "blades_V": 3.22,
+    "hash_ok": true,
+    "strip_mm": 4.0
+   },
+   "seen_by": {
+    "wiring_visual:strip_length": 0.95
+   }
+  },
+  {
+   "id": "s3-f02",
+   "sound": false,
+   "fault": "no ferrule on the cord's neutral at J2",
+   "where": "J2",
+   "breaks": "strands spread under the clamp, which loosens with heat",
+   "values": {
+    "bond_mohm": 49.9,
+    "hipot_box_mA": 0.072,
+    "barrier_nF": 8.85,
+    "breakdown_box": false,
+    "breakdown_panel": false,
+    "starts": true,
+    "power_pct": 99.22,
+    "lamp": "feeds",
+    "polarity_ok": true,
+    "blades_V": 4.22,
+    "hash_ok": true,
+    "strip_mm": 6.72
+   },
+   "seen_by": {
+    "wiring_visual:ferrule": 0.95
+   }
+  },
+  {
+   "id": "s3-f03",
+   "sound": false,
+   "fault": "one strand of the line wire outside the J2 clamp, towards the rim",
+   "where": "J2",
+   "breaks": "a live strand within reach of the box",
+   "values": {
+    "bond_mohm": 60.2,
+    "hipot_box_mA": 0.064,
+    "barrier_nF": 9.698,
+    "breakdown_box": true,
+    "breakdown_panel": false,
+    "starts": true,
+    "power_pct": 98.68,
+    "lamp": "feeds",
+    "polarity_ok": true,
+    "blades_V": 4.41,
+    "hash_ok": true,
+    "strip_mm": 7.07
+   },
+   "seen_by": {
+    "wiring_visual:stray_strands": 0.95
+   }
+  },
+  {
+   "id": "s3-f04",
+   "sound": false,
+   "fault": "J2's line clamp at 0.2 of its 0.5 N m",
+   "where": "J2",
+   "breaks": "a loose joint on the mains, which runs hot",
+   "values": {
+    "bond_mohm": 50.0,
+    "hipot_box_mA": 0.066,
+    "barrier_nF": 8.635,
+    "breakdown_box": false,
+    "breakdown_panel": false,
+    "starts": true,
+    "power_pct": 99.74,
+    "lamp": "feeds",
+    "polarity_ok": true,
+    "blades_V": 4.34,
+    "hash_ok": true,
+    "strip_mm": 7.34
+   },
+   "seen_by": {
+    "torque_log:J2": 0.99
+   }
+  },
+  {
+   "id": "s3-f05",
+   "sound": false,
+   "fault": "line and neutral of the cord swapped at J2",
+   "where": "J2",
+   "breaks": "the fuse sits in the neutral, so a fault from the line to the box passes it",
+   "values": {
+    "bond_mohm": 67.6,
+    "hipot_box_mA": 0.074,
+    "barrier_nF": 9.119,
+    "breakdown_box": false,
+    "breakdown_panel": false,
+    "starts": true,
+    "power_pct": 98.73,
+    "lamp": "feeds",
+    "polarity_ok": false,
+    "blades_V": 3.42,
+    "hash_ok": true,
+    "strip_mm": 6.77
+   },
+   "seen_by": {
+    "wiring_visual:colours": 0.95
+   }
+  },
+  {
+   "id": "s3-f06",
+   "sound": false,
+   "fault": "the earth lug lies on the stud, under no nut",
+   "where": "earth stud",
+   "breaks": "the box is not earthed: C5",
+   "values": {
+    "bond_mohm": 2600.0,
+    "hipot_box_mA": 0.055,
+    "barrier_nF": 10.03,
+    "breakdown_box": false,
+    "breakdown_panel": false,
+    "starts": true,
+    "power_pct": 99.1,
+    "lamp": "feeds",
+    "polarity_ok": true,
+    "blades_V": 3.76,
+    "hash_ok": true,
+    "strip_mm": 7.07
+   },
+   "seen_by": {
+    "torque_log:earth": 0.99
+   }
+  },
+  {
+   "id": "s3-f07",
+   "sound": false,
+   "fault": "the earth wire is shorter than the line and neutral, so it takes a pull first",
+   "where": "cord",
+   "breaks": "a pull on the cord breaks the earth before the live wires",
+   "values": {
+    "bond_mohm": 67.3,
+    "hipot_box_mA": 0.073,
+    "barrier_nF": 9.774,
+    "breakdown_box": false,
+    "breakdown_panel": false,
+    "starts": true,
+    "power_pct": 99.89,
+    "lamp": "feeds",
+    "polarity_ok": true,
+    "blades_V": 4.27,
+    "hash_ok": true,
+    "strip_mm": 6.73
+   },
+   "seen_by": {
+    "wiring_visual:earth_slack": 0.95
+   }
+  },
+  {
+   "id": "s3-f08",
+   "sound": false,
+   "fault": "the cord lies on the rim's sharp edge and against T1",
+   "where": "cord",
+   "breaks": "its insulation is cut by the lid or softened by heat over time",
+   "values": {
+    "bond_mohm": 53.6,
+    "hipot_box_mA": 0.066,
+    "barrier_nF": 10.543,
+    "breakdown_box": false,
+    "breakdown_panel": false,
+    "starts": true,
+    "power_pct": 98.87,
+    "lamp": "feeds",
+    "polarity_ok": true,
+    "blades_V": 4.53,
+    "hash_ok": true,
+    "strip_mm": 7.06
+   },
+   "seen_by": {
+    "routing_visual:sharp_edges": 0.95,
+    "routing_visual:hot_parts": 0.95
+   }
+  },
+  {
+   "id": "s3-f09",
+   "sound": false,
+   "fault": "one of the eight lid screws missing",
+   "where": "lid",
+   "breaks": "the foam ring is open at one place, and the lid's blocks press less on their parts",
+   "values": {
+    "bond_mohm": 69.6,
+    "hipot_box_mA": 0.034,
+    "barrier_nF": 8.623,
+    "breakdown_box": false,
+    "breakdown_panel": false,
+    "starts": true,
+    "power_pct": 99.64,
+    "lamp": "feeds",
+    "polarity_ok": true,
+    "blades_V": 3.86,
+    "hash_ok": true,
+    "strip_mm": 6.72
+   },
+   "seen_by": {
+    "torque_log:count": 0.99
+   }
+  },
+  {
+   "id": "s3-f10",
+   "sound": false,
+   "fault": "a lid screw cross-threaded and not seated",
+   "where": "lid",
+   "breaks": "the thread in the rim is spoiled, and the lid can't be closed again",
+   "values": {
+    "bond_mohm": 33.7,
+    "hipot_box_mA": 0.061,
+    "barrier_nF": 9.277,
+    "breakdown_box": false,
+    "breakdown_panel": false,
+    "starts": true,
+    "power_pct": 98.66,
+    "lamp": "feeds",
+    "polarity_ok": true,
+    "blades_V": 4.35,
+    "hash_ok": true,
+    "strip_mm": 6.86
+   },
+   "seen_by": {
+    "torque_log:angle": 0.95
+   }
+  },
+  {
+   "id": "s3-f11",
+   "sound": false,
+   "fault": "the foam ring pinched under the lid at one corner",
+   "where": "lid",
+   "breaks": "water gets in at the corner",
+   "values": {
+    "bond_mohm": 69.9,
+    "hipot_box_mA": 0.045,
+    "barrier_nF": 10.244,
+    "breakdown_box": false,
+    "breakdown_panel": false,
+    "starts": true,
+    "power_pct": 98.7,
+    "lamp": "feeds",
+    "polarity_ok": true,
+    "blades_V": 4.16,
+    "hash_ok": true,
+    "strip_mm": 6.63
+   },
+   "seen_by": {
+    "box_visual:foam_ring": 0.95
+   }
+  },
+  {
+   "id": "s3-f12",
+   "sound": false,
+   "fault": "C1 fitted the wrong way round",
+   "where": "C1",
+   "breaks": "a reversed electrolytic on the panel's side, which vents at power",
+   "values": {
+    "bond_mohm": 37.9,
+    "hipot_box_mA": 0.032,
+    "barrier_nF": 8.547,
+    "breakdown_box": false,
+    "breakdown_panel": false,
+    "starts": false,
+    "power_pct": 0.0,
+    "lamp": "dark",
+    "polarity_ok": true,
+    "blades_V": 3.7,
+    "hash_ok": true,
+    "strip_mm": 7.37
+   },
+   "seen_by": {
+    "tht_visual:polarity": 0.95
+   }
+  },
+  {
+   "id": "s3-f13",
+   "sound": false,
+   "fault": "R29 not placed, in the divider that reads the mains",
+   "where": "R29",
+   "breaks": "the chip reads half the mains, and never starts",
+   "values": {
+    "bond_mohm": 51.8,
+    "hipot_box_mA": 0.062,
+    "barrier_nF": 9.703,
+    "breakdown_box": false,
+    "breakdown_panel": false,
+    "starts": false,
+    "power_pct": 0.0,
+    "lamp": "waits",
+    "polarity_ok": true,
+    "blades_V": 4.09,
+    "hash_ok": true,
+    "strip_mm": 7.1
+   },
+   "seen_by": {
+    "aoi": 0.98
+   }
+  },
+  {
+   "id": "s3-f14",
+   "sound": false,
+   "fault": "a solder bridge between two pins of U6",
+   "where": "U6",
+   "breaks": "two of the chip's pins tied together",
+   "values": {
+    "bond_mohm": 59.4,
+    "hipot_box_mA": 0.042,
+    "barrier_nF": 9.874,
+    "breakdown_box": false,
+    "breakdown_panel": false,
+    "starts": false,
+    "power_pct": 0.0,
+    "lamp": "dark",
+    "polarity_ok": true,
+    "blades_V": 4.76,
+    "hash_ok": true,
+    "strip_mm": 7.02
+   },
+   "seen_by": {
+    "aoi": 0.8,
+    "xray": 0.95
+   }
+  },
+  {
+   "id": "s3-f15",
+   "sound": false,
+   "fault": "a cold joint on a contact pin of K2",
+   "where": "K2",
+   "breaks": "the contact's joint runs hot at full current",
+   "values": {
+    "bond_mohm": 54.0,
+    "hipot_box_mA": 0.031,
+    "barrier_nF": 8.687,
+    "breakdown_box": false,
+    "breakdown_panel": false,
+    "starts": true,
+    "power_pct": 99.4,
+    "lamp": "feeds",
+    "polarity_ok": true,
+    "blades_V": 4.21,
+    "hash_ok": true,
+    "strip_mm": 6.65
+   },
+   "seen_by": {
+    "tht_visual:fillet": 0.75,
+    "xray": 0.95
+   }
+  },
+  {
+   "id": "s3-f16",
+   "sound": false,
+   "fault": "a program from another build in the chip",
+   "where": "U6",
+   "breaks": "the hash differs from the release record: C4",
+   "values": {
+    "bond_mohm": 45.4,
+    "hipot_box_mA": 0.065,
+    "barrier_nF": 9.467,
+    "breakdown_box": false,
+    "breakdown_panel": false,
+    "starts": true,
+    "power_pct": 99.56,
+    "lamp": "feeds",
+    "polarity_ok": true,
+    "blades_V": 3.24,
+    "hash_ok": false,
+    "strip_mm": 6.65
+   },
+   "seen_by": {
+    "hash": 1.0
+   }
+  },
+  {
+   "id": "s3-f17",
+   "sound": false,
+   "fault": "C39 is 10 nF from a wrong reel, where 4.7 nF belongs",
+   "where": "C39",
+   "breaks": "twice the current across the barrier, and more touch current",
+   "values": {
+    "bond_mohm": 49.3,
+    "hipot_box_mA": 0.06,
+    "barrier_nF": 14.165,
+    "breakdown_box": false,
+    "breakdown_panel": false,
+    "starts": true,
+    "power_pct": 99.02,
+    "lamp": "feeds",
+    "polarity_ok": true,
+    "blades_V": 3.78,
+    "hash_ok": true,
+    "strip_mm": 6.85
+   },
+   "seen_by": {}
+  },
+  {
+   "id": "s3-f18",
+   "sound": false,
+   "fault": "R46 and R47 not placed, the bleeder of the noise filter",
+   "where": "R46 R47",
+   "breaks": "the blades keep 165 V after the plug is pulled: H11",
+   "values": {
+    "bond_mohm": 46.3,
+    "hipot_box_mA": 0.069,
+    "barrier_nF": 8.763,
+    "breakdown_box": false,
+    "breakdown_panel": false,
+    "starts": true,
+    "power_pct": 98.63,
+    "lamp": "feeds",
+    "polarity_ok": true,
+    "blades_V": 165.0,
+    "hash_ok": true,
+    "strip_mm": 7.19
+   },
+   "seen_by": {
+    "aoi": 0.98
+   }
+  },
+  {
+   "id": "s3-f19",
+   "sound": false,
+   "fault": "no pad between T1 and its block in the lid",
+   "where": "T1",
+   "breaks": "T1 runs hotter, and the heat room's figure no longer holds",
+   "values": {
+    "bond_mohm": 41.1,
+    "hipot_box_mA": 0.039,
+    "barrier_nF": 8.766,
+    "breakdown_box": false,
+    "breakdown_panel": false,
+    "starts": true,
+    "power_pct": 99.17,
+    "lamp": "feeds",
+    "polarity_ok": true,
+    "blades_V": 4.32,
+    "hash_ok": true,
+    "strip_mm": 6.68
+   },
+   "seen_by": {
+    "box_visual:pads": 0.95
+   }
+  },
+  {
+   "id": "s3-s01",
+   "sound": true,
+   "fault": "a sound unit",
+   "where": "",
+   "breaks": "",
+   "values": {
+    "bond_mohm": 64.5,
+    "hipot_box_mA": 0.038,
+    "barrier_nF": 9.027,
+    "breakdown_box": false,
+    "breakdown_panel": false,
+    "starts": true,
+    "power_pct": 99.04,
+    "lamp": "feeds",
+    "polarity_ok": true,
+    "blades_V": 4.24,
+    "hash_ok": true,
+    "strip_mm": 7.3
+   },
+   "seen_by": {}
+  },
+  {
+   "id": "s3-s02",
+   "sound": true,
+   "fault": "a sound unit",
+   "where": "",
+   "breaks": "",
+   "values": {
+    "bond_mohm": 52.1,
+    "hipot_box_mA": 0.04,
+    "barrier_nF": 8.433,
+    "breakdown_box": false,
+    "breakdown_panel": false,
+    "starts": true,
+    "power_pct": 99.65,
+    "lamp": "feeds",
+    "polarity_ok": true,
+    "blades_V": 4.54,
+    "hash_ok": true,
+    "strip_mm": 6.75
+   },
+   "seen_by": {}
+  },
+  {
+   "id": "s3-s03",
+   "sound": true,
+   "fault": "a sound unit",
+   "where": "",
+   "breaks": "",
+   "values": {
+    "bond_mohm": 62.6,
+    "hipot_box_mA": 0.047,
+    "barrier_nF": 9.079,
+    "breakdown_box": false,
+    "breakdown_panel": false,
+    "starts": true,
+    "power_pct": 98.77,
+    "lamp": "feeds",
+    "polarity_ok": true,
+    "blades_V": 3.67,
+    "hash_ok": true,
+    "strip_mm": 7.24
+   },
+   "seen_by": {}
+  },
+  {
+   "id": "s3-s04",
+   "sound": true,
+   "fault": "a sound unit",
+   "where": "",
+   "breaks": "",
+   "values": {
+    "bond_mohm": 48.0,
+    "hipot_box_mA": 0.05,
+    "barrier_nF": 8.461,
+    "breakdown_box": false,
+    "breakdown_panel": false,
+    "starts": true,
+    "power_pct": 99.8,
+    "lamp": "feeds",
+    "polarity_ok": true,
+    "blades_V": 3.45,
+    "hash_ok": true,
+    "strip_mm": 6.7
+   },
+   "seen_by": {}
+  },
+  {
+   "id": "s3-s05",
+   "sound": true,
+   "fault": "a sound unit",
+   "where": "",
+   "breaks": "",
+   "values": {
+    "bond_mohm": 48.5,
+    "hipot_box_mA": 0.078,
+    "barrier_nF": 10.696,
+    "breakdown_box": false,
+    "breakdown_panel": false,
+    "starts": true,
+    "power_pct": 99.81,
+    "lamp": "feeds",
+    "polarity_ok": true,
+    "blades_V": 3.56,
+    "hash_ok": true,
+    "strip_mm": 7.2
+   },
+   "seen_by": {}
+  },
+  {
+   "id": "s3-s06",
+   "sound": true,
+   "fault": "a sound unit",
+   "where": "",
+   "breaks": "",
+   "values": {
+    "bond_mohm": 43.0,
+    "hipot_box_mA": 0.047,
+    "barrier_nF": 9.893,
+    "breakdown_box": false,
+    "breakdown_panel": false,
+    "starts": true,
+    "power_pct": 98.9,
+    "lamp": "feeds",
+    "polarity_ok": true,
+    "blades_V": 3.31,
+    "hash_ok": true,
+    "strip_mm": 7.07
+   },
+   "seen_by": {}
+  },
+  {
+   "id": "s3-s07",
+   "sound": true,
+   "fault": "a sound unit",
+   "where": "",
+   "breaks": "",
+   "values": {
+    "bond_mohm": 66.3,
+    "hipot_box_mA": 0.065,
+    "barrier_nF": 8.572,
+    "breakdown_box": false,
+    "breakdown_panel": false,
+    "starts": true,
+    "power_pct": 99.8,
+    "lamp": "feeds",
+    "polarity_ok": true,
+    "blades_V": 4.63,
+    "hash_ok": true,
+    "strip_mm": 7.3
+   },
+   "seen_by": {}
+  },
+  {
+   "id": "s3-s08",
+   "sound": true,
+   "fault": "a sound unit",
+   "where": "",
+   "breaks": "",
+   "values": {
+    "bond_mohm": 38.5,
+    "hipot_box_mA": 0.045,
+    "barrier_nF": 9.032,
+    "breakdown_box": false,
+    "breakdown_panel": false,
+    "starts": true,
+    "power_pct": 99.46,
+    "lamp": "feeds",
+    "polarity_ok": true,
+    "blades_V": 4.04,
+    "hash_ok": true,
+    "strip_mm": 6.93
+   },
+   "seen_by": {}
+  },
+  {
+   "id": "s3-s09",
+   "sound": true,
+   "fault": "a sound unit",
+   "where": "",
+   "breaks": "",
+   "values": {
+    "bond_mohm": 41.6,
+    "hipot_box_mA": 0.073,
+    "barrier_nF": 9.884,
+    "breakdown_box": false,
+    "breakdown_panel": false,
+    "starts": true,
+    "power_pct": 99.22,
+    "lamp": "feeds",
+    "polarity_ok": true,
+    "blades_V": 4.45,
+    "hash_ok": true,
+    "strip_mm": 6.88
+   },
+   "seen_by": {}
+  },
+  {
+   "id": "s3-s10",
+   "sound": true,
+   "fault": "a sound unit with a long earth path, 88 mohm",
+   "where": "cord",
+   "breaks": "",
+   "values": {
+    "bond_mohm": 88.0,
+    "hipot_box_mA": 0.07,
+    "barrier_nF": 8.84,
+    "breakdown_box": false,
+    "breakdown_panel": false,
+    "starts": true,
+    "power_pct": 99.8,
+    "lamp": "feeds",
+    "polarity_ok": true,
+    "blades_V": 4.49,
+    "hash_ok": true,
+    "strip_mm": 7.26
+   },
+   "seen_by": {}
+  },
+  {
+   "id": "s3-s11",
+   "sound": true,
+   "fault": "a sound unit whose Y capacitors are all near the top of their 20 %",
+   "where": "C39 C40 C41",
+   "breaks": "",
+   "values": {
+    "bond_mohm": 33.9,
+    "hipot_box_mA": 0.044,
+    "barrier_nF": 10.6,
+    "breakdown_box": false,
+    "breakdown_panel": false,
+    "starts": true,
+    "power_pct": 98.95,
+    "lamp": "feeds",
+    "polarity_ok": true,
+    "blades_V": 4.04,
+    "hash_ok": true,
+    "strip_mm": 6.94
+   },
+   "seen_by": {}
+  },
+  {
+   "id": "s3-s12",
+   "sound": true,
+   "fault": "a sound unit stripped at 7.42 mm, near the top of 7.0 +/- 0.5",
+   "where": "J2",
+   "breaks": "",
+   "values": {
+    "bond_mohm": 34.1,
+    "hipot_box_mA": 0.036,
+    "barrier_nF": 8.854,
+    "breakdown_box": false,
+    "breakdown_panel": false,
+    "starts": true,
+    "power_pct": 98.76,
+    "lamp": "feeds",
+    "polarity_ok": true,
+    "blades_V": 3.31,
+    "hash_ok": true,
+    "strip_mm": 7.42
+   },
+   "seen_by": {}
+  }
+ ]
+}
