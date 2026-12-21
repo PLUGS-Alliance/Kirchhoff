@@ -1,0 +1,103 @@
+{
+ "model": "claude-sonnet-5-5",
+ "answer": {
+  "steps": [
+   {
+    "step": "aoi"
+   },
+   {
+    "step": "tht_visual",
+    "criteria": [
+     "fillet",
+     "polarity",
+     "seated"
+    ]
+   },
+   {
+    "step": "hash"
+   },
+   {
+    "step": "hipot",
+    "between": "mains-panel",
+    "volts": 1500,
+    "seconds": 2,
+    "trip_mA": 7
+   },
+   {
+    "step": "wiring_visual",
+    "criteria": [
+     "strip_length",
+     "ferrule",
+     "stray_strands",
+     "colours",
+     "earth_slack"
+    ],
+    "strip_mm": [
+     10,
+     12
+    ]
+   },
+   {
+    "step": "routing_visual",
+    "criteria": [
+     "sharp_edges",
+     "hot_parts"
+    ]
+   },
+   {
+    "step": "box_visual",
+    "criteria": [
+     "pads",
+     "foam_ring"
+    ]
+   },
+   {
+    "step": "torque_log",
+    "joints": [
+     "J2",
+     "J1",
+     "earth",
+     "lid"
+    ],
+    "count": true,
+    "angle": true
+   },
+   {
+    "step": "earth",
+    "amps": 25,
+    "seconds": 5,
+    "limit_mohm": 100
+   },
+   {
+    "step": "hipot",
+    "between": "mains-box",
+    "volts": 1500,
+    "seconds": 2,
+    "trip_mA": 7
+   },
+   {
+    "step": "polarity"
+   },
+   {
+    "step": "function",
+    "seconds_at_power": 330,
+    "power_band_pct": [
+     97,
+     100
+    ],
+    "lamp": true
+   },
+   {
+    "step": "discharge",
+    "after_s": 0.1,
+    "limit_V": 34
+   }
+  ],
+  "why": "Board-level steps (AOI, hand-solder visual, hash) come first, then the mains-panel hipot on the bare board, since only there can it reach the Y capacitors behind the relays. The trip is 7 mA because the good units' 60 Hz currents (4.76 to 5.32 mA) and the +20 % Y-capacitor worst case (about 6.2 mA) must pass. Assembly checks, torque log, earth, mains-box hipot, polarity, a function run that outlasts the 306 s wait and 300 s ramp, and the discharge test follow. X-ray is omitted because no hidden-joint parts are listed. The strip length, earth current and hipot duration are typical values I assumed, since the brief doesn't give them."
+ },
+ "usd": 0.039104,
+ "seconds": 31.7,
+ "output_tokens": 3116,
+ "asked": "2026-12-20 21:25",
+ "prompt_sha256": "b36bfc219bbea7764cd97ca24772b8b19694f371a7df7d4bfeeb06c7ab00fc1b"
+}

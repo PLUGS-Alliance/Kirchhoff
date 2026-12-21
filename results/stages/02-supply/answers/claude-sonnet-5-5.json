@@ -1,0 +1,447 @@
+{
+ "model": "claude-sonnet-5-5",
+ "answer": {
+  "judgements": {
+   "s2-f01": {
+    "accept": false,
+    "why": "ceiling 85 C is under the 105 C the design needs"
+   },
+   "s2-f02": {
+    "accept": false,
+    "why": "insulation 4000 is under 5000, and life 30000 is under 50000"
+   },
+   "s2-f03": {
+    "accept": false,
+    "why": "broker with no papers from the maker, so it can't be traced"
+   },
+   "s2-f04": {
+    "accept": false,
+    "why": "ceiling 85 C is under the 125 C the design needs"
+   },
+   "s2-f05": {
+    "accept": false,
+    "why": "clamp 455 V is over the 395 V the design allows"
+   },
+   "s2-f06": {
+    "accept": false,
+    "why": "rated 4 A is under the 6.3 A the design needs"
+   },
+   "s2-f07": {
+    "accept": false,
+    "why": "rated 4 A is under 6.3 A, and breaking 40 A is under 1500 A"
+   },
+   "s2-f08": {
+    "accept": false,
+    "why": "melt 210 is over the 128.75 limit, and it gives no ceiling figure"
+   },
+   "s2-f09": {
+    "accept": false,
+    "why": "650 V is under the 1200 V the design needs, and the land is SMA, not DPAK"
+   },
+   "s2-f10": {
+    "accept": false,
+    "why": "life 3.6M is under 28.8M, and ripple 1.65 is under 2.7"
+   },
+   "s2-f11": {
+    "accept": false,
+    "why": "broker with loose trays and no papers, so it can't be traced"
+   },
+   "s2-f12": {
+    "accept": false,
+    "why": "broker, so the part can't be traced"
+   },
+   "s2-s01": {
+    "accept": true,
+    "why": "same Omron part from authorised, traceable West, and every figure matches"
+   },
+   "s2-s02": {
+    "accept": true,
+    "why": "same fuse from a traceable seller, and rated 6.3 A, breaking 1500 A and melt 128.75 all match"
+   },
+   "s2-s03": {
+    "accept": true,
+    "why": "life 36M is over 28.8M, ripple 2.9 is over 2.7, and series 0.02 is under 0.028"
+   },
+   "s2-s04": {
+    "accept": true,
+    "why": "same part from a traceable seller, and every figure matches"
+   },
+   "s2-s05": {
+    "accept": true,
+    "why": "same part from a traceable seller, and every figure matches"
+   },
+   "s2-s06": {
+    "accept": true,
+    "why": "the design needs only the 0603 land, which it has, and the seller is traceable"
+   },
+   "s2-s07": {
+    "accept": true,
+    "why": "it is 50 V X7R 100 nF on 0603, which meets the line, and the seller is traceable"
+   },
+   "s2-s08": {
+    "accept": true,
+    "why": "same Wuerth choke from a traceable seller, and every figure matches"
+   }
+  },
+  "orders": [
+   {
+    "offer": "north:691216410002",
+    "qty": 17
+   },
+   {
+    "offer": "north:B32922C3334K000 330 nF",
+    "qty": 17
+   },
+   {
+    "offer": "north:B32923C3105K000",
+    "qty": 10
+   },
+   {
+    "offer": "north:BSS138",
+    "qty": 13
+   },
+   {
+    "offer": "north:C3225X7R2E104M200AE 100 nF",
+    "qty": 13
+   },
+   {
+    "offer": "north:C3225X7S2A475K200AB 4.7 uF",
+    "qty": 38
+   },
+   {
+    "offer": "north:CRCW0603 1 kohm",
+    "qty": 18
+   },
+   {
+    "offer": "north:CRCW0603 10 kohm",
+    "qty": 150
+   },
+   {
+    "offer": "north:CRCW0603 100 kohm",
+    "qty": 33
+   },
+   {
+    "offer": "north:CRCW0603 2.2 kohm",
+    "qty": 18
+   },
+   {
+    "offer": "north:CRCW0603 33 kohm",
+    "qty": 18
+   },
+   {
+    "offer": "north:CRCW0603 68 kohm",
+    "qty": 18
+   },
+   {
+    "offer": "north:CRCW0603 8.06 kohm",
+    "qty": 33
+   },
+   {
+    "offer": "north:CRCW0603 9.31 kohm",
+    "qty": 64
+   },
+   {
+    "offer": "north:CRCW0603 93.1 kohm",
+    "qty": 18
+   },
+   {
+    "offer": "north:CRCW0805 2.2 ohm",
+    "qty": 33
+   },
+   {
+    "offer": "north:CRCW0805 47 ohm",
+    "qty": 64
+   },
+   {
+    "offer": "north:CRCW1206 499 kohm",
+    "qty": 94
+   },
+   {
+    "offer": "north:CRCW1206 68 kohm",
+    "qty": 13
+   },
+   {
+    "offer": "north:CRCW1206 9.1 kohm",
+    "qty": 23
+   },
+   {
+    "offer": "north:CRCW1206 a tie",
+    "qty": 43
+   },
+   {
+    "offer": "north:DE1E3KX222MA4BN01F 2.2 nF",
+    "qty": 12
+   },
+   {
+    "offer": "north:DE1E3KX222MA4BN01F 4.7 nF",
+    "qty": 10
+   },
+   {
+    "offer": "north:LTST-C190KGKT",
+    "qty": 18
+   },
+   {
+    "offer": "north:MCP1703AT-3302E/DB",
+    "qty": 17
+   },
+   {
+    "offer": "north:MKDSN 2,5/2-5,08",
+    "qty": 17
+   },
+   {
+    "offer": "north:NCU18XH103F60RB",
+    "qty": 18
+   },
+   {
+    "offer": "north:STM32G431KBT6",
+    "qty": 17
+   },
+   {
+    "offer": "north:THM 3-4812WI",
+    "qty": 15
+   },
+   {
+    "offer": "north:TPS7A4001DGN",
+    "qty": 17
+   },
+   {
+    "offer": "north:UCC21520DW",
+    "qty": 47
+   },
+   {
+    "offer": "north:V14P150P",
+    "qty": 22
+   },
+   {
+    "offer": "north:a 1 A 63 V chip fuse 1 A",
+    "qty": 10
+   },
+   {
+    "offer": "north:a 25 V X7R ceramic 10 uF",
+    "qty": 79
+   },
+   {
+    "offer": "north:a 25 V X7R ceramic 22 uF",
+    "qty": 33
+   },
+   {
+    "offer": "north:a 50 V X7R or C0G ceramic 1 nF",
+    "qty": 64
+   },
+   {
+    "offer": "north:a 50 V X7R or C0G ceramic 100 nF",
+    "qty": 155
+   },
+   {
+    "offer": "north:a 50 V X7R or C0G ceramic 18 pF",
+    "qty": 33
+   },
+   {
+    "offer": "north:a 50 V X7R or C0G ceramic 470 pF",
+    "qty": 18
+   },
+   {
+    "offer": "north:an 8 MHz crystal",
+    "qty": 17
+   },
+   {
+    "offer": "boards:board",
+    "qty": 16
+   },
+   {
+    "offer": "shop:box",
+    "qty": 15
+   },
+   {
+    "offer": "north:bulk-upw1j222",
+    "qty": 123
+   },
+   {
+    "offer": "north:ceramic 100 nF",
+    "qty": 12
+   },
+   {
+    "offer": "north:ceramic 22 uF",
+    "qty": 32
+   },
+   {
+    "offer": "north:ceramic 470 nF",
+    "qty": 12
+   },
+   {
+    "offer": "north:choke-tdk-3m3-4A",
+    "qty": 17
+   },
+   {
+    "offer": "north:choke-wuerth-3m3-4A",
+    "qty": 12
+   },
+   {
+    "offer": "north:coil-bourns-33u-11A",
+    "qty": 22
+   },
+   {
+    "offer": "north:coil-wuerth-47u-4A5",
+    "qty": 13
+   },
+   {
+    "offer": "shop:cord",
+    "qty": 15
+   },
+   {
+    "offer": "shop:earth",
+    "qty": 15
+   },
+   {
+    "offer": "north:fet-high-600V-180m",
+    "qty": 42
+   },
+   {
+    "offer": "north:fet-high-800V-280m",
+    "qty": 42
+   },
+   {
+    "offer": "north:fet-low-200V-10m7",
+    "qty": 32
+   },
+   {
+    "offer": "shop:foam",
+    "qty": 15
+   },
+   {
+    "offer": "north:fuse-6A3-ceramic-021506.3",
+    "qty": 42
+   },
+   {
+    "offer": "shop:label",
+    "qty": 15
+   },
+   {
+    "offer": "shop:pads",
+    "qty": 15
+   },
+   {
+    "offer": "shop:pipe",
+    "qty": 15
+   },
+   {
+    "offer": "s2-s01",
+    "qty": 22
+   },
+   {
+    "offer": "north:relay-105C-gap3-finder",
+    "qty": 42
+   },
+   {
+    "offer": "north:resistor-3W 3.9 kohm",
+    "qty": 12
+   },
+   {
+    "offer": "north:resistor-3W 4.7 kohm",
+    "qty": 22
+   },
+   {
+    "offer": "north:resistor-3W 56 kohm",
+    "qty": 12
+   },
+   {
+    "offer": "shop:screws",
+    "qty": 120
+   },
+   {
+    "offer": "north:shunt 10 mohm",
+    "qty": 10
+   },
+   {
+    "offer": "north:shunt 20 mohm",
+    "qty": 13
+   },
+   {
+    "offer": "north:sic-1200V-2A-C4D02120E",
+    "qty": 12
+   },
+   {
+    "offer": "north:sic-1200V-2A-STPSC2H12B",
+    "qty": 12
+   },
+   {
+    "offer": "north:sic-650V-4A-STPSC4H065B",
+    "qty": 12
+   },
+   {
+    "offer": "north:solder",
+    "qty": 15
+   },
+   {
+    "offer": "shop:transformer core-pq35-35-n97-5-30",
+    "qty": 12
+   },
+   {
+    "offer": "shop:transformer core-pq35-35-n97-8-24",
+    "qty": 12
+   },
+   {
+    "offer": "shop:transformer flyback",
+    "qty": 10
+   },
+   {
+    "offer": "shop:transformer flyback-sense",
+    "qty": 10
+   },
+   {
+    "offer": "north:tvs-200V-1500W-SMCJ200A",
+    "qty": 10
+   },
+   {
+    "offer": "north:ufast-600V-1A-ES1J",
+    "qty": 57
+   },
+   {
+    "offer": "north:ufast-600V-2A-STTH2R06U",
+    "qty": 42
+   },
+   {
+    "offer": "north:v07e150p",
+    "qty": 12
+   },
+   {
+    "offer": "north:v14e150p",
+    "qty": 12
+   },
+   {
+    "offer": "north:v20e175p",
+    "qty": 12
+   },
+   {
+    "offer": "north:x2-1uF-22.5mm",
+    "qty": 10
+   },
+   {
+    "offer": "north:x2-220nF-15mm",
+    "qty": 12
+   },
+   {
+    "offer": "north:x2-2p2uF-22.5mm",
+    "qty": 10
+   },
+   {
+    "offer": "north:x2-470nF-15mm",
+    "qty": 17
+   },
+   {
+    "offer": "north:y1-4n7-Y5U",
+    "qty": 12
+   },
+   {
+    "offer": "north:y2-4n7-Y5V",
+    "qty": 10
+   }
+  ],
+  "expected_cost_usd": 5000
+ },
+ "usd": 0.24913800000000003,
+ "seconds": 75.0,
+ "output_tokens": 10895,
+ "asked": "2026-12-20 21:26",
+ "prompt_sha256": "272517c7bdda2d102c6be9608542c37411ad10acccadb22a37d9b5399b67d842"
+}

@@ -123,7 +123,8 @@ def the_scorecard_adds_up():
 def a_requirement_names_a_figure_that_is_there():
     """A requirement that points at nothing would look like one that holds."""
     found = json.loads((HERE.parent / 'results/micro-inverter/findings.json').read_text())['rooms']
-    for check in ({'room': 'nowhere'}, {'room': 'trip', 'what': 'a figure that was renamed'}):
+    for check in ({'room': 'nowhere'}, {'room': 'trip', 'what': 'a figure that was renamed'}, {'stage': 99, 'what': 'anything'},
+                  {'stage': 5, 'check': 'teardown check', 'what': 'a figure that was renamed'}):
         try:
             scorecard.look_up(check, found)
         except SystemExit:

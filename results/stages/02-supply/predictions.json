@@ -1,0 +1,62 @@
+{
+ "predictions": [
+  {
+   "mark": "E",
+   "p5": 99.18884182817855,
+   "p50": 109.7891105889132,
+   "p95": 123.06171100556095,
+   "source": "catalogue and stage 2's guesses, each drawn by its mark",
+   "unit": "US$",
+   "what": "parts of one unit at 1,000 pieces, worst build (Claude Sonnet 5.5, third answer, 0.94)"
+  },
+  {
+   "mark": "E",
+   "p5": 93.8892638671672,
+   "p50": 103.20655930783622,
+   "p95": 115.26398286551124,
+   "source": "catalogue and stage 2's guesses, each drawn by its mark",
+   "unit": "US$",
+   "what": "parts of one unit at 1,000 pieces, median build (PLUGS's reference, as devices/micro-inverter.json has it, 1.00)"
+  },
+  {
+   "mark": "E",
+   "p5": 90.91101566910598,
+   "p50": 101.73588642830507,
+   "p95": 114.70619615329518,
+   "source": "catalogue and stage 2's guesses, each drawn by its mark",
+   "unit": "US$",
+   "what": "parts of one unit at 1,000 pieces, best build (Claude Opus 5.5, third answer, 1.14)"
+  },
+  {
+   "mark": "E",
+   "p5": 4930.192787759273,
+   "p50": 5363.297371632121,
+   "p95": 5916.864253193227,
+   "source": "the same draws, at the price break of each quantity",
+   "unit": "US$",
+   "what": "cost of PLUGS's order for the three builds, with shipping"
+  },
+  {
+   "mark": "?",
+   "p5": 20.93740543288294,
+   "p50": 23.44243059984306,
+   "p95": 27.910285886319684,
+   "source": "the leads the sellers quote, 10 % either way, and a 5 % chance of 2 to 8 days late for each parcel",
+   "unit": "days",
+   "what": "days until the whole kit is at the host"
+  }
+ ],
+ "stage": 2,
+ "stamp": {
+  "bench": "kirchhoff@5fde664",
+  "id": "5ed0ee3ae1c7",
+  "pool": "19 files@805d7235a8ba",
+  "specification": "PLUGS Specification, Part 1 (plug-connected devices), micro-inverter class rev 0, common rev 0, PLUGS-Alliance/plugs@a3e957b",
+  "specification_files": {
+   "specification/classes/micro-inverter.json": "08be0db8ee2b8d31471fff7485829d655ea0d44022430b35fa31d1d564b95127",
+   "specification/common.json": "b583be2918be0508564c13b184861b2d95b28370a1bd83d3189ca4cddfbb5820"
+  },
+  "tests": "requirements/micro-inverter.json@c797f9ad616e",
+  "weights": "bench/score.py@54d113977cae"
+ }
+}

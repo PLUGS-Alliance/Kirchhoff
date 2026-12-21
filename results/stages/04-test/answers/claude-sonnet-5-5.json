@@ -1,0 +1,196 @@
+{
+ "model": "claude-sonnet-5-5",
+ "answer": {
+  "tests": [
+   {
+    "station": "bond",
+    "rig": "bond",
+    "clause": "IEC 62109-1 / UL 1741 protective bonding, 25 A for 120 s",
+    "settings": {
+     "amps": 25,
+     "seconds": 120
+    },
+    "limit": 0.1,
+    "sense": "at most",
+    "uncertainty": 0.004,
+    "guard": 0
+   },
+   {
+    "station": "withstand_box",
+    "rig": "withstand",
+    "clause": "IEC 62109-1 / UL 1741 dielectric withstand, mains to enclosure (1000 V + 2 x 120 V)",
+    "settings": {
+     "volts": 1240,
+     "seconds": 60
+    },
+    "limit": 5.0,
+    "sense": "at most",
+    "uncertainty": 0.12,
+    "guard": 0
+   },
+   {
+    "station": "withstand_panel",
+    "rig": "withstand",
+    "clause": "IEC 62109-1 / UL 1741 dielectric withstand, mains to panel side, across the Y capacitors (1000 V + 2 x 120 V)",
+    "settings": {
+     "volts": 1240,
+     "seconds": 60
+    },
+    "limit": 5.3,
+    "sense": "at most",
+    "uncertainty": 0.126,
+    "guard": 0
+   },
+   {
+    "station": "insulation",
+    "rig": "insulation",
+    "clause": "IEC 62109-1 insulation resistance, 500 V DC",
+    "settings": {
+     "volts": 500
+    },
+    "limit": 10,
+    "sense": "at least",
+    "uncertainty": 1.5,
+    "guard": 0
+   },
+   {
+    "station": "touch",
+    "rig": "touch",
+    "clause": "UL 1741 / UL 62109-1 touch (leakage) current, UL network, 110 % of rated voltage",
+    "settings": {
+     "volts": 132,
+     "power_pct": 100,
+     "polarities": [
+      "straight",
+      "swapped"
+     ]
+    },
+    "limit": 0.5,
+    "sense": "at most",
+    "uncertainty": 0.015,
+    "guard": 0
+   },
+   {
+    "station": "heat",
+    "rig": "heat",
+    "clause": "IEC 62109-1 / UL 1741 temperature test, component ratings at 50 degC ambient",
+    "settings": {
+     "hours": 4,
+     "ambient": 50,
+     "power_pct": 100
+    },
+    "limit": 0,
+    "sense": "at least",
+    "uncertainty": 1.4,
+    "guard": 0
+   },
+   {
+    "station": "trip_voltage",
+    "rig": "grid",
+    "clause": "UL 1741 / IEEE 1547 overvoltage trip, step to 121 %, clearing time",
+    "settings": {
+     "volts_pct": 121
+    },
+    "limit": 0.16,
+    "sense": "at most",
+    "uncertainty": 0.0026,
+    "guard": 0
+   },
+   {
+    "station": "trip_frequency",
+    "rig": "grid",
+    "clause": "UL 1741 / IEEE 1547 over-frequency trip, slow ramp",
+    "settings": {
+     "volts_pct": 100,
+     "ramp_hz_per_s": 0.1
+    },
+    "limit": 61.8,
+    "sense": "at most",
+    "uncertainty": 0.00718,
+    "guard": 0
+   },
+   {
+    "station": "reconnect",
+    "rig": "grid",
+    "clause": "UL 1741 / IEEE 1547 reconnection delay after mains return",
+    "settings": {
+     "volts_pct": 100
+    },
+    "limit": 300,
+    "sense": "at least",
+    "uncertainty": 0.13,
+    "guard": 0
+   },
+   {
+    "station": "island",
+    "rig": "island",
+    "clause": "UL 1741 / IEEE 1547 anti-islanding, RLC load Q = 1.0, run-on time",
+    "settings": {
+     "quality": 1.0,
+     "power_pct": 100
+    },
+    "limit": 2000,
+    "sense": "at most",
+    "uncertainty": 21,
+    "guard": 0
+   },
+   {
+    "station": "distortion",
+    "rig": "analyser",
+    "clause": "UL 1741 / IEEE 1547 current harmonic distortion (THD)",
+    "settings": {
+     "power_pct": 100
+    },
+    "limit": 5,
+    "sense": "at most",
+    "uncertainty": 0.15,
+    "guard": 0
+   },
+   {
+    "station": "direct",
+    "rig": "analyser",
+    "clause": "UL 1741 / IEEE 1547 DC current injection, 0.5 % of rated current (2.08 A)",
+    "settings": {
+     "power_pct": 100
+    },
+    "limit": 10.4,
+    "sense": "at most",
+    "uncertainty": 0.604,
+    "guard": 0
+   },
+   {
+    "station": "unplug",
+    "rig": "scope",
+    "clause": "IEC 62109-1 / IEC 60335-1 cl. 22.5 plug pins discharge, under 34 V within 1 s",
+    "settings": {
+     "power_pct": 100
+    },
+    "limit": 1000,
+    "sense": "at most",
+    "uncertainty": 10.5,
+    "guard": 0
+   },
+   {
+    "station": "dead_off",
+    "rig": "meter",
+    "clause": "IEC 62109-1 / UL 1741 relay isolation, unit off, voltage to earth through 1,500 ohm, both polarities",
+    "settings": {
+     "volts": 120,
+     "polarities": [
+      "straight",
+      "swapped"
+     ]
+    },
+    "limit": 30,
+    "sense": "at most",
+    "uncertainty": 0.4,
+    "guard": 0
+   }
+  ]
+ },
+ "usd": 0.06867999999999999,
+ "seconds": 47.9,
+ "output_tokens": 5768,
+ "asked": "2026-12-20 21:25",
+ "prompt_sha256": "8fc9012e3d2527eb06b915b5315f237e357381b7c81da399f11bce099c74f654"
+}

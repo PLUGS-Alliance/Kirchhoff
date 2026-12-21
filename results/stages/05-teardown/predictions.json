@@ -1,0 +1,53 @@
+{
+ "predictions": [
+  {
+   "mark": "?",
+   "p5": 8.232817891930491,
+   "p50": 11.146056992688834,
+   "p95": 15.90087314001053,
+   "source": "the step table, each time a guess; the masses from the materials file",
+   "unit": "min",
+   "what": "minutes for the whole teardown, the five-minute wait included"
+  },
+  {
+   "mark": "?",
+   "p5": 5.881207811338571,
+   "p50": 8.62971437719386,
+   "p95": 13.210250155421477,
+   "source": "the step table, each time a guess; the masses from the materials file",
+   "unit": "min",
+   "what": "minutes until the board is out"
+  },
+  {
+   "mark": "?",
+   "p5": 6.625899363381578,
+   "p50": 9.336808091337495,
+   "p95": 14.175451618593122,
+   "source": "the step table, each time a guess; the masses from the materials file",
+   "unit": "min",
+   "what": "minutes until C1 to C4 are out"
+  },
+  {
+   "mark": "?",
+   "p5": 0.953939028553871,
+   "p50": 0.9695509237057481,
+   "p95": 0.9830844325141239,
+   "source": "the step table, each time a guess; the masses from the materials file",
+   "unit": "share",
+   "what": "share of the mass out and clean at the end"
+  }
+ ],
+ "stage": 5,
+ "stamp": {
+  "bench": "kirchhoff@5fde664",
+  "id": "5ed0ee3ae1c7",
+  "pool": "19 files@805d7235a8ba",
+  "specification": "PLUGS Specification, Part 1 (plug-connected devices), micro-inverter class rev 0, common rev 0, PLUGS-Alliance/plugs@a3e957b",
+  "specification_files": {
+   "specification/classes/micro-inverter.json": "08be0db8ee2b8d31471fff7485829d655ea0d44022430b35fa31d1d564b95127",
+   "specification/common.json": "b583be2918be0508564c13b184861b2d95b28370a1bd83d3189ca4cddfbb5820"
+  },
+  "tests": "requirements/micro-inverter.json@c797f9ad616e",
+  "weights": "bench/score.py@54d113977cae"
+ }
+}

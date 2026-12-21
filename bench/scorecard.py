@@ -4,7 +4,8 @@
 
 It scores nothing itself. It reads what `keep.py` kept of each design, what `faults/` says of the twin, and the list of
 requirements, and puts them into one file that the viewer shows. A requirement names the room and the figure that checks it,
-and this program looks that figure up. If it's gone or has another name, the program stops.
+or a stage of the Bench and the figure in its summary, and this program looks that figure up. If it's gone or has another
+name, the program stops.
 """
 import argparse, json, math, pathlib, random, re, sys
 import score
@@ -75,18 +76,33 @@ def trust(folder):
     return {'sets': sets, 'rooms': dict(sorted(rooms.items(), key=lambda item: -item[1]['caught'])), 'newest': {'missed': missed, 'faults': last['faults'], 'missed_likely': likely(missed, last['faults']), 'refused': refused, 'sound': last['sound'], 'refused_likely': likely(refused, last['sound'])}}
 
 
+def stage(n, check=None):
+    """A stage of the Bench, read as a room: its verdict and the figures in results/stages/NN-name/summary.json."""
+    hits = sorted((ROOT / 'results/stages').glob(f'{int(n):02d}-*/summary.json'))
+    if not hits:
+        raise SystemExit(f'a requirement names stage {n}, and it has no summary: run python3 stages/run.py --only {n}')
+    kept = json.loads(hits[-1].read_text())
+    name = f'stage {kept["stage"]}, {kept["name"]}' + (f', {check}' if check else '')
+    return {'room': name, 'verdict': kept['verdict'], 'findings': kept.get('figures') or []}
+
+
 def look_up(check, results):
-    """The figure that a requirement names, out of the kept findings of this device."""
-    room = next((r for r in results if r['room'] == check['room']), None)
-    if room is None:
-        raise SystemExit(f'a requirement names the room {check["room"]}, and there is none')
+    """The figure that a requirement names, out of the kept findings of this device, or out of a stage's summary when the check
+    names a stage: {"stage": 5, "check": "teardown check", "what": "..."}."""
+    if 'stage' in check:
+        room = stage(check['stage'], check.get('check'))
+    else:
+        room = next((r for r in results if r['room'] == check['room']), None)
+        if room is None:
+            raise SystemExit(f'a requirement names the room {check["room"]}, and there is none')
+    name = room['room']
     if 'what' not in check:
-        return {'room': check['room'], 'verdict': room['verdict']}
+        return {'room': name, 'verdict': room['verdict']}
     hits = [f for f in room['findings'] if f['what'].startswith(check['what'])]
     if not hits:
-        raise SystemExit(f'the room {check["room"]} has no figure that starts with: {check["what"]}')
+        raise SystemExit(f'{name} has no figure that starts with: {check["what"]}')
     worst = next((f for f in hits if not f['holds']), hits[0])
-    return {'room': check['room'], 'what': worst['what'], 'value': worst['value'], 'limit': worst['limit'], 'unit': worst['unit'], 'sense': worst['sense'], 'holds': all(f['holds'] for f in hits), 'verdict': room['verdict']}
+    return {'room': name, 'what': worst['what'], 'value': worst['value'], 'limit': worst['limit'], 'unit': worst['unit'], 'sense': worst['sense'], 'holds': all(f['holds'] for f in hits), 'verdict': room['verdict']}
 
 
 def fill(text, kept, found):
