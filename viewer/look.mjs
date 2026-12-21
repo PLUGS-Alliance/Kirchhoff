@@ -60,8 +60,8 @@ const part = pick("D1", refs.length ? refs : model.parts), other = pick("Q1", re
 const small = (model.placed.find(p => p[1] === "0603" && p[2] === "resistor") || model.placed[0] || [])[0];
 
 // Every view, with nothing chosen, with a part and with a net, in both themes and at both sizes.
-for (const wide of [false, true]) for (const theme of ["light", "dark"]) for (const view of ["board", "schematic", "rooms", ...model.pages, "3d"]) {
-  for (const more of view === "rooms" || view.startsWith("scores") ? [""] : ["", `-part-${part}`, `-net-${net}`]) {
+for (const wide of [false, true]) for (const theme of ["light", "dark"]) for (const view of ["board", "schematic", "stations", ...model.pages, "3d"]) {
+  for (const more of view === "stations" || view.startsWith("scores") ? [""] : ["", `-part-${part}`, `-net-${net}`]) {
     const p = await open(view + more, { wide, theme });
     if (more && (view === "schematic" || refs.includes(part))) hold(await seen(p.page, ...(more.includes("part") ? ["part", part] : view === "3d" ? ["part", part] : ["net", net])) || view === "3d", `${p.name}: what is chosen is not in sight`);
     if (more) hold(await chosen(p.page) === (more.includes("part") ? "part:" + part : "net:" + net), `${p.name}: the address doesn't choose what it names`);
@@ -71,7 +71,7 @@ for (const wide of [false, true]) for (const theme of ["light", "dark"]) for (co
 }
 
 // Buttons are large enough for a thumb.
-for (const view of ["board", "schematic", "rooms", ...model.pages, "3d", `board-part-${part}`, `schematic-net-${net}`]) {
+for (const view of ["board", "schematic", "stations", ...model.pages, "3d", `board-part-${part}`, `schematic-net-${net}`]) {
   const p = await open(view);
   if (view.startsWith("scores")) { await p.page.evaluate(() => document.querySelectorAll("#score-page details").forEach(d => { d.open = true; })); await p.picture("open"); }
   const low = await p.page.evaluate(() => [...document.querySelectorAll("button, summary, input, a.tag")].filter(b => b.offsetParent && !b.closest(".unseen")).map(b => {
@@ -166,14 +166,14 @@ if (model.board) {
   await p.close();
 }
 
-// The rooms: a row leads to its part, and the search finds one.
+// The stations: a row leads to its part, and the search finds one.
 {
-  const p = await open("rooms");
+  const p = await open("stations");
   const row = p.page.locator("#closest button.fig").first();
   if (await row.count()) { const name = await row.locator("b").textContent(); await row.tap(); await rest(p.page); hold((await chosen(p.page)).endsWith(":" + name), `the row of ${name} chose ${await chosen(p.page)}`); }
-  await p.page.locator("[data-view=rooms]").tap();
-  await p.page.evaluate(() => document.getElementById("v-rooms").scrollTo(0, 1500)); await p.page.waitForTimeout(200); await p.picture("cards");
-  await p.page.evaluate(() => document.getElementById("v-rooms").scrollTo(0, 1e6)); await p.page.waitForTimeout(200); await p.picture("foot");
+  await p.page.locator("[data-view=stations]").tap();
+  await p.page.evaluate(() => document.getElementById("v-stations").scrollTo(0, 1500)); await p.page.waitForTimeout(200); await p.picture("cards");
+  await p.page.evaluate(() => document.getElementById("v-stations").scrollTo(0, 1e6)); await p.page.waitForTimeout(200); await p.picture("foot");
   await p.page.locator("#open-find").tap(); await p.page.keyboard.type("10 k"); await p.page.waitForTimeout(200); await p.picture("search");
   await p.page.locator("#q").fill(net); await p.page.keyboard.press("Enter"); await rest(p.page);
   hold(await chosen(p.page) === "net:" + net, `the search for ${net} chose ${await chosen(p.page)}`);

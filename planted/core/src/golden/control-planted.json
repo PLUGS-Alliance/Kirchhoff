@@ -1,0 +1,291 @@
+{
+ "known": [
+  "wave-quick: it stopped",
+  "trip-quick: fault: island 7: 4.50 s (at most 2 s)"
+ ],
+ "faulty": 31,
+ "missed": 0,
+ "sound": 6,
+ "false_alarms": 6,
+ "cases": [
+  {
+   "name": "the contacts stay closed after a trip",
+   "faulty": true,
+   "refused_by": [
+    "jump-quick: jumps 3: of 40 bad"
+   ]
+  },
+  {
+   "name": "the check for a welded line contact always says good",
+   "faulty": true,
+   "refused_by": [
+    "proof: error: `wave-step-loop` has goals, and a long tail of words to cut at a hundred and ten characters, one two th",
+    "trip-quick: fault: island 7: 5.00 s (at most 2 s)"
+   ]
+  },
+  {
+   "name": "the check for a welded neutral contact always says good",
+   "faulty": true,
+   "refused_by": [
+    "proof: error: `wave-step-loop` has goals, and a long tail of words to cut at a hundred and ten characters, one two th",
+    "trip-quick: fault: island 7: 4.50 s (at most 2 s)"
+   ]
+  },
+  {
+   "name": "a contact that never closes not noticed",
+   "faulty": true,
+   "refused_by": [
+    "proof: error: `wave-step-loop` has goals, and a long tail of words to cut at a hundred and ten characters, one two th",
+    "jump-quick: jumps 3: of 40 bad"
+   ]
+  },
+  {
+   "name": "the contacts ordered at the crossing, and not before it",
+   "faulty": true,
+   "refused_by": [
+    "proof: error[E0599]: no method named `x`",
+    "relay-quick: fault: relay 2: welded line contact"
+   ]
+  },
+  {
+   "name": "a ramp that jumps to full after five seconds",
+   "faulty": true,
+   "refused_by": [
+    "jump-quick: jumps 3: of 40 bad"
+   ]
+  },
+  {
+   "name": "no new ramp after a trip",
+   "faulty": true,
+   "refused_by": [
+    "proof: error[E0599]: no method named `x`",
+    "trip-quick: fault: island 7: 4.00 s (at most 2 s)"
+   ]
+  },
+  {
+   "name": "the jump check with the wrong sign",
+   "faulty": true,
+   "refused_by": [
+    "proof: error: `wave-step-loop` has goals, and a long tail of words to cut at a hundred and ten characters, one two th",
+    "relay-quick: fault: relay 2: welded line contact"
+   ]
+  },
+  {
+   "name": "the jump check looks at one half of the cycle only",
+   "faulty": true,
+   "refused_by": [
+    "jump-quick: jumps 3: of 40 bad"
+   ]
+  },
+  {
+   "name": "the jump check never looks at the link",
+   "faulty": true,
+   "refused_by": [
+    "trip-quick: fault: island 7: 5.00 s (at most 2 s)"
+   ]
+  },
+  {
+   "name": "the jump check adds up ticks that are not in a row",
+   "faulty": true,
+   "refused_by": [
+    "proof: error[E0599]: no method named `x`"
+   ]
+  },
+  {
+   "name": "no pause when the voltage stands over the second bound",
+   "faulty": true,
+   "refused_by": [
+    "proof: error: `wave-step-loop` has goals, and a long tail of words to cut at a hundred and ten characters, one two th",
+    "trip-quick: fault: island 7: 5.00 s (at most 2 s)"
+   ]
+  },
+  {
+   "name": "power comes back before a half-cycle was good",
+   "faulty": true,
+   "refused_by": [
+    "proof: error: `wave-step-loop` has goals, and a long tail of words to cut at a hundred and ten characters, one two th"
+   ]
+  },
+  {
+   "name": "power goes on after a half-cycle with no crossing",
+   "faulty": true,
+   "refused_by": [
+    "proof: error[E0599]: no method named `x`"
+   ]
+  },
+  {
+   "name": "a second time over the second bound does not stop it",
+   "faulty": true,
+   "refused_by": [
+    "proof: error[E0599]: no method named `x`",
+    "trip-quick: fault: island 7: 4.00 s (at most 2 s)"
+   ]
+  },
+  {
+   "name": "a tracker that runs away from the best point",
+   "faulty": true,
+   "refused_by": [
+    "proof: error[E0599]: no method named `x`",
+    "trip-quick: fault: island 7: 4.50 s (at most 2 s)"
+   ]
+  },
+  {
+   "name": "a tracker that does not fold back when the sun goes",
+   "faulty": true,
+   "refused_by": [
+    "proof: error[E0599]: no method named `x`"
+   ]
+  },
+  {
+   "name": "a tracker that goes over its ceiling",
+   "faulty": true,
+   "refused_by": [
+    "proof: error[E0599]: no method named `x`",
+    "trip-quick: fault: island 7: 5.00 s (at most 2 s)"
+   ]
+  },
+  {
+   "name": "the two sides of the current driven apart",
+   "faulty": true,
+   "refused_by": [
+    "sun-quick: twin: the sun station stopped at 3.5 s"
+   ]
+  },
+  {
+   "name": "the current does not fall with the voltage",
+   "faulty": true,
+   "refused_by": [
+    "trip-quick: fault: island 7: 5.00 s (at most 2 s)"
+   ]
+  },
+  {
+   "name": "no try after the voltage rises",
+   "faulty": true,
+   "refused_by": [
+    "proof: error: `wave-step-loop` has goals, and a long tail of words to cut at a hundred and ten characters, one two th",
+    "jump-quick: jumps 3: of 40 bad"
+   ]
+  },
+  {
+   "name": "a try that never ends",
+   "faulty": true,
+   "refused_by": [
+    "proof: error[E0599]: no method named `x`"
+   ]
+  },
+  {
+   "name": "no question when the frequency drifts",
+   "faulty": true,
+   "refused_by": [
+    "trip-quick: fault: island 7: 5.00 s (at most 2 s)"
+   ]
+  },
+  {
+   "name": "a drift of the frequency alone stops it",
+   "faulty": true,
+   "refused_by": [
+    "proof: error: `wave-step-loop` has goals, and a long tail of words to cut at a hundred and ten characters, one two th",
+    "trip-quick: fault: island 7: 5.00 s (at most 2 s)"
+   ]
+  },
+  {
+   "name": "a question that never ends",
+   "faulty": true,
+   "refused_by": [
+    "proof: error: `wave-step-loop` has goals, and a long tail of words to cut at a hundred and ten characters, one two th"
+   ]
+  },
+  {
+   "name": "the answer to a question never counts",
+   "faulty": true,
+   "refused_by": [
+    "proof: error: `wave-step-loop` has goals, and a long tail of words to cut at a hundred and ten characters, one two th",
+    "trip-quick: fault: island 7: 4.50 s (at most 2 s)"
+   ]
+  },
+  {
+   "name": "cycles that stay longer during a question never count",
+   "faulty": true,
+   "refused_by": [
+    "sun-quick: twin: the sun station stopped at 3.5 s"
+   ]
+  },
+  {
+   "name": "cycles that stay longer are held against the last cycle alone",
+   "faulty": true,
+   "refused_by": [
+    "jump-quick: jumps 3: of 40 bad"
+   ]
+  },
+  {
+   "name": "the finer time of a crossing with the wrong sign",
+   "faulty": true,
+   "refused_by": [
+    "proof: error[E0599]: no method named `x`",
+    "trip-quick: fault: island 7: 5.00 s (at most 2 s)"
+   ]
+  },
+  {
+   "name": "each side held against the other one",
+   "faulty": true,
+   "refused_by": [
+    "proof: error[E0599]: no method named `x`"
+   ]
+  },
+  {
+   "name": "the resting points of the two pins taken as equal",
+   "faulty": true,
+   "refused_by": [
+    "proof: error: `wave-step-loop` has goals, and a long tail of words to cut at a hundred and ten characters, one two th",
+    "relay-quick: fault: relay 2: welded line contact"
+   ]
+  },
+  {
+   "name": "the tracker looks the other way first",
+   "faulty": false,
+   "refused_by": [
+    "proof: error[E0599]: no method named `x`"
+   ]
+  },
+  {
+   "name": "the program waits a little longer before it aims",
+   "faulty": false,
+   "refused_by": [
+    "proof: error[E0599]: no method named `x`",
+    "relay-quick: fault: relay 2: welded line contact",
+    "trip-quick: fault: island 7: 4.50 s (at most 2 s)"
+   ]
+  },
+  {
+   "name": "a jump counts from a strictly greater voltage",
+   "faulty": false,
+   "refused_by": [
+    "proof: error[E0599]: no method named `x`",
+    "jump-quick: jumps 3: of 40 bad",
+    "trip-quick: fault: island 7: 4.00 s (at most 2 s)"
+   ]
+  },
+  {
+   "name": "the pause begins from a strictly greater voltage",
+   "faulty": false,
+   "refused_by": [
+    "sun-quick: twin: the sun station stopped at 3.5 s",
+    "trip-quick: fault: island 7: 5.00 s (at most 2 s)"
+   ]
+  },
+  {
+   "name": "the fold leaves a tenth, and not an eighth",
+   "faulty": false,
+   "refused_by": [
+    "proof: error: `wave-step-loop` has goals, and a long tail of words to cut at a hundred and ten characters, one two th"
+   ]
+  },
+  {
+   "name": "a cycle that stays longer counts from a strictly greater one",
+   "faulty": false,
+   "refused_by": [
+    "proof: error: `wave-step-loop` has goals, and a long tail of words to cut at a hundred and ten characters, one two th"
+   ]
+  }
+ ]
+}

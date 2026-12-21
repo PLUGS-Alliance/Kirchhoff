@@ -9,11 +9,12 @@ import heapq
 import re
 
 import symbols
-from symbols import REF, TAG, text_box, wide
+from symbols import FACTS, REF, TAG, text_box, wide
 
-WIDTH = 46        # a block is this wide at most, so that it can be read on a phone held upright
-HEAD = 2.1        # the size of a block's name
-SAYS = 1.55       # the size of the sentence under it
+SHEET = FACTS["sheet"]
+WIDTH = SHEET["width"]      # a block is this wide at most, so that it can be read on a phone held upright
+HEAD = SHEET["head"]        # the size of a block's name
+SAYS = SHEET["says"]        # the size of the sentence under it
 WAYS = ((1, 0), (0, 1), (-1, 0), (0, -1))
 
 
@@ -22,7 +23,7 @@ def meet(a, b, gap=0.0):
 
 
 def is_ground(net):
-    return "GND" in net.upper() or net.upper() in ("VSS", "EARTH", "PE")
+    return SHEET["ground_has"] in net.upper() or net.upper() in SHEET["grounds"]
 
 
 def make(part, where=None):
@@ -307,8 +308,8 @@ class Block:
             symbol.name(value, side)
         self.symbols.append(symbol)
 
-    def stands(self, room_for_names=False):
-        """All that takes room: symbols, words, names, pins and wires. With `room_for_names`, also the place beside each
+    def stands(self, space_for_names=False):
+        """All that takes space: symbols, words, names, pins and wires. With `space_for_names`, also the place beside each
         pin where its net's name would stand, should no wire find a way to it."""
         out = self.solid() + [(x, y, x, y) for _, _, _, x, y, _, _ in self.pins()]
         for (x, y), nets in self.used.items():
@@ -316,7 +317,7 @@ class Block:
                 for d in ways:
                     dx, dy = WAYS[d]
                     out.append((min(x, x + dx / 2), min(y, y + dy / 2), max(x, x + dx / 2), max(y, y + dy / 2)))
-        if room_for_names:
+        if space_for_names:
             named = {(t.x, t.y) for t in self.tags}
             out += [Tag(net, x, y, (dx, dy)).box for _, _, net, x, y, dx, dy in self.pins() if net and (x, y) not in named]
         return out
@@ -329,7 +330,7 @@ class Block:
         return True
 
     def tag_pin(self, net, x, y, way, port=False):
-        """Puts a net's name at a pin, on the pin's own side if there is room."""
+        """Puts a net's name at a pin, on the pin's own side if there is station."""
         among = self.stands()
         for d in [way] + [w for w in WAYS if w != way]:
             tag = Tag(net, x, y, d, port)
@@ -390,7 +391,7 @@ def place_auto(block, part, hints):
     low = max([b[3] for b in block.solid()] + [y for _, y in block.used] + [0])
     best = None
     turns = (0, 90, 180, 270) if len(nets) == 2 else (0,)
-    among = block.stands(room_for_names=True)
+    among = block.stands(space_for_names=True)
     for rot in turns:
         for mirror in ((False, True) if len(nets) > 2 else (False,)):
             trial = make(part, hints).move(0, 0, rot, mirror)
@@ -430,7 +431,7 @@ def lay_out(parts, nets, hints, fill):
                 joins.setdefault(pin["net"], set()).add(p["ref"])
     flags = set(hints.get("names_only", []))
     if not hints:
-        flags = {n for n, refs in joins.items() if len(refs) >= 8}
+        flags = {n for n, refs in joins.items() if len(refs) >= SHEET["names_only_from"]}
     flags |= {n for n in joins if is_ground(n)}
 
     specs, home = [], {}
@@ -446,7 +447,8 @@ def lay_out(parts, nets, hints, fill):
     if not specs:
         anchors = [r for r in strange if len(by_ref[r]["pins"]) > 2] or strange[:1]
         for r in anchors:
-            specs.append({"id": "at-" + re.sub(r"[^a-z0-9]+", "-", r.lower()), "name": f"Round {r}", "does": "", "parts": {}})
+            own = SHEET["own_block"]
+            specs.append({"id": own["id"] + re.sub(r"[^a-z0-9]+", "-", r.lower()), "name": own["name"].replace("{ref}", r), "does": "", "parts": {}})
             home[r] = specs[-1]["id"]
     waiting, rounds = [r for r in strange if r not in home], 0
     while waiting and rounds < 12:

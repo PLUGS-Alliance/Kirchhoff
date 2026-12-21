@@ -312,10 +312,10 @@
 {"tool":"set_level","args":{"net":"NF","min_v":-395,"max_v":395,"why":"with K1 closed and K2 open, as in the check for a welded contact, the line comes through the filter to here"}}
 {"tool":"set_level","args":{"net":"SA1","min_v":-815,"max_v":400,"why":"the winding takes it 3.6 times the panel below HRET and it rings to twice that as the switch closes, and D3 and D4 hold it to LINK"}}
 {"tool":"set_level","args":{"net":"SA2","min_v":-815,"max_v":400,"why":"the winding takes it 3.6 times the panel below HRET and it rings to twice that as the switch closes, and D3 and D4 hold it to LINK"}}
-{"tool":"set_level","args":{"net":"SW1","min_v":-1.5,"max_v":180,"why":"the clamp holds it to the panel and 135 V. The circuit room checks this"}}
-{"tool":"set_level","args":{"net":"SW2","min_v":-1.5,"max_v":180,"why":"the clamp holds it to the panel and 135 V. The circuit room checks this"}}
-{"tool":"set_level","args":{"net":"CL1","min_v":0,"max_v":180,"why":"R1 and R2 hold the clamp to 135 V above the panel. The circuit room checks this"}}
-{"tool":"set_level","args":{"net":"CL2","min_v":0,"max_v":180,"why":"R1 and R2 hold the clamp to 135 V above the panel. The circuit room checks this"}}
+{"tool":"set_level","args":{"net":"SW1","min_v":-1.5,"max_v":180,"why":"the clamp holds it to the panel and 135 V. The circuit check looks at this"}}
+{"tool":"set_level","args":{"net":"SW2","min_v":-1.5,"max_v":180,"why":"the clamp holds it to the panel and 135 V. The circuit check looks at this"}}
+{"tool":"set_level","args":{"net":"CL1","min_v":0,"max_v":180,"why":"R1 and R2 hold the clamp to 135 V above the panel. The circuit check looks at this"}}
+{"tool":"set_level","args":{"net":"CL2","min_v":0,"max_v":180,"why":"R1 and R2 hold the clamp to 135 V above the panel. The circuit check looks at this"}}
 {"tool":"set_level","args":{"net":"BRET","min_v":-0.1,"max_v":1,"why":"the shunt drops 80 mV at 4 A, and for less than a nanosecond the capacitance of the bridge makes up to 0.6 V as a pair closes"}}
 {"tool":"set_level","args":{"net":"LF","min_v":-20,"max_v":395,"why":"HRET is the lowest line of the bridge, and as the bridge turns off in an island the filter rings to 13 V under it for 35 us. RV1 leaves 395 V at 50 A, and the mains peak is 187 V","from":"HRET"}}
 {"tool":"set_level","args":{"net":"LG","min_v":-200,"max_v":395,"why":"with the relays closed, HRET is the lowest line of the bridge. With them open, the two dividers hold HRET halfway between the lines. RV1 leaves 395 V at 50 A","from":"HRET"}}

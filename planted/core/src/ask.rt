@@ -1,0 +1,19 @@
+//! Whether tests/control.py asks the next station, with its contract: a faulty change that a station has refused asks
+//! no later station, and every other change asks them all. The stations' answers so far are `refused`, one for each
+//! station asked, in order.
+
+/// Whether the next station is asked, after the answers so far.
+#[total]
+pub fn ask_next(faulty: bool, refused: &[bool]) -> bool
+    ensures { result ≡ specs.asks faulty refused.now }
+{
+    if !faulty {
+        return true;
+    }
+    for &one in refused {
+        if one {
+            return false;
+        }
+    }
+    true
+}

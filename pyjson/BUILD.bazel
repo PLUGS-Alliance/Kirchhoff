@@ -1,0 +1,16 @@
+load("@rattle//bazel:rules.bzl", "rattle_library", "rattle_test")
+
+# JSON, numbers and texts as Python 3.11 reads and writes them, so that a port prints what its Python printed. Pure:
+# it reads no file and starts no program.
+rattle_library(
+    name = "pyjson",
+    visibility = ["//visibility:public"],
+    deps = [
+        "@rattle//library/std",
+    ],
+)
+
+rattle_test(
+    name = "pyjson_test",
+    crate = ":pyjson",
+)

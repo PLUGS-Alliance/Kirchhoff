@@ -1,0 +1,37 @@
+:name: The inverter's firmware on Renode
+:description: Runs firmware.bin on Renode's Cortex-M4F, with our stand-ins for the parts of the STM32G431 that Renode has no model of. check.sh sets $bin, $elf, $seconds and $log.
+
+using sysbus
+mach create "g431"
+include @$ORIGIN/G4StandIns.cs
+machine LoadPlatformDescription @$ORIGIN/g431kb.repl
+
+# The bin carries the image's check sum after the code, and the ELF doesn't. So the bin goes into the flash, and the ELF gives only the names.
+sysbus LoadBinary $bin 0x08000000
+sysbus LoadSymbolsFrom $elf
+cpu VectorTableOffset 0x0
+cpu PerformanceInMips 170
+
+# What the converters see, in steps of 12 bits: both wires a 60 Hz wave about the middle, half a turn apart, and the rest still.
+adc12 SetSine 2 1 2048 1200 60.0 0.0
+adc12 SetSine 2 17 2048 1200 60.0 180.0
+adc12 SetChannel 2 13 1500
+adc12 SetChannel 2 3 2048
+adc12 SetChannel 2 4 2048
+adc12 SetChannel 1 13 2048
+
+logFile $log
+logLevel 2
+logLevel 1 iwdg
+
+emulation RunFor $seconds
+
+echo '=== summary ==='
+probe Summary
+adc12 Summary
+echo 'HOLD'
+sysbus ReadDoubleWord `sysbus GetSymbolAddress "HOLD"`
+echo 'CFSR HFSR'
+sysbus ReadDoubleWord 0xE000ED28
+sysbus ReadDoubleWord 0xE000ED2C
+quit

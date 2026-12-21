@@ -1,0 +1,83 @@
+load("@rattle//bazel:rules.bzl", "rattle_binary", "rattle_library", "rattle_test")
+load(":pipe.bzl", "pipe_test")
+
+# The tries and the example, as tries/ and given/ hold them (data.rs).
+rattle_library(
+    name = "tries_data",
+    srcs = ["data.rs"] + glob([
+        "given/**",
+        "tries/**",
+    ]),
+    proofs = [],
+    root = "data.rs",
+    specs = [],
+    deps = ["@rattle//library/std"],
+)
+
+# The drawing server's tests, in process (src/): the server's own session (//server:drawing_server), with the log and
+# the files it writes held in memory, and tests/refusals.py's and tests/score.py's tries read from tries/ and given/.
+# The session's claims are proved in //server. Proved here: score.py's score, and that a checker that gives every board
+# the same answer scores 0 (src/formula.rt).
+rattle_library(
+    name = "server_tests",
+    srcs = glob(["src/**"]),
+    proofs = glob(["proofs/**"]),
+    specs = glob(["specs/**"]),
+    deps = [
+        ":tries_data",
+        "//drawing",
+        "//server:drawing_server",
+        "//json",
+        "//pyjson",
+        "//sha256",
+        "@rattle//library/std",
+    ],
+)
+
+# Every try refusals.py and score.py make, in process. See README.md.
+rattle_library(
+    name = "tries",
+    srcs = glob(["tests/**"]),
+    proofs = [],
+    root = "tests/lib.rs",
+    specs = [],
+    deps = [
+        ":server_tests",
+        ":tries_data",
+        "//json",
+        "@rattle//library/std",
+    ],
+)
+
+rattle_test(
+    name = "tries_test",
+    crate = ":tries",
+)
+
+# The built server over its MCP pipe, as tests/client.py speaks to it: all 162 of refusals.py's checks, and a handful
+# of score.py's boards, whose verdicts have to be the same as in process. It starts the server through //run, which
+# calls the C library and is unproved, so this is too. See pipe/main.rs.
+rattle_binary(
+    name = "pipe",
+    srcs = ["pipe/main.rs"],
+    cc_deps = [],
+    proofs = [],
+    proved = False,
+    root = "pipe/main.rs",
+    specs = [],
+    deps = [
+        ":server_tests",
+        ":tries_data",
+        "//json",
+        "//pyjson",
+        "//run",
+        "//server:drawing_server",
+        "@rattle//library/std",
+    ],
+)
+
+pipe_test(
+    name = "pipe_test",
+    driver = ":pipe",
+    server = "//server",
+)

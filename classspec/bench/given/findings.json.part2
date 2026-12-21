@@ -1,0 +1,1646 @@
+ least",
+     "holds": true
+    },
+    {
+     "on": [
+      "net:LF"
+     ],
+     "what": "power at full sun, as a part of the rated one",
+     "value": 99.701,
+     "limit": 100,
+     "unit": "%",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "net:LF"
+     ],
+     "what": "current into the house, against the declared one",
+     "value": 2.327,
+     "limit": 3,
+     "unit": "A",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "net:LF"
+     ],
+     "what": "current into the house from a program that has forgotten its limits, against the declared one",
+     "value": 2.825,
+     "limit": 3,
+     "unit": "A",
+     "sense": "at most",
+     "holds": true
+    }
+   ],
+   "figures": {
+    "loads": [
+     {
+      "load_percent": 25,
+      "distortion_percent": {
+       "mean": 1.24,
+       "most": 1.31
+      },
+      "direct_mA": {
+       "mean": 0.14,
+       "most": 0.45
+      },
+      "least_power_factor": 0.991
+     },
+     {
+      "load_percent": 50,
+      "distortion_percent": {
+       "mean": 1.92,
+       "most": 2.06
+      },
+      "direct_mA": {
+       "mean": 0.14,
+       "most": 0.47
+      },
+      "least_power_factor": 0.996
+     },
+     {
+      "load_percent": 75,
+      "distortion_percent": {
+       "mean": 2.64,
+       "most": 2.91
+      },
+      "direct_mA": {
+       "mean": 0.15,
+       "most": 0.43
+      },
+      "least_power_factor": 0.998
+     },
+     {
+      "load_percent": 100,
+      "distortion_percent": {
+       "mean": 3.39,
+       "most": 3.71
+      },
+      "direct_mA": {
+       "mean": 0.2,
+       "most": 0.62
+      },
+      "least_power_factor": 0.998
+     },
+     {
+      "most_power_W": 249.3,
+      "most_amps": 2.33,
+      "most_amps_with_a_wild_program": 2.83
+     }
+    ]
+   }
+  },
+  {
+   "station": "loads",
+   "verdict": "pass",
+   "says": "250.55 W sent and 19.96 W lost at full load; 93.22% on the weighted mean",
+   "findings": [
+    {
+     "on": [
+      "device"
+     ],
+     "what": "distortion of the current at 25% load, as a share of the rated current",
+     "value": 1.1946,
+     "limit": 5.0,
+     "unit": "%",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "device"
+     ],
+     "what": "distortion of the current at 50% load, as a share of the rated current",
+     "value": 1.7752,
+     "limit": 5.0,
+     "unit": "%",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "device"
+     ],
+     "what": "distortion of the current at 75% load, as a share of the rated current",
+     "value": 2.7728,
+     "limit": 5.0,
+     "unit": "%",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "device"
+     ],
+     "what": "distortion of the current at 100% load, as a share of the rated current",
+     "value": 4.5208,
+     "limit": 5.0,
+     "unit": "%",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:C1"
+     ],
+     "what": "voltage",
+     "value": 33.2208,
+     "limit": 63.0,
+     "unit": "V",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:C2"
+     ],
+     "what": "voltage",
+     "value": 33.2208,
+     "limit": 63.0,
+     "unit": "V",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:C3"
+     ],
+     "what": "voltage",
+     "value": 33.2208,
+     "limit": 63.0,
+     "unit": "V",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:C4"
+     ],
+     "what": "voltage",
+     "value": 33.2208,
+     "limit": 63.0,
+     "unit": "V",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:C5"
+     ],
+     "what": "voltage",
+     "value": 33.2208,
+     "limit": 100.0,
+     "unit": "V",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:C6"
+     ],
+     "what": "voltage",
+     "value": 33.2208,
+     "limit": 100.0,
+     "unit": "V",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:C7"
+     ],
+     "what": "voltage",
+     "value": 33.2208,
+     "limit": 100.0,
+     "unit": "V",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:C8"
+     ],
+     "what": "voltage",
+     "value": 33.2208,
+     "limit": 100.0,
+     "unit": "V",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:T1"
+     ],
+     "what": "flux",
+     "value": 266.1967,
+     "limit": 390.0,
+     "unit": "mT",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:Q1"
+     ],
+     "what": "voltage",
+     "value": 97.7856,
+     "limit": 200.0,
+     "unit": "V",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:D1"
+     ],
+     "what": "voltage",
+     "value": 141.6829,
+     "limit": 600.0,
+     "unit": "V",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:C9"
+     ],
+     "what": "voltage",
+     "value": 109.9958,
+     "limit": 250.0,
+     "unit": "V",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:T2"
+     ],
+     "what": "flux",
+     "value": 266.1953,
+     "limit": 390.0,
+     "unit": "mT",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:Q2"
+     ],
+     "what": "voltage",
+     "value": 97.7307,
+     "limit": 200.0,
+     "unit": "V",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:D2"
+     ],
+     "what": "voltage",
+     "value": 141.6829,
+     "limit": 600.0,
+     "unit": "V",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:C10"
+     ],
+     "what": "voltage",
+     "value": 109.9958,
+     "limit": 250.0,
+     "unit": "V",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:D3"
+     ],
+     "what": "voltage",
+     "value": 482.8607,
+     "limit": 1000.0,
+     "unit": "V",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:D4"
+     ],
+     "what": "voltage",
+     "value": 483.2038,
+     "limit": 1000.0,
+     "unit": "V",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:C16"
+     ],
+     "what": "voltage",
+     "value": 175.5177,
+     "limit": 630.0,
+     "unit": "V",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:Q3"
+     ],
+     "what": "voltage",
+     "value": 7.1244,
+     "limit": 600.0,
+     "unit": "V",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:Q4"
+     ],
+     "what": "voltage",
+     "value": 174.706,
+     "limit": 600.0,
+     "unit": "V",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:Q5"
+     ],
+     "what": "voltage",
+     "value": 174.7061,
+     "limit": 600.0,
+     "unit": "V",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:Q6"
+     ],
+     "what": "voltage",
+     "value": 7.1244,
+     "limit": 600.0,
+     "unit": "V",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:L1"
+     ],
+     "what": "peak current",
+     "value": 3.058,
+     "limit": 4.5,
+     "unit": "A",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:L2"
+     ],
+     "what": "peak current",
+     "value": 3.0575,
+     "limit": 4.5,
+     "unit": "A",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:C23"
+     ],
+     "what": "voltage",
+     "value": 171.2429,
+     "limit": 630.0,
+     "unit": "V",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:C24"
+     ],
+     "what": "voltage",
+     "value": 170.7824,
+     "limit": 630.0,
+     "unit": "V",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:C42"
+     ],
+     "what": "voltage",
+     "value": 170.9796,
+     "limit": 630.0,
+     "unit": "V",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:C39"
+     ],
+     "what": "voltage",
+     "value": 66.3921,
+     "limit": 4000.0,
+     "unit": "V",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:C40"
+     ],
+     "what": "voltage",
+     "value": 170.9265,
+     "limit": 4000.0,
+     "unit": "V",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:C41"
+     ],
+     "what": "voltage",
+     "value": 109.0346,
+     "limit": 4000.0,
+     "unit": "V",
+     "sense": "at most",
+     "holds": true
+    }
+   ],
+   "figures": {
+    "trim": 0.9874,
+    "loads": {
+     "0.25": {
+      "sent": 62.58,
+      "lost": 4.55,
+      "efficiency": 0.9322,
+      "distortion": 0.0119,
+      "losses": {
+       "Q1": 0.615,
+       "Q2": 0.615,
+       "T2": 0.434,
+       "T1": 0.434,
+       "D4": 0.428,
+       "D3": 0.428,
+       "R2": 0.35,
+       "R1": 0.35,
+       "R24": 0.099,
+       "R25": 0.099,
+       "R46": 0.099,
+       "R47": 0.099,
+       "Q3": 0.07,
+       "Q6": 0.07,
+       "D1": 0.066,
+       "D2": 0.066,
+       "L3": 0.021,
+       "C1": 0.021,
+       "C2": 0.021,
+       "C3": 0.021,
+       "C4": 0.021,
+       "L4": 0.021,
+       "L1": 0.017,
+       "L2": 0.017,
+       "C16": 0.016,
+       "R33": 0.007,
+       "R34": 0.007,
+       "R27": 0.007,
+       "R28": 0.007,
+       "K1": 0.006,
+       "K2": 0.006,
+       "R22": 0.006
+      }
+     },
+     "0.50": {
+      "sent": 126.64,
+      "lost": 8.8,
+      "efficiency": 0.935,
+      "distortion": 0.0178,
+      "losses": {
+       "Q2": 1.098,
+       "Q1": 1.097,
+       "D3": 1.035,
+       "D4": 1.035,
+       "T1": 0.843,
+       "T2": 0.843,
+       "R2": 0.357,
+       "R1": 0.357,
+       "Q3": 0.28,
+       "Q6": 0.28,
+       "D1": 0.247,
+       "D2": 0.247,
+       "R24": 0.1,
+       "R25": 0.1,
+       "R46": 0.1,
+       "R47": 0.1,
+       "L3": 0.08,
+       "L4": 0.08,
+       "L1": 0.067,
+       "L2": 0.067,
+       "C1": 0.054,
+       "C2": 0.054,
+       "C3": 0.054,
+       "C4": 0.054,
+       "C16": 0.04,
+       "K1": 0.022,
+       "K2": 0.022,
+       "R22": 0.022,
+       "F1": 0.012,
+       "C9": 0.011,
+       "C10": 0.011,
+       "R34": 0.007,
+       "R33": 0.007,
+       "R28": 0.007,
+       "R27": 0.007
+      }
+     },
+     "0.75": {
+      "sent": 188.6,
+      "lost": 13.92,
+      "efficiency": 0.9313,
+      "distortion": 0.0277,
+      "losses": {
+       "D4": 1.735,
+       "D3": 1.735,
+       "Q1": 1.622,
+       "Q2": 1.621,
+       "T1": 1.297,
+       "T2": 1.297,
+       "Q3": 0.617,
+       "Q6": 0.617,
+       "D1": 0.472,
+       "D2": 0.47,
+       "R1": 0.362,
+       "R2": 0.362,
+       "L3": 0.174,
+       "L4": 0.174,
+       "L1": 0.148,
+       "L2": 0.148,
+       "R24": 0.1,
+       "R25": 0.1,
+       "R46": 0.1,
+       "R47": 0.1,
+       "C1": 0.088,
+       "C2": 0.088,
+       "C3": 0.088,
+       "C4": 0.088,
+       "C16": 0.065,
+       "K1": 0.049,
+       "K2": 0.049,
+       "R22": 0.049,
+       "F1": 0.027,
+       "C9": 0.022,
+       "C10": 0.022,
+       "R33": 0.007,
+       "R34": 0.007,
+       "R27": 0.007,
+       "R28": 0.007
+      }
+     },
+     "1.00": {
+      "sent": 250.55,
+      "lost": 19.96,
+      "efficiency": 0.9262,
+      "distortion": 0.0452,
+      "losses": {
+       "D3": 2.524,
+       "D4": 2.523,
+       "Q2": 2.208,
+       "Q1": 2.203,
+       "T2": 1.808,
+       "T1": 1.807,
+       "Q3": 1.085,
+       "Q6": 1.085,
+       "D1": 0.73,
+       "D2": 0.728,
+       "R2": 0.366,
+       "R1": 0.366,
+       "L3": 0.305,
+       "L4": 0.305,
+       "L1": 0.26,
+       "L2": 0.26,
+       "C1": 0.124,
+       "C2": 0.124,
+       "C3": 0.124,
+       "C4": 0.124,
+       "R24": 0.1,
+       "R25": 0.1,
+       "R46": 0.1,
+       "R47": 0.1,
+       "C16": 0.088,
+       "K1": 0.087,
+       "K2": 0.087,
+       "R22": 0.087,
+       "F1": 0.047,
+       "C9": 0.034,
+       "C10": 0.034,
+       "R33": 0.007,
+       "R34": 0.007,
+       "R27": 0.007,
+       "R28": 0.007
+      }
+     }
+    },
+    "weighted_efficiency": 0.9322
+   },
+   "seconds": 59.1
+  },
+  {
+   "station": "surge",
+   "verdict": "pass",
+   "says": "the hardest hit is Q5, voltage in a surge of 6 kV: 415 of 600 V",
+   "findings": [
+    {
+     "on": [
+      "part:Q3"
+     ],
+     "what": "voltage in a surge of 1 kV",
+     "value": 390.0741,
+     "limit": 600.0,
+     "unit": "V",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:Q4"
+     ],
+     "what": "voltage in a surge of 1 kV",
+     "value": 389.7719,
+     "limit": 600.0,
+     "unit": "V",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:Q5"
+     ],
+     "what": "voltage in a surge of 1 kV",
+     "value": 389.7734,
+     "limit": 600.0,
+     "unit": "V",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:Q6"
+     ],
+     "what": "voltage in a surge of 1 kV",
+     "value": 390.0691,
+     "limit": 600.0,
+     "unit": "V",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:Q3"
+     ],
+     "what": "voltage in a surge of 2 kV",
+     "value": 397.3207,
+     "limit": 600.0,
+     "unit": "V",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:Q4"
+     ],
+     "what": "voltage in a surge of 2 kV",
+     "value": 397.2267,
+     "limit": 600.0,
+     "unit": "V",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:Q5"
+     ],
+     "what": "voltage in a surge of 2 kV",
+     "value": 397.2287,
+     "limit": 600.0,
+     "unit": "V",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:Q6"
+     ],
+     "what": "voltage in a surge of 2 kV",
+     "value": 397.3234,
+     "limit": 600.0,
+     "unit": "V",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:Q3"
+     ],
+     "what": "voltage in a surge of 6 kV",
+     "value": 405.1234,
+     "limit": 600.0,
+     "unit": "V",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:Q4"
+     ],
+     "what": "voltage in a surge of 6 kV",
+     "value": 414.5934,
+     "limit": 600.0,
+     "unit": "V",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:Q5"
+     ],
+     "what": "voltage in a surge of 6 kV",
+     "value": 414.5955,
+     "limit": 600.0,
+     "unit": "V",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:Q6"
+     ],
+     "what": "voltage in a surge of 6 kV",
+     "value": 405.1281,
+     "limit": 600.0,
+     "unit": "V",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:C23"
+     ],
+     "what": "voltage in a surge of 6 kV",
+     "value": 1261.5739,
+     "limit": 2500.0,
+     "unit": "V",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:C42"
+     ],
+     "what": "voltage in a surge of 6 kV",
+     "value": 1179.7698,
+     "limit": 2500.0,
+     "unit": "V",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:F1"
+     ],
+     "what": "square of the current over time in a surge of 6 kV",
+     "value": 66.7605,
+     "limit": 128.8,
+     "unit": "A2s",
+     "sense": "at most",
+     "holds": true
+    }
+   ],
+   "figures": {
+    "surge-1kV-with": {
+     "link": 387,
+     "plug": 462,
+     "taken": {
+      "RV1": {
+       "amps": 295,
+       "volts": 458
+      },
+      "RV2": {
+       "amps": 27,
+       "volts": 387
+      }
+     }
+    },
+    "surge-1kV-with-saturated": {
+     "link": 388,
+     "plug": 462,
+     "taken": {
+      "RV1": {
+       "amps": 295,
+       "volts": 458
+      },
+      "RV2": {
+       "amps": 29,
+       "volts": 388
+      }
+     }
+    },
+    "surge-1kV-against": {
+     "link": 388,
+     "plug": 428,
+     "taken": {
+      "RV1": {
+       "amps": 131,
+       "volts": 426
+      },
+      "RV2": {
+       "amps": 29,
+       "volts": 388
+      }
+     }
+    },
+    "surge-1kV-against-saturated": {
+     "link": 387,
+     "plug": 428,
+     "taken": {
+      "RV1": {
+       "amps": 131,
+       "volts": 426
+      },
+      "RV2": {
+       "amps": 27,
+       "volts": 387
+      }
+     }
+    },
+    "surge-2kV-with": {
+     "link": 392,
+     "plug": 526,
+     "taken": {
+      "RV1": {
+       "amps": 712,
+       "volts": 518
+      },
+      "RV2": {
+       "amps": 35,
+       "volts": 392
+      }
+     }
+    },
+    "surge-2kV-with-saturated": {
+     "link": 395,
+     "plug": 526,
+     "taken": {
+      "RV1": {
+       "amps": 712,
+       "volts": 518
+      },
+      "RV2": {
+       "amps": 40,
+       "volts": 395
+      }
+     }
+    },
+    "surge-2kV-against": {
+     "link": 391,
+     "plug": 498,
+     "taken": {
+      "RV1": {
+       "amps": 520,
+       "volts": 492
+      },
+      "RV2": {
+       "amps": 33,
+       "volts": 391
+      }
+     }
+    },
+    "surge-2kV-against-saturated": {
+     "link": 395,
+     "plug": 498,
+     "taken": {
+      "RV1": {
+       "amps": 520,
+       "volts": 492
+      },
+      "RV2": {
+       "amps": 40,
+       "volts": 395
+      }
+     }
+    },
+    "surge-6kV-with": {
+     "link": 404,
+     "plug": 739,
+     "taken": {
+      "RV1": {
+       "amps": 2405,
+       "volts": 713
+      },
+      "RV2": {
+       "amps": 58,
+       "volts": 404
+      }
+     }
+    },
+    "surge-6kV-with-saturated": {
+     "link": 411,
+     "plug": 739,
+     "taken": {
+      "RV1": {
+       "amps": 2405,
+       "volts": 713
+      },
+      "RV2": {
+       "amps": 77,
+       "volts": 411
+      }
+     }
+    },
+    "surge-6kV-against": {
+     "link": 399,
+     "plug": 716,
+     "taken": {
+      "RV1": {
+       "amps": 2208,
+       "volts": 691
+      },
+      "RV2": {
+       "amps": 48,
+       "volts": 399
+      }
+     }
+    },
+    "surge-6kV-against-saturated": {
+     "link": 402,
+     "plug": 716,
+     "taken": {
+      "RV1": {
+       "amps": 2208,
+       "volts": 691
+      },
+      "RV2": {
+       "amps": 55,
+       "volts": 402
+      }
+     }
+    }
+   },
+   "seconds": 1.0
+  },
+  {
+   "station": "closing",
+   "verdict": "pass",
+   "says": "13.5 A when the contacts close at the peak, 0.2 A at the zero crossing",
+   "findings": [
+    {
+     "on": [
+      "part:K1"
+     ],
+     "what": "rush when its contact closes at the mains' peak",
+     "value": 13.5,
+     "limit": 22.6,
+     "unit": "A",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:K2"
+     ],
+     "what": "rush when its contact closes at the mains' peak",
+     "value": 13.5,
+     "limit": 22.6,
+     "unit": "A",
+     "sense": "at most",
+     "holds": true
+    }
+   ],
+   "figures": {
+    "0 ms after zero": {
+     "amps": 0.2,
+     "link": 168.3
+    },
+    "0.5 ms after zero": {
+     "amps": 2.5,
+     "link": 168.3
+    },
+    "1 ms after zero": {
+     "amps": 5.0,
+     "link": 168.3
+    },
+    "2 ms after zero": {
+     "amps": 9.2,
+     "link": 241.7
+    },
+    "3 ms after zero": {
+     "amps": 12.2,
+     "link": 314.4
+    },
+    "4.17 ms after zero": {
+     "amps": 13.5,
+     "link": 335.4
+    }
+   },
+   "seconds": 3.0
+  },
+  {
+   "station": "weld",
+   "verdict": "pass",
+   "says": "the link stays at 11 V with sound contacts and reaches 168 V or more with a welded one",
+   "findings": [
+    {
+     "on": [
+      "part:K1"
+     ],
+     "what": "link voltage that tells that it has welded, 0.1 s after K2 closes",
+     "value": 167.6216,
+     "limit": 80.0,
+     "unit": "V",
+     "sense": "at least",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:K2"
+     ],
+     "what": "link voltage that tells that it has welded, 0.1 s after K1 closes",
+     "value": 167.6216,
+     "limit": 80.0,
+     "unit": "V",
+     "sense": "at least",
+     "holds": true
+    },
+    {
+     "on": [
+      "net:LINK"
+     ],
+     "what": "link voltage with one sound contact closed, so that a sound relay isn't called welded",
+     "value": 10.7707,
+     "limit": 40.0,
+     "unit": "V",
+     "sense": "at most",
+     "holds": true
+    }
+   ],
+   "figures": {
+    "weld-sound-K1-closes": 10.8,
+    "weld-sound-K2-closes": 4.9,
+    "weld-K1-K2-closes": 167.6,
+    "weld-K2-K1-closes": 167.6
+   },
+   "seconds": 1.2
+  },
+  {
+   "station": "sensing",
+   "verdict": "pass",
+   "says": "with the relays open the chip reads 100% of the mains",
+   "findings": [
+    {
+     "on": [
+      "net:VL",
+      "net:VN"
+     ],
+     "what": "what the chip reads of the mains with the relays open, as a share of what there is",
+     "value": 99.9973,
+     "limit": 98.0,
+     "unit": "%",
+     "sense": "at least",
+     "holds": true
+    }
+   ],
+   "figures": {
+    "open": {
+     "line": [
+      1.053,
+      2.246
+     ],
+     "neutral": [
+      1.354,
+      1.946
+     ],
+     "difference": 0.7879
+    },
+    "closed": {
+     "line": [
+      1.638,
+      2.427
+     ],
+     "neutral": [
+      1.639,
+      2.427
+     ],
+     "difference": 0.7879
+    }
+   },
+   "seconds": 0.6
+  },
+  {
+   "station": "unplugged",
+   "verdict": "pass",
+   "says": "the blades have 24 V or less from 0.1 s on",
+   "findings": [
+    {
+     "on": [
+      "net:L",
+      "net:N"
+     ],
+     "what": "voltage on the blades 0.1 s after unplugging, as built",
+     "value": 3.9898,
+     "limit": 34.0,
+     "unit": "V",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "net:L",
+      "net:N",
+      "part:K1"
+     ],
+     "what": "voltage on the blades 0.1 s after unplugging, with K1 welded",
+     "value": 21.631,
+     "limit": 34.0,
+     "unit": "V",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "net:L",
+      "net:N",
+      "part:K2"
+     ],
+     "what": "voltage on the blades 0.1 s after unplugging, with K2 welded",
+     "value": 23.9577,
+     "limit": 34.0,
+     "unit": "V",
+     "sense": "at most",
+     "holds": true
+    }
+   ],
+   "figures": {
+    "unplugged-sound-0": {
+     "peak": 367,
+     "last_over_34V_ms": 24.2,
+     "most_after_100ms": 4.0,
+     "link_peak": 326
+    },
+    "unplugged-sound-0.5": {
+     "peak": 367,
+     "last_over_34V_ms": 24.1,
+     "most_after_100ms": 3.4,
+     "link_peak": 326
+    },
+    "unplugged-K1-welded-0": {
+     "peak": 367,
+     "last_over_34V_ms": 23.2,
+     "most_after_100ms": 8.4,
+     "link_peak": 326
+    },
+    "unplugged-K1-welded-0.5": {
+     "peak": 367,
+     "last_over_34V_ms": 85.7,
+     "most_after_100ms": 21.6,
+     "link_peak": 326
+    },
+    "unplugged-K2-welded-0": {
+     "peak": 367,
+     "last_over_34V_ms": 86.4,
+     "most_after_100ms": 24.0,
+     "link_peak": 326
+    },
+    "unplugged-K2-welded-0.5": {
+     "peak": 367,
+     "last_over_34V_ms": 23.1,
+     "most_after_100ms": 9.0,
+     "link_peak": 326
+    }
+   },
+   "seconds": 2.3
+  },
+  {
+   "station": "small",
+   "verdict": "pass",
+   "says": "199 rules for the control board, and 0 broken",
+   "findings": [
+    {
+     "on": [
+      "part:U1",
+      "net:GNDM"
+     ],
+     "what": "whether its pin GND leads to a return",
+     "value": 1.0,
+     "limit": 1,
+     "unit": "",
+     "sense": "at least",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:U1",
+      "net:GNDP"
+     ],
+     "what": "whether its pin VSSB leads to a return",
+     "value": 1.0,
+     "limit": 1,
+     "unit": "",
+     "sense": "at least",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:U1",
+      "net:GNDP"
+     ],
+     "what": "whether its pin VSSA leads to a return",
+     "value": 1.0,
+     "limit": 1,
+     "unit": "",
+     "sense": "at least",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:U2",
+      "net:GNDP"
+     ],
+     "what": "whether its pin GND leads to a return",
+     "value": 1.0,
+     "limit": 1,
+     "unit": "",
+     "sense": "at least",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:U2",
+      "net:GNDP"
+     ],
+     "what": "whether its pin GND leads to a return",
+     "value": 1.0,
+     "limit": 1,
+     "unit": "",
+     "sense": "at least",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:U3",
+      "net:GNDP"
+     ],
+     "what": "whether its pin -IN leads to a return",
+     "value": 1.0,
+     "limit": 1,
+     "unit": "",
+     "sense": "at least",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:U3",
+      "net:GNDM"
+     ],
+     "what": "whether its pin -OUT leads to a return",
+     "value": 1.0,
+     "limit": 1,
+     "unit": "",
+     "sense": "at least",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:U4",
+      "net:GNDM"
+     ],
+     "what": "whether its pin GND leads to a return",
+     "value": 1.0,
+     "limit": 1,
+     "unit": "",
+     "sense": "at least",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:U4",
+      "net:GNDM"
+     ],
+     "what": "whether its pin VSSB leads to a return",
+     "value": 1.0,
+     "limit": 1,
+     "unit": "",
+     "sense": "at least",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:U4",
+      "net:KA"
+     ],
+     "what": "whether its pin VSSA leads to a return",
+     "value": 1.0,
+     "limit": 1,
+     "unit": "",
+     "sense": "at least",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:U5",
+      "net:GNDM"
+     ],
+     "what": "whether its pin GND leads to a return",
+     "value": 1.0,
+     "limit": 1,
+     "unit": "",
+     "sense": "at least",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:U5",
+      "net:GNDM"
+     ],
+     "what": "whether its pin VSSB leads to a return",
+     "value": 1.0,
+     "limit": 1,
+     "unit": "",
+     "sense": "at least",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:U5",
+      "net:KB"
+     ],
+     "what": "whether its pin VSSA leads to a return",
+     "value": 1.0,
+     "limit": 1,
+     "unit": "",
+     "sense": "at least",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:U6",
+      "net:GNDM"
+     ],
+     "what": "whether its pin VSSA leads to a return",
+     "value": 1.0,
+     "limit": 1,
+     "unit": "",
+     "sense": "at least",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:U6",
+      "net:GNDM"
+     ],
+     "what": "whether its pin VSS leads to a return",
+     "value": 1.0,
+     "limit": 1,
+     "unit": "",
+     "sense": "at least",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:U6",
+      "net:GNDM"
+     ],
+     "what": "whether its pin VSS leads to a return",
+     "value": 1.0,
+     "limit": 1,
+     "unit": "",
+     "sense": "at least",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:U7",
+      "net:GNDM"
+     ],
+     "what": "whether its pin GND leads to a return",
+     "value": 1.0,
+     "limit": 1,
+     "unit": "",
+     "sense": "at least",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:U1",
+      "net:M33"
+     ],
+     "what": "whether something feeds its pin VCCI",
+     "value": 1.0,
+     "limit": 1,
+     "unit": "",
+     "sense": "at least",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:U1",
+      "net:M33"
+     ],
+     "what": "whether something feeds its pin VCCI",
+     "value": 1.0,
+     "limit": 1,
+     "unit": "",
+     "sense": "at least",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:U1",
+      "net:P12"
+     ],
+     "what": "whether something feeds its pin VDDB",
+     "value": 1.0,
+     "limit": 1,
+     "unit": "",
+     "sense": "at least",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:U1",
+      "net:P12"
+     ],
+     "what": "whether something feeds its pin VDDA",
+     "value": 1.0,
+     "limit": 1,
+     "unit": "",
+     "sense": "at least",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:U2",
+      "net:PVA"
+     ],
+     "what": "whether something feeds its pin IN",
+     "value": 1.0,
+     "limit": 1,
+     "unit": "",
+     "sense": "at least",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:U3",
+      "net:PVA"
+     ],
+     "what": "whether something feeds its pin +IN",
+     "value": 1.0,
+     "limit": 1,
+     "unit": "",
+     "sense": "at least",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:U3",
+      "net:PVA"
+     ],
+     "what": "whether something feeds its pin +IN",
+     "value": 1.0,
+     "limit": 1,
+     "unit": "",
+     "sense": "at least",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:U4",
+      "net:M33"
+     ],
+     "what": "whether something feeds its pin VCCI",
+     "value": 1.0,
+     "limit": 1,
+     "unit": "",
+     "sense": "at least",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:U4",
+      "net:M33"
+     ],
+     "what": "whether something feeds its pin VCCI",
+     "value": 1.0,
+     "limit": 1,
+     "unit": "",
+     "sense": "at least",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:U4",
+      "net:M12"
+     ],
+     "what": "whether something feeds its pin VDDB",
+     "value": 1.0,
+     "limit": 1,
+     "unit": "",
+     "sense": "at least",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:U4",
+      "net:VA"
+     ],
+     "what": "whether something feeds its pin VDDA",
+     "value": 1.0,
+     "limit": 1,
+     "unit": "",
+     "sense": "at least",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:U5",
+      "net:M33"
+     ],
+     "what": "whether something feeds its pin VCCI",
+     "value": 1.0,
+     "limit": 1,
+     "unit": "",
+     "sense": "at least",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:U5",
+      "net:M33"
+     ],
+     "what": "whether something feeds its pin VCCI",
+     "value": 1.0,
+     "limit": 1,
+     "unit": "",
+     "sense": "at least",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:U5",
+      "net:M12"
+     ],
+     "what": "whether something feeds its pin VDDB",
+     "value": 1.0,
+     "limit": 1,
+     "unit": "",
+     "sense": "at least",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:U5",
+      "net:VB"
+     ],
+     "what": "whether something feeds its pin VDDA",
+     "value": 1.0,
+     "limit": 1,
+     "unit": "",
+     "sense": "at least",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:U6",
+      "net:M33"
+     ],
+     "what": "whether something feeds its pin VDD",
+     "value": 1.0,
+     "limit": 1,
+     "unit": "",
+     "sense": "at least",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:U6",
+      "net:M33"
+     ],
+     "what": "whether something feeds its pin VDDA",
+     "value": 1.0,
+     "l

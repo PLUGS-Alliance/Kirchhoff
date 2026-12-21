@@ -1,0 +1,7 @@
+-- The proofs of the contracts in src/: the held ratio lies between its bounds.
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+from Rattle.classspec.crate.needs use hold-hold-returns-goal
+
+pub hold-hold-returns {𝓁} : hold-hold-returns-goal {𝓁}
+hold-hold-returns known = grind_qf

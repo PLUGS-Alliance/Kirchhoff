@@ -1,0 +1,402 @@
+ "1": "M33A",
+     "2": "GNDM"
+    }
+   },
+   {
+    "op": "pin",
+    "part": "U6",
+    "pin": "VDDA",
+    "net": "M33A"
+   }
+  ],
+  "sha256": "ed6801453f35da37991187de576c3d7c4366c7ba6660c0415bcb96cfc4f0f975",
+  "refused": null
+ },
+ {
+  "name": "set3-S09",
+  "edits": [
+   {
+    "op": "value",
+    "part": "C9",
+    "value": "220 nF"
+   },
+   {
+    "op": "value",
+    "part": "C10",
+    "value": "220 nF"
+   }
+  ],
+  "sha256": "cc02e9bcc0d441f98d4f2af23e18c7a4c2a4ba755b6d94614a938c786fd0eef0",
+  "refused": null
+ },
+ {
+  "name": "set3-S10",
+  "edits": [
+   {
+    "op": "pin",
+    "part": "C39",
+    "pin": "2",
+    "net": "GNDM"
+   }
+  ],
+  "sha256": "9ac4f4720b216467697ed3c86266ecdcaddc0b03012867f5253ee2fc436b85ae",
+  "refused": null
+ },
+ {
+  "name": "set3-S11",
+  "edits": [
+   {
+    "op": "pin",
+    "part": "K1",
+    "pin": "A1",
+    "net": "KD1"
+   },
+   {
+    "op": "pin",
+    "part": "K1",
+    "pin": "A2",
+    "net": "M12"
+   }
+  ],
+  "sha256": "8228f89c1d207a446266f0bca482dd27fd974c6a435392a090d1e020fc78f5aa",
+  "refused": null
+ },
+ {
+  "name": "set3-S12",
+  "edits": [
+   {
+    "op": "pin",
+    "part": "R22",
+    "pin": "1",
+    "net": "HRET"
+   },
+   {
+    "op": "pin",
+    "part": "R22",
+    "pin": "2",
+    "net": "BRET"
+   }
+  ],
+  "sha256": "31e6e71c44c440cf25950f327a8ab2fa6e78393b5111e728da353482dbc97df6",
+  "refused": null
+ },
+ {
+  "name": "set3-S13",
+  "edits": [
+   {
+    "op": "remove",
+    "part": "C33"
+   }
+  ],
+  "sha256": "99cd36ba5c571ef1093b7d8a5bd380f0a08254c88c8a30871d5f7ba5eed9bc22",
+  "refused": null
+ },
+ {
+  "name": "set3-S14",
+  "edits": [
+   {
+    "op": "value",
+    "part": "C11",
+    "value": "22 uF"
+   }
+  ],
+  "sha256": "2cae9a4342cd43838b8c622cdc508de58047fdb5941caaed0d749f67287a722f",
+  "refused": null
+ },
+ {
+  "name": "set3-S15",
+  "edits": [
+   {
+    "op": "type",
+    "part": "C24",
+    "type": "film-x2"
+   }
+  ],
+  "sha256": "b3461a6cdb18da8dae90cbb058c84805583f31e47d20f58fb3007ea3812a902d",
+  "refused": null
+ },
+ {
+  "name": "odd-no-part",
+  "edits": [
+   {
+    "op": "value",
+    "part": "R999",
+    "value": "1 ohm"
+   }
+  ],
+  "sha256": "c87b7bb9d8f08de0b8941d5d6d81d23d4be0ad5f1e46be1ad7c8d410f2880b03",
+  "refused": "ValueError: there is no part R999\n"
+ },
+ {
+  "name": "odd-transformer",
+  "edits": [
+   {
+    "op": "value",
+    "part": "T1",
+    "value": "1 mH"
+   }
+  ],
+  "sha256": "7fc337bfd3a50df13a67ad0bb647a986292a0976dd18205895f8879ef5fe7817",
+  "refused": "ValueError: a transformer is set in the stage\n"
+ },
+ {
+  "name": "odd-no-type",
+  "edits": [
+   {
+    "op": "type",
+    "part": "R1",
+    "type": "nobody-knows-it"
+   }
+  ],
+  "sha256": "4c2961a0807a682491501aa4cba46408fff8ce4ee857222450654a7af7b01197",
+  "refused": "ValueError: there is no type nobody-knows-it\n"
+ },
+ {
+  "name": "odd-no-pin",
+  "edits": [
+   {
+    "op": "pin",
+    "part": "R1",
+    "pin": "9",
+    "net": "PV"
+   }
+  ],
+  "sha256": "3fbe2d602c4b03511475ad6d1596786e3b50e7e94a63afa08a29aa32e8fb6822",
+  "refused": "ValueError: R1 has no pin 9\n"
+ },
+ {
+  "name": "odd-no-number",
+  "edits": [
+   {
+    "op": "control",
+    "name": "nothing",
+    "value": "1"
+   }
+  ],
+  "sha256": "467821d832d1cc6d4f5ca511cbf3b2cccf11d11189dbc2073bf658ce5d993c95",
+  "refused": "ValueError: the program has no number nothing\n"
+ },
+ {
+  "name": "odd-no-edit",
+  "edits": [
+   {
+    "op": "paint",
+    "part": "R1"
+   }
+  ],
+  "sha256": "a31edc08e8b27bd2024c868dda2d7b6775d36aed02137a7d279d4e129816bfd1",
+  "refused": "ValueError: there is no edit paint\n"
+ },
+ {
+  "name": "odd-add-no-type",
+  "edits": [
+   {
+    "op": "add",
+    "part": "R90",
+    "type": "nobody",
+    "pins": {
+     "1": "PV",
+     "2": "PGND"
+    }
+   }
+  ],
+  "sha256": "af99d5a7072422a60b0d52eef519a7aa08a130d5f01d127d60f07be95e51cf3f",
+  "refused": "ValueError: there is no type nobody\n"
+ },
+ {
+  "name": "odd-add-resistor",
+  "edits": [
+   {
+    "op": "add",
+    "part": "R90",
+    "type": "chip-1206",
+    "value": "10 ohm",
+    "pins": {
+     "1": "LF",
+     "2": "NF"
+    }
+   }
+  ],
+  "sha256": "d293e59bc3fdd069ec91e4cbe11cb0b2a6566730ac42daeda47bba03b15e369d",
+  "refused": null
+ },
+ {
+  "name": "odd-add-cap",
+  "edits": [
+   {
+    "op": "add",
+    "part": "C90",
+    "type": "chip-1206",
+    "value": "10 nF",
+    "pins": {
+     "1": "LF",
+     "2": "NEWNET"
+    }
+   }
+  ],
+  "sha256": "4ebc932df57479b4fb7a56300ecd27e5d96e9fadae7aa3ac2acd7fadf3a2acd6",
+  "refused": null
+ },
+ {
+  "name": "odd-add-over",
+  "edits": [
+   {
+    "op": "add",
+    "part": "R1",
+    "type": "chip-1206",
+    "value": "10 ohm",
+    "pins": {
+     "1": "LF",
+     "2": "NF"
+    }
+   }
+  ],
+  "sha256": "0f02a7b87aabd585c58e0cb93a3a87aa92078047aee9fc48b02fdd887d2dfb48",
+  "refused": null
+ },
+ {
+  "name": "odd-new-net-beside",
+  "edits": [
+   {
+    "op": "pin",
+    "part": "R1",
+    "pin": "2",
+    "net": "NEWNET"
+   }
+  ],
+  "sha256": "62f6298cc90507d0e970fee29fa042ae1b7706e437f5a57c3d9eaaf534233cf9",
+  "refused": null
+ },
+ {
+  "name": "odd-new-net-unplugged",
+  "edits": [
+   {
+    "op": "pin",
+    "part": "R1",
+    "pin": "2",
+    "net": null
+   }
+  ],
+  "sha256": "95d48b5817ee7ede73ad85241d11bcf4493ff6c5ba28c20f0bc63a2002d24198",
+  "refused": null
+ },
+ {
+  "name": "odd-remove-join",
+  "edits": [
+   {
+    "op": "remove",
+    "part": "F1",
+    "join": [
+     "L",
+     "LG"
+    ]
+   }
+  ],
+  "sha256": "998bc69b34ecd8d5baa22b9b465af267f6cd2a22b7f2cfe3041987b7827c6ce6",
+  "refused": null
+ },
+ {
+  "name": "odd-remove-join-short",
+  "edits": [
+   {
+    "op": "remove",
+    "part": "F1",
+    "join": [
+     "L"
+    ]
+   }
+  ],
+  "sha256": "343abd3624b72b9c45cb2f01f32c0b2dd80619fe2411a7ffadeb9048256cd7f2",
+  "refused": "ValueError: not enough values to unpack (expected 2, got 1)\n"
+ },
+ {
+  "name": "odd-two",
+  "edits": [
+   {
+    "op": "value",
+    "part": "R22",
+    "value": "200 mohm"
+   },
+   {
+    "op": "control",
+    "name": "low_frequency",
+    "value": "55 Hz"
+   }
+  ],
+  "sha256": "a68d5383c5976ac323554cfc1352022c614a51d919778e7ae9bd0e2a67aba54f",
+  "refused": null
+ },
+ {
+  "name": "odd-two-new-nets",
+  "edits": [
+   {
+    "op": "pin",
+    "part": "R1",
+    "pin": "2",
+    "net": "N1X"
+   },
+   {
+    "op": "pin",
+    "part": "R2",
+    "pin": "1",
+    "net": "N2X"
+   }
+  ],
+  "sha256": "01801c0a8fad14ce1094335ff80f376334de5e78cb8ce9ddd4c371cb1473360f",
+  "refused": null
+ },
+ {
+  "name": "odd-missing-key",
+  "edits": [
+   {
+    "op": "value",
+    "part": "R22"
+   }
+  ],
+  "sha256": "26ced40f5b30351790b346f5c901795961251b78d761d196f586bf01df1b29bc",
+  "refused": "KeyError: 'value'\n"
+ },
+ {
+  "name": "odd-no-op",
+  "edits": [
+   {
+    "part": "R22"
+   }
+  ],
+  "sha256": "41bd04b310c15c01358a1042e6092334860b0907c09e21349ee1cece54b997a8",
+  "refused": "KeyError: 'op'\n"
+ },
+ {
+  "name": "odd-list-part",
+  "edits": [
+   {
+    "op": "value",
+    "part": [
+     "R22"
+    ],
+    "value": "1 ohm"
+   }
+  ],
+  "sha256": "4db0c8ef4eca009731095214cf94e87810142f1043b78e333d9781be67845ead",
+  "refused": "TypeError: unhashable type: 'list'\n"
+ },
+ {
+  "name": "odd-int-pin",
+  "edits": [
+   {
+    "op": "pin",
+    "part": "R1",
+    "pin": 2,
+    "net": "PV"
+   }
+  ],
+  "sha256": "c5c5fe836cb6452798ce2dcb4e1d7d1c6f1d054e0c3ae2b6d68574443c2f1dcb",
+  "refused": "ValueError: R1 has no pin 2\n"
+ },
+ {
+  "name": "odd-empty",
+  "edits": [],
+  "sha256": "1734051c69cddbe0ed67a0720145e4996102425aeeb684fcaec71b713d65f35a",
+  "refused": null
+ }
+]

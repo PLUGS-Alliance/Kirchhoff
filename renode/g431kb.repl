@@ -1,0 +1,82 @@
+// STM32G431KB for Renode 1.17.1. Renode has no STM32G4 platform; this one is ours.
+// Renode's own models: CPU (cortex-m4f), NVIC with SysTick, MPU (inside the CPU), memories, GPIO ports,
+// TIM1 and TIM2 (STM32_Timer), IWDG (STM32_IndependentWatchdog).
+// Our stand-ins (G4StandIns.cs): RCC, FLASH interface, PWR, OPAMP, TIM6, ADC1/ADC2.
+// Sizes and places: ST's CMSIS header stm32g431xx.h and firmware/link.ld. RM0440 itself wasn't read.
+
+// 128 KB flash, also seen at 0 when the chip boots from main flash (BOOT0 = 0).
+flash: Memory.MappedMemory @ {
+        sysbus 0x08000000;
+        sysbus 0x00000000
+    }
+    size: 0x20000
+
+// SRAM1 16 KB + SRAM2 6 KB, contiguous at 0x20000000 (link.ld uses these 22 KB).
+sram: Memory.MappedMemory @ sysbus 0x20000000
+    size: 0x5800
+
+// CCM SRAM 10 KB at 0x10000000, also mapped right after SRAM2.
+ccm: Memory.MappedMemory @ {
+        sysbus 0x10000000;
+        sysbus 0x20005800
+    }
+    size: 0x2800
+
+nvic: IRQControllers.NVIC @ sysbus 0xE000E000
+    priorityMask: 0xF0
+    systickFrequency: 170000000
+    IRQ -> cpu@0
+
+cpu: CPU.CortexM @ sysbus
+    cpuType: "cortex-m4f"
+    nvic: nvic
+    numberOfMPURegions: 8
+
+// GPIO reset values, from memory of RM0440 (E): port A MODER 0xABFFFFFF, port B 0xFFFFFEBF.
+gpioPortA: GPIOPort.STM32_GPIOPort @ sysbus <0x48000000, +0x400>
+    modeResetValue: 0xABFFFFFF
+    outputSpeedResetValue: 0x0C000000
+    pullUpPullDownResetValue: 0x64000000
+    [0-15] -> probe@[0-15]
+
+gpioPortB: GPIOPort.STM32_GPIOPort @ sysbus <0x48000400, +0x400>
+    modeResetValue: 0xFFFFFEBF
+    pullUpPullDownResetValue: 0x00000100
+    [0-15] -> probe@[16-31]
+
+// A logic analyser on the pins, not a chip part. On the bus only to be reachable from the monitor.
+probe: StandIns.PinProbe @ sysbus <0x60000000, +0x10>
+
+// TIM1 (advanced, 16-bit) and TIM2 (32-bit): Renode's model. The firmware enables none of their interrupts.
+tim1: Timers.STM32_Timer @ sysbus <0x40012C00, +0x400>
+    frequency: 170000000
+    initialLimit: 0xFFFF
+    IRQ -> nvic@25
+
+tim2: Timers.STM32_Timer @ sysbus <0x40000000, +0x400>
+    frequency: 170000000
+    initialLimit: 0xFFFFFFFF
+    IRQ -> nvic@28
+
+// TIM6 with TRGO: stand-in.
+tim6: StandIns.G4_BasicTimer @ sysbus <0x40001000, +0x400>
+    frequency: 170000000
+    TRGO -> adc12@0
+    IRQ -> nvic@54
+
+// ADC1, ADC2 and their common registers: stand-in. ADC clock = HCLK/4 (CKMODE = 3).
+adc12: StandIns.G4_ADC12 @ sysbus <0x50000000, +0x400>
+    adcClock: 42500000
+    IRQ -> nvic@18
+
+// IWDG on the 32 kHz LSI: Renode's model.
+iwdg: Timers.STM32_IndependentWatchdog @ sysbus <0x40003000, +0x400>
+    frequency: 32000
+
+rcc: StandIns.G4_RCC @ sysbus <0x40021000, +0x400>
+
+flashif: StandIns.G4_FLASH @ sysbus <0x40022000, +0x400>
+
+pwr: StandIns.G4_PWR @ sysbus <0x40007000, +0x400>
+
+opamp: StandIns.G4_OPAMP @ sysbus <0x40010000, +0x400>

@@ -1,0 +1,17 @@
+load("@rattle//bazel:rules.bzl", "rattle_library", "rattle_test")
+
+# It calls the C library's posix_spawnp and waitpid, which no proof covers. See README.md.
+rattle_library(
+    name = "run",
+    cc_deps = [],
+    proved = False,
+    visibility = ["//visibility:public"],
+    deps = ["@rattle//library/std"],
+)
+
+rattle_test(
+    name = "run_test",
+    cc_deps = [],
+    crate = ":run",
+    proved = False,
+)

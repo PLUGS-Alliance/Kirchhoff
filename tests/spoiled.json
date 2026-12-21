@@ -1,0 +1,100 @@
+{
+  "about": "The cases that spoil the micro-inverter one thing at a time, to see whether the stations notice: tests/stations.py and its Rattle port spoil/ read them here. Each case has a title, whether it is faulty (1) or sound (0), and its edits. An edit of the device file sets fields of an object at a path, as Python's dict.update does (a field it has keeps its place; a new one goes at the end), sets fields of the items of a list whose field matches, or turns an object's fields round. An edit of the board picks an edit of board.jsonl (by part, by net and tool, or the straight tracks) and drops, moves, shortens, halves, splits or copies it, or adds a new one whose figures can be taken from another, or turns the copper round, or drops the last. An edit of the circuit picks a column of an answer of ngspice and changes it: scaled, added to, rolled by rows, set to 0 every so many rows, a NaN in the middle row, 0 after the switch opened, or noise. In a title, {column} is the column's name.",
+  "sources": ["tests/stations.py"],
+  "design": "devices/micro-inverter.json",
+  "spoiled": "spoiled",
+  "firmware": "firmware",
+  "schematic": {
+    "station": "schematic",
+    "cases": [
+      {"title": "a divider ten times too high for the controller", "faulty": 1, "edits": [{"set": ["parts", "R29"], "to": {"ohms": "80.6 kohm", "value": "80.6 kohm"}}]},
+      {"title": "a driver with no supply on one side", "faulty": 1, "edits": [{"set": ["parts", "U1", "pins"], "to": {"VDDA": null}}]},
+      {"title": "a driver that stands on the wrong half of the bridge", "faulty": 1, "edits": [{"set": ["parts", "U4", "pins"], "to": {"VSSA": "KB"}}]},
+      {"title": "a resistor across the insulation", "faulty": 1, "edits": [{"set": ["parts"], "to": {"R99": {"type": "chip-1206", "pins": {"1": "GNDP", "2": "GNDM"}, "value": "1 Mohm", "ohms": "1 Mohm", "tolerance": "1 %"}}}]},
+      {"title": "two outputs of the controller on one net", "faulty": 1, "edits": [{"set": ["parts", "U6", "pins"], "to": {"PA9": "IN1"}}]},
+      {"title": "an input that nothing sets", "faulty": 1, "edits": [{"set": ["parts", "U6", "pins"], "to": {"PA11": null}}]},
+      {"title": "a 50 V capacitor across the mains", "faulty": 1, "edits": [{"set": ["parts", "C24"], "to": {"type": "mlcc-50V"}}]},
+      {"title": "a gate on the panel side driven from the mains side", "faulty": 1, "edits": [{"set": ["parts", "R3", "pins"], "to": {"1": "OAL"}}]},
+      {"title": "the 100 V regulator fed from the mains side", "faulty": 1, "edits": [{"set": ["parts", "U2", "pins"], "to": {"IN": "LINK", "EN": "LINK"}}]},
+      {"title": "a 100 V switch where 180 V comes", "faulty": 1, "edits": [{"set_where": ["types", "fet-200", "pins"], "field": "pin", "is": "2", "to": {"max": "100 V"}}]},
+      {"title": "the regulator set to 1.3 V more than its feedback takes", "faulty": 1, "edits": [{"set": ["parts", "R7"], "to": {"ohms": "10 kohm", "value": "10 kohm"}}]},
+      {"title": "an output diode of 600 V", "faulty": 1, "edits": [{"set_where": ["types", "diode-sic", "pins"], "field": "pin", "is": "2", "to": {"min": "-600 V"}}]},
+      {"title": "the output diode the wrong way round", "faulty": 1, "edits": [{"set": ["parts", "D3", "pins"], "to": {"K": "SA1", "A": "LINK"}}]},
+      {"title": "the controller on the 12 V supply", "faulty": 1, "edits": [{"set": ["parts", "U6", "pins"], "to": {"VDD": "M12", "VDDA": "M12"}}]},
+      {"title": "a brighter or dimmer light", "faulty": 0, "edits": [{"set": ["parts", "R40"], "to": {"ohms": "2.2 kohm", "value": "2.2 kohm"}}]},
+      {"title": "a weaker pull at a gate", "faulty": 0, "edits": [{"set": ["parts", "R5"], "to": {"ohms": "22 kohm", "value": "22 kohm"}}]},
+      {"title": "one more capacitor on the supply", "faulty": 0, "edits": [{"set": ["parts"], "to": {"C99": {"type": "mlcc-50V", "pins": {"1": "M33", "2": "GNDM"}, "value": "100 nF"}}}]},
+      {"title": "a divider that is true to 0.1 %", "faulty": 0, "edits": [{"set": ["parts", "R29"], "to": {"tolerance": "0.1 %"}}]},
+      {"title": "a diode of 900 V", "faulty": 0, "edits": [{"set_where": ["types", "diode-sic", "pins"], "field": "pin", "is": "2", "to": {"min": "-900 V"}}]},
+      {"title": "the parts in another order", "faulty": 0, "edits": [{"reverse": ["parts"]}]}
+    ]
+  },
+  "board": {
+    "station": "board-judge",
+    "file": "board.jsonl",
+    "copper": ["add_plate", "add_track", "add_via"],
+    "track": "add_track",
+    "plate": "add_plate",
+    "place": "place_part",
+    "straight": {"width": 0.25, "longer_than": 8},
+    "cases": [
+      {"title": "a track left out", "faulty": 1, "edit": {"drop": {"straight": "longest"}}},
+      {"title": "a short track of a divider left out", "faulty": 1, "edit": {"drop": {"net": "VL", "tool": "add_track", "which": "first"}}},
+      {"title": "a track that stops 2 mm early", "faulty": 1, "edit": {"shorten": {"straight": "first"}, "by": 2}},
+      {"title": "a part moved by 1 mm", "faulty": 1, "edit": {"move": {"part": "R29"}, "by": {"x": 1}}},
+      {"title": "a part not placed", "faulty": 1, "edit": {"drop": {"part": "C38"}}},
+      {"title": "the mains on half the copper", "faulty": 1, "edit": {"halve": {"net": "LF", "tool": "add_plate", "which": "longest"}}},
+      {"title": "a via in the copper that carries the link", "faulty": 1, "edit": {"add": "add_via", "args": {"net": "LINK", "x": {"of": {"part": "D3"}, "take": "x"}, "y": {"of": {"part": "D3"}, "take": "y", "plus": 1}, "size": 0.6, "drill": 0.3}}},
+      {"title": "the panel side 4 mm from the mains, on the back", "faulty": 1, "edit": {"add": "add_track", "args": {"net": "GNDP", "side": "back", "width": 0.25, "x0": {"of": {"net": "GNDP", "tool": "add_track", "which": "longest"}, "take": "x0"}, "y0": {"of": {"net": "GNDP", "tool": "add_track", "which": "longest"}, "take": "y0"}, "x1": {"of": {"part": "D3"}, "take": "x"}, "y1": {"of": {"net": "GNDP", "tool": "add_track", "which": "longest"}, "take": "y0"}}}},
+      {"title": "a short between two nets", "faulty": 1, "edit": {"add": "add_plate", "args": {"net": "M33", "side": "front", "x0": {"of": {"part": "D3"}, "take": "x", "plus": -1}, "x1": {"of": {"part": "D3"}, "take": "x", "plus": 1}, "y0": {"of": {"part": "D3"}, "take": "y", "plus": -1}, "y1": {"of": {"part": "D3"}, "take": "y", "plus": 1}}}},
+      {"title": "copper at the very edge", "faulty": 1, "edit": {"add": "add_plate", "args": {"net": "PGND", "side": "back", "x0": 0.3, "x1": 2, "y0": 50, "y1": 52}}},
+      {"title": "a loose piece of copper", "faulty": 1, "edit": {"add": "add_plate", "args": {"net": "PGND", "side": "back", "x0": 3, "x1": 4, "y0": 105, "y1": 106}}},
+      {"title": "two parts in one place", "faulty": 1, "edit": {"move_to": {"part": "R40"}, "at": {"part": "R41"}, "fields": ["x", "y"]}},
+      {"title": "the same track twice", "faulty": 0, "edit": {"copy": {"straight": "first"}}},
+      {"title": "a track in two halves", "faulty": 0, "edit": {"split": {"straight": "longest"}}},
+      {"title": "a plate inside another", "faulty": 0, "edit": {"add": "add_plate", "args": {"net": "LINK", "side": "front", "x0": {"of": {"part": "D3"}, "take": "x", "plus": -2}, "x1": {"of": {"part": "D3"}, "take": "x", "plus": 2}, "y0": {"of": {"part": "D3"}, "take": "y", "plus": 0.5}, "y1": {"of": {"part": "D3"}, "take": "y", "plus": 4.5}}}},
+      {"title": "the copper in another order", "faulty": 0, "edit": {"reverse_copper": true}},
+      {"title": "the last copper for the heat left out", "faulty": 0, "edit": {"drop_last": true}},
+      {"title": "one part turned into itself, with the same place", "faulty": 0, "edit": {"copy": {"part": "R29"}}}
+    ]
+  },
+  "circuit": {
+    "station": "circuit-short",
+    "folder": "circuit",
+    "seed": 7,
+    "time": "time",
+    "currents": {"starts": "i(", "holds": "#branch", "every": 97},
+    "opened": {"deck": "island.cir", "line": "Vopen", "word": 5},
+    "cases": [
+      {"title": "{column} 3 % too large", "faulty": 1, "file": "hard.raw", "column": {"largest_current": "hard.raw"}, "change": {"scale": 1.03}},
+      {"title": "{column} the other way round", "faulty": 1, "file": "hard.raw", "column": {"largest_current": "hard.raw"}, "change": {"scale": -1}},
+      {"title": "the link 20 V too high", "faulty": 1, "file": "hard.raw", "column": "v(link)", "change": {"add": 20}},
+      {"title": "the voltage of a switch 200 rows late", "faulty": 1, "file": "hard.raw", "column": "v(sw1)", "change": {"roll": 200}},
+      {"title": "one current zero for a hundredth of the run", "faulty": 1, "file": "hard.raw", "column": {"largest_current": "hard.raw"}, "change": {"zero_every": 100}},
+      {"title": "not a number in one place", "faulty": 1, "file": "hard.raw", "column": "v(link)", "change": {"nan_at_middle": true}},
+      {"title": "the fuse carries nothing from 50 ms after the switch opened", "faulty": 1, "file": "island.raw", "column": "i(@rf1[i])", "change": {"zero_after_open": 0.05}},
+      {"title": "the line voltage 8 % too high", "faulty": 1, "file": "island.raw", "column": "v(l)", "change": {"scale": 1.08}},
+      {"title": "nothing changed", "faulty": 0, "file": "hard.raw", "column": {"largest_current": "hard.raw"}, "change": {"scale": 1}},
+      {"title": "a current with noise of a millionth", "faulty": 0, "file": "hard.raw", "column": {"largest_current": "hard.raw"}, "change": {"noise_times": 1e-6}},
+      {"title": "the link with noise of a microvolt", "faulty": 0, "file": "hard.raw", "column": "v(link)", "change": {"noise_plus": 1e-6}},
+      {"title": "the fuse current with noise of a millionth", "faulty": 0, "file": "island.raw", "column": "i(@rf1[i])", "change": {"noise_times": 1e-6}}
+    ]
+  },
+  "devices": {
+    "decks": "circuit-decks-short",
+    "station": "circuit-short",
+    "island": "worst-island.json",
+    "cases": [
+      {"title": "a clamp resistor ten times too large", "faulty": 1, "about": "The station passed this one until it also ran diodes that give nothing back: a slow diode empties the clamp.", "edits": [{"set": ["parts", "R1"], "to": {"ohms": "39 kohm", "value": "39 kohm"}}, {"set": ["parts", "R2"], "to": {"ohms": "39 kohm", "value": "39 kohm"}}]},
+      {"title": "a transformer wound so that three times as much leaks", "faulty": 1, "edits": [{"set": ["stage"], "to": {"leak": ["5 %", "?", "design"]}}]},
+      {"title": "a shunt of ten times the resistance", "faulty": 1, "edits": [{"set": ["parts", "R22"], "to": {"ohms": "200 mohm", "value": "200 mohm"}}]},
+      {"title": "an output diode of 400 V", "faulty": 1, "edits": [{"set": ["types", "diode-sic", "model"], "to": {"most_volts": ["400 V", "K", "design"]}}]},
+      {"title": "the output diode the wrong way round, which the schematic check misses", "faulty": 1, "edits": [{"set": ["parts", "D3", "pins"], "to": {"K": "SA1", "A": "LINK"}}]},
+      {"title": "a core of half the section", "faulty": 1, "edits": [{"set": ["types", "flyback", "model"], "to": {"area": ["63.7 mm2", "K", "design"]}}, {"set": ["types", "flyback-sense", "model"], "to": {"area": ["63.7 mm2", "K", "design"]}}]},
+      {"title": "a clamp resistor a tenth smaller", "faulty": 0, "edits": [{"set": ["parts", "R1"], "to": {"ohms": "3.6 kohm", "value": "3.6 kohm"}}, {"set": ["parts", "R2"], "to": {"ohms": "3.6 kohm", "value": "3.6 kohm"}}]},
+      {"title": "a transformer of a fifth less inductance", "faulty": 0, "about": "We first took this for a fault. For the same power, less inductance means less flux, and no limit is broken.", "edits": [{"set": ["stage"], "to": {"magnetising": ["4.3 uH", "E", "design"]}}]},
+      {"title": "a transformer that leaks a little less", "faulty": 0, "edits": [{"set": ["stage"], "to": {"leak": ["1.3 %", "?", "design"]}}]},
+      {"title": "an output diode of 900 V", "faulty": 0, "edits": [{"set": ["types", "diode-sic", "model"], "to": {"most_volts": ["900 V", "K", "design"]}}]}
+    ]
+  }
+}

@@ -6,7 +6,7 @@ import copy, json, math, pathlib, subprocess, sys, tempfile
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE / 'faults')]
-import complete, family, faults, rooms, score, scorecard, small
+import complete, family, faults, stations, score, scorecard, small
 from deck import Circuit, si
 
 REFERENCE = json.loads((HERE / 'reference.json').read_text())
@@ -48,7 +48,7 @@ def names_dont_matter():
 
 
 def a_fuse_in_each_line():
-    """The trip room knows the neutral's relay by the terminal's net, so a fuse before it has to go."""
+    """The trip station knows the neutral's relay by the terminal's net, so a fuse before it has to go."""
     hand_in = copy.deepcopy(REFERENCE)
     parts = hand_in['parts']
     parts['F9'] = {'type': parts['F1']['type'], 'pins': {'1': 'N', '2': 'NG'}}
@@ -61,10 +61,10 @@ def a_fuse_in_each_line():
 
 
 def the_control_board_holds():
-    got = small.small(Circuit(DEVICE), rooms.finding, rooms.room)
+    got = small.small(Circuit(DEVICE), stations.finding, stations.station)
     assert got['verdict'] == 'pass', got['says']
     for edit in ({'op': 'remove', 'part': 'R9'}, {'op': 'remove', 'part': 'D9'}, {'op': 'value', 'part': 'R22', 'value': '200 mohm'}):
-        broken = small.small(Circuit(faults.apply(DEVICE, [edit])), rooms.finding, rooms.room)
+        broken = small.small(Circuit(faults.apply(DEVICE, [edit])), stations.finding, stations.station)
         assert broken['verdict'] == 'fail', edit
 
 
@@ -85,18 +85,18 @@ def a_planted_number_keeps_its_source():
 
 def noise_has_a_margin():
     """A design that was 0.4 dB under the limit for noise had its margin told by a voltage far from its limit."""
-    noise = {'room': 'noise', 'findings': [{'on': ['net:L'], 'what': 'noise over the limit', 'value': -0.4, 'limit': 0.0, 'unit': 'dB', 'sense': 'at most', 'holds': True}]}
+    noise = {'station': 'noise', 'findings': [{'on': ['net:L'], 'what': 'noise over the limit', 'value': -0.4, 'limit': 0.0, 'unit': 'dB', 'sense': 'at most', 'holds': True}]}
     share, _ = score.least_margin([noise])
     assert abs(share - 0.045) < 0.001
 
 
 def the_faults_that_got_through_once():
-    """Every planted fault that the rooms missed in three sets, and every sound change of them. No simulation: the rules of the control board alone."""
+    """Every planted fault that the stations missed in three sets, and every sound change of them. No simulation: the rules of the control board alone."""
     for path in sorted((HERE.parent / 'results' / 'faults').glob('set-[123].json')):
         kept = json.loads(path.read_text())
         for row in kept['rows']:
             if row['sound'] or row['id'] in kept['missed']:
-                got = small.small(Circuit(family.derive(faults.apply(DEVICE, row['edits']))), rooms.finding, rooms.room)
+                got = small.small(Circuit(family.derive(faults.apply(DEVICE, row['edits']))), stations.finding, stations.station)
                 broken = [f['what'] for f in got['findings'] if not f['holds']]
                 assert bool(broken) != row['sound'], (path.name, row['id'], broken)
 
@@ -106,7 +106,7 @@ def a_part_on_the_controls_ground_is_in_the_deck():
     from deck import Run, write
     moved = copy.deepcopy(DEVICE)
     moved['parts']['C39']['pins']['2'] = 'GNDM'
-    decks = [write(Circuit(family.derive(device)), Run(stage='mean'), 'a run').text(2e-6, 0.01).split('\n') for device in (DEVICE, moved)]
+    decks = [write(Circuit(family.derive(device)), Run(stage='mean', stop=1 / 120), 'a run').text(2e-6, 0.01).split('\n') for device in (DEVICE, moved)]
     assert [row for row in decks[0] if 'c39' in row.lower()] == [row for row in decks[1] if 'c39' in row.lower()] != []
 
 
@@ -122,8 +122,8 @@ def the_scorecard_adds_up():
 
 def a_requirement_names_a_figure_that_is_there():
     """A requirement that points at nothing would look like one that holds."""
-    found = json.loads((HERE.parent / 'results/micro-inverter/findings.json').read_text())['rooms']
-    for check in ({'room': 'nowhere'}, {'room': 'trip', 'what': 'a figure that was renamed'}, {'stage': 99, 'what': 'anything'},
+    found = json.loads((HERE.parent / 'results/micro-inverter/findings.json').read_text())['stations']
+    for check in ({'station': 'nowhere'}, {'station': 'trip', 'what': 'a figure that was renamed'}, {'stage': 99, 'what': 'anything'},
                   {'stage': 5, 'check': 'teardown check', 'what': 'a figure that was renamed'}):
         try:
             scorecard.look_up(check, found)
@@ -131,8 +131,60 @@ def a_requirement_names_a_figure_that_is_there():
             continue
         raise AssertionError(f'{check} was found')
     worse = copy.deepcopy(found)
-    next(f for r in worse if r['room'] == 'trip' for f in r['findings'] if f['what'] == 'longest island')['holds'] = False
-    assert scorecard.look_up({'room': 'trip', 'what': 'longest island'}, worse)['holds'] is False
+    next(f for r in worse if r['station'] == 'trip' for f in r['findings'] if f['what'] == 'longest island')['holds'] = False
+    assert scorecard.look_up({'station': 'trip', 'what': 'longest island'}, worse)['holds'] is False
+
+
+# Facts that were written in more than one place and are now written once (DATA-MODEL.md, "Facts written once"): each
+# with its one home and the ways a second copy was written before. Results, prose and test fixtures may quote them.
+ONCE = {
+    'the files the stamp hashes as the graders': ('engine/engine.json', [r"""['"]stages/\*\.py['"]"""]),
+    'which way each figure is better': ('engine/engine.json', [r"""(['"])loss\1\s*(:|=>)\s*(Ok\()?\s*(['"]less['"]|-1)"""]),
+    'the clamp of a ratio': ('engine/engine.json', [r"""LEAST_RATIO|MOST_RATIO|(least|most)_ratio['"]?\s*:\s*\d"""]),
+    'the circuit stations and their order': ('bench/circuit.json', [r"""['"]loads['"],\s*['"]surge['"],\s*['"]closing['"]""", r"""['"]small['"],\s*['"]broken['"]"""]),
+    'the low line': ('bench/circuit.json', [r"""(low_line|low_mains)['"]?\s*:\s*\d""", r"""voltage[^\n]{0,40}\*\s*0\.9\b"""]),
+    'the fields every stamp must have': ('engine/engine.json', [r"""['"]specification['"],\s*['"]tests['"],\s*['"]bench['"],\s*['"]pool['"]"""]),
+    'the folders of the pool': ('engine/engine.json', [r"""['"]bench/faults['"],\s*['"]results/faults['"]"""]),
+    # Added on 21 December 2026 (DATA-MODEL.md, "Facts written once", the second pass).
+    'where the limits file is': (('bench/spec.py', 'spec/pinned/src/lib.rs'), [r"""requirements/limits/\{""", r"""['"]requirements['"]\s*/\s*['"]limits['"]"""]),
+    'the trip time in the full run\'s headline': ('requirements/limits/micro-inverter.json', [r"""['"]island['"]:\s*\[\s*['"]160 ms""", r"""0\.16 s trip"""]),
+    'the start charge of a drive in the house': ('devices/micro-inverter.json', [r"""['"]drive_start['"]""", r"""\bvolts \* 0\.9\b"""]),
+    'the twin\'s program': ('engine/engine.json', [r"""['"]program['"]:\s*['"]bazel-bin/twin/twin['"]""", r"""(ROOT|parent|root)\b[^\n]{0,8}['"]bazel-bin/twin/twin['"]"""]),
+    'how much of the twin\'s words are kept': ('engine/engine.json', [r"""['"]keep_said['"]:\s*400""", r"""['"]says['"]: said\[:400\]""", r"""\]\[0\]\[:300\]"""]),
+    'the highest and lowest good mains and the wait, in the control board\'s rules': ('requirements/limits/micro-inverter.json', [
+        r"""['"]high_voltage['"]:\s*\[\s*['"]110 %""", r"""\*\s*1\.1\s*\*\s*(math\.sqrt|2\.0f64)""", r"""\*\s*1\.1\s*$""", r"""\(0\.88\s*\*""",
+        r"""\(H10\)['"]\)?,[^\n]*\b300\.0\b"""]),
+    'the mains\' frequency, in the control board\'s rules': ('devices/micro-inverter.json', [
+        r"""['"]frequency['"]:\s*\[['"]60 Hz""", r"""(math\.pi|PI) \* 60(\.0)? \* (late|si\()""", r"""1\.5e-3 / 120\b"""]),
+    'the rules in stage 8\'s words': ('requirements/limits/micro-inverter.json', [
+        r"""['"]wait['"]:\s*\[\s*['"]300 s""", r"""under 300 s \(H1""", r"""over 20 % \(H1\)""", r"""more than 20 % in 1 s"""]),
+}
+
+
+def each_fact_is_written_once():
+    import re
+    root = HERE.parent
+    tracked = subprocess.run(['git', '-C', str(root), 'ls-files'], capture_output=True, text=True, check=True).stdout.split()
+    quoted = ('results/', 'fixtures/')
+    fixture = ('/given/', '/golden/', '/tests/')
+    looked = [f for f in tracked if f != 'bench/test.py' and not f.startswith(quoted) and not any(part in '/' + f for part in fixture)
+              and not f.endswith(('tests.rs', '.md', '.svg', '.html', '.jsonl', '.woff2', '.pdf', '.png', '.txt'))]
+    texts = {}
+    for f in looked:
+        try:
+            texts[f] = (root / f).read_text(encoding='utf-8')
+        except (OSError, UnicodeDecodeError):
+            continue
+    copies = []
+    for fact, (home, patterns) in ONCE.items():
+        # A home is one file, or a Python program and its own Rattle port while both run (DATA-MODEL.md).
+        homes = (home,) if isinstance(home, str) else home
+        for one in homes:
+            assert any(re.search(p, texts[one]) for p in patterns), f'{fact}: {one} no longer holds it'
+        for f, text in texts.items():
+            if f not in homes and any(re.search(p, text) for p in patterns):
+                copies.append(f'{fact}: {f} has a copy; its home is {" and ".join(homes)}')
+    assert not copies, '\n'.join(copies)
 
 
 def the_scorecard_is_of_this_run():
@@ -145,6 +197,6 @@ def the_scorecard_is_of_this_run():
 
 
 if __name__ == '__main__':
-    for test in (units, the_reference_is_whole, last_night_lacks_its_relays, names_dont_matter, a_fuse_in_each_line, the_control_board_holds, a_planted_number_keeps_its_source, two_switches_may_share_a_place, noise_has_a_margin, the_faults_that_got_through_once, a_part_on_the_controls_ground_is_in_the_deck, the_scorecard_adds_up, a_requirement_names_a_figure_that_is_there, the_scorecard_is_of_this_run):
+    for test in (each_fact_is_written_once, units, the_reference_is_whole, last_night_lacks_its_relays, names_dont_matter, a_fuse_in_each_line, the_control_board_holds, a_planted_number_keeps_its_source, two_switches_may_share_a_place, noise_has_a_margin, the_faults_that_got_through_once, a_part_on_the_controls_ground_is_in_the_deck, the_scorecard_adds_up, a_requirement_names_a_figure_that_is_there, the_scorecard_is_of_this_run):
         test()
         print('ok  ', test.__name__.replace('_', ' '))

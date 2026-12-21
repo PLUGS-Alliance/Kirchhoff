@@ -1,20 +1,25 @@
 #!/usr/bin/env python3
 """Puts a whole run into the results that the repository keeps, and that the viewer reads.
 
-    python3 tests/keep.py CARRIED ROOMS RESULTS
+    python3 tests/keep.py CARRIED STATIONS RESULTS
 
-CARRIED is the folder that `carry.py` filled, ROOMS the one of `bench/rooms.py`, and RESULTS such as
-`results/micro-inverter`. `verdicts.txt` holds what each room of the twin printed, and `findings.json` the figures of the
-rooms that write them one by one.
+CARRIED is the folder that `carry.py` filled, STATIONS the one of `bench/stations.py`, and RESULTS such as
+`results/micro-inverter`. `verdicts.txt` holds what each station of the twin printed, and `findings.json` the figures of the
+stations that write them one by one.
 """
 import json, pathlib, shutil, sys
 
-TWIN = ('schematic', 'firmware', 'trip', 'relay', 'jump', 'sun', 'house', 'wave', 'circuit', 'board', 'factory', 'heat', 'heat-answer')
-FILES = ('board.jsonl', 'board.svg', 'heat.svg', 'trip.json', 'worst-island.json', 'firmware.json', 'release.json')
+# The stations whose words are kept, and the files copied: tests/run.json's keep.
+KEEP = json.loads((pathlib.Path(__file__).resolve().parent / 'run.json').read_text())['keep']
+TWIN = tuple(KEEP['twin'])
+FILES = tuple(KEEP['files'])
+# A path of this machine starts in one of these top folders; the first is refused in the results.
+MACHINE = tuple(f'/{top}/' for top in KEEP['paths']['machine'])
+REFUSED = f"/{KEEP['paths']['refused']}/"
 
 
 def main():
-    carried, rooms, results = map(pathlib.Path, sys.argv[1:4])
+    carried, stations, results = map(pathlib.Path, sys.argv[1:4])
     results.mkdir(parents=True, exist_ok=True)
     said = []
     for name in TWIN:
@@ -22,12 +27,12 @@ def main():
         said.append(f'== {name}\n' + (path.read_text().strip() if path else 'not run'))
     text = '\n'.join(said) + '\n'
     found = [json.loads(path.read_text()) for path in sorted(carried.glob('**/findings-*.json'))]
-    found += json.loads((rooms / "rooms.json").read_text())["rooms"] if (rooms / 'rooms.json').exists() else []
-    told = json.dumps({'device': 'the run that verdicts.txt is of', 'rooms': found}, indent=1)
+    found += json.loads((stations / "stations.json").read_text())["stations"] if (stations / 'stations.json').exists() else []
+    told = json.dumps({'device': 'the run that verdicts.txt is of', 'stations': found}, indent=1)
     for what in (text, told):
-        if '/home/' in what or '/tmp/' in what:
-            text, told = (w.replace(str(carried), '.').replace(str(rooms), '.') for w in (text, told))
-    if '/home/' in text + told:
+        if any(mark in what for mark in MACHINE):
+            text, told = (w.replace(str(carried), '.').replace(str(stations), '.') for w in (text, told))
+    if REFUSED in text + told:
         raise SystemExit('a path of this machine is in the results')
     (results / 'verdicts.txt').write_text(text)
     (results / 'findings.json').write_text(told + '\n')
@@ -41,8 +46,8 @@ def main():
     if (carried / 'factory').is_dir():
         shutil.rmtree(results / 'factory', ignore_errors=True)
         shutil.copytree(carried / 'factory', results / 'factory')
-    bad = [room['room'] for room in found if room['verdict'] == 'fail']
-    print(f'{len(found)} rooms with figures, {sum(len(r["findings"]) for r in found)} figures. Failing: {", ".join(bad) or "none"}')
+    bad = [station['station'] for station in found if station['verdict'] == 'fail']
+    print(f'{len(found)} stations with figures, {sum(len(r["findings"]) for r in found)} figures. Failing: {", ".join(bad) or "none"}')
 
 
 if __name__ == '__main__':

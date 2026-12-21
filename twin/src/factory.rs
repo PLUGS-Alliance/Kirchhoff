@@ -1,4 +1,4 @@
-//! The factory room: writes the files that a board maker and an assembler take, and then reads them back. What it reads is
+//! The factory check: writes the files that a board maker and an assembler take, and then reads them back. What it reads is
 //! held against the board that the proved crate released, and measured once more, so nobody has to trust the writer.
 
 use crate::build::judge;
@@ -25,12 +25,12 @@ pub struct Bit {
     pub net: String,
 }
 
-/// The board as its edits made it, from the board room's log.
+/// The board as its edits made it, from the board check's log.
 pub fn replay(out: &str) -> Result<Drawn, String> {
     let path = format!("{}/board.jsonl", out);
     let text = match std::fs::read_to_string(&path) {
         Ok(text) => text,
-        Err(_) => return Err(format!("there is no {}: run the board room first", path)),
+        Err(_) => return Err(format!("there is no {}: run the board check first", path)),
     };
     let mut drawn = Drawn::new();
     for line in text.lines() {
@@ -634,7 +634,7 @@ pub fn check(device: &Device, design: &Design, folder: &str) -> Result<Vec<Strin
     Ok(said)
 }
 
-pub fn room(device: &Device, out: &str) -> Result<bool, String> {
+pub fn station(device: &Device, out: &str) -> Result<bool, String> {
     let drawn = replay(out)?;
     let design = drawn.design()?;
     if let Some(fault) = judge(design) {

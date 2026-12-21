@@ -1,0 +1,20 @@
+load("@rattle//bazel:rules.bzl", "rattle_library", "rattle_test")
+
+# What tests/control.py and tests/planted.py decide: the plans read from tests/control-faults.json and
+# tests/proof-faults.json, how a proof trial's words are judged, how a station's findings are read and held against the
+# code as it is, the printed lines, and two proved promises (src/*.rt): a faulty change that a station has refused asks
+# no later station, and the tallies are exactly their rules' picks, which hold together (proofs/Count.antt). Pure: it
+# reads no file and starts no program.
+rattle_library(
+    name = "planted_core",
+    visibility = ["//visibility:public"],
+    deps = [
+        "//pyjson",
+        "@rattle//library/std",
+    ],
+)
+
+rattle_test(
+    name = "planted_core_test",
+    crate = ":planted_core",
+)

@@ -11,47 +11,29 @@ What runs is a design check of the materials file, then the check of the stages 
 generation, as they appear, against these figures. No national record of e-waste by stream or of minerals in it was
 found; the check waits on one.
 """
-import copy, csv, json, pathlib
+import copy, csv, io, json
 
 import numpy as np
 
 import common, place
 
-STAGE = {'n': 10, 'name': 'country', 'title': 'The country',
-         'physical': "Rev 3: national records of waste, minerals and generation (Statistics Canada), beside the fleet's own count",
-         'rev': 'Rev 0, digital'}
+COUNTRY = place.place_file('country')
+STAGE = COUNTRY['stage']
+WHY_NOT_YET = COUNTRY['why_not_yet']
 
-WHY_NOT_YET = ('The physical half needs a count of units sold and retired in Canada, a recycler\'s weigh tickets by stream '
-               'for retired units, and the national tables: Statistics Canada 25-10-0015-01 for generation (found), and a '
-               'national record of e-waste by stream and of minerals in it (not found). Rev 3.')
-
-YIELDS = pathlib.Path('/home/david/projects/plugs-models/models/household/yields.csv')
-MATERIALS = common.ROOT / 'results' / 'micro-inverter' / 'materials.json'
-TOL = 0.005
+YIELDS = COUNTRY['yields']        # a pin: PLUGS's models repository at a commit, by sha256
+MATERIALS = common.ROOT / COUNTRY['materials']
+TOL = COUNTRY['tolerance']['value']
 
 
 def inputs(ctx, mat):
-    d = ctx.device
-    num = lambda text: float(text.split()[0])
-    I = place.Inputs()
-    I.fixed('materials', 'results/micro-inverter/materials.json', '', 'E',
-            f"the twin's materials file: {mat['mass']} g; by grams {mat['sure']['K'] * 100:.1f} % K, {mat['sure']['E'] * 100:.1f} % E, {mat['sure']['?'] * 100:.1f} % ?")
-    I.fixed('device_power', num(d['rating']['power'][0]), 'W', 'K', 'devices/micro-inverter.json, rating.power')
-    I.fixed('panel_kw', round(num(d['panel']['best_voltage'][0]) * num(d['panel']['best_current'][0]) / 1000, 4), 'kW', 'K', 'devices/micro-inverter.json, panel')
-    I.fixed('device_share', 0.932, 'share', 'E', 'GAPS.md, closed gap 13: 93.2 % on the weighted mean, from the twin')
-    I.fixed('calculator_share', 0.96, 'share', 'E', "the solar calculator's own inverter, 96 % (plugs-models models/heat/NOTES.md)")
-    I.fixed('yields', 'plugs-models models/household/yields.csv', '', 'E',
-            'kWh a year for an 800 W kit on 960 W of upright south panels in 20 cities: solar-calculator fc583a8, PVWatts v8, NSRDB typical year (K there; E here, for another inverter and panel)')
-    I.range('sold', 3000, 30000, 300000, 'units a year', '?', 'a guess: units of this device sold in Canada in a year, once sales are steady')
-    I.range('life', 10, 15, 25, 'years', '?', "a guess; plugs-models household.rk holds 9.6 .. 15 .. 23.6 years for a kit", low=3)
-    I.range('reach', 0.3, 0.6, 0.9, 'share', '?', 'a guess: the share of retired units that reach a recycler at all', high=1.0)
-    I.fixed('ewaste', 774e6, 'kg a year', 'E', "Canada's e-waste in 2022, 20.2 kg a person: a secondary table (mappr) citing the Global E-waste Monitor 2024; partial")
-    I.range('generation', 600, 625, 650, 'TWh a year', 'E', "Canada's generation: Statistics Canada table 25-10-0015-01, as the stages paper cites it")
-    return I
+    words = {'mass': str(mat['mass']), 'K': f"{mat['sure']['K'] * 100:.1f}", 'E': f"{mat['sure']['E'] * 100:.1f}",
+             '?': f"{mat['sure']['?'] * 100:.1f}"}
+    return place.Inputs.load('country', ctx.device, fill={'materials': words})
 
 
-def yields(I):
-    rows = list(csv.DictReader(YIELDS.open()))
+def yields(text):
+    rows = list(csv.DictReader(io.StringIO(text)))
     per_kw = {r['name']: float(r['kwh_800']) / 0.96 for r in rows}        # kWh a year for each kW of DC panel
     return per_kw
 
@@ -134,13 +116,14 @@ def planted(base, change):
 # ---- the stage -----------------------------------------------------------------------------------------------------------
 
 def run(ctx):
+    text = place.pinned(YIELDS).decode()      # before anything is written, so a refusal leaves only the summary
     mat = json.loads(MATERIALS.read_text())
     I = inputs(ctx, mat)
     n = place.draws(ctx, full=4000, quick=600)
     I.log(ctx.log(STAGE, 'inputs'))
     preds = []
     log = ctx.log(STAGE, 'country')
-    rng = place.numpy_rng(ctx, 'country')
+    rng = place.stream(ctx, 'country')
 
     # The file first: the country multiplies only a file that adds up.
     gates = ctx.log(STAGE, 'gates')
@@ -187,13 +170,13 @@ def run(ctx):
         place.predict(log, preds, f'{metal} a year, on no Canadian list', kg, 'kg', 'E', src, case=metal)
 
     # Energy: kWh a year for each kW of panel (M3), times the panel of each unit in use, beside Canada's generation.
-    per_kw = yields(I)
+    per_kw = yields(text)
     cities = np.array(list(per_kw.values()))
     m3 = cities * I['device_share'] / I['calculator_share']
     log.write('predict', 'merit M3: kWh a year for each kW of panel, by city', unit='kWh/kW', mark='E',
               source='yields.csv, 800 W kit, upright south, times 0.932 / 0.96', cities={k: round(x * I['device_share'] / I['calculator_share'], 1) for k, x in per_kw.items()},
-              p5=float(np.percentile(m3, 5)), p50=float(np.percentile(m3, 50)), p95=float(np.percentile(m3, 95)))
-    preds.append({'what': 'merit M3: kWh a year for each kW of panel, by city', 'p50': float(np.percentile(m3, 50))})
+              p5=place.p(m3, 5), p50=place.p(m3, 50), p95=place.p(m3, 95))
+    preds.append({'what': 'merit M3: kWh a year for each kW of panel, by city', 'p50': place.p(m3, 50)})
     unit_kwh = rng.choice(m3, n) * I['panel_kw']
     place.predict(log, preds, 'one unit: kWh a year, in a city drawn from the 20', unit_kwh, 'kWh', 'E', 'yields.csv; clipping at 250 W left out')
     twh = unit_kwh * sold * life / 1e9
@@ -222,5 +205,5 @@ def run(ctx):
     summary = {'materials_file': {'passed': not broken, 'breaks': [w for _, w in broken]}, 'pool': sorted_,
                'inputs': I.marks(), 'inputs_line': I.line(), 'predictions_sha256': digest, 'why_not_yet': WHY_NOT_YET,
                'check': 'design check of the materials file; the check against national records, as they appear',
-               'counterpart': 'national records of waste, minerals and generation (Rev 3)'}
+               'counterpart': 'national records of waste, minerals and generation (Rev 3)', 'place_file': place.file_line('country')}
     return common.summary(ctx, STAGE, 'pass' if not broken else 'fail', sorted_['score'], ['inputs', 'country', 'gates', 'models', 'pool'], **summary)

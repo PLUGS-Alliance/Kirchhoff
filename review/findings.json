@@ -13,8 +13,8 @@
    "found": "2026-12-20",
    "source": "GAPS.md, open gap 1",
    "what": "Nothing is measured",
-   "why": "Every room checks one calculation with another. Both can be wrong in the same way",
-   "to_do": "Build the power stage on a bench. Measure losses, the link, the clamp and the noise, and put the figures beside the rooms'",
+   "why": "Every station checks one calculation with another. Both can be wrong in the same way",
+   "to_do": "Build the power stage on a bench. Measure losses, the link, the clamp and the noise, and put the figures beside the stations'",
    "proposed": {
     "fate": "parked",
     "reason": "Rev 0 is digital by decision of 18 December. Stage 1 now registers what a unit should measure, with ranges, so the first built unit can be scored against it",
@@ -69,7 +69,7 @@
    "found": "2026-12-20",
    "source": "GAPS.md, open gap 5",
    "what": "Fire beyond the fuse",
-   "why": "The room says that the fuse melts. It doesn't say what a varistor or a capacitor does in those milliseconds",
+   "why": "The station says that the fuse melts. It doesn't say what a varistor or a capacitor does in those milliseconds",
    "to_do": "A fuse with a thermal link beside each varistor, then a test",
    "proposed": {
     "fate": "parked",
@@ -83,8 +83,8 @@
    "found": "2026-12-20",
    "source": "GAPS.md, open gap 6",
    "what": "Enclosure",
-   "why": "`papers/build.py` draws the box from the device file: rims, eight screws, a ring of foam, an earth stud. It has no hole for the cords, no vent and no mount, and the heat room doesn't have the rims",
-   "to_do": "The cable entries and a mount, then the heat room on that box",
+   "why": "`papers/build.py` draws the box from the device file: rims, eight screws, a ring of foam, an earth stud. It has no hole for the cords, no vent and no mount, and the heat station doesn't have the rims",
+   "to_do": "The cable entries and a mount, then the heat station on that box",
    "proposed": {
     "fate": "parked",
     "reason": "Cable entries and a mount are a drawing job; the heat station runs on that box after",
@@ -112,7 +112,7 @@
    "source": "GAPS.md, open gap 8",
    "what": "Life",
    "why": "Electrolytic capacitors at about 80 degC. Their sheet says 8,000 hours at 105",
-   "to_do": "A life room: ripple and heat by the hour over a year",
+   "to_do": "A life station: ripple and heat by the hour over a year",
    "proposed": {
     "fate": "parked",
     "reason": "A life station needs ripple and heat by the hour over a year; scoped, not built",
@@ -210,7 +210,7 @@
    "source": "GAPS.md, open gap 15",
    "what": "Standards tests",
    "why": "H17 and H18 need an accredited laboratory",
-   "to_do": "Later, and the rooms can say which tests are the risk",
+   "to_do": "Later, and the stations can say which tests are the risk",
    "proposed": {
     "fate": "parked",
     "reason": "Only an accredited laboratory can run H17 and H18",
@@ -223,8 +223,8 @@
    "found": "2026-12-20",
    "source": "GAPS.md, open gap 16",
    "what": "What the house sees in such an outage",
-   "why": "The limits are from slides that quote IEEE 1547-2018, and the class draft has none. How the iron in a house's motors fills up is a guess. Four other guesses gave 0.5 to 2.4 ms over 238 V, of 3. With the iron that fills first, one run of 24,000 took 17.2 ms from 137 % until the power ended, where 17 is allowed. That time counts the charge that leaves the filter too. And the room draws at random: three faults planted in this code got past it",
-   "to_do": "Read the standard itself, and put its limit in the class. A search in the room that climbs towards the worst case. Measure an outage with a lamp and a motor on a bench",
+   "why": "The limits are from slides that quote IEEE 1547-2018, and the class draft has none. How the iron in a house's motors fills up is a guess. Four other guesses gave 0.5 to 2.4 ms over 238 V, of 3. With the iron that fills first, one run of 24,000 took 17.2 ms from 137 % until the power ended, where 17 is allowed. That time counts the charge that leaves the filter too. And the station draws at random: three faults planted in this code got past it",
+   "to_do": "Read the standard itself, and put its limit in the class. A search in the station that climbs towards the worst case. Measure an outage with a lamp and a motor on a bench",
    "proposed": {
     "fate": "parked",
     "reason": "Read IEEE 1547 itself and put its limit in the class; then a station that climbs towards the worst case",
@@ -237,8 +237,8 @@
    "found": "2026-12-20",
    "source": "GAPS.md, open gap 17",
    "what": "What the silicone also did",
-   "why": "It kept water out and held the large parts still. The box that opens has a ring of foam now, and no room looks at water or shaking. The blocks stand close to wires that switch, so the noise may change too",
-   "to_do": "A coat on the board and a strap on the large parts. Then the noise room with the blocks in its deck, and a test with water",
+   "why": "It kept water out and held the large parts still. The box that opens has a ring of foam now, and no station looks at water or shaking. The blocks stand close to wires that switch, so the noise may change too",
+   "to_do": "A coat on the board and a strap on the large parts. Then the noise station with the blocks in its deck, and a test with water",
    "proposed": {
     "fate": "parked",
     "reason": "A coat and straps are a design change; water and shaking need a laboratory",
@@ -335,7 +335,7 @@
    "found": "2026-12-20",
    "source": "GAPS.md, open gap 24",
    "what": "Two half-cycles judged as one",
-   "why": "The program adds two half-cycles together before it judges the mains. One of 10.8 ms and one of 6 look like a good cycle of 60 Hz. No run in the rooms did this, and nothing rules it out",
+   "why": "The program adds two half-cycles together before it judges the mains. One of 10.8 ms and one of 6 look like a good cycle of 60 Hz. No run in the stations did this, and nothing rules it out",
    "to_do": "A bound on each half by itself, with a proof, and mains like that as a planted case",
    "proposed": {
     "fate": "parked",
@@ -350,7 +350,7 @@
    "source": "GAPS.md, open gap 25",
    "what": "A very heavy motor",
    "why": "A saw with a flywheel can hold more than five times the energy of the motor in the file. Then the crossings drift too slowly, and 0.5 % of the islands go over 0.16 s, up to 0.34 s",
-   "to_do": "More of the house's motors in the room, and a smaller `grows` for slow drifts. The standard test has no motor at all",
+   "to_do": "More of the house's motors in the station, and a smaller `grows` for slow drifts. The standard test has no motor at all",
    "proposed": {
     "fate": "parked",
     "reason": "See the fate after the helper reports",
@@ -364,7 +364,7 @@
    "source": "GAPS.md, open gap 26",
    "what": "The motor is one kind",
    "why": "Its figures are a textbook's quarter-horse motor with one winding. A fridge with a capacitor, or a motor behind its own electronics, was not tried",
-   "to_do": "Two more kinds in the room",
+   "to_do": "Two more kinds in the station",
    "proposed": {
     "fate": "parked",
     "reason": "See the fate after the helper reports",
@@ -378,7 +378,7 @@
    "source": "GAPS.md, open gap 27",
    "what": "More false trips on the chip",
    "why": "With the real program on the chip's model, healthy mains cut the inverter off 14 times in 5,000, where the program before the motor fix did so 3 times. 3 of them follow a jump of the mains' angle, and 11 notches and ringing. Without the chip, the same code does it twice. So the chip's readings make the finer time of a crossing rougher, and the growth that ends an island is sometimes seen in noise. 0.28 % is under the 0.5 % that the file allows, and nothing sets that limit",
-   "to_do": "Find which of the chip's readings makes the time rough. Then ask that the growth also lie above the learnt cycle, and run the trip room on the chip and the motor rooms again",
+   "to_do": "Find which of the chip's readings makes the time rough. Then ask that the growth also lie above the learnt cycle, and run the trip station on the chip and the motor stations again",
    "proposed": {
     "fate": "parked",
     "reason": "See the fate after the helper reports",
@@ -399,10 +399,10 @@
    "fate": null
   },
   {
-   "id": "rooms",
+   "id": "stations",
    "found": "2026-12-20",
    "source": "David, 20 December, 8:24 MT",
-   "what": "The word \"room\" is confusing: say test station or design check",
+   "what": "The word \"station\" is confusing: say test station or design check",
    "proposed": {
     "fate": "changed",
     "reason": "Renamed everywhere, with the rig and the standard's test behind each station",
@@ -557,6 +557,84 @@
     "fate": "parked",
     "reason": "A format change to PLUGS's specification is David's to make. Until then requirements/limits/ holds our reading, pinned to the class file by sha256, with each limit's row and source",
     "look_again": "2027-01-03"
+   },
+   "fate": null
+  },
+  {
+   "id": "builder-replaces-board-part",
+   "found": "2026-12-20",
+   "source": "the Rattle port of the builder, family/",
+   "what": "A hand-in part named J1_B replaces the board's panel terminal J1 without a word in bench/family.py",
+   "why": "A hand-in could swap a part of the given board, and the device graded would not be the one the brief describes",
+   "proposed": {
+    "fate": "changed",
+    "version": "family/ in Rattle, 20 December (merge 53d8b10)",
+    "reason": "The Rattle builder refuses the name with the brief's sentence on names, and proves that a device holds only the hand-in's parts and the board parts that family.json lists. bench/family.py keeps the fault until its callers move to the Rattle builder"
+   },
+   "fate": null
+  },
+  {
+   "id": "builder-unstated-rules",
+   "found": "2026-12-20",
+   "source": "the Rattle port of the builder, family/",
+   "what": "The builder refused a pin alone on a net, a part with both ends on one net, and a needed given net with nothing on it, and the brief said none of the three",
+   "why": "A model is graded by rules it was never told",
+   "proposed": {
+    "fate": "changed",
+    "version": "bench/brief.md, commit 28d7699 (a prompt change)",
+    "reason": "The brief now states the three rules, and each refusal in bench/family.json quotes the brief's line"
+   },
+   "fate": null
+  },
+  {
+   "id": "builder-alike-switches",
+   "found": "2026-12-20",
+   "source": "the Rattle port of the builder, family/",
+   "what": "The brief says two switches may share a place if they are alike. The builder never checks that they are alike",
+   "why": "Two unlike switches in one place would share current unevenly, and the Bench would not say so",
+   "proposed": {
+    "fate": "parked",
+    "reason": "No hand-in on file puts two unlike switches in one place. The check goes into the Rattle builder with the next round of graph rules",
+    "look_again": "2027-01-03"
+   },
+   "fate": null
+  },
+  {
+   "id": "derive-refuses-built-hand-ins",
+   "found": "2026-12-20",
+   "source": "the Rattle port of the builder, family/",
+   "what": "derive, which plants faults in a device, refuses every built hand-in in both languages, because a catalogue coil's type has no `value` figure",
+   "why": "Planted faults can be made only in the reference, not in a model's design",
+   "proposed": {
+    "fate": "parked",
+    "reason": "Planted faults are made in the reference today. Give catalogue coils a value figure, or have derive read inductance, when faults are planted in hand-ins",
+    "look_again": "2027-01-03"
+   },
+   "fate": null
+  },
+  {
+   "id": "builder-percent-text",
+   "found": "2026-12-20",
+   "source": "the Rattle port of the builder, family/",
+   "what": "Control ranges in per cent print wrongly in the builder's refusals: gain reads '0 % to 40 %' where the brief says up to 4000 %, and push's top reads '50 m%'",
+   "why": "A model told the wrong range by a refusal may correct the wrong thing",
+   "proposed": {
+    "fate": "parked",
+    "reason": "Only the text of a refusal is wrong, not the check. Fixed when the Rattle builder replaces the Python one and its number formats are written to match the brief",
+    "look_again": "2027-01-03"
+   },
+   "fate": null
+  },
+  {
+   "id": "stage3-verdict-is-a-draw",
+   "found": "2026-12-20",
+   "source": "the one generator for all stages (merge 5dadda3)",
+   "what": "Stage 3's verdict rests on one draw of the inspections. PLUGS's plan catches every faulty unit in 74 % of seeds with the new generator and 78 % with the old one, so seed 7 turned from pass to fail when the generator changed: the plan misses s3-f07, an earth wire shorter than line and neutral, which a person sees 95 % of the time",
+   "why": "A verdict that a change of random generator can flip says more about luck than about the plan. And the plan's real weakness is that only a person's look catches an earth wire that takes a pull first",
+   "proposed": {
+    "fate": "changed",
+    "version": "merge 17be0c0, lifecycle/ and stages/s03_assembly.py: exact chances; the reference plan expects 0.285 misses and 0.004 false alarms, and passes at every seed",
+    "reason": "Stage 3 grades each unit by its exact chance of being caught, from the same figures, so no draw decides it: the score is the expected detection, and the verdict passes when the expected misses and the expected false alarms are each under half a unit. The seed is not changed to make it pass. A cord-pull step on the menu, the way a line finds an earth that takes the strain first, is for David's class specification and the next pool"
    },
    "fate": null
   }

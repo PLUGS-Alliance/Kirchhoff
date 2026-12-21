@@ -2,126 +2,126 @@
  "predictions": [
   {
    "mark": "?",
-   "p5": 0.03231865318041468,
-   "p50": 0.04505770928818924,
-   "p95": 0.06286681715980488,
+   "p5": 0.03216490463654946,
+   "p50": 0.044779749278161834,
+   "p95": 0.0624298646485338,
    "source": "the cord's earth wire, 2 m of 14 AWG at 8.3 mohm/m, and two contacts of about 14 mohm each, guesses",
    "unit": "ohm",
    "what": "bond: ohm from the earth pin to the box, a sound unit"
   },
   {
    "mark": "?",
-   "p5": 0.03000705600477261,
-   "p50": 0.049760193119724225,
-   "p95": 0.0819997048252035,
+   "p5": 0.03051826176099624,
+   "p50": 0.04977435872178531,
+   "p95": 0.08208539906373749,
    "source": "about 100 pF from the mains side to the box at 1,240 V, a guess",
    "unit": "mA",
    "what": "withstand_box: mA from the mains (line and neutral joined) to the box, a sound unit"
   },
   {
    "mark": "E",
-   "p5": 3.8804600598763925,
-   "p50": 4.259577408215117,
-   "p95": 4.61581214964733,
+   "p5": 3.881839093387612,
+   "p50": 4.249059356010898,
+   "p95": 4.618640337017798,
    "source": "the three Y capacitors, each 20 % either way",
    "unit": "mA",
    "what": "withstand_panel: mA from the mains to the panel's side, across the three Y capacitors, a sound unit"
   },
   {
    "mark": "?",
-   "p5": 1541.0180346504037,
-   "p50": 2986.680029702835,
-   "p95": 5694.919647532087,
+   "p5": 1557.064105221146,
+   "p50": 3011.1031541450257,
+   "p95": 5783.261955504271,
    "source": "clean FR-4 and Y capacitors rated for it, a guess",
    "unit": "Mohm",
    "what": "insulation: Mohm from the mains to the panel's side, at 500 V DC, a sound unit"
   },
   {
    "mark": "E",
-   "p5": 0.2032774186681701,
-   "p50": 0.2266945612815043,
-   "p95": 0.2495120618218625,
+   "p5": 0.20362949067367267,
+   "p50": 0.22604764452227713,
+   "p95": 0.24968498764788666,
    "source": "the three Y capacitors, each 20 % either way",
    "unit": "mA",
    "what": "touch: mA from the panel's leads to earth through the UL network, at full power, a sound unit"
   },
   {
    "mark": "E",
-   "p5": 8.068897297214036,
-   "p50": 10.434756607492204,
-   "p95": 12.869333823048123,
+   "p5": 7.9903625483251375,
+   "p50": 10.42493976388107,
+   "p95": 12.839883292214779,
    "source": "results/micro-inverter/verdicts.txt, heat: the least margin of any part, with the air at 50 degC",
    "unit": "K",
    "what": "heat: K left under the ceiling of the hottest part, against its rating, a sound unit"
   },
   {
    "mark": "?",
-   "p5": 0.06286150327933482,
-   "p50": 0.07989199090282267,
-   "p95": 0.10285044028645315,
+   "p5": 0.06210238806984993,
+   "p50": 0.08006281756805252,
+   "p95": 0.10201293577640475,
    "source": "the program trips over 120 % after 4 half-cycles, and the relays open in 4.9 ms (relay station); a guess",
    "unit": "s",
    "what": "trip_voltage: s from a step to 121 % of the rated voltage until the output stops, a sound unit"
   },
   {
    "mark": "?",
-   "p5": 60.92933824691234,
-   "p50": 60.949412527404334,
-   "p95": 60.969833948715156,
+   "p5": 60.92956947270808,
+   "p50": 60.949590724074774,
+   "p95": 60.969697310258496,
    "source": "the program's setting of 61 Hz, less what it keeps in hand for its own error, a guess",
    "unit": "Hz",
    "what": "trip_frequency: Hz at which it stops, on a slow rise of the frequency, a sound unit"
   },
   {
    "mark": "K",
-   "p5": 305.2874944499435,
-   "p50": 305.7813497716577,
-   "p95": 306.2933676275416,
+   "p5": 305.2756594565238,
+   "p50": 305.78777999600635,
+   "p95": 306.29018462705113,
    "source": "results/micro-inverter/firmware.json: the program waits",
    "unit": "s",
    "what": "reconnect: s from the mains' return until it feeds again, a sound unit"
   },
   {
    "mark": "E",
-   "p5": 57.59954170426998,
-   "p50": 73.96509851353167,
-   "p95": 93.59130437955385,
+   "p5": 59.26352379139145,
+   "p50": 75.9763205470685,
+   "p95": 97.52114872517417,
    "source": "findings, trip station: longest island",
    "unit": "ms",
    "what": "island: ms that it runs on into a matched RLC load after the mains open, a sound unit"
   },
   {
    "mark": "E",
-   "p5": 3.415160652102133,
-   "p50": 3.7087327686878133,
-   "p95": 4.029677043161476,
+   "p5": 3.4072746036664583,
+   "p50": 3.7069025845424233,
+   "p95": 4.034712205044629,
    "source": "findings, wave station: distortion of the current at 100 % of full load",
    "unit": "%",
    "what": "distortion: % total distortion of the current at full power, against the rated current, a sound unit"
   },
   {
    "mark": "E",
-   "p5": 0.37158344776117674,
-   "p50": 0.621030984338744,
-   "p95": 1.0078050889043322,
+   "p5": 0.377545256463375,
+   "p50": 0.6114197700304866,
+   "p95": 1.0053801624403964,
    "source": "findings, wave station: direct current in the output",
    "unit": "mA",
    "what": "direct: mA of direct current in the output at full power, a sound unit"
   },
   {
    "mark": "E",
-   "p5": 37.91078699997091,
-   "p50": 44.99212088165592,
-   "p95": 52.55896224223584,
+   "p5": 38.07495759200225,
+   "p50": 45.029593154095004,
+   "p95": 53.01727675786096,
    "source": "findings, jump station: time from pulling the plug until the blades have under 34 V for good",
    "unit": "ms",
    "what": "unplug: ms from pulling the plug at full power until the blades stay under 34 V, a sound unit"
   },
   {
    "mark": "?",
-   "p5": 0.1784750143891983,
-   "p50": 0.40043756802265773,
-   "p95": 0.9068078413002838,
+   "p5": 0.17441308170764971,
+   "p50": 0.4050826373382109,
+   "p95": 0.91278256577994,
    "source": "leakage through the open contacts, a guess",
    "unit": "V",
    "what": "dead_off: V to earth on the inner side of each relay, through 1,500 ohm, with the unit off, a sound unit"
@@ -129,15 +129,16 @@
  ],
  "stage": 4,
  "stamp": {
-  "bench": "kirchhoff@5fde664",
-  "id": "5ed0ee3ae1c7",
-  "pool": "19 files@805d7235a8ba",
+  "bench": "192 files of graders@6bbc502d1577",
+  "id": "92de46a01459",
+  "limits": "requirements/limits/micro-inverter.json@ef3bd5a77b68",
+  "pool": "26 files@6dfbf90cc9ee",
   "specification": "PLUGS Specification, Part 1 (plug-connected devices), micro-inverter class rev 0, common rev 0, PLUGS-Alliance/plugs@a3e957b",
   "specification_files": {
    "specification/classes/micro-inverter.json": "08be0db8ee2b8d31471fff7485829d655ea0d44022430b35fa31d1d564b95127",
    "specification/common.json": "b583be2918be0508564c13b184861b2d95b28370a1bd83d3189ca4cddfbb5820"
   },
-  "tests": "requirements/micro-inverter.json@c797f9ad616e",
-  "weights": "bench/score.py@54d113977cae"
+  "tests": "requirements/micro-inverter.json@1802ac126bc7",
+  "weights": "bench/weights.json@477975a134f1"
  }
 }

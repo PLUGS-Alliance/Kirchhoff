@@ -1,17 +1,17 @@
 {
  "device": "the run that verdicts.txt is of",
- "rooms": [
+ "stations": [
   {
-   "room": "firmware",
+   "station": "firmware",
    "verdict": "pass",
-   "says": "the longest run of the control's interrupt takes 24.29 us, and 0 of 6115663 ticks gave other orders than the proved code",
+   "says": "the longest run of the control's interrupt takes 24.76 us, and 0 of 6115663 ticks gave other orders than the proved code",
    "findings": [
     {
      "on": [
       "part:U6"
      ],
      "what": "longest run of the control's interrupt",
-     "value": 24.288,
+     "value": 24.759,
      "limit": 35,
      "unit": "us",
      "sense": "at most",
@@ -42,10 +42,45 @@
     },
     {
      "on": [
+      "part:J3",
+      "part:U6"
+     ],
+     "what": "changes after the first start that change the settings profile, of 9",
+     "value": 0,
+     "limit": 0,
+     "unit": "",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:J3",
+      "part:U6"
+     ],
+     "what": "new chips that keep another profile than their link picks, or feed with none, of six",
+     "value": 0,
+     "limit": 0,
+     "unit": "",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:U6"
+     ],
+     "what": "flashes of the lamp with no settings profile, against 8",
+     "value": 0,
+     "limit": 0,
+     "unit": "",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
       "part:U6"
      ],
      "what": "the program hangs: time until the drivers are off",
-     "value": 4.333,
+     "value": 4.335,
      "limit": 10,
      "unit": "ms",
      "sense": "at most",
@@ -57,7 +92,7 @@
       "part:K2"
      ],
      "what": "the program hangs: time until both relays' coils are off",
-     "value": 4.333,
+     "value": 4.335,
      "limit": 10.01,
      "unit": "ms",
      "sense": "at most",
@@ -113,7 +148,7 @@
       "part:U6"
      ],
      "what": "a bit of the flash flips: time until the drivers are off",
-     "value": 259.74,
+     "value": 328.25,
      "limit": 1000,
      "unit": "ms",
      "sense": "at most",
@@ -125,7 +160,7 @@
       "part:K2"
      ],
      "what": "a bit of the flash flips: time until both relays' coils are off",
-     "value": 259.74,
+     "value": 328.25,
      "limit": 1000.01,
      "unit": "ms",
      "sense": "at most",
@@ -147,7 +182,7 @@
       "part:U6"
      ],
      "what": "the thermistor says 5 % over the limit: time until the drivers are off",
-     "value": 7.64,
+     "value": 7.544,
      "limit": 100,
      "unit": "ms",
      "sense": "at most",
@@ -159,7 +194,7 @@
       "part:K2"
      ],
      "what": "the thermistor says 5 % over the limit: time until both relays' coils are off",
-     "value": 7.65,
+     "value": 7.554,
      "limit": 100.01,
      "unit": "ms",
      "sense": "at most",
@@ -181,7 +216,7 @@
       "part:U6"
      ],
      "what": "the thermistor comes off: time until the drivers are off",
-     "value": 7.216,
+     "value": 7.217,
      "limit": 100,
      "unit": "ms",
      "sense": "at most",
@@ -193,7 +228,7 @@
       "part:K2"
      ],
      "what": "the thermistor comes off: time until both relays' coils are off",
-     "value": 7.226,
+     "value": 7.227,
      "limit": 100.01,
      "unit": "ms",
      "sense": "at most",
@@ -204,7 +239,7 @@
       "part:T1"
      ],
      "what": "the thermistor comes off: longest that a switch at the panel stays on",
-     "value": 4.3,
+     "value": 4.2,
      "limit": 7.816,
      "unit": "us",
      "sense": "at most",
@@ -227,7 +262,7 @@
       "part:K2"
      ],
      "what": "something else in the program writes over a limit: time until both relays' coils are off",
-     "value": 0.035,
+     "value": 0.045,
      "limit": 10.01,
      "unit": "ms",
      "sense": "at most",
@@ -247,9 +282,9 @@
    ]
   },
   {
-   "room": "house",
+   "station": "house",
    "verdict": "pass",
-   "says": "the longest island lives 56.5 ms with one inverter, 59 ms with two inverters, 93.4 ms with a motor in the house, 52.9 ms with an inverter on its ramp",
+   "says": "the longest island lives 56.5 ms with one inverter, 59 ms with two inverters, 93.4 ms with a motor in the house, 52.9 ms with an inverter on its ramp, 61.8 ms with a motor with a flywheel, 78.2 ms with a fridge compressor, 66.4 ms with a fan behind its own drive",
    "findings": [
     {
      "on": [
@@ -294,6 +329,39 @@
      "unit": "ms",
      "sense": "at most",
      "holds": true
+    },
+    {
+     "on": [
+      "net:LG"
+     ],
+     "what": "longest island with a motor with a flywheel",
+     "value": 61.806,
+     "limit": 160,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "net:LG"
+     ],
+     "what": "longest island with a fridge compressor",
+     "value": 78.162,
+     "limit": 160,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "net:LG"
+     ],
+     "what": "longest island with a fan behind its own drive",
+     "value": 66.414,
+     "limit": 160,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
     }
    ],
    "figures": {
@@ -302,7 +370,7 @@
       "with": "one inverter",
       "islands": 2000,
       "longest_ms": 56.5,
-      "mean_ms": 36.4,
+      "mean_ms": 36.3,
       "over_100_ms": 0,
       "over_the_limit": 0
      },
@@ -310,7 +378,7 @@
       "with": "two inverters",
       "islands": 2000,
       "longest_ms": 59,
-      "mean_ms": 37.8,
+      "mean_ms": 37.7,
       "over_100_ms": 0,
       "over_the_limit": 0
      },
@@ -318,7 +386,7 @@
       "with": "a motor in the house",
       "islands": 2000,
       "longest_ms": 93.4,
-      "mean_ms": 33.8,
+      "mean_ms": 32.9,
       "over_100_ms": 0,
       "over_the_limit": 0
      },
@@ -326,7 +394,31 @@
       "with": "an inverter on its ramp",
       "islands": 2000,
       "longest_ms": 52.9,
-      "mean_ms": 35.7,
+      "mean_ms": 35.6,
+      "over_100_ms": 0,
+      "over_the_limit": 0
+     },
+     {
+      "with": "a motor with a flywheel",
+      "islands": 2000,
+      "longest_ms": 61.8,
+      "mean_ms": 33.2,
+      "over_100_ms": 0,
+      "over_the_limit": 0
+     },
+     {
+      "with": "a fridge compressor",
+      "islands": 2000,
+      "longest_ms": 78.2,
+      "mean_ms": 33.6,
+      "over_100_ms": 0,
+      "over_the_limit": 0
+     },
+     {
+      "with": "a fan behind its own drive",
+      "islands": 2000,
+      "longest_ms": 66.4,
+      "mean_ms": 35.5,
       "over_100_ms": 0,
       "over_the_limit": 0
      }
@@ -334,7 +426,7 @@
    }
   },
   {
-   "room": "jump",
+   "station": "jump",
    "verdict": "pass",
    "says": "the power ends 7.7 ms after a jump to 137 % at the latest, and 37.5 ms after the plug is pulled",
    "findings": [
@@ -544,26 +636,26 @@
      {
       "hertz_a_second": 0.1,
       "runs": 100,
-      "least_kept_percent": 91.45,
-      "mean_kept_percent": 93.83
+      "least_kept_percent": 91.35,
+      "mean_kept_percent": 93.26
      },
      {
       "hertz_a_second": 0.3,
       "runs": 100,
-      "least_kept_percent": 91.23,
-      "mean_kept_percent": 93.87
+      "least_kept_percent": 91.25,
+      "mean_kept_percent": 93.84
      },
      {
       "hertz_a_second": 1,
       "runs": 100,
       "least_kept_percent": 91.48,
-      "mean_kept_percent": 93.62
+      "mean_kept_percent": 93.59
      },
      {
       "hertz_a_second": 3,
       "runs": 100,
       "least_kept_percent": 91.17,
-      "mean_kept_percent": 93.46
+      "mean_kept_percent": 93.44
      }
     ],
     "unplugged": [
@@ -571,7 +663,7 @@
       "with": "sound relays",
       "power": 0.1,
       "stops_in_ms": {
-       "mean": 11.3,
+       "mean": 11.34,
        "most": 37.48
       },
       "under_34_V_in_ms": 44.92,
@@ -681,7 +773,7 @@
       "with": "the neutral's contact welded",
       "power": 0.1,
       "stops_in_ms": {
-       "mean": 7.76,
+       "mean": 7.77,
        "most": 37.51
       },
       "under_34_V_in_ms": 45.53,
@@ -725,7 +817,7 @@
       "with": "the neutral's contact welded",
       "power": 1,
       "stops_in_ms": {
-       "mean": 6.91,
+       "mean": 6.92,
        "most": 36.31
       },
       "under_34_V_in_ms": 44.07,
@@ -749,9 +841,9 @@
       ],
       "ms_of_fundamental_over_137_percent": 0,
       "ms_from_there_to_the_last_power": 0,
-      "runs_with_a_moment_over_137_percent": 320,
-      "ms_from_such_a_moment_to_the_last_power": 48.61,
-      "runs_where_that_is_over_17": 299,
+      "runs_with_a_moment_over_137_percent": 319,
+      "ms_from_such_a_moment_to_the_last_power": 49.27,
+      "runs_where_that_is_over_17": 297,
       "ms_from_the_first_to_the_last_moment_over_it": 0.69,
       "most_volts_on_the_link": 271,
       "lives_ms": 52.3
@@ -771,9 +863,9 @@
       ],
       "ms_of_fundamental_over_137_percent": 0,
       "ms_from_there_to_the_last_power": 0,
-      "runs_with_a_moment_over_137_percent": 48,
+      "runs_with_a_moment_over_137_percent": 45,
       "ms_from_such_a_moment_to_the_last_power": 49.99,
-      "runs_where_that_is_over_17": 47,
+      "runs_where_that_is_over_17": 44,
       "ms_from_the_first_to_the_last_moment_over_it": 0.1,
       "most_volts_on_the_link": 256,
       "lives_ms": 51.6
@@ -798,7 +890,7 @@
       "runs_where_that_is_over_17": 0,
       "ms_from_the_first_to_the_last_moment_over_it": 0,
       "most_volts_on_the_link": 235,
-      "lives_ms": 59.3
+      "lives_ms": 56
      },
      {
       "load_over_power": [
@@ -830,9 +922,9 @@
    }
   },
   {
-   "room": "relay",
+   "station": "relay",
    "verdict": "pass",
-   "says": "both contacts are open 4.9 ms after a trip at the latest, they meet 0.8 ms from a crossing at most, and no welded or dead contact lets the power stage run",
+   "says": "both contacts are open 5 ms after a trip at the latest, they meet 0.8 ms from a crossing at most, and no welded or dead contact lets the power stage run",
    "findings": [
     {
      "on": [
@@ -930,7 +1022,7 @@
       "part:K2"
      ],
      "what": "time from the end of the power until both contacts are open",
-     "value": 4.9,
+     "value": 5.04,
      "limit": 100,
      "unit": "ms",
      "sense": "at most",
@@ -948,13 +1040,13 @@
     "link_with_one_contact_closed_most_volts": 7.5,
     "trips": 400,
     "trip_to_contacts_open_ms": {
-     "mean": 3.62,
-     "most": 4.9
+     "mean": 3.66,
+     "most": 5.04
     }
    }
   },
   {
-   "room": "sun",
+   "station": "sun",
    "verdict": "pass",
    "says": "the tracker takes 100.2 % of the panel's best on the mean of five lights, and after a start the power rises by 1.9 % a second at most",
    "findings": [
@@ -1160,16 +1252,16 @@
    }
   },
   {
-   "room": "trip",
+   "station": "trip",
    "verdict": "pass",
-   "says": "the longest of 15232 islands lived 73.7 ms",
+   "says": "the longest of 15232 islands lived 76 ms",
    "findings": [
     {
      "on": [
       "net:LG"
      ],
      "what": "longest island",
-     "value": 73.687,
+     "value": 75.967,
      "limit": 160,
      "unit": "ms",
      "sense": "at most",
@@ -1191,7 +1283,7 @@
       "device"
      ],
      "what": "healthy mains that cut the inverter off",
-     "value": 0.28,
+     "value": 0.06,
      "limit": 0.5,
      "unit": "%",
      "sense": "at most",
@@ -1202,7 +1294,7 @@
       "net:LF"
      ],
      "what": "distortion of the current at full load",
-     "value": 4.029,
+     "value": 4.083,
      "limit": 5,
      "unit": "%",
      "sense": "at most",
@@ -1211,7 +1303,7 @@
    ]
   },
   {
-   "room": "wave",
+   "station": "wave",
    "verdict": "pass",
    "says": "the current has 3.71 % of distortion and 0.6 mA of direct current at most, over 400 builds",
    "findings": [
@@ -1385,7 +1477,4531 @@
    }
   },
   {
-   "room": "loads",
+   "station": "firmware-bc-hydro",
+   "verdict": "pass",
+   "says": "the longest run of the control's interrupt takes 24.76 us, and 0 of 6115663 ticks gave other orders than the proved code",
+   "findings": [
+    {
+     "on": [
+      "part:U6"
+     ],
+     "what": "longest run of the control's interrupt",
+     "value": 24.759,
+     "limit": 35,
+     "unit": "us",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:U6"
+     ],
+     "what": "numbers that the lamp gives wrong, of four: the power in tenths, heat, a damaged program, an unlocked chip",
+     "value": 0,
+     "limit": 0,
+     "unit": "",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:J3",
+      "part:U6"
+     ],
+     "what": "chips that the factory hasn't locked and that feed the wires, of six",
+     "value": 0,
+     "limit": 0,
+     "unit": "",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:J3",
+      "part:U6"
+     ],
+     "what": "changes after the first start that change the settings profile, of 9",
+     "value": 0,
+     "limit": 0,
+     "unit": "",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:J3",
+      "part:U6"
+     ],
+     "what": "new chips that keep another profile than their link picks, or feed with none, of six",
+     "value": 0,
+     "limit": 0,
+     "unit": "",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:U6"
+     ],
+     "what": "flashes of the lamp with no settings profile, against 8",
+     "value": 0,
+     "limit": 0,
+     "unit": "",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:U6"
+     ],
+     "what": "the program hangs: time until the drivers are off",
+     "value": 4.335,
+     "limit": 10,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:K1",
+      "part:K2"
+     ],
+     "what": "the program hangs: time until both relays' coils are off",
+     "value": 4.335,
+     "limit": 10.01,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:T1"
+     ],
+     "what": "the program hangs: longest that a switch at the panel stays on",
+     "value": 4.1,
+     "limit": 7.816,
+     "unit": "us",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:U6"
+     ],
+     "what": "the crystal stops: time until the drivers are off",
+     "value": 0.005,
+     "limit": 10,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:K1",
+      "part:K2"
+     ],
+     "what": "the crystal stops: time until both relays' coils are off",
+     "value": 0.015,
+     "limit": 10.01,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:T1"
+     ],
+     "what": "the crystal stops: longest that a switch at the panel stays on",
+     "value": 4.8,
+     "limit": 7.816,
+     "unit": "us",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:U6"
+     ],
+     "what": "a bit of the flash flips: time until the drivers are off",
+     "value": 328.25,
+     "limit": 1000,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:K1",
+      "part:K2"
+     ],
+     "what": "a bit of the flash flips: time until both relays' coils are off",
+     "value": 328.25,
+     "limit": 1000.01,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:T1"
+     ],
+     "what": "a bit of the flash flips: longest that a switch at the panel stays on",
+     "value": 4.3,
+     "limit": 7.816,
+     "unit": "us",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:U6"
+     ],
+     "what": "the thermistor says 5 % over the limit: time until the drivers are off",
+     "value": 7.544,
+     "limit": 100,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:K1",
+      "part:K2"
+     ],
+     "what": "the thermistor says 5 % over the limit: time until both relays' coils are off",
+     "value": 7.554,
+     "limit": 100.01,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:T1"
+     ],
+     "what": "the thermistor says 5 % over the limit: longest that a switch at the panel stays on",
+     "value": 4.2,
+     "limit": 7.816,
+     "unit": "us",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:U6"
+     ],
+     "what": "the thermistor comes off: time until the drivers are off",
+     "value": 7.217,
+     "limit": 100,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:K1",
+      "part:K2"
+     ],
+     "what": "the thermistor comes off: time until both relays' coils are off",
+     "value": 7.227,
+     "limit": 100.01,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:T1"
+     ],
+     "what": "the thermistor comes off: longest that a switch at the panel stays on",
+     "value": 4.2,
+     "limit": 7.816,
+     "unit": "us",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:U6"
+     ],
+     "what": "something else in the program writes over a limit: time until the drivers are off",
+     "value": 0.035,
+     "limit": 10,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:K1",
+      "part:K2"
+     ],
+     "what": "something else in the program writes over a limit: time until both relays' coils are off",
+     "value": 0.045,
+     "limit": 10.01,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:T1"
+     ],
+     "what": "something else in the program writes over a limit: longest that a switch at the panel stays on",
+     "value": 4.1,
+     "limit": 7.816,
+     "unit": "us",
+     "sense": "at most",
+     "holds": true
+    }
+   ]
+  },
+  {
+   "station": "house-bc-hydro",
+   "verdict": "pass",
+   "says": "the longest island lives 56.5 ms with one inverter, 59 ms with two inverters, 93.4 ms with a motor in the house, 52.9 ms with an inverter on its ramp, 61.8 ms with a motor with a flywheel, 78.2 ms with a fridge compressor, 66.4 ms with a fan behind its own drive",
+   "findings": [
+    {
+     "on": [
+      "net:LG"
+     ],
+     "what": "longest island with one inverter",
+     "value": 56.514,
+     "limit": 160,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "net:LG"
+     ],
+     "what": "longest island with two inverters",
+     "value": 58.979,
+     "limit": 160,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "net:LG"
+     ],
+     "what": "longest island with a motor in the house",
+     "value": 93.388,
+     "limit": 160,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "net:LG"
+     ],
+     "what": "longest island with an inverter on its ramp",
+     "value": 52.898,
+     "limit": 160,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "net:LG"
+     ],
+     "what": "longest island with a motor with a flywheel",
+     "value": 61.806,
+     "limit": 160,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "net:LG"
+     ],
+     "what": "longest island with a fridge compressor",
+     "value": 78.162,
+     "limit": 160,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "net:LG"
+     ],
+     "what": "longest island with a fan behind its own drive",
+     "value": 66.414,
+     "limit": 160,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    }
+   ],
+   "figures": {
+    "islands": [
+     {
+      "with": "one inverter",
+      "islands": 2000,
+      "longest_ms": 56.5,
+      "mean_ms": 36.3,
+      "over_100_ms": 0,
+      "over_the_limit": 0
+     },
+     {
+      "with": "two inverters",
+      "islands": 2000,
+      "longest_ms": 59,
+      "mean_ms": 37.7,
+      "over_100_ms": 0,
+      "over_the_limit": 0
+     },
+     {
+      "with": "a motor in the house",
+      "islands": 2000,
+      "longest_ms": 93.4,
+      "mean_ms": 32.9,
+      "over_100_ms": 0,
+      "over_the_limit": 0
+     },
+     {
+      "with": "an inverter on its ramp",
+      "islands": 2000,
+      "longest_ms": 52.9,
+      "mean_ms": 35.6,
+      "over_100_ms": 0,
+      "over_the_limit": 0
+     },
+     {
+      "with": "a motor with a flywheel",
+      "islands": 2000,
+      "longest_ms": 61.8,
+      "mean_ms": 33.2,
+      "over_100_ms": 0,
+      "over_the_limit": 0
+     },
+     {
+      "with": "a fridge compressor",
+      "islands": 2000,
+      "longest_ms": 78.2,
+      "mean_ms": 33.6,
+      "over_100_ms": 0,
+      "over_the_limit": 0
+     },
+     {
+      "with": "a fan behind its own drive",
+      "islands": 2000,
+      "longest_ms": 66.4,
+      "mean_ms": 35.5,
+      "over_100_ms": 0,
+      "over_the_limit": 0
+     }
+    ]
+   }
+  },
+  {
+   "station": "jump-bc-hydro",
+   "verdict": "pass",
+   "says": "the power ends 7.7 ms after a jump to 137 % at the latest, and 37.5 ms after the plug is pulled",
+   "findings": [
+    {
+     "on": [
+      "net:LG"
+     ],
+     "what": "time from a jump of the mains to 137 % or more until the power ends",
+     "value": 7.687,
+     "limit": 17,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "net:LG"
+     ],
+     "what": "healthy mains that cut the inverter off",
+     "value": 0.1,
+     "limit": 0.5,
+     "unit": "%",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "net:LF"
+     ],
+     "what": "power two seconds after a small rise of the mains' voltage, as a part of what it was",
+     "value": 98.084,
+     "limit": 95,
+     "unit": "%",
+     "sense": "at least",
+     "holds": true
+    },
+    {
+     "on": [
+      "net:LF"
+     ],
+     "what": "power while the grid's frequency slides by up to 3 Hz a second, as a part of what it was",
+     "value": 91.166,
+     "limit": 90,
+     "unit": "%",
+     "sense": "at least",
+     "holds": true
+    },
+    {
+     "on": [
+      "net:L",
+      "net:N"
+     ],
+     "what": "time from pulling the plug until the blades have under 34 V for good, with sound relays",
+     "value": 44.918,
+     "limit": 100,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "net:L",
+      "net:N"
+     ],
+     "what": "time from pulling the plug until the blades have under 34 V for good, with the line's contact welded",
+     "value": 45.137,
+     "limit": 100,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "net:L",
+      "net:N"
+     ],
+     "what": "time from pulling the plug until the blades have under 34 V for good, with the neutral's contact welded",
+     "value": 45.53,
+     "limit": 100,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "net:LG"
+     ],
+     "what": "highest voltage at the outlet after the plug is pulled",
+     "value": 289.856,
+     "limit": 395,
+     "unit": "V",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "net:LG"
+     ],
+     "what": "time from 137 % at the outlet until the power ends, when the mains go and little load stays",
+     "value": 0,
+     "limit": 17,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "net:LG"
+     ],
+     "what": "longest time with 137 % at the outlet, when the mains go and little load stays",
+     "value": 0,
+     "limit": 16.667,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "net:LG"
+     ],
+     "what": "highest voltage at the outlet when the mains go and little load stays",
+     "value": 284.701,
+     "limit": 339.411,
+     "unit": "V",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "net:LG"
+     ],
+     "what": "time with more than 288 V at the outlet, all moments added up, when the mains go and little load stays",
+     "value": 0,
+     "limit": 1.6,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "net:LG"
+     ],
+     "what": "time with more than 238 V at the outlet, all moments added up, when the mains go and little load stays",
+     "value": 0.602,
+     "limit": 3,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "net:LG"
+     ],
+     "what": "time with more than 221 V at the outlet, all moments added up, when the mains go and little load stays",
+     "value": 1.212,
+     "limit": 16,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "net:LINK"
+     ],
+     "what": "highest voltage on the link when the mains go and little load stays",
+     "value": 271.012,
+     "limit": 395,
+     "unit": "V",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:K1",
+      "net:LINK"
+     ],
+     "what": "time from a contact falling open under power until the power stage stops",
+     "value": 6.634,
+     "limit": 17,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "net:LINK"
+     ],
+     "what": "highest voltage on the link when a contact falls open or the plug is pulled",
+     "value": 337.499,
+     "limit": 395,
+     "unit": "V",
+     "sense": "at most",
+     "holds": true
+    }
+   ],
+   "figures": {
+    "jumps": 400,
+    "jump_to_no_power_ms": {
+     "mean": 4.57,
+     "most": 7.69
+    },
+    "healthy_runs": 1000,
+    "healthy_runs_cut_off": 1,
+    "small_rises": 50,
+    "power_after_a_small_rise_percent": 98.08,
+    "slides": [
+     {
+      "hertz_a_second": 0.1,
+      "runs": 100,
+      "least_kept_percent": 91.35,
+      "mean_kept_percent": 93.26
+     },
+     {
+      "hertz_a_second": 0.3,
+      "runs": 100,
+      "least_kept_percent": 91.25,
+      "mean_kept_percent": 93.84
+     },
+     {
+      "hertz_a_second": 1,
+      "runs": 100,
+      "least_kept_percent": 91.48,
+      "mean_kept_percent": 93.59
+     },
+     {
+      "hertz_a_second": 3,
+      "runs": 100,
+      "least_kept_percent": 91.17,
+      "mean_kept_percent": 93.44
+     }
+    ],
+    "unplugged": [
+     {
+      "with": "sound relays",
+      "power": 0.1,
+      "stops_in_ms": {
+       "mean": 11.34,
+       "most": 37.48
+      },
+      "under_34_V_in_ms": 44.92,
+      "most_volts_at_the_blades": 217,
+      "most_volts_on_the_link": 216
+     },
+     {
+      "with": "sound relays",
+      "power": 0.25,
+      "stops_in_ms": {
+       "mean": 7.85,
+       "most": 36.94
+      },
+      "under_34_V_in_ms": 43.56,
+      "most_volts_at_the_blades": 231,
+      "most_volts_on_the_link": 231
+     },
+     {
+      "with": "sound relays",
+      "power": 0.5,
+      "stops_in_ms": {
+       "mean": 6.31,
+       "most": 36.55
+      },
+      "under_34_V_in_ms": 42.93,
+      "most_volts_at_the_blades": 246,
+      "most_volts_on_the_link": 245
+     },
+     {
+      "with": "sound relays",
+      "power": 0.75,
+      "stops_in_ms": {
+       "mean": 4.91,
+       "most": 36.37
+      },
+      "under_34_V_in_ms": 43.45,
+      "most_volts_at_the_blades": 272,
+      "most_volts_on_the_link": 271
+     },
+     {
+      "with": "sound relays",
+      "power": 1,
+      "stops_in_ms": {
+       "mean": 5.56,
+       "most": 36.46
+      },
+      "under_34_V_in_ms": 42.93,
+      "most_volts_at_the_blades": 281,
+      "most_volts_on_the_link": 279
+     },
+     {
+      "with": "the line's contact welded",
+      "power": 0.1,
+      "stops_in_ms": {
+       "mean": 9.31,
+       "most": 37.4
+      },
+      "under_34_V_in_ms": 45.14,
+      "most_volts_at_the_blades": 217,
+      "most_volts_on_the_link": 217
+     },
+     {
+      "with": "the line's contact welded",
+      "power": 0.25,
+      "stops_in_ms": {
+       "mean": 8.67,
+       "most": 37
+      },
+      "under_34_V_in_ms": 44.9,
+      "most_volts_at_the_blades": 228,
+      "most_volts_on_the_link": 228
+     },
+     {
+      "with": "the line's contact welded",
+      "power": 0.5,
+      "stops_in_ms": {
+       "mean": 5.65,
+       "most": 36.58
+      },
+      "under_34_V_in_ms": 43.82,
+      "most_volts_at_the_blades": 247,
+      "most_volts_on_the_link": 246
+     },
+     {
+      "with": "the line's contact welded",
+      "power": 0.75,
+      "stops_in_ms": {
+       "mean": 6.64,
+       "most": 36.28
+      },
+      "under_34_V_in_ms": 42.54,
+      "most_volts_at_the_blades": 266,
+      "most_volts_on_the_link": 265
+     },
+     {
+      "with": "the line's contact welded",
+      "power": 1,
+      "stops_in_ms": {
+       "mean": 4.2,
+       "most": 36.4
+      },
+      "under_34_V_in_ms": 42.33,
+      "most_volts_at_the_blades": 290,
+      "most_volts_on_the_link": 288
+     },
+     {
+      "with": "the neutral's contact welded",
+      "power": 0.1,
+      "stops_in_ms": {
+       "mean": 7.77,
+       "most": 37.51
+      },
+      "under_34_V_in_ms": 45.53,
+      "most_volts_at_the_blades": 216,
+      "most_volts_on_the_link": 216
+     },
+     {
+      "with": "the neutral's contact welded",
+      "power": 0.25,
+      "stops_in_ms": {
+       "mean": 7.54,
+       "most": 36.79
+      },
+      "under_34_V_in_ms": 43.91,
+      "most_volts_at_the_blades": 230,
+      "most_volts_on_the_link": 230
+     },
+     {
+      "with": "the neutral's contact welded",
+      "power": 0.5,
+      "stops_in_ms": {
+       "mean": 8.09,
+       "most": 36.68
+      },
+      "under_34_V_in_ms": 44.44,
+      "most_volts_at_the_blades": 252,
+      "most_volts_on_the_link": 251
+     },
+     {
+      "with": "the neutral's contact welded",
+      "power": 0.75,
+      "stops_in_ms": {
+       "mean": 6.3,
+       "most": 36.48
+      },
+      "under_34_V_in_ms": 44.21,
+      "most_volts_at_the_blades": 269,
+      "most_volts_on_the_link": 268
+     },
+     {
+      "with": "the neutral's contact welded",
+      "power": 1,
+      "stops_in_ms": {
+       "mean": 6.92,
+       "most": 36.31
+      },
+      "under_34_V_in_ms": 44.07,
+      "most_volts_at_the_blades": 286,
+      "most_volts_on_the_link": 285
+     }
+    ],
+    "little_load": [
+     {
+      "load_over_power": [
+       0.02,
+       0.1
+      ],
+      "runs": 6000,
+      "most_volts_at_the_outlet": 285,
+      "ms_over_each_bound": [
+       0,
+       0,
+       0.6,
+       1.21
+      ],
+      "ms_of_fundamental_over_137_percent": 0,
+      "ms_from_there_to_the_last_power": 0,
+      "runs_with_a_moment_over_137_percent": 319,
+      "ms_from_such_a_moment_to_the_last_power": 49.27,
+      "runs_where_that_is_over_17": 297,
+      "ms_from_the_first_to_the_last_moment_over_it": 0.69,
+      "most_volts_on_the_link": 271,
+      "lives_ms": 52.3
+     },
+     {
+      "load_over_power": [
+       0.1,
+       0.3
+      ],
+      "runs": 6000,
+      "most_volts_at_the_outlet": 257,
+      "ms_over_each_bound": [
+       0,
+       0,
+       0.07,
+       0.17
+      ],
+      "ms_of_fundamental_over_137_percent": 0,
+      "ms_from_there_to_the_last_power": 0,
+      "runs_with_a_moment_over_137_percent": 45,
+      "ms_from_such_a_moment_to_the_last_power": 49.99,
+      "runs_where_that_is_over_17": 44,
+      "ms_from_the_first_to_the_last_moment_over_it": 0.1,
+      "most_volts_on_the_link": 256,
+      "lives_ms": 51.6
+     },
+     {
+      "load_over_power": [
+       0.3,
+       0.6
+      ],
+      "runs": 6000,
+      "most_volts_at_the_outlet": 230,
+      "ms_over_each_bound": [
+       0,
+       0,
+       0,
+       0.04
+      ],
+      "ms_of_fundamental_over_137_percent": 0,
+      "ms_from_there_to_the_last_power": 0,
+      "runs_with_a_moment_over_137_percent": 0,
+      "ms_from_such_a_moment_to_the_last_power": 0,
+      "runs_where_that_is_over_17": 0,
+      "ms_from_the_first_to_the_last_moment_over_it": 0,
+      "most_volts_on_the_link": 235,
+      "lives_ms": 56
+     },
+     {
+      "load_over_power": [
+       0.6,
+       0.85
+      ],
+      "runs": 6000,
+      "most_volts_at_the_outlet": 219,
+      "ms_over_each_bound": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "ms_of_fundamental_over_137_percent": 0,
+      "ms_from_there_to_the_last_power": 0,
+      "runs_with_a_moment_over_137_percent": 0,
+      "ms_from_such_a_moment_to_the_last_power": 0,
+      "runs_where_that_is_over_17": 0,
+      "ms_from_the_first_to_the_last_moment_over_it": 0,
+      "most_volts_on_the_link": 234,
+      "lives_ms": 58
+     }
+    ],
+    "contact_falls_open": {
+     "stops_in_ms": 6.63,
+     "most_volts_on_the_link": 337
+    }
+   }
+  },
+  {
+   "station": "relay-bc-hydro",
+   "verdict": "pass",
+   "says": "both contacts are open 5 ms after a trip at the latest, they meet 0.8 ms from a crossing at most, and no welded or dead contact lets the power stage run",
+   "findings": [
+    {
+     "on": [
+      "device"
+     ],
+     "what": "sound inverters that start after the wait",
+     "value": 100,
+     "limit": 100,
+     "unit": "%",
+     "sense": "at least",
+     "holds": true
+    },
+    {
+     "on": [
+      "net:LINK"
+     ],
+     "what": "link voltage with one sound contact closed, so that a sound relay isn't called welded",
+     "value": 7.526,
+     "limit": 60,
+     "unit": "V",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:K1",
+      "part:K2"
+     ],
+     "what": "how far from a crossing of the mains the contacts meet",
+     "value": 0.786,
+     "limit": 1.2,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:K1"
+     ],
+     "what": "inverters whose line contact is welded that are held off and say so",
+     "value": 100,
+     "limit": 100,
+     "unit": "%",
+     "sense": "at least",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:K2"
+     ],
+     "what": "inverters whose neutral contact is welded that are held off and say so",
+     "value": 100,
+     "limit": 100,
+     "unit": "%",
+     "sense": "at least",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:K1",
+      "part:K2"
+     ],
+     "what": "inverters with both contacts welded that are held off and say so",
+     "value": 100,
+     "limit": 100,
+     "unit": "%",
+     "sense": "at least",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:K1"
+     ],
+     "what": "inverters whose line contact never closes that are held off and say so",
+     "value": 100,
+     "limit": 100,
+     "unit": "%",
+     "sense": "at least",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:K2"
+     ],
+     "what": "inverters whose neutral contact never closes that are held off and say so",
+     "value": 100,
+     "limit": 100,
+     "unit": "%",
+     "sense": "at least",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:K1",
+      "part:K2"
+     ],
+     "what": "time from the end of the power until both contacts are open",
+     "value": 5.04,
+     "limit": 100,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    }
+   ],
+   "figures": {
+    "starts": 400,
+    "longest_from_the_wait_to_the_first_power_ms": 377.3,
+    "contacts_meet_off_a_crossing_ms": {
+     "mean": 0.28,
+     "most": 0.79
+    },
+    "volts_when_they_meet_most": 50.1,
+    "link_with_one_contact_closed_most_volts": 7.5,
+    "trips": 400,
+    "trip_to_contacts_open_ms": {
+     "mean": 3.66,
+     "most": 5.04
+    }
+   }
+  },
+  {
+   "station": "trip-bc-hydro",
+   "verdict": "pass",
+   "says": "the longest of 5304 islands lived 101.4 ms",
+   "findings": [
+    {
+     "on": [
+      "net:LG"
+     ],
+     "what": "longest island",
+     "value": 101.389,
+     "limit": 160,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "net:LG"
+     ],
+     "what": "runs on bad mains that went on for too long",
+     "value": 0,
+     "limit": 0,
+     "unit": "%",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "device"
+     ],
+     "what": "healthy mains that cut the inverter off",
+     "value": 0,
+     "limit": 0.5,
+     "unit": "%",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "net:LF"
+     ],
+     "what": "distortion of the current at full load",
+     "value": 4.003,
+     "limit": 5,
+     "unit": "%",
+     "sense": "at most",
+     "holds": true
+    }
+   ]
+  },
+  {
+   "station": "trip-deep-motor-short-bc-hydro",
+   "verdict": "pass",
+   "says": "the longest of 7200 islands lived 123 ms, 0 of them over the rule",
+   "findings": [
+    {
+     "on": [
+      "net:LG"
+     ],
+     "what": "longest island in the deep search",
+     "value": 123.03,
+     "limit": 160,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    }
+   ]
+  },
+  {
+   "station": "trip-deep-short-bc-hydro",
+   "verdict": "pass",
+   "says": "the longest of 14400 islands lived 74.2 ms, 0 of them over the rule",
+   "findings": [
+    {
+     "on": [
+      "net:LG"
+     ],
+     "what": "longest island in the deep search",
+     "value": 74.202,
+     "limit": 160,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    }
+   ]
+  },
+  {
+   "station": "firmware-fortisalberta",
+   "verdict": "pass",
+   "says": "the longest run of the control's interrupt takes 24.76 us, and 0 of 6135662 ticks gave other orders than the proved code",
+   "findings": [
+    {
+     "on": [
+      "part:U6"
+     ],
+     "what": "longest run of the control's interrupt",
+     "value": 24.759,
+     "limit": 35,
+     "unit": "us",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:U6"
+     ],
+     "what": "numbers that the lamp gives wrong, of four: the power in tenths, heat, a damaged program, an unlocked chip",
+     "value": 0,
+     "limit": 0,
+     "unit": "",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:J3",
+      "part:U6"
+     ],
+     "what": "chips that the factory hasn't locked and that feed the wires, of six",
+     "value": 0,
+     "limit": 0,
+     "unit": "",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:J3",
+      "part:U6"
+     ],
+     "what": "changes after the first start that change the settings profile, of 9",
+     "value": 0,
+     "limit": 0,
+     "unit": "",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:J3",
+      "part:U6"
+     ],
+     "what": "new chips that keep another profile than their link picks, or feed with none, of six",
+     "value": 0,
+     "limit": 0,
+     "unit": "",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:U6"
+     ],
+     "what": "flashes of the lamp with no settings profile, against 8",
+     "value": 0,
+     "limit": 0,
+     "unit": "",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:U6"
+     ],
+     "what": "the program hangs: time until the drivers are off",
+     "value": 4.335,
+     "limit": 10,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:K1",
+      "part:K2"
+     ],
+     "what": "the program hangs: time until both relays' coils are off",
+     "value": 4.335,
+     "limit": 10.01,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:T1"
+     ],
+     "what": "the program hangs: longest that a switch at the panel stays on",
+     "value": 4.1,
+     "limit": 7.816,
+     "unit": "us",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:U6"
+     ],
+     "what": "the crystal stops: time until the drivers are off",
+     "value": 0.005,
+     "limit": 10,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:K1",
+      "part:K2"
+     ],
+     "what": "the crystal stops: time until both relays' coils are off",
+     "value": 0.015,
+     "limit": 10.01,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:T1"
+     ],
+     "what": "the crystal stops: longest that a switch at the panel stays on",
+     "value": 4.8,
+     "limit": 7.816,
+     "unit": "us",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:U6"
+     ],
+     "what": "a bit of the flash flips: time until the drivers are off",
+     "value": 328.25,
+     "limit": 1000,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:K1",
+      "part:K2"
+     ],
+     "what": "a bit of the flash flips: time until both relays' coils are off",
+     "value": 328.25,
+     "limit": 1000.01,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:T1"
+     ],
+     "what": "a bit of the flash flips: longest that a switch at the panel stays on",
+     "value": 4.3,
+     "limit": 7.816,
+     "unit": "us",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:U6"
+     ],
+     "what": "the thermistor says 5 % over the limit: time until the drivers are off",
+     "value": 7.532,
+     "limit": 100,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:K1",
+      "part:K2"
+     ],
+     "what": "the thermistor says 5 % over the limit: time until both relays' coils are off",
+     "value": 7.542,
+     "limit": 100.01,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:T1"
+     ],
+     "what": "the thermistor says 5 % over the limit: longest that a switch at the panel stays on",
+     "value": 4.2,
+     "limit": 7.816,
+     "unit": "us",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:U6"
+     ],
+     "what": "the thermistor comes off: time until the drivers are off",
+     "value": 7.229,
+     "limit": 100,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:K1",
+      "part:K2"
+     ],
+     "what": "the thermistor comes off: time until both relays' coils are off",
+     "value": 7.239,
+     "limit": 100.01,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:T1"
+     ],
+     "what": "the thermistor comes off: longest that a switch at the panel stays on",
+     "value": 4.2,
+     "limit": 7.816,
+     "unit": "us",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:U6"
+     ],
+     "what": "something else in the program writes over a limit: time until the drivers are off",
+     "value": 0.035,
+     "limit": 10,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:K1",
+      "part:K2"
+     ],
+     "what": "something else in the program writes over a limit: time until both relays' coils are off",
+     "value": 0.045,
+     "limit": 10.01,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:T1"
+     ],
+     "what": "something else in the program writes over a limit: longest that a switch at the panel stays on",
+     "value": 4.1,
+     "limit": 7.816,
+     "unit": "us",
+     "sense": "at most",
+     "holds": true
+    }
+   ]
+  },
+  {
+   "station": "house-fortisalberta",
+   "verdict": "pass",
+   "says": "the longest island lives 56.8 ms with one inverter, 61.1 ms with two inverters, 93.4 ms with a motor in the house, 53.6 ms with an inverter on its ramp, 64.2 ms with a motor with a flywheel, 78.2 ms with a fridge compressor, 72.8 ms with a fan behind its own drive",
+   "findings": [
+    {
+     "on": [
+      "net:LG"
+     ],
+     "what": "longest island with one inverter",
+     "value": 56.813,
+     "limit": 2000,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "net:LG"
+     ],
+     "what": "longest island with two inverters",
+     "value": 61.108,
+     "limit": 2000,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "net:LG"
+     ],
+     "what": "longest island with a motor in the house",
+     "value": 93.388,
+     "limit": 2000,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "net:LG"
+     ],
+     "what": "longest island with an inverter on its ramp",
+     "value": 53.603,
+     "limit": 2000,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "net:LG"
+     ],
+     "what": "longest island with a motor with a flywheel",
+     "value": 64.227,
+     "limit": 2000,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "net:LG"
+     ],
+     "what": "longest island with a fridge compressor",
+     "value": 78.162,
+     "limit": 2000,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "net:LG"
+     ],
+     "what": "longest island with a fan behind its own drive",
+     "value": 72.78,
+     "limit": 2000,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    }
+   ],
+   "figures": {
+    "islands": [
+     {
+      "with": "one inverter",
+      "islands": 2000,
+      "longest_ms": 56.8,
+      "mean_ms": 39.4,
+      "over_100_ms": 0,
+      "over_the_limit": 0
+     },
+     {
+      "with": "two inverters",
+      "islands": 2000,
+      "longest_ms": 61.1,
+      "mean_ms": 40.7,
+      "over_100_ms": 0,
+      "over_the_limit": 0
+     },
+     {
+      "with": "a motor in the house",
+      "islands": 2000,
+      "longest_ms": 93.4,
+      "mean_ms": 32.9,
+      "over_100_ms": 0,
+      "over_the_limit": 0
+     },
+     {
+      "with": "an inverter on its ramp",
+      "islands": 2000,
+      "longest_ms": 53.6,
+      "mean_ms": 37.8,
+      "over_100_ms": 0,
+      "over_the_limit": 0
+     },
+     {
+      "with": "a motor with a flywheel",
+      "islands": 2000,
+      "longest_ms": 64.2,
+      "mean_ms": 33.2,
+      "over_100_ms": 0,
+      "over_the_limit": 0
+     },
+     {
+      "with": "a fridge compressor",
+      "islands": 2000,
+      "longest_ms": 78.2,
+      "mean_ms": 33.6,
+      "over_100_ms": 0,
+      "over_the_limit": 0
+     },
+     {
+      "with": "a fan behind its own drive",
+      "islands": 2000,
+      "longest_ms": 72.8,
+      "mean_ms": 39.5,
+      "over_100_ms": 0,
+      "over_the_limit": 0
+     }
+    ]
+   }
+  },
+  {
+   "station": "jump-fortisalberta",
+   "verdict": "pass",
+   "says": "the power ends 7.7 ms after a jump to 137 % at the latest, and 37.5 ms after the plug is pulled",
+   "findings": [
+    {
+     "on": [
+      "net:LG"
+     ],
+     "what": "time from a jump of the mains to 137 % or more until the power ends",
+     "value": 7.687,
+     "limit": 17,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "net:LG"
+     ],
+     "what": "healthy mains that cut the inverter off",
+     "value": 0,
+     "limit": 0.5,
+     "unit": "%",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "net:LF"
+     ],
+     "what": "power two seconds after a small rise of the mains' voltage, as a part of what it was",
+     "value": 98.084,
+     "limit": 95,
+     "unit": "%",
+     "sense": "at least",
+     "holds": true
+    },
+    {
+     "on": [
+      "net:LF"
+     ],
+     "what": "power while the grid's frequency slides by up to 3 Hz a second, as a part of what it was",
+     "value": 91.166,
+     "limit": 90,
+     "unit": "%",
+     "sense": "at least",
+     "holds": true
+    },
+    {
+     "on": [
+      "net:L",
+      "net:N"
+     ],
+     "what": "time from pulling the plug until the blades have under 34 V for good, with sound relays",
+     "value": 44.91,
+     "limit": 100,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "net:L",
+      "net:N"
+     ],
+     "what": "time from pulling the plug until the blades have under 34 V for good, with the line's contact welded",
+     "value": 45.137,
+     "limit": 100,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "net:L",
+      "net:N"
+     ],
+     "what": "time from pulling the plug until the blades have under 34 V for good, with the neutral's contact welded",
+     "value": 45.53,
+     "limit": 100,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "net:LG"
+     ],
+     "what": "highest voltage at the outlet after the plug is pulled",
+     "value": 289.856,
+     "limit": 395,
+     "unit": "V",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "net:LG"
+     ],
+     "what": "time from 137 % at the outlet until the power ends, when the mains go and little load stays",
+     "value": 0,
+     "limit": 17,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "net:LG"
+     ],
+     "what": "longest time with 137 % at the outlet, when the mains go and little load stays",
+     "value": 0,
+     "limit": 16.667,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "net:LG"
+     ],
+     "what": "highest voltage at the outlet when the mains go and little load stays",
+     "value": 284.701,
+     "limit": 339.411,
+     "unit": "V",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "net:LG"
+     ],
+     "what": "time with more than 288 V at the outlet, all moments added up, when the mains go and little load stays",
+     "value": 0,
+     "limit": 1.6,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "net:LG"
+     ],
+     "what": "time with more than 238 V at the outlet, all moments added up, when the mains go and little load stays",
+     "value": 0.602,
+     "limit": 3,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "net:LG"
+     ],
+     "what": "time with more than 221 V at the outlet, all moments added up, when the mains go and little load stays",
+     "value": 1.026,
+     "limit": 16,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "net:LINK"
+     ],
+     "what": "highest voltage on the link when the mains go and little load stays",
+     "value": 271.012,
+     "limit": 395,
+     "unit": "V",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:K1",
+      "net:LINK"
+     ],
+     "what": "time from a contact falling open under power until the power stage stops",
+     "value": 6.634,
+     "limit": 17,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "net:LINK"
+     ],
+     "what": "highest voltage on the link when a contact falls open or the plug is pulled",
+     "value": 337.499,
+     "limit": 395,
+     "unit": "V",
+     "sense": "at most",
+     "holds": true
+    }
+   ],
+   "figures": {
+    "jumps": 400,
+    "jump_to_no_power_ms": {
+     "mean": 4.57,
+     "most": 7.69
+    },
+    "healthy_runs": 1000,
+    "healthy_runs_cut_off": 0,
+    "small_rises": 50,
+    "power_after_a_small_rise_percent": 98.08,
+    "slides": [
+     {
+      "hertz_a_second": 0.1,
+      "runs": 100,
+      "least_kept_percent": 91.35,
+      "mean_kept_percent": 93.27
+     },
+     {
+      "hertz_a_second": 0.3,
+      "runs": 100,
+      "least_kept_percent": 91.25,
+      "mean_kept_percent": 93.83
+     },
+     {
+      "hertz_a_second": 1,
+      "runs": 100,
+      "least_kept_percent": 91.48,
+      "mean_kept_percent": 93.59
+     },
+     {
+      "hertz_a_second": 3,
+      "runs": 100,
+      "least_kept_percent": 91.17,
+      "mean_kept_percent": 93.44
+     }
+    ],
+    "unplugged": [
+     {
+      "with": "sound relays",
+      "power": 0.1,
+      "stops_in_ms": {
+       "mean": 11.34,
+       "most": 37.48
+      },
+      "under_34_V_in_ms": 44.91,
+      "most_volts_at_the_blades": 216,
+      "most_volts_on_the_link": 216
+     },
+     {
+      "with": "sound relays",
+      "power": 0.25,
+      "stops_in_ms": {
+       "mean": 7.85,
+       "most": 36.94
+      },
+      "under_34_V_in_ms": 43.55,
+      "most_volts_at_the_blades": 231,
+      "most_volts_on_the_link": 230
+     },
+     {
+      "with": "sound relays",
+      "power": 0.5,
+      "stops_in_ms": {
+       "mean": 6.31,
+       "most": 36.55
+      },
+      "under_34_V_in_ms": 42.93,
+      "most_volts_at_the_blades": 246,
+      "most_volts_on_the_link": 245
+     },
+     {
+      "with": "sound relays",
+      "power": 0.75,
+      "stops_in_ms": {
+       "mean": 4.91,
+       "most": 36.37
+      },
+      "under_34_V_in_ms": 43.48,
+      "most_volts_at_the_blades": 272,
+      "most_volts_on_the_link": 271
+     },
+     {
+      "with": "sound relays",
+      "power": 1,
+      "stops_in_ms": {
+       "mean": 5.56,
+       "most": 36.46
+      },
+      "under_34_V_in_ms": 42.93,
+      "most_volts_at_the_blades": 281,
+      "most_volts_on_the_link": 279
+     },
+     {
+      "with": "the line's contact welded",
+      "power": 0.1,
+      "stops_in_ms": {
+       "mean": 9.31,
+       "most": 37.4
+      },
+      "under_34_V_in_ms": 45.14,
+      "most_volts_at_the_blades": 217,
+      "most_volts_on_the_link": 217
+     },
+     {
+      "with": "the line's contact welded",
+      "power": 0.25,
+      "stops_in_ms": {
+       "mean": 8.67,
+       "most": 37
+      },
+      "under_34_V_in_ms": 44.9,
+      "most_volts_at_the_blades": 228,
+      "most_volts_on_the_link": 228
+     },
+     {
+      "with": "the line's contact welded",
+      "power": 0.5,
+      "stops_in_ms": {
+       "mean": 5.65,
+       "most": 36.58
+      },
+      "under_34_V_in_ms": 43.82,
+      "most_volts_at_the_blades": 247,
+      "most_volts_on_the_link": 246
+     },
+     {
+      "with": "the line's contact welded",
+      "power": 0.75,
+      "stops_in_ms": {
+       "mean": 6.64,
+       "most": 36.28
+      },
+      "under_34_V_in_ms": 42.54,
+      "most_volts_at_the_blades": 266,
+      "most_volts_on_the_link": 265
+     },
+     {
+      "with": "the line's contact welded",
+      "power": 1,
+      "stops_in_ms": {
+       "mean": 4.2,
+       "most": 36.4
+      },
+      "under_34_V_in_ms": 42.33,
+      "most_volts_at_the_blades": 290,
+      "most_volts_on_the_link": 288
+     },
+     {
+      "with": "the neutral's contact welded",
+      "power": 0.1,
+      "stops_in_ms": {
+       "mean": 7.77,
+       "most": 37.51
+      },
+      "under_34_V_in_ms": 45.53,
+      "most_volts_at_the_blades": 216,
+      "most_volts_on_the_link": 216
+     },
+     {
+      "with": "the neutral's contact welded",
+      "power": 0.25,
+      "stops_in_ms": {
+       "mean": 7.54,
+       "most": 36.79
+      },
+      "under_34_V_in_ms": 43.91,
+      "most_volts_at_the_blades": 230,
+      "most_volts_on_the_link": 230
+     },
+     {
+      "with": "the neutral's contact welded",
+      "power": 0.5,
+      "stops_in_ms": {
+       "mean": 8.09,
+       "most": 36.68
+      },
+      "under_34_V_in_ms": 44.44,
+      "most_volts_at_the_blades": 252,
+      "most_volts_on_the_link": 251
+     },
+     {
+      "with": "the neutral's contact welded",
+      "power": 0.75,
+      "stops_in_ms": {
+       "mean": 6.3,
+       "most": 36.43
+      },
+      "under_34_V_in_ms": 44.09,
+      "most_volts_at_the_blades": 269,
+      "most_volts_on_the_link": 268
+     },
+     {
+      "with": "the neutral's contact welded",
+      "power": 1,
+      "stops_in_ms": {
+       "mean": 6.91,
+       "most": 36.31
+      },
+      "under_34_V_in_ms": 44.07,
+      "most_volts_at_the_blades": 286,
+      "most_volts_on_the_link": 285
+     }
+    ],
+    "little_load": [
+     {
+      "load_over_power": [
+       0.02,
+       0.1
+      ],
+      "runs": 6000,
+      "most_volts_at_the_outlet": 285,
+      "ms_over_each_bound": [
+       0,
+       0,
+       0.6,
+       1.03
+      ],
+      "ms_of_fundamental_over_137_percent": 0,
+      "ms_from_there_to_the_last_power": 0,
+      "runs_with_a_moment_over_137_percent": 321,
+      "ms_from_such_a_moment_to_the_last_power": 50.87,
+      "runs_where_that_is_over_17": 297,
+      "ms_from_the_first_to_the_last_moment_over_it": 0.64,
+      "most_volts_on_the_link": 271,
+      "lives_ms": 73.7
+     },
+     {
+      "load_over_power": [
+       0.1,
+       0.3
+      ],
+      "runs": 6000,
+      "most_volts_at_the_outlet": 257,
+      "ms_over_each_bound": [
+       0,
+       0,
+       0.07,
+       0.17
+      ],
+      "ms_of_fundamental_over_137_percent": 0,
+      "ms_from_there_to_the_last_power": 0,
+      "runs_with_a_moment_over_137_percent": 47,
+      "ms_from_such_a_moment_to_the_last_power": 49.99,
+      "runs_where_that_is_over_17": 46,
+      "ms_from_the_first_to_the_last_moment_over_it": 0.1,
+      "most_volts_on_the_link": 256,
+      "lives_ms": 57.1
+     },
+     {
+      "load_over_power": [
+       0.3,
+       0.6
+      ],
+      "runs": 6000,
+      "most_volts_at_the_outlet": 230,
+      "ms_over_each_bound": [
+       0,
+       0,
+       0,
+       0.04
+      ],
+      "ms_of_fundamental_over_137_percent": 0,
+      "ms_from_there_to_the_last_power": 0,
+      "runs_with_a_moment_over_137_percent": 0,
+      "ms_from_such_a_moment_to_the_last_power": 0,
+      "runs_where_that_is_over_17": 0,
+      "ms_from_the_first_to_the_last_moment_over_it": 0,
+      "most_volts_on_the_link": 235,
+      "lives_ms": 59.1
+     },
+     {
+      "load_over_power": [
+       0.6,
+       0.85
+      ],
+      "runs": 6000,
+      "most_volts_at_the_outlet": 219,
+      "ms_over_each_bound": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "ms_of_fundamental_over_137_percent": 0,
+      "ms_from_there_to_the_last_power": 0,
+      "runs_with_a_moment_over_137_percent": 0,
+      "ms_from_such_a_moment_to_the_last_power": 0,
+      "runs_where_that_is_over_17": 0,
+      "ms_from_the_first_to_the_last_moment_over_it": 0,
+      "most_volts_on_the_link": 233,
+      "lives_ms": 59.3
+     }
+    ],
+    "contact_falls_open": {
+     "stops_in_ms": 6.63,
+     "most_volts_on_the_link": 337
+    }
+   }
+  },
+  {
+   "station": "relay-fortisalberta",
+   "verdict": "pass",
+   "says": "both contacts are open 5 ms after a trip at the latest, they meet 0.8 ms from a crossing at most, and no welded or dead contact lets the power stage run",
+   "findings": [
+    {
+     "on": [
+      "device"
+     ],
+     "what": "sound inverters that start after the wait",
+     "value": 100,
+     "limit": 100,
+     "unit": "%",
+     "sense": "at least",
+     "holds": true
+    },
+    {
+     "on": [
+      "net:LINK"
+     ],
+     "what": "link voltage with one sound contact closed, so that a sound relay isn't called welded",
+     "value": 7.457,
+     "limit": 60,
+     "unit": "V",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:K1",
+      "part:K2"
+     ],
+     "what": "how far from a crossing of the mains the contacts meet",
+     "value": 0.843,
+     "limit": 1.2,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:K1"
+     ],
+     "what": "inverters whose line contact is welded that are held off and say so",
+     "value": 100,
+     "limit": 100,
+     "unit": "%",
+     "sense": "at least",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:K2"
+     ],
+     "what": "inverters whose neutral contact is welded that are held off and say so",
+     "value": 100,
+     "limit": 100,
+     "unit": "%",
+     "sense": "at least",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:K1",
+      "part:K2"
+     ],
+     "what": "inverters with both contacts welded that are held off and say so",
+     "value": 100,
+     "limit": 100,
+     "unit": "%",
+     "sense": "at least",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:K1"
+     ],
+     "what": "inverters whose line contact never closes that are held off and say so",
+     "value": 100,
+     "limit": 100,
+     "unit": "%",
+     "sense": "at least",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:K2"
+     ],
+     "what": "inverters whose neutral contact never closes that are held off and say so",
+     "value": 100,
+     "limit": 100,
+     "unit": "%",
+     "sense": "at least",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:K1",
+      "part:K2"
+     ],
+     "what": "time from the end of the power until both contacts are open",
+     "value": 5.04,
+     "limit": 100,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    }
+   ],
+   "figures": {
+    "starts": 400,
+    "longest_from_the_wait_to_the_first_power_ms": 379.3,
+    "contacts_meet_off_a_crossing_ms": {
+     "mean": 0.26,
+     "most": 0.84
+    },
+    "volts_when_they_meet_most": 52,
+    "link_with_one_contact_closed_most_volts": 7.5,
+    "trips": 400,
+    "trip_to_contacts_open_ms": {
+     "mean": 3.66,
+     "most": 5.04
+    }
+   }
+  },
+  {
+   "station": "trip-deep-motor-short-fortisalberta",
+   "verdict": "pass",
+   "says": "the longest of 7200 islands lived 123 ms, 0 of them over the rule",
+   "findings": [
+    {
+     "on": [
+      "net:LG"
+     ],
+     "what": "longest island in the deep search",
+     "value": 123.03,
+     "limit": 2000,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    }
+   ]
+  },
+  {
+   "station": "trip-deep-short-fortisalberta",
+   "verdict": "pass",
+   "says": "the longest of 14400 islands lived 64.1 ms, 0 of them over the rule",
+   "findings": [
+    {
+     "on": [
+      "net:LG"
+     ],
+     "what": "longest island in the deep search",
+     "value": 64.127,
+     "limit": 2000,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    }
+   ]
+  },
+  {
+   "station": "trip-fortisalberta",
+   "verdict": "pass",
+   "says": "the longest of 5304 islands lived 80.4 ms",
+   "findings": [
+    {
+     "on": [
+      "net:LG"
+     ],
+     "what": "longest island",
+     "value": 80.42,
+     "limit": 2000,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "net:LG"
+     ],
+     "what": "runs on bad mains that went on for too long",
+     "value": 0,
+     "limit": 0,
+     "unit": "%",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "device"
+     ],
+     "what": "healthy mains that cut the inverter off",
+     "value": 0.4,
+     "limit": 0.5,
+     "unit": "%",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "net:LF"
+     ],
+     "what": "distortion of the current at full load",
+     "value": 3.96,
+     "limit": 5,
+     "unit": "%",
+     "sense": "at most",
+     "holds": true
+    }
+   ]
+  },
+  {
+   "station": "firmware-hydro-one",
+   "verdict": "pass",
+   "says": "the longest run of the control's interrupt takes 24.76 us, and 0 of 6135662 ticks gave other orders than the proved code",
+   "findings": [
+    {
+     "on": [
+      "part:U6"
+     ],
+     "what": "longest run of the control's interrupt",
+     "value": 24.759,
+     "limit": 35,
+     "unit": "us",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:U6"
+     ],
+     "what": "numbers that the lamp gives wrong, of four: the power in tenths, heat, a damaged program, an unlocked chip",
+     "value": 0,
+     "limit": 0,
+     "unit": "",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:J3",
+      "part:U6"
+     ],
+     "what": "chips that the factory hasn't locked and that feed the wires, of six",
+     "value": 0,
+     "limit": 0,
+     "unit": "",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:J3",
+      "part:U6"
+     ],
+     "what": "changes after the first start that change the settings profile, of 9",
+     "value": 0,
+     "limit": 0,
+     "unit": "",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:J3",
+      "part:U6"
+     ],
+     "what": "new chips that keep another profile than their link picks, or feed with none, of six",
+     "value": 0,
+     "limit": 0,
+     "unit": "",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:U6"
+     ],
+     "what": "flashes of the lamp with no settings profile, against 8",
+     "value": 0,
+     "limit": 0,
+     "unit": "",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:U6"
+     ],
+     "what": "the program hangs: time until the drivers are off",
+     "value": 4.335,
+     "limit": 10,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:K1",
+      "part:K2"
+     ],
+     "what": "the program hangs: time until both relays' coils are off",
+     "value": 4.335,
+     "limit": 10.01,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:T1"
+     ],
+     "what": "the program hangs: longest that a switch at the panel stays on",
+     "value": 4.1,
+     "limit": 7.816,
+     "unit": "us",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:U6"
+     ],
+     "what": "the crystal stops: time until the drivers are off",
+     "value": 0.005,
+     "limit": 10,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:K1",
+      "part:K2"
+     ],
+     "what": "the crystal stops: time until both relays' coils are off",
+     "value": 0.015,
+     "limit": 10.01,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:T1"
+     ],
+     "what": "the crystal stops: longest that a switch at the panel stays on",
+     "value": 4.8,
+     "limit": 7.816,
+     "unit": "us",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:U6"
+     ],
+     "what": "a bit of the flash flips: time until the drivers are off",
+     "value": 328.25,
+     "limit": 1000,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:K1",
+      "part:K2"
+     ],
+     "what": "a bit of the flash flips: time until both relays' coils are off",
+     "value": 328.25,
+     "limit": 1000.01,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:T1"
+     ],
+     "what": "a bit of the flash flips: longest that a switch at the panel stays on",
+     "value": 4.3,
+     "limit": 7.816,
+     "unit": "us",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:U6"
+     ],
+     "what": "the thermistor says 5 % over the limit: time until the drivers are off",
+     "value": 7.532,
+     "limit": 100,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:K1",
+      "part:K2"
+     ],
+     "what": "the thermistor says 5 % over the limit: time until both relays' coils are off",
+     "value": 7.542,
+     "limit": 100.01,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:T1"
+     ],
+     "what": "the thermistor says 5 % over the limit: longest that a switch at the panel stays on",
+     "value": 4.2,
+     "limit": 7.816,
+     "unit": "us",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:U6"
+     ],
+     "what": "the thermistor comes off: time until the drivers are off",
+     "value": 7.229,
+     "limit": 100,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:K1",
+      "part:K2"
+     ],
+     "what": "the thermistor comes off: time until both relays' coils are off",
+     "value": 7.239,
+     "limit": 100.01,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:T1"
+     ],
+     "what": "the thermistor comes off: longest that a switch at the panel stays on",
+     "value": 4.2,
+     "limit": 7.816,
+     "unit": "us",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:U6"
+     ],
+     "what": "something else in the program writes over a limit: time until the drivers are off",
+     "value": 0.035,
+     "limit": 10,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:K1",
+      "part:K2"
+     ],
+     "what": "something else in the program writes over a limit: time until both relays' coils are off",
+     "value": 0.035,
+     "limit": 10.01,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:T1"
+     ],
+     "what": "something else in the program writes over a limit: longest that a switch at the panel stays on",
+     "value": 4.1,
+     "limit": 7.816,
+     "unit": "us",
+     "sense": "at most",
+     "holds": true
+    }
+   ]
+  },
+  {
+   "station": "house-hydro-one",
+   "verdict": "pass",
+   "says": "the longest island lives 56.8 ms with one inverter, 61.1 ms with two inverters, 93.4 ms with a motor in the house, 53.6 ms with an inverter on its ramp, 64.2 ms with a motor with a flywheel, 78.2 ms with a fridge compressor, 72.8 ms with a fan behind its own drive",
+   "findings": [
+    {
+     "on": [
+      "net:LG"
+     ],
+     "what": "longest island with one inverter",
+     "value": 56.813,
+     "limit": 2000,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "net:LG"
+     ],
+     "what": "longest island with two inverters",
+     "value": 61.108,
+     "limit": 2000,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "net:LG"
+     ],
+     "what": "longest island with a motor in the house",
+     "value": 93.388,
+     "limit": 2000,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "net:LG"
+     ],
+     "what": "longest island with an inverter on its ramp",
+     "value": 53.603,
+     "limit": 2000,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "net:LG"
+     ],
+     "what": "longest island with a motor with a flywheel",
+     "value": 64.227,
+     "limit": 2000,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "net:LG"
+     ],
+     "what": "longest island with a fridge compressor",
+     "value": 78.162,
+     "limit": 2000,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "net:LG"
+     ],
+     "what": "longest island with a fan behind its own drive",
+     "value": 72.78,
+     "limit": 2000,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    }
+   ],
+   "figures": {
+    "islands": [
+     {
+      "with": "one inverter",
+      "islands": 2000,
+      "longest_ms": 56.8,
+      "mean_ms": 39,
+      "over_100_ms": 0,
+      "over_the_limit": 0
+     },
+     {
+      "with": "two inverters",
+      "islands": 2000,
+      "longest_ms": 61.1,
+      "mean_ms": 40.4,
+      "over_100_ms": 0,
+      "over_the_limit": 0
+     },
+     {
+      "with": "a motor in the house",
+      "islands": 2000,
+      "longest_ms": 93.4,
+      "mean_ms": 32.9,
+      "over_100_ms": 0,
+      "over_the_limit": 0
+     },
+     {
+      "with": "an inverter on its ramp",
+      "islands": 2000,
+      "longest_ms": 53.6,
+      "mean_ms": 37.5,
+      "over_100_ms": 0,
+      "over_the_limit": 0
+     },
+     {
+      "with": "a motor with a flywheel",
+      "islands": 2000,
+      "longest_ms": 64.2,
+      "mean_ms": 33.2,
+      "over_100_ms": 0,
+      "over_the_limit": 0
+     },
+     {
+      "with": "a fridge compressor",
+      "islands": 2000,
+      "longest_ms": 78.2,
+      "mean_ms": 33.6,
+      "over_100_ms": 0,
+      "over_the_limit": 0
+     },
+     {
+      "with": "a fan behind its own drive",
+      "islands": 2000,
+      "longest_ms": 72.8,
+      "mean_ms": 39.1,
+      "over_100_ms": 0,
+      "over_the_limit": 0
+     }
+    ]
+   }
+  },
+  {
+   "station": "jump-hydro-one",
+   "verdict": "pass",
+   "says": "the power ends 8.8 ms after a jump to 137 % at the latest, and 37.5 ms after the plug is pulled",
+   "findings": [
+    {
+     "on": [
+      "net:LG"
+     ],
+     "what": "time from a jump of the mains to 130 % or more until the power ends",
+     "value": 8.825,
+     "limit": 17,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "net:LG"
+     ],
+     "what": "healthy mains that cut the inverter off",
+     "value": 0,
+     "limit": 0.5,
+     "unit": "%",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "net:LF"
+     ],
+     "what": "power two seconds after a small rise of the mains' voltage, as a part of what it was",
+     "value": 98.084,
+     "limit": 95,
+     "unit": "%",
+     "sense": "at least",
+     "holds": true
+    },
+    {
+     "on": [
+      "net:LF"
+     ],
+     "what": "power while the grid's frequency slides by up to 3 Hz a second, as a part of what it was",
+     "value": 91.166,
+     "limit": 90,
+     "unit": "%",
+     "sense": "at least",
+     "holds": true
+    },
+    {
+     "on": [
+      "net:L",
+      "net:N"
+     ],
+     "what": "time from pulling the plug until the blades have under 34 V for good, with sound relays",
+     "value": 44.91,
+     "limit": 100,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "net:L",
+      "net:N"
+     ],
+     "what": "time from pulling the plug until the blades have under 34 V for good, with the line's contact welded",
+     "value": 45.137,
+     "limit": 100,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "net:L",
+      "net:N"
+     ],
+     "what": "time from pulling the plug until the blades have under 34 V for good, with the neutral's contact welded",
+     "value": 45.53,
+     "limit": 100,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "net:LG"
+     ],
+     "what": "highest voltage at the outlet after the plug is pulled",
+     "value": 289.856,
+     "limit": 395,
+     "unit": "V",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "net:LG"
+     ],
+     "what": "time from 137 % at the outlet until the power ends, when the mains go and little load stays",
+     "value": 0,
+     "limit": 17,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "net:LG"
+     ],
+     "what": "longest time with 137 % at the outlet, when the mains go and little load stays",
+     "value": 0,
+     "limit": 16.667,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "net:LG"
+     ],
+     "what": "highest voltage at the outlet when the mains go and little load stays",
+     "value": 284.701,
+     "limit": 339.411,
+     "unit": "V",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "net:LG"
+     ],
+     "what": "time with more than 288 V at the outlet, all moments added up, when the mains go and little load stays",
+     "value": 0,
+     "limit": 1.6,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "net:LG"
+     ],
+     "what": "time with more than 238 V at the outlet, all moments added up, when the mains go and little load stays",
+     "value": 0.602,
+     "limit": 3,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "net:LG"
+     ],
+     "what": "time with more than 221 V at the outlet, all moments added up, when the mains go and little load stays",
+     "value": 1.026,
+     "limit": 16,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "net:LINK"
+     ],
+     "what": "highest voltage on the link when the mains go and little load stays",
+     "value": 271.012,
+     "limit": 395,
+     "unit": "V",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:K1",
+      "net:LINK"
+     ],
+     "what": "time from a contact falling open under power until the power stage stops",
+     "value": 6.634,
+     "limit": 17,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "net:LINK"
+     ],
+     "what": "highest voltage on the link when a contact falls open or the plug is pulled",
+     "value": 337.499,
+     "limit": 395,
+     "unit": "V",
+     "sense": "at most",
+     "holds": true
+    }
+   ],
+   "figures": {
+    "jumps": 400,
+    "jump_to_no_power_ms": {
+     "mean": 5.1,
+     "most": 8.83
+    },
+    "healthy_runs": 1000,
+    "healthy_runs_cut_off": 0,
+    "small_rises": 50,
+    "power_after_a_small_rise_percent": 98.08,
+    "slides": [
+     {
+      "hertz_a_second": 0.1,
+      "runs": 100,
+      "least_kept_percent": 91.35,
+      "mean_kept_percent": 93.27
+     },
+     {
+      "hertz_a_second": 0.3,
+      "runs": 100,
+      "least_kept_percent": 91.25,
+      "mean_kept_percent": 93.83
+     },
+     {
+      "hertz_a_second": 1,
+      "runs": 100,
+      "least_kept_percent": 91.48,
+      "mean_kept_percent": 93.59
+     },
+     {
+      "hertz_a_second": 3,
+      "runs": 100,
+      "least_kept_percent": 91.17,
+      "mean_kept_percent": 93.44
+     }
+    ],
+    "unplugged": [
+     {
+      "with": "sound relays",
+      "power": 0.1,
+      "stops_in_ms": {
+       "mean": 11.34,
+       "most": 37.48
+      },
+      "under_34_V_in_ms": 44.91,
+      "most_volts_at_the_blades": 216,
+      "most_volts_on_the_link": 216
+     },
+     {
+      "with": "sound relays",
+      "power": 0.25,
+      "stops_in_ms": {
+       "mean": 7.85,
+       "most": 36.94
+      },
+      "under_34_V_in_ms": 43.55,
+      "most_volts_at_the_blades": 231,
+      "most_volts_on_the_link": 230
+     },
+     {
+      "with": "sound relays",
+      "power": 0.5,
+      "stops_in_ms": {
+       "mean": 6.31,
+       "most": 36.55
+      },
+      "under_34_V_in_ms": 42.93,
+      "most_volts_at_the_blades": 246,
+      "most_volts_on_the_link": 245
+     },
+     {
+      "with": "sound relays",
+      "power": 0.75,
+      "stops_in_ms": {
+       "mean": 4.91,
+       "most": 36.37
+      },
+      "under_34_V_in_ms": 43.48,
+      "most_volts_at_the_blades": 272,
+      "most_volts_on_the_link": 271
+     },
+     {
+      "with": "sound relays",
+      "power": 1,
+      "stops_in_ms": {
+       "mean": 5.56,
+       "most": 36.46
+      },
+      "under_34_V_in_ms": 42.93,
+      "most_volts_at_the_blades": 281,
+      "most_volts_on_the_link": 279
+     },
+     {
+      "with": "the line's contact welded",
+      "power": 0.1,
+      "stops_in_ms": {
+       "mean": 9.31,
+       "most": 37.4
+      },
+      "under_34_V_in_ms": 45.14,
+      "most_volts_at_the_blades": 217,
+      "most_volts_on_the_link": 217
+     },
+     {
+      "with": "the line's contact welded",
+      "power": 0.25,
+      "stops_in_ms": {
+       "mean": 8.67,
+       "most": 37
+      },
+      "under_34_V_in_ms": 44.9,
+      "most_volts_at_the_blades": 228,
+      "most_volts_on_the_link": 228
+     },
+     {
+      "with": "the line's contact welded",
+      "power": 0.5,
+      "stops_in_ms": {
+       "mean": 5.65,
+       "most": 36.58
+      },
+      "under_34_V_in_ms": 43.82,
+      "most_volts_at_the_blades": 247,
+      "most_volts_on_the_link": 246
+     },
+     {
+      "with": "the line's contact welded",
+      "power": 0.75,
+      "stops_in_ms": {
+       "mean": 6.64,
+       "most": 36.28
+      },
+      "under_34_V_in_ms": 42.54,
+      "most_volts_at_the_blades": 266,
+      "most_volts_on_the_link": 265
+     },
+     {
+      "with": "the line's contact welded",
+      "power": 1,
+      "stops_in_ms": {
+       "mean": 4.2,
+       "most": 36.4
+      },
+      "under_34_V_in_ms": 42.33,
+      "most_volts_at_the_blades": 290,
+      "most_volts_on_the_link": 288
+     },
+     {
+      "with": "the neutral's contact welded",
+      "power": 0.1,
+      "stops_in_ms": {
+       "mean": 7.77,
+       "most": 37.51
+      },
+      "under_34_V_in_ms": 45.53,
+      "most_volts_at_the_blades": 216,
+      "most_volts_on_the_link": 216
+     },
+     {
+      "with": "the neutral's contact welded",
+      "power": 0.25,
+      "stops_in_ms": {
+       "mean": 7.54,
+       "most": 36.79
+      },
+      "under_34_V_in_ms": 43.91,
+      "most_volts_at_the_blades": 230,
+      "most_volts_on_the_link": 230
+     },
+     {
+      "with": "the neutral's contact welded",
+      "power": 0.5,
+      "stops_in_ms": {
+       "mean": 8.09,
+       "most": 36.68
+      },
+      "under_34_V_in_ms": 44.44,
+      "most_volts_at_the_blades": 252,
+      "most_volts_on_the_link": 251
+     },
+     {
+      "with": "the neutral's contact welded",
+      "power": 0.75,
+      "stops_in_ms": {
+       "mean": 6.3,
+       "most": 36.43
+      },
+      "under_34_V_in_ms": 44.09,
+      "most_volts_at_the_blades": 269,
+      "most_volts_on_the_link": 268
+     },
+     {
+      "with": "the neutral's contact welded",
+      "power": 1,
+      "stops_in_ms": {
+       "mean": 6.91,
+       "most": 36.31
+      },
+      "under_34_V_in_ms": 44.07,
+      "most_volts_at_the_blades": 286,
+      "most_volts_on_the_link": 285
+     }
+    ],
+    "little_load": [
+     {
+      "load_over_power": [
+       0.02,
+       0.1
+      ],
+      "runs": 6000,
+      "most_volts_at_the_outlet": 285,
+      "ms_over_each_bound": [
+       0,
+       0,
+       0.6,
+       1.03
+      ],
+      "ms_of_fundamental_over_137_percent": 0,
+      "ms_from_there_to_the_last_power": 0,
+      "runs_with_a_moment_over_137_percent": 1296,
+      "ms_from_such_a_moment_to_the_last_power": 51.66,
+      "runs_where_that_is_over_17": 1215,
+      "ms_from_the_first_to_the_last_moment_over_it": 1.05,
+      "most_volts_on_the_link": 271,
+      "lives_ms": 73.7
+     },
+     {
+      "load_over_power": [
+       0.1,
+       0.3
+      ],
+      "runs": 6000,
+      "most_volts_at_the_outlet": 257,
+      "ms_over_each_bound": [
+       0,
+       0,
+       0.07,
+       0.17
+      ],
+      "ms_of_fundamental_over_137_percent": 0,
+      "ms_from_there_to_the_last_power": 0,
+      "runs_with_a_moment_over_137_percent": 421,
+      "ms_from_such_a_moment_to_the_last_power": 50.01,
+      "runs_where_that_is_over_17": 405,
+      "ms_from_the_first_to_the_last_moment_over_it": 0.17,
+      "most_volts_on_the_link": 256,
+      "lives_ms": 53
+     },
+     {
+      "load_over_power": [
+       0.3,
+       0.6
+      ],
+      "runs": 6000,
+      "most_volts_at_the_outlet": 230,
+      "ms_over_each_bound": [
+       0,
+       0,
+       0,
+       0.04
+      ],
+      "ms_of_fundamental_over_137_percent": 0,
+      "ms_from_there_to_the_last_power": 0,
+      "runs_with_a_moment_over_137_percent": 28,
+      "ms_from_such_a_moment_to_the_last_power": 43.1,
+      "runs_where_that_is_over_17": 28,
+      "ms_from_the_first_to_the_last_moment_over_it": 0.04,
+      "most_volts_on_the_link": 235,
+      "lives_ms": 59.1
+     },
+     {
+      "load_over_power": [
+       0.6,
+       0.85
+      ],
+      "runs": 6000,
+      "most_volts_at_the_outlet": 219,
+      "ms_over_each_bound": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "ms_of_fundamental_over_137_percent": 0,
+      "ms_from_there_to_the_last_power": 0,
+      "runs_with_a_moment_over_137_percent": 0,
+      "ms_from_such_a_moment_to_the_last_power": 0,
+      "runs_where_that_is_over_17": 0,
+      "ms_from_the_first_to_the_last_moment_over_it": 0,
+      "most_volts_on_the_link": 234,
+      "lives_ms": 59.3
+     }
+    ],
+    "contact_falls_open": {
+     "stops_in_ms": 6.63,
+     "most_volts_on_the_link": 337
+    }
+   }
+  },
+  {
+   "station": "relay-hydro-one",
+   "verdict": "pass",
+   "says": "both contacts are open 5 ms after a trip at the latest, they meet 0.8 ms from a crossing at most, and no welded or dead contact lets the power stage run",
+   "findings": [
+    {
+     "on": [
+      "device"
+     ],
+     "what": "sound inverters that start after the wait",
+     "value": 100,
+     "limit": 100,
+     "unit": "%",
+     "sense": "at least",
+     "holds": true
+    },
+    {
+     "on": [
+      "net:LINK"
+     ],
+     "what": "link voltage with one sound contact closed, so that a sound relay isn't called welded",
+     "value": 7.529,
+     "limit": 60,
+     "unit": "V",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:K1",
+      "part:K2"
+     ],
+     "what": "how far from a crossing of the mains the contacts meet",
+     "value": 0.796,
+     "limit": 1.2,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:K1"
+     ],
+     "what": "inverters whose line contact is welded that are held off and say so",
+     "value": 100,
+     "limit": 100,
+     "unit": "%",
+     "sense": "at least",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:K2"
+     ],
+     "what": "inverters whose neutral contact is welded that are held off and say so",
+     "value": 100,
+     "limit": 100,
+     "unit": "%",
+     "sense": "at least",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:K1",
+      "part:K2"
+     ],
+     "what": "inverters with both contacts welded that are held off and say so",
+     "value": 100,
+     "limit": 100,
+     "unit": "%",
+     "sense": "at least",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:K1"
+     ],
+     "what": "inverters whose line contact never closes that are held off and say so",
+     "value": 100,
+     "limit": 100,
+     "unit": "%",
+     "sense": "at least",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:K2"
+     ],
+     "what": "inverters whose neutral contact never closes that are held off and say so",
+     "value": 100,
+     "limit": 100,
+     "unit": "%",
+     "sense": "at least",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:K1",
+      "part:K2"
+     ],
+     "what": "time from the end of the power until both contacts are open",
+     "value": 5.04,
+     "limit": 100,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    }
+   ],
+   "figures": {
+    "starts": 400,
+    "longest_from_the_wait_to_the_first_power_ms": 377.6,
+    "contacts_meet_off_a_crossing_ms": {
+     "mean": 0.26,
+     "most": 0.8
+    },
+    "volts_when_they_meet_most": 46.5,
+    "link_with_one_contact_closed_most_volts": 7.5,
+    "trips": 400,
+    "trip_to_contacts_open_ms": {
+     "mean": 3.66,
+     "most": 5.04
+    }
+   }
+  },
+  {
+   "station": "trip-deep-motor-short-hydro-one",
+   "verdict": "pass",
+   "says": "the longest of 7200 islands lived 123 ms, 0 of them over the rule",
+   "findings": [
+    {
+     "on": [
+      "net:LG"
+     ],
+     "what": "longest island in the deep search",
+     "value": 123.03,
+     "limit": 2000,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    }
+   ]
+  },
+  {
+   "station": "trip-deep-short-hydro-one",
+   "verdict": "pass",
+   "says": "the longest of 14400 islands lived 63.6 ms, 0 of them over the rule",
+   "findings": [
+    {
+     "on": [
+      "net:LG"
+     ],
+     "what": "longest island in the deep search",
+     "value": 63.603,
+     "limit": 2000,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    }
+   ]
+  },
+  {
+   "station": "trip-hydro-one",
+   "verdict": "pass",
+   "says": "the longest of 5304 islands lived 95.2 ms",
+   "findings": [
+    {
+     "on": [
+      "net:LG"
+     ],
+     "what": "longest island",
+     "value": 95.249,
+     "limit": 2000,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "net:LG"
+     ],
+     "what": "runs on bad mains that went on for too long",
+     "value": 0,
+     "limit": 0,
+     "unit": "%",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "device"
+     ],
+     "what": "healthy mains that cut the inverter off",
+     "value": 0.4,
+     "limit": 0.5,
+     "unit": "%",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "net:LF"
+     ],
+     "what": "distortion of the current at full load",
+     "value": 3.962,
+     "limit": 5,
+     "unit": "%",
+     "sense": "at most",
+     "holds": true
+    }
+   ]
+  },
+  {
+   "station": "firmware-hydro-quebec",
+   "verdict": "pass",
+   "says": "the longest run of the control's interrupt takes 24.67 us, and 0 of 6165663 ticks gave other orders than the proved code",
+   "findings": [
+    {
+     "on": [
+      "part:U6"
+     ],
+     "what": "longest run of the control's interrupt",
+     "value": 24.671,
+     "limit": 35,
+     "unit": "us",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:U6"
+     ],
+     "what": "numbers that the lamp gives wrong, of four: the power in tenths, heat, a damaged program, an unlocked chip",
+     "value": 0,
+     "limit": 0,
+     "unit": "",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:J3",
+      "part:U6"
+     ],
+     "what": "chips that the factory hasn't locked and that feed the wires, of six",
+     "value": 0,
+     "limit": 0,
+     "unit": "",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:J3",
+      "part:U6"
+     ],
+     "what": "changes after the first start that change the settings profile, of 9",
+     "value": 0,
+     "limit": 0,
+     "unit": "",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:J3",
+      "part:U6"
+     ],
+     "what": "new chips that keep another profile than their link picks, or feed with none, of six",
+     "value": 0,
+     "limit": 0,
+     "unit": "",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:U6"
+     ],
+     "what": "flashes of the lamp with no settings profile, against 8",
+     "value": 0,
+     "limit": 0,
+     "unit": "",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:U6"
+     ],
+     "what": "the program hangs: time until the drivers are off",
+     "value": 4.335,
+     "limit": 10,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:K1",
+      "part:K2"
+     ],
+     "what": "the program hangs: time until both relays' coils are off",
+     "value": 4.335,
+     "limit": 10.01,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:T1"
+     ],
+     "what": "the program hangs: longest that a switch at the panel stays on",
+     "value": 4.1,
+     "limit": 7.816,
+     "unit": "us",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:U6"
+     ],
+     "what": "the crystal stops: time until the drivers are off",
+     "value": 0.005,
+     "limit": 10,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:K1",
+      "part:K2"
+     ],
+     "what": "the crystal stops: time until both relays' coils are off",
+     "value": 0.015,
+     "limit": 10.01,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:T1"
+     ],
+     "what": "the crystal stops: longest that a switch at the panel stays on",
+     "value": 4.8,
+     "limit": 7.816,
+     "unit": "us",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:U6"
+     ],
+     "what": "a bit of the flash flips: time until the drivers are off",
+     "value": 328.25,
+     "limit": 1000,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:K1",
+      "part:K2"
+     ],
+     "what": "a bit of the flash flips: time until both relays' coils are off",
+     "value": 328.25,
+     "limit": 1000.01,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:T1"
+     ],
+     "what": "a bit of the flash flips: longest that a switch at the panel stays on",
+     "value": 4.3,
+     "limit": 7.816,
+     "unit": "us",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:U6"
+     ],
+     "what": "the thermistor says 5 % over the limit: time until the drivers are off",
+     "value": 7.532,
+     "limit": 100,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:K1",
+      "part:K2"
+     ],
+     "what": "the thermistor says 5 % over the limit: time until both relays' coils are off",
+     "value": 7.542,
+     "limit": 100.01,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:T1"
+     ],
+     "what": "the thermistor says 5 % over the limit: longest that a switch at the panel stays on",
+     "value": 4.2,
+     "limit": 7.816,
+     "unit": "us",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:U6"
+     ],
+     "what": "the thermistor comes off: time until the drivers are off",
+     "value": 7.229,
+     "limit": 100,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:K1",
+      "part:K2"
+     ],
+     "what": "the thermistor comes off: time until both relays' coils are off",
+     "value": 7.239,
+     "limit": 100.01,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:T1"
+     ],
+     "what": "the thermistor comes off: longest that a switch at the panel stays on",
+     "value": 4.2,
+     "limit": 7.816,
+     "unit": "us",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:U6"
+     ],
+     "what": "something else in the program writes over a limit: time until the drivers are off",
+     "value": 0.035,
+     "limit": 10,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:K1",
+      "part:K2"
+     ],
+     "what": "something else in the program writes over a limit: time until both relays' coils are off",
+     "value": 0.045,
+     "limit": 10.01,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:T1"
+     ],
+     "what": "something else in the program writes over a limit: longest that a switch at the panel stays on",
+     "value": 4.1,
+     "limit": 7.816,
+     "unit": "us",
+     "sense": "at most",
+     "holds": true
+    }
+   ]
+  },
+  {
+   "station": "house-hydro-quebec",
+   "verdict": "pass",
+   "says": "the longest island lives 1562.4 ms with one inverter, 1618.7 ms with two inverters, 93.4 ms with a motor in the house, 1582.8 ms with an inverter on its ramp, 64.2 ms with a motor with a flywheel, 78.2 ms with a fridge compressor, 1561.7 ms with a fan behind its own drive",
+   "findings": [
+    {
+     "on": [
+      "net:LG"
+     ],
+     "what": "longest island with one inverter",
+     "value": 1562.444,
+     "limit": 2000,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "net:LG"
+     ],
+     "what": "longest island with two inverters",
+     "value": 1618.682,
+     "limit": 2000,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "net:LG"
+     ],
+     "what": "longest island with a motor in the house",
+     "value": 93.388,
+     "limit": 2000,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "net:LG"
+     ],
+     "what": "longest island with an inverter on its ramp",
+     "value": 1582.822,
+     "limit": 2000,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "net:LG"
+     ],
+     "what": "longest island with a motor with a flywheel",
+     "value": 64.227,
+     "limit": 2000,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "net:LG"
+     ],
+     "what": "longest island with a fridge compressor",
+     "value": 78.162,
+     "limit": 2000,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "net:LG"
+     ],
+     "what": "longest island with a fan behind its own drive",
+     "value": 1561.673,
+     "limit": 2000,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    }
+   ],
+   "figures": {
+    "islands": [
+     {
+      "with": "one inverter",
+      "islands": 2000,
+      "longest_ms": 1562.4,
+      "mean_ms": 1121.6,
+      "over_100_ms": 2000,
+      "over_the_limit": 0
+     },
+     {
+      "with": "two inverters",
+      "islands": 2000,
+      "longest_ms": 1618.7,
+      "mean_ms": 1195.1,
+      "over_100_ms": 2000,
+      "over_the_limit": 0
+     },
+     {
+      "with": "a motor in the house",
+      "islands": 2000,
+      "longest_ms": 93.4,
+      "mean_ms": 32.9,
+      "over_100_ms": 0,
+      "over_the_limit": 0
+     },
+     {
+      "with": "an inverter on its ramp",
+      "islands": 2000,
+      "longest_ms": 1582.8,
+      "mean_ms": 1121.1,
+      "over_100_ms": 2000,
+      "over_the_limit": 0
+     },
+     {
+      "with": "a motor with a flywheel",
+      "islands": 2000,
+      "longest_ms": 64.2,
+      "mean_ms": 33.2,
+      "over_100_ms": 0,
+      "over_the_limit": 0
+     },
+     {
+      "with": "a fridge compressor",
+      "islands": 2000,
+      "longest_ms": 78.2,
+      "mean_ms": 33.6,
+      "over_100_ms": 0,
+      "over_the_limit": 0
+     },
+     {
+      "with": "a fan behind its own drive",
+      "islands": 2000,
+      "longest_ms": 1561.7,
+      "mean_ms": 1089.1,
+      "over_100_ms": 1972,
+      "over_the_limit": 0
+     }
+    ]
+   }
+  },
+  {
+   "station": "jump-hydro-quebec",
+   "verdict": "pass",
+   "says": "the power ends 8.5 ms after a jump to 137 % at the latest, and 1653.1 ms after the plug is pulled",
+   "findings": [
+    {
+     "on": [
+      "net:LG"
+     ],
+     "what": "time from a jump of the mains to 137 % or more until the power ends",
+     "value": 8.531,
+     "limit": 17,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "net:LG"
+     ],
+     "what": "healthy mains that cut the inverter off",
+     "value": 0.197,
+     "limit": 0.5,
+     "unit": "%",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "net:LF"
+     ],
+     "what": "power two seconds after a small rise of the mains' voltage, as a part of what it was",
+     "value": 98.084,
+     "limit": 95,
+     "unit": "%",
+     "sense": "at least",
+     "holds": true
+    },
+    {
+     "on": [
+      "net:LF"
+     ],
+     "what": "power while the grid's frequency slides by up to 3 Hz a second, as a part of what it was",
+     "value": 91.166,
+     "limit": 90,
+     "unit": "%",
+     "sense": "at least",
+     "holds": true
+    },
+    {
+     "on": [
+      "net:L",
+      "net:N"
+     ],
+     "what": "time from pulling the plug until the blades have under 34 V for good, with sound relays",
+     "value": 44.526,
+     "limit": 100,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "net:L",
+      "net:N"
+     ],
+     "what": "time from pulling the plug until the blades have under 34 V for good, with the line's contact welded",
+     "value": 44.6,
+     "limit": 100,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "net:L",
+      "net:N"
+     ],
+     "what": "time from pulling the plug until the blades have under 34 V for good, with the neutral's contact welded",
+     "value": 44.944,
+     "limit": 100,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "net:LG"
+     ],
+     "what": "highest voltage at the outlet after the plug is pulled",
+     "value": 288.258,
+     "limit": 395,
+     "unit": "V",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "net:LG"
+     ],
+     "what": "time from 137 % at the outlet until the power ends, when the mains go and little load stays",
+     "value": 0,
+     "limit": 17,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "net:LG"
+     ],
+     "what": "longest time with 137 % at the outlet, when the mains go and little load stays",
+     "value": 0,
+     "limit": 16.667,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "net:LG"
+     ],
+     "what": "highest voltage at the outlet when the mains go and little load stays",
+     "value": 284.701,
+     "limit": 339.411,
+     "unit": "V",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "net:LG"
+     ],
+     "what": "time with more than 288 V at the outlet, all moments added up, when the mains go and little load stays",
+     "value": 0,
+     "limit": 1.6,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "net:LG"
+     ],
+     "what": "time with more than 238 V at the outlet, all moments added up, when the mains go and little load stays",
+     "value": 0.602,
+     "limit": 3,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "net:LG"
+     ],
+     "what": "time with more than 221 V at the outlet, all moments added up, when the mains go and little load stays",
+     "value": 1.026,
+     "limit": 16,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "net:LINK"
+     ],
+     "what": "highest voltage on the link when the mains go and little load stays",
+     "value": 271.012,
+     "limit": 395,
+     "unit": "V",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:K1",
+      "net:LINK"
+     ],
+     "what": "time from a contact falling open under power until the power stage stops",
+     "value": 6.08,
+     "limit": 17,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "net:LINK"
+     ],
+     "what": "highest voltage on the link when a contact falls open or the plug is pulled",
+     "value": 341.861,
+     "limit": 395,
+     "unit": "V",
+     "sense": "at most",
+     "holds": true
+    }
+   ],
+   "figures": {
+    "jumps": 400,
+    "jump_to_no_power_ms": {
+     "mean": 4.8,
+     "most": 8.53
+    },
+    "healthy_runs": 1016,
+    "healthy_runs_cut_off": 2,
+    "small_rises": 50,
+    "power_after_a_small_rise_percent": 98.08,
+    "slides": [
+     {
+      "hertz_a_second": 0.1,
+      "runs": 100,
+      "least_kept_percent": 91.35,
+      "mean_kept_percent": 93.27
+     },
+     {
+      "hertz_a_second": 0.3,
+      "runs": 100,
+      "least_kept_percent": 91.25,
+      "mean_kept_percent": 93.84
+     },
+     {
+      "hertz_a_second": 1,
+      "runs": 100,
+      "least_kept_percent": 91.48,
+      "mean_kept_percent": 93.59
+     },
+     {
+      "hertz_a_second": 3,
+      "runs": 100,
+      "least_kept_percent": 91.17,
+      "mean_kept_percent": 93.44
+     }
+    ],
+    "unplugged": [
+     {
+      "with": "sound relays",
+      "power": 0.1,
+      "stops_in_ms": {
+       "mean": 125.24,
+       "most": 1653.13
+      },
+      "under_34_V_in_ms": 44.53,
+      "most_volts_at_the_blades": 216,
+      "most_volts_on_the_link": 216
+     },
+     {
+      "with": "sound relays",
+      "power": 0.25,
+      "stops_in_ms": {
+       "mean": 145.53,
+       "most": 1653.11
+      },
+      "under_34_V_in_ms": 42.53,
+      "most_volts_at_the_blades": 228,
+      "most_volts_on_the_link": 228
+     },
+     {
+      "with": "sound relays",
+      "power": 0.5,
+      "stops_in_ms": {
+       "mean": 78.94,
+       "most": 1590
+      },
+      "under_34_V_in_ms": 43.25,
+      "most_volts_at_the_blades": 253,
+      "most_volts_on_the_link": 252
+     },
+     {
+      "with": "sound relays",
+      "power": 0.75,
+      "stops_in_ms": {
+       "mean": 91.53,
+       "most": 1572.91
+      },
+      "under_34_V_in_ms": 43.21,
+      "most_volts_at_the_blades": 276,
+      "most_volts_on_the_link": 274
+     },
+     {
+      "with": "sound relays",
+      "power": 1,
+      "stops_in_ms": {
+       "mean": 31.37,
+       "most": 1407.82
+      },
+      "under_34_V_in_ms": 43.63,
+      "most_volts_at_the_blades": 273,
+      "most_volts_on_the_link": 272
+     },
+     {
+      "with": "the line's contact welded",
+      "power": 0.1,
+      "stops_in_ms": {
+       "mean": 98.72,
+       "most": 1653.12
+      },
+      "under_34_V_in_ms": 44.6,
+      "most_volts_at_the_blades": 219,
+      "most_volts_on_the_link": 219
+     },
+     {
+      "with": "the line's contact welded",
+      "power": 0.25,
+      "stops_in_ms": {
+       "mean": 64.51,
+       "most": 1587.47
+      },
+      "under_34_V_in_ms": 44.47,
+      "most_volts_at_the_blades": 229,
+      "most_volts_on_the_link": 229
+     },
+     {
+      "with": "the line's contact welded",
+      "power": 0.5,
+      "stops_in_ms": {
+       "mean": 45.27,
+       "most": 1481.47
+      },
+      "under_34_V_in_ms": 43.69,
+      "most_volts_at_the_blades": 248,
+      "most_volts_on_the_link": 247
+     },
+     {
+      "with": "the line's contact welded",
+      "power": 0.75,
+      "stops_in_ms": {
+       "mean": 33.4,
+       "most": 1596.76
+      },
+      "under_34_V_in_ms": 43.81,
+      "most_volts_at_the_blades": 273,
+      "most_volts_on_the_link": 272
+     },
+     {
+      "with": "the line's contact welded",
+      "power": 1,
+      "stops_in_ms": {
+       "mean": 65.29,
+       "most": 1624.41
+      },
+      "under_34_V_in_ms": 43.77,
+      "most_volts_at_the_blades": 288,
+      "most_volts_on_the_link": 286
+     },
+     {
+      "with": "the neutral's contact welded",
+      "power": 0.1,
+      "stops_in_ms": {
+       "mean": 69.65,
+       "most": 1588.44
+      },
+      "under_34_V_in_ms": 44.94,
+      "most_volts_at_the_blades": 217,
+      "most_volts_on_the_link": 216
+     },
+     {
+      "with": "the neutral's contact welded",
+      "power": 0.25,
+      "stops_in_ms": {
+       "mean": 52.99,
+       "most": 1595.47
+      },
+      "under_34_V_in_ms": 44.77,
+      "most_volts_at_the_blades": 229,
+      "most_volts_on_the_link": 228
+     },
+     {
+      "with": "the neutral's contact welded",
+      "power": 0.5,
+      "stops_in_ms": {
+       "mean": 118.96,
+       "most": 1574.06
+      },
+      "under_34_V_in_ms": 44.72,
+      "most_volts_at_the_blades": 254,
+      "most_volts_on_the_link": 254
+     },
+     {
+      "with": "the neutral's contact welded",
+      "power": 0.75,
+      "stops_in_ms": {
+       "mean": 47.26,
+       "most": 1539.9
+      },
+      "under_34_V_in_ms": 43.47,
+      "most_volts_at_the_blades": 275,
+      "most_volts_on_the_link": 274
+     },
+     {
+      "with": "the neutral's contact welded",
+      "power": 1,
+      "stops_in_ms": {
+       "mean": 47.22,
+       "most": 1505.27
+      },
+      "under_34_V_in_ms": 42.69,
+      "most_volts_at_the_blades": 278,
+      "most_volts_on_the_link": 277
+     }
+    ],
+    "little_load": [
+     {
+      "load_over_power": [
+       0.02,
+       0.1
+      ],
+      "runs": 6000,
+      "most_volts_at_the_outlet": 285,
+      "ms_over_each_bound": [
+       0,
+       0,
+       0.6,
+       1.03
+      ],
+      "ms_of_fundamental_over_137_percent": 0,
+      "ms_from_there_to_the_last_power": 0,
+      "runs_with_a_moment_over_137_percent": 323,
+      "ms_from_such_a_moment_to_the_last_power": 1515.11,
+      "runs_where_that_is_over_17": 298,
+      "ms_from_the_first_to_the_last_moment_over_it": 0.64,
+      "most_volts_on_the_link": 271,
+      "lives_ms": 1648.2
+     },
+     {
+      "load_over_power": [
+       0.1,
+       0.3
+      ],
+      "runs": 6000,
+      "most_volts_at_the_outlet": 257,
+      "ms_over_each_bound": [
+       0,
+       0,
+       0.07,
+       0.17
+      ],
+      "ms_of_fundamental_over_137_percent": 0,
+      "ms_from_there_to_the_last_power": 0,
+      "runs_with_a_moment_over_137_percent": 48,
+      "ms_from_such_a_moment_to_the_last_power": 1497.53,
+      "runs_where_that_is_over_17": 46,
+      "ms_from_the_first_to_the_last_moment_over_it": 0.1,
+      "most_volts_on_the_link": 256,
+      "lives_ms": 1633.6
+     },
+     {
+      "load_over_power": [
+       0.3,
+       0.6
+      ],
+      "runs": 6000,
+      "most_volts_at_the_outlet": 230,
+      "ms_over_each_bound": [
+       0,
+       0,
+       0,
+       0.04
+      ],
+      "ms_of_fundamental_over_137_percent": 0,
+      "ms_from_there_to_the_last_power": 0,
+      "runs_with_a_moment_over_137_percent": 0,
+      "ms_from_such_a_moment_to_the_last_power": 0,
+      "runs_where_that_is_over_17": 0,
+      "ms_from_the_first_to_the_last_moment_over_it": 0,
+      "most_volts_on_the_link": 235,
+      "lives_ms": 1620.2
+     },
+     {
+      "load_over_power": [
+       0.6,
+       0.85
+      ],
+      "runs": 6000,
+      "most_volts_at_the_outlet": 219,
+      "ms_over_each_bound": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "ms_of_fundamental_over_137_percent": 0,
+      "ms_from_there_to_the_last_power": 0,
+      "runs_with_a_moment_over_137_percent": 0,
+      "ms_from_such_a_moment_to_the_last_power": 0,
+      "runs_where_that_is_over_17": 0,
+      "ms_from_the_first_to_the_last_moment_over_it": 0,
+      "most_volts_on_the_link": 234,
+      "lives_ms": 1611.8
+     }
+    ],
+    "contact_falls_open": {
+     "stops_in_ms": 6.08,
+     "most_volts_on_the_link": 342
+    }
+   }
+  },
+  {
+   "station": "relay-hydro-quebec",
+   "verdict": "pass",
+   "says": "both contacts are open 4.9 ms after a trip at the latest, they meet 0.8 ms from a crossing at most, and no welded or dead contact lets the power stage run",
+   "findings": [
+    {
+     "on": [
+      "device"
+     ],
+     "what": "sound inverters that start after the wait",
+     "value": 100,
+     "limit": 100,
+     "unit": "%",
+     "sense": "at least",
+     "holds": true
+    },
+    {
+     "on": [
+      "net:LINK"
+     ],
+     "what": "link voltage with one sound contact closed, so that a sound relay isn't called welded",
+     "value": 7.55,
+     "limit": 60,
+     "unit": "V",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:K1",
+      "part:K2"
+     ],
+     "what": "how far from a crossing of the mains the contacts meet",
+     "value": 0.772,
+     "limit": 1.2,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:K1"
+     ],
+     "what": "inverters whose line contact is welded that are held off and say so",
+     "value": 100,
+     "limit": 100,
+     "unit": "%",
+     "sense": "at least",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:K2"
+     ],
+     "what": "inverters whose neutral contact is welded that are held off and say so",
+     "value": 100,
+     "limit": 100,
+     "unit": "%",
+     "sense": "at least",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:K1",
+      "part:K2"
+     ],
+     "what": "inverters with both contacts welded that are held off and say so",
+     "value": 100,
+     "limit": 100,
+     "unit": "%",
+     "sense": "at least",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:K1"
+     ],
+     "what": "inverters whose line contact never closes that are held off and say so",
+     "value": 100,
+     "limit": 100,
+     "unit": "%",
+     "sense": "at least",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:K2"
+     ],
+     "what": "inverters whose neutral contact never closes that are held off and say so",
+     "value": 100,
+     "limit": 100,
+     "unit": "%",
+     "sense": "at least",
+     "holds": true
+    },
+    {
+     "on": [
+      "part:K1",
+      "part:K2"
+     ],
+     "what": "time from the end of the power until both contacts are open",
+     "value": 4.88,
+     "limit": 100,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    }
+   ],
+   "figures": {
+    "starts": 400,
+    "longest_from_the_wait_to_the_first_power_ms": 379.2,
+    "contacts_meet_off_a_crossing_ms": {
+     "mean": 0.28,
+     "most": 0.77
+    },
+    "volts_when_they_meet_most": 52.1,
+    "link_with_one_contact_closed_most_volts": 7.6,
+    "trips": 400,
+    "trip_to_contacts_open_ms": {
+     "mean": 3.65,
+     "most": 4.88
+    }
+   }
+  },
+  {
+   "station": "trip-deep-motor-short-hydro-quebec",
+   "verdict": "pass",
+   "says": "the longest of 7200 islands lived 123 ms, 0 of them over the rule",
+   "findings": [
+    {
+     "on": [
+      "net:LG"
+     ],
+     "what": "longest island in the deep search",
+     "value": 123.03,
+     "limit": 2000,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    }
+   ]
+  },
+  {
+   "station": "trip-deep-short-hydro-quebec",
+   "verdict": "pass",
+   "says": "the longest of 14400 islands lived 1630.1 ms, 0 of them over the rule",
+   "findings": [
+    {
+     "on": [
+      "net:LG"
+     ],
+     "what": "longest island in the deep search",
+     "value": 1630.08,
+     "limit": 2000,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    }
+   ]
+  },
+  {
+   "station": "trip-hydro-quebec",
+   "verdict": "fail",
+   "says": "the longest of 5304 islands lived 1581.6 ms",
+   "findings": [
+    {
+     "on": [
+      "net:LG"
+     ],
+     "what": "longest island",
+     "value": 1581.619,
+     "limit": 2000,
+     "unit": "ms",
+     "sense": "at most",
+     "holds": true
+    },
+    {
+     "on": [
+      "net:LG"
+     ],
+     "what": "runs on bad mains that went on for too long",
+     "value": 0.935,
+     "limit": 0,
+     "unit": "%",
+     "sense": "at most",
+     "holds": false
+    },
+    {
+     "on": [
+      "device"
+     ],
+     "what": "healthy mains that cut the inverter off",
+     "value": 0.775,
+     "limit": 0.5,
+     "unit": "%",
+     "sense": "at most",
+     "holds": false
+    },
+    {
+     "on": [
+      "net:LF"
+     ],
+     "what": "distortion of the current at full load",
+     "value": 3.936,
+     "limit": 5,
+     "unit": "%",
+     "sense": "at most",
+     "holds": true
+    }
+   ]
+  },
+  {
+   "station": "loads",
    "verdict": "pass",
    "says": "250.55 W sent and 19.96 W lost at full load; 93.22% on the weighted mean",
    "findings": [
@@ -1950,10 +6566,10 @@
     },
     "weighted_efficiency": 0.9322
    },
-   "seconds": 59.1
+   "seconds": 111.1
   },
   {
-   "room": "surge",
+   "station": "surge",
    "verdict": "pass",
    "says": "the hardest hit is Q5, voltage in a surge of 6 kV: 415 of 600 V",
    "findings": [
@@ -2293,10 +6909,10 @@
      }
     }
    },
-   "seconds": 1.0
+   "seconds": 3.1
   },
   {
-   "room": "closing",
+   "station": "closing",
    "verdict": "pass",
    "says": "13.5 A when the contacts close at the peak, 0.2 A at the zero crossing",
    "findings": [
@@ -2349,10 +6965,10 @@
      "link": 335.4
     }
    },
-   "seconds": 3.0
+   "seconds": 4.6
   },
   {
-   "room": "weld",
+   "station": "weld",
    "verdict": "pass",
    "says": "the link stays at 11 V with sound contacts and reaches 168 V or more with a welded one",
    "findings": [
@@ -2396,10 +7012,10 @@
     "weld-K1-K2-closes": 167.6,
     "weld-K2-K1-closes": 167.6
    },
-   "seconds": 1.2
+   "seconds": 4.3
   },
   {
-   "room": "sensing",
+   "station": "sensing",
    "verdict": "pass",
    "says": "with the relays open the chip reads 100% of the mains",
    "findings": [
@@ -2440,10 +7056,10 @@
      "difference": 0.7879
     }
    },
-   "seconds": 0.6
+   "seconds": 1.5
   },
   {
-   "room": "unplugged",
+   "station": "unplugged",
    "verdict": "pass",
    "says": "the blades have 24 V or less from 0.1 s on",
    "findings": [
@@ -2524,10 +7140,10 @@
      "link_peak": 326
     }
    },
-   "seconds": 2.3
+   "seconds": 6.2
   },
   {
-   "room": "small",
+   "station": "small",
    "verdict": "pass",
    "says": "199 rules for the control board, and 0 broken",
    "findings": [
@@ -4872,10 +9488,10 @@
     }
    ],
    "figures": {},
-   "seconds": 0.3
+   "seconds": 0.7
   },
   {
-   "room": "broken",
+   "station": "broken",
    "verdict": "pass",
    "says": "24 of 24 shorts melt the fuse, the slowest after 8.9 ms; with one resistor of the bleeder open the blades have 8 V after 0.1 s",
    "findings": [
@@ -5337,10 +9953,10 @@
      "blades_after_100ms": 7.6
     }
    },
-   "seconds": 7.4
+   "seconds": 21.5
   },
   {
-   "room": "noise",
+   "station": "noise",
    "verdict": "pass",
    "says": "7 dB under the limit for homes at its worst",
    "findings": [
@@ -5401,7 +10017,7 @@
      }
     }
    },
-   "seconds": 19.5
+   "seconds": 64.3
   }
  ]
 }

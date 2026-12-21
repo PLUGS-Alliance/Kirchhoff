@@ -1,0 +1,47 @@
+load("@rattle//bazel:rules.bzl", "rattle_binary", "rattle_library", "rattle_test")
+
+# The circuit stations: decks, judges and stations, ported from bench/deck.py, judge.py and stations.py. Pure: the
+# caller gives the facts, the limits (the Limits port) and a solver (//solver's port). A station's verdict is proved to
+# come from its findings alone (src/verdict.rt).
+rattle_library(
+    name = "circuit_stations",
+    srcs = glob(["src/**"]),
+    proofs = glob(["proofs/**"]),
+    specs = glob(["specs/**"]),
+    visibility = ["//visibility:public"],
+    deps = [
+        "//fft",
+        "//gates",
+        "//json",
+        "//solver",
+        "//spec/core:spec_core",
+        "@rattle//library/std",
+    ],
+)
+
+rattle_test(
+    name = "test",
+    crate = ":circuit_stations",
+)
+
+# Golden tests: the whole device file, judged with a solver that answers nothing, beside what the Python Bench gave
+# it (golden/): the same decks, byte for byte, and the same stations; and the decks name only the design's nets and parts.
+rattle_library(
+    name = "golden",
+    srcs = glob(["golden/**"]),
+    proofs = [],
+    root = "golden/lib.rs",
+    specs = [],
+    deps = [
+        ":circuit_stations",
+        "//json",
+        "//sha256",
+        "//solver",
+        "@rattle//library/std",
+    ],
+)
+
+rattle_test(
+    name = "golden_test",
+    crate = ":golden",
+)

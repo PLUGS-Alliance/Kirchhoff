@@ -1,0 +1,12 @@
+-- What the page promises of its words and its model. A text is its bytes.
+
+from RattleGenerated.Prelude use List, Some, ℕ, ◌≡◌, ◌≢◌
+from native.List use get_elem?
+
+-- No byte of the text is `b`.
+abbrev pub Without : List ℕ → ℕ → Type 0
+Without text b = (i : ℕ) (x : ℕ) → get_elem? text i ≡ Some x → x ≢ b
+
+-- No byte of the text is `<`, `>` or `"`.
+abbrev pub Escaped : List ℕ → Type 0
+Escaped text = Without text 60 × Without text 62 × Without text 34

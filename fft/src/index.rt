@@ -1,0 +1,35 @@
+//! The index arithmetic of the transform, with contracts. A sub-transform of length n reads the table of the whole
+//! length's roots of unity `stride` apart, and its samples `step` apart from `start`. Each function gives a place
+//! that is inside the list it indexes, whatever its arguments (`inside`), and, when the lengths are as the recursion
+//! makes them, the place that Cooley and Tukey's sum names (`exact`).
+
+/// The place of e^(-2 pi i e / n) in the table of the roots of unity of length `len`, for n that divides `len`.
+#[total]
+pub fn root_at(e: usize, n: usize, stride: usize, len: usize) -> usize
+    ensures inside { 0 < len → result < len }
+    ensures exact { 0 < n → n * stride ≡ len → result ≡ e % n * stride }
+{
+    if n == 0 || len == 0 || len % n != 0 || len / n != stride {
+        return 0;
+    }
+    (e % n) * stride
+}
+
+/// The place of the j-th sample of a sub-transform, in a list of length `len`.
+#[total]
+pub fn sample_at(start: usize, j: usize, step: usize, len: usize) -> usize
+    ensures inside { 0 < len → result < len }
+    ensures exact { start + j * step < len → result ≡ start + j * step }
+{
+    if len == 0 {
+        return 0;
+    }
+    let far = match j.checked_mul(step) {
+        Some(far) => far,
+        None => return 0,
+    };
+    if far >= len || start >= len - far {
+        return 0;
+    }
+    start + far
+}

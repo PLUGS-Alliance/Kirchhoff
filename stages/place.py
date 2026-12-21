@@ -5,6 +5,7 @@ Stages 6 to 10 put the device where it lives, from the house to the country. Eac
 from a source that was read, E worked out from one or read second-hand, ? a guess) and its source. A stage's summary
 counts its inputs by mark.
 
+The inputs are facts, so they live in `places/<id>.json`, one file a place, which the Rattle crate `place/` reads too.
 A range `lo .. mid .. hi` is read as the 10th, 50th and 90th percentiles, as PLUGS's Reckon models read their ranges
 (plugs-models engine/docs/text.md: "p10 .. p50 .. p90"). It is drawn from two halves of a normal joined at `mid`, each
 half as wide as its side needs, and cut at the input's bounds. A range that spans a factor of ten or more is drawn so in
@@ -12,7 +13,7 @@ its logarithm. The shape is this file's choice: Reckon's own shape may differ in
 
 This file has no stage of its own: `stages/run.py` runs only files named `sNN_*.py`.
 """
-import json, math, pathlib
+import hashlib, json, math, os, pathlib, subprocess, sys
 from collections import Counter
 
 import numpy as np
@@ -21,6 +22,76 @@ import common
 
 MARKS = ('K', 'E', '?')
 POOL = common.ROOT / 'stages' / 'pool'
+PLACES = common.ROOT / 'places'
+
+
+def place_file(pid):
+    """A place's file: its stage, its inputs and its tables (places/<id>.json)."""
+    return json.loads((PLACES / f'{pid}.json').read_text())
+
+
+def plugs_models_repository():
+    """Where PLUGS's models repository is: $PLUGS_MODELS_REPOSITORY, or a folder named plugs-models beside this one, as
+    bench/spec.py's plugs_repository() finds PLUGS's own."""
+    named = os.environ.get('PLUGS_MODELS_REPOSITORY')
+    for folder in ([pathlib.Path(named)] if named else []) + [common.ROOT.parent / 'plugs-models', common.ROOT.parent.parent / 'plugs-models']:
+        if (folder / '.git').exists():
+            return folder
+    return None
+
+
+def pinned(pin):
+    """A file of another of PLUGS's repositories, as it was at the pinned commit, read with `git show COMMIT:PATH` and
+    refused if its sha256 differs from the pin's. The words of each refusal name no folder on this machine, so the
+    Rattle port (place/main) writes the same ones."""
+    named = f"{pin['path']} of {pin['repository']}@{pin['commit']}"
+    repository = plugs_models_repository()
+    if repository is None:
+        raise SystemExit(f"{named} is needed, and PLUGS's models repository is not here. Set PLUGS_MODELS_REPOSITORY.")
+    done = subprocess.run(['git', '-C', str(repository), 'show', f"{pin['commit']}:{pin['path']}"], capture_output=True)
+    if done.returncode != 0:
+        raise SystemExit(f"{named} can't be read: git show failed")
+    got = hashlib.sha256(done.stdout).hexdigest()
+    if got != pin['sha256']:
+        raise SystemExit(f"{named} has sha256 {got[:12]}, and the pin says {pin['sha256'][:12]}")
+    return done.stdout
+
+
+def stage_of(pid):
+    return dict(place_file(pid)['stage'])
+
+
+def file_line(pid):
+    """The place file by path and hash, for a stage's summary: a score names each file it rests on."""
+    path = PLACES / f'{pid}.json'
+    return f'places/{pid}.json@' + common.sha(path.read_bytes(), common.STAMPS['digits'])
+
+
+def device_figure(device, paths):
+    """The product of the first words of the named fields of a device file, such as 'rating.power'."""
+    value = 1.0
+    for i, path in enumerate(paths):
+        field = device
+        for key in path.split('.'):
+            field = field[key]
+        number = float(field[0].split()[0])
+        value = number if i == 0 else value * number
+    return value
+
+
+def rule_figure(key):
+    """The first word of one of the Specification's rules under its default profile, such as 300 for '300 s'. The rules
+    are the Specification's, not the device's: a device file says what the device is, and its limits come from
+    requirements/limits/ (bench/spec.py)."""
+    sys.path.insert(0, str(common.ROOT / 'bench'))
+    import spec
+    try:
+        rules = spec.default().rules()
+    except spec.Refused as why:
+        raise SystemExit(str(why))
+    if key not in rules:
+        raise SystemExit(f'the Specification has no rule {key}')
+    return float(rules[key][0].split()[0])
 
 
 class Inputs:
@@ -28,6 +99,31 @@ class Inputs:
 
     def __init__(self):
         self.rows = {}
+
+    @classmethod
+    def load(cls, pid, device, fill=None):
+        """A place's inputs, in its file's order. `fill` gives the words of a source that names its fields, as
+        {'materials': {'mass': '...', ...}}."""
+        I = cls()
+        for row in place_file(pid)['inputs']:
+            source = row['source']
+            if 'fill' in row:
+                for key, words in fill[row['fill']].items():
+                    source = source.replace('{' + key + '}', words)
+            if 'lo' in row:
+                I.range(row['name'], row['lo'], row['mid'], row['hi'], row['unit'], row['mark'], source,
+                        low=row.get('low', 0.0), high=row.get('high'), log=row.get('log'))
+                continue
+            if 'device' in row or 'rule' in row:
+                value = rule_figure(row['rule']) if 'rule' in row else device_figure(device, row['device'])
+                if 'divide' in row:
+                    value = value / row['divide']
+                if 'round' in row:
+                    value = round(value, row['round'])
+            else:
+                value = row['value']
+            I.fixed(row['name'], value, row['unit'], row['mark'], source)
+        return I
 
     def range(self, name, lo, mid, hi, unit, mark, source, low=0.0, high=None, log=None):
         """`lo`, `mid` and `hi` are the 10th, 50th and 90th percentiles. Draws are cut at `low` and `high`."""
@@ -103,9 +199,10 @@ def split(rng, lo, mid, hi, n, low=0.0, high=None, log=False):
     return x
 
 
-def numpy_rng(ctx, salt):
-    """A numpy generator seeded from the run's seed and a salt, so each part draws the same numbers each run."""
-    return np.random.default_rng(ctx.rng(salt).getrandbits(63))
+def stream(ctx, salt):
+    """The Draw port (stages/draw.py): one stream from the run's seed and a salt, so each part draws the same numbers each
+    run, and the Rattle crate draws the same ones."""
+    return ctx.rng(salt)
 
 
 def draws(ctx, full=2000, quick=300):
@@ -113,12 +210,15 @@ def draws(ctx, full=2000, quick=300):
 
 
 def p(samples, q):
-    return float(np.percentile(np.asarray(samples, dtype=float), q))
+    """The q-th percentile, by linear interpolation between the sorted draws: common.spread's rule, which the Rattle
+    port follows step for step (R. Hyndman and Y. Fan, "Sample quantiles in statistical packages", 1996, their type 7)."""
+    s = sorted(float(x) for x in np.asarray(samples, dtype=float).ravel())
+    return common.quantile(s, q / 100)
 
 
 def triple(samples):
-    s = np.asarray(samples, dtype=float)
-    return {'p5': p(s, 5), 'p50': p(s, 50), 'p95': p(s, 95)}
+    s = sorted(float(x) for x in np.asarray(samples, dtype=float).ravel())
+    return {'p5': common.quantile(s, 0.05), 'p50': common.quantile(s, 0.5), 'p95': common.quantile(s, 0.95)}
 
 
 def predict(log, preds, what, samples, unit, mark, source, case=None, **more):
@@ -165,5 +265,7 @@ def sort_pool(log, results, about):
     return {'score': value, 'faulty': len(faulty), 'missed': misses, 'sound': len(sound), 'refused_sound': alarms}
 
 
-def interp_table(hours, table_hours, table_values):
-    return np.interp(hours, table_hours, table_values, left=0.0, right=0.0)
+def interp(x, xp, fp):
+    """Linear interpolation in a table, as numpy's interp: the end values outside it, and fp[j] at xp[j] exactly."""
+    x = np.asarray(x, dtype=float)
+    return np.interp(x, np.asarray(xp, dtype=float), np.asarray(fp, dtype=float))

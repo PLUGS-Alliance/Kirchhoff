@@ -1,11 +1,11 @@
-//! The circuit room. It writes the power circuit for ngspice from the parts and the nets of the device file, with the
-//! very orders that the control code gave in the trip room. ngspice runs outside, and this room judges its answer: the
+//! The circuit check. It writes the power circuit for ngspice from the parts and the nets of the device file, with the
+//! very orders that the control code gave in the trip station. ngspice runs outside, and this station judges its answer: the
 //! laws of Kirchhoff, Ohm, Faraday and the capacitor at each recorded moment, the energy over a whole cycle, and then
-//! the figures that the other rooms took for granted.
+//! the figures that the other stations took for granted.
 
 use crate::draw::{field, must};
 use crate::plan::{self, Plan};
-use crate::rig::{self, Begins, Build, Case, Contact, Event, Order, AS_DESIGNED};
+use crate::rig::{self, Begins, Build, Case, Contact, Event, Machine, Order, AS_DESIGNED};
 use crate::trip::save;
 use device::amount::{read, round, si};
 use device::Device;
@@ -414,12 +414,12 @@ pub fn deck(device: &Device, plan: &Plan, drive: &Drive, title: &str) -> Result<
                 deck.ohms(name, name, on("C1"), on("C2"), figures.of(kind, "contact", Quantity::Resistance)?);
             }
             "varistor" => continue,
-            _ => return Err(format!("{} is of type {}, and the circuit room has no model of that", name, kind)),
+            _ => return Err(format!("{} is of type {}, and the circuit check has no model of that", name, kind)),
         }
         deck.parts.push(name.clone());
     }
     if !drive.whole {
-        // The stage as the trip room has it: so many watts into the link, and no more than so many amperes.
+        // The stage as the trip station has it: so many watts into the link, and no more than so many amperes.
         deck.line(format!("Vwatts watts 0 {}", steps(drive, &|order: &Order| order.watts)));
         deck.line(format!("Vmost most 0 {}", steps(drive, &|order: &Order| order.most)));
         deck.line(String::from("Bstage HRET LINK I=min(v(watts)/(max(v(LINK)-v(HRET),1)+1.5),v(most))"));
@@ -486,7 +486,7 @@ fn hardest(plan: &Plan) -> Build {
     Build { coil: 1.0 - plan.tolerance.coil, filter_coil: 1.0 - plan.tolerance.filter_coil, capacitor: 1.0 - plan.tolerance.capacitor, ..AS_DESIGNED }
 }
 
-/// The load of an island, as the trip room has it.
+/// The load of an island, as the trip station has it.
 fn house(plan: &Plan, case: &Case) -> (f64, f64, f64) {
     let watts = plan.watts * case.power;
     let round = 2.0 * PI * case.hertz;
@@ -504,7 +504,7 @@ fn at(value: &Json, key: &str) -> Result<f64, String> {
             Ok(found) => Ok(found),
             Err(_) => Err(format!("{} isn't a number", key)),
         },
-        _ => Err(format!("the trip room's file has no {}", key)),
+        _ => Err(format!("the trip station's file has no {}", key)),
     }
 }
 
@@ -513,12 +513,12 @@ fn later(value: &Json, key: &str) -> Result<f64, String> {
     if value.get(key).is_none() { Ok(0.0) } else { at(value, key) }
 }
 
-/// The island that lived longest in the trip room, as that room wrote it down.
+/// The island that lived longest in the trip station, as that station wrote it down.
 fn worst(out: &str) -> Result<(Case, f64), String> {
     let path = format!("{}/worst-island.json", out);
     let text = match std::fs::read_to_string(&path) {
         Ok(text) => text,
-        Err(_) => return Err(format!("there is no {}: the room trip writes it, so run that first", path)),
+        Err(_) => return Err(format!("there is no {}: the station trip writes it, so run that first", path)),
     };
     let found = match json::parse(&text) {
         Ok(found) => found,
@@ -527,7 +527,7 @@ fn worst(out: &str) -> Result<(Case, f64), String> {
     read_case(&found)
 }
 
-/// An island as the trip room writes it down, and when its switch opens.
+/// An island as the trip station writes it down, and when its switch opens.
 pub fn read_case(found: &Json) -> Result<(Case, f64), String> {
     let build = Build {
         line_gain: at(found, "line_gain")?, neutral_gain: at(found, "neutral_gain")?, current_gain: at(found, "current_gain")?,
@@ -541,21 +541,21 @@ pub fn read_case(found: &Json) -> Result<(Case, f64), String> {
             Ok(seed) => seed,
             Err(_) => return Err(String::from("the seed isn't a whole number")),
         },
-        _ => return Err(String::from("the trip room's file has no seed")),
+        _ => return Err(String::from("the trip station's file has no seed")),
     };
     Ok((Case {
         power: at(found, "power")?, real: at(found, "real")?, reactive: at(found, "reactive")?, iron: false, quality: at(found, "quality")?,
         hertz: at(found, "hertz")?, volts: at(found, "volts")?, fifth: at(found, "fifth")?, seventh: at(found, "seventh")?,
         phase: at(found, "phase")?, event: Event::Opens(opens), ends: at(found, "ends")?, seed, build,
         weak: at(found, "weak")?, begins: Begins::Feeding, contacts: [Contact::Good, Contact::Good], cycles: 6.0, after: 0.02,
-        risen: if found.get("risen").is_none() { 1.0 } else { at(found, "risen")? }, sun: later(found, "sun")?, fresh: false, motor: false, second: None,
+        risen: if found.get("risen").is_none() { 1.0 } else { at(found, "risen")? }, sun: later(found, "sun")?, fresh: false, motor: Machine::of(later(found, "machine")?), second: None,
     }, opens))
 }
 
 pub struct Run {
     pub name: String,
     pub deck: Deck,
-    /// What the trip room's own rig found for the same run: time in the deck, and volts at the outlet.
+    /// What the trip station's own rig found for the same run: time in the deck, and volts at the outlet.
     pub rig: Vec<[f64; 2]>,
     /// When the switch opened and when the last power went out, in the deck's time, or 0 for a run with no island.
     pub opens: f64,

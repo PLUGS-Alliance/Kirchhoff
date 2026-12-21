@@ -1,0 +1,35 @@
+load("@rattle//bazel:rules.bzl", "rattle_library", "rattle_test")
+
+# The discrete Fourier transform of any length, by Cooley and Tukey's mixed-radix method (1965). Pure: it reads and
+# writes nothing. The index arithmetic is proved to stay in bounds (src/index.rt).
+rattle_library(
+    name = "fft",
+    srcs = glob(["src/**"]),
+    proofs = glob(["proofs/**"]),
+    specs = glob(["specs/**"]),
+    visibility = ["//visibility:public"],
+    deps = ["@rattle//library/std"],
+)
+
+rattle_test(
+    name = "test",
+    crate = ":fft",
+)
+
+# Golden tests: numpy's rfft of the decks' own waveforms, from golden/, against this crate's.
+rattle_library(
+    name = "golden",
+    srcs = glob(["golden/**"]),
+    proofs = [],
+    root = "golden/lib.rs",
+    specs = [],
+    deps = [
+        ":fft",
+        "@rattle//library/std",
+    ],
+)
+
+rattle_test(
+    name = "golden_test",
+    crate = ":golden",
+)

@@ -46,7 +46,7 @@ def ask(model, prompt, session=None, effort=None):
     if session:
         command += ['--resume', session]
     with tempfile.TemporaryDirectory() as empty:
-        place = os.environ.get('BENCH_ROOM') or empty
+        place = os.environ.get('BENCH_DESK') or empty
         done = subprocess.run(command, input=prompt, capture_output=True, text=True, cwd=place, timeout=3600)
     try:
         return json.loads(done.stdout)
@@ -69,9 +69,9 @@ def told_back(result):
         return 'Your design could not be built:\n' + '\n'.join(f'- {fault}' for fault in result['faults'])
     rows = [f'Score {result["score"]}, completeness {result["completeness"]:.0%}, index {result["index"]}.']
     rows += [f'- Missing ({"it fails the design" if row["must"] else "it lowers the score"}): {row["function"]}. {row["wrong"]}. {row["why"]}' for row in result['missing']]
-    for room in result['rooms']:
-        rows.append(f'- {room["room"]}: {room["verdict"]}. {room["says"]}')
-        bad = [f for f in room['findings'] if not f['holds']]
+    for station in result['stations']:
+        rows.append(f'- {station["station"]}: {station["verdict"]}. {station["says"]}')
+        bad = [f for f in station['findings'] if not f['holds']]
         rows += [f'  - {" ".join(f["on"])}: {f["what"]}: {f["value"]:g} {f["unit"]}, {f["sense"]} {f["limit"]:g}' for f in bad[:12]]
     if result['figures']:
         rows.append(f'- Figures: {json.dumps(result["figures"])}. Their ratios to the reference, where more is better: {json.dumps(result["ratios"])}. The least margin: {result["least_margin"]}.')
@@ -91,12 +91,12 @@ def main():
     parse.add_argument('--effort')
     parse.add_argument('--begin', type=pathlib.Path, nargs=2, metavar=('HAND_IN', 'SCORE'), help='a first answer of this model and its score, so that round 2 begins from there in a fresh conversation')
     parse.add_argument('--workers', type=int, default=5)
-    parse.add_argument('--twin', default=str(HERE.parent / 'bazel-bin/twin/twin'))
+    parse.add_argument('--twin', default=str(HERE.parent / score.TWIN['program']))
     said = parse.parse_args()
     said.out.mkdir(parents=True, exist_ok=True)
-    room = said.out / 'room'
-    room.mkdir(exist_ok=True)
-    os.environ['BENCH_ROOM'] = str(room.resolve())
+    desk = said.out / 'desk'
+    desk.mkdir(exist_ok=True)
+    os.environ['BENCH_DESK'] = str(desk.resolve())
     prompt, session, rounds = brief(), None, []
     (said.out / 'prompt.md').write_text(prompt)
     first = 1
@@ -116,7 +116,7 @@ def main():
         result = score.score(hand_in, place, said.reference, pathlib.Path(said.twin), said.workers)
         rounds.append({'round': k, 'model': said.model, 'models_used': list((answer.get('modelUsage') or {}).keys()), 'prompt_sha256': hashlib.sha256(prompt.encode()).hexdigest(),
                        'usd': answer.get('total_cost_usd'), 'output_tokens': (answer.get('usage') or {}).get('output_tokens'), 'seconds': round(answer.get('duration_ms', 0) / 1000), 'parts': len(hand_in.get('parts') or {}),
-                       **{name: result.get(name) for name in ('built', 'score', 'ranked', 'completeness', 'index', 'progress', 'failed_rooms', 'not_run', 'missing_musts', 'figures')}})
+                       **{name: result.get(name) for name in ('built', 'score', 'ranked', 'completeness', 'index', 'progress', 'failed_stations', 'not_run', 'missing_musts', 'figures')}})
         (said.out / 'rounds.json').write_text(json.dumps(rounds, indent=1) + '\n')
         prompt = again(result)
 

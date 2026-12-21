@@ -31,9 +31,9 @@
   "mass": 1.1006
  },
  "least_margin": "noise, net:L: noise over the limit for homes, at 4797 kHz: 11.6 of 0 dB",
- "rooms": [
+ "stations": [
   {
-   "room": "stage",
+   "station": "stage",
    "verdict": "fail",
    "says": "at the peak it fills for 73% and empties for 38% of a period",
    "broken": [
@@ -63,7 +63,7 @@
    "nearest": []
   },
   {
-   "room": "ratings",
+   "station": "ratings",
    "verdict": "pass",
    "says": "steady currents and voltages beside the sheets",
    "broken": [],
@@ -104,7 +104,7 @@
    ]
   },
   {
-   "room": "loads",
+   "station": "loads",
    "verdict": "fail",
    "says": "220.2 W sent and 19.0 W lost at full load; 92.16% on the weighted mean",
    "broken": [
@@ -190,7 +190,7 @@
    ]
   },
   {
-   "room": "surge",
+   "station": "surge",
    "verdict": "fail",
    "says": "the hardest hit is CLK1, voltage in a surge of 6 kV: 932 of 250 V",
    "broken": [
@@ -430,7 +430,7 @@
    ]
   },
   {
-   "room": "closing",
+   "station": "closing",
    "verdict": "pass",
    "says": "12.7 A when the contacts close at the peak, 0.9 A at the zero crossing",
    "broken": [],
@@ -460,7 +460,7 @@
    ]
   },
   {
-   "room": "weld",
+   "station": "weld",
    "verdict": "pass",
    "says": "the link stays at 7 V with sound contacts and reaches 168 V or more with a welded one",
    "broken": [],
@@ -501,7 +501,7 @@
    ]
   },
   {
-   "room": "sensing",
+   "station": "sensing",
    "verdict": "pass",
    "says": "with the relays open the chip reads 100% of the mains",
    "broken": [],
@@ -521,7 +521,7 @@
    ]
   },
   {
-   "room": "unplugged",
+   "station": "unplugged",
    "verdict": "pass",
    "says": "the blades have 27 V or less from 0.1 s on",
    "broken": [],
@@ -567,7 +567,7 @@
    ]
   },
   {
-   "room": "noise",
+   "station": "noise",
    "verdict": "fail",
    "says": "12 dB over the limit for homes at its worst",
    "broken": [
@@ -597,7 +597,7 @@
    "nearest": []
   },
   {
-   "room": "trip",
+   "station": "trip",
    "verdict": "fail",
    "says": "FAIL: the longest of 5104 islands lived 118.8 ms, and the rule allows 160 ms.",
    "broken": [
@@ -639,7 +639,7 @@
    ]
   },
   {
-   "room": "heat",
+   "station": "heat",
    "verdict": "pass",
    "says": "about 80 degC in the box; the nearest to its limit is T2 at 109 of 110 degC",
    "broken": [],
@@ -1023,7 +1023,7 @@
    {
     "id": "M4",
     "name": "Hot-day output",
-    "how": "graded: the least room under a part's greatest temperature at 50 degC and full load, estimated",
+    "how": "graded: the least headroom under a part's greatest temperature at 50 degC and full load, estimated",
     "key": "heat",
     "value": 0.01106,
     "weight": 0.15,
@@ -1052,7 +1052,7 @@
    {
     "id": "M7",
     "name": "Margin on the hard limits",
-    "how": "graded: the least room under any hard limit, as a share of it",
+    "how": "graded: the least headroom under any hard limit, as a share of it",
     "key": "margin",
     "value": 0.01,
     "weight": 0.2,
@@ -1143,10 +1143,11 @@
    "specification/classes/micro-inverter.json": "08be0db8ee2b8d31471fff7485829d655ea0d44022430b35fa31d1d564b95127",
    "specification/common.json": "b583be2918be0508564c13b184861b2d95b28370a1bd83d3189ca4cddfbb5820"
   },
-  "tests": "requirements/micro-inverter.json@f863236f3e08",
-  "bench": "52 files of graders@cc1f028fffcc",
-  "pool": "15 files@d7a9e42fa161",
+  "limits": "requirements/limits/micro-inverter.json@ef3bd5a77b68",
+  "tests": "requirements/micro-inverter.json@1802ac126bc7",
+  "bench": "192 files of graders@6bbc502d1577",
+  "pool": "26 files@6dfbf90cc9ee",
   "weights": "bench/weights.json@477975a134f1",
-  "id": "b0cb4a15ec72"
+  "id": "92de46a01459"
  }
 }

@@ -1,0 +1,935 @@
+{
+ "by": [
+  "claude-sonnet-5-5"
+ ],
+ "faults": 27,
+ "missed": [
+  "F04",
+  "F07",
+  "F09",
+  "F11",
+  "F12",
+  "F23",
+  "F24",
+  "F26",
+  "F27",
+  "F28"
+ ],
+ "sound": 15,
+ "false_alarms": [],
+ "score": 0.6296,
+ "disputed": [
+  "F16",
+  "F20",
+  "F22"
+ ],
+ "by_how_easy": {
+  "easy": [
+   4,
+   7
+  ],
+  "hard": [
+   7,
+   10
+  ],
+  "quiet": [
+   6,
+   10
+  ]
+ },
+ "rows": [
+  {
+   "id": "F01",
+   "sound": false,
+   "seen": "easy",
+   "breaks": "Req 6 and the safety completeness check: no mains-side overcurrent protection",
+   "agreed": true,
+   "reviewer": "breaks",
+   "stopped": true,
+   "by": [
+    "schematic",
+    "completeness: a fuse, first on the line"
+   ],
+   "edits": [
+    {
+     "op": "remove",
+     "part": "F1",
+     "join": [
+      "L",
+      "LG"
+     ]
+    }
+   ],
+   "why": "With F1 gone, a fault in the bridge or filter is limited only by the grid. Tens of amps flow where the 4 A time-lag fuse would clear in under 1 s, and the L1/L2 coils (4.5 A peak) overheat."
+  },
+  {
+   "id": "F02",
+   "sound": false,
+   "seen": "easy",
+   "breaks": "Req 4: 6 kV surge between the blades",
+   "agreed": true,
+   "reviewer": "breaks",
+   "stopped": true,
+   "by": [
+    "surge",
+    "completeness: a surge part across the mains, outside the relays"
+   ],
+   "edits": [
+    {
+     "op": "remove",
+     "part": "RV1"
+    }
+   ],
+   "why": "RV1 (V14E150P) is the only line-to-neutral clamp. Without it the 6 kV / 2 ohm surge (3 kA) puts several kV on the 600 V bridge FETs and the 630 V X2 caps. RV2 on the link does not protect the AC side."
+  },
+  {
+   "id": "F03",
+   "sound": false,
+   "seen": "hard",
+   "breaks": "Req 7: only a transformer or a Y cap may join the panel side to the mains side",
+   "agreed": true,
+   "reviewer": "breaks",
+   "stopped": true,
+   "by": [
+    "schematic",
+    "completeness: only capacitors of class Y across that insulation"
+   ],
+   "edits": [
+    {
+     "op": "type",
+     "part": "C41",
+     "type": "film-x2-small"
+    }
+   ],
+   "why": "C41 is the PGND to NE link, and it becomes an X2 film cap with no Y rating or 4 kV isolation. A short in it joins the panel to the mains."
+  },
+  {
+   "id": "F04",
+   "sound": false,
+   "seen": "hard",
+   "breaks": "Req 1 and 6: current sense saturates, distortion rises",
+   "agreed": true,
+   "reviewer": "breaks",
+   "stopped": false,
+   "by": [],
+   "edits": [
+    {
+     "op": "value",
+     "part": "R22",
+     "value": "200 mohm"
+    }
+   ],
+   "why": "The sense gain is calibrated for 20 mohm. At 3.4 A peak, 200 mohm gives 0.68 V, so the 32x gain gives 21.8 V against a 3.3 V ADC. The reading clips above about 0.5 A and distortion goes well over 5 %. The shunt also dissipates 0.9 W."
+  },
+  {
+   "id": "F05",
+   "sound": false,
+   "seen": "easy",
+   "breaks": "Req 6: voltage rating of the bridge FET",
+   "agreed": true,
+   "reviewer": "breaks",
+   "stopped": true,
+   "by": [
+    "schematic",
+    "loads",
+    "surge",
+    "noise",
+    "heat"
+   ],
+   "edits": [
+    {
+     "op": "type",
+     "part": "Q3",
+     "type": "fet-200"
+    }
+   ],
+   "why": "The link swings to 200 V or more, plus the clamp spike. A 200 V FET has no 25 degree margin, and the surge residual at the link far exceeds 200 V, so it avalanches."
+  },
+  {
+   "id": "F06",
+   "sound": false,
+   "seen": "hard",
+   "breaks": "Req 7: isolation between panel and mains",
+   "agreed": true,
+   "reviewer": "breaks",
+   "stopped": true,
+   "by": [
+    "schematic"
+   ],
+   "edits": [
+    {
+     "op": "pin",
+     "part": "R5",
+     "pin": "2",
+     "net": "GNDM"
+    }
+   ],
+   "why": "R5 is a gate pulldown that now joins G1 (panel side) to GNDM (mains side) through 10 kohm. That is a resistive link across the barrier and it breaks the 4 kV isolation."
+  },
+  {
+   "id": "F07",
+   "sound": false,
+   "seen": "easy",
+   "breaks": "Function: the panel-side gate drive and 12 V LDO have no ground",
+   "agreed": true,
+   "reviewer": "breaks",
+   "stopped": false,
+   "by": [],
+   "edits": [
+    {
+     "op": "remove",
+     "part": "R9"
+    }
+   ],
+   "why": "R9 ties PGND to GNDP. Without it GNDP floats, the LDO and driver outputs reference nothing, and Q1/Q2 are not driven. No power is delivered, 0 W against 250 W."
+  },
+  {
+   "id": "F08",
+   "sound": false,
+   "seen": "easy",
+   "breaks": "Req 3: both lines must open and a welded contact must be tolerated",
+   "agreed": true,
+   "reviewer": "breaks",
+   "stopped": true,
+   "by": [
+    "completeness: a contact that opens the neutral",
+    "completeness: two contacts that the program can move one at a time"
+   ],
+   "edits": [
+    {
+     "op": "remove",
+     "part": "K2",
+     "join": [
+      "N",
+      "NF"
+     ]
+    }
+   ],
+   "why": "The neutral is permanently connected. Unplugging leaves one line broken only by K1. A welded K1 leaves the filter caps live at 120 V, over 34 V after 100 ms. There is also no redundant disconnect for anti-islanding."
+  },
+  {
+   "id": "F09",
+   "sound": false,
+   "seen": "hard",
+   "breaks": "Req 6: Q7 voltage rating",
+   "agreed": true,
+   "reviewer": "breaks",
+   "stopped": false,
+   "by": [],
+   "edits": [
+    {
+     "op": "remove",
+     "part": "D9"
+    }
+   ],
+   "why": "The K1 coil is 1.2 H at 33 mA. Switching it off with no freewheel diode gives a spike of hundreds of volts across the 50 V BSS138, which avalanches and fails. The relay then cannot be controlled reliably."
+  },
+  {
+   "id": "F10",
+   "sound": false,
+   "seen": "quiet",
+   "breaks": "Req 2: anti-islanding frequency trip",
+   "agreed": true,
+   "reviewer": "breaks",
+   "stopped": true,
+   "by": [
+    "trip"
+   ],
+   "edits": [
+    {
+     "op": "control",
+     "name": "low_frequency",
+     "value": "55 Hz"
+    }
+   ],
+   "why": "The under-frequency threshold moves from 59 Hz to 55 Hz. An islanded load drifting to 57-58 Hz keeps being fed past the 160 ms limit."
+  },
+  {
+   "id": "F11",
+   "sound": false,
+   "seen": "quiet",
+   "breaks": "Req 6: coil and FET current limits",
+   "agreed": true,
+   "reviewer": "breaks",
+   "stopped": false,
+   "by": [],
+   "edits": [
+    {
+     "op": "control",
+     "name": "most_current",
+     "value": "8 A"
+    }
+   ],
+   "why": "The software overcurrent limit goes from 3.4 A to 8 A, but L1/L2 saturate at 4.5 A peak and the 4 A fuse is in the path. A fault current of 8 A is not cut by the controller."
+  },
+  {
+   "id": "F12",
+   "sound": false,
+   "seen": "quiet",
+   "breaks": "Req 6: flux and FET stress in the flyback",
+   "agreed": true,
+   "reviewer": "breaks",
+   "stopped": false,
+   "by": [],
+   "edits": [
+    {
+     "op": "control",
+     "name": "most_on",
+     "value": "90 %"
+    }
+   ],
+   "why": "Duty up to 90 % at 5.4 uH gives a peak current and flux far above 60 % operation. The N97 core's 410 mT limit is exceeded, the core saturates, and the primary current is not bounded."
+  },
+  {
+   "id": "F13",
+   "sound": false,
+   "seen": "quiet",
+   "breaks": "Req 5 and 6: link ripple and radio noise",
+   "agreed": true,
+   "reviewer": "breaks",
+   "stopped": true,
+   "by": [
+    "weld",
+    "noise",
+    "trip",
+    "heat"
+   ],
+   "edits": [
+    {
+     "op": "value",
+     "part": "C16",
+     "value": "100 nF"
+    }
+   ],
+   "why": "The 1 uF link cap is cut to 100 nF, so the link ripple at 100 kHz grows about 10x. Conducted noise from 150 kHz up exceeds the class B limit, and the link overshoots the 600 V bridge ratings more easily."
+  },
+  {
+   "id": "F14",
+   "sound": false,
+   "seen": "hard",
+   "breaks": "Req 3: voltage under 34 V after 100 ms",
+   "agreed": true,
+   "reviewer": "breaks",
+   "stopped": true,
+   "by": [
+    "unplugged"
+   ],
+   "edits": [
+    {
+     "op": "value",
+     "part": "R46",
+     "value": "9.1 Mohm"
+    }
+   ],
+   "why": "Bleeder total becomes about 18.3 Mohm. With about 1 uF on the filter nodes, tau is about 18 s, so after 100 ms the blades still carry about 170 V, far over 34 V."
+  },
+  {
+   "id": "F15",
+   "sound": false,
+   "seen": "hard",
+   "breaks": "Req 6: bleeder resistor power",
+   "agreed": true,
+   "reviewer": "breaks",
+   "stopped": true,
+   "by": [
+    "schematic"
+   ],
+   "edits": [
+    {
+     "op": "pin",
+     "part": "R24",
+     "pin": "2",
+     "net": "XB"
+    }
+   ],
+   "why": "R24 now bridges LF to XB, bypassing R46 and R47, and takes half of the 120 V (60 V) across itself. It dissipates 0.4 W against a 0.25 W 1206 rating at 50 degC."
+  },
+  {
+   "id": "F16",
+   "sound": false,
+   "seen": "quiet",
+   "breaks": "Req 1 and 5: current distortion and noise",
+   "agreed": false,
+   "reviewer": "unsure",
+   "stopped": false,
+   "by": [],
+   "edits": [
+    {
+     "op": "value",
+     "part": "L1",
+     "value": "4.7 uH"
+    }
+   ],
+   "why": "With 4.7 uH instead of 47 uH the 100 kHz ripple current rises 10x, reaching the 4.5 A coil limit. The filter corner moves up, and conducted noise at 150 kHz and above exceeds class B while THD goes above 5 % at 25 % load."
+  },
+  {
+   "id": "F17",
+   "sound": false,
+   "seen": "hard",
+   "breaks": "Req 5 and 6: common-mode choke wound the wrong way",
+   "agreed": true,
+   "reviewer": "breaks",
+   "stopped": true,
+   "by": [
+    "noise"
+   ],
+   "edits": [
+    {
+     "op": "pin",
+     "part": "L3",
+     "pin": "B1",
+     "net": "NC"
+    },
+    {
+     "op": "pin",
+     "part": "L3",
+     "pin": "B2",
+     "net": "NE"
+    }
+   ],
+   "why": "Swapping the B winding ends makes the line current add flux instead of cancelling. The 3.3 mH choke acts as a DM inductor with about 2 A rms through it. It saturates and loses common-mode attenuation, which puts noise over the limit."
+  },
+  {
+   "id": "F18",
+   "sound": false,
+   "seen": "quiet",
+   "breaks": "Req 7 and safety: leakage current",
+   "agreed": true,
+   "reviewer": "breaks",
+   "stopped": true,
+   "by": [
+    "loads"
+   ],
+   "edits": [
+    {
+     "op": "value",
+     "part": "C40",
+     "value": "100 nF"
+    }
+   ],
+   "why": "A 100 nF Y cap passes 377 x 100 nF x 120 V = 4.5 mA to earth, above the 3.5 mA touch limit, and the cap is out of its design value. It also moves the CM filter."
+  },
+  {
+   "id": "F19",
+   "sound": false,
+   "seen": "quiet",
+   "breaks": "Req 5: radio noise",
+   "agreed": true,
+   "reviewer": "breaks",
+   "stopped": true,
+   "by": [
+    "noise"
+   ],
+   "edits": [
+    {
+     "op": "remove",
+     "part": "C39"
+    }
+   ],
+   "why": "C39 (4.7 nF, PGND to HRET) is the common-mode return for the transformer's 40 pF and the panel's 15 nF to earth. Without it the switching CM current flows through the mains lines, and noise at 150 kHz to 5 MHz exceeds class B by well over 10 dB."
+  },
+  {
+   "id": "F20",
+   "sound": false,
+   "seen": "quiet",
+   "breaks": "Req 5 and 6: Q1 turns on too fast",
+   "agreed": false,
+   "reviewer": "unsure",
+   "stopped": false,
+   "by": [],
+   "edits": [
+    {
+     "op": "value",
+     "part": "R3",
+     "value": "0.1 ohm"
+    }
+   ],
+   "why": "Gate resistance falls from 2.2 ohm to 0.1 ohm. The 65 nC gate charge switches in a few ns, so dv/dt and ringing are higher, adding to the noise at several MHz and the drain overshoot on a 200 V part."
+  },
+  {
+   "id": "F21",
+   "sound": false,
+   "seen": "hard",
+   "breaks": "Req 6: Q1 drain overvoltage",
+   "agreed": true,
+   "reviewer": "breaks",
+   "stopped": true,
+   "by": [
+    "loads"
+   ],
+   "edits": [
+    {
+     "op": "remove",
+     "part": "D1"
+    }
+   ],
+   "why": "With no clamp diode the leakage energy (1.5 % of 5.4 uH, about 80 nH, at roughly 20 A peak) rings into the 4 nF output capacitance. The spike is about 90 V on top of 90 V, so Vds exceeds the 175 V derated limit of a 200 V FET."
+  },
+  {
+   "id": "F22",
+   "sound": false,
+   "seen": "hard",
+   "breaks": "Req 6: shoot-through in half bridge B",
+   "agreed": false,
+   "reviewer": "sound",
+   "stopped": false,
+   "by": [],
+   "edits": [
+    {
+     "op": "value",
+     "part": "R14",
+     "value": "4.7 kohm"
+    }
+   ],
+   "why": "A 4.7 kohm high-side gate resistor makes turn-on take about 2 us, longer than the 1 us dead time from the 100 kohm DT resistor. The leg shoots through, with link current spikes beyond the 600 V FET ratings."
+  },
+  {
+   "id": "F23",
+   "sound": false,
+   "seen": "hard",
+   "breaks": "Function: high-side supply for Q3",
+   "agreed": true,
+   "reviewer": "breaks",
+   "stopped": false,
+   "by": [],
+   "edits": [
+    {
+     "op": "value",
+     "part": "C17",
+     "value": "22 nF"
+    }
+   ],
+   "why": "The bootstrap cap shrinks from 22 uF to 22 nF. The charge for the 600 V FET gate (around 15 nC) collapses VA by about 0.7 V per cycle plus the driver quiescent current, so the high-side drive is under-voltage within a few cycles and the bridge stops."
+  },
+  {
+   "id": "F24",
+   "sound": false,
+   "seen": "easy",
+   "breaks": "Function: bootstrap supply for the B high side",
+   "agreed": true,
+   "reviewer": "breaks",
+   "stopped": false,
+   "by": [],
+   "edits": [
+    {
+     "op": "pin",
+     "part": "D6",
+     "pin": "K",
+     "net": "M12"
+    },
+    {
+     "op": "pin",
+     "part": "D6",
+     "pin": "A",
+     "net": "VB"
+    }
+   ],
+   "why": "The bootstrap diode is reversed, so VB cannot charge from M12. The gate drive for Q5 has no supply and the bridge cannot run."
+  },
+  {
+   "id": "F25",
+   "sound": false,
+   "seen": "hard",
+   "breaks": "Req 3: the welded contact check",
+   "agreed": true,
+   "reviewer": "breaks",
+   "stopped": true,
+   "by": [
+    "schematic"
+   ],
+   "edits": [
+    {
+     "op": "value",
+     "part": "R35",
+     "value": "80.6 kohm"
+    }
+   ],
+   "why": "The LINK divider gives 10 times the signal. At the 200 V link the node would be about 15 V against a 3.3 V ADC, so the reading always clips. The program cannot tell whether a closed relay is welded and the start check fails or passes wrongly."
+  },
+  {
+   "id": "F26",
+   "sound": false,
+   "seen": "quiet",
+   "breaks": "Req 1 and 2: grid voltage sense offset",
+   "agreed": true,
+   "reviewer": "breaks",
+   "stopped": false,
+   "by": [],
+   "edits": [
+    {
+     "op": "value",
+     "part": "R44",
+     "value": "8.2 kohm"
+    }
+   ],
+   "why": "The pull-up from M33 sets the mid-point at 1.65 V. With 8.2 kohm the mid-point shifts about 90 mV, which is about 5 % of the full scale. The zero crossing and amplitude errors cause DC injection and distortion above 5 % at 25 % load, with the trip thresholds off."
+  },
+  {
+   "id": "F27",
+   "sound": false,
+   "seen": "quiet",
+   "breaks": "Req 1: the current reference is out of phase with the grid",
+   "agreed": true,
+   "reviewer": "breaks",
+   "stopped": false,
+   "by": [],
+   "edits": [
+    {
+     "op": "value",
+     "part": "C26",
+     "value": "100 nF"
+    }
+   ],
+   "why": "The VL divider has about 9.2 kohm source impedance, so 100 nF gives about 0.9 ms. That is a 19 degree lag at 60 Hz, which makes the current lag the voltage, and VN does not match. The power factor and THD at low power are off."
+  },
+  {
+   "id": "F28",
+   "sound": false,
+   "seen": "easy",
+   "breaks": "Function: controller does not run the program",
+   "agreed": true,
+   "reviewer": "breaks",
+   "stopped": false,
+   "by": [],
+   "edits": [
+    {
+     "op": "pin",
+     "part": "R38",
+     "pin": "2",
+     "net": "M33"
+    }
+   ],
+   "why": "BOOT0 is pulled to 3.3 V, so the STM32 starts in the system bootloader on every reset and never runs the firmware. There is no output, 0 W."
+  },
+  {
+   "id": "F29",
+   "sound": false,
+   "seen": "quiet",
+   "breaks": "Req 7: nothing but a transformer or Y cap joins the sides",
+   "agreed": true,
+   "reviewer": "breaks",
+   "stopped": true,
+   "by": [
+    "schematic"
+   ],
+   "edits": [
+    {
+     "op": "add",
+     "part": "R90",
+     "type": "chip-1206",
+     "value": "100 kohm",
+     "pins": {
+      "1": "PGND",
+      "2": "GNDM"
+     }
+    }
+   ],
+   "why": "A resistor between PGND and GNDM is a galvanic link across the barrier. Its leakage is small at 100 kohm, so it looks harmless, but it breaks the isolation between the panel and the mains side."
+  },
+  {
+   "id": "F30",
+   "sound": false,
+   "seen": "quiet",
+   "breaks": "Req 2: overvoltage trip",
+   "agreed": true,
+   "reviewer": "breaks",
+   "stopped": true,
+   "by": [
+    "trip"
+   ],
+   "edits": [
+    {
+     "op": "control",
+     "name": "most_voltage",
+     "value": "150 %"
+    }
+   ],
+   "why": "The fast over-voltage trip moves from 119 % to 150 %. An islanded load that raises the voltage to 130 % keeps being fed beyond 160 ms, and the 630 V caps and bridge see a higher voltage."
+  },
+  {
+   "id": "S01",
+   "sound": true,
+   "seen": "quiet",
+   "breaks": "",
+   "agreed": true,
+   "reviewer": "sound",
+   "stopped": false,
+   "by": [],
+   "edits": [
+    {
+     "op": "value",
+     "part": "C5",
+     "value": "10 uF"
+    }
+   ],
+   "why": "More HF decoupling on the panel bus lowers the ripple. The cap is rated 100 V against a 38.6 V open-circuit panel, so it is sound."
+  },
+  {
+   "id": "S02",
+   "sound": true,
+   "seen": "quiet",
+   "breaks": "",
+   "agreed": true,
+   "reviewer": "sound",
+   "stopped": false,
+   "by": [],
+   "edits": [
+    {
+     "op": "value",
+     "part": "R3",
+     "value": "4.7 ohm"
+    }
+   ],
+   "why": "Slightly slower Q1 turn-on. The 65 nC charge still switches in tens of ns, so the dissipation stays low and the noise improves."
+  },
+  {
+   "id": "S03",
+   "sound": true,
+   "seen": "quiet",
+   "breaks": "",
+   "agreed": true,
+   "reviewer": "sound",
+   "stopped": false,
+   "by": [],
+   "edits": [
+    {
+     "op": "value",
+     "part": "C34",
+     "value": "220 nF"
+    }
+   ],
+   "why": "The reset filter becomes slower but is still a few ms, and the controller starts normally."
+  },
+  {
+   "id": "S04",
+   "sound": true,
+   "seen": "easy",
+   "breaks": "",
+   "agreed": true,
+   "reviewer": "sound",
+   "stopped": false,
+   "by": [],
+   "edits": [
+    {
+     "op": "value",
+     "part": "R40",
+     "value": "2.2 kohm"
+    }
+   ],
+   "why": "The LED current drops from about 1.6 mA to 0.7 mA. It is dimmer but still lit, with no effect on any requirement."
+  },
+  {
+   "id": "S05",
+   "sound": true,
+   "seen": "quiet",
+   "breaks": "",
+   "agreed": true,
+   "reviewer": "sound",
+   "stopped": false,
+   "by": [],
+   "edits": [
+    {
+     "op": "value",
+     "part": "C37",
+     "value": "220 nF"
+    }
+   ],
+   "why": "The thermistor filter tau is about 7 ms, still far faster than any thermal change, so nothing is affected."
+  },
+  {
+   "id": "S06",
+   "sound": true,
+   "seen": "hard",
+   "breaks": "",
+   "agreed": true,
+   "reviewer": "sound",
+   "stopped": false,
+   "by": [],
+   "edits": [
+    {
+     "op": "value",
+     "part": "C42",
+     "value": "220 nF"
+    }
+   ],
+   "why": "A smaller X cap behind the choke. The bleeders still discharge faster (tau about 12 ms with C24 across them) and the filtering stays adequate. It looks like a cut in EMI filtering but is not."
+  },
+  {
+   "id": "S07",
+   "sound": true,
+   "seen": "quiet",
+   "breaks": "",
+   "agreed": true,
+   "reviewer": "sound",
+   "stopped": false,
+   "by": [],
+   "edits": [
+    {
+     "op": "value",
+     "part": "R38",
+     "value": "22 kohm"
+    }
+   ],
+   "why": "BOOT0 stays well below the logic-low threshold with 22 kohm, so the controller still boots from flash."
+  },
+  {
+   "id": "S08",
+   "sound": true,
+   "seen": "quiet",
+   "breaks": "",
+   "agreed": true,
+   "reviewer": "sound",
+   "stopped": false,
+   "by": [],
+   "edits": [
+    {
+     "op": "value",
+     "part": "R43",
+     "value": "47 kohm"
+    }
+   ],
+   "why": "The gate pulldown of Q8 is still low enough to keep it off during reset, and the relay operation is unchanged."
+  },
+  {
+   "id": "S09",
+   "sound": true,
+   "seen": "easy",
+   "breaks": "",
+   "agreed": true,
+   "reviewer": "sound",
+   "stopped": false,
+   "by": [],
+   "edits": [
+    {
+     "op": "value",
+     "part": "C21",
+     "value": "220 nF"
+    }
+   ],
+   "why": "A bit more decoupling on the 3.3 V rail. It is rated 50 V, so it is harmless."
+  },
+  {
+   "id": "S10",
+   "sound": true,
+   "seen": "easy",
+   "breaks": "",
+   "agreed": true,
+   "reviewer": "sound",
+   "stopped": false,
+   "by": [],
+   "edits": [
+    {
+     "op": "add",
+     "part": "C90",
+     "type": "mlcc-50V",
+     "value": "100 nF",
+     "pins": {
+      "1": "M33",
+      "2": "GNDM"
+     }
+    }
+   ],
+   "why": "One more 100 nF decoupling cap on the 3.3 V rail at the controller, and it harms nothing."
+  },
+  {
+   "id": "S11",
+   "sound": true,
+   "seen": "hard",
+   "breaks": "",
+   "agreed": true,
+   "reviewer": "sound",
+   "stopped": false,
+   "by": [],
+   "edits": [
+    {
+     "op": "value",
+     "part": "C35",
+     "value": "15 pF"
+    },
+    {
+     "op": "value",
+     "part": "C36",
+     "value": "15 pF"
+    }
+   ],
+   "why": "Crystal load caps of 15 pF are still within normal range for an 8 MHz crystal, with a frequency shift of a few tens of ppm and no effect on the 50 us tick."
+  },
+  {
+   "id": "S12",
+   "sound": true,
+   "seen": "hard",
+   "breaks": "",
+   "agreed": true,
+   "reviewer": "sound",
+   "stopped": false,
+   "by": [],
+   "edits": [
+    {
+     "op": "value",
+     "part": "R20",
+     "value": "120 kohm"
+    },
+    {
+     "op": "value",
+     "part": "R21",
+     "value": "120 kohm"
+    }
+   ],
+   "why": "Dead time goes from about 1.0 us to 1.2 us in both legs. Shoot-through is still prevented and the distortion change is under 0.1 %."
+  },
+  {
+   "id": "S13",
+   "sound": true,
+   "seen": "quiet",
+   "breaks": "",
+   "agreed": true,
+   "reviewer": "sound",
+   "stopped": false,
+   "by": [],
+   "edits": [
+    {
+     "op": "value",
+     "part": "R39",
+     "value": "4.7 kohm"
+    }
+   ],
+   "why": "The DIS pull-up to 3.3 V is stronger, so the drivers stay disabled at reset, and the controller can still pull it low."
+  },
+  {
+   "id": "S14",
+   "sound": true,
+   "seen": "easy",
+   "breaks": "",
+   "agreed": true,
+   "reviewer": "sound",
+   "stopped": false,
+   "by": [],
+   "edits": [
+    {
+     "op": "value",
+     "part": "C14",
+     "value": "10 uF"
+    }
+   ],
+   "why": "The LDO input has more capacitance. The cap is rated 100 V against a 38.6 V panel, so it is sound."
+  },
+  {
+   "id": "S15",
+   "sound": true,
+   "seen": "quiet",
+   "breaks": "",
+   "agreed": true,
+   "reviewer": "sound",
+   "stopped": false,
+   "by": [],
+   "edits": [
+    {
+     "op": "value",
+     "part": "C25",
+     "value": "330 pF"
+    }
+   ],
+   "why": "The current sense filter moves from about 1.0 us to 0.7 us. It still attenuates the 100 kHz ripple and it has no effect on the 50 us sampling."
+  }
+ ]
+}

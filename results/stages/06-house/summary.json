@@ -20,20 +20,21 @@
    "specification/classes/micro-inverter.json": "08be0db8ee2b8d31471fff7485829d655ea0d44022430b35fa31d1d564b95127",
    "specification/common.json": "b583be2918be0508564c13b184861b2d95b28370a1bd83d3189ca4cddfbb5820"
   },
-  "tests": "requirements/micro-inverter.json@f863236f3e08",
-  "bench": "kirchhoff@ff5033f+changes",
-  "pool": "20 files@4503d9e02a22",
-  "weights": "bench/score.py@54d113977cae",
-  "id": "9db44834b626"
+  "limits": "requirements/limits/micro-inverter.json@ef3bd5a77b68",
+  "tests": "requirements/micro-inverter.json@1802ac126bc7",
+  "bench": "192 files of graders@6bbc502d1577",
+  "pool": "26 files@6dfbf90cc9ee",
+  "weights": "bench/weights.json@477975a134f1",
+  "id": "92de46a01459"
  },
  "device": {
   "placement": "the outdoor receptacle, which shares its branch with the dining room",
   "gates_failed": [],
   "shares": {
-   "heat": 0.00375,
+   "heat": 0.00125,
    "adds": 0.0,
-   "hides": 0.00625,
-   "voltage": 0.00125
+   "hides": 0.0125,
+   "voltage": 0.0
   }
  },
  "hazards": [
@@ -44,9 +45,9 @@
    ],
    "shares": {
     "heat": 0.0,
-    "adds": 0.66,
+    "adds": 0.70625,
     "hides": 0.0,
-    "voltage": 0.01125
+    "voltage": 0.00875
    }
   }
  ],
@@ -64,8 +65,9 @@
  },
  "inputs_line": "51 inputs: 10 K, 17 E, 24 ?",
  "models_agree": "6 of 6 comparisons with plugs-models heat",
- "predictions_sha256": "681f7c826317ce8cbbff346f2dfa4e82a655dd34347ea43d3a3a63f114e59d21",
+ "predictions_sha256": "e6f26098343d8824f26439622b3420053899c0467056e12505973c8e67fc64f2",
  "why_not_yet": "The physical half needs a test house or 3 to 5 volunteer homes in Calgary, with a monitor on each circuit, thermocouples on the cable in the wall, and the device plugged in. Consent terms come first. Until then each figure here is a twin result.",
  "check": "the check: predict now, measure at Rev 1; the gauge gate is a design check",
- "counterpart": "a test house, then volunteer homes (Rev 1)"
+ "counterpart": "a test house, then volunteer homes (Rev 1)",
+ "place_file": "places/house.json@fa0322576682"
 }

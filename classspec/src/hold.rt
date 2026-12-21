@@ -1,0 +1,17 @@
+//! A ratio held between two bounds, in plain Rattle with its contract: `min(most, max(least, x))` as Python computes
+//! it, which is `x` when it lies between them and the nearer bound otherwise. When `least ≤ most`, the result lies
+//! between them, whatever `x` is: an infinity, or a NaN, which Python's `max` passes over here because `NaN > least`
+//! is false. `specs/Hold.antt` says what lying between them is.
+
+ghost { from Rattle.classspec.specs.Hold use Held };
+ghost { from RattleIeee.Compare use le };
+ghost { from RattleTriples.Tests use T };
+
+/// `min(most, max(least, x))`.
+#[total]
+pub fn hold(least: f64, most: f64, x: f64) -> f64
+    ensures { T (le least most) → Held least most result }
+{
+    let raised = if x > least { x } else { least };
+    if raised < most { raised } else { most }
+}

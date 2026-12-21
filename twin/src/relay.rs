@@ -1,4 +1,4 @@
-//! The room for the relays at the mains: that a sound inverter starts, that a welded or a dead contact is caught before the
+//! The station for the relays at the mains: that a sound inverter starts, that a welded or a dead contact is caught before the
 //! power stage runs, how near to a crossing of the mains the contacts meet, and how soon after a trip they are open.
 
 use crate::findings::{least, most, not_run, report, Finding};
@@ -17,7 +17,7 @@ pub fn any_start(plan: &Plan, dice: &mut Dice, contacts: [Contact; 2]) -> Case {
     let build = any_build(plan, dice);
     let mut case = plain(plan, Event::None, 1.2, (dice.next() * 1.0e15) as u64, build);
     case.volts = plan.volts * dice.from(plan.rules.low_voltage + 0.03, plan.rules.high_voltage - 0.03);
-    case.hertz = dice.from(plan.rules.low_frequency + 0.1, plan.rules.high_frequency - 0.1);
+    case.hertz = dice.from(plan.rules.good_low_frequency + 0.1, plan.rules.good_high_frequency - 0.1);
     case.fifth = dice.from(-0.03, 0.03);
     case.seventh = dice.from(-0.02, 0.02);
     case.power = dice.from(0.1, 1.0);
@@ -45,7 +45,7 @@ fn from_crossing(case: &Case, time: f64) -> f64 {
     (if part > 0.5 { 1.0 - part } else { part }) / (2.0 * case.hertz)
 }
 
-pub fn room(device: &Device, out: &str, size: usize, firmware: &str) -> Result<bool, String> {
+pub fn station(device: &Device, out: &str, size: usize, firmware: &str) -> Result<bool, String> {
     let plan = Arc::new(plan::read_with(device, firmware)?);
     let (first, second) = match (&plan.relays[0], &plan.relays[1]) {
         (Some(first), Some(second)) => (first, second),
@@ -129,8 +129,16 @@ pub fn room(device: &Device, out: &str, size: usize, firmware: &str) -> Result<b
     for k in 0..size {
         let build = any_build(&plan, &mut dice);
         let at = 0.5 + dice.from(0.0, 0.1);
-        let event = if k % 2 == 0 { Event::Opens(at) } else { Event::Sags(at, 9.0, dice.from(0.0, plan.rules.least_voltage - 0.02)) };
-        let mut case = plain(&plan, event, at + 0.5, (dice.next() * 1.0e15) as u64, build);
+        // A profile that pauses under `least_voltage` trips there only after a while, so its trips come from over `most_voltage`.
+        let far = if plan.rules.sag_time.is_some() {
+            dice.from(plan.rules.most_voltage + 0.02, plan.rules.most_voltage + 0.08)
+        } else {
+            dice.from(0.0, plan.rules.least_voltage - 0.02)
+        };
+        let event = if k % 2 == 0 { Event::Opens(at) } else { Event::Sags(at, 9.0, far) };
+        // Long enough for the island to end by the profile's rule.
+        let long = if plan.rules.island > 0.3 { plan.rules.island + 0.5 } else { 0.5 };
+        let mut case = plain(&plan, event, at + long, (dice.next() * 1.0e15) as u64, build);
         case.power = dice.from(0.1, 1.0);
         case.phase = dice.next();
         case.after = 0.06;

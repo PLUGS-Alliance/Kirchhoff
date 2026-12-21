@@ -1,0 +1,20 @@
+load("@rattle//bazel:rules.bzl", "rattle_library", "rattle_test")
+
+# What bench/compare.py works out: the circuit check's orders read out of its deck, this folder's deck given them, the
+# figures side by side, and what it prints and writes. Pure: it reads no file and starts no program.
+rattle_library(
+    name = "compare_core",
+    visibility = ["//visibility:public"],
+    deps = [
+        "//circuit_stations",
+        "//json",
+        "//pyjson",
+        "//solver",
+        "@rattle//library/std",
+    ],
+)
+
+rattle_test(
+    name = "compare_core_test",
+    crate = ":compare_core",
+)

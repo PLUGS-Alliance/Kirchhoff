@@ -1,0 +1,4 @@
+-- What the class specification's scoring means: the held ratio on binary64 numbers (Hold), and the two indexes over
+-- the real numbers (Best).
+pub mod Best
+pub mod Hold

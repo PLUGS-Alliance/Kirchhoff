@@ -1,0 +1,108 @@
+//! What an edit changed, as a check that is proved to mean it.
+//!
+//! `apply` makes each edit of a row, then runs `exactly` on the device's leaves before and after it, with the edit's
+//! area and the leaves that the row names; it refuses a device for which the check says no. `specs/Lib.antt` says
+//! what a true answer means: outside the area nothing changed either way, and inside it the device holds exactly the
+//! leaves that the row names. A key and a value are compared as their bytes.
+
+use std::string::String;
+
+/// Whether `x` is among `names`: true only if it is, false only if it is not.
+fn among(names: &[String], x: &String) -> bool
+    ensures yes { result ≡ true → specs.Among names.now x.now }
+    ensures no { result ≡ false → specs.Among names.now x.now → ⊥ }
+{
+    let mut i = 0;
+    while i < names.len() {
+        if names[i].as_bytes() == x.as_bytes() {
+            return true;
+        }
+        i += 1;
+    }
+    false
+}
+
+/// The place of the leaf (k, v) among the leaves, looked for first at `hint`, where the last one was found.
+fn find(keys: &[String], values: &[String], k: &String, v: &String, hint: usize) -> Option<usize>
+    ensures { (j : ℕ) → result ≡ Some j → specs.At keys.now values.now j k.now v.now }
+{
+    if hint < keys.len() && hint < values.len() {
+        if keys[hint].as_bytes() == k.as_bytes() && values[hint].as_bytes() == v.as_bytes() {
+            return Some(hint);
+        }
+    }
+    let mut i = 0;
+    while i < keys.len() && i < values.len() {
+        if keys[i].as_bytes() == k.as_bytes() && values[i].as_bytes() == v.as_bytes() {
+            return Some(i);
+        }
+        i += 1;
+    }
+    None
+}
+
+/// Whether each leaf of the first device outside the area is a leaf of the second.
+fn kept(fk: &[String], fv: &[String], tk: &[String], tv: &[String], allowed: &[String]) -> bool
+    ensures { result ≡ true → specs.Kept fk.now fv.now tk.now tv.now allowed.now }
+{
+    let mut hint: usize = 0;
+    let mut i = 0;
+    while i < fk.len() && i < fv.len() {
+        if !among(allowed, &fk[i]) {
+            match find(tk, tv, &fk[i], &fv[i], hint) {
+                Some(j) => hint = j.wrapping_add(1),
+                None => return false,
+            }
+        }
+        i += 1;
+    }
+    true
+}
+
+/// Whether each leaf of the device inside the area is one that the row names.
+fn within(ak: &[String], av: &[String], allowed: &[String], wk: &[String], wv: &[String]) -> bool
+    ensures { result ≡ true → specs.Within ak.now av.now allowed.now wk.now wv.now }
+{
+    let mut i = 0;
+    while i < ak.len() && i < av.len() {
+        if among(allowed, &ak[i]) {
+            match find(wk, wv, &ak[i], &av[i], 0) {
+                Some(_) => {}
+                None => return false,
+            }
+        }
+        i += 1;
+    }
+    true
+}
+
+/// Whether each leaf that the row names is a leaf of the device.
+fn each(wk: &[String], wv: &[String], ak: &[String], av: &[String]) -> bool
+    ensures { result ≡ true → specs.Each wk.now wv.now ak.now av.now }
+{
+    let mut i = 0;
+    while i < wk.len() && i < wv.len() {
+        match find(ak, av, &wk[i], &wv[i], 0) {
+            Some(_) => {}
+            None => return false,
+        }
+        i += 1;
+    }
+    true
+}
+
+/// Whether the device after the edit (`ak`, `av`) is the one before it (`bk`, `bv`) outside the edit's area
+/// (`allowed`), and inside the area holds exactly the leaves that the row names (`wk`, `wv`).
+pub fn exactly(
+    bk: &[String],
+    bv: &[String],
+    ak: &[String],
+    av: &[String],
+    allowed: &[String],
+    wk: &[String],
+    wv: &[String],
+) -> bool
+    ensures { result ≡ true → specs.Exactly bk.now bv.now ak.now av.now allowed.now wk.now wv.now }
+{
+    kept(bk, bv, ak, av, allowed) && kept(ak, av, bk, bv, allowed) && within(ak, av, allowed, wk, wv) && each(wk, wv, ak, av)
+}

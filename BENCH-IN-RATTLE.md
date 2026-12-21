@@ -9,7 +9,7 @@ His decision, the same evening: "Unless there is critical reason for other langu
 Kirchhoff says of itself: "The checks are in Rattle." The Bench broke that rule, and nobody decided to break it. The Bench was built in one day, 20 December, to grade the designs that models hand in. Three things pushed it into Python:
 
 1. **Rattle can't start a process.** Its guide says so under "What is missing". The Bench has to run ngspice, which runs inside KiCad's Docker image. It also has to ask a model for a design, which it does through the `claude` command. Neither can start from Rattle. The twin has the same limit, so it writes a deck, a Python script runs ngspice, and the twin judges the answer.
-2. **The twin's rooms knew only the reference.** Its circuit, chip and firmware rooms find parts by the reference's designators, such as `Q7` and `K1`. A model's design has its own names. To grade any design of the family, the Bench wrote its own decks and judges in Python. It did not teach the twin to find parts by kind and net.
+2. **The twin's stations knew only the reference.** Its circuit, chip and firmware stations find parts by the reference's designators, such as `Q7` and `K1`. A model's design has its own names. To grade any design of the family, the Bench wrote its own decks and judges in Python. It did not teach the twin to find parts by kind and net.
 3. **Speed.** A Rattle build verifies the whole crate after every edit. Python, numpy and its FFT let one day's work produce a running grader.
 
 Tonight's helpers then wrote the ten stages in Python, following the Bench's pattern.
@@ -38,7 +38,7 @@ Lines are Python lines on `whole-bench` tonight.
 | `bench/complete.py` | 142 | the gates: what a working device must have | **Rattle, proved**, beside `circuit/` | each gate is a written property of the circuit's graph |
 | `bench/small.py` | 448 | the control board's rules: pins, supplies, senses | **Rattle, proved** | the board's rules hold for any hand-in |
 | `bench/family.py` + `family.json` | 441 | builds a hand-in into a device file | **Rattle, proved** | the builder adds only the given board |
-| `bench/deck.py`, `judge.py`, `rooms.py`, `solve.py` | 1,146 | writes ngspice decks for any design, judges the answers, FFT | **the twin's circuit room**, taught to find parts by kind and net; Rattle, unproved at first | one circuit room instead of two. The verdict layer can be proved once the figures are read |
+| `bench/deck.py`, `judge.py`, `stations.py`, `solve.py` | 1,146 | writes ngspice decks for any design, judges the answers, FFT | **the twin's circuit check**, taught to find parts by kind and net; Rattle, unproved at first | one circuit check instead of two. The verdict layer can be proved once the figures are read |
 | `bench/classspec.py`, `scorecard.py` | 351 | scores against the class's rows, writes the scorecard | the scoring part: **Rattle, proved**. The writing stays as glue | the class score is a formula of the rows |
 | stages 1 to 10 (`stages/s*.py`, `common.py`, `place.py`, `bench_device.py`) | 4,286 | each stage's world, its pool and its judge | **Rattle**: the judges and the stamp first, then the world generators, with a random-number generator written in Rattle. Each pool file is hashed and stamped | a stage's verdict follows from the pool. Whether the world is right remains a matter of sources and marks |
 | `bench/grade.py`, `bench/mcp.py` | 236 | one call that grades, over MCP | **tools on Kirchhoff's MCP server** (`server/`, already Rattle), which starts ngspice through the `run` crate | one engine |
@@ -78,11 +78,35 @@ What stays in another language, and why:
 | 1 | A `spec` crate: the pin, the limits file and profiles, read by the twin instead of `rules` in the device file | 1 session |
 | 2 | The score and the gates (`score` formula, `complete`, `small`), proved | 1 to 2 sessions |
 | 3 | The builder (`family`), proved | 1 to 2 sessions |
-| 4 | One circuit room for any design: the twin finds parts by kind and net, takes over `deck`, `judge` and `rooms`, and gets an FFT. This also clears the separation audit's main Rattle item | 3 to 4 sessions |
+| 4 | One circuit check for any design: the twin finds parts by kind and net, takes over `deck`, `judge` and `stations`, and gets an FFT. This also clears the separation audit's main Rattle item | 3 to 4 sessions |
 | 5 | The stages' judges and the stamp in Rattle; the world generators write hashed pools | 4 to 6 sessions |
 | 6 | `grade` and the MCP tools on `server/`, starting ngspice through the `run` crate | 1 to 2 sessions |
 
-That is about 11 to 17 sessions. Steps 1 to 3 give the Porting ngspice and the other simulators belongs to the session "Whole-stack Rattle integration". This plan only starts them through `run` and checks their answers. [PROOF.md](PROOF.md) says where proof stops in each layer and what closing each gap takes.. It would be the largest single piece, and ngspice's models are tested by many people. My recommendation is to keep it outside.
+That is about 11 to 17 sessions. Steps 1 to 3 give the grader's core in Rattle: every limit from the pinned specification, the gates and the score proved, and a builder that adds only the given board. Porting ngspice and the other simulators belongs to the session "Whole-stack Rattle integration". This plan only starts them through `run` and checks their answers. [PROOF.md](PROOF.md) says where proof stops in each layer and what closing each gap takes.
+
+## Where the port stands, night of 20 to 21 December
+
+Each port is merged into `whole-bench` only once it gives the Python's results on every case on file, rechecked by the integrating session. The Python stays, and callers keep using it, until each port has been shown equal; then the callers switch and the Python goes.
+
+| Piece | Crate | State | Equal to the Python | Proved |
+| --- | --- | --- | --- | --- |
+| the builder, `bench/family.py` | `family/` | merged (53d8b10) | 106 of 106 cases | a device holds only the hand-in and the listed board parts; no path joins the panel's nets to the mains' |
+| the specification, `bench/spec.py` | `spec/`, `sha256/`, `run/` | merged (41d7cdf) | 56 of 58 cases; the other 2 differ only in how an error prints | which figure a limit is (profile, then class, then Bench, else refused); SHA-256's word functions, a schedule word and a round, against FIPS 180-4 |
+| the gates and the score, `complete.py`, `small.py`, the formula | `gates/` | merged (0818bd7) | 150 devices, 135 of them with planted faults | over the reals: a failed gate scores 0; the score is the formula; the reference scores 1; the score never falls as a figure improves |
+| one generator; stages 6 to 10 | `draw/`, `place/` | merged (5dadda3) | byte for byte, every file, at seeds 7, 11 and 13 | xoshiro256** and SplitMix64's integer steps; FNV-1a |
+| `grade.py`, `mcp.py`, the stamp | `engine/` | merged (b69f12d) | grade.json and score.json on the device and the reference; one MCP session | a sealed stamp names every field and every file read, with its hash |
+| `runs/log.py`, `review/check.py`, `keep.py`, `ask.py` | `runlog/`, `loopcheck/`, `keep/`, `ask/`, with `pyjson/` and `clock/` | merged (4f71cee) | 61, 8, 23 and 26 cases; `ask` with a stand-in for `claude` | the log's chain; review's first gate |
+| stages 1 to 5 | `lifecycle/`, `lifecycle/judge/`, beside `place/` | merged (17be0c0); rechecked at seed 13, 36 of 36 files | byte for byte, every file of all ten stages, stamps included, at seeds 7 and 11 (77 files a seed) | the verdict of stages 3 and 4 is the reference's expected misses and false alarms each under 1/2, and reads nothing else; the detection score is never under 0; a plan's chance of a clean pass is in [0, 1] |
+| `deck.py`, `judge.py`, `stations.py`, `solve.py` | `circuit_stations/`, `fft/`, `solver/` | merged (cc79416) | every finding on the reference, the device and nine hand-ins, judged from the same ngspice answers; rechecked on two | the FFT's indices stay in bounds; a station passes exactly when all its findings hold |
+| `classspec.py`, `scorecard.py`, `stations_table.py` | `classspec/` | merged (9725c49) | every kept design and the profiles' kept results, byte for byte with the stamp swapped | a held ratio lies in its bounds for any binary64; over the reals, a failed gate gives 0, a design best on every figure scores 1, the index never falls as a figure improves |
+| the rename of *room* to station | all | merged (9e92dc7) | 24 of 24 Bazel test targets; stages equal | every proof still proves |
+| `tests/carry.py`, `stations.py`, `keep.py`, `firmware.py`, `control.py`, `planted.py`, `spice.py`, `bench/compare.py`, `firmware/build.py` | `fullrun/`, `firmware_build/`, `firmware_planted/`, `planted/`, `spoil/`, `compare/`, `pypath/` | merged (3b3fb9f) | a quick run starts the same 44 twin, 3 rustc and 6 Docker calls and writes the same files, dates and seconds aside; keep on the full run of 49ec1ff gives the same files and lines (rechecked); the guard's two specification faults refused by proof in both | each profile's step runs exactly once; the run passes exactly when every code is 0; keep names exactly the failing stations |
+| `materials/`, `bench/faults/`, `bench/test.py` | `checks/`, `faults/`, and `#[test]`s beside the crates they test | merged (b42dfa9) | the faults' 156 devices and refusals, prompts and kept files; the materials check on 152 devices; 13 of `bench/test.py`'s 14 tests and all 8 of `materials/test.py`'s, each shown to fail with its Python twin | each planted edit changes exactly what its row says; the check's word and list tests |
+| `tests/refusals.py`, `tests/score.py` | `server_tests/`: in process on the server's own session, and the built server over its MCP pipe | merged; the server's session and the refused calls on branch `server-session` | 165 refusal checks, refusals.py's 55 servers' requests and answers and 2,878 boards equal to the Python; each recorded label worked out again; each of 19 planted faults fails both | a refused call leaves the server's own session unchanged and a call adds at most one line to its log; the score is score.py's formula and never above 1 |
+| `tests/kicad.py`, `kicad_read.py`, `client.py` | stay Python | KiCad reads the released board only through its own Python module, `pcbnew`; a reader of our own would defeat the check | | |
+| `viewer/model.py`, `sheet.py`, `symbols.py`, `build.py`, `papers/build.py` | `viewer_build/`, `papers_build/`, `page_safe/`, `pyre/`; the page stays JavaScript, which a phone's browser runs | merged (867e396) | every page and paper, byte for byte, on seven scenarios and fifteen results folders; rechecked on three | the page escapes its words; its model can't close the script tag; findings never make a verdict better |
+
+What a port found in the Python is in `review/findings.json`, with a fate for each: a hand-in could replace a board part (`J1_B`), three wiring rules the brief never stated, a stage 3 verdict that rests on one draw.
 
 ## Tonight's separation fixes
 
@@ -91,3 +115,32 @@ They landed in Python first, before David's decision, and they are what the port
 1. The separation lives in the data and in the call: the pinned class, the limits file, the four profiles, `family.json`, `kinds.json` and `grade(design, spec, profile) → stamped score`. The Rattle crates read the same files.
 2. The fixes on the twin's side go straight into Rattle, because the twin is Rattle: the touch voltage read from the specification, parts found by role, and stable finding ids.
 3. Each Python module stays until its Rattle port gives the same results on every design on file. Then the callers switch and the Python goes.
+
+## Retiring the Python, from 21 December
+
+David's word, 21 December: "Yes, retire the Python." Each Python file of the Bench goes, once its Rattle twin has matched it on one full run.
+
+How one file goes:
+
+1. Every caller (a script, a README, a BUILD file, a test, another tool) runs the Rattle twin.
+2. The twin's output is checked against the Python's on the current tree: byte for byte, or with each masked field named (times, a tool's date line).
+3. Tests that ran the Python are ported to `#[test]`s, or dropped where a Rattle test already holds the same thing.
+4. The `.py` file is deleted, with its mentions in READMEs.
+
+How "one full run" is read: the twin's stations are the same program whichever orchestrator starts them, and the plan of `//fullrun:carry` is held to `tests/carry.py`'s commands for the quick and the full run by golden tests. So the full run is made once, by `//fullrun:carry`, and every step after the stations (keep, stages, class-spec, scorecard, papers, viewer, checks) is run in both languages on its output and compared. Then the Python goes.
+
+The stamp: the Rattle stamp adds the profile, the inputs and whether the grader is proved. Once the stages go, it is the stamp of every kept result, and the kept results are made again by Rattle.
+
+| Group | Python | Its twin | Waits for |
+| --- | --- | --- | --- |
+| Viewer, papers, materials | `viewer/*.py`, `papers/build.py`, `materials/*.py` | `viewer_build/`, `papers_build/`, `checks/` | |
+| Stages | `stages/*.py` | `place/`, `lifecycle/`, `worlds/` | |
+| Full run | `tests/carry.py`, `stations.py`, `keep.py`, `firmware.py`, `planted.py`, `spice*.py`, `bench/compare.py`, `bench/stations.py`, `deck.py`, `solve.py`, `judge.py`, `firmware/*.py` | `fullrun/`, `circuit_stations/`, `firmware_build/`, `firmware_planted/`, `compare/`, `spoil/` | the guard's band fix (`tests/control.py`) |
+| Grading and tools | `bench/score.py`, `grade.py`, `ask.py`, `mcp.py`, `keep.py`, `spec.py`, `classspec.py`, `scorecard.py`, `stations_table.py`, `complete.py`, `small.py`, `family.py`, `faults/faults.py`, `review/check.py`, `runs/log.py` | `engine/`, `spec/`, `classspec/`, `gates/`, `family/`, `faults/`, tools | the gates' names from data |
+| The Bench's tests | `bench/test.py` | `#[test]`s, and a Bazel test over the tree for facts written once | the gates' names from data |
+| The server's tests | `tests/refusals.py`, `score.py`, `client.py`, `server_tests/write_tries.py` | `server_tests/` | the server's session in a library |
+| Goldens and trials | `spoil/*.py`, `control/trials/seven.py`, `example/switched_load.py` | the goldens they made are kept as data; the trial in Rattle | |
+
+What stays in Python, and why:
+
+- `tests/kicad.py` and `tests/kicad_read.py`: KiCad's files are read only through KiCad's own Python module, `pcbnew`. Rattle can't load it.

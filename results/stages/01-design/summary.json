@@ -2,7 +2,7 @@
  "stage": 1,
  "name": "design",
  "title": "Design",
- "verdict": "pass",
+ "verdict": "fail",
  "score": 0.5548,
  "parts": [
   "stations",
@@ -19,16 +19,19 @@
    "specification/classes/micro-inverter.json": "08be0db8ee2b8d31471fff7485829d655ea0d44022430b35fa31d1d564b95127",
    "specification/common.json": "b583be2918be0508564c13b184861b2d95b28370a1bd83d3189ca4cddfbb5820"
   },
-  "tests": "requirements/micro-inverter.json@f863236f3e08",
-  "bench": "52 files of graders@cc1f028fffcc",
-  "pool": "15 files@d7a9e42fa161",
+  "limits": "requirements/limits/micro-inverter.json@ef3bd5a77b68",
+  "tests": "requirements/micro-inverter.json@1802ac126bc7",
+  "bench": "192 files of graders@6bbc502d1577",
+  "pool": "26 files@6dfbf90cc9ee",
   "weights": "bench/weights.json@477975a134f1",
-  "id": "b0cb4a15ec72"
+  "id": "92de46a01459"
  },
- "failed": [],
- "stations": 21,
+ "failed": [
+  "trip-hydro-quebec"
+ ],
+ "stations": 49,
  "predictions": 8,
- "predictions_sha256": "e6dc42f647e6041094be81ff24bf9d8dc67c216b6ecfb125871e0b59d688d9cd",
+ "predictions_sha256": "8ec25798e00414a25c9d8d69889d93a3999fb563ded59761de3ebbdf715e909d",
  "designs": {
   "fable-5-2-round-1": {
    "score": 0.0,
@@ -109,7 +112,7 @@
  ],
  "why_not_yet": "Rev 0 is digital only, by decision of 18 December 2026. Building the units needs stage 2's orders and a bench to build on.",
  "figures": {
-  "stations passed": 21,
-  "stations": 21
+  "stations passed": 48,
+  "stations": 49
  }
 }

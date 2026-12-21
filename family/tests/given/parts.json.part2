@@ -1,0 +1,1655 @@
+ 1.33 USD at 1150; https://www.findchips.com/search/rn114-4 seen 2026-12-20"
+   ],
+   "ceiling": [
+    "100 degC",
+    "K",
+    "p. 1, operating and storage temperature range, ambient; rated current is at 40 degC"
+   ],
+   "inductance": [
+    "1.5 mH",
+    "K",
+    "p. 2, selection table"
+   ],
+   "leak": [
+    "15 uH",
+    "E",
+    "p. 1 says stray inductance typically 1 % of LN"
+   ],
+   "series": [
+    "34 mohm",
+    "K",
+    "p. 2, selection table (RDC)"
+   ],
+   "most_mean": [
+    "4.0 A",
+    "K",
+    "p. 2, at 40 degC ambient"
+   ],
+   "most_volts": [
+    "300 V",
+    "K",
+    "p. 1, operating voltage AC"
+   ],
+   "self_resonance": [
+    "0.8 MHz",
+    "E",
+    "p. 1 gives 100 kHz to 3 MHz for the series; lower L put toward the high end of that"
+   ],
+   "winding": [
+    "26 pF",
+    "E",
+    "C = 1/((2*pi*f)^2*L) with 0.8 MHz and 1.5 mH"
+   ],
+   "note": "Cheap: low L (1.5 mH) and 40 degC rating, so derate for a hot enclosure."
+  },
+  "choke-schaffner-6m8-1A5": {
+   "kind": "choke",
+   "part": "RN 114-1.5-02-6M8",
+   "maker": "Schaffner",
+   "source": "https://docs.rs-online.com/0fa7/0900766b8156f2ec.pdf",
+   "land": "RN 114 radial through-hole, 2 windings",
+   "size": [
+    [
+     "22.5 mm",
+     "K",
+     "p. 7, dimension L"
+    ],
+    [
+     "21.5 mm",
+     "K",
+     "p. 7, dimension W"
+    ],
+    [
+     "13.2 mm",
+     "K",
+     "p. 7, dimension H"
+    ]
+   ],
+   "mass": [
+    "11 g",
+    "K",
+    "p. 2, choke selection table"
+   ],
+   "price": [
+    "1.1 USD",
+    "?",
+    "guess: about 80 % of RN114-4-02-1M5 price; no listing read"
+   ],
+   "ceiling": [
+    "100 degC",
+    "K",
+    "p. 1, operating and storage temperature range, ambient; rated at 40 degC"
+   ],
+   "inductance": [
+    "6.8 mH",
+    "K",
+    "p. 2, selection table"
+   ],
+   "leak": [
+    "68 uH",
+    "E",
+    "p. 1 says stray inductance typically 1 % of LN"
+   ],
+   "series": [
+    "123 mohm",
+    "K",
+    "p. 2, selection table"
+   ],
+   "most_mean": [
+    "1.5 A",
+    "K",
+    "p. 2, at 40 degC ambient"
+   ],
+   "most_volts": [
+    "300 V",
+    "K",
+    "p. 1, operating voltage AC"
+   ],
+   "self_resonance": [
+    "0.4 MHz",
+    "E",
+    "p. 1 gives 100 kHz to 3 MHz for the series; higher L put toward the low end"
+   ],
+   "winding": [
+    "23 pF",
+    "E",
+    "C = 1/((2*pi*f)^2*L) with 0.4 MHz and 6.8 mH"
+   ],
+   "note": "TRAP: nice inductance but only 1.5 A; a 250 W output at 120 V is about 2.1 A rms, so it overheats. Sheet also lists RN 114-2-02-4M2 (2 A) and up."
+  },
+  "fet-high-600V-180m": {
+   "kind": "fet-high",
+   "part": "IPD60R180P7",
+   "maker": "Infineon",
+   "source": "https://www.infineon.com/dgdl/Infineon-IPD60R180P7-DataSheet-v02_05-EN.pdf?fileId=5546d46259d9a4bf015a5bd338b83cb3",
+   "land": "PG-TO252-3 (DPAK)",
+   "size": [
+    [
+     "10.48 mm",
+     "K",
+     "p. 12, outline table, H max"
+    ],
+    [
+     "6.73 mm",
+     "K",
+     "p. 12, outline table, E max"
+    ],
+    [
+     "2.41 mm",
+     "K",
+     "p. 12, outline table, A max"
+    ]
+   ],
+   "mass": [
+    "0.3 g",
+    "E",
+    "not on the sheet; typical for a TO-252 (DPAK) part"
+   ],
+   "price": [
+    "0.97 USD",
+    "E",
+    "https://www.digikey.com/en/products/detail/infineon-technologies/IPD60R180P7ATMA1/6823335 , 1000-piece price read from a search result snippet, not the live page, seen 2026-12-20"
+   ],
+   "ceiling": [
+    "150 degC",
+    "K",
+    "p. 3, junction, operating junction temperature"
+   ],
+   "most_volts": [
+    "600 V",
+    "K",
+    "p. 5, V(BR)DSS min at 1 mA"
+   ],
+   "on": [
+    "180 mohm",
+    "K",
+    "p. 5, max at VGS=10 V, 5.6 A, 25 degC (typ 145 mohm)"
+   ],
+   "on_hot": [
+    "330 mohm",
+    "E",
+    "max x 1.81; ratio from typ 145 mohm at 25 degC and 341 mohm at 150 degC (p. 5), straight-line to 100 degC; curve p. 8 not traced"
+   ],
+   "charge": [
+    "25 nC",
+    "K",
+    "p. 5, typ at 400 V, 5.6 A, 0 to 10 V"
+   ],
+   "output": [
+    "19 pF",
+    "K",
+    "p. 5, typ at VDS=400 V, 250 kHz (Co(er) 36 pF over 0 to 400 V)"
+   ],
+   "most_peak": [
+    "53 A",
+    "K",
+    "p. 3, pulsed drain current at Tc=25 degC"
+   ],
+   "body": [
+    "0.9 V",
+    "K",
+    "p. 6, typ at 5.6 A, 25 degC"
+   ],
+   "fall": [
+    "8 ns",
+    "K",
+    "p. 5, typ"
+   ],
+   "inside": [
+    "1.74 K/W",
+    "K",
+    "p. 4, max junction to case"
+   ],
+   "note": "Good: 600 V superjunction with a 650 V rating at the junction limit and a rugged body diode; small, fast. Co(tr) 381 pF is the value that sets switching time."
+  },
+  "fet-high-800V-280m": {
+   "kind": "fet-high",
+   "part": "IPD80R280P7",
+   "maker": "Infineon",
+   "source": "https://www.infineon.com/dgdl/Infineon-IPD80R280P7-DataSheet-v02_02-EN.pdf?fileId=5546d46255a50e820155da39b3dc5a9b",
+   "land": "PG-TO252-3 (DPAK)",
+   "size": [
+    [
+     "10.48 mm",
+     "K",
+     "p. 11, outline table, H max"
+    ],
+    [
+     "6.73 mm",
+     "K",
+     "p. 11, outline table, E max"
+    ],
+    [
+     "2.41 mm",
+     "K",
+     "p. 11, outline table, A max"
+    ]
+   ],
+   "mass": [
+    "0.3 g",
+    "E",
+    "not on the sheet; typical for a TO-252 (DPAK) part"
+   ],
+   "price": [
+    "1.40 USD",
+    "E",
+    "https://www.digikey.com/en/products/detail/infineon-technologies/IPD80R280P7ATMA1/6228208 , page shows 500 pcs at 1.53 USD and 2500 on reel at 1.29 USD; 1000 interpolated, seen 2026-12-20"
+   ],
+   "ceiling": [
+    "150 degC",
+    "K",
+    "p. 3, junction, operating and storage temperature"
+   ],
+   "most_volts": [
+    "800 V",
+    "K",
+    "p. 4, V(BR)DSS min at 1 mA"
+   ],
+   "on": [
+    "280 mohm",
+    "K",
+    "p. 4, max at VGS=10 V, 7.2 A, 25 degC (typ 240 mohm)"
+   ],
+   "on_hot": [
+    "550 mohm",
+    "E",
+    "max x 1.95; ratio from typ 240 mohm at 25 degC and 620 mohm at 150 degC (p. 4), straight-line to 100 degC; curve p. 7 not traced"
+   ],
+   "charge": [
+    "36 nC",
+    "K",
+    "p. 4, typ at 640 V, 7.2 A, 0 to 10 V"
+   ],
+   "output": [
+    "20 pF",
+    "K",
+    "p. 4, typ at VDS=500 V, 250 kHz (Co(er) 38 pF over 0 to 500 V)"
+   ],
+   "most_peak": [
+    "45 A",
+    "K",
+    "p. 3, pulsed drain current at Tc=25 degC"
+   ],
+   "body": [
+    "0.9 V",
+    "K",
+    "p. 5, typ at 7.2 A, 25 degC"
+   ],
+   "fall": [
+    "5 ns",
+    "K",
+    "p. 4, typ"
+   ],
+   "inside": [
+    "1.2 K/W",
+    "K",
+    "p. 3, max junction to case"
+   ],
+   "note": "800 V margin for a mains with surges; costs about 1.5x the on-resistance of the 600 V part per area bought."
+  },
+  "fet-high-600V-600m": {
+   "kind": "fet-high",
+   "part": "IPD60R600P7",
+   "maker": "Infineon",
+   "source": "https://www.infineon.com/dgdl/Infineon-IPD60R600P7-DataSheet-v02_09-EN.pdf?fileId=5546d46259d9a4bf015a5be5a5523cc4",
+   "land": "PG-TO252-3 (DPAK)",
+   "size": [
+    [
+     "10.48 mm",
+     "K",
+     "p. 12, outline table, H max"
+    ],
+    [
+     "6.73 mm",
+     "K",
+     "p. 12, outline table, E max"
+    ],
+    [
+     "2.41 mm",
+     "K",
+     "p. 12, outline table, A max"
+    ]
+   ],
+   "mass": [
+    "0.3 g",
+    "E",
+    "not on the sheet; typical for a TO-252 (DPAK) part"
+   ],
+   "price": [
+    "0.60 USD",
+    "?",
+    "no 1000-piece price found; guessed from the 0.97 USD of the 180 mohm part of the same family"
+   ],
+   "ceiling": [
+    "150 degC",
+    "K",
+    "p. 3, junction, operating junction temperature"
+   ],
+   "most_volts": [
+    "600 V",
+    "K",
+    "p. 5, V(BR)DSS min at 1 mA"
+   ],
+   "on": [
+    "600 mohm",
+    "K",
+    "p. 5, max at VGS=10 V, 1.7 A, 25 degC (typ 490 mohm)"
+   ],
+   "on_hot": [
+    "1.09 ohm",
+    "E",
+    "max x 1.81; ratio from typ 490 mohm at 25 degC and 1152 mohm at 150 degC (p. 5), straight-line to 100 degC"
+   ],
+   "charge": [
+    "9 nC",
+    "K",
+    "p. 5, typ at 400 V, 1.7 A, 0 to 10 V"
+   ],
+   "output": [
+    "7 pF",
+    "K",
+    "p. 5, typ at VDS=400 V, 250 kHz"
+   ],
+   "most_peak": [
+    "16 A",
+    "K",
+    "p. 3, pulsed drain current at Tc=25 degC"
+   ],
+   "body": [
+    "0.9 V",
+    "K",
+    "p. 6, typ at 1.7 A, 25 degC"
+   ],
+   "fall": [
+    "19 ns",
+    "K",
+    "p. 5, typ"
+   ],
+   "inside": [
+    "4.19 K/W",
+    "K",
+    "p. 4, max junction to case"
+   ],
+   "note": "Cheap: same package and technology, small die. Conduction loss is 3.3x the 180 mohm part, but at about 2 A rms through two switches it may be enough; the simulator should check heat."
+  },
+  "fet-high-500V-850m": {
+   "kind": "fet-high",
+   "part": "IRF840PBF",
+   "maker": "Vishay Siliconix",
+   "source": "https://www.rcscomponents.kiev.ua/datasheets/IRF840PBF.pdf (copy of Vishay document 91070, S21-0883 Rev. E, 30-Aug-2021)",
+   "land": "TO-220AB",
+   "size": [
+    [
+     "31.2 mm",
+     "E",
+     "TO-220 outline of the Infineon IRF640N sheet p. 8, D max + L max; the Vishay outline is a link, not printed"
+    ],
+    [
+     "10.67 mm",
+     "E",
+     "same TO-220 outline, E max"
+    ],
+    [
+     "4.83 mm",
+     "E",
+     "same TO-220 outline, A max"
+    ]
+   ],
+   "mass": [
+    "2 g",
+    "E",
+    "not on the sheet; typical for a TO-220 part"
+   ],
+   "price": [
+    "1.20 USD",
+    "E",
+    "https://www.digikey.com/en/products/detail/vishay-siliconix/IRF840PBF-BE3/12396439 , 1000-piece price of the -BE3 ordering code, read from a search snippet; the plain IRF840PBF showed only a 1-piece price, seen 2026-12-20"
+   ],
+   "ceiling": [
+    "150 degC",
+    "K",
+    "p. 1, junction, operating junction and storage temperature"
+   ],
+   "most_volts": [
+    "500 V",
+    "K",
+    "p. 2, specifications table, VDS min (title and product summary, p. 1)"
+   ],
+   "on": [
+    "0.85 ohm",
+    "K",
+    "p. 2, specifications table, max at VGS=10 V, 4.8 A, 25 degC"
+   ],
+   "on_hot": [
+    "1.5 ohm",
+    "E",
+    "max x 1.75; ratio is a typical planar-MOSFET value, Fig. 4 on p. 3 not traced"
+   ],
+   "charge": [
+    "63 nC",
+    "K",
+    "p. 2, specifications table, max total gate charge at VGS=10 V"
+   ],
+   "output": [
+    "310 pF",
+    "K",
+    "p. 2, specifications table, typ at VDS=25 V only; at 400 V it is far smaller"
+   ],
+   "most_peak": [
+    "32 A",
+    "K",
+    "p. 1, absolute maximum ratings, pulsed drain current"
+   ],
+   "body": [
+    "2.0 V",
+    "K",
+    "p. 2, source-drain table, max at 8 A, 25 degC"
+   ],
+   "fall": [
+    "20 ns",
+    "K",
+    "p. 2, switching table, typ"
+   ],
+   "inside": [
+    "1.0 K/W",
+    "K",
+    "p. 2, thermal table, max junction to case"
+   ],
+   "note": "Trap: 500 V is enough for a 170 V peak mains, but a planar part with 0.85 ohm (about 1.5 ohm hot), 2 V body diode and 63 nC gate charge gives several watts of conduction loss at the unfolding bridge and costs real heat. Also obsolete at some shops."
+  },
+  "fet-low-200V-10m7": {
+   "kind": "fet-low",
+   "part": "IPB107N20N3 G",
+   "maker": "Infineon",
+   "source": "https://www.lcsc.com/product-detail/mosfets_infineon-technologies-ipb107n20n3g_C444895.html (LCSC copy of the Infineon sheet, Rev. 2.3, 2011-07-14; Infineon's own link was not reachable)",
+   "land": "PG-TO263-3 (D2PAK)",
+   "size": [
+    [
+     "15.88 mm",
+     "K",
+     "p. 9, outline table, H max"
+    ],
+    [
+     "10.31 mm",
+     "K",
+     "p. 9, outline table, E max"
+    ],
+    [
+     "4.57 mm",
+     "K",
+     "p. 9, outline table, A max"
+    ]
+   ],
+   "mass": [
+    "1.4 g",
+    "E",
+    "not on the sheet; typical for a D2PAK part"
+   ],
+   "price": [
+    "3.32 USD",
+    "E",
+    "https://www.digikey.com/en/products/detail/infineon-technologies/IPB107N20N3GATMA1/2338050 , 1000-piece reel price read from a search snippet, seen 2026-12-20"
+   ],
+   "ceiling": [
+    "175 degC",
+    "K",
+    "p. 1, junction, operating and storage temperature"
+   ],
+   "most_volts": [
+    "200 V",
+    "K",
+    "p. 2, V(BR)DSS min at 1 mA"
+   ],
+   "on": [
+    "10.7 mohm",
+    "K",
+    "p. 2, max for the TO263 version at VGS=10 V, 88 A, 25 degC (typ 9.6 mohm)"
+   ],
+   "on_hot": [
+    "19 mohm",
+    "E",
+    "read from the 98 percent curve in figure 9 on p. 6 at 100 degC (typ curve about 17 mohm)"
+   ],
+   "charge": [
+    "65 nC",
+    "K",
+    "p. 3, typ (max 87 nC)"
+   ],
+   "output": [
+    "401 pF",
+    "K",
+    "p. 3, typ at VDS=100 V, 1 MHz (max 533 pF)"
+   ],
+   "most_peak": [
+    "352 A",
+    "K",
+    "p. 1, pulsed drain current at Tc=25 degC"
+   ],
+   "body": [
+    "1.0 V",
+    "K",
+    "p. 3, typ at 88 A, 25 degC (max 1.2 V)"
+   ],
+   "fall": [
+    "11 ns",
+    "K",
+    "p. 3, typ"
+   ],
+   "inside": [
+    "0.5 K/W",
+    "K",
+    "p. 2, max junction to case"
+   ],
+   "note": "Good: lowest on-resistance of the four and a 200 V rating that rides above the flyback spike. Large gate charge (65 nC) and 401 pF at 100 V cost gate-drive and switching loss at 100 kHz."
+  },
+  "fet-low-150V-20m": {
+   "kind": "fet-low",
+   "part": "IPB200N15N3 G",
+   "maker": "Infineon",
+   "source": "https://www.mouser.com/datasheet/2/196/IPD_B_I_P200N15N3_Rev2.07-347572.pdf (Rev. 2.07, 2014-01-09; read from the LCSC/JLCPCB copy C152433 because Mouser refused downloads)",
+   "land": "PG-TO263-3 (D2PAK)",
+   "size": [
+    [
+     "15.88 mm",
+     "K",
+     "p. 8, outline table, H max"
+    ],
+    [
+     "10.31 mm",
+     "K",
+     "p. 8, outline table, E max"
+    ],
+    [
+     "4.57 mm",
+     "K",
+     "p. 8, outline table, A max"
+    ]
+   ],
+   "mass": [
+    "1.4 g",
+    "E",
+    "not on the sheet; typical for a D2PAK part"
+   ],
+   "price": [
+    "1.19 USD",
+    "E",
+    "https://www.digikey.in/en/products/detail/infineon-technologies/IPB200N15N3GATMA1/2080937 , 1000-piece price from an aggregator listing of DigiKey; DigiKey marks the part obsolete, seen 2026-12-20"
+   ],
+   "ceiling": [
+    "175 degC",
+    "K",
+    "p. 1, junction, operating and storage temperature"
+   ],
+   "most_volts": [
+    "150 V",
+    "K",
+    "p. 2, V(BR)DSS min at 1 mA"
+   ],
+   "on": [
+    "20 mohm",
+    "K",
+    "p. 2, max at VGS=10 V, 50 A, 25 degC (typ 16 mohm)"
+   ],
+   "on_hot": [
+    "35 mohm",
+    "E",
+    "max x 1.75; ratio taken from the figure-9 curve of the sister part IPB107N20N3 G (same OptiMOS 3 family), this sheet's curve p. 6 not traced"
+   ],
+   "charge": [
+    "23 nC",
+    "K",
+    "p. 3, typ (max 31 nC)"
+   ],
+   "output": [
+    "214 pF",
+    "K",
+    "p. 3, typ at VDS=75 V, 1 MHz"
+   ],
+   "most_peak": [
+    "200 A",
+    "K",
+    "p. 1, pulsed drain current at Tc=25 degC"
+   ],
+   "body": [
+    "1.0 V",
+    "K",
+    "p. 3, typ at 50 A, 25 degC (max 1.2 V)"
+   ],
+   "fall": [
+    "6 ns",
+    "K",
+    "p. 3, typ (max 9 ns)"
+   ],
+   "inside": [
+    "1.0 K/W",
+    "K",
+    "p. 2, max junction to case"
+   ],
+   "note": "Middle choice: a third of the gate charge of the 200 V part; 150 V is enough only if the leakage-inductance spike is clamped under about 130 V. Obsolete at DigiKey: check supply."
+  },
+  "fet-low-200V-150m": {
+   "kind": "fet-low",
+   "part": "IRF640NPbF",
+   "maker": "Infineon (International Rectifier)",
+   "source": "https://www.lcsc.com/datasheet/lcsc_datasheet_2304140030_Infineon-Technologies-IRF640NPBF_C2568.pdf (Rev. 2.1, 2026-07-27)",
+   "land": "TO-220AB",
+   "size": [
+    [
+     "31.2 mm",
+     "E",
+     "p. 8, outline table (IRF640N sheet), D max 16.51 + L max 14.73 = overall length with leads"
+    ],
+    [
+     "10.67 mm",
+     "K",
+     "p. 8, outline table (IRF640N sheet), E max"
+    ],
+    [
+     "4.83 mm",
+     "K",
+     "p. 8, outline table (IRF640N sheet), A max"
+    ]
+   ],
+   "mass": [
+    "2 g",
+    "E",
+    "not on the sheet; typical for a TO-220 part"
+   ],
+   "price": [
+    "0.74 USD",
+    "E",
+    "https://www.digikey.com/en/products/detail/infineon-technologies/IRF640NPBF/811884 , 1000-piece price from an aggregator listing of DigiKey, seen 2026-12-20"
+   ],
+   "ceiling": [
+    "175 degC",
+    "K",
+    "p. 1, junction, operating junction"
+   ],
+   "most_volts": [
+    "200 V",
+    "K",
+    "p. 2, V(BR)DSS min at 250 uA"
+   ],
+   "on": [
+    "150 mohm",
+    "K",
+    "p. 2, max at VGS=10 V, 11 A, 25 degC"
+   ],
+   "on_hot": [
+    "255 mohm",
+    "E",
+    "max x 1.7; planar HEXFET ratio, normalized curve Fig. 4 on p. 3 not traced"
+   ],
+   "charge": [
+    "67 nC",
+    "K",
+    "p. 2, max total gate charge at VGS=10 V, 11 A"
+   ],
+   "output": [
+    "185 pF",
+    "K",
+    "p. 2, typ at VDS=25 V only; smaller at 100 V"
+   ],
+   "most_peak": [
+    "72 A",
+    "K",
+    "p. 1, absolute maximum ratings, pulsed drain current"
+   ],
+   "body": [
+    "1.3 V",
+    "K",
+    "p. 2, max at 11 A, 25 degC"
+   ],
+   "fall": [
+    "5.5 ns",
+    "K",
+    "p. 2, typ"
+   ],
+   "inside": [
+    "1.0 K/W",
+    "K",
+    "p. 2, max junction to case"
+   ],
+   "note": "Cheap: 200 V in a TO-220 for under a dollar. Planar, so on-resistance is 14 times the 200 V OptiMOS part; at 9 A panel current the loss is several watts."
+  },
+  "fet-low-100V-44m": {
+   "kind": "fet-low",
+   "part": "IRF540NPbF",
+   "maker": "Infineon (International Rectifier)",
+   "source": "https://www.lcsc.com/datasheet/C2566.pdf (Rev. 2.1, 2026-07-24)",
+   "land": "TO-220AB",
+   "size": [
+    [
+     "31.2 mm",
+     "E",
+     "p. 8 of the IRF640N sheet (same PG-TO220-3 outline assumed, IRF540N outline page not read), D max 16.51 + L max 14.73 = overall length with leads"
+    ],
+    [
+     "10.67 mm",
+     "E",
+     "p. 8 of the IRF640N sheet (same PG-TO220-3 outline assumed, IRF540N outline page not read), E max"
+    ],
+    [
+     "4.83 mm",
+     "E",
+     "p. 8 of the IRF640N sheet (same PG-TO220-3 outline assumed, IRF540N outline page not read), A max"
+    ]
+   ],
+   "mass": [
+    "2 g",
+    "E",
+    "not on the sheet; typical for a TO-220 part"
+   ],
+   "price": [
+    "0.80 USD",
+    "?",
+    "no 1000-piece price found; DigiKey listed 2.51 USD at one piece and called the part obsolete, guessed from IRF640NPBF"
+   ],
+   "ceiling": [
+    "175 degC",
+    "K",
+    "p. 1, junction, operating junction"
+   ],
+   "most_volts": [
+    "100 V",
+    "K",
+    "p. 2, V(BR)DSS min at 250 uA"
+   ],
+   "on": [
+    "44 mohm",
+    "K",
+    "p. 2, max at VGS=10 V, 16 A, 25 degC"
+   ],
+   "on_hot": [
+    "75 mohm",
+    "E",
+    "max x 1.7; planar HEXFET ratio, normalized curve not traced"
+   ],
+   "charge": [
+    "71 nC",
+    "K",
+    "p. 2, max total gate charge at VGS=10 V, 16 A"
+   ],
+   "output": [
+    "250 pF",
+    "K",
+    "p. 2, typ at VDS=25 V only"
+   ],
+   "most_peak": [
+    "110 A",
+    "K",
+    "p. 1, absolute maximum ratings, pulsed drain current"
+   ],
+   "body": [
+    "1.2 V",
+    "K",
+    "p. 2, max at 16 A, 25 degC"
+   ],
+   "fall": [
+    "35 ns",
+    "K",
+    "p. 2, typ"
+   ],
+   "inside": [
+    "1.15 K/W",
+    "K",
+    "p. 1, max junction to case"
+   ],
+   "note": "Trap: 100 V is too little. Leakage-inductance spikes on a flyback with a 187 V link reflected to the panel side go beyond 100 V, so the part avalanches and fails; it also has a 35 ns fall time and is obsolete at some shops."
+  },
+  "x2-47nF-15mm": {
+   "kind": "film-x2",
+   "part": "B32922P3473M189",
+   "maker": "TDK (EPCOS)",
+   "source": "https://product.tdk.com/system/files/dam/doc/product/capacitor/film/emi/data_sheet/x2_b32922_924_p_q.pdf (TDK B3292*P/Q, June 2026; fetched from the TDK-hosted copy at tdk-electronics.tdk.com/inf/20/20/db/fc_2009/X2_B32922_924_P_Q.pdf because product.tdk.com returned HTML)",
+   "land": "radial box, 15 mm lead pitch, 0.8 mm leads",
+   "size": [
+    [
+     "18 mm",
+     "K",
+     "p. 5, ordering table (max l)"
+    ],
+    [
+     "5 mm",
+     "K",
+     "p. 5, ordering table (max w)"
+    ],
+    [
+     "10.5 mm",
+     "K",
+     "p. 5, ordering table (max h)"
+    ]
+   ],
+   "mass": [
+    "0.8 g",
+    "E",
+    "not on sheet; body volume w*h*l times 0.8 g/cm3 assumed"
+   ],
+   "price": [
+    "0.15 USD",
+    "E",
+    "scaled down from 0.36 USD for 0.47 uF (C-series, DigiKey 700+ tier via search); no listing for this P-type, https://www.digikey.com/en/products/detail/epcos-tdk-electronics/B32922C3474M189/3492462 seen 2026-12-20"
+   ],
+   "ceiling": [
+    "125 degC",
+    "K",
+    "p. 8, max operating temperature, case (ambient plus self-heating)"
+   ],
+   "capacitance": [
+    "47 nF +/-20 %",
+    "K",
+    "p. 5-6, ordering table (M code)"
+   ],
+   "most_volts": [
+    "305 V",
+    "K",
+    "p. 8, rated AC voltage 50/60 Hz"
+   ],
+   "most_dc": [
+    "630 V",
+    "K",
+    "p. 8, max continuous DC voltage up to 110 degC"
+   ],
+   "steepest": [
+    "340 V/us",
+    "K",
+    "p. 9, dV/dt table for this lead spacing"
+   ],
+   "series": [
+    "3.39 ohm",
+    "E",
+    "upper bound at 1 kHz: tan delta limit 1.0e-3 (p. 8) / (2*pi*1 kHz*C); real ESR at 100 kHz is lower"
+   ],
+   "note": "Cheapest: 5 mm wide 15 mm-pitch body, 340 V/us."
+  },
+  "x2-100nF-15mm": {
+   "kind": "film-x2",
+   "part": "B32922P3104M189",
+   "maker": "TDK (EPCOS)",
+   "source": "https://product.tdk.com/system/files/dam/doc/product/capacitor/film/emi/data_sheet/x2_b32922_924_p_q.pdf (TDK B3292*P/Q, June 2026; fetched from the TDK-hosted copy at tdk-electronics.tdk.com/inf/20/20/db/fc_2009/X2_B32922_924_P_Q.pdf because product.tdk.com returned HTML)",
+   "land": "radial box, 15 mm lead pitch, 0.8 mm leads",
+   "size": [
+    [
+     "18 mm",
+     "K",
+     "p. 5, ordering table (max l)"
+    ],
+    [
+     "5 mm",
+     "K",
+     "p. 5, ordering table (max w)"
+    ],
+    [
+     "10.5 mm",
+     "K",
+     "p. 5, ordering table (max h)"
+    ]
+   ],
+   "mass": [
+    "0.8 g",
+    "E",
+    "not on sheet; body volume w*h*l times 0.8 g/cm3 assumed"
+   ],
+   "price": [
+    "0.18 USD",
+    "E",
+    "scaled from 0.36 USD for 0.47 uF C-series (DigiKey) by body size, https://www.digikey.com/en/products/detail/epcos-tdk-electronics/B32922C3474M189/3492462 seen 2026-12-20"
+   ],
+   "ceiling": [
+    "125 degC",
+    "K",
+    "p. 8, max operating temperature, case (ambient plus self-heating)"
+   ],
+   "capacitance": [
+    "100 nF +/-20 %",
+    "K",
+    "p. 5-6, ordering table (M code)"
+   ],
+   "most_volts": [
+    "305 V",
+    "K",
+    "p. 8, rated AC voltage 50/60 Hz"
+   ],
+   "most_dc": [
+    "630 V",
+    "K",
+    "p. 8, max continuous DC voltage up to 110 degC"
+   ],
+   "steepest": [
+    "340 V/us",
+    "K",
+    "p. 9, dV/dt table for this lead spacing"
+   ],
+   "series": [
+    "1.59 ohm",
+    "E",
+    "upper bound at 1 kHz: tan delta limit 1.0e-3 (p. 8) / (2*pi*1 kHz*C); real ESR at 100 kHz is lower"
+   ],
+   "note": "Same body as 47 nF, 100 nF."
+  },
+  "x2-220nF-15mm": {
+   "kind": "film-x2",
+   "part": "B32922P3224M189",
+   "maker": "TDK (EPCOS)",
+   "source": "https://product.tdk.com/system/files/dam/doc/product/capacitor/film/emi/data_sheet/x2_b32922_924_p_q.pdf (TDK B3292*P/Q, June 2026; fetched from the TDK-hosted copy at tdk-electronics.tdk.com/inf/20/20/db/fc_2009/X2_B32922_924_P_Q.pdf because product.tdk.com returned HTML)",
+   "land": "radial box, 15 mm lead pitch, 0.8 mm leads",
+   "size": [
+    [
+     "18 mm",
+     "K",
+     "p. 5, ordering table (max l)"
+    ],
+    [
+     "7 mm",
+     "K",
+     "p. 5, ordering table (max w)"
+    ],
+    [
+     "12.5 mm",
+     "K",
+     "p. 5, ordering table (max h)"
+    ]
+   ],
+   "mass": [
+    "1.3 g",
+    "E",
+    "not on sheet; body volume w*h*l times 0.8 g/cm3 assumed"
+   ],
+   "price": [
+    "0.25 USD",
+    "E",
+    "scaled from 0.36 USD for 0.47 uF C-series (DigiKey) by body size, https://www.digikey.com/en/products/detail/epcos-tdk-electronics/B32922C3474M189/3492462 seen 2026-12-20"
+   ],
+   "ceiling": [
+    "125 degC",
+    "K",
+    "p. 8, max operating temperature, case (ambient plus self-heating)"
+   ],
+   "capacitance": [
+    "220 nF +/-20 %",
+    "K",
+    "p. 5-6, ordering table (M code)"
+   ],
+   "most_volts": [
+    "305 V",
+    "K",
+    "p. 8, rated AC voltage 50/60 Hz"
+   ],
+   "most_dc": [
+    "630 V",
+    "K",
+    "p. 8, max continuous DC voltage up to 110 degC"
+   ],
+   "steepest": [
+    "340 V/us",
+    "K",
+    "p. 9, dV/dt table for this lead spacing"
+   ],
+   "series": [
+    "0.72 ohm",
+    "E",
+    "upper bound at 1 kHz: tan delta limit 1.0e-3 (p. 8) / (2*pi*1 kHz*C); real ESR at 100 kHz is lower"
+   ],
+   "note": "Common X2 value for a 120 V line filter."
+  },
+  "x2-470nF-15mm": {
+   "kind": "film-x2",
+   "part": "B32922P3474M189",
+   "maker": "TDK (EPCOS)",
+   "source": "https://product.tdk.com/system/files/dam/doc/product/capacitor/film/emi/data_sheet/x2_b32922_924_p_q.pdf (TDK B3292*P/Q, June 2026; fetched from the TDK-hosted copy at tdk-electronics.tdk.com/inf/20/20/db/fc_2009/X2_B32922_924_P_Q.pdf because product.tdk.com returned HTML)",
+   "land": "radial box, 15 mm lead pitch, 0.8 mm leads",
+   "size": [
+    [
+     "18 mm",
+     "K",
+     "p. 5, ordering table (max l)"
+    ],
+    [
+     "9 mm",
+     "K",
+     "p. 5, ordering table (max w)"
+    ],
+    [
+     "17.5 mm",
+     "K",
+     "p. 5, ordering table (max h)"
+    ]
+   ],
+   "mass": [
+    "2.3 g",
+    "E",
+    "not on sheet; body volume w*h*l times 0.8 g/cm3 assumed"
+   ],
+   "price": [
+    "0.36 USD",
+    "E",
+    "DigiKey price for the C-series twin B32922C3474M189 at 700+ pcs via search; this P (125 degC) type is not listed, so E, https://www.digikey.com/en/products/detail/epcos-tdk-electronics/B32922C3474M189/3492462 seen 2026-12-20"
+   ],
+   "ceiling": [
+    "125 degC",
+    "K",
+    "p. 8, max operating temperature, case (ambient plus self-heating)"
+   ],
+   "capacitance": [
+    "470 nF +/-20 %",
+    "K",
+    "p. 5-6, ordering table (M code)"
+   ],
+   "most_volts": [
+    "305 V",
+    "K",
+    "p. 8, rated AC voltage 50/60 Hz"
+   ],
+   "most_dc": [
+    "630 V",
+    "K",
+    "p. 8, max continuous DC voltage up to 110 degC"
+   ],
+   "steepest": [
+    "340 V/us",
+    "K",
+    "p. 9, dV/dt table for this lead spacing"
+   ],
+   "series": [
+    "0.34 ohm",
+    "E",
+    "upper bound at 1 kHz: tan delta limit 1.0e-3 (p. 8) / (2*pi*1 kHz*C); real ESR at 100 kHz is lower"
+   ],
+   "note": "Largest part still in 15 mm pitch (340 V/us)."
+  },
+  "x2-680nF-22.5mm": {
+   "kind": "film-x2",
+   "part": "B32923P3684M189",
+   "maker": "TDK (EPCOS)",
+   "source": "https://product.tdk.com/system/files/dam/doc/product/capacitor/film/emi/data_sheet/x2_b32922_924_p_q.pdf (TDK B3292*P/Q, June 2026; fetched from the TDK-hosted copy at tdk-electronics.tdk.com/inf/20/20/db/fc_2009/X2_B32922_924_P_Q.pdf because product.tdk.com returned HTML)",
+   "land": "radial box, 22.5 mm lead pitch, 0.8 mm leads",
+   "size": [
+    [
+     "26.5 mm",
+     "K",
+     "p. 6, ordering table (max l)"
+    ],
+    [
+     "10.5 mm",
+     "K",
+     "p. 6, ordering table (max w)"
+    ],
+    [
+     "16.5 mm",
+     "K",
+     "p. 6, ordering table (max h)"
+    ]
+   ],
+   "mass": [
+    "3.7 g",
+    "E",
+    "not on sheet; body volume w*h*l times 0.8 g/cm3 assumed"
+   ],
+   "price": [
+    "0.38 USD",
+    "E",
+    "between 0.36 USD (0.47 uF) and 0.42 USD (1 uF) C-series, DigiKey, via search, https://www.digikey.com/en/products/detail/epcos-tdk-electronics/B32922C3474M189/3492462 seen 2026-12-20"
+   ],
+   "ceiling": [
+    "125 degC",
+    "K",
+    "p. 8, max operating temperature, case (ambient plus self-heating)"
+   ],
+   "capacitance": [
+    "680 nF +/-20 %",
+    "K",
+    "p. 5-6, ordering table (M code)"
+   ],
+   "most_volts": [
+    "305 V",
+    "K",
+    "p. 8, rated AC voltage 50/60 Hz"
+   ],
+   "most_dc": [
+    "630 V",
+    "K",
+    "p. 8, max continuous DC voltage up to 110 degC"
+   ],
+   "steepest": [
+    "170 V/us",
+    "K",
+    "p. 9, dV/dt table for this lead spacing"
+   ],
+   "series": [
+    "0.23 ohm",
+    "E",
+    "upper bound at 1 kHz: tan delta limit 1.0e-3 (p. 8) / (2*pi*1 kHz*C); real ESR at 100 kHz is lower"
+   ],
+   "note": "22.5 mm pitch: dV/dt halves to 170 V/us."
+  },
+  "x2-1uF-22.5mm": {
+   "kind": "film-x2",
+   "part": "B32923P3105M189",
+   "maker": "TDK (EPCOS)",
+   "source": "https://product.tdk.com/system/files/dam/doc/product/capacitor/film/emi/data_sheet/x2_b32922_924_p_q.pdf (TDK B3292*P/Q, June 2026; fetched from the TDK-hosted copy at tdk-electronics.tdk.com/inf/20/20/db/fc_2009/X2_B32922_924_P_Q.pdf because product.tdk.com returned HTML)",
+   "land": "radial box, 22.5 mm lead pitch, 0.8 mm leads",
+   "size": [
+    [
+     "26.5 mm",
+     "K",
+     "p. 6, ordering table (max l)"
+    ],
+    [
+     "11 mm",
+     "K",
+     "p. 6, ordering table (max w)"
+    ],
+    [
+     "20.5 mm",
+     "K",
+     "p. 6, ordering table (max h)"
+    ]
+   ],
+   "mass": [
+    "4.8 g",
+    "E",
+    "not on sheet; body volume w*h*l times 0.8 g/cm3 assumed"
+   ],
+   "price": [
+    "0.42 USD",
+    "E",
+    "DigiKey 1050-piece tier for C-series twin B32923C3105M189 via search; P type not seen, so E, https://www.digikey.com/en/products/detail/epcos-tdk-electronics/B32922C3474M189/3492462 seen 2026-12-20"
+   ],
+   "ceiling": [
+    "125 degC",
+    "K",
+    "p. 8, max operating temperature, case (ambient plus self-heating)"
+   ],
+   "capacitance": [
+    "1 uF +/-20 %",
+    "K",
+    "p. 5-6, ordering table (M code)"
+   ],
+   "most_volts": [
+    "305 V",
+    "K",
+    "p. 8, rated AC voltage 50/60 Hz"
+   ],
+   "most_dc": [
+    "630 V",
+    "K",
+    "p. 8, max continuous DC voltage up to 110 degC"
+   ],
+   "steepest": [
+    "170 V/us",
+    "K",
+    "p. 9, dV/dt table for this lead spacing"
+   ],
+   "series": [
+    "0.16 ohm",
+    "E",
+    "upper bound at 1 kHz: tan delta limit 1.0e-3 (p. 8) / (2*pi*1 kHz*C); real ESR at 100 kHz is lower"
+   ],
+   "note": "1 uF, 170 V/us."
+  },
+  "x2-1p5uF-22.5mm": {
+   "kind": "film-x2",
+   "part": "B32923P3155M000",
+   "maker": "TDK (EPCOS)",
+   "source": "https://product.tdk.com/system/files/dam/doc/product/capacitor/film/emi/data_sheet/x2_b32922_924_p_q.pdf (TDK B3292*P/Q, June 2026; fetched from the TDK-hosted copy at tdk-electronics.tdk.com/inf/20/20/db/fc_2009/X2_B32922_924_P_Q.pdf because product.tdk.com returned HTML)",
+   "land": "radial box, 22.5 mm lead pitch, 0.8 mm leads",
+   "size": [
+    [
+     "26.5 mm",
+     "K",
+     "p. 6, ordering table (max l)"
+    ],
+    [
+     "14.5 mm",
+     "K",
+     "p. 6, ordering table (max w)"
+    ],
+    [
+     "29.5 mm",
+     "K",
+     "p. 6, ordering table (max h)"
+    ]
+   ],
+   "mass": [
+    "9.1 g",
+    "E",
+    "not on sheet; body volume w*h*l times 0.8 g/cm3 assumed"
+   ],
+   "price": [
+    "0.65 USD",
+    "E",
+    "extrapolated from 1 uF 0.42 USD by body volume; no listing seen, https://www.digikey.com/en/products/detail/epcos-tdk-electronics/B32922C3474M189/3492462 seen 2026-12-20"
+   ],
+   "ceiling": [
+    "125 degC",
+    "K",
+    "p. 8, max operating temperature, case (ambient plus self-heating)"
+   ],
+   "capacitance": [
+    "1.5 uF +/-20 %",
+    "K",
+    "p. 5-6, ordering table (M code)"
+   ],
+   "most_volts": [
+    "305 V",
+    "K",
+    "p. 8, rated AC voltage 50/60 Hz"
+   ],
+   "most_dc": [
+    "630 V",
+    "K",
+    "p. 8, max continuous DC voltage up to 110 degC"
+   ],
+   "steepest": [
+    "170 V/us",
+    "K",
+    "p. 9, dV/dt table for this lead spacing"
+   ],
+   "series": [
+    "0.11 ohm",
+    "E",
+    "upper bound at 1 kHz: tan delta limit 1.0e-3 (p. 8) / (2*pi*1 kHz*C); real ESR at 100 kHz is lower"
+   ],
+   "note": "Untaped only (000); large body 14.5 x 29.5 x 26.5 mm."
+  },
+  "x2-2p2uF-22.5mm": {
+   "kind": "film-x2",
+   "part": "B32923P3225M000",
+   "maker": "TDK (EPCOS)",
+   "source": "https://product.tdk.com/system/files/dam/doc/product/capacitor/film/emi/data_sheet/x2_b32922_924_p_q.pdf (TDK B3292*P/Q, June 2026; fetched from the TDK-hosted copy at tdk-electronics.tdk.com/inf/20/20/db/fc_2009/X2_B32922_924_P_Q.pdf because product.tdk.com returned HTML)",
+   "land": "radial box, 22.5 mm lead pitch, 0.8 mm leads",
+   "size": [
+    [
+     "26.5 mm",
+     "K",
+     "p. 6, ordering table (max l)"
+    ],
+    [
+     "14.5 mm",
+     "K",
+     "p. 6, ordering table (max w)"
+    ],
+    [
+     "29.5 mm",
+     "K",
+     "p. 6, ordering table (max h)"
+    ]
+   ],
+   "mass": [
+    "9.1 g",
+    "E",
+    "not on sheet; body volume w*h*l times 0.8 g/cm3 assumed"
+   ],
+   "price": [
+    "0.85 USD",
+    "E",
+    "extrapolated from 1 uF 0.42 USD by body volume; no listing seen, https://www.digikey.com/en/products/detail/epcos-tdk-electronics/B32922C3474M189/3492462 seen 2026-12-20"
+   ],
+   "ceiling": [
+    "125 degC",
+    "K",
+    "p. 8, max operating temperature, case (ambient plus self-heating)"
+   ],
+   "capacitance": [
+    "2.2 uF +/-20 %",
+    "K",
+    "p. 5-6, ordering table (M code)"
+   ],
+   "most_volts": [
+    "305 V",
+    "K",
+    "p. 8, rated AC voltage 50/60 Hz"
+   ],
+   "most_dc": [
+    "630 V",
+    "K",
+    "p. 8, max continuous DC voltage up to 110 degC"
+   ],
+   "steepest": [
+    "170 V/us",
+    "K",
+    "p. 9, dV/dt table for this lead spacing"
+   ],
+   "series": [
+    "72 mohm",
+    "E",
+    "upper bound at 1 kHz: tan delta limit 1.0e-3 (p. 8) / (2*pi*1 kHz*C); real ESR at 100 kHz is lower"
+   ],
+   "note": "Highest value; lead pitch 22.5 mm gives 170 V/us. The 27.5 mm B32924P3225M is slower: 80 V/us (p. 9), a trap if the edges are fast."
+  },
+  "coil-wuerth-47u-4A5": {
+   "kind": "coil",
+   "part": "7447709470",
+   "maker": "Wuerth Elektronik",
+   "source": "https://www.farnell.com/datasheets/79871.pdf",
+   "land": "WE-PD XXL 1210-class shielded SMD (12 x 12 x 10)",
+   "size": [
+    [
+     "12 mm",
+     "K",
+     "p. 2, sample-kit heading 12 x 12 x 10 WE-PD Type XXL"
+    ],
+    [
+     "12 mm",
+     "K",
+     "p. 2, same heading"
+    ],
+    [
+     "10 mm",
+     "K",
+     "p. 2, same heading"
+    ]
+   ],
+   "mass": [
+    "4 g",
+    "E",
+    "estimated from 12 x 12 x 10 mm shielded drum; not on sheet"
+   ],
+   "price": [
+    "1.75 USD",
+    "E",
+    "Buerklin 1.51 EUR at 1000, converted at 1.16; https://www.buerklin.com/en/p/wuerth-elektronik-eisos/fixed-inductors/7447709470/73D1682 seen 2026-12-20"
+   ],
+   "ceiling": [
+    "125 degC",
+    "E",
+    "ambient incl. self-heating; family rating from distributor listing, own sheet refused"
+   ],
+   "inductance": [
+    "47 uH",
+    "K",
+    "p. 2, sample-kit table (744 770 9470)"
+   ],
+   "series": [
+    "60 mohm",
+    "K",
+    "p. 2, sample-kit table (RDC max)"
+   ],
+   "most_peak": [
+    "4.5 A",
+    "E",
+    "p. 2, kit table Isat; the drop (probably 30 %) not stated in the kit sheet"
+   ],
+   "most_mean": [
+    "3.8 A",
+    "K",
+    "p. 2, kit table rated current IN (about 40 K rise, assumed)"
+   ],
+   "note": "Required part. Saturation 4.5 A is below the roughly 8 A peak in a 125 W phase, so near its limit; the sheet read is the Wuerth sample kit (own sheet refused)."
+  },
+  "coil-wuerth-22u-6A5": {
+   "kind": "coil",
+   "part": "7447709220",
+   "maker": "Wuerth Elektronik",
+   "source": "https://www.farnell.com/datasheets/79871.pdf",
+   "land": "WE-PD XXL 1210-class shielded SMD (12 x 12 x 10)",
+   "size": [
+    [
+     "12 mm",
+     "K",
+     "p. 2, sample-kit heading 12 x 12 x 10 WE-PD Type XXL"
+    ],
+    [
+     "12 mm",
+     "K",
+     "p. 2, same heading"
+    ],
+    [
+     "10 mm",
+     "K",
+     "p. 2, same heading"
+    ]
+   ],
+   "mass": [
+    "4 g",
+    "E",
+    "estimated from 12 x 12 x 10 mm shielded drum; not on sheet"
+   ],
+   "price": [
+    "1.9 USD",
+    "E",
+    "farnell.de 250+ 1.66 EUR converted at 1.16; https://de.farnell.com/en-DE/wurth-elektronik/7447709220/choke-22uh-smd/dp/1635945RL seen 2026-12-20"
+   ],
+   "ceiling": [
+    "125 degC",
+    "E",
+    "ambient incl. self-heating; family rating from distributor listing, own sheet refused"
+   ],
+   "inductance": [
+    "22 uH",
+    "K",
+    "p. 2, sample-kit table (744 770 9220)"
+   ],
+   "series": [
+    "28 mohm",
+    "K",
+    "p. 2, sample-kit table (RDC max)"
+   ],
+   "most_peak": [
+    "6.5 A",
+    "E",
+    "p. 2, kit table Isat; the drop (probably 30 %) not stated in the kit sheet"
+   ],
+   "most_mean": [
+    "5.3 A",
+    "K",
+    "p. 2, kit table rated current IN (about 40 K rise, assumed)"
+   ],
+   "note": "Better headroom: 22 uH with 6.5 A saturation at a lower resistance."
+  },
+  "coil-bourns-22u-3A7": {
+   "kind": "coil",
+   "part": "SRR1260-220M",
+   "maker": "Bourns",
+   "source": "https://www.bourns.com/docs/Product-Datasheets/SRR1260.pdf",
+   "land": "SRR1260 shielded SMD, 12.5 x 12.5 x 6",
+   "size": [
+    [
+     "12.5 mm",
+     "K",
+     "p. 1, product dimensions"
+    ],
+    [
+     "12.5 mm",
+     "K",
+     "p. 1, product dimensions"
+    ],
+    [
+     "6.0 mm",
+     "K",
+     "p. 1/2, product dimensions (6.0 +-0.5)"
+    ]
+   ],
+   "mass": [
+    "3 g",
+    "?",
+    "guess for a 12.5 x 12.5 x 6 mm ferrite drum"
+   ],
+   "price": [
+    "0.49 USD",
+    "E",
+    "Avnet category listing 600+ tier 0.4859, currency not shown; https://www.avnet.com/americas/manufacturers/m/c/bourns/inductors/?page=357 seen 2026-12-20"
+   ],
+   "ceiling": [
+    "125 degC",
+    "K",
+    "p. 1, operating temperature -40 to +125 degC, temperature rise included, ambient"
+   ],
+   "inductance": [
+    "22 uH",
+    "K",
+    "p. 1, electrical table (+-20 %, 2.52 MHz test)"
+   ],
+   "series": [
+    "43 mohm",
+    "K",
+    "p. 1, table, RDC max"
+   ],
+   "most_peak": [
+    "3.7 A",
+    "K",
+    "p. 1, table Isat typ; inductance drop 25 % typ at Isat (p. 1)"
+   ],
+   "most_mean": [
+    "4.0 A",
+    "K",
+    "p. 1, table Irms max; 40 K rise typ"
+   ],
+   "self_resonance": [
+    "13.4 MHz",
+    "K",
+    "p. 1, table SRF typ"
+   ],
+   "note": "Cheap: 22 uH, low cost, but 3.7 A saturation is half of the peak a 125 W phase needs."
+  },
+  "coil-bourns-33u-11A": {
+   "kind": "coil",
+   "part": "SRP1265A-330M",
+   "maker": "Bourns",
+   "source": "https://www.bourns.com/docs/Product-Datasheets/SRP1265A.pdf",
+   "land": "SRP1265A powder-core shielded SMD, 13.5 x 12.5 x 6.2",
+   "size": [
+    [
+     "13.5 mm",
+     "K",
+     "p. 1, product dimensions"
+    ],
+    [
+     "12.5 mm",
+     "K",
+     "p. 1, product dimensions"
+    ],
+    [
+     "6.2 mm",
+     "K",
+     "p. 1, product dimensions (6.2 +-0.3)"
+    ]
+   ],
+   "mass": [
+    "4.5 g",
+    "?",
+    "guess for 13.5 x 12.5 x 6.2 mm powder-core part"
+   ],
+   "price": [
+    "0.79 USD",
+    "K",
+    "onlinecomponents.com 1000 tier 0.790 USD; https://www.onlinecomponents.com/en/bourns/srp1265a330m-46962524.html seen 2026-12-20"
+   ],
+   "ceiling": [
+    "150 degC",
+    "K",
+    "p. 1, operating temperature -55 to +150 degC including rise, ambient"
+   ],
+   "inductance": [
+    "33 uH",
+    "K",
+    "p. 1, table (+-20 %, 100 kHz)"
+   ],
+   "series": [
+    "58 mohm",
+    "K",
+    "p. 1, table DCR max"
+   ],
+   "most_peak": [
+    "11 A",
+    "K",
+    "p. 1, table Isat; inductance drops 20 % at Isat (p. 1)"
+   ],
+   "most_mean": [
+    "8 A",
+    "K",
+    "p. 1, table Irms; 40 degC rise"
+   ],
+   "self_resonance": [
+    "5 MHz",
+    "K",
+    "p. 1, table SRF typ"
+   ],
+   "note": "Good: 11 A saturation at 33 uH; soft saturation (powder core). Only 6.2 mm tall."
+  },
+  "coil-bourns-47u-2A5": {
+   "kind": "coil",
+   "part": "SRR1260-470M",
+   "maker": "Bourns",
+   "source": "https://www.bourns.com/docs/Product-Datasheets/SRR1260.pdf",
+   "land": "SRR1260 shielded SMD, 12.5 x 12.5 x 6",
+   "size": [
+    [
+     "12.5 mm",
+     "K",
+     "p. 1, product dimensions"
+    ],
+    [
+     "12.5 mm",
+     "K",
+     "p. 1, product dimensions"
+    ],
+    [
+     "6.0 mm",
+     "K",
+     "p. 1/2, product dimensions"
+    ]
+   ],
+   "mass": [
+    "3 g",
+    "?",
+    "guess for 12.5 x 12.5 x 6 mm"
+   ],
+   "price": [
+    "0.55 USD",
+    "E",
+    "scaled from SRR1260-220M price (Avnet 600+ 0.4859); no direct listing seen 2026-12-20"
+   ],
+   "ceiling": [
+    "125 degC",
+    "K",
+    "p. 1, operating temperature, ambient"
+   ],
+   "inductance": [
+    "47 uH",
+    "K",
+    "p. 1, table"
+   ],
+   "series": [
+    "86 mohm",
+    "K",
+    "p. 1, table, RDC max"
+   ],
+   "most_peak": [
+    "2.5 A",
+    "K",
+    "p. 1, table Isat typ; 25 % drop at Isat"
+   ],
+   "most_mean": [
+    "2.6 A",
+    "K",
+    "p. 1, table Irms max"
+   ],
+   "self_resonance": [
+    "7.63 MHz",
+    "K",
+    "p. 1, table SRF typ"
+   ],
+   "note": "TRAP: saturates too early: 2.5 A against a peak of several amps, so the inductance collapses and the switch current spikes."
+  },
+  "sic-1200V-2A-C4D02120E": {
+   "kind": "diode-out",
+   "part": "C4D02120E",
+   "maker": "Wolfspeed",
+   "source": "https://assets.wolfspeed.com/uploads/2020/12/C4D02120E.pdf",
+   "land": "TO-252-2 (DPAK)",
+   "size": [
+    [
+     "10.4 mm",
+     "K",
+     "p. 5, package dimensions, H max"
+    ],
+    [
+     "6.73 mm",
+     "K",
+     "p. 5, E max"
+    ],
+    [
+     "2.39 mm",
+     "K",
+     "p. 5, A max"

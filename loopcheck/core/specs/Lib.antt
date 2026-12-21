@@ -1,0 +1,14 @@
+from Prim.Native.Nat use suc, zero
+from RattleGenerated.Prelude use
+    Bool, Err, List, None, Ok, Option, Result, Some, [], bit_and, bit_or, bit_xor, cond, drop, eqb, false,
+    inl, inr, leb, length, ltb, max, min, not, pos, refl, take, true, ℕ, ℤ, ⊤, ◌%◌, ◌&&◌, ◌*◌, ◌*ℤ◌, ◌++◌,
+    ◌+◌, ◌+ℤ◌, ◌-◌, ◌-ℤ◌, ◌/◌, ◌<◌, ◌<ℤ◌, ◌>◌, ◌^◌, ◌||◌, ◌↔◌, ◌∷◌, ◌≡◌, ◌≢◌, ◌≤◌, ◌≤ℤ◌, ◌≥◌, ◌⊎◌
+from native.List use get_elem?
+
+-- The stamp has a field named `key` whose value Python takes as true.
+abbrev pub Has : List (List ℕ) → List Bool → List ℕ → Type 0
+Has names truthy key = (i : ℕ) × (get_elem? names i ≡ Some key) × (get_elem? truthy i ≡ Some true)
+
+-- The stamp has every field of `keys`, each with a value that Python takes as true.
+abbrev pub Full : List (List ℕ) → List Bool → List (List ℕ) → Type 0
+Full names truthy keys = (j : ℕ) → (key : List ℕ) → get_elem? keys j ≡ Some key → Has names truthy key

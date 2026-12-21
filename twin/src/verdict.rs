@@ -2,7 +2,7 @@
 //! it misses. A search looks for the worst island; nobody picks it.
 
 use crate::plan::Plan;
-use crate::rig::{any_build, lived, plain, run, starts, Case, Dice, Event, Outcome, AS_DESIGNED};
+use crate::rig::{any_build, lived, plain, run, starts, Case, Dice, Event, Machine, Outcome, AS_DESIGNED};
 use crate::soc::{Seen, UNSEEN};
 use control::Settings;
 use std::sync::Arc;
@@ -24,7 +24,7 @@ pub struct Trial {
     pub group: usize,
 }
 
-pub const GROUPS: [&str; 11] = [
+pub const GROUPS: [&str; 13] = [
     "island, the standard test's loads",
     "island, any load and any build",
     "voltage far out",
@@ -36,6 +36,8 @@ pub const GROUPS: [&str; 11] = [
     "healthy, notches and ringing",
     "healthy, short sags",
     "island, the worst found by climbing",
+    "frequency between its two windows",
+    "healthy, as long as the profile's tables ask",
 ];
 
 #[derive(Clone, Copy)]
@@ -207,6 +209,12 @@ pub enum Kind {
     Motor,
     /// One inverter in full sun that is still on its ramp, from a fiftieth of its power on.
     Rising,
+    /// One inverter, and the motor with a flywheel, as on a saw.
+    Heavy,
+    /// One inverter, and a fridge's compressor with its capacitor.
+    Fridge,
+    /// One inverter, and a fan behind its own drive.
+    Drive,
 }
 
 impl Kind {
@@ -214,8 +222,19 @@ impl Kind {
     fn least(self) -> f64 {
         match self {
             Kind::Rising => 0.02,
-            Kind::Motor => 0.8,
+            Kind::Motor | Kind::Heavy | Kind::Fridge | Kind::Drive => 0.8,
             _ => 0.1,
+        }
+    }
+
+    /// What turns in the house of this kind.
+    pub fn machine(self) -> Machine {
+        match self {
+            Kind::Motor => Machine::Motor,
+            Kind::Heavy => Machine::Heavy,
+            Kind::Fridge => Machine::Fridge,
+            Kind::Drive => Machine::Drive,
+            _ => Machine::None,
         }
     }
 }
@@ -227,8 +246,8 @@ pub fn island(plan: &Plan, set: &Settings, dice: &mut Dice, seed: u64, kind: Kin
     match kind {
         Kind::One => {}
         Kind::Two => case.second = Some((any_build(plan, dice), dice.from(0.3, 1.0))),
-        Kind::Motor => {
-            case.motor = true;
+        Kind::Motor | Kind::Heavy | Kind::Fridge | Kind::Drive => {
+            case.motor = kind.machine();
             case.power = dice.from(kind.least(), 1.0);
         }
         Kind::Rising => {
@@ -268,7 +287,7 @@ fn near(plan: &Plan, set: &Settings, from: &Trial, size: f64, dice: &mut Dice) -
         let moved = value + (high - low) * size * dice.bell();
         if moved < low { low } else if moved > high { high } else { moved }
     };
-    let least = if case.motor { Kind::Motor.least() } else if case.risen < 1.0 { Kind::Rising.least() } else { 0.1 };
+    let least = if case.motor != Machine::None { Kind::Motor.least() } else if case.risen < 1.0 { Kind::Rising.least() } else { 0.1 };
     case.power = nudge(case.power, least, 1.0, dice);
     if case.risen < 1.0 {
         case.risen = case.power;
@@ -335,39 +354,77 @@ pub fn climb(plan: &Arc<Plan>, set: &Settings, first: &Vec<Found>, rounds: usize
 pub fn bad(plan: &Plan, dice: &mut Dice, each: usize) -> Vec<Trial> {
     let mut trials = Vec::new();
     let rules = &plan.rules;
+    // A run lasts as long as its band allows, and a little more. The long bands of some profiles take many seconds a run, so
+    // fewer of those run.
+    let ends = |start: f64, within: f64| start + if within < 0.2 { 0.5 } else { within + 0.5 };
+    let long = if each / 10 > 4 { each / 10 } else { 4 };
     for k in 0..each {
         for group in 2..5 {
             let build = any_build(plan, dice);
             let start = START + dice.from(0.0, 0.1);
             let up = k % 2 == 0;
-            let (event, want, ends) = match group {
+            // A sag lasts until the run ends.
+            let (event, within) = match group {
                 2 => {
-                    let to = if up { dice.from(rules.most_voltage + 0.02, 1.35) } else { dice.from(0.0, rules.least_voltage - 0.02) };
-                    (Event::Sags(start, 9.0, to), Want::Within(rules.far_time), start + 0.5)
+                    if up {
+                        (Event::Sags(start, LASTS, dice.from(rules.most_voltage + 0.02, 1.35)), rules.far_time)
+                    } else {
+                        // Where a profile pauses under `least_voltage`, it has its own time until the trip.
+                        (Event::Sags(start, LASTS, dice.from(0.0, rules.least_voltage - 0.02)), rules.sag_time.unwrap_or(rules.far_time))
+                    }
                 }
                 3 => {
-                    let to = if up {
-                        dice.from(rules.high_voltage + 0.02, rules.most_voltage - 0.02)
+                    if up {
+                        (Event::Sags(start, LASTS, dice.from(rules.high_voltage + 0.02, rules.most_voltage - 0.02)), rules.high_time)
                     } else {
-                        dice.from(rules.least_voltage + 0.02, rules.low_voltage - 0.02)
-                    };
-                    (Event::Sags(start, 9.0, to), Want::Within(rules.near_time), start + 2.5)
+                        (Event::Sags(start, LASTS, dice.from(rules.least_voltage + 0.02, rules.low_voltage - 0.02)), rules.near_time)
+                    }
                 }
                 _ => {
                     let by = dice.from(0.05, 2.0);
                     let out = if up { rules.high_frequency + by - plan.hertz } else { plan.hertz - rules.low_frequency + by };
                     // It jumps there, so the clock starts at once.
-                    (Event::Slides(start, if up { 1.0e6 } else { -1.0e6 }, out), Want::Within(rules.far_time), start + 0.5)
+                    (Event::Slides(start, if up { 1.0e6 } else { -1.0e6 }, out), rules.frequency_time)
                 }
             };
-            let mut case = plain(plan, event, ends, (dice.next() * 1.0e15) as u64, build);
+            if within > 3.0 && k >= long {
+                continue;
+            }
+            let mut case = plain(plan, event, ends(start, within), (dice.next() * 1.0e15) as u64, build);
             case.power = dice.from(0.1, 1.0);
             case.phase = dice.next();
             case.weak = weakness(dice);
-            trials.push(Trial { case, want, group });
+            trials.push(Trial { case, want: Want::Within(within), group });
+        }
+    }
+    // Between the frequency's own window and the far one, where a profile has such a band. Its runs last minutes.
+    if rules.aside_time > 0.0 {
+        for k in 0..aside_runs(each) {
+            let build = any_build(plan, dice);
+            let start = START + dice.from(0.0, 0.1);
+            let up = k % 2 == 0;
+            let out = if up {
+                dice.from(rules.good_high_frequency + 0.05, rules.high_frequency - 0.05) - plan.hertz
+            } else {
+                plan.hertz - dice.from(rules.low_frequency + 0.05, rules.good_low_frequency - 0.05)
+            };
+            let event = Event::Slides(start, if up { 1.0e6 } else { -1.0e6 }, out);
+            let mut case = plain(plan, event, start + rules.aside_time + 0.5, (dice.next() * 1.0e15) as u64, build);
+            case.power = dice.from(0.1, 1.0);
+            case.phase = dice.next();
+            case.weak = weakness(dice);
+            trials.push(Trial { case, want: Want::Within(rules.aside_time), group: 11 });
         }
     }
     trials
+}
+
+/// Longer than any run.
+const LASTS: f64 = 1000.0;
+
+/// So many runs of minutes each, for so many of every other kind.
+fn aside_runs(each: usize) -> usize {
+    if each / 50 > 4 { each / 50 } else { 4 }
 }
 
 /// Mains that is healthy, so the inverter has to stay.
@@ -389,16 +446,16 @@ pub fn healthy(plan: &Plan, dice: &mut Dice, each: usize) -> Vec<Trial> {
                 5 => {
                     // Anywhere inside the window, less the error of the reading, and with more harmonics.
                     case.volts = plan.volts * dice.from(plan.rules.low_voltage + 0.03, plan.rules.high_voltage - 0.03);
-                    case.hertz = dice.from(plan.rules.low_frequency + 0.1, plan.rules.high_frequency - 0.1);
+                    case.hertz = dice.from(plan.rules.good_low_frequency + 0.1, plan.rules.good_high_frequency - 0.1);
                     case.fifth = dice.from(-0.05, 0.05);
                     case.seventh = dice.from(-0.03, 0.03);
                     case.ends = start + 2.0;
                 }
                 6 => {
                     let rate = dice.from(0.2, 3.0);
-                    let room = 0.6;
-                    case.event = Event::Slides(start, if k % 2 == 0 { rate } else { -rate }, room);
-                    case.ends = start + room / rate + 0.5;
+                    let span = 0.6;
+                    case.event = Event::Slides(start, if k % 2 == 0 { rate } else { -rate }, span);
+                    case.ends = start + span / rate + 0.5;
                 }
                 7 => case.event = Event::Jumps(start, dice.from(-20.0, 20.0)),
                 8 => {
@@ -415,6 +472,44 @@ pub fn healthy(plan: &Plan, dice: &mut Dice, each: usize) -> Vec<Trial> {
                 }
             }
             trials.push(Trial { case, want: Want::Stay, group });
+        }
+    }
+    // Where a profile's tables ask it to stay through a band for a time, it has to: under `low_voltage`, under the middle of
+    // that band, under `least_voltage` in a pause, and between the frequency's two windows. Each run lasts almost as long as
+    // the table asks.
+    let rules = &plan.rules;
+    let bands = [
+        (rules.low_stay, 0.70, rules.low_voltage - 0.02, 0.0),
+        (rules.least_stay, rules.least_voltage + 0.02, 0.69, 0.0),
+        (rules.sag_stay, 0.0, rules.least_voltage - 0.02, 0.0),
+        (rules.aside_stay, 0.0, 0.0, 1.0),
+    ];
+    for (stay, lowest, highest, frequency) in bands {
+        if stay <= 0.0 {
+            continue;
+        }
+        for k in 0..aside_runs(each) {
+            let build = any_build(plan, dice);
+            let start = START + dice.from(0.0, 0.3);
+            let long = stay * dice.from(0.5, 0.97);
+            let mut case = plain(plan, Event::None, start + long + 1.0, (dice.next() * 1.0e15) as u64, build);
+            case.power = dice.from(0.1, 1.0);
+            case.phase = dice.next();
+            case.weak = weakness(dice);
+            if frequency > 0.0 {
+                // It jumps there and stays until the run ends, before the table's time is over.
+                let up = k % 2 == 0;
+                let out = if up {
+                    dice.from(rules.good_high_frequency + 0.05, rules.high_frequency - 0.05) - plan.hertz
+                } else {
+                    plan.hertz - dice.from(rules.low_frequency + 0.05, rules.good_low_frequency - 0.05)
+                };
+                case.event = Event::Slides(start, if up { 1.0e6 } else { -1.0e6 }, out);
+                case.ends = start + long;
+            } else {
+                case.event = Event::Sags(start, long, dice.from(lowest, highest));
+            }
+            trials.push(Trial { case, want: Want::Stay, group: 12 });
         }
     }
     trials
@@ -492,18 +587,24 @@ pub fn scout(plan: &Arc<Plan>, set: &Settings, size: usize, seeds: u64) -> Vec<T
     worst
 }
 
-/// The same, with more islands to begin with.
-pub fn everything_and(plan: &Arc<Plan>, set: &Settings, size: usize, seed: u64, first: &Vec<Trial>) -> Vec<Found> {
-    let mut dice = Dice::new(seed);
+/// The runs that a trip station draws before it climbs: the standard test, islands, bad mains and healthy mains.
+pub fn drawn(plan: &Plan, set: &Settings, size: usize, dice: &mut Dice) -> Vec<Trial> {
     let mut trials = standard(plan, set, if size > 4000 { 24 } else { 8 });
     for _ in 0..size {
         let seed = (dice.next() * 1.0e15) as u64;
-        trials.push(any_island(plan, set, &mut dice, seed));
+        trials.push(any_island(plan, set, dice, seed));
     }
-    let mut more = bad(plan, &mut dice, size / 10);
+    let mut more = bad(plan, dice, size / 10);
     trials.append(&mut more);
-    let mut more = healthy(plan, &mut dice, size / 10);
+    let mut more = healthy(plan, dice, size / 10);
     trials.append(&mut more);
+    trials
+}
+
+/// The same, with more islands to begin with.
+pub fn everything_and(plan: &Arc<Plan>, set: &Settings, size: usize, seed: u64, first: &Vec<Trial>) -> Vec<Found> {
+    let mut dice = Dice::new(seed);
+    let mut trials = drawn(plan, set, size, &mut dice);
     for trial in first {
         trials.push(*trial);
     }
@@ -582,7 +683,7 @@ pub fn deep(plan: &Arc<Plan>, set: &Settings, kind: Kind, seeds: u64, draws: usi
     (drawn, climbed)
 }
 
-/// What the room says of one inverter.
+/// What the station says of one inverter.
 pub struct Verdict {
     pub islands: usize,
     pub island_misses: usize,
@@ -613,7 +714,7 @@ pub fn judge_all(plan: &Plan, found: &Vec<Found>) -> Verdict {
                     v.longest = t.longest;
                 }
             }
-            2 | 3 | 4 => {
+            2 | 3 | 4 | 11 => {
                 v.bad += t.runs;
                 v.bad_misses += t.wrong;
             }
@@ -647,7 +748,7 @@ pub fn judge_all(plan: &Plan, found: &Vec<Found>) -> Verdict {
     v
 }
 
-/// Controls with one thing wrong, and controls with one thing a little different and nothing wrong. The room has to
+/// Controls with one thing wrong, and controls with one thing a little different and nothing wrong. The station has to
 /// refuse each of the first kind and none of the second.
 pub fn planted(set: &Settings) -> Vec<(String, bool, Settings, f64)> {
     let mut all = Vec::new();
@@ -673,14 +774,14 @@ pub fn planted(set: &Settings) -> Vec<(String, bool, Settings, f64)> {
     add("no window for low voltage", true, usual, &|s| { s.limits.low = 0; s.limits.least = 0; });
     add("the chip's own clock, good to 1 %", true, 0.01, &|_| {});
     add("a push of 5 %", true, usual, &|s| s.push = 50000);
-    add("the slow limit set to five seconds", true, usual, &|s| s.limits.near = 600);
+    add("the slow limit set to five seconds", true, usual, &|s| { s.limits.near = 600; s.limits.above = 600; });
     add("a push 2 % larger", false, usual, &|s| s.push = s.push * 102 / 100);
     add("a push 2 % smaller", false, usual, &|s| s.push = s.push * 98 / 100);
     add("a gain 2 % larger", false, usual, &|s| s.gain = s.gain * 102 / 100);
     add("a gain 2 % smaller", false, usual, &|s| s.gain = s.gain * 98 / 100);
     add("a ceiling 2 % higher", false, usual, &|s| s.most_push = s.most_push * 102 / 100);
     add("the mains followed over 33 half-cycles", false, usual, &|s| s.follow = 33);
-    add("two readings fewer for the slow limit", false, usual, &|s| s.limits.near -= 2);
+    add("two readings fewer for the slow limit", false, usual, &|s| { s.limits.near -= 2; s.limits.above -= 2; });
     add("a clock good to 30 ppm", false, 0.00003, &|_| {});
     add("a current limit 2 % higher", false, usual, &|s| s.most_current = s.most_current * 102 / 100);
     add("a wait 2 % longer", false, usual, &|s| s.limits.wait = s.limits.wait * 102 / 100);

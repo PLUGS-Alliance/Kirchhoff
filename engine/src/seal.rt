@@ -1,0 +1,133 @@
+//! The stamp's two promises, as checks that are proved to mean them, and the one type that carries a stamp into a
+//! result.
+//!
+//! The stamp is read here as two pairs of lists: its fields, each a key and its value as written, and its inputs,
+//! each a file's path and its sha256. It must name each key that a stamp must have, with a value that is not empty
+//! (`Complete` in `specs/Lib.antt`), and it must name each input file that the engine read, with the sha256 that it
+//! had when it was read (`NamesAll`). `Sealed::seal` gives a sealed stamp only if both hold, and its fields are
+//! private, so no code can have a `Sealed` that breaks them. The engine writes a result only with a sealed stamp
+//! (`stamp.rs`, `grade.rs`), so a result whose stamp is incomplete is refused. A name is compared as its bytes.
+
+use std::string::String;
+use std::vec::Vec;
+use json::Json;
+
+/// Whether `key` is among `keys`, at a place where `values` has a value that is not empty.
+fn named(keys: &[String], values: &[String], key: &String) -> bool
+    ensures { result ≡ true → specs.Named keys.now values.now key.now }
+{
+    let mut i = 0;
+    while i < keys.len() {
+        if i < values.len() && keys[i].as_bytes() == key.as_bytes() && values[i].len() > 0 {
+            return true;
+        }
+        i += 1;
+    }
+    false
+}
+
+/// Whether each of `required` is named, with a value that is not empty.
+pub fn complete(keys: &[String], values: &[String], required: &[String]) -> bool
+    ensures { result ≡ true → specs.Complete keys.now values.now required.now }
+{
+    let mut i = 0;
+    while i < required.len() {
+        if !named(keys, values, &required[i]) {
+            return false;
+        }
+        i += 1;
+    }
+    true
+}
+
+/// Whether `key` and `value` stand at one place of `keys` and `values`.
+fn pair_among(keys: &[String], values: &[String], key: &String, value: &String) -> bool
+    ensures { result ≡ true → specs.PairAmong keys.now values.now key.now value.now }
+{
+    let mut i = 0;
+    while i < keys.len() {
+        if i < values.len() && keys[i].as_bytes() == key.as_bytes() && values[i].as_bytes() == value.as_bytes() {
+            return true;
+        }
+        i += 1;
+    }
+    false
+}
+
+/// Whether each path read, with its sha256, is among the paths and hashes that the stamp names.
+pub fn names_all(paths: &[String], hashes: &[String], read: &[String], read_hashes: &[String]) -> bool
+    ensures { result ≡ true → specs.NamesAll paths.now hashes.now read.now read_hashes.now }
+{
+    if read.len() != read_hashes.len() {
+        return false;
+    }
+    let mut i = 0;
+    while i < read.len() {
+        if !pair_among(paths, hashes, &read[i], &read_hashes[i]) {
+            return false;
+        }
+        i += 1;
+    }
+    true
+}
+
+/// A stamp that keeps both promises: it names each key it must, and each input that was read, by its hash.
+#[derive(Drop)]
+pub struct Sealed {
+    stamp: Json,
+    keys: Vec<String>,
+    values: Vec<String>,
+    required: Vec<String>,
+    paths: Vec<String>,
+    hashes: Vec<String>,
+    read: Vec<String>,
+    read_hashes: Vec<String>,
+    ghost whole: { specs.Complete keys values required },
+    ghost all: { specs.NamesAll paths hashes read read_hashes },
+}
+
+/// Why a stamp could not be sealed.
+#[derive(Drop)]
+pub enum Unsealed {
+    /// A key that a stamp must name is missing, or its value is empty.
+    Incomplete,
+    /// An input that was read is not named, or not with the hash it had.
+    Unnamed,
+}
+
+impl Sealed {
+    /// Seals a stamp, or says which promise it breaks.
+    pub fn seal(
+        stamp: Json,
+        keys: Vec<String>,
+        values: Vec<String>,
+        required: Vec<String>,
+        paths: Vec<String>,
+        hashes: Vec<String>,
+        read: Vec<String>,
+        read_hashes: Vec<String>,
+    ) -> Result<Sealed, Unsealed> {
+        if !complete(&keys, &values, &required) {
+            return Err(Unsealed::Incomplete);
+        }
+        if !names_all(&paths, &hashes, &read, &read_hashes) {
+            return Err(Unsealed::Unnamed);
+        }
+        Ok(Sealed { stamp, keys, values, required, paths, hashes, read, read_hashes })
+    }
+
+    /// The stamp itself, as it is written.
+    pub fn stamp(&self) -> &Json {
+        &self.stamp
+    }
+
+    /// The keys that the stamp was held to.
+    pub fn required(&self) -> &Vec<String> {
+        &self.required
+    }
+
+    /// The inputs that it names.
+    pub fn read(&self) -> &Vec<String> {
+        &self.read
+    }
+}

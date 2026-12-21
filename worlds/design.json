@@ -1,0 +1,136 @@
+{
+ "id": "design",
+ "stage": {
+  "n": 1,
+  "name": "design",
+  "title": "Design",
+  "physical": "Rev 1: the worst, the median and the best scored designs built as real units, and measured in stage 4",
+  "rev": "Rev 0, digital: running",
+  "why_not_yet": "Rev 0 is digital only, by decision of 18 December 2026. Building the units needs stage 2's orders and a bench to build on."
+ },
+ "about": "Stage 1, design: what stage 4 should find on a real unit, as a range about the twin's own figure, and how the twin's false trips are put as a share.",
+ "how": "Each figure has its unit, its mark (K known from a source that was read, E worked out or read second-hand, ? a guess) and its source: a single figure as {\"value\", \"unit\", \"mark\", \"source\"}, a table as {\"values\", \"unit\", \"mark\", \"source\"}, one unit, mark and source for every value in it. The order of every list and table is a fact too: the stages write in it. stages/sNN_*.py and the Rattle crate lifecycle/ both read this file.",
+ "draws": {
+  "value": 4000,
+  "unit": "draws",
+  "mark": "K",
+  "source": "a choice of stage 1: draws for each prediction, quick or not"
+ },
+ "predict": [
+  {
+   "what": "weighted efficiency",
+   "station": "loads",
+   "words": "weighted efficiency",
+   "unit": "%",
+   "sigma": {
+    "value": 0.5,
+    "unit": "%",
+    "how": "abs",
+    "mark": "E",
+    "source": "E: the circuit check allows 5 % between a part's law and ngspice on the 20 W of loss, about 0.4 points, and the losses that no deck models add more"
+   },
+   "mark": "E"
+  },
+  {
+   "what": "distortion of the current at full load",
+   "station": "wave",
+   "words": "distortion of the current at 100 % of full load",
+   "unit": "%",
+   "sigma": {
+    "value": 0.15,
+    "unit": "share",
+    "how": "rel",
+    "mark": "E",
+    "source": "E: the wave station and ngspice gave 3.7 and 4.6 % for the same load"
+   },
+   "mark": "E"
+  },
+  {
+   "what": "time from a jump to 137 % until the power ends",
+   "station": "jump",
+   "words": "time from a jump of the mains to 137 % or more until the power ends",
+   "unit": "ms",
+   "sigma": {
+    "value": 0.15,
+    "unit": "share",
+    "how": "rel",
+    "mark": "E",
+    "source": "E: between draws of the jump station, the time moved by about this share"
+   },
+   "mark": "E"
+  },
+  {
+   "what": "voltage on the blades 0.1 s after unplugging, as built",
+   "station": "unplugged",
+   "words": "voltage on the blades 0.1 s after unplugging, as built",
+   "unit": "V",
+   "sigma": {
+    "value": 0.2,
+    "unit": "share",
+    "how": "rel",
+    "mark": "E",
+    "source": "E: the bleeders' tolerance and the filter's capacitance, +-20 %"
+   },
+   "mark": "E"
+  },
+  {
+   "what": "longest island",
+   "station": "trip",
+   "words": "longest island",
+   "unit": "ms",
+   "sigma": {
+    "value": 0.2,
+    "unit": "share",
+    "how": "rel",
+    "mark": "E",
+    "source": "E: the longest island was 102, 121 or 148 ms by the seed of the search in an earlier run, about +-20 %"
+   },
+   "mark": "E"
+  },
+  {
+   "what": "noise over the limit for homes",
+   "station": "noise",
+   "words": "noise over the limit for homes",
+   "unit": "dB",
+   "sigma": {
+    "value": 3.0,
+    "unit": "dB",
+    "how": "abs",
+    "mark": "?",
+    "source": "?: the layout decides above a few MHz, and no deck knows the layout"
+   },
+   "mark": "E"
+  },
+  {
+   "what": "headroom under the hottest part's limit at 50 degC",
+   "station": "heat",
+   "words": null,
+   "unit": "degC",
+   "sigma": {
+    "value": 5.0,
+    "unit": "degC",
+    "how": "abs",
+    "mark": "E",
+    "source": "E: the films of air come from textbook formulas"
+   },
+   "mark": "E"
+  }
+ ],
+ "predict_about": "Each prediction: the station whose figure it is, the words its finding starts with (null for heat: the part with the least headroom), and one standard deviation for the model's form, as a share of the figure (rel) or in its unit (abs). The prediction itself is marked E; the spread's own mark is in its source.",
+ "false_trips": {
+  "what": "healthy mains that cut it off",
+  "station": "trip",
+  "file": "results/micro-inverter/trip.json",
+  "groups": "healthy",
+  "finding": "healthy",
+  "unit": "%",
+  "mark": "E",
+  "z": {
+   "value": 1.645,
+   "unit": "",
+   "mark": "K",
+   "source": "the normal distribution's 95th percentile, so Wilson's interval holds 90 % (E. B. Wilson, \"Probable inference, the law of succession, and statistical inference\", JASA 22, 1927)"
+  },
+  "about": "The share of healthy runs that the trip station cut off: the count and the runs are the sums over the station's groups whose name starts with 'healthy', in its own file, and the interval is Wilson's."
+ }
+}

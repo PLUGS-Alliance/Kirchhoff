@@ -10,47 +10,47 @@ ranked design has reached on it, held between 1/3 and 1. A design that is best o
 better designs come in (design bench v2, 19 December 2026). It is a diagnostic: no grade here is a target, a reward or a
 ranking (meta specification, 20 December 2026).
 
-The class's twelve figures of merit come from PLUGS's class specification (draft rev 0, `requirements/specification.json`).
-A hand-in to the Bench is the power circuit alone, so some of them can't differ between hand-ins: the control board, the
-program, the box and the tracker are given. Those are listed, with the reason, and count for nothing.
+The class's twelve figures of merit come from PLUGS's class specification (draft rev 0, read at the pinned commit through
+`bench/spec.py`). A hand-in to the Bench is the power circuit alone, so some of them can't differ between hand-ins: the
+control board, the program, the box and the tracker are given. Those are listed, with the reason, and count for nothing.
+How a hand-in meets each merit and the draws below are facts in `bench/classspec.json`, which the Rattle port (classspec/)
+reads too. Which way each figure is better is a fact of the score, in `engine/engine.json`.
 
-M8, builds that pass, is worked out here: each design's hand-formula checks are run again on 500 draws of its uncertain
-figures (the transformer's magnetising inductance, the panel's voltage, the clock, the mains). The ngspice stations are not
-drawn again, for that would be 500 runs of each. So M8 says how far the stage and the steady ratings hold, and no more.
+M8, builds that pass, is worked out here: each design's hand-formula checks are run again on draws of its uncertain
+figures (the transformer's magnetising inductance, the panel's voltage, the clock, the mains), from the Draw port
+(`stages/draw.py`), so the Rattle port draws the same numbers. The ngspice stations are not drawn again, for that would
+be hundreds of runs of each. So M8 says how far the stage and the steady ratings hold, and no more.
 """
-import json, math, pathlib, random, sys
+import json, math, pathlib, sys
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent / 'stages'))
-import common, complete, family, score  # noqa: E402
-from deck import Circuit, si  # noqa: E402
+import common, complete, draw, family, score, spec  # noqa: E402
+from deck import Circuit, fact, si  # noqa: E402
 
 ROOT = HERE.parent
-BETTER = {'loss': -1, 'margin': 1, 'heat': 1, 'price': -1, 'mass': -1}
+FACTS = json.loads((HERE / 'classspec.json').read_text())
+BETTER = score.BETTER       # which way each figure is better: engine/engine.json's score.better
+LOW_LINE = fact('stations', 'stage', 'low_mains')       # the hand formulas' low line: bench/circuit.json
 
-# The class's figures of merit (PLUGS class specification, micro-inverter, draft rev 0), and how a hand-in meets each.
-MERITS = [
-    ('M1', 'Weighted efficiency', 'loss', 'graded: 1 less the energy lost on the weighted mean of the loads'),
-    ('M2', 'Night draw', None, 'not graded: the control board, the relays and the supply that run at night are given, the same for every hand-in'),
-    ('M3', 'Energy from a standard year', None, 'not graded apart from M1: the tracker and the program are given, so a year\'s energy follows the weighted efficiency'),
-    ('M4', 'Hot-day output', 'heat', 'graded: the least room under a part\'s greatest temperature at 50 degC and full load, estimated'),
-    ('M5', 'Energy kept in part shade', None, 'not graded: the tracker is given'),
-    ('M6', 'Nuisance trips', None, 'not graded: the program is given. The trip station counts them for the whole device'),
-    ('M7', 'Margin on the hard limits', 'margin', 'graded: the least room under any hard limit, as a share of it'),
-    ('M8', 'Builds that pass', 'builds', 'shown, weight 0 until PLUGS sets one: the share of 500 draws of the uncertain figures in which the hand-formula checks hold'),
-    ('M9', 'Price for each watt', 'price', 'graded: the parts at 1,000 pieces, mostly estimated'),
-    ('M10', 'Mass and volume', 'mass', 'graded: the mass of the parts, mostly estimated. No volume, for a hand-in has no board'),
-    ('M11', 'Warranty', None, 'not graded: a maker declares it'),
-    ('M12', 'Swap and recover', None, 'not graded per hand-in: the box is given. Stage 5 of the Bench scores it for the whole device'),
-]
-SHARED = ('the shared core of design bench v2: margins, losses, cost and size, and how robust a design is')
 
-# How far each uncertain figure can sit from what the design says, as one standard deviation. E: typical makers' spreads.
-SPREAD = {'magnetising': (0.05, 'E: a gapped ferrite core is usually held to +-10 % of its inductance'),
-          'panel': (0.04, 'E: the panel\'s best voltage moves about 0.35 % for each degree, and a day spans some 25 degrees'),
-          'clock': (0.01, 'E: an oscillator inside a chip is held to about +-1 %'),
-          'mains': ((0.90, 1.058), 'K: CSA C235 and ANSI C84.1 range A runs from 0.95 to 1.05 of 120 V at the service, and B from 0.917 to 1.058; 0.90 is the twin\'s own low line')}
+def merit_rows():
+    """The class's figures of merit, from PLUGS's class file at the pinned commit, each with how a hand-in meets it:
+    (id, name, the figure that grades it or None, how)."""
+    out = []
+    for row in spec.default().class_document()['merit']:
+        mine = FACTS['merits'].get(row['id'])
+        if mine is None:
+            raise SystemExit(f"the class has a merit {row['id']}, and bench/classspec.json does not say how a hand-in meets it")
+        out.append((row['id'], row['name'], mine['figure'], mine['how'].replace('{draws}', str(FACTS['builds']['draws']))))
+    return out
+
+
+SHARED = FACTS['shared_core']
+
+# How far each uncertain figure can sit from what the design says, as one standard deviation, or the range of a uniform draw.
+SPREAD = {k: (v['sigma'] if 'sigma' in v else tuple(v['range']), v['why']) for k, v in FACTS['spreads'].items()}
 
 
 def scale(where, key, times, unit):
@@ -60,27 +60,33 @@ def scale(where, key, times, unit):
     where[key] = [amount, *said[1:]] if isinstance(said, list) else amount
 
 
-def builds(design, draws=500, seed=7):
+def builds(design):
     """The share of draws in which the stage still empties in each period and every steady rating holds."""
     try:
         device = family.build(design)
     except family.Wrong:
         return None
-    dice, held = random.Random(seed), 0
-    for _ in range(draws):
+    plan = FACTS['builds']
+    dice, held = draw.Draw(plan['seed'], plan['salt']), 0
+    fill_and_empty, on_most = spec.L(plan['limits']['fill_and_empty']), spec.L(plan['limits']['on'])
+    for _ in range(plan['draws']):
         trial = json.loads(json.dumps(device))
-        stage, panel = trial['stage'], trial['panel']
-        scale(stage, 'magnetising', dice.gauss(1, SPREAD['magnetising'][0]), 'H')
-        scale(panel, 'best_voltage', dice.gauss(1, SPREAD['panel'][0]), 'V')
-        scale(stage, 'switching', dice.gauss(1, SPREAD['clock'][0]), 'Hz')
-        # The hand formulas take 90 % of the rated voltage as the low line, so the draw is written so that 90 % of it is the line.
-        scale(trial['rating'], 'voltage', dice.uniform(*SPREAD['mains'][0]) / 0.9, 'V')
+        for figure in plan['figures']:
+            spread = SPREAD[figure['spread']][0]
+            times = dice.uniform(*spread) if isinstance(spread, tuple) else dice.gauss(1, spread)
+            # The hand formulas take the low line as the line, so the mains' draw is written so that the low line of it is the line.
+            if figure.get('over_low_line'):
+                times = times / LOW_LINE
+            where = trial
+            for step in figure['at'][:-1]:
+                where = where[step]
+            scale(where, figure['at'][-1], times, figure['unit'])
         circuit = Circuit(trial)
         on, off = score.drained(circuit)
-        ok = (on + off) <= 0.98 and on <= 0.60
+        ok = (on + off) <= fill_and_empty and on <= on_most
         ok = ok and all(value <= limit for _, _, value, limit, _ in complete.ratings(circuit))
         held += ok
-    return held / draws
+    return held / plan['draws']
 
 
 def best_so_far(kept):
@@ -99,48 +105,53 @@ def best_so_far(kept):
 
 
 def against_best(figures, best, weights):
-    ratios = {k: min(1.0, max(1 / 3, (figures[k] / best[k][0]) ** BETTER[k])) for k in weights if k in figures and k in best}
+    least, most = FACTS['against_best']['least'], FACTS['against_best']['most']
+    ratios = {k: min(most, max(least, (figures[k] / best[k][0]) ** BETTER[k])) for k in weights if k in figures and k in best}
     if set(weights) - set(ratios):
         return ratios, None
     return ratios, math.exp(sum(weights[k] * math.log(ratios[k]) for k in weights))
 
 
 def judge(folder=ROOT / 'results' / 'bench'):
-    weights = json.loads((ROOT / 'bench' / 'weights.json').read_text())['index']
-    stamp = common.stamp()
+    # The score's weights, by the file and key that engine/engine.json's score names.
+    told = json.loads((ROOT / score.SCORE['weights']).read_text())
+    weights, builds_weight = told[score.SCORE['weights_key']], told
+    for step in FACTS['builds_weight']:
+        builds_weight = builds_weight[step]
+    stamp, digits, plan = common.stamp(), FACTS['against_best']['digits'], FACTS['builds']['digits']
     paths = sorted(folder.glob('*.json'))
     kept = {p.stem: json.loads(p.read_text()) for p in paths}
     best = best_so_far(kept)
-    base = kept.get('reference', {}).get('figures', {})
+    class_merits = merit_rows()
     rows = []
     for path in paths:
         result = kept[path.stem]
         share = builds(result['design']) if result.get('built') and result.get('design') else None
         ratios, index_best = against_best(result.get('figures', {}), best, weights) if result.get('ranked') else ({}, None)
         merits = []
-        for code, name, key, how in MERITS:
+        for code, name, key, how in class_merits:
             row = {'id': code, 'name': name, 'how': how}
-            if key == 'builds':
-                row |= {'value': None if share is None else round(share * 100, 1), 'unit': '%', 'weight': 0, 'graded': False}
+            if key == FACTS['builds_figure']:
+                row |= {'value': None if share is None else round(share * 100, plan['percent']), 'unit': '%', 'weight': builds_weight, 'graded': False}
             elif key:
                 value = result.get('figures', {}).get(key)
                 row |= {'key': key, 'value': value, 'weight': weights[key], 'graded': True,
-                        'vs_reference': result.get('ratios', {}).get(key), 'vs_best': None if key not in ratios else round(ratios[key], 4),
+                        'vs_reference': result.get('ratios', {}).get(key), 'vs_best': None if key not in ratios else round(ratios[key], digits),
                         'best': None if key not in best else {'value': best[key][0], 'design': best[key][1]}}
             else:
                 row |= {'graded': False, 'weight': 0}
             merits.append(row)
-        failed = [got['room'] for got in result.get('rooms', []) if got.get('verdict') == 'fail']
+        failed = [got['station'] for got in result.get('stations', []) if got.get('verdict') == 'fail']
         result['class_spec'] = {
             'specification': stamp['specification'],
             'gate': {'passed': bool(result.get('ranked')), 'failed': failed, 'missing_musts': result.get('missing_musts', [m['function'] for m in result.get('missing', []) if m.get('must')]),
-                     'rule': 'any hard limit broken, or a part missing that the device cannot be safe without, gives 0 and no rank'},
+                     'rule': FACTS['gate_rule']},
             'merits': merits, 'shared_core': SHARED,
             'core': {'parts': len((result.get('design') or {}).get('parts', {})), 'price_usd': result.get('figures', {}).get('price'), 'mass_g': result.get('figures', {}).get('mass'),
-                     'least_margin': result.get('least_margin'), 'builds_that_pass': None if share is None else round(share, 4)},
-            'index_reference': result.get('index'), 'index_best': None if index_best is None else round(index_best, 4),
+                     'least_margin': result.get('least_margin'), 'builds_that_pass': None if share is None else round(share, plan['share'])},
+            'index_reference': result.get('index'), 'index_best': None if index_best is None else round(index_best, digits),
             'spreads': {k: v[1] for k, v in SPREAD.items()},
-            'note': 'A diagnostic. No grade here is a target, a reward or a ranking for the first three passes of the loop.',
+            'note': FACTS['note'],
         }
         result['specification'], result['stamp'] = stamp['specification'], stamp
         path.write_text(json.dumps(result, indent=1) + '\n')

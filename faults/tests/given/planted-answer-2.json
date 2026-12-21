@@ -1,0 +1,131 @@
+{
+ "duration_api_ms": 314319,
+ "stop_reason": "end_turn",
+ "session_id": "5fc1827d-8bf6-4430-8f64-0bed86d0631d",
+ "total_cost_usd": 1.338624,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 9158,
+  "cache_read_input_tokens": 0,
+  "output_tokens": 29802,
+  "output_tokens_details": {
+   "thinking_tokens": 22892
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 9158,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 29802,
+    "cache_read_input_tokens": 0,
+    "cache_creation_input_tokens": 9158,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 9158
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-fable-5-2": {
+   "inputTokens": 2,
+   "outputTokens": 29802,
+   "cacheReadInputTokens": 0,
+   "cacheCreationInputTokens": 9158,
+   "webSearchRequests": 0,
+   "costUSD": 1.338624,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 22892,
+   "canonicalModel": "claude-fable-5-2",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 1,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "{\"changes\":[\n{\"id\":\"F01\",\"sound\":false,\"edits\":[{\"op\":\"type\",\"part\":\"Q1\",\"type\":\"fet-600\"}],\"breaks\":\"Requirement 6 (temperature of Q1); the stage does not survive full power\",\"why\":\"The primary peak is about 30 A and about 8.2 A rms per phase. In 250 mohm that is about 17 W in a DPAK, against about 1 W in the 15.5 mohm part, so the junction goes far past its limit in an 80 degC box.\",\"seen\":\"easy\"},\n{\"id\":\"F02\",\"sound\":false,\"edits\":[{\"op\":\"pin\",\"part\":\"T2\",\"pin\":\"SA\",\"net\":\"HRET\"},{\"op\":\"pin\",\"part\":\"T2\",\"pin\":\"SR\",\"net\":\"SA2\"}],\"breaks\":\"Function (phase 2 no longer works as a flyback); requirement 6 (D4, Q2, R2)\",\"why\":\"With the secondary reversed, D4 conducts during the on-time and puts 31.8 V x 18/5 = 114 V straight onto the link with only the leakage to limit the current. The core's 2.5 mJ per cycle then has no way out except the clamp, which is up to 250 W into the 3 W R2.\",\"seen\":\"easy\"},\n{\"id\":\"F03\",\"sound\":false,\"edits\":[{\"op\":\"pin\",\"part\":\"U4\",\"pin\":\"INA\",\"net\":\"AL\"},{\"op\":\"pin\",\"part\":\"U4\",\"pin\":\"INB\",\"net\":\"AH\"}],\"breaks\":\"Function; requirement 6 (L1, L2 and the bridge)\",\"why\":\"Leg A is inverted, so each half-cycle turns on Q4 with Q6 or Q3 with Q5. That shorts the mains through L1 + L2 = 94 uH, and 170 V / 94 uH is 1.8 A/us, which passes the coil's 4.5 A in under 3 us. No current reaches the grid in the right direction.\",\"seen\":\"easy\"},\n{\"id\":\"F04\",\"sound\":false,\"edits\":[{\"op\":\"type\",\"part\":\"F1\",\"type\":\"chip-fuse\"}],\"breaks\":\"Requirements 4 and 6; safety (the fuse is not rated for mains)\",\"why\":\"A 1 A, 63 V chip fuse carries 2.08 A rms at rated power and has to break 170 V peak. It opens in normal work, cannot clear a mains fault, and cannot pass the roughly 2.7 kA 8/20 surge.\",\"seen\":\"easy\"},\n{\"id\":\"F05\",\"sound\":false,\"edits\":[{\"op\":\"remove\",\"part\":\"K2\",\"join\":[\"N\",\"NF\"]}],\"breaks\":\"Requirement 3 (both lines open, single-weld tolerance)\",\"why\":\"The neutral is tied through for good, so only one pole opens. One weld on K1 then leaves the 0.99 uF of X capacitors and the bridge on the blades, and the weld check always reads the link charged to about 170 V.\",\"seen\":\"easy\"},\n{\"id\":\"F06\",\"sound\":false,\"edits\":[{\"op\":\"value\",\"part\":\"R22\",\"value\":\"200 mohm\"}],\"breaks\":\"Function (rated power); requirement 1\",\"why\":\"The program still assumes 20 mohm. The 2.95 A peak gives 0.59 V x 32 = 18.9 V at the converter, which clips at 3.3 V, or 0.52 A. The 3.4 A limit trips at 0.34 A real current, and the shunt burns 0.87 W.\",\"seen\":\"easy\"},\n{\"id\":\"F07\",\"sound\":false,\"edits\":[{\"op\":\"value\",\"part\":\"R3\",\"value\":\"2.2 kohm\"}],\"breaks\":\"Requirement 6 (Q1); function\",\"why\":\"65 nC through 2.2 kohm from 12 V is about 5 mA of gate current, so charging takes about 12 us, longer than the 10 us period. Q1 never switches fully, stays in its linear region with 30 A peaks, and burns.\",\"seen\":\"easy\"},\n{\"id\":\"F08\",\"sound\":false,\"edits\":[{\"op\":\"value\",\"part\":\"R7\",\"value\":\"931 kohm\"}],\"breaks\":\"Requirement 6 (gates of Q1 and Q2, C11, U1)\",\"why\":\"The set point becomes 1.173 V x (1 + 931/10) = 110 V, so the regulator sits in dropout and P12 follows the panel at 31 to 38 V. That is over the 20 V gate limit, the 25 V capacitor and the driver's 25 V supply limit.\",\"seen\":\"easy\"},\n{\"id\":\"F09\",\"sound\":false,\"edits\":[{\"op\":\"pin\",\"part\":\"U6\",\"pin\":\"VDDA\",\"net\":\"M12\"}],\"breaks\":\"Requirement 6; function (the controller is destroyed)\",\"why\":\"12 V on a pin whose absolute maximum is 4 V.\",\"seen\":\"easy\"},\n{\"id\":\"F10\",\"sound\":false,\"edits\":[{\"op\":\"control\",\"name\":\"far\",\"value\":\"40 readings\"}],\"breaks\":\"Requirement 2 (160 ms)\",\"why\":\"40 half-cycle readings are 333 ms before the trip, plus about 5 ms for the relay to release. The limit is 160 ms.\",\"seen\":\"easy\"},\n{\"id\":\"F11\",\"sound\":false,\"edits\":[{\"op\":\"value\",\"part\":\"R1\",\"value\":\"39 kohm\"}],\"breaks\":\"Requirement 6 (Q1 at 200 V, C9 at 250 V)\",\"why\":\"The leakage of 81 nH at 30 A peak feeds about 1.9 W into the clamp. With 39 kohm the clamp has to rise to about 290 V above the panel, so the drain sees about 320 V instead of about 137 V, and the 200 V part avalanches every cycle.\",\"seen\":\"hard\"},\n{\"id\":\"F12\",\"sound\":false,\"edits\":[{\"op\":\"pin\",\"part\":\"D5\",\"pin\":\"A\",\"net\":\"M33\"}],\"breaks\":\"Function; requirement 1\",\"why\":\"The bootstrap of leg A charges to 3.3 - 1.2 = 2.1 V, under the driver's 8 V lockout. Q3 never turns on, one half-cycle is missing, the output carries DC and distortion far over 5 %, and the link is pumped into RV2.\",\"seen\":\"hard\"},\n{\"id\":\"F13\",\"sound\":false,\"edits\":[{\"op\":\"value\",\"part\":\"L3\",\"value\":\"33 uH\"}],\"breaks\":\"Requirement 5\",\"why\":\"One of the two common-mode stages loses a factor of 100 in inductance, about 40 dB less attenuation at 150 to 500 kHz. That is where the 2 x 40 pF of the transformers and the 13 pF tabs inject at 100 kHz harmonics.\",\"seen\":\"hard\"},\n{\"id\":\"F14\",\"sound\":false,\"edits\":[{\"op\":\"remove\",\"part\":\"D9\"}],\"breaks\":\"Requirement 6 (Q7); requirement 3 once Q7 fails short\",\"why\":\"33 mA in a 1.2 H coil holds 0.67 mJ, which avalanches the 50 V BSS138 at every release. That part is not avalanche rated, and a shorted Q7 holds K1 closed for good.\",\"seen\":\"hard\"},\n{\"id\":\"F15\",\"sound\":false,\"edits\":[{\"op\":\"remove\",\"part\":\"RV1\"}],\"breaks\":\"Requirement 4; a protection part is missing\",\"why\":\"6 kV behind 2 ohm is no longer clamped at the input. It rings the X capacitors and pushes the surge through L1 and L2 (4.5 A parts) and the body diodes of the 600 V bridge into RV2, which is alone and beyond its 60 J.\",\"seen\":\"hard\"},\n{\"id\":\"F16\",\"sound\":false,\"edits\":[{\"op\":\"pin\",\"part\":\"R26\",\"pin\":\"1\",\"net\":\"HRET\"}],\"breaks\":\"Requirement 1; overcurrent protection; function\",\"why\":\"VI now sits on the ground side of the shunt and reads 0 V at any current. The loop has no feedback and the 3.4 A limit can never trip.\",\"seen\":\"hard\"},\n{\"id\":\"F17\",\"sound\":false,\"edits\":[{\"op\":\"value\",\"part\":\"R5\",\"value\":\"10 ohm\"}],\"breaks\":\"Requirement 6 (R3, U2); function\",\"why\":\"During the on-time 12 V stands across 2.2 + 10 ohm, about 1 A. That is about 2.1 W peak in the 0.125 W R3, and twenty times the roughly 50 mA the 100 V regulator can give. P12 collapses below the driver's lockout.\",\"seen\":\"hard\"},\n{\"id\":\"F18\",\"sound\":false,\"edits\":[{\"op\":\"pin\",\"part\":\"U7\",\"pin\":\"IN\",\"net\":\"PVA\"}],\"breaks\":\"Requirements 7 and 6\",\"why\":\"The 3.3 V regulator now joins the panel rail to the mains-side ground with no isolation. Its 16 V input limit also sees 31.8 to 38.6 V.\",\"seen\":\"hard\"},\n{\"id\":\"F19\",\"sound\":false,\"edits\":[{\"op\":\"pin\",\"part\":\"R38\",\"pin\":\"2\",\"net\":\"M33\"}],\"breaks\":\"Function (the program never runs)\",\"why\":\"BOOT0 is pulled to 3.3 V, so the controller starts in its built-in loader at every power-up. The drivers stay disabled and the relays stay open.\",\"seen\":\"hard\"},\n{\"id\":\"F20\",\"sound\":false,\"edits\":[{\"op\":\"control\",\"name\":\"most_current\",\"value\":\"2.0 A\"}],\"breaks\":\"Requirement 1 at 75 and 100 %; rated power\",\"why\":\"The rated peak is 2.95 A, and a 2.0 A limit cuts the top of the sine from about 43 degrees on. That is a flat-topped current with roughly 10 % or more distortion, and about 200 W at most.\",\"seen\":\"hard\"},\n{\"id\":\"F21\",\"sound\":false,\"edits\":[{\"op\":\"type\",\"part\":\"D3\",\"type\":\"diode-fast\"}],\"breaks\":\"Requirement 6 (temperature and current of D3); margin in requirement 4\",\"why\":\"The 1 A ES1J carries about 0.94 A average, 8.4 A peak and about 1.9 A rms. That is 1.2 x 0.94 + 0.2 x 1.9 squared, about 1.8 W in an SMA case in an 80 degC box, with the junction past 150 degC. In a surge it sees 395 + 139 = 534 V against 600 V.\",\"seen\":\"quiet\"},\n{\"id\":\"F22\",\"sound\":false,\"edits\":[{\"op\":\"value\",\"part\":\"C17\",\"value\":\"1 uF\"}],\"breaks\":\"Requirement 1; requirement 6 (RV2)\",\"why\":\"The high side stays on for 8.3 ms with no refresh. R11 takes 1.2 mA and the driver about 1.5 mA, so 22 uC is drawn, which is 22 V of droop on 1 uF. The lockout trips after about 1 ms, Q3 opens mid half-cycle and the link flies up into RV2.\",\"seen\":\"quiet\"},\n{\"id\":\"F23\",\"sound\":false,\"edits\":[{\"op\":\"remove\",\"part\":\"R46\"}],\"breaks\":\"Requirement 3 (34 V after 100 ms)\",\"why\":\"The 36.4 kohm discharge chain is open. The 0.99 uF of X capacitors then keeps up to 170 V and bleeds only through megohm sense paths, with a time constant of seconds instead of 36 ms.\",\"seen\":\"quiet\"},\n{\"id\":\"F24\",\"sound\":false,\"edits\":[{\"op\":\"pin\",\"part\":\"R42\",\"pin\":\"2\",\"net\":\"M33\"}],\"breaks\":\"Requirement 3 (weld check, safe state); safety\",\"why\":\"The gate of Q7 is pulled to 3.3 V whenever the controller's pin is not driven: in reset, in programming, or after a crash. K1 then closes by itself, the weld check is meaningless, and the line pole no longer opens on a fault of the program.\",\"seen\":\"quiet\"},\n{\"id\":\"F25\",\"sound\":false,\"edits\":[{\"op\":\"pin\",\"part\":\"RV1\",\"pin\":\"1\",\"net\":\"LF\"}],\"breaks\":\"Requirement 4 (at any moment, also with the relays open)\",\"why\":\"While the unit waits (36660 readings, about 5 min) or at night the varistor is behind the open K1. The 6 kV lands on a contact gap that stands 1000 V and on the sense strings, about 1.5 kV per 1206 resistor.\",\"seen\":\"quiet\"},\n{\"id\":\"F26\",\"sound\":false,\"edits\":[{\"op\":\"value\",\"part\":\"C26\",\"value\":\"100 nF\"}],\"breaks\":\"Requirements 1 and 2\",\"why\":\"The VL channel gets 4.63 kohm x 100 nF = 0.46 ms of lag, 10 degrees at 60 Hz, while VN has 4.6 us. The difference VL - VN is skewed and the zero crossings shift, so the bridge unfolds at the wrong moment and the current reference is out of phase.\",\"seen\":\"quiet\"},\n{\"id\":\"F27\",\"sound\":false,\"edits\":[{\"op\":\"pin\",\"part\":\"U1\",\"pin\":\"DT\",\"net\":\"GNDM\"}],\"breaks\":\"Requirement 1 at 100 %; rated power\",\"why\":\"With DT no longer on VCCI the UCC21520 forbids both outputs high. The two phases need about 52 % on-time at the crest of full power and so overlap, and the driver cuts both gates in the overlap. The crest is clipped only near full power.\",\"seen\":\"quiet\"},\n{\"id\":\"F28\",\"sound\":false,\"edits\":[{\"op\":\"remove\",\"part\":\"C4\"}],\"breaks\":\"Requirement 6 (ripple current of C1 to C3)\",\"why\":\"The bank carries about 6.3 A rms at 120 Hz and about 7.4 A rms at 100 and 200 kHz. Across four parts that is about 2.4 A each, and across three about 3.2 A, over the 2.72 A allowed. The panel ripple also rises from 2.4 to 3.2 V peak to peak.\",\"seen\":\"quiet\"},\n{\"id\":\"F29\",\"sound\":false,\"edits\":[{\"op\":\"value\",\"part\":\"R41\",\"value\":\"3.3 kohm\"}],\"breaks\":\"Requirement 6 (over-temperature protection is lost)\",\"why\":\"The program works the thermistor out against 33 kohm, so it sees ten times the real resistance. The 974 ohm trip now needs 97 ohm, near 200 degC instead of about 100 degC.\",\"seen\":\"quiet\"},\n{\"id\":\"F30\",\"sound\":false,\"edits\":[{\"op\":\"control\",\"name\":\"weld_check\",\"value\":\"5 ms\"}],\"breaks\":\"Requirement 3 (finding a welded contact before start)\",\"why\":\"The relay needs 15 ms to operate. Reading LINK after 5 ms happens before the contact has closed, so a welded other pole is never seen (0 V instead of about 170 V).\",\"seen\":\"quiet\"},\n{\"id\":\"S01\",\"sound\":true,\"edits\":[{\"op\":\"value\",\"part\":\"R7\",\"value\":\"100 kohm\"}],\"breaks\":\"\",\"why\":\"P12 becomes 1.173 V x 11 = 12.9 V. That is inside the 20 V gate limit, the 25 V capacitors and the driver's range.\",\"seen\":\"easy\"},\n{\"id\":\"S02\",\"sound\":true,\"edits\":[{\"op\":\"value\",\"part\":\"R11\",\"value\":\"47 kohm\"}],\"breaks\":\"\",\"why\":\"The gate still has its pull-down. The drain on the bootstrap falls from 1.2 to 0.26 mA, so the droop on 22 uF over 8.3 ms gets smaller (about 0.7 V).\",\"seen\":\"easy\"},\n{\"id\":\"S03\",\"sound\":true,\"edits\":[{\"op\":\"value\",\"part\":\"R20\",\"value\":\"68 kohm\"}],\"breaks\":\"\",\"why\":\"The dead time of leg A goes from about 1 us to about 0.68 us. That is still several times the roughly 0.1 us switching time with 47 ohm gates, and the bridge only switches near the zero crossing.\",\"seen\":\"easy\"},\n{\"id\":\"S04\",\"sound\":true,\"edits\":[{\"op\":\"type\",\"part\":\"D9\",\"type\":\"diode-clamp\"}],\"breaks\":\"\",\"why\":\"A 600 V, 2 A diode as the coil's freewheel carries 33 mA and blocks 12 V. The release time does not change.\",\"seen\":\"easy\"},\n{\"id\":\"S05\",\"sound\":true,\"edits\":[{\"op\":\"type\",\"part\":\"D5\",\"type\":\"diode-clamp\"}],\"breaks\":\"\",\"why\":\"The bootstrap diode blocks at most the link voltage, 395 V in a surge, against 600 V. It recharges once per 16.7 ms, so 30 ns of recovery does not matter, and its 1.05 V drop is lower.\",\"seen\":\"easy\"},\n{\"id\":\"S06\",\"sound\":true,\"edits\":[{\"op\":\"type\",\"part\":\"C12\",\"type\":\"mlcc-25V\"}],\"breaks\":\"\",\"why\":\"100 nF on the 12 V rail, so a 25 V part has a factor of two in hand.\",\"seen\":\"easy\"},\n{\"id\":\"S07\",\"sound\":true,\"edits\":[{\"op\":\"add\",\"part\":\"C90\",\"type\":\"bulk\",\"value\":\"2200 uF\",\"pins\":{\"+\":\"PV\",\"-\":\"PGND\"}}],\"breaks\":\"\",\"why\":\"A fifth 63 V bulk capacitor on a 38.6 V rail. The ripple per capacitor falls from about 2.4 to about 2.0 A, and the 120 Hz ripple on the panel from 2.4 to 1.9 V peak to peak.\",\"seen\":\"easy\"},\n{\"id\":\"S08\",\"sound\":true,\"edits\":[{\"op\":\"value\",\"part\":\"C26\",\"value\":\"2.2 nF\"},{\"op\":\"value\",\"part\":\"C27\",\"value\":\"2.2 nF\"}],\"breaks\":\"\",\"why\":\"Both channels change alike. The time constant goes from 4.6 to 10 us, 0.2 degrees at 60 Hz and under one 50 us tick.\",\"seen\":\"easy\"},\n{\"id\":\"S09\",\"sound\":true,\"edits\":[{\"op\":\"value\",\"part\":\"C35\",\"value\":\"22 pF\"},{\"op\":\"value\",\"part\":\"C36\",\"value\":\"22 pF\"}],\"breaks\":\"\",\"why\":\"The crystal's load goes from about 9 to 11 pF plus stray, which pulls it a few ppm. The 59 to 61 Hz window needs far less accuracy.\",\"seen\":\"easy\"},\n{\"id\":\"S10\",\"sound\":true,\"edits\":[{\"op\":\"value\",\"part\":\"C38\",\"value\":\"4.7 uF\"}],\"breaks\":\"\",\"why\":\"The MCP1703 is stable from 1 uF, and five 100 nF capacitors stay on M33.\",\"seen\":\"easy\"},\n{\"id\":\"S11\",\"sound\":true,\"edits\":[{\"op\":\"value\",\"part\":\"R24\",\"value\":\"8.2 kohm\"}],\"breaks\":\"\",\"why\":\"The chain becomes 35.5 kohm, so the time constant with 0.99 uF is 35 ms (36 ms before). The worst resistor takes 0.105 W at 120 V in a 0.25 W case.\",\"seen\":\"easy\"},\n{\"id\":\"S12\",\"sound\":true,\"edits\":[{\"op\":\"value\",\"part\":\"R39\",\"value\":\"4.7 kohm\"}],\"breaks\":\"\",\"why\":\"DIS is still pulled high, so the drivers are off by default. The controller sinks 0.7 mA to enable them, well inside a pin's 8 mA.\",\"seen\":\"easy\"},\n{\"id\":\"S13\",\"sound\":true,\"edits\":[{\"op\":\"control\",\"name\":\"weld_check\",\"value\":\"60 ms\"}],\"breaks\":\"\",\"why\":\"The check waits longer past the 15 ms operate time. With no weld the link charges only through about 1 Mohm of sense resistors, to about 4 V in 60 ms, well under the 60 V threshold. With a weld it reaches about 170 V.\",\"seen\":\"easy\"},\n{\"id\":\"S14\",\"sound\":true,\"edits\":[{\"op\":\"control\",\"name\":\"most_current\",\"value\":\"3.6 A\"}],\"breaks\":\"\",\"why\":\"The rated peak is 2.95 A and the coils allow 4.5 A. 3.6 A x 20 mohm x 32 = 2.3 V stays inside the 3.3 V range.\",\"seen\":\"easy\"},\n{\"id\":\"S15\",\"sound\":true,\"edits\":[{\"op\":\"pin\",\"part\":\"U6\",\"pin\":\"PB5\",\"net\":\"RL2\"},{\"op\":\"pin\",\"part\":\"U6\",\"pin\":\"PB7\",\"net\":\"RL1\"}],\"breaks\":\"\",\"why\":\"The two relay outputs change places. The poles are alike (same relay, same driver), and the weld check closes each alone in turn, so every case is still tested, only in the other order.\",\"seen\":\"easy\"}\n]}",
+ "ttft_ms": 256204,
+ "type": "result",
+ "duration_ms": 319504,
+ "uuid": "8ae6288d-72b7-4d5d-a923-fade4e6a8114",
+ "ttft_stream_ms": 2273,
+ "time_to_request_ms": 1406,
+ "time_to_request_phases_ms": {
+  "other": 132,
+  "system_prompt": 8,
+  "resume_other": 4,
+  "process_user_input": 19,
+  "input_attachments": 111,
+  "input_hooks": 7,
+  "transcript_persist": 849,
+  "tool_pool_refresh": 18,
+  "init_message": 72,
+  "engine_pickup": 1,
+  "message_prep": 1,
+  "model_config_wait": 18,
+  "autocompact": 19,
+  "query_setup": 14,
+  "model_gates": 1,
+  "tool_schema_build": 14,
+  "message_normalization": 17,
+  "client_creation": 54,
+  "request_build": 47
+ },
+ "turn_start_resume_kind": "none",
+ "process_turn_index": 0,
+ "time_to_request_loop_lag_ms": 477,
+ "time_to_request_cpu_ms": 506,
+ "time_to_request_major_faults": 0,
+ "input_attachments_detail": {
+  "slowest_producer": "session_settings",
+  "slowest_producer_ms": 98,
+  "cpu_ms": 62,
+  "major_faults": 0
+ },
+ "first_content_frame_ms": 2273,
+ "queued_turn_count": 0,
+ "result_index": 0
+}

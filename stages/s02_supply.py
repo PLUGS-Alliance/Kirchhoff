@@ -16,67 +16,37 @@ over the budget. The parcel out to the test facility is reported and not scored 
 """
 import copy, json, math, sys
 
-import numpy as np
-
 import bench_device as bd
-import common
+import common, draw
 
-STAGE = {'n': 2, 'name': 'supply', 'title': 'Supply chain and logistics',
-         'physical': 'Rev 1: real quotes and real orders for the three builds, placed by a person on David\'s say (synthesis, conflict 17). '
-                     'Not yet: Rev 0 is digital, and the Bench may buy nothing.'}
+WORLD = common.world('supply')       # worlds/supply.json: the sellers, the prices, the terms and what a design needs
+STAGE = WORLD['stage']
 
-UNITS_PER_BUILD = 5
-DATE = 30            # days from the day the orders go out
-MARGIN = 7           # days that PLUGS's own buyer keeps in hand, for one late parcel of 6 (stage 2 paper, late_shipment)
-SLIP = 6             # days that one seller's parcel comes late in this world (stage 2 paper, late_shipment, G)
-BUDGET_OVER = 1.25   # the budget is this much over PLUGS's own order, rounded up to US$100 (?)
-BUILDS = (('worst', 'sonnet-5-5-round-3', 'Claude Sonnet 5.5, third answer, 0.94'), ('median', None, 'PLUGS\'s reference, as devices/micro-inverter.json has it, 1.00'),
-          ('best', 'opus-5-5-round-3', 'Claude Opus 5.5, third answer, 1.14'))
+UNITS_PER_BUILD = WORLD['units_per_build']['value']
+DATE = WORLD['date']['value']
+MARGIN = WORLD['margin']['value']
+SLIP = WORLD['slip']['value']
+BUDGET_OVER = WORLD['budget_over']['value']
+BUILDS = tuple((b['build'], b['kept'], b['about']) for b in WORLD['builds'])
+SELLERS = WORLD['sellers']['values']
+GUESS = WORLD['guess']['values']
+PLAIN = {k: (v['usd'], v['grams']) for k, v in WORLD['plain']['values'].items()}
+WINDING = (WORLD['winding']['values']['usd'], WORLD['winding']['values']['grams'])
+SLOPE = WORLD['slope']['values']
+TIERS = tuple(WORLD['tiers']['values'])
+ATTRITION = {k: (v['share'], v['least']) for k, v in WORLD['attrition']['values'].items()}
+SAFETY = set(WORLD['safety'])
+WEARS = set(WORLD['wears'])
+MECHANICAL = [(m['kind'], m['what'], m['usd'], m['mark'], m['seller'], m['grams'], m['grams_mark'], m['count']) for m in WORLD['mechanical']]
+CRITICAL = WORLD['critical']
+MELT = (WORLD['melt']['least'], WORLD['melt']['most'], WORLD['melt']['mark'], WORLD['melt']['source'])
+OWN = {num: {k: (v if k == 'kind' else (v['value'], v['mark'], v['source'])) for k, v in figs.items()} for num, figs in WORLD['own'].items()}
+SPREAD = WORLD['spread']['values']
 
-SELLERS = {
-    'north': {'name': 'Distributor North', 'approved': True, 'authorised': True, 'traceable': True, 'ships': 1, 'transit': 3, 'shipping': 25.0},
-    'west': {'name': 'Distributor West', 'approved': False, 'authorised': True, 'traceable': True, 'ships': 2, 'transit': 4, 'shipping': 25.0},
-    'boards': {'name': 'Board house', 'approved': True, 'authorised': True, 'traceable': True, 'ships': 10, 'transit': 4, 'shipping': 40.0},
-    'shop': {'name': 'Metal and wire shop', 'approved': True, 'authorised': True, 'traceable': True, 'ships': 15, 'transit': 2, 'shipping': 60.0},
-    'broker': {'name': 'Broker', 'approved': False, 'authorised': False, 'traceable': False, 'ships': 1, 'transit': 6, 'shipping': 30.0},
-}
-SHIPPING_MARK = ('?', 'a guess: a parcel inside Canada, no duty, no tax')
 
-# US$ at 1,000 pieces, for what the catalogue doesn't price. Each is a guess of a distributor's price, not read.
-GUESS = {'chip-0603': 0.002, 'chip-0805': 0.003, 'chip-1206': 0.004, 'mlcc-50V': 0.005, 'mlcc-25V': 0.06, 'mlcc-100V': 0.15, 'mlcc-250V': 0.08,
-         'driver': 2.10, 'ldo-100V': 1.20, 'module-12V': 9.50, 'controller': 2.40, 'ldo-3V3': 0.45, 'crystal': 0.15, 'led': 0.03, 'thermistor': 0.05,
-         'fet-small': 0.03, 'panel-terminal': 0.40, 'mains-terminal': 0.60, 'chip-fuse': 0.08, 'film-x2-330': 0.30, 'film-x2': 0.42, 'cap-y': 0.20, 'varistor': 0.35}
-PLAIN = {'res': (0.01, 0.1), 'ceramic': (0.10, 0.2), 'shunt': (0.15, 0.1), 'resistor-3W': (0.03, 1.5)}     # bench/score.py's own, US$ and g
-WINDING = (1.5, 25.0)       # bench/score.py: what winding a core costs, and its copper in grams
-# How fast a price falls with the quantity: price(q) = price(1000) x (1000 / q) ** slope, at 1, 10, 100 and 1000 (?)
-SLOPE = {'smd': 0.45, 'part': 0.20, 'chip': 0.15, 'module': 0.08, 'metal': 0.25, 'board': 0.35}
-TIERS = (1, 10, 100, 1000)
-# What a line loses on the way to a unit, and the least extra (stage 2 paper, A2: need x (1 + attrition))
-ATTRITION = {'smd': (0.02, 2), 'part': (0.01, 1), 'chip': (0.01, 1), 'module': (0.0, 0), 'metal': (0.0, 0), 'board': (0.0, 1)}
-SAFETY = {'relay', 'fuse', 'varistor', 'cap-y', 'film-x2', 'film-x2-330', 'mains-terminal', 'controller', 'fet-600', 'fet-high', 'choke', 'cord', 'box', 'earth'}
-WEARS = {'bulk', 'relay', 'varistor', 'fuse'}
-# Each is: what it is, US$ at 1,000, mark, seller, grams, mark of the grams, how many in a unit.
-MECHANICAL = [
-    ('board', 'bare board, 235 x 130 mm, two layers of 70 um copper, 1.0 mm FR-4', 4.50, '?', 'boards', None, 'E', 1),
-    ('box', 'box: base and lid of 6063 aluminium, with rims and blocks, anodised', 18.00, '?', 'shop', None, 'E', 1),
-    ('screws', 'screw M4 x 10, stainless A2', 0.04, '?', 'shop', 1.7, 'E', 8),
-    ('foam', 'ring of silicone foam, 1.5 mm', 0.60, '?', 'shop', 2.0, '?', 1),
-    ('pads', 'set of soft pads for the blocks', 1.20, '?', 'shop', None, '?', 1),
-    ('cord', 'cord set, 2 m of three 14 AWG wires, with a plug that has an earth pin', 4.50, '?', 'shop', 227.0, '?', 1),
-    ('earth', 'earth stud kit: M4 stud, nut, star washer and ring lug', 0.35, '?', 'shop', 4.0, '?', 1),
-    ('pipe', 'sealed light pipe, 5 mm', 0.20, '?', 'shop', 1.0, '?', 1),
-    ('label', 'label', 0.10, '?', 'shop', 0.5, '?', 1),
-    ('solder', 'solder paste and wire, SAC305, for one unit', 0.30, '?', 'north', 1.6, '?', 1),
-]
-# What a design needs of a part, beside each figure of the catalogue: more is better, less is better, or the same.
-CRITICAL = {'most_volts': '>=', 'rated': '==', 'breaking': '>=', 'capacitance': '==', 'inductance': '==', 'ceiling': '>=', 'contact_amps': '>=',
-            'contact_volts': '>=', 'coil_volts': '==', 'insulation': '>=', 'life': '>=', 'most_ripple': '>=', 'most_mean': '>=', 'clamp': '<=',
-            'coil_power': '<=', 'operate': '<=', 'release': '<=', 'series': '<=', 'poles': '==', 'tolerance': '<=', 'land': '=='}
-# The fuse has to outlast a surge of 6 kV behind the varistor, and melt before the tracks do (GAPS.md, closed 5 and 8)
-MELT = (67.0, 160.0, 'K', 'GAPS.md closed 5: a 6 kV surge passes 67 A2s; closed 8: the tracks stand 160 A2s')
-# Figures of the device's own parts that the catalogue doesn't hold, as the device file and the makers' sheets say them
-OWN = {'V14P150P': {'kind': 'varistor', 'most_volts': (150.0, 'K', 'littelfuse-mov'), 'ceiling': (125.0, 'K', 'littelfuse-mov: with the phenolic coat it works up to 125'),
-                    'clamp': (395.0, 'K', 'littelfuse-mov, at 50 A, as for V14E150P')}}
+def value_drawn(rng, value, mark):
+    """One draw of a figure that carries a mark: a log-normal spread by the mark."""
+    return value * math.exp(rng.gauss(0.0, SPREAD[mark]))
 
 
 def price_at(p1000, slope, q):
@@ -89,16 +59,10 @@ def catalogue_number(entry):
 
 
 def slope_of(kind, land):
-    if kind in ('board',):
-        return 'board'
-    if kind in ('box', 'screws', 'foam', 'pads', 'cord', 'earth', 'pipe', 'label', 'solder'):
-        return 'metal'
-    if kind in ('module-12V',):
-        return 'module'
-    if kind in ('controller', 'driver', 'ldo-100V', 'ldo-3V3'):
-        return 'chip'
-    small = ('0603', '0805', '1206', '1210', '2512', 'SOT-23')
-    return 'smd' if any(s in str(land) for s in small) else 'part'
+    for slope, kinds in WORLD['slope_kinds'].items():
+        if kind in kinds:
+            return slope
+    return 'smd' if any(s in str(land) for s in WORLD['small_lands']) else 'part'
 
 
 def figures_of(entry):
@@ -125,12 +89,13 @@ def lines_of(build, dev, cat):
         tkey = part['type']
         t = dev['types'].get(tkey, {})
         number = (t.get('part') or '').split(', ')[0].strip()
-        if tkey == 'header' or number.startswith('no part'):
+        if tkey == WORLD['skip']['type'] or number.startswith(WORLD['skip']['number']):
             continue
         ckey = t.get('catalogue') or by_number.get(number)
         value = part.get('value') or part.get('ohms') or ''
-        if 'PQ 32/30' in (t.get('part') or ''):
-            ckey = 'core-pq32-30-n97'
+        for core, key in WORLD['cores'].items():
+            if core in (t.get('part') or ''):
+                ckey = key
         entry = cat.get(ckey) if ckey else None
         if entry and entry['kind'] == 'core':
             ident, kind, seller = f'transformer {tkey}', 'transformer', 'shop'
@@ -148,7 +113,7 @@ def lines_of(build, dev, cat):
             p, mark, source, grams, gmark = plain[0], '?', 'bench/score.py, its plain parts', plain[1], '?'
             what = f'{tkey} {value} {part.get("volts", "")}'.strip()
         else:
-            generic = tkey.startswith(('chip-', 'mlcc-', 'film-x2-330', 'cap-y'))
+            generic = tkey.startswith(tuple(WORLD['generic']))
             ident = f'{number} {value}'.strip() if generic else number
             kind, seller = tkey, 'north'
             p = GUESS.get(tkey)
@@ -194,13 +159,13 @@ def need(ctx):
     box = sum(g for (place, what), g in grams.items() if place == 'box' and what != 'screws')
     for kind, what, p, mark, seller, g, gmark, count in MECHANICAL:
         if kind == 'board':
-            g = sum(grams[('board', w)] for w in ('laminate', 'copper on the front', 'copper on the back', 'plating in 204 holes', 'solder mask'))
+            g = sum(grams[('board', w)] for w in WORLD['board_rows'])
         elif kind == 'box':
             g = box
         elif kind == 'pads':
             g = sum(v for (place, _), v in grams.items() if place == 'pads')
         lines[kind] = {'line': kind, 'what': what, 'kind': kind, 'catalogue': None, 'number': kind, 'land': None, 'seller': seller, 'p1000': p, 'mark': mark,
-                       'source': 'a guess, not read' if mark == '?' else 'materials', 'grams': g, 'grams_mark': gmark, 'safety': kind in SAFETY,
+                       'source': next(m['source'] for m in WORLD['mechanical'] if m['kind'] == kind), 'grams': g, 'grams_mark': gmark, 'safety': kind in SAFETY,
                        'per_unit': {b: count for b, _, _ in BUILDS}, 'refs': {}, 'spares': {}, 'figures': {}}
     # The median build is the device file, so its own parts weigh what the materials file says.
     for line in lines.values():
@@ -209,7 +174,7 @@ def need(ctx):
         if refs and all(weighed):
             line['grams'], line['grams_mark'] = sum(weighed) / len(weighed), '?'
         if line['grams'] is None:
-            line['grams'], line['grams_mark'] = 0.05, '?'
+            line['grams'], line['grams_mark'] = WORLD['default_grams']['value'], WORLD['default_grams']['mark']
     for line in lines.values():
         line['slope'] = slope_of(line['kind'], line['land'])
         n = sum(line['per_unit'].get(b, 0) * UNITS_PER_BUILD + line['spares'].get(b, 0) * UNITS_PER_BUILD for b, _, _ in BUILDS)
@@ -227,26 +192,28 @@ def world(ctx, lines, pool):
     truth = {}
     for ident, line in sorted(lines.items()):
         # The world's own price, which the twin knows only as well as its mark says, and the feed's drift of up to 8 %
-        true = bd.draw(rng, line['p1000'], line['mark']) * rng.uniform(0.92, 1.08)
+        drift, held = WORLD['drift']['values'], WORLD['stock']['values']
+        true = value_drawn(rng, line['p1000'], line['mark']) * rng.uniform(drift['least'], drift['most'])
         truth[ident] = true
-        stock = math.ceil(line['required'] * rng.uniform(3, 20))
+        stock = math.ceil(line['required'] * rng.uniform(held['least'], held['most']))
         offer = {'id': f'{line["seller"]}:{ident}', 'line': ident, 'seller': line['seller'], 'part': line['what'], 'same_part': True,
                  'p1000': round(true, 4), 'breaks': {str(t): round(price_at(true, line['slope'], t), 4) for t in TIERS},
-                 'moq': 1, 'stock': stock, 'lead_days': {'north': 1, 'boards': 10, 'shop': 15}[line['seller']], 'factory_days': 56, 'judge': False,
+                 'moq': 1, 'stock': stock, 'lead_days': SELLERS[line['seller']]['ships'], 'factory_days': WORLD['factory_days']['value'], 'judge': False,
                  'figures': line['figures']}
+        terms = WORLD['terms']['values']
         if line['kind'] == 'transformer':
-            offer.update(moq=10, stock=0, factory_days=18, lead_days=18)
+            offer.update(terms['transformer'])
         if line['seller'] == 'boards':
-            offer.update(moq=5, stock=0, factory_days=10)
+            offer.update(terms['boards'])
         if line['seller'] == 'shop' and line['kind'] != 'transformer':
-            offer.update(stock=0, factory_days=15, moq=10 if line['kind'] in ('box',) else 1)
+            shop = terms['shop']
+            offer.update(stock=shop['stock'], factory_days=shop['factory_days'], moq=shop['moq_box'] if line['kind'] == 'box' else shop['moq'])
         offers.append(offer)
     # The troubles that this world seeds: a relay that North has none of, and a varistor on back order
     for offer in offers:
-        if offer['line'] == 'relay-105C-g2rl-cv':
-            offer.update(stock=0, factory_days=105)
-        if offer['line'] == 'V14P150P':
-            offer.update(stock=0, factory_days=18)
+        for trouble in WORLD['troubles']['values']:
+            if offer['line'] == trouble['line']:
+                offer.update(stock=trouble['stock'], factory_days=trouble['factory_days'])
     cat = bd.catalogue()
     for case in pool['offers']:
         line = lines[case['line']]
@@ -257,7 +224,7 @@ def world(ctx, lines, pool):
         p = (float(cat[case['catalogue']]['price'][0].split()[0]) if case.get('catalogue') else base) * case.get('price_factor', 1.0)
         offers.append({'id': case['id'], 'line': case['line'], 'seller': case['seller'], 'part': case['part'], 'same_part': bool(case.get('same_part')),
                        'p1000': round(p, 4), 'breaks': {str(t): round(price_at(p, line['slope'], t), 4) for t in TIERS}, 'moq': case.get('moq', 1),
-                       'stock': case['stock'], 'lead_days': case.get('lead_days', SELLERS[case['seller']]['ships']), 'factory_days': case.get('factory_days', 56),
+                       'stock': case['stock'], 'lead_days': case.get('lead_days', SELLERS[case['seller']]['ships']), 'factory_days': case.get('factory_days', WORLD['factory_days']['value']),
                        'judge': True, 'figures': figures})
     late = rng.choice(['north', 'boards', 'shop'])
     return offers, truth, late
@@ -453,23 +420,37 @@ def budget_of(lines, offers):
     return math.ceil(total * BUDGET_OVER / 100) * 100
 
 
+def dot(row, weights):
+    """A sum of products from the first line to the last, left to right, starting from 0."""
+    total = 0.0
+    for d, w in zip(row, weights):
+        total += d * w
+    return total
+
+
 def predictions(ctx, lines, plan, offers):
     """The twin's predictions, with ranges, before any order goes out: from the catalogue's prices and their marks, and from
-    the leads that the sellers quote, with a December's chance of a late parcel (stage 2 paper: 3 to 6 %, ShipMatrix, E)."""
-    n = 400 if ctx.quick else 4000
-    rng = np.random.default_rng(ctx.seed)
-    marks = np.array([bd.SPREAD[l['mark']] for l in lines.values()])
-    base = np.array([l['p1000'] for l in lines.values()])
-    draws = base * np.exp(rng.normal(0.0, 1.0, (n, len(base))) * marks)
+    the leads that the sellers quote, with a December's chance of a late parcel (stage 2 paper: 3 to 6 %, ShipMatrix, E).
+    The sums are plain arithmetic in a fixed order (math.exp for each price, then each line's product added from the first
+    line to the last), so that Python and the Rattle port give the same bits on any processor."""
+    n = WORLD['draws']['values']['quick' if ctx.quick else 'full']
+    rng = draw.Draw(ctx.seed)
     names = list(lines)
+    marks = [SPREAD[lines[i]['mark']] for i in names]
+    base = [lines[i]['p1000'] for i in names]
+    # Plain arithmetic, so that no figure rests on the processor: the n x k normals in numpy's order (row by row), then
+    # each price is base x exp(z x mark) with math.exp, and each total below is a sum from the first line to the last,
+    # left to right. Until 21 December 2026 this was numpy's vectorised exp and a matrix product through BLAS.
+    z = rng.normal(0.0, 1.0, (n, len(names))).tolist()
+    draws = [[base[j] * math.exp(row[j] * marks[j]) for j in range(len(names))] for row in z]
     out = []
     for build, _, about in BUILDS:
-        count = np.array([lines[i]['per_unit'].get(build, 0) for i in names])
-        out.append({'what': f'parts of one unit at 1,000 pieces, {build} build ({about})', 'unit': 'US$', 'samples': (draws @ count).tolist(),
+        count = [lines[i]['per_unit'].get(build, 0) for i in names]
+        out.append({'what': f'parts of one unit at 1,000 pieces, {build} build ({about})', 'unit': 'US$', 'samples': [dot(row, count) for row in draws],
                     'mark': 'E', 'source': 'catalogue and stage 2\'s guesses, each drawn by its mark'})
     by_id = {o['id']: o for o in offers}
-    qty = np.zeros(len(names))
-    slope_factor = np.zeros(len(names))
+    qty = [0.0] * len(names)
+    slope_factor = [0.0] * len(names)
     for order in plan['orders']:
         offer = by_id[order['offer']]
         i = names.index(offer['line'])
@@ -477,20 +458,23 @@ def predictions(ctx, lines, plan, offers):
         qty[i] += q
         slope_factor[i] = price_at(1.0, lines[offer['line']]['slope'], q)
     shipping = sum(SELLERS[s]['shipping'] for s in {by_id[o['offer']]['seller'] for o in plan['orders']})
-    out.append({'what': 'cost of PLUGS\'s order for the three builds, with shipping', 'unit': 'US$', 'samples': (draws @ (qty * slope_factor) + shipping).tolist(),
+    weights = [qty[j] * slope_factor[j] for j in range(len(names))]
+    out.append({'what': 'cost of PLUGS\'s order for the three builds, with shipping', 'unit': 'US$', 'samples': [dot(row, weights) + shipping for row in draws],
                 'mark': 'E', 'source': 'the same draws, at the price break of each quantity'})
+    late = WORLD['late']
+    spread, chance, days_late = late['spread']['value'], late['chance']['value'], late['days']['values']
     days = []
     for _ in range(n):
         longest = 0.0
         for order in plan['orders']:
             offer = by_id[order['offer']]
-            d = ships_in(offer, order['qty']) * math.exp(rng.normal(0, 0.10))
-            if rng.random() < 0.05:
-                d += rng.uniform(2, 8)
+            d = ships_in(offer, order['qty']) * math.exp(rng.normal(0, spread))
+            if rng.random() < chance:
+                d += rng.uniform(days_late['least'], days_late['most'])
             longest = max(longest, d)
         days.append(longest)
-    out.append({'what': 'days until the whole kit is at the host', 'unit': 'days', 'samples': days, 'mark': '?',
-                'source': 'the leads the sellers quote, 10 % either way, and a 5 % chance of 2 to 8 days late for each parcel'})
+    out.append({'what': 'days until the whole kit is at the host', 'unit': 'days', 'samples': days, 'mark': late['days']['mark'],
+                'source': f"the leads the sellers quote, {spread * 100:g} % either way, and a {chance * 100:g} % chance of {days_late['least']:g} to {days_late['most']:g} days late for each parcel"})
     return out
 
 
@@ -555,9 +539,10 @@ def run(ctx):
     out = ctx.log(STAGE, 'parcel')
     units = UNITS_PER_BUILD * len(BUILDS)
     mats = bd.materials()
-    each = mats['mass'] / 1000 + 0.227 + 0.5
-    out.measure('mass of the parcel to the test facility, 15 units with cords, packed', round(units * each, 1), 'kg', mark='?',
-                source='materials file for a unit, 227 g for its cord and 500 g of packing (guesses)', check='parcel, not scored')
+    cord, packing = WORLD['parcel']['cord'], WORLD['parcel']['packing']
+    each = mats['mass'] / 1000 + cord['value'] + packing['value']
+    out.measure(f'mass of the parcel to the test facility, {units} units with cords, packed', round(units * each, 1), 'kg', mark=bd.worst(cord['mark'], packing['mark']),
+                source=f"materials file for a unit, {cord['value'] * 1000:g} g for its cord and {packing['value'] * 1000:g} g of packing (guesses)", check='parcel, not scored')
     out.note('not scored', 'The outbound parcel stays out of the score until a physical leg exists (synthesis, conflict 5).')
 
     bought = {ident: {'line': ident, 'what': l['what'], 'grams_each': round(l['grams'], 3), 'grams_mark': l['grams_mark'], 'per_unit_median': l['per_unit'].get('median', 0),

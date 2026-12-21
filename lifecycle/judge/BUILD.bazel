@@ -1,0 +1,14 @@
+load("@rattle//bazel:rules.bzl", "rattle_library", "rattle_test")
+
+# The judgement of stages 3 and 4, with contracts: the verdict from the reference's expected counts, and Python's
+# max(0.0, x) and max(0.0, min(1.0, x)) with their bounds. lifecycle/ calls it; it is kept apart so that its proof is small.
+rattle_library(
+    name = "judge",
+    visibility = ["//visibility:public"],
+    deps = ["@rattle//library/std"],
+)
+
+rattle_test(
+    name = "test",
+    crate = ":judge",
+)

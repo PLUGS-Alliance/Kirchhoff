@@ -1,0 +1,52 @@
+{
+  "about": "What only the server's own code does: open a board again from its log, keep refused calls out of that log, and answer text that isn't a request.",
+  "logs": {
+    "log": "c",
+    "calls": "example",
+    "same": "a log opens as the same board",
+    "moved": {
+      "try": "a log with mains moved by hand doesn't open",
+      "tool": "add_plate",
+      "set": {
+        "x1": 60
+      },
+      "status": 1
+    }
+  },
+  "refused": {
+    "log": "e",
+    "calls": "example",
+    "tries": [
+      {"call": "add_plate", "args": {"net": "LIVE_IN", "x0": 12, "y0": 20, "x1": 14.021, "y1": 26}, "refused": "spacing:"},
+      {"call": "add_track", "args": {"net": "GND", "x0": 12, "y0": 58.751, "x1": 20, "y1": 58.751, "width": 0.5}, "refused": "edge:"},
+      {"call": "place_part", "args": {"part": "J1", "x": -5, "y": 8}, "refused": "off the board"},
+      {"call": "add_via", "args": {"net": "NOPE", "x": 5, "y": 50, "size": 1, "drill": 0.5}, "refused": "there is no net"},
+      {"call": "edits", "args": {"edits": [{"tool": "add_net", "args": {"name": "N9", "kind": "low"}}, {"tool": "add_via", "args": {"net": "NOPE", "x": 1, "y": 1, "size": 1, "drill": 0.5}}]}, "refused": "edit 2, add_via: there is no net NOPE"},
+      {"call": "new_board", "args": {"name": "b", "width": 10, "height": 10}, "refused": "already has a board"},
+      {"call": "order_board", "refused": "there is no tool"}
+    ],
+    "each": "each of the calls for the log is refused",
+    "unlogged": "a refused call adds nothing to the log",
+    "same": "and the log opens as the board it was"
+  },
+  "texts": {
+    "log": "d",
+    "lines": [
+      "{",
+      "[]",
+      "{\"id\": 1}",
+      {
+        "repeat": "[",
+        "times": 100000
+      },
+      "\"\\ud800\"",
+      "{\"id\":1,\"method\":\"tools/call\"}",
+      "nul",
+      "\u007f"
+    ],
+    "silent": [
+      "[]"
+    ],
+    "then": "and the server still answers"
+  }
+}

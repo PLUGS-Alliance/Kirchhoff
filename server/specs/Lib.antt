@@ -1,0 +1,2 @@
+-- The session's claims need no definitions of its own: each says that two values are the same, or that one list is
+-- another with one line more.

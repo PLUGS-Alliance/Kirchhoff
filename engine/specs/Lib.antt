@@ -1,0 +1,30 @@
+-- What the engine's stamp promises (src/seal.rt).
+--
+-- A stamp is read as two pairs of lists. Its fields: each key, and beside it its value as written. Its inputs: each
+-- file's path, and beside it the sha256 that the file had when the engine read it. A name or a hash is compared as
+-- its bytes.
+
+from Prim.Native.Nat use ℕ, ◌<◌
+from native.List use get_elem?, length
+from std.List use List
+from std.Option use some
+from std.Path use ◌≡◌
+
+-- `key` stands at some place of `keys`, and `values` has a value at that place that is not empty.
+abbrev pub Named : List (List ℕ) → List (List ℕ) → List ℕ → Type 0
+Named keys values key =
+    (i : ℕ) × (get_elem? keys i ≡ some key) × ((v : List ℕ) × (get_elem? values i ≡ some v) × (0 < length v))
+
+-- Each required key is named, with a value that is not empty.
+abbrev pub Complete : List (List ℕ) → List (List ℕ) → List (List ℕ) → Type 0
+Complete keys values required = (j : ℕ) (key : List ℕ) → get_elem? required j ≡ some key → Named keys values key
+
+-- `key` and `value` stand at one place of `keys` and `values`.
+abbrev pub PairAmong : List (List ℕ) → List (List ℕ) → List ℕ → List ℕ → Type 0
+PairAmong keys values key value = (i : ℕ) × (get_elem? keys i ≡ some key) × (get_elem? values i ≡ some value)
+
+-- Each file read, with the hash it had, is among the paths and hashes that the stamp names.
+abbrev pub NamesAll : List (List ℕ) → List (List ℕ) → List (List ℕ) → List (List ℕ) → Type 0
+NamesAll paths hashes read read_hashes =
+    (j : ℕ) (path hash : List ℕ) → get_elem? read j ≡ some path → get_elem? read_hashes j ≡ some hash
+        → PairAmong paths hashes path hash

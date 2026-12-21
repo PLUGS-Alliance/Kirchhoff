@@ -1,0 +1,35 @@
+-- What each loop of src/seal.rt keeps.
+
+from RattleGenerated.Prelude use ThisTarget
+mod invariants {𝓁} ⦃this_target : ThisTarget⦄ where
+
+from Prim.Native.Nat use ℕ, ◌-◌, ◌<◌
+use Rattle.engine.crate.given {𝓁} as given
+from Rattle.engine.specs use Named, PairAmong
+from native.List use get_elem?, length
+from std.List use List
+from std.Option use some
+from std.Path use ◌≡◌
+
+abbrev pub seal-named : given.seal-named-given
+seal-named = record {
+  loop-i = λ _. Unit {0};
+}
+
+abbrev pub seal-complete : given.seal-complete-given
+seal-complete = record {
+  loop-i = λ now. (j : ℕ) (key : List ℕ) → j < now.i → get_elem? now.required.now j ≡ some key
+      → Named now.keys.now now.values.now key;
+}
+
+abbrev pub seal-pair_among : given.seal-pair_among-given
+seal-pair_among = record {
+  loop-i = λ _. Unit {0};
+}
+
+abbrev pub seal-names_all : given.seal-names_all-given
+seal-names_all = record {
+  loop-i = λ now. (length now.read.now ≡ length now.read_hashes.now)
+      × ((j : ℕ) (path hash : List ℕ) → j < now.i → get_elem? now.read.now j ≡ some path
+          → get_elem? now.read_hashes.now j ≡ some hash → PairAmong now.paths.now now.hashes.now path hash);
+}

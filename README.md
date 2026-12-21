@@ -4,7 +4,7 @@ Kirchhoff is a circuit board designer with no editor. An agent draws the schemat
 
 **Don't order a board from this.** It is a research tool and a first slice. The distances are targets for a test (`rules.json`), not a standard's figures. No qualified person has reviewed the rules or the example.
 
-On this branch the same checks carry a whole device: one file says everything about a micro-inverter, and a row of rooms reads it, from the schematic and the firmware to the heat in its box. Read [`twin/README.md`](twin/README.md).
+On this branch the same checks carry a whole device: one file says everything about a micro-inverter, and a row of stations reads it, from the schematic and the firmware to the heat in its box. Read [`twin/README.md`](twin/README.md).
 
 ## What is here
 
@@ -16,14 +16,15 @@ On this branch the same checks carry a whole device: one file says everything ab
 | `control/` | The inverter's control code. Its trip guard never misses and never cries wolf | Proved in Rattle: the guard keeps `control/specs/`. The rest is proved not to panic or overflow |
 | `firmware/` | The program for the inverter's chip: the proved control code, with drivers, a small kernel and a watchdog round it. Don't run it on mains | Tested on `chip/` |
 | `chip/` | A model of that chip, an STM32G431, which runs the program's bytes | Tested |
+| `renode/` | The same program on Renode, a chip emulator that we didn't write | A check that the program starts |
 | `server/` | The MCP server | Tested |
 | `drawing/` | The tools, the translation to what the proved crates check, the KiCad and SVG output | Tested |
 | `device/`, `json/` | The reader of a device file | Tested |
 | `layout/` | The search for places and for ways of the copper. The proved crate judges what it finds | Tested |
-| `twin/` | The rooms | Tested |
+| `twin/` | The stations | Tested |
 | `devices/` | The micro-inverter, with a source for each figure | |
 | `papers/`, `requirements/`, `materials/` | The device's box, label, declaration and repair guide; what the class asks of it; what it is made of | Tested, or a check that they are in step |
-| `results/` | What the rooms gave for it: the verdicts, the board and the factory files. Don't order it | |
+| `results/` | What the stations gave for it: the verdicts, the board and the factory files. Don't order it | |
 | `example/` | A switched 120 V, 15 A outlet, drawn as an agent would | Tested |
 | `tests/` | What the server has to refuse and has to accept, whether KiCad agrees, and whether Rattle refuses planted bugs | Tests |
 | `rules.json` | Where each number in the rules comes from | |

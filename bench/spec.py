@@ -26,7 +26,6 @@ import argparse, copy, hashlib, json, os, pathlib, re, subprocess, sys
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent
 PIN = ROOT / 'requirements' / 'specification.json'
-LIMITS = ROOT / 'requirements' / 'limits'
 
 PREFIX = {'p': 1e-12, 'n': 1e-9, 'u': 1e-6, 'm': 1e-3, '': 1.0, 'k': 1e3, 'M': 1e6, 'G': 1e9}
 BASES = ('Hz', 'V', 'A', 'W', 's', 'ohm', 'F', 'H', 'J', 'A2s', 'VA', 'Wh')
@@ -35,6 +34,13 @@ PLAIN = ('degC', 'K', 'readings', 'half-cycles', 'cycles', 'x')
 
 class Refused(Exception):
     """The specification can't be read as pinned. Nothing is graded against it."""
+
+
+def limits_path(cls):
+    """Where our reading of a class as figures is, from the repository's root: `requirements/limits/CLASS.json`. The
+    Specification port says it, and every reader asks here (stages/common.py's stamp among them); //spec/pinned's
+    `limits_path` is its Rattle port."""
+    return f'requirements/limits/{cls}.json'
 
 
 def amount(figure):
@@ -160,8 +166,8 @@ class Spec:
         return out
 
     def limits_name(self):
-        path = LIMITS / f'{self.cls}.json'
-        return f"requirements/limits/{self.cls}.json@" + hashlib.sha256(path.read_bytes()).hexdigest()[:12]
+        named = limits_path(self.cls)
+        return f"{named}@" + hashlib.sha256((ROOT / named).read_bytes()).hexdigest()[:12]
 
 
 def load(cls=None, strict=True):
@@ -170,7 +176,7 @@ def load(cls=None, strict=True):
     pin = json.loads(PIN.read_text())
     if cls and cls != pin['class']:
         raise Refused(f"the pin names the {pin['class']} class, not {cls}")
-    path = LIMITS / f"{pin['class']}.json"
+    path = ROOT / limits_path(pin['class'])
     if not path.exists():
         raise Refused(f'no limits file for the {pin["class"]} class at {path.relative_to(ROOT)}')
     limits = json.loads(path.read_text())
@@ -206,6 +212,34 @@ def default(strict=False):
     if strict not in _LOADED:
         _LOADED[strict] = load(strict=strict)
     return _LOADED[strict]
+
+
+DEVICE = ROOT / 'devices' / 'micro-inverter.json'
+
+
+def composed_data(design, profile=None, strict=False):
+    """The design with the specification's rules beside it. A design that holds rules already was composed before, and
+    comes back as it is."""
+    if 'rules' in design:
+        return design
+    return default(strict).compose(design, profile)
+
+
+def composed_path(design_path=DEVICE, folder=None, profile=None, strict=False):
+    """A file of the design composed with the specification, for a program that reads the rules from the device file, as
+    the twin does. It is written to FOLDER (out/composed/ by default) under the design's own name, and its path returned.
+    A design file that holds rules already is returned as it is."""
+    design_path = pathlib.Path(design_path)
+    design = json.loads(design_path.read_text())
+    if 'rules' in design:
+        return design_path
+    folder = pathlib.Path(folder) if folder else ROOT / 'out' / 'composed'
+    out = folder / design_path.name
+    if out.resolve() == design_path.resolve():
+        raise Refused(f'composing {design_path} would write over it')
+    folder.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(composed_data(design, profile, strict), indent=2, ensure_ascii=False) + '\n')
+    return out
 
 
 def compose_file(design_path, out_path, profile=None, strict=False):

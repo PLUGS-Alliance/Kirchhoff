@@ -30,7 +30,17 @@ def table():
     for s in checks:
         lines.append(f"| `{s['id']}` | {cell(s.get('asks'))} | {cell(s.get('of'))} | {cell(s.get('by'))} |")
     lines += facility()
+    lines += word(data)
     return '\n'.join(lines) + '\n'
+
+
+def word(data):
+    """How the word changed: what was decided when the old word became test station and design check, with why. The
+    lines are kept in stations.json beside the ids, so that both generators write the same."""
+    told = data.get('word')
+    if not told:
+        return []
+    return ['', f"## {told['title']}", ''] + [str(line) for line in told['lines']]
 
 
 def facility():

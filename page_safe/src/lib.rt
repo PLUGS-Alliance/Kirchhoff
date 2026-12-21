@@ -1,0 +1,86 @@
+//! What the viewer's page promises of the text it puts around a browser's code, proved: the words in its HTML hold no
+//! `<`, `>` or `"`, so no word of a device file can open a tag or end an attribute; the model's JSON holds no `<`, so
+//! no text in it can end the `<script>` that holds it; and findings.json never makes a station's verdict better.
+//!
+//! What is not proved here: that viewer_build calls these where the page needs them (its tests and the byte-for-byte
+//! comparison with the Python show that), and the browser's own reading of the page.
+
+/// Whether findings.json's verdict, of rank `theirs`, takes the place of the station's, of rank `ours` (0 not run,
+/// 1 pass, 2 fail): when it is as bad or worse. So the verdict that stays is at least as bad as either.
+#[total]
+pub fn takes(ours: u8, theirs: u8) -> bool
+    ensures worse { result ≡ true → ours ≤ theirs }
+    ensures kept { result ≡ false → theirs < ours }
+{
+    theirs >= ours
+}
+
+/// `&`, `<`, `>` and `"` as HTML's entities, on the bytes of a UTF-8 text. Each of them is one byte that no other
+/// character's UTF-8 holds, so the result is UTF-8 when the text is.
+#[total]
+pub fn escape(text: &[u8]) -> Vec<u8>
+    ensures safe { specs.Escaped result }
+{
+    let mut out: Vec<u8> = Vec::new();
+    let mut i = 0;
+    while i < text.len() {
+        let b = text[i];
+        if b == 38 {
+            // &amp;
+            out.push(38);
+            out.push(97);
+            out.push(109);
+            out.push(112);
+            out.push(59);
+        } else if b == 60 {
+            // &lt;
+            out.push(38);
+            out.push(108);
+            out.push(116);
+            out.push(59);
+        } else if b == 62 {
+            // &gt;
+            out.push(38);
+            out.push(103);
+            out.push(116);
+            out.push(59);
+        } else if b == 34 {
+            // &quot;
+            out.push(38);
+            out.push(113);
+            out.push(117);
+            out.push(111);
+            out.push(116);
+            out.push(59);
+        } else {
+            out.push(b);
+        }
+        i += 1;
+    }
+    out
+}
+
+/// The bytes of the model's JSON with each `<` written `\u003c`, which JSON reads as the same character.
+#[total]
+pub fn guard(data: &[u8]) -> Vec<u8>
+    ensures safe { specs.Without result 60 }
+{
+    let mut out: Vec<u8> = Vec::new();
+    let mut i = 0;
+    while i < data.len() {
+        let b = data[i];
+        if b == 60 {
+            // \u003c
+            out.push(92);
+            out.push(117);
+            out.push(48);
+            out.push(48);
+            out.push(51);
+            out.push(99);
+        } else {
+            out.push(b);
+        }
+        i += 1;
+    }
+    out
+}

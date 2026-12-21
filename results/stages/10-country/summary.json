@@ -20,11 +20,12 @@
    "specification/classes/micro-inverter.json": "08be0db8ee2b8d31471fff7485829d655ea0d44022430b35fa31d1d564b95127",
    "specification/common.json": "b583be2918be0508564c13b184861b2d95b28370a1bd83d3189ca4cddfbb5820"
   },
-  "tests": "requirements/micro-inverter.json@f863236f3e08",
-  "bench": "kirchhoff@ff5033f+changes",
-  "pool": "20 files@4503d9e02a22",
-  "weights": "bench/score.py@54d113977cae",
-  "id": "9db44834b626"
+  "limits": "requirements/limits/micro-inverter.json@ef3bd5a77b68",
+  "tests": "requirements/micro-inverter.json@1802ac126bc7",
+  "bench": "192 files of graders@6bbc502d1577",
+  "pool": "26 files@6dfbf90cc9ee",
+  "weights": "bench/weights.json@477975a134f1",
+  "id": "92de46a01459"
  },
  "materials_file": {
   "passed": true,
@@ -43,8 +44,9 @@
   "?": 3
  },
  "inputs_line": "11 inputs: 2 K, 6 E, 3 ?",
- "predictions_sha256": "7fe5f34444c8c66218802a9e5182e24f174358eb480d9fa58887731e56c2d65e",
+ "predictions_sha256": "b9959c154d0c036e9721268f8ba50dfef8f2c1176f8d756ad1d5ab1afdb7dec2",
  "why_not_yet": "The physical half needs a count of units sold and retired in Canada, a recycler's weigh tickets by stream for retired units, and the national tables: Statistics Canada 25-10-0015-01 for generation (found), and a national record of e-waste by stream and of minerals in it (not found). Rev 3.",
  "check": "design check of the materials file; the check against national records, as they appear",
- "counterpart": "national records of waste, minerals and generation (Rev 3)"
+ "counterpart": "national records of waste, minerals and generation (Rev 3)",
+ "place_file": "places/country.json@d95acb9fdf34"
 }

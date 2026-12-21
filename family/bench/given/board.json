@@ -1,0 +1,23 @@
+{
+  "about": "Facts that the control board's rules (bench/small.py, gates/src/small.rs and trace.rs) take for granted, where no sheet in the device file says them.",
+  "gate_charge": {"about": "C: what a gate takes at 12 V. A fet-low of 200 V, a fet-high of 600 V.", "fet-low": 65e-9, "fet-high": 25e-9, "fet-small": 2e-9},
+  "ties": {"about": "ohm: a resistor of this or less joins two grounds", "value": 1.0},
+  "people": {"about": "A: what may leak to somebody's hand, for equipment with a plug", "value": 0.5e-3},
+  "degree": {"about": "how late the chip may read the mains, in degrees", "value": 1.0},
+  "bodies": {
+    "about": "What a resistor's body stands (V) and gives off at 85 degC (W, times the derating), by a name that its type contains. The first that fits counts.",
+    "chip-0402": {"volts": 50.0, "watts": 0.063, "derating": 0.82},
+    "chip-0603": {"volts": 75.0, "watts": 0.1, "derating": 0.82},
+    "chip-0805": {"volts": 150.0, "watts": 0.125, "derating": 0.82},
+    "chip-1206": {"volts": 200.0, "watts": 0.25, "derating": 0.82},
+    "resistor-3W": {"volts": 500.0, "watts": 3.0, "derating": 0.82}
+  },
+  "orders": {
+    "about": "What the program takes each net of the chip for: its role, and the phase (0 or 1) or the side of the mains (L or N) it is for. twin/src/firmware.rs gives the firmware its pins by the same names.",
+    "IN1": ["phase", 0], "IN2": ["phase", 1], "AH": ["high", "L"], "AL": ["low", "L"], "BH": ["high", "N"], "BL": ["low", "N"], "RL1": ["relay", "L"], "RL2": ["relay", "N"]
+  },
+  "reads": {
+    "about": "What the program takes each reading of the chip for: its name, and the net it reads.",
+    "VL": ["the line", "L"], "VN": ["neutral", "N"], "VK": ["the link", "LINK"]
+  }
+}

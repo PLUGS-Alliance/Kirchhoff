@@ -1,0 +1,77 @@
+load("@rattle//bazel:rules.bzl", "rattle_binary", "rattle_library")
+
+# The full run's adapters: they start the twin, rustc and Docker through //run, which calls C, so they are not proved.
+# What they decide is //fullrun/core's, which is.
+rattle_library(
+    name = "fullrun",
+    cc_deps = [],
+    proved = False,
+    visibility = ["//visibility:public"],
+    deps = [
+        "//pyjson",
+        "//pypath",
+        "//solver",
+        "//solver:docker",
+        "@rattle//library/std",
+    ],
+)
+
+# tests/carry.py: the run through every station.
+rattle_binary(
+    name = "carry",
+    srcs = glob(["carry/**"]),
+    cc_deps = [],
+    proofs = [],
+    proved = False,
+    root = "carry/main.rs",
+    specs = [],
+    visibility = ["//visibility:public"],
+    deps = [
+        ":fullrun",
+        "//firmware_build",
+        "//fullrun/core:fullrun_core",
+        "//pyjson",
+        "//pypath",
+        "//run",
+        "//spec/core:spec_core",
+        "//spec/pinned:spec_pinned",
+        "@rattle//library/std",
+    ],
+)
+
+# tests/keep.py: the run put into the results that the repository keeps.
+rattle_binary(
+    name = "keep",
+    srcs = glob(["keep/**"]),
+    cc_deps = [],
+    proofs = [],
+    proved = False,
+    root = "keep/main.rs",
+    specs = [],
+    visibility = ["//visibility:public"],
+    deps = [
+        ":fullrun",
+        "//fullrun/core:fullrun_core",
+        "//pyjson",
+        "//pypath",
+        "//spec/pinned:spec_pinned",
+        "@rattle//library/std",
+    ],
+)
+
+# tests/spice.py: ngspice on every deck of a folder.
+rattle_binary(
+    name = "spice",
+    srcs = glob(["spice/**"]),
+    cc_deps = [],
+    proofs = [],
+    proved = False,
+    root = "spice/main.rs",
+    specs = [],
+    visibility = ["//visibility:public"],
+    deps = [
+        ":fullrun",
+        "//spec/pinned:spec_pinned",
+        "@rattle//library/std",
+    ],
+)

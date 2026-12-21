@@ -1,0 +1,21 @@
+{
+ "about": "The pins through which each kind of part carries its main current, for the circuit's questions: what a part joins, which nets the power reaches, which way leads from one net to another. bench/deck.py's Circuit holds these in its code (`ends` and `joins`). This copy stands in until bench/kinds.json holds them; family/ reads it in one place, so swapping it is one line.",
+ "ends": {
+  "relay": ["C1", "C2"],
+  "fet-low": ["D", "S"],
+  "fet-high": ["D", "S"],
+  "fet-small": ["D", "S"],
+  "diode": ["A", "K"],
+  "tvs": ["1", "2"]
+ },
+ "ends_otherwise": [["+", "-"], ["1", "2"]],
+ "joins": {
+  "panel": [["PV+", "PV-"]],
+  "mains": [["L", "N"]],
+  "transformer": [["PV", "SW"], ["SA", "SR"], ["PV", "SA"]],
+  "choke": [["A1", "A2"], ["B1", "B2"]]
+ },
+ "joins_by_ends": ["fet-low", "fet-high", "diode", "coil", "relay", "fuse"],
+ "types_by_ends": ["shunt"],
+ "types_without": ["chip-fuse"]
+}

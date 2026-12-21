@@ -1,0 +1,17 @@
+load("@rattle//bazel:rules.bzl", "rattle_library", "rattle_test")
+
+# What firmware/build.py works out: the control code without its contracts, the image and the names of an ELF file, the
+# program's sum, and the texts of symbols.json and release.json. Pure: it reads no file and starts no program.
+rattle_library(
+    name = "firmware_build_core",
+    visibility = ["//visibility:public"],
+    deps = [
+        "//pyjson",
+        "@rattle//library/std",
+    ],
+)
+
+rattle_test(
+    name = "firmware_build_core_test",
+    crate = ":firmware_build_core",
+)

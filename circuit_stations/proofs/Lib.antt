@@ -1,0 +1,2 @@
+-- The proofs of the contracts in src/: the station's verdict.
+pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic

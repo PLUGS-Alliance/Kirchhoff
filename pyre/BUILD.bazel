@@ -1,0 +1,15 @@
+load("@rattle//bazel:rules.bzl", "rattle_library", "rattle_test")
+
+# Regular expressions as Python 3.11's re module reads them, for the part of its language that the viewer and the
+# papers use. Pure: it reads no file and starts no program.
+rattle_library(
+    name = "pyre",
+    visibility = ["//visibility:public"],
+    deps = ["@rattle//library/std"],
+)
+
+# Python's own answers on the patterns in viewer/viewer.json and the builders: src/tests.rs.
+rattle_test(
+    name = "pyre_test",
+    crate = ":pyre",
+)

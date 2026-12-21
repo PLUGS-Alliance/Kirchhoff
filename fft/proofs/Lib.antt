@@ -1,0 +1,5 @@
+-- The proofs of the contracts in src/index.rt: each place is inside its list, and is Cooley and Tukey's.
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic

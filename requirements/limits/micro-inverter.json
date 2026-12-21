@@ -12,6 +12,184 @@
       "title": "BC Hydro, DGTIR-100",
       "column": "BC Hydro",
       "rules": {}
+    },
+    "hydro-quebec": {
+      "title": "Hydro-Québec, E.12-07",
+      "column": "Hydro-Québec",
+      "rules": {
+        "island": [
+          "2 s",
+          "E",
+          "plugs-class, H9: no time of Hydro-Quebec's own that the class records, so the class's 2 s"
+        ],
+        "near_time": [
+          "21 s",
+          "K",
+          "hq-tables, Table 3: under 88 %"
+        ],
+        "high_time": [
+          "13 s",
+          "K",
+          "hq-tables, Table 3: over 110 %, after it stops feeding"
+        ],
+        "sag_time": [
+          "2 s",
+          "K",
+          "hq-tables, Table 3: under 50 %"
+        ],
+        "low_frequency": [
+          "55.5 Hz",
+          "K",
+          "hq-tables, Table 5: 0.35 s at 55.5 Hz"
+        ],
+        "high_frequency": [
+          "61.7 Hz",
+          "K",
+          "hq-tables, Table 5: 0.35 s at 61.7 Hz"
+        ],
+        "frequency_time": [
+          "350 ms",
+          "K",
+          "hq-tables, Table 5"
+        ],
+        "good_low_frequency": [
+          "58.5 Hz",
+          "K",
+          "hq-tables, Table 5: 180 s at 58.5 Hz"
+        ],
+        "good_high_frequency": [
+          "61.5 Hz",
+          "K",
+          "hq-tables, Table 5: 180 s at 61.5 Hz"
+        ],
+        "aside_time": [
+          "180 s",
+          "K",
+          "hq-tables, Table 5"
+        ],
+        "low_stay": [
+          "20 s",
+          "K",
+          "hq-tables, Table 2: it stays on from 70 % to 88 % for 20 s"
+        ],
+        "least_stay": [
+          "10 s",
+          "K",
+          "hq-tables, Table 2: from 50 % to 70 % for 10 s"
+        ],
+        "sag_stay": [
+          "1 s",
+          "E",
+          "hq-tables, Table 2, as GAPS.md reads it: under 50 % it pauses, ready to go on, for a second"
+        ],
+        "aside_stay": [
+          "90 s",
+          "K",
+          "hq-tables, Table 4: from 61.5 to 61.7 Hz and from 57.5 to 58.5 Hz for 90 s"
+        ]
+      }
+    },
+    "fortisalberta": {
+      "title": "FortisAlberta, DER-01",
+      "column": "FortisAlberta",
+      "rules": {
+        "island": [
+          "2 s",
+          "E",
+          "plugs-class, H9: no time of FortisAlberta's own that the class records, so the class's 2 s"
+        ],
+        "near_time": [
+          "10 s",
+          "K",
+          "fortis, Table 1: under 88 %"
+        ],
+        "least_voltage": [
+          "45 %",
+          "K",
+          "fortis, Table 1: 0.16 s under 45 %"
+        ],
+        "low_frequency": [
+          "56.5 Hz",
+          "K",
+          "fortis, Table 2: 0.16 s at 56.5 Hz"
+        ],
+        "high_frequency": [
+          "62 Hz",
+          "K",
+          "fortis, Table 2: 0.16 s at 62 Hz"
+        ],
+        "good_low_frequency": [
+          "58.5 Hz",
+          "K",
+          "fortis, Table 2: 300 s at 58.5 Hz"
+        ],
+        "good_high_frequency": [
+          "61.2 Hz",
+          "K",
+          "fortis, Table 2: 300 s at 61.2 Hz"
+        ],
+        "aside_time": [
+          "300 s",
+          "K",
+          "fortis, Table 2"
+        ]
+      }
+    },
+    "hydro-one": {
+      "title": "Hydro One, DP-12-003",
+      "column": "Hydro One",
+      "rules": {
+        "island": [
+          "2 s",
+          "E",
+          "plugs-class, H9: no time of Hydro One's own that the class records, so the class's 2 s"
+        ],
+        "near_time": [
+          "5 s",
+          "K",
+          "hydro-one, Table 4: under 88 %"
+        ],
+        "high_time": [
+          "1 s",
+          "K",
+          "hydro-one, Table 4: over 110 %"
+        ],
+        "least_voltage": [
+          "45 %",
+          "K",
+          "hydro-one, Table 4: 0.16 s under 45 %"
+        ],
+        "low_frequency": [
+          "57 Hz",
+          "K",
+          "hydro-one, Table 5: 0.16 s under 57 Hz"
+        ],
+        "high_frequency": [
+          "62 Hz",
+          "K",
+          "hydro-one, Table 5: 0.16 s over 62 Hz"
+        ],
+        "good_low_frequency": [
+          "58.8 Hz",
+          "K",
+          "hydro-one, Table 5: 299 s under 58.8 Hz"
+        ],
+        "good_high_frequency": [
+          "61.2 Hz",
+          "K",
+          "hydro-one, Table 5: 299 s over 61.2 Hz"
+        ],
+        "aside_time": [
+          "299 s",
+          "K",
+          "hydro-one, Table 5"
+        ],
+        "jump_voltage": [
+          "130 %",
+          "K",
+          "hydro-one, Table 4: at once at 130 %"
+        ]
+      }
     }
   },
   "rules": {
@@ -210,17 +388,17 @@
     "weld_seen": [
       "80 V",
       "E",
-      "ours, bench/rooms.py: the link voltage 0.1 s after a welded contact closes, high enough that the chip can tell"
+      "ours, bench/stations.py: the link voltage 0.1 s after a welded contact closes, high enough that the chip can tell"
     ],
     "weld_sound": [
       "40 V",
       "E",
-      "ours, bench/rooms.py: the link voltage with one sound contact closed, low enough that it is not called welded"
+      "ours, bench/stations.py: the link voltage with one sound contact closed, low enough that it is not called welded"
     ],
     "sensing_share": [
       "98 %",
       "E",
-      "ours, bench/rooms.py: what the chip reads of the mains with the relays open, against what there is"
+      "ours, bench/stations.py: what the chip reads of the mains with the relays open, against what there is"
     ],
     "stage_period": [
       "98 %",
@@ -427,6 +605,10 @@
     "hydro-quebec": "Hydro-Quebec, E.12-07, in force 2025-07-10, 7.1 with Tables 2 and 3, read in its own French text on 20 December 2026. Its 6.1 asks for the overvoltage tests of IEEE 1547-2018, cl 7.4",
     "overvoltage": "IEEE 1547-2018, cl 7.4, as B. Enayati quotes it in a talk for the IEEE, 2018, slides 21 and 22: https://site.ieee.org/sas-pesias/files/2018/11/IEEE1547-and-DER-Interconnection-Babak-Enayati.pdf. The standard itself wasn't read",
     "design": "chosen or worked out for this device",
-    "typical": "a usual value for such a part or place, not read from a data sheet"
+    "typical": "a usual value for such a part or place, not read from a data sheet",
+    "fortis": "FortisAlberta, DER-01, 4.10.1 Tables 1 and 2, as the PLUGS micro-inverter class records them from the utility's own text on 19 December 2026 (settings_by_utility, H5, H6), https://fortisalberta.com/docs/default-source/default-document-library/der-01---fortisalberta-technical-interconnection-requirements---1p-der-under-150kw.pdf",
+    "hq-tables": "Hydro-Quebec, E.12-07, 7.1 Tables 2 and 3 and 7.2 Tables 4 and 5, as the PLUGS micro-inverter class records them from the utility's own text on 19 December 2026 (settings_by_utility, H5, H6, H7), https://hydroquebec.com/data/transenergie/pdf/e1207-eng.pdf",
+    "hydro-one": "Hydro One, DP-12-003 R0, Tables 4 and 5, as the PLUGS micro-inverter class records them from the utility's own text on 19 December 2026 (settings_by_utility, H5, H6), https://www.hydroone.com/businessservices_/generators_/Documents/Micro-embedded_Generation_Technical_Interconnection_Requirements.pdf",
+    "plugs-class": "PLUGS Alliance, the micro-inverter class, specification/classes/micro-inverter.json, rows H8 and H9, read on 20 December 2026. H9's 2 s is IEEE 1547 cl 8.1, read second-hand"
   }
 }

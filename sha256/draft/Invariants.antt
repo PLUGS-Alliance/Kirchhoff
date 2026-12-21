@@ -1,0 +1,23 @@
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+from Prim.Native.Nat use ℕ, ◌-◌, ◌<◌, ◌≤◌
+from Rattle.sha256.crate.given use block-compress-given
+from Rattle.sha256.specs use rounds, schedule
+from native.List use take
+from std.Path use ◌≡◌
+
+-- The schedule's words so far are the standard's, and the state is not yet touched. In the rounds, the working
+-- variables are the standard's after `r` rounds.
+abbrev pub block-compress {𝓁} : block-compress-given {𝓁, _}
+block-compress = record {
+  loop-t = λ now.
+      (now.state.new ≡ now.args.state.new) × (now.state.old ≡ now.args.state.old)
+      × (now.t ≤ 16) × (schedule now.t now.args.block.now ≡ take now.t now.w);
+  loop-t-2 = λ now.
+      (now.state.new ≡ now.args.state.new) × (now.state.old ≡ now.args.state.old)
+      × (16 ≤ now.t) × (now.t ≤ 64) × (schedule now.t now.args.block.now ≡ take now.t now.w);
+  loop-r = λ now.
+      (now.state.new ≡ now.args.state.new) × (now.state.old ≡ now.args.state.old)
+      × (now.r ≤ 64) × (schedule 64 now.args.block.now ≡ take 64 now.w)
+      × (now.v ≡ rounds now.r now.args.state.old now.args.k.now (schedule 64 now.args.block.now));
+}

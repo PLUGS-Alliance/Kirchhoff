@@ -1,0 +1,4 @@
+-- The proofs of the judge's contracts. Each goal is a case split on the comparisons, which grind_qf finds.
+from RattleGenerated.Prelude use ThisTarget
+pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic
+mod proofs ⦃this_target : ThisTarget⦄ where

@@ -21,59 +21,18 @@ import numpy as np
 
 import common, place
 
-STAGE = {'n': 7, 'name': 'neighbourhood', 'title': 'The neighbourhood',
-         'physical': 'Rev 2: a street of homes on one transformer, with a wire owner metering the transformer and the far customer',
-         'rev': 'Rev 0, digital'}
+STREET = place.place_file('neighbourhood')
+STAGE = STREET['stage']
+WHY_NOT_YET = STREET['why_not_yet']
 
-WHY_NOT_YET = ('The physical half needs a wire owner and one transformer: meters at the transformer and at the far '
-               "customer's service, the units in some homes on that street, and a year of 1-minute data. The island case "
-               "needs the twin's Rust rig with many inverters on one bus (GAPS 12), then a test station with 4 or more "
-               'units on one isolated transformer.')
-
-HOMES = 16
+HOMES = STREET['homes']
 KFT = 304.8
-ADOPTION = (0.0, 0.25, 0.5, 0.75, 1.0)
-SHARE = 0.05
+ADOPTION = tuple(STREET['adoption'])
+SHARE = STREET['share']['value']
 
 
 def inputs(ctx):
-    d = ctx.device
-    num = lambda text: float(text.split()[0])
-    I = place.Inputs()
-    feeder = 'plugs-models models/feeder/feeder.rk'
-    I.fixed('device_power', num(d['rating']['power'][0]), 'W', 'K', 'devices/micro-inverter.json, rating.power')
-    I.fixed('panel_dc', round(num(d['panel']['best_voltage'][0]) * num(d['panel']['best_current'][0]), 1), 'W', 'K',
-            "devices/micro-inverter.json, panel: the panel maker's sheet")
-    I.fixed('device_share', 0.932, 'share', 'E', 'GAPS.md, closed gap 13: 93.2 % on the weighted mean, from the twin')
-    I.fixed('range_a_top', 126, 'V', 'E', 'ANSI C84.1 Range A, service voltage, 120 V base; the standard not opened, the figure widely cited')
-    I.fixed('range_a_bottom', 114, 'V', 'E', 'ANSI C84.1 Range A, service voltage, 120 V base; the standard not opened, the figure widely cited')
-    I.fixed('normal_top', 125, 'V', 'K', f'{feeder} normal_top: CAN3-C235-83 via BC Hydro DS-ES55 Q2-03, p. 1')
-    I.fixed('nameplate', 1.0, 'of kVA', 'E', "the transformer's nameplate; a wire owner may run it hotter for an hour (stage 5 paper, GR-05)")
-    I.range('held_volts', 120, 122, 124, 'V', '?', f'{feeder} held_volts at midday (A)')
-    I.range('held_evening', 118, 120, 122, 'V', '?', 'a guess: the transformer held a little lower under the evening peak')
-    I.fixed('xfmr_kva', 50, 'kVA', '?', f'{feeder} xfmr_kva, the default case (A)')
-    I.range('pct_z', 1.5, 2.2, 3.0, '%', 'E', f'{feeder} pct_z: RESA Power LT4737, TVA (Johns 2013), EPRI OpenDSS')
-    I.range('xfmr_xr', 0.9, 1.5, 2.5, 'ratio', '?', f'{feeder} xfmr_xr (A)')
-    I.fixed('sec_r', 0.0874, 'ohm/kft', 'E', f'{feeder} sec_r: Southwire SPEC 83223, 4/0 Al, warmed to 35 degC')
-    I.fixed('sec_x', 0.041, 'ohm/kft', 'K', f'{feeder} sec_x: Southwire SPEC 83223')
-    I.range('sec_length', 30, 45, 60, 'm', '?', f'{feeder} sec_length (A)')
-    I.range('neutral_ratio', 1.3, 1.6, 1.9, 'ratio', 'E', f'{feeder} neutral_ratio: reduced-neutral triplex, 6201 alloy')
-    I.fixed('drop_r', 0.1737, 'ohm/kft', 'E', f'{feeder} drop_r: Southwire SPEC 83223, 1/0 Al, warmed to 35 degC')
-    I.fixed('drop_x', 0.044, 'ohm/kft', 'K', f'{feeder} drop_x: Southwire SPEC 83223')
-    I.range('drop_length', 15, 25, 40, 'm', '?', f'{feeder} drop_length (A)')
-    I.range('customers', 6, 8, 12, 'homes', '?', f'{feeder} customers (A); the stage keeps 6 to 12', low=6, high=12)
-    I.fixed('leg_odds', 0.5, 'chance', '?', f"{feeder} leg_draw: each unit lands on either leg at even odds (A); the far customer's first unit is on the leg watched")
-    I.range('sun', 0.85, 0.95, 0.99, 'share', '?', f'{feeder} sun: the hour as a share of full output, clear midday (A)', high=1.0)
-    I.range('midday_load', 150, 400, 1000, 'W', '?', f'{feeder} midday_load (A)')
-    I.range('evening_load', 1.5, 2.5, 4.0, 'kW', '?', "a guess: a home's share of the street's winter evening peak, after diversity")
-    I.range('home_spread', 0.64, 1, 1.57, 'ratio', '?', f'{feeder} home_spread: each home against the street (A)')
-    I.range('load_pf', 0.9, 0.95, 0.98, 'share', '?', f'{feeder} load_pf (A)', high=1.0)
-    I.range('roof_share', 0, 0.10, 0.30, 'share of homes', '?', 'a guess: homes on the street with a hardwired rooftop system', high=1.0)
-    I.range('rooftop', 4, 7, 10, 'kW', '?', 'a guess: the DC size of a rooftop system')
-    I.range('roof_derate', 0.75, 0.85, 0.9, 'share', '?', "a guess: a rooftop system's AC at clear midday over its DC size")
-    I.fixed('units', 1, 'a home', '?', 'a choice: one unit at every home that has one; two is also run')
-    I.fixed('kit_800', 800, 'W', 'K', f'{feeder} kit_w: the feeder model\'s kit, for the comparison only')
-    return I
+    return place.Inputs.load('neighbourhood', ctx.device)
 
 
 # ---- one street, many draws -----------------------------------------------------------------------------------------
@@ -150,7 +109,7 @@ def street(s, I, share=0.0, units=1, unit_w=None, roof=True, evening=False, legs
         load = np.where(here, s['evening_load'][:, None] * 1000 * s['spread'], 0.0)
     else:
         load = np.where(here, s['midday_load'][:, None] * s['spread'], 0.0)
-    tan = np.tan(np.arccos(s['load_pf']))[:, None]
+    tan = (np.sqrt(1 - s['load_pf'] * s['load_pf']) / s['load_pf'])[:, None]   # tan(acos(pf)), in plain arithmetic
     p_a = a + roof_w / 2 - load / 2
     p_b = b + roof_w / 2 - load / 2
     q = -load / 2 * tan
@@ -172,8 +131,9 @@ def street(s, I, share=0.0, units=1, unit_w=None, roof=True, evening=False, legs
     v_far = volts[:, 0] + rise(p_a, p_b, q)
     units_rise = rise(a, b, np.zeros_like(a))
     kva = s['xfmr_kva'] * 1000
-    leg_a = np.hypot(p_a.sum(1), q.sum(1))
-    leg_b = np.hypot(p_b.sum(1), q.sum(1))
+    sum_a, sum_b, sum_q = p_a.sum(1), p_b.sum(1), q.sum(1)
+    leg_a = np.sqrt(sum_a * sum_a + sum_q * sum_q)
+    leg_b = np.sqrt(sum_b * sum_b + sum_q * sum_q)
     export = (p_a + p_b).sum(1)
     return {'v_far': v_far, 'units_rise': units_rise, 'loading': np.maximum(leg_a, leg_b) / (kva / 2),
             'reverse': np.maximum(export, 0) / kva, 'units': count[:, 0] * units,
@@ -188,13 +148,14 @@ def alternate(number, count):
 
 
 def feeder_point(I, share):
-    s = {'n': 1, 'held_volts': np.array([122.0]), 'held_evening': np.array([122.0]), 'xfmr_kva': np.array([50.0]),
-         'pct_z': np.array([2.2]), 'xfmr_xr': np.array([1.5]), 'sec_r': np.array([0.0874]), 'sec_x': np.array([0.041]),
-         'sec_length': np.array([45.0]), 'neutral_ratio': np.array([1.6]), 'drop_r': np.array([0.1737]),
-         'drop_x': np.array([0.044]), 'drop_length': np.array([25.0]), 'customers': np.array([8.0]),
-         'sun': np.array([0.95]), 'midday_load': np.array([400.0]), 'evening_load': np.array([0.0]),
-         'load_pf': np.array([0.95]), 'roof_share': np.array([0.0]), 'roof_derate': np.array([0.0])}
-    s['homes'] = np.array([8])
+    """The feeder model's port-check case, each figure at its P50 (places/neighbourhood.json)."""
+    c = STREET['feeder_point_case']
+    s = {k: np.array([float(c[k])]) for k in ('held_volts', 'xfmr_kva', 'pct_z', 'xfmr_xr', 'sec_r', 'sec_x', 'sec_length',
+                                               'neutral_ratio', 'drop_r', 'drop_x', 'drop_length', 'customers', 'sun',
+                                               'midday_load', 'load_pf')}
+    s.update({'n': 1, 'held_evening': np.array([float(c['held_volts'])]), 'evening_load': np.array([0.0]),
+              'roof_share': np.array([0.0]), 'roof_derate': np.array([0.0])})
+    s['homes'] = np.array([c['homes']])
     s['spread'] = np.ones((1, HOMES))
     s['leg'] = np.ones((1, HOMES, 2), bool)
     s['has_roof'] = np.zeros((1, HOMES), bool)
@@ -202,11 +163,9 @@ def feeder_point(I, share):
     return street(s, I, share=share, unit_w=I['kit_800'] * 0.95, roof=False, legs=alternate)['v_far'][0]
 
 
-FEEDER_POINT = ((1.0, 122.398), (0.5, 122.230), (0.0, 121.727))
-FEEDER_RUNS = {   # 2,000 runs, seed 7, Reckon 1.0.0: plugs-models models/feeder/NOTES.md, First reads
-    0.0: {'v_far': (119.48, 121.57, 123.55), 'over_125': 0.0255, 'rise': None},
-    1.0: {'v_far': (120.27, 122.36, 124.42), 'over_125': 0.0545, 'rise': (0.35, 0.75, 1.29)},
-}
+FEEDER_POINT = tuple((pt['share'], pt['theirs']) for pt in STREET['feeder_point'])
+FEEDER_RUNS = {r['share']: {'v_far': tuple(r['v_far']), 'over_125': r['over_125'], 'rise': tuple(r['rise']) if r['rise'] else None}
+               for r in STREET['feeder_runs']}
 
 
 def feeder_runs(I, rng, n):
@@ -233,15 +192,8 @@ def gates(with_, without, evening_with, I, paired=True):
             'loading': (with_['loading'] > plate) | (evening_with['loading'] > plate)}
 
 
-GATE_WORDS = {
-    'high': ('the far customer stays at or under 126 V at midday', 'ANSI C84.1 Range A', 'E'),
-    'low': ('the far customer stays at or over 114 V on a winter evening', 'ANSI C84.1 Range A', 'E'),
-    'loading': ("the transformer stays inside its nameplate", "the transformer's nameplate (GR-05)", 'E'),
-}
-
-
-PAIRED = {'high': 'the units put the far customer over 126 V at midday, where it was not without them',
-          'loading': 'the units put the transformer past its nameplate, where it was not without them'}
+GATE_WORDS = {name: (g['words'], g['source'], g['mark']) for name, g in STREET['gates'].items()}
+PAIRED = STREET['paired']
 
 
 def run(ctx):
@@ -253,7 +205,7 @@ def run(ctx):
     nb = ctx.log(STAGE, 'street')
     src = 'the twin: the feeder model\'s linear method, with 250 W units and rooftop systems'
 
-    s = draw_street(I, place.numpy_rng(ctx, 'street'), n)
+    s = draw_street(I, place.stream(ctx, 'street'), n)
     none = street(s, I, share=0.0)
     evening = street(s, I, evening=True)
     shares = {}
@@ -319,8 +271,8 @@ def run(ctx):
         agree.append(ok)
         models.write('compare', f'the far customer at the P50s, {int(share * 100)} % of 8 homes with an 800 W kit',
                      ours=round(float(ours), 3), theirs=theirs, unit='V', tolerance=0.01, agree=ok,
-                     other='plugs-models models/feeder/NOTES.md, port-check, hand calculation (E)')
-    runs = feeder_runs(I, place.numpy_rng(ctx, 'feeder'), place.draws(ctx, full=4000, quick=600))
+                     other=STREET['feeder_point_source'])
+    runs = feeder_runs(I, place.stream(ctx, 'feeder'), place.draws(ctx, full=4000, quick=600))
     for share, theirs in FEEDER_RUNS.items():
         r = runs[share]
         ours = tuple(round(place.p(r['v_far'], q), 2) for q in (10, 50, 90))
@@ -328,20 +280,20 @@ def run(ctx):
         agree.append(ok)
         models.write('compare', f'the far customer, P10 / P50 / P90, {int(share * 100)} % of homes with an 800 W kit',
                      ours=list(ours), theirs=list(theirs['v_far']), unit='V', tolerance='0.15 V at P50', agree=ok,
-                     other='plugs-models models/feeder/NOTES.md, First reads, 2,000 runs, seed 7')
+                     other=STREET['feeder_runs_source'])
         over = float((r['v_far'] > I['normal_top']).mean())
         ok = bool(abs(over - theirs["over_125"]) <= 0.015)
         agree.append(ok)
         models.write('compare', f'the share of runs over 125 V, {int(share * 100)} % of homes with an 800 W kit',
                      ours=round(over, 4), theirs=theirs['over_125'], unit='share', tolerance=0.015, agree=ok,
-                     other='plugs-models models/feeder/NOTES.md, First reads, 2,000 runs, seed 7')
+                     other=STREET['feeder_runs_source'])
         if theirs['rise']:
             ours = tuple(round(place.p(r['units_rise'], q), 2) for q in (10, 50, 90))
             ok = bool(abs(ours[1] - theirs["rise"][1]) <= 0.10)
             agree.append(ok)
             models.write('compare', "the kits' own rise, P10 / P50 / P90, every home with an 800 W kit",
                          ours=list(ours), theirs=list(theirs['rise']), unit='V', tolerance='0.10 V at P50', agree=ok,
-                         other='plugs-models models/feeder/NOTES.md, First reads, 2,000 runs, seed 7')
+                         other=STREET['feeder_runs_source'])
     ratio = place.p(shares[1.0]['units_rise'], 50) / max(place.p(runs[1.0]['units_rise'], 50), 1e-9)
     models.write('note', 'this device against the feeder model\'s 800 W kit',
                  text=f"a 250 W unit in every home adds {ratio:.2f} times the rise of an 800 W kit in every home, at the "
@@ -359,7 +311,7 @@ def run(ctx):
         over = dict(case['set'])
         units = int(over.pop('units', 1))
         adoption = float(over.pop('adoption', 1.0))
-        cs = draw_street(I, place.numpy_rng(ctx, f'pool-{i}'), place.draws(ctx, full=2000, quick=400), over=over)
+        cs = draw_street(I, place.stream(ctx, f'pool-{i}'), place.draws(ctx, full=2000, quick=400), over=over)
         mid = street(cs, I, share=adoption, units=units)
         eve = street(cs, I, evening=True)
         g = gates(mid, None, eve, I, paired=False)
@@ -378,6 +330,7 @@ def run(ctx):
         'predictions_sha256': digest, 'why_not_yet': WHY_NOT_YET,
         'check': 'the check: predict now, measure at Rev 2', 'counterpart': 'a street on one transformer with a wire owner (Rev 2)',
         'next_step': "the island of many units on one transformer, in the twin's Rust rig (GAPS 12)",
+        'place_file': place.file_line('neighbourhood'),
     }
     return common.summary(ctx, STAGE, 'pass' if not failed else 'fail', sorted_['score'],
                           ['inputs', 'street', 'gates', 'models', 'pool'], **summary)

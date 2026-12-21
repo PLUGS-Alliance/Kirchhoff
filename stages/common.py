@@ -16,7 +16,9 @@ declaration. Nothing physical stands behind it.
 The grades are for learning. No grade here is a target, a reward or a ranking for anybody, for the first three passes of
 the loop at least (meta specification, 20 December 2026). They are read at the loop review, to choose what to fix next.
 """
-import datetime, hashlib, json, math, pathlib, random, subprocess
+import datetime, hashlib, json, math, pathlib, subprocess, sys
+
+import draw
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / 'results' / 'stages'
@@ -45,26 +47,47 @@ def stamp():
     """One stamp naming the five things a score rests on: the Specification, the test list, the Bench, the pool and the
     weights (meta specification, fix 2). A score without all five is not a score."""
     line, spec = specification()
-    pool = sorted(p for folder in ('bench/faults', 'results/faults', 'stages/pool') for p in (ROOT / folder).glob('**/*.json'))
-    weights = ROOT / 'bench' / 'weights.json'
+    # Where the limits file is, the Specification port says (bench/spec.py's limits_path).
+    sys.path.insert(0, str(ROOT / 'bench'))
+    import spec as port
+    limits = port.limits_path(spec['class'])
+    digits = STAMPS['digits']
+    pool = sorted(p for folder in STAMPS['pool'] for p in (ROOT / folder).glob('**/*' + STAMPS['pool_files']))
+    weights = WEIGHTS if (ROOT / WEIGHTS).exists() else STAMPS['weights_else']
+    tests = STAMPS['tests'].replace('{class}', spec['class'])
     # The Bench is named by what its graders say, not by a commit, so a score worked out again from the same code has the same stamp.
     grader = sorted(p for pattern in GRADER for p in ROOT.glob(pattern))
     whole = {
         'specification': line,
         'specification_files': spec['files'],
         # Our reading of it as figures, which every grader takes its limits from (bench/spec.py).
-        'limits': f"requirements/limits/{spec['class']}.json@" + sha((ROOT / 'requirements' / 'limits' / f"{spec['class']}.json").read_bytes(), 12),
-        'tests': 'requirements/micro-inverter.json@' + sha((ROOT / 'requirements' / 'micro-inverter.json').read_bytes(), 12),
-        'bench': f'{len(grader)} files of graders@' + sha(b''.join(p.read_bytes() for p in grader), 12),
-        'pool': f'{len(pool)} files@' + sha(b''.join(p.read_bytes() for p in pool), 12),
-        'weights': ('bench/weights.json@' + sha(weights.read_bytes(), 12)) if weights.exists() else 'bench/score.py@' + sha((ROOT / 'bench' / 'score.py').read_bytes(), 12),
+        'limits': f'{limits}@' + sha((ROOT / limits).read_bytes(), digits),
+        'tests': f'{tests}@' + sha((ROOT / tests).read_bytes(), digits),
+        'bench': f'{len(grader)} files of graders@' + sha(b''.join(p.read_bytes() for p in grader), digits),
+        'pool': f'{len(pool)} files@' + sha(b''.join(p.read_bytes() for p in pool), digits),
+        'weights': f'{weights}@' + sha((ROOT / weights).read_bytes(), digits),
     }
-    whole['id'] = sha(json.dumps(whole, sort_keys=True), 12)
+    whole['id'] = sha(json.dumps(whole, sort_keys=True), digits)
     return whole
 
 
-STAMP_KEYS = ('specification', 'tests', 'bench', 'pool', 'weights', 'id')
-GRADER = ('bench/*.py', 'stages/*.py', 'twin/src/*.rs', 'control/src/*.rt', 'control/specs/*.antt', 'firmware/src/*.rs', 'board/src/*.rt', 'circuit/src/*.rt')
+def world(wid):
+    """The facts of one of stages 1 to 5: worlds/<id>.json (the sellers, the line, the facility, the bench). Stages 6 to
+    10 read theirs from places/<id>.json."""
+    return json.loads((ROOT / 'worlds' / f'{wid}.json').read_text())
+
+
+def world_line(wid):
+    """The world file by path and hash, for a stage's summary."""
+    return f'worlds/{wid}.json@' + sha((ROOT / 'worlds' / f'{wid}.json').read_bytes(), STAMPS['digits'])
+
+
+# What the stamp names, and the fields every score's stamp must have: written once, in engine/engine.json's `stamp`, and
+# read by the engine, the Rattle stages and this file alike.
+ENGINE = json.loads((ROOT / 'engine' / 'engine.json').read_text())
+STAMPS, WEIGHTS = ENGINE['stamp'], ENGINE['score']['weights']
+STAMP_KEYS = tuple(STAMPS['keys'])
+GRADER = tuple(STAMPS['graders'])
 
 
 def stamped(row):
@@ -90,7 +113,8 @@ class Context:
         return Log(self, stage, part)
 
     def rng(self, salt=''):
-        return random.Random(f'{self.seed}:{salt}')
+        """The Draw port: one stream of random numbers for one part of a stage, from the run's seed and a salt."""
+        return draw.Draw(self.seed, salt)
 
 
 class Log:
@@ -130,18 +154,20 @@ class Log:
         return self.write('note', what, text=text)
 
 
+def quantile(s, q):
+    """The q-quantile of sorted draws, by linear interpolation: x = q (n - 1), then s[lo] + (s[hi] - s[lo]) (x - lo)."""
+    x = q * (len(s) - 1)
+    lo = math.floor(x)
+    hi = min(lo + 1, len(s) - 1)
+    return s[lo] + (s[hi] - s[lo]) * (x - lo)
+
+
 def spread(samples):
     """The 5th, 50th and 95th percentiles of a list of draws."""
     s = sorted(samples)
     if not s:
         raise SystemExit('a prediction with no draws')
-
-    def at(q):
-        x = q * (len(s) - 1)
-        lo = math.floor(x)
-        hi = min(lo + 1, len(s) - 1)
-        return s[lo] + (s[hi] - s[lo]) * (x - lo)
-    return {'p5': at(0.05), 'p50': at(0.5), 'p95': at(0.95), 'draws': len(s)}
+    return {'p5': quantile(s, 0.05), 'p50': quantile(s, 0.5), 'p95': quantile(s, 0.95), 'draws': len(s)}
 
 
 def register(ctx, stage, predictions):
@@ -163,6 +189,87 @@ def detection(misses, faulty, false_alarms, sound):
     if faulty == 0 or sound == 0:
         raise SystemExit('a detection score needs faulty cases and sound cases both')
     return max(0.0, 1 - misses / faulty - false_alarms / sound)
+
+
+# The exact chance that a reading with a normal error falls past a limit, for grading by expected counts rather than one
+# draw (review/findings.json, stage3-verdict-is-a-draw). erfc is W. J. Cody's rational Chebyshev approximation ("Rational
+# Chebyshev approximations for the error function", Mathematics of Computation 23, 1969; Netlib specfun CALERF), written
+# out step by step so that lifecycle/src/chance.rs gives the same bits: no math.erfc and no math.exp, whose digits are
+# the C library's.
+_ERFC_A = (3.16112374387056560e00, 1.13864154151050156e02, 3.77485237685302021e02, 3.20937758913846947e03, 1.85777706184603153e-1)
+_ERFC_B = (2.36012909523441209e01, 2.44024637934444173e02, 1.28261652607737228e03, 2.84423683343917062e03)
+_ERFC_C = (5.64188496988670089e-1, 8.88314979438837594e00, 6.61191906371416295e01, 2.98635138197400131e02, 8.81952221241769090e02,
+           1.71204761263407058e03, 2.05107837782607147e03, 1.23033935479799725e03, 2.15311535474403846e-8)
+_ERFC_D = (1.57449261107098347e01, 1.17693950891312499e02, 5.37181101862009858e02, 1.62138957456669019e03, 3.29079923573345963e03,
+           4.36261909014324716e03, 3.43936767414372164e03, 1.23033935480374942e03)
+_ERFC_P = (3.05326634961232344e-1, 3.60344899949804439e-1, 1.25781726111229246e-1, 1.60837851487422766e-2, 6.58749161529837803e-4,
+           1.63153871373020978e-2)
+_ERFC_Q = (2.56852019228982242e00, 1.87295284992346725e00, 5.27905102951428412e-1, 6.05183413124413191e-2, 2.33520497626869185e-3)
+
+
+_EXP_TERMS = (1.0, 1.0, 0.5, 0.16666666666666666, 0.041666666666666664, 0.008333333333333333, 0.001388888888888889, 0.0001984126984126984, 2.48015873015873e-05, 2.7557319223985893e-06, 2.755731922398589e-07, 2.505210838544172e-08, 2.08767569878681e-09, 1.6059043836821613e-10, 1.1470745597729725e-11, 7.647163731819816e-13, 4.779477332387385e-14)
+
+
+def exp_plain(x):
+    """e^x for x from -40 to 0 in plain arithmetic, the same bits in Python and Rattle: x = k ln 2 + r with |r| <= ln 2 / 2
+    (ln 2 in two parts, as fdlibm splits it), e^r by its Taylor series to the 16th term in Horner's order, then halved k
+    times. The C library's exp and Rattle's differ in the last bit on about one argument in 10,000 near a tie."""
+    k = math.floor(x / 0.6931471805599453 + 0.5)
+    r = (x - k * 0.6931471803691238) - k * 1.9082149292705877e-10
+    p = _EXP_TERMS[16]
+    for n in range(15, -1, -1):
+        p = p * r + _EXP_TERMS[n]
+    for _ in range(-k):
+        p *= 0.5
+    return p
+
+
+def erfc(x):
+    """1 - erf(x), to about 1e-16 relative, by Cody's three ranges: |x| <= 0.46875, up to 4, and past 4, with exp_plain
+    for Cody's exp. From |x| = 6 on, where erfc is under 2.2e-17, it is 0 (or 2 below -6), and a chance that small
+    changes no grade."""
+    y = abs(x)
+    if y <= 0.46875:
+        ysq = y * y if y > 1.11e-16 else 0.0
+        num, den = _ERFC_A[4] * ysq, ysq
+        for k in range(3):
+            num = (num + _ERFC_A[k]) * ysq
+            den = (den + _ERFC_B[k]) * ysq
+        return 1.0 - x * (num + _ERFC_A[3]) / (den + _ERFC_B[3])
+    if y >= 6.0:
+        result = 0.0      # under 2.2e-17: taken as 0
+    else:
+        if y <= 4.0:
+            num, den = _ERFC_C[8] * y, y
+            for k in range(7):
+                num = (num + _ERFC_C[k]) * y
+                den = (den + _ERFC_D[k]) * y
+            result = (num + _ERFC_C[7]) / (den + _ERFC_D[7])
+        else:
+            ysq = 1.0 / (y * y)
+            num, den = _ERFC_P[5] * ysq, ysq
+            for k in range(4):
+                num = (num + _ERFC_P[k]) * ysq
+                den = (den + _ERFC_Q[k]) * ysq
+            result = ysq * (num + _ERFC_P[4]) / (den + _ERFC_Q[4])
+            result = (5.6418958354775628695e-1 - result) / y
+        ysq = math.trunc(y * 16.0) / 16.0
+        rest = (y - ysq) * (y + ysq)
+        result = exp_plain(-ysq * ysq) * exp_plain(-rest) * result
+    return 2.0 - result if x < 0 else result
+
+
+def normal_tail(z):
+    """The chance that a standard normal draw is over z: erfc(z / sqrt 2) / 2."""
+    return 0.5 * erfc(z * 0.7071067811865476)
+
+
+def either(chances):
+    """The chance that at least one of independent events happens: 1 - the product of (1 - p), in order from 1."""
+    none = 1.0
+    for p in chances:
+        none *= 1.0 - p
+    return 1.0 - none
 
 
 def tester(right, faulty, false_alarms, sound, craft):

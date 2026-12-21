@@ -1,0 +1,17 @@
+{
+ "bond_most": 0.1,
+ "withstand_leak": 0.001,
+ "insulation_least": 100000000.0,
+ "touch_current": 0.0005,
+ "far_time": 0.16,
+ "high_frequency": 61.0,
+ "wait": 300.0,
+ "island": 0.16,
+ "distortion": 0.05,
+ "direct": 0.005,
+ "touch_time": 0.1,
+ "touch_voltage": 34.0,
+ "stage_period": 0.98,
+ "switch_on_share": 0.6,
+ "most_line_voltage": 132.0
+}

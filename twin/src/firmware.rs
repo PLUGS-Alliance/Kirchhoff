@@ -1,7 +1,8 @@
-//! The firmware room: the real program for the chip, run on the chip's model, in the rig.
+//! The firmware station: the real program for the chip, run on the chip's model, in the rig.
 
 use crate::findings::{most, note};
 use crate::plan::{self, Plan};
+use crate::profile;
 use crate::soc::{self, Booted, Joined, Pins, Start};
 use crate::trip::save;
 use device::amount::{read, round, si};
@@ -54,6 +55,9 @@ fn steps_at(device: &Device, ohms: f64) -> Result<u32, String> {
 
 /// Writes what the firmware takes from the device file, as Rust: the pins, the clocks and the control code's numbers.
 pub fn settings(device: &Device, out: &str) -> Result<bool, String> {
+    if profile::index(device)? != 0 {
+        return Err(String::from("the firmware carries every profile: write its settings from the device file without one"));
+    }
     let plan = plan::read(device)?;
     let set = plan::settings(device, &plan)?;
     let hertz = device.si("chip.clock", Quantity::Frequency)?;
@@ -102,15 +106,17 @@ pub fn settings(device: &Device, out: &str) -> Result<bool, String> {
     ] {
         text.push_str(&format!("pub const {}: u32 = {};\n", name, value));
     }
-    let l = &set.limits;
-    text.push_str("\npub const SETTINGS: Settings = Settings {\n    limits: Limits {\n");
-    for (name, value) in [
-        ("shortest", l.shortest), ("longest", l.longest), ("least", l.least), ("low", l.low), ("high", l.high), ("most", l.most),
-        ("far", l.far as u32), ("near", l.near as u32), ("wait", l.wait),
-    ] {
-        text.push_str(&format!("        {}: {},\n", name, value));
+    // Each profile's window, in the order of the device file's list. The first start picks one of them, and the firmware
+    // keeps it for good.
+    let names = profile::names(device)?;
+    text.push_str(&format!("\n/// The settings profiles: {}.\npub const PROFILES: [Limits; {}] = [\n", names.join(", "), names.len()));
+    for name in &names {
+        let other = profile::named(device, name)?;
+        let limits = plan::limits(&other, &plan::read(&other)?)?;
+        text.push_str(&format!("    {},\n", limits_text(&limits, "    ")));
     }
-    text.push_str("    },\n    contacts: Contacts {\n");
+    text.push_str("];\n");
+    text.push_str(&format!("\npub const SETTINGS: Settings = Settings {{\n    limits: {},\n    contacts: Contacts {{\n", limits_text(&set.limits, "    ")));
     let c = &set.contacts;
     for (name, value) in [("check", c.check), ("volts", c.volts), ("close", c.close), ("open", c.open), ("usual", c.usual), ("moved", c.moved)] {
         text.push_str(&format!("        {}: {},\n", name, value));
@@ -141,6 +147,20 @@ pub fn settings(device: &Device, out: &str) -> Result<bool, String> {
     text.push_str("};\n");
     save(out, "settings.rs", &text)?;
     Ok(true)
+}
+
+/// One profile's window as Rust, its lines set in by so much.
+fn limits_text(l: &control::Limits, by: &str) -> String {
+    let mut text = String::from("Limits {\n");
+    for (name, value) in [
+        ("shortest", l.shortest), ("longest", l.longest), ("quick", l.quick), ("slow", l.slow), ("least", l.least), ("low", l.low),
+        ("high", l.high), ("most", l.most), ("far", l.far as u32), ("near", l.near as u32), ("above", l.above as u32),
+        ("aside", l.aside as u32), ("sag", l.sag as u32), ("wait", l.wait), ("touch", l.touch),
+    ] {
+        text.push_str(&format!("{}    {}: {},\n", by, name, value));
+    }
+    text.push_str(&format!("{}    sags: {},\n{}    swells: {},\n{}}}", by, l.sags, by, l.swells, by));
+    text
 }
 
 /// Starts the chip from nothing and says what it does, for whoever works on the firmware.
@@ -241,6 +261,60 @@ impl Quiet {
     }
 }
 
+/// Somebody looks at the lamp for long enough to see two pauses, and counts the flashes between them.
+fn flashes(quiet: &mut Quiet, plan: &Plan) -> usize {
+    while quiet.time < 1.0 {
+        quiet.step(plan);
+    }
+    let (from, mut lit, mut rises) = (quiet.time, quiet.joined.chip.out().lamp, Vec::new());
+    while quiet.time < from + 11.0 {
+        quiet.step(plan);
+        let now = quiet.joined.chip.out().lamp;
+        if now && !lit {
+            rises.push(quiet.time);
+        }
+        lit = now;
+    }
+    let mut short = 100.0;
+    for k in 1..rises.len() {
+        if rises[k] - rises[k - 1] < short {
+            short = rises[k] - rises[k - 1];
+        }
+    }
+    let (mut count, mut counted) = (0, 0);
+    let mut began = false;
+    for k in 1..rises.len() {
+        count += 1;
+        if rises[k] - rises[k - 1] > 1.4 * short {
+            if began {
+                counted = count;
+            }
+            began = true;
+            count = 0;
+        }
+    }
+    counted
+}
+
+/// What a record of the settings profile holds in the one-time area, as the firmware writes it.
+fn record(k: u32) -> [u32; 2] {
+    [0x5A5A_0000 | k, !(0x5A5A_0000 | k)]
+}
+
+/// What may try to change the settings profile after the first start.
+#[derive(Clone, Copy)]
+enum Change {
+    /// Another link at the header, or none, or two.
+    Link([Option<bool>; 2]),
+    /// A debugger at the header programs another profile's record.
+    Debugger(u32),
+    /// A fault in the program runs the flash's program step with another profile's record, or with zeros.
+    Program(u32),
+    Zeros,
+    /// A fault in the program writes a word into the record without the program step.
+    Stray(u32),
+}
+
 /// What goes wrong in the chip on purpose, while it feeds the wires.
 #[derive(Clone, Copy)]
 enum Harm {
@@ -253,8 +327,8 @@ enum Harm {
     Stray,
 }
 
-/// The room for the firmware: what a real program has to do besides the trip, which is the next room's.
-pub fn room(device: &Device, out: &str, firmware: &str) -> Result<bool, String> {
+/// The station for the firmware: what a real program has to do besides the trip, which is the next station's.
+pub fn station(device: &Device, out: &str, firmware: &str) -> Result<bool, String> {
     let plan = plan::read(device)?;
     let set = plan::settings(device, &plan)?;
     let booted = soc::load(device, &plan, firmware)?;
@@ -402,6 +476,105 @@ pub fn room(device: &Device, out: &str, firmware: &str) -> Result<bool, String> 
     rows.push((String::from("unlocked_chips_tried"), format!("{}", trials.len() - 1)));
     rows.push((String::from("unlocked_chips_that_feed"), format!("{}", opens)));
 
+    // The settings profile. The new chip above started for the first time with the link for this file's profile, and keeps it.
+    // Nothing after that changes it: not another link, not a write to the one-time area, whoever makes it. Zeros over the record
+    // are the one write that the flash takes, and they leave no profile, so the inverter never feeds.
+    let k = profile::index(device)? as u32;
+    let count = profile::names(device)?.len() as u32;
+    let other = (k + 1) % 4;
+    let mut changes = Vec::new();
+    for j in 0..5 {
+        if j != k as usize {
+            let name = if j < 4 { format!("the link moved to the one for profile {}", j) } else { String::from("the link taken away") };
+            changes.push((name, Change::Link(soc::link(j))));
+        }
+    }
+    changes.push((String::from("both pins linked"), Change::Link([Some(false), Some(true)])));
+    changes.push((format!("a debugger writes the record of profile {}", other), Change::Debugger(other)));
+    changes.push((format!("the program writes the record of profile {}", other), Change::Program(other)));
+    changes.push((String::from("the program writes a word of the record without the program step"), Change::Stray(other)));
+    changes.push((String::from("the program writes zeros over the record"), Change::Zeros));
+    let (mut moved, mut kept_rows) = (0, Vec::new());
+    for (name, change) in &changes {
+        let mut quiet = Quiet::new(&plan, &set, &booted, 21);
+        let chip = &mut quiet.joined.chip;
+        match *change {
+            Change::Link(held) => soc::strap(chip, held),
+            Change::Debugger(j) => {
+                chip.burn(chip::ONCE, record(j)[0], record(j)[1], true);
+            }
+            Change::Program(j) => {
+                chip.burn(chip::ONCE, record(j)[0], record(j)[1], false);
+            }
+            Change::Zeros => {
+                chip.burn(chip::ONCE, 0, 0, false);
+            }
+            Change::Stray(j) => chip.stray(chip::ONCE, record(j)[0]),
+        }
+        // It starts again, as after a loss of power.
+        chip.lock(shut);
+        quiet.waited(&plan);
+        let feeds = quiet.until(&plan, true, 0.5).is_some();
+        let kept = quiet.joined.chip.peek(booted.symbols.profile);
+        let right = match change {
+            Change::Zeros => kept == 255 && !feeds,
+            _ => kept == k && feeds,
+        };
+        if !right {
+            moved += 1;
+            faults.push(format!("{}, and the program keeps profile {} and {}", name, kept, if feeds { "feeds" } else { "doesn't feed" }));
+        }
+        kept_rows.push(format!("    {{\"what\": \"{}\", \"profile\": {}, \"feeds\": {}}}", name, kept, feeds));
+    }
+    // A new chip takes the profile of its link at its first start, and none without one link.
+    let mut wrong_first = 0;
+    let mut firsts = Vec::new();
+    for j in 0..6 {
+        let held = if j < 5 { soc::link(j) } else { [Some(true), Some(false)] };
+        let fresh = soc::load_with(device, &plan, firmware, held)?;
+        let kept = fresh.chip.peek(fresh.symbols.profile);
+        let want = if (j as u32) < count { j as u32 } else { 255 };
+        let mut quiet = Quiet::new(&plan, &set, &fresh, 22);
+        quiet.waited(&plan);
+        let feeds = quiet.until(&plan, true, 0.5).is_some();
+        let written = fresh.chip.peek_once(chip::ONCE);
+        let right = kept == want && feeds == (want != 255) && (want == 255 && written == 0xFFFF_FFFF || want != 255 && written == record(want)[0]);
+        if !right {
+            wrong_first += 1;
+            faults.push(format!("a new chip with link {} keeps profile {} and {}", j, kept, if feeds { "feeds" } else { "doesn't feed" }));
+        }
+        firsts.push(format!("    {{\"link\": {}, \"profile\": {}, \"feeds\": {}}}", j, kept, feeds));
+        // One that started without a link takes one at the first start that has it, and keeps that.
+        if j == 4 {
+            let mut quiet = Quiet::new(&plan, &set, &fresh, 23);
+            soc::strap(&mut quiet.joined.chip, soc::link(other as usize));
+            quiet.joined.chip.lock(shut);
+            quiet.waited(&plan);
+            let later = quiet.joined.chip.peek(fresh.symbols.profile);
+            soc::strap(&mut quiet.joined.chip, soc::link(k as usize));
+            quiet.joined.chip.lock(shut);
+            quiet.waited(&plan);
+            let after = quiet.joined.chip.peek(fresh.symbols.profile);
+            if later != other || after != other {
+                wrong_first += 1;
+                faults.push(format!("a chip that first started with no link keeps profile {}, and then {}, and not {}", later, after, other));
+            }
+        }
+    }
+    // With no profile, the lamp gives eight flashes.
+    let mut quiet = Quiet::new(&plan, &set, &soc::load_with(device, &plan, firmware, [None, None])?, 6);
+    quiet.waited(&plan);
+    let none_flashes = flashes(&mut quiet, &plan);
+    if none_flashes != 8 {
+        faults.push(format!("the lamp gives {} flashes and not 8: no settings profile", none_flashes));
+    }
+    rows.push((String::from("profile"), format!("{}", k)));
+    rows.push((String::from("profile_changes_tried"), format!("{}", changes.len())));
+    rows.push((String::from("profile_changes_that_took"), format!("{}", moved)));
+    rows.push((String::from("profile_changes"), format!("[\n{}\n  ]", kept_rows.join(",\n"))));
+    rows.push((String::from("first_starts"), format!("[\n{}\n  ]", firsts.join(",\n"))));
+    rows.push((String::from("no_profile_flashes"), format!("{}", none_flashes)));
+
     // What the lamp says. A person counts the flashes, and the number has to be the right one.
     let (mut codes, mut misread) = (Vec::new(), 0);
     for (name, want, harm, locks) in [
@@ -418,37 +591,7 @@ pub fn room(device: &Device, out: &str, firmware: &str) -> Result<bool, String> 
             Some(Harm::Spoiled) => quiet.joined.chip.spoil(chip::FLASH + 4 * 41, 3),
             _ => {}
         }
-        while quiet.time < 1.0 {
-            quiet.step(&plan);
-        }
-        // Somebody looks on for long enough to see two pauses, and counts the flashes between them.
-        let (from, mut lit, mut rises) = (quiet.time, quiet.joined.chip.out().lamp, Vec::new());
-        while quiet.time < from + 11.0 {
-            quiet.step(&plan);
-            let now = quiet.joined.chip.out().lamp;
-            if now && !lit {
-                rises.push(quiet.time);
-            }
-            lit = now;
-        }
-        let mut short = 100.0;
-        for k in 1..rises.len() {
-            if rises[k] - rises[k - 1] < short {
-                short = rises[k] - rises[k - 1];
-            }
-        }
-        let (mut count, mut counted) = (0, 0);
-        let mut began = false;
-        for k in 1..rises.len() {
-            count += 1;
-            if rises[k] - rises[k - 1] > 1.4 * short {
-                if began {
-                    counted = count;
-                }
-                began = true;
-                count = 0;
-            }
-        }
+        let counted = flashes(&mut quiet, &plan);
         if counted != want {
             misread += 1;
             faults.push(format!("the lamp gives {} flashes and not {}: {}", counted, want, name));
@@ -467,7 +610,7 @@ pub fn room(device: &Device, out: &str, firmware: &str) -> Result<bool, String> 
         faults.push(String::from("the thermistor is 10 % from the limit, on the cool side, and the inverter is off"));
     }
 
-    // Room in the memories.
+    // Station in the memories.
     let chip = &quiet.joined.chip;
     let symbols = &booted.symbols;
     let spare = device.si("chip.stack_left", Quantity::Share)?;
@@ -505,6 +648,9 @@ pub fn room(device: &Device, out: &str, firmware: &str) -> Result<bool, String> 
     all.push(most(&["part:U6"], "longest run of the control's interrupt", calm.longest * 1.0e6, booted.most_busy * 1.0e6, "us"));
     all.push(most(&["part:U6"], "numbers that the lamp gives wrong, of four: the power in tenths, heat, a damaged program, an unlocked chip", misread as f64, 0.0, ""));
     all.push(most(&["part:J3", "part:U6"], "chips that the factory hasn't locked and that feed the wires, of six", opens as f64, 0.0, ""));
+    all.push(most(&["part:J3", "part:U6"], &format!("changes after the first start that change the settings profile, of {}", changes.len()), moved as f64, 0.0, ""));
+    all.push(most(&["part:J3", "part:U6"], "new chips that keep another profile than their link picks, or feed with none, of six", wrong_first as f64, 0.0, ""));
+    all.push(most(&["part:U6"], "flashes of the lamp with no settings profile, against 8", (none_flashes as f64 - 8.0).abs(), 0.0, ""));
     for (name, took, held, coils) in &harms {
         let within = 1000.0 * if name.starts_with("the thermistor") { 10.0 * most_off } else if name.starts_with("a bit") { 100.0 * most_off } else { most_off };
         all.push(most(&["part:U6"], &format!("{}: time until the drivers are off", name), *took * 1000.0, within, "ms"));

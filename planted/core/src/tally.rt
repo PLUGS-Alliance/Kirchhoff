@@ -1,0 +1,66 @@
+//! The tallies of a set of planted changes, with their contracts. A case is its name, whether it is faulty, and
+//! whether it was refused. A faulty case that was not refused is missed; a sound one that was refused is a false
+//! alarm. Each list is exactly the names that its rule picks, in their order, so the counts that tests/control.py and
+//! tests/planted.py print come from these rules and nothing else; and the counts hold: no more missed than faulty
+//! (proofs/Count.antt), no more false alarms than sound ones, and every case is faulty or sound.
+
+use std::string::String;
+use std::vec::Vec;
+
+/// The names of the faulty cases.
+pub fn faulty(cases: &[(String, (bool, bool))]) -> Vec<String>
+    ensures { result ≡ specs.faulty cases.now }
+{
+    let mut out = Vec::new();
+    for one in cases {
+        if one.1.0 {
+            out.push(one.0.clone());
+        }
+    }
+    out
+}
+
+/// The names of the sound cases.
+pub fn sound(cases: &[(String, (bool, bool))]) -> Vec<String>
+    ensures { result ≡ specs.sound cases.now }
+{
+    let mut out = Vec::new();
+    for one in cases {
+        if !one.1.0 {
+            out.push(one.0.clone());
+        }
+    }
+    out
+}
+
+/// The names of the faulty cases that nothing refused.
+pub fn missed(cases: &[(String, (bool, bool))]) -> Vec<String>
+    ensures { result ≡ specs.missed cases.now }
+    ensures fewer { specs.size result ≤ specs.size (specs.faulty cases.now) }
+{
+    let mut out = Vec::new();
+    for one in cases {
+        if one.1.0 {
+            if !one.1.1 {
+                out.push(one.0.clone());
+            }
+        }
+    }
+    out
+}
+
+/// The names of the sound cases that something refused.
+pub fn alarms(cases: &[(String, (bool, bool))]) -> Vec<String>
+    ensures { result ≡ specs.alarms cases.now }
+    ensures fewer { specs.size result ≤ specs.size (specs.sound cases.now) }
+{
+    let mut out = Vec::new();
+    for one in cases {
+        if !one.1.0 {
+            if one.1.1 {
+                out.push(one.0.clone());
+            }
+        }
+    }
+    out
+}

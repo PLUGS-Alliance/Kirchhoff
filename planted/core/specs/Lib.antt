@@ -1,0 +1,38 @@
+-- What planted changes promise (src/ask.rt, src/tally.rt).
+
+from Prim.Native.Nat use ℕ
+from native.List use length
+from RattleGenerated.Prelude use Bool, List, [], cond, false, true, ◌++◌, ◌∷◌
+
+-- Whether no station asked so far refused.
+abbrev pub none : List Bool → Bool
+none [] = true
+none (x ∷ rest) = cond x false (none rest)
+
+-- Whether the next station is asked: always for a sound change, and for a faulty one while none has refused it.
+abbrev pub asks : Bool → List Bool → Bool
+asks faulty refused = cond faulty (none refused) true
+
+-- The names of the faulty cases. A case is (name, (faulty, refused)).
+abbrev pub faulty : List (List ℕ × (Bool × Bool)) → List (List ℕ)
+faulty [] = []
+faulty (x ∷ rest) = cond x.1.0 [ x.0 ] [] ++ faulty rest
+
+-- The names of the sound cases.
+abbrev pub sound : List (List ℕ × (Bool × Bool)) → List (List ℕ)
+sound [] = []
+sound (x ∷ rest) = cond x.1.0 [] [ x.0 ] ++ sound rest
+
+-- The names of the faulty cases that nothing refused.
+abbrev pub missed : List (List ℕ × (Bool × Bool)) → List (List ℕ)
+missed [] = []
+missed (x ∷ rest) = cond x.1.0 (cond x.1.1 [] [ x.0 ]) [] ++ missed rest
+
+-- The names of the sound cases that something refused.
+abbrev pub alarms : List (List ℕ × (Bool × Bool)) → List (List ℕ)
+alarms [] = []
+alarms (x ∷ rest) = cond x.1.0 [] (cond x.1.1 [ x.0 ] []) ++ alarms rest
+
+-- How many names a list holds.
+abbrev pub size : List (List ℕ) → ℕ
+size xs = length xs

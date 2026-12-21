@@ -1,0 +1,26 @@
+//! Which runs a profile's lane makes: each profile with each step of the lane, profile by profile. The contract says
+//! that the list is the spec's `pairs`, and that a run (profile, step) stands in it exactly once when both are counted
+//! below their lists' lengths, and never otherwise. So no station of the profile's lane is left out for a profile, and
+//! none runs twice.
+
+use std::vec::Vec;
+
+ghost { from native.Bool use ltb };
+
+/// The runs of the profiles' lanes, each a profile and a step, both counted from 0.
+pub fn each_profile(profiles: usize, steps: usize) -> Vec<(usize, usize)>
+    ensures { result ≡ specs.pairs profiles steps }
+    ensures once { (p s : ℕ) → specs.times p s result ≡ cond (ltb p profiles && ltb s steps) 1 0 }
+{
+    let mut out = Vec::new();
+    let mut p = 0;
+    while p < profiles {
+        let mut s = 0;
+        while s < steps {
+            out.push((p, s));
+            s += 1;
+        }
+        p += 1;
+    }
+    out
+}

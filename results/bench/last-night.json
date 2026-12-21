@@ -46,9 +46,9 @@
   "mass": 1.2427
  },
  "least_margin": "noise, net:L: noise over the limit for homes, at 1602 kHz: 37.7 of 0 dB",
- "rooms": [
+ "stations": [
   {
-   "room": "stage",
+   "station": "stage",
    "verdict": "pass",
    "says": "at the peak it fills for 54% and empties for 40% of a period",
    "broken": [],
@@ -78,7 +78,7 @@
    ]
   },
   {
-   "room": "ratings",
+   "station": "ratings",
    "verdict": "pass",
    "says": "steady currents and voltages beside the sheets",
    "broken": [],
@@ -119,7 +119,7 @@
    ]
   },
   {
-   "room": "loads",
+   "station": "loads",
    "verdict": "pass",
    "says": "250.23 W sent and 20.8 W lost at full load; 93.06% on the weighted mean",
    "broken": [],
@@ -160,7 +160,7 @@
    ]
   },
   {
-   "room": "surge",
+   "station": "surge",
    "verdict": "fail",
    "says": "the hardest hit is Q5, voltage in a surge of 6 kV: 925 of 600 V",
    "broken": [
@@ -312,28 +312,28 @@
    ]
   },
   {
-   "room": "closing",
+   "station": "closing",
    "verdict": "not run",
    "says": "the design has no relay in both lines, so there is nothing to run",
    "broken": [],
    "nearest": []
   },
   {
-   "room": "weld",
+   "station": "weld",
    "verdict": "not run",
    "says": "the design has no relay in both lines, so there is nothing to run",
    "broken": [],
    "nearest": []
   },
   {
-   "room": "sensing",
+   "station": "sensing",
    "verdict": "not run",
    "says": "the design has no relay in both lines, so there is nothing to run",
    "broken": [],
    "nearest": []
   },
   {
-   "room": "unplugged",
+   "station": "unplugged",
    "verdict": "fail",
    "says": "the blades have 41 V or less from 0.1 s on",
    "broken": [
@@ -353,7 +353,7 @@
    "nearest": []
   },
   {
-   "room": "noise",
+   "station": "noise",
    "verdict": "fail",
    "says": "38 dB over the limit for homes at its worst",
    "broken": [
@@ -383,7 +383,7 @@
    "nearest": []
   },
   {
-   "room": "trip",
+   "station": "trip",
    "verdict": "pass",
    "says": "PASS: the longest of 5104 islands lived 124.3 ms, and the rule allows 160 ms.",
    "broken": [],
@@ -424,7 +424,7 @@
    ]
   },
   {
-   "room": "heat",
+   "station": "heat",
    "verdict": "fail",
    "says": "about 82 degC in the box; the nearest to its limit is D2 at 148 of 125 degC",
    "broken": [
@@ -833,7 +833,7 @@
    {
     "id": "M4",
     "name": "Hot-day output",
-    "how": "graded: the least room under a part's greatest temperature at 50 degC and full load, estimated",
+    "how": "graded: the least headroom under a part's greatest temperature at 50 degC and full load, estimated",
     "key": "heat",
     "value": 0.01,
     "weight": 0.15,
@@ -862,7 +862,7 @@
    {
     "id": "M7",
     "name": "Margin on the hard limits",
-    "how": "graded: the least room under any hard limit, as a share of it",
+    "how": "graded: the least headroom under any hard limit, as a share of it",
     "key": "margin",
     "value": 0.01,
     "weight": 0.2,
@@ -878,7 +878,7 @@
     "id": "M8",
     "name": "Builds that pass",
     "how": "shown, weight 0 until PLUGS sets one: the share of 500 draws of the uncertain figures in which the hand-formula checks hold",
-    "value": 97.6,
+    "value": 96.4,
     "unit": "%",
     "weight": 0,
     "graded": false
@@ -934,7 +934,7 @@
    "price_usd": 38.685,
    "mass_g": 319.688,
    "least_margin": "noise, net:L: noise over the limit for homes, at 1602 kHz: 37.7 of 0 dB",
-   "builds_that_pass": 0.976
+   "builds_that_pass": 0.964
   },
   "index_reference": 0.8088,
   "index_best": null,
@@ -953,10 +953,11 @@
    "specification/classes/micro-inverter.json": "08be0db8ee2b8d31471fff7485829d655ea0d44022430b35fa31d1d564b95127",
    "specification/common.json": "b583be2918be0508564c13b184861b2d95b28370a1bd83d3189ca4cddfbb5820"
   },
-  "tests": "requirements/micro-inverter.json@f863236f3e08",
-  "bench": "52 files of graders@cc1f028fffcc",
-  "pool": "15 files@d7a9e42fa161",
+  "limits": "requirements/limits/micro-inverter.json@ef3bd5a77b68",
+  "tests": "requirements/micro-inverter.json@1802ac126bc7",
+  "bench": "192 files of graders@6bbc502d1577",
+  "pool": "26 files@6dfbf90cc9ee",
   "weights": "bench/weights.json@477975a134f1",
-  "id": "b0cb4a15ec72"
+  "id": "92de46a01459"
  }
 }

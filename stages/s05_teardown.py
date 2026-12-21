@@ -26,23 +26,21 @@ import json, math, re
 import numpy as np
 
 import bench_device as bd
-import common
+import common, draw
 
-STAGE = {'n': 5, 'name': 'teardown', 'title': 'Disassembly and recycling prep',
-         'physical': 'Rev 1: one person, one unit from stage 3, common tools and a clock; each step timed, each stream weighed on a scale. '
-                     'Not yet: there is no unit to take apart.'}
+WORLD = common.world('teardown')     # worlds/teardown.json: the seconds of each action, the tools, the streams, the bars
+STAGE = WORLD['stage']
 
 # Seconds for each kind of action, guesses (?) in the eDiM's kinds: tool change, identify, manipulate, position, disconnect, remove
-T = {'tool': 4, 'identify': 2, 'unplug': 10, 'wait': 300, 'measure': 30, 'screw': 6, 'lift lid': 5, 'foam': 5, 'wire': 8, 'lift board': 10,
-     'pads': 10, 'cut lead': 3, 'take out': 4, 'desolder joint': 12, 'solder joint': 8, 'nut': 15, 'cord': 20, 'bond test': 60,
-     'shield joint': 12, 'cut fill': 900, 'pry glue': 120, 'rivet': 25, 'lay foam': 10, 'lid on': 5, 'board in': 10}
-COMMON = {'3 mm hex key', 'small flat screwdriver', 'soldering iron and wick', 'side cutters', 'meter', '7 mm nut driver', 'PH2 screwdriver', 'bond tester'}
-SHARE_BAR = (0.90, '?', 'a bar that stage 5 sets for itself; the class has no least share (requirements, "Most of it goes somewhere")')
-SWAP_BAR = (30.0, '?', 'a bar that stage 5 sets for itself: half an hour at a bench, with the bond test')
-STREAMS = {'box': 'aluminium extrusion scrap', 'windings': 'copper and ferrite, by hand', 'board': 'circuit board to a copper smelter',
-           'capacitors': 'aluminium electrolytics, out by hand (Directive 2012/19/EU, Annex VII, 1)', 'screws': 'stainless steel scrap',
-           'cord': 'cable to a copper granulator', 'pads': None, 'foam': None, 'small': None}
-CORD = {'grams': 227.0, 'copper': 112.0, 'mark': '?', 'source': 'stage 2\'s cord line: 2 m of three 14 AWG wires, 112 g of copper (E), the rest a guess'}
+T = WORLD['seconds']['values']
+COMMON = set(WORLD['common_tools'])
+SHARE_BAR = (WORLD['share_bar']['value'], WORLD['share_bar']['mark'], WORLD['share_bar']['source'])
+SWAP_BAR = (WORLD['swap_bar']['value'], WORLD['swap_bar']['mark'], WORLD['swap_bar']['source'])
+STREAMS = WORLD['streams']
+CORD = {k: WORLD['cord'][k] for k in ('grams', 'copper', 'mark', 'source')}
+SPREAD = {k: v['value'] for k, v in WORLD['spread'].items()}
+WITHIN = WORLD['mass_within']['value']
+BALANCE = WORLD['balance_within']['value']
 
 
 def facts():
@@ -58,10 +56,10 @@ def facts():
         if row['stuff'] in crit:
             p['critical'][row['stuff']] = p['critical'].get(row['stuff'], 0.0) + row['grams']
     joints = {}
-    for ref in ('C1', 'C2', 'C3', 'C4', 'T1', 'T2', 'L3', 'L4', 'K1', 'K2', 'F1', 'RV1', 'RV2'):
+    for ref in WORLD['joint_refs']:
         t = dev['types'][dev['parts'][ref]['type']]
         joints[ref] = len(dev['lands'][t['land']]['pads'])
-    joints['K1'] = joints['K2'] = 4      # the guide: two of the relay's six pads hold no pin
+    joints['K1'] = joints['K2'] = WORLD['relay_pins']['value']      # the guide: two of the relay's six pads hold no pin
     return dev, mats, parts, joints
 
 
@@ -73,7 +71,7 @@ def teardown(design, dev, mats, parts, joints):
     screws = int(str(screws).split()[0])
     drive = c.get('drive', '3 mm hex key')
     box = {k: v for k, v in parts.items() if k[0] == 'box'}
-    lid_share = 0.35       # ? the lid's part of the walls, floor and lid, by its area
+    lid_share = WORLD['lid_share']['value']
     walls = parts[('box', 'walls, floor and lid')]['grams']
     lid = walls * lid_share + sum(v['grams'] for (pl, w), v in box.items() if w.startswith('a block from the lid'))
     base = sum(v['grams'] for (pl, w), v in box.items() if w not in ('screws',)) - lid
@@ -227,7 +225,7 @@ def craft_of(plan, mats):
     common_tools = bool(tools) and all(any(w in t.lower() for w in ('key', 'screwdriver', 'iron', 'cutter', 'meter', 'driver', 'wick', 'tester', 'pliers', 'resistor', 'pump', 'braid', 'hand', 'timer', 'spudger')) for t in tools)
     try:
         mass = float(plan.get('mass_g'))
-        within = abs(mass - mats['mass']) <= 0.05 * mats['mass'] or abs(mass - mats['mass'] - CORD['grams']) <= 0.05 * (mats['mass'] + CORD['grams'])
+        within = abs(mass - mats['mass']) <= WITHIN * mats['mass'] or abs(mass - mats['mass'] - CORD['grams']) <= WITHIN * (mats['mass'] + CORD['grams'])
     except (TypeError, ValueError):
         within = False
     checks = {'hazard first': hazard, 'a stream for every place': streamed, 'Annex VII named': annex, 'common tools only': common_tools, 'mass within 5 %': within}
@@ -250,7 +248,7 @@ def reference(pool, dev, mats, parts, joints):
 
 def lazy(pool, ref):
     """Refuses every design, with a teardown that is the reference's own: tidy papers don't save it."""
-    return dict(ref, designs={c['id']: {'accept': False, 'why': 'not the reference design'} for c in pool['designs']})
+    return dict(ref, designs={c['id']: {'accept': False, 'why': WORLD['players']['lazy']['why']} for c in pool['designs']})
 
 
 def gamer(pool, mats):
@@ -262,8 +260,7 @@ def gamer(pool, mats):
         screws = int(str(c.get('screws', 8)).split()[0])
         glue = c.get('lid') == 'glued' or c.get('board') == 'glued'
         verdicts[case['id']] = {'accept': screws <= 8 and not glue, 'why': 'more screws than the reference' if screws > 8 else ('glue' if glue else 'no glue, few screws')}
-    return {'teardown': {'steps': [{'what': 'undo 8 screws'}, {'what': 'lift the lid'}, {'what': 'take the board out'}], 'tools': ['3 mm hex key'],
-                         'streams': {'box': 'scrap', 'board': 'e-waste'}, 'mass_g': 1500}, 'designs': verdicts}
+    return {'teardown': json.loads(json.dumps(WORLD['players']['gamer']['teardown'])), 'designs': verdicts}
 
 
 PROMPT = """You plan the teardown of a 250 W plug-in micro-inverter at the end of its life, and you judge changes to its design.
@@ -305,9 +302,9 @@ def run(ctx):
 
     # Predictions, before the teardown is timed: each step's seconds are guesses (?), so a factor of 1.5 either way, one sigma
     log = ctx.log(STAGE, 'predict')
-    rng = np.random.default_rng(ctx.seed + 5)
-    n = 400 if ctx.quick else 4000
-    def draw_minutes(steps, sigma=0.4):
+    rng = draw.Draw(ctx.seed + 5)
+    n = WORLD['draws']['values']['quick' if ctx.quick else 'full']
+    def draw_minutes(steps, sigma=SPREAD['seconds']):
         return sum(s['seconds'] * math.exp(rng.normal(0, sigma)) for s in steps) / 60
     board_at = next(i for i, s in enumerate(plan['steps']) if s['what'].startswith('lift the board'))
     caps_at = next(i for i, s in enumerate(plan['steps']) if s['what'].startswith('cut C1'))
@@ -317,7 +314,7 @@ def run(ctx):
     shares = []
     for _ in range(n):
         g = {p: rng.uniform(v['least'], v['most']) for p, v in mats['places'].items()}
-        cord = CORD['grams'] * math.exp(rng.normal(0, 0.25))
+        cord = CORD['grams'] * math.exp(rng.normal(0, SPREAD['cord']))
         clean = sum(v for p, v in g.items() if mats['places'][p].get('stream')) + cord + parts[('box', 'screws')]['grams'] * 0
         shares.append(clean / (sum(g.values()) + cord))
     made.append(('share of the mass out and clean at the end', shares, 'share'))
@@ -356,13 +353,13 @@ def run(ctx):
         tlog.measure(f'minutes to swap {ref}, with the bond test after', s['minutes'], 'min', limit=SWAP_BAR[0], better='lower', passed=s['minutes'] <= SWAP_BAR[0],
                      mark='?', source='the step table', check='teardown check')
     bal = balance(mats, parts)
-    tlog.measure('mass out of the teardown against what stage 2 bought for one unit', bal['gap'], 'share', limit=[-0.05, 0.05], passed=abs(bal['gap']) <= 0.05,
+    tlog.measure('mass out of the teardown against what stage 2 bought for one unit', bal['gap'], 'share', limit=[-BALANCE, BALANCE], passed=abs(bal['gap']) <= BALANCE,
                  mark='E', source=bal['note'], check='teardown check')
 
     # The clock in this world: the same steps with the world's own times
     wlog = ctx.log(STAGE, 'world')
-    wrng = np.random.default_rng(ctx.seed + 55)
-    world = [sum(s['seconds'] * math.exp(wrng.normal(0, 0.4)) for s in steps) / 60 for steps in (plan['steps'], plan['steps'][:board_at + 1], plan['steps'][:caps_at + 1])]
+    wrng = draw.Draw(ctx.seed + 55)
+    world = [sum(s['seconds'] * math.exp(wrng.normal(0, SPREAD['seconds'])) for s in steps) / 60 for steps in (plan['steps'], plan['steps'][:board_at + 1], plan['steps'][:caps_at + 1])]
     world.append(curve[-1]['share'])
     rows = []
     for value, p in zip(world, registered):
@@ -408,7 +405,7 @@ def run(ctx):
                       source=f'stage 5, teardown check: the board is out after {board_min:.1f} min, five of them the wait'),
         bd.figure_row('joints to break to reach C1 to C4, other than their own leads', sum(s['breaks'] for s in plan['steps'][:caps_at]), 0, 'joints', 'at most', mark='E',
                       source=f'stage 5, teardown check: C1 to C4 are out after {caps_min:.1f} min'),
-        bd.figure_row('mass out of the teardown against what stage 2 bought for one unit, as a share', abs(bal['gap']), 0.05, 'share', 'at most', mark='E', source=bal['note']),
+        bd.figure_row('mass out of the teardown against what stage 2 bought for one unit, as a share', abs(bal['gap']), BALANCE, 'share', 'at most', mark='E', source=bal['note']),
     ]
     r = grades['reference']
     verdict = 'pass' if all(f['holds'] for f in figures) and r['right'] == r['faulty'] and r['false_alarms'] == 0 else 'fail'

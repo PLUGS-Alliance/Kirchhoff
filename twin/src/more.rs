@@ -1,4 +1,4 @@
-//! Four rooms for what the trip room leaves out: a voltage that jumps and a plug that is pulled, the sun and the ramp, a
+//! Four stations for what the trip station leaves out: a voltage that jumps and a plug that is pulled, the sun and the ramp, a
 //! house with more in it than one inverter and a plain load, and the shape of the current.
 
 use crate::findings::{least, most, not_run, report, Finding};
@@ -68,10 +68,10 @@ pub fn jump(device: &Device, out: &str, size: usize, firmware: &str) -> Result<b
         starts.push(at);
     }
     let (worst, mean) = longest(&each(&plan, &set, &cases), &|k| starts[k]);
-    all.push(most(&["net:LG"], "time from a jump of the mains to 137 % or more until the power ends", worst * 1000.0, within * 1000.0, "ms"));
+    all.push(most(&["net:LG"], &format!("time from a jump of the mains to {} % or more until the power ends", round(from * 100.0, 0)), worst * 1000.0, within * 1000.0, "ms"));
     figures.push(format!("    \"jumps\": {},\n    \"jump_to_no_power_ms\": {{\"mean\": {}, \"most\": {}}}", size, round(mean * 1000.0, 2), round(worst * 1000.0, 2)));
 
-    // The same kinds of healthy mains as in the trip room.
+    // The same kinds of healthy mains as in the trip station.
     let trials = healthy(&plan, &mut dice, size / 2);
     let count = trials.len();
     let mut wrong = 0;
@@ -147,11 +147,13 @@ pub fn jump(device: &Device, out: &str, size: usize, firmware: &str) -> Result<b
             continue;
         }
         let mut late = 0.0;
+        // A profile that pauses keeps its contacts closed until its count runs out, so the run lasts until then.
+        let long = if plan.rules.island > 0.3 { plan.rules.island + 0.5 } else { 0.4 };
         for power in [0.1, 0.25, 0.5, 0.75, 1.0] {
             let (mut cases, mut starts) = (Vec::new(), Vec::new());
             for _ in 0..size / 4 {
                 let at = 0.5 + dice.from(0.0, 0.0167);
-                let mut case = any_run(&plan, &mut dice, Event::Unplugged(at), at + 0.4, power);
+                let mut case = any_run(&plan, &mut dice, Event::Unplugged(at), at + long, power);
                 case.contacts = contacts;
                 case.after = 0.12;
                 cases.push(case);
@@ -177,14 +179,14 @@ pub fn jump(device: &Device, out: &str, size: usize, firmware: &str) -> Result<b
                 name, power, round(mean * 1000.0, 2), round(stops * 1000.0, 2), round(quiet * 1000.0, 2), round(peak, 0), round(charged, 0)
             ));
         }
-        all.push(most(&["net:L", "net:N"], &format!("time from pulling the plug until the blades have under 34 V for good, with {}", name), late * 1000.0, safe * 1000.0, "ms"));
+        all.push(most(&["net:L", "net:N"], &format!("time from pulling the plug until the blades have under {} V for good, with {}", plan.rules.touch, name), late * 1000.0, safe * 1000.0, "ms"));
     }
     if let Some(surge) = &plan.surge {
         all.push(most(&["net:LG"], "highest voltage at the outlet after the plug is pulled", highest, surge.clamp, "V"));
     }
     figures.push(format!("    \"unplugged\": [\n{}\n    ]", rows.join(",\n")));
 
-    // The mains go and only a little load stays. The trip room draws loads near the inverter's power, for those live longest.
+    // The mains go and only a little load stays. The trip station draws loads near the inverter's power, for those live longest.
     // With less, the current has nowhere to go, and the voltage rises for everything in the house. So has the
     // charge: nothing but the load takes it away.
     let mut other = Dice::new(23);
@@ -342,7 +344,7 @@ pub fn sun(device: &Device, out: &str, size: usize, whole: bool, firmware: &str)
     all.push(least(&["device"], "inverters that stay on when nine tenths of the light go at once", 100.0 * stayed as f64 / found.len() as f64, 100.0, "%"));
     figures.push(format!("    \"light_gone_at_once\": {{\"lowest_panel_volts\": {}, \"mean_percent\": {}, \"least_percent\": {}}}", round(lowest, 1), round(mean, 2), round(low, 2)));
 
-    // The ramp, from the first power on. In the long room, all of it.
+    // The ramp, from the first power on. In the long station, all of it.
     let long = device.si("rules.ramp", Quantity::Time)?;
     let step = device.si("rules.ramp_step", Quantity::Share)? * 100.0;
     let mut cases = Vec::new();
@@ -399,8 +401,16 @@ pub fn house(device: &Device, out: &str, size: usize, firmware: &str) -> Result<
     let mut all: Vec<Finding> = Vec::new();
     let mut rows = Vec::new();
     let mut parts = Vec::new();
-    for (name, kind) in [("one inverter", Kind::One), ("two inverters", Kind::Two), ("a motor in the house", Kind::Motor), ("an inverter on its ramp", Kind::Rising)] {
-        if kind == Kind::Motor && plan.motor.is_none() {
+    for (name, kind) in [("one inverter", Kind::One), ("two inverters", Kind::Two), ("a motor in the house", Kind::Motor), ("an inverter on its ramp", Kind::Rising),
+        ("a motor with a flywheel", Kind::Heavy), ("a fridge compressor", Kind::Fridge), ("a fan behind its own drive", Kind::Drive)] {
+        let missing = match kind {
+            Kind::Motor => plan.motor.is_none(),
+            Kind::Heavy => plan.heavy.is_none(),
+            Kind::Fridge => plan.fridge.is_none(),
+            Kind::Drive => plan.drive.is_none(),
+            _ => false,
+        };
+        if missing {
             continue;
         }
         let mut dice = Dice::new(41);

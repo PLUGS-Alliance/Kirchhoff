@@ -1,4 +1,4 @@
-//! What the rooms need of the device file, read once. Each room gets SI floats for its simulator from here, and the
+//! What the stations need of the device file, read once. Each station gets SI floats for its simulator from here, and the
 //! control code gets its whole numbers.
 
 use crate::soc::{self, Booted};
@@ -50,6 +50,34 @@ pub struct MotorPlan {
     pub speed: f64,
     pub torque: f64,
     pub inertia: f64,
+    /// The load goes with the speed to this power: 2 for a fan or a pump, 0 for a piston.
+    pub law: f64,
+    /// A second winding across the first, with a capacitor in series, if the motor runs with one.
+    pub aux: Option<Winding>,
+}
+
+/// The second winding of a motor that runs with a capacitor: its resistance and its own inductance, its turns against those of
+/// the main winding, and the capacitor in series with it.
+#[derive(Clone, Copy)]
+pub struct Winding {
+    pub ohms: f64,
+    pub leak: f64,
+    pub turns: f64,
+    pub farads: f64,
+}
+
+/// A fan or a pump behind a rectifier and its own drive. The drive takes the same power whatever the voltage on its capacitor,
+/// until that falls under `least`, and starts again over `again`. `ohms` is what holds back the rectifier's current.
+/// `start` is the share of the mains' peak that its capacitor holds when a case begins (the device file's
+/// `house.drive_start`).
+#[derive(Clone, Copy)]
+pub struct DrivePlan {
+    pub farads: f64,
+    pub ohms: f64,
+    pub watts: f64,
+    pub least: f64,
+    pub again: f64,
+    pub start: f64,
 }
 
 /// What holds a surge at the outlet: the volts at which it passes 1 mA, and those at which it passes so many amperes.
@@ -78,6 +106,27 @@ pub struct Rules {
     pub nuisance: f64,
     /// Over this part of the nominal peak, the power has to end at once.
     pub jump: f64,
+    /// The profile's own bands. The frequency's own window, inside the far one, and how long the frequency may stay between
+    /// the two. The time from `high_voltage` on, and the far time for the frequency. Without them the file's own bands are
+    /// these: no window between, and the near and far times.
+    pub good_low_frequency: f64,
+    pub good_high_frequency: f64,
+    pub aside_time: f64,
+    pub high_time: f64,
+    pub frequency_time: f64,
+    /// Where the profile pauses under `least_voltage`: how long it may pause there until it trips. From `high_voltage` on,
+    /// `high_time` is the time until the trip, paused or not.
+    pub sag_time: Option<f64>,
+    /// How long it has to stay on, where the profile says so: under `low_voltage`, under the middle of the low band, aside,
+    /// and under `least_voltage` while it pauses.
+    pub low_stay: f64,
+    pub least_stay: f64,
+    pub aside_stay: f64,
+    pub sag_stay: f64,
+    /// What a person may touch at the blades of a plug, in volts, from `rules.touch_voltage`. The unplug test counts the time
+    /// until the blades stay under it, and the guard takes a reading with no crossing at it or over it for no grid. Without the
+    /// rule it is 0: nothing may stand there.
+    pub touch: f64,
 }
 
 pub struct Plan {
@@ -134,6 +183,11 @@ pub struct Plan {
     /// The resistance that empties the filter's capacitors when the relays are open.
     pub bleed_ohms: f64,
     pub motor: Option<MotorPlan>,
+    /// Three more kinds of motor for the house: the same motor with a flywheel, a fridge's compressor with its capacitor, and a fan
+    /// behind its own drive.
+    pub heavy: Option<MotorPlan>,
+    pub fridge: Option<MotorPlan>,
+    pub drive: Option<DrivePlan>,
     /// The most that the panel can give at each four hundredth of full light, in watts, and the voltage at which it does.
     pub bests: Vec<(f64, f64)>,
     /// The chip with its firmware, if the rig is to run that. Without it, the rig runs the control code as it's compiled
@@ -159,6 +213,68 @@ fn motor(device: &Device) -> Result<Option<MotorPlan>, String> {
         speed,
         torque: device.si("house.motor_shaft", Quantity::Power)? / speed,
         inertia: 2.0 * device.si("house.motor_energy", Quantity::Energy)? / (speed * speed),
+        // A fan or a pump: its load goes with the square of the speed.
+        law: 2.0,
+        aux: None,
+    }))
+}
+
+/// The house's motor with a flywheel, as on a saw: the same motor and load, holding `house.heavy_energy` at its speed.
+fn heavy(device: &Device, motor: &Option<MotorPlan>) -> Result<Option<MotorPlan>, String> {
+    let one = match motor {
+        Some(one) => *one,
+        None => return Ok(None),
+    };
+    if !device.has("house.heavy_energy") {
+        return Ok(None);
+    }
+    let inertia = 2.0 * device.si("house.heavy_energy", Quantity::Energy)? / (one.speed * one.speed);
+    Ok(Some(MotorPlan {
+        stator: one.stator, rotor: one.rotor, stator_henries: one.stator_henries, rotor_henries: one.rotor_henries, shared: one.shared,
+        pairs: one.pairs, speed: one.speed, torque: one.torque, inertia, law: one.law, aux: None,
+    }))
+}
+
+/// A fridge's compressor: the windings of the house's motor, with a second winding and its capacitor that stay in while it runs.
+/// It turns at its own speed, with its own load and rotor. A piston's load is much the same at any speed.
+fn fridge(device: &Device, motor: &Option<MotorPlan>) -> Result<Option<MotorPlan>, String> {
+    let one = match motor {
+        Some(one) => *one,
+        None => return Ok(None),
+    };
+    if !device.has("house.fridge_capacitor") {
+        return Ok(None);
+    }
+    let speed = device.count("house.fridge_turns")? as f64 * 2.0 * 3.141592653589793 / 60.0;
+    Ok(Some(MotorPlan {
+        stator: one.stator, rotor: one.rotor, stator_henries: one.stator_henries, rotor_henries: one.rotor_henries, shared: one.shared,
+        pairs: device.count("house.fridge_pole_pairs")? as f64,
+        speed,
+        torque: device.si("house.fridge_shaft", Quantity::Power)? / speed,
+        inertia: 2.0 * device.si("house.fridge_energy", Quantity::Energy)? / (speed * speed),
+        law: 0.0,
+        aux: Some(Winding {
+            ohms: device.si("house.fridge_aux", Quantity::Resistance)?,
+            leak: device.si("house.fridge_aux_leak", Quantity::Inductance)?,
+            turns: device.si("house.fridge_aux_turns", Quantity::Share)?,
+            farads: device.si("house.fridge_capacitor", Quantity::Capacitance)?,
+        }),
+    }))
+}
+
+/// A fan or a pump behind a rectifier and its own drive.
+fn drive(device: &Device) -> Result<Option<DrivePlan>, String> {
+    if !device.has("house.drive_power") {
+        return Ok(None);
+    }
+    let volts = |name: &str| device.si(&format!("house.{}", name), Quantity::Voltage);
+    Ok(Some(DrivePlan {
+        farads: device.si("house.drive_capacitor", Quantity::Capacitance)?,
+        ohms: device.si("house.drive_ohms", Quantity::Resistance)?,
+        watts: device.si("house.drive_power", Quantity::Power)?,
+        least: volts("drive_least")?,
+        again: volts("drive_again")?,
+        start: device.si("house.drive_start", Quantity::Share)?,
     }))
 }
 
@@ -414,6 +530,17 @@ pub fn read(device: &Device) -> Result<Plan, String> {
             distortion: share("rules.distortion")?,
             nuisance: share("rules.nuisance")?,
             jump: if device.has("rules.jump_voltage") { share("rules.jump_voltage")? } else { 1.37 },
+            good_low_frequency: if device.has("rules.good_low_frequency") { hertz("rules.good_low_frequency")? } else { hertz("rules.low_frequency")? },
+            good_high_frequency: if device.has("rules.good_high_frequency") { hertz("rules.good_high_frequency")? } else { hertz("rules.high_frequency")? },
+            aside_time: if device.has("rules.aside_time") { seconds("rules.aside_time")? } else { 0.0 },
+            high_time: if device.has("rules.high_time") { seconds("rules.high_time")? } else { seconds("rules.near_time")? },
+            frequency_time: if device.has("rules.frequency_time") { seconds("rules.frequency_time")? } else { seconds("rules.far_time")? },
+            sag_time: if device.has("rules.sag_time") { Some(seconds("rules.sag_time")?) } else { None },
+            low_stay: if device.has("rules.low_stay") { seconds("rules.low_stay")? } else { 0.0 },
+            least_stay: if device.has("rules.least_stay") { seconds("rules.least_stay")? } else { 0.0 },
+            aside_stay: if device.has("rules.aside_stay") { seconds("rules.aside_stay")? } else { 0.0 },
+            sag_stay: if device.has("rules.sag_stay") { seconds("rules.sag_stay")? } else { 0.0 },
+            touch: if device.has("rules.touch_voltage") { device.si("rules.touch_voltage", Quantity::Voltage)? } else { 0.0 },
         },
         switching: hertz("stage.switching")?,
         phases: count("stage.phases")?,
@@ -462,6 +589,9 @@ pub fn read(device: &Device) -> Result<Plan, String> {
         },
         bleed_ohms: bleed(device, &contacts)?,
         motor: motor(device)?,
+        heavy: heavy(device, &motor(device)?)?,
+        fridge: fridge(device, &motor(device)?)?,
+        drive: drive(device)?,
         bests: Vec::new(),
         relays: contacts,
         surge: surge(device, true)?,
@@ -490,11 +620,6 @@ pub fn settings(device: &Device, plan: &Plan) -> Result<Settings, String> {
     let nanoseconds = |path: &str| -> Result<u32, String> { Ok(device.get(path, Quantity::Time)? as u32) };
     let share = |path: &str| -> Result<f64, String> { device.si(path, Quantity::Share) };
     let count = |path: &str| -> Result<u32, String> { Ok(device.count(path)? as u32) };
-    let cycle = |path: &str| -> Result<f64, String> { Ok(1.0e9 / device.si(path, Quantity::Frequency)?) };
-    let square = |path: &str| -> Result<u32, String> {
-        let steps = device.si(path, Quantity::Share)? * plan.volts / plan.line_step;
-        Ok((steps * steps) as u32)
-    };
     // With no relay in either line there is nothing to check and nothing to wait for.
     let panel_steps = |path: &str| -> Result<u32, String> {
         let scale = plan.panel_step * plan.panel_volts / (plan.panel_volts - plan.panel_lost);
@@ -559,17 +684,7 @@ pub fn settings(device: &Device, plan: &Plan) -> Result<Settings, String> {
         bounds,
         hunt,
         ramp,
-        limits: Limits {
-            shortest: cycle("control.high_frequency")? as u32,
-            longest: cycle("control.low_frequency")? as u32,
-            least: square("control.least_voltage")?,
-            low: square("control.low_voltage")?,
-            high: square("control.high_voltage")?,
-            most: square("control.most_voltage")?,
-            far: count("control.far")? as u16,
-            near: count("control.near")? as u16,
-            wait: count("control.wait")?,
-        },
+        limits: limits(device, plan)?,
         tick: nanoseconds("control.tick")?,
         blank: nanoseconds("control.blank")?,
         late: nanoseconds("control.late")?,
@@ -602,5 +717,49 @@ pub fn settings(device: &Device, plan: &Plan) -> Result<Settings, String> {
         stage: (2.0 * plan.coil_henries * plan.switching / (plan.phases * plan.stage_share) * 1000.0) as u32,
         top: plan.top,
         most_duty: (share("control.most_on")? * plan.top as f64) as u32,
+    })
+}
+
+/// The trip guard's window and counts. A profile that names no window of its own for the frequency has none between, and one
+/// that names no pause doesn't pause.
+pub fn limits(device: &Device, plan: &Plan) -> Result<Limits, String> {
+    let count = |path: &str| -> Result<u32, String> { Ok(device.count(path)? as u32) };
+    let cycle = |path: &str| -> Result<u32, String> { Ok((1.0e9 / device.si(path, Quantity::Frequency)?) as u32) };
+    let square = |path: &str| -> Result<u32, String> {
+        let steps = device.si(path, Quantity::Share)? * plan.volts / plan.line_step;
+        Ok((steps * steps) as u32)
+    };
+    let small = |path: &str| -> Result<u16, String> {
+        let n = count(path)?;
+        if n > 65535 { Err(format!("{} is more readings than the guard counts", path)) } else { Ok(n as u16) }
+    };
+    let shortest = cycle("control.high_frequency")?;
+    let longest = cycle("control.low_frequency")?;
+    let near = small("control.near")?;
+    let swells = device.has("control.swell");
+    // What may stand on the blades of a plug, from the rules, as a mean square in the converter's steps. With no crossing of
+    // zero, a reading at it or over it isn't the grid. Without a touch limit it is 0, so each half-cycle with no crossing is far out.
+    let touch = {
+        let steps = plan.rules.touch / plan.line_step;
+        (steps * steps) as u32
+    };
+    Ok(Limits {
+        shortest,
+        longest,
+        quick: if device.has("control.good_high_frequency") { cycle("control.good_high_frequency")? } else { shortest },
+        slow: if device.has("control.good_low_frequency") { cycle("control.good_low_frequency")? } else { longest },
+        least: square("control.least_voltage")?,
+        low: square("control.low_voltage")?,
+        high: square("control.high_voltage")?,
+        most: square("control.most_voltage")?,
+        far: small("control.far")?,
+        near,
+        above: if swells { small("control.swell")? } else if device.has("control.above") { small("control.above")? } else { near },
+        aside: if device.has("control.aside") { small("control.aside")? } else { 0 },
+        sag: if device.has("control.sag") { small("control.sag")? } else { 0 },
+        sags: device.has("control.sag"),
+        swells,
+        wait: count("control.wait")?,
+        touch,
     })
 }

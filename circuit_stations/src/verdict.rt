@@ -1,0 +1,16 @@
+//! A station's verdict, with its contract: a station passes exactly when every one of its findings holds, so its verdict
+//! comes from its findings and from nothing else. A finding holds when its value keeps to its limit
+//! (`station::finding`), and its limit is read through the `Limits` port.
+
+/// Whether every finding holds.
+#[total]
+pub fn passes(holds: &[bool]) -> bool
+    ensures { result ≡ specs.all_hold holds.now }
+{
+    for &one in holds {
+        if !one {
+            return false;
+        }
+    }
+    true
+}

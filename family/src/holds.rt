@@ -1,0 +1,56 @@
+//! What the builder promises of a device's parts, as a check that is proved to mean it.
+//!
+//! The device holds each part of the hand-in that the builder kept, and each of its parts is one of those or one of
+//! the board's. `build` runs this check on each device that it returns, so a device that broke the promise would be
+//! refused, and `specs/Lib.antt` says what a true answer means. A name is compared as its bytes.
+
+use std::string::String;
+
+/// Whether `name` is among `names`.
+fn among(names: &[String], name: &String) -> bool
+    ensures { result ≡ true → specs.Among names.now name.now }
+{
+    let mut i = 0;
+    while i < names.len() {
+        if names[i].as_bytes() == name.as_bytes() {
+            return true;
+        }
+        i += 1;
+    }
+    false
+}
+
+/// Whether each of `names` is among `all`.
+fn each_among(names: &[String], all: &[String]) -> bool
+    ensures { result ≡ true → specs.EachAmong names.now all.now }
+{
+    let mut i = 0;
+    while i < names.len() {
+        if !among(all, &names[i]) {
+            return false;
+        }
+        i += 1;
+    }
+    true
+}
+
+/// Whether each of `names` is among `one` or among `other`.
+fn each_among_either(names: &[String], one: &[String], other: &[String]) -> bool
+    ensures { result ≡ true → specs.EachAmongEither names.now one.now other.now }
+{
+    let mut i = 0;
+    while i < names.len() {
+        if !among(one, &names[i]) && !among(other, &names[i]) {
+            return false;
+        }
+        i += 1;
+    }
+    true
+}
+
+/// Whether the parts of `device` are those of `hand_in` and, besides them, only some of `board`.
+pub fn holds(device: &[String], hand_in: &[String], board: &[String]) -> bool
+    ensures { result ≡ true → specs.Holds device.now hand_in.now board.now }
+{
+    each_among(hand_in, device) && each_among_either(device, hand_in, board)
+}

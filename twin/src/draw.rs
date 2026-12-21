@@ -1,4 +1,4 @@
-//! The schematic room: draws the device file's schematic through the same edits that an agent uses, so the same checks
+//! The schematic check: draws the device file's schematic through the same edits that an agent uses, so the same checks
 //! apply. Each edit goes to a log, and the server can open that log as a board.
 
 use device::amount::read;
@@ -209,7 +209,7 @@ pub fn schematic(device: &Device) -> Result<Drawn, String> {
         }
         drawn.edit("add_net", object(args))?;
     }
-    // A room finds a figure by a path with dots in it, such as `types.relay.heat`. A name with a dot of its own sends it elsewhere.
+    // A station finds a figure by a path with dots in it, such as `types.relay.heat`. A name with a dot of its own sends it elsewhere.
     for list in ["types", "parts", "lands"] {
         for (name, _) in device.fields(list)? {
             if name.as_str().contains('.') {
@@ -261,8 +261,8 @@ pub fn schematic(device: &Device) -> Result<Drawn, String> {
     Ok(drawn)
 }
 
-/// The room: draws the schematic and puts it through the proved checks.
-pub fn room(device: &Device, out: &str) -> Result<bool, String> {
+/// The station: draws the schematic and puts it through the proved checks.
+pub fn station(device: &Device, out: &str) -> Result<bool, String> {
     let drawn = schematic(device)?;
     super::trip::save(out, "schematic.jsonl", &drawn.log)?;
     let design = drawn.design()?;
