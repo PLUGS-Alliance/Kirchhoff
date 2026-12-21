@@ -1,0 +1,152 @@
+//! The Kirchhoff Bench's circuit stations: each writes SPICE decks for a design, has a solver answer them, and judges
+//! what it answered against limits read through a port. Ported from bench/deck.py, bench/judge.py and
+//! bench/rooms.py, which read the same data files, and found equal to them on the same answers (README.md).
+//!
+//! This crate reads and writes nothing. Its caller gives it the design, the facts (bench/circuit.json,
+//! bench/family.json, bench/kinds.json, bench/board.json), the limits (the `Limits` port) and a solver (the
+//! `solver::Solver` port).
+
+pub mod deck;
+pub mod design;
+pub mod facts;
+pub mod heat;
+pub mod judge;
+pub mod numpy;
+pub mod pyfmt;
+pub mod room;
+pub mod stations;
+mod verdict;
+
+use json::Json;
+use room::{finding, on, room as make_room, Num};
+use solver::Solver;
+use stations::{Bench, Fault};
+
+/// The limits port: one limit in SI units by its key, and one of the Bench's tables, its values as written. A key
+/// that the specification lacks is refused.
+pub trait Limits {
+    fn limit(&self, key: &str) -> Result<f64, String>;
+    fn table(&self, key: &str) -> Result<Json, String>;
+}
+
+/// The stations of bench/rooms.py, in the order it runs them. `small` and `broken` are for a whole device file.
+pub const ORDER: [&str; 9] = ["loads", "surge", "closing", "weld", "sensing", "unplugged", "small", "broken", "noise"];
+pub const ROOMS: [&str; 7] = ["loads", "surge", "closing", "weld", "sensing", "unplugged", "noise"];
+pub const MORE: [&str; 2] = ["small", "broken"];
+
+fn listed(only: &[String], name: &str) -> bool {
+    for one in only {
+        if one.as_str() == name {
+            return true;
+        }
+    }
+    false
+}
+
+fn trim_of(figures: &Json) -> Option<f64> {
+    match figures.get("trim") {
+        Some(found) => facts::number(found).ok(),
+        None => None,
+    }
+}
+
+fn with_seconds(room: Json, seconds: f64) -> Json {
+    match room {
+        Json::Object(mut fields) => {
+            fields.push((String::from("seconds"), room::float(pyfmt::round_to(seconds, 1))));
+            Json::Object(fields)
+        }
+        other => other,
+    }
+}
+
+/// Runs the stations named in `only`, as bench/rooms.py's `judge` does. A station that the design has no part for
+/// is not run; one whose run ends with no answer fails, with what ngspice said. A fault of another kind ends the
+/// whole run, as it ends Python's.
+pub fn judge<S: Solver, L: Limits>(device: &Json, facts: &facts::Facts, limits: &L, solver: &mut S, only: &[String], workers: usize) -> Result<Json, String> {
+    let design = design::Design::new(device, facts)?;
+    let mut rooms = Vec::new();
+    let mut trim = 1.0;
+    for name in ORDER {
+        if !listed(only, name) {
+            continue;
+        }
+        let begun = std::time::Instant::now();
+        let mut bench = Bench { design: &design, facts, limits, solver: &mut *solver, workers };
+        let got: Result<Option<Json>, Fault> = match name {
+            "loads" => stations::loads(&mut bench).map(|r| r.map(|r| r.json())),
+            "surge" => stations::surge(&mut bench).map(|r| r.map(|r| r.json())),
+            "closing" => stations::closing(&mut bench).map(|r| r.map(|r| r.json())),
+            "weld" => stations::weld(&mut bench).map(|r| r.map(|r| r.json())),
+            "sensing" => stations::sensing(&mut bench).map(|r| r.map(|r| r.json())),
+            "unplugged" => stations::unplugged(&mut bench).map(|r| r.map(|r| r.json())),
+            "small" => match gates::small::BoardFacts::from_json(&facts.board) {
+                Ok(board) => match gates::small::small(&design.c, &board) {
+                    Ok(found) => Ok(Some(found.to_json())),
+                    Err(why) => Err(stations::fault(why)),
+                },
+                Err(why) => Err(Fault::Crash(why)),
+            },
+            "broken" => stations::broken(&mut bench).map(|r| r.map(|r| r.json())),
+            _ => stations::radio(&mut bench, trim).map(|r| r.map(|r| r.json())),
+        };
+        let found = match got {
+            Ok(Some(found)) => found,
+            Ok(None) => {
+                let mut nothing = make_room(name, String::from("the design has no relay in both lines, so there is nothing to run"), Vec::new(), Vec::new());
+                nothing.given = Some(String::from("not run"));
+                nothing.json()
+            }
+            Err(Fault::Room(why)) => {
+                let ended = finding(&on("device"), "runs that ended", 0.0, Num::Int(1), "run", false);
+                make_room(name, format!("no answer: {}", why), vec![ended], Vec::new()).json()
+            }
+            Err(Fault::Crash(why)) => return Err(format!("{}: {}", name, why)),
+        };
+        if name == "loads" {
+            if let Some(figures) = found.get("figures") {
+                if let Some(t) = trim_of(figures) {
+                    trim = t;
+                }
+            }
+        }
+        let seconds = begun.elapsed().as_secs_f64();
+        rooms.push(with_seconds(found, seconds));
+    }
+    let name = match device.get("name") {
+        Some(Json::Text(t)) => Json::Text(t.clone()),
+        _ => Json::Text(String::new()),
+    };
+    Ok(json::object(vec![("device", name), ("rooms", Json::List(rooms))]))
+}
+
+/// The stage's room, that bench/score.py adds to every hand-in: whether it fills and empties in each period.
+pub fn stage<L: Limits>(device: &Json, facts: &facts::Facts, limits: &L) -> Result<Json, String> {
+    let design = design::Design::new(device, facts)?;
+    match stations::stage(&design, facts, limits) {
+        Ok(found) => Ok(found.json()),
+        Err(Fault::Room(why)) | Err(Fault::Crash(why)) => Err(why),
+    }
+}
+
+/// The heat room from the loads' room among `rooms`, as bench/score.py adds it after the others, with the rows
+/// `[part, degrees, limit]` that the score's heat figure reads. `None` when the loads have no figures at full load.
+pub fn heat<L: Limits>(device: &Json, facts: &facts::Facts, limits: &L, rooms: &[Json]) -> Result<Option<(Json, Json)>, String> {
+    let design = design::Design::new(device, facts)?;
+    let mut loads = None;
+    for one in rooms {
+        if let Some(Json::Text(name)) = one.get("room") {
+            if name.as_str() == "loads" {
+                loads = one.get("figures");
+                break;
+            }
+        }
+    }
+    let Some(loads) = loads else {
+        return Err(String::from("StopIteration: no loads room"));
+    };
+    match heat::heat(&design, facts, limits, loads)? {
+        Some((found, rows)) => Ok(Some((found.json(), rows))),
+        None => Ok(None),
+    }
+}

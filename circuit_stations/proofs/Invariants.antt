@@ -1,0 +1,12 @@
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from Rattle.circuit_stations.crate.given use verdict-passes-given
+from Rattle.circuit_stations.specs use all_hold
+from std.Path use ◌≡◌
+
+-- What is left of the findings holds exactly when all of them do, until one that does not.
+abbrev pub verdict-passes {𝓁} : verdict-passes-given {𝓁, _}
+verdict-passes = record {
+  loop-one = λ now. all_hold now.one-iterator ≡ all_hold now.holds.now;
+}

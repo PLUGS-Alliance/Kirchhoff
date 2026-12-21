@@ -9,7 +9,7 @@ rank. `progress` then says how far it got, for a person who wants to know why. A
 """
 import argparse, json, math, pathlib, subprocess, time
 import complete, family, rooms, sys
-from deck import Circuit, si
+from deck import FAMILY, Circuit, fact, si
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent / 'stages'))
 import common  # noqa: E402    the stamp: which Specification revision, test list, Bench, pool and weights a score rests on
@@ -20,33 +20,33 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 WEIGHTS = json.loads((ROOT / 'bench' / 'weights.json').read_text())['index']    # a placeholder: PLUGS sets them
 NAMES = {'loss': 'M1, the share of the energy lost, on the weighted mean', 'margin': 'M7, the least margin on a hard limit', 'heat': 'M4, the least room under a part\'s greatest temperature, at 50 degC (estimated)',
          'price': 'M9, the parts in US$ at 1,000 pieces (mostly estimated)', 'mass': 'M10, the parts in grams (mostly estimated)'}
-# From the heat room's answer for the reference: the box over the air for each watt, and each part over the box for each of its own.
-BOX = 1.3
-BOARD_WATTS = 2.0
-OVER_BOX = {'transformer': 11.0, 'fet-low': 7.5, 'fet-high': 22.0, 'diode-out': 15.5, 'diode-clamp': 42.0, 'res': 54.0, 'coil': 25.0, 'choke': 12.0, 'cap': 10.0, 'relay': 55.0, 'fuse': 60.0, 'varistor': 40.0, 'tvs': 40.0}
-PLAIN = {'res': (0.01, 0.1, 155.0), 'ceramic': (0.10, 0.2, 125.0), 'shunt': (0.15, 0.1, 155.0)}     # US$, grams, greatest degC
+# The heat estimate's figures, from the heat room's answer for the reference: bench/circuit.json's `heat`.
+HEAT = fact('heat')
+BOARD_MARK = FAMILY['builder']['names']['board_mark']
+PLAIN = {'res': (0.01, 0.1), 'ceramic': (0.10, 0.2), 'shunt': (0.15, 0.1)}     # US$, grams
 WINDING = (1.5, 25.0)       # what winding a core costs, and the copper on it
 
 
 def heat(circuit, lost):
     """An estimate of each part's temperature, with the spread that the heat room found for the reference."""
-    total, rows = sum(lost.values()) * 1.1 + BOARD_WATTS, []
-    box = L('hot_air') + BOX * total
+    total, rows = sum(lost.values()) * HEAT['margin'] + HEAT['board_watts'], []
+    box = L('hot_air') + HEAT['box'] * total
+    over_box, ceiling = HEAT['over_box'], HEAT['ceiling']
     for ref in circuit.parts:
-        if ref.endswith('_B'):
+        if ref.endswith(BOARD_MARK):
             continue
         kind, own = circuit.kind(ref), circuit.types[circuit.parts[ref]['type']]
-        watts = lost.get(ref, 0.0) * 1.1
+        watts = lost.get(ref, 0.0) * HEAT['margin']
         if kind == 'relay':
             # Its coil is hotter than the air round it, and the sheet's limit is for that air.
-            rows.append((ref, box, circuit.figure(ref, 'ceiling', 85.0)))
+            rows.append((ref, box, circuit.figure(ref, 'ceiling', ceiling[kind])))
             continue
-        key = own.get('kind') if own.get('kind') in OVER_BOX else {'diode-sic': 'diode-out', 'diode-fast': 'diode-clamp', 'diode-clamp': 'diode-clamp'}.get(circuit.parts[ref]['type'], kind)
+        key = own.get('kind') if own.get('kind') in over_box else HEAT['by_type'].get(circuit.parts[ref]['type'], kind)
         # For a semiconductor the spread is what comes on top of its sheet's figure. For the others it's all there is.
-        inside = circuit.figure(ref, 'inside', 0.0) if key in ('fet-low', 'fet-high', 'diode-out', 'diode-clamp', 'tvs') else 0.0
+        inside = circuit.figure(ref, 'inside', 0.0) if key in HEAT['on_sheet'] else 0.0
         plain = circuit.parts[ref].get('plain')
-        limit = PLAIN[plain][2] if plain else circuit.figure(ref, 'ceiling', 110.0 if kind == 'transformer' else 125.0)
-        rows.append((ref, box + watts * (inside + OVER_BOX.get(key, 40.0)), limit - (0 if 'heat' in own else T('cold_margin').get(key if key in T('cold_margin') else kind, 0))))    # a device file has that taken off already
+        limit = HEAT['plain'][plain] if plain else circuit.figure(ref, 'ceiling', ceiling.get(kind, ceiling['otherwise']))
+        rows.append((ref, box + watts * (inside + over_box.get(key, HEAT['otherwise'])), limit - (0 if 'heat' in own else T('cold_margin').get(key if key in T('cold_margin') else kind, 0))))    # a device file has that taken off already
     return rows, box
 
 
@@ -160,12 +160,12 @@ def judge(device, out, twin, workers=8, tell=print, drawn=False):
         tell(f'{got["room"]:10} {got["verdict"]:8} {got["says"]}')
         found.append(got)
     loads, temperatures = next(got for got in found if got['room'] == 'loads')['figures'], None
-    full = loads.get('loads', {}).get('1.00')
+    full = loads.get('loads', {}).get(rooms.FULL)
     if full:
         temperatures, box = heat(circuit, full['losses'])
         rows = [rooms.finding(f'part:{ref}', 'temperature at 50 degC and full load, estimated', t, limit, 'degC') for ref, t, limit in temperatures]
         # What a resistor may lose falls by a fifth in a box this hot.
-        rows += [rooms.finding(f'part:{ref}', 'what it loses', full['losses'].get(ref, 0.0), round(circuit.figure(ref, 'watts') * L('resistor_derating'), 3), 'W') for ref in circuit.parts if circuit.parts[ref].get('plain') == 'res' and 'watts' in circuit.parts[ref]]
+        rows += [rooms.finding(f'part:{ref}', 'what it loses', full['losses'].get(ref, 0.0), round(circuit.figure(ref, 'watts') * L('resistor_derating'), 3), 'W') for ref in circuit.parts if circuit.parts[ref].get('plain') == HEAT['derated'] and 'watts' in circuit.parts[ref]]
         hot = max(temperatures, key=lambda row: (row[1] - L('hot_air')) / (row[2] - L('hot_air')))
         got = rooms.room('heat', f'about {box:.0f} degC in the box; the nearest to its limit is {hot[0]} at {hot[1]:.0f} of {hot[2]:.0f} degC', rows)
         tell(f'heat       {got["verdict"]:8} {got["says"]}')

@@ -17,6 +17,7 @@ MORE = ('small', 'broken')  # for a whole device file. The Bench's brief doesn't
 # What each station runs, the mains and the parts' figures that a sheet lacks: bench/circuit.json.
 STATIONS = fact('stations')
 HERTZ = amount('mains', 'hertz')
+FULL = f'{STATIONS["loads"]["shares"][-1]:.2f}'     # the loads' key for full load, the last share
 
 
 def link(answer):
@@ -82,7 +83,8 @@ def loads(circuit, out, workers):
     # California's weights over the loads that we have: 10 and 20 % count as 25 %, and 30 % as half of each.
     weights = T('efficiency_weights')
     figures['weighted_efficiency'] = round(sum(weights[k] * at[k]['efficiency'] for k in at) / sum(weights[k] for k in at), 4)
-    return room('loads', f'{at["1.00"]["sent"]} W sent and {at["1.00"]["lost"]} W lost at full load; {figures["weighted_efficiency"]:.2%} on the weighted mean', findings, figures)
+    full = at[FULL]
+    return room('loads', f'{full["sent"]} W sent and {full["lost"]} W lost at full load; {figures["weighted_efficiency"]:.2%} on the weighted mean', findings, figures)
 
 
 def surge(circuit, out, workers):
