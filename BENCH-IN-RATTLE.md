@@ -115,3 +115,32 @@ They landed in Python first, before David's decision, and they are what the port
 1. The separation lives in the data and in the call: the pinned class, the limits file, the four profiles, `family.json`, `kinds.json` and `grade(design, spec, profile) → stamped score`. The Rattle crates read the same files.
 2. The fixes on the twin's side go straight into Rattle, because the twin is Rattle: the touch voltage read from the specification, parts found by role, and stable finding ids.
 3. Each Python module stays until its Rattle port gives the same results on every design on file. Then the callers switch and the Python goes.
+
+## Retiring the Python, from 21 December
+
+David's word, 21 December: "Yes, retire the Python." Each Python file of the Bench goes, once its Rattle twin has matched it on one full run.
+
+How one file goes:
+
+1. Every caller (a script, a README, a BUILD file, a test, another tool) runs the Rattle twin.
+2. The twin's output is checked against the Python's on the current tree: byte for byte, or with each masked field named (times, a tool's date line).
+3. Tests that ran the Python are ported to `#[test]`s, or dropped where a Rattle test already holds the same thing.
+4. The `.py` file is deleted, with its mentions in READMEs.
+
+How "one full run" is read: the twin's stations are the same program whichever orchestrator starts them, and the plan of `//fullrun:carry` is held to `tests/carry.py`'s commands for the quick and the full run by golden tests. So the full run is made once, by `//fullrun:carry`, and every step after the stations (keep, stages, class-spec, scorecard, papers, viewer, checks) is run in both languages on its output and compared. Then the Python goes.
+
+The stamp: the Rattle stamp adds the profile, the inputs and whether the grader is proved. Once the stages go, it is the stamp of every kept result, and the kept results are made again by Rattle.
+
+| Group | Python | Its twin | Waits for |
+| --- | --- | --- | --- |
+| Viewer, papers, materials | `viewer/*.py`, `papers/build.py`, `materials/*.py` | `viewer_build/`, `papers_build/`, `checks/` | |
+| Stages | `stages/*.py` | `place/`, `lifecycle/`, `worlds/` | |
+| Full run | `tests/carry.py`, `stations.py`, `keep.py`, `firmware.py`, `planted.py`, `spice*.py`, `bench/compare.py`, `bench/stations.py`, `deck.py`, `solve.py`, `judge.py`, `firmware/*.py` | `fullrun/`, `circuit_stations/`, `firmware_build/`, `firmware_planted/`, `compare/`, `spoil/` | the guard's band fix (`tests/control.py`) |
+| Grading and tools | `bench/score.py`, `grade.py`, `ask.py`, `mcp.py`, `keep.py`, `spec.py`, `classspec.py`, `scorecard.py`, `stations_table.py`, `complete.py`, `small.py`, `family.py`, `faults/faults.py`, `review/check.py`, `runs/log.py` | `engine/`, `spec/`, `classspec/`, `gates/`, `family/`, `faults/`, tools | the gates' names from data |
+| The Bench's tests | `bench/test.py` | `#[test]`s, and a Bazel test over the tree for facts written once | the gates' names from data |
+| The server's tests | `tests/refusals.py`, `score.py`, `client.py`, `server_tests/write_tries.py` | `server_tests/` | the server's session in a library |
+| Goldens and trials | `spoil/*.py`, `control/trials/seven.py`, `example/switched_load.py` | the goldens they made are kept as data; the trial in Rattle | |
+
+What stays in Python, and why:
+
+- `tests/kicad.py` and `tests/kicad_read.py`: KiCad's files are read only through KiCad's own Python module, `pcbnew`. Rattle can't load it.
