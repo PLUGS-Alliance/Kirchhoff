@@ -1,5 +1,5 @@
 {
- "about": "The facts of the scorecard (bench/scorecard.py, and its Rattle port classspec/): how each figure of merit is shown and the station that measures it (null for the margin, which is set by whichever station came nearest its limit), who handed in each design, the states a requirement row can be in, how many of each station's findings are kept, and the draws of `first_under_any_weights`. Which class row a figure meets (M1, M7 and so on) and which way it is better are read from bench/classspec.json, so they are written once.",
+ "about": "The facts of the scorecard (bench/scorecard.py, and its Rattle port classspec/): how each figure of merit is shown and the station that measures it (null for the margin, which is set by whichever station came nearest its limit), who handed in each design, the states a requirement row can be in, how many of each station's findings are kept, the fates a loop finding can have, and the draws of `first_under_any_weights`. Which class row a figure meets (M1, M7 and so on) and which way it is better are read from bench/classspec.json, so they are written once.",
  "figures": {
   "loss": {"name": "Energy lost", "unit": "%", "times": 100, "station": "loads"},
   "margin": {"name": "Least margin on a hard limit", "unit": "%", "times": 100, "station": null},
