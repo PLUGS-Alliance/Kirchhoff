@@ -91,7 +91,7 @@ def main():
     parse.add_argument('--effort')
     parse.add_argument('--begin', type=pathlib.Path, nargs=2, metavar=('HAND_IN', 'SCORE'), help='a first answer of this model and its score, so that round 2 begins from there in a fresh conversation')
     parse.add_argument('--workers', type=int, default=5)
-    parse.add_argument('--twin', default=str(HERE.parent / 'bazel-bin/twin/twin'))
+    parse.add_argument('--twin', default=str(HERE.parent / score.TWIN['program']))
     said = parse.parse_args()
     said.out.mkdir(parents=True, exist_ok=True)
     desk = said.out / 'desk'

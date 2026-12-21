@@ -231,7 +231,7 @@ if __name__ == '__main__':
     parse.add_argument('--sound', type=int, default=FACTS['plant']['sound'])
     parse.add_argument('--workers', type=int, default=FACTS['run']['workers'])
     parse.add_argument('--at-once', type=int, default=FACTS['run']['at_once'])
-    parse.add_argument('--twin', default=str(ROOT / 'bazel-bin/twin/twin'))
+    parse.add_argument('--twin', default=str(ROOT / score.TWIN['program']))
     parse.add_argument('--only', default='')
     parse.add_argument('--set', default='')
     parse.add_argument('--beside', default='', help='for plant: sets whose changes the new one may not repeat, such as 1,2')

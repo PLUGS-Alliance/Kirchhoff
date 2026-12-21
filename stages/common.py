@@ -16,7 +16,7 @@ declaration. Nothing physical stands behind it.
 The grades are for learning. No grade here is a target, a reward or a ranking for anybody, for the first three passes of
 the loop at least (meta specification, 20 December 2026). They are read at the loop review, to choose what to fix next.
 """
-import datetime, hashlib, json, math, pathlib, subprocess
+import datetime, hashlib, json, math, pathlib, subprocess, sys
 
 import draw
 
@@ -47,6 +47,10 @@ def stamp():
     """One stamp naming the five things a score rests on: the Specification, the test list, the Bench, the pool and the
     weights (meta specification, fix 2). A score without all five is not a score."""
     line, spec = specification()
+    # Where the limits file is, the Specification port says (bench/spec.py's limits_path).
+    sys.path.insert(0, str(ROOT / 'bench'))
+    import spec as port
+    limits = port.limits_path(spec['class'])
     digits = STAMPS['digits']
     pool = sorted(p for folder in STAMPS['pool'] for p in (ROOT / folder).glob('**/*' + STAMPS['pool_files']))
     weights = WEIGHTS if (ROOT / WEIGHTS).exists() else STAMPS['weights_else']
@@ -57,7 +61,7 @@ def stamp():
         'specification': line,
         'specification_files': spec['files'],
         # Our reading of it as figures, which every grader takes its limits from (bench/spec.py).
-        'limits': f"requirements/limits/{spec['class']}.json@" + sha((ROOT / 'requirements' / 'limits' / f"{spec['class']}.json").read_bytes(), digits),
+        'limits': f'{limits}@' + sha((ROOT / limits).read_bytes(), digits),
         'tests': f'{tests}@' + sha((ROOT / tests).read_bytes(), digits),
         'bench': f'{len(grader)} files of graders@' + sha(b''.join(p.read_bytes() for p in grader), digits),
         'pool': f'{len(pool)} files@' + sha(b''.join(p.read_bytes() for p in pool), digits),

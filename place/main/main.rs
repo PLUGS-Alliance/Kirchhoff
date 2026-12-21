@@ -71,7 +71,9 @@ fn main() {
         Some(path) => path,
         None => format!("{}/results/stages", root),
     };
-    let mut ctx = common::Context::new(&root, &out, quick, seed);
+    // Where the limits file is, the Specification port says.
+    let limits_file = spec_pinned::limits_path(common::specification(&root).1.at("class").text());
+    let mut ctx = common::Context::new(&root, &out, quick, seed, &limits_file);
     ctx.rules = rules(&root);
     let mut failed = false;
     let mut rows = Vec::new();

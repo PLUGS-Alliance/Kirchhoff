@@ -6,7 +6,7 @@
 
 use crate::amount::{round_to, si};
 use crate::circuit::{net, truthy, Circuit, Net, Nets, Part};
-use crate::data::{has, items, path, text_at};
+use crate::data::{has, items, path, text_at, Limits};
 use crate::stations::{finding, Finding, Station};
 use json::Json;
 use std::f64::consts::PI;
@@ -156,6 +156,7 @@ pub(crate) fn on_net(at: &Net) -> String {
 pub(crate) struct Board<'a> {
     pub(crate) c: &'a Circuit,
     pub(crate) facts: &'a BoardFacts,
+    pub(crate) mains: &'a Mains,
     pub(crate) findings: Vec<Finding>,
     pub(crate) resistors: Vec<Edge>,
     pub(crate) caps: Vec<Edge>,
@@ -328,7 +329,24 @@ fn after_five(text: &str) -> String {
     out
 }
 
-pub fn small(c: &Circuit, facts: &BoardFacts) -> Result<Station, String> {
+/// What the rules take from the Specification: the highest and the lowest mains that count as good, as shares of the
+/// rated voltage, and how long a unit waits after a fault (H10). `bench/small.py` reads the same keys through `L`.
+pub struct Mains {
+    pub high: f64,
+    pub low: f64,
+    pub wait: f64,
+}
+
+impl Mains {
+    /// The three from the Specification port, under the run's profile.
+    pub fn read<L: Limits>(limits: &L) -> Result<Mains, String> {
+        Ok(Mains { high: limits.limit("high_voltage")?, low: limits.limit("low_voltage")?, wait: limits.limit("wait")? })
+    }
+}
+
+/// The control board's rules, with `limits` the Specification port under the run's profile.
+pub fn small<L: Limits>(c: &Circuit, facts: &BoardFacts, limits: &L) -> Result<Station, String> {
+    let mains = Mains::read(limits)?;
     let mut listed = Vec::new();
     for p in &c.parts {
         listed.push(listed_pins(c, p)?);
@@ -360,7 +378,7 @@ pub fn small(c: &Circuit, facts: &BoardFacts) -> Result<Station, String> {
             ties.push(r.clone());
         }
     }
-    let mut b = Board { c, facts, findings: Vec::new(), resistors, caps, listed, chips, chip, ties };
+    let mut b = Board { c, facts, mains: &mains, findings: Vec::new(), resistors, caps, listed, chips, chip, ties };
     rules(&mut b)?;
     let mut broken = Vec::new();
     for f in &b.findings {
@@ -463,7 +481,8 @@ fn rules(b: &mut Board) -> Result<(), String> {
                 let top = p.pin_strict(high)?;
                 let bottom = p.pin_strict(foot)?;
                 let holds = b.held_between(&top, &bottom)?;
-                let takes = b.facts.gate_charge("fet-high")? + 1.5e-3 / 120.0;
+                // A half-cycle of the mains: the device's rated frequency, twice.
+                let takes = b.facts.gate_charge("fet-high")? + 1.5e-3 / (2.0 * si(path(&c.device, &["rating", "frequency"])?)?);
                 let value = if holds != 0.0 { takes / holds } else { 99.0 };
                 b.add(vec![on_part(&p.name), on_net(&top)], format!("what the supply of its {} loses in a half-cycle", high), value, 1.5, "V", true);
             }
@@ -524,7 +543,8 @@ fn rules(b: &mut Board) -> Result<(), String> {
     for (_, value) in &across {
         total = total + *value;
     }
-    let leak = total * 2.0 * PI * 60.0 * si(path(&c.device, &["rating", "voltage"])?)? * 1.1;
+    let hertz = si(path(&c.device, &["rating", "frequency"])?)?;
+    let leak = total * 2.0 * PI * hertz * si(path(&c.device, &["rating", "voltage"])?)? * b.mains.high;
     let mut on = Vec::new();
     for (name, _) in &across {
         on.push(on_part(name));
@@ -726,7 +746,7 @@ fn rules(b: &mut Board) -> Result<(), String> {
     }
     if has(&settings, "wait") {
         let wait = plain(c, "wait")? / (2.0 * si(path(&settings, &["high_frequency"])?)?);
-        b.add(vec![String::from("device")], String::from("how long it waits after a fault, at the highest frequency that counts as good (H10)"), wait, 300.0, "s", false);
+        b.add(vec![String::from("device")], String::from("how long it waits after a fault, at the highest frequency that counts as good (H10)"), wait, b.mains.wait, "s", false);
     }
     if has(&settings, "timer") && has(path(&c.device, &["chip"])?, "clock") {
         let off = (si(path(&c.device, &["chip", "clock"])?)? / plain(c, "timer")? / si(path(&c.device, &["stage", "switching"])?)? - 1.0).abs() * 100.0;
@@ -764,7 +784,7 @@ fn rules(b: &mut Board) -> Result<(), String> {
     }
 
     // 25. Each resistor stands the voltage across it and the heat in it, as small as its body is.
-    spread(c, &mut burns, &b.resistors, b.facts.ties)?;
+    spread(c, &mut burns, &b.resistors, b.facts.ties, b.mains.high)?;
     burns.sort_unstable_by(|x, y| x.0.cmp(&y.0));
     for (name, volts, watts) in &burns {
         let p = match c.part(name.as_str()) {
@@ -958,7 +978,7 @@ fn reads(b: &mut Board, at: usize) -> Result<(), String> {
         // 6. The filter at the pin makes the reading late.
         let late = b.held_between(&place, &net("GNDM"))? * (low * rest / (low + rest));
         if name == "line" || name == "neutral" || name == "link" {
-            b.add(vec![on_net(&place), on_part(&chip.name)], format!("how late the reading of the {} is", name), degrees((2.0 * PI * 60.0 * late).atan()), b.facts.degree, "degrees", true);
+            b.add(vec![on_net(&place), on_part(&chip.name)], format!("how late the reading of the {} is", name), degrees((2.0 * PI * si(path(&c.device, &["rating", "frequency"])?)? * late).atan()), b.facts.degree, "degrees", true);
         }
     }
 
@@ -1060,8 +1080,8 @@ fn clamps(b: &mut Board, burns: &mut Vec<(String, f64, f64)>) -> Result<(), Stri
 
 /// The peak voltage across each resistor between the mains or the link and their return, and its mean heat, with the mains at
 /// their highest: a relaxation of the resistor network, with the mains, the link and the grounds held.
-fn spread(c: &Circuit, burns: &mut Vec<(String, f64, f64)>, resistors: &[Edge], ties: f64) -> Result<(), String> {
-    let top = si(path(&c.device, &["rating", "voltage"])?)? * 1.1 * 2.0f64.sqrt();
+fn spread(c: &Circuit, burns: &mut Vec<(String, f64, f64)>, resistors: &[Edge], ties: f64, high: f64) -> Result<(), String> {
+    let top = si(path(&c.device, &["rating", "voltage"])?)? * high * 2.0f64.sqrt();
     let way = ["fuse", "relay", "coil", "choke"];
     let mut fixed: Vec<(Net, f64)> = Vec::new();
     let set = |fixed: &mut Vec<(Net, f64)>, at: &Net, volts: f64| {

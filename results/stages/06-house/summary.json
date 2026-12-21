@@ -22,10 +22,10 @@
   },
   "limits": "requirements/limits/micro-inverter.json@ef3bd5a77b68",
   "tests": "requirements/micro-inverter.json@1802ac126bc7",
-  "bench": "192 files of graders@ea8574485830",
+  "bench": "192 files of graders@6bbc502d1577",
   "pool": "26 files@6dfbf90cc9ee",
   "weights": "bench/weights.json@477975a134f1",
-  "id": "a491b13c4697"
+  "id": "92de46a01459"
  },
  "device": {
   "placement": "the outdoor receptacle, which shares its branch with the dining room",
@@ -65,7 +65,7 @@
  },
  "inputs_line": "51 inputs: 10 K, 17 E, 24 ?",
  "models_agree": "6 of 6 comparisons with plugs-models heat",
- "predictions_sha256": "3147694941e4c972526f807832b0ea2073a241f0329c7829cb6be4d232a3472c",
+ "predictions_sha256": "e6f26098343d8824f26439622b3420053899c0467056e12505973c8e67fc64f2",
  "why_not_yet": "The physical half needs a test house or 3 to 5 volunteer homes in Calgary, with a monitor on each circuit, thermocouples on the cable in the wall, and the device plugged in. Consent terms come first. Until then each figure here is a twin result.",
  "check": "the check: predict now, measure at Rev 1; the gauge gate is a design check",
  "counterpart": "a test house, then volunteer homes (Rev 1)",

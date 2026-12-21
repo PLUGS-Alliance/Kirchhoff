@@ -1,7 +1,7 @@
 //! The gates and the score from the command line. This is the adapter that reads files; the `gates` crate judges.
 //!
 //!     gates complete DEVICE.json [--kinds bench/kinds.json] [--limits LIMITS.json] [--functions bench/functions.json] [--circuit bench/circuit.json]
-//!     gates small DEVICE.json [--kinds bench/kinds.json] [--board bench/board.json]
+//!     gates small DEVICE.json [--kinds bench/kinds.json] [--board bench/board.json] [--limits LIMITS.json]
 //!     gates score RESULT.json REFERENCE.json [--weights bench/weights.json] [--engine engine/engine.json]
 //!     gates best RESULT.json... [--weights bench/weights.json] [--engine engine/engine.json] [--class bench/classspec.json]
 //!     gates check gates/golden [--kinds bench/kinds.json] [--limits gates/tests/limits.json]
@@ -149,7 +149,8 @@ fn small(c: &Call) -> Result<Json, String> {
     };
     let circuit = circuit(device.as_str(), c.kinds.as_str())?;
     let facts = gates::small::BoardFacts::from_json(&read(c.board.as_str())?)?;
-    Ok(gates::small::small(&circuit, &facts)?.to_json())
+    let limits = Given::from_json(&read(c.limits.as_str())?)?;
+    Ok(gates::small::small(&circuit, &facts, &limits)?.to_json())
 }
 
 fn scored(c: &Call) -> Result<Json, String> {
