@@ -12,7 +12,7 @@
 //! which are then sent to one server, and once more to check each answer in order, as refusals.py checks it.
 
 use json::{parse, Json};
-use server_tests::looks::replay;
+use drawing_server::dispatch::replay;
 use server_tests::score::{self, Case};
 use server_tests::tries::{self, calls, changed_by_hand, empty, get, list_of, text_of, Checks, Server};
 use std::fs;

@@ -1,8 +1,9 @@
-//! tests/refusals.py's tries, read from tries/refusals/ and made against a server: the session in process (`Held`,
-//! for the tests) or the built server over its pipe (pipe/main.rs). Each step means what refusals.py's docstring says.
+//! tests/refusals.py's tries, read from tries/refusals/ and made against a server: the server's own session in process
+//! (`Held`, for the tests) or the built server over its pipe (pipe/main.rs). Each step means what refusals.py's
+//! docstring says.
 
-use crate::looks::{replay, stem};
-use crate::session::{call, Session};
+use drawing_server::dispatch::{replay, stem};
+use drawing_server::{protocol, Session};
 use json::{parse, Json};
 
 /// Something that answers tool calls as the server does.
@@ -281,33 +282,24 @@ pub fn session<S: Server>(server: &mut S, steps: &Vec<Json>, boards: &Json, exam
     }
 }
 
-/// The session in process, as a server.
+/// The server's session in process, with its log and files held in memory, as a server: each answer is the one the
+/// server gives over its pipe (`protocol::said`).
 pub struct Held {
     pub session: Session,
 }
 
 pub fn held(path: &str) -> Held {
-    Held { session: Session { path: String::from(path), design: None, log: Vec::new(), written: Vec::new() } }
+    Held { session: drawing_server::held(path) }
 }
 
 impl Server for Held {
     fn call(&mut self, tool: &str, args: &Json) -> (String, bool) {
-        match call(&mut self.session, tool, args) {
-            Ok(said) => (said, false),
-            Err(fault) => (format!("Refused: {}", fault), true),
-        }
+        protocol::said(&mut self.session, tool, args)
     }
 
     fn wrote(&self, ending: &str) -> bool {
         let path = format!("{}{}", stem(&self.session.path), ending);
-        for files in &self.session.written {
-            for (written, _) in files {
-                if *written == path {
-                    return true;
-                }
-            }
-        }
-        false
+        self.session.written.iter().any(|written| *written == path)
     }
 }
 
