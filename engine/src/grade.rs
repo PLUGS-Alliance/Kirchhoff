@@ -133,6 +133,42 @@ where
     Ok(whole)
 }
 
+/// A hand-in's score, as bench/score.py's command line made it, which this took the place of: what `grade` does for a
+/// hand-in, without the line that names the specification and without OUT/grade.json. It writes OUT/score.json and
+/// gives what it holds. A whole device file is refused: `grade` takes it.
+pub fn score<W, P, B, V>(world: &mut W, spec: &P, builder: &mut B, solver: &mut V, config: &Config, ask: &Ask) -> Result<Json, Refused>
+where
+    W: Store + Programs + Clock + Tell,
+    P: Specification,
+    B: Builder,
+    V: Solver,
+{
+    let design = parse(world, &ask.design)?;
+    if kind(config, &design) != "hand-in" {
+        return refused(format!("{} is a whole device file; score takes a hand-in, and grade takes both", ask.design));
+    }
+    let profile = spec.profile_name(ask.profile.as_deref())?;
+    let mut got = hand_in(world, spec, builder, solver, config, ask, &design, &profile)?;
+    // As bench/score.py: the specification and the stamp come last.
+    set(&mut got, "specification", Json::Null);
+    set(&mut got, "stamp", Json::Null);
+    let mut keys = Vec::new();
+    for (key, _) in &got {
+        keys.push(key.clone());
+    }
+    let sealed = stamp::make(world, spec, config, &profile, "hand-in")?;
+    stamp::stamped(&mut got, spec, &profile, &sealed);
+    let mut kept = Vec::new();
+    for (key, value) in &got {
+        if keys.contains(key) {
+            kept.push((key.clone(), value.clone()));
+        }
+    }
+    let kept = Json::Object(kept);
+    write_json(world, &format!("{}/score.json", ask.out), &kept, 1, true, true)?;
+    Ok(kept)
+}
+
 /// A whole device file: the twin's stations, each on the design composed with the profile.
 fn device<W, P>(world: &mut W, spec: &P, config: &Config, ask: &Ask, design: &Json, profile: &str) -> Result<Vec<(String, Json)>, Refused>
 where

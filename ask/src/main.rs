@@ -9,7 +9,7 @@
 //! - `BENCH_CLAUDE`: the model's program, `claude` if it is not set. A stand-in that prints a fixed answer tests this
 //!   without a model.
 //! - `BENCH_SCORE`: the scorer, which is run as `BENCH_SCORE HAND-IN OUT --reference R --twin T --workers N` and
-//!   writes `OUT/score.json`. If it is not set, `ROOT/bazel-bin/engine/grade`, the Bench's own grader (`//engine:grade`),
+//!   writes `OUT/score.json`. If it is not set, `ROOT/bazel-bin/engine/score`, the Bench's own scorer (`//engine:score`),
 //!   which took the place of `bench/score.py`.
 //!
 //! This is the adapter: files, the two programs (through //run), and printing. What a turn asks, what is told back
@@ -241,13 +241,13 @@ fn ask(model: &str, prompt: &str, session: &Option<Value>, effort: Option<&str>,
 }
 
 /// The scorer: it scores the hand-in in `place` and writes `place/score.json`, which is read back. What it prints is
-/// printed, as `score.score` printed it in `ask.py`. The engine's grade (`//engine:grade`), built in the repository,
+/// printed, as `score.score` printed it in `ask.py`. The engine's scorer (`//engine:score`), built in the repository,
 /// unless `BENCH_SCORE` names another.
 fn score(root: &str, place: &str, reference: &str, twin: &str, workers: &str) -> Result<Value, Fault> {
     let hand_in = join(place, "hand-in.json");
     let program = match variable("BENCH_SCORE") {
         Some(program) => program,
-        None => join(root, "bazel-bin/engine/grade"),
+        None => join(root, "bazel-bin/engine/score"),
     };
     let mut arguments: Vec<&str> = Vec::new();
     for word in [hand_in.as_str(), place, "--reference", reference, "--twin", twin, "--workers", workers] {
