@@ -62,9 +62,13 @@ through //run, so it is not proved. Checked:
 - A whole build against build.py's: firmware.bin, symbols.json, release.json, the composed device and the sources, byte
   for byte, with a warm cache; and the same commands (twin, rustc). Also through //firmware_planted at levels 2 and s,
   with `--setting` and with a changed device and board.
+- Again on 21 December 2026, before the Python went, on the tree of that day's full run (a6bcdcf, the firmware of
+  13,176 bytes): `build` and build.py into the same folder in turn, the same 14 files byte for byte and the same line;
+  `release` and release.py against the run's own record, each `PASS` with its sha256 (54710bb0…), the same line,
+  nothing on stderr, exit 0.
 
 ## Not done yet
 
-- A build with an empty cache has been compared with build.py's only through `release`: on 21 December 2026 both
+- A build with an empty cache was compared with build.py's only through `release`: on 21 December 2026, twice, both
   languages built the image twice with a library of their own, built anew, and each got the record's sha256. The
   library's own files were not compared.
