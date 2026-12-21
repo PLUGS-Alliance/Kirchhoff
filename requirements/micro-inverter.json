@@ -190,8 +190,8 @@
     "url": ""
    },
    "state": "checked",
-   "how": "Under Hydro-Québec's profile it fails. A pulled plug looks like a deep sag, so the inverter pauses with its contacts closed, and the filter's charge stays on the blades until the bleeders take it: over 34 V for up to 0.78 s. Open gap 28 of GAPS.md.",
-   "to_do": "Tell a pulled plug from a deep sag, or open the contacts in a pause, or bleed the filter faster. PLUGS decides what the class asks of a unit that pauses.",
+   "how": "Under each of the four profiles the blades are under 34 V within 46 ms of a pulled plug. Under Hydro-Québec's a pulled plug looked like a deep sag, and the inverter paused with its contacts closed: over 34 V for up to 0.78 s. A pause is for a grid that is there and weak, and such a grid crosses zero or reads near nothing. So a half-cycle of 11 ms with no crossing, while the voltage stands at the rules' touch_voltage or over, ends the pause, and four of them trip the guard and open the contacts. PauseEnds in control/ proves it over any profile. Open gap 28 of GAPS.md.",
+   "to_do": "PLUGS decides whether the class asks this of every unit that pauses. A laboratory pulls the plug of a real unit under each profile.",
    "checks": [
     {
      "room": "unplugged",

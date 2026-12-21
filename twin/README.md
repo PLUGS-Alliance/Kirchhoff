@@ -23,7 +23,7 @@ The last question is one rule. If the mains go away, the inverter has to stop. B
 | `factory` | Do the Gerber, drill, parts and placement files say the same board? | The room reads its own files back and measures them |
 | `heat` | Is each part below its ceiling, in still air at 50 °C? | The room solves the heat. The proved `circuit` crate judges the answer |
 
-The control code in `control/` is whole numbers alone, and the chip runs it 20,000 times a second. [`firmware/`](../firmware/README.md) puts it into a real program for an STM32G431, and [`chip/`](../chip/README.md) is our model of that chip. At each tick Rattle's own build of the control code runs beside the chip on the same readings, and one different order is a fail. Its trip guard is proved: after so many far readings in a row it has tripped, whatever came before, and while the readings are good it doesn't trip.
+The control code in `control/` is whole numbers alone, and the chip runs it 20,000 times a second. [`firmware/`](../firmware/README.md) puts it into a real program for an STM32G431, and [`chip/`](../chip/README.md) is our model of that chip. At each tick Rattle's own build of the control code runs beside the chip on the same readings, and one different order is a fail. Its trip guard is proved: after so many far readings in a row it has tripped, whatever came before, and while the readings are good it doesn't trip. A run of readings that aren't good, pauses too, trips it once the run outlasts what each class allows, nothing but good readings starts it again, and a pause ends when no crossing comes while the blades hold a voltage that may not be touched. [`control/`](../control/README.md) lists the promises.
 
 ## Units
 
@@ -57,11 +57,11 @@ The device file carries four utilities' tables, and one program carries all four
 | Profile | Island limit | Short `trip`, on the chip | Deep search, 14,400 islands | Motor in the house, `house` | Deep search with a motor, 7,200 islands | What fails |
 |---|---|---|---|---|---|---|
 | BC Hydro | 160 ms, its own | 98.7 ms | 60.0 ms | 93.4 ms in the full run | 143.9 ms | Nothing |
-| Hydro-Québec | 2,000 ms, the class's | 1,663.7 ms | 1,626.8 ms | 1,321 ms | 1,322 ms | `trip`: 2 of 214 bad mains and 3 of 516 healthy runs. `jump`: the blades after a pulled plug |
+| Hydro-Québec | 2,000 ms, the class's | 1,663.7 ms | 1,626.8 ms | 1,321 ms | 1,322 ms | `trip`: 2 of 214 bad mains and 3 of 516 healthy runs. `jump`: 2 of 216 healthy runs cut off, without the chip, where 0.5 % is allowed. That came in on 21 December with the changes to the control code before the plug's rule, and the rule doesn't change it. The blades after a pulled plug pass since 21 December |
 | FortisAlberta | 2,000 ms, the class's | 96.2 ms | 66.9 ms | 179.5 ms | 200.6 ms | Nothing |
 | Hydro One | 2,000 ms, the class's | 101.9 ms | 66.3 ms | 139.1 ms | 169.2 ms | Nothing |
 
-Hydro-Québec's islands are long because the program pauses in them: under 51 % of the voltage it gives no power and waits for the mains, and trips when its count runs out. The time runs to the trip, though no power flows in the pause. FortisAlberta's and Hydro One's wider windows of frequency let a motor hold an island longer: up to 200.6 and 169.2 ms in the search, against BC Hydro's 143.9. [`GAPS.md`](../GAPS.md) has what fails, in open gap 28.
+Hydro-Québec's islands are long because the program pauses in them: under 51 % of the voltage it gives no power and waits for the mains, and trips when its count runs out. The time runs to the trip, though no power flows in the pause. FortisAlberta's and Hydro One's wider windows of frequency let a motor hold an island longer: up to 200.6 and 169.2 ms in the search, against BC Hydro's 143.9. On 21 December a pause began to end when no crossing comes while the blades hold 34 V or more, the rules' touch limit. Under Hydro-Québec the blades are under 34 V 43.2 to 45.5 ms after the plug comes out, where they took up to 767 ms; the other three profiles give the same figures as before. [`control/`](../control/README.md) has the rule and its proof. [`GAPS.md`](../GAPS.md) has what fails, in open gap 28.
 
 Three more things come from the same file, and none is a gate: [`papers/`](../papers/build.py) draws the box and writes the label, the declaration and the repair guide, [`materials/`](../materials/README.md) weighs what the device is made of, and [`requirements/`](../requirements/README.md) lists what the class asks of it, Secure and Circular too, with the room that checks each. The viewer shows both under Scores.
 
