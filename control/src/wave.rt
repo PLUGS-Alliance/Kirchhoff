@@ -385,7 +385,8 @@ impl Controller {
         self.ticks = self.ticks.saturating_add(1);
         let link = (read.link & 4095) as u32;
         // Before the bridge runs, the link holds the highest peak that came, and that says nothing.
-        let over = set.bounds.mains <= size || self.risen > 0 && set.bounds.link <= link;
+        // In a pause the bridge rests too, and the link keeps the peak with which the mains came back.
+        let over = set.bounds.mains <= size || self.risen > 0 && !self.guard.paused && set.bounds.link <= link;
         // The link alone doesn't count here. If a contact falls open, only the link rises, and a pause would hide that from the count.
         let high = set.bounds.top <= size;
         // Mains that ring do it once. Without the mains it comes back with the next half-cycle's current.
@@ -499,7 +500,8 @@ impl Controller {
         let off = (cycle / 2).saturating_sub(if self.pace < 50000000 { self.pace as i32 } else { 50000000 });
         self.pace = towards(self.pace, (cycle / 2).unsigned_abs(), PACE);
         let off = if off > 100000 { 100000 } else if off < -100000 { -100000 } else { off };
-        if self.guard.tripped {
+        // In a pause no current flows to ask with, and the crossings that a deep sag hides say nothing of the frequency.
+        if self.guard.tripped || self.guard.paused {
             self.lag = 0;
             self.asking = 0;
             return;
@@ -543,8 +545,9 @@ impl Controller {
         let square = if mean < 4294967296 { mean as u32 } else { 4294967295 };
         let class = judge(&set.limits, cycle, square);
         self.guard.take(&set.limits, class);
-        // Power comes back with the first half-cycle that looks like healthy mains.
-        self.was_held = self.held || !crossed;
+        // Power comes back with the first half-cycle that looks like healthy mains. A half-cycle in a pause doesn't count as held:
+        // the mains that come back after a deep sag ring once, and the pause has to go on from there.
+        self.was_held = (self.held || !crossed) && !self.guard.paused;
         if let Class::Good = class {
             self.held = false;
         }
