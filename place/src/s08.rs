@@ -283,7 +283,7 @@ pub fn run(ctx: &Context) -> Value {
     let (c_src, c_mark) = src_of("crowd");
     for (place_words, steps) in [("a substation", &step_sub), ("one transformer", &step_street)] {
         let share = share_over(steps, crowd_rule);
-        let row = place::judge(&mut gates, &format!("the crowd at {}: days on which the fleet steps by more than 20 % in 1 s", place_words), f(share),
+        let row = place::judge(&mut gates, &format!("the crowd at {}: days on which the fleet steps by more than {} % in 1 s", place_words, general(crowd_rule)), f(share),
                                f(limit_share), "share of days", "lower", &c_src, &c_mark, "the check", s("crowd"), Value::Null);
         passed.push(row.at("passed").truth());
     }
@@ -298,7 +298,7 @@ pub fn run(ctx: &Context) -> Value {
         let d = Declared { wait: dv.at("wait").num(), spread: dv.at("spread").num(), ramp: dv.at("ramp").num(), unit_step: dv.at("unit_step").num() };
         let mut broken = Vec::new();
         if d.wait < wait_rule {
-            broken.push(format!("waits {} s, under 300 s (H10)", general(d.wait)));
+            broken.push(format!("waits {} s, under {} s (H10)", general(d.wait), general(wait_rule)));
         }
         if d.ramp <= 0.0 {
             let mut words = String::from("steps to full, with no ramp (H1)");
@@ -307,10 +307,10 @@ pub fn run(ctx: &Context) -> Value {
             }
             broken.push(words);
         } else if d.ramp < ramp_rule {
-            broken.push(format!("ramps to full in {} s, under 300 s (H1)", general(d.ramp)));
+            broken.push(format!("ramps to full in {} s, under {} s (H1)", general(d.ramp), general(ramp_rule)));
         }
         if d.unit_step > step_rule {
-            broken.push(format!("a unit rises {} % in 1 s, over 20 % (H1)", general(d.unit_step)));
+            broken.push(format!("a unit rises {} % in 1 s, over {} % (H1)", general(d.unit_step), general(step_rule)));
         }
         let mut crowd = Vec::new();
         for (where_, count) in [("substation", &first_200), ("transformer", &street)] {
@@ -322,7 +322,7 @@ pub fn run(ctx: &Context) -> Value {
             }
             let share = round_to(share_over(&steps, crowd_rule + 1e-9), 4);
             if share > limit_share {
-                broken.push(format!("the crowd on {} steps by more than 20 % in 1 s on {} % of days", where_, fixed(share * 100.0, 0)));
+                broken.push(format!("the crowd on {} steps by more than {} % in 1 s on {} % of days", where_, general(crowd_rule), fixed(share * 100.0, 0)));
             }
             crowd.push((where_, f(share)));
         }

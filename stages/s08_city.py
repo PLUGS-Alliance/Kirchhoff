@@ -160,7 +160,7 @@ def run(ctx):
     for where, steps in (('a substation', np.maximum(fleet(place.stream(ctx, 'sub-A'), units, decl)[1], unit_step / 100)),
                          ('one transformer', step_street)):
         share = float((steps * 100 > I['crowd_rule']).mean())
-        passed.append(ok(place.judge(gates, f'the crowd at {where}: days on which the fleet steps by more than 20 % in 1 s', share, SHARE,
+        passed.append(ok(place.judge(gates, f"the crowd at {where}: days on which the fleet steps by more than {I['crowd_rule']:g} % in 1 s", share, SHARE,
                                   'share of days', 'lower', *said['crowd'], check='the check', case='crowd')))
 
     # The pool.
@@ -170,13 +170,13 @@ def run(ctx):
         d = case['declares']
         broken = []
         if d['wait'] < I['wait_rule']:
-            broken.append(f"waits {d['wait']:g} s, under 300 s (H10)")
+            broken.append(f"waits {d['wait']:g} s, under {I['wait_rule']:g} s (H10)")
         if d['ramp'] <= 0:
             broken.append('steps to full, with no ramp (H1)' + (': a random delay does not pass' if d['spread'] > 0 else ''))
         elif d['ramp'] < I['ramp_rule']:
-            broken.append(f"ramps to full in {d['ramp']:g} s, under 300 s (H1)")
+            broken.append(f"ramps to full in {d['ramp']:g} s, under {I['ramp_rule']:g} s (H1)")
         if d['unit_step'] > I['step_rule']:
-            broken.append(f"a unit rises {d['unit_step']:g} % in 1 s, over 20 % (H1)")
+            broken.append(f"a unit rises {d['unit_step']:g} % in 1 s, over {I['step_rule']:g} % (H1)")
         crowd = {}
         for where, count in (('substation', units[:200]), ('transformer', street)):
             _, steps, _ = fleet(place.stream(ctx, f'pool-{i}-{where}'), count, d)
@@ -184,7 +184,7 @@ def run(ctx):
                 steps = np.maximum(steps, d['unit_step'] / 100)
             crowd[where] = round(float((steps * 100 > I['crowd_rule'] + 1e-9).mean()), 4)
             if crowd[where] > SHARE:
-                broken.append(f'the crowd on {where} steps by more than 20 % in 1 s on {crowd[where] * 100:.0f} % of days')
+                broken.append(f"the crowd on {where} steps by more than {I['crowd_rule']:g} % in 1 s on {crowd[where] * 100:.0f} % of days")
         sorting.append({'case': case['case'], 'faulty': case['faulty'], 'refused': bool(broken), 'check': 'design check and the check',
                         'why': '; '.join(broken) if broken else 'every rule holds', 'shares': crowd})
     sorted_ = place.sort_pool(ctx.log(STAGE, 'pool'), sorting, f'{path.name}: fleets, each refused when its declaration or its crowd breaks H1 or H10')
