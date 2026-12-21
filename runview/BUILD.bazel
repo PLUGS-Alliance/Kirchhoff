@@ -1,0 +1,41 @@
+load("@rattle//bazel:rules.bzl", "rattle_binary", "rattle_library", "rattle_test")
+
+# One run's result: the run's files gathered into one bundle (the integrated score, the findings on each part, net
+# and block, the board, the traces) and the page that shows it. Pure: it reads texts that the command line hands in,
+# never a disk. Proved memory-safe (the Rust dialect: an overflow or a bad index stops the program, never corrupts
+# it); the bundle's guard in the page is page_safe's, proved.
+rattle_library(
+    name = "runview",
+    srcs = glob(["src/**"]),
+    visibility = ["//visibility:public"],
+    deps = [
+        "//page_safe",
+        "//pyjson",
+        "@rattle//library/std",
+    ],
+)
+
+# The core's #[test] functions: the score's cap and sums, the headroom's sense, a station id's base and profile, the
+# verdicts' reader, a trace's window, the page's holes and guard, a turned part's box.
+rattle_test(
+    name = "test",
+    crate = ":runview",
+)
+
+# `bazel-bin/runview/runview_cli RUN_FOLDER [--check] [--commit TEXT]`: the adapter. It reads files through the standard
+# library, which calls the C library, so no proof covers it.
+rattle_binary(
+    name = "runview_cli",
+    srcs = ["cli/main.rs"],
+    cc_deps = [],
+    proofs = [],
+    proved = False,
+    root = "cli/main.rs",
+    specs = [],
+    deps = [
+        ":runview",
+        "//pyjson",
+        "//sha256",
+        "@rattle//library/std",
+    ],
+)

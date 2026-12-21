@@ -1,0 +1,14 @@
+{
+  "about": "The facts of runview's method: which stage the design's own score stands for in the integrated score (stage 1, Design: its S is the design's score against the reference, held at most 1; the stage's own number in stages.json is the twin's catch rate on planted faults, shown beside the score and never added, as the scoring explainer of 21 December 2026 says), the window of a trace in its first column's unit (milliseconds after the switch opened) and the most rows kept of it, how many of the device's stuffs the page lists, and the page's own files. Which files a run reads is the run's request, not this file.",
+  "sources": ["plugs, branch bench-scoring-explainer: research/2026-12-21-bench-scoring-explainer.md, 'A worked example'", "twin/src/trip.rs: island_traced"],
+  "design_stage": 1,
+  "design_score_key": "score",
+  "trace": {"from": -60, "to": 180, "most": 1200},
+  "top_stuffs": 14,
+  "page": {
+    "template": "runview/page/page.html",
+    "style": "runview/page/style.css",
+    "code": "runview/page/app.js",
+    "font": "viewer/font.woff2"
+  }
+}

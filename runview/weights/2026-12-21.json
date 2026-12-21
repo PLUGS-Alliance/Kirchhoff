@@ -1,0 +1,393 @@
+{
+ "about": "How much each of the ten stages weighs in a run's integrated score, Score = 1/2 A + 1/2 Q, where Q is the stages' scores weighted by W, the dollars each stage puts at stake: do (doing the work) + fix (a wrong result caught before it ships) + harm (one that gets out). US$ over a device's life. A dated snapshot: when the prices behind it change, a new file is made and the old one stays, and every result names the file it used. Mostly estimates (E) and guesses (?), as the source marks each input.",
+ "as_of": "2026-12-21",
+ "source": "plugs (PLUGS-Alliance/plugs), branch bench-scoring-explainer at 7e95631: bench/weighting/stages.py --json, which reuses bench/weighting/weights.py (15 December 2026) and the Twin Bench synthesis's house rows; the explainer is research/2026-12-21-bench-scoring-explainer.md",
+ "mark": "E",
+ "solar-kit": {
+  "device": "solar-kit",
+  "label": "800 W plug-in micro-inverter kit, N 10,000",
+  "total": 6966198.05,
+  "stages": [
+   {
+    "stage": 1,
+    "name": "Design",
+    "rows": [
+     "T1",
+     "T2",
+     "T3",
+     "T4",
+     "T5",
+     "T8"
+    ],
+    "do": 41612.57,
+    "fix": 80096.69,
+    "harm": 1188913.08,
+    "W": 1310622.34,
+    "share": 0.18814,
+    "top": [
+     "T1",
+     "Pick relay and fuse for rated load, show derating",
+     0.06989321107590932
+    ]
+   },
+   {
+    "stage": 2,
+    "name": "Supply chain and logistics",
+    "rows": [
+     "T9",
+     "T10",
+     "T11",
+     "T13"
+    ],
+    "do": 29429.91,
+    "fix": 15543.75,
+    "harm": 512613.81,
+    "W": 557587.47,
+    "share": 0.080042,
+    "top": [
+     "T10",
+     "Substitute an out-of-stock part, keep certification",
+     0.06555087600068134
+    ]
+   },
+   {
+    "stage": 3,
+    "name": "Assembly",
+    "rows": [
+     "T12",
+     "T17",
+     "T18"
+    ],
+    "do": 177921.43,
+    "fix": 160691.14,
+    "harm": 313133.68,
+    "W": 651746.25,
+    "share": 0.093558,
+    "top": [
+     "T17",
+     "A robot assembles the unit from the kit",
+     0.07612381966701032
+    ]
+   },
+   {
+    "stage": 4,
+    "name": "Test",
+    "rows": [
+     "T15",
+     "T16"
+    ],
+    "do": 144348.34,
+    "fix": 129638.67,
+    "harm": 579515.78,
+    "W": 853502.8,
+    "share": 0.122521,
+    "top": [
+     "T15",
+     "Run the bench on a real unit: load, heat, leakage",
+     0.1057328221453199
+    ]
+   },
+   {
+    "stage": 5,
+    "name": "Disassembly and recycling prep",
+    "rows": [
+     "T6",
+     "T7",
+     "T19",
+     "T20",
+     "T21"
+    ],
+    "do": 15893.26,
+    "fix": 8050.04,
+    "harm": 174870.25,
+    "W": 198813.55,
+    "share": 0.02854,
+    "top": [
+     "T6",
+     "Design for repair: fasteners, spares, manual",
+     0.01207837364248715
+    ]
+   },
+   {
+    "stage": 6,
+    "name": "House",
+    "rows": [
+     "H1",
+     "H2",
+     "H3"
+    ],
+    "do": 4422.51,
+    "fix": 36961.92,
+    "harm": 369630.52,
+    "W": 411014.96,
+    "share": 0.059001,
+    "top": [
+     "H1",
+     "Fit to the house's circuits: heat, trips, shared loads",
+     0.026284738514461708
+    ]
+   },
+   {
+    "stage": 7,
+    "name": "Neighbourhood",
+    "rows": [
+     "N1"
+    ],
+    "do": 1474.17,
+    "fix": 1099.34,
+    "harm": 976553.33,
+    "W": 979126.84,
+    "share": 0.140554,
+    "top": [
+     "N1",
+     "Hold the street's voltage: export limit and volt-var",
+     0.14055397729948998
+    ]
+   },
+   {
+    "stage": 8,
+    "name": "City",
+    "rows": [
+     "C1"
+    ],
+    "do": 1474.17,
+    "fix": 1099.34,
+    "harm": 880605.6,
+    "W": 883179.11,
+    "share": 0.126781,
+    "top": [
+     "C1",
+     "Come back after an outage spread out and ramped, and ride through a dip",
+     0.1267806489055549
+    ]
+   },
+   {
+    "stage": 9,
+    "name": "Province",
+    "rows": [
+     "P1"
+    ],
+    "do": 2848.34,
+    "fix": 1923.84,
+    "harm": 1092991.85,
+    "W": 1097764.04,
+    "share": 0.157584,
+    "top": [
+     "P1",
+     "Trip settings for each province: ride through frequency dips, not trip together",
+     0.15758438524542198
+    ]
+   },
+   {
+    "stage": 10,
+    "name": "Country",
+    "rows": [
+     "M1"
+    ],
+    "do": 1374.17,
+    "fix": 961.92,
+    "harm": 20504.6,
+    "W": 22840.69,
+    "share": 0.003279,
+    "top": [
+     "M1",
+     "Materials that come back: critical minerals out clean, nothing potted",
+     0.003278789114338823
+    ]
+   }
+  ]
+ },
+ "smart-plug": {
+  "device": "smart-plug",
+  "label": "15 A smart plug, N 100,000",
+  "total": 19375714.59,
+  "stages": [
+   {
+    "stage": 1,
+    "name": "Design",
+    "rows": [
+     "T1",
+     "T2",
+     "T3",
+     "T4",
+     "T5",
+     "T8"
+    ],
+    "do": 26612.57,
+    "fix": 66596.69,
+    "harm": 7994299.93,
+    "W": 8087509.19,
+    "share": 0.417404,
+    "top": [
+     "T1",
+     "Pick relay and fuse for rated load, show derating",
+     0.1462644404321925
+    ]
+   },
+   {
+    "stage": 2,
+    "name": "Supply chain and logistics",
+    "rows": [
+     "T9",
+     "T10",
+     "T11",
+     "T13"
+    ],
+    "do": 44402.06,
+    "fix": 24166.53,
+    "harm": 1516357.34,
+    "W": 1584925.93,
+    "share": 0.0818,
+    "top": [
+     "T10",
+     "Substitute an out-of-stock part, keep certification",
+     0.06443034176170027
+    ]
+   },
+   {
+    "stage": 3,
+    "name": "Assembly",
+    "rows": [
+     "T12",
+     "T17",
+     "T18"
+    ],
+    "do": 296535.71,
+    "fix": 272500.71,
+    "harm": 1628032.13,
+    "W": 2197068.56,
+    "share": 0.113393,
+    "top": [
+     "T17",
+     "A robot assembles the unit from the kit",
+     0.08028451236849002
+    ]
+   },
+   {
+    "stage": 4,
+    "name": "Test",
+    "rows": [
+     "T15",
+     "T16"
+    ],
+    "do": 30748.34,
+    "fix": 27398.67,
+    "harm": 2974603.88,
+    "W": 3032750.9,
+    "share": 0.156523,
+    "top": [
+     "T15",
+     "Run the bench on a real unit: load, heat, leakage",
+     0.14801022526038812
+    ]
+   },
+   {
+    "stage": 5,
+    "name": "Disassembly and recycling prep",
+    "rows": [
+     "T6",
+     "T7",
+     "T19",
+     "T20",
+     "T21"
+    ],
+    "do": 107976.11,
+    "fix": 70205.97,
+    "harm": 834160.98,
+    "W": 1012343.06,
+    "share": 0.052248,
+    "top": [
+     "T7",
+     "Escrow firmware and source, map to a recycler",
+     0.031004327407414895
+    ]
+   },
+   {
+    "stage": 6,
+    "name": "House",
+    "rows": [
+     "H1",
+     "H2"
+    ],
+    "do": 2948.34,
+    "fix": 18961.92,
+    "harm": 1225111.36,
+    "W": 1247021.62,
+    "share": 0.06436,
+    "top": [
+     "H1",
+     "Fit to the house's circuits: heat, trips, shared loads",
+     0.05184766348247816
+    ]
+   },
+   {
+    "stage": 7,
+    "name": "Neighbourhood",
+    "rows": [],
+    "do": 0,
+    "fix": 0,
+    "harm": 0,
+    "W": 0,
+    "share": 0.0,
+    "top": null
+   },
+   {
+    "stage": 8,
+    "name": "City",
+    "rows": [
+     "C1"
+    ],
+    "do": 1474.17,
+    "fix": 1099.34,
+    "harm": 2201514.0,
+    "W": 2204087.51,
+    "share": 0.113755,
+    "top": [
+     "C1",
+     "Come back after an outage spread out and ramped, and ride through a dip",
+     0.1137551597399639
+    ]
+   },
+   {
+    "stage": 9,
+    "name": "Province",
+    "rows": [],
+    "do": 0,
+    "fix": 0,
+    "harm": 0,
+    "W": 0,
+    "share": 0.0,
+    "top": null
+   },
+   {
+    "stage": 10,
+    "name": "Country",
+    "rows": [
+     "M1"
+    ],
+    "do": 1374.17,
+    "fix": 961.92,
+    "harm": 7671.73,
+    "W": 10007.82,
+    "share": 0.000517,
+    "top": [
+     "M1",
+     "Materials that come back: critical minerals out clean, nothing potted",
+     0.0005165136754099699
+    ]
+   }
+  ]
+ },
+ "reference_composite_in_source": {
+  "as_run": {
+   "A": 0,
+   "Q": 0.9985685566850138,
+   "score": 0.4992842783425069
+  },
+  "if_quebec_profile_fixed": {
+   "A": 1,
+   "Q": 0.9985685566850138,
+   "score": 0.9992842783425069
+  }
+ }
+}
