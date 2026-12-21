@@ -117,11 +117,9 @@ pub struct Controller {
     pub was_held: bool,
     /// How late the crossings have come, in nanoseconds. Half-cycles left of a question, in which the current is smaller, and
     /// of the rest after it. How many cycles in a row have grown during it, and the last two cycles. How many in a row have stayed
-    /// longer than those before it, the two cycles before those, and the longest of the four before it began. How many
-    /// half-cycles in a row the crossings have come too late or too early for a question that hasn't begun.
+    /// longer than those before it, the two cycles before those, and the longest of the four before it began.
     lag: i32,
     asking: u32,
-    due: u32,
     grown: u32,
     cycle: u32,
     last_cycle: i32,
@@ -315,7 +313,6 @@ impl Controller {
             was_held: false,
             lag: 0,
             asking: 0,
-            due: 0,
             grown: 0,
             cycle: 0,
             last_cycle: 0,
@@ -540,7 +537,6 @@ impl Controller {
         if self.guard.tripped || self.guard.paused {
             self.lag = 0;
             self.asking = 0;
-            self.due = 0;
             return;
         }
         self.lag = self.lag.saturating_sub(self.lag / 16).saturating_add(off);
@@ -561,28 +557,13 @@ impl Controller {
                 self.guard = Guard::new();
             }
         } else if self.asking == 0 && set.drift != 0 && set.drift < self.lag.unsigned_abs() {
-            // An island's drift adds up to `drift` over half-cycles, each a little late or early, and the question begins at
-            // once. A step of the grid's frequency makes one half-cycle late by more than `drift` alone, and the cycles change
-            // for three half-cycles at most, the first of them by as little as a part of the step. If the question began with
-            // them, the cycles after the step would stay longer than those before it, as an island's do, and it would stop. So
-            // after such a half-cycle the question waits for a second one in a row with the crossings late or early, and then
-            // for a cycle within four times `grows` of the one before it. Its cycles before the question are then those after
-            // the step. An island whose frequency drops at once, as with a heavy motor, is asked once the drop is over.
-            self.due = self.due.saturating_add(1);
-            let over = (set.grows & 1048575).saturating_mul(4);
-            let crept = off.unsigned_abs() <= set.drift;
-            if (crept || 2 <= self.due) && cycle.saturating_sub(self.last_cycle).unsigned_abs() <= over {
-                self.asking = set.ask_for.saturating_add(set.ask_rest);
-                self.due = 0;
-                self.grown = 0;
-                self.stayed = 0;
-                // A jump of the angle that sets off the question makes three cycles shorter at most, so one of these four is whole.
-                let high = if self.last_cycle < cycle { cycle } else { self.last_cycle };
-                let low = if self.oldest_cycle < self.older_cycle { self.older_cycle } else { self.oldest_cycle };
-                self.first_cycle = if high < low { low } else { high };
-            }
-        } else {
-            self.due = 0;
+            self.asking = set.ask_for.saturating_add(set.ask_rest);
+            self.grown = 0;
+            self.stayed = 0;
+            // A jump of the angle that sets off the question makes three cycles shorter at most, so one of these four is whole.
+            let high = if self.last_cycle < cycle { cycle } else { self.last_cycle };
+            let low = if self.oldest_cycle < self.older_cycle { self.older_cycle } else { self.oldest_cycle };
+            self.first_cycle = if high < low { low } else { high };
         }
         self.oldest_cycle = self.older_cycle;
         self.older_cycle = self.last_cycle;
