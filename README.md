@@ -4,7 +4,23 @@ Kirchhoff is a circuit board designer with no editor. An agent draws the schemat
 
 **Don't order a board from this.** It is a research tool and a first slice. The distances are targets for a test (`rules.json`), not a standard's figures. No qualified person has reviewed the rules or the example.
 
-On this branch the same checks carry a whole device: one file says everything about a micro-inverter, and a row of stations reads it, from the schematic and the firmware to the heat in its box. Read [`twin/README.md`](twin/README.md).
+The same checks now carry a whole device: one file says everything about a micro-inverter, and a row of stations reads it, from the schematic and the firmware to the heat in its box. Read [`twin/README.md`](twin/README.md).
+
+## Where it stands, 21 December 2026
+
+Everything below is the twin's own calculation. Nothing has been measured on a real board yet ([`GAPS.md`](GAPS.md), gap 1).
+
+| Piece | What it does now | Read |
+|---|---|---|
+| The device | A micro-inverter of 131 parts and 80 nets, with a source for each figure, read by 50 test stations | [`devices/`](devices/), [`STATIONS.md`](STATIONS.md) |
+| The stages | Ten stages on one path: design, supply, assembly, test, teardown, house, neighbourhood, city, province, country | [`stages/`](stages/), [`results/stages/`](results/stages/) |
+| The Bench | A model gets a brief and a catalogue of 70 real parts and designs the inverter's power circuit. The stations grade it; a failed gate scores 0 | [`bench/README.md`](bench/README.md) |
+| The product | The enclosure, lid and gasket as STEP files and an A3 drawing, a bill of materials, and a 3D board. Fit holds 104 of 105 findings and insulation 179 of 179 | [`PRODUCT.md`](PRODUCT.md) |
+| One run, one page | One run's result in one offline page, from the score down to each part, net, test, trace and gram, stamped with a hash of each input | [`runview/`](runview/), [`runs/2026-12-21-reference/`](runs/2026-12-21-reference/) |
+
+**What the first Bench run showed (20 December).** Four models answered, each with two retries. No first answer passed. The models were near complete on every answer (95 to 100 % of the brief) but broke hard physical limits: a relay closing at the mains peak, a surge past the parts' rating, noise over the limit, voltage left on the plug's blades. After two retries, two of four passed every gate. Each model had one run, and the harness was mended while they answered, so read the order with care.
+
+**The reference does not pass yet.** In the reference run of 21 December, PLUGS's own design fails one gate, the Hydro-Québec island trip, so it scores 0.50 of 1. The Bench is meant to be hard.
 
 ## What is here
 
