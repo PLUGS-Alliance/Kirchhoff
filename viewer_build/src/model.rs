@@ -686,6 +686,15 @@ pub fn sections(facts: &Facts, text: &str) -> Result<Vec<(String, Vec<String>)>,
     Ok(kept)
 }
 
+/// How bad a verdict is: `{"not run": 0, "pass": 1, "fail": 2}.get(verdict, 0)`.
+fn rank(verdict: &Value) -> u8 {
+    match verdict {
+        Value::Text(t) if t.as_str() == "pass" => 1,
+        Value::Text(t) if t.as_str() == "fail" => 2,
+        _ => 0,
+    }
+}
+
 fn verdict_of(facts: &Facts, lines: &[String]) -> Result<String, Fault> {
     let rx = compile(&facts.text(&["figures", "verdict"])?)?;
     let mut words = Vec::new();
@@ -728,7 +737,7 @@ fn line_after(facts: &Facts, lines: &[String]) -> Result<String, Fault> {
 struct Station {
     station: String,
     asks: Value,
-    verdict: String,
+    verdict: Value,
     says: Value,
     lines: Vec<String>,
     odd: Option<Value>,
@@ -736,14 +745,14 @@ struct Station {
 
 impl Station {
     fn new(name: &str, asks: Value) -> Station {
-        Station { station: String::from(name), asks, verdict: String::from("not run"), says: py::text(""), lines: Vec::new(), odd: None }
+        Station { station: String::from(name), asks, verdict: py::text("not run"), says: py::text(""), lines: Vec::new(), odd: None }
     }
 
     fn json(&self) -> Value {
         let mut v = pyjson::object(vec![
             ("station", py::text(&self.station)),
             ("asks", self.asks.clone()),
-            ("verdict", py::text(&self.verdict)),
+            ("verdict", self.verdict.clone()),
             ("says", self.says.clone()),
             ("lines", texts_value(&self.lines)),
         ]);
@@ -936,12 +945,12 @@ pub fn read_stations<W: World>(
                 stations[k].1.lines.push(l.clone());
             }
             if verdict_of(facts, lines)?.as_str() == "fail" {
-                stations[k].1.verdict = String::from("fail");
+                stations[k].1.verdict = py::text("fail");
             }
             k
         } else {
             let k = setdefault(&mut stations, name, py::text(""));
-            stations[k].1.verdict = verdict_of(facts, lines)?;
+            stations[k].1.verdict = py::text(&verdict_of(facts, lines)?);
             stations[k].1.says = py::text(&line_after(facts, lines)?);
             stations[k].1.lines = lines.clone();
             k
@@ -1204,7 +1213,7 @@ pub fn read_stations<W: World>(
         let Some(k) = station_at(&stations, &checks_station) else {
             return Err(format!("no station {}", checks_station));
         };
-        if stations[k].1.verdict.as_str() == "pass" && !held.is_empty() {
+        if py::same(&stations[k].1.verdict, &py::text("pass")) && !held.is_empty() {
             let words = py::format(&row_text(checks, "words")?, &[Some(format!("{}", held.len())), Some(format!("{}", runs.len()))])?;
             stations[k].1.says = py::text(&words);
         }
@@ -1220,30 +1229,12 @@ pub fn read_stations<W: World>(
         for new in items_of(list, "findings.json's stations")? {
             let name = text_at(new, "station", "a station of findings.json")?;
             let k = setdefault(&mut stations, &name, get_or(new, "asks", py::text("")));
-            let rank = |v: &str| -> Option<i64> {
-                match v {
-                    "not run" => Some(0),
-                    "pass" => Some(1),
-                    "fail" => Some(2),
-                    _ => None,
-                }
-            };
             let Some(verdict) = new.get("verdict") else {
                 return Err(format!("station {} of findings.json has no verdict", name));
             };
-            let theirs = match verdict {
-                Value::Text(t) => rank(t.as_str()),
-                _ => None,
-            };
-            let ours = match rank(stations[k].1.verdict.as_str()) {
-                Some(r) => r,
-                None => 0,
-            };
-            if theirs.unwrap_or(0) >= ours {
-                stations[k].1.verdict = match (theirs, verdict) {
-                    (Some(_), Value::Text(t)) => t.clone(),
-                    _ => String::from("not run"),
-                };
+            // findings.json's verdict replaces ours when it is as bad or worse (page_safe::takes proves the order).
+            if page_safe::takes(rank(&stations[k].1.verdict), rank(verdict)) {
+                stations[k].1.verdict = verdict.clone();
             }
             if let Some(says) = new.get("says") {
                 if says.truthy() {
@@ -1299,7 +1290,7 @@ pub fn read_stations<W: World>(
     let odd = facts.value(&["odd"])?.clone();
     for (_, station) in stations.iter_mut() {
         let failed = rows.iter().any(|f| f.station == station.station && matches!(f.holds, Value::Bool(false)));
-        if failed && station.verdict.as_str() == "pass" {
+        if failed && py::same(&station.verdict, &py::text("pass")) {
             station.odd = Some(odd.clone());
         }
     }

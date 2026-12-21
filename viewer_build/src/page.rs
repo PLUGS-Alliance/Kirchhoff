@@ -16,36 +16,35 @@ pub struct Made {
     pub model: Value,
 }
 
-/// `text` with `&`, `<`, `>` and `"` written as HTML's entities.
-pub fn escape(text: &str) -> String {
-    let mut out = String::new();
-    for c in text.chars() {
-        match c {
-            '&' => out.push_str("&amp;"),
-            '<' => out.push_str("&lt;"),
-            '>' => out.push_str("&gt;"),
-            '"' => out.push_str("&quot;"),
-            _ => out.push(c),
-        }
+/// `text` with `&`, `<`, `>` and `"` written as HTML's entities. page_safe proves that the result holds none of `<`,
+/// `>` and `"`.
+pub fn escape(text: &str) -> Result<String, Fault> {
+    utf8(page_safe::escape(text.as_bytes()))
+}
+
+/// Bytes that page_safe made from UTF-8 by changing ASCII bytes alone, which leaves them UTF-8.
+fn utf8(bytes: Vec<u8>) -> Result<String, Fault> {
+    match String::from_utf8(bytes) {
+        Ok(text) => Ok(text),
+        Err(_) => Err(String::from("an escaped text is not UTF-8")),
     }
-    out
 }
 
 /// The model as JSON that can stand inside a `<script>`: no `<` (so no `</script>` ends it early), and no U+2028 or
 /// U+2029, which old JavaScript reads as line ends.
-pub fn script_data(model: &Value) -> String {
+pub fn script_data(model: &Value) -> Result<String, Fault> {
     let mut data = String::new();
     py::dumps_page(model, &mut data);
-    let mut out = String::new();
+    let mut lines = String::new();
     for c in data.chars() {
         match c {
-            '<' => out.push_str("\\u003c"),
-            '\u{2028}' => out.push_str("\\u2028"),
-            '\u{2029}' => out.push_str("\\u2029"),
-            _ => out.push(c),
+            '\u{2028}' => lines.push_str("\\u2028"),
+            '\u{2029}' => lines.push_str("\\u2029"),
+            _ => lines.push(c),
         }
     }
-    out
+    // page_safe proves that no `<` is left.
+    utf8(page_safe::guard(lines.as_bytes()))
 }
 
 /// Bytes as base64, with `=` to pad, as `base64.b64encode`.
@@ -146,14 +145,14 @@ pub fn make<W: World>(world: &mut W, root: &str, device: &str, results: &str, sh
                     }
                 }
             }
-            blocks.push_str(&format!("<li><b>{}</b> {}</li>", escape(&name), escape(&py::join(&says, " "))));
+            blocks.push_str(&format!("<li><b>{}</b> {}</li>", escape(&name)?, escape(&py::join(&says, " "))?));
         }
     }
     let holes: Vec<(&str, String)> = vec![
-        ("title", escape(&title)),
-        ("rating", escape(&rating)),
+        ("title", escape(&title)?),
+        ("rating", escape(&rating)?),
         ("style", py::replace(&read_text(world, &join(&here, "style.css"))?, "{{font}}", &font)),
-        ("data", script_data(&made)),
+        ("data", script_data(&made)?),
         ("solid", read_text(world, &join(&here, "solid.js"))?),
         ("scores", read_text(world, &join(&here, "scores.js"))?),
         ("app", read_text(world, &join(&here, "app.js"))?),

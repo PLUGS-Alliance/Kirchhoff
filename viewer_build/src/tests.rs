@@ -69,7 +69,7 @@ fn letters_of_a_reference() {
 
 #[test]
 fn html_escapes_and_base64() {
-    assert!(escape("a<b & \"c\">'") == "a&lt;b &amp; &quot;c&quot;&gt;'");
+    assert!(escape("a<b & \"c\">'é").ok() == Some(String::from("a&lt;b &amp; &quot;c&quot;&gt;'é")));
     assert!(base64(b"") == "");
     assert!(base64(b"f") == "Zg==");
     assert!(base64(b"fo") == "Zm8=");
@@ -80,6 +80,6 @@ fn html_escapes_and_base64() {
 #[test]
 fn script_data_holds_no_tag_and_no_line_separator() {
     let value = pyjson::object(vec![("a", py::text("</script>\u{2028}\u{2029}é"))]);
-    let data = crate::page::script_data(&value);
+    let data = crate::page::script_data(&value).unwrap_or_default();
     assert!(data == "{\"a\":\"\\u003c/script>\\u2028\\u2029é\"}", "{}", data);
 }

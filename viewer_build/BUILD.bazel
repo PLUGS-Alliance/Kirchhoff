@@ -8,6 +8,7 @@ rattle_library(
     srcs = glob(["src/**"]),
     visibility = ["//visibility:public"],
     deps = [
+        "//page_safe",
         "//pyjson",
         "//pyre",
         "//sha256",

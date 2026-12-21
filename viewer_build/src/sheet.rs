@@ -532,7 +532,7 @@ impl Block {
         self.across = x1 - x0 + 1;
         self.size = self.across * (y1 - y0 + 1);
         if self.size <= 0 {
-            return Err(format!("block {} has no room for a grid", self.key));
+            return Err(format!("block {} has no space for a grid", self.key));
         }
         let size = self.size as usize;
         let mut shut = vec![false; size];
