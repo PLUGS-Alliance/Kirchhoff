@@ -1,11 +1,13 @@
 # planted
 
-Two Rattle programs that do what `tests/control.py` and `tests/planted.py` do. They take the same command lines, print the same lines, write the same files and exit with the same codes.
+Two Rattle programs that do what `tests/control.py` and `tests/planted.py` did. They take the same command lines, print the same lines, write the same files and exit with the same codes. Both Python scripts were retired on 21 December 2026, once these had matched them on the real proofs and stations (below, and `BENCH-IN-RATTLE.md`). Their last version is in git's history.
 
-| Rattle | Python | What it does |
+| Rattle | Python, until 21 December 2026 | What it does |
 |---|---|---|
 | `bazel run //planted:control -- OUT [PART ...]` | `python3 tests/control.py OUT [PART ...]` | Plants faults in the control code, one at a time, in a copy of the repository in OUT. Then it checks whether a proof or a station refuses each one. It writes `OUT/control-planted.json`. |
 | `bazel run //planted:proofs` | `python3 tests/planted.py` | Changes one thing at a time in a copy of the proved crates. Then it checks whether Rattle refuses the right changes. First run `bazel build //board:board.dev //circuit:circuit.dev`. |
+
+Outside `bazel run`, run `bazel-bin/planted/control` and `bazel-bin/planted/proofs` in the repository, or anywhere with `KIRCHHOFF_ROOT` set. `control` starts `bazel` as `BAZEL` names it, with `BAZEL_FLAGS` after the command, as the Python did.
 
 The crate has three parts:
 
@@ -26,7 +28,7 @@ The crate has three parts:
 
 Each fact that the scripts held as literals is now in a data file. The Python scripts and the Rattle programs read the same file.
 
-`tests/control-faults.json`, read by tests/control.py and //planted:control:
+`tests/control-faults.json`, read by //planted:control (and by tests/control.py until 21 December 2026):
 
 - `stations`: the 6 quick stations, in order.
 - `cases`: 39 changes, 33 faulty and 6 sound. Each case is `{name, faulty, edits: [[file, old, new]]}`. The faulty cases are tried first, then the sound ones, each group in file order. That is the order of `FAULTS` and `SOUND`.
@@ -46,7 +48,7 @@ Each fact that the scripts held as literals is now in a data file. The Python sc
 - `finding.figure.before` and `finding.figure.after`: the figure stands between these two, with a unit before `after`.
 - `finding.worse`: 1.25. A finding that the code as it is already has counts against a change only if its figure is worse by more than this factor.
 
-`tests/proof-faults.json`, read by tests/planted.py and //planted:proofs:
+`tests/proof-faults.json`, read by //planted:proofs (and by tests/planted.py until 21 December 2026):
 
 - `crates`: `board`, `circuit`, in order.
 - `sets`: three sets with their titles. Each change is `{crate, file, name, old, new}`.
@@ -122,10 +124,23 @@ The adapters were checked against the Python with stand-ins only. No real bazel 
 
 Timing with the stand-ins was the same within the noise, for example 4.1 s and 6.0 s for Python against 4.5 s and 5.7 s for Rattle on the same cases. This held once both found the same `python3` first on `PATH`. Through the pyenv shim, every start of a stand-in costs about 0.2 s more.
 
+## Against the real proofs and stations, 21 December 2026
+
+Before the Python went, both programs ran on the tree of that day's full run (a6bcdcf), one after the other.
+
+- `proofs` and tests/planted.py, every case, with the real proof trials of `//board:board.dev` and
+  `//circuit:circuit.dev`: the same 61 lines byte for byte (31 bugs, 13 harmless changes, 4 checkers too strict; 0
+  missed, 2 false alarms, score 0.846), nothing on stderr, exit 0. 6 min 53 s in Python, 11 min 38 s in Rattle, with
+  the machine's load from other runs.
+- `control` and tests/control.py, on a clean clone of the same commit (the worktree held a full run's 12 GB, which both
+  would copy), with the real bazel, proofs, twin and stations, on the code as it is and two faults, one refused by a
+  proof and a station ("a far reading allowed as many as one under low, in the specification too") and one by a
+  station alone ("the mean of a block taken as a half-cycle"): the same 4 lines byte for byte, nothing on stderr, exit
+  0; `control-planted.json`, `device.json`, `as-it-is/` and the stations' findings the same; the repository's copies
+  the same file for file but Bazel's own links. 6 min 16 s in Python, 5 min 47 s in Rattle.
+
 ## What is not done
 
-- No run against the real bazel, real proof trials or a full copy of the repository.
-- tests/control.py and tests/planted.py stay, and nothing calls the Rattle programs yet.
 - The repository has no `bazel test` that runs the adapters with stand-ins. Such a test would need the stand-ins, which are Python and shell scripts, as test data.
 - Not like Python:
   - Copies keep no times.

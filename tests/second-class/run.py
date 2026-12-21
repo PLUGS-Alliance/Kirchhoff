@@ -21,7 +21,7 @@ def overlay(root):
     """A folder of links to the repository, with the test class's files in it."""
     held = {'requirements': ('specifications', 'limits')}
     for one in ROOT.iterdir():
-        if one.name in ('.git', 'requirements', 'bench') or one.name.startswith('bazel-'):
+        if one.name in ('.git', 'requirements') or one.name.startswith('bazel-'):
             continue
         (root / one.name).symlink_to(one)
     for name in held:
@@ -34,12 +34,6 @@ def overlay(root):
             if (ROOT / name / inner).exists():
                 for one in (ROOT / name / inner).iterdir():
                     (root / name / inner / one.name).symlink_to(one)
-    # bench/spec.py finds the repository from its own place, so it has to stand here and not be a link.
-    (root / 'bench').mkdir()
-    for one in (ROOT / 'bench').iterdir():
-        if one.name != 'spec.py':
-            (root / 'bench' / one.name).symlink_to(one)
-    shutil.copy(ROOT / 'bench' / 'spec.py', root / 'bench' / 'spec.py')
     for source, target in (('pin.json', 'requirements/specifications/smart-plug.json'), ('limits.json', 'requirements/limits/smart-plug.json'), ('rows.json', 'requirements/smart-plug.json')):
         place = root / target
         if place.is_symlink():

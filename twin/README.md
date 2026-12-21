@@ -171,4 +171,4 @@ bazel build --disk_cache=$HOME/.cache/kirchhoff-disk-cache //spoil //firmware_pl
 bazel-bin/spoil/spoil bazel-bin/twin/twin schematic
 ```
 
-The same program takes `board`, `circuit` and `devices`. `bazel-bin/firmware_planted/firmware_planted bazel-bin/twin/twin OUT` plants faults in the program, and takes about an hour. `tests/control.py` plants them in the control code, and builds a twin for each. The stations `trip-planted`, `factory-planted` and `heat-planted` plant their own.
+The same program takes `board`, `circuit` and `devices`. `bazel-bin/firmware_planted/firmware_planted bazel-bin/twin/twin OUT` plants faults in the program, and takes about an hour. `bazel-bin/planted/control OUT` plants them in the control code, and builds a twin for each. The stations `trip-planted`, `factory-planted` and `heat-planted` plant their own.

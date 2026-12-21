@@ -1,5 +1,5 @@
 {
- "about": "What tests/planted.py changes in a copy of the two proved crates, one change at a time, to see whether Rattle refuses the right ones. Each change is (crate, file of its src/, name, text that stands there once, what to put there). The crates are tried in this order; the sets in this order, each with its title and what a refusal in it counts as: a bug that is not refused is missed, a harmless change that is refused is a false alarm, and a checker that is too strict counts for nothing. Read by tests/planted.py and by //planted:proofs.",
+ "about": "What //planted:proofs changes in a copy of the two proved crates, one change at a time, to see whether Rattle refuses the right ones. Each change is (crate, file of its src/, name, text that stands there once, what to put there). The crates are tried in this order; the sets in this order, each with its title and what a refusal in it counts as: a bug that is not refused is missed, a harmless change that is refused is a false alarm, and a checker that is too strict counts for nothing. Read by //planted:proofs (and by tests/planted.py, its Python twin, until 21 December 2026).",
  "sources": [
   "tests/planted.py"
  ],

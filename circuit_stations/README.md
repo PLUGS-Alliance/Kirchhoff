@@ -2,7 +2,9 @@
 
 The stations that judge a design of the micro-inverter family in ngspice: each writes SPICE decks for the design and
 its test rig, has a solver answer them, and judges the answers against limits. This crate does what three Python
-modules of the Bench do, and gives the same answers (below):
+modules of the Bench did, and gives the same answers (below). They were retired on 21 December 2026, with
+`bench/solve.py` and `bench/small.py` (gates/), once this crate had matched them on a full run (`BENCH-IN-RATTLE.md`).
+Their last version is in git's history.
 
 | Python | Rattle | What it does |
 |---|---|---|
@@ -16,7 +18,7 @@ The crate reads and writes nothing. Its caller gives it the design, the facts, t
 
 - **Facts** (`src/facts.rs`): `bench/circuit.json` (the mains, the rig, the solver's settings, the figures a sheet may
   lack, what each station runs, the heat estimate's figures), `bench/family.json` (the nets' roles), `bench/kinds.json`
-  (which pins carry the main current) and `bench/board.json`. The Python reads the same files.
+  (which pins carry the main current) and `bench/board.json`. The Python read the same files.
 - **Limits**: the `Limits` port, `limit(key)` in SI units and `table(key)` as written. The engine's adapter reads them
   through the Specification port under the run's profile; the `stations` program through spec_pinned.
 - **Solver**: //solver's port. Decks go in by name and text; answers come back by name.
@@ -78,6 +80,14 @@ trip station included (the twin told the same device, byte for byte).
 floats compensated (Neumaier); bench/score.py's heat estimate added the parts' losses with `sum()`, so under 3.12 or later
 a temperature could move in its last bit (3e-16, relatively). The Rattle adds one after another, as 3.11 does.
 
+**Again on 21 December 2026, before the Python went**, on the tree of that day's full run (a6bcdcf):
+`stations devices/micro-inverter.json OUT --cache CACHE` solved the device's 64 decks in Docker, and then
+bench/stations.py judged the same device with a stand-in for `docker` that answered each deck from that cache by its
+sha256. All 64 of the Python's decks were there, so the decks were the same bytes. The nine stations (`small` and
+`broken` among them) printed the same lines, but that the Python ends each with the station's seconds. stations.json
+was the same as parsed JSON, keys in their order, with each station's `seconds` masked; the Rattle writes it on one
+line, the Python with an indent of 1.
+
 In the repository, `golden/` keeps the whole device file judged with a solver that answers nothing, beside what the
 Python gave it the same way: the 56 decks' names and sha256 (`decks.json`) and the 10 stations (`stations.json`); and
 checks that each deck names only nodes of the design's nets and parts, or of the rig.
@@ -112,7 +122,7 @@ bazel test --disk_cache=$HOME/.cache/kirchhoff-disk-cache --jobs=4 //circuit_sta
   and stay in deck.py and deck.rs alike; the equations' constants (Onderdonk's 1083, 234 and 33; IPC-2221's 0.048, 0.44
   and 0.725) stay beside their sources.
 - **The solver's settings** are engine/engine.json's `adapters.solver` (the image, the folder, the script), which the
-  `stations` program reads too. tests/spice.py keeps its own copy of the image's name.
+  `stations` program reads too.
 
 ## Not done yet
 

@@ -1,5 +1,5 @@
 {
-  "about": "How the firmware is built for the chip, as firmware/build.py builds it and its Rattle port (firmware_build/) does: the target and the flash's first address of the chip (STM32G431, an Armv7E-M core), the control crate's files that go into the program, the defaults of the command line, and what release.json says the image holds. Paths are under the repository's root. Code holds the method: leaving the contracts out, building Rust's core for the target once for each version of Rust, linking, reading the ELF file, and the sum that the program works out over itself.",
+  "about": "How the firmware is built for the chip, as firmware_build/ builds it (and firmware/build.py, its Python twin, did until 21 December 2026): the target and the flash's first address of the chip (STM32G431, an Armv7E-M core), the control crate's files that go into the program, the defaults of the command line, and what release.json says the image holds. Paths are under the repository's root. Code holds the method: leaving the contracts out, building Rust's core for the target once for each version of Rust, linking, reading the ELF file, and the sum that the program works out over itself.",
   "sources": ["firmware/build.py", "firmware/link.ld", "chip/README.md"],
   "target": "thumbv7em-none-eabi",
   "flash": 134217728,

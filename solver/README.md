@@ -12,16 +12,17 @@ pub struct Told { pub name: String, pub answer: Result<Answer, String>, pub said
 ```
 
 `Answer` holds the columns of a transient run by their names, lowered: `time`, `v(net)` and `i(coil)`, as ngspice
-names them. `v(a, b)` and `i(coil)` read them as bench/solve.py's `Answer` does (a node that the answer lacks is an
+names them. `v(a, b)` and `i(coil)` read them as bench/solve.py's `Answer` did (a node that the answer lacks is an
 error, ground is `0`). `from_raw` reads ngspice's binary raw file, and `to_raw` writes one.
 
-A deck with no answer is an `Err` with what the solver said, worded as bench/solve.py words it ("ngspice gave no
-answer: ..."), so a station's failed station says the same in both languages.
+A deck with no answer is an `Err` with what the solver said, worded as bench/solve.py worded it ("ngspice gave no
+answer: ..."). bench/solve.py and tests/spice.py were retired on 21 December 2026 (`BENCH-IN-RATTLE.md`); this
+port is the one way to ngspice.
 
 ## The adapters
 
 - `solver:docker` (`docker/lib.rs`): ngspice in KiCad's image (`kicad/kicad:10.0.9-full`), started as tests/spice.py
-  starts it: `docker run --rm --network none --user UID:GID -e HOME=/tmp -v tests:/code:ro -v FOLDER:/work -w /work
+  started it: `docker run --rm --network none --user UID:GID -e HOME=/tmp -v tests:/code:ro -v FOLDER:/work -w /work
   IMAGE python3 /code/spice_inside.py NAME.cir NAME.raw`, one thread a worker. engine/engine.json's `adapters.solver`
   names the image, the folder and the script.
 - `Cached` (same file): any solver behind a cache of answers by the sha256 of the deck's text (`SHA.raw`, `SHA.said`).
@@ -59,6 +60,6 @@ Engine wiring: engine/adapters `solver()` picks the adapter for `//engine:grade`
 
 ## Not done yet
 
-- The Docker adapter keeps no `.took` (seconds a deck took), which tests/spice.py's caller wrote; nothing reads it.
+- The Docker adapter keeps no `.took` (seconds a deck took), which tests/spice.py's caller wrote; nothing read it.
 - `to_raw` writes the binary form only; ngspice's ASCII raw form is not read.
-- No timeout on a deck: tests/spice.py has none either.
+- No timeout on a deck: tests/spice.py had none either.
