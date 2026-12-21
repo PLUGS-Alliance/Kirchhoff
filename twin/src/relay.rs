@@ -136,7 +136,9 @@ pub fn room(device: &Device, out: &str, size: usize, firmware: &str) -> Result<b
             dice.from(0.0, plan.rules.least_voltage - 0.02)
         };
         let event = if k % 2 == 0 { Event::Opens(at) } else { Event::Sags(at, 9.0, far) };
-        let mut case = plain(&plan, event, at + 0.5, (dice.next() * 1.0e15) as u64, build);
+        // Long enough for the island to end by the profile's rule.
+        let long = if plan.rules.island > 0.3 { plan.rules.island + 0.5 } else { 0.5 };
+        let mut case = plain(&plan, event, at + long, (dice.next() * 1.0e15) as u64, build);
         case.power = dice.from(0.1, 1.0);
         case.phase = dice.next();
         case.after = 0.06;
