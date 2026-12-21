@@ -54,14 +54,14 @@ The island that lived longest was solved twice, in the trip room's own model and
 
 The device file carries four utilities' tables, and one program carries all four: BC Hydro's, Hydro-Québec's, FortisAlberta's and Hydro One's, from the PLUGS class's `settings_by_utility` (K). A test station takes one after a colon. On 20 December each profile went through the test stations `firmware`, `relay`, `jump`, `house`, the short `trip` on the chip's model, and a short deep search without the chip. These are twin results, not measurements:
 
-| Profile | Island limit | Short `trip`, on the chip | Deep search, 14,400 islands | Motor in the house | What fails |
-|---|---|---|---|---|---|
-| BC Hydro | 160 ms, its own | 98.7 ms | 60.0 ms | 93.4 ms in the full run | Nothing |
-| Hydro-Québec | 2,000 ms, the class's | 1,663.7 ms | 1,626.8 ms | 1,321 ms | `trip`: 2 of 214 bad mains and 3 of 516 healthy runs. `jump`: the blades after a pulled plug |
-| FortisAlberta | 2,000 ms, the class's | 96.2 ms | 66.9 ms | 179.5 ms | Nothing |
-| Hydro One | 2,000 ms, the class's | 101.9 ms | 66.3 ms | 139.1 ms | Nothing |
+| Profile | Island limit | Short `trip`, on the chip | Deep search, 14,400 islands | Motor in the house, `house` | Deep search with a motor, 7,200 islands | What fails |
+|---|---|---|---|---|---|---|
+| BC Hydro | 160 ms, its own | 98.7 ms | 60.0 ms | 93.4 ms in the full run | 143.9 ms | Nothing |
+| Hydro-Québec | 2,000 ms, the class's | 1,663.7 ms | 1,626.8 ms | 1,321 ms | 1,322 ms | `trip`: 2 of 214 bad mains and 3 of 516 healthy runs. `jump`: the blades after a pulled plug |
+| FortisAlberta | 2,000 ms, the class's | 96.2 ms | 66.9 ms | 179.5 ms | 200.6 ms | Nothing |
+| Hydro One | 2,000 ms, the class's | 101.9 ms | 66.3 ms | 139.1 ms | 169.2 ms | Nothing |
 
-Hydro-Québec's islands are long because the program pauses in them: under 51 % of the voltage it gives no power and waits for the mains, and trips when its count runs out. The time runs to the trip, though no power flows in the pause. FortisAlberta's and Hydro One's wider windows of frequency let a motor hold an island longer: 179.5 and 139.1 ms against BC Hydro's 93.4. [`GAPS.md`](../GAPS.md) has what fails, in open gap 28.
+Hydro-Québec's islands are long because the program pauses in them: under 51 % of the voltage it gives no power and waits for the mains, and trips when its count runs out. The time runs to the trip, though no power flows in the pause. FortisAlberta's and Hydro One's wider windows of frequency let a motor hold an island longer: up to 200.6 and 169.2 ms in the search, against BC Hydro's 143.9. [`GAPS.md`](../GAPS.md) has what fails, in open gap 28.
 
 Three more things come from the same file, and none is a gate: [`papers/`](../papers/build.py) draws the box and writes the label, the declaration and the repair guide, [`materials/`](../materials/README.md) weighs what the device is made of, and [`requirements/`](../requirements/README.md) lists what the class asks of it, Secure and Circular too, with the room that checks each. The viewer shows both under Scores.
 
