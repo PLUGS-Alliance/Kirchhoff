@@ -4,7 +4,7 @@ These took over from `tests/refusals.py` and `tests/score.py`. Every try the Pyt
 the same data files, with the same expected refusals and the same scores. On 21 December 2026 both were run again on
 that day's tree and matched (below), and the Python was retired, with `write_tries.py`, which recorded score.py's
 random draws. The draws stay here as data. `tests/client.py` stays: `tests/kicad.py`, which stays in Python, speaks to
-the server through it, and so does `example/switched_load.py` until its group goes.
+the server through it. Nothing else does: the example went to Rattle the same day (`//example:switched_load`).
 
 The in-process tests call the server's own code: the `drawing_server` crate in `server/session/`, which
 `server/src/main.rs` wraps in standard input and output. Its dispatch is proved there (`server/README.md`).
@@ -12,7 +12,7 @@ The in-process tests call the server's own code: the `drawing_server` crate in `
 | Target | What it runs | Time |
 |---|---|---|
 | `//server_tests:tries_test` | 12 `#[test]` functions, in process, against the server's own session: all 165 refusal checks; the four score sets of 2,878 boards, each set made again from its recorded draws with the sha256 recorded for it; each recorded label worked out again by score.py's geometry in Rattle (`src/label.rs`); and six boards made by hand for two parts of that geometry | 0.7 s idle and 14 s at a load average of 55, before the boards made by hand; 9 s with them, at a load average near 50 |
-| `//server_tests:pipe_test` | the built `//server:server` over its MCP pipe, as `tests/client.py` speaks to it: all 165 refusal checks, with the same requests byte for byte as refusals.py sent, and 20 of the score sets' boards, each with the verdict it gets in process | 8 s at a load average of 55, and again near 50 |
+| `//server_tests:pipe_test` | the built `//server:server` over its MCP pipe, as `tests/client.py` speaks to it: all 165 refusal checks, with the same requests byte for byte as refusals.py sent, and 20 of the score sets' boards, each with the verdict it gets in process. The client's side is `pipe/client.rs` (`:pipe_client`), which `//example:switched_load` uses too | 8 s at a load average of 55, and again near 50 |
 | `//server_tests:server_tests` | the library, with one proved module (below) | 7 s to build and prove, from the disk cache |
 | `//server:drawing_server` | the server's session; building it proves `session.rt`'s three claims | 20 s to build and prove |
 
@@ -47,7 +47,7 @@ recorder caught them (2,226 lines and 66,143), were the same bytes before and af
 | `tries/score/nudged-1.json`, `nudged-2.json` | the 600 boards with mains plates nudged: each edge moved and its new value, and the label |
 | `tries/score/sets.json` | for each set, how many boards and the sha256 of all of them, as score.py wrote them when the draws were recorded |
 | `tries/score/keeps.json` | six boards made by hand, for two parts of the labelling geometry that no recorded board tries (below) |
-| `given/example.json` | the calls that `example/switched_load.py` made on 21 December 2026, one to a line: the example of record here |
+| `given/example.json` | the calls that `example/switched_load.py` made on 21 December 2026, one to a line: the example of record. `//example:switched_load` draws it over the pipe, and `tests/kicad.py` draws it for KiCad |
 
 A step of a session is one of:
 
@@ -377,10 +377,11 @@ Made when the Python was retired, 21 December 2026:
     still says something: that the files and the way `src/score.rs` makes each board from them haven't changed, byte
     for byte. A set's sha256 changes only with its file, and on purpose.
 25. **`tests/client.py` stays.** `tests/kicad.py` stays in Python (KiCad's files are read only through `pcbnew`) and
-    speaks to the server through it, and `example/switched_load.py`, whose group hasn't gone yet, uses it too.
+    speaks to the server through it. `example/switched_load.py` used it too, until it went to Rattle later that day.
 26. **`given/example.json` is the example of record.** `write_tries.py` checked it against `example/switched_load.py`'s
-    `draw()` when it ran, last on 21 December; nothing does now. When the example goes to Rattle, its twin can read
-    this file, or be held to it.
+    `draw()` when it ran, last on 21 December. When the example went to Rattle the same day, its twin,
+    `//example:switched_load`, came to read this file, and so did `tests/kicad.py`: the example's calls are written
+    once, here.
 27. **The boards made by hand are a file and a test of their own** (`keeps.json`, `labels_by_hand`), not more rows of
     nudged-N.json, so that the four sets, their counts, their sha256 and the score stay score.py's. Each comes in a
     pair either side of its bound, so a fault that moves the bound either way fails one of them. The server is asked
@@ -402,5 +403,3 @@ Made when the Python was retired, 21 December 2026:
    decide.
 4. **The labels are tested, not proved.** Each part of `keeps` is now tried by some board: the last two by the boards
    made by hand.
-5. **Nothing holds `given/example.json` to `example/switched_load.py` any more** (call 26), until the example's own
-   port does.
