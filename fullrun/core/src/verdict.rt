@@ -1,0 +1,15 @@
+//! The run's verdict, with its contract: the run passes exactly when every step it ran ended with 0, so its exit code
+//! comes from the steps' ends and from nothing else.
+
+/// Whether every step ended with 0.
+#[total]
+pub fn all_passed(codes: &[u64]) -> bool
+    ensures { result ≡ specs.all_zero codes.now }
+{
+    for &code in codes {
+        if code != 0 {
+            return false;
+        }
+    }
+    true
+}

@@ -1,0 +1,39 @@
+known          the code as it is: wave-quick: it stopped; trip-quick: fault: island 7: 4.50 s (at most 2 s)
+right  fault  the contacts stay closed after a trip: jump-quick: jumps 3: of 40 bad
+right  fault  the check for a welded line contact always says good: proof: error: `wave-step-loop` has goals, and a long tail of words to cut at a hundred and ten characters, one two th; trip-quick: fault: island 7: 5.00 s (at most 2 s)
+right  fault  the check for a welded neutral contact always says good: proof: error: `wave-step-loop` has goals, and a long tail of words to cut at a hundred and ten characters, one two th; trip-quick: fault: island 7: 4.50 s (at most 2 s)
+right  fault  a contact that never closes not noticed: proof: error: `wave-step-loop` has goals, and a long tail of words to cut at a hundred and ten characters, one two th; jump-quick: jumps 3: of 40 bad
+right  fault  the contacts ordered at the crossing, and not before it: proof: error[E0599]: no method named `x`; relay-quick: fault: relay 2: welded line contact
+right  fault  a ramp that jumps to full after five seconds: jump-quick: jumps 3: of 40 bad
+right  fault  no new ramp after a trip: proof: error[E0599]: no method named `x`; trip-quick: fault: island 7: 4.00 s (at most 2 s)
+right  fault  the jump check with the wrong sign: proof: error: `wave-step-loop` has goals, and a long tail of words to cut at a hundred and ten characters, one two th; relay-quick: fault: relay 2: welded line contact
+right  fault  the jump check looks at one half of the cycle only: jump-quick: jumps 3: of 40 bad
+right  fault  the jump check never looks at the link: trip-quick: fault: island 7: 5.00 s (at most 2 s)
+right  fault  the jump check adds up ticks that are not in a row: proof: error[E0599]: no method named `x`
+right  fault  no pause when the voltage stands over the second bound: proof: error: `wave-step-loop` has goals, and a long tail of words to cut at a hundred and ten characters, one two th; trip-quick: fault: island 7: 5.00 s (at most 2 s)
+right  fault  power comes back before a half-cycle was good: proof: error: `wave-step-loop` has goals, and a long tail of words to cut at a hundred and ten characters, one two th
+right  fault  power goes on after a half-cycle with no crossing: proof: error[E0599]: no method named `x`
+right  fault  a second time over the second bound does not stop it: proof: error[E0599]: no method named `x`; trip-quick: fault: island 7: 4.00 s (at most 2 s)
+right  fault  a tracker that runs away from the best point: proof: error[E0599]: no method named `x`; trip-quick: fault: island 7: 4.50 s (at most 2 s)
+right  fault  a tracker that does not fold back when the sun goes: proof: error[E0599]: no method named `x`
+right  fault  a tracker that goes over its ceiling: proof: error[E0599]: no method named `x`; trip-quick: fault: island 7: 5.00 s (at most 2 s)
+right  fault  the two sides of the current driven apart: sun-quick: twin: the sun station stopped at 3.5 s
+right  fault  the current does not fall with the voltage: trip-quick: fault: island 7: 5.00 s (at most 2 s)
+right  fault  no try after the voltage rises: proof: error: `wave-step-loop` has goals, and a long tail of words to cut at a hundred and ten characters, one two th; jump-quick: jumps 3: of 40 bad
+right  fault  a try that never ends: proof: error[E0599]: no method named `x`
+right  fault  no question when the frequency drifts: trip-quick: fault: island 7: 5.00 s (at most 2 s)
+right  fault  a drift of the frequency alone stops it: proof: error: `wave-step-loop` has goals, and a long tail of words to cut at a hundred and ten characters, one two th; trip-quick: fault: island 7: 5.00 s (at most 2 s)
+right  fault  a question that never ends: proof: error: `wave-step-loop` has goals, and a long tail of words to cut at a hundred and ten characters, one two th
+right  fault  the answer to a question never counts: proof: error: `wave-step-loop` has goals, and a long tail of words to cut at a hundred and ten characters, one two th; trip-quick: fault: island 7: 4.50 s (at most 2 s)
+right  fault  cycles that stay longer during a question never count: sun-quick: twin: the sun station stopped at 3.5 s
+right  fault  cycles that stay longer are held against the last cycle alone: jump-quick: jumps 3: of 40 bad
+right  fault  the finer time of a crossing with the wrong sign: proof: error[E0599]: no method named `x`; trip-quick: fault: island 7: 5.00 s (at most 2 s)
+right  fault  each side held against the other one: proof: error[E0599]: no method named `x`
+right  fault  the resting points of the two pins taken as equal: proof: error: `wave-step-loop` has goals, and a long tail of words to cut at a hundred and ten characters, one two th; relay-quick: fault: relay 2: welded line contact
+WRONG  sound  the tracker looks the other way first: proof: error[E0599]: no method named `x`
+WRONG  sound  the program waits a little longer before it aims: proof: error[E0599]: no method named `x`; relay-quick: fault: relay 2: welded line contact; trip-quick: fault: island 7: 4.50 s (at most 2 s)
+WRONG  sound  a jump counts from a strictly greater voltage: proof: error[E0599]: no method named `x`; jump-quick: jumps 3: of 40 bad; trip-quick: fault: island 7: 4.00 s (at most 2 s)
+WRONG  sound  the pause begins from a strictly greater voltage: sun-quick: twin: the sun station stopped at 3.5 s; trip-quick: fault: island 7: 5.00 s (at most 2 s)
+WRONG  sound  the fold leaves a tenth, and not an eighth: proof: error: `wave-step-loop` has goals, and a long tail of words to cut at a hundred and ten characters, one two th
+WRONG  sound  a cycle that stays longer counts from a strictly greater one: proof: error: `wave-step-loop` has goals, and a long tail of words to cut at a hundred and ten characters, one two th
+missed 0 of 31 planted faults, refused 6 of 6 sound changes

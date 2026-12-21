@@ -1,0 +1,23 @@
+-- The proofs of the contracts in src/: the profiles' runs, the run's verdict and keep's failing stations. The tactic
+-- proves the loops (proofs/Invariants.antt); what it leaves is answered here, from the lemmas of proofs/Count.antt.
+
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+from Rattle.core.specs.Lemmas.Auto use auto
+from std.List use append-nil, append_assoc
+from RattleGenerated.Prelude use ◌≡◌
+from Rattle.fullrun_core.crate.needs use pairs-each_profile-returns-clause-once-goal
+from Rattle.fullrun_core.crate.proofs.Count use times-pairs
+
+pub mod Count
+
+pub ruleset default_tactic = (auto, append-nil, append_assoc)
+
+-- When the loop over the profiles ends, the runs are every profile's lane, so a run stands there once if its profile
+-- and step are in range, and never otherwise (Count.times-pairs).
+pub pairs-each_profile-returns-clause-once {𝓁} : pairs-each_profile-returns-clause-once-goal {𝓁}
+pairs-each_profile-returns-clause-once known = λ p s.
+  let made = known.loop-p.invariant.0 in
+  let all : known.loop-p.p ≡ known.args.profiles = omega only (known.loop-p.invariant.1, known.loop-p-test.is) in
+  grind (made, all, times-pairs p s known.loop-p.p known.args.steps)

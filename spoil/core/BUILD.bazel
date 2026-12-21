@@ -1,0 +1,18 @@
+load("@rattle//bazel:rules.bzl", "rattle_library", "rattle_test")
+
+# The spoil cases' core: tests/spoiled.json's edits of the device file, of the board's edits and of ngspice's answers,
+# and the tally, whose counts are proved (src/tally.rt). Pure: it reads no file and starts no program.
+rattle_library(
+    name = "spoil_core",
+    visibility = ["//visibility:public"],
+    deps = [
+        "//pyjson",
+        "//sha256",
+        "@rattle//library/std",
+    ],
+)
+
+rattle_test(
+    name = "spoil_core_test",
+    crate = ":spoil_core",
+)

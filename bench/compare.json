@@ -1,0 +1,16 @@
+{
+ "about": "What bench/compare.py lays side by side: the circuit check's figures beside this folder's netlist, run with the same orders. The run's end and when it starts to record, its step, the deck's title and name, the files it reads and writes, the figures of losses.json that are not a part's loss, the kinds of part summed, and the stresses it prints. Read by bench/compare.py and by its Rattle port, //compare.",
+ "sources": ["bench/compare.py"],
+ "stop": 0.025,
+ "record": 0.00833333333,
+ "step": 5e-08,
+ "title": "the circuit check's orders",
+ "deck": "compare",
+ "steady": "steady.cir",
+ "losses": "losses.json",
+ "out": "compare.json",
+ "not_lost": ["sent", "handed", "share", "distortion"],
+ "kinds": ["T", "Q", "D", "R", "L", "C"],
+ "shown": ["T1 flux", "Q1 voltage", "D3 voltage", "L1 peak current"],
+ "workers": 8
+}

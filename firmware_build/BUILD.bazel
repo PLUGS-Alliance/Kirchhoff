@@ -1,0 +1,38 @@
+load("@rattle//bazel:rules.bzl", "rattle_binary", "rattle_library")
+
+# firmware/build.py in Rattle. It starts the twin and rustc through //run, which calls C, so it is not proved; what it
+# works out is //firmware_build/core's, which is.
+rattle_library(
+    name = "firmware_build",
+    cc_deps = [],
+    proved = False,
+    visibility = ["//visibility:public"],
+    deps = [
+        "//firmware_build/core:firmware_build_core",
+        "//pyjson",
+        "//pypath",
+        "//run",
+        "//sha256",
+        "//spec/core:spec_core",
+        "//spec/pinned:spec_pinned",
+        "@rattle//library/std",
+    ],
+)
+
+# The command line of firmware/build.py.
+rattle_binary(
+    name = "build",
+    srcs = glob(["build/**"]),
+    cc_deps = [],
+    proofs = [],
+    proved = False,
+    root = "build/main.rs",
+    specs = [],
+    visibility = ["//visibility:public"],
+    deps = [
+        ":firmware_build",
+        "//pyjson",
+        "//spec/pinned:spec_pinned",
+        "@rattle//library/std",
+    ],
+)

@@ -1,0 +1,62 @@
+#!/usr/bin/env python3
+"""A stand-in twin for the spoil cases. It logs what it was given (its words, and the sha256 of the device file and of
+the station's input) to $SPOIL_LOG, and answers by a fixed rule on those hashes."""
+import hashlib, json, os, pathlib, struct, sys
+words = sys.argv[1:]
+device, station, out = words[0], words[1], pathlib.Path(words[2])
+sha = lambda p: hashlib.sha256(pathlib.Path(p).read_bytes()).hexdigest()
+seen = {'program': 'twin', 'args': words, 'device': sha(device)}
+code, lines = 0, [f'checking {station}']
+
+def table(path):
+    data = pathlib.Path(path).read_bytes()
+    at, names, rows, listing = 0, [], 0, False
+    for line in data.split(b'\n'):
+        at += len(line) + 1
+        t = line.decode()
+        if t.startswith('Binary:'):
+            break
+        if t.startswith('No. Points:'):
+            rows = int(t[11:])
+        elif t.startswith('Variables:'):
+            listing = True
+        elif listing and t.split():
+            names.append(t.split()[1])
+    values = struct.unpack_from(f'<{rows * len(names)}d', data, at)
+    return names, [values[r * len(names):(r + 1) * len(names)] for r in range(rows)]
+
+if station == 'board-judge':
+    seen['input'] = sha(out / 'board.jsonl')
+    rule = int(seen['input'], 16)
+elif station == 'circuit-short' and (out / 'hard.raw').exists():
+    seen['input'] = sha(out / 'hard.raw') + ' ' + sha(out / 'island.raw')
+    pristine = pathlib.Path(os.environ['SPOIL_PRISTINE'])
+    moved = []
+    for name in ('hard.raw', 'island.raw'):
+        names, now = table(out / name)
+        _, was = table(pristine / name)
+        for k, column in enumerate(names):
+            top = max(abs(row[k]) for row in was) or 1
+            most = max(abs(a[k] - b[k]) if a[k] == a[k] else float('inf') for a, b in zip(now, was))
+            if most > 1e-3 * top:
+                moved.append(f'{column} moved by {most / top:.3g}')
+    rule = 1 if moved else 0
+    seen['moved'] = moved
+    code = rule
+    lines += [f'FAIL  circuit: {m}' for m in moved] or ['the circuit passes']
+elif station == 'circuit-decks-short':
+    (out / 'island.cir').write_text(f'* the deck of {seen["device"]}\n.end\n')
+    rule = int(seen['device'], 16) // 5
+else:
+    rule = int(seen['device'], 16)
+if 'moved' not in seen:
+    code = 2 if rule % 7 == 0 else rule % 2
+    if code:
+        lines += [f'FAIL: {station} refuses {seen.get("input", seen["device"])[:12]} ' + 'x' * 200, 'FAIL  a second finding']
+    else:
+        lines += [f'PASS  {station}']
+with open(os.environ['SPOIL_LOG'], 'a') as log:
+    log.write(json.dumps(seen) + '\n')
+print('\n'.join(lines))
+print('  stderr, at the end  ', file=sys.stderr)
+sys.exit(code)

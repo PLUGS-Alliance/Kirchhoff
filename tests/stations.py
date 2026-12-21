@@ -11,6 +11,8 @@ misses, less the share of false alarms. Nothing here is a part of the twin: it o
   board       changes the released board's edits, and has the proved crate judge them again
   circuit     tampers with what ngspice answered, and runs the circuit check on it
   devices     changes the device file, has ngspice solve the new circuit round the peak, and runs the circuit check on it
+
+The cases are data, in tests/spoiled.json; the Rattle port, spoil/, reads the same file.
 """
 import copy, json, pathlib, shutil, subprocess, sys
 
@@ -18,8 +20,10 @@ HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / 'bench'))
 import spec
 
+SPOILED = json.loads((HERE / 'spoiled.json').read_text())
+
 # The design with the specification's rules beside it: the twin reads its limits from the file it is given.
-DEVICE = spec.composed_path(HERE.parent / 'devices' / 'micro-inverter.json')
+DEVICE = spec.composed_path(HERE.parent / SPOILED['design'])
 
 
 def twin(device, station, out):
@@ -45,144 +49,124 @@ def tally(name, results):
     return missed
 
 
-def part(name, **pins):
-    def change(d):
-        d['parts'][name]['pins'].update(pins)
-    return change
+def inside(d, path):
+    for key in path:
+        d = d[key]
+    return d
 
 
-def value(name, ohms):
-    def change(d):
-        d['parts'][name].update(ohms=ohms, value=ohms)
-    return change
+def edit_device(d, how):
+    """One edit of the device file: fields set as dict.update sets them, fields set in the items of a list whose field
+    matches, or an object's fields turned round."""
+    if 'set' in how:
+        inside(d, how['set']).update(copy.deepcopy(how['to']))
+    elif 'set_where' in how:
+        for item in inside(d, how['set_where']):
+            if item[how['field']] == how['is']:
+                item.update(copy.deepcopy(how['to']))
+    elif 'reverse' in how:
+        place = inside(d, how['reverse'][:-1])
+        place[how['reverse'][-1]] = dict(reversed(list(place[how['reverse'][-1]].items())))
+    else:
+        raise SystemExit(f'tests/spoiled.json: an edit of the device that this script does not know: {how}')
 
 
-def extra(name, type_, pins, **more):
-    def change(d):
-        d['parts'][name] = dict(type=type_, pins=pins, **more)
-    return change
-
-
-def kind(name, type_):
-    def change(d):
-        d['parts'][name]['type'] = type_
-    return change
-
-
-def pin_limit(type_, number, low, high):
-    def change(d):
-        for pin in d['types'][type_]['pins']:
-            if pin['pin'] == number:
-                pin.update({key: limit for key, limit in (('min', low), ('max', high)) if limit})
-    return change
+def spoiled_device(case):
+    d = json.loads(DEVICE.read_text())
+    for how in case['edits']:
+        edit_device(d, how)
+    return d
 
 
 def schematic(out):
-    cases = [
-        ('a divider ten times too high for the controller', 1, value('R29', '80.6 kohm')),
-        ('a driver with no supply on one side', 1, part('U1', VDDA=None)),
-        ('a driver that stands on the wrong half of the bridge', 1, part('U4', VSSA='KB')),
-        ('a resistor across the insulation', 1, extra('R99', 'chip-1206', {'1': 'GNDP', '2': 'GNDM'}, value='1 Mohm', ohms='1 Mohm', tolerance='1 %')),
-        ('two outputs of the controller on one net', 1, part('U6', PA9='IN1')),
-        ('an input that nothing sets', 1, part('U6', PA11=None)),
-        ('a 50 V capacitor across the mains', 1, kind('C24', 'mlcc-50V')),
-        ('a gate on the panel side driven from the mains side', 1, part('R3', **{'1': 'OAL'})),
-        ('the 100 V regulator fed from the mains side', 1, part('U2', IN='LINK', EN='LINK')),
-        ('a 100 V switch where 180 V comes', 1, pin_limit('fet-200', '2', None, '100 V')),
-        ('the regulator set to 1.3 V more than its feedback takes', 1, value('R7', '10 kohm')),
-        ('an output diode of 600 V', 1, pin_limit('diode-sic', '2', '-600 V', None)),
-        ('the output diode the wrong way round', 1, part('D3', K='SA1', A='LINK')),
-        ('the controller on the 12 V supply', 1, part('U6', VDD='M12', VDDA='M12')),
-        ('a brighter or dimmer light', 0, value('R40', '2.2 kohm')),
-        ('a weaker pull at a gate', 0, value('R5', '22 kohm')),
-        ('one more capacitor on the supply', 0, extra('C99', 'mlcc-50V', {'1': 'M33', '2': 'GNDM'}, value='100 nF')),
-        ('a divider that is true to 0.1 %', 0, lambda d: d['parts']['R29'].update(tolerance='0.1 %')),
-        ('a diode of 900 V', 0, pin_limit('diode-sic', '2', '-900 V', None)),
-        ('the parts in another order', 0, lambda d: d.update(parts=dict(reversed(list(d['parts'].items()))))),
-    ]
+    group = SPOILED['schematic']
     results = []
-    for title, bad, change in cases:
-        d = json.loads(DEVICE.read_text())
-        change(d)
-        folder = out / 'spoiled'
+    for case in group['cases']:
+        d = spoiled_device(case)
+        folder = out / SPOILED['spoiled']
         folder.mkdir(exist_ok=True)
         (folder / 'device.json').write_text(json.dumps(d))
-        results.append((title, bool(bad), *twin(folder / 'device.json', 'schematic', folder)))
-    shutil.rmtree(out / 'spoiled')
+        results.append((case['title'], bool(case['faulty']), *twin(folder / 'device.json', group['station'], folder)))
+    shutil.rmtree(out / SPOILED['spoiled'])
     return tally('schematic', results)
 
 
 def board(out):
-    edits = [json.loads(line) for line in (out / 'board.jsonl').read_text().splitlines()]
-    copper = [k for k, e in enumerate(edits) if e['tool'] in ('add_plate', 'add_track', 'add_via')]
-    tracks = [k for k in copper if edits[k]['tool'] == 'add_track']
-    of = lambda net, tool='add_track': [k for k in copper if edits[k]['tool'] == tool and edits[k]['args']['net'] == net]
-    place = lambda name: next(k for k, e in enumerate(edits) if e['tool'] == 'place_part' and e['args']['part'] == name)
+    group = SPOILED['board']
+    edits = [json.loads(line) for line in (out / group['file']).read_text().splitlines()]
+    copper = [k for k, e in enumerate(edits) if e['tool'] in group['copper']]
+    tracks = [k for k in copper if edits[k]['tool'] == group['track']]
     long = lambda k: abs(edits[k]['args']['x1'] - edits[k]['args']['x0']) + abs(edits[k]['args']['y1'] - edits[k]['args']['y0'])
-    add = lambda tool, **args: lambda e: e.append(dict(tool=tool, args=args))
+    rule = group['straight']
+    straight = [k for k in tracks if edits[k]['args']['width'] == rule['width'] and long(k) > rule['longer_than']
+                and (edits[k]['args']['x0'] == edits[k]['args']['x1'] or edits[k]['args']['y0'] == edits[k]['args']['y1'])]
 
-    def drop(k):
-        return lambda e: e.pop(k)
+    def pick(which):
+        """The place in the edits of the one that a case names."""
+        if 'part' in which:
+            return next(k for k, e in enumerate(edits) if e['tool'] == group['place'] and e['args']['part'] == which['part'])
+        if 'straight' in which:
+            return straight[0] if which['straight'] == 'first' else max(straight, key=long)
+        found = [k for k in copper if edits[k]['tool'] == which['tool'] and edits[k]['args']['net'] == which['net']]
+        return found[0] if which['which'] == 'first' else max(found, key=long)
 
-    def alter(k, **by):
-        def change(e):
-            for key, more in by.items():
-                e[k]['args'][key] = round(e[k]['args'][key] + more, 6)
-        return change
+    def figure(value):
+        """A figure as it is, or one taken from another edit, with something added."""
+        if not isinstance(value, dict):
+            return value
+        got = edits[pick(value['of'])]['args'][value['take']]
+        return got + value['plus'] if 'plus' in value else got
 
-    def halve(k):
-        def change(e):
-            a = e[k]['args']
+    def change(e, how):
+        if 'drop' in how:
+            e.pop(pick(how['drop']))
+        elif 'shorten' in how:
+            a = e[pick(how['shorten'])]['args']
+            key, more = (('x1', how['by'] if a['x1'] < a['x0'] else -how['by']) if a['y0'] == a['y1'] else
+                         ('y1', how['by'] if a['y1'] < a['y0'] else -how['by']))
+            a[key] = round(a[key] + more, 6)
+        elif 'move' in how:
+            a = e[pick(how['move'])]['args']
+            for key, more in how['by'].items():
+                a[key] = round(a[key] + more, 6)
+        elif 'move_to' in how:
+            there = edits[pick(how['at'])]['args']
+            e[pick(how['move_to'])]['args'].update({key: there[key] for key in how['fields']})
+        elif 'halve' in how:
+            a = e[pick(how['halve'])]['args']
             low, high = min(('x0', 'x1'), ('y0', 'y1'), key=lambda pair: a[pair[1]] - a[pair[0]])
             a[high] = round((a[low] + a[high]) / 2, 6)
-        return change
-
-    def split(k):
-        def change(e):
+        elif 'split' in how:
+            k = pick(how['split'])
             a = e[k]['args']
             mx, my = round((a['x0'] + a['x1']) / 2, 1), round((a['y0'] + a['y1']) / 2, 1)
             one, two = dict(a, x1=mx, y1=my), dict(a, x0=mx, y0=my)
             e[k]['args'] = one
-            e.append(dict(tool='add_track', args=two))
+            e.append(dict(tool=group['track'], args=two))
             # A square where they meet, as the router puts one at each end.
             w = a['width'] / 2
-            e.append(dict(tool='add_plate', args=dict(net=a['net'], side=a['side'], x0=round(mx - w, 6), x1=round(mx + w, 6), y0=round(my - w, 6), y1=round(my + w, 6))))
-        return change
+            e.append(dict(tool=group['plate'], args=dict(net=a['net'], side=a['side'], x0=round(mx - w, 6), x1=round(mx + w, 6),
+                                                         y0=round(my - w, 6), y1=round(my + w, 6))))
+        elif 'add' in how:
+            e.append(dict(tool=how['add'], args={key: figure(value) for key, value in how['args'].items()}))
+        elif 'copy' in how:
+            e.append(copy.deepcopy(e[pick(how['copy'])]))
+        elif 'reverse_copper' in how:
+            e[copper[0]:copper[-1] + 1] = list(reversed(e[copper[0]:copper[-1] + 1]))
+        elif 'drop_last' in how:
+            e.pop()
+        else:
+            raise SystemExit(f'tests/spoiled.json: an edit of the board that this script does not know: {how}')
 
-    straight = [k for k in tracks if edits[k]['args']['width'] == 0.25 and long(k) > 8
-                and (edits[k]['args']['x0'] == edits[k]['args']['x1'] or edits[k]['args']['y0'] == edits[k]['args']['y1'])]
-    vl = of('VL')[0]
-    at = edits[place('D3')]['args']
-    low = edits[max(of('GNDP'), key=long)]['args']
-    cases = [
-        ('a track left out', 1, drop(max(straight, key=long))),
-        ('a short track of a divider left out', 1, drop(vl)),
-        ('a track that stops 2 mm early', 1, alter(straight[0], **({'x1': 2 if edits[straight[0]]['args']['x1'] < edits[straight[0]]['args']['x0'] else -2} if edits[straight[0]]['args']['y0'] == edits[straight[0]]['args']['y1'] else {'y1': 2 if edits[straight[0]]['args']['y1'] < edits[straight[0]]['args']['y0'] else -2}))),
-        ('a part moved by 1 mm', 1, alter(place('R29'), x=1)),
-        ('a part not placed', 1, drop(place('C38'))),
-        ('the mains on half the copper', 1, halve(max(of('LF', 'add_plate'), key=long))),
-        ('a via in the copper that carries the link', 1, add('add_via', net='LINK', x=at['x'], y=at['y'] + 1, size=0.6, drill=0.3)),
-        ('the panel side 4 mm from the mains, on the back', 1, add('add_track', net='GNDP', side='back', width=0.25, x0=low['x0'], y0=low['y0'], x1=at['x'], y1=low['y0'])),
-        ('a short between two nets', 1, add('add_plate', net='M33', side='front', x0=at['x'] - 1, x1=at['x'] + 1, y0=at['y'] - 1, y1=at['y'] + 1)),
-        ('copper at the very edge', 1, add('add_plate', net='PGND', side='back', x0=0.3, x1=2, y0=50, y1=52)),
-        ('a loose piece of copper', 1, add('add_plate', net='PGND', side='back', x0=3, x1=4, y0=105, y1=106)),
-        ('two parts in one place', 1, lambda e: e[place('R40')]['args'].update(x=edits[place('R41')]['args']['x'], y=edits[place('R41')]['args']['y'])),
-        ('the same track twice', 0, lambda e: e.append(copy.deepcopy(e[straight[0]]))),
-        ('a track in two halves', 0, split(max(straight, key=long))),
-        ('a plate inside another', 0, lambda e: e.append(dict(tool='add_plate', args=dict(net='LINK', side='front', x0=at['x'] - 2, x1=at['x'] + 2, y0=at['y'] + 0.5, y1=at['y'] + 4.5)))),
-        ('the copper in another order', 0, lambda e: e.__setitem__(slice(copper[0], copper[-1] + 1), list(reversed(e[copper[0]:copper[-1] + 1])))),
-        ('the last copper for the heat left out', 0, lambda e: e.pop()),
-        ('one part turned into itself, with the same place', 0, lambda e: e.append(copy.deepcopy(e[place('R29')]))),
-    ]
     results = []
-    for title, bad, change in cases:
+    for case in group['cases']:
         e = copy.deepcopy(edits)
-        change(e)
-        folder = out / 'spoiled'
+        change(e, case['edit'])
+        folder = out / SPOILED['spoiled']
         folder.mkdir(exist_ok=True)
-        (folder / 'board.jsonl').write_text(''.join(json.dumps(x) + '\n' for x in e))
-        results.append((title, bool(bad), *twin(DEVICE, 'board-judge', folder)))
-    shutil.rmtree(out / 'spoiled')
+        (folder / group['file']).write_text(''.join(json.dumps(x) + '\n' for x in e))
+        results.append((case['title'], bool(case['faulty']), *twin(DEVICE, group['station'], folder)))
+    shutil.rmtree(out / SPOILED['spoiled'])
     return tally('board', results)
 
 
@@ -208,43 +192,59 @@ def raw(path):
 
 def circuit(out):
     import numpy
-    folder = out / 'circuit'
-    hard, h = raw(folder / 'hard.raw')
-    isle, i = raw(folder / 'island.raw')
-    rng = numpy.random.default_rng(7)
-    opened = float(next(line.split()[5] for line in (folder / 'island.cir').read_text().splitlines() if line.startswith('Vopen')))
+    group = SPOILED['circuit']
+    folder = out / group['folder']
+    tables = {}
+    for case in group['cases']:
+        if case['file'] not in tables:
+            tables[case['file']] = raw(folder / case['file'])
+    rng = numpy.random.default_rng(group['seed'])
+    where = group['opened']
+    opened = float(next(line.split()[where['word']] for line in (folder / where['deck']).read_text().splitlines() if line.startswith(where['line'])))
+    currents, largest = group['currents'], {}
 
-    def scaled(by):
-        return lambda t, k, time: t[:, k] * by
+    def column(which):
+        """A column by its name, or the current with the largest swing in every so many rows of a file."""
+        if isinstance(which, str):
+            return which
+        file = which['largest_current']
+        if file not in largest:
+            table, names = tables[file]
+            amps = [n for n in names if n.startswith(currents['starts']) or currents['holds'] in n]
+            largest[file] = max(amps, key=lambda n: float(numpy.abs(table[::currents['every'], names[n]]).max()))
+        return largest[file]
 
-    def shifted(rows):
-        return lambda t, k, time: numpy.roll(t[:, k], rows)
+    def changed(t, k, time, how):
+        if 'scale' in how:
+            return t[:, k] * how['scale']
+        if 'add' in how:
+            return t[:, k] + how['add']
+        if 'roll' in how:
+            return numpy.roll(t[:, k], how['roll'])
+        if 'zero_every' in how:
+            return numpy.where(numpy.arange(len(t)) % how['zero_every'] < 1, 0, t[:, k])
+        if 'nan_at_middle' in how:
+            return numpy.where(numpy.arange(len(t)) == len(t) // 2, numpy.nan, t[:, k])
+        if 'zero_after_open' in how:
+            return numpy.where(time > opened + how['zero_after_open'], 0, t[:, k])
+        if 'noise_times' in how:
+            return t[:, k] * (1 + how['noise_times'] * rng.standard_normal(len(t)))
+        if 'noise_plus' in how:
+            return t[:, k] + how['noise_plus'] * rng.standard_normal(len(t))
+        raise SystemExit(f'tests/spoiled.json: a change of the circuit that this script does not know: {how}')
 
-    amps = [n for n in h if n.startswith('i(') or '#branch' in n]
-    volts = [n for n in h if n.startswith('v(')]
-    big = max(amps, key=lambda n: float(numpy.abs(hard[::97, h[n]]).max()))
-    cases = [
-        (f'{big} 3 % too large', 1, hard, h, big, scaled(1.03)),
-        (f'{big} the other way round', 1, hard, h, big, scaled(-1)),
-        ('the link 20 V too high', 1, hard, h, 'v(link)', lambda t, k, time: t[:, k] + 20),
-        ('the voltage of a switch 200 rows late', 1, hard, h, 'v(sw1)', shifted(200)),
-        ('one current zero for a hundredth of the run', 1, hard, h, big, lambda t, k, time: numpy.where(numpy.arange(len(t)) % 100 < 1, 0, t[:, k])),
-        ('not a number in one place', 1, hard, h, 'v(link)', lambda t, k, time: numpy.where(numpy.arange(len(t)) == len(t) // 2, numpy.nan, t[:, k])),
-        ('the fuse carries nothing from 50 ms after the switch opened', 1, isle, i, 'i(@rf1[i])', lambda t, k, time: numpy.where(time > opened + 0.05, 0, t[:, k])),
-        ('the line voltage 8 % too high', 1, isle, i, 'v(l)', scaled(1.08)),
-        ('nothing changed', 0, hard, h, big, scaled(1)),
-        ('a current with noise of a millionth', 0, hard, h, big, lambda t, k, time: t[:, k] * (1 + 1e-6 * rng.standard_normal(len(t)))),
-        ('the link with noise of a microvolt', 0, hard, h, 'v(link)', lambda t, k, time: t[:, k] + 1e-6 * rng.standard_normal(len(t))),
-        ('the fuse current with noise of a millionth', 0, isle, i, 'i(@rf1[i])', lambda t, k, time: t[:, k] * (1 + 1e-6 * rng.standard_normal(len(t)))),
-    ]
+    for case in group['cases']:
+        column(case['column'])
     results = []
-    for title, bad, table, names, name, change in cases:
+    for case in group['cases']:
+        table, names = tables[case['file']]
+        name = column(case['column'])
         k = names[name]
         kept = numpy.array(table[:, k])
-        table[:, k] = change(table, k, numpy.array(table[:, names['time']]))
+        table[:, k] = changed(table, k, numpy.array(table[:, names[group['time']]]), case['change'])
         table.flush()
         try:
-            results.append((title, bool(bad), *twin(DEVICE, 'circuit-short', folder)))
+            results.append((case['title'].replace('{column}', name), bool(case['faulty']), *twin(DEVICE, group['station'], folder)))
         finally:
             table[:, k] = kept
             table.flush()
@@ -252,41 +252,27 @@ def circuit(out):
 
 
 def devices(out):
-    cases = [
-        # The station passed this one until it also ran diodes that give nothing back: a slow diode empties the clamp.
-        ('a clamp resistor ten times too large', 1, lambda d: [value(r, '39 kohm')(d) for r in ('R1', 'R2')]),
-        ('a transformer wound so that three times as much leaks', 1, lambda d: d['stage'].update(leak=['5 %', '?', 'design'])),
-        ('a shunt of ten times the resistance', 1, value('R22', '200 mohm')),
-        ('an output diode of 400 V', 1, lambda d: d['types']['diode-sic']['model'].update(most_volts=['400 V', 'K', 'design'])),
-        ('the output diode the wrong way round, which the schematic check misses', 1, part('D3', K='SA1', A='LINK')),
-        ('a core of half the section', 1, lambda d: [d['types'][t]['model'].update(area=['63.7 mm2', 'K', 'design']) for t in ('flyback', 'flyback-sense')]),
-        ('a clamp resistor a tenth smaller', 0, lambda d: [value(r, '3.6 kohm')(d) for r in ('R1', 'R2')]),
-        # We first took this for a fault. For the same power, less inductance means less flux, and no limit is broken.
-        ('a transformer of a fifth less inductance', 0, lambda d: d['stage'].update(magnetising=['4.3 uH', 'E', 'design'])),
-        ('a transformer that leaks a little less', 0, lambda d: d['stage'].update(leak=['1.3 %', '?', 'design'])),
-        ('an output diode of 900 V', 0, lambda d: d['types']['diode-sic']['model'].update(most_volts=['900 V', 'K', 'design'])),
-    ]
+    group = SPOILED['devices']
     results = []
-    for k, (title, bad, change) in enumerate(cases):
-        d = json.loads(DEVICE.read_text())
-        change(d)
-        folder = out / 'spoiled'
+    for case in group['cases']:
+        d = spoiled_device(case)
+        folder = out / SPOILED['spoiled']
         shutil.rmtree(folder, ignore_errors=True)
         folder.mkdir()
         (folder / 'device.json').write_text(json.dumps(d))
-        shutil.copy(out / 'worst-island.json', folder)
-        refused, why = twin(folder / 'device.json', 'circuit-decks-short', folder)
+        shutil.copy(out / group['island'], folder)
+        refused, why = twin(folder / 'device.json', group['decks'], folder)
         if not refused:
             subprocess.run([sys.executable, str(HERE / 'spice.py'), str(folder)], check=True, capture_output=True)
-            refused, why = twin(folder / 'device.json', 'circuit-short', folder)
-        results.append((title, bool(bad), refused, why))
-    shutil.rmtree(out / 'spoiled')
+            refused, why = twin(folder / 'device.json', group['station'], folder)
+        results.append((case['title'], bool(case['faulty']), refused, why))
+    shutil.rmtree(out / SPOILED['spoiled'])
     return tally('devices', results)
 
 
 if __name__ == '__main__':
     TWIN = str(pathlib.Path(sys.argv[1]).resolve())
-    made = pathlib.Path(sys.argv[3] if len(sys.argv) > 3 else 'out').resolve() / 'firmware'
+    made = pathlib.Path(sys.argv[3] if len(sys.argv) > 3 else 'out').resolve() / SPOILED['firmware']
     FIRMWARE = [str(made)] if made.is_dir() else []
     OUT = pathlib.Path(sys.argv[3] if len(sys.argv) > 3 else 'out').resolve()
     sys.exit(1 if dict(schematic=schematic, board=board, circuit=circuit, devices=devices)[sys.argv[2]](OUT) else 0)

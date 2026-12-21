@@ -1,0 +1,506 @@
+{
+ "about": "What tests/control.py plants in the control code, one change at a time, and how it reads what refuses a change. Each case is a change to files of the crate's folder (crate), as (file, text that stands there once, what to put there): a file named without a folder is in the folder plain (control/src), and a file named with its folder, such as specs/Lib.antt, is in the crate's folder, so that a fault can change the specification and the code alike. Before each case, the folders named in folders are put back as they were; a faulty one has to be refused by a proof or a station, and a sound one has to pass them all. The copy of the repository leaves out the folders named in leave_out, and its twin is built without proofs by the edit in build_edit; then the proofs of the changed crate are tried with `bazel` and the words of proof, the twin is built with the words of build and found at twin in the copy, and the stations get the design composed with the specification. A station's finding is a line that starts with one of the starts; its figure is the number between figure.before and a unit then figure.after; a finding that the code as it is has already counts against a change only if its figure is worse by the factor worse. Read by tests/control.py and by //planted:control.",
+ "sources": [
+  "tests/control.py"
+ ],
+ "crate": "control",
+ "folders": [
+  "src",
+  "specs"
+ ],
+ "plain": "src",
+ "design": "devices/micro-inverter.json",
+ "proof": [
+  "run",
+  "//control:control.dev"
+ ],
+ "build": [
+  "build",
+  "//twin"
+ ],
+ "twin": "bazel-bin/twin/twin",
+ "stations": [
+  "relay-quick",
+  "jump-quick",
+  "sun-quick",
+  "wave-quick",
+  "house-quick",
+  "trip-quick"
+ ],
+ "leave_out": [
+  ".git",
+  "bazel-*",
+  "results",
+  "runs",
+  "bench"
+ ],
+ "build_edit": {
+  "file": "twin/BUILD.bazel",
+  "old": "    o3 = True,\n",
+  "new": "    o3 = True,\n    proved = False,\n"
+ },
+ "proof_error": "error",
+ "finding": {
+  "starts": [
+   "FAILS",
+   "fault:",
+   "twin:"
+  ],
+  "figure": {
+   "before": ": ",
+   "after": " (at most"
+  },
+  "worse": 1.25
+ },
+ "cases": [
+  {
+   "name": "the contacts stay closed after a trip",
+   "faulty": true,
+   "edits": [
+    [
+     "wave.rt",
+     "run: false, duty: 0, bridge: false, positive, first: false, second: false",
+     "run: false, duty: 0, bridge: false, positive, first: true, second: true"
+    ]
+   ]
+  },
+  {
+   "name": "the check for a welded line contact always says good",
+   "faulty": true,
+   "edits": [
+    [
+     "relay.rt",
+     "if filled {\n                    self.stick(Flaw::LineWelded);",
+     "if false {\n                    self.stick(Flaw::LineWelded);"
+    ]
+   ]
+  },
+  {
+   "name": "the check for a welded neutral contact always says good",
+   "faulty": true,
+   "edits": [
+    [
+     "relay.rt",
+     "if filled {\n                    self.stick(Flaw::NeutralWelded);",
+     "if false {\n                    self.stick(Flaw::NeutralWelded);"
+    ]
+   ]
+  },
+  {
+   "name": "a contact that never closes not noticed",
+   "faulty": true,
+   "edits": [
+    [
+     "relay.rt",
+     "if filled {\n                        self.step = Step::Feed;",
+     "if true {\n                        self.step = Step::Feed;"
+    ]
+   ]
+  },
+  {
+   "name": "the contacts ordered at the crossing, and not before it",
+   "faulty": true,
+   "edits": [
+    [
+     "relay.rt",
+     "half - takes\n",
+     "half\n"
+    ],
+    [
+     "relay.rt",
+     ".saturating_sub(takes)",
+     ".saturating_sub(half)"
+    ]
+   ]
+  },
+  {
+   "name": "a ramp that jumps to full after five seconds",
+   "faulty": true,
+   "edits": [
+    [
+     "wave.rt",
+     "if set.ramp <= self.risen { 65536 }",
+     "if 600 <= self.risen { 65536 }"
+    ]
+   ]
+  },
+  {
+   "name": "no new ramp after a trip",
+   "faulty": true,
+   "edits": [
+    [
+     "wave.rt",
+     "self.steady_down = 0;\n            self.risen = 0;\n            self.share = 0;\n            self.track",
+     "self.steady_down = 0;\n            self.share = 0;\n            self.track"
+    ],
+    [
+     "wave.rt",
+     "self.steady_down = 0;\n            self.risen = 0;\n            self.share = 0;\n            return",
+     "self.steady_down = 0;\n            self.share = 0;\n            return"
+    ]
+   ]
+  },
+  {
+   "name": "the jump check with the wrong sign",
+   "faulty": true,
+   "edits": [
+    [
+     "wave.rt",
+     "set.bounds.mains <= size ||",
+     "size <= set.bounds.mains ||"
+    ]
+   ]
+  },
+  {
+   "name": "the jump check looks at one half of the cycle only",
+   "faulty": true,
+   "edits": [
+    [
+     "wave.rt",
+     "set.bounds.mains <= size ||",
+     "volts > 0 && set.bounds.mains <= size ||"
+    ]
+   ]
+  },
+  {
+   "name": "the jump check never looks at the link",
+   "faulty": true,
+   "edits": [
+    [
+     "wave.rt",
+     " || self.risen > 0 && !self.guard.paused && set.bounds.link <= link;",
+     ";"
+    ]
+   ]
+  },
+  {
+   "name": "the jump check adds up ticks that are not in a row",
+   "faulty": true,
+   "edits": [
+    [
+     "jump.rt",
+     "            self.run = 0;\n",
+     ""
+    ]
+   ]
+  },
+  {
+   "name": "no pause when the voltage stands over the second bound",
+   "faulty": true,
+   "edits": [
+    [
+     "jump.rt",
+     "if held { 0 } else { duty }",
+     "duty"
+    ]
+   ]
+  },
+  {
+   "name": "power comes back before a half-cycle was good",
+   "faulty": true,
+   "edits": [
+    [
+     "wave.rt",
+     "if let Class::Good = class {\n            self.held = false;\n        }",
+     "self.held = false;"
+    ]
+   ]
+  },
+  {
+   "name": "power goes on after a half-cycle with no crossing",
+   "faulty": true,
+   "edits": [
+    [
+     "wave.rt",
+     "        if !crossed {\n            self.held = true;\n        }\n",
+     ""
+    ]
+   ]
+  },
+  {
+   "name": "a second time over the second bound does not stop it",
+   "faulty": true,
+   "edits": [
+    [
+     "wave.rt",
+     " || again {",
+     " {"
+    ]
+   ]
+  },
+  {
+   "name": "a tracker that runs away from the best point",
+   "faulty": true,
+   "edits": [
+    [
+     "track.rt",
+     "if grew < self.drift {",
+     "if self.drift < grew {"
+    ]
+   ]
+  },
+  {
+   "name": "a tracker that does not fold back when the sun goes",
+   "faulty": true,
+   "edits": [
+    [
+     "track.rt",
+     "if set.gain == 0 || low <= volts {",
+     "if set.gain == 0 || low <= volts || true {"
+    ]
+   ]
+  },
+  {
+   "name": "a tracker that goes over its ceiling",
+   "faulty": true,
+   "edits": [
+    [
+     "track.rt",
+     "self.forget(set);\n            return ceiling;",
+     "self.forget(set);\n            return share;"
+    ]
+   ]
+  },
+  {
+   "name": "the two sides of the current driven apart",
+   "faulty": true,
+   "edits": [
+    [
+     "wave.rt",
+     "let next = if down < up { now.saturating_add(step) } else { now.saturating_sub(step) };",
+     "let next = if down < up { now.saturating_sub(step) } else { now.saturating_add(step) };"
+    ]
+   ]
+  },
+  {
+   "name": "the current does not fall with the voltage",
+   "faulty": true,
+   "edits": [
+    [
+     "wave.rt",
+     "if cut > 0 && most < self.peak {",
+     "if cut > 0 && most < self.peak && false {"
+    ]
+   ]
+  },
+  {
+   "name": "no try after the voltage rises",
+   "faulty": true,
+   "edits": [
+    [
+     "wave.rt",
+     "&& set.try_free < away {",
+     "&& set.try_free < away && false {"
+    ]
+   ]
+  },
+  {
+   "name": "a try that never ends",
+   "faulty": true,
+   "edits": [
+    [
+     "wave.rt",
+     "self.tries -= 1;",
+     ""
+    ]
+   ]
+  },
+  {
+   "name": "no question when the frequency drifts",
+   "faulty": true,
+   "edits": [
+    [
+     "wave.rt",
+     "set.drift < self.lag.unsigned_abs() {",
+     "set.drift < self.lag.unsigned_abs() && false {"
+    ]
+   ]
+  },
+  {
+   "name": "a drift of the frequency alone stops it",
+   "faulty": true,
+   "edits": [
+    [
+     "wave.rt",
+     "if 3 <= self.grown || 4 <= self.stayed {",
+     "if true {"
+    ]
+   ]
+  },
+  {
+   "name": "a question that never ends",
+   "faulty": true,
+   "edits": [
+    [
+     "wave.rt",
+     "self.asking -= 1;",
+     ""
+    ]
+   ]
+  },
+  {
+   "name": "the answer to a question never counts",
+   "faulty": true,
+   "edits": [
+    [
+     "wave.rt",
+     "if 3 <= self.grown || 4 <= self.stayed {",
+     "if false {"
+    ]
+   ]
+  },
+  {
+   "name": "cycles that stay longer during a question never count",
+   "faulty": true,
+   "edits": [
+    [
+     "wave.rt",
+     "if 3 <= self.grown || 4 <= self.stayed {",
+     "if 3 <= self.grown {"
+    ]
+   ]
+  },
+  {
+   "name": "cycles that stay longer are held against the last cycle alone",
+   "faulty": true,
+   "edits": [
+    [
+     "wave.rt",
+     "self.first_cycle = if high < low { low } else { high };",
+     "self.first_cycle = cycle;"
+    ]
+   ]
+  },
+  {
+   "name": "the finer time of a crossing with the wrong sign",
+   "faulty": true,
+   "edits": [
+    [
+     "wave.rt",
+     "middle.saturating_sub(past)",
+     "middle.saturating_add(past)"
+    ]
+   ]
+  },
+  {
+   "name": "each side held against the other one",
+   "faulty": true,
+   "edits": [
+    [
+     "wave.rt",
+     "let steady = if self.positive { self.steady_up }",
+     "let steady = if !self.positive { self.steady_up }"
+    ]
+   ]
+  },
+  {
+   "name": "the resting points of the two pins taken as equal",
+   "faulty": true,
+   "edits": [
+    [
+     "wave.rt",
+     "apart.saturating_sub(self.apart / 256)",
+     "apart"
+    ]
+   ]
+  },
+  {
+   "name": "a pause starts a tripped guard again, in the specification too",
+   "faulty": true,
+   "edits": [
+    [
+     "guard.rt",
+     "        } else {\n            self.near += 1;\n        }\n    }\n}",
+     "        } else {\n            self.near += 1;\n            if pause {\n                self.tripped = false;\n            }\n        }\n    }\n}"
+    ],
+    [
+     "specs/Lib.antt",
+     "  tripped = cond (leb most g.near) true g.tripped;",
+     "  tripped = cond (leb most g.near) true (cond pause false g.tripped);"
+    ]
+   ]
+  },
+  {
+   "name": "a pause begins the count of readings anew, in the specification too",
+   "faulty": true,
+   "edits": [
+    [
+     "guard.rt",
+     "        self.paused = pause;\n        self.far = 0;\n        self.good = 0;\n        if most <= self.near {\n            self.tripped = true;\n        } else {",
+     "        let fresh = pause && !self.paused;\n        self.paused = pause;\n        self.far = 0;\n        self.good = 0;\n        if most <= self.near {\n            self.tripped = true;\n        } else if fresh {\n            self.near = 1;\n        } else {"
+    ],
+    [
+     "specs/Lib.antt",
+     "  near = cond (leb most g.near) g.near (g.near + 1);",
+     "  near = cond (leb most g.near) g.near (cond pause (cond g.paused (g.near + 1) 1) (g.near + 1));"
+    ]
+   ]
+  },
+  {
+   "name": "the tracker looks the other way first",
+   "faulty": false,
+   "edits": [
+    [
+     "track.rt",
+     "moved: false, up: false }",
+     "moved: false, up: true }"
+    ]
+   ]
+  },
+  {
+   "name": "the program waits a little longer before it aims",
+   "faulty": false,
+   "edits": [
+    [
+     "relay.rt",
+     "self.go(Step::Aim, set.open);",
+     "self.go(Step::Aim, set.open.saturating_add(200));"
+    ]
+   ]
+  },
+  {
+   "name": "a jump counts from a strictly greater voltage",
+   "faulty": false,
+   "edits": [
+    [
+     "wave.rt",
+     "set.bounds.mains <= size ||",
+     "set.bounds.mains < size ||"
+    ]
+   ]
+  },
+  {
+   "name": "the pause begins from a strictly greater voltage",
+   "faulty": false,
+   "edits": [
+    [
+     "wave.rt",
+     "set.bounds.top <= size",
+     "set.bounds.top < size"
+    ]
+   ]
+  },
+  {
+   "name": "the fold leaves a tenth, and not an eighth",
+   "faulty": false,
+   "edits": [
+    [
+     "track.rt",
+     "share / 8",
+     "share / 10"
+    ]
+   ]
+  },
+  {
+   "name": "a cycle that stays longer counts from a strictly greater one",
+   "faulty": false,
+   "edits": [
+    [
+     "wave.rt",
+     "self.first_cycle.saturating_add(over) < cycle",
+     "self.first_cycle.saturating_add(over) <= cycle"
+    ]
+   ]
+  }
+ ]
+}
