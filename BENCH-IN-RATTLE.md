@@ -385,8 +385,9 @@ The callers switched:
 - `README.md` ("Use it"): the example's command is the Rattle binary, and its test.
 - `control/README.md`: the trial's paragraph names `trials/seven.rs` and its command.
 - `spoil/README.md`: where the goldens came from, that they now stand as data, and the stand-in check's last run.
-- `server_tests/README.md` and `server_tests/data.rs`: `//example:switched_load` and `tests/kicad.py` read the example
-  of record; only `tests/kicad.py` uses `tests/client.py`.
+- `server_tests/README.md`, `server_tests/data.rs` and the note in `server_tests/tries/score/score.json`:
+  `//example:switched_load` and `tests/kicad.py` read the example of record, and only `tests/kicad.py` uses
+  `tests/client.py`.
 
 No BUILD file, JSON plan or other program ran these files.
 
