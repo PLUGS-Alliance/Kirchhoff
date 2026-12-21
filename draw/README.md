@@ -2,7 +2,9 @@
 
 One random-number generator for every stage of the Bench, in Rattle, the same as `stages/draw.py` in Python. It is the
 **Draw** port of `DATA-MODEL.md`: a stage asks it for numbers from a seed and a salt, and holds no generator of its own.
-Stages 1 to 10 in Python and stages 6 to 10 in Rattle (`place/`) all draw from it.
+Stages 1 to 10 (`lifecycle/`, `place/`) and the class specification (`classspec/`) draw from it. `stages/draw.py` stays
+only while the grading group's Python (`bench/classspec.py`, `bench/scorecard.py`, `bench/faults/faults.py`) draws from it;
+the stages' own Python was retired on 21 December 2026.
 
 ## What it computes
 
