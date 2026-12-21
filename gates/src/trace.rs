@@ -10,19 +10,6 @@ use crate::data::{has, path};
 use crate::small::{on_net, on_part, walk, Board, Edge};
 use json::Json;
 
-/// What the program takes each net of the chip for. `twin/src/firmware.rs` gives the firmware its pins by the same names.
-const ORDERS: [(&str, &str, &str); 8] = [
-    ("IN1", "phase", "0"),
-    ("IN2", "phase", "1"),
-    ("AH", "high", "L"),
-    ("AL", "low", "L"),
-    ("BH", "high", "N"),
-    ("BL", "low", "N"),
-    ("RL1", "relay", "L"),
-    ("RL2", "relay", "N"),
-];
-const READS: [(&str, &str, &str); 3] = [("VL", "the line", "L"), ("VN", "neutral", "N"), ("VK", "the link", "LINK")];
-
 struct Lines {
     small_ones: Vec<Edge>,
     power: Vec<Edge>,
@@ -118,7 +105,9 @@ pub fn trace(b: &mut Board, at: usize) -> Result<(), String> {
     let ground = walk(&net("GNDM"), &grounding);
     let mut both_ways = lines.power.clone();
     both_ways.extend(lines.contacts.clone());
-    for (order, role, side) in ORDERS {
+    let orders = b.facts.orders.clone();
+    for (order, role, side) in &orders {
+        let (order, role, side) = (order.as_str(), role.as_str(), side.as_str());
         let place = has_net(order);
         let moved = if truthy(&place) { reached(b, &lines, &place)? } else { Vec::new() };
         let mut right = 0usize;
@@ -211,7 +200,9 @@ pub fn trace(b: &mut Board, at: usize) -> Result<(), String> {
             None => Err(String::from("KeyError: None")),
         }
     };
-    for (reading, name, side) in READS {
+    let reads = b.facts.reads.clone();
+    for (reading, name, side) in &reads {
+        let (reading, name, side) = (reading.as_str(), name.as_str(), side.as_str());
         let begin = has_net(reading);
         let mut home = ground.clone();
         home.add(&net("M33"));

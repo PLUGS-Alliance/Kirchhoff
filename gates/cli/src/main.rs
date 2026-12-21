@@ -1,7 +1,7 @@
 //! The gates and the score from the command line. This is the adapter that reads files; the `gates` crate judges.
 //!
-//!     gates complete DEVICE.json [--kinds bench/kinds.json] [--limits LIMITS.json]
-//!     gates small DEVICE.json [--kinds bench/kinds.json]
+//!     gates complete DEVICE.json [--kinds bench/kinds.json] [--limits LIMITS.json] [--functions bench/functions.json]
+//!     gates small DEVICE.json [--kinds bench/kinds.json] [--board bench/board.json]
 //!     gates score RESULT.json REFERENCE.json [--weights bench/weights.json]
 //!     gates best RESULT.json... [--weights bench/weights.json]
 //!     gates check gates/golden [--kinds bench/kinds.json] [--limits gates/tests/limits.json]
@@ -35,6 +35,8 @@ struct Call {
     kinds: String,
     limits: String,
     weights: String,
+    functions: String,
+    board: String,
 }
 
 fn call(args: &[String]) -> Result<Call, String> {
@@ -42,10 +44,12 @@ fn call(args: &[String]) -> Result<Call, String> {
     let mut kinds = String::from("bench/kinds.json");
     let mut limits = String::from("gates/tests/limits.json");
     let mut weights = String::from("bench/weights.json");
+    let mut functions = String::from("bench/functions.json");
+    let mut board = String::from("bench/board.json");
     let mut at = 0;
     while at < args.len() {
         let word = args[at].clone();
-        if word.as_str() == "--kinds" || word.as_str() == "--limits" || word.as_str() == "--weights" {
+        if word.as_str() == "--kinds" || word.as_str() == "--limits" || word.as_str() == "--weights" || word.as_str() == "--functions" || word.as_str() == "--board" {
             if at + 1 >= args.len() {
                 return Err(format!("{} needs a path", word));
             }
@@ -53,6 +57,8 @@ fn call(args: &[String]) -> Result<Call, String> {
             match word.as_str() {
                 "--kinds" => kinds = path,
                 "--limits" => limits = path,
+                "--functions" => functions = path,
+                "--board" => board = path,
                 _ => weights = path,
             }
             at += 2;
@@ -61,7 +67,7 @@ fn call(args: &[String]) -> Result<Call, String> {
             at += 1;
         }
     }
-    Ok(Call { plain, kinds, limits, weights })
+    Ok(Call { plain, kinds, limits, weights, functions, board })
 }
 
 fn circuit(path: &str, kinds: &str) -> Result<Circuit, String> {
@@ -77,7 +83,8 @@ fn complete(c: &Call) -> Result<Json, String> {
     };
     let circuit = circuit(device.as_str(), c.kinds.as_str())?;
     let limits = Given::from_json(&read(c.limits.as_str())?)?;
-    let whole = gates::complete::completeness(&circuit, &limits)?;
+    let table = gates::complete::Functions::from_json(&read(c.functions.as_str())?)?;
+    let whole = gates::complete::completeness(&circuit, &limits, &table)?;
     let ratings = gates::complete::ratings(&circuit, &limits)?;
     Ok(output::completeness(&whole, &ratings))
 }
@@ -88,7 +95,8 @@ fn small(c: &Call) -> Result<Json, String> {
         None => return Err(String::from("usage: gates small DEVICE.json")),
     };
     let circuit = circuit(device.as_str(), c.kinds.as_str())?;
-    Ok(gates::small::small(&circuit)?.to_json())
+    let facts = gates::small::BoardFacts::from_json(&read(c.board.as_str())?)?;
+    Ok(gates::small::small(&circuit, &facts)?.to_json())
 }
 
 fn scored(c: &Call) -> Result<Json, String> {
@@ -267,7 +275,7 @@ fn check(c: &Call) -> Result<bool, String> {
             None => continue,
         };
         let device = format!("{}/{}.device.json", folder, name);
-        let one = Call { plain: vec![device], kinds: c.kinds.clone(), limits: c.limits.clone(), weights: c.weights.clone() };
+        let one = Call { plain: vec![device], kinds: c.kinds.clone(), limits: c.limits.clone(), weights: c.weights.clone(), functions: c.functions.clone(), board: c.board.clone() };
         for (command, got) in [("complete", complete(&one)), ("small", small(&one))] {
             let want = read(format!("{}/{}.{}.json", folder, name, command).as_str())?;
             let got = match got {

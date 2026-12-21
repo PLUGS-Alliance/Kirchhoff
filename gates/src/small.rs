@@ -11,21 +11,81 @@ use crate::rooms::{finding, Finding, Room};
 use json::Json;
 use std::f64::consts::PI;
 
-/// What a gate takes at 12 V, where no sheet in the file says it: a fet-low of 200 V, a fet-high of 600 V.
-fn gate_charge(kind: &str) -> f64 {
-    match kind {
-        "fet-low" => 65e-9,
-        "fet-high" => 25e-9,
-        _ => 2e-9,
+/// What the rules take for granted where no sheet in the device file says it: `bench/board.json`, which `bench/small.py`
+/// reads too.
+pub struct BoardFacts {
+    gate_charge: Vec<(String, f64)>,
+    pub(crate) ties: f64,
+    people: f64,
+    degree: f64,
+    bodies: Vec<(String, f64, f64)>,
+    pub(crate) orders: Vec<(String, String, String)>,
+    pub(crate) reads: Vec<(String, String, String)>,
+}
+
+fn value_of(file: &Json, key: &str) -> Result<f64, String> {
+    match file.get(key) {
+        Some(row) => crate::data::number_at(row, "value"),
+        None => Err(format!("board.json has no {}", key)),
     }
 }
-const TIES: f64 = 1.0; // ohm: less than this joins two grounds
-const PEOPLE: f64 = 0.5e-3; // A: what may leak to somebody's hand, for equipment with a plug
-const DEGREE: f64 = 1.0; // how late the chip may read the mains, in degrees
 
-/// What a body stands, and gives off with the board at 85 degC: V and W.
-fn bodies() -> Vec<(&'static str, f64, f64)> {
-    vec![("chip-0402", 50.0, 0.063 * 0.82), ("chip-0603", 75.0, 0.1 * 0.82), ("chip-0805", 150.0, 0.125 * 0.82), ("chip-1206", 200.0, 0.25 * 0.82), ("resistor-3W", 500.0, 3.0 * 0.82)]
+/// The rows of a table in board.json, without its `about`.
+fn rows_of(file: &Json, key: &str) -> Result<Vec<(String, Json)>, String> {
+    match file.get(key) {
+        Some(table) => {
+            let mut out = Vec::new();
+            for (name, row) in crate::data::fields(table) {
+                if name.as_str() != "about" {
+                    out.push((name, row));
+                }
+            }
+            Ok(out)
+        }
+        None => Err(format!("board.json has no {}", key)),
+    }
+}
+
+/// A word of a pair such as `["phase", 0]`, as text.
+fn word(row: &Json, at: usize) -> Result<String, String> {
+    match crate::data::items(row).get(at) {
+        Some(Json::Text(t)) => Ok(t.clone()),
+        Some(Json::Number(n)) => Ok(n.clone()),
+        _ => Err(String::from("board.json has a pair that is not two words")),
+    }
+}
+
+impl BoardFacts {
+    pub fn from_json(file: &Json) -> Result<BoardFacts, String> {
+        let mut gate_charge = Vec::new();
+        for (kind, said) in rows_of(file, "gate_charge")? {
+            gate_charge.push((kind, crate::data::number(&said)?));
+        }
+        let mut bodies = Vec::new();
+        for (name, row) in rows_of(file, "bodies")? {
+            let gives = crate::data::number_at(&row, "watts")? * crate::data::number_at(&row, "derating")?;
+            bodies.push((name, crate::data::number_at(&row, "volts")?, gives));
+        }
+        let mut orders = Vec::new();
+        for (name, row) in rows_of(file, "orders")? {
+            orders.push((name, word(&row, 0)?, word(&row, 1)?));
+        }
+        let mut reads = Vec::new();
+        for (name, row) in rows_of(file, "reads")? {
+            reads.push((name, word(&row, 0)?, word(&row, 1)?));
+        }
+        Ok(BoardFacts { gate_charge, ties: value_of(file, "ties")?, people: value_of(file, "people")?, degree: value_of(file, "degree")?, bodies, orders, reads })
+    }
+
+    /// What a gate of this kind takes at 12 V.
+    fn gate_charge(&self, kind: &str) -> Result<f64, String> {
+        for (name, charge) in &self.gate_charge {
+            if name.as_str() == kind {
+                return Ok(*charge);
+            }
+        }
+        Err(format!("KeyError: '{}'", kind))
+    }
 }
 
 /// A part with two ends between two nets, and what it is worth: ohms for a resistor.
@@ -95,6 +155,7 @@ pub(crate) fn on_net(at: &Net) -> String {
 
 pub(crate) struct Board<'a> {
     pub(crate) c: &'a Circuit,
+    pub(crate) facts: &'a BoardFacts,
     pub(crate) findings: Vec<Finding>,
     pub(crate) resistors: Vec<Edge>,
     pub(crate) caps: Vec<Edge>,
@@ -267,7 +328,7 @@ fn after_five(text: &str) -> String {
     out
 }
 
-pub fn small(c: &Circuit) -> Result<Room, String> {
+pub fn small(c: &Circuit, facts: &BoardFacts) -> Result<Room, String> {
     let mut listed = Vec::new();
     for p in &c.parts {
         listed.push(listed_pins(c, p)?);
@@ -295,11 +356,11 @@ pub fn small(c: &Circuit) -> Result<Room, String> {
     }
     let mut ties = Vec::new();
     for r in &resistors {
-        if r.ohms <= TIES {
+        if r.ohms <= facts.ties {
             ties.push(r.clone());
         }
     }
-    let mut b = Board { c, findings: Vec::new(), resistors, caps, listed, chips, chip, ties };
+    let mut b = Board { c, facts, findings: Vec::new(), resistors, caps, listed, chips, chip, ties };
     rules(&mut b)?;
     let mut broken = Vec::new();
     for f in &b.findings {
@@ -402,7 +463,7 @@ fn rules(b: &mut Board) -> Result<(), String> {
                 let top = p.pin_strict(high)?;
                 let bottom = p.pin_strict(foot)?;
                 let holds = b.held_between(&top, &bottom)?;
-                let takes = gate_charge("fet-high") + 1.5e-3 / 120.0;
+                let takes = b.facts.gate_charge("fet-high")? + 1.5e-3 / 120.0;
                 let value = if holds != 0.0 { takes / holds } else { 99.0 };
                 b.add(vec![on_part(&p.name), on_net(&top)], format!("what the supply of its {} loses in a half-cycle", high), value, 1.5, "V", true);
             }
@@ -471,7 +532,7 @@ fn rules(b: &mut Board) -> Result<(), String> {
     if on.is_empty() {
         on.push(String::from("device"));
     }
-    b.add(on, String::from("what leaks from the mains to the panel through them"), leak * 1e3, PEOPLE * 1e3, "mA", true);
+    b.add(on, String::from("what leaks from the mains to the panel through them"), leak * 1e3, b.facts.people * 1e3, "mA", true);
 
     // 9. The most that the program allows, beside what the parts stand.
     let settings = control(c)?.clone();
@@ -531,7 +592,7 @@ fn rules(b: &mut Board) -> Result<(), String> {
         b.add(vec![on_part(&name), on_net(&gate)], String::from("resistors that hold its gate off"), holding, 1.0, "", false);
         if p.kind.as_str() != "fet-small" && !series.is_empty() {
             b.add(vec![on_part(&name), on_net(&gate)], String::from("what its driver gives at first"), 12.0 / (series[0] + 1.0), 6.0, "A", true);
-            let charge = gate_charge(p.kind.as_str());
+            let charge = b.facts.gate_charge(p.kind.as_str())?;
             let limit = if p.kind.as_str() == "fet-low" { 100.0 } else { 1000.0 };
             b.add(vec![on_part(&name), on_net(&gate)], String::from("how long its gate takes to fill"), 2.0 * charge * (series[0] + 1.0) / 12.0 * 1e9, limit, "ns", true);
         }
@@ -703,7 +764,7 @@ fn rules(b: &mut Board) -> Result<(), String> {
     }
 
     // 25. Each resistor stands the voltage across it and the heat in it, as small as its body is.
-    spread(c, &mut burns, &b.resistors)?;
+    spread(c, &mut burns, &b.resistors, b.facts.ties)?;
     burns.sort_unstable_by(|x, y| x.0.cmp(&y.0));
     for (name, volts, watts) in &burns {
         let p = match c.part(name.as_str()) {
@@ -711,9 +772,9 @@ fn rules(b: &mut Board) -> Result<(), String> {
             None => continue,
         };
         let mut body = None;
-        for (named, most, gives) in bodies() {
-            if p.type_name.contains(named) {
-                body = Some((most, gives));
+        for (named, most, gives) in &b.facts.bodies {
+            if p.type_name.contains(named.as_str()) {
+                body = Some((*most, *gives));
                 break;
             }
         }
@@ -897,7 +958,7 @@ fn reads(b: &mut Board, at: usize) -> Result<(), String> {
         // 6. The filter at the pin makes the reading late.
         let late = b.held_between(&place, &net("GNDM"))? * (low * rest / (low + rest));
         if name == "line" || name == "neutral" || name == "link" {
-            b.add(vec![on_net(&place), on_part(&chip.name)], format!("how late the reading of the {} is", name), degrees((2.0 * PI * 60.0 * late).atan()), DEGREE, "degrees", true);
+            b.add(vec![on_net(&place), on_part(&chip.name)], format!("how late the reading of the {} is", name), degrees((2.0 * PI * 60.0 * late).atan()), b.facts.degree, "degrees", true);
         }
     }
 
@@ -999,7 +1060,7 @@ fn clamps(b: &mut Board, burns: &mut Vec<(String, f64, f64)>) -> Result<(), Stri
 
 /// The peak voltage across each resistor between the mains or the link and their return, and its mean heat, with the mains at
 /// their highest: a relaxation of the resistor network, with the mains, the link and the grounds held.
-fn spread(c: &Circuit, burns: &mut Vec<(String, f64, f64)>, resistors: &[Edge]) -> Result<(), String> {
+fn spread(c: &Circuit, burns: &mut Vec<(String, f64, f64)>, resistors: &[Edge], ties: f64) -> Result<(), String> {
     let top = si(path(&c.device, &["rating", "voltage"])?)? * 1.1 * 2.0f64.sqrt();
     let way = ["fuse", "relay", "coil", "choke"];
     let mut fixed: Vec<(Net, f64)> = Vec::new();
@@ -1033,7 +1094,7 @@ fn spread(c: &Circuit, burns: &mut Vec<(String, f64, f64)>, resistors: &[Edge]) 
     };
     let mut rows = Vec::new();
     for r in resistors {
-        if r.ohms > TIES {
+        if r.ohms > ties {
             rows.push(r.clone());
         }
     }

@@ -139,14 +139,56 @@ fn first_figure(c: &Circuit, p: &Part, first: &str, second: &str) -> Result<f64,
     c.figure_or(p, second, 0.0)
 }
 
-struct Rows {
+/// What each function is called, whether a design fails without it, its weight, and the requirement behind it:
+/// `bench/functions.json`, which `bench/complete.py` reads too.
+pub struct Functions {
+    rows: Vec<(String, String, bool, f64, String)>,
+}
+
+impl Functions {
+    pub fn from_json(file: &json::Json) -> Result<Functions, String> {
+        let table = match file.get("functions") {
+            Some(found) => found,
+            None => return Err(String::from("functions.json has no functions")),
+        };
+        let mut rows = Vec::new();
+        for (key, row) in crate::data::fields(table) {
+            let function = match crate::data::text_at(&row, "function") {
+                Some(t) => String::from(t),
+                None => return Err(format!("the function '{}' has no name", key)),
+            };
+            let must = match row.get("must") {
+                Some(json::Json::Bool(yes)) => *yes,
+                _ => return Err(format!("the function '{}' does not say whether it is a must", key)),
+            };
+            let weight = crate::data::number_at(&row, "weight")?;
+            let why = match crate::data::text_at(&row, "why") {
+                Some(t) => String::from(t),
+                None => return Err(format!("the function '{}' has no why", key)),
+            };
+            rows.push((key, function, must, weight, why));
+        }
+        Ok(Functions { rows })
+    }
+}
+
+struct Rows<'a> {
+    table: &'a Functions,
     all: Vec<Row>,
 }
 
-impl Rows {
-    fn add(&mut self, function: String, must: bool, weight: f64, why: &str, wrong: String, mut parts: Vec<String>) {
-        parts.sort_unstable();
-        self.all.push(Row { function, must, weight, why: String::from(why), wrong, parts });
+impl<'a> Rows<'a> {
+    /// The function `key` of the table, with `{side}` and `{part}` filled in.
+    fn add(&mut self, key: &str, wrong: String, mut parts: Vec<String>, side: &str, part: &str) -> Result<(), String> {
+        for (name, function, must, weight, why) in &self.table.rows {
+            if name.as_str() == key {
+                parts.sort_unstable();
+                let function = function.replace("{side}", side).replace("{part}", part);
+                self.all.push(Row { function, must: *must, weight: *weight, why: why.clone(), wrong, parts });
+                return Ok(());
+            }
+        }
+        Err(format!("KeyError: '{}'", key))
     }
 }
 
@@ -155,8 +197,8 @@ fn across(p: &Part, to_l: &Nets, to_n: &Nets) -> Result<bool, String> {
     Ok(ends.common(to_l) == 1 && ends.common(to_n) == 1)
 }
 
-pub fn functions<L: Limits>(c: &Circuit, limits: &L) -> Result<Vec<Row>, String> {
-    let mut rows = Rows { all: Vec::new() };
+pub fn functions<L: Limits>(c: &Circuit, limits: &L, table: &Functions) -> Result<Vec<Row>, String> {
+    let mut rows = Rows { table, all: Vec::new() };
     let amps = mains_current(c)?;
     let to_l = c.leading_to(&WAY, "L");
     let to_n = c.leading_to(&WAY, "N");
@@ -196,7 +238,7 @@ pub fn functions<L: Limits>(c: &Circuit, limits: &L) -> Result<Vec<Row>, String>
                 wrong = format!("{} is for a lower voltage", near[0]);
             }
         }
-        rows.add(format!("a contact that opens the {}", side), true, 3.0, "H11: unplugged, or the mains gone, both lines are open within 100 ms", wrong, there);
+        rows.add("contact", wrong, there, side, "")?;
     }
     let mut coils = Nets::new();
     for name in &relays {
@@ -211,7 +253,7 @@ pub fn functions<L: Limits>(c: &Circuit, limits: &L) -> Result<Vec<Row>, String>
     } else {
         String::from("there is no relay")
     };
-    rows.add(String::from("two contacts that the program can move one at a time"), true, 2.0, "H11: also with one relay welded, so the program has to find a welded one", wrong, relays.clone());
+    rows.add("two_contacts", wrong, relays.clone(), "", "")?;
 
     let mut fuses = Vec::new();
     for name in c.of(&["fuse"]) {
@@ -238,7 +280,7 @@ pub fn functions<L: Limits>(c: &Circuit, limits: &L) -> Result<Vec<Row>, String>
             String::new()
         };
     }
-    rows.add(String::from("a fuse between the line and the inverter"), true, 2.0, "H17: the product standard asks what a short inside does", wrong, first.clone());
+    rows.add("fuse", wrong, first.clone(), "", "")?;
     let mut before = Vec::new();
     for p in &c.parts {
         if !first.contains(&p.name) && p.kind.as_str() != "mains" && p.kind.as_str() != "res" && p.touches(&net("L")) {
@@ -252,7 +294,7 @@ pub fn functions<L: Limits>(c: &Circuit, limits: &L) -> Result<Vec<Row>, String>
     } else {
         String::from("there is no fuse")
     };
-    rows.add(String::from("every part across the line behind the fuse"), false, 1.5, "a varistor wears out and then shorts, and before the fuse only the breaker of the house stops that", wrong, before);
+    rows.add("behind_fuse", wrong, before, "", "")?;
 
     let mut mov = Vec::new();
     for name in c.of(&["varistor"]) {
@@ -284,11 +326,11 @@ pub fn functions<L: Limits>(c: &Circuit, limits: &L) -> Result<Vec<Row>, String>
     } else {
         format!("{} is rated for too little voltage or surge", outside[0])
     };
-    rows.add(String::from("a surge part across the mains, outside the relays"), true, 2.0, "H17: the utility-interactive tests send 6 kV and 3 kA into the plug", wrong, mov.clone());
+    rows.add("surge", wrong, mov.clone(), "", "")?;
 
     let isolated = c.of(&["transformer"]);
     let wrong = if isolated.is_empty() { String::from("no transformer stands between") } else { String::new() };
-    rows.add(String::from("insulation between the panel and the mains"), true, 2.0, "H15 and H16: the panel's frame and wires can be touched", wrong, isolated);
+    rows.add("insulation", wrong, isolated, "", "")?;
     let panel = c.panel_side();
     let bridge = mains.union(&Nets::of(&["LINK", "HRET", "BRET"]));
     let mut bad_y = Vec::new();
@@ -307,7 +349,7 @@ pub fn functions<L: Limits>(c: &Circuit, limits: &L) -> Result<Vec<Row>, String>
         }
     }
     let wrong = if bad_y.is_empty() { String::new() } else { format!("{} is none", bad_y[0]) };
-    rows.add(String::from("only capacitors of class Y across that insulation"), true, 2.0, "H16: what leaks through them goes through a person", wrong, y_all);
+    rows.add("y_only", wrong, y_all, "", "")?;
 
     let mut x_caps = Vec::new();
     for name in c.of(&["cap"]) {
@@ -322,7 +364,7 @@ pub fn functions<L: Limits>(c: &Circuit, limits: &L) -> Result<Vec<Row>, String>
         }
     }
     let wrong = if plain.is_empty() { String::new() } else { format!("{} is none", plain[0]) };
-    rows.add(String::from("only capacitors of class X across the mains"), true, 2.0, "H17: one that fails there starts a fire", wrong, x_caps.clone());
+    rows.add("x_only", wrong, x_caps.clone(), "", "")?;
     let mut filter = 0.0;
     for name in &x_caps {
         filter = filter + farads(c, part(c, name))?;
@@ -338,7 +380,7 @@ pub fn functions<L: Limits>(c: &Circuit, limits: &L) -> Result<Vec<Row>, String>
         }
     }
     let wrong = if !drains.is_empty() || filter < 100e-9 { String::new() } else { String::from("nothing empties its capacitors but the sensing") };
-    rows.add(String::from("resistors that empty the filter"), false, 1.5, "H11: under 34 V within 100 ms", wrong, drains);
+    rows.add("drain", wrong, drains, "", "")?;
 
     let mut chokes = Vec::new();
     for name in c.of(&["choke"]) {
@@ -349,9 +391,9 @@ pub fn functions<L: Limits>(c: &Circuit, limits: &L) -> Result<Vec<Row>, String>
         }
     }
     let wrong = if chokes.is_empty() { String::from("there is none, or it carries too little") } else { String::new() };
-    rows.add(String::from("a common-mode choke that carries the current"), false, 1.0, "H20: radio noise", wrong, chokes);
+    rows.add("choke", wrong, chokes, "", "")?;
     let wrong = if x_caps.is_empty() { String::from("there is none") } else { String::new() };
-    rows.add(String::from("capacitors of class X in the filter"), false, 1.0, "H20: radio noise", wrong, x_caps.clone());
+    rows.add("x_filter", wrong, x_caps.clone(), "", "")?;
     let mut y_caps = Vec::new();
     for p in &c.parts {
         if is_own(c, p, "cap-y")? && p.end_set()?.common(&Nets::of(&["PV", "PGND"])) > 0 {
@@ -359,10 +401,10 @@ pub fn functions<L: Limits>(c: &Circuit, limits: &L) -> Result<Vec<Row>, String>
         }
     }
     let wrong = if y_caps.is_empty() { String::from("no capacitor of class Y joins the two sides") } else { String::new() };
-    rows.add(String::from("a way back for the noise across the insulation"), false, 1.0, "H20: radio noise", wrong, y_caps);
+    rows.add("noise_return", wrong, y_caps, "", "")?;
     let coil_list = c.of(&["coil"]);
     let wrong = if coil_list.is_empty() { String::from("there is none") } else { String::new() };
-    rows.add(String::from("a coil between the bridge and the mains"), false, 1.0, "H13: distortion", wrong, coil_list);
+    rows.add("coil", wrong, coil_list, "", "")?;
 
     for name in c.of(&["fet-low"]) {
         let drain = part(c, &name).pin_strict("D")?;
@@ -373,7 +415,7 @@ pub fn functions<L: Limits>(c: &Circuit, limits: &L) -> Result<Vec<Row>, String>
             }
         }
         let wrong = if clamps.is_empty() { format!("nothing takes what the leakage holds at {}", name) } else { String::new() };
-        rows.add(format!("a clamp at {}", name), false, 1.0, "the transformer's leakage hits the switch in each period", wrong, clamps);
+        rows.add("clamp", wrong, clamps, "", name.as_str())?;
     }
     let mut bulk = Vec::new();
     for name in c.of(&["cap"]) {
@@ -394,7 +436,7 @@ pub fn functions<L: Limits>(c: &Circuit, limits: &L) -> Result<Vec<Row>, String>
     } else {
         format!("the panel swings by {} V, and more than {} costs 2 % of its energy", fixed(swing, 1), share(limits.limit("panel_swing")?, 1))
     };
-    rows.add(String::from("a store that holds the panel still between the mains' peaks"), false, 1.5, "M3: a panel that swings gives less", wrong, bulk.clone());
+    rows.add("store", wrong, bulk.clone(), "", "")?;
     let mut fast = Vec::new();
     for name in &bulk {
         if !is_own(c, part(c, name), "bulk")? {
@@ -402,7 +444,7 @@ pub fn functions<L: Limits>(c: &Circuit, limits: &L) -> Result<Vec<Row>, String>
         }
     }
     let wrong = if fast.is_empty() { String::from("there is none") } else { String::new() };
-    rows.add(String::from("a fast capacitor beside the stage"), false, 0.5, "the electrolytic ones are too slow for the switching", wrong, fast);
+    rows.add("fast", wrong, fast, "", "")?;
     Ok(rows.all)
 }
 
@@ -449,8 +491,8 @@ pub fn ratings<L: Limits>(c: &Circuit, limits: &L) -> Result<Vec<Rating>, String
 }
 
 /// The share of the functions that are there, by weight, and the ones without which the design fails.
-pub fn completeness<L: Limits>(c: &Circuit, limits: &L) -> Result<Completeness, String> {
-    let rows = functions(c, limits)?;
+pub fn completeness<L: Limits>(c: &Circuit, limits: &L, table: &Functions) -> Result<Completeness, String> {
+    let rows = functions(c, limits, table)?;
     let mut whole = 0.0;
     let mut there = 0.0;
     for row in &rows {
