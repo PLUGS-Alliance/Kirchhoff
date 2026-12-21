@@ -1,5 +1,5 @@
 //! The viewer's facts, read from viewer/viewer.json: the file that viewer/model.py, sheet.py and symbols.py read
-//! too. The type's widths and the sheet's sizes are read once into structs, since the drawing asks for them often; the
+//! too, until they were retired. The type's widths and the sheet's sizes are read once into structs, since the drawing asks for them often; the
 //! rest is read where it is used, by its path, as the Python reads `FACTS[...]`. A path that the file lacks is refused
 //! with its name.
 

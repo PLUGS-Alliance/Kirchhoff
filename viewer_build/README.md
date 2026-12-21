@@ -153,7 +153,7 @@ The golden tests and the byte-for-byte runs check them.
 ## Tactical calls
 
 - **The router's costs and the symbols' geometry stay in `sheet.rs` and `symbols.rs`.** These are the method of the
-  drawing, not facts about the device. They stay in sheet.py and symbols.py too. The type's widths, sizes and words
+  drawing, not facts about the device. They stayed in sheet.py and symbols.py too. The type's widths, sizes and words
   are in viewer.json.
 - **The stamp keys each sum by the file's path from the repository's root** (21 December 2026), in the Python and
   here alike.
