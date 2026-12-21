@@ -1,6 +1,6 @@
 # ask
 
-`bench/ask.py` in Rattle: asks a model for a design, in a fresh conversation with no tools, scores what comes back,
+The Bench's loop with a model, in Rattle. It took the place of `bench/ask.py` on 21 December 2026. It asks a model for a design, in a fresh conversation with no tools, scores what comes back,
 and with more rounds tells the model its verdicts and lets it hand in again.
 
     ask MODEL OUT --reference REFERENCE/score.json [--rounds 1] [--effort LEVEL] [--begin HAND_IN SCORE]
@@ -14,11 +14,11 @@ printout, same arguments, folder and standard input for the model's program.
 | Variable | What it names | If it is not set |
 |---|---|---|
 | `BENCH_CLAUDE` | the model's program | `claude`, found on `PATH` |
-| `BENCH_SCORE` | the scorer, run as `BENCH_SCORE HAND-IN OUT --reference R --twin T --workers N`; it writes `OUT/score.json` | `python3 ROOT/bench/score.py`, the Bench's scorer |
+| `BENCH_SCORE` | the scorer, run as `BENCH_SCORE HAND-IN OUT --reference R --twin T --workers N`; it writes `OUT/score.json` | `ROOT/bazel-bin/engine/score`, the engine's score: build it first with `bazel build //engine:score` |
 
-`ask.py` scores in its own process (`score.score`); this starts the scorer as a program and reads back the
-`score.json` it writes, which holds what `score.score` returns. The scorer is a port with one adapter now (the Python
-grader); when the grader is in Rattle, `BENCH_SCORE` names it and nothing here changes.
+`ask.py` scored in its own process (`score.score`); this starts the scorer as a program and reads back the
+`score.json` it writes. The default was `python3 ROOT/bench/score.py` until 21 December 2026, when `//engine:score`
+took its place; the command line and `score.json` are the same, so nothing else here changed.
 
 ## Parts
 

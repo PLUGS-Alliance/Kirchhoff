@@ -1,12 +1,13 @@
-//! The command line of `bench/faults/faults.py`, for the steps that need no station:
+//! The command line of the planted faults, which took the place of `bench/faults/faults.py` on 21 December 2026, for
+//! the steps that need no station:
 //!
 //!     faults plant MODEL [--faults 30] [--sound 15] [--set N] [--beside 1,2]
 //!     faults review MODEL [--set N]
 //!     faults tell OUT [--set N]
 //!
-//! It reads and writes the files that faults.py reads and writes, in bench/faults/, and prints what it prints. `run`
-//! stays in Python for now: it puts each change through `score.judge`, the twin and ngspice, which have no Rattle
-//! port that this crate may call yet.
+//! It reads and writes the files that faults.py read and wrote, in bench/faults/, and prints what it printed. `run` is
+//! not ported yet: it put each change through `score.judge`, the twin and ngspice. faults.py's `run` had not worked
+//! since bench/stations.py lost `SHARES` (29273fd), so nothing that worked went with it.
 //!
 //! Two settings name places, as in //ask:
 //!
@@ -80,7 +81,7 @@ fn json_of(text: &str) -> Result<Value, Fault> {
 }
 
 /// The root of Kirchhoff's repository: `$KIRCHHOFF_ROOT`; or, under `bazel run`, the workspace; or the nearest folder
-/// at or above the working folder that holds `bench/faults/faults.py`.
+/// at or above the working folder that holds `bench/faults/faults.json`.
 fn root() -> Result<String, Fault> {
     if let Some(named) = variable("KIRCHHOFF_ROOT") {
         return Ok(named);
@@ -97,12 +98,12 @@ fn root() -> Result<String, Fault> {
         None => return Err(Fault(String::from("OSError: the working folder's name is not UTF-8"))),
     };
     loop {
-        if exists(&join(&place, "bench/faults/faults.py")) {
+        if exists(&join(&place, "bench/faults/faults.json")) {
             return Ok(place);
         }
         let up = parent(&place);
         if up == place {
-            return Err(Fault(String::from("LookupError: no bench/faults/faults.py here or above. Set KIRCHHOFF_ROOT.")));
+            return Err(Fault(String::from("LookupError: no bench/faults/faults.json here or above. Set KIRCHHOFF_ROOT.")));
         }
         place = up;
     }
@@ -349,7 +350,7 @@ fn main() {
             "review" => review_step(&said),
             "tell" => tell_step(&said),
             "run" => Err(Fault(String::from(
-                "run puts each change through the stations, the twin and ngspice: use python3 bench/faults/faults.py run OUT",
+                "run is not ported yet: it puts each change through the stations, the twin and ngspice (faults/README.md)",
             ))),
             other => Err(Fault(format!("argument what: invalid choice: '{}' (choose from 'plant', 'review', 'run', 'tell')", other))),
         },

@@ -15,7 +15,7 @@ The builder is `viewer_build/`, in Rattle. It replaced `build.py`, `model.py`, `
 
 The page holds no figure of its own. The builder reads the device file, `board.jsonl`, `verdicts.txt` and the JSON files beside it, and writes the page from them. The same inputs give the same bytes. The page says at the foot of Stations which files it was made from, with a short sum of them and their commit. The sum holds the page's own files and the builder's sources too, the files that `viewer.json` names in `own`. `--check` makes the page again and exits with 1 if the file is another one, so a run can end with it.
 
-Scores and Materials come from `scorecard.json` (`bench/scorecard.py`) and `materials.json` (`//checks:materials`) in the results folder. Without them the page has no such tab.
+Scores and Materials come from `scorecard.json` (`//classspec:scorecard`) and `materials.json` (`//checks:materials`) in the results folder. Without them the page has no such tab.
 
 A station that isn't in `verdicts.txt` can write `findings.json` into the results folder, in the form of `fixtures/findings.json`. The page shows it as it shows the rest. The figures in `fixtures/` are made up.
 

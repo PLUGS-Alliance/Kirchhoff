@@ -36,9 +36,9 @@ drift:
 The limits of the specification come in through the `Limits` port (`src/data.rs`). The program's adapter reads a flat JSON
 map; `gates/tests/limits.json` is the default profile's, made from `bench/spec.py` (below).
 
-`stages/common.py` names the Bench in each run's stamp by hashing its graders. It hashed `bench/*.py` but no facts file, so
-moving facts out of the code would have taken them out of the stamp. `bench/kinds.json`, `bench/functions.json` and
-`bench/board.json` are now in its list.
+Each run's stamp names the Bench by hashing its graders, the list in `engine/engine.json`'s `stamp.graders`. It hashed
+`bench/*.py` but no facts file, so moving facts out of the code would have taken them out of the stamp.
+`bench/kinds.json`, `bench/functions.json` and `bench/board.json` are now in its list.
 
 The core functions take values and return values. Reading files happens only in `cli/src/main.rs`.
 
@@ -216,8 +216,9 @@ Checked on 20 December 2026, with the script outside the repository:
    AnTT (nets, parts, and the edge relation that `power_pins` gives), a proof that `walk` and `cut` compute the
    reflexive-transitive closure of the edges they are given, then each function of `complete` as a statement about that closure.
    The proofs would move `complete.rs` to plain Rattle (`.rt`).
-4. **Callers.** Nothing calls the Rattle yet; the Bench still runs the Python. Switching `stages/` to the `gates` program is a
-   separate step.
+4. **Callers.** Done on 21 December 2026. The engine runs the gates for a hand-in, `classspec/` for its builds, and the
+   stages run in Rattle. `bench/complete.py` was retired that day; `bench/small.py` stays while `bench/stations.py` imports
+   it, and goes with the full run's Python.
 5. **The order of a Python set.** `small.py` relaxes the resistor network over a Python set of nets, whose order depends on the
    hash seed. The answers were the same under seeds 1, 2 and 3 after rounding to four places, and the Rattle uses one fixed
    order. A change to the rule that makes the order matter would show only as a difference past the fourth place.

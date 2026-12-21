@@ -6,7 +6,7 @@ Each row has a state:
 
 | State | What it means |
 |---|---|
-| `checked` | A station of the twin has a figure for it. The row names the station and the figure, and `bench/scorecard.py` looks it up in the run. If the figure is gone, the program stops |
+| `checked` | A station of the twin has a figure for it. The row names the station and the figure, and the scorecard (`//classspec:scorecard`) looks it up in the run. If the figure is gone, the program stops |
 | `designed` | The design does it, and no station shows it |
 | `outside` | Nothing on paper can show it. It needs a laboratory, a maker's promise, a utility's answer or a real unit. `how` says what the design already does towards it |
 | `open` | Not covered. `to_do` says what is missing |
@@ -17,5 +17,5 @@ Each row has a state:
 **Designed to a standard never means certified.** Nobody has built or tested this device. EN 303 645 and NIST IR 8425 are about things on a network, and this one has no link, so here they are a yardstick. The same goes for the rules of the European Union.
 
 ```
-python3 bench/scorecard.py results/micro-inverter
+bazel run --disk_cache=$HOME/.cache/kirchhoff-disk-cache //classspec:scorecard -- results/micro-inverter
 ```

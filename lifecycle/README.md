@@ -63,7 +63,7 @@ The new figures are the same at every seed. The old ones were drawn: stage 4's a
 **The normal tail** is `0.5 erfc(z / √2)`, with erfc by W. J. Cody's rational Chebyshev approximation ("Rational
 Chebyshev approximations for the error function", Mathematics of Computation 23, 1969; Netlib specfun CALERF), and the
 exponential by a plain series: `exp_plain` splits off a power of two (Cody and Waite's two-part ln 2) and sums 17 terms
-of Taylor's series by Horner's rule. Both are written step by step in `chance.rs` and in `stages/common.py`, and give
+of Taylor's series by Horner's rule. Both are written step by step in `chance.rs` (and were in `stages/common.py`, until 21 December 2026), and gave
 the same bits: no `math.erfc` and no `math.exp`, whose last bit is the C library's. Rattle's `f64::exp` and glibc's
 differ in the last bit on about 1.6 in 10,000 arguments near a tie; glibc's was the correctly rounded one in the cases
 checked. Against `math.erfc` the port is within 7.5e-16 relative below |x| = 6, and 0 (or 2) beyond, where the tail is
