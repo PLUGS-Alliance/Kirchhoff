@@ -1,7 +1,7 @@
 # keep
 
 `bench/keep.py` in Rattle: keeps a scored design in the repository, small (the hand-in, the score's figures, and each
-room's verdict with what broke and the three findings nearest their limits), and prints the table of what was kept.
+station's verdict with what broke and the three findings nearest their limits), and prints the table of what was kept.
 
     keep OUT NAME HAND_IN SCORE [--round N] [--usd X] [--model M]
     keep OUT --table
@@ -21,7 +21,7 @@ text with `/home/` or `/tmp/` in it is refused, with Python's message, and nothi
 - **Nearest findings:** those that hold and have a limit that is not zero, sorted by `|limit − value| / |limit|`, ties
   kept in their order (a stable sort, as Python's `sorted`), the first three.
 - **The text** is `json.dumps(kept, indent=1)` (//pyjson), with Python's order of fields: `--model`, `--round` and
-  `--usd` first, then the score's figures in `keep.py`'s order, then `rooms` and `design`.
+  `--usd` first, then the score's figures in `keep.py`'s order, then `stations` and `design`.
 - **The table** formats with Python's `.2f` and `.0%` (//pyjson), files sorted by name.
 
 ## Equal to Python

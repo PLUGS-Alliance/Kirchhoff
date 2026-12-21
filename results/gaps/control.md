@@ -23,13 +23,13 @@ Before is the first version's program in today's test rig. After is the program 
 | 7 | Distortion at full power | 27.1 % | 3.9 % | 5 % |
 | 7 | Blades under 34 V after the plug is pulled | 164 ms | 42.7 ms | 100 ms |
 
-One room fails: `house`, because of the motor.
+One station fails: `house`, because of the motor.
 
 ## 1. The rig knows the bias and the relays
 
 The two pins that read the mains rest at half the supply, a little apart from each other. The rig has that now, and the two contacts in the wires, each with its own time. The program learns the resting points. Without the bias, 0 of 80 inverters start. It reads no mains then, and stays off.
 
-The first version's rooms `schematic`, `firmware` and the short `trip` pass again, the last two with the real program. The full `trip` passes with the compiled code. With the real program it wasn't run here on the final code, and neither were `circuit`, `board`, `factory` and `heat`.
+The first version's stations `schematic`, `firmware` and the short `trip` pass again, the last two with the real program. The full `trip` passes with the compiled code. With the real program it wasn't run here on the final code, and neither were `circuit`, `board`, `factory` and `heat`.
 
 ## 2. The program drives the relays
 
@@ -51,9 +51,9 @@ The power rises over 300 s in a straight line. After each trip it starts again f
 
 The program looks at each reading. After 33 high ones in a row, which is 1.7 ms, it stops. High is above 120 % of the mains' usual peak, or a link above its limit.
 
-When the plug is pulled under power, the voltage at the blades jumps, and this check sees it. The power stage stops after 4 to 8 ms on the mean and 36.6 ms at most, from 10 to 100 % of the power. So 17 ms isn't the longest, and a room mustn't take it for that. The slowest ones look like pulls that the fast check doesn't see, and that the slower check for an island ends. We didn't count them. The blades are under 34 V after 42.7 ms at most, with sound relays and with either one welded.
+When the plug is pulled under power, the voltage at the blades jumps, and this check sees it. The power stage stops after 4 to 8 ms on the mean and 36.6 ms at most, from 10 to 100 % of the power. So 17 ms isn't the longest, and a station mustn't take it for that. The slowest ones look like pulls that the fast check doesn't see, and that the slower check for an island ends. We didn't count them. The blades are under 34 V after 42.7 ms at most, with sound relays and with either one welded.
 
-Of 1,000 healthy mains, the inverter left 1 time. Before, it was 0 of 1,000. In the full `trip` room it was 5 of 5,000. The first version had 5 of 5,000 there with the compiled code and 3 of 5,000 with the real program. Such differences are small enough to be luck. All 5 had notches and ringing on the mains.
+Of 1,000 healthy mains, the inverter left 1 time. Before, it was 0 of 1,000. In the full `trip` station it was 5 of 5,000. The first version had 5 of 5,000 there with the compiled code and 3 of 5,000 with the real program. Such differences are small enough to be luck. All 5 had notches and ringing on the mains.
 
 A small and lasting rise of the mains, by 3 to 6 %, sets off a try (see step 6). Two seconds later the power is back, to 98 % at least in 50 runs.
 
@@ -93,7 +93,7 @@ A motor is harder. Its rotor turns on and holds the frequency, and the program l
 
 The deep search below drew 4,000 more: 95 were longer than 160 ms, so about 2 % is the better figure. Where it climbed towards long ones, it found one of 747 ms. The same search on the first version found one that never let go.
 
-The motor here takes 90 W at its shaft, and its load is a constant one. What is left are islands in which the motor and the other loads take just what the inverter gives, so the voltage hardly moves. In the longest one of the room `house` it stayed within 2 % for 330 ms. Our best guess for closing it is a try that comes by itself, every half second or so, in which the current is smaller for two half-cycles. Nobody tried that here. It costs a little power, and two inverters would have to try at the same time.
+The motor here takes 90 W at its shaft, and its load is a constant one. What is left are islands in which the motor and the other loads take just what the inverter gives, so the voltage hardly moves. In the longest one of the station `house` it stayed within 2 % for 330 ms. Our best guess for closing it is a try that comes by itself, every half second or so, in which the current is smaller for two half-cycles. Nobody tried that here. It costs a little power, and two inverters would have to try at the same time.
 
 The usual test in North America, that of IEEE 1547.1, has no motor in it.
 
@@ -113,7 +113,7 @@ Islands that live longer than so many milliseconds, for each 100,000 independent
 
 ## 7. The current itself
 
-The room `wave` looks at four loads. It found two faults.
+The station `wave` looks at four loads. It found two faults.
 
 - **Direct current.** With the real program on the chip's model, and before this was mended, up to 19.6 mA flowed, which is 0.94 % of the rated current. The limit is 0.5 %. The two pins at the mains have dividers with their own errors, and the chip's converter adds its own. Now the program compares what flowed on each side, with the one amplifier that sees both, and keeps them alike. That leaves 1.3 mA.
 - **Distortion at full power.** Some inverters of the first version asked for more than the panel has, and the link broke down: 27 %. The tracker ends that.
@@ -130,11 +130,11 @@ The room `wave` looks at four loads. It found two faults.
 - **`house`:** 35 of 2,000 houses with a motor, as above.
 - **The tick is nearly full.** With the real program, the longest one takes 34.11 of 35 µs. The limit is our own, and the chip has 50. The relays, the tracker and the voltage checks took 8 µs more than the first version's program.
 - **One relay's own spread is a guess.** See step 2.
-- **The circuit room has not judged the new design here.** Until commit 333a687 its decks left the relays out, so the island in the deck had no path to the house.
+- **The circuit check has not judged the new design here.** Until commit 333a687 its decks left the relays out, so the island in the deck had no path to the house.
 
 ## Faults planted in the control code
 
-`tests/control.py` changes one thing in a copy of the control code, tries its proofs, and asks the short rooms without the chip. Of 20 faults, 4 got past. Of 2 sound changes, 0 were refused.
+`tests/control.py` changes one thing in a copy of the control code, tries its proofs, and asks the short stations without the chip. Of 20 faults, 4 got past. Of 2 sound changes, 0 were refused.
 
 | Planted | Refused by |
 |---|---|
@@ -165,11 +165,11 @@ Not tried in time: a jump counts from a strictly greater voltage; the fold leave
 
 At first 6 of the 20 got past. Two of these were mended, and the table shows them after that. What they mean:
 
-- **The jump check that looks at one half of the cycle** still stops within the 17 ms that the rule gives, so no room has a reason to refuse it. It is slower.
-- **No fall with the voltage (mended), and no try after a rise (still a miss):** both make the motor's islands longer, and the room `house` fails because of a motor already. The script now also refuses a known failure that gets worse by a quarter. That catches the first one: 953 ms and not 413. Without the try, the longest island in the short room grows by less than that.
-- **A try that never ends (mended)** leaves the power at about a quarter after the mains rise a little. No room looked at that. The room `jump` does now, and refuses it.
-- **Each side held against the other one** should do its harm on the chip, where the two pins' errors are larger. These rooms run without the chip, and we didn't try it there. An earlier state with one mean for both sides had 5.91 % of distortion on the chip, over the limit, and 3.8 % without it.
-- **A tracker that doesn't fold back** stayed on and took enough in the short room `sun`. So the rooms don't show what the fold is good for. With it, the panel's lowest voltage was 23.8 V when nine tenths of the light went at once. No room sets a limit for that voltage.
+- **The jump check that looks at one half of the cycle** still stops within the 17 ms that the rule gives, so no station has a reason to refuse it. It is slower.
+- **No fall with the voltage (mended), and no try after a rise (still a miss):** both make the motor's islands longer, and the station `house` fails because of a motor already. The script now also refuses a known failure that gets worse by a quarter. That catches the first one: 953 ms and not 413. Without the try, the longest island in the short station grows by less than that.
+- **A try that never ends (mended)** leaves the power at about a quarter after the mains rise a little. No station looked at that. The station `jump` does now, and refuses it.
+- **Each side held against the other one** should do its harm on the chip, where the two pins' errors are larger. These stations run without the chip, and we didn't try it there. An earlier state with one mean for both sides had 5.91 % of distortion on the chip, over the limit, and 3.8 % without it.
+- **A tracker that doesn't fold back** stayed on and took enough in the short station `sun`. So the stations don't show what the fold is good for. With it, the panel's lowest voltage was 23.8 V when nine tenths of the light went at once. No station sets a limit for that voltage.
 
 ## What is still not modelled
 

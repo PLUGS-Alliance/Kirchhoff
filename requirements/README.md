@@ -6,8 +6,8 @@ Each row has a state:
 
 | State | What it means |
 |---|---|
-| `checked` | A room of the twin has a figure for it. The row names the room and the figure, and `bench/scorecard.py` looks it up in the run. If the figure is gone, the program stops |
-| `designed` | The design does it, and no room shows it |
+| `checked` | A station of the twin has a figure for it. The row names the station and the figure, and `bench/scorecard.py` looks it up in the run. If the figure is gone, the program stops |
+| `designed` | The design does it, and no station shows it |
 | `outside` | Nothing on paper can show it. It needs a laboratory, a maker's promise, a utility's answer or a real unit. `how` says what the design already does towards it |
 | `open` | Not covered. `to_do` says what is missing |
 | `not asked` | It doesn't apply to this device, and the row says why. Having nothing to lose isn't a point earned |

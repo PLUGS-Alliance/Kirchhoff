@@ -31,18 +31,18 @@ grader); when the grader is in Rattle, `BENCH_SCORE` names it and nothing here c
 
 - **One turn:** `claude -p --model M --output-format json --tools '' --setting-sources '' --strict-mcp-config
   --system-prompt '...'`, with `--effort` and `--resume SESSION` when given, the prompt on standard input, started in
-  `OUT/room`. The answer is what it prints, read as JSON; if that is not JSON, `M gave no answer: ...` with the first
+  `OUT/desk`. The answer is what it prints, read as JSON; if that is not JSON, `M gave no answer: ...` with the first
   500 characters of its error output, and exit status 1.
 - **The design** is the text from the first `{` to the last `}` of the answer's `result`, as Python slices it; if that
   is not JSON, a stand-in `{"name": "no JSON", "parts": null, "fault": ...}` with Python's message.
-- **The next prompt** tells the scores, the missing functions, each room's verdict and up to 12 findings that fail,
+- **The next prompt** tells the scores, the missing functions, each station's verdict and up to 12 findings that fail,
   with Python's `g` and `.0%` formats (//pyjson).
 
 ## Equal to Python, with no model called
 
 - `core/src/golden.rs`: Python 3.11.3's own answers: the catalogue table of `bench/catalogue/parts.json` (70 parts,
   byte for byte), the brief (its SHA-256), the object in 12 answers, what is told back of 5 scores (built, not built,
-  a room with 20 findings), and the line and row of 4 rounds.
+  a station with 20 findings), and the line and row of 4 rounds.
 - A script kept outside the repository runs both programs in a copy of the repository, with a stand-in for `claude`
   that logs what it is given and prints fixed answers (no model, no cost): three rounds with a stand-in scorer; a run
   begun from a first answer; two rounds with the Bench's own scorer; a model that gives no answer; no rounds; 9
@@ -54,7 +54,7 @@ grader); when the grader is in Rattle, `BENCH_SCORE` names it and nothing here c
 - **The program and the scorer are settings by environment variable**, so the command line stays `ask.py`'s.
 - **No timeout.** `ask.py` gives a turn 3,600 s; //run has no timeout yet, so a turn that hangs hangs this.
 - **`BENCH_ROOM` is not passed on.** `ask.py` sets it in its own environment; //run can't set a variable, and neither
-  `claude` nor the scorer reads it. The turn is still started in the room.
+  `claude` nor the scorer reads it. The turn is still started at the desk.
 - **Where Python stops with a traceback** this writes `ask: KIND: message` to standard error and exits with 1.
 
 ## Not done yet

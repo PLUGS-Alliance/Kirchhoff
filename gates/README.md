@@ -6,7 +6,7 @@ This crate does what four Python modules of the Bench do, and gives the same ans
 |---|---|---|
 | `bench/deck.py` (`Circuit`, `si`, `beside`) | `src/circuit.rs`, `src/amount.rs` | Asks a device file what is in it: parts, kinds, pins, nets, what carries the main current. |
 | `bench/complete.py` | `src/complete.rs` | Finds each function that a working micro-inverter must have, and the share it has. |
-| `bench/small.py`, `bench/rooms.py` | `src/small.rs`, `src/trace.rs`, `src/rooms.rs` | The control board's 26 rules. |
+| `bench/small.py`, `bench/stations.py` | `src/small.rs`, `src/trace.rs`, `src/stations.rs` | The control board's 26 rules. |
 | `bench/score.py`, `bench/classspec.py` (formula only) | `src/score.rs`, `src/gate.rs` | The score and the index against the best so far. |
 
 `cli/` is the `gates` program. It reads the files and prints JSON:
@@ -124,7 +124,7 @@ broken rule).
 | 14 | Each side of the crystal has 8 to 33 pF. | The crystal oscillates at its rated frequency only at its rated load. |
 | 15 | A regulator's divider sets 10.5 to 13.5 V. | That is the window of the gate drivers. |
 | 16 | The program's waits, thresholds and timers suit the parts they speak of. | A relay must be closed before the program counts on it; a trip threshold must lie between the healthy and the faulty value. |
-| 17 | Each order of the program reaches exactly the switch it is named for. | A wrong wire makes the program drive the wrong switch; the trip room's model assumes the right one. |
+| 17 | Each order of the program reaches exactly the switch it is named for. | A wrong wire makes the program drive the wrong switch; the trip station's model assumes the right one. |
 | 18 | Each reading comes from the net the program takes it for. | Same reason, for inputs. |
 | 19 | The voltage that reaches each supply pin is at least its minimum. | Under it the chip browns out. |
 | 20 | Drivers of the two primary switches let the phases overlap; drivers of a leg keep its two switches apart. | Overlap is how the interleaved phases work; apart is rule 12. |
@@ -179,7 +179,7 @@ Checked on 20 December 2026, with the script outside the repository:
 | `complete` and `small` | the 135 devices of `results/faults/set-1.json` to `set-3.json` | 270 of 270 the same |
 | score, ratios and index | the ten results in `results/bench/` | the same: score exactly, ratios and index within 1e-12 |
 | index against the best so far | the three ranked results | the same |
-| `least_margin` | the control board room of each of the 15 devices | the same |
+| `least_margin` | the control board check of each of the 15 devices | the same |
 | `gates check gates/golden` | 8 of the devices above, with no Python | all the same |
 
 `bazel test //gates:test` runs the crate's `#[test]` functions. `bazel build //gates/cli:gates_cli` checks the proofs.

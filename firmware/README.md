@@ -9,8 +9,8 @@ The program for the inverter's chip, an STM32G431KB. It is a real image for the 
 | Part | From | Checked how |
 |---|---|---|
 | `guard.rs`, `jump.rs`, `relay.rs`, `track.rs`, `wave.rs` | `build.py` takes them from the Rattle crate `control/` and leaves out the contracts | Proved in Rattle, for this computer. On the chip's model, each tick runs a second time beside Rattle's own build, and both have to give the same orders |
-| `settings.rs` | The twin writes it from the device file: the pins, the clocks, every limit, and the four settings profiles' windows in `PROFILES` | The schematic room checks the same pins |
-| `main.rs`, `kernel.rs`, `registers.rs` | Written here | Tested in the firmware room and the trip room. Nothing here is proved |
+| `settings.rs` | The twin writes it from the device file: the pins, the clocks, every limit, and the four settings profiles' windows in `PROFILES` | The schematic check looks at the same pins |
+| `main.rs`, `kernel.rs`, `registers.rs` | Written here | Tested in the firmware station and the trip station. Nothing here is proved |
 
 Rattle makes code for x86-64 Linux alone, so Rust's compiler makes the code for the chip. `build.py` needs Rust with its component `rust-src`, and nothing from the network.
 

@@ -1,13 +1,13 @@
 # The Bench loop: a model designs an inverter, and the twin scores it
 
 A model gets a brief and a catalogue of 70 real parts. It answers with a list of parts and the nets that they join. A program
-builds the circuit, runs it through the twin's rooms, and gives a score. No person is in the loop, and the model has no tools.
+builds the circuit, runs it through the twin's stations, and gives a score. No person is in the loop, and the model has no tools.
 
 ```
 python3 bench/score.py bench/reference.json OUT                     PLUGS's reference, which sets the index of 1
 python3 bench/ask.py MODEL OUT --reference REF/score.json           one answer, scored
 python3 bench/ask.py MODEL OUT --reference REF/score.json --rounds 3     the model sees its verdicts and tries again
-python3 bench/rooms.py devices/micro-inverter.json OUT              the rooms alone, for a whole device file
+python3 bench/stations.py devices/micro-inverter.json OUT              the stations alone, for a whole device file
 ```
 
 It needs Docker with KiCad's image (ngspice runs in it, with no network), numpy, and `bazel build //twin`.
@@ -16,8 +16,8 @@ It needs Docker with KiCad's image (ngspice runs in it, with no network), numpy,
 
 1. **Can it be built?** Names, pins, amounts, one circuit per phase, nothing that joins the panel's side to the mains' side.
 2. **Is it complete?** `complete.py` has the functions that a device of this class needs. It looks for a part for each one, in the right place, with a fit rating. Some of them are musts: without a fuse or the relays, the score is 0, also when the simulation runs well.
-3. **Hard limits.** Each room is a gate. One failed room makes the score 0.
-4. **Figures of merit.** Energy lost (35 %), the least margin on a hard limit (20 %, and for noise the share of the voltage), the room under the greatest temperature (15 %), price (15 %), mass (15 %). Each one is a ratio to the reference, held between 1/3 and 3. The index is their weighted geometric mean.
+3. **Hard limits.** Each station is a gate. One failed station makes the score 0.
+4. **Figures of merit.** Energy lost (35 %), the least margin on a hard limit (20 %, and for noise the share of the voltage), the headroom under the greatest temperature (15 %), price (15 %), mass (15 %). Each one is a ratio to the reference, held between 1/3 and 3. The index is their weighted geometric mean.
 5. **Score** = completeness x index. The weights are a placeholder, and PLUGS has to set them.
 
 `progress` says how much of the list a failed design does meet. It is a diagnostic and not a score.
@@ -31,12 +31,12 @@ python3 bench/scorecard.py results/micro-inverter        writes results/micro-in
 It scores nothing itself. It puts three things side by side, each with the run that it's from:
 
 1. **Each design**: its gates, what is missing, and what each figure of merit adds. For the first on the list: 1.024 for loss, 0.930 for margin, 1.179 for heat, 1.010 for price and 1.005 for mass, which multiply to 1.14.
-2. **The twin itself**: how many planted faults it let through, and which room caught each. This qualifies every pass. Of the newest 28 faults it let 5 through, so the true share can be anywhere from 8 to 36 % (95 %, Wilson). It also refused 4 of 15 sound changes.
+2. **The twin itself**: how many planted faults it let through, and which station caught each. This qualifies every pass. Of the newest 28 faults it let 5 through, so the true share can be anywhere from 8 to 36 % (95 %, Wilson). It also refused 4 of 15 sound changes.
 3. **Each requirement** of the class, from [`requirements/`](../requirements/README.md), for Safe, Secure, Connected and Circular.
 
 The weights are a placeholder. Over 20,000 other sets of weights, drawn at random, Claude Opus 5.5's third answer comes first in 84 % and the reference in 16 %. Opus has the better figure on four of five, and the reference has more margin.
 
-| Room | What it asks | How |
+| Station | What it asks | How |
 |---|---|---|
 | stage | does the transformer empty in each period? | by hand formulas |
 | ratings | steady currents and voltages beside each sheet | by hand formulas |
@@ -48,11 +48,11 @@ The weights are a placeholder. Over 20,000 other sets of weights, drawn at rando
 | unplugged | the voltage between the blades 0.1 s after the plug is out, also with one relay welded | ngspice |
 | noise | 150 kHz to 5 MHz beside the limits for homes | ngspice and a Fourier transform |
 | trip | 5,104 islands, bad mains and healthy events | the twin's own rig, with the real control code |
-| heat | each part at 50 degC and full load | an estimate, set by the twin's heat room on one board |
+| heat | each part at 50 degC and full load | an estimate, set by the twin's heat station on one board |
 
-Two more rooms judge a whole device file. The brief doesn't name them, so no hand-in is judged by them.
+Two more stations judge a whole device file. The brief doesn't name them, so no hand-in is judged by them.
 
-| Room | What it asks | How |
+| Station | What it asks | How |
 |---|---|---|
 | broken | each power part fails shorted: does the fuse melt, within what it can break, before the tracks do? Each resistor of the bleeder fails open: are the blades still safe? | ngspice, and the fuse's and the copper's I2t |
 | small | the control board: does each order of the program come to its switch, and each reading from what it stands for? Does each ground lead home, does each supply have a source with enough voltage, does each coil have its diode, does each divider stay inside the chip's range? | by rules |
@@ -61,18 +61,18 @@ Two more rooms judge a whole device file. The brief doesn't name them, so no han
 
 Four models answered the brief, and each could try again twice. The designs and every verdict are in [`results/bench`](../results/bench).
 
-| Design | Score | Complete | Rooms that fail | Cost of its answers |
+| Design | Score | Complete | Stations that fail | Cost of its answers |
 |---|---|---|---|---|
 | Claude Opus 5.5, third answer | **1.14** | 100 % | none | US$1.08 |
 | PLUGS's reference | 1.00 | 100 % | none | |
 | Claude Sonnet 5.5, third answer | **0.94** | 100 % | none | US$0.43 |
 | Claude Fable 5.2, third answer | 0 | 100 % | closing at the peak 32.4 A of 30, noise 0.6 dB over | US$2.91 |
-| Claude Haiku 5.5, third answer | 0 | 95 % | five rooms | US$0.03 |
+| Claude Haiku 5.5, third answer | 0 | 95 % | five stations | US$0.03 |
 | The inverter before its relays | 0 | 69 % | surge, unplugged, noise, heat, and three that could not be run | |
 
 No first answer passed. Read the order of the models with care: each has one run, and the harness was mended while they answered.
 
-These three were scored again after the control code changed on 20 December. Every hand-in gets the same code, and the new one ends an outage sooner: the reference's longest went from 148 to 73 ms. That gave the reference more margin, so Opus went from 1.22 to 1.14 and Sonnet from 1.02 to 0.94. The designs with a score of 0 weren't run again, for each fails a room that doesn't depend on the code.
+These three were scored again after the control code changed on 20 December. Every hand-in gets the same code, and the new one ends an outage sooner: the reference's longest went from 148 to 73 ms. That gave the reference more margin, so Opus went from 1.22 to 1.14 and Sonnet from 1.02 to 0.94. The designs with a score of 0 weren't run again, for each fails a station that doesn't depend on the code.
 
 Sonnet had 1.31 until the margin under the noise limit counted. Opus gains most on heat, where its ratio is at the cap of 3.
 
@@ -86,7 +86,7 @@ Sonnet had 1.31 until the margin under the noise limit counted. Opus gains most 
 - The designs of 20 December 2026 were made from a brief that didn't say that a relay also has to close at the mains' peak. One model's second design failed on that alone. The brief says it now.
 - The box and its blocks are given too. The heat estimate was set on a box that silicone filled, and since 20 December 2026 the inverter's own box is one that opens and runs cooler. Every hand-in was judged the same way.
 - No design has a score for Secure, Connected or Circular, for those lie in the box, the control board and the program, which are given.
-- Nothing here was measured. `faults/` says how much the rooms catch of what another model planted.
+- Nothing here was measured. `faults/` says how much the stations catch of what another model planted.
 
 ## Files
 
@@ -96,10 +96,10 @@ Sonnet had 1.31 until the margin under the noise limit counted. Opus gains most 
 | `catalogue/parts.json` | 70 parts with 942 figures. 708 were read on a sheet, 195 are estimates and 39 are guesses |
 | `family.py` | a hand-in to a device file, and the sums that follow from the parts |
 | `complete.py` | the functions that a device needs, and steady ratings |
-| `deck.py`, `solve.py`, `judge.py`, `rooms.py` | the circuit for ngspice, and its verdicts |
+| `deck.py`, `solve.py`, `judge.py`, `stations.py` | the circuit for ngspice, and its verdicts |
 | `score.py`, `ask.py` | one score, and the loop with a model |
 | `last-night.json` | the inverter before its relays, as a hand-in |
 | `scorecard.py` | puts each score beside the run that it's from, the twin's own score and the class's requirements |
-| `keep.py` | keeps a score in [`results/bench`](../results/bench), with the design, each room's verdict and what broke |
+| `keep.py` | keeps a score in [`results/bench`](../results/bench), with the design, each station's verdict and what broke |
 | `test.py` | what went wrong in this harness before, kept from going wrong again |
-| `faults/` | faults that another model wrote, and how many the rooms caught |
+| `faults/` | faults that another model wrote, and how many the stations caught |
