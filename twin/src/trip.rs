@@ -273,6 +273,17 @@ fn told(event: Event) -> String {
     }
 }
 
+/// Whether a run of the trip station is one of its healthy ones: the five kinds of healthy mains, and the runs held as long as the
+/// profile's tables ask.
+fn is_healthy(group: usize) -> bool {
+    group >= 5 && group < 10 || group == 12
+}
+
+/// Where a healthy group stands among the six that `healthy` counts.
+fn place(group: usize) -> usize {
+    if group == 12 { 5 } else { group - 5 }
+}
+
 /// The healthy runs of the trip station alone, drawn as that station draws them. They run with the control code as it is compiled
 /// for this computer, and again with the chip if there is one. For each the station says which runs cut the inverter off, and how
 /// rough the time of a crossing is: how much one cycle differs from the one before, on mains that nothing has happened to yet.
@@ -283,7 +294,7 @@ pub fn healthy(device: &Device, out: &str, size: usize, firmware: &str) -> Resul
     let mut dice = Dice::new(1);
     let (mut cases, mut groups) = (Vec::new(), Vec::new());
     for trial in drawn(&code, &set, size, &mut dice) {
-        if trial.group >= 5 && trial.group < 10 {
+        if is_healthy(trial.group) {
             cases.push(trial.case);
             groups.push(trial.group);
         }
@@ -302,7 +313,7 @@ pub fn healthy(device: &Device, out: &str, size: usize, firmware: &str) -> Resul
     for p in 0..paths.len() {
         let outs = &runs[p];
         let mut steps: Vec<f64> = Vec::new();
-        let mut wrong = vec![0usize; 5];
+        let mut wrong = vec![0usize; 6];
         for k in 0..outs.len() {
             let start = starts(cases[k].event, cases[k].ends);
             let mut last = -1.0;
@@ -317,7 +328,7 @@ pub fn healthy(device: &Device, out: &str, size: usize, firmware: &str) -> Resul
                 last = row[2];
             }
             if outs[k].tripped.is_some() {
-                wrong[groups[k] - 5] += 1;
+                wrong[place(groups[k])] += 1;
                 if !cut.contains(&k) {
                     cut.push(k);
                 }
@@ -344,12 +355,12 @@ pub fn healthy(device: &Device, out: &str, size: usize, firmware: &str) -> Resul
             count
         };
         let rms = (squares / n).sqrt();
-        println!("{}: {} healthy runs, {} cut off ({} steady, {} slides, {} angle jumps, {} notches and ringing, {} sags)", paths[p].0, outs.len(),
-            wrong[0] + wrong[1] + wrong[2] + wrong[3] + wrong[4], wrong[0], wrong[1], wrong[2], wrong[3], wrong[4]);
+        println!("{}: {} healthy runs, {} cut off ({} steady, {} slides, {} angle jumps, {} notches and ringing, {} sags, {} held as long as the tables ask)",
+            paths[p].0, outs.len(), wrong[0] + wrong[1] + wrong[2] + wrong[3] + wrong[4] + wrong[5], wrong[0], wrong[1], wrong[2], wrong[3], wrong[4], wrong[5]);
         println!("  change of the cycle from one crossing to the next, before any event: {} crossings, rms {} ns, 99 % under {} ns, 99.9 % under {} ns, most {} ns, {} over 8 us, {} over 16 us",
             steps.len(), round(rms, 0), round(at(0.99), 0), round(at(0.999), 0), round(at(1.0), 0), over(8000.0), over(16000.0));
-        text.push_str(&format!("    {{\"path\": \"{}\", \"runs\": {}, \"cut_off\": [{}, {}, {}, {}, {}], \"crossings\": {}, \"rms_ns\": {}, \"p99_ns\": {}, \"p999_ns\": {}, \"most_ns\": {}, \"over_8_us\": {}, \"over_16_us\": {}}}{}\n",
-            paths[p].0, outs.len(), wrong[0], wrong[1], wrong[2], wrong[3], wrong[4], steps.len(), round(rms, 0), round(at(0.99), 0), round(at(0.999), 0),
+        text.push_str(&format!("    {{\"path\": \"{}\", \"runs\": {}, \"cut_off\": [{}, {}, {}, {}, {}, {}], \"crossings\": {}, \"rms_ns\": {}, \"p99_ns\": {}, \"p999_ns\": {}, \"most_ns\": {}, \"over_8_us\": {}, \"over_16_us\": {}}}{}\n",
+            paths[p].0, outs.len(), wrong[0], wrong[1], wrong[2], wrong[3], wrong[4], wrong[5], steps.len(), round(rms, 0), round(at(0.99), 0), round(at(0.999), 0),
             round(at(1.0), 0), over(8000.0), over(16000.0), if p + 1 < paths.len() { "," } else { "" }));
     }
     text.push_str("  ],\n  \"cut_off\": [\n");
@@ -388,7 +399,7 @@ pub fn healthy_traced(device: &Device, out: &str, size: usize, firmware: &str) -
     let mut dice = Dice::new(1);
     let mut cases = Vec::new();
     for trial in drawn(&code, &set, size, &mut dice) {
-        if trial.group >= 5 && trial.group < 10 {
+        if is_healthy(trial.group) {
             cases.push(trial.case);
         }
     }

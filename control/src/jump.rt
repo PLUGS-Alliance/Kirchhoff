@@ -4,7 +4,7 @@
 //! Even that is too slow for a house that takes almost nothing when the mains go: the voltage doubles within it. So from the first
 //! tick of the mains over a second bound on, no power is given until a half-cycle has looked like healthy mains. The same goes for a half-cycle
 //! that ends with no crossing of zero. Mains that ring for a moment cost it no more than that. If the voltage stands over the bound
-//! again before one has, the inverter stops. `wave` sees to that.
+//! again in the first half-cycle that gives power after one that didn't look healthy, the inverter stops. `wave` sees to that.
 
 /// `mains` and `link` are in steps of the converter. From `ticks` in a row on, the inverter stops. 0 leaves this out.
 #[derive(Clone, Copy)]

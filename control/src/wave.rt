@@ -413,8 +413,10 @@ impl Controller {
         let over = set.bounds.mains <= size || self.risen > 0 && !self.guard.paused && set.bounds.link <= link;
         // The link alone doesn't count here. If a contact falls open, only the link rises, and a pause would hide that from the count.
         let high = set.bounds.top <= size;
-        // Mains that ring do it once. Without the mains it comes back with the next half-cycle's current.
-        let again = high && self.was_held;
+        // Mains that ring do it once. Without the mains it comes back with the next half-cycle's current. A half-cycle that is
+        // still held gives no current, so a reading over the bound in it is the mains' own: a ringing that a crossing too early
+        // carried past the half-cycle in which it began. The mains are judged by their fundamental, so that alone doesn't stop it.
+        let again = high && self.was_held && !self.held;
         if high {
             self.held = true;
         }
