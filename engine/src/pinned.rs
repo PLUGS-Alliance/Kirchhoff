@@ -67,6 +67,14 @@ impl Specification for Pinned {
         }
     }
 
+    fn table(&self, key: &str) -> Result<Json, Refused> {
+        let table = self.spec.table(key)?;
+        match table.get("values") {
+            Some(values) => Ok(values.clone()),
+            None => refused(format!("the table {} has no values", key)),
+        }
+    }
+
     fn compose(&self, design: &Json, profile: Option<&str>) -> Result<Json, Refused> {
         self.spec.compose(design, profile)
     }

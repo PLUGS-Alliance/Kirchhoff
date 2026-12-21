@@ -80,6 +80,9 @@ pub trait Specification: spec_core::Specification {
     fn profile_said(&self, name: &str) -> Result<Json, Refused>;
     /// The figures of the Bench's own, as written.
     fn bench_figures(&self) -> Vec<(String, Json)>;
+    /// One of the Bench's own tables, such as a limit line over frequency: its values as written, as bench/spec.py's
+    /// `T` gives them. A missing one is refused.
+    fn table(&self, key: &str) -> Result<Json, Refused>;
     /// A copy of the design with the profile's rules in it, as the twin reads it. A design with its own rules is refused.
     fn compose(&self, design: &Json, profile: Option<&str>) -> Result<Json, Refused>;
     /// The pinned files of PLUGS's repository, each with the sha256 the pin names.
@@ -93,13 +96,11 @@ pub trait Builder {
     fn build(&mut self, hand_in: &Json) -> Result<Result<Json, Vec<String>>, Refused>;
 }
 
-/// The Solver port: a circuit, a heat network, a feeder or a building, solved. No station of the engine calls a
-/// solver directly yet: ngspice runs inside the Python rooms (`bench/solve.py`) and the twin. The Rattle ports of the
-/// simulators on `whole-stack` plug in here.
-pub trait Solver {
-    /// Solves each named deck and returns each answer as JSON, or why there is none.
-    fn solve(&mut self, decks: &[(String, String)], out: &str) -> Result<Vec<(String, Result<Json, String>)>, Refused>;
-}
+/// The Solver port is `solver::Solver` (solver/): named SPICE decks in, each one's answer (its columns, or why there
+/// is none) out. The circuit stations (circuit_stations/) solve every deck through it. Its first adapter starts
+/// ngspice in KiCad's image as tests/spice.py does (`solver:docker`, with a cache by the deck's sha256); the Rattle
+/// port of ngspice on `whole-stack` plugs in as a second adapter, with no change to the stations.
+pub use solver::Solver;
 
 /// The Draw port is `draw::Draw` (draw/): one generator for every stage. Grading one design draws nothing.
 pub use draw::Draw;

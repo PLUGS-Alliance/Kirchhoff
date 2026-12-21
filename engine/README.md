@@ -26,15 +26,20 @@ no limit of its own. A new device, test, utility or simulator is a new file or a
 | `Programs` | start a program, with its exit code and what it said | `Disk`, through //run (posix_spawnp) |
 | `Builder` | a device file from a hand-in, or the faults that stop it | `src/builder.rs` over family/ |
 | `Clock`, `Tell` | seconds, and a log line | `Disk` |
-| `Solver` | decks to results | declared; no adapter yet (see Not done yet) |
+| `Solver` | SPICE decks to their answers (solver/'s port) | `adapters/lib.rs` `Ngspice`: ngspice in Docker (//solver:docker), or with `$KIRCHHOFF_SPICE_CACHE` set, behind a cache by each deck's sha256 |
 | `Draw` | random draws | draw/'s trait; no part of a grade draws yet |
 
 The stations are adapters too (`src/stations.rs`), named in `engine.json`:
 
 - `twin`: starts the twin's program on the composed device file and reads `OUT/findings-<station>.json`.
 - `gates`: gates/ in this process, for the completeness and the ratings room.
-- `python`: `bench/score.py --judge` on the composed device file, once a grade, for the rooms that are not in Rattle
-  yet. Its rooms are taken by name.
+- `circuit`: circuit_stations/ in this process, once a grade, for the stage, loads, surge, closing, weld, sensing,
+  unplugged, noise and heat rooms. Its limits come through the `Specification` port under the run's profile, its decks
+  go to the `Solver` port, and its facts are the files that `adapters.circuit` names.
+- `trip`: the twin's `trip-quick` station on the composed device, told the relay's and the varistor's figures as
+  bench/score.py tells them (`told_to_the_twin`), judged in Rattle. The words and keys it reads are `adapters.trip`'s.
+- `python`: `bench/score.py --judge` on the composed device file, for a room that `engine.json` gives to it. None is
+  given to it now; it stays for a room that is not in Rattle yet.
 
 The facts are in `engine.json`, never in the code: which stations each kind of design runs, the adapters' programs and
 answer files, the score's directions, clamp, floor and digits, the bill's prices for plain parts, the stamp's grader
@@ -97,9 +102,10 @@ hand-in that cannot be built, an unknown profile, and the seal's refusals.
 2. **MCP is a new binary, `//engine:mcp`, not tools in server/.** server/ is a session over one board's log, started
    with that log, and is proved safe. The engine is stateless and starts programs through //run, which no proof
    covers. Its JSON-RPC loop is server/'s, copied.
-3. **The rooms not yet in Rattle run through `bench/score.py --judge`.** It writes only the rooms of a composed device
-   file to `OUT/judged.json`; the engine does the rest (completeness, ratings, figures, bill, ratios, index, score) in
-   Rattle. The judge is started once a grade.
+3. **The circuit rooms run in this process,** through circuit_stations/ (its README says how they equal the Python's).
+   The engine passes the composed device file, the profile's limits and its own Solver; it reads the weighted
+   efficiency from the loads room's figures and the temperatures from the heat estimate, as score.py's judge gave
+   them. The trip room is the engine's: the twin runs it, so it needs the twin and not the circuit crate.
 4. **The stamp's `id` covers every other field,** `inputs` and `proved` too, so the id answers for everything the
    stamp says. It is therefore not Python's id, and the comparison leaves it out.
 5. **`score.json` carries the same stamp as `grade.json`.** Python's `score.json` has `common.stamp()` without the
@@ -121,9 +127,11 @@ hand-in that cannot be built, an unknown profile, and the seal's refusals.
 
 ## Not done yet
 
-- **The rooms in Rattle.** stage, loads, surge, closing, weld, sensing, unplugged, noise, trip and heat still run in
-  Python (`bench/score.py --judge`, which starts ngspice in Docker). Each should become a Rattle adapter behind the
-  `Solver` port, which is declared but has no adapter.
+- **ngspice in Rattle.** The circuit rooms are Rattle, but ngspice is C, started in Docker, and read through
+  `tests/spice_inside.py` (Python with ctypes, inside the image). The Rattle ngspice (branch `whole-stack`) plugs in as a
+  second `Solver` adapter in `adapters/lib.rs`; solver/README.md gives the shape it needs.
+- **The `python` adapter** is kept for a room that is not in Rattle yet; none uses it now. Remove it, and `bench/score.py
+  --judge`, when nothing needs them.
 - **A confined core.** When json/ (and spec/'s core, family/ and gates/) have plain Rattle roots (`mod all; pub use
   all::*;` with the body in the Rust dialect), the core can be confined, and "no IO except through the ports" proved
   by confinement rather than kept by review.
@@ -136,7 +144,6 @@ hand-in that cannot be built, an unknown profile, and the seal's refusals.
 - **The bill's prices for plain parts** are copied from `bench/score.py` into `engine.json`; they can drift apart
   until score.py reads them from there.
 - **Only one profile exists** (bc-hydro), so "each profile" was one run. A second profile needs no code.
-- **`bench/rooms.py` takes no profile;** `score.py --judge` takes `--profile` and sets it.
-- **The log is not Python's, line for line.** The engine tells the completeness, then passes on the judge's lines
-  (which tell it again, and the Python rooms), then the ratings room. grade.json is the same; the lines printed are in
-  another order.
+- **The log is not Python's, line for line.** The engine tells the completeness, then each room in the order of
+  `engine.json`'s stations, as score.py's judge tells them, with the ratings room after the stage. grade.json is the
+  same; Python's judge told the completeness twice and its rooms before the ratings room.
