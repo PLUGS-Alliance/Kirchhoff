@@ -109,7 +109,7 @@ def street(s, I, share=0.0, units=1, unit_w=None, roof=True, evening=False, legs
         load = np.where(here, s['evening_load'][:, None] * 1000 * s['spread'], 0.0)
     else:
         load = np.where(here, s['midday_load'][:, None] * s['spread'], 0.0)
-    tan = np.tan(np.arccos(s['load_pf']))[:, None]
+    tan = (np.sqrt(1 - s['load_pf'] * s['load_pf']) / s['load_pf'])[:, None]   # tan(acos(pf)), in plain arithmetic
     p_a = a + roof_w / 2 - load / 2
     p_b = b + roof_w / 2 - load / 2
     q = -load / 2 * tan
@@ -131,8 +131,9 @@ def street(s, I, share=0.0, units=1, unit_w=None, roof=True, evening=False, legs
     v_far = volts[:, 0] + rise(p_a, p_b, q)
     units_rise = rise(a, b, np.zeros_like(a))
     kva = s['xfmr_kva'] * 1000
-    leg_a = np.hypot(p_a.sum(1), q.sum(1))
-    leg_b = np.hypot(p_b.sum(1), q.sum(1))
+    sum_a, sum_b, sum_q = p_a.sum(1), p_b.sum(1), q.sum(1)
+    leg_a = np.sqrt(sum_a * sum_a + sum_q * sum_q)
+    leg_b = np.sqrt(sum_b * sum_b + sum_q * sum_q)
     export = (p_a + p_b).sum(1)
     return {'v_far': v_far, 'units_rise': units_rise, 'loading': np.maximum(leg_a, leg_b) / (kva / 2),
             'reverse': np.maximum(export, 0) / kva, 'units': count[:, 0] * units,

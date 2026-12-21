@@ -134,6 +134,12 @@ def draw_branch(branch, I, rng, n, kit=None, service=None, rooftop=False, sun=Tr
 
 # ---- the circuit, the breaker and the heat -------------------------------------------------------------------------
 
+def mag(z):
+    """|z| as sqrt(re^2 + im^2), in that order, so that the Rattle port gets the same bits. numpy's own abs of a
+    complex number scales by the larger part and fuses a multiply-add where the processor has one."""
+    return np.sqrt(z.real * z.real + z.imag * z.imag)
+
+
 def solve(branch, drawn, I, device=True):
     """One branch over the day: currents in each conductor, the breaker, temperatures, the outlet's voltage."""
     n, legs = drawn['n'], drawn['legs']
@@ -143,7 +149,11 @@ def solve(branch, drawn, I, device=True):
     for load in drawn['loads']:
         pf = np.clip(load['pf'], 0.5, 1.0)[:, None]
         amps = load['W'] / (v * pf)
-        inject[load['leg'] - 1, load['at'] - 1] += amps * np.exp(-1j * np.arccos(pf))
+        # The current at the lagging angle acos(pf): I pf - j I sqrt(1 - pf^2), without a cosine or a sine, so that
+        # every language gets the same bits.
+        spot = inject[load['leg'] - 1, load['at'] - 1]
+        spot.real += amps * pf
+        spot.imag -= amps * np.sqrt(1 - pf * pf)
     kit = drawn.get('kit') if device else None
     if kit is not None:
         inject[kit['leg'] - 1, kit['at'] - 1] -= kit['amps']
@@ -152,7 +162,7 @@ def solve(branch, drawn, I, device=True):
     # The breaker: a thermal element that heats towards (I / rating)^2 and opens at 1.25^2 (heat.rk).
     rating = branch['breaker']
     decay = math.exp(-1.0 / I['breaker_tau'])
-    seen = np.abs(seg[:, 0])                                             # (legs, n, T)
+    seen = mag(seg[:, 0])                                             # (legs, n, T)
     heat = np.zeros((legs, n))
     tripped_at = np.full(n, MINUTES)
     for t in range(MINUTES):
@@ -162,16 +172,16 @@ def solve(branch, drawn, I, device=True):
         tripped_at[newly] = t
     live = np.arange(MINUTES)[None, :] < tripped_at[:, None]           # (n, T)
     if legs == 1:
-        raw = [[np.abs(seg[0, s])] for s in range(m)]
+        raw = [[mag(seg[0, s])] for s in range(m)]
     else:
-        raw = [[np.abs(seg[0, s]), np.abs(seg[1, s]), np.abs(seg[0, s] - seg[1, s])] for s in range(m)]
+        raw = [[mag(seg[0, s]), mag(seg[1, s]), mag(seg[0, s] - seg[1, s])] for s in range(m)]
     seg = seg * live[None, None]
 
     # The conductors in each segment: the phase, or two phases and their shared neutral.
     if legs == 1:
-        conductors = [[np.abs(seg[0, s]), np.abs(seg[0, s])] for s in range(m)]
+        conductors = [[mag(seg[0, s]), mag(seg[0, s])] for s in range(m)]
     else:
-        conductors = [[np.abs(seg[0, s]), np.abs(seg[1, s]), np.abs(seg[0, s] - seg[1, s])] for s in range(m)]
+        conductors = [[mag(seg[0, s]), mag(seg[1, s]), mag(seg[0, s] - seg[1, s])] for s in range(m)]
     sq = np.stack([sum(c ** 2 for c in conds) for conds in conductors])   # (m, n, T)
 
     # Heat: in, R20 (1 + alpha (T - 20)) times the squares; out, (T - wall) / Rth; mass, tau / Rth (heat.rk).
