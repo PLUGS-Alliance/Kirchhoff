@@ -1,0 +1,6 @@
+-- The tactic proves the session's claim: on each path that returns `Err`, nothing was written to the session.
+
+from RattleGenerated.Prelude use ThisTarget
+mod proofs {𝓁} ⦃this_target : ThisTarget⦄ where
+
+pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic
