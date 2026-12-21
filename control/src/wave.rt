@@ -347,6 +347,7 @@ impl Controller {
         ensures off { self.new.guard.tripped ≡ true → specs.Off result }
         ensures closed { result.run ≡ true → specs.Closed result }
         ensures jumped { specs.run_stops set.now.bounds.ticks self.new.jump.run ≡ true → specs.Off result }
+        ensures rests { self.new.guard.paused ≡ true → specs.Quiet result }
     {
         let apart = (read.line & 4095) as i32 - (read.neutral & 4095) as i32;
         self.sum = self.sum.saturating_add(apart);
@@ -410,6 +411,11 @@ impl Controller {
             return off(self.positive);
         }
         let orders = self.relays.take(&set.contacts, link, moved, self.since, self.half, set.tick);
+        // A pause: no power, and the relays stay as they are. The ramp, the tracker and the peak stay too, so the power is back
+        // with the first good half-cycle.
+        if self.guard.paused {
+            return Command { run: false, duty: 0, bridge: false, positive: self.positive, first: orders.first, second: orders.second };
+        }
         if !orders.run {
             self.peak = 0;
             self.steady_up = 0;
