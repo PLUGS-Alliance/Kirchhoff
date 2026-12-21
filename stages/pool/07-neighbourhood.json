@@ -1,0 +1,174 @@
+{
+ "stage": 7,
+ "about": "Secondaries of a distribution transformer, each with a planted breach or none. A faulty case puts the far customer over the top of ANSI C84.1 Range A at a sunny midday, or under its bottom on a winter evening, or loads the transformer past its nameplate. Each case plants its street's evening load unless the case is about the evening. A weak secondary is weak both ways, so a faulty case can break more gates than the one it was planted for; the stage logs the share of days that breaks each. Each case changes the stage's own inputs: a number holds it fixed, three numbers are a range read as P10, P50 and P90. The labels come from the planted figures and a hand sum at their middles, and not from the stage's code, so the pool tests the checks' plumbing (which leg, the neutral, which percentile), not the physics.",
+ "cases": [
+  {
+   "case": "a weak rural secondary held high, with two units in every home and some rooftop systems",
+   "faulty": true,
+   "fault": "25 kVA, 12 homes on 70 m of 1/0 aluminium, a 35 m drop, the transformer held at 124 to 126 V. The units add 1 to 2 V at the far customer, over 126 V.",
+   "set": {
+    "xfmr_kva": 25,
+    "customers": 12,
+    "sec_r": 0.1737,
+    "sec_x": 0.044,
+    "sec_length": 70,
+    "drop_length": 35,
+    "held_volts": [
+     124,
+     125,
+     126
+    ],
+    "roof_share": 0.2,
+    "units": 2,
+    "adoption": 1.0,
+    "evening_load": [
+     1.5,
+     2,
+     3
+    ]
+   }
+  },
+  {
+   "case": "a rooftop system on every home of a 25 kVA transformer",
+   "faulty": true,
+   "fault": "8 homes each send 6 to 8 kW at midday and use 150 to 600 W: about 50 kW back through a 25 kVA transformer, twice its nameplate.",
+   "set": {
+    "xfmr_kva": 25,
+    "customers": 8,
+    "roof_share": 1.0,
+    "rooftop": [
+     6,
+     7,
+     8
+    ],
+    "midday_load": [
+     150,
+     300,
+     600
+    ],
+    "units": 1,
+    "adoption": 1.0,
+    "evening_load": [
+     1.5,
+     2,
+     3
+    ]
+   }
+  },
+  {
+   "case": "heat pumps on a 25 kVA transformer on a winter evening",
+   "faulty": true,
+   "fault": "12 homes at 3 to 5 kW each: about 48 kVA on 25 kVA.",
+   "set": {
+    "xfmr_kva": 25,
+    "customers": 12,
+    "evening_load": [
+     3,
+     4,
+     5
+    ],
+    "units": 1,
+    "adoption": 1.0
+   }
+  },
+  {
+   "case": "a long secondary held low on a winter evening",
+   "faulty": true,
+   "fault": "50 kVA, 12 homes at 4 to 6 kW on 90 m of 1/0 aluminium and a 40 m drop, the transformer held at 116 to 118 V. The far customer falls under 114 V.",
+   "set": {
+    "xfmr_kva": 50,
+    "customers": 12,
+    "sec_r": 0.1737,
+    "sec_x": 0.044,
+    "sec_length": 90,
+    "drop_length": 40,
+    "evening_load": [
+     4,
+     5,
+     6
+    ],
+    "held_evening": [
+     116,
+     117,
+     118
+    ],
+    "units": 1,
+    "adoption": 1.0
+   }
+  },
+  {
+   "case": "a suburb with a unit in every home",
+   "faulty": false,
+   "fault": "",
+   "set": {
+    "customers": 8,
+    "roof_share": 0.0,
+    "units": 1,
+    "adoption": 1.0,
+    "evening_load": [
+     1.5,
+     2,
+     3
+    ]
+   }
+  },
+  {
+   "case": "a suburb of 12 homes with two units in every home",
+   "faulty": false,
+   "fault": "",
+   "set": {
+    "customers": 12,
+    "roof_share": 0.0,
+    "units": 2,
+    "adoption": 1.0,
+    "evening_load": [
+     1.5,
+     2,
+     3
+    ]
+   }
+  },
+  {
+   "case": "a rural 25 kVA transformer with six homes and a unit each",
+   "faulty": false,
+   "fault": "",
+   "set": {
+    "xfmr_kva": 25,
+    "customers": 6,
+    "held_volts": [
+     120,
+     121,
+     122
+    ],
+    "roof_share": 0.0,
+    "units": 1,
+    "adoption": 1.0,
+    "evening_load": [
+     1.5,
+     2,
+     3
+    ]
+   }
+  },
+  {
+   "case": "a suburb on a winter evening",
+   "faulty": false,
+   "fault": "",
+   "set": {
+    "customers": 8,
+    "evening_load": [
+     2,
+     3,
+     4
+    ],
+    "held_evening": [
+     119,
+     120,
+     121
+    ],
+    "units": 1,
+    "adoption": 1.0
+   }
+  }
+ ]
+}

@@ -1,0 +1,49 @@
+{
+ "stage": 8,
+ "name": "city",
+ "title": "The city",
+ "verdict": "pass",
+ "score": 1.0,
+ "parts": [
+  "inputs",
+  "substation",
+  "gates",
+  "models",
+  "pool"
+ ],
+ "physical": "Rev 3: a wire owner's substation data around real outages, with the share of homes that have a unit",
+ "rev": "Rev 0, digital",
+ "specification": "PLUGS Specification, Part 1 (plug-connected devices), micro-inverter class rev 0, common rev 0, PLUGS-Alliance/plugs@a3e957b",
+ "stamp": {
+  "specification": "PLUGS Specification, Part 1 (plug-connected devices), micro-inverter class rev 0, common rev 0, PLUGS-Alliance/plugs@a3e957b",
+  "specification_files": {
+   "specification/classes/micro-inverter.json": "08be0db8ee2b8d31471fff7485829d655ea0d44022430b35fa31d1d564b95127",
+   "specification/common.json": "b583be2918be0508564c13b184861b2d95b28370a1bd83d3189ca4cddfbb5820"
+  },
+  "tests": "requirements/micro-inverter.json@f863236f3e08",
+  "bench": "kirchhoff@ff5033f+changes",
+  "pool": "20 files@4503d9e02a22",
+  "weights": "bench/score.py@54d113977cae",
+  "id": "9db44834b626"
+ },
+ "pool": {
+  "score": 1.0,
+  "faulty": 5,
+  "missed": [],
+  "sound": 4,
+  "refused_sound": []
+ },
+ "inputs": {
+  "K": 3,
+  "E": 6,
+  "?": 12
+ },
+ "inputs_line": "21 inputs: 3 K, 6 E, 12 ?",
+ "predictions_sha256": "2d2cdd5d0ff0bfd49f49c41d667ab8e481f7ac486a248491d29e19cb9f98bf0b",
+ "why_not_yet": "The physical half needs a wire owner's 1-second data at one substation through a few real outages and restorations, with a count of the units on its feeders. A test station can show one unit's wait and ramp (the twin does now); only the grid shows a crowd. Rev 3.",
+ "check": "the check for the crowd; a design check of each declaration",
+ "counterpart": "a wire owner's substation data around real outages (Rev 3)",
+ "device": {
+  "declaration_and_crowd_passed": true
+ }
+}

@@ -1,0 +1,318 @@
+{
+ "predictions": [
+  {
+   "case": "A",
+   "draws": 1000,
+   "mark": "E",
+   "p5": 1.87,
+   "p50": 2.3025423368161513,
+   "p95": 2.7,
+   "source": "the twin: a fleet of identical units, each with its declared wait and ramp",
+   "unit": "% of the fleet",
+   "what": "after an outage, fleet A (this device: 305.8 s, then its ramp): its greatest 1 s step"
+  },
+  {
+   "case": "A",
+   "draws": 1000,
+   "mark": "E",
+   "p5": 0.00037015985698095647,
+   "p50": 0.0032339311261903973,
+   "p95": 0.022622601432592537,
+   "source": "the twin: a fleet of identical units, each with its declared wait and ramp",
+   "unit": "MW",
+   "what": "after an outage, fleet A (this device: 305.8 s, then its ramp): its greatest 1 s step"
+  },
+  {
+   "case": "A",
+   "draws": 1000,
+   "mark": "E",
+   "p5": 592.0,
+   "p50": 592.0,
+   "p95": 592.0,
+   "source": "the twin: a fleet of identical units, each with its declared wait and ramp",
+   "unit": "s",
+   "what": "after an outage, fleet A: seconds until 95 % of the fleet is back"
+  },
+  {
+   "case": "B",
+   "draws": 1000,
+   "mark": "E",
+   "p5": 0.33373963704861526,
+   "p50": 0.33412757552102584,
+   "p95": 0.33571428571429396,
+   "source": "the twin: a fleet of identical units, each with its declared wait and ramp",
+   "unit": "% of the fleet",
+   "what": "after an outage, fleet B (spread waits, 300 to 600 s, then a 300 s ramp): its greatest 1 s step"
+  },
+  {
+   "case": "B",
+   "draws": 1000,
+   "mark": "E",
+   "p5": 5.3625000000001324e-05,
+   "p50": 0.0004745833333333442,
+   "p95": 0.003320133333333305,
+   "source": "the twin: a fleet of identical units, each with its declared wait and ramp",
+   "unit": "MW",
+   "what": "after an outage, fleet B (spread waits, 300 to 600 s, then a 300 s ramp): its greatest 1 s step"
+  },
+  {
+   "case": "B",
+   "draws": 1000,
+   "mark": "E",
+   "p5": 797.0,
+   "p50": 805.0,
+   "p95": 812.0,
+   "source": "the twin: a fleet of identical units, each with its declared wait and ramp",
+   "unit": "s",
+   "what": "after an outage, fleet B: seconds until 95 % of the fleet is back"
+  },
+  {
+   "case": "C",
+   "draws": 1000,
+   "mark": "E",
+   "p5": 100.0,
+   "p50": 100.0,
+   "p95": 100.0,
+   "source": "the twin: a fleet of identical units, each with its declared wait and ramp",
+   "unit": "% of the fleet",
+   "what": "after an outage, fleet C (identical waits of 300 s, then a step): its greatest 1 s step"
+  },
+  {
+   "case": "C",
+   "draws": 1000,
+   "mark": "E",
+   "p5": 0.0159875,
+   "p50": 0.142,
+   "p95": 0.9946499999999999,
+   "source": "the twin: a fleet of identical units, each with its declared wait and ramp",
+   "unit": "MW",
+   "what": "after an outage, fleet C (identical waits of 300 s, then a step): its greatest 1 s step"
+  },
+  {
+   "case": "C",
+   "draws": 1000,
+   "mark": "E",
+   "p5": 301.0,
+   "p50": 301.0,
+   "p95": 301.0,
+   "source": "the twin: a fleet of identical units, each with its declared wait and ramp",
+   "unit": "s",
+   "what": "after an outage, fleet C: seconds until 95 % of the fleet is back"
+  },
+  {
+   "case": "D",
+   "draws": 1000,
+   "mark": "E",
+   "p5": 0.6159848365187157,
+   "p50": 1.1925042589437829,
+   "p95": 3.60414631498969,
+   "source": "the twin: a fleet of identical units, each with its declared wait and ramp",
+   "unit": "% of the fleet",
+   "what": "after an outage, fleet D (a random delay of 300 to 600 s, then a step): its greatest 1 s step"
+  },
+  {
+   "case": "D",
+   "draws": 1000,
+   "mark": "E",
+   "p5": 0.0005000000000000007,
+   "p50": 0.0017499999999999996,
+   "p95": 0.006499999999999982,
+   "source": "the twin: a fleet of identical units, each with its declared wait and ramp",
+   "unit": "MW",
+   "what": "after an outage, fleet D (a random delay of 300 to 600 s, then a step): its greatest 1 s step"
+  },
+  {
+   "case": "D",
+   "draws": 1000,
+   "mark": "E",
+   "p5": 578.0,
+   "p50": 586.0,
+   "p95": 591.0,
+   "source": "the twin: a fleet of identical units, each with its declared wait and ramp",
+   "unit": "s",
+   "what": "after an outage, fleet D: seconds until 95 % of the fleet is back"
+  },
+  {
+   "case": "E",
+   "draws": 1000,
+   "mark": "E",
+   "p5": 100.0,
+   "p50": 100.0,
+   "p95": 100.0,
+   "source": "the twin: a fleet of identical units, each with its declared wait and ramp",
+   "unit": "% of the fleet",
+   "what": "after an outage, fleet E (no wait, then a step): its greatest 1 s step"
+  },
+  {
+   "case": "E",
+   "draws": 1000,
+   "mark": "E",
+   "p5": 0.0159875,
+   "p50": 0.142,
+   "p95": 0.9946499999999999,
+   "source": "the twin: a fleet of identical units, each with its declared wait and ramp",
+   "unit": "MW",
+   "what": "after an outage, fleet E (no wait, then a step): its greatest 1 s step"
+  },
+  {
+   "case": "E",
+   "draws": 1000,
+   "mark": "E",
+   "p5": 1.0,
+   "p50": 1.0,
+   "p95": 1.0,
+   "source": "the twin: a fleet of identical units, each with its declared wait and ramp",
+   "unit": "s",
+   "what": "after an outage, fleet E: seconds until 95 % of the fleet is back"
+  },
+  {
+   "case": "F",
+   "draws": 1000,
+   "mark": "E",
+   "p5": 2.0000000000000018,
+   "p50": 2.000000000000013,
+   "p95": 2.000000000000024,
+   "source": "the twin: a fleet of identical units, each with its declared wait and ramp",
+   "unit": "% of the fleet",
+   "what": "after an outage, fleet F (a 300 s wait, then a 50 s ramp): its greatest 1 s step"
+  },
+  {
+   "case": "F",
+   "draws": 1000,
+   "mark": "E",
+   "p5": 0.0003197500000000003,
+   "p50": 0.002840000000000018,
+   "p95": 0.019893000000000126,
+   "source": "the twin: a fleet of identical units, each with its declared wait and ramp",
+   "unit": "MW",
+   "what": "after an outage, fleet F (a 300 s wait, then a 50 s ramp): its greatest 1 s step"
+  },
+  {
+   "case": "F",
+   "draws": 1000,
+   "mark": "E",
+   "p5": 348.0,
+   "p50": 348.0,
+   "p95": 348.0,
+   "source": "the twin: a fleet of identical units, each with its declared wait and ramp",
+   "unit": "s",
+   "what": "after an outage, fleet F: seconds until 95 % of the fleet is back"
+  },
+  {
+   "case": "rooftop",
+   "draws": 1000,
+   "mark": "?",
+   "p5": 0.0,
+   "p50": 0.8578113307155295,
+   "p95": 5.195187010039408,
+   "source": "the twin, from the rooftop guesses; not built to the Specification",
+   "unit": "MW",
+   "what": "after an outage, the rooftop systems: their step at 300 s"
+  },
+  {
+   "case": null,
+   "draws": 1000,
+   "mark": "?",
+   "p5": 8.183335764339123,
+   "p50": 37.799459592417776,
+   "p95": 127.38662060407079,
+   "source": "the twin: a fleet of identical units, each with its declared wait and ramp",
+   "unit": "MW",
+   "what": "after an outage: the substation's load in the first second"
+  },
+  {
+   "case": null,
+   "draws": 1000,
+   "mark": "E",
+   "p5": 0.005473194489890427,
+   "p50": 0.08561947477768937,
+   "p95": 0.7152106563885102,
+   "source": "the twin: a fleet of identical units, each with its declared wait and ramp",
+   "unit": "MW",
+   "what": "after an outage: what the units take off the substation's load by 600 s"
+  },
+  {
+   "case": null,
+   "draws": 1000,
+   "mark": "?",
+   "p5": 0.02409059609907902,
+   "p50": 0.32886449843733845,
+   "p95": 2.4905519083089445,
+   "source": "the twin: a fleet of identical units, each with its declared wait and ramp",
+   "unit": "%",
+   "what": "after an outage: the units' share of the substation's load at 600 s"
+  },
+  {
+   "case": "dip",
+   "draws": 1000,
+   "mark": "E",
+   "p5": 0.005595840917710272,
+   "p50": 0.08753808423925544,
+   "p95": 0.7312374999999993,
+   "source": "the twin: every unit stops within 0.16 s (stage 9 asks what share trips)",
+   "unit": "MW",
+   "what": "a dip that trips every unit: the step in the substation's load"
+  },
+  {
+   "case": "dip",
+   "draws": 1000,
+   "mark": "?",
+   "p5": 0.0431421806063274,
+   "p50": 0.5519386333040688,
+   "p95": 3.9542287262496183,
+   "source": "the twin",
+   "unit": "%",
+   "what": "a dip that trips every unit: that step against the substation's load"
+  },
+  {
+   "case": "dip",
+   "draws": 1000,
+   "mark": "E",
+   "p5": 592.3299999999999,
+   "p50": 592.3299999999999,
+   "p95": 592.3299999999999,
+   "source": "the twin: verdicts.txt, wait and sun",
+   "unit": "s",
+   "what": "a dip that trips every unit: seconds until 95 % of their power is back"
+  },
+  {
+   "p50": 0.0,
+   "what": "a price step: this device"
+  },
+  {
+   "case": "price",
+   "draws": 1000,
+   "mark": "?",
+   "p5": 0.0011188454149123458,
+   "p50": 0.03581149021345179,
+   "p95": 0.388138386096767,
+   "source": "a fleet that is not this device: linked, with H2 not met",
+   "unit": "MW",
+   "what": "a price step: linked units with no ramp on command, acting over their latency, their greatest 1 s step"
+  },
+  {
+   "case": "price",
+   "draws": 1000,
+   "mark": "?",
+   "p5": 1.8652803059034243e-05,
+   "p50": 0.00029179361413085147,
+   "p95": 0.002437458333333331,
+   "source": "a fleet that is not this device: linked, with H2 met",
+   "unit": "MW",
+   "what": "a price step: linked units with a 300 s ramp on command (H2), their greatest 1 s step"
+  }
+ ],
+ "stage": 8,
+ "stamp": {
+  "bench": "kirchhoff@ff5033f+changes",
+  "id": "9db44834b626",
+  "pool": "20 files@4503d9e02a22",
+  "specification": "PLUGS Specification, Part 1 (plug-connected devices), micro-inverter class rev 0, common rev 0, PLUGS-Alliance/plugs@a3e957b",
+  "specification_files": {
+   "specification/classes/micro-inverter.json": "08be0db8ee2b8d31471fff7485829d655ea0d44022430b35fa31d1d564b95127",
+   "specification/common.json": "b583be2918be0508564c13b184861b2d95b28370a1bd83d3189ca4cddfbb5820"
+  },
+  "tests": "requirements/micro-inverter.json@f863236f3e08",
+  "weights": "bench/score.py@54d113977cae"
+ }
+}
