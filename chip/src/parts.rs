@@ -7,16 +7,18 @@ use crate::{Chip, Out, Tick};
 pub const FIVE: f64 = 1.0e15;
 const NEVER: u64 = u64::MAX;
 
-/// What drives a pin that reads: a voltage behind a resistance, with a capacitor at the pin.
+/// What drives a pin that reads: a voltage behind a resistance, with a capacitor at the pin. `volts` is what the pin holds at `at`
+/// femtoseconds.
 #[derive(Clone, Copy)]
 pub struct Node {
     pub volts: f64,
     pub source: f64,
     pub ohms: f64,
     pub farads: f64,
+    pub at: u64,
 }
 
-pub const QUIET: Node = Node { volts: 0.0, source: 0.0, ohms: 0.0, farads: 0.0 };
+pub const QUIET: Node = Node { volts: 0.0, source: 0.0, ohms: 0.0, farads: 0.0, at: 0 };
 
 #[derive(Clone, Copy)]
 pub struct Clocks {
@@ -366,6 +368,8 @@ impl Chip {
                 if self.pads.mode[0] >> (2 * pin) & 3 != 3 {
                     self.note(format!("the converter reads PA{}, which isn't set as an analog pin", pin));
                 }
+                let when = self.at_cycle(at);
+                self.follow(pin, when, 0.0);
                 let hold = self.facts.hold;
                 let node = &mut self.nodes[pin];
                 node.volts = (node.volts * node.farads + self.adc[k].held * hold) / (node.farads + hold);
@@ -377,8 +381,13 @@ impl Chip {
         }
         if self.adc[k].stage == 1 {
             let volts = match self.behind(k, channel) {
-                Some(pin) => self.nodes[pin].volts,
-                None => if k == 0 && channel == 13 { self.amplified() } else {
+                Some(pin) => {
+                    // The capacitor has stood on the pin since the sampling began, and both follow what drives the pin.
+                    let (when, hold) = (self.at_cycle(at), self.facts.hold);
+                    self.follow(pin, when, hold);
+                    self.nodes[pin].volts
+                }
+                None => if k == 0 && channel == 13 { self.amplified(at) } else {
                     self.note(format!("converter {} reads channel {}, which has no pin here", k + 1, channel));
                     0.0
                 },
@@ -430,8 +439,8 @@ impl Chip {
         }
     }
 
-    /// What leaves the amplifier: the first pin's voltage, 32 times as large if it's set so.
-    fn amplified(&mut self) -> f64 {
+    /// What leaves the amplifier at a count of cycles: the first pin's voltage, 32 times as large if it's set so.
+    fn amplified(&mut self, at: u64) -> f64 {
         let set = self.amp;
         if set & 1 == 0 || set >> 8 & 1 == 0 || set >> 5 & 3 != 2 || set >> 2 & 3 != 0 || set & 2 != 0 {
             self.note(String::from("the converter reads the amplifier, which isn't on and joined to it"));
@@ -446,6 +455,8 @@ impl Chip {
             5 => 64.0,
             _ => 1.0,
         };
+        let when = self.at_cycle(at);
+        self.follow(1, when, 0.0);
         self.nodes[1].volts * gain
     }
 
