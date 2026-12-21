@@ -5,6 +5,7 @@ from Rattle.control.types use
     Aside, Close, Far, Feed, First, Good, High, Low, Sag, Second, Swell, guard-Class, guard-Guard, guard-Limits, relay-Orders, relay-Step,
     wave-Command
 from native.Bool use leb, ltb
+from native.List use length
 from std.Bool use Bool, cond, false, true
 from std.List use List, [], ◌∷◌, ◌++◌
 from std.Path use ◌≡◌
@@ -115,6 +116,38 @@ RidesThrough = (l : guard-Limits) (g : guard-Guard) (c : guard-Class) (n : ℕ)
 -- After a reading, the guard pauses just when its class asks for a pause.
 abbrev pub PausesWhen : Type 0
 PausesWhen = (l : guard-Limits) (g : guard-Guard) (c : guard-Class) → (next l g c).paused ≡ pauses c
+
+-- Readings none of which is good.
+abbrev pub NoneGood : List guard-Class → Type 0
+NoneGood [] = Unit {0}
+NoneGood (c ∷ rest) = (c ≡ Good → ⊥) × NoneGood rest
+
+-- Readings none of which is good, each of a class of which the profile allows at most `m` in a row.
+abbrev pub Within : guard-Limits → ℕ → List guard-Class → Type 0
+Within l m [] = Unit {0}
+Within l m (c ∷ rest) = (c ≡ Good → ⊥) × (allowed l c ≤ m) × Within l m rest
+
+-- A run trips it whatever its mix: readings that aren't good, of any classes, pausing ones too, trip it once the run is
+-- longer than the most that the profile allows of any class in it, whatever came before.
+abbrev pub RunTrips : Type 0
+RunTrips = (l : guard-Limits) (g : guard-Guard) (before run : List guard-Class) (m : ℕ)
+    → Within l m run → m < length run → (after l g (before ++ run)).tripped ≡ true
+
+-- The same, reading by reading: in a run of readings that aren't good, a reading trips it once as many readings stand before
+-- it in the run as its own class allows in a row.
+abbrev pub EachTrips : Type 0
+EachTrips = (l : guard-Limits) (g : guard-Guard) (before run : List guard-Class) (c : guard-Class)
+    → NoneGood run → (c ≡ Good → ⊥) → allowed l c ≤ length run → (after l g (before ++ (run ++ [ c ]))).tripped ≡ true
+
+-- Nothing but good restarts it: after any reading that isn't good, a pausing one too, a tripped guard stays tripped, and
+-- its count of good readings is back at zero.
+abbrev pub OnlyGoodRestarts : Type 0
+OnlyGoodRestarts = (l : guard-Limits) (g : guard-Guard) (c : guard-Class) → (c ≡ Good → ⊥) → g.tripped ≡ true
+    → ((next l g c).tripped ≡ true) × ((next l g c).good ≡ 0)
+
+-- And `wait + 1` good readings in a row leave it running, from any guard.
+abbrev pub GoodRestarts : Type 0
+GoodRestarts = (l : guard-Limits) (g : guard-Guard) → (after l g (times (suc l.wait) Good)).tripped ≡ false
 
 -- What each step of the relays orders. The power stage runs in one step alone, with both relays closed.
 abbrev pub orders_of : relay-Step → relay-Orders
