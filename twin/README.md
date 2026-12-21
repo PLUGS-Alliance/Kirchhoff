@@ -137,11 +137,11 @@ We chose the other cases ourselves, so a score of 1 means that a station catches
 ## Run it
 
 ```bash
-bazel build //twin
+bazel build --disk_cache=$HOME/.cache/kirchhoff-disk-cache //twin //fullrun:carry
 ```
 
 ```bash
-python3 tests/carry.py bazel-bin/twin/twin out
+bazel-bin/fullrun/carry bazel-bin/twin/twin out
 ```
 
 This took us about 30 minutes on 20 cores, with 12 GB of disk. It needs Rust with its component `rust-src`. ngspice can need about 20 GB of memory. ngspice runs in the image `kicad/kicad:10.0.9-full` with no network. To run one station:
@@ -167,7 +167,8 @@ bazel-bin/twin/twin devices/micro-inverter.json:hydro-quebec trip-quick out/hydr
 The exit code is 0 for a pass, 1 for a fail, and 2 if the station couldn't work. To plant faults in the stations:
 
 ```bash
-python3 tests/stations.py bazel-bin/twin/twin schematic
+bazel build --disk_cache=$HOME/.cache/kirchhoff-disk-cache //spoil //firmware_planted
+bazel-bin/spoil/spoil bazel-bin/twin/twin schematic
 ```
 
-The same script takes `board`, `circuit` and `devices`. `tests/firmware.py` plants faults in the program, and takes about an hour. `tests/control.py` plants them in the control code, and builds a twin for each. The stations `trip-planted`, `factory-planted` and `heat-planted` plant their own.
+The same program takes `board`, `circuit` and `devices`. `bazel-bin/firmware_planted/firmware_planted bazel-bin/twin/twin OUT` plants faults in the program, and takes about an hour. `tests/control.py` plants them in the control code, and builds a twin for each. The stations `trip-planted`, `factory-planted` and `heat-planted` plant their own.
