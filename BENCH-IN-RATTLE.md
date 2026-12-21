@@ -41,7 +41,7 @@ Lines are Python lines on `whole-bench` tonight.
 | `bench/deck.py`, `judge.py`, `rooms.py`, `solve.py` | 1,146 | writes ngspice decks for any design, judges the answers, FFT | **the twin's circuit room**, taught to find parts by kind and net; Rattle, unproved at first | one circuit room instead of two. The verdict layer can be proved once the figures are read |
 | `bench/classspec.py`, `scorecard.py` | 351 | scores against the class's rows, writes the scorecard | the scoring part: **Rattle, proved**. The writing stays as glue | the class score is a formula of the rows |
 | stages 1 to 10 (`stages/s*.py`, `common.py`, `place.py`, `bench_device.py`) | 4,286 | each stage's world, its pool and its judge | **Rattle**: the judges and the stamp first, then the world generators, with a random-number generator written in Rattle. Each pool file is hashed and stamped | a stage's verdict follows from the pool. Whether the world is right remains a matter of sources and marks |
-| `bench/grade.py`, `bench/mcp.py` | 236 | one call that grades, over MCP | **tools on Kirchhoff's MCP server** (`server/`, already Rattle), plus a small outside runner | one engine. The runner only moves files |
+| `bench/grade.py`, `bench/mcp.py` | 236 | one call that grades, over MCP | **tools on Kirchhoff's MCP server** (`server/`, already Rattle), which starts ngspice through the `run` crate | one engine |
 | `bench/ask.py` | 125 | gets a design from a model through `claude -p` | **Rattle**, starting `claude` through the `run` crate | none needed: it judges nothing |
 | `tests/spice.py`, the ngspice runner in `solve.py` | ~80 | runs ngspice in Docker | **Rattle**, starting Docker through the `run` crate. ngspice itself stays a C program in KiCad's image | none |
 | `runs/log.py`, `review/check.py` | 299 | the time and token log, the loop-review gates | **Rattle** | bookkeeping, not grading |
@@ -80,7 +80,7 @@ What stays in another language, and why:
 | 3 | The builder (`family`), proved | 1 to 2 sessions |
 | 4 | One circuit room for any design: the twin finds parts by kind and net, takes over `deck`, `judge` and `rooms`, and gets an FFT. This also clears the separation audit's main Rattle item | 3 to 4 sessions |
 | 5 | The stages' judges and the stamp in Rattle; the world generators write hashed pools | 4 to 6 sessions |
-| 6 | `grade` and the MCP tools on `server/`, with the small runner outside | 1 to 2 sessions |
+| 6 | `grade` and the MCP tools on `server/`, starting ngspice through the `run` crate | 1 to 2 sessions |
 
 That is about 11 to 17 sessions. Steps 1 to 3 give the most per line, because they cover the number that ranks designs. Step 4 removes the second circuit room that should not exist.
 
