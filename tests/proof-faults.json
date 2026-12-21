@@ -1,0 +1,366 @@
+{
+ "about": "What tests/planted.py changes in a copy of the two proved crates, one change at a time, to see whether Rattle refuses the right ones. Each change is (crate, file of its src/, name, text that stands there once, what to put there). The crates are tried in this order; the sets in this order, each with its title and what a refusal in it counts as: a bug that is not refused is missed, a harmless change that is refused is a false alarm, and a checker that is too strict counts for nothing. Read by tests/planted.py and by //planted:proofs.",
+ "sources": [
+  "tests/planted.py"
+ ],
+ "crates": [
+  "board",
+  "circuit"
+ ],
+ "sets": [
+  {
+   "title": "bugs",
+   "counts": "missed",
+   "changes": [
+    {
+     "crate": "board",
+     "file": "space.rt",
+     "name": "a pad’s radius left out of the distance",
+     "old": "spacing(near, a_kind, b_kind) as u64 + a.radius as u64 + b.radius as u64",
+     "new": "spacing(near, a_kind, b_kind) as u64 + a.radius as u64"
+    },
+    {
+     "crate": "board",
+     "file": "space.rt",
+     "name": "the last earlier item never compared",
+     "old": "        while j < i {",
+     "new": "        while j + 1 < i {"
+    },
+    {
+     "crate": "board",
+     "file": "space.rt",
+     "name": "the far edge of the board not checked",
+     "old": "a.core.x1 + off <= width && ",
+     "new": ""
+    },
+    {
+     "crate": "board",
+     "file": "space.rt",
+     "name": "distance through the board forgotten",
+     "old": "if !see_through(a_kind, b_kind) && !same_face(a, b)",
+     "new": "if !same_face(a, b)"
+    },
+    {
+     "crate": "board",
+     "file": "current.rt",
+     "name": "a fuse that leads out of the area not counted",
+     "old": "if is_in(area, fuse.b) { 0 } else { fuse.milliamps }",
+     "new": "0"
+    },
+    {
+     "crate": "board",
+     "file": "current.rt",
+     "name": "15 A allowed on 3 mm",
+     "old": "return Some(4140000);",
+     "new": "return Some(3000000);"
+    },
+    {
+     "crate": "board",
+     "file": "current.rt",
+     "name": "two ways in for the mains not noticed",
+     "old": "one_in(&flat.sources, area) && ",
+     "new": ""
+    },
+    {
+     "crate": "board",
+     "file": "current.rt",
+     "name": "links not looked at",
+     "old": "return leads_to(&flat.returns, &flat.links, area);",
+     "new": "return true;"
+    },
+    {
+     "crate": "board",
+     "file": "current.rt",
+     "name": "the fuses added up for another net",
+     "old": "        net += 1;\n    }\n    Ok(limits)",
+     "new": "        net += 2;\n    }\n    Ok(limits)"
+    },
+    {
+     "crate": "board",
+     "file": "route.rt",
+     "name": "a narrow joint taken as wide enough",
+     "old": " && wide <= long)",
+     "new": ")"
+    },
+    {
+     "crate": "board",
+     "file": "route.rt",
+     "name": "pads that the copper doesn’t join let through",
+     "old": " && lead[i] != lead[j]",
+     "new": " && lead[i] != lead[j] && i < 100"
+    },
+    {
+     "crate": "board",
+     "file": "route.rt",
+     "name": "a pin without a pad let through",
+     "old": "if !has_pad(&flat.items, k)",
+     "new": "if !has_pad(&flat.items, k) && k != 7"
+    },
+    {
+     "crate": "board",
+     "file": "route.rt",
+     "name": "thin copper let through",
+     "old": "if has < LEAST_WIDTH || has < needs",
+     "new": "if has < LEAST_WIDTH"
+    },
+    {
+     "crate": "board",
+     "file": "route.rt",
+     "name": "a via on a fused net let through",
+     "old": "if needs != 0 && item.front && item.back",
+     "new": "if needs > 4000000 && item.front && item.back"
+    },
+    {
+     "crate": "board",
+     "file": "route.rt",
+     "name": "the check for loose copper never called",
+     "old": "    check_loose(&flat.items, &lands)?;\n",
+     "new": ""
+    },
+    {
+     "crate": "board",
+     "file": "route.rt",
+     "name": "two items joined whose nets differ",
+     "old": "if a.net != b.net || !same_face(a, b)",
+     "new": "if !same_face(a, b)"
+    },
+    {
+     "crate": "board",
+     "file": "space.rt",
+     "name": "two nets that stand on nothing taken as together",
+     "old": "stand != 0 && stand ==",
+     "new": "stand =="
+    },
+    {
+     "crate": "board",
+     "file": "class.rt",
+     "name": "less insulation between nets that stand together",
+     "old": "if together && !see_through(a, b)",
+     "new": "if together"
+    },
+    {
+     "crate": "board",
+     "file": "current.rt",
+     "name": "a stated current forgotten",
+     "old": "limits.push(larger(fused, stated_of(flat, net)))",
+     "new": "limits.push(fused)"
+    },
+    {
+     "crate": "board",
+     "file": "route.rt",
+     "name": "a large current let through any pad",
+     "old": "    a.pin == 0 || wide <= narrow(&a.inner)",
+     "new": "    true"
+    },
+    {
+     "crate": "board",
+     "file": "route.rt",
+     "name": "a pad taken as broad by its longer side",
+     "old": "    a.pin == 0 || wide <= narrow(&a.inner)",
+     "new": "    a.pin == 0 || wide <= a.inner.x1 - a.inner.x0"
+    },
+    {
+     "crate": "board",
+     "file": "route.rt",
+     "name": "one of two pads not looked at",
+     "old": "bears(a, wide) && bears(b, wide) && wide <= long",
+     "new": "bears(a, wide) && wide <= long"
+    },
+    {
+     "crate": "circuit",
+     "file": "volts.rt",
+     "name": "the two roundings swapped",
+     "old": "high_in += most * above",
+     "new": "high_in += least * above"
+    },
+    {
+     "crate": "circuit",
+     "file": "volts.rt",
+     "name": "a conductance rounded down",
+     "old": "(ONE - 1) / least + 1",
+     "new": "ONE / least"
+    },
+    {
+     "crate": "circuit",
+     "file": "volts.rt",
+     "name": "a tie taken as settled",
+     "old": "high_in + here.feed as u128 * 1000000000000 < high_out",
+     "new": "high_in + here.feed as u128 * 1000000000000 <= high_out"
+    },
+    {
+     "crate": "circuit",
+     "file": "volts.rt",
+     "name": "the heat put into a place forgotten",
+     "old": "high_in + here.feed as u128 * 1000000000000 <",
+     "new": "high_in <"
+    },
+    {
+     "crate": "circuit",
+     "file": "volts.rt",
+     "name": "too high a voltage let through",
+     "old": "        if r.high as u64 + (ground.low as u64) < net.high as u64 + 1000000000 {\n            return Err(Strain::TooHigh(k));\n        }\n",
+     "new": ""
+    },
+    {
+     "crate": "circuit",
+     "file": "wiring.rt",
+     "name": "a supply that doesn’t count as a driver",
+     "old": "Role::PowerOut => true,\n        Role::Return => false,\n        Role::Passive => false,\n        Role::Unused => false,\n    }\n}\n\n/// Whether a pin asks",
+     "new": "Role::PowerOut => false,\n        Role::Return => false,\n        Role::Passive => false,\n        Role::Unused => false,\n    }\n}\n\n/// Whether a pin asks"
+    },
+    {
+     "crate": "circuit",
+     "file": "wiring.rt",
+     "name": "a part that bridges the insulation let through",
+     "old": "if wiring.insulated[m] != wiring.insulated[n]",
+     "new": "if wiring.insulated[m] && !wiring.insulated[n]"
+    },
+    {
+     "crate": "circuit",
+     "file": "wiring.rt",
+     "name": "an input that nothing speaks to let through",
+     "old": "    check_need(&wiring, Need::Spoken)?;\n",
+     "new": ""
+    },
+    {
+     "crate": "circuit",
+     "file": "wiring.rt",
+     "name": "a level passed on through any part",
+     "old": "if carries(need, pass.through)",
+     "new": "if carries(Need::Set, pass.through)"
+    }
+   ]
+  },
+  {
+   "title": "harmless changes",
+   "counts": "false alarm",
+   "changes": [
+    {
+     "crate": "board",
+     "file": "space.rt",
+     "name": "a sum the other way round",
+     "old": "let off = least + a.radius;",
+     "new": "let off = a.radius + least;"
+    },
+    {
+     "crate": "board",
+     "file": "space.rt",
+     "name": "a comparison the other way round",
+     "old": "if a.net != b.net && !apart(",
+     "new": "if b.net != a.net && !apart("
+    },
+    {
+     "crate": "board",
+     "file": "space.rt",
+     "name": "the four edges in another order",
+     "old": "off <= a.core.x0 && off <= a.core.y0 &&",
+     "new": "off <= a.core.y0 && off <= a.core.x0 &&"
+    },
+    {
+     "crate": "board",
+     "file": "current.rt",
+     "name": "a sum written out",
+     "old": "sum += adds(area, &fuses[k]) as u64;",
+     "new": "sum = adds(area, &fuses[k]) as u64 + sum;"
+    },
+    {
+     "crate": "board",
+     "file": "current.rt",
+     "name": "the steps of a search renamed",
+     "old": "    let mut k = 0;\n    while k < nets.len() {\n        if nets[k] == net {\n            return true;\n        }\n        k += 1;\n    }",
+     "new": "    let mut at = 0;\n    while at < nets.len() {\n        if nets[at] == net {\n            return true;\n        }\n        at += 1;\n    }"
+    },
+    {
+     "crate": "board",
+     "file": "route.rt",
+     "name": "two limits in the other order",
+     "old": "if has < LEAST_WIDTH || has < needs",
+     "new": "if has < needs || has < LEAST_WIDTH"
+    },
+    {
+     "crate": "board",
+     "file": "route.rt",
+     "name": "the test for a via in another order",
+     "old": "if needs != 0 && item.front && item.back",
+     "new": "if item.front && item.back && needs != 0"
+    },
+    {
+     "crate": "board",
+     "file": "route.rt",
+     "name": "the pad’s breadth looked at first",
+     "old": "    a.pin == 0 || wide <= narrow(&a.inner)",
+     "new": "    wide <= narrow(&a.inner) || a.pin == 0"
+    },
+    {
+     "crate": "circuit",
+     "file": "volts.rt",
+     "name": "the two sides in the other order",
+     "old": "high_in + here.feed as u128 * 1000000000000 < high_out && low_out < low_in",
+     "new": "low_out < low_in && high_in + here.feed as u128 * 1000000000000 < high_out"
+    },
+    {
+     "crate": "circuit",
+     "file": "volts.rt",
+     "name": "a product the other way round",
+     "old": "high_in += most * above(there.high, here.high) as u128;",
+     "new": "high_in += above(there.high, here.high) as u128 * most;"
+    },
+    {
+     "crate": "circuit",
+     "file": "volts.rt",
+     "name": "a limit the other way round",
+     "old": "if MOST_RESISTORS < resistors.len()",
+     "new": "if resistors.len() > MOST_RESISTORS"
+    },
+    {
+     "crate": "circuit",
+     "file": "wiring.rt",
+     "name": "two pins in the other order",
+     "old": "(clash(&a, &b) || clash(&b, &a))",
+     "new": "(clash(&b, &a) || clash(&a, &b))"
+    },
+    {
+     "crate": "circuit",
+     "file": "wiring.rt",
+     "name": "two nets in the other order",
+     "old": "if wiring.insulated[m] != wiring.insulated[n]",
+     "new": "if wiring.insulated[n] != wiring.insulated[m]"
+    }
+   ]
+  },
+  {
+   "title": "checkers that are too strict",
+   "counts": "nothing",
+   "changes": [
+    {
+     "crate": "board",
+     "file": "space.rt",
+     "name": "no copper is ever far enough apart",
+     "old": "if a.net != b.net && !apart(a, b, near, flat.nets[a.net], flat.nets[b.net])",
+     "new": "if a.net != b.net || !apart(a, b, near, flat.nets[a.net], flat.nets[b.net])"
+    },
+    {
+     "crate": "board",
+     "file": "route.rt",
+     "name": "every board with copper is refused a release",
+     "old": "    let flat = draft.into_flat();\n",
+     "new": "    let flat = draft.into_flat();\n    if flat.items.len() > 0 {\n        return Err(Fault::NoSource);\n    }\n"
+    },
+    {
+     "crate": "board",
+     "file": "current.rt",
+     "name": "15 A needs 5.14 mm",
+     "old": "return Some(4140000);",
+     "new": "return Some(5140000);"
+    },
+    {
+     "crate": "circuit",
+     "file": "wiring.rt",
+     "name": "every schematic with a pin is refused",
+     "old": "    check_places(&wiring)?;\n",
+     "new": "    check_places(&wiring)?;\n    if wiring.terminals.len() > 0 {\n        return Err(Flaw::NoNet(0));\n    }\n"
+    }
+   ]
+  }
+ ]
+}

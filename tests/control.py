@@ -11,58 +11,13 @@ refuses it, and the stations after the first one that does aren't asked. The sou
 import json, pathlib, re, shutil, subprocess, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-STATIONS = ['relay-quick', 'jump-quick', 'sun-quick', 'wave-quick', 'house-quick', 'trip-quick']
-
-FAULTS = [
-    ('the contacts stay closed after a trip', [
-        ('wave.rt', 'run: false, duty: 0, bridge: false, positive, first: false, second: false', 'run: false, duty: 0, bridge: false, positive, first: true, second: true')]),
-    ('the check for a welded line contact always says good', [
-        ('relay.rt', 'if filled {\n                    self.stick(Flaw::LineWelded);', 'if false {\n                    self.stick(Flaw::LineWelded);')]),
-    ('the check for a welded neutral contact always says good', [
-        ('relay.rt', 'if filled {\n                    self.stick(Flaw::NeutralWelded);', 'if false {\n                    self.stick(Flaw::NeutralWelded);')]),
-    ('a contact that never closes not noticed', [
-        ('relay.rt', 'if filled {\n                        self.step = Step::Feed;', 'if true {\n                        self.step = Step::Feed;')]),
-    ('the contacts ordered at the crossing, and not before it', [
-        ('relay.rt', 'half - takes\n', 'half\n'), ('relay.rt', '.saturating_sub(takes)', '.saturating_sub(half)')]),
-    ('a ramp that jumps to full after five seconds', [('wave.rt', 'if set.ramp <= self.risen { 65536 }', 'if 600 <= self.risen { 65536 }')]),
-    ('no new ramp after a trip', [
-        ('wave.rt', 'self.steady_down = 0;\n            self.risen = 0;\n            self.share = 0;\n            self.track', 'self.steady_down = 0;\n            self.share = 0;\n            self.track'),
-        ('wave.rt', 'self.steady_down = 0;\n            self.risen = 0;\n            self.share = 0;\n            return', 'self.steady_down = 0;\n            self.share = 0;\n            return')]),
-    ('the jump check with the wrong sign', [('wave.rt', 'set.bounds.mains <= size ||', 'size <= set.bounds.mains ||')]),
-    ('the jump check looks at one half of the cycle only', [('wave.rt', 'set.bounds.mains <= size ||', 'volts > 0 && set.bounds.mains <= size ||')]),
-    ('the jump check never looks at the link', [('wave.rt', ' || self.risen > 0 && !self.guard.paused && set.bounds.link <= link;', ';')]),
-    ('the jump check adds up ticks that are not in a row', [('jump.rt', '            self.run = 0;\n', '')]),
-    ('no pause when the voltage stands over the second bound', [('jump.rt', 'if held { 0 } else { duty }', 'duty')]),
-    ('power comes back before a half-cycle was good', [('wave.rt', 'if let Class::Good = class {\n            self.held = false;\n        }', 'self.held = false;')]),
-    ('power goes on after a half-cycle with no crossing', [('wave.rt', '        if !crossed {\n            self.held = true;\n        }\n', '')]),
-    ('a second time over the second bound does not stop it', [('wave.rt', ' || again {', ' {')]),
-    ('a tracker that runs away from the best point', [('track.rt', 'if grew < self.drift {', 'if self.drift < grew {')]),
-    ('a tracker that does not fold back when the sun goes', [('track.rt', 'if set.gain == 0 || low <= volts {', 'if set.gain == 0 || low <= volts || true {')]),
-    ('a tracker that goes over its ceiling', [('track.rt', 'self.forget(set);\n            return ceiling;', 'self.forget(set);\n            return share;')]),
-    ('the two sides of the current driven apart', [
-        ('wave.rt', 'let next = if down < up { now.saturating_add(step) } else { now.saturating_sub(step) };', 'let next = if down < up { now.saturating_sub(step) } else { now.saturating_add(step) };')]),
-    ('the current does not fall with the voltage', [('wave.rt', 'if cut > 0 && most < self.peak {', 'if cut > 0 && most < self.peak && false {')]),
-    ('no try after the voltage rises', [('wave.rt', '&& set.try_free < away {', '&& set.try_free < away && false {')]),
-    ('a try that never ends', [('wave.rt', 'self.tries -= 1;', '')]),
-    ('no question when the frequency drifts', [('wave.rt', 'set.drift < self.lag.unsigned_abs() {', 'set.drift < self.lag.unsigned_abs() && false {')]),
-    ('a drift of the frequency alone stops it', [('wave.rt', 'if 3 <= self.grown || 4 <= self.stayed {', 'if true {')]),
-    ('a question that never ends', [('wave.rt', 'self.asking -= 1;', '')]),
-    ('the answer to a question never counts', [('wave.rt', 'if 3 <= self.grown || 4 <= self.stayed {', 'if false {')]),
-    ('cycles that stay longer during a question never count', [('wave.rt', 'if 3 <= self.grown || 4 <= self.stayed {', 'if 3 <= self.grown {')]),
-    ('cycles that stay longer are held against the last cycle alone', [('wave.rt', 'self.first_cycle = if high < low { low } else { high };', 'self.first_cycle = cycle;')]),
-    ('the finer time of a crossing with the wrong sign', [('wave.rt', 'middle.saturating_sub(past)', 'middle.saturating_add(past)')]),
-    ('each side held against the other one', [('wave.rt', 'let steady = if self.positive { self.steady_up }', 'let steady = if !self.positive { self.steady_up }')]),
-    ('the resting points of the two pins taken as equal', [('wave.rt', 'apart.saturating_sub(self.apart / 256)', 'apart')]),
-]
-
-SOUND = [
-    ('the tracker looks the other way first', [('track.rt', 'moved: false, up: false }', 'moved: false, up: true }')]),
-    ('the program waits a little longer before it aims', [('relay.rt', 'self.go(Step::Aim, set.open);', 'self.go(Step::Aim, set.open.saturating_add(200));')]),
-    ('a jump counts from a strictly greater voltage', [('wave.rt', 'set.bounds.mains <= size ||', 'set.bounds.mains < size ||')]),
-    ('the pause begins from a strictly greater voltage', [('wave.rt', 'set.bounds.top <= size', 'set.bounds.top < size')]),
-    ('the fold leaves a tenth, and not an eighth', [('track.rt', 'share / 8', 'share / 10')]),
-    ('a cycle that stays longer counts from a strictly greater one', [('wave.rt', 'self.first_cycle.saturating_add(over) < cycle', 'self.first_cycle.saturating_add(over) <= cycle')]),
-]
+# The stations, the planted changes, what the copy leaves out and how a finding is read: tests/control-faults.json.
+PLAN = json.loads((ROOT / 'tests' / 'control-faults.json').read_text())
+STATIONS = PLAN['stations']
+FAULTS = [(one['name'], [tuple(edit) for edit in one['edits']]) for one in PLAN['cases'] if one['faulty']]
+SOUND = [(one['name'], [tuple(edit) for edit in one['edits']]) for one in PLAN['cases'] if not one['faulty']]
+FINDING = PLAN['finding']
+FIGURE = re.compile(re.escape(FINDING['figure']['before']) + r'([0-9.]+) \S+' + re.escape(FINDING['figure']['after']))
 
 
 # What the code refuses as it is, with its figure. Only another finding counts against a change, or the same one if it's worse by
@@ -72,7 +27,7 @@ KNOWN = {}
 
 def figure(line):
     """The figure that a finding ends with, or 0."""
-    found = re.search(r': ([0-9.]+) \S+ \(at most', line)
+    found = FIGURE.search(line)
     return float(found.group(1)) if found else 0.0
 
 
@@ -94,7 +49,7 @@ def trial(repository, out, name, edits, faulty=False):
     if not edits:
         KNOWN.clear()
     proof = bazel(repository, 'run', '//control:control.dev')
-    said = [line for line in (proof.stdout + proof.stderr).splitlines() if line.startswith('error')]
+    said = [line for line in (proof.stdout + proof.stderr).splitlines() if line.startswith(PLAN['proof_error'])]
     if said:
         refused.append('proof: ' + said[0][:110])
     made = bazel(repository, 'build', '//twin')
@@ -104,12 +59,12 @@ def trial(repository, out, name, edits, faulty=False):
         done = subprocess.run([str(repository / 'bazel-bin' / 'twin' / 'twin'), str(out / 'device.json'), station, str(out / 'stations')], capture_output=True, text=True)
         if done.returncode:
             lines = [line.strip() for line in (done.stdout + done.stderr).splitlines()]
-            why = [line for line in lines if line.startswith(('FAILS', 'fault:', 'twin:'))] or lines or ['it stopped']
+            why = [line for line in lines if line.startswith(tuple(FINDING['starts']))] or lines or ['it stopped']
             # What the station says of a finding, without its figures.
             kinds = [re.sub(r'[0-9.]+', '', line.split(':')[0]) for line in why]
             if not edits:
                 KNOWN.update(((station, kind), figure(line)) for line, kind in zip(why, kinds))
-            new = [line for line, kind in zip(why, kinds) if (station, kind) not in KNOWN or figure(line) > 1.25 * KNOWN[station, kind] > 0]
+            new = [line for line, kind in zip(why, kinds) if (station, kind) not in KNOWN or figure(line) > FINDING['worse'] * KNOWN[station, kind] > 0]
             if new or not edits:
                 refused.append(f"{station}: {(new or why)[0][:170]}")
                 if faulty:
@@ -124,7 +79,7 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     (out / 'stations').mkdir(exist_ok=True)
     shutil.rmtree(repository, ignore_errors=True)
-    shutil.copytree(ROOT, repository, ignore=shutil.ignore_patterns('.git', 'bazel-*', 'results', 'runs', 'bench'))
+    shutil.copytree(ROOT, repository, ignore=shutil.ignore_patterns(*PLAN['leave_out']))
     # What each change starts from, whatever happens to this repository meanwhile.
     shutil.rmtree(out / 'as-it-is', ignore_errors=True)
     shutil.copytree(repository / 'control' / 'src', out / 'as-it-is')
@@ -134,8 +89,9 @@ def main():
     # The copy finds Rattle where this repository does.
     if not (out / 'rattle').exists():
         (out / 'rattle').symlink_to((ROOT.parent / 'rattle').resolve())
-    rules = repository / 'twin' / 'BUILD.bazel'
-    rules.write_text(rules.read_text().replace('    o3 = True,\n', '    o3 = True,\n    proved = False,\n'))
+    edit = PLAN['build_edit']
+    rules = repository / edit['file']
+    rules.write_text(rules.read_text().replace(edit['old'], edit['new']))
     cases, missed, alarms = [], 0, 0
     known = trial(repository, out, 'the code as it is', [])
     print(f"known          the code as it is: {'; '.join(known) or 'passed'}", flush=True)
