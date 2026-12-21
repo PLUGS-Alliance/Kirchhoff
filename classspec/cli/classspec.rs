@@ -19,6 +19,13 @@ fn run(folder: Option<String>) -> Result<(), Refused> {
     let kinds_path = engine::config::need_text(config.adapter("gates")?, &["kinds"])?;
     let kinds = gates::circuit::Kinds::from_json(&engine::grade::parse(&mut disk, &kinds_path)?).map_err(Refused)?;
     let mut builder = engine::builder::Family::read(&mut disk, &config)?;
+    // Which net, pin and type plays which part: the family file and the circuit stations' facts that the circuit
+    // adapter names, both read already, so the stamp's ledger is as it was.
+    let roles = gates::roles::Roles::from_json(
+        &engine::grade::parse(&mut disk, &engine::config::need_text(config.adapter("circuit")?, &["family"])?)?,
+        &engine::grade::parse(&mut disk, &engine::config::need_text(config.adapter("circuit")?, &["circuit"])?)?,
+    )
+    .map_err(Refused)?;
     let profile = spec.default_profile();
     let limits = AtProfile { spec: &spec, profile: profile.clone() };
     let document = match spec.spec.class_document() {
@@ -40,7 +47,7 @@ fn run(folder: Option<String>) -> Result<(), Refused> {
         let built = classspec::value::got(result, "built").truthy();
         let design = classspec::value::got(result, "design");
         shares.push(if built && design.truthy() {
-            classspec::builds::share(&mut builder, &kinds, &limits, &class, &classspec::value::to_json(&design)?)?
+            classspec::builds::share(&mut builder, &kinds, &roles, &limits, &class, &classspec::value::to_json(&design)?)?
         } else {
             None
         });
