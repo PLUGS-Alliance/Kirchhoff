@@ -36,6 +36,7 @@ object house {
   window_exterior_transmission_coefficient 0.6;
   mass_internal_gain_fraction 0.5;
   mass_solar_gain_fraction 0.5;
+  window_shading 0.67;
   include_solar_quadrant NONE;
   heating_system_type GAS;
   cooling_system_type NONE;
@@ -55,7 +56,7 @@ object house {
 }
 object recorder {
   parent house;
-  property air_temperature,mass_temperature,outdoor_temperature,UA,air_heat_capacity,mass_heat_capacity,mass_heat_coeff,heat_cool_gain,internal_gain,system_mode;
+  property air_temperature,mass_temperature,outdoor_temperature,UA,air_heat_capacity,mass_heat_capacity,mass_heat_coeff,heat_cool_gain,internal_gain,system_mode,solar_gain;
   interval 60;
   file gridlabd.csv;
 }

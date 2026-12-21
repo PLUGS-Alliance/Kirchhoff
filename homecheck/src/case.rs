@@ -55,6 +55,19 @@ pub struct Reading {
     pub sun_at: f64,
     /// The latitude and longitude are rounded to this, radians.
     pub step: f64,
+    /// GridLAB-D's own scale of temperature, by which it turns a TMY file's degrees Celsius into Fahrenheit: kelvins at
+    /// 0 °C, rankines at 0 °F, and kelvins in a rankine.
+    pub kelvin_at_zero: f64,
+    pub rankine_at_zero: f64,
+    pub kelvin_per_rankine: f64,
+}
+
+impl Reading {
+    /// The temperature, °C, that GridLAB-D's house is given for a typical year's temperature `c`, °C.
+    fn temperature(&self, c: f64) -> f64 {
+        let fahrenheit = (c + self.kelvin_at_zero) / self.kelvin_per_rankine - self.rankine_at_zero / home::gld::DEGREE_F;
+        home::gld::celsius(fahrenheit)
+    }
 }
 
 pub struct Found {
@@ -188,7 +201,10 @@ fn typical_year(
         // The record held from this hour: the one whose own hour began `hold` hours before.
         let at = (((first + k - hold) % year + year) % year) as usize;
         let h = &hours[at];
-        out.push((k * 3600, h.dry_bulb));
+        out.push((k * 3600, match reading {
+            Some(r) => r.temperature(h.dry_bulb),
+            None => h.dry_bulb,
+        }));
         if let Some(r) = reading {
             skies.push(Sky {
                 from: k * 3600,
@@ -460,6 +476,9 @@ fn tmy3_reading(settings: &Json) -> Result<Reading, String> {
         hold: (hold / 3600.0) as i64,
         sun_at: need(quantity(r, "sun_at", "s")?, "tmy3_reading.sun_at")?,
         step: need(quantity(r, "position_step", "")?, "tmy3_reading.position_step")?,
+        kelvin_at_zero: need(quantity(r, "kelvin_at_zero_celsius", "K")?, "tmy3_reading.kelvin_at_zero_celsius")?,
+        rankine_at_zero: need(quantity(r, "rankine_at_zero_fahrenheit", "K")?, "tmy3_reading.rankine_at_zero_fahrenheit")?,
+        kelvin_per_rankine: need(quantity(r, "kelvin_per_rankine", "")?, "tmy3_reading.kelvin_per_rankine")?,
     })
 }
 

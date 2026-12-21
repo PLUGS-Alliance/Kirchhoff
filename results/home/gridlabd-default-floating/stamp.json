@@ -1,7 +1,7 @@
 {
   "case": "gridlabd-default-floating",
   "sha256": {
-    "stations/home-gridlabd.json": "8e3077fa289f528de72748c6a8a9a552c9bf8b0aa3a0dfb6b813a44291c3c64f",
+    "stations/home-gridlabd.json": "0bb8b8a45eab1898b7726d11b1312b456435dfda6ca7b64b77a7037cb8fa994b",
     "places/houses/gridlabd-default-furnished.json": "4db8cedf186ccea180162a127d0ba2d15a18d4808096842364799b57f351f8e4",
     "places/houses/gridlabd-default.json": "d32d45a7366dec62eccf4166371dbc80658da8e56ce7bad0d273014416e147ef",
     "catalogue/parts/fridge-150W.json": "aa1271fa8304c5f78c94c7e428c80888bb584441c572f961bbb41a0333dadf4b",

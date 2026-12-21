@@ -7,6 +7,7 @@
     "check": "our choice for the check, 20 December 2026",
     "gld-tz": "GridLAB-D 5.3.0, share/tzinfo.txt:110, MST7, Mountain with no daylight time",
     "gld-climate": "GridLAB-D 5.3.0, climate/climate.cpp and climate/solar_angles.cpp, commit 1b2e463",
+    "gld-units": "GridLAB-D 5.3.0, gldcore/unitfile.txt, commit 1b2e463, which climate.cpp:894 uses to turn a TMY file's degC into degF",
     "limits-first-sun": "set before the first comparison with the sun was run, kirchhoff whole-stack, 21 December 2026; the reasons are in `why` beside each"
   },
   "kind": "port-check",
@@ -30,7 +31,11 @@
       "about": "How GridLAB-D lays a TMY3 typical year on its clock, for the cases the sun reaches. The port reads the same EPW hours the same way, so that the two take the same weather.",
       "record_holds_from": ["1 h", "K", "gld-climate:2059-2073: in the hour from h:00, the climate takes the record of the hour that ends at h:00, the hour before, 'as TMY are summarized values for the preceding hour'"],
       "sun_at": ["1 h", "K", "gld-climate:915: the sun's place for a record is worked out at its hour's end"],
-      "position_step": ["1 arcmin", "K", "gld-climate:314-321 and 805-815: the latitude and longitude are cut to whole degrees, and the rest rounded to whole minutes of arc"]
+      "position_step": ["1 arcmin", "K", "gld-climate:314-321 and 805-815: the latitude and longitude are cut to whole degrees, and the rest rounded to whole minutes of arc"],
+      "kelvin_at_zero_celsius": ["273.14 K", "K", "gld-units:101, degC=K-273.14, where SI has 273.15"],
+      "rankine_at_zero_fahrenheit": ["459.65 degR", "K", "gld-units:102, degF=R-459.65, where the definition is 459.67"],
+      "kelvin_per_rankine": ["0.55555556", "K", "gld-units:100, R=0.55555556 K, where the definition is 5/9"],
+      "temperature_found": "The first case with the sun, on 21 December 2026, was 1.1 mK from GridLAB-D with the sun 1.6e-12 W apart: GridLAB-D's outdoor temperature at 5 degC was 41.001995994784068 degF, not 41. Its unit file's three rounded constants put every temperature it reads from a TMY file about 0.002 degF warm, so the port reads the same hours through the same three constants. A case the sun doesn't reach plays its temperatures to GridLAB-D in degF, which nothing converts."
     }
   },
   "limits": {

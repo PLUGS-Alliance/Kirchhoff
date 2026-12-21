@@ -1,7 +1,7 @@
 {
   "case": "new-two-storey-furnace",
   "sha256": {
-    "stations/home-gridlabd.json": "8e3077fa289f528de72748c6a8a9a552c9bf8b0aa3a0dfb6b813a44291c3c64f",
+    "stations/home-gridlabd.json": "0bb8b8a45eab1898b7726d11b1312b456435dfda6ca7b64b77a7037cb8fa994b",
     "places/houses/new-two-storey.json": "c8b4e6e740096c35bb7bd94382b3f3b557da50e93be03631e41ed79f6dfdd6c6",
     "places/houses/gridlabd-default.json": "d32d45a7366dec62eccf4166371dbc80658da8e56ce7bad0d273014416e147ef",
     "catalogue/parts/fridge-150W.json": "aa1271fa8304c5f78c94c7e428c80888bb584441c572f961bbb41a0333dadf4b",
