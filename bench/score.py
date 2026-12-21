@@ -273,6 +273,20 @@ def score(hand_in, out, reference=None, twin=ROOT / 'bazel-bin/twin/twin', worke
     return result
 
 
+def judged(device, out, twin, workers=8, tell=print, profile=None):
+    """Only the rooms of a device file already composed with the specification, for the Rattle engine (engine/), which
+    builds, composes, scores and stamps a hand-in itself and asks Python for the stations it can't run yet. Writes
+    OUT/judged.json: the completeness, every room, the weighted efficiency and each part's estimated temperature."""
+    out.mkdir(parents=True, exist_ok=True)
+    specification.use(profile)
+    _, whole, found, efficiency, temperatures = judge(device, out, twin, workers, tell)
+    told = {'completeness': whole, 'rooms': found, 'weighted_efficiency': efficiency, 'temperatures': [list(row) for row in temperatures] if temperatures else None}
+    (out / 'judged.json').write_text(json.dumps(told, indent=1) + '\n')
+    for raw in (out / 'decks').glob('*.raw'):
+        raw.unlink()
+    return told
+
+
 def main():
     ask = argparse.ArgumentParser()
     ask.add_argument('hand_in', type=pathlib.Path)
@@ -280,7 +294,12 @@ def main():
     ask.add_argument('--reference', type=pathlib.Path)
     ask.add_argument('--twin', type=pathlib.Path, default=ROOT / 'bazel-bin/twin/twin')
     ask.add_argument('--workers', type=int, default=8)
+    ask.add_argument('--judge', action='store_true', help='HAND_IN is a device file composed with the specification: run its rooms only, and write OUT/judged.json')
+    ask.add_argument('--profile')
     said = ask.parse_args()
+    if said.judge:
+        judged(json.loads(said.hand_in.read_text()), said.out, said.twin, said.workers, profile=said.profile)
+        return
     score(json.loads(said.hand_in.read_text()), said.out, said.reference, said.twin, said.workers)
 
 

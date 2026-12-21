@@ -1,8 +1,10 @@
 -- What the guard promises over any run of readings.
 
 from Prim.Native.Nat use suc, zero, ℕ, ◌+◌, ◌-◌, ◌<◌, ◌≤◌
-from Rattle.control.specs use ForgivesShort, NeverCriesWolf, NeverMisses, StaysOff, after, next, times
-from Rattle.control.types use Far, Good, Near, guard-Class, guard-Guard, guard-Limits
+from Rattle.control.specs use
+    ForgivesShort, NeverCriesWolf, NeverMisses, NeverMissesBand, PausesWhen, RidesThrough, StaysOff, after, allowed, band, next, pauses,
+    times
+from Rattle.control.types use Aside, Far, Good, High, Low, Sag, Swell, guard-Class, guard-Guard, guard-Limits
 from native.Bool use leb
 from std.Bool use Bool, cond, false, true
 from std.List use List, [], ◌++◌, ◌∷◌
@@ -49,3 +51,49 @@ waits l g (suc n) is less = waits l (next l g Good) n grind_qf grind_qf
 
 pub stays_off : StaysOff
 stays_off l g n is none less = waits l g n is (omega only (none, less))
+
+-- With `left` readings of a band to go before the count that the profile allows, one more than that trips it.
+band_counts : (l : guard-Limits) (g : guard-Guard) (c : guard-Class) (left : ℕ) → (c ≡ Good → ⊥) → allowed l c ≤ g.near + left
+    → (after l g (times (suc left) c)).tripped ≡ true
+band_counts l g Good left isnt near = absurd (isnt refl)
+band_counts l g Low zero isnt near = grind_qf
+band_counts l g Low (suc left) isnt near = band_counts l (next l g Low) Low left isnt grind_qf
+band_counts l g High zero isnt near = grind_qf
+band_counts l g High (suc left) isnt near = band_counts l (next l g High) High left isnt grind_qf
+band_counts l g Aside zero isnt near = grind_qf
+band_counts l g Aside (suc left) isnt near = band_counts l (next l g Aside) Aside left isnt grind_qf
+band_counts l g Far zero isnt near = grind_qf
+band_counts l g Far (suc left) isnt near = band_counts l (next l g Far) Far left isnt grind_qf
+band_counts l g Sag zero isnt near = grind_qf
+band_counts l g Sag (suc left) isnt near = band_counts l (next l g Sag) Sag left isnt grind_qf
+band_counts l g Swell zero isnt near = grind_qf
+band_counts l g Swell (suc left) isnt near = band_counts l (next l g Swell) Swell left isnt grind_qf
+
+pub never_misses_band : NeverMissesBand
+never_misses_band l g before c isnt =
+    ap (λ z. z.tripped) (after_both l g before (times (suc (allowed l c)) c))
+      ∙ band_counts l (after l g before) c (allowed l c) isnt omega
+
+-- A band's readings, fewer than it allows, from a guard that hasn't tripped.
+band_short : (l : guard-Limits) (g : guard-Guard) (c : guard-Class) (n : ℕ)
+    → g.tripped ≡ false → (c ≡ Far → ⊥) → g.near + n ≤ allowed l c → (after l g (times n c)).tripped ≡ false
+band_short l g c zero is isnt near = is
+band_short l g Good (suc n) is isnt near = absurd (omega only (near))
+band_short l g Low (suc n) is isnt near = band_short l (next l g Low) Low n grind_qf isnt grind_qf
+band_short l g High (suc n) is isnt near = band_short l (next l g High) High n grind_qf isnt grind_qf
+band_short l g Aside (suc n) is isnt near = band_short l (next l g Aside) Aside n grind_qf isnt grind_qf
+band_short l g Far (suc n) is isnt near = absurd (isnt refl)
+band_short l g Sag (suc n) is isnt near = band_short l (next l g Sag) Sag n grind_qf isnt grind_qf
+band_short l g Swell (suc n) is isnt near = band_short l (next l g Swell) Swell n grind_qf isnt grind_qf
+
+pub rides_through : RidesThrough
+rides_through l g c n is isnt less = band_short l (next l g Good) c n grind_qf isnt (omega only (less))
+
+pub pauses_when : PausesWhen
+pauses_when l g Good = refl
+pauses_when l g Low = refl
+pauses_when l g High = refl
+pauses_when l g Aside = refl
+pauses_when l g Far = refl
+pauses_when l g Sag = refl
+pauses_when l g Swell = refl

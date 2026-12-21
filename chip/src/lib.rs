@@ -10,9 +10,13 @@
 mod cpu;
 mod decode;
 mod parts;
+mod store;
 
 use crate::decode::{Op, FRESH};
 use crate::parts::{Adc, Clocks, Core, Node, Pads, Timer, Watchdog, FIVE};
+use crate::store::{Programmer, ONCE_SIZE, PROGRAMMER};
+
+pub use crate::store::ONCE;
 
 pub const FLASH: u32 = 0x0800_0000;
 pub const RAM: u32 = 0x2000_0000;
@@ -117,6 +121,11 @@ pub struct Chip {
     dice: u64,
     /// What the factory set: the options, the pages that can't be written, and where the chip starts.
     locks: [u32; 3],
+    /// The one-time area, and the flash interface's program step. Pins held from outside, and at which level.
+    once: Vec<u8>,
+    programmer: Programmer,
+    strapped: [u32; 2],
+    strap_level: [u32; 2],
     /// The memory protection: whether it is on, which block is chosen, and each block's base and setting. And the blocks that can't be
     /// written now, by their first place and their length.
     fenced: bool,
@@ -157,7 +166,7 @@ impl Chip {
         let slots = flash.len() / 2;
         let mut nodes = [parts::QUIET; 8];
         for k in 0..8 {
-            nodes[k] = Node { volts: 0.0, source: 0.0, ohms: sources[k].0, farads: sources[k].1 };
+            nodes[k] = Node { volts: 0.0, source: 0.0, ohms: sources[k].0, farads: sources[k].1, at: 0 };
         }
         let mut chip = Chip {
             facts,
@@ -196,7 +205,7 @@ impl Chip {
             dog: parts::DOG,
             nodes,
             dice: 1,
-            locks: Chip::LOCKED, fenced: false, block: 0, blocks: [[0; 2]; 8], shut: [(0, 0); 8], shuts: 0,
+            locks: Chip::LOCKED, once: vec![0xFF; ONCE_SIZE], programmer: PROGRAMMER, strapped: [0; 2], strap_level: [0; 2], fenced: false, block: 0, blocks: [[0; 2]; 8], shut: [(0, 0); 8], shuts: 0,
             notes: Vec::new(),
             lost: false,
             resets: 0,
@@ -283,30 +292,47 @@ impl Chip {
         }
     }
 
-    /// The voltage that drives a pin of port A, past its resistance.
+    /// The voltage that drives a pin of port A, past its resistance, from now on.
     pub fn drive(&mut self, pin: usize, volts: f64) {
+        let now = self.now();
+        self.follow(pin, now, 0.0);
         self.nodes[pin].source = volts;
     }
 
     /// Lets every pin that reads settle at what drives it.
     pub fn settle(&mut self) {
+        let now = self.now();
         for node in &mut self.nodes {
             node.volts = node.source;
+            node.at = now;
         }
+    }
+
+    /// The femtoseconds since power came on at a count of cycles, at the clock of now.
+    pub(crate) fn at_cycle(&self, cycle: u64) -> u64 {
+        if cycle > self.since_cycle { self.since + (cycle - self.since_cycle) * self.long } else { self.since }
+    }
+
+    /// Lets a pin that reads follow what drives it, past its resistance, up to a time in femtoseconds. `more` is a capacitance that
+    /// stands on the pin meanwhile, as the converter's own does while it samples. A pin is brought up to the time when it is read or
+    /// its source changes, so that the time of a reading counts to the femtosecond, and not to the step at which the twin drives it.
+    pub(crate) fn follow(&mut self, pin: usize, to: u64, more: f64) {
+        let node = &mut self.nodes[pin];
+        if to <= node.at {
+            return;
+        }
+        let slow = node.ohms * (node.farads + more);
+        if slow > 0.0 {
+            node.volts += (node.source - node.volts) * (1.0 - (-((to - node.at) as f64 / FIVE) / slow).exp());
+        } else {
+            node.volts = node.source;
+        }
+        node.at = to;
     }
 
     /// Runs on for so many seconds.
     pub fn run(&mut self, seconds: f64) {
         self.goal += (seconds * FIVE) as u64;
-        for k in 0..8 {
-            let node = &mut self.nodes[k];
-            let slow = node.ohms * node.farads;
-            if slow > 0.0 {
-                node.volts += (node.source - node.volts) * (1.0 - (-seconds / slow).exp());
-            } else {
-                node.volts = node.source;
-            }
-        }
         if self.stopped {
             self.frozen();
         } else {
@@ -374,6 +400,8 @@ impl Chip {
             self.ram[(at - RAM) as usize]
         } else if at >= FLASH && ((at - FLASH) as usize) < self.flash.len() {
             self.flash[(at - FLASH) as usize]
+        } else if Chip::in_once(at, 1) {
+            self.once[(at - ONCE) as usize]
         } else {
             0
         }

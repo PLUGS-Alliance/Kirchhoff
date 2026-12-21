@@ -5,6 +5,10 @@
 //! clocks, the timers, the converters, the pins, a small kernel with three tasks, and a watchdog.
 //!
 //! The rule for every fault is the same: turn the drivers off, and stay off until five minutes of good mains have passed.
+//!
+//! The program carries a settings profile for each utility it is sold under. The first start of a locked chip reads a wire link
+//! at the factory header J3 and writes its choice to the chip's one-time area. Every later start reads that alone, so neither a
+//! changed link nor anything else changes it. Without a choice the inverter never feeds.
 
 #![no_std]
 #![no_main]
@@ -75,6 +79,11 @@ static SEEN: AtomicU32 = AtomicU32::new(0);
 const HOT: u32 = 1;
 const SPOILED: u32 = 2;
 const UNLOCKED: u32 = 4;
+const NO_PROFILE: u32 = 8;
+
+/// The settings profile that this chip keeps, by its place in `PROFILES`, or 255 for none.
+#[no_mangle]
+static PROFILE: AtomicU32 = AtomicU32::new(255);
 
 fn port(pin: Pin, register: u32) -> Register {
     Register(PORTS[pin.port] + register)
@@ -230,7 +239,7 @@ extern "C" fn watch() -> ! {
 
 /// Says what the inverter does. While it feeds the wires it is lit, with a short wink for each tenth of the rated power, and then a pause.
 /// While it waits it blinks slowly. If something is wrong, it gives so many flashes as its number, and then a longer pause: 1 to 4 for the
-/// relays' contacts, 5 for heat, 6 for a damaged program, 7 for a chip that the factory hasn't locked.
+/// relays' contacts, 5 for heat, 6 for a damaged program, 7 for a chip that the factory hasn't locked, 8 for no settings profile.
 extern "C" fn lamp() -> ! {
     let mut count = 0u32;
     loop {
@@ -239,7 +248,7 @@ extern "C" fn lamp() -> ! {
         let waits = Register(PORTS[DISABLE.port] + 0x14).get() >> DISABLE.number & 1 == 1;
         let hold = HOLD.load(Relaxed);
         let flaw = FLAW.load(Relaxed);
-        let wrong = if hold & UNLOCKED != 0 { 7 } else if hold & SPOILED != 0 { 6 } else if flaw != 0 { flaw } else if hold != 0 { 5 } else { 0 };
+        let wrong = if hold & UNLOCKED != 0 { 7 } else if hold & NO_PROFILE != 0 { 8 } else if hold & SPOILED != 0 { 6 } else if flaw != 0 { flaw } else if hold != 0 { 5 } else { 0 };
         let place = count % 48;
         let lit = if wrong != 0 {
             place & 3 < 2 && place >> 2 < wrong
@@ -404,12 +413,23 @@ extern "C" fn main() -> ! {
         output(pin);
     }
     clocks();
+    let lock = locked();
+    let mut settings = SETTINGS;
+    match chosen(lock) {
+        Some(k) => {
+            settings.limits = PROFILES[k];
+            PROFILE.store(k as u32, Relaxed);
+        }
+        None => {
+            HOLD.fetch_or(NO_PROFILE, Relaxed);
+        }
+    }
     unsafe {
-        (*SETUP.0.get()).write(SETTINGS);
-        (*CONTROLLER.0.get()).write(Controller::new(&SETTINGS));
+        (*SETUP.0.get()).write(settings);
+        (*CONTROLLER.0.get()).write(Controller::new(&settings));
     }
     guard_memory();
-    if !locked() {
+    if !lock {
         HOLD.fetch_or(UNLOCKED, Relaxed);
     }
     timers();
@@ -431,6 +451,80 @@ extern "C" fn main() -> ! {
 /// page of it can be written. A chip that isn't locked could hold any program, so this one refuses to feed the wires from it.
 fn locked() -> bool {
     FLASH_OPTR.get() & 0x0C00_00FF == 0x0800_00CC && FLASH_WRP1AR.get() & 0x003F_003F == 0x003F_0000 && FLASH_SEC1R.get() & 1 << 16 != 0
+}
+
+/// What a record of the choice holds in its first word, besides the profile's place. The second word is the first turned over.
+const MARK: u32 = 0x5A5A_0000;
+
+/// The settings profile that this chip keeps. A record in the one-time area says which. If there is none yet and the chip is
+/// locked, the wire link at the header picks one, and the record is written: from then on it stays. A record that doesn't read
+/// right, a link that picks none, or a chip that isn't locked yet, and there is no profile.
+fn chosen(lock: bool) -> Option<usize> {
+    let record = |k: u32| unsafe { ((ONE_TIME + 4 * k) as *const u32).read_volatile() };
+    if record(0) == 0xFFFF_FFFF && record(1) == 0xFFFF_FFFF {
+        let k = strap()?;
+        if !lock {
+            return None;
+        }
+        write_once(MARK | k as u32, !(MARK | k as u32));
+    }
+    let (first, second) = (record(0), record(1));
+    let k = (first & 0xFF) as usize;
+    if second != !first || first & 0xFFFF_FF00 != MARK || k >= PROFILES.len() {
+        return None;
+    }
+    Some(k)
+}
+
+/// The header J3 holds the debug port's two pins, IO and CK, beside the supply V and the ground G. A wire from one of the two to
+/// V or to G picks a profile: IO to G the first, IO to V the second, CK to G the third, CK to V the fourth. No wire, or two, picks
+/// none. Each pin is read pulled up and then pulled down: a wire holds it either way, and an open pin follows the pull.
+fn strap() -> Option<usize> {
+    const IO: u32 = 13;
+    const CK: u32 = 14;
+    let a = PORTS[0];
+    let (modes, pulls) = (Register(a + MODER).get(), Register(a + PUPDR).get());
+    let both = 3 << 2 * IO | 3 << 2 * CK;
+    Register(a + MODER).set(modes & !both);
+    Register(a + PUPDR).set(pulls & !both | 1 << 2 * IO | 1 << 2 * CK);
+    pause(100 * CYCLES_IN_MICROSECOND);
+    let up = Register(a + IDR).get();
+    Register(a + PUPDR).set(pulls & !both | 2 << 2 * IO | 2 << 2 * CK);
+    pause(100 * CYCLES_IN_MICROSECOND);
+    let down = Register(a + IDR).get();
+    Register(a + PUPDR).set(pulls);
+    Register(a + MODER).set(modes);
+    // For each pin: open, or held low, or held high.
+    let held = |pin: u32| -> Option<Option<bool>> {
+        match (up >> pin & 1, down >> pin & 1) {
+            (1, 0) => Some(None),
+            (0, 0) => Some(Some(false)),
+            (1, 1) => Some(Some(true)),
+            _ => None,
+        }
+    };
+    match (held(IO)?, held(CK)?) {
+        (Some(false), None) => Some(0),
+        (Some(true), None) => Some(1),
+        (None, Some(false)) => Some(2),
+        (None, Some(true)) => Some(3),
+        _ => None,
+    }
+}
+
+/// Writes one double word at the start of the one-time area, by the flash's program step.
+fn write_once(low: u32, high: u32) {
+    FLASH_KEYR.set(0x4567_0123);
+    FLASH_KEYR.set(0xCDEF_89AB);
+    while FLASH_SR.get() & 1 << 16 != 0 {}
+    FLASH_SR.set(0xFFFF);
+    FLASH_CR.set(1);
+    unsafe {
+        (ONE_TIME as *mut u32).write_volatile(low);
+        ((ONE_TIME + 4) as *mut u32).write_volatile(high);
+    }
+    while FLASH_SR.get() & 1 << 16 != 0 {}
+    FLASH_CR.set(1 << 31);
 }
 
 /// From here on the limits are read-only for everything in the chip, and a write to them is a crash. The controller can be written only

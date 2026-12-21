@@ -1,0 +1,16 @@
+load("@rattle//bazel:rules.bzl", "rattle_library", "rattle_test")
+
+# What bench/keep.py keeps of a scored design, and its table. Pure: no file.
+rattle_library(
+    name = "keep_core",
+    visibility = ["//visibility:public"],
+    deps = [
+        "//pyjson",
+        "@rattle//library/std",
+    ],
+)
+
+rattle_test(
+    name = "keep_core_test",
+    crate = ":keep_core",
+)

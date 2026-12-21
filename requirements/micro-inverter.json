@@ -100,7 +100,7 @@
     "url": ""
    },
    "state": "checked",
-   "how": "Checked on healthy mains by BC Hydro's table. Quebec asks for much longer, and that isn't covered.",
+   "how": "Checked on healthy mains by BC Hydro's table. Quebec asks for much longer. Its profile has its own trip test station, which holds the mains in each band of its tables, and on the chip's model one such run at 61.61 Hz tripped after 25.5 s, where it has to stay for 90 s: open gap 28 of GAPS.md.",
    "to_do": "",
    "checks": [
     {
@@ -125,8 +125,8 @@
     "url": ""
    },
    "state": "checked",
-   "how": "It holds for the standard's test load, and fails with a motor in the house. The standard test has no motor.",
-   "to_do": "Another way to notice the island, such as a step in the phase.",
+   "how": "It holds for the standard's test load, and in the twin with a second inverter or one of four kinds of motor in the house: the file's motor, the same with a flywheel, a fridge's compressor and a fan behind its own drive. The standard test has no motor.",
+   "to_do": "Figures for the new motors from a maker or a test, for most of them are guesses. A house with several motors at once.",
    "checks": [
     {
      "room": "trip",
@@ -139,6 +139,18 @@
     {
      "room": "house",
      "what": "longest island with a motor in the house"
+    },
+    {
+     "room": "house",
+     "what": "longest island with a motor with a flywheel"
+    },
+    {
+     "room": "house",
+     "what": "longest island with a fridge compressor"
+    },
+    {
+     "room": "house",
+     "what": "longest island with a fan behind its own drive"
     }
    ]
   },
@@ -178,8 +190,8 @@
     "url": ""
    },
    "state": "checked",
-   "how": "",
-   "to_do": "",
+   "how": "Under Hydro-Québec's profile it fails. A pulled plug looks like a deep sag, so the inverter pauses with its contacts closed, and the filter's charge stays on the blades until the bleeders take it: over 34 V for up to 0.78 s. Open gap 28 of GAPS.md.",
+   "to_do": "Tell a pulled plug from a deep sag, or open the contacts in a pause, or bleed the filter faster. PLUGS decides what the class asks of a unit that pauses.",
    "checks": [
     {
      "room": "unplugged",
@@ -192,6 +204,10 @@
     {
      "room": "jump",
      "what": "time from pulling the plug until the blades have under 34 V for good, with the neutral"
+    },
+    {
+     "room": "jump-hydro-quebec",
+     "what": "time from pulling the plug until the blades have under 34 V for good"
     }
    ]
   },
@@ -646,9 +662,51 @@
     "read": "own text",
     "url": "https://pannes.hydroquebec.com/data/transenergie/pdf/E_12-07_10juil2025.pdf"
    },
-   "state": "open",
-   "how": "Locked: the settings are built in, read-only, and no page of the chip can be written. But only BC Hydro's are there. Quebec's can't be had by changing numbers. Its Tables 2 to 5 want the inverter to pause and stay ready for a second under 50 % of the voltage, and to go on from 55.5 to 61.7 Hz. This program stops in both.",
-   "to_do": "A program with a pause, and a wider band of frequency. Then each test of the island again, for a wide band makes an island harder to see."
+   "state": "checked",
+   "how": "One program carries four profiles: BC Hydro, Hydro-Québec, FortisAlberta and Hydro One, from the class's settings_by_utility. Hydro-Québec's pauses under 51 % and from 109 % of the voltage: no power, the relays closed, and it goes on when the mains come back. A wire link at the factory header J3 picks the profile at the first start of a locked chip, and the chip's one-time area keeps it. The unit has no radio, no app and no update, so the owner, an app and a cloud have no way in. The firmware test station tried 9 changes after the first start under each profile, and none took. Each profile's longest island is judged by its own limit: 0.16 s for BC Hydro, and the class's 2 s for the others. Hydro-Québec's trip test station still fails on two other counts on the chip's model, which open gap 28 of GAPS.md describes.",
+   "to_do": "Log each try to change the profile, as the class's check asks, and show the profile on the lamp. Each utility's own wait before it reconnects. Hydro-Québec's band from 61.5 to 61.7 Hz on the chip.",
+   "checks": [
+    {
+     "room": "firmware",
+     "what": "changes after the first start that change the settings profile"
+    },
+    {
+     "room": "firmware",
+     "what": "new chips that keep another profile than their link picks"
+    },
+    {
+     "room": "trip-bc-hydro",
+     "what": "longest island"
+    },
+    {
+     "room": "trip-deep-short-bc-hydro",
+     "what": "longest island in the deep search"
+    },
+    {
+     "room": "trip-hydro-quebec",
+     "what": "longest island"
+    },
+    {
+     "room": "trip-deep-short-hydro-quebec",
+     "what": "longest island in the deep search"
+    },
+    {
+     "room": "trip-fortisalberta",
+     "what": "longest island"
+    },
+    {
+     "room": "trip-deep-short-fortisalberta",
+     "what": "longest island in the deep search"
+    },
+    {
+     "room": "trip-hydro-one",
+     "what": "longest island"
+    },
+    {
+     "room": "trip-deep-short-hydro-one",
+     "what": "longest island in the deep search"
+    }
+   ]
   },
   {
    "part": "secure",

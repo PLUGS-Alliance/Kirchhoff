@@ -1,0 +1,81 @@
+{
+ "about": "The grading engine's own facts (engine/README.md). The engine's code holds methods: compose, run, collect, score, stamp. This file holds what it runs and what it names: the stations each kind of design goes through and which adapter runs each, the files the stamp hashes, and which graders are proved. Every grade names this file by its sha256 in the stamp's inputs.",
+ "design": {
+  "about": "A design file that has both of these is a whole device file; anything else is a hand-in, as bench/grade.py's kind() tells them apart.",
+  "device_has": ["types", "nets"]
+ },
+ "stations": {
+  "about": "The stations a kind of design goes through, in order, and the adapter behind each. `twin` starts the twin's program on the composed device file; `python` asks bench/score.py --judge for the rooms that are not in Rattle yet (the ngspice rooms, the trip room with its rewrite of the hand-in, the stage and the heat estimate); `gates` runs the Rattle crate gates/ in the engine's own process. A command line or an MCP call may name other stations of the device's adapter.",
+  "device": {"by": "twin", "run": ["schematic", "trip-quick", "relay-quick", "jump-quick", "sun-quick", "wave-quick", "house-quick"]},
+  "hand-in": {"run": [
+   {"id": "stage", "by": "python"},
+   {"id": "ratings", "by": "gates", "says": "steady currents and voltages beside the sheets"},
+   {"id": "loads", "by": "python"},
+   {"id": "surge", "by": "python"},
+   {"id": "closing", "by": "python"},
+   {"id": "weld", "by": "python"},
+   {"id": "sensing", "by": "python"},
+   {"id": "unplugged", "by": "python"},
+   {"id": "noise", "by": "python"},
+   {"id": "trip", "by": "python"},
+   {"id": "heat", "by": "python"}
+  ],
+  "completeness": "gates"},
+  "list": "bench/stations.json"
+ },
+ "adapters": {
+  "twin": {"program": "bazel-bin/twin/twin", "answer": "findings-{base}.json", "base_ends_at": "-", "keep_said": 400},
+  "python": {"program": "python3", "arguments": ["bench/score.py", "{device}", "{out}", "--judge", "--twin", "{twin}", "--workers", "{workers}", "--profile", "{profile}"], "answer": "judged.json", "rooms": "rooms", "completeness": "completeness", "efficiency": "weighted_efficiency", "temperatures": "temperatures"},
+  "gates": {"kinds": "bench/kinds.json", "functions": "bench/functions.json", "board": "bench/board.json", "ratings_round": 3},
+  "family": {"family": "bench/family.json", "kinds": "bench/kinds.json", "pins": "family/pins.json", "catalogue": "bench/catalogue/parts.json", "catalogue_key": "parts", "reference_key": "reference"}
+ },
+ "score": {
+  "about": "bench/score.py's score of a hand-in: completeness x the weighted geometric mean of five figures, each against the reference's and held in [least_ratio, most_ratio]. The weights are PLUGS's (a placeholder today); `better` says which way each figure is better. The least margin leaves out the rooms and the findings named here, as score.py does.",
+  "weights": "bench/weights.json",
+  "weights_key": "index",
+  "better": {"loss": "less", "margin": "more", "heat": "more", "price": "less", "mass": "less"},
+  "least_ratio": 0.3333333333333333,
+  "most_ratio": 3.0,
+  "floor": 0.01,
+  "hot_air": "hot_air",
+  "margin": {"leave_out_rooms": ["heat", "stage", "ratings"], "leave_out_words": ["false", "healthy"], "decibels": "dB"},
+  "digits": {"score": 4, "progress": 4, "index": 4, "figures": 5, "ratios": 4, "seconds": 1}
+ },
+ "bill": {
+  "about": "What the parts that a hand-in brings cost and weigh, as bench/score.py's bill() works it out. Plain parts have no catalogue entry, so their price and mass are these; a wound core adds its winding. The control board is the same for every hand-in, so its parts (marked as bench/family.json's builder.names.board_mark says) are left out. The figures are score.py's constants, moved here; they are guesses (?) as score.py holds them, without a source.",
+  "plain": {"res": ["0.01 USD", "0.1 g", "?"], "ceramic": ["0.10 USD", "0.2 g", "?"], "shunt": ["0.15 USD", "0.1 g", "?"]},
+  "times": {"resistor-3W": 3},
+  "winding": ["1.5 USD", "25 g", "?"],
+  "wound": "core",
+  "board_mark": ["builder", "names", "board_mark"]
+ },
+ "stamp": {
+  "about": "What the stamp names by hash, as stages/common.py's stamp() does: the graders' files, the pool, the weights and the requirement rows. The grader list is stages/common.py's GRADER, copied; a change to one must be made to the other until stages/ reads this file. The engine adds every input file it read, by path and sha256, and the graders' proof states below.",
+  "graders": ["bench/*.py", "bench/kinds.json", "bench/functions.json", "bench/board.json", "bench/family.json", "stages/*.py", "places/*.json", "twin/src/*.rs", "control/src/*.rt", "control/specs/*.antt", "firmware/src/*.rs", "board/src/*.rt", "circuit/src/*.rt", "draw/src/*", "draw/specs/*.antt", "place/src/*"],
+  "pool": ["bench/faults", "results/faults", "stages/pool"],
+  "pool_files": ".json",
+  "weights": "bench/weights.json",
+  "tests": "requirements/{class}.json",
+  "digits": 12
+ },
+ "proved": {
+  "about": "Which graders are proved, by crate, as PROOF.md sorts them: proved (Rattle checks the code against a written specification), checked (Rattle proves it memory-safe and free of overflow only), not proved (built with proved = False, or not Rattle). The engine refuses a stamp that calls a crate proved or checked when its Bazel rule says proved = False. `in` says which kinds of design a grader judges.",
+  "graders": [
+   {"crate": "//engine:engine", "state": "checked", "proved": "the stamp's two checks (engine/src/seal.rt): a sealed stamp names every key it must, and every input file read, with its sha256", "in": ["device", "hand-in"]},
+   {"crate": "//spec/core:spec_core", "state": "checked", "proved": "which figure a limit is (spec/core/src/select.rt)", "in": ["device", "hand-in"]},
+   {"crate": "//sha256:sha256", "state": "checked", "proved": "the word functions and a round of FIPS 180-4", "in": ["device", "hand-in"]},
+   {"crate": "//json:json", "state": "checked", "in": ["device", "hand-in"]},
+   {"crate": "//twin:twin", "state": "checked", "in": ["device", "hand-in"]},
+   {"crate": "//board:board", "state": "proved", "proved": "distances, copper against schematic and fuse", "in": ["device"]},
+   {"crate": "//circuit:circuit", "state": "proved", "proved": "wiring, insulation, voltage limits", "in": ["device"]},
+   {"crate": "//units:units", "state": "proved", "proved": "exact units", "in": ["device"]},
+   {"crate": "//control:control", "state": "checked", "proved": "the trip guard never misses a trip and never trips falsely", "in": ["device", "hand-in"]},
+   {"crate": "//family:family", "state": "checked", "proved": "what a built device holds (holds.rt) and the isolation rule (apart.rt)", "in": ["hand-in"]},
+   {"crate": "//gates:gates", "state": "checked", "proved": "the score's decision (gate.rt) and its properties over the reals", "in": ["hand-in"]},
+   {"crate": "//spec/pinned:spec_pinned", "state": "not proved", "why": "it starts git through //run, which calls the C library", "in": ["device", "hand-in"]},
+   {"crate": "//run:run", "state": "not proved", "why": "it calls the C library's posix_spawnp", "in": ["device", "hand-in"]},
+   {"crate": "//engine:adapters", "state": "not proved", "why": "it reads files and starts programs through //run", "in": ["device", "hand-in"]},
+   {"crate": "bench/score.py --judge", "state": "not proved", "why": "Python: the ngspice rooms, the trip room, the stage and the heat estimate, until the twin judges any design of the family", "in": ["hand-in"]}
+  ]
+ }
+}

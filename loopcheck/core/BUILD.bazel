@@ -1,0 +1,20 @@
+load("@rattle//bazel:rules.bzl", "rattle_library", "rattle_test")
+
+# The loop review's gates and measures: pure, with no file and no clock. Gate 1 is proved (src/stamp.rt).
+rattle_library(
+    name = "loopcheck_core",
+    srcs = glob(["src/**"]),
+    proofs = glob(["proofs/**"]),
+    specs = glob(["specs/**"]),
+    visibility = ["//visibility:public"],
+    deps = [
+        "//clock",
+        "//pyjson",
+        "@rattle//library/std",
+    ],
+)
+
+rattle_test(
+    name = "loopcheck_core_test",
+    crate = ":loopcheck_core",
+)

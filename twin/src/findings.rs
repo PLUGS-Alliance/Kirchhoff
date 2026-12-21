@@ -82,7 +82,21 @@ pub fn not_run(out: &str, room: &str, why: &str) -> Result<bool, String> {
     Ok(true)
 }
 
+/// What each station's name carries under a settings profile, such as `-hydro-quebec`: the name that stands after the
+/// device file's, in the twin's first argument.
+fn suffix() -> String {
+    match std::env::args().nth(1) {
+        Some(first) => match first.rsplit_once(':') {
+            Some((_, name)) if !name.contains('/') && !name.is_empty() => format!("-{}", name),
+            _ => String::new(),
+        },
+        None => String::new(),
+    }
+}
+
 fn write(out: &str, room: &str, verdict: &str, says: &str, rows: &Vec<String>, figures: &str) -> Result<(), String> {
+    let named = format!("{}{}", room, suffix());
+    let room = named.as_str();
     let more = if figures.len() == 0 { String::new() } else { format!(",\n  \"figures\": {{\n{}\n  }}", figures) };
     save(out, &format!("findings-{}.json", room), &format!(
         "{{\n  \"room\": \"{}\",\n  \"verdict\": \"{}\",\n  \"says\": \"{}\",\n  \"findings\": [\n{}\n  ]{}\n}}\n", room, verdict, says, rows.join(",\n"), more

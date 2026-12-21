@@ -208,6 +208,34 @@ def default(strict=False):
     return _LOADED[strict]
 
 
+DEVICE = ROOT / 'devices' / 'micro-inverter.json'
+
+
+def composed_data(design, profile=None, strict=False):
+    """The design with the specification's rules beside it. A design that holds rules already was composed before, and
+    comes back as it is."""
+    if 'rules' in design:
+        return design
+    return default(strict).compose(design, profile)
+
+
+def composed_path(design_path=DEVICE, folder=None, profile=None, strict=False):
+    """A file of the design composed with the specification, for a program that reads the rules from the device file, as
+    the twin does. It is written to FOLDER (out/composed/ by default) under the design's own name, and its path returned.
+    A design file that holds rules already is returned as it is."""
+    design_path = pathlib.Path(design_path)
+    design = json.loads(design_path.read_text())
+    if 'rules' in design:
+        return design_path
+    folder = pathlib.Path(folder) if folder else ROOT / 'out' / 'composed'
+    out = folder / design_path.name
+    if out.resolve() == design_path.resolve():
+        raise Refused(f'composing {design_path} would write over it')
+    folder.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(composed_data(design, profile, strict), indent=2, ensure_ascii=False) + '\n')
+    return out
+
+
 def compose_file(design_path, out_path, profile=None, strict=False):
     spec = default(strict)
     design = json.loads(pathlib.Path(design_path).read_text())

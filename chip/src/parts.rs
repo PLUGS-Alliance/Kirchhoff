@@ -7,16 +7,18 @@ use crate::{Chip, Out, Tick};
 pub const FIVE: f64 = 1.0e15;
 const NEVER: u64 = u64::MAX;
 
-/// What drives a pin that reads: a voltage behind a resistance, with a capacitor at the pin.
+/// What drives a pin that reads: a voltage behind a resistance, with a capacitor at the pin. `volts` is what the pin holds at `at`
+/// femtoseconds.
 #[derive(Clone, Copy)]
 pub struct Node {
     pub volts: f64,
     pub source: f64,
     pub ohms: f64,
     pub farads: f64,
+    pub at: u64,
 }
 
-pub const QUIET: Node = Node { volts: 0.0, source: 0.0, ohms: 0.0, farads: 0.0 };
+pub const QUIET: Node = Node { volts: 0.0, source: 0.0, ohms: 0.0, farads: 0.0, at: 0 };
 
 #[derive(Clone, Copy)]
 pub struct Clocks {
@@ -31,7 +33,7 @@ pub struct Clocks {
     failed: bool,
     pub crystal_at: u64,
     pub loop_at: u64,
-    access: u32,
+    pub(crate) access: u32,
     /// Set once the supply of the core is up to the highest speed.
     boost: bool,
     cracked: bool,
@@ -210,6 +212,7 @@ impl Chip {
         self.common = 0;
         self.amp = 0;
         self.dog = DOG;
+        self.programmer = crate::store::PROGRAMMER;
         self.stopped = false;
         self.stuck = false;
     }
@@ -366,6 +369,8 @@ impl Chip {
                 if self.pads.mode[0] >> (2 * pin) & 3 != 3 {
                     self.note(format!("the converter reads PA{}, which isn't set as an analog pin", pin));
                 }
+                let when = self.at_cycle(at);
+                self.follow(pin, when, 0.0);
                 let hold = self.facts.hold;
                 let node = &mut self.nodes[pin];
                 node.volts = (node.volts * node.farads + self.adc[k].held * hold) / (node.farads + hold);
@@ -377,8 +382,13 @@ impl Chip {
         }
         if self.adc[k].stage == 1 {
             let volts = match self.behind(k, channel) {
-                Some(pin) => self.nodes[pin].volts,
-                None => if k == 0 && channel == 13 { self.amplified() } else {
+                Some(pin) => {
+                    // The capacitor has stood on the pin since the sampling began, and both follow what drives the pin.
+                    let (when, hold) = (self.at_cycle(at), self.facts.hold);
+                    self.follow(pin, when, hold);
+                    self.nodes[pin].volts
+                }
+                None => if k == 0 && channel == 13 { self.amplified(at) } else {
                     self.note(format!("converter {} reads channel {}, which has no pin here", k + 1, channel));
                     0.0
                 },
@@ -430,8 +440,8 @@ impl Chip {
         }
     }
 
-    /// What leaves the amplifier: the first pin's voltage, 32 times as large if it's set so.
-    fn amplified(&mut self) -> f64 {
+    /// What leaves the amplifier at a count of cycles: the first pin's voltage, 32 times as large if it's set so.
+    fn amplified(&mut self, at: u64) -> f64 {
         let set = self.amp;
         if set & 1 == 0 || set >> 8 & 1 == 0 || set >> 5 & 3 != 2 || set >> 2 & 3 != 0 || set & 2 != 0 {
             self.note(String::from("the converter reads the amplifier, which isn't on and joined to it"));
@@ -446,6 +456,8 @@ impl Chip {
             5 => 64.0,
             _ => 1.0,
         };
+        let when = self.at_cycle(at);
+        self.follow(1, when, 0.0);
         self.nodes[1].volts * gain
     }
 
@@ -460,6 +472,30 @@ impl Chip {
             sum += (word >> 43) as f64 + (word >> 22 & 0x1F_FFFF) as f64 + (word >> 1 & 0x1F_FFFF) as f64;
         }
         (sum / 2097152.0 - 4.5) / 1.5 * 1.7320508075688772
+    }
+
+    /// What a port's pins read. A pin that drives reads its own level. One that doesn't reads what holds it from outside, or
+    /// else its pull: up or down, and with none the level it was last told.
+    fn input(&self, port: usize) -> u32 {
+        let mut word = 0;
+        for pin in 0..16 {
+            let bit = 1 << pin;
+            let high = if self.pads.mode[port] >> (2 * pin) & 3 == 1 {
+                self.pads.level[port] & bit != 0
+            } else if self.strapped[port] & bit != 0 {
+                self.strap_level[port] & bit != 0
+            } else {
+                match self.pads.pull[port] >> (2 * pin) & 3 {
+                    1 => true,
+                    2 => false,
+                    _ => self.pads.level[port] & bit != 0,
+                }
+            };
+            if high {
+                word |= bit;
+            }
+        }
+        word
     }
 
     /// The level that a pin drives, or nothing if it drives none.
@@ -589,13 +625,7 @@ impl Chip {
                 0x94 => self.clocks.cause,
                 _ => return None,
             },
-            0x400220 => match low {
-                0x00 => self.clocks.access,
-                0x20 => self.locks[0],
-                0x2C => self.locks[1],
-                0x70 => self.locks[2],
-                _ => return None,
-            },
+            0x400220 => return self.ask_flash(low),
             0x400070 => match low {
                 0x00 => 0x200,
                 0x14 => 0,
@@ -609,7 +639,8 @@ impl Chip {
                     0x04 => self.pads.kind[k],
                     0x08 => self.pads.speed[k],
                     0x0C => self.pads.pull[k],
-                    0x10 | 0x14 => self.pads.level[k],
+                    0x10 => self.input(k),
+                    0x14 => self.pads.level[k],
                     0x20 => self.pads.role[k][0],
                     0x24 => self.pads.role[k][1],
                     _ => return None,
@@ -711,12 +742,7 @@ impl Chip {
         let low = at & 255;
         match at >> 8 {
             0x400210 => return self.tell_clocks(low, value),
-            0x400220 => {
-                if low != 0 {
-                    return false;
-                }
-                self.clocks.access = value;
-            }
+            0x400220 => return self.tell_flash(low, value),
             0x400070 => match low {
                 0x00 => {}
                 0x80 => self.clocks.boost = value >> 8 & 1 == 0,

@@ -1,0 +1,27 @@
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from Rattle.runlog_core.crate.given use chain-holds-given, chain-kept-given
+from Rattle.runlog_core.specs use Follows
+from Prim.Native.Nat use suc, zero
+from RattleGenerated.Prelude use
+    Bool, Err, List, None, Ok, Option, Result, Some, [], bit_and, bit_or, bit_xor, cond, drop, eqb, false,
+    inl, inr, leb, length, ltb, max, min, not, pos, refl, take, true, ℕ, ℤ, ⊤, ◌%◌, ◌&&◌, ◌*◌, ◌*ℤ◌, ◌++◌,
+    ◌+◌, ◌+ℤ◌, ◌-◌, ◌-ℤ◌, ◌/◌, ◌<◌, ◌<ℤ◌, ◌>◌, ◌^◌, ◌||◌, ◌↔◌, ◌∷◌, ◌≡◌, ◌≢◌, ◌≤◌, ◌≤ℤ◌, ◌≥◌, ◌⊎◌
+from native.List use get_elem?
+
+-- Every line before `i` follows the line before it.
+abbrev pub chain-holds {𝓁} : chain-holds-given {𝓁, _}
+chain-holds = record {
+  loop-i = λ now. (j : ℕ) → j < now.i → Follows now.afters.now now.links.now now.first.now j;
+  loop-i-measure = λ now. length now.afters - now.i;
+}
+
+-- Every committed line before `i` is the log's line there.
+abbrev pub chain-kept {𝓁} : chain-kept-given {𝓁, _}
+chain-kept = record {
+  loop-i = λ now.
+    (length now.committed.now ≤ length now.lines.now)
+    × ((j : ℕ) → j < now.i → get_elem? now.lines.now j ≡ get_elem? now.committed.now j);
+  loop-i-measure = λ now. length now.committed - now.i;
+}

@@ -123,7 +123,11 @@ def main():
         shutil.copy(file, work / file.name)
     for name in ('guard', 'jump', 'relay', 'track', 'wave'):
         (work / f'{name}.rs').write_text(leave_out_contracts((pathlib.Path(given.control) / f'{name}.rt').read_text()))
-    run([str(pathlib.Path(given.twin).resolve()), str(given.device), 'firmware-settings', str(work)])
+    # The twin reads the limits from the file it is given, so it gets the design with the specification's rules beside it.
+    sys.path.insert(0, str(HERE.parent / 'bench'))
+    import spec
+    device = spec.composed_path(given.device, out)
+    run([str(pathlib.Path(given.twin).resolve()), str(device), 'firmware-settings', str(work)])
 
     for old, new in given.setting:
         path = work / 'settings.rs'

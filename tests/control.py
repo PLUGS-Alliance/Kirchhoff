@@ -30,7 +30,7 @@ FAULTS = [
         ('wave.rt', 'self.steady_down = 0;\n            self.risen = 0;\n            self.share = 0;\n            return', 'self.steady_down = 0;\n            self.share = 0;\n            return')]),
     ('the jump check with the wrong sign', [('wave.rt', 'set.bounds.mains <= size ||', 'size <= set.bounds.mains ||')]),
     ('the jump check looks at one half of the cycle only', [('wave.rt', 'set.bounds.mains <= size ||', 'volts > 0 && set.bounds.mains <= size ||')]),
-    ('the jump check never looks at the link', [('wave.rt', ' || self.risen > 0 && set.bounds.link <= link;', ';')]),
+    ('the jump check never looks at the link', [('wave.rt', ' || self.risen > 0 && !self.guard.paused && set.bounds.link <= link;', ';')]),
     ('the jump check adds up ticks that are not in a row', [('jump.rt', '            self.run = 0;\n', '')]),
     ('no pause when the voltage stands over the second bound', [('jump.rt', 'if held { 0 } else { duty }', 'duty')]),
     ('power comes back before a half-cycle was good', [('wave.rt', 'if let Class::Good = class {\n            self.held = false;\n        }', 'self.held = false;')]),
@@ -45,9 +45,11 @@ FAULTS = [
     ('no try after the voltage rises', [('wave.rt', '&& set.try_free < away {', '&& set.try_free < away && false {')]),
     ('a try that never ends', [('wave.rt', 'self.tries -= 1;', '')]),
     ('no question when the frequency drifts', [('wave.rt', 'set.drift < self.lag.unsigned_abs() {', 'set.drift < self.lag.unsigned_abs() && false {')]),
-    ('a drift of the frequency alone stops it', [('wave.rt', 'if 3 <= self.grown {', 'if true {')]),
+    ('a drift of the frequency alone stops it', [('wave.rt', 'if 3 <= self.grown || 4 <= self.stayed {', 'if true {')]),
     ('a question that never ends', [('wave.rt', 'self.asking -= 1;', '')]),
-    ('the answer to a question never counts', [('wave.rt', 'if 3 <= self.grown {', 'if false {')]),
+    ('the answer to a question never counts', [('wave.rt', 'if 3 <= self.grown || 4 <= self.stayed {', 'if false {')]),
+    ('cycles that stay longer during a question never count', [('wave.rt', 'if 3 <= self.grown || 4 <= self.stayed {', 'if 3 <= self.grown {')]),
+    ('cycles that stay longer are held against the last cycle alone', [('wave.rt', 'self.first_cycle = if high < low { low } else { high };', 'self.first_cycle = cycle;')]),
     ('the finer time of a crossing with the wrong sign', [('wave.rt', 'middle.saturating_sub(past)', 'middle.saturating_add(past)')]),
     ('each side held against the other one', [('wave.rt', 'let steady = if self.positive { self.steady_up }', 'let steady = if !self.positive { self.steady_up }')]),
     ('the resting points of the two pins taken as equal', [('wave.rt', 'apart.saturating_sub(self.apart / 256)', 'apart')]),
@@ -59,6 +61,7 @@ SOUND = [
     ('a jump counts from a strictly greater voltage', [('wave.rt', 'set.bounds.mains <= size ||', 'set.bounds.mains < size ||')]),
     ('the pause begins from a strictly greater voltage', [('wave.rt', 'set.bounds.top <= size', 'set.bounds.top < size')]),
     ('the fold leaves a tenth, and not an eighth', [('track.rt', 'share / 8', 'share / 10')]),
+    ('a cycle that stays longer counts from a strictly greater one', [('wave.rt', 'self.first_cycle.saturating_add(over) < cycle', 'self.first_cycle.saturating_add(over) <= cycle')]),
 ]
 
 
@@ -125,7 +128,9 @@ def main():
     # What each change starts from, whatever happens to this repository meanwhile.
     shutil.rmtree(out / 'as-it-is', ignore_errors=True)
     shutil.copytree(repository / 'control' / 'src', out / 'as-it-is')
-    shutil.copy(ROOT / 'devices' / 'micro-inverter.json', out / 'device.json')
+    sys.path.insert(0, str(ROOT / 'bench'))
+    import spec
+    (out / 'device.json').write_text(json.dumps(spec.composed_data(json.loads((ROOT / 'devices' / 'micro-inverter.json').read_text())), indent=2, ensure_ascii=False) + '\n')
     # The copy finds Rattle where this repository does.
     if not (out / 'rattle').exists():
         (out / 'rattle').symlink_to((ROOT.parent / 'rattle').resolve())

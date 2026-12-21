@@ -1,34 +1,34 @@
 == schematic
 schematic: PASS. 131 parts, 80 nets, 105 pins' voltages checked against their limits
 == firmware
-PASS: the program waits 305.8 s before it feeds the wires, and its longest tick takes 24.29 of 35 us.
-  11444 bytes of flash, 6115663 ticks, 0 unlike the proved code beside it
-  the program hangs: drivers off within 4.333 ms, both relays' coils within 4.333 ms, a switch on for 4.1 us of the 7.8 us that the transformer bears
+PASS: the program waits 305.8 s before it feeds the wires, and its longest tick takes 24.24 of 35 us.
+  11588 bytes of flash, 6115663 ticks, 0 unlike the proved code beside it
+  the program hangs: drivers off within 4.337 ms, both relays' coils within 4.337 ms, a switch on for 4.1 us of the 7.8 us that the transformer bears
   the crystal stops: drivers off within 0.005 ms, both relays' coils within 0.015 ms, a switch on for 4.8 us of the 7.8 us that the transformer bears
-  a bit of the flash flips: drivers off within 259.74 ms, both relays' coils within 259.74 ms, a switch on for 4.3 us of the 7.8 us that the transformer bears
-  the thermistor says 5 % over the limit: drivers off within 7.64 ms, both relays' coils within 7.65 ms, a switch on for 4.2 us of the 7.8 us that the transformer bears
-  the thermistor comes off: drivers off within 7.216 ms, both relays' coils within 7.226 ms, a switch on for 4.3 us of the 7.8 us that the transformer bears
-  something else in the program writes over a limit: drivers off within 0.035 ms, both relays' coils within 0.035 ms, a switch on for 4.1 us of the 7.8 us that the transformer bears
+  a bit of the flash flips: drivers off within 266.76 ms, both relays' coils within 266.76 ms, a switch on for 4.3 us of the 7.8 us that the transformer bears
+  the thermistor says 5 % over the limit: drivers off within 7.614 ms, both relays' coils within 7.624 ms, a switch on for 4.2 us of the 7.8 us that the transformer bears
+  the thermistor comes off: drivers off within 7.221 ms, both relays' coils within 7.231 ms, a switch on for 4.3 us of the 7.8 us that the transformer bears
+  something else in the program writes over a limit: drivers off within 0.036 ms, both relays' coils within 0.046 ms, a switch on for 4.1 us of the 7.8 us that the transformer bears
   stack of handlers: 312 of 18896 bytes
   stack of task 1: 80 of 512 bytes
   stack of task 2: 72 of 512 bytes
   stack of task 3: 68 of 512 bytes
   stack of task 4: 64 of 512 bytes
 == trip
-PASS: the longest of 15232 islands lived 73.7 ms, and the rule allows 160 ms.
-  missed islands 0 of 15232, missed bad mains 0 of 3000, false alarms 14 of 5000, distortion 4.03 %
-  the chip ran 459068743 ticks, 0 of them unlike the code beside it, 0 late, the longest 30.15 us
-  island, the standard test's loads           792 runs,    0 wrong, longest 53.9    ms, mean 36.5    ms
-  island, any load and any build            10000 runs,    0 wrong, longest 64.3    ms, mean 36.9    ms
-  voltage far out                            1000 runs,    0 wrong, longest 40.2    ms, mean 20.7    ms
-  voltage near out                           1000 runs,    0 wrong, longest 1597.1  ms, mean 1591.9  ms
-  frequency far out                          1000 runs,    0 wrong, longest 49.4    ms, mean 38      ms
+PASS: the longest of 15232 islands lived 76.6 ms, and the rule allows 160 ms.
+  missed islands 0 of 15232, missed bad mains 0 of 3000, false alarms 3 of 5000, distortion 4.02 %
+  the chip ran 461310032 ticks, 0 of them unlike the code beside it, 0 late, the longest 30.03 us
+  island, the standard test's loads           792 runs,    0 wrong, longest 51.5    ms, mean 35.7    ms
+  island, any load and any build            10000 runs,    0 wrong, longest 56.2    ms, mean 36.9    ms
+  voltage far out                            1000 runs,    0 wrong, longest 40.2    ms, mean 20.8    ms
+  voltage near out                           1000 runs,    0 wrong, longest 1597.7  ms, mean 1591.9  ms
+  frequency far out                          1000 runs,    0 wrong, longest 47.9    ms, mean 37.9    ms
   healthy, steady                            1000 runs,    0 wrong, longest 0       ms, mean 0       ms
   healthy, frequency slides                  1000 runs,    0 wrong, longest 0       ms, mean 0       ms
-  healthy, angle jumps                       1000 runs,    3 wrong, longest 33.9    ms, mean 33.5    ms
-  healthy, notches and ringing               1000 runs,   11 wrong, longest 984.7   ms, mean 217.8   ms
+  healthy, angle jumps                       1000 runs,    0 wrong, longest 0       ms, mean 0       ms
+  healthy, notches and ringing               1000 runs,    3 wrong, longest 268.3   ms, mean 184.7   ms
   healthy, short sags                        1000 runs,    0 wrong, longest 0       ms, mean 0       ms
-  island, the worst found by climbing        4440 runs,    0 wrong, longest 73.7    ms, mean 42.6    ms
+  island, the worst found by climbing        4440 runs,    0 wrong, longest 76.6    ms, mean 43.1    ms
 == relay
 PASS: both contacts are open 4.9 ms after a trip at the latest, they meet 0.8 ms from a crossing at most, and no welded or dead contact lets the power stage run
   holds sound inverters that start after the wait: 100 % (at least 100) on device
@@ -75,11 +75,14 @@ PASS: the tracker takes 100.2 % of the panel's best on the mean of five lights, 
   holds voltage of the open panel on the coldest day: 45.55 V (at most 64) on net:PV
   holds power at the end of the ramp, as a part of the rated one: 99.43 % (at least 97) on device
 == house
-PASS: the longest island lives 56.5 ms with one inverter, 59 ms with two inverters, 93.4 ms with a motor in the house, 52.9 ms with an inverter on its ramp
-  holds longest island with one inverter: 56.51 ms (at most 160) on net:LG
-  holds longest island with two inverters: 58.98 ms (at most 160) on net:LG
-  holds longest island with a motor in the house: 93.39 ms (at most 160) on net:LG
-  holds longest island with an inverter on its ramp: 52.9 ms (at most 160) on net:LG
+PASS: the longest island lives 53.7 ms with one inverter, 60.4 ms with two inverters, 84.1 ms with a motor in the house, 57.5 ms with an inverter on its ramp, 81.3 ms with a motor with a flywheel, 98.4 ms with a fridge compressor, 66.1 ms with a fan behind its own drive
+  holds longest island with one inverter: 53.74 ms (at most 160) on net:LG
+  holds longest island with two inverters: 60.36 ms (at most 160) on net:LG
+  holds longest island with a motor in the house: 84.06 ms (at most 160) on net:LG
+  holds longest island with an inverter on its ramp: 57.55 ms (at most 160) on net:LG
+  holds longest island with a motor with a flywheel: 81.31 ms (at most 160) on net:LG
+  holds longest island with a fridge compressor: 98.44 ms (at most 160) on net:LG
+  holds longest island with a fan behind its own drive: 66.11 ms (at most 160) on net:LG
 == wave
 PASS: the current has 3.71 % of distortion and 0.6 mA of direct current at most, over 400 builds
   holds distortion of the current at 25 % of full load, against the rated current: 1.31 % (at most 5) on net:LF

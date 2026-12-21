@@ -9,7 +9,7 @@ The program for the inverter's chip, an STM32G431KB. It is a real image for the 
 | Part | From | Checked how |
 |---|---|---|
 | `guard.rs`, `jump.rs`, `relay.rs`, `track.rs`, `wave.rs` | `build.py` takes them from the Rattle crate `control/` and leaves out the contracts | Proved in Rattle, for this computer. On the chip's model, each tick runs a second time beside Rattle's own build, and both have to give the same orders |
-| `settings.rs` | The twin writes it from the device file: the pins, the clocks and every limit | The schematic room checks the same pins |
+| `settings.rs` | The twin writes it from the device file: the pins, the clocks, every limit, and the four settings profiles' windows in `PROFILES` | The schematic room checks the same pins |
 | `main.rs`, `kernel.rs`, `registers.rs` | Written here | Tested in the firmware room and the trip room. Nothing here is proved |
 
 Rattle makes code for x86-64 Linux alone, so Rust's compiler makes the code for the chip. `build.py` needs Rust with its component `rust-src`, and nothing from the network.
@@ -32,7 +32,9 @@ python3 firmware/build.py bazel-bin/twin/twin out/firmware
 | The two switches at the panel | Two timers, half a period apart |
 | `watch`, each millisecond | Reads the thermistor, and feeds the watchdog if the control interrupt and the slowest task are alive |
 | `read_over` | Reads the whole program about eight times a second, and holds the drivers off if a bit of it or a stack's end changed |
-| `lamp` | Slow blinks while it waits. While it feeds, it is lit with a short wink for each tenth of the rated power. For a fault it gives a number: 1 for the line's contact, 2 for the neutral's, 3 for both, 4 for one that never closes, 5 for heat, 6 for a damaged program, 7 for a chip that was never locked |
+| `lamp` | Slow blinks while it waits. While it feeds, it is lit with a short wink for each tenth of the rated power. For a fault it gives a number: 1 for the line's contact, 2 for the neutral's, 3 for both, 4 for one that never closes, 5 for heat, 6 for a damaged program, 7 for a chip that was never locked, 8 for no settings profile |
+| The settings profile | Four in one program: BC Hydro, Hydro-Québec, FortisAlberta and Hydro One, each with its window and a count of readings for each band of its table. The first start of a locked chip reads a wire link at the factory header J3: IO or CK, to G or to V. It writes its choice to the chip's one-time area, and every later start reads that record alone. No link, two links, a record that doesn't read right, or a chip that isn't locked yet: no profile, 8 on the lamp, and it never feeds the wires. The firmware test station tries nine changes after the first start, and none changes the profile. Zeros over the record, which the flash allows, leave no profile |
+| A pause | Where a profile says so, under 51 % of the voltage and from 109 % on: no power, the relays stay closed, and the inverter keeps in step with the mains. The first good half-cycle ends it, and the power comes back at once. If the profile's count runs out first, it trips. Hydro-Québec's profile pauses; the other three don't |
 | The chip's lock | The factory shuts the debug port for good, protects each page from writing and fixes the place that the chip starts from. The program looks at the three at each start. If one is missing, it gives 7 on the lamp and never feeds the wires |
 | The limits | The memory protection makes them read-only as soon as they are set. The controller's own memory is open to the control interrupt alone. A write from anywhere else is a fault, and the drivers are off 0.04 ms later |
 | Any fault | Drivers off, and then the watchdog starts the chip again. It waits its five minutes as if new |
@@ -40,4 +42,4 @@ python3 firmware/build.py bazel-bin/twin/twin out/firmware
 ## What is missing
 
 - No check of the converters against each other, no way to talk to it, and no update.
-- We didn't read ST's manual RM0440 or its list of the chip's errors. The registers come from ST's header file and datasheet. Two settings are from memory: 4 waits for the flash at 170 MHz, and which value of a supply bit gives the stronger supply. What the lock's levels mean is from memory too. The places of its bits are from the header file.
+- We didn't read ST's manual RM0440 or its list of the chip's errors. The registers come from ST's header file and datasheet. Two settings are from memory: 4 waits for the flash at 170 MHz, and which value of a supply bit gives the stronger supply. What the lock's levels mean is from memory too. The places of its bits are from the header file. So is the one-time area: its place, its size, the double word, and that zeros can go over a written one. The strap at J3 uses the debug port's two pins, which a locked chip no longer needs; nobody tried that on a real one.
