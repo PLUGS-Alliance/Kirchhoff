@@ -9,6 +9,18 @@
   "cut": "#c9d6d4"
  },
  "font": "Atkinson Hyperlegible Next, sans-serif",
+ "files": {
+  "about": "What the papers read from the run's folder, and what they write to its folder of papers.",
+  "board_log": "board.jsonl",
+  "release": "release.json",
+  "materials": "materials.json",
+  "folder": "papers",
+  "drawing": "box.svg",
+  "label": "label.svg",
+  "declaration": "declaration.md",
+  "guide": "guide.md",
+  "box": "box.json"
+ },
  "blank": "______________",
  "beside": {
   "about": "The parts drawn in the box beside those that wear: the connectors, where the cables come in.",

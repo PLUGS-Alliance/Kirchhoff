@@ -41,13 +41,14 @@ def figure(entry):
     return float(re.match(r'-?[\d.]+', entry[0]).group())
 
 
-def read(device_at, results):
+def read(device_at, results, facts):
+    names = facts['files']
     device = spec.composed_data(json.loads(device_at.read_text()))
-    calls = [json.loads(line) for line in (results / 'board.jsonl').read_text().splitlines()]
+    calls = [json.loads(line) for line in (results / names['board_log']).read_text().splitlines()]
     size = next(c['args'] for c in calls if c['tool'] == 'new_board')
     places = {c['args']['part']: c['args'] for c in calls if c['tool'] == 'place_part'}
-    release = json.loads((results / 'release.json').read_text())
-    materials = json.loads((results / 'materials.json').read_text())
+    release = json.loads((results / names['release']).read_text())
+    materials = json.loads((results / names['materials']).read_text())
     return device, size, places, release, materials
 
 
@@ -163,17 +164,18 @@ def main():
     words = [w for w in sys.argv[1:] if not w.startswith('--')]
     device_at, results = pathlib.Path(words[0]), pathlib.Path(words[1])
     facts = facts_of(device_at)
-    device, size, places, release, materials = read(device_at, results)
+    device, size, places, release, materials = read(device_at, results, facts)
+    names = facts['files']
     found = box(device, size, materials, facts)
-    papers = {'box.svg': drawing(device, size, places, found, facts), 'label.svg': label(device, release, found, facts),
-              'declaration.md': declaration(device, release, materials, found, facts), 'guide.md': guide(device, found, facts)}
-    found['blanks_for_a_maker'] = sum(text.count(facts['blank']) for name, text in papers.items() if name.endswith('.md'))
-    papers['box.json'] = json.dumps(found, indent=1) + '\n'
+    papers = {names['drawing']: drawing(device, size, places, found, facts), names['label']: label(device, release, found, facts),
+              names['declaration']: declaration(device, release, materials, found, facts), names['guide']: guide(device, found, facts)}
+    found['blanks_for_a_maker'] = sum(papers[names[k]].count(facts['blank']) for k in ('declaration', 'guide'))
+    papers[names['box']] = json.dumps(found, indent=1) + '\n'
     if found['earth_fault_A'] < found['breaker_opens_at_A']:
         raise SystemExit(fill(facts['refused']['earth'], {'found': found}))
     if found['between_screws_mm'] > facts['screws_apart_most_mm']:
         raise SystemExit(fill(facts['refused']['screws'], {'found': found}))
-    folder = results / 'papers'
+    folder = results / names['folder']
     if '--check' in sys.argv:
         stale = [name for name, text in papers.items() if not (folder / name).exists() or (folder / name).read_text() != text]
         raise SystemExit(f'out of step: {", ".join(stale)}' if stale else 0)
