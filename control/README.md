@@ -33,7 +33,7 @@ Each reading is a half-cycle of the mains, or 11 ms with no crossing of zero. `j
 
 On 20 December a trial for PLUGS's research made every copy of a small guard with one step that goes wrong. Of 1,386 copies, 577 kept the four theorems that the guard had then, and 331 of those were unsafe: some readings leave the copy running where the right guard has tripped. Kirchhoff's own guard was right all along, for `take` is proved to be `next`. The promises matter when somebody else writes a guard and we have to judge it.
 
-The guard has seven classes and a pause now. The same trial on `next` as it is now, with seven readings, and the outside seeing whether it has tripped and whether it pauses. The script is `/tmp/claude-1000/s/961829368530/scratchpad/guard/seven.py`, outside this repository; `next` is written again there in Python. At the limits far 3, near 6, above 4, aside 8, sag 2 and wait 5, the smallest machine has 29 states, and 5,684 copies have one wrong step:
+The guard has seven classes and a pause now. The same trial on `next` as it is now, with seven readings, and the outside seeing whether it has tripped and whether it pauses. The script is [`trials/seven.py`](trials/seven.py); `next` is written again there in Python, to count machines, and the proofs are the Rattle ones. At the limits far 3, near 6, above 4, aside 8, sag 2 and wait 5, the smallest machine has 29 states, and 5,684 copies have one wrong step:
 
 | A copy has to keep | Copies that do | Unsafe ones of those |
 |---|---|---|
