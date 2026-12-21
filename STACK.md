@@ -6,16 +6,16 @@ cities and the country. This file maps the open-source simulators at each rung a
 Then it gives the order in which to port them, with sizes.
 
 **Where it stands.** The first rung above the device is ported. `home/` is GridLAB-D's house, written again in Rattle
-and proved memory-safe. Eight cases match GridLAB-D 5.3.0: five houses over a made-up day, and three on Calgary's real
-weather (CWEC 2023), the longest a whole year. Every furnace switch falls on the same second, 36,220 of them in the
-year, the temperatures agree to 8e-12 K, and the judge catches 55 of 55 planted faults
-([`home/README.md`](home/README.md)). The house's facts are in data files, and its code holds none.
-[`homelaw/`](homelaw/) proves over the real numbers that the closed form solves the house's equations and that the
-house keeps its heat ledger over any interval ([`home/MATH.md`](home/MATH.md)). Slice 2 is ported: CWEC's weather,
-the sun on eight walls from GridLAB-D's climate module, cooling with the latent load, and a heat pump's curves, each
-matched against GridLAB-D on Calgary's typical year. In the new two-storey house the sun cuts the year's heating by
-39 %. Eight other tools were installed and run on pop-os. Everything here is on the branch
-`whole-stack` and has not been pushed.
+and proved memory-safe. 16 cases match GridLAB-D 5.3.0: five houses over a made-up day, and eleven on Calgary's real
+weather (CWEC 2023), four of them a whole year. They cover the sun on eight walls from GridLAB-D's climate module, a
+gas furnace, resistance heat, a heat pump and an air conditioner with its latent load. Every switch of the thermostat
+falls on the same second, 63,998 of them in a real house's year, the temperatures agree to 1.2e-11 K, and the judge
+catches 174 of 174 planted faults ([`home/README.md`](home/README.md)). The house's facts are in data files, and its
+code holds none. One house is real, from NRCan's EnerGuide open data. [`homelaw/`](homelaw/) proves over the real
+numbers that the closed form solves the house's equations and that the house keeps its heat ledger over any interval
+([`home/MATH.md`](home/MATH.md)). In the new two-storey house the sun cuts the year's heating by 39 %. Nine other
+tools were installed and run on pop-os, PyPSA-Canada among them. Everything here is on the branch `whole-stack` and
+has not been pushed.
 
 Marks: **K** read or run by us, **E** our estimate. Sizes are lines of code as `cloc` counts them, without comments,
 blanks, tests or data. Figures for single files, and all Modelica figures, are lines that aren't blank.
@@ -97,7 +97,7 @@ documents. Renode is the independent check that the README asks for.
 | Tool | Licence | Language | Size | What Kirchhoff needs from it | Do |
 |---|---|---|---|---|---|
 | PyPSA 1.2 | MIT | Python | 24,459. Optimization 5,883 | Linear optimal dispatch and capacity planning | Port the formulation. A linear solver in Rattle |
-| PyPSA-Canada (NRCan) | MIT, Crown copyright | Python | 12,143, and data | Canada's provinces as PyPSA networks | Yardstick, once it runs here |
+| PyPSA-Canada (NRCan) | MIT, Crown copyright | Python | 12,143, and data | Canada's provinces as PyPSA networks | Yardstick: its 115 tests pass and its minimal example runs here, offline, in 40 min |
 | COPPER (UVic SESIT) | MIT, as its page says; we didn't find its repository to clone | Python, Pyomo | not measured | Canada's capacity expansion by province | Read for the method |
 | PyPSA-Eur | MIT for code; CC-BY, CC-BY-SA and CC0 for data | Python | 35,298 | The workflow pattern only | Leave it |
 | pandapower (above), MATPOWER | BSD-3; MATPOWER's cases on other terms | Python, MATLAB | pandapower's Newton 4,876 | AC power flow, IEEE cases 14 to 118 | Port the method |
@@ -145,7 +145,7 @@ port. The first slice read about 1,000 lines of GridLAB-D and came to 652 lines 
 | # | Slice | Rung | Read from | Source lines | Rattle lines (E) | Yardstick | Sessions (E) |
 |---|---|---|---|---|---|---|---|
 | 1 | **The house's heat and thermostat (done)**, its facts in data files, and its mathematics proved | home | GridLAB-D `house_e` | about 1,000 | 1,327, and the proofs | GridLAB-D | done |
-| 2 | Real weather and the sun: a CWEC reader, the sun's angles, gains through the windows, cooling, and the heat pump's curves against the outdoor temperature. **Done: 7 Calgary cases match GridLAB-D, a year among them** | home | GridLAB-D climate and the rest of `house_e` | 2,700 | 1,200 | GridLAB-D, with a CWEC file for Calgary | 2 |
+| 2 | Real weather and the sun: a CWEC reader, the sun's angles, gains through the windows, cooling, and the heat pump's curves against the outdoor temperature. **Done: 8 Calgary cases match GridLAB-D, three of them a whole year, one a real house from EnerGuide** | home | GridLAB-D climate and the rest of `house_e` | 2,700 | 1,200 | GridLAB-D, with a CWEC file for Calgary | 2 |
 | 3 | Equipment: heat pump with backup, water heater, EV charger, PV and battery | home | OCHRE equipment; GridLAB-D's water heater | 4,700 | 2,000 | OCHRE and GridLAB-D | 2–3 |
 | 4 | Real houses: EnerGuide records turned into houses, and the micro-inverter in the house on stage 6's branch circuits | home | EnerGuide's data dictionary; the twin | | 800 | EnergyPlus on two houses | 2 |
 | 5 | Sparse LU, real and complex | shared | The published method, and ngspice's BSD matrix code | 4,620 | 900 | Dense LU, and planted faults | 1–2 |

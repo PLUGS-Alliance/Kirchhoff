@@ -13,8 +13,8 @@ becomes heat in the house. A furnace, resistance heat or a heat pump heats it, a
 a thermostat with three modes, a deadband and a wait after each switch. The sun comes in through the windows, worked
 out hour by hour from a typical year's light by GridLAB-D's climate module, which is ported too.
 
-**Nothing here was measured on a real house.** The houses are guesses at real ones, marked `?` in their files, beside
-GridLAB-D's own default house. The check says that the port does what GridLAB-D does. It doesn't say that GridLAB-D's
+**One house here is a real one**, from EnerGuide's record of it. The others are guesses at real ones, marked `?` in
+their files, beside GridLAB-D's own default house. The check says that the port does what GridLAB-D does. It doesn't say that GridLAB-D's
 house is right.
 
 ## Code holds methods, files hold facts
@@ -27,6 +27,7 @@ figure written `[value with its unit, mark, source]`:
 | `places/houses/gridlabd-default.json` | GridLAB-D 5.3.0's default house, each figure with the line of `house_e.cpp` it comes from |
 | `places/houses/bungalow-1960.json`, `new-two-storey.json` | Our two guessed houses. Each names the default under `like` and gives only what differs |
 | `places/houses/gridlabd-default-furnished.json`, `gridlabd-default-resistance.json` | The default house with the check's appliances, and with resistance heat |
+| `places/houses/energuide-calgary-1979-two-storey.json` | A real Calgary house, from one row of EnerGuide's open data, each figure marked with the field it comes from |
 | `places/houses/new-two-storey-heat-pump.json` | The new two-storey house with a three-ton heat pump, an air conditioner and a fan in place of its furnace |
 | `catalogue/parts/fridge-150W.json` and two more | The appliances, as part types |
 | `catalogue/parts/hvac-curves-gridlabd-default.json` | GridLAB-D's curves of a heat pump's and an air conditioner's capacity and COP against the outdoor temperature, and its latent load |
@@ -48,9 +49,9 @@ before any case.
 
 ## What came out
 
-All 15 cases pass against GridLAB-D, run on 21 December 2026. The port and GridLAB-D agree to rounding. The first five
-run a made-up day. The next three run Calgary's typical year with no sun, as slice 1 did. The last seven add the sun,
-and three of them a heat pump and an air conditioner.
+All 16 cases pass against GridLAB-D, run on 21 December 2026. The port and GridLAB-D agree to rounding. The first five
+run a made-up day. The next three run Calgary's typical year with no sun, as slice 1 did. The last eight add the sun:
+three of them a heat pump and an air conditioner, and one a real house from EnerGuide.
 
 | Case | Four figures apart | Air and mass apart, at worst over 1,440 minutes | Heating switches, here and in GridLAB-D | Furthest switch | Heat in the day |
 |---|---|---|---|---|---|
@@ -92,6 +93,24 @@ a half-horsepower fan, in the same house:
 | The whole year | 5.7e-12 K | 17,333 and 17,333, 0 s apart | 35,976.36 MJ | 17,303.24 MJ | 23,197.10 MJ | 5,401.91 MJ |
 
 Each figure is the same in both to the digits shown, and the draws agree to a part in 10^14.
+
+**A real house.** `places/houses/energuide-calgary-1979-two-storey.json` is a detached two-storey Calgary house built
+in 1979, from one row of NRCan's EnerGuide open data, as evaluated on 1 February 2026 before a retrofit. Its floor
+area, volume, storeys, the RSI of its ceiling, walls and foundation, its doors and its furnace are the record's. The
+record gives no window area, window U-value or natural air change, so the window's RSI (0.49) and the air change
+(0.58 an hour) are worked out from the record's own heat losses over CWEC's degree-time. Over Calgary's year with the
+sun, the port and GridLAB-D agree:
+
+| Case | Air and mass apart | Switches, here and in GridLAB-D | Heat |
+|---|---|---|---|
+| EnerGuide's 1979 two-storey, gas furnace, the whole year | 1.2e-11 K | 63,998 and 63,998, 0 s apart | 97,584.46 MJ in both |
+
+EnerGuide's own model of the house, HOT2000, burns 121,978 MJ of gas for space heat at a seasonal efficiency of
+66.3 %, which is 80,871 MJ of heat. GridLAB-D's house asks 21 % more. Of that, 9 % is the box: GridLAB-D's geometry
+gives the house a larger roof and more wall than the record's, so it loses 279.7 W/K where the record's losses come
+to 256.9 W/K. The rest is likely the gains, the basement, which HOT2000 holds at 19 °C and this house holds at 21 °C,
+and HOT2000's own weather. The year's heat comes within 0.002 % of the gas times the furnace's steady-state
+efficiency, 80 %. That is chance, not a check.
 
 **A finding from the heat pump's year.** GridLAB-D's default heat pump, with no backup heat, can't hold this house in
 a Calgary winter. Its curve gives a heat pump 20 % of its rated heat at −30 °C. On 8 March the typical year reaches
@@ -140,7 +159,7 @@ of the sun, the latitude by one minute of arc, the sun's place half an hour earl
 light halved) and six for the machines (each rated capacity and COP, the latent share and the fan). A fault that
 changes nothing in a case, such as a longer wait where the thermostat never waits or the air conditioner's COP in
 January, is counted apart, as inert. Over the 15 cases the judge caught 160 of the 160 faults that changed the
-port's answer, and 10 changed nothing.
+port's answer, and 10 changed nothing. The real house's year adds 14 of 14.
 
 ## How to run it
 
