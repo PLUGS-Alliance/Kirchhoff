@@ -1,0 +1,25 @@
+load("//:live.bzl", "live_test")
+load("@rattle//bazel:rules.bzl", "rattle_binary")
+
+# `bazel run //once`: each fact of once/once.json is written once, in the files git tracks. It was
+# each_fact_is_written_once in bench/test.py. It starts git through //run, which calls the C library, so it is unproved.
+rattle_binary(
+    name = "once",
+    cc_deps = [],
+    proved = False,
+    visibility = ["//visibility:public"],
+    deps = [
+        "//pyjson",
+        "//pyre",
+        "//run",
+        "@rattle//library/std",
+    ],
+)
+
+# //once on the working tree, under `bazel test`. The tree is read where it stands, not from the runfiles, because the
+# check reads every tracked file of every package (live.bzl, `tree`).
+live_test(
+    name = "live_test",
+    driver = ":once",
+    tree = True,
+)
