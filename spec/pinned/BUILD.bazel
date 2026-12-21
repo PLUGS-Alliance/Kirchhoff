@@ -1,0 +1,23 @@
+load("@rattle//bazel:rules.bzl", "rattle_library", "rattle_test")
+
+# The first adapter of the specification port. It starts git through //run, which calls the C library, so no proof
+# covers it.
+rattle_library(
+    name = "spec_pinned",
+    cc_deps = [],
+    proved = False,
+    visibility = ["//visibility:public"],
+    deps = [
+        "//json",
+        "//run",
+        "//spec/core:spec_core",
+        "@rattle//library/std",
+    ],
+)
+
+rattle_test(
+    name = "spec_pinned_test",
+    cc_deps = [],
+    crate = ":spec_pinned",
+    proved = False,
+)
