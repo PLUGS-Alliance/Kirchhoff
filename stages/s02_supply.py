@@ -16,8 +16,6 @@ over the budget. The parcel out to the test facility is reported and not scored 
 """
 import copy, json, math, sys
 
-import numpy as np
-
 import bench_device as bd
 import common, draw
 
@@ -422,23 +420,37 @@ def budget_of(lines, offers):
     return math.ceil(total * BUDGET_OVER / 100) * 100
 
 
+def dot(row, weights):
+    """A sum of products from the first line to the last, left to right, starting from 0."""
+    total = 0.0
+    for d, w in zip(row, weights):
+        total += d * w
+    return total
+
+
 def predictions(ctx, lines, plan, offers):
     """The twin's predictions, with ranges, before any order goes out: from the catalogue's prices and their marks, and from
-    the leads that the sellers quote, with a December's chance of a late parcel (stage 2 paper: 3 to 6 %, ShipMatrix, E)."""
+    the leads that the sellers quote, with a December's chance of a late parcel (stage 2 paper: 3 to 6 %, ShipMatrix, E).
+    The sums are plain arithmetic in a fixed order (math.exp for each price, then each line's product added from the first
+    line to the last), so that Python and the Rattle port give the same bits on any processor."""
     n = WORLD['draws']['values']['quick' if ctx.quick else 'full']
     rng = draw.Draw(ctx.seed)
-    marks = np.array([SPREAD[l['mark']] for l in lines.values()])
-    base = np.array([l['p1000'] for l in lines.values()])
-    draws = base * np.exp(rng.normal(0.0, 1.0, (n, len(base))) * marks)
     names = list(lines)
+    marks = [SPREAD[lines[i]['mark']] for i in names]
+    base = [lines[i]['p1000'] for i in names]
+    # Plain arithmetic, so that no figure rests on the processor: the n x k normals in numpy's order (row by row), then
+    # each price is base x exp(z x mark) with math.exp, and each total below is a sum from the first line to the last,
+    # left to right. Until 21 December 2026 this was numpy's vectorised exp and a matrix product through BLAS.
+    z = rng.normal(0.0, 1.0, (n, len(names))).tolist()
+    draws = [[base[j] * math.exp(row[j] * marks[j]) for j in range(len(names))] for row in z]
     out = []
     for build, _, about in BUILDS:
-        count = np.array([lines[i]['per_unit'].get(build, 0) for i in names])
-        out.append({'what': f'parts of one unit at 1,000 pieces, {build} build ({about})', 'unit': 'US$', 'samples': (draws @ count).tolist(),
+        count = [lines[i]['per_unit'].get(build, 0) for i in names]
+        out.append({'what': f'parts of one unit at 1,000 pieces, {build} build ({about})', 'unit': 'US$', 'samples': [dot(row, count) for row in draws],
                     'mark': 'E', 'source': 'catalogue and stage 2\'s guesses, each drawn by its mark'})
     by_id = {o['id']: o for o in offers}
-    qty = np.zeros(len(names))
-    slope_factor = np.zeros(len(names))
+    qty = [0.0] * len(names)
+    slope_factor = [0.0] * len(names)
     for order in plan['orders']:
         offer = by_id[order['offer']]
         i = names.index(offer['line'])
@@ -446,7 +458,8 @@ def predictions(ctx, lines, plan, offers):
         qty[i] += q
         slope_factor[i] = price_at(1.0, lines[offer['line']]['slope'], q)
     shipping = sum(SELLERS[s]['shipping'] for s in {by_id[o['offer']]['seller'] for o in plan['orders']})
-    out.append({'what': 'cost of PLUGS\'s order for the three builds, with shipping', 'unit': 'US$', 'samples': (draws @ (qty * slope_factor) + shipping).tolist(),
+    weights = [qty[j] * slope_factor[j] for j in range(len(names))]
+    out.append({'what': 'cost of PLUGS\'s order for the three builds, with shipping', 'unit': 'US$', 'samples': [dot(row, weights) + shipping for row in draws],
                 'mark': 'E', 'source': 'the same draws, at the price break of each quantity'})
     late = WORLD['late']
     spread, chance, days_late = late['spread']['value'], late['chance']['value'], late['days']['values']

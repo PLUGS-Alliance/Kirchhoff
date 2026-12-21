@@ -2,6 +2,7 @@
 //! test and teardown. Each reads its facts from `worlds/<id>.json` and writes what `stages/sNN_*.py` writes.
 #![targets("x86_64-linux")]
 
+pub mod chance;
 pub mod device;
 pub mod s01;
 pub mod s02;
