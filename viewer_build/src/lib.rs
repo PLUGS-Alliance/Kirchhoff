@@ -8,6 +8,7 @@
 //! The page itself (page.html, style.css, app.js, solid.js, scores.js, look.mjs) stays HTML, CSS and JavaScript:
 //! a browser runs only those.
 
+pub mod checks;
 pub mod facts;
 pub mod model;
 pub mod page;

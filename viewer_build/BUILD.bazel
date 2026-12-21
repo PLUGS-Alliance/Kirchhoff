@@ -66,3 +66,46 @@ rattle_binary(
         "@rattle//library/std",
     ],
 )
+
+# `bazel run //viewer_build:viewer_check [-- DEVICE.json RESULTS_DIR]`: the checks of viewer/test.py that read the
+# page's model, on the live files.
+rattle_binary(
+    name = "viewer_check",
+    srcs = ["cli/viewer_check.rs"],
+    cc_deps = [],
+    o3 = True,
+    proofs = [],
+    proved = False,
+    root = "cli/viewer_check.rs",
+    specs = [],
+    deps = [
+        ":disk",
+        ":viewer_build",
+        "//pyjson",
+        "//spec/core:spec_core",
+        "//spec/pinned:spec_pinned",
+        "@rattle//library/std",
+    ],
+)
+
+# Golden tests on a small world cut from the micro-inverter, which need no Python and no git. See tests/lib.rs. They
+# hold strings of up to 42 kB, and test code is not worth a proof, so they are not proved; the core they test is.
+rattle_library(
+    name = "golden",
+    srcs = glob(["tests/**"]),
+    proofs = [],
+    proved = False,
+    root = "tests/lib.rs",
+    specs = [],
+    deps = [
+        ":viewer_build",
+        "//pyjson",
+        "@rattle//library/std",
+    ],
+)
+
+rattle_test(
+    name = "golden_test",
+    crate = ":golden",
+    proved = False,
+)
