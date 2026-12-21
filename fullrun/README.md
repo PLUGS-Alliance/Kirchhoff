@@ -71,10 +71,23 @@ Only checked:
 
 ## Equal to the Python
 
-The scripts that compare them are in the session's scratchpad, not here: a wrapper of the twin, rustc, git and Docker
-logs each call (program, arguments, folder) and lets at most 4 twin processes run at once.
+In the repository: `bazel test //fullrun/core:all` holds the plan of tests/run.json against the commands that
+tests/carry.py starts, quick and full (golden/quick.json and golden/full.json, taken with a stand-in for
+`subprocess.run`): each twin command as many times, in each lane's order, and the same folders built and solved.
 
-See the report of the session that made this crate for the results of the quick run.
+By hand, on 21 December 2026, outside the repository: `carry TWIN OUT --quick` and `python3 tests/carry.py TWIN OUT
+--quick`, each through a wrapper of the twin, rustc, git and Docker that logs every call and lets at most 4 twin
+processes run at once.
+
+| What | Result |
+|---|---|
+| Commands of the twin, rustc and Docker (OUT written `OUT`) | equal as multisets: 44 twin, 3 rustc, 6 Docker |
+| `git show` of the pinned limits | 2 here, 4 in Python: firmware/build.py composes the device again; the build here takes the one carry composed |
+| Files written | 212 and 212: 205 byte for byte; the 6 ngspice answers (.raw) equal but for ngspice's `Date:` line; board.txt equal but for the seconds the board station took, which it writes |
+| Printed lines | 50 and 50, equal with the seconds masked, both ending `0.16 s trip: FAIL in trip, hydro-quebec, jump, hydro-quebec` and exit code 1 |
+| keep on each run's folder | the same 11 files byte for byte, but verdicts.txt's line of the board's seconds |
+| keep on a folder whose station did not finish | refuses before it writes; keep.py writes two files, then stops on `KeyError` |
+| spice on two decks | the same Docker commands, the same lines but seconds, the same answers but the date |
 
 ## Not done yet
 
