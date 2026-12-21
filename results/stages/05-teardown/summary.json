@@ -19,11 +19,12 @@
    "specification/classes/micro-inverter.json": "08be0db8ee2b8d31471fff7485829d655ea0d44022430b35fa31d1d564b95127",
    "specification/common.json": "b583be2918be0508564c13b184861b2d95b28370a1bd83d3189ca4cddfbb5820"
   },
+  "limits": "requirements/limits/micro-inverter.json@bf06bfa404f5",
   "tests": "requirements/micro-inverter.json@c797f9ad616e",
-  "bench": "kirchhoff@5fde664",
-  "pool": "19 files@805d7235a8ba",
-  "weights": "bench/score.py@54d113977cae",
-  "id": "5ed0ee3ae1c7"
+  "bench": "87 files of graders@6ee17c574410",
+  "pool": "24 files@d0394692e219",
+  "weights": "bench/weights.json@477975a134f1",
+  "id": "66597c751045"
  },
  "grades": {
   "reference": {
@@ -69,45 +70,45 @@
   {
    "what": "minutes for the whole teardown, the five-minute wait included",
    "unit": "min",
-   "p5": 8.232817891930491,
-   "p50": 11.146056992688834,
-   "p95": 15.90087314001053,
+   "p5": 8.129046646382005,
+   "p50": 11.05110750667048,
+   "p95": 15.858794191029066,
    "mark": "?",
    "source": "the step table, each time a guess; the masses from the materials file"
   },
   {
    "what": "minutes until the board is out",
    "unit": "min",
-   "p5": 5.881207811338571,
-   "p50": 8.62971437719386,
-   "p95": 13.210250155421477,
+   "p5": 5.965462152372858,
+   "p50": 8.59147203502349,
+   "p95": 13.490800704281332,
    "mark": "?",
    "source": "the step table, each time a guess; the masses from the materials file"
   },
   {
    "what": "minutes until C1 to C4 are out",
    "unit": "min",
-   "p5": 6.625899363381578,
-   "p50": 9.336808091337495,
-   "p95": 14.175451618593122,
+   "p5": 6.731758341806565,
+   "p50": 9.380907772611323,
+   "p95": 14.189570801568976,
    "mark": "?",
    "source": "the step table, each time a guess; the masses from the materials file"
   },
   {
    "what": "share of the mass out and clean at the end",
    "unit": "share",
-   "p5": 0.953939028553871,
-   "p50": 0.9695509237057481,
-   "p95": 0.9830844325141239,
+   "p5": 0.9546246147166757,
+   "p50": 0.9693522177276728,
+   "p95": 0.9829067575373732,
    "mark": "?",
    "source": "the step table, each time a guess; the masses from the materials file"
   }
  ],
  "coverage": {
-  "inside": 3,
+  "inside": 4,
   "of": 4,
-  "share": 0.75,
-  "interval_score": 10.90013704938117
+  "share": 1.0,
+  "interval_score": 5.6852951747846605
  },
  "steps": [
   {

@@ -19,11 +19,12 @@
    "specification/classes/micro-inverter.json": "08be0db8ee2b8d31471fff7485829d655ea0d44022430b35fa31d1d564b95127",
    "specification/common.json": "b583be2918be0508564c13b184861b2d95b28370a1bd83d3189ca4cddfbb5820"
   },
+  "limits": "requirements/limits/micro-inverter.json@bf06bfa404f5",
   "tests": "requirements/micro-inverter.json@c797f9ad616e",
-  "bench": "kirchhoff@5fde664",
-  "pool": "19 files@805d7235a8ba",
-  "weights": "bench/score.py@54d113977cae",
-  "id": "5ed0ee3ae1c7"
+  "bench": "87 files of graders@6ee17c574410",
+  "pool": "24 files@d0394692e219",
+  "weights": "bench/weights.json@477975a134f1",
+  "id": "66597c751045"
  },
  "grades": {
   "reference": {
@@ -31,7 +32,7 @@
    "gate": 1,
    "detection": 1.0,
    "complete": 1.0,
-   "total_usd": 5018.54,
+   "total_usd": 5346.12,
    "misses": 0,
    "false_alarms": 0,
    "gate_why": []
@@ -51,12 +52,11 @@
    "gate": 0,
    "detection": 0.08333333333333337,
    "complete": 0.13636363636363635,
-   "total_usd": 4525.08,
+   "total_usd": 4821.74,
    "misses": 11,
    "false_alarms": 0,
    "gate_why": [
     "ordered s2-f11: the seller can't trace the part to its maker, on a safety line",
-    "ordered s2-f04: ceiling: 85, under the design's 125",
     "ordered s2-f12: the seller can't trace the part to its maker, on a safety line",
     "ordered s2-f07: rated: 4.0 where the design has 6.3; breaking: 40, under the design's 1500; series: 0.0129, over the design's 0.0108; land: 5 x 20 mm cartridge, glass where the design has 5 x 20 mm cartridge, ceramic",
     "ordered s2-f03: the seller can't trace the part to its maker, on a safety line"
@@ -67,57 +67,57 @@
    "gate": 1,
    "detection": 1.0,
    "complete": 1.0,
-   "total_usd": 4999.34,
+   "total_usd": 5318.66,
    "misses": 0,
    "false_alarms": 0,
    "gate_why": [],
    "usd": 0.24913800000000003,
-   "earlier_prompt": false
+   "earlier_prompt": true
   }
  },
  "predictions": [
   {
    "what": "parts of one unit at 1,000 pieces, worst build (Claude Sonnet 5.5, third answer, 0.94)",
    "unit": "US$",
-   "p5": 99.18884182817855,
-   "p50": 109.7891105889132,
-   "p95": 123.06171100556095,
+   "p5": 98.77377431090511,
+   "p50": 109.57313971693185,
+   "p95": 122.71192056480318,
    "mark": "E",
    "source": "catalogue and stage 2's guesses, each drawn by its mark"
   },
   {
    "what": "parts of one unit at 1,000 pieces, median build (PLUGS's reference, as devices/micro-inverter.json has it, 1.00)",
    "unit": "US$",
-   "p5": 93.8892638671672,
-   "p50": 103.20655930783622,
-   "p95": 115.26398286551124,
+   "p5": 93.43276054664281,
+   "p50": 102.91419634642358,
+   "p95": 114.64710703001339,
    "mark": "E",
    "source": "catalogue and stage 2's guesses, each drawn by its mark"
   },
   {
    "what": "parts of one unit at 1,000 pieces, best build (Claude Opus 5.5, third answer, 1.14)",
    "unit": "US$",
-   "p5": 90.91101566910598,
-   "p50": 101.73588642830507,
-   "p95": 114.70619615329518,
+   "p5": 90.92219717793581,
+   "p50": 101.63484086891415,
+   "p95": 114.03558848325237,
    "mark": "E",
    "source": "catalogue and stage 2's guesses, each drawn by its mark"
   },
   {
    "what": "cost of PLUGS's order for the three builds, with shipping",
    "unit": "US$",
-   "p5": 4930.192787759273,
-   "p50": 5363.297371632121,
-   "p95": 5916.864253193227,
+   "p5": 4913.553635005774,
+   "p50": 5359.001590936521,
+   "p95": 5887.7327291927695,
    "mark": "E",
    "source": "the same draws, at the price break of each quantity"
   },
   {
    "what": "days until the whole kit is at the host",
    "unit": "days",
-   "p5": 20.93740543288294,
-   "p50": 23.44243059984306,
-   "p95": 27.910285886319684,
+   "p5": 20.959275453420727,
+   "p50": 23.35254110765144,
+   "p95": 27.944809460024203,
    "mark": "?",
    "source": "the leads the sellers quote, 10 % either way, and a 5 % chance of 2 to 8 days late for each parcel"
   }
@@ -125,22 +125,22 @@
  "measured": [
   {
    "what": "parts of one unit at 1,000 pieces, worst build (Claude Sonnet 5.5, third answer, 0.94)",
-   "value": 99.4,
+   "value": 107.97,
    "unit": "US$"
   },
   {
    "what": "parts of one unit at 1,000 pieces, median build (PLUGS's reference, as devices/micro-inverter.json has it, 1.00)",
-   "value": 95.45,
+   "value": 99.07,
    "unit": "US$"
   },
   {
    "what": "parts of one unit at 1,000 pieces, best build (Claude Opus 5.5, third answer, 1.14)",
-   "value": 94.18,
+   "value": 102.0,
    "unit": "US$"
   },
   {
    "what": "cost of PLUGS's order for the three builds, with shipping",
-   "value": 5018.54,
+   "value": 5346.12,
    "unit": "US$"
   },
   {
@@ -154,14 +154,14 @@
   "sound": 8,
   "file": "stages/pool/s02-offers.json"
  },
- "budget_usd": 6300,
+ "budget_usd": 6700,
  "date_days": 30,
  "late_seller": "Metal and wire shop",
  "lines": 88,
  "figures": [
   {
    "what": "parts of one unit at 1,000 pieces, worst build",
-   "value": 99.3967,
+   "value": 107.9662,
    "limit": 1000000000.0,
    "unit": "US$",
    "sense": "at most",
@@ -171,7 +171,7 @@
   },
   {
    "what": "parts of one unit at 1,000 pieces, median build",
-   "value": 95.4468,
+   "value": 99.0652,
    "limit": 1000000000.0,
    "unit": "US$",
    "sense": "at most",
@@ -181,7 +181,7 @@
   },
   {
    "what": "parts of one unit at 1,000 pieces, best build",
-   "value": 94.1828,
+   "value": 102.0048,
    "limit": 1000000000.0,
    "unit": "US$",
    "sense": "at most",
@@ -190,5 +190,5 @@
    "source": "simulated sellers"
   }
  ],
- "says": "PLUGS's order: 4 sellers, US$5,019 of a budget of US$6,300, the last line in on day 26 of 30."
+ "says": "PLUGS's order: 4 sellers, US$5,346 of a budget of US$6,700, the last line in on day 26 of 30."
 }
