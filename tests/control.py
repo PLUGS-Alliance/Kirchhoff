@@ -37,10 +37,10 @@ def bazel(repository, *words):
 
 def trial(repository, out, name, edits, faulty=False):
     """What refuses this change: the proofs, or the first station that does."""
-    shutil.rmtree(repository / 'control' / 'src')
-    shutil.copytree(out / 'as-it-is', repository / 'control' / 'src')
+    shutil.rmtree(repository / PLAN['changed'])
+    shutil.copytree(out / 'as-it-is', repository / PLAN['changed'])
     for file, old, new in edits:
-        path = repository / 'control' / 'src' / file
+        path = repository / PLAN['changed'] / file
         text = path.read_text()
         if text.count(old) != 1:
             raise SystemExit(f'{name}: the text to change stands there {text.count(old)} times: {old[:60]}')
@@ -48,15 +48,15 @@ def trial(repository, out, name, edits, faulty=False):
     refused = []
     if not edits:
         KNOWN.clear()
-    proof = bazel(repository, 'run', '//control:control.dev')
+    proof = bazel(repository, *PLAN['proof'])
     said = [line for line in (proof.stdout + proof.stderr).splitlines() if line.startswith(PLAN['proof_error'])]
     if said:
         refused.append('proof: ' + said[0][:110])
-    made = bazel(repository, 'build', '//twin')
+    made = bazel(repository, *PLAN['build'])
     if made.returncode:
         raise SystemExit(f'{name}: the changed program does not compile, which shows nothing\n{made.stderr[-2000:]}')
     for station in STATIONS:
-        done = subprocess.run([str(repository / 'bazel-bin' / 'twin' / 'twin'), str(out / 'device.json'), station, str(out / 'stations')], capture_output=True, text=True)
+        done = subprocess.run([str(repository / PLAN['twin']), str(out / 'device.json'), station, str(out / 'stations')], capture_output=True, text=True)
         if done.returncode:
             lines = [line.strip() for line in (done.stdout + done.stderr).splitlines()]
             why = [line for line in lines if line.startswith(tuple(FINDING['starts']))] or lines or ['it stopped']
@@ -82,10 +82,10 @@ def main():
     shutil.copytree(ROOT, repository, ignore=shutil.ignore_patterns(*PLAN['leave_out']))
     # What each change starts from, whatever happens to this repository meanwhile.
     shutil.rmtree(out / 'as-it-is', ignore_errors=True)
-    shutil.copytree(repository / 'control' / 'src', out / 'as-it-is')
+    shutil.copytree(repository / PLAN['changed'], out / 'as-it-is')
     sys.path.insert(0, str(ROOT / 'bench'))
     import spec
-    (out / 'device.json').write_text(json.dumps(spec.composed_data(json.loads((ROOT / 'devices' / 'micro-inverter.json').read_text())), indent=2, ensure_ascii=False) + '\n')
+    (out / 'device.json').write_text(json.dumps(spec.composed_data(json.loads((ROOT / PLAN['design']).read_text())), indent=2, ensure_ascii=False) + '\n')
     # The copy finds Rattle where this repository does.
     if not (out / 'rattle').exists():
         (out / 'rattle').symlink_to((ROOT.parent / 'rattle').resolve())

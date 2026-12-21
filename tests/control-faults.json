@@ -1,8 +1,19 @@
 {
- "about": "What tests/control.py plants in the control code, one change at a time, and how it reads what refuses a change. Each case is a change to files of control/src, as (file, text that stands there once, what to put there); a faulty one has to be refused by a proof or a station, and a sound one has to pass them all. The copy of the repository leaves out the folders named in leave_out, and its twin is built without proofs by the edit in build_edit. A station's finding is a line that starts with one of the starts; its figure is the number between figure.before and a unit then figure.after; a finding that the code as it is has already counts against a change only if its figure is worse by the factor worse. Read by tests/control.py and by //planted:control.",
+ "about": "What tests/control.py plants in the control code, one change at a time, and how it reads what refuses a change. Each case is a change to files of the folder changed (control/src), as (file, text that stands there once, what to put there); a faulty one has to be refused by a proof or a station, and a sound one has to pass them all. The copy of the repository leaves out the folders named in leave_out, and its twin is built without proofs by the edit in build_edit; then the proofs of the changed crate are tried with `bazel` and the words of proof, the twin is built with the words of build and found at twin in the copy, and the stations get the design composed with the specification. A station's finding is a line that starts with one of the starts; its figure is the number between figure.before and a unit then figure.after; a finding that the code as it is has already counts against a change only if its figure is worse by the factor worse. Read by tests/control.py and by //planted:control.",
  "sources": [
   "tests/control.py"
  ],
+ "changed": "control/src",
+ "design": "devices/micro-inverter.json",
+ "proof": [
+  "run",
+  "//control:control.dev"
+ ],
+ "build": [
+  "build",
+  "//twin"
+ ],
+ "twin": "bazel-bin/twin/twin",
  "stations": [
   "relay-quick",
   "jump-quick",
