@@ -496,13 +496,13 @@ fn rules(b: &mut Board) -> Result<(), String> {
             Some(found) => found,
             None => continue,
         };
-        let mut top = p.pin("A1");
-        let mut bottom = p.pin("A2");
+        let mut top = p.pin(r.relay_coil.0.as_str());
+        let mut bottom = p.pin(r.relay_coil.1.as_str());
         if truthy(&top) && truthy(&bottom) {
             let mut switched = Nets::new();
             for q in c.of(&["fet-small"]) {
                 if let Some(found) = c.part(q.as_str()) {
-                    switched.add(&found.pin_strict("D")?);
+                    switched.add(&found.pin_strict(c.kinds.end_pins(found.kind.as_str())?.0.as_str())?);
                 }
             }
             if switched.has(&top) && !switched.has(&bottom) {
@@ -595,8 +595,8 @@ fn rules(b: &mut Board) -> Result<(), String> {
             Some(found) => found,
             None => continue,
         };
-        let gate = p.pin_strict("G")?;
-        let foot = p.pin_strict("S")?;
+        let gate = p.pin_strict(r.gate_pin.as_str())?;
+        let foot = p.pin_strict(c.kinds.end_pins(p.kind.as_str())?.1.as_str())?;
         let home = walk(&foot, &b.ties);
         let mut holding = 0.0;
         let mut series = Vec::new();
@@ -622,8 +622,8 @@ fn rules(b: &mut Board) -> Result<(), String> {
     // 11. Nothing drives the gates until the program says so.
     if let Some(at) = b.chip {
         let p = b.part(at);
-        if truthy(&p.pin("PA10")) {
-            let stop = p.pin_strict("PA10")?;
+        if truthy(&p.pin(r.stop_pin.as_str())) {
+            let stop = p.pin_strict(r.stop_pin.as_str())?;
             let mut held = 0.0;
             for one in &b.resistors {
                 if one.between(&stop, &net(r.supply.as_str())) && one.ohms <= 1e5 {
@@ -676,8 +676,8 @@ fn rules(b: &mut Board) -> Result<(), String> {
     }
     if let Some(at) = b.chip {
         let p = b.part(at);
-        if truthy(&p.pin("NRST")) {
-            let reset = p.pin_strict("NRST")?;
+        if truthy(&p.pin(r.reset_pin.as_str())) {
+            let reset = p.pin_strict(r.reset_pin.as_str())?;
             let mut down = 0.0;
             for one in &b.resistors {
                 if one.touches(&reset) && one.touches(&net(r.ground.as_str())) {
@@ -812,7 +812,7 @@ fn rules(b: &mut Board) -> Result<(), String> {
     for name in c.of(&["transformer"]) {
         if let Some(p) = c.part(name.as_str()) {
             for (pin, place) in &p.pins {
-                if pin.as_str() == "AS" {
+                if *pin == r.store_winding {
                     wound.add(place);
                 }
             }
@@ -914,7 +914,15 @@ fn reads(b: &mut Board, at: usize) -> Result<(), String> {
             inside.add(&net(name.as_str()));
         }
     }
-    for (name, pin, volts, middle) in [("line", "PA0", peak * 1.25, true), ("neutral", "PA4", peak * 1.25, true), ("link", "PA6", peak * 1.25, false), ("panel", "PA5", open, false)] {
+    // Which reads there are, what can come to each, and whether it rests in the middle of the chip's range, is the
+    // rule's; which pin of the chip each comes to is the family's.
+    let r = &c.roles;
+    for (name, pin, volts, middle) in [
+        ("line", r.read_line.as_str(), peak * 1.25, true),
+        ("neutral", r.read_neutral.as_str(), peak * 1.25, true),
+        ("link", r.read_link.as_str(), peak * 1.25, false),
+        ("panel", r.read_panel.as_str(), open, false),
+    ] {
         let place = chip.pin(pin);
         let mut below = Vec::new();
         for r in b.resistors_between(&place, &ground) {
@@ -985,7 +993,7 @@ fn reads(b: &mut Board, at: usize) -> Result<(), String> {
     }
 
     // 7. The pin that says where the chip starts from is held low, and the one that resets it has nothing that holds it there.
-    let boot = chip.pin("BOOT0");
+    let boot = chip.pin(c.roles.start_pin.as_str());
     if truthy(&boot) {
         let mut held = 0.0;
         for r in b.resistors_between(&boot, &ground) {
@@ -1014,7 +1022,7 @@ fn clamps(b: &mut Board, burns: &mut Vec<(String, f64, f64)>) -> Result<(), Stri
             Some(found) => found,
             None => continue,
         };
-        let drain = p.pin_strict("D")?;
+        let drain = p.pin_strict(c.kinds.end_pins(p.kind.as_str())?.0.as_str())?;
         for d in c.of(&["diode"]) {
             let diode = match c.part(d.as_str()) {
                 Some(found) => found,

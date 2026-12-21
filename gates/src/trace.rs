@@ -40,7 +40,7 @@ fn reached(b: &Board, lines: &Lines, start: &Net) -> Result<Vec<String>, String>
     let mut out = Vec::new();
     for name in c.of(&["fet-low", "fet-high", "fet-small"]) {
         if let Some(p) = c.part(name.as_str()) {
-            if nets.has(&p.pin_strict("G")?) {
+            if nets.has(&p.pin_strict(c.roles.gate_pin.as_str())?) {
                 out.push(name.clone());
             }
         }
@@ -67,14 +67,16 @@ pub fn trace(b: &mut Board, at: usize) -> Result<(), String> {
     }
     for p in &c.parts {
         if p.kind.as_str() == "choke" {
-            power.push(Edge { part: p.name.clone(), a: p.pin_strict("A1")?, b: p.pin_strict("A2")?, ohms: 0.0 });
-            power.push(Edge { part: p.name.clone(), a: p.pin_strict("B1")?, b: p.pin_strict("B2")?, ohms: 0.0 });
+            for (one, other) in c.kinds.join_pins(p.kind.as_str())? {
+                power.push(Edge { part: p.name.clone(), a: p.pin_strict(one.as_str())?, b: p.pin_strict(other.as_str())?, ohms: 0.0 });
+            }
         }
     }
     let mut contacts = Vec::new();
     for name in c.of(&["relay"]) {
         if let Some(p) = c.part(name.as_str()) {
-            contacts.push(Edge { part: name.clone(), a: p.pin_strict("C1")?, b: p.pin_strict("C2")?, ohms: 0.0 });
+            let (one, other) = c.kinds.end_pins(p.kind.as_str())?;
+            contacts.push(Edge { part: name.clone(), a: p.pin_strict(one.as_str())?, b: p.pin_strict(other.as_str())?, ohms: 0.0 });
         }
     }
     let shunts = b.shunts()?;
@@ -82,8 +84,9 @@ pub fn trace(b: &mut Board, at: usize) -> Result<(), String> {
     let mut terminal_n = net(roles.neutral.as_str());
     for p in &c.parts {
         if p.type_name.as_str() == "mains-terminal" {
-            terminal_l = p.pin("L");
-            terminal_n = p.pin("N");
+            let blades = c.kinds.join_pins(p.kind.as_str())?;
+            terminal_l = p.pin(blades[0].0.as_str());
+            terminal_n = p.pin(blades[0].1.as_str());
             break;
         }
     }
@@ -122,14 +125,18 @@ pub fn trace(b: &mut Board, at: usize) -> Result<(), String> {
             if role == "phase" && p.kind.as_str() == "fet-low" {
                 for t in c.of(&["transformer"]) {
                     if let Some(found) = c.part(t.as_str()) {
-                        if found.pin_strict("SW")? == p.pin_strict("D")? {
+                        // The primary's switched end, and the switch's drain.
+                        let switched = c.kinds.join_pins(found.kind.as_str())?[0].1.clone();
+                        let drain = c.kinds.end_pins(p.kind.as_str())?.0;
+                        if found.pin_strict(switched.as_str())? == p.pin_strict(drain.as_str())? {
                             right += 1;
                         }
                     }
                 }
             }
-            if (role == "high" || role == "low") && p.kind.as_str() == "fet-high" && ((p.pin_strict("D")? == net(roles.link.as_str())) == (role == "high")) {
-                let middle = if role == "high" { p.pin_strict("S")? } else { p.pin_strict("D")? };
+            let (drain, source) = if p.kind.as_str() == "fet-high" { c.kinds.end_pins(p.kind.as_str())? } else { (String::new(), String::new()) };
+            if (role == "high" || role == "low") && p.kind.as_str() == "fet-high" && ((p.pin_strict(drain.as_str())? == net(roles.link.as_str())) == (role == "high")) {
+                let middle = if role == "high" { p.pin_strict(source.as_str())? } else { p.pin_strict(drain.as_str())? };
                 if walk(&middle, &both_ways).has(&lines.terminal(side)) {
                     right += 1;
                 }
@@ -137,9 +144,10 @@ pub fn trace(b: &mut Board, at: usize) -> Result<(), String> {
             if role == "relay" && p.kind.as_str() == "fet-small" {
                 for r in c.of(&["relay"]) {
                     if let Some(relay) = c.part(r.as_str()) {
-                        let drain = p.pin_strict("D")?;
-                        if drain == relay.pin("A1") || drain == relay.pin("A2") {
-                            let reach = walk(&relay.pin_strict("C1")?, &lines.power).union(&walk(&relay.pin_strict("C2")?, &lines.power));
+                        let drain = p.pin_strict(c.kinds.end_pins(p.kind.as_str())?.0.as_str())?;
+                        if drain == relay.pin(roles.relay_coil.0.as_str()) || drain == relay.pin(roles.relay_coil.1.as_str()) {
+                            let (one, other) = c.kinds.end_pins(relay.kind.as_str())?;
+                            let reach = walk(&relay.pin_strict(one.as_str())?, &lines.power).union(&walk(&relay.pin_strict(other.as_str())?, &lines.power));
                             if reach.has(&lines.terminal(side)) {
                                 right += 1;
                             }
@@ -165,9 +173,13 @@ pub fn trace(b: &mut Board, at: usize) -> Result<(), String> {
         let value = if moved.len() <= most { right as f64 } else { 0.0 };
         b.add(on, format!("switches that its order for {} moves, and no other", name), value, 1.0, "", false);
     }
+    // The orders of the phases, in board.json's order.
     let mut phases: Vec<Vec<String>> = Vec::new();
-    for p in ["IN1", "IN2"] {
-        let place = has_net(p);
+    for (order, role, _) in &orders {
+        if role.as_str() != "phase" {
+            continue;
+        }
+        let place = has_net(order.as_str());
         if truthy(&place) {
             phases.push(reached(b, &lines, &place)?);
         }
@@ -247,7 +259,7 @@ pub fn trace(b: &mut Board, at: usize) -> Result<(), String> {
         let what = if at_terminal { format!("whether it reads {} on the house's side of the relays", name) } else { format!("whether it reads {}", name) };
         b.add(vec![on_part(&chip.name), on_net(&begin)], what, if found { 1.0 } else { 0.0 }, 1.0, "", false);
     }
-    let current = has_net("VI");
+    let current = has_net(roles.current.as_str());
     let mut shunted = Nets::new();
     for name in &shunts {
         if let Some(p) = c.part(name.as_str()) {
@@ -276,7 +288,7 @@ pub fn trace(b: &mut Board, at: usize) -> Result<(), String> {
     }
     let reads_it = far_off.common(&shunted_off) > 0 || shunted_off.has(&current);
     b.add(vec![on_part(&chip.name), on_net(&current)], String::from("whether it reads the current at the far end of the shunt"), if reads_it { 1.0 } else { 0.0 }, 1.0, "", false);
-    let heat = has_net("TH");
+    let heat = has_net(roles.heat.as_str());
     let mut both = 0usize;
     for p in &c.parts {
         if p.type_name.contains("thermistor") && p.touches(&heat) {

@@ -216,11 +216,18 @@
    "AC1",
    "AC2"
   ],
-  "drive_ground": "GNDP"
+  "drive_ground": "GNDP",
+  "chip": {
+   "stop": "PA10",
+   "reset": "NRST",
+   "start": "BOOT0"
+  }
  },
  "sense": {
   "ground": "GNDM",
   "supply": "M33",
+  "current": "VI",
+  "heat": "TH",
   "reads": [
    {
     "name": "line",
@@ -448,6 +455,14 @@
    "least_leak": 1e-07,
    "least_capacitor": 1e-09
   }
+ },
+ "reference_types": {
+  "about": "What the gates need of the reference's own types, which say no kind of their own, where bench/kinds.json doesn't say it: the pins of its relay's coil, the supply's end first, and the pin of its transformer's winding that fills a store through a diode. A hand-in's types come from the catalogue. bench/complete.py and bench/small.py hold these in their code.",
+  "relay_coil": [
+   "A1",
+   "A2"
+  ],
+  "store_winding": "AS"
  },
  "refusals": {
   "about": "Each sentence that the builder refuses a hand-in with, and the line of bench/brief.md that states its rule. `{name}` is filled in. `brief` is null where the brief states no such rule: then the builder enforces something unsaid. bench/family.py writes the same sentences in its code.",

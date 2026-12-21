@@ -246,8 +246,8 @@ pub fn functions<L: Limits>(c: &Circuit, limits: &L, table: &Functions, low_line
     let mut coils = Nets::new();
     for name in &relays {
         let p = part(c, name);
-        let coil = p.pin("COIL");
-        coils.add(&if crate::circuit::truthy(&coil) { coil } else { p.pin("A2") });
+        let coil = p.pin(r.relay_drive.as_str());
+        coils.add(&if crate::circuit::truthy(&coil) { coil } else { p.pin(r.relay_coil.1.as_str()) });
     }
     let wrong = if coils.len() >= 2 {
         String::new()
@@ -388,7 +388,8 @@ pub fn functions<L: Limits>(c: &Circuit, limits: &L, table: &Functions, low_line
     let mut chokes = Vec::new();
     for name in c.of(&["choke"]) {
         let p = part(c, &name);
-        let winding = Nets::pair(&p.pin_strict("A1")?, &p.pin_strict("A2")?);
+        let windings = c.kinds.join_pins(p.kind.as_str())?;
+        let winding = Nets::pair(&p.pin_strict(windings[0].0.as_str())?, &p.pin_strict(windings[0].1.as_str())?);
         if winding.within(&mains) && c.figure_or(p, "most_mean", 4.0)? >= amps {
             chokes.push(name.clone());
         }
@@ -411,7 +412,8 @@ pub fn functions<L: Limits>(c: &Circuit, limits: &L, table: &Functions, low_line
     rows.add("coil", wrong, coil_list, "", "")?;
 
     for name in c.of(&["fet-low"]) {
-        let drain = part(c, &name).pin_strict("D")?;
+        let p = part(c, &name);
+        let drain = p.pin_strict(c.kinds.end_pins(p.kind.as_str())?.0.as_str())?;
         let mut clamps = Vec::new();
         for other in &c.parts {
             if other.name != name && other.touches(&drain) && ["diode", "tvs", "cap", "res"].contains(&other.kind.as_str()) {

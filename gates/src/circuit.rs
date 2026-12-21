@@ -209,6 +209,27 @@ impl Kinds {
         None
     }
 
+    /// The two pins that `ends` names for a kind: a switch's drain, then its source; a relay's two contacts.
+    pub fn end_pins(&self, kind: &str) -> Result<(String, String), String> {
+        for (name, pair) in &self.ends {
+            if name.as_str() == kind {
+                return Ok(pair.clone());
+            }
+        }
+        Err(format!("kinds.json names no ends for {}", kind))
+    }
+
+    /// The pairs of pins that `joins` names for a kind: a choke's two windings; a transformer's primary, its panel pin
+    /// first, then its secondary; a terminal's two blades.
+    pub fn join_pins(&self, kind: &str) -> Result<Vec<(String, String)>, String> {
+        for (name, pairs) in &self.joins {
+            if name.as_str() == kind && !pairs.is_empty() {
+                return Ok(pairs.clone());
+            }
+        }
+        Err(format!("kinds.json names no joins for {}", kind))
+    }
+
     /// What a type does: `kind` of its own entry, or its name, through the catalogue's words and the reference's types.
     pub fn kind_of(&self, said: &str) -> String {
         if let Some(found) = Kinds::look(&self.catalogue, said) {
