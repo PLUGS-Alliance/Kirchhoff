@@ -72,7 +72,8 @@ pub fn to_hex(bytes: &[u8]) -> String {
     out
 }
 
-/// 6.2.2: one block mixed into the state.
+/// 6.2.2: one block mixed into the state. Its round and its schedule's words are proved equal to the standard's in
+/// `words.rt`; this loop over them is not proved yet (see `draft/`).
 fn compress(state: &mut [u32; 8], block: &[u8; 64]) {
     // Step 1: the message schedule.
     let mut w = [0u32; 64];
@@ -86,13 +87,15 @@ fn compress(state: &mut [u32; 8], block: &[u8; 64]) {
         t += 1;
     }
 
-    // Steps 2 to 4.
+    // Steps 2 and 3.
     let mut v = *state;
     t = 0;
     while t < 64 {
         v = words::round(v, K[t], w[t]);
         t += 1;
     }
+
+    // Step 4.
     let mut i = 0;
     while i < 8 {
         state[i] = state[i].wrapping_add(v[i]);

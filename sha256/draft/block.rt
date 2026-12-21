@@ -1,0 +1,42 @@
+//! One block mixed into the hash value (FIPS 180-4, section 6.2.2), proved equal to `compress` in `specs/Lib.antt`.
+
+ghost { from Rattle.sha256.specs use compress as spec_compress };
+
+use crate::words::{next_word, round};
+
+/// 6.2.2: the block mixed into `state`, with the constants `k`.
+pub fn compress(state: &mut [u32; 8], block: &[u8; 64], k: &[u32; 64])
+    ensures { state.new ≡ spec_compress state.old block.now k.now }
+{
+    // Step 1: the message schedule.
+    let mut w = [0u32; 64];
+    let mut t = 0;
+    while t < 16 {
+        w[t] = u32::from_be_bytes([block[t * 4], block[t * 4 + 1], block[t * 4 + 2], block[t * 4 + 3]]);
+        t += 1;
+    }
+    while t < 64 {
+        w[t] = next_word(w[t - 2], w[t - 7], w[t - 15], w[t - 16]);
+        t += 1;
+    }
+
+    // Steps 2 and 3.
+    let mut v = *state;
+    let mut r = 0;
+    while r < 64 {
+        v = round(v, k[r], w[r]);
+        r += 1;
+    }
+
+    // Step 4.
+    *state = [
+        state[0].wrapping_add(v[0]),
+        state[1].wrapping_add(v[1]),
+        state[2].wrapping_add(v[2]),
+        state[3].wrapping_add(v[3]),
+        state[4].wrapping_add(v[4]),
+        state[5].wrapping_add(v[5]),
+        state[6].wrapping_add(v[6]),
+        state[7].wrapping_add(v[7]),
+    ];
+}

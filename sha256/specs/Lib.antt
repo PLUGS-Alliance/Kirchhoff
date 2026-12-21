@@ -2,10 +2,12 @@
 -- section 4.1.2, a round and a word of the message schedule of section 6.2.2. After Rattle's own
 -- logic/semantics/denotation/src/Sha256.antt, with the sums written left to right as the standard writes them.
 
-from Prim.Native.Nat use bit_and, bit_xor, ℕ, ◌%◌, ◌+◌, ◌-◌, ◌/◌, ◌^◌
+from Prim.Native.Nat use bit_and, bit_xor, suc, zero, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌^◌
+from native.Bool use ltb
 from native.List use get_or
-from std.List use List, [], ◌∷◌
-from Rattle.core.specs.Numbers.Bits use rotate_right
+from std.Bool use cond
+from std.List use List, [], ◌++◌, ◌∷◌
+from Rattle.core.specs.Numbers.Bits use of_big_endian, rotate_right
 
 -- Addition modulo 2 ^ 32 (section 3.2).
 abbrev pub add32 : ℕ → ℕ → ℕ
@@ -58,3 +60,31 @@ round v k w =
     , word v 0, word v 1, word v 2
     , add32 (word v 3) (temp1 (word v 4) (word v 5) (word v 6) (word v 7) k w)
     , word v 4, word v 5, word v 6 ]
+
+-- Section 6.2.2, step 1, for 0 ≤ t ≤ 15: word t of the block, big-endian (section 3.1).
+abbrev pub block_word : List ℕ → ℕ → ℕ
+block_word b t = of_big_endian [ word b (t * 4), word b (t * 4 + 1), word b (t * 4 + 2), word b (t * 4 + 3) ]
+
+-- The message schedule's first n words, W_0 to W_{n-1}.
+abbrev pub schedule : ℕ → List ℕ → List ℕ
+schedule zero b = []
+schedule (suc n) b =
+    schedule n b
+      ++ [ cond (ltb n 16) (block_word b n)
+             (next_word (word (schedule n b) (n - 2)) (word (schedule n b) (n - 7)) (word (schedule n b) (n - 15))
+                (word (schedule n b) (n - 16))) ]
+
+-- Steps 2 and 3: the working variables after the first n rounds, from v, with the constants ks and the words ws.
+abbrev pub rounds : ℕ → List ℕ → List ℕ → List ℕ → List ℕ
+rounds zero v ks ws = v
+rounds (suc n) v ks ws = round (rounds n v ks ws) (word ks n) (word ws n)
+
+-- Step 4: the next hash value, word by word.
+abbrev pub add_states : List ℕ → List ℕ → List ℕ
+add_states h v =
+    [ add32 (word h 0) (word v 0), add32 (word h 1) (word v 1), add32 (word h 2) (word v 2), add32 (word h 3) (word v 3)
+    , add32 (word h 4) (word v 4), add32 (word h 5) (word v 5), add32 (word h 6) (word v 6), add32 (word h 7) (word v 7) ]
+
+-- One block of 64 bytes mixed into the hash value h, with the 64 constants ks.
+abbrev pub compress : List ℕ → List ℕ → List ℕ → List ℕ
+compress h b ks = add_states h (rounds 64 h ks (schedule 64 b))
