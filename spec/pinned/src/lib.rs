@@ -1,0 +1,223 @@
+//! The first adapter of the specification port: PLUGS's class files at a pinned commit, read through `git`, and our
+//! reading of them as figures in `requirements/limits/CLASS.json`.
+//!
+//! This is where the files are read and `git` is started. It decides nothing: each check is the core's
+//! (`spec_core`). A later adapter, such as a `limits` block in PLUGS's own class file, would replace this crate and
+//! hand the core the same facts.
+
+use json::Json;
+use spec_core::{Refused, Spec};
+
+fn refused<T>(why: String) -> Result<T, Refused> {
+    Err(Refused(why))
+}
+
+/// Where the pin is, under the root.
+pub const PIN: &str = "requirements/specification.json";
+
+fn exists(path: &str) -> bool {
+    std::fs::metadata(path).is_ok()
+}
+
+/// The folder that holds `path`, as `pathlib`'s `parent` gives it.
+fn parent(path: &str) -> String {
+    let trimmed = path.trim_end_matches('/');
+    match trimmed.rfind('/') {
+        Some(0) => String::from("/"),
+        Some(at) => String::from(&trimmed[..at]),
+        None => String::from("."),
+    }
+}
+
+fn join(folder: &str, name: &str) -> String {
+    if folder.ends_with('/') { format!("{}{}", folder, name) } else { format!("{}/{}", folder, name) }
+}
+
+fn variable(name: &str) -> Option<String> {
+    match std::env::var(name) {
+        Ok(value) if !value.is_empty() => Some(value),
+        _ => None,
+    }
+}
+
+/// The root of Kirchhoff's repository: `$KIRCHHOFF_ROOT`; or, under `bazel run`, the workspace; or the nearest folder
+/// at or above the working folder that holds the pin.
+pub fn root() -> Result<String, Refused> {
+    if let Some(named) = variable("KIRCHHOFF_ROOT") {
+        return Ok(named);
+    }
+    if let Some(workspace) = variable("BUILD_WORKSPACE_DIRECTORY") {
+        return Ok(workspace);
+    }
+    let Ok(here) = std::env::current_dir() else {
+        return refused(String::from("the working folder can't be read"));
+    };
+    let Some(here) = here.to_str() else {
+        return refused(String::from("the working folder's name is not UTF-8"));
+    };
+    let mut place = String::from(here);
+    loop {
+        if exists(&join(&place, PIN)) {
+            return Ok(place);
+        }
+        let up = parent(&place);
+        if up == place {
+            return refused(format!(
+                "no {} here or above, so this is not in Kirchhoff's repository. Set KIRCHHOFF_ROOT.",
+                PIN
+            ));
+        }
+        place = up;
+    }
+}
+
+/// Where PLUGS's repository is: `$PLUGS_REPOSITORY`, or a folder named `plugs` beside the root or beside its parent.
+pub fn plugs_repository(root: &str) -> Option<String> {
+    let mut places = Vec::new();
+    if let Some(named) = variable("PLUGS_REPOSITORY") {
+        places.push(python_path(&named));
+    }
+    places.push(join(&parent(root), "plugs"));
+    places.push(join(&parent(&parent(root)), "plugs"));
+    for place in places {
+        if exists(&join(&place, ".git")) {
+            return Some(place);
+        }
+    }
+    None
+}
+
+fn read(path: &str, named: &str) -> Result<Vec<u8>, Refused> {
+    match std::fs::read(path) {
+        Ok(bytes) => Ok(bytes),
+        Err(_) => refused(format!("{} can't be read", named)),
+    }
+}
+
+/// The pinned specification of a class, checked. With `strict` false, a run goes on without PLUGS's repository and
+/// says so in what it writes; a file that is there and differs is refused either way.
+pub fn load(root: &str, class: Option<&str>, strict: bool) -> Result<Spec, Refused> {
+    let pin = spec_core::read_json(&read(&join(root, PIN), PIN)?, PIN)?;
+    let pinned_class = spec_core::class_of(&pin)?;
+    if let Some(asked) = class {
+        if !asked.is_empty() && asked != pinned_class {
+            return refused(format!("the pin names the {} class, not {}", pinned_class, asked));
+        }
+    }
+    let named = format!("requirements/limits/{}.json", pinned_class);
+    let path = join(root, &named);
+    if !exists(&path) {
+        return refused(format!("no limits file for the {} class at {}", pinned_class, named));
+    }
+    let limits_bytes = read(&path, &named)?;
+    let limits = spec_core::read_json(&limits_bytes, &named)?;
+    spec_core::limits_agree(&pin, &limits, &named)?;
+
+    let (files, checked) = match plugs_repository(root) {
+        None => {
+            if strict {
+                return refused(String::from(
+                    "PLUGS's repository is not here, so the pinned specification can't be checked. Set PLUGS_REPOSITORY.",
+                ));
+            }
+            (Vec::new(), String::from(spec_core::NOT_CHECKED))
+        }
+        Some(repository) => {
+            let mut files = Vec::new();
+            for (file, want) in spec_core::pinned(&pin)? {
+                let bytes = show(&repository, &spec_core::commit(&pin), &file)?;
+                spec_core::verify(&pin, &file, &want, &bytes)?;
+                files.push((file, bytes));
+            }
+            let checked = spec_core::checked_line(&pin, files.len());
+            (files, checked)
+        }
+    };
+    Spec::new(pin, &limits_bytes, &named, files, checked)
+}
+
+/// One file as it was at a commit, by `git show COMMIT:PATH`.
+fn show(repository: &str, commit: &str, file: &str) -> Result<Vec<u8>, Refused> {
+    let at = format!("{}:{}", commit, file);
+    let done = match run::run("git", &["-C", repository, "show", &at], None, None) {
+        Ok(done) => done,
+        Err(why) => return refused(format!("git could not be started to read {}: {}", file, why)),
+    };
+    if !done.succeeded() {
+        let said = match String::from_utf8(done.stderr.clone()) {
+            Ok(text) => text,
+            Err(_) => String::from("(an answer that is not UTF-8)"),
+        };
+        return refused(format!(
+            "{} is not at {} in {}: {}",
+            file,
+            commit,
+            repository,
+            spec_core::python::first_chars(&said, 200)
+        ));
+    }
+    Ok(done.stdout)
+}
+
+/// Writes the design composed with the specification to `out`, as JSON with two spaces of indent and a newline at
+/// the end, and returns `out` as Python's `pathlib` writes it.
+pub fn compose_file(spec: &Spec, design_path: &str, out_path: &str, profile: Option<&str>) -> Result<String, Refused> {
+    let design = spec_core::read_json(&read(design_path, design_path)?, design_path)?;
+    let composed: Json = spec.compose(&design, profile)?;
+    let folder = parent(out_path);
+    if std::fs::create_dir_all(&folder).is_err() {
+        return refused(format!("the folder {} can't be made", folder));
+    }
+    let mut text = spec_core::python::dumps(&composed);
+    text.push('\n');
+    if std::fs::write(out_path, text.as_bytes()).is_err() {
+        return refused(format!("{} can't be written", out_path));
+    }
+    Ok(python_path(out_path))
+}
+
+/// A path as `pathlib` writes it: no empty or `.` parts, no `/` at the end, `.` for nothing.
+pub fn python_path(path: &str) -> String {
+    let absolute = path.starts_with('/');
+    let two = path.starts_with("//") && !path.starts_with("///");
+    let mut parts: Vec<&str> = Vec::new();
+    for part in path.split('/') {
+        if !part.is_empty() && part != "." {
+            parts.push(part);
+        }
+    }
+    let joined = parts.join("/");
+    if two {
+        format!("//{}", joined)
+    } else if absolute {
+        format!("/{}", joined)
+    } else if joined.is_empty() {
+        String::from(".")
+    } else {
+        joined
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn paths_are_written_as_pathlib_writes_them() {
+        assert!(python_path("out/x.json") == "out/x.json");
+        assert!(python_path("./out//x.json") == "out/x.json");
+        assert!(python_path("out/./x.json/") == "out/x.json");
+        assert!(python_path("/tmp/x") == "/tmp/x");
+        assert!(python_path("//tmp/x") == "//tmp/x");
+        assert!(python_path("///tmp/x") == "/tmp/x");
+        assert!(python_path("") == ".");
+    }
+
+    #[test]
+    fn parents_are_found() {
+        assert!(parent("/a/b/c") == "/a/b");
+        assert!(parent("/a") == "/");
+        assert!(parent("x.json") == ".");
+        assert!(parent("a/b/") == "a");
+    }
+}

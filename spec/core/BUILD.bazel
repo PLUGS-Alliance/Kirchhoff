@@ -1,0 +1,17 @@
+load("@rattle//bazel:rules.bzl", "rattle_library", "rattle_test")
+
+# The specification's core: pure, with no file or process access. Adapters hand it what they read.
+rattle_library(
+    name = "spec_core",
+    visibility = ["//visibility:public"],
+    deps = [
+        "//json",
+        "//sha256",
+        "@rattle//library/std",
+    ],
+)
+
+rattle_test(
+    name = "spec_core_test",
+    crate = ":spec_core",
+)
