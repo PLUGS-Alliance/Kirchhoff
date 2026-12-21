@@ -1,0 +1,34 @@
+{
+  "about": "How the firmware is built for the chip, as firmware/build.py builds it and its Rattle port (firmware_build/) does: the target and the flash's first address of the chip (STM32G431, an Armv7E-M core), the control crate's files that go into the program, the defaults of the command line, and what release.json says the image holds. Paths are under the repository's root. Code holds the method: leaving the contracts out, building Rust's core for the target once for each version of Rust, linking, reading the ELF file, and the sum that the program works out over itself.",
+  "sources": ["firmware/build.py", "firmware/link.ld", "chip/README.md"],
+  "target": "thumbv7em-none-eabi",
+  "flash": 134217728,
+  "control": ["guard", "jump", "relay", "track", "wave"],
+  "control_ending": ".rt",
+  "defaults": {
+    "source": "firmware/src",
+    "control": "control/src",
+    "device": "devices/micro-inverter.json",
+    "level": "2",
+    "cache": "out/rust-for-the-chip"
+  },
+  "link": "firmware/link.ld",
+  "main": "main.rs",
+  "settings": "settings.rs",
+  "settings_station": "firmware-settings",
+  "image_end": "__image_end",
+  "library": {
+    "edition": "2024",
+    "level": "2",
+    "builtins": "compiler-builtins/compiler-builtins",
+    "builtins_units": "16",
+    "features": ["compiler-builtins", "unmangled-names", "mem", "arch"],
+    "cfg": ["thumb", "thumb_2"]
+  },
+  "edition": "2021",
+  "software": [
+    {"name": "control", "what": "the proved control code", "from": "control/"},
+    {"name": "firmware", "what": "the start, the kernel and the tasks", "from": "firmware/src/"},
+    {"name": "core and compiler_builtins", "what": "Rust's own library", "from": "rust-src {version}"}
+  ]
+}
