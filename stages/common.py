@@ -80,7 +80,8 @@ STAMP_KEYS = ('specification', 'tests', 'bench', 'pool', 'weights', 'id')
 GRADER = ('bench/*.py', 'bench/kinds.json', 'bench/functions.json', 'bench/board.json', 'bench/family.json', 'stages/*.py', 'places/*.json', 'worlds/*.json',
           'twin/src/*.rs', 'control/src/*.rt', 'control/specs/*.antt', 'firmware/src/*.rs', 'board/src/*.rt', 'circuit/src/*.rt',
           'draw/src/*', 'draw/specs/*.antt', 'place/src/*', 'place/main/*', 'lifecycle/src/*',
-          'lifecycle/judge/src/*', 'lifecycle/judge/specs/*.antt')
+          'lifecycle/judge/src/*', 'lifecycle/judge/specs/*.antt',
+          'bench/circuit.json', 'circuit_stations/src/*', 'circuit_stations/specs/*.antt', 'fft/src/*', 'fft/specs/*.antt', 'solver/src/*', 'gates/src/*', 'gates/specs/*.antt', 'family/src/*', 'family/specs/*.antt', 'spec/core/src/*', 'spec/pinned/src/*', 'engine/src/*')
 
 
 def stamped(row):
