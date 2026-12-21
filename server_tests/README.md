@@ -29,8 +29,8 @@ writes every request it sends.
 ## The data
 
 Each try, and what it has to get, is in a file that both languages read. `tests/refusals.py` and `tests/score.py`
-changed only to read them (d097b13): their output, and every request they send the server (2,226 lines and 66,143
-lines), were the same bytes before and after.
+changed only to read them (d097b13): their output, and the requests they sent the server as a recorder caught them
+(2,226 lines and 66,143), were the same bytes before and after.
 
 | File | What it holds |
 |---|---|
@@ -86,8 +86,8 @@ Proved (the build fails if a proof does):
 
 - `src/session.rt`, `call`: **a refused call leaves the session as it was** (`unchanged`: the board, its log and the
   files written), and **a call adds at most one line to the log** (`logged`: either the board and the log are both
-  as they were, or the log is the old log with one line more). This holds
-  whatever `drawing::api` does, since the session changes only on the way out of a call that was taken.
+  as they were, or the log is the old log with one line more). This holds whatever `drawing::api` does, since the
+  session changes only on the way out of a call that was taken.
 - `src/formula.rt`, `score`: the score is score.py's, `good * bad - alarms * bad - good * misses` over `good * bad`
   in the natural numbers (`exact`); **a checker that refuses every board scores 0, and so does one that accepts every
   board, for any counts** (`refuser`, `accepter`: score.py checks these on each run's counts only); and no score is
@@ -168,7 +168,7 @@ others show (`edge`); the in-process tests run them all.
    and Rattle can't yet prove a function that holds a string of much more than 48 kB: so each file is at most 30 kB
    and has a function.
 7. **Named lists with holes.** The schematic's 27 sessions differ in a few pins each. A list with `{"$": KEY}` holes
-   and `defaults` keeps 3-schematic.json at 14 kB, where the calls written out would be ten times that.
+   and `defaults` keeps 3-schematic.json at 14 kB, where the calls written out take 97 kB.
 8. **In process, a log that won't open stands for exit status 1.** The server stops with 1 when its log doesn't
    replay. The pipe test checks the real status.
 9. **The divider check uses exact decimals.** refusals.py works it in floats. The inequalities are the same, and these
