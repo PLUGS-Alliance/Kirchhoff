@@ -1,0 +1,18 @@
+load("@rattle//bazel:rules.bzl", "rattle_binary", "rattle_test")
+
+# Stages 6 to 10 of the Bench, the device in place, as stages/run.py --only 6 7 8 9 10 runs them.
+rattle_binary(
+    name = "place",
+    o3 = True,
+    deps = [
+        "//draw",
+        "//json",
+        "@rattle//library/std",
+    ],
+)
+
+rattle_test(
+    name = "place_test",
+    size = "small",
+    crate = ":place",
+)

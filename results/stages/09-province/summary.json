@@ -20,11 +20,12 @@
    "specification/classes/micro-inverter.json": "08be0db8ee2b8d31471fff7485829d655ea0d44022430b35fa31d1d564b95127",
    "specification/common.json": "b583be2918be0508564c13b184861b2d95b28370a1bd83d3189ca4cddfbb5820"
   },
-  "tests": "requirements/micro-inverter.json@f863236f3e08",
-  "bench": "kirchhoff@ff5033f+changes",
-  "pool": "20 files@4503d9e02a22",
-  "weights": "bench/score.py@54d113977cae",
-  "id": "9db44834b626"
+  "limits": "requirements/limits/micro-inverter.json@bf06bfa404f5",
+  "tests": "requirements/micro-inverter.json@c797f9ad616e",
+  "bench": "87 files of graders@6ee17c574410",
+  "pool": "24 files@d0394692e219",
+  "weights": "bench/weights.json@477975a134f1",
+  "id": "66597c751045"
  },
  "device": {
   "profile": "BC Hydro, fixed",
@@ -66,9 +67,10 @@
   "?": 15
  },
  "inputs_line": "20 inputs: 4 K, 1 E, 15 ?",
- "predictions_sha256": "9ad9bd233069370e5e47b7f692abc1273823f52ca2c294fa8a84b20e1eeded7b",
+ "predictions_sha256": "85c29b70e485a0e49d44961506cf8d0bd5d705ce17ea4a545ac1a9c6ebf7972f",
  "why_not_yet": "The physical half needs a system operator's (AESO, BC Hydro, Hydro-Qu\u00e9bec, IESO) recorded frequency and voltage through real events, and a count of units by profile. A test station can trip one unit on a grid simulator at each setting (H5, H6); only the grid shows a fleet. Rev 3.",
  "check": "design check of each profile; the check for the crowd",
  "counterpart": "a system operator's records of real events (Rev 3)",
+ "place_file": "places/province.json@f67295dabe90",
  "finding": "This device's BC Hydro fixed profile trips the whole fleet at once in a dip under 59.0 Hz. Alberta and Qu\u00e9bec ask units to stay on there. It needs a profile for each province it is sold in (H8)."
 }

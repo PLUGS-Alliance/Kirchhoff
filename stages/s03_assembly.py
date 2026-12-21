@@ -19,7 +19,7 @@ import json, math
 import numpy as np
 
 import bench_device as bd
-import common
+import common, draw
 
 STAGE = {'n': 3, 'name': 'assembly', 'title': 'Assembly',
          'physical': 'Rev 1: a real line or a robot builds the units that stage 2 bought, and its inspection and test records are put beside these predictions. '
@@ -292,7 +292,7 @@ def gamer(pool):
 
 def predictions(ctx, parts, joints, plan):
     n = 400 if ctx.quick else 4000
-    rng = np.random.default_rng(ctx.seed + 3)
+    rng = draw.Draw(ctx.seed + 3)
     per = defects(parts, joints)
     seen = keys(plan)
     stations, function = seconds_of(parts, joints)
@@ -354,7 +354,7 @@ def run(ctx):
 
     # The world: a run of 200 units, with the world's own defect rates, through PLUGS's plan
     world = ctx.log(STAGE, 'world')
-    wrng = np.random.default_rng(ctx.seed + 30)
+    wrng = draw.Draw(ctx.seed + 30)
     truth = {k: v * math.exp(wrng.normal(0, 0.7)) for k, v in per.items()}
     seen = keys(ref)
     units, good, escaped = 2000, 0, 0

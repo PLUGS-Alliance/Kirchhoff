@@ -1,0 +1,83 @@
+//! The integer half of the Draw port. Each function's contract says it computes its specification in `specs/Lib.antt`,
+//! over whole numbers, and every build proves that.
+
+/// Rotates a word left by `k` bits.
+#[total]
+fn rotl(x: u64, k: u32) -> u64
+    requires { 0 < k × k < 64 }
+    ensures { result ≡ specs.rotl x k }
+{
+    (x << k) | (x >> (64 - k))
+}
+
+/// One step of SplitMix64's state: it adds the golden gamma.
+#[total]
+pub fn splitmix_state(state: u64) -> u64
+    ensures { result ≡ specs.add state specs.gamma }
+{
+    state.wrapping_add(0x9E3779B97F4A7C15)
+}
+
+/// The word SplitMix64 gives for a state.
+#[total]
+pub fn splitmix_mix(state: u64) -> u64
+    ensures { result ≡ specs.mix state }
+{
+    let a = (state ^ (state >> 30)).wrapping_mul(0xBF58476D1CE4E5B9);
+    let b = (a ^ (a >> 27)).wrapping_mul(0x94D049BB133111EB);
+    b ^ (b >> 31)
+}
+
+/// The state of xoshiro256** that a seed word gives: four words of SplitMix64.
+#[total]
+pub fn seeded(word: u64) -> (u64, u64, u64, u64)
+    ensures { result ≡ specs.seeded word }
+{
+    let a = splitmix_state(word);
+    let b = splitmix_state(a);
+    let c = splitmix_state(b);
+    let d = splitmix_state(c);
+    (splitmix_mix(a), splitmix_mix(b), splitmix_mix(c), splitmix_mix(d))
+}
+
+/// The word xoshiro256** gives from a state: its second word, scrambled.
+#[total]
+pub fn scramble(s1: u64) -> u64
+    ensures { result ≡ specs.scramble s1 }
+{
+    rotl(s1.wrapping_mul(5), 7).wrapping_mul(9)
+}
+
+/// The next state of xoshiro256**.
+#[total]
+pub fn advance(s: (u64, u64, u64, u64)) -> (u64, u64, u64, u64)
+    ensures { result ≡ specs.advance s }
+{
+    let (s0, s1, s2, s3) = s;
+    let t = s1 << 17;
+    let s2 = s2 ^ s0;
+    let s3 = s3 ^ s1;
+    let s1 = s1 ^ s2;
+    let s0 = s0 ^ s3;
+    (s0, s1, s2 ^ t, rotl(s3, 45))
+}
+
+/// One byte of FNV-1a.
+#[total]
+pub fn fnv_step(hash: u64, byte: u8) -> u64
+    ensures { result ≡ specs.fnv_step hash byte }
+{
+    (hash ^ (byte as u64)).wrapping_mul(0x100000001B3)
+}
+
+/// FNV-1a over bytes.
+#[total]
+pub fn fnv1a(bytes: &[u8]) -> u64
+    ensures { result ≡ specs.fnv bytes.now }
+{
+    let mut h: u64 = 0xCBF29CE484222325;
+    for &b in bytes {
+        h = fnv_step(h, b);
+    }
+    h
+}

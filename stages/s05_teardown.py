@@ -26,7 +26,7 @@ import json, math, re
 import numpy as np
 
 import bench_device as bd
-import common
+import common, draw
 
 STAGE = {'n': 5, 'name': 'teardown', 'title': 'Disassembly and recycling prep',
          'physical': 'Rev 1: one person, one unit from stage 3, common tools and a clock; each step timed, each stream weighed on a scale. '
@@ -305,7 +305,7 @@ def run(ctx):
 
     # Predictions, before the teardown is timed: each step's seconds are guesses (?), so a factor of 1.5 either way, one sigma
     log = ctx.log(STAGE, 'predict')
-    rng = np.random.default_rng(ctx.seed + 5)
+    rng = draw.Draw(ctx.seed + 5)
     n = 400 if ctx.quick else 4000
     def draw_minutes(steps, sigma=0.4):
         return sum(s['seconds'] * math.exp(rng.normal(0, sigma)) for s in steps) / 60
@@ -361,7 +361,7 @@ def run(ctx):
 
     # The clock in this world: the same steps with the world's own times
     wlog = ctx.log(STAGE, 'world')
-    wrng = np.random.default_rng(ctx.seed + 55)
+    wrng = draw.Draw(ctx.seed + 55)
     world = [sum(s['seconds'] * math.exp(wrng.normal(0, 0.4)) for s in steps) / 60 for steps in (plan['steps'], plan['steps'][:board_at + 1], plan['steps'][:caps_at + 1])]
     world.append(curve[-1]['share'])
     rows = []

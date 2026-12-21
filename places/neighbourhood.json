@@ -1,0 +1,87 @@
+{
+ "id": "neighbourhood",
+ "stage": {
+  "n": 7,
+  "name": "neighbourhood",
+  "title": "The neighbourhood",
+  "physical": "Rev 2: a street of homes on one transformer, with a wire owner metering the transformer and the far customer",
+  "rev": "Rev 0, digital"
+ },
+ "about": "Stage 7, the neighbourhood: the homes on one distribution transformer, with plug-in units and rooftop systems.",
+ "how": "Each input is a value, or a range lo .. mid .. hi read as its 10th, 50th and 90th percentiles, with its unit, its mark (K known from a source that was read, E worked out or read second-hand, ? a guess) and its source. \"device\" takes the figure from devices/micro-inverter.json: the first word of each named field, multiplied, then divided by \"divide\" and rounded to \"round\" places. \"low\" and \"high\" cut the draws; a range that spans a factor of ten or more is drawn in its logarithm unless \"log\" says otherwise. stages/place.py and the Rattle crate place/ both read this file.",
+ "why_not_yet": "The physical half needs a wire owner and one transformer: meters at the transformer and at the far customer's service, the units in some homes on that street, and a year of 1-minute data. The island case needs the twin's Rust rig with many inverters on one bus (GAPS 12), then a test station with 4 or more units on one isolated transformer.",
+ "inputs": [
+  {"name": "device_power", "device": ["rating.power"], "unit": "W", "mark": "K", "source": "devices/micro-inverter.json, rating.power"},
+  {"name": "panel_dc", "device": ["panel.best_voltage", "panel.best_current"], "round": 1, "unit": "W", "mark": "K", "source": "devices/micro-inverter.json, panel: the panel maker's sheet"},
+  {"name": "device_share", "value": 0.932, "unit": "share", "mark": "E", "source": "GAPS.md, closed gap 13: 93.2 % on the weighted mean, from the twin"},
+  {"name": "range_a_top", "value": 126, "unit": "V", "mark": "E", "source": "ANSI C84.1 Range A, service voltage, 120 V base; the standard not opened, the figure widely cited"},
+  {"name": "range_a_bottom", "value": 114, "unit": "V", "mark": "E", "source": "ANSI C84.1 Range A, service voltage, 120 V base; the standard not opened, the figure widely cited"},
+  {"name": "normal_top", "value": 125, "unit": "V", "mark": "K", "source": "plugs-models models/feeder/feeder.rk normal_top: CAN3-C235-83 via BC Hydro DS-ES55 Q2-03, p. 1"},
+  {"name": "nameplate", "value": 1.0, "unit": "of kVA", "mark": "E", "source": "the transformer's nameplate; a wire owner may run it hotter for an hour (stage 5 paper, GR-05)"},
+  {"name": "held_volts", "lo": 120, "mid": 122, "hi": 124, "unit": "V", "mark": "?", "source": "plugs-models models/feeder/feeder.rk held_volts at midday (A)"},
+  {"name": "held_evening", "lo": 118, "mid": 120, "hi": 122, "unit": "V", "mark": "?", "source": "a guess: the transformer held a little lower under the evening peak"},
+  {"name": "xfmr_kva", "value": 50, "unit": "kVA", "mark": "?", "source": "plugs-models models/feeder/feeder.rk xfmr_kva, the default case (A)"},
+  {"name": "pct_z", "lo": 1.5, "mid": 2.2, "hi": 3.0, "unit": "%", "mark": "E", "source": "plugs-models models/feeder/feeder.rk pct_z: RESA Power LT4737, TVA (Johns 2013), EPRI OpenDSS"},
+  {"name": "xfmr_xr", "lo": 0.9, "mid": 1.5, "hi": 2.5, "unit": "ratio", "mark": "?", "source": "plugs-models models/feeder/feeder.rk xfmr_xr (A)"},
+  {"name": "sec_r", "value": 0.0874, "unit": "ohm/kft", "mark": "E", "source": "plugs-models models/feeder/feeder.rk sec_r: Southwire SPEC 83223, 4/0 Al, warmed to 35 degC"},
+  {"name": "sec_x", "value": 0.041, "unit": "ohm/kft", "mark": "K", "source": "plugs-models models/feeder/feeder.rk sec_x: Southwire SPEC 83223"},
+  {"name": "sec_length", "lo": 30, "mid": 45, "hi": 60, "unit": "m", "mark": "?", "source": "plugs-models models/feeder/feeder.rk sec_length (A)"},
+  {"name": "neutral_ratio", "lo": 1.3, "mid": 1.6, "hi": 1.9, "unit": "ratio", "mark": "E", "source": "plugs-models models/feeder/feeder.rk neutral_ratio: reduced-neutral triplex, 6201 alloy"},
+  {"name": "drop_r", "value": 0.1737, "unit": "ohm/kft", "mark": "E", "source": "plugs-models models/feeder/feeder.rk drop_r: Southwire SPEC 83223, 1/0 Al, warmed to 35 degC"},
+  {"name": "drop_x", "value": 0.044, "unit": "ohm/kft", "mark": "K", "source": "plugs-models models/feeder/feeder.rk drop_x: Southwire SPEC 83223"},
+  {"name": "drop_length", "lo": 15, "mid": 25, "hi": 40, "unit": "m", "mark": "?", "source": "plugs-models models/feeder/feeder.rk drop_length (A)"},
+  {"name": "customers", "lo": 6, "mid": 8, "hi": 12, "unit": "homes", "mark": "?", "source": "plugs-models models/feeder/feeder.rk customers (A); the stage keeps 6 to 12", "low": 6, "high": 12},
+  {"name": "leg_odds", "value": 0.5, "unit": "chance", "mark": "?", "source": "plugs-models models/feeder/feeder.rk leg_draw: each unit lands on either leg at even odds (A); the far customer's first unit is on the leg watched"},
+  {"name": "sun", "lo": 0.85, "mid": 0.95, "hi": 0.99, "unit": "share", "mark": "?", "source": "plugs-models models/feeder/feeder.rk sun: the hour as a share of full output, clear midday (A)", "high": 1.0},
+  {"name": "midday_load", "lo": 150, "mid": 400, "hi": 1000, "unit": "W", "mark": "?", "source": "plugs-models models/feeder/feeder.rk midday_load (A)"},
+  {"name": "evening_load", "lo": 1.5, "mid": 2.5, "hi": 4.0, "unit": "kW", "mark": "?", "source": "a guess: a home's share of the street's winter evening peak, after diversity"},
+  {"name": "home_spread", "lo": 0.64, "mid": 1, "hi": 1.57, "unit": "ratio", "mark": "?", "source": "plugs-models models/feeder/feeder.rk home_spread: each home against the street (A)"},
+  {"name": "load_pf", "lo": 0.9, "mid": 0.95, "hi": 0.98, "unit": "share", "mark": "?", "source": "plugs-models models/feeder/feeder.rk load_pf (A)", "high": 1.0},
+  {"name": "roof_share", "lo": 0, "mid": 0.1, "hi": 0.3, "unit": "share of homes", "mark": "?", "source": "a guess: homes on the street with a hardwired rooftop system", "high": 1.0},
+  {"name": "rooftop", "lo": 4, "mid": 7, "hi": 10, "unit": "kW", "mark": "?", "source": "a guess: the DC size of a rooftop system"},
+  {"name": "roof_derate", "lo": 0.75, "mid": 0.85, "hi": 0.9, "unit": "share", "mark": "?", "source": "a guess: a rooftop system's AC at clear midday over its DC size"},
+  {"name": "units", "value": 1, "unit": "a home", "mark": "?", "source": "a choice: one unit at every home that has one; two is also run"},
+  {"name": "kit_800", "value": 800, "unit": "W", "mark": "K", "source": "plugs-models models/feeder/feeder.rk kit_w: the feeder model's kit, for the comparison only"}
+ ],
+ "homes": 16,
+ "adoption": [0.0, 0.25, 0.5, 0.75, 1.0],
+ "gates": {
+  "high": {"words": "the far customer stays at or under 126 V at midday", "source": "ANSI C84.1 Range A", "mark": "E"},
+  "low": {"words": "the far customer stays at or over 114 V on a winter evening", "source": "ANSI C84.1 Range A", "mark": "E"},
+  "loading": {"words": "the transformer stays inside its nameplate", "source": "the transformer's nameplate (GR-05)", "mark": "E"}
+ },
+ "paired": {
+  "high": "the units put the far customer over 126 V at midday, where it was not without them",
+  "loading": "the units put the transformer past its nameplate, where it was not without them"
+ },
+ "share": {"value": 0.05, "mark": "E", "source": "a gate fails when more than 1 day in 20 breaks it (stages README)"},
+ "feeder_point": [
+  {"share": 1.0, "theirs": 122.398},
+  {"share": 0.5, "theirs": 122.23},
+  {"share": 0.0, "theirs": 121.727}
+ ],
+ "feeder_point_case": {
+  "held_volts": 122.0,
+  "xfmr_kva": 50.0,
+  "pct_z": 2.2,
+  "xfmr_xr": 1.5,
+  "sec_r": 0.0874,
+  "sec_x": 0.041,
+  "sec_length": 45.0,
+  "neutral_ratio": 1.6,
+  "drop_r": 0.1737,
+  "drop_x": 0.044,
+  "drop_length": 25.0,
+  "customers": 8.0,
+  "homes": 8,
+  "sun": 0.95,
+  "midday_load": 400.0,
+  "load_pf": 0.95
+ },
+ "feeder_point_source": "plugs-models models/feeder/NOTES.md, port-check, hand calculation (E)",
+ "feeder_runs": [
+  {"share": 0.0, "v_far": [119.48, 121.57, 123.55], "over_125": 0.0255, "rise": null},
+  {"share": 1.0, "v_far": [120.27, 122.36, 124.42], "over_125": 0.0545, "rise": [0.35, 0.75, 1.29]}
+ ],
+ "feeder_runs_source": "plugs-models models/feeder/NOTES.md, First reads, 2,000 runs, seed 7"
+}
