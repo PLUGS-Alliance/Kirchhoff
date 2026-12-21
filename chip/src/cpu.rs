@@ -299,6 +299,14 @@ impl Chip {
             }
             return word;
         }
+        if Chip::in_once(at, size) {
+            self.cycle += (self.clocks.waits()) as u64;
+            let mut word = 0;
+            for k in 0..size {
+                word |= (self.byte(at + k) as u32) << (8 * k);
+            }
+            return word;
+        }
         if at >= 0x4000_0000 && size == 4 && at & 3 == 0 {
             self.cycle += 3;
             if self.cycle >= self.soon {
@@ -330,6 +338,11 @@ impl Chip {
                 self.ram[place + 2] = (value >> 16) as u8;
                 self.ram[place + 3] = (value >> 24) as u8;
             }
+            return;
+        }
+        let flash = at.wrapping_sub(FLASH) as usize;
+        if size == 4 && (Chip::in_once(at, 4) || flash < self.flash.len()) && self.program_word(at, value) {
+            self.cycle += 3;
             return;
         }
         if at >= 0x4000_0000 && size == 4 && at & 3 == 0 {

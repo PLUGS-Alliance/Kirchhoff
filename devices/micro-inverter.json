@@ -45,7 +45,11 @@
     "kicad-lands": "the KiCad footprint library, https://gitlab.com/kicad/libraries/kicad-footprints",
     "wacker": "Wacker, Encapsulants and gap fillers, 7456-EN, https://www.wacker.com/h/en-lk/medias/7456-EN.pdf",
     "a6063": "Alliance, Aluminium 6063-T5, https://www.allianceorg.com/pdfs/alumext/6063t5.pdf",
-    "toolbox": "Engineering ToolBox, Emissivity coefficients, https://www.engineeringtoolbox.com/amp/emissivity-coefficients-d_447.html"
+    "toolbox": "Engineering ToolBox, Emissivity coefficients, https://www.engineeringtoolbox.com/amp/emissivity-coefficients-d_447.html",
+    "hq-tables": "Hydro-Quebec, E.12-07, 7.1 Tables 2 and 3 and 7.2 Tables 4 and 5, as the PLUGS micro-inverter class records them from the utility's own text on 19 December 2026 (settings_by_utility, H5, H6, H7), https://hydroquebec.com/data/transenergie/pdf/e1207-eng.pdf",
+    "fortis": "FortisAlberta, DER-01, 4.10.1 Tables 1 and 2, as the PLUGS micro-inverter class records them from the utility's own text on 19 December 2026 (settings_by_utility, H5, H6), https://fortisalberta.com/docs/default-source/default-document-library/der-01---fortisalberta-technical-interconnection-requirements---1p-der-under-150kw.pdf",
+    "hydro-one": "Hydro One, DP-12-003 R0, Tables 4 and 5, as the PLUGS micro-inverter class records them from the utility's own text on 19 December 2026 (settings_by_utility, H5, H6), https://www.hydroone.com/businessservices_/generators_/Documents/Micro-embedded_Generation_Technical_Interconnection_Requirements.pdf",
+    "plugs-class": "PLUGS Alliance, the micro-inverter class, specification/classes/micro-inverter.json, rows H8 and H9, read on 20 December 2026. H9's 2 s is IEEE 1547 cl 8.1, read second-hand"
   },
   "rating": {
     "power": ["250 W", "K", "design"],
@@ -193,6 +197,87 @@
     "track_fold": ["6 V", "E", "design, so much further down it is at an eighth"],
     "hot": ["974 ohm", "E", "typical, the thermistor at 100 degC. From here on the firmware holds the inverter off"],
     "loose": ["1 Mohm", "E", "design, colder than any place here, so the thermistor has come off"]
+  },
+  "profiles": {
+    "about": "The settings profiles that the one program carries, in the order of its table. The first is the file's own rules and control, BC Hydro's. Each other one says only what it changes. The first start of a locked chip picks one by a wire link at the header J3, and keeps it for good. A count of readings holds a table's time from 59.4 to 60.6 Hz; a sag while the frequency is far from 60 Hz moves it by up to 8 %.",
+    "order": ["bc-hydro", "hydro-quebec", "fortisalberta", "hydro-one"],
+    "hydro-quebec": {
+      "rules": {
+        "island": ["2 s", "E", "plugs-class, H9: no time of Hydro-Quebec's own that the class records, so the class's 2 s"],
+        "near_time": ["21 s", "K", "hq-tables, Table 3: under 88 %"],
+        "high_time": ["13 s", "K", "hq-tables, Table 3: over 110 %, after it stops feeding"],
+        "sag_time": ["2 s", "K", "hq-tables, Table 3: under 50 %"],
+        "low_frequency": ["55.5 Hz", "K", "hq-tables, Table 5: 0.35 s at 55.5 Hz"],
+        "high_frequency": ["61.7 Hz", "K", "hq-tables, Table 5: 0.35 s at 61.7 Hz"],
+        "frequency_time": ["350 ms", "K", "hq-tables, Table 5"],
+        "good_low_frequency": ["58.5 Hz", "K", "hq-tables, Table 5: 180 s at 58.5 Hz"],
+        "good_high_frequency": ["61.5 Hz", "K", "hq-tables, Table 5: 180 s at 61.5 Hz"],
+        "aside_time": ["180 s", "K", "hq-tables, Table 5"],
+        "low_stay": ["20 s", "K", "hq-tables, Table 2: it stays on from 70 % to 88 % for 20 s"],
+        "least_stay": ["10 s", "K", "hq-tables, Table 2: from 50 % to 70 % for 10 s"],
+        "sag_stay": ["1 s", "E", "hq-tables, Table 2, as GAPS.md reads it: under 50 % it pauses, ready to go on, for a second"],
+        "aside_stay": ["90 s", "K", "hq-tables, Table 4: from 61.5 to 61.7 Hz and from 57.5 to 58.5 Hz for 90 s"]
+      },
+      "control": {
+        "low_frequency": ["55.5 Hz", "E", "design, at the rule's limit"],
+        "high_frequency": ["61.7 Hz", "E", "design, at the rule's limit"],
+        "good_low_frequency": ["58.5 Hz", "E", "design, at the rule's limit"],
+        "good_high_frequency": ["61.5 Hz", "E", "design, at the rule's limit"],
+        "near": ["2457 readings", "E", "design, 20.3 to 20.7 s from 59.4 to 60.6 Hz: over the 20 s that it has to stay, under the 21 s"],
+        "swell": ["1440 readings", "E", "design, it pauses from 109 % on. 12.0 s at 60 Hz, 13.0 s at 55.5 Hz"],
+        "sag": ["150 readings", "E", "design, it pauses under 51 %. 1.26 s at 60 Hz, 1.66 s if no crossing comes and each reading waits 11 ms"],
+        "aside": ["15000 readings", "E", "design, 122 s at 61.7 Hz and 135 s at 55.5 Hz: over the 90 s that it has to stay, under the 180 s"],
+        "wait": ["36960 readings", "E", "design, five minutes at the highest frequency that counts as good, 61.5 Hz"]
+      }
+    },
+    "fortisalberta": {
+      "rules": {
+        "island": ["2 s", "E", "plugs-class, H9: no time of FortisAlberta's own that the class records, so the class's 2 s"],
+        "near_time": ["10 s", "K", "fortis, Table 1: under 88 %"],
+        "least_voltage": ["45 %", "K", "fortis, Table 1: 0.16 s under 45 %"],
+        "low_frequency": ["56.5 Hz", "K", "fortis, Table 2: 0.16 s at 56.5 Hz"],
+        "high_frequency": ["62 Hz", "K", "fortis, Table 2: 0.16 s at 62 Hz"],
+        "good_low_frequency": ["58.5 Hz", "K", "fortis, Table 2: 300 s at 58.5 Hz"],
+        "good_high_frequency": ["61.2 Hz", "K", "fortis, Table 2: 300 s at 61.2 Hz"],
+        "aside_time": ["300 s", "K", "fortis, Table 2"]
+      },
+      "control": {
+        "least_voltage": ["46 %", "E", "design, inside the rule's limit by the error of the reading"],
+        "low_frequency": ["56.5 Hz", "E", "design, at the rule's limit"],
+        "high_frequency": ["62 Hz", "E", "design, at the rule's limit"],
+        "good_low_frequency": ["58.5 Hz", "E", "design, at the rule's limit"],
+        "good_high_frequency": ["61.2 Hz", "E", "design, at the rule's limit"],
+        "near": ["1100 readings", "E", "design, 9.3 s at 59.4 Hz and 9.7 s at 56.5 Hz, under the 10 s"],
+        "above": ["190 readings", "E", "design, as BC Hydro's: 1.6 s at 60 Hz, 1.7 s at 56.5 Hz, under the 2 s"],
+        "aside": ["33000 readings", "E", "design, 266 s at 62 Hz and 292 s at 56.5 Hz, under the 300 s"],
+        "wait": ["36780 readings", "E", "design, five minutes at the highest frequency that counts as good, 61.2 Hz"]
+      }
+    },
+    "hydro-one": {
+      "rules": {
+        "island": ["2 s", "E", "plugs-class, H9: no time of Hydro One's own that the class records, so the class's 2 s"],
+        "near_time": ["5 s", "K", "hydro-one, Table 4: under 88 %"],
+        "high_time": ["1 s", "K", "hydro-one, Table 4: over 110 %"],
+        "least_voltage": ["45 %", "K", "hydro-one, Table 4: 0.16 s under 45 %"],
+        "low_frequency": ["57 Hz", "K", "hydro-one, Table 5: 0.16 s under 57 Hz"],
+        "high_frequency": ["62 Hz", "K", "hydro-one, Table 5: 0.16 s over 62 Hz"],
+        "good_low_frequency": ["58.8 Hz", "K", "hydro-one, Table 5: 299 s under 58.8 Hz"],
+        "good_high_frequency": ["61.2 Hz", "K", "hydro-one, Table 5: 299 s over 61.2 Hz"],
+        "aside_time": ["299 s", "K", "hydro-one, Table 5"],
+        "jump_voltage": ["130 %", "K", "hydro-one, Table 4: at once at 130 %"]
+      },
+      "control": {
+        "least_voltage": ["46 %", "E", "design, inside the rule's limit by the error of the reading"],
+        "low_frequency": ["57 Hz", "E", "design, at the rule's limit"],
+        "high_frequency": ["62 Hz", "E", "design, at the rule's limit"],
+        "good_low_frequency": ["58.8 Hz", "E", "design, at the rule's limit"],
+        "good_high_frequency": ["61.2 Hz", "E", "design, at the rule's limit"],
+        "near": ["550 readings", "E", "design, 4.6 s at 59.4 Hz and 4.8 s at 57 Hz, under the 5 s"],
+        "above": ["100 readings", "E", "design, 0.85 s at 59.4 Hz and 0.89 s at 57 Hz, under the 1 s"],
+        "aside": ["33000 readings", "E", "design, 266 s at 62 Hz and 290 s at 57 Hz, under the 299 s"],
+        "wait": ["36780 readings", "E", "design, five minutes at the highest frequency that counts as good, 61.2 Hz"]
+      }
+    }
   },
   "chip": {
     "clock": ["170 MHz", "K", "stm32, p. 1"],

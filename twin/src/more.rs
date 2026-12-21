@@ -68,7 +68,7 @@ pub fn jump(device: &Device, out: &str, size: usize, firmware: &str) -> Result<b
         starts.push(at);
     }
     let (worst, mean) = longest(&each(&plan, &set, &cases), &|k| starts[k]);
-    all.push(most(&["net:LG"], "time from a jump of the mains to 137 % or more until the power ends", worst * 1000.0, within * 1000.0, "ms"));
+    all.push(most(&["net:LG"], &format!("time from a jump of the mains to {} % or more until the power ends", round(from * 100.0, 0)), worst * 1000.0, within * 1000.0, "ms"));
     figures.push(format!("    \"jumps\": {},\n    \"jump_to_no_power_ms\": {{\"mean\": {}, \"most\": {}}}", size, round(mean * 1000.0, 2), round(worst * 1000.0, 2)));
 
     // The same kinds of healthy mains as in the trip room.
@@ -147,11 +147,13 @@ pub fn jump(device: &Device, out: &str, size: usize, firmware: &str) -> Result<b
             continue;
         }
         let mut late = 0.0;
+        // A profile that pauses keeps its contacts closed until its count runs out, so the run lasts until then.
+        let long = if plan.rules.island > 0.3 { plan.rules.island + 0.5 } else { 0.4 };
         for power in [0.1, 0.25, 0.5, 0.75, 1.0] {
             let (mut cases, mut starts) = (Vec::new(), Vec::new());
             for _ in 0..size / 4 {
                 let at = 0.5 + dice.from(0.0, 0.0167);
-                let mut case = any_run(&plan, &mut dice, Event::Unplugged(at), at + 0.4, power);
+                let mut case = any_run(&plan, &mut dice, Event::Unplugged(at), at + long, power);
                 case.contacts = contacts;
                 case.after = 0.12;
                 cases.push(case);

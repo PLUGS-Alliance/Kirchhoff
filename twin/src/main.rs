@@ -4,6 +4,9 @@
 //! short. The answer is in the exit code: 0 for a pass, 1 for a fail, 2 if the room couldn't work. `FIRMWARE` is a folder
 //! that `firmware/build.py` made. With it, the chip with that program gives the orders in the rig. Without it, the control
 //! code does, as Rattle compiles it for this computer.
+//!
+//! `DEVICE.json:PROFILE` reads the file under one of its settings profiles, such as `devices/micro-inverter.json:hydro-quebec`.
+//! The station's findings then carry the profile's name, as `trip-hydro-quebec`, the first profile's too if it is named. See `profile.rs`.
 
 mod answer;
 mod build;
@@ -15,6 +18,7 @@ mod firmware;
 mod heat;
 mod more;
 mod plan;
+mod profile;
 mod relay;
 mod rig;
 mod soc;
@@ -49,18 +53,18 @@ fn room(device: &Device, name: &str, out: &str, firmware: &str) -> Result<bool, 
         "relay-quick" => asked(relay::room(device, out, 80, firmware), out, "relay"),
         "trip" => trip::room(device, out, 10000, firmware),
         "trip-quick" => trip::room(device, out, 1000, firmware),
-        "trip-deep" => trip::deep(device, out, Kind::One, 10, 20000, 120),
-        "trip-deep-half" => trip::deep(device, out, Kind::One, 10, 10000, 60),
-        "trip-deep-short" => trip::deep(device, out, Kind::One, 2, 4000, 40),
-        "trip-deep-two" => trip::deep(device, out, Kind::Two, 5, 20000, 60),
-        "trip-deep-two-half" => trip::deep(device, out, Kind::Two, 5, 8000, 40),
-        "trip-deep-two-short" => trip::deep(device, out, Kind::Two, 2, 4000, 40),
-        "trip-deep-motor" => trip::deep(device, out, Kind::Motor, 5, 10000, 60),
-        "trip-deep-motor-half" => trip::deep(device, out, Kind::Motor, 5, 4000, 20),
-        "trip-deep-motor-short" => trip::deep(device, out, Kind::Motor, 2, 2000, 20),
-        "trip-deep-ramp" => trip::deep(device, out, Kind::Rising, 5, 20000, 60),
-        "trip-deep-ramp-half" => trip::deep(device, out, Kind::Rising, 5, 8000, 40),
-        "trip-deep-ramp-short" => trip::deep(device, out, Kind::Rising, 2, 4000, 40),
+        "trip-deep" => trip::deep(device, out, "trip-deep", Kind::One, 10, 20000, 120),
+        "trip-deep-half" => trip::deep(device, out, "trip-deep-half", Kind::One, 10, 10000, 60),
+        "trip-deep-short" => trip::deep(device, out, "trip-deep-short", Kind::One, 2, 4000, 40),
+        "trip-deep-two" => trip::deep(device, out, "trip-deep-two", Kind::Two, 5, 20000, 60),
+        "trip-deep-two-half" => trip::deep(device, out, "trip-deep-two-half", Kind::Two, 5, 8000, 40),
+        "trip-deep-two-short" => trip::deep(device, out, "trip-deep-two-short", Kind::Two, 2, 4000, 40),
+        "trip-deep-motor" => trip::deep(device, out, "trip-deep-motor", Kind::Motor, 5, 10000, 60),
+        "trip-deep-motor-half" => trip::deep(device, out, "trip-deep-motor-half", Kind::Motor, 5, 4000, 20),
+        "trip-deep-motor-short" => trip::deep(device, out, "trip-deep-motor-short", Kind::Motor, 2, 2000, 20),
+        "trip-deep-ramp" => trip::deep(device, out, "trip-deep-ramp", Kind::Rising, 5, 20000, 60),
+        "trip-deep-ramp-half" => trip::deep(device, out, "trip-deep-ramp-half", Kind::Rising, 5, 8000, 40),
+        "trip-deep-ramp-short" => trip::deep(device, out, "trip-deep-ramp-short", Kind::Rising, 2, 4000, 40),
         "jump" => asked(more::jump(device, out, 400, firmware), out, "jump"),
         "jump-quick" => asked(more::jump(device, out, 80, firmware), out, "jump"),
         "sun" => asked(more::sun(device, out, 20, true, firmware), out, "sun"),
@@ -90,16 +94,24 @@ fn main() {
     }
     let out = if args.len() > 3 { args[3].clone() } else { String::from("out") };
     let firmware = if args.len() > 4 { args[4].clone() } else { String::new() };
-    let text = match std::fs::read_to_string(&args[1]) {
+    // A profile's name stands after the last colon, if no folder does.
+    let (path, profile) = match args[1].rsplit_once(':') {
+        Some((path, name)) if !name.contains('/') => (String::from(path), String::from(name)),
+        _ => (args[1].clone(), String::new()),
+    };
+    let text = match std::fs::read_to_string(&path) {
         Ok(text) => text,
         Err(_) => {
-            eprintln!("twin: couldn't read {}", args[1]);
+            eprintln!("twin: couldn't read {}", path);
             std::process::exit(2);
         }
     };
     let result = match Device::parse(&text) {
         Ok(device) => match device.check() {
-            Ok(_) => room(&device, &args[2], &out, &firmware),
+            Ok(_) => match profile::named(&device, &profile) {
+                Ok(device) => room(&device, &args[2], &out, &firmware),
+                Err(fault) => Err(fault),
+            },
             Err(faults) => Err(faults.join("\n")),
         },
         Err(fault) => Err(fault),

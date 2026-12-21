@@ -36,7 +36,7 @@ The control code in `control/` is whole numbers alone, and the chip runs it 20,0
 | Room | Verdict | Nearest limit |
 |---|---|---|
 | `schematic` | Pass: 105 voltages at pins checked | |
-| `firmware` | Pass: 11.2 KB, the whole wait of 305.8 s, six faults inside the chip, 6.1 million ticks and none unlike the proved code. None of six chips that the factory didn't lock feeds the wires. The lamp gives each number right | A write to a limit stops the drivers in 0.04 ms |
+| `firmware` | Pass: 12.3 KB, the whole wait of 305.8 s, six faults inside the chip, 6.1 million ticks and none unlike the proved code. None of six chips that the factory didn't lock feeds the wires. Of 9 changes after the first start, none changes the settings profile. The lamp gives each number right. Run again on 20 December with the four profiles in the program | A write to a limit stops the drivers in 0.04 ms |
 | `trip` | Pass: 15,232 islands, none missed. 14 false trips in 5,000 healthy runs: 11 with notches and ringing, 3 after a jump of the mains' angle. 459 million ticks and none unlike the proved code | 73.7 of 160 ms. False trips 0.28 of 0.5 %. A tick takes 30.2 of the 35 µs that we allow, and 50 is the end |
 | `relay` | Pass: a welded or a dead contact is caught each time | The contacts meet 0.79 ms from a crossing of the mains, and 1.2 is allowed |
 | `jump` | Pass: the power ends 7.7 ms after a jump to 137 %. When the mains go and little load stays, the outlet reaches 285 V and is over 238 V for 0.6 ms | Where the grid's frequency slides by 3 Hz a second, 91.2 % of the power stays, and 90 is asked |
@@ -49,6 +49,19 @@ The control code in `control/` is whole numbers alone, and the chip runs it 20,0
 | `heat` | Pass: full power and 10 % more, at 50 °C, in a box that can be opened | The panel side's 12 V supply, 100.5 of 110 °C. The board, 102.8 of 130 |
 
 The island that lived longest was solved twice, in the trip room's own model and in ngspice. The last power leaves after 73.5 ms by the one and 73.9 ms by the other. The program gives no more power from there on, and says 39 ms later that it has tripped. That is the 112.7 ms above.
+
+### Four settings profiles
+
+The device file carries four utilities' tables, and one program carries all four: BC Hydro's, Hydro-Québec's, FortisAlberta's and Hydro One's, from the PLUGS class's `settings_by_utility` (K). A test station takes one after a colon. On 20 December each profile went through the test stations `firmware`, `relay`, `jump`, `house`, the short `trip` on the chip's model, and a short deep search without the chip. These are twin results, not measurements:
+
+| Profile | Island limit | Short `trip`, on the chip | Deep search, 14,400 islands | Motor in the house, `house` | Deep search with a motor, 7,200 islands | What fails |
+|---|---|---|---|---|---|---|
+| BC Hydro | 160 ms, its own | 98.7 ms | 60.0 ms | 93.4 ms in the full run | 143.9 ms | Nothing |
+| Hydro-Québec | 2,000 ms, the class's | 1,663.7 ms | 1,626.8 ms | 1,321 ms | 1,322 ms | `trip`: 2 of 214 bad mains and 3 of 516 healthy runs. `jump`: the blades after a pulled plug |
+| FortisAlberta | 2,000 ms, the class's | 96.2 ms | 66.9 ms | 179.5 ms | 200.6 ms | Nothing |
+| Hydro One | 2,000 ms, the class's | 101.9 ms | 66.3 ms | 139.1 ms | 169.2 ms | Nothing |
+
+Hydro-Québec's islands are long because the program pauses in them: under 51 % of the voltage it gives no power and waits for the mains, and trips when its count runs out. The time runs to the trip, though no power flows in the pause. FortisAlberta's and Hydro One's wider windows of frequency let a motor hold an island longer: up to 200.6 and 169.2 ms in the search, against BC Hydro's 143.9. [`GAPS.md`](../GAPS.md) has what fails, in open gap 28.
 
 Three more things come from the same file, and none is a gate: [`papers/`](../papers/build.py) draws the box and writes the label, the declaration and the repair guide, [`materials/`](../materials/README.md) weighs what the device is made of, and [`requirements/`](../requirements/README.md) lists what the class asks of it, Secure and Circular too, with the room that checks each. The viewer shows both under Scores.
 
@@ -144,6 +157,12 @@ bazel-bin/twin/twin devices/micro-inverter.json trip-quick out out/firmware
 ```
 
 The rooms `relay`, `jump`, `sun`, `house` and `wave` each have a short form, such as `relay-quick`. `trip-deep` looks for long islands from ten seeds and without the chip, and `trip-deep-two`, `trip-deep-motor` and `trip-deep-ramp` do so in harder houses. Each room writes what it found to `findings-ROOM.json`: the part or net, the figure and its limit.
+
+A test station takes one of the device file's settings profiles after a colon. Without one, it runs BC Hydro's, the first. The station's findings then carry the profile's name, as `trip-hydro-quebec`:
+
+```bash
+bazel-bin/twin/twin devices/micro-inverter.json:hydro-quebec trip-quick out/hydro-quebec
+```
 
 The exit code is 0 for a pass, 1 for a fail, and 2 if the room couldn't work. To plant faults in the rooms:
 

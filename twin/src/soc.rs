@@ -92,6 +92,8 @@ pub struct Symbols {
     pub stacks: u32,
     pub low: u32,
     pub top: u32,
+    /// The settings profile that the program keeps, by its place in the table, or 255 for none.
+    pub profile: u32,
     /// Where the guard's fields lie in the controller, the drive in the setup, the words of a task's stack, and where the
     /// relays' step and its ticks, the ramp, and the tracker's aim and its share lie in the controller.
     pub places: [u32; 13],
@@ -122,7 +124,7 @@ pub struct Start {
 
 impl Start {
     pub fn give(&self, controller: &mut Controller) {
-        controller.guard = Guard { tripped: self.tripped, far: 0, near: 0, good: self.good };
+        controller.guard = Guard { tripped: self.tripped, paused: false, far: 0, near: 0, good: self.good };
         controller.relays = Relays::new();
         controller.relays.step = self.step;
         controller.risen = self.risen;
@@ -218,8 +220,38 @@ fn sources(device: &Device) -> Result<[(f64, f64); 8], String> {
 /// The thermistor in a box at 50 degrees, in ohms.
 const WARM: f64 = 4160.0;
 
-/// Reads the program from a folder, as `firmware/build.py` leaves it, and puts it into a chip.
+/// The wire link at the factory header J3 that picks a settings profile at the first start: IO to G for the first, IO to V
+/// for the second, CK to G for the third, CK to V for the fourth. What the two pins are held at, IO's and CK's.
+pub fn link(k: usize) -> [Option<bool>; 2] {
+    match k {
+        0 => [Some(false), None],
+        1 => [Some(true), None],
+        2 => [None, Some(false)],
+        3 => [None, Some(true)],
+        _ => [None, None],
+    }
+}
+
+/// Puts a link at the header, or takes it away. IO is PA13, and CK is PA14.
+pub fn strap(chip: &mut Chip, held: [Option<bool>; 2]) {
+    chip.strap(0, 13, held[0]);
+    chip.strap(0, 14, held[1]);
+}
+
+/// Reads the program from a folder, as `firmware/build.py` leaves it, and puts it into a new chip with the link for the device
+/// file's profile. The chip starts for the first time, and the program has to keep that profile.
 pub fn load(device: &Device, plan: &Plan, folder: &str) -> Result<Booted, String> {
+    let k = crate::profile::index(device)?;
+    let booted = load_with(device, plan, folder, link(k))?;
+    let kept = booted.chip.peek(booted.symbols.profile);
+    if kept != k as u32 {
+        return Err(format!("the device file asks for profile {} and the program keeps {}", k, kept));
+    }
+    Ok(booted)
+}
+
+/// The same, with any link at the header, or none.
+pub fn load_with(device: &Device, plan: &Plan, folder: &str, held: [Option<bool>; 2]) -> Result<Booted, String> {
     let path = format!("{}/firmware.bin", folder);
     let image = match std::fs::read(&path) {
         Ok(image) => image,
@@ -237,11 +269,12 @@ pub fn load(device: &Device, plan: &Plan, folder: &str) -> Result<Booted, String
             _ => Err(format!("the firmware has no {}", name)),
         }
     };
-    let chip = Chip::new(facts(device, plan)?, &image, &sources(device)?)?;
+    let mut chip = Chip::new(facts(device, plan)?, &image, &sources(device)?)?;
+    strap(&mut chip, held);
     let places = at("WHERE")?;
     let mut symbols = Symbols {
         controller: at("CONTROLLER")?, setup: at("SETUP")?, hold: at("HOLD")?, stacks: at("STACKS")?, low: at("__stack_low")?,
-        top: at("__stack_top")?, places: [0; 13],
+        top: at("__stack_top")?, profile: at("PROFILE")?, places: [0; 13],
     };
     for k in 0..13 {
         symbols.places[k] = chip.peek(places + 4 * k as u32);

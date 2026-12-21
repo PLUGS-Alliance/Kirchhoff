@@ -80,7 +80,7 @@ const MARKS: [f64; 6] = [60.0, 80.0, 100.0, 120.0, 140.0, 160.0];
 
 /// The deep search: several hundred thousand islands, with the control code as it's compiled for this computer. It tells how
 /// the long ones thin out, since the longest of a sample alone says more of the sample's size than of the inverter.
-pub fn deep(device: &Device, out: &str, kind: Kind, seeds: u64, draws: usize, starts: usize) -> Result<bool, String> {
+pub fn deep(device: &Device, out: &str, name: &str, kind: Kind, seeds: u64, draws: usize, starts: usize) -> Result<bool, String> {
     let plan = Arc::new(plan::read(device)?);
     let set = plan::settings(device, &plan)?;
     let limit = plan.rules.island;
@@ -138,6 +138,8 @@ pub fn deep(device: &Device, out: &str, kind: Kind, seeds: u64, draws: usize, st
     save(out, "long-islands.json", &format!("[\n{}\n]\n", list.join(",\n")))?;
     save(out, "worst-island.json", &format!("{}\n", written(&all[0])))?;
     save(out, "worst-island.csv", &crate::more::picture(&plan, &set, &all[0].trial.case))?;
+    let found = vec![most(&["net:LG"], "longest island in the deep search", longest, limit * 1000.0, "ms")];
+    note(out, name, missed == 0, &format!("the longest of {} islands lived {} ms, {} of them over the rule", all.len(), round(longest, 1), missed), &found)?;
     Ok(missed == 0)
 }
 

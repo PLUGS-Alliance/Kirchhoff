@@ -10,9 +10,13 @@
 mod cpu;
 mod decode;
 mod parts;
+mod store;
 
 use crate::decode::{Op, FRESH};
 use crate::parts::{Adc, Clocks, Core, Node, Pads, Timer, Watchdog, FIVE};
+use crate::store::{Programmer, ONCE_SIZE, PROGRAMMER};
+
+pub use crate::store::ONCE;
 
 pub const FLASH: u32 = 0x0800_0000;
 pub const RAM: u32 = 0x2000_0000;
@@ -117,6 +121,11 @@ pub struct Chip {
     dice: u64,
     /// What the factory set: the options, the pages that can't be written, and where the chip starts.
     locks: [u32; 3],
+    /// The one-time area, and the flash interface's program step. Pins held from outside, and at which level.
+    once: Vec<u8>,
+    programmer: Programmer,
+    strapped: [u32; 2],
+    strap_level: [u32; 2],
     /// The memory protection: whether it is on, which block is chosen, and each block's base and setting. And the blocks that can't be
     /// written now, by their first place and their length.
     fenced: bool,
@@ -196,7 +205,7 @@ impl Chip {
             dog: parts::DOG,
             nodes,
             dice: 1,
-            locks: Chip::LOCKED, fenced: false, block: 0, blocks: [[0; 2]; 8], shut: [(0, 0); 8], shuts: 0,
+            locks: Chip::LOCKED, once: vec![0xFF; ONCE_SIZE], programmer: PROGRAMMER, strapped: [0; 2], strap_level: [0; 2], fenced: false, block: 0, blocks: [[0; 2]; 8], shut: [(0, 0); 8], shuts: 0,
             notes: Vec::new(),
             lost: false,
             resets: 0,
@@ -374,6 +383,8 @@ impl Chip {
             self.ram[(at - RAM) as usize]
         } else if at >= FLASH && ((at - FLASH) as usize) < self.flash.len() {
             self.flash[(at - FLASH) as usize]
+        } else if Chip::in_once(at, 1) {
+            self.once[(at - ONCE) as usize]
         } else {
             0
         }

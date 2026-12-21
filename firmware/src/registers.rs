@@ -45,6 +45,12 @@ pub const FLASH_ACR: Register = Register(0x4002_2000);
 pub const FLASH_OPTR: Register = Register(0x4002_2020);
 pub const FLASH_WRP1AR: Register = Register(0x4002_202C);
 pub const FLASH_SEC1R: Register = Register(0x4002_2070);
+/// The keys, the status and the control of the flash's program step.
+pub const FLASH_KEYR: Register = Register(0x4002_2008);
+pub const FLASH_SR: Register = Register(0x4002_2010);
+pub const FLASH_CR: Register = Register(0x4002_2014);
+/// The one-time area: 1 KB that is written a double word at a time, and never erased.
+pub const ONE_TIME: u32 = 0x1FFF_7000;
 pub const PWR_CR5: Register = Register(0x4000_7080);
 
 pub const IWDG_KR: Register = Register(0x4000_3000);
@@ -55,6 +61,8 @@ pub const IWDG_SR: Register = Register(0x4000_300C);
 /// The registers of a port, by their distance from its start.
 pub const PORTS: [u32; 2] = [0x4800_0000, 0x4800_0400];
 pub const MODER: u32 = 0x00;
+pub const PUPDR: u32 = 0x0C;
+pub const IDR: u32 = 0x10;
 pub const BSRR: u32 = 0x18;
 pub const AFR: u32 = 0x20;
 

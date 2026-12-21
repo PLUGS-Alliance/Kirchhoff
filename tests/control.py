@@ -30,7 +30,7 @@ FAULTS = [
         ('wave.rt', 'self.steady_down = 0;\n            self.risen = 0;\n            self.share = 0;\n            return', 'self.steady_down = 0;\n            self.share = 0;\n            return')]),
     ('the jump check with the wrong sign', [('wave.rt', 'set.bounds.mains <= size ||', 'size <= set.bounds.mains ||')]),
     ('the jump check looks at one half of the cycle only', [('wave.rt', 'set.bounds.mains <= size ||', 'volts > 0 && set.bounds.mains <= size ||')]),
-    ('the jump check never looks at the link', [('wave.rt', ' || self.risen > 0 && set.bounds.link <= link;', ';')]),
+    ('the jump check never looks at the link', [('wave.rt', ' || self.risen > 0 && !self.guard.paused && set.bounds.link <= link;', ';')]),
     ('the jump check adds up ticks that are not in a row', [('jump.rt', '            self.run = 0;\n', '')]),
     ('no pause when the voltage stands over the second bound', [('jump.rt', 'if held { 0 } else { duty }', 'duty')]),
     ('power comes back before a half-cycle was good', [('wave.rt', 'if let Class::Good = class {\n            self.held = false;\n        }', 'self.held = false;')]),
