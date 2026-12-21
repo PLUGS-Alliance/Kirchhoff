@@ -54,7 +54,7 @@ What stays in another language, and why:
 
 | What | Language | Critical reason |
 | --- | --- | --- |
-| ngspice | C, in KiCad's Docker image | a circuit solver that many people test. Writing one in Rattle is the largest single piece and not planned |
+| ngspice | C, in KiCad's Docker image | for now only. Porting it and the other simulators into Rattle belongs to the session "Whole-stack Rattle integration", on its own branch. Until then Rattle starts it, and a proved checker can test each answer against Kirchhoff's laws |
 | `claude`, `git`, `docker` | their own | programs that Kirchhoff starts, through the `run` crate. Rattle can't start a program itself, so `run` calls libc's `posix_spawnp`, which no proof covers |
 | HTTPS to a model | none | Rattle has no TLS, so the model's turn goes through `claude` |
 
@@ -82,9 +82,7 @@ What stays in another language, and why:
 | 5 | The stages' judges and the stamp in Rattle; the world generators write hashed pools | 4 to 6 sessions |
 | 6 | `grade` and the MCP tools on `server/`, starting ngspice through the `run` crate | 1 to 2 sessions |
 
-That is about 11 to 17 sessions. Steps 1 to 3 give the most per line, because they cover the number that ranks designs. Step 4 removes the second circuit room that should not exist.
-
-Replacing ngspice with a solver written in Rattle is not in this plan. It would be the largest single piece, and ngspice's models are tested by many people. My recommendation is to keep it outside.
+That is about 11 to 17 sessions. Steps 1 to 3 give the Porting ngspice and the other simulators belongs to the session "Whole-stack Rattle integration". This plan only starts them through `run` and checks their answers. [PROOF.md](PROOF.md) says where proof stops in each layer and what closing each gap takes.. It would be the largest single piece, and ngspice's models are tested by many people. My recommendation is to keep it outside.
 
 ## Tonight's separation fixes
 
