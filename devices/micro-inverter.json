@@ -57,45 +57,6 @@
     "voltage": ["120 V", "K", "dgtir, App D.1"],
     "frequency": ["60 Hz", "K", "dgtir, App D.1"]
   },
-  "rules": {
-    "island": ["160 ms", "K", "dgtir, cl 4.1.9.3, p. 23: from when the island forms"],
-    "far_time": ["160 ms", "K", "dgtir, Tables 2 and 3, p. 35"],
-    "near_time": ["2 s", "K", "dgtir, Table 2, p. 35"],
-    "least_voltage": ["50 %", "K", "dgtir, Table 2, p. 35"],
-    "low_voltage": ["88 %", "K", "dgtir, Table 2, p. 35"],
-    "high_voltage": ["110 %", "K", "dgtir, Table 2, p. 35"],
-    "most_voltage": ["120 %", "K", "dgtir, Table 2, p. 35"],
-    "low_frequency": ["59 Hz", "K", "dgtir, Table 3, p. 35, fixed set point"],
-    "high_frequency": ["61 Hz", "K", "dgtir, Table 3, p. 35"],
-    "wait": ["300 s", "K", "dgtir, cl 4.1.9.4, p. 23"],
-    "quality": ["100 %", "K", "sandia, Table I: the load's quality factor is 1"],
-    "reactive_sweep": ["5 %", "K", "gonzalez, Table I: the load's reactive power is off by up to this, both ways"],
-    "distortion": ["5 %", "E", "typical, IEEE 1547's limit for the current's total distortion"],
-    "nuisance": ["0.5 %", "?", "design, the share of healthy events that may cut the inverter off. No rule sets one"],
-    "jump_voltage": ["137 %", "K", "hydro-quebec, Table 3, notes 1 and 3: of the rated voltage, and the voltage is the RMS of the fundamental"],
-    "jump_time": ["17 ms", "K", "hydro-quebec, Table 3, note 3: it has to block or trip within 0.017 s"],
-    "surge_first_voltage": ["200 %", "E", "overvoltage, Figure 13: of the rated peak, and never over it"],
-    "surge_first_time": ["0 ms", "E", "overvoltage, Figure 13"],
-    "surge_second_voltage": ["170 %", "E", "overvoltage, Figure 13"],
-    "surge_second_time": ["1.6 ms", "E", "overvoltage, Figure 13: all moments in a minute added up"],
-    "surge_third_voltage": ["140 %", "E", "overvoltage, Figure 13"],
-    "surge_third_time": ["3 ms", "E", "overvoltage, Figure 13"],
-    "surge_fourth_voltage": ["130 %", "E", "overvoltage, Figure 13"],
-    "surge_fourth_time": ["16 ms", "E", "overvoltage, Figure 13"],
-    "ramp": ["300 s", "E", "ieee-1547, cl 4.10.3, read second-hand"],
-    "ramp_step": ["20 %", "E", "ieee-1547, cl 4.10.3, read second-hand: the most that the power may rise by in one second, as a part of the rated one"],
-    "touch_voltage": ["34 V", "E", "typical, what a person may touch at the blades of a plug"],
-    "touch_time": ["100 ms", "E", "typical, from when the plug comes out"],
-    "over": ["100 %", "E", "design, the most that any build may send, against the rated power"],
-    "panel_most": ["64 V", "E", "typical, UL 3700 1.3, read second-hand: the most that an open panel may give"],
-    "bright": ["125 %", "E", "typical, sun at the edge of a cloud, against the light that the panel is rated at"],
-    "power_factor": ["98 %", "E", "design, the rules ask for 1.0 and name no tolerance that we read"],
-    "direct": ["0.5 %", "E", "ieee-1547, read second-hand: the direct current in the output as a part of the rated current"],
-    "direct_smooth": ["5 mA", "E", "typical, a figure of the United Kingdom for smooth direct current"],
-    "tracked": ["99 %", "E", "design, the share of the panel's best that the tracker has to take in steady light. No rule sets one"],
-    "crossing": ["1.2 ms", "E", "design, so far from a crossing the mains has 83 V at most, and the rush into the filter stays under half of that at the peak"],
-    "apart": ["100 ms", "E", "design, the longest from a trip until the contacts are open. No rule that we read sets one"]
-  },
   "stage": {
     "switching": ["100 kHz", "K", "design"],
     "phases": ["2 pieces", "K", "design"],
@@ -199,25 +160,9 @@
     "loose": ["1 Mohm", "E", "design, colder than any place here, so the thermistor has come off"]
   },
   "profiles": {
-    "about": "The settings profiles that the one program carries, in the order of its table. The first is the file's own rules and control, BC Hydro's. Each other one says only what it changes. The first start of a locked chip picks one by a wire link at the header J3, and keeps it for good. A count of readings holds a table's time from 59.4 to 60.6 Hz; a sag while the frequency is far from 60 Hz moves it by up to 8 %.",
+    "about": "The settings profiles that the one program carries, in the order of its table. The first is the file's own control, BC Hydro's. Each other one says only what it changes. The rules each is judged by are not here: they are in the specification, requirements/limits/micro-inverter.json, and bench/spec.py puts them beside the design. The first start of a locked chip picks one by a wire link at the header J3, and keeps it for good. A count of readings holds a table's time from 59.4 to 60.6 Hz; a sag while the frequency is far from 60 Hz moves it by up to 8 %.",
     "order": ["bc-hydro", "hydro-quebec", "fortisalberta", "hydro-one"],
     "hydro-quebec": {
-      "rules": {
-        "island": ["2 s", "E", "plugs-class, H9: no time of Hydro-Quebec's own that the class records, so the class's 2 s"],
-        "near_time": ["21 s", "K", "hq-tables, Table 3: under 88 %"],
-        "high_time": ["13 s", "K", "hq-tables, Table 3: over 110 %, after it stops feeding"],
-        "sag_time": ["2 s", "K", "hq-tables, Table 3: under 50 %"],
-        "low_frequency": ["55.5 Hz", "K", "hq-tables, Table 5: 0.35 s at 55.5 Hz"],
-        "high_frequency": ["61.7 Hz", "K", "hq-tables, Table 5: 0.35 s at 61.7 Hz"],
-        "frequency_time": ["350 ms", "K", "hq-tables, Table 5"],
-        "good_low_frequency": ["58.5 Hz", "K", "hq-tables, Table 5: 180 s at 58.5 Hz"],
-        "good_high_frequency": ["61.5 Hz", "K", "hq-tables, Table 5: 180 s at 61.5 Hz"],
-        "aside_time": ["180 s", "K", "hq-tables, Table 5"],
-        "low_stay": ["20 s", "K", "hq-tables, Table 2: it stays on from 70 % to 88 % for 20 s"],
-        "least_stay": ["10 s", "K", "hq-tables, Table 2: from 50 % to 70 % for 10 s"],
-        "sag_stay": ["1 s", "E", "hq-tables, Table 2, as GAPS.md reads it: under 50 % it pauses, ready to go on, for a second"],
-        "aside_stay": ["90 s", "K", "hq-tables, Table 4: from 61.5 to 61.7 Hz and from 57.5 to 58.5 Hz for 90 s"]
-      },
       "control": {
         "low_frequency": ["55.5 Hz", "E", "design, at the rule's limit"],
         "high_frequency": ["61.7 Hz", "E", "design, at the rule's limit"],
@@ -231,16 +176,6 @@
       }
     },
     "fortisalberta": {
-      "rules": {
-        "island": ["2 s", "E", "plugs-class, H9: no time of FortisAlberta's own that the class records, so the class's 2 s"],
-        "near_time": ["10 s", "K", "fortis, Table 1: under 88 %"],
-        "least_voltage": ["45 %", "K", "fortis, Table 1: 0.16 s under 45 %"],
-        "low_frequency": ["56.5 Hz", "K", "fortis, Table 2: 0.16 s at 56.5 Hz"],
-        "high_frequency": ["62 Hz", "K", "fortis, Table 2: 0.16 s at 62 Hz"],
-        "good_low_frequency": ["58.5 Hz", "K", "fortis, Table 2: 300 s at 58.5 Hz"],
-        "good_high_frequency": ["61.2 Hz", "K", "fortis, Table 2: 300 s at 61.2 Hz"],
-        "aside_time": ["300 s", "K", "fortis, Table 2"]
-      },
       "control": {
         "least_voltage": ["46 %", "E", "design, inside the rule's limit by the error of the reading"],
         "low_frequency": ["56.5 Hz", "E", "design, at the rule's limit"],
@@ -254,18 +189,6 @@
       }
     },
     "hydro-one": {
-      "rules": {
-        "island": ["2 s", "E", "plugs-class, H9: no time of Hydro One's own that the class records, so the class's 2 s"],
-        "near_time": ["5 s", "K", "hydro-one, Table 4: under 88 %"],
-        "high_time": ["1 s", "K", "hydro-one, Table 4: over 110 %"],
-        "least_voltage": ["45 %", "K", "hydro-one, Table 4: 0.16 s under 45 %"],
-        "low_frequency": ["57 Hz", "K", "hydro-one, Table 5: 0.16 s under 57 Hz"],
-        "high_frequency": ["62 Hz", "K", "hydro-one, Table 5: 0.16 s over 62 Hz"],
-        "good_low_frequency": ["58.8 Hz", "K", "hydro-one, Table 5: 299 s under 58.8 Hz"],
-        "good_high_frequency": ["61.2 Hz", "K", "hydro-one, Table 5: 299 s over 61.2 Hz"],
-        "aside_time": ["299 s", "K", "hydro-one, Table 5"],
-        "jump_voltage": ["130 %", "K", "hydro-one, Table 4: at once at 130 %"]
-      },
       "control": {
         "least_voltage": ["46 %", "E", "design, inside the rule's limit by the error of the reading"],
         "low_frequency": ["57 Hz", "E", "design, at the rule's limit"],

@@ -13,6 +13,8 @@ from html import escape
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / 'materials'))
+sys.path.insert(0, str(ROOT / 'bench'))
+import spec
 from room import amount
 
 INK, LINE, SOFT = '#1c2b2a', '#31504d', '#8aa19e'
@@ -25,7 +27,7 @@ def figure(entry):
 
 
 def read(device_at, results):
-    device = json.loads(device_at.read_text())
+    device = spec.composed_data(json.loads(device_at.read_text()))
     calls = [json.loads(line) for line in (results / 'board.jsonl').read_text().splitlines()]
     size = next(c['args'] for c in calls if c['tool'] == 'new_board')
     places = {c['args']['part']: c['args'] for c in calls if c['tool'] == 'place_part'}

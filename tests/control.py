@@ -128,7 +128,9 @@ def main():
     # What each change starts from, whatever happens to this repository meanwhile.
     shutil.rmtree(out / 'as-it-is', ignore_errors=True)
     shutil.copytree(repository / 'control' / 'src', out / 'as-it-is')
-    shutil.copy(ROOT / 'devices' / 'micro-inverter.json', out / 'device.json')
+    sys.path.insert(0, str(ROOT / 'bench'))
+    import spec
+    (out / 'device.json').write_text(json.dumps(spec.composed_data(json.loads((ROOT / 'devices' / 'micro-inverter.json').read_text())), indent=2, ensure_ascii=False) + '\n')
     # The copy finds Rattle where this repository does.
     if not (out / 'rattle').exists():
         (out / 'rattle').symlink_to((ROOT.parent / 'rattle').resolve())

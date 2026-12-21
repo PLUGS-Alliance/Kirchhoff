@@ -9,9 +9,11 @@ import argparse, concurrent.futures, copy, json, pathlib, random, sys, traceback
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
-import ask, deck, family, score
+import ask, deck, family, score, spec
 
-DEVICE = HERE.parent.parent / 'devices' / 'micro-inverter.json'
+# The design with the specification's rules beside it: each planted change runs through the twin, which reads its limits
+# from the file it is given. What a model is shown, design(), names no rule.
+DEVICE = spec.composed_path(HERE.parent.parent / 'devices' / 'micro-inverter.json')
 SET = ''                # '' is the first set, '-2' the second. A set that a room was written after can't score that room
 
 

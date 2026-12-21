@@ -13,7 +13,11 @@ from concurrent.futures import ThreadPoolExecutor
 
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent
-DEVICE = ROOT / 'devices' / 'micro-inverter.json'
+sys.path.insert(0, str(ROOT / 'bench'))
+import spec
+
+# The design with the specification's rules beside it: the twin reads its limits from the file it is given.
+DEVICE = spec.composed_path(ROOT / 'devices' / 'micro-inverter.json')
 
 FAULTS = [
     ('built without any optimisation', [], {'level': '0'}),

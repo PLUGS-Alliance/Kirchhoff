@@ -15,7 +15,11 @@ misses, less the share of false alarms. Nothing here is a part of the twin: it o
 import copy, json, pathlib, shutil, subprocess, sys
 
 HERE = pathlib.Path(__file__).resolve().parent
-DEVICE = HERE.parent / 'devices' / 'micro-inverter.json'
+sys.path.insert(0, str(HERE.parent / 'bench'))
+import spec
+
+# The design with the specification's rules beside it: the twin reads its limits from the file it is given.
+DEVICE = spec.composed_path(HERE.parent / 'devices' / 'micro-inverter.json')
 
 
 def twin(device, room, out):

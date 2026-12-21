@@ -434,6 +434,13 @@ def asks_of(root, inputs):
 
 def build(device_path, results, sheets, root, inputs):
     device = json.loads(inputs.text(device_path))
+    if "rules" not in device:
+        # The limits are the specification's, not the design's. Read them as the Bench does, and count the file as an input.
+        import sys
+        sys.path.insert(0, str(Path(root) / "bench"))
+        import spec
+        inputs.text(Path(root) / "requirements" / "limits" / "micro-inverter.json")
+        device = spec.composed_data(device)
     results = Path(results)
     sources = device.get("sources", {})
 
