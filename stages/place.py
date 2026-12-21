@@ -157,7 +157,8 @@ def sort_pool(log, results, about):
     for r in results:
         right = r['refused'] == r['faulty']
         log.write('verdict', f"pool case {r['case']}", case=r['case'], passed=right, faulty=r['faulty'],
-                  refused=r['refused'], why=r['why'], check=r.get('check', ''))
+                  refused=r['refused'], why=r['why'], check=r.get('check', ''),
+                  **{k: r[k] for k in ('shares', 'detail') if k in r})
     value = common.detection(len(misses), len(faulty), len(alarms), len(sound))
     log.score('pool', value, how='1, less the share of faulty cases passed, less the share of sound cases refused',
               misses=misses, faulty=len(faulty), false_alarms=alarms, sound=len(sound), about=about)
