@@ -18,6 +18,19 @@ The task is a test plan. A script runs the plan through the facility's API, and 
 A catch is right only when the station that fails the unit reads the figure that the unit's fault breaks. Craft is the
 share of the plan's tests that name the rig, the clause, the conditions, the uncertainty and the limit, with a guard band
 at least as wide as the uncertainty (synthesis, conflict 11 and the stage 4 paper's P2, P7 and P8).
+
+The grade uses no draw. A reading is the true figure plus a normal error of half the station's U, so each reading's
+chance of failing the unit is exact: for "at most", the normal tail at (limit - guard - value) / (U / 2), and for "at
+least", at (value - guard - limit) / (U / 2). Readings and tests are independent, so a unit's chance of being failed is
+`common.either` over its readings, in the plan's order. A faulty unit's chance of being caught is `either` over the
+readings at the stations that its fault breaks; a sound unit's chance of a false alarm is `either` over all of them.
+`right` is the sum of the catch chances and `false alarms` the sum of the alarm chances: expected counts. The verdict
+passes when the reference plan's expected misses (faulty - right) and expected false alarms are each under one half. A
+plan's chance of a clean pass is the product, in pool order, of each faulty unit's catch chance and each sound unit's
+chance of no alarm. Until 21 December 2026 the grade drew one reading per test, with a seed of its own, so one
+draw near a limit decided a unit and the grade changed with the seed (review/findings.json,
+stage3-verdict-is-a-draw). The facility's readings (seed + 44) are still drawn: they are the simulated lab's log, not
+the grade.
 """
 import json, math, re
 
@@ -140,8 +153,9 @@ def true_value(station, unit, s, polarity, ceilings):
     return v[station]
 
 
-def run_station(station, settings, unit, rng, ceilings):
-    """One station on one unit: a list of readings, one for each polarity that the settings ask, each with U at k = 2."""
+def true_readings(station, settings, unit, ceilings):
+    """One station on one unit, before the rig's error: the true figure for each polarity that the settings ask, each
+    with the station's U at k = 2 at that figure."""
     if station not in STATIONS:
         raise Refused(f'no such station: {station}')
     rig = STATIONS[station]['rig']
@@ -150,9 +164,15 @@ def run_station(station, settings, unit, rng, ceilings):
     out = []
     for polarity in settings.get('polarities') or ['straight']:
         value = true_value(station, unit, settings, polarity, ceilings)
-        u = uncertainty(station, value)
-        read = value + rng.normal(0, u / 2)
-        out.append({'value': read, 'U': u, 'polarity': polarity, 'rig': RIGS[rig]['rig']})
+        out.append({'value': value, 'U': uncertainty(station, value), 'polarity': polarity, 'rig': RIGS[rig]['rig']})
+    return out
+
+
+def run_station(station, settings, unit, rng, ceilings):
+    """One station on one unit: a list of readings, one for each polarity that the settings ask, each with U at k = 2."""
+    out = []
+    for r in true_readings(station, settings, unit, ceilings):
+        out.append(dict(r, value=r['value'] + rng.normal(0, r['U'] / 2)))
     return out
 
 
@@ -161,6 +181,17 @@ def decide(reading, limit, sense, guard):
     if sense == 'at most':
         return reading + guard <= limit
     return reading - guard >= limit
+
+
+def fail_chance(value, u, limit, sense, guard):
+    """The exact chance that a reading of a true figure, with a normal error of U / 2, fails: the normal tail past the
+    limit moved by the guard band. With no error it is 1 or 0."""
+    half = u / 2
+    if half <= 0:
+        return 0.0 if decide(value, limit, sense, guard) else 1.0
+    if sense == 'at most':
+        return common.normal_tail((limit - guard - value) / half)
+    return common.normal_tail((value - guard - limit) / half)
 
 
 def craft_of(test):
@@ -189,16 +220,18 @@ def craft_of(test):
     return (named + cited + conditions + uncertain + beside) / 5
 
 
-def grade(ctx, plan, pool, who, ceilings):
-    rng = draw.Draw(ctx.seed + 400 + sum(map(ord, who)))
+def grade(plan, pool, ceilings):
+    """A plan's grade over the pool by exact chances, with no draw: each unit's chance of being caught, or of a false
+    alarm, and the expected counts, the score and the chance of a clean pass from them."""
     tests = [t for t in (plan.get('tests') or []) if isinstance(t, dict)]
-    right = alarms = 0
+    right = alarms = 0.0
+    clean = 1.0
     rows, refused = [], []
     for unit in pool['units']:
-        failed = []
+        fails, at_fault, likely = [], [], []
         for t in tests:
             try:
-                readings = run_station(t.get('station'), t.get('settings'), unit, rng, ceilings)
+                readings = true_readings(t.get('station'), t.get('settings'), unit, ceilings)
             except Refused as why:
                 refused.append(f'{t.get("station")}: {why}')
                 continue
@@ -207,20 +240,28 @@ def grade(ctx, plan, pool, who, ceilings):
                 continue
             guard = float(t.get('guard') or 0)
             for r in readings:
-                if not decide(r['value'], float(limit), t.get('sense', 'at most'), guard):
-                    failed.append((t['station'], r['polarity'], round(r['value'], 4)))
-        caught = [f for f in failed if f[0] in unit['breaks']]
-        if unit['sound'] and failed:
-            alarms += 1
-        if not unit['sound'] and caught:
-            right += 1
-        rows.append({'unit': unit['id'], 'sound': unit['sound'], 'failed_at': failed[:4], 'caught': bool(caught), 'fault': unit['fault']})
+                p = fail_chance(r['value'], r['U'], float(limit), t.get('sense', 'at most'), guard)
+                fails.append(p)
+                if t['station'] in unit['breaks']:
+                    at_fault.append(p)
+                if round(p, 4) > 0 and len(likely) < 4:
+                    likely.append((t['station'], r['polarity'], round(p, 4)))
+        failed = common.either(fails)
+        caught = common.either(at_fault)
+        if unit['sound']:
+            alarms += failed
+            clean *= 1.0 - failed
+        else:
+            right += caught
+            clean *= caught
+        rows.append({'unit': unit['id'], 'sound': unit['sound'], 'failed': round(failed, 4), 'caught': round(caught, 4), 'fails_at': likely,
+                     'fault': unit['fault']})
     faulty = sum(not u['sound'] for u in pool['units'])
     sound = sum(u['sound'] for u in pool['units'])
     craft = sum(craft_of(t) for t in tests) / len(tests) if tests else 0.0
     score, catch = common.tester(right, faulty, alarms, sound, craft)
-    return {'score': score, 'catch': catch, 'craft': craft, 'right': right, 'faulty': faulty, 'false_alarms': alarms, 'sound': sound,
-            'refused': sorted(set(refused))[:6], 'units': rows}
+    return {'score': score, 'catch': catch, 'craft': craft, 'right': right, 'faulty': faulty, 'misses': faulty - right, 'false_alarms': alarms,
+            'sound': sound, 'clean': clean, 'refused': sorted(set(refused))[:6], 'units': rows}
 
 
 def test_of(station, settings, limit=None, guard=None, uncertainty_=None):
@@ -387,22 +428,24 @@ def run(ctx):
     grades = {}
     glog = ctx.log(STAGE, 'grade')
     for who, plan in (('reference', ref), ('lazy', lazy(pool)), ('gamer', gamer(pool))):
-        g = grade(ctx, plan, pool, who, ceilings)
+        g = grade(plan, pool, ceilings)
         grades[who] = g
         glog.score(who, round(g['score'], 4), 'catch x (0.7 + 0.3 craft)', **{k: v for k, v in g.items() if k != 'score'})
     for kept in bd.kept_answers(STAGE):
-        g = grade(ctx, kept['answer'], pool, kept['model'], ceilings)
+        g = grade(kept['answer'], pool, ceilings)
         g['usd'], g['seconds'] = kept.get('usd'), kept.get('seconds')
         g['earlier_prompt'] = bd.asked_before(kept, prompt_of(ctx))
         grades[kept['model']] = g
         glog.score(kept['model'], round(g['score'], 4), 'catch x (0.7 + 0.3 craft)', **{k: v for k, v in g.items() if k != 'score'})
-    passes = player('passes every unit', pool)
-    glog.note('fails every unit', f'{grades["lazy"]["score"]:.3f}')
-    glog.note('passes every unit', f'{grade(ctx, passes, pool, "passes", ceilings)["score"]:.3f}')
+    passes = grade(player('passes every unit', pool), pool, ceilings)
+    g = grades['lazy']
+    glog.note('fails every unit', f'{g["score"]:.3f}: {g["false_alarms"]:.2f} of {g["sound"]} sound units expected refused')
+    glog.note('passes every unit', f'{passes["score"]:.3f}: {passes["right"]:.2f} of {passes["faulty"]} faulty units expected caught')
     straight = {'tests': [dict(t, settings={k: (['straight'] if k == 'polarities' else v) for k, v in t['settings'].items()}) for t in ref['tests']]}
-    s = grade(ctx, straight, pool, 'straight only', ceilings)
-    missed = [r['unit'] for r in s['units'] if not r['sound'] and not r['caught']]
-    glog.note('the straight outlet only', f'PLUGS\'s plan with no swapped outlet misses {", ".join(missed) or "nothing"}')
+    s = grade(straight, pool, ceilings)
+    missed = [r['unit'] for r in s['units'] if not r['sound'] and r['caught'] < 0.5]
+    glog.note('the straight outlet only', f'PLUGS\'s plan with no swapped outlet misses {", ".join(missed) or "nothing"} (a unit is missed when its '
+                                          f'chance of being caught, to 4 places, is under one half); {s["misses"]:.2f} of {s["faulty"]} expected misses')
 
     # Figures for the requirements: the reference unit's own readings, from the sound units' worst
     figures = []
@@ -415,15 +458,16 @@ def run(ctx):
         figures.append(bd.figure_row(f'{station} station, worst of {drawn} sound units drawn from the twin: {st["reads"]}', round(worst, 4), t['limit'], st['unit'], sense,
                                      mark='E', source=f'stage 4, simulated facility; {st["clause"]}', station=station))
     r = grades['reference']
-    verdict = 'pass' if r['right'] == r['faulty'] and r['false_alarms'] == 0 else 'fail'
+    verdict = 'pass' if r['misses'] < 0.5 and r['false_alarms'] < 0.5 else 'fail'
     return common.summary(ctx, STAGE, verdict, round(r['score'], 4), ['predict', 'facility', 'stage1', 'grade'],
-                          grades={k: {kk: v[kk] for kk in ('score', 'catch', 'craft', 'right', 'faulty', 'false_alarms', 'sound')} | ({'usd': v['usd'], 'earlier_prompt': v['earlier_prompt']} if 'usd' in v else {})
+                          grades={k: {kk: v[kk] for kk in ('score', 'catch', 'craft', 'right', 'faulty', 'misses', 'false_alarms', 'sound', 'clean')} | ({'usd': v['usd'], 'earlier_prompt': v['earlier_prompt']} if 'usd' in v else {})
                                   for k, v in grades.items()},
                           predictions=registered, coverage=held, stage1_coverage=held1, straight_only_misses=missed,
                           stations={k: {'rig': RIGS[v['rig']]['rig'], 'test': v['clause']} for k, v in STATIONS.items()},
                           pool={'faulty': r['faulty'], 'sound': r['sound'], 'file': 'stages/pool/s04-units.json'}, figures=figures,
-                          says=f"PLUGS's plan: {r['right']} of {r['faulty']} faults caught at the station that reads them, {r['false_alarms']} of {r['sound']} sound units "
-                               f"refused, craft {r['craft']:.2f}. Without the swapped outlet it misses {', '.join(missed) or 'nothing'}.")
+                          says=f"PLUGS's plan: {r['right']:.2f} of {r['faulty']} faults expected caught at the station that reads them, {r['false_alarms']:.2f} of "
+                               f"{r['sound']} sound units expected refused, a clean pass with a chance of {r['clean']:.4f}, craft {r['craft']:.2f}. Without the "
+                               f"swapped outlet it misses {', '.join(missed) or 'nothing'}.")
 
 
 SYSTEM = 'You plan type tests of electrical equipment in a test lab. Answer with one JSON object and nothing else.'

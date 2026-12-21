@@ -8,7 +8,20 @@ The task is the inspection and end-of-line plan. A plan is a list of steps from 
 criteria, and which tests at which settings and limits. Each unit of the pool in `stages/pool/s03-units.json` goes through
 the plan: a faulty unit that passes is a miss, and a sound unit that fails is a false alarm.
 
-    score = detection(misses, faulty, false alarms, sound)
+    score = detection(expected misses, faulty, expected false alarms, sound)
+
+No draw decides the grade (review/findings.json, stage3-verdict-is-a-draw). One draw of the inspections passed PLUGS's plan
+in about three seeds of four, and a change of random generator turned seed 7 from pass to fail. So each step's chance of
+refusing a unit comes from the unit's own figures: a person's look (X-ray where the part is named, optical inspection, the
+hash, a visual criterion, the torque log) catches it with the chance in its `seen_by`, and a hash that is not right fails
+it for sure; a gauge or meter with a normal error refuses it with the chance that its reading falls past the limit
+(common.normal_tail); a breakdown, the box's current, polarity, the function test and the discharge refuse it for sure or
+not at all. The steps are independent, so a unit is refused with either(their chances), in the plan's order. A faulty unit
+adds 1 - p to the expected misses, and a sound one p to the expected false alarms. The verdict passes when the reference
+plan's expected misses and expected false alarms are each under one half. A plan's chance of a clean pass, every faulty
+unit refused and every sound one passed, is the product over the pool, in its order, of p for a faulty unit and 1 - p for
+a sound one. The same expected counts grade the notes: the plan that fails every unit, the one that passes every unit,
+and PLUGS's plan without its inspections, whose list names the faulty units it refuses with a chance under one half.
 
 Every unit gets the routine tests at the end of the line: an earth test at 10 A for 5 s (synthesis, conflicts 9 and 10),
 a dielectric test and a function test. Four faults of the stage 3 paper pass every electrical test, and only an inspection
@@ -142,40 +155,43 @@ def escapes(per, seen):
     return left
 
 
-def through(plan, unit, rng):
-    """One unit through one plan. It gives the first step that fails it, with what that step read, or None."""
+def seen(unit, key):
+    """The chance that a person's look, or a log, catches this unit's fault: its `seen_by`, else 0."""
+    return float(unit['seen_by'].get(key, 0.0))
+
+
+def chances(plan, unit):
+    """One unit through one plan: each step's chance of refusing it, in the plan's order, as (what, chance)."""
     v = unit['values']
-    for i, step in enumerate(plan.get('steps') or []):
+    out = []
+    for step in plan.get('steps') or []:
         if not isinstance(step, dict):
             continue
         kind = step.get('step')
-        roll = rng.random()
         if kind == 'xray':
-            if unit['where'] in (step.get('parts') or []) and roll < unit['seen_by'].get('xray', 0.0):
-                return f'X-ray sees it at {unit["where"]}'
+            if unit['where'] in (step.get('parts') or []):
+                out.append((f'X-ray at {unit["where"]}', seen(unit, 'xray')))
         elif kind in ('aoi', 'hash'):
-            if roll < unit['seen_by'].get(kind, 0.0) or (kind == 'hash' and not v['hash_ok']):
-                return f'{kind} sees it'
+            out.append((kind, 1.0 if kind == 'hash' and not v['hash_ok'] else seen(unit, kind)))
         elif kind in ('tht_visual', 'routing_visual', 'box_visual', 'wiring_visual'):
             for c in step.get('criteria') or []:
                 if c == 'strip_length':
+                    # The gauge reads strip_mm + N(0, strip_gauge): the chance it reads over hi, and under lo.
                     lo, hi = (step.get('strip_mm') or [STRIP[0] - 1, STRIP[0] + 1])[:2]
-                    read = v['strip_mm'] + rng.gauss(0, SPREAD['strip_gauge'])
-                    if not lo <= read <= hi:
-                        return f'strip length {read:.2f} mm, outside {lo} to {hi}'
-                elif rng.random() < unit['seen_by'].get(f'{kind}:{c}', 0.0):
-                    return f'{kind} sees it: {c}'
+                    s = SPREAD['strip_gauge']
+                    p = common.normal_tail((hi - v['strip_mm']) / s) + common.normal_tail((v['strip_mm'] - lo) / s)
+                    out.append((f'strip length outside {lo} to {hi} mm', min(1.0, p)))
+                else:
+                    out.append((f'{kind}: {c}', seen(unit, f'{kind}:{c}')))
         elif kind == 'torque_log':
             for j in list(step.get('joints') or []) + [k for k in ('count', 'angle') if step.get(k)]:
-                if rng.random() < unit['seen_by'].get(f'torque_log:{j}', 0.0):
-                    return f'torque log: {j}'
+                out.append((f'torque log: {j}', seen(unit, f'torque_log:{j}')))
         elif kind == 'earth':
             amps, limit = float(step.get('amps') or 0), float(step.get('limit_mohm') or 1e9)
             if amps < 1:
                 continue
-            read = v['bond_mohm'] + rng.gauss(0, SPREAD['earth_meter'])
-            if read > limit:
-                return f'earth {read:.0f} mohm, over {limit:.0f}'
+            # The meter reads bond_mohm + N(0, earth_meter).
+            out.append((f'earth over {limit:.0f} mohm', common.normal_tail((limit - v['bond_mohm']) / SPREAD['earth_meter'])))
         elif kind == 'hipot':
             volts, trip = float(step.get('volts') or 0), float(step.get('trip_mA') or 1e9)
             between = step.get('between')
@@ -183,45 +199,57 @@ def through(plan, unit, rng):
                 continue
             if between == 'mains-box':
                 if v['breakdown_box'] and volts >= 1000:
-                    return 'dielectric, mains to box: breaks down'
-                read = v['hipot_box_mA'] * volts / 1500
+                    out.append(('dielectric, mains to box: breaks down', 1.0))
+                else:
+                    out.append((f'dielectric, mains-box: over {trip} mA', 1.0 if v['hipot_box_mA'] * volts / 1500 > trip else 0.0))
             elif between == 'mains-panel':
-                read = volts * W * v['barrier_nF'] * 1e-9 * 1e3 * (1 + rng.gauss(0, SPREAD['hipot_meter']))
-            else:
-                continue
-            if read > trip:
-                return f'dielectric, {between}: {read:.2f} mA, over {trip}'
+                # The tester reads m (1 + N(0, hipot_meter)), where m is the current the barrier draws.
+                m = volts * W * v['barrier_nF'] * 1e-9 * 1e3
+                p = common.normal_tail((trip / m - 1) / SPREAD['hipot_meter']) if m > 0 else (1.0 if 0 > trip else 0.0)
+                out.append((f'dielectric, mains-panel: over {trip} mA', p))
         elif kind == 'polarity':
-            if not v['polarity_ok']:
-                return 'polarity: the line blade does not reach F1'
+            out.append(('polarity: the line blade does not reach F1', 0.0 if v['polarity_ok'] else 1.0))
         elif kind == 'function':
             lo, hi = (step.get('power_band_pct') or [0, 1000])[:2]
             if not v['starts']:
-                return f'function: no power, the lamp says {v["lamp"]}'
-            if not lo <= v['power_pct'] <= hi:
-                return f'function: {v["power_pct"]} % of the rated power, outside {lo} to {hi}'
+                out.append((f'function: no power, the lamp says {v["lamp"]}', 1.0))
+            else:
+                out.append((f'function: outside {lo} to {hi} % of the rated power', 0.0 if lo <= v['power_pct'] <= hi else 1.0))
         elif kind == 'discharge':
             limit = float(step.get('limit_V') or 1e9)
-            if v['blades_V'] > limit:
-                return f'discharge: {v["blades_V"]} V on the blades, over {limit}'
-    return None
+            out.append((f'discharge: over {limit} V on the blades', 1.0 if v['blades_V'] > limit else 0.0))
+    return out
 
 
-def grade(ctx, plan, pool, who):
-    rng = ctx.rng(f's03-grade-{who}')
-    misses = alarms = 0
-    rows = []
+def grade(plan, pool):
+    """A plan's expected grade over the pool. Each unit is refused with the chance that any step refuses it, so no draw
+    decides it. A unit's row lists the steps whose chance, to 4 places, is over 0. `chances` keeps each unit's
+    chance unrounded, for the lists that read it."""
+    misses = alarms = 0.0
+    clean = 1.0
+    rows, refused = [], []
     for unit in pool['units']:
-        why = through(plan, unit, rng)
-        failed = why is not None
-        if unit['sound'] and failed:
-            alarms += 1
-        if not unit['sound'] and not failed:
-            misses += 1
-        rows.append({'unit': unit['id'], 'sound': unit['sound'], 'failed': failed, 'why': why, 'fault': unit['fault']})
+        steps = chances(plan, unit)
+        p = common.either([c for _, c in steps])
+        if unit['sound']:
+            alarms += p
+            clean *= 1 - p
+        else:
+            misses += 1 - p
+            clean *= p
+        refused.append(p)
+        rows.append({'unit': unit['id'], 'sound': unit['sound'], 'refused': round(p, 4),
+                     'by': [{'what': w, 'chance': round(c, 4)} for w, c in steps if round(c, 4) > 0], 'fault': unit['fault']})
     faulty = sum(not u['sound'] for u in pool['units'])
     sound = sum(u['sound'] for u in pool['units'])
-    return {'score': common.detection(misses, faulty, alarms, sound), 'misses': misses, 'faulty': faulty, 'false_alarms': alarms, 'sound': sound, 'units': rows}
+    return {'score': common.detection(misses, faulty, alarms, sound), 'misses': misses, 'faulty': faulty, 'false_alarms': alarms, 'sound': sound,
+            'clean_pass': clean, 'units': rows, 'chances': refused}
+
+
+def shown(g):
+    """A grade as the files write it: the expected counts to 4 places, the chance of a clean pass to 4 figures."""
+    return {'misses': round(g['misses'], 4), 'faulty': g['faulty'], 'false_alarms': round(g['false_alarms'], 4), 'sound': g['sound'],
+            'clean_pass': float(f'{g["clean_pass"]:.4g}')}
 
 
 def player(name):
@@ -350,33 +378,35 @@ def run(ctx):
     grades = {}
     glog = ctx.log(STAGE, 'grade')
     for who, plan in (('reference', ref), ('lazy', lazy(pool)), ('gamer', gamer(pool))):
-        g = grade(ctx, plan, pool, who)
-        grades[who] = g
-        glog.score(who, round(g['score'], 4), 'detection over the pool', **{k: v for k, v in g.items() if k != 'score'})
+        g = grade(plan, pool)
+        grades[who] = shown(g) | {'score': g['score']}
+        glog.score(who, round(g['score'], 4), 'expected detection over the pool', **shown(g), units=g['units'])
+        if who == 'reference':
+            r = g
     for kept in bd.kept_answers(STAGE):
-        g = grade(ctx, kept['answer'], pool, kept['model'])
-        g['usd'], g['seconds'] = kept.get('usd'), kept.get('seconds')
-        g['earlier_prompt'] = bd.asked_before(kept, prompt_of(ctx))
-        grades[kept['model']] = g
-        glog.score(kept['model'], round(g['score'], 4), 'detection over the pool', **{k: v for k, v in g.items() if k != 'score'})
-    every = player('fails every unit')
-    none = player('passes every unit')
-    glog.note('fails every unit', f'{grade(ctx, every, pool, "all")["score"]:.3f}')
-    glog.note('passes every unit', f'{grade(ctx, none, pool, "none")["score"]:.3f}')
+        g = grade(kept['answer'], pool)
+        more = {'usd': kept.get('usd'), 'seconds': kept.get('seconds'), 'earlier_prompt': bd.asked_before(kept, prompt_of(ctx))}
+        grades[kept['model']] = shown(g) | {'score': g['score'], 'usd': more['usd'], 'earlier_prompt': more['earlier_prompt']}
+        glog.score(kept['model'], round(g['score'], 4), 'expected detection over the pool', **shown(g), units=g['units'], **more)
+    for what, name in (('fails every unit', 'fails every unit'), ('passes every unit', 'passes every unit')):
+        g = grade(player(name), pool)
+        glog.note(what, f'{g["score"]:.3f}, by expected counts: {g["misses"]:.2f} misses and {g["false_alarms"]:.2f} false alarms')
     electrical = {'steps': [s for s in ref['steps'] if s['step'] in WORLD['electrical']]}
-    e = grade(ctx, electrical, pool, 'electrical')
-    passed = [r['unit'] for r in e['units'] if not r['sound'] and not r['failed']]
-    glog.note('electrical tests alone', f'PLUGS\'s plan without its inspections lets {len(passed)} of {e["faulty"]} faulty units through: {", ".join(passed)}')
+    e = grade(electrical, pool)
+    passed = [u['id'] for u, p in zip(pool['units'], e['chances']) if not u['sound'] and p < 0.5]
+    glog.note('electrical tests alone', f'PLUGS\'s plan without its inspections lets {e["misses"]:.2f} of {e["faulty"]} faulty units through, by expected '
+                                        f'count. It refuses these {len(passed)} with a chance under one half: {", ".join(passed)}')
 
-    r = grades['reference']
-    return common.summary(ctx, STAGE, 'pass' if r['misses'] == 0 and r['false_alarms'] == 0 else 'fail', round(r['score'], 4), ['predict', 'line', 'world', 'grade'],
-                          grades={k: {kk: v[kk] for kk in ('score', 'misses', 'faulty', 'false_alarms', 'sound')} | ({'usd': v['usd'], 'earlier_prompt': v['earlier_prompt']} if 'usd' in v else {}) for k, v in grades.items()},
+    verdict = 'pass' if r['misses'] < 0.5 and r['false_alarms'] < 0.5 else 'fail'
+    return common.summary(ctx, STAGE, verdict, round(r['score'], 4), ['predict', 'line', 'world', 'grade'],
+                          grades={k: {kk: v[kk] for kk in ('score', 'misses', 'faulty', 'false_alarms', 'sound', 'clean_pass', 'usd', 'earlier_prompt') if kk in v}
+                                  for k, v in grades.items()},
                           predictions=registered, measured=[{'what': w, 'value': round(v, 4), 'unit': u} for w, v, u in measured],
                           joints=joints, placed={'machine': len(parts['smd']), 'leads': len(parts['tht'])},
                           inspection_only=passed, pool={'faulty': r['faulty'], 'sound': r['sound'], 'file': 'stages/pool/s03-units.json'},
-                          says=f"PLUGS's plan: {r['faulty'] - r['misses']} of {r['faulty']} faulty units caught, {r['false_alarms']} of {r['sound']} sound ones refused. "
-                               f"The electrical tests alone let {len(passed)} through.", figures=[])
-
+                          says=f"PLUGS's plan, by expected counts: {r['faulty'] - r['misses']:.3f} of {r['faulty']} faulty units caught and "
+                               f"{r['false_alarms']:.3f} of {r['sound']} sound ones refused; all {r['faulty'] + r['sound']} graded right "
+                               f"{100 * r['clean_pass']:.1f} % of the time. The electrical tests alone let {e['misses']:.2f} through.", figures=[])
 
 PROMPT = """You plan the inspection and the end-of-line tests for a 250 W plug-in micro-inverter, built on a small line. Every unit goes through your plan, and a unit that fails any step is set aside.
 

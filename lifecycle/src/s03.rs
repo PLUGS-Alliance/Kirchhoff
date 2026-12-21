@@ -4,15 +4,30 @@
 //! From the device file and its lands the stage plans the line, predicts the cycle time and the first-pass yield with
 //! the defects by kind of joint, and runs a simulated line. The task is the inspection and end-of-line plan: each unit
 //! of `stages/pool/s03-units.json` goes through a plan, step by step, and a faulty unit that passes is a miss, a sound
-//! unit that fails a false alarm. score = detection(misses, faulty, false alarms, sound).
+//! unit that fails a false alarm. score = detection(expected misses, faulty, expected false alarms, sound).
+//!
+//! No draw decides the grade (review/findings.json, stage3-verdict-is-a-draw). One draw of the inspections passed PLUGS's
+//! plan in about three seeds of four, and a change of random generator turned seed 7 from pass to fail. So each step's
+//! chance of refusing a unit comes from the unit's own figures: a person's look (X-ray where the part is named, optical
+//! inspection, the hash, a visual criterion, the torque log) catches it with the chance in its `seen_by`, and a hash that
+//! is not right fails it for sure; a gauge or meter with a normal error refuses it with the chance that its reading falls
+//! past the limit (`chance::normal_tail`); a breakdown, the box's current, polarity, the function test and the discharge
+//! refuse it for sure or not at all. The steps are independent, so a unit is refused with `either` of their chances, in
+//! the plan's order. A faulty unit adds 1 - p to the expected misses, and a sound one p to the expected false alarms. The
+//! verdict passes when the reference plan's expected misses and expected false alarms are each under one half. A plan's
+//! chance of a clean pass, every faulty unit refused and every sound one passed, is the product over the pool, in its
+//! order, of p for a faulty unit and 1 - p for a sound one. The same expected counts grade the notes: the plan that fails
+//! every unit, the one that passes every unit, and PLUGS's plan without its inspections, whose list names the faulty
+//! units it refuses with a chance under one half.
 //!
 //! Python's numbers keep their kind here: a sum of integers from the world file stays an integer and is written as one,
 //! as Python writes `round(60, 1)` as 60 and `round(83.0, 1)` as 83.0.
 
+use crate::chance;
 use crate::device;
 use draw::{Draw, Xoshiro};
 use place::common::{self, Context, Measure, Stage};
-use place::value::{b, f, fixed, general, i, obj, repr, round_to, s, Value};
+use place::value::{b, f, fixed, general, general_p, i, obj, repr, round_to, s, Value};
 
 /// math.pi, as Python holds it.
 const PI: f64 = 3.141592653589793;
@@ -477,26 +492,33 @@ fn names_part(step: &Value, where_: &str) -> bool {
     }
 }
 
-/// One unit through one plan: the first step that fails it, with what that step read, or none.
-fn through(world: &World, plan: &Value, unit: &Value, rng: &mut Xoshiro) -> Option<String> {
+/// One step's chance of refusing a unit, and what it looks for.
+fn put_chance(out: &mut Vec<(String, f64)>, what: String, chance: f64) {
+    out.push((what, chance));
+}
+
+fn certain(refuses: bool) -> f64 {
+    if refuses { 1.0 } else { 0.0 }
+}
+
+/// One unit through one plan: each step's chance of refusing it, in the plan's order, as (what, chance).
+fn chances(world: &World, plan: &Value, unit: &Value) -> Vec<(String, f64)> {
     let v = unit.at("values");
     let where_ = unit.at("where").text();
+    let mut out = Vec::new();
     for step in items_of(plan.get("steps")) {
         if !is_obj(&step) {
             continue;
         }
-        let kind = text_at(&step, "step");
-        let roll = rng.random();
-        match kind {
+        match text_at(&step, "step") {
             Some("xray") => {
-                if names_part(&step, where_) && roll < seen_by(unit, "xray") {
-                    return Some(format!("X-ray sees it at {}", where_));
+                if names_part(&step, where_) {
+                    put_chance(&mut out, format!("X-ray at {}", where_), seen_by(unit, "xray"));
                 }
             }
             Some(k) if k == "aoi" || k == "hash" => {
-                if roll < seen_by(unit, k) || (k == "hash" && !v.at("hash_ok").truth()) {
-                    return Some(format!("{} sees it", k));
-                }
+                let p = if k == "hash" && !v.at("hash_ok").truth() { 1.0 } else { seen_by(unit, k) };
+                put_chance(&mut out, String::from(k), p);
             }
             Some(k) if k == "tht_visual" || k == "routing_visual" || k == "box_visual" || k == "wiring_visual" => {
                 for c in items_of(step.get("criteria")) {
@@ -505,18 +527,16 @@ fn through(world: &World, plan: &Value, unit: &Value, rng: &mut Xoshiro) -> Opti
                         _ => false,
                     };
                     if strip {
+                        // The gauge reads strip_mm + N(0, strip_gauge): the chance it reads over hi, and under lo.
                         let mm = num_of(&world.strip.0);
                         let one = int_num(1);
                         let (lo, hi) = band(&step, "strip_mm", (num_value(sub(mm, one)), num_value(add(mm, one))));
-                        let read = v.at("strip_mm").num() + rng.normal(0.0, world.strip_gauge);
-                        if !(as_f64(&lo) <= read && read <= as_f64(&hi)) {
-                            return Some(format!("strip length {} mm, outside {} to {}", fixed(read, 2), pystr(&lo), pystr(&hi)));
-                        }
+                        let x = v.at("strip_mm").num();
+                        let sigma = world.strip_gauge;
+                        let p = chance::normal_tail((as_f64(&hi) - x) / sigma) + chance::normal_tail((x - as_f64(&lo)) / sigma);
+                        put_chance(&mut out, format!("strip length outside {} to {} mm", pystr(&lo), pystr(&hi)), if p < 1.0 { p } else { 1.0 });
                     } else {
-                        let key = format!("{}:{}", k, pystr(&c));
-                        if rng.random() < seen_by(unit, &key) {
-                            return Some(format!("{} sees it: {}", k, pystr(&c)));
-                        }
+                        put_chance(&mut out, format!("{}: {}", k, pystr(&c)), seen_by(unit, &format!("{}:{}", k, pystr(&c))));
                     }
                 }
             }
@@ -530,121 +550,137 @@ fn through(world: &World, plan: &Value, unit: &Value, rng: &mut Xoshiro) -> Opti
                     }
                 }
                 for j in joints.iter() {
-                    let key = format!("torque_log:{}", pystr(j));
-                    if rng.random() < seen_by(unit, &key) {
-                        return Some(format!("torque log: {}", pystr(j)));
-                    }
+                    put_chance(&mut out, format!("torque log: {}", pystr(j)), seen_by(unit, &format!("torque_log:{}", pystr(j))));
                 }
             }
             Some("earth") => {
                 let amps = float_or(step.get("amps"), 0.0);
                 let limit = float_or(step.get("limit_mohm"), 1e9);
                 if amps >= 1.0 {
-                    let read = v.at("bond_mohm").num() + rng.normal(0.0, world.earth_meter);
-                    if read > limit {
-                        return Some(format!("earth {} mohm, over {}", fixed(read, 0), fixed(limit, 0)));
-                    }
+                    // The meter reads bond_mohm + N(0, earth_meter).
+                    let p = chance::normal_tail((limit - v.at("bond_mohm").num()) / world.earth_meter);
+                    put_chance(&mut out, format!("earth over {} mohm", fixed(limit, 0)), p);
                 }
             }
             Some("hipot") => {
                 let volts = float_or(step.get("volts"), 0.0);
                 let trip = float_or(step.get("trip_mA"), 1e9);
                 if volts > 0.0 {
-                    let mut read = f64::NAN;
-                    let mut tested = false;
                     match text_at(&step, "between") {
                         Some("mains-box") => {
                             if v.at("breakdown_box").truth() && volts >= 1000.0 {
-                                return Some(String::from("dielectric, mains to box: breaks down"));
+                                put_chance(&mut out, String::from("dielectric, mains to box: breaks down"), 1.0);
+                            } else {
+                                let read = v.at("hipot_box_mA").num() * volts / 1500.0;
+                                put_chance(&mut out, format!("dielectric, mains-box: over {} mA", py_float(trip)), certain(read > trip));
                             }
-                            read = v.at("hipot_box_mA").num() * volts / 1500.0;
-                            tested = true;
                         }
                         Some("mains-panel") => {
-                            read = volts * world.omega * v.at("barrier_nF").num() * 1e-9 * 1e3 * (1.0 + rng.normal(0.0, world.hipot_meter));
-                            tested = true;
+                            // The tester reads m (1 + N(0, hipot_meter)), where m is the current the barrier draws.
+                            let m = volts * world.omega * v.at("barrier_nF").num() * 1e-9 * 1e3;
+                            let p = if m > 0.0 { chance::normal_tail((trip / m - 1.0) / world.hipot_meter) } else { certain(0.0 > trip) };
+                            put_chance(&mut out, format!("dielectric, mains-panel: over {} mA", py_float(trip)), p);
                         }
                         _ => {}
-                    }
-                    if tested && read > trip {
-                        let name = match text_at(&step, "between") {
-                            Some(t) => String::from(t),
-                            None => String::from("None"),
-                        };
-                        return Some(format!("dielectric, {}: {} mA, over {}", name, fixed(read, 2), repr(trip)));
                     }
                 }
             }
             Some("polarity") => {
-                if !v.at("polarity_ok").truth() {
-                    return Some(String::from("polarity: the line blade does not reach F1"));
-                }
+                put_chance(&mut out, String::from("polarity: the line blade does not reach F1"), certain(!v.at("polarity_ok").truth()));
             }
             Some("function") => {
                 let (lo, hi) = band(&step, "power_band_pct", (i(0), i(1000)));
                 if !v.at("starts").truth() {
-                    return Some(format!("function: no power, the lamp says {}", pystr(v.at("lamp"))));
-                }
-                let power = v.at("power_pct");
-                if !(as_f64(&lo) <= power.num() && power.num() <= as_f64(&hi)) {
-                    return Some(format!("function: {} % of the rated power, outside {} to {}", pystr(power), pystr(&lo), pystr(&hi)));
+                    put_chance(&mut out, format!("function: no power, the lamp says {}", pystr(v.at("lamp"))), 1.0);
+                } else {
+                    let power = v.at("power_pct").num();
+                    let inside = as_f64(&lo) <= power && power <= as_f64(&hi);
+                    put_chance(&mut out, format!("function: outside {} to {} % of the rated power", pystr(&lo), pystr(&hi)), certain(!inside));
                 }
             }
             Some("discharge") => {
                 let limit = float_or(step.get("limit_V"), 1e9);
-                let blades = v.at("blades_V");
-                if blades.num() > limit {
-                    return Some(format!("discharge: {} V on the blades, over {}", pystr(blades), repr(limit)));
-                }
+                put_chance(&mut out, format!("discharge: over {} V on the blades", py_float(limit)), certain(v.at("blades_V").num() > limit));
             }
             _ => {}
         }
     }
-    None
+    out
 }
 
-/// A plan's grade over the pool.
+/// `str(x)` of a Python float.
+fn py_float(x: f64) -> String {
+    pystr(&f(x))
+}
+
+/// A plan's expected grade over the pool. Each unit is refused with the chance that any step refuses it, so no draw
+/// decides it. A unit's row lists the steps whose chance, to 4 places, is over 0. `chances` keeps each unit's chance
+/// unrounded, for the lists that read it.
 struct Grade {
     score: f64,
-    misses: usize,
+    misses: f64,
     faulty: usize,
-    false_alarms: usize,
+    false_alarms: f64,
     sound: usize,
+    clean_pass: f64,
     units: Vec<Value>,
+    chances: Vec<f64>,
 }
 
-fn grade(ctx: &Context, world: &World, plan: &Value, pool: &Value, who: &str) -> Grade {
-    let mut rng = ctx.rng(&format!("s03-grade-{}", who));
-    let mut misses = 0usize;
-    let mut alarms = 0usize;
+fn grade(world: &World, plan: &Value, pool: &Value) -> Grade {
+    let mut misses = 0.0;
+    let mut alarms = 0.0;
+    let mut clean = 1.0;
     let mut faulty = 0usize;
     let mut sound = 0usize;
     let mut rows = Vec::new();
+    let mut refused = Vec::new();
     for unit in pool.at("units").list() {
-        let why = through(world, plan, unit, &mut rng);
-        let failed = why.is_some();
-        let is_sound = unit.at("sound").truth();
-        if is_sound {
+        let steps = chances(world, plan, unit);
+        let mut each = Vec::with_capacity(steps.len());
+        for (_, c) in steps.iter() {
+            each.push(*c);
+        }
+        let p = chance::either(&each);
+        if unit.at("sound").truth() {
             sound += 1;
+            alarms += p;
+            clean *= 1.0 - p;
         } else {
             faulty += 1;
+            misses += 1.0 - p;
+            clean *= p;
         }
-        if is_sound && failed {
-            alarms += 1;
+        refused.push(p);
+        let mut by = Vec::new();
+        for (what, c) in steps.iter() {
+            let shown = round_to(*c, 4);
+            if shown > 0.0 {
+                by.push(obj(vec![("what", s(what)), ("chance", f(shown))]));
+            }
         }
-        if !is_sound && !failed {
-            misses += 1;
-        }
-        let said = match why {
-            Some(t) => s(&t),
-            None => Value::Null,
-        };
         rows.push(obj(vec![
-            ("unit", unit.at("id").clone()), ("sound", unit.at("sound").clone()), ("failed", b(failed)), ("why", said),
+            ("unit", unit.at("id").clone()), ("sound", unit.at("sound").clone()), ("refused", f(round_to(p, 4))), ("by", Value::List(by)),
             ("fault", unit.at("fault").clone()),
         ]));
     }
-    Grade { score: common::detection(misses, faulty, alarms, sound), misses, faulty, false_alarms: alarms, sound, units: rows }
+    Grade { score: chance::detection(misses, faulty, alarms, sound), misses, faulty, false_alarms: alarms, sound, clean_pass: clean, units: rows, chances: refused }
+}
+
+/// `float(f'{x:.4g}')`: the chance of a clean pass to 4 figures.
+fn four_figures(x: f64) -> f64 {
+    match general_p(x, 4).parse::<f64>() {
+        Ok(y) => y,
+        Err(_) => x,
+    }
+}
+
+/// A grade as the files write it: the expected counts to 4 places, the chance of a clean pass to 4 figures.
+fn shown(g: &Grade) -> Vec<(&'static str, Value)> {
+    vec![
+        ("misses", f(round_to(g.misses, 4))), ("faulty", i(g.faulty as i64)), ("false_alarms", f(round_to(g.false_alarms, 4))),
+        ("sound", i(g.sound as i64)), ("clean_pass", f(four_figures(g.clean_pass))),
+    ]
 }
 
 /// A scripted player's plan, as the world file holds it.
@@ -784,17 +820,17 @@ fn prompt_of(ctx: &Context, world: &World, line: &Line, pool: &Value, wait: &Val
 }
 
 fn grade_fields(g: &Grade) -> Vec<(&'static str, Value)> {
-    vec![
-        ("misses", i(g.misses as i64)), ("faulty", i(g.faulty as i64)), ("false_alarms", i(g.false_alarms as i64)),
-        ("sound", i(g.sound as i64)), ("units", Value::List(g.units.clone())),
-    ]
+    let mut fields = shown(g);
+    fields.push(("units", Value::List(g.units.clone())));
+    fields
 }
 
 fn grade_summary(g: &Grade) -> Vec<(&'static str, Value)> {
-    vec![
-        ("score", f(g.score)), ("misses", i(g.misses as i64)), ("faulty", i(g.faulty as i64)),
-        ("false_alarms", i(g.false_alarms as i64)), ("sound", i(g.sound as i64)),
-    ]
+    let mut fields = vec![("score", f(g.score))];
+    for field in shown(g) {
+        fields.push(field);
+    }
+    fields
 }
 
 fn or_null(v: Option<&Value>) -> Value {
@@ -922,40 +958,40 @@ pub fn run(ctx: &Context) -> Result<Value, String> {
     wlog.note("coverage", &format!("{} of {} inside the 90 % ranges. The world draws its rates from the same guesses as the twin, so this checks the sums, not the guesses. A real line's records are what Rev 1 puts beside them.",
                                    pystr(held.at("inside")), pystr(held.at("of"))));
 
-    // The grades
+    // The grades, by expected counts
     let mut grades: Vec<(String, Value)> = Vec::new();
     let mut glog = ctx.log(st, "grade");
     let lazy = player(&world, "lazy");
     let gamer = player(&world, "gamer");
-    let r = grade(ctx, &world, &ref_plan, &pool, "reference");
-    glog.score("reference", round_to(r.score, 4), "detection over the pool", grade_fields(&r));
+    let r = grade(&world, &ref_plan, &pool);
+    glog.score("reference", round_to(r.score, 4), "expected detection over the pool", grade_fields(&r));
     grades.push((String::from("reference"), obj(grade_summary(&r))));
     for (who, plan) in [("lazy", &lazy), ("gamer", &gamer)] {
-        let g = grade(ctx, &world, plan, &pool, who);
-        glog.score(who, round_to(g.score, 4), "detection over the pool", grade_fields(&g));
+        let g = grade(&world, plan, &pool);
+        glog.score(who, round_to(g.score, 4), "expected detection over the pool", grade_fields(&g));
         grades.push((String::from(who), obj(grade_summary(&g))));
     }
     let prompt = prompt_of(ctx, &world, &line, &pool, &wait_value);
     for kept in device::kept_answers(&ctx.root, st.n, &st.name) {
         let model = String::from(kept.at("model").text());
         let answer = or_null(kept.get("answer"));
-        let g = grade(ctx, &world, &answer, &pool, &model);
+        let g = grade(&world, &answer, &pool);
         let usd = or_null(kept.get("usd"));
         let earlier = device::asked_before(&kept, &prompt);
         let mut fields = grade_fields(&g);
         fields.push(("usd", usd.clone()));
         fields.push(("seconds", or_null(kept.get("seconds"))));
         fields.push(("earlier_prompt", b(earlier)));
-        glog.score(&model, round_to(g.score, 4), "detection over the pool", fields);
+        glog.score(&model, round_to(g.score, 4), "expected detection over the pool", fields);
         let mut row = grade_summary(&g);
         row.push(("usd", usd));
         row.push(("earlier_prompt", b(earlier)));
         grades.push((model, obj(row)));
     }
-    let every = player(&world, "fails every unit");
-    let none = player(&world, "passes every unit");
-    glog.note("fails every unit", &fixed(grade(ctx, &world, &every, &pool, "all").score, 3));
-    glog.note("passes every unit", &fixed(grade(ctx, &world, &none, &pool, "none").score, 3));
+    for name in ["fails every unit", "passes every unit"] {
+        let g = grade(&world, &player(&world, name), &pool);
+        glog.note(name, &format!("{}, by expected counts: {} misses and {} false alarms", fixed(g.score, 3), fixed(g.misses, 2), fixed(g.false_alarms, 2)));
+    }
     let mut electrical_steps = Vec::new();
     for step in ref_plan.at("steps").list() {
         if let Some(Value::Str(k)) = step.get("step") {
@@ -965,17 +1001,17 @@ pub fn run(ctx: &Context) -> Result<Value, String> {
         }
     }
     let electrical = obj(vec![("steps", Value::List(electrical_steps))]);
-    let e = grade(ctx, &world, &electrical, &pool, "electrical");
+    let e = grade(&world, &electrical, &pool);
     let mut passed: Vec<String> = Vec::new();
-    for row in e.units.iter() {
-        if !row.at("sound").truth() && !row.at("failed").truth() {
-            passed.push(String::from(row.at("unit").text()));
+    for (k, unit) in pool.at("units").list().iter().enumerate() {
+        if !unit.at("sound").truth() && e.chances[k] < 0.5 {
+            passed.push(String::from(unit.at("id").text()));
         }
     }
-    glog.note("electrical tests alone", &format!("PLUGS's plan without its inspections lets {} of {} faulty units through: {}",
-                                                 passed.len(), e.faulty, passed.join(", ")));
+    glog.note("electrical tests alone", &format!("PLUGS's plan without its inspections lets {} of {} faulty units through, by expected count. It refuses these {} with a chance under one half: {}",
+                                                 fixed(e.misses, 2), e.faulty, passed.len(), passed.join(", ")));
 
-    let verdict = if r.misses == 0 && r.false_alarms == 0 { "pass" } else { "fail" };
+    let verdict = if chance::verdict(r.misses, r.false_alarms) { "pass" } else { "fail" };
     let mut measured_rows = Vec::new();
     for m in measured.iter() {
         measured_rows.push(obj(vec![("what", s(m.0)), ("value", f(round_to(m.1, 4))), ("unit", s(m.2))]));
@@ -988,8 +1024,9 @@ pub fn run(ctx: &Context) -> Result<Value, String> {
     for p in passed.iter() {
         passed_values.push(s(p));
     }
-    let says = format!("PLUGS's plan: {} of {} faulty units caught, {} of {} sound ones refused. The electrical tests alone let {} through.",
-                       r.faulty - r.misses, r.faulty, r.false_alarms, r.sound, passed.len());
+    let says = format!("PLUGS's plan, by expected counts: {} of {} faulty units caught and {} of {} sound ones refused; all {} graded right {} % of the time. The electrical tests alone let {} through.",
+                       fixed(r.faulty as f64 - r.misses, 3), r.faulty, fixed(r.false_alarms, 3), r.sound, r.faulty + r.sound,
+                       fixed(100.0 * r.clean_pass, 1), fixed(e.misses, 2));
     Ok(common::summary(ctx, st, verdict, f(round_to(r.score, 4)), &["predict", "line", "world", "grade"], vec![
         ("grades", Value::Obj(grades)),
         ("predictions", Value::List(registered)),
@@ -1023,15 +1060,15 @@ mod tests {
         }
     }
 
-    fn unit() -> Value {
+    fn unit(id: &str, sound: bool) -> Value {
         obj(vec![
-            ("where", s("J2")),
+            ("id", s(id)), ("sound", b(sound)), ("fault", s("x")), ("where", s("J2")),
             ("values", obj(vec![
-                ("strip_mm", f(4.0)), ("hash_ok", b(true)), ("bond_mohm", f(54.9)), ("hipot_box_mA", f(0.061)), ("barrier_nF", f(9.6)),
+                ("strip_mm", f(7.42)), ("hash_ok", b(false)), ("bond_mohm", f(99.0)), ("hipot_box_mA", f(0.061)), ("barrier_nF", f(10.6)),
                 ("breakdown_box", b(false)), ("starts", b(true)), ("power_pct", f(98.69)), ("lamp", s("feeds")), ("polarity_ok", b(true)),
                 ("blades_V", f(3.22)),
             ])),
-            ("seen_by", obj(vec![("torque_log:J2", f(0.95))])),
+            ("seen_by", obj(vec![("torque_log:J2", f(0.95)), ("aoi", f(0.8))])),
         ])
     }
 
@@ -1039,35 +1076,56 @@ mod tests {
         obj(vec![("steps", Value::List(steps))])
     }
 
-    fn walk(steps: Vec<Value>) -> Option<String> {
-        let mut rng = Xoshiro::new(7);
-        through(&world(), &plan(steps), &unit(), &mut rng)
-    }
-
-    fn said(got: Option<String>, want: &str) -> bool {
-        match got {
-            Some(t) => t.as_str() == want,
-            None => false,
+    fn same(got: &[(String, f64)], want: &[(&str, f64)]) -> bool {
+        if got.len() != want.len() {
+            return false;
         }
+        for (k, (what, c)) in got.iter().enumerate() {
+            if what.as_str() != want[k].0 || *c != want[k].1 {
+                return false;
+            }
+        }
+        true
     }
 
-    // Each right side is what stages/s03_assembly.py's `through` gives for the same plan and unit with draw.Draw(7).
+    fn meters() -> Value {
+        plan(vec![
+            obj(vec![("step", s("hipot")), ("between", s("mains-panel")), ("volts", i(1500)), ("trip_mA", f(6.27))]),
+            obj(vec![("step", s("earth")), ("amps", i(10)), ("limit_mohm", i(100))]),
+        ])
+    }
+
+    // Each right side is what stages/s03_assembly.py's `chances` and `grade` give for the same plan and units.
     #[test]
-    fn a_unit_through_a_plan() {
-        assert!(said(walk(vec![obj(vec![("step", s("aoi"))]),
-                               obj(vec![("step", s("wiring_visual")), ("criteria", Value::List(vec![s("strip_length")])),
-                                        ("strip_mm", Value::List(vec![f(6.5), f(7.5)]))])]),
-                     "strip length 4.03 mm, outside 6.5 to 7.5"));
-        assert!(said(walk(vec![obj(vec![("step", s("hipot")), ("between", s("mains-panel")), ("volts", i(1500)), ("trip_mA", i(5))])]),
-                     "dielectric, mains-panel: 5.40 mA, over 5.0"));
-        assert!(said(walk(vec![obj(vec![("step", s("earth")), ("amps", i(25)), ("limit_mohm", i(50))])]), "earth 54 mohm, over 50"));
-        assert!(said(walk(vec![obj(vec![("step", s("torque_log")), ("joints", Value::List(vec![s("J2")])), ("count", b(true))])]),
-                     "torque log: J2"));
-        assert!(said(walk(vec![obj(vec![("step", s("function")), ("power_band_pct", Value::List(vec![i(99), i(100)]))])]),
-                     "function: 98.69 % of the rated power, outside 99 to 100"));
-        assert!(said(walk(vec![obj(vec![("step", s("discharge")), ("limit_V", i(3))])]), "discharge: 3.22 V on the blades, over 3.0"));
-        assert!(walk(vec![s("x"), obj(vec![("step", s("polarity"))]),
-                          obj(vec![("step", s("hipot")), ("between", s("mains-box")), ("volts", i(1500)), ("trip_mA", i(1))])]).is_none());
+    fn each_step_s_chance() {
+        let looks = chances(&world(), &plan(vec![
+            obj(vec![("step", s("aoi"))]), obj(vec![("step", s("hash"))]),
+            obj(vec![("step", s("wiring_visual")), ("criteria", Value::List(vec![s("strip_length"), s("ferrule")])),
+                     ("strip_mm", Value::List(vec![f(6.5), f(7.5)]))]),
+        ]), &unit("a", false));
+        assert!(same(&looks, &[("aoi", 0.8), ("hash", 1.0), ("strip length outside 6.5 to 7.5 mm", 0.003830380567589703), ("wiring_visual: ferrule", 0.0)]));
+        let read = chances(&world(), &meters(), &unit("a", false));
+        assert!(same(&read, &[("dielectric, mains-panel: over 6.27 mA", 2.0939379668339173e-06), ("earth over 100 mohm", 0.15865525393145702)]));
+        let rest = chances(&world(), &plan(vec![
+            obj(vec![("step", s("torque_log")), ("joints", Value::List(vec![s("J2")])), ("count", b(true))]),
+            obj(vec![("step", s("function")), ("power_band_pct", Value::List(vec![i(99), i(100)]))]),
+            obj(vec![("step", s("discharge")), ("limit_V", i(3))]), s("x"), obj(vec![("step", s("polarity"))]),
+            obj(vec![("step", s("hipot")), ("between", s("mains-box")), ("volts", i(1500)), ("trip_mA", i(1))]),
+        ]), &unit("a", false));
+        assert!(same(&rest, &[
+            ("torque log: J2", 0.95), ("torque log: count", 0.0), ("function: outside 99 to 100 % of the rated power", 1.0),
+            ("discharge: over 3.0 V on the blades", 1.0), ("polarity: the line blade does not reach F1", 0.0), ("dielectric, mains-box: over 1.0 mA", 0.0),
+        ]));
+    }
+
+    #[test]
+    fn a_grade_by_expected_counts() {
+        let pool = obj(vec![("units", Value::List(vec![unit("a", false), unit("b", true)]))]);
+        let g = grade(&world(), &meters(), &pool);
+        assert!(g.misses == 0.8413429843448361 && g.false_alarms == 0.15865701565516388 && g.clean_pass == 0.13348496703856097);
+        assert!(g.score == 0.0 && g.faulty == 1 && g.sound == 1);
+        assert!(g.units[0].dumps(false, false) == "{\"unit\": \"a\", \"sound\": false, \"refused\": 0.1587, \"by\": [{\"what\": \"earth over 100 mohm\", \"chance\": 0.1587}], \"fault\": \"x\"}");
+        assert!(four_figures(g.clean_pass) == 0.1335);
     }
 
     #[test]

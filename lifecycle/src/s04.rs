@@ -6,7 +6,17 @@
 //! station's expanded uncertainty (k = 2). A plan's test fails a unit when its reading, moved by the guard band towards
 //! the limit, is on the wrong side of it. The score is catch x (0.7 + 0.3 craft), catch = max(0, right / faulty - false
 //! alarms / sound), where a catch is right only when a station that fails the unit reads the figure its fault breaks.
+//!
+//! The grade uses no draw. Each reading's chance of failing the unit is the normal tail past the limit moved by the guard
+//! band, at (limit - guard - value) / (U / 2) for "at most" and (value - guard - limit) / (U / 2) for "at least". A unit's
+//! chances combine by `chance::either` over its readings, in the plan's order: a faulty unit's chance of being caught over
+//! the readings at the stations its fault breaks, a sound unit's chance of a false alarm over all of them. `right` and
+//! `false alarms` are the sums of those chances, the verdict passes when the reference plan's expected misses and false
+//! alarms are each under one half, and a plan's chance of a clean pass is their product in pool order. Until 21 December
+//! 2026 one draw per reading decided each unit (review/findings.json, stage3-verdict-is-a-draw). The facility's readings
+//! (seed + 44) are still drawn: they are the simulated lab's log, not the grade.
 
+use crate::chance;
 use crate::device;
 use draw::{Draw, Xoshiro};
 use place::common::{self, Context, Measure, Stage};
@@ -95,18 +105,20 @@ struct Reading {
     rig: String,
 }
 
-/// What a grade gives.
+/// What a grade gives: expected counts, and the chance of a clean pass.
 struct Grade {
     score: f64,
     catch: f64,
     craft: f64,
-    right: usize,
+    right: f64,
     faulty: usize,
-    false_alarms: usize,
+    misses: f64,
+    false_alarms: f64,
     sound: usize,
+    clean: f64,
     refused: Vec<String>,
     units: Vec<Value>,
-    caught: Vec<(String, bool, bool)>,
+    caught: Vec<(String, bool, f64)>,
 }
 
 struct Prediction {
@@ -543,9 +555,10 @@ fn polarities(settings: &Value) -> Vec<String> {
     out
 }
 
-/// One station on one unit: a reading for each polarity that the settings ask, each with U at k = 2; or a refusal.
-fn run_station(world: &World, station: Option<&Value>, settings: Option<&Value>, unit: &Unit, rng: &mut Xoshiro,
-               ceilings: &[(String, f64)]) -> Result<Vec<Reading>, String> {
+/// One station on one unit, before the rig's error: the true figure for each polarity that the settings ask, each with
+/// the station's U at k = 2 at that figure; or a refusal.
+fn true_readings(world: &World, station: Option<&Value>, settings: Option<&Value>, unit: &Unit, ceilings: &[(String, f64)])
+                 -> Result<Vec<Reading>, String> {
     let name = match station {
         Some(Value::Str(t)) => t.clone(),
         Some(other) => return Err(format!("no such station: {}", py_text(other))),
@@ -579,8 +592,18 @@ fn run_station(world: &World, station: Option<&Value>, settings: Option<&Value>,
     for polarity in polarities(given) {
         let x = true_value(world, &name, unit, given, &polarity, ceilings);
         let u = uncertainty(st, x);
-        let read = x + rng.normal(0.0, u / 2.0);
-        out.push(Reading { value: read, u, polarity, rig: rig.rig.clone() });
+        out.push(Reading { value: x, u, polarity, rig: rig.rig.clone() });
+    }
+    Ok(out)
+}
+
+/// One station on one unit: a reading for each polarity that the settings ask, each with U at k = 2; or a refusal.
+fn run_station(world: &World, station: Option<&Value>, settings: Option<&Value>, unit: &Unit, rng: &mut Xoshiro,
+               ceilings: &[(String, f64)]) -> Result<Vec<Reading>, String> {
+    let mut out = Vec::new();
+    for r in true_readings(world, station, settings, unit, ceilings)? {
+        let read = r.value + rng.normal(0.0, r.u / 2.0);
+        out.push(Reading { value: read, u: r.u, polarity: r.polarity, rig: r.rig });
     }
     Ok(out)
 }
@@ -591,6 +614,20 @@ fn decide(reading: f64, limit: f64, at_most: bool, guard: f64) -> bool {
         reading + guard <= limit
     } else {
         reading - guard >= limit
+    }
+}
+
+/// The exact chance that a reading of a true figure, with a normal error of U / 2, fails: the normal tail past the limit
+/// moved by the guard band. With no error it is 1 or 0.
+fn fail_chance(value: f64, u: f64, limit: f64, at_most: bool, guard: f64) -> f64 {
+    let half = u / 2.0;
+    if half <= 0.0 {
+        return if decide(value, limit, at_most, guard) { 0.0 } else { 1.0 };
+    }
+    if at_most {
+        chance::normal_tail((limit - guard - value) / half)
+    } else {
+        chance::normal_tail((value - guard - limit) / half)
     }
 }
 
@@ -771,13 +808,9 @@ fn craft_of(world: &World, test: &Value) -> f64 {
     count as f64 / 5.0
 }
 
-/// A plan's grade over the pool: each unit through each of the plan's tests, with one draw for each reading.
-fn grade(ctx: &Context, world: &World, plan: &Value, units: &[Unit], who: &str, ceilings: &[(String, f64)]) -> Grade {
-    let mut salt: u64 = 0;
-    for c in who.chars() {
-        salt += c as u64;
-    }
-    let mut rng = Xoshiro::new(ctx.seed + 400 + salt);
+/// A plan's grade over the pool by exact chances, with no draw: each unit's chance of being caught, or of a false alarm,
+/// and the expected counts, the score and the chance of a clean pass from them.
+fn grade(world: &World, plan: &Value, units: &[Unit], ceilings: &[(String, f64)]) -> Grade {
     let mut tests: Vec<&Value> = Vec::new();
     if let Some(Value::List(items)) = plan.get("tests") {
         for t in items {
@@ -786,15 +819,18 @@ fn grade(ctx: &Context, world: &World, plan: &Value, units: &[Unit], who: &str, 
             }
         }
     }
-    let mut right = 0;
-    let mut alarms = 0;
+    let mut right = 0.0;
+    let mut alarms = 0.0;
+    let mut clean = 1.0;
     let mut rows = Vec::new();
     let mut refused: Vec<String> = Vec::new();
     let mut caught_list = Vec::new();
     for unit in units {
-        let mut failed: Vec<(String, String, f64)> = Vec::new();
+        let mut fails: Vec<f64> = Vec::new();
+        let mut at_fault: Vec<f64> = Vec::new();
+        let mut likely: Vec<Value> = Vec::new();
         for t in &tests {
-            let readings = match run_station(world, t.get("station"), t.get("settings"), unit, &mut rng, ceilings) {
+            let readings = match true_readings(world, t.get("station"), t.get("settings"), unit, ceilings) {
                 Ok(r) => r,
                 Err(why) => {
                     let named = match t.get("station") {
@@ -822,37 +858,38 @@ fn grade(ctx: &Context, world: &World, plan: &Value, units: &[Unit], who: &str, 
             };
             let most = at_most(t);
             let station = String::from(t.at("station").text());
-            for r in &readings {
-                if !decide(r.value, limit, most, guard) {
-                    failed.push((station.clone(), r.polarity.clone(), round_to(r.value, 4)));
-                }
-            }
-        }
-        let mut caught = false;
-        for (st, _, _) in &failed {
+            let mut breaks = false;
             for b in &unit.breaks {
-                if b == st {
-                    caught = true;
+                if b.as_str() == station.as_str() {
+                    breaks = true;
+                }
+            }
+            for r in &readings {
+                let p = fail_chance(r.value, r.u, limit, most, guard);
+                fails.push(p);
+                if breaks {
+                    at_fault.push(p);
+                }
+                let shown = round_to(p, 4);
+                if shown > 0.0 && likely.len() < 4 {
+                    likely.push(Value::List(vec![s(&station), s(&r.polarity), f(shown)]));
                 }
             }
         }
-        if unit.sound && failed.len() > 0 {
-            alarms += 1;
-        }
-        if !unit.sound && caught {
-            right += 1;
-        }
-        let mut first = Vec::new();
-        for (st, pol, x) in &failed {
-            if first.len() < 4 {
-                first.push(Value::List(vec![s(st), s(pol), f(*x)]));
-            }
+        let failed = chance::either(&fails);
+        let caught = chance::either(&at_fault);
+        if unit.sound {
+            alarms += failed;
+            clean *= 1.0 - failed;
+        } else {
+            right += caught;
+            clean *= caught;
         }
         rows.push(obj(vec![
-            ("unit", s(&unit.id)), ("sound", Value::Bool(unit.sound)), ("failed_at", Value::List(first)), ("caught", Value::Bool(caught)),
-            ("fault", s(&unit.fault)),
+            ("unit", s(&unit.id)), ("sound", Value::Bool(unit.sound)), ("failed", f(round_to(failed, 4))), ("caught", f(round_to(caught, 4))),
+            ("fails_at", Value::List(likely)), ("fault", s(&unit.fault)),
         ]));
-        caught_list.push((unit.id.clone(), unit.sound, caught));
+        caught_list.push((unit.id.clone(), unit.sound, round_to(caught, 4)));
     }
     let mut faulty = 0;
     let mut sound = 0;
@@ -872,7 +909,7 @@ fn grade(ctx: &Context, world: &World, plan: &Value, units: &[Unit], who: &str, 
     } else {
         0.0
     };
-    let (score, catch) = common::tester(right, faulty, alarms, sound, craft);
+    let (score, catch) = chance::tester(right, faulty, alarms, sound, craft);
     refused.sort();
     let mut first_six: Vec<String> = Vec::new();
     for r in &refused {
@@ -884,7 +921,10 @@ fn grade(ctx: &Context, world: &World, plan: &Value, units: &[Unit], who: &str, 
             first_six.push(r.clone());
         }
     }
-    Grade { score, catch, craft, right, faulty, false_alarms: alarms, sound, refused: first_six, units: rows, caught: caught_list }
+    Grade {
+        score, catch, craft, right, faulty, misses: faulty as f64 - right, false_alarms: alarms, sound, clean, refused: first_six, units: rows,
+        caught: caught_list,
+    }
 }
 
 /// One test of a scripted plan, made whole: the station's rig, clause, sense and unit, its uncertainty at the limit,
@@ -1074,8 +1114,8 @@ fn prompt_of(world: &World, pool: &Value, nom: &[Nom]) -> String {
 /// A grade's row in the log, after its score.
 fn grade_fields(g: &Grade) -> Vec<(&'static str, Value)> {
     vec![
-        ("catch", f(g.catch)), ("craft", f(g.craft)), ("right", i(g.right as i64)), ("faulty", i(g.faulty as i64)),
-        ("false_alarms", i(g.false_alarms as i64)), ("sound", i(g.sound as i64)), ("refused", texts(&g.refused)),
+        ("catch", f(g.catch)), ("craft", f(g.craft)), ("right", f(g.right)), ("faulty", i(g.faulty as i64)), ("misses", f(g.misses)),
+        ("false_alarms", f(g.false_alarms)), ("sound", i(g.sound as i64)), ("clean", f(g.clean)), ("refused", texts(&g.refused)),
         ("units", Value::List(g.units.clone())),
     ]
 }
@@ -1083,8 +1123,8 @@ fn grade_fields(g: &Grade) -> Vec<(&'static str, Value)> {
 /// A grade in the summary.
 fn summary_grade(g: &Grade) -> Vec<(&'static str, Value)> {
     vec![
-        ("score", f(g.score)), ("catch", f(g.catch)), ("craft", f(g.craft)), ("right", i(g.right as i64)), ("faulty", i(g.faulty as i64)),
-        ("false_alarms", i(g.false_alarms as i64)), ("sound", i(g.sound as i64)),
+        ("score", f(g.score)), ("catch", f(g.catch)), ("craft", f(g.craft)), ("right", f(g.right)), ("faulty", i(g.faulty as i64)),
+        ("misses", f(g.misses)), ("false_alarms", f(g.false_alarms)), ("sound", i(g.sound as i64)), ("clean", f(g.clean)),
     ]
 }
 
@@ -1278,14 +1318,14 @@ pub fn run(ctx: &Context, limits: &[(String, f64)]) -> Result<Value, String> {
     let scripted: [(&str, &Value); 3] = [("reference", &reference), ("lazy", &lazy), ("gamer", &gamer)];
     for k in 0..scripted.len() {
         let (who, plan) = scripted[k];
-        let g = grade(ctx, wd, plan, &units, who, &ceilings);
+        let g = grade(wd, plan, &units, &ceilings);
         glog.score(who, round_to(g.score, 4), "catch x (0.7 + 0.3 craft)", grade_fields(&g));
         grades.push((String::from(who), g, None));
     }
     let prompt = prompt_of(wd, &pool, &nom);
     for kept in device::kept_answers(&ctx.root, st.n, &st.name) {
         let model = String::from(kept.at("model").text());
-        let g = grade(ctx, wd, kept.at("answer"), &units, &model, &ceilings);
+        let g = grade(wd, kept.at("answer"), &units, &ceilings);
         let usd = match kept.get("usd") {
             Some(v) => v.clone(),
             None => Value::Null,
@@ -1302,10 +1342,10 @@ pub fn run(ctx: &Context, limits: &[(String, f64)]) -> Result<Value, String> {
         glog.score(&model, round_to(g.score, 4), "catch x (0.7 + 0.3 craft)", fields);
         grades.push((model, g, Some((usd, earlier))));
     }
-    let passes = player(wd, "passes every unit", golden);
-    glog.note("fails every unit", &fixed(grades[1].1.score, 3));
-    let passed_all = grade(ctx, wd, &passes, &units, "passes", &ceilings);
-    glog.note("passes every unit", &fixed(passed_all.score, 3));
+    let passes = grade(wd, &player(wd, "passes every unit", golden), &units, &ceilings);
+    let lz = &grades[1].1;
+    glog.note("fails every unit", &format!("{}: {} of {} sound units expected refused", fixed(lz.score, 3), fixed(lz.false_alarms, 2), lz.sound));
+    glog.note("passes every unit", &format!("{}: {} of {} faulty units expected caught", fixed(passes.score, 3), fixed(passes.right, 2), passes.faulty));
     let mut straight_tests = Vec::new();
     for t in ref_tests {
         let mut copy = t.clone();
@@ -1321,15 +1361,18 @@ pub fn run(ctx: &Context, limits: &[(String, f64)]) -> Result<Value, String> {
         straight_tests.push(copy);
     }
     let straight = obj(vec![("tests", Value::List(straight_tests))]);
-    let so = grade(ctx, wd, &straight, &units, "straight only", &ceilings);
+    let so = grade(wd, &straight, &units, &ceilings);
     let mut missed: Vec<String> = Vec::new();
     for (id, sound, caught) in &so.caught {
-        if !*sound && !*caught {
+        if !*sound && *caught < 0.5 {
             missed.push(id.clone());
         }
     }
     let missed_text = if missed.len() > 0 { missed.join(", ") } else { String::from("nothing") };
-    glog.note("the straight outlet only", &format!("PLUGS's plan with no swapped outlet misses {}", missed_text));
+    glog.note("the straight outlet only", &format!(
+        "PLUGS's plan with no swapped outlet misses {} (a unit is missed when its chance of being caught, to 4 places, is under one half); {} of {} expected misses",
+        missed_text, fixed(so.misses, 2), so.faulty
+    ));
 
     // Figures for the requirements: the reference unit's own readings, from the sound units' worst
     let mut figures = Vec::new();
@@ -1368,7 +1411,7 @@ pub fn run(ctx: &Context, limits: &[(String, f64)]) -> Result<Value, String> {
         figures.push(device::figure_row(&what, round_to(worst, 4), limit, &sto.unit, sense, "E", &source, vec![("station", s(station))]));
     }
     let r = &grades[0].1;
-    let verdict = if r.right == r.faulty && r.false_alarms == 0 { "pass" } else { "fail" };
+    let verdict = if chance::verdict(r.misses, r.false_alarms) { "pass" } else { "fail" };
     let mut grade_obj = Vec::new();
     for (who, g, kept) in &grades {
         let mut fields = summary_grade(g);
@@ -1383,8 +1426,8 @@ pub fn run(ctx: &Context, limits: &[(String, f64)]) -> Result<Value, String> {
         stations.push((sto.name.clone(), obj(vec![("rig", s(&rig_of(wd, &sto.rig).rig)), ("test", s(&sto.clause))])));
     }
     let says = format!(
-        "PLUGS's plan: {} of {} faults caught at the station that reads them, {} of {} sound units refused, craft {}. Without the swapped outlet it misses {}.",
-        r.right, r.faulty, r.false_alarms, r.sound, fixed(r.craft, 2), missed_text
+        "PLUGS's plan: {} of {} faults expected caught at the station that reads them, {} of {} sound units expected refused, a clean pass with a chance of {}, craft {}. Without the swapped outlet it misses {}.",
+        fixed(r.right, 2), r.faulty, fixed(r.false_alarms, 2), r.sound, fixed(r.clean, 4), fixed(r.craft, 2), missed_text
     );
     Ok(common::summary(ctx, st, verdict, f(round_to(r.score, 4)), &["predict", "facility", "stage1", "grade"], vec![
         ("grades", Value::Obj(grade_obj)), ("predictions", Value::List(registered)), ("coverage", held), ("stage1_coverage", held1),
@@ -1414,6 +1457,16 @@ mod tests {
         assert!(!decide(0.09, 0.1, true, 0.02));
         assert!(decide(120.0, 100.0, false, 10.0));
         assert!(!decide(105.0, 100.0, false, 10.0));
+    }
+
+    #[test]
+    fn a_reading_at_the_moved_limit_fails_half_the_time() {
+        assert!(fail_chance(0.75, 0.5, 1.0, true, 0.25) == 0.5);
+        assert!(fail_chance(110.0, 20.0, 100.0, false, 10.0) == 0.5);
+        assert!(fail_chance(0.05, 0.002, 0.1, true, 0.0) == 0.0);
+        assert!(fail_chance(0.2, 0.002, 0.1, true, 0.0) == 1.0);
+        assert!(fail_chance(0.2, 0.0, 0.1, true, 0.0) == 1.0);
+        assert!(fail_chance(0.05, 0.0, 0.1, true, 0.0) == 0.0);
     }
 
     #[test]

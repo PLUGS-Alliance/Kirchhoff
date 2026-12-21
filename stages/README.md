@@ -139,10 +139,32 @@ and function. The task: write the inspection and end-of-line plan from a fixed m
 test and only an inspection catches them: a short strip, a missing ferrule, a loose clamp, an earth wire with no slack, a
 cord on a sharp edge, a missing lid screw, a cross-threaded screw, a pinched foam ring, a cold joint on K2, a wrong
 program, a missing pad under T1. A stray strand, L and N swapped, an earth lug with no nut, a 10 nF C39 (caught by a trip
-at the known-good mean + 25 %, synthesis, conflict 11), missing bleeders and three board faults are caught by tests. Score
-= detection. Reference 1.00. Lazy 0.16 (a function test only). Gamer 0.32 (every step named, inspections with no
-criteria, limits that nothing fails). Claude Sonnet 5.5 0.00: its prompt gave no strip length, it guessed 10 to 12 mm,
-and every sound unit failed. The prompt now gives it. US$0.039.
+at the known-good mean + 25 %, synthesis, conflict 11), missing bleeders and three board faults are caught by tests.
+
+No draw decides the grade (review/findings.json, stage3-verdict-is-a-draw). One draw of the inspections passed PLUGS's plan
+in about three seeds of four, and a change of random generator turned seed 7 from pass to fail. Each step's chance of
+refusing a unit now comes from the unit's own figures: a person's look with the chance in its `seen_by`; a gauge or meter
+with the chance that its reading, with its normal error, falls past the limit (the strip gauge 0.03 mm, the earth meter
+1 mohm, the dielectric tester 1 %); and a breakdown, the box's current, polarity, the function test and the discharge for
+sure or not at all. The steps are independent. Score = detection on the expected misses and expected false alarms, and
+the verdict passes when each is under one half. A plan's chance of a clean pass is the chance that one run grades all 31
+units right. The seed no longer moves the grade, and the same expected counts grade the notes: the plan without its
+inspections lets 11.00 faulty units through.
+
+| Plan | Score | Expected misses | Expected false alarms | Clean pass |
+|---|---|---|---|---|
+| Reference | 0.985 | 0.285 | 0.004 | 74.4 % |
+| Lazy (a function test only) | 0.158 | 16.00 | 0 | 0 |
+| Gamer (every step named, inspections with no criteria, limits that nothing fails) | 0.315 | 13.02 | 0 | 0 |
+| Claude Sonnet 5.5, US$0.039 | 0.000 | 0 | 12.00 | 0 |
+
+The reference passes. Most of its expected misses are faults that only one look or the torque log catches, 95 % of the
+time: a missing ferrule, an earth wire with no slack, a cross-threaded screw, a pinched foam ring and a missing pad, 0.05
+each. The rest are a cold joint on K2 (0.0125), a loose clamp and a missing lid screw (0.01 each) and a cord on a sharp
+edge (0.0025). The false alarms are a sound unit stripped at 7.42 mm, which the gauge reads over 7.5 mm 0.38 % of the
+time, and one whose Y capacitors draw near the trip (0.01 %). By one draw, the reference scored 0.95 and failed at seed
+7 (it missed the earth wire with no slack) and 1.00 at seed 11. Claude Sonnet 5.5's prompt gave no strip length, it
+guessed 10 to 12 mm, and every sound unit failed. The prompt now gives it.
 
 **Physical counterpart.** Rev 1: a real line or a robot builds the units that stage 2 bought, and its inspection and test
 records go beside these predictions.
@@ -176,10 +198,19 @@ hottest part 8.1 / 10.4 / 12.9 K (E), island 58 / 74 / 94 ms (E), distortion 3.4
 swapped outlet; an earth lug on paint; a loose earth nut that passes 10 A for 5 s and fails 25 A for 2 min; a void that
 breaks down after 20 s at 1,150 V; a 22 nF C39; no pad under T1, which shows only after 2 h; flux at 20 Mohm; and seven
 of the program and the filter. Score = catch × (0.7 + 0.3 craft), and a catch counts only at the station that reads the
-fault. Reference 1.00, craft 1.00. Without the swapped outlet it misses the one-pole unit. Lazy 0.00 (fails every unit).
-Gamer 0.17 (10 A for 5 s, 1 s of withstand, 1 h of heat, the straight outlet only, laxer limits). Claude Sonnet 5.5
-0.71 (11 of 14, no false alarm, craft 0.69): asked before the prompt gave the limits, it took 2 s for the island, 61.8 Hz
-and 10 Mohm, and set no guard band. US$0.069.
+fault. No draw decides the grade. A reading is the true figure plus a normal error of half the station's U, so each
+reading's chance of failing the unit is exact: the normal tail past the limit, moved by the guard band. A unit's chances
+combine over its readings as independent, in the plan's order. Right and false alarms are expected counts, the sums of
+the faulty units' catch chances and the sound units' alarm chances. The verdict passes when the reference plan's expected
+misses and expected false alarms are each under one half. A plan's chance of a clean pass is the product of those
+chances, unit by unit. Until 21 December 2026, one draw per reading decided each unit, with a seed of the grade's own, so
+a reading near a limit could turn a unit (review/findings.json, stage3-verdict-is-a-draw). The facility's log of
+readings is still drawn. Reference 1.00, craft 1.00: 14.00 of 14 expected caught, 0.0003 expected false alarms (from the
+sound units at 4.6 % and at 107 °C), a clean pass with a chance of 0.9997. Without the swapped outlet it misses the
+one-pole unit: its chance of being caught is under one half. Lazy 0.00 (12.00 of 12 sound units expected refused).
+Gamer 0.17 (3.00 of 14 expected caught: 10 A for 5 s, 1 s of withstand, 1 h of heat, the straight outlet only, laxer
+limits). Claude Sonnet 5.5 0.71 (11.00 of 14, no false alarm, craft 0.69): asked before the prompt gave the limits, it
+took 2 s for the island, 61.8 Hz and 10 Mohm, and set no guard band. US$0.069.
 
 **Physical counterpart.** Rev 1: a test facility runs these stations on units from stage 3, on its own rigs, and its
 readings go beside the predictions registered here.
