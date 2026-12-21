@@ -167,7 +167,7 @@ def loop(path):
     told = json.loads(path.read_text())
     rows = told['findings']
     count = lambda key: sum(1 for f in rows if (f.get('fate') or {}).get('fate') == key)
-    return {'about': told.get('about'), 'reviews': told.get('reviews', []), 'decided': {k: count(k) for k in ('changed', 'parked', 'dropped')},
+    return {'about': told.get('about'), 'reviews': told.get('reviews', []), 'decided': {k: count(k) for k in FACTS['fates']},
             'waiting': sum(1 for f in rows if not f.get('fate')), 'findings': rows}
 
 

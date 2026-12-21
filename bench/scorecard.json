@@ -31,5 +31,35 @@
   "findings": "findings.json",
   "out": "scorecard.json"
  },
- "parts": ["asked", "checked", "broken", "designed", "outside", "open"]
+ "parts": ["asked", "checked", "broken", "designed", "outside", "open"],
+ "fates": ["changed", "parked", "dropped"],
+ "stamp": {
+  "about": "What the Rattle port's stamp says of its graders' proofs. The engine's stamp (engine/src/stamp.rs) names them for one kind of run; these are the scorecard's. The states of the crates in `from_engine` are read from engine/engine.json, so they are written once; `own` adds the crates that engine.json does not list. Python's stamp (stages/common.py) has no such field.",
+  "kind": "scorecard",
+  "from_engine": [
+   "//engine:engine",
+   "//spec/core:spec_core",
+   "//sha256:sha256",
+   "//json:json",
+   "//spec/pinned:spec_pinned",
+   "//run:run",
+   "//engine:adapters"
+  ],
+  "own": [
+   {
+    "crate": "//classspec:classspec",
+    "state": "checked",
+    "proved": "the held ratio lies within its bounds (src/hold.rt), and over the reals: a failed gate gives 0, each ratio lies in its bounds, a design best on every figure has 1 against the best so far, and the index never falls when a figure improves (specs/Best.antt)"
+   },
+   {
+    "crate": "//draw:draw",
+    "state": "checked",
+    "proved": "SplitMix64, FNV-1a and xoshiro256** (src/words.rt)"
+   },
+   {
+    "crate": "//pyjson:pyjson",
+    "state": "checked"
+   }
+  ]
+ }
 }

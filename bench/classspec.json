@@ -42,5 +42,36 @@
   "panel": {"sigma": 0.04, "why": "E: the panel's best voltage moves about 0.35 % for each degree, and a day spans some 25 degrees"},
   "clock": {"sigma": 0.01, "why": "E: an oscillator inside a chip is held to about +-1 %"},
   "mains": {"range": [0.90, 1.058], "why": "K: CSA C235 and ANSI C84.1 range A runs from 0.95 to 1.05 of 120 V at the service, and B from 0.917 to 1.058; 0.90 is the twin's own low line"}
+ },
+ "stamp": {
+  "about": "What the Rattle port's stamp says of its graders' proofs. The engine's stamp (engine/src/stamp.rs) names them for one kind of run; these are the class specification's. The states of the crates in `from_engine` are read from engine/engine.json, so they are written once; `own` adds the crates that engine.json does not list. Python's stamp (stages/common.py) has no such field.",
+  "kind": "class-spec",
+  "from_engine": [
+   "//engine:engine",
+   "//spec/core:spec_core",
+   "//sha256:sha256",
+   "//json:json",
+   "//spec/pinned:spec_pinned",
+   "//run:run",
+   "//engine:adapters",
+   "//family:family",
+   "//gates:gates"
+  ],
+  "own": [
+   {
+    "crate": "//classspec:classspec",
+    "state": "checked",
+    "proved": "the held ratio lies within its bounds (src/hold.rt), and over the reals: a failed gate gives 0, each ratio lies in its bounds, a design best on every figure has 1 against the best so far, and the index never falls when a figure improves (specs/Best.antt)"
+   },
+   {
+    "crate": "//draw:draw",
+    "state": "checked",
+    "proved": "SplitMix64, FNV-1a and xoshiro256** (src/words.rt)"
+   },
+   {
+    "crate": "//pyjson:pyjson",
+    "state": "checked"
+   }
+  ]
  }
 }
