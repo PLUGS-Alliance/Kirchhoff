@@ -202,7 +202,7 @@ def need(ctx):
         lines[kind] = {'line': kind, 'what': what, 'kind': kind, 'catalogue': None, 'number': kind, 'land': None, 'seller': seller, 'p1000': p, 'mark': mark,
                        'source': 'a guess, not read' if mark == '?' else 'materials', 'grams': g, 'grams_mark': gmark, 'safety': kind in SAFETY,
                        'per_unit': {b: count for b, _, _ in BUILDS}, 'refs': {}, 'spares': {}, 'figures': {}}
-    # The median build is the device file, so its own parts weigh what the materials room says.
+    # The median build is the device file, so its own parts weigh what the materials file says.
     for line in lines.values():
         refs = line['refs'].get('median') or []
         weighed = [sum(v for (place, what), v in grams.items() if what == ref) for ref in refs]
@@ -557,7 +557,7 @@ def run(ctx):
     mats = bd.materials()
     each = mats['mass'] / 1000 + 0.227 + 0.5
     out.measure('mass of the parcel to the test facility, 15 units with cords, packed', round(units * each, 1), 'kg', mark='?',
-                source='materials room for a unit, 227 g for its cord and 500 g of packing (guesses)', check='parcel, not scored')
+                source='materials file for a unit, 227 g for its cord and 500 g of packing (guesses)', check='parcel, not scored')
     out.note('not scored', 'The outbound parcel stays out of the score until a physical leg exists (synthesis, conflict 5).')
 
     bought = {ident: {'line': ident, 'what': l['what'], 'grams_each': round(l['grams'], 3), 'grams_mark': l['grams_mark'], 'per_unit_median': l['per_unit'].get('median', 0),

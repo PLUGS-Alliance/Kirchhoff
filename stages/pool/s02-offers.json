@@ -76,7 +76,7 @@
    "part": "Littelfuse 0218004.HXP, 4 A, glass body",
    "stock": 5000,
    "sound": false,
-   "breaks": "breaking capacity: 40 A, where a power part that fails shorted drives 257 A through it (the twin's room broken)"
+   "breaks": "breaking capacity: 40 A, where a power part that fails shorted drives 257 A through it (the twin's broken station)"
   },
   {
    "id": "s2-f08",

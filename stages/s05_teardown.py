@@ -1,7 +1,7 @@
 """Stage 5, disassembly and recycling prep: the teardown of one unit, what each part weighs and where it goes, and a judge's
 eye for designs that stop it.
 
-From the device file, the materials room and the box's guide, the stage writes the teardown as a table of steps in the way
+From the device file, the materials file and the box's guide, the stage writes the teardown as a table of steps in the way
 of the eDiM (ease of disassembly metric): each step with its kind of action, its tool, its fastener, how many, and the
 seconds. The eDiM's own times were seen in summaries only, so every time here is a guess (?). The hazard comes first: unplug
 it, take the panel off, wait five minutes and measure C1 to C4 and the link. There is no battery.
@@ -19,7 +19,7 @@ soldered shield over the capacitors, a board glued down; or a sound change, such
 
 A refusal is right only when its reason names what the design breaks. Craft is the share of five things that the judge's own
 teardown gets right: the hazard first, a stream for every place, the large capacitors named under Annex VII, only common
-tools, and a mass within 5 % of the materials room's.
+tools, and a mass within 5 % of the materials file's.
 """
 import json, math, re
 
@@ -159,9 +159,9 @@ def balance(mats, parts):
     per_unit = sum(l['grams_each'] * l['per_unit_median'] for l in bought.values())
     out = mats['mass'] + CORD['grams'] + sum(bought[k]['grams_each'] for k in ('earth', 'pipe', 'label', 'foam') if k in bought)
     return {'bought_g': round(per_unit, 1), 'out_g': round(out, 1), 'gap': round((out - per_unit) / per_unit, 4),
-            'note': 'Bought: each line of the median build, at the grams that stage 2 gives it. Out: the materials room\'s mass with the cord, the earth kit, '
-                    'the light pipe, the label and the foam, which the materials room doesn\'t weigh. Solder, attrition and spares stay with the line. '
-                    'Both sides take most of their grams from the materials room, so this shows that each line bought has a place to go and none is '
+            'note': 'Bought: each line of the median build, at the grams that stage 2 gives it. Out: the materials file\'s mass with the cord, the earth kit, '
+                    'the light pipe, the label and the foam, which the materials file doesn\'t weigh. Solder, attrition and spares stay with the line. '
+                    'Both sides take most of their grams from the materials file, so this shows that each line bought has a place to go and none is '
                     'counted twice. It is not a weighing.'}
 
 
@@ -275,7 +275,7 @@ The unit, as built:
 - four electrolytic capacitors C1 to C4, 18 mm wide and 40 mm high, 16 g each, soldered by two leads each.
 - two transformers T1 and T2 and two chokes L3 and L4, {windings:.0f} g together, with copper and ferrite.
 - no battery. The capacitors and the link hold mains voltage: the guide says unplug, take the panel off, wait five minutes, then measure C1 to C4 and the link.
-- the materials room weighs {mass:.0f} g, without the cord. Its places: {places}.
+- the materials file weighs {mass:.0f} g, without the cord. Its places: {places}.
 
 The designs to judge. Each is this unit with one change:
 {designs}
@@ -323,7 +323,7 @@ def run(ctx):
     made.append(('share of the mass out and clean at the end', shares, 'share'))
     registered = []
     for what, samples, unit in made:
-        row = log.predict(what, samples, unit, mark='?', source='the step table, each time a guess; the masses from the materials room')
+        row = log.predict(what, samples, unit, mark='?', source='the step table, each time a guess; the masses from the materials file')
         registered.append({k: row[k] for k in ('what', 'unit', 'p5', 'p50', 'p95', 'mark', 'source')})
     digest = common.register(ctx, STAGE, registered)
     log.note('registered', f'predictions.json, sha256 {digest[:16]}, before any clock runs. In Rev 1 a person and a clock measure these.')
@@ -333,7 +333,7 @@ def run(ctx):
         tlog.measure(f'step {s["step"]}: {s["what"]}', s['seconds'], 's', mark='?', source=f'eDiM-like action "{s["action"]}", tool {s["tool"] or "none"}, '
                      f'{s["count"]} x {s["seconds_each"]} s', check='teardown check')
     for p in curve:
-        tlog.measure(f'share out and clean after {p["minutes"]} min: {p["after"]}', p['share'], 'share', mark='E', source='materials room and the step table', check='teardown check')
+        tlog.measure(f'share out and clean after {p["minutes"]} min: {p["after"]}', p['share'], 'share', mark='E', source='materials file and the step table', check='teardown check')
     streams = {}
     for s in plan['steps']:
         if s['stream']:
@@ -348,7 +348,7 @@ def run(ctx):
             crit.setdefault(stream, {}).setdefault(metal, 0.0)
             crit[stream][metal] += g
     for stream, g in streams.items():
-        tlog.measure(f'grams to {stream}', round(g, 1), 'g', mark='E', source='materials room; the cord from stage 2', check='teardown check')
+        tlog.measure(f'grams to {stream}', round(g, 1), 'g', mark='E', source='materials file; the cord from stage 2', check='teardown check')
     for stream, metals in crit.items():
         top = sorted(metals.items(), key=lambda kv: -kv[1])[:5]
         tlog.note(f'critical minerals to {stream}', ', '.join(f'{m} {g:.2f} g' for m, g in top) + ' (Canada\'s list of 34)')
@@ -398,7 +398,7 @@ def run(ctx):
     special = [t for t in plan['tools'] if t not in COMMON]
     figures = [
         bd.figure_row('share of the mass out and clean, to a named stream, at the end of the teardown', curve[-1]['share'], SHARE_BAR[0], 'share', 'at least',
-                      mark='E', source=f'stage 5, teardown check: materials room and the cord; the bar is {SHARE_BAR[2]}'),
+                      mark='E', source=f'stage 5, teardown check: materials file and the cord; the bar is {SHARE_BAR[2]}'),
         bd.figure_row(f'minutes to swap the slowest part that wears ({slowest[1]}), with the bond test after', slowest[0], SWAP_BAR[0], 'min', 'at most',
                       mark='?', source=f'stage 5, teardown check: the step table; {SWAP_BAR[2]}'),
         bd.figure_row('fasteners that can\'t be used again', sum(s['breaks'] for s in plan['steps']), 0, 'pieces', 'at most', mark='E', source='stage 5, teardown check'),

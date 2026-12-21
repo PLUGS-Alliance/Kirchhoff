@@ -447,7 +447,7 @@
    "sound": false,
    "fault": "no pad between T1 and its block in the lid",
    "where": "T1",
-   "breaks": "T1 runs hotter, and the heat room's figure no longer holds",
+   "breaks": "T1 runs hotter, and the heat station's figure no longer holds",
    "values": {
     "bond_mohm": 41.1,
     "hipot_box_mA": 0.039,

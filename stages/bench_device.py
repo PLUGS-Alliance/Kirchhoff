@@ -5,7 +5,7 @@ same device file, the same catalogue and the same materials, through this module
 
 Every figure here is three things: an amount, a mark and a source. K is read in a maker's document, E is worked out from
 one, and ? is a guess. A spread for a prediction follows the mark: K 3 %, E 10 % and ? 25 % for one standard deviation of
-a log-normal draw, so that two of them come near the errors that the materials room adds (3, 20 and 50 %).
+a log-normal draw, so that two of them come near the errors that the materials file adds (3, 20 and 50 %).
 """
 import json, math, os, pathlib, re, subprocess, sys, tempfile, time
 
@@ -30,7 +30,7 @@ def materials(name='materials'):
 
 
 def findings():
-    """The twin's findings, by room and by the start of what each says."""
+    """The twin's findings, by station (the key 'room' in findings.json) and by the start of what each says."""
     return {room['room']: room for room in load('results/micro-inverter/findings.json')['rooms']}
 
 
@@ -42,7 +42,7 @@ def finding(rooms, room, what):
 
 
 def heat_rows():
-    """Each part's temperature from the heat room, and its ceiling, read from the verdicts of the full run."""
+    """Each part's temperature from the heat station, and its ceiling, read from the verdicts of the full run."""
     rows, inside = {}, False
     for line in (ROOT / 'results/micro-inverter/verdicts.txt').read_text().splitlines():
         if line.startswith('== '):
@@ -52,7 +52,7 @@ def heat_rows():
         if m:
             rows[m.group(1)] = (float(m.group(2)), float(m.group(3)))
     if not rows:
-        raise SystemExit('the heat room left no temperatures in results/micro-inverter/verdicts.txt')
+        raise SystemExit('the heat station left no temperatures in results/micro-inverter/verdicts.txt')
     return rows
 
 
