@@ -12,6 +12,14 @@ use crate::ports::{refused, Clock, Programs, Refused, Specification, Store};
 use crate::pyjson;
 use json::Json;
 
+/// A whole number of an adapter's block, which engine.json must give: a count of characters, say.
+fn count(block: &Json, adapter: &str, key: &str) -> Result<usize, Refused> {
+    match block.get(key).and_then(number) {
+        Some(x) if x >= 0.0 && x <= 1.0e9 => Ok(x as usize),
+        _ => refused(format!("engine.json's adapters.{}.{} is not a whole number", adapter, key)),
+    }
+}
+
 /// What `bench/grade.py`'s `twin_station` gives: the twin's findings for one station, or `not run` with what it said.
 pub fn twin<W: Store + Programs + Clock>(
     world: &mut W,
@@ -24,10 +32,7 @@ pub fn twin<W: Store + Programs + Clock>(
     let block = config.adapter("twin")?;
     let ends_at = need_text(block, &["base_ends_at"])?;
     let answer = need_text(block, &["answer"])?;
-    let keep = match block.get("keep_said").and_then(number) {
-        Some(x) if x >= 0.0 => x as usize,
-        _ => 400,
-    };
+    let keep = count(block, "twin", "keep_said")?;
     let words = vec![String::from(device), String::from(station), String::from(out)];
     let begun = world.seconds();
     let ran = world.run(program, &words, None)?;
@@ -607,17 +612,11 @@ pub fn trip<W: Store + Programs, P: Specification>(world: &mut W, config: &Confi
     }
     let holds = !found.is_empty() && found.iter().all(|f| f.holds);
     let ok = ran.code == 0 && holds;
-    let keep = match block.get("keep_said").and_then(number) {
-        Some(x) if x >= 0.0 => x as usize,
-        _ => 300,
-    };
-    let under = match block.get("figures_under").and_then(number) {
-        Some(x) if x >= 0.0 => x as usize,
-        _ => 4000,
-    };
+    let keep = count(block, "trip", "keep_said")?;
+    let under = count(block, "trip", "figures_under")?;
     let says = match said.lines().next() {
         Some(line) if !said.is_empty() => pyjson::first_chars(line, keep),
-        _ => String::from("it said nothing"),
+        _ => need_text(block, &["said_nothing"])?,
     };
     if found.is_empty() {
         found.push(finding(&on("device"), "runs that ended", 0.0, Num::Int(1), "run", false));

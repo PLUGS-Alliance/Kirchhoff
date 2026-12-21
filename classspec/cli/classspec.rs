@@ -13,7 +13,7 @@ fn run(folder: Option<String>) -> Result<(), Refused> {
     let mut disk = Disk::new(&root, false);
     let mut config = engine::grade::config(&mut disk)?;
     let spec = specification(&mut disk, false)?;
-    let class = Class::read(&read(&mut disk, CLASS)?)?;
+    let class = Class::read(&read(&mut disk, CLASS)?, &better(&config)?)?;
     let weights = Weights::read(&read(&mut disk, WEIGHTS)?, &class)?;
     let kinds_path = engine::config::need_text(config.adapter("gates")?, &["kinds"])?;
     let kinds = gates::circuit::Kinds::from_json(&engine::grade::parse(&mut disk, &kinds_path)?).map_err(Refused)?;
@@ -65,6 +65,11 @@ fn run(folder: Option<String>) -> Result<(), Refused> {
         println!("{}", out);
     }
     Ok(())
+}
+
+/// Which way each figure is better: engine/engine.json's `score.better`, read with the engine's config.
+fn better(config: &engine::config::Config) -> Result<pyjson::Value, Refused> {
+    from_json(engine::config::need(config.score()?, &["better"])?)
 }
 
 fn main() {

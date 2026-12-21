@@ -2,8 +2,8 @@
 //!
 //!     gates complete DEVICE.json [--kinds bench/kinds.json] [--limits LIMITS.json] [--functions bench/functions.json]
 //!     gates small DEVICE.json [--kinds bench/kinds.json] [--board bench/board.json]
-//!     gates score RESULT.json REFERENCE.json [--weights bench/weights.json]
-//!     gates best RESULT.json... [--weights bench/weights.json]
+//!     gates score RESULT.json REFERENCE.json [--weights bench/weights.json] [--engine engine/engine.json]
+//!     gates best RESULT.json... [--weights bench/weights.json] [--engine engine/engine.json] [--class bench/classspec.json]
 //!     gates check gates/golden [--kinds bench/kinds.json] [--limits gates/tests/limits.json]
 //!
 //! `check` runs `complete` and `small` on each device that the golden folder's `list.json` names, and compares the answers
@@ -11,6 +11,9 @@
 //! within 1e-12 of each other, relatively. It prints what differs and exits 1 if anything does.
 //!
 //! Each prints one JSON value. LIMITS.json is `{key: value in SI units}` for one profile, as `bench/spec.py` reads them.
+//! The score's facts (which way each figure is better, the clamp, the floor, what the least margin leaves out, the digits)
+//! are read from engine/engine.json's `score`, and the bounds against the best so far from bench/classspec.json's
+//! `against_best`: each is written there once.
 
 use gates::amount::{num, round_to};
 use gates::circuit::{Circuit, Kinds};
@@ -37,6 +40,8 @@ struct Call {
     weights: String,
     functions: String,
     board: String,
+    engine: String,
+    class: String,
 }
 
 fn call(args: &[String]) -> Result<Call, String> {
@@ -46,10 +51,12 @@ fn call(args: &[String]) -> Result<Call, String> {
     let mut weights = String::from("bench/weights.json");
     let mut functions = String::from("bench/functions.json");
     let mut board = String::from("bench/board.json");
+    let mut engine = String::from("engine/engine.json");
+    let mut class = String::from("bench/classspec.json");
     let mut at = 0;
     while at < args.len() {
         let word = args[at].clone();
-        if word.as_str() == "--kinds" || word.as_str() == "--limits" || word.as_str() == "--weights" || word.as_str() == "--functions" || word.as_str() == "--board" {
+        if ["--kinds", "--limits", "--weights", "--functions", "--board", "--engine", "--class"].contains(&word.as_str()) {
             if at + 1 >= args.len() {
                 return Err(format!("{} needs a path", word));
             }
@@ -59,6 +66,8 @@ fn call(args: &[String]) -> Result<Call, String> {
                 "--limits" => limits = path,
                 "--functions" => functions = path,
                 "--board" => board = path,
+                "--engine" => engine = path,
+                "--class" => class = path,
                 _ => weights = path,
             }
             at += 2;
@@ -67,7 +76,42 @@ fn call(args: &[String]) -> Result<Call, String> {
             at += 1;
         }
     }
-    Ok(Call { plain, kinds, limits, weights, functions, board })
+    Ok(Call { plain, kinds, limits, weights, functions, board, engine, class })
+}
+
+/// engine/engine.json's `score` block.
+fn score_facts(c: &Call) -> Result<Json, String> {
+    match read(c.engine.as_str())?.get("score") {
+        Some(found) => Ok(found.clone()),
+        None => Err(format!("{} has no score", c.engine)),
+    }
+}
+
+fn at<'a>(value: &'a Json, keys: &[&str], file: &str) -> Result<&'a Json, String> {
+    match gates::data::path(value, keys) {
+        Ok(found) => Ok(found),
+        Err(_) => Err(format!("{} has no {}", file, keys.join("."))),
+    }
+}
+
+fn number_at(value: &Json, keys: &[&str], file: &str) -> Result<f64, String> {
+    gates::data::number(at(value, keys, file)?)
+}
+
+fn places(value: &Json, keys: &[&str], file: &str) -> Result<u32, String> {
+    let x = number_at(value, keys, file)?;
+    if x >= 0.0 && x <= 15.0 { Ok(x as u32) } else { Err(format!("{}: {} is not a number of digits", file, keys.join("."))) }
+}
+
+fn texts_at(value: &Json, keys: &[&str], file: &str) -> Result<Vec<String>, String> {
+    let mut out = Vec::new();
+    for item in gates::data::items(at(value, keys, file)?) {
+        match gates::data::text(&item) {
+            Some(word) => out.push(String::from(word)),
+            None => return Err(format!("{}: {} holds a value that is no text", file, keys.join("."))),
+        }
+    }
+    Ok(out)
 }
 
 fn circuit(path: &str, kinds: &str) -> Result<Circuit, String> {
@@ -106,6 +150,15 @@ fn scored(c: &Call) -> Result<Json, String> {
     let result = read(c.plain[0].as_str())?;
     let reference = read(c.plain[1].as_str())?;
     let weights = score::weights(&read(c.weights.as_str())?)?;
+    let facts = score_facts(c)?;
+    let file = c.engine.as_str();
+    let held = score::Held::read(at(&facts, &["better"], file)?, number_at(&facts, &["least_ratio"], file)?, number_at(&facts, &["most_ratio"], file)?)?;
+    let leave = score::Leave {
+        stations: texts_at(&facts, &["margin", "leave_out_stations"], file)?,
+        words: texts_at(&facts, &["margin", "leave_out_words"], file)?,
+        decibels: String::from(gates::data::text(at(&facts, &["margin", "decibels"], file)?).unwrap_or("")),
+    };
+    let floor = number_at(&facts, &["floor"], file)?;
     let figures = score::figures_of(&result)?;
     let base = score::figures_of(&reference)?;
     let gate = score::Gate::of_result(&result);
@@ -114,19 +167,19 @@ fn scored(c: &Call) -> Result<Json, String> {
         None => 1.0,
     };
     let mut fields = Vec::new();
-    match score::against(&figures, &base, &weights)? {
+    match score::against(&figures, &base, &weights, &held)? {
         Some((ratios, index)) => {
             let passed = gate.holds();
             let mut rounded = Vec::new();
             for (key, value) in &ratios {
-                rounded.push((key.clone(), round_to(*value, 4)));
+                rounded.push((key.clone(), round_to(*value, places(&facts, &["digits", "ratios"], file)?)));
             }
             fields.push((String::from("ranked"), Json::Bool(passed)));
             fields.push((String::from("ratios"), output::pairs(&ratios)));
             fields.push((String::from("ratios_kept"), output::pairs(&rounded)));
             fields.push((String::from("index"), num(index)));
-            fields.push((String::from("index_kept"), num(round_to(index, 4))));
-            fields.push((String::from("score"), num(score::score(passed, completeness, index))));
+            fields.push((String::from("index_kept"), num(round_to(index, places(&facts, &["digits", "index"], file)?))));
+            fields.push((String::from("score"), num(score::score(passed, completeness, index, places(&facts, &["digits", "score"], file)?))));
         }
         None => {
             fields.push((String::from("ranked"), Json::Bool(false)));
@@ -145,8 +198,8 @@ fn scored(c: &Call) -> Result<Json, String> {
     fields.push((String::from("failed_stations"), Json::List(failed)));
     fields.push((String::from("missing_musts"), Json::List(musts)));
     if let Some(stations) = result.get("stations") {
-        match score::least_margin(stations) {
-            Ok(Some((share, says))) => fields.push((String::from("least_margin"), object(vec![("share", num(share)), ("says", text(says.as_str())), ("margin", num(round_to(if 0.01 < share { share } else { 0.01 }, 5)))]))),
+        match score::least_margin(stations, &leave) {
+            Ok(Some((share, says))) => fields.push((String::from("least_margin"), object(vec![("share", num(share)), ("says", text(says.as_str())), ("margin", num(round_to(if floor < share { share } else { floor }, places(&facts, &["digits", "figures"], file)?)))]))),
             Ok(None) => fields.push((String::from("least_margin"), Json::Null)),
             Err(why) => fields.push((String::from("least_margin"), object(vec![("error", text(why.as_str()))]))),
         }
@@ -167,12 +220,17 @@ fn stem(path: &str) -> String {
 
 fn best(c: &Call) -> Result<Json, String> {
     let weights = score::weights(&read(c.weights.as_str())?)?;
+    let facts = score_facts(c)?;
+    let class = read(c.class.as_str())?;
+    let file = c.class.as_str();
+    let held = score::Held::read(at(&facts, &["better"], c.engine.as_str())?, number_at(&class, &["against_best", "least"], file)?, number_at(&class, &["against_best", "most"], file)?)?;
+    let digits = places(&class, &["against_best", "digits"], file)?;
     let mut kept = Vec::new();
     for path in &c.plain {
         kept.push((stem(path.as_str()), read(path.as_str())?));
     }
     kept.sort_unstable_by(|x, y| x.0.cmp(&y.0));
-    let best = score::best_so_far(&kept)?;
+    let best = score::best_so_far(&kept, &held)?;
     let mut bests = Vec::new();
     for (key, value, name) in &best {
         bests.push((key.clone(), object(vec![("value", num(*value)), ("design", text(name.as_str()))])));
@@ -180,17 +238,17 @@ fn best(c: &Call) -> Result<Json, String> {
     let mut designs = Vec::new();
     for (name, result) in &kept {
         let ranked = gates::data::is_true(result, "ranked");
-        let (ratios, index) = if ranked { score::against_best(&score::figures_of(result)?, &best, &weights)? } else { (Vec::new(), None) };
+        let (ratios, index) = if ranked { score::against_best(&score::figures_of(result)?, &best, &weights, &held)? } else { (Vec::new(), None) };
         let mut rounded = Vec::new();
         for (key, value) in &ratios {
-            rounded.push((key.clone(), round_to(*value, 4)));
+            rounded.push((key.clone(), round_to(*value, digits)));
         }
         designs.push((
             name.clone(),
             object(vec![
                 ("vs_best", output::pairs(&rounded)),
                 ("index_best", match index {
-                    Some(i) => num(round_to(i, 4)),
+                    Some(i) => num(round_to(i, digits)),
                     None => Json::Null,
                 }),
                 ("index_best_exact", match index {
@@ -275,7 +333,7 @@ fn check(c: &Call) -> Result<bool, String> {
             None => continue,
         };
         let device = format!("{}/{}.device.json", folder, name);
-        let one = Call { plain: vec![device], kinds: c.kinds.clone(), limits: c.limits.clone(), weights: c.weights.clone(), functions: c.functions.clone(), board: c.board.clone() };
+        let one = Call { plain: vec![device], kinds: c.kinds.clone(), limits: c.limits.clone(), weights: c.weights.clone(), functions: c.functions.clone(), board: c.board.clone(), engine: c.engine.clone(), class: c.class.clone() };
         for (command, got) in [("complete", complete(&one)), ("small", small(&one))] {
             let want = read(format!("{}/{}.{}.json", folder, name, command).as_str())?;
             let got = match got {

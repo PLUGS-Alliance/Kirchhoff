@@ -13,8 +13,8 @@ ranking (meta specification, 20 December 2026).
 The class's twelve figures of merit come from PLUGS's class specification (draft rev 0, read at the pinned commit through
 `bench/spec.py`). A hand-in to the Bench is the power circuit alone, so some of them can't differ between hand-ins: the
 control board, the program, the box and the tracker are given. Those are listed, with the reason, and count for nothing.
-How a hand-in meets each merit, which way each figure is better and the draws below are facts in `bench/classspec.json`,
-which the Rattle port (classspec/) reads too.
+How a hand-in meets each merit and the draws below are facts in `bench/classspec.json`, which the Rattle port (classspec/)
+reads too. Which way each figure is better is a fact of the score, in `engine/engine.json`.
 
 M8, builds that pass, is worked out here: each design's hand-formula checks are run again on draws of its uncertain
 figures (the transformer's magnetising inductance, the panel's voltage, the clock, the mains), from the Draw port
@@ -31,7 +31,7 @@ from deck import Circuit, si  # noqa: E402
 
 ROOT = HERE.parent
 FACTS = json.loads((HERE / 'classspec.json').read_text())
-BETTER = {k: {'more': 1, 'less': -1}[v] for k, v in FACTS['better'].items()}
+BETTER = score.BETTER       # which way each figure is better: engine/engine.json's score.better
 
 
 def merit_rows():

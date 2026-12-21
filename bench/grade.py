@@ -26,17 +26,21 @@ sys.path.insert(0, str(ROOT / 'stages'))
 import spec as specification
 import common
 
-TWIN = ROOT / 'bazel-bin' / 'twin' / 'twin'
-QUICK = ('schematic', 'trip-quick', 'relay-quick', 'jump-quick', 'sun-quick', 'wave-quick', 'house-quick')
+# What a device goes through, by which program, and how a device is told from a hand-in: written once, in
+# engine/engine.json, which the Rattle engine reads too.
+ENGINE = json.loads((ROOT / 'engine' / 'engine.json').read_text())
+TWIN_SAYS = ENGINE['adapters']['twin']
+TWIN = ROOT / TWIN_SAYS['program']
+QUICK = tuple(ENGINE['stations']['device']['run'])
 
 
 def kind(design):
     """A device file says its types and nets. A hand-in names parts and the control numbers alone."""
-    return 'device' if isinstance(design, dict) and 'types' in design and 'nets' in design else 'hand-in'
+    return 'device' if isinstance(design, dict) and all(key in design for key in ENGINE['design']['device_has']) else 'hand-in'
 
 
 def stations():
-    return json.loads((HERE / 'stations.json').read_text())['stations']
+    return json.loads((ROOT / ENGINE['stations']['list']).read_text())['stations']
 
 
 def stamped(result, spec, profile):
@@ -53,9 +57,9 @@ def twin_station(device_path, station, out, twin, program=None):
     words = [str(twin), str(device_path), station, str(out)] + ([str(program)] if program else [])
     begun = time.time()
     done = subprocess.run(words, capture_output=True, text=True)
-    base = station.split('-')[0]
-    found = out / f'findings-{base}.json'
-    got = json.loads(found.read_text()) if found.exists() else {'verdict': 'not run', 'says': (done.stderr or done.stdout)[-400:], 'findings': []}
+    base = station.split(TWIN_SAYS['base_ends_at'])[0]
+    found = out / TWIN_SAYS['answer'].replace('{base}', base)
+    got = json.loads(found.read_text()) if found.exists() else {'verdict': 'not run', 'says': (done.stderr or done.stdout)[-TWIN_SAYS['keep_said']:], 'findings': []}
     got['station'] = station
     got['exit'] = done.returncode
     got['seconds'] = round(time.time() - begun, 1)

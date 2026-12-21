@@ -67,7 +67,7 @@ impl Card {
                 return Ok(text_value(word));
             }
         }
-        refused(format!("bench/classspec.json does not say which way {} is better", key))
+        refused(format!("engine/engine.json does not say which way {} is better", key))
     }
 }
 

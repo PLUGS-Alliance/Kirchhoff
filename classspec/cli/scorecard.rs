@@ -20,7 +20,7 @@ fn run(results: String, requirements: Option<String>, out: Option<String>) -> Re
     let mut disk = Disk::new(&root, false);
     let mut config = engine::grade::config(&mut disk)?;
     let spec = specification(&mut disk, false)?;
-    let class = Class::read(&read(&mut disk, CLASS)?)?;
+    let class = Class::read(&read(&mut disk, CLASS)?, &from_json(engine::config::need(config.score()?, &["better"])?)?)?;
     let card = Card::read(&read(&mut disk, CARD)?, &class)?;
     let requirements = match requirements {
         Some(path) => path,

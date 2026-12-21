@@ -1,7 +1,7 @@
 //! The facts that the three programs read, which bench/classspec.py and bench/scorecard.py read too: how a hand-in
-//! meets each merit, which way each figure is better, the bounds of the ratio against the best so far, M8's draws
-//! (bench/classspec.json), and how the scorecard shows each figure (bench/scorecard.json). No figure, row id or station
-//! name is written in the code.
+//! meets each merit, the bounds of the ratio against the best so far, M8's draws (bench/classspec.json), how the
+//! scorecard shows each figure (bench/scorecard.json), and which way each figure is better, a fact of the score that is
+//! written once in engine/engine.json (`score.better`). No figure, row id or station name is written in the code.
 
 use crate::value::{at, float, has, items, number, path, text, texts};
 use engine::config::{Config, Grader};
@@ -49,7 +49,7 @@ pub struct Plan {
     pub percent_digits: i64,
 }
 
-/// bench/classspec.json.
+/// bench/classspec.json, with engine/engine.json's `score.better`.
 pub struct Class {
     pub merits: Vec<Meets>,
     pub builds_figure: String,
@@ -75,8 +75,12 @@ fn whole(value: &Value) -> Result<i64, Refused> {
     }
 }
 
+/// Where the score's facts are, and the key of `better` in them.
+pub const SCORE: &str = "engine/engine.json";
+
 impl Class {
-    pub fn read(raw: &Value) -> Result<Class, Refused> {
+    /// `raw` is bench/classspec.json; `senses` is engine/engine.json's `score.better`.
+    pub fn read(raw: &Value, senses: &Value) -> Result<Class, Refused> {
         let mut merits = Vec::new();
         for (id, row) in crate::value::fields(at(raw, "merits")?)? {
             let figure = match at(row, "figure")? {
@@ -87,12 +91,12 @@ impl Class {
         }
         let mut better = Vec::new();
         let mut better_words = Vec::new();
-        for (key, word) in crate::value::fields(at(raw, "better")?)? {
+        for (key, word) in crate::value::fields(senses)? {
             let word = text(word)?;
             let sense = match word.as_str() {
                 "more" => 1,
                 "less" => -1,
-                _ => return refused(format!("{}: {} is better {}, which is neither more nor less", CLASS, key, word)),
+                _ => return refused(format!("{}: {} is better {}, which is neither more nor less", SCORE, key, word)),
             };
             better.push((key.clone(), sense));
             better_words.push((key.clone(), word));

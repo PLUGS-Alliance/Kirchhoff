@@ -417,9 +417,9 @@ where
             _ => refused(format!("{}: score.digits.{} is not a number of digits", config::FILE, key)),
         }
     };
-    // gates/'s score: completeness x index, rounded to four places, if the gate holds; else 0 (its decision is proved).
+    // gates/'s score: completeness x index, rounded to score.digits.score places, if the gate holds; else 0 (its decision is proved).
     let the_score = match index {
-        Some(index) => gates::score::score(ranked, gates.share, index),
+        Some(index) => gates::score::score(ranked, gates.share, index, places("score")?),
         None => 0.0,
     };
     let mut figures_json = Vec::new();
@@ -464,7 +464,7 @@ where
         None => Json::List(Vec::new()),
     });
     set(&mut result, "stations", Json::List(found));
-    set(&mut result, "seconds", float(round(world.seconds() - begun, 1)));
+    set(&mut result, "seconds", float(round(world.seconds() - begun, places("seconds")?)));
     Ok(result)
 }
 
