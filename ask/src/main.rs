@@ -9,7 +9,8 @@
 //! - `BENCH_CLAUDE`: the model's program, `claude` if it is not set. A stand-in that prints a fixed answer tests this
 //!   without a model.
 //! - `BENCH_SCORE`: the scorer, which is run as `BENCH_SCORE HAND-IN OUT --reference R --twin T --workers N` and
-//!   writes `OUT/score.json`. If it is not set, `python3 ROOT/bench/score.py`, the Bench's own scorer.
+//!   writes `OUT/score.json`. If it is not set, `ROOT/bazel-bin/engine/grade`, the Bench's own grader (`//engine:grade`),
+//!   which took the place of `bench/score.py`.
 //!
 //! This is the adapter: files, the two programs (through //run), and printing. What a turn asks, what is told back
 //! and what each round keeps are the core's (`ask_core`).
@@ -99,7 +100,7 @@ fn parent(path: &str) -> String {
 }
 
 /// The root of Kirchhoff's repository: `$KIRCHHOFF_ROOT`; or, under `bazel run`, the workspace; or the nearest folder
-/// at or above the working folder that holds `bench/ask.py`.
+/// at or above the working folder that holds `ask/BUILD.bazel`.
 fn root() -> Result<String, Fault> {
     if let Some(named) = variable("KIRCHHOFF_ROOT") {
         return Ok(named);
@@ -115,13 +116,13 @@ fn root() -> Result<String, Fault> {
     };
     let mut place = String::from(here);
     loop {
-        if exists(&join(&place, "bench/ask.py")) {
+        if exists(&join(&place, "ask/BUILD.bazel")) {
             return Ok(place);
         }
         let up = parent(&place);
         if up == place {
             return Err(Fault(String::from(
-                "LookupError: no bench/ask.py here or above, so this is not in Kirchhoff's repository. Set KIRCHHOFF_ROOT.",
+                "LookupError: no ask/BUILD.bazel here or above, so this is not in Kirchhoff's repository. Set KIRCHHOFF_ROOT.",
             )));
         }
         place = up;
@@ -240,14 +241,15 @@ fn ask(model: &str, prompt: &str, session: &Option<Value>, effort: Option<&str>,
 }
 
 /// The scorer: it scores the hand-in in `place` and writes `place/score.json`, which is read back. What it prints is
-/// printed, as `score.score` prints it in `ask.py`.
+/// printed, as `score.score` printed it in `ask.py`. The engine's grade (`//engine:grade`), built in the repository,
+/// unless `BENCH_SCORE` names another.
 fn score(root: &str, place: &str, reference: &str, twin: &str, workers: &str) -> Result<Value, Fault> {
     let hand_in = join(place, "hand-in.json");
-    let script = join(root, "bench/score.py");
-    let (program, mut arguments): (String, Vec<&str>) = match variable("BENCH_SCORE") {
-        Some(program) => (program, Vec::new()),
-        None => (String::from("python3"), vec![script.as_str()]),
+    let program = match variable("BENCH_SCORE") {
+        Some(program) => program,
+        None => join(root, "bazel-bin/engine/grade"),
     };
+    let mut arguments: Vec<&str> = Vec::new();
     for word in [hand_in.as_str(), place, "--reference", reference, "--twin", twin, "--workers", workers] {
         arguments.push(word);
     }
