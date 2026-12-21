@@ -20,12 +20,12 @@
    "specification/classes/micro-inverter.json": "08be0db8ee2b8d31471fff7485829d655ea0d44022430b35fa31d1d564b95127",
    "specification/common.json": "b583be2918be0508564c13b184861b2d95b28370a1bd83d3189ca4cddfbb5820"
   },
-  "limits": "requirements/limits/micro-inverter.json@c9b023693e2f",
-  "tests": "requirements/micro-inverter.json@ac469d1044db",
-  "bench": "117 files of graders@4dc1fa7081b5",
-  "pool": "24 files@d0394692e219",
+  "limits": "requirements/limits/micro-inverter.json@ef3bd5a77b68",
+  "tests": "requirements/micro-inverter.json@1802ac126bc7",
+  "bench": "192 files of graders@5f5acbb697f4",
+  "pool": "26 files@6dfbf90cc9ee",
   "weights": "bench/weights.json@477975a134f1",
-  "id": "0c16c2ebd6d7"
+  "id": "f2c1df59761d"
  },
  "pool": {
   "score": 1.0,
@@ -40,7 +40,7 @@
   "?": 12
  },
  "inputs_line": "21 inputs: 3 K, 6 E, 12 ?",
- "predictions_sha256": "c6afdf45f77df43533d776a947052dc31689f0ecb4bdf119235ac8a220b4501b",
+ "predictions_sha256": "d6a458640237adaedc124348de448e63231375e6ea472cb43a61519c3814946a",
  "why_not_yet": "The physical half needs a wire owner's 1-second data at one substation through a few real outages and restorations, with a count of the units on its feeders. A test station can show one unit's wait and ramp (the twin does now); only the grid shows a crowd. Rev 3.",
  "check": "the check for the crowd; a design check of each declaration",
  "counterpart": "a wire owner's substation data around real outages (Rev 3)",

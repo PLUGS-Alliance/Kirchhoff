@@ -20,12 +20,12 @@
    "specification/classes/micro-inverter.json": "08be0db8ee2b8d31471fff7485829d655ea0d44022430b35fa31d1d564b95127",
    "specification/common.json": "b583be2918be0508564c13b184861b2d95b28370a1bd83d3189ca4cddfbb5820"
   },
-  "limits": "requirements/limits/micro-inverter.json@c9b023693e2f",
-  "tests": "requirements/micro-inverter.json@ac469d1044db",
-  "bench": "117 files of graders@4dc1fa7081b5",
-  "pool": "24 files@d0394692e219",
+  "limits": "requirements/limits/micro-inverter.json@ef3bd5a77b68",
+  "tests": "requirements/micro-inverter.json@1802ac126bc7",
+  "bench": "192 files of graders@5f5acbb697f4",
+  "pool": "26 files@6dfbf90cc9ee",
   "weights": "bench/weights.json@477975a134f1",
-  "id": "0c16c2ebd6d7"
+  "id": "f2c1df59761d"
  },
  "device": {
   "placement": "the outdoor receptacle, which shares its branch with the dining room",
@@ -65,7 +65,7 @@
  },
  "inputs_line": "51 inputs: 10 K, 17 E, 24 ?",
  "models_agree": "6 of 6 comparisons with plugs-models heat",
- "predictions_sha256": "265155397e73316abb8ccf33ff9ecab383e0531991b4b02036025ba7056be54f",
+ "predictions_sha256": "c6f683279db67d9c2c6b1126b86820901599db330945ed003b5a4c7a1c374e8a",
  "why_not_yet": "The physical half needs a test house or 3 to 5 volunteer homes in Calgary, with a monitor on each circuit, thermocouples on the cable in the wall, and the device plugged in. Consent terms come first. Until then each figure here is a twin result.",
  "check": "the check: predict now, measure at Rev 1; the gauge gate is a design check",
  "counterpart": "a test house, then volunteer homes (Rev 1)",

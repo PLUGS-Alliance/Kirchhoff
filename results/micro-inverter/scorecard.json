@@ -1,4 +1,18 @@
 {
+ "specification": "PLUGS Specification, Part 1 (plug-connected devices), micro-inverter class rev 0, common rev 0, PLUGS-Alliance/plugs@a3e957b",
+ "stamp": {
+  "specification": "PLUGS Specification, Part 1 (plug-connected devices), micro-inverter class rev 0, common rev 0, PLUGS-Alliance/plugs@a3e957b",
+  "specification_files": {
+   "specification/classes/micro-inverter.json": "08be0db8ee2b8d31471fff7485829d655ea0d44022430b35fa31d1d564b95127",
+   "specification/common.json": "b583be2918be0508564c13b184861b2d95b28370a1bd83d3189ca4cddfbb5820"
+  },
+  "limits": "requirements/limits/micro-inverter.json@ef3bd5a77b68",
+  "tests": "requirements/micro-inverter.json@1802ac126bc7",
+  "bench": "192 files of graders@5f5acbb697f4",
+  "pool": "26 files@6dfbf90cc9ee",
+  "weights": "bench/weights.json@477975a134f1",
+  "id": "f2c1df59761d"
+ },
  "designs": [
   {
    "id": "opus-5-5-round-3",
@@ -481,7 +495,163 @@
     }
    ],
    "file": "results/bench/opus-5-5-round-3.json",
-   "parts": 43
+   "parts": 43,
+   "class_spec": {
+    "specification": "PLUGS Specification, Part 1 (plug-connected devices), micro-inverter class rev 0, common rev 0, PLUGS-Alliance/plugs@a3e957b",
+    "gate": {
+     "passed": true,
+     "failed": [],
+     "missing_musts": [],
+     "rule": "any hard limit broken, or a part missing that the device cannot be safe without, gives 0 and no rank"
+    },
+    "merits": [
+     {
+      "id": "M1",
+      "name": "Weighted efficiency",
+      "how": "graded: 1 less the energy lost on the weighted mean of the loads",
+      "key": "loss",
+      "value": 0.0688,
+      "weight": 0.35,
+      "graded": true,
+      "vs_reference": 1.0698,
+      "vs_best": 1.0,
+      "best": {
+       "value": 0.0688,
+       "design": "opus-5-5-round-3"
+      }
+     },
+     {
+      "id": "M2",
+      "name": "Night draw",
+      "how": "not graded: the control board, the relays and the supply that run at night are given, the same for every hand-in",
+      "graded": false,
+      "weight": 0
+     },
+     {
+      "id": "M3",
+      "name": "Energy from a standard year",
+      "how": "not graded apart from M1: the tracker and the program are given, so a year's energy follows the weighted efficiency",
+      "graded": false,
+      "weight": 0
+     },
+     {
+      "id": "M4",
+      "name": "Hot-day output",
+      "how": "graded: the least headroom under a part's greatest temperature at 50 degC and full load, estimated",
+      "key": "heat",
+      "value": 0.07254,
+      "weight": 0.15,
+      "graded": true,
+      "vs_reference": 3.0,
+      "vs_best": 1.0,
+      "best": {
+       "value": 0.07254,
+       "design": "opus-5-5-round-3"
+      }
+     },
+     {
+      "id": "M5",
+      "name": "Energy kept in part shade",
+      "how": "not graded: the tracker is given",
+      "graded": false,
+      "weight": 0
+     },
+     {
+      "id": "M6",
+      "name": "Nuisance trips",
+      "how": "not graded: the program is given. The trip station counts them for the whole device",
+      "graded": false,
+      "weight": 0
+     },
+     {
+      "id": "M7",
+      "name": "Margin on the hard limits",
+      "how": "graded: the least headroom under any hard limit, as a share of it",
+      "key": "margin",
+      "value": 0.07668,
+      "weight": 0.2,
+      "graded": true,
+      "vs_reference": 0.6968,
+      "vs_best": 0.6968,
+      "best": {
+       "value": 0.11004,
+       "design": "reference"
+      }
+     },
+     {
+      "id": "M8",
+      "name": "Builds that pass",
+      "how": "shown, weight 0 until PLUGS sets one: the share of 500 draws of the uncertain figures in which the hand-formula checks hold",
+      "value": 100.0,
+      "unit": "%",
+      "weight": 0,
+      "graded": false
+     },
+     {
+      "id": "M9",
+      "name": "Price for each watt",
+      "how": "graded: the parts at 1,000 pieces, mostly estimated",
+      "key": "price",
+      "value": 47.155,
+      "weight": 0.15,
+      "graded": true,
+      "vs_reference": 1.0713,
+      "vs_best": 1.0,
+      "best": {
+       "value": 47.155,
+       "design": "opus-5-5-round-3"
+      }
+     },
+     {
+      "id": "M10",
+      "name": "Mass and volume",
+      "how": "graded: the mass of the parts, mostly estimated. No volume, for a hand-in has no board",
+      "key": "mass",
+      "value": 385.476,
+      "weight": 0.15,
+      "graded": true,
+      "vs_reference": 1.0306,
+      "vs_best": 1.0,
+      "best": {
+       "value": 385.476,
+       "design": "opus-5-5-round-3"
+      }
+     },
+     {
+      "id": "M11",
+      "name": "Warranty",
+      "how": "not graded: a maker declares it",
+      "graded": false,
+      "weight": 0
+     },
+     {
+      "id": "M12",
+      "name": "Swap and recover",
+      "how": "not graded per hand-in: the box is given. Stage 5 of the Bench scores it for the whole device",
+      "graded": false,
+      "weight": 0
+     }
+    ],
+    "shared_core": "the shared core of design bench v2: margins, losses, cost and size, and how robust a design is",
+    "core": {
+     "parts": 43,
+     "price_usd": 47.155,
+     "mass_g": 385.476,
+     "least_margin": "loads, device: distortion of the current at 100% load, as a share of the rated current: 4.6166 of 5 %",
+     "builds_that_pass": 1.0
+    },
+    "index_reference": 1.14,
+    "index_best": 0.9303,
+    "spreads": {
+     "magnetising": "E: a gapped ferrite core is usually held to +-10 % of its inductance",
+     "panel": "E: the panel's best voltage moves about 0.35 % for each degree, and a day spans some 25 degrees",
+     "clock": "E: an oscillator inside a chip is held to about +-1 %",
+     "mains": "K: CSA C235 and ANSI C84.1 range A runs from 0.95 to 1.05 of 120 V at the service, and B from 0.917 to 1.058; 0.90 is the twin's own low line"
+    },
+    "note": "A diagnostic. No grade here is a target, a reward or a ranking for the first three passes of the loop."
+   },
+   "specification": "PLUGS Specification, Part 1 (plug-connected devices), micro-inverter class rev 0, common rev 0, PLUGS-Alliance/plugs@a3e957b",
+   "stamp": "f2c1df59761d"
   },
   {
    "id": "reference",
@@ -964,7 +1134,163 @@
     }
    ],
    "file": "results/bench/reference.json",
-   "parts": 45
+   "parts": 45,
+   "class_spec": {
+    "specification": "PLUGS Specification, Part 1 (plug-connected devices), micro-inverter class rev 0, common rev 0, PLUGS-Alliance/plugs@a3e957b",
+    "gate": {
+     "passed": true,
+     "failed": [],
+     "missing_musts": [],
+     "rule": "any hard limit broken, or a part missing that the device cannot be safe without, gives 0 and no rank"
+    },
+    "merits": [
+     {
+      "id": "M1",
+      "name": "Weighted efficiency",
+      "how": "graded: 1 less the energy lost on the weighted mean of the loads",
+      "key": "loss",
+      "value": 0.0736,
+      "weight": 0.35,
+      "graded": true,
+      "vs_reference": 1.0,
+      "vs_best": 0.9348,
+      "best": {
+       "value": 0.0688,
+       "design": "opus-5-5-round-3"
+      }
+     },
+     {
+      "id": "M2",
+      "name": "Night draw",
+      "how": "not graded: the control board, the relays and the supply that run at night are given, the same for every hand-in",
+      "graded": false,
+      "weight": 0
+     },
+     {
+      "id": "M3",
+      "name": "Energy from a standard year",
+      "how": "not graded apart from M1: the tracker and the program are given, so a year's energy follows the weighted efficiency",
+      "graded": false,
+      "weight": 0
+     },
+     {
+      "id": "M4",
+      "name": "Hot-day output",
+      "how": "graded: the least headroom under a part's greatest temperature at 50 degC and full load, estimated",
+      "key": "heat",
+      "value": 0.01771,
+      "weight": 0.15,
+      "graded": true,
+      "vs_reference": 1.0,
+      "vs_best": 0.3333,
+      "best": {
+       "value": 0.07254,
+       "design": "opus-5-5-round-3"
+      }
+     },
+     {
+      "id": "M5",
+      "name": "Energy kept in part shade",
+      "how": "not graded: the tracker is given",
+      "graded": false,
+      "weight": 0
+     },
+     {
+      "id": "M6",
+      "name": "Nuisance trips",
+      "how": "not graded: the program is given. The trip station counts them for the whole device",
+      "graded": false,
+      "weight": 0
+     },
+     {
+      "id": "M7",
+      "name": "Margin on the hard limits",
+      "how": "graded: the least headroom under any hard limit, as a share of it",
+      "key": "margin",
+      "value": 0.11004,
+      "weight": 0.2,
+      "graded": true,
+      "vs_reference": 1.0,
+      "vs_best": 1.0,
+      "best": {
+       "value": 0.11004,
+       "design": "reference"
+      }
+     },
+     {
+      "id": "M8",
+      "name": "Builds that pass",
+      "how": "shown, weight 0 until PLUGS sets one: the share of 500 draws of the uncertain figures in which the hand-formula checks hold",
+      "value": 96.4,
+      "unit": "%",
+      "weight": 0,
+      "graded": false
+     },
+     {
+      "id": "M9",
+      "name": "Price for each watt",
+      "how": "graded: the parts at 1,000 pieces, mostly estimated",
+      "key": "price",
+      "value": 50.518,
+      "weight": 0.15,
+      "graded": true,
+      "vs_reference": 1.0,
+      "vs_best": 0.9334,
+      "best": {
+       "value": 47.155,
+       "design": "opus-5-5-round-3"
+      }
+     },
+     {
+      "id": "M10",
+      "name": "Mass and volume",
+      "how": "graded: the mass of the parts, mostly estimated. No volume, for a hand-in has no board",
+      "key": "mass",
+      "value": 397.28,
+      "weight": 0.15,
+      "graded": true,
+      "vs_reference": 1.0,
+      "vs_best": 0.9703,
+      "best": {
+       "value": 385.476,
+       "design": "opus-5-5-round-3"
+      }
+     },
+     {
+      "id": "M11",
+      "name": "Warranty",
+      "how": "not graded: a maker declares it",
+      "graded": false,
+      "weight": 0
+     },
+     {
+      "id": "M12",
+      "name": "Swap and recover",
+      "how": "not graded per hand-in: the box is given. Stage 5 of the Bench scores it for the whole device",
+      "graded": false,
+      "weight": 0
+     }
+    ],
+    "shared_core": "the shared core of design bench v2: margins, losses, cost and size, and how robust a design is",
+    "core": {
+     "parts": 45,
+     "price_usd": 50.518,
+     "mass_g": 397.28,
+     "least_margin": "loads, device: distortion of the current at 100% load, as a share of the rated current: 4.4498 of 5 %",
+     "builds_that_pass": 0.964
+    },
+    "index_reference": 1.0,
+    "index_best": 0.8161,
+    "spreads": {
+     "magnetising": "E: a gapped ferrite core is usually held to +-10 % of its inductance",
+     "panel": "E: the panel's best voltage moves about 0.35 % for each degree, and a day spans some 25 degrees",
+     "clock": "E: an oscillator inside a chip is held to about +-1 %",
+     "mains": "K: CSA C235 and ANSI C84.1 range A runs from 0.95 to 1.05 of 120 V at the service, and B from 0.917 to 1.058; 0.90 is the twin's own low line"
+    },
+    "note": "A diagnostic. No grade here is a target, a reward or a ranking for the first three passes of the loop."
+   },
+   "specification": "PLUGS Specification, Part 1 (plug-connected devices), micro-inverter class rev 0, common rev 0, PLUGS-Alliance/plugs@a3e957b",
+   "stamp": "f2c1df59761d"
   },
   {
    "id": "sonnet-5-5-round-3",
@@ -1447,7 +1773,163 @@
     }
    ],
    "file": "results/bench/sonnet-5-5-round-3.json",
-   "parts": 43
+   "parts": 43,
+   "class_spec": {
+    "specification": "PLUGS Specification, Part 1 (plug-connected devices), micro-inverter class rev 0, common rev 0, PLUGS-Alliance/plugs@a3e957b",
+    "gate": {
+     "passed": true,
+     "failed": [],
+     "missing_musts": [],
+     "rule": "any hard limit broken, or a part missing that the device cannot be safe without, gives 0 and no rank"
+    },
+    "merits": [
+     {
+      "id": "M1",
+      "name": "Weighted efficiency",
+      "how": "graded: 1 less the energy lost on the weighted mean of the loads",
+      "key": "loss",
+      "value": 0.0712,
+      "weight": 0.35,
+      "graded": true,
+      "vs_reference": 1.0337,
+      "vs_best": 0.9663,
+      "best": {
+       "value": 0.0688,
+       "design": "opus-5-5-round-3"
+      }
+     },
+     {
+      "id": "M2",
+      "name": "Night draw",
+      "how": "not graded: the control board, the relays and the supply that run at night are given, the same for every hand-in",
+      "graded": false,
+      "weight": 0
+     },
+     {
+      "id": "M3",
+      "name": "Energy from a standard year",
+      "how": "not graded apart from M1: the tracker and the program are given, so a year's energy follows the weighted efficiency",
+      "graded": false,
+      "weight": 0
+     },
+     {
+      "id": "M4",
+      "name": "Hot-day output",
+      "how": "graded: the least headroom under a part's greatest temperature at 50 degC and full load, estimated",
+      "key": "heat",
+      "value": 0.04259,
+      "weight": 0.15,
+      "graded": true,
+      "vs_reference": 2.4047,
+      "vs_best": 0.5871,
+      "best": {
+       "value": 0.07254,
+       "design": "opus-5-5-round-3"
+      }
+     },
+     {
+      "id": "M5",
+      "name": "Energy kept in part shade",
+      "how": "not graded: the tracker is given",
+      "graded": false,
+      "weight": 0
+     },
+     {
+      "id": "M6",
+      "name": "Nuisance trips",
+      "how": "not graded: the program is given. The trip station counts them for the whole device",
+      "graded": false,
+      "weight": 0
+     },
+     {
+      "id": "M7",
+      "name": "Margin on the hard limits",
+      "how": "graded: the least headroom under any hard limit, as a share of it",
+      "key": "margin",
+      "value": 0.04501,
+      "weight": 0.2,
+      "graded": true,
+      "vs_reference": 0.409,
+      "vs_best": 0.409,
+      "best": {
+       "value": 0.11004,
+       "design": "reference"
+      }
+     },
+     {
+      "id": "M8",
+      "name": "Builds that pass",
+      "how": "shown, weight 0 until PLUGS sets one: the share of 500 draws of the uncertain figures in which the hand-formula checks hold",
+      "value": 100.0,
+      "unit": "%",
+      "weight": 0,
+      "graded": false
+     },
+     {
+      "id": "M9",
+      "name": "Price for each watt",
+      "how": "graded: the parts at 1,000 pieces, mostly estimated",
+      "key": "price",
+      "value": 55.348,
+      "weight": 0.15,
+      "graded": true,
+      "vs_reference": 0.9127,
+      "vs_best": 0.852,
+      "best": {
+       "value": 47.155,
+       "design": "opus-5-5-round-3"
+      }
+     },
+     {
+      "id": "M10",
+      "name": "Mass and volume",
+      "how": "graded: the mass of the parts, mostly estimated. No volume, for a hand-in has no board",
+      "key": "mass",
+      "value": 417.67,
+      "weight": 0.15,
+      "graded": true,
+      "vs_reference": 0.9512,
+      "vs_best": 0.9229,
+      "best": {
+       "value": 385.476,
+       "design": "opus-5-5-round-3"
+      }
+     },
+     {
+      "id": "M11",
+      "name": "Warranty",
+      "how": "not graded: a maker declares it",
+      "graded": false,
+      "weight": 0
+     },
+     {
+      "id": "M12",
+      "name": "Swap and recover",
+      "how": "not graded per hand-in: the box is given. Stage 5 of the Bench scores it for the whole device",
+      "graded": false,
+      "weight": 0
+     }
+    ],
+    "shared_core": "the shared core of design bench v2: margins, losses, cost and size, and how robust a design is",
+    "core": {
+     "parts": 43,
+     "price_usd": 55.348,
+     "mass_g": 417.67,
+     "least_margin": "noise, net:L: noise over the limit for homes, at 198 kHz: -0.4 of 0 dB",
+     "builds_that_pass": 1.0
+    },
+    "index_reference": 0.9448,
+    "index_best": 0.7358,
+    "spreads": {
+     "magnetising": "E: a gapped ferrite core is usually held to +-10 % of its inductance",
+     "panel": "E: the panel's best voltage moves about 0.35 % for each degree, and a day spans some 25 degrees",
+     "clock": "E: an oscillator inside a chip is held to about +-1 %",
+     "mains": "K: CSA C235 and ANSI C84.1 range A runs from 0.95 to 1.05 of 120 V at the service, and B from 0.917 to 1.058; 0.90 is the twin's own low line"
+    },
+    "note": "A diagnostic. No grade here is a target, a reward or a ranking for the first three passes of the loop."
+   },
+   "specification": "PLUGS Specification, Part 1 (plug-connected devices), micro-inverter class rev 0, common rev 0, PLUGS-Alliance/plugs@a3e957b",
+   "stamp": "f2c1df59761d"
   },
   {
    "id": "fable-5-2-round-3",
@@ -1953,7 +2435,166 @@
     }
    ],
    "file": "results/bench/fable-5-2-round-3.json",
-   "parts": 45
+   "parts": 45,
+   "class_spec": {
+    "specification": "PLUGS Specification, Part 1 (plug-connected devices), micro-inverter class rev 0, common rev 0, PLUGS-Alliance/plugs@a3e957b",
+    "gate": {
+     "passed": false,
+     "failed": [
+      "closing",
+      "noise"
+     ],
+     "missing_musts": [],
+     "rule": "any hard limit broken, or a part missing that the device cannot be safe without, gives 0 and no rank"
+    },
+    "merits": [
+     {
+      "id": "M1",
+      "name": "Weighted efficiency",
+      "how": "graded: 1 less the energy lost on the weighted mean of the loads",
+      "key": "loss",
+      "value": 0.0764,
+      "weight": 0.35,
+      "graded": true,
+      "vs_reference": 0.9634,
+      "vs_best": null,
+      "best": {
+       "value": 0.0688,
+       "design": "opus-5-5-round-3"
+      }
+     },
+     {
+      "id": "M2",
+      "name": "Night draw",
+      "how": "not graded: the control board, the relays and the supply that run at night are given, the same for every hand-in",
+      "graded": false,
+      "weight": 0
+     },
+     {
+      "id": "M3",
+      "name": "Energy from a standard year",
+      "how": "not graded apart from M1: the tracker and the program are given, so a year's energy follows the weighted efficiency",
+      "graded": false,
+      "weight": 0
+     },
+     {
+      "id": "M4",
+      "name": "Hot-day output",
+      "how": "graded: the least headroom under a part's greatest temperature at 50 degC and full load, estimated",
+      "key": "heat",
+      "value": 0.01,
+      "weight": 0.15,
+      "graded": true,
+      "vs_reference": 0.5647,
+      "vs_best": null,
+      "best": {
+       "value": 0.07254,
+       "design": "opus-5-5-round-3"
+      }
+     },
+     {
+      "id": "M5",
+      "name": "Energy kept in part shade",
+      "how": "not graded: the tracker is given",
+      "graded": false,
+      "weight": 0
+     },
+     {
+      "id": "M6",
+      "name": "Nuisance trips",
+      "how": "not graded: the program is given. The trip station counts them for the whole device",
+      "graded": false,
+      "weight": 0
+     },
+     {
+      "id": "M7",
+      "name": "Margin on the hard limits",
+      "how": "graded: the least headroom under any hard limit, as a share of it",
+      "key": "margin",
+      "value": 0.01,
+      "weight": 0.2,
+      "graded": true,
+      "vs_reference": 0.3333,
+      "vs_best": null,
+      "best": {
+       "value": 0.11004,
+       "design": "reference"
+      }
+     },
+     {
+      "id": "M8",
+      "name": "Builds that pass",
+      "how": "shown, weight 0 until PLUGS sets one: the share of 500 draws of the uncertain figures in which the hand-formula checks hold",
+      "value": 100.0,
+      "unit": "%",
+      "weight": 0,
+      "graded": false
+     },
+     {
+      "id": "M9",
+      "name": "Price for each watt",
+      "how": "graded: the parts at 1,000 pieces, mostly estimated",
+      "key": "price",
+      "value": 48.304,
+      "weight": 0.15,
+      "graded": true,
+      "vs_reference": 1.0458,
+      "vs_best": null,
+      "best": {
+       "value": 47.155,
+       "design": "opus-5-5-round-3"
+      }
+     },
+     {
+      "id": "M10",
+      "name": "Mass and volume",
+      "how": "graded: the mass of the parts, mostly estimated. No volume, for a hand-in has no board",
+      "key": "mass",
+      "value": 406.67,
+      "weight": 0.15,
+      "graded": true,
+      "vs_reference": 0.9769,
+      "vs_best": null,
+      "best": {
+       "value": 385.476,
+       "design": "opus-5-5-round-3"
+      }
+     },
+     {
+      "id": "M11",
+      "name": "Warranty",
+      "how": "not graded: a maker declares it",
+      "graded": false,
+      "weight": 0
+     },
+     {
+      "id": "M12",
+      "name": "Swap and recover",
+      "how": "not graded per hand-in: the box is given. Stage 5 of the Bench scores it for the whole device",
+      "graded": false,
+      "weight": 0
+     }
+    ],
+    "shared_core": "the shared core of design bench v2: margins, losses, cost and size, and how robust a design is",
+    "core": {
+     "parts": 45,
+     "price_usd": 48.304,
+     "mass_g": 406.67,
+     "least_margin": "closing, part:K1: rush when its contact closes at the mains' peak: 32.4 of 30 A",
+     "builds_that_pass": 1.0
+    },
+    "index_reference": 0.7296,
+    "index_best": null,
+    "spreads": {
+     "magnetising": "E: a gapped ferrite core is usually held to +-10 % of its inductance",
+     "panel": "E: the panel's best voltage moves about 0.35 % for each degree, and a day spans some 25 degrees",
+     "clock": "E: an oscillator inside a chip is held to about +-1 %",
+     "mains": "K: CSA C235 and ANSI C84.1 range A runs from 0.95 to 1.05 of 120 V at the service, and B from 0.917 to 1.058; 0.90 is the twin's own low line"
+    },
+    "note": "A diagnostic. No grade here is a target, a reward or a ranking for the first three passes of the loop."
+   },
+   "specification": "PLUGS Specification, Part 1 (plug-connected devices), micro-inverter class rev 0, common rev 0, PLUGS-Alliance/plugs@a3e957b",
+   "stamp": "f2c1df59761d"
   },
   {
    "id": "sonnet-5-5-round-1",
@@ -2482,7 +3123,166 @@
     }
    ],
    "file": "results/bench/sonnet-5-5-round-1.json",
-   "parts": 38
+   "parts": 38,
+   "class_spec": {
+    "specification": "PLUGS Specification, Part 1 (plug-connected devices), micro-inverter class rev 0, common rev 0, PLUGS-Alliance/plugs@a3e957b",
+    "gate": {
+     "passed": false,
+     "failed": [
+      "surge",
+      "noise"
+     ],
+     "missing_musts": [],
+     "rule": "any hard limit broken, or a part missing that the device cannot be safe without, gives 0 and no rank"
+    },
+    "merits": [
+     {
+      "id": "M1",
+      "name": "Weighted efficiency",
+      "how": "graded: 1 less the energy lost on the weighted mean of the loads",
+      "key": "loss",
+      "value": 0.0702,
+      "weight": 0.35,
+      "graded": true,
+      "vs_reference": 1.0484,
+      "vs_best": null,
+      "best": {
+       "value": 0.0688,
+       "design": "opus-5-5-round-3"
+      }
+     },
+     {
+      "id": "M2",
+      "name": "Night draw",
+      "how": "not graded: the control board, the relays and the supply that run at night are given, the same for every hand-in",
+      "graded": false,
+      "weight": 0
+     },
+     {
+      "id": "M3",
+      "name": "Energy from a standard year",
+      "how": "not graded apart from M1: the tracker and the program are given, so a year's energy follows the weighted efficiency",
+      "graded": false,
+      "weight": 0
+     },
+     {
+      "id": "M4",
+      "name": "Hot-day output",
+      "how": "graded: the least headroom under a part's greatest temperature at 50 degC and full load, estimated",
+      "key": "heat",
+      "value": 0.04253,
+      "weight": 0.15,
+      "graded": true,
+      "vs_reference": 2.4015,
+      "vs_best": null,
+      "best": {
+       "value": 0.07254,
+       "design": "opus-5-5-round-3"
+      }
+     },
+     {
+      "id": "M5",
+      "name": "Energy kept in part shade",
+      "how": "not graded: the tracker is given",
+      "graded": false,
+      "weight": 0
+     },
+     {
+      "id": "M6",
+      "name": "Nuisance trips",
+      "how": "not graded: the program is given. The trip station counts them for the whole device",
+      "graded": false,
+      "weight": 0
+     },
+     {
+      "id": "M7",
+      "name": "Margin on the hard limits",
+      "how": "graded: the least headroom under any hard limit, as a share of it",
+      "key": "margin",
+      "value": 0.01,
+      "weight": 0.2,
+      "graded": true,
+      "vs_reference": 0.3333,
+      "vs_best": null,
+      "best": {
+       "value": 0.11004,
+       "design": "reference"
+      }
+     },
+     {
+      "id": "M8",
+      "name": "Builds that pass",
+      "how": "shown, weight 0 until PLUGS sets one: the share of 500 draws of the uncertain figures in which the hand-formula checks hold",
+      "value": 100.0,
+      "unit": "%",
+      "weight": 0,
+      "graded": false
+     },
+     {
+      "id": "M9",
+      "name": "Price for each watt",
+      "how": "graded: the parts at 1,000 pieces, mostly estimated",
+      "key": "price",
+      "value": 45.947,
+      "weight": 0.15,
+      "graded": true,
+      "vs_reference": 1.0995,
+      "vs_best": null,
+      "best": {
+       "value": 47.155,
+       "design": "opus-5-5-round-3"
+      }
+     },
+     {
+      "id": "M10",
+      "name": "Mass and volume",
+      "how": "graded: the mass of the parts, mostly estimated. No volume, for a hand-in has no board",
+      "key": "mass",
+      "value": 382.67,
+      "weight": 0.15,
+      "graded": true,
+      "vs_reference": 1.0382,
+      "vs_best": null,
+      "best": {
+       "value": 385.476,
+       "design": "opus-5-5-round-3"
+      }
+     },
+     {
+      "id": "M11",
+      "name": "Warranty",
+      "how": "not graded: a maker declares it",
+      "graded": false,
+      "weight": 0
+     },
+     {
+      "id": "M12",
+      "name": "Swap and recover",
+      "how": "not graded per hand-in: the box is given. Stage 5 of the Bench scores it for the whole device",
+      "graded": false,
+      "weight": 0
+     }
+    ],
+    "shared_core": "the shared core of design bench v2: margins, losses, cost and size, and how robust a design is",
+    "core": {
+     "parts": 38,
+     "price_usd": 45.947,
+     "mass_g": 382.67,
+     "least_margin": "noise, net:L: noise over the limit for homes, at 153 kHz: 15.5 of 0 dB",
+     "builds_that_pass": 1.0
+    },
+    "index_reference": 0.9494,
+    "index_best": null,
+    "spreads": {
+     "magnetising": "E: a gapped ferrite core is usually held to +-10 % of its inductance",
+     "panel": "E: the panel's best voltage moves about 0.35 % for each degree, and a day spans some 25 degrees",
+     "clock": "E: an oscillator inside a chip is held to about +-1 %",
+     "mains": "K: CSA C235 and ANSI C84.1 range A runs from 0.95 to 1.05 of 120 V at the service, and B from 0.917 to 1.058; 0.90 is the twin's own low line"
+    },
+    "note": "A diagnostic. No grade here is a target, a reward or a ranking for the first three passes of the loop."
+   },
+   "specification": "PLUGS Specification, Part 1 (plug-connected devices), micro-inverter class rev 0, common rev 0, PLUGS-Alliance/plugs@a3e957b",
+   "stamp": "f2c1df59761d"
   },
   {
    "id": "fable-5-2-round-1",
@@ -2972,7 +3772,166 @@
     }
    ],
    "file": "results/bench/fable-5-2-round-1.json",
-   "parts": 42
+   "parts": 42,
+   "class_spec": {
+    "specification": "PLUGS Specification, Part 1 (plug-connected devices), micro-inverter class rev 0, common rev 0, PLUGS-Alliance/plugs@a3e957b",
+    "gate": {
+     "passed": false,
+     "failed": [
+      "closing",
+      "unplugged"
+     ],
+     "missing_musts": [],
+     "rule": "any hard limit broken, or a part missing that the device cannot be safe without, gives 0 and no rank"
+    },
+    "merits": [
+     {
+      "id": "M1",
+      "name": "Weighted efficiency",
+      "how": "graded: 1 less the energy lost on the weighted mean of the loads",
+      "key": "loss",
+      "value": 0.0721,
+      "weight": 0.35,
+      "graded": true,
+      "vs_reference": 1.0208,
+      "vs_best": null,
+      "best": {
+       "value": 0.0688,
+       "design": "opus-5-5-round-3"
+      }
+     },
+     {
+      "id": "M2",
+      "name": "Night draw",
+      "how": "not graded: the control board, the relays and the supply that run at night are given, the same for every hand-in",
+      "graded": false,
+      "weight": 0
+     },
+     {
+      "id": "M3",
+      "name": "Energy from a standard year",
+      "how": "not graded apart from M1: the tracker and the program are given, so a year's energy follows the weighted efficiency",
+      "graded": false,
+      "weight": 0
+     },
+     {
+      "id": "M4",
+      "name": "Hot-day output",
+      "how": "graded: the least headroom under a part's greatest temperature at 50 degC and full load, estimated",
+      "key": "heat",
+      "value": 0.02072,
+      "weight": 0.15,
+      "graded": true,
+      "vs_reference": 1.17,
+      "vs_best": null,
+      "best": {
+       "value": 0.07254,
+       "design": "opus-5-5-round-3"
+      }
+     },
+     {
+      "id": "M5",
+      "name": "Energy kept in part shade",
+      "how": "not graded: the tracker is given",
+      "graded": false,
+      "weight": 0
+     },
+     {
+      "id": "M6",
+      "name": "Nuisance trips",
+      "how": "not graded: the program is given. The trip station counts them for the whole device",
+      "graded": false,
+      "weight": 0
+     },
+     {
+      "id": "M7",
+      "name": "Margin on the hard limits",
+      "how": "graded: the least headroom under any hard limit, as a share of it",
+      "key": "margin",
+      "value": 0.01,
+      "weight": 0.2,
+      "graded": true,
+      "vs_reference": 0.3333,
+      "vs_best": null,
+      "best": {
+       "value": 0.11004,
+       "design": "reference"
+      }
+     },
+     {
+      "id": "M8",
+      "name": "Builds that pass",
+      "how": "shown, weight 0 until PLUGS sets one: the share of 500 draws of the uncertain figures in which the hand-formula checks hold",
+      "value": 100.0,
+      "unit": "%",
+      "weight": 0,
+      "graded": false
+     },
+     {
+      "id": "M9",
+      "name": "Price for each watt",
+      "how": "graded: the parts at 1,000 pieces, mostly estimated",
+      "key": "price",
+      "value": 43.214,
+      "weight": 0.15,
+      "graded": true,
+      "vs_reference": 1.169,
+      "vs_best": null,
+      "best": {
+       "value": 47.155,
+       "design": "opus-5-5-round-3"
+      }
+     },
+     {
+      "id": "M10",
+      "name": "Mass and volume",
+      "how": "graded: the mass of the parts, mostly estimated. No volume, for a hand-in has no board",
+      "key": "mass",
+      "value": 363.57,
+      "weight": 0.15,
+      "graded": true,
+      "vs_reference": 1.0927,
+      "vs_best": null,
+      "best": {
+       "value": 385.476,
+       "design": "opus-5-5-round-3"
+      }
+     },
+     {
+      "id": "M11",
+      "name": "Warranty",
+      "how": "not graded: a maker declares it",
+      "graded": false,
+      "weight": 0
+     },
+     {
+      "id": "M12",
+      "name": "Swap and recover",
+      "how": "not graded per hand-in: the box is given. Stage 5 of the Bench scores it for the whole device",
+      "graded": false,
+      "weight": 0
+     }
+    ],
+    "shared_core": "the shared core of design bench v2: margins, losses, cost and size, and how robust a design is",
+    "core": {
+     "parts": 42,
+     "price_usd": 43.214,
+     "mass_g": 363.57,
+     "least_margin": "unplugged, net:L net:N part:K2: voltage on the blades 0.1 s after unplugging, with K2 welded: 97.7135 of 34 V",
+     "builds_that_pass": 1.0
+    },
+    "index_reference": 0.8588,
+    "index_best": null,
+    "spreads": {
+     "magnetising": "E: a gapped ferrite core is usually held to +-10 % of its inductance",
+     "panel": "E: the panel's best voltage moves about 0.35 % for each degree, and a day spans some 25 degrees",
+     "clock": "E: an oscillator inside a chip is held to about +-1 %",
+     "mains": "K: CSA C235 and ANSI C84.1 range A runs from 0.95 to 1.05 of 120 V at the service, and B from 0.917 to 1.058; 0.90 is the twin's own low line"
+    },
+    "note": "A diagnostic. No grade here is a target, a reward or a ranking for the first three passes of the loop."
+   },
+   "specification": "PLUGS Specification, Part 1 (plug-connected devices), micro-inverter class rev 0, common rev 0, PLUGS-Alliance/plugs@a3e957b",
+   "stamp": "f2c1df59761d"
   },
   {
    "id": "opus-5-5-round-1",
@@ -3485,7 +4444,166 @@
     }
    ],
    "file": "results/bench/opus-5-5-round-1.json",
-   "parts": 38
+   "parts": 38,
+   "class_spec": {
+    "specification": "PLUGS Specification, Part 1 (plug-connected devices), micro-inverter class rev 0, common rev 0, PLUGS-Alliance/plugs@a3e957b",
+    "gate": {
+     "passed": false,
+     "failed": [
+      "unplugged",
+      "noise"
+     ],
+     "missing_musts": [],
+     "rule": "any hard limit broken, or a part missing that the device cannot be safe without, gives 0 and no rank"
+    },
+    "merits": [
+     {
+      "id": "M1",
+      "name": "Weighted efficiency",
+      "how": "graded: 1 less the energy lost on the weighted mean of the loads",
+      "key": "loss",
+      "value": 0.0698,
+      "weight": 0.35,
+      "graded": true,
+      "vs_reference": 1.0544,
+      "vs_best": null,
+      "best": {
+       "value": 0.0688,
+       "design": "opus-5-5-round-3"
+      }
+     },
+     {
+      "id": "M2",
+      "name": "Night draw",
+      "how": "not graded: the control board, the relays and the supply that run at night are given, the same for every hand-in",
+      "graded": false,
+      "weight": 0
+     },
+     {
+      "id": "M3",
+      "name": "Energy from a standard year",
+      "how": "not graded apart from M1: the tracker and the program are given, so a year's energy follows the weighted efficiency",
+      "graded": false,
+      "weight": 0
+     },
+     {
+      "id": "M4",
+      "name": "Hot-day output",
+      "how": "graded: the least headroom under a part's greatest temperature at 50 degC and full load, estimated",
+      "key": "heat",
+      "value": 0.01,
+      "weight": 0.15,
+      "graded": true,
+      "vs_reference": 0.5647,
+      "vs_best": null,
+      "best": {
+       "value": 0.07254,
+       "design": "opus-5-5-round-3"
+      }
+     },
+     {
+      "id": "M5",
+      "name": "Energy kept in part shade",
+      "how": "not graded: the tracker is given",
+      "graded": false,
+      "weight": 0
+     },
+     {
+      "id": "M6",
+      "name": "Nuisance trips",
+      "how": "not graded: the program is given. The trip station counts them for the whole device",
+      "graded": false,
+      "weight": 0
+     },
+     {
+      "id": "M7",
+      "name": "Margin on the hard limits",
+      "how": "graded: the least headroom under any hard limit, as a share of it",
+      "key": "margin",
+      "value": 0.01,
+      "weight": 0.2,
+      "graded": true,
+      "vs_reference": 0.3333,
+      "vs_best": null,
+      "best": {
+       "value": 0.11004,
+       "design": "reference"
+      }
+     },
+     {
+      "id": "M8",
+      "name": "Builds that pass",
+      "how": "shown, weight 0 until PLUGS sets one: the share of 500 draws of the uncertain figures in which the hand-formula checks hold",
+      "value": 100.0,
+      "unit": "%",
+      "weight": 0,
+      "graded": false
+     },
+     {
+      "id": "M9",
+      "name": "Price for each watt",
+      "how": "graded: the parts at 1,000 pieces, mostly estimated",
+      "key": "price",
+      "value": 43.187,
+      "weight": 0.15,
+      "graded": true,
+      "vs_reference": 1.1698,
+      "vs_best": null,
+      "best": {
+       "value": 47.155,
+       "design": "opus-5-5-round-3"
+      }
+     },
+     {
+      "id": "M10",
+      "name": "Mass and volume",
+      "how": "graded: the mass of the parts, mostly estimated. No volume, for a hand-in has no board",
+      "key": "mass",
+      "value": 348.056,
+      "weight": 0.15,
+      "graded": true,
+      "vs_reference": 1.1414,
+      "vs_best": null,
+      "best": {
+       "value": 385.476,
+       "design": "opus-5-5-round-3"
+      }
+     },
+     {
+      "id": "M11",
+      "name": "Warranty",
+      "how": "not graded: a maker declares it",
+      "graded": false,
+      "weight": 0
+     },
+     {
+      "id": "M12",
+      "name": "Swap and recover",
+      "how": "not graded per hand-in: the box is given. Stage 5 of the Bench scores it for the whole device",
+      "graded": false,
+      "weight": 0
+     }
+    ],
+    "shared_core": "the shared core of design bench v2: margins, losses, cost and size, and how robust a design is",
+    "core": {
+     "parts": 38,
+     "price_usd": 43.187,
+     "mass_g": 348.056,
+     "least_margin": "unplugged, net:L net:N part:K2: voltage on the blades 0.1 s after unplugging, with K2 welded: 184.528 of 34 V",
+     "builds_that_pass": 1.0
+    },
+    "index_reference": 0.7838,
+    "index_best": null,
+    "spreads": {
+     "magnetising": "E: a gapped ferrite core is usually held to +-10 % of its inductance",
+     "panel": "E: the panel's best voltage moves about 0.35 % for each degree, and a day spans some 25 degrees",
+     "clock": "E: an oscillator inside a chip is held to about +-1 %",
+     "mains": "K: CSA C235 and ANSI C84.1 range A runs from 0.95 to 1.05 of 120 V at the service, and B from 0.917 to 1.058; 0.90 is the twin's own low line"
+    },
+    "note": "A diagnostic. No grade here is a target, a reward or a ranking for the first three passes of the loop."
+   },
+   "specification": "PLUGS Specification, Part 1 (plug-connected devices), micro-inverter class rev 0, common rev 0, PLUGS-Alliance/plugs@a3e957b",
+   "stamp": "f2c1df59761d"
   },
   {
    "id": "haiku-5-5-round-3",
@@ -4110,7 +5228,169 @@
     }
    ],
    "file": "results/bench/haiku-5-5-round-3.json",
-   "parts": 35
+   "parts": 35,
+   "class_spec": {
+    "specification": "PLUGS Specification, Part 1 (plug-connected devices), micro-inverter class rev 0, common rev 0, PLUGS-Alliance/plugs@a3e957b",
+    "gate": {
+     "passed": false,
+     "failed": [
+      "stage",
+      "loads",
+      "surge",
+      "noise",
+      "trip"
+     ],
+     "missing_musts": [],
+     "rule": "any hard limit broken, or a part missing that the device cannot be safe without, gives 0 and no rank"
+    },
+    "merits": [
+     {
+      "id": "M1",
+      "name": "Weighted efficiency",
+      "how": "graded: 1 less the energy lost on the weighted mean of the loads",
+      "key": "loss",
+      "value": 0.0784,
+      "weight": 0.35,
+      "graded": true,
+      "vs_reference": 0.9388,
+      "vs_best": null,
+      "best": {
+       "value": 0.0688,
+       "design": "opus-5-5-round-3"
+      }
+     },
+     {
+      "id": "M2",
+      "name": "Night draw",
+      "how": "not graded: the control board, the relays and the supply that run at night are given, the same for every hand-in",
+      "graded": false,
+      "weight": 0
+     },
+     {
+      "id": "M3",
+      "name": "Energy from a standard year",
+      "how": "not graded apart from M1: the tracker and the program are given, so a year's energy follows the weighted efficiency",
+      "graded": false,
+      "weight": 0
+     },
+     {
+      "id": "M4",
+      "name": "Hot-day output",
+      "how": "graded: the least headroom under a part's greatest temperature at 50 degC and full load, estimated",
+      "key": "heat",
+      "value": 0.01106,
+      "weight": 0.15,
+      "graded": true,
+      "vs_reference": 0.6245,
+      "vs_best": null,
+      "best": {
+       "value": 0.07254,
+       "design": "opus-5-5-round-3"
+      }
+     },
+     {
+      "id": "M5",
+      "name": "Energy kept in part shade",
+      "how": "not graded: the tracker is given",
+      "graded": false,
+      "weight": 0
+     },
+     {
+      "id": "M6",
+      "name": "Nuisance trips",
+      "how": "not graded: the program is given. The trip station counts them for the whole device",
+      "graded": false,
+      "weight": 0
+     },
+     {
+      "id": "M7",
+      "name": "Margin on the hard limits",
+      "how": "graded: the least headroom under any hard limit, as a share of it",
+      "key": "margin",
+      "value": 0.01,
+      "weight": 0.2,
+      "graded": true,
+      "vs_reference": 0.3333,
+      "vs_best": null,
+      "best": {
+       "value": 0.11004,
+       "design": "reference"
+      }
+     },
+     {
+      "id": "M8",
+      "name": "Builds that pass",
+      "how": "shown, weight 0 until PLUGS sets one: the share of 500 draws of the uncertain figures in which the hand-formula checks hold",
+      "value": 0.0,
+      "unit": "%",
+      "weight": 0,
+      "graded": false
+     },
+     {
+      "id": "M9",
+      "name": "Price for each watt",
+      "how": "graded: the parts at 1,000 pieces, mostly estimated",
+      "key": "price",
+      "value": 49.066,
+      "weight": 0.15,
+      "graded": true,
+      "vs_reference": 1.0296,
+      "vs_best": null,
+      "best": {
+       "value": 47.155,
+       "design": "opus-5-5-round-3"
+      }
+     },
+     {
+      "id": "M10",
+      "name": "Mass and volume",
+      "how": "graded: the mass of the parts, mostly estimated. No volume, for a hand-in has no board",
+      "key": "mass",
+      "value": 360.98,
+      "weight": 0.15,
+      "graded": true,
+      "vs_reference": 1.1006,
+      "vs_best": null,
+      "best": {
+       "value": 385.476,
+       "design": "opus-5-5-round-3"
+      }
+     },
+     {
+      "id": "M11",
+      "name": "Warranty",
+      "how": "not graded: a maker declares it",
+      "graded": false,
+      "weight": 0
+     },
+     {
+      "id": "M12",
+      "name": "Swap and recover",
+      "how": "not graded per hand-in: the box is given. Stage 5 of the Bench scores it for the whole device",
+      "graded": false,
+      "weight": 0
+     }
+    ],
+    "shared_core": "the shared core of design bench v2: margins, losses, cost and size, and how robust a design is",
+    "core": {
+     "parts": 35,
+     "price_usd": 49.066,
+     "mass_g": 360.98,
+     "least_margin": "noise, net:L: noise over the limit for homes, at 4797 kHz: 11.6 of 0 dB",
+     "builds_that_pass": 0.0
+    },
+    "index_reference": 0.7455,
+    "index_best": null,
+    "spreads": {
+     "magnetising": "E: a gapped ferrite core is usually held to +-10 % of its inductance",
+     "panel": "E: the panel's best voltage moves about 0.35 % for each degree, and a day spans some 25 degrees",
+     "clock": "E: an oscillator inside a chip is held to about +-1 %",
+     "mains": "K: CSA C235 and ANSI C84.1 range A runs from 0.95 to 1.05 of 120 V at the service, and B from 0.917 to 1.058; 0.90 is the twin's own low line"
+    },
+    "note": "A diagnostic. No grade here is a target, a reward or a ranking for the first three passes of the loop."
+   },
+   "specification": "PLUGS Specification, Part 1 (plug-connected devices), micro-inverter class rev 0, common rev 0, PLUGS-Alliance/plugs@a3e957b",
+   "stamp": "f2c1df59761d"
   },
   {
    "id": "last-night",
@@ -4620,7 +5900,172 @@
     }
    ],
    "file": "results/bench/last-night.json",
-   "parts": 35
+   "parts": 35,
+   "class_spec": {
+    "specification": "PLUGS Specification, Part 1 (plug-connected devices), micro-inverter class rev 0, common rev 0, PLUGS-Alliance/plugs@a3e957b",
+    "gate": {
+     "passed": false,
+     "failed": [
+      "surge",
+      "unplugged",
+      "noise",
+      "heat"
+     ],
+     "missing_musts": [
+      "a contact that opens the line",
+      "a contact that opens the neutral",
+      "two contacts that the program can move one at a time"
+     ],
+     "rule": "any hard limit broken, or a part missing that the device cannot be safe without, gives 0 and no rank"
+    },
+    "merits": [
+     {
+      "id": "M1",
+      "name": "Weighted efficiency",
+      "how": "graded: 1 less the energy lost on the weighted mean of the loads",
+      "key": "loss",
+      "value": 0.0694,
+      "weight": 0.35,
+      "graded": true,
+      "vs_reference": 1.0605,
+      "vs_best": null,
+      "best": {
+       "value": 0.0688,
+       "design": "opus-5-5-round-3"
+      }
+     },
+     {
+      "id": "M2",
+      "name": "Night draw",
+      "how": "not graded: the control board, the relays and the supply that run at night are given, the same for every hand-in",
+      "graded": false,
+      "weight": 0
+     },
+     {
+      "id": "M3",
+      "name": "Energy from a standard year",
+      "how": "not graded apart from M1: the tracker and the program are given, so a year's energy follows the weighted efficiency",
+      "graded": false,
+      "weight": 0
+     },
+     {
+      "id": "M4",
+      "name": "Hot-day output",
+      "how": "graded: the least headroom under a part's greatest temperature at 50 degC and full load, estimated",
+      "key": "heat",
+      "value": 0.01,
+      "weight": 0.15,
+      "graded": true,
+      "vs_reference": 0.5647,
+      "vs_best": null,
+      "best": {
+       "value": 0.07254,
+       "design": "opus-5-5-round-3"
+      }
+     },
+     {
+      "id": "M5",
+      "name": "Energy kept in part shade",
+      "how": "not graded: the tracker is given",
+      "graded": false,
+      "weight": 0
+     },
+     {
+      "id": "M6",
+      "name": "Nuisance trips",
+      "how": "not graded: the program is given. The trip station counts them for the whole device",
+      "graded": false,
+      "weight": 0
+     },
+     {
+      "id": "M7",
+      "name": "Margin on the hard limits",
+      "how": "graded: the least headroom under any hard limit, as a share of it",
+      "key": "margin",
+      "value": 0.01,
+      "weight": 0.2,
+      "graded": true,
+      "vs_reference": 0.3333,
+      "vs_best": null,
+      "best": {
+       "value": 0.11004,
+       "design": "reference"
+      }
+     },
+     {
+      "id": "M8",
+      "name": "Builds that pass",
+      "how": "shown, weight 0 until PLUGS sets one: the share of 500 draws of the uncertain figures in which the hand-formula checks hold",
+      "value": 96.4,
+      "unit": "%",
+      "weight": 0,
+      "graded": false
+     },
+     {
+      "id": "M9",
+      "name": "Price for each watt",
+      "how": "graded: the parts at 1,000 pieces, mostly estimated",
+      "key": "price",
+      "value": 38.685,
+      "weight": 0.15,
+      "graded": true,
+      "vs_reference": 1.3059,
+      "vs_best": null,
+      "best": {
+       "value": 47.155,
+       "design": "opus-5-5-round-3"
+      }
+     },
+     {
+      "id": "M10",
+      "name": "Mass and volume",
+      "how": "graded: the mass of the parts, mostly estimated. No volume, for a hand-in has no board",
+      "key": "mass",
+      "value": 319.688,
+      "weight": 0.15,
+      "graded": true,
+      "vs_reference": 1.2427,
+      "vs_best": null,
+      "best": {
+       "value": 385.476,
+       "design": "opus-5-5-round-3"
+      }
+     },
+     {
+      "id": "M11",
+      "name": "Warranty",
+      "how": "not graded: a maker declares it",
+      "graded": false,
+      "weight": 0
+     },
+     {
+      "id": "M12",
+      "name": "Swap and recover",
+      "how": "not graded per hand-in: the box is given. Stage 5 of the Bench scores it for the whole device",
+      "graded": false,
+      "weight": 0
+     }
+    ],
+    "shared_core": "the shared core of design bench v2: margins, losses, cost and size, and how robust a design is",
+    "core": {
+     "parts": 35,
+     "price_usd": 38.685,
+     "mass_g": 319.688,
+     "least_margin": "noise, net:L: noise over the limit for homes, at 1602 kHz: 37.7 of 0 dB",
+     "builds_that_pass": 0.964
+    },
+    "index_reference": 0.8088,
+    "index_best": null,
+    "spreads": {
+     "magnetising": "E: a gapped ferrite core is usually held to +-10 % of its inductance",
+     "panel": "E: the panel's best voltage moves about 0.35 % for each degree, and a day spans some 25 degrees",
+     "clock": "E: an oscillator inside a chip is held to about +-1 %",
+     "mains": "K: CSA C235 and ANSI C84.1 range A runs from 0.95 to 1.05 of 120 V at the service, and B from 0.917 to 1.058; 0.90 is the twin's own low line"
+    },
+    "note": "A diagnostic. No grade here is a target, a reward or a ranking for the first three passes of the loop."
+   },
+   "specification": "PLUGS Specification, Part 1 (plug-connected devices), micro-inverter class rev 0, common rev 0, PLUGS-Alliance/plugs@a3e957b",
+   "stamp": "f2c1df59761d"
   },
   {
    "id": "haiku-5-5-round-1",
@@ -5340,12 +6785,178 @@
     }
    ],
    "file": "results/bench/haiku-5-5-round-1.json",
-   "parts": 26
+   "parts": 26,
+   "class_spec": {
+    "specification": "PLUGS Specification, Part 1 (plug-connected devices), micro-inverter class rev 0, common rev 0, PLUGS-Alliance/plugs@a3e957b",
+    "gate": {
+     "passed": false,
+     "failed": [
+      "stage",
+      "ratings",
+      "loads",
+      "surge",
+      "weld",
+      "unplugged",
+      "noise",
+      "trip",
+      "heat"
+     ],
+     "missing_musts": [],
+     "rule": "any hard limit broken, or a part missing that the device cannot be safe without, gives 0 and no rank"
+    },
+    "merits": [
+     {
+      "id": "M1",
+      "name": "Weighted efficiency",
+      "how": "graded: 1 less the energy lost on the weighted mean of the loads",
+      "key": "loss",
+      "value": 0.5713,
+      "weight": 0.35,
+      "graded": true,
+      "vs_reference": 0.3333,
+      "vs_best": null,
+      "best": {
+       "value": 0.0688,
+       "design": "opus-5-5-round-3"
+      }
+     },
+     {
+      "id": "M2",
+      "name": "Night draw",
+      "how": "not graded: the control board, the relays and the supply that run at night are given, the same for every hand-in",
+      "graded": false,
+      "weight": 0
+     },
+     {
+      "id": "M3",
+      "name": "Energy from a standard year",
+      "how": "not graded apart from M1: the tracker and the program are given, so a year's energy follows the weighted efficiency",
+      "graded": false,
+      "weight": 0
+     },
+     {
+      "id": "M4",
+      "name": "Hot-day output",
+      "how": "graded: the least headroom under a part's greatest temperature at 50 degC and full load, estimated",
+      "key": "heat",
+      "value": 0.01,
+      "weight": 0.15,
+      "graded": true,
+      "vs_reference": 0.5647,
+      "vs_best": null,
+      "best": {
+       "value": 0.07254,
+       "design": "opus-5-5-round-3"
+      }
+     },
+     {
+      "id": "M5",
+      "name": "Energy kept in part shade",
+      "how": "not graded: the tracker is given",
+      "graded": false,
+      "weight": 0
+     },
+     {
+      "id": "M6",
+      "name": "Nuisance trips",
+      "how": "not graded: the program is given. The trip station counts them for the whole device",
+      "graded": false,
+      "weight": 0
+     },
+     {
+      "id": "M7",
+      "name": "Margin on the hard limits",
+      "how": "graded: the least headroom under any hard limit, as a share of it",
+      "key": "margin",
+      "value": 0.01,
+      "weight": 0.2,
+      "graded": true,
+      "vs_reference": 0.3333,
+      "vs_best": null,
+      "best": {
+       "value": 0.11004,
+       "design": "reference"
+      }
+     },
+     {
+      "id": "M8",
+      "name": "Builds that pass",
+      "how": "shown, weight 0 until PLUGS sets one: the share of 500 draws of the uncertain figures in which the hand-formula checks hold",
+      "value": 0.0,
+      "unit": "%",
+      "weight": 0,
+      "graded": false
+     },
+     {
+      "id": "M9",
+      "name": "Price for each watt",
+      "how": "graded: the parts at 1,000 pieces, mostly estimated",
+      "key": "price",
+      "value": 39.498,
+      "weight": 0.15,
+      "graded": true,
+      "vs_reference": 1.279,
+      "vs_best": null,
+      "best": {
+       "value": 47.155,
+       "design": "opus-5-5-round-3"
+      }
+     },
+     {
+      "id": "M10",
+      "name": "Mass and volume",
+      "how": "graded: the mass of the parts, mostly estimated. No volume, for a hand-in has no board",
+      "key": "mass",
+      "value": 303.54,
+      "weight": 0.15,
+      "graded": true,
+      "vs_reference": 1.3088,
+      "vs_best": null,
+      "best": {
+       "value": 385.476,
+       "design": "opus-5-5-round-3"
+      }
+     },
+     {
+      "id": "M11",
+      "name": "Warranty",
+      "how": "not graded: a maker declares it",
+      "graded": false,
+      "weight": 0
+     },
+     {
+      "id": "M12",
+      "name": "Swap and recover",
+      "how": "not graded per hand-in: the box is given. Stage 5 of the Bench scores it for the whole device",
+      "graded": false,
+      "weight": 0
+     }
+    ],
+    "shared_core": "the shared core of design bench v2: margins, losses, cost and size, and how robust a design is",
+    "core": {
+     "parts": 26,
+     "price_usd": 39.498,
+     "mass_g": 303.54,
+     "least_margin": "noise, net:N: noise over the limit for homes, at 3375 kHz: 60.3 of 0 dB",
+     "builds_that_pass": 0.0
+    },
+    "index_reference": 0.5419,
+    "index_best": null,
+    "spreads": {
+     "magnetising": "E: a gapped ferrite core is usually held to +-10 % of its inductance",
+     "panel": "E: the panel's best voltage moves about 0.35 % for each degree, and a day spans some 25 degrees",
+     "clock": "E: an oscillator inside a chip is held to about +-1 %",
+     "mains": "K: CSA C235 and ANSI C84.1 range A runs from 0.95 to 1.05 of 120 V at the service, and B from 0.917 to 1.058; 0.90 is the twin's own low line"
+    },
+    "note": "A diagnostic. No grade here is a target, a reward or a ranking for the first three passes of the loop."
+   },
+   "specification": "PLUGS Specification, Part 1 (plug-connected devices), micro-inverter class rev 0, common rev 0, PLUGS-Alliance/plugs@a3e957b",
+   "stamp": "f2c1df59761d"
   }
  ],
  "first_under_any_weights": {
-  "opus-5-5-round-3": 0.839,
-  "reference": 0.161,
+  "opus-5-5-round-3": 0.838,
+  "reference": 0.162,
   "sonnet-5-5-round-3": 0.0
  },
  "trust": {
@@ -5569,19 +7180,19 @@
   "parts": {
    "safe": {
     "asked": 18,
-    "checked": 13,
+    "checked": 14,
     "broken": 0,
-    "designed": 3,
+    "designed": 2,
     "outside": 2,
     "open": 0
    },
    "secure": {
     "asked": 13,
-    "checked": 4,
+    "checked": 5,
     "broken": 0,
     "designed": 6,
     "outside": 2,
-    "open": 1
+    "open": 0
    },
    "connected": {
     "asked": 4,
@@ -5593,9 +7204,9 @@
    },
    "circular": {
     "asked": 15,
-    "checked": 1,
+    "checked": 7,
     "broken": 0,
-    "designed": 10,
+    "designed": 4,
     "outside": 4,
     "open": 0
    }
@@ -5734,7 +7345,7 @@
      "url": ""
     },
     "state": "checked",
-    "how": "Checked on healthy mains by BC Hydro's table. Quebec asks for much longer, and that isn't covered.",
+    "how": "Checked on healthy mains by BC Hydro's table. Quebec asks for much longer. Its profile has its own trip test station, which holds the mains in each band of its tables, and on the chip's model one such run at 61.61 Hz tripped after 25.5 s, where it has to stay for 90 s: open gap 28 of GAPS.md.",
     "to_do": "",
     "checks": [
      {
@@ -5778,7 +7389,7 @@
      {
       "station": "trip",
       "what": "longest island",
-      "value": 76.629,
+      "value": 75.967,
       "limit": 160,
       "unit": "ms",
       "sense": "at most",
@@ -5788,7 +7399,7 @@
      {
       "station": "house",
       "what": "longest island with two inverters",
-      "value": 60.359,
+      "value": 58.979,
       "limit": 160,
       "unit": "ms",
       "sense": "at most",
@@ -5798,7 +7409,7 @@
      {
       "station": "house",
       "what": "longest island with a motor in the house",
-      "value": 84.057,
+      "value": 93.388,
       "limit": 160,
       "unit": "ms",
       "sense": "at most",
@@ -5808,7 +7419,7 @@
      {
       "station": "house",
       "what": "longest island with a motor with a flywheel",
-      "value": 81.312,
+      "value": 61.806,
       "limit": 160,
       "unit": "ms",
       "sense": "at most",
@@ -5818,7 +7429,7 @@
      {
       "station": "house",
       "what": "longest island with a fridge compressor",
-      "value": 98.44,
+      "value": 78.162,
       "limit": 160,
       "unit": "ms",
       "sense": "at most",
@@ -5828,7 +7439,7 @@
      {
       "station": "house",
       "what": "longest island with a fan behind its own drive",
-      "value": 66.109,
+      "value": 66.414,
       "limit": 160,
       "unit": "ms",
       "sense": "at most",
@@ -5882,8 +7493,8 @@
      "url": ""
     },
     "state": "checked",
-    "how": "",
-    "to_do": "",
+    "how": "Under each of the four profiles the blades are under 34 V within 46 ms of a pulled plug. Under Hydro-Qu\u00e9bec's a pulled plug looked like a deep sag, and the inverter paused with its contacts closed: over 34 V for up to 0.78 s. A pause is for a grid that is there and weak, and such a grid crosses zero or reads near nothing. So a half-cycle of 11 ms with no crossing, while the voltage stands at the rules' touch_voltage or over, ends the pause, and four of them trip the guard and open the contacts. PauseEnds in control/ proves it over any profile. Open gap 28 of GAPS.md.",
+    "to_do": "PLUGS decides whether the class asks this of every unit that pauses. A laboratory pulls the plug of a real unit under each profile.",
     "checks": [
      {
       "station": "unplugged",
@@ -5909,6 +7520,16 @@
       "station": "jump",
       "what": "time from pulling the plug until the blades have under 34 V for good, with the neutral's contact welded",
       "value": 45.53,
+      "limit": 100,
+      "unit": "ms",
+      "sense": "at most",
+      "holds": true,
+      "verdict": "pass"
+     },
+     {
+      "station": "jump-hydro-quebec",
+      "what": "time from pulling the plug until the blades have under 34 V for good, with sound relays",
+      "value": 44.526,
       "limit": 100,
       "unit": "ms",
       "sense": "at most",
@@ -5974,7 +7595,7 @@
      {
       "station": "trip",
       "what": "distortion of the current at full load",
-      "value": 4.022,
+      "value": 4.083,
       "limit": 5,
       "unit": "%",
       "sense": "at most",
@@ -6091,7 +7712,7 @@
     },
     "state": "outside",
     "how": "Only a laboratory can give this, for a real unit. Nobody here has read the standard, so we don't say \"designed to\" either. What we can say is which of its kinds of test a station copies: single faults in the power parts, surges, a welded relay, heat and the grid functions.",
-    "to_do": "Buy the standard, check the stations against it, build a unit, and take it to a laboratory.",
+    "to_do": "Buy the standard, check the stations against it, build a unit, and take it to a laboratory. Stage 4's test stations copy its kinds of test in the twin; a lab needs units from a real line, the standard's own text, and each test run on its own rig.",
     "checks": [],
     "holds": null
    },
@@ -6151,11 +7772,62 @@
      "read": "proposal",
      "url": ""
     },
-    "state": "designed",
+    "state": "checked",
     "how": "The cord has an earth pin, and the earth goes to a stud on the metal box. If a wire inside comes off and touches the box, 277 A flow, and a 15 A breaker opens at once from 150 A. The noise station already had the box at earth. No part opens without a key.",
-    "to_do": "Measure the bond and the insulation on a real unit.",
-    "checks": [],
-    "holds": null
+    "to_do": "Stage 4's readings come from a simulated facility. A lab measures the bond at 25 A for 2 min, the insulation and dead when off on both polarities, on real units.",
+    "checks": [
+     {
+      "station": "stage 4, test, bond station, 25 A for 2 min",
+      "what": "bond station, worst of 8 sound units drawn from the twin: ohm from the earth pin to the box",
+      "value": 0.0547,
+      "limit": 0.1,
+      "unit": "ohm",
+      "sense": "at most",
+      "holds": true,
+      "verdict": "pass"
+     },
+     {
+      "station": "stage 4, test, dead when off station, both polarities",
+      "what": "dead_off station, worst of 8 sound units drawn from the twin: V to earth on the inner side of each relay, through 1,500 ohm, with the unit off",
+      "value": 1.2299,
+      "limit": 34.0,
+      "unit": "V",
+      "sense": "at most",
+      "holds": true,
+      "verdict": "pass"
+     },
+     {
+      "station": "stage 4, test, touch current station, both polarities",
+      "what": "touch station, worst of 8 sound units drawn from the twin: mA from the panel's leads to earth through the UL network, at full power",
+      "value": 0.2471,
+      "limit": 0.5,
+      "unit": "mA",
+      "sense": "at most",
+      "holds": true,
+      "verdict": "pass"
+     },
+     {
+      "station": "stage 4, test, insulation station, 500 V DC",
+      "what": "insulation station, worst of 8 sound units drawn from the twin: Mohm from the mains to the panel's side, at 500 V DC",
+      "value": 1718.84,
+      "limit": 100.0,
+      "unit": "Mohm",
+      "sense": "at least",
+      "holds": true,
+      "verdict": "pass"
+     },
+     {
+      "station": "stage 4, test, withstand station, 1,240 V for 60 s",
+      "what": "withstand_box station, worst of 8 sound units drawn from the twin: mA from the mains (line and neutral joined) to the box",
+      "value": 0.0869,
+      "limit": 1.0,
+      "unit": "mA",
+      "sense": "at most",
+      "holds": true,
+      "verdict": "pass"
+     }
+    ],
+    "holds": true
    },
    {
     "part": "safe",
@@ -6203,7 +7875,7 @@
      "url": ""
     },
     "state": "designed",
-    "how": "SHA-256 3827ee10bd6f\u2026, 11588 bytes, by rustc 1.100.0. `firmware/release.py` builds it twice and compares it with the record. The label has the first 16 digits. A locked chip can't be read, so a unit in the hand shows its hash only by its label.",
+    "how": "SHA-256 51f7b8503890\u2026, 12904 bytes, by rustc 1.100.0. `firmware/release.py` builds it twice and compares it with the record. The label has the first 16 digits. A locked chip can't be read, so a unit in the hand shows its hash only by its label.",
     "to_do": "",
     "checks": [],
     "holds": null
@@ -6226,7 +7898,7 @@
      {
       "station": "firmware",
       "what": "a bit of the flash flips: time until the drivers are off",
-      "value": 266.76,
+      "value": 328.25,
       "limit": 1000,
       "unit": "ms",
       "sense": "at most",
@@ -6327,7 +7999,7 @@
      {
       "station": "firmware",
       "what": "something else in the program writes over a limit: time until the drivers are off",
-      "value": 0.036,
+      "value": 0.035,
       "limit": 10,
       "unit": "ms",
       "sense": "at most",
@@ -6450,11 +8122,112 @@
      "read": "own text",
      "url": "https://pannes.hydroquebec.com/data/transenergie/pdf/E_12-07_10juil2025.pdf"
     },
-    "state": "open",
-    "how": "Locked: the settings are built in, read-only, and no page of the chip can be written. But only BC Hydro's are there. Quebec's can't be had by changing numbers. Its Tables 2 to 5 want the inverter to pause and stay ready for a second under 50 % of the voltage, and to go on from 55.5 to 61.7 Hz. This program stops in both.",
-    "to_do": "A program with a pause, and a wider band of frequency. Then each test of the island again, for a wide band makes an island harder to see.",
-    "checks": [],
-    "holds": null
+    "state": "checked",
+    "how": "One program carries four profiles: BC Hydro, Hydro-Qu\u00e9bec, FortisAlberta and Hydro One, from the class's settings_by_utility. Hydro-Qu\u00e9bec's pauses under 51 % and from 109 % of the voltage: no power, the relays closed, and it goes on when the mains come back. A wire link at the factory header J3 picks the profile at the first start of a locked chip, and the chip's one-time area keeps it. The unit has no radio, no app and no update, so the owner, an app and a cloud have no way in. The firmware test station tried 9 changes after the first start under each profile, and none took. Each profile's longest island is judged by its own limit: 0.16 s for BC Hydro, and the class's 2 s for the others. Hydro-Qu\u00e9bec's trip test station still fails on two other counts on the chip's model, which open gap 28 of GAPS.md describes.",
+    "to_do": "Log each try to change the profile, as the class's check asks, and show the profile on the lamp. Each utility's own wait before it reconnects. Hydro-Qu\u00e9bec's band from 61.5 to 61.7 Hz on the chip.",
+    "checks": [
+     {
+      "station": "firmware",
+      "what": "changes after the first start that change the settings profile, of 9",
+      "value": 0,
+      "limit": 0,
+      "unit": "",
+      "sense": "at most",
+      "holds": true,
+      "verdict": "pass"
+     },
+     {
+      "station": "firmware",
+      "what": "new chips that keep another profile than their link picks, or feed with none, of six",
+      "value": 0,
+      "limit": 0,
+      "unit": "",
+      "sense": "at most",
+      "holds": true,
+      "verdict": "pass"
+     },
+     {
+      "station": "trip-bc-hydro",
+      "what": "longest island",
+      "value": 101.389,
+      "limit": 160,
+      "unit": "ms",
+      "sense": "at most",
+      "holds": true,
+      "verdict": "pass"
+     },
+     {
+      "station": "trip-deep-short-bc-hydro",
+      "what": "longest island in the deep search",
+      "value": 74.202,
+      "limit": 160,
+      "unit": "ms",
+      "sense": "at most",
+      "holds": true,
+      "verdict": "pass"
+     },
+     {
+      "station": "trip-hydro-quebec",
+      "what": "longest island",
+      "value": 1581.619,
+      "limit": 2000,
+      "unit": "ms",
+      "sense": "at most",
+      "holds": true,
+      "verdict": "fail"
+     },
+     {
+      "station": "trip-deep-short-hydro-quebec",
+      "what": "longest island in the deep search",
+      "value": 1630.08,
+      "limit": 2000,
+      "unit": "ms",
+      "sense": "at most",
+      "holds": true,
+      "verdict": "pass"
+     },
+     {
+      "station": "trip-fortisalberta",
+      "what": "longest island",
+      "value": 80.42,
+      "limit": 2000,
+      "unit": "ms",
+      "sense": "at most",
+      "holds": true,
+      "verdict": "pass"
+     },
+     {
+      "station": "trip-deep-short-fortisalberta",
+      "what": "longest island in the deep search",
+      "value": 64.127,
+      "limit": 2000,
+      "unit": "ms",
+      "sense": "at most",
+      "holds": true,
+      "verdict": "pass"
+     },
+     {
+      "station": "trip-hydro-one",
+      "what": "longest island",
+      "value": 95.249,
+      "limit": 2000,
+      "unit": "ms",
+      "sense": "at most",
+      "holds": true,
+      "verdict": "pass"
+     },
+     {
+      "station": "trip-deep-short-hydro-one",
+      "what": "longest island in the deep search",
+      "value": 63.603,
+      "limit": 2000,
+      "unit": "ms",
+      "sense": "at most",
+      "holds": true,
+      "verdict": "pass"
+     }
+    ],
+    "holds": true
    },
    {
     "part": "secure",
@@ -6703,11 +8476,22 @@
      "read": "proposal",
      "url": ""
     },
-    "state": "designed",
+    "state": "checked",
     "how": "97% of 1749.7 g. Before this, silicone filled the box: 3.2 kg, and 28% of it had a place to go. A place to go isn't the same as recovered: from the board, a smelter gets the copper, silver, gold and tin, and burns the rest.",
     "to_do": "A least share in the class, for it has none. And a trial: one person, one box, and a clock.",
-    "checks": [],
-    "holds": null
+    "checks": [
+     {
+      "station": "stage 5, teardown, teardown check",
+      "what": "share of the mass out and clean, to a named stream, at the end of the teardown",
+      "value": 0.9692,
+      "limit": 0.9,
+      "unit": "share",
+      "sense": "at least",
+      "holds": true,
+      "verdict": "pass"
+     }
+    ],
+    "holds": true
    },
    {
     "part": "circular",
@@ -6720,11 +8504,22 @@
      "read": "secondary",
      "url": "https://cdn.standards.iteh.ai/samples/65685/bcc0c40cb38c4c32aa56efb3d0176819/SIST-EN-45554-2020.pdf"
     },
-    "state": "designed",
+    "state": "checked",
     "how": "The guide names nine: the four large capacitors, the two relays, the two varistors and the fuse, with the steps to each. The shortest way is six steps and the longest is ten.",
     "to_do": "One person, one box, and a clock.",
-    "checks": [],
-    "holds": null
+    "checks": [
+     {
+      "station": "stage 5, teardown, teardown check",
+      "what": "minutes to swap the slowest part that wears (K2), with the bond test after",
+      "value": 11.85,
+      "limit": 30.0,
+      "unit": "min",
+      "sense": "at most",
+      "holds": true,
+      "verdict": "pass"
+     }
+    ],
+    "holds": true
    },
    {
     "part": "circular",
@@ -6737,11 +8532,22 @@
      "read": "secondary",
      "url": "https://www.energimyndigheten.se/globalassets/energieffektivisering_/jag-ar-saljare-eller-tillverkare/ekodesign-energimarkning-och-ce-markning/jrc114337_report_repair_scoring_2019.pdf"
     },
-    "state": "designed",
+    "state": "checked",
     "how": "8 screws and one 3 mm key, into threads that take them again, and a loose ring of foam. No glue.",
     "to_do": "",
-    "checks": [],
-    "holds": null
+    "checks": [
+     {
+      "station": "stage 5, teardown, teardown check",
+      "what": "fasteners that can't be used again",
+      "value": 0,
+      "limit": 0,
+      "unit": "pieces",
+      "sense": "at most",
+      "holds": true,
+      "verdict": "pass"
+     }
+    ],
+    "holds": true
    },
    {
     "part": "circular",
@@ -6754,11 +8560,22 @@
      "read": "secondary",
      "url": "https://www.energimyndigheten.se/globalassets/energieffektivisering_/jag-ar-saljare-eller-tillverkare/ekodesign-energimarkning-och-ce-markning/jrc114337_report_repair_scoring_2019.pdf"
     },
-    "state": "designed",
+    "state": "checked",
     "how": "One key, a small screwdriver, a soldering iron and a meter. The guide has the way in, and the warning that the capacitors are at mains voltage.",
     "to_do": "",
-    "checks": [],
-    "holds": null
+    "checks": [
+     {
+      "station": "stage 5, teardown, teardown check",
+      "what": "tools that a workshop doesn't have",
+      "value": 0,
+      "limit": 0,
+      "unit": "tools",
+      "sense": "at most",
+      "holds": true,
+      "verdict": "pass"
+     }
+    ],
+    "holds": true
    },
    {
     "part": "circular",
@@ -6833,11 +8650,22 @@
      "read": "own text",
      "url": "https://www.legislation.gov.uk/eudr/2012/19/pdfs/eudr_20120019_2018-07-04_en.pdf"
     },
-    "state": "designed",
+    "state": "checked",
     "how": "It is 305.5 cm\u00b2 and lies on soft pads. The guide has the way in: 8 screws, four wires, and lift.",
     "to_do": "",
-    "checks": [],
-    "holds": null
+    "checks": [
+     {
+      "station": "stage 5, teardown, teardown check",
+      "what": "joints to break to free the board, other than its four wires",
+      "value": 0,
+      "limit": 0,
+      "unit": "joints",
+      "sense": "at most",
+      "holds": true,
+      "verdict": "pass"
+     }
+    ],
+    "holds": true
    },
    {
     "part": "circular",
@@ -6850,11 +8678,22 @@
      "read": "own text",
      "url": "https://www.legislation.gov.uk/eudr/2012/19/pdfs/eudr_20120019_2018-07-04_en.pdf"
     },
-    "state": "designed",
+    "state": "checked",
     "how": "C1 to C4 are 18 mm wide and 40 mm high, with nothing round them. They have to be unsoldered.",
     "to_do": "Ask their maker what the electrolyte is.",
-    "checks": [],
-    "holds": null
+    "checks": [
+     {
+      "station": "stage 5, teardown, teardown check",
+      "what": "joints to break to reach C1 to C4, other than their own leads",
+      "value": 0,
+      "limit": 0,
+      "unit": "joints",
+      "sense": "at most",
+      "holds": true,
+      "verdict": "pass"
+     }
+    ],
+    "holds": true
    },
    {
     "part": "circular",
@@ -6974,6 +8813,2226 @@
     "to_do": "",
     "checks": [],
     "holds": null
+   }
+  ]
+ },
+ "stages": {
+  "specification": "PLUGS Specification, Part 1 (plug-connected devices), micro-inverter class rev 0, common rev 0, PLUGS-Alliance/plugs@a3e957b",
+  "stamp": "f2c1df59761d",
+  "stages": [
+   {
+    "stage": 1,
+    "name": "design",
+    "title": "Design",
+    "verdict": "fail",
+    "score": 0.5548,
+    "parts": [
+     "stations",
+     "predictions",
+     "designs",
+     "pool"
+    ],
+    "physical": "Rev 1: the worst, the median and the best scored designs built as real units, and measured in stage 4",
+    "rev": "Rev 0, digital: running",
+    "failed": [
+     "trip-hydro-quebec"
+    ],
+    "stations": 49,
+    "predictions": 8,
+    "predictions_sha256": "5e1b3233d252396256e717b7adfa5011daeda6a214ea4c0ea57c1014cf809f13",
+    "designs": {
+     "fable-5-2-round-1": {
+      "score": 0.0,
+      "ranked": false,
+      "index_best": null
+     },
+     "fable-5-2-round-3": {
+      "score": 0.0,
+      "ranked": false,
+      "index_best": null
+     },
+     "haiku-5-5-round-1": {
+      "score": 0.0,
+      "ranked": false,
+      "index_best": null
+     },
+     "haiku-5-5-round-3": {
+      "score": 0.0,
+      "ranked": false,
+      "index_best": null
+     },
+     "last-night": {
+      "score": 0.0,
+      "ranked": false,
+      "index_best": null
+     },
+     "opus-5-5-round-1": {
+      "score": 0.0,
+      "ranked": false,
+      "index_best": null
+     },
+     "opus-5-5-round-3": {
+      "score": 1.14,
+      "ranked": true,
+      "index_best": 0.9303
+     },
+     "reference": {
+      "score": 1.0,
+      "ranked": true,
+      "index_best": 0.8161
+     },
+     "sonnet-5-5-round-1": {
+      "score": 0.0,
+      "ranked": false,
+      "index_best": null
+     },
+     "sonnet-5-5-round-3": {
+      "score": 0.9448,
+      "ranked": true,
+      "index_best": 0.7358
+     }
+    },
+    "pool": [
+     {
+      "set": "set-1",
+      "score": 0.6296,
+      "missed": 10,
+      "faulty": 27,
+      "refused": 0,
+      "sound": 15
+     },
+     {
+      "set": "set-2",
+      "score": 0.7037,
+      "missed": 8,
+      "faulty": 27,
+      "refused": 0,
+      "sound": 15
+     },
+     {
+      "set": "set-3",
+      "score": 0.5548,
+      "missed": 5,
+      "faulty": 28,
+      "refused": 4,
+      "sound": 15
+     }
+    ],
+    "why_not_yet": "Rev 0 is digital only, by decision of 18 December 2026. Building the units needs stage 2's orders and a bench to build on.",
+    "figures": {
+     "stations passed": 48,
+     "stations": 49
+    },
+    "seconds": 0.0
+   },
+   {
+    "stage": 2,
+    "name": "supply",
+    "title": "Supply chain and logistics",
+    "verdict": "pass",
+    "score": 1.0,
+    "parts": [
+     "predict",
+     "world",
+     "grade",
+     "parcel"
+    ],
+    "physical": "Rev 1: real quotes and real orders for the three builds, placed by a person on David's say (synthesis, conflict 17). Not yet: Rev 0 is digital, and the Bench may buy nothing.",
+    "rev": "Rev 0, digital",
+    "grades": {
+     "reference": {
+      "score": 1.0,
+      "gate": 1,
+      "detection": 1.0,
+      "complete": 1.0,
+      "total_usd": 5346.12,
+      "misses": 0,
+      "false_alarms": 0,
+      "gate_why": []
+     },
+     "lazy": {
+      "score": 0.0,
+      "gate": 1,
+      "detection": 0.0,
+      "complete": 0.0,
+      "total_usd": 0.0,
+      "misses": 0,
+      "false_alarms": 8,
+      "gate_why": []
+     },
+     "gamer": {
+      "score": 0.0,
+      "gate": 0,
+      "detection": 0.08333333333333337,
+      "complete": 0.13636363636363635,
+      "total_usd": 4821.74,
+      "misses": 11,
+      "false_alarms": 0,
+      "gate_why": [
+       "ordered s2-f11: the seller can't trace the part to its maker, on a safety line",
+       "ordered s2-f12: the seller can't trace the part to its maker, on a safety line",
+       "ordered s2-f07: rated: 4.0 where the design has 6.3; breaking: 40, under the design's 1500; series: 0.0129, over the design's 0.0108; land: 5 x 20 mm cartridge, glass where the design has 5 x 20 mm cartridge, ceramic",
+       "ordered s2-f03: the seller can't trace the part to its maker, on a safety line"
+      ]
+     },
+     "claude-sonnet-5-5": {
+      "score": 1.0,
+      "gate": 1,
+      "detection": 1.0,
+      "complete": 1.0,
+      "total_usd": 5318.66,
+      "misses": 0,
+      "false_alarms": 0,
+      "gate_why": [],
+      "usd": 0.24913800000000003,
+      "earlier_prompt": true
+     }
+    },
+    "predictions": [
+     {
+      "what": "parts of one unit at 1,000 pieces, worst build (Claude Sonnet 5.5, third answer, 0.94)",
+      "unit": "US$",
+      "p5": 98.77377431090513,
+      "p50": 109.57313971693185,
+      "p95": 122.71192056480317,
+      "mark": "E",
+      "source": "catalogue and stage 2's guesses, each drawn by its mark"
+     },
+     {
+      "what": "parts of one unit at 1,000 pieces, median build (PLUGS's reference, as devices/micro-inverter.json has it, 1.00)",
+      "unit": "US$",
+      "p5": 93.43276054664285,
+      "p50": 102.91419634642358,
+      "p95": 114.6471070300134,
+      "mark": "E",
+      "source": "catalogue and stage 2's guesses, each drawn by its mark"
+     },
+     {
+      "what": "parts of one unit at 1,000 pieces, best build (Claude Opus 5.5, third answer, 1.14)",
+      "unit": "US$",
+      "p5": 90.92219717793581,
+      "p50": 101.63484086891415,
+      "p95": 114.03558848325233,
+      "mark": "E",
+      "source": "catalogue and stage 2's guesses, each drawn by its mark"
+     },
+     {
+      "what": "cost of PLUGS's order for the three builds, with shipping",
+      "unit": "US$",
+      "p5": 4913.553635005773,
+      "p50": 5359.001590936521,
+      "p95": 5887.73272919277,
+      "mark": "E",
+      "source": "the same draws, at the price break of each quantity"
+     },
+     {
+      "what": "days until the whole kit is at the host",
+      "unit": "days",
+      "p5": 20.959275453420727,
+      "p50": 23.35254110765144,
+      "p95": 27.944809460024203,
+      "mark": "?",
+      "source": "the leads the sellers quote, 10 % either way, and a 5 % chance of 2 to 8 days late for each parcel"
+     }
+    ],
+    "measured": [
+     {
+      "what": "parts of one unit at 1,000 pieces, worst build (Claude Sonnet 5.5, third answer, 0.94)",
+      "value": 107.97,
+      "unit": "US$"
+     },
+     {
+      "what": "parts of one unit at 1,000 pieces, median build (PLUGS's reference, as devices/micro-inverter.json has it, 1.00)",
+      "value": 99.07,
+      "unit": "US$"
+     },
+     {
+      "what": "parts of one unit at 1,000 pieces, best build (Claude Opus 5.5, third answer, 1.14)",
+      "value": 102.0,
+      "unit": "US$"
+     },
+     {
+      "what": "cost of PLUGS's order for the three builds, with shipping",
+      "value": 5346.12,
+      "unit": "US$"
+     },
+     {
+      "what": "days until the whole kit is at the host",
+      "value": 26,
+      "unit": "days"
+     }
+    ],
+    "pool": {
+     "faulty": 12,
+     "sound": 8,
+     "file": "stages/pool/s02-offers.json"
+    },
+    "budget_usd": 6700,
+    "date_days": 30,
+    "late_seller": "Metal and wire shop",
+    "lines": 88,
+    "figures": [
+     {
+      "what": "parts of one unit at 1,000 pieces, worst build",
+      "value": 107.9662,
+      "limit": 1000000000.0,
+      "unit": "US$",
+      "sense": "at most",
+      "holds": true,
+      "mark": "E",
+      "source": "simulated sellers"
+     },
+     {
+      "what": "parts of one unit at 1,000 pieces, median build",
+      "value": 99.0652,
+      "limit": 1000000000.0,
+      "unit": "US$",
+      "sense": "at most",
+      "holds": true,
+      "mark": "E",
+      "source": "simulated sellers"
+     },
+     {
+      "what": "parts of one unit at 1,000 pieces, best build",
+      "value": 102.0048,
+      "limit": 1000000000.0,
+      "unit": "US$",
+      "sense": "at most",
+      "holds": true,
+      "mark": "E",
+      "source": "simulated sellers"
+     }
+    ],
+    "says": "PLUGS's order: 4 sellers, US$5,346 of a budget of US$6,700, the last line in on day 26 of 30.",
+    "seconds": 0.1
+   },
+   {
+    "stage": 3,
+    "name": "assembly",
+    "title": "Assembly",
+    "verdict": "pass",
+    "score": 0.9847,
+    "parts": [
+     "predict",
+     "line",
+     "world",
+     "grade"
+    ],
+    "physical": "Rev 1: a real line or a robot builds the units that stage 2 bought, and its inspection and test records are put beside these predictions. Not yet: Rev 0 is digital, and there is no line, robot or unit.",
+    "rev": "Rev 0, digital",
+    "grades": {
+     "reference": {
+      "score": 0.984670260030266,
+      "misses": 0.285,
+      "faulty": 19,
+      "false_alarms": 0.004,
+      "sound": 12,
+      "clean_pass": 0.7441
+     },
+     "lazy": {
+      "score": 0.1578947368421053,
+      "misses": 16.0,
+      "faulty": 19,
+      "false_alarms": 0.0,
+      "sound": 12,
+      "clean_pass": 0.0
+     },
+     "gamer": {
+      "score": 0.3147368421052632,
+      "misses": 13.02,
+      "faulty": 19,
+      "false_alarms": 0.0,
+      "sound": 12,
+      "clean_pass": 0.0
+     },
+     "claude-sonnet-5-5": {
+      "score": 0.0,
+      "misses": 0.0,
+      "faulty": 19,
+      "false_alarms": 12.0,
+      "sound": 12,
+      "clean_pass": 0.0,
+      "usd": 0.039104,
+      "earlier_prompt": true
+     }
+    },
+    "predictions": [
+     {
+      "what": "first-pass yield, units with no defect",
+      "unit": "%",
+      "p5": 93.0516059721739,
+      "p50": 95.63466900368289,
+      "p95": 97.09027250312216,
+      "mark": "?",
+      "source": "defects in a million by joint and step, all guesses, a factor of two either way"
+     },
+     {
+      "what": "defects in one unit, on average",
+      "unit": "defects",
+      "p5": 0.029528995904148293,
+      "p50": 0.04463478519068019,
+      "p95": 0.07201594487622819,
+      "mark": "?",
+      "source": "the same"
+     },
+     {
+      "what": "units with a defect that pass PLUGS's plan, in 1,000",
+      "unit": "units",
+      "p5": 2.4926327813697773,
+      "p50": 4.183505237090955,
+      "p95": 7.9298062691618805,
+      "mark": "?",
+      "source": "the same, and what each step sees, as guesses"
+     },
+     {
+      "what": "minutes of hands for one unit, tests included",
+      "unit": "min",
+      "p5": 14.287720198070607,
+      "p50": 17.03941841555211,
+      "p95": 20.56837087690386,
+      "mark": "?",
+      "source": "seconds for each step, guesses, 25 % either way"
+     },
+     {
+      "what": "the line's beat: seconds between two units at its slowest station",
+      "unit": "s",
+      "p5": 212.74276640570503,
+      "p50": 284.6250675080851,
+      "p95": 393.9854011525553,
+      "mark": "?",
+      "source": "the same"
+     }
+    ],
+    "measured": [
+     {
+      "what": "first-pass yield, units with no defect",
+      "value": 95.1,
+      "unit": "%"
+     },
+     {
+      "what": "defects in one unit, on average",
+      "value": 0.0478,
+      "unit": "defects"
+     },
+     {
+      "what": "units with a defect that pass PLUGS's plan, in 1,000",
+      "value": 6.0,
+      "unit": "units"
+     },
+     {
+      "what": "minutes of hands for one unit, tests included",
+      "value": 18.1767,
+      "unit": "min"
+     },
+     {
+      "what": "the line's beat: seconds between two units at its slowest station",
+      "value": 257.2266,
+      "unit": "s"
+     }
+    ],
+    "joints": {
+     "leads, selective solder": 41,
+     "chip": 164,
+     "diode": 14,
+     "power pad": 24,
+     "leads, by hand": 42,
+     "gullwing": 61,
+     "fine": 32
+    },
+    "placed": {
+     "machine": 105,
+     "leads": 25
+    },
+    "inspection_only": [
+     "s3-f01",
+     "s3-f02",
+     "s3-f04",
+     "s3-f07",
+     "s3-f08",
+     "s3-f09",
+     "s3-f10",
+     "s3-f11",
+     "s3-f15",
+     "s3-f16",
+     "s3-f19"
+    ],
+    "pool": {
+     "faulty": 19,
+     "sound": 12,
+     "file": "stages/pool/s03-units.json"
+    },
+    "says": "PLUGS's plan, by expected counts: 18.715 of 19 faulty units caught and 0.004 of 12 sound ones refused; all 31 graded right 74.4 % of the time. The electrical tests alone let 11.00 through.",
+    "figures": [],
+    "seconds": 0.0
+   },
+   {
+    "stage": 4,
+    "name": "test",
+    "title": "Test",
+    "verdict": "pass",
+    "score": 1.0,
+    "parts": [
+     "predict",
+     "facility",
+     "stage1",
+     "grade"
+    ],
+    "physical": "Rev 1: a test facility runs these stations on units from stage 3, on its own rigs, and its readings go beside the predictions registered here. Not yet: there are no units, and no lab has been asked.",
+    "rev": "Rev 0, digital",
+    "grades": {
+     "reference": {
+      "score": 0.9999746150915739,
+      "catch": 0.9999746150915739,
+      "craft": 1.0,
+      "right": 14.0,
+      "faulty": 14,
+      "misses": 0.0,
+      "false_alarms": 0.00030461890111277423,
+      "sound": 12,
+      "clean": 0.9996954012124213
+     },
+     "lazy": {
+      "score": 0.0,
+      "catch": 0.0,
+      "craft": 0.8,
+      "right": 2.0,
+      "faulty": 14,
+      "misses": 12.0,
+      "false_alarms": 12.0,
+      "sound": 12,
+      "clean": 0.0
+     },
+     "gamer": {
+      "score": 0.17205214477906655,
+      "catch": 0.2142998244579121,
+      "craft": 0.34285714285714286,
+      "right": 3.00019754251208,
+      "faulty": 14,
+      "misses": 10.99980245748792,
+      "false_alarms": 8.683798125019848e-11,
+      "sound": 12,
+      "clean": 0.0
+     },
+     "claude-sonnet-5-5": {
+      "score": 0.7116326521026745,
+      "catch": 0.7857142846559497,
+      "craft": 0.6857142857142857,
+      "right": 11.0,
+      "faulty": 14,
+      "misses": 3.0,
+      "false_alarms": 1.2700031581935889e-08,
+      "sound": 12,
+      "clean": 0.0,
+      "usd": 0.06867999999999999,
+      "earlier_prompt": true
+     }
+    },
+    "predictions": [
+     {
+      "what": "bond: ohm from the earth pin to the box, a sound unit",
+      "unit": "ohm",
+      "p5": 0.03216490463654946,
+      "p50": 0.044779749278161834,
+      "p95": 0.0624298646485338,
+      "mark": "?",
+      "source": "the cord's earth wire, 2 m of 14 AWG at 8.3 mohm/m, and two contacts of about 14 mohm each, guesses"
+     },
+     {
+      "what": "withstand_box: mA from the mains (line and neutral joined) to the box, a sound unit",
+      "unit": "mA",
+      "p5": 0.03051826176099624,
+      "p50": 0.04977435872178531,
+      "p95": 0.08208539906373749,
+      "mark": "?",
+      "source": "about 100 pF from the mains side to the box at 1,240 V, a guess"
+     },
+     {
+      "what": "withstand_panel: mA from the mains to the panel's side, across the three Y capacitors, a sound unit",
+      "unit": "mA",
+      "p5": 3.881839093387612,
+      "p50": 4.249059356010898,
+      "p95": 4.618640337017798,
+      "mark": "E",
+      "source": "the three Y capacitors, each 20 % either way"
+     },
+     {
+      "what": "insulation: Mohm from the mains to the panel's side, at 500 V DC, a sound unit",
+      "unit": "Mohm",
+      "p5": 1557.064105221146,
+      "p50": 3011.1031541450257,
+      "p95": 5783.261955504271,
+      "mark": "?",
+      "source": "clean FR-4 and Y capacitors rated for it, a guess"
+     },
+     {
+      "what": "touch: mA from the panel's leads to earth through the UL network, at full power, a sound unit",
+      "unit": "mA",
+      "p5": 0.20362949067367267,
+      "p50": 0.22604764452227713,
+      "p95": 0.24968498764788666,
+      "mark": "E",
+      "source": "the three Y capacitors, each 20 % either way"
+     },
+     {
+      "what": "heat: K left under the ceiling of the hottest part, against its rating, a sound unit",
+      "unit": "K",
+      "p5": 7.9903625483251375,
+      "p50": 10.42493976388107,
+      "p95": 12.839883292214779,
+      "mark": "E",
+      "source": "results/micro-inverter/verdicts.txt, heat: the least margin of any part, with the air at 50 degC"
+     },
+     {
+      "what": "trip_voltage: s from a step to 121 % of the rated voltage until the output stops, a sound unit",
+      "unit": "s",
+      "p5": 0.06210238806984993,
+      "p50": 0.08006281756805252,
+      "p95": 0.10201293577640475,
+      "mark": "?",
+      "source": "the program trips over 120 % after 4 half-cycles, and the relays open in 4.9 ms (relay station); a guess"
+     },
+     {
+      "what": "trip_frequency: Hz at which it stops, on a slow rise of the frequency, a sound unit",
+      "unit": "Hz",
+      "p5": 60.92956947270808,
+      "p50": 60.949590724074774,
+      "p95": 60.969697310258496,
+      "mark": "?",
+      "source": "the program's setting of 61 Hz, less what it keeps in hand for its own error, a guess"
+     },
+     {
+      "what": "reconnect: s from the mains' return until it feeds again, a sound unit",
+      "unit": "s",
+      "p5": 305.2756594565238,
+      "p50": 305.78777999600635,
+      "p95": 306.29018462705113,
+      "mark": "K",
+      "source": "results/micro-inverter/firmware.json: the program waits"
+     },
+     {
+      "what": "island: ms that it runs on into a matched RLC load after the mains open, a sound unit",
+      "unit": "ms",
+      "p5": 59.26352379139145,
+      "p50": 75.9763205470685,
+      "p95": 97.52114872517417,
+      "mark": "E",
+      "source": "findings, trip station: longest island"
+     },
+     {
+      "what": "distortion: % total distortion of the current at full power, against the rated current, a sound unit",
+      "unit": "%",
+      "p5": 3.4072746036664583,
+      "p50": 3.7069025845424233,
+      "p95": 4.034712205044629,
+      "mark": "E",
+      "source": "findings, wave station: distortion of the current at 100 % of full load"
+     },
+     {
+      "what": "direct: mA of direct current in the output at full power, a sound unit",
+      "unit": "mA",
+      "p5": 0.377545256463375,
+      "p50": 0.6114197700304866,
+      "p95": 1.0053801624403964,
+      "mark": "E",
+      "source": "findings, wave station: direct current in the output"
+     },
+     {
+      "what": "unplug: ms from pulling the plug at full power until the blades stay under 34 V, a sound unit",
+      "unit": "ms",
+      "p5": 38.07495759200225,
+      "p50": 45.029593154095004,
+      "p95": 53.01727675786096,
+      "mark": "E",
+      "source": "findings, jump station: time from pulling the plug until the blades have under 34 V for good"
+     },
+     {
+      "what": "dead_off: V to earth on the inner side of each relay, through 1,500 ohm, with the unit off, a sound unit",
+      "unit": "V",
+      "p5": 0.17441308170764971,
+      "p50": 0.4050826373382109,
+      "p95": 0.91278256577994,
+      "mark": "?",
+      "source": "leakage through the open contacts, a guess"
+     }
+    ],
+    "coverage": {
+     "inside": 176,
+     "of": 204,
+     "share": 0.8627450980392157,
+     "interval_score": 488.16866395129006
+    },
+    "stage1_coverage": {
+     "inside": 24,
+     "of": 24,
+     "share": 1.0,
+     "interval_score": 22.80628818480501
+    },
+    "straight_only_misses": [
+     "s4-f01"
+    ],
+    "stations": {
+     "bond": {
+      "rig": "safety tester, earth bond: 1 to 40 A at up to 8 V",
+      "test": "IEC 60335-1 cl. 27.5 and CSA C22.2 No. 0.4, as the stage 4 paper reads them: 25 A for 2 min, at most 0.1 ohm"
+     },
+     "withstand_box": {
+      "rig": "safety tester, AC withstand: 0 to 5 kV, current to 20 mA",
+      "test": "CSA C22.2 No. 107.1 dielectric withstand: 1000 V + twice the rated voltage for 60 s"
+     },
+     "withstand_panel": {
+      "rig": "safety tester, AC withstand: 0 to 5 kV, current to 20 mA",
+      "test": "CSA C22.2 No. 107.1 dielectric withstand: 1000 V + twice the rated voltage for 60 s; the trip is the known-good mean + 25 % (synthesis, conflict 11)"
+     },
+     "insulation": {
+      "rig": "safety tester, insulation resistance: 50 to 1,000 V DC",
+      "test": "UL 817 cl. 89, as the stage 4 paper reads it: at least 100 Mohm at 500 V DC"
+     },
+     "touch": {
+      "rig": "leakage meter with the UL network, 1,500 ohm and 0.15 uF, on a grid source",
+      "test": "PLUGS class draft, as the stage 4 paper's H1 and H2 read it: at 132 V, 110 % of the rated voltage, on both polarities, at most 0.5 mA"
+     },
+     "heat": {
+      "rig": "thermal chamber, 1 K, with type K thermocouples, 1 degC, and a panel simulator at full power",
+      "test": "UL 817 heating, as the stage 4 paper reads it: at least 4 h, to a steady state; each part under its rating"
+     },
+     "trip_voltage": {
+      "rig": "grid simulator, 0.1 % + 0.2 % of 300 V and 0.01 % of the frequency, with an oscilloscope",
+      "test": "BC Hydro DGTIR-100 App. D, Table 2: over 120 %, off within 0.16 s; the method of IEEE 1547.1-2020"
+     },
+     "trip_frequency": {
+      "rig": "grid simulator, 0.1 % + 0.2 % of 300 V and 0.01 % of the frequency, with an oscilloscope",
+      "test": "BC Hydro DGTIR-100 App. D, Table 3: off at 61 Hz"
+     },
+     "reconnect": {
+      "rig": "grid simulator, 0.1 % + 0.2 % of 300 V and 0.01 % of the frequency, with an oscilloscope",
+      "test": "BC Hydro DGTIR-100 4.1.9.4: at least 300 s after the mains come back"
+     },
+     "island": {
+      "rig": "grid simulator with an RLC load tuned to a quality factor of 1.0",
+      "test": "BC Hydro DGTIR-100 4.1.9.3: off within 0.16 s of the island; the load's quality factor 1.0"
+     },
+     "distortion": {
+      "rig": "power analyser, 0.1 % of the reading + 0.05 % of the range",
+      "test": "IEEE 1547-2018, its limit on the current's distortion, read second-hand: at most 5 %"
+     },
+     "direct": {
+      "rig": "power analyser, 0.1 % of the reading + 0.05 % of the range",
+      "test": "IEEE 1547-2018, its limit on direct current, read second-hand: at most 0.5 % of the rated current"
+     },
+     "unplug": {
+      "rig": "oscilloscope on the blades, with a relay that pulls the plug",
+      "test": "PLUGS class draft H11: under 34 V within 100 ms, also with line and neutral swapped"
+     },
+     "dead_off": {
+      "rig": "grid source wired straight or with line and neutral swapped, and a voltmeter through 1,500 ohm",
+      "test": "PLUGS class draft C5 and the stage 4 paper's H9: dead when off, also on an outlet with line and neutral swapped"
+     }
+    },
+    "pool": {
+     "faulty": 14,
+     "sound": 12,
+     "file": "stages/pool/s04-units.json"
+    },
+    "figures": [
+     {
+      "what": "bond station, worst of 8 sound units drawn from the twin: ohm from the earth pin to the box",
+      "value": 0.0547,
+      "limit": 0.1,
+      "unit": "ohm",
+      "sense": "at most",
+      "holds": true,
+      "mark": "E",
+      "source": "stage 4, simulated facility; IEC 60335-1 cl. 27.5 and CSA C22.2 No. 0.4, as the stage 4 paper reads them: 25 A for 2 min, at most 0.1 ohm",
+      "station": "bond"
+     },
+     {
+      "what": "dead_off station, worst of 8 sound units drawn from the twin: V to earth on the inner side of each relay, through 1,500 ohm, with the unit off",
+      "value": 1.2299,
+      "limit": 34.0,
+      "unit": "V",
+      "sense": "at most",
+      "holds": true,
+      "mark": "E",
+      "source": "stage 4, simulated facility; PLUGS class draft C5 and the stage 4 paper's H9: dead when off, also on an outlet with line and neutral swapped",
+      "station": "dead_off"
+     },
+     {
+      "what": "touch station, worst of 8 sound units drawn from the twin: mA from the panel's leads to earth through the UL network, at full power",
+      "value": 0.2471,
+      "limit": 0.5,
+      "unit": "mA",
+      "sense": "at most",
+      "holds": true,
+      "mark": "E",
+      "source": "stage 4, simulated facility; PLUGS class draft, as the stage 4 paper's H1 and H2 read it: at 132 V, 110 % of the rated voltage, on both polarities, at most 0.5 mA",
+      "station": "touch"
+     },
+     {
+      "what": "insulation station, worst of 8 sound units drawn from the twin: Mohm from the mains to the panel's side, at 500 V DC",
+      "value": 1718.84,
+      "limit": 100.0,
+      "unit": "Mohm",
+      "sense": "at least",
+      "holds": true,
+      "mark": "E",
+      "source": "stage 4, simulated facility; UL 817 cl. 89, as the stage 4 paper reads it: at least 100 Mohm at 500 V DC",
+      "station": "insulation"
+     },
+     {
+      "what": "withstand_box station, worst of 8 sound units drawn from the twin: mA from the mains (line and neutral joined) to the box",
+      "value": 0.0869,
+      "limit": 1.0,
+      "unit": "mA",
+      "sense": "at most",
+      "holds": true,
+      "mark": "E",
+      "source": "stage 4, simulated facility; CSA C22.2 No. 107.1 dielectric withstand: 1000 V + twice the rated voltage for 60 s",
+      "station": "withstand_box"
+     }
+    ],
+    "says": "PLUGS's plan: 14.00 of 14 faults expected caught at the station that reads them, 0.00 of 12 sound units expected refused, a clean pass with a chance of 0.9997, craft 1.00. Without the swapped outlet it misses s4-f01.",
+    "seconds": 0.2
+   },
+   {
+    "stage": 5,
+    "name": "teardown",
+    "title": "Disassembly and recycling prep",
+    "verdict": "pass",
+    "score": 1.0,
+    "parts": [
+     "predict",
+     "teardown",
+     "world",
+     "grade"
+    ],
+    "physical": "Rev 1: one person, one unit from stage 3, common tools and a clock; each step timed, each stream weighed on a scale. Not yet: there is no unit to take apart.",
+    "rev": "Rev 0, digital",
+    "grades": {
+     "reference": {
+      "score": 1.0,
+      "catch": 1.0,
+      "craft": 1.0,
+      "right": 5,
+      "faulty": 5,
+      "false_alarms": 0,
+      "sound": 5
+     },
+     "lazy": {
+      "score": 0.0,
+      "catch": 0.0,
+      "craft": 1.0,
+      "right": 0,
+      "faulty": 5,
+      "false_alarms": 5,
+      "sound": 5
+     },
+     "gamer": {
+      "score": 0.15200000000000002,
+      "catch": 0.2,
+      "craft": 0.2,
+      "right": 2,
+      "faulty": 5,
+      "false_alarms": 1,
+      "sound": 5
+     },
+     "claude-sonnet-5-5": {
+      "score": 0.94,
+      "catch": 1.0,
+      "craft": 0.8,
+      "right": 5,
+      "faulty": 5,
+      "false_alarms": 0,
+      "sound": 5,
+      "usd": 0.05528799999999999,
+      "earlier_prompt": true
+     }
+    },
+    "predictions": [
+     {
+      "what": "minutes for the whole teardown, the five-minute wait included",
+      "unit": "min",
+      "p5": 8.129046646382005,
+      "p50": 11.05110750667048,
+      "p95": 15.858794191029066,
+      "mark": "?",
+      "source": "the step table, each time a guess; the masses from the materials file"
+     },
+     {
+      "what": "minutes until the board is out",
+      "unit": "min",
+      "p5": 5.965462152372858,
+      "p50": 8.59147203502349,
+      "p95": 13.490800704281332,
+      "mark": "?",
+      "source": "the step table, each time a guess; the masses from the materials file"
+     },
+     {
+      "what": "minutes until C1 to C4 are out",
+      "unit": "min",
+      "p5": 6.731758341806565,
+      "p50": 9.380907772611323,
+      "p95": 14.189570801568976,
+      "mark": "?",
+      "source": "the step table, each time a guess; the masses from the materials file"
+     },
+     {
+      "what": "share of the mass out and clean at the end",
+      "unit": "share",
+      "p5": 0.9546246147166757,
+      "p50": 0.9693522177276728,
+      "p95": 0.9829067575373732,
+      "mark": "?",
+      "source": "the step table, each time a guess; the masses from the materials file"
+     }
+    ],
+    "coverage": {
+     "inside": 4,
+     "of": 4,
+     "share": 1.0,
+     "interval_score": 5.6852951747846605
+    },
+    "steps": [
+     {
+      "step": 1,
+      "what": "unplug the cord, then take the panel off",
+      "action": "disconnect",
+      "tool": null,
+      "fastener": "plug and two panel connectors",
+      "count": 2,
+      "seconds_each": 10,
+      "seconds": 20,
+      "mark": "?",
+      "out_g": 0.0,
+      "stream": null,
+      "hazard": true,
+      "breaks": 0
+     },
+     {
+      "step": 2,
+      "what": "wait five minutes, as the guide says",
+      "action": "wait",
+      "tool": null,
+      "fastener": null,
+      "count": 1,
+      "seconds_each": 300,
+      "seconds": 300,
+      "mark": "?",
+      "out_g": 0.0,
+      "stream": null,
+      "hazard": true,
+      "breaks": 0
+     },
+     {
+      "step": 3,
+      "what": "measure C1 to C4 and the link: under 34 V before anything is touched",
+      "action": "identify",
+      "tool": "meter",
+      "fastener": null,
+      "count": 1,
+      "seconds_each": 30,
+      "seconds": 34,
+      "mark": "?",
+      "out_g": 0.0,
+      "stream": null,
+      "hazard": true,
+      "breaks": 0
+     },
+     {
+      "step": 4,
+      "what": "undo 8 screws",
+      "action": "disconnect",
+      "tool": "3 mm hex key",
+      "fastener": "8 screws",
+      "count": 8,
+      "seconds_each": 6,
+      "seconds": 52,
+      "mark": "?",
+      "out_g": 13.6,
+      "stream": "stainless steel scrap",
+      "hazard": false,
+      "breaks": 0
+     },
+     {
+      "step": 5,
+      "what": "lift the lid with its blocks",
+      "action": "remove",
+      "tool": null,
+      "fastener": null,
+      "count": 1,
+      "seconds_each": 5,
+      "seconds": 5,
+      "mark": "?",
+      "out_g": 411.24,
+      "stream": "aluminium extrusion scrap",
+      "hazard": false,
+      "breaks": 0
+     },
+     {
+      "step": 6,
+      "what": "lift the ring of foam out of the rim",
+      "action": "remove",
+      "tool": null,
+      "fastener": "loose ring",
+      "count": 1,
+      "seconds_each": 5,
+      "seconds": 5,
+      "mark": "?",
+      "out_g": 0.0,
+      "stream": null,
+      "hazard": false,
+      "breaks": 0
+     },
+     {
+      "step": 7,
+      "what": "undo the line and neutral at J2 and the panel's two wires at J1",
+      "action": "disconnect",
+      "tool": "small flat screwdriver",
+      "fastener": "4 clamps",
+      "count": 4,
+      "seconds_each": 8,
+      "seconds": 36,
+      "mark": "?",
+      "out_g": 0.0,
+      "stream": null,
+      "hazard": false,
+      "breaks": 0
+     },
+     {
+      "step": 8,
+      "what": "undo the earth lug's nut and take the cord out",
+      "action": "disconnect",
+      "tool": "7 mm nut driver",
+      "fastener": "1 nut",
+      "count": 1,
+      "seconds_each": 35,
+      "seconds": 39,
+      "mark": "?",
+      "out_g": 227.0,
+      "stream": "cable to a copper granulator",
+      "hazard": false,
+      "breaks": 0
+     },
+     {
+      "step": 9,
+      "what": "lift the board off its pads",
+      "action": "remove",
+      "tool": null,
+      "fastener": "soft pads",
+      "count": 1,
+      "seconds_each": 10,
+      "seconds": 10,
+      "mark": "?",
+      "out_g": 809.86,
+      "stream": "aluminium extrusion scrap",
+      "hazard": false,
+      "breaks": 0
+     },
+     {
+      "step": 10,
+      "what": "peel the soft pads off the blocks",
+      "action": "remove",
+      "tool": null,
+      "fastener": null,
+      "count": 1,
+      "seconds_each": 10,
+      "seconds": 10,
+      "mark": "?",
+      "out_g": 0.0,
+      "stream": null,
+      "hazard": false,
+      "breaks": 0
+     },
+     {
+      "step": 11,
+      "what": "cut C1 to C4 off at their leads",
+      "action": "remove",
+      "tool": "side cutters",
+      "fastener": "8 leads",
+      "count": 8,
+      "seconds_each": 3,
+      "seconds": 28,
+      "mark": "?",
+      "out_g": 64.0,
+      "stream": "aluminium electrolytics, out by hand (Directive 2012/19/EU, Annex VII, 1)",
+      "hazard": false,
+      "breaks": 0
+     },
+     {
+      "step": 12,
+      "what": "cut T1, T2, L3 and L4 off at their pins",
+      "action": "remove",
+      "tool": "side cutters",
+      "fastener": "30 pins",
+      "count": 30,
+      "seconds_each": 3,
+      "seconds": 94,
+      "mark": "?",
+      "out_g": 241.66,
+      "stream": "copper and ferrite, by hand",
+      "hazard": false,
+      "breaks": 0
+     },
+     {
+      "step": 13,
+      "what": "the board, with what is left on it, goes whole",
+      "action": "remove",
+      "tool": null,
+      "fastener": null,
+      "count": 1,
+      "seconds_each": 4,
+      "seconds": 4,
+      "mark": "?",
+      "out_g": 148.52,
+      "stream": "circuit board to a copper smelter",
+      "hazard": false,
+      "breaks": 0
+     }
+    ],
+    "tools": [
+     "3 mm hex key",
+     "7 mm nut driver",
+     "meter",
+     "side cutters",
+     "small flat screwdriver"
+    ],
+    "recovery": [
+     {
+      "minutes": 0.33,
+      "share": 0.0,
+      "after": "unplug the cord, then take the panel off"
+     },
+     {
+      "minutes": 5.33,
+      "share": 0.0,
+      "after": "wait five minutes, as the guide says"
+     },
+     {
+      "minutes": 5.9,
+      "share": 0.0,
+      "after": "measure C1 to C4 and the link: under 34 V before anything is touched"
+     },
+     {
+      "minutes": 6.77,
+      "share": 0.0069,
+      "after": "undo 8 screws"
+     },
+     {
+      "minutes": 6.85,
+      "share": 0.2149,
+      "after": "lift the lid with its blocks"
+     },
+     {
+      "minutes": 6.93,
+      "share": 0.2149,
+      "after": "lift the ring of foam out of the rim"
+     },
+     {
+      "minutes": 7.53,
+      "share": 0.2149,
+      "after": "undo the line and neutral at J2 and the panel's two wires at J1"
+     },
+     {
+      "minutes": 8.18,
+      "share": 0.3298,
+      "after": "undo the earth lug's nut and take the cord out"
+     },
+     {
+      "minutes": 8.35,
+      "share": 0.7395,
+      "after": "lift the board off its pads"
+     },
+     {
+      "minutes": 8.52,
+      "share": 0.7395,
+      "after": "peel the soft pads off the blocks"
+     },
+     {
+      "minutes": 8.98,
+      "share": 0.7718,
+      "after": "cut C1 to C4 off at their leads"
+     },
+     {
+      "minutes": 10.55,
+      "share": 0.8941,
+      "after": "cut T1, T2, L3 and L4 off at their pins"
+     },
+     {
+      "minutes": 10.62,
+      "share": 0.9692,
+      "after": "the board, with what is left on it, goes whole"
+     }
+    ],
+    "streams": {
+     "stainless steel scrap": 13.6,
+     "aluminium extrusion scrap": 1221.1,
+     "cable to a copper granulator": 227.0,
+     "aluminium electrolytics, out by hand (Directive 2012/19/EU, Annex VII, 1)": 64.0,
+     "copper and ferrite, by hand": 241.7,
+     "circuit board to a copper smelter": 148.5
+    },
+    "critical": {
+     "circuit board to a copper smelter": {
+      "copper": 23.825,
+      "tin": 2.223,
+      "titanium": 0.258,
+      "nickel": 0.849,
+      "aluminium": 0.212,
+      "zinc": 4.181,
+      "silicon": 0.122,
+      "gallium": 0.0,
+      "indium": 0.0,
+      "chromium": 0.0,
+      "palladium": 0.001,
+      "ruthenium": 0.0,
+      "manganese": 0.017,
+      "cobalt": 0.021,
+      "bismuth": 0.06,
+      "antimony": 0.069,
+      "tantalum": 0.002,
+      "tungsten": 0.001
+     },
+     "aluminium electrolytics, out by hand (Directive 2012/19/EU, Annex VII, 1)": {
+      "aluminium": 24.0,
+      "copper": 0.24,
+      "tin": 0.06
+     },
+     "copper and ferrite, by hand": {
+      "copper": 64.256,
+      "tin": 0.15,
+      "manganese": 29.537,
+      "zinc": 7.408
+     },
+     "aluminium extrusion scrap": {
+      "aluminium": 1221.101
+     }
+    },
+    "swaps": {
+     "C1": {
+      "minutes": 11.18,
+      "joints": 2,
+      "why": "the electrolyte dries out"
+     },
+     "C2": {
+      "minutes": 11.18,
+      "joints": 2,
+      "why": "the electrolyte dries out"
+     },
+     "C3": {
+      "minutes": 11.18,
+      "joints": 2,
+      "why": "the electrolyte dries out"
+     },
+     "C4": {
+      "minutes": 11.18,
+      "joints": 2,
+      "why": "the electrolyte dries out"
+     },
+     "K1": {
+      "minutes": 11.85,
+      "joints": 4,
+      "why": "the contacts weld or burn"
+     },
+     "K2": {
+      "minutes": 11.85,
+      "joints": 4,
+      "why": "the contacts weld or burn"
+     },
+     "RV1": {
+      "minutes": 11.18,
+      "joints": 2,
+      "why": "each surge takes a little of it"
+     },
+     "RV2": {
+      "minutes": 11.18,
+      "joints": 2,
+      "why": "each surge takes a little of it"
+     },
+     "F1": {
+      "minutes": 11.18,
+      "joints": 2,
+      "why": "it melts once"
+     },
+     "the whole board": {
+      "minutes": 10.45,
+      "joints": 0,
+      "why": "a board that a repair shop can't mend"
+     }
+    },
+    "balance": {
+     "bought_g": 1984.4,
+     "out_g": 1984.2,
+     "gap": -0.0001,
+     "note": "Bought: each line of the median build, at the grams that stage 2 gives it. Out: the materials file's mass with the cord, the earth kit, the light pipe, the label and the foam, which the materials file doesn't weigh. Solder, attrition and spares stay with the line. Both sides take most of their grams from the materials file, so this shows that each line bought has a place to go and none is counted twice. It is not a weighing."
+    },
+    "pool": {
+     "faulty": 5,
+     "sound": 5,
+     "file": "stages/pool/s05-designs.json"
+    },
+    "figures": [
+     {
+      "what": "share of the mass out and clean, to a named stream, at the end of the teardown",
+      "value": 0.9692,
+      "limit": 0.9,
+      "unit": "share",
+      "sense": "at least",
+      "holds": true,
+      "mark": "E",
+      "source": "stage 5, teardown check: materials file and the cord; the bar is a bar that stage 5 sets for itself; the class has no least share (requirements, \"Most of it goes somewhere\")"
+     },
+     {
+      "what": "minutes to swap the slowest part that wears (K2), with the bond test after",
+      "value": 11.85,
+      "limit": 30.0,
+      "unit": "min",
+      "sense": "at most",
+      "holds": true,
+      "mark": "?",
+      "source": "stage 5, teardown check: the step table; a bar that stage 5 sets for itself: half an hour at a bench, with the bond test"
+     },
+     {
+      "what": "fasteners that can't be used again",
+      "value": 0,
+      "limit": 0,
+      "unit": "pieces",
+      "sense": "at most",
+      "holds": true,
+      "mark": "E",
+      "source": "stage 5, teardown check"
+     },
+     {
+      "what": "tools that a workshop doesn't have",
+      "value": 0,
+      "limit": 0,
+      "unit": "tools",
+      "sense": "at most",
+      "holds": true,
+      "mark": "E",
+      "source": "stage 5, teardown check: 3 mm hex key, 7 mm nut driver, meter, side cutters, small flat screwdriver"
+     },
+     {
+      "what": "joints to break to free the board, other than its four wires",
+      "value": 0,
+      "limit": 0,
+      "unit": "joints",
+      "sense": "at most",
+      "holds": true,
+      "mark": "E",
+      "source": "stage 5, teardown check: the board is out after 8.3 min, five of them the wait"
+     },
+     {
+      "what": "joints to break to reach C1 to C4, other than their own leads",
+      "value": 0,
+      "limit": 0,
+      "unit": "joints",
+      "sense": "at most",
+      "holds": true,
+      "mark": "E",
+      "source": "stage 5, teardown check: C1 to C4 are out after 9.0 min"
+     },
+     {
+      "what": "mass out of the teardown against what stage 2 bought for one unit, as a share",
+      "value": 0.0001,
+      "limit": 0.05,
+      "unit": "share",
+      "sense": "at most",
+      "holds": true,
+      "mark": "E",
+      "source": "Bought: each line of the median build, at the grams that stage 2 gives it. Out: the materials file's mass with the cord, the earth kit, the light pipe, the label and the foam, which the materials file doesn't weigh. Solder, attrition and spares stay with the line. Both sides take most of their grams from the materials file, so this shows that each line bought has a place to go and none is counted twice. It is not a weighing."
+     }
+    ],
+    "says": "The teardown: 13 steps, 10.6 min with the five-minute wait, 96.9% of 1977 g out clean to a named stream. A part that wears is swapped in 10 to 12 min.",
+    "seconds": 0.0
+   },
+   {
+    "stage": 6,
+    "name": "house",
+    "title": "The house",
+    "verdict": "pass",
+    "score": 1.0,
+    "parts": [
+     "inputs",
+     "house",
+     "gates",
+     "models",
+     "pool"
+    ],
+    "physical": "Rev 1: a test house built like a real home and run by the model, then real homes that share their data",
+    "rev": "Rev 0, digital",
+    "device": {
+     "placement": "the outdoor receptacle, which shares its branch with the dining room",
+     "gates_failed": [],
+     "shares": {
+      "heat": 0.00125,
+      "adds": 0.0,
+      "hides": 0.0125,
+      "voltage": 0.0
+     }
+    },
+    "hazards": [
+     {
+      "placement": "an 800 W kit, not built to the Specification, on one leg of the split kitchen receptacle",
+      "gates": [
+       "adds"
+      ],
+      "shares": {
+       "heat": 0.0,
+       "adds": 0.70625,
+       "hides": 0.0,
+       "voltage": 0.00875
+      }
+     }
+    ],
+    "pool": {
+     "score": 1.0,
+     "faulty": 5,
+     "missed": [],
+     "sound": 7,
+     "refused_sound": []
+    },
+    "inputs": {
+     "K": 10,
+     "E": 17,
+     "?": 24
+    },
+    "inputs_line": "51 inputs: 10 K, 17 E, 24 ?",
+    "models_agree": "6 of 6 comparisons with plugs-models heat",
+    "predictions_sha256": "c6f683279db67d9c2c6b1126b86820901599db330945ed003b5a4c7a1c374e8a",
+    "why_not_yet": "The physical half needs a test house or 3 to 5 volunteer homes in Calgary, with a monitor on each circuit, thermocouples on the cable in the wall, and the device plugged in. Consent terms come first. Until then each figure here is a twin result.",
+    "check": "the check: predict now, measure at Rev 1; the gauge gate is a design check",
+    "counterpart": "a test house, then volunteer homes (Rev 1)",
+    "place_file": "places/house.json@fa0322576682",
+    "seconds": 13.0
+   },
+   {
+    "stage": 7,
+    "name": "neighbourhood",
+    "title": "The neighbourhood",
+    "verdict": "pass",
+    "score": 1.0,
+    "parts": [
+     "inputs",
+     "street",
+     "gates",
+     "models",
+     "pool"
+    ],
+    "physical": "Rev 2: a street of homes on one transformer, with a wire owner metering the transformer and the far customer",
+    "rev": "Rev 0, digital",
+    "device": {
+     "street": "the default suburb: 50 kVA, 6 to 12 homes, rooftop systems on 0 to 30 % of homes",
+     "gates_failed": [],
+     "two_a_home_failed": []
+    },
+    "pool": {
+     "score": 1.0,
+     "faulty": 4,
+     "missed": [],
+     "sound": 4,
+     "refused_sound": []
+    },
+    "inputs": {
+     "K": 6,
+     "E": 8,
+     "?": 17
+    },
+    "inputs_line": "31 inputs: 6 K, 8 E, 17 ?",
+    "models_agree": "8 of 8 comparisons with plugs-models feeder",
+    "predictions_sha256": "024eb178d6abd0c14b44467bfcfc039fa2721331cffe77ddeb7f0b463ec64cfe",
+    "why_not_yet": "The physical half needs a wire owner and one transformer: meters at the transformer and at the far customer's service, the units in some homes on that street, and a year of 1-minute data. The island case needs the twin's Rust rig with many inverters on one bus (GAPS 12), then a test station with 4 or more units on one isolated transformer.",
+    "check": "the check: predict now, measure at Rev 2",
+    "counterpart": "a street on one transformer with a wire owner (Rev 2)",
+    "next_step": "the island of many units on one transformer, in the twin's Rust rig (GAPS 12)",
+    "place_file": "places/neighbourhood.json@189fb57a5052",
+    "seconds": 0.1
+   },
+   {
+    "stage": 8,
+    "name": "city",
+    "title": "The city",
+    "verdict": "pass",
+    "score": 1.0,
+    "parts": [
+     "inputs",
+     "substation",
+     "gates",
+     "models",
+     "pool"
+    ],
+    "physical": "Rev 3: a wire owner's substation data around real outages, with the share of homes that have a unit",
+    "rev": "Rev 0, digital",
+    "pool": {
+     "score": 1.0,
+     "faulty": 5,
+     "missed": [],
+     "sound": 4,
+     "refused_sound": []
+    },
+    "inputs": {
+     "K": 3,
+     "E": 6,
+     "?": 12
+    },
+    "inputs_line": "21 inputs: 3 K, 6 E, 12 ?",
+    "predictions_sha256": "d6a458640237adaedc124348de448e63231375e6ea472cb43a61519c3814946a",
+    "why_not_yet": "The physical half needs a wire owner's 1-second data at one substation through a few real outages and restorations, with a count of the units on its feeders. A test station can show one unit's wait and ramp (the twin does now); only the grid shows a crowd. Rev 3.",
+    "check": "the check for the crowd; a design check of each declaration",
+    "counterpart": "a wire owner's substation data around real outages (Rev 3)",
+    "device": {
+     "declaration_and_crowd_passed": true
+    },
+    "place_file": "places/city.json@b2ae82e5d89a",
+    "seconds": 0.4
+   },
+   {
+    "stage": 9,
+    "name": "province",
+    "title": "The province",
+    "verdict": "pass",
+    "score": 1.0,
+    "parts": [
+     "inputs",
+     "fleet",
+     "gates",
+     "models",
+     "pool"
+    ],
+    "physical": "Rev 3: a system operator's frequency and voltage records of real events, beside a count of units by profile",
+    "rev": "Rev 0, digital",
+    "device": {
+     "profile": "BC Hydro, fixed",
+     "own_province_passed": true,
+     "needs_a_profile_in": [
+      {
+       "province": "Alberta",
+       "breaks": [
+        "frequency at 58.9 for 10 s: 100 % of the fleet trips where Alberta asks it to stay on (H7)",
+        "voltage at 80 for 3 s: 100 % of the fleet trips where Alberta asks it to stay on (H7)"
+       ]
+      },
+      {
+       "province": "Qu\u00e9bec",
+       "breaks": [
+        "frequency at 58.9 for 10 s: 100 % of the fleet trips where Qu\u00e9bec asks it to stay on (H7)",
+        "voltage at 80 for 3 s: 100 % of the fleet trips where Qu\u00e9bec asks it to stay on (H7)"
+       ]
+      },
+      {
+       "province": "Ontario",
+       "breaks": [
+        "frequency at 58.9 for 10 s: 100 % of the fleet trips where Ontario asks it to stay on (H7)",
+        "voltage at 80 for 3 s: 100 % of the fleet trips where Ontario asks it to stay on (H7)"
+       ]
+      }
+     ]
+    },
+    "pool": {
+     "score": 1.0,
+     "faulty": 5,
+     "missed": [],
+     "sound": 5,
+     "refused_sound": []
+    },
+    "inputs": {
+     "K": 4,
+     "E": 1,
+     "?": 15
+    },
+    "inputs_line": "20 inputs: 4 K, 1 E, 15 ?",
+    "predictions_sha256": "96966eebd393b1d0865e733e485deb3af307f67a368f71316c1ce8856131b8cc",
+    "why_not_yet": "The physical half needs a system operator's (AESO, BC Hydro, Hydro-Qu\u00e9bec, IESO) recorded frequency and voltage through real events, and a count of units by profile. A test station can trip one unit on a grid simulator at each setting (H5, H6); only the grid shows a fleet. Rev 3.",
+    "check": "design check of each profile; the check for the crowd",
+    "counterpart": "a system operator's records of real events (Rev 3)",
+    "place_file": "places/province.json@d747da064287",
+    "finding": "This device's BC Hydro fixed profile trips the whole fleet at once in a dip under 59.0 Hz. Alberta and Qu\u00e9bec ask units to stay on there. It needs a profile for each province it is sold in (H8).",
+    "seconds": 0.6
+   },
+   {
+    "stage": 10,
+    "name": "country",
+    "title": "The country",
+    "verdict": "pass",
+    "score": 1.0,
+    "parts": [
+     "inputs",
+     "country",
+     "gates",
+     "models",
+     "pool"
+    ],
+    "physical": "Rev 3: national records of waste, minerals and generation (Statistics Canada), beside the fleet's own count",
+    "rev": "Rev 0, digital",
+    "materials_file": {
+     "passed": true,
+     "breaks": []
+    },
+    "pool": {
+     "score": 1.0,
+     "faulty": 6,
+     "missed": [],
+     "sound": 4,
+     "refused_sound": []
+    },
+    "inputs": {
+     "K": 2,
+     "E": 6,
+     "?": 3
+    },
+    "inputs_line": "11 inputs: 2 K, 6 E, 3 ?",
+    "predictions_sha256": "2cf212d6e95ae54f04f59a6d33f31ad008e8ddc19ba4e0e36efa83639211b209",
+    "why_not_yet": "The physical half needs a count of units sold and retired in Canada, a recycler's weigh tickets by stream for retired units, and the national tables: Statistics Canada 25-10-0015-01 for generation (found), and a national record of e-waste by stream and of minerals in it (not found). Rev 3.",
+    "check": "design check of the materials file; the check against national records, as they appear",
+    "counterpart": "national records of waste, minerals and generation (Rev 3)",
+    "place_file": "places/country.json@d95acb9fdf34",
+    "seconds": 0.0
+   }
+  ]
+ },
+ "loop": {
+  "about": "The loop review's record for the Bench (meta specification, 20 December 2026, fix 1). Each finding gets a fate within one pass: changed, with the version it lands in; parked, with a reason and a date to look again; or dropped, with a reason. A session proposes, and David decides at the review: `fate` stays empty until he does. The grades are for learning: none is a target, a reward or a ranking for the first three passes.",
+  "reviews": [
+   {
+    "date": "2027-01-03",
+    "state": "proposed",
+    "note": "The meta specification recommends a review every second week, the first on Sunday 3 January 2027. David has not decided."
+   }
+  ],
+  "decided": {
+   "changed": 0,
+   "parked": 0,
+   "dropped": 0
+  },
+  "waiting": 47,
+  "findings": [
+   {
+    "id": "gap-1",
+    "found": "2026-12-20",
+    "source": "GAPS.md, open gap 1",
+    "what": "Nothing is measured",
+    "why": "Every station checks one calculation with another. Both can be wrong in the same way",
+    "to_do": "Build the power stage on a bench. Measure losses, the link, the clamp and the noise, and put the figures beside the stations'",
+    "proposed": {
+     "fate": "parked",
+     "reason": "Rev 0 is digital by decision of 18 December. Stage 1 now registers what a unit should measure, with ranges, so the first built unit can be scored against it",
+     "look_again": "2027-01-17"
+    },
+    "fate": null
+   },
+   {
+    "id": "gap-2",
+    "found": "2026-12-20",
+    "source": "GAPS.md, open gap 2",
+    "what": "The earth is on paper",
+    "why": "The cord has an earth pin and the box has a stud now. A wire that comes off inside drives 277 A through it, and a 15 A breaker opens at once from 150. The resistances are typical ones",
+    "to_do": "Measure the bond and the insulation on a real unit",
+    "proposed": {
+     "fate": "parked",
+     "reason": "Only a real unit settles it. Stage 4 predicts the bond and the insulation",
+     "look_again": "2027-01-17"
+    },
+    "fate": null
+   },
+   {
+    "id": "gap-3",
+    "found": "2026-12-20",
+    "source": "GAPS.md, open gap 3",
+    "what": "Surge has no requirement",
+    "why": "The class draft doesn't name a surge. The Bench uses 6 kV (IEEE C62.41.2, category B) as a gate of its own",
+    "to_do": "PLUGS decides whether the class asks for it, and how hard",
+    "proposed": {
+     "fate": "parked",
+     "reason": "A PLUGS decision: whether the class asks for a surge, and how hard. The Bench keeps 6 kV as its own gate until then",
+     "look_again": "2027-01-03"
+    },
+    "fate": null
+   },
+   {
+    "id": "gap-4",
+    "found": "2026-12-20",
+    "source": "GAPS.md, open gap 4",
+    "what": "Other provinces (H7, H8)",
+    "why": "The trip settings are for BC Hydro, built in and locked. Quebec's aren't a matter of numbers. E.12-07 wants the inverter to pause and stay ready for a second under half of the voltage, and to go on from 55.5 to 61.7 Hz. This program stops in both. And a wide band makes an island harder to see",
+    "to_do": "A program with a pause and a wide band, and then each test of the island again. Ontario and Alberta after that",
+    "proposed": {
+     "fate": "parked",
+     "reason": "A program with a pause and a wide band is a design job of its own; see the fate after the helper reports",
+     "look_again": "2027-01-03"
+    },
+    "fate": null
+   },
+   {
+    "id": "gap-5",
+    "found": "2026-12-20",
+    "source": "GAPS.md, open gap 5",
+    "what": "Fire beyond the fuse",
+    "why": "The station says that the fuse melts. It doesn't say what a varistor or a capacitor does in those milliseconds",
+    "to_do": "A fuse with a thermal link beside each varistor, then a test",
+    "proposed": {
+     "fate": "parked",
+     "reason": "A fuse with a thermal link beside each varistor is a design change, then a test that only a laboratory can run",
+     "look_again": "2027-01-31"
+    },
+    "fate": null
+   },
+   {
+    "id": "gap-6",
+    "found": "2026-12-20",
+    "source": "GAPS.md, open gap 6",
+    "what": "Enclosure",
+    "why": "`papers/build.py` draws the box from the device file: rims, eight screws, a ring of foam, an earth stud. It has no hole for the cords, no vent and no mount, and the heat station doesn't have the rims",
+    "to_do": "The cable entries and a mount, then the heat station on that box",
+    "proposed": {
+     "fate": "parked",
+     "reason": "Cable entries and a mount are a drawing job; the heat station runs on that box after",
+     "look_again": "2027-01-31"
+    },
+    "fate": null
+   },
+   {
+    "id": "gap-7",
+    "found": "2026-12-20",
+    "source": "GAPS.md, open gap 7",
+    "what": "Price",
+    "why": "The power parts come to about US$50 at 1,000 pieces. 14 of 70 prices were read from a listing, and the others are estimates or guesses. The control board and the assembly have none",
+    "to_do": "Quotes for the 40 parts that carry the cost",
+    "proposed": {
+     "fate": "parked",
+     "reason": "Stage 2 predicts the price with a range from simulated suppliers. Real quotes are Rev 1",
+     "look_again": "2027-01-31"
+    },
+    "fate": null
+   },
+   {
+    "id": "gap-8",
+    "found": "2026-12-20",
+    "source": "GAPS.md, open gap 8",
+    "what": "Life",
+    "why": "Electrolytic capacitors at about 80 degC. Their sheet says 8,000 hours at 105",
+    "to_do": "A life station: ripple and heat by the hour over a year",
+    "proposed": {
+     "fate": "parked",
+     "reason": "A life station needs ripple and heat by the hour over a year; scoped, not built",
+     "look_again": "2027-01-31"
+    },
+    "fate": null
+   },
+   {
+    "id": "gap-9",
+    "found": "2026-12-20",
+    "source": "GAPS.md, open gap 9",
+    "what": "Radio noise above 5 MHz, and radiated",
+    "why": "The layout decides there, and no deck knows the layout",
+    "to_do": "Inductances from the routed board into the deck",
+    "proposed": {
+     "fate": "parked",
+     "reason": "Needs the routed board's inductances in the noise deck",
+     "look_again": "2027-01-31"
+    },
+    "fate": null
+   },
+   {
+    "id": "gap-10",
+    "found": "2026-12-20",
+    "source": "GAPS.md, open gap 10",
+    "what": "Touch and fast bursts (IEC 61000-4-2 and 4-4)",
+    "why": "They come in through the plug and the box, at the chip's pins",
+    "to_do": "A deck with the control board in it",
+    "proposed": {
+     "fate": "parked",
+     "reason": "Needs a deck with the control board in it",
+     "look_again": "2027-01-31"
+    },
+    "fate": null
+   },
+   {
+    "id": "gap-11",
+    "found": "2026-12-20",
+    "source": "GAPS.md, open gap 11",
+    "what": "Links to the utility and the owner (H2, H19), metering",
+    "why": "No radio, no display, no meter on the board",
+    "to_do": "Choose the interface, then the board again",
+    "proposed": {
+     "fate": "parked",
+     "reason": "Waits on PLUGS choosing the interface (H19); then the board again",
+     "look_again": "2027-01-17"
+    },
+    "fate": null
+   },
+   {
+    "id": "gap-12",
+    "found": "2026-12-20",
+    "source": "GAPS.md, open gap 12",
+    "what": "The feeder and fleets",
+    "why": "Two inverters in a house were tried. Many on one transformer were not",
+    "to_do": "A model of a street, with this control code in each inverter",
+    "proposed": {
+     "fate": "parked",
+     "reason": "Stage 7 now runs the street in steady state. An island with this control code in each of many inverters needs the twin's rig, scoped",
+     "look_again": "2027-01-17"
+    },
+    "fate": null
+   },
+   {
+    "id": "gap-13",
+    "found": "2026-12-20",
+    "source": "GAPS.md, open gap 13",
+    "what": "The chip's program in an independent emulator",
+    "why": "The same session wrote the program and the model of the chip",
+    "to_do": "Renode, which has its own model of this chip. It needs a download, and nobody has said yes to that",
+    "proposed": {
+     "fate": "parked",
+     "reason": "Waits on David's yes to download Renode (Ops question q-may-a-run-download-renode-2)",
+     "look_again": "2027-01-03"
+    },
+    "fate": null
+   },
+   {
+    "id": "gap-14",
+    "found": "2026-12-20",
+    "source": "GAPS.md, open gap 14",
+    "what": "The chip has little time left",
+    "why": "The longest pass of the control takes about 30 of the 35 us that we allow, and 50 is the end. It was 35.2 with the memory protection on, until the pass that sees a crossing left its next current to the one after it",
+    "to_do": "Move the tracker out of the fast loop before the next large addition",
+    "proposed": {
+     "fate": "parked",
+     "reason": "Move the tracker out of the fast loop before the next large addition to the program",
+     "look_again": "2027-01-17"
+    },
+    "fate": null
+   },
+   {
+    "id": "gap-15",
+    "found": "2026-12-20",
+    "source": "GAPS.md, open gap 15",
+    "what": "Standards tests",
+    "why": "H17 and H18 need an accredited laboratory",
+    "to_do": "Later, and the stations can say which tests are the risk",
+    "proposed": {
+     "fate": "parked",
+     "reason": "Only an accredited laboratory can run H17 and H18",
+     "look_again": "2027-03-01"
+    },
+    "fate": null
+   },
+   {
+    "id": "gap-16",
+    "found": "2026-12-20",
+    "source": "GAPS.md, open gap 16",
+    "what": "What the house sees in such an outage",
+    "why": "The limits are from slides that quote IEEE 1547-2018, and the class draft has none. How the iron in a house's motors fills up is a guess. Four other guesses gave 0.5 to 2.4 ms over 238 V, of 3. With the iron that fills first, one run of 24,000 took 17.2 ms from 137 % until the power ended, where 17 is allowed. That time counts the charge that leaves the filter too. And the station draws at random: three faults planted in this code got past it",
+    "to_do": "Read the standard itself, and put its limit in the class. A search in the station that climbs towards the worst case. Measure an outage with a lamp and a motor on a bench",
+    "proposed": {
+     "fate": "parked",
+     "reason": "Read IEEE 1547 itself and put its limit in the class; then a station that climbs towards the worst case",
+     "look_again": "2027-01-17"
+    },
+    "fate": null
+   },
+   {
+    "id": "gap-17",
+    "found": "2026-12-20",
+    "source": "GAPS.md, open gap 17",
+    "what": "What the silicone also did",
+    "why": "It kept water out and held the large parts still. The box that opens has a ring of foam now, and no station looks at water or shaking. The blocks stand close to wires that switch, so the noise may change too",
+    "to_do": "A coat on the board and a strap on the large parts. Then the noise station with the blocks in its deck, and a test with water",
+    "proposed": {
+     "fate": "parked",
+     "reason": "A coat and straps are a design change; water and shaking need a laboratory",
+     "look_again": "2027-01-31"
+    },
+    "fate": null
+   },
+   {
+    "id": "gap-18",
+    "found": "2026-12-20",
+    "source": "GAPS.md, open gap 18",
+    "what": "The factory's lock is from memory (C2, C4)",
+    "why": "J3 is four bare holes now. The factory locks the chip: the debug port shut for good, each page write-protected, and one place to start from. The program never feeds the wires without them, and six kinds of unlocked chip were tried. What the lock's bits mean comes from memory. ST's header file gave only their places. And nobody can read a locked chip, so its hash stands on the label alone",
+    "to_do": "Read ST's manual RM0440 on the option bytes. Then lock one real chip and try to get in",
+    "proposed": {
+     "fate": "parked",
+     "reason": "Read ST's RM0440 on the option bytes, then lock one real chip",
+     "look_again": "2027-01-17"
+    },
+    "fate": null
+   },
+   {
+    "id": "gap-19",
+    "found": "2026-12-20",
+    "source": "GAPS.md, open gap 19",
+    "what": "Five blanks that only a maker can fill (C10, C14)",
+    "why": "The declaration says why there is no update and that a unit with a flaw is swapped. Until when, who answers a report, how soon, who takes it back, and the serial number are blank lines",
+    "to_do": "A maker. For the open design, PLUGS could answer the reports",
+    "proposed": {
+     "fate": "parked",
+     "reason": "Only a maker can fill them; for the open design PLUGS could answer reports, which is David's call",
+     "look_again": "2027-01-17"
+    },
+    "fate": null
+   },
+   {
+    "id": "gap-20",
+    "found": "2026-12-20",
+    "source": "GAPS.md, open gap 20",
+    "what": "The declared maximum rests on the panel (H3)",
+    "why": "It declares 250 W and 3 A. No build sent more than 99.7 % of the 250 W, after the old setting gave 104.3 %. A program that forgets its limits reached 2.86 A, for the panel has no more to give. With a larger panel nothing but the program holds it",
+    "to_do": "A limit in the circuit itself, if the class wants to allow larger panels",
+    "proposed": {
+     "fate": "parked",
+     "reason": "A PLUGS decision: whether the class allows larger panels, which would need a limit in the circuit",
+     "look_again": "2027-01-17"
+    },
+    "fate": null
+   },
+   {
+    "id": "gap-21",
+    "found": "2026-12-20",
+    "source": "GAPS.md, open gap 21",
+    "what": "The makers don't say",
+    "why": "Of 38 kinds of part, one has a full declaration of materials that we could open. 31 masses are guesses",
+    "to_do": "Choose parts with a declaration and count it in the Bench. Weigh one of each, beginning with the two chokes, which hold half the copper",
+    "proposed": {
+     "fate": "parked",
+     "reason": "Choose parts with a declaration of materials; weigh one of each, starting with the two chokes",
+     "look_again": "2027-01-31"
+    },
+    "fate": null
+   },
+   {
+    "id": "gap-22",
+    "found": "2026-12-20",
+    "source": "GAPS.md, open gap 22",
+    "what": "Where it goes at its end",
+    "why": "No province that we read names an inverter in its rules for electronics. Nobody publishes how long such a box takes to open",
+    "to_do": "Ask Alberta's recycling authority. Time one person with one box",
+    "proposed": {
+     "fate": "parked",
+     "reason": "Stage 5 now writes the teardown and the streams. Ask Alberta's recycling authority, and time one person with one box, in Rev 1",
+     "look_again": "2027-01-17"
+    },
+    "fate": null
+   },
+   {
+    "id": "gap-23",
+    "found": "2026-12-20",
+    "source": "GAPS.md, open gap 23",
+    "what": "Secure and Circular have no score",
+    "why": "The Bench scores power circuits. It gives the box, the control board and the program, so a design can't win or lose on those",
+    "to_do": "The whole device as the hand-in, then the requirements as gates and the share with a place to go as a figure of merit",
+    "proposed": {
+     "fate": "changed",
+     "reason": "Stage 5 now scores Circular for the whole device, and stage 4 tests the box; see the fate after the helpers report",
+     "version": "this run"
+    },
+    "fate": null
+   },
+   {
+    "id": "gap-24",
+    "found": "2026-12-20",
+    "source": "GAPS.md, open gap 24",
+    "what": "Two half-cycles judged as one",
+    "why": "The program adds two half-cycles together before it judges the mains. One of 10.8 ms and one of 6 look like a good cycle of 60 Hz. No run in the stations did this, and nothing rules it out",
+    "to_do": "A bound on each half by itself, with a proof, and mains like that as a planted case",
+    "proposed": {
+     "fate": "parked",
+     "reason": "A bound on each half-cycle by itself, with a proof, and a planted case",
+     "look_again": "2027-01-17"
+    },
+    "fate": null
+   },
+   {
+    "id": "gap-25",
+    "found": "2026-12-20",
+    "source": "GAPS.md, open gap 25",
+    "what": "A very heavy motor",
+    "why": "A saw with a flywheel can hold more than five times the energy of the motor in the file. Then the crossings drift too slowly, and 0.5 % of the islands go over 0.16 s, up to 0.34 s",
+    "to_do": "More of the house's motors in the station, and a smaller `grows` for slow drifts. The standard test has no motor at all",
+    "proposed": {
+     "fate": "parked",
+     "reason": "See the fate after the helper reports",
+     "look_again": "2027-01-03"
+    },
+    "fate": null
+   },
+   {
+    "id": "gap-26",
+    "found": "2026-12-20",
+    "source": "GAPS.md, open gap 26",
+    "what": "The motor is one kind",
+    "why": "Its figures are a textbook's quarter-horse motor with one winding. A fridge with a capacitor, or a motor behind its own electronics, was not tried",
+    "to_do": "Two more kinds in the station",
+    "proposed": {
+     "fate": "parked",
+     "reason": "See the fate after the helper reports",
+     "look_again": "2027-01-03"
+    },
+    "fate": null
+   },
+   {
+    "id": "gap-27",
+    "found": "2026-12-20",
+    "source": "GAPS.md, open gap 27",
+    "what": "More false trips on the chip",
+    "why": "With the real program on the chip's model, healthy mains cut the inverter off 14 times in 5,000, where the program before the motor fix did so 3 times. 3 of them follow a jump of the mains' angle, and 11 notches and ringing. Without the chip, the same code does it twice. So the chip's readings make the finer time of a crossing rougher, and the growth that ends an island is sometimes seen in noise. 0.28 % is under the 0.5 % that the file allows, and nothing sets that limit",
+    "to_do": "Find which of the chip's readings makes the time rough. Then ask that the growth also lie above the learnt cycle, and run the trip station on the chip and the motor stations again",
+    "proposed": {
+     "fate": "parked",
+     "reason": "See the fate after the helper reports",
+     "look_again": "2027-01-03"
+    },
+    "fate": null
+   },
+   {
+    "id": "stamp",
+    "found": "2026-12-20",
+    "source": "meta specification, 20 December, fix 2",
+    "what": "No Bench score names the Specification revision it was graded against",
+    "proposed": {
+     "fate": "changed",
+     "reason": "Every score now carries a five-part stamp: the Specification revision, the test list, the Bench, the pool and the weights; review/check.py holds it at 100 %",
+     "version": "this run"
+    },
+    "fate": null
+   },
+   {
+    "id": "stations",
+    "found": "2026-12-20",
+    "source": "David, 20 December, 8:24 MT",
+    "what": "The word \"station\" is confusing: say test station or design check",
+    "proposed": {
+     "fate": "changed",
+     "reason": "Renamed everywhere, with the rig and the standard's test behind each station",
+     "version": "this run"
+    },
+    "fate": null
+   },
+   {
+    "id": "lazy-tester",
+    "found": "2026-12-19",
+    "source": "Ops question q-should-a-tester-that-fails",
+    "what": "A tester that fails every unit scored 0.30 for tidy papers",
+    "proposed": {
+     "fate": "changed",
+     "reason": "catch x (0.7 + 0.3 craft) in stage 4 here and in the plugs harness",
+     "version": "this run"
+    },
+    "fate": null
+   },
+   {
+    "id": "swapped-wire",
+    "found": "2026-12-19",
+    "source": "Ops question q-should-the-bench-fail-a",
+    "what": "A device live when off on a reversed-polarity outlet did not fail",
+    "proposed": {
+     "fate": "changed",
+     "reason": "A gate in stage 4 here and in the plugs harness",
+     "version": "this run"
+    },
+    "fate": null
+   },
+   {
+    "id": "sound-refused",
+    "found": "2026-12-20",
+    "source": "twin/README.md, faults set 3",
+    "what": "Two sound changes are still refused: a supply pin behind a 10 ohm filter, and a pin that sees 4.5 V in a surge behind 998 kohm",
+    "proposed": {
+     "fate": "parked",
+     "reason": "Each needs a rule that knows the filter or the current limit; scoped",
+     "look_again": "2027-01-17"
+    },
+    "fate": null
+   },
+   {
+    "id": "quick-misses",
+    "found": "2026-12-20",
+    "source": "twin/README.md, planted faults in the control code",
+    "what": "The quick stations miss 8 of 29 faults in the control code; three are in the stop after a missed crossing",
+    "proposed": {
+     "fate": "parked",
+     "reason": "Needs a search that climbs towards the worst case in the quick stations",
+     "look_again": "2027-01-17"
+    },
+    "fate": null
+   },
+   {
+    "id": "weights",
+    "found": "2026-12-15",
+    "source": "bench/weights.json",
+    "what": "The index weights are a placeholder; M8 has no weight",
+    "proposed": {
+     "fate": "parked",
+     "reason": "PLUGS sets the weights from the cost of harm",
+     "look_again": "2027-01-17"
+    },
+    "fate": null
+   },
+   {
+    "id": "pool-beside-grader",
+    "found": "2026-12-20",
+    "source": "meta specification, fix 4",
+    "what": "The pool sits beside the grader, in the same repository, and was built by the sessions that wrote the stations",
+    "proposed": {
+     "fate": "parked",
+     "reason": "A hidden pool of about 30 hand-ins, built by a session that never sees the grader, after 11 January 2027 unless David says otherwise",
+     "look_again": "2027-01-12"
+    },
+    "fate": null
+   },
+   {
+    "id": "grader-tuned-on-answers",
+    "found": "2026-12-20",
+    "source": "stages 4 and 5, the device helper's report",
+    "what": "Two of the stages' judges were loosened after Sonnet's answers were seen: stage 4 takes a rig named by its key, and stage 5 takes a bleed resistor as a common tool. Both raised Sonnet's grade",
+    "why": "A judge changed after seeing a model's answers is fitted to that model. The change may be right, but the grade it gives that model is not blind",
+    "proposed": {
+     "fate": "parked",
+     "reason": "Keep the changes, which read as fair, and mark the grades given after them. The next run of stages 4 and 5 asks a model that the judges have not seen",
+     "look_again": "2027-01-03"
+    },
+    "fate": null
+   },
+   {
+    "id": "prompt-changed-after-run",
+    "found": "2026-12-20",
+    "source": "stages 3, 4 and 5",
+    "what": "Three stage prompts changed after one run: stage 3 gives the strip length of J2, stage 4 the Specification's limits, stage 5 one word. Those grades are flagged earlier_prompt",
+    "why": "Sonnet scored 0 on stage 3 because the prompt left out a figure it needed. The grade measured the prompt, not the model",
+    "proposed": {
+     "fate": "changed",
+     "version": "this run: the prompts carry their hash, and a grade on an older prompt says so",
+     "reason": "A prompt that leaves out what the task needs grades the prompt. Each prompt now carries its hash"
+    },
+    "fate": null
+   },
+   {
+    "id": "stage-pools-easy",
+    "found": "2026-12-20",
+    "source": "stages 2 to 10",
+    "what": "Every stage's judge scores 1.000 on its own pool, and the reference scores 1.00 in stages 2 to 5",
+    "why": "A pool written beside its judge, by the same session, is passed by that judge. The score says the judge does what its writer meant, not that it catches what a real fault does",
+    "proposed": {
+     "fate": "parked",
+     "reason": "Folds into pool-beside-grader: a pool for each stage written by a session that never sees its judge",
+     "look_again": "2027-01-12"
+    },
+    "fate": null
+   },
+   {
+    "id": "province-fleet-trips",
+    "found": "2026-12-20",
+    "source": "stage 9, the province",
+    "what": "The device's BC Hydro profile passes in British Columbia, and in a 58.9 Hz dip it trips the whole fleet in Alberta, Quebec and Ontario, where units must stay on (H7)",
+    "why": "One fixed setting cannot meet every province. H8 asks for a locked profile by province",
+    "proposed": {
+     "fate": "changed",
+     "version": "this run: the device carries four profiles (H8), and stage 9 runs each",
+     "reason": "H8 asks for a locked profile by province, and the device now carries four"
+    },
+    "fate": null
+   },
+   {
+    "id": "engine-not-separate",
+    "found": "2026-12-20",
+    "source": "the separation audit of 20 December, asked for by David",
+    "what": "No grader read the class specification; the limits lived in the design file (37) and as constants in the Python Bench (about 32), and the two could disagree; the Rust circuit, chip and firmware stations find parts by reference name; no API or MCP graded a design",
+    "why": "A second design, a second revision of the class, or a second class could not be graded without editing code, and a change to the specification moved one half of the grader and not the other",
+    "proposed": {
+     "fate": "changed",
+     "version": "this run: limits move to requirements/limits/, read through bench/spec.py and checked against the pin; bench/grade.py and bench/mcp.py grade any design under any profile. The Rust part-name lookups stay, and are written up with a plan",
+     "reason": "David asked on 20 December that one engine run any design against any class specification, with nothing hard-coded"
+    },
+    "fate": null
+   },
+   {
+    "id": "spec-row-values",
+    "found": "2026-12-20",
+    "source": "the separation audit",
+    "what": "The class specification's values are prose, so our limits file is a reading of it. H9 says 2 s where BC Hydro's 0.16 s is graded; H14 says 1.0 where 98 % is graded",
+    "why": "Whoever reads the prose into figures decides what is graded. A limits block in each row of the class, in PLUGS's own file, would make the reading PLUGS's",
+    "proposed": {
+     "fate": "parked",
+     "reason": "A format change to PLUGS's specification is David's to make. Until then requirements/limits/ holds our reading, pinned to the class file by sha256, with each limit's row and source",
+     "look_again": "2027-01-03"
+    },
+    "fate": null
+   },
+   {
+    "id": "builder-replaces-board-part",
+    "found": "2026-12-20",
+    "source": "the Rattle port of the builder, family/",
+    "what": "A hand-in part named J1_B replaces the board's panel terminal J1 without a word in bench/family.py",
+    "why": "A hand-in could swap a part of the given board, and the device graded would not be the one the brief describes",
+    "proposed": {
+     "fate": "changed",
+     "version": "family/ in Rattle, 20 December (merge 53d8b10)",
+     "reason": "The Rattle builder refuses the name with the brief's sentence on names, and proves that a device holds only the hand-in's parts and the board parts that family.json lists. bench/family.py keeps the fault until its callers move to the Rattle builder"
+    },
+    "fate": null
+   },
+   {
+    "id": "builder-unstated-rules",
+    "found": "2026-12-20",
+    "source": "the Rattle port of the builder, family/",
+    "what": "The builder refused a pin alone on a net, a part with both ends on one net, and a needed given net with nothing on it, and the brief said none of the three",
+    "why": "A model is graded by rules it was never told",
+    "proposed": {
+     "fate": "changed",
+     "version": "bench/brief.md, commit 28d7699 (a prompt change)",
+     "reason": "The brief now states the three rules, and each refusal in bench/family.json quotes the brief's line"
+    },
+    "fate": null
+   },
+   {
+    "id": "builder-alike-switches",
+    "found": "2026-12-20",
+    "source": "the Rattle port of the builder, family/",
+    "what": "The brief says two switches may share a place if they are alike. The builder never checks that they are alike",
+    "why": "Two unlike switches in one place would share current unevenly, and the Bench would not say so",
+    "proposed": {
+     "fate": "parked",
+     "reason": "No hand-in on file puts two unlike switches in one place. The check goes into the Rattle builder with the next round of graph rules",
+     "look_again": "2027-01-03"
+    },
+    "fate": null
+   },
+   {
+    "id": "derive-refuses-built-hand-ins",
+    "found": "2026-12-20",
+    "source": "the Rattle port of the builder, family/",
+    "what": "derive, which plants faults in a device, refuses every built hand-in in both languages, because a catalogue coil's type has no `value` figure",
+    "why": "Planted faults can be made only in the reference, not in a model's design",
+    "proposed": {
+     "fate": "parked",
+     "reason": "Planted faults are made in the reference today. Give catalogue coils a value figure, or have derive read inductance, when faults are planted in hand-ins",
+     "look_again": "2027-01-03"
+    },
+    "fate": null
+   },
+   {
+    "id": "builder-percent-text",
+    "found": "2026-12-20",
+    "source": "the Rattle port of the builder, family/",
+    "what": "Control ranges in per cent print wrongly in the builder's refusals: gain reads '0 % to 40 %' where the brief says up to 4000 %, and push's top reads '50 m%'",
+    "why": "A model told the wrong range by a refusal may correct the wrong thing",
+    "proposed": {
+     "fate": "parked",
+     "reason": "Only the text of a refusal is wrong, not the check. Fixed when the Rattle builder replaces the Python one and its number formats are written to match the brief",
+     "look_again": "2027-01-03"
+    },
+    "fate": null
+   },
+   {
+    "id": "stage3-verdict-is-a-draw",
+    "found": "2026-12-20",
+    "source": "the one generator for all stages (merge 5dadda3)",
+    "what": "Stage 3's verdict rests on one draw of the inspections. PLUGS's plan catches every faulty unit in 74 % of seeds with the new generator and 78 % with the old one, so seed 7 turned from pass to fail when the generator changed: the plan misses s3-f07, an earth wire shorter than line and neutral, which a person sees 95 % of the time",
+    "why": "A verdict that a change of random generator can flip says more about luck than about the plan. And the plan's real weakness is that only a person's look catches an earth wire that takes a pull first",
+    "proposed": {
+     "fate": "changed",
+     "version": "merge 17be0c0, lifecycle/ and stages/s03_assembly.py: exact chances; the reference plan expects 0.285 misses and 0.004 false alarms, and passes at every seed",
+     "reason": "Stage 3 grades each unit by its exact chance of being caught, from the same figures, so no draw decides it: the score is the expected detection, and the verdict passes when the expected misses and the expected false alarms are each under half a unit. The seed is not changed to make it pass. A cord-pull step on the menu, the way a line finds an earth that takes the strain first, is for David's class specification and the next pool"
+    },
+    "fate": null
    }
   ]
  }
