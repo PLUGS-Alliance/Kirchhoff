@@ -1,6 +1,6 @@
 # The chain end to end: what runs on what, 21 December 2026
 
-David asked for stock to be taken of the whole chain, from the parts on a board up to the country, against the aim that all of it is written in Rattle. The end state is in three plans: `STACK.md` (on the branch `whole-stack`), [`PROOF.md`](PROOF.md) and [`DATA-MODEL.md`](DATA-MODEL.md).
+David asked for stock to be taken of the whole chain, from the parts on a board up to the country, against the aim that all of it is written in Rattle. The end state is in three plans: `STACK.md` (on `main` since the evening of 21 December), [`PROOF.md`](PROOF.md) and [`DATA-MODEL.md`](DATA-MODEL.md).
 
 **The finding.** About 90 % of the code on `main` is Rattle: 105,600 of 117,000 lines that aren't blank. The two ends of the chain are the weak part. At the bottom, Rust's compiler makes the chip's program and ngspice does the circuit physics. At the top, the feeder, the city, the province and the country are simple sums, with no power flow.
 
@@ -27,7 +27,7 @@ Three words, used strictly:
 | Box and product files | Rattle and JavaScript | `main`. The mains cord is on `product-cord`, not merged | Checked, apart from the JavaScript |
 | Bench and stages 1 to 5 | Rattle, and 20 Python files (3,057 lines). 16 of them are gone on `whole-bench`, not merged | `main` | Gates and score formula proved, most of the rest checked. About 45 programs that start others have proofs off |
 | House: wiring and breakers | Rattle | `main` | Checked |
-| House: heat, sun, heat pump | Rattle | `whole-stack`, not merged | Heat law proved, the rest checked. 16 of 16 cases match GridLAB-D |
+| House: heat, sun, heat pump | Rattle | `main`, merged on the evening of 21 December | Heat law proved, the rest checked. 16 of 16 cases match GridLAB-D |
 | Feeder | Rattle: one formula on one leg | `main` | Checked |
 | City | Rattle: one load and one fleet | `main` | Checked |
 | Province | Rattle: drawn events, no grid dynamics | `main` | Checked |
@@ -45,7 +45,7 @@ Three words, used strictly:
 
 1. **A general processor.** Done as far as Renode can referee it, on `cortex-core`: the core, the interrupt controller, the protection unit and the watchdog, on three chip files.
 2. **The chip's other parts as kinds.** The parts are written, on `cortex-core`: clocks, supply, flash, ports, timers, converters and amplifier, so the G431 is a file. Left: join the device's bench to it, run every station on both chips side by side, and then `chip/` goes. The first run already found something: the device's program switches a converter on too soon after its calibration.
-3. **Merge what waits:** `whole-bench` (16 Python files gone), `whole-stack` (the house), `hq-jump` and `product-cord`. A trial merge of each into `main` showed clashing lines only for `whole-stack`, and `consolidate-dec21` has that one settled. None was built after the trial.
+3. **Merge what waits:** `whole-bench` (16 Python files gone), `hq-jump`, `product-cord` and `cortex-core`. `whole-stack` (the house) is merged. A trial merge of each into `main` showed clashing lines only for `whole-stack`, and `consolidate-dec21` has that one settled. None was built after the trial.
 4. **The device file split** as DATA-MODEL.md sorts it, and each station in a file. A second class of device needs this.
 5. **A sparse matrix solver.** The feeder and the circuit both need it.
 6. **The feeder's power flow,** checked against OpenDSS on the IEEE test feeders.
