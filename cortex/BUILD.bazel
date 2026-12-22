@@ -1,0 +1,16 @@
+load("@rattle//bazel:rules.bzl", "rattle_library", "rattle_test")
+
+rattle_library(
+    name = "cortex",
+    visibility = ["//visibility:public"],
+    deps = [
+        "//json",
+        "@rattle//library/std",
+    ],
+)
+
+rattle_test(
+    name = "cortex_test",
+    size = "small",
+    crate = ":cortex",
+)
