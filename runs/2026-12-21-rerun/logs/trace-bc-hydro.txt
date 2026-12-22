@@ -1,0 +1,2 @@
+on the code: the island lived 41.3 ms
+on the chip: the island lived 68.1 ms

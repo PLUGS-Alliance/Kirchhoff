@@ -4,17 +4,18 @@ A model gets a brief and a catalogue of 70 real parts. It answers with a list of
 builds the circuit, runs it through the twin's stations, and gives a score. No person is in the loop, and the model has no tools.
 
 ```
-bazel build --disk_cache=$HOME/.cache/kirchhoff-disk-cache //engine:score //engine:grade //ask //twin
+bazel build --disk_cache=$HOME/.cache/kirchhoff-disk-cache //engine:score //engine:grade //ask //twin //circuit_stations/cli:stations
 bazel-bin/engine/score bench/reference.json OUT                     PLUGS's reference, which sets the index of 1
 bazel-bin/ask/ask MODEL OUT --reference REF/score.json              one answer, scored
 bazel-bin/ask/ask MODEL OUT --reference REF/score.json --rounds 3   the model sees its verdicts and tries again
 bazel-bin/engine/grade devices/micro-inverter.json OUT              a whole device file, through the twin's stations
-python3 bench/stations.py devices/micro-inverter.json OUT           the circuit stations alone, for a whole device file
+bazel-bin/circuit_stations/cli/stations devices/micro-inverter.json OUT   the circuit stations alone, for a whole device file
 ```
 
 Run them from the repository's root. They need Docker with KiCad's image (ngspice runs in it, with no network).
-`bench/stations.py` needs numpy too. The engine (`engine/`, [ENGINE.md](../ENGINE.md)) took the place of `score.py`,
-`grade.py` and `mcp.py` on 21 December 2026, and `ask/` of `ask.py`.
+The engine (`engine/`, [ENGINE.md](../ENGINE.md)) took the place of `score.py`,
+`grade.py` and `mcp.py` on 21 December 2026, `ask/` of `ask.py`, `circuit_stations/` of `stations.py`, `deck.py`,
+`judge.py` and `solve.py`, `gates/` of `small.py`, and `spec/` of `spec.py`. No Python is left in `bench/`.
 
 ## How a design is scored
 
@@ -103,8 +104,8 @@ Sonnet had 1.31 until the margin under the noise limit counted. Opus gains most 
 | `catalogue/parts.json` | 70 parts with 942 figures. 708 were read on a sheet, 195 are estimates and 39 are guesses |
 | `family.json` | a hand-in to a device file, and the sums that follow from the parts: [`family/`](../family/README.md) reads it |
 | `functions.json`, `kinds.json`, `board.json` | the functions that a device needs, steady ratings and the control board's rules: [`gates/`](../gates/README.md) reads them |
-| `deck.py`, `solve.py`, `judge.py`, `stations.py` | the circuit for ngspice, and its verdicts |
-| `spec.py`, `small.py` | the Specification and the control board's check, for `stations.py` until it goes |
+| `circuit.json` | the circuit for ngspice and its verdicts: [`circuit_stations/`](../circuit_stations/README.md) reads it |
+| `compare.json` | what [`compare/`](../compare/README.md) lays beside the circuit check |
 | `last-night.json` | the inverter before its relays, as a hand-in |
 | `classspec.json`, `scorecard.json` | the class specification and the scorecard, which [`classspec/`](../classspec/README.md) makes: each score beside the run that it's from, the twin's own score and the class's requirements |
 | `faults/` | faults that another model wrote, and how many the stations caught: [`faults/`](../faults/README.md) is the program |

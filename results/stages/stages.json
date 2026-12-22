@@ -5,18 +5,18 @@
    "specification/classes/micro-inverter.json": "08be0db8ee2b8d31471fff7485829d655ea0d44022430b35fa31d1d564b95127",
    "specification/common.json": "b583be2918be0508564c13b184861b2d95b28370a1bd83d3189ca4cddfbb5820"
   },
-  "limits": "requirements/limits/micro-inverter.json@ef3bd5a77b68",
-  "tests": "requirements/micro-inverter.json@1802ac126bc7",
-  "bench": "170 files of graders@baa099bea7b6",
+  "limits": "requirements/limits/micro-inverter.json@f4b09d822cd3",
+  "tests": "requirements/micro-inverter.json@a0cc09408290",
+  "bench": "163 files of graders@d1b87d98727a",
   "pool": "26 files@d3c4df0bb354",
   "weights": "bench/weights.json@a7b1d300776e",
-  "id": "cdea74cedfbf",
+  "id": "3b91a1402051",
   "profile": "bc-hydro",
   "inputs": {
-   "engine/engine.json": "2f13afd6a3cbc37497afb894a988503eeb3f6077fce358d36e435b3102ba9b28",
+   "engine/engine.json": "bd0c042fe9426328f2dbe3c2f4083dc8c1dea4070cd0218c73a9d71ea84b251e",
    "requirements/specification.json": "7b1da46476db134e6701d016bb22f56bb8c4cd7a50576df2bac43a1563a54a09",
-   "requirements/limits/micro-inverter.json": "ef3bd5a77b689eef871d2e72ad0f4ea68a2f0fac456d87b3c5f3d0613279f6cd",
-   "requirements/micro-inverter.json": "1802ac126bc7605c746b1fb31ef657c048de8dd78a4ca58c2239ee13db743207",
+   "requirements/limits/micro-inverter.json": "f4b09d822cd38909813bc6ee3e84b129681dae22f918fd9cfb3b234aeaa0a55f",
+   "requirements/micro-inverter.json": "a0cc094082908a28fcfb03b284e0ad13201c7db788a8b9d4daa0c03128031e58",
    "bench/weights.json": "a7b1d300776e530db00a47b30460f4122faaf63e0ebfafaea2531ddc5074b381",
    "spec/core/BUILD.bazel": "dcdf80b2989baad8afbfc5b9612fe3ba0072e98a8feddd417674224fb56481d0",
    "json/BUILD.bazel": "3e1d7353537b05c724404d429460bd2025b7074f213082c9f4e2756605716056",
@@ -50,7 +50,7 @@
    "stage": 1,
    "name": "design",
    "title": "Design",
-   "verdict": "fail",
+   "verdict": "pass",
    "score": 0.5548,
    "parts": [
     "stations",
@@ -67,18 +67,18 @@
      "specification/classes/micro-inverter.json": "08be0db8ee2b8d31471fff7485829d655ea0d44022430b35fa31d1d564b95127",
      "specification/common.json": "b583be2918be0508564c13b184861b2d95b28370a1bd83d3189ca4cddfbb5820"
     },
-    "limits": "requirements/limits/micro-inverter.json@ef3bd5a77b68",
-    "tests": "requirements/micro-inverter.json@1802ac126bc7",
-    "bench": "170 files of graders@baa099bea7b6",
+    "limits": "requirements/limits/micro-inverter.json@f4b09d822cd3",
+    "tests": "requirements/micro-inverter.json@a0cc09408290",
+    "bench": "163 files of graders@d1b87d98727a",
     "pool": "26 files@d3c4df0bb354",
     "weights": "bench/weights.json@a7b1d300776e",
-    "id": "cdea74cedfbf",
+    "id": "3b91a1402051",
     "profile": "bc-hydro",
     "inputs": {
-     "engine/engine.json": "2f13afd6a3cbc37497afb894a988503eeb3f6077fce358d36e435b3102ba9b28",
+     "engine/engine.json": "bd0c042fe9426328f2dbe3c2f4083dc8c1dea4070cd0218c73a9d71ea84b251e",
      "requirements/specification.json": "7b1da46476db134e6701d016bb22f56bb8c4cd7a50576df2bac43a1563a54a09",
-     "requirements/limits/micro-inverter.json": "ef3bd5a77b689eef871d2e72ad0f4ea68a2f0fac456d87b3c5f3d0613279f6cd",
-     "requirements/micro-inverter.json": "1802ac126bc7605c746b1fb31ef657c048de8dd78a4ca58c2239ee13db743207",
+     "requirements/limits/micro-inverter.json": "f4b09d822cd38909813bc6ee3e84b129681dae22f918fd9cfb3b234aeaa0a55f",
+     "requirements/micro-inverter.json": "a0cc094082908a28fcfb03b284e0ad13201c7db788a8b9d4daa0c03128031e58",
      "bench/weights.json": "a7b1d300776e530db00a47b30460f4122faaf63e0ebfafaea2531ddc5074b381",
      "spec/core/BUILD.bazel": "dcdf80b2989baad8afbfc5b9612fe3ba0072e98a8feddd417674224fb56481d0",
      "json/BUILD.bazel": "3e1d7353537b05c724404d429460bd2025b7074f213082c9f4e2756605716056",
@@ -106,12 +106,10 @@
      "//place:stages": "not proved: it starts git and a model's program through //run, which calls the C library"
     }
    },
-   "failed": [
-    "trip-hydro-quebec"
-   ],
+   "failed": [],
    "stations": 49,
    "predictions": 8,
-   "predictions_sha256": "3b8fc592840dc85b02368a883d20b9e7394e19c54d2039a826273bb6519f4abb",
+   "predictions_sha256": "266b86376b05088c1b8ec41ae032e63f856d4c514ab84a4607448ea14b56595e",
    "designs": {
     "fable-5-2-round-1": {
      "score": 0.0,
@@ -192,7 +190,7 @@
    ],
    "why_not_yet": "Rev 0 is digital only, by decision of 18 December 2026. Building the units needs stage 2's orders and a bench to build on.",
    "figures": {
-    "stations passed": 48,
+    "stations passed": 49,
     "stations": 49
    },
    "seconds": 0.0
@@ -218,18 +216,18 @@
      "specification/classes/micro-inverter.json": "08be0db8ee2b8d31471fff7485829d655ea0d44022430b35fa31d1d564b95127",
      "specification/common.json": "b583be2918be0508564c13b184861b2d95b28370a1bd83d3189ca4cddfbb5820"
     },
-    "limits": "requirements/limits/micro-inverter.json@ef3bd5a77b68",
-    "tests": "requirements/micro-inverter.json@1802ac126bc7",
-    "bench": "170 files of graders@baa099bea7b6",
+    "limits": "requirements/limits/micro-inverter.json@f4b09d822cd3",
+    "tests": "requirements/micro-inverter.json@a0cc09408290",
+    "bench": "163 files of graders@d1b87d98727a",
     "pool": "26 files@d3c4df0bb354",
     "weights": "bench/weights.json@a7b1d300776e",
-    "id": "cdea74cedfbf",
+    "id": "3b91a1402051",
     "profile": "bc-hydro",
     "inputs": {
-     "engine/engine.json": "2f13afd6a3cbc37497afb894a988503eeb3f6077fce358d36e435b3102ba9b28",
+     "engine/engine.json": "bd0c042fe9426328f2dbe3c2f4083dc8c1dea4070cd0218c73a9d71ea84b251e",
      "requirements/specification.json": "7b1da46476db134e6701d016bb22f56bb8c4cd7a50576df2bac43a1563a54a09",
-     "requirements/limits/micro-inverter.json": "ef3bd5a77b689eef871d2e72ad0f4ea68a2f0fac456d87b3c5f3d0613279f6cd",
-     "requirements/micro-inverter.json": "1802ac126bc7605c746b1fb31ef657c048de8dd78a4ca58c2239ee13db743207",
+     "requirements/limits/micro-inverter.json": "f4b09d822cd38909813bc6ee3e84b129681dae22f918fd9cfb3b234aeaa0a55f",
+     "requirements/micro-inverter.json": "a0cc094082908a28fcfb03b284e0ad13201c7db788a8b9d4daa0c03128031e58",
      "bench/weights.json": "a7b1d300776e530db00a47b30460f4122faaf63e0ebfafaea2531ddc5074b381",
      "spec/core/BUILD.bazel": "dcdf80b2989baad8afbfc5b9612fe3ba0072e98a8feddd417674224fb56481d0",
      "json/BUILD.bazel": "3e1d7353537b05c724404d429460bd2025b7074f213082c9f4e2756605716056",
@@ -422,7 +420,7 @@
     }
    ],
    "says": "PLUGS's order: 4 sellers, US$5,346 of a budget of US$6,700, the last line in on day 26 of 30.",
-   "seconds": 0.1
+   "seconds": 0.0
   },
   {
    "stage": 3,
@@ -445,18 +443,18 @@
      "specification/classes/micro-inverter.json": "08be0db8ee2b8d31471fff7485829d655ea0d44022430b35fa31d1d564b95127",
      "specification/common.json": "b583be2918be0508564c13b184861b2d95b28370a1bd83d3189ca4cddfbb5820"
     },
-    "limits": "requirements/limits/micro-inverter.json@ef3bd5a77b68",
-    "tests": "requirements/micro-inverter.json@1802ac126bc7",
-    "bench": "170 files of graders@baa099bea7b6",
+    "limits": "requirements/limits/micro-inverter.json@f4b09d822cd3",
+    "tests": "requirements/micro-inverter.json@a0cc09408290",
+    "bench": "163 files of graders@d1b87d98727a",
     "pool": "26 files@d3c4df0bb354",
     "weights": "bench/weights.json@a7b1d300776e",
-    "id": "cdea74cedfbf",
+    "id": "3b91a1402051",
     "profile": "bc-hydro",
     "inputs": {
-     "engine/engine.json": "2f13afd6a3cbc37497afb894a988503eeb3f6077fce358d36e435b3102ba9b28",
+     "engine/engine.json": "bd0c042fe9426328f2dbe3c2f4083dc8c1dea4070cd0218c73a9d71ea84b251e",
      "requirements/specification.json": "7b1da46476db134e6701d016bb22f56bb8c4cd7a50576df2bac43a1563a54a09",
-     "requirements/limits/micro-inverter.json": "ef3bd5a77b689eef871d2e72ad0f4ea68a2f0fac456d87b3c5f3d0613279f6cd",
-     "requirements/micro-inverter.json": "1802ac126bc7605c746b1fb31ef657c048de8dd78a4ca58c2239ee13db743207",
+     "requirements/limits/micro-inverter.json": "f4b09d822cd38909813bc6ee3e84b129681dae22f918fd9cfb3b234aeaa0a55f",
+     "requirements/micro-inverter.json": "a0cc094082908a28fcfb03b284e0ad13201c7db788a8b9d4daa0c03128031e58",
      "bench/weights.json": "a7b1d300776e530db00a47b30460f4122faaf63e0ebfafaea2531ddc5074b381",
      "spec/core/BUILD.bazel": "dcdf80b2989baad8afbfc5b9612fe3ba0072e98a8feddd417674224fb56481d0",
      "json/BUILD.bazel": "3e1d7353537b05c724404d429460bd2025b7074f213082c9f4e2756605716056",
@@ -650,18 +648,18 @@
      "specification/classes/micro-inverter.json": "08be0db8ee2b8d31471fff7485829d655ea0d44022430b35fa31d1d564b95127",
      "specification/common.json": "b583be2918be0508564c13b184861b2d95b28370a1bd83d3189ca4cddfbb5820"
     },
-    "limits": "requirements/limits/micro-inverter.json@ef3bd5a77b68",
-    "tests": "requirements/micro-inverter.json@1802ac126bc7",
-    "bench": "170 files of graders@baa099bea7b6",
+    "limits": "requirements/limits/micro-inverter.json@f4b09d822cd3",
+    "tests": "requirements/micro-inverter.json@a0cc09408290",
+    "bench": "163 files of graders@d1b87d98727a",
     "pool": "26 files@d3c4df0bb354",
     "weights": "bench/weights.json@a7b1d300776e",
-    "id": "cdea74cedfbf",
+    "id": "3b91a1402051",
     "profile": "bc-hydro",
     "inputs": {
-     "engine/engine.json": "2f13afd6a3cbc37497afb894a988503eeb3f6077fce358d36e435b3102ba9b28",
+     "engine/engine.json": "bd0c042fe9426328f2dbe3c2f4083dc8c1dea4070cd0218c73a9d71ea84b251e",
      "requirements/specification.json": "7b1da46476db134e6701d016bb22f56bb8c4cd7a50576df2bac43a1563a54a09",
-     "requirements/limits/micro-inverter.json": "ef3bd5a77b689eef871d2e72ad0f4ea68a2f0fac456d87b3c5f3d0613279f6cd",
-     "requirements/micro-inverter.json": "1802ac126bc7605c746b1fb31ef657c048de8dd78a4ca58c2239ee13db743207",
+     "requirements/limits/micro-inverter.json": "f4b09d822cd38909813bc6ee3e84b129681dae22f918fd9cfb3b234aeaa0a55f",
+     "requirements/micro-inverter.json": "a0cc094082908a28fcfb03b284e0ad13201c7db788a8b9d4daa0c03128031e58",
      "bench/weights.json": "a7b1d300776e530db00a47b30460f4122faaf63e0ebfafaea2531ddc5074b381",
      "spec/core/BUILD.bazel": "dcdf80b2989baad8afbfc5b9612fe3ba0072e98a8feddd417674224fb56481d0",
      "json/BUILD.bazel": "3e1d7353537b05c724404d429460bd2025b7074f213082c9f4e2756605716056",
@@ -786,9 +784,9 @@
     {
      "what": "heat: K left under the ceiling of the hottest part, against its rating, a sound unit",
      "unit": "K",
-     "p5": 7.9903625483251375,
-     "p50": 10.42493976388107,
-     "p95": 12.839883292214779,
+     "p5": 2.283220296241662,
+     "p50": 4.374537497492028,
+     "p95": 6.233147541935978,
      "mark": "E",
      "source": "results/micro-inverter/verdicts.txt, heat: the least margin of any part, with the air at 50 degC"
     },
@@ -822,9 +820,9 @@
     {
      "what": "island: ms that it runs on into a matched RLC load after the mains open, a sound unit",
      "unit": "ms",
-     "p5": 59.26352379139145,
-     "p50": 75.9763205470685,
-     "p95": 97.52114872517417,
+     "p5": 61.1397170689764,
+     "p50": 78.3816156214521,
+     "p95": 100.60852038239435,
      "mark": "E",
      "source": "findings, trip station: longest island"
     },
@@ -866,16 +864,16 @@
     }
    ],
    "coverage": {
-    "inside": 176,
+    "inside": 166,
     "of": 204,
-    "share": 0.8627450980392157,
-    "interval_score": 488.16866395129006
+    "share": 0.8137254901960784,
+    "interval_score": 493.0853589804036
    },
    "stage1_coverage": {
     "inside": 24,
     "of": 24,
     "share": 1.0,
-    "interval_score": 22.80628818480501
+    "interval_score": 23.335996990828104
    },
    "straight_only_misses": [
     "s4-f01"
@@ -1024,18 +1022,18 @@
      "specification/classes/micro-inverter.json": "08be0db8ee2b8d31471fff7485829d655ea0d44022430b35fa31d1d564b95127",
      "specification/common.json": "b583be2918be0508564c13b184861b2d95b28370a1bd83d3189ca4cddfbb5820"
     },
-    "limits": "requirements/limits/micro-inverter.json@ef3bd5a77b68",
-    "tests": "requirements/micro-inverter.json@1802ac126bc7",
-    "bench": "170 files of graders@baa099bea7b6",
+    "limits": "requirements/limits/micro-inverter.json@f4b09d822cd3",
+    "tests": "requirements/micro-inverter.json@a0cc09408290",
+    "bench": "163 files of graders@d1b87d98727a",
     "pool": "26 files@d3c4df0bb354",
     "weights": "bench/weights.json@a7b1d300776e",
-    "id": "cdea74cedfbf",
+    "id": "3b91a1402051",
     "profile": "bc-hydro",
     "inputs": {
-     "engine/engine.json": "2f13afd6a3cbc37497afb894a988503eeb3f6077fce358d36e435b3102ba9b28",
+     "engine/engine.json": "bd0c042fe9426328f2dbe3c2f4083dc8c1dea4070cd0218c73a9d71ea84b251e",
      "requirements/specification.json": "7b1da46476db134e6701d016bb22f56bb8c4cd7a50576df2bac43a1563a54a09",
-     "requirements/limits/micro-inverter.json": "ef3bd5a77b689eef871d2e72ad0f4ea68a2f0fac456d87b3c5f3d0613279f6cd",
-     "requirements/micro-inverter.json": "1802ac126bc7605c746b1fb31ef657c048de8dd78a4ca58c2239ee13db743207",
+     "requirements/limits/micro-inverter.json": "f4b09d822cd38909813bc6ee3e84b129681dae22f918fd9cfb3b234aeaa0a55f",
+     "requirements/micro-inverter.json": "a0cc094082908a28fcfb03b284e0ad13201c7db788a8b9d4daa0c03128031e58",
      "bench/weights.json": "a7b1d300776e530db00a47b30460f4122faaf63e0ebfafaea2531ddc5074b381",
      "spec/core/BUILD.bazel": "dcdf80b2989baad8afbfc5b9612fe3ba0072e98a8feddd417674224fb56481d0",
      "json/BUILD.bazel": "3e1d7353537b05c724404d429460bd2025b7074f213082c9f4e2756605716056",
@@ -1622,18 +1620,18 @@
      "specification/classes/micro-inverter.json": "08be0db8ee2b8d31471fff7485829d655ea0d44022430b35fa31d1d564b95127",
      "specification/common.json": "b583be2918be0508564c13b184861b2d95b28370a1bd83d3189ca4cddfbb5820"
     },
-    "limits": "requirements/limits/micro-inverter.json@ef3bd5a77b68",
-    "tests": "requirements/micro-inverter.json@1802ac126bc7",
-    "bench": "170 files of graders@baa099bea7b6",
+    "limits": "requirements/limits/micro-inverter.json@f4b09d822cd3",
+    "tests": "requirements/micro-inverter.json@a0cc09408290",
+    "bench": "163 files of graders@d1b87d98727a",
     "pool": "26 files@d3c4df0bb354",
     "weights": "bench/weights.json@a7b1d300776e",
-    "id": "cdea74cedfbf",
+    "id": "3b91a1402051",
     "profile": "bc-hydro",
     "inputs": {
-     "engine/engine.json": "2f13afd6a3cbc37497afb894a988503eeb3f6077fce358d36e435b3102ba9b28",
+     "engine/engine.json": "bd0c042fe9426328f2dbe3c2f4083dc8c1dea4070cd0218c73a9d71ea84b251e",
      "requirements/specification.json": "7b1da46476db134e6701d016bb22f56bb8c4cd7a50576df2bac43a1563a54a09",
-     "requirements/limits/micro-inverter.json": "ef3bd5a77b689eef871d2e72ad0f4ea68a2f0fac456d87b3c5f3d0613279f6cd",
-     "requirements/micro-inverter.json": "1802ac126bc7605c746b1fb31ef657c048de8dd78a4ca58c2239ee13db743207",
+     "requirements/limits/micro-inverter.json": "f4b09d822cd38909813bc6ee3e84b129681dae22f918fd9cfb3b234aeaa0a55f",
+     "requirements/micro-inverter.json": "a0cc094082908a28fcfb03b284e0ad13201c7db788a8b9d4daa0c03128031e58",
      "bench/weights.json": "a7b1d300776e530db00a47b30460f4122faaf63e0ebfafaea2531ddc5074b381",
      "spec/core/BUILD.bazel": "dcdf80b2989baad8afbfc5b9612fe3ba0072e98a8feddd417674224fb56481d0",
      "json/BUILD.bazel": "3e1d7353537b05c724404d429460bd2025b7074f213082c9f4e2756605716056",
@@ -1699,12 +1697,12 @@
    },
    "inputs_line": "51 inputs: 10 K, 17 E, 24 ?",
    "models_agree": "6 of 6 comparisons with plugs-models heat",
-   "predictions_sha256": "ae5bca95a7ac574cc999600e8345e255c8e8b5c78abb4265d5278fc97d5fd058",
+   "predictions_sha256": "041e5e577e2468e96e2ae01fd8d82dc885184893cd37d16501f137282cf18e93",
    "why_not_yet": "The physical half needs a test house or 3 to 5 volunteer homes in Calgary, with a monitor on each circuit, thermocouples on the cable in the wall, and the device plugged in. Consent terms come first. Until then each figure here is a twin result.",
    "check": "the check: predict now, measure at Rev 1; the gauge gate is a design check",
    "counterpart": "a test house, then volunteer homes (Rev 1)",
    "place_file": "places/house.json@5e950135307c",
-   "seconds": 4.0
+   "seconds": 2.8
   },
   {
    "stage": 7,
@@ -1728,18 +1726,18 @@
      "specification/classes/micro-inverter.json": "08be0db8ee2b8d31471fff7485829d655ea0d44022430b35fa31d1d564b95127",
      "specification/common.json": "b583be2918be0508564c13b184861b2d95b28370a1bd83d3189ca4cddfbb5820"
     },
-    "limits": "requirements/limits/micro-inverter.json@ef3bd5a77b68",
-    "tests": "requirements/micro-inverter.json@1802ac126bc7",
-    "bench": "170 files of graders@baa099bea7b6",
+    "limits": "requirements/limits/micro-inverter.json@f4b09d822cd3",
+    "tests": "requirements/micro-inverter.json@a0cc09408290",
+    "bench": "163 files of graders@d1b87d98727a",
     "pool": "26 files@d3c4df0bb354",
     "weights": "bench/weights.json@a7b1d300776e",
-    "id": "cdea74cedfbf",
+    "id": "3b91a1402051",
     "profile": "bc-hydro",
     "inputs": {
-     "engine/engine.json": "2f13afd6a3cbc37497afb894a988503eeb3f6077fce358d36e435b3102ba9b28",
+     "engine/engine.json": "bd0c042fe9426328f2dbe3c2f4083dc8c1dea4070cd0218c73a9d71ea84b251e",
      "requirements/specification.json": "7b1da46476db134e6701d016bb22f56bb8c4cd7a50576df2bac43a1563a54a09",
-     "requirements/limits/micro-inverter.json": "ef3bd5a77b689eef871d2e72ad0f4ea68a2f0fac456d87b3c5f3d0613279f6cd",
-     "requirements/micro-inverter.json": "1802ac126bc7605c746b1fb31ef657c048de8dd78a4ca58c2239ee13db743207",
+     "requirements/limits/micro-inverter.json": "f4b09d822cd38909813bc6ee3e84b129681dae22f918fd9cfb3b234aeaa0a55f",
+     "requirements/micro-inverter.json": "a0cc094082908a28fcfb03b284e0ad13201c7db788a8b9d4daa0c03128031e58",
      "bench/weights.json": "a7b1d300776e530db00a47b30460f4122faaf63e0ebfafaea2531ddc5074b381",
      "spec/core/BUILD.bazel": "dcdf80b2989baad8afbfc5b9612fe3ba0072e98a8feddd417674224fb56481d0",
      "json/BUILD.bazel": "3e1d7353537b05c724404d429460bd2025b7074f213082c9f4e2756605716056",
@@ -1786,13 +1784,13 @@
    },
    "inputs_line": "31 inputs: 6 K, 8 E, 17 ?",
    "models_agree": "8 of 8 comparisons with plugs-models feeder",
-   "predictions_sha256": "f9bcc9c16cc2f6951c31c9fa1c9836185dcd20edc0b3cf96cffc3283ca468b79",
+   "predictions_sha256": "0acff505a82cb2e30d480d30fd4677e90c39325f0e7cb80dce1a25598cb5bf08",
    "why_not_yet": "The physical half needs a wire owner and one transformer: meters at the transformer and at the far customer's service, the units in some homes on that street, and a year of 1-minute data. The island case needs the twin's Rust rig with many inverters on one bus (GAPS 12), then a test station with 4 or more units on one isolated transformer.",
    "check": "the check: predict now, measure at Rev 2",
    "counterpart": "a street on one transformer with a wire owner (Rev 2)",
    "next_step": "the island of many units on one transformer, in the twin's Rust rig (GAPS 12)",
    "place_file": "places/neighbourhood.json@814df35da666",
-   "seconds": 0.1
+   "seconds": 0.0
   },
   {
    "stage": 8,
@@ -1816,18 +1814,18 @@
      "specification/classes/micro-inverter.json": "08be0db8ee2b8d31471fff7485829d655ea0d44022430b35fa31d1d564b95127",
      "specification/common.json": "b583be2918be0508564c13b184861b2d95b28370a1bd83d3189ca4cddfbb5820"
     },
-    "limits": "requirements/limits/micro-inverter.json@ef3bd5a77b68",
-    "tests": "requirements/micro-inverter.json@1802ac126bc7",
-    "bench": "170 files of graders@baa099bea7b6",
+    "limits": "requirements/limits/micro-inverter.json@f4b09d822cd3",
+    "tests": "requirements/micro-inverter.json@a0cc09408290",
+    "bench": "163 files of graders@d1b87d98727a",
     "pool": "26 files@d3c4df0bb354",
     "weights": "bench/weights.json@a7b1d300776e",
-    "id": "cdea74cedfbf",
+    "id": "3b91a1402051",
     "profile": "bc-hydro",
     "inputs": {
-     "engine/engine.json": "2f13afd6a3cbc37497afb894a988503eeb3f6077fce358d36e435b3102ba9b28",
+     "engine/engine.json": "bd0c042fe9426328f2dbe3c2f4083dc8c1dea4070cd0218c73a9d71ea84b251e",
      "requirements/specification.json": "7b1da46476db134e6701d016bb22f56bb8c4cd7a50576df2bac43a1563a54a09",
-     "requirements/limits/micro-inverter.json": "ef3bd5a77b689eef871d2e72ad0f4ea68a2f0fac456d87b3c5f3d0613279f6cd",
-     "requirements/micro-inverter.json": "1802ac126bc7605c746b1fb31ef657c048de8dd78a4ca58c2239ee13db743207",
+     "requirements/limits/micro-inverter.json": "f4b09d822cd38909813bc6ee3e84b129681dae22f918fd9cfb3b234aeaa0a55f",
+     "requirements/micro-inverter.json": "a0cc094082908a28fcfb03b284e0ad13201c7db788a8b9d4daa0c03128031e58",
      "bench/weights.json": "a7b1d300776e530db00a47b30460f4122faaf63e0ebfafaea2531ddc5074b381",
      "spec/core/BUILD.bazel": "dcdf80b2989baad8afbfc5b9612fe3ba0072e98a8feddd417674224fb56481d0",
      "json/BUILD.bazel": "3e1d7353537b05c724404d429460bd2025b7074f213082c9f4e2756605716056",
@@ -1868,7 +1866,7 @@
     "?": 12
    },
    "inputs_line": "21 inputs: 3 K, 6 E, 12 ?",
-   "predictions_sha256": "a9aaa51f1005c385c71e26a8240b4e860376230aa1d4f2c2f58fc7225ce739ec",
+   "predictions_sha256": "e11fbe1c183e3b243e385876c039f38f6688b00f926e5e662d8083c8acc2f493",
    "why_not_yet": "The physical half needs a wire owner's 1-second data at one substation through a few real outages and restorations, with a count of the units on its feeders. A test station can show one unit's wait and ramp (the twin does now); only the grid shows a crowd. Rev 3.",
    "check": "the check for the crowd; a design check of each declaration",
    "counterpart": "a wire owner's substation data around real outages (Rev 3)",
@@ -1876,7 +1874,7 @@
     "declaration_and_crowd_passed": true
    },
    "place_file": "places/city.json@7e4cd2d47fda",
-   "seconds": 0.3
+   "seconds": 0.2
   },
   {
    "stage": 9,
@@ -1900,18 +1898,18 @@
      "specification/classes/micro-inverter.json": "08be0db8ee2b8d31471fff7485829d655ea0d44022430b35fa31d1d564b95127",
      "specification/common.json": "b583be2918be0508564c13b184861b2d95b28370a1bd83d3189ca4cddfbb5820"
     },
-    "limits": "requirements/limits/micro-inverter.json@ef3bd5a77b68",
-    "tests": "requirements/micro-inverter.json@1802ac126bc7",
-    "bench": "170 files of graders@baa099bea7b6",
+    "limits": "requirements/limits/micro-inverter.json@f4b09d822cd3",
+    "tests": "requirements/micro-inverter.json@a0cc09408290",
+    "bench": "163 files of graders@d1b87d98727a",
     "pool": "26 files@d3c4df0bb354",
     "weights": "bench/weights.json@a7b1d300776e",
-    "id": "cdea74cedfbf",
+    "id": "3b91a1402051",
     "profile": "bc-hydro",
     "inputs": {
-     "engine/engine.json": "2f13afd6a3cbc37497afb894a988503eeb3f6077fce358d36e435b3102ba9b28",
+     "engine/engine.json": "bd0c042fe9426328f2dbe3c2f4083dc8c1dea4070cd0218c73a9d71ea84b251e",
      "requirements/specification.json": "7b1da46476db134e6701d016bb22f56bb8c4cd7a50576df2bac43a1563a54a09",
-     "requirements/limits/micro-inverter.json": "ef3bd5a77b689eef871d2e72ad0f4ea68a2f0fac456d87b3c5f3d0613279f6cd",
-     "requirements/micro-inverter.json": "1802ac126bc7605c746b1fb31ef657c048de8dd78a4ca58c2239ee13db743207",
+     "requirements/limits/micro-inverter.json": "f4b09d822cd38909813bc6ee3e84b129681dae22f918fd9cfb3b234aeaa0a55f",
+     "requirements/micro-inverter.json": "a0cc094082908a28fcfb03b284e0ad13201c7db788a8b9d4daa0c03128031e58",
      "bench/weights.json": "a7b1d300776e530db00a47b30460f4122faaf63e0ebfafaea2531ddc5074b381",
      "spec/core/BUILD.bazel": "dcdf80b2989baad8afbfc5b9612fe3ba0072e98a8feddd417674224fb56481d0",
      "json/BUILD.bazel": "3e1d7353537b05c724404d429460bd2025b7074f213082c9f4e2756605716056",
@@ -1979,13 +1977,13 @@
     "?": 15
    },
    "inputs_line": "20 inputs: 4 K, 1 E, 15 ?",
-   "predictions_sha256": "42f59903c1052a4c93cc8578eb82440ada53d412dd5545ccb016708c927d83ae",
+   "predictions_sha256": "47b73dcdccd30dfeb6109128bc471e6f96e70a9924333854ae9027caa5d796b2",
    "why_not_yet": "The physical half needs a system operator's (AESO, BC Hydro, Hydro-Qu\u00e9bec, IESO) recorded frequency and voltage through real events, and a count of units by profile. A test station can trip one unit on a grid simulator at each setting (H5, H6); only the grid shows a fleet. Rev 3.",
    "check": "design check of each profile; the check for the crowd",
    "counterpart": "a system operator's records of real events (Rev 3)",
    "place_file": "places/province.json@e80dbf30e283",
    "finding": "This device's BC Hydro fixed profile trips the whole fleet at once in a dip under 59.0 Hz. Alberta and Qu\u00e9bec ask units to stay on there. It needs a profile for each province it is sold in (H8).",
-   "seconds": 0.4
+   "seconds": 0.2
   },
   {
    "stage": 10,
@@ -2009,18 +2007,18 @@
      "specification/classes/micro-inverter.json": "08be0db8ee2b8d31471fff7485829d655ea0d44022430b35fa31d1d564b95127",
      "specification/common.json": "b583be2918be0508564c13b184861b2d95b28370a1bd83d3189ca4cddfbb5820"
     },
-    "limits": "requirements/limits/micro-inverter.json@ef3bd5a77b68",
-    "tests": "requirements/micro-inverter.json@1802ac126bc7",
-    "bench": "170 files of graders@baa099bea7b6",
+    "limits": "requirements/limits/micro-inverter.json@f4b09d822cd3",
+    "tests": "requirements/micro-inverter.json@a0cc09408290",
+    "bench": "163 files of graders@d1b87d98727a",
     "pool": "26 files@d3c4df0bb354",
     "weights": "bench/weights.json@a7b1d300776e",
-    "id": "cdea74cedfbf",
+    "id": "3b91a1402051",
     "profile": "bc-hydro",
     "inputs": {
-     "engine/engine.json": "2f13afd6a3cbc37497afb894a988503eeb3f6077fce358d36e435b3102ba9b28",
+     "engine/engine.json": "bd0c042fe9426328f2dbe3c2f4083dc8c1dea4070cd0218c73a9d71ea84b251e",
      "requirements/specification.json": "7b1da46476db134e6701d016bb22f56bb8c4cd7a50576df2bac43a1563a54a09",
-     "requirements/limits/micro-inverter.json": "ef3bd5a77b689eef871d2e72ad0f4ea68a2f0fac456d87b3c5f3d0613279f6cd",
-     "requirements/micro-inverter.json": "1802ac126bc7605c746b1fb31ef657c048de8dd78a4ca58c2239ee13db743207",
+     "requirements/limits/micro-inverter.json": "f4b09d822cd38909813bc6ee3e84b129681dae22f918fd9cfb3b234aeaa0a55f",
+     "requirements/micro-inverter.json": "a0cc094082908a28fcfb03b284e0ad13201c7db788a8b9d4daa0c03128031e58",
      "bench/weights.json": "a7b1d300776e530db00a47b30460f4122faaf63e0ebfafaea2531ddc5074b381",
      "spec/core/BUILD.bazel": "dcdf80b2989baad8afbfc5b9612fe3ba0072e98a8feddd417674224fb56481d0",
      "json/BUILD.bazel": "3e1d7353537b05c724404d429460bd2025b7074f213082c9f4e2756605716056",
@@ -2065,7 +2063,7 @@
     "?": 3
    },
    "inputs_line": "11 inputs: 2 K, 6 E, 3 ?",
-   "predictions_sha256": "b3a21d647ef94f95628d4965461981671018ccadef5a1787708a1541cff96cc0",
+   "predictions_sha256": "b28ed490512e2503fe16754ee37e2b598b1b4ff743e8e4cd427e47ca894e3ea6",
    "why_not_yet": "The physical half needs a count of units sold and retired in Canada, a recycler's weigh tickets by stream for retired units, and the national tables: Statistics Canada 25-10-0015-01 for generation (found), and a national record of e-waste by stream and of minerals in it (not found). Rev 3.",
    "check": "design check of the materials file; the check against national records, as they appear",
    "counterpart": "national records of waste, minerals and generation (Rev 3)",

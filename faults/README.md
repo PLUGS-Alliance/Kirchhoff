@@ -68,7 +68,7 @@ What is not proved: that `flat::area` reads a row as faults.py means it (that is
   ngspice. It had not worked since bench/stations.py lost `SHARES` (29273fd), so the retirement took nothing that
   worked. The engine (`//engine:grade`) now judges a device through the stations; a `run` that calls it, with
   `apply`'s device and the verdict file's shape, is the next step. The CLI says so and stops.
-- **The CLI reads the device file as it is, not the composed file.** Composing is spec.py's; the design a model is
+- **The CLI reads the device file as it is, not the composed file.** Composing is the Specification port's (spec/); the design a model is
   shown and every edit are the same on both (checked on 156 cases), and only `run` needs the composed file.
 - **Errors are Python's.** `Refused` carries `ValueError`, `KeyError` (printed as the key's `repr`), `TypeError` and
   `AttributeError`, so `plant` prints the same "cannot be made" lines and stops where Python would stop.

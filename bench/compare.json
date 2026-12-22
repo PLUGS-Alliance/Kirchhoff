@@ -1,5 +1,5 @@
 {
- "about": "What bench/compare.py lays side by side: the circuit check's figures beside this folder's netlist, run with the same orders. The run's end and when it starts to record, its step, the deck's title and name, the files it reads and writes, the figures of losses.json that are not a part's loss, the kinds of part summed, and the stresses it prints. Read by bench/compare.py and by its Rattle port, //compare.",
+ "about": "What //compare lays side by side: the circuit check's figures beside this folder's netlist, run with the same orders. The run's end and when it starts to record, its step, the deck's title and name, the files it reads and writes, the figures of losses.json that are not a part's loss, the kinds of part summed, and the stresses it prints. Read by //compare (and by bench/compare.py, its Python twin, until 21 December 2026).",
  "sources": ["bench/compare.py"],
  "stop": 0.025,
  "record": 0.00833333333,

@@ -1,0 +1,35 @@
+{
+ "device": "micro-inverter-250",
+ "sha256": "54710bb042ac66dc45fca8eec750d19dcbd20d54c81ea55a3a92340f1467eb82",
+ "bytes": 13176,
+ "compiler": "rustc 1.100.0",
+ "level": "2",
+ "sources": {
+  "guard.rs": "3bb01276f5721ca51d18a88cad6055eaa4f6b8d494cc582308036885f84f18f6",
+  "jump.rs": "8b824fa6c1bb4ec51e469927bff8af49ff33b9e6f9bc63d8919b7ca85e7b9cba",
+  "kernel.rs": "11a8fd2c5ea2ace9c41ba1f1d5d4bd9b47a346fc199e1a56351208b2036dba50",
+  "main.rs": "aafd01474f49d5e262c9db1303072fd273196684788901e2f293a2225db1afb2",
+  "registers.rs": "bd909a52e10a0fa0f345668b7eb2eb015b897063fa4bb592b93d542589bb6767",
+  "relay.rs": "c8d3cd89969db4a1df8f0f484b92223928fefd8a528a4308896b732b5fead302",
+  "settings.rs": "831bdd4504d053f0fe478dd220f768af6597da837a2f064ba629e5cdcf735814",
+  "track.rs": "5f4f7acc2f1aa7efc1ab1613c5afa1aa4e782402e373ea4387d9606d6f1c2b0f",
+  "wave.rs": "e1e150d49dcc5191b945393ccc6791e24f712b3cf028bc7ab3b3e0189695f0f0"
+ },
+ "software": [
+  {
+   "name": "control",
+   "what": "the proved control code",
+   "from": "control/"
+  },
+  {
+   "name": "firmware",
+   "what": "the start, the kernel and the tasks",
+   "from": "firmware/src/"
+  },
+  {
+   "name": "core and compiler_builtins",
+   "what": "Rust's own library",
+   "from": "rust-src 1.100.0"
+  }
+ ]
+}

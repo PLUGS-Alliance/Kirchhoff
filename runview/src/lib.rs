@@ -19,6 +19,7 @@
 pub mod board;
 pub mod bundle;
 pub mod page;
+pub mod plan;
 pub mod score;
 pub mod trace;
 pub mod util;

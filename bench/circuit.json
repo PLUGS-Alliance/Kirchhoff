@@ -1,5 +1,5 @@
 {
- "about": "The facts of the Bench's circuit stations, read by bench/deck.py, bench/judge.py and bench/stations.py, and by the Rattle crate circuit_stations/ (and by the stage in bench/score.py, until it was retired on 21 December 2026). Code holds methods, files hold facts (DATA-MODEL.md): the mains and the rig that a deck puts round a design, how ngspice is asked to solve it, the figure a deck takes for a part whose sheet lacks it, what each station runs and for how long, and how the judges read the answers. The limits come from the specification (requirements/limits/), the nets' roles from bench/family.json, the kinds and the pins that carry the main current from bench/kinds.json. Every number here was a literal in the Python until 21 December 2026 and moved here unchanged. A figure is [amount, mark, source] (K known, E estimated, ? a guess); where the Python named no source, the source says so. A station's settings are plain numbers in the SI unit that its `about` names.",
+ "about": "The facts of the Bench's circuit stations, read by the Rattle crate circuit_stations/ (and by bench/deck.py, bench/judge.py and bench/stations.py, and the stage in bench/score.py, until they were retired on 21 December 2026). Code holds methods, files hold facts (DATA-MODEL.md): the mains and the rig that a deck puts round a design, how ngspice is asked to solve it, the figure a deck takes for a part whose sheet lacks it, what each station runs and for how long, and how the judges read the answers. The limits come from the specification (requirements/limits/), the nets' roles from bench/family.json, the kinds and the pins that carry the main current from bench/kinds.json. Every number here was a literal in the Python until 21 December 2026 and moved here unchanged. A figure is [amount, mark, source] (K known, E estimated, ? a guess); where the Python named no source, the source says so. A station's settings are plain numbers in the SI unit that its `about` names.",
  "mains": {
   "about": "The mains behind the plug, as every deck has it, and what a deck puts round the blades.",
   "volts": [
@@ -480,7 +480,7 @@
   }
  },
  "run": {
-  "about": "The circuit stations, in the order bench/stations.py and circuit_stations/ run them, written once here. Those named in `whole_device` are for a whole device file: the Bench's brief doesn't name them, so no hand-in is judged by them. Which stations grade a hand-in, and by which adapter, is engine/engine.json's `stations`.",
+  "about": "The circuit stations, in the order circuit_stations/ runs them (and bench/stations.py did, until 21 December 2026), written once here. Those named in `whole_device` are for a whole device file: the Bench's brief doesn't name them, so no hand-in is judged by them. Which stations grade a hand-in, and by which adapter, is engine/engine.json's `stations`.",
   "order": ["loads", "surge", "closing", "weld", "sensing", "unplugged", "small", "broken", "noise"],
   "whole_device": ["small", "broken"]
  },

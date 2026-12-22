@@ -1,0 +1,48 @@
+PASS  schematic                   0 s
+      (firmware, outside   13176 bytes, by rustc 1.100.0 at level 2)
+PASS  relays                      6 s
+PASS  voltage jumps             170 s
+PASS  sun and ramp               33 s
+PASS  harder houses              54 s
+PASS  shape of the current        9 s
+PASS  firmware, bc-hydro        296 s
+PASS  firmware, hydro-one       300 s
+PASS  firmware, hydro-quebec    313 s
+PASS  firmware, fortisalberta    316 s
+PASS  firmware                  326 s
+PASS  trip, bc-hydro            969 s
+PASS  relay, bc-hydro            23 s
+PASS  board                    1295 s
+PASS  factory files               5 s
+PASS  jump, bc-hydro            419 s
+PASS  house, bc-hydro           278 s
+PASS  trip, hydro-one          1783 s
+PASS  relay, hydro-one           47 s
+PASS  trip, fortisalberta      1889 s
+PASS  trip-deep-short, bc-hydro    220 s
+PASS  relay, fortisalberta       47 s
+PASS  trip-deep-motor-short, bc-hydro    152 s
+FAIL  trip, hydro-quebec       2269 s
+PASS  relay, hydro-quebec        36 s
+PASS  jump, hydro-one           494 s
+PASS  jump, fortisalberta       450 s
+PASS  house, hydro-one          189 s
+PASS  house, fortisalberta      183 s
+PASS  trip-deep-short, hydro-one    178 s
+PASS  trip-deep-short, fortisalberta    173 s
+PASS  trip-deep-motor-short, hydro-one    116 s
+PASS  trip-deep-motor-short, fortisalberta    102 s
+PASS  jump, hydro-quebec        653 s
+PASS  house, hydro-quebec       239 s
+PASS  trip-deep-short, hydro-quebec    317 s
+PASS  trip-deep-motor-short, hydro-quebec     88 s
+PASS  trip, in the rig         3903 s
+      (ngspice, outside       511 s)
+PASS  circuit, by ngspice        38 s
+PASS  heat                       39 s
+      (ngspice, outside       106 s)
+PASS  heat, by ngspice            2 s
+
+0.16 s trip: FAIL in trip, hydro-quebec
+  PASS: the longest of 15232 islands lived 68.1 ms, and the rule allows 160 ms.
+  island holds the longest island by ngspice: power goes out for 44.5 ms after the switch opens, and the rule allows 160 ms

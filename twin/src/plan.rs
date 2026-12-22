@@ -123,6 +123,10 @@ pub struct Rules {
     pub least_stay: f64,
     pub aside_stay: f64,
     pub sag_stay: f64,
+    /// The ends of the bands between the frequency's two windows in which the tables ask it to stay on for `aside_stay`.
+    /// Without them, the far window's ends.
+    pub stay_low_frequency: f64,
+    pub stay_high_frequency: f64,
     /// What a person may touch at the blades of a plug, in volts, from `rules.touch_voltage`. The unplug test counts the time
     /// until the blades stay under it, and the guard takes a reading with no crossing at it or over it for no grid. Without the
     /// rule it is 0: nothing may stand there.
@@ -540,6 +544,8 @@ pub fn read(device: &Device) -> Result<Plan, String> {
             least_stay: if device.has("rules.least_stay") { seconds("rules.least_stay")? } else { 0.0 },
             aside_stay: if device.has("rules.aside_stay") { seconds("rules.aside_stay")? } else { 0.0 },
             sag_stay: if device.has("rules.sag_stay") { seconds("rules.sag_stay")? } else { 0.0 },
+            stay_low_frequency: if device.has("rules.stay_low_frequency") { hertz("rules.stay_low_frequency")? } else { hertz("rules.low_frequency")? },
+            stay_high_frequency: if device.has("rules.stay_high_frequency") { hertz("rules.stay_high_frequency")? } else { hertz("rules.high_frequency")? },
             touch: if device.has("rules.touch_voltage") { device.si("rules.touch_voltage", Quantity::Voltage)? } else { 0.0 },
         },
         switching: hertz("stage.switching")?,
