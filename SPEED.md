@@ -1,6 +1,154 @@
 # How fast the simulations run, and what makes them faster
 
-Measured on 22 December 2026 for the brief "make the simulations 10x, then 100x faster", on the branch `sim-speed`, which starts at 9caa927. Rule for all of it: a faster way counts only if it gives the same answers, bit for bit.
+Two rounds of work, both on 22 December 2026. The second is first here. Rule for both: a faster way counts only if it gives the same answers, bit for bit.
+
+# The second round
+
+For the brief "make the tests another 5 to 10 times faster, so that hour-long tests stay inside a quick loop", on the branch `sim-speed-2`, which starts at `sim-speed` (f6741ae).
+
+**Of the three tests that took an hour, `heat-planted` now takes a minute. The other two, the trip on the chip and the planted firmware, are 1.4 to 1.6 and 1.3 times faster, not 5: they need more cores or a quiet machine.** `board`, near the hour on a bad day, is 7.7 times faster. All of it with the same answers.
+
+| Test | On the clock before | Now | Gain in work | How the gain was measured |
+|---|---|---|---|---|
+| `heat-planted`, 17 cases | 46 min, and never let finish before today | 65 s | 8.5x | CPU seconds, 1,274 and 150 |
+| `heat` | 332 s | 37 s | 8.5x | cycles, side by side |
+| `board` | 10 to 48 min | 3 to 5 min | 7.7x | cycles, 1,224 and 159 thousand million |
+| `firmware` | 665 s | 150 to 190 s | 1.1x | CPU seconds. The two clock times are from this round, before and after its trials were spread over the threads, at about the same load |
+| `trip` on the chip, 23,232 runs | 65 min | 35 min, beside other runs | 1.4 to 1.6x | CPU seconds 13,561 and 9,923, at different loads; about 1.6 by cycles, part of it estimated |
+| `firmware_planted`, 54 programs | 68 min | 51 min, beside other runs | 1.3x | estimate: 87 million million cycles measured, against about 113 from the old cost of its parts |
+| `trip-quick` on the chip | 183 s | 101 s | 1.47x | cycles, one after the other |
+
+"Before" is the end of the first round, unless the row says otherwise. The gain in work is what holds on any day. The clock depends on what else runs: 25 to 90 threads wanted this machine's 20 all morning, some of them for this work.
+
+## The tests that take longest
+
+"Hour-long" can mean two things, and both are here.
+
+**An hour on the clock**, in the last full run or the last time that somebody ran it:
+
+| Test | Clock | What it's made of |
+|---|---|---|
+| `firmware_planted` | 68 min | 53 changed programs. Each is built and runs `firmware`. The 15 that pass it run `trip-quick` on the chip, two at a time, and those 15 are most of the time |
+| `trip` on the chip | 65 min | 23,232 runs of half a second each |
+| `heat-planted` | over 69 min | 17 boxes with something wrong, each with its heat worked out. It's not in the full run |
+| `trip-quick` for each other profile | 16 to 38 min | 5,304 runs |
+| `trip-planted` | 35 min | 24 changed controls, 5,904 runs each, no chip. Not in the full run |
+| `board` | 22 to 48 min | placing the parts, laying the tracks, spreading the heat |
+
+A full run took 82 minutes, and 65 of them were the lane "on the chip". So a full loop costs what the chip's trip costs, and nothing else can shorten it. With `heat-planted`, `firmware_planted` and `trip-planted`, which the full run leaves out, a loop that runs everything took about four hours if they went one after the other.
+
+**An hour inside the simulation:**
+
+| What | How it's done | Cost now |
+|---|---|---|
+| Heating until nothing changes, which takes a real box hours | `heat` solves for the end directly and takes no steps through time | 15 CPU s for all of its cases |
+| The real program through its five minutes of good mains, in `firmware` | the chip model alone, 309 s of it | about 46 CPU s |
+| An hour of the program on the chip in the full circuit. No station asks for that today | one run, 2 µs at a time. It can't be split over cores | about 25 min on one core, estimate from the trip's cost for each tick. It was about 50 before the first round |
+
+If a test comes that heats a box over hours *with* the circuit running, it should take the losses from a short run of the circuit and step only the heat. Steps of 2 µs over four hours are out of reach on any machine, since each waits for the one before.
+
+## What was tried
+
+Each on a real station, against the program of the first round.
+
+| Route | On | Gain | Same answers? | Kept |
+|---|---|---|---|---|
+| Solve the heat on coarser copies of the box first (multigrid), and the cases side by side | `heat`, `heat-planted` | 8.5x | Yes, the files byte for byte | Yes |
+| The proved check of the temperatures goes over the resistors once, not once for each point | `heat` | part of the 8.5x | Yes. What it promises is the same, and proved | Yes |
+| The placer remembers what stands still and skips what is out of reach. The router keeps the list of barred cells. The spreading of heat checks only the new copper | `board` | 7.7x | Yes, the three files byte for byte | Yes |
+| The firmware written out ahead of time as 301 functions of machine code | chip runs | 1.45x | Yes, each state of the chip | Yes |
+| The chip runs ahead of the circuit until it needs a voltage | chip runs | 1.09x | Yes, after a fix (below) | Yes |
+| The trip's first look, without the chip, runs only the islands that it uses. It also ran 8,000 other cases for each of its three searches and threw them away | `trip`, `trip-quick` | 1.23x, 1.05x | Yes | Yes |
+| The 600 trials and the five-minute wait side by side | `firmware` | 4.4x on the clock, none in CPU | Yes | Yes |
+| Keep the first look's answer on disk, since a change to the firmware doesn't touch it | `trip` | about 1.1 to 1.2x more, estimate | Yes | Not built. It's the next cheap step for a loop on the firmware |
+| Eight runs in step in wide registers, the circuit and all | `trip-quick`, no chip | **0.8x, slower** | Yes | No. The compiler spills the registers to memory all the time. Tuned by hand 1.4x at best (estimate), and the chip can't join in |
+| Stop a planted case at its first failed run | planted tests | almost nothing: the 15 long ones are the programs that pass | It would change the printed figures | No |
+| Optimising by a recorded run (PGO) | all | not measured | | No. It needs another build of the compiler, 32 GB, and the disk had 3 to 5 GB free that morning |
+| The whole program as one | chip runs | 1 % | Yes | No |
+| The graphics card | chip runs | | | No, as in the first round |
+| Fewer runs, longer steps, shorter runs after a trip, the trip without the chip | all | large | **No** | No |
+
+## What this machine can't reach
+
+**The trip on the chip, and `firmware_planted` with it, don't reach 5x here.** They are 1.4 to 1.6 and 1.3 times faster than this morning. Of the time that is left, a quarter is the circuit, a quarter the converters, timers and pins, and the rest the program and the going in and out of it. If each part were tuned by hand I'd expect 3x in all, not 5 (estimate).
+
+What it would take, by estimate from the 9,923 CPU seconds of the full trip:
+
+| Full trip in | Against 65 min | Threads with nothing else to do | Cost |
+|---|---|---|---|
+| 13 min | 5x | 13 | |
+| 9 min | 7x | the 20 of this laptop, if nothing else ran on it | nothing |
+| 6.5 min | 10x | 26 | |
+| 3 to 4 min | 17 to 20x | 48, one rented server | about €1.40 to 1.60 an hour, or €320 to 850 a month |
+| 1 to 2 min | 30 to 60x | 192, one rented machine | about US$10.35 an hour, so well under a dollar a trip. Spare capacity was listed at US$2 to 4 an hour |
+
+`firmware_planted` is 36,923 CPU seconds, almost four full trips. On more cores its plan has to let more than two trips run at a time.
+
+- **The cheapest step is the first one.** All morning 25 to 90 threads wanted this machine's 20, most of them for other sessions. The full trip above got 5 of the 20. A queue for the heavy runs, or the background work at the lowest priority, gives most of a 5x for nothing. That is David's call, since it slows the other work.
+- The trip's runs don't wait for each other, but for the 8 rounds of its climb. So cores help almost in proportion.
+- On another machine the bits have to be compared first: `trip-bits`, then the digest below.
+- Prices are list prices found on 22 December 2026, not quotes, and the sources differ: [Vantage](https://instances.vantage.sh/aws/ec2/c8a.48xlarge?currency=USD) and [aws-pricing.com](https://aws-pricing.com/c8a.48xlarge.html) for the 192 cores (AWS c8a.48xlarge, US East), [WZ-IT](https://wz-it.com/en/blog/hetzner-cloud-vs-dedicated-server/) and [cloudtally](https://cloudtally.eu/hetzner-cloud-prices) for the 48 (Hetzner CCX63 and AX162). **Nothing was rented or bought.**
+
+## How we know that the answers are the same
+
+"Old" is the program before this round (f6741ae). For the whole stations it is 9caa927, before both rounds, whose files the first round had kept. "Final" is the proved build of the last commit that changes code, 21f189b.
+
+- **The full trip.** All 23,232 runs on the final build, on the image of the committed result: `trip.json` and `worst-island.json` are the committed files, byte for byte, over 461 million ticks.
+- **The short trip on the chip**, all 5,304 runs: the same words and files. On f27eb00, one commit before the final one.
+- **Each state of the chip.** Over 192 runs, 2.9 billion instructions, the number that folds in every register and pin after each 2 µs is the old one.
+- **Planted faults in the firmware.** `//firmware_planted` itself, all 54 programs, on the proved build of f27eb00: missed 2 of 42 faults, refused 4 of 12 sound changes, score 0.619. Those are the figures that `firmware_planted/README.md` records for this firmware, down to the ticks of 38.3, 37.2 and 36.4 µs. The kept `results/micro-inverter/firmware-planted.json` is from an older firmware and has other figures in a few lines. On five of the changed programs, the old program gives today's files byte for byte. And 16 trip runs on each of the 54 images, on the final build, behave as on the old program, chip states among them. The two that don't start fail with the same words.
+- **Planted faults in the control.** `trip-planted`: the same 24 lines and the same file. 8 caught, 6 missed, 10 sound changes passed, as before. This ran on 1d0dc7d. The four code commits after it change nothing that this test runs.
+- **Planted faults in the heat.** `heat-planted`, on f27eb00: the same 17 lines and score. All 10 faults caught, 1 of 7 sound changes refused, as before.
+- **Planted faults in the proved code.** `//planted:proofs`, all 48 changes: 0 of 31 bugs missed, 2 of 13 harmless changes refused, score 0.846. Those are the counts of the record of 21 December. I compared the counts, not each line, since that record keeps no lines.
+- **Whole stations on the final build**, words and files: `board` (files), `heat`, `firmware`, `schematic`, `factory`, `relay-quick`, `wave-quick`, `sun-quick`, `house-quick`, `jump-quick`, `trip-deep-short`, `trip-deep-motor-short`. On earlier builds of this round: `trip-quick` without the chip (files) and `trip-healthy-quick`.
+- **Not run again:** the other three profiles, the whole `jump`, `house`, `sun`, `relay` and `wave` (their short forms ran), the other `trip-deep` stations, `circuit`, `//planted:control`, and the ngspice stations.
+
+**Two mistakes of mine were found by these checks, and fixed.**
+
+- With the planted fault "a task that turns interrupts off for 60 µs", two ticks follow each other without a gap. The run-ahead then gave the watch over the crossings a cleaner reading than the old program does. All the verdicts were the same, one digest wasn't. The first check, on the 15 programs that reach the trip, could not see it. So the rule is now: all 54.
+- `tests/proof-faults.json` plants its faults by text that has to stand once in the code. The faster checks had doubled or removed the text of 7 of its 48. The code was reshaped, and the test file is as it was.
+
+## Working with it
+
+**A PASS of `trip-bits` is not enough after a change to `chip/` or `twin/src/rig.rs`.** It compares the short ways with the long way inside one program, and both can be wrong together. That happened once. The digests have to be the old program's too. For the base image (sha256 5f34ccc8…):
+
+| Station | Digest | Chip's states |
+|---|---|---|
+| `trip-bits-few`, 16 runs | ce3858f84ad65562 | a79afb1b3b9454f0 |
+| `trip-bits`, 192 runs | 3bfe67af8d39d18a | 148dfb0364de2851 |
+| `trip-bits`, no chip | d8995a194eb6530f | |
+
+`trip-pace` runs the same 192 without the comparison, for the clock.
+
+**The written-out firmware, `chip/src/native.rs`, holds piece by piece.** Each of the 301 pieces carries a number for the instructions that it was made from. A program with a change keeps the pieces that the change left alone, and the rest runs one instruction at a time, as before. So a stale `native.rs` is slow and never wrong. `trip-bits` says how many hold: 284 on the image it was made from, 247 on the committed release, 1 for a program built at another level. To renew it after the firmware has changed much:
+
+1. `twin DEVICE spell OUT FIRMWARE_DIR` writes `OUT/native.rs`.
+2. Copy it to `chip/src/native.rs` and build again.
+3. Compare the digests of the program before and after.
+
+If the form of a piece changes, `native.rs` has to be emptied first, or the twin that writes the new one doesn't build.
+
+## Choices made in this round
+
+- **Both readings of "hour-long"**: on the clock, and inside the simulation. The brief's word "film" may be "thermal". `film/` has no such test.
+- **Stopped the chip runs there.** What is left is many small parts, and cores give more for less work.
+- **Pieces hold by their instructions, not by the image.** The first form held for one image only, so any change to the firmware lost all of the gain. That is just when somebody waits.
+- **17 pieces that begin inside a block of conditions are refused**, always. They cost nothing measurable.
+- **While the heat is being spread, a board is checked for its new copper only.** The finished board still goes through the whole proved check. The three files are the same bytes.
+- **`heat.cir` for ngspice differs in about the 13th digit** at 8 of its feeds. The solver ends in another last bit there. The judged temperatures in `heat.json` are the same bytes.
+- **All of the machine's threads in place of 16.**
+- **The full run and its plan stay as they are.** `//fullrun` still doesn't use the kept answers.
+
+## Found on the way
+
+- **`heat-planted` refuses one of its 7 sound changes and exits 1**: "the diode D4 loses three times as much: U2 gets to 110.5 degC inside, over its 110". The old program, let run to its end for the first time (46 minutes), says the same. Either the change is not a sound one or U2 has too little margin.
+- **The first commit of this round, 0a4ada8, says that the chip runs ahead. It never did**, by a mistake of mine. 44a7ab6 is the first where it does.
+
+# The first round
+
+What follows is the record of the night before, as it was written then.
+
+Measured for the brief "make the simulations 10x, then 100x faster", on the branch `sim-speed`, which starts at 9caa927.
 
 **The trip on the chip model, the slowest station, now takes 1.5 times less CPU and 1.9 times less time on the clock, with the same answers.** The short trip took 2,037 s before and 1,068 s after, both at the same time on the same busy machine. The full trip, all 23,232 runs, gives the committed `trip.json` byte for byte.
 
