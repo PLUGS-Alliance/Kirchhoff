@@ -1,0 +1,4051 @@
+{
+ "about": "Raw end states from cell/run.py. Nothing here is judged.",
+ "mujoco": "4.2.0",
+ "rows": [
+  {
+   "arm": "fr3",
+   "way": "nest",
+   "fault": null,
+   "shift_mm": [
+    -0.0,
+    -0.0
+   ],
+   "turn_deg": -0.0,
+   "asked": "full",
+   "lid": "placed",
+   "stopped_mm": -0.015,
+   "after_lid": {
+    "corners_mm": [
+     [
+      -0.0498,
+      -0.0912,
+      0.5939
+     ],
+     [
+      0.0077,
+      -0.0913,
+      0.5939
+     ],
+     [
+      -0.0498,
+      -0.1923,
+      0.5939
+     ],
+     [
+      0.0077,
+      -0.1923,
+      0.5939
+     ]
+    ]
+   },
+   "end": {
+    "corners_mm": [
+     [
+      -0.052,
+      -0.0982,
+      -0.0069
+     ],
+     [
+      0.0061,
+      -0.0983,
+      -0.005
+     ],
+     [
+      -0.052,
+      -0.2003,
+      -0.0068
+     ],
+     [
+      0.0061,
+      -0.2003,
+      -0.0049
+     ]
+    ]
+   },
+   "screws": [
+    {
+     "screw": 1,
+     "started": true,
+     "turns": 5.782,
+     "torque_nm": 1.2,
+     "clamp_n": 1500.0,
+     "why": "",
+     "leans_deg": 0.004,
+     "press_n": 0.2,
+     "head_off_lid_mm": -0.007
+    },
+    {
+     "screw": 2,
+     "started": true,
+     "turns": 5.706,
+     "torque_nm": 1.2,
+     "clamp_n": 1500.0,
+     "why": "",
+     "leans_deg": 0.002,
+     "press_n": 0.2,
+     "head_off_lid_mm": -0.0
+    },
+    {
+     "screw": 3,
+     "started": true,
+     "turns": 5.803,
+     "torque_nm": 1.2,
+     "clamp_n": 1500.0,
+     "why": "",
+     "leans_deg": 0.013,
+     "press_n": 0.1,
+     "head_off_lid_mm": -0.009
+    },
+    {
+     "screw": 4,
+     "started": true,
+     "turns": 5.813,
+     "torque_nm": 1.2,
+     "clamp_n": 1500.0,
+     "why": "",
+     "leans_deg": 0.006,
+     "press_n": 0.2,
+     "head_off_lid_mm": -0.008
+    },
+    {
+     "screw": 5,
+     "started": true,
+     "turns": 5.775,
+     "torque_nm": 1.2,
+     "clamp_n": 1500.0,
+     "why": "",
+     "leans_deg": 0.009,
+     "press_n": 0.2,
+     "head_off_lid_mm": -0.007
+    },
+    {
+     "screw": 6,
+     "started": true,
+     "turns": 5.759,
+     "torque_nm": 1.2,
+     "clamp_n": 1500.0,
+     "why": "",
+     "leans_deg": 0.007,
+     "press_n": 0.1,
+     "head_off_lid_mm": -0.009
+    },
+    {
+     "screw": 7,
+     "started": true,
+     "turns": 5.782,
+     "torque_nm": 1.2,
+     "clamp_n": 1500.0,
+     "why": "",
+     "leans_deg": 0.027,
+     "press_n": 0.2,
+     "head_off_lid_mm": -0.007
+    },
+    {
+     "screw": 8,
+     "started": true,
+     "turns": 5.783,
+     "torque_nm": 1.2,
+     "clamp_n": 1500.0,
+     "why": "",
+     "leans_deg": 0.015,
+     "press_n": 0.1,
+     "head_off_lid_mm": -0.008
+    }
+   ],
+   "times": {
+    "lid_s": 6.49,
+    "all_s": 52.09
+   },
+   "peak_torque_share": [
+    0.365,
+    0.413,
+    0.406,
+    0.212,
+    0.305,
+    0.322,
+    0.228
+   ],
+   "side_push_n": 0.0,
+   "side_push": "",
+   "deepest_mm": 0.0173,
+   "off_plan_mm": 0.001,
+   "log": [
+    [
+     "tool to lid when the vacuum comes on, mm",
+     0.174
+    ],
+    [
+     "the tool's own error above the base, mm",
+     [
+      0.176,
+      0.305,
+      0.007
+     ]
+    ],
+    [
+     "lid's height above first touch when it was let go, mm",
+     -0.015
+    ]
+   ],
+   "wall_s": 204.0,
+   "mm": 0.0,
+   "seed": 0
+  },
+  {
+   "arm": "fr3",
+   "way": "nest",
+   "fault": null,
+   "shift_mm": [
+    -0.4961,
+    -0.0623
+   ],
+   "turn_deg": -0.0323,
+   "asked": "full",
+   "lid": "placed",
+   "stopped_mm": -0.015,
+   "after_lid": {
+    "corners_mm": [
+     [
+      0.2142,
+      -0.0986,
+      0.5939
+     ],
+     [
+      0.1716,
+      -0.0986,
+      0.5939
+     ],
+     [
+      0.2142,
+      -0.0238,
+      0.5939
+     ],
+     [
+      0.1716,
+      -0.0238,
+      0.5939
+     ]
+    ]
+   },
+   "end": {
+    "corners_mm": [
+     [
+      0.2107,
+      -0.1076,
+      -0.0073
+     ],
+     [
+      0.1715,
+      -0.1076,
+      -0.0051
+     ],
+     [
+      0.2107,
+      -0.0387,
+      -0.0076
+     ],
+     [
+      0.1715,
+      -0.0387,
+      -0.0054
+     ]
+    ]
+   },
+   "screws": [
+    {
+     "screw": 1,
+     "started": true,
+     "turns": 5.777,
+     "torque_nm": 1.2,
+     "clamp_n": 1500.0,
+     "why": "",
+     "leans_deg": 0.004,
+     "press_n": 0.2,
+     "head_off_lid_mm": -0.008
+    },
+    {
+     "screw": 2,
+     "started": true,
+     "turns": 5.706,
+     "torque_nm": 1.2,
+     "clamp_n": 1500.0,
+     "why": "",
+     "leans_deg": 0.002,
+     "press_n": 0.2,
+     "head_off_lid_mm": -0.0
+    },
+    {
+     "screw": 3,
+     "started": true,
+     "turns": 5.811,
+     "torque_nm": 1.2,
+     "clamp_n": 1500.0,
+     "why": "",
+     "leans_deg": 0.014,
+     "press_n": 0.5,
+     "head_off_lid_mm": -0.009
+    },
+    {
+     "screw": 4,
+     "started": true,
+     "turns": 5.808,
+     "torque_nm": 1.2,
+     "clamp_n": 1500.0,
+     "why": "",
+     "leans_deg": 0.007,
+     "press_n": 0.2,
+     "head_off_lid_mm": -0.01
+    },
+    {
+     "screw": 5,
+     "started": true,
+     "turns": 5.788,
+     "torque_nm": 1.2,
+     "clamp_n": 1500.0,
+     "why": "",
+     "leans_deg": 0.036,
+     "press_n": 0.2,
+     "head_off_lid_mm": -0.008
+    },
+    {
+     "screw": 6,
+     "started": true,
+     "turns": 5.784,
+     "torque_nm": 1.2,
+     "clamp_n": 1500.0,
+     "why": "",
+     "leans_deg": 0.046,
+     "press_n": 1.0,
+     "head_off_lid_mm": -0.009
+    },
+    {
+     "screw": 7,
+     "started": true,
+     "turns": 5.772,
+     "torque_nm": 1.2,
+     "clamp_n": 1500.0,
+     "why": "",
+     "leans_deg": 0.027,
+     "press_n": 0.2,
+     "head_off_lid_mm": -0.008
+    },
+    {
+     "screw": 8,
+     "started": true,
+     "turns": 5.796,
+     "torque_nm": 1.2,
+     "clamp_n": 1500.0,
+     "why": "",
+     "leans_deg": 0.031,
+     "press_n": 0.8,
+     "head_off_lid_mm": -0.008
+    }
+   ],
+   "times": {
+    "lid_s": 6.49,
+    "all_s": 52.09
+   },
+   "peak_torque_share": [
+    0.365,
+    0.413,
+    0.406,
+    0.212,
+    0.305,
+    0.322,
+    0.228
+   ],
+   "side_push_n": 0.0,
+   "side_push": "",
+   "deepest_mm": 0.0176,
+   "off_plan_mm": 0.001,
+   "log": [
+    [
+     "tool to lid when the vacuum comes on, mm",
+     0.174
+    ],
+    [
+     "the tool's own error above the base, mm",
+     [
+      0.176,
+      0.305,
+      0.007
+     ]
+    ],
+    [
+     "lid's height above first touch when it was let go, mm",
+     -0.015
+    ]
+   ],
+   "wall_s": 219.3,
+   "mm": 0.5,
+   "seed": 0
+  },
+  {
+   "arm": "fr3",
+   "way": "nest",
+   "fault": null,
+   "shift_mm": [
+    0.4685,
+    0.1746
+   ],
+   "turn_deg": 0.0,
+   "asked": "full",
+   "lid": "placed",
+   "stopped_mm": -0.015,
+   "after_lid": {
+    "corners_mm": [
+     [
+      -0.1989,
+      -0.1986,
+      0.5939
+     ],
+     [
+      -0.1989,
+      -0.1986,
+      0.5939
+     ],
+     [
+      -0.1989,
+      -0.1986,
+      0.5939
+     ],
+     [
+      -0.1989,
+      -0.1986,
+      0.5939
+     ]
+    ]
+   },
+   "end": {
+    "corners_mm": [
+     [
+      -0.1841,
+      -0.1734,
+      -0.0079
+     ],
+     [
+      -0.1781,
+      -0.1734,
+      -0.006
+     ],
+     [
+      -0.1841,
+      -0.1839,
+      -0.0078
+     ],
+     [
+      -0.1781,
+      -0.1839,
+      -0.006
+     ]
+    ]
+   },
+   "screws": [
+    {
+     "screw": 1,
+     "started": true,
+     "turns": 5.762,
+     "torque_nm": 1.2,
+     "clamp_n": 1500.0,
+     "why": "",
+     "leans_deg": 0.076,
+     "press_n": 1.4,
+     "head_off_lid_mm": -0.009
+    },
+    {
+     "screw": 2,
+     "started": true,
+     "turns": 5.695,
+     "torque_nm": 1.2,
+     "clamp_n": 1500.0,
+     "why": "",
+     "leans_deg": 0.047,
+     "press_n": 0.2,
+     "head_off_lid_mm": -0.0
+    },
+    {
+     "screw": 3,
+     "started": true,
+     "turns": 5.776,
+     "torque_nm": 1.2,
+     "clamp_n": 1500.0,
+     "why": "",
+     "leans_deg": 0.084,
+     "press_n": 0.4,
+     "head_off_lid_mm": -0.01
+    },
+    {
+     "screw": 4,
+     "started": true,
+     "turns": 5.785,
+     "torque_nm": 1.2,
+     "clamp_n": 1500.0,
+     "why": "",
+     "leans_deg": 0.067,
+     "press_n": 1.5,
+     "head_off_lid_mm": -0.011
+    },
+    {
+     "screw": 5,
+     "started": true,
+     "turns": 5.787,
+     "torque_nm": 1.2,
+     "clamp_n": 1500.0,
+     "why": "",
+     "leans_deg": 0.034,
+     "press_n": 0.8,
+     "head_off_lid_mm": -0.008
+    },
+    {
+     "screw": 6,
+     "started": true,
+     "turns": 5.787,
+     "torque_nm": 1.2,
+     "clamp_n": 1500.0,
+     "why": "",
+     "leans_deg": 0.026,
+     "press_n": 0.1,
+     "head_off_lid_mm": -0.009
+    },
+    {
+     "screw": 7,
+     "started": true,
+     "turns": 5.779,
+     "torque_nm": 1.2,
+     "clamp_n": 1500.0,
+     "why": "",
+     "leans_deg": 0.123,
+     "press_n": 0.5,
+     "head_off_lid_mm": -0.009
+    },
+    {
+     "screw": 8,
+     "started": true,
+     "turns": 5.773,
+     "torque_nm": 1.2,
+     "clamp_n": 1500.0,
+     "why": "",
+     "leans_deg": 0.036,
+     "press_n": 0.1,
+     "head_off_lid_mm": -0.009
+    }
+   ],
+   "times": {
+    "lid_s": 6.49,
+    "all_s": 52.12
+   },
+   "peak_torque_share": [
+    0.362,
+    0.413,
+    0.406,
+    0.212,
+    0.303,
+    0.322,
+    0.225
+   ],
+   "side_push_n": 0.0,
+   "side_push": "",
+   "deepest_mm": 0.0174,
+   "off_plan_mm": 0.001,
+   "log": [
+    [
+     "tool to lid when the vacuum comes on, mm",
+     0.174
+    ],
+    [
+     "the tool's own error above the base, mm",
+     [
+      0.176,
+      0.305,
+      0.007
+     ]
+    ],
+    [
+     "lid's height above first touch when it was let go, mm",
+     -0.015
+    ]
+   ],
+   "wall_s": 217.0,
+   "mm": 0.5,
+   "seed": 1
+  },
+  {
+   "arm": "fr3",
+   "way": "nest",
+   "fault": null,
+   "shift_mm": [
+    0.0243,
+    0.4994
+   ],
+   "turn_deg": -0.0286,
+   "asked": "full",
+   "lid": "placed",
+   "stopped_mm": -0.015,
+   "after_lid": {
+    "corners_mm": [
+     [
+      -0.0361,
+      -0.1962,
+      0.5939
+     ],
+     [
+      -0.0352,
+      -0.1962,
+      0.5939
+     ],
+     [
+      -0.0361,
+      -0.1978,
+      0.5939
+     ],
+     [
+      -0.0352,
+      -0.1978,
+      0.5939
+     ]
+    ]
+   },
+   "end": {
+    "corners_mm": [
+     [
+      -0.0377,
+      -0.1785,
+      -0.0073
+     ],
+     [
+      -0.0362,
+      -0.1785,
+      -0.0056
+     ],
+     [
+      -0.0377,
+      -0.1812,
+      -0.0072
+     ],
+     [
+      -0.0362,
+      -0.1812,
+      -0.0055
+     ]
+    ]
+   },
+   "screws": [
+    {
+     "screw": 1,
+     "started": true,
+     "turns": 5.775,
+     "torque_nm": 1.2,
+     "clamp_n": 1500.0,
+     "why": "",
+     "leans_deg": 0.093,
+     "press_n": 1.7,
+     "head_off_lid_mm": -0.009
+    },
+    {
+     "screw": 2,
+     "started": true,
+     "turns": 5.74,
+     "torque_nm": 1.2,
+     "clamp_n": 1500.0,
+     "why": "",
+     "leans_deg": 0.051,
+     "press_n": 0.3,
+     "head_off_lid_mm": -0.0
+    },
+    {
+     "screw": 3,
+     "started": true,
+     "turns": 5.758,
+     "torque_nm": 1.2,
+     "clamp_n": 1500.0,
+     "why": "",
+     "leans_deg": 0.015,
+     "press_n": 0.1,
+     "head_off_lid_mm": -0.01
+    },
+    {
+     "screw": 4,
+     "started": true,
+     "turns": 5.804,
+     "torque_nm": 1.2,
+     "clamp_n": 1500.0,
+     "why": "",
+     "leans_deg": 0.095,
+     "press_n": 1.3,
+     "head_off_lid_mm": -0.009
+    },
+    {
+     "screw": 5,
+     "started": true,
+     "turns": 5.77,
+     "torque_nm": 1.2,
+     "clamp_n": 1500.0,
+     "why": "",
+     "leans_deg": 0.083,
+     "press_n": 0.8,
+     "head_off_lid_mm": -0.008
+    },
+    {
+     "screw": 6,
+     "started": true,
+     "turns": 5.775,
+     "torque_nm": 1.2,
+     "clamp_n": 1500.0,
+     "why": "",
+     "leans_deg": 0.032,
+     "press_n": 0.2,
+     "head_off_lid_mm": -0.008
+    },
+    {
+     "screw": 7,
+     "started": true,
+     "turns": 5.789,
+     "torque_nm": 1.2,
+     "clamp_n": 1500.0,
+     "why": "",
+     "leans_deg": 0.164,
+     "press_n": 1.3,
+     "head_off_lid_mm": -0.008
+    },
+    {
+     "screw": 8,
+     "started": true,
+     "turns": 5.797,
+     "torque_nm": 1.2,
+     "clamp_n": 1500.0,
+     "why": "",
+     "leans_deg": 0.026,
+     "press_n": 0.1,
+     "head_off_lid_mm": -0.008
+    }
+   ],
+   "times": {
+    "lid_s": 6.49,
+    "all_s": 52.06
+   },
+   "peak_torque_share": [
+    0.362,
+    0.413,
+    0.406,
+    0.212,
+    0.303,
+    0.322,
+    0.225
+   ],
+   "side_push_n": 0.0,
+   "side_push": "",
+   "deepest_mm": 0.0172,
+   "off_plan_mm": 0.001,
+   "log": [
+    [
+     "tool to lid when the vacuum comes on, mm",
+     0.174
+    ],
+    [
+     "the tool's own error above the base, mm",
+     [
+      0.176,
+      0.305,
+      0.007
+     ]
+    ],
+    [
+     "lid's height above first touch when it was let go, mm",
+     -0.015
+    ]
+   ],
+   "wall_s": 174.1,
+   "mm": 0.5,
+   "seed": 2
+  },
+  {
+   "arm": "fr3",
+   "way": "nest",
+   "fault": null,
+   "shift_mm": [
+    -0.9922,
+    -0.1247
+   ],
+   "turn_deg": -0.0646,
+   "asked": "full",
+   "lid": "placed",
+   "stopped_mm": -0.016,
+   "after_lid": {
+    "corners_mm": [
+     [
+      0.2042,
+      -0.1363,
+      0.5939
+     ],
+     [
+      0.0575,
+      -0.1363,
+      0.5939
+     ],
+     [
+      0.2041,
+      0.1214,
+      0.5939
+     ],
+     [
+      0.0573,
+      0.1213,
+      0.5939
+     ]
+    ]
+   },
+   "end": {
+    "corners_mm": [
+     [
+      0.2139,
+      -0.1064,
+      -0.0069
+     ],
+     [
+      0.128,
+      -0.1064,
+      -0.004
+     ],
+     [
+      0.2138,
+      0.0444,
+      -0.0071
+     ],
+     [
+      0.1279,
+      0.0444,
+      -0.0042
+     ]
+    ]
+   },
+   "screws": [
+    {
+     "screw": 1,
+     "started": true,
+     "turns": 5.779,
+     "torque_nm": 1.2,
+     "clamp_n": 1500.0,
+     "why": "",
+     "leans_deg": 0.312,
+     "press_n": 2.1,
+     "head_off_lid_mm": -0.005
+    },
+    {
+     "screw": 2,
+     "started": true,
+     "turns": 5.688,
+     "torque_nm": 1.2,
+     "clamp_n": 1500.0,
+     "why": "",
+     "leans_deg": 0.055,
+     "press_n": 12.3,
+     "head_off_lid_mm": -0.0
+    },
+    {
+     "screw": 3,
+     "started": true,
+     "turns": 5.803,
+     "torque_nm": 1.2,
+     "clamp_n": 1500.0,
+     "why": "",
+     "leans_deg": 0.217,
+     "press_n": 12.3,
+     "head_off_lid_mm": -0.008
+    },
+    {
+     "screw": 4,
+     "started": true,
+     "turns": 5.773,
+     "torque_nm": 1.2,
+     "clamp_n": 1500.0,
+     "why": "",
+     "leans_deg": 0.353,
+     "press_n": 2.3,
+     "head_off_lid_mm": -0.01
+    },
+    {
+     "screw": 5,
+     "started": true,
+     "turns": 5.788,
+     "torque_nm": 1.2,
+     "clamp_n": 1500.0,
+     "why": "",
+     "leans_deg": 0.061,
+     "press_n": 12.3,
+     "head_off_lid_mm": -0.007
+    },
+    {
+     "screw": 6,
+     "started": true,
+     "turns": 5.784,
+     "torque_nm": 1.2,
+     "clamp_n": 1500.0,
+     "why": "",
+     "leans_deg": 0.03,
+     "press_n": 12.4,
+     "head_off_lid_mm": -0.009
+    },
+    {
+     "screw": 7,
+     "started": true,
+     "turns": 5.755,
+     "torque_nm": 1.2,
+     "clamp_n": 1500.0,
+     "why": "",
+     "leans_deg": 0.067,
+     "press_n": 12.3,
+     "head_off_lid_mm": -0.008
+    },
+    {
+     "screw": 8,
+     "started": true,
+     "turns": 5.763,
+     "torque_nm": 1.2,
+     "clamp_n": 1500.0,
+     "why": "",
+     "leans_deg": 0.186,
+     "press_n": 12.4,
+     "head_off_lid_mm": -0.008
+    }
+   ],
+   "times": {
+    "lid_s": 6.49,
+    "all_s": 72.1
+   },
+   "peak_torque_share": [
+    0.275,
+    0.567,
+    0.395,
+    0.268,
+    0.189,
+    0.331,
+    1.0
+   ],
+   "side_push_n": 0.0,
+   "side_push": "",
+   "deepest_mm": 0.0233,
+   "off_plan_mm": 0.001,
+   "log": [
+    [
+     "tool to lid when the vacuum comes on, mm",
+     0.174
+    ],
+    [
+     "the tool's own error above the base, mm",
+     [
+      0.176,
+      0.305,
+      0.007
+     ]
+    ],
+    [
+     "lid's height above first touch when it was let go, mm",
+     -0.016
+    ]
+   ],
+   "wall_s": 221.1,
+   "mm": 1.0,
+   "seed": 0
+  },
+  {
+   "arm": "fr3",
+   "way": "nest",
+   "fault": null,
+   "shift_mm": [
+    0.937,
+    0.3492
+   ],
+   "turn_deg": 0.0,
+   "asked": "full",
+   "lid": "placed",
+   "stopped_mm": -0.016,
+   "after_lid": {
+    "corners_mm": [
+     [
+      -0.1526,
+      -0.1961,
+      0.5939
+     ],
+     [
+      -0.1514,
+      -0.1961,
+      0.5939
+     ],
+     [
+      -0.1526,
+      -0.1983,
+      0.5939
+     ],
+     [
+      -0.1514,
+      -0.1983,
+      0.5939
+     ]
+    ]
+   },
+   "end": {
+    "corners_mm": [
+     [
+      -0.149,
+      -0.2011,
+      -0.0071
+     ],
+     [
+      -0.1979,
+      -0.2011,
+      -0.0064
+     ],
+     [
+      -0.149,
+      -0.1152,
+      -0.0061
+     ],
+     [
+      -0.1979,
+      -0.1152,
+      -0.0053
+     ]
+    ]
+   },
+   "screws": [
+    {
+     "screw": 1,
+     "started": true,
+     "turns": 5.783,
+     "torque_nm": 1.2,
+     "clamp_n": 1500.0,
+     "why": "",
+     "leans_deg": 0.342,
+     "press_n": 12.3,
+     "head_off_lid_mm": -0.009
+    },
+    {
+     "screw": 2,
+     "started": true,
+     "turns": 5.712,
+     "torque_nm": 1.2,
+     "clamp_n": 1500.0,
+     "why": "",
+     "leans_deg": 0.107,
+     "press_n": 12.2,
+     "head_off_lid_mm": -0.0
+    },
+    {
+     "screw": 3,
+     "started": true,
+     "turns": 5.759,
+     "torque_nm": 1.2,
+     "clamp_n": 1500.0,
+     "why": "",
+     "leans_deg": 0.273,
+     "press_n": 12.2,
+     "head_off_lid_mm": -0.009
+    },
+    {
+     "screw": 4,
+     "started": true,
+     "turns": 5.771,
+     "torque_nm": 1.2,
+     "clamp_n": 1500.0,
+     "why": "",
+     "leans_deg": 0.13,
+     "press_n": 12.2,
+     "head_off_lid_mm": -0.01
+    },
+    {
+     "screw": 5,
+     "started": true,
+     "turns": 5.757,
+     "torque_nm": 1.2,
+     "clamp_n": 1500.0,
+     "why": "",
+     "leans_deg": 0.117,
+     "press_n": 12.2,
+     "head_off_lid_mm": -0.008
+    },
+    {
+     "screw": 6,
+     "started": true,
+     "turns": 5.782,
+     "torque_nm": 1.2,
+     "clamp_n": 1500.0,
+     "why": "",
+     "leans_deg": 0.389,
+     "press_n": 12.2,
+     "head_off_lid_mm": -0.008
+    },
+    {
+     "screw": 7,
+     "started": true,
+     "turns": 5.756,
+     "torque_nm": 1.2,
+     "clamp_n": 1500.0,
+     "why": "",
+     "leans_deg": 0.095,
+     "press_n": 12.3,
+     "head_off_lid_mm": -0.009
+    },
+    {
+     "screw": 8,
+     "started": false,
+     "turns": 0.0,
+     "torque_nm": 0.0,
+     "clamp_n": 0.0,
+     "why": "stands on the nut or the rim",
+     "leans_deg": 0.0,
+     "press_n": 12.5,
+     "tip_mm": [
+      -0.381,
+      -0.032,
+      47.003
+     ],
+     "head_off_lid_mm": null
+    }
+   ],
+   "times": {
+    "lid_s": 6.49,
+    "all_s": 79.44
+   },
+   "peak_torque_share": [
+    0.276,
+    0.566,
+    0.395,
+    0.266,
+    0.188,
+    0.322,
+    1.0
+   ],
+   "side_push_n": 0.0,
+   "side_push": "",
+   "deepest_mm": 0.0353,
+   "off_plan_mm": 0.001,
+   "log": [
+    [
+     "tool to lid when the vacuum comes on, mm",
+     0.174
+    ],
+    [
+     "the tool's own error above the base, mm",
+     [
+      0.176,
+      0.305,
+      0.007
+     ]
+    ],
+    [
+     "lid's height above first touch when it was let go, mm",
+     -0.016
+    ]
+   ],
+   "wall_s": 225.1,
+   "mm": 1.0,
+   "seed": 1
+  },
+  {
+   "arm": "fr3",
+   "way": "nest",
+   "fault": null,
+   "shift_mm": [
+    0.0486,
+    0.9988
+   ],
+   "turn_deg": -0.0571,
+   "asked": "full",
+   "lid": "placed",
+   "stopped_mm": -0.015,
+   "after_lid": {
+    "corners_mm": [
+     [
+      0.0007,
+      -0.2445,
+      0.5939
+     ],
+     [
+      -0.0889,
+      -0.2445,
+      0.5939
+     ],
+     [
+      0.0006,
+      -0.0873,
+      0.5939
+     ],
+     [
+      -0.0889,
+      -0.0873,
+      0.5939
+     ]
+    ]
+   },
+   "end": {
+    "corners_mm": [
+     [
+      -0.0224,
+      -0.2251,
+      -0.0072
+     ],
+     [
+      -0.091,
+      -0.2252,
+      -0.0049
+     ],
+     [
+      -0.0224,
+      -0.1047,
+      -0.007
+     ],
+     [
+      -0.091,
+      -0.1047,
+      -0.0047
+     ]
+    ]
+   },
+   "screws": [
+    {
+     "screw": 1,
+     "started": true,
+     "turns": 5.78,
+     "torque_nm": 1.2,
+     "clamp_n": 1500.0,
+     "why": "",
+     "leans_deg": 0.12,
+     "press_n": 12.4,
+     "head_off_lid_mm": -0.006
+    },
+    {
+     "screw": 2,
+     "started": true,
+     "turns": 5.737,
+     "torque_nm": 1.2,
+     "clamp_n": 1500.0,
+     "why": "",
+     "leans_deg": 0.015,
+     "press_n": 12.3,
+     "head_off_lid_mm": -0.0
+    },
+    {
+     "screw": 3,
+     "started": true,
+     "turns": 5.763,
+     "torque_nm": 1.2,
+     "clamp_n": 1500.0,
+     "why": "",
+     "leans_deg": 0.301,
+     "press_n": 2.4,
+     "head_off_lid_mm": -0.009
+    },
+    {
+     "screw": 4,
+     "started": true,
+     "turns": 5.806,
+     "torque_nm": 1.2,
+     "clamp_n": 1500.0,
+     "why": "",
+     "leans_deg": 0.028,
+     "press_n": 12.3,
+     "head_off_lid_mm": -0.01
+    },
+    {
+     "screw": 5,
+     "started": true,
+     "turns": 5.793,
+     "torque_nm": 1.2,
+     "clamp_n": 1500.0,
+     "why": "",
+     "leans_deg": 0.021,
+     "press_n": 12.3,
+     "head_off_lid_mm": -0.007
+    },
+    {
+     "screw": 6,
+     "started": true,
+     "turns": 5.795,
+     "torque_nm": 1.2,
+     "clamp_n": 1500.0,
+     "why": "",
+     "leans_deg": 0.101,
+     "press_n": 12.3,
+     "head_off_lid_mm": -0.008
+    },
+    {
+     "screw": 7,
+     "started": true,
+     "turns": 5.771,
+     "torque_nm": 1.2,
+     "clamp_n": 1500.0,
+     "why": "",
+     "leans_deg": 0.118,
+     "press_n": 12.4,
+     "head_off_lid_mm": -0.009
+    },
+    {
+     "screw": 8,
+     "started": true,
+     "turns": 5.755,
+     "torque_nm": 1.2,
+     "clamp_n": 1500.0,
+     "why": "",
+     "leans_deg": 0.269,
+     "press_n": 2.2,
+     "head_off_lid_mm": -0.006
+    }
+   ],
+   "times": {
+    "lid_s": 6.49,
+    "all_s": 73.54
+   },
+   "peak_torque_share": [
+    0.271,
+    0.566,
+    0.395,
+    0.266,
+    0.188,
+    0.322,
+    1.0
+   ],
+   "side_push_n": 0.0,
+   "side_push": "",
+   "deepest_mm": 0.0362,
+   "off_plan_mm": 0.001,
+   "log": [
+    [
+     "tool to lid when the vacuum comes on, mm",
+     0.174
+    ],
+    [
+     "the tool's own error above the base, mm",
+     [
+      0.176,
+      0.305,
+      0.007
+     ]
+    ],
+    [
+     "lid's height above first touch when it was let go, mm",
+     -0.015
+    ]
+   ],
+   "wall_s": 269.5,
+   "mm": 1.0,
+   "seed": 2
+  },
+  {
+   "arm": "fr3",
+   "way": "nest",
+   "fault": null,
+   "shift_mm": [
+    -1.9844,
+    -0.2494
+   ],
+   "turn_deg": -0.1292,
+   "asked": "full",
+   "lid": "placed",
+   "stopped_mm": -0.016,
+   "after_lid": {
+    "corners_mm": [
+     [
+      0.1743,
+      -0.3737,
+      0.5939
+     ],
+     [
+      -0.1577,
+      -0.374,
+      0.5939
+     ],
+     [
+      0.1737,
+      0.2091,
+      0.5939
+     ],
+     [
+      -0.1582,
+      0.2088,
+      0.5939
+     ]
+    ]
+   },
+   "end": {
+    "corners_mm": [
+     [
+      0.0873,
+      -0.3855,
+      0.5939
+     ],
+     [
+      -0.2734,
+      -0.3859,
+      0.5939
+     ],
+     [
+      0.0866,
+      0.2478,
+      0.5939
+     ],
+     [
+      -0.2741,
+      0.2474,
+      0.5939
+     ]
+    ]
+   },
+   "screws": [
+    {
+     "screw": 1,
+     "started": false,
+     "turns": 0.0,
+     "torque_nm": 0.0,
+     "clamp_n": 0.0,
+     "why": "stands on the lid",
+     "leans_deg": 0.0,
+     "press_n": 12.6,
+     "tip_mm": [
+      1.441,
+      -0.04,
+      52.506
+     ],
+     "head_off_lid_mm": null
+    },
+    {
+     "screw": 2,
+     "started": false,
+     "turns": 0.0,
+     "torque_nm": 0.0,
+     "clamp_n": 0.0,
+     "why": "stands on the lid",
+     "leans_deg": 0.0,
+     "press_n": 12.3,
+     "tip_mm": [
+      1.407,
+      0.429,
+      52.567
+     ],
+     "head_off_lid_mm": null
+    },
+    {
+     "screw": 3,
+     "started": false,
+     "turns": 0.0,
+     "torque_nm": 0.0,
+     "clamp_n": 0.0,
+     "why": "stands on the lid",
+     "leans_deg": 0.0,
+     "press_n": 12.5,
+     "tip_mm": [
+      1.512,
+      0.702,
+      52.488
+     ],
+     "head_off_lid_mm": null
+    },
+    {
+     "screw": 4,
+     "started": false,
+     "turns": 0.0,
+     "torque_nm": 0.0,
+     "clamp_n": 0.0,
+     "why": "stands on the lid",
+     "leans_deg": 0.0,
+     "press_n": 12.5,
+     "tip_mm": [
+      1.859,
+      0.13,
+      52.529
+     ],
+     "head_off_lid_mm": null
+    },
+    {
+     "screw": 5,
+     "started": false,
+     "turns": 0.0,
+     "torque_nm": 0.0,
+     "clamp_n": 0.0,
+     "why": "stands on the lid",
+     "leans_deg": 0.0,
+     "press_n": 12.3,
+     "tip_mm": [
+      1.817,
+      0.378,
+      52.57
+     ],
+     "head_off_lid_mm": null
+    },
+    {
+     "screw": 6,
+     "started": false,
+     "turns": 0.0,
+     "torque_nm": 0.0,
+     "clamp_n": 0.0,
+     "why": "stands on the lid",
+     "leans_deg": 0.0,
+     "press_n": 12.5,
+     "tip_mm": [
+      1.906,
+      0.686,
+      52.497
+     ],
+     "head_off_lid_mm": null
+    },
+    {
+     "screw": 7,
+     "started": false,
+     "turns": 0.0,
+     "torque_nm": 0.0,
+     "clamp_n": 0.0,
+     "why": "stands on the lid",
+     "leans_deg": 0.0,
+     "press_n": 12.6,
+     "tip_mm": [
+      1.584,
+      -0.244,
+      52.53
+     ],
+     "head_off_lid_mm": null
+    },
+    {
+     "screw": 8,
+     "started": false,
+     "turns": 0.0,
+     "torque_nm": 0.0,
+     "clamp_n": 0.0,
+     "why": "stands on the lid",
+     "leans_deg": 0.0,
+     "press_n": 12.5,
+     "tip_mm": [
+      1.774,
+      0.795,
+      52.527
+     ],
+     "head_off_lid_mm": null
+    }
+   ],
+   "times": {
+    "lid_s": 6.49,
+    "all_s": 77.42
+   },
+   "peak_torque_share": [
+    0.268,
+    0.567,
+    0.375,
+    0.27,
+    0.363,
+    0.322,
+    1.0
+   ],
+   "side_push_n": 0.0,
+   "side_push": "",
+   "deepest_mm": 0.0471,
+   "off_plan_mm": 0.001,
+   "log": [
+    [
+     "tool to lid when the vacuum comes on, mm",
+     0.174
+    ],
+    [
+     "the tool's own error above the base, mm",
+     [
+      0.176,
+      0.305,
+      0.007
+     ]
+    ],
+    [
+     "lid's height above first touch when it was let go, mm",
+     -0.016
+    ]
+   ],
+   "wall_s": 221.0,
+   "mm": 2.0,
+   "seed": 0
+  },
+  {
+   "arm": "fr3",
+   "way": "nest",
+   "fault": null,
+   "shift_mm": [
+    1.8741,
+    0.6985
+   ],
+   "turn_deg": 0.0001,
+   "asked": "full",
+   "lid": "placed",
+   "stopped_mm": -0.016,
+   "after_lid": {
+    "corners_mm": [
+     [
+      -0.0249,
+      -0.1795,
+      0.5939
+     ],
+     [
+      -0.0102,
+      -0.1795,
+      0.5939
+     ],
+     [
+      -0.0249,
+      -0.2054,
+      0.5939
+     ],
+     [
+      -0.0102,
+      -0.2054,
+      0.5939
+     ]
+    ]
+   },
+   "end": {
+    "corners_mm": [
+     [
+      -0.0998,
+      -0.2571,
+      0.5939
+     ],
+     [
+      -0.22,
+      -0.2571,
+      0.5939
+     ],
+     [
+      -0.0999,
+      -0.0461,
+      0.5939
+     ],
+     [
+      -0.2201,
+      -0.0462,
+      0.5939
+     ]
+    ]
+   },
+   "screws": [
+    {
+     "screw": 1,
+     "started": false,
+     "turns": 0.0,
+     "torque_nm": 0.0,
+     "clamp_n": 0.0,
+     "why": "stands on the lid",
+     "leans_deg": 0.0,
+     "press_n": 12.6,
+     "tip_mm": [
+      -2.241,
+      -0.715,
+      52.506
+     ],
+     "head_off_lid_mm": null
+    },
+    {
+     "screw": 2,
+     "started": false,
+     "turns": 0.0,
+     "torque_nm": 0.0,
+     "clamp_n": 0.0,
+     "why": "stands on the lid",
+     "leans_deg": 0.0,
+     "press_n": 12.2,
+     "tip_mm": [
+      -2.316,
+      -0.541,
+      52.574
+     ],
+     "head_off_lid_mm": null
+    },
+    {
+     "screw": 3,
+     "started": false,
+     "turns": 0.0,
+     "torque_nm": 0.0,
+     "clamp_n": 0.0,
+     "why": "stands on the lid",
+     "leans_deg": 0.0,
+     "press_n": 12.5,
+     "tip_mm": [
+      -2.192,
+      -0.466,
+      52.499
+     ],
+     "head_off_lid_mm": null
+    },
+    {
+     "screw": 4,
+     "started": false,
+     "turns": 0.0,
+     "torque_nm": 0.0,
+     "clamp_n": 0.0,
+     "why": "stands on the lid",
+     "leans_deg": 0.0,
+     "press_n": 12.5,
+     "tip_mm": [
+      -2.197,
+      -0.585,
+      52.506
+     ],
+     "head_off_lid_mm": null
+    },
+    {
+     "screw": 5,
+     "started": false,
+     "turns": 0.0,
+     "torque_nm": 0.0,
+     "clamp_n": 0.0,
+     "why": "stands on the lid",
+     "leans_deg": 0.0,
+     "press_n": 12.3,
+     "tip_mm": [
+      -2.246,
+      -0.576,
+      52.546
+     ],
+     "head_off_lid_mm": null
+    },
+    {
+     "screw": 6,
+     "started": false,
+     "turns": 0.0,
+     "torque_nm": 0.0,
+     "clamp_n": 0.0,
+     "why": "stands on the lid",
+     "leans_deg": 0.0,
+     "press_n": 12.4,
+     "tip_mm": [
+      -2.16,
+      -0.522,
+      52.5
+     ],
+     "head_off_lid_mm": null
+    },
+    {
+     "screw": 7,
+     "started": false,
+     "turns": 0.0,
+     "torque_nm": 0.0,
+     "clamp_n": 0.0,
+     "why": "stands on the lid",
+     "leans_deg": 0.0,
+     "press_n": 12.6,
+     "tip_mm": [
+      -2.304,
+      -0.875,
+      52.529
+     ],
+     "head_off_lid_mm": null
+    },
+    {
+     "screw": 8,
+     "started": false,
+     "turns": 0.0,
+     "torque_nm": 0.0,
+     "clamp_n": 0.0,
+     "why": "stands on the lid",
+     "leans_deg": 0.0,
+     "press_n": 12.5,
+     "tip_mm": [
+      -2.134,
+      -0.504,
+      52.567
+     ],
+     "head_off_lid_mm": null
+    }
+   ],
+   "times": {
+    "lid_s": 6.49,
+    "all_s": 77.42
+   },
+   "peak_torque_share": [
+    0.268,
+    0.567,
+    0.375,
+    0.27,
+    0.363,
+    0.322,
+    1.0
+   ],
+   "side_push_n": 0.0,
+   "side_push": "",
+   "deepest_mm": 0.0469,
+   "off_plan_mm": 0.001,
+   "log": [
+    [
+     "tool to lid when the vacuum comes on, mm",
+     0.174
+    ],
+    [
+     "the tool's own error above the base, mm",
+     [
+      0.176,
+      0.305,
+      0.007
+     ]
+    ],
+    [
+     "lid's height above first touch when it was let go, mm",
+     -0.016
+    ]
+   ],
+   "wall_s": 211.2,
+   "mm": 2.0,
+   "seed": 1
+  },
+  {
+   "arm": "fr3",
+   "way": "nest",
+   "fault": null,
+   "shift_mm": [
+    0.0972,
+    1.9976
+   ],
+   "turn_deg": -0.1142,
+   "asked": "full",
+   "lid": "placed",
+   "stopped_mm": -0.015,
+   "after_lid": {
+    "corners_mm": [
+     [
+      0.0703,
+      -0.3044,
+      0.5939
+     ],
+     [
+      -0.2126,
+      -0.3046,
+      0.5939
+     ],
+     [
+      0.0699,
+      0.1923,
+      0.5939
+     ],
+     [
+      -0.213,
+      0.1921,
+      0.5939
+     ]
+    ]
+   },
+   "end": {
+    "corners_mm": [
+     [
+      0.0115,
+      -0.3281,
+      0.5939
+     ],
+     [
+      -0.2539,
+      -0.3283,
+      0.5939
+     ],
+     [
+      0.0112,
+      0.1379,
+      0.5939
+     ],
+     [
+      -0.2543,
+      0.1377,
+      0.5939
+     ]
+    ]
+   },
+   "screws": [
+    {
+     "screw": 1,
+     "started": false,
+     "turns": 0.0,
+     "torque_nm": 0.0,
+     "clamp_n": 0.0,
+     "why": "stands on the lid",
+     "leans_deg": 0.0,
+     "press_n": 12.6,
+     "tip_mm": [
+      -0.606,
+      -2.245,
+      52.521
+     ],
+     "head_off_lid_mm": null
+    },
+    {
+     "screw": 2,
+     "started": false,
+     "turns": 0.0,
+     "torque_nm": 0.0,
+     "clamp_n": 0.0,
+     "why": "stands on the lid",
+     "leans_deg": 0.0,
+     "press_n": 12.3,
+     "tip_mm": [
+      -0.697,
+      -1.831,
+      52.541
+     ],
+     "head_off_lid_mm": null
+    },
+    {
+     "screw": 3,
+     "started": false,
+     "turns": 0.0,
+     "torque_nm": 0.0,
+     "clamp_n": 0.0,
+     "why": "stands on the lid",
+     "leans_deg": 0.0,
+     "press_n": 12.5,
+     "tip_mm": [
+      -0.542,
+      -1.558,
+      52.553
+     ],
+     "head_off_lid_mm": null
+    },
+    {
+     "screw": 4,
+     "started": false,
+     "turns": 0.0,
+     "torque_nm": 0.0,
+     "clamp_n": 0.0,
+     "why": "stands on the lid",
+     "leans_deg": 0.0,
+     "press_n": 12.5,
+     "tip_mm": [
+      -0.293,
+      -2.058,
+      52.522
+     ],
+     "head_off_lid_mm": null
+    },
+    {
+     "screw": 5,
+     "started": false,
+     "turns": 0.0,
+     "torque_nm": 0.0,
+     "clamp_n": 0.0,
+     "why": "stands on the lid",
+     "leans_deg": 0.0,
+     "press_n": 12.3,
+     "tip_mm": [
+      -0.307,
+      -1.868,
+      52.56
+     ],
+     "head_off_lid_mm": null
+    },
+    {
+     "screw": 6,
+     "started": false,
+     "turns": 0.0,
+     "torque_nm": 0.0,
+     "clamp_n": 0.0,
+     "why": "stands on the lid",
+     "leans_deg": 0.0,
+     "press_n": 12.5,
+     "tip_mm": [
+      -0.228,
+      -1.564,
+      52.54
+     ],
+     "head_off_lid_mm": null
+    },
+    {
+     "screw": 7,
+     "started": false,
+     "turns": 0.0,
+     "torque_nm": 0.0,
+     "clamp_n": 0.0,
+     "why": "stands on the lid",
+     "leans_deg": 0.0,
+     "press_n": 12.6,
+     "tip_mm": [
+      -0.498,
+      -2.459,
+      52.564
+     ],
+     "head_off_lid_mm": null
+    },
+    {
+     "screw": 8,
+     "started": false,
+     "turns": 0.0,
+     "torque_nm": 0.0,
+     "clamp_n": 0.0,
+     "why": "stands on the lid",
+     "leans_deg": 0.0,
+     "press_n": 12.5,
+     "tip_mm": [
+      -0.336,
+      -1.487,
+      52.561
+     ],
+     "head_off_lid_mm": null
+    }
+   ],
+   "times": {
+    "lid_s": 6.49,
+    "all_s": 77.43
+   },
+   "peak_torque_share": [
+    0.268,
+    0.567,
+    0.375,
+    0.27,
+    0.363,
+    0.322,
+    1.0
+   ],
+   "side_push_n": 0.0,
+   "side_push": "",
+   "deepest_mm": 0.0464,
+   "off_plan_mm": 0.001,
+   "log": [
+    [
+     "tool to lid when the vacuum comes on, mm",
+     0.174
+    ],
+    [
+     "the tool's own error above the base, mm",
+     [
+      0.176,
+      0.305,
+      0.007
+     ]
+    ],
+    [
+     "lid's height above first touch when it was let go, mm",
+     -0.015
+    ]
+   ],
+   "wall_s": 206.2,
+   "mm": 2.0,
+   "seed": 2
+  },
+  {
+   "arm": "yam",
+   "way": "nest",
+   "fault": null,
+   "shift_mm": [
+    -0.0,
+    -0.0
+   ],
+   "turn_deg": -0.0,
+   "asked": "full",
+   "lid": "placed",
+   "stopped_mm": -0.015,
+   "after_lid": {
+    "corners_mm": [
+     [
+      0.0692,
+      -0.0005,
+      0.5939
+     ],
+     [
+      0.0691,
+      -0.0005,
+      0.5939
+     ],
+     [
+      0.0692,
+      -0.0004,
+      0.5939
+     ],
+     [
+      0.0691,
+      -0.0004,
+      0.5939
+     ]
+    ]
+   },
+   "end": {
+    "corners_mm": [
+     [
+      0.0634,
+      -0.0087,
+      -0.0063
+     ],
+     [
+      0.0672,
+      -0.0087,
+      -0.0048
+     ],
+     [
+      0.0634,
+      -0.0155,
+      -0.0064
+     ],
+     [
+      0.0672,
+      -0.0155,
+      -0.005
+     ]
+    ]
+   },
+   "screws": [
+    {
+     "screw": 1,
+     "started": true,
+     "turns": 5.774,
+     "torque_nm": 1.2,
+     "clamp_n": 1500.0,
+     "why": "",
+     "leans_deg": 0.018,
+     "press_n": 0.1,
+     "head_off_lid_mm": -0.008
+    },
+    {
+     "screw": 2,
+     "started": true,
+     "turns": 5.688,
+     "torque_nm": 1.2,
+     "clamp_n": 1500.0,
+     "why": "",
+     "leans_deg": 0.019,
+     "press_n": 0.1,
+     "head_off_lid_mm": -0.0
+    },
+    {
+     "screw": 3,
+     "started": true,
+     "turns": 5.768,
+     "torque_nm": 1.2,
+     "clamp_n": 1500.0,
+     "why": "",
+     "leans_deg": 0.018,
+     "press_n": 0.1,
+     "head_off_lid_mm": -0.009
+    },
+    {
+     "screw": 4,
+     "started": true,
+     "turns": 5.77,
+     "torque_nm": 1.2,
+     "clamp_n": 1500.0,
+     "why": "",
+     "leans_deg": 0.019,
+     "press_n": 0.1,
+     "head_off_lid_mm": -0.008
+    },
+    {
+     "screw": 5,
+     "started": true,
+     "turns": 5.813,
+     "torque_nm": 1.2,
+     "clamp_n": 1500.0,
+     "why": "",
+     "leans_deg": 0.02,
+     "press_n": 0.1,
+     "head_off_lid_mm": -0.007
+    },
+    {
+     "screw": 6,
+     "started": true,
+     "turns": 5.804,
+     "torque_nm": 1.2,
+     "clamp_n": 1500.0,
+     "why": "",
+     "leans_deg": 0.02,
+     "press_n": 0.1,
+     "head_off_lid_mm": -0.007
+    },
+    {
+     "screw": 7,
+     "started": true,
+     "turns": 5.807,
+     "torque_nm": 1.2,
+     "clamp_n": 1500.0,
+     "why": "",
+     "leans_deg": 0.018,
+     "press_n": 0.1,
+     "head_off_lid_mm": -0.007
+    },
+    {
+     "screw": 8,
+     "started": true,
+     "turns": 5.808,
+     "torque_nm": 1.2,
+     "clamp_n": 1500.0,
+     "why": "",
+     "leans_deg": 0.021,
+     "press_n": 0.1,
+     "head_off_lid_mm": -0.007
+    }
+   ],
+   "times": {
+    "lid_s": 6.64,
+    "all_s": 52.16
+   },
+   "peak_torque_share": [
+    0.217,
+    0.539,
+    0.325,
+    0.227,
+    0.137,
+    0.052
+   ],
+   "side_push_n": 0.0,
+   "side_push": "",
+   "deepest_mm": 0.0305,
+   "off_plan_mm": 0.0,
+   "log": [
+    [
+     "tool to lid when the vacuum comes on, mm",
+     0.684
+    ],
+    [
+     "the tool's own error above the base, mm",
+     [
+      0.011,
+      0.226,
+      -0.008
+     ]
+    ],
+    [
+     "lid's height above first touch when it was let go, mm",
+     -0.015
+    ]
+   ],
+   "wall_s": 153.9,
+   "mm": 0.0,
+   "seed": 0
+  },
+  {
+   "arm": "yam",
+   "way": "nest",
+   "fault": null,
+   "shift_mm": [
+    -0.4961,
+    -0.0623
+   ],
+   "turn_deg": -0.0323,
+   "asked": "full",
+   "lid": "placed",
+   "stopped_mm": -0.014,
+   "after_lid": {
+    "corners_mm": [
+     [
+      0.2328,
+      -0.0073,
+      0.5939
+     ],
+     [
+      0.1443,
+      -0.0074,
+      0.5939
+     ],
+     [
+      0.2328,
+      0.1482,
+      0.5939
+     ],
+     [
+      0.1442,
+      0.1482,
+      0.5939
+     ]
+    ]
+   },
+   "end": {
+    "corners_mm": [
+     [
+      0.2297,
+      -0.0145,
+      -0.0062
+     ],
+     [
+      0.142,
+      -0.0145,
+      -0.0054
+     ],
+     [
+      0.2296,
+      0.1395,
+      -0.0064
+     ],
+     [
+      0.142,
+      0.1394,
+      -0.0056
+     ]
+    ]
+   },
+   "screws": [
+    {
+     "screw": 1,
+     "started": true,
+     "turns": 5.759,
+     "torque_nm": 1.2,
+     "clamp_n": 1500.0,
+     "why": "",
+     "leans_deg": 0.024,
+     "press_n": 0.1,
+     "head_off_lid_mm": -0.008
+    },
+    {
+     "screw": 2,
+     "started": true,
+     "turns": 5.736,
+     "torque_nm": 1.2,
+     "clamp_n": 1500.0,
+     "why": "",
+     "leans_deg": 0.025,
+     "press_n": 0.2,
+     "head_off_lid_mm": -0.0
+    },
+    {
+     "screw": 3,
+     "started": true,
+     "turns": 5.758,
+     "torque_nm": 1.2,
+     "clamp_n": 1500.0,
+     "why": "",
+     "leans_deg": 0.026,
+     "press_n": 0.4,
+     "head_off_lid_mm": -0.01
+    },
+    {
+     "screw": 4,
+     "started": true,
+     "turns": 5.753,
+     "torque_nm": 1.2,
+     "clamp_n": 1500.0,
+     "why": "",
+     "leans_deg": 0.033,
+     "press_n": 0.6,
+     "head_off_lid_mm": -0.01
+    },
+    {
+     "screw": 5,
+     "started": true,
+     "turns": 5.79,
+     "torque_nm": 1.2,
+     "clamp_n": 1500.0,
+     "why": "",
+     "leans_deg": 0.034,
+     "press_n": 0.4,
+     "head_off_lid_mm": -0.006
+    },
+    {
+     "screw": 6,
+     "started": true,
+     "turns": 5.789,
+     "torque_nm": 1.2,
+     "clamp_n": 1500.0,
+     "why": "",
+     "leans_deg": 0.026,
+     "press_n": 0.4,
+     "head_off_lid_mm": -0.009
+    },
+    {
+     "screw": 7,
+     "started": true,
+     "turns": 5.797,
+     "torque_nm": 1.2,
+     "clamp_n": 1500.0,
+     "why": "",
+     "leans_deg": 0.018,
+     "press_n": 0.1,
+     "head_off_lid_mm": -0.007
+    },
+    {
+     "screw": 8,
+     "started": true,
+     "turns": 5.801,
+     "torque_nm": 1.2,
+     "clamp_n": 1500.0,
+     "why": "",
+     "leans_deg": 0.02,
+     "press_n": 0.1,
+     "head_off_lid_mm": -0.008
+    }
+   ],
+   "times": {
+    "lid_s": 6.64,
+    "all_s": 52.15
+   },
+   "peak_torque_share": [
+    0.217,
+    0.539,
+    0.325,
+    0.227,
+    0.137,
+    0.052
+   ],
+   "side_push_n": 0.0,
+   "side_push": "",
+   "deepest_mm": 0.0287,
+   "off_plan_mm": 0.0,
+   "log": [
+    [
+     "tool to lid when the vacuum comes on, mm",
+     0.684
+    ],
+    [
+     "the tool's own error above the base, mm",
+     [
+      0.011,
+      0.226,
+      -0.008
+     ]
+    ],
+    [
+     "lid's height above first touch when it was let go, mm",
+     -0.014
+    ]
+   ],
+   "wall_s": 139.1,
+   "mm": 0.5,
+   "seed": 0
+  },
+  {
+   "arm": "yam",
+   "way": "nest",
+   "fault": null,
+   "shift_mm": [
+    0.4685,
+    0.1746
+   ],
+   "turn_deg": 0.0,
+   "asked": "full",
+   "lid": "placed",
+   "stopped_mm": -0.015,
+   "after_lid": {
+    "corners_mm": [
+     [
+      -0.1996,
+      -0.1751,
+      0.5939
+     ],
+     [
+      -0.1995,
+      -0.1751,
+      0.5939
+     ],
+     [
+      -0.1996,
+      -0.1753,
+      0.5939
+     ],
+     [
+      -0.1995,
+      -0.1753,
+      0.5939
+     ]
+    ]
+   },
+   "end": {
+    "corners_mm": [
+     [
+      -0.1916,
+      -0.1627,
+      -0.0076
+     ],
+     [
+      -0.1859,
+      -0.1627,
+      -0.0062
+     ],
+     [
+      -0.1916,
+      -0.1727,
+      -0.0075
+     ],
+     [
+      -0.1859,
+      -0.1727,
+      -0.0062
+     ]
+    ]
+   },
+   "screws": [
+    {
+     "screw": 1,
+     "started": true,
+     "turns": 5.77,
+     "torque_nm": 1.2,
+     "clamp_n": 1500.0,
+     "why": "",
+     "leans_deg": 0.021,
+     "press_n": 0.5,
+     "head_off_lid_mm": -0.01
+    },
+    {
+     "screw": 2,
+     "started": true,
+     "turns": 5.695,
+     "torque_nm": 1.2,
+     "clamp_n": 1500.0,
+     "why": "",
+     "leans_deg": 0.019,
+     "press_n": 0.3,
+     "head_off_lid_mm": -0.0
+    },
+    {
+     "screw": 3,
+     "started": true,
+     "turns": 5.778,
+     "torque_nm": 1.2,
+     "clamp_n": 1500.0,
+     "why": "",
+     "leans_deg": 0.022,
+     "press_n": 0.2,
+     "head_off_lid_mm": -0.011
+    },
+    {
+     "screw": 4,
+     "started": true,
+     "turns": 5.768,
+     "torque_nm": 1.2,
+     "clamp_n": 1500.0,
+     "why": "",
+     "leans_deg": 0.019,
+     "press_n": 0.2,
+     "head_off_lid_mm": -0.01
+    },
+    {
+     "screw": 5,
+     "started": true,
+     "turns": 5.76,
+     "torque_nm": 1.2,
+     "clamp_n": 1500.0,
+     "why": "",
+     "leans_deg": 0.022,
+     "press_n": 0.3,
+     "head_off_lid_mm": -0.008
+    },
+    {
+     "screw": 6,
+     "started": true,
+     "turns": 5.767,
+     "torque_nm": 1.2,
+     "clamp_n": 1500.0,
+     "why": "",
+     "leans_deg": 0.017,
+     "press_n": 0.2,
+     "head_off_lid_mm": -0.008
+    },
+    {
+     "screw": 7,
+     "started": true,
+     "turns": 5.779,
+     "torque_nm": 1.2,
+     "clamp_n": 1500.0,
+     "why": "",
+     "leans_deg": 0.028,
+     "press_n": 0.5,
+     "head_off_lid_mm": -0.009
+    },
+    {
+     "screw": 8,
+     "started": true,
+     "turns": 5.79,
+     "torque_nm": 1.2,
+     "clamp_n": 1500.0,
+     "why": "",
+     "leans_deg": 0.015,
+     "press_n": 0.4,
+     "head_off_lid_mm": -0.008
+    }
+   ],
+   "times": {
+    "lid_s": 6.64,
+    "all_s": 52.15
+   },
+   "peak_torque_share": [
+    0.217,
+    0.539,
+    0.325,
+    0.227,
+    0.137,
+    0.052
+   ],
+   "side_push_n": 0.0,
+   "side_push": "",
+   "deepest_mm": 0.0313,
+   "off_plan_mm": 0.0,
+   "log": [
+    [
+     "tool to lid when the vacuum comes on, mm",
+     0.684
+    ],
+    [
+     "the tool's own error above the base, mm",
+     [
+      0.011,
+      0.226,
+      -0.008
+     ]
+    ],
+    [
+     "lid's height above first touch when it was let go, mm",
+     -0.015
+    ]
+   ],
+   "wall_s": 122.2,
+   "mm": 0.5,
+   "seed": 1
+  },
+  {
+   "arm": "yam",
+   "way": "nest",
+   "fault": null,
+   "shift_mm": [
+    0.0243,
+    0.4994
+   ],
+   "turn_deg": -0.0286,
+   "asked": "full",
+   "lid": "placed",
+   "stopped_mm": -0.015,
+   "after_lid": {
+    "corners_mm": [
+     [
+      0.1007,
+      -0.2298,
+      0.5939
+     ],
+     [
+      0.0373,
+      -0.2298,
+      0.5939
+     ],
+     [
+      0.1007,
+      -0.1185,
+      0.5939
+     ],
+     [
+      0.0373,
+      -0.1185,
+      0.5939
+     ]
+    ]
+   },
+   "end": {
+    "corners_mm": [
+     [
+      0.0945,
+      -0.2167,
+      -0.0063
+     ],
+     [
+      0.0397,
+      -0.2168,
+      -0.0054
+     ],
+     [
+      0.0944,
+      -0.1206,
+      -0.0061
+     ],
+     [
+      0.0397,
+      -0.1206,
+      -0.0052
+     ]
+    ]
+   },
+   "screws": [
+    {
+     "screw": 1,
+     "started": true,
+     "turns": 5.767,
+     "torque_nm": 1.2,
+     "clamp_n": 1500.0,
+     "why": "",
+     "leans_deg": 0.028,
+     "press_n": 0.1,
+     "head_off_lid_mm": -0.007
+    },
+    {
+     "screw": 2,
+     "started": true,
+     "turns": 5.69,
+     "torque_nm": 1.2,
+     "clamp_n": 1500.0,
+     "why": "",
+     "leans_deg": 0.021,
+     "press_n": 0.1,
+     "head_off_lid_mm": -0.0
+    },
+    {
+     "screw": 3,
+     "started": true,
+     "turns": 5.756,
+     "torque_nm": 1.2,
+     "clamp_n": 1500.0,
+     "why": "",
+     "leans_deg": 0.018,
+     "press_n": 0.1,
+     "head_off_lid_mm": -0.007
+    },
+    {
+     "screw": 4,
+     "started": true,
+     "turns": 5.754,
+     "torque_nm": 1.2,
+     "clamp_n": 1500.0,
+     "why": "",
+     "leans_deg": 0.027,
+     "press_n": 0.1,
+     "head_off_lid_mm": -0.008
+    },
+    {
+     "screw": 5,
+     "started": true,
+     "turns": 5.805,
+     "torque_nm": 1.2,
+     "clamp_n": 1500.0,
+     "why": "",
+     "leans_deg": 0.02,
+     "press_n": 0.1,
+     "head_off_lid_mm": -0.007
+    },
+    {
+     "screw": 6,
+     "started": true,
+     "turns": 5.79,
+     "torque_nm": 1.2,
+     "clamp_n": 1500.0,
+     "why": "",
+     "leans_deg": 0.02,
+     "press_n": 0.1,
+     "head_off_lid_mm": -0.006
+    },
+    {
+     "screw": 7,
+     "started": true,
+     "turns": 5.784,
+     "torque_nm": 1.2,
+     "clamp_n": 1500.0,
+     "why": "",
+     "leans_deg": 0.059,
+     "press_n": 0.6,
+     "head_off_lid_mm": -0.008
+    },
+    {
+     "screw": 8,
+     "started": true,
+     "turns": 5.762,
+     "torque_nm": 1.2,
+     "clamp_n": 1500.0,
+     "why": "",
+     "leans_deg": 0.019,
+     "press_n": 0.1,
+     "head_off_lid_mm": -0.006
+    }
+   ],
+   "times": {
+    "lid_s": 6.64,
+    "all_s": 52.09
+   },
+   "peak_torque_share": [
+    0.217,
+    0.539,
+    0.325,
+    0.227,
+    0.137,
+    0.052
+   ],
+   "side_push_n": 0.0,
+   "side_push": "",
+   "deepest_mm": 0.0317,
+   "off_plan_mm": 0.0,
+   "log": [
+    [
+     "tool to lid when the vacuum comes on, mm",
+     0.684
+    ],
+    [
+     "the tool's own error above the base, mm",
+     [
+      0.011,
+      0.226,
+      -0.008
+     ]
+    ],
+    [
+     "lid's height above first touch when it was let go, mm",
+     -0.015
+    ]
+   ],
+   "wall_s": 117.4,
+   "mm": 0.5,
+   "seed": 2
+  },
+  {
+   "arm": "yam",
+   "way": "nest",
+   "fault": null,
+   "shift_mm": [
+    -0.9922,
+    -0.1247
+   ],
+   "turn_deg": -0.0646,
+   "asked": "full",
+   "lid": "placed",
+   "stopped_mm": -0.014,
+   "after_lid": {
+    "corners_mm": [
+     [
+      0.2721,
+      -0.039,
+      0.5939
+     ],
+     [
+      0.0835,
+      -0.0391,
+      0.5939
+     ],
+     [
+      0.272,
+      0.2923,
+      0.5939
+     ],
+     [
+      0.0833,
+      0.2922,
+      0.5939
+     ]
+    ]
+   },
+   "end": {
+    "corners_mm": [
+     [
+      0.2407,
+      -0.0391,
+      -0.0027
+     ],
+     [
+      0.0865,
+      -0.0392,
+      -0.0028
+     ],
+     [
+      0.2406,
+      0.2316,
+      -0.0041
+     ],
+     [
+      0.0864,
+      0.2316,
+      -0.0043
+     ]
+    ]
+   },
+   "screws": [
+    {
+     "screw": 1,
+     "started": false,
+     "turns": 0.0,
+     "torque_nm": 0.0,
+     "clamp_n": 0.0,
+     "why": "stands on the lid",
+     "leans_deg": 0.0,
+     "press_n": 12.6,
+     "tip_mm": [
+      0.903,
+      0.153,
+      51.99
+     ],
+     "head_off_lid_mm": null
+    },
+    {
+     "screw": 2,
+     "started": true,
+     "turns": 5.696,
+     "torque_nm": 1.2,
+     "clamp_n": 1500.0,
+     "why": "",
+     "leans_deg": 0.191,
+     "press_n": 0.9,
+     "head_off_lid_mm": -0.0
+    },
+    {
+     "screw": 3,
+     "started": true,
+     "turns": 5.757,
+     "torque_nm": 1.2,
+     "clamp_n": 1500.0,
+     "why": "",
+     "leans_deg": 0.203,
+     "press_n": 1.0,
+     "head_off_lid_mm": -0.01
+    },
+    {
+     "screw": 4,
+     "started": false,
+     "turns": 0.0,
+     "torque_nm": 0.0,
+     "clamp_n": 0.0,
+     "why": "stands on the lid",
+     "leans_deg": 0.0,
+     "press_n": 12.6,
+     "tip_mm": [
+      1.14,
+      0.138,
+      51.989
+     ],
+     "head_off_lid_mm": null
+    },
+    {
+     "screw": 5,
+     "started": true,
+     "turns": 5.753,
+     "torque_nm": 1.2,
+     "clamp_n": 1500.0,
+     "why": "",
+     "leans_deg": 0.204,
+     "press_n": 1.2,
+     "head_off_lid_mm": -0.008
+    },
+    {
+     "screw": 6,
+     "started": false,
+     "turns": 0.0,
+     "torque_nm": 0.0,
+     "clamp_n": 0.0,
+     "why": "stands on the lid",
+     "leans_deg": 0.0,
+     "press_n": 13.5,
+     "tip_mm": [
+      1.421,
+      0.286,
+      51.992
+     ],
+     "head_off_lid_mm": null
+    },
+    {
+     "screw": 7,
+     "started": true,
+     "turns": 5.772,
+     "torque_nm": 1.2,
+     "clamp_n": 1500.0,
+     "why": "",
+     "leans_deg": 0.187,
+     "press_n": 0.8,
+     "head_off_lid_mm": -0.009
+    },
+    {
+     "screw": 8,
+     "started": true,
+     "turns": 5.791,
+     "torque_nm": 1.2,
+     "clamp_n": 1500.0,
+     "why": "",
+     "leans_deg": 0.204,
+     "press_n": 0.9,
+     "head_off_lid_mm": -0.008
+    }
+   ],
+   "times": {
+    "lid_s": 6.65,
+    "all_s": 60.87
+   },
+   "peak_torque_share": [
+    0.217,
+    0.54,
+    0.325,
+    0.227,
+    0.137,
+    0.052
+   ],
+   "side_push_n": 0.0,
+   "side_push": "",
+   "deepest_mm": 0.0248,
+   "off_plan_mm": 0.0,
+   "log": [
+    [
+     "tool to lid when the vacuum comes on, mm",
+     0.684
+    ],
+    [
+     "the tool's own error above the base, mm",
+     [
+      0.011,
+      0.226,
+      -0.008
+     ]
+    ],
+    [
+     "lid's height above first touch when it was let go, mm",
+     -0.014
+    ]
+   ],
+   "wall_s": 158.2,
+   "mm": 1.0,
+   "seed": 0
+  },
+  {
+   "arm": "yam",
+   "way": "nest",
+   "fault": null,
+   "shift_mm": [
+    0.937,
+    0.3492
+   ],
+   "turn_deg": 0.0,
+   "asked": "full",
+   "lid": "placed",
+   "stopped_mm": -0.015,
+   "after_lid": {
+    "corners_mm": [
+     [
+      -0.2005,
+      -0.1954,
+      0.5939
+     ],
+     [
+      -0.1984,
+      -0.1954,
+      0.5939
+     ],
+     [
+      -0.2005,
+      -0.199,
+      0.5939
+     ],
+     [
+      -0.1984,
+      -0.199,
+      0.5939
+     ]
+    ]
+   },
+   "end": {
+    "corners_mm": [
+     [
+      -0.1858,
+      -0.1737,
+      -0.0043
+     ],
+     [
+      -0.1795,
+      -0.1737,
+      -0.0017
+     ],
+     [
+      -0.1858,
+      -0.1847,
+      -0.0073
+     ],
+     [
+      -0.1795,
+      -0.1847,
+      -0.0046
+     ]
+    ]
+   },
+   "screws": [
+    {
+     "screw": 1,
+     "started": false,
+     "turns": 0.0,
+     "torque_nm": 0.0,
+     "clamp_n": 0.0,
+     "why": "stands on the lid",
+     "leans_deg": 0.0,
+     "press_n": 12.6,
+     "tip_mm": [
+      -0.962,
+      -0.212,
+      52.0
+     ],
+     "head_off_lid_mm": null
+    },
+    {
+     "screw": 2,
+     "started": true,
+     "turns": 5.717,
+     "torque_nm": 1.2,
+     "clamp_n": 1500.0,
+     "why": "",
+     "leans_deg": 0.163,
+     "press_n": 2.3,
+     "head_off_lid_mm": -0.0
+    },
+    {
+     "screw": 3,
+     "started": true,
+     "turns": 5.77,
+     "torque_nm": 1.2,
+     "clamp_n": 1500.0,
+     "why": "",
+     "leans_deg": 0.179,
+     "press_n": 2.0,
+     "head_off_lid_mm": -0.01
+    },
+    {
+     "screw": 4,
+     "started": true,
+     "turns": 5.784,
+     "torque_nm": 1.2,
+     "clamp_n": 1500.0,
+     "why": "",
+     "leans_deg": 0.189,
+     "press_n": 0.6,
+     "head_off_lid_mm": -0.008
+    },
+    {
+     "screw": 5,
+     "started": true,
+     "turns": 5.78,
+     "torque_nm": 1.2,
+     "clamp_n": 1500.0,
+     "why": "",
+     "leans_deg": 0.175,
+     "press_n": 2.4,
+     "head_off_lid_mm": -0.007
+    },
+    {
+     "screw": 6,
+     "started": true,
+     "turns": 5.75,
+     "torque_nm": 1.2,
+     "clamp_n": 1500.0,
+     "why": "",
+     "leans_deg": 0.175,
+     "press_n": 2.1,
+     "head_off_lid_mm": -0.007
+    },
+    {
+     "screw": 7,
+     "started": false,
+     "turns": 0.0,
+     "torque_nm": 0.0,
+     "clamp_n": 0.0,
+     "why": "stands on the lid",
+     "leans_deg": 0.0,
+     "press_n": 12.5,
+     "tip_mm": [
+      -1.03,
+      -0.291,
+      52.001
+     ],
+     "head_off_lid_mm": null
+    },
+    {
+     "screw": 8,
+     "started": true,
+     "turns": 5.779,
+     "torque_nm": 1.2,
+     "clamp_n": 1500.0,
+     "why": "",
+     "leans_deg": 0.182,
+     "press_n": 2.4,
+     "head_off_lid_mm": -0.008
+    }
+   ],
+   "times": {
+    "lid_s": 6.64,
+    "all_s": 58.08
+   },
+   "peak_torque_share": [
+    0.217,
+    0.539,
+    0.325,
+    0.227,
+    0.137,
+    0.052
+   ],
+   "side_push_n": 0.0,
+   "side_push": "",
+   "deepest_mm": 0.0174,
+   "off_plan_mm": 0.0,
+   "log": [
+    [
+     "tool to lid when the vacuum comes on, mm",
+     0.684
+    ],
+    [
+     "the tool's own error above the base, mm",
+     [
+      0.011,
+      0.226,
+      -0.008
+     ]
+    ],
+    [
+     "lid's height above first touch when it was let go, mm",
+     -0.015
+    ]
+   ],
+   "wall_s": 142.8,
+   "mm": 1.0,
+   "seed": 1
+  },
+  {
+   "arm": "yam",
+   "way": "nest",
+   "fault": null,
+   "shift_mm": [
+    0.0486,
+    0.9988
+   ],
+   "turn_deg": -0.0571,
+   "asked": "full",
+   "lid": "placed",
+   "stopped_mm": -0.015,
+   "after_lid": {
+    "corners_mm": [
+     [
+      0.1128,
+      -0.2816,
+      0.5939
+     ],
+     [
+      -0.0442,
+      -0.2817,
+      0.5939
+     ],
+     [
+      0.1127,
+      -0.0059,
+      0.5939
+     ],
+     [
+      -0.0444,
+      -0.006,
+      0.5939
+     ]
+    ]
+   },
+   "end": {
+    "corners_mm": [
+     [
+      0.1027,
+      -0.2636,
+      -0.0039
+     ],
+     [
+      -0.0412,
+      -0.2636,
+      -0.0022
+     ],
+     [
+      0.1026,
+      -0.0109,
+      -0.004
+     ],
+     [
+      -0.0413,
+      -0.011,
+      -0.0024
+     ]
+    ]
+   },
+   "screws": [
+    {
+     "screw": 1,
+     "started": true,
+     "turns": 5.757,
+     "torque_nm": 1.2,
+     "clamp_n": 1500.0,
+     "why": "",
+     "leans_deg": 0.304,
+     "press_n": 12.4,
+     "head_off_lid_mm": -0.006
+    },
+    {
+     "screw": 2,
+     "started": true,
+     "turns": 5.702,
+     "torque_nm": 1.2,
+     "clamp_n": 1500.0,
+     "why": "",
+     "leans_deg": 0.226,
+     "press_n": 2.1,
+     "head_off_lid_mm": -0.001
+    },
+    {
+     "screw": 3,
+     "started": true,
+     "turns": 5.758,
+     "torque_nm": 1.2,
+     "clamp_n": 1500.0,
+     "why": "",
+     "leans_deg": 0.204,
+     "press_n": 1.1,
+     "head_off_lid_mm": -0.005
+    },
+    {
+     "screw": 4,
+     "started": true,
+     "turns": 5.761,
+     "torque_nm": 1.2,
+     "clamp_n": 1500.0,
+     "why": "",
+     "leans_deg": 0.269,
+     "press_n": 1.6,
+     "head_off_lid_mm": -0.007
+    },
+    {
+     "screw": 5,
+     "started": true,
+     "turns": 5.795,
+     "torque_nm": 1.2,
+     "clamp_n": 1500.0,
+     "why": "",
+     "leans_deg": 0.24,
+     "press_n": 1.5,
+     "head_off_lid_mm": -0.005
+    },
+    {
+     "screw": 6,
+     "started": true,
+     "turns": 5.772,
+     "torque_nm": 1.2,
+     "clamp_n": 1500.0,
+     "why": "",
+     "leans_deg": 0.205,
+     "press_n": 1.2,
+     "head_off_lid_mm": -0.004
+    },
+    {
+     "screw": 7,
+     "started": false,
+     "turns": 0.0,
+     "torque_nm": 0.0,
+     "clamp_n": 0.0,
+     "why": "stands on the lid",
+     "leans_deg": 0.0,
+     "press_n": 12.5,
+     "tip_mm": [
+      -0.134,
+      -1.075,
+      51.999
+     ],
+     "head_off_lid_mm": null
+    },
+    {
+     "screw": 8,
+     "started": true,
+     "turns": 5.779,
+     "torque_nm": 1.2,
+     "clamp_n": 1500.0,
+     "why": "",
+     "leans_deg": 0.189,
+     "press_n": 2.0,
+     "head_off_lid_mm": -0.004
+    }
+   ],
+   "times": {
+    "lid_s": 6.64,
+    "all_s": 55.65
+   },
+   "peak_torque_share": [
+    0.217,
+    0.539,
+    0.325,
+    0.227,
+    0.137,
+    0.052
+   ],
+   "side_push_n": 0.0,
+   "side_push": "",
+   "deepest_mm": 0.0187,
+   "off_plan_mm": 0.0,
+   "log": [
+    [
+     "tool to lid when the vacuum comes on, mm",
+     0.684
+    ],
+    [
+     "the tool's own error above the base, mm",
+     [
+      0.011,
+      0.226,
+      -0.008
+     ]
+    ],
+    [
+     "lid's height above first touch when it was let go, mm",
+     -0.015
+    ]
+   ],
+   "wall_s": 126.3,
+   "mm": 1.0,
+   "seed": 2
+  },
+  {
+   "arm": "yam",
+   "way": "nest",
+   "fault": null,
+   "shift_mm": [
+    -1.9844,
+    -0.2494
+   ],
+   "turn_deg": -0.1292,
+   "asked": "full",
+   "lid": "placed",
+   "stopped_mm": -0.014,
+   "after_lid": {
+    "corners_mm": [
+     [
+      0.3567,
+      -0.3162,
+      0.5939
+     ],
+     [
+      -0.0508,
+      -0.3166,
+      0.5939
+     ],
+     [
+      0.3559,
+      0.3994,
+      0.5939
+     ],
+     [
+      -0.0516,
+      0.3989,
+      0.5939
+     ]
+    ]
+   },
+   "end": {
+    "corners_mm": [
+     [
+      0.1261,
+      -0.3699,
+      0.5939
+     ],
+     [
+      -0.2865,
+      -0.3704,
+      0.5939
+     ],
+     [
+      0.1253,
+      0.3547,
+      0.5939
+     ],
+     [
+      -0.2874,
+      0.3542,
+      0.5939
+     ]
+    ]
+   },
+   "screws": [
+    {
+     "screw": 1,
+     "started": false,
+     "turns": 0.0,
+     "torque_nm": 0.0,
+     "clamp_n": 0.0,
+     "why": "stands on the lid",
+     "leans_deg": 0.0,
+     "press_n": 12.6,
+     "tip_mm": [
+      1.917,
+      0.215,
+      52.531
+     ],
+     "head_off_lid_mm": null
+    },
+    {
+     "screw": 2,
+     "started": false,
+     "turns": 0.0,
+     "torque_nm": 0.0,
+     "clamp_n": 0.0,
+     "why": "stands on the lid",
+     "leans_deg": 0.0,
+     "press_n": 13.0,
+     "tip_mm": [
+      2.05,
+      0.443,
+      52.561
+     ],
+     "head_off_lid_mm": null
+    },
+    {
+     "screw": 3,
+     "started": false,
+     "turns": 0.0,
+     "torque_nm": 0.0,
+     "clamp_n": 0.0,
+     "why": "stands on the lid",
+     "leans_deg": 0.0,
+     "press_n": 13.5,
+     "tip_mm": [
+      2.129,
+      0.696,
+      52.525
+     ],
+     "head_off_lid_mm": null
+    },
+    {
+     "screw": 4,
+     "started": false,
+     "turns": 0.0,
+     "torque_nm": 0.0,
+     "clamp_n": 0.0,
+     "why": "stands on the lid",
+     "leans_deg": 0.0,
+     "press_n": 12.6,
+     "tip_mm": [
+      2.307,
+      0.099,
+      52.53
+     ],
+     "head_off_lid_mm": null
+    },
+    {
+     "screw": 5,
+     "started": false,
+     "turns": 0.0,
+     "torque_nm": 0.0,
+     "clamp_n": 0.0,
+     "why": "stands on the lid",
+     "leans_deg": 0.0,
+     "press_n": 13.0,
+     "tip_mm": [
+      2.471,
+      0.292,
+      52.562
+     ],
+     "head_off_lid_mm": null
+    },
+    {
+     "screw": 6,
+     "started": false,
+     "turns": 0.0,
+     "torque_nm": 0.0,
+     "clamp_n": 0.0,
+     "why": "stands on the lid",
+     "leans_deg": 0.0,
+     "press_n": 13.5,
+     "tip_mm": [
+      2.465,
+      0.548,
+      52.532
+     ],
+     "head_off_lid_mm": null
+    },
+    {
+     "screw": 7,
+     "started": false,
+     "turns": 0.0,
+     "torque_nm": 0.0,
+     "clamp_n": 0.0,
+     "why": "stands on the lid",
+     "leans_deg": 0.0,
+     "press_n": 12.5,
+     "tip_mm": [
+      1.995,
+      0.011,
+      52.551
+     ],
+     "head_off_lid_mm": null
+    },
+    {
+     "screw": 8,
+     "started": false,
+     "turns": 0.0,
+     "torque_nm": 0.0,
+     "clamp_n": 0.0,
+     "why": "stands on the lid",
+     "leans_deg": 0.0,
+     "press_n": 13.6,
+     "tip_mm": [
+      1.919,
+      0.711,
+      52.547
+     ],
+     "head_off_lid_mm": null
+    }
+   ],
+   "times": {
+    "lid_s": 6.65,
+    "all_s": 75.68
+   },
+   "peak_torque_share": [
+    0.217,
+    0.534,
+    0.325,
+    0.227,
+    0.137,
+    0.052
+   ],
+   "side_push_n": 0.0,
+   "side_push": "",
+   "deepest_mm": 0.039,
+   "off_plan_mm": 0.0,
+   "log": [
+    [
+     "tool to lid when the vacuum comes on, mm",
+     0.684
+    ],
+    [
+     "the tool's own error above the base, mm",
+     [
+      0.011,
+      0.226,
+      -0.008
+     ]
+    ],
+    [
+     "lid's height above first touch when it was let go, mm",
+     -0.014
+    ]
+   ],
+   "wall_s": 144.7,
+   "mm": 2.0,
+   "seed": 0
+  },
+  {
+   "arm": "yam",
+   "way": "nest",
+   "fault": null,
+   "shift_mm": [
+    1.8741,
+    0.6985
+   ],
+   "turn_deg": 0.0001,
+   "asked": "full",
+   "lid": "placed",
+   "stopped_mm": -0.015,
+   "after_lid": {
+    "corners_mm": [
+     [
+      -0.2063,
+      -0.17,
+      0.5939
+     ],
+     [
+      -0.1892,
+      -0.17,
+      0.5939
+     ],
+     [
+      -0.2063,
+      -0.2001,
+      0.5939
+     ],
+     [
+      -0.1892,
+      -0.2001,
+      0.5939
+     ]
+    ]
+   },
+   "end": {
+    "corners_mm": [
+     [
+      -0.1865,
+      -0.1546,
+      0.5939
+     ],
+     [
+      -0.191,
+      -0.1546,
+      0.5939
+     ],
+     [
+      -0.1865,
+      -0.1467,
+      0.5939
+     ],
+     [
+      -0.191,
+      -0.1467,
+      0.5939
+     ]
+    ]
+   },
+   "screws": [
+    {
+     "screw": 1,
+     "started": false,
+     "turns": 0.0,
+     "torque_nm": 0.0,
+     "clamp_n": 0.0,
+     "why": "stands on the lid",
+     "leans_deg": 0.0,
+     "press_n": 12.6,
+     "tip_mm": [
+      -1.776,
+      -0.507,
+      52.53
+     ],
+     "head_off_lid_mm": null
+    },
+    {
+     "screw": 2,
+     "started": false,
+     "turns": 0.0,
+     "torque_nm": 0.0,
+     "clamp_n": 0.0,
+     "why": "stands on the lid",
+     "leans_deg": 0.0,
+     "press_n": 13.0,
+     "tip_mm": [
+      -1.668,
+      -0.522,
+      52.564
+     ],
+     "head_off_lid_mm": null
+    },
+    {
+     "screw": 3,
+     "started": false,
+     "turns": 0.0,
+     "torque_nm": 0.0,
+     "clamp_n": 0.0,
+     "why": "stands on the lid",
+     "leans_deg": 0.0,
+     "press_n": 13.5,
+     "tip_mm": [
+      -1.806,
+      -0.535,
+      52.53
+     ],
+     "head_off_lid_mm": null
+    },
+    {
+     "screw": 4,
+     "started": false,
+     "turns": 0.0,
+     "torque_nm": 0.0,
+     "clamp_n": 0.0,
+     "why": "stands on the lid",
+     "leans_deg": 0.0,
+     "press_n": 12.6,
+     "tip_mm": [
+      -1.712,
+      -0.633,
+      52.528
+     ],
+     "head_off_lid_mm": null
+    },
+    {
+     "screw": 5,
+     "started": false,
+     "turns": 0.0,
+     "torque_nm": 0.0,
+     "clamp_n": 0.0,
+     "why": "stands on the lid",
+     "leans_deg": 0.0,
+     "press_n": 13.0,
+     "tip_mm": [
+      -1.657,
+      -0.637,
+      52.564
+     ],
+     "head_off_lid_mm": null
+    },
+    {
+     "screw": 6,
+     "started": false,
+     "turns": 0.0,
+     "torque_nm": 0.0,
+     "clamp_n": 0.0,
+     "why": "stands on the lid",
+     "leans_deg": 0.0,
+     "press_n": 13.5,
+     "tip_mm": [
+      -1.743,
+      -0.602,
+      52.534
+     ],
+     "head_off_lid_mm": null
+    },
+    {
+     "screw": 7,
+     "started": false,
+     "turns": 0.0,
+     "torque_nm": 0.0,
+     "clamp_n": 0.0,
+     "why": "stands on the lid",
+     "leans_deg": 0.0,
+     "press_n": 12.5,
+     "tip_mm": [
+      -2.018,
+      -0.638,
+      52.548
+     ],
+     "head_off_lid_mm": null
+    },
+    {
+     "screw": 8,
+     "started": false,
+     "turns": 0.0,
+     "torque_nm": 0.0,
+     "clamp_n": 0.0,
+     "why": "stands on the lid",
+     "leans_deg": 0.0,
+     "press_n": 13.6,
+     "tip_mm": [
+      -1.848,
+      -0.589,
+      52.552
+     ],
+     "head_off_lid_mm": null
+    }
+   ],
+   "times": {
+    "lid_s": 6.62,
+    "all_s": 75.69
+   },
+   "peak_torque_share": [
+    0.217,
+    0.534,
+    0.325,
+    0.227,
+    0.137,
+    0.052
+   ],
+   "side_push_n": 0.0,
+   "side_push": "",
+   "deepest_mm": 0.0393,
+   "off_plan_mm": 0.0,
+   "log": [
+    [
+     "tool to lid when the vacuum comes on, mm",
+     0.684
+    ],
+    [
+     "the tool's own error above the base, mm",
+     [
+      0.011,
+      0.226,
+      -0.008
+     ]
+    ],
+    [
+     "lid's height above first touch when it was let go, mm",
+     -0.015
+    ]
+   ],
+   "wall_s": 147.5,
+   "mm": 2.0,
+   "seed": 1
+  },
+  {
+   "arm": "yam",
+   "way": "nest",
+   "fault": null,
+   "shift_mm": [
+    0.0972,
+    1.9976
+   ],
+   "turn_deg": -0.1142,
+   "asked": "full",
+   "lid": "placed",
+   "stopped_mm": -0.015,
+   "after_lid": {
+    "corners_mm": [
+     [
+      0.1511,
+      -0.3725,
+      0.5939
+     ],
+     [
+      -0.1831,
+      -0.3728,
+      0.5939
+     ],
+     [
+      0.1506,
+      0.2143,
+      0.5939
+     ],
+     [
+      -0.1836,
+      0.214,
+      0.5939
+     ]
+    ]
+   },
+   "end": {
+    "corners_mm": [
+     [
+      0.0576,
+      -0.3253,
+      0.5939
+     ],
+     [
+      -0.2705,
+      -0.3256,
+      0.5939
+     ],
+     [
+      0.057,
+      0.2508,
+      0.5939
+     ],
+     [
+      -0.2711,
+      0.2504,
+      0.5939
+     ]
+    ]
+   },
+   "screws": [
+    {
+     "screw": 1,
+     "started": false,
+     "turns": 0.0,
+     "torque_nm": 0.0,
+     "clamp_n": 0.0,
+     "why": "stands on the lid",
+     "leans_deg": 0.0,
+     "press_n": 12.6,
+     "tip_mm": [
+      -0.128,
+      -2.003,
+      52.534
+     ],
+     "head_off_lid_mm": null
+    },
+    {
+     "screw": 2,
+     "started": false,
+     "turns": 0.0,
+     "torque_nm": 0.0,
+     "clamp_n": 0.0,
+     "why": "stands on the lid",
+     "leans_deg": 0.0,
+     "press_n": 13.0,
+     "tip_mm": [
+      0.041,
+      -1.796,
+      52.567
+     ],
+     "head_off_lid_mm": null
+    },
+    {
+     "screw": 3,
+     "started": false,
+     "turns": 0.0,
+     "torque_nm": 0.0,
+     "clamp_n": 0.0,
+     "why": "stands on the lid",
+     "leans_deg": 0.0,
+     "press_n": 13.5,
+     "tip_mm": [
+      -0.003,
+      -1.595,
+      52.533
+     ],
+     "head_off_lid_mm": null
+    },
+    {
+     "screw": 4,
+     "started": false,
+     "turns": 0.0,
+     "torque_nm": 0.0,
+     "clamp_n": 0.0,
+     "why": "stands on the lid",
+     "leans_deg": 0.0,
+     "press_n": 12.6,
+     "tip_mm": [
+      0.227,
+      -2.14,
+      52.527
+     ],
+     "head_off_lid_mm": null
+    },
+    {
+     "screw": 5,
+     "started": false,
+     "turns": 0.0,
+     "torque_nm": 0.0,
+     "clamp_n": 0.0,
+     "why": "stands on the lid",
+     "leans_deg": 0.0,
+     "press_n": 13.0,
+     "tip_mm": [
+      0.132,
+      -1.902,
+      52.532
+     ],
+     "head_off_lid_mm": null
+    },
+    {
+     "screw": 6,
+     "started": false,
+     "turns": 0.0,
+     "torque_nm": 0.0,
+     "clamp_n": 0.0,
+     "why": "stands on the lid",
+     "leans_deg": 0.0,
+     "press_n": 13.5,
+     "tip_mm": [
+      0.305,
+      -1.718,
+      52.529
+     ],
+     "head_off_lid_mm": null
+    },
+    {
+     "screw": 7,
+     "started": false,
+     "turns": 0.0,
+     "torque_nm": 0.0,
+     "clamp_n": 0.0,
+     "why": "stands on the lid",
+     "leans_deg": 0.0,
+     "press_n": 12.5,
+     "tip_mm": [
+      -0.086,
+      -2.223,
+      52.55
+     ],
+     "head_off_lid_mm": null
+    },
+    {
+     "screw": 8,
+     "started": false,
+     "turns": 0.0,
+     "torque_nm": 0.0,
+     "clamp_n": 0.0,
+     "why": "stands on the lid",
+     "leans_deg": 0.0,
+     "press_n": 13.6,
+     "tip_mm": [
+      -0.142,
+      -1.596,
+      52.549
+     ],
+     "head_off_lid_mm": null
+    }
+   ],
+   "times": {
+    "lid_s": 6.64,
+    "all_s": 75.7
+   },
+   "peak_torque_share": [
+    0.217,
+    0.534,
+    0.325,
+    0.227,
+    0.137,
+    0.052
+   ],
+   "side_push_n": 0.0,
+   "side_push": "",
+   "deepest_mm": 0.04,
+   "off_plan_mm": 0.0,
+   "log": [
+    [
+     "tool to lid when the vacuum comes on, mm",
+     0.684
+    ],
+    [
+     "the tool's own error above the base, mm",
+     [
+      0.011,
+      0.226,
+      -0.008
+     ]
+    ],
+    [
+     "lid's height above first touch when it was let go, mm",
+     -0.015
+    ]
+   ],
+   "wall_s": 124.3,
+   "mm": 2.0,
+   "seed": 2
+  }
+ ]
+}

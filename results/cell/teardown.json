@@ -1,0 +1,43 @@
+{
+ "about": "Stage 5's guessed times and guessed prices. No partner was asked.",
+ "ways": [
+  {
+   "way": "whole",
+   "hands_s": 20.0,
+   "wait_s": 0.0,
+   "sent_g": 1915.9,
+   "kept_g": 0.0,
+   "saves_cad": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "way": "opened",
+   "hands_s": 201.0,
+   "wait_s": 300.0,
+   "sent_g": 454.2,
+   "kept_g": 1461.7,
+   "saves_cad": [
+    0.87,
+    8.55
+   ]
+  },
+  {
+   "way": "stripped",
+   "hands_s": 333.0,
+   "wait_s": 300.0,
+   "sent_g": 148.5,
+   "kept_g": 1767.4,
+   "saves_cad": [
+    -0.47,
+    8.86
+   ]
+  }
+ ],
+ "pack": [
+  3,
+  7,
+  2
+ ]
+}

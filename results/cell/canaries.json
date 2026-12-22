@@ -1,0 +1,211 @@
+{
+ "rows": [
+  {
+   "arm": "ur5e",
+   "way": "none",
+   "fault": "no vacuum",
+   "shift_mm": [
+    0.0,
+    0.0
+   ],
+   "turn_deg": 0.0,
+   "asked": "lid",
+   "lid": "dropped",
+   "stopped_mm": null,
+   "after_lid": {
+    "corners_mm": [
+     [
+      0.1869,
+      236.0665,
+      -21465.1017
+     ],
+     [
+      0.1496,
+      236.0665,
+      -21465.0616
+     ],
+     [
+      0.1842,
+      236.1316,
+      -21463.8254
+     ],
+     [
+      0.1469,
+      236.1316,
+      -21463.7853
+     ]
+    ]
+   },
+   "end": {
+    "corners_mm": [
+     [
+      0.1869,
+      236.0665,
+      -21465.1017
+     ],
+     [
+      0.1496,
+      236.0665,
+      -21465.0616
+     ],
+     [
+      0.1842,
+      236.1316,
+      -21463.8254
+     ],
+     [
+      0.1469,
+      236.1316,
+      -21463.7853
+     ]
+    ]
+   },
+   "screws": [],
+   "times": {
+    "lid_s": 2.79,
+    "all_s": 2.79
+   },
+   "peak_torque_share": [
+    0.14,
+    0.259,
+    0.146,
+    0.21,
+    0.015,
+    0.161
+   ],
+   "side_push_n": 0.0,
+   "side_push": "",
+   "deepest_mm": 0.0,
+   "off_plan_mm": 0.0,
+   "log": [
+    [
+     "tool to lid when the vacuum comes on, mm",
+     0.039
+    ],
+    [
+     "the vacuum let go",
+     0.7
+    ]
+   ],
+   "wall_s": 3.8
+  },
+  {
+   "arm": "ur5e",
+   "way": "none",
+   "fault": "fat screw",
+   "shift_mm": [
+    0.0,
+    0.0
+   ],
+   "turn_deg": 0.0,
+   "asked": "lid",
+   "lid": "placed",
+   "stopped_mm": -0.016,
+   "after_lid": {
+    "corners_mm": [
+     [
+      -0.0008,
+      0.0012,
+      0.5939
+     ],
+     [
+      -0.0004,
+      0.0012,
+      0.5939
+     ],
+     [
+      -0.0008,
+      0.0004,
+      0.5939
+     ],
+     [
+      -0.0004,
+      0.0004,
+      0.5939
+     ]
+    ]
+   },
+   "end": {
+    "corners_mm": [
+     [
+      -0.0008,
+      0.0012,
+      0.5939
+     ],
+     [
+      -0.0004,
+      0.0012,
+      0.5939
+     ],
+     [
+      -0.0008,
+      0.0004,
+      0.5939
+     ],
+     [
+      -0.0004,
+      0.0004,
+      0.5939
+     ]
+    ]
+   },
+   "screws": [
+    {
+     "screw": 2,
+     "started": false,
+     "turns": 0.0,
+     "torque_nm": 0.0,
+     "clamp_n": 0.0,
+     "why": "stands on the lid",
+     "leans_deg": 0.0,
+     "press_n": 12.2,
+     "tip_mm": [
+      -0.002,
+      -0.001,
+      52.187
+     ]
+    }
+   ],
+   "times": {
+    "lid_s": 6.49,
+    "all_s": 6.49
+   },
+   "peak_torque_share": [
+    0.14,
+    0.261,
+    0.159,
+    0.228,
+    0.015,
+    0.161
+   ],
+   "side_push_n": 0.0,
+   "side_push": "",
+   "deepest_mm": 0.0,
+   "off_plan_mm": 0.0,
+   "log": [
+    [
+     "tool to lid when the vacuum comes on, mm",
+     0.039
+    ],
+    [
+     "the tool's own error above the base, mm",
+     [
+      -0.009,
+      -0.052,
+      0.0
+     ]
+    ],
+    [
+     "lid's height above first touch when it was let go, mm",
+     -0.016
+    ]
+   ],
+   "wall_s": 38.8
+  },
+  {
+   "fault": "same twice",
+   "same": true,
+   "digest": "065710ab8f109d61"
+  }
+ ]
+}

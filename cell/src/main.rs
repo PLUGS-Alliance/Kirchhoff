@@ -1,0 +1,268 @@
+//! `cell kit ROOT RESULTS OUT` checks the kit as it arrives, and what the drawing says about putting it together.
+//! `cell arms ROOT RESULTS OUT` compares the robot arms.
+//! `cell judge ROOT OUT FILE...` judges the trials that run.py wrote.
+//! `cell ask ROOT LOG SEED TOOL ARGS` makes one call of the ordering interface, on a log.
+//! `cell buy ROOT OUT UNITS` prices each revision's kit, and meets the simulated troubles 1,000 times over.
+//! `cell teardown ROOT OUT` compares sending a used device whole with opening it first.
+//! `cell market ROOT LOG SEED` serves the ordering interface over standard input and output.
+
+use cell_core::{arms, finding_value, judge, kit, market, partner, rounded, serve, Finding};
+use place::value::{i, obj, parse, s, Value};
+use std::io::{self, BufRead, Write};
+
+fn read(path: &str) -> Result<String, String> {
+    match std::fs::read_to_string(path) {
+        Ok(t) => Ok(t),
+        Err(_) => Err(format!("couldn't read {}", path)),
+    }
+}
+
+fn facts(root: &str, name: &str) -> Result<Value, String> {
+    parse(&read(&format!("{}/worlds/{}.json", root, name))?)
+}
+
+fn save(out: &str, name: &str, v: &Value) -> Result<(), String> {
+    let _ = std::fs::create_dir_all(out);
+    let path = format!("{}/{}", out, name);
+    match std::fs::write(&path, format!("{}\n", v.dumps(true, false))) {
+        Ok(_) => Ok(()),
+        Err(_) => Err(format!("couldn't write {}", path)),
+    }
+}
+
+fn say(title: &str, all: &Vec<Finding>) -> bool {
+    let mut good = true;
+    println!("{}", title);
+    for x in all {
+        good = good && x.holds;
+        println!("  {} {}: {} ({})", if x.holds { "holds" } else { "FAILS" }, x.what, if x.found.len() == 0 { "none" } else { x.found.as_str() }, x.bar);
+    }
+    good
+}
+
+fn kit_command(root: &str, results: &str, out: &str) -> Result<bool, String> {
+    let (k, v, c) = (facts(root, "kit")?, facts(root, "vendors")?, facts(root, "cell")?);
+    let csv = read(&format!("{}/product/mechanical.csv", results))?;
+    let solids = parse(&read(&format!("{}/product/cell-solids.json", results))?)?;
+    let mut good = true;
+    let mut fields = Vec::new();
+    for rev in ["A", "B"] {
+        let all = kit::accounts(&k, &v, &csv, rev);
+        good = say(&format!("revision {}, its accounts", rev), &all) && good;
+        let l = kit::load(&k, rev);
+        println!("  revision {}: {} lines, {} loose pieces, {} kinds of step, {} from straight above, {} with two hands, up to {} degrees of freedom", rev, l.lines, l.loose, l.steps, l.from_above, l.two_hands, l.most_dof);
+        let mut rows = Vec::new();
+        for x in &all {
+            rows.push(finding_value(x));
+        }
+        fields.push((rev, obj(vec![("accounts", Value::List(rows)), ("lines", i(l.lines)), ("loose_pieces", i(l.loose)), ("steps", i(l.steps)),
+            ("from_above", i(l.from_above)), ("two_hands", i(l.two_hands)), ("most_dof", i(l.most_dof))])));
+    }
+    let all = kit::drawing(&k, &c, &solids);
+    let _ = say("the drawing of revision A", &all);
+    let mut rows = Vec::new();
+    for x in &all {
+        rows.push(finding_value(x));
+    }
+    fields.push(("drawing", Value::List(rows)));
+    save(out, "kit.json", &obj(fields))?;
+    Ok(good)
+}
+
+fn arms_command(root: &str, results: &str, out: &str) -> Result<bool, String> {
+    let (r, c) = (facts(root, "robots")?, facts(root, "cell")?);
+    let solids = parse(&read(&format!("{}/product/cell-solids.json", results))?)?;
+    let need = arms::need(&c, &solids);
+    println!("the lid and its screws ask for {} degrees of freedom, {} mm of reach, {} kg, {} mm, {} N m", need.dof, place::value::fixed(need.reach_mm, 0),
+        place::value::fixed(need.payload_kg, 2), place::value::fixed(need.repeat_mm, 2), place::value::fixed(need.wrist_nm, 1));
+    let mut rows = Vec::new();
+    for a in r.at("arms").list() {
+        let said = arms::compare(a, &need);
+        println!("  {:<26} {} DoF  {}", said.name, a.at("dof").int(), said.verdict());
+        let mut notes = Vec::new();
+        for n in &said.notes {
+            notes.push(s(n));
+        }
+        rows.push(obj(vec![("arm", s(&said.id)), ("verdict", s(&said.verdict())), ("notes", Value::List(notes))]));
+    }
+    save(out, "arms.json", &obj(vec![
+        ("need", obj(vec![("dof", i(need.dof)), ("reach_mm", rounded(need.reach_mm, 0)), ("payload_kg", rounded(need.payload_kg, 3)), ("repeat_mm", rounded(need.repeat_mm, 2)), ("wrist_nm", rounded(need.wrist_nm, 2))])),
+        ("arms", Value::List(rows))]))?;
+    Ok(true)
+}
+
+fn judge_command(root: &str, out: &str, files: &[String]) -> Result<bool, String> {
+    let bars = judge::bars(&facts(root, "cell")?);
+    let mut rows = Vec::new();
+    for path in files {
+        let file = parse(&read(path)?)?;
+        for r in file.at("rows").list() {
+            rows.push(r.clone());
+        }
+    }
+    let table = judge::table(&rows, &bars);
+    let mut cells = Vec::new();
+    for c in &table {
+        println!("{}", c.line());
+        if c.passed < c.tried {
+            println!("         cause: {}", c.cause());
+        }
+        cells.push(obj(vec![("arm", s(&c.arm)), ("asked", s(&c.asked)), ("way", s(&c.way)), ("mm", rounded(c.mm, 2)), ("tried", i(c.tried)), ("passed", i(c.passed)),
+            ("why", s(&c.reasons())), ("cause", s(&c.cause()))]));
+    }
+    save(out, "verdicts.json", &obj(vec![("trials", i(rows.len() as i64)), ("cells", Value::List(cells))]))?;
+    Ok(true)
+}
+
+fn append(path: &str, line: &str) -> Result<(), String> {
+    let mut file = match std::fs::OpenOptions::new().create(true).append(true).open(path) {
+        Ok(f) => f,
+        Err(_) => return Err(format!("couldn't open {}", path)),
+    };
+    if file.write_all(line.as_bytes()).is_ok() { Ok(()) } else { Err(format!("couldn't write {}", path)) }
+}
+
+fn open(root: &str, log: &str, seed: &str) -> Result<market::Market, String> {
+    let seed = match seed.parse::<u64>() {
+        Ok(n) => n,
+        Err(_) => return Err(String::from("the seed is a whole number")),
+    };
+    let mut m = market::Market::new(facts(root, "vendors")?, facts(root, "supply")?, seed);
+    if let Ok(text) = std::fs::read_to_string(log) {
+        serve::replay(&mut m, &text)?;
+    }
+    Ok(m)
+}
+
+fn ask_command(root: &str, log: &str, seed: &str, tool: &str, args: &str) -> Result<bool, String> {
+    let mut m = open(root, log, seed)?;
+    let (words, refused, line) = serve::said(&mut m, tool, &parse(args)?);
+    println!("{}", words);
+    if let Some(line) = line {
+        append(log, &line)?;
+    }
+    Ok(!refused)
+}
+
+/// Each revision for so many units: what the quote says, and what a thousand draws of the troubles make of it.
+fn buy_command(root: &str, out: &str, units: &str) -> Result<bool, String> {
+    let units = match units.parse::<i64>() {
+        Ok(n) if n > 0 => n,
+        _ => return Err(String::from("the units are a whole number")),
+    };
+    let (k, v, supply) = (facts(root, "kit")?, facts(root, "vendors")?, facts(root, "supply")?);
+    let mut rows = Vec::new();
+    for rev in ["A", "B"] {
+        let lines = kit::order_lines(&k, &v, rev, units);
+        let mut first = market::Market::new(v.clone(), supply.clone(), 0);
+        let quote = first.call("quote", &lines)?;
+        let quote = quote.at("answer");
+        let (cents, day) = (quote.at("total_cents").int(), quote.at("complete_day").int());
+        let (mut late, mut wrong) = (0, 0);
+        let mut days = Vec::new();
+        let draws = 1000;
+        for seed in 0..draws {
+            let mut m = market::Market::new(v.clone(), supply.clone(), seed as u64);
+            m.call("quote", &lines)?;
+            m.call("order", &obj(vec![("quote", s("Q1")), ("approved_by", s("a simulated person")), ("ceiling_cents", i(cents))]))?;
+            let mut last = 0;
+            for p in &m.orders[0].parcels {
+                if p.arrives > last {
+                    last = p.arrives;
+                }
+            }
+            m.call("advance", &obj(vec![("days", i(last))]))?;
+            let got = m.call("receive", &obj(vec![("order", s("O1"))]))?;
+            if last > day {
+                late += 1;
+            }
+            if !got.at("answer").at("all_as_ordered").truth() {
+                wrong += 1;
+            }
+            days.push(last as f64);
+        }
+        let days = place::common::sorted(&days);
+        let (half, most) = (days[draws / 2] as i64, days[draws * 9 / 10] as i64);
+        println!("revision {}, {} units: {} in all, {} a unit, promised complete on day {}; in {} draws half were complete by day {} and nine in ten by day {}; {} came late, {} came with something short, wrong or unrecorded", rev, units,
+            market::money(cents), market::money(cents / units), day, draws, half, most, late, wrong);
+        rows.push(obj(vec![("revision", s(rev)), ("units", i(units)), ("quote", quote.clone()), ("cents_a_unit", i(cents / units)), ("draws", i(draws as i64)), ("half_by_day", i(half)), ("nine_in_ten_by_day", i(most)), ("late", i(late)), ("something_wrong", i(wrong))]));
+    }
+    save(out, "buy.json", &obj(vec![("about", s("Simulated sellers and guessed prices: no seller was asked, and nothing was ordered.")), ("rows", Value::List(rows))]))?;
+    Ok(true)
+}
+
+fn teardown_command(root: &str, out: &str) -> Result<bool, String> {
+    let w = facts(root, "partner")?;
+    let mut rows = Vec::new();
+    for line in read(&format!("{}/results/stages/05-teardown/teardown.jsonl", root))?.lines() {
+        rows.push(parse(line)?);
+    }
+    let (steps, streams) = partner::steps(&rows);
+    let ways = partner::ways(&w, &steps, &streams)?;
+    let mut said = Vec::new();
+    for x in &ways {
+        let (low, high) = partner::saves(&w, &ways[0], x, &streams);
+        let fixed = place::value::fixed;
+        println!("{:<20} {} s of hands and {} s of waiting here; {} g sent, {} g kept as clean streams; saves CAD {} to {} a device against sending it whole", x.name,
+            fixed(x.hands_s, 0), fixed(x.wait_s, 0), fixed(x.sent_g, 0), fixed(x.kept_g, 0), fixed(low, 2), fixed(high, 2));
+        said.push(obj(vec![("way", s(&x.id)), ("hands_s", rounded(x.hands_s, 0)), ("wait_s", rounded(x.wait_s, 0)), ("sent_g", rounded(x.sent_g, 1)), ("kept_g", rounded(x.kept_g, 1)), ("saves_cad", Value::List(vec![rounded(low, 2), rounded(high, 2)]))]));
+    }
+    let (full, part, empty) = partner::pack(&w);
+    println!("the recovery pack: {} fields full, {} in part, {} empty", full, part, empty);
+    save(out, "teardown.json", &obj(vec![("about", s("Stage 5's guessed times and guessed prices. No partner was asked.")), ("ways", Value::List(said)), ("pack", Value::List(vec![i(full), i(part), i(empty)]))]))?;
+    Ok(true)
+}
+
+fn market_command(root: &str, log: &str, seed: &str) -> Result<bool, String> {
+    let mut m = open(root, log, seed)?;
+    let input = io::stdin();
+    let mut line = String::new();
+    loop {
+        line.clear();
+        match input.lock().read_line(&mut line) {
+            Ok(0) => return Ok(true),
+            Ok(_) => {}
+            Err(_) => return Err(String::from("couldn't read the input")),
+        }
+        let (answer, kept) = serve::respond(&mut m, &line);
+        // The log first: a caller never hears of an order that the log does not hold.
+        if let Some(kept) = kept {
+            append(log, &kept)?;
+        }
+        if let Some(answer) = answer {
+            let mut output = io::stdout();
+            if output.write_all(answer.as_bytes()).is_err() || output.flush().is_err() {
+                return Err(String::from("couldn't write the output"));
+            }
+        }
+    }
+}
+
+fn main() {
+    let a: Vec<String> = std::env::args().collect();
+    let done = if a.len() == 5 && a[1] == "kit" {
+        kit_command(&a[2], &a[3], &a[4])
+    } else if a.len() == 5 && a[1] == "arms" {
+        arms_command(&a[2], &a[3], &a[4])
+    } else if a.len() >= 5 && a[1] == "judge" {
+        judge_command(&a[2], &a[3], &a[4..])
+    } else if a.len() == 7 && a[1] == "ask" {
+        ask_command(&a[2], &a[3], &a[4], &a[5], &a[6])
+    } else if a.len() == 4 && a[1] == "teardown" {
+        teardown_command(&a[2], &a[3])
+    } else if a.len() == 5 && a[1] == "buy" {
+        buy_command(&a[2], &a[3], &a[4])
+    } else if a.len() == 5 && a[1] == "market" {
+        market_command(&a[2], &a[3], &a[4])
+    } else {
+        Err(String::from("usage: cell kit ROOT RESULTS OUT | arms ROOT RESULTS OUT | judge ROOT OUT FILE... | ask ROOT LOG SEED TOOL ARGS | buy ROOT OUT UNITS | teardown ROOT OUT | market ROOT LOG SEED"))
+    };
+    match done {
+        Ok(true) => std::process::exit(0),
+        Ok(false) => std::process::exit(1),
+        Err(e) => {
+            eprintln!("cell: {}", e);
+            std::process::exit(2);
+        }
+    }
+}

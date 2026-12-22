@@ -1,0 +1,665 @@
+{
+ "trials": 384,
+ "cells": [
+  {
+   "arm": "fr3",
+   "asked": "full",
+   "way": "nest",
+   "mm": 0.0,
+   "tried": 1,
+   "passed": 1,
+   "why": "",
+   "cause": ""
+  },
+  {
+   "arm": "fr3",
+   "asked": "full",
+   "way": "nest",
+   "mm": 0.5,
+   "tried": 3,
+   "passed": 3,
+   "why": "",
+   "cause": ""
+  },
+  {
+   "arm": "fr3",
+   "asked": "full",
+   "way": "nest",
+   "mm": 1.0,
+   "tried": 3,
+   "passed": 2,
+   "why": "a screw did not find its thread (1)",
+   "cause": "the arm: another arm passes in the same case"
+  },
+  {
+   "arm": "fr3",
+   "asked": "full",
+   "way": "nest",
+   "mm": 2.0,
+   "tried": 3,
+   "passed": 0,
+   "why": "a screw did not find its thread (3)",
+   "cause": "the arm or the cell: no way of guiding that was tried takes up this error"
+  },
+  {
+   "arm": "yam",
+   "asked": "full",
+   "way": "nest",
+   "mm": 0.0,
+   "tried": 1,
+   "passed": 1,
+   "why": "",
+   "cause": ""
+  },
+  {
+   "arm": "yam",
+   "asked": "full",
+   "way": "nest",
+   "mm": 0.5,
+   "tried": 3,
+   "passed": 3,
+   "why": "",
+   "cause": ""
+  },
+  {
+   "arm": "yam",
+   "asked": "full",
+   "way": "nest",
+   "mm": 1.0,
+   "tried": 3,
+   "passed": 0,
+   "why": "a screw did not find its thread (3)",
+   "cause": "the arm: another arm passes in the same case"
+  },
+  {
+   "arm": "yam",
+   "asked": "full",
+   "way": "nest",
+   "mm": 2.0,
+   "tried": 3,
+   "passed": 0,
+   "why": "a screw did not find its thread (3)",
+   "cause": "the arm or the cell: no way of guiding that was tried takes up this error"
+  },
+  {
+   "arm": "ur5e",
+   "asked": "full",
+   "way": "none",
+   "mm": 0.0,
+   "tried": 1,
+   "passed": 1,
+   "why": "",
+   "cause": ""
+  },
+  {
+   "arm": "ur5e",
+   "asked": "full",
+   "way": "none",
+   "mm": 0.5,
+   "tried": 3,
+   "passed": 3,
+   "why": "",
+   "cause": ""
+  },
+  {
+   "arm": "ur5e",
+   "asked": "full",
+   "way": "none",
+   "mm": 1.0,
+   "tried": 3,
+   "passed": 1,
+   "why": "the lid stopped high: a pedestal stands on a part (2)",
+   "cause": "the design or the nest: the same arm passes with the same error when the lid is guided another way"
+  },
+  {
+   "arm": "ur5e",
+   "asked": "full",
+   "way": "none",
+   "mm": 2.0,
+   "tried": 3,
+   "passed": 0,
+   "why": "the lid stopped high: a pedestal stands on a part (3)",
+   "cause": "the arm or the cell: no way of guiding that was tried takes up this error"
+  },
+  {
+   "arm": "ur5e",
+   "asked": "full",
+   "way": "nest",
+   "mm": 0.0,
+   "tried": 1,
+   "passed": 1,
+   "why": "",
+   "cause": ""
+  },
+  {
+   "arm": "ur5e",
+   "asked": "full",
+   "way": "nest",
+   "mm": 0.5,
+   "tried": 3,
+   "passed": 3,
+   "why": "",
+   "cause": ""
+  },
+  {
+   "arm": "ur5e",
+   "asked": "full",
+   "way": "nest",
+   "mm": 1.0,
+   "tried": 3,
+   "passed": 3,
+   "why": "",
+   "cause": ""
+  },
+  {
+   "arm": "ur5e",
+   "asked": "full",
+   "way": "nest",
+   "mm": 2.0,
+   "tried": 3,
+   "passed": 0,
+   "why": "a screw did not find its thread (3)",
+   "cause": "the arm or the cell: no way of guiding that was tried takes up this error"
+  },
+  {
+   "arm": "ur5e",
+   "asked": "full",
+   "way": "pins",
+   "mm": 0.0,
+   "tried": 1,
+   "passed": 1,
+   "why": "",
+   "cause": ""
+  },
+  {
+   "arm": "ur5e",
+   "asked": "full",
+   "way": "pins",
+   "mm": 0.5,
+   "tried": 3,
+   "passed": 3,
+   "why": "",
+   "cause": ""
+  },
+  {
+   "arm": "ur5e",
+   "asked": "full",
+   "way": "pins",
+   "mm": 1.0,
+   "tried": 3,
+   "passed": 1,
+   "why": "the lid stopped high: a pedestal stands on a part (2)",
+   "cause": "the design or the nest: the same arm passes with the same error when the lid is guided another way"
+  },
+  {
+   "arm": "ur5e",
+   "asked": "full",
+   "way": "pins",
+   "mm": 2.0,
+   "tried": 3,
+   "passed": 0,
+   "why": "the lid stopped high: a pedestal stands on a part (3)",
+   "cause": "the arm or the cell: no way of guiding that was tried takes up this error"
+  },
+  {
+   "arm": "fr3",
+   "asked": "lid",
+   "way": "none",
+   "mm": 0.0,
+   "tried": 1,
+   "passed": 1,
+   "why": "",
+   "cause": ""
+  },
+  {
+   "arm": "fr3",
+   "asked": "lid",
+   "way": "none",
+   "mm": 0.5,
+   "tried": 6,
+   "passed": 3,
+   "why": "the gasket lies on the hard stop (3)",
+   "cause": "the design or the nest: the same arm passes with the same error when the lid is guided another way"
+  },
+  {
+   "arm": "fr3",
+   "asked": "lid",
+   "way": "none",
+   "mm": 1.0,
+   "tried": 6,
+   "passed": 0,
+   "why": "the lid stopped high: a pedestal stands on a part (3); the gasket lies on the hard stop (3)",
+   "cause": "the design or the nest: the same arm passes with the same error when the lid is guided another way"
+  },
+  {
+   "arm": "fr3",
+   "asked": "lid",
+   "way": "none",
+   "mm": 2.0,
+   "tried": 6,
+   "passed": 0,
+   "why": "the lid stopped high: a pedestal stands on a part (6)",
+   "cause": "the design or the nest: the same arm passes with the same error when the lid is guided another way"
+  },
+  {
+   "arm": "fr3",
+   "asked": "lid",
+   "way": "nest",
+   "mm": 0.0,
+   "tried": 1,
+   "passed": 1,
+   "why": "",
+   "cause": ""
+  },
+  {
+   "arm": "fr3",
+   "asked": "lid",
+   "way": "nest",
+   "mm": 0.5,
+   "tried": 6,
+   "passed": 6,
+   "why": "",
+   "cause": ""
+  },
+  {
+   "arm": "fr3",
+   "asked": "lid",
+   "way": "nest",
+   "mm": 1.0,
+   "tried": 6,
+   "passed": 6,
+   "why": "",
+   "cause": ""
+  },
+  {
+   "arm": "fr3",
+   "asked": "lid",
+   "way": "nest",
+   "mm": 2.0,
+   "tried": 6,
+   "passed": 6,
+   "why": "",
+   "cause": ""
+  },
+  {
+   "arm": "fr3",
+   "asked": "lid",
+   "way": "pins",
+   "mm": 0.0,
+   "tried": 1,
+   "passed": 1,
+   "why": "",
+   "cause": ""
+  },
+  {
+   "arm": "fr3",
+   "asked": "lid",
+   "way": "pins",
+   "mm": 0.5,
+   "tried": 6,
+   "passed": 6,
+   "why": "",
+   "cause": ""
+  },
+  {
+   "arm": "fr3",
+   "asked": "lid",
+   "way": "pins",
+   "mm": 1.0,
+   "tried": 6,
+   "passed": 3,
+   "why": "the lid stopped high: a pedestal stands on a part (3)",
+   "cause": "the design or the nest: the same arm passes with the same error when the lid is guided another way"
+  },
+  {
+   "arm": "fr3",
+   "asked": "lid",
+   "way": "pins",
+   "mm": 2.0,
+   "tried": 6,
+   "passed": 0,
+   "why": "the lid stopped high: a pedestal stands on a part (6)",
+   "cause": "the design or the nest: the same arm passes with the same error when the lid is guided another way"
+  },
+  {
+   "arm": "yam",
+   "asked": "lid",
+   "way": "none",
+   "mm": 0.0,
+   "tried": 1,
+   "passed": 1,
+   "why": "",
+   "cause": ""
+  },
+  {
+   "arm": "yam",
+   "asked": "lid",
+   "way": "none",
+   "mm": 0.5,
+   "tried": 6,
+   "passed": 1,
+   "why": "the gasket lies on the hard stop (5)",
+   "cause": "the design or the nest: the same arm passes with the same error when the lid is guided another way"
+  },
+  {
+   "arm": "yam",
+   "asked": "lid",
+   "way": "none",
+   "mm": 1.0,
+   "tried": 6,
+   "passed": 0,
+   "why": "the lid stopped high: a pedestal stands on a part (2); the gasket lies on the hard stop (4)",
+   "cause": "the design or the nest: the same arm passes with the same error when the lid is guided another way"
+  },
+  {
+   "arm": "yam",
+   "asked": "lid",
+   "way": "none",
+   "mm": 2.0,
+   "tried": 6,
+   "passed": 0,
+   "why": "the lid stopped high: a pedestal stands on a part (6)",
+   "cause": "the design or the nest: the same arm passes with the same error when the lid is guided another way"
+  },
+  {
+   "arm": "yam",
+   "asked": "lid",
+   "way": "nest",
+   "mm": 0.0,
+   "tried": 1,
+   "passed": 1,
+   "why": "",
+   "cause": ""
+  },
+  {
+   "arm": "yam",
+   "asked": "lid",
+   "way": "nest",
+   "mm": 0.5,
+   "tried": 6,
+   "passed": 6,
+   "why": "",
+   "cause": ""
+  },
+  {
+   "arm": "yam",
+   "asked": "lid",
+   "way": "nest",
+   "mm": 1.0,
+   "tried": 6,
+   "passed": 6,
+   "why": "",
+   "cause": ""
+  },
+  {
+   "arm": "yam",
+   "asked": "lid",
+   "way": "nest",
+   "mm": 2.0,
+   "tried": 6,
+   "passed": 6,
+   "why": "",
+   "cause": ""
+  },
+  {
+   "arm": "yam",
+   "asked": "lid",
+   "way": "pins",
+   "mm": 0.0,
+   "tried": 1,
+   "passed": 1,
+   "why": "",
+   "cause": ""
+  },
+  {
+   "arm": "yam",
+   "asked": "lid",
+   "way": "pins",
+   "mm": 0.5,
+   "tried": 6,
+   "passed": 6,
+   "why": "",
+   "cause": ""
+  },
+  {
+   "arm": "yam",
+   "asked": "lid",
+   "way": "pins",
+   "mm": 1.0,
+   "tried": 6,
+   "passed": 4,
+   "why": "the lid stopped high: a pedestal stands on a part (2)",
+   "cause": "the design or the nest: the same arm passes with the same error when the lid is guided another way"
+  },
+  {
+   "arm": "yam",
+   "asked": "lid",
+   "way": "pins",
+   "mm": 2.0,
+   "tried": 6,
+   "passed": 0,
+   "why": "the lid stopped high: a pedestal stands on a part (6)",
+   "cause": "the design or the nest: the same arm passes with the same error when the lid is guided another way"
+  },
+  {
+   "arm": "so101",
+   "asked": "lid",
+   "way": "none",
+   "mm": 0.0,
+   "tried": 1,
+   "passed": 0,
+   "why": "the arm does not reach the lid in its tray (1)",
+   "cause": "the arm: it is too short for this cell"
+  },
+  {
+   "arm": "ur5e",
+   "asked": "lid",
+   "way": "none",
+   "mm": 0.0,
+   "tried": 1,
+   "passed": 1,
+   "why": "",
+   "cause": ""
+  },
+  {
+   "arm": "ur5e",
+   "asked": "lid",
+   "way": "none",
+   "mm": 0.25,
+   "tried": 12,
+   "passed": 12,
+   "why": "",
+   "cause": ""
+  },
+  {
+   "arm": "ur5e",
+   "asked": "lid",
+   "way": "none",
+   "mm": 0.5,
+   "tried": 12,
+   "passed": 5,
+   "why": "the gasket lies on the hard stop (7)",
+   "cause": "the design or the nest: the same arm passes with the same error when the lid is guided another way"
+  },
+  {
+   "arm": "ur5e",
+   "asked": "lid",
+   "way": "none",
+   "mm": 0.75,
+   "tried": 12,
+   "passed": 0,
+   "why": "the gasket lies on the hard stop (12)",
+   "cause": "the design or the nest: the same arm passes with the same error when the lid is guided another way"
+  },
+  {
+   "arm": "ur5e",
+   "asked": "lid",
+   "way": "none",
+   "mm": 1.0,
+   "tried": 12,
+   "passed": 0,
+   "why": "the lid stopped high: a pedestal stands on a part (5); the gasket lies on the hard stop (7)",
+   "cause": "the design or the nest: the same arm passes with the same error when the lid is guided another way"
+  },
+  {
+   "arm": "ur5e",
+   "asked": "lid",
+   "way": "none",
+   "mm": 1.5,
+   "tried": 12,
+   "passed": 0,
+   "why": "the lid stopped high: a pedestal stands on a part (6); the gasket lies on the hard stop (6)",
+   "cause": "the design or the nest: the same arm passes with the same error when the lid is guided another way"
+  },
+  {
+   "arm": "ur5e",
+   "asked": "lid",
+   "way": "none",
+   "mm": 2.0,
+   "tried": 12,
+   "passed": 0,
+   "why": "the lid stopped high: a pedestal stands on a part (11); the gasket lies on the hard stop (1)",
+   "cause": "the design or the nest: the same arm passes with the same error when the lid is guided another way"
+  },
+  {
+   "arm": "ur5e",
+   "asked": "lid",
+   "way": "nest",
+   "mm": 0.0,
+   "tried": 1,
+   "passed": 1,
+   "why": "",
+   "cause": ""
+  },
+  {
+   "arm": "ur5e",
+   "asked": "lid",
+   "way": "nest",
+   "mm": 0.25,
+   "tried": 12,
+   "passed": 12,
+   "why": "",
+   "cause": ""
+  },
+  {
+   "arm": "ur5e",
+   "asked": "lid",
+   "way": "nest",
+   "mm": 0.5,
+   "tried": 12,
+   "passed": 12,
+   "why": "",
+   "cause": ""
+  },
+  {
+   "arm": "ur5e",
+   "asked": "lid",
+   "way": "nest",
+   "mm": 0.75,
+   "tried": 12,
+   "passed": 12,
+   "why": "",
+   "cause": ""
+  },
+  {
+   "arm": "ur5e",
+   "asked": "lid",
+   "way": "nest",
+   "mm": 1.0,
+   "tried": 12,
+   "passed": 12,
+   "why": "",
+   "cause": ""
+  },
+  {
+   "arm": "ur5e",
+   "asked": "lid",
+   "way": "nest",
+   "mm": 1.5,
+   "tried": 12,
+   "passed": 12,
+   "why": "",
+   "cause": ""
+  },
+  {
+   "arm": "ur5e",
+   "asked": "lid",
+   "way": "nest",
+   "mm": 2.0,
+   "tried": 12,
+   "passed": 12,
+   "why": "",
+   "cause": ""
+  },
+  {
+   "arm": "ur5e",
+   "asked": "lid",
+   "way": "pins",
+   "mm": 0.0,
+   "tried": 1,
+   "passed": 1,
+   "why": "",
+   "cause": ""
+  },
+  {
+   "arm": "ur5e",
+   "asked": "lid",
+   "way": "pins",
+   "mm": 0.25,
+   "tried": 12,
+   "passed": 12,
+   "why": "",
+   "cause": ""
+  },
+  {
+   "arm": "ur5e",
+   "asked": "lid",
+   "way": "pins",
+   "mm": 0.5,
+   "tried": 12,
+   "passed": 12,
+   "why": "",
+   "cause": ""
+  },
+  {
+   "arm": "ur5e",
+   "asked": "lid",
+   "way": "pins",
+   "mm": 0.75,
+   "tried": 12,
+   "passed": 12,
+   "why": "",
+   "cause": ""
+  },
+  {
+   "arm": "ur5e",
+   "asked": "lid",
+   "way": "pins",
+   "mm": 1.0,
+   "tried": 12,
+   "passed": 7,
+   "why": "the lid stopped high: a pedestal stands on a part (5)",
+   "cause": "the design or the nest: the same arm passes with the same error when the lid is guided another way"
+  },
+  {
+   "arm": "ur5e",
+   "asked": "lid",
+   "way": "pins",
+   "mm": 1.5,
+   "tried": 12,
+   "passed": 4,
+   "why": "the lid stopped high: a pedestal stands on a part (8)",
+   "cause": "the design or the nest: the same arm passes with the same error when the lid is guided another way"
+  },
+  {
+   "arm": "ur5e",
+   "asked": "lid",
+   "way": "pins",
+   "mm": 2.0,
+   "tried": 12,
+   "passed": 0,
+   "why": "the lid stopped high: a pedestal stands on a part (12)",
+   "cause": "the design or the nest: the same arm passes with the same error when the lid is guided another way"
+  }
+ ]
+}
