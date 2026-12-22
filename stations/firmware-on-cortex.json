@@ -1,6 +1,6 @@
 {
   "about": "The micro-inverter's own program on the crate cortex, as renode/check.sh runs it on Renode: a chip that the factory hasn't locked, the same voltages at the converters, and the same limits. The run passes with 20,000 control ticks in each second, up to 100 fewer for the start, no restart, no fault, and HOLD at 12: 4 because the chip isn't locked, and 8 because such a chip has no settings profile.",
-  "why": "The voltages are in steps of the converter's 4,096, as in renode/check.resc. There the amplifier's output is set to 2,048 steps. Here its input is, at one thirty-second of that. The sources have no resistance, because Renode's have none. HOLD was written here as 4 before the first run, as renode/check.sh still has it. The program's own rules give 12 for a blank chip that isn't locked, and Renode gives 12 for the same program, so the 4 was out of date and was changed after the first run.",
+  "why": "The voltages are in steps of the converter's 4,096, as in renode/check.resc. There the amplifier's output is set to 2,048 steps. Here its input is, at one thirty-second of that. The sources have no resistance, because Renode's have none. HOLD was written here as 4 before the first run, as renode/check.sh had it then. The program's own rules give 12 for a blank chip that isn't locked, and Renode gives 12 for the same program, so the 4 was out of date and was changed after the first run, here and there.",
   "chip": "stm32g431kb",
   "device": "devices/micro-inverter.json",
   "seconds": 2,

@@ -59,11 +59,11 @@ fn main() {
         check(&args, None)
     } else if count == 6 && args[1] == "planted" {
         planted(&args)
-    } else if count == 4 && args[1] == "firmware" {
-        trial::run(&args[2], &args[3])
+    } else if (count == 4 || count == 5) && args[1] == "firmware" {
+        trial::run(&args[2], &args[3], args.get(4).map(|device| device.as_str()))
     } else {
         Err(String::from("usage: cortexcheck run STATION CHECK CHIP OUT RENODE | judge|planted STATION CHECK CHIP OUT | \
-             firmware STATION FOLDER"))
+             firmware STATION FOLDER [DEVICE]"))
     };
     std::process::exit(match code {
         Ok(true) => 0,

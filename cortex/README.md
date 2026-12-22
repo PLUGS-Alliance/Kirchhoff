@@ -47,7 +47,7 @@ A processor, its interrupt controller, its protection unit and tick timer, two k
 
 | Program | Result |
 |---|---|
-| As it is today | **Fails after 2.9 ms.** It switches converter 2 on about 7 processor clocks after its calibration. ST asks for four of the converter's clocks, 16 here (RM0440, section 21.4). The compiler turned the program's wait into five instructions. The flash's waits, which the model leaves out, may stretch that on a real chip, but nothing in the program makes sure of it |
-| With a longer wait there, in a copy | Passes: 39,940 control ticks in 2 s, no restart, no fault |
+| Until 21 December 2026 | **Failed after 2.9 ms.** It switched converter 2 on about 7 processor clocks after its calibration. ST asks for four of the converter's clocks, 16 here (RM0440, section 21.4). The compiler had unrolled the program's wait into five `nop`s |
+| As it is now | Passes: 39,941 control ticks in 2 s, no restart, no fault. The wait's loop is in the chip's own instructions, so no compiler can shorten it |
 
-Renode runs both, because its converter is our own stand-in, which doesn't have that rule. A real chip may ignore the switch-on. The program itself hasn't been changed.
+Two other models let the old program through. Renode's converter is our own stand-in, which doesn't have ST's rule. [`chip/`](../chip/README.md) counts each instruction at its slowest, which is right for a tick that has to end in time and wrong for a wait that has to last. So `//firmware_planted` now starts every changed program on this model too, and one of its cases is the old wait.

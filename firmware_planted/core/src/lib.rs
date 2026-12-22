@@ -29,7 +29,9 @@ pub struct Planted {
     pub source: String,
     pub settings: String,
     pub level: String,
-    /// The station that runs first, and the one that runs only if the first finds nothing.
+    /// The station of //cortexcheck that starts each program on the crate cortex, beside the first station.
+    pub start: String,
+    /// The station that runs first, and the one that runs only if nothing was found before it.
     pub first: String,
     pub then: String,
     /// How many of each run at once.
@@ -137,6 +139,7 @@ pub fn planted(value: &Value) -> Result<Planted, String> {
         source: text(value, "source", of)?,
         settings: text(value, "settings", of)?,
         level: text(value, "level", of)?,
+        start: text(value, "start", of)?,
         first_workers: count(workers, first)?,
         then_workers: count(workers, then)?,
         first: String::from(first),
@@ -188,6 +191,14 @@ pub fn station_refused(station: &str, said: &str) -> String {
         }
     }
     format!("{}: it stopped", station)
+}
+
+/// What two checks of one program found: the reasons beside each other, or the one that there is.
+pub fn both(one: Option<String>, other: Option<String>) -> Option<String> {
+    match (one, other) {
+        (Some(one), Some(other)) => Some(format!("{}; {}", one, other)),
+        (one, other) => one.or(other),
+    }
 }
 
 /// The line printed for one case.
