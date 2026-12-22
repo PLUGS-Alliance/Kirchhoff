@@ -452,14 +452,34 @@ fn a_figure_that_nobody_has_read_never_counts_as_a_pass() {
     let mut row = lid_on(0.0);
     row.set("size", place::value::f(0.5));
     let stands = any::stands(&vec![row], &|r: &Value| any::alone(r, &l), "step");
-    let verdict = |r: &Value, what: &str| {
-        for (name, did, _) in any::paper(r, &Vec::new(), &stands, 0.6) {
+    let ask = |bend: f64, twist: f64| any::Need {
+        step: String::from("unplug J2"),
+        hand: String::from("right"),
+        places: 1,
+        low: Vec::new(),
+        high: Vec::new(),
+        push: 24.0,
+        side: 20.0,
+        twist,
+        bend,
+        seconds: 4.0,
+        tool: String::from("grip"),
+        moves: Vec::new(),
+    };
+    let with = |r: &Value, needs: &Vec<any::Need>, what: &str| {
+        for (name, did, _) in any::paper(r, needs, &stands, 0.6) {
             if name == what {
                 return any::word(did);
             }
         }
         "none"
     };
+    let verdict = |r: &Value, what: &str| with(r, &Vec::new(), what);
+    // with no needs worked out, any wrist was strong enough: this passed once
+    assert!(verdict(&robot(7, "0.05"), "wrist torque") == "not known");
+    assert!(with(&robot(7, "0.05"), &vec![ask(3.5, 0.2)], "wrist torque") == "holds");
+    assert!(with(&robot(7, "0.05"), &vec![ask(12.0, 0.2)], "wrist torque") == "fails");
+    assert!(with(&robot(7, "0.05"), &vec![ask(3.5, 11.0)], "wrist torque") == "fails");
     assert!(verdict(&robot(7, "null"), "precision") == "not known");
     assert!(verdict(&robot(7, "0.05"), "precision") == "holds");
     assert!(verdict(&robot(7, "0.8"), "precision") == "fails");

@@ -387,7 +387,12 @@ pub fn paper(robot: &Value, needs: &Vec<Need>, stands: &Vec<Stands>, lid_kg: f64
         }
     }
     say("freedom", if least >= 6 { Did::Done } else { Did::Failed }, format!("{} joints in each arm; 6 are needed to hold a tool upright, turned as asked, at any place", least));
-    say("wrist torque", if wrist >= bend { Did::Done } else { Did::Failed }, format!("the weakest of its last three joints gives {} N m; the work bends the wrist by up to {} N m", fixed(wrist, 1), fixed(bend, 1)));
+    if needs.is_empty() || wrist == f64::MAX {
+        say("wrist torque", Did::Left, String::from(if needs.is_empty() { "what the work asks of a wrist was not worked out" } else { "its file gives no torque for a wrist joint" }));
+    } else {
+        let work = bend.max(twist);
+        say("wrist torque", if wrist >= work { Did::Done } else { Did::Failed }, format!("the weakest of its last three joints gives {} N m; the work bends the wrist by up to {} N m and turns it by up to {} N m", fixed(wrist, 1), fixed(bend, 1), fixed(twist, 1)));
+    }
     let figures = robot.at("figures");
     let known = |k: &str| figures.has(k) && figures.at(k).at("value").is_number();
     let heavy = lid_kg + 1.0;
