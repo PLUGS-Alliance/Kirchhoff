@@ -1,6 +1,6 @@
 {
   "pass": true,
-  "ready_ms": 3.2,
+  "ready_ms": 3.4,
   "waits_s": 305.78,
   "unlocked_chips_tried": 6,
   "unlocked_chips_that_feed": 0,
@@ -27,8 +27,8 @@
     {"link": 5, "profile": 255, "feeds": false}
   ],
   "no_profile_flashes": 8,
-  "flash_bytes": 12904,
-  "longest_tick_us": 24.76,
+  "flash_bytes": 13192,
+  "longest_tick_us": 26.71,
   "ticks": 6115663,
   "ticks_unlike_the_code_beside": 0,
   "lamp": [
@@ -38,15 +38,15 @@
     {"what": "a chip that isn't locked", "flashes": 7}
   ],
   "harms": [
-    {"what": "the program hangs", "off_in_ms": 4.335, "coils_off_in_ms": 4.335, "switch_on_us": 4.1},
+    {"what": "the program hangs", "off_in_ms": 4.337, "coils_off_in_ms": 4.337, "switch_on_us": 4.1},
     {"what": "the crystal stops", "off_in_ms": 0.005, "coils_off_in_ms": 0.015, "switch_on_us": 4.8},
-    {"what": "a bit of the flash flips", "off_in_ms": 328.25, "coils_off_in_ms": 328.25, "switch_on_us": 4.3},
-    {"what": "the thermistor says 5 % over the limit", "off_in_ms": 7.544, "coils_off_in_ms": 7.554, "switch_on_us": 4.2},
-    {"what": "the thermistor comes off", "off_in_ms": 7.217, "coils_off_in_ms": 7.227, "switch_on_us": 4.2},
-    {"what": "something else in the program writes over a limit", "off_in_ms": 0.035, "coils_off_in_ms": 0.045, "switch_on_us": 4.1}
+    {"what": "a bit of the flash flips", "off_in_ms": 342.45, "coils_off_in_ms": 342.45, "switch_on_us": 4.3},
+    {"what": "the thermistor says 5 % over the limit", "off_in_ms": 7.613, "coils_off_in_ms": 7.623, "switch_on_us": 4.2},
+    {"what": "the thermistor comes off", "off_in_ms": 7.221, "coils_off_in_ms": 7.231, "switch_on_us": 4.2},
+    {"what": "something else in the program writes over a limit", "off_in_ms": 0.035, "coils_off_in_ms": 0.035, "switch_on_us": 4.1}
   ],
   "stacks": [
-    {"of": "handlers", "used": 448, "size": 18384},
+    {"of": "handlers", "used": 464, "size": 18384},
     {"of": "task 1", "used": 80, "size": 512},
     {"of": "task 2", "used": 72, "size": 512},
     {"of": "task 3", "used": 68, "size": 512},

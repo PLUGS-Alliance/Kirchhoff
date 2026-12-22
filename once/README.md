@@ -13,7 +13,7 @@ bazel test --disk_cache=$HOME/.cache/kirchhoff-disk-cache //once:live_test
 It prints one line and exits 0 when each fact is written once. Otherwise it writes each fault to standard error, in
 the words bench/test.py used, and exits 1. It exits 2 when it can't read the table or start git.
 
-These files may quote a fact, and are not read: `once/once.json` itself, anything under `results/` or `fixtures/`, any
+These files may quote a fact, and are not read: `once/once.json` itself, anything under `results/` or `fixtures/`, any file in a run's own folder under `runs/` (`runs/<run>/...`, what that run found), any
 path with a `given/`, `golden/` or `tests/` folder, and files that end in `tests.rs`, `.md`, `.svg`, `.html`, `.jsonl`,
 `.woff2`, `.pdf`, `.png` or `.txt`. A file that is not UTF-8 is passed over, as Python passed it over.
 

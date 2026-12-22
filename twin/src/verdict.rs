@@ -497,12 +497,13 @@ pub fn healthy(plan: &Plan, dice: &mut Dice, each: usize) -> Vec<Trial> {
             case.phase = dice.next();
             case.weak = weakness(dice);
             if frequency > 0.0 {
-                // It jumps there and stays until the run ends, before the table's time is over.
+                // It jumps there and stays until the run ends, before the table's time is over: only in the band that the
+                // tables ask it to stay through.
                 let up = k % 2 == 0;
                 let out = if up {
-                    dice.from(rules.good_high_frequency + 0.05, rules.high_frequency - 0.05) - plan.hertz
+                    dice.from(rules.good_high_frequency + 0.05, rules.stay_high_frequency - 0.05) - plan.hertz
                 } else {
-                    plan.hertz - dice.from(rules.low_frequency + 0.05, rules.good_low_frequency - 0.05)
+                    plan.hertz - dice.from(rules.stay_low_frequency + 0.05, rules.good_low_frequency - 0.05)
                 };
                 case.event = Event::Slides(start, if up { 1.0e6 } else { -1.0e6 }, out);
                 case.ends = start + long;

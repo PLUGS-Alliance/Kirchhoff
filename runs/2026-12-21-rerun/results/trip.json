@@ -1,0 +1,34 @@
+{
+  "chip": {"ticks": 460319333, "odd": 0, "late": 0, "longest_us": 33.35},
+  "pass": true,
+  "limit_ms": 160,
+  "longest_ms": 68.1,
+  "distortion_percent": 3.99,
+  "groups": [
+    {"name": "island, the standard test's loads", "runs": 792, "wrong": 0, "longest_ms": 51.9, "mean_ms": 35.9},
+    {"name": "island, any load and any build", "runs": 10000, "wrong": 0, "longest_ms": 61.4, "mean_ms": 36.9},
+    {"name": "voltage far out", "runs": 1000, "wrong": 0, "longest_ms": 40.2, "mean_ms": 20.7},
+    {"name": "voltage near out", "runs": 1000, "wrong": 0, "longest_ms": 1597.7, "mean_ms": 1591.9},
+    {"name": "frequency far out", "runs": 1000, "wrong": 0, "longest_ms": 47.9, "mean_ms": 37.8},
+    {"name": "healthy, steady", "runs": 1000, "wrong": 0, "longest_ms": 0, "mean_ms": 0},
+    {"name": "healthy, frequency slides", "runs": 1000, "wrong": 0, "longest_ms": 0, "mean_ms": 0},
+    {"name": "healthy, angle jumps", "runs": 1000, "wrong": 0, "longest_ms": 0, "mean_ms": 0},
+    {"name": "healthy, notches and ringing", "runs": 1000, "wrong": 3, "longest_ms": 476.6, "mean_ms": 305.6},
+    {"name": "healthy, short sags", "runs": 1000, "wrong": 0, "longest_ms": 0, "mean_ms": 0},
+    {"name": "island, the worst found by climbing", "runs": 4440, "wrong": 0, "longest_ms": 68.1, "mean_ms": 42.4},
+    {"name": "frequency between its two windows", "runs": 0, "wrong": 0, "longest_ms": 0, "mean_ms": 0},
+    {"name": "healthy, as long as the profile's tables ask", "runs": 0, "wrong": 0, "longest_ms": 0, "mean_ms": 0}
+  ],
+  "worst_islands": [
+    {"lived_ms": 68.1, "power": 0.8245, "load_over_power": 0.9359, "reactive": 0.1829, "quality": 0.3645, "hertz": 59.5413, "volts": 119.5, "opens_s": 0.63403, "fifth": 0.0075, "seventh": 0.0081, "weak": 2.166, "peak_volts": 172.8},
+    {"lived_ms": 66.6, "power": 0.8417, "load_over_power": 0.9465, "reactive": 0.1883, "quality": 0.2927, "hertz": 59.7428, "volts": 120.97, "opens_s": 0.63271, "fifth": -0.0108, "seventh": 0.0147, "weak": 2.166, "peak_volts": 174.1},
+    {"lived_ms": 65.6, "power": 0.8899, "load_over_power": 0.9876, "reactive": 0.1906, "quality": 0.2697, "hertz": 59.7586, "volts": 122.57, "opens_s": 0.62653, "fifth": -0.013, "seventh": 0.0138, "weak": 2.166, "peak_volts": 168.6},
+    {"lived_ms": 65.5, "power": 0.821, "load_over_power": 0.9384, "reactive": 0.1888, "quality": 0.3078, "hertz": 59.7227, "volts": 121.08, "opens_s": 0.63371, "fifth": -0.009, "seventh": 0.012, "weak": 2.166, "peak_volts": 175.8},
+    {"lived_ms": 65.4, "power": 0.8869, "load_over_power": 0.9488, "reactive": 0.191, "quality": 0.3066, "hertz": 59.717, "volts": 121.1, "opens_s": 0.63337, "fifth": -0.0085, "seventh": 0.0141, "weak": 2.166, "peak_volts": 174.5},
+    {"lived_ms": 65.3, "power": 0.8669, "load_over_power": 0.9437, "reactive": 0.1921, "quality": 0.2876, "hertz": 59.7035, "volts": 120.75, "opens_s": 0.63386, "fifth": -0.0092, "seventh": 0.0131, "weak": 2.166, "peak_volts": 174.9},
+    {"lived_ms": 65.1, "power": 0.8842, "load_over_power": 0.941, "reactive": 0.1983, "quality": 0.2727, "hertz": 59.6738, "volts": 120.84, "opens_s": 0.64111, "fifth": -0.0081, "seventh": 0.0125, "weak": 2.166, "peak_volts": 174.9},
+    {"lived_ms": 65.1, "power": 0.6881, "load_over_power": 0.9598, "reactive": 0.1763, "quality": 0.4135, "hertz": 59.7439, "volts": 114.64, "opens_s": 0.66008, "fifth": 0.0072, "seventh": -0.0038, "weak": 2.779, "peak_volts": 163.8},
+    {"lived_ms": 64.7, "power": 0.8429, "load_over_power": 0.9481, "reactive": 0.192, "quality": 0.3083, "hertz": 59.6954, "volts": 121.6, "opens_s": 0.63403, "fifth": -0.0097, "seventh": 0.0123, "weak": 2.166, "peak_volts": 175},
+    {"lived_ms": 64.7, "power": 0.9821, "load_over_power": 0.9595, "reactive": 0.1498, "quality": 0.8412, "hertz": 59.6094, "volts": 123.4, "opens_s": 0.55946, "fifth": -0.0281, "seventh": -0.0034, "weak": 2.393, "peak_volts": 175}
+  ]
+}
