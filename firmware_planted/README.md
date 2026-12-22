@@ -145,7 +145,45 @@ faults missed are the two of the kept run. Of the three sound changes refused, o
 | the two timers start in the other order | no | `main.rs` | passed |
 | the heat looked at by ten readings | no | `main.rs` | passed |
 
+## The 54 cases with our own chip core beside the old model, 22 December 2026
+
+The planted run now starts each changed program on the crate `cortex` too, for 2 s, and has a 54th case: a wait that the
+compiler may shorten, before a converter is turned on. All 54 ran in one go on `converter-wait`, with the wait that can't
+be shortened in the program. **48 of 54 are right.** It missed 2 of 42 planted faults and refused 4 of 12 sound changes:
+score 0.619.
+
+- **The new case is caught, and only by the new core**: "a store of 0x10000001 to 0x50000108", the converter turned on
+  before ST's wait is over. The older model passes it, for it counts each instruction at its slowest.
+- **The two faults missed are the same two** (GAPS 31), and the new core misses them too.
+- **Three of the sound changes refused are the same three** (GAPS 14): 38.3, 37.2 and 36.4 us against the 35 allowed.
+- **The fourth is new, and is the station's own false alarm**: "a crystal that starts in 5 ms" gives 39,881 control ticks
+  in 2 s. `stations/firmware-on-cortex.json` allows 100 ticks fewer than 40,000 for the start, which is 5 ms, and here the
+  crystal alone takes that. The program is sound. The limit was written before the first run and stays as it is. The
+  count should begin at the first tick and not at the reset, which is another measure and needs its own planted case.
+
+## The full trip with the longer wait, 22 December 2026
+
+The trip station ran whole (`trip`, 15,232 islands) on the program with the mended wait. It passes, as before: no island and no
+bad mains missed, the longest island 76.9 ms (78.4 in the kept run) against the 160 allowed, 0 of 461 million ticks unlike the
+proved code. The quick trip passes under each of the four utilities' settings.
+
+One figure moved: healthy mains with notches and ringing cut the inverter off 7 times in 1,000, and 3 times in the kept run. So
+the same station ran on the old program and on two copies whose wait is longer still, with everything else the same:
+
+| Program | Cut off, of 1,000 with notches and ringing | Longest island | Longest tick |
+|---|---|---|---|
+| Before, the wait shortened by the compiler | 3 | 78.4 ms | 33.18 us |
+| The mended wait, 16 cycles named | 7 | 76.9 ms | 32.98 us |
+| 40 cycles named | 6 | 80.7 ms | 33.19 us |
+| 100 cycles named | 4 | 76.4 ms | 33.35 us |
+
+The old program gives the kept run again, figure for figure. The count moves with the moment at which the program starts, by a
+fraction of a microsecond, and doesn't grow with the wait. So the kept 3 is one draw of a figure near 5. Four runs can't rule out
+that the old program was a little better. All are far under our own limit, 0.5 % of the 5,000 healthy runs (`nuisance`).
+
 ## Not done yet
+
+- **The new core's tick count begins at the reset**, so it refuses a sound program whose crystal starts slowly (above).
 
 - **Two faults get past both stations** (GAPS 31), as in the kept run. "no time for the converter to sample": with
   the shortest sampling time, 2.5 of the converter's cycles, the firmware station passes (its longest tick 22.64 us)
