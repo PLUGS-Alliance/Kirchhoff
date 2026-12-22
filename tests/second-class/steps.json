@@ -1,5 +1,5 @@
 {
- "about": "What a class that is not the micro-inverter does at each step today, for tests/second-class/run.py. `loads` says whether the step works for it; `says` are words that the step's output must hold, so a step that starts to work, or stops somewhere else, shows as a change of this file. {root}, {design}, {composed}, {out} and {bin} are filled in. Steps of one chain run in order; chains run side by side.",
+ "about": "What a class that is not the micro-inverter does at each step today, for //second_class (second_class/main.rs). `loads` says whether the step works for it; `says` are words that the step's output must hold, so a step that starts to work, or stops somewhere else, shows as a change of this file. {root}, {design}, {composed}, {out} and {bin} are filled in. Steps of one chain run in order; chains run side by side.",
  "chains": [
   [{"step": "specification check", "run": ["{bin}/spec/spec", "check", "--class", "smart-plug"], "loads": true, "says": "smart-plug"}],
   [{"step": "a class with no pin", "run": ["{bin}/spec/spec", "check", "--class", "no-such-class"], "loads": false, "says": "no pin for the no-such-class class"}],

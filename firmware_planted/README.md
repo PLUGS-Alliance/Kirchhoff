@@ -85,7 +85,7 @@ cases build the unchanged image (sha256 54710bb0…), as they should; every othe
 once through `//firmware_planted`, with the real twin and rustc, never more than two twins at a time: the first 12 in
 one run of the whole file with one worker for each station, stopped there because the machine stood at a load of 70
 to 93 on its 20 cores and a case took 10 to 30 minutes; the other 41 one name to a run, at most two runs at once. Missed 2 of
-41 planted faults, refused 3 of 12 sound changes, score 0.701, where the kept run
+41 planted faults, refused 3 of 12 sound changes, score 0.701, where the run kept before it
 (`results/micro-inverter/firmware-planted.json`, an older tree) missed 2 of 39 and refused 1 of 12, 0.865. The two
 faults missed are the two of the kept run. Of the three sound changes refused, one was refused there too.
 
@@ -155,13 +155,16 @@ faults missed are the two of the kept run. Of the three sound changes refused, o
   the new one comes" swaps two lines of `apply`, but the bridge rests round each crossing (`wave.rt`), so the old
   switch is already off when the new one comes, and no station can see the order.
 - **Three sound changes go over the tick in the quick trip** (GAPS 14): the program built for size, 38.5 us (35.1 in
-  the kept run), the converter sampling twice as long, 37.2 us (it passed in the kept run), and one wait more for the
-  flash, 36.5 us, where the design allows 35. The firmware station passes all three: its longest tick for the first
+  the run kept before), the converter sampling twice as long, 37.2 us (it passed in the run kept before), and one wait
+  more for the flash, 36.5 us, where the design allows 35. The kept run of the merged tree, below, read 38.1, 37.3 and
+  36.5 us. The firmware station passes all three: its longest tick for the first
   two is 32.01 and 31.02 us. The program has grown into its tick, so a change that costs a little time no longer fits.
   Whether these are still sound changes, or the tick's 35 us (`chip.busy`, 70 %) is the figure to look at, is a call
   for whoever owns the design; the cases and the limit stay as they are.
 - **The device and board edits hold the composed device's layout.** A change to how the composer writes, or a figure
   that moves, stops the program at the case. That is loud, as it should be. A case could instead name its figure by
   its path (`chip.watchdog`) and a new value, and the program change the value in the parsed device.
-- **The run of the whole file at its own 10 and 2 workers** was not made on this tree; it would give one
-  firmware-planted.json for all 53. On an idle machine it takes about an hour.
+- **The run of the whole file at its own 10 and 2 workers** was made on 21 December, once this branch was merged into
+  whole-bench (4974a14): `firmware_planted TWIN OUT`, all 53 in one run, 68 minutes. It is the kept run now,
+  `results/micro-inverter/firmware-planted.json`: missed 2 of 41 planted faults, the same two, and refused 3 of 12
+  sound changes, the same three, at 38.1, 37.3 and 36.5 us; score 0.701.

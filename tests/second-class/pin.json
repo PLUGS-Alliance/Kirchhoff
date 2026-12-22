@@ -1,5 +1,5 @@
 {
- "about": "TEST ONLY: PLUGS's smart-plug draft, pinned by commit and hash, for tests/second-class/run.py. Nothing in it is adopted.",
+ "about": "TEST ONLY: PLUGS's smart-plug draft, pinned by commit and hash, for //second_class (second_class/main.rs). Nothing in it is adopted.",
  "name": "PLUGS Specification, Part 1 (plug-connected devices)",
  "class": "smart-plug",
  "rev": "class rev 0, common rev 0",
