@@ -223,7 +223,8 @@ def goals(side):
     and which one it has at a place depends on the way that it came. Without that file, the plan's places in any order."""
     site, wait = park(side)
     path = os.path.join(ROOT, "results/cell/any", f"needs-raw-{REV}-perfect.json")
-    steps = [x for x in [*(row := json.load(open(path)))["build"], *row["teardown"]] if x.get("path")] if os.path.exists(path) else []
+    row = json.load(open(path)) if os.path.exists(path) else {"build": [], "teardown": []}
+    steps = [x for x in row["build"] + row["teardown"] if x.get("path")]
     if not steps:
         legs = [(s, p) for s, p in build.legs() if SIDE_OF[s] == side and s in WORK]
         return legs + [(site if site in WORK else legs[0][0], wait)]
