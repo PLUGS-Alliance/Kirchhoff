@@ -557,3 +557,44 @@ pub fn sheets(files: &Files, scene: &Scene, base: &Body, lid: &Body) -> Result<(
     };
     Ok((base_sheet, lid_sheet))
 }
+
+/// What a robot cell needs of the product, in the shop's frame: the size of the lid and the base, each outline of their
+/// solids by its extent and heights, the bores through the walls, the hard stop and the gasket, the body of each part
+/// on the board, and each thing that ends inside the box. `cell/` reads it; nothing here judges.
+pub fn features(files: &Files, scene: &Scene, base: &Body, lid: &Body, volumes: (f64, f64)) -> Result<String, String> {
+    let f = frame(files, scene)?;
+    let s = shop(&f);
+    let n = |x: f64| crate::pack::fixed(x, 3);
+    let body = |b: &Body, volume: f64| -> String {
+        let mut rows = Vec::new();
+        for pr in &b.prisms {
+            let (x0, y0, x1, y1) = centre(&pr.segs);
+            rows.push(format!("   {{\"what\": \"{}\", \"x\": [{}, {}], \"y\": [{}, {}], \"z\": [{}, {}]}}", pr.name, n(x0), n(x1), n(y0), n(y1), n(pr.z0), n(pr.z1)));
+        }
+        let mut bores = Vec::new();
+        for bore in &b.bores {
+            bores.push(format!("   {{\"what\": \"{}\", \"at\": [{}, {}, {}], \"out\": [{}, {}], \"r\": {}}}", bore.name, n(bore.at.0), n(bore.at.1), n(bore.at.2), n(bore.out.0), n(bore.out.1), n(bore.r)));
+        }
+        format!("{{\n  \"mm3\": {},\n  \"prisms\": [\n{}\n  ],\n  \"bores\": [\n{}\n  ]\n }}", n(volume), rows.join(",\n"), bores.join(",\n"))
+    };
+    let mut parts = Vec::new();
+    for (name, c) in &scene.bodies {
+        let (x0, y0, x1, y1) = s.rect(c.lo.x, c.lo.z, c.hi.x, c.hi.z);
+        parts.push(format!("  {{\"part\": \"{}\", \"x\": [{}, {}], \"y\": [{}, {}], \"z\": [{}, {}]}}", name, n(x0), n(x1), n(y0), n(y1), n(s.up(c.lo.y)), n(s.up(c.hi.y))));
+    }
+    let mut ends = Vec::new();
+    for (name, at, way) in &scene.ends {
+        let (x, y) = s.at(at.x, at.z);
+        ends.push(format!("  {{\"what\": \"{}\", \"at\": [{}, {}, {}], \"way\": [{}, {}, {}]}}", name, n(x), n(y), n(s.up(at.y)), n(way.x), n(-way.z), n(way.y)));
+    }
+    let mut holes = Vec::new();
+    for (x, z) in &scene.holes {
+        let (a, b) = s.at(*x, *z);
+        holes.push(format!("[{}, {}]", n(a), n(b)));
+    }
+    let (bx, by) = s.at(0.0, scene.height);
+    Ok(format!("{{\n \"about\": \"The product's solids for the robot cell, in millimetres in the shop's frame: X along the board, Y up the page, Z up from the base's underside. Written by product/src/enclosure.rs.\",\n \"board\": {{\"at\": [{}, {}, {}], \"size\": [{}, {}, {}]}},\n \"board_screws\": [{}],\n \"rim\": {}, \"lid_in\": {}, \"gasket_out\": {}, \"stop_from\": {}, \"wall\": {}, \"flange\": {},\n \"base\": {},\n \"lid\": {},\n \"parts\": [\n{}\n ],\n \"ends\": [\n{}\n ]\n}}\n",
+        n(bx), n(by), n(s.up(scene.below)), n(scene.width), n(scene.height), n(scene.top - scene.below), holes.join(", "),
+        n(s.up(f.rim)), n(s.up(f.lid_in)), n(f.gasket_out), n(f.stop_from), n(f.wall), n(f.flange),
+        body(base, volumes.0), body(lid, volumes.1), parts.join(",\n"), ends.join(",\n")))
+}
