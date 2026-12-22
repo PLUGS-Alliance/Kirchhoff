@@ -4,7 +4,7 @@
 -- standard's figures.
 
 from Prim.Native.Nat use ℕ, ◌*◌, ◌^◌, ◌≤◌
-from Rattle.board.types use Contact, Divided, Earth, Hot, Live, Low, Neutral, Rectified, Riding, Swing, class-Kind
+from Rattle.board.types use Battery, Contact, Divided, Earth, Hot, Live, Low, Neutral, Rectified, Riding, Swing, class-Kind
 from std.Bool use Bool, cond, false, not, true
 
 abbrev pub from_live : class-Kind → ℕ
@@ -18,6 +18,7 @@ from_live Low = 6000000
 from_live Contact = 3000000
 from_live Riding = 3000000
 from_live Swing = 6000000
+from_live Battery = 6000000
 
 abbrev pub from_rectified : class-Kind → ℕ
 from_rectified Live = 1500000
@@ -30,6 +31,7 @@ from_rectified Low = 6000000
 from_rectified Contact = 1500000
 from_rectified Riding = 1500000
 from_rectified Swing = 6000000
+from_rectified Battery = 6000000
 
 abbrev pub from_divided : class-Kind → ℕ
 from_divided Live = 1500000
@@ -42,6 +44,7 @@ from_divided Low = 6000000
 from_divided Contact = 1500000
 from_divided Riding = 1500000
 from_divided Swing = 6000000
+from_divided Battery = 6000000
 
 abbrev pub from_neutral : class-Kind → ℕ
 from_neutral Live = 3000000
@@ -54,6 +57,7 @@ from_neutral Low = 6000000
 from_neutral Contact = 3000000
 from_neutral Riding = 3000000
 from_neutral Swing = 6000000
+from_neutral Battery = 6000000
 
 abbrev pub from_hot : class-Kind → ℕ
 from_hot Live = 3000000
@@ -66,6 +70,7 @@ from_hot Low = 6000000
 from_hot Contact = 3000000
 from_hot Riding = 3000000
 from_hot Swing = 6000000
+from_hot Battery = 6000000
 
 abbrev pub from_earth : class-Kind → ℕ
 from_earth Live = 3000000
@@ -78,6 +83,7 @@ from_earth Low = 6000000
 from_earth Contact = 3000000
 from_earth Riding = 3000000
 from_earth Swing = 6000000
+from_earth Battery = 6000000
 
 abbrev pub from_low : class-Kind → ℕ
 from_low Live = 6000000
@@ -90,6 +96,7 @@ from_low Low = 250000
 from_low Contact = 6000000
 from_low Riding = 6000000
 from_low Swing = 1500000
+from_low Battery = 250000
 
 -- A switch's unused contact. The switch can join it to live, so it keeps live's distances. It is a kind
 -- of its own because no current can flow in its copper.
@@ -104,6 +111,7 @@ from_contact Low = 6000000
 from_contact Contact = 3000000
 from_contact Riding = 3000000
 from_contact Swing = 6000000
+from_contact Battery = 6000000
 
 -- Low voltage that stands on a moving net of the mains side keeps live's distance from neutral, from earth and from
 -- what stands on another net.
@@ -118,6 +126,7 @@ from_riding Low = 6000000
 from_riding Contact = 3000000
 from_riding Riding = 3000000
 from_riding Swing = 6000000
+from_riding Battery = 6000000
 
 -- Above 60 V on the insulated side: 1.5 mm there, and the insulation's distance from everything else.
 abbrev pub from_swing : class-Kind → ℕ
@@ -131,6 +140,22 @@ from_swing Low = 1500000
 from_swing Contact = 6000000
 from_swing Riding = 6000000
 from_swing Swing = 1500000
+from_swing Battery = 1500000
+
+-- Joined to a battery: insulated from the mains and within 60 V, so it keeps the distances of low voltage. What sets it
+-- apart is that it needs a fuse (`needs_fuse` in Lib.antt).
+abbrev pub from_battery : class-Kind → ℕ
+from_battery Live = 6000000
+from_battery Rectified = 6000000
+from_battery Divided = 6000000
+from_battery Neutral = 6000000
+from_battery Hot = 6000000
+from_battery Earth = 6000000
+from_battery Low = 250000
+from_battery Contact = 6000000
+from_battery Riding = 6000000
+from_battery Swing = 1500000
+from_battery Battery = 250000
 
 -- The least distance between copper on two different nets, in nanometres.
 abbrev pub distance : class-Kind → class-Kind → ℕ
@@ -144,6 +169,7 @@ distance Low b = from_low b
 distance Contact b = from_contact b
 distance Riding b = from_riding b
 distance Swing b = from_swing b
+distance Battery b = from_battery b
 
 abbrev pub is_low : class-Kind → Bool
 is_low Low = true
@@ -156,6 +182,7 @@ is_low Earth = false
 is_low Contact = false
 is_low Riding = false
 is_low Swing = true
+is_low Battery = true
 
 -- Whether the distance is kept through the board too, between copper on opposite faces. It is between the insulated side
 -- and everything else. Seen from above, no path over the surface, through a hole or round the edge is shorter than the

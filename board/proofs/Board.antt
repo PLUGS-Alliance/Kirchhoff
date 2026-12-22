@@ -10,7 +10,7 @@ from Rattle.board.specs use
     Within, across, along, distance, edge, least_joint, least_width, limit_at, narrow, needs_fuse, off, see_through,
     spacing, stretch, thickness
 from Rattle.board.types use
-    Contact, Divided, Earth, Hot, Live, Low, Neutral, Rectified, Riding, Swing, class-Kind, copper-Flat, copper-Fuse, copper-Item, copper-Link, copper-Pin, copper-Rect
+    Battery, Contact, Divided, Earth, Hot, Live, Low, Neutral, Rectified, Riding, Swing, class-Kind, copper-Flat, copper-Fuse, copper-Item, copper-Link, copper-Pin, copper-Rect
 from native.Decide use ℕ_discrete
 from native.Nat use mul-le-mul
 from native.List use get_elem?, get_or, length
@@ -60,6 +60,7 @@ some_distance Live Low = omega
 some_distance Live Contact = omega
 some_distance Live Riding = omega
 some_distance Live Swing = omega
+some_distance Live Battery = omega
 some_distance Rectified Live = omega
 some_distance Rectified Rectified = omega
 some_distance Rectified Divided = omega
@@ -70,6 +71,7 @@ some_distance Rectified Low = omega
 some_distance Rectified Contact = omega
 some_distance Rectified Riding = omega
 some_distance Rectified Swing = omega
+some_distance Rectified Battery = omega
 some_distance Divided Live = omega
 some_distance Divided Rectified = omega
 some_distance Divided Divided = omega
@@ -80,6 +82,7 @@ some_distance Divided Low = omega
 some_distance Divided Contact = omega
 some_distance Divided Riding = omega
 some_distance Divided Swing = omega
+some_distance Divided Battery = omega
 some_distance Neutral Live = omega
 some_distance Neutral Rectified = omega
 some_distance Neutral Divided = omega
@@ -90,6 +93,7 @@ some_distance Neutral Low = omega
 some_distance Neutral Contact = omega
 some_distance Neutral Riding = omega
 some_distance Neutral Swing = omega
+some_distance Neutral Battery = omega
 some_distance Hot Live = omega
 some_distance Hot Rectified = omega
 some_distance Hot Divided = omega
@@ -100,6 +104,7 @@ some_distance Hot Low = omega
 some_distance Hot Contact = omega
 some_distance Hot Riding = omega
 some_distance Hot Swing = omega
+some_distance Hot Battery = omega
 some_distance Earth Live = omega
 some_distance Earth Rectified = omega
 some_distance Earth Divided = omega
@@ -110,6 +115,7 @@ some_distance Earth Low = omega
 some_distance Earth Contact = omega
 some_distance Earth Riding = omega
 some_distance Earth Swing = omega
+some_distance Earth Battery = omega
 some_distance Low Live = omega
 some_distance Low Rectified = omega
 some_distance Low Divided = omega
@@ -120,6 +126,7 @@ some_distance Low Low = omega
 some_distance Low Contact = omega
 some_distance Low Riding = omega
 some_distance Low Swing = omega
+some_distance Low Battery = omega
 some_distance Contact Live = omega
 some_distance Contact Rectified = omega
 some_distance Contact Divided = omega
@@ -130,6 +137,7 @@ some_distance Contact Low = omega
 some_distance Contact Contact = omega
 some_distance Contact Riding = omega
 some_distance Contact Swing = omega
+some_distance Contact Battery = omega
 some_distance Riding Live = omega
 some_distance Riding Rectified = omega
 some_distance Riding Divided = omega
@@ -140,6 +148,7 @@ some_distance Riding Low = omega
 some_distance Riding Contact = omega
 some_distance Riding Riding = omega
 some_distance Riding Swing = omega
+some_distance Riding Battery = omega
 some_distance Swing Live = omega
 some_distance Swing Rectified = omega
 some_distance Swing Divided = omega
@@ -150,6 +159,18 @@ some_distance Swing Low = omega
 some_distance Swing Contact = omega
 some_distance Swing Riding = omega
 some_distance Swing Swing = omega
+some_distance Swing Battery = omega
+some_distance Battery Live = omega
+some_distance Battery Rectified = omega
+some_distance Battery Divided = omega
+some_distance Battery Neutral = omega
+some_distance Battery Hot = omega
+some_distance Battery Earth = omega
+some_distance Battery Low = omega
+some_distance Battery Contact = omega
+some_distance Battery Riding = omega
+some_distance Battery Swing = omega
+some_distance Battery Battery = omega
 
 closer : (through : Bool) (a b : class-Kind) → 250000 ≤ cond through (distance a b) 250000
 closer true a b = some_distance a b

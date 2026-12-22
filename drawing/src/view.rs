@@ -26,6 +26,7 @@ fn colours(kind: Kind) -> (&'static str, &'static str) {
         Kind::Contact => (EMBER, WHITE),
         Kind::Riding => (INK, WHITE),
         Kind::Swing => (APRICOT, INK),
+        Kind::Battery => (BRIGHT, INK),
     }
 }
 
@@ -318,7 +319,7 @@ pub fn draw(design: &Design, status: &str) -> String {
     for (kind, name) in [
         (Kind::Live, "Live"), (Kind::Rectified, "Rectified"), (Kind::Divided, "Divided"), (Kind::Neutral, "Neutral"),
         (Kind::Hot, "Hot ground"), (Kind::Earth, "Earth"), (Kind::Low, "Low voltage"),
-        (Kind::Riding, "Standing low voltage"), (Kind::Swing, "Insulated, over 60 V"),
+        (Kind::Riding, "Standing low voltage"), (Kind::Swing, "Insulated, over 60 V"), (Kind::Battery, "Battery"),
     ] {
         let mut there = false;
         for net in &design.nets {

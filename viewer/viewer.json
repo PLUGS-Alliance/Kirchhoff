@@ -52,9 +52,10 @@
     "low": ["Low voltage", "Low voltage, insulated from the mains."],
     "contact": ["Open contact", "A switch's unused contact."],
     "riding": ["Standing low voltage", "Low voltage that stands on a net at mains potential. Don't touch it."],
-    "swing": ["Insulated, over 60 V", "Insulated from the mains, and above 60 V."]
+    "swing": ["Insulated, over 60 V", "Insulated from the mains, and above 60 V."],
+    "battery": ["Battery", "Joined to a battery, before or after its fuse. Insulated from the mains, and within 60 V."]
   },
-  "insulated": ["low", "swing"],
+  "insulated": ["low", "swing", "battery"],
   "unlisted_net": "Not in the device's list of nets",
   "roles": {
     "input": "input", "pulled_input": "input with its own pull", "asked": "input that asks for a level", "output": "output",

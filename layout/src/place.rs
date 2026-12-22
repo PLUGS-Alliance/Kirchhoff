@@ -392,7 +392,7 @@ pub fn place(task: &Task, seed: u64) -> Placed {
         let (mut low, mut high) = (0, 0);
         for group in &block.groups {
             match group.kind {
-                Kind::Low | Kind::Swing => low += 1,
+                Kind::Low | Kind::Swing | Kind::Battery => low += 1,
                 _ => high += 1,
             }
         }

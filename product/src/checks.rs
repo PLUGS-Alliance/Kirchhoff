@@ -22,6 +22,7 @@ fn kind_name(kind: Kind) -> &'static str {
         Kind::Contact => "contact",
         Kind::Riding => "riding",
         Kind::Swing => "swing",
+        Kind::Battery => "battery",
     }
 }
 
@@ -163,7 +164,7 @@ pub fn clearance(files: &Files, scene: &Scene) -> Result<Vec<Finding>, String> {
     }
     // The pads reach past their blocks by as much as the board's rules ask of anything to earth.
     let mut most_asked = 0.0;
-    let kinds = [Kind::Live, Kind::Rectified, Kind::Divided, Kind::Neutral, Kind::Hot, Kind::Low, Kind::Contact, Kind::Riding, Kind::Swing];
+    let kinds = [Kind::Live, Kind::Rectified, Kind::Divided, Kind::Neutral, Kind::Hot, Kind::Low, Kind::Contact, Kind::Riding, Kind::Swing, Kind::Battery];
     for k in kinds {
         let d = distance(k, Kind::Earth) as f64 / 1.0e6;
         most_asked = if d > most_asked { d } else { most_asked };

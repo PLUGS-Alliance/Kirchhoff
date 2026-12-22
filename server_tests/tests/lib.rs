@@ -47,6 +47,14 @@ fn refusals_server() {
     made(&c, 13);
 }
 
+/// A battery's nets have to be battery nets, and a fuse has to feed each of them. A refused call makes two checks.
+#[test]
+fn refusals_battery() {
+    let mut c = checks();
+    tries::in_process(data::battery(), &tries::example(), &mut c);
+    made(&c, 19);
+}
+
 fn each() -> bool {
     match std::env::var("SERVER_TESTS_EACH") {
         Ok(value) => value == "1",

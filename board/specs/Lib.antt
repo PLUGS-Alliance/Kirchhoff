@@ -4,7 +4,7 @@
 
 from Prim.Native.Nat use max, min, suc, zero, ℕ, ◌*◌, ◌+◌, ◌-◌, ◌<◌, ◌≤◌
 from Rattle.board.types use
-    Contact, Divided, Earth, Hot, Live, Low, Neutral, Rectified, Riding, Swing, class-Kind, copper-Flat, copper-Fuse, copper-Item,
+    Battery, Contact, Divided, Earth, Hot, Live, Low, Neutral, Rectified, Riding, Swing, class-Kind, copper-Flat, copper-Fuse, copper-Item,
     copper-Link, copper-Pin, copper-Rect, copper-Slant
 from native.List use get_elem?, get_or, length
 from std.Bool use Bool, cond, false, true
@@ -190,7 +190,8 @@ LeadsTo ends links area = (k : ℕ) (link : copper-Link) → At links k link
     → (in_area area link.a ≡ true → in_area area link.b ≡ false → Among ends link.b)
       × (in_area area link.a ≡ false → in_area area link.b ≡ true → Among ends link.a)
 
--- Nothing but the fuses round it feeds this area. Either the mains doesn't come in there, and whatever else leads out of
+-- Nothing but the fuses round it feeds this area. The mains comes in at a source, and so does a battery, which has its own
+-- fuse. "The mains" below stands for either. Either the mains doesn't come in there, and whatever else leads out of
 -- it leads back to the mains. Or the mains comes in there at one net, and only fuses lead out.
 --
 -- So by Kirchhoff's law, no copper in the area carries more than the fuses round it add up to. That step is an argument
@@ -212,6 +213,7 @@ needs_fuse Low = false
 needs_fuse Contact = false
 needs_fuse Riding = false
 needs_fuse Swing = false
+needs_fuse Battery = true
 
 -- The current that somebody stated for a net, such as what a solar panel can drive. A net that needs a fuse has none:
 -- its fuse sizes it.

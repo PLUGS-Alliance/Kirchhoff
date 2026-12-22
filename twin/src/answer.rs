@@ -342,7 +342,7 @@ fn stands<'a>(device: &'a Device, net: &str) -> Result<&'a str, String> {
     for one in device.list("nets")? {
         if must(one, "name", "a net")? == net {
             let other = match must(one, "kind", net)? {
-                "low" | "swing" => "",
+                "low" | "swing" | "battery" => "",
                 _ => "N",
             };
             return Ok(field(one, "stands_on").unwrap_or(other));

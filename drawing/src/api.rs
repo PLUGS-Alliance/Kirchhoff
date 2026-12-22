@@ -1,11 +1,12 @@
 //! The only way to change a board. Each edit is tried on a copy, and the copy is kept only if the proved crate admits it.
 
 use crate::design::{
+    is_battery,
     explain, Copper, Design, Device, DevicePin, Footprint, Held, Names, Net, Pad, Part, Path, Place, Shape, Side, LEAST_VOLTS,
     MOST_VOLTS,
 };
 use json::Json;
-use crate::schematic::{check_voltages, check_wiring, Voltages};
+use crate::schematic::{check_batteries, check_voltages, check_wiring, Voltages};
 use crate::units::{amps as to_amps, amps, decimal, millimetres, ohms, volts};
 use board::{needs_fuse, admit, release, Draft, Kind, Released};
 use circuit::{Role, Wired};
@@ -125,9 +126,9 @@ fn check_label(key: &str, text: &str, most: usize) -> Result<(), String> {
     Ok(())
 }
 
-pub const KINDS: [Kind; 10] = [
+pub const KINDS: [Kind; 11] = [
     Kind::Live, Kind::Rectified, Kind::Divided, Kind::Neutral, Kind::Hot, Kind::Earth, Kind::Low, Kind::Contact,
-    Kind::Riding, Kind::Swing,
+    Kind::Riding, Kind::Swing, Kind::Battery,
 ];
 
 pub fn kind_name(kind: Kind) -> &'static str {
@@ -142,6 +143,7 @@ pub fn kind_name(kind: Kind) -> &'static str {
         Kind::Contact => "contact",
         Kind::Riding => "riding",
         Kind::Swing => "swing",
+        Kind::Battery => "battery",
     }
 }
 
@@ -152,7 +154,7 @@ fn kind(text: &str) -> Result<Kind, String> {
             return Ok(kind);
         }
     }
-    Err(String::from("kind has to be live, rectified, divided, neutral, hot, earth, low, riding or swing"))
+    Err(String::from("kind has to be live, rectified, divided, neutral, hot, earth, low, riding, swing or battery"))
 }
 
 const ROLES: [Role; 12] = [
@@ -290,6 +292,7 @@ pub struct Sound {
 
 /// Puts the schematic alone through every check. It needs no footprints and no copper.
 pub fn try_schematic(design: &Design) -> Result<Sound, String> {
+    check_batteries(design)?;
     let wired = check_wiring(design)?;
     let voltages = check_voltages(design)?;
     if voltages.unknown.len() > 0 {
@@ -356,6 +359,9 @@ fn add_net(design: &mut Design, args: &Args) -> Result<String, String> {
             if insulated(under.kind) != insulated(kind) {
                 return Err(format!("{} is on the other side of the insulation", under.name));
             }
+            if is_battery(kind) {
+                return Err(String::from("a battery net's voltage is told from the board's 0 V, so it can't stand on another net"));
+            }
             said.push_str(&format!(" and stands on {}", under.name));
             Some(on)
         }
@@ -385,7 +391,7 @@ fn add_net(design: &mut Design, args: &Args) -> Result<String, String> {
 
 fn insulated(kind: Kind) -> bool {
     match kind {
-        Kind::Low | Kind::Swing => true,
+        Kind::Low | Kind::Swing | Kind::Battery => true,
         _ => false,
     }
 }
@@ -442,6 +448,7 @@ fn define_device(design: &mut Design, args: &Args) -> Result<String, String> {
         sides: Vec::new(),
         pins: Vec::new(),
         capacitor: args.flag("capacitor")?,
+        battery: args.flag("battery")?,
     };
     let mut given = Vec::new();
     if args.json.get("sides").is_some() {
@@ -498,6 +505,19 @@ fn define_device(design: &mut Design, args: &Args) -> Result<String, String> {
     }
     if device.capacitor && device.pins.len() != 2 {
         return Err(String::from("a capacitor has two pins"));
+    }
+    if device.battery {
+        let (mut supplies, mut returns) = (0, 0);
+        for pin in &device.pins {
+            match pin.role {
+                Role::PowerOut => supplies += 1,
+                Role::Return => returns += 1,
+                _ => {}
+            }
+        }
+        if supplies == 0 || returns == 0 {
+            return Err(String::from("a battery needs a power_out pin and a power_return pin, so that its current can be followed"));
+        }
     }
     // A pin that has to be spoken to names the output that waits for it.
     let mut k = 0;

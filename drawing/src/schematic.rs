@@ -4,7 +4,8 @@
 //! The crate proves that voltages between resistors follow from the voltages round them. Where those come from is
 //! not proved: they are stated by an agent, or read here from a device's pinout. `voltages` says which.
 
-use crate::design::{Design, Held, LEAST_VOLTS, MOST_VOLTS};
+use crate::api::kind_name;
+use crate::design::{is_battery, Design, Held, LEAST_VOLTS, MOST_VOLTS};
 use crate::units::volts;
 use board::Kind;
 use circuit::{in_range, wired, Flaw, Level, Pass, Rating, Resistor, Role, Strain, Terminal, Through, Wired, Wiring};
@@ -38,7 +39,7 @@ pub fn check_wiring(design: &Design) -> Result<Wired, String> {
     let mut insulated = Vec::new();
     for net in &design.nets {
         insulated.push(match net.kind {
-            Kind::Low | Kind::Swing => true,
+            Kind::Low | Kind::Swing | Kind::Battery => true,
             _ => false,
         });
     }
@@ -82,6 +83,48 @@ pub fn check_wiring(design: &Design) -> Result<Wired, String> {
         Ok(wired) => Ok(wired),
         Err(flaw) => Err(explain(flaw, design)),
     }
+}
+
+/// Checks that what is a battery is drawn as one. The fuse check follows the current from a battery's own pins and asks a
+/// fuse of every battery net, so a battery on nets of another kind, or a battery net with no battery, would slip past it.
+pub fn check_batteries(design: &Design) -> Result<(), String> {
+    let mut fed = false;
+    let mut p = 0;
+    while p < design.parts.len() {
+        let part = &design.parts[p];
+        let device = &design.devices[part.device];
+        let mut k = 0;
+        while device.battery && k < device.pins.len() {
+            let supplies = match device.pins[k].role {
+                Role::PowerOut => true,
+                _ => false,
+            };
+            let returns = match device.pins[k].role {
+                Role::Return => true,
+                _ => false,
+            };
+            if let (true, Some(net)) = (supplies || returns, part.nets[k]) {
+                if !is_battery(design.nets[net].kind) {
+                    return Err(format!(
+                        "battery: {} is a battery's own pin and {} is a {} net. Its kind has to be battery, so that it gets a fuse",
+                        design.pin_name(p, k), design.nets[net].name, kind_name(design.nets[net].kind)
+                    ));
+                }
+                fed = fed || supplies;
+            }
+            k += 1;
+        }
+        p += 1;
+    }
+    for net in &design.nets {
+        if is_battery(net.kind) && !fed {
+            return Err(format!(
+                "battery: {} is a battery net, and no part is a battery. Define the battery, or the connector it plugs into, with battery true",
+                net.name
+            ));
+        }
+    }
+    Ok(())
 }
 
 fn explain(flaw: Flaw, design: &Design) -> String {
@@ -631,6 +674,37 @@ fn near_neutral(design: &Design, nets: &Vec<Option<Reach>>) -> Result<(), String
     Ok(())
 }
 
+/// Battery nets may lie as close as low voltage does, so no two of them are more than 60 V apart.
+fn near_battery(design: &Design, nets: &Vec<Option<Reach>>) -> Result<(), String> {
+    const NEAR: i64 = 60_000_000;
+    let mut a = 0;
+    while a < nets.len() {
+        let mut b = 0;
+        while b < nets.len() {
+            if is_battery(design.nets[a].kind) && is_battery(design.nets[b].kind) {
+                match (&nets[a], &nets[b]) {
+                    (Some(one), Some(two)) if one.high - two.low > NEAR => {
+                        return Err(format!(
+                            "voltage: {} and {} are battery nets, so they have to stay within 60 V of each other, and {} can be {} V while {} is {} V",
+                            design.nets[a].name, design.nets[b].name, design.nets[a].name, volts(one.high), design.nets[b].name, volts(two.low)
+                        ));
+                    }
+                    (None, _) => {
+                        return Err(format!(
+                            "voltage: nothing says what voltages {} can have, and a battery net has to stay within 60 V. Use set_level",
+                            design.nets[a].name
+                        ));
+                    }
+                    _ => {}
+                }
+            }
+            b += 1;
+        }
+        a += 1;
+    }
+    Ok(())
+}
+
 /// The voltages of every net as seen from one place.
 struct Seen {
     view: View,
@@ -654,6 +728,7 @@ pub fn check_voltages(design: &Design) -> Result<Voltages, String> {
         net += 1;
     }
     near_neutral(design, &views[0].nets)?;
+    near_battery(design, &views[0].nets)?;
     let mut pins: Vec<Vec<Where>> = Vec::new();
     for seen in &views {
         if let Some(on) = seen.view.from {
