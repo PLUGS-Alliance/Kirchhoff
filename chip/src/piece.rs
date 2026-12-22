@@ -1,0 +1,253 @@
+//! Runs the program by the pieces of it that `spell` wrote out as functions, for as long as there is nothing but plain instructions.
+
+use crate::native::{HEADS, IMAGE, PIECES, SETS, WAITS};
+use crate::{Chip, FLASH, RAM};
+
+const PC: usize = 15;
+/// On top of the place where a piece ended: what comes next there is for `one`.
+pub(crate) const LEFT: u32 = 1 << 31;
+/// No step of the rig ends inside a piece unless there is space for this many more stops.
+const SPARE: usize = 60;
+
+/// One piece of the program.
+pub(crate) struct Piece {
+    pub run: fn(&mut Chip) -> u32,
+    /// When its last instruction begins at the latest, counted from the first one's wait for the flash.
+    pub last: u64,
+    /// The line of the flash that it begins in.
+    pub line: u32,
+    /// Which of its instructions lets the stack grow. There is at most one.
+    pub push_at: u32,
+    /// When each of its instructions begins. Only its end may depend on what happens in it.
+    pub begins: &'static [u16],
+}
+
+impl Chip {
+    /// A number for what the flash holds.
+    pub(crate) fn image(&self) -> u64 {
+        let mut sum = self.flash.len() as u64;
+        for byte in &self.flash {
+            sum = (sum ^ *byte as u64).wrapping_mul(0x100_0000_01B3).rotate_left(23);
+        }
+        sum
+    }
+
+    /// Whether the pieces were made from this image. Asked once, when a chip is made.
+    pub(crate) fn spelled(&mut self) -> bool {
+        let same = HEADS.len() == self.ops.len() && self.image() == IMAGE;
+        if same {
+            // A piece goes past an instruction that sets conditions for the next ones, and `one` may have to take one of those.
+            for slot in &SETS {
+                self.learn(*slot as usize, FLASH + 2 * *slot as u32);
+            }
+        }
+        same
+    }
+
+    /// Takes pieces one after the other, as long as each ends before the limit, or only a step of the rig ends inside it.
+    ///
+    /// It says whether `one` has to take what comes next.
+    pub(crate) fn fly(&mut self) -> bool {
+        if self.clocks.waits() as u64 != WAITS {
+            return false;
+        }
+        let mut left = false;
+        let mut slot = self.r[PC].wrapping_sub(FLASH) >> 1;
+        while self.cycle < self.limit {
+            let Some(piece) = Chip::piece(slot) else {
+                break;
+            };
+            let start = if self.line == piece.line { self.cycle } else { self.cycle + WAITS };
+            if start + piece.last >= self.limit {
+                if start + piece.last >= self.stop || !self.may_pass() {
+                    break;
+                }
+                let next = self.pass_through(piece, start);
+                slot = next & !LEFT;
+                left = next & LEFT != 0;
+                if left {
+                    break;
+                }
+                continue;
+            }
+            self.from = self.cycle;
+            self.opened = start;
+            let next = (piece.run)(self);
+            slot = next & !LEFT;
+            left = next & LEFT != 0;
+            if left {
+                break;
+            }
+        }
+        self.r[PC] = FLASH.wrapping_add(slot << 1);
+        left
+    }
+
+    #[inline]
+    fn piece(slot: u32) -> Option<&'static Piece> {
+        match HEADS.get(slot as usize) {
+            Some(head) => PIECES.get((*head as usize).wrapping_sub(1)),
+            None => None,
+        }
+    }
+
+    /// Whether a piece begins there that ends before the limit, so that `dash` can hand over to `fly`.
+    #[inline]
+    pub(crate) fn can_fly(&self, slot: usize, cycle: u64, limit: u64) -> bool {
+        self.native && self.clocks.waits() as u64 == WAITS && match Chip::piece(slot as u32) {
+            Some(piece) => cycle + WAITS + piece.last < limit,
+            None => false,
+        }
+    }
+
+    /// Whether a step of the rig may end inside a piece now. Not if somebody wants to know of every register there, or to set something.
+    fn may_pass(&self) -> bool {
+        self.ahead.on && self.probe.is_none() && self.ahead.stops.len() < SPARE && !(self.ahead.hold && self.ticks != self.ahead.told)
+    }
+
+    /// Runs a piece in which a step of the rig ends, and leaves the stop as it would have been there.
+    fn pass_through(&mut self, piece: &Piece, start: u64) -> u32 {
+        let (from, first, deepest) = (self.cycle, self.instructions, self.lowest[0]);
+        // No piece stores anything there.
+        let eyed = self.byte(self.ahead.eye);
+        self.from = from;
+        self.opened = start;
+        let next = (piece.run)(self);
+        let (cycle, began, count, deep) = (self.cycle, self.began, self.instructions, self.lowest[0]);
+        while cycle >= self.until {
+            // The step ends before the first instruction that begins at its time or later.
+            let ran = (count - first) as usize;
+            let mut k = 1;
+            while k < ran && k < piece.begins.len() && start + (piece.begins[k] as u64) < self.until {
+                k += 1;
+            }
+            if k < ran && k < piece.begins.len() {
+                self.cycle = start + piece.begins[k] as u64;
+                self.began = if k == 1 { from } else { start + piece.begins[k - 1] as u64 };
+                self.instructions = first + k as u64;
+            } else {
+                self.cycle = cycle;
+                self.began = began;
+                self.instructions = count;
+            }
+            self.lowest[0] = if (piece.push_at as usize) < k { deep } else { deepest };
+            self.catch_up();
+            self.leave_stop(eyed);
+            self.next_step();
+        }
+        self.cycle = cycle;
+        self.began = began;
+        self.instructions = count;
+        self.lowest[0] = deep;
+        self.limit = if self.ahead.lost_way { 0 } else if self.stop < self.until { self.stop } else { self.until };
+        next
+    }
+
+    /// A piece is over, or has to be left: so many cycles after its start, with the last instruction begun at `began`, and so many done.
+    #[inline]
+    pub(crate) fn over(&mut self, cycles: u64, began: u64, count: u64, line: u32, next: u32) -> u32 {
+        self.cycle = self.opened + cycles;
+        // The first one begins with its wait for the flash.
+        self.began = if began == 0 { self.from } else { self.opened + began };
+        self.instructions += count;
+        self.line = if line == 0 { 0 } else { line + (FLASH >> 3) };
+        next
+    }
+
+    /// The first instruction of a piece is for `one`.
+    #[inline]
+    pub(crate) fn stay(&mut self, slot: u32) -> u32 {
+        slot | LEFT
+    }
+
+    /// Whether a piece may write there. The byte that each stop tells of is for `one`.
+    #[inline]
+    fn may_keep(&self, at: u32, size: u32) -> bool {
+        self.open(at, size) && self.ahead.eye.wrapping_sub(at) >= size
+    }
+
+    #[inline]
+    pub(crate) fn byte_in(&self, at: u32) -> Option<u32> {
+        match self.ram.get(at.wrapping_sub(RAM) as usize) {
+            Some(byte) => Some(*byte as u32),
+            None => None,
+        }
+    }
+
+    #[inline]
+    pub(crate) fn half_in(&self, at: u32) -> Option<u32> {
+        let place = at.wrapping_sub(RAM) as usize;
+        match self.ram.get(place..place + 2) {
+            Some(bytes) => Some(u16::from_le_bytes([bytes[0], bytes[1]]) as u32),
+            None => None,
+        }
+    }
+
+    #[inline]
+    pub(crate) fn words_at<const N: usize>(&self, at: u32) -> Option<[u32; N]> {
+        let place = at.wrapping_sub(RAM) as usize;
+        let bytes = self.ram.get(place..place + 4 * N)?;
+        let mut words = [0; N];
+        for k in 0..N {
+            words[k] = u32::from_le_bytes([bytes[4 * k], bytes[4 * k + 1], bytes[4 * k + 2], bytes[4 * k + 3]]);
+        }
+        Some(words)
+    }
+
+    /// Stores a word if there is nothing to look at there, and says whether it did.
+    #[inline]
+    pub(crate) fn keep_word(&mut self, at: u32, value: u32) -> bool {
+        let free = self.may_keep(at, 4);
+        if free {
+            self.put_word(at, value);
+        }
+        free
+    }
+
+    #[inline]
+    pub(crate) fn keep_two(&mut self, at: u32, one: u32, two: u32) -> bool {
+        let free = self.may_keep(at, 4) && self.may_keep(at.wrapping_add(4), 4);
+        if free {
+            self.put_word(at, one);
+            self.put_word(at.wrapping_add(4), two);
+        }
+        free
+    }
+
+    #[inline]
+    pub(crate) fn keep_half(&mut self, at: u32, value: u32) -> bool {
+        let free = self.may_keep(at, 2);
+        if free {
+            let place = at.wrapping_sub(RAM) as usize;
+            if let Some(bytes) = self.ram.get_mut(place..place + 2) {
+                bytes.copy_from_slice(&(value as u16).to_le_bytes());
+            }
+        }
+        free
+    }
+
+    #[inline]
+    pub(crate) fn keep_byte(&mut self, at: u32, value: u32) -> bool {
+        let free = self.may_keep(at, 1);
+        if free {
+            if let Some(byte) = self.ram.get_mut(at.wrapping_sub(RAM) as usize) {
+                *byte = value as u8;
+            }
+        }
+        free
+    }
+
+    /// Whether the stack may grow by so many bytes there.
+    #[inline]
+    pub(crate) fn room(&self, at: u32, size: u32) -> bool {
+        self.may_keep(at, size) && self.clear(at, size)
+    }
+
+    #[inline]
+    pub(crate) fn deeper(&mut self, sp: u32) {
+        let k = self.on_process as usize;
+        if sp < self.lowest[k] {
+            self.lowest[k] = sp;
+        }
+    }
+}

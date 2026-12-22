@@ -10,8 +10,11 @@
 mod ahead;
 mod cpu;
 mod decode;
+mod native;
 mod parts;
+mod piece;
 mod quick;
+mod spell;
 mod store;
 
 use crate::ahead::Ahead;
@@ -133,6 +136,13 @@ pub struct Chip {
     lazy: bool,
     waits_for: usize,
     began: u64,
+    /// Whether the program was spelled out as functions of this crate, and where the one that runs began, before and after its first wait for
+    /// the flash.
+    native: bool,
+    from: u64,
+    opened: u64,
+    /// When a period of the first two timers ends that changes nothing.
+    quiet: u64,
     /// Up to this cycle there is nothing but instructions. 0 as soon as something else has to be looked at.
     limit: u64,
     /// Femtoseconds: the length of a cycle, and the moment at which it last changed.
@@ -252,6 +262,10 @@ impl Chip {
             lazy: false,
             waits_for: 0,
             began: 0,
+            native: false,
+            from: 0,
+            opened: 0,
+            quiet: u64::MAX,
             long: (FIVE / facts.inner) as u64,
             since: 0,
             since_cycle: 0,
@@ -289,6 +303,7 @@ impl Chip {
             stopped: false,
             lowest: [0xFFFF_FFFF; 2],
         };
+        chip.native = chip.spelled();
         chip.start();
         Ok(chip)
     }
@@ -485,6 +500,7 @@ impl Chip {
         if at >= FLASH && ((at - FLASH) as usize) < self.flash.len() {
             let k = (at - FLASH) as usize;
             self.flash[k] ^= 1 << (bit & 7);
+            self.native = false;
             // What was read as an instruction here and just before is read anew.
             self.ops[k / 2] = FRESH;
             if let Some(ready) = &mut self.ready {

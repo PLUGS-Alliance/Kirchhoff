@@ -547,13 +547,26 @@ pub fn digest(o: &rig::Outcome) -> u64 {
     d.sum
 }
 
+/// Writes the firmware's image out as functions for the chip's model: `native.rs`, which belongs into `chip/src`. See `chip/src/spell.rs`.
+pub fn spell(device: &Device, out: &str, firmware: &str) -> Result<bool, String> {
+    let mut plan = plan::read_with(device, firmware)?;
+    let Some(booted) = &mut plan.chip else {
+        return Err(String::from("there is no firmware to spell out: name its folder"));
+    };
+    let text = booted.chip.spell();
+    say!("{} functions", text.matches("\nfn at_").count());
+    save(out, "native.rs", &text)?;
+    Ok(true)
+}
+
 /// So many of the trip station's own runs, spread evenly over its kinds, each with the digest of all that came of it. It judges
 /// the device not at all. Two builds of the twin give the same answers on these runs if `trip-bits.txt` is the same in both. With the
 /// program's folder it also holds the chip's short ways against the long one, step by step, and fails if they part.
 pub fn bits(device: &Device, out: &str, size: usize, runs: usize, both: bool, firmware: &str) -> Result<bool, String> {
     let mut plan = plan::read_with(device, firmware)?;
     if let Some(booted) = &mut plan.chip {
-        booted.chip.probe = Some(1);
+        // Not where only the time counts.
+        booted.chip.probe = if both { Some(1) } else { None };
     }
     let plan = Arc::new(plan);
     let set = plan::settings(device, &plan)?;
@@ -567,8 +580,18 @@ pub fn bits(device: &Device, out: &str, size: usize, runs: usize, both: bool, fi
         groups.push(trial.group);
     }
     let outs = each(&plan, &set, &cases);
-    // The same runs again with a chip that takes no short way. Each has to come out the same to the last bit.
     let mut apart = 0;
+    if both && plan.chip.is_some() {
+        // Without the probe the chip goes past the ends of the rig's steps, as it does in every run that counts.
+        let bare = each(&Arc::new(plan::read_with(device, firmware)?), &set, &cases);
+        for k in 0..runs {
+            if digest(&outs[k]) != digest(&bare[k]) {
+                apart += 1;
+                say!("run {} comes out otherwise without the probe", k);
+            }
+        }
+    }
+    // The same runs again with a chip that takes no short way. Each has to come out the same to the last bit.
     if both && plan.chip.is_some() {
         let mut slow = plan::read_with(device, firmware)?;
         if let Some(booted) = &mut slow.chip {

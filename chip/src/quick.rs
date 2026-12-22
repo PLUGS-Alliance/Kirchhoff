@@ -229,7 +229,7 @@ fn ready(op: &Op, slots: usize) -> Quick {
 }
 
 /// Where the result of a comparison goes: the place of the program counter, which `dash` keeps elsewhere while it runs.
-const SINK: u8 = 15;
+pub const SINK: u8 = 15;
 
 /// A shift by 1 to 31.
 #[inline]
@@ -297,8 +297,43 @@ impl Chip {
         head
     }
 
+    /// One instruction made ready, with its condition in front of it if it has one, and the place after it. The list is empty if it isn't plain.
+    pub(crate) fn plain(&mut self, slot: usize) -> (Vec<Quick>, Option<u32>) {
+        let slots = self.ops.len();
+        if slot >= slots {
+            return (Vec::new(), None);
+        }
+        let mut op = self.ops[slot];
+        if op.kind == Kind::Fresh {
+            op = self.learn(slot, FLASH + 2 * slot as u32);
+        }
+        let next = slot as u32 + op.size as u32 / 2;
+        let made = ready(&op, slots);
+        let mut list = Vec::new();
+        if made.what != What::Slow {
+            if op.cond != 14 {
+                list.push(Quick { what: What::When, by: op.cond, ..made });
+            }
+            list.push(made);
+        }
+        (list, Some(next))
+    }
+
+    /// Everywhere that a stretch has begun so far.
+    pub(crate) fn been(&self) -> Vec<usize> {
+        let mut all = Vec::new();
+        if let Some(ready) = &self.ready {
+            for (slot, head) in ready.heads.iter().enumerate() {
+                if *head != UNKNOWN {
+                    all.push(slot);
+                }
+            }
+        }
+        all
+    }
+
     #[inline]
-    fn word_at(&self, at: u32) -> Option<u32> {
+    pub(crate) fn word_at(&self, at: u32) -> Option<u32> {
         let place = at.wrapping_sub(RAM) as usize;
         match self.ram.get(place..place + 4) {
             Some(bytes) => Some(u32::from_le_bytes([bytes[0], bytes[1], bytes[2], bytes[3]])),
@@ -308,13 +343,13 @@ impl Chip {
 
     /// Whether so many bytes can be written there with no further look: in RAM, and nowhere near a block that is shut.
     #[inline]
-    fn open(&self, at: u32, size: u32) -> bool {
+    pub(crate) fn open(&self, at: u32, size: u32) -> bool {
         let place = at.wrapping_sub(RAM) as usize;
         place < self.ram.len() && place + size as usize <= self.ram.len() && at.wrapping_sub(self.wall.0) >= self.wall.1
     }
 
     #[inline]
-    fn put_word(&mut self, at: u32, value: u32) {
+    pub(crate) fn put_word(&mut self, at: u32, value: u32) {
         let place = at.wrapping_sub(RAM) as usize;
         if let Some(bytes) = self.ram.get_mut(place..place + 4) {
             bytes.copy_from_slice(&value.to_le_bytes());
@@ -679,6 +714,9 @@ impl Chip {
                 slot = goes;
                 line = NO_LINE;
             }
+            if self.can_fly(slot, cycle, limit) {
+                break;
+            }
         }
         self.ready = Some(made);
         self.r[PC] = FLASH.wrapping_add((slot as u32).wrapping_shl(1));
@@ -689,7 +727,7 @@ impl Chip {
     }
 
     /// Whether the wall round the shut blocks lies wholly outside of a run of bytes.
-    fn clear(&self, at: u32, size: u32) -> bool {
+    pub(crate) fn clear(&self, at: u32, size: u32) -> bool {
         self.wall.1 == 0 || self.wall.0.wrapping_sub(at) >= size
     }
 }

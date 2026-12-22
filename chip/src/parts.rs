@@ -128,13 +128,20 @@ impl Timer {
         self.control & 1 == 1
     }
 
-    /// Whether one of its outputs is high at this cycle.
-    fn high(&self, channel: usize, cycle: u64) -> bool {
+    /// The end of the first period that ends after a cycle.
+    fn next_after(&self, cycle: u64) -> u64 {
+        let length = self.length();
+        self.next + ((cycle - self.next) / length + 1) * length
+    }
+
+    /// Whether one of its outputs is high at this cycle, where the last instruction began at `began`.
+    fn high(&self, channel: usize, cycle: u64, began: u64) -> bool {
         let mode = self.modes[channel / 2] >> (8 * (channel % 2) + 4) & 7;
         if !self.runs() || mode != 6 || self.drive >> (4 * channel) & 1 == 0 || self.next == NEVER {
             return false;
         }
-        let left = if self.next > cycle { self.next - cycle } else { 0 };
+        let next = if self.next <= began { self.next_after(began) } else { self.next };
+        let left = if next > cycle { next - cycle } else { 0 };
         let count = (self.length() - left % self.length()) / (self.slow as u64 + 1);
         left > 0 && count < self.used[channel] as u64
     }
@@ -242,11 +249,19 @@ impl Chip {
     /// When the next thing happens that isn't an instruction.
     pub(crate) fn plan(&mut self) {
         let mut soon = NEVER;
-        for at in [
-            self.clocks.crystal_at, self.clocks.loop_at, self.core.beat_next, self.one.next, self.two.next, self.six.next, self.dog.bites,
-        ] {
+        for at in [self.clocks.crystal_at, self.clocks.loop_at, self.core.beat_next, self.six.next, self.dog.bites] {
             if at < soon {
                 soon = at;
+            }
+        }
+        // A period of the first two timers that ends with nothing new to take over changes nothing but the count, so the program needn't
+        // stop for it: see `turn_over`.
+        self.quiet = NEVER;
+        for timer in [&self.one, &self.two] {
+            if timer.used == timer.wanted && !self.careful {
+                self.quiet = if timer.next < self.quiet { timer.next } else { self.quiet };
+            } else if timer.next < soon {
+                soon = timer.next;
             }
         }
         self.others = soon;
@@ -260,11 +275,12 @@ impl Chip {
     fn plan_converters(&mut self) {
         let (one, two) = (self.adc[0].next, self.adc[1].next);
         let first = if one < two { one } else { two };
-        self.soon = if first < self.others { first } else { self.others };
+        let loud = if first < self.others { first } else { self.others };
+        self.soon = if self.quiet < loud { self.quiet } else { loud };
         self.waits_for = if one == NEVER && two != NEVER { 1 } else { 0 };
         let k = self.waits_for;
         self.lazy = !self.careful && (one == NEVER) != (two == NEVER) && !self.adc[k].injected && self.tap(k).clean;
-        self.stop = if self.lazy { self.others } else { self.soon };
+        self.stop = if self.lazy { self.others } else { loud };
         if self.stop < self.limit {
             self.limit = self.stop;
         }
@@ -368,6 +384,9 @@ impl Chip {
     pub(crate) fn events(&mut self) {
         self.catch_up();
         let now = self.cycle;
+        if self.quiet <= now {
+            self.turn_over(now);
+        }
         if self.others > now {
             for k in 0..2 {
                 while self.adc[k].next <= now {
@@ -425,6 +444,19 @@ impl Chip {
             }
         }
         self.plan();
+    }
+
+    /// The periods that ended without anything new.
+    fn turn_over(&mut self, now: u64) {
+        self.quiet = NEVER;
+        for timer in [&mut self.one, &mut self.two] {
+            if timer.used == timer.wanted {
+                if timer.next <= now {
+                    timer.next = timer.next_after(now);
+                }
+                self.quiet = if timer.next < self.quiet { timer.next } else { self.quiet };
+            }
+        }
     }
 
     /// The sixth timer's signal, which can start the converters.
@@ -734,8 +766,8 @@ impl Chip {
         if self.level(stop.0, stop.1) != Some(false) {
             return [false; 2];
         }
-        let first = if self.role(0, 8) == 6 && self.one.main >> 15 & 1 == 1 { self.one.high(0, self.cycle) } else { self.level(0, 8) == Some(true) };
-        let second = if self.role(0, 9) == 10 { self.two.high(2, self.cycle) } else { self.level(0, 9) == Some(true) };
+        let first = if self.role(0, 8) == 6 && self.one.main >> 15 & 1 == 1 { self.one.high(0, self.cycle, self.began) } else { self.level(0, 8) == Some(true) };
+        let second = if self.role(0, 9) == 10 { self.two.high(2, self.cycle, self.began) } else { self.level(0, 9) == Some(true) };
         [first, second]
     }
 

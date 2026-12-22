@@ -94,7 +94,7 @@ pub struct Ahead {
     pub(crate) words: Vec<[u64; 20]>,
     /// The femtoseconds in a step, and how many ticks were done at the last stop.
     stride: u64,
-    told: u64,
+    pub(crate) told: u64,
 }
 
 impl Ahead {
@@ -154,13 +154,18 @@ impl Chip {
         }
     }
 
-    fn next_step(&mut self) {
+    pub(crate) fn next_step(&mut self) {
         self.goal += self.ahead.stride;
         self.aim();
     }
 
     /// The end of a step of the rig: leaves a stop there, and says whether the chip has to wait for the rig.
     fn stop_here(&mut self) -> bool {
+        let eyed = self.byte(self.ahead.eye);
+        self.leave_stop(eyed)
+    }
+
+    pub(crate) fn leave_stop(&mut self, eyed: u8) -> bool {
         if self.stale {
             self.shown = self.levels();
             self.stale = false;
@@ -173,7 +178,7 @@ impl Chip {
         self.ahead.deeds.push(Deed { when, gain: 0.0, work: Work::Drive, adc: 0, pin: 0, item: 0 });
         let fresh = self.ticks != self.ahead.told && self.ahead.hold;
         self.ahead.told = self.ticks;
-        let stop = self.standing();
+        let stop = Stop { eyed, ..self.standing() };
         self.ahead.stops.push(stop);
         fresh || self.ahead.stops.len() >= FAR
     }
