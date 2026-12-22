@@ -77,56 +77,81 @@ fn least_open(most: u64) -> u64
     ONE / most
 }
 
-/// The net at the other end of a resistor, if one of its ends is this net.
-fn far(r: &Resistor, net: usize) -> Option<usize>
-    ensures { result ≡ specs.far r.now net }
-{
-    if r.a == net {
-        return Some(r.b);
-    }
-    if r.b == net {
-        return Some(r.a);
-    }
-    None
-}
-
 fn above(a: u32, b: u32) -> u32
     ensures { result ≡ a - b }
 {
     if b < a { a - b } else { 0 }
 }
 
-/// Whether the limits of a net that nothing holds follow from the limits round it: at its upper limit it loses more
-/// current than it can gain, and at its lower limit it gains more than it can lose.
-fn follows(levels: &[Level], resistors: &[Resistor], net: usize) -> bool
-    requires known { net < length levels.now }
+/// What can come in to a net and what must go out through some of its resistors, at its upper limit and at its lower one.
+#[derive(Clone, Copy)]
+struct Sums {
+    high_in: u128,
+    high_out: u128,
+    low_in: u128,
+    low_out: u128,
+}
+
+/// Adds a resistor to the sums of a net at one of its ends.
+fn add(levels: &[Level], sums: &mut Vec<Sums>, r: &Resistor, net: usize, other: usize)
+    requires here { net < length levels.now }
+    requires there { other < length levels.now }
+    requires place { net < length sums.old }
+    requires real { (0 < r.now.least) × (0 < r.now.most) }
+    requires room { specs.RoomAt sums.old net }
+    ensures long { length sums.new ≡ length sums.old }
+    ensures only { specs.OneAdded levels.now r.now net other sums.old sums.new }
+{
+    let here = levels[net];
+    let there = levels[other];
+    let most = most_open(r.least) as u128;
+    let least = least_open(r.most) as u128;
+    let old = sums[net];
+    let high_in = old.high_in + most * above(there.high, here.high) as u128;
+    let high_out = old.high_out + least * above(here.high, there.high) as u128;
+    let low_in = old.low_in + least * above(there.low, here.low) as u128;
+    let low_out = old.low_out + most * above(here.low, there.low) as u128;
+    sums[net] = Sums { high_in, high_out, low_in, low_out };
+}
+
+/// The sums of every net over all its resistors, in one pass over the list.
+fn totals(levels: &[Level], resistors: &[Resistor]) -> Vec<Sums>
     requires few { length resistors.now ≤ 1000000 }
     requires joined { specs.AllJoined (length levels.now) resistors.now }
     requires real { specs.AllReal resistors.now }
+    ensures long { length result ≡ length levels.now }
+    ensures whole { specs.AllWhole levels.now resistors.now result }
+{
+    let mut sums: Vec<Sums> = Vec::new();
+    let mut n = 0;
+    while n < levels.len() {
+        sums.push(Sums { high_in: 0, high_out: 0, low_in: 0, low_out: 0 });
+        n += 1;
+    }
+    let mut k = 0;
+    while k < resistors.len() {
+        let r = &resistors[k];
+        add(levels, &mut sums, r, r.a, r.b);
+        if r.a != r.b {
+            add(levels, &mut sums, r, r.b, r.a);
+        }
+        k += 1;
+    }
+    sums
+}
+
+/// Whether the limits of a net that nothing holds follow from the limits round it: at its upper limit it loses more
+/// current than it can gain, and at its lower limit it gains more than it can lose.
+fn follows(levels: &[Level], resistors: &[Resistor], sums: &Vec<Sums>, net: usize) -> bool
+    requires known { net < length levels.now }
+    requires long { length sums.now ≡ length levels.now }
+    requires whole { specs.AllWhole levels.now resistors.now sums.now }
     ensures falls { result ≡ true → specs.Falls specs.least_of specs.most_of (specs.high_at levels.now) (specs.feed_at levels.now net) net resistors.now }
     ensures rises { result ≡ true → specs.Rises specs.least_of specs.most_of (specs.low_at levels.now) net resistors.now }
 {
     let here = levels[net];
-    // What can come in and what must go out, at the upper limit and at the lower one.
-    let mut high_in: u128 = 0;
-    let mut high_out: u128 = 0;
-    let mut low_in: u128 = 0;
-    let mut low_out: u128 = 0;
-    let mut k = 0;
-    while k < resistors.len() {
-        let r = &resistors[k];
-        if let Some(o) = far(r, net) {
-            let there = levels[o];
-            let most = most_open(r.least) as u128;
-            let least = least_open(r.most) as u128;
-            high_in += most * above(there.high, here.high) as u128;
-            high_out += least * above(here.high, there.high) as u128;
-            low_in += least * above(there.low, here.low) as u128;
-            low_out += most * above(here.low, there.low) as u128;
-        }
-        k += 1;
-    }
-    high_in + here.feed as u128 * 1000000000000 < high_out && low_out < low_in
+    let sum = sums[net];
+    sum.high_in + here.feed as u128 * 1000000000000 < sum.high_out && sum.low_out < sum.low_in
 }
 
 fn check_resistors(levels: &[Level], resistors: &[Resistor]) -> Result<(), Strain>
@@ -152,9 +177,10 @@ fn bounded(levels: &[Level], resistors: &[Resistor]) -> Result<(), Strain>
         return Err(Strain::BadResistor(MOST_RESISTORS));
     }
     check_resistors(levels, resistors)?;
+    let sums = totals(levels, resistors);
     let mut n = 0;
     while n < levels.len() {
-        if !levels[n].held && !follows(levels, resistors, n) {
+        if !levels[n].held && !follows(levels, resistors, &sums, n) {
             return Err(Strain::Unproved(n));
         }
         n += 1;

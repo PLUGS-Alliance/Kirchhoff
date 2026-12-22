@@ -6,10 +6,11 @@ mod invariants {𝓁} ⦃this_target : ThisTarget⦄ where
 from Prim.Native.Nat use ℕ, ◌*◌, ◌+◌, ◌-◌, ◌<◌, ◌≤◌
 use Rattle.circuit.crate.given {𝓁} as given
 from Rattle.circuit.specs use
-    AreReached, At, Clash, Company, Falls, OnNet, Reached, Rises, asks, feed_at, flow, high_at, least_of, low_at, most_of
+    AreAtMost, AreReached, At, Clash, Company, Falls, IsSoFar, OnNet, Reached, Rises, asks, feed_at, high_at, least_of,
+    low_at, most_of
 from Rattle.circuit.types use
-    Unused, volts-Level, volts-Rating, volts-Resistor, wiring-Need, wiring-Terminal
-from native.List use drop, length
+    Unused, volts-Level, volts-Rating, volts-Resistor, volts-Sums, wiring-Need, wiring-Terminal
+from native.List use length
 from std.Bool use Bool, false, true
 from std.List use List
 from std.Logic use ◌≢◌
@@ -71,28 +72,13 @@ wiring-check_need = record {
 
 -- ## Voltages
 
--- One resistor adds at most this much to a sum: a conductance of 10^15 times a voltage under 2^32.
-abbrev pub most_each : ℕ
-most_each = 1000000000000000 * 4294967295
-
-abbrev pub volts-follows : given.volts-follows-given
-volts-follows = record {
-  -- Each sum so far, with the flow through the resistors that are left, is the whole flow.
-  loop-k = λ now.
-      let rest = drop now.k now.resistors.now in
-      let high = high_at now.levels.now in
-      let low = low_at now.levels.now in
-      (now.k ≤ length now.resistors.now)
-      × (now.high_in ≤ now.k * most_each) × (now.high_out ≤ now.k * most_each)
-      × (now.low_in ≤ now.k * most_each) × (now.low_out ≤ now.k * most_each)
-      × (now.high_in + flow (λ _ r. most_of r) (λ o. high o - high now.net) now.net now.k rest
-        ≡ flow (λ _ r. most_of r) (λ o. high o - high now.net) now.net 0 now.resistors.now)
-      × (now.high_out + flow (λ _ r. least_of r) (λ o. high now.net - high o) now.net now.k rest
-        ≡ flow (λ _ r. least_of r) (λ o. high now.net - high o) now.net 0 now.resistors.now)
-      × (now.low_in + flow (λ _ r. least_of r) (λ o. low o - low now.net) now.net now.k rest
-        ≡ flow (λ _ r. least_of r) (λ o. low o - low now.net) now.net 0 now.resistors.now)
-      × (now.low_out + flow (λ _ r. most_of r) (λ o. low now.net - low o) now.net now.k rest
-        ≡ flow (λ _ r. most_of r) (λ o. low now.net - low o) now.net 0 now.resistors.now);
+abbrev pub volts-totals : given.volts-totals-given
+volts-totals = record {
+  loop-n = λ now. (length now.sums ≡ now.n) × (now.n ≤ length now.levels.now)
+      × ((n : ℕ) (s : volts-Sums) → At now.sums n s → AreAtMost 0 s);
+  loop-n-measure = λ now. length now.levels - now.n;
+  loop-k = λ now. (length now.sums ≡ length now.levels.now) × (now.k ≤ length now.resistors.now)
+      × ((n : ℕ) (s : volts-Sums) → At now.sums n s → IsSoFar now.levels.now now.resistors.now now.k n s);
   loop-k-measure = λ now. length now.resistors - now.k;
 }
 

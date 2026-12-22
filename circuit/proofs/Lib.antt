@@ -3,98 +3,130 @@
 from RattleGenerated.Prelude use ThisTarget
 mod proofs {𝓁} ⦃this_target : ThisTarget⦄ where
 
-from Prim.Native.Nat use ℕ, ◌-◌, ◌<◌, ◌≤◌
+from Prim.Native.Nat use ℕ, ◌+◌, ◌-◌, ◌<◌, ◌≤◌
 use Rattle.circuit.crate.needs {𝓁} as needs
-from Rattle.circuit.crate.proofs.Flow use add_flow, all_open, skip_flow, still_small
+from Rattle.circuit.crate.proofs.Flow use all_open, still_small
 from Rattle.circuit.crate.proofs.Lists use each_pushed, one_entry, order
+from Rattle.circuit.crate.proofs.Sums use at_end, elsewhere, far_first, far_neither, far_second, grown, pushed_length
 from Rattle.circuit.crate.proofs.Volts use bounded, high_is, in_range, low_is
 from Rattle.circuit.crate.proofs.Wiring use marked_on, no_way_across, reached_next
 from Rattle.circuit.specs use
-    AllMet, AreReached, At, Clash, OnNet, Reached, carries, high_at, least_of, low_at, most_of
-from Rattle.circuit.types use Fed, Set, Spoken, wiring-Need, wiring-Terminal
+    Adds, AllMet, AreAtMost, AreReached, At, Clash, IsSoFar, OnNet, Reached, carries, high_at, least_of, low_at, most_of
+from Rattle.circuit.types use Fed, Set, Spoken, volts-Sums, wiring-Need, wiring-Terminal
 from Rattle.core.specs.Lemmas.Unsafe.Elements use at_bound, at_set
 from native.List use length, set
 from std.Bool use Bool, false, true
 from std.List use List
-from std.Logic use inl, inr, ◌⊎◌
+from std.Logic use inl, inr, ◌≢◌, ◌⊎◌
 from std.Option use some, some-injective
 from std.Path use ap, refl, subst, sym, ◌∙◌, ◌≡◌
 
 pub mod Flow
 pub mod Lists
 pub mod Routes
+pub mod Sums
 pub mod Volts
 pub mod Wiring
 pub from Rattle.core.specs.Lemmas.Auto use with_lists as default_tactic
 
 -- ## Voltages
 
-pub volts-follows-loop-k-preserved : needs.volts-follows-loop-k-preserved-goal
-volts-follows-loop-k-preserved it =
+pub volts-add-returns-clause-only : needs.volts-add-returns-clause-only-goal
+volts-add-returns-clause-only it n s at =
+    let olds = it.args.sums.old in
     let levels = it.args.levels.now in
-    let rs = it.args.resistors.now in
+    let r = it.args.r.now in
     let net = it.args.net in
-    let k = it.loop-k.k in
-    let r = it.element-resistors.value in
+    let other = it.args.other in
+    let old = it.element-value.value in
     let here = it.element-levels.value in
-    let at = it.element-resistors.is in
-    let step = it.k.is in
-    let high = high_at levels in
-    let low = low_at levels in
+    let there = it.element-levels-2.value in
+    let next : volts-Sums = record {
+      high_in = it.high_in.result; high_out = it.high_out.result; low_in = it.low_in.result; low_out = it.low_out.result;
+    } in
+    let written : it.args.sums.new ≡ set olds net next =
+        sym it.deref_mut.ensures.after ∙ it.end-value ∙ ap (λ z. set z net next) it.deref_mut.ensures.before in
+    let found : At olds net old = subst (λ z. At z net old) it.deref-old.ensures.value it.element-value.is in
     let high_here = high_is levels net here it.element-levels.is in
     let low_here = low_is levels net here it.element-levels.is in
-    let (_, small_hi, small_ho, small_li, small_lo, sum_hi, sum_ho, sum_li, sum_lo) = it.loop-k.invariant in
-    let within : it.k.result ≤ length rs = omega only (it.loop-k-test.is, it.len.ensures.value, step) in
-    elim it.after-match-far.branch
+    let high_there = high_is levels other there it.element-levels-2.is in
+    let low_there = low_is levels other there it.element-levels-2.is in
+    let most = it.most.is ∙ it.most_open.ensures.same in
+    let least = it.least.is ∙ it.least_open.ensures.same in
+    let most_small = subst (λ z. z ≤ 1000000000000000) (sym it.most.is) it.most_open.ensures.small in
+    let least_small = subst (λ z. z ≤ 1000000000000000) (sym it.least.is) it.least_open.ensures.small in
+    let added : Adds levels r net other old next = record {
+      high_in = grown old.high_in it.most.result _ it.above.result _ _ it.high_in.is most
+          (omega only (it.above.ensures.value, high_there, high_here));
+      high_out = grown old.high_out it.least.result _ it.above-2.result _ _ it.high_out.is least
+          (omega only (it.above-2.ensures.value, high_there, high_here));
+      low_in = grown old.low_in it.least.result _ it.above-3.result _ _ it.low_in.is least
+          (omega only (it.above-3.ensures.value, low_there, low_here));
+      low_out = grown old.low_out it.most.result _ it.above-4.result _ _ it.low_out.is most
+          (omega only (it.above-4.ensures.value, low_there, low_here));
+      grows = λ k after step small.
+          ( still_small k after old.high_in _ it.most.result it.above.result step (small.0) most_small it.above.range it.high_in.is
+          , still_small k after old.high_out _ it.least.result it.above-2.result step (small.1) least_small it.above-2.range
+              it.high_out.is
+          , still_small k after old.low_in _ it.least.result it.above-3.result step (small.2) least_small it.above-3.range
+              it.low_in.is
+          , still_small k after old.low_out _ it.most.result it.above-4.result step (small.3) most_small it.above-4.range
+              it.low_out.is );
+    } in
+    elim (at_set olds net n next (subst (λ z. At z n s) written at))
+      [ inl (this, same) ↦ inl (this, (old, found, subst (Adds levels r net other old) (sym same) added))
+      | inr (that, before) ↦ inr (that, before) ]
+
+pub volts-totals-loop-n-preserved : needs.volts-totals-loop-n-preserved-goal
+volts-totals-loop-n-preserved it =
+    let (long, within, empty) = it.loop-n.invariant in
+    let longer = subst (λ list. length list ≡ length it.loop-n.sums + 1) (sym it.push.ensures.value)
+        (pushed_length it.loop-n.sums _) in
+    ( omega only (long, longer, it.n.is)
+    , omega only (it.loop-n-test.is, it.len.ensures.value, it.n.is)
+    , subst (λ list. (n : ℕ) (s : volts-Sums) → At list n s → AreAtMost 0 s) (sym it.push.ensures.value)
+        (each_pushed (AreAtMost 0) it.loop-n.sums _ empty (omega, omega, omega, omega)) )
+
+pub volts-totals-loop-k-preserved : needs.volts-totals-loop-k-preserved-goal
+volts-totals-loop-k-preserved it =
+    let levels = it.args.levels.now in
+    let rs = it.args.resistors.now in
+    let k = it.loop-k.k in
+    let next = it.k.result in
+    let r = it.element-resistors.value in
+    let at = it.element-resistors.is in
+    let (long, within, each) = it.loop-k.invariant in
+    let first = it.add.ensures.only in
+    -- What holds after the first end is done, for every net but perhaps the second end.
+    let once : (n : ℕ) (s : volts-Sums) → (n ≡ r.a) ⊎ (n ≢ r.b) → At it.borrow-add.new n s → IsSoFar levels rs next n s =
+        λ n s which found. elim (first n s found)
+          [ inl (is_a, (old, at_old, adds)) ↦ subst (λ z. IsSoFar levels rs next z s) (sym is_a)
+              (at_end levels rs k next r.a r.b r old s at it.k.is (far_first r) (each r.a old at_old) adds)
+          | inr (not_a, before) ↦ elim which
+              [ inl is_a ↦ absurd (not_a is_a)
+              | inr not_b ↦ elsewhere levels rs k next n r s at it.k.is (far_neither r n not_a not_b) (each n s before) ] ] in
+    elim it.if-a-b.branch
       [ inl way ↦
-          let o = way.in-Some.field-0 in
-          let there = way.element-levels-2.value in
-          let far_is = sym it.far.ensures.value ∙ way.in-Some.is in
-          let high_there = high_is levels o there way.element-levels-2.is in
-          let low_there = low_is levels o there way.element-levels-2.is in
-          let most = way.most.is ∙ way.most_open.ensures.same in
-          let least = way.least.is ∙ way.least_open.ensures.same in
-          let most_small = subst (λ z. z ≤ 1000000000000000) (sym way.most.is) way.most_open.ensures.small in
-          let least_small = subst (λ z. z ≤ 1000000000000000) (sym way.least.is) way.least_open.ensures.small in
-          ( within
-          , still_small k it.k.result it.loop-k.high_in _ way.most.result way.above.result step small_hi most_small
-              way.above.range (way.high_in-is ∙ way.high_in.is)
-          , still_small k it.k.result it.loop-k.high_out _ way.least.result way.above-in-Some.result step small_ho
-              least_small way.above-in-Some.range (way.high_out-is ∙ way.high_out.is)
-          , still_small k it.k.result it.loop-k.low_in _ way.least.result way.above-in-Some-2.result step small_li
-              least_small way.above-in-Some-2.range (way.low_in-is ∙ way.low_in.is)
-          , still_small k it.k.result it.loop-k.low_out _ way.most.result way.above-in-Some-3.result step small_lo
-              most_small way.above-in-Some-3.range (way.low_out-is ∙ way.low_out.is)
-          , add_flow most_of (λ o. high o - high net) net k it.k.result rs r o it.loop-k.high_in _ way.most.result
-              way.above.result _ at far_is step most
-              (omega only (way.above.ensures.value, high_there, high_here)) (way.high_in-is ∙ way.high_in.is) sum_hi
-          , add_flow least_of (λ o. high net - high o) net k it.k.result rs r o it.loop-k.high_out _ way.least.result
-              way.above-in-Some.result _ at far_is step least
-              (omega only (way.above-in-Some.ensures.value, high_there, high_here))
-              (way.high_out-is ∙ way.high_out.is) sum_ho
-          , add_flow least_of (λ o. low o - low net) net k it.k.result rs r o it.loop-k.low_in _ way.least.result
-              way.above-in-Some-2.result _ at far_is step least
-              (omega only (way.above-in-Some-2.ensures.value, low_there, low_here))
-              (way.low_in-is ∙ way.low_in.is) sum_li
-          , add_flow most_of (λ o. low net - low o) net k it.k.result rs r o it.loop-k.low_out _ way.most.result
-              way.above-in-Some-3.result _ at far_is step most
-              (omega only (way.above-in-Some-3.ensures.value, low_there, low_here))
-              (way.low_out-is ∙ way.low_out.is) sum_lo )
+          let differ = way.if-a-b.is in
+          ( subst (λ z. length z ≡ length levels) (sym way.sums-is)
+              (way.add-then-a-b.ensures.long ∙ it.add.ensures.long ∙ long)
+          , omega only (it.loop-k-test.is, it.len-2.ensures.value, it.k.is)
+          , λ n s found. elim (way.add-then-a-b.ensures.only n s (subst (λ z. At z n s) way.sums-is found))
+              [ inl (is_b, (mid, at_mid, adds)) ↦ elim (first r.b mid at_mid)
+                  [ inl (b_is_a, _) ↦ absurd (differ (sym b_is_a))
+                  | inr (_, before) ↦ subst (λ z. IsSoFar levels rs next z s) (sym is_b)
+                      (at_end levels rs k next r.b r.a r mid s at it.k.is (far_second r differ) (each r.b mid before) adds) ]
+              | inr (not_b, found_1) ↦ once n s (inr not_b) found_1 ] )
       | inr way ↦
-          let far_is = sym it.far.ensures.value ∙ way.in-None.is in
-          ( within
-          , omega only (small_hi, way.high_in-is, step)
-          , omega only (small_ho, way.high_out-is, step)
-          , omega only (small_li, way.low_in-is, step)
-          , omega only (small_lo, way.low_out-is, step)
-          , skip_flow most_of (λ o. high o - high net) net k it.k.result rs r it.loop-k.high_in _ _ at far_is step
-              way.high_in-is sum_hi
-          , skip_flow least_of (λ o. high net - high o) net k it.k.result rs r it.loop-k.high_out _ _ at far_is step
-              way.high_out-is sum_ho
-          , skip_flow least_of (λ o. low o - low net) net k it.k.result rs r it.loop-k.low_in _ _ at far_is step
-              way.low_in-is sum_li
-          , skip_flow most_of (λ o. low net - low o) net k it.k.result rs r it.loop-k.low_out _ _ at far_is step
-              way.low_out-is sum_lo ) ]
+          ( subst (λ z. length z ≡ length levels) (sym way.sums-is) (it.add.ensures.long ∙ long)
+          , omega only (it.loop-k-test.is, it.len-2.ensures.value, it.k.is)
+          , λ n s found. once n s (same_or_not n way.if-a-b.is) (subst (λ z. At z n s) way.sums-is found) ) ]
+  where
+    same_or_not : {a b : ℕ} (n : ℕ) → a ≡ b → (n ≡ a) ⊎ (n ≢ b)
+    same_or_not n same = elim (order n _)
+      [ inl less ↦ inr (λ e. omega (less, e, same))
+      | inr (inl is) ↦ inl is
+      | inr (inr more) ↦ inr (λ e. omega (more, e, same)) ]
 
 pub volts-check_resistors-returns-clause-joined : needs.volts-check_resistors-returns-clause-joined-goal
 volts-check_resistors-returns-clause-joined it _ k r at =
