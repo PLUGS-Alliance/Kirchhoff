@@ -4,9 +4,10 @@
 //! tick both get the same readings, and what the chip then drives has to be what the code beside it orders.
 
 use crate::plan::Plan;
+use crate::program::{above_heat, board, reads, sources, WARM};
 use chip::{Chip, Facts, Tick};
 use control::{Command, Controller, Guard, Reading, Relays, Settings, Step};
-use device::amount::{read, round, si};
+use device::amount::round;
 use device::Device;
 use json::Json;
 use units::Quantity;
@@ -76,6 +77,8 @@ pub struct Booted {
     pub chip: Chip,
     pub beside: Controller,
     pub symbols: Symbols,
+    /// The pins of port A that read the line, the neutral, the panel, the link, the current and the heat.
+    pub reads: [usize; 6],
     /// The reading of the thermistor, in steps.
     pub warm: f64,
     pub step: f64,
@@ -156,6 +159,7 @@ pub struct Joined {
     pub beside: Controller,
     set: Settings,
     symbols: Symbols,
+    reads: [usize; 6],
     warm: f64,
     step: f64,
     ticks: u64,
@@ -183,43 +187,9 @@ pub fn facts(device: &Device, plan: &Plan) -> Result<Facts, String> {
         hold: device.si("chip.converter_hold", Quantity::Capacitance)?,
         reference: device.si("sense.reference", Quantity::Voltage)?,
         noise: plan.noise,
+        board: board(device)?,
     })
 }
-
-/// One resistor beside another, if that one is there.
-fn with(device: &Device, value: f64, part: &str) -> Result<f64, String> {
-    if !device.has(&format!("parts.{}", part)) {
-        return Ok(value);
-    }
-    let other = ohms(device, part)?;
-    Ok(value * other / (value + other))
-}
-
-fn ohms(device: &Device, part: &str) -> Result<f64, String> {
-    Ok(si(read(device.text(&format!("parts.{}.ohms", part))?, Quantity::Resistance)?, Quantity::Resistance))
-}
-
-fn farads(device: &Device, part: &str) -> Result<f64, String> {
-    Ok(si(read(device.text(&format!("parts.{}.value", part))?, Quantity::Capacitance)?, Quantity::Capacitance))
-}
-
-/// The resistance and the capacitance behind each pin of port A that reads, from the parts of the schematic.
-fn sources(device: &Device) -> Result<[(f64, f64); 8], String> {
-    let beside = |a: f64, b: f64| a * b / (a + b);
-    let line = 2.0 * ohms(device, "R28")?;
-    let mut all = [(0.0, 0.0); 8];
-    all[0] = (with(device, beside(line, ohms(device, "R29")?), "R44")?, farads(device, "C26")?);
-    all[1] = (ohms(device, "R26")?, farads(device, "C25")?);
-    all[4] = (with(device, beside(2.0 * ohms(device, "R31")?, ohms(device, "R32")?), "R45")?, farads(device, "C27")?);
-    all[5] = (beside(ohms(device, "R36")?, ohms(device, "R37")?), farads(device, "C30")?);
-    all[6] = (beside(ohms(device, "R33")? + ohms(device, "R34")?, ohms(device, "R35")?), farads(device, "C28")?);
-    // The thermistor at 50 degrees, beside its resistor to the supply.
-    all[7] = (beside(WARM, ohms(device, "R41")?), farads(device, "C37")?);
-    Ok(all)
-}
-
-/// The thermistor in a box at 50 degrees, in ohms.
-const WARM: f64 = 4160.0;
 
 /// The wire link at the factory header J3 that picks a settings profile at the first start: IO to G for the first, IO to V
 /// for the second, CK to G for the third, CK to V for the fourth. What the two pins are held at, IO's and CK's.
@@ -280,12 +250,13 @@ pub fn load_with(device: &Device, plan: &Plan, folder: &str, held: [Option<bool>
     for k in 0..16 {
         symbols.places[k] = chip.peek(places + 4 * k as u32);
     }
-    let above = ohms(device, "R41")?;
+    let above = above_heat(device)?;
     let set = crate::plan::settings(device, plan)?;
     let cold = Booted {
         chip,
         beside: Controller::new(&set),
         symbols,
+        reads: reads(device)?,
         warm: 4096.0 * WARM / (WARM + above),
         step: device.si("sense.reference", Quantity::Voltage)? / 4096.0,
         most_busy: device.si("chip.busy", Quantity::Share)? * plan.tick,
@@ -312,7 +283,7 @@ impl Joined {
         chip.seed(seed);
         let ticks = chip.ticks;
         let mut joined = Joined {
-            chip, beside: booted.beside, set: *set, symbols: booted.symbols, warm: booted.warm, step: booted.step, ticks,
+            chip, beside: booted.beside, set: *set, symbols: booted.symbols, reads: booted.reads, warm: booted.warm, step: booted.step, ticks,
             seen: UNSEEN, fresh: false, apart: false,
         };
         // The sun gives a part of the rated power. The firmware has no tracker yet, so the twin sets it. Before the program
@@ -331,12 +302,10 @@ impl Joined {
 
     /// Runs the chip on, with these readings at its pins, in steps of its converter.
     pub fn run(&mut self, seconds: f64, pins: &Pins) {
-        self.chip.drive(0, pins.line * self.step);
-        self.chip.drive(4, pins.neutral * self.step);
-        self.chip.drive(5, pins.panel * self.step);
-        self.chip.drive(6, pins.link * self.step);
-        self.chip.drive(1, pins.current * self.step / 32.0);
-        self.chip.drive(7, self.warm * self.step);
+        let volts = [pins.line, pins.neutral, pins.panel, pins.link, pins.current / 32.0, self.warm];
+        for (pin, steps) in self.reads.iter().zip(volts) {
+            self.chip.drive(*pin, steps * self.step);
+        }
         self.chip.run(seconds);
         self.fresh = self.chip.ticks != self.ticks;
         if self.fresh {

@@ -2,13 +2,19 @@
 //! (the crate `place`). It took the place of `stages/run.py` and the stages' Python, retired on 21 December 2026, and
 //! writes the same files.
 //!
-//! `stages [--quick] [--only N ...] [--seed 7] [--out results/stages] [--root .]`
-//! `stages --only N --prompt [--seed 7] [--root .]`: the task of stage N (2 to 5) as a model is asked it
-//! `stages --only N --ask MODEL [--seed 7] [--root .]`: asks the model once and keeps its answer (`ask.rs`)
+//! `stages [--device DEVICE.json] [--results FOLDER] [--quick] [--only N ...] [--seed 7] [--out FOLDER] [--root .]`
+//! `stages --only N --prompt [--device ...] [--seed 7] [--root .]`: the task of stage N (2 to 5) as a model is asked it
+//! `stages --only N --ask MODEL [--device ...] [--seed 7] [--root .]`: asks the model once and keeps its answer (`ask.rs`)
 //!
-//! Each stage reads its facts from `places/<id>.json` and its pool from `stages/pool/`, draws from the Draw port (the
-//! crate `draw`, xoshiro256** seeded by SplitMix64), and writes `results/stages/NN-name/`: one JSON-lines file for each
-//! part, `predictions.json` with its hash, and `summary.json`. The exit code is 0 when no stage fails.
+//! The device's class decides the rest: its class file (classes/CLASS.json) names the worlds, the places, the pools, the
+//! fact files and the results folders, and the Specification port finds the class's pin and limits. With no `--device` it
+//! is the pinned class's own device. `--results` is the folder of the device's kept run; a device that is not its
+//! class's own has to say it, so that no stage reads another device's figures. A stage that the class has no world,
+//! place or pool for could not run, and says which is missing.
+//!
+//! Each stage draws from the Draw port (the crate `draw`, xoshiro256** seeded by SplitMix64), and writes `NN-name/` in
+//! the folder of `--out` (the class's `results.stages`): one JSON-lines file for each part, `predictions.json` with its
+//! hash, and `summary.json`. The exit code is 0 when no stage fails.
 //!
 //! This is the adapter around the library `place`: it reads the command line, and it starts `git` through `//run` for a
 //! file pinned in another of PLUGS's repositories (stage 10's yields), which the library checks by its sha256. `run`
@@ -18,7 +24,7 @@
 
 mod ask;
 
-use place::common::{self, Context, Stage};
+use place::common::{self, Context, Setup, Stage};
 use place::place::Shown;
 use place::value::{self, s, Value};
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -31,9 +37,85 @@ fn seconds() -> f64 {
 }
 
 fn usage() -> ! {
-    eprintln!("usage: stages [--quick] [--only N ...] [--seed 7] [--out results/stages] [--root .]");
-    eprintln!("       stages --only N (--prompt | --ask MODEL) [--seed 7] [--root .]");
+    eprintln!("usage: stages [--device DEVICE.json] [--results FOLDER] [--quick] [--only N ...] [--seed 7] [--out FOLDER] [--root .]");
+    eprintln!("       stages --only N (--prompt | --ask MODEL) [--device DEVICE.json] [--results FOLDER] [--seed 7] [--root .]");
     std::process::exit(2);
+}
+
+fn stop(why: String) -> ! {
+    eprintln!("stages: {}", why);
+    std::process::exit(2);
+}
+
+/// A path that was given, from the root if it is under it, as the stamps and the class files write paths.
+fn from_root(root: &str, path: &str) -> String {
+    let given = whole(path);
+    match given.strip_prefix(&format!("{}/", whole(root))) {
+        Some(rest) => String::from(rest),
+        None => given,
+    }
+}
+
+/// What the run is of: the device and its class, and where the Specification port keeps the class's pin and limits.
+fn setup(root: &str, device: Option<String>, results: Option<String>) -> Result<Setup, String> {
+    let class = classes::open(root, device.as_deref())?;
+    let own = class.need("device");
+    let design = match device {
+        Some(path) => from_root(root, &path),
+        None => own.clone()?,
+    };
+    let results = match results {
+        Some(path) => from_root(root, &path),
+        None => match own {
+            Ok(own) if own == design => class.need("results.device")?,
+            _ => return Err(format!("{} is not the {} class's own device, so --results has to name the folder of its run", design, class.name)),
+        },
+    };
+    let pin = match spec_pinned::pin_path(root, Some(&class.name)) {
+        Ok(pin) => pin,
+        Err(why) => return Err(why.0),
+    };
+    let limits = spec_pinned::limits_path(&class.name);
+    if !exists(&classes::place(root, &limits)) {
+        return Err(format!("no limits file for the {} class at {}", class.name, limits));
+    }
+    // The profile the stages read their rules under, the Specification's default, which the stamp names. Without the
+    // Specification the stages that need its rules can't run (`rules`), and the stamp says why there is no profile.
+    let profile = match spec_pinned::load(root, Some(&class.name), false) {
+        Ok(spec) => match spec.profile(None) {
+            Ok((name, _)) => name,
+            Err(why) => format!("none: {}", why.0),
+        },
+        Err(why) => format!("none: {}", why.0),
+    };
+    Ok(Setup { class, design, results, pin, limits, profile })
+}
+
+/// What each stage takes from its class's file, by the stage's number: the world or the place first.
+fn needs(n: i64) -> &'static [&'static str] {
+    match n {
+        1 => &["worlds.design", "results.bench", "results.faults"],
+        2 => &["worlds.supply", "pools.supply", "files.family", "files.kinds", "files.pins", "files.catalogue", "results.bench", "results.stages"],
+        3 => &["worlds.assembly", "pools.assembly", "results.stages"],
+        4 => &["worlds.test", "pools.test", "results.stages"],
+        5 => &["worlds.teardown", "pools.teardown", "results.stages"],
+        6 => &["places.house", "pools.house"],
+        7 => &["places.neighbourhood", "pools.neighbourhood"],
+        8 => &["places.city", "pools.city"],
+        9 => &["places.province", "pools.province"],
+        _ => &["places.country", "pools.country"],
+    }
+}
+
+/// The ten stages by name, in order.
+const NAMES: [&str; 10] = ["design", "supply", "assembly", "test", "teardown", "house", "neighbourhood", "city", "province", "country"];
+
+/// A stage that this class can't run: its summary, with what the class lacks. Its number and name are all there is to
+/// say of it, since its title is in the world that is missing.
+fn lacking(ctx: &Context, n: i64, why: String) -> Value {
+    let name = String::from(NAMES[(n - 1) as usize]);
+    let stage = Stage { n, title: name.clone(), name, physical: String::new(), rev: String::new() };
+    common::summary(ctx, &stage, "could not run", Value::Null, &[], vec![("why", s(&why))])
 }
 
 fn main() {
@@ -45,6 +127,8 @@ fn main() {
     let mut out: Option<String> = None;
     let mut prompt = false;
     let mut model: Option<String> = None;
+    let mut device: Option<String> = None;
+    let mut results: Option<String> = None;
     let mut k = 1;
     while k < args.len() {
         let arg = args[k].as_str();
@@ -70,6 +154,12 @@ fn main() {
         } else if arg == "--root" && k + 1 < args.len() {
             k += 1;
             root = args[k].clone();
+        } else if arg == "--device" && k + 1 < args.len() {
+            k += 1;
+            device = Some(args[k].clone());
+        } else if arg == "--results" && k + 1 < args.len() {
+            k += 1;
+            results = Some(args[k].clone());
         } else if arg == "--prompt" {
             prompt = true;
         } else if arg == "--ask" && k + 1 < args.len() {
@@ -80,23 +170,19 @@ fn main() {
         }
         k += 1;
     }
+    let of = match setup(&root, device, results) {
+        Ok(of) => of,
+        Err(why) => stop(why),
+    };
     let out = match out {
         Some(path) => path,
-        None => format!("{}/results/stages", root),
-    };
-    // Where the limits file is, the Specification port says.
-    let limits_file = spec_pinned::limits_path(common::specification(&root).1.at("class").text());
-    // The profile the stages read their rules under, the Specification's default, which the stamp names. Without the
-    // Specification the stages that need its rules can't run (`rules`), and the stamp says why there is no profile.
-    let profile = match spec_pinned::load(&root, None, false) {
-        Ok(spec) => match spec.profile(None) {
-            Ok((name, _)) => name,
-            Err(why) => format!("none: {}", why.0),
+        None => match of.class.need("results.stages") {
+            Ok(folder) => format!("{}/{}", root, folder),
+            Err(why) => stop(format!("{}, so --out has to name a folder", why)),
         },
-        Err(why) => format!("none: {}", why.0),
     };
-    let mut ctx = common::Context::new(&root, &out, quick, seed, &limits_file, &profile);
-    ctx.rules = rules(&root);
+    let mut ctx = common::Context::new(&root, &out, quick, seed, &of);
+    ctx.rules = rules(&ctx);
     if prompt || model.is_some() {
         if only.len() != 1 || (prompt && model.is_some()) {
             usage();
@@ -110,11 +196,13 @@ fn main() {
             continue;
         }
         let began = seconds();
+        let lacks = ctx.lacks(needs(n));
         let row = match n {
+            _ if lacks.is_some() => lacking(&ctx, n, lacks.clone().unwrap_or_default()),
             1 => or_not(&ctx, "design", lifecycle::s01::run(&ctx)),
             2 => or_not(&ctx, "supply", lifecycle::s02::run(&ctx)),
             3 => or_not(&ctx, "assembly", lifecycle::s03::run(&ctx)),
-            4 => match limits(&root, &lifecycle::s04::spec_keys(&ctx)) {
+            4 => match limits(&ctx, &lifecycle::s04::spec_keys(&ctx)) {
                 Ok(found) => or_not(&ctx, "test", lifecycle::s04::run(&ctx, &found)),
                 Err(why) => could_not_run_world(&ctx, "test", why),
             },
@@ -147,6 +235,9 @@ fn main() {
             Some(v) => value::fixed(v.num(), 3),
         };
         println!("{:2}  {:38} {:12} {:>6}  {:6.1} s", n, row.at("title").text(), verdict, score, took);
+        if let Some(why) = &lacks {
+            println!("    {}", why);
+        }
         let mut row = row;
         row.set("seconds", value::f(took));
         rows.push(row);
@@ -165,10 +256,13 @@ fn main() {
 /// Stage `n`'s task for a model: its prompt printed, or with `model`, asked once and kept. Only stages 2 to 5 set a
 /// model a task. It does not return.
 fn task(ctx: &Context, n: i64, model: Option<String>) -> ! {
+    if let Some(why) = ctx.lacks(if n >= 1 && n <= 10 { needs(n) } else { &[] }) {
+        stop(why);
+    }
     let (id, system, asked) = match n {
         2 => ("supply", lifecycle::s02::SYSTEM, lifecycle::s02::prompt(ctx)),
         3 => ("assembly", lifecycle::s03::SYSTEM, Ok(lifecycle::s03::prompt(ctx))),
-        4 => ("test", lifecycle::s04::SYSTEM, match limits(&ctx.root, &lifecycle::s04::spec_keys(ctx)) {
+        4 => ("test", lifecycle::s04::SYSTEM, match limits(ctx, &lifecycle::s04::spec_keys(ctx)) {
             Ok(found) => lifecycle::s04::prompt(ctx, &found),
             Err(why) => Err(why),
         }),
@@ -189,8 +283,8 @@ fn task(ctx: &Context, n: i64, model: Option<String>) -> ! {
         println!("{}", prompt);
         std::process::exit(0);
     };
-    let stage = Stage::from(common::world(&ctx.root, id).at("stage"));
-    match ask::ask_and_keep(&ctx.root, &stage, &model, system, &prompt) {
+    let stage = Stage::from(common::world(ctx, id).at("stage"));
+    match ask::ask_and_keep(ctx, &stage, &model, system, &prompt) {
         Ok(line) => {
             println!("{}", line);
             std::process::exit(0);
@@ -211,7 +305,7 @@ fn or_not(ctx: &Context, id: &str, done: Result<Value, String>) -> Value {
 }
 
 fn could_not_run_world(ctx: &Context, id: &str, why: String) -> Value {
-    let stage = Stage::from(common::world(&ctx.root, id).at("stage"));
+    let stage = Stage::from(common::world(ctx, id).at("stage"));
     common::summary(ctx, &stage, "could not run", Value::Null, &[], vec![("why", s(&why))])
 }
 
@@ -219,9 +313,9 @@ fn could_not_run_world(ctx: &Context, id: &str, why: String) -> Value {
 const PLACES: [&str; 4] = ["house", "neighbourhood", "city", "province"];
 
 /// The Specification's rules under its default profile, each as its figure's text, as `bench/spec.py`'s
-/// `default().rules()` gives them: the pinned class read through git by //spec/pinned.
-fn rules(root: &str) -> Result<Vec<(String, String)>, String> {
-    let spec = match spec_pinned::load(root, None, false) {
+/// `default().rules()` gave them: the device's class read through git by //spec/pinned.
+fn rules(ctx: &Context) -> Result<Vec<(String, String)>, String> {
+    let spec = match spec_pinned::load(&ctx.root, Some(&ctx.class.name), false) {
         Ok(spec) => spec,
         Err(why) => return Err(why.0),
     };
@@ -240,10 +334,10 @@ fn rules(root: &str) -> Result<Vec<(String, String)>, String> {
     Ok(out)
 }
 
-/// The Specification's limits for keys, under the default profile, as `bench/spec.py`'s `L` gives them: the pinned
+/// The Specification's limits for keys, under the default profile, as `bench/spec.py`'s `L` gave them: the device's
 /// class read through git by //spec/pinned, and our reading of it as figures.
-fn limits(root: &str, keys: &[String]) -> Result<Vec<(String, f64)>, String> {
-    let spec = match spec_pinned::load(root, None, false) {
+fn limits(ctx: &Context, keys: &[String]) -> Result<Vec<(String, f64)>, String> {
+    let spec = match spec_pinned::load(&ctx.root, Some(&ctx.class.name), false) {
         Ok(spec) => spec,
         Err(why) => return Err(why.0),
     };

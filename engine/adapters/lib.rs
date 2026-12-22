@@ -247,12 +247,29 @@ impl Tell for Disk {
     }
 }
 
+/// The engine's facts, the class file and the specification of one class: the class that the design file at `design`
+/// names, or the pinned one if it names none or there is no design.
+pub fn opened(disk: &mut Disk, design: Option<&str>, strict: bool) -> Result<(engine::config::Config, Pinned), Refused> {
+    let class = classes::name_for(&disk.root, design).map_err(Refused)?;
+    opened_class(disk, &class, strict)
+}
+
+/// The same for a class by its name.
+pub fn opened_class(disk: &mut Disk, class: &str, strict: bool) -> Result<(engine::config::Config, Pinned), Refused> {
+    // The pin first: a class without one is refused as that, whether or not it has a class file.
+    spec_pinned::pin_path(&disk.root, Some(class))?;
+    let config = engine::grade::config(disk, class)?;
+    let spec = specification_of(disk, Some(class), strict)?;
+    Ok((config, spec))
+}
+
 /// The specification, from PLUGS's files at the pinned commit and the limits file, with the pin and the limits file
 /// read through the Store as well, so the stamp names them by hash.
-pub fn specification(disk: &mut Disk, strict: bool) -> Result<Pinned, Refused> {
-    let spec = spec_pinned::load(&disk.root, None, strict)?;
-    let pin_bytes = disk.input(spec_pinned::PIN)?;
-    let pin = spec_core::read_json(&pin_bytes, spec_pinned::PIN)?;
+fn specification_of(disk: &mut Disk, class: Option<&str>, strict: bool) -> Result<Pinned, Refused> {
+    let spec = spec_pinned::load(&disk.root, class, strict)?;
+    let pin_name = spec_pinned::pin_path(&disk.root, class)?;
+    let pin_bytes = disk.input(&pin_name)?;
+    let pin = spec_core::read_json(&pin_bytes, &pin_name)?;
     let limits = spec_pinned::limits_path(&spec.class);
     let limits_bytes = disk.input(&limits)?;
     let pinned = Pinned { spec, pin };

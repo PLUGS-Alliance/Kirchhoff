@@ -5,7 +5,8 @@
 //! `cortexcheck judge STATION CHECK CHIP OUT` judges again with the answers in `OUT`, and starts no referee.
 //! `cortexcheck planted STATION CHECK CHIP OUT` plants the station's faults in our model, one at a time, against the
 //! same answers, and passes only if the judge refuses every one.
-//! `cortexcheck firmware STATION FOLDER` runs a device's own program in our model, with no referee: see `trial`.
+//! `cortexcheck firmware STATION FOLDER [DEVICE]` runs a device's own program in our model, with no referee: see `trial`.
+//! DEVICE stands in for the device file that the station names.
 //!
 //! It is started from the repository's root. The exit code is 0 for a pass, 1 for a fail, 2 if it couldn't judge.
 //! The station's file holds the chips, the cases, the seeds, the limits and the planted faults. This program holds none.
@@ -59,11 +60,11 @@ fn main() {
         check(&args, None)
     } else if count == 6 && args[1] == "planted" {
         planted(&args)
-    } else if count == 4 && args[1] == "firmware" {
-        trial::run(&args[2], &args[3])
+    } else if (count == 4 || count == 5) && args[1] == "firmware" {
+        trial::run(&args[2], &args[3], args.get(4).map(|device| device.as_str()))
     } else {
         Err(String::from("usage: cortexcheck run STATION CHECK CHIP OUT RENODE | judge|planted STATION CHECK CHIP OUT | \
-             firmware STATION FOLDER"))
+             firmware STATION FOLDER [DEVICE]"))
     };
     std::process::exit(match code {
         Ok(true) => 0,

@@ -270,7 +270,7 @@ pub fn any_island(plan: &Plan, set: &Settings, dice: &mut Dice, seed: u64) -> Tr
     case.real = dice.from(0.85, 1.2);
     case.reactive = dice.from(-0.2, 0.2);
     case.quality = dice.from(0.2, 1.0) * plan.rules.quality;
-    case.hertz = dice.from(59.4, 60.6);
+    case.hertz = dice.from(plan.hertz - 0.6, plan.hertz + 0.6);
     case.volts = plan.volts * dice.from(0.94, 1.06);
     case.fifth = dice.from(-0.03, 0.03);
     case.seventh = dice.from(-0.02, 0.02);
@@ -299,7 +299,7 @@ fn near(plan: &Plan, set: &Settings, from: &Trial, size: f64, dice: &mut Dice) -
     case.real = nudge(case.real, 0.85, 1.2, dice);
     case.reactive = nudge(case.reactive, -0.2, 0.2, dice);
     case.quality = nudge(case.quality, 0.2 * plan.rules.quality, plan.rules.quality, dice);
-    case.hertz = nudge(case.hertz, 59.4, 60.6, dice);
+    case.hertz = nudge(case.hertz, plan.hertz - 0.6, plan.hertz + 0.6, dice);
     case.volts = nudge(case.volts, 0.94 * plan.volts, 1.06 * plan.volts, dice);
     case.fifth = nudge(case.fifth, -0.03, 0.03, dice);
     case.seventh = nudge(case.seventh, -0.02, 0.02, dice);
@@ -436,7 +436,7 @@ pub fn healthy(plan: &Plan, dice: &mut Dice, each: usize) -> Vec<Trial> {
             let start = START + dice.from(0.0, 0.3);
             let mut case = plain(plan, Event::None, start + 1.0, (dice.next() * 1.0e15) as u64, build);
             case.volts = plan.volts * dice.from(0.94, 1.06);
-            case.hertz = dice.from(59.7, 60.3);
+            case.hertz = dice.from(plan.hertz - 0.3, plan.hertz + 0.3);
             case.fifth = dice.from(-0.03, 0.03);
             case.seventh = dice.from(-0.02, 0.02);
             case.power = dice.from(0.1, 1.0);

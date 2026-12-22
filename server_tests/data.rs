@@ -22,6 +22,10 @@ fn refusals_4() -> &'static str {
     include_str!("tries/refusals/4-server.json")
 }
 
+fn battery_text() -> &'static str {
+    include_str!("tries/refusals/5-battery.json")
+}
+
 fn score_text() -> &'static str {
     include_str!("tries/score/score.json")
 }
@@ -95,6 +99,11 @@ pub fn example() -> &'static str {
 /// The refusals' files, in order: 1-example, 2-fused, 3-schematic and 4-server.
 pub fn refusals() -> [&'static str; 4] {
     [refusals_1(), refusals_2(), refusals_3(), refusals_4()]
+}
+
+/// The refusals of a battery's board, 5-battery.json. They came after the port, so refusals.py never had them.
+pub fn battery() -> &'static str {
+    battery_text()
 }
 
 /// score.json, the facts that the score sets are judged by.

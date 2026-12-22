@@ -5,7 +5,8 @@
 //!     faults review MODEL [--set N]
 //!     faults tell OUT [--set N]
 //!
-//! It reads and writes the files that faults.py read and wrote, in bench/faults/, and prints what it printed. `run` is
+//! Each takes `--class CLASS`, the pinned class if it is not set: the class's file names its faults file, and the sets
+//! are kept beside that. It reads and writes the files that faults.py read and wrote, in bench/faults/, and prints what it printed. `run` is
 //! not ported yet: it put each change through `score.judge`, the twin and ngspice. faults.py's `run` had not worked
 //! since bench/stations.py lost `SHARES` (29273fd), so nothing that worked went with it.
 //!
@@ -81,7 +82,7 @@ fn json_of(text: &str) -> Result<Value, Fault> {
 }
 
 /// The root of Kirchhoff's repository: `$KIRCHHOFF_ROOT`; or, under `bazel run`, the workspace; or the nearest folder
-/// at or above the working folder that holds `bench/faults/faults.json`.
+/// at or above the working folder that holds the specification's pin.
 fn root() -> Result<String, Fault> {
     if let Some(named) = variable("KIRCHHOFF_ROOT") {
         return Ok(named);
@@ -98,12 +99,12 @@ fn root() -> Result<String, Fault> {
         None => return Err(Fault(String::from("OSError: the working folder's name is not UTF-8"))),
     };
     loop {
-        if exists(&join(&place, "bench/faults/faults.json")) {
+        if exists(&join(&place, classes::PIN)) {
             return Ok(place);
         }
         let up = parent(&place);
         if up == place {
-            return Err(Fault(String::from("LookupError: no bench/faults/faults.json here or above. Set KIRCHHOFF_ROOT.")));
+            return Err(Fault(format!("LookupError: no {} here or above. Set KIRCHHOFF_ROOT.", classes::PIN)));
         }
         place = up;
     }
@@ -158,6 +159,7 @@ struct Said {
     sound: Option<i64>,
     set: String,
     beside: String,
+    class: Option<String>,
 }
 
 fn whole(name: &str, word: &str) -> Result<i64, Fault> {
@@ -169,7 +171,7 @@ fn whole(name: &str, word: &str) -> Result<i64, Fault> {
 
 fn said(words: &[String]) -> Result<Said, Fault> {
     let mut plain: Vec<String> = Vec::new();
-    let mut out = Said { what: String::new(), who: String::new(), faults: None, sound: None, set: String::new(), beside: String::new() };
+    let mut out = Said { what: String::new(), who: String::new(), faults: None, sound: None, set: String::new(), beside: String::new(), class: None };
     let mut i = 0;
     while i < words.len() {
         let word = words[i].as_str();
@@ -193,6 +195,7 @@ fn said(words: &[String]) -> Result<Said, Fault> {
                 "--sound" => out.sound = Some(whole("--sound", &value)?),
                 "--set" => out.set = value,
                 "--beside" => out.beside = value,
+                "--class" => out.class = Some(value),
                 _ => return Err(Fault(format!("unrecognized arguments: {}", name))),
             }
         } else {
@@ -201,7 +204,7 @@ fn said(words: &[String]) -> Result<Said, Fault> {
         i += 1;
     }
     if plain.len() != 2 {
-        return Err(Fault(String::from("usage: faults {plant,review,tell} WHO [--faults N] [--sound N] [--set N] [--beside 1,2]")));
+        return Err(Fault(String::from("usage: faults {plant,review,tell} WHO [--faults N] [--sound N] [--set N] [--beside 1,2] [--class CLASS]")));
     }
     out.what = plain[0].clone();
     out.who = plain[1].clone();
@@ -237,13 +240,19 @@ struct Ground {
     design: String,
 }
 
-fn ground() -> Result<Ground, Fault> {
+/// The folder of the class's fault sets and the facts in it: the class file's `files.faults`.
+fn faults_of(root: &str, class: Option<&str>) -> Result<(String, Facts), Fault> {
+    let class = classes::chosen(root, class).map_err(Fault)?;
+    let path = classes::place(root, &class.need("files.faults").map_err(Fault)?);
+    match Facts::read(&json_of(&read_text(&path)?)?) {
+        Ok(facts) => Ok((parent(&path), facts)),
+        Err(why) => Err(Fault(format!("ValueError: faults.json: {}", why))),
+    }
+}
+
+fn ground(class: Option<&str>) -> Result<Ground, Fault> {
     let root = root()?;
-    let here = join(&root, "bench/faults");
-    let facts = match Facts::read(&json_of(&read_text(&join(&here, "faults.json"))?)?) {
-        Ok(facts) => facts,
-        Err(why) => return Err(Fault(format!("ValueError: faults.json: {}", why))),
-    };
+    let (here, facts) = faults_of(&root, class)?;
     let device = json_of(&read_text(&join(&root, &facts.device))?)?;
     let requirements = texts::requirements(&read_text(&join(&root, &facts.brief))?, &facts)?;
     let design = texts::design(&device, &facts)?;
@@ -258,7 +267,7 @@ fn print(line: &str) {
 }
 
 fn plant_step(said: &Said) -> Result<(), Fault> {
-    let at = ground()?;
+    let at = ground(said.class.as_deref())?;
     let faults = said.faults.unwrap_or(at.facts.plant_faults);
     let sound = said.sound.unwrap_or(at.facts.plant_sound);
     let template = read_text(&join(&at.here, &at.facts.plant_prompt))?;
@@ -290,7 +299,7 @@ fn plant_step(said: &Said) -> Result<(), Fault> {
 }
 
 fn review_step(said: &Said) -> Result<(), Fault> {
-    let at = ground()?;
+    let at = ground(said.class.as_deref())?;
     let set = suffix(&said.set);
     let planted = json_of(&read_text(&join(&at.here, &format!("planted{}.json", set)))?)?;
     let changes = match planted.get("changes") {
@@ -314,12 +323,7 @@ fn review_step(said: &Said) -> Result<(), Fault> {
 }
 
 fn tell_step(said: &Said) -> Result<(), Fault> {
-    let root = root()?;
-    let here = join(&root, "bench/faults");
-    let facts = match Facts::read(&json_of(&read_text(&join(&here, "faults.json"))?)?) {
-        Ok(facts) => facts,
-        Err(why) => return Err(Fault(format!("ValueError: faults.json: {}", why))),
-    };
+    let (here, facts) = faults_of(&root()?, said.class.as_deref())?;
     let set = suffix(&said.set);
     let planted = json_of(&read_text(&join(&here, &format!("planted{}.json", set)))?)?;
     let review = json_of(&read_text(&join(&here, &format!("review{}.json", set)))?)?;

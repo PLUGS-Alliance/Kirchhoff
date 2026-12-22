@@ -1,0 +1,29 @@
+{
+ "about": "What a class that is not the micro-inverter does at each step today, for //second_class (second_class/main.rs). `loads` says whether the step works for it; `says` are words that the step's output must hold, so a step that starts to work, or stops somewhere else, shows as a change of this file. {root}, {design}, {composed}, {out} and {bin} are filled in. Steps of one chain run in order; chains run side by side.",
+ "chains": [
+  [{"step": "specification check", "run": ["{bin}/spec/spec", "check", "--class", "smart-plug"], "loads": true, "says": "smart-plug"}],
+  [{"step": "a class with no pin", "run": ["{bin}/spec/spec", "check", "--class", "no-such-class"], "loads": false, "says": "no pin for the no-such-class class"}],
+  [{"step": "the wrong class's limits", "run": ["{bin}/spec/spec", "compose", "{design}", "{out}/wrong.json", "--class", "micro-inverter"], "loads": false, "says": "the design is of the smart-plug class"}],
+  [
+   {"step": "compose", "run": ["{bin}/spec/spec", "compose", "{design}", "{composed}"], "loads": true, "says": ""},
+   {"step": "twin: schematic", "run": ["{bin}/twin/twin", "{composed}", "schematic", "{out}"], "loads": true, "says": "PASS"},
+   {"step": "twin: board", "run": ["{bin}/twin/twin", "{composed}", "board", "{out}"], "loads": true, "says": "released"},
+   {"step": "twin: load", "run": ["{bin}/twin/twin", "{composed}", "load", "{out}"], "loads": true, "says": "PASS: 6 A to J2 through 2 parts"},
+   {"step": "twin: relay", "run": ["{bin}/twin/twin", "{composed}", "relay", "{out}"], "loads": false, "says": "FAILS parts that are joined to the outlet's live pin"},
+   {"step": "twin: factory", "run": ["{bin}/twin/twin", "{composed}", "factory", "{out}"], "loads": true, "says": ""},
+   {"step": "twin: heat", "run": ["{bin}/twin/twin", "{composed}", "heat", "{out}"], "loads": false, "says": "FAILS: F1 gets to 115.5 degC inside, over its 100"},
+   {"step": "twin: the inverter's stations", "run": ["{bin}/twin/twin", "{composed}", "trip-quick", "{out}"], "loads": false, "says": "this station runs on the rig flyback-bridge, and smart-plug-test is for the rig switched-load"},
+   {"step": "gates: what a plug has", "run": ["{bin}/gates/cli/gates_cli", "complete", "{composed}", "--limits", "tests/second-class/gates.json"], "loads": true, "says": "\"fails\":[\"a part that sees the outlet's own voltage\"]"},
+   {"step": "gates: the inverter's functions", "run": ["{bin}/gates/cli/gates_cli", "complete", "{composed}", "--limits", "tests/second-class/gates.json", "--functions", "bench/functions.json"], "loads": false, "says": "the class's file of roles has no roles.drive_pins, and the check two_contacts asks for it"},
+   {"step": "gates: the control board", "run": ["{bin}/gates/cli/gates_cli", "small", "{composed}", "--limits", "tests/second-class/gates.json"], "loads": false, "says": "the smart-plug class has no files.board (classes/smart-plug.json)"},
+   {"step": "firmware", "run": ["{bin}/firmware_build/build", "{bin}/twin/twin", "{out}/firmware", "--device", "{design}"], "loads": false, "says": "the smart-plug class has no program.build (classes/smart-plug.json)"},
+   {"step": "circuit stations", "run": ["{bin}/circuit_stations/cli/stations", "{composed}", "{out}/circuit"], "loads": false, "says": "the smart-plug class has no files.circuit (classes/smart-plug.json)"}
+  ],
+  [{"step": "grade", "run": ["{bin}/engine/grade", "{design}", "{out}/grade", "--twin", "{bin}/twin/twin"], "loads": true, "says": "\"failed\": [\"relay\", \"heat\"]"}],
+  [{"step": "board viewer", "run": ["{bin}/viewer_build/viewer_build_cli", "{design}", "{out}/none", "{out}/page.html"], "loads": true, "says": ""}],
+  [{"step": "papers", "run": ["{bin}/papers_build/papers_build_cli", "{design}", "{out}"], "loads": false, "says": "the smart-plug class has no files.papers (classes/smart-plug.json)"}],
+  [{"step": "ten stages", "run": ["{bin}/place/stages", "--root", "{root}", "--device", "{design}", "--results", "{out}", "--out", "{out}/stages"], "loads": true, "says": "the smart-plug class has no worlds.design (classes/smart-plug.json)"}],
+  [{"step": "ten stages, with no kept run named", "run": ["{bin}/place/stages", "--root", "{root}", "--device", "{design}", "--out", "{out}/no-stages"], "loads": false, "says": "--results has to name the folder of its run"}],
+  [{"step": "product", "run": ["{bin}/product/product", "check", "products/smart-plug.json", "{out}"], "loads": false, "says": "products/smart-plug.json"}]
+ ]
+}

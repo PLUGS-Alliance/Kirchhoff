@@ -1,7 +1,7 @@
 -- The Bench's score over the real numbers: what `src/score.rs` and `bench/score.py` compute in binary64.
 --
 --     index ts          = exp (Σ w · ln r)       the weighted geometric mean of the ratios
---     score true c ts   = c · index ts           when every gate holds
+--     score true c ts   = c · index ts           when every gate holds, c being what the safety rules in the list leave
 --     score false c ts  = 0                      when one fails
 --
 -- Each term is a figure of merit: its weight `w` from `bench/weights.json`, and its ratio `r` to the reference's figure,
@@ -42,7 +42,7 @@ pub failed : (c : ℝ) (ts : List Term) → score false c ts ≡ 𝟘
 unfolding reals.Field.CompleteField.rat score
 failed c ts = refl
 
--- When every gate holds, the score is completeness times the weighted geometric mean, as written.
+-- When every gate holds, the score is c times the weighted geometric mean, as written.
 pub as_written : (c : ℝ) (ts : List Term) → score true c ts ≡ c * exp (logsum ts)
 unfolding ◌*◌ score exp index
 as_written c ts = refl
@@ -64,7 +64,7 @@ reference-logsum (w ∷ ws) =
       ∙ zero-add (logsum (reference ws))
       ∙ reference-logsum ws
 
--- A complete reference scores 1, whatever the weights.
+-- The reference with no safety rule broken (c = 1) scores 1, whatever the weights.
 pub reference_scores_one : (ws : List ℝ) → score true 𝟙 (reference ws) ≡ 𝟙
 unfolding score ◌*◌ index exp
 reference_scores_one ws = ap (λ s. 𝟙 * exp s) (reference-logsum ws) ∙ ap (λ e. 𝟙 * e) exp-zero ∙ mul-one 𝟙

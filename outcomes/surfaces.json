@@ -1,0 +1,23 @@
+{
+ "about": "Where the Bench keeps what it checks, scores, gates and offers. //outcomes:check reads the ids from these files, so a new check, score, limit or tool with no row in audit.json fails. `list` and `key`: an array of objects and the field that names each. `keys`: an object whose keys are the ids. `lines`: a line that starts with `starts`, up to `ends`. `quoted`: each word in double quotes on the line that starts so. `weights`: the values are weights, and one whose row says `shown` must be 0.",
+ "surfaces": [
+  {"prefix": "station", "file": "bench/stations.json", "list": "stations", "key": "id"},
+  {"prefix": "facility", "file": "worlds/test.json", "keys": "stations"},
+  {"prefix": "plug-station", "file": "bench/smart-plug/stations.json", "list": "stations", "key": "id"},
+  {"prefix": "function", "file": "bench/functions.json", "keys": "functions"},
+  {"prefix": "plug-function", "file": "bench/smart-plug/functions.json", "keys": "functions"},
+  {"prefix": "figure", "file": "bench/weights.json", "keys": "index", "weights": true},
+  {"prefix": "figure", "file": "bench/weights.json", "keys": "diagnostic", "weights": true},
+  {"prefix": "limit", "file": "requirements/limits/micro-inverter.json", "keys": "rows"},
+  {"prefix": "copper", "file": "rules.json", "list": "values", "key": "rule"},
+  {"prefix": "small", "file": "gates/src/small.rs", "lines": {"starts": "    // ", "ends": ". ", "number": true}},
+  {"prefix": "small", "file": "gates/src/trace.rs", "lines": {"starts": "    // ", "ends": ". ", "number": true}},
+  {"prefix": "merit", "file": "bench/classspec.json", "keys": "merits"},
+  {"prefix": "stage", "file": "runview/weights/2026-12-21.json", "list": "solar-kit.stages", "key": "stage"},
+  {"prefix": "tool", "file": "drawing/src/tools.rs", "lines": {"starts": "{\"name\":\"", "ends": "\""}}
+ ],
+ "requirements": [
+  {"file": "requirements/micro-inverter.json", "list": "rows", "key": "id"},
+  {"file": "bench/classspec.json", "keys": "merits"}
+ ]
+}

@@ -1,8 +1,8 @@
 //! Stage 1, design, as `stages/s01_design.py` runs it: the twin's test stations and design checks on the device, the
 //! Bench's score for each design that a model handed in, and the twin's own score on faults that another model planted.
 //!
-//! It runs no simulation. It reads what the twin kept in `results/micro-inverter/` and the Bench in `results/bench/`
-//! and `results/faults/`, and writes it in the stages' form. Before anything is built it registers the range in which
+//! It runs no simulation. It reads what the twin kept in the device's results folder and the Bench in the class's
+//! `results.bench` and `results.faults`, and writes it in the stages' form. Before anything is built it registers the range in which
 //! each quantity that stage 4 would measure on a real unit should fall: the twin's own figure, with a spread for the
 //! model's form from `worlds/design.json`, drawn from the stream `design` of the run's seed.
 use draw::Draw;
@@ -270,16 +270,16 @@ fn fields_of(row: &Value, keys: &[&str]) -> Vec<(String, Value)> {
 }
 
 pub fn run(ctx: &Context) -> Result<Value, String> {
-    let world = common::world(&ctx.root, "design");
+    let world = common::world(ctx, "design");
     let stage = Stage::from(world.at("stage"));
     let st = &stage;
-    let kept = common::load(&ctx.root, "results/micro-inverter/findings.json");
+    let kept = common::load(&ctx.root, &ctx.kept("findings.json"));
     let mut stations: Vec<Value> = kept.at("stations").list().clone();
     let mut have: Vec<String> = Vec::new();
     for station in &stations {
         have.push(String::from(station.at("station").text()));
     }
-    for station in verdicts(&common::read(&ctx.root, "results/micro-inverter/verdicts.txt"))? {
+    for station in verdicts(&common::read(&ctx.root, &ctx.kept("verdicts.txt")))? {
         let name = String::from(station.at("station").text());
         if !have.contains(&name) && name.as_str() != "heat-answer" {
             stations.push(station);
@@ -314,7 +314,7 @@ pub fn run(ctx: &Context) -> Result<Value, String> {
                 on.push(String::from(part.text()));
             }
             let mut m = Measure::new().limit(found.at("limit").clone()).mark("E")
-                .source(&format!("results/micro-inverter/findings.json, {}", name)).station(s(name)).case(s(&on.join(" ")));
+                .source(&format!("{}, {}", ctx.kept("findings.json"), name)).station(s(name)).case(s(&on.join(" ")));
             m.better = found.at("sense").clone();
             m.passed = found.at("holds").clone();
             log.measure(found.at("what").text(), found.at("value").clone(), found.at("unit").text(), m);
@@ -413,7 +413,7 @@ pub fn run(ctx: &Context) -> Result<Value, String> {
     // The Bench's score for each design that a model handed in, with the class specification's view beside it.
     let mut log = ctx.log(st, "designs");
     let mut designs: Vec<(String, Value)> = Vec::new();
-    for path in listed(&ctx.root, "results/bench", "", ".json") {
+    for path in listed(&ctx.root, &ctx.file("results.bench"), "", ".json") {
         let kept = common::load(&ctx.root, &path);
         let spec = match kept.get("class_spec") {
             Some(v) => v.clone(),
@@ -426,7 +426,7 @@ pub fn run(ctx: &Context) -> Result<Value, String> {
         let name = stem(&path);
         log.write("score", &name, vec![
             ("case", Value::Null), ("value", kept.at("score").clone()),
-            ("how", s("completeness x the weighted geometric mean of each figure against PLUGS's reference; 0 if a gate fails")),
+            ("how", s("what the safety rows of the list leave x the weighted geometric mean of each figure against PLUGS's reference; 0 if a gate fails")),
             ("ranked", kept.at("ranked").clone()), ("index_reference", got(&kept, "index")), ("index_best", got(&spec, "index_best")),
             ("builds_that_pass", got(&core, "builds_that_pass")), ("model", got(&kept, "model")), ("round", got(&kept, "round")),
         ]);
@@ -439,7 +439,7 @@ pub fn run(ctx: &Context) -> Result<Value, String> {
     let mut log = ctx.log(st, "pool");
     let mut sets: Vec<Value> = Vec::new();
     let mut latest = Value::Null;
-    for path in listed(&ctx.root, "results/faults", "set-", ".json") {
+    for path in listed(&ctx.root, &ctx.file("results.faults"), "set-", ".json") {
         let told = common::load(&ctx.root, &path);
         let misses = told.at("missed").list().len();
         let faulty = told.at("faults").int() as usize;

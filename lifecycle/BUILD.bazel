@@ -11,6 +11,7 @@ rattle_library(
     specs = [],
     visibility = ["//visibility:public"],
     deps = [
+        "//classes",
         "//draw",
         "//family",
         "//json",

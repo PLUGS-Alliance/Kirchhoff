@@ -1377,10 +1377,18 @@ pub fn build<W: World>(facts: &Facts, world: &mut W, inputs: &mut Inputs, device
     let nice = Nice::new(facts)?;
     let mut device = loads(&inputs.text(world, device_path)?, &name_of(device_path))?;
     if device.get("rules").is_none() {
-        // The limits are the specification's, not the design's. Read them as the Bench does, and count the file as
-        // an input.
-        inputs.text(world, &join(root, &facts.text(&["limits"])?))?;
+        // The limits are the specification's, not the design's. Read them as the Bench does, and count the file they
+        // came from as an input: the limits of this device's own class, which the composed design names.
         device = world.compose(&device)?;
+        let limits = match device.get("graded_against").and_then(|g| g.get("limits")) {
+            // The path and the first digits of its sha256, as spec_core's `limits_name` writes them.
+            Some(Value::Text(named)) => match named.split_once('@') {
+                Some((path, _)) => String::from(path),
+                None => named.clone(),
+            },
+            _ => facts.text(&["limits"])?,
+        };
+        inputs.text(world, &join(root, &limits))?;
     }
     let empty = Value::Object(Vec::new());
     let sources = match device.get("sources") {
@@ -1866,9 +1874,9 @@ pub fn build<W: World>(facts: &Facts, world: &mut W, inputs: &mut Inputs, device
     let sorted_by = join(root, &facts.text(&["sorted"])?);
     let mut kinds: Vec<(String, Value)> = Vec::new();
     if world.exists(&sorted_by) {
-        let all = loads(&inputs.text(world, &sorted_by)?, "bench/stations.json")?;
-        for s in items_of(get(&all, "stations").unwrap_or(&Value::Null), "bench/stations.json's stations")? {
-            let id = text_at(s, "id", "a station of bench/stations.json")?;
+        let all = loads(&inputs.text(world, &sorted_by)?, "the list of stations")?;
+        for s in items_of(get(&all, "stations").unwrap_or(&Value::Null), "the stations")? {
+            let id = text_at(s, "id", "a station in the list")?;
             put_pair(&mut kinds, &id, get_or(s, "kind", Value::Null));
         }
     }

@@ -480,9 +480,9 @@
   }
  },
  "run": {
-  "about": "The circuit stations, in the order circuit_stations/ runs them (and bench/stations.py did, until 21 December 2026), written once here. Those named in `whole_device` are for a whole device file: the Bench's brief doesn't name them, so no hand-in is judged by them. Which stations grade a hand-in, and by which adapter, is engine/engine.json's `stations`.",
+  "about": "The circuit stations, in the order circuit_stations/ runs them (and bench/stations.py did, until 21 December 2026), written once here. Those named in `whole_device` are for a whole device file alone: a hand-in has no control board of its own to judge. `broken` was among them until Bench version 2. Which stations grade a hand-in, and by which adapter, is engine/engine.json's `stations`.",
   "order": ["loads", "surge", "closing", "weld", "sensing", "unplugged", "small", "broken", "noise"],
-  "whole_device": ["small", "broken"]
+  "whole_device": ["small"]
  },
  "stations": {
   "about": "What each station runs, in s, as shares of a turn of the mains, or as shares of the rated power. `step` is the deck's time step. A station's limits are not here: they come from the specification.",
@@ -562,14 +562,14 @@
    "step": 4e-08
   },
   "broken": {
-   "about": "Each power part fails shorted, through `short` ohm, at `at` (closing in `onset`), while the stage feeds the mains; the program notices `noticed` later, or never. Then each resistor of less than `most_drain` ohm that empties the filter fails open, and the plug is pulled at `pulled`; the drives stop at `off`, the relays let go at `release`, and the blades are read from `after`. `track` is the fuse's track for Onderdonk's formula: `thickness` mm of copper, as wide as IPC-2221 makes it for the fuse's rating at a rise of `rise` K, from `start` degC.",
+   "about": "Each power part fails shorted, through `short` ohm, at `at` (closing in `onset`), while the stage feeds the mains; the program notices `noticed` later, or never. Then each resistor of less than `most_drain` ohm that empties the filter fails open, and the plug is pulled at `pulled`; the drives stop at `off`, the relays let go at `release`, and the blades are read from `after`, beside the same limit as when the design is whole (`touch_voltage`, H11), which also holds with one relay welded. `most_drain` is just under the 499 kohm of the board's own sensing: until Bench version 2 it was 200 kohm, so a bleeder of 270 kohm was never opened. `track` is the fuse's track for Onderdonk's formula: `thickness` mm of copper, as wide as IPC-2221 makes it for the fuse's rating at a rise of `rise` K, from `start` degC.",
    "at": 0.004,
    "stop": 0.104,
    "step": 2e-06,
    "noticed": 0.001,
    "onset": 1e-06,
    "short": 0.01,
-   "most_drain": 200000.0,
+   "most_drain": 490000.0,
    "open": {
     "pulled": 0.0125,
     "off": 0.0295,

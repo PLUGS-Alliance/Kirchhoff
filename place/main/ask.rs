@@ -7,7 +7,7 @@
 //! `$BENCH_DESK` or in a new empty folder. `$BENCH_CLAUDE` names another program for `claude`, as for //ask, so that a
 //! stand-in can answer in a test and no model is called.
 
-use place::common::Stage;
+use place::common::{Context, Stage};
 use pyjson::Value;
 
 /// The arguments of one turn, after the program's name: no tools, no settings, no MCP servers.
@@ -149,13 +149,13 @@ fn turn(model: &str, system: &str, prompt: &str) -> Result<Value, String> {
     ]))
 }
 
-/// Asks `model` the stage's prompt once, keeps the answer in `results/stages/NN-name/answers/MODEL.json` under the root
+/// Asks `model` the stage's prompt once, keeps the answer in `NN-name/answers/MODEL.json` in the class's `results.stages`
 /// (where a run of the stages reads it), and says what it cost. `Err` says why nothing was kept.
-pub fn ask_and_keep(root: &str, stage: &Stage, model: &str, system: &str, prompt: &str) -> Result<String, String> {
+pub fn ask_and_keep(ctx: &Context, stage: &Stage, model: &str, system: &str, prompt: &str) -> Result<String, String> {
     let mut kept = turn(model, system, prompt)?;
     kept.put("prompt_sha256", pyjson::text(&lifecycle::device::prompt_sha(prompt)));
-    let folder = format!("results/stages/{:02}-{}/answers", stage.n, stage.name);
-    let whole = format!("{}/{}", root.trim_end_matches('/'), folder);
+    let folder = lifecycle::device::answers(ctx, stage.n, &stage.name);
+    let whole = format!("{}/{}", ctx.root.trim_end_matches('/'), folder);
     if let Err(why) = std::fs::create_dir_all(&whole) {
         return Err(format!("{}: {}", folder, why));
     }

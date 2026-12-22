@@ -9,14 +9,14 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 
 pub fn read(root: &str, path: &str) -> String {
-    match fs::read_to_string(format!("{}/{}", root, path)) {
+    match fs::read_to_string(classes::place(root, path)) {
         Ok(text) => text,
         Err(_) => panic!("cannot read {}", path),
     }
 }
 
 pub fn read_bytes(root: &str, path: &str) -> Vec<u8> {
-    match fs::read(format!("{}/{}", root, path)) {
+    match fs::read(classes::place(root, path)) {
         Ok(bytes) => bytes,
         Err(_) => panic!("cannot read {}", path),
     }
@@ -90,18 +90,16 @@ pub fn sort_paths(paths: &mut Vec<String>) {
     });
 }
 
-/// The revision of the Specification that a run is graded against, in one line, and its file.
-pub fn specification(root: &str) -> (String, Value) {
-    let spec = load(root, "requirements/specification.json");
-    let line = format!(
+/// The revision of the Specification that a run is graded against, in one line, from its pin.
+fn specification(spec: &Value) -> String {
+    format!(
         "{}, {} {}, {}@{}",
         spec.at("name").text(),
         spec.at("class").text(),
         spec.at("rev").text(),
         spec.at("repository").text(),
         spec.at("commit").text()
-    );
-    (line, spec)
+    )
 }
 
 /// A file read for the stamp: its bytes, with its path and sha256 put in `read`, in the order read, once each.
@@ -200,24 +198,26 @@ fn proved(root: &str, engine: &Value, read: &mut Vec<(String, String)>) -> Value
 /// The stamp, with the engine's fields (engine/src/stamp.rs): the Specification, the test list, the graders, the pool
 /// and the weights, each by a hash of its files; the profile the stages read their rules under; `inputs`, each file read
 /// for the stamp and the run's set-up, by path and sha256; and `proved`, which graders of the stages are proved. The
-/// id is of every other field. `limits` is where the limits file is, from the root, as the Specification port names it
-/// (//spec/pinned's `limits_path`), and `profile` the Specification's default profile, which the port reads: this
-/// library reads files but does not know where the port keeps them. `also` names files the set-up reads besides.
+/// id is of every other field. `of` says where the Specification port keeps the class's pin and limits, and its default
+/// profile: this library reads files but does not know where the port keeps them. The graders, the pool and the weights
+/// are the class's, as its class file names them. `also` names files the set-up reads besides.
 ///
 /// A stage's own files are not each in `inputs`: the stamp is written into every line of the log as the stages run,
 /// so it is made before they read. What they read is hashed in `bench` (the places and worlds), in `pool`, or is in
 /// `also`.
-pub fn stamp(root: &str, limits: &str, profile: &str, also: &[&str]) -> Value {
+pub fn stamp(root: &str, of: &Setup, also: &[&str]) -> Value {
+    let (pin_path, limits, profile) = (of.pin.as_str(), of.limits.as_str(), of.profile.as_str());
     let mut read: Vec<(String, String)> = Vec::new();
     let engine = match crate::value::parse(&String::from_utf8(read_in(root, "engine/engine.json", &mut read)).unwrap_or_default()) {
         Ok(v) => v,
         Err(why) => panic!("engine/engine.json: {}", why),
     };
-    let pin = match crate::value::parse(&String::from_utf8(read_in(root, "requirements/specification.json", &mut read)).unwrap_or_default()) {
+    read_in(root, &classes::path(&of.class.name), &mut read);
+    let spec = match crate::value::parse(&String::from_utf8(read_in(root, pin_path, &mut read)).unwrap_or_default()) {
         Ok(v) => v,
-        Err(why) => panic!("requirements/specification.json: {}", why),
+        Err(why) => panic!("{}: {}", pin_path, why),
     };
-    let (line, spec) = (specification(root).0, pin);
+    let line = specification(&spec);
     let class = String::from(spec.at("class").text());
     // What the stamp names is written once, in engine/engine.json's `stamp`, for the engine and these alike.
     let facts = engine.at("stamp");
@@ -230,26 +230,33 @@ pub fn stamp(root: &str, limits: &str, profile: &str, also: &[&str]) -> Value {
         let mut found = glob_one(root, pattern.text());
         grader.append(&mut found);
     }
+    grader.push(classes::path(&of.class.name));
+    for key in facts.at("class_graders").list() {
+        grader.append(&mut of.class.all(key.text()));
+    }
     sort_paths(&mut grader);
     let mut all = Vec::new();
     for p in &grader {
         all.extend_from_slice(&read_bytes(root, p));
     }
     let mut pool = Vec::new();
-    for folder in facts.at("pool").list() {
-        glob_deep(root, folder.text(), facts.at("pool_files").text(), &mut pool);
+    for folder in of.class.all("pool") {
+        glob_deep(root, &folder, facts.at("pool_files").text(), &mut pool);
     }
     sort_paths(&mut pool);
     let mut pooled = Vec::new();
     for p in &pool {
         pooled.extend_from_slice(&read_bytes(root, p));
     }
-    // The weights are the score's: engine/engine.json's score.weights. The engine refuses to stamp without them.
-    let weights = engine.at("score").at("weights").text();
+    // The weights are the class's score's. The engine refuses to stamp without them.
+    let weights = match of.class.need("files.weights") {
+        Ok(path) => path,
+        Err(why) => panic!("{}", why),
+    };
     if fs::metadata(format!("{}/{}", root, weights)).is_err() {
         panic!("there are no weights at {}, so nothing can be scored", weights);
     }
-    let weights_bytes = read_in(root, weights, &mut read);
+    let weights_bytes = read_in(root, &weights, &mut read);
     let proved = proved(root, &engine, &mut read);
     for path in also {
         read_in(root, path, &mut read);
@@ -266,6 +273,7 @@ pub fn stamp(root: &str, limits: &str, profile: &str, also: &[&str]) -> Value {
         ("bench", s(&format!("{} files of graders@{}", grader.len(), sha::short(&all, digits)))),
         ("pool", s(&format!("{} files@{}", pool.len(), sha::short(&pooled, digits)))),
         ("weights", s(&format!("{}@{}", weights, sha::short(&weights_bytes, digits)))),
+        ("version", s(&format!("{}", engine.at("version").at("bench").int()))),
         ("profile", s(profile)),
         ("inputs", inputs),
         ("proved", proved),
@@ -327,11 +335,29 @@ impl Stage {
     }
 }
 
+/// What a run is of, which the binary finds: the class of the device, the device file, its kept results, and where the
+/// Specification port keeps the class's pin and limits, with its default profile.
+#[derive(Clone)]
+pub struct Setup {
+    pub class: classes::Class,
+    /// The device file, from the root.
+    pub design: String,
+    /// The folder of the device's own kept run, from the root: the class file's `results.device`, or another's.
+    pub results: String,
+    pub pin: String,
+    pub limits: String,
+    pub profile: String,
+}
+
 pub struct Context {
     pub quick: bool,
     pub seed: u64,
     pub root: String,
     pub out: String,
+    pub class: classes::Class,
+    /// The device file's path, and the folder of its kept run, both from the root.
+    pub design: String,
+    pub results: String,
     pub device: Value,
     pub stamp: Value,
     /// The fields every score's stamp must have: engine/engine.json's `stamp.keys`.
@@ -342,18 +368,56 @@ pub struct Context {
 }
 
 impl Context {
-    /// `limits` is the limits file's path from the root, as the Specification port names it, and `profile` the
-    /// Specification's default profile, for the stamp.
-    pub fn new(root: &str, out: &str, quick: bool, seed: u64, limits: &str, profile: &str) -> Context {
+    /// `of` is what the run is of: the device, its class and its class's Specification.
+    pub fn new(root: &str, out: &str, quick: bool, seed: u64, of: &Setup) -> Context {
         Context {
             quick,
             seed,
             root: String::from(root),
             out: String::from(out),
-            device: load(root, "devices/micro-inverter.json"),
-            stamp: stamp(root, limits, profile, &["devices/micro-inverter.json"]),
+            class: of.class.clone(),
+            design: of.design.clone(),
+            results: of.results.clone(),
+            device: load(root, &of.design),
+            stamp: stamp(root, of, &[&of.design]),
             keys: load(root, "engine/engine.json").at("stamp").at("keys").list().iter().map(|k| String::from(k.text())).collect(),
             rules: Err(String::from("the Specification's rules were not read")),
+        }
+    }
+
+    /// The path at a key of the class file, such as `pools.supply`. The binary runs no stage whose class lacks what the
+    /// stage needs (`lacks`), so a stage that asks for more than it said stops here.
+    pub fn file(&self, key: &str) -> String {
+        match self.class.need(key) {
+            Ok(path) => path,
+            Err(why) => panic!("{}", why),
+        }
+    }
+
+    /// Why this class can't run a stage: the first of the `keys` that its class file lacks.
+    pub fn lacks(&self, keys: &[&str]) -> Option<String> {
+        for key in keys {
+            if let Err(why) = self.class.need(key) {
+                return Some(why);
+            }
+        }
+        None
+    }
+
+    /// A file of the device's own kept run, from the root, such as `findings.json`.
+    pub fn kept(&self, name: &str) -> String {
+        format!("{}/{}", self.results, name)
+    }
+
+    /// A path that one of the class's files names. One in the kept run of the class's own device is taken in the kept
+    /// run of the device that this run is of.
+    pub fn named(&self, path: &str) -> String {
+        match self.class.need("results.device") {
+            Ok(own) => match path.strip_prefix(&format!("{}/", own)) {
+                Some(rest) => self.kept(rest),
+                None => String::from(path),
+            },
+            Err(_) => String::from(path),
         }
     }
 
@@ -484,16 +548,16 @@ impl Measure {
     pub fn check(mut self, v: &str) -> Measure { self.check = s(v); self }
 }
 
-/// `common.tester`: catch x (0.7 + 0.3 craft), and the catch. A tester that fails every unit scores 0.
-pub fn tester(right: usize, faulty: usize, false_alarms: usize, sound: usize, craft: f64) -> (f64, f64) {
-    let catch = if faulty > 0 && sound > 0 {
+/// A tester's catch: the share of the faulty units caught, less the share of the sound ones refused, never under 0. A
+/// tester that fails every unit scores 0. Until Bench version 2 it was multiplied by 0.7 + 0.3 x craft, how the answer is
+/// worded.
+pub fn tester(right: usize, faulty: usize, false_alarms: usize, sound: usize) -> f64 {
+    if faulty > 0 && sound > 0 {
         let v = right as f64 / faulty as f64 - false_alarms as f64 / sound as f64;
         if v > 0.0 { v } else { 0.0 }
     } else {
         0.0
-    };
-    let c = if craft < 0.0 { 0.0 } else if craft > 1.0 { 1.0 } else { craft };
-    (catch * (0.7 + 0.3 * c), catch)
+    }
 }
 
 /// `common.coverage`: how often the 90 % ranges held, and the interval score. Each row is (p5, p95, measured).
@@ -513,9 +577,9 @@ pub fn coverage(rows: &[(f64, f64, f64)]) -> Value {
     obj(vec![("inside", i(inside as i64)), ("of", i(n as i64)), ("share", f(inside as f64 / n as f64)), ("interval_score", f(total / n as f64))])
 }
 
-/// A world file of stages 1 to 5: `worlds/<id>.json`.
-pub fn world(root: &str, wid: &str) -> Value {
-    load(root, &format!("worlds/{}.json", wid))
+/// The class's world file of one of stages 1 to 5: its class file's `worlds.<id>`.
+pub fn world(ctx: &Context, wid: &str) -> Value {
+    load(&ctx.root, &ctx.file(&format!("worlds.{}", wid)))
 }
 
 /// How many hex digits a file's hash is cut to in a stamp or a summary's line: engine/engine.json's `stamp.digits`.
@@ -524,9 +588,9 @@ pub fn digits(root: &str) -> usize {
 }
 
 /// The world file by path and hash, for a stage's summary.
-pub fn world_line(root: &str, wid: &str) -> String {
-    let path = format!("worlds/{}.json", wid);
-    format!("{}@{}", path, sha::short(&read_bytes(root, &path), digits(root)))
+pub fn world_line(ctx: &Context, wid: &str) -> String {
+    let path = ctx.file(&format!("worlds.{}", wid));
+    format!("{}@{}", path, sha::short(&read_bytes(&ctx.root, &path), digits(&ctx.root)))
 }
 
 /// Python's `sorted` on floats: ascending, with infinities at the ends. No draw here is NaN.

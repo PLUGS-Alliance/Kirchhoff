@@ -34,12 +34,12 @@ fn chances_as_python_gives_them() {
 }
 
 /// `common.self_test`'s checks of the detection score and the tester, on the expected counts that stages 3 and 4 grade
-/// by: refusing everything or passing everything scores 0, a tester that fails every unit scores 0 however tidy its
-/// papers, and craft moves a perfect catch from 0.7 to 1.
+/// by: refusing everything or passing everything scores 0, and so does a tester that fails every unit. A perfect catch
+/// scores 1, however the plan is worded (Bench version 2).
 #[test]
 fn the_self_test_that_run_py_ran() {
     assert!(chance::detection(0.0, 10, 10.0, 10) == 0.0);
-    assert!(chance::tester(0.0, 10, 10.0, 10, 1.0).0 == 0.0);
-    assert!((chance::tester(10.0, 10, 0.0, 10, 1.0).0 - 1.0).abs() < 1e-12);
-    assert!((chance::tester(10.0, 10, 0.0, 10, 0.0).0 - 0.7).abs() < 1e-12);
+    assert!(chance::tester(0.0, 10, 10.0, 10) == 0.0);
+    assert!(chance::tester(10.0, 10, 0.0, 10) == 1.0);
+    assert!((chance::tester(5.0, 10, 1.0, 10) - 0.4).abs() < 1e-12);
 }

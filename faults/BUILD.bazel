@@ -59,6 +59,7 @@ rattle_binary(
     deps = [
         ":faults",
         "//ask/core:ask_core",
+        "//classes",
         "//pyjson",
         "//run",
         "@rattle//library/std",

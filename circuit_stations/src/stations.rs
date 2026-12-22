@@ -797,7 +797,9 @@ fn dict_has(row: &[(String, Json)], key: &str) -> Option<f64> {
 }
 
 /// Each power part fails shorted while the inverter feeds the mains. The fuse has to melt, or the current has to stay
-/// one that the parts stand. Then each resistor that empties the filter fails open, and the plug is pulled.
+/// one that the parts stand. Then each resistor that empties the filter fails open, and the plug is pulled: the blades
+/// have to be safe to touch in the same time as when the design is whole. Until Bench version 2 that voltage was told
+/// and not judged.
 pub fn broken<S: Solver, L: Limits>(b: &mut Bench<S, L>) -> Result<Option<Station>, Fault> {
     let (design, facts) = (b.design, b.facts);
     let r = design.roles.clone();
@@ -1011,10 +1013,14 @@ pub fn broken<S: Solver, L: Limits>(b: &mut Bench<S, L>) -> Result<Option<Statio
         }
     }
     let answers = solve(b, slow_decks, b.workers);
+    let touch = k!(b.limits.limit("touch_voltage"));
     for key in &slow {
         let answer = need(&answers, key.as_str())?;
         let late = mask(answer.time(), &|x: f64| x > o_after);
         let blades_left = k!(most_size(&numpy::kept(&k!(the_blades(design, answer)), &late)));
+        let part = &key[5..];
+        let places = vec![format!("net:{}", r.line), format!("net:{}", r.neutral), format!("part:{}", part)];
+        findings.push(finding(&places, format!("voltage on the blades 0.1 s after unplugging, with {} open", part).as_str(), blades_left, Num::Float(touch), "V", true));
         figures.push((key.clone(), vec![(String::from("blades_after_100ms"), float(round_to(blades_left, 1)))]));
     }
     let mut open_most = 0.0;
@@ -1036,13 +1042,12 @@ pub fn broken<S: Solver, L: Limits>(b: &mut Bench<S, L>) -> Result<Option<Statio
             });
         }
     }
-    let says = format!(
-        "{} of {} shorts melt the fuse, the slowest after {} ms; with one resistor of the bleeder open the blades have {} V after 0.1 s",
-        melts,
-        runs.len(),
-        fixed(slowest.unwrap_or(0.0), 1),
-        fixed(open_most, 0)
-    );
+    let mut says = format!("{} of {} shorts melt the fuse, the slowest after {} ms; ", melts, runs.len(), fixed(slowest.unwrap_or(0.0), 1));
+    if seen_open {
+        says.push_str(&format!("with one resistor of the bleeder open the blades have {} V after 0.1 s", fixed(open_most, 0)));
+    } else {
+        says.push_str("no resistor empties the filter, so none was opened");
+    }
     let mut all = Vec::new();
     for (key, row) in figures {
         all.push((key, Json::Object(row)));

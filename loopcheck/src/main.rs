@@ -120,23 +120,45 @@ fn names_in(folder: &str, ending: &str, folders_only: bool) -> Vec<String> {
     names
 }
 
-/// `scores()`: every file in which the Bench keeps a score, and the score rows in the stages' logs, by name.
+/// `scores()`: every file in which the Bench keeps a score, and the score rows in the stages' logs, by name, for each
+/// class that has a file: its class file says where its results are.
 fn scores(root: &str) -> Result<Vec<(String, Value)>, Fault> {
     let mut found: Vec<(String, Value)> = Vec::new();
-    for name in names_in(&join(root, "results/bench"), ".json", false) {
-        let place = format!("results/bench/{}", name);
-        found.push((place.clone(), json_of(&read_text(&join(root, &place))?)?));
+    for class in classes::every(root).map_err(Fault)? {
+        scores_of(root, &class, &mut found)?;
     }
-    for place in ["results/micro-inverter/scorecard.json", "results/stages/stages.json"] {
-        let path = join(root, place);
-        if exists(&path) {
-            found.push((String::from(place), json_of(&read_text(&path)?)?));
+    Ok(found)
+}
+
+/// The scores of one class. A class that keeps no results of a kind adds none.
+fn scores_of(root: &str, class: &classes::Class, found: &mut Vec<(String, Value)>) -> Result<(), Fault> {
+    if let Ok(bench) = class.need("results.bench") {
+        for name in names_in(&join(root, &bench), ".json", false) {
+            let place = format!("{}/{}", bench, name);
+            found.push((place.clone(), json_of(&read_text(&join(root, &place))?)?));
         }
     }
-    let stages = join(root, "results/stages");
+    let kept_stages = class.need("results.stages");
+    let mut wholes = Vec::new();
+    if let Ok(device) = class.need("results.device") {
+        wholes.push(format!("{}/scorecard.json", device));
+    }
+    if let Ok(stages) = &kept_stages {
+        wholes.push(format!("{}/stages.json", stages));
+    }
+    for place in wholes {
+        let path = join(root, &place);
+        if exists(&path) {
+            found.push((place, json_of(&read_text(&path)?)?));
+        }
+    }
+    let Ok(kept_stages) = kept_stages else {
+        return Ok(());
+    };
+    let stages = join(root, &kept_stages);
     let folders = names_in(&stages, "", true);
     for folder in &folders {
-        let place = format!("results/stages/{}/summary.json", folder);
+        let place = format!("{}/{}/summary.json", kept_stages, folder);
         let path = join(root, &place);
         if exists(&path) {
             found.push((place, json_of(&read_text(&path)?)?));
@@ -144,7 +166,7 @@ fn scores(root: &str) -> Result<Vec<(String, Value)>, Fault> {
     }
     for folder in &folders {
         for name in names_in(&join(&stages, folder), ".jsonl", false) {
-            let place = format!("results/stages/{}/{}", folder, name);
+            let place = format!("{}/{}/{}", kept_stages, folder, name);
             let text = read_text(&join(root, &place))?;
             let mut number = 0;
             for line in pyjson::splitlines(&text) {
@@ -164,7 +186,7 @@ fn scores(root: &str) -> Result<Vec<(String, Value)>, Fault> {
             }
         }
     }
-    Ok(found)
+    Ok(())
 }
 
 /// The fields every score's stamp must have: engine/engine.json's `stamp.keys`, written there once.

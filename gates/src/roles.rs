@@ -54,6 +54,13 @@ pub struct Roles {
     pub store_winding: String,
     /// `builder.derive.shunt_type`: the type that the builder gives a shunt.
     pub shunt_type: String,
+    /// `roles.beyond`: the nets that a relay has to part from the mains, and what they are called.
+    pub beyond: Vec<String>,
+    pub beyond_called: String,
+    /// `reference_types.figures`: what a part of a kind bears where its type doesn't say: the kind, the figure, the value.
+    pub figures: Vec<(String, String, f64)>,
+    /// The names that the class's files don't give, as `roles.link`. A check that asks for one is refused by that name.
+    pub missing: Vec<String>,
 }
 
 fn found<'a>(file: &'a Json, keys: &[&str], whose: &str) -> Result<&'a Json, String> {
@@ -81,74 +88,146 @@ fn words(file: &Json, keys: &[&str], whose: &str) -> Result<Vec<String>, String>
     Ok(out)
 }
 
+/// Reads the names, and keeps a list of those that aren't there. A class has the names that its own checks ask for, and no
+/// more: a smart plug has no link. So a name that is missing is refused by the check that wants it, and not here. A name of
+/// the wrong shape is refused at once.
+struct Reader<'a> {
+    file: &'a Json,
+    whose: &'static str,
+    missing: Vec<String>,
+}
+
+impl<'a> Reader<'a> {
+    fn lacks(&mut self, keys: &[&str]) -> bool {
+        if path(self.file, keys).is_ok() {
+            return false;
+        }
+        self.missing.push(format!("{} has no {}", self.whose, keys.join(".")));
+        true
+    }
+
+    fn word(&mut self, keys: &[&str]) -> Result<String, String> {
+        if self.lacks(keys) { Ok(String::new()) } else { word(self.file, keys, self.whose) }
+    }
+
+    fn words(&mut self, keys: &[&str]) -> Result<Vec<String>, String> {
+        if self.lacks(keys) { Ok(Vec::new()) } else { words(self.file, keys, self.whose) }
+    }
+}
+
 impl Roles {
-    /// The names, from bench/family.json and bench/circuit.json.
+    /// The names, from bench/family.json and bench/circuit.json, or from another class's own two.
     pub fn from_json(family: &Json, circuit: &Json) -> Result<Roles, String> {
-        let whose = "bench/family.json";
-        let drive_pins = words(family, &["roles", "drive_pins"], whose)?;
-        let mut relay_drive = None;
-        for pin in words(family, &["pins", "relay"], whose)? {
-            if relay_drive.is_none() && drive_pins.contains(&pin) {
-                relay_drive = Some(pin);
+        let whose = "the class's file of roles";
+        let mut f = Reader { file: family, whose, missing: Vec::new() };
+        let mut reads = Reader { file: circuit, whose: "the class's circuit facts", missing: Vec::new() };
+        let mut relay_drive = String::new();
+        if !f.lacks(&["roles", "drive_pins"]) && !f.lacks(&["pins", "relay"]) {
+            let drive_pins = f.words(&["roles", "drive_pins"])?;
+            for pin in f.words(&["pins", "relay"])? {
+                if relay_drive.is_empty() && drive_pins.contains(&pin) {
+                    relay_drive = pin;
+                }
+            }
+            if relay_drive.is_empty() {
+                return Err(format!("{}: no pin of pins.relay is in roles.drive_pins", whose));
             }
         }
-        let relay_drive = match relay_drive {
-            Some(pin) => pin,
-            None => return Err(format!("{}: no pin of pins.relay is in roles.drive_pins", whose)),
-        };
-        let mut read_panel = None;
-        for read in items(found(family, &["sense", "reads"], whose)?) {
-            if text_at(&read, "name") == Some("panel") {
-                if let Some(pin) = text_at(&read, "pin") {
-                    read_panel = Some(String::from(pin));
+        let mut read_panel = String::new();
+        if !f.lacks(&["sense", "reads"]) {
+            for read in items(found(family, &["sense", "reads"], whose)?) {
+                if text_at(&read, "name") == Some("panel") {
+                    if let Some(pin) = text_at(&read, "pin") {
+                        read_panel = String::from(pin);
+                    }
+                }
+            }
+            if read_panel.is_empty() {
+                return Err(format!("{}: sense.reads has no pin for the panel", whose));
+            }
+        }
+        // Nothing needs these two of every class. A type that says its kind needs no `stand_for`, and one that says its
+        // figures needs no `figures`; `Circuit::figure_of` refuses a figure that neither gives.
+        let mut stands_for = Vec::new();
+        if let Ok(all) = path(family, &["reference_types", "stand_for"]) {
+            for (name, said) in crate::data::fields(all) {
+                match text(&said) {
+                    Some(kind) => stands_for.push((name, String::from(kind))),
+                    None => return Err(format!("{}: reference_types.stand_for.{} is no name", whose, name)),
                 }
             }
         }
-        let read_panel = match read_panel {
-            Some(pin) => pin,
-            None => return Err(format!("{}: sense.reads has no pin for the panel", whose)),
-        };
-        let mut stands_for = Vec::new();
-        for (name, said) in crate::data::fields(found(family, &["reference_types", "stand_for"], whose)?) {
-            match text(&said) {
-                Some(kind) => stands_for.push((name, String::from(kind))),
-                None => return Err(format!("{}: reference_types.stand_for.{} is no name", whose, name)),
+        let mut figures = Vec::new();
+        if let Ok(all) = path(family, &["reference_types", "figures"]) {
+            for (kind, given) in crate::data::fields(all) {
+                for (name, value) in crate::data::fields(&given) {
+                    figures.push((kind.clone(), name, crate::amount::si(&value)?));
+                }
             }
         }
-        let coil = words(family, &["reference_types", "relay_coil"], whose)?;
-        if coil.len() != 2 {
+        let coil = f.words(&["reference_types", "relay_coil"])?;
+        if coil.len() != 2 && coil.len() != 0 {
             return Err(format!("{}: reference_types.relay_coil names two pins", whose));
         }
-        let reads = "bench/circuit.json";
-        Ok(Roles {
-            panel: word(family, &["roles", "panel"], whose)?,
-            panel_return: word(family, &["roles", "panel_return"], whose)?,
-            line: word(family, &["roles", "line"], whose)?,
-            neutral: word(family, &["roles", "neutral"], whose)?,
-            link: word(family, &["roles", "link"], whose)?,
-            link_return: word(family, &["roles", "link_return"], whose)?,
-            bridge_return: word(family, &["roles", "bridge_return"], whose)?,
-            gate_pin: word(family, &["roles", "gate_pin"], whose)?,
-            path: words(family, &["roles", "path"], whose)?,
+        let relay_coil = if coil.len() == 2 { (coil[0].clone(), coil[1].clone()) } else { (String::new(), String::new()) };
+        let mut roles = Roles {
+            panel: f.word(&["roles", "panel"])?,
+            panel_return: f.word(&["roles", "panel_return"])?,
+            line: f.word(&["roles", "line"])?,
+            neutral: f.word(&["roles", "neutral"])?,
+            link: f.word(&["roles", "link"])?,
+            link_return: f.word(&["roles", "link_return"])?,
+            bridge_return: f.word(&["roles", "bridge_return"])?,
+            gate_pin: f.word(&["roles", "gate_pin"])?,
+            path: f.words(&["roles", "path"])?,
             relay_drive,
-            ground: word(family, &["sense", "ground"], whose)?,
-            supply: word(family, &["sense", "supply"], whose)?,
-            current: word(family, &["sense", "current"], whose)?,
-            heat: word(family, &["sense", "heat"], whose)?,
+            ground: f.word(&["sense", "ground"])?,
+            supply: f.word(&["sense", "supply"])?,
+            current: f.word(&["sense", "current"])?,
+            heat: f.word(&["sense", "heat"])?,
             read_panel,
-            read_line: word(circuit, &["nets", "reads", "line"], reads)?,
-            read_neutral: word(circuit, &["nets", "reads", "neutral"], reads)?,
-            read_link: word(circuit, &["nets", "reads", "link"], reads)?,
-            drive_ground: word(family, &["board", "drive_ground"], whose)?,
-            stop_pin: word(family, &["board", "chip", "stop"], whose)?,
-            reset_pin: word(family, &["board", "chip", "reset"], whose)?,
-            start_pin: word(family, &["board", "chip", "start"], whose)?,
+            read_line: reads.word(&["nets", "reads", "line"])?,
+            read_neutral: reads.word(&["nets", "reads", "neutral"])?,
+            read_link: reads.word(&["nets", "reads", "link"])?,
+            drive_ground: f.word(&["board", "drive_ground"])?,
+            stop_pin: f.word(&["board", "chip", "stop"])?,
+            reset_pin: f.word(&["board", "chip", "reset"])?,
+            start_pin: f.word(&["board", "chip", "start"])?,
             stands_for,
-            crystal: word(family, &["reference_types", "crystal"], whose)?,
-            relay_coil: (coil[0].clone(), coil[1].clone()),
-            store_winding: word(family, &["reference_types", "store_winding"], whose)?,
-            shunt_type: word(family, &["builder", "derive", "shunt_type"], whose)?,
-        })
+            crystal: f.word(&["reference_types", "crystal"])?,
+            relay_coil,
+            store_winding: f.word(&["reference_types", "store_winding"])?,
+            shunt_type: f.word(&["builder", "derive", "shunt_type"])?,
+            beyond: f.words(&["roles", "beyond", "nets"])?,
+            beyond_called: f.word(&["roles", "beyond", "called"])?,
+            figures,
+            missing: Vec::new(),
+        };
+        roles.missing = f.missing;
+        roles.missing.extend(reads.missing);
+        Ok(roles)
+    }
+
+    /// Refuses a check whose names the class's files don't give. `asks` are their paths, such as `roles.link`.
+    pub fn needs(&self, check: &str, asks: &[&str]) -> Result<(), String> {
+        for ask in asks {
+            for lack in &self.missing {
+                if lack.ends_with(&format!(" has no {}", ask)) {
+                    return Err(format!("{}, and the check {} asks for it", lack, check));
+                }
+            }
+        }
+        Ok(())
+    }
+
+    /// Refuses a class that lacks any name: the control board's rules ask for them all but `roles.beyond`.
+    pub fn whole(&self) -> Result<(), String> {
+        for lack in &self.missing {
+            if !lack.contains(" roles.beyond.") {
+                return Err(lack.clone());
+            }
+        }
+        Ok(())
     }
 
     /// The kinds of `path`, as the circuit's questions take them.

@@ -92,7 +92,7 @@ fn main() {
         Ok(root) => root,
         Err(why) => stop(why.0),
     };
-    let facts = match firmware_build::facts(&root) {
+    let facts = match firmware_build::facts(&root, given.word(2)) {
         Ok(facts) => facts,
         Err(why) => stop(why),
     };
@@ -113,7 +113,7 @@ fn main() {
         asked.cache = String::from(word);
     }
     asked.settings = settings(&arguments[1..]);
-    let spec = match spec_pinned::load(&root, None, false) {
+    let spec = match spec_pinned::load_for(&root, &asked.device, false) {
         Ok(spec) => spec,
         Err(why) => stop(why.0),
     };

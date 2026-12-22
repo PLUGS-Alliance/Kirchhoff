@@ -437,12 +437,12 @@ fn main() {
         Err(why) => stop(why.0),
     };
     let spoiled = or_stop(loaded(&or_stop(pypath::read_text(&join(&root, "tests/spoiled.json"))), "tests/spoiled.json"));
-    let spec = match spec_pinned::load(&root, None, false) {
+    let design = join(&root, &or_stop(text_of(&spoiled, "design")));
+    let spec = match spec_pinned::load_for(&root, &design, false) {
         Ok(spec) => spec,
         Err(why) => stop(why.0),
     };
-    // bench/spec.py's `composed_path` writes to out/composed/ by default.
-    let design = join(&root, &or_stop(text_of(&spoiled, "design")));
+    // As bench/spec.py's `composed_path` did, it writes to out/composed/.
     let device = or_stop(firmware_build::composed(&spec, &design, &join(&root, "out/composed")));
     let Some(twin) = arguments.get(1) else {
         stop(String::from("IndexError: list index out of range"));

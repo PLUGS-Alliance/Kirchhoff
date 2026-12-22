@@ -18,6 +18,8 @@ pub struct BoardFacts {
     pub(crate) ties: f64,
     people: f64,
     degree: f64,
+    /// F: what a relay's coil and its transistor hold by themselves.
+    stray: f64,
     bodies: Vec<(String, f64, f64)>,
     pub(crate) orders: Vec<(String, String, String)>,
     pub(crate) reads: Vec<(String, String, String)>,
@@ -74,7 +76,7 @@ impl BoardFacts {
         for (name, row) in rows_of(file, "reads")? {
             reads.push((name, word(&row, 0)?, word(&row, 1)?));
         }
-        Ok(BoardFacts { gate_charge, ties: value_of(file, "ties")?, people: value_of(file, "people")?, degree: value_of(file, "degree")?, bodies, orders, reads })
+        Ok(BoardFacts { gate_charge, ties: value_of(file, "ties")?, people: value_of(file, "people")?, degree: value_of(file, "degree")?, stray: value_of(file, "stray")?, bodies, orders, reads })
     }
 
     /// What a gate of this kind takes at 12 V.
@@ -118,6 +120,146 @@ pub struct Listed {
     pub name: String,
     pub role: String,
     pub min: Option<Json>,
+    pub max: Option<Json>,
+}
+
+/// What a coil does to the transistor that lets it go.
+struct LetGo {
+    transistor: String,
+    drain: Net,
+    volts: f64,
+    stands: f64,
+}
+
+/// The most that the transistor of a relay's coil sees when it turns off, and what its sheet lets it stand. The coil goes
+/// on pushing its current, I = V / R, into whatever is beside it:
+///
+/// - a diode to the supply: V, the diode's own drop, and I times the resistor in series with it
+/// - a clamp (tvs or varistor): the voltage that its sheet says, on top of V if it leads to the supply
+/// - a resistor alone: V + I R
+/// - a capacitor, with or without a resistor: at most V + I R + I sqrt(L / C), when all of the coil's energy goes into it
+/// - nothing: the same, with the few picofarads that the coil and the transistor have themselves, so far past any rating
+///
+/// The gentlest of them counts. `None` when a figure that this needs is not stated: the supply's most, the coil's ohms or
+/// henries, or what the drain stands.
+fn let_go(b: &Board, relay: &Part, one: &Net, other: &Net) -> Result<Option<LetGo>, String> {
+    let c = b.c;
+    for name in c.of(&["fet-small"]) {
+        let q = match c.part(name.as_str()) {
+            Some(found) => found,
+            None => continue,
+        };
+        let (drain_pin, source_pin) = c.kinds.end_pins(q.kind.as_str())?;
+        let drain = q.pin_strict(drain_pin.as_str())?;
+        let top = if drain == *one {
+            other.clone()
+        } else if drain == *other {
+            one.clone()
+        } else {
+            continue;
+        };
+        let source = q.pin_strict(source_pin.as_str())?;
+        let mut stands = None;
+        for pin in listed_pins(c, q)? {
+            if pin.name == drain_pin {
+                if let Some(most) = &pin.max {
+                    stands = Some(si(most)?);
+                }
+            }
+        }
+        let (Some(stands), Some(volts), Some(ohms), Some(henries)) = (stands, supply_most(b, &top)?, c.find_figure(relay, "coil")?, c.find_figure(relay, "coil_henries")?) else {
+            return Ok(None);
+        };
+        let amps = volts / ohms;
+        let mut most = volts + amps * (henries / b.facts.stray).sqrt();
+        for (end, above) in [(&top, volts), (&source, 0.0)] {
+            // From the drain to this end: straight, or with one resistor before or after.
+            let mut paths = vec![(drain.clone(), end.clone(), 0.0)];
+            for r in &b.resistors {
+                if r.between(&drain, end) {
+                    let level = volts + amps * r.ohms;
+                    if end == &top && level < most {
+                        most = level;
+                    }
+                } else if r.touches(&drain) {
+                    paths.push((r.other(&drain), end.clone(), r.ohms));
+                } else if r.touches(end) {
+                    paths.push((drain.clone(), r.other(end), r.ohms));
+                }
+            }
+            for (from, to, series) in &paths {
+                let mut held = 0.0;
+                for cap in &b.caps {
+                    if cap.between(from, to) {
+                        held += b.farads_of(&cap.part)?;
+                    }
+                }
+                if held > 0.0 {
+                    let level = volts + amps * series + amps * (henries / held).sqrt();
+                    if level < most {
+                        most = level;
+                    }
+                }
+                for d in c.of(&["diode", "tvs", "varistor"]) {
+                    let Some(found) = c.part(d.as_str()) else {
+                        continue;
+                    };
+                    let (a, k) = found.ends()?;
+                    let drop = if found.kind.as_str() == "diode" {
+                        if a != *from || k != *to {
+                            continue; // the other way round, it takes nothing from the coil
+                        }
+                        c.figure_or(found, "forward", 1.5)? + amps * c.figure_or(found, "slope", 0.0)?
+                    } else if Nets::pair(&a, &k).same(&Nets::pair(from, to)) {
+                        c.figure(found, "clamp")?
+                    } else {
+                        continue;
+                    };
+                    let level = above + drop + amps * series;
+                    if level < most {
+                        most = level;
+                    }
+                }
+            }
+        }
+        return Ok(Some(LetGo { transistor: q.name.clone(), drain, volts: most, stands }));
+    }
+    Ok(None)
+}
+
+/// The most that a net can have, from the outputs that feed it: each one's stated most, through small resistors, fuses
+/// and diodes. `None` when nothing that states it does.
+fn supply_most(b: &Board, at: &Net) -> Result<Option<f64>, String> {
+    let c = b.c;
+    let mut near = b.passes()?;
+    for name in c.of(&["diode"]) {
+        if let Some(p) = c.part(name.as_str()) {
+            let (a, k) = p.ends()?;
+            near.push(Edge { part: p.name.clone(), a, b: k, ohms: 0.0 });
+        }
+    }
+    let mut found: Option<f64> = None;
+    // Straight, or through small resistors and fuses; through a diode only when nothing nearer states it.
+    for through in [b.passes()?, near] {
+        if found.is_some() {
+            break;
+        }
+        let reach = walk(at, &through);
+        for i in 0..c.parts.len() {
+            for pin in &b.listed[i] {
+                if pin.role.as_str() == "power_out" && reach.has(&c.parts[i].pin(pin.name.as_str())) {
+                    if let Some(said) = &pin.max {
+                        let most = si(said)?;
+                        found = Some(match found {
+                            Some(before) if before > most => before,
+                            _ => most,
+                        });
+                    }
+                }
+            }
+        }
+    }
+    Ok(found)
 }
 
 /// Every net that can be reached from one, through the parts that `through` lets pass.
@@ -263,7 +405,7 @@ fn listed_pins(c: &Circuit, p: &Part) -> Result<Vec<Listed>, String> {
                 Some(t) => String::from(t),
                 None => return Err(String::from("KeyError: 'role'")),
             };
-            out.push(Listed { name, role, min: pin.get("min").cloned() });
+            out.push(Listed { name, role, min: pin.get("min").cloned(), max: pin.get("max").cloned() });
         }
     }
     Ok(out)
@@ -346,6 +488,8 @@ impl Mains {
 
 /// The control board's rules, with `limits` the Specification port under the run's profile.
 pub fn small<L: Limits>(c: &Circuit, facts: &BoardFacts, limits: &L) -> Result<Station, String> {
+    // These rules look at the whole control board, so they ask for every name that a class can give.
+    c.roles.whole()?;
     let mains = Mains::read(limits)?;
     let mut listed = Vec::new();
     for p in &c.parts {
@@ -490,36 +634,21 @@ fn rules(b: &mut Board) -> Result<(), String> {
         }
     }
 
-    // 4. Each coil of a relay has a diode that takes its current when the transistor lets go.
+    // 4. When a transistor lets a relay's coil go, it stands the voltage that the coil makes, whatever takes the coil's
+    // energy: a diode, a clamp or a snubber. Until Bench version 2 the rule asked for the diode itself.
     for name in c.of(&["relay"]) {
         let p = match c.part(name.as_str()) {
             Some(found) => found,
             None => continue,
         };
-        let mut top = p.pin(r.relay_coil.0.as_str());
-        let mut bottom = p.pin(r.relay_coil.1.as_str());
-        if truthy(&top) && truthy(&bottom) {
-            let mut switched = Nets::new();
-            for q in c.of(&["fet-small"]) {
-                if let Some(found) = c.part(q.as_str()) {
-                    switched.add(&found.pin_strict(c.kinds.end_pins(found.kind.as_str())?.0.as_str())?);
-                }
+        let one = p.pin(r.relay_coil.0.as_str());
+        let other = p.pin(r.relay_coil.1.as_str());
+        if truthy(&one) && truthy(&other) {
+            let seen = let_go(b, p, &one, &other)?;
+            match seen {
+                Some(seen) => b.add(vec![on_part(&name), on_part(&seen.transistor), on_net(&seen.drain)], String::from("the most that its transistor sees when it lets the coil go"), seen.volts, seen.stands, "V", true),
+                None => b.add(vec![on_part(&name)], String::from("whether the most that its transistor sees when it lets the coil go can be worked out"), 0.0, 1.0, "", false),
             }
-            if switched.has(&top) && !switched.has(&bottom) {
-                let swap = top.clone();
-                top = bottom.clone();
-                bottom = swap;
-            }
-            let mut count = 0.0;
-            for d in c.of(&["diode"]) {
-                if let Some(found) = c.part(d.as_str()) {
-                    let (a, k) = found.ends()?;
-                    if a == bottom && k == top {
-                        count += 1.0;
-                    }
-                }
-            }
-            b.add(vec![on_part(&name), on_net(&bottom)], String::from("diodes beside its coil"), count, 1.0, "", false);
         }
     }
 
@@ -839,7 +968,7 @@ fn rules(b: &mut Board) -> Result<(), String> {
             "leads to a return",
             "whether something feeds",
             "loses in a half-cycle",
-            "diodes beside its coil",
+            "sees when it lets the coil go",
             "the current amplifier gives",
             if divider { "a divider leads" } else { "the most that comes to the pin" },
             "hold its gate off",

@@ -8,6 +8,7 @@ rattle_library(
     proved = False,
     visibility = ["//visibility:public"],
     deps = [
+        "//classes",
         "//json",
         "//run",
         "//spec/core:spec_core",

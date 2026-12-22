@@ -1,6 +1,6 @@
 //! What stages 1 to 5 share, as `stages/bench_device.py` and `stages/common.py` hold it: the device's files, the twin's
 //! findings, a figure's number, a mark's order, the kept answers of models and the hash of the prompt they answered.
-use place::common;
+use place::common::{self, Context};
 use place::sha;
 use place::value::{self, f, obj, s, Value};
 
@@ -10,19 +10,19 @@ pub fn load(root: &str, path: &str) -> Value {
 }
 
 /// The catalogue's parts, by key.
-pub fn catalogue(root: &str) -> Value {
-    load(root, "bench/catalogue/parts.json").at("parts").clone()
+pub fn catalogue(ctx: &Context) -> Value {
+    load(&ctx.root, &ctx.file("files.catalogue")).at("parts").clone()
 }
 
-/// `results/micro-inverter/<name>.json`: the materials file, or the filled box's.
-pub fn materials(root: &str, name: &str) -> Value {
-    load(root, &format!("results/micro-inverter/{}.json", name))
+/// `<name>.json` of the device's kept run: the materials file, or the filled box's.
+pub fn materials(ctx: &Context, name: &str) -> Value {
+    load(&ctx.root, &ctx.kept(&format!("{}.json", name)))
 }
 
 /// The twin's findings, by station: the key `station` of each station of `findings.json`, in its order.
-pub fn findings(root: &str) -> Value {
+pub fn findings(ctx: &Context) -> Value {
     let mut out = Vec::new();
-    for station in load(root, "results/micro-inverter/findings.json").at("stations").list() {
+    for station in load(&ctx.root, &ctx.kept("findings.json")).at("stations").list() {
         out.push((String::from(station.at("station").text()), station.clone()));
     }
     Value::Obj(out)
@@ -98,8 +98,9 @@ fn heat_line(line: &str) -> Option<(String, f64, f64)> {
 
 /// Each part's temperature from the heat station, and its ceiling, from the verdicts of the twin's full run, in the
 /// order a Python dict keeps them.
-pub fn heat_rows(root: &str) -> Result<Vec<(String, f64, f64)>, String> {
-    let text = common::read(root, "results/micro-inverter/verdicts.txt");
+pub fn heat_rows(ctx: &Context) -> Result<Vec<(String, f64, f64)>, String> {
+    let path = ctx.kept("verdicts.txt");
+    let text = common::read(&ctx.root, &path);
     let mut rows: Vec<(String, f64, f64)> = Vec::new();
     let mut inside = false;
     for line in text.lines() {
@@ -125,7 +126,7 @@ pub fn heat_rows(root: &str) -> Result<Vec<(String, f64, f64)>, String> {
         }
     }
     if rows.len() == 0 {
-        return Err(String::from("the heat station left no temperatures in results/micro-inverter/verdicts.txt"));
+        return Err(format!("the heat station left no temperatures in {}", path));
     }
     Ok(rows)
 }
@@ -217,14 +218,19 @@ pub fn asked_before(kept: &Value, prompt: &str) -> bool {
     }
 }
 
-/// The kept answers of models for a stage, `results/stages/NN-name/answers/*.json`, in the order of their paths.
-pub fn kept_answers(root: &str, n: i64, name: &str) -> Vec<Value> {
-    let pattern = format!("results/stages/{:02}-{}/answers/*.json", n, name);
-    let mut paths = common::glob_one(root, &pattern);
+/// The folder of a stage's kept answers, from the root: `NN-name/answers` in the class's `results.stages`.
+pub fn answers(ctx: &Context, n: i64, name: &str) -> String {
+    format!("{}/{:02}-{}/answers", ctx.file("results.stages"), n, name)
+}
+
+/// The kept answers of models for a stage, in the order of their paths.
+pub fn kept_answers(ctx: &Context, n: i64, name: &str) -> Vec<Value> {
+    let pattern = format!("{}/*.json", answers(ctx, n, name));
+    let mut paths = common::glob_one(&ctx.root, &pattern);
     common::sort_paths(&mut paths);
     let mut out = Vec::new();
     for path in paths {
-        out.push(load(root, &path));
+        out.push(load(&ctx.root, &path));
     }
     out
 }

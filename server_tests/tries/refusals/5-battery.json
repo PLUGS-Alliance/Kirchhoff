@@ -1,0 +1,129 @@
+{
+ "about": "A battery's nets have to be battery nets, and a fuse has to feed each of them. The board `pack` is a battery, a fuse and a load, with the values in `with`.",
+ "boards": {
+  "pack": {"defaults": {"bat": "battery", "after": "battery", "ground": "battery", "is_battery": true, "volts": 58.4, "load": "BAT_F", "bat_to": 32, "bat_down": 12.5, "fused_to": 72}, "calls": [
+   ["new_board", {"name": "pack", "width": 100, "height": 80}],
+   ["add_net", {"name": "BAT", "kind": {"$": "bat"}}],
+   ["add_net", {"name": "BAT_F", "kind": {"$": "after"}}],
+   ["add_net", {"name": "GND", "kind": {"$": "ground"}}],
+   ["define_device", {"name": "cells", "source": "test", "battery": {"$": "is_battery"}, "ground": "N", "pins": [{"number": "P", "role": "power_out", "min_v": 40, "max_v": {"$": "volts"}}, {"number": "N", "role": "power_return"}]}],
+   ["define_device", {"name": "two", "source": "test", "pins": [{"number": "1", "role": "passive"}, {"number": "2", "role": "passive"}]}],
+   ["set_level", {"net": "GND", "min_v": 0, "max_v": 0, "why": "the reference"}],
+   ["define_footprint", {"name": "fJ1", "pads": [{"pin": "P", "x": 10, "y": 10, "w": 3, "h": 3, "drill": 1.3}, {"pin": "N", "x": 10, "y": 62, "w": 3, "h": 3, "drill": 1.3}]}],
+   ["add_part", {"name": "J1", "device": "cells", "footprint": "fJ1", "pins": {"P": "BAT", "N": "GND"}}],
+   ["place_part", {"part": "J1", "x": 0, "y": 0}],
+   ["define_footprint", {"name": "fF1", "pads": [{"pin": "1", "x": 30, "y": 10, "w": 3, "h": 3, "drill": 1.3}, {"pin": "2", "x": 50, "y": 10, "w": 3, "h": 3, "drill": 1.3}]}],
+   ["add_part", {"name": "F1", "device": "two", "footprint": "fF1", "pins": {"1": "BAT", "2": "BAT_F"}}],
+   ["place_part", {"part": "F1", "x": 0, "y": 0}],
+   ["define_footprint", {"name": "fO1", "pads": [{"pin": "1", "x": 70, "y": 10, "w": 3, "h": 3, "drill": 1.3}, {"pin": "2", "x": 70, "y": 62, "w": 3, "h": 3, "drill": 1.3}]}],
+   ["add_part", {"name": "O1", "device": "two", "footprint": "fO1", "pins": {"1": {"$": "load"}, "2": "GND"}}],
+   ["place_part", {"part": "O1", "x": 0, "y": 0}],
+   ["add_plate", {"net": "BAT", "x0": 8, "y0": 8, "x1": {"$": "bat_to"}, "y1": {"$": "bat_down"}}],
+   ["add_plate", {"net": "BAT_F", "x0": 48, "y0": 8, "x1": {"$": "fused_to"}, "y1": 12.5}],
+   ["add_plate", {"net": "GND", "x0": 8, "y0": 60, "x1": 72, "y1": 69}]
+  ]}
+ },
+ "sessions": [
+  {"log": "p", "steps": [
+   {"calls": "pack"},
+   {"call": "add_path", "args": {"part": "F1", "a": "1", "b": "2", "fuse_amps": 15}},
+   {"try": "a battery with a fuse of 15 A", "call": "release", "answers": "Every check passes"}
+  ]},
+  {"log": "p", "steps": [
+   {"calls": "pack"},
+   {"call": "add_path", "args": {"part": "F1", "a": "1", "b": "2"}},
+   {"try": "a battery with a plain wire where its fuse should be", "call": "release", "answers": "a battery gets to BAT with no fuse in between"}
+  ]},
+  {"log": "p", "steps": [
+   {"calls": "pack"},
+   {"call": "add_path", "args": {"part": "F1", "a": "1", "b": "2", "fuse_amps": 15}},
+   {"call": "define_footprint", "args": {"name": "fO2", "pads": [{"pin": "1", "x": 20, "y": 30, "w": 3, "h": 3, "drill": 1.3}, {"pin": "2", "x": 20, "y": 50, "w": 3, "h": 3, "drill": 1.3}]}},
+   {"call": "add_part", "args": {"name": "O2", "device": "two", "footprint": "fO2", "pins": {"1": "BAT", "2": "GND"}}},
+   {"call": "place_part", "args": {"part": "O2", "x": 0, "y": 0}},
+   {"try": "a battery with a load before its fuse", "call": "release", "answers": "a battery gets to BAT with no fuse in between"}
+  ]},
+  {"log": "p", "steps": [
+   {"calls": "pack"},
+   {"call": "add_path", "args": {"part": "F1", "a": "1", "b": "2", "fuse_amps": 15}},
+   {"call": "define_device", "args": {"name": "chip", "source": "test", "pins": [{"number": "1", "role": "power_in"}, {"number": "2", "role": "power_return"}, {"number": "3", "role": "unused"}]}},
+   {"call": "define_footprint", "args": {"name": "fU1", "pads": [{"pin": "1", "x": 20, "y": 30, "w": 3, "h": 3, "drill": 1.3}, {"pin": "2", "x": 20, "y": 50, "w": 3, "h": 3, "drill": 1.3}, {"pin": "3", "x": 30, "y": 40, "w": 3, "h": 3, "drill": 1.3}]}},
+   {"call": "add_part", "args": {"name": "U1", "device": "chip", "footprint": "fU1", "pins": {"1": "BAT", "2": "GND", "3": null}}},
+   {"call": "place_part", "args": {"part": "U1", "x": 0, "y": 0}},
+   {"try": "a battery with a chip before its fuse", "call": "release", "answers": "a battery gets to BAT with no fuse in between"}
+  ]},
+  {"log": "p", "steps": [
+   {"calls": "pack", "with": {"bat_down": 11}},
+   {"call": "add_path", "args": {"part": "F1", "a": "1", "b": "2", "fuse_amps": 15}},
+   {"try": "copper before the fuse that is too narrow for it", "call": "release", "answers": "plate1 on BAT is too narrow"}
+  ]},
+  {"log": "p", "steps": [
+   {"calls": "pack"},
+   {"call": "add_path", "args": {"part": "F1", "a": "1", "b": "2", "fuse_amps": 25}},
+   {"try": "a fuse past the copper table", "call": "release", "answers": "add up to more than the copper table covers"}
+  ]},
+  {"log": "p", "steps": [
+   {"calls": "pack", "with": {"bat": "low", "after": "low", "ground": "low"}},
+   {"call": "add_path", "args": {"part": "F1", "a": "1", "b": "2", "fuse_amps": 15}},
+   {"try": "a battery on low nets", "call": "release", "answers": "J1.P is a battery's own pin and BAT is a low net"}
+  ]},
+  {"log": "p", "steps": [
+   {"calls": "pack", "with": {"ground": "low"}},
+   {"call": "add_path", "args": {"part": "F1", "a": "1", "b": "2", "fuse_amps": 15}},
+   {"try": "a battery whose return is a low net", "call": "release", "answers": "J1.N is a battery's own pin and GND is a low net"}
+  ]},
+  {"log": "p", "steps": [
+   {"calls": "pack", "with": {"is_battery": false}},
+   {"call": "add_path", "args": {"part": "F1", "a": "1", "b": "2", "fuse_amps": 15}},
+   {"try": "battery nets with no battery", "call": "release", "answers": "BAT is a battery net, and no part is a battery"}
+  ]},
+  {"log": "p", "steps": [
+   {"calls": "pack", "with": {"volts": 75}},
+   {"call": "add_path", "args": {"part": "F1", "a": "1", "b": "2", "fuse_amps": 15}},
+   {"try": "a battery of 75 V", "call": "release", "answers": "they have to stay within 60 V of each other"}
+  ]},
+  {"log": "p", "steps": [
+   {"calls": "pack"},
+   {"call": "add_path", "args": {"part": "F1", "a": "1", "b": "2", "fuse_amps": 15}},
+   {"call": "define_footprint", "args": {"name": "fJ2", "pads": [{"pin": "P", "x": 20, "y": 30, "w": 3, "h": 3, "drill": 1.3}, {"pin": "N", "x": 20, "y": 50, "w": 3, "h": 3, "drill": 1.3}]}},
+   {"call": "add_part", "args": {"name": "J2", "device": "cells", "footprint": "fJ2", "pins": {"P": "BAT_F", "N": "GND"}}},
+   {"call": "place_part", "args": {"part": "J2", "x": 0, "y": 0}},
+   {"try": "a second battery, after the first one's fuse", "call": "release", "answers": "a battery gets to BAT_F with no fuse in between"}
+  ]},
+  {"log": "p", "steps": [
+   {"calls": "pack"},
+   {"call": "add_path", "args": {"part": "F1", "a": "1", "b": "2", "fuse_amps": 15}},
+   {"call": "add_net", "args": {"name": "OUT", "kind": "low"}},
+   {"call": "define_footprint", "args": {"name": "fL1", "pads": [{"pin": "1", "x": 50, "y": 25, "w": 3, "h": 3, "drill": 1.3}, {"pin": "2", "x": 50, "y": 40, "w": 3, "h": 3, "drill": 1.3}]}},
+   {"call": "add_part", "args": {"name": "L1", "device": "two", "footprint": "fL1", "pins": {"1": "BAT_F", "2": "OUT"}}},
+   {"call": "place_part", "args": {"part": "L1", "x": 0, "y": 0}},
+   {"call": "add_path", "args": {"part": "L1", "a": "1", "b": "2"}},
+   {"call": "define_footprint", "args": {"name": "fO3", "pads": [{"pin": "1", "x": 70, "y": 40, "w": 3, "h": 3, "drill": 1.3}, {"pin": "2", "x": 40, "y": 62, "w": 3, "h": 3, "drill": 1.3}]}},
+   {"call": "add_part", "args": {"name": "O3", "device": "two", "footprint": "fO3", "pins": {"1": "OUT", "2": "GND"}}},
+   {"call": "place_part", "args": {"part": "O3", "x": 0, "y": 0}},
+   {"call": "add_plate", "args": {"net": "BAT_F", "x0": 48, "y0": 8, "x1": 52.5, "y1": 27}},
+   {"call": "add_plate", "args": {"net": "OUT", "x0": 48, "y0": 38, "x1": 72, "y1": 42.5}},
+   {"try": "a low net behind the battery's fuse, with copper wide enough for it", "call": "release", "answers": "Every check passes"}
+  ]},
+  {"log": "p", "steps": [
+   {"calls": "pack"},
+   {"call": "add_path", "args": {"part": "F1", "a": "1", "b": "2", "fuse_amps": 15}},
+   {"call": "add_net", "args": {"name": "OUT", "kind": "low"}},
+   {"call": "define_footprint", "args": {"name": "fL1", "pads": [{"pin": "1", "x": 50, "y": 25, "w": 3, "h": 3, "drill": 1.3}, {"pin": "2", "x": 50, "y": 40, "w": 3, "h": 3, "drill": 1.3}]}},
+   {"call": "add_part", "args": {"name": "L1", "device": "two", "footprint": "fL1", "pins": {"1": "BAT_F", "2": "OUT"}}},
+   {"call": "place_part", "args": {"part": "L1", "x": 0, "y": 0}},
+   {"call": "add_path", "args": {"part": "L1", "a": "1", "b": "2"}},
+   {"call": "define_footprint", "args": {"name": "fO3", "pads": [{"pin": "1", "x": 70, "y": 40, "w": 3, "h": 3, "drill": 1.3}, {"pin": "2", "x": 40, "y": 62, "w": 3, "h": 3, "drill": 1.3}]}},
+   {"call": "add_part", "args": {"name": "O3", "device": "two", "footprint": "fO3", "pins": {"1": "OUT", "2": "GND"}}},
+   {"call": "place_part", "args": {"part": "O3", "x": 0, "y": 0}},
+   {"call": "add_plate", "args": {"net": "BAT_F", "x0": 48, "y0": 8, "x1": 52.5, "y1": 27}},
+   {"call": "add_plate", "args": {"net": "OUT", "x0": 48, "y0": 38.5, "x1": 72, "y1": 41.5}},
+   {"try": "the same low net with narrow copper", "call": "release", "answers": "plate5 on OUT is too narrow"}
+  ]},
+  {"log": "p", "steps": [
+   {"calls": "pack"},
+   {"try": "a battery net with stated amperes", "call": "add_net", "args": {"name": "X", "kind": "battery", "amps": 5, "why": "test"}, "refused": "a battery net is sized by its fuse"},
+   {"try": "a battery net that stands on another", "call": "add_net", "args": {"name": "X", "kind": "battery", "stands_on": "GND"}, "refused": "can't stand on another net"},
+   {"try": "a battery with no return", "call": "define_device", "args": {"name": "half", "source": "test", "battery": true, "pins": [{"number": "1", "role": "power_out"}, {"number": "2", "role": "passive"}]}, "refused": "needs a power_out pin and a power_return pin"}
+  ]}
+ ]
+}

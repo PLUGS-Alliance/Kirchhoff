@@ -200,7 +200,7 @@ pub fn derive(device: &Json, data: &Data) -> Result<Json, String> {
     };
     let sense = match get(&data.given.family, "sense") {
         Some(sense) => sense,
-        None => return Err(String::from("bench/family.json has no sense")),
+        None => return Err(String::from("the class's family file has no sense")),
     };
     let ground = sense.get("ground").and_then(text_of).map(String::from);
     let supply = sense.get("supply").and_then(text_of).map(String::from);
@@ -254,7 +254,7 @@ pub fn derive(device: &Json, data: &Data) -> Result<Json, String> {
     }
     let middle_pin = match middle_pin {
         Some(middle) => middle,
-        None => return Err(String::from("bench/family.json reads no middle")),
+        None => return Err(String::from("the class's family file reads no middle")),
     };
     let up = chain(&circuit, data, pin(middle_pin.as_str()), supply.clone());
     let down = chain(&circuit, data, pin(middle_pin.as_str()), ground.clone());

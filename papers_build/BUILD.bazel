@@ -2,14 +2,17 @@ load("@rattle//bazel:rules.bzl", "rattle_binary", "rattle_library", "rattle_test
 
 # The papers that go with the device, and a drawing of its box: a port of papers/build.py that writes the same files,
 # byte for byte. A pure core: it reads files and the specification only through viewer_build's World port. Its words,
-# colours, limits and file names are papers/<device>.json's, the file the Python reads too.
+# colours, limits and file names are those of the class's papers file.
 rattle_library(
     name = "papers_build",
     srcs = glob(["src/**"]),
     visibility = ["//visibility:public"],
     deps = [
+        "//classes",
+        "//json",
         "//pyjson",
         "//pyre",
+        "//spec/core:spec_core",
         "//viewer_build",
         "@rattle//library/std",
     ],

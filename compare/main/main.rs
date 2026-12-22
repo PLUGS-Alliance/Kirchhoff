@@ -57,19 +57,22 @@ fn main() {
         Ok(root) => root,
         Err(why) => stop(why.0),
     };
-    let set = or_stop(set(&loaded(&join(&root, "bench/compare.json"))));
+    // The class of the device: its class file names the facts.
+    let class = or_stop(classes::open(&root, Some(&device)));
+    let file = |name: &str| -> String { classes::place(&root, &or_stop(class.need(&format!("files.{}", name)))) };
+    let set = or_stop(set(&loaded(&file("compare"))));
     let engine = loaded(&join(&root, "engine/engine.json"));
     let Some(adapters) = engine.get("adapters") else {
         stop(String::from("engine/engine.json has no adapters"));
     };
-    let (Some(circuit), Some(solver_block)) = (adapters.get("circuit"), adapters.get("solver")) else {
-        stop(String::from("engine/engine.json's adapters have no circuit or no solver"));
+    let Some(solver_block) = adapters.get("solver") else {
+        stop(String::from("engine/engine.json's adapters have no solver"));
     };
     let facts = or_stop(Facts::new(
-        parsed(&join(&root, &named(circuit, "circuit"))),
-        parsed(&join(&root, &named(circuit, "family"))),
-        &parsed(&join(&root, &named(circuit, "kinds"))),
-        parsed(&join(&root, &named(circuit, "board"))),
+        parsed(&file("circuit")),
+        parsed(&file("family")),
+        &parsed(&file("kinds")),
+        parsed(&file("board")),
     ));
     let design = or_stop(Design::new(&parsed(&device), &facts));
     let theirs = or_stop(pypath::read_text(&join(&station, &set.steady)));

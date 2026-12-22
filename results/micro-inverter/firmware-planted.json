@@ -1,15 +1,27 @@
 {
- "faulty": 39,
+ "faulty": 41,
  "missed": 2,
  "sound": 12,
- "false_alarms": 1,
- "score": 0.865,
+ "false_alarms": 3,
+ "score": 0.701,
  "cases": [
   {
    "name": "built without any optimisation",
    "faulty": true,
    "refused": true,
-   "why": "firmware: 7 ticks began before the last was done"
+   "why": "firmware: 4 ticks began before the last was done"
+  },
+  {
+   "name": "the kernel's timer started with its count not cleared",
+   "faulty": true,
+   "refused": true,
+   "why": "firmware: twin: the device file asks for profile 0 and the program keeps 255"
+  },
+  {
+   "name": "a task started from its address with the lowest bit set",
+   "faulty": true,
+   "refused": true,
+   "why": "firmware: misuse: an exception returns to 0x08000401, an address with its lowest bit set"
   },
   {
    "name": "the clock stays at 16 MHz",
@@ -45,13 +57,13 @@
    "name": "the two voltages of the wires swapped",
    "faulty": true,
    "refused": true,
-   "why": "trip-quick: 251 of 5304 islands lived longer than the rule allows"
+   "why": "trip-quick: 382 of 5304 islands lived longer than the rule allows"
   },
   {
    "name": "both switches at the panel on together",
    "faulty": true,
    "refused": true,
-   "why": "firmware: the second switch follows the first by 0.997 of a period, and not by half"
+   "why": "firmware: the second switch follows the first by 0.994 of a period, and not by half"
   },
   {
    "name": "the second timer never started",
@@ -93,8 +105,7 @@
    "name": "a crash that leaves the relays closed",
    "faulty": true,
    "refused": true,
-   "why": "firmware: the crystal stops, and the relays stay closed for 4.33 ms after the drivers are off",
-   "again": "run again after the firmware station asked that the relays open within 1 ms of the drivers"
+   "why": "firmware: the crystal stops, and the relays stay closed for 4.34 ms after the drivers are off"
   },
   {
    "name": "the two relays swapped",
@@ -124,7 +135,7 @@
    "name": "nobody watches the crystal",
    "faulty": true,
    "refused": true,
-   "why": "firmware: the crystal stops, and a switch at the panel stays on for 4332.3 us, where the transformer bears 7.8 us"
+   "why": "firmware: the crystal stops, and a switch at the panel stays on for 4336.3 us, where the transformer bears 7.8 us"
   },
   {
    "name": "a crash that leaves the drivers on",
@@ -196,13 +207,13 @@
    "name": "the kernel’s beat above the control interrupt",
    "faulty": true,
    "refused": true,
-   "why": "firmware: 81 ticks began before the last was done"
+   "why": "firmware: 78 ticks began before the last was done"
   },
   {
    "name": "a task that turns interrupts off for 60 us",
    "faulty": true,
    "refused": true,
-   "why": "firmware: 54 ticks began before the last was done"
+   "why": "firmware: 52 ticks began before the last was done"
   },
   {
    "name": "stacks of 24 words",
@@ -244,7 +255,7 @@
    "name": "built for size",
    "faulty": false,
    "refused": true,
-   "why": "trip-quick: a tick took 35.1 us, and the design allows 35 us"
+   "why": "trip-quick: a tick took 38.1 us, and the design allows 35 us"
   },
   {
    "name": "built at the highest level",
@@ -279,8 +290,8 @@
   {
    "name": "the converter samples twice as long",
    "faulty": false,
-   "refused": false,
-   "why": ""
+   "refused": true,
+   "why": "trip-quick: a tick took 37.3 us, and the design allows 35 us"
   },
   {
    "name": "the lamp blinks at another rate",
@@ -297,8 +308,8 @@
   {
    "name": "one wait more for the flash",
    "faulty": false,
-   "refused": false,
-   "why": ""
+   "refused": true,
+   "why": "trip-quick: a tick took 36.5 us, and the design allows 35 us"
   },
   {
    "name": "the two timers start in the other order",

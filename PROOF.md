@@ -39,7 +39,7 @@ Each Rattle crate's README states the mathematics it implements and its sources,
 
 | Piece | Mathematics | Source |
 | --- | --- | --- |
-| The score | completeness × a weighted geometric mean of five figures, each against the reference | multi-attribute value theory (R. Keeney and H. Raiffa, *Decisions with Multiple Objectives*, 1976). The UN's Human Development Index has used a geometric mean since 2010 |
+| The score | what the safety rows leave (1 or 0.95; until version 2 of the Bench, completeness) × a weighted geometric mean of five figures, each against the reference | multi-attribute value theory (R. Keeney and H. Raiffa, *Decisions with Multiple Objectives*, 1976). The UN's Human Development Index has used a geometric mean since 2010 |
 | The gates and the builder | a netlist as a graph; each gate is a property of the graph, such as reachability from the panel to the mains through a contact | graph search |
 | The pin check | SHA-256 | NIST FIPS 180-4 |
 | Device files | JSON | IETF RFC 8259 |

@@ -1,15 +1,16 @@
-//! tests/firmware.py: `firmware_planted TWIN OUT [PART OF A NAME]` plants faults in the firmware, one at a time, and
-//! looks whether the stations refuse them.
+//! `firmware_planted TWIN CORTEXCHECK OUT [PART OF A NAME]` plants faults in the firmware, one at a time, and looks
+//! whether the stations refuse them. It was tests/firmware.py, which had no CORTEXCHECK.
 //!
 //! Each case of tests/firmware-faults.json is a change to the program's source, to how it is built, or to what stands
 //! on the board around the chip. The changed program is built for the chip in this program (//firmware_build) and runs
-//! on the chip's model: first the firmware station, then, if that one finds nothing, the quick trip station. Ten builds
+//! on two models of the chip: for two seconds on the crate cortex (//cortexcheck), and in the firmware station on chip/.
+//! If neither finds a fault, the quick trip station runs. Ten builds
 //! and first stations run at once, and two trips, as the Python's two thread pools run them. It prints a line for each
 //! case in order and writes OUT/firmware-planted.json. The exit code is 1 if a fault was missed or a sound change
 //! refused.
 
 use firmware_build::{build, composed, facts, Asked, Facts};
-use firmware_planted_core::{build_refused, change, chosen, line, planted, record, station_refused, summary, Case, Planted};
+use firmware_planted_core::{both, build_refused, change, chosen, line, planted, record, station_refused, summary, Case, Planted};
 use pypath::join;
 use std::sync::Mutex;
 use std::time::Duration;
@@ -30,6 +31,7 @@ fn or_stop<T>(done: Result<T, String>) -> T {
 struct Trials {
     root: String,
     twin: String,
+    cortex: String,
     out: String,
     /// The design composed with the specification, as text.
     device: String,
@@ -79,19 +81,29 @@ impl Trials {
             }
         }
         match build(&self.facts, &self.spec, &asked) {
-            Ok(_) => self.look(&out, &self.planted.first),
+            Ok(_) => Ok(both(self.look(&out, &self.planted.first)?, self.start(&out)?)),
             // The build's message is what build.py writes to standard error, with its newline.
             Err(why) => Ok(Some(build_refused(&case.name, &format!("{}\n", why))?)),
         }
     }
 
-    /// Whether a station refuses the program in this folder, and why.
+    /// Whether a station of the twin refuses the program in this folder, and why.
     fn look(&self, out: &str, station: &str) -> Result<Option<String>, String> {
         let words = [join(out, "board.json"), String::from(station), join(out, station), String::from(out)];
+        self.ask(&self.twin, None, station, &words)
+    }
+
+    /// Whether the program in this folder fails to start on the crate cortex, and why.
+    fn start(&self, out: &str) -> Result<Option<String>, String> {
+        let station = join(&self.root, &self.planted.start);
+        self.ask(&self.cortex, Some(&self.root), "cortex", &[String::from("firmware"), station, String::from(out), join(out, "board.json")])
+    }
+
+    fn ask(&self, program: &str, folder: Option<&str>, station: &str, words: &[String]) -> Result<Option<String>, String> {
         let started: Vec<&str> = words.iter().map(|w| w.as_str()).collect();
-        let done = match run::run(&self.twin, &started, None, None) {
+        let done = match run::run(program, &started, folder, None) {
             Ok(done) => done,
-            Err(why) => return Err(format!("FileNotFoundError: {}: {}", self.twin, why)),
+            Err(why) => return Err(format!("FileNotFoundError: {}: {}", program, why)),
         };
         if done.succeeded() {
             return Ok(None);
@@ -159,21 +171,18 @@ fn empty(count: usize) -> Vec<Option<Result<Option<String>, String>>> {
 
 fn main() {
     let arguments: Vec<String> = std::env::args().collect();
-    if arguments.len() < 3 {
-        stop(String::from("IndexError: list index out of range"));
+    if arguments.len() < 4 {
+        stop(String::from("usage: firmware_planted TWIN CORTEXCHECK OUT [PART OF A NAME]"));
     }
     let twin = or_stop(pypath::resolve(&arguments[1]));
-    let out = or_stop(pypath::resolve(&arguments[2]));
-    let only = match arguments.get(3) {
+    let cortex = or_stop(pypath::resolve(&arguments[2]));
+    let out = or_stop(pypath::resolve(&arguments[3]));
+    let only = match arguments.get(4) {
         Some(word) => word.clone(),
         None => String::new(),
     };
     let root = match spec_pinned::root() {
         Ok(root) => root,
-        Err(why) => stop(why.0),
-    };
-    let spec = match spec_pinned::load(&root, None, false) {
-        Ok(spec) => spec,
         Err(why) => stop(why.0),
     };
     let read = or_stop(pypath::read_text(&join(&root, "tests/firmware-faults.json")));
@@ -182,11 +191,16 @@ fn main() {
         Err(why) => stop(format!("tests/firmware-faults.json: {}", why.text())),
     };
     let planted = or_stop(planted(&value));
+    let spec = match spec_pinned::load_for(&root, &join(&root, &planted.design), false) {
+        Ok(spec) => spec,
+        Err(why) => stop(why.0),
+    };
     // The design with the specification's rules beside it: the twin reads its limits from the file it is given.
     let device_path = or_stop(composed(&spec, &join(&root, &planted.design), &join(&root, &planted.composed)));
     let device = or_stop(pypath::read_text(&device_path));
     let cases = chosen(&planted, &only);
-    let trials = Trials { facts: or_stop(facts(&root)), root, twin, out, device, planted, spec };
+    let build = or_stop(facts(&root, Some(join(&root, &planted.design).as_str())));
+    let trials = Trials { facts: build, root, twin, cortex, out, device, planted, spec };
     let count = cases.len();
     let first = Board { ends: Mutex::new(empty(count)) };
     let second = Board { ends: Mutex::new(empty(count)) };

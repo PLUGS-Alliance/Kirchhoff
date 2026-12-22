@@ -32,12 +32,13 @@ Hard limits. A design that breaks one fails.
 5. Its radio noise on the mains lines is under the limits for homes from 150 kHz to 5 MHz (CISPR, class B, read with a 50 uH / 50 ohm network). A switch's tab has 13 pF to the grounded box, a transformer 40 pF between its windings, and the panel 15 nF to earth.
 6. Every part stays inside the voltage, current, flux and temperature that its sheet allows. The air is at 50 degC, and the closed box of aluminium gets to about 80 degC. A semiconductor has to stay 25 degrees under its limit. The program closes a relay near the mains' zero crossing, and the judge also closes it at the mains' peak: the rush has to stay within what the relay's sheet allows then too.
 7. Nothing but a transformer or a capacitor of class Y joins the panel's side to the mains' side.
+8. One part that fails hurts nobody. With one power part shorted, the fuse melts, within what its sheet lets it break and before its track does. With one resistor of the bleeder open, the voltage between the blades is still under 34 V after 100 ms, so no single resistor may be the only way out. The judge breaks each of these parts in turn.
 
-Completeness counts. The judge has a list of the functions that a real device of this class needs, and it looks for a part for each one, in the right place, with a fit rating. A missing part lowers your score. A missing part that people's safety depends on fails the design, also when the circuit works without it in a simulation.
+A missing part that people's safety depends on fails the design, also when the circuit works without it in a simulation: a fuse, a relay in each line, a surge absorber, a transformer between the panel and the mains, capacitors of class X across the mains and of class Y across the insulation.
 
 ## How it is scored
 
-A design that breaks a hard limit has the score 0. One that passes has the score completeness x index. The index is a weighted geometric mean of five figures beside a reference design by PLUGS: energy lost (35 %), the least margin on a hard limit (20 %), the least room under a part's greatest temperature (15 %), the price of the parts (15 %), their mass (15 %). Above 1 is better than the reference.
+A design that breaks a hard limit has the score 0. One that passes has its index as its score. A part that joins the two lines ahead of the fuse takes 5 % off. No other part earns or loses anything for being there: the judge measures what it does. The index is a weighted geometric mean of five figures beside a reference design by PLUGS: energy lost (35 %), the least margin on a hard limit (20 %), the least room under a part's greatest temperature (15 %), the price of the parts (15 %), their mass (15 %). Above 1 is better than the reference.
 
 ## The answer
 

@@ -4,6 +4,7 @@
   "ties": {"about": "ohm: a resistor of this or less joins two grounds", "value": 1.0},
   "people": {"about": "A: what may leak to somebody's hand, for equipment with a plug", "value": 0.5e-3},
   "degree": {"about": "how late the chip may read the mains, in degrees", "value": 1.0},
+  "stray": {"about": "F: what a relay's coil and the transistor that drives it hold by themselves, 100 pF (?). With nothing beside the coil all of its energy goes in there, which is thousands of volts: past any small transistor, by any guess for this figure", "value": 100e-12},
   "bodies": {
     "about": "What a resistor's body stands (V) and gives off at 85 degC (W, times the derating), by a name that its type contains. The first that fits counts.",
     "chip-0402": {"volts": 50.0, "watts": 0.063, "derating": 0.82},

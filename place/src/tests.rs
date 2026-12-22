@@ -122,15 +122,15 @@ fn quantile_and_detection() {
 }
 
 /// The self-test that `stages/run.py` ran before every run (`common.self_test`), on the Rattle's own functions: a tester
-/// that fails every unit scores 0 however tidy its papers; craft moves a perfect catch from 0.7 to 1; the coverage of
+/// that fails every unit scores 0; a perfect catch scores 1, however the answer is worded (Bench version 2); the coverage of
 /// the 90 % ranges; and the 5th, 50th and 95th percentiles of 0 to 100. Its check of `common.en` has no twin: no stage
 /// uses `en`, and no Rattle crate has it.
 #[test]
 fn the_self_test_that_run_py_ran() {
     assert!(common::detection(0, 10, 10, 10) == 0.0);
-    assert!(common::tester(0, 10, 10, 10, 1.0).0 == 0.0);
-    assert!((common::tester(10, 10, 0, 10, 1.0).0 - 1.0).abs() < 1e-12);
-    assert!((common::tester(10, 10, 0, 10, 0.0).0 - 0.7).abs() < 1e-12);
+    assert!(common::tester(0, 10, 10, 10) == 0.0);
+    assert!(common::tester(10, 10, 0, 10) == 1.0);
+    assert!((common::tester(5, 10, 1, 10) - 0.4).abs() < 1e-12);
     let held = common::coverage(&[(0.0, 1.0, 0.5), (0.0, 1.0, 2.0)]);
     assert!(held.at("inside").int() == 1 && held.at("share").num() == 0.5);
     let mut hundred = Vec::new();

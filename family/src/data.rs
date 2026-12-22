@@ -121,7 +121,7 @@ fn words(value: &Json, whose: &str) -> Result<Vec<(String, String)>, String> {
 }
 
 fn read_family(family: &Json) -> Result<Family, String> {
-    let whose = "bench/family.json";
+    let whose = "the class's family file";
     let mut pins = Vec::new();
     for (kind, list) in fields_of(need(family, "pins", whose)?) {
         let mut names = Vec::new();
@@ -219,13 +219,22 @@ fn read_pins(pins: &Json) -> Result<Pins, String> {
     })
 }
 
+/// The rig that the builder's devices are for: flyback phases, a link and a bridge of four switches (classes/CLASS.json, `rig`).
+pub const RIG: &str = "flyback-bridge";
+
 impl Given {
     /// Reads what the builder needs. An error names the file and what it lacks.
     pub fn read(&self) -> Result<Data<'_>, String> {
+        // The builder knows one shape of power path. A family of another is refused by its name, and one that names none too.
+        match self.family.get("rig").and_then(text_of) {
+            Some(rig) if rig == RIG => {}
+            Some(rig) => return Err(format!("the builder of hand-ins makes devices for the rig {}, and the class's family file is for the rig {}", RIG, rig)),
+            None => return Err(String::from("the class's family file names no rig")),
+        }
         let family = read_family(&self.family)?;
         let kinds = Kinds {
-            types: words(need(&self.kinds, "types", "bench/kinds.json")?, "bench/kinds.json")?,
-            catalogue: words(need(&self.kinds, "catalogue", "bench/kinds.json")?, "bench/kinds.json")?,
+            types: words(need(&self.kinds, "types", "the class's kinds file")?, "the class's kinds file")?,
+            catalogue: words(need(&self.kinds, "catalogue", "the class's kinds file")?, "the class's kinds file")?,
         };
         let pins = read_pins(&self.pins)?;
         Ok(Data {
@@ -233,8 +242,8 @@ impl Given {
             family,
             kinds,
             pins,
-            builder: need(&self.family, "builder", "bench/family.json")?,
-            refusals: need(&self.family, "refusals", "bench/family.json")?,
+            builder: need(&self.family, "builder", "the class's family file")?,
+            refusals: need(&self.family, "refusals", "the class's family file")?,
         })
     }
 }
@@ -246,20 +255,20 @@ impl<'a> Data<'a> {
         for step in path.split('.') {
             at = match at.get(step) {
                 Some(next) => next,
-                None => return Err(format!("bench/family.json's builder has no {}", path)),
+                None => return Err(format!("the class's family file: its builder has no {}", path)),
             };
         }
         Ok(at)
     }
 
     pub fn number(&self, path: &str) -> Result<f64, String> {
-        number_of(self.figure(path)?, "bench/family.json's builder")
+        number_of(self.figure(path)?, "the class's family file, builder")
     }
 
     pub fn word(&self, path: &str) -> Result<String, String> {
         match text_of(self.figure(path)?) {
             Some(word) => Ok(String::from(word)),
-            None => Err(format!("bench/family.json's builder has no text {}", path)),
+            None => Err(format!("the class's family file: its builder has no text {}", path)),
         }
     }
 

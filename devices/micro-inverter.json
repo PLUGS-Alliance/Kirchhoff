@@ -1,5 +1,6 @@
 {
   "name": "micro-inverter-250",
+  "class": "micro-inverter",
   "about": "A 250 W, 120 V, 60 Hz plug-in micro-inverter for one solar panel. It is a test subject for the twin and not a product: nothing was built or measured, and nobody qualified has reviewed it.",
   "sources": {
     "dgtir": "BC Hydro, DGTIR-100 Rev 3, 15 July 2026, https://www.bchydro.com/content/dam/BCHydro/customer-portal/documents/distribution/standards/ds-dgi-100kw-and-below-requirements.pdf",

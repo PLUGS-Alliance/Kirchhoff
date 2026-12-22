@@ -41,6 +41,8 @@ pub struct Device {
     pub pins: Vec<DevicePin>,
     /// Whether it passes no steady current.
     pub capacitor: bool,
+    /// Whether it is a battery, or the connector that one plugs into. Its supply and its return are on battery nets.
+    pub battery: bool,
 }
 
 /// Lengths and places here are whole nanometres. A footprint's are measured from its origin, so they can be negative.
@@ -170,6 +172,9 @@ pub struct Names {
     pub items: Vec<String>,
     pub pins: Vec<String>,
     pub nets: Vec<String>,
+    /// The nets that a battery is joined to, and the net of each item.
+    pub batteries: Vec<usize>,
+    pub on: Vec<usize>,
 }
 
 /// A 45 degree track is checked as a row of pieces, each at most this long along x. Where a corner faces the side of such
@@ -404,7 +409,7 @@ impl Design {
             if let Some(net) = part.nets[ground] {
                 match self.nets[net].kind {
                     Kind::Neutral | Kind::Hot => return Kind::Hot,
-                    Kind::Low => return Kind::Low,
+                    Kind::Low | Kind::Battery => return Kind::Low,
                     Kind::Riding => return Kind::Riding,
                     _ => {}
                 }
@@ -438,6 +443,8 @@ impl Design {
             None => Kind::Divided,
             Some(Kind::Neutral) => Kind::Hot,
             Some(Kind::Live) if !mixed => Kind::Contact,
+            // An open pin's copper leads nowhere, so no fuse has to size it.
+            Some(Kind::Battery) => Kind::Low,
             Some(kind) => kind,
         }
     }
@@ -518,7 +525,7 @@ impl Design {
     /// reads back from the exported board.
     pub fn flat(&self) -> Result<(Flat, Names), String> {
         let mut kinds = Vec::new();
-        let mut names = Names { items: Vec::new(), pins: Vec::new(), nets: Vec::new() };
+        let mut names = Names { items: Vec::new(), pins: Vec::new(), nets: Vec::new(), batteries: Vec::new(), on: Vec::new() };
         let mut stands: Vec<usize> = Vec::new();
         let mut stated: Vec<u32> = Vec::new();
         let number = |stand: Option<usize>| match stand {
@@ -528,6 +535,9 @@ impl Design {
         let mut n = 0;
         for net in &self.nets {
             kinds.push(net.kind);
+            if is_battery(net.kind) {
+                names.batteries.push(n);
+            }
             names.nets.push(net.name.clone());
             stands.push(number(self.stand(n)));
             stated.push(match &net.stated {
@@ -593,6 +603,7 @@ impl Design {
                     });
                     let title = format!("pad {}", name);
                     names.items.push(title);
+                    names.on.push(pins[start + k].net);
                 }
             }
             p += 1;
@@ -623,6 +634,7 @@ impl Design {
                     inner: it.inner,
                 });
                 names.items.push(format!("{} on {}", copper.id, names.nets[net]));
+                names.on.push(net);
             }
         }
         let mut fuses = Vec::new();
@@ -657,13 +669,14 @@ impl Design {
         Ok((flat, names))
     }
 
-    /// Adds where one part can pass a large current, and where it brings the mains in. Nobody has to state this, so
-    /// nobody can leave it out. Each side of a part counts by itself:
+    /// Adds where one part can pass a large current, and where it brings the mains or a battery in. Nobody has to state
+    /// this, so nobody can leave it out. Each side of a part counts by itself:
     /// - The side that supplies a live net is the mains input. The other nets there lead back to the mains.
+    /// - The side that supplies a battery net is a battery, or a charger, which counts as one. Its returns lead back to it.
     /// - A capacitor and a resistor of 1 kilohm or more don't count.
     /// - Two pins join their nets, unless a fuse is between them.
-    /// - With more pins, all live, rectified, neutral and earth nets there are joined. If one is live or rectified, so
-    ///   are the hot ones. Inputs and outputs don't count: they only carry a signal.
+    /// - With more pins, all live, rectified, neutral, earth and battery nets there are joined. If one is live or rectified,
+    ///   so are the hot ones. Inputs and outputs don't count: they only carry a signal.
     fn currents(&self, at: usize, found: &mut Currents) {
         let part = &self.parts[at];
         let device = &self.devices[part.device];
@@ -700,7 +713,7 @@ impl Design {
                         };
                         live = live || mains || after;
                         if let Role::PowerOut = device.pins[k].role {
-                            if mains {
+                            if mains || is_battery(self.nets[net].kind) {
                                 source = Some(net);
                             }
                         }
@@ -799,7 +812,7 @@ fn carries(role: Role) -> bool {
 /// Whether a net of this kind can carry a large current into a part that has a live or rectified net, or one that hasn't.
 fn large(kind: Kind, live: bool) -> bool {
     match kind {
-        Kind::Live | Kind::Rectified | Kind::Neutral | Kind::Earth => true,
+        Kind::Live | Kind::Rectified | Kind::Neutral | Kind::Earth | Kind::Battery => true,
         Kind::Hot => live,
         Kind::Divided | Kind::Low | Kind::Contact | Kind::Riding | Kind::Swing => false,
     }
@@ -816,7 +829,14 @@ fn danger(kind: Kind) -> u8 {
         Kind::Neutral => 3,
         Kind::Earth => 2,
         Kind::Swing => 1,
-        Kind::Low => 0,
+        Kind::Low | Kind::Battery => 0,
+    }
+}
+
+pub fn is_battery(kind: Kind) -> bool {
+    match kind {
+        Kind::Battery => true,
+        _ => false,
     }
 }
 
@@ -836,6 +856,7 @@ fn net_name(names: &Names, n: usize) -> &str {
 
 /// Says in words why the proved crate refused a board.
 pub fn explain(fault: Fault, names: &Names) -> String {
+    let stored = |n: usize| names.batteries.contains(&n);
     match fault {
         Fault::TooClose(i, j) => {
             format!("spacing: {} and {} are too close", item_name(names, i), item_name(names, j))
@@ -861,7 +882,14 @@ pub fn explain(fault: Fault, names: &Names) -> String {
         Fault::Bare(i) => {
             format!("current: {} takes its current from no plate or track that is wide enough", item_name(names, i))
         }
+        Fault::NoFuse(i) if i < names.on.len() && stored(names.on[i]) => {
+            format!("current: {} is on a battery's net that no fuse feeds", item_name(names, i))
+        }
         Fault::NoFuse(i) => format!("current: {} is on a mains net that no fuse feeds", item_name(names, i)),
+        Fault::Unfused(n) if stored(n) => format!(
+            "current: a battery gets to {} with no fuse in between, or a battery or a charger comes in at two places",
+            net_name(names, n)
+        ),
         Fault::Unfused(n) => {
             format!("current: the mains gets to {} with no fuse in between, or comes in at two places", net_name(names, n))
         }

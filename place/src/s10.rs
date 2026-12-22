@@ -202,7 +202,7 @@ fn mul(a: &[f64], b: &[f64]) -> Vec<f64> {
     out
 }
 
-/// The pin of the yields file in PLUGS's models repository, as `places/country.json` holds it.
+/// The pin of the yields file in PLUGS's models repository, as the class's country file holds it.
 pub fn yields_pin(ctx: &Context) -> Value {
     place::place_file(ctx, "country").at("yields").clone()
 }
@@ -213,7 +213,8 @@ pub fn run(ctx: &Context, text: &str) -> Value {
     let stage = Stage::from(file.at("stage"));
     let country = Country { tol: file.at("tolerance").at("value").num(), stage, file };
     let st = &country.stage;
-    let mat = common::load(&ctx.root, country.file.at("materials").text());
+    let materials = ctx.named(country.file.at("materials").text());
+    let mat = common::load(&ctx.root, &materials);
     let sure = mat.at("sure");
     let fill = vec![
         ("mass", py_str(mat.at("mass"))),
@@ -387,7 +388,7 @@ pub fn run(ctx: &Context, text: &str) -> Value {
     let tonnes = mat.at("fleet").at("tonnes").at("copper").num();
     models.write("compare", "the file's own fleet of a million units: tonnes of copper", vec![
         ("ours", f(round_to(copper * 1e6 / 1e6, 3))), ("theirs", mat.at("fleet").at("tonnes").at("copper").clone()), ("unit", s("t")),
-        ("tolerance", f(0.001)), ("agree", b((copper - tonnes).abs() <= 0.001)), ("other", s("results/micro-inverter/materials.json, fleet")),
+        ("tolerance", f(0.001)), ("agree", b((copper - tonnes).abs() <= 0.001)), ("other", s(&format!("{}, fleet", materials))),
     ]);
     models.write("note", "the rooftop systems", vec![("text", s("Hardwired rooftop systems, not built to the Specification, carry their own inverters and are retired on their own clock. Their materials are not in this twin; a rooftop materials file would join here as a second fleet."))]);
     let summary = vec![

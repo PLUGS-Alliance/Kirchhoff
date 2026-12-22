@@ -96,7 +96,7 @@ pub fn judge<S: Solver, L: Limits>(device: &Json, facts: &facts::Facts, limits: 
             },
             "broken" => stations::broken(&mut bench).map(|r| r.map(|r| r.json())),
             "noise" => stations::radio(&mut bench, trim).map(|r| r.map(|r| r.json())),
-            _ => Err(Fault::Crash(format!("bench/circuit.json's run.order names {}, a station this crate does not have", name))),
+            _ => Err(Fault::Crash(format!("the circuit facts of the class: run.order names {}, a station this crate does not have", name))),
         };
         let found = match got {
             Ok(Some(found)) => found,

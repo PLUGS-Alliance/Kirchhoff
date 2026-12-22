@@ -86,8 +86,8 @@ with Rattle's default tactic.
   call it with the reference's grade only.
 - `at_least_zero(x)` is Python's `max(0.0, x)`, a NaN and -0.0 included, and is never under 0. The detection score and
   the tester's catch go through it.
-- `share(x)` is Python's `max(0.0, min(1.0, x))` and lies in [0, 1]. The tester's craft goes through it, and so does
-  each plan's chance of a clean pass, so the chance written is a chance whatever the arithmetic before it did.
+- `share(x)` is Python's `max(0.0, min(1.0, x))` and lies in [0, 1]. Each plan's chance of a clean pass goes
+  through it, so the chance written is a chance whatever the arithmetic before it did.
 
 ## Equal to the Python
 

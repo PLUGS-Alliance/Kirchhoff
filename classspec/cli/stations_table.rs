@@ -1,8 +1,8 @@
 //! `stations_table [--check]`: bench/stations_table.py's command line, in Rattle. It writes STATIONS.md from
-//! bench/stations.json and stage 4's facility in worlds/test.json, with each limit from the pinned specification
-//! under the default profile; `--check` says whether STATIONS.md is that already, and fails if it is not.
+//! the pinned class's list of stations, its device and stage 4's facility in its test world, as its class file names
+//! them, with each limit from the pinned specification under the default profile; `--check` says whether STATIONS.md is that already, and fails if it is not.
 
-use adapters::{root, specification, Disk};
+use adapters::{opened, root, Disk};
 use classspec::value::read;
 use engine::ports::{Refused, Specification, Store};
 use engine::stations::AtProfile;
@@ -10,11 +10,10 @@ use engine::stations::AtProfile;
 fn run(check: bool) -> Result<bool, Refused> {
     let root = root()?;
     let mut disk = Disk::new(&root, false);
-    let spec = specification(&mut disk, false)?;
-    let stations = read(&mut disk, "bench/stations.json")?;
-    let world = read(&mut disk, "worlds/test.json")?;
-    // The device of the specification's class, as stages/bench_device.py reads it.
-    let device = read(&mut disk, &format!("devices/{}.json", spec.class()))?;
+    let (config, spec) = opened(&mut disk, None, false)?;
+    let stations = read(&mut disk, &config.stations_list)?;
+    let world = read(&mut disk, &config.class.need("worlds.test").map_err(Refused)?)?;
+    let device = read(&mut disk, &config.class.need("device").map_err(Refused)?)?;
     let limits = AtProfile { spec: &spec, profile: spec.default_profile() };
     let text = classspec::stations::table(&stations, &world, &device, &limits)?;
     if check {

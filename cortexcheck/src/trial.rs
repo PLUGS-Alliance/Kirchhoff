@@ -1,7 +1,8 @@
 //! Runs a device's own program on the crate `cortex`, and says whether it starts as it should.
 //!
 //! The station's file names the chip, the device, what is at each pin and what is expected. The crystal and the
-//! converters' reference come from the device's file, so nothing here knows the chip or the device.
+//! converters' reference come from the device's file, so nothing here knows the chip or the device. A caller may give
+//! another device file than the station's, such as one with a planted change.
 
 use cortex::board::{Board, Pin, Source};
 use cortex::clocks::Crystal;
@@ -67,9 +68,13 @@ fn waves(station: &Json, full: f64) -> Result<Vec<Wave>, String> {
     Ok(made)
 }
 
-pub fn run(path: &str, folder: &str) -> Result<bool, String> {
+pub fn run(path: &str, folder: &str, other: Option<&str>) -> Result<bool, String> {
     let station = &json::parse(&open(path)?)?;
-    let device = &json::parse(&open(text(station, "device")?)?)?;
+    let device = match other {
+        Some(device) => device,
+        None => text(station, "device")?,
+    };
+    let device = &json::parse(&open(device)?)?;
     let facts = facts::read(&open(&format!("chips/{}.json", text(station, "chip")?))?)?;
     let base = facts.memories.first().map_or(0, |memory| memory.bases[0]);
     let symbols = &json::parse(&open(&format!("{}/symbols.json", folder))?)?;
@@ -136,7 +141,7 @@ pub fn run(path: &str, folder: &str) -> Result<bool, String> {
         held, fault, hard, chip.hertz()
     );
     for line in wrong.iter() {
-        println!("  {}", line);
+        println!("  fault: {}", line);
     }
     Ok(wrong.is_empty())
 }

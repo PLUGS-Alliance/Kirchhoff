@@ -22,6 +22,7 @@ rattle_binary(
     specs = [],
     deps = [
         ":family",
+        "//classes",
         "//json",
         "@rattle//library/std",
     ],

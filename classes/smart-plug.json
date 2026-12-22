@@ -1,0 +1,15 @@
+{
+ "about": "What belongs to the smart-plug class so far (classes/README.md). It is a start, not a class that this repository grades: PLUGS's class file is a draft with no pin here, so every program that needs a limit refuses it. tests/second-class lays a test pin over it. A smart plug has no panel and no power stage, so its rig is `switched-load`: the mains, a fuse, a relay and an outlet (twin/src/load.rs). Its reading error and its switch life have no station yet, and no station runs its program. What is not named here the class does not have, and a program that needs it says so.",
+ "class": "smart-plug",
+ "rig": "switched-load",
+ "stations": {
+  "list": "bench/smart-plug/stations.json",
+  "device": {"by": "twin", "run": ["schematic", "load", "relay", "board", "factory", "heat"]}
+ },
+ "files": {
+  "kinds": "bench/kinds.json",
+  "functions": "bench/smart-plug/functions.json",
+  "roles": "bench/smart-plug/roles.json",
+  "weights": "bench/weights.json"
+ }
+}

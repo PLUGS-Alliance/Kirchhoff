@@ -11,7 +11,7 @@ One engine: `grade(design, specification, profile) -> stamped result`. It took t
 
 `score` is `bench/score.py`'s command line: a hand-in's grade under the default profile, with `OUT/score.json` holding
 the keys that score.py wrote, and no `grade.json`. It prints what score.py printed, its last line included (the
-score, completeness, index, progress, figures and seconds). `//ask` runs it for each answer.
+score, index, completeness, progress, figures and seconds), with the version of the Bench before them. `//ask` runs it for each answer.
     bazel test //engine:test
 
 A design is a hand-in (a few parts and the control numbers) or a whole device file (it has `types` and `nets`). A
@@ -34,19 +34,20 @@ no limit of its own. A new device, test, utility or simulator is a new file or a
 | `Solver` | SPICE decks to their answers (solver/'s port) | `adapters/lib.rs` `Ngspice`: ngspice in Docker (//solver:docker), or with `$KIRCHHOFF_SPICE_CACHE` set, behind a cache by each deck's sha256 |
 | `Draw` | random draws | draw/'s trait; no part of a grade draws yet |
 
-The stations are adapters too (`src/stations.rs`), named in `engine.json`:
+The stations are adapters too (`src/stations.rs`), named in the class file (`classes/CLASS.json`, `stations`; classes/README.md):
 
 - `twin`: starts the twin's program on the composed device file and reads `OUT/findings-<station>.json`.
 - `gates`: gates/ in this process, for the completeness and the ratings check.
 - `circuit`: circuit_stations/ in this process, once a grade, for the stage, loads, surge, closing, weld, sensing,
   unplugged, noise and heat stations. Its limits come through the `Specification` port under the run's profile, its decks
-  go to the `Solver` port, and its facts are the files that `adapters.circuit` names.
+  go to the `Solver` port, and its facts are the class's files (`files` in its class file).
 - `trip`: the twin's `trip-quick` station on the composed device, told the relay's and the varistor's figures as
   bench/score.py tells them (`told_to_the_twin`), judged in Rattle. The words and keys it reads are `adapters.trip`'s.
 
-The facts are in `engine.json`, never in the code: which stations each kind of design runs, the adapters' programs and
+The facts are in the class file and in `engine.json`, never in the code. The class file holds what belongs to one class of
+device, and `engine.json` what is the same for every class: the adapters' programs and
 answer files, the score's directions, clamp, floor and digits, the bill's prices for plain parts, the stamp's grader
-list and pool, and which crates are proved. Code holds methods, files hold facts (DATA-MODEL.md).
+list, and which crates are proved. Code holds methods, files hold facts (DATA-MODEL.md).
 
 ## The stamp
 

@@ -11,6 +11,7 @@ rattle_library(
     specs = glob(["specs/**"]),
     visibility = ["//visibility:public"],
     deps = [
+        "//classes",
         "//draw",
         "//engine",
         "//gates",

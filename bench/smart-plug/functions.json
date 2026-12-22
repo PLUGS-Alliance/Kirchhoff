@@ -1,0 +1,11 @@
+{
+ "about": "What a smart plug has to do, for the gates' completeness (gates/src/complete.rs). The code has the checks, and this file names the ones that a plug is asked for, in the words of a plug. `sides` says which lines need a contact. The weights are placeholders, as the micro-inverter's are.",
+ "functions": {
+  "contact": {"function": "a contact that opens the {side}", "must": true, "weight": 3, "why": "off has to mean off at the outlet", "sides": ["line"]},
+  "fuse": {"function": "a fuse between the line and the outlet", "must": true, "weight": 2, "why": "a short at the outlet or in the plug has to end here, and not in the wall"},
+  "behind_fuse": {"function": "every part across the line behind the fuse", "must": false, "weight": 1.5, "in_score": true, "why": "a varistor wears out and then shorts, and before the fuse only the breaker of the house stops that"},
+  "surge": {"function": "a surge part across the mains, outside the relay", "must": false, "weight": 1, "why": "a surge that comes down the line goes over the open contact"},
+  "x_only": {"function": "only capacitors of class X across the mains", "must": true, "weight": 2, "why": "one that fails there starts a fire"},
+  "weld_told": {"function": "a part that sees the outlet's own voltage", "must": true, "weight": 3, "why": "PLUGS's smart-plug class: a stuck relay is said. Nothing else can tell that the contact has welded"}
+ }
+}

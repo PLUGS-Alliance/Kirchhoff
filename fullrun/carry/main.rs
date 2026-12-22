@@ -172,15 +172,18 @@ fn main() {
         Ok(root) => root,
         Err(why) => stop(why.0),
     };
-    let spec = match spec_pinned::load(&root, None, false) {
+    let run_json = or_stop(run_file(&root));
+    let Some(design) = run_json.get("carry").and_then(|c| c.get("design")).and_then(|s| s.as_text()) else {
+        stop(String::from("tests/run.json's carry has no `design`"));
+    };
+    // The design's class: its limits, and the list of stations that its class file names.
+    let design = join(&root, design);
+    let spec = match spec_pinned::load_for(&root, &design, false) {
         Ok(spec) => spec,
         Err(why) => stop(why.0),
     };
-    let run_json = or_stop(run_file(&root));
-    let Some(stations_file) = run_json.get("carry").and_then(|c| c.get("stations")).and_then(|s| s.as_text()) else {
-        stop(String::from("tests/run.json's carry has no `stations`"));
-    };
-    let stations = or_stop(fullrun::json_file(&root, stations_file));
+    let class = or_stop(classes::Class::read(&root, &spec.class));
+    let stations = or_stop(fullrun::json_file(&root, &or_stop(class.need("stations.list"))));
     let plan = or_stop(read(&run_json, &stations, &spec.order, quick));
     let device = or_stop(composed(&spec, &join(&root, &plan.design), &out));
     let run = Run {
@@ -189,7 +192,7 @@ fn main() {
         out,
         device,
         spice: or_stop(spice_settings(&root, &run_json)),
-        facts: or_stop(facts(&root)),
+        facts: or_stop(facts(&root, Some(design.as_str()))),
         spec,
         results: Mutex::new(Vec::new()),
     };

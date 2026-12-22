@@ -82,7 +82,7 @@ fn main() {
         Ok(root) => root,
         Err(why) => stop(&why.0),
     };
-    let facts = match facts(&root) {
+    let facts = match facts(&root, None) {
         Ok(facts) => facts,
         Err(why) => stop(&why),
     };
@@ -94,7 +94,7 @@ fn main() {
         Ok(kept) => kept,
         Err(why) => stop(&why),
     };
-    let spec = match spec_pinned::load(&root, None, false) {
+    let spec = match spec_pinned::load_for(&root, &facts.device, false) {
         Ok(spec) => spec,
         Err(why) => stop(&why.0),
     };

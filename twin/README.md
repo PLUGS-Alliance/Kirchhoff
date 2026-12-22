@@ -25,6 +25,22 @@ The last question is one rule. If the mains go away, the inverter has to stop. B
 
 The control code in `control/` is whole numbers alone, and the chip runs it 20,000 times a second. [`firmware/`](../firmware/README.md) puts it into a real program for an STM32G431, and [`chip/`](../chip/README.md) is our model of that chip. At each tick Rattle's own build of the control code runs beside the chip on the same readings, and one different order is a fail. Its trip guard is proved: after so many far readings in a row it has tripped, whatever came before, and while the readings are good it doesn't trip. A run of readings that aren't good, pauses too, trips it once the run outlasts what each class allows, each band keeps its own count and doesn't trip before it is full, nothing but good readings starts it again, and a pause ends when no crossing comes while the blades hold a voltage that may not be touched. [`control/`](../control/README.md) lists the promises.
 
+## A device with no power stage
+
+The class file names the rig (`classes/CLASS.json`, `rig`), and the composer writes it into the device file. The stations above are for `flyback-bridge`. A smart plug is a `switched-load`: a fuse, a relay and an outlet. It takes `schematic`, `board` and `factory` as they are, and three more. Every other station that models a power stage refuses it by name, and `load` refuses the inverter.
+
+| Station | What it asks of a switched load |
+|---|---|
+| `load` | At the rated current, does each part on the way bear it, can the fuse break a short at the outlet, and what passes with the relay open? It finds the way from the plug to the outlet in the design's own paths. It writes what each part loses |
+| `relay` | Does a relay open the live line? Does its contact bear the first moment, closed on the crest into an empty capacitor, and its open gap a surge? Is any part joined to the outlet's live pin, without which nothing can tell that the contact has welded? |
+| `heat` | The same solver and the same proved check as for the inverter, with the losses from `load`. A box needs no metal blocks. `box.inside_emissivity` lets the board radiate to the case. It is counted at the temperature of the air outside, which is too little and never too much. The inverter's file has no such figure, and its answers haven't changed |
+
+The device file gives `rating`, `mains.resistance`, `load.outlet` (which part is the outlet), `load.rush_ohms` and `box`. A part's type gives its contact, its fuse and their limits. [`tests/second-class/device.json`](../tests/second-class/device.json) is the test subject, with six parts. It fails `relay`, for nothing on its board looks at the outlet, and it fails `heat`, for its fuse gets to 115 °C inside and bears 100. Both are true of that board, which was drawn to try the programs and not to be built.
+
+What these don't say: the tracks' own heat, the heat that the blades and the outlet carry away, what a motor or a lamp draws as it starts, how often the contact can switch, how well the plug measures, and anything about its program.
+
+An inverter with a relay in one line or in none now fails `relay`. Before, the station said "not run" and ended well.
+
 ## Units
 
 `units/` is the shared list: 27 quantities, each counted in whole steps, from nanometres and microvolts to picohenries, femtofarads and microkelvins. The list knows what each quantity is made of, so volts times amperes can only land in watts. The proofs say on which side a product was rounded. Each figure in a device file is three texts: the amount with its unit, a mark (K known, E estimated, ? a guess) and where it came from.
@@ -88,7 +104,7 @@ A miss is a faulty case that passes. A false alarm is a sound case that is refus
 | Station | Faulty cases missed | Sound cases refused | Score |
 |---|---|---|---|
 | `schematic` | 1 of 14 | 0 of 6 | 0.929 |
-| `firmware`, then `trip` | 2 of 39 | 1 of 12 | 0.865 |
+| `firmware`, then `trip` | 2 of 41 | 3 of 12 | 0.701 |
 | `trip`, with the control code alone | 1 of 14 | 0 of 10 | 0.929 |
 | `relay`, `jump`, `sun`, `wave`, `house` and the short `trip`, with the control code alone | 8 of 29 | 0 of 5 | 0.724 |
 | `circuit`, with ngspice's answers spoiled | 0 of 8 | 0 of 4 | 1.000 |
@@ -99,7 +115,7 @@ A miss is a faulty case that passes. A false alarm is a sound case that is refus
 
 The stations with the control code alone do worst. Three of their eight misses are in the code that stops the power after a missed crossing or over 122 %: with any one of its three rules taken out, the standard run still passes, though other draws of the same station failed without the first of them. One more is the motor's own check: with its last step taken out, the quick stations pass. The deep search does catch it, with 1 of 7,200 islands at 165.6 ms, but the planted runs use the quick stations alone. The station needs a search that climbs towards the worst case. On 20 December the planted faults for the question ran again, with two more for its new rule. 4 of 7 were caught, and the one sound change passed. With the new rule taken out, the quick stations pass too, and `trip-deep-heavy` finds 129 of 74,000 islands over 160 ms, up to 468.9 ms. Held against the last cycle alone, it passes the quick stations too. Its second bound, twice the learnt half-cycle, may cover that, and no deeper run tried it.
 
-The schematic check misses an output diode the wrong way round, which the circuit check catches. The trip station misses code that follows the mains' timing at once, with no smoothing. The firmware's two misses do no harm that the model can see: too little time to sample, where 1 nF at each pin feeds the converter, and the bridge's switches turned on before the others are off, in a program that always waits between the two. The sound change that it refuses is the program built for size, whose tick takes 35.1 µs. A crash that left the relays closed got past it on 20 December: the drivers were off, and the relays waited 4.3 ms for the watchdog. Now the relays have to open within 1 ms of the drivers, and both cases of a crash are caught. The circuit check refuses a transformer with a fifth less inductance: in an island, one net reaches 7.2 V, and the schematic check was told 6.
+The schematic check misses an output diode the wrong way round, which the circuit check catches. The trip station misses code that follows the mains' timing at once, with no smoothing. The firmware's two misses do no harm that the model can see: too little time to sample, where 1 nF at each pin feeds the converter, and the bridge's switches turned on before the others are off, in a program that always waits between the two. The sound changes that it refuses are three that take the quick trip's longest tick over the 35 µs allowed: the program built for size (38.1 µs), the converter sampling twice as long (37.3 µs) and one more wait for the flash (36.5 µs). The chip has little time left ([`GAPS.md`](../GAPS.md) row 14). A crash that left the relays closed got past it on 20 December: the drivers were off, and the relays waited 4.3 ms for the watchdog. Now the relays have to open within 1 ms of the drivers, and both cases of a crash are caught. The circuit check refuses a transformer with a fifth less inductance: in an island, one net reaches 7.2 V, and the schematic check was told 6.
 
 Faults that another model planted, and a third one judged blind, say more. The stations were frozen before each set was run. Here the Bench's stations, the schematic check, the trip station and the rules for the control board judge together:
 
@@ -167,8 +183,8 @@ bazel-bin/twin/twin devices/micro-inverter.json:hydro-quebec trip-quick out/hydr
 The exit code is 0 for a pass, 1 for a fail, and 2 if the station couldn't work. To plant faults in the stations:
 
 ```bash
-bazel build --disk_cache=$HOME/.cache/kirchhoff-disk-cache //spoil //firmware_planted
+bazel build --disk_cache=$HOME/.cache/kirchhoff-disk-cache //spoil //firmware_planted //cortexcheck
 bazel-bin/spoil/spoil bazel-bin/twin/twin schematic
 ```
 
-The same program takes `board`, `circuit` and `devices`. `bazel-bin/firmware_planted/firmware_planted bazel-bin/twin/twin OUT` plants faults in the program, and takes about an hour. `bazel-bin/planted/control OUT` plants them in the control code, and builds a twin for each. The stations `trip-planted`, `factory-planted` and `heat-planted` plant their own.
+The same program takes `board`, `circuit` and `devices`. `bazel-bin/firmware_planted/firmware_planted bazel-bin/twin/twin bazel-bin/cortexcheck/cortexcheck OUT` plants faults in the program, and takes about an hour. `bazel-bin/planted/control OUT` plants them in the control code, and builds a twin for each. The stations `trip-planted`, `factory-planted` and `heat-planted` plant their own.

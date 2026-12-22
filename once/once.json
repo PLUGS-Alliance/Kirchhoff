@@ -1,5 +1,5 @@
 {
- "about": "Facts that were written in more than one place and are now written once (DATA-MODEL.md, \"Facts written once\"): each with its one home and the ways a second copy was written before. A home is one file, or a Python program and its own Rattle port while both run. The patterns are Python's re, as //pyre reads them. `bazel run //once` checks that each home still holds its fact and that no other tracked file has a copy; results, prose, test fixtures and this file may quote them (once/README.md). Moved here from bench/test.py on 21 December 2026, when it was retired.",
+ "about": "Facts that were written in more than one place and are now written once (DATA-MODEL.md, \"Facts written once\"): each with its one home and the ways a second copy was written before. A home is one file; or a name with one *, such as devices/*.json, for a fact that each device or each class has of its own; or @ and a key of the class files, such as @files.family, for the file that each class names there (classes/README.md). Of a home that stands for several files, one at least holds the fact and each may. The patterns are Python's re, as //pyre reads them. `bazel run //once` checks that each home still holds its fact and that no other tracked file has a copy; results, prose, test fixtures and this file may quote them (once/README.md). Moved here from bench/test.py on 21 December 2026, when it was retired.",
  "facts": [
   {
    "fact": "which way each figure is better",
@@ -22,7 +22,7 @@
   {
    "fact": "the circuit stations and their order",
    "homes": [
-    "bench/circuit.json"
+    "@files.circuit"
    ],
    "patterns": [
     "['\"]loads['\"],\\s*['\"]surge['\"],\\s*['\"]closing['\"]",
@@ -32,7 +32,7 @@
   {
    "fact": "the low line",
    "homes": [
-    "bench/circuit.json"
+    "@files.circuit"
    ],
    "patterns": [
     "(low_line|low_mains)['\"]?\\s*:\\s*\\d",
@@ -51,7 +51,7 @@
   {
    "fact": "the folders of the pool",
    "homes": [
-    "engine/engine.json"
+    "classes/*.json"
    ],
    "patterns": [
     "['\"]bench/faults['\"],\\s*['\"]results/faults['\"]"
@@ -70,7 +70,7 @@
   {
    "fact": "the trip time in the full run's headline",
    "homes": [
-    "requirements/limits/micro-inverter.json"
+    "requirements/limits/*.json"
    ],
    "patterns": [
     "['\"]island['\"]:\\s*\\[\\s*['\"]160 ms",
@@ -80,8 +80,7 @@
   {
    "fact": "the start charge of a drive in the house",
    "homes": [
-    "devices/micro-inverter.json",
-    "devices/micro-inverter-b.json"
+    "devices/*.json"
    ],
    "patterns": [
     "['\"]drive_start['\"]",
@@ -112,7 +111,7 @@
   {
    "fact": "the highest and lowest good mains and the wait, in the control board's rules",
    "homes": [
-    "requirements/limits/micro-inverter.json"
+    "requirements/limits/*.json"
    ],
    "patterns": [
     "['\"]high_voltage['\"]:\\s*\\[\\s*['\"]110 %",
@@ -125,8 +124,7 @@
   {
    "fact": "the mains' frequency, in the control board's rules",
    "homes": [
-    "devices/micro-inverter.json",
-    "devices/micro-inverter-b.json"
+    "devices/*.json"
    ],
    "patterns": [
     "['\"]frequency['\"]:\\s*\\[\\s*['\"]60 Hz",
@@ -137,7 +135,7 @@
   {
    "fact": "the rules in stage 8's words",
    "homes": [
-    "requirements/limits/micro-inverter.json"
+    "requirements/limits/*.json"
    ],
    "patterns": [
     "['\"]wait['\"]:\\s*\\[\\s*['\"]300 s",
@@ -149,7 +147,7 @@
   {
    "fact": "the given nets of the power stage, in the gates",
    "homes": [
-    "bench/family.json"
+    "@files.family"
    ],
    "patterns": [
     "\"bridge_return\":\\s*\"BRET\"",
@@ -163,7 +161,7 @@
   {
    "fact": "the chip's ground and supply, and the drivers' ground, in the gates",
    "homes": [
-    "bench/family.json"
+    "@files.family"
    ],
    "patterns": [
     "\"drive_ground\":\\s*\"GNDP\"",
@@ -174,7 +172,7 @@
   {
    "fact": "the chip's pins that read the line, the neutral and the link, in the gates",
    "homes": [
-    "bench/circuit.json"
+    "@files.circuit"
    ],
    "patterns": [
     "\"neutral\":\\s*\"PA4\"",
@@ -184,7 +182,7 @@
   {
    "fact": "the chip's pins that stop the drivers, reset it and start it, in the gates",
    "homes": [
-    "bench/family.json"
+    "@files.family"
    ],
    "patterns": [
     "\"stop\":\\s*\"PA10\"",
@@ -194,7 +192,7 @@
   {
    "fact": "the nets the chip reads the current and the heat on, in the gates",
    "homes": [
-    "bench/family.json"
+    "@files.family"
    ],
    "patterns": [
     "\"current\":\\s*\"VI\"",
@@ -204,7 +202,7 @@
   {
    "fact": "the orders of the two phases, in the gates",
    "homes": [
-    "bench/board.json"
+    "@files.board"
    ],
    "patterns": [
     "\"IN1\":\\s*\\[\\s*\"phase\"",
@@ -214,7 +212,7 @@
   {
    "fact": "the reference's relay coil and store winding, and a hand-in relay's drive pin, in the gates",
    "homes": [
-    "bench/family.json"
+    "@files.family"
    ],
    "patterns": [
     "\"relay_coil\":\\s*\\[\\s*\"A1\"",
@@ -225,7 +223,7 @@
   {
    "fact": "which pins of a kind carry its main current, in the gates",
    "homes": [
-    "bench/kinds.json"
+    "@files.kinds"
    ],
    "patterns": [
     "\"power_pins\":\\s*\\{",
@@ -235,7 +233,7 @@
   {
    "fact": "the types that the gates know by name",
    "homes": [
-    "bench/family.json"
+    "@files.family"
    ],
    "patterns": [
     "\"film-x2-small\":\\s*\"film-x2\"",

@@ -156,6 +156,11 @@ fn types(device: &Device, drawn: &mut Drawn) -> Result<(), String> {
         if field(kind, "capacitor").is_some() {
             args.push(("capacitor", Json::Bool(true)));
         }
+        // Whatever `battery` says, such as its cells, the type is one. Only `false` says that it isn't.
+        match kind.get("battery") {
+            None | Some(Json::Bool(false)) => {}
+            Some(_) => args.push(("battery", Json::Bool(true))),
+        }
         for key in ["ground", "supply"] {
             if let Some(pin) = field(kind, key) {
                 args.push((key, text(pin)));

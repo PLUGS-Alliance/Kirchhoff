@@ -1,0 +1,26 @@
+load("@rattle//bazel:rules.bzl", "rattle_library", "rattle_test")
+
+# The class file, classes/CLASS.json, and its reader: which stations, facts, worlds, pools and results belong to a class
+# of device. It reads files and starts no program, and it is checked (memory-safe). See README.md.
+rattle_library(
+    name = "classes",
+    visibility = ["//visibility:public"],
+    deps = [
+        "//json",
+        "//spec/core:spec_core",
+        "@rattle//library/std",
+    ],
+)
+
+rattle_test(
+    name = "classes_test",
+    size = "small",
+    crate = ":classes",
+)
+
+# The class files themselves, for a live test that takes its files through `data` (live.bzl).
+filegroup(
+    name = "files",
+    srcs = glob(["*.json"]),
+    visibility = ["//visibility:public"],
+)

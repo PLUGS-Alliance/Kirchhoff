@@ -23,7 +23,7 @@ fn any_run(plan: &Plan, dice: &mut Dice, event: Event, ends: f64, power: f64) ->
     case.power = power;
     case.phase = dice.next();
     case.volts = plan.volts * dice.from(0.94, 1.06);
-    case.hertz = dice.from(59.7, 60.3);
+    case.hertz = dice.from(plan.hertz - 0.3, plan.hertz + 0.3);
     case.fifth = dice.from(-0.03, 0.03);
     case.seventh = dice.from(-0.02, 0.02);
     case.weak = 3.0f64.powf(dice.from(-1.0, 1.0));
@@ -56,6 +56,7 @@ pub fn jump(device: &Device, out: &str, size: usize, firmware: &str) -> Result<b
 
     let from = device.si("rules.jump_voltage", Quantity::Share)?;
     let within = device.si("rules.jump_time", Quantity::Time)?;
+    let jump = round(from * 100.0, 0);
     let (mut cases, mut starts) = (Vec::new(), Vec::new());
     for _ in 0..size {
         let at = 0.5 + dice.from(0.0, 0.05);
@@ -152,7 +153,7 @@ pub fn jump(device: &Device, out: &str, size: usize, firmware: &str) -> Result<b
         for power in [0.1, 0.25, 0.5, 0.75, 1.0] {
             let (mut cases, mut starts) = (Vec::new(), Vec::new());
             for _ in 0..size / 4 {
-                let at = 0.5 + dice.from(0.0, 0.0167);
+                let at = 0.5 + dice.from(0.0, 0.0167 * 60.0 / plan.hertz);
                 let mut case = any_run(&plan, &mut dice, Event::Unplugged(at), at + long, power);
                 case.contacts = contacts;
                 case.after = 0.12;
@@ -244,11 +245,11 @@ pub fn jump(device: &Device, out: &str, size: usize, firmware: &str) -> Result<b
             *most = larger(*most, *took);
         }
         let sums: Vec<String> = sums.iter().map(|long| format!("{}", round(long * 1000.0, 2))).collect();
-        rows.push(format!("      {{\"load_over_power\": [{}, {}], \"runs\": {}, \"most_volts_at_the_outlet\": {}, \"ms_over_each_bound\": [{}], \"ms_of_fundamental_over_137_percent\": {}, \"ms_from_there_to_the_last_power\": {}, \"runs_with_a_moment_over_137_percent\": {}, \"ms_from_such_a_moment_to_the_last_power\": {}, \"runs_where_that_is_over_17\": {}, \"ms_from_the_first_to_the_last_moment_over_it\": {}, \"most_volts_on_the_link\": {}, \"lives_ms\": {}}}",
-            low, high, cases.len(), round(peak, 0), sums.join(", "), round(swells * 1000.0, 2), round(swelled * 1000.0, 2), count, round(feeds * 1000.0, 2), slow, round(long * 1000.0, 2), round(stored, 0), round(lives * 1000.0, 1)));
+        rows.push(format!("      {{\"load_over_power\": [{}, {}], \"runs\": {}, \"most_volts_at_the_outlet\": {}, \"ms_over_each_bound\": [{}], \"ms_of_fundamental_over_{}_percent\": {}, \"ms_from_there_to_the_last_power\": {}, \"runs_with_a_moment_over_{}_percent\": {}, \"ms_from_such_a_moment_to_the_last_power\": {}, \"runs_where_that_is_over_17\": {}, \"ms_from_the_first_to_the_last_moment_over_it\": {}, \"most_volts_on_the_link\": {}, \"lives_ms\": {}}}",
+            low, high, cases.len(), round(peak, 0), sums.join(", "), jump, round(swells * 1000.0, 2), round(swelled * 1000.0, 2), jump, count, round(feeds * 1000.0, 2), slow, round(long * 1000.0, 2), round(stored, 0), round(lives * 1000.0, 1)));
     }
-    all.push(most(&["net:LG"], "time from 137 % at the outlet until the power ends, when the mains go and little load stays", late * 1000.0, within * 1000.0, "ms"));
-    all.push(most(&["net:LG"], "longest time with 137 % at the outlet, when the mains go and little load stays", swell * 1000.0, 1000.0 / plan.hertz, "ms"));
+    all.push(most(&["net:LG"], &format!("time from {} % at the outlet until the power ends, when the mains go and little load stays", jump), late * 1000.0, within * 1000.0, "ms"));
+    all.push(most(&["net:LG"], &format!("longest time with {} % at the outlet, when the mains go and little load stays", jump), swell * 1000.0, 1000.0 / plan.hertz, "ms"));
     for (bound, long) in plan.surges.iter().zip(over.iter()) {
         let name = if bound.1 > 0.0 { format!("time with more than {} V at the outlet, all moments added up, when the mains go and little load stays", round(bound.0, 0)) } else { String::from("highest voltage at the outlet when the mains go and little load stays") };
         all.push(if bound.1 > 0.0 { most(&["net:LG"], &name, long * 1000.0, bound.1 * 1000.0, "ms") } else { most(&["net:LG"], &name, summit, bound.0, "V") });
@@ -262,7 +263,7 @@ pub fn jump(device: &Device, out: &str, size: usize, firmware: &str) -> Result<b
     if plan.relays[0].is_some() {
         let (mut cases, mut starts) = (Vec::new(), Vec::new());
         for _ in 0..size * 2 {
-            let at = 0.5 + dice.from(0.0, 0.0167);
+            let at = 0.5 + dice.from(0.0, 0.0167 * 60.0 / plan.hertz);
             let power = dice.from(0.1, 1.0);
             cases.push(any_run(&plan, &mut dice, Event::Drops(at), at + 0.4, power));
             starts.push(at);
@@ -280,7 +281,7 @@ pub fn jump(device: &Device, out: &str, size: usize, firmware: &str) -> Result<b
         }
         figures.push(format!("    \"contact_falls_open\": {{\"stops_in_ms\": {}, \"most_volts_on_the_link\": {}}}", round(stops * 1000.0, 2), round(charged, 0)));
     }
-    let says = format!("the power ends {} ms after a jump to 137 % at the latest, and {} ms after the plug is pulled", round(worst * 1000.0, 1), round(slowest * 1000.0, 1));
+    let says = format!("the power ends {} ms after a jump to {} % at the latest, and {} ms after the plug is pulled", round(worst * 1000.0, 1), jump, round(slowest * 1000.0, 1));
     report(out, "jump", &says, &all, &figures.join(",\n"))
 }
 

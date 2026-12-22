@@ -41,12 +41,15 @@ Everything below is the twin's own calculation. Nothing has been measured on a r
 | `device/`, `json/` | The reader of a device file | Tested |
 | `layout/` | The search for places and for ways of the copper. The proved crate judges what it finds | Tested |
 | `twin/` | The stations | Tested |
+| `classes/` | One file for each class of device: its stations, facts, worlds, pools and results. Every program finds them there | Checked |
 | `home/`, `homecheck/` | A house with devices in it: GridLAB-D's house, written again in Rattle, and the judge that runs GridLAB-D beside it. [`STACK.md`](STACK.md) maps the rest of the chain, from the circuit to the country | Tested against GridLAB-D 5.3.0. Proved memory-safe only, as the twin is |
 | `homelaw/` | The house's mathematics: the closed form solves its two equations over the real numbers, and its heat ledger holds over any interval. [`home/MATH.md`](home/MATH.md) | Proved, with no axiom |
 | `devices/` | The micro-inverter, with a source for each figure | |
 | `papers/`, `requirements/`, `materials/` | The facts of the device's box, label, declaration and repair guide; what the class asks of it; what it is made of. `papers_build/` and `checks/` read them | Tested, or a check that they are in step |
 | `results/` | What the stations gave for it: the verdicts, the board and the factory files. Don't order it | |
 | `film/` | One viewer from a part to a feeder of 1,024 homes, played from saved runs, and the film drawn from it | Tested. The writer of its scene is proved memory-safe only |
+| `outcomes/` | What each check, score and instruction is for: 259 rows, each an outcome, a stand-in, a law or a habit. A new score names its outcome first | Tested |
+| `measures/` | 33 neutral counts of a net list, a board and a program, for an agent to ask for. None is scored | Tested |
 | `scale/` | A trial of how to cut a feeder's run, and the made feeder that `film/` uses | Tested |
 | `runview/`, `runs/<id>/` | One run's result: its request, its traces, and one page from the score down to each part, net, test, trace and gram | Proved in Rattle: the composite, the bundle and the page's guard. The page's own code is JavaScript |
 | `example/` | A switched 120 V, 15 A outlet, drawn as an agent would | Tested |
@@ -73,6 +76,8 @@ A part is one chip in one package, keyed by the numbers on the package. For each
 ## What sizes the copper
 
 For each net with copper, the board has to show an area of the schematic round it that only fuses feed. The ratings of those fuses, added up, are the most that the net carries, and its tracks, its plates and their joints have to be wide enough for that. The server works out the area, and the proved crate checks it. So two fuses that share a neutral add up, and a load or an earth can't be left out: the server links every net that a part joins, unless it is a capacitor or a resistor of 1 kilohm or more.
+
+A battery is a source like the mains. A part type says that it is a battery, or the connector that one plugs into, with `battery: true`. Its supply and its return then have to be on nets of the `battery` kind, and each of those needs a fuse, before and after a switch or a coil. The current is followed into every net that the battery's parts join, so low-voltage copper behind the fuse is sized by it too. A battery on low-voltage nets is refused by name, and so are battery nets with no battery. The class of a battery net stops at 60 V and is insulated from the mains, so a pack above that, or one that stands on the mains side, can't be drawn here yet. Nor can one with more than 20 A of fuses, where the copper table ends: about 1 kW at 51 V. What a transistor passes to a low-voltage net isn't followed, unless a path says that it joins the two. A part type that is a battery and doesn't say so is taken at its word.
 
 On such a net a via is refused, because nothing here says how much a hole's wall carries. The current has to stay on one face between two pads, or pass through a pad that is itself as wide as the net needs. A net can also state its amperes, where a converter and not a fuse sets them. That is a claim, like a stated voltage.
 

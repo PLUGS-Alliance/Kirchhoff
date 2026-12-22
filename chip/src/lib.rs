@@ -24,6 +24,23 @@ pub const RAM: u32 = 0x2000_0000;
 /// What RAM holds before a program writes to it, so that a look later shows how far the stacks went.
 pub const PAINT: u8 = 0xA5;
 
+/// A pin of the chip: its port, 0 for A and 1 for B, and its number.
+pub type Pad = (usize, u32);
+
+/// Which pin the board uses for what, from the device file's nets.
+#[derive(Clone, Copy)]
+pub struct Board {
+    /// High stops every driver.
+    pub stop: Pad,
+    /// The two switches at the panel. The model's timers reach PA8 and PA9 alone.
+    pub switches: [Pad; 2],
+    /// The bridge: the first leg's high and low switch, then the second's.
+    pub legs: [Pad; 4],
+    /// The relays in the line and in the neutral.
+    pub relays: [Pad; 2],
+    pub lamp: Pad,
+}
+
 /// What the twin has to know of the chip, from the device file.
 #[derive(Clone, Copy)]
 pub struct Facts {
@@ -44,6 +61,7 @@ pub struct Facts {
     pub reference: f64,
     /// Steps of noise at each conversion.
     pub noise: f64,
+    pub board: Board,
 }
 
 /// One pass of the control interrupt, from the timer that starts the converter to the last write.

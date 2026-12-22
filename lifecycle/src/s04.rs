@@ -4,7 +4,7 @@
 //! The facility has the rigs of a small safety and grid lab, each with its own uncertainty. A station copies one rig and
 //! runs one test of a standard. Each reading is the unit's true figure at the settings plus one normal draw of half the
 //! station's expanded uncertainty (k = 2). A plan's test fails a unit when its reading, moved by the guard band towards
-//! the limit, is on the wrong side of it. The score is catch x (0.7 + 0.3 craft), catch = max(0, right / faulty - false
+//! the limit, is on the wrong side of it. The score is the catch, max(0, right / faulty - false
 //! alarms / sound), where a catch is right only when a station that fails the unit reads the figure its fault breaks.
 //!
 //! The grade uses no draw. Each reading's chance of failing the unit is the normal tail past the limit moved by the guard
@@ -25,7 +25,7 @@ use place::value::{self, f, fixed, general, general_p, i, obj, py_str, round_to,
 
 /// The Specification's keys that the stations' limits read, in the order of `worlds/test.json`.
 pub fn spec_keys(ctx: &Context) -> Vec<String> {
-    let world = common::world(&ctx.root, "test");
+    let world = common::world(ctx, "test");
     let mut out = Vec::new();
     for (_, station) in world.at("stations").fields() {
         if let Some(from) = station.get("limit_from") {
@@ -205,7 +205,7 @@ fn without(v: &Value, key: &str) -> Value {
 }
 
 fn read_world(ctx: &Context, limits: &[(String, f64)]) -> World {
-    let file = common::world(&ctx.root, "test");
+    let file = common::world(ctx, "test");
     let rating = ctx.device.at("rating");
     let hertz = match device::number(rating.at("frequency")) {
         Some(x) => x,
@@ -307,8 +307,8 @@ fn rig_of<'a>(world: &'a World, key: &str) -> &'a Rig {
 
 /// The nominal figures of a sound unit, with the twin's own where the world names them, and the heat station's rows.
 fn nominal(ctx: &Context, world: &World) -> Result<(Vec<Nom>, Vec<(String, f64, f64)>), String> {
-    let stations = device::findings(&ctx.root);
-    let heat = device::heat_rows(&ctx.root)?;
+    let stations = device::findings(ctx);
+    let heat = device::heat_rows(ctx)?;
     let mut out = Vec::new();
     for (key, v) in world.file.at("nominal").fields() {
         let mut value = match v.at("value") {
@@ -327,7 +327,7 @@ fn nominal(ctx: &Context, world: &World) -> Result<(Vec<Nom>, Vec<(String, f64, 
                 .at("value")
                 .num();
         } else if k == "reconnect" {
-            value = device::load(&ctx.root, "results/micro-inverter/firmware.json").at("waits_s").num();
+            value = device::load(&ctx.root, &ctx.kept("firmware.json")).at("waits_s").num();
         } else if k == "heat" {
             let mut least = 0.0;
             let mut first = true;
@@ -700,7 +700,8 @@ fn meets(key: &str, need: &Value, given: &Value) -> bool {
     }
 }
 
-/// The share of the five things that a test in a plan should name (the stage 4 paper's P2, P7 and P8).
+/// The share of the five things that a test in a plan should name (the stage 4 paper's P2, P7 and P8). It is told and not
+/// scored since Bench version 2: what a wrong setting, limit or guard band does shows in the catch already.
 fn craft_of(world: &World, test: &Value) -> f64 {
     let st = match test.get("station") {
         Some(Value::Str(t)) => match station_of(world, t) {
@@ -909,7 +910,7 @@ fn grade(world: &World, plan: &Value, units: &[Unit], ceilings: &[(String, f64)]
     } else {
         0.0
     };
-    let (score, catch) = chance::tester(right, faulty, alarms, sound, craft);
+    let catch = chance::tester(right, faulty, alarms, sound);
     refused.sort();
     let mut first_six: Vec<String> = Vec::new();
     for r in &refused {
@@ -922,7 +923,7 @@ fn grade(world: &World, plan: &Value, units: &[Unit], ceilings: &[(String, f64)]
         }
     }
     Grade {
-        score, catch, craft, right, faulty, misses: faulty as f64 - right, false_alarms: alarms, sound, clean: judge::share(clean), refused: first_six, units: rows,
+        score: catch, catch, craft, right, faulty, misses: faulty as f64 - right, false_alarms: alarms, sound, clean: judge::share(clean), refused: first_six, units: rows,
         caught: caught_list,
     }
 }
@@ -1065,7 +1066,7 @@ pub const SYSTEM: &str = "You plan type tests of electrical equipment in a test 
 /// as `prompt_of(ctx)` made it in the Python.
 pub fn prompt(ctx: &Context, limits: &[(String, f64)]) -> Result<String, String> {
     let world = read_world(ctx, limits);
-    let pool = common::load(&ctx.root, "stages/pool/s04-units.json");
+    let pool = common::load(&ctx.root, &ctx.file("pools.test"));
     let (nom, _) = nominal(ctx, &world)?;
     Ok(prompt_of(&world, &pool, &nom))
 }
@@ -1178,7 +1179,7 @@ pub fn run(ctx: &Context, limits: &[(String, f64)]) -> Result<Value, String> {
     let wd = &world;
     let stage = Stage::from(world.file.at("stage"));
     let st = &stage;
-    let pool = common::load(&ctx.root, "stages/pool/s04-units.json");
+    let pool = common::load(&ctx.root, &ctx.file("pools.test"));
     let mut units = Vec::new();
     for u in pool.at("units").list() {
         units.push(pool_unit(u));
@@ -1264,12 +1265,13 @@ pub fn run(ctx: &Context, limits: &[(String, f64)]) -> Result<Value, String> {
                                    held.at("inside").int(), held.at("of").int()));
 
     // Stage 1 registers predictions of the reference design for stage 4 to check: distortion, island and headroom are read here
-    let first_path = format!("{}/results/stages/01-design/predictions.json", ctx.root);
+    let first = format!("{}/01-design/predictions", ctx.file("results.stages"));
+    let first_path = format!("{}/{}.json", ctx.root, first);
     let mut plog = ctx.log(st, "stage1");
     let mut held1 = Value::Null;
     match std::fs::read(&first_path) {
         Ok(bytes) => {
-            let sealed_path = format!("{}/results/stages/01-design/predictions.sha256", ctx.root);
+            let sealed_path = format!("{}/{}.sha256", ctx.root, first);
             if let Ok(sealed) = std::fs::read_to_string(&sealed_path) {
                 if first_word(&sealed) != sha::hex(&bytes) {
                     plog.note("changed", "stage 1's predictions.json differs from its sha256: it changed after it was registered");
@@ -1319,7 +1321,7 @@ pub fn run(ctx: &Context, limits: &[(String, f64)]) -> Result<Value, String> {
             }
         }
         Err(_) => {
-            plog.note("stage 1", "results/stages/01-design/predictions.json is not here. Once it is, this part reads its distortion, island and headroom beside the sound units.");
+            plog.note("stage 1", &format!("{}.json is not here. Once it is, this part reads its distortion, island and headroom beside the sound units.", first));
         }
     }
 
@@ -1331,11 +1333,11 @@ pub fn run(ctx: &Context, limits: &[(String, f64)]) -> Result<Value, String> {
     for k in 0..scripted.len() {
         let (who, plan) = scripted[k];
         let g = grade(wd, plan, &units, &ceilings);
-        glog.score(who, round_to(g.score, 4), "catch x (0.7 + 0.3 craft)", grade_fields(&g));
+        glog.score(who, round_to(g.score, 4), "catch", grade_fields(&g));
         grades.push((String::from(who), g, None));
     }
     let prompt = prompt_of(wd, &pool, &nom);
-    for kept in device::kept_answers(&ctx.root, st.n, &st.name) {
+    for kept in device::kept_answers(ctx, st.n, &st.name) {
         let model = String::from(kept.at("model").text());
         let g = grade(wd, kept.at("answer"), &units, &ceilings);
         let usd = match kept.get("usd") {
@@ -1351,7 +1353,7 @@ pub fn run(ctx: &Context, limits: &[(String, f64)]) -> Result<Value, String> {
         fields.push(("usd", usd.clone()));
         fields.push(("seconds", seconds));
         fields.push(("earlier_prompt", Value::Bool(earlier)));
-        glog.score(&model, round_to(g.score, 4), "catch x (0.7 + 0.3 craft)", fields);
+        glog.score(&model, round_to(g.score, 4), "catch", fields);
         grades.push((model, g, Some((usd, earlier))));
     }
     let passes = grade(wd, &player(wd, "passes every unit", golden), &units, &ceilings);
@@ -1438,13 +1440,13 @@ pub fn run(ctx: &Context, limits: &[(String, f64)]) -> Result<Value, String> {
         stations.push((sto.name.clone(), obj(vec![("rig", s(&rig_of(wd, &sto.rig).rig)), ("test", s(&sto.clause))])));
     }
     let says = format!(
-        "PLUGS's plan: {} of {} faults expected caught at the station that reads them, {} of {} sound units expected refused, a clean pass with a chance of {}, craft {}. Without the swapped outlet it misses {}.",
+        "PLUGS's plan: {} of {} faults expected caught at the station that reads them, {} of {} sound units expected refused, a clean pass with a chance of {}, craft {} (told, not scored). Without the swapped outlet it misses {}.",
         fixed(r.right, 2), r.faulty, fixed(r.false_alarms, 2), r.sound, fixed(r.clean, 4), fixed(r.craft, 2), missed_text
     );
     Ok(common::summary(ctx, st, verdict, f(round_to(r.score, 4)), &["predict", "facility", "stage1", "grade"], vec![
         ("grades", Value::Obj(grade_obj)), ("predictions", Value::List(registered)), ("coverage", held), ("stage1_coverage", held1),
         ("straight_only_misses", texts(&missed)), ("stations", Value::Obj(stations)),
-        ("pool", obj(vec![("faulty", i(r.faulty as i64)), ("sound", i(r.sound as i64)), ("file", s("stages/pool/s04-units.json"))])),
+        ("pool", obj(vec![("faulty", i(r.faulty as i64)), ("sound", i(r.sound as i64)), ("file", s(&ctx.file("pools.test")))])),
         ("figures", Value::List(figures)), ("says", s(&says)),
     ]))
 }

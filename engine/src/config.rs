@@ -1,8 +1,10 @@
-//! The engine's own facts, read from `engine/engine.json`: which stations each kind of design goes through and which
-//! adapter runs each, the files the stamp hashes, and which graders are proved. Nothing here is a limit; the limits
-//! come from the Specification port.
+//! The engine's own facts, read from `engine/engine.json`: how each adapter runs, the files the stamp hashes, and which
+//! graders are proved; and the class's, read from its class file (`classes/CLASS.json`): which stations each kind of
+//! design goes through and which adapter runs each, and where the class's fact files are. Nothing here is a limit; the
+//! limits come from the Specification port.
 
 use crate::ports::{refused, Refused};
+use classes::Class;
 use json::Json;
 
 pub const FILE: &str = "engine/engine.json";
@@ -28,6 +30,10 @@ pub struct Grader {
 
 pub struct Config {
     pub raw: Json,
+    /// The Bench's version, `version.bench`: which rules a score was made by.
+    pub version: i64,
+    /// The class of the design that is graded, whose file names every other file of the class.
+    pub class: Class,
     pub device_has: Vec<String>,
     pub device_by: String,
     pub device_run: Vec<String>,
@@ -102,10 +108,23 @@ pub fn need_number(value: &Json, keys: &[&str]) -> Result<f64, Refused> {
     }
 }
 
+/// The graders' files, as patterns: those of every class (`stamp.graders`), the class file, and what it names under each
+/// key of `stamp.class_graders`. A key that the class lacks adds nothing.
+fn graders(raw: &Json, class: &Class) -> Vec<String> {
+    let mut out = texts(need(raw, &["stamp", "graders"]).ok());
+    out.push(classes::path(&class.name));
+    for key in texts(need(raw, &["stamp", "class_graders"]).ok()) {
+        out.extend(class.all(&key));
+    }
+    out
+}
+
 impl Config {
-    pub fn read(raw: Json) -> Result<Config, Refused> {
+    /// `raw` is engine/engine.json, and `class` the file of the design's class. A class that takes no hand-in has no
+    /// `stations.hand-in`: its list is empty, and `grade` refuses a hand-in of it.
+    pub fn read(raw: Json, class: Class) -> Result<Config, Refused> {
         let mut hand_in_run = Vec::new();
-        if let Json::List(items) = need(&raw, &["stations", "hand-in", "run"])? {
+        if let Some(Json::List(items)) = class.get("stations.hand-in.run") {
             for item in items {
                 let id = need_text(item, &["id"])?;
                 let by = need_text(item, &["by"])?;
@@ -129,22 +148,33 @@ impl Config {
             }
         }
         let digits = need_number(&raw, &["stamp", "digits"])?;
+        let version = need_number(&raw, &["version", "bench"])?;
+        if !(version >= 1.0 && version <= 1000000.0) {
+            return refused(format!("{}: version.bench is no version number", FILE));
+        }
         Ok(Config {
             device_has: texts(need(&raw, &["design", "device_has"]).ok()),
-            device_by: need_text(&raw, &["stations", "device", "by"])?,
-            device_run: texts(need(&raw, &["stations", "device", "run"]).ok()),
+            device_by: class.need("stations.device.by").map_err(Refused)?,
+            device_run: class.all("stations.device.run"),
             hand_in_run,
-            completeness_by: need_text(&raw, &["stations", "hand-in", "completeness"])?,
-            stations_list: need_text(&raw, &["stations", "list"])?,
-            graders: texts(need(&raw, &["stamp", "graders"]).ok()),
-            pool: texts(need(&raw, &["stamp", "pool"]).ok()),
+            completeness_by: text(class.get("stations.hand-in.completeness")).unwrap_or_default(),
+            stations_list: class.need("stations.list").map_err(Refused)?,
+            graders: graders(&raw, &class),
+            pool: class.all("pool"),
             pool_files: need_text(&raw, &["stamp", "pool_files"])?,
-            weights: need_text(&raw, &["score", "weights"])?,
+            weights: class.need("files.weights").map_err(Refused)?,
             tests: need_text(&raw, &["stamp", "tests"])?,
             digits: if digits >= 1.0 && digits <= 64.0 { digits as usize } else { 12 },
             proved,
+            version: version as i64,
             raw,
+            class,
         })
+    }
+
+    /// The class's fact file of one name, such as `family` or `circuit`; refused, by name, if the class has none.
+    pub fn file(&self, name: &str) -> Result<String, Refused> {
+        self.class.need(&format!("files.{}", name)).map_err(Refused)
     }
 
     /// One adapter's block.

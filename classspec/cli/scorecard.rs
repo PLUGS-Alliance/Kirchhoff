@@ -1,33 +1,34 @@
-//! `scorecard RESULTS_DIR [--requirements FILE] [--out FILE] [--check]`: bench/scorecard.py's command line, in Rattle.
+//! `scorecard RESULTS_DIR [--device FILE] [--requirements FILE] [--out FILE] [--check]`: bench/scorecard.py's command
+//! line, in Rattle. The class is the one that the device file names, or the pinned one; its class file says where the
+//! class's merits, scorecard facts, weights and kept results are.
 //! It reads what was kept of each design, the fault sets and the requirements through the engine's Store port, writes
 //! the scorecard with the engine's sealed stamp, and prints what it found. With `--check` it writes nothing: it says
 //! whether the scorecard kept at OUT is the one its files make now, and exits with 1 if not, as bench/test.py's
 //! `the_scorecard_is_of_this_run` did.
 
-use adapters::{root, specification, whole_path, Disk};
-use classspec::facts::{graders, Class, CARD, CLASS};
+use adapters::{opened, root, whole_path, Disk};
+use classspec::facts::{graders, Class};
 use classspec::scorecard::{Asked, Card};
 use classspec::value::{from_json, read, text_value};
 use engine::ports::{Refused, Specification, Store};
 use pyjson::Value;
 
 fn usage(why: &str) -> ! {
-    eprintln!("usage: scorecard [-h] [--requirements REQUIREMENTS] [--out OUT] [--check] results");
+    eprintln!("usage: scorecard [-h] [--device DEVICE] [--requirements REQUIREMENTS] [--out OUT] [--check] results");
     eprintln!("scorecard: error: {}", why);
     std::process::exit(2);
 }
 
-fn run(results: String, requirements: Option<String>, out: Option<String>, check: bool) -> Result<bool, Refused> {
+fn run(results: String, device: Option<String>, requirements: Option<String>, out: Option<String>, check: bool) -> Result<bool, Refused> {
     let root = root()?;
     let mut disk = Disk::new(&root, false);
-    let mut config = engine::grade::config(&mut disk)?;
-    let spec = specification(&mut disk, false)?;
+    let (mut config, spec) = opened(&mut disk, device.as_deref(), false)?;
     // M8's draws are not made here, so the low line is not read.
-    let class = Class::read(&read(&mut disk, CLASS)?, &from_json(engine::config::need(config.score()?, &["better"])?)?, None)?;
-    let card = Card::read(&read(&mut disk, CARD)?, &class)?;
+    let class = Class::read(&read(&mut disk, &config.file("merits")?)?, &from_json(engine::config::need(config.score()?, &["better"])?)?, None)?.is_of(&spec.spec.class)?;
+    let card = Card::read(&read(&mut disk, &config.file("scorecard")?)?, &class)?.of(&config.class)?;
     let requirements = match requirements {
         Some(path) => path,
-        None => classspec::value::text(classspec::value::at(&card.files, "requirements")?)?,
+        None => classspec::value::text(classspec::value::at(&card.files, "requirements")?)?.replace("{class}", &spec.spec.class),
     };
     let weights_key = engine::config::need_text(config.score()?, &["weights_key"])?;
     let asked = Asked { results: results.clone(), requirements, weights: config.weights.clone(), weights_key };
@@ -66,7 +67,7 @@ fn run(results: String, requirements: Option<String>, out: Option<String>, check
     Ok(true)
 }
 
-/// The scorecard's own list of graders, from bench/scorecard.json.
+/// The scorecard's own list of graders, from the class's scorecard facts.
 fn class_stamp(card: &Card) -> Result<Value, Refused> {
     Ok(classspec::value::at(&card.raw, "stamp")?.clone())
 }
@@ -74,6 +75,7 @@ fn class_stamp(card: &Card) -> Result<Value, Refused> {
 fn main() {
     let args: Vec<String> = std::env::args().collect();
     let mut results = None;
+    let mut device = None;
     let mut requirements = None;
     let mut out = None;
     let mut check = false;
@@ -85,13 +87,15 @@ fn main() {
             i += 1;
             continue;
         }
-        if word == "--requirements" || word == "--out" {
+        if word == "--requirements" || word == "--out" || word == "--device" {
             if i + 1 >= args.len() {
                 usage(&format!("argument {}: expected one argument", word));
             }
             let given = whole_path(&args[i + 1]);
             if word == "--out" {
                 out = Some(given);
+            } else if word == "--device" {
+                device = Some(given);
             } else {
                 requirements = Some(given);
             }
@@ -107,7 +111,7 @@ fn main() {
     let Some(results) = results else {
         usage("the following arguments are required: results");
     };
-    match run(results, requirements, out, check) {
+    match run(results, device, requirements, out, check) {
         Ok(true) => {}
         Ok(false) => std::process::exit(1),
         Err(Refused(why)) => {

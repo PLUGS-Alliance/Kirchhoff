@@ -22,6 +22,9 @@ pub enum Kind {
     Riding,
     /// Insulated from the mains, and above 60 V, such as the drain of a converter's switch.
     Swing,
+    /// Joined to a battery, before or after its fuse or its switch. It is insulated from the mains and within 60 V, so it
+    /// keeps the distances of `Low`. A battery drives far more current into a short than copper bears, so it needs a fuse.
+    Battery,
 }
 
 /// The least distance between copper on two nets, in nanometres.
@@ -39,6 +42,7 @@ pub fn distance(a: Kind, b: Kind) -> u32
         Kind::Contact => from_contact(b),
         Kind::Riding => from_riding(b),
         Kind::Swing => from_swing(b),
+        Kind::Battery => from_battery(b),
     }
 }
 
@@ -56,6 +60,7 @@ fn from_live(b: Kind) -> u32
         Kind::Contact => 3000000,
         Kind::Riding => 3000000,
         Kind::Swing => 6000000,
+        Kind::Battery => 6000000,
     }
 }
 
@@ -73,6 +78,7 @@ fn from_rectified(b: Kind) -> u32
         Kind::Contact => 1500000,
         Kind::Riding => 1500000,
         Kind::Swing => 6000000,
+        Kind::Battery => 6000000,
     }
 }
 
@@ -90,6 +96,7 @@ fn from_divided(b: Kind) -> u32
         Kind::Contact => 1500000,
         Kind::Riding => 1500000,
         Kind::Swing => 6000000,
+        Kind::Battery => 6000000,
     }
 }
 
@@ -107,6 +114,7 @@ fn from_neutral(b: Kind) -> u32
         Kind::Contact => 3000000,
         Kind::Riding => 3000000,
         Kind::Swing => 6000000,
+        Kind::Battery => 6000000,
     }
 }
 
@@ -124,6 +132,7 @@ fn from_hot(b: Kind) -> u32
         Kind::Contact => 3000000,
         Kind::Riding => 3000000,
         Kind::Swing => 6000000,
+        Kind::Battery => 6000000,
     }
 }
 
@@ -141,6 +150,7 @@ fn from_earth(b: Kind) -> u32
         Kind::Contact => 3000000,
         Kind::Riding => 3000000,
         Kind::Swing => 6000000,
+        Kind::Battery => 6000000,
     }
 }
 
@@ -158,6 +168,7 @@ fn from_low(b: Kind) -> u32
         Kind::Contact => 6000000,
         Kind::Riding => 6000000,
         Kind::Swing => 1500000,
+        Kind::Battery => 250000,
     }
 }
 
@@ -175,6 +186,7 @@ fn from_contact(b: Kind) -> u32
         Kind::Contact => 3000000,
         Kind::Riding => 3000000,
         Kind::Swing => 6000000,
+        Kind::Battery => 6000000,
     }
 }
 
@@ -192,6 +204,7 @@ fn from_riding(b: Kind) -> u32
         Kind::Contact => 3000000,
         Kind::Riding => 3000000,
         Kind::Swing => 6000000,
+        Kind::Battery => 6000000,
     }
 }
 
@@ -209,6 +222,25 @@ fn from_swing(b: Kind) -> u32
         Kind::Contact => 6000000,
         Kind::Riding => 6000000,
         Kind::Swing => 1500000,
+        Kind::Battery => 1500000,
+    }
+}
+
+fn from_battery(b: Kind) -> u32
+    ensures { result ≡ specs.from_battery b }
+{
+    match b {
+        Kind::Live => 6000000,
+        Kind::Rectified => 6000000,
+        Kind::Divided => 6000000,
+        Kind::Neutral => 6000000,
+        Kind::Hot => 6000000,
+        Kind::Earth => 6000000,
+        Kind::Low => 250000,
+        Kind::Contact => 6000000,
+        Kind::Riding => 6000000,
+        Kind::Swing => 1500000,
+        Kind::Battery => 250000,
     }
 }
 
@@ -227,6 +259,7 @@ fn is_low(a: Kind) -> bool
         Kind::Contact => false,
         Kind::Riding => false,
         Kind::Swing => true,
+        Kind::Battery => true,
     }
 }
 
@@ -261,6 +294,7 @@ pub fn needs_fuse(kind: Kind) -> bool
         Kind::Contact => false,
         Kind::Riding => false,
         Kind::Swing => false,
+        Kind::Battery => true,
     }
 }
 

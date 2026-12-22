@@ -10,6 +10,8 @@ function Scores({ M, el, icon, num, withUnit, percent, several, stationName, ver
   const MARK = { K: "known", E: "worked out", "?": "a guess" };
   const bar = (share, hard) => { const u = el("u", { class: hard ? "hard" : "" }); u.style.width = Math.max(0, Math.min(1, share)) * 100 + "%"; return el("i", { class: "track" }, u); };
   const fig = f => el("p", { class: "line" + (f.holds === false ? " past" : "") }, el("span", {}, `${f.on.map(o => o.replace(/^\w+:/, "")).join(", ")}: ${f.what}`), el("b", {}, f.limit === null ? withUnit(f.value, f.unit) : f.sense === "at least" ? `${withUnit(f.value, f.unit)}, at least ${num(f.limit)}` : `${num(f.value)} of ${withUnit(f.limit, f.unit)}`));
+  // since version 2 of the Bench only the safety rows of the list of functions are in the score; version 1 had them all
+  const factor = d => d.safety === undefined ? d.completeness : d.safety;
   const title = d => d.name + (d.round ? `, answer ${d.round}` : "");
 
   if (S) {
@@ -17,7 +19,7 @@ function Scores({ M, el, icon, num, withUnit, percent, several, stationName, ver
     const doubt = `The twin let ${T.missed} of the ${T.faults} newest planted faults through, and refused ${T.refused} of ${T.sound} sound designs.`;
     const card = d => {
       const bad = d.gates.filter(g => g.verdict === "fail"), idle = d.gates.filter(g => g.verdict === "not run"), musts = d.missing.filter(m => m.must);
-      const why = d.ranked ? `All ${d.gates.length} stations pass, and ${whole(d.completeness)} of the needed functions are there`
+      const why = d.ranked ? `All ${d.gates.length} stations pass` + (d.safety === undefined ? `, and ${whole(d.completeness)} of the needed functions are there` : "")
         : [bad.length ? `${several(bad.length, "station fails", "stations fail")}: ${bad.map(g => g.station).join(", ")}` : "", idle.length ? `${idle.length} not run` : "", musts.length ? `${several(musts.length, "must is", "musts are")} missing` : ""].filter(Boolean).join(". ");
       const gate = g => el("details", { class: "gate" }, el("summary", {}, el("span", { class: "gname" }, stationName(g.station)), verdict(g.verdict)),
         el("p", { class: "says" }, g.says), ...g.broken.map(fig), g.more_broken ? el("p", { class: "hint" }, `And ${g.more_broken} more.`) : null, g.nearest.length ? el("p", { class: "hint" }, "Closest to a limit, of what holds:") : null, ...g.nearest.map(fig));
@@ -25,13 +27,13 @@ function Scores({ M, el, icon, num, withUnit, percent, several, stationName, ver
         el("header", {}, el("h3", {}, title(d)), el("b", { class: "big" + (d.ranked ? "" : " zero") }, d.ranked ? two(d.score) : "0")),
         d.ranked ? bar(d.score / most) : null, el("p", { class: "says" }, why + "."),
         el("details", {}, el("summary", {}, "Where this number comes from"),
-          d.missing.length ? el("div", {}, el("h4", {}, "What is missing"), ...d.missing.map(m => el("p", { class: "line" + (m.must ? " past" : "") }, el("span", {}, m.function), el("b", {}, m.must ? "a must" : "counts")))) : null,
+          d.missing.length ? el("div", {}, el("h4", {}, "What is missing"), ...d.missing.map(m => el("p", { class: "line" + (m.must ? " past" : "") }, el("span", {}, m.function), el("b", {}, m.must ? "a must" : d.safety === undefined || m.in_score ? "counts" : "told, not scored")))) : null,
           el("h4", {}, "Figures of merit, beside the reference"),
           ...d.merits.map(m => el("div", { class: "merit" },
             el("p", { class: "line" }, el("span", {}, `${m.id} ${m.name}`), el("b", {}, withUnit(m.value, m.unit))),
             el("p", { class: "hint" }, `Reference ${withUnit(m.reference, m.unit)}, less is ${m.better === "less" ? "better" : "worse"}. Ratio ${two(m.ratio)}${m.held ? ", held at the cap" : ""}, weight ${whole(m.weight)}: × ${m.adds.toFixed(3)}. From the ${m.station} ${m.station === "catalogue" ? "of parts" : "station"}.`),
             m.note ? el("p", { class: "hint" }, "The least one: " + m.note) : null)),
-          el("p", { class: "sum" }, `${whole(d.completeness)} complete × index ${two(d.index)} = ${two(d.completeness * d.index)}${d.ranked ? "" : ", and 0 since it isn't allowed to be ranked"}.`),
+          el("p", { class: "sum" }, `${d.safety === undefined ? `${whole(d.completeness)} complete` : `${whole(d.safety)} left by the safety rules`} × index ${two(d.index)} = ${two(factor(d) * d.index)}${d.ranked ? "" : ", and 0 since it isn't allowed to be ranked"}.`),
           d.class_spec ? el("div", {}, el("h4", {}, "The class specification's figures"),
             el("p", { class: "hint" }, `The Specification is the gate: ${d.class_spec.gate.passed ? "it passes" : "it fails, so it has no rank"}. Then the class's twelve figures of merit, each beside the best design so far as well as the reference.`),
             ...d.class_spec.merits.map(m => el("p", { class: "line" + (m.graded ? "" : " quiet") }, el("span", {}, `${m.id} ${m.name}`), el("b", {}, m.graded ? (m.vs_best === null || m.vs_best === undefined ? "graded" : `${two(m.vs_best)} of the best`) : m.value !== null && m.value !== undefined ? `${m.value} ${m.unit}, weight 0` : "not graded"))),

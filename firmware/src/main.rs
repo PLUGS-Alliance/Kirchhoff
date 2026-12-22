@@ -301,11 +301,10 @@ extern "C" fn read_over() -> ! {
     }
 }
 
-/// Waits at least so many cycles.
+/// Waits at least so many cycles. A turn takes three or more: one to count, and two or more to jump back. The loop is in the chip's own
+/// instructions, because the compiler unrolled a short loop of `nop`s, and then a turn took one cycle and not four.
 fn pause(cycles: u32) {
-    for _ in 0..cycles / 4 + 1 {
-        unsafe { asm!("nop") };
-    }
+    unsafe { asm!("2:", "subs {0}, {0}, #1", "bne 2b", inout(reg) cycles / 3 + 1 => _, options(nomem, nostack)) };
 }
 
 fn clocks() {
@@ -388,6 +387,7 @@ fn converters() {
         pause(21 * CYCLES_IN_MICROSECOND);
         control.set(1 << 28 | 1 << 31);
         while control.get() >> 31 == 1 {}
+        // Four of the converter's clocks, as ST's manual asks between the calibration's end and turning it on (RM0440, 21.4).
         pause(16);
         control.set(1 << 28 | 1);
         Register(converter + ISR).wait(1);

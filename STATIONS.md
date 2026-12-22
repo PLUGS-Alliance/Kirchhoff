@@ -35,7 +35,7 @@ What judges the device, sorted in two kinds. A test station copies one rig of a 
 | `small` | Does each order of the program reach its switch, each reading come from what it stands for, each ground lead home? | the control board's schematic | 199 rules |
 | `stage` | Does the transformer empty in each period at the mains' peak? | the power stage's values | hand formulas |
 | `ratings` | Are the steady currents and voltages under each part's sheet? | the bill of materials | hand formulas |
-| `completeness` | Is there a part for each function that the class needs? | the bill of materials | gates/ |
+| `completeness` | Is there a part for each function that the class needs? The musts are gates, the rest is information | the bill of materials | gates/ |
 | `circuit` | Do the real part values do what the other stations took as given? | the part values in ngspice | ngspice, outside the stack |
 | `board` | Can it be placed and routed with every distance, width and joint? | the layout | the proved board crate |
 | `factory` | Do the factory files say the same board? | the Gerber, drill, parts and placement files | reading them back |

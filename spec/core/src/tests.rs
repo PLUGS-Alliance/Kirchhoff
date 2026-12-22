@@ -96,6 +96,46 @@ fn a_design_with_its_own_rules_is_refused() {
 }
 
 #[test]
+fn compose_writes_the_classs_rig_into_a_design_that_names_none() {
+    let mut spec = toy();
+    let bare = json::parse(r#"{"name": "d"}"#).unwrap();
+    assert!(spec.compose(&bare, None).unwrap().get("rig").is_none());
+    spec.carried.push((String::from("rig"), Json::Text(String::from("switched-load"))));
+    let rig = |design: &Json| match spec.compose(design, None).unwrap().get("rig") {
+        Some(Json::Text(rig)) => rig.clone(),
+        _ => String::new(),
+    };
+    assert!(rig(&bare) == "switched-load");
+    // A design whose power path isn't its class's names its own.
+    assert!(rig(&json::parse(r#"{"name": "d", "rig": "flyback-bridge"}"#).unwrap()) == "flyback-bridge");
+}
+
+#[test]
+fn the_program_is_put_together_from_the_files_that_hold_it() {
+    let read = |text: &str| json::parse(text).unwrap();
+    let said = read(r#"{"build": "b.json", "chip": "U1", "drives": {"stop": "OFF"}, "reads": {"panel": "P"}}"#);
+    // The nets have other names than any device's here, and stand in another order.
+    let board = read(r#"{"orders": {"about": "x", "g4": ["low", "B"], "g1": ["high", "A"], "s2": ["phase", 1], "s1": ["phase", 0],
+        "g2": ["low", "A"], "g3": ["high", "B"], "k2": ["relay", "B"], "k1": ["relay", "A"]},
+        "reads": {"about": "x", "ra": ["the line", "A"], "rb": ["neutral", "B"], "rc": ["the link", "C"]}}"#);
+    let family = read(r#"{"roles": {"line": "A", "neutral": "B", "link": "C"}, "sense": {"current": "i", "heat": "t"}}"#);
+    let made = crate::program::program(&said, Some(&board), Some(&family)).unwrap();
+    assert!(python::dumps(&made) == python::dumps(&read(r#"{"build": "b.json", "chip": "U1",
+        "drives": {"stop": "OFF", "switches": ["s1", "s2"], "legs": ["g1", "g2", "g3", "g4"], "relays": ["k1", "k2"]},
+        "reads": {"panel": "P", "line": "ra", "neutral": "rb", "link": "rc", "current": "i", "heat": "t"}}"#)));
+    // Without the files the class's own names stand alone, and the twin says what is missing.
+    let alone = crate::program::program(&said, None, None).unwrap();
+    assert!(alone.get("drives").unwrap().get("legs").is_none());
+    // A name in both places, two nets for one order, and an order that isn't known are refused.
+    let twice = read(r#"{"drives": {"relays": ["k1", "k2"]}, "reads": {}}"#);
+    assert!(refusal(crate::program::program(&twice, Some(&board), Some(&family))).contains("program.drives names `relays`"));
+    let two = read(r#"{"orders": {"a": ["phase", 0], "b": ["phase", 0]}}"#);
+    assert!(refusal(crate::program::program(&said, Some(&two), Some(&family))).contains("to two nets"));
+    let strange = read(r#"{"orders": {"a": ["phase", 7]}}"#);
+    assert!(refusal(crate::program::program(&said, Some(&strange), Some(&family))).contains("an order that the composer doesn't know"));
+}
+
+#[test]
 fn compose_adds_the_rules_and_each_carried_profiles_rules() {
     let spec = toy();
     let design = json::parse(
@@ -118,6 +158,22 @@ fn compose_adds_the_rules_and_each_carried_profiles_rules() {
     assert!(python::str_of(against.get("checked").unwrap()) == "checked: 2 files at Someone/plugs@abc1234, each by sha256");
     // The design itself is not changed.
     assert!(design.get("rules").is_none());
+}
+
+#[test]
+fn a_design_of_another_class_is_refused() {
+    let spec = toy();
+    let same = json::parse(r#"{"name": "d", "class": "toy"}"#).unwrap();
+    assert!(spec.compose(&same, None).unwrap().get("rules").is_some());
+    let other = json::parse(r#"{"name": "d", "class": "smart-plug"}"#).unwrap();
+    assert!(refusal(spec.compose(&other, None)) == "the design is of the smart-plug class, and this is the specification of the toy class");
+}
+
+#[test]
+fn limits_of_another_class_are_refused() {
+    let pin = json::parse(&pin_text("aa", "bb")).unwrap();
+    let limits = json::parse(r#"{"class": "smart-plug", "of": {"file": "specification/classes/toy.json", "sha256": "aa"}}"#).unwrap();
+    assert!(refusal(limits_agree(&pin, &limits, "l.json")) == "l.json is of the smart-plug class, and the pin names the toy class");
 }
 
 #[test]

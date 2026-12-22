@@ -17,6 +17,7 @@ pub fn row(r: &Row) -> Json {
         ("function", text(r.function.as_str())),
         ("must", Json::Bool(r.must)),
         ("weight", num(r.weight)),
+        ("in_score", Json::Bool(r.in_score)),
         ("why", text(r.why.as_str())),
         ("wrong", text(r.wrong.as_str())),
         ("parts", names(&r.parts)),
@@ -42,6 +43,7 @@ pub fn completeness(whole: &Completeness, ratings: &[Rating]) -> Json {
     }
     object(vec![
         ("share", num(whole.share)),
+        ("safety", num(whole.safety)),
         ("missing", Json::List(missing)),
         ("fails", names(&whole.fails())),
         ("functions", Json::List(functions)),

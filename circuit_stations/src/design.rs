@@ -42,9 +42,22 @@ pub fn one(name: &str) -> Net {
     Some(String::from(name))
 }
 
+/// The one rig that the decks draw (classes/CLASS.json, `rig`).
+pub const RIG: &str = "flyback-bridge";
+
 impl Design {
     pub fn new(device: &Json, facts: &Facts) -> Result<Design, String> {
         let c = Circuit::new(device, &facts.kinds, &gates::roles::Roles::from_json(&facts.family, &facts.circuit)?)?;
+        // Each deck draws the same stage: flyback phases, a link and a bridge. Another device is refused by the name of its
+        // rig, and one with no switch at the panel by what it lacks.
+        if let Some(Json::Text(rig)) = device.get("rig") {
+            if rig.as_str() != RIG {
+                return Err(format!("the circuit stations draw the rig {}, and this device is for the rig {}", RIG, rig));
+            }
+        }
+        if c.of(&["fet-low"]).is_empty() {
+            return Err(format!("the design has no switch at the panel, so it has no stage of the rig {} for the circuit stations to draw", RIG));
+        }
         let roles = facts.roles()?;
         let mut design = Design { c, power: Nets::new(), roles, ties: facts.ties };
         design.power = design.reach_power();

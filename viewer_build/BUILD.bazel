@@ -88,6 +88,7 @@ rattle_binary(
     deps = [
         ":disk",
         ":viewer_build",
+        "//classes",
         "//pyjson",
         "//pyre",
         "//spec/core:spec_core",
@@ -126,6 +127,7 @@ live_test(
         ":viewer_build_files",
         "//:micro_inverter",
         "//:viewer",
+        "//classes:files",
         "//twin:README.md",
     ],
     driver = ":viewer_check",

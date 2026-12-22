@@ -1,0 +1,20 @@
+{
+ "about": "What the Bench is for: the things that a person, a home or the grid would notice. Every check, station, score, gate, limit and instruction has a row in audit.json that names one of these. An outcome is worded so that any design can meet it, whatever parts it is made of.",
+ "outcomes": {
+  "works": {"says": "It does its job when it is plugged in and asked to.", "who": "the person who bought it", "rows": ["H1", "H2", "H3", "M1"]},
+  "no-shock": {"says": "Nobody who touches it gets a shock: not from the case, the panel, the wires or the blades.", "who": "anyone in the home", "rows": ["H11", "H15", "H16", "H17"]},
+  "no-fire": {"says": "Nothing in it burns or starts a fire, also after one part has failed.", "who": "anyone in the home", "rows": ["H17", "M4"]},
+  "off-means-off": {"says": "Unplugged, switched off or with the grid gone, it is dead at every pin that a person or a line worker can meet, also with one contact welded.", "who": "anyone in the home, and a line worker", "rows": ["H9", "H11"]},
+  "grid-safe": {"says": "It leaves a sick grid in time, stays on a healthy one, and comes back when it should.", "who": "the utility and the neighbours", "rows": ["H4", "H5", "H6", "H7", "H8", "H9", "H10", "H12", "M6"]},
+  "clean-power": {"says": "What it feeds, and the radio noise it makes, disturbs nothing else.", "who": "the neighbours, the utility, anyone with a radio", "rows": ["H13", "H14", "H20"]},
+  "energy": {"says": "It turns the light, or the power that it switches, into use with little lost.", "who": "the person who pays the bill", "rows": ["M1", "M2", "M3", "M5"]},
+  "lasts": {"says": "It goes on working for years, through heat, surges and wear.", "who": "the person who bought it", "rows": ["M4", "M7", "M8", "H17"]},
+  "buildable": {"says": "A factory that didn't design it builds it right, the first time and each time.", "who": "the assembler and the person who gets a bad unit", "rows": ["M8"]},
+  "price": {"says": "What it costs the person who buys it.", "who": "the person who bought it", "rows": ["M9"]},
+  "material": {"says": "How much stuff it takes, and what kind.", "who": "the person who carries it, and whoever lives with the waste", "rows": ["M10", "M11"]},
+  "mendable": {"says": "Someone with ordinary tools can mend it, and take it apart at its end without being hurt.", "who": "the person who mends or recycles it", "rows": ["M12"]},
+  "told-true": {"says": "What its label, its papers, its program and its readings say is so.", "who": "the person who reads them, and whoever decides from them", "rows": ["C1", "C5"]},
+  "fits-home": {"says": "The home's wiring stays safe with it plugged in, beside what is there already.", "who": "the people in the home", "rows": ["H3", "H17"]},
+  "fits-grid": {"says": "The street, the city and the province stay in their limits when many homes have one.", "who": "the neighbours and the utility", "rows": ["H1", "H10"]}
+ }
+}

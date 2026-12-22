@@ -9,6 +9,7 @@
 //! done yet.
 
 pub mod amount;
+pub mod program;
 pub mod python;
 pub mod select;
 
@@ -148,6 +149,12 @@ pub fn commit(pin: &Json) -> String {
 /// The check that the limits file was read from a file that the pin names, with the sha256 that the pin gives it.
 /// `named` is how messages name the limits file, such as `requirements/limits/micro-inverter.json`.
 pub fn limits_agree(pin: &Json, limits: &Json, named: &str) -> Result<(), Refused> {
+    if let Some(said) = text(limits.get("class")) {
+        let class = class_of(pin)?;
+        if said != class {
+            return refused(format!("{} is of the {} class, and the pin names the {} class", named, said, class));
+        }
+    }
     let of = object_or_empty(if truthy(limits.get("of")) { limits.get("of") } else { None });
     let file = lookup(&of, "file");
     let sha = lookup(&of, "sha256");
@@ -197,6 +204,14 @@ pub fn verify(pin: &Json, path: &str, want: &str, bytes: &[u8]) -> Result<(), Re
     ))
 }
 
+/// The class that a design file says it belongs to, under `class`, if it says one.
+pub fn declared_class(design: &Json) -> Option<String> {
+    match text(design.get("class")) {
+        Some(class) if !class.is_empty() => Some(String::from(class)),
+        _ => None,
+    }
+}
+
 /// What a run says of the pinned files when every one of them was checked.
 pub fn checked_line(pin: &Json, count: usize) -> String {
     let repository = match pin.get("repository") {
@@ -226,6 +241,9 @@ pub struct Spec {
     pub order: Vec<String>,
     /// The profile used when none is named.
     pub default: String,
+    /// What the class file says that a station needs with the device: its `rig` and its `program`, once an adapter has read
+    /// them. `compose` writes each into a design that has none of its own.
+    pub carried: Vec<(String, Json)>,
 }
 
 impl Spec {
@@ -270,6 +288,7 @@ impl Spec {
             class,
             order,
             default,
+            carried: Vec::new(),
         })
     }
 
@@ -402,6 +421,14 @@ impl Spec {
         let Json::Object(design_fields) = design else {
             return refused(String::from("the design is not a JSON object"));
         };
+        if let Some(declared) = declared_class(design) {
+            if declared != self.class {
+                return refused(format!(
+                    "the design is of the {} class, and this is the specification of the {} class",
+                    declared, self.class
+                ));
+            }
+        }
         let mut out = design_fields.clone();
         if has(&out, "rules") {
             return refused(String::from(
@@ -409,6 +436,11 @@ impl Spec {
             ));
         }
         out.push((String::from("rules"), Json::Object(self.rules(Some(&name))?)));
+        for (key, value) in &self.carried {
+            if !has(&out, key) {
+                out.push((key.clone(), value.clone()));
+            }
+        }
 
         let profiles = self.profiles_fields();
         for field in out.iter_mut() {

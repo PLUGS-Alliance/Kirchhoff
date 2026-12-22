@@ -133,6 +133,12 @@
   "mark": "K",
   "source": "a choice of stage 5"
  },
+ "hazard_first": {
+  "value": 0.06,
+  "unit": "share",
+  "mark": "?",
+  "source": "what the score loses when the teardown does not begin by making the unit safe. A safety rule that PLUGS has not decided, so it weighs what it weighed under Bench version 1: one of five checks that together were 0.3 of the score"
+ },
  "mass_within": {
   "value": 0.05,
   "unit": "share",

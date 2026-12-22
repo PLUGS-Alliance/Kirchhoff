@@ -6,15 +6,13 @@
 //! geometry (its margins, the sizes of its type and lines) is method, and stays here as it stays in the Python.
 
 use pyjson::Value;
-use viewer_build::model::{join, loads, stem_of, utf8};
+use viewer_build::model::{join, loads, utf8};
 use viewer_build::py::{self, Fault};
 use viewer_build::World;
 
 #[cfg(test)]
 mod tests;
 
-/// The folder of the papers' builder and its facts, under the root.
-pub const PAPERS: &str = "papers";
 
 fn get<'a>(value: &'a Value, key: &str, what: &str) -> Result<&'a Value, Fault> {
     match value.get(key) {
@@ -652,10 +650,24 @@ pub struct Papers {
     pub found: Value,
 }
 
-/// The facts of the papers of a device: papers/<the device file's stem>.json under the root.
+/// The facts of the papers of a device: the file that its class's file names under `files.papers`. The class is the one
+/// that the device file names, or the pinned one, so two devices of a class have the same papers.
 pub fn facts_of<W: World>(world: &mut W, root: &str, device_at: &str) -> Result<Value, Fault> {
-    let at = join(&join(root, PAPERS), &format!("{}.json", stem_of(device_at)));
+    let device = parsed(world, device_at)?;
+    let name = match spec_core::declared_class(&device) {
+        Some(name) => name,
+        None => classes::name_of(None, &parsed(world, &join(root, classes::PIN))?)?,
+    };
+    let class = classes::Class::from_bytes(&name, &world.read(&join(root, &classes::path(&name)))?)?;
+    let at = classes::place(root, &class.need("files.papers")?);
     loads(&utf8(world.read(&at)?, &at)?, &at)
+}
+
+fn parsed<W: World>(world: &mut W, at: &str) -> Result<json::Json, Fault> {
+    match spec_core::read_json(&world.read(at)?, at) {
+        Ok(found) => Ok(found),
+        Err(spec_core::Refused(why)) => Err(why),
+    }
 }
 
 /// The papers of the device at `device_at` and the run in `results`. A refusal is papers/build.py's SystemExit.

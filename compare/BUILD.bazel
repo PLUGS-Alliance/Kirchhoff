@@ -13,6 +13,7 @@ rattle_binary(
     visibility = ["//visibility:public"],
     deps = [
         "//circuit_stations",
+        "//classes",
         "//compare/core:compare_core",
         "//json",
         "//pyjson",

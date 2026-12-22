@@ -2,6 +2,7 @@
 //! control code gets its whole numbers.
 
 use crate::soc::{self, Booted};
+use crate::rigs::{wants, Rig};
 use control::{Bounds, Contacts, Hunt, Limits, Settings};
 use device::amount::{read as read_amount, si};
 use device::Device;
@@ -322,16 +323,30 @@ fn relays(device: &Device) -> Result<[Option<Relay>; 2], String> {
     Ok([line, neutral])
 }
 
+/// The nets at the line's and the neutral's pin of a terminal, the mains' or an outlet's.
+pub fn terminal(part: &Json) -> Option<(String, String)> {
+    let pins = part.get("pins")?;
+    match (pins.get("L"), pins.get("N")) {
+        (Some(Json::Text(line)), Some(Json::Text(neutral))) => Some((line.clone(), neutral.clone())),
+        _ => None,
+    }
+}
+
 /// The nets at the two pins of the mains' terminal.
-fn mains_pins(device: &Device) -> Result<Option<(String, String)>, String> {
+pub fn mains_pins(device: &Device) -> Result<Option<(String, String)>, String> {
     for (_, part) in device.fields("parts")? {
-        if let (Some(Json::Text(kind)), Some(pins)) = (part.get("type"), part.get("pins")) {
-            if let ("mains-terminal" | "mains-header", Some(Json::Text(line)), Some(Json::Text(neutral))) = (kind.as_str(), pins.get("L"), pins.get("N")) {
-                return Ok(Some((line.clone(), neutral.clone())));
-            }
+        if let (Some("mains-terminal" | "mains-header"), Some(found)) = (part.get("type").and_then(word), terminal(part)) {
+            return Ok(Some(found));
         }
     }
     Ok(None)
+}
+
+fn word(value: &Json) -> Option<&str> {
+    match value {
+        Json::Text(text) => Some(text.as_str()),
+        _ => None,
+    }
 }
 
 /// The nets of a part's two pins, if it has just two and both are wired.
@@ -346,7 +361,7 @@ fn ends(part: &Json) -> Option<(String, String)> {
 }
 
 /// The resistance of a chain of resistors from one net to another, through nets that the device file calls divided.
-fn chain(device: &Device, from: &str, to: &str) -> Result<Option<f64>, String> {
+pub fn chain(device: &Device, from: &str, to: &str) -> Result<Option<f64>, String> {
     let mut between: Vec<String> = Vec::new();
     for net in device.list("nets")? {
         if let (Some(Json::Text(name)), Some(Json::Text(kind))) = (net.get("name"), net.get("kind")) {
@@ -483,6 +498,7 @@ fn bleed(device: &Device, relays: &[Option<Relay>; 2]) -> Result<f64, String> {
 }
 
 pub fn read(device: &Device) -> Result<Plan, String> {
+    wants(device, Rig::FlybackBridge)?;
     let contacts = relays(device)?;
     let share = |path: &str| device.si(path, Quantity::Share);
     let volts = |path: &str| device.si(path, Quantity::Voltage);
@@ -493,6 +509,10 @@ pub fn read(device: &Device) -> Result<Plan, String> {
     let seconds = |path: &str| device.si(path, Quantity::Time);
     let hertz = |path: &str| device.si(path, Quantity::Frequency);
     let count = |path: &str| device.si(path, Quantity::Count);
+    let phases = count("stage.phases")?;
+    if phases != 1.0 && phases != 2.0 {
+        return Err(format!("the rig {} has one or two flyback stages, and {} has {}", Rig::FlybackBridge.name(), device.text("name")?, phases));
+    }
     let step = volts("sense.reference")? / count("sense.levels")?;
     let (line_top, line_bottom) = (ohms("sense.line_top")?, ohms("sense.line_bottom")?);
     // Without this figure the dividers rest at the chip's ground, as they do when nothing joins them to the supply.
@@ -549,7 +569,7 @@ pub fn read(device: &Device) -> Result<Plan, String> {
             touch: if device.has("rules.touch_voltage") { device.si("rules.touch_voltage", Quantity::Voltage)? } else { 0.0 },
         },
         switching: hertz("stage.switching")?,
-        phases: count("stage.phases")?,
+        phases,
         coil_henries: henries("stage.magnetising")?,
         turns: count("stage.secondary")? / count("stage.primary")?,
         stage_share: share("stage.share")?,

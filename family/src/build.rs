@@ -6,7 +6,7 @@
 //! of `bench/family.py`'s `build`, and gives the same device file and the same refusals.
 
 use crate::circuit::{kind_of, Circuit};
-use crate::data::{number_of, Data};
+use crate::data::{number_of, Data, RIG};
 use crate::obj::{contains, fields_of, figure, get, get_mut, has, is_object, put, remove, text, text_of};
 use crate::py::{g, number, repr_of, round_even, si, si_of, str_of, text as amount_text, upper, whole};
 use crate::wires::{summed, wrong_wires};
@@ -96,7 +96,7 @@ fn amount(said: &Json, unit: &str, least: f64, most: f64, name: &str, data: &Dat
 fn bounded(said: &Json, key: &str, name: &str, data: &Data, faults: &mut Vec<String>) -> Result<Option<f64>, Refused> {
     let limits = match data.figure("amounts").map_err(broken)?.get(key) {
         Some(limits) => limits,
-        None => return Err(broken(format!("bench/family.json's builder has no amount {}", key))),
+        None => return Err(broken(format!("the class's family file: its builder has no amount {}", key))),
     };
     let unit = match limits.get("unit").and_then(text_of) {
         Some(unit) => String::from(unit),
@@ -480,7 +480,7 @@ fn take_part(name: &str, said: &Json, inner: &[String], data: &Data, faults: &mu
         let ohms = bounded(&said_or_null(said, "ohms"), "res.ohms", at("ohms").as_str(), data, faults)?;
         let unsaid = match data.figure("amounts").map_err(broken)?.get("res.watts").and_then(|limits| limits.get("unsaid")) {
             Some(said) => said.clone(),
-            None => return Err(broken(String::from("bench/family.json's builder has no unsaid res.watts"))),
+            None => return Err(broken(String::from("the class's family file: its builder has no unsaid res.watts"))),
         };
         let watts_said = match said.get("watts") {
             Some(watts) => watts.clone(),
@@ -778,6 +778,13 @@ pub fn build(data: &Data, hand_in: &Json) -> Result<Json, Refused> {
     let family = &data.family;
     let mut faults: Vec<String> = Vec::new();
     let mut device = data.given.reference.clone();
+    // A hand-in may say its own shape, as a design does. Built as this family's it would be judged as something it isn't.
+    if let Some(rig) = hand_in.get("rig") {
+        if text_of(rig) != Some(RIG) {
+            let named = text_of(rig).unwrap_or("something that is no name");
+            return Err(Refused::Wrong(vec![data.say("rig", &[("named", String::from(named)), ("rig", String::from(RIG))])]));
+        }
+    }
     let given = match hand_in.get("parts") {
         Some(parts) if is_object(parts) && !fields_of(parts).is_empty() => parts.clone(),
         _ => return Err(Refused::Wrong(vec![data.say("no_parts", &[])])),

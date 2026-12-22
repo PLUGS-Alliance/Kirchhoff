@@ -10,6 +10,7 @@ rattle_library(
     visibility = ["//visibility:public"],
     deps = [
         "//circuit_stations",
+        "//classes",
         "//draw",
         "//family",
         "//gates",
@@ -40,6 +41,7 @@ rattle_library(
     visibility = ["//visibility:public"],
     deps = [
         ":engine",
+        "//classes",
         "//json",
         "//run",
         "//sha256",

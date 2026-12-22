@@ -61,6 +61,7 @@ rattle_binary(
     specs = [],
     deps = [
         ":checks",
+        "//classes",
         "//pyjson",
         "@rattle//library/std",
     ],
@@ -94,6 +95,7 @@ live_test(
     data = [
         "//:materials",
         "//:micro_inverter",
+        "//classes:files",
     ],
     driver = ":materials_test",
 )

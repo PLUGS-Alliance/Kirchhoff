@@ -227,7 +227,7 @@ pub fn run(ctx: &Context) -> Value {
 
     let latency = inputs.draw("latency", &mut rng, n);
     city.write("predict", "a price step: this device", vec![
-        ("unit", s("MW")), ("mark", s("K")), ("source", s("devices/micro-inverter.json: no radio and no command input")),
+        ("unit", s("MW")), ("mark", s("K")), ("source", s(&format!("{}: no radio and no command input", ctx.design))),
         ("p5", f(0.0)), ("p50", f(0.0)), ("p95", f(0.0)), ("case", s("price")),
     ]);
     preds.push(obj(vec![("what", s("a price step: this device")), ("p50", f(0.0))]));

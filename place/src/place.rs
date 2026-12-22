@@ -1,4 +1,4 @@
-//! What the five stages in place share, as `stages/place.py` has it: inputs read from `places/<id>.json`, each with a
+//! What the five stages in place share, as `stages/place.py` has it: inputs read from the class's place files, each with a
 //! mark and a source; draws over them; percentiles; predictions and verdicts; and the sorting of a pool.
 
 use crate::common::{self, Context, Log, Stage};
@@ -12,12 +12,12 @@ pub const MARKS: [&str; 3] = ["K", "E", "?"];
 pub const Z90: f64 = 1.2815515655446004;
 
 pub fn place_file(ctx: &Context, pid: &str) -> Value {
-    common::load(&ctx.root, &format!("places/{}.json", pid))
+    common::load(&ctx.root, &ctx.file(&format!("places.{}", pid)))
 }
 
 /// The place file by path and hash, for a stage's summary.
 pub fn file_line(ctx: &Context, pid: &str) -> String {
-    let path = format!("places/{}.json", pid);
+    let path = ctx.file(&format!("places.{}", pid));
     format!("{}@{}", path, sha::short(&common::read_bytes(&ctx.root, &path), common::digits(&ctx.root)))
 }
 
@@ -334,8 +334,9 @@ pub fn judge(log: &mut Log, what: &str, value: Value, limit: Value, unit: &str, 
 }
 
 pub fn load_pool(ctx: &Context, stage: &Stage) -> (Value, String) {
-    let name = format!("{:02}-{}.json", stage.n, stage.name);
-    let pool = common::load(&ctx.root, &format!("stages/pool/{}", name));
+    let path = ctx.file(&format!("pools.{}", stage.name));
+    let name = String::from(path.rsplit('/').next().unwrap_or(&path));
+    let pool = common::load(&ctx.root, &path);
     let cases = pool.at("cases").list();
     let mut any = false;
     let mut all = true;

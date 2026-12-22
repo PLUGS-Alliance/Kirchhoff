@@ -1,5 +1,6 @@
 {
  "about": "The family of designs that the Bench grades, as data: one or two flyback phases that empty in each period feed a half-sine link, four switches unfold it onto the mains, and a filter follows. bench/family.py reads this file and the reference device to build a device file from a hand-in. The nets, pins, kinds and control numbers here are what bench/brief.md tells the designer. `board` is what every hand-in keeps of the reference: the control board, the panel and the mains terminal, named by reference designator. It was worked out once, on 20 December 2026, by the rule that bench/family.py held in code: the parts that touch no power net, and the small resistors that sense them, less the relays, the gate drivers' own parts and the fuse that a hand-in brings. A second family is a second file like this one, with its own reference. `board.drive_ground` and `board.chip` (the ground of the drivers on the panel's side, and the chip's pins that stop the drivers, reset the chip and say where it starts), `sense.current` and `sense.heat` (the nets the chip reads the current and the heat on) and `reference_types` are what gates/ asks of the control board and of the reference's own types, so that its code names none of them (gates/src/roles.rs).",
+ "rig": "flyback-bridge",
  "reference": "devices/micro-inverter.json",
  "given_nets": [
   "PV",
@@ -262,7 +263,7 @@
   "neutral": "N",
   "link": "LINK",
   "link_return": "HRET",
-  "bridge_return": "BRET",
+  "bridge_return": "BRET", "beyond": {"nets": ["LINK", "HRET"], "called": "the bridge"},
   "halves": [
    {
     "name": "A",
@@ -468,10 +469,14 @@
    "A1",
    "A2"
   ],
-  "store_winding": "AS"
+  "store_winding": "AS", "figures": {"coil": {"most_mean": "3.8 A"}, "relay": {"contact_amps": "16 A", "contact_volts": "250 V"}, "fuse": {"rated": "4 A", "breaking": "1500 A"}, "varistor": {"most_volts": "150 V", "most_surge": "6 kA"}, "choke": {"most_mean": "4 A"}, "cap": {"most_ripple": "2.72 A"}}
  },
  "refusals": {
   "about": "Each sentence that the builder refuses a hand-in with, and the line of bench/brief.md that states its rule. `{name}` is filled in. `brief` is null where the brief states no such rule: then the builder enforces something unsaid. bench/family.py writes the same sentences in its code.",
+  "rig": {
+   "says": "the design is for the rig {named}, and this family's designs are for the rig {rig}",
+   "brief": "The shape of the circuit: one or two flyback phases."
+  },
   "no_parts": {
    "says": "there are no parts",
    "brief": "Your answer is a list of parts from the catalogue below and the nets that each part joins."

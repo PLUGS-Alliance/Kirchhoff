@@ -244,6 +244,31 @@ pub fn board_name() -> Vec<String> {
     }
 }
 
+/// A hand-in or a family file of another shape is refused by the name of its rig, and neither is built as a flyback.
+pub fn other_shapes() -> Vec<String> {
+    let mut wrong = Vec::new();
+    let mut hand_in = parsed(include_str!("hand-ins/reference.json"));
+    put(&mut hand_in, "rig", Json::Text(String::from("half-bridge")));
+    let wanted = vec![String::from("the design is for the rig half-bridge, and this family's designs are for the rig flyback-bridge")];
+    match built(&given(), &hand_in) {
+        Ok(_) => wrong.push(String::from("a hand-in for a half-bridge was built as a flyback")),
+        Err(faults) if faults == wanted => {}
+        Err(faults) => wrong.push(format!("a hand-in for a half-bridge was refused otherwise: {}", faults.join("; "))),
+    }
+    let mut other = given();
+    put(&mut other.family, "rig", Json::Text(String::from("half-bridge")));
+    match other.read() {
+        Ok(_) => wrong.push(String::from("the builder read a family of half-bridges")),
+        Err(fault) if fault.contains("half-bridge") => {}
+        Err(fault) => wrong.push(format!("a family of half-bridges was refused otherwise: {}", fault)),
+    }
+    remove(&mut other.family, "rig");
+    if other.read().is_ok() {
+        wrong.push(String::from("the builder read a family that names no rig"));
+    }
+    wrong
+}
+
 /// The refusals that state no rule of the brief: a model that reads only the brief can't know them.
 const UNSTATED: [&str; 3] = ["alone", "both_ends", "reach"];
 
@@ -310,6 +335,7 @@ pub fn all() -> Vec<String> {
     wrong.extend(last_night());
     wrong.extend(cases());
     wrong.extend(board_name());
+    wrong.extend(other_shapes());
     wrong.extend(brief());
     wrong.extend(derived());
     wrong
@@ -342,6 +368,11 @@ fn refuses_each_broken_rule_as_python_did() {
 #[test]
 fn refuses_a_board_part_s_name() {
     holds(board_name());
+}
+
+#[test]
+fn refuses_another_shape_by_its_name() {
+    holds(other_shapes());
 }
 
 #[test]

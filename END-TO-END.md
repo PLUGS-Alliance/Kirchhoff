@@ -10,6 +10,20 @@ Three words, used strictly:
 - **Checked:** it can't corrupt memory. Most of the code is only this.
 - **Neither:** it is tested, or it is an outside tool.
 
+## Since then: 22 December 2026
+
+- **Merged into `main` on the evening of 21 December:** `cortex-core` (the chip from a file) and the house's heat. The table
+  below is as it stood before that.
+- **The program's wait lasts now** (branch `converter-wait`). The compiler had shortened the wait before a converter is
+  switched on. The built image holds it, and a planted case shows that our own core catches a short one. All 54 planted cases
+  ran on both chip models: 48 right ([`firmware_planted/`](firmware_planted/README.md)).
+- **Devices other than the micro-inverter** (branch `rigs`, which holds `converter-wait` too). A class file names its rig and
+  its program. A smart plug goes through load, relay and heat stations of its own, and the gates ask it for its own six
+  functions. A battery's nets need a fuse, with the proof. Another power topology is refused by its name wherever it would have been
+  taken for a flyback.
+- **Not there yet:** one power topology is modelled. A half-bridge or a battery's converter needs its own rig, decks and
+  builder. A whole device can't be graded a pass (`GAPS.md` 37).
+
 ## Every link
 
 | Link | Runs on today | Branch | State |

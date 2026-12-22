@@ -137,10 +137,44 @@ fn tracked(root: &str) -> Vec<String> {
     files
 }
 
+/// One home of a fact, as the table has it, and the files it stands for: itself, each file that a name with one `*`
+/// matches in its folder, or for `@KEY` the file that each class's file names at that key.
+struct Home {
+    said: String,
+    files: Vec<String>,
+}
+
+fn home_of(said: String, classes: &[classes::Class], tracked: &[String]) -> Home {
+    let mut files = Vec::new();
+    if let Some(key) = said.strip_prefix('@') {
+        for class in classes {
+            for file in class.all(key) {
+                if !files.contains(&file) {
+                    files.push(file);
+                }
+            }
+        }
+    } else if let Some(at) = said.find('*') {
+        let (before, after) = (&said[..at], &said[at + 1..]);
+        for file in tracked {
+            if let Some(rest) = file.strip_prefix(before) {
+                if let Some(middle) = rest.strip_suffix(after) {
+                    if !middle.contains('/') {
+                        files.push(file.clone());
+                    }
+                }
+            }
+        }
+    } else {
+        files.push(said.clone());
+    }
+    Home { said, files }
+}
+
 /// One fact of the table: what it is, its homes and its patterns, compiled.
 struct Fact {
     fact: String,
-    homes: Vec<String>,
+    homes: Vec<Home>,
     patterns: Vec<pyre::Regex>,
 }
 
@@ -159,7 +193,11 @@ fn texts(value: Option<&Value>, what: &str, fact: &str) -> Vec<String> {
     out
 }
 
-fn table(root: &str) -> Vec<Fact> {
+fn table(root: &str, tracked: &[String]) -> Vec<Fact> {
+    let classes = match classes::every(root) {
+        Ok(classes) => classes,
+        Err(why) => stop(why),
+    };
     let Some(source) = text_of(&join(root, TABLE)) else {
         stop(format!("{} can't be read", TABLE));
     };
@@ -177,7 +215,10 @@ fn table(root: &str) -> Vec<Fact> {
             Some(Value::Text(fact)) => fact.as_str(),
             _ => stop(format!("{}: a fact has no name", TABLE)),
         };
-        let homes = texts(row.get("homes"), "the homes", fact);
+        let mut homes = Vec::new();
+        for said in texts(row.get("homes"), "the homes", fact) {
+            homes.push(home_of(said, &classes, tracked));
+        }
         let mut patterns = Vec::new();
         for pattern in texts(row.get("patterns"), "the patterns", fact) {
             match pyre::compile(&pattern, 0) {
@@ -201,33 +242,37 @@ fn holds(fact: &Fact, text: &[char]) -> bool {
 
 fn main() {
     let root = root();
-    let facts = table(&root);
+    let tracked = tracked(&root);
+    let facts = table(&root, &tracked);
     let mut files: Vec<(String, Vec<char>)> = Vec::new();
-    for file in tracked(&root) {
-        if !looked_at(&file) {
+    for file in &tracked {
+        if !looked_at(file) {
             continue;
         }
-        if let Some(text) = text_of(&join(&root, &file)) {
-            files.push((file, pyre::chars_of(&text)));
+        if let Some(text) = text_of(&join(&root, file)) {
+            files.push((file.clone(), pyre::chars_of(&text)));
         }
     }
     let mut faults = Vec::new();
     for fact in &facts {
-        let homes = fact.homes.join(" and ");
+        let mut said = Vec::new();
+        let mut may = Vec::new();
         for home in &fact.homes {
+            said.push(home.said.clone());
+            may.extend(home.files.iter().cloned());
             let mut held = false;
             for (file, text) in &files {
-                if file == home {
-                    held = holds(fact, text);
+                if home.files.contains(file) && holds(fact, text) {
+                    held = true;
                 }
             }
             if !held {
-                faults.push(format!("{}: {} no longer holds it", fact.fact, home));
+                faults.push(format!("{}: {} no longer holds it", fact.fact, home.said));
             }
         }
         for (file, text) in &files {
-            if !fact.homes.contains(file) && holds(fact, text) {
-                faults.push(format!("{}: {} has a copy; its home is {}", fact.fact, file, homes));
+            if !may.contains(file) && holds(fact, text) {
+                faults.push(format!("{}: {} has a copy; its home is {}", fact.fact, file, said.join(" and ")));
             }
         }
     }

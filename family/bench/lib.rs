@@ -158,7 +158,7 @@ fn whole(device: &Json) -> (f64, Vec<String>) {
         Ok(x) => x,
         Err(fault) => panic!("{}", fault),
     };
-    match completeness(&circuit(device), &limits, &table, low_line) {
+    match completeness(&circuit(device), &limits, &table, Some(low_line)) {
         Ok(found) => (found.share, found.fails()),
         Err(fault) => panic!("{}", fault),
     }
@@ -319,6 +319,26 @@ fn the_control_board_holds() {
     }
 }
 
+/// The coil's rule judges the transistor's voltage and not a part (Bench version 2): 50 V, for this one.
+#[test]
+fn a_relays_coil_may_be_let_go_in_more_than_one_way() {
+    let device = device();
+    let without = "{\"op\": \"remove\", \"part\": \"D9\"}";
+    let part = |name: &str, kind: &str, value: &str, a: &str, b: &str| {
+        format!("{{\"op\": \"add\", \"part\": \"{}\", \"type\": \"{}\", \"value\": \"{}\", \"pins\": {{\"1\": \"{}\", \"2\": \"{}\"}}}}", name, kind, value, a, b)
+    };
+    let resistor = part("R90", "chip-0603", "68 ohm", "M12", "SN0");
+    // A resistor and a capacitor: 27 V.
+    let snubber = format!("[{}, {}, {}]", without, resistor, part("C90", "mlcc-25V", "10 uF", "SN0", "KD1"));
+    let got = board_rules(&applied(&device, &snubber));
+    assert!(got.passes(), "{}", got.says);
+    // The same with too small a capacitor: 136 V. And a diode the wrong way round takes nothing.
+    let small_one = format!("[{}, {}, {}]", without, resistor, part("C90", "mlcc-25V", "100 nF", "SN0", "KD1"));
+    assert!(!board_rules(&applied(&device, &small_one)).passes());
+    let backwards = "[{\"op\": \"pin\", \"part\": \"D9\", \"pin\": \"A\", \"net\": \"M12\"}, {\"op\": \"pin\", \"part\": \"D9\", \"pin\": \"K\", \"net\": \"KD1\"}]";
+    assert!(!board_rules(&applied(&device, backwards)).passes());
+}
+
 #[test]
 fn two_switches_may_share_a_place() {
     // A model put two switches beside each other at each place of the bridge, to keep them cool, and the harness
@@ -336,6 +356,28 @@ fn two_switches_may_share_a_place() {
     };
     let (one, two) = (figure(&built(&hand_in)), figure(&built(&twice)));
     assert!((one / two - 2.0).abs() < 0.01, "{} {}", one, two);
+    // The circuit stations draw it too: on 22 December 2026 they counted its eight switches, and refused it as a bridge of
+    // another shape. A bridge with a place missing is still refused.
+    assert!(drawn(&built(&twice)).is_ok());
+    let mut three = built(&hand_in);
+    let one_of_them = fields(at(&three, &["parts"])).into_iter().find(|(_, part)| text(at(part, &["type"])).starts_with("fet-high")).map(|(name, _)| name);
+    match one_of_them {
+        Some(name) => set(&mut three, &["parts", name.as_str(), "type"], Json::Text(String::from("diode-clamp"))),
+        None => panic!("the reference has no switch in its bridge"),
+    }
+    assert!(drawn(&three).is_err());
+}
+
+/// The circuit stations' deck of a device, or why they refuse it.
+fn drawn(device: &Json) -> Result<(), String> {
+    let facts = circuit_stations::facts::Facts::new(
+        parsed(include_str!("given/circuit.json")),
+        parsed(include_str!("given/family.json")),
+        &parsed(include_str!("given/kinds.json")),
+        parsed(include_str!("given/board.json")),
+    )?;
+    let design = Design::new(device, &facts)?;
+    write(&design, &facts, &Run::new(&facts, 1.0 / 120.0)?, "a run").map(|_| ())
 }
 
 #[test]

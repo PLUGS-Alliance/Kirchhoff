@@ -2,7 +2,9 @@
 //! and the limits in limits.json, judged by every station with a solver that answers nothing. What the Python Bench
 //! gives the same file that way is kept here: each deck's name and sha256 (decks.json) and each station (stations.json).
 //! So the decks are Python's byte for byte, and the stations that need no answer (the stage, the small parts) are its
-//! too. The decks are also checked to name only the design's parts and nets, and the rig's own.
+//! too, but for one rule: since Bench version 2 (outcomes/VERSION-2.md) the control board's rule 4 judges what the
+//! transistor of a relay's coil sees, where Python's counted the diodes. Its three findings, and `stray` in
+//! given/board.json, are this code's own. The decks are also checked to name only the design's parts and nets, and the rig's own.
 
 use circuit_stations::facts::Facts;
 use circuit_stations::Limits;

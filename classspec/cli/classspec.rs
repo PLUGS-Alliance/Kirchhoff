@@ -1,29 +1,29 @@
-//! `classspec [results/bench]`: bench/classspec.py's command line, in Rattle. For each kept design in the folder it
+//! `classspec [FOLDER] [--device DEVICE.json]`: bench/classspec.py's command line, in Rattle. The class is the one that
+//! the device file names, or the pinned one, and FOLDER is its `results.bench`. For each kept design in the folder it
 //! adds the `class_spec` block, the specification and the engine's sealed stamp, writes the file back, and prints a
 //! table. The builder, the kinds and the limits come in through the engine's ports and adapters.
 
-use adapters::{root, specification, whole_path, Disk};
-use classspec::facts::{graders, Class, Weights, CLASS};
+use adapters::{opened, root, whole_path, Disk};
+use classspec::facts::{graders, Class, Weights};
 use classspec::value::{from_json, read, sorted_matching, stem_of};
 use engine::ports::{refused, Refused, Specification, Store};
 use engine::stations::AtProfile;
 
-fn run(folder: Option<String>) -> Result<(), Refused> {
+fn run(folder: Option<String>, device: Option<String>) -> Result<(), Refused> {
     let root = root()?;
     let mut disk = Disk::new(&root, false);
-    let mut config = engine::grade::config(&mut disk)?;
-    let spec = specification(&mut disk, false)?;
-    let class = Class::read(&read(&mut disk, CLASS)?, &better(&config)?, Some(low_line(&mut disk, &config)?))?;
+    let (mut config, spec) = opened(&mut disk, device.as_deref(), false)?;
+    let class = Class::read(&read(&mut disk, &config.file("merits")?)?, &better(&config)?, Some(low_line(&mut disk, &config)?))?.is_of(&spec.spec.class)?;
     let weights_key = engine::config::need_text(config.score()?, &["weights_key"])?;
     let weights = Weights::read(&read(&mut disk, &config.weights)?, &weights_key, &class)?;
-    let kinds_path = engine::config::need_text(config.adapter("gates")?, &["kinds"])?;
+    let kinds_path = config.file("kinds")?;
     let kinds = gates::circuit::Kinds::from_json(&engine::grade::parse(&mut disk, &kinds_path)?).map_err(Refused)?;
     let mut builder = engine::builder::Family::read(&mut disk, &config)?;
-    // Which net, pin and type plays which part: the family file and the circuit stations' facts that the circuit
-    // adapter names, both read already, so the stamp's ledger is as it was.
+    // Which net, pin and type plays which part: the class's family file and its circuit stations' facts, both read
+    // already, so the stamp's ledger is as it was.
     let roles = gates::roles::Roles::from_json(
-        &engine::grade::parse(&mut disk, &engine::config::need_text(config.adapter("circuit")?, &["family"])?)?,
-        &engine::grade::parse(&mut disk, &engine::config::need_text(config.adapter("circuit")?, &["circuit"])?)?,
+        &engine::grade::parse(&mut disk, &config.file("family")?)?,
+        &engine::grade::parse(&mut disk, &config.file("circuit")?)?,
     )
     .map_err(Refused)?;
     let profile = spec.default_profile();
@@ -35,7 +35,7 @@ fn run(folder: Option<String>) -> Result<(), Refused> {
     let merits = classspec::judge::merit_rows(&document, &class)?;
     let folder = match folder {
         Some(folder) => folder,
-        None => String::from("results/bench"),
+        None => config.class.need("results.bench").map_err(Refused)?,
     };
     let mut kept = Vec::new();
     for path in sorted_matching(&mut disk, &folder, "", ".json")? {
@@ -80,17 +80,28 @@ fn better(config: &engine::config::Config) -> Result<pyjson::Value, Refused> {
     from_json(engine::config::need(config.score()?, &["better"])?)
 }
 
-/// The low line: bench/circuit.json's `stations.stage.low_mains`, by the path that engine.json's circuit adapter names.
+/// The low line: `stations.stage.low_mains` of the class's circuit facts.
 fn low_line(disk: &mut Disk, config: &engine::config::Config) -> Result<f64, Refused> {
-    let path = engine::config::need_text(config.adapter("circuit")?, &["circuit"])?;
+    let path = config.file("circuit")?;
     let facts = read(disk, &path)?;
     classspec::value::float(classspec::value::at(classspec::value::at(classspec::value::at(&facts, "stations")?, "stage")?, "low_mains")?)
 }
 
 fn main() {
     let args: Vec<String> = std::env::args().collect();
-    let folder = if args.len() > 1 { Some(whole_path(&args[1])) } else { None };
-    if let Err(Refused(why)) = run(folder) {
+    let mut folder = None;
+    let mut device = None;
+    let mut i = 1;
+    while i < args.len() {
+        if args[i].as_str() == "--device" && i + 1 < args.len() {
+            i += 1;
+            device = Some(whole_path(&args[i]));
+        } else {
+            folder = Some(whole_path(&args[i]));
+        }
+        i += 1;
+    }
+    if let Err(Refused(why)) = run(folder, device) {
         eprintln!("refused: {}", why);
         std::process::exit(1);
     }

@@ -13,9 +13,9 @@
 //! own because that server is a session over one board's log, and is proved safe, while this one starts programs
 //! through //run, which no proof covers.
 
-use adapters::{root, solver, specification, whole_path, Disk};
+use adapters::{opened, opened_class, root, solver, whole_path, Disk};
 use engine::config::{self, Config};
-use engine::grade::{config as read_config, grade, station_list, Ask};
+use engine::grade::{grade, station_list, Ask};
 use engine::pinned::Pinned;
 use engine::ports::{Refused, Specification};
 use engine::pyjson;
@@ -28,11 +28,11 @@ const VERSION: &str = "0.1.0";
 
 const TOOLS: &str = r#"[
  {"name": "specification", "description": "The Specification revision that the Bench grades against, how its files were checked, and its profiles.",
-  "inputSchema": {"type": "object", "properties": {}}},
+  "inputSchema": {"type": "object", "properties": {"class": {"type": "string", "description": "a class of device, such as micro-inverter; the pinned one when left out"}}}},
  {"name": "limits", "description": "Every limit of one profile, in SI units and as written, with the row of the class it comes from.",
-  "inputSchema": {"type": "object", "properties": {"profile": {"type": "string", "description": "a profile name; the default when left out"}}}},
+  "inputSchema": {"type": "object", "properties": {"profile": {"type": "string", "description": "a profile name; the default when left out"}, "class": {"type": "string", "description": "a class of device; the pinned one when left out"}}}},
  {"name": "stations", "description": "The test stations (each with the rig it copies and the standard's test) and the design checks.",
-  "inputSchema": {"type": "object", "properties": {"kind": {"type": "string", "enum": ["test station", "design check"]}}}},
+  "inputSchema": {"type": "object", "properties": {"kind": {"type": "string", "enum": ["test station", "design check"]}, "class": {"type": "string", "description": "a class of device; the pinned one when left out"}}}},
  {"name": "compose", "description": "Write a design file with the profile's limits in it, as the twin reads it. Returns the path.",
   "inputSchema": {"type": "object", "required": ["design", "out"], "properties": {"design": {"type": "string"}, "out": {"type": "string"}, "profile": {"type": "string"}}}},
  {"name": "grade", "description": "Grade one design (a hand-in or a whole device file) against the pinned specification under one profile. Writes OUT/grade.json and returns the stamped result.",
@@ -74,43 +74,52 @@ fn refused(why: Refused) -> Failed {
 
 struct Server {
     root: String,
-    spec: Pinned,
-    config: Config,
 }
 
 impl Server {
     fn start() -> Result<Server, Refused> {
         let root = root()?;
-        let mut disk = Disk::new(&root, false);
-        let config = read_config(&mut disk)?;
-        let spec = specification(&mut disk, false)?;
-        Ok(Server { root, spec, config })
+        // The pinned class has to load, or the server does not start.
+        opened(&mut Disk::new(&root, false), None, false)?;
+        Ok(Server { root })
+    }
+
+    /// The facts and the specification of the class that the call names, or of the pinned one.
+    fn class(&self, args: &Json) -> Result<(Config, Pinned), Failed> {
+        let mut disk = Disk::new(&self.root, false);
+        match arg_text(args, "class") {
+            Some(class) => opened_class(&mut disk, &class, false),
+            None => opened(&mut disk, None, false),
+        }
+        .map_err(refused)
     }
 
     fn call(&mut self, name: &str, args: &Json) -> Result<Json, Failed> {
         match name {
             "specification" => {
+                let (_, spec) = self.class(args)?;
                 let mut profiles = Vec::new();
-                for profile in self.spec.profiles() {
-                    let said = self.spec.profile_said(profile).map_err(refused)?;
+                for profile in spec.profiles() {
+                    let said = spec.profile_said(profile).map_err(refused)?;
                     profiles.push((profile.clone(), match said.get("title") {
                         Some(title) => title.clone(),
                         None => Json::Null,
                     }));
                 }
                 Ok(object(vec![
-                    ("specification", Json::Text(self.spec.line())),
-                    ("checked", Json::Text(self.spec.checked())),
-                    ("limits", Json::Text(self.spec.limits_name())),
-                    ("default", Json::Text(self.spec.default_profile())),
+                    ("specification", Json::Text(spec.line())),
+                    ("checked", Json::Text(spec.checked())),
+                    ("limits", Json::Text(spec.limits_name())),
+                    ("default", Json::Text(spec.default_profile())),
                     ("profiles", Json::Object(profiles)),
                 ]))
             }
             "limits" => {
+                let (_, spec) = self.class(args)?;
                 let asked = arg_text(args, "profile");
-                let profile = self.spec.profile_name(asked.as_deref()).map_err(refused)?;
-                let mut rows = self.spec.rules(Some(&profile)).map_err(refused)?;
-                for (key, figure) in self.spec.bench_figures() {
+                let profile = spec.profile_name(asked.as_deref()).map_err(refused)?;
+                let mut rows = spec.rules(Some(&profile)).map_err(refused)?;
+                for (key, figure) in spec.bench_figures() {
                     pyjson::set(&mut rows, &key, figure);
                 }
                 // sorted(rows.items()), by key as Python orders texts.
@@ -150,7 +159,7 @@ impl Server {
                         ("as_written", item(0)),
                         ("mark", item(1)),
                         ("source", item(2)),
-                        ("row", match self.spec.row(key) {
+                        ("row", match spec.row(key) {
                             Some(row) => row.clone(),
                             None => Json::Null,
                         }),
@@ -159,8 +168,9 @@ impl Server {
                 Ok(object(vec![("profile", Json::Text(profile)), ("limits", Json::Object(limits))]))
             }
             "stations" => {
+                let (config, _) = self.class(args)?;
                 let mut disk = Disk::new(&self.root, false);
-                let all = station_list(&mut disk, &self.config).map_err(refused)?;
+                let all = station_list(&mut disk, &config).map_err(refused)?;
                 let wanted = arg_text(args, "kind");
                 let mut out = Vec::new();
                 for station in all {
@@ -182,8 +192,9 @@ impl Server {
                 let out = whole_path(&need_arg(args, "out")?);
                 let profile = arg_text(args, "profile");
                 let mut disk = Disk::new(&self.root, false);
+                let (_, spec) = opened(&mut disk, Some(&design), false).map_err(refused)?;
                 let read = engine::grade::parse(&mut disk, &design).map_err(refused)?;
-                let composed = self.spec.compose(&read, profile.as_deref()).map_err(refused)?;
+                let composed = spec.compose(&read, profile.as_deref()).map_err(refused)?;
                 let mut written = spec_core::python::dumps(&composed);
                 written.push('\n');
                 engine::ports::Store::write(&mut disk, &out, written.as_bytes()).map_err(refused)?;
@@ -204,8 +215,7 @@ impl Server {
                 }
                 let mut disk = Disk::new(&self.root, false);
                 // Each grade reads its own inputs, so its stamp names them: the specification is loaded again.
-                let config = read_config(&mut disk).map_err(refused)?;
-                let spec = specification(&mut disk, false).map_err(refused)?;
+                let (config, spec) = opened(&mut disk, Some(&design), false).map_err(refused)?;
                 let twin = disk.place(&config::need_text(config.adapter("twin").map_err(refused)?, &["program"]).map_err(refused)?);
                 let mut builder = engine::builder::Family::read(&mut disk, &config).map_err(refused)?;
                 let ask = Ask {

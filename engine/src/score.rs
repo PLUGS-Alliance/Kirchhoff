@@ -1,8 +1,11 @@
 //! The score of a hand-in, after its stations are judged, as `bench/score.py`'s `score` works it out: its figures (heat,
 //! loss, the least margin, price and mass), their ratios to the reference's, the index, and the score.
 //!
-//!     score = completeness x index if no station failed and no function the device must have is missing, else 0
+//!     score = safety x index if no station failed and no function the device must have is missing, else 0
 //!     index = exp(sum_k w_k ln r_k),  r_k = clamp((x_k / x_k_ref)^d_k, least_ratio, most_ratio)
+//!
+//! `safety` is 1, less the share of a safety rule that is broken and that only the list of functions judges. Until Bench
+//! version 2 the share of the whole list stood there, as completeness (`outcomes/VERSION-2.md`).
 //!
 //! The weights, the directions, the clamp, the floor and the stations the least margin leaves out are in
 //! `engine/engine.json`; the weights themselves are `bench/weights.json`. The arithmetic of the index is gates/'s
@@ -143,7 +146,7 @@ pub fn bill(config: &Config, device: &Json, catalogue: &Json, family: &Json) -> 
     for key in &path {
         mark = match mark.get(key) {
             Some(found) => found,
-            None => return refused(format!("bench/family.json has no {}", path.join("."))),
+            None => return refused(format!("the class's family file has no {}", path.join("."))),
         };
     }
     let mark = text_of(Some(mark));

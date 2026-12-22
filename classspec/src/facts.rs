@@ -8,9 +8,6 @@ use engine::config::{Config, Grader};
 use engine::ports::{refused, Refused};
 use pyjson::Value;
 
-pub const CLASS: &str = "bench/classspec.json";
-pub const CARD: &str = "bench/scorecard.json";
-
 /// How a hand-in meets one of the class's merits: the figure that grades it, if any, and how.
 pub struct Meets {
     pub id: String,
@@ -52,6 +49,8 @@ pub struct Plan {
 
 /// bench/classspec.json, with engine/engine.json's `score.better`.
 pub struct Class {
+    /// The class whose merits these are, such as `micro-inverter`, if the file says it.
+    pub of: Option<String>,
     pub merits: Vec<Meets>,
     pub builds_figure: String,
     pub builds_weight: Vec<String>,
@@ -80,6 +79,17 @@ fn whole(value: &Value) -> Result<i64, Refused> {
 pub const SCORE: &str = "engine/engine.json";
 
 impl Class {
+    /// Refused if these are another class's merits. Every class numbers its merits M1, M2 and so on, so an id alone
+    /// does not say whose merit it is.
+    pub fn is_of(self, graded: &str) -> Result<Class, Refused> {
+        if let Some(of) = &self.of {
+            if of.as_str() != graded {
+                return refused(format!("the merits file says how a hand-in meets the merits of the {} class, and this is the {} class", of, graded));
+            }
+        }
+        Ok(self)
+    }
+
     /// `raw` is bench/classspec.json; `senses` is engine/engine.json's `score.better`; `low_line` is bench/circuit.json's
     /// `stations.stage.low_mains`, the share of the rated voltage that the hand formulas take as the line, for a caller
     /// that makes M8's draws.
@@ -134,7 +144,7 @@ impl Class {
             let range = if sigma.is_none() {
                 let both = items(at(one, "range")?)?;
                 if both.len() != 2 {
-                    return refused(format!("{}: the range of {} is not two numbers", CLASS, key));
+                    return refused(format!("the merits file: the range of {} is not two numbers", key));
                 }
                 Some((float(&both[0])?, float(&both[1])?))
             } else {
@@ -150,10 +160,14 @@ impl Class {
                 }
             }
             if !known {
-                return refused(format!("{}: M8 draws {}, and there is no such spread", CLASS, figure.spread));
+                return refused(format!("the merits file: M8 draws {}, and there is no such spread", figure.spread));
             }
         }
         Ok(Class {
+            of: match raw.get("class") {
+                Some(Value::Text(of)) => Some(of.clone()),
+                _ => None,
+            },
             merits,
             builds_figure: text(at(raw, "builds_figure")?)?,
             builds_weight: texts(at(raw, "builds_weight")?)?,
@@ -246,8 +260,8 @@ pub struct Weights {
 }
 
 impl Weights {
-    /// `raw` is the weights file and `key` the table in it that the score weighs by: engine/engine.json's
-    /// `score.weights` and `score.weights_key`.
+    /// `raw` is the weights file and `key` the table in it that the score weighs by: the class's, and
+    /// engine/engine.json's `score.weights_key`.
     pub fn read(raw: &Value, key: &str, class: &Class) -> Result<Weights, Refused> {
         let mut index = Vec::new();
         for (key, weight) in crate::value::fields(at(raw, key)?)? {

@@ -371,6 +371,10 @@ fn fits(drawn: &mut Drawn, tool: &str, args: Json) -> bool {
 /// may, and plated holes go through the tab where the rules allow them. Each piece is an edit like any other, so one that
 /// comes too close to something is refused, and then it is left out.
 pub fn cool(device: &Device, drawn: &mut Drawn) -> Result<(usize, usize), String> {
+    // A device whose case has no blocks for its parts to stand on has nothing to spread the heat to.
+    if !device.has("box.blocks") {
+        return Ok((0, 0));
+    }
     let long = |name: &str| device.get(&format!("box.blocks.{}", name), Quantity::Length);
     let (grow, swinging, pitch) = (long("grow")?, long("grow_swinging")?, long("pitch")?);
     let known = nets(drawn.design()?)?;

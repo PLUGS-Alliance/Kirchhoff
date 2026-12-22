@@ -1,0 +1,7 @@
+{
+ "about": "TEST ONLY: stand-in limits in SI units for the gates (gates/cli), as gates/tests/limits.json gives the micro-inverter's. No plug is judged by them.",
+ "current_headroom": 1.0,
+ "most_line_voltage": 132.0,
+ "fault_current": 1500.0,
+ "outside_surge": 3000.0
+}

@@ -17,6 +17,8 @@ pub struct Card {
     pub figures: Vec<(String, String, Value, Value, Value, Value)>,
     pub better: Vec<(String, String)>,
     pub files: Value,
+    /// The class's own folders and device, by the keys that `files` would have them under: what its class file names.
+    pub places: Vec<(String, String)>,
 }
 
 impl Card {
@@ -32,21 +34,36 @@ impl Card {
                 }
             }
             let Some(row) = row else {
-                return refused(format!("bench/classspec.json gives no class row for the figure {}", key));
+                return refused(format!("the class's merits file gives no class row for the figure {}", key));
             };
             figures.push((key.clone(), row, at(shown, "name")?.clone(), at(shown, "unit")?.clone(), at(shown, "times")?.clone(), at(shown, "station")?.clone()));
         }
-        Ok(Card { raw: raw.clone(), figures, better: class.better_words.clone(), files: at(raw, "files")?.clone() })
+        Ok(Card { raw: raw.clone(), figures, better: class.better_words.clone(), files: at(raw, "files")?.clone(), places: Vec::new() })
+    }
+
+    /// The card with the places of a class: where its hand-ins, fault sets and stages are kept, and its device's file.
+    pub fn of(mut self, class: &classes::Class) -> Result<Card, Refused> {
+        for (key, named) in [("bench", "results.bench"), ("faults", "results.faults"), ("stages", "results.stages"), ("device", "device")] {
+            self.places.push((String::from(key), class.need(named).map_err(Refused)?));
+        }
+        let all = format!("{}/{}", self.file("stages")?, text(at(&self.files, "stages_all")?)?);
+        self.places.push((String::from("stages_all"), all));
+        Ok(self)
     }
 
     fn file(&self, key: &str) -> Result<String, Refused> {
+        for (name, place) in &self.places {
+            if name.as_str() == key {
+                return Ok(place.clone());
+            }
+        }
         text(at(&self.files, key)?)
     }
 
     fn digits(&self, key: &str) -> Result<i64, Refused> {
         match number(at(at(&self.raw, "digits")?, key)?)? {
             Num::Int(i) if i >= 0 && i < 100 => Ok(i as i64),
-            _ => refused(format!("bench/scorecard.json: the digits of {} are not a small whole number", key)),
+            _ => refused(format!("the class's scorecard facts: the digits of {} are not a small whole number", key)),
         }
     }
 
@@ -57,7 +74,7 @@ impl Card {
         }
         match number(here)? {
             Num::Int(i) if i >= 0 && i < 1_000_000_000 => Ok(i as usize),
-            _ => refused(format!("bench/scorecard.json: {} is not a count", keys.join("."))),
+            _ => refused(format!("the class's scorecard facts: {} is not a count", keys.join("."))),
         }
     }
 
@@ -182,7 +199,11 @@ pub fn design(card: &Card, weights: &Value, path: &str, kept: &Value, base: &Val
     };
     let mut missing = Vec::new();
     for row in items(at(kept, "missing")?)? {
-        missing.push(object(vec![("function", at(row, "function")?.clone()), ("must", at(row, "must")?.clone()), ("why", at(row, "why")?.clone())]));
+        let mut one = vec![("function", at(row, "function")?.clone()), ("must", at(row, "must")?.clone()), ("why", at(row, "why")?.clone())];
+        if let Some(counts) = row.get("in_score") {
+            one.push(("in_score", counts.clone()));
+        }
+        missing.push(object(one));
     }
     let design = at(kept, "design")?;
     let parts = match design.get("parts") {
@@ -193,7 +214,7 @@ pub fn design(card: &Card, weights: &Value, path: &str, kept: &Value, base: &Val
         Some(found) if found.truthy() => got(found, "id"),
         _ => Value::Null,
     };
-    Ok(object(vec![
+    let mut said = vec![
         ("id", text_value(id)),
         ("name", name),
         ("round", got(kept, "round")),
@@ -211,7 +232,21 @@ pub fn design(card: &Card, weights: &Value, path: &str, kept: &Value, base: &Val
         ("class_spec", got(kept, "class_spec")),
         ("specification", got(kept, "specification")),
         ("stamp", stamp),
-    ]))
+    ];
+    for since_2 in ["bench_version", "safety"] {
+        if let Some(value) = kept.get(since_2) {
+            said.push((since_2, value.clone()));
+        }
+    }
+    Ok(object(said))
+}
+
+/// The version of the Bench that scored a design: 1 where the score doesn't say, for version 1 didn't.
+fn version_of(design: &Value) -> Result<f64, Refused> {
+    match design.get("bench_version") {
+        Some(said) => float(said),
+        None => Ok(1.0),
+    }
 }
 
 /// The designs sorted as Python sorts them: by score and progress, highest first, then by name; a tie keeps the
@@ -246,12 +281,18 @@ pub fn steady(card: &Card, designs: &[Value]) -> Result<Value, Refused> {
     let mut dice = Xoshiro::salted(seed, &text(at(plan, "salt")?)?);
     let mut ranked = Vec::new();
     for d in designs {
+        if version_of(d)? != version_of(&designs[0])? {
+            return Err(Refused(format!("{} was scored under another version of the Bench: scores of two versions are not compared", text(at(d, "id")?)?)));
+        }
         if at(d, "ranked")?.truthy() {
             let mut ratios = Vec::new();
             for m in items(at(d, "merits")?)? {
                 ratios.push(float(at(m, "ratio")?)?.ln_nearest());
             }
-            ranked.push((text(at(d, "id")?)?, float(at(d, "completeness")?)?, ratios));
+            ranked.push((text(at(d, "id")?)?, float(match d.get("safety") {
+                Some(since_2) => since_2,
+                None => at(d, "completeness")?,
+            })?, ratios));
         }
     }
     let mut first = vec![0usize; ranked.len()];
@@ -716,7 +757,7 @@ pub fn demands<S: Store>(store: &mut S, card: &Card, told: &Value, found: &Value
             }
         }
         if !asked || !counted {
-            return refused(format!("bench/scorecard.json's parts have no {} or no asked", which));
+            return refused(format!("the class's scorecard facts' parts have no {} or no asked", which));
         }
     }
     let mut cells = Vec::new();
@@ -796,8 +837,8 @@ pub fn review<S: Store>(store: &mut S, card: &Card) -> Result<Value, Refused> {
     ]))
 }
 
-/// What the scorecard is asked: the results folder, the requirements file and where to write; and the weights file
-/// and the table in it, engine/engine.json's `score.weights` and `score.weights_key`.
+/// What the scorecard is asked: the results folder, the requirements file and where to write; and the class's
+/// weights file and the table in it, engine/engine.json's `score.weights_key`.
 pub struct Asked {
     pub results: String,
     pub requirements: String,
@@ -822,7 +863,7 @@ pub fn card<S: Store>(store: &mut S, card: &Card, asked: &Asked) -> Result<Vec<(
     let found = at(&findings, "stations")?.clone();
     let mut kept = vec![(
         String::from("device"),
-        read(store, &format!("{}/{}", card.file("devices")?, crate::value::name_of(&asked.requirements)))?,
+        read(store, &card.file("device")?)?,
     )];
     let wanted = crate::value::texts(at(&card.files, "kept")?)?;
     for path in crate::value::matching(store, &asked.results, "", ".json")? {
