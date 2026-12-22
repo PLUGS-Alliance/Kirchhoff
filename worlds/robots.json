@@ -1,0 +1,913 @@
+{
+ "id": "robots",
+ "about": "Robot arms with a published simulation model: what the makers say of them, and, for the four that the cell tries, their joints as published.",
+ "how": "Each figure has a value and a mark: K read on the maker's own page or the model file, E read second-hand or worked out, ? not found (null). The sources of the comparison are in research/notes/assembly-cell/01-open-robots.md in PLUGS's repository. price_usd is one arm, before tools, shipping and duty. A chain gives each moving link's place and turn in the link before it (metres, w x y z), its joint's range (rad) and torque (N m), its mass (kg), centre of mass, principal inertia, and the servo's stiffness and damping. The Rattle crate cell/ and cell/run.py read this file.",
+ "as_of": "2026-12-21",
+ "arms": [
+  {
+   "id": "ur5e",
+   "name": "Universal Robots UR5e",
+   "dof": 6,
+   "reach_mm": {
+    "value": 850,
+    "mark": "E"
+   },
+   "payload_kg": {
+    "value": 5,
+    "mark": "E"
+   },
+   "repeat_mm": {
+    "value": 0.03,
+    "mark": "E"
+   },
+   "wrist_nm": {
+    "value": 28,
+    "mark": "K"
+   },
+   "endless": {
+    "value": false,
+    "mark": "E"
+   },
+   "price_usd": {
+    "value": null,
+    "mark": "?"
+   },
+   "model_licence": "BSD-3-Clause",
+   "hardware": "closed"
+  },
+  {
+   "id": "ur3e",
+   "name": "Universal Robots UR3e",
+   "dof": 6,
+   "reach_mm": {
+    "value": 500,
+    "mark": "K"
+   },
+   "payload_kg": {
+    "value": 3,
+    "mark": "K"
+   },
+   "repeat_mm": {
+    "value": 0.03,
+    "mark": "K"
+   },
+   "wrist_nm": {
+    "value": 9,
+    "mark": "K"
+   },
+   "endless": {
+    "value": true,
+    "mark": "K"
+   },
+   "price_usd": {
+    "value": null,
+    "mark": "?"
+   },
+   "model_licence": "BSD-3-Clause",
+   "hardware": "closed"
+  },
+  {
+   "id": "ur10e",
+   "name": "Universal Robots UR10e",
+   "dof": 6,
+   "reach_mm": {
+    "value": 1300,
+    "mark": "K"
+   },
+   "payload_kg": {
+    "value": 10,
+    "mark": "K"
+   },
+   "repeat_mm": {
+    "value": 0.05,
+    "mark": "K"
+   },
+   "wrist_nm": {
+    "value": 54,
+    "mark": "K"
+   },
+   "endless": {
+    "value": false,
+    "mark": "K"
+   },
+   "price_usd": {
+    "value": null,
+    "mark": "?"
+   },
+   "model_licence": "BSD-3-Clause",
+   "hardware": "closed"
+  },
+  {
+   "id": "fr3",
+   "name": "Franka Research 3",
+   "dof": 7,
+   "reach_mm": {
+    "value": 855,
+    "mark": "K"
+   },
+   "payload_kg": {
+    "value": 3,
+    "mark": "K"
+   },
+   "repeat_mm": {
+    "value": 0.1,
+    "mark": "K"
+   },
+   "wrist_nm": {
+    "value": 12,
+    "mark": "K"
+   },
+   "endless": {
+    "value": false,
+    "mark": "K"
+   },
+   "price_usd": {
+    "value": null,
+    "mark": "?"
+   },
+   "model_licence": "Apache-2.0",
+   "hardware": "closed"
+  },
+  {
+   "id": "gen3",
+   "name": "Kinova Gen3",
+   "dof": 7,
+   "reach_mm": {
+    "value": 902,
+    "mark": "K"
+   },
+   "payload_kg": {
+    "value": 2,
+    "mark": "K"
+   },
+   "repeat_mm": {
+    "value": null,
+    "mark": "?"
+   },
+   "wrist_nm": {
+    "value": 13,
+    "mark": "K"
+   },
+   "endless": {
+    "value": true,
+    "mark": "K"
+   },
+   "price_usd": {
+    "value": null,
+    "mark": "?"
+   },
+   "model_licence": "BSD-3-Clause",
+   "hardware": "closed"
+  },
+  {
+   "id": "iiwa14",
+   "name": "KUKA LBR iiwa 14",
+   "dof": 7,
+   "reach_mm": {
+    "value": 820,
+    "mark": "K"
+   },
+   "payload_kg": {
+    "value": 14,
+    "mark": "K"
+   },
+   "repeat_mm": {
+    "value": 0.15,
+    "mark": "E"
+   },
+   "wrist_nm": {
+    "value": null,
+    "mark": "?"
+   },
+   "endless": {
+    "value": false,
+    "mark": "K"
+   },
+   "price_usd": {
+    "value": null,
+    "mark": "?"
+   },
+   "model_licence": "BSD-3-Clause",
+   "hardware": "closed"
+  },
+  {
+   "id": "xarm7",
+   "name": "UFACTORY xArm7",
+   "dof": 7,
+   "reach_mm": {
+    "value": 700,
+    "mark": "E"
+   },
+   "payload_kg": {
+    "value": 3.5,
+    "mark": "E"
+   },
+   "repeat_mm": {
+    "value": 0.1,
+    "mark": "E"
+   },
+   "wrist_nm": {
+    "value": 20,
+    "mark": "E"
+   },
+   "endless": {
+    "value": false,
+    "mark": "E"
+   },
+   "price_usd": {
+    "value": 10450,
+    "mark": "E"
+   },
+   "model_licence": "BSD-3-Clause",
+   "hardware": "closed"
+  },
+  {
+   "id": "crx5",
+   "name": "FANUC CRX-5iA",
+   "dof": 6,
+   "reach_mm": {
+    "value": 994,
+    "mark": "E"
+   },
+   "payload_kg": {
+    "value": 5,
+    "mark": "E"
+   },
+   "repeat_mm": {
+    "value": 0.03,
+    "mark": "E"
+   },
+   "wrist_nm": {
+    "value": null,
+    "mark": "?"
+   },
+   "endless": {
+    "value": false,
+    "mark": "?"
+   },
+   "price_usd": {
+    "value": null,
+    "mark": "?"
+   },
+   "model_licence": "Apache-2.0",
+   "hardware": "closed"
+  },
+  {
+   "id": "yam",
+   "name": "I2RT YAM",
+   "dof": 6,
+   "reach_mm": {
+    "value": null,
+    "mark": "?"
+   },
+   "payload_kg": {
+    "value": 2,
+    "mark": "E"
+   },
+   "repeat_mm": {
+    "value": null,
+    "mark": "?"
+   },
+   "wrist_nm": {
+    "value": 10,
+    "mark": "E"
+   },
+   "endless": {
+    "value": false,
+    "mark": "E"
+   },
+   "price_usd": {
+    "value": 2999,
+    "mark": "E"
+   },
+   "model_licence": "MIT",
+   "hardware": "not checked"
+  },
+  {
+   "id": "openarm",
+   "name": "Enactic OpenArm 2.0",
+   "dof": 7,
+   "reach_mm": {
+    "value": 606,
+    "mark": "E"
+   },
+   "payload_kg": {
+    "value": 4.1,
+    "mark": "K"
+   },
+   "repeat_mm": {
+    "value": null,
+    "mark": "?"
+   },
+   "wrist_nm": {
+    "value": 3,
+    "mark": "E"
+   },
+   "endless": {
+    "value": null,
+    "mark": "?"
+   },
+   "price_usd": {
+    "value": 3250,
+    "mark": "E"
+   },
+   "model_licence": "Apache-2.0",
+   "hardware": "open, CERN-OHL-S-2.0"
+  },
+  {
+   "id": "wxai",
+   "name": "Trossen WidowX AI",
+   "dof": 6,
+   "reach_mm": {
+    "value": 769,
+    "mark": "K"
+   },
+   "payload_kg": {
+    "value": 1.5,
+    "mark": "K"
+   },
+   "repeat_mm": {
+    "value": 1.0,
+    "mark": "E"
+   },
+   "wrist_nm": {
+    "value": 7,
+    "mark": "K"
+   },
+   "endless": {
+    "value": false,
+    "mark": "K"
+   },
+   "price_usd": {
+    "value": 4546,
+    "mark": "E"
+   },
+   "model_licence": "BSD-3-Clause",
+   "hardware": "not checked"
+  },
+  {
+   "id": "vx300s",
+   "name": "Trossen ViperX 300 S",
+   "dof": 6,
+   "reach_mm": {
+    "value": 750,
+    "mark": "E"
+   },
+   "payload_kg": {
+    "value": 0.75,
+    "mark": "E"
+   },
+   "repeat_mm": {
+    "value": 1.0,
+    "mark": "E"
+   },
+   "wrist_nm": {
+    "value": null,
+    "mark": "?"
+   },
+   "endless": {
+    "value": null,
+    "mark": "?"
+   },
+   "price_usd": {
+    "value": null,
+    "mark": "?"
+   },
+   "model_licence": "BSD-3-Clause",
+   "hardware": "closed"
+  },
+  {
+   "id": "piper",
+   "name": "AgileX PiPER",
+   "dof": 6,
+   "reach_mm": {
+    "value": 626,
+    "mark": "E"
+   },
+   "payload_kg": {
+    "value": 1.5,
+    "mark": "E"
+   },
+   "repeat_mm": {
+    "value": 0.1,
+    "mark": "E"
+   },
+   "wrist_nm": {
+    "value": null,
+    "mark": "?"
+   },
+   "endless": {
+    "value": false,
+    "mark": "E"
+   },
+   "price_usd": {
+    "value": 3500,
+    "mark": "E"
+   },
+   "model_licence": "MIT",
+   "hardware": "not checked"
+  },
+  {
+   "id": "lite6",
+   "name": "UFACTORY Lite 6",
+   "dof": 6,
+   "reach_mm": {
+    "value": 440,
+    "mark": "E"
+   },
+   "payload_kg": {
+    "value": 0.6,
+    "mark": "E"
+   },
+   "repeat_mm": {
+    "value": 0.5,
+    "mark": "E"
+   },
+   "wrist_nm": {
+    "value": null,
+    "mark": "?"
+   },
+   "endless": {
+    "value": null,
+    "mark": "?"
+   },
+   "price_usd": {
+    "value": 2999,
+    "mark": "E"
+   },
+   "model_licence": "BSD-3-Clause",
+   "hardware": "closed"
+  },
+  {
+   "id": "so101",
+   "name": "SO-101",
+   "dof": 5,
+   "reach_mm": {
+    "value": 500,
+    "mark": "E"
+   },
+   "payload_kg": {
+    "value": 0.5,
+    "mark": "E"
+   },
+   "repeat_mm": {
+    "value": null,
+    "mark": "?"
+   },
+   "wrist_nm": {
+    "value": 2.94,
+    "mark": "E"
+   },
+   "endless": {
+    "value": false,
+    "mark": "K"
+   },
+   "price_usd": {
+    "value": 300,
+    "mark": "E"
+   },
+   "model_licence": "Apache-2.0",
+   "hardware": "open"
+  },
+  {
+   "id": "ar4",
+   "name": "Annin AR4",
+   "dof": 6,
+   "reach_mm": {
+    "value": 629,
+    "mark": "E"
+   },
+   "payload_kg": {
+    "value": 1.0,
+    "mark": "E"
+   },
+   "repeat_mm": {
+    "value": 0.2,
+    "mark": "E"
+   },
+   "wrist_nm": {
+    "value": null,
+    "mark": "?"
+   },
+   "endless": {
+    "value": null,
+    "mark": "?"
+   },
+   "price_usd": {
+    "value": 1189,
+    "mark": "E"
+   },
+   "model_licence": "MIT",
+   "hardware": "open"
+  },
+  {
+   "id": "parol6",
+   "name": "PAROL6",
+   "dof": 6,
+   "reach_mm": {
+    "value": 400,
+    "mark": "E"
+   },
+   "payload_kg": {
+    "value": 0.5,
+    "mark": "E"
+   },
+   "repeat_mm": {
+    "value": null,
+    "mark": "?"
+   },
+   "wrist_nm": {
+    "value": null,
+    "mark": "?"
+   },
+   "endless": {
+    "value": null,
+    "mark": "?"
+   },
+   "price_usd": {
+    "value": null,
+    "mark": "?"
+   },
+   "model_licence": "CERN-OHL-S-2.0",
+   "hardware": "open"
+  }
+ ],
+ "chains": {
+  "ur5e": {
+   "links": [
+    {
+     "pos": [0, 0, 0],
+     "quat": [1, 0, 0, 0],
+     "range": [-6.28319, 6.28319],
+     "torque": 150,
+     "mass": 3.761,
+     "com": [0, 0, 0.12],
+     "inertia": [0.0103, 0.0103, 0.0067],
+     "armature": 0.1,
+     "damping": 0,
+     "friction": 0,
+     "kp": 20000,
+     "kv": 400
+    },
+    {
+     "pos": [0, 0, 0.1625],
+     "quat": [0.707106781, 0.707106781, 0, 0],
+     "range": [-6.28319, 6.28319],
+     "torque": 150,
+     "mass": 8.058,
+     "com": [-0.2125, 0, 0.113],
+     "inertia": [0.0151, 0.1339, 0.1339],
+     "armature": 0.1,
+     "damping": 0,
+     "friction": 0,
+     "kp": 20000,
+     "kv": 400
+    },
+    {
+     "pos": [-0.425, 0, 0],
+     "quat": [1.0, 0.0, 0, 0],
+     "range": [-3.14159, 3.14159],
+     "torque": 150,
+     "mass": 2.846,
+     "com": [-0.196, 0, 0.02],
+     "inertia": [0.0041, 0.0312, 0.0312],
+     "armature": 0.1,
+     "damping": 0,
+     "friction": 0,
+     "kp": 20000,
+     "kv": 400
+    },
+    {
+     "pos": [-0.3922, 0, 0],
+     "quat": [1.0, 0.0, 0, 0],
+     "range": [-6.28319, 6.28319],
+     "torque": 28,
+     "mass": 1.37,
+     "com": [0, 0, 0.1],
+     "inertia": [0.0026, 0.0026, 0.0022],
+     "armature": 0.1,
+     "damping": 0,
+     "friction": 0,
+     "kp": 5000,
+     "kv": 100
+    },
+    {
+     "pos": [0, 0, 0.1333],
+     "quat": [0.707106781, 0.707106781, 0, 0],
+     "range": [-6.28319, 6.28319],
+     "torque": 28,
+     "mass": 1.3,
+     "com": [0, 0, 0.07],
+     "inertia": [0.0026, 0.0026, 0.0022],
+     "armature": 0.1,
+     "damping": 0,
+     "friction": 0,
+     "kp": 5000,
+     "kv": 100
+    },
+    {
+     "pos": [0, 0, 0.0997],
+     "quat": [0.707106781, -0.707106781, 0, 0],
+     "range": [-6.28319, 6.28319],
+     "torque": 28,
+     "mass": 0.365,
+     "com": [0, 0, 0.07],
+     "inertia": [0.0001, 0.0001, 0.0001],
+     "armature": 0.1,
+     "damping": 0,
+     "friction": 0,
+     "kp": 5000,
+     "kv": 100
+    }
+   ],
+   "tool": {
+    "pos": [0, 0, 0.0996],
+    "quat": [1.0, 0.0, 0, 0]
+   },
+   "start": [0, -1.7, 1.9, -1.77, -1.5708, 0],
+   "source": "joints, lengths and masses: https://www.universal-robots.com/articles/ur/application-installation/dh-parameters-for-calculations-of-kinematics-and-dynamics/ ; torques: UR's page of maximum joint torques; where each link's mass sits, its inertia and the servo gains are guesses (?)"
+  },
+  "fr3": {
+   "links": [
+    {
+     "pos": [0, 0, 0.333],
+     "quat": [1, 0, 0, 0],
+     "range": [-2.9007, 2.9007],
+     "torque": 87,
+     "mass": 2.92747,
+     "com": [4.128e-07, -0.0181251, -0.0386036],
+     "inertia": [0.0239286, 0.0227246, 0.00610634],
+     "armature": 0.195,
+     "damping": 0.21,
+     "friction": 1.137,
+     "kp": 4500,
+     "kv": 450
+    },
+    {
+     "pos": [0, 0, 0],
+     "quat": [1, -1, 0, 0],
+     "range": [-1.8361, 1.8361],
+     "torque": 87,
+     "mass": 2.93554,
+     "com": [0.00318289, -0.0743222, 0.00881461],
+     "inertia": [0.0629567, 0.0411924, 0.0246371],
+     "armature": 0.195,
+     "damping": 0.21,
+     "friction": 1.137,
+     "kp": 4500,
+     "kv": 450
+    },
+    {
+     "pos": [0, -0.316, 0],
+     "quat": [1, 1, 0, 0],
+     "range": [-2.9007, 2.9007],
+     "torque": 87,
+     "mass": 2.2449,
+     "com": [0.0407016, -0.00482006, -0.0289731],
+     "inertia": [0.0267409, 0.0189869, 0.0171587],
+     "armature": 0.195,
+     "damping": 0.21,
+     "friction": 1.137,
+     "kp": 3500,
+     "kv": 350
+    },
+    {
+     "pos": [0.0825, 0, 0],
+     "quat": [1, 1, 0, 0],
+     "range": [-3.077, -0.1169],
+     "torque": 87,
+     "mass": 2.6156,
+     "com": [-0.0459101, 0.0630493, -0.00851879],
+     "inertia": [0.05139, 0.0372717, 0.0160047],
+     "armature": 0.195,
+     "damping": 0.21,
+     "friction": 1.137,
+     "kp": 3500,
+     "kv": 350
+    },
+    {
+     "pos": [-0.0825, 0.384, 0],
+     "quat": [1, -1, 0, 0],
+     "range": [-2.8763, 2.8763],
+     "torque": 12,
+     "mass": 2.32712,
+     "com": [-0.00160396, 0.0292536, -0.0972966],
+     "inertia": [0.0579335, 0.0449144, 0.0130634],
+     "armature": 0.074,
+     "damping": 0.21,
+     "friction": 0.763,
+     "kp": 2000,
+     "kv": 200
+    },
+    {
+     "pos": [0, 0, 0],
+     "quat": [1, 1, 0, 0],
+     "range": [0.4398, 4.6216],
+     "torque": 12,
+     "mass": 1.81704,
+     "com": [0.0597131, -0.0410295, -0.0101693],
+     "inertia": [0.0175039, 0.0161123, 0.00193529],
+     "armature": 0.074,
+     "damping": 0.21,
+     "friction": 0.44,
+     "kp": 2000,
+     "kv": 200
+    },
+    {
+     "pos": [0.088, 0, 0],
+     "quat": [1, 1, 0, 0],
+     "range": [-3.0508, 3.0508],
+     "torque": 12,
+     "mass": 0.627143,
+     "com": [0.00452258, 0.00862619, -0.0161633],
+     "inertia": [0.000223836, 0.000223642, 0.0001],
+     "armature": 0.074,
+     "damping": 0.21,
+     "friction": 0.248,
+     "kp": 2000,
+     "kv": 200
+    }
+   ],
+   "tool": {
+    "pos": [0, 0, 0.107],
+    "quat": [1, 0, 0, 0]
+   },
+   "start": [0, -0.3, 0, -2.2, 0, 1.9, 0.785],
+   "source": "MuJoCo Menagerie franka_fr3 (Apache-2.0), https://github.com/google-deepmind/mujoco_menagerie/tree/main/franka_fr3 ; the lengths, ranges and torques agree with Franka's own table"
+  },
+  "yam": {
+   "links": [
+    {
+     "pos": [0, 0, 0.0631],
+     "quat": [1, 0, 0, 1],
+     "range": [-2.61799, 3.05433],
+     "torque": 28,
+     "mass": 0.12415,
+     "com": [-0.00192861, -0.00795735, 0.0208176],
+     "inertia": [0.000180751, 0.000145532, 5.89179e-05],
+     "armature": 0.032,
+     "damping": 0,
+     "friction": 0.1,
+     "kp": 400,
+     "kv": 12
+    },
+    {
+     "pos": [2.5e-05, -0.02, 0.0409],
+     "quat": [1, 1, 1, 1],
+     "range": [0, 3.66519],
+     "torque": 28,
+     "mass": 1.24434,
+     "com": [0.132008, 2.10599e-06, 0.000293073],
+     "inertia": [0.000683304, 0.0121318, 0.0121902],
+     "armature": 0.032,
+     "damping": 0,
+     "friction": 0.1,
+     "kp": 400,
+     "kv": 12
+    },
+    {
+     "pos": [0.264, 0, 0],
+     "quat": [0, 1, 0, 0],
+     "range": [0, 3.66519],
+     "torque": 28,
+     "mass": 0.853698,
+     "com": [-0.121816, -0.054846, -0.000111108],
+     "inertia": [0.000788244, 0.00696112, 0.00699732],
+     "armature": 0.032,
+     "damping": 0,
+     "friction": 0.1,
+     "kp": 400,
+     "kv": 12
+    },
+    {
+     "pos": [-0.245, -0.06, 0],
+     "quat": [1, 0, 0, 0],
+     "range": [-1.5708, 1.5708],
+     "torque": 10,
+     "mass": 0.463511,
+     "com": [-0.0769778, -0.0527104, 0.000154878],
+     "inertia": [0.000791532, 0.000744733, 0.000282116],
+     "armature": 0.0018,
+     "damping": 0,
+     "friction": 0.1,
+     "kp": 120,
+     "kv": 3
+    },
+    {
+     "pos": [-0.074, -0.0395, 2.5e-05],
+     "quat": [1, -1, 1, 1],
+     "range": [-1.5708, 1.5708],
+     "torque": 10,
+     "mass": 0.350962,
+     "com": [3.64861e-05, 0.00025665, 0.0353526],
+     "inertia": [0.000197802, 0.0001775, 0.000147402],
+     "armature": 0.0018,
+     "damping": 0,
+     "friction": 0.1,
+     "kp": 120,
+     "kv": 3
+    },
+    {
+     "pos": [0, 0.0353, 0.0395],
+     "quat": [1, -1, 0, 0],
+     "range": [-2.0944, 2.0944],
+     "torque": 10,
+     "mass": 0.367476,
+     "com": [-0.000217767, 7.37059e-05, 0.0270545],
+     "inertia": [0.000265958, 0.000242686, 0.000227409],
+     "armature": 0.0018,
+     "damping": 0,
+     "friction": 0.1,
+     "kp": 120,
+     "kv": 3
+    }
+   ],
+   "tool": {
+    "pos": [0, 0, 0.06],
+    "quat": [1, 0, 0, 0]
+   },
+   "start": [0, 1.2, 1.2, 0, 0, 0],
+   "source": "MuJoCo Menagerie i2rt_yam (MIT), https://github.com/google-deepmind/mujoco_menagerie/tree/main/i2rt_yam ; the servo gains are raised tenfold here, because the model's own (40 N m/rad) are for teleoperation and sag; the flange 60 mm past the last joint is a guess (?)"
+  },
+  "so101": {
+   "links": [
+    {
+     "pos": [0.0388353, 0, 0.0624],
+     "quat": [0, 0, -1, 0],
+     "range": [-1.91986, 1.91986],
+     "torque": 2.94,
+     "mass": 0.100006,
+     "com": [-0.0307604, -1.7e-05, -0.0252713],
+     "inertia": [8.3759e-05, 8.10403e-05, 2.39783e-05],
+     "armature": 0.028,
+     "damping": 0.6,
+     "friction": 0.052,
+     "kp": 998.22,
+     "kv": 2.731
+    },
+    {
+     "pos": [-0.0303992, -0.0182778, -0.0542],
+     "quat": [1, -1, -1, -1],
+     "range": [-1.7453293, 1.7453293],
+     "torque": 2.94,
+     "mass": 0.103,
+     "com": [-0.089847, -0.008382, 0.018409],
+     "inertia": [4.08e-05, 0.000147318, 0.000142487],
+     "armature": 0.028,
+     "damping": 0.6,
+     "friction": 0.052,
+     "kp": 998.22,
+     "kv": 2.731
+    },
+    {
+     "pos": [-0.11257, -0.028, 0],
+     "quat": [1, 0, 0, 1],
+     "range": [-1.69, 1.69],
+     "torque": 2.94,
+     "mass": 0.104,
+     "com": [-0.09807, 0.0032438, 0.018283],
+     "inertia": [2.87438e-05, 0.000159844, 0.00014529],
+     "armature": 0.028,
+     "damping": 0.6,
+     "friction": 0.052,
+     "kp": 998.22,
+     "kv": 2.731
+    },
+    {
+     "pos": [-0.1349, 0.0052, 0],
+     "quat": [1, 0, 0, -1],
+     "range": [-1.658063, 1.658063],
+     "torque": 2.94,
+     "mass": 0.079,
+     "com": [-0.000103312, -0.0386143, 0.0281156],
+     "inertia": [3.68263e-05, 2.5391e-05, 2.1e-05],
+     "armature": 0.028,
+     "damping": 0.6,
+     "friction": 0.052,
+     "kp": 998.22,
+     "kv": 2.731
+    },
+    {
+     "pos": [0, -0.0611, 0.0181],
+     "quat": [0.0172091, -0.0172091, 0.706897, 0.706897],
+     "range": [-2.7438473, 2.8412063],
+     "torque": 2.94,
+     "mass": 0.087,
+     "com": [0.000214, 0.000245, -0.025187],
+     "inertia": [2.75087e-05, 4.33657e-05, 3.45059e-05],
+     "armature": 0.028,
+     "damping": 0.6,
+     "friction": 0.052,
+     "kp": 998.22,
+     "kv": 2.731
+    }
+   ],
+   "tool": {
+    "pos": [0, 0, -0.03],
+    "quat": [0, 1, 0, 0]
+   },
+   "start": [0, 0, 0, 1.2, 0],
+   "source": "MuJoCo Menagerie robotstudio_so101 (Apache-2.0), https://github.com/google-deepmind/mujoco_menagerie/tree/main/robotstudio_so101 ; the flange is a guess (?)"
+  }
+ }
+}

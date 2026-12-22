@@ -1,0 +1,80 @@
+{
+ "id": "cell",
+ "about": "The assembly cell: where things stand, its tools, the contact and force figures of the trial, the errors that the robot does not know of, and the bars that a finished unit is judged by.",
+ "how": "Each figure has its unit, its mark (K read from a source, E worked out or read second-hand, ? a guess) and its source. The Rattle crate cell/ judges by this file; cell/run.py runs the trials by it.",
+ "layout": {
+  "foot": {"values": [0.0, 0.05], "unit": "m, where an arm of middle size stands", "mark": "E", "source": "cell/run.py reach: the first place from which the UR5e reaches every pose"},
+  "nest": {"values": [0.28, -0.086, 0.0], "unit": "m, the corner of the base in the robot's frame", "mark": "?", "source": "a choice of this file"},
+  "lid_tray": {"values": [0.28, 0.15, 0.0], "unit": "m, the corner of the lid in its tray, at the same height as on the base", "mark": "?", "source": "a choice of this file"},
+  "screw_stand": {"values": [0.33, -0.22, 0.02], "unit": "m, the first of eight screws, heads up, 15 mm apart", "mark": "?", "source": "a choice of this file: a stand holds them upright. Picking from a loose tray needs a camera and is not tried here"},
+  "clear": {"value": 0.095, "unit": "m, how high the lid travels above its place", "mark": "?", "source": "the pedestals hang 38.6 mm under the lid and have to pass over posts 44 mm tall"}
+ },
+ "vacuum": {
+  "cups": {"values": [[-0.1, -0.05], [0.1, -0.05], [-0.1, 0.05], [0.1, 0.05]], "unit": "m from the middle of the lid", "mark": "?", "source": "a choice of this file"},
+  "hold": {"value": 38.0, "unit": "N a cup", "mark": "E", "source": "a 40 mm cup at 60 kPa below the air gives 75 N; half of it is counted, for leaks"},
+  "slip": {"value": 0.5, "unit": "friction", "mark": "?", "source": "rubber on anodised aluminium, a cautious guess"},
+  "stiff": {"values": [5000.0, 10000.0], "unit": "N/m a cup, sideways and along", "mark": "?", "source": "a short bellows cup, a guess"},
+  "tool_mass": {"value": 0.7, "unit": "kg", "mark": "?", "source": "a plate, four cups and a valve"}
+ },
+ "driver": {
+  "tool_mass": {"value": 1.0, "unit": "kg", "mark": "?", "source": "a small screwdriving spindle with a vacuum nose"},
+  "nose_stiff": {"values": [8000.0, 4000.0], "unit": "N/m, sideways and along", "mark": "?", "source": "a floating spindle, a guess"},
+  "nose_turn": {"value": 4.0, "unit": "N m/rad", "mark": "?", "source": "how hard the nose keeps the screw upright, a guess"},
+  "push": {"value": 12.0, "unit": "N", "mark": "?", "source": "the most that the spindle pushes down while it looks for the thread"},
+  "speed": {"value": 5.0, "unit": "turns a second", "mark": "?", "source": "300 a minute, a slow rate for a small screw"},
+  "torque": {"value": 1.2, "unit": "N m", "mark": "?", "source": "a choice below the 2 N m or so that PEM and ISO 898 tables allow an M4 of this grade in a pressed nut; not read"},
+  "nut_factor": {"value": 0.2, "unit": "K in F = T / (K d)", "mark": "E", "source": "the usual figure for plain dry steel; stainless on stainless is often higher"}
+ },
+ "screw": {
+  "shank_r": {"value": 0.00199, "unit": "m", "mark": "E", "source": "M4, the largest thread is 3.978 mm across"},
+  "tip_r": {"value": 0.0015, "unit": "m", "mark": "E", "source": "ISO 4753, a chamfered end no wider than the thread's root"},
+  "tip_h": {"value": 0.0006, "unit": "m", "mark": "E", "source": "ISO 4753, a 45 degree chamfer"},
+  "long": {"value": 0.01, "unit": "m", "mark": "K", "source": "the product's bill: M4 x 10"},
+  "head_r": {"value": 0.0035, "unit": "m", "mark": "K", "source": "ISO 4762"},
+  "head_h": {"value": 0.004, "unit": "m", "mark": "K", "source": "ISO 4762"},
+  "mass": {"value": 0.0017, "unit": "kg", "mark": "E", "source": "worlds/supply.json"},
+  "moving": {"value": 0.15, "unit": "kg", "mark": "?", "source": "what moves with the screw in the model: the spindle's nose and bit. A real screw is 1.7 g; at that mass the engine's contacts are too soft for 1,500 N and the head sinks 0.9 mm into the lid"},
+  "pitch": {"value": 0.0007, "unit": "m", "mark": "K", "source": "M4 x 0.7"},
+  "nut_top": {"value": 0.046, "unit": "m up from the base's underside", "mark": "E", "source": "PEM CLS-M4-1: its shank fills about 1 mm of the 4 mm flange, from below"},
+  "nut_mouth_r": {"value": 0.00235, "unit": "m", "mark": "?", "source": "the nut's countersink lets a screw start up to 0.35 mm off, a guess"},
+  "start_tilt": {"value": 3.0, "unit": "degrees", "mark": "?", "source": "a screw that leans more than this is taken as crossed, a guess"},
+  "first_turn": {"value": 0.25, "unit": "of a turn, at most, before the thread catches", "mark": "?", "source": "a guess, drawn evenly"}
+ },
+ "foam": {
+  "free": {"value": 0.0016, "unit": "m", "mark": "K", "source": "BISCO HT-800, 1.6 mm sheet"},
+  "pressure": {"values": [[0.0, 0.0], [0.25, 67000.0], [0.375, 95000.0], [0.5, 150000.0], [0.7, 600000.0]], "unit": "squeezed share, Pa", "mark": "?", "source": "67 kPa at 25 % is the maker's figure (K); the rest of the curve is a guess of a foam that stiffens"},
+  "width": {"value": 0.006, "unit": "m", "mark": "E", "source": "from the wall's inside face, 3 mm of wall, to 3 mm past its outside"},
+  "slip": {"value": 0.6, "unit": "friction", "mark": "?", "source": "silicone foam on anodised aluminium, a guess"},
+  "shear": {"value": 60000.0, "unit": "Pa", "mark": "?", "source": "a third of its stiffness when squeezed, a guess"},
+  "margin": {"value": 0.0005, "unit": "m", "mark": "E", "source": "the product's drawing: the hard stop's inside edge stands 0.5 mm past the gasket"}
+ },
+ "contact": {
+  "friction": {"value": 0.2, "unit": "friction", "mark": "?", "source": "steel and anodised aluminium, dry"},
+  "step": {"value": 0.0005, "unit": "s", "mark": "E", "source": "the physics study of 17 December 2026: 0.2 to 1 ms with stiff contacts"},
+  "lid_kg_m3": {"value": 2700.0, "unit": "kg/m3", "mark": "K", "source": "6061 aluminium"}
+ },
+ "locating": {
+  "about": "Three ways to place the lid. none: as drawn. nest: the cell's nest has eight tapered posts, two on each side, that stand 44 mm above the lid's place and steer the lid by its edges; the product does not change. pins: revision B, two tapered pins in the rim, a round hole and a slot in the lid.",
+  "nest_gap": {"value": 0.0002, "unit": "m a side", "mark": "?", "source": "0.1 mm of size error on each of the lid and the base, taken up by the nest"},
+  "nest_end": {"value": 0.046, "unit": "m, from the line of the screw at each end to the posts either side of it", "mark": "E", "source": "22 December 2026: the screwdriver's can is 22 mm in radius and a post 8 mm in half width; 46 mm leaves 16 mm between them. The first round's posts were 11 mm from that line, and the can went into them, which that round did not look at"},
+  "nest_lead": {"values": [0.003, 0.012, 0.032], "unit": "m, how far the taper opens, how tall it is, and how tall the straight part under it stands above the lid's top", "mark": "?", "source": "a choice of this file: a 14 degree taper. The straight part is this tall because a pedestal passes the top of a transformer, 0.8 mm away, while the lid is still 29 mm up"},
+  "pin_r": {"value": 0.002, "unit": "m", "mark": "?", "source": "a choice of this file"},
+  "pin_gap": {"value": 0.0001, "unit": "m a side", "mark": "?", "source": "a reamed hole, a choice of this file"},
+  "pin_up": {"values": [0.003, 0.008], "unit": "m, straight part above the rim, then the taper", "mark": "?", "source": "a choice of this file"},
+  "pin_tip_r": {"value": 0.0005, "unit": "m", "mark": "?", "source": "a choice of this file: it catches a lid up to 1.6 mm off"},
+  "pins_at": {"values": [[0.0096, 0.1624], [0.2924, 0.0096]], "unit": "m in the shop's frame", "mark": "?", "source": "in the two far corners of the rim, outside the gasket and inside the edge"}
+ },
+ "error": {
+  "about": "What the robot does not know: where the base really stands. Each trial shifts the nest by a set distance in a drawn direction and turns it by a drawn angle. The robot goes to where the drawing says.",
+  "steps": {"values": [0.0, 0.25, 0.5, 0.75, 1.0, 1.5, 2.0], "unit": "mm", "mark": "?", "source": "from a perfect cell to a poor one. A pallet or a nest of plain plates is good to about 0.2 to 0.5 mm, a guess"},
+  "turn": {"value": 0.1, "unit": "degrees for each mm of shift", "mark": "?", "source": "a guess: 1 mm over the lid's 302 mm is 0.19 degrees"}
+ },
+ "judge": {
+  "gasket": {"value": 0.5, "unit": "mm", "mark": "E", "source": "past this, the foam lies on the hard stop and the lid cannot close metal to metal"},
+  "closed": {"value": 0.05, "unit": "mm", "mark": "?", "source": "the most the lid may stand off the hard stop at any corner"},
+  "head": {"value": 0.1, "unit": "mm", "mark": "?", "source": "the most a screw's head may stand off the lid"},
+  "torque": {"values": [1.0, 1.4], "unit": "N m", "mark": "?", "source": "the driver's setting and 0.2 either way"},
+  "turns": {"values": [5.0, 7.5], "unit": "turns", "mark": "E", "source": "4 mm of travel in the nut at 0.7 mm a turn is 5.7; fewer means it stopped early"},
+  "scratch": {"value": 60.0, "unit": "N", "mark": "?", "source": "the most that a pedestal may push a part sideways"}
+ }
+}

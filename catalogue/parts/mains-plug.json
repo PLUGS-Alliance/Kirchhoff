@@ -1,0 +1,34 @@
+{
+ "type": "mains-plug",
+ "kind": "hardware",
+ "about": "A part of the product that is not on the board: the plug on the ends of the cord's two live wires, wires out at the side.",
+ "maker": "Phoenix Contact",
+ "orders": {
+  "*": {
+   "maker": "Phoenix Contact",
+   "number": "1832523 (GMVSTBR 2,5/ 2-ST-7,62)",
+   "mark": "E",
+   "source": "farnell-2478639",
+   "read": "2026-12-22",
+   "description": "the plug on the ends of the cord's two live wires, wires out at the side.",
+   "note": "The order number is from a distributor's listing. Its push and pull were not found: the 5.08 mm plug's are used, marked E."
+  }
+ },
+ "sources": {
+  "farnell-2478639": "https://uk.farnell.com/phoenix-contact/gmvstbr-2-5-2-st-7-62/terminal-block-pluggable-2pos/dp/2478639",
+  "phoenix-1792249": "https://www.phoenixcontact.com/fr/produits/1792249/pdf",
+  "phoenix-1835096": "https://www.phoenixcontact.com/us/products/1835096/pdf"
+ },
+ "body": {
+  "push": [
+   "8 N",
+   "E",
+   "phoenix-1792249, about 8 N for each pole to push in, as a search result quotes the page; the page itself was not opened"
+  ],
+  "pull": [
+   "6 N",
+   "E",
+   "phoenix-1835096, about 6 N for each pole to pull out, for a sister plug with flanges, as a search result quotes it"
+  ]
+ }
+}

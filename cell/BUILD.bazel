@@ -1,0 +1,49 @@
+load("//:live.bzl", "live_test")
+load("@rattle//bazel:rules.bzl", "rattle_binary", "rattle_library", "rattle_test")
+
+# The assembly cell: what arrives, the simulated sellers it is ordered from, which robot arms can do the work, and the
+# judge of what the cell did. It reads files and decides; it starts no program. The physics runs outside, in run.py.
+rattle_library(
+    name = "cell_core",
+    srcs = glob(["src/**"], exclude = ["src/main.rs"]),
+    proofs = [],
+    root = "src/lib.rs",
+    specs = [],
+    deps = [
+        "//draw",
+        "//json",
+        "//place",
+        "@rattle//library/std",
+    ],
+)
+
+rattle_binary(
+    name = "cell",
+    srcs = ["src/main.rs"],
+    o3 = True,
+    proofs = [],
+    root = "src/main.rs",
+    specs = [],
+    deps = [
+        ":cell_core",
+        "//place",
+        "@rattle//library/std",
+    ],
+)
+
+rattle_test(
+    name = "cell_test",
+    size = "small",
+    crate = ":cell_core",
+)
+
+# Revision B's device file differs from A's only where worlds/kit.json says so.
+live_test(
+    name = "live_test",
+    args = [
+        "apart",
+        ".",
+    ],
+    driver = ":cell",
+    tree = True,
+)

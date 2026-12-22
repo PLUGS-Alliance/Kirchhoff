@@ -68,11 +68,13 @@ fn check(product: &str, results: &str) -> Result<bool, String> {
     let mut base = enclosure::base(&files, &scene)?;
     let mut lid = enclosure::lid(&files, &scene)?;
     let named = files.device.text("name").unwrap_or("the device");
+    let mut volumes: Vec<f64> = Vec::new();
     let mut sizes = String::from("{");
     for (name, body) in vec![("base", &mut base), ("lid", &mut lid)] {
         let file = format!("{}.step", name);
         let made = brep::step(body, &file, &format!("the {} of the box of {}, machined from 6061-T6", name, named), "2026-12-21T00:00:00")?;
         findings::save(&out, &file, &made.text)?;
+        volumes.push(made.volume);
         println!("{}: {} faces, {} cubic mm, written to {}/{}", name, made.faces, pack::fixed(made.volume, 1), out, file);
         let (mut lo, mut hi) = ((f64::MAX, f64::MAX, f64::MAX), (-f64::MAX, -f64::MAX, -f64::MAX));
         for pr in &body.prisms {
@@ -92,6 +94,7 @@ fn check(product: &str, results: &str) -> Result<bool, String> {
     }
     sizes.push_str("}\n");
     findings::save(&out, "enclosure.json", &sizes)?;
+    findings::save(&out, "cell-solids.json", &enclosure::features(&files, &scene, &base, &lid, (volumes[0], volumes[1]))?)?;
     let (base_sheet, lid_sheet) = enclosure::sheets(&files, &scene, &base, &lid)?;
     findings::save(&out, "base-drawing.svg", &sheet::draw(&base, &base_sheet)?)?;
     findings::save(&out, "lid-drawing.svg", &sheet::draw(&lid, &lid_sheet)?)?;

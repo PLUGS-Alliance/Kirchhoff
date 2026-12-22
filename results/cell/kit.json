@@ -1,0 +1,108 @@
+{
+ "A": {
+  "accounts": [
+   {
+    "what": "A: rows of the product's bill that no line of the kit holds",
+    "found": "",
+    "bar": "none",
+    "holds": true
+   },
+   {
+    "what": "A: rows of the bill that two lines hold",
+    "found": "",
+    "bar": "none",
+    "holds": true
+   },
+   {
+    "what": "A: lines that no simulated seller offers in that state",
+    "found": "",
+    "bar": "none",
+    "holds": true
+   },
+   {
+    "what": "A: things a line leaves unsaid",
+    "found": "",
+    "bar": "none",
+    "holds": true
+   }
+  ],
+  "lines": 8,
+  "loose_pieces": 38,
+  "steps": 7,
+  "from_above": 4,
+  "two_hands": 3,
+  "most_dof": 6
+ },
+ "B": {
+  "accounts": [
+   {
+    "what": "B: rows of the product's bill that no line of the kit holds",
+    "found": "",
+    "bar": "none",
+    "holds": true
+   },
+   {
+    "what": "B: rows of the bill that two lines hold",
+    "found": "",
+    "bar": "none",
+    "holds": true
+   },
+   {
+    "what": "B: lines that no simulated seller offers in that state",
+    "found": "",
+    "bar": "none",
+    "holds": true
+   },
+   {
+    "what": "B: things a line leaves unsaid",
+    "found": "",
+    "bar": "none",
+    "holds": true
+   }
+  ],
+  "lines": 4,
+  "loose_pieces": 8,
+  "steps": 4,
+  "from_above": 4,
+  "two_hands": 0,
+  "most_dof": 4
+ },
+ "drawing": [
+  {
+   "what": "how far the lid lifts straight up with its earth wire bolted at both ends, for a nut runner to come in under it",
+   "found": "42.0 mm",
+   "bar": "at least 100.0 mm",
+   "holds": false
+  },
+  {
+   "what": "the two rings of that wire when the lid stands on its right edge, as a person would hold it",
+   "found": "44.3 mm apart",
+   "bar": "at most 54.0 mm, the wire and its rings",
+   "holds": true
+  },
+  {
+   "what": "how far the panel connectors reach over the board's edge, if they are in the wall before the board goes in",
+   "found": "19.0 mm",
+   "bar": "0 mm, for the board to go straight down",
+   "holds": false
+  },
+  {
+   "what": "the tightest gap that a pedestal under the lid passes, beside T2",
+   "found": "0.8 mm, while the lid is still 29.4 mm up",
+   "bar": "more than the 0.5 mm that the gasket allows",
+   "holds": true
+  },
+  {
+   "what": "the height at which a guide has to act, to bring in a lid that is 1.6 mm off",
+   "found": "29.4 mm",
+   "bar": "at most the 11.0 mm of a pin in the rim",
+   "holds": false
+  },
+  {
+   "what": "the force that squeezes the gasket, by the maker's figure at 25 %",
+   "found": "336 N; the lid weighs 5.1 N",
+   "bar": "more than an arm lifts: the screws have to pull the lid down",
+   "holds": true
+  }
+ ]
+}

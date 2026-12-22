@@ -584,6 +584,53 @@ fn build(device: &Device, seed: u64, moves: usize, tries: usize, turns: u64) -> 
     Ok((placed, drawn, routed))
 }
 
+/// A revision of a board can keep the places of the board before it, so that the two are compared like for like.
+/// `board.like.places` names the folder where that board was released, and `board.like.but` says where each part goes that
+/// moves. The copper is all routed afresh, and the proved crate judges it as it judges any other board.
+fn like(device: &Device, out: &str, tries: usize, turns: u64) -> Result<bool, String> {
+    let began = Instant::now();
+    let mut drawn = schematic(device)?;
+    let known = nets(drawn.design()?)?;
+    let before = crate::factory::replay(device.text("board.like.places")?)?;
+    let mut places = Vec::new();
+    for part in &drawn.design()?.parts {
+        let moved = format!("board.like.but.{}", part.name);
+        if device.has(&moved) {
+            let at = |axis: &str| -> Result<i64, String> { device.get(&format!("{}.{}", moved, axis), Quantity::Length) };
+            places.push((part.name.clone(), at("x")?, at("y")?, device.count(&format!("{}.turn", moved))?));
+            continue;
+        }
+        let mut found = None;
+        for old in &before.design()?.parts {
+            if let (true, Some(place)) = (old.name == part.name, &old.place) {
+                found = Some((part.name.clone(), place.x, place.y, place.turns as i64 * 90));
+            }
+        }
+        match found {
+            Some(place) => places.push(place),
+            None => return Err(format!("{} has no place on the board before, and board.like.but gives it none", part.name)),
+        }
+    }
+    for (name, x, y, turn) in &places {
+        drawn.edit("place_part", object(vec![
+            ("part", text(name)),
+            ("x", number(millimetres(*x))),
+            ("y", number(millimetres(*y))),
+            ("turn", number(format!("{}", turn))),
+        ]))?;
+    }
+    let routed = route(&routing(device, drawn.design()?, &known, tries, turns)?);
+    println!("  places kept from {}: {} joints open after {} routes, {:.0} s", device.text("board.like.places")?, routed.left(), routed.tries, began.elapsed().as_secs_f64());
+    lay(&mut drawn, &routed)?;
+    super::trip::save(out, "board-routed.jsonl", &drawn.log)?;
+    if let Some(fault) = judge(drawn.design()?) {
+        super::trip::save(out, "board.svg", &drawing::view::draw(drawn.design()?, ""))?;
+        println!("board: FAIL. {}", fault);
+        return Ok(false);
+    }
+    finish(device, out, &mut drawn)
+}
+
 fn pieces(routed: &Routed) -> usize {
     let mut count = 0;
     for copper in &routed.copper {
@@ -614,6 +661,9 @@ pub fn span(first: u64, last: u64) -> Vec<u64> {
 /// The station. A board that can be routed takes a few hundred routes. One that can't takes all the tries and turns it's given,
 /// so a search over many seeds gives each of them few.
 pub fn station(device: &Device, out: &str, seeds: &Vec<u64>, tries: usize, turns: u64, enough: usize) -> Result<bool, String> {
+    if device.has("board.like.places") {
+        return like(device, out, tries, turns);
+    }
     let (mut drawn, fault) = search(device, seeds, 1_500_000, tries, turns, enough)?;
     super::trip::save(out, "board-routed.jsonl", &drawn.log)?;
     if let Some(fault) = fault {

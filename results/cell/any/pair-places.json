@@ -1,0 +1,118 @@
+{
+ "about": "Raw: the steps of revision A that take two hands at once, and where each hand's tool goes.",
+ "tasks": [
+  {
+   "step": "lead",
+   "hands_at_once": 2,
+   "right": {
+    "holds": "the lead behind its ferrule, level, pointing along -x into the terminal",
+    "from_mm": [
+     273.5,
+     91.99,
+     12.0
+    ],
+    "to_mm": [
+     264.5,
+     91.99,
+     12.0
+    ],
+    "then": "pulls along +x to test it",
+    "pull_n": 50.0
+   },
+   "left": {
+    "works": "a screwdriver, pointing straight down",
+    "at_mm": [
+     [
+      252.6,
+      91.99,
+      20.8
+     ]
+    ],
+    "torque_nm": 0.5
+   }
+  },
+  {
+   "step": "ring",
+   "hands_at_once": 2,
+   "right": {
+    "holds": "the lid by its upper edge, stood on its right edge",
+    "at_mm": [
+     [
+      300.5,
+      86.0,
+      351.5
+     ]
+    ]
+   },
+   "left": {
+    "works": "the wire's ring in small pliers, level, pointing along +x at the stud",
+    "from_mm": [
+     284.0,
+     27.0,
+     72.5
+    ],
+    "to_mm": [
+     295.0,
+     27.0,
+     72.5
+    ]
+   }
+  },
+  {
+   "step": "nut",
+   "hands_at_once": 2,
+   "right": {
+    "holds": "the lid by its upper edge, stood on its right edge",
+    "at_mm": [
+     [
+      300.5,
+      86.0,
+      351.5
+     ]
+    ]
+   },
+   "left": {
+    "works": "a nut in an angled driver, level, pointing along +x at the stud",
+    "from_mm": [
+     284.0,
+     27.0,
+     72.5
+    ],
+    "to_mm": [
+     293.5,
+     27.0,
+     72.5
+    ],
+    "torque_nm": 1.2
+   }
+  },
+  {
+   "step": "unnut",
+   "hands_at_once": 2,
+   "right": {
+    "holds": "the lid by its upper edge, stood on its right edge",
+    "at_mm": [
+     [
+      300.5,
+      86.0,
+      351.5
+     ]
+    ]
+   },
+   "left": {
+    "works": "a socket on an angled driver, level, pointing along +x at the stud",
+    "from_mm": [
+     284.0,
+     27.0,
+     72.5
+    ],
+    "to_mm": [
+     294.0,
+     27.0,
+     72.5
+    ],
+    "torque_nm": 1.2
+   }
+  }
+ ]
+}

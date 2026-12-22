@@ -1,0 +1,14 @@
+{
+ "about": "Raw end states from cell/run.py. Nothing here is judged.",
+ "mujoco": "4.2.0",
+ "rows": [
+  {
+   "arm": "so101",
+   "way": "none",
+   "asked": "lid",
+   "broke": "RuntimeError: the arm does not start where the plan does: 31.1 mm away",
+   "mm": 0.0,
+   "seed": 0
+  }
+ ]
+}

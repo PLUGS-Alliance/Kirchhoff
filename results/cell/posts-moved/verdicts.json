@@ -1,0 +1,275 @@
+{
+ "trials": 168,
+ "cells": [
+  {
+   "arm": "ur5e",
+   "asked": "full",
+   "way": "nest",
+   "mm": 0.0,
+   "tried": 1,
+   "passed": 1,
+   "why": "",
+   "cause": ""
+  },
+  {
+   "arm": "ur5e",
+   "asked": "full",
+   "way": "nest",
+   "mm": 0.5,
+   "tried": 8,
+   "passed": 8,
+   "why": "",
+   "cause": ""
+  },
+  {
+   "arm": "ur5e",
+   "asked": "full",
+   "way": "nest",
+   "mm": 1.0,
+   "tried": 8,
+   "passed": 7,
+   "why": "the lid stopped high: a pedestal stands on a part (1)",
+   "cause": "the arm or the cell: no way of guiding that was tried takes up this error"
+  },
+  {
+   "arm": "ur5e",
+   "asked": "full",
+   "way": "nest",
+   "mm": 2.0,
+   "tried": 8,
+   "passed": 0,
+   "why": "a screw did not find its thread (8)",
+   "cause": "the arm or the cell: no way of guiding that was tried takes up this error"
+  },
+  {
+   "arm": "fr3",
+   "asked": "full",
+   "way": "nest",
+   "mm": 0.0,
+   "tried": 1,
+   "passed": 1,
+   "why": "",
+   "cause": ""
+  },
+  {
+   "arm": "fr3",
+   "asked": "full",
+   "way": "nest",
+   "mm": 0.5,
+   "tried": 5,
+   "passed": 5,
+   "why": "",
+   "cause": ""
+  },
+  {
+   "arm": "fr3",
+   "asked": "full",
+   "way": "nest",
+   "mm": 1.0,
+   "tried": 5,
+   "passed": 4,
+   "why": "a screw did not find its thread (1)",
+   "cause": "the arm: another arm passes in the same case"
+  },
+  {
+   "arm": "fr3",
+   "asked": "full",
+   "way": "nest",
+   "mm": 2.0,
+   "tried": 5,
+   "passed": 0,
+   "why": "a screw did not find its thread (5)",
+   "cause": "the arm or the cell: no way of guiding that was tried takes up this error"
+  },
+  {
+   "arm": "yam",
+   "asked": "full",
+   "way": "nest",
+   "mm": 0.0,
+   "tried": 1,
+   "passed": 1,
+   "why": "",
+   "cause": ""
+  },
+  {
+   "arm": "yam",
+   "asked": "full",
+   "way": "nest",
+   "mm": 0.5,
+   "tried": 5,
+   "passed": 5,
+   "why": "",
+   "cause": ""
+  },
+  {
+   "arm": "yam",
+   "asked": "full",
+   "way": "nest",
+   "mm": 1.0,
+   "tried": 5,
+   "passed": 0,
+   "why": "a screw did not find its thread (5)",
+   "cause": "the arm: another arm passes in the same case"
+  },
+  {
+   "arm": "yam",
+   "asked": "full",
+   "way": "nest",
+   "mm": 2.0,
+   "tried": 5,
+   "passed": 0,
+   "why": "a screw did not find its thread (5)",
+   "cause": "the arm or the cell: no way of guiding that was tried takes up this error"
+  },
+  {
+   "arm": "ur5e",
+   "asked": "lid",
+   "way": "nest",
+   "mm": 0.0,
+   "tried": 1,
+   "passed": 1,
+   "why": "",
+   "cause": ""
+  },
+  {
+   "arm": "ur5e",
+   "asked": "lid",
+   "way": "nest",
+   "mm": 0.25,
+   "tried": 12,
+   "passed": 12,
+   "why": "",
+   "cause": ""
+  },
+  {
+   "arm": "ur5e",
+   "asked": "lid",
+   "way": "nest",
+   "mm": 0.5,
+   "tried": 12,
+   "passed": 12,
+   "why": "",
+   "cause": ""
+  },
+  {
+   "arm": "ur5e",
+   "asked": "lid",
+   "way": "nest",
+   "mm": 0.75,
+   "tried": 12,
+   "passed": 12,
+   "why": "",
+   "cause": ""
+  },
+  {
+   "arm": "ur5e",
+   "asked": "lid",
+   "way": "nest",
+   "mm": 1.0,
+   "tried": 12,
+   "passed": 11,
+   "why": "the lid stopped high: a pedestal stands on a part (1)",
+   "cause": "the arm: another arm passes in the same case"
+  },
+  {
+   "arm": "ur5e",
+   "asked": "lid",
+   "way": "nest",
+   "mm": 1.5,
+   "tried": 12,
+   "passed": 12,
+   "why": "",
+   "cause": ""
+  },
+  {
+   "arm": "ur5e",
+   "asked": "lid",
+   "way": "nest",
+   "mm": 2.0,
+   "tried": 12,
+   "passed": 12,
+   "why": "",
+   "cause": ""
+  },
+  {
+   "arm": "fr3",
+   "asked": "lid",
+   "way": "nest",
+   "mm": 0.0,
+   "tried": 1,
+   "passed": 1,
+   "why": "",
+   "cause": ""
+  },
+  {
+   "arm": "fr3",
+   "asked": "lid",
+   "way": "nest",
+   "mm": 0.5,
+   "tried": 6,
+   "passed": 6,
+   "why": "",
+   "cause": ""
+  },
+  {
+   "arm": "fr3",
+   "asked": "lid",
+   "way": "nest",
+   "mm": 1.0,
+   "tried": 6,
+   "passed": 6,
+   "why": "",
+   "cause": ""
+  },
+  {
+   "arm": "fr3",
+   "asked": "lid",
+   "way": "nest",
+   "mm": 2.0,
+   "tried": 6,
+   "passed": 6,
+   "why": "",
+   "cause": ""
+  },
+  {
+   "arm": "yam",
+   "asked": "lid",
+   "way": "nest",
+   "mm": 0.0,
+   "tried": 1,
+   "passed": 1,
+   "why": "",
+   "cause": ""
+  },
+  {
+   "arm": "yam",
+   "asked": "lid",
+   "way": "nest",
+   "mm": 0.5,
+   "tried": 6,
+   "passed": 6,
+   "why": "",
+   "cause": ""
+  },
+  {
+   "arm": "yam",
+   "asked": "lid",
+   "way": "nest",
+   "mm": 1.0,
+   "tried": 6,
+   "passed": 6,
+   "why": "",
+   "cause": ""
+  },
+  {
+   "arm": "yam",
+   "asked": "lid",
+   "way": "nest",
+   "mm": 2.0,
+   "tried": 6,
+   "passed": 6,
+   "why": "",
+   "cause": ""
+  }
+ ]
+}

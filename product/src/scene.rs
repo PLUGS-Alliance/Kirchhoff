@@ -84,6 +84,8 @@ pub struct Scene {
     pub bodies: Vec<(String, Cube)>,
     /// For each part that the lid cools, the share of its top that its pedestal presses on.
     pub feet: Vec<(String, f64)>,
+    /// Where each plug waits before a robot takes it: the header it is for, its place, and how high its foot stands.
+    pub parks: Vec<(String, f64, f64, f64)>,
 }
 
 pub fn kind_of(design: &Design, on: &On) -> Kind {
@@ -355,7 +357,7 @@ pub fn build(files: &Files, holes: &Vec<(f64, f64)>) -> Result<Scene, String> {
         solids: Vec::new(), things: Vec::new(), materials: Vec::new(), width, height, below, board, top, lid_in, rim,
         inside: cube(p(ix0, 0.0, iz0), p(ix1, lid_in, iz1)),
         outside: cube(p(ox0 - flange, -wall, oz0 - flange), p(ox1 + flange, lid_in + lid_thick, oz1 + flange)),
-        tallest: tallest.clone(), entries: Vec::new(), runs: Vec::new(), pipe: None, ends: Vec::new(), blocks: Vec::new(), holes: holes.clone(), bodies: Vec::new(), feet: Vec::new(),
+        tallest: tallest.clone(), entries: Vec::new(), runs: Vec::new(), pipe: None, ends: Vec::new(), blocks: Vec::new(), holes: holes.clone(), bodies: Vec::new(), feet: Vec::new(), parks: Vec::new(),
     };
     let shell = scene.material("box", product.text("box.colour")?, 0.55, 0.45);
     let inner = scene.material("box inside", product.text("box.inside")?, 0.55, 0.5);
@@ -625,8 +627,37 @@ pub fn build(files: &Files, holes: &Vec<(f64, f64)>) -> Result<Scene, String> {
         k += 1;
     }
     scene.thing("bosses", "base", "bosses machined up from the floor, tapped M3, under the board's holes", vec![bosses]);
-    scene.thing("board screws", "board", "nylon screws that hold the board down on the bosses and the pads", vec![nylons]);
+    if product.has("mounts.pillar") {
+        // No screw holds the board: it drops over a pin on each boss, and a pillar under the lid presses it down there.
+        scene.thing("board pins", "base", "nylon pins screwed into the bosses, that guide the board to its place", vec![nylons]);
+        let pillar = files.part(product.text("mounts.pillar")?)?;
+        let (wide, bore) = (mm(pillar, "body.outside")?, mm(pillar, "body.bore")?);
+        let mut pillars = Prim::new(nylon);
+        for (k, (x, z)) in holes.iter().enumerate() {
+            pillars.ring(&circle(*x, *z, wide / 2.0, 20), &circle(*x, *z, bore / 2.0, 20), top, lid_in);
+            scene.solid(&format!("the lid's pillar over hole H{}", k + 1), "box", cube(p(x - wide / 2.0, top, z - wide / 2.0), p(x + wide / 2.0, lid_in, z + wide / 2.0)), Role::Body);
+        }
+        scene.thing("lid pillars", "lid", "nylon pillars pressed into the lid, that hold the board down on its bosses once the lid is on", vec![pillars]);
+    } else {
+        scene.thing("board screws", "board", "nylon screws that hold the board down on the bosses and the pads", vec![nylons]);
+    }
 
+    // The clips that each plug waits in, on bosses of their own beside the board.
+    if product.has("parks.at") {
+        let park = files.part(product.text("parks.part")?)?;
+        let (wide, up) = (mm(park, "body.wide")?, mm(park, "body.up")?);
+        let mut clips = Prim::new(nylon);
+        for one in &product.list("parks.at")?.clone() {
+            let (Some(x), Some(z), Some(name)) = (one.get("x"), one.get("y"), field(one, "for")) else {
+                return Err(String::from("a park needs its x, its y and the header that its plug is for"));
+            };
+            let (x, z) = (value_mm(x)?, value_mm(z)?);
+            clips.rod(p(x, below, z), p(x, up, z), wide / 2.0, 20);
+            scene.solid(&format!("the clip that {}'s plug waits in", name), &format!("park:{}", name), cube(p(x - wide / 2.0, 0.0, z - wide / 2.0), p(x + wide / 2.0, up, z + wide / 2.0)), Role::Body);
+            scene.parks.push((String::from(name), x, z, up));
+        }
+        scene.thing("plug parks", "base", "nylon clips beside the board, where each plug waits with its wires on", vec![clips]);
+    }
     // The pedestals that come down from the lid to the parts the heat station cools through the lid. Where one would come
     // nearer to another part's bare can than the board's rules ask of that can's net to earth, it is cut back there and
     // keeps its whole face on its own part below it; a piece thinner than a cutter can leave standing is left out.

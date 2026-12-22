@@ -1,0 +1,110 @@
+{
+ "id": "build",
+ "about": "The assembly cell's second round: what a robot needs beyond the lid and its screws to build the whole unit and to take it apart. worlds/cell.json holds the rest. cell/build.py runs the trials by both files, and the Rattle crate cell/ judges them.",
+ "how": "Each figure has its unit, its mark (K read from a source, E worked out or read second-hand, ? a guess) and its source.",
+ "layout": {
+  "foot": {"values": [0.0, 0.05, 0.0], "unit": "m, where an arm stands", "mark": "E", "source": "as the first round; cell/build.py place looks round it"},
+  "safe": {"value": 0.125, "unit": "m above the bench, the lowest that a bare tool or a tool with a screw goes sideways or is changed", "mark": "E", "source": "22 December 2026: the posts end 96 mm up, and a screw hangs 14 mm under the driver. The first plan went across at 82 to 100 mm, and cell/clash.py found the screwdriver up to 12 mm inside a post"},
+  "board_tray": {"values": [-0.345, 0.02], "unit": "m: the board's middle across the bench in the robot's frame, and the height of its underside; along the bench it lies in line with the base", "mark": "?", "source": "a choice of this file"},
+  "nose": {"value": 0.17, "unit": "m, how far the tool on the spring stands out from the flange", "mark": "?", "source": "a choice of this file: 50 mm longer than the first round's, so that the can stays above the rim when a tool works inside the box: 40 mm left 0.1 mm of room"},
+  "clear": {"value": 0.095, "unit": "m, how high a part travels above its place", "mark": "?", "source": "as worlds/cell.json"}
+ },
+ "arm": {
+  "accel": {"value": 2.5, "unit": "m/s2, the most that a tool is sped up or slowed down", "mark": "?", "source": "a choice of this file, 22 December 2026: without a limit a 10 cm lift at 0.6 m/s asked for 10 m/s2, and every joint stood at its torque limit"},
+  "turn": {"value": 1.5, "unit": "rad/s, how fast the wrist turns a tool after a change", "mark": "?", "source": "a choice of this file, about half of the 3.1 rad/s that a UR5e's wrist can do"}
+ },
+ "touch": {
+  "about": "The robot touches the rim's edge at three points and works out where the base stands and how it is turned.",
+  "at": {"values": [0.06, 0.06, 0.086], "unit": "m: from each end along the front edge, and up the left edge", "mark": "?", "source": "a choice of this file, clear of the nest's posts"},
+  "speed": {"value": 0.02, "unit": "m/s", "mark": "?", "source": "a slow approach"},
+  "trip": {"value": 0.0002, "unit": "m of the nose's spring, 1.6 N", "mark": "?", "source": "a choice of this file"},
+  "noise": {"value": 0.05, "unit": "mm, one standard deviation of each touch", "mark": "?", "source": "a guess: the arm's own repeatability (0.03 to 0.1 mm in makers' sheets) and the edge's finish"}
+ },
+ "board": {
+  "mass": {"value": 0.454, "unit": "kg", "mark": "E", "source": "results/micro-inverter/materials.json: the board, its parts, its windings and its capacitors"},
+  "bare": {"value": 0.058, "unit": "kg", "mark": "E", "source": "235 x 130 x 1 mm at 1.9 g/cm3"},
+  "cup_on": {"values": ["T1", "T2", "L4"], "unit": "parts whose flat tops the vacuum cups take the board by", "mark": "?", "source": "a choice of this file: the two transformers and one choke all stand 40 mm high, and the board's centre of mass is inside their triangle. Two cups on the transformers alone let the board tip 4 degrees, which swung it 3.5 mm to one side"},
+  "cup_hold": {"values": [14.0, 14.0, 6.0], "unit": "N each cup", "mark": "E", "source": "a 25 mm cup at 60 kPa below the air gives 29 N and a 16 mm cup 12 N; half of it is counted, for leaks and for a core's rough top"},
+  "cup_r": {"values": [0.009, 0.009, 0.006], "unit": "m, where each cup's rim pulls", "mark": "E", "source": "two 25 mm cups, and a 16 mm cup for the choke, which is 18.5 mm wide"},
+  "hole_r": {"value": 0.0016, "unit": "m", "mark": "K", "source": "the product file's 3.2 mm hole"},
+  "pin": {"values": [0.00145, 0.001, 0.004, 0.0003], "unit": "m: the pin's shank radius, how far the shank stands above the board, the height of its cone, the radius of its tip", "mark": "E", "source": "catalogue/parts/board-pin.json"}
+ },
+ "pad": {
+  "stiff": {"value": 180000.0, "unit": "Pa", "mark": "K", "source": "Bergquist TGP 3000, Young's modulus 26 psi (ASTM D575), 2018 data sheet at Mouser"},
+  "shear": {"value": 60000.0, "unit": "Pa", "mark": "E", "source": "a third of its stiffness"},
+  "thick": {"value": 0.001016, "unit": "m", "mark": "K", "source": "catalogue/parts/gap-pad.json"},
+  "loss": {"value": 0.1, "unit": "share of the damping at which it would not swing at all", "mark": "?", "source": "a guess: a soft silicone loses a tenth to a third of what is put in at each swing"},
+  "foam_damp": {"value": 150.0, "unit": "N s/m, sideways, the lid's gasket", "mark": "?", "source": "a guess, about a third of what would stop the lid without a swing. worlds/cell.json gives the foam almost none, and the lid shivers by 16 micrometres without it"},
+  "tack": {"value": 500.0, "unit": "Pa", "mark": "?", "source": "a guess: the data sheet says that the pad is tacky on both sides and gives no figure. cell/build.py also looks for the most that each way of lifting can take"},
+  "off": {"value": 0.0001, "unit": "m, how far a gap may be from its drawn 1 mm, either way, drawn evenly", "mark": "E", "source": "the drawings hold each face to 0.05 mm, and a board bows"}
+ },
+ "plug": {
+  "shroud": {"values": [0.0012, 0.004, 0.012], "unit": "m: the header's wall, its floor above the board, its height above the board", "mark": "?", "source": "the height is KiCad's model (K); the wall and the floor are guesses, no drawing was read"},
+  "nose": {"values": [0.0002, 0.0008, 0.0012], "unit": "m: the room round the plug's nose, and its chamfer across and along", "mark": "?", "source": "guesses, no drawing was read"},
+  "tall": {"value": 0.014, "unit": "m above the header", "mark": "?", "source": "catalogue/parts/panel-header.json"},
+  "bite": {"value": 0.003, "unit": "m the nose goes in before the contacts touch", "mark": "?", "source": "a guess"},
+  "push": {"value": 16.0, "unit": "N, two poles", "mark": "E", "source": "about 8 N a pole, a search result that quotes Phoenix's page for 1792249"},
+  "pull": {"value": 12.0, "unit": "N, two poles", "mark": "E", "source": "about 6 N a pole, a search result that quotes Phoenix's page for 1835096, a sister plug"},
+  "press": {"value": 45.0, "unit": "N, the most that the gripper pushes with", "mark": "?", "source": "a choice of this file, near three times the push"},
+  "mass": {"value": 0.05, "unit": "kg", "mark": "?", "source": "what moves with the plug in the model: the plug (about 8 g) and the gripper's fingers"},
+  "open": {"value": 0.004, "unit": "m, how far each finger stands off the plug before it closes", "mark": "?", "source": "a choice of this file"},
+  "finger": {"values": [0.004, 0.010, 0.009, 0.05], "unit": "m: a finger's thickness, its width, how far it reaches down the plug, and its length under the gripper's body", "mark": "?", "source": "a choice of this file"},
+  "stiff": {"values": [20000.0, 8000.0], "unit": "N/m, the gripper on its flange, sideways and along", "mark": "?", "source": "a guess: a gripper on a thin rubber mount, stiffer sideways than the screwdriver's floating spindle"},
+  "stiff_turn": {"value": 40.0, "unit": "N m/rad, the gripper on its flange", "mark": "?", "source": "a guess"},
+  "foot": {"value": 30.0, "unit": "N, a sprung foot between the fingers that holds the header down while the plug comes out", "mark": "?", "source": "a choice of this file: more than twice the pull. Without it the pull lifts the board, which nothing holds once the lid is off"}
+ },
+ "wire": {
+  "bend": {"value": 0.0015, "unit": "N m2, a 14 AWG wire's stiffness in a large bend", "mark": "E", "source": "41 strands of 30 AWG copper: 0.0010 if every strand slips, 0.041 if they were one solid piece. From its park to its header a plug moves 13 mm, which bends the strands past their yield (about 0.011 N m for all 41, annealed at 100 MPa), so the low end holds, with a half more for the jacket and for friction. The stiff case is run too"},
+  "bend_stiff": {"value": 0.0064, "unit": "N m2", "mark": "E", "source": "the geometric middle of those two, as a harder case"},
+  "mass": {"value": 0.03, "unit": "kg/m", "mark": "E", "source": "2.1 mm2 of copper and its jacket"},
+  "pieces": {"value": 9, "unit": "links in the model of each wire", "mark": "?", "source": "a choice of this file"}
+ },
+ "release": {
+  "socket": {"value": 0.0004, "unit": "m, how far off the driver's bit may be and still drop into a screw's socket", "mark": "?", "source": "a guess, half the play of a chamfered 3 mm key"},
+  "search": {"value": 0.0007, "unit": "m, how far round the bit looks", "mark": "?", "source": "as the first round's search for the thread"},
+  "tether": {"value": 0.042, "unit": "m, how far revision A's lid lifts before its bond wire is taut", "mark": "E", "source": "cell/kit.rs, from the product's wire"}
+ },
+ "judge": {
+  "board": {"values": [0.4, 0.4], "unit": "mm: the most a corner may be off across and up", "mark": "?", "source": "across: the hole's play round a pin or a screw and a margin; up: the pads' play before the lid presses"},
+  "plug": {"value": 0.5, "unit": "mm, the most a plug may stand out of its header", "mark": "?", "source": "a guess, no drawing was read"},
+  "wire_bend": {"value": 6.0, "unit": "mm, the least bend a wire may be held in", "mark": "?", "source": "two of its diameters; the product file's own rule for a laid wire is three, 9.3 mm"},
+  "sink": {"value": 0.5, "unit": "mm, the most that two solids may sink into each other before a run is thrown away", "mark": "?", "source": "a choice of this file"},
+  "pads": {"value": 0.9, "unit": "share of the pads' area under the board that has to touch it", "mark": "?", "source": "a choice of this file; the heat station takes it that all of it does"}
+ },
+ "left": {
+  "A": {
+   "connectors, cord and earth into the box": "A bench does it before the cell: two hands turn a nut inside a wall while they hold the part outside",
+   "leads into the board's terminals": "Two hands: one holds a stranded lead in its terminal while the other turns the screw. The lead to PV- also has to bend round the capacitor C3, which stands 8.5 mm from an opening that needs 23.3 mm",
+   "bond wire onto the lid": "Two hands: one holds the lid 38 to 42 mm above the box while the other turns a nut on a stud under it. The simulation puts the lid on without its wire",
+   "bond wire off the lid": "Its nut is under a lid that opens 42 mm, and the lid has to be held meanwhile: two hands. A person cuts the wire and the work goes on",
+   "leads out of the board's terminals": "Two hands, as when they went in. The simulation lifts the board without its leads",
+   "pads and transformers off the board": "Not modelled: pulling a pad off by its edge, and heating 13 joints until the solder melts",
+   "connectors, cord and earth out of the box": "Not modelled: the nuts are inside the box's wall, as at the bench"
+  },
+  "B": {
+   "connectors, cord and earth into the box": "A bench does it before the cell: two hands turn a nut inside a wall while they hold the part outside. In revision B the leads arrive with their plugs on",
+   "pads and transformers off the board": "Not modelled: pulling a pad off by its edge, and heating 13 joints until the solder melts",
+   "connectors, cord and earth out of the box": "Not modelled: the nuts are inside the box's wall, as at the bench"
+  }
+ },
+ "seen_by": {"values": {
+   "the plug is half in": "the plug's height, by a camera or by the gripper's own height at the end of its push. Continuity does not see it once the contacts touch",
+   "a lead is bent tighter than it may be": "",
+   "a screw's head stands off the board": "the driver's count of turns",
+   "a lead lies over the rim, under the lid": "the lid's height at its corners before the screws, and a leak test",
+   "a screw got tight at the wrong depth": "the driver's count of turns",
+   "a screw's head stands off the lid": "the driver's count of turns, or a camera",
+   "the gasket lies on the hard stop": "a leak test",
+   "the heat pads touch nothing": "the temperature of the box over D1, or of D1, after half an hour at full power. No force that the robot feels tells it",
+   "the lid is not down on its stop": "the lid's height at its corners, and a leak test"},
+  "unit": "a check that would see a step that looks done and is not", "mark": "?", "source": "a choice of this file; none was tried"},
+ "earth": {"values": {
+   "A": "Not attempted. The lid's bond wire is bolted to a stud inside the box before the lid goes down: one hand holds the lid, 38 to 42 mm away, while the other turns the nut",
+   "B": "Not simulated. The lid has no wire. Each of its eight screws carries a captive toothed washer on a masked bare spot. A screw driven home is all that the simulation shows; the metal contact needs the bond test: at most 0.1 ohm at 10 A"},
+  "unit": "how the lid is earthed", "mark": "?", "source": "products/micro-inverter.json and products/micro-inverter-b.json"},
+ "revisions": {"values": {
+   "A": "the reference device as first drawn: screw terminals on the board, six nylon screws under the board's edge, a bond wire to the lid",
+   "B": "drawn so that a robot can build it: two plugs pushed straight down, six pins and six pillars in place of the board's screws, no wire to the lid, and room to lower the board straight in. The leads come with their plugs on from a harness shop"},
+  "unit": "what was built", "mark": "E", "source": "devices/ and products/"},
+ "handover": {"value": "What the robot cell's second round found in simulation, for the whole-life test. A row for each step, revision, arm, way of finding the box and error. Counts are of simulated trials, so E at best; nothing was built. Revision A's leads and bond wire are not in the trials: a person does them.", "unit": "the about line of handover/from-cell.json", "mark": "E", "source": "cell/build.py and cell/src/build.rs"}
+}

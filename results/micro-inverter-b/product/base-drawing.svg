@@ -1,0 +1,644 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="420mm" height="297mm" viewBox="0 0 420 297">
+<style>
+@font-face { font-family: "Atkinson Hyperlegible Next"; src: url("fonts/AtkinsonHyperlegibleNext.ttf") format("truetype"); font-weight: 200 800; }
+text { font-family: "Atkinson Hyperlegible Next", sans-serif; }
+.frame { fill: none; stroke: #211b18; stroke-width: 0.5; }
+.edge { fill: none; stroke: #211b18; stroke-width: 0.35; stroke-linecap: round; }
+.hidden { fill: none; stroke: #675d55; stroke-width: 0.18; stroke-dasharray: 1.2 0.8; }
+.thin { stroke: #211b18; stroke-width: 0.13; }
+.dim { stroke: #211b18; stroke-width: 0.18; marker-start: url(#arrow); marker-end: url(#arrow); }
+.cutline { stroke: #211b18; stroke-width: 0.25; stroke-dasharray: 4 1 1 1; }
+.cut { fill: url(#hatch); fill-rule: evenodd; stroke: #211b18; stroke-width: 0.35; }
+</style>
+<defs>
+<pattern id="hatch" width="1.4" height="1.4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="1.4" stroke="#211b18" stroke-width="0.15"/></pattern>
+<marker id="arrow" viewBox="0 0 6 6" refX="3" refY="3" markerWidth="6" markerHeight="6" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M 0 0 L 6 3 L 0 6 z" fill="#211b18" transform="scale(0.5) translate(3 3)"/></marker>
+</defs>
+<rect width="420" height="297" fill="#ffffff"/>
+<rect x="8.000" y="8.000" width="404.000" height="281.000" class="frame"/>
+<text x="40.000" y="22.000" font-size="4.20" text-anchor="start" font-weight="700" fill="#211b18">Box base: plan, seen from above</text>
+<text x="40.000" y="27.500" font-size="2.60" text-anchor="start" font-weight="400" fill="#675d55">Scale 1:2. Hidden edges dashed. Datum A: X = 0, datum B: Y = 0, datum C: Z = 0, as the STEP model has them.</text>
+<path d="M 50.000 119.000 L 198.000 119.000" class="hidden"/>
+<path d="M 198.000 119.000 A 3.000 3.000 0 0 0 201.000 116.000" class="hidden"/>
+<path d="M 201.000 116.000 L 201.000 50.000" class="hidden"/>
+<path d="M 201.000 50.000 A 3.000 3.000 0 0 0 198.000 47.000" class="hidden"/>
+<path d="M 198.000 47.000 L 50.000 47.000" class="hidden"/>
+<path d="M 50.000 47.000 A 3.000 3.000 0 0 0 47.000 50.000" class="hidden"/>
+<path d="M 47.000 50.000 L 47.000 116.000" class="hidden"/>
+<path d="M 47.000 116.000 A 3.000 3.000 0 0 0 50.000 119.000" class="hidden"/>
+<path d="M 50.000 117.500 L 198.000 117.500" class="edge"/>
+<path d="M 198.000 117.500 A 1.500 1.500 0 0 0 199.500 116.000" class="edge"/>
+<path d="M 199.500 116.000 L 199.500 50.000" class="edge"/>
+<path d="M 199.500 50.000 A 1.500 1.500 0 0 0 198.000 48.500" class="edge"/>
+<path d="M 198.000 48.500 L 50.000 48.500" class="edge"/>
+<path d="M 50.000 48.500 A 1.500 1.500 0 0 0 48.500 50.000" class="edge"/>
+<path d="M 48.500 50.000 L 48.500 116.000" class="edge"/>
+<path d="M 48.500 116.000 A 1.500 1.500 0 0 0 50.000 117.500" class="edge"/>
+<path d="M 50.000 126.000 L 198.000 126.000" class="edge"/>
+<path d="M 198.000 126.000 A 10.000 10.000 0 0 0 208.000 116.000" class="edge"/>
+<path d="M 208.000 116.000 L 208.000 50.000" class="edge"/>
+<path d="M 208.000 50.000 A 10.000 10.000 0 0 0 198.000 40.000" class="edge"/>
+<path d="M 198.000 40.000 L 50.000 40.000" class="edge"/>
+<path d="M 50.000 40.000 A 10.000 10.000 0 0 0 40.000 50.000" class="edge"/>
+<path d="M 40.000 50.000 L 40.000 116.000" class="edge"/>
+<path d="M 40.000 116.000 A 10.000 10.000 0 0 0 50.000 126.000" class="edge"/>
+<path d="M 50.000 120.750 L 198.000 120.750" class="edge"/>
+<path d="M 198.000 120.750 A 4.750 4.750 0 0 0 202.750 116.000" class="edge"/>
+<path d="M 202.750 116.000 L 202.750 50.000" class="edge"/>
+<path d="M 202.750 50.000 A 4.750 4.750 0 0 0 198.000 45.250" class="edge"/>
+<path d="M 198.000 45.250 L 50.000 45.250" class="edge"/>
+<path d="M 50.000 45.250 A 4.750 4.750 0 0 0 45.250 50.000" class="edge"/>
+<path d="M 45.250 50.000 L 45.250 116.000" class="edge"/>
+<path d="M 45.250 116.000 A 4.750 4.750 0 0 0 50.000 120.750" class="edge"/>
+<path d="M 62.853 43.500 A 1.353 1.353 0 0 0 60.148 43.500" class="edge"/>
+<path d="M 60.148 43.500 A 1.353 1.353 0 0 0 62.853 43.500" class="edge"/>
+<path d="M 125.603 43.500 A 1.353 1.353 0 0 0 122.898 43.500" class="edge"/>
+<path d="M 122.898 43.500 A 1.353 1.353 0 0 0 125.603 43.500" class="edge"/>
+<path d="M 188.353 43.500 A 1.353 1.353 0 0 0 185.648 43.500" class="edge"/>
+<path d="M 185.648 43.500 A 1.353 1.353 0 0 0 188.353 43.500" class="edge"/>
+<path d="M 62.853 122.500 A 1.353 1.353 0 0 0 60.148 122.500" class="edge"/>
+<path d="M 60.148 122.500 A 1.353 1.353 0 0 0 62.853 122.500" class="edge"/>
+<path d="M 125.603 122.500 A 1.353 1.353 0 0 0 122.898 122.500" class="edge"/>
+<path d="M 122.898 122.500 A 1.353 1.353 0 0 0 125.603 122.500" class="edge"/>
+<path d="M 188.353 122.500 A 1.353 1.353 0 0 0 185.648 122.500" class="edge"/>
+<path d="M 185.648 122.500 A 1.353 1.353 0 0 0 188.353 122.500" class="edge"/>
+<path d="M 44.853 83.000 A 1.353 1.353 0 0 0 42.148 83.000" class="edge"/>
+<path d="M 42.148 83.000 A 1.353 1.353 0 0 0 44.853 83.000" class="edge"/>
+<path d="M 205.853 83.000 A 1.353 1.353 0 0 0 203.148 83.000" class="edge"/>
+<path d="M 203.148 83.000 A 1.353 1.353 0 0 0 205.853 83.000" class="edge"/>
+<path d="M 68.500 108.625 L 84.125 108.625" class="edge"/>
+<path d="M 84.125 108.625 L 84.125 96.750" class="edge"/>
+<path d="M 84.125 96.750 L 85.375 96.750" class="edge"/>
+<path d="M 85.375 96.750 L 85.375 111.125" class="edge"/>
+<path d="M 85.375 111.125 L 102.250 111.125" class="edge"/>
+<path d="M 102.250 111.125 L 102.250 103.000" class="edge"/>
+<path d="M 102.250 103.000 L 104.125 103.000" class="edge"/>
+<path d="M 104.125 103.000 L 104.125 111.750" class="edge"/>
+<path d="M 104.125 111.750 L 129.750 111.750" class="edge"/>
+<path d="M 129.750 111.750 L 129.750 111.125" class="edge"/>
+<path d="M 129.750 111.125 L 133.500 111.125" class="edge"/>
+<path d="M 133.500 111.125 L 133.500 109.875" class="edge"/>
+<path d="M 133.500 109.875 L 139.750 109.875" class="edge"/>
+<path d="M 139.750 109.875 L 139.750 104.250" class="edge"/>
+<path d="M 139.750 104.250 L 136.625 104.250" class="edge"/>
+<path d="M 136.625 104.250 L 136.625 108.625" class="edge"/>
+<path d="M 136.625 108.625 L 129.125 108.625" class="edge"/>
+<path d="M 129.125 108.625 L 129.125 101.125" class="edge"/>
+<path d="M 129.125 101.125 L 134.125 101.125" class="edge"/>
+<path d="M 134.125 101.125 L 134.125 97.375" class="edge"/>
+<path d="M 134.125 97.375 L 129.125 97.375" class="edge"/>
+<path d="M 129.125 97.375 L 129.125 89.875" class="edge"/>
+<path d="M 129.125 89.875 L 129.750 89.875" class="edge"/>
+<path d="M 129.750 89.875 L 129.750 81.750" class="edge"/>
+<path d="M 129.750 81.750 L 137.250 81.750" class="edge"/>
+<path d="M 137.250 81.750 L 137.250 91.750" class="edge"/>
+<path d="M 137.250 91.750 L 141.625 91.750" class="edge"/>
+<path d="M 141.625 91.750 L 141.625 103.000" class="edge"/>
+<path d="M 141.625 103.000 L 150.375 103.000" class="edge"/>
+<path d="M 150.375 103.000 L 150.375 95.500" class="edge"/>
+<path d="M 150.375 95.500 L 144.750 95.500" class="edge"/>
+<path d="M 144.750 95.500 L 144.750 80.500" class="edge"/>
+<path d="M 144.750 80.500 L 149.125 80.500" class="edge"/>
+<path d="M 149.125 80.500 L 149.125 79.875" class="edge"/>
+<path d="M 149.125 79.875 L 164.750 79.875" class="edge"/>
+<path d="M 164.750 79.875 L 164.750 74.250" class="edge"/>
+<path d="M 164.750 74.250 L 163.500 74.250" class="edge"/>
+<path d="M 163.500 74.250 L 163.500 62.375" class="edge"/>
+<path d="M 163.500 62.375 L 173.500 62.375" class="edge"/>
+<path d="M 173.500 62.375 L 173.500 56.750" class="edge"/>
+<path d="M 173.500 56.750 L 184.750 56.750" class="edge"/>
+<path d="M 184.750 56.750 L 184.750 64.250" class="edge"/>
+<path d="M 184.750 64.250 L 174.125 64.250" class="edge"/>
+<path d="M 174.125 64.250 L 174.125 66.750" class="edge"/>
+<path d="M 174.125 66.750 L 184.750 66.750" class="edge"/>
+<path d="M 184.750 66.750 L 184.750 72.375" class="edge"/>
+<path d="M 184.750 72.375 L 186.000 72.375" class="edge"/>
+<path d="M 186.000 72.375 L 186.000 55.500" class="edge"/>
+<path d="M 186.000 55.500 L 171.625 55.500" class="edge"/>
+<path d="M 171.625 55.500 L 171.625 61.125" class="edge"/>
+<path d="M 171.625 61.125 L 157.875 61.125" class="edge"/>
+<path d="M 157.875 61.125 L 157.875 62.375" class="edge"/>
+<path d="M 157.875 62.375 L 161.625 62.375" class="edge"/>
+<path d="M 161.625 62.375 L 161.625 73.625" class="edge"/>
+<path d="M 161.625 73.625 L 153.500 73.625" class="edge"/>
+<path d="M 153.500 73.625 L 153.500 72.375" class="edge"/>
+<path d="M 153.500 72.375 L 150.375 72.375" class="edge"/>
+<path d="M 150.375 72.375 L 150.375 64.875" class="edge"/>
+<path d="M 150.375 64.875 L 146.625 64.875" class="edge"/>
+<path d="M 146.625 64.875 L 146.625 56.750" class="edge"/>
+<path d="M 146.625 56.750 L 135.375 56.750" class="edge"/>
+<path d="M 135.375 56.750 L 135.375 61.750" class="edge"/>
+<path d="M 135.375 61.750 L 134.125 61.750" class="edge"/>
+<path d="M 134.125 61.750 L 134.125 58.625" class="edge"/>
+<path d="M 134.125 58.625 L 127.875 58.625" class="edge"/>
+<path d="M 127.875 58.625 L 127.875 58.000" class="edge"/>
+<path d="M 127.875 58.000 L 117.250 58.000" class="edge"/>
+<path d="M 117.250 58.000 L 117.250 55.500" class="edge"/>
+<path d="M 117.250 55.500 L 107.875 55.500" class="edge"/>
+<path d="M 107.875 55.500 L 107.875 58.000" class="edge"/>
+<path d="M 107.875 58.000 L 104.125 58.000" class="edge"/>
+<path d="M 104.125 58.000 L 104.125 69.875" class="edge"/>
+<path d="M 104.125 69.875 L 96.000 69.875" class="edge"/>
+<path d="M 96.000 69.875 L 96.000 76.125" class="edge"/>
+<path d="M 96.000 76.125 L 88.500 76.125" class="edge"/>
+<path d="M 88.500 76.125 L 88.500 77.375" class="edge"/>
+<path d="M 88.500 77.375 L 95.375 77.375" class="edge"/>
+<path d="M 95.375 77.375 L 95.375 82.375" class="edge"/>
+<path d="M 95.375 82.375 L 96.000 82.375" class="edge"/>
+<path d="M 96.000 82.375 L 96.000 93.625" class="edge"/>
+<path d="M 96.000 93.625 L 87.875 93.625" class="edge"/>
+<path d="M 87.875 93.625 L 87.875 79.250" class="edge"/>
+<path d="M 87.875 79.250 L 83.500 79.250" class="edge"/>
+<path d="M 83.500 79.250 L 83.500 91.750" class="edge"/>
+<path d="M 83.500 91.750 L 74.750 91.750" class="edge"/>
+<path d="M 74.750 91.750 L 74.750 93.000" class="edge"/>
+<path d="M 74.750 93.000 L 68.500 93.000" class="edge"/>
+<path d="M 68.500 93.000 L 68.500 108.625" class="edge"/>
+<path d="M 69.750 104.250 L 81.625 104.250" class="edge"/>
+<path d="M 81.625 104.250 L 81.625 96.125" class="edge"/>
+<path d="M 81.625 96.125 L 69.750 96.125" class="edge"/>
+<path d="M 69.750 96.125 L 69.750 104.250" class="edge"/>
+<path d="M 68.500 82.375 L 74.750 82.375" class="edge"/>
+<path d="M 74.750 82.375 L 74.750 83.625" class="edge"/>
+<path d="M 74.750 83.625 L 81.625 83.625" class="edge"/>
+<path d="M 81.625 83.625 L 81.625 66.750" class="edge"/>
+<path d="M 81.625 66.750 L 68.500 66.750" class="edge"/>
+<path d="M 68.500 66.750 L 68.500 71.125" class="edge"/>
+<path d="M 68.500 71.125 L 79.125 71.125" class="edge"/>
+<path d="M 79.125 71.125 L 79.125 79.250" class="edge"/>
+<path d="M 79.125 79.250 L 68.500 79.250" class="edge"/>
+<path d="M 68.500 79.250 L 68.500 82.375" class="edge"/>
+<path d="M 89.750 108.625 L 97.875 108.625" class="edge"/>
+<path d="M 97.875 108.625 L 97.875 101.750" class="edge"/>
+<path d="M 97.875 101.750 L 104.750 101.750" class="edge"/>
+<path d="M 104.750 101.750 L 104.750 94.250" class="edge"/>
+<path d="M 104.750 94.250 L 96.625 94.250" class="edge"/>
+<path d="M 96.625 94.250 L 96.625 96.750" class="edge"/>
+<path d="M 96.625 96.750 L 89.750 96.750" class="edge"/>
+<path d="M 89.750 96.750 L 89.750 108.625" class="edge"/>
+<path d="M 96.625 91.750 L 104.750 91.750" class="edge"/>
+<path d="M 104.750 91.750 L 104.750 85.500" class="edge"/>
+<path d="M 104.750 85.500 L 105.375 85.500" class="edge"/>
+<path d="M 105.375 85.500 L 105.375 77.375" class="edge"/>
+<path d="M 105.375 77.375 L 97.875 77.375" class="edge"/>
+<path d="M 97.875 77.375 L 97.875 84.250" class="edge"/>
+<path d="M 97.875 84.250 L 96.625 84.250" class="edge"/>
+<path d="M 96.625 84.250 L 96.625 91.750" class="edge"/>
+<path d="M 105.375 109.875 L 113.500 109.875" class="edge"/>
+<path d="M 113.500 109.875 L 113.500 93.000" class="edge"/>
+<path d="M 113.500 93.000 L 114.125 93.000" class="edge"/>
+<path d="M 114.125 93.000 L 114.125 66.750" class="edge"/>
+<path d="M 114.125 66.750 L 125.375 66.750" class="edge"/>
+<path d="M 125.375 66.750 L 125.375 59.250" class="edge"/>
+<path d="M 125.375 59.250 L 106.625 59.250" class="edge"/>
+<path d="M 106.625 59.250 L 106.625 72.375" class="edge"/>
+<path d="M 106.625 72.375 L 106.000 72.375" class="edge"/>
+<path d="M 106.000 72.375 L 106.000 89.250" class="edge"/>
+<path d="M 106.000 89.250 L 105.375 89.250" class="edge"/>
+<path d="M 105.375 89.250 L 105.375 109.875" class="edge"/>
+<path d="M 121.000 109.250 L 128.500 109.250" class="edge"/>
+<path d="M 128.500 109.250 L 128.500 72.375" class="edge"/>
+<path d="M 128.500 72.375 L 121.000 72.375" class="edge"/>
+<path d="M 121.000 72.375 L 121.000 109.250" class="edge"/>
+<path d="M 171.625 97.375 L 174.750 97.375" class="edge"/>
+<path d="M 174.750 97.375 L 174.750 88.000" class="edge"/>
+<path d="M 174.750 88.000 L 173.500 88.000" class="edge"/>
+<path d="M 173.500 88.000 L 173.500 92.375" class="edge"/>
+<path d="M 173.500 92.375 L 171.625 92.375" class="edge"/>
+<path d="M 171.625 92.375 L 171.625 97.375" class="edge"/>
+<path d="M 172.250 79.875 L 173.500 79.875" class="edge"/>
+<path d="M 173.500 79.875 L 173.500 80.500" class="edge"/>
+<path d="M 173.500 80.500 L 176.000 80.500" class="edge"/>
+<path d="M 176.000 80.500 L 176.000 76.750" class="edge"/>
+<path d="M 176.000 76.750 L 172.250 76.750" class="edge"/>
+<path d="M 172.250 76.750 L 172.250 79.875" class="edge"/>
+<path d="M 72.250 52.500 A 1.750 1.750 0 0 0 68.750 52.500" class="edge"/>
+<path d="M 68.750 52.500 A 1.750 1.750 0 0 0 72.250 52.500" class="edge"/>
+<path d="M 71.125 52.500 A 0.625 0.625 0 0 0 69.875 52.500" class="edge"/>
+<path d="M 69.875 52.500 A 0.625 0.625 0 0 0 71.125 52.500" class="edge"/>
+<path d="M 185.750 52.500 A 1.750 1.750 0 0 0 182.250 52.500" class="edge"/>
+<path d="M 182.250 52.500 A 1.750 1.750 0 0 0 185.750 52.500" class="edge"/>
+<path d="M 184.625 52.500 A 0.625 0.625 0 0 0 183.375 52.500" class="edge"/>
+<path d="M 183.375 52.500 A 0.625 0.625 0 0 0 184.625 52.500" class="edge"/>
+<path d="M 72.250 113.500 A 1.750 1.750 0 0 0 68.750 113.500" class="edge"/>
+<path d="M 68.750 113.500 A 1.750 1.750 0 0 0 72.250 113.500" class="edge"/>
+<path d="M 71.125 113.500 A 0.625 0.625 0 0 0 69.875 113.500" class="edge"/>
+<path d="M 69.875 113.500 A 0.625 0.625 0 0 0 71.125 113.500" class="edge"/>
+<path d="M 185.750 113.500 A 1.750 1.750 0 0 0 182.250 113.500" class="edge"/>
+<path d="M 182.250 113.500 A 1.750 1.750 0 0 0 185.750 113.500" class="edge"/>
+<path d="M 184.625 113.500 A 0.625 0.625 0 0 0 183.375 113.500" class="edge"/>
+<path d="M 183.375 113.500 A 0.625 0.625 0 0 0 184.625 113.500" class="edge"/>
+<path d="M 129.000 52.500 A 1.750 1.750 0 0 0 125.500 52.500" class="edge"/>
+<path d="M 125.500 52.500 A 1.750 1.750 0 0 0 129.000 52.500" class="edge"/>
+<path d="M 127.875 52.500 A 0.625 0.625 0 0 0 126.625 52.500" class="edge"/>
+<path d="M 126.625 52.500 A 0.625 0.625 0 0 0 127.875 52.500" class="edge"/>
+<path d="M 143.500 113.500 A 1.750 1.750 0 0 0 140.000 113.500" class="edge"/>
+<path d="M 140.000 113.500 A 1.750 1.750 0 0 0 143.500 113.500" class="edge"/>
+<path d="M 142.375 113.500 A 0.625 0.625 0 0 0 141.125 113.500" class="edge"/>
+<path d="M 141.125 113.500 A 0.625 0.625 0 0 0 142.375 113.500" class="edge"/>
+<path d="M 66.000 87.650 A 1.750 1.750 0 0 0 62.500 87.650" class="edge"/>
+<path d="M 62.500 87.650 A 1.750 1.750 0 0 0 66.000 87.650" class="edge"/>
+<path d="M 64.875 87.650 A 0.625 0.625 0 0 0 63.625 87.650" class="edge"/>
+<path d="M 63.625 87.650 A 0.625 0.625 0 0 0 64.875 87.650" class="edge"/>
+<path d="M 192.000 78.100 A 1.750 1.750 0 0 0 188.500 78.100" class="edge"/>
+<path d="M 188.500 78.100 A 1.750 1.750 0 0 0 192.000 78.100" class="edge"/>
+<path d="M 190.875 78.100 A 0.625 0.625 0 0 0 189.625 78.100" class="edge"/>
+<path d="M 189.625 78.100 A 0.625 0.625 0 0 0 190.875 78.100" class="edge"/>
+<text x="61.500" y="46.400" font-size="2.20" text-anchor="middle" font-weight="700" fill="#c8351b">N1</text>
+<text x="124.250" y="46.400" font-size="2.20" text-anchor="middle" font-weight="700" fill="#c8351b">N2</text>
+<text x="187.000" y="46.400" font-size="2.20" text-anchor="middle" font-weight="700" fill="#c8351b">N3</text>
+<text x="61.500" y="125.400" font-size="2.20" text-anchor="middle" font-weight="700" fill="#c8351b">N4</text>
+<text x="124.250" y="125.400" font-size="2.20" text-anchor="middle" font-weight="700" fill="#c8351b">N5</text>
+<text x="187.000" y="125.400" font-size="2.20" text-anchor="middle" font-weight="700" fill="#c8351b">N6</text>
+<text x="43.500" y="85.900" font-size="2.20" text-anchor="middle" font-weight="700" fill="#c8351b">N7</text>
+<text x="204.500" y="85.900" font-size="2.20" text-anchor="middle" font-weight="700" fill="#c8351b">N8</text>
+<text x="70.500" y="50.900" font-size="2.20" text-anchor="middle" font-weight="700" fill="#c8351b">M1</text>
+<text x="184.000" y="50.900" font-size="2.20" text-anchor="middle" font-weight="700" fill="#c8351b">M2</text>
+<text x="70.500" y="111.900" font-size="2.20" text-anchor="middle" font-weight="700" fill="#c8351b">M3</text>
+<text x="184.000" y="111.900" font-size="2.20" text-anchor="middle" font-weight="700" fill="#c8351b">M4</text>
+<text x="127.250" y="50.900" font-size="2.20" text-anchor="middle" font-weight="700" fill="#c8351b">M5</text>
+<text x="141.750" y="111.900" font-size="2.20" text-anchor="middle" font-weight="700" fill="#c8351b">M6</text>
+<text x="64.250" y="86.050" font-size="2.20" text-anchor="middle" font-weight="700" fill="#c8351b">M7</text>
+<text x="190.250" y="76.500" font-size="2.20" text-anchor="middle" font-weight="700" fill="#c8351b">M8</text>
+<text x="51.500" y="69.400" font-size="2.20" text-anchor="middle" font-weight="700" fill="#c8351b">W1</text>
+<text x="51.500" y="107.900" font-size="2.20" text-anchor="middle" font-weight="700" fill="#c8351b">W2</text>
+<text x="196.500" y="103.400" font-size="2.20" text-anchor="middle" font-weight="700" fill="#c8351b">W3</text>
+<text x="196.500" y="113.400" font-size="2.20" text-anchor="middle" font-weight="700" fill="#c8351b">W4</text>
+<text x="127.250" y="84.525" font-size="2.20" text-anchor="middle" font-weight="700" fill="#c8351b">B1</text>
+<text x="75.688" y="101.088" font-size="2.20" text-anchor="middle" font-weight="700" fill="#c8351b">B2</text>
+<text x="75.063" y="76.088" font-size="2.20" text-anchor="middle" font-weight="700" fill="#c8351b">B3</text>
+<text x="97.250" y="102.338" font-size="2.20" text-anchor="middle" font-weight="700" fill="#c8351b">B4</text>
+<text x="101.000" y="85.463" font-size="2.20" text-anchor="middle" font-weight="700" fill="#c8351b">B5</text>
+<text x="115.375" y="85.463" font-size="2.20" text-anchor="middle" font-weight="700" fill="#c8351b">B6</text>
+<text x="124.750" y="91.713" font-size="2.20" text-anchor="middle" font-weight="700" fill="#c8351b">B7</text>
+<text x="173.188" y="93.588" font-size="2.20" text-anchor="middle" font-weight="700" fill="#c8351b">B8</text>
+<text x="174.125" y="79.525" font-size="2.20" text-anchor="middle" font-weight="700" fill="#c8351b">B9</text>
+<line x1="40.000" y1="33.000" x2="208.000" y2="33.000" class="dim"/>
+<line x1="40.000" y1="31.000" x2="40.000" y2="39.000" class="thin"/>
+<line x1="208.000" y1="31.000" x2="208.000" y2="39.000" class="thin"/>
+<text x="136.000" y="32.000" font-size="2.60" text-anchor="middle" font-weight="400" fill="#211b18">336</text>
+<line x1="31.000" y1="126.000" x2="31.000" y2="40.000" class="dim"/>
+<line x1="29.000" y1="126.000" x2="39.000" y2="126.000" class="thin"/>
+<line x1="29.000" y1="40.000" x2="39.000" y2="40.000" class="thin"/>
+<text x="30.000" y="95.000" font-size="2.60" text-anchor="end" font-weight="400" fill="#211b18">172</text>
+<text x="38.500" y="71.000" font-size="3.00" text-anchor="end" font-weight="700" fill="#211b18">A</text>
+<text x="112.000" y="130.500" font-size="3.00" text-anchor="middle" font-weight="700" fill="#211b18">B</text>
+<path d="M 40.000 150.000 L 47.000 150.000 L 47.000 155.875 L 48.500 155.875 L 48.500 148.500 L 45.250 148.500 L 45.250 148.000 L 40.000 148.000 L 40.000 150.000 Z M 47.000 172.500 L 201.000 172.500 L 201.000 150.000 L 208.000 150.000 L 208.000 148.000 L 202.750 148.000 L 202.750 148.500 L 199.500 148.500 L 199.500 171.000 L 186.000 171.000 L 186.000 170.000 L 184.750 170.000 L 184.750 171.000 L 163.500 171.000 L 163.500 170.000 L 161.625 170.000 L 161.625 171.000 L 150.375 171.000 L 150.375 170.000 L 114.125 170.000 L 114.125 171.000 L 106.625 171.000 L 106.625 170.000 L 104.125 170.000 L 104.125 171.000 L 81.625 171.000 L 81.625 170.000 L 68.500 170.000 L 68.500 171.000 L 48.500 171.000 L 48.500 162.125 L 47.000 162.125 L 47.000 172.500 Z " class="cut"/>
+<text x="40.000" y="144.000" font-size="3.20" text-anchor="start" font-weight="700" fill="#211b18">Section A-A</text>
+<text x="62.000" y="144.000" font-size="2.40" text-anchor="start" font-weight="400" fill="#675d55">cut along X at Y = 115, seen from the front; the cut face only; scale 1:2</text>
+<line x1="37.000" y1="148.000" x2="40.000" y2="148.000" class="thin"/>
+<line x1="37.000" y1="148.000" x2="35.000" y2="148.000" class="thin"/>
+<text x="34.500" y="148.770" font-size="2.20" text-anchor="end" font-weight="400" fill="#211b18">Z 49</text>
+<line x1="37.000" y1="148.500" x2="40.000" y2="148.500" class="thin"/>
+<line x1="37.000" y1="148.500" x2="35.000" y2="150.530" class="thin"/>
+<text x="34.500" y="151.300" font-size="2.20" text-anchor="end" font-weight="400" fill="#211b18">Z 48</text>
+<line x1="37.000" y1="150.000" x2="40.000" y2="150.000" class="thin"/>
+<line x1="37.000" y1="150.000" x2="35.000" y2="153.060" class="thin"/>
+<text x="34.500" y="153.830" font-size="2.20" text-anchor="end" font-weight="400" fill="#211b18">Z 45</text>
+<line x1="37.000" y1="155.875" x2="40.000" y2="155.875" class="thin"/>
+<line x1="37.000" y1="155.875" x2="35.000" y2="155.875" class="thin"/>
+<text x="34.500" y="156.645" font-size="2.20" text-anchor="end" font-weight="400" fill="#211b18">Z 33.25</text>
+<line x1="37.000" y1="162.125" x2="40.000" y2="162.125" class="thin"/>
+<line x1="37.000" y1="162.125" x2="35.000" y2="162.125" class="thin"/>
+<text x="34.500" y="162.895" font-size="2.20" text-anchor="end" font-weight="400" fill="#211b18">Z 20.75</text>
+<line x1="37.000" y1="170.000" x2="40.000" y2="170.000" class="thin"/>
+<line x1="37.000" y1="170.000" x2="35.000" y2="170.000" class="thin"/>
+<text x="34.500" y="170.770" font-size="2.20" text-anchor="end" font-weight="400" fill="#211b18">Z 5</text>
+<line x1="37.000" y1="171.000" x2="40.000" y2="171.000" class="thin"/>
+<line x1="37.000" y1="171.000" x2="35.000" y2="172.530" class="thin"/>
+<text x="34.500" y="173.300" font-size="2.20" text-anchor="end" font-weight="400" fill="#211b18">Z 3</text>
+<line x1="37.000" y1="172.500" x2="40.000" y2="172.500" class="thin"/>
+<line x1="37.000" y1="172.500" x2="35.000" y2="175.060" class="thin"/>
+<text x="34.500" y="175.830" font-size="2.20" text-anchor="end" font-weight="400" fill="#211b18">Z 0</text>
+<line x1="38.000" y1="68.500" x2="210.000" y2="68.500" class="cutline"/>
+<text x="37.000" y="69.500" font-size="3.00" text-anchor="end" font-weight="700" fill="#211b18">A-A</text>
+<text x="211.000" y="69.500" font-size="3.00" text-anchor="start" font-weight="700" fill="#211b18">A-A</text>
+<path d="M 43.000 211.500 L 85.000 211.500 L 85.000 223.500 L 94.000 223.500 L 94.000 202.500 L 74.500 202.500 L 74.500 199.500 L 43.000 199.500 L 43.000 211.500 Z " class="cut"/>
+<text x="40.000" y="192.500" font-size="3.20" text-anchor="start" font-weight="700" fill="#211b18">Detail C</text>
+<text x="58.000" y="190.100" font-size="2.40" text-anchor="start" font-weight="400" fill="#675d55">the rim at the left wall: flange, gasket seat and hard stop</text>
+<text x="58.000" y="193.300" font-size="2.40" text-anchor="start" font-weight="400" fill="#675d55">cut along X at Y = 120.5; scale 3:1</text>
+<line x1="37.000" y1="199.500" x2="40.000" y2="199.500" class="thin"/>
+<line x1="37.000" y1="199.500" x2="35.000" y2="199.500" class="thin"/>
+<text x="34.500" y="200.340" font-size="2.40" text-anchor="end" font-weight="400" fill="#211b18">Z 49</text>
+<line x1="37.000" y1="202.500" x2="40.000" y2="202.500" class="thin"/>
+<line x1="37.000" y1="202.500" x2="35.000" y2="202.500" class="thin"/>
+<text x="34.500" y="203.340" font-size="2.40" text-anchor="end" font-weight="400" fill="#211b18">Z 48</text>
+<line x1="37.000" y1="211.500" x2="40.000" y2="211.500" class="thin"/>
+<line x1="37.000" y1="211.500" x2="35.000" y2="211.500" class="thin"/>
+<text x="34.500" y="212.340" font-size="2.40" text-anchor="end" font-weight="400" fill="#211b18">Z 45</text>
+<line x1="43.000" y1="224.500" x2="43.000" y2="226.500" class="thin"/>
+<line x1="43.000" y1="226.500" x2="43.000" y2="228.500" class="thin"/>
+<text x="43.000" y="231.000" font-size="2.20" text-anchor="middle" font-weight="400" fill="#211b18">X 0</text>
+<line x1="74.500" y1="224.500" x2="74.500" y2="226.500" class="thin"/>
+<line x1="74.500" y1="226.500" x2="74.500" y2="228.500" class="thin"/>
+<text x="74.500" y="231.000" font-size="2.20" text-anchor="middle" font-weight="400" fill="#211b18">X 10.5</text>
+<line x1="85.000" y1="224.500" x2="85.000" y2="226.500" class="thin"/>
+<line x1="85.000" y1="226.500" x2="85.500" y2="228.500" class="thin"/>
+<text x="85.500" y="231.000" font-size="2.20" text-anchor="middle" font-weight="400" fill="#211b18">X 14</text>
+<line x1="94.000" y1="224.500" x2="94.000" y2="226.500" class="thin"/>
+<line x1="94.000" y1="226.500" x2="96.500" y2="228.500" class="thin"/>
+<text x="96.500" y="231.000" font-size="2.20" text-anchor="middle" font-weight="400" fill="#211b18">X 17</text>
+<text x="236.000" y="20.000" font-size="2.76" text-anchor="start" font-weight="700" fill="#211b18">Holes and bosses</text>
+<text x="236.800" y="24.002" font-size="2.30" text-anchor="start" font-weight="700" fill="#211b18">ID</text>
+<text x="244.800" y="24.002" font-size="2.30" text-anchor="start" font-weight="700" fill="#211b18">What</text>
+<text x="288.800" y="24.002" font-size="2.30" text-anchor="start" font-weight="700" fill="#211b18">X</text>
+<text x="301.800" y="24.002" font-size="2.30" text-anchor="start" font-weight="700" fill="#211b18">Y</text>
+<text x="314.800" y="24.002" font-size="2.30" text-anchor="start" font-weight="700" fill="#211b18">Z from</text>
+<text x="327.800" y="24.002" font-size="2.30" text-anchor="start" font-weight="700" fill="#211b18">Z to</text>
+<text x="339.800" y="24.002" font-size="2.30" text-anchor="start" font-weight="700" fill="#211b18">Dia.</text>
+<text x="350.800" y="24.002" font-size="2.30" text-anchor="start" font-weight="700" fill="#211b18">Note</text>
+<line x1="236.000" y1="25.169" x2="407.000" y2="25.169" class="thin"/>
+<text x="236.800" y="27.337" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">N1</text>
+<text x="244.800" y="27.337" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">hole for a rim nut</text>
+<text x="288.800" y="27.337" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">43</text>
+<text x="301.800" y="27.337" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">165</text>
+<text x="314.800" y="27.337" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">45</text>
+<text x="327.800" y="27.337" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">49</text>
+<text x="339.800" y="27.337" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">5.41</text>
+<text x="350.800" y="27.337" font-size="2.30" text-anchor="start" font-weight="400" fill="#c8351b">+0.08/0, PEM CLS-M4-1 (E)</text>
+<text x="236.800" y="30.672" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">N2</text>
+<text x="244.800" y="30.672" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">hole for a rim nut</text>
+<text x="288.800" y="30.672" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">168.5</text>
+<text x="301.800" y="30.672" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">165</text>
+<text x="314.800" y="30.672" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">45</text>
+<text x="327.800" y="30.672" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">49</text>
+<text x="339.800" y="30.672" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">5.41</text>
+<text x="350.800" y="30.672" font-size="2.30" text-anchor="start" font-weight="400" fill="#c8351b">+0.08/0, PEM CLS-M4-1 (E)</text>
+<text x="236.800" y="34.007" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">N3</text>
+<text x="244.800" y="34.007" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">hole for a rim nut</text>
+<text x="288.800" y="34.007" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">294</text>
+<text x="301.800" y="34.007" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">165</text>
+<text x="314.800" y="34.007" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">45</text>
+<text x="327.800" y="34.007" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">49</text>
+<text x="339.800" y="34.007" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">5.41</text>
+<text x="350.800" y="34.007" font-size="2.30" text-anchor="start" font-weight="400" fill="#c8351b">+0.08/0, PEM CLS-M4-1 (E)</text>
+<text x="236.800" y="37.342" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">N4</text>
+<text x="244.800" y="37.342" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">hole for a rim nut</text>
+<text x="288.800" y="37.342" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">43</text>
+<text x="301.800" y="37.342" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">7</text>
+<text x="314.800" y="37.342" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">45</text>
+<text x="327.800" y="37.342" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">49</text>
+<text x="339.800" y="37.342" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">5.41</text>
+<text x="350.800" y="37.342" font-size="2.30" text-anchor="start" font-weight="400" fill="#c8351b">+0.08/0, PEM CLS-M4-1 (E)</text>
+<text x="236.800" y="40.677" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">N5</text>
+<text x="244.800" y="40.677" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">hole for a rim nut</text>
+<text x="288.800" y="40.677" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">168.5</text>
+<text x="301.800" y="40.677" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">7</text>
+<text x="314.800" y="40.677" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">45</text>
+<text x="327.800" y="40.677" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">49</text>
+<text x="339.800" y="40.677" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">5.41</text>
+<text x="350.800" y="40.677" font-size="2.30" text-anchor="start" font-weight="400" fill="#c8351b">+0.08/0, PEM CLS-M4-1 (E)</text>
+<text x="236.800" y="44.012" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">N6</text>
+<text x="244.800" y="44.012" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">hole for a rim nut</text>
+<text x="288.800" y="44.012" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">294</text>
+<text x="301.800" y="44.012" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">7</text>
+<text x="314.800" y="44.012" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">45</text>
+<text x="327.800" y="44.012" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">49</text>
+<text x="339.800" y="44.012" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">5.41</text>
+<text x="350.800" y="44.012" font-size="2.30" text-anchor="start" font-weight="400" fill="#c8351b">+0.08/0, PEM CLS-M4-1 (E)</text>
+<text x="236.800" y="47.347" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">N7</text>
+<text x="244.800" y="47.347" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">hole for a rim nut</text>
+<text x="288.800" y="47.347" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">7</text>
+<text x="301.800" y="47.347" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">86</text>
+<text x="314.800" y="47.347" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">45</text>
+<text x="327.800" y="47.347" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">49</text>
+<text x="339.800" y="47.347" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">5.41</text>
+<text x="350.800" y="47.347" font-size="2.30" text-anchor="start" font-weight="400" fill="#c8351b">+0.08/0, PEM CLS-M4-1 (E)</text>
+<text x="236.800" y="50.682" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">N8</text>
+<text x="244.800" y="50.682" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">hole for a rim nut</text>
+<text x="288.800" y="50.682" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">329</text>
+<text x="301.800" y="50.682" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">86</text>
+<text x="314.800" y="50.682" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">45</text>
+<text x="327.800" y="50.682" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">49</text>
+<text x="339.800" y="50.682" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">5.41</text>
+<text x="350.800" y="50.682" font-size="2.30" text-anchor="start" font-weight="400" fill="#c8351b">+0.08/0, PEM CLS-M4-1 (E)</text>
+<text x="236.800" y="54.017" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">M1</text>
+<text x="244.800" y="54.017" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">boss, tapped M3x0.5-6H</text>
+<text x="288.800" y="54.017" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">61</text>
+<text x="301.800" y="54.017" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">147</text>
+<text x="314.800" y="54.017" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">3</text>
+<text x="327.800" y="54.017" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">6</text>
+<text x="339.800" y="54.017" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">7</text>
+<text x="350.800" y="54.017" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">thread 4 deep, drill 2.5 x 5 deep</text>
+<text x="236.800" y="57.352" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">M2</text>
+<text x="244.800" y="57.352" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">boss, tapped M3x0.5-6H</text>
+<text x="288.800" y="57.352" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">288</text>
+<text x="301.800" y="57.352" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">147</text>
+<text x="314.800" y="57.352" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">3</text>
+<text x="327.800" y="57.352" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">6</text>
+<text x="339.800" y="57.352" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">7</text>
+<text x="350.800" y="57.352" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">thread 4 deep, drill 2.5 x 5 deep</text>
+<text x="236.800" y="60.687" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">M3</text>
+<text x="244.800" y="60.687" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">boss, tapped M3x0.5-6H</text>
+<text x="288.800" y="60.687" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">61</text>
+<text x="301.800" y="60.687" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">25</text>
+<text x="314.800" y="60.687" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">3</text>
+<text x="327.800" y="60.687" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">6</text>
+<text x="339.800" y="60.687" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">7</text>
+<text x="350.800" y="60.687" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">thread 4 deep, drill 2.5 x 5 deep</text>
+<text x="236.800" y="64.022" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">M4</text>
+<text x="244.800" y="64.022" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">boss, tapped M3x0.5-6H</text>
+<text x="288.800" y="64.022" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">288</text>
+<text x="301.800" y="64.022" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">25</text>
+<text x="314.800" y="64.022" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">3</text>
+<text x="327.800" y="64.022" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">6</text>
+<text x="339.800" y="64.022" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">7</text>
+<text x="350.800" y="64.022" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">thread 4 deep, drill 2.5 x 5 deep</text>
+<text x="236.800" y="67.357" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">M5</text>
+<text x="244.800" y="67.357" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">boss, tapped M3x0.5-6H</text>
+<text x="288.800" y="67.357" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">174.5</text>
+<text x="301.800" y="67.357" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">147</text>
+<text x="314.800" y="67.357" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">3</text>
+<text x="327.800" y="67.357" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">6</text>
+<text x="339.800" y="67.357" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">7</text>
+<text x="350.800" y="67.357" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">thread 4 deep, drill 2.5 x 5 deep</text>
+<text x="236.800" y="70.692" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">M6</text>
+<text x="244.800" y="70.692" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">boss, tapped M3x0.5-6H</text>
+<text x="288.800" y="70.692" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">203.5</text>
+<text x="301.800" y="70.692" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">25</text>
+<text x="314.800" y="70.692" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">3</text>
+<text x="327.800" y="70.692" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">6</text>
+<text x="339.800" y="70.692" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">7</text>
+<text x="350.800" y="70.692" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">thread 4 deep, drill 2.5 x 5 deep</text>
+<text x="236.800" y="74.027" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">M7</text>
+<text x="244.800" y="74.027" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">boss, tapped M3x0.5-6H</text>
+<text x="288.800" y="74.027" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">48.5</text>
+<text x="301.800" y="74.027" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">76.7</text>
+<text x="314.800" y="74.027" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">3</text>
+<text x="327.800" y="74.027" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">6</text>
+<text x="339.800" y="74.027" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">7</text>
+<text x="350.800" y="74.027" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">thread 4 deep, drill 2.5 x 5 deep</text>
+<text x="236.800" y="77.362" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">M8</text>
+<text x="244.800" y="77.362" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">boss, tapped M3x0.5-6H</text>
+<text x="288.800" y="77.362" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">300.5</text>
+<text x="301.800" y="77.362" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">95.8</text>
+<text x="314.800" y="77.362" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">3</text>
+<text x="327.800" y="77.362" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">6</text>
+<text x="339.800" y="77.362" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">7</text>
+<text x="350.800" y="77.362" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">thread 4 deep, drill 2.5 x 5 deep</text>
+<text x="236.800" y="80.697" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">W1</text>
+<text x="244.800" y="80.697" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">PV+ in through the left wall</text>
+<text x="288.800" y="80.697" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">14</text>
+<text x="301.800" y="80.697" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">115</text>
+<text x="314.800" y="80.697" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">27</text>
+<text x="327.800" y="80.697" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">axis</text>
+<text x="339.800" y="80.697" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">12.5</text>
+<text x="350.800" y="80.697" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">for mc4-socket</text>
+<text x="236.800" y="84.032" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">W2</text>
+<text x="244.800" y="84.032" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">PV- in through the left wall</text>
+<text x="288.800" y="84.032" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">14</text>
+<text x="301.800" y="84.032" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">38</text>
+<text x="314.800" y="84.032" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">27</text>
+<text x="327.800" y="84.032" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">axis</text>
+<text x="339.800" y="84.032" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">12.5</text>
+<text x="350.800" y="84.032" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">for mc4-plug</text>
+<text x="236.800" y="87.367" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">W3</text>
+<text x="244.800" y="87.367" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">cord through the right wall</text>
+<text x="288.800" y="87.367" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">322</text>
+<text x="301.800" y="87.367" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">47</text>
+<text x="314.800" y="87.367" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">27</text>
+<text x="327.800" y="87.367" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">axis</text>
+<text x="339.800" y="87.367" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">20.5</text>
+<text x="350.800" y="87.367" font-size="2.30" text-anchor="start" font-weight="400" fill="#c8351b">for cord-grip (E: confirm)</text>
+<text x="236.800" y="90.702" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">W4</text>
+<text x="244.800" y="90.702" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">earth through the right wall</text>
+<text x="288.800" y="90.702" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">322</text>
+<text x="301.800" y="90.702" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">27</text>
+<text x="314.800" y="90.702" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">33</text>
+<text x="327.800" y="90.702" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">axis</text>
+<text x="339.800" y="90.702" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">4</text>
+<text x="350.800" y="90.702" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">for earth-stud</text>
+<text x="236.000" y="98.703" font-size="2.76" text-anchor="start" font-weight="700" fill="#211b18">Blocks up from the floor</text>
+<text x="236.800" y="102.705" font-size="2.30" text-anchor="start" font-weight="700" fill="#211b18">ID</text>
+<text x="244.800" y="102.705" font-size="2.30" text-anchor="start" font-weight="700" fill="#211b18">X from</text>
+<text x="264.800" y="102.705" font-size="2.30" text-anchor="start" font-weight="700" fill="#211b18">Y from</text>
+<text x="284.800" y="102.705" font-size="2.30" text-anchor="start" font-weight="700" fill="#211b18">X to</text>
+<text x="304.800" y="102.705" font-size="2.30" text-anchor="start" font-weight="700" fill="#211b18">Y to</text>
+<text x="324.800" y="102.705" font-size="2.30" text-anchor="start" font-weight="700" fill="#211b18">Top Z</text>
+<text x="339.800" y="102.705" font-size="2.30" text-anchor="start" font-weight="700" fill="#211b18">Outline</text>
+<line x1="236.000" y1="103.872" x2="407.000" y2="103.872" class="thin"/>
+<text x="236.800" y="106.040" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">B1</text>
+<text x="244.800" y="106.040" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">57</text>
+<text x="264.800" y="106.040" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">28.5</text>
+<text x="284.800" y="106.040" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">292</text>
+<text x="304.800" y="106.040" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">141</text>
+<text x="324.800" y="106.040" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">5</text>
+<text x="339.800" y="106.040" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">88 sides: see the model</text>
+<text x="236.800" y="109.375" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">B2</text>
+<text x="244.800" y="109.375" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">59.5</text>
+<text x="264.800" y="109.375" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">43.5</text>
+<text x="284.800" y="109.375" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">83.25</text>
+<text x="304.800" y="109.375" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">59.75</text>
+<text x="324.800" y="109.375" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">5</text>
+<text x="339.800" y="109.375" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">a rectangle</text>
+<text x="236.800" y="112.710" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">B3</text>
+<text x="244.800" y="112.710" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">57</text>
+<text x="264.800" y="112.710" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">84.75</text>
+<text x="284.800" y="112.710" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">83.25</text>
+<text x="304.800" y="112.710" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">118.5</text>
+<text x="324.800" y="112.710" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">5</text>
+<text x="339.800" y="112.710" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">10 sides: see the model</text>
+<text x="236.800" y="116.045" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">B4</text>
+<text x="244.800" y="116.045" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">99.5</text>
+<text x="264.800" y="116.045" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">34.75</text>
+<text x="284.800" y="116.045" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">129.5</text>
+<text x="304.800" y="116.045" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">63.5</text>
+<text x="324.800" y="116.045" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">5</text>
+<text x="339.800" y="116.045" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">8 sides: see the model</text>
+<text x="236.800" y="119.380" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">B5</text>
+<text x="244.800" y="119.380" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">113.25</text>
+<text x="264.800" y="119.380" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">68.5</text>
+<text x="284.800" y="119.380" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">130.75</text>
+<text x="304.800" y="119.380" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">97.25</text>
+<text x="324.800" y="119.380" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">5</text>
+<text x="339.800" y="119.380" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">8 sides: see the model</text>
+<text x="236.800" y="122.715" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">B6</text>
+<text x="244.800" y="122.715" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">130.75</text>
+<text x="264.800" y="122.715" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">32.25</text>
+<text x="284.800" y="122.715" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">170.75</text>
+<text x="304.800" y="122.715" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">133.5</text>
+<text x="324.800" y="122.715" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">5</text>
+<text x="339.800" y="122.715" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">12 sides: see the model</text>
+<text x="236.800" y="126.050" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">B7</text>
+<text x="244.800" y="126.050" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">162</text>
+<text x="264.800" y="126.050" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">33.5</text>
+<text x="284.800" y="126.050" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">177</text>
+<text x="304.800" y="126.050" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">107.25</text>
+<text x="324.800" y="126.050" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">5</text>
+<text x="339.800" y="126.050" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">a rectangle</text>
+<text x="236.800" y="129.385" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">B8</text>
+<text x="244.800" y="129.385" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">263.25</text>
+<text x="264.800" y="129.385" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">57.25</text>
+<text x="284.800" y="129.385" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">269.5</text>
+<text x="304.800" y="129.385" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">76</text>
+<text x="324.800" y="129.385" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">5</text>
+<text x="339.800" y="129.385" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">6 sides: see the model</text>
+<text x="236.800" y="132.720" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">B9</text>
+<text x="244.800" y="132.720" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">264.5</text>
+<text x="264.800" y="132.720" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">91</text>
+<text x="284.800" y="132.720" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">272</text>
+<text x="304.800" y="132.720" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">98.5</text>
+<text x="324.800" y="132.720" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">5</text>
+<text x="339.800" y="132.720" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">6 sides: see the model</text>
+<text x="236.000" y="140.721" font-size="3.20" text-anchor="start" font-weight="700" fill="#211b18">Notes</text>
+<text x="236.000" y="145.321" font-size="2.40" text-anchor="start" font-weight="700" fill="#211b18">1.</text>
+<text x="241.000" y="145.321" font-size="2.40" text-anchor="start" font-weight="400" fill="#211b18">The STEP model base.step governs: ISO 10303-21 under AP214, in millimetres, with true planes and cylinders. Take any</text>
+<text x="241.000" y="148.571" font-size="2.40" text-anchor="start" font-weight="400" fill="#211b18">size that is not in a table from the model. Its origin is datums A, B and C.</text>
+<text x="236.000" y="151.821" font-size="2.40" text-anchor="start" font-weight="700" fill="#211b18">2.</text>
+<text x="241.000" y="151.821" font-size="2.40" text-anchor="start" font-weight="400" fill="#211b18">Machine from one piece of 6061-T6 aluminium plate. General tolerances ISO 2768-mK unless stated. Break sharp edges 0.2</text>
+<text x="241.000" y="155.071" font-size="2.40" text-anchor="start" font-weight="400" fill="#211b18">to 0.5 mm.</text>
+<text x="236.000" y="158.321" font-size="2.40" text-anchor="start" font-weight="700" fill="#211b18">3.</text>
+<text x="241.000" y="158.321" font-size="2.40" text-anchor="start" font-weight="400" fill="#211b18">The hard stop, from Z 48 up to Z 49, sets how far the gasket is squeezed: hold its height above the gasket seat to 1</text>
+<text x="241.000" y="161.571" font-size="2.40" text-anchor="start" font-weight="400" fill="#211b18">+/-0.05 mm, and both faces flat to 0.1 mm.</text>
+<text x="236.000" y="164.821" font-size="2.40" text-anchor="start" font-weight="700" fill="#211b18">4.</text>
+<text x="241.000" y="164.821" font-size="2.40" text-anchor="start" font-weight="400" fill="#211b18">The blocks B1 to B9 cool the board through gap pads: hold their tops at Z 5 +/-0.05 mm, flat to 0.1 mm. The pocket's</text>
+<text x="241.000" y="168.071" font-size="2.40" text-anchor="start" font-weight="400" fill="#211b18">inside corners are R 3 as modelled; a smaller radius is fine. Fillets at the feet of blocks and bosses: 0.5 mm at most.</text>
+<text x="236.000" y="171.321" font-size="2.40" text-anchor="start" font-weight="700" fill="#211b18">5.</text>
+<text x="241.000" y="171.321" font-size="2.40" text-anchor="start" font-weight="400" fill="#211b18">Bosses M1 to M8: M3x0.5-6H, full thread 4 mm deep, tap drill 2.5 mm, 5 mm deep from the boss's top. 1 mm of floor stays</text>
+<text x="241.000" y="174.571" font-size="2.40" text-anchor="start" font-weight="400" fill="#211b18">under each: do not drill through.</text>
+<text x="236.000" y="177.821" font-size="2.40" text-anchor="start" font-weight="700" fill="#211b18">6.</text>
+<text x="241.000" y="177.821" font-size="2.40" text-anchor="start" font-weight="400" fill="#c8351b">Holes N1 to N8 take PEM CLS-M4-1 self-clinching nuts, pressed in from below after anodising, flush on the gasket side.</text>
+<text x="241.000" y="181.071" font-size="2.40" text-anchor="start" font-weight="400" fill="#c8351b">The hole and its 6.9 mm edge distance are from a search snippet of PEM's page: confirm with PEM's CLS bulletin before</text>
+<text x="241.000" y="184.321" font-size="2.40" text-anchor="start" font-weight="400" fill="#c8351b">cutting.</text>
+<text x="236.000" y="187.571" font-size="2.40" text-anchor="start" font-weight="700" fill="#211b18">7.</text>
+<text x="241.000" y="187.571" font-size="2.40" text-anchor="start" font-weight="400" fill="#211b18">The earth stud's hole takes a PEM FHS-M4-12 stud, pressed in from outside after anodising, threads inside: 4.0 +0.08/0</text>
+<text x="241.000" y="190.821" font-size="2.40" text-anchor="start" font-weight="400" fill="#211b18">mm, at least 7.2 mm from any edge.</text>
+<text x="236.000" y="194.071" font-size="2.40" text-anchor="start" font-weight="700" fill="#211b18">8.</text>
+<text x="241.000" y="194.071" font-size="2.40" text-anchor="start" font-weight="400" fill="#c8351b">The MC4 holes are 12.5 mm as guessed from the maker's photos: confirm with Staubli's drawings of PV-ADBP4 and PV-ADSP4</text>
+<text x="241.000" y="197.321" font-size="2.40" text-anchor="start" font-weight="400" fill="#c8351b">before cutting. The cord grip's hole takes a Lapp SKINTOP ST-M 20x1.5 with its lock nut.</text>
+<text x="236.000" y="200.571" font-size="2.40" text-anchor="start" font-weight="700" fill="#211b18">9.</text>
+<text x="241.000" y="200.571" font-size="2.40" text-anchor="start" font-weight="400" fill="#211b18">Anodise to MIL-A-8625 Type II Class 2, black, after machining. Mask a 12 mm spot inside round the earth stud's hole,</text>
+<text x="241.000" y="203.821" font-size="2.40" text-anchor="start" font-weight="400" fill="#211b18">where its star washer bonds to the box, and the holes N, whose nuts carry the lid's earth.</text>
+<rect x="236.000" y="241.000" width="176.000" height="48.000" class="frame"/>
+<text x="239.000" y="249.000" font-size="5.00" text-anchor="start" font-weight="700" fill="#211b18">Box base</text>
+<text x="409.000" y="249.000" font-size="2.60" text-anchor="end" font-weight="400" fill="#675d55">Sheet 1 of 2</text>
+<text x="239.000" y="255.000" font-size="2.10" text-anchor="start" font-weight="700" fill="#675d55">Product</text>
+<text x="261.000" y="255.000" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">micro-inverter-b</text>
+<text x="327.000" y="255.000" font-size="2.10" text-anchor="start" font-weight="700" fill="#675d55">Part</text>
+<text x="349.000" y="255.000" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">Box base</text>
+<text x="239.000" y="259.600" font-size="2.10" text-anchor="start" font-weight="700" fill="#675d55">Material</text>
+<text x="261.000" y="259.600" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">6061-T6 aluminium plate</text>
+<text x="327.000" y="259.600" font-size="2.10" text-anchor="start" font-weight="700" fill="#675d55">Finish</text>
+<text x="349.000" y="259.600" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">anodised black, MIL-A-8625 II/2</text>
+<text x="239.000" y="264.200" font-size="2.10" text-anchor="start" font-weight="700" fill="#675d55">Units</text>
+<text x="261.000" y="264.200" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">millimetres</text>
+<text x="327.000" y="264.200" font-size="2.10" text-anchor="start" font-weight="700" fill="#675d55">Tolerances</text>
+<text x="349.000" y="264.200" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">ISO 2768-mK unless stated</text>
+<text x="239.000" y="268.800" font-size="2.10" text-anchor="start" font-weight="700" fill="#675d55">Projection</text>
+<text x="261.000" y="268.800" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">third angle</text>
+<text x="327.000" y="268.800" font-size="2.10" text-anchor="start" font-weight="700" fill="#675d55">Scale</text>
+<text x="349.000" y="268.800" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">1:2 on A3</text>
+<text x="239.000" y="273.400" font-size="2.10" text-anchor="start" font-weight="700" fill="#675d55">Model</text>
+<text x="261.000" y="273.400" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">base.step</text>
+<text x="327.000" y="273.400" font-size="2.10" text-anchor="start" font-weight="700" fill="#675d55">Revision</text>
+<text x="349.000" y="273.400" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">0, for a pilot quote</text>
+<text x="239.000" y="278.000" font-size="2.10" text-anchor="start" font-weight="700" fill="#675d55">Date</text>
+<text x="261.000" y="278.000" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">21 December 2026</text>
+<text x="327.000" y="278.000" font-size="2.10" text-anchor="start" font-weight="700" fill="#675d55">Status</text>
+<text x="349.000" y="278.000" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">not released</text>
+<text x="239.000" y="282.600" font-size="2.10" text-anchor="start" font-weight="700" fill="#675d55">Drawn by</text>
+<text x="261.000" y="282.600" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">Kirchhoff product designer</text>
+<text x="327.000" y="282.600" font-size="2.10" text-anchor="start" font-weight="700" fill="#675d55">Sheet</text>
+<text x="349.000" y="282.600" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">1 of 2</text>
+</svg>

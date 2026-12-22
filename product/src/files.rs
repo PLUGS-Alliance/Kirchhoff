@@ -98,14 +98,14 @@ impl Files {
     }
 }
 
-/// The names of catalogue parts that the product file uses: every "part" and "screw", "nut", "gasket" that it holds.
+/// The names of catalogue parts that the product file uses: every "part", "screw", "pillar", "nut" and "gasket" that it holds.
 fn collect(value: &Json, out: &mut Vec<String>) {
     match value {
         Json::Object(fields) => {
             for (key, inner) in fields {
                 if let Json::Text(text) = inner {
                     let k = key.as_str();
-                    if k == "part" || k == "screw" || k == "nut" || k == "gasket" || k == "ferrule" {
+                    if k == "part" || k == "screw" || k == "pillar" || k == "nut" || k == "gasket" || k == "ferrule" {
                         out.push(text.clone());
                     }
                 }

@@ -1,0 +1,8467 @@
+{
+ "about": "Raw end states from cell/build.py. Nothing here is judged.",
+ "mujoco": "4.2.0",
+ "time_step_s": 0.001,
+ "rows": [
+  {
+   "rev": "B",
+   "arm": "ur5e",
+   "sense": "touch",
+   "fault": null,
+   "shift_mm": [
+    -0.4961,
+    -0.0623
+   ],
+   "turn_deg": -0.0323,
+   "build": [
+    {
+     "step": "connectors, cord and earth into the box",
+     "did": "not attempted",
+     "why": "A bench does it before the cell: two hands turn a nut inside a wall while they hold the part outside. In revision B the leads arrive with their plugs on",
+     "seconds": 0.0
+    },
+    {
+     "step": "find the base",
+     "did": "done",
+     "why": "",
+     "from_s": 0.0,
+     "seconds": 8.3,
+     "touches_mm": [
+      0.036,
+      -0.074,
+      -0.501
+     ],
+     "thinks": {
+      "shift_mm": [
+       -0.501,
+       -0.019
+      ],
+      "turn_deg": -0.0291
+     }
+    },
+    {
+     "step": "board in",
+     "did": "",
+     "why": "",
+     "from_s": 8.26,
+     "seconds": 10.1,
+     "corners_mm": [
+      [
+       0.025,
+       0.007,
+       0.039
+      ],
+      [
+       -0.015,
+       0.007,
+       0.044
+      ],
+      [
+       0.025,
+       0.08,
+       0.036
+      ],
+      [
+       -0.015,
+       0.08,
+       0.041
+      ]
+     ],
+     "cup_peak_n": 3.5,
+     "pad_push_n": 4.5,
+     "pad_off_mm": [
+      0.027,
+      -0.046
+     ]
+    },
+    {
+     "step": "plug J1",
+     "did": "",
+     "why": "",
+     "from_s": 18.32,
+     "seconds": 6.0,
+     "out_mm": 0.004,
+     "across_mm": [
+      -0.187,
+      0.05
+     ],
+     "press_n": 45.1,
+     "looked_s": 0.0,
+     "bend_mm": 6.3,
+     "board_mm": [
+      [
+       0.002,
+       -0.0,
+       0.037
+      ],
+      [
+       -0.047,
+       -0.0,
+       0.04
+      ],
+      [
+       0.002,
+       0.089,
+       0.041
+      ],
+      [
+       -0.048,
+       0.089,
+       0.044
+      ]
+     ]
+    },
+    {
+     "step": "plug J2",
+     "did": "",
+     "why": "",
+     "from_s": 24.32,
+     "seconds": 4.8,
+     "out_mm": 0.011,
+     "across_mm": [
+      -0.013,
+      -0.098
+     ],
+     "press_n": 45.4,
+     "looked_s": 0.0,
+     "bend_mm": 7.4,
+     "board_mm": [
+      [
+       -0.114,
+       0.04,
+       0.036
+      ],
+      [
+       -0.014,
+       0.039,
+       0.042
+      ],
+      [
+       -0.114,
+       -0.142,
+       0.039
+      ],
+      [
+       -0.014,
+       -0.142,
+       0.045
+      ]
+     ]
+    },
+    {
+     "step": "lid on",
+     "did": "",
+     "why": "",
+     "from_s": 29.1,
+     "seconds": 8.1,
+     "corners_mm": [
+      [
+       0.0764,
+       -0.062,
+       0.5939
+      ],
+      [
+       -0.0151,
+       -0.062,
+       0.5938
+      ],
+      [
+       0.0764,
+       0.1167,
+       0.5939
+      ],
+      [
+       -0.0151,
+       0.1167,
+       0.5938
+      ]
+     ],
+     "stopped_mm": -0.013,
+     "wire_top_mm": 31.2,
+     "wire_over_rim": false
+    },
+    {
+     "step": "lid screws in",
+     "did": "",
+     "why": "",
+     "from_s": 37.17,
+     "seconds": 51.2,
+     "screws": [
+      {
+       "screw": 1,
+       "started": true,
+       "turns": 5.871,
+       "torque_nm": 1.2,
+       "clamp_n": 1500.0,
+       "why": "",
+       "leans_deg": 0.005,
+       "press_n": 0.3,
+       "head_off_mm": -0.025
+      },
+      {
+       "screw": 2,
+       "started": true,
+       "turns": 5.812,
+       "torque_nm": 1.2,
+       "clamp_n": 1500.0,
+       "why": "",
+       "leans_deg": 0.006,
+       "press_n": 0.3,
+       "head_off_mm": -0.009
+      },
+      {
+       "screw": 3,
+       "started": true,
+       "turns": 5.869,
+       "torque_nm": 1.2,
+       "clamp_n": 1500.0,
+       "why": "",
+       "leans_deg": 0.006,
+       "press_n": 0.2,
+       "head_off_mm": -0.028
+      },
+      {
+       "screw": 4,
+       "started": true,
+       "turns": 5.871,
+       "torque_nm": 1.2,
+       "clamp_n": 1500.0,
+       "why": "",
+       "leans_deg": 0.006,
+       "press_n": 0.3,
+       "head_off_mm": -0.027
+      },
+      {
+       "screw": 5,
+       "started": true,
+       "turns": 5.858,
+       "torque_nm": 1.2,
+       "clamp_n": 1500.0,
+       "why": "",
+       "leans_deg": 0.006,
+       "press_n": 0.3,
+       "head_off_mm": -0.021
+      },
+      {
+       "screw": 6,
+       "started": true,
+       "turns": 5.861,
+       "torque_nm": 1.2,
+       "clamp_n": 1500.0,
+       "why": "",
+       "leans_deg": 0.006,
+       "press_n": 0.2,
+       "head_off_mm": -0.025
+      },
+      {
+       "screw": 7,
+       "started": true,
+       "turns": 5.858,
+       "torque_nm": 1.2,
+       "clamp_n": 1500.0,
+       "why": "",
+       "leans_deg": 0.006,
+       "press_n": 0.3,
+       "head_off_mm": -0.024
+      },
+      {
+       "screw": 8,
+       "started": true,
+       "turns": 5.849,
+       "torque_nm": 1.2,
+       "clamp_n": 1500.0,
+       "why": "",
+       "leans_deg": 0.007,
+       "press_n": 0.2,
+       "head_off_mm": -0.023
+      }
+     ],
+     "pad_push_n": 80.9,
+     "pads_touch": 1.0,
+     "lid_pads": [
+      0,
+      12
+     ],
+     "corners_mm": [
+      [
+       0.0143,
+       -0.0154,
+       -0.0136
+      ],
+      [
+       -0.0093,
+       -0.0154,
+       -0.0114
+      ],
+      [
+       0.0143,
+       0.0309,
+       -0.0135
+      ],
+      [
+       -0.0093,
+       0.0309,
+       -0.0113
+      ]
+     ]
+    }
+   ],
+   "built": {
+    "lid_mm": [
+     [
+      0.0143,
+      -0.0154,
+      -0.0136
+     ],
+     [
+      -0.0093,
+      -0.0154,
+      -0.0114
+     ],
+     [
+      0.0143,
+      0.0309,
+      -0.0135
+     ],
+     [
+      -0.0093,
+      0.0309,
+      -0.0113
+     ]
+    ],
+    "board_mm": [
+     [
+      -0.119,
+      0.04,
+      -0.011
+     ],
+     [
+      -0.02,
+      0.04,
+      -0.01
+     ],
+     [
+      -0.119,
+      -0.139,
+      -0.011
+     ],
+     [
+      -0.02,
+      -0.139,
+      -0.009
+     ]
+    ],
+    "plugs_mm": {
+     "J1": [
+      -0.187,
+      -0.076,
+      0.004
+     ],
+     "J2": [
+      -0.013,
+      -0.098,
+      0.011
+     ]
+    },
+    "s": 88.4
+   },
+   "teardown": [
+    {
+     "step": "find the base",
+     "did": "done",
+     "why": "",
+     "from_s": 88.67,
+     "seconds": 7.6,
+     "touches_mm": [
+      -0.006,
+      -0.141,
+      -0.511
+     ],
+     "thinks": {
+      "shift_mm": [
+       -0.511,
+       -0.074
+      ],
+      "turn_deg": -0.0359
+     }
+    },
+    {
+     "step": "lid screws out",
+     "did": "",
+     "why": "",
+     "from_s": 96.26,
+     "seconds": 42.4,
+     "screws": [
+      {
+       "screw": 1,
+       "found": true,
+       "looked_mm": 0.0,
+       "why": "",
+       "from_stand_mm": 0.0
+      },
+      {
+       "screw": 2,
+       "found": true,
+       "looked_mm": 0.0,
+       "why": "",
+       "from_stand_mm": 0.0
+      },
+      {
+       "screw": 3,
+       "found": true,
+       "looked_mm": 0.0,
+       "why": "",
+       "from_stand_mm": 0.0
+      },
+      {
+       "screw": 4,
+       "found": true,
+       "looked_mm": 0.0,
+       "why": "",
+       "from_stand_mm": 0.0
+      },
+      {
+       "screw": 5,
+       "found": true,
+       "looked_mm": 0.0,
+       "why": "",
+       "from_stand_mm": 0.0
+      },
+      {
+       "screw": 6,
+       "found": true,
+       "looked_mm": 0.0,
+       "why": "",
+       "from_stand_mm": 0.0
+      },
+      {
+       "screw": 7,
+       "found": true,
+       "looked_mm": 0.0,
+       "why": "",
+       "from_stand_mm": 0.0
+      },
+      {
+       "screw": 8,
+       "found": true,
+       "looked_mm": 0.0,
+       "why": "",
+       "from_stand_mm": 0.0
+      }
+     ]
+    },
+    {
+     "step": "lid off",
+     "did": "",
+     "why": "",
+     "from_s": 138.69,
+     "seconds": 7.4,
+     "peak_pull_n": 4.0,
+     "rose_mm": 95.3,
+     "board_mm": [
+      [
+       -0.111,
+       0.033,
+       0.037
+      ],
+      [
+       -0.012,
+       0.033,
+       0.041
+      ],
+      [
+       -0.111,
+       -0.145,
+       0.041
+      ],
+      [
+       -0.012,
+       -0.145,
+       0.045
+      ]
+     ]
+    },
+    {
+     "step": "unplug J1",
+     "did": "",
+     "why": "",
+     "from_s": 146.05,
+     "seconds": 4.5,
+     "out_mm": 17.954,
+     "board_rose_mm": 0.15,
+     "parked_mm": [
+      -0.32,
+      0.03,
+      -0.08
+     ],
+     "foot": true
+    },
+    {
+     "step": "unplug J2",
+     "did": "",
+     "why": "",
+     "from_s": 150.57,
+     "seconds": 4.1,
+     "out_mm": 17.016,
+     "board_rose_mm": 0.07,
+     "parked_mm": [
+      -0.16,
+      -0.0,
+      -0.15
+     ],
+     "foot": true
+    },
+    {
+     "step": "board out",
+     "did": "",
+     "why": "",
+     "from_s": 154.68,
+     "seconds": 8.9,
+     "rose_mm": 101.0,
+     "cup_peak_n": 3.2
+    },
+    {
+     "step": "pads and transformers off the board",
+     "did": "not attempted",
+     "why": "Not modelled: pulling a pad off by its edge, and heating 13 joints until the solder melts",
+     "seconds": 0.0
+    },
+    {
+     "step": "connectors, cord and earth out of the box",
+     "did": "not attempted",
+     "why": "Not modelled: the nuts are inside the box's wall, as at the bench",
+     "seconds": 0.0
+    }
+   ],
+   "teardown_s": 75.2,
+   "tack_pa": 500.0,
+   "peak_torque_share": [
+    0.314,
+    0.405,
+    0.392,
+    0.392,
+    0.17,
+    0.413
+   ],
+   "off_plan_mm": 0.0,
+   "deepest_mm": 0.147,
+   "log": [
+    [
+     "tool to lid when the vacuum comes on, mm",
+     0.034
+    ],
+    [
+     "the tool's own error above the base, mm",
+     [
+      -0.007,
+      -0.04,
+      0.0
+     ]
+    ],
+    [
+     "lid's height above first touch when it was let go, mm",
+     -0.013
+    ]
+   ],
+   "wall_s": 449.1,
+   "mm": 0.5,
+   "seed": 0
+  },
+  {
+   "rev": "B",
+   "arm": "ur5e",
+   "sense": "touch",
+   "fault": null,
+   "shift_mm": [
+    0.4685,
+    0.1746
+   ],
+   "turn_deg": 0.0,
+   "build": [
+    {
+     "step": "connectors, cord and earth into the box",
+     "did": "not attempted",
+     "why": "A bench does it before the cell: two hands turn a nut inside a wall while they hold the part outside. In revision B the leads arrive with their plugs on",
+     "seconds": 0.0
+    },
+    {
+     "step": "find the base",
+     "did": "done",
+     "why": "",
+     "from_s": 0.0,
+     "seconds": 8.4,
+     "touches_mm": [
+      0.182,
+      0.102,
+      0.533
+     ],
+     "thinks": {
+      "shift_mm": [
+       0.533,
+       0.142
+      ],
+      "turn_deg": -0.0213
+     }
+    },
+    {
+     "step": "board in",
+     "did": "",
+     "why": "",
+     "from_s": 8.37,
+     "seconds": 10.1,
+     "corners_mm": [
+      [
+       0.06,
+       -0.004,
+       0.014
+      ],
+      [
+       0.087,
+       -0.004,
+       0.019
+      ],
+      [
+       0.06,
+       -0.052,
+       0.011
+      ],
+      [
+       0.087,
+       -0.052,
+       0.016
+      ]
+     ],
+     "cup_peak_n": 3.5,
+     "pad_push_n": 4.5,
+     "pad_off_mm": [
+      0.002,
+      0.09
+     ]
+    },
+    {
+     "step": "plug J1",
+     "did": "",
+     "why": "",
+     "from_s": 18.43,
+     "seconds": 6.0,
+     "out_mm": 0.004,
+     "across_mm": [
+      -0.186,
+      -0.044
+     ],
+     "press_n": 45.2,
+     "looked_s": 0.0,
+     "bend_mm": 6.3,
+     "board_mm": [
+      [
+       0.04,
+       -0.005,
+       0.012
+      ],
+      [
+       0.063,
+       -0.005,
+       0.015
+      ],
+      [
+       0.04,
+       -0.047,
+       0.016
+      ],
+      [
+       0.063,
+       -0.047,
+       0.019
+      ]
+     ]
+    },
+    {
+     "step": "plug J2",
+     "did": "",
+     "why": "",
+     "from_s": 24.44,
+     "seconds": 4.8,
+     "out_mm": 0.016,
+     "across_mm": [
+      -0.011,
+      -0.098
+     ],
+     "press_n": 45.1,
+     "looked_s": 0.0,
+     "bend_mm": 7.4,
+     "board_mm": [
+      [
+       -0.024,
+       0.019,
+       0.012
+      ],
+      [
+       0.079,
+       0.019,
+       0.016
+      ],
+      [
+       -0.024,
+       -0.166,
+       0.016
+      ],
+      [
+       0.079,
+       -0.166,
+       0.02
+      ]
+     ]
+    },
+    {
+     "step": "lid on",
+     "did": "",
+     "why": "",
+     "from_s": 29.22,
+     "seconds": 8.1,
+     "corners_mm": [
+      [
+       0.0972,
+       -0.0433,
+       0.5946
+      ],
+      [
+       0.1028,
+       -0.0433,
+       0.5931
+      ],
+      [
+       0.0972,
+       -0.0541,
+       0.5946
+      ],
+      [
+       0.1028,
+       -0.0541,
+       0.5931
+      ]
+     ],
+     "stopped_mm": -0.013,
+     "wire_top_mm": 31.2,
+     "wire_over_rim": false
+    },
+    {
+     "step": "lid screws in",
+     "did": "",
+     "why": "",
+     "from_s": 37.29,
+     "seconds": 51.2,
+     "screws": [
+      {
+       "screw": 1,
+       "started": true,
+       "turns": 5.863,
+       "torque_nm": 1.2,
+       "clamp_n": 1500.0,
+       "why": "",
+       "leans_deg": 0.005,
+       "press_n": 0.3,
+       "head_off_mm": -0.027
+      },
+      {
+       "screw": 2,
+       "started": true,
+       "turns": 5.824,
+       "torque_nm": 1.2,
+       "clamp_n": 1500.0,
+       "why": "",
+       "leans_deg": 0.006,
+       "press_n": 0.3,
+       "head_off_mm": -0.013
+      },
+      {
+       "screw": 3,
+       "started": true,
+       "turns": 5.865,
+       "torque_nm": 1.2,
+       "clamp_n": 1500.0,
+       "why": "",
+       "leans_deg": 0.006,
+       "press_n": 0.2,
+       "head_off_mm": -0.029
+      },
+      {
+       "screw": 4,
+       "started": true,
+       "turns": 5.858,
+       "torque_nm": 1.2,
+       "clamp_n": 1500.0,
+       "why": "",
+       "leans_deg": 0.006,
+       "press_n": 0.3,
+       "head_off_mm": -0.027
+      },
+      {
+       "screw": 5,
+       "started": true,
+       "turns": 5.848,
+       "torque_nm": 1.2,
+       "clamp_n": 1500.0,
+       "why": "",
+       "leans_deg": 0.006,
+       "press_n": 0.3,
+       "head_off_mm": -0.022
+      },
+      {
+       "screw": 6,
+       "started": true,
+       "turns": 5.852,
+       "torque_nm": 1.2,
+       "clamp_n": 1500.0,
+       "why": "",
+       "leans_deg": 0.006,
+       "press_n": 0.2,
+       "head_off_mm": -0.026
+      },
+      {
+       "screw": 7,
+       "started": true,
+       "turns": 5.848,
+       "torque_nm": 1.2,
+       "clamp_n": 1500.0,
+       "why": "",
+       "leans_deg": 0.006,
+       "press_n": 0.3,
+       "head_off_mm": -0.024
+      },
+      {
+       "screw": 8,
+       "started": true,
+       "turns": 5.843,
+       "torque_nm": 1.2,
+       "clamp_n": 1500.0,
+       "why": "",
+       "leans_deg": 0.007,
+       "press_n": 0.2,
+       "head_off_mm": -0.024
+      }
+     ],
+     "pad_push_n": 45.3,
+     "pads_touch": 1.0,
+     "lid_pads": [
+      12,
+      12
+     ],
+     "corners_mm": [
+      [
+       0.0994,
+       -0.0608,
+       -0.0142
+      ],
+      [
+       0.1025,
+       -0.0608,
+       -0.0137
+      ],
+      [
+       0.0994,
+       -0.067,
+       -0.0145
+      ],
+      [
+       0.1025,
+       -0.067,
+       -0.014
+      ]
+     ]
+    }
+   ],
+   "built": {
+    "lid_mm": [
+     [
+      0.0994,
+      -0.0608,
+      -0.0142
+     ],
+     [
+      0.1025,
+      -0.0608,
+      -0.0137
+     ],
+     [
+      0.0994,
+      -0.067,
+      -0.0145
+     ],
+     [
+      0.1025,
+      -0.067,
+      -0.014
+     ]
+    ],
+    "board_mm": [
+     [
+      -0.024,
+      0.021,
+      -0.012
+     ],
+     [
+      0.08,
+      0.021,
+      -0.011
+     ],
+     [
+      -0.024,
+      -0.165,
+      -0.012
+     ],
+     [
+      0.079,
+      -0.165,
+      -0.012
+     ]
+    ],
+    "plugs_mm": {
+     "J1": [
+      -0.186,
+      -0.132,
+      0.004
+     ],
+     "J2": [
+      -0.005,
+      -0.095,
+      0.016
+     ]
+    },
+    "s": 88.5
+   },
+   "teardown": [
+    {
+     "step": "find the base",
+     "did": "done",
+     "why": "",
+     "from_s": 88.72,
+     "seconds": 7.7,
+     "touches_mm": [
+      0.158,
+      0.143,
+      0.517
+     ],
+     "thinks": {
+      "shift_mm": [
+       0.517,
+       0.151
+      ],
+      "turn_deg": -0.0041
+     }
+    },
+    {
+     "step": "lid screws out",
+     "did": "",
+     "why": "",
+     "from_s": 96.42,
+     "seconds": 42.4,
+     "screws": [
+      {
+       "screw": 1,
+       "found": true,
+       "looked_mm": 0.0,
+       "why": "",
+       "from_stand_mm": 0.0
+      },
+      {
+       "screw": 2,
+       "found": true,
+       "looked_mm": 0.0,
+       "why": "",
+       "from_stand_mm": 0.0
+      },
+      {
+       "screw": 3,
+       "found": true,
+       "looked_mm": 0.0,
+       "why": "",
+       "from_stand_mm": 0.0
+      },
+      {
+       "screw": 4,
+       "found": true,
+       "looked_mm": 0.0,
+       "why": "",
+       "from_stand_mm": 0.0
+      },
+      {
+       "screw": 5,
+       "found": true,
+       "looked_mm": 0.0,
+       "why": "",
+       "from_stand_mm": 0.0
+      },
+      {
+       "screw": 6,
+       "found": true,
+       "looked_mm": 0.0,
+       "why": "",
+       "from_stand_mm": 0.0
+      },
+      {
+       "screw": 7,
+       "found": true,
+       "looked_mm": 0.0,
+       "why": "",
+       "from_stand_mm": 0.0
+      },
+      {
+       "screw": 8,
+       "found": true,
+       "looked_mm": 0.0,
+       "why": "",
+       "from_stand_mm": 0.0
+      }
+     ]
+    },
+    {
+     "step": "lid off",
+     "did": "",
+     "why": "",
+     "from_s": 138.86,
+     "seconds": 7.4,
+     "peak_pull_n": 4.0,
+     "rose_mm": 95.3,
+     "board_mm": [
+      [
+       -0.026,
+       0.022,
+       0.012
+      ],
+      [
+       0.079,
+       0.022,
+       0.016
+      ],
+      [
+       -0.026,
+       -0.166,
+       0.016
+      ],
+      [
+       0.079,
+       -0.167,
+       0.02
+      ]
+     ]
+    },
+    {
+     "step": "unplug J1",
+     "did": "",
+     "why": "",
+     "from_s": 146.21,
+     "seconds": 4.5,
+     "out_mm": 17.933,
+     "board_rose_mm": 1.05,
+     "parked_mm": [
+      -0.23,
+      0.02,
+      -0.1
+     ],
+     "foot": true
+    },
+    {
+     "step": "unplug J2",
+     "did": "",
+     "why": "",
+     "from_s": 150.74,
+     "seconds": 4.1,
+     "out_mm": 17.016,
+     "board_rose_mm": 0.26,
+     "parked_mm": [
+      -0.08,
+      -0.02,
+      -0.17
+     ],
+     "foot": true
+    },
+    {
+     "step": "board out",
+     "did": "",
+     "why": "",
+     "from_s": 154.84,
+     "seconds": 8.9,
+     "rose_mm": 101.0,
+     "cup_peak_n": 3.2
+    },
+    {
+     "step": "pads and transformers off the board",
+     "did": "not attempted",
+     "why": "Not modelled: pulling a pad off by its edge, and heating 13 joints until the solder melts",
+     "seconds": 0.0
+    },
+    {
+     "step": "connectors, cord and earth out of the box",
+     "did": "not attempted",
+     "why": "Not modelled: the nuts are inside the box's wall, as at the bench",
+     "seconds": 0.0
+    }
+   ],
+   "teardown_s": 75.3,
+   "tack_pa": 500.0,
+   "peak_torque_share": [
+    0.314,
+    0.405,
+    0.392,
+    0.392,
+    0.166,
+    0.413
+   ],
+   "off_plan_mm": 0.0,
+   "deepest_mm": 0.166,
+   "log": [
+    [
+     "tool to lid when the vacuum comes on, mm",
+     0.034
+    ],
+    [
+     "the tool's own error above the base, mm",
+     [
+      -0.007,
+      -0.04,
+      0.0
+     ]
+    ],
+    [
+     "lid's height above first touch when it was let go, mm",
+     -0.013
+    ]
+   ],
+   "wall_s": 457.0,
+   "mm": 0.5,
+   "seed": 1
+  },
+  {
+   "rev": "B",
+   "arm": "ur5e",
+   "sense": "touch",
+   "fault": null,
+   "shift_mm": [
+    0.0243,
+    0.4994
+   ],
+   "turn_deg": -0.0286,
+   "build": [
+    {
+     "step": "connectors, cord and earth into the box",
+     "did": "not attempted",
+     "why": "A bench does it before the cell: two hands turn a nut inside a wall while they hold the part outside. In revision B the leads arrive with their plugs on",
+     "seconds": 0.0
+    },
+    {
+     "step": "find the base",
+     "did": "done",
+     "why": "",
+     "from_s": 0.0,
+     "seconds": 8.4,
+     "touches_mm": [
+      0.544,
+      0.36,
+      0.099
+     ],
+     "thinks": {
+      "shift_mm": [
+       0.099,
+       0.452
+      ],
+      "turn_deg": -0.0487
+     }
+    },
+    {
+     "step": "board in",
+     "did": "",
+     "why": "",
+     "from_s": 8.39,
+     "seconds": 10.1,
+     "corners_mm": [
+      [
+       0.062,
+       -0.014,
+       -0.0
+      ],
+      [
+       0.091,
+       -0.014,
+       -0.0
+      ],
+      [
+       0.062,
+       -0.065,
+       -0.0
+      ],
+      [
+       0.091,
+       -0.065,
+       -0.0
+      ]
+     ],
+     "cup_peak_n": 3.5,
+     "pad_push_n": 0.0,
+     "pad_off_mm": [
+      -0.048,
+      -0.04
+     ]
+    },
+    {
+     "step": "plug J1",
+     "did": "",
+     "why": "",
+     "from_s": 18.45,
+     "seconds": 6.0,
+     "out_mm": 0.238,
+     "across_mm": [
+      0.282,
+      0.015
+     ],
+     "press_n": 45.5,
+     "looked_s": 0.0,
+     "bend_mm": 6.3,
+     "board_mm": [
+      [
+       -0.181,
+       -0.0,
+       -0.0
+      ],
+      [
+       -0.181,
+       -0.0,
+       -0.0
+      ],
+      [
+       -0.181,
+       -0.0,
+       -0.0
+      ],
+      [
+       -0.181,
+       -0.0,
+       -0.0
+      ]
+     ]
+    },
+    {
+     "step": "plug J2",
+     "did": "",
+     "why": "",
+     "from_s": 24.47,
+     "seconds": 4.8,
+     "out_mm": 0.011,
+     "across_mm": [
+      0.028,
+      -0.121
+     ],
+     "press_n": 45.2,
+     "looked_s": 0.0,
+     "bend_mm": 7.4,
+     "board_mm": [
+      [
+       -0.179,
+       0.002,
+       -0.0
+      ],
+      [
+       -0.172,
+       0.002,
+       -0.0
+      ],
+      [
+       -0.179,
+       -0.012,
+       -0.0
+      ],
+      [
+       -0.172,
+       -0.012,
+       -0.0
+      ]
+     ]
+    },
+    {
+     "step": "lid on",
+     "did": "",
+     "why": "",
+     "from_s": 29.24,
+     "seconds": 8.1,
+     "corners_mm": [
+      [
+       0.1516,
+       -0.142,
+       0.5925
+      ],
+      [
+       0.0711,
+       -0.142,
+       0.5952
+      ],
+      [
+       0.1516,
+       0.0152,
+       0.5925
+      ],
+      [
+       0.0711,
+       0.0152,
+       0.5952
+      ]
+     ],
+     "stopped_mm": -0.013,
+     "wire_top_mm": 31.2,
+     "wire_over_rim": false
+    },
+    {
+     "step": "lid screws in",
+     "did": "",
+     "why": "",
+     "from_s": 37.32,
+     "seconds": 51.1,
+     "screws": [
+      {
+       "screw": 1,
+       "started": true,
+       "turns": 5.866,
+       "torque_nm": 1.2,
+       "clamp_n": 1500.0,
+       "why": "",
+       "leans_deg": 0.005,
+       "press_n": 0.3,
+       "head_off_mm": -0.026
+      },
+      {
+       "screw": 2,
+       "started": true,
+       "turns": 5.823,
+       "torque_nm": 1.2,
+       "clamp_n": 1500.0,
+       "why": "",
+       "leans_deg": 0.006,
+       "press_n": 0.3,
+       "head_off_mm": -0.011
+      },
+      {
+       "screw": 3,
+       "started": true,
+       "turns": 5.867,
+       "torque_nm": 1.2,
+       "clamp_n": 1500.0,
+       "why": "",
+       "leans_deg": 0.006,
+       "press_n": 0.2,
+       "head_off_mm": -0.027
+      },
+      {
+       "screw": 4,
+       "started": true,
+       "turns": 5.862,
+       "torque_nm": 1.2,
+       "clamp_n": 1500.0,
+       "why": "",
+       "leans_deg": 0.006,
+       "press_n": 0.3,
+       "head_off_mm": -0.029
+      },
+      {
+       "screw": 5,
+       "started": true,
+       "turns": 5.848,
+       "torque_nm": 1.2,
+       "clamp_n": 1500.0,
+       "why": "",
+       "leans_deg": 0.006,
+       "press_n": 0.3,
+       "head_off_mm": -0.021
+      },
+      {
+       "screw": 6,
+       "started": true,
+       "turns": 5.854,
+       "torque_nm": 1.2,
+       "clamp_n": 1500.0,
+       "why": "",
+       "leans_deg": 0.006,
+       "press_n": 0.2,
+       "head_off_mm": -0.026
+      },
+      {
+       "screw": 7,
+       "started": true,
+       "turns": 5.846,
+       "torque_nm": 1.2,
+       "clamp_n": 1500.0,
+       "why": "",
+       "leans_deg": 0.006,
+       "press_n": 0.3,
+       "head_off_mm": -0.023
+      },
+      {
+       "screw": 8,
+       "started": true,
+       "turns": 5.846,
+       "torque_nm": 1.2,
+       "clamp_n": 1500.0,
+       "why": "",
+       "leans_deg": 0.007,
+       "press_n": 0.2,
+       "head_off_mm": -0.024
+      }
+     ],
+     "pad_push_n": -4.3,
+     "pads_touch": 0.0,
+     "lid_pads": [
+      0,
+      12
+     ],
+     "corners_mm": [
+      [
+       0.0899,
+       -0.1007,
+       -0.0164
+      ],
+      [
+       0.0643,
+       -0.1007,
+       -0.0157
+      ],
+      [
+       0.0899,
+       -0.0507,
+       -0.014
+      ],
+      [
+       0.0643,
+       -0.0507,
+       -0.0133
+      ]
+     ]
+    }
+   ],
+   "built": {
+    "lid_mm": [
+     [
+      0.0899,
+      -0.1007,
+      -0.0164
+     ],
+     [
+      0.0643,
+      -0.1007,
+      -0.0157
+     ],
+     [
+      0.0899,
+      -0.0507,
+      -0.014
+     ],
+     [
+      0.0643,
+      -0.0507,
+      -0.0133
+     ]
+    ],
+    "board_mm": [
+     [
+      -0.179,
+      0.013,
+      -0.013
+     ],
+     [
+      -0.165,
+      0.013,
+      -0.013
+     ],
+     [
+      -0.179,
+      -0.012,
+      -0.012
+     ],
+     [
+      -0.165,
+      -0.012,
+      -0.011
+     ]
+    ],
+    "plugs_mm": {
+     "J1": [
+      0.282,
+      -0.185,
+      0.238
+     ],
+     "J2": [
+      0.024,
+      -0.118,
+      0.011
+     ]
+    },
+    "s": 88.4
+   },
+   "teardown": [
+    {
+     "step": "find the base",
+     "did": "done",
+     "why": "",
+     "from_s": 88.7,
+     "seconds": 7.7,
+     "touches_mm": [
+      0.525,
+      0.505,
+      0.004
+     ],
+     "thinks": {
+      "shift_mm": [
+       0.004,
+       0.515
+      ],
+      "turn_deg": -0.0053
+     }
+    },
+    {
+     "step": "lid screws out",
+     "did": "",
+     "why": "",
+     "from_s": 96.43,
+     "seconds": 42.4,
+     "screws": [
+      {
+       "screw": 1,
+       "found": true,
+       "looked_mm": 0.0,
+       "why": "",
+       "from_stand_mm": 0.0
+      },
+      {
+       "screw": 2,
+       "found": true,
+       "looked_mm": 0.0,
+       "why": "",
+       "from_stand_mm": 0.0
+      },
+      {
+       "screw": 3,
+       "found": true,
+       "looked_mm": 0.0,
+       "why": "",
+       "from_stand_mm": 0.0
+      },
+      {
+       "screw": 4,
+       "found": true,
+       "looked_mm": 0.0,
+       "why": "",
+       "from_stand_mm": 0.0
+      },
+      {
+       "screw": 5,
+       "found": true,
+       "looked_mm": 0.0,
+       "why": "",
+       "from_stand_mm": 0.0
+      },
+      {
+       "screw": 6,
+       "found": true,
+       "looked_mm": 0.0,
+       "why": "",
+       "from_stand_mm": 0.0
+      },
+      {
+       "screw": 7,
+       "found": true,
+       "looked_mm": 0.0,
+       "why": "",
+       "from_stand_mm": 0.0
+      },
+      {
+       "screw": 8,
+       "found": true,
+       "looked_mm": 0.0,
+       "why": "",
+       "from_stand_mm": 0.0
+      }
+     ]
+    },
+    {
+     "step": "lid off",
+     "did": "",
+     "why": "",
+     "from_s": 138.87,
+     "seconds": 7.4,
+     "peak_pull_n": 4.0,
+     "rose_mm": 95.3,
+     "board_mm": [
+      [
+       -0.179,
+       0.008,
+       -0.0
+      ],
+      [
+       -0.168,
+       0.008,
+       -0.0
+      ],
+      [
+       -0.179,
+       -0.012,
+       -0.0
+      ],
+      [
+       -0.168,
+       -0.012,
+       -0.0
+      ]
+     ]
+    },
+    {
+     "step": "unplug J1",
+     "did": "",
+     "why": "",
+     "from_s": 146.23,
+     "seconds": 4.5,
+     "out_mm": 18.181,
+     "board_rose_mm": 0.0,
+     "parked_mm": [
+      0.07,
+      0.01,
+      0.13
+     ],
+     "foot": true
+    },
+    {
+     "step": "unplug J2",
+     "did": "",
+     "why": "",
+     "from_s": 150.75,
+     "seconds": 4.1,
+     "out_mm": 16.959,
+     "board_rose_mm": 0.0,
+     "parked_mm": [
+      -0.14,
+      0.06,
+      -0.19
+     ],
+     "foot": true
+    },
+    {
+     "step": "board out",
+     "did": "",
+     "why": "",
+     "from_s": 154.86,
+     "seconds": 8.9,
+     "rose_mm": 101.0,
+     "cup_peak_n": 3.2
+    },
+    {
+     "step": "pads and transformers off the board",
+     "did": "not attempted",
+     "why": "Not modelled: pulling a pad off by its edge, and heating 13 joints until the solder melts",
+     "seconds": 0.0
+    },
+    {
+     "step": "connectors, cord and earth out of the box",
+     "did": "not attempted",
+     "why": "Not modelled: the nuts are inside the box's wall, as at the bench",
+     "seconds": 0.0
+    }
+   ],
+   "teardown_s": 75.3,
+   "tack_pa": 500.0,
+   "peak_torque_share": [
+    0.314,
+    0.405,
+    0.392,
+    0.392,
+    0.175,
+    0.413
+   ],
+   "off_plan_mm": 0.0,
+   "deepest_mm": 0.115,
+   "log": [
+    [
+     "tool to lid when the vacuum comes on, mm",
+     0.034
+    ],
+    [
+     "the tool's own error above the base, mm",
+     [
+      -0.007,
+      -0.04,
+      0.0
+     ]
+    ],
+    [
+     "lid's height above first touch when it was let go, mm",
+     -0.013
+    ]
+   ],
+   "wall_s": 526.4,
+   "mm": 0.5,
+   "seed": 2
+  },
+  {
+   "rev": "B",
+   "arm": "ur5e",
+   "sense": "touch",
+   "fault": null,
+   "shift_mm": [
+    -0.9922,
+    -0.1247
+   ],
+   "turn_deg": -0.0646,
+   "build": [
+    {
+     "step": "connectors, cord and earth into the box",
+     "did": "not attempted",
+     "why": "A bench does it before the cell: two hands turn a nut inside a wall while they hold the part outside. In revision B the leads arrive with their plugs on",
+     "seconds": 0.0
+    },
+    {
+     "step": "find the base",
+     "did": "done",
+     "why": "",
+     "from_s": 0.0,
+     "seconds": 8.2,
+     "touches_mm": [
+      0.036,
+      -0.231,
+      -0.983
+     ],
+     "thinks": {
+      "shift_mm": [
+       -0.983,
+       -0.098
+      ],
+      "turn_deg": -0.0707
+     }
+    },
+    {
+     "step": "board in",
+     "did": "",
+     "why": "",
+     "from_s": 8.21,
+     "seconds": 10.1,
+     "corners_mm": [
+      [
+       0.029,
+       0.009,
+       0.039
+      ],
+      [
+       0.01,
+       0.009,
+       0.044
+      ],
+      [
+       0.029,
+       0.044,
+       0.036
+      ],
+      [
+       0.01,
+       0.044,
+       0.041
+      ]
+     ],
+     "cup_peak_n": 3.5,
+     "pad_push_n": 4.5,
+     "pad_off_mm": [
+      0.027,
+      -0.046
+     ]
+    },
+    {
+     "step": "plug J1",
+     "did": "",
+     "why": "",
+     "from_s": 18.26,
+     "seconds": 6.0,
+     "out_mm": 0.005,
+     "across_mm": [
+      -0.186,
+      -0.013
+     ],
+     "press_n": 45.1,
+     "looked_s": 0.0,
+     "bend_mm": 6.3,
+     "board_mm": [
+      [
+       0.006,
+       0.004,
+       0.037
+      ],
+      [
+       -0.019,
+       0.004,
+       0.04
+      ],
+      [
+       0.006,
+       0.05,
+       0.041
+      ],
+      [
+       -0.019,
+       0.05,
+       0.044
+      ]
+     ]
+    },
+    {
+     "step": "plug J2",
+     "did": "",
+     "why": "",
+     "from_s": 24.28,
+     "seconds": 4.8,
+     "out_mm": 0.01,
+     "across_mm": [
+      -0.011,
+      -0.098
+     ],
+     "press_n": 45.4,
+     "looked_s": 0.0,
+     "bend_mm": 7.4,
+     "board_mm": [
+      [
+       -0.096,
+       0.046,
+       0.037
+      ],
+      [
+       0.016,
+       0.046,
+       0.041
+      ],
+      [
+       -0.096,
+       -0.155,
+       0.04
+      ],
+      [
+       0.016,
+       -0.155,
+       0.045
+      ]
+     ]
+    },
+    {
+     "step": "lid on",
+     "did": "",
+     "why": "",
+     "from_s": 29.06,
+     "seconds": 8.1,
+     "corners_mm": [
+      [
+       0.139,
+       -0.1728,
+       0.5939
+      ],
+      [
+       -0.0495,
+       -0.1729,
+       0.5938
+      ],
+      [
+       0.1388,
+       0.1954,
+       0.5939
+      ],
+      [
+       -0.0497,
+       0.1953,
+       0.5938
+      ]
+     ],
+     "stopped_mm": -0.013,
+     "wire_top_mm": 31.2,
+     "wire_over_rim": false
+    },
+    {
+     "step": "lid screws in",
+     "did": "",
+     "why": "",
+     "from_s": 37.13,
+     "seconds": 51.2,
+     "screws": [
+      {
+       "screw": 1,
+       "started": true,
+       "turns": 5.866,
+       "torque_nm": 1.2,
+       "clamp_n": 1500.0,
+       "why": "",
+       "leans_deg": 0.005,
+       "press_n": 0.3,
+       "head_off_mm": -0.025
+      },
+      {
+       "screw": 2,
+       "started": true,
+       "turns": 5.812,
+       "torque_nm": 1.2,
+       "clamp_n": 1500.0,
+       "why": "",
+       "leans_deg": 0.006,
+       "press_n": 0.3,
+       "head_off_mm": -0.008
+      },
+      {
+       "screw": 3,
+       "started": true,
+       "turns": 5.864,
+       "torque_nm": 1.2,
+       "clamp_n": 1500.0,
+       "why": "",
+       "leans_deg": 0.006,
+       "press_n": 0.2,
+       "head_off_mm": -0.028
+      },
+      {
+       "screw": 4,
+       "started": true,
+       "turns": 5.866,
+       "torque_nm": 1.2,
+       "clamp_n": 1500.0,
+       "why": "",
+       "leans_deg": 0.006,
+       "press_n": 0.3,
+       "head_off_mm": -0.026
+      },
+      {
+       "screw": 5,
+       "started": true,
+       "turns": 5.858,
+       "torque_nm": 1.2,
+       "clamp_n": 1500.0,
+       "why": "",
+       "leans_deg": 0.006,
+       "press_n": 0.3,
+       "head_off_mm": -0.021
+      },
+      {
+       "screw": 6,
+       "started": true,
+       "turns": 5.861,
+       "torque_nm": 1.2,
+       "clamp_n": 1500.0,
+       "why": "",
+       "leans_deg": 0.006,
+       "press_n": 0.2,
+       "head_off_mm": -0.026
+      },
+      {
+       "screw": 7,
+       "started": true,
+       "turns": 5.853,
+       "torque_nm": 1.2,
+       "clamp_n": 1500.0,
+       "why": "",
+       "leans_deg": 0.006,
+       "press_n": 0.3,
+       "head_off_mm": -0.024
+      },
+      {
+       "screw": 8,
+       "started": true,
+       "turns": 5.844,
+       "torque_nm": 1.2,
+       "clamp_n": 1500.0,
+       "why": "",
+       "leans_deg": 0.007,
+       "press_n": 0.2,
+       "head_off_mm": -0.023
+      }
+     ],
+     "pad_push_n": 80.5,
+     "pads_touch": 1.0,
+     "lid_pads": [
+      0,
+      12
+     ],
+     "corners_mm": [
+      [
+       0.022,
+       -0.0725,
+       -0.0135
+      ],
+      [
+       -0.0482,
+       -0.0725,
+       -0.0119
+      ],
+      [
+       0.022,
+       0.0646,
+       -0.0131
+      ],
+      [
+       -0.0482,
+       0.0646,
+       -0.0115
+      ]
+     ]
+    }
+   ],
+   "built": {
+    "lid_mm": [
+     [
+      0.022,
+      -0.0725,
+      -0.0135
+     ],
+     [
+      -0.0482,
+      -0.0725,
+      -0.0119
+     ],
+     [
+      0.022,
+      0.0646,
+      -0.0131
+     ],
+     [
+      -0.0482,
+      0.0646,
+      -0.0115
+     ]
+    ],
+    "board_mm": [
+     [
+      -0.104,
+      0.054,
+      -0.011
+     ],
+     [
+      0.009,
+      0.053,
+      -0.01
+     ],
+     [
+      -0.104,
+      -0.15,
+      -0.011
+     ],
+     [
+      0.009,
+      -0.15,
+      -0.01
+     ]
+    ],
+    "plugs_mm": {
+     "J1": [
+      -0.17,
+      -0.19,
+      0.011
+     ],
+     "J2": [
+      -0.012,
+      -0.098,
+      0.01
+     ]
+    },
+    "s": 88.4
+   },
+   "teardown": [
+    {
+     "step": "find the base",
+     "did": "done",
+     "why": "",
+     "from_s": 88.62,
+     "seconds": 7.5,
+     "touches_mm": [
+      -0.006,
+      -0.298,
+      -0.993
+     ],
+     "thinks": {
+      "shift_mm": [
+       -0.993,
+       -0.152
+      ],
+      "turn_deg": -0.0775
+     }
+    },
+    {
+     "step": "lid screws out",
+     "did": "",
+     "why": "",
+     "from_s": 96.17,
+     "seconds": 42.4,
+     "screws": [
+      {
+       "screw": 1,
+       "found": true,
+       "looked_mm": 0.0,
+       "why": "",
+       "from_stand_mm": 0.0
+      },
+      {
+       "screw": 2,
+       "found": true,
+       "looked_mm": 0.0,
+       "why": "",
+       "from_stand_mm": 0.0
+      },
+      {
+       "screw": 3,
+       "found": true,
+       "looked_mm": 0.0,
+       "why": "",
+       "from_stand_mm": 0.0
+      },
+      {
+       "screw": 4,
+       "found": true,
+       "looked_mm": 0.0,
+       "why": "",
+       "from_stand_mm": 0.0
+      },
+      {
+       "screw": 5,
+       "found": true,
+       "looked_mm": 0.0,
+       "why": "",
+       "from_stand_mm": 0.0
+      },
+      {
+       "screw": 6,
+       "found": true,
+       "looked_mm": 0.0,
+       "why": "",
+       "from_stand_mm": 0.0
+      },
+      {
+       "screw": 7,
+       "found": true,
+       "looked_mm": 0.0,
+       "why": "",
+       "from_stand_mm": 0.0
+      },
+      {
+       "screw": 8,
+       "found": true,
+       "looked_mm": 0.0,
+       "why": "",
+       "from_stand_mm": 0.0
+      }
+     ]
+    },
+    {
+     "step": "lid off",
+     "did": "",
+     "why": "",
+     "from_s": 138.59,
+     "seconds": 7.4,
+     "peak_pull_n": 4.0,
+     "rose_mm": 95.3,
+     "board_mm": [
+      [
+       -0.099,
+       0.048,
+       0.037
+      ],
+      [
+       0.012,
+       0.048,
+       0.041
+      ],
+      [
+       -0.1,
+       -0.153,
+       0.04
+      ],
+      [
+       0.011,
+       -0.153,
+       0.045
+      ]
+     ]
+    },
+    {
+     "step": "unplug J1",
+     "did": "",
+     "why": "",
+     "from_s": 145.94,
+     "seconds": 4.5,
+     "out_mm": 17.963,
+     "board_rose_mm": 0.85,
+     "parked_mm": [
+      -0.28,
+      0.03,
+      -0.07
+     ],
+     "foot": true
+    },
+    {
+     "step": "unplug J2",
+     "did": "",
+     "why": "",
+     "from_s": 150.47,
+     "seconds": 4.1,
+     "out_mm": 17.032,
+     "board_rose_mm": 0.29,
+     "parked_mm": [
+      -0.13,
+      -0.03,
+      -0.15
+     ],
+     "foot": true
+    },
+    {
+     "step": "board out",
+     "did": "",
+     "why": "",
+     "from_s": 154.57,
+     "seconds": 8.9,
+     "rose_mm": 101.0,
+     "cup_peak_n": 3.2
+    },
+    {
+     "step": "pads and transformers off the board",
+     "did": "not attempted",
+     "why": "Not modelled: pulling a pad off by its edge, and heating 13 joints until the solder melts",
+     "seconds": 0.0
+    },
+    {
+     "step": "connectors, cord and earth out of the box",
+     "did": "not attempted",
+     "why": "Not modelled: the nuts are inside the box's wall, as at the bench",
+     "seconds": 0.0
+    }
+   ],
+   "teardown_s": 75.1,
+   "tack_pa": 500.0,
+   "peak_torque_share": [
+    0.314,
+    0.405,
+    0.392,
+    0.392,
+    0.167,
+    0.413
+   ],
+   "off_plan_mm": 0.0,
+   "deepest_mm": 0.145,
+   "log": [
+    [
+     "tool to lid when the vacuum comes on, mm",
+     0.034
+    ],
+    [
+     "the tool's own error above the base, mm",
+     [
+      -0.007,
+      -0.04,
+      0.0
+     ]
+    ],
+    [
+     "lid's height above first touch when it was let go, mm",
+     -0.013
+    ]
+   ],
+   "wall_s": 507.3,
+   "mm": 1.0,
+   "seed": 0
+  },
+  {
+   "rev": "B",
+   "arm": "ur5e",
+   "sense": "touch",
+   "fault": null,
+   "shift_mm": [
+    0.937,
+    0.3492
+   ],
+   "turn_deg": 0.0,
+   "build": [
+    {
+     "step": "connectors, cord and earth into the box",
+     "did": "not attempted",
+     "why": "A bench does it before the cell: two hands turn a nut inside a wall while they hold the part outside. In revision B the leads arrive with their plugs on",
+     "seconds": 0.0
+    },
+    {
+     "step": "find the base",
+     "did": "done",
+     "why": "",
+     "from_s": 0.0,
+     "seconds": 8.4,
+     "touches_mm": [
+      0.416,
+      0.335,
+      1.012
+     ],
+     "thinks": {
+      "shift_mm": [
+       1.012,
+       0.376
+      ],
+      "turn_deg": -0.0215
+     }
+    },
+    {
+     "step": "board in",
+     "did": "",
+     "why": "",
+     "from_s": 8.45,
+     "seconds": 10.1,
+     "corners_mm": [
+      [
+       0.072,
+       0.054,
+       0.014
+      ],
+      [
+       0.098,
+       0.054,
+       0.019
+      ],
+      [
+       0.072,
+       0.007,
+       0.011
+      ],
+      [
+       0.098,
+       0.007,
+       0.016
+      ]
+     ],
+     "cup_peak_n": 3.5,
+     "pad_push_n": 4.5,
+     "pad_off_mm": [
+      0.002,
+      0.09
+     ]
+    },
+    {
+     "step": "plug J1",
+     "did": "",
+     "why": "",
+     "from_s": 18.51,
+     "seconds": 6.0,
+     "out_mm": 0.004,
+     "across_mm": [
+      -0.186,
+      -0.048
+     ],
+     "press_n": 45.2,
+     "looked_s": 0.0,
+     "bend_mm": 6.3,
+     "board_mm": [
+      [
+       0.054,
+       0.05,
+       0.012
+      ],
+      [
+       0.073,
+       0.05,
+       0.015
+      ],
+      [
+       0.054,
+       0.015,
+       0.016
+      ],
+      [
+       0.073,
+       0.015,
+       0.019
+      ]
+     ]
+    },
+    {
+     "step": "plug J2",
+     "did": "",
+     "why": "",
+     "from_s": 24.53,
+     "seconds": 4.8,
+     "out_mm": 0.01,
+     "across_mm": [
+      -0.012,
+      -0.098
+     ],
+     "press_n": 45.3,
+     "looked_s": 0.0,
+     "bend_mm": 7.4,
+     "board_mm": [
+      [
+       -0.009,
+       0.072,
+       0.011
+      ],
+      [
+       0.088,
+       0.072,
+       0.017
+      ],
+      [
+       -0.009,
+       -0.105,
+       0.015
+      ],
+      [
+       0.088,
+       -0.105,
+       0.02
+      ]
+     ]
+    },
+    {
+     "step": "lid on",
+     "did": "",
+     "why": "",
+     "from_s": 29.3,
+     "seconds": 8.1,
+     "corners_mm": [
+      [
+       0.1093,
+       0.0156,
+       0.5939
+      ],
+      [
+       0.1145,
+       0.0156,
+       0.5938
+      ],
+      [
+       0.1093,
+       0.0053,
+       0.5939
+      ],
+      [
+       0.1145,
+       0.0053,
+       0.5938
+      ]
+     ],
+     "stopped_mm": -0.013,
+     "wire_top_mm": 31.2,
+     "wire_over_rim": false
+    },
+    {
+     "step": "lid screws in",
+     "did": "",
+     "why": "",
+     "from_s": 37.38,
+     "seconds": 51.2,
+     "screws": [
+      {
+       "screw": 1,
+       "started": true,
+       "turns": 5.863,
+       "torque_nm": 1.2,
+       "clamp_n": 1500.0,
+       "why": "",
+       "leans_deg": 0.005,
+       "press_n": 0.3,
+       "head_off_mm": -0.026
+      },
+      {
+       "screw": 2,
+       "started": true,
+       "turns": 5.814,
+       "torque_nm": 1.2,
+       "clamp_n": 1500.0,
+       "why": "",
+       "leans_deg": 0.006,
+       "press_n": 0.3,
+       "head_off_mm": -0.01
+      },
+      {
+       "screw": 3,
+       "started": true,
+       "turns": 5.865,
+       "torque_nm": 1.2,
+       "clamp_n": 1500.0,
+       "why": "",
+       "leans_deg": 0.006,
+       "press_n": 0.2,
+       "head_off_mm": -0.029
+      },
+      {
+       "screw": 4,
+       "started": true,
+       "turns": 5.863,
+       "torque_nm": 1.2,
+       "clamp_n": 1500.0,
+       "why": "",
+       "leans_deg": 0.006,
+       "press_n": 0.3,
+       "head_off_mm": -0.028
+      },
+      {
+       "screw": 5,
+       "started": true,
+       "turns": 5.848,
+       "torque_nm": 1.2,
+       "clamp_n": 1500.0,
+       "why": "",
+       "leans_deg": 0.006,
+       "press_n": 0.3,
+       "head_off_mm": -0.021
+      },
+      {
+       "screw": 6,
+       "started": true,
+       "turns": 5.852,
+       "torque_nm": 1.2,
+       "clamp_n": 1500.0,
+       "why": "",
+       "leans_deg": 0.006,
+       "press_n": 0.2,
+       "head_off_mm": -0.025
+      },
+      {
+       "screw": 7,
+       "started": true,
+       "turns": 5.848,
+       "torque_nm": 1.2,
+       "clamp_n": 1500.0,
+       "why": "",
+       "leans_deg": 0.006,
+       "press_n": 0.3,
+       "head_off_mm": -0.024
+      },
+      {
+       "screw": 8,
+       "started": true,
+       "turns": 5.843,
+       "torque_nm": 1.2,
+       "clamp_n": 1500.0,
+       "why": "",
+       "leans_deg": 0.007,
+       "press_n": 0.2,
+       "head_off_mm": -0.024
+      }
+     ],
+     "pad_push_n": 45.2,
+     "pads_touch": 1.0,
+     "lid_pads": [
+      12,
+      12
+     ],
+     "corners_mm": [
+      [
+       0.1107,
+       0.0084,
+       -0.0152
+      ],
+      [
+       0.1123,
+       0.0084,
+       -0.0135
+      ],
+      [
+       0.1107,
+       0.0052,
+       -0.0145
+      ],
+      [
+       0.1123,
+       0.0052,
+       -0.0129
+      ]
+     ]
+    }
+   ],
+   "built": {
+    "lid_mm": [
+     [
+      0.1107,
+      0.0084,
+      -0.0152
+     ],
+     [
+      0.1123,
+      0.0084,
+      -0.0135
+     ],
+     [
+      0.1107,
+      0.0052,
+      -0.0145
+     ],
+     [
+      0.1123,
+      0.0052,
+      -0.0129
+     ]
+    ],
+    "board_mm": [
+     [
+      -0.016,
+      0.08,
+      -0.012
+     ],
+     [
+      0.094,
+      0.08,
+      -0.011
+     ],
+     [
+      -0.016,
+      -0.12,
+      -0.012
+     ],
+     [
+      0.094,
+      -0.12,
+      -0.011
+     ]
+    ],
+    "plugs_mm": {
+     "J1": [
+      -0.187,
+      -0.161,
+      0.004
+     ],
+     "J2": [
+      -0.011,
+      -0.098,
+      0.009
+     ]
+    },
+    "s": 88.6
+   },
+   "teardown": [
+    {
+     "step": "find the base",
+     "did": "done",
+     "why": "",
+     "from_s": 88.82,
+     "seconds": 7.8,
+     "touches_mm": [
+      0.392,
+      0.376,
+      0.997
+     ],
+     "thinks": {
+      "shift_mm": [
+       0.997,
+       0.384
+      ],
+      "turn_deg": -0.0043
+     }
+    },
+    {
+     "step": "lid screws out",
+     "did": "",
+     "why": "",
+     "from_s": 96.6,
+     "seconds": 42.5,
+     "screws": [
+      {
+       "screw": 1,
+       "found": true,
+       "looked_mm": 0.0,
+       "why": "",
+       "from_stand_mm": 0.0
+      },
+      {
+       "screw": 2,
+       "found": true,
+       "looked_mm": 0.0,
+       "why": "",
+       "from_stand_mm": 0.0
+      },
+      {
+       "screw": 3,
+       "found": true,
+       "looked_mm": 0.0,
+       "why": "",
+       "from_stand_mm": 0.0
+      },
+      {
+       "screw": 4,
+       "found": true,
+       "looked_mm": 0.0,
+       "why": "",
+       "from_stand_mm": 0.0
+      },
+      {
+       "screw": 5,
+       "found": true,
+       "looked_mm": 0.0,
+       "why": "",
+       "from_stand_mm": 0.0
+      },
+      {
+       "screw": 6,
+       "found": true,
+       "looked_mm": 0.0,
+       "why": "",
+       "from_stand_mm": 0.0
+      },
+      {
+       "screw": 7,
+       "found": true,
+       "looked_mm": 0.0,
+       "why": "",
+       "from_stand_mm": 0.0
+      },
+      {
+       "screw": 8,
+       "found": true,
+       "looked_mm": 0.0,
+       "why": "",
+       "from_stand_mm": 0.0
+      }
+     ]
+    },
+    {
+     "step": "lid off",
+     "did": "",
+     "why": "",
+     "from_s": 139.05,
+     "seconds": 7.4,
+     "peak_pull_n": 4.0,
+     "rose_mm": 95.3,
+     "board_mm": [
+      [
+       -0.027,
+       0.09,
+       0.012
+      ],
+      [
+       0.097,
+       0.09,
+       0.016
+      ],
+      [
+       -0.027,
+       -0.134,
+       0.015
+      ],
+      [
+       0.097,
+       -0.134,
+       0.02
+      ]
+     ]
+    },
+    {
+     "step": "unplug J1",
+     "did": "",
+     "why": "",
+     "from_s": 146.41,
+     "seconds": 4.5,
+     "out_mm": 17.933,
+     "board_rose_mm": 1.02,
+     "parked_mm": [
+      -0.23,
+      0.08,
+      -0.1
+     ],
+     "foot": true
+    },
+    {
+     "step": "unplug J2",
+     "did": "",
+     "why": "",
+     "from_s": 150.93,
+     "seconds": 4.1,
+     "out_mm": 16.987,
+     "board_rose_mm": 0.25,
+     "parked_mm": [
+      -0.09,
+      0.03,
+      -0.18
+     ],
+     "foot": true
+    },
+    {
+     "step": "board out",
+     "did": "",
+     "why": "",
+     "from_s": 155.04,
+     "seconds": 8.9,
+     "rose_mm": 101.0,
+     "cup_peak_n": 3.2
+    },
+    {
+     "step": "pads and transformers off the board",
+     "did": "not attempted",
+     "why": "Not modelled: pulling a pad off by its edge, and heating 13 joints until the solder melts",
+     "seconds": 0.0
+    },
+    {
+     "step": "connectors, cord and earth out of the box",
+     "did": "not attempted",
+     "why": "Not modelled: the nuts are inside the box's wall, as at the bench",
+     "seconds": 0.0
+    }
+   ],
+   "teardown_s": 75.4,
+   "tack_pa": 500.0,
+   "peak_torque_share": [
+    0.314,
+    0.405,
+    0.392,
+    0.392,
+    0.172,
+    0.413
+   ],
+   "off_plan_mm": 0.0,
+   "deepest_mm": 0.117,
+   "log": [
+    [
+     "tool to lid when the vacuum comes on, mm",
+     0.034
+    ],
+    [
+     "the tool's own error above the base, mm",
+     [
+      -0.007,
+      -0.04,
+      0.0
+     ]
+    ],
+    [
+     "lid's height above first touch when it was let go, mm",
+     -0.013
+    ]
+   ],
+   "wall_s": 399.8,
+   "mm": 1.0,
+   "seed": 1
+  },
+  {
+   "rev": "B",
+   "arm": "ur5e",
+   "sense": "touch",
+   "fault": null,
+   "shift_mm": [
+    0.0486,
+    0.9988
+   ],
+   "turn_deg": -0.0571,
+   "build": [
+    {
+     "step": "connectors, cord and earth into the box",
+     "did": "not attempted",
+     "why": "A bench does it before the cell: two hands turn a nut inside a wall while they hold the part outside. In revision B the leads arrive with their plugs on",
+     "seconds": 0.0
+    },
+    {
+     "step": "find the base",
+     "did": "done",
+     "why": "",
+     "from_s": 0.0,
+     "seconds": 8.5,
+     "touches_mm": [
+      1.104,
+      0.765,
+      0.175
+     ],
+     "thinks": {
+      "shift_mm": [
+       0.175,
+       0.934
+      ],
+      "turn_deg": -0.0899
+     }
+    },
+    {
+     "step": "board in",
+     "did": "",
+     "why": "",
+     "from_s": 8.47,
+     "seconds": 10.1,
+     "corners_mm": [
+      [
+       0.105,
+       -0.026,
+       -0.0
+      ],
+      [
+       0.146,
+       -0.026,
+       -0.0
+      ],
+      [
+       0.105,
+       -0.1,
+       -0.0
+      ],
+      [
+       0.146,
+       -0.1,
+       -0.0
+      ]
+     ],
+     "cup_peak_n": 3.5,
+     "pad_push_n": 0.0,
+     "pad_off_mm": [
+      -0.048,
+      -0.04
+     ]
+    },
+    {
+     "step": "plug J1",
+     "did": "",
+     "why": "",
+     "from_s": 18.53,
+     "seconds": 6.0,
+     "out_mm": 0.004,
+     "across_mm": [
+      -0.186,
+      0.042
+     ],
+     "press_n": 45.5,
+     "looked_s": 0.0,
+     "bend_mm": 6.3,
+     "board_mm": [
+      [
+       -0.17,
+       -0.056,
+       -0.0
+      ],
+      [
+       -0.17,
+       -0.056,
+       -0.0
+      ],
+      [
+       -0.17,
+       -0.056,
+       -0.0
+      ],
+      [
+       -0.17,
+       -0.056,
+       -0.0
+      ]
+     ]
+    },
+    {
+     "step": "plug J2",
+     "did": "",
+     "why": "",
+     "from_s": 24.55,
+     "seconds": 4.8,
+     "out_mm": 0.009,
+     "across_mm": [
+      0.015,
+      -0.111
+     ],
+     "press_n": 45.2,
+     "looked_s": 0.0,
+     "bend_mm": 7.4,
+     "board_mm": [
+      [
+       -0.169,
+       -0.052,
+       -0.0
+      ],
+      [
+       -0.162,
+       -0.052,
+       -0.0
+      ],
+      [
+       -0.169,
+       -0.064,
+       -0.0
+      ],
+      [
+       -0.162,
+       -0.064,
+       -0.0
+      ]
+     ]
+    },
+    {
+     "step": "lid on",
+     "did": "",
+     "why": "",
+     "from_s": 29.32,
+     "seconds": 8.1,
+     "corners_mm": [
+      [
+       0.2239,
+       -0.2341,
+       0.5949
+      ],
+      [
+       0.0666,
+       -0.2342,
+       0.5928
+      ],
+      [
+       0.2238,
+       0.0733,
+       0.5949
+      ],
+      [
+       0.0665,
+       0.0732,
+       0.5928
+      ]
+     ],
+     "stopped_mm": -0.012,
+     "wire_top_mm": 31.2,
+     "wire_over_rim": false
+    },
+    {
+     "step": "lid screws in",
+     "did": "",
+     "why": "",
+     "from_s": 37.4,
+     "seconds": 51.1,
+     "screws": [
+      {
+       "screw": 1,
+       "started": true,
+       "turns": 5.861,
+       "torque_nm": 1.2,
+       "clamp_n": 1500.0,
+       "why": "",
+       "leans_deg": 0.005,
+       "press_n": 0.3,
+       "head_off_mm": -0.027
+      },
+      {
+       "screw": 2,
+       "started": true,
+       "turns": 5.823,
+       "torque_nm": 1.2,
+       "clamp_n": 1500.0,
+       "why": "",
+       "leans_deg": 0.006,
+       "press_n": 0.3,
+       "head_off_mm": -0.012
+      },
+      {
+       "screw": 3,
+       "started": true,
+       "turns": 5.867,
+       "torque_nm": 1.2,
+       "clamp_n": 1500.0,
+       "why": "",
+       "leans_deg": 0.006,
+       "press_n": 0.2,
+       "head_off_mm": -0.028
+      },
+      {
+       "screw": 4,
+       "started": true,
+       "turns": 5.857,
+       "torque_nm": 1.2,
+       "clamp_n": 1500.0,
+       "why": "",
+       "leans_deg": 0.006,
+       "press_n": 0.3,
+       "head_off_mm": -0.029
+      },
+      {
+       "screw": 5,
+       "started": true,
+       "turns": 5.843,
+       "torque_nm": 1.2,
+       "clamp_n": 1500.0,
+       "why": "",
+       "leans_deg": 0.006,
+       "press_n": 0.3,
+       "head_off_mm": -0.02
+      },
+      {
+       "screw": 6,
+       "started": true,
+       "turns": 5.854,
+       "torque_nm": 1.2,
+       "clamp_n": 1500.0,
+       "why": "",
+       "leans_deg": 0.006,
+       "press_n": 0.2,
+       "head_off_mm": -0.026
+      },
+      {
+       "screw": 7,
+       "started": true,
+       "turns": 5.841,
+       "torque_nm": 1.2,
+       "clamp_n": 1500.0,
+       "why": "",
+       "leans_deg": 0.006,
+       "press_n": 0.3,
+       "head_off_mm": -0.024
+      },
+      {
+       "screw": 8,
+       "started": true,
+       "turns": 5.846,
+       "torque_nm": 1.2,
+       "clamp_n": 1500.0,
+       "why": "",
+       "leans_deg": 0.007,
+       "press_n": 0.2,
+       "head_off_mm": -0.024
+      }
+     ],
+     "pad_push_n": -3.5,
+     "pads_touch": 0.0,
+     "lid_pads": [
+      0,
+      12
+     ],
+     "corners_mm": [
+      [
+       0.0979,
+       -0.1267,
+       -0.0156
+      ],
+      [
+       0.0647,
+       -0.1267,
+       -0.0134
+      ],
+      [
+       0.0979,
+       -0.0619,
+       -0.015
+      ],
+      [
+       0.0647,
+       -0.0619,
+       -0.0128
+      ]
+     ]
+    }
+   ],
+   "built": {
+    "lid_mm": [
+     [
+      0.0979,
+      -0.1267,
+      -0.0156
+     ],
+     [
+      0.0647,
+      -0.1267,
+      -0.0134
+     ],
+     [
+      0.0979,
+      -0.0619,
+      -0.015
+     ],
+     [
+      0.0647,
+      -0.0619,
+      -0.0128
+     ]
+    ],
+    "board_mm": [
+     [
+      -0.17,
+      -0.047,
+      -0.013
+     ],
+     [
+      -0.165,
+      -0.047,
+      -0.011
+     ],
+     [
+      -0.17,
+      -0.056,
+      -0.012
+     ],
+     [
+      -0.165,
+      -0.056,
+      -0.011
+     ]
+    ],
+    "plugs_mm": {
+     "J1": [
+      -0.186,
+      -0.046,
+      0.004
+     ],
+     "J2": [
+      0.013,
+      -0.111,
+      0.009
+     ]
+    },
+    "s": 88.5
+   },
+   "teardown": [
+    {
+     "step": "find the base",
+     "did": "done",
+     "why": "",
+     "from_s": 88.81,
+     "seconds": 7.8,
+     "touches_mm": [
+      1.085,
+      0.91,
+      0.08
+     ],
+     "thinks": {
+      "shift_mm": [
+       0.08,
+       0.998
+      ],
+      "turn_deg": -0.0466
+     }
+    },
+    {
+     "step": "lid screws out",
+     "did": "",
+     "why": "",
+     "from_s": 96.61,
+     "seconds": 42.5,
+     "screws": [
+      {
+       "screw": 1,
+       "found": true,
+       "looked_mm": 0.0,
+       "why": "",
+       "from_stand_mm": 0.0
+      },
+      {
+       "screw": 2,
+       "found": true,
+       "looked_mm": 0.0,
+       "why": "",
+       "from_stand_mm": 0.0
+      },
+      {
+       "screw": 3,
+       "found": true,
+       "looked_mm": 0.0,
+       "why": "",
+       "from_stand_mm": 0.0
+      },
+      {
+       "screw": 4,
+       "found": true,
+       "looked_mm": 0.0,
+       "why": "",
+       "from_stand_mm": 0.0
+      },
+      {
+       "screw": 5,
+       "found": true,
+       "looked_mm": 0.0,
+       "why": "",
+       "from_stand_mm": 0.0
+      },
+      {
+       "screw": 6,
+       "found": true,
+       "looked_mm": 0.0,
+       "why": "",
+       "from_stand_mm": 0.0
+      },
+      {
+       "screw": 7,
+       "found": true,
+       "looked_mm": 0.0,
+       "why": "",
+       "from_stand_mm": 0.0
+      },
+      {
+       "screw": 8,
+       "found": true,
+       "looked_mm": 0.0,
+       "why": "",
+       "from_stand_mm": 0.0
+      }
+     ]
+    },
+    {
+     "step": "lid off",
+     "did": "",
+     "why": "",
+     "from_s": 139.07,
+     "seconds": 7.4,
+     "peak_pull_n": 4.0,
+     "rose_mm": 95.3,
+     "board_mm": [
+      [
+       -0.171,
+       -0.048,
+       -0.0
+      ],
+      [
+       -0.168,
+       -0.048,
+       -0.0
+      ],
+      [
+       -0.171,
+       -0.052,
+       -0.0
+      ],
+      [
+       -0.168,
+       -0.052,
+       -0.0
+      ]
+     ]
+    },
+    {
+     "step": "unplug J1",
+     "did": "",
+     "why": "",
+     "from_s": 146.42,
+     "seconds": 4.5,
+     "out_mm": 17.917,
+     "board_rose_mm": 0.0,
+     "parked_mm": [
+      -0.41,
+      0.01,
+      -0.11
+     ],
+     "foot": true
+    },
+    {
+     "step": "unplug J2",
+     "did": "",
+     "why": "",
+     "from_s": 150.94,
+     "seconds": 4.1,
+     "out_mm": 16.972,
+     "board_rose_mm": 0.0,
+     "parked_mm": [
+      -0.13,
+      0.02,
+      -0.2
+     ],
+     "foot": true
+    },
+    {
+     "step": "board out",
+     "did": "",
+     "why": "",
+     "from_s": 155.04,
+     "seconds": 8.9,
+     "rose_mm": 101.0,
+     "cup_peak_n": 3.0
+    },
+    {
+     "step": "pads and transformers off the board",
+     "did": "not attempted",
+     "why": "Not modelled: pulling a pad off by its edge, and heating 13 joints until the solder melts",
+     "seconds": 0.0
+    },
+    {
+     "step": "connectors, cord and earth out of the box",
+     "did": "not attempted",
+     "why": "Not modelled: the nuts are inside the box's wall, as at the bench",
+     "seconds": 0.0
+    }
+   ],
+   "teardown_s": 75.4,
+   "tack_pa": 500.0,
+   "peak_torque_share": [
+    0.314,
+    0.405,
+    0.392,
+    0.392,
+    0.172,
+    0.413
+   ],
+   "off_plan_mm": 0.0,
+   "deepest_mm": 0.088,
+   "log": [
+    [
+     "tool to lid when the vacuum comes on, mm",
+     0.034
+    ],
+    [
+     "the tool's own error above the base, mm",
+     [
+      -0.007,
+      -0.04,
+      0.0
+     ]
+    ],
+    [
+     "lid's height above first touch when it was let go, mm",
+     -0.012
+    ]
+   ],
+   "wall_s": 351.1,
+   "mm": 1.0,
+   "seed": 2
+  },
+  {
+   "rev": "B",
+   "arm": "ur5e",
+   "sense": "touch",
+   "fault": null,
+   "shift_mm": [
+    -1.9844,
+    -0.2494
+   ],
+   "turn_deg": -0.1292,
+   "build": [
+    {
+     "step": "connectors, cord and earth into the box",
+     "did": "not attempted",
+     "why": "A bench does it before the cell: two hands turn a nut inside a wall while they hold the part outside. In revision B the leads arrive with their plugs on",
+     "seconds": 0.0
+    },
+    {
+     "step": "find the base",
+     "did": "done",
+     "why": "",
+     "from_s": 0.0,
+     "seconds": 8.1,
+     "touches_mm": [
+      0.035,
+      -0.472,
+      -2.021
+     ],
+     "thinks": {
+      "shift_mm": [
+       -2.021,
+       -0.218
+      ],
+      "turn_deg": -0.1344
+     }
+    },
+    {
+     "step": "board in",
+     "did": "",
+     "why": "",
+     "from_s": 8.11,
+     "seconds": 10.1,
+     "corners_mm": [
+      [
+       -0.016,
+       0.011,
+       0.039
+      ],
+      [
+       -0.037,
+       0.011,
+       0.044
+      ],
+      [
+       -0.016,
+       0.049,
+       0.036
+      ],
+      [
+       -0.037,
+       0.049,
+       0.041
+      ]
+     ],
+     "cup_peak_n": 3.5,
+     "pad_push_n": 4.5,
+     "pad_off_mm": [
+      0.027,
+      -0.046
+     ]
+    },
+    {
+     "step": "plug J1",
+     "did": "",
+     "why": "",
+     "from_s": 18.16,
+     "seconds": 6.0,
+     "out_mm": 0.004,
+     "across_mm": [
+      -0.186,
+      0.077
+     ],
+     "press_n": 45.1,
+     "looked_s": 0.0,
+     "bend_mm": 6.3,
+     "board_mm": [
+      [
+       -0.043,
+       0.008,
+       0.037
+      ],
+      [
+       -0.07,
+       0.008,
+       0.041
+      ],
+      [
+       -0.043,
+       0.057,
+       0.04
+      ],
+      [
+       -0.07,
+       0.057,
+       0.044
+      ]
+     ]
+    },
+    {
+     "step": "plug J2",
+     "did": "",
+     "why": "",
+     "from_s": 24.18,
+     "seconds": 4.8,
+     "out_mm": 0.02,
+     "across_mm": [
+      -0.023,
+      -0.103
+     ],
+     "press_n": 45.4,
+     "looked_s": 0.0,
+     "bend_mm": 7.4,
+     "board_mm": [
+      [
+       -0.133,
+       0.032,
+       0.037
+      ],
+      [
+       -0.044,
+       0.032,
+       0.042
+      ],
+      [
+       -0.133,
+       -0.128,
+       0.04
+      ],
+      [
+       -0.044,
+       -0.128,
+       0.045
+      ]
+     ]
+    },
+    {
+     "step": "lid on",
+     "did": "",
+     "why": "",
+     "from_s": 28.95,
+     "seconds": 8.1,
+     "corners_mm": [
+      [
+       0.1905,
+       -0.3577,
+       0.5928
+      ],
+      [
+       -0.192,
+       -0.3582,
+       0.5949
+      ],
+      [
+       0.1896,
+       0.3894,
+       0.5928
+      ],
+      [
+       -0.1928,
+       0.389,
+       0.5949
+      ]
+     ],
+     "stopped_mm": -0.013,
+     "wire_top_mm": 31.2,
+     "wire_over_rim": false
+    },
+    {
+     "step": "lid screws in",
+     "did": "",
+     "why": "",
+     "from_s": 37.02,
+     "seconds": 51.2,
+     "screws": [
+      {
+       "screw": 1,
+       "started": true,
+       "turns": 5.846,
+       "torque_nm": 1.2,
+       "clamp_n": 1500.0,
+       "why": "",
+       "leans_deg": 0.005,
+       "press_n": 0.3,
+       "head_off_mm": -0.029
+      },
+      {
+       "screw": 2,
+       "started": true,
+       "turns": 5.812,
+       "torque_nm": 1.2,
+       "clamp_n": 1500.0,
+       "why": "",
+       "leans_deg": 0.006,
+       "press_n": 0.3,
+       "head_off_mm": -0.014
+      },
+      {
+       "screw": 3,
+       "started": true,
+       "turns": 5.844,
+       "torque_nm": 1.2,
+       "clamp_n": 1500.0,
+       "why": "",
+       "leans_deg": 0.006,
+       "press_n": 0.2,
+       "head_off_mm": -0.031
+      },
+      {
+       "screw": 4,
+       "started": true,
+       "turns": 5.856,
+       "torque_nm": 1.2,
+       "clamp_n": 1500.0,
+       "why": "",
+       "leans_deg": 0.006,
+       "press_n": 0.3,
+       "head_off_mm": -0.028
+      },
+      {
+       "screw": 5,
+       "started": true,
+       "turns": 5.853,
+       "torque_nm": 1.2,
+       "clamp_n": 1500.0,
+       "why": "",
+       "leans_deg": 0.006,
+       "press_n": 0.3,
+       "head_off_mm": -0.021
+      },
+      {
+       "screw": 6,
+       "started": true,
+       "turns": 5.846,
+       "torque_nm": 1.2,
+       "clamp_n": 1500.0,
+       "why": "",
+       "leans_deg": 0.006,
+       "press_n": 0.2,
+       "head_off_mm": -0.027
+      },
+      {
+       "screw": 7,
+       "started": true,
+       "turns": 5.833,
+       "torque_nm": 1.2,
+       "clamp_n": 1500.0,
+       "why": "",
+       "leans_deg": 0.006,
+       "press_n": 0.3,
+       "head_off_mm": -0.025
+      },
+      {
+       "screw": 8,
+       "started": true,
+       "turns": 5.824,
+       "torque_nm": 1.2,
+       "clamp_n": 1500.0,
+       "why": "",
+       "leans_deg": 0.007,
+       "press_n": 0.2,
+       "head_off_mm": -0.025
+      }
+     ],
+     "pad_push_n": 82.1,
+     "pads_touch": 1.0,
+     "lid_pads": [
+      0,
+      12
+     ],
+     "corners_mm": [
+      [
+       0.0091,
+       -0.1827,
+       -0.0134
+      ],
+      [
+       -0.1869,
+       -0.1828,
+       -0.0141
+      ],
+      [
+       0.0089,
+       0.2003,
+       -0.0127
+      ],
+      [
+       -0.1871,
+       0.2002,
+       -0.0134
+      ]
+     ]
+    }
+   ],
+   "built": {
+    "lid_mm": [
+     [
+      0.0091,
+      -0.1827,
+      -0.0134
+     ],
+     [
+      -0.1869,
+      -0.1828,
+      -0.0141
+     ],
+     [
+      0.0089,
+      0.2003,
+      -0.0127
+     ],
+     [
+      -0.1871,
+      0.2002,
+      -0.0134
+     ]
+    ],
+    "board_mm": [
+     [
+      -0.135,
+      0.031,
+      -0.011
+     ],
+     [
+      -0.05,
+      0.031,
+      -0.011
+     ],
+     [
+      -0.135,
+      -0.123,
+      -0.011
+     ],
+     [
+      -0.05,
+      -0.123,
+      -0.011
+     ]
+    ],
+    "plugs_mm": {
+     "J1": [
+      -0.186,
+      -0.055,
+      0.004
+     ],
+     "J2": [
+      -0.024,
+      -0.103,
+      0.02
+     ]
+    },
+    "s": 88.2
+   },
+   "teardown": [
+    {
+     "step": "find the base",
+     "did": "done",
+     "why": "",
+     "from_s": 88.48,
+     "seconds": 7.4,
+     "touches_mm": [
+      -0.007,
+      -0.539,
+      -2.031
+     ],
+     "thinks": {
+      "shift_mm": [
+       -2.03,
+       -0.273
+      ],
+      "turn_deg": -0.1412
+     }
+    },
+    {
+     "step": "lid screws out",
+     "did": "",
+     "why": "",
+     "from_s": 95.93,
+     "seconds": 42.4,
+     "screws": [
+      {
+       "screw": 1,
+       "found": true,
+       "looked_mm": 0.0,
+       "why": "",
+       "from_stand_mm": 0.0
+      },
+      {
+       "screw": 2,
+       "found": true,
+       "looked_mm": 0.0,
+       "why": "",
+       "from_stand_mm": 0.0
+      },
+      {
+       "screw": 3,
+       "found": true,
+       "looked_mm": 0.0,
+       "why": "",
+       "from_stand_mm": 0.0
+      },
+      {
+       "screw": 4,
+       "found": true,
+       "looked_mm": 0.0,
+       "why": "",
+       "from_stand_mm": 0.0
+      },
+      {
+       "screw": 5,
+       "found": true,
+       "looked_mm": 0.0,
+       "why": "",
+       "from_stand_mm": 0.0
+      },
+      {
+       "screw": 6,
+       "found": true,
+       "looked_mm": 0.0,
+       "why": "",
+       "from_stand_mm": 0.0
+      },
+      {
+       "screw": 7,
+       "found": true,
+       "looked_mm": 0.0,
+       "why": "",
+       "from_stand_mm": 0.0
+      },
+      {
+       "screw": 8,
+       "found": true,
+       "looked_mm": 0.0,
+       "why": "",
+       "from_stand_mm": 0.0
+      }
+     ]
+    },
+    {
+     "step": "lid off",
+     "did": "",
+     "why": "",
+     "from_s": 138.31,
+     "seconds": 7.4,
+     "peak_pull_n": 4.0,
+     "rose_mm": 95.3,
+     "board_mm": [
+      [
+       -0.13,
+       0.035,
+       0.037
+      ],
+      [
+       -0.037,
+       0.035,
+       0.041
+      ],
+      [
+       -0.13,
+       -0.132,
+       0.041
+      ],
+      [
+       -0.037,
+       -0.132,
+       0.045
+      ]
+     ]
+    },
+    {
+     "step": "unplug J1",
+     "did": "",
+     "why": "",
+     "from_s": 145.67,
+     "seconds": 4.5,
+     "out_mm": 17.954,
+     "board_rose_mm": 0.15,
+     "parked_mm": [
+      -0.34,
+      0.04,
+      -0.08
+     ],
+     "foot": true
+    },
+    {
+     "step": "unplug J2",
+     "did": "",
+     "why": "",
+     "from_s": 150.19,
+     "seconds": 4.1,
+     "out_mm": 17.041,
+     "board_rose_mm": 0.21,
+     "parked_mm": [
+      -0.19,
+      -0.02,
+      -0.15
+     ],
+     "foot": true
+    },
+    {
+     "step": "board out",
+     "did": "",
+     "why": "",
+     "from_s": 154.29,
+     "seconds": 8.9,
+     "rose_mm": 101.0,
+     "cup_peak_n": 3.2
+    },
+    {
+     "step": "pads and transformers off the board",
+     "did": "not attempted",
+     "why": "Not modelled: pulling a pad off by its edge, and heating 13 joints until the solder melts",
+     "seconds": 0.0
+    },
+    {
+     "step": "connectors, cord and earth out of the box",
+     "did": "not attempted",
+     "why": "Not modelled: the nuts are inside the box's wall, as at the bench",
+     "seconds": 0.0
+    }
+   ],
+   "teardown_s": 75.0,
+   "tack_pa": 500.0,
+   "peak_torque_share": [
+    0.314,
+    0.405,
+    0.392,
+    0.392,
+    0.166,
+    0.413
+   ],
+   "off_plan_mm": 0.0,
+   "deepest_mm": 0.197,
+   "log": [
+    [
+     "tool to lid when the vacuum comes on, mm",
+     0.034
+    ],
+    [
+     "the tool's own error above the base, mm",
+     [
+      -0.008,
+      -0.04,
+      0.0
+     ]
+    ],
+    [
+     "lid's height above first touch when it was let go, mm",
+     -0.013
+    ]
+   ],
+   "wall_s": 414.9,
+   "mm": 2.0,
+   "seed": 0
+  },
+  {
+   "rev": "B",
+   "arm": "ur5e",
+   "sense": "touch",
+   "fault": null,
+   "shift_mm": [
+    1.8741,
+    0.6985
+   ],
+   "turn_deg": 0.0001,
+   "build": [
+    {
+     "step": "connectors, cord and earth into the box",
+     "did": "not attempted",
+     "why": "A bench does it before the cell: two hands turn a nut inside a wall while they hold the part outside. In revision B the leads arrive with their plugs on",
+     "seconds": 0.0
+    },
+    {
+     "step": "find the base",
+     "did": "done",
+     "why": "",
+     "from_s": 0.0,
+     "seconds": 8.6,
+     "touches_mm": [
+      0.74,
+      0.659,
+      1.971
+     ],
+     "thinks": {
+      "shift_mm": [
+       1.971,
+       0.699
+      ],
+      "turn_deg": -0.0215
+     }
+    },
+    {
+     "step": "board in",
+     "did": "",
+     "why": "",
+     "from_s": 8.57,
+     "seconds": 10.1,
+     "corners_mm": [
+      [
+       0.093,
+       0.032,
+       0.014
+      ],
+      [
+       0.121,
+       0.032,
+       0.019
+      ],
+      [
+       0.093,
+       -0.02,
+       0.011
+      ],
+      [
+       0.121,
+       -0.02,
+       0.016
+      ]
+     ],
+     "cup_peak_n": 3.5,
+     "pad_push_n": 4.5,
+     "pad_off_mm": [
+      0.002,
+      0.09
+     ]
+    },
+    {
+     "step": "plug J1",
+     "did": "",
+     "why": "",
+     "from_s": 18.64,
+     "seconds": 6.0,
+     "out_mm": 0.005,
+     "across_mm": [
+      -0.184,
+      -0.049
+     ],
+     "press_n": 45.2,
+     "looked_s": 0.0,
+     "bend_mm": 6.3,
+     "board_mm": [
+      [
+       0.076,
+       0.027,
+       0.012
+      ],
+      [
+       0.092,
+       0.027,
+       0.015
+      ],
+      [
+       0.076,
+       -0.003,
+       0.016
+      ],
+      [
+       0.092,
+       -0.003,
+       0.019
+      ]
+     ]
+    },
+    {
+     "step": "plug J2",
+     "did": "",
+     "why": "",
+     "from_s": 24.65,
+     "seconds": 4.8,
+     "out_mm": 0.01,
+     "across_mm": [
+      -0.011,
+      -0.098
+     ],
+     "press_n": 45.3,
+     "looked_s": 0.0,
+     "bend_mm": 7.4,
+     "board_mm": [
+      [
+       0.001,
+       0.05,
+       0.011
+      ],
+      [
+       0.11,
+       0.05,
+       0.016
+      ],
+      [
+       0.001,
+       -0.146,
+       0.015
+      ],
+      [
+       0.11,
+       -0.146,
+       0.02
+      ]
+     ]
+    },
+    {
+     "step": "lid on",
+     "did": "",
+     "why": "",
+     "from_s": 29.43,
+     "seconds": 8.1,
+     "corners_mm": [
+      [
+       0.1311,
+       -0.0104,
+       0.592
+      ],
+      [
+       0.1354,
+       -0.0104,
+       0.5957
+      ],
+      [
+       0.1311,
+       -0.0188,
+       0.592
+      ],
+      [
+       0.1354,
+       -0.0188,
+       0.5957
+      ]
+     ],
+     "stopped_mm": -0.011,
+     "wire_top_mm": 31.2,
+     "wire_over_rim": false
+    },
+    {
+     "step": "lid screws in",
+     "did": "",
+     "why": "",
+     "from_s": 37.5,
+     "seconds": 51.2,
+     "screws": [
+      {
+       "screw": 1,
+       "started": true,
+       "turns": 5.858,
+       "torque_nm": 1.2,
+       "clamp_n": 1500.0,
+       "why": "",
+       "leans_deg": 0.005,
+       "press_n": 0.3,
+       "head_off_mm": -0.026
+      },
+      {
+       "screw": 2,
+       "started": true,
+       "turns": 5.824,
+       "torque_nm": 1.2,
+       "clamp_n": 1500.0,
+       "why": "",
+       "leans_deg": 0.006,
+       "press_n": 0.3,
+       "head_off_mm": -0.014
+      },
+      {
+       "screw": 3,
+       "started": true,
+       "turns": 5.86,
+       "torque_nm": 1.2,
+       "clamp_n": 1500.0,
+       "why": "",
+       "leans_deg": 0.006,
+       "press_n": 0.2,
+       "head_off_mm": -0.029
+      },
+      {
+       "screw": 4,
+       "started": true,
+       "turns": 5.858,
+       "torque_nm": 1.2,
+       "clamp_n": 1500.0,
+       "why": "",
+       "leans_deg": 0.006,
+       "press_n": 0.3,
+       "head_off_mm": -0.028
+      },
+      {
+       "screw": 5,
+       "started": true,
+       "turns": 5.843,
+       "torque_nm": 1.2,
+       "clamp_n": 1500.0,
+       "why": "",
+       "leans_deg": 0.006,
+       "press_n": 0.3,
+       "head_off_mm": -0.021
+      },
+      {
+       "screw": 6,
+       "started": true,
+       "turns": 5.852,
+       "torque_nm": 1.2,
+       "clamp_n": 1500.0,
+       "why": "",
+       "leans_deg": 0.006,
+       "press_n": 0.2,
+       "head_off_mm": -0.027
+      },
+      {
+       "screw": 7,
+       "started": true,
+       "turns": 5.843,
+       "torque_nm": 1.2,
+       "clamp_n": 1500.0,
+       "why": "",
+       "leans_deg": 0.006,
+       "press_n": 0.3,
+       "head_off_mm": -0.023
+      },
+      {
+       "screw": 8,
+       "started": true,
+       "turns": 5.843,
+       "torque_nm": 1.2,
+       "clamp_n": 1500.0,
+       "why": "",
+       "leans_deg": 0.006,
+       "press_n": 0.2,
+       "head_off_mm": -0.023
+      }
+     ],
+     "pad_push_n": 45.6,
+     "pads_touch": 1.0,
+     "lid_pads": [
+      12,
+      12
+     ],
+     "corners_mm": [
+      [
+       0.1298,
+       -0.0252,
+       -0.0151
+      ],
+      [
+       0.1355,
+       -0.0252,
+       -0.0138
+      ],
+      [
+       0.1298,
+       -0.0363,
+       -0.0148
+      ],
+      [
+       0.1355,
+       -0.0363,
+       -0.0136
+      ]
+     ]
+    }
+   ],
+   "built": {
+    "lid_mm": [
+     [
+      0.1298,
+      -0.0252,
+      -0.0151
+     ],
+     [
+      0.1355,
+      -0.0252,
+      -0.0138
+     ],
+     [
+      0.1298,
+      -0.0363,
+      -0.0148
+     ],
+     [
+      0.1355,
+      -0.0363,
+      -0.0136
+     ]
+    ],
+    "board_mm": [
+     [
+      0.001,
+      0.054,
+      -0.012
+     ],
+     [
+      0.111,
+      0.054,
+      -0.011
+     ],
+     [
+      0.001,
+      -0.145,
+      -0.012
+     ],
+     [
+      0.111,
+      -0.145,
+      -0.011
+     ]
+    ],
+    "plugs_mm": {
+     "J1": [
+      -0.184,
+      -0.149,
+      0.005
+     ],
+     "J2": [
+      -0.011,
+      -0.098,
+      0.01
+     ]
+    },
+    "s": 88.7
+   },
+   "teardown": [
+    {
+     "step": "find the base",
+     "did": "done",
+     "why": "",
+     "from_s": 88.95,
+     "seconds": 7.9,
+     "touches_mm": [
+      0.716,
+      0.7,
+      1.956
+     ],
+     "thinks": {
+      "shift_mm": [
+       1.956,
+       0.708
+      ],
+      "turn_deg": -0.0042
+     }
+    },
+    {
+     "step": "lid screws out",
+     "did": "",
+     "why": "",
+     "from_s": 96.85,
+     "seconds": 42.5,
+     "screws": [
+      {
+       "screw": 1,
+       "found": true,
+       "looked_mm": 0.0,
+       "why": "",
+       "from_stand_mm": 0.0
+      },
+      {
+       "screw": 2,
+       "found": true,
+       "looked_mm": 0.0,
+       "why": "",
+       "from_stand_mm": 0.0
+      },
+      {
+       "screw": 3,
+       "found": true,
+       "looked_mm": 0.0,
+       "why": "",
+       "from_stand_mm": 0.0
+      },
+      {
+       "screw": 4,
+       "found": true,
+       "looked_mm": 0.0,
+       "why": "",
+       "from_stand_mm": 0.0
+      },
+      {
+       "screw": 5,
+       "found": true,
+       "looked_mm": 0.0,
+       "why": "",
+       "from_stand_mm": 0.0
+      },
+      {
+       "screw": 6,
+       "found": true,
+       "looked_mm": 0.0,
+       "why": "",
+       "from_stand_mm": 0.0
+      },
+      {
+       "screw": 7,
+       "found": true,
+       "looked_mm": 0.0,
+       "why": "",
+       "from_stand_mm": 0.0
+      },
+      {
+       "screw": 8,
+       "found": true,
+       "looked_mm": 0.0,
+       "why": "",
+       "from_stand_mm": 0.0
+      }
+     ]
+    },
+    {
+     "step": "lid off",
+     "did": "",
+     "why": "",
+     "from_s": 139.32,
+     "seconds": 7.4,
+     "peak_pull_n": 4.0,
+     "rose_mm": 95.3,
+     "board_mm": [
+      [
+       -0.002,
+       0.053,
+       0.012
+      ],
+      [
+       0.108,
+       0.053,
+       0.016
+      ],
+      [
+       -0.002,
+       -0.147,
+       0.016
+      ],
+      [
+       0.108,
+       -0.147,
+       0.02
+      ]
+     ]
+    },
+    {
+     "step": "unplug J1",
+     "did": "",
+     "why": "",
+     "from_s": 146.67,
+     "seconds": 4.5,
+     "out_mm": 17.935,
+     "board_rose_mm": 0.87,
+     "parked_mm": [
+      -0.21,
+      0.05,
+      -0.1
+     ],
+     "foot": true
+    },
+    {
+     "step": "unplug J2",
+     "did": "",
+     "why": "",
+     "from_s": 151.19,
+     "seconds": 4.1,
+     "out_mm": 17.013,
+     "board_rose_mm": 0.26,
+     "parked_mm": [
+      -0.08,
+      0.01,
+      -0.16
+     ],
+     "foot": true
+    },
+    {
+     "step": "board out",
+     "did": "",
+     "why": "",
+     "from_s": 155.3,
+     "seconds": 8.9,
+     "rose_mm": 101.0,
+     "cup_peak_n": 3.2
+    },
+    {
+     "step": "pads and transformers off the board",
+     "did": "not attempted",
+     "why": "Not modelled: pulling a pad off by its edge, and heating 13 joints until the solder melts",
+     "seconds": 0.0
+    },
+    {
+     "step": "connectors, cord and earth out of the box",
+     "did": "not attempted",
+     "why": "Not modelled: the nuts are inside the box's wall, as at the bench",
+     "seconds": 0.0
+    }
+   ],
+   "teardown_s": 75.5,
+   "tack_pa": 500.0,
+   "peak_torque_share": [
+    0.314,
+    0.405,
+    0.392,
+    0.392,
+    0.169,
+    0.413
+   ],
+   "off_plan_mm": 0.0,
+   "deepest_mm": 0.213,
+   "log": [
+    [
+     "tool to lid when the vacuum comes on, mm",
+     0.034
+    ],
+    [
+     "the tool's own error above the base, mm",
+     [
+      -0.007,
+      -0.04,
+      0.0
+     ]
+    ],
+    [
+     "lid's height above first touch when it was let go, mm",
+     -0.011
+    ]
+   ],
+   "wall_s": 364.2,
+   "mm": 2.0,
+   "seed": 1
+  },
+  {
+   "rev": "B",
+   "arm": "ur5e",
+   "sense": "touch",
+   "fault": null,
+   "shift_mm": [
+    0.0972,
+    1.9976
+   ],
+   "turn_deg": -0.1142,
+   "build": [
+    {
+     "step": "connectors, cord and earth into the box",
+     "did": "not attempted",
+     "why": "A bench does it before the cell: two hands turn a nut inside a wall while they hold the part outside. In revision B the leads arrive with their plugs on",
+     "seconds": 0.0
+    },
+    {
+     "step": "find the base",
+     "did": "done",
+     "why": "",
+     "from_s": 0.0,
+     "seconds": 8.6,
+     "touches_mm": [
+      2.224,
+      1.647,
+      0.178
+     ],
+     "thinks": {
+      "shift_mm": [
+       0.179,
+       1.936
+      ],
+      "turn_deg": -0.153
+     }
+    },
+    {
+     "step": "board in",
+     "did": "",
+     "why": "",
+     "from_s": 8.63,
+     "seconds": 10.1,
+     "corners_mm": [
+      [
+       0.049,
+       0.005,
+       -0.0
+      ],
+      [
+       0.118,
+       0.005,
+       -0.0
+      ],
+      [
+       0.049,
+       -0.12,
+       -0.0
+      ],
+      [
+       0.118,
+       -0.12,
+       -0.0
+      ]
+     ],
+     "cup_peak_n": 3.5,
+     "pad_push_n": 0.0,
+     "pad_off_mm": [
+      -0.048,
+      -0.04
+     ]
+    },
+    {
+     "step": "plug J1",
+     "did": "",
+     "why": "",
+     "from_s": 18.7,
+     "seconds": 6.0,
+     "out_mm": 0.237,
+     "across_mm": [
+      0.282,
+      0.03
+     ],
+     "press_n": 45.5,
+     "looked_s": 0.0,
+     "bend_mm": 6.3,
+     "board_mm": [
+      [
+       -0.181,
+       -0.0,
+       -0.0
+      ],
+      [
+       -0.181,
+       -0.0,
+       -0.0
+      ],
+      [
+       -0.181,
+       -0.0,
+       -0.0
+      ],
+      [
+       -0.181,
+       -0.0,
+       0.0
+      ]
+     ]
+    },
+    {
+     "step": "plug J2",
+     "did": "",
+     "why": "",
+     "from_s": 24.72,
+     "seconds": 4.8,
+     "out_mm": 0.005,
+     "across_mm": [
+      0.039,
+      -0.12
+     ],
+     "press_n": 45.2,
+     "looked_s": 0.0,
+     "bend_mm": 7.4,
+     "board_mm": [
+      [
+       -0.178,
+       -0.0,
+       -0.0
+      ],
+      [
+       -0.169,
+       -0.0,
+       -0.0
+      ],
+      [
+       -0.178,
+       -0.018,
+       -0.0
+      ],
+      [
+       -0.169,
+       -0.018,
+       -0.0
+      ]
+     ]
+    },
+    {
+     "step": "lid on",
+     "did": "",
+     "why": "",
+     "from_s": 29.49,
+     "seconds": 8.1,
+     "corners_mm": [
+      [
+       0.2531,
+       -0.3821,
+       0.5942
+      ],
+      [
+       -0.0717,
+       -0.3824,
+       0.5934
+      ],
+      [
+       0.2525,
+       0.2523,
+       0.5942
+      ],
+      [
+       -0.0723,
+       0.252,
+       0.5934
+      ]
+     ],
+     "stopped_mm": -0.015,
+     "wire_top_mm": 31.2,
+     "wire_over_rim": false
+    },
+    {
+     "step": "lid screws in",
+     "did": "",
+     "why": "",
+     "from_s": 37.55,
+     "seconds": 51.2,
+     "screws": [
+      {
+       "screw": 1,
+       "started": true,
+       "turns": 5.861,
+       "torque_nm": 1.2,
+       "clamp_n": 1500.0,
+       "why": "",
+       "leans_deg": 0.014,
+       "press_n": 0.3,
+       "head_off_mm": -0.028
+      },
+      {
+       "screw": 2,
+       "started": true,
+       "turns": 5.813,
+       "torque_nm": 1.2,
+       "clamp_n": 1500.0,
+       "why": "",
+       "leans_deg": 0.006,
+       "press_n": 0.3,
+       "head_off_mm": -0.009
+      },
+      {
+       "screw": 3,
+       "started": true,
+       "turns": 5.862,
+       "torque_nm": 1.2,
+       "clamp_n": 1500.0,
+       "why": "",
+       "leans_deg": 0.006,
+       "press_n": 0.2,
+       "head_off_mm": -0.028
+      },
+      {
+       "screw": 4,
+       "started": true,
+       "turns": 5.847,
+       "torque_nm": 1.2,
+       "clamp_n": 1500.0,
+       "why": "",
+       "leans_deg": 0.006,
+       "press_n": 0.3,
+       "head_off_mm": -0.029
+      },
+      {
+       "screw": 5,
+       "started": true,
+       "turns": 5.848,
+       "torque_nm": 1.2,
+       "clamp_n": 1500.0,
+       "why": "",
+       "leans_deg": 0.006,
+       "press_n": 0.3,
+       "head_off_mm": -0.021
+      },
+      {
+       "screw": 6,
+       "started": true,
+       "turns": 5.854,
+       "torque_nm": 1.2,
+       "clamp_n": 1500.0,
+       "why": "",
+       "leans_deg": 0.006,
+       "press_n": 0.2,
+       "head_off_mm": -0.024
+      },
+      {
+       "screw": 7,
+       "started": true,
+       "turns": 5.836,
+       "torque_nm": 1.2,
+       "clamp_n": 1500.0,
+       "why": "",
+       "leans_deg": 0.008,
+       "press_n": 0.3,
+       "head_off_mm": -0.025
+      },
+      {
+       "screw": 8,
+       "started": true,
+       "turns": 5.846,
+       "torque_nm": 1.2,
+       "clamp_n": 1500.0,
+       "why": "",
+       "leans_deg": 0.007,
+       "press_n": 0.2,
+       "head_off_mm": -0.023
+      }
+     ],
+     "pad_push_n": -4.3,
+     "pads_touch": 0.0,
+     "lid_pads": [
+      0,
+      12
+     ],
+     "corners_mm": [
+      [
+       0.0722,
+       -0.2109,
+       -0.0143
+      ],
+      [
+       -0.0684,
+       -0.2109,
+       -0.0134
+      ],
+      [
+       0.0721,
+       0.0638,
+       -0.0132
+      ],
+      [
+       -0.0685,
+       0.0637,
+       -0.0123
+      ]
+     ]
+    }
+   ],
+   "built": {
+    "lid_mm": [
+     [
+      0.0722,
+      -0.2109,
+      -0.0143
+     ],
+     [
+      -0.0684,
+      -0.2109,
+      -0.0134
+     ],
+     [
+      0.0721,
+      0.0638,
+      -0.0132
+     ],
+     [
+      -0.0685,
+      0.0637,
+      -0.0123
+     ]
+    ],
+    "board_mm": [
+     [
+      -0.179,
+      0.001,
+      -0.012
+     ],
+     [
+      -0.173,
+      0.001,
+      -0.011
+     ],
+     [
+      -0.179,
+      -0.011,
+      -0.011
+     ],
+     [
+      -0.173,
+      -0.011,
+      -0.01
+     ]
+    ],
+    "plugs_mm": {
+     "J1": [
+      0.282,
+      -0.141,
+      0.237
+     ],
+     "J2": [
+      0.037,
+      -0.119,
+      0.005
+     ]
+    },
+    "s": 88.7
+   },
+   "teardown": [
+    {
+     "step": "find the base",
+     "did": "done",
+     "why": "",
+     "from_s": 88.98,
+     "seconds": 8.0,
+     "touches_mm": [
+      2.205,
+      1.792,
+      0.083
+     ],
+     "thinks": {
+      "shift_mm": [
+       0.084,
+       1.999
+      ],
+      "turn_deg": -0.1097
+     }
+    },
+    {
+     "step": "lid screws out",
+     "did": "",
+     "why": "",
+     "from_s": 96.95,
+     "seconds": 42.5,
+     "screws": [
+      {
+       "screw": 1,
+       "found": true,
+       "looked_mm": 0.0,
+       "why": "",
+       "from_stand_mm": 0.0
+      },
+      {
+       "screw": 2,
+       "found": true,
+       "looked_mm": 0.0,
+       "why": "",
+       "from_stand_mm": 0.0
+      },
+      {
+       "screw": 3,
+       "found": true,
+       "looked_mm": 0.0,
+       "why": "",
+       "from_stand_mm": 0.0
+      },
+      {
+       "screw": 4,
+       "found": true,
+       "looked_mm": 0.0,
+       "why": "",
+       "from_stand_mm": 0.0
+      },
+      {
+       "screw": 5,
+       "found": true,
+       "looked_mm": 0.0,
+       "why": "",
+       "from_stand_mm": 0.0
+      },
+      {
+       "screw": 6,
+       "found": true,
+       "looked_mm": 0.0,
+       "why": "",
+       "from_stand_mm": 0.0
+      },
+      {
+       "screw": 7,
+       "found": true,
+       "looked_mm": 0.0,
+       "why": "",
+       "from_stand_mm": 0.0
+      },
+      {
+       "screw": 8,
+       "found": true,
+       "looked_mm": 0.0,
+       "why": "",
+       "from_stand_mm": 0.0
+      }
+     ]
+    },
+    {
+     "step": "lid off",
+     "did": "",
+     "why": "",
+     "from_s": 139.43,
+     "seconds": 7.3,
+     "peak_pull_n": 4.0,
+     "rose_mm": 95.3,
+     "board_mm": [
+      [
+       -0.178,
+       0.005,
+       -0.0
+      ],
+      [
+       -0.165,
+       0.005,
+       -0.0
+      ],
+      [
+       -0.178,
+       -0.018,
+       -0.0
+      ],
+      [
+       -0.165,
+       -0.018,
+       -0.0
+      ]
+     ]
+    },
+    {
+     "step": "unplug J1",
+     "did": "",
+     "why": "",
+     "from_s": 146.78,
+     "seconds": 4.5,
+     "out_mm": 18.181,
+     "board_rose_mm": 0.0,
+     "parked_mm": [
+      0.07,
+      0.03,
+      0.13
+     ],
+     "foot": true
+    },
+    {
+     "step": "unplug J2",
+     "did": "",
+     "why": "",
+     "from_s": 151.3,
+     "seconds": 4.1,
+     "out_mm": 16.968,
+     "board_rose_mm": 0.0,
+     "parked_mm": [
+      -0.14,
+      0.02,
+      -0.2
+     ],
+     "foot": true
+    },
+    {
+     "step": "board out",
+     "did": "",
+     "why": "",
+     "from_s": 155.41,
+     "seconds": 8.9,
+     "rose_mm": 101.0,
+     "cup_peak_n": 3.1
+    },
+    {
+     "step": "pads and transformers off the board",
+     "did": "not attempted",
+     "why": "Not modelled: pulling a pad off by its edge, and heating 13 joints until the solder melts",
+     "seconds": 0.0
+    },
+    {
+     "step": "connectors, cord and earth out of the box",
+     "did": "not attempted",
+     "why": "Not modelled: the nuts are inside the box's wall, as at the bench",
+     "seconds": 0.0
+    }
+   ],
+   "teardown_s": 75.6,
+   "tack_pa": 500.0,
+   "peak_torque_share": [
+    0.314,
+    0.405,
+    0.392,
+    0.392,
+    0.172,
+    0.413
+   ],
+   "off_plan_mm": 0.0,
+   "deepest_mm": 0.115,
+   "log": [
+    [
+     "tool to lid when the vacuum comes on, mm",
+     0.034
+    ],
+    [
+     "the tool's own error above the base, mm",
+     [
+      -0.007,
+      -0.04,
+      0.0
+     ]
+    ],
+    [
+     "lid's height above first touch when it was let go, mm",
+     -0.015
+    ]
+   ],
+   "wall_s": 312.0,
+   "mm": 2.0,
+   "seed": 2
+  },
+  {
+   "rev": "B",
+   "arm": "ur5e",
+   "sense": "touch",
+   "fault": null,
+   "shift_mm": [
+    -2.9766,
+    -0.3741
+   ],
+   "turn_deg": -0.1938,
+   "build": [
+    {
+     "step": "connectors, cord and earth into the box",
+     "did": "not attempted",
+     "why": "A bench does it before the cell: two hands turn a nut inside a wall while they hold the part outside. In revision B the leads arrive with their plugs on",
+     "seconds": 0.0
+    },
+    {
+     "step": "find the base",
+     "did": "done",
+     "why": "",
+     "from_s": 0.0,
+     "seconds": 8.0,
+     "touches_mm": [
+      0.034,
+      -0.714,
+      -2.985
+     ],
+     "thinks": {
+      "shift_mm": [
+       -2.984,
+       -0.339
+      ],
+      "turn_deg": -0.1984
+     }
+    },
+    {
+     "step": "board in",
+     "did": "",
+     "why": "",
+     "from_s": 8.01,
+     "seconds": 10.1,
+     "corners_mm": [
+      [
+       0.013,
+       0.013,
+       0.039
+      ],
+      [
+       -0.01,
+       0.013,
+       0.044
+      ],
+      [
+       0.013,
+       0.055,
+       0.036
+      ],
+      [
+       -0.01,
+       0.055,
+       0.041
+      ]
+     ],
+     "cup_peak_n": 3.5,
+     "pad_push_n": 4.5,
+     "pad_off_mm": [
+      0.027,
+      -0.046
+     ]
+    },
+    {
+     "step": "plug J1",
+     "did": "",
+     "why": "",
+     "from_s": 18.06,
+     "seconds": 6.0,
+     "out_mm": 0.004,
+     "across_mm": [
+      -0.186,
+      -0.022
+     ],
+     "press_n": 45.1,
+     "looked_s": 0.0,
+     "bend_mm": 6.3,
+     "board_mm": [
+      [
+       -0.007,
+       0.007,
+       0.037
+      ],
+      [
+       -0.039,
+       0.007,
+       0.04
+      ],
+      [
+       -0.007,
+       0.063,
+       0.041
+      ],
+      [
+       -0.039,
+       0.063,
+       0.044
+      ]
+     ]
+    },
+    {
+     "step": "plug J2",
+     "did": "",
+     "why": "",
+     "from_s": 24.07,
+     "seconds": 4.8,
+     "out_mm": 0.007,
+     "across_mm": [
+      -0.008,
+      -0.096
+     ],
+     "press_n": 45.4,
+     "looked_s": 0.0,
+     "bend_mm": 7.4,
+     "board_mm": [
+      [
+       -0.115,
+       0.042,
+       0.036
+      ],
+      [
+       -0.013,
+       0.042,
+       0.042
+      ],
+      [
+       -0.115,
+       -0.142,
+       0.039
+      ],
+      [
+       -0.013,
+       -0.142,
+       0.045
+      ]
+     ]
+    },
+    {
+     "step": "lid on",
+     "did": "",
+     "why": "",
+     "from_s": 28.85,
+     "seconds": 8.1,
+     "corners_mm": [
+      [
+       0.2354,
+       -0.4642,
+       0.5958
+      ],
+      [
+       -0.2417,
+       -0.4648,
+       0.5919
+      ],
+      [
+       0.2342,
+       0.4679,
+       0.5958
+      ],
+      [
+       -0.243,
+       0.4673,
+       0.5919
+      ]
+     ],
+     "stopped_mm": -0.014,
+     "wire_top_mm": 31.2,
+     "wire_over_rim": false
+    },
+    {
+     "step": "lid screws in",
+     "did": "",
+     "why": "",
+     "from_s": 36.92,
+     "seconds": 51.2,
+     "screws": [
+      {
+       "screw": 1,
+       "started": true,
+       "turns": 5.806,
+       "torque_nm": 1.2,
+       "clamp_n": 1500.0,
+       "why": "",
+       "leans_deg": 0.053,
+       "press_n": 0.5,
+       "head_off_mm": -0.026
+      },
+      {
+       "screw": 2,
+       "started": true,
+       "turns": 5.812,
+       "torque_nm": 1.2,
+       "clamp_n": 1500.0,
+       "why": "",
+       "leans_deg": 0.006,
+       "press_n": 0.3,
+       "head_off_mm": -0.016
+      },
+      {
+       "screw": 3,
+       "started": true,
+       "turns": 5.829,
+       "torque_nm": 1.2,
+       "clamp_n": 1500.0,
+       "why": "",
+       "leans_deg": 0.006,
+       "press_n": 0.2,
+       "head_off_mm": -0.028
+      },
+      {
+       "screw": 4,
+       "started": true,
+       "turns": 5.851,
+       "torque_nm": 1.2,
+       "clamp_n": 1500.0,
+       "why": "",
+       "leans_deg": 0.014,
+       "press_n": 0.3,
+       "head_off_mm": -0.029
+      },
+      {
+       "screw": 5,
+       "started": true,
+       "turns": 5.848,
+       "torque_nm": 1.2,
+       "clamp_n": 1500.0,
+       "why": "",
+       "leans_deg": 0.006,
+       "press_n": 0.3,
+       "head_off_mm": -0.02
+      },
+      {
+       "screw": 6,
+       "started": true,
+       "turns": 5.831,
+       "torque_nm": 1.2,
+       "clamp_n": 1500.0,
+       "why": "",
+       "leans_deg": 0.006,
+       "press_n": 0.2,
+       "head_off_mm": -0.028
+      },
+      {
+       "screw": 7,
+       "started": true,
+       "turns": 5.803,
+       "torque_nm": 1.2,
+       "clamp_n": 1500.0,
+       "why": "",
+       "leans_deg": 0.064,
+       "press_n": 0.6,
+       "head_off_mm": -0.024
+      },
+      {
+       "screw": 8,
+       "started": true,
+       "turns": 5.809,
+       "torque_nm": 1.2,
+       "clamp_n": 1500.0,
+       "why": "",
+       "leans_deg": 0.008,
+       "press_n": 0.2,
+       "head_off_mm": -0.023
+      }
+     ],
+     "pad_push_n": 81.7,
+     "pads_touch": 1.0,
+     "lid_pads": [
+      0,
+      12
+     ],
+     "corners_mm": [
+      [
+       0.0925,
+       -0.2833,
+       -0.0135
+      ],
+      [
+       -0.1991,
+       -0.2836,
+       -0.013
+      ],
+      [
+       0.092,
+       0.2863,
+       -0.0131
+      ],
+      [
+       -0.1995,
+       0.286,
+       -0.0126
+      ]
+     ]
+    }
+   ],
+   "built": {
+    "lid_mm": [
+     [
+      0.0925,
+      -0.2833,
+      -0.0135
+     ],
+     [
+      -0.1991,
+      -0.2836,
+      -0.013
+     ],
+     [
+      0.092,
+      0.2863,
+      -0.0131
+     ],
+     [
+      -0.1995,
+      0.286,
+      -0.0126
+     ]
+    ],
+    "board_mm": [
+     [
+      -0.116,
+      0.051,
+      -0.011
+     ],
+     [
+      -0.01,
+      0.051,
+      -0.011
+     ],
+     [
+      -0.116,
+      -0.141,
+      -0.011
+     ],
+     [
+      -0.01,
+      -0.141,
+      -0.01
+     ]
+    ],
+    "plugs_mm": {
+     "J1": [
+      -0.187,
+      -0.127,
+      0.004
+     ],
+     "J2": [
+      -0.008,
+      -0.097,
+      0.007
+     ]
+    },
+    "s": 88.1
+   },
+   "teardown": [
+    {
+     "step": "find the base",
+     "did": "done",
+     "why": "",
+     "from_s": 88.36,
+     "seconds": 7.4,
+     "touches_mm": [
+      -0.008,
+      -0.781,
+      -2.995
+     ],
+     "thinks": {
+      "shift_mm": [
+       -2.994,
+       -0.394
+      ],
+      "turn_deg": -0.2052
+     }
+    },
+    {
+     "step": "lid screws out",
+     "did": "",
+     "why": "",
+     "from_s": 95.72,
+     "seconds": 42.4,
+     "screws": [
+      {
+       "screw": 1,
+       "found": true,
+       "looked_mm": 0.0,
+       "why": "",
+       "from_stand_mm": 0.0
+      },
+      {
+       "screw": 2,
+       "found": true,
+       "looked_mm": 0.0,
+       "why": "",
+       "from_stand_mm": 0.0
+      },
+      {
+       "screw": 3,
+       "found": true,
+       "looked_mm": 0.0,
+       "why": "",
+       "from_stand_mm": 0.0
+      },
+      {
+       "screw": 4,
+       "found": true,
+       "looked_mm": 0.0,
+       "why": "",
+       "from_stand_mm": 0.0
+      },
+      {
+       "screw": 5,
+       "found": true,
+       "looked_mm": 0.0,
+       "why": "",
+       "from_stand_mm": 0.0
+      },
+      {
+       "screw": 6,
+       "found": true,
+       "looked_mm": 0.0,
+       "why": "",
+       "from_stand_mm": 0.0
+      },
+      {
+       "screw": 7,
+       "found": true,
+       "looked_mm": 0.0,
+       "why": "",
+       "from_stand_mm": 0.0
+      },
+      {
+       "screw": 8,
+       "found": true,
+       "looked_mm": 0.0,
+       "why": "",
+       "from_stand_mm": 0.0
+      }
+     ]
+    },
+    {
+     "step": "lid off",
+     "did": "",
+     "why": "",
+     "from_s": 138.07,
+     "seconds": 7.4,
+     "peak_pull_n": 4.0,
+     "rose_mm": 95.3,
+     "board_mm": [
+      [
+       -0.116,
+       0.044,
+       0.037
+      ],
+      [
+       -0.014,
+       0.044,
+       0.041
+      ],
+      [
+       -0.116,
+       -0.141,
+       0.041
+      ],
+      [
+       -0.014,
+       -0.141,
+       0.045
+      ]
+     ]
+    },
+    {
+     "step": "unplug J1",
+     "did": "",
+     "why": "",
+     "from_s": 145.43,
+     "seconds": 4.5,
+     "out_mm": 17.954,
+     "board_rose_mm": 0.15,
+     "parked_mm": [
+      -0.32,
+      0.04,
+      -0.08
+     ],
+     "foot": true
+    },
+    {
+     "step": "unplug J2",
+     "did": "",
+     "why": "",
+     "from_s": 149.95,
+     "seconds": 4.1,
+     "out_mm": 17.021,
+     "board_rose_mm": 0.07,
+     "parked_mm": [
+      -0.16,
+      -0.02,
+      -0.16
+     ],
+     "foot": true
+    },
+    {
+     "step": "board out",
+     "did": "",
+     "why": "",
+     "from_s": 154.06,
+     "seconds": 8.9,
+     "rose_mm": 101.0,
+     "cup_peak_n": 3.2
+    },
+    {
+     "step": "pads and transformers off the board",
+     "did": "not attempted",
+     "why": "Not modelled: pulling a pad off by its edge, and heating 13 joints until the solder melts",
+     "seconds": 0.0
+    },
+    {
+     "step": "connectors, cord and earth out of the box",
+     "did": "not attempted",
+     "why": "Not modelled: the nuts are inside the box's wall, as at the bench",
+     "seconds": 0.0
+    }
+   ],
+   "teardown_s": 74.8,
+   "tack_pa": 500.0,
+   "peak_torque_share": [
+    0.314,
+    0.405,
+    0.392,
+    0.392,
+    0.168,
+    0.814
+   ],
+   "off_plan_mm": 0.0,
+   "deepest_mm": 0.117,
+   "log": [
+    [
+     "tool to lid when the vacuum comes on, mm",
+     0.034
+    ],
+    [
+     "the tool's own error above the base, mm",
+     [
+      -0.008,
+      -0.04,
+      0.0
+     ]
+    ],
+    [
+     "lid's height above first touch when it was let go, mm",
+     -0.014
+    ]
+   ],
+   "wall_s": 385.3,
+   "mm": 3.0,
+   "seed": 0
+  },
+  {
+   "rev": "B",
+   "arm": "ur5e",
+   "sense": "touch",
+   "fault": null,
+   "shift_mm": [
+    2.8111,
+    1.0477
+   ],
+   "turn_deg": 0.0001,
+   "build": [
+    {
+     "step": "connectors, cord and earth into the box",
+     "did": "not attempted",
+     "why": "A bench does it before the cell: two hands turn a nut inside a wall while they hold the part outside. In revision B the leads arrive with their plugs on",
+     "seconds": 0.0
+    },
+    {
+     "step": "find the base",
+     "did": "done",
+     "why": "",
+     "from_s": 0.0,
+     "seconds": 8.7,
+     "touches_mm": [
+      1.062,
+      0.982,
+      2.856
+     ],
+     "thinks": {
+      "shift_mm": [
+       2.856,
+       1.022
+      ],
+      "turn_deg": -0.0214
+     }
+    },
+    {
+     "step": "board in",
+     "did": "",
+     "why": "",
+     "from_s": 8.7,
+     "seconds": 10.1,
+     "corners_mm": [
+      [
+       0.041,
+       0.003,
+       0.014
+      ],
+      [
+       0.067,
+       0.003,
+       0.019
+      ],
+      [
+       0.041,
+       -0.045,
+       0.011
+      ],
+      [
+       0.067,
+       -0.045,
+       0.016
+      ]
+     ],
+     "cup_peak_n": 3.5,
+     "pad_push_n": 4.5,
+     "pad_off_mm": [
+      0.002,
+      0.09
+     ]
+    },
+    {
+     "step": "plug J1",
+     "did": "",
+     "why": "",
+     "from_s": 18.76,
+     "seconds": 6.0,
+     "out_mm": 0.005,
+     "across_mm": [
+      -0.185,
+      -0.044
+     ],
+     "press_n": 45.2,
+     "looked_s": 0.0,
+     "bend_mm": 6.3,
+     "board_mm": [
+      [
+       0.022,
+       0.0,
+       0.012
+      ],
+      [
+       0.044,
+       0.0,
+       0.015
+      ],
+      [
+       0.022,
+       -0.041,
+       0.016
+      ],
+      [
+       0.044,
+       -0.041,
+       0.019
+      ]
+     ]
+    },
+    {
+     "step": "plug J2",
+     "did": "",
+     "why": "",
+     "from_s": 24.77,
+     "seconds": 4.8,
+     "out_mm": 0.014,
+     "across_mm": [
+      -0.009,
+      -0.097
+     ],
+     "press_n": 45.1,
+     "looked_s": 0.0,
+     "bend_mm": 7.4,
+     "board_mm": [
+      [
+       -0.045,
+       0.032,
+       0.012
+      ],
+      [
+       0.067,
+       0.032,
+       0.016
+      ],
+      [
+       -0.045,
+       -0.172,
+       0.016
+      ],
+      [
+       0.067,
+       -0.172,
+       0.02
+      ]
+     ]
+    },
+    {
+     "step": "lid on",
+     "did": "",
+     "why": "",
+     "from_s": 29.55,
+     "seconds": 8.1,
+     "corners_mm": [
+      [
+       0.0786,
+       -0.0359,
+       0.5939
+      ],
+      [
+       0.0843,
+       -0.0359,
+       0.5938
+      ],
+      [
+       0.0786,
+       -0.047,
+       0.5939
+      ],
+      [
+       0.0843,
+       -0.047,
+       0.5938
+      ]
+     ],
+     "stopped_mm": -0.012,
+     "wire_top_mm": 31.2,
+     "wire_over_rim": false
+    },
+    {
+     "step": "lid screws in",
+     "did": "",
+     "why": "",
+     "from_s": 37.62,
+     "seconds": 51.2,
+     "screws": [
+      {
+       "screw": 1,
+       "started": true,
+       "turns": 5.863,
+       "torque_nm": 1.2,
+       "clamp_n": 1500.0,
+       "why": "",
+       "leans_deg": 0.005,
+       "press_n": 0.3,
+       "head_off_mm": -0.025
+      },
+      {
+       "screw": 2,
+       "started": true,
+       "turns": 5.824,
+       "torque_nm": 1.2,
+       "clamp_n": 1500.0,
+       "why": "",
+       "leans_deg": 0.006,
+       "press_n": 0.3,
+       "head_off_mm": -0.012
+      },
+      {
+       "screw": 3,
+       "started": true,
+       "turns": 5.865,
+       "torque_nm": 1.2,
+       "clamp_n": 1500.0,
+       "why": "",
+       "leans_deg": 0.006,
+       "press_n": 0.2,
+       "head_off_mm": -0.028
+      },
+      {
+       "screw": 4,
+       "started": true,
+       "turns": 5.863,
+       "torque_nm": 1.2,
+       "clamp_n": 1500.0,
+       "why": "",
+       "leans_deg": 0.006,
+       "press_n": 0.3,
+       "head_off_mm": -0.027
+      },
+      {
+       "screw": 5,
+       "started": true,
+       "turns": 5.848,
+       "torque_nm": 1.2,
+       "clamp_n": 1500.0,
+       "why": "",
+       "leans_deg": 0.006,
+       "press_n": 0.3,
+       "head_off_mm": -0.02
+      },
+      {
+       "screw": 6,
+       "started": true,
+       "turns": 5.857,
+       "torque_nm": 1.2,
+       "clamp_n": 1500.0,
+       "why": "",
+       "leans_deg": 0.006,
+       "press_n": 0.2,
+       "head_off_mm": -0.026
+      },
+      {
+       "screw": 7,
+       "started": true,
+       "turns": 5.848,
+       "torque_nm": 1.2,
+       "clamp_n": 1500.0,
+       "why": "",
+       "leans_deg": 0.006,
+       "press_n": 0.3,
+       "head_off_mm": -0.023
+      },
+      {
+       "screw": 8,
+       "started": true,
+       "turns": 5.848,
+       "torque_nm": 1.2,
+       "clamp_n": 1500.0,
+       "why": "",
+       "leans_deg": 0.006,
+       "press_n": 0.2,
+       "head_off_mm": -0.023
+      }
+     ],
+     "pad_push_n": 44.8,
+     "pads_touch": 1.0,
+     "lid_pads": [
+      12,
+      12
+     ],
+     "corners_mm": [
+      [
+       0.0772,
+       -0.0492,
+       -0.0145
+      ],
+      [
+       0.083,
+       -0.0492,
+       -0.013
+      ],
+      [
+       0.0772,
+       -0.0606,
+       -0.0143
+      ],
+      [
+       0.083,
+       -0.0606,
+       -0.0129
+      ]
+     ]
+    }
+   ],
+   "built": {
+    "lid_mm": [
+     [
+      0.0772,
+      -0.0492,
+      -0.0145
+     ],
+     [
+      0.083,
+      -0.0492,
+      -0.013
+     ],
+     [
+      0.0772,
+      -0.0606,
+      -0.0143
+     ],
+     [
+      0.083,
+      -0.0606,
+      -0.0129
+     ]
+    ],
+    "board_mm": [
+     [
+      -0.046,
+      0.035,
+      -0.012
+     ],
+     [
+      0.068,
+      0.035,
+      -0.011
+     ],
+     [
+      -0.046,
+      -0.17,
+      -0.012
+     ],
+     [
+      0.068,
+      -0.17,
+      -0.011
+     ]
+    ],
+    "plugs_mm": {
+     "J1": [
+      -0.186,
+      -0.137,
+      0.005
+     ],
+     "J2": [
+      -0.003,
+      -0.095,
+      0.013
+     ]
+    },
+    "s": 88.8
+   },
+   "teardown": [
+    {
+     "step": "find the base",
+     "did": "done",
+     "why": "",
+     "from_s": 89.07,
+     "seconds": 8.0,
+     "touches_mm": [
+      1.038,
+      1.023,
+      2.841
+     ],
+     "thinks": {
+      "shift_mm": [
+       2.841,
+       1.031
+      ],
+      "turn_deg": -0.0042
+     }
+    },
+    {
+     "step": "lid screws out",
+     "did": "",
+     "why": "",
+     "from_s": 97.1,
+     "seconds": 42.5,
+     "screws": [
+      {
+       "screw": 1,
+       "found": true,
+       "looked_mm": 0.0,
+       "why": "",
+       "from_stand_mm": 0.0
+      },
+      {
+       "screw": 2,
+       "found": true,
+       "looked_mm": 0.0,
+       "why": "",
+       "from_stand_mm": 0.0
+      },
+      {
+       "screw": 3,
+       "found": true,
+       "looked_mm": 0.0,
+       "why": "",
+       "from_stand_mm": 0.0
+      },
+      {
+       "screw": 4,
+       "found": true,
+       "looked_mm": 0.0,
+       "why": "",
+       "from_stand_mm": 0.0
+      },
+      {
+       "screw": 5,
+       "found": true,
+       "looked_mm": 0.0,
+       "why": "",
+       "from_stand_mm": 0.0
+      },
+      {
+       "screw": 6,
+       "found": true,
+       "looked_mm": 0.0,
+       "why": "",
+       "from_stand_mm": 0.0
+      },
+      {
+       "screw": 7,
+       "found": true,
+       "looked_mm": 0.0,
+       "why": "",
+       "from_stand_mm": 0.0
+      },
+      {
+       "screw": 8,
+       "found": true,
+       "looked_mm": 0.0,
+       "why": "",
+       "from_stand_mm": 0.0
+      }
+     ]
+    },
+    {
+     "step": "lid off",
+     "did": "",
+     "why": "",
+     "from_s": 139.59,
+     "seconds": 7.4,
+     "peak_pull_n": 3.9,
+     "rose_mm": 95.3,
+     "board_mm": [
+      [
+       -0.05,
+       0.04,
+       0.012
+      ],
+      [
+       0.067,
+       0.04,
+       0.016
+      ],
+      [
+       -0.05,
+       -0.172,
+       0.016
+      ],
+      [
+       0.067,
+       -0.172,
+       0.02
+      ]
+     ]
+    },
+    {
+     "step": "unplug J1",
+     "did": "",
+     "why": "",
+     "from_s": 146.94,
+     "seconds": 4.5,
+     "out_mm": 17.933,
+     "board_rose_mm": 1.0,
+     "parked_mm": [
+      -0.25,
+      0.03,
+      -0.1
+     ],
+     "foot": true
+    },
+    {
+     "step": "unplug J2",
+     "did": "",
+     "why": "",
+     "from_s": 151.46,
+     "seconds": 4.1,
+     "out_mm": 17.007,
+     "board_rose_mm": 0.27,
+     "parked_mm": [
+      -0.1,
+      -0.01,
+      -0.18
+     ],
+     "foot": true
+    },
+    {
+     "step": "board out",
+     "did": "",
+     "why": "",
+     "from_s": 155.57,
+     "seconds": 8.9,
+     "rose_mm": 101.0,
+     "cup_peak_n": 3.2
+    },
+    {
+     "step": "pads and transformers off the board",
+     "did": "not attempted",
+     "why": "Not modelled: pulling a pad off by its edge, and heating 13 joints until the solder melts",
+     "seconds": 0.0
+    },
+    {
+     "step": "connectors, cord and earth out of the box",
+     "did": "not attempted",
+     "why": "Not modelled: the nuts are inside the box's wall, as at the bench",
+     "seconds": 0.0
+    }
+   ],
+   "teardown_s": 75.7,
+   "tack_pa": 500.0,
+   "peak_torque_share": [
+    0.314,
+    0.405,
+    0.392,
+    0.392,
+    0.168,
+    0.413
+   ],
+   "off_plan_mm": 0.0,
+   "deepest_mm": 0.165,
+   "log": [
+    [
+     "tool to lid when the vacuum comes on, mm",
+     0.034
+    ],
+    [
+     "the tool's own error above the base, mm",
+     [
+      -0.007,
+      -0.04,
+      0.0
+     ]
+    ],
+    [
+     "lid's height above first touch when it was let go, mm",
+     -0.012
+    ]
+   ],
+   "wall_s": 358.8,
+   "mm": 3.0,
+   "seed": 1
+  },
+  {
+   "rev": "B",
+   "arm": "ur5e",
+   "sense": "touch",
+   "fault": null,
+   "shift_mm": [
+    0.1458,
+    2.9965
+   ],
+   "turn_deg": -0.1714,
+   "build": [
+    {
+     "step": "connectors, cord and earth into the box",
+     "did": "not attempted",
+     "why": "A bench does it before the cell: two hands turn a nut inside a wall while they hold the part outside. In revision B the leads arrive with their plugs on",
+     "seconds": 0.0
+    },
+    {
+     "step": "find the base",
+     "did": "done",
+     "why": "",
+     "from_s": 0.0,
+     "seconds": 8.8,
+     "touches_mm": [
+      3.344,
+      2.6,
+      0.256
+     ],
+     "thinks": {
+      "shift_mm": [
+       0.257,
+       2.973
+      ],
+      "turn_deg": -0.1972
+     }
+    },
+    {
+     "step": "board in",
+     "did": "",
+     "why": "",
+     "from_s": 8.8,
+     "seconds": 10.1,
+     "corners_mm": [
+      [
+       0.094,
+       0.02,
+       -0.0
+      ],
+      [
+       0.135,
+       0.02,
+       -0.0
+      ],
+      [
+       0.094,
+       -0.054,
+       -0.0
+      ],
+      [
+       0.135,
+       -0.054,
+       -0.0
+      ]
+     ],
+     "cup_peak_n": 3.5,
+     "pad_push_n": 0.0,
+     "pad_off_mm": [
+      -0.048,
+      -0.04
+     ]
+    },
+    {
+     "step": "plug J1",
+     "did": "",
+     "why": "",
+     "from_s": 18.88,
+     "seconds": 6.0,
+     "out_mm": 0.011,
+     "across_mm": [
+      -0.169,
+      0.016
+     ],
+     "press_n": 45.5,
+     "looked_s": 0.0,
+     "bend_mm": 6.3,
+     "board_mm": [
+      [
+       -0.181,
+       -0.003,
+       -0.0
+      ],
+      [
+       -0.181,
+       -0.003,
+       -0.0
+      ],
+      [
+       -0.181,
+       -0.003,
+       -0.0
+      ],
+      [
+       -0.181,
+       -0.003,
+       -0.0
+      ]
+     ]
+    },
+    {
+     "step": "plug J2",
+     "did": "",
+     "why": "",
+     "from_s": 24.89,
+     "seconds": 4.8,
+     "out_mm": 0.002,
+     "across_mm": [
+      0.043,
+      -0.119
+     ],
+     "press_n": 45.2,
+     "looked_s": 0.0,
+     "bend_mm": 7.4,
+     "board_mm": [
+      [
+       -0.178,
+       -0.003,
+       -0.001
+      ],
+      [
+       -0.168,
+       -0.003,
+       -0.0
+      ],
+      [
+       -0.178,
+       -0.02,
+       -0.001
+      ],
+      [
+       -0.168,
+       -0.02,
+       -0.0
+      ]
+     ]
+    },
+    {
+     "step": "lid on",
+     "did": "",
+     "why": "",
+     "from_s": 29.66,
+     "seconds": 8.1,
+     "corners_mm": [
+      [
+       0.2863,
+       -0.464,
+       0.5955
+      ],
+      [
+       -0.1858,
+       -0.4646,
+       0.5922
+      ],
+      [
+       0.2851,
+       0.4583,
+       0.5955
+      ],
+      [
+       -0.187,
+       0.4576,
+       0.5922
+      ]
+     ],
+     "stopped_mm": -0.012,
+     "wire_top_mm": 31.2,
+     "wire_over_rim": false
+    },
+    {
+     "step": "lid screws in",
+     "did": "",
+     "why": "",
+     "from_s": 37.73,
+     "seconds": 51.2,
+     "screws": [
+      {
+       "screw": 1,
+       "started": true,
+       "turns": 5.841,
+       "torque_nm": 1.2,
+       "clamp_n": 1500.0,
+       "why": "",
+       "leans_deg": 0.095,
+       "press_n": 0.9,
+       "head_off_mm": -0.029
+      },
+      {
+       "screw": 2,
+       "started": true,
+       "turns": 5.828,
+       "torque_nm": 1.2,
+       "clamp_n": 1500.0,
+       "why": "",
+       "leans_deg": 0.03,
+       "press_n": 0.3,
+       "head_off_mm": -0.013
+      },
+      {
+       "screw": 3,
+       "started": true,
+       "turns": 5.847,
+       "torque_nm": 1.2,
+       "clamp_n": 1500.0,
+       "why": "",
+       "leans_deg": 0.113,
+       "press_n": 1.0,
+       "head_off_mm": -0.031
+      },
+      {
+       "screw": 4,
+       "started": true,
+       "turns": 5.842,
+       "torque_nm": 1.2,
+       "clamp_n": 1500.0,
+       "why": "",
+       "leans_deg": 0.007,
+       "press_n": 0.3,
+       "head_off_mm": -0.029
+      },
+      {
+       "screw": 5,
+       "started": true,
+       "turns": 5.843,
+       "torque_nm": 1.2,
+       "clamp_n": 1500.0,
+       "why": "",
+       "leans_deg": 0.006,
+       "press_n": 0.3,
+       "head_off_mm": -0.021
+      },
+      {
+       "screw": 6,
+       "started": true,
+       "turns": 5.839,
+       "torque_nm": 1.2,
+       "clamp_n": 1500.0,
+       "why": "",
+       "leans_deg": 0.021,
+       "press_n": 0.2,
+       "head_off_mm": -0.029
+      },
+      {
+       "screw": 7,
+       "started": true,
+       "turns": 5.816,
+       "torque_nm": 1.2,
+       "clamp_n": 1500.0,
+       "why": "",
+       "leans_deg": 0.079,
+       "press_n": 0.7,
+       "head_off_mm": -0.026
+      },
+      {
+       "screw": 8,
+       "started": true,
+       "turns": 5.811,
+       "torque_nm": 1.2,
+       "clamp_n": 1500.0,
+       "why": "",
+       "leans_deg": 0.097,
+       "press_n": 0.8,
+       "head_off_mm": -0.025
+      }
+     ],
+     "pad_push_n": -3.9,
+     "pads_touch": 0.0,
+     "lid_pads": [
+      0,
+      12
+     ],
+     "corners_mm": [
+      [
+       0.1397,
+       -0.2935,
+       -0.0139
+      ],
+      [
+       -0.1621,
+       -0.2938,
+       -0.0131
+      ],
+      [
+       0.1391,
+       0.2961,
+       -0.0135
+      ],
+      [
+       -0.1627,
+       0.2958,
+       -0.0126
+      ]
+     ]
+    }
+   ],
+   "built": {
+    "lid_mm": [
+     [
+      0.1397,
+      -0.2935,
+      -0.0139
+     ],
+     [
+      -0.1621,
+      -0.2938,
+      -0.0131
+     ],
+     [
+      0.1391,
+      0.2961,
+      -0.0135
+     ],
+     [
+      -0.1627,
+      0.2958,
+      -0.0126
+     ]
+    ],
+    "board_mm": [
+     [
+      -0.178,
+      -0.007,
+      -0.011
+     ],
+     [
+      -0.174,
+      -0.007,
+      -0.011
+     ],
+     [
+      -0.178,
+      -0.015,
+      -0.011
+     ],
+     [
+      -0.174,
+      -0.015,
+      -0.011
+     ]
+    ],
+    "plugs_mm": {
+     "J1": [
+      -0.17,
+      -0.16,
+      0.011
+     ],
+     "J2": [
+      0.042,
+      -0.118,
+      0.002
+     ]
+    },
+    "s": 88.9
+   },
+   "teardown": [
+    {
+     "step": "find the base",
+     "did": "done",
+     "why": "",
+     "from_s": 89.16,
+     "seconds": 8.1,
+     "touches_mm": [
+      3.325,
+      2.745,
+      0.161
+     ],
+     "thinks": {
+      "shift_mm": [
+       0.162,
+       3.036
+      ],
+      "turn_deg": -0.1538
+     }
+    },
+    {
+     "step": "lid screws out",
+     "did": "",
+     "why": "",
+     "from_s": 97.31,
+     "seconds": 42.5,
+     "screws": [
+      {
+       "screw": 1,
+       "found": true,
+       "looked_mm": 0.0,
+       "why": "",
+       "from_stand_mm": 0.0
+      },
+      {
+       "screw": 2,
+       "found": true,
+       "looked_mm": 0.0,
+       "why": "",
+       "from_stand_mm": 0.0
+      },
+      {
+       "screw": 3,
+       "found": true,
+       "looked_mm": 0.0,
+       "why": "",
+       "from_stand_mm": 0.0
+      },
+      {
+       "screw": 4,
+       "found": true,
+       "looked_mm": 0.0,
+       "why": "",
+       "from_stand_mm": 0.0
+      },
+      {
+       "screw": 5,
+       "found": true,
+       "looked_mm": 0.0,
+       "why": "",
+       "from_stand_mm": 0.0
+      },
+      {
+       "screw": 6,
+       "found": true,
+       "looked_mm": 0.0,
+       "why": "",
+       "from_stand_mm": 0.0
+      },
+      {
+       "screw": 7,
+       "found": true,
+       "looked_mm": 0.0,
+       "why": "",
+       "from_stand_mm": 0.0
+      },
+      {
+       "screw": 8,
+       "found": true,
+       "looked_mm": 0.0,
+       "why": "",
+       "from_stand_mm": 0.0
+      }
+     ]
+    },
+    {
+     "step": "lid off",
+     "did": "",
+     "why": "",
+     "from_s": 139.77,
+     "seconds": 7.3,
+     "peak_pull_n": 4.0,
+     "rose_mm": 95.3,
+     "board_mm": [
+      [
+       -0.179,
+       0.0,
+       -0.0
+      ],
+      [
+       -0.171,
+       0.0,
+       -0.0
+      ],
+      [
+       -0.179,
+       -0.014,
+       -0.0
+      ],
+      [
+       -0.171,
+       -0.014,
+       -0.0
+      ]
+     ]
+    },
+    {
+     "step": "unplug J1",
+     "did": "",
+     "why": "",
+     "from_s": 147.11,
+     "seconds": 4.5,
+     "out_mm": 17.925,
+     "board_rose_mm": 0.0,
+     "parked_mm": [
+      -0.4,
+      0.04,
+      -0.11
+     ],
+     "foot": true
+    },
+    {
+     "step": "unplug J2",
+     "did": "",
+     "why": "",
+     "from_s": 151.63,
+     "seconds": 4.1,
+     "out_mm": 16.942,
+     "board_rose_mm": 0.0,
+     "parked_mm": [
+      -0.14,
+      0.06,
+      -0.2
+     ],
+     "foot": true
+    },
+    {
+     "step": "board out",
+     "did": "",
+     "why": "",
+     "from_s": 155.74,
+     "seconds": 8.9,
+     "rose_mm": 101.0,
+     "cup_peak_n": 3.2
+    },
+    {
+     "step": "pads and transformers off the board",
+     "did": "not attempted",
+     "why": "Not modelled: pulling a pad off by its edge, and heating 13 joints until the solder melts",
+     "seconds": 0.0
+    },
+    {
+     "step": "connectors, cord and earth out of the box",
+     "did": "not attempted",
+     "why": "Not modelled: the nuts are inside the box's wall, as at the bench",
+     "seconds": 0.0
+    }
+   ],
+   "teardown_s": 75.8,
+   "tack_pa": 500.0,
+   "peak_torque_share": [
+    0.314,
+    0.405,
+    0.392,
+    0.392,
+    0.178,
+    0.628
+   ],
+   "off_plan_mm": 0.0,
+   "deepest_mm": 0.084,
+   "log": [
+    [
+     "tool to lid when the vacuum comes on, mm",
+     0.034
+    ],
+    [
+     "the tool's own error above the base, mm",
+     [
+      -0.007,
+      -0.04,
+      0.0
+     ]
+    ],
+    [
+     "lid's height above first touch when it was let go, mm",
+     -0.012
+    ]
+   ],
+   "wall_s": 412.9,
+   "mm": 3.0,
+   "seed": 2
+  },
+  {
+   "rev": "B",
+   "arm": "ur5e",
+   "sense": "touch",
+   "fault": null,
+   "shift_mm": [
+    -4.961,
+    -0.6235
+   ],
+   "turn_deg": -0.323,
+   "build": [
+    {
+     "step": "connectors, cord and earth into the box",
+     "did": "not attempted",
+     "why": "A bench does it before the cell: two hands turn a nut inside a wall while they hold the part outside. In revision B the leads arrive with their plugs on",
+     "seconds": 0.0
+    },
+    {
+     "step": "find the base",
+     "did": "done",
+     "why": "",
+     "from_s": 0.0,
+     "seconds": 7.8,
+     "touches_mm": [
+      0.032,
+      -1.27,
+      -4.994
+     ],
+     "thinks": {
+      "shift_mm": [
+       -4.991,
+       -0.617
+      ],
+      "turn_deg": -0.3453
+     }
+    },
+    {
+     "step": "board in",
+     "did": "",
+     "why": "",
+     "from_s": 7.82,
+     "seconds": 10.1,
+     "corners_mm": [
+      [
+       -0.029,
+       0.019,
+       0.039
+      ],
+      [
+       -0.012,
+       0.019,
+       0.044
+      ],
+      [
+       -0.029,
+       -0.012,
+       0.036
+      ],
+      [
+       -0.012,
+       -0.012,
+       0.041
+      ]
+     ],
+     "cup_peak_n": 3.5,
+     "pad_push_n": 4.5,
+     "pad_off_mm": [
+      0.027,
+      -0.046
+     ]
+    },
+    {
+     "step": "plug J1",
+     "did": "",
+     "why": "",
+     "from_s": 17.88,
+     "seconds": 6.0,
+     "out_mm": 0.005,
+     "across_mm": [
+      -0.186,
+      0.02
+     ],
+     "press_n": 45.1,
+     "looked_s": 0.0,
+     "bend_mm": 6.3,
+     "board_mm": [
+      [
+       -0.05,
+       0.011,
+       0.037
+      ],
+      [
+       -0.041,
+       0.011,
+       0.04
+      ],
+      [
+       -0.05,
+       -0.005,
+       0.04
+      ],
+      [
+       -0.041,
+       -0.005,
+       0.044
+      ]
+     ]
+    },
+    {
+     "step": "plug J2",
+     "did": "",
+     "why": "",
+     "from_s": 23.89,
+     "seconds": 4.8,
+     "out_mm": 0.002,
+     "across_mm": [
+      -0.002,
+      -0.095
+     ],
+     "press_n": 45.5,
+     "looked_s": 0.0,
+     "bend_mm": 7.4,
+     "board_mm": [
+      [
+       -0.119,
+       0.03,
+       0.036
+      ],
+      [
+       -0.026,
+       0.029,
+       0.042
+      ],
+      [
+       -0.119,
+       -0.139,
+       0.04
+      ],
+      [
+       -0.026,
+       -0.139,
+       0.045
+      ]
+     ]
+    },
+    {
+     "step": "lid on",
+     "did": "",
+     "why": "",
+     "from_s": 28.67,
+     "seconds": 8.1,
+     "corners_mm": [
+      [
+       0.2152,
+       -0.4703,
+       0.5954
+      ],
+      [
+       -0.2666,
+       -0.471,
+       0.5923
+      ],
+      [
+       0.2138,
+       0.4708,
+       0.5954
+      ],
+      [
+       -0.2679,
+       0.4701,
+       0.5923
+      ]
+     ],
+     "stopped_mm": -0.013,
+     "wire_top_mm": 31.2,
+     "wire_over_rim": false
+    },
+    {
+     "step": "lid screws in",
+     "did": "",
+     "why": "",
+     "from_s": 36.75,
+     "seconds": 51.2,
+     "screws": [
+      {
+       "screw": 1,
+       "started": true,
+       "turns": 5.816,
+       "torque_nm": 1.2,
+       "clamp_n": 1500.0,
+       "why": "",
+       "leans_deg": 0.068,
+       "press_n": 0.7,
+       "head_off_mm": -0.026
+      },
+      {
+       "screw": 2,
+       "started": true,
+       "turns": 5.812,
+       "torque_nm": 1.2,
+       "clamp_n": 1500.0,
+       "why": "",
+       "leans_deg": 0.006,
+       "press_n": 0.3,
+       "head_off_mm": -0.017
+      },
+      {
+       "screw": 3,
+       "started": true,
+       "turns": 5.794,
+       "torque_nm": 1.2,
+       "clamp_n": 1500.0,
+       "why": "",
+       "leans_deg": 0.047,
+       "press_n": 0.3,
+       "head_off_mm": -0.027
+      },
+      {
+       "screw": 4,
+       "started": true,
+       "turns": 5.861,
+       "torque_nm": 1.2,
+       "clamp_n": 1500.0,
+       "why": "",
+       "leans_deg": 0.024,
+       "press_n": 0.3,
+       "head_off_mm": -0.029
+      },
+      {
+       "screw": 5,
+       "started": true,
+       "turns": 5.853,
+       "torque_nm": 1.2,
+       "clamp_n": 1500.0,
+       "why": "",
+       "leans_deg": 0.006,
+       "press_n": 0.3,
+       "head_off_mm": -0.021
+      },
+      {
+       "screw": 6,
+       "started": true,
+       "turns": 5.836,
+       "torque_nm": 1.2,
+       "clamp_n": 1500.0,
+       "why": "",
+       "leans_deg": 0.011,
+       "press_n": 0.2,
+       "head_off_mm": -0.027
+      },
+      {
+       "screw": 7,
+       "started": true,
+       "turns": 5.818,
+       "torque_nm": 1.2,
+       "clamp_n": 1500.0,
+       "why": "",
+       "leans_deg": 0.086,
+       "press_n": 0.8,
+       "head_off_mm": -0.024
+      },
+      {
+       "screw": 8,
+       "started": true,
+       "turns": 5.789,
+       "torque_nm": 1.2,
+       "clamp_n": 1500.0,
+       "why": "",
+       "leans_deg": 0.065,
+       "press_n": 0.5,
+       "head_off_mm": -0.024
+      }
+     ],
+     "pad_push_n": 81.3,
+     "pads_touch": 1.0,
+     "lid_pads": [
+      0,
+      12
+     ],
+     "corners_mm": [
+      [
+       0.0686,
+       -0.2765,
+       -0.0138
+      ],
+      [
+       -0.2144,
+       -0.2768,
+       -0.0131
+      ],
+      [
+       0.0681,
+       0.2762,
+       -0.0126
+      ],
+      [
+       -0.2148,
+       0.276,
+       -0.0119
+      ]
+     ]
+    }
+   ],
+   "built": {
+    "lid_mm": [
+     [
+      0.0686,
+      -0.2765,
+      -0.0138
+     ],
+     [
+      -0.2144,
+      -0.2768,
+      -0.0131
+     ],
+     [
+      0.0681,
+      0.2762,
+      -0.0126
+     ],
+     [
+      -0.2148,
+      0.276,
+      -0.0119
+     ]
+    ],
+    "board_mm": [
+     [
+      -0.118,
+      0.043,
+      -0.011
+     ],
+     [
+      -0.017,
+      0.043,
+      -0.011
+     ],
+     [
+      -0.118,
+      -0.139,
+      -0.01
+     ],
+     [
+      -0.017,
+      -0.139,
+      -0.01
+     ]
+    ],
+    "plugs_mm": {
+     "J1": [
+      -0.186,
+      -0.093,
+      0.004
+     ],
+     "J2": [
+      -0.002,
+      -0.094,
+      0.002
+     ]
+    },
+    "s": 87.9
+   },
+   "teardown": [
+    {
+     "step": "find the base",
+     "did": "done",
+     "why": "",
+     "from_s": 88.19,
+     "seconds": 7.2,
+     "touches_mm": [
+      -0.01,
+      -1.337,
+      -5.004
+     ],
+     "thinks": {
+      "shift_mm": [
+       -5.001,
+       -0.672
+      ],
+      "turn_deg": -0.3521
+     }
+    },
+    {
+     "step": "lid screws out",
+     "did": "",
+     "why": "",
+     "from_s": 95.36,
+     "seconds": 42.3,
+     "screws": [
+      {
+       "screw": 1,
+       "found": true,
+       "looked_mm": 0.0,
+       "why": "",
+       "from_stand_mm": 0.0
+      },
+      {
+       "screw": 2,
+       "found": true,
+       "looked_mm": 0.0,
+       "why": "",
+       "from_stand_mm": 0.0
+      },
+      {
+       "screw": 3,
+       "found": true,
+       "looked_mm": 0.0,
+       "why": "",
+       "from_stand_mm": 0.0
+      },
+      {
+       "screw": 4,
+       "found": true,
+       "looked_mm": 0.0,
+       "why": "",
+       "from_stand_mm": 0.0
+      },
+      {
+       "screw": 5,
+       "found": true,
+       "looked_mm": 0.0,
+       "why": "",
+       "from_stand_mm": 0.0
+      },
+      {
+       "screw": 6,
+       "found": true,
+       "looked_mm": 0.0,
+       "why": "",
+       "from_stand_mm": 0.0
+      },
+      {
+       "screw": 7,
+       "found": true,
+       "looked_mm": 0.0,
+       "why": "",
+       "from_stand_mm": 0.0
+      },
+      {
+       "screw": 8,
+       "found": true,
+       "looked_mm": 0.0,
+       "why": "",
+       "from_stand_mm": 0.0
+      }
+     ]
+    },
+    {
+     "step": "lid off",
+     "did": "",
+     "why": "",
+     "from_s": 137.69,
+     "seconds": 7.4,
+     "peak_pull_n": 4.7,
+     "rose_mm": 95.3,
+     "board_mm": [
+      [
+       -0.121,
+       0.05,
+       0.036
+      ],
+      [
+       -0.017,
+       0.05,
+       0.042
+      ],
+      [
+       -0.121,
+       -0.138,
+       0.04
+      ],
+      [
+       -0.017,
+       -0.138,
+       0.045
+      ]
+     ]
+    },
+    {
+     "step": "unplug J1",
+     "did": "",
+     "why": "",
+     "from_s": 145.04,
+     "seconds": 4.5,
+     "out_mm": 18.219,
+     "board_rose_mm": 0.95,
+     "parked_mm": [
+      0.16,
+      0.05,
+      0.17
+     ],
+     "foot": true
+    },
+    {
+     "step": "unplug J2",
+     "did": "",
+     "why": "",
+     "from_s": 149.57,
+     "seconds": 4.1,
+     "out_mm": 17.038,
+     "board_rose_mm": 0.24,
+     "parked_mm": [
+      -0.13,
+      -0.07,
+      -0.16
+     ],
+     "foot": true
+    },
+    {
+     "step": "board out",
+     "did": "",
+     "why": "",
+     "from_s": 153.68,
+     "seconds": 8.9,
+     "rose_mm": 101.0,
+     "cup_peak_n": 3.2
+    },
+    {
+     "step": "pads and transformers off the board",
+     "did": "not attempted",
+     "why": "Not modelled: pulling a pad off by its edge, and heating 13 joints until the solder melts",
+     "seconds": 0.0
+    },
+    {
+     "step": "connectors, cord and earth out of the box",
+     "did": "not attempted",
+     "why": "Not modelled: the nuts are inside the box's wall, as at the bench",
+     "seconds": 0.0
+    }
+   ],
+   "teardown_s": 74.6,
+   "tack_pa": 500.0,
+   "peak_torque_share": [
+    0.314,
+    0.405,
+    0.392,
+    0.392,
+    0.163,
+    1.0
+   ],
+   "off_plan_mm": 0.0,
+   "deepest_mm": 0.169,
+   "log": [
+    [
+     "tool to lid when the vacuum comes on, mm",
+     0.034
+    ],
+    [
+     "the tool's own error above the base, mm",
+     [
+      -0.008,
+      -0.04,
+      0.0
+     ]
+    ],
+    [
+     "lid's height above first touch when it was let go, mm",
+     -0.013
+    ]
+   ],
+   "wall_s": 306.3,
+   "mm": 5.0,
+   "seed": 0
+  },
+  {
+   "rev": "B",
+   "arm": "ur5e",
+   "sense": "touch",
+   "fault": null,
+   "shift_mm": [
+    4.6852,
+    1.7462
+   ],
+   "turn_deg": 0.0002,
+   "build": [
+    {
+     "step": "connectors, cord and earth into the box",
+     "did": "not attempted",
+     "why": "A bench does it before the cell: two hands turn a nut inside a wall while they hold the part outside. In revision B the leads arrive with their plugs on",
+     "seconds": 0.0
+    },
+    {
+     "step": "find the base",
+     "did": "done",
+     "why": "",
+     "from_s": 0.0,
+     "seconds": 9.0,
+     "touches_mm": [
+      1.782,
+      1.7,
+      4.774
+     ],
+     "thinks": {
+      "shift_mm": [
+       4.774,
+       1.741
+      ],
+      "turn_deg": -0.0215
+     }
+    },
+    {
+     "step": "board in",
+     "did": "",
+     "why": "",
+     "from_s": 8.96,
+     "seconds": 10.1,
+     "corners_mm": [
+      [
+       0.085,
+       0.024,
+       0.014
+      ],
+      [
+       0.113,
+       0.024,
+       0.019
+      ],
+      [
+       0.085,
+       -0.025,
+       0.011
+      ],
+      [
+       0.113,
+       -0.025,
+       0.016
+      ]
+     ],
+     "cup_peak_n": 3.5,
+     "pad_push_n": 4.5,
+     "pad_off_mm": [
+      0.002,
+      0.09
+     ]
+    },
+    {
+     "step": "plug J1",
+     "did": "",
+     "why": "",
+     "from_s": 19.03,
+     "seconds": 6.0,
+     "out_mm": 0.004,
+     "across_mm": [
+      -0.187,
+      -0.052
+     ],
+     "press_n": 45.1,
+     "looked_s": 0.0,
+     "bend_mm": 6.3,
+     "board_mm": [
+      [
+       0.065,
+       0.02,
+       0.012
+      ],
+      [
+       0.085,
+       0.02,
+       0.015
+      ],
+      [
+       0.065,
+       -0.015,
+       0.016
+      ],
+      [
+       0.085,
+       -0.015,
+       0.019
+      ]
+     ]
+    },
+    {
+     "step": "plug J2",
+     "did": "",
+     "why": "",
+     "from_s": 25.04,
+     "seconds": 4.8,
+     "out_mm": 0.014,
+     "across_mm": [
+      -0.013,
+      -0.099
+     ],
+     "press_n": 45.3,
+     "looked_s": 0.0,
+     "bend_mm": 7.4,
+     "board_mm": [
+      [
+       -0.013,
+       0.044,
+       0.012
+      ],
+      [
+       0.097,
+       0.044,
+       0.016
+      ],
+      [
+       -0.014,
+       -0.155,
+       0.016
+      ],
+      [
+       0.097,
+       -0.155,
+       0.02
+      ]
+     ]
+    },
+    {
+     "step": "lid on",
+     "did": "",
+     "why": "",
+     "from_s": 29.82,
+     "seconds": 8.1,
+     "corners_mm": [
+      [
+       0.1235,
+       -0.0149,
+       0.5934
+      ],
+      [
+       0.13,
+       -0.0149,
+       0.5943
+      ],
+      [
+       0.1235,
+       -0.0278,
+       0.5934
+      ],
+      [
+       0.13,
+       -0.0278,
+       0.5943
+      ]
+     ],
+     "stopped_mm": -0.014,
+     "wire_top_mm": 31.2,
+     "wire_over_rim": false
+    },
+    {
+     "step": "lid screws in",
+     "did": "",
+     "why": "",
+     "from_s": 37.89,
+     "seconds": 51.2,
+     "screws": [
+      {
+       "screw": 1,
+       "started": true,
+       "turns": 5.858,
+       "torque_nm": 1.2,
+       "clamp_n": 1500.0,
+       "why": "",
+       "leans_deg": 0.005,
+       "press_n": 0.3,
+       "head_off_mm": -0.026
+      },
+      {
+       "screw": 2,
+       "started": true,
+       "turns": 5.824,
+       "torque_nm": 1.2,
+       "clamp_n": 1500.0,
+       "why": "",
+       "leans_deg": 0.006,
+       "press_n": 0.3,
+       "head_off_mm": -0.014
+      },
+      {
+       "screw": 3,
+       "started": true,
+       "turns": 5.86,
+       "torque_nm": 1.2,
+       "clamp_n": 1500.0,
+       "why": "",
+       "leans_deg": 0.006,
+       "press_n": 0.2,
+       "head_off_mm": -0.029
+      },
+      {
+       "screw": 4,
+       "started": true,
+       "turns": 5.858,
+       "torque_nm": 1.2,
+       "clamp_n": 1500.0,
+       "why": "",
+       "leans_deg": 0.006,
+       "press_n": 0.3,
+       "head_off_mm": -0.027
+      },
+      {
+       "screw": 5,
+       "started": true,
+       "turns": 5.843,
+       "torque_nm": 1.2,
+       "clamp_n": 1500.0,
+       "why": "",
+       "leans_deg": 0.006,
+       "press_n": 0.3,
+       "head_off_mm": -0.02
+      },
+      {
+       "screw": 6,
+       "started": true,
+       "turns": 5.852,
+       "torque_nm": 1.2,
+       "clamp_n": 1500.0,
+       "why": "",
+       "leans_deg": 0.006,
+       "press_n": 0.2,
+       "head_off_mm": -0.026
+      },
+      {
+       "screw": 7,
+       "started": true,
+       "turns": 5.843,
+       "torque_nm": 1.2,
+       "clamp_n": 1500.0,
+       "why": "",
+       "leans_deg": 0.006,
+       "press_n": 0.3,
+       "head_off_mm": -0.023
+      },
+      {
+       "screw": 8,
+       "started": true,
+       "turns": 5.843,
+       "torque_nm": 1.2,
+       "clamp_n": 1500.0,
+       "why": "",
+       "leans_deg": 0.006,
+       "press_n": 0.2,
+       "head_off_mm": -0.023
+      }
+     ],
+     "pad_push_n": 45.3,
+     "pads_touch": 1.0,
+     "lid_pads": [
+      12,
+      12
+     ],
+     "corners_mm": [
+      [
+       0.1233,
+       -0.0298,
+       -0.0148
+      ],
+      [
+       0.1295,
+       -0.0298,
+       -0.0136
+      ],
+      [
+       0.1233,
+       -0.0418,
+       -0.0146
+      ],
+      [
+       0.1295,
+       -0.0418,
+       -0.0134
+      ]
+     ]
+    }
+   ],
+   "built": {
+    "lid_mm": [
+     [
+      0.1233,
+      -0.0298,
+      -0.0148
+     ],
+     [
+      0.1295,
+      -0.0298,
+      -0.0136
+     ],
+     [
+      0.1233,
+      -0.0418,
+      -0.0146
+     ],
+     [
+      0.1295,
+      -0.0418,
+      -0.0134
+     ]
+    ],
+    "board_mm": [
+     [
+      -0.014,
+      0.047,
+      -0.012
+     ],
+     [
+      0.097,
+      0.047,
+      -0.011
+     ],
+     [
+      -0.014,
+      -0.154,
+      -0.012
+     ],
+     [
+      0.097,
+      -0.154,
+      -0.011
+     ]
+    ],
+    "plugs_mm": {
+     "J1": [
+      -0.187,
+      -0.146,
+      0.004
+     ],
+     "J2": [
+      -0.008,
+      -0.097,
+      0.014
+     ]
+    },
+    "s": 89.1
+   },
+   "teardown": [
+    {
+     "step": "find the base",
+     "did": "done",
+     "why": "",
+     "from_s": 89.38,
+     "seconds": 8.3,
+     "touches_mm": [
+      1.757,
+      1.741,
+      4.759
+     ],
+     "thinks": {
+      "shift_mm": [
+       4.759,
+       1.749
+      ],
+      "turn_deg": -0.0043
+     }
+    },
+    {
+     "step": "lid screws out",
+     "did": "",
+     "why": "",
+     "from_s": 97.67,
+     "seconds": 42.5,
+     "screws": [
+      {
+       "screw": 1,
+       "found": true,
+       "looked_mm": 0.0,
+       "why": "",
+       "from_stand_mm": 0.0
+      },
+      {
+       "screw": 2,
+       "found": true,
+       "looked_mm": 0.0,
+       "why": "",
+       "from_stand_mm": 0.0
+      },
+      {
+       "screw": 3,
+       "found": true,
+       "looked_mm": 0.0,
+       "why": "",
+       "from_stand_mm": 0.0
+      },
+      {
+       "screw": 4,
+       "found": true,
+       "looked_mm": 0.0,
+       "why": "",
+       "from_stand_mm": 0.0
+      },
+      {
+       "screw": 5,
+       "found": true,
+       "looked_mm": 0.0,
+       "why": "",
+       "from_stand_mm": 0.0
+      },
+      {
+       "screw": 6,
+       "found": true,
+       "looked_mm": 0.0,
+       "why": "",
+       "from_stand_mm": 0.0
+      },
+      {
+       "screw": 7,
+       "found": true,
+       "looked_mm": 0.0,
+       "why": "",
+       "from_stand_mm": 0.0
+      },
+      {
+       "screw": 8,
+       "found": true,
+       "looked_mm": 0.0,
+       "why": "",
+       "from_stand_mm": 0.0
+      }
+     ]
+    },
+    {
+     "step": "lid off",
+     "did": "",
+     "why": "",
+     "from_s": 140.18,
+     "seconds": 7.4,
+     "peak_pull_n": 3.9,
+     "rose_mm": 95.3,
+     "board_mm": [
+      [
+       -0.017,
+       0.05,
+       0.012
+      ],
+      [
+       0.096,
+       0.05,
+       0.016
+      ],
+      [
+       -0.018,
+       -0.155,
+       0.016
+      ],
+      [
+       0.096,
+       -0.155,
+       0.02
+      ]
+     ]
+    },
+    {
+     "step": "unplug J1",
+     "did": "",
+     "why": "",
+     "from_s": 147.53,
+     "seconds": 4.5,
+     "out_mm": 17.933,
+     "board_rose_mm": 0.26,
+     "parked_mm": [
+      -0.22,
+      0.05,
+      -0.1
+     ],
+     "foot": true
+    },
+    {
+     "step": "unplug J2",
+     "did": "",
+     "why": "",
+     "from_s": 152.05,
+     "seconds": 4.1,
+     "out_mm": 17.005,
+     "board_rose_mm": 0.26,
+     "parked_mm": [
+      -0.09,
+      0.0,
+      -0.18
+     ],
+     "foot": true
+    },
+    {
+     "step": "board out",
+     "did": "",
+     "why": "",
+     "from_s": 156.16,
+     "seconds": 8.9,
+     "rose_mm": 101.0,
+     "cup_peak_n": 3.2
+    },
+    {
+     "step": "pads and transformers off the board",
+     "did": "not attempted",
+     "why": "Not modelled: pulling a pad off by its edge, and heating 13 joints until the solder melts",
+     "seconds": 0.0
+    },
+    {
+     "step": "connectors, cord and earth out of the box",
+     "did": "not attempted",
+     "why": "Not modelled: the nuts are inside the box's wall, as at the bench",
+     "seconds": 0.0
+    }
+   ],
+   "teardown_s": 76.0,
+   "tack_pa": 500.0,
+   "peak_torque_share": [
+    0.314,
+    0.405,
+    0.392,
+    0.392,
+    0.169,
+    0.413
+   ],
+   "off_plan_mm": 0.0,
+   "deepest_mm": 0.169,
+   "log": [
+    [
+     "tool to lid when the vacuum comes on, mm",
+     0.034
+    ],
+    [
+     "the tool's own error above the base, mm",
+     [
+      -0.006,
+      -0.04,
+      0.0
+     ]
+    ],
+    [
+     "lid's height above first touch when it was let go, mm",
+     -0.014
+    ]
+   ],
+   "wall_s": 256.5,
+   "mm": 5.0,
+   "seed": 1
+  },
+  {
+   "rev": "B",
+   "arm": "ur5e",
+   "sense": "touch",
+   "fault": null,
+   "shift_mm": [
+    0.243,
+    4.9941
+   ],
+   "turn_deg": -0.2856,
+   "build": [
+    {
+     "step": "connectors, cord and earth into the box",
+     "did": "not attempted",
+     "why": "A bench does it before the cell: two hands turn a nut inside a wall while they hold the part outside. In revision B the leads arrive with their plugs on",
+     "seconds": 0.0
+    },
+    {
+     "step": "find the base",
+     "did": "done",
+     "why": "",
+     "from_s": 0.0,
+     "seconds": 9.1,
+     "touches_mm": [
+      5.509,
+      4.364,
+      0.336
+     ],
+     "thinks": {
+      "shift_mm": [
+       0.339,
+       4.938
+      ],
+      "turn_deg": -0.3039
+     }
+    },
+    {
+     "step": "board in",
+     "did": "",
+     "why": "",
+     "from_s": 9.12,
+     "seconds": 10.1,
+     "corners_mm": [
+      [
+       0.087,
+       -0.03,
+       -0.0
+      ],
+      [
+       0.108,
+       -0.03,
+       -0.0
+      ],
+      [
+       0.087,
+       -0.067,
+       -0.0
+      ],
+      [
+       0.108,
+       -0.067,
+       -0.0
+      ]
+     ],
+     "cup_peak_n": 3.5,
+     "pad_push_n": 0.0,
+     "pad_off_mm": [
+      -0.048,
+      -0.04
+     ]
+    },
+    {
+     "step": "plug J1",
+     "did": "",
+     "why": "",
+     "from_s": 19.21,
+     "seconds": 6.0,
+     "out_mm": 0.011,
+     "across_mm": [
+      -0.169,
+      0.017
+     ],
+     "press_n": 45.5,
+     "looked_s": 0.0,
+     "bend_mm": 6.3,
+     "board_mm": [
+      [
+       -0.173,
+       -0.043,
+       -0.0
+      ],
+      [
+       -0.173,
+       -0.043,
+       -0.0
+      ],
+      [
+       -0.173,
+       -0.043,
+       -0.0
+      ],
+      [
+       -0.173,
+       -0.043,
+       -0.0
+      ]
+     ]
+    },
+    {
+     "step": "plug J2",
+     "did": "",
+     "why": "",
+     "from_s": 25.23,
+     "seconds": 4.8,
+     "out_mm": 0.004,
+     "across_mm": [
+      0.038,
+      -0.118
+     ],
+     "press_n": 45.2,
+     "looked_s": 0.0,
+     "bend_mm": 7.4,
+     "board_mm": [
+      [
+       -0.176,
+       -0.008,
+       -0.0
+      ],
+      [
+       -0.166,
+       -0.008,
+       -0.0
+      ],
+      [
+       -0.176,
+       -0.028,
+       -0.0
+      ],
+      [
+       -0.166,
+       -0.028,
+       -0.0
+      ]
+     ]
+    },
+    {
+     "step": "lid on",
+     "did": "",
+     "why": "",
+     "from_s": 30.0,
+     "seconds": 8.0,
+     "corners_mm": [
+      [
+       0.2877,
+       -0.4752,
+       0.5936
+      ],
+      [
+       -0.1977,
+       -0.4759,
+       0.5938
+      ],
+      [
+       0.2864,
+       0.473,
+       0.594
+      ],
+      [
+       -0.199,
+       0.4723,
+       0.5941
+      ]
+     ],
+     "stopped_mm": -0.013,
+     "wire_top_mm": 31.2,
+     "wire_over_rim": false
+    },
+    {
+     "step": "lid screws in",
+     "did": "",
+     "why": "",
+     "from_s": 38.05,
+     "seconds": 51.2,
+     "screws": [
+      {
+       "screw": 1,
+       "started": true,
+       "turns": 5.816,
+       "torque_nm": 1.2,
+       "clamp_n": 1500.0,
+       "why": "",
+       "leans_deg": 0.062,
+       "press_n": 0.6,
+       "head_off_mm": -0.028
+      },
+      {
+       "screw": 2,
+       "started": true,
+       "turns": 5.828,
+       "torque_nm": 1.2,
+       "clamp_n": 1500.0,
+       "why": "",
+       "leans_deg": 0.026,
+       "press_n": 0.3,
+       "head_off_mm": -0.014
+      },
+      {
+       "screw": 3,
+       "started": true,
+       "turns": 5.842,
+       "torque_nm": 1.2,
+       "clamp_n": 1500.0,
+       "why": "",
+       "leans_deg": 0.112,
+       "press_n": 0.9,
+       "head_off_mm": -0.03
+      },
+      {
+       "screw": 4,
+       "started": true,
+       "turns": 5.837,
+       "torque_nm": 1.2,
+       "clamp_n": 1500.0,
+       "why": "",
+       "leans_deg": 0.006,
+       "press_n": 0.3,
+       "head_off_mm": -0.03
+      },
+      {
+       "screw": 5,
+       "started": true,
+       "turns": 5.843,
+       "torque_nm": 1.2,
+       "clamp_n": 1500.0,
+       "why": "",
+       "leans_deg": 0.006,
+       "press_n": 0.3,
+       "head_off_mm": -0.021
+      },
+      {
+       "screw": 6,
+       "started": true,
+       "turns": 5.844,
+       "torque_nm": 1.2,
+       "clamp_n": 1500.0,
+       "why": "",
+       "leans_deg": 0.035,
+       "press_n": 0.2,
+       "head_off_mm": -0.027
+      },
+      {
+       "screw": 7,
+       "started": true,
+       "turns": 5.791,
+       "torque_nm": 1.2,
+       "clamp_n": 1500.0,
+       "why": "",
+       "leans_deg": 0.048,
+       "press_n": 0.5,
+       "head_off_mm": -0.024
+      },
+      {
+       "screw": 8,
+       "started": true,
+       "turns": 5.826,
+       "torque_nm": 1.2,
+       "clamp_n": 1500.0,
+       "why": "",
+       "leans_deg": 0.12,
+       "press_n": 1.0,
+       "head_off_mm": -0.025
+      }
+     ],
+     "pad_push_n": -3.7,
+     "pads_touch": 0.0,
+     "lid_pads": [
+      0,
+      12
+     ],
+     "corners_mm": [
+      [
+       0.1421,
+       -0.2987,
+       -0.014
+      ],
+      [
+       -0.1641,
+       -0.299,
+       -0.0128
+      ],
+      [
+       0.1415,
+       0.2994,
+       -0.0135
+      ],
+      [
+       -0.1646,
+       0.2991,
+       -0.0123
+      ]
+     ]
+    }
+   ],
+   "built": {
+    "lid_mm": [
+     [
+      0.1421,
+      -0.2987,
+      -0.014
+     ],
+     [
+      -0.1641,
+      -0.299,
+      -0.0128
+     ],
+     [
+      0.1415,
+      0.2994,
+      -0.0135
+     ],
+     [
+      -0.1646,
+      0.2991,
+      -0.0123
+     ]
+    ],
+    "board_mm": [
+     [
+      -0.177,
+      -0.009,
+      -0.011
+     ],
+     [
+      -0.169,
+      -0.009,
+      -0.011
+     ],
+     [
+      -0.177,
+      -0.024,
+      -0.011
+     ],
+     [
+      -0.169,
+      -0.024,
+      -0.01
+     ]
+    ],
+    "plugs_mm": {
+     "J1": [
+      -0.169,
+      -0.158,
+      0.011
+     ],
+     "J2": [
+      0.035,
+      -0.116,
+      0.004
+     ]
+    },
+    "s": 89.3
+   },
+   "teardown": [
+    {
+     "step": "find the base",
+     "did": "done",
+     "why": "",
+     "from_s": 89.52,
+     "seconds": 8.5,
+     "touches_mm": [
+      5.491,
+      4.509,
+      0.241
+     ],
+     "thinks": {
+      "shift_mm": [
+       0.243,
+       5.0
+      ],
+      "turn_deg": -0.2605
+     }
+    },
+    {
+     "step": "lid screws out",
+     "did": "",
+     "why": "",
+     "from_s": 97.99,
+     "seconds": 42.5,
+     "screws": [
+      {
+       "screw": 1,
+       "found": true,
+       "looked_mm": 0.0,
+       "why": "",
+       "from_stand_mm": 0.0
+      },
+      {
+       "screw": 2,
+       "found": true,
+       "looked_mm": 0.0,
+       "why": "",
+       "from_stand_mm": 0.0
+      },
+      {
+       "screw": 3,
+       "found": true,
+       "looked_mm": 0.0,
+       "why": "",
+       "from_stand_mm": 0.0
+      },
+      {
+       "screw": 4,
+       "found": true,
+       "looked_mm": 0.0,
+       "why": "",
+       "from_stand_mm": 0.0
+      },
+      {
+       "screw": 5,
+       "found": true,
+       "looked_mm": 0.0,
+       "why": "",
+       "from_stand_mm": 0.0
+      },
+      {
+       "screw": 6,
+       "found": true,
+       "looked_mm": 0.0,
+       "why": "",
+       "from_stand_mm": 0.0
+      },
+      {
+       "screw": 7,
+       "found": true,
+       "looked_mm": 0.0,
+       "why": "",
+       "from_stand_mm": 0.0
+      },
+      {
+       "screw": 8,
+       "found": true,
+       "looked_mm": 0.0,
+       "why": "",
+       "from_stand_mm": 0.0
+      }
+     ]
+    },
+    {
+     "step": "lid off",
+     "did": "",
+     "why": "",
+     "from_s": 140.51,
+     "seconds": 7.3,
+     "peak_pull_n": 4.0,
+     "rose_mm": 95.3,
+     "board_mm": [
+      [
+       -0.179,
+       -0.004,
+       -0.0
+      ],
+      [
+       -0.175,
+       -0.004,
+       -0.0
+      ],
+      [
+       -0.179,
+       -0.012,
+       -0.0
+      ],
+      [
+       -0.175,
+       -0.012,
+       -0.0
+      ]
+     ]
+    },
+    {
+     "step": "unplug J1",
+     "did": "",
+     "why": "",
+     "from_s": 147.85,
+     "seconds": 4.5,
+     "out_mm": 17.925,
+     "board_rose_mm": 0.0,
+     "parked_mm": [
+      -0.4,
+      -0.01,
+      -0.11
+     ],
+     "foot": true
+    },
+    {
+     "step": "unplug J2",
+     "did": "",
+     "why": "",
+     "from_s": 152.37,
+     "seconds": 4.1,
+     "out_mm": 16.948,
+     "board_rose_mm": 0.0,
+     "parked_mm": [
+      -0.14,
+      0.05,
+      -0.2
+     ],
+     "foot": true
+    },
+    {
+     "step": "board out",
+     "did": "",
+     "why": "",
+     "from_s": 156.47,
+     "seconds": 8.9,
+     "rose_mm": 101.0,
+     "cup_peak_n": 2.9
+    },
+    {
+     "step": "pads and transformers off the board",
+     "did": "not attempted",
+     "why": "Not modelled: pulling a pad off by its edge, and heating 13 joints until the solder melts",
+     "seconds": 0.0
+    },
+    {
+     "step": "connectors, cord and earth out of the box",
+     "did": "not attempted",
+     "why": "Not modelled: the nuts are inside the box's wall, as at the bench",
+     "seconds": 0.0
+    }
+   ],
+   "teardown_s": 76.1,
+   "tack_pa": 500.0,
+   "peak_torque_share": [
+    0.314,
+    0.405,
+    0.392,
+    0.392,
+    0.177,
+    1.0
+   ],
+   "off_plan_mm": 0.0,
+   "deepest_mm": 0.091,
+   "log": [
+    [
+     "tool to lid when the vacuum comes on, mm",
+     0.034
+    ],
+    [
+     "the tool's own error above the base, mm",
+     [
+      -0.007,
+      -0.04,
+      0.0
+     ]
+    ],
+    [
+     "lid's height above first touch when it was let go, mm",
+     -0.013
+    ]
+   ],
+   "wall_s": 213.5,
+   "mm": 5.0,
+   "seed": 2
+  }
+ ]
+}

@@ -1,0 +1,35 @@
+{
+ "type": "lid-pillar",
+ "kind": "hardware",
+ "about": "A part of the product that is not on the board: a nylon tube pressed into a blind bore under the lid, over each board pin: it holds the board down once the lid is on.",
+ "maker": "any",
+ "orders": {
+  "*": {
+   "maker": "any",
+   "number": "cut to length from PA66 tube, 6 mm outside and 3.8 mm inside",
+   "mark": "?",
+   "source": "design, 22 December 2026",
+   "read": "2026-12-22",
+   "description": "a nylon tube pressed into a blind bore under the lid, over each board pin: it holds the board down once the lid is on.",
+   "note": "Six of them take the place of six nylon screws and six washers. If they were left out, nothing would hold the board."
+  }
+ },
+ "sources": {},
+ "body": {
+  "outside": [
+   "6 mm",
+   "E",
+   "design, 22 December 2026: as wide as the head of the nylon screw that it replaces, so revision A's room round each hole still holds"
+  ],
+  "bore": [
+   "3.8 mm",
+   "E",
+   "design, 22 December 2026: 0.45 mm a side round the pin"
+  ],
+  "long": [
+   "44 mm",
+   "E",
+   "design, 22 December 2026: 42 mm from the board to the lid, 1.9 mm in the blind bore and 0.1 mm of squeeze"
+  ]
+ }
+}

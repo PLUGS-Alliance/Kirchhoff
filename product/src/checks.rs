@@ -359,6 +359,16 @@ pub fn fit(files: &Files, scene: &Scene, models: &Vec<Model>, mounts: usize, mou
     out.push(most(one("board"), "how far each board screw reaches into its boss's thread, against the thread's depth", reach, mm(&files.product, "mounts.thread")?, "mm"));
     let wall_floor = mm(&files.device, "box.wall")?;
     out.push(least(one("box"), "the floor left under each boss's tapped hole", wall_floor + scene.below - mm(&files.product, "mounts.drill")?, mm(limits, "fit.floor_under")?, "mm"));
+    // Where pillars under the lid hold the board and no screw does: each presses when the lid is on its stop, and the bore
+    // it sits in leaves lid over it.
+    if files.product.has("mounts.pillar") {
+        let pillar = files.part(files.product.text("mounts.pillar")?)?;
+        let (long, deep) = (mm(pillar, "body.long")?, mm(&files.product, "mounts.pillar_bore")?);
+        out.push(least(one("board"), "how far each of the lid's pillars is squeezed onto the board once the lid is on its stop", long - deep - (scene.lid_in - scene.top), mm(limits, "fit.pillar_press")?, "mm"));
+        out.push(least(one("box"), "the lid left over each pillar's blind bore", mm(&files.product, "box.lid")? - deep, mm(limits, "fit.floor_under")?, "mm"));
+        let pin = files.part(files.product.text("mounts.screw")?)?;
+        out.push(least(one("board"), "room round a board pin inside its pillar, all round", (mm(pillar, "body.bore")? - mm(pin, "body.head")?) / 2.0, mm(limits, "fit.pillar_room")?, "mm"));
+    }
     // The rim nuts: far enough from the flange's edge for the nut to clinch, and inside the hard stop.
     let f = crate::enclosure::frame(files, scene)?;
     let nut = files.part(files.product.text("box.screws.nut")?)?;

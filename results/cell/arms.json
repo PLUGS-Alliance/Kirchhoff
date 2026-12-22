@@ -1,0 +1,121 @@
+{
+ "need": {
+  "dof": 4,
+  "reach_mm": 385.0,
+  "payload_kg": 1.223,
+  "repeat_mm": 0.5,
+  "wrist_nm": 1.8
+ },
+ "arms": [
+  {
+   "arm": "ur5e",
+   "verdict": "yes, on paper",
+   "notes": [
+    "its last joint has a stop, so it needs a spindle for the screws"
+   ]
+  },
+  {
+   "arm": "ur3e",
+   "verdict": "yes, on paper",
+   "notes": [
+    "its last joint turns without end, so it could drive a screw itself"
+   ]
+  },
+  {
+   "arm": "ur10e",
+   "verdict": "yes, on paper",
+   "notes": [
+    "its last joint has a stop, so it needs a spindle for the screws"
+   ]
+  },
+  {
+   "arm": "fr3",
+   "verdict": "yes, on paper",
+   "notes": [
+    "its last joint has a stop, so it needs a spindle for the screws"
+   ]
+  },
+  {
+   "arm": "gen3",
+   "verdict": "not known: repeatability",
+   "notes": [
+    "its last joint turns without end, so it could drive a screw itself"
+   ]
+  },
+  {
+   "arm": "iiwa14",
+   "verdict": "not known: last joint",
+   "notes": [
+    "its last joint has a stop, so it needs a spindle for the screws"
+   ]
+  },
+  {
+   "arm": "xarm7",
+   "verdict": "yes, on paper",
+   "notes": [
+    "its last joint has a stop, so it needs a spindle for the screws"
+   ]
+  },
+  {
+   "arm": "crx5",
+   "verdict": "not known: last joint",
+   "notes": [
+    "its last joint has a stop, so it needs a spindle for the screws"
+   ]
+  },
+  {
+   "arm": "yam",
+   "verdict": "not known: reach, repeatability",
+   "notes": [
+    "its last joint has a stop, so it needs a spindle for the screws"
+   ]
+  },
+  {
+   "arm": "openarm",
+   "verdict": "not known: repeatability, whether the last joint has a stop",
+   "notes": []
+  },
+  {
+   "arm": "wxai",
+   "verdict": "no: repeatability 1.00 mm against 0.50",
+   "notes": [
+    "its last joint has a stop, so it needs a spindle for the screws"
+   ]
+  },
+  {
+   "arm": "vx300s",
+   "verdict": "no: payload 0.75 kg against 1.22; repeatability 1.00 mm against 0.50",
+   "notes": []
+  },
+  {
+   "arm": "piper",
+   "verdict": "not known: last joint",
+   "notes": [
+    "its last joint has a stop, so it needs a spindle for the screws"
+   ]
+  },
+  {
+   "arm": "lite6",
+   "verdict": "no: payload 0.60 kg against 1.22",
+   "notes": []
+  },
+  {
+   "arm": "so101",
+   "verdict": "no: payload 0.50 kg against 1.22",
+   "notes": [
+    "fewer than 6 degrees: no tilted board, no wires",
+    "its last joint has a stop, so it needs a spindle for the screws"
+   ]
+  },
+  {
+   "arm": "ar4",
+   "verdict": "no: payload 1.00 kg against 1.22",
+   "notes": []
+  },
+  {
+   "arm": "parol6",
+   "verdict": "no: payload 0.50 kg against 1.22",
+   "notes": []
+  }
+ ]
+}

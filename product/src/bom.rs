@@ -124,7 +124,12 @@ pub fn write(files: &Files, scene: &Scene, out: &str) -> Result<(usize, usize), 
     if product.has("liner.part") {
         add(files, &mut more, product.text("liner.part")?, 1, "cut to the floor, with holes round the blocks and the bosses")?;
     }
-    add(files, &mut more, product.text("mounts.screw")?, scene.holes.len(), "board screws, one in each hole")?;
+    if product.has("mounts.pillar") {
+        add(files, &mut more, product.text("mounts.screw")?, scene.holes.len(), "board pins, one on each boss")?;
+        add(files, &mut more, product.text("mounts.pillar")?, scene.holes.len(), "pillars under the lid, one over each board pin")?;
+    } else {
+        add(files, &mut more, product.text("mounts.screw")?, scene.holes.len(), "board screws, one in each hole")?;
+    }
     for t in product.list("through")? {
         if let (Some(Json::Text(part)), Some(Json::Text(name))) = (t.get("part"), t.get("name")) {
             add(files, &mut more, part, 1, name)?;

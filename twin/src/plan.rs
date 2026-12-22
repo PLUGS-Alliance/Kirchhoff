@@ -326,7 +326,7 @@ fn relays(device: &Device) -> Result<[Option<Relay>; 2], String> {
 fn mains_pins(device: &Device) -> Result<Option<(String, String)>, String> {
     for (_, part) in device.fields("parts")? {
         if let (Some(Json::Text(kind)), Some(pins)) = (part.get("type"), part.get("pins")) {
-            if let ("mains-terminal", Some(Json::Text(line)), Some(Json::Text(neutral))) = (kind.as_str(), pins.get("L"), pins.get("N")) {
+            if let ("mains-terminal" | "mains-header", Some(Json::Text(line)), Some(Json::Text(neutral))) = (kind.as_str(), pins.get("L"), pins.get("N")) {
                 return Ok(Some((line.clone(), neutral.clone())));
             }
         }

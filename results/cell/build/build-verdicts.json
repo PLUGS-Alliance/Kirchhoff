@@ -1,0 +1,8297 @@
+{
+ "trials": 68,
+ "thrown_out": 0,
+ "steps": [
+  {
+   "rev": "A",
+   "arm": "ur5e",
+   "sense": "blind",
+   "mm": 0.0,
+   "phase": "build",
+   "step": "connectors, cord and earth into the box",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 1,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "ur5e",
+   "sense": "blind",
+   "mm": 0.0,
+   "phase": "build",
+   "step": "board in",
+   "tried": 1,
+   "done": 1,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 11.4,
+    "p10": 11.4,
+    "p90": 11.4
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "ur5e",
+   "sense": "blind",
+   "mm": 0.0,
+   "phase": "build",
+   "step": "board screws in",
+   "tried": 1,
+   "done": 1,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 42.6,
+    "p10": 42.6,
+    "p90": 42.6
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "ur5e",
+   "sense": "blind",
+   "mm": 0.0,
+   "phase": "build",
+   "step": "leads into the board's terminals",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 1,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "ur5e",
+   "sense": "blind",
+   "mm": 0.0,
+   "phase": "build",
+   "step": "bond wire onto the lid",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 1,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "ur5e",
+   "sense": "blind",
+   "mm": 0.0,
+   "phase": "build",
+   "step": "lid on",
+   "tried": 1,
+   "done": 1,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 8.3,
+    "p10": 8.3,
+    "p90": 8.3
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "ur5e",
+   "sense": "blind",
+   "mm": 0.0,
+   "phase": "build",
+   "step": "lid screws in",
+   "tried": 1,
+   "done": 1,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 51.0,
+    "p10": 51.0,
+    "p90": 51.0
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "ur5e",
+   "sense": "blind",
+   "mm": 0.0,
+   "phase": "teardown",
+   "step": "lid screws out",
+   "tried": 1,
+   "done": 1,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 41.9,
+    "p10": 41.9,
+    "p90": 41.9
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "ur5e",
+   "sense": "blind",
+   "mm": 0.0,
+   "phase": "teardown",
+   "step": "lid off",
+   "tried": 1,
+   "done": 0,
+   "not_attempted": 0,
+   "why": "the bond wire holds it (1)",
+   "cause": "the design or the way of working: it fails with no error put in",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 3.8,
+    "p10": 3.8,
+    "p90": 3.8
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "ur5e",
+   "sense": "blind",
+   "mm": 0.0,
+   "phase": "teardown",
+   "step": "bond wire off the lid",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 1,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "ur5e",
+   "sense": "blind",
+   "mm": 0.0,
+   "phase": "teardown",
+   "step": "lid off, wire cut by hand",
+   "tried": 1,
+   "done": 1,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 6.4,
+    "p10": 6.4,
+    "p90": 6.4
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "ur5e",
+   "sense": "blind",
+   "mm": 0.0,
+   "phase": "teardown",
+   "step": "leads out of the board's terminals",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 1,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "ur5e",
+   "sense": "blind",
+   "mm": 0.0,
+   "phase": "teardown",
+   "step": "board screws out",
+   "tried": 1,
+   "done": 1,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 37.7,
+    "p10": 37.7,
+    "p90": 37.7
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "ur5e",
+   "sense": "blind",
+   "mm": 0.0,
+   "phase": "teardown",
+   "step": "board out",
+   "tried": 1,
+   "done": 1,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 11.6,
+    "p10": 11.6,
+    "p90": 11.6
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "ur5e",
+   "sense": "blind",
+   "mm": 0.0,
+   "phase": "teardown",
+   "step": "pads and transformers off the board",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 1,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "ur5e",
+   "sense": "blind",
+   "mm": 0.0,
+   "phase": "teardown",
+   "step": "connectors, cord and earth out of the box",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 1,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "ur5e",
+   "sense": "blind",
+   "mm": 0.5,
+   "phase": "build",
+   "step": "connectors, cord and earth into the box",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 2,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "ur5e",
+   "sense": "blind",
+   "mm": 0.5,
+   "phase": "build",
+   "step": "board in",
+   "tried": 2,
+   "done": 0,
+   "not_attempted": 0,
+   "why": "the board is down but off its place (2)",
+   "cause": "the plan: the same arm does it when it first finds the base by touch",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 11.4,
+    "p10": 11.4,
+    "p90": 11.4
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "ur5e",
+   "sense": "blind",
+   "mm": 0.5,
+   "phase": "build",
+   "step": "board screws in",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 42.7,
+    "p10": 42.7,
+    "p90": 42.7
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "ur5e",
+   "sense": "blind",
+   "mm": 0.5,
+   "phase": "build",
+   "step": "leads into the board's terminals",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 2,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "ur5e",
+   "sense": "blind",
+   "mm": 0.5,
+   "phase": "build",
+   "step": "bond wire onto the lid",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 2,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "ur5e",
+   "sense": "blind",
+   "mm": 0.5,
+   "phase": "build",
+   "step": "lid on",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 8.3,
+    "p10": 8.3,
+    "p90": 8.3
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "ur5e",
+   "sense": "blind",
+   "mm": 0.5,
+   "phase": "build",
+   "step": "lid screws in",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 50.9,
+    "p10": 50.9,
+    "p90": 50.9
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "ur5e",
+   "sense": "blind",
+   "mm": 0.5,
+   "phase": "teardown",
+   "step": "lid screws out",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 47.6,
+    "p10": 47.0,
+    "p90": 47.6
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "ur5e",
+   "sense": "blind",
+   "mm": 0.5,
+   "phase": "teardown",
+   "step": "lid off",
+   "tried": 2,
+   "done": 0,
+   "not_attempted": 0,
+   "why": "the bond wire holds it (2)",
+   "cause": "the design or the cell: nothing that was tried does it in this case",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 3.8,
+    "p10": 3.8,
+    "p90": 3.8
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "ur5e",
+   "sense": "blind",
+   "mm": 0.5,
+   "phase": "teardown",
+   "step": "bond wire off the lid",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 2,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "ur5e",
+   "sense": "blind",
+   "mm": 0.5,
+   "phase": "teardown",
+   "step": "lid off, wire cut by hand",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 6.4,
+    "p10": 6.4,
+    "p90": 6.4
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "ur5e",
+   "sense": "blind",
+   "mm": 0.5,
+   "phase": "teardown",
+   "step": "leads out of the board's terminals",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 2,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "ur5e",
+   "sense": "blind",
+   "mm": 0.5,
+   "phase": "teardown",
+   "step": "board screws out",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 42.0,
+    "p10": 41.4,
+    "p90": 42.0
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "ur5e",
+   "sense": "blind",
+   "mm": 0.5,
+   "phase": "teardown",
+   "step": "board out",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 11.6,
+    "p10": 11.6,
+    "p90": 11.6
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "ur5e",
+   "sense": "blind",
+   "mm": 0.5,
+   "phase": "teardown",
+   "step": "pads and transformers off the board",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 2,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "ur5e",
+   "sense": "blind",
+   "mm": 0.5,
+   "phase": "teardown",
+   "step": "connectors, cord and earth out of the box",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 2,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "ur5e",
+   "sense": "blind",
+   "mm": 1.0,
+   "phase": "build",
+   "step": "connectors, cord and earth into the box",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 2,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "ur5e",
+   "sense": "blind",
+   "mm": 1.0,
+   "phase": "build",
+   "step": "board in",
+   "tried": 2,
+   "done": 0,
+   "not_attempted": 0,
+   "why": "the board is down but off its place (2)",
+   "cause": "the plan: the same arm does it when it first finds the base by touch",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 11.4,
+    "p10": 11.4,
+    "p90": 11.4
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "ur5e",
+   "sense": "blind",
+   "mm": 1.0,
+   "phase": "build",
+   "step": "board screws in",
+   "tried": 2,
+   "done": 0,
+   "not_attempted": 0,
+   "why": "stands on the board (2)",
+   "cause": "the plan: the same arm does it when it first finds the base by touch",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 60.8,
+    "p10": 60.7,
+    "p90": 60.8
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "ur5e",
+   "sense": "blind",
+   "mm": 1.0,
+   "phase": "build",
+   "step": "leads into the board's terminals",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 2,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "ur5e",
+   "sense": "blind",
+   "mm": 1.0,
+   "phase": "build",
+   "step": "bond wire onto the lid",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 2,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "ur5e",
+   "sense": "blind",
+   "mm": 1.0,
+   "phase": "build",
+   "step": "lid on",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 2,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "ur5e",
+   "sense": "blind",
+   "mm": 1.0,
+   "phase": "build",
+   "step": "lid screws in",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 2,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "ur5e",
+   "sense": "blind",
+   "mm": 2.0,
+   "phase": "build",
+   "step": "connectors, cord and earth into the box",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 2,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "ur5e",
+   "sense": "blind",
+   "mm": 2.0,
+   "phase": "build",
+   "step": "board in",
+   "tried": 2,
+   "done": 0,
+   "not_attempted": 0,
+   "why": "the board is down but off its place (2)",
+   "cause": "the plan: the same arm does it when it first finds the base by touch",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 11.4,
+    "p10": 11.4,
+    "p90": 11.4
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "ur5e",
+   "sense": "blind",
+   "mm": 2.0,
+   "phase": "build",
+   "step": "board screws in",
+   "tried": 2,
+   "done": 0,
+   "not_attempted": 0,
+   "why": "stands on the board (2)",
+   "cause": "the plan: the same arm does it when it first finds the base by touch",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 60.8,
+    "p10": 60.8,
+    "p90": 60.8
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "ur5e",
+   "sense": "blind",
+   "mm": 2.0,
+   "phase": "build",
+   "step": "leads into the board's terminals",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 2,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "ur5e",
+   "sense": "blind",
+   "mm": 2.0,
+   "phase": "build",
+   "step": "bond wire onto the lid",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 2,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "ur5e",
+   "sense": "blind",
+   "mm": 2.0,
+   "phase": "build",
+   "step": "lid on",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 2,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "ur5e",
+   "sense": "blind",
+   "mm": 2.0,
+   "phase": "build",
+   "step": "lid screws in",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 2,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 0.5,
+   "phase": "build",
+   "step": "connectors, cord and earth into the box",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 3,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 0.5,
+   "phase": "build",
+   "step": "board in",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 10.8,
+    "p10": 10.8,
+    "p90": 10.8
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 0.5,
+   "phase": "build",
+   "step": "board screws in",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 42.7,
+    "p10": 42.6,
+    "p90": 42.7
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 0.5,
+   "phase": "build",
+   "step": "leads into the board's terminals",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 3,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 0.5,
+   "phase": "build",
+   "step": "bond wire onto the lid",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 3,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 0.5,
+   "phase": "build",
+   "step": "lid on",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 8.3,
+    "p10": 8.3,
+    "p90": 8.3
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 0.5,
+   "phase": "build",
+   "step": "lid screws in",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 50.9,
+    "p10": 50.9,
+    "p90": 51.0
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 0.5,
+   "phase": "teardown",
+   "step": "lid screws out",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 42.1,
+    "p10": 42.1,
+    "p90": 42.1
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 0.5,
+   "phase": "teardown",
+   "step": "lid off",
+   "tried": 3,
+   "done": 0,
+   "not_attempted": 0,
+   "why": "the bond wire holds it (3)",
+   "cause": "the design or the cell: nothing that was tried does it in this case",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 3.8,
+    "p10": 3.8,
+    "p90": 3.8
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 0.5,
+   "phase": "teardown",
+   "step": "bond wire off the lid",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 3,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 0.5,
+   "phase": "teardown",
+   "step": "lid off, wire cut by hand",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 6.4,
+    "p10": 6.4,
+    "p90": 6.4
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 0.5,
+   "phase": "teardown",
+   "step": "leads out of the board's terminals",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 3,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 0.5,
+   "phase": "teardown",
+   "step": "board screws out",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 37.7,
+    "p10": 37.7,
+    "p90": 37.7
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 0.5,
+   "phase": "teardown",
+   "step": "board out",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 11.6,
+    "p10": 11.6,
+    "p90": 11.6
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 0.5,
+   "phase": "teardown",
+   "step": "pads and transformers off the board",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 3,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 0.5,
+   "phase": "teardown",
+   "step": "connectors, cord and earth out of the box",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 3,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 1.0,
+   "phase": "build",
+   "step": "connectors, cord and earth into the box",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 3,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 1.0,
+   "phase": "build",
+   "step": "board in",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 10.8,
+    "p10": 10.8,
+    "p90": 10.8
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 1.0,
+   "phase": "build",
+   "step": "board screws in",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 42.7,
+    "p10": 42.6,
+    "p90": 42.7
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 1.0,
+   "phase": "build",
+   "step": "leads into the board's terminals",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 3,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 1.0,
+   "phase": "build",
+   "step": "bond wire onto the lid",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 3,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 1.0,
+   "phase": "build",
+   "step": "lid on",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 8.3,
+    "p10": 8.3,
+    "p90": 8.3
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 1.0,
+   "phase": "build",
+   "step": "lid screws in",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 50.9,
+    "p10": 50.9,
+    "p90": 51.0
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 1.0,
+   "phase": "teardown",
+   "step": "lid screws out",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 42.1,
+    "p10": 42.1,
+    "p90": 42.1
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 1.0,
+   "phase": "teardown",
+   "step": "lid off",
+   "tried": 3,
+   "done": 0,
+   "not_attempted": 0,
+   "why": "the bond wire holds it (3)",
+   "cause": "the design or the cell: nothing that was tried does it in this case",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 3.8,
+    "p10": 3.8,
+    "p90": 3.8
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 1.0,
+   "phase": "teardown",
+   "step": "bond wire off the lid",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 3,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 1.0,
+   "phase": "teardown",
+   "step": "lid off, wire cut by hand",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 6.4,
+    "p10": 6.4,
+    "p90": 6.4
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 1.0,
+   "phase": "teardown",
+   "step": "leads out of the board's terminals",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 3,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 1.0,
+   "phase": "teardown",
+   "step": "board screws out",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 37.7,
+    "p10": 37.7,
+    "p90": 37.7
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 1.0,
+   "phase": "teardown",
+   "step": "board out",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 11.6,
+    "p10": 11.6,
+    "p90": 11.6
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 1.0,
+   "phase": "teardown",
+   "step": "pads and transformers off the board",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 3,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 1.0,
+   "phase": "teardown",
+   "step": "connectors, cord and earth out of the box",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 3,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 2.0,
+   "phase": "build",
+   "step": "connectors, cord and earth into the box",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 3,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 2.0,
+   "phase": "build",
+   "step": "board in",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 10.8,
+    "p10": 10.8,
+    "p90": 10.8
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 2.0,
+   "phase": "build",
+   "step": "board screws in",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 42.7,
+    "p10": 42.7,
+    "p90": 42.7
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 2.0,
+   "phase": "build",
+   "step": "leads into the board's terminals",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 3,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 2.0,
+   "phase": "build",
+   "step": "bond wire onto the lid",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 3,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 2.0,
+   "phase": "build",
+   "step": "lid on",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 8.3,
+    "p10": 8.3,
+    "p90": 8.3
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 2.0,
+   "phase": "build",
+   "step": "lid screws in",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 50.9,
+    "p10": 50.9,
+    "p90": 51.0
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 2.0,
+   "phase": "teardown",
+   "step": "lid screws out",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 42.2,
+    "p10": 42.1,
+    "p90": 42.2
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 2.0,
+   "phase": "teardown",
+   "step": "lid off",
+   "tried": 3,
+   "done": 0,
+   "not_attempted": 0,
+   "why": "the bond wire holds it (3)",
+   "cause": "the design or the cell: nothing that was tried does it in this case",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 3.8,
+    "p10": 3.8,
+    "p90": 3.8
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 2.0,
+   "phase": "teardown",
+   "step": "bond wire off the lid",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 3,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 2.0,
+   "phase": "teardown",
+   "step": "lid off, wire cut by hand",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 6.4,
+    "p10": 6.4,
+    "p90": 6.4
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 2.0,
+   "phase": "teardown",
+   "step": "leads out of the board's terminals",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 3,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 2.0,
+   "phase": "teardown",
+   "step": "board screws out",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 37.8,
+    "p10": 37.7,
+    "p90": 37.8
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 2.0,
+   "phase": "teardown",
+   "step": "board out",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 11.6,
+    "p10": 11.6,
+    "p90": 11.6
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 2.0,
+   "phase": "teardown",
+   "step": "pads and transformers off the board",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 3,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 2.0,
+   "phase": "teardown",
+   "step": "connectors, cord and earth out of the box",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 3,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 3.0,
+   "phase": "build",
+   "step": "connectors, cord and earth into the box",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 3,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 3.0,
+   "phase": "build",
+   "step": "board in",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 10.8,
+    "p10": 10.8,
+    "p90": 10.8
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 3.0,
+   "phase": "build",
+   "step": "board screws in",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 42.7,
+    "p10": 42.7,
+    "p90": 42.7
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 3.0,
+   "phase": "build",
+   "step": "leads into the board's terminals",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 3,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 3.0,
+   "phase": "build",
+   "step": "bond wire onto the lid",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 3,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 3.0,
+   "phase": "build",
+   "step": "lid on",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 8.3,
+    "p10": 8.3,
+    "p90": 8.3
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 3.0,
+   "phase": "build",
+   "step": "lid screws in",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 50.9,
+    "p10": 50.9,
+    "p90": 51.0
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 3.0,
+   "phase": "teardown",
+   "step": "lid screws out",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 42.1,
+    "p10": 42.1,
+    "p90": 42.2
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 3.0,
+   "phase": "teardown",
+   "step": "lid off",
+   "tried": 3,
+   "done": 0,
+   "not_attempted": 0,
+   "why": "the bond wire holds it (3)",
+   "cause": "the design or the cell: nothing that was tried does it in this case",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 3.8,
+    "p10": 3.8,
+    "p90": 3.8
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 3.0,
+   "phase": "teardown",
+   "step": "bond wire off the lid",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 3,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 3.0,
+   "phase": "teardown",
+   "step": "lid off, wire cut by hand",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 6.4,
+    "p10": 6.3,
+    "p90": 6.4
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 3.0,
+   "phase": "teardown",
+   "step": "leads out of the board's terminals",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 3,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 3.0,
+   "phase": "teardown",
+   "step": "board screws out",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 37.8,
+    "p10": 37.7,
+    "p90": 37.8
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 3.0,
+   "phase": "teardown",
+   "step": "board out",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 11.6,
+    "p10": 11.6,
+    "p90": 11.6
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 3.0,
+   "phase": "teardown",
+   "step": "pads and transformers off the board",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 3,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 3.0,
+   "phase": "teardown",
+   "step": "connectors, cord and earth out of the box",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 3,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 5.0,
+   "phase": "build",
+   "step": "connectors, cord and earth into the box",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 3,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 5.0,
+   "phase": "build",
+   "step": "board in",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 10.8,
+    "p10": 10.8,
+    "p90": 10.8
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 5.0,
+   "phase": "build",
+   "step": "board screws in",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 42.7,
+    "p10": 42.7,
+    "p90": 42.7
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 5.0,
+   "phase": "build",
+   "step": "leads into the board's terminals",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 3,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 5.0,
+   "phase": "build",
+   "step": "bond wire onto the lid",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 3,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 5.0,
+   "phase": "build",
+   "step": "lid on",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 8.3,
+    "p10": 8.3,
+    "p90": 8.3
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 5.0,
+   "phase": "build",
+   "step": "lid screws in",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 51.0,
+    "p10": 50.9,
+    "p90": 51.1
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 5.0,
+   "phase": "teardown",
+   "step": "lid screws out",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 42.2,
+    "p10": 42.0,
+    "p90": 42.2
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 5.0,
+   "phase": "teardown",
+   "step": "lid off",
+   "tried": 3,
+   "done": 0,
+   "not_attempted": 0,
+   "why": "the bond wire holds it (3)",
+   "cause": "the design or the cell: nothing that was tried does it in this case",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 3.8,
+    "p10": 3.8,
+    "p90": 3.8
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 5.0,
+   "phase": "teardown",
+   "step": "bond wire off the lid",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 3,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 5.0,
+   "phase": "teardown",
+   "step": "lid off, wire cut by hand",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 6.4,
+    "p10": 6.3,
+    "p90": 6.4
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 5.0,
+   "phase": "teardown",
+   "step": "leads out of the board's terminals",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 3,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 5.0,
+   "phase": "teardown",
+   "step": "board screws out",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 37.8,
+    "p10": 37.6,
+    "p90": 37.8
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 5.0,
+   "phase": "teardown",
+   "step": "board out",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 11.6,
+    "p10": 11.6,
+    "p90": 11.6
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 5.0,
+   "phase": "teardown",
+   "step": "pads and transformers off the board",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 3,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 5.0,
+   "phase": "teardown",
+   "step": "connectors, cord and earth out of the box",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 3,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "fr3",
+   "sense": "touch",
+   "mm": 0.5,
+   "phase": "build",
+   "step": "connectors, cord and earth into the box",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 2,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "fr3",
+   "sense": "touch",
+   "mm": 0.5,
+   "phase": "build",
+   "step": "board in",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 9.5,
+    "p10": 9.5,
+    "p90": 9.5
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "fr3",
+   "sense": "touch",
+   "mm": 0.5,
+   "phase": "build",
+   "step": "board screws in",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 45.0,
+    "p10": 44.9,
+    "p90": 45.0
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "fr3",
+   "sense": "touch",
+   "mm": 0.5,
+   "phase": "build",
+   "step": "leads into the board's terminals",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 2,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "fr3",
+   "sense": "touch",
+   "mm": 0.5,
+   "phase": "build",
+   "step": "bond wire onto the lid",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 2,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "fr3",
+   "sense": "touch",
+   "mm": 0.5,
+   "phase": "build",
+   "step": "lid on",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 8.3,
+    "p10": 8.3,
+    "p90": 8.3
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "fr3",
+   "sense": "touch",
+   "mm": 0.5,
+   "phase": "build",
+   "step": "lid screws in",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 54.5,
+    "p10": 54.5,
+    "p90": 54.5
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "fr3",
+   "sense": "touch",
+   "mm": 0.5,
+   "phase": "teardown",
+   "step": "lid screws out",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 44.0,
+    "p10": 44.0,
+    "p90": 44.0
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "fr3",
+   "sense": "touch",
+   "mm": 0.5,
+   "phase": "teardown",
+   "step": "lid off",
+   "tried": 2,
+   "done": 0,
+   "not_attempted": 0,
+   "why": "the bond wire holds it (2)",
+   "cause": "the design or the cell: nothing that was tried does it in this case",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 3.9,
+    "p10": 3.9,
+    "p90": 3.9
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "fr3",
+   "sense": "touch",
+   "mm": 0.5,
+   "phase": "teardown",
+   "step": "bond wire off the lid",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 2,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "fr3",
+   "sense": "touch",
+   "mm": 0.5,
+   "phase": "teardown",
+   "step": "lid off, wire cut by hand",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 7.2,
+    "p10": 7.1,
+    "p90": 7.2
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "fr3",
+   "sense": "touch",
+   "mm": 0.5,
+   "phase": "teardown",
+   "step": "leads out of the board's terminals",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 2,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "fr3",
+   "sense": "touch",
+   "mm": 0.5,
+   "phase": "teardown",
+   "step": "board screws out",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 42.2,
+    "p10": 42.2,
+    "p90": 42.2
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "fr3",
+   "sense": "touch",
+   "mm": 0.5,
+   "phase": "teardown",
+   "step": "board out",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 10.2,
+    "p10": 10.2,
+    "p90": 10.2
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "fr3",
+   "sense": "touch",
+   "mm": 0.5,
+   "phase": "teardown",
+   "step": "pads and transformers off the board",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 2,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "fr3",
+   "sense": "touch",
+   "mm": 0.5,
+   "phase": "teardown",
+   "step": "connectors, cord and earth out of the box",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 2,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "fr3",
+   "sense": "touch",
+   "mm": 1.0,
+   "phase": "build",
+   "step": "connectors, cord and earth into the box",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 2,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "fr3",
+   "sense": "touch",
+   "mm": 1.0,
+   "phase": "build",
+   "step": "board in",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 9.5,
+    "p10": 9.5,
+    "p90": 9.5
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "fr3",
+   "sense": "touch",
+   "mm": 1.0,
+   "phase": "build",
+   "step": "board screws in",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 45.0,
+    "p10": 45.0,
+    "p90": 45.0
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "fr3",
+   "sense": "touch",
+   "mm": 1.0,
+   "phase": "build",
+   "step": "leads into the board's terminals",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 2,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "fr3",
+   "sense": "touch",
+   "mm": 1.0,
+   "phase": "build",
+   "step": "bond wire onto the lid",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 2,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "fr3",
+   "sense": "touch",
+   "mm": 1.0,
+   "phase": "build",
+   "step": "lid on",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 8.3,
+    "p10": 8.3,
+    "p90": 8.3
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "fr3",
+   "sense": "touch",
+   "mm": 1.0,
+   "phase": "build",
+   "step": "lid screws in",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 54.5,
+    "p10": 54.5,
+    "p90": 54.5
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "fr3",
+   "sense": "touch",
+   "mm": 1.0,
+   "phase": "teardown",
+   "step": "lid screws out",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 44.0,
+    "p10": 44.0,
+    "p90": 44.0
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "fr3",
+   "sense": "touch",
+   "mm": 1.0,
+   "phase": "teardown",
+   "step": "lid off",
+   "tried": 2,
+   "done": 0,
+   "not_attempted": 0,
+   "why": "the bond wire holds it (2)",
+   "cause": "the design or the cell: nothing that was tried does it in this case",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 3.9,
+    "p10": 3.9,
+    "p90": 3.9
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "fr3",
+   "sense": "touch",
+   "mm": 1.0,
+   "phase": "teardown",
+   "step": "bond wire off the lid",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 2,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "fr3",
+   "sense": "touch",
+   "mm": 1.0,
+   "phase": "teardown",
+   "step": "lid off, wire cut by hand",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 7.2,
+    "p10": 7.2,
+    "p90": 7.2
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "fr3",
+   "sense": "touch",
+   "mm": 1.0,
+   "phase": "teardown",
+   "step": "leads out of the board's terminals",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 2,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "fr3",
+   "sense": "touch",
+   "mm": 1.0,
+   "phase": "teardown",
+   "step": "board screws out",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 42.2,
+    "p10": 42.2,
+    "p90": 42.2
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "fr3",
+   "sense": "touch",
+   "mm": 1.0,
+   "phase": "teardown",
+   "step": "board out",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 10.2,
+    "p10": 10.2,
+    "p90": 10.2
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "fr3",
+   "sense": "touch",
+   "mm": 1.0,
+   "phase": "teardown",
+   "step": "pads and transformers off the board",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 2,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "fr3",
+   "sense": "touch",
+   "mm": 1.0,
+   "phase": "teardown",
+   "step": "connectors, cord and earth out of the box",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 2,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "fr3",
+   "sense": "touch",
+   "mm": 2.0,
+   "phase": "build",
+   "step": "connectors, cord and earth into the box",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 2,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "fr3",
+   "sense": "touch",
+   "mm": 2.0,
+   "phase": "build",
+   "step": "board in",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 9.5,
+    "p10": 9.5,
+    "p90": 9.5
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "fr3",
+   "sense": "touch",
+   "mm": 2.0,
+   "phase": "build",
+   "step": "board screws in",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 45.0,
+    "p10": 45.0,
+    "p90": 45.0
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "fr3",
+   "sense": "touch",
+   "mm": 2.0,
+   "phase": "build",
+   "step": "leads into the board's terminals",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 2,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "fr3",
+   "sense": "touch",
+   "mm": 2.0,
+   "phase": "build",
+   "step": "bond wire onto the lid",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 2,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "fr3",
+   "sense": "touch",
+   "mm": 2.0,
+   "phase": "build",
+   "step": "lid on",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 8.3,
+    "p10": 8.3,
+    "p90": 8.3
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "fr3",
+   "sense": "touch",
+   "mm": 2.0,
+   "phase": "build",
+   "step": "lid screws in",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 54.5,
+    "p10": 54.5,
+    "p90": 54.5
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "fr3",
+   "sense": "touch",
+   "mm": 2.0,
+   "phase": "teardown",
+   "step": "lid screws out",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 44.0,
+    "p10": 44.0,
+    "p90": 44.0
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "fr3",
+   "sense": "touch",
+   "mm": 2.0,
+   "phase": "teardown",
+   "step": "lid off",
+   "tried": 2,
+   "done": 0,
+   "not_attempted": 0,
+   "why": "the bond wire holds it (2)",
+   "cause": "the design or the cell: nothing that was tried does it in this case",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 3.9,
+    "p10": 3.9,
+    "p90": 3.9
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "fr3",
+   "sense": "touch",
+   "mm": 2.0,
+   "phase": "teardown",
+   "step": "bond wire off the lid",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 2,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "fr3",
+   "sense": "touch",
+   "mm": 2.0,
+   "phase": "teardown",
+   "step": "lid off, wire cut by hand",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 7.2,
+    "p10": 7.2,
+    "p90": 7.2
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "fr3",
+   "sense": "touch",
+   "mm": 2.0,
+   "phase": "teardown",
+   "step": "leads out of the board's terminals",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 2,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "fr3",
+   "sense": "touch",
+   "mm": 2.0,
+   "phase": "teardown",
+   "step": "board screws out",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 42.2,
+    "p10": 42.2,
+    "p90": 42.2
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "fr3",
+   "sense": "touch",
+   "mm": 2.0,
+   "phase": "teardown",
+   "step": "board out",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 10.2,
+    "p10": 10.2,
+    "p90": 10.2
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "fr3",
+   "sense": "touch",
+   "mm": 2.0,
+   "phase": "teardown",
+   "step": "pads and transformers off the board",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 2,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "fr3",
+   "sense": "touch",
+   "mm": 2.0,
+   "phase": "teardown",
+   "step": "connectors, cord and earth out of the box",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 2,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "yam",
+   "sense": "touch",
+   "mm": 0.5,
+   "phase": "build",
+   "step": "connectors, cord and earth into the box",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 2,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "yam",
+   "sense": "touch",
+   "mm": 0.5,
+   "phase": "build",
+   "step": "board in",
+   "tried": 2,
+   "done": 0,
+   "not_attempted": 0,
+   "why": "the board is down but off its place (2)",
+   "cause": "the arm: another arm does it in the same case",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 11.4,
+    "p10": 11.4,
+    "p90": 11.4
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "yam",
+   "sense": "touch",
+   "mm": 0.5,
+   "phase": "build",
+   "step": "board screws in",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 48.1,
+    "p10": 47.7,
+    "p90": 48.1
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "yam",
+   "sense": "touch",
+   "mm": 0.5,
+   "phase": "build",
+   "step": "leads into the board's terminals",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 2,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "yam",
+   "sense": "touch",
+   "mm": 0.5,
+   "phase": "build",
+   "step": "bond wire onto the lid",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 2,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "yam",
+   "sense": "touch",
+   "mm": 0.5,
+   "phase": "build",
+   "step": "lid on",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 8.4,
+    "p10": 8.4,
+    "p90": 8.4
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "yam",
+   "sense": "touch",
+   "mm": 0.5,
+   "phase": "build",
+   "step": "lid screws in",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 57.8,
+    "p10": 57.6,
+    "p90": 57.8
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "yam",
+   "sense": "touch",
+   "mm": 0.5,
+   "phase": "teardown",
+   "step": "lid screws out",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 45.5,
+    "p10": 45.5,
+    "p90": 45.5
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "yam",
+   "sense": "touch",
+   "mm": 0.5,
+   "phase": "teardown",
+   "step": "lid off",
+   "tried": 2,
+   "done": 0,
+   "not_attempted": 0,
+   "why": "the bond wire holds it (2)",
+   "cause": "the design or the cell: nothing that was tried does it in this case",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 4.5,
+    "p10": 4.5,
+    "p90": 4.5
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "yam",
+   "sense": "touch",
+   "mm": 0.5,
+   "phase": "teardown",
+   "step": "bond wire off the lid",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 2,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "yam",
+   "sense": "touch",
+   "mm": 0.5,
+   "phase": "teardown",
+   "step": "lid off, wire cut by hand",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 6.9,
+    "p10": 6.9,
+    "p90": 6.9
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "yam",
+   "sense": "touch",
+   "mm": 0.5,
+   "phase": "teardown",
+   "step": "leads out of the board's terminals",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 2,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "yam",
+   "sense": "touch",
+   "mm": 0.5,
+   "phase": "teardown",
+   "step": "board screws out",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 40.1,
+    "p10": 40.1,
+    "p90": 40.1
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "yam",
+   "sense": "touch",
+   "mm": 0.5,
+   "phase": "teardown",
+   "step": "board out",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 12.1,
+    "p10": 12.1,
+    "p90": 12.1
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "yam",
+   "sense": "touch",
+   "mm": 0.5,
+   "phase": "teardown",
+   "step": "pads and transformers off the board",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 2,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "yam",
+   "sense": "touch",
+   "mm": 0.5,
+   "phase": "teardown",
+   "step": "connectors, cord and earth out of the box",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 2,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "yam",
+   "sense": "touch",
+   "mm": 1.0,
+   "phase": "build",
+   "step": "connectors, cord and earth into the box",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 2,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "yam",
+   "sense": "touch",
+   "mm": 1.0,
+   "phase": "build",
+   "step": "board in",
+   "tried": 2,
+   "done": 0,
+   "not_attempted": 0,
+   "why": "the board is down but off its place (2)",
+   "cause": "the arm: another arm does it in the same case",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 11.4,
+    "p10": 11.4,
+    "p90": 11.4
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "yam",
+   "sense": "touch",
+   "mm": 1.0,
+   "phase": "build",
+   "step": "board screws in",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 48.1,
+    "p10": 47.7,
+    "p90": 48.1
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "yam",
+   "sense": "touch",
+   "mm": 1.0,
+   "phase": "build",
+   "step": "leads into the board's terminals",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 2,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "yam",
+   "sense": "touch",
+   "mm": 1.0,
+   "phase": "build",
+   "step": "bond wire onto the lid",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 2,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "yam",
+   "sense": "touch",
+   "mm": 1.0,
+   "phase": "build",
+   "step": "lid on",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 8.4,
+    "p10": 8.4,
+    "p90": 8.4
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "yam",
+   "sense": "touch",
+   "mm": 1.0,
+   "phase": "build",
+   "step": "lid screws in",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 57.8,
+    "p10": 57.7,
+    "p90": 57.8
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "yam",
+   "sense": "touch",
+   "mm": 1.0,
+   "phase": "teardown",
+   "step": "lid screws out",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 45.5,
+    "p10": 45.5,
+    "p90": 45.5
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "yam",
+   "sense": "touch",
+   "mm": 1.0,
+   "phase": "teardown",
+   "step": "lid off",
+   "tried": 2,
+   "done": 0,
+   "not_attempted": 0,
+   "why": "the bond wire holds it (2)",
+   "cause": "the design or the cell: nothing that was tried does it in this case",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 4.5,
+    "p10": 4.5,
+    "p90": 4.5
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "yam",
+   "sense": "touch",
+   "mm": 1.0,
+   "phase": "teardown",
+   "step": "bond wire off the lid",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 2,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "yam",
+   "sense": "touch",
+   "mm": 1.0,
+   "phase": "teardown",
+   "step": "lid off, wire cut by hand",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 6.9,
+    "p10": 6.9,
+    "p90": 6.9
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "yam",
+   "sense": "touch",
+   "mm": 1.0,
+   "phase": "teardown",
+   "step": "leads out of the board's terminals",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 2,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "yam",
+   "sense": "touch",
+   "mm": 1.0,
+   "phase": "teardown",
+   "step": "board screws out",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 40.1,
+    "p10": 40.0,
+    "p90": 40.1
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "yam",
+   "sense": "touch",
+   "mm": 1.0,
+   "phase": "teardown",
+   "step": "board out",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 12.1,
+    "p10": 12.1,
+    "p90": 12.1
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "yam",
+   "sense": "touch",
+   "mm": 1.0,
+   "phase": "teardown",
+   "step": "pads and transformers off the board",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 2,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "yam",
+   "sense": "touch",
+   "mm": 1.0,
+   "phase": "teardown",
+   "step": "connectors, cord and earth out of the box",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 2,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "yam",
+   "sense": "touch",
+   "mm": 2.0,
+   "phase": "build",
+   "step": "connectors, cord and earth into the box",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 2,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "yam",
+   "sense": "touch",
+   "mm": 2.0,
+   "phase": "build",
+   "step": "board in",
+   "tried": 2,
+   "done": 0,
+   "not_attempted": 0,
+   "why": "the board is down but off its place (2)",
+   "cause": "the arm: another arm does it in the same case",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 11.4,
+    "p10": 11.4,
+    "p90": 11.4
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "yam",
+   "sense": "touch",
+   "mm": 2.0,
+   "phase": "build",
+   "step": "board screws in",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 48.1,
+    "p10": 47.7,
+    "p90": 48.1
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "yam",
+   "sense": "touch",
+   "mm": 2.0,
+   "phase": "build",
+   "step": "leads into the board's terminals",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 2,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "yam",
+   "sense": "touch",
+   "mm": 2.0,
+   "phase": "build",
+   "step": "bond wire onto the lid",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 2,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "yam",
+   "sense": "touch",
+   "mm": 2.0,
+   "phase": "build",
+   "step": "lid on",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 8.4,
+    "p10": 8.4,
+    "p90": 8.4
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "yam",
+   "sense": "touch",
+   "mm": 2.0,
+   "phase": "build",
+   "step": "lid screws in",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 57.8,
+    "p10": 57.7,
+    "p90": 57.8
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "yam",
+   "sense": "touch",
+   "mm": 2.0,
+   "phase": "teardown",
+   "step": "lid screws out",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 45.5,
+    "p10": 45.4,
+    "p90": 45.5
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "yam",
+   "sense": "touch",
+   "mm": 2.0,
+   "phase": "teardown",
+   "step": "lid off",
+   "tried": 2,
+   "done": 0,
+   "not_attempted": 0,
+   "why": "the bond wire holds it (2)",
+   "cause": "the design or the cell: nothing that was tried does it in this case",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 4.5,
+    "p10": 4.5,
+    "p90": 4.5
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "yam",
+   "sense": "touch",
+   "mm": 2.0,
+   "phase": "teardown",
+   "step": "bond wire off the lid",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 2,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "yam",
+   "sense": "touch",
+   "mm": 2.0,
+   "phase": "teardown",
+   "step": "lid off, wire cut by hand",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 6.9,
+    "p10": 6.9,
+    "p90": 6.9
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "yam",
+   "sense": "touch",
+   "mm": 2.0,
+   "phase": "teardown",
+   "step": "leads out of the board's terminals",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 2,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "yam",
+   "sense": "touch",
+   "mm": 2.0,
+   "phase": "teardown",
+   "step": "board screws out",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 40.1,
+    "p10": 40.0,
+    "p90": 40.1
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "yam",
+   "sense": "touch",
+   "mm": 2.0,
+   "phase": "teardown",
+   "step": "board out",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 12.1,
+    "p10": 12.1,
+    "p90": 12.1
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "yam",
+   "sense": "touch",
+   "mm": 2.0,
+   "phase": "teardown",
+   "step": "pads and transformers off the board",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 2,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "A",
+   "arm": "yam",
+   "sense": "touch",
+   "mm": 2.0,
+   "phase": "teardown",
+   "step": "connectors, cord and earth out of the box",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 2,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "ur5e",
+   "sense": "blind",
+   "mm": 0.0,
+   "phase": "build",
+   "step": "connectors, cord and earth into the box",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 1,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "ur5e",
+   "sense": "blind",
+   "mm": 0.0,
+   "phase": "build",
+   "step": "board in",
+   "tried": 1,
+   "done": 1,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 10.6,
+    "p10": 10.6,
+    "p90": 10.6
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "ur5e",
+   "sense": "blind",
+   "mm": 0.0,
+   "phase": "build",
+   "step": "plug J1",
+   "tried": 1,
+   "done": 1,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 6.0,
+    "p10": 6.0,
+    "p90": 6.0
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "ur5e",
+   "sense": "blind",
+   "mm": 0.0,
+   "phase": "build",
+   "step": "plug J2",
+   "tried": 1,
+   "done": 1,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 4.8,
+    "p10": 4.8,
+    "p90": 4.8
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "ur5e",
+   "sense": "blind",
+   "mm": 0.0,
+   "phase": "build",
+   "step": "lid on",
+   "tried": 1,
+   "done": 1,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 8.1,
+    "p10": 8.1,
+    "p90": 8.1
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "ur5e",
+   "sense": "blind",
+   "mm": 0.0,
+   "phase": "build",
+   "step": "lid screws in",
+   "tried": 1,
+   "done": 1,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 51.2,
+    "p10": 51.2,
+    "p90": 51.2
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "ur5e",
+   "sense": "blind",
+   "mm": 0.0,
+   "phase": "teardown",
+   "step": "lid screws out",
+   "tried": 1,
+   "done": 1,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 42.2,
+    "p10": 42.2,
+    "p90": 42.2
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "ur5e",
+   "sense": "blind",
+   "mm": 0.0,
+   "phase": "teardown",
+   "step": "lid off",
+   "tried": 1,
+   "done": 1,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 7.4,
+    "p10": 7.4,
+    "p90": 7.4
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "ur5e",
+   "sense": "blind",
+   "mm": 0.0,
+   "phase": "teardown",
+   "step": "unplug J1",
+   "tried": 1,
+   "done": 1,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 4.5,
+    "p10": 4.5,
+    "p90": 4.5
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "ur5e",
+   "sense": "blind",
+   "mm": 0.0,
+   "phase": "teardown",
+   "step": "unplug J2",
+   "tried": 1,
+   "done": 1,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 4.1,
+    "p10": 4.1,
+    "p90": 4.1
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "ur5e",
+   "sense": "blind",
+   "mm": 0.0,
+   "phase": "teardown",
+   "step": "board out",
+   "tried": 1,
+   "done": 1,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 8.9,
+    "p10": 8.9,
+    "p90": 8.9
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "ur5e",
+   "sense": "blind",
+   "mm": 0.0,
+   "phase": "teardown",
+   "step": "pads and transformers off the board",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 1,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "ur5e",
+   "sense": "blind",
+   "mm": 0.0,
+   "phase": "teardown",
+   "step": "connectors, cord and earth out of the box",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 1,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "ur5e",
+   "sense": "blind",
+   "mm": 0.5,
+   "phase": "build",
+   "step": "connectors, cord and earth into the box",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 2,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "ur5e",
+   "sense": "blind",
+   "mm": 0.5,
+   "phase": "build",
+   "step": "board in",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 10.6,
+    "p10": 10.6,
+    "p90": 10.6
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "ur5e",
+   "sense": "blind",
+   "mm": 0.5,
+   "phase": "build",
+   "step": "plug J1",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 6.0,
+    "p10": 6.0,
+    "p90": 6.0
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "ur5e",
+   "sense": "blind",
+   "mm": 0.5,
+   "phase": "build",
+   "step": "plug J2",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 4.8,
+    "p10": 4.8,
+    "p90": 4.8
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "ur5e",
+   "sense": "blind",
+   "mm": 0.5,
+   "phase": "build",
+   "step": "lid on",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 8.1,
+    "p10": 8.1,
+    "p90": 8.1
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "ur5e",
+   "sense": "blind",
+   "mm": 0.5,
+   "phase": "build",
+   "step": "lid screws in",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 51.2,
+    "p10": 51.1,
+    "p90": 51.2
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "ur5e",
+   "sense": "blind",
+   "mm": 0.5,
+   "phase": "teardown",
+   "step": "lid screws out",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 47.8,
+    "p10": 47.2,
+    "p90": 47.8
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "ur5e",
+   "sense": "blind",
+   "mm": 0.5,
+   "phase": "teardown",
+   "step": "lid off",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 7.4,
+    "p10": 7.4,
+    "p90": 7.4
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "ur5e",
+   "sense": "blind",
+   "mm": 0.5,
+   "phase": "teardown",
+   "step": "unplug J1",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [
+    {
+     "what": "the pull lifted the board",
+     "count": 2
+    }
+   ],
+   "seconds": {
+    "median": 4.5,
+    "p10": 4.5,
+    "p90": 4.5
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "ur5e",
+   "sense": "blind",
+   "mm": 0.5,
+   "phase": "teardown",
+   "step": "unplug J2",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 4.1,
+    "p10": 4.1,
+    "p90": 4.1
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "ur5e",
+   "sense": "blind",
+   "mm": 0.5,
+   "phase": "teardown",
+   "step": "board out",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 8.9,
+    "p10": 8.9,
+    "p90": 8.9
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "ur5e",
+   "sense": "blind",
+   "mm": 0.5,
+   "phase": "teardown",
+   "step": "pads and transformers off the board",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 2,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "ur5e",
+   "sense": "blind",
+   "mm": 0.5,
+   "phase": "teardown",
+   "step": "connectors, cord and earth out of the box",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 2,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "ur5e",
+   "sense": "blind",
+   "mm": 1.0,
+   "phase": "build",
+   "step": "connectors, cord and earth into the box",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 2,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "ur5e",
+   "sense": "blind",
+   "mm": 1.0,
+   "phase": "build",
+   "step": "board in",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 10.6,
+    "p10": 10.6,
+    "p90": 10.6
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "ur5e",
+   "sense": "blind",
+   "mm": 1.0,
+   "phase": "build",
+   "step": "plug J1",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 6.0,
+    "p10": 6.0,
+    "p90": 6.0
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "ur5e",
+   "sense": "blind",
+   "mm": 1.0,
+   "phase": "build",
+   "step": "plug J2",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 4.8,
+    "p10": 4.8,
+    "p90": 4.8
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "ur5e",
+   "sense": "blind",
+   "mm": 1.0,
+   "phase": "build",
+   "step": "lid on",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 8.1,
+    "p10": 8.1,
+    "p90": 8.1
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "ur5e",
+   "sense": "blind",
+   "mm": 1.0,
+   "phase": "build",
+   "step": "lid screws in",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 72.8,
+    "p10": 69.3,
+    "p90": 72.8
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "ur5e",
+   "sense": "blind",
+   "mm": 1.0,
+   "phase": "teardown",
+   "step": "lid screws out",
+   "tried": 2,
+   "done": 1,
+   "not_attempted": 0,
+   "why": "the bit does not find a screw's socket (1)",
+   "cause": "the plan: the same arm does it when it first finds the base by touch",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 68.9,
+    "p10": 67.8,
+    "p90": 68.9
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "ur5e",
+   "sense": "blind",
+   "mm": 1.0,
+   "phase": "teardown",
+   "step": "lid off",
+   "tried": 1,
+   "done": 1,
+   "not_attempted": 1,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 7.4,
+    "p10": 7.4,
+    "p90": 7.4
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "ur5e",
+   "sense": "blind",
+   "mm": 1.0,
+   "phase": "teardown",
+   "step": "unplug J1",
+   "tried": 1,
+   "done": 1,
+   "not_attempted": 1,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 4.5,
+    "p10": 4.5,
+    "p90": 4.5
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "ur5e",
+   "sense": "blind",
+   "mm": 1.0,
+   "phase": "teardown",
+   "step": "unplug J2",
+   "tried": 1,
+   "done": 1,
+   "not_attempted": 1,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [
+    {
+     "what": "the pull lifted the board",
+     "count": 1
+    }
+   ],
+   "seconds": {
+    "median": 4.1,
+    "p10": 4.1,
+    "p90": 4.1
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "ur5e",
+   "sense": "blind",
+   "mm": 1.0,
+   "phase": "teardown",
+   "step": "board out",
+   "tried": 1,
+   "done": 1,
+   "not_attempted": 1,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 8.9,
+    "p10": 8.9,
+    "p90": 8.9
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "ur5e",
+   "sense": "blind",
+   "mm": 1.0,
+   "phase": "teardown",
+   "step": "pads and transformers off the board",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 2,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "ur5e",
+   "sense": "blind",
+   "mm": 1.0,
+   "phase": "teardown",
+   "step": "connectors, cord and earth out of the box",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 2,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "ur5e",
+   "sense": "blind",
+   "mm": 2.0,
+   "phase": "build",
+   "step": "connectors, cord and earth into the box",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 2,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "ur5e",
+   "sense": "blind",
+   "mm": 2.0,
+   "phase": "build",
+   "step": "board in",
+   "tried": 2,
+   "done": 0,
+   "not_attempted": 0,
+   "why": "the board stands on something and is not down on its bosses (2)",
+   "cause": "the plan: the same arm does it when it first finds the base by touch",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 10.2,
+    "p10": 10.2,
+    "p90": 10.2
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "ur5e",
+   "sense": "blind",
+   "mm": 2.0,
+   "phase": "build",
+   "step": "plug J1",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 2,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "ur5e",
+   "sense": "blind",
+   "mm": 2.0,
+   "phase": "build",
+   "step": "plug J2",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 2,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "ur5e",
+   "sense": "blind",
+   "mm": 2.0,
+   "phase": "build",
+   "step": "lid on",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 2,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "ur5e",
+   "sense": "blind",
+   "mm": 2.0,
+   "phase": "build",
+   "step": "lid screws in",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 2,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 0.5,
+   "phase": "build",
+   "step": "connectors, cord and earth into the box",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 3,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 0.5,
+   "phase": "build",
+   "step": "board in",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 10.1,
+    "p10": 10.1,
+    "p90": 10.1
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 0.5,
+   "phase": "build",
+   "step": "plug J1",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 6.0,
+    "p10": 6.0,
+    "p90": 6.0
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 0.5,
+   "phase": "build",
+   "step": "plug J2",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 4.8,
+    "p10": 4.8,
+    "p90": 4.8
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 0.5,
+   "phase": "build",
+   "step": "lid on",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 8.1,
+    "p10": 8.1,
+    "p90": 8.1
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 0.5,
+   "phase": "build",
+   "step": "lid screws in",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 51.2,
+    "p10": 51.1,
+    "p90": 51.2
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 0.5,
+   "phase": "teardown",
+   "step": "lid screws out",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 42.4,
+    "p10": 42.4,
+    "p90": 42.4
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 0.5,
+   "phase": "teardown",
+   "step": "lid off",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 7.4,
+    "p10": 7.4,
+    "p90": 7.4
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 0.5,
+   "phase": "teardown",
+   "step": "unplug J1",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [
+    {
+     "what": "the pull lifted the board",
+     "count": 1
+    }
+   ],
+   "seconds": {
+    "median": 4.5,
+    "p10": 4.5,
+    "p90": 4.5
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 0.5,
+   "phase": "teardown",
+   "step": "unplug J2",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 4.1,
+    "p10": 4.1,
+    "p90": 4.1
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 0.5,
+   "phase": "teardown",
+   "step": "board out",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 8.9,
+    "p10": 8.9,
+    "p90": 8.9
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 0.5,
+   "phase": "teardown",
+   "step": "pads and transformers off the board",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 3,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 0.5,
+   "phase": "teardown",
+   "step": "connectors, cord and earth out of the box",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 3,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 1.0,
+   "phase": "build",
+   "step": "connectors, cord and earth into the box",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 3,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 1.0,
+   "phase": "build",
+   "step": "board in",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 10.1,
+    "p10": 10.1,
+    "p90": 10.1
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 1.0,
+   "phase": "build",
+   "step": "plug J1",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 6.0,
+    "p10": 6.0,
+    "p90": 6.0
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 1.0,
+   "phase": "build",
+   "step": "plug J2",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 4.8,
+    "p10": 4.8,
+    "p90": 4.8
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 1.0,
+   "phase": "build",
+   "step": "lid on",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 8.1,
+    "p10": 8.1,
+    "p90": 8.1
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 1.0,
+   "phase": "build",
+   "step": "lid screws in",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 51.2,
+    "p10": 51.1,
+    "p90": 51.2
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 1.0,
+   "phase": "teardown",
+   "step": "lid screws out",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 42.5,
+    "p10": 42.4,
+    "p90": 42.5
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 1.0,
+   "phase": "teardown",
+   "step": "lid off",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 7.4,
+    "p10": 7.4,
+    "p90": 7.4
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 1.0,
+   "phase": "teardown",
+   "step": "unplug J1",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [
+    {
+     "what": "the pull lifted the board",
+     "count": 2
+    }
+   ],
+   "seconds": {
+    "median": 4.5,
+    "p10": 4.5,
+    "p90": 4.5
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 1.0,
+   "phase": "teardown",
+   "step": "unplug J2",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 4.1,
+    "p10": 4.1,
+    "p90": 4.1
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 1.0,
+   "phase": "teardown",
+   "step": "board out",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 8.9,
+    "p10": 8.9,
+    "p90": 8.9
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 1.0,
+   "phase": "teardown",
+   "step": "pads and transformers off the board",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 3,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 1.0,
+   "phase": "teardown",
+   "step": "connectors, cord and earth out of the box",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 3,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 2.0,
+   "phase": "build",
+   "step": "connectors, cord and earth into the box",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 3,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 2.0,
+   "phase": "build",
+   "step": "board in",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 10.1,
+    "p10": 10.1,
+    "p90": 10.1
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 2.0,
+   "phase": "build",
+   "step": "plug J1",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 6.0,
+    "p10": 6.0,
+    "p90": 6.0
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 2.0,
+   "phase": "build",
+   "step": "plug J2",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 4.8,
+    "p10": 4.8,
+    "p90": 4.8
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 2.0,
+   "phase": "build",
+   "step": "lid on",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 8.1,
+    "p10": 8.1,
+    "p90": 8.1
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 2.0,
+   "phase": "build",
+   "step": "lid screws in",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 51.2,
+    "p10": 51.2,
+    "p90": 51.2
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 2.0,
+   "phase": "teardown",
+   "step": "lid screws out",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 42.5,
+    "p10": 42.4,
+    "p90": 42.5
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 2.0,
+   "phase": "teardown",
+   "step": "lid off",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 7.4,
+    "p10": 7.3,
+    "p90": 7.4
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 2.0,
+   "phase": "teardown",
+   "step": "unplug J1",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [
+    {
+     "what": "the pull lifted the board",
+     "count": 1
+    }
+   ],
+   "seconds": {
+    "median": 4.5,
+    "p10": 4.5,
+    "p90": 4.5
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 2.0,
+   "phase": "teardown",
+   "step": "unplug J2",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 4.1,
+    "p10": 4.1,
+    "p90": 4.1
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 2.0,
+   "phase": "teardown",
+   "step": "board out",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 8.9,
+    "p10": 8.9,
+    "p90": 8.9
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 2.0,
+   "phase": "teardown",
+   "step": "pads and transformers off the board",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 3,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 2.0,
+   "phase": "teardown",
+   "step": "connectors, cord and earth out of the box",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 3,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 3.0,
+   "phase": "build",
+   "step": "connectors, cord and earth into the box",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 3,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 3.0,
+   "phase": "build",
+   "step": "board in",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 10.1,
+    "p10": 10.1,
+    "p90": 10.1
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 3.0,
+   "phase": "build",
+   "step": "plug J1",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 6.0,
+    "p10": 6.0,
+    "p90": 6.0
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 3.0,
+   "phase": "build",
+   "step": "plug J2",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 4.8,
+    "p10": 4.8,
+    "p90": 4.8
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 3.0,
+   "phase": "build",
+   "step": "lid on",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 8.1,
+    "p10": 8.1,
+    "p90": 8.1
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 3.0,
+   "phase": "build",
+   "step": "lid screws in",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 51.2,
+    "p10": 51.2,
+    "p90": 51.2
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 3.0,
+   "phase": "teardown",
+   "step": "lid screws out",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 42.5,
+    "p10": 42.4,
+    "p90": 42.5
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 3.0,
+   "phase": "teardown",
+   "step": "lid off",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 7.4,
+    "p10": 7.3,
+    "p90": 7.4
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 3.0,
+   "phase": "teardown",
+   "step": "unplug J1",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [
+    {
+     "what": "the pull lifted the board",
+     "count": 1
+    }
+   ],
+   "seconds": {
+    "median": 4.5,
+    "p10": 4.5,
+    "p90": 4.5
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 3.0,
+   "phase": "teardown",
+   "step": "unplug J2",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 4.1,
+    "p10": 4.1,
+    "p90": 4.1
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 3.0,
+   "phase": "teardown",
+   "step": "board out",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 8.9,
+    "p10": 8.9,
+    "p90": 8.9
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 3.0,
+   "phase": "teardown",
+   "step": "pads and transformers off the board",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 3,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 3.0,
+   "phase": "teardown",
+   "step": "connectors, cord and earth out of the box",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 3,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 5.0,
+   "phase": "build",
+   "step": "connectors, cord and earth into the box",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 3,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 5.0,
+   "phase": "build",
+   "step": "board in",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 10.1,
+    "p10": 10.1,
+    "p90": 10.1
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 5.0,
+   "phase": "build",
+   "step": "plug J1",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 6.0,
+    "p10": 6.0,
+    "p90": 6.0
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 5.0,
+   "phase": "build",
+   "step": "plug J2",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 4.8,
+    "p10": 4.8,
+    "p90": 4.8
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 5.0,
+   "phase": "build",
+   "step": "lid on",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 8.1,
+    "p10": 8.0,
+    "p90": 8.1
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 5.0,
+   "phase": "build",
+   "step": "lid screws in",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 51.2,
+    "p10": 51.2,
+    "p90": 51.2
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 5.0,
+   "phase": "teardown",
+   "step": "lid screws out",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 42.5,
+    "p10": 42.3,
+    "p90": 42.5
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 5.0,
+   "phase": "teardown",
+   "step": "lid off",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 7.4,
+    "p10": 7.3,
+    "p90": 7.4
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 5.0,
+   "phase": "teardown",
+   "step": "unplug J1",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [
+    {
+     "what": "the pull lifted the board",
+     "count": 1
+    }
+   ],
+   "seconds": {
+    "median": 4.5,
+    "p10": 4.5,
+    "p90": 4.5
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 5.0,
+   "phase": "teardown",
+   "step": "unplug J2",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 4.1,
+    "p10": 4.1,
+    "p90": 4.1
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 5.0,
+   "phase": "teardown",
+   "step": "board out",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 8.9,
+    "p10": 8.9,
+    "p90": 8.9
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 5.0,
+   "phase": "teardown",
+   "step": "pads and transformers off the board",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 3,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "ur5e",
+   "sense": "touch",
+   "mm": 5.0,
+   "phase": "teardown",
+   "step": "connectors, cord and earth out of the box",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 3,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "fr3",
+   "sense": "touch",
+   "mm": 0.5,
+   "phase": "build",
+   "step": "connectors, cord and earth into the box",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 2,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "fr3",
+   "sense": "touch",
+   "mm": 0.5,
+   "phase": "build",
+   "step": "board in",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 8.8,
+    "p10": 8.8,
+    "p90": 8.8
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "fr3",
+   "sense": "touch",
+   "mm": 0.5,
+   "phase": "build",
+   "step": "plug J1",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 4.7,
+    "p10": 4.7,
+    "p90": 4.7
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "fr3",
+   "sense": "touch",
+   "mm": 0.5,
+   "phase": "build",
+   "step": "plug J2",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 5.2,
+    "p10": 5.1,
+    "p90": 5.2
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "fr3",
+   "sense": "touch",
+   "mm": 0.5,
+   "phase": "build",
+   "step": "lid on",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 8.1,
+    "p10": 8.1,
+    "p90": 8.1
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "fr3",
+   "sense": "touch",
+   "mm": 0.5,
+   "phase": "build",
+   "step": "lid screws in",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 54.8,
+    "p10": 54.8,
+    "p90": 54.8
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "fr3",
+   "sense": "touch",
+   "mm": 0.5,
+   "phase": "teardown",
+   "step": "lid screws out",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 44.3,
+    "p10": 44.3,
+    "p90": 44.3
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "fr3",
+   "sense": "touch",
+   "mm": 0.5,
+   "phase": "teardown",
+   "step": "lid off",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 7.5,
+    "p10": 7.5,
+    "p90": 7.5
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "fr3",
+   "sense": "touch",
+   "mm": 0.5,
+   "phase": "teardown",
+   "step": "unplug J1",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 4.8,
+    "p10": 4.8,
+    "p90": 4.8
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "fr3",
+   "sense": "touch",
+   "mm": 0.5,
+   "phase": "teardown",
+   "step": "unplug J2",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [
+    {
+     "what": "the pull lifted the board",
+     "count": 2
+    }
+   ],
+   "seconds": {
+    "median": 5.1,
+    "p10": 5.1,
+    "p90": 5.1
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "fr3",
+   "sense": "touch",
+   "mm": 0.5,
+   "phase": "teardown",
+   "step": "board out",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 7.5,
+    "p10": 7.5,
+    "p90": 7.5
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "fr3",
+   "sense": "touch",
+   "mm": 0.5,
+   "phase": "teardown",
+   "step": "pads and transformers off the board",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 2,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "fr3",
+   "sense": "touch",
+   "mm": 0.5,
+   "phase": "teardown",
+   "step": "connectors, cord and earth out of the box",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 2,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "fr3",
+   "sense": "touch",
+   "mm": 1.0,
+   "phase": "build",
+   "step": "connectors, cord and earth into the box",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 2,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "fr3",
+   "sense": "touch",
+   "mm": 1.0,
+   "phase": "build",
+   "step": "board in",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 8.8,
+    "p10": 8.8,
+    "p90": 8.8
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "fr3",
+   "sense": "touch",
+   "mm": 1.0,
+   "phase": "build",
+   "step": "plug J1",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 4.7,
+    "p10": 4.7,
+    "p90": 4.7
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "fr3",
+   "sense": "touch",
+   "mm": 1.0,
+   "phase": "build",
+   "step": "plug J2",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 5.2,
+    "p10": 5.1,
+    "p90": 5.2
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "fr3",
+   "sense": "touch",
+   "mm": 1.0,
+   "phase": "build",
+   "step": "lid on",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 8.1,
+    "p10": 8.1,
+    "p90": 8.1
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "fr3",
+   "sense": "touch",
+   "mm": 1.0,
+   "phase": "build",
+   "step": "lid screws in",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 54.9,
+    "p10": 54.8,
+    "p90": 54.9
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "fr3",
+   "sense": "touch",
+   "mm": 1.0,
+   "phase": "teardown",
+   "step": "lid screws out",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 44.3,
+    "p10": 44.3,
+    "p90": 44.3
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "fr3",
+   "sense": "touch",
+   "mm": 1.0,
+   "phase": "teardown",
+   "step": "lid off",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 7.5,
+    "p10": 7.5,
+    "p90": 7.5
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "fr3",
+   "sense": "touch",
+   "mm": 1.0,
+   "phase": "teardown",
+   "step": "unplug J1",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 4.8,
+    "p10": 4.8,
+    "p90": 4.8
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "fr3",
+   "sense": "touch",
+   "mm": 1.0,
+   "phase": "teardown",
+   "step": "unplug J2",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [
+    {
+     "what": "the pull lifted the board",
+     "count": 2
+    }
+   ],
+   "seconds": {
+    "median": 5.1,
+    "p10": 5.1,
+    "p90": 5.1
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "fr3",
+   "sense": "touch",
+   "mm": 1.0,
+   "phase": "teardown",
+   "step": "board out",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 7.5,
+    "p10": 7.5,
+    "p90": 7.5
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "fr3",
+   "sense": "touch",
+   "mm": 1.0,
+   "phase": "teardown",
+   "step": "pads and transformers off the board",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 2,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "fr3",
+   "sense": "touch",
+   "mm": 1.0,
+   "phase": "teardown",
+   "step": "connectors, cord and earth out of the box",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 2,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "fr3",
+   "sense": "touch",
+   "mm": 2.0,
+   "phase": "build",
+   "step": "connectors, cord and earth into the box",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 2,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "fr3",
+   "sense": "touch",
+   "mm": 2.0,
+   "phase": "build",
+   "step": "board in",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 8.8,
+    "p10": 8.8,
+    "p90": 8.8
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "fr3",
+   "sense": "touch",
+   "mm": 2.0,
+   "phase": "build",
+   "step": "plug J1",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 4.7,
+    "p10": 4.7,
+    "p90": 4.7
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "fr3",
+   "sense": "touch",
+   "mm": 2.0,
+   "phase": "build",
+   "step": "plug J2",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 5.2,
+    "p10": 5.2,
+    "p90": 5.2
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "fr3",
+   "sense": "touch",
+   "mm": 2.0,
+   "phase": "build",
+   "step": "lid on",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 8.1,
+    "p10": 8.1,
+    "p90": 8.1
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "fr3",
+   "sense": "touch",
+   "mm": 2.0,
+   "phase": "build",
+   "step": "lid screws in",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 54.8,
+    "p10": 54.8,
+    "p90": 54.8
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "fr3",
+   "sense": "touch",
+   "mm": 2.0,
+   "phase": "teardown",
+   "step": "lid screws out",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 44.3,
+    "p10": 44.2,
+    "p90": 44.3
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "fr3",
+   "sense": "touch",
+   "mm": 2.0,
+   "phase": "teardown",
+   "step": "lid off",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 7.5,
+    "p10": 7.5,
+    "p90": 7.5
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "fr3",
+   "sense": "touch",
+   "mm": 2.0,
+   "phase": "teardown",
+   "step": "unplug J1",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 4.8,
+    "p10": 4.8,
+    "p90": 4.8
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "fr3",
+   "sense": "touch",
+   "mm": 2.0,
+   "phase": "teardown",
+   "step": "unplug J2",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 5.1,
+    "p10": 5.1,
+    "p90": 5.1
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "fr3",
+   "sense": "touch",
+   "mm": 2.0,
+   "phase": "teardown",
+   "step": "board out",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 7.5,
+    "p10": 7.5,
+    "p90": 7.5
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "fr3",
+   "sense": "touch",
+   "mm": 2.0,
+   "phase": "teardown",
+   "step": "pads and transformers off the board",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 2,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "fr3",
+   "sense": "touch",
+   "mm": 2.0,
+   "phase": "teardown",
+   "step": "connectors, cord and earth out of the box",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 2,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "yam",
+   "sense": "touch",
+   "mm": 0.5,
+   "phase": "build",
+   "step": "connectors, cord and earth into the box",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 2,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "yam",
+   "sense": "touch",
+   "mm": 0.5,
+   "phase": "build",
+   "step": "board in",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 10.7,
+    "p10": 10.7,
+    "p90": 10.7
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "yam",
+   "sense": "touch",
+   "mm": 0.5,
+   "phase": "build",
+   "step": "plug J1",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 7.4,
+    "p10": 7.4,
+    "p90": 7.4
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "yam",
+   "sense": "touch",
+   "mm": 0.5,
+   "phase": "build",
+   "step": "plug J2",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 6.6,
+    "p10": 6.5,
+    "p90": 6.6
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "yam",
+   "sense": "touch",
+   "mm": 0.5,
+   "phase": "build",
+   "step": "lid on",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 8.2,
+    "p10": 8.2,
+    "p90": 8.2
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "yam",
+   "sense": "touch",
+   "mm": 0.5,
+   "phase": "build",
+   "step": "lid screws in",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 58.5,
+    "p10": 58.3,
+    "p90": 58.5
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "yam",
+   "sense": "touch",
+   "mm": 0.5,
+   "phase": "teardown",
+   "step": "lid screws out",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 45.9,
+    "p10": 45.9,
+    "p90": 45.9
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "yam",
+   "sense": "touch",
+   "mm": 0.5,
+   "phase": "teardown",
+   "step": "lid off",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 7.9,
+    "p10": 7.9,
+    "p90": 7.9
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "yam",
+   "sense": "touch",
+   "mm": 0.5,
+   "phase": "teardown",
+   "step": "unplug J1",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 5.1,
+    "p10": 5.1,
+    "p90": 5.1
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "yam",
+   "sense": "touch",
+   "mm": 0.5,
+   "phase": "teardown",
+   "step": "unplug J2",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [
+    {
+     "what": "the pull lifted the board",
+     "count": 2
+    }
+   ],
+   "seconds": {
+    "median": 5.3,
+    "p10": 5.3,
+    "p90": 5.3
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "yam",
+   "sense": "touch",
+   "mm": 0.5,
+   "phase": "teardown",
+   "step": "board out",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 9.5,
+    "p10": 9.5,
+    "p90": 9.5
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "yam",
+   "sense": "touch",
+   "mm": 0.5,
+   "phase": "teardown",
+   "step": "pads and transformers off the board",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 2,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "yam",
+   "sense": "touch",
+   "mm": 0.5,
+   "phase": "teardown",
+   "step": "connectors, cord and earth out of the box",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 2,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "yam",
+   "sense": "touch",
+   "mm": 1.0,
+   "phase": "build",
+   "step": "connectors, cord and earth into the box",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 2,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "yam",
+   "sense": "touch",
+   "mm": 1.0,
+   "phase": "build",
+   "step": "board in",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 10.7,
+    "p10": 10.7,
+    "p90": 10.7
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "yam",
+   "sense": "touch",
+   "mm": 1.0,
+   "phase": "build",
+   "step": "plug J1",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 7.4,
+    "p10": 7.4,
+    "p90": 7.4
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "yam",
+   "sense": "touch",
+   "mm": 1.0,
+   "phase": "build",
+   "step": "plug J2",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 6.6,
+    "p10": 6.5,
+    "p90": 6.6
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "yam",
+   "sense": "touch",
+   "mm": 1.0,
+   "phase": "build",
+   "step": "lid on",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 8.2,
+    "p10": 8.2,
+    "p90": 8.2
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "yam",
+   "sense": "touch",
+   "mm": 1.0,
+   "phase": "build",
+   "step": "lid screws in",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 58.4,
+    "p10": 58.3,
+    "p90": 58.4
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "yam",
+   "sense": "touch",
+   "mm": 1.0,
+   "phase": "teardown",
+   "step": "lid screws out",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 45.9,
+    "p10": 45.9,
+    "p90": 45.9
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "yam",
+   "sense": "touch",
+   "mm": 1.0,
+   "phase": "teardown",
+   "step": "lid off",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 7.9,
+    "p10": 7.9,
+    "p90": 7.9
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "yam",
+   "sense": "touch",
+   "mm": 1.0,
+   "phase": "teardown",
+   "step": "unplug J1",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [
+    {
+     "what": "the pull lifted the board",
+     "count": 1
+    }
+   ],
+   "seconds": {
+    "median": 5.1,
+    "p10": 5.1,
+    "p90": 5.1
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "yam",
+   "sense": "touch",
+   "mm": 1.0,
+   "phase": "teardown",
+   "step": "unplug J2",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [
+    {
+     "what": "the pull lifted the board",
+     "count": 2
+    }
+   ],
+   "seconds": {
+    "median": 5.3,
+    "p10": 5.3,
+    "p90": 5.3
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "yam",
+   "sense": "touch",
+   "mm": 1.0,
+   "phase": "teardown",
+   "step": "board out",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 9.5,
+    "p10": 9.5,
+    "p90": 9.5
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "yam",
+   "sense": "touch",
+   "mm": 1.0,
+   "phase": "teardown",
+   "step": "pads and transformers off the board",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 2,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "yam",
+   "sense": "touch",
+   "mm": 1.0,
+   "phase": "teardown",
+   "step": "connectors, cord and earth out of the box",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 2,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "yam",
+   "sense": "touch",
+   "mm": 2.0,
+   "phase": "build",
+   "step": "connectors, cord and earth into the box",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 2,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "yam",
+   "sense": "touch",
+   "mm": 2.0,
+   "phase": "build",
+   "step": "board in",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 10.7,
+    "p10": 10.7,
+    "p90": 10.7
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "yam",
+   "sense": "touch",
+   "mm": 2.0,
+   "phase": "build",
+   "step": "plug J1",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 7.4,
+    "p10": 7.4,
+    "p90": 7.4
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "yam",
+   "sense": "touch",
+   "mm": 2.0,
+   "phase": "build",
+   "step": "plug J2",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 6.5,
+    "p10": 6.5,
+    "p90": 6.5
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "yam",
+   "sense": "touch",
+   "mm": 2.0,
+   "phase": "build",
+   "step": "lid on",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 8.2,
+    "p10": 8.2,
+    "p90": 8.2
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "yam",
+   "sense": "touch",
+   "mm": 2.0,
+   "phase": "build",
+   "step": "lid screws in",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 58.4,
+    "p10": 58.3,
+    "p90": 58.4
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "yam",
+   "sense": "touch",
+   "mm": 2.0,
+   "phase": "teardown",
+   "step": "lid screws out",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 45.9,
+    "p10": 45.8,
+    "p90": 45.9
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "yam",
+   "sense": "touch",
+   "mm": 2.0,
+   "phase": "teardown",
+   "step": "lid off",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 7.9,
+    "p10": 7.9,
+    "p90": 7.9
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "yam",
+   "sense": "touch",
+   "mm": 2.0,
+   "phase": "teardown",
+   "step": "unplug J1",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 5.1,
+    "p10": 5.0,
+    "p90": 5.1
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "yam",
+   "sense": "touch",
+   "mm": 2.0,
+   "phase": "teardown",
+   "step": "unplug J2",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [
+    {
+     "what": "the pull lifted the board",
+     "count": 2
+    }
+   ],
+   "seconds": {
+    "median": 5.3,
+    "p10": 5.3,
+    "p90": 5.3
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "yam",
+   "sense": "touch",
+   "mm": 2.0,
+   "phase": "teardown",
+   "step": "board out",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 9.5,
+    "p10": 9.5,
+    "p90": 9.5
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "yam",
+   "sense": "touch",
+   "mm": 2.0,
+   "phase": "teardown",
+   "step": "pads and transformers off the board",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 2,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  },
+  {
+   "rev": "B",
+   "arm": "yam",
+   "sense": "touch",
+   "mm": 2.0,
+   "phase": "teardown",
+   "step": "connectors, cord and earth out of the box",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 2,
+   "why": "",
+   "cause": "",
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   }
+  }
+ ],
+ "heat_pads": [
+  {
+   "revision": "A",
+   "closed": 30,
+   "touch_below": 25,
+   "touch_lid": 12,
+   "touch_both": 12,
+   "push_n": [
+    0.0,
+    36.3,
+    73.5
+   ]
+  },
+  {
+   "revision": "B",
+   "closed": 32,
+   "touch_below": 27,
+   "touch_lid": 13,
+   "touch_both": 13,
+   "push_n": [
+    -4.3,
+    49.4,
+    86.1
+   ]
+  }
+ ]
+}

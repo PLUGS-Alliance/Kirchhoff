@@ -1842,6 +1842,20 @@
   "doc": "none",
   "notes": "Phoenix page returned 403."
  },
+ "panel-header": {
+  "part": "Phoenix Contact MSTBVA 2,5/2-G-5,08 (1755736) with its plug MVSTBR 2,5/2-ST-5,08 (1792249)",
+  "mass_mg": [8000, "?", "size estimate: the header 1.6 g, the plug 6.4 g with its two screws and clamps"],
+  "materials": {"copper": [1100, "?", "brass and copper alloy contacts"], "zinc": [500, "?", "brass"], "tin": [20, "?", "plating"], "iron": [1700, "?", "steel screws and clamps"], "plastic": [4680, "?", "PA66 housings"]},
+  "doc": "none",
+  "notes": "22 December 2026: no data sheet could be read. The plug is counted with its header."
+ },
+ "mains-header": {
+  "part": "Phoenix Contact GMSTBVA 2,5/2-G-7,62 (1766770) with its plug GMVSTBR 2,5/2-ST-7,62 (1832523)",
+  "mass_mg": [10500, "?", "size estimate: the header 2.2 g, the plug 8.3 g with its two screws and clamps"],
+  "materials": {"copper": [1300, "?", "brass and copper alloy contacts"], "zinc": [600, "?", "brass"], "tin": [25, "?", "plating"], "iron": [2000, "?", "steel screws and clamps"], "plastic": [6575, "?", "PA66 housings"]},
+  "doc": "none",
+  "notes": "22 December 2026: no data sheet could be read. The plug is counted with its header."
+ },
  "mains-terminal": {
   "part": "Wuerth 691216410002",
   "mass_mg": [

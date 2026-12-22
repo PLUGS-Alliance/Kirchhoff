@@ -1,0 +1,42 @@
+{
+ "id": "partner",
+ "about": "Three ways to hand a used device to a recovery partner, and the messages that cross. It is a design for any partner that takes boards. No partner was asked, none is named, and nothing here says what a real one accepts or charges.",
+ "how": "The steps, their seconds and the grams of each stream come from stage 5's own run (results/stages/05-teardown/teardown.jsonl). Each figure here has its mark: K read from a source, E worked out or read second-hand, ? a guess. The Rattle crate cell/ reads this file.",
+ "wait_step": "wait",
+ "ways": [
+  {"id": "whole", "name": "sent whole", "last_step_here": 1, "kept": [],
+   "partner_must": "open any box: find the screws, wait for the charge to go, measure it, undo wires, lift the board",
+   "crosses": "a closed device that may hold a charge, a cord and a memory", "keys": "still inside: erased by the owner's button or not at all"},
+  {"id": "opened", "name": "opened first", "last_step_here": 9, "kept": ["aluminium extrusion scrap", "stainless steel scrap", "cable to a copper granulator"],
+   "partner_must": "lay a bare board on a bed, parts up", "crosses": "a board with all its parts on, measured under 34 V", "keys": "erased here through the test port, and the proof goes with the board"},
+  {"id": "stripped", "name": "opened and stripped", "last_step_here": 12, "kept": ["aluminium extrusion scrap", "stainless steel scrap", "cable to a copper granulator", "aluminium electrolytics, out by hand (Directive 2012/19/EU, Annex VII, 1)", "copper and ferrite, by hand"],
+   "partner_must": "lay a bare board on a bed; its tall parts are gone", "crosses": "a board of small parts only", "keys": "as opened first"}
+ ],
+ "money": {
+  "freight": {"values": [1.0, 4.0], "unit": "CAD a kg, low and high", "mark": "?", "source": "a guess: ground freight for a few boxes, packing in"},
+  "aluminium": {"values": [1.0, 2.5], "unit": "CAD a kg paid for clean scrap, low and high", "mark": "?", "source": "a guess"},
+  "cable": {"values": [2.0, 4.0], "unit": "CAD a kg paid for cord, low and high", "mark": "?", "source": "a guess"},
+  "hands": {"values": [25.0, 45.0], "unit": "CAD an hour, low and high", "mark": "?", "source": "a guess: a bench worker with their costs"}
+ },
+ "messages": [
+  {"id": "profile", "from": "partner", "about": "What the station takes, before anything is sent.", "fields": ["station", "takes", "largest_board_mm", "tallest_part_mm", "live_limit_v", "refuses", "measures", "keeps_private"]},
+  {"id": "job", "from": "PLUGS", "about": "One batch. The twelve fields of the recovery pack go with it, or on purpose do not: half of a batch goes without, to see whether the pack helps.", "fields": ["job", "way", "units", "coded_ids", "made_safe_proof", "memory_erased_proof", "with_pack", "prediction_digest", "known_units"]},
+  {"id": "answer", "from": "partner", "about": "Yes, no with the field that stops it, or a question.", "fields": ["job", "takes_it", "why_not", "date", "price"]},
+  {"id": "received", "from": "partner", "about": "What came, against the job.", "fields": ["job", "coded_ids", "damage", "volts_measured"]},
+  {"id": "result", "from": "partner", "about": "The result sheet. Each figure has its range.", "fields": ["job", "station_version", "parts_out", "parts_state", "grams_by_stream", "grams_lost", "minutes", "known_units_read", "not_done"]}
+ ],
+ "pack": [
+  {"field": "identity", "state": "part", "from": "devices/micro-inverter.json; the program's hash is missing"},
+  {"field": "make safe", "state": "part", "from": "stage 5: wait 5 minutes, then measure C1 to C4 under 34 V"},
+  {"field": "opening steps", "state": "full", "from": "stage 5's step table and the kit's operations; every time in it is a guess"},
+  {"field": "fasteners and glue", "state": "full", "from": "results/micro-inverter/product/mechanical.csv: 8 lid screws, 6 board screws, 2 nuts, no glue"},
+  {"field": "board map", "state": "full", "from": "results/micro-inverter/product/cell-solids.json: 131 parts, each with its place and height"},
+  {"field": "parts list", "state": "part", "from": "the bill; which parts are worth saving is not known"},
+  {"field": "solder and joints", "state": "part", "from": "the device file"},
+  {"field": "heat limits for removal", "state": "empty", "from": ""},
+  {"field": "metals list", "state": "part", "from": "the materials file"},
+  {"field": "route for each module", "state": "part", "from": "stage 5's streams"},
+  {"field": "life used", "state": "empty", "from": ""},
+  {"field": "locks and data", "state": "part", "from": "the seams Doc of 20 December 2026: which chip can be locked for good; how to erase it is not written"}
+ ]
+}

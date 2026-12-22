@@ -1,0 +1,89 @@
+{
+ "type": "panel-header",
+ "kind": "component",
+ "about": "What PLUGS buys for the type panel-header of devices/micro-inverter-b.json: a header that takes a plug from above, so that a robot can join the leads with one straight push. Its maker, order number, body, and the KiCad model that draws it.",
+ "device_part": "MSTBVA 2,5/2-G-5,08",
+ "maker": "Phoenix Contact",
+ "land": "MSTBVA-2",
+ "orders": {
+  "*": {
+   "maker": "Phoenix Contact",
+   "number": "1755736",
+   "mark": "K",
+   "source": "the description in KiCad's footprint file names the order number",
+   "read": "2026-12-22",
+   "description": "MSTBVA 2,5/2-G-5,08 PCB header, 2 positions, 5.08 mm pitch, plug goes in from above",
+   "for": [
+    "J1"
+   ],
+   "note": "12 A, 320 V in the KiCad file's words; Phoenix's own page refused a machine reader (403), so its derating curve against temperature was not read. It carries at most 10 A here."
+  }
+ },
+ "body": {
+  "datasheet": {
+   "length": "12.16 mm",
+   "width": "8.6 mm",
+   "height": "12.0 mm above the board, from KiCad's STEP model",
+   "hole": "1.4 mm"
+  },
+  "datasheet_source": "kicad-mstbva",
+  "kicad": {
+   "footprint": "PhoenixContact_MSTBVA_2,5_2-G-5,08_1x02_P5.08mm_Vertical",
+   "library": "Connector_Phoenix_MSTB",
+   "model": "Connector_Phoenix_MSTB.3dshapes/PhoenixContact_MSTBVA_2,5_2-G-5,08_1x02_P5.08mm_Vertical.step",
+   "licence": "KiCad libraries, CC-BY-SA 4.0 with the KiCad libraries exception; the footprint file is kept in catalogue/kicad, the model is read from a KiCad install"
+  },
+  "shape": [
+   {
+    "form": "box",
+    "from": [
+     "-6.08 mm",
+     "-4.8 mm",
+     "0 mm"
+    ],
+    "to": [
+     "6.08 mm",
+     "3.8 mm",
+     "12 mm"
+    ],
+    "colour": "#2f7d4a"
+   },
+   {
+    "form": "box",
+    "from": [
+     "-5.48 mm",
+     "-5.5 mm",
+     "12 mm"
+    ],
+    "to": [
+     "5.48 mm",
+     "3.8 mm",
+     "26 mm"
+    ],
+    "colour": "#3c9a5c"
+   }
+  ],
+  "shape_mark": "?",
+  "shape_source": "the header from KiCad's model; the plug on it is a guess of 14 mm above the header, since no drawing of it was read",
+  "height": [
+   "26 mm",
+   "?",
+   "design, 22 December 2026: the header's 12.0 mm (K) and a plug that stands 14 mm above it (a guess, on the high side)"
+  ]
+ },
+ "sources": {
+  "kicad-mstbva": "KiCad 10.0.9 libraries"
+ },
+ "notes": [
+  "The plug's own size was not read. Check 26 mm against Phoenix's drawing before a box is cut."
+ ],
+ "entry": {
+  "side": "+y",
+  "up": [
+   "18 mm",
+   "?",
+   "design, 22 December 2026: where the plug's wires leave it, a guess"
+  ],
+  "ferrule": "ferrule-14"
+ }
+}

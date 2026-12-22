@@ -1,0 +1,30 @@
+{
+ "type": "plug-park",
+ "kind": "hardware",
+ "about": "A part of the product that is not on the board: a small nylon clip on a boss beside each header, that holds the plug with its wires until the robot takes it.",
+ "maker": "any",
+ "orders": {
+  "*": {
+   "maker": "any",
+   "number": "printed or moulded to the drawing in PA66, with an M3 stem",
+   "mark": "?",
+   "source": "design, 22 December 2026",
+   "read": "2026-12-22",
+   "description": "a small nylon clip on a boss beside each header, that holds the plug with its wires until the robot takes it.",
+   "note": "It gives the plug a known place, so that no camera has to find it. 1.5 g each, a guess."
+  }
+ },
+ "sources": {},
+ "body": {
+  "wide": [
+   "7 mm",
+   "E",
+   "design, 22 December 2026: its boss"
+  ],
+  "up": [
+   "12 mm",
+   "E",
+   "design, 22 December 2026: how high it holds the foot of the plug above the floor"
+  ]
+ }
+}

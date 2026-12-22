@@ -1,0 +1,75 @@
+{
+ "about": "What no open model holds, for cell/robot.py to put into each robot's file: where the model came from, how its hand holds a tool, and the maker's own figures. Marks: K read from the source named, E worked out from it, ? a guess.",
+ "g1": {
+  "name": "Unitree G1 (EDU, two 7-joint arms)", "kind": "humanoid",
+  "about": "The most common small humanoid. 1.32 m tall.",
+  "model": {"from": "MuJoCo Menagerie, unitree_g1/g1_with_hands.xml", "commit": "a1fdbbd299fac0ac63c22b273f7eda270aed728b", "read": "2026-12-22", "licence": "BSD-3-Clause"},
+  "thick": 0.035,
+  "hands": {
+   "right": {"palm": {"forward": [1, 0, 0], "reach": 0.1, "mark": "?", "source": "between the palm (0.0415 m) and the thumb's root (0.067 m) in the model and the fingertips; where a held tool's handle would be"}},
+   "left": {"palm": {"forward": [1, 0, 0], "reach": 0.1, "mark": "?", "source": "as the right hand"}}
+  },
+  "body": {"half_wide": 0.075, "front": 0.09, "back": 0.09, "low": 0.0, "high": 0.3, "lean_most": 0.52, "mark": "?", "source": "a box about the chest, narrower than the shoulders; the lean is the waist pitch joint's range in the model"},
+  "figures": {
+   "height_m": {"value": 1.32, "mark": "K", "source": "https://www.unitree.com/g1, read 2026-12-22"},
+   "payload_kg": {"value": 3.0, "mark": "K", "source": "https://www.unitree.com/g1, read 2026-12-22: about 2 kg for G1 and 3 kg for G1 EDU, and it varies greatly with how far the arm is stretched"},
+   "repeatability_mm": {"value": null, "mark": "?", "source": "the maker's page gives none"}
+  },
+  "guesses": ["the page counts 5 joints an arm and 2 more at the wrist as an option; the model has all 7", "the model's own notes say that its position gains need tuning"]
+ },
+ "talos": {
+  "name": "PAL Robotics TALOS", "kind": "humanoid",
+  "about": "A full-size humanoid with torque sensors in its joints. 1.75 m tall.",
+  "model": {"from": "MuJoCo Menagerie, pal_talos/talos_motor.xml with talos.xml", "commit": "a1fdbbd299fac0ac63c22b273f7eda270aed728b", "read": "2026-12-22", "licence": "Apache-2.0"},
+  "thick": 0.045,
+  "hands": {
+   "right": {"palm": {"forward": [0, 0, -1], "reach": 0.15, "mark": "?", "source": "the gripper's base is at 0.092 m and its closing joints at 0.148 m in the model"}},
+   "left": {"palm": {"forward": [0, 0, -1], "reach": 0.15, "mark": "?", "source": "as the right hand"}}
+  },
+  "body": {"half_wide": 0.2, "front": 0.13, "back": 0.15, "low": 0.0, "high": 0.35, "lean_most": 0.73, "mark": "?", "source": "a box about the chest; the lean is torso_2_joint's range in the model"},
+  "figures": {
+   "height_m": {"value": 1.75, "mark": "K", "source": "https://pal-robotics.com/robot/talos and the maker's data sheet, read 2026-12-22"},
+   "payload_kg": {"value": 6.0, "mark": "K", "source": "the maker's data sheet, read 2026-12-22: 6 kg with the arm stretched"},
+   "repeatability_mm": {"value": null, "mark": "?", "source": "neither the maker's page nor its data sheet gives one"}
+  },
+  "guesses": ["the model drives its joints by torque and gives no position gains, so cell/hands.py sets them by its rule"]
+ },
+ "apollo": {
+  "name": "Apptronik Apollo", "kind": "humanoid",
+  "about": "A full-size humanoid built for factory work. The maker's page did not load on the day, so its figures come from the model alone.",
+  "model": {"from": "MuJoCo Menagerie, apptronik_apollo/apptronik_apollo.xml", "commit": "a1fdbbd299fac0ac63c22b273f7eda270aed728b", "read": "2026-12-22", "licence": "Apache-2.0"},
+  "thick": 0.045,
+  "hands": {
+   "right": {"palm": {"forward": [0, 0, -1], "reach": 0.11, "mark": "?", "source": "the palm's shape is at 0.07 m and the first finger's root at 0.134 m in the model"}},
+   "left": {"palm": {"forward": [0, 0, -1], "reach": 0.11, "mark": "?", "source": "as the right hand"}}
+  },
+  "body": {"half_wide": 0.15, "front": 0.12, "back": 0.15, "low": 0.0, "high": 0.4, "lean_most": 1.35, "mark": "?", "source": "a box about the chest; the lean is torso_pitch's range in the model"},
+  "figures": {
+   "height_m": {"value": null, "mark": "?", "source": "https://apptronik.com/apollo did not load on 2026-12-22"},
+   "payload_kg": {"value": null, "mark": "?", "source": "as the height"},
+   "repeatability_mm": {"value": null, "mark": "?", "source": "none found"}
+  },
+  "gains": "rule",
+  "gains_why": "The model's own wrist gains are 18 and 20 N m/rad for joints of 34 N m. With them the hand strays by up to 20 mm and drops the board, so the rule in worlds/any.json is used. Run with CELL_GAINS=model to see it.",
+  "guesses": ["that Apollo's own position controller is as stiff as the rule"]
+ },
+ "rby1": {
+  "name": "Rainbow Robotics RB-Y1", "kind": "humanoid",
+  "about": "A humanoid upper body with two 7-joint arms on a six-joint torso and a wheeled base. 1.4 m tall.",
+  "model": {"from": "MuJoCo Menagerie, rainbow_robotics_rby1/rby1a_1.2_no_gripper.xml", "commit": "a1fdbbd299fac0ac63c22b273f7eda270aed728b", "read": "2026-12-22", "licence": "Apache-2.0"},
+  "gains": "rule",
+  "gains_why": "The model gives every joint 4,000 N m/rad and 400 N m s/rad, its 8 and 10 N m wrist joints as well as its 70 N m shoulder. At the simulation's step of 1 ms the wrist's torque then flips between its two limits all the time. So the rule in worlds/any.json is used. Run with CELL_GAINS=model to see it.",
+  "thick": 0.045,
+  "hands": {
+   "right": {"palm": {"forward": [0, 0, -1], "reach": 0.125, "mark": "E", "source": "where the gripper is bolted on in rby1m_1.3.xml, 0.125 m from the last joint"}},
+   "left": {"palm": {"forward": [0, 0, -1], "reach": 0.125, "mark": "E", "source": "as the right hand"}}
+  },
+  "body": {"half_wide": 0.14, "front": 0.12, "back": 0.15, "low": -0.25, "high": 0.15, "lean_most": 1.5, "mark": "?", "source": "a box about the chest; three torso joints share the lean"},
+  "figures": {
+   "height_m": {"value": 1.4, "mark": "K", "source": "https://rainbow-robotics.com/en/products/mobile-humanoid/rb-y-series/rb-y1/, read 2026-12-22"},
+   "payload_kg": {"value": 3.0, "mark": "K", "source": "the same page: 3 kg per arm"},
+   "repeatability_mm": {"value": 0.05, "mark": "K", "source": "the same page: plus or minus 0.05 mm, 'based on collaborative robots', which reads as the figure of the maker's arms and not a test of this robot"}
+  },
+  "guesses": []
+ }
+}

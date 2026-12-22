@@ -1,0 +1,153 @@
+{
+ "about": "Simulated sellers and guessed prices: no seller was asked, and nothing was ordered.",
+ "rows": [
+  {
+   "revision": "A",
+   "units": 100,
+   "quote": {
+    "quote": "Q1",
+    "lines": [
+     {
+      "item": "board",
+      "state": "built-tested",
+      "count": 100,
+      "each": "US$156.71",
+      "line": "US$15,671.00",
+      "seller": "Board house",
+      "arrives_day": 30
+     },
+     {
+      "item": "base",
+      "state": "machined-hardware-pads",
+      "count": 100,
+      "each": "US$113.81",
+      "line": "US$11,381.00",
+      "seller": "Metal shop",
+      "arrives_day": 21
+     },
+     {
+      "item": "lid",
+      "state": "machined-gasket-seated",
+      "count": 100,
+      "each": "US$67.57",
+      "line": "US$6,757.00",
+      "seller": "Metal shop",
+      "arrives_day": 21
+     },
+     {
+      "item": "lid-screw",
+      "state": "loose",
+      "count": 800,
+      "each": "US$0.07",
+      "line": "US$56.00",
+      "seller": "Distributor North",
+      "arrives_day": 4
+     },
+     {
+      "item": "board-screw",
+      "state": "loose",
+      "count": 600,
+      "each": "US$0.11",
+      "line": "US$66.00",
+      "seller": "Distributor North",
+      "arrives_day": 4
+     },
+     {
+      "item": "panel-connector",
+      "state": "loose",
+      "count": 200,
+      "each": "US$5.07",
+      "line": "US$1,014.00",
+      "seller": "Distributor North",
+      "arrives_day": 4
+     },
+     {
+      "item": "cord",
+      "state": "cut-stripped",
+      "count": 100,
+      "each": "US$12.45",
+      "line": "US$1,245.00",
+      "seller": "Harness and fitting shop",
+      "arrives_day": 20
+     },
+     {
+      "item": "wire-set",
+      "state": "cut-loose",
+      "count": 100,
+      "each": "US$6.22",
+      "line": "US$622.00",
+      "seller": "Harness and fitting shop",
+      "arrives_day": 20
+     }
+    ],
+    "shipping": "US$170.00",
+    "total": "US$36,982.00",
+    "total_cents": 3698200,
+    "complete_day": 30,
+    "valid_until_day": 7
+   },
+   "cents_a_unit": 36982,
+   "draws": 1000,
+   "half_by_day": 30,
+   "nine_in_ten_by_day": 37,
+   "late": 259,
+   "something_wrong": 542
+  },
+  {
+   "revision": "B",
+   "units": 100,
+   "quote": {
+    "quote": "Q1",
+    "lines": [
+     {
+      "item": "board",
+      "state": "built-tested",
+      "count": 100,
+      "each": "US$156.71",
+      "line": "US$15,671.00",
+      "seller": "Board house",
+      "arrives_day": 30
+     },
+     {
+      "item": "base",
+      "state": "machined-fitted-leads",
+      "count": 100,
+      "each": "US$160.05",
+      "line": "US$16,005.00",
+      "seller": "Harness and fitting shop",
+      "arrives_day": 32
+     },
+     {
+      "item": "lid",
+      "state": "machined-gasket-seated-bare-spot",
+      "count": 100,
+      "each": "US$68.46",
+      "line": "US$6,846.00",
+      "seller": "Metal shop",
+      "arrives_day": 21
+     },
+     {
+      "item": "lid-screw",
+      "state": "loose",
+      "count": 800,
+      "each": "US$0.07",
+      "line": "US$56.00",
+      "seller": "Distributor North",
+      "arrives_day": 4
+     }
+    ],
+    "shipping": "US$170.00",
+    "total": "US$38,748.00",
+    "total_cents": 3874800,
+    "complete_day": 32,
+    "valid_until_day": 7
+   },
+   "cents_a_unit": 38748,
+   "draws": 1000,
+   "half_by_day": 32,
+   "nine_in_ten_by_day": 41,
+   "late": 352,
+   "something_wrong": 346
+  }
+ ]
+}

@@ -1,0 +1,34 @@
+{
+ "arm": "so101",
+ "foot": [
+  0.24,
+  0.0,
+  0.1
+ ],
+ "tool_turn": 0.0,
+ "poses": 36,
+ "reached": 28,
+ "missed": [
+  "above the tray",
+  "above screw 8 in its stand",
+  "above hole 3",
+  "above hole 6",
+  "screw 7 home",
+  "above hole 7",
+  "screw 8 home",
+  "above hole 8"
+ ],
+ "least_joint_room_rad": 0.018,
+ "cut_short": true,
+ "legs_followed": 1,
+ "legs": 53,
+ "room_on_the_way_rad": 0.0,
+ "start": [
+  -0.9987427121965117,
+  1.2468422729723183,
+  -1.1505828128109692,
+  1.4745360239483525,
+  -0.9500631762305346
+ ],
+ "lowest_joint_m": 0.157
+}
