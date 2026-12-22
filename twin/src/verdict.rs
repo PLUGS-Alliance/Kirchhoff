@@ -124,7 +124,7 @@ pub fn run_all(plan: &Arc<Plan>, set: &Settings, trials: &Vec<Trial>) -> Vec<Fou
 }
 
 /// Each thread's results, put back in the order of what was asked.
-fn in_order<T>(handles: Vec<thread::JoinHandle<Vec<(usize, T)>>>) -> Vec<T> {
+pub fn in_order<T>(handles: Vec<thread::JoinHandle<Vec<(usize, T)>>>) -> Vec<T> {
     let mut all = Vec::new();
     for handle in handles {
         match handle.join() {

@@ -562,7 +562,11 @@ impl Unit {
             own: (5.0e8 / case.hertz / self.build.clock) as u32,
         };
         match &mut self.chip {
-            Some(joined) => joined.begin(&start),
+            Some(joined) => {
+                joined.begin(&start);
+                // From here on the rig sets nothing in the program any more.
+                joined.hold(false);
+            }
             None => start.give(&mut self.controller),
         }
     }
@@ -712,7 +716,7 @@ impl Unit {
             joined.run(h / self.build.clock, &Pins { line, neutral, current, panel, link });
             now = begins && joined.fresh;
             if self.keep && joined.fresh {
-                let read = joined.chip.last.read;
+                let read = joined.last().read;
                 self.reads.push([time, read[0] as f64, read[1] as f64, if self.command.bridge { 1.0 } else { 0.0 }]);
             }
         }
@@ -1031,6 +1035,22 @@ pub fn run_with(plan: &Plan, set: &Settings, case: &Case, trace: bool, steps: us
 
 /// The same, and with `pins` it notes each change of what the chip drives.
 pub fn run_logged(plan: &Plan, set: &Settings, case: &Case, trace: bool, steps: usize, pins: bool) -> Outcome {
+    let careful = match &plan.chip {
+        Some(booted) => booted.chip.careful,
+        None => false,
+    };
+    // The chip runs ahead of the circuit, and that is a matter of speed alone. What it can't follow so is taken again step by step.
+    match run_so(plan, set, case, trace, steps, pins, !careful) {
+        Some(outcome) => outcome,
+        None => match run_so(plan, set, case, trace, steps, pins, false) {
+            Some(outcome) => outcome,
+            None => unreachable!(),
+        },
+    }
+}
+
+/// One run, with the chip ahead of the circuit or step by step with it. Nothing if the chip lost its way ahead.
+fn run_so(plan: &Plan, set: &Settings, case: &Case, trace: bool, steps: usize, pins: bool, ahead: bool) -> Option<Outcome> {
     let period = plan.period();
     let h = period / steps as f64;
     // With a tracker, the light sets the power, and the program finds it. Without one, the program is told.
@@ -1053,6 +1073,14 @@ pub fn run_logged(plan: &Plan, set: &Settings, case: &Case, trace: bool, steps: 
         add(build, power, case.seed.wrapping_add(77));
     }
     units[0].0.keep = trace;
+    if ahead {
+        for (unit, _, _) in &mut units {
+            let long = h / unit.build.clock;
+            if let Some(joined) = &mut unit.chip {
+                joined.go_ahead(long);
+            }
+        }
+    }
 
     let mut mains = Mains { angle: case.phase, hertz: case.hertz };
     let mut house = House::new(plan, case);
@@ -1187,7 +1215,7 @@ pub fn run_logged(plan: &Plan, set: &Settings, case: &Case, trace: bool, steps: 
             }
             if pins {
                 if let Some(joined) = &units[0].0.chip {
-                    let bits = pin_bits(&joined.chip.out());
+                    let bits = pin_bits(&joined.out());
                     if bits != driven {
                         driven = bits;
                         result.pins.push(PinRow { time, bits });
@@ -1288,6 +1316,11 @@ pub fn run_logged(plan: &Plan, set: &Settings, case: &Case, trace: bool, steps: 
         }
         let mut over = !trace;
         for (unit, _, _) in &units {
+            if let Some(joined) = &unit.chip {
+                if joined.lost_way() {
+                    return None;
+                }
+            }
             match unit.tripped {
                 Some(at) => over = over && time > at + case.after,
                 None => over = false,
@@ -1319,10 +1352,11 @@ pub fn run_logged(plan: &Plan, set: &Settings, case: &Case, trace: bool, steps: 
             };
             result.closings = unit.closings;
         }
-        if let Some(joined) = unit.chip {
+        if let Some(mut joined) = unit.chip {
+            joined.end();
             result.chip.add(&joined.seen);
-            for note in &joined.chip.notes {
-                result.notes.push(note.clone());
+            for note in joined.notes() {
+                result.notes.push(note);
             }
         }
         first = false;
@@ -1343,7 +1377,7 @@ pub fn run_logged(plan: &Plan, set: &Settings, case: &Case, trace: bool, steps: 
         result.taken /= periods as f64;
         result.possible /= periods as f64;
     }
-    result
+    Some(result)
 }
 
 /// How long the island lived after the switch opened, in seconds, or `None` if the inverter still ran at the end.

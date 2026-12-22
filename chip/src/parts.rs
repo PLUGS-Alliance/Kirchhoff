@@ -1,6 +1,7 @@
 //! The parts around the processor, as far as the firmware uses them: registers in, registers out, and what each does in
 //! between. The addresses and bits are from ST's own header for this chip, and the times from its datasheet.
 
+use crate::ahead::{Debt, Deed, Work};
 use crate::{Chip, Out, Pad, Tick};
 
 /// Femtoseconds in a second.
@@ -159,19 +160,21 @@ pub struct Adc {
     sample: [u32; 2],
     order: u32,
     inject: u32,
-    result: u32,
-    results: [u32; 4],
+    pub(crate) result: u32,
+    pub(crate) results: [u32; 4],
     /// When its own supply is up, and when its calibration is done.
     pub supply: u64,
     calibrated: bool,
     /// What its capacitor still holds from the last conversion.
-    held: f64,
+    pub(crate) held: f64,
     /// 0 for rest, 1 while it samples, 2 while it converts.
     stage: u32,
     injected: bool,
     item: u32,
     left: u32,
-    sum: u32,
+    pub(crate) sum: u32,
+    /// Whether the next sample is the first of its sum.
+    first: bool,
     pub next: u64,
     started: u64,
     /// A conversion of the slow kind that an injected one pushed aside.
@@ -180,7 +183,7 @@ pub struct Adc {
 
 pub const ADC: Adc = Adc {
     status: 0, allow: 0, control: 0x2000_0000, config: 0x8000_0000, config2: 0, sample: [0; 2], order: 0, inject: 0, result: 0,
-    results: [0; 4], supply: NEVER, calibrated: false, held: 0.0, stage: 0, injected: false, item: 0, left: 0, sum: 0,
+    results: [0; 4], supply: NEVER, calibrated: false, held: 0.0, stage: 0, injected: false, item: 0, left: 0, sum: 0, first: true,
     next: NEVER, started: 0, aside: false,
 };
 
@@ -444,7 +447,7 @@ impl Chip {
                 adc.injected = true;
                 adc.item = 0;
                 adc.left = 1;
-                adc.sum = 0;
+                adc.first = true;
                 adc.stage = 0;
                 adc.started = at;
                 adc.next = at + wait;
@@ -461,7 +464,7 @@ impl Chip {
         let adc = &mut self.adc[k];
         adc.injected = false;
         adc.item = 0;
-        adc.sum = 0;
+        adc.first = true;
         adc.left = if adc.config2 & 1 == 1 { 2 << (adc.config2 >> 2 & 7) } else { 1 };
         adc.stage = 0;
         adc.next = at;
@@ -520,38 +523,40 @@ impl Chip {
         if self.adc[k].stage == 0 {
             if !tap.amplifies {
                 // The capacitor meets the pin, and shares what it still holds from the last channel.
-                self.follow(tap.pin, when, 0.0);
-                let hold = self.facts.hold;
-                let node = &mut self.nodes[tap.pin & 7];
-                node.volts = (node.volts * node.farads + self.adc[k].held * hold) / (node.farads + hold);
+                self.deed(Deed { when, gain: 0.0, work: Work::Meet, adc: k as u8, pin: tap.pin as u8, item: 0 });
             }
             self.adc[k].stage = 1;
             self.adc[k].next = at + tap.wait;
             return;
         }
         // The capacitor has stood on the pin since the sampling began, and both follow what drives the pin. The amplifier keeps it away.
-        self.follow(tap.pin, when, if tap.amplifies { 0.0 } else { self.facts.hold });
-        let volts = self.nodes[tap.pin & 7].volts;
-        self.sampled(k, if tap.amplifies { volts * tap.gain } else { volts }, at + tap.last);
+        let adc = &mut self.adc[k];
+        let first = adc.first;
+        adc.first = false;
+        adc.stage = 2;
+        adc.next = at + tap.last;
+        self.deed(Deed { when, gain: tap.gain, work: if tap.amplifies { Work::Amplified } else { Work::Sample }, adc: k as u8, pin: tap.pin as u8, item: first as u8 });
     }
 
-    /// The converter has sampled so many volts, and says its number at a count of cycles.
+    /// The converter has sampled so many volts. Its number is the first of a sum, or comes on top of it.
     #[inline]
-    fn sampled(&mut self, k: usize, volts: f64, next: u64) {
+    pub(crate) fn sampled(&mut self, k: usize, volts: f64, first: bool) {
         let top = self.facts.reference;
         let volts = if volts < 0.0 { 0.0 } else if volts > top { top } else { volts };
         let exact = volts / top * 4096.0 + self.facts.noise * self.bell() + 0.5;
         let code = if exact < 0.0 { 0 } else if exact > 4095.0 { 4095 } else { exact as u32 };
         let adc = &mut self.adc[k];
         adc.held = volts;
-        adc.sum += code;
-        adc.stage = 2;
-        adc.next = next;
+        adc.sum = if first { code } else { adc.sum + code };
     }
 
     /// The same in full, with all that can be amiss.
     #[inline(never)]
     fn convert_amiss(&mut self, k: usize) {
+        if self.ahead.on {
+            self.ahead.lost_way = true;
+            self.limit = 0;
+        }
         let channel = self.channel(k);
         let divide = self.divider();
         let at = self.adc[k].next;
@@ -585,7 +590,12 @@ impl Chip {
                     0.0
                 },
             };
-            self.sampled(k, volts, at + 25 * divide / 2);
+            let adc = &mut self.adc[k];
+            let first = adc.first;
+            adc.first = false;
+            adc.stage = 2;
+            adc.next = at + 25 * divide / 2;
+            self.sampled(k, volts, first);
         }
     }
 
@@ -599,10 +609,12 @@ impl Chip {
             return;
         }
         if adc.injected {
-            adc.results[adc.item as usize] = adc.sum;
-            adc.sum = 0;
+            let item = adc.item as u8;
+            adc.first = true;
             adc.left = 1;
             adc.status |= 0x20;
+            self.deed(Deed { when: 0, gain: 0.0, work: Work::Keep, adc: k as u8, pin: 0, item });
+            let adc = &mut self.adc[k];
             if adc.item < adc.inject & 3 {
                 adc.item += 1;
                 return;
@@ -621,12 +633,13 @@ impl Chip {
             }
             return;
         }
-        adc.result = if adc.config2 & 1 == 1 { adc.sum >> (adc.config2 >> 5 & 15) } else { adc.sum };
+        let shift = if adc.config2 & 1 == 1 { adc.config2 >> 5 & 15 } else { 0 };
         adc.status |= 4;
         adc.next = NEVER;
         if adc.config >> 10 & 3 == 0 {
             adc.control &= !4;
         }
+        self.deed(Deed { when: shift as u64, gain: 0.0, work: Work::Give, adc: k as u8, pin: 0, item: 0 });
     }
 
     /// What leaves the amplifier at a count of cycles: the first pin's voltage, 32 times as large if it's set so.
@@ -746,6 +759,10 @@ impl Chip {
             started: self.adc[1].started, entered, done: self.cycle, read: self.last.read, out: self.levels(),
             next: [self.one.wanted[0], self.two.wanted[2]],
         };
+        if self.ahead.on {
+            let tick = self.last;
+            self.ahead.done.push(tick);
+        }
     }
 
     /// The crystal stops. With the watch on it, the chip goes on at its own slow clock and says so. Without, it stands still.
@@ -797,6 +814,17 @@ impl Chip {
             self.note(format!("the firmware uses the part at {:#010x} before its clock is on", at));
         }
         on
+    }
+
+    /// A converter's number, for the program. If the chip runs ahead, it isn't known yet, and the program has to wait for it.
+    fn number(&mut self, k: usize, item: usize) -> u32 {
+        if self.ahead.on {
+            self.ahead.asked = Some(Debt { to: 0, adc: k as u8, item: item as u8 });
+            return 0;
+        }
+        let value = if item < 4 { self.adc[k].results[item & 3] } else { self.adc[k].result };
+        self.saw(k, item, value);
+        value
     }
 
     /// Reads a part's register.
@@ -861,19 +889,10 @@ impl Chip {
                     0x4C => self.adc[k].inject,
                     0x40 => {
                         self.adc[k].status &= !4;
-                        let value = self.adc[k].result;
-                        if k == 0 {
-                            self.last.read[3] = value;
-                        }
-                        value
+                        self.number(k, 4)
                     }
                     0x80 | 0x84 | 0x88 | 0x8C => {
-                        let item = (low as usize - 0x80) / 4;
-                        let value = self.adc[k].results[item];
-                        if k == 1 {
-                            self.last.read[if item < 3 { item } else { 4 }] = value;
-                        }
-                        value
+                        self.number(k, (low as usize - 0x80) / 4)
                     }
                     _ => return None,
                 }

@@ -7,17 +7,20 @@
 //! None of this is proved. The firmware station runs each tick of the control code a second time, as Rattle compiles it for
 //! this computer, and both have to say the same.
 
+mod ahead;
 mod cpu;
 mod decode;
 mod parts;
 mod quick;
 mod store;
 
+use crate::ahead::Ahead;
 use crate::decode::{Op, FRESH};
 use crate::parts::{Adc, Clocks, Core, Node, Pads, Tap, Timer, Watchdog, FIVE};
 use crate::quick::Ready;
 use crate::store::{Programmer, ONCE_SIZE, PROGRAMMER};
 
+pub use crate::ahead::{Stop, NOWHERE};
 pub use crate::store::ONCE;
 
 pub const FLASH: u32 = 0x0800_0000;
@@ -188,6 +191,8 @@ pub struct Chip {
     /// Takes no short way: each instruction by `one`, each conversion at its own cycle, and nothing worked out before is used again. The
     /// answers have to be the same, only later. The station `trip-bits` holds the two against each other.
     pub careful: bool,
+    /// How the chip runs ahead of the circuit, if it does.
+    pub ahead: Ahead,
     pub ticks: u64,
     pub last: Tick,
     /// Starts of the converter that came before the last tick was done.
@@ -275,6 +280,7 @@ impl Chip {
             instructions: 0,
             probe: None,
             careful: false,
+            ahead: Ahead::new(),
             ticks: 0,
             last: Tick { started: 0, entered: 0, done: 0, read: [0; 5], out: NOTHING, next: [0; 2] },
             late: 0,
@@ -423,28 +429,40 @@ impl Chip {
             self.turns += 1;
         }
         if let Some(sum) = self.probe {
-            self.probe = Some(self.mark(sum));
+            let words = self.words();
+            self.probe = Some(self.mark(sum, &words));
         }
     }
 
     /// Its count of cycles and instructions, registers, flags, pins and noise, gathered into one number.
     #[inline(never)]
-    fn mark(&self, sum: u64) -> u64 {
+    fn mark(&self, sum: u64, words: &[u64; 20]) -> u64 {
         let mut sum = sum;
         let mut add = |word: u64| sum = (sum ^ word).wrapping_mul(0x9E37_79B9_7F4A_7C15).rotate_left(29);
-        add(self.cycle);
-        add(self.instructions);
+        add(words[0]);
+        add(words[1]);
         add(self.dice);
-        for word in &self.r {
-            add(*word as u64);
+        for word in &words[2..20] {
+            add(*word);
         }
-        add(self.other_sp as u64);
-        add(self.negative as u64 | (self.zero as u64) << 1 | (self.carry as u64) << 2 | (self.over as u64) << 3 | (self.sleeping as u64) << 4);
         for node in &self.nodes {
             add(node.volts.to_bits());
             add(node.at);
         }
         sum
+    }
+
+    /// What the processor has to say to that: its counts, registers and flags.
+    fn words(&self) -> [u64; 20] {
+        let mut words = [0; 20];
+        words[0] = self.cycle;
+        words[1] = self.instructions;
+        for k in 0..16 {
+            words[2 + k] = self.r[k] as u64;
+        }
+        words[18] = self.other_sp as u64;
+        words[19] = self.negative as u64 | (self.zero as u64) << 1 | (self.carry as u64) << 2 | (self.over as u64) << 3 | (self.sleeping as u64) << 4;
+        words
     }
 
     /// What the pins drive now.

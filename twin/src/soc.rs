@@ -5,7 +5,7 @@
 
 use crate::plan::Plan;
 use crate::program::{above_heat, board, reads, sources, WARM};
-use chip::{Chip, Facts, Tick};
+use chip::{Chip, Facts, Stop, Tick, NOWHERE};
 use control::{Command, Controller, Guard, Reading, Relays, Settings, Step};
 use device::amount::round;
 use device::Device;
@@ -176,6 +176,11 @@ pub struct Joined {
     pub apart: bool,
     /// The last order that `command` worked out, for which state of the pins, and with which count for a whole period.
     known: Option<(u64, u32, Command)>,
+    /// How the chip stands at the end of the rig's last step. It may have run on since.
+    now: Stop,
+    /// The stops that the chip left on its way, how many of them the rig has taken, and whether the chip runs ahead.
+    next: usize,
+    ahead: bool,
 }
 
 /// What the twin knows of the chip, from the device file.
@@ -292,14 +297,39 @@ impl Joined {
         let ticks = chip.ticks;
         let mut joined = Joined {
             chip, beside: booted.beside, set: *set, symbols: booted.symbols, reads: booted.reads, warm: booted.warm, step: booted.step, ticks,
-            seen: UNSEEN, fresh: false, apart: false, known: None,
+            seen: UNSEEN, fresh: false, apart: false, known: None, now: NOWHERE, next: 0, ahead: false,
         };
         // The sun gives a part of the rated power. The firmware has no tracker yet, so the twin sets it. Before the program
         // has started, there is nothing to set.
         if ticks > 0 {
             joined.write(booted.symbols.setup + booted.symbols.places[4], set.drive);
         }
+        joined.chip.ahead.eye = booted.symbols.controller + booted.symbols.places[0];
+        joined.now = joined.chip.standing();
         joined
+    }
+
+    /// Lets the chip run ahead of the circuit, in steps of so many seconds.
+    pub fn go_ahead(&mut self, seconds: f64) {
+        self.ahead = true;
+        self.chip.go_ahead((seconds * 1.0e15) as u64, self.reads);
+        self.now = self.chip.standing();
+    }
+
+    /// Whether the chip met something that it can't run ahead of. The run then has to be taken again, step by step.
+    pub fn lost_way(&self) -> bool {
+        self.chip.ahead.lost_way
+    }
+
+    /// Whether the rig may still set something in the program, so that the chip has to wait for it after each tick.
+    pub fn hold(&mut self, hold: bool) {
+        self.chip.ahead.hold = hold;
+    }
+
+    /// The run is over.
+    pub fn end(&mut self) {
+        self.chip.end_ahead();
+        self.seen.mark = self.chip.probe.unwrap_or(0);
     }
 
     fn write(&mut self, at: u32, word: u32) {
@@ -311,23 +341,53 @@ impl Joined {
     /// Runs the chip on, with these readings at its pins, in steps of its converter.
     pub fn run(&mut self, seconds: f64, pins: &Pins) {
         let volts = [pins.line, pins.neutral, pins.panel, pins.link, pins.current / 32.0, self.warm];
-        for (pin, steps) in self.reads.iter().zip(volts) {
-            self.chip.drive(*pin, steps * self.step);
+        if self.ahead {
+            self.chip.ahead.wires.push(volts.map(|steps| steps * self.step));
+            if self.next >= self.chip.ahead.stops.len() {
+                self.chip.stride();
+                self.next = 0;
+            }
+            self.now = match self.chip.ahead.stops.get(self.next) {
+                Some(stop) => *stop,
+                // It has lost its way, and this run counts for nothing.
+                None => self.now,
+            };
+            self.next += 1;
+        } else {
+            for (pin, steps) in self.reads.iter().zip(volts) {
+                self.chip.drive(*pin, steps * self.step);
+            }
+            self.chip.run(seconds);
+            self.now = self.chip.standing();
+            self.seen.mark = self.chip.probe.unwrap_or(0);
         }
-        self.chip.run(seconds);
-        self.fresh = self.chip.ticks != self.ticks;
+        self.fresh = self.now.ticks != self.ticks;
         if self.fresh {
-            self.ticks = self.chip.ticks;
-            let tick = self.chip.last;
+            self.ticks = self.now.ticks;
+            let tick = self.last();
             self.compare(&tick);
         }
-        self.seen.notes = self.chip.notes.len();
-        self.seen.lost = self.chip.lost;
-        self.seen.late = self.chip.late;
-        self.seen.resets = self.chip.resets;
-        self.seen.deepest = self.chip.deepest();
-        self.seen.steps = self.chip.instructions;
-        self.seen.mark = self.chip.probe.unwrap_or(0);
+        self.seen.notes = self.now.notes;
+        self.seen.lost = self.now.lost;
+        self.seen.late = self.now.late;
+        self.seen.resets = self.now.resets;
+        self.seen.deepest = self.now.deepest;
+        self.seen.steps = self.now.instructions;
+    }
+
+    /// The last tick that was done by the end of the rig's last step.
+    pub fn last(&self) -> Tick {
+        if self.ahead { self.chip.tick_at(self.now.ticks) } else { self.chip.last }
+    }
+
+    /// The levels at the pins at the end of the rig's last step.
+    pub fn out(&self) -> chip::Out {
+        self.now.out
+    }
+
+    /// The chip's list of misuse, up to the end of the rig's last step.
+    pub fn notes(&self) -> Vec<String> {
+        self.chip.notes.iter().take(self.now.notes).cloned().collect()
     }
 
     fn compare(&mut self, tick: &Tick) {
@@ -356,22 +416,18 @@ impl Joined {
 
     /// What the pins order now, in the words of the control code. The two switches at the panel count together.
     pub fn command(&mut self, top: u32) -> Command {
-        let turned = self.chip.turned();
-        if let (Some(now), Some((then, with, order))) = (turned, self.known) {
-            if now == then && with == top {
+        if let Some((then, with, order)) = self.known {
+            if self.now.turns == then && with == top && then != u64::MAX {
                 return order;
             }
         }
         let order = self.ordered(top);
-        self.known = match turned {
-            Some(now) => Some((now, top, order)),
-            None => None,
-        };
+        self.known = Some((self.now.turns, top, order));
         order
     }
 
     fn ordered(&self, top: u32) -> Command {
-        let out = self.chip.out();
+        let out = self.now.out;
         let (ahead, back) = (out.legs[0] && out.legs[3], out.legs[1] && out.legs[2]);
         Command {
             run: out.run,
@@ -410,11 +466,12 @@ impl Joined {
         self.write(base + places[11], start.own);
         self.write(base + places[12], start.own);
         start.give(&mut self.beside);
+        self.now.eyed = start.tripped as u8;
     }
 
     /// Whether the guard in the chip's own memory has tripped.
     pub fn tripped(&self) -> bool {
-        self.chip.byte(self.symbols.controller + self.symbols.places[0]) != 0
+        self.now.eyed != 0
     }
 
     pub fn held(&self) -> u32 {

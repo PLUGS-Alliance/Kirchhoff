@@ -4,6 +4,7 @@
 //! new line of eight bytes from the flash waits its full time, as if the chip's cache and its fetching ahead did nothing.
 //! So the chip here is never faster than the real one should be.
 
+use crate::ahead::Debt;
 use crate::decode::{decode, Kind, Op, AFTER, BEFORE, INDEXED, NONE};
 use crate::{Chip, FLASH, RAM};
 
@@ -23,6 +24,10 @@ const PC: usize = 15;
 impl Chip {
     /// What the reset does: every part back to its first state, and the program from its start. RAM keeps what it holds.
     pub(crate) fn reset(&mut self, cause: u32) {
+        if self.ahead.on {
+            // The converters forget their sums at once, and those that wait to be worked out belong to what was before.
+            self.ahead.lost_way = true;
+        }
         self.resets += 1;
         let inner = self.facts.inner;
         self.reset_parts(cause);
@@ -176,6 +181,15 @@ impl Chip {
             // From here on there is nothing but instructions, until the limit.
             self.limit = if self.stop < self.until { self.stop } else { self.until };
             self.steps();
+            if self.ahead.on {
+                if self.ahead.asked.is_some() {
+                    // Something else than a plain load asked for a converter's number.
+                    self.ahead.lost_way = true;
+                }
+                if self.ahead.debt.is_some() || self.ahead.lost_way {
+                    return;
+                }
+            }
         }
         self.catch_up();
     }
@@ -783,6 +797,15 @@ impl Chip {
                     _ => self.get(from, 2) as u16 as i16 as i32 as u32,
                 };
                 self.set(op.d, word);
+                if let Some(debt) = self.ahead.asked.take() {
+                    // The number goes into the register as soon as it is known, before anything else happens.
+                    if op.kind == Kind::Ldr && op.d < 15 {
+                        self.ahead.debt = Some(Debt { to: op.d, ..debt });
+                    } else {
+                        self.ahead.lost_way = true;
+                    }
+                    self.limit = 0;
+                }
             }
             Kind::Str | Kind::Strb | Kind::Strh => {
                 let value = self.r[op.d as usize & 15];

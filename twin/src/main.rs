@@ -97,8 +97,9 @@ fn station(device: &Device, name: &str, out: &str, firmware: &str) -> Result<boo
         "trip-healthy-trace" => trip::healthy_traced(device, out, 10000, firmware),
         "trip-healthy-trace-quick" => trip::healthy_traced(device, out, 1000, firmware),
         "trip-island-trace" => trip::island_traced(device, out, firmware),
-        "trip-bits" => trip::bits(device, out, 1000, 192, firmware),
-        "trip-bits-few" => trip::bits(device, out, 1000, 16, firmware),
+        "trip-bits" => trip::bits(device, out, 1000, 192, true, firmware),
+        "trip-bits-few" => trip::bits(device, out, 1000, 16, true, firmware),
+        "trip-pace" => trip::bits(device, out, 1000, 192, false, firmware),
         _ => Err(format!("there is no station {}", name)),
     }
 }
