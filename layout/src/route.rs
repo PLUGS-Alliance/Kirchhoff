@@ -6,6 +6,7 @@
 use crate::Dice;
 use crate::{larger, smaller};
 use board::{edge, see_through, spacing, Kind};
+use std::simd::prelude::*;
 
 /// The grid, in nanometres.
 pub const GRID: i64 = 200_000;
@@ -116,19 +117,106 @@ fn paint(grid: &Grid, map: &mut Vec<u32>, shape: &Shape, reach: i64, price: u32)
             while ((x * GRID) as f64) <= from + 1.0 {
                 x += 1;
             }
-            while x < grid.across as i64 && ((x * GRID) as f64) < to - 1.0 {
-                let cell = row as usize * grid.across + x as usize;
-                if map[cell] < price {
-                    map[cell] = price;
-                }
-                x += 1;
+            let mut end = larger(0.0, (to / GRID as f64).ceil()) as i64;
+            while end > x && ((end - 1) * GRID) as f64 >= to - 1.0 {
+                end -= 1;
+            }
+            while ((end * GRID) as f64) < to - 1.0 {
+                end += 1;
+            }
+            end = if end > grid.across as i64 { grid.across as i64 } else { end };
+            if x < end {
+                let begin = row as usize * grid.across;
+                raise(&mut map[begin + x as usize..begin + end as usize], price);
             }
         }
         row += 1;
     }
 }
 
+/// Lets no cell of these cost less than a price.
+fn raise(cells: &mut [u32], price: u32) {
+    let least = Simd::<u32, 8>::splat(price);
+    let (eights, rest) = cells.as_chunks_mut::<8>();
+    for eight in eights {
+        *eight = Simd::<u32, 8>::from_array(*eight).simd_max(least).to_array();
+    }
+    for cell in rest {
+        *cell = if *cell < price { price } else { *cell };
+    }
+}
+
+/// No other price comes near it.
 const WALL: u32 = 1_000_000;
+
+/// Where one net may never go, whatever way the others take: near their pads, at the board's edge and in the quiet places. A bit for each cell,
+/// for its tracks on each face, and for a hole.
+struct Walls {
+    front: Vec<u8>,
+    back: Vec<u8>,
+    hole: Vec<u8>,
+}
+
+impl Walls {
+    fn new(task: &Task, grid: &Grid, n: usize) -> Walls {
+        let net = &task.nets[n];
+        let cells = grid.cells();
+        let mut prices = Prices { front: zeros(cells), back: zeros(cells), hole: zeros(cells) };
+        let mut m = 0;
+        while m < task.nets.len() {
+            if m != n {
+                let other = &task.nets[m];
+                let (off, through) = (least(net, other), see_through(net.kind, other.kind));
+                for pad in &other.pads {
+                    bar(&mut prices, grid, net, pad, off, through, WALL);
+                }
+            }
+            m += 1;
+        }
+        for shape in &task.quiet {
+            let mut mine = false;
+            for pad in &net.pads {
+                mine = mine || (pad.x0 >= shape.x0 && pad.x1 <= shape.x1 && pad.y0 >= shape.y0 && pad.y1 <= shape.y1);
+            }
+            if !mine {
+                bar(&mut prices, grid, net, shape, 1, false, WALL);
+            }
+        }
+        let off = edge(net.kind) as i64;
+        for (x0, y0, x1, y1) in [
+            (-GRID, -GRID, 0, task.height + GRID), (-GRID, -GRID, task.width + GRID, 0),
+            (task.width, -GRID, task.width + GRID, task.height + GRID), (-GRID, task.height, task.width + GRID, task.height + GRID),
+        ] {
+            bar(&mut prices, grid, net, &Shape { x0, y0, x1, y1, front: true, back: true }, off, true, WALL);
+        }
+        let bits = |map: &Vec<u32>| {
+            let mut all = Vec::with_capacity(cells / 8 + 1);
+            for eight in map.chunks(8) {
+                let mut bits = 0;
+                for (k, price) in eight.iter().enumerate() {
+                    bits |= ((*price >= WALL) as u8) << k;
+                }
+                all.push(bits);
+            }
+            all
+        };
+        Walls { front: bits(&prices.front), back: bits(&prices.back), hole: bits(&prices.hole) }
+    }
+}
+
+/// Starts a map of prices with the walls, and with what is known already for the other cells.
+fn start(map: &mut Vec<u32>, known: &[u32], walls: &Vec<u8>) {
+    let wall = Simd::<u32, 8>::splat(WALL);
+    let (eights, rest) = map.as_mut_slice().as_chunks_mut::<8>();
+    let (olds, ends) = known.as_chunks::<8>();
+    let whole = eights.len();
+    for ((eight, old), bits) in eights.iter_mut().zip(olds.iter()).zip(walls.iter()) {
+        *eight = Mask::<i32, 8>::from_bitmask(*bits as u64).select(wall, Simd::<u32, 8>::from_array(*old)).to_array();
+    }
+    for (k, (cell, old)) in rest.iter_mut().zip(ends.iter()).enumerate() {
+        *cell = if walls[whole] >> k & 1 != 0 { WALL } else { *old };
+    }
+}
 
 /// The price of each cell for one net: for its tracks on each face, and for a hole.
 struct Prices {
@@ -244,7 +332,12 @@ struct Search {
     round: Vec<u32>,
     from: Vec<u8>,
     now: u32,
+    /// The round in which each place was last a goal.
+    goal: Vec<u32>,
     buckets: Vec<Vec<(u32, u32)>>,
+    /// The least and the most that went into a bucket since they were last emptied.
+    low: u32,
+    high: u32,
 }
 
 const SPAN: usize = 1 << 15;
@@ -263,7 +356,7 @@ impl Search {
             buckets.push(Vec::new());
             k += 1;
         }
-        Search { cost: zeros(2 * cells), round: zeros(2 * cells), from, now: 0, buckets }
+        Search { cost: zeros(2 * cells), round: zeros(2 * cells), from, now: 0, goal: zeros(2 * cells), buckets, low: u32::MAX, high: 0 }
     }
 
     /// The way from a start to a goal, as places from goal to start, or `None`.
@@ -280,9 +373,18 @@ impl Search {
             return None;
         }
         self.now += 1;
-        for bucket in &mut self.buckets {
-            bucket.clear();
+        if self.low <= self.high {
+            if (self.high - self.low) as usize >= SPAN {
+                for bucket in &mut self.buckets {
+                    bucket.clear();
+                }
+            } else {
+                for total in self.low..self.high + 1 {
+                    self.buckets[total as usize % SPAN].clear();
+                }
+            }
         }
+        (self.low, self.high) = (u32::MAX, 0);
         // The guess of what is left is the way along the grid to the box round the goals.
         let (mut gx0, mut gx1, mut gy0, mut gy1) = (usize::MAX, 0, usize::MAX, 0);
         for (cell, _) in goals {
@@ -312,21 +414,17 @@ impl Search {
             self.from[place] = 0;
             let total = extra + left(*cell);
             self.buckets[total as usize % SPAN].push((place as u32, extra));
+            self.low = if total < self.low { total } else { self.low };
+            self.high = if total > self.high { total } else { self.high };
             at = if total < at { total } else { at };
             waiting += 1;
         }
         if waiting == 0 {
             return None;
         }
-        let mut goal: Vec<bool> = Vec::with_capacity(2 * cells);
-        let mut k = 0;
-        while k < 2 * cells {
-            goal.push(false);
-            k += 1;
-        }
         for (cell, back) in goals {
             if price(*cell, *back) < WALL {
-                goal[*cell + if *back { cells } else { 0 }] = true;
+                self.goal[*cell + if *back { cells } else { 0 }] = self.now;
             }
         }
         while waiting > 0 {
@@ -339,7 +437,7 @@ impl Search {
             if self.cost[place] != known || self.round[place] != self.now {
                 continue;
             }
-            if goal[place] {
+            if self.goal[place] == self.now {
                 return Some(self.trace(grid, place));
             }
             let (cell, back) = if place >= cells { (place - cells, true) } else { (place, false) };
@@ -373,7 +471,10 @@ impl Search {
                         self.cost[next] = cost;
                         self.round[next] = self.now;
                         self.from[next] = way;
-                        self.buckets[(cost + left(there)) as usize % SPAN].push((next as u32, cost));
+                        let total = cost + left(there);
+                        self.buckets[total as usize % SPAN].push((next as u32, cost));
+                        self.low = if total < self.low { total } else { self.low };
+                        self.high = if total > self.high { total } else { self.high };
                         waiting += 1;
                     }
                 }
@@ -559,6 +660,9 @@ fn attempt(task: &Task, turn: u64) -> Routed {
     let mut search = Search::new(cells);
     let mut mark = zeros(2 * cells);
     let mut past = zeros(2 * cells);
+    let nothing = zeros(cells);
+    let mut prices = Prices { front: zeros(cells), back: zeros(cells), hole: zeros(cells) };
+    let mut walls: Vec<Option<Walls>> = Vec::new();
     let mut ways: Vec<Vec<Way>> = Vec::new();
     let mut landing: Vec<Vec<Vec<(usize, bool)>>> = Vec::new();
     let mut ripped: Vec<u32> = Vec::new();
@@ -569,6 +673,7 @@ fn attempt(task: &Task, turn: u64) -> Routed {
     for net in &task.nets {
         ways.push(Vec::new());
         ripped.push(0);
+        walls.push(None);
         left.push(0);
         waits.push(net.pads.len() > 1);
         let mut mine = Vec::new();
@@ -650,12 +755,13 @@ fn attempt(task: &Task, turn: u64) -> Routed {
         }
         let net = &task.nets[n];
         // What this net may not cross, and what it may at a price.
-        let mut prices = Prices { front: zeros(cells), back: zeros(cells), hole: zeros(cells) };
-        let mut k = 0;
-        while k < cells {
-            prices.front[k] = past[k];
-            prices.back[k] = past[cells + k];
-            k += 1;
+        if walls[n].is_none() {
+            walls[n] = Some(Walls::new(task, &grid, n));
+        }
+        if let Some(walls) = &walls[n] {
+            start(&mut prices.front, &past[..cells], &walls.front);
+            start(&mut prices.back, &past[cells..], &walls.back);
+            start(&mut prices.hole, &nothing, &walls.hole);
         }
         let mut m = 0;
         while m < task.nets.len() {
@@ -670,27 +776,8 @@ fn attempt(task: &Task, turn: u64) -> Routed {
                         bar(&mut prices, &grid, net, shape, off, through, price);
                     }
                 }
-                for pad in &other.pads {
-                    bar(&mut prices, &grid, net, pad, off, through, WALL);
-                }
             }
             m += 1;
-        }
-        for shape in &task.quiet {
-            let mut mine = false;
-            for pad in &net.pads {
-                mine = mine || (pad.x0 >= shape.x0 && pad.x1 <= shape.x1 && pad.y0 >= shape.y0 && pad.y1 <= shape.y1);
-            }
-            if !mine {
-                bar(&mut prices, &grid, net, shape, 1, false, WALL);
-            }
-        }
-        let off = edge(net.kind) as i64;
-        for (x0, y0, x1, y1) in [
-            (-GRID, -GRID, 0, task.height + GRID), (-GRID, -GRID, task.width + GRID, 0),
-            (task.width, -GRID, task.width + GRID, task.height + GRID), (-GRID, task.height, task.width + GRID, task.height + GRID),
-        ] {
-            bar(&mut prices, &grid, net, &Shape { x0, y0, x1, y1, front: true, back: true }, off, true, WALL);
         }
         // Joins one lot of pads to the others until they all hang together.
         let pads = net.pads.len();

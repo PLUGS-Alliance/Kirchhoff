@@ -18,6 +18,7 @@ mod draw;
 mod factory;
 mod findings;
 mod firmware;
+mod coarse;
 mod heat;
 mod load;
 mod more;

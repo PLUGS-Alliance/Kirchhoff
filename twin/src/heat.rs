@@ -6,6 +6,7 @@
 //! current in resistors, so the proved crate `circuit` checks the temperatures against that law, node by node, and holds
 //! them against what each part can take.
 
+use crate::coarse::Coarse;
 use crate::factory::replay;
 use crate::findings::{most, note, Finding};
 use crate::rigs::{of, wants, Rig};
@@ -234,10 +235,10 @@ impl Network {
         Rows { first, ends }
     }
 
-    /// The temperatures above the air, by conjugate gradients. `air` is the one point that is held.
+    /// The temperatures above the air, by conjugate gradients. `air` is the one point that is held. Smaller copies of the network say where
+    /// each step goes: see `coarse`.
     ///
-    /// Each sum is taken in the order of the points, and each point's flows in the order of the joints, so that a change to how this
-    /// is written changes no bit of what it gives.
+    /// It ends when no point is out of balance by more than a ten thousand millionth of a kelvin's worth of its own conductance.
     fn solve(&self, feeds: &Vec<f64>, air: usize, start: &Vec<f64>) -> Vec<f64> {
         let n = self.feeds.len();
         let mut own = vec![0.0f64; n];
@@ -249,51 +250,55 @@ impl Network {
             opens.push(g);
         }
         let rows = self.rows(&opens);
+        let (mut first, mut ends, mut ground) = (vec![0usize; n + 1], Vec::with_capacity(rows.ends.len()), vec![0.0f64; n]);
+        for k in 0..n {
+            for (other, open) in &rows.ends[rows.first[k]..rows.first[k + 1]] {
+                if k == air {
+                    continue;
+                }
+                if *other as usize == air {
+                    ground[k] += *open;
+                } else {
+                    ends.push((*other, *open));
+                }
+            }
+            first[k + 1] = ends.len();
+        }
+        let mut coarse = Coarse::new(first, ends, ground);
         let mut x = start.clone();
         x[air] = 0.0;
-        let mut q = vec![0.0f64; n];
+        let (mut q, mut left, mut z, mut p) = (vec![0.0f64; n], vec![0.0f64; n], vec![0.0f64; n], vec![0.0f64; n]);
         rows.flows(&x, air, &mut q);
-        let mut left = vec![0.0f64; n];
-        let mut z = vec![0.0f64; n];
         // The worst that any point is out of balance, against its own conductance.
         let mut worst = 0.0f64;
-        let mut rho = 0.0f64;
-        let mut k = 0;
-        while k < n {
+        for k in 0..n {
             left[k] = if k == air { 0.0 } else { feeds[k] - q[k] };
             own[k] = if k == air || own[k] == 0.0 { 1.0 } else { own[k] };
-            z[k] = left[k] / own[k];
-            let off = z[k].abs();
+            let off = (left[k] / own[k]).abs();
             worst = if off > worst { off } else { worst };
-            rho += left[k] * z[k];
-            k += 1;
         }
-        let mut p = z.clone();
+        let mut before = 0.0f64;
         let mut turns = 0;
-        while turns < 20000 {
-            if worst < 1.0e-10 {
-                break;
+        while turns < 2000 && !(worst < 1.0e-10) {
+            coarse.guess(&left, &mut z);
+            z[air] = 0.0;
+            let mut rho = 0.0;
+            for (left, z) in left.iter().zip(z.iter()) {
+                rho += *left * *z;
             }
-            let step = rho / rows.flows(&p, air, &mut q);
-            let mut next = 0.0;
-            worst = 0.0;
-            for (((((x, left), z), p), q), own) in x.iter_mut().zip(left.iter_mut()).zip(z.iter_mut()).zip(p.iter()).zip(q.iter()).zip(own.iter()) {
-                *x += step * *p;
-                let rest = *left - step * *q;
-                *left = rest;
-                let one = rest / *own;
-                *z = one;
-                let off = one.abs();
-                worst = if off > worst { off } else { worst };
-                next += rest * one;
-            }
-            x[air] = 0.0;
-            let carry = next / rho;
-            rho = next;
+            let carry = if turns == 0 { 0.0 } else { rho / before };
+            before = rho;
             for (p, z) in p.iter_mut().zip(z.iter()) {
                 *p = *z + carry * *p;
             }
-            p[air] = 0.0;
+            let step = rho / rows.flows(&p, air, &mut q);
+            worst = 0.0;
+            for ((((x, left), p), q), own) in x.iter_mut().zip(left.iter_mut()).zip(p.iter()).zip(q.iter()).zip(own.iter()) {
+                *x += step * *p;
+                *left -= step * *q;
+                let off = (*left / *own).abs();
+                worst = if off > worst { off } else { worst };
+            }
             turns += 1;
         }
         x
