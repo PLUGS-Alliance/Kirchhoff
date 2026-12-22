@@ -3,6 +3,13 @@
  "class": "micro-inverter",
  "device": "devices/micro-inverter.json",
  "rig": "flyback-bridge",
+ "program": {
+  "about": "The program that the class's devices run: its build (firmware_build/), the part that is its chip, and the net at each pin of the chip by what the program does with it, so the twin finds the pin in the design. Only the names that no other file holds are here. The composer adds the switches', the bridge's and the relays' orders and the readings of the lines and the link from files.board, and the current's and the heat's from files.family.",
+  "build": "firmware/build.json",
+  "chip": "U6",
+  "drives": {"stop": "DIS", "lamp": "LED"},
+  "reads": {"panel": "VP"}
+ },
  "stations": {
   "about": "The stations a design goes through, in order, and the adapter behind each (engine/src/stations.rs). `twin` starts the twin's program on the composed device file; `circuit` runs circuit_stations/ in the engine's own process; `trip` rewrites a hand-in for the twin's quick trip station; `gates` runs gates/. `device` is for a whole device file and `hand-in` for one that names parts and the control numbers alone. A command line or an MCP call may name other stations of the device's adapter.",
   "list": "bench/stations.json",

@@ -41,50 +41,58 @@ pub struct Facts {
 fn text(value: &Value, key: &str) -> Result<String, String> {
     match value.get(key).and_then(|v| v.as_text()) {
         Some(found) => Ok(String::from(found)),
-        None => Err(format!("firmware/build.json has no text `{}`", key)),
+        None => Err(format!("the program's build file has no text `{}`", key)),
     }
 }
 
 fn texts(value: &Value, key: &str) -> Result<Vec<String>, String> {
     let Some(list) = value.get(key).and_then(|v| v.items()) else {
-        return Err(format!("firmware/build.json has no list `{}`", key));
+        return Err(format!("the program's build file has no list `{}`", key));
     };
     let mut out = Vec::new();
     for one in list {
         match one.as_text() {
             Some(found) => out.push(String::from(found)),
-            None => return Err(format!("firmware/build.json's `{}` holds a value that is not a text", key)),
+            None => return Err(format!("the program's build file: `{}` holds a value that is not a text", key)),
         }
     }
     Ok(out)
 }
 
-/// Reads firmware/build.json under the repository's root.
-pub fn facts(root: &str) -> Result<Facts, String> {
-    let path = join(root, "firmware/build.json");
+/// The build of the program that a design's class names (`program.build` in its class file), or the pinned class's for
+/// `None`. A class with no program is refused by its name.
+pub fn facts(root: &str, design: Option<&str>) -> Result<Facts, String> {
+    let class = classes::open(root, design)?;
+    let place = class.need("program.build")?;
+    read(root, &place)
+}
+
+/// Reads a build file under the repository's root, such as firmware/build.json.
+fn read(root: &str, place: &str) -> Result<Facts, String> {
+    let path = join(root, place);
     let read = pypath::read_text(&path)?;
     let value = match pyjson::loads(&read) {
         Ok(value) => value,
-        Err(why) => return Err(format!("firmware/build.json: {}", why.text())),
+        Err(why) => return Err(format!("{}: {}", place, why.text())),
     };
     let flash = match value.get("flash") {
         Some(Value::Int(digits)) => match digits.parse::<u32>() {
             Ok(n) => n,
-            Err(_) => return Err(String::from("firmware/build.json's `flash` is not an address")),
+            Err(_) => return Err(format!("{}'s `flash` is not an address", place)),
         },
-        _ => return Err(String::from("firmware/build.json has no whole number `flash`")),
+        _ => return Err(format!("{} has no whole number `flash`", place)),
     };
     let Some(defaults) = value.get("defaults") else {
-        return Err(String::from("firmware/build.json has no `defaults`"));
+        return Err(format!("{} has no `defaults`", place));
     };
     let Some(library) = value.get("library") else {
-        return Err(String::from("firmware/build.json has no `library`"));
+        return Err(format!("{} has no `library`", place));
     };
     let Some(software) = value.get("software") else {
-        return Err(String::from("firmware/build.json has no `software`"));
+        return Err(format!("{} has no `software`", place));
     };
     let Some(release) = value.get("release") else {
-        return Err(String::from("firmware/build.json has no `release`"));
+        return Err(format!("{} has no `release`", place));
     };
     Ok(Facts {
         target: text(&value, "target")?,

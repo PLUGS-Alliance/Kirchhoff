@@ -8,6 +8,7 @@ rattle_library(
     proved = False,
     visibility = ["//visibility:public"],
     deps = [
+        "//classes",
         "//firmware_build/core:firmware_build_core",
         "//pyjson",
         "//pypath",

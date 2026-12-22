@@ -164,6 +164,23 @@ The second pass searched the Python and Rattle code of `bench/`, `stages/`, `pla
 - **The device and folders that the programs use by default**: `devices/micro-inverter.json`, `results/micro-inverter`, `results/bench`, `results/stages`, `specification/common.json` and the catalogue's path. Each can be changed with a flag; their home is `engine/engine.json`, as the twin's program now is. Left because `results/` is not touched in this pass.
 - **Settings of a method, not facts of a device**: the Onderdonk constants of a fuse's melt, the deck's node names, workers and timeouts, the KEPT keys, the SPREAD marks, seed 7, and the top folders `home` and `tmp` that mark a path of this machine in `bench/keep.py` and `keep/core` (a copy of `tests/run.json` `keep.paths.machine`, which `keep/core` reads in the full run). They stay in code with the method.
 
+## Pins of the chip in the twin (22 December 2026)
+
+The twin's chip and firmware stations and the crate `chip` named this board's pins and the parts behind them in code. They read
+them from data now:
+
+| Name in the code before | Now read from |
+| --- | --- |
+| PA10, PA11, PA12, PA15, PB3, PB5, PB7 and PB0: the stop, the bridge, the relays and the lamp (`chip/src/parts.rs`) | the composed device's `program.drives`, and the chip's pins in the design; `chip::Facts` carries them as `Board` |
+| DIS, IN1, AH, RL1, LED, VL and the others (`twin/src/firmware.rs`) | `program.drives` and `program.reads`, which the composer puts together: the orders and the readings of the lines and the link from `bench/board.json`, the current's and the heat's from `bench/family.json` `sense`, and the stop, the lamp and the panel's reading from the class file |
+| U6, the chip | `program.chip` of the class file |
+| R26 to R45 and C25 to C37, what stands behind each pin that reads (`twin/src/soc.rs`) | the resistors and capacitors at the net, in the design (`twin/src/program.rs`) |
+| R41, beside the thermistor | the one resistor at the net `program.reads.heat` |
+
+Three things stay in code, and another board is refused by name for each: the two switches have to be at PA8 and PA9, where the
+program's timers are; the current has to be at PA1, where the amplifier is; and the readings have to be at PA0 to PA7. The
+thermistor's 4,160 ohm at 50 degrees is still a constant (`WARM`).
+
 ## Names of this device in the gates
 
 On 21 December 2026 (the third pass) the gates (`gates/`) stopped naming this device's nets, pins and part types in their code. David asked for a platform of configuration files and specifications, with no value in code that belongs to one device or one test. The gates now take each name from the file where the Python Bench or another reader already reads it, or from `bench/family.json` where no file held it. Code holds the method; files hold the facts.

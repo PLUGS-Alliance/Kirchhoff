@@ -10,6 +10,8 @@ exports_files(["live.bzl"])
 filegroup(
     name = "micro_inverter",
     srcs = [
+        "bench/board.json",
+        "bench/family.json",
         "bench/stations.json",
         "devices/micro-inverter.json",
         "rules.json",

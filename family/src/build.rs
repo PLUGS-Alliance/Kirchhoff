@@ -6,7 +6,7 @@
 //! of `bench/family.py`'s `build`, and gives the same device file and the same refusals.
 
 use crate::circuit::{kind_of, Circuit};
-use crate::data::{number_of, Data};
+use crate::data::{number_of, Data, RIG};
 use crate::obj::{contains, fields_of, figure, get, get_mut, has, is_object, put, remove, text, text_of};
 use crate::py::{g, number, repr_of, round_even, si, si_of, str_of, text as amount_text, upper, whole};
 use crate::wires::{summed, wrong_wires};
@@ -778,6 +778,13 @@ pub fn build(data: &Data, hand_in: &Json) -> Result<Json, Refused> {
     let family = &data.family;
     let mut faults: Vec<String> = Vec::new();
     let mut device = data.given.reference.clone();
+    // A hand-in may say its own shape, as a design does. Built as this family's it would be judged as something it isn't.
+    if let Some(rig) = hand_in.get("rig") {
+        if text_of(rig) != Some(RIG) {
+            let named = text_of(rig).unwrap_or("something that is no name");
+            return Err(Refused::Wrong(vec![data.say("rig", &[("named", String::from(named)), ("rig", String::from(RIG))])]));
+        }
+    }
     let given = match hand_in.get("parts") {
         Some(parts) if is_object(parts) && !fields_of(parts).is_empty() => parts.clone(),
         _ => return Err(Refused::Wrong(vec![data.say("no_parts", &[])])),

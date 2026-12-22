@@ -20,6 +20,7 @@ mod load;
 mod more;
 mod plan;
 mod profile;
+mod program;
 mod relay;
 mod rig;
 mod rigs;

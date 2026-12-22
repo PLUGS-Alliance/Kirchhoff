@@ -7,29 +7,11 @@ use crate::profile;
 use crate::soc::{self, Booted, Joined, Pins, Start};
 use crate::trip::save;
 use device::amount::{read, round, si};
+use crate::program::{above_heat, board, pin_of, read_net};
 use device::Device;
 use json::Json;
 use control::{Settings, Step};
 use units::Quantity;
-
-/// The port, as a number, and the pin of the chip that a net ends at.
-fn pin_of(device: &Device, net: &str) -> Result<(usize, u32), String> {
-    for (name, on) in device.fields("parts.U6.pins")? {
-        if let Json::Text(text) = on {
-            if text.as_str() == net && name.len() >= 3 && name.starts_with('P') {
-                let port = match &name[1..2] {
-                    "A" => 0,
-                    "B" => 1,
-                    _ => continue,
-                };
-                if let Ok(number) = name[2..].parse::<u32>() {
-                    return Ok((port, number));
-                }
-            }
-        }
-    }
-    Err(format!("no pin of the chip is on the net {}", net))
-}
 
 /// The second converter's channel at a pin, from ST's pin data.
 fn channel(net: &str, pin: (usize, u32)) -> Result<u32, String> {
@@ -43,14 +25,9 @@ fn channel(net: &str, pin: (usize, u32)) -> Result<u32, String> {
     }
 }
 
-/// A resistor's value.
-fn ohms_of(device: &Device, part: &str) -> Result<f64, String> {
-    Ok(si(read(device.text(&format!("parts.{}.ohms", part))?, Quantity::Resistance)?, Quantity::Resistance))
-}
-
 /// The steps of the converter for the thermistor at so many ohms, below its resistor to the supply.
 fn steps_at(device: &Device, ohms: f64) -> Result<u32, String> {
-    let above = ohms_of(device, "R41")?;
+    let above = above_heat(device)?;
     Ok((4096.0 * ohms / (ohms + above)) as u32)
 }
 
@@ -65,17 +42,18 @@ pub fn settings(device: &Device, out: &str) -> Result<bool, String> {
     let crystal = device.si("chip.crystal", Quantity::Frequency)?;
     let mut text = String::from("//! Written by the twin, from the device file. Don't edit it.\n\nuse crate::guard::Limits;\nuse crate::jump::Bounds;\nuse crate::relay::Contacts;\nuse crate::track::Hunt;\nuse crate::wave::Settings;\n\n");
     text.push_str("#[derive(Clone, Copy)]\npub struct Pin {\n    pub port: usize,\n    pub number: u32,\n}\n\n");
-    for (name, net) in [
-        ("FIRST", "IN1"), ("SECOND", "IN2"), ("DISABLE", "DIS"), ("A_HIGH", "AH"), ("A_LOW", "AL"), ("B_HIGH", "BH"), ("B_LOW", "BL"),
-        ("RELAY_LINE", "RL1"), ("RELAY_NEUTRAL", "RL2"), ("LAMP", "LED"),
+    let on = board(device)?;
+    for (name, (port, number)) in [
+        ("FIRST", on.switches[0]), ("SECOND", on.switches[1]), ("DISABLE", on.stop), ("A_HIGH", on.legs[0]), ("A_LOW", on.legs[1]),
+        ("B_HIGH", on.legs[2]), ("B_LOW", on.legs[3]), ("RELAY_LINE", on.relays[0]), ("RELAY_NEUTRAL", on.relays[1]), ("LAMP", on.lamp),
     ] {
-        let (port, number) = pin_of(device, net)?;
         text.push_str(&format!("pub const {}: Pin = Pin {{ port: {}, number: {} }};\n", name, port, number));
     }
-    if pin_of(device, "IN1")? != (0, 8) || pin_of(device, "IN2")? != (0, 9) || pin_of(device, "VI")? != (0, 1) {
-        return Err(String::from("the firmware needs the two switches at PA8 and PA9, and the current at PA1"));
+    if pin_of(device, read_net(device, "current")?)? != (0, 1) {
+        return Err(String::from("the firmware needs the current at PA1, where the amplifier is"));
     }
-    for (name, net) in [("CHANNEL_LINE", "VL"), ("CHANNEL_NEUTRAL", "VN"), ("CHANNEL_PANEL", "VP"), ("CHANNEL_LINK", "VK"), ("CHANNEL_HEAT", "TH")] {
+    for (name, what) in [("CHANNEL_LINE", "line"), ("CHANNEL_NEUTRAL", "neutral"), ("CHANNEL_PANEL", "panel"), ("CHANNEL_LINK", "link"), ("CHANNEL_HEAT", "heat")] {
+        let net = read_net(device, what)?;
         text.push_str(&format!("pub const {}: u32 = {};\n", name, channel(net, pin_of(device, net)?)?));
     }
     // Inside the first converter, the amplifier's output is channel 13.
@@ -362,7 +340,7 @@ pub fn station(device: &Device, out: &str, firmware: &str) -> Result<bool, Strin
     let calm = quiet.joined.seen;
 
     // Then the faults inside the chip. Each starts while the inverter feeds the wires.
-    let above = ohms_of(device, "R41")?;
+    let above = above_heat(device)?;
     let hot = device.si("control.hot", Quantity::Resistance)?;
     let most_off = device.si("chip.off_in", Quantity::Time)?;
     // How long a switch may stay on until the transformer's core is full, at the voltage at which the panel gives most.

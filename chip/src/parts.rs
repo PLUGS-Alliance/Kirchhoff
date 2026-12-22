@@ -1,7 +1,7 @@
 //! The parts around the processor, as far as the firmware uses them: registers in, registers out, and what each does in
 //! between. The addresses and bits are from ST's own header for this chip, and the times from its datasheet.
 
-use crate::{Chip, Out, Tick};
+use crate::{Chip, Out, Pad, Tick};
 
 /// Femtoseconds in a second.
 pub const FIVE: f64 = 1.0e15;
@@ -513,21 +513,23 @@ impl Chip {
     }
 
     pub(crate) fn levels(&self) -> Out {
-        let high = |port: usize, pin: u32| self.level(port, pin) == Some(true);
-        let first = if self.role(0, 8) == 6 && self.one.main >> 15 & 1 == 1 { self.one.share(0) } else if high(0, 8) { 1.0 } else { 0.0 };
-        let second = if self.role(0, 9) == 10 { self.two.share(2) } else if high(0, 9) { 1.0 } else { 0.0 };
+        let board = self.facts.board;
+        let high = |pad: Pad| self.level(pad.0, pad.1) == Some(true);
+        let first = if self.role(0, 8) == 6 && self.one.main >> 15 & 1 == 1 { self.one.share(0) } else if high((0, 8)) { 1.0 } else { 0.0 };
+        let second = if self.role(0, 9) == 10 { self.two.share(2) } else if high((0, 9)) { 1.0 } else { 0.0 };
         Out {
-            run: self.level(0, 10) == Some(false),
+            run: self.level(board.stop.0, board.stop.1) == Some(false),
             on: [first, second],
-            legs: [high(0, 11), high(0, 12), high(0, 15), high(1, 3)],
-            relays: [high(1, 5), high(1, 7)],
-            lamp: high(1, 0),
+            legs: board.legs.map(high),
+            relays: board.relays.map(high),
+            lamp: high(board.lamp),
         }
     }
 
     /// Whether each switch at the panel is on now, at this very moment. If the clock has stopped, it stays so.
     pub fn gates(&self) -> [bool; 2] {
-        if self.level(0, 10) != Some(false) {
+        let stop = self.facts.board.stop;
+        if self.level(stop.0, stop.1) != Some(false) {
             return [false; 2];
         }
         let first = if self.role(0, 8) == 6 && self.one.main >> 15 & 1 == 1 { self.one.high(0, self.cycle) } else { self.level(0, 8) == Some(true) };

@@ -12,6 +12,7 @@ class, and none falls back on another class's file.
 |---|---|
 | `device` | The class's own device: what a program takes when it is given none. |
 | `rig` | What the twin models round a device of the class: `flyback-bridge` (a panel, two flyback stages, a link, a bridge, a filter and a relay in each line) or `switched-load` (the mains, a fuse, a relay and an outlet, with no power stage). |
+| `program` | The control program that the class's devices run. `build`: the file that says how it is built (`firmware/build.json`). `chip`: the part that is its chip. `drives` and `reads`: the nets at the chip's pins that no other file names, by what the program does with them (the stop, the lamp, the panel's reading). The composer adds the rest from `files.board` and `files.family`. The twin finds the pin in the design, so a board may use other pins. |
 | `stations` | `list`, the file that says what each station is; `device`, the stations of a whole device; `hand-in`, those of a hand-in. |
 | `files` | One path for each kind of fact. `family` is for a class with a builder of hand-ins, and holds the names of its nets and pins too. A class with no builder gives those names in `roles`. |
 | `worlds`, `places` | The facts of stages 1 to 5 and of stages 6 to 10, by the stage's name. |
@@ -58,5 +59,14 @@ The class's limits, pin and requirement rows are not in the file. The Specificat
    that need a rig say what is missing.
 10. **`files.roles` is apart from `files.family`.** The engine takes a `family` to mean that the class has hand-ins to
    build. A plug has none, and the gates still have to know which net is its outlet.
-11. **A smart plug has its own list of stations** (`bench/smart-plug/stations.json`). The words of a station name its
+11. **The class names nets for the program, not pins.** The pin is where the net ends at the chip in the design, so the two
+   can't disagree, and a second board of the class may put its lamp elsewhere. What stands behind a pin that reads is found
+   from the net too: its resistors, each followed through the nets that the design calls divided, and its capacitors.
+12. **The composer writes the program into the device file** as it writes the rig (`spec/core/src/program.rs`), and both keys
+   are optional. It takes the orders of the switches, the bridge and the relays, and most readings, from the files that the
+   gates read, for they stood there already: `//once` refused a second copy in the class file. A class
+   without one is refused where a program is needed: "the smart-plug class has no program.build".
+13. **A family of hand-ins names its rig too** (`rig` in `files.family`). Its builder knows the flyback and the bridge alone,
+   and refuses a family, or a hand-in, that is for another rig.
+14. **A smart plug has its own list of stations** (`bench/smart-plug/stations.json`). The words of a station name its
    laboratory rig, and the micro-inverter's say 50 °C and two contacts.

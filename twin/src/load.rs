@@ -8,7 +8,7 @@
 //! No program runs here, so nothing here says that a program switches when it should.
 
 use crate::findings::{least, most, report, Finding};
-use crate::plan::{chain, mains_pins};
+use crate::plan::{chain, mains_pins, terminal};
 use crate::rigs::{wants, Rig};
 use crate::trip::save;
 use device::amount::{read, round, si};
@@ -164,15 +164,18 @@ fn ways(device: &Device) -> Result<Ways, String> {
         return Err(String::from("no part is the mains' terminal"));
     };
     let outlet = String::from(device.text("load.outlet")?);
-    if !device.has(&format!("parts.{}", outlet)) {
-        return Err(format!("load.outlet names {}, and there is no such part", outlet));
+    let mut part = None;
+    for (name, one) in device.fields("parts")? {
+        if name.as_str() == outlet {
+            part = Some(one);
+        }
     }
-    let pin = |name: &str| match net_of(device, &outlet, name) {
-        Ok(Some(net)) => Ok(net),
-        Ok(None) => Err(format!("the outlet {} has no pin {} on a net", outlet, name)),
-        Err(why) => Err(why),
+    let Some(part) = part else {
+        return Err(format!("load.outlet names {}, and there is no such part", outlet));
     };
-    let (live, back) = (pin("L")?, pin("N")?);
+    let Some((live, back)) = terminal(part) else {
+        return Err(format!("the outlet {} has no pins L and N on nets", outlet));
+    };
     let found = |from: &str, to: &str| match way(device, from, to) {
         Ok(Some(steps)) => Ok(steps),
         Ok(None) => Err(format!("no path joins the plug's {} to the outlet's {}", from, to)),

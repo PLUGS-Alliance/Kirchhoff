@@ -192,7 +192,7 @@ fn main() {
         out,
         device,
         spice: or_stop(spice_settings(&root, &run_json)),
-        facts: or_stop(facts(&root)),
+        facts: or_stop(facts(&root, Some(design.as_str()))),
         spec,
         results: Mutex::new(Vec::new()),
     };

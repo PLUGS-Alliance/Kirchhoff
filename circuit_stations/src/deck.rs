@@ -262,6 +262,14 @@ struct Stage {
 
 fn stage_figures(design: &Design) -> Result<Stage, String> {
     let switches = design.of(&["fet-low"]);
+    // The decks draw a transformer for each switch at the panel and a bridge of four switches. Other counts are another shape.
+    let (coils, bridge) = (design.of(&["transformer"]).len(), design.of(&["fet-high"]).len());
+    if switches.len() > 2 || coils != switches.len() || bridge != 4 {
+        return Err(format!(
+            "the rig {} has one or two switches at the panel, a transformer for each and a bridge of four, and the design has {}, {} and {}",
+            crate::design::RIG, switches.len(), coils, bridge
+        ));
+    }
     Ok(Stage {
         phases: switches.len(),
         switches,

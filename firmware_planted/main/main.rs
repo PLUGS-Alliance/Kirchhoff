@@ -199,7 +199,8 @@ fn main() {
     let device_path = or_stop(composed(&spec, &join(&root, &planted.design), &join(&root, &planted.composed)));
     let device = or_stop(pypath::read_text(&device_path));
     let cases = chosen(&planted, &only);
-    let trials = Trials { facts: or_stop(facts(&root)), root, twin, cortex, out, device, planted, spec };
+    let build = or_stop(facts(&root, Some(join(&root, &planted.design).as_str())));
+    let trials = Trials { facts: build, root, twin, cortex, out, device, planted, spec };
     let count = cases.len();
     let first = Board { ends: Mutex::new(empty(count)) };
     let second = Board { ends: Mutex::new(empty(count)) };

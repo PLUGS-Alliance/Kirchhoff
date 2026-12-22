@@ -92,7 +92,7 @@ fn main() {
         Ok(root) => root,
         Err(why) => stop(why.0),
     };
-    let facts = match firmware_build::facts(&root) {
+    let facts = match firmware_build::facts(&root, given.word(2)) {
         Ok(facts) => facts,
         Err(why) => stop(why),
     };

@@ -9,6 +9,7 @@
 //! done yet.
 
 pub mod amount;
+pub mod program;
 pub mod python;
 pub mod select;
 
@@ -240,9 +241,9 @@ pub struct Spec {
     pub order: Vec<String>,
     /// The profile used when none is named.
     pub default: String,
-    /// The rig that the class file names (classes/CLASS.json, `rig`), once an adapter has read it. `compose` writes it into
-    /// a design that names none, so that a station knows what to model round the device.
-    pub rig: Option<String>,
+    /// What the class file says that a station needs with the device: its `rig` and its `program`, once an adapter has read
+    /// them. `compose` writes each into a design that has none of its own.
+    pub carried: Vec<(String, Json)>,
 }
 
 impl Spec {
@@ -287,7 +288,7 @@ impl Spec {
             class,
             order,
             default,
-            rig: None,
+            carried: Vec::new(),
         })
     }
 
@@ -435,9 +436,9 @@ impl Spec {
             ));
         }
         out.push((String::from("rules"), Json::Object(self.rules(Some(&name))?)));
-        if let Some(rig) = &self.rig {
-            if !has(&out, "rig") {
-                out.push((String::from("rig"), Json::Text(rig.clone())));
+        for (key, value) in &self.carried {
+            if !has(&out, key) {
+                out.push((key.clone(), value.clone()));
             }
         }
 

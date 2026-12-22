@@ -183,11 +183,22 @@ pub fn load(root: &str, class: Option<&str>, strict: bool) -> Result<Spec, Refus
         }
     };
     let mut spec = Spec::new(pin, &limits_bytes, &named, files, checked)?;
-    // The rig that the class's devices are tested on. A class with no file yet names none, and a station that needs one
-    // refuses the device.
+    // The rig that the class's devices are tested on, and the program that they run. A class with no file yet names neither,
+    // and a station that needs one refuses the device.
     if let Ok(class) = classes::Class::read(root, &pinned_class) {
-        if let Some(Json::Text(rig)) = class.get("rig") {
-            spec.rig = Some(rig.clone());
+        if let Some(rig) = class.get("rig") {
+            spec.carried.push((String::from("rig"), rig.clone()));
+        }
+        if let Some(said) = class.get("program") {
+            // Most of the program's nets stand in the files that the gates read.
+            let file = |key: &str| -> Result<Option<Json>, Refused> {
+                match class.need(key) {
+                    Ok(path) => Ok(Some(spec_core::read_json(&read(&join(root, &path), &path)?, &path)?)),
+                    Err(_) => Ok(None),
+                }
+            };
+            let (board, family) = (file("files.board")?, file("files.family")?);
+            spec.carried.push((String::from("program"), spec_core::program::program(said, board.as_ref(), family.as_ref())?));
         }
     }
     Ok(spec)

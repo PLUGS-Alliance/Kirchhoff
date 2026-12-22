@@ -82,7 +82,7 @@ fn main() {
         Ok(root) => root,
         Err(why) => stop(&why.0),
     };
-    let facts = match facts(&root) {
+    let facts = match facts(&root, None) {
         Ok(facts) => facts,
         Err(why) => stop(&why),
     };

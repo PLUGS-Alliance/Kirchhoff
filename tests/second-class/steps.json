@@ -16,6 +16,7 @@
    {"step": "gates: what a plug has", "run": ["{bin}/gates/cli/gates_cli", "complete", "{composed}", "--limits", "tests/second-class/gates.json"], "loads": true, "says": "\"fails\":[\"a part that sees the outlet's own voltage\"]"},
    {"step": "gates: the inverter's functions", "run": ["{bin}/gates/cli/gates_cli", "complete", "{composed}", "--limits", "tests/second-class/gates.json", "--functions", "bench/functions.json"], "loads": false, "says": "the class's file of roles has no roles.drive_pins, and the check two_contacts asks for it"},
    {"step": "gates: the control board", "run": ["{bin}/gates/cli/gates_cli", "small", "{composed}", "--limits", "tests/second-class/gates.json"], "loads": false, "says": "the smart-plug class has no files.board (classes/smart-plug.json)"},
+   {"step": "firmware", "run": ["{bin}/firmware_build/build", "{bin}/twin/twin", "{out}/firmware", "--device", "{design}"], "loads": false, "says": "the smart-plug class has no program.build (classes/smart-plug.json)"},
    {"step": "circuit stations", "run": ["{bin}/circuit_stations/cli/stations", "{composed}", "{out}/circuit"], "loads": false, "says": "the smart-plug class has no files.circuit (classes/smart-plug.json)"}
   ],
   [{"step": "grade", "run": ["{bin}/engine/grade", "{design}", "{out}/grade", "--twin", "{bin}/twin/twin"], "loads": true, "says": "\"failed\": [\"relay\", \"heat\"]"}],
