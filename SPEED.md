@@ -2,11 +2,11 @@
 
 Measured on 22 December 2026 for the brief "make the simulations 10x, then 100x faster", on the branch `sim-speed`, which starts at 9caa927. Rule for all of it: a faster way counts only if it gives the same answers, bit for bit.
 
-**The trip on the chip model, the slowest station, now takes 1.5 times less CPU and 1.9 times less time on the clock, with the same answers.** The short trip took 2,037 s before and 1,068 s after, both at the same time on the same busy machine. The full trip is 4.6 times the short one, counted in the control's ticks. Its own run with the new program had not ended when this was written.
+**The trip on the chip model, the slowest station, now takes 1.5 times less CPU and 1.9 times less time on the clock, with the same answers.** The short trip took 2,037 s before and 1,068 s after, both at the same time on the same busy machine. The full trip, all 23,232 runs, gives the committed `trip.json` byte for byte.
 
 **A station whose inputs did not change now answers in a tenth of a second.** `firmware` took 1,010 s and then 0.07 s, with the same files. That is the only way here to 100x with the same answers, and it helps only what a change leaves alone.
 
-**For a change to the control, 10x on this machine is out of reach with the chip in the loop.** It takes more cores: about 31 for 10x and 310 for 100x, by estimate.
+**For a change to the control, 10x on this machine is out of reach with the chip in the loop.** It takes more cores: about 35 for 10x and 350 for 100x, by estimate.
 
 ## Where the time goes
 
@@ -16,7 +16,7 @@ The machine is an i9-13900H with 20 threads. Other sessions worked on it all nig
 
 | Station or check | Before, CPU s | Before, clock s | Load | After, CPU s | Full run, clock s |
 |---|---|---|---|---|---|
-| `trip` on the chip | about 18,500, estimate | | | about 12,100, estimate | 3,903 |
+| `trip` on the chip | about 20,000, estimate | | | 13,561 | 3,903 |
 | `trip-quick` on the chip | 4,023 | 2,037 | 90 to 175 | 2,637 | 969 to 2,269 for each other profile |
 | `trip-quick`, code as compiled, no chip | 320 | 199 | 103 to 114 | | |
 | `trip-planted`, 24 changes to the control's settings | 7,192 | 2,086 | 40 to 103 | 9 % fewer instructions; it ran on the slow cores, so its seconds don't compare | not in it |
@@ -30,9 +30,9 @@ The machine is an i9-13900H with 20 threads. Other sessions worked on it all nig
 | `sun` | 190 | 234 | 100 to 120 | 186 | 33 |
 | `relay` | 78 | 56 | 100 to 120 | 72 | 6, and 23 to 47 |
 | `wave` | 104 | 58 | 100 to 120 | 89 | 9 |
-| `board`, a design check | 479 | 615 | 15 to 48 | not ended | 1,295 |
+| `board`, a design check | 555 | 2,876 | 45 to 130 | 557 | 1,295 |
 | `heat` | 169 | 611 | 80 to 135 | 161 | 39 |
-| `heat-planted` | not ended | | | | not in it |
+| `heat-planted` | over 930, stopped before its end | | | | not in it |
 | `factory`, a design check | 0.7 | 7 | 105 | 0.8 | 5 |
 | `schematic`, a design check | 0.01 | 0.2 | 49 | | 0 |
 | `circuit`, a design check | 43 | 287 | 105 to 130 | 44 | 38, after 511 in ngspice |
@@ -78,9 +78,9 @@ The last two are a kernel of the equations with no control tick, motor, varistor
 - **Planted faults in the firmware.** All 54 cases of `tests/firmware-faults.json` were built and run on the old and the new chip model, 16 trip runs each. All 54 behave the same at every step, the two that don't start among them. So what a station refuses on the old model, it refuses on the new one. I did not run `//firmware_planted` itself, which takes hours here.
 - **Damaged programs.** 28 copies of the firmware with bits flipped or words swapped at random: the same behaviour, the same crash.
 - **Planted faults in the control.** `trip-planted` gives the same 24 lines on both programs, with the same figures: 8 faults caught, 6 missed, 10 sound changes passed. The 6 misses are in the program as it was (see below).
-- **Whole stations**, old against new, words and files: `trip-quick` and `firmware` on the chip, `wave-quick` on the chip, and `relay`, `wave`, `house`, `sun`, `heat`, `circuit`, `factory`, `heat-deck`, `circuit-decks`, `trip-deep-short`, `jump-quick`, `house-quick`, `sun-quick`.
-- **The full trip**, against the committed `results/micro-inverter/trip.json`: not ended when this was written.
-- **Not run again:** the trip under the other three profiles, the whole `jump`, the other `trip-deep` stations and `trip-healthy`. They use the same code.
+- **Whole stations**, old against new, words and files: `trip-quick` and `firmware` on the chip, `wave-quick` on the chip, and `relay`, `wave`, `house`, `sun`, `heat`, `circuit`, `factory`, `heat-deck`, `circuit-decks`, `trip-deep-short`, `jump-quick`, `house-quick`, `sun-quick`. `board` gives the same files, and the same words but for the seconds that it prints of itself.
+- **The full trip.** All 23,232 runs with the new program, on the firmware image that the committed result was made with (sha256 fd97d08c…): `trip.json` and `worst-island.json` are the committed files, byte for byte, over 461 million ticks. It took 3,585 s on the clock and 13,561 CPU s, at a load that fell from 120 to 46. The old program was not run whole beside it. Its 20,000 CPU s are the short trip's, scaled up.
+- **Not run again:** the trip under the other three profiles, the whole `jump`, the other `trip-deep` stations and `trip-healthy`. `heat-planted` was stopped after 69 minutes, before its end. They use the same code.
 - `//twin` builds with its proofs. `chip/` has none, as before.
 
 ## Getting quick answers
@@ -126,7 +126,7 @@ In order of what it gives for the work. "Estimate" means that I did not measure 
 
 1. **Kept answers in the full run: 100x and more for each station that a change leaves alone.** Built in the twin. Left to do: `//fullrun` and `runview` have to name the folder, and the ngspice stations need the same. Nothing for a change to the control.
 2. **A quieter machine: up to about 5x on the clock, for nothing.** Tonight a trip got 3 or 4 of the 20 threads, and `firmware` waited 1,702 s for 340 s of work. One queue for the heavy runs of all sessions would give each its turn. Estimate.
-3. **More cores: 10x and even 100x for any change, with the same bits.** The full trip is 23,232 separate runs of about half a CPU second each, and only the 8 rounds of its climb wait for each other. Against the 3,903 s of the last full run, 10x takes about 31 cores and 100x about 310, each as fast as a thread here and with nothing else to do. Estimate, from the CPU seconds of the full trip above. It takes rented machines and David's yes, and the bits have to be compared on that machine first.
+3. **More cores: 10x and even 100x for any change, with the same bits.** The full trip is 23,232 separate runs of about half a CPU second each, and only the 8 rounds of its climb wait for each other. Against the 3,903 s of the last full run, 10x takes about 35 cores and 100x about 350, each as fast as a thread here and with nothing else to do. Estimate, from the CPU seconds of the full trip above. It takes rented machines and David's yes, and the bits have to be compared on that machine first.
 4. **The firmware turned into native code ahead of time: at most 1.8x more.** Estimate. The rest of the time is the circuit, the converters and the pins, which no faster chip helps. It would cut the cores of point 3 by the same factor, and the guard would check it.
 
 What can't get there with the same answers:
