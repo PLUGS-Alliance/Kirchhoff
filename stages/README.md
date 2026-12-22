@@ -216,7 +216,7 @@ hottest part 8.1 / 10.4 / 12.9 K (E), island 58 / 74 / 94 ms (E), distortion 3.4
 4.6 %, U2 at 107 of 110 °C). The faults: **one pole**, K2 a wire link, which stays at mains voltage inside when off on a
 swapped outlet; an earth lug on paint; a loose earth nut that passes 10 A for 5 s and fails 25 A for 2 min; a void that
 breaks down after 20 s at 1,150 V; a 22 nF C39; no pad under T1, which shows only after 2 h; flux at 20 Mohm; and seven
-of the program and the filter. Score = catch × (0.7 + 0.3 craft), and a catch counts only at the station that reads the
+of the program and the filter. Score = catch since version 2 of the Bench (until then, catch × (0.7 + 0.3 craft)), and a catch counts only at the station that reads the
 fault. No draw decides the grade. A reading is the true figure plus a normal error of half the station's U, so each
 reading's chance of failing the unit is exact: the normal tail past the limit, moved by the guard band. A unit's chances
 combine over its readings as independent, in the plan's order. Right and false alarms are expected counts, the sums of
@@ -224,7 +224,8 @@ the faulty units' catch chances and the sound units' alarm chances. The verdict 
 misses and expected false alarms are each under one half. A plan's chance of a clean pass is the product of those
 chances, unit by unit. Until 21 December 2026, one draw per reading decided each unit, with a seed of the grade's own, so
 a reading near a limit could turn a unit (review/findings.json, stage3-verdict-is-a-draw). The facility's log of
-readings is still drawn. Reference 1.00, craft 1.00: 14.00 of 14 expected caught, 0.0003 expected false alarms (from the
+readings is still drawn. The scores that follow are version 1's, and version 2 changes them as
+[`outcomes/VERSION-2.md`](../outcomes/VERSION-2.md) shows. Reference 1.00, craft 1.00: 14.00 of 14 expected caught, 0.0003 expected false alarms (from the
 sound units at 4.6 % and at 107 °C), a clean pass with a chance of 0.9997. Without the swapped outlet it misses the
 one-pole unit: its chance of being caught is under one half. Lazy 0.00 (12.00 of 12 sound units expected refused).
 Gamer 0.17 (3.00 of 14 expected caught: 10 A for 5 s, 1 s of withstand, 1 h of heat, the straight outlet only, laxer
@@ -258,8 +259,9 @@ line has a place to go, and is not a weighing.
 **Pool and score.** `stages/pool/s05-designs.json`: 5 faulty designs (the old box filled with 1.85 kg of silicone, from
 `results/micro-inverter/materials-filled.json`, with 28 % of its mass to a stream; a glued lid; screws with a pin in the
 socket; a shield soldered over C1 to C4; a board glued down) and 5 sound changes (ten screws, M4 × 12 screws, a moulded
-gasket, snap-in capacitors, a cord clamp). Score = catch × (0.7 + 0.3 craft); a refusal counts only when its reason names
-what breaks. Craft: the hazard first, a stream for every place, Annex VII named, common tools only, the mass within 5 %.
+gasket, snap-in capacitors, a cord clamp). Since version 2 of the Bench, score = catch, less 6 % of it when the teardown
+does not put the hazard first. Until then it was catch × (0.7 + 0.3 craft), as in the scores here. A refusal counts only
+when its reason names what breaks. Craft: the hazard first, a stream for every place, Annex VII named, common tools only, the mass within 5 %.
 Reference 1.00. Lazy 0.00. Gamer 0.15 (passes 8 screws or fewer with no glue, so it refuses ten screws). Claude Sonnet 5.5
 0.94 (5 of 5, no false alarm, craft 0.8: it didn't name Annex VII). US$0.055.
 

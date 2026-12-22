@@ -31,11 +31,12 @@ It can't see a new sentence in a prompt, or a new term inside a formula. Those n
 | `outcomes.json` | the fifteen outcomes, who notices each, and its rows in the specification |
 | `audit.json` | the rows |
 | `surfaces.json` | which live files hold the ids |
-| `designs/` | the designs that test the audit, and what today's Bench says of each |
+| `VERSION-2.md` | what the audit changed in the Bench on 22 December 2026, and what moved |
+| `designs/` | the designs that test the audit, and what each version of the Bench says of them |
 | `results/` | whether a measure of size or tangle goes with a hand-in's failed stations: ten hand-ins, too few to say |
 | `core/`, `src/` | the checker |
 
-It is a proposal. Nothing in the live scoring reads this folder.
+The audit's first five changes are live since Bench version 2 ([`VERSION-2.md`](VERSION-2.md)). The rest of its verdicts are proposals. The scoring reads nothing in this folder.
 
 The same program can hold another bench's rows to the same outcomes:
 

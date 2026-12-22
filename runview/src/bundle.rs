@@ -602,6 +602,8 @@ pub fn compose(inputs: &[Input], facts: &Facts, commit: &str) -> Result<Value, S
             Some(d) => obj(vec![
                 ("score", copy(d.get("score"))),
                 ("completeness", copy(d.get("completeness"))),
+                ("bench_version", copy(d.get("bench_version"))),
+                ("safety", copy(d.get("safety"))),
                 ("index", copy(d.get("index"))),
                 ("figures", copy(d.get("figures"))),
                 ("least_margin", copy(d.get("least_margin"))),

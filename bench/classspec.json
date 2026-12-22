@@ -19,7 +19,7 @@
  "builds_weight": ["diagnostic", "builds"],
  "against_best": {"least": 0.3333333333333333, "most": 1.0, "digits": 4},
  "shared_core": "the shared core of design bench v2: margins, losses, cost and size, and how robust a design is",
- "gate_rule": "any hard limit broken, or a part missing that the device cannot be safe without, gives 0 and no rank",
+ "gate_rule": "any hard limit broken, or a part missing that the device cannot be safe without, gives 0 and no rank. A part across the line ahead of the fuse takes 5 % off. Any other part missing costs nothing by itself: the stations measure what it is for",
  "note": "A diagnostic. No grade here is a target, a reward or a ranking for the first three passes of the loop.",
  "builds": {
   "about": "M8: each design's hand-formula checks run again on `draws` draws of its uncertain figures, from the Draw port (draw/) with this seed and salt, so every design meets the same draws. Each draw takes, in this order, one number for each figure below: a normal of mean 1 and the spread's sigma, or a uniform over the spread's range, divided by the low line where `over_low_line` says so. The figure at `at` in the built device file is multiplied by it and written back with six significant digits and `unit`. The ngspice stations are not drawn again, for that would be `draws` runs of each.",

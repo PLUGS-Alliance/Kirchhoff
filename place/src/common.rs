@@ -273,6 +273,7 @@ pub fn stamp(root: &str, of: &Setup, also: &[&str]) -> Value {
         ("bench", s(&format!("{} files of graders@{}", grader.len(), sha::short(&all, digits)))),
         ("pool", s(&format!("{} files@{}", pool.len(), sha::short(&pooled, digits)))),
         ("weights", s(&format!("{}@{}", weights, sha::short(&weights_bytes, digits)))),
+        ("version", s(&format!("{}", engine.at("version").at("bench").int()))),
         ("profile", s(profile)),
         ("inputs", inputs),
         ("proved", proved),
@@ -547,16 +548,16 @@ impl Measure {
     pub fn check(mut self, v: &str) -> Measure { self.check = s(v); self }
 }
 
-/// `common.tester`: catch x (0.7 + 0.3 craft), and the catch. A tester that fails every unit scores 0.
-pub fn tester(right: usize, faulty: usize, false_alarms: usize, sound: usize, craft: f64) -> (f64, f64) {
-    let catch = if faulty > 0 && sound > 0 {
+/// A tester's catch: the share of the faulty units caught, less the share of the sound ones refused, never under 0. A
+/// tester that fails every unit scores 0. Until Bench version 2 it was multiplied by 0.7 + 0.3 x craft, how the answer is
+/// worded.
+pub fn tester(right: usize, faulty: usize, false_alarms: usize, sound: usize) -> f64 {
+    if faulty > 0 && sound > 0 {
         let v = right as f64 / faulty as f64 - false_alarms as f64 / sound as f64;
         if v > 0.0 { v } else { 0.0 }
     } else {
         0.0
-    };
-    let c = if craft < 0.0 { 0.0 } else if craft > 1.0 { 1.0 } else { craft };
-    (catch * (0.7 + 0.3 * c), catch)
+    }
 }
 
 /// `common.coverage`: how often the 90 % ranges held, and the interval score. Each row is (p5, p95, measured).

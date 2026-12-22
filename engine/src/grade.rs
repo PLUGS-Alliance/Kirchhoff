@@ -270,7 +270,7 @@ where
     if !config.class.has("stations.hand-in") {
         return refused(format!("the {} class takes no hand-in: {} names no stations for one", config.class.name, classes::path(&config.class.name)));
     }
-    let mut result = vec![(String::from("name"), name)];
+    let mut result = vec![(String::from("name"), name), (String::from("bench_version"), Json::Number(format!("{}", config.version)))];
     let begun = world.seconds();
     let mut device = match builder.build(design)? {
         Ok(device) => device,
@@ -443,9 +443,9 @@ where
             _ => refused(format!("{}: score.digits.{} is not a number of digits", config::FILE, key)),
         }
     };
-    // gates/'s score: completeness x index, rounded to score.digits.score places, if the gate holds; else 0 (its decision is proved).
+    // gates/'s score: safety x index, rounded to score.digits.score places, if the gate holds; else 0 (its decision is proved).
     let the_score = match index {
-        Some(index) => gates::score::score(ranked, gates.share, index, places("score")?),
+        Some(index) => gates::score::score(ranked, gates.safety, index, places("score")?),
         None => 0.0,
     };
     let mut figures_json = Vec::new();
@@ -461,7 +461,7 @@ where
     if let Some(Json::List(rows)) = gates.whole.get("missing") {
         for row in rows {
             let mut kept = Vec::new();
-            for key in ["function", "must", "why", "wrong"] {
+            for key in ["function", "must", "in_score", "why", "wrong"] {
                 kept.push((String::from(key), match row.get(key) {
                     Some(value) => value.clone(),
                     None => Json::Null,
@@ -473,8 +473,10 @@ where
     set(&mut result, "built", Json::Bool(true));
     set(&mut result, "ranked", Json::Bool(ranked));
     set(&mut result, "score", float(the_score));
-    set(&mut result, "progress", float(round(gates.share * passed, places("progress")?)));
+    // How far a design has come: the share of its stations that pass. A diagnostic, and no part of the score.
+    set(&mut result, "progress", float(round(passed, places("progress")?)));
     set(&mut result, "completeness", float(gates.share));
+    set(&mut result, "safety", float(gates.safety));
     set(&mut result, "index", match index {
         Some(index) if index != 0.0 => float(round(index, places("index")?)),
         _ => Json::Null,
@@ -499,13 +501,14 @@ where
         Some(x) if x == 0.0 => spec_core::python::float_repr(x),
         Some(x) => spec_core::python::float_repr(round(x, 3)),
     };
-    let progress = round(gates.share * passed, places("progress")?);
+    let progress = round(passed, places("progress")?);
     world.tell(&format!(
-        "score {} ({}), completeness {:.0}%, index {}, progress {:.0}%, figures {}, {} s",
+        "Bench version {}: score {} ({}), index {}, completeness {:.0}% (not scored), progress {:.0}%, figures {}, {} s",
+        config.version,
         spec_core::python::float_repr(the_score),
         if ranked { "ranked" } else { "not ranked" },
-        gates.share * 100.0,
         index_said,
+        gates.share * 100.0,
         progress * 100.0,
         spec_core::python::repr(&Json::Object(figures_json_said)),
         spec_core::python::float_repr(seconds)

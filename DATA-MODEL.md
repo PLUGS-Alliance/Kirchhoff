@@ -56,7 +56,7 @@ Every figure is written as `[value with its unit, mark, source]`: the mark is K 
 | **Pool** | the designs or units a stage judges, drawn from a seed | `stages/pool`, `results/stages/*/pool.jsonl` | the same, hashed in the stamp |
 | **Weights** | how much each figure of merit counts in the index | `bench/weights.json` | the same, set by PLUGS |
 | **Finding** | one station's result: a stable id such as `H11.blade_v`, the figure, the limit key, the verdict | twin output files; ids are the start of a sentence today | the same, with stable ids |
-| **Score** | the gates, completeness, the index, the figures, and the stamp | `results/bench/`, `results/stages/` | the same |
+| **Score** | the version of the Bench, the gates, what the safety rows leave, the index, the figures, the completeness as information, and the stamp | `results/bench/`, `results/stages/` | the same |
 | **Stamp** | the specification's pin, the limits file, the requirement rows, the graders (and which of them are proved), the pool, the weights, the profile | the engine's fields everywhere since 21 December 2026, with the profile, the inputs and the proofs: the engine for a grade, `classspec/` for the class specification and the scorecard, `place/src/common.rs` for the stages | the same |
 
 ## The device file, sorted

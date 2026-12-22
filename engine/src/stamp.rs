@@ -1,6 +1,7 @@
 //! The stamp: what a grade rests on, each by its hash, as `stages/common.py`'s `stamp()` and `bench/grade.py`'s
-//! `stamped()` make it, with two fields more: `inputs`, every file that the engine read, by path and sha256, and
-//! `proved`, which graders of this run are proved and which are not.
+//! `stamped()` make it, with three fields more: `version`, the Bench's (engine/engine.json's `version.bench`), `inputs`,
+//! every file that the engine read, by path and sha256, and `proved`, which graders of this run are proved and which
+//! are not.
 //!
 //! The stamp is sealed (`seal.rt`) before any result is written: a stamp that lacks a key, or leaves out an input that
 //! was read, is refused, and with it the result.
@@ -12,9 +13,9 @@ use crate::seal::{Sealed, Unsealed};
 use json::Json;
 
 /// The keys that every stamp names, with a value that is not empty: `stages/common.py`'s `STAMP_KEYS` and the other
-/// fields of its stamp, the profile that `bench/grade.py` adds, and this engine's two.
-pub const REQUIRED: [&str; 11] =
-    ["specification", "specification_files", "limits", "tests", "bench", "pool", "weights", "id", "profile", "inputs", "proved"];
+/// fields of its stamp, the profile that `bench/grade.py` adds, and this engine's three.
+pub const REQUIRED: [&str; 12] =
+    ["specification", "specification_files", "limits", "tests", "bench", "pool", "weights", "version", "id", "profile", "inputs", "proved"];
 
 /// The first `digits` hexadecimal digits of a sha256.
 pub fn sha(bytes: &[u8], digits: usize) -> String {
@@ -207,6 +208,7 @@ pub fn make<S: Store, P: Specification>(
         (String::from("bench"), Json::Text(bench)),
         (String::from("pool"), Json::Text(pool)),
         (String::from("weights"), Json::Text(weights)),
+        (String::from("version"), Json::Text(format!("{}", config.version))),
         (String::from("profile"), Json::Text(String::from(profile))),
         (String::from("inputs"), Json::Object(inputs)),
         (String::from("proved"), proved),
@@ -214,7 +216,7 @@ pub fn make<S: Store, P: Specification>(
     // The id is of everything else, written as Python's json.dumps(sort_keys=True) writes it, and stands before the
     // profile as in bench/grade.py.
     let id = sha(pyjson::dumps(&Json::Object(whole.clone()), None, true, true).as_bytes(), digits);
-    whole.insert(7, (String::from("id"), Json::Text(id)));
+    whole.insert(8, (String::from("id"), Json::Text(id)));
     seal(Json::Object(whole), &ledger)
 }
 

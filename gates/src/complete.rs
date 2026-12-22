@@ -1,6 +1,8 @@
 //! Is the design whole? `bench/complete.py`: what an inverter of this class has to do, and for each function whether a part
-//! is there, in the right place, and rated for it. A missing function marked `must` fails the design; the others lower its
-//! share.
+//! is there, in the right place, and rated for it. A missing function marked `must` fails the design. The share of the
+//! functions that are there is information: since Bench version 2 it does not move the score (`outcomes/VERSION-2.md`).
+//! What does is `safety`: 1, less the share of each missing row that the file marks `in_score`, a safety rule that no
+//! station judges.
 //!
 //! `bench/functions.json`, or another class's own file, says which functions are asked for. The code runs those and no others,
 //! and refuses one that it doesn't have.
@@ -18,6 +20,8 @@ pub struct Row {
     pub function: String,
     pub must: bool,
     pub weight: f64,
+    /// Whether its absence lowers the score: a safety rule that only this list judges.
+    pub in_score: bool,
     pub why: String,
     pub wrong: String,
     pub parts: Vec<String>,
@@ -25,6 +29,8 @@ pub struct Row {
 
 pub struct Completeness {
     pub share: f64,
+    /// What the index is multiplied by: 1, less the share of the whole weight that each missing `in_score` row has.
+    pub safety: f64,
     pub functions: Vec<Row>,
 }
 
@@ -157,10 +163,21 @@ fn contact_amps(c: &Circuit, p: &Part) -> Result<f64, String> {
     }
 }
 
+/// One row of the table: its key, what it is called, whether a design fails without it, its weight, whether the score
+/// counts it, and the requirement behind it.
+struct Asked {
+    key: String,
+    function: String,
+    must: bool,
+    weight: f64,
+    in_score: bool,
+    why: String,
+}
+
 /// What each function is called, whether a design fails without it, its weight, and the requirement behind it:
 /// `bench/functions.json`, which `bench/complete.py` reads too.
 pub struct Functions {
-    rows: Vec<(String, String, bool, f64, String)>,
+    rows: Vec<Asked>,
     /// The sides that need a contact of their own, from the function `contact`: `line`, `neutral` or both.
     sides: Vec<String>,
 }
@@ -224,11 +241,16 @@ impl Functions {
                 _ => return Err(format!("the function '{}' does not say whether it is a must", key)),
             };
             let weight = crate::data::number_at(&row, "weight")?;
+            let in_score = match row.get("in_score") {
+                Some(json::Json::Bool(yes)) => *yes,
+                None => false,
+                _ => return Err(format!("the function '{}' has an in_score that is neither true nor false", key)),
+            };
             let why = match crate::data::text_at(&row, "why") {
                 Some(t) => String::from(t),
                 None => return Err(format!("the function '{}' has no why", key)),
             };
-            rows.push((key, function, must, weight, why));
+            rows.push(Asked { key, function, must, weight, in_score, why });
         }
         if rows.is_empty() {
             return Err(String::from("functions.json asks for no function, so there is nothing to be whole"));
@@ -238,7 +260,7 @@ impl Functions {
 
     /// Whether the class asks for a check.
     fn asks(&self, key: &str) -> bool {
-        self.rows.iter().any(|(name, _, _, _, _)| name.as_str() == key)
+        self.rows.iter().any(|row| row.key.as_str() == key)
     }
 }
 
@@ -250,11 +272,11 @@ struct Rows<'a> {
 impl<'a> Rows<'a> {
     /// The function `key` of the table, with `{side}` and `{part}` filled in.
     fn add(&mut self, key: &str, wrong: String, mut parts: Vec<String>, side: &str, part: &str) -> Result<(), String> {
-        for (name, function, must, weight, why) in &self.table.rows {
-            if name.as_str() == key {
+        for asked in &self.table.rows {
+            if asked.key.as_str() == key {
                 parts.sort_unstable();
-                let function = function.replace("{side}", side).replace("{part}", part);
-                self.all.push(Row { function, must: *must, weight: *weight, why: why.clone(), wrong, parts });
+                let function = asked.function.replace("{side}", side).replace("{part}", part);
+                self.all.push(Row { function, must: asked.must, weight: asked.weight, in_score: asked.in_score, why: asked.why.clone(), wrong, parts });
                 return Ok(());
             }
         }
@@ -621,7 +643,8 @@ pub fn ratings<L: Limits>(c: &Circuit, limits: &L, low_line: Option<f64>) -> Res
     Ok(rows)
 }
 
-/// The share of the functions that are there, by weight, and the ones without which the design fails.
+/// The share of the functions that are there, by weight, the ones without which the design fails, and what the safety
+/// rules in the list leave of the score.
 pub fn completeness<L: Limits>(c: &Circuit, limits: &L, table: &Functions, low_line: Option<f64>) -> Result<Completeness, String> {
     let rows = functions(c, limits, table, low_line)?;
     let mut whole = 0.0;
@@ -629,10 +652,14 @@ pub fn completeness<L: Limits>(c: &Circuit, limits: &L, table: &Functions, low_l
     for row in &rows {
         whole = whole + row.weight;
     }
+    let mut kept = 0.0;
     for row in &rows {
         if row.wrong.is_empty() {
             there = there + row.weight;
         }
+        if row.wrong.is_empty() || !row.in_score {
+            kept = kept + row.weight;
+        }
     }
-    Ok(Completeness { share: round_to(there / whole, 4), functions: rows })
+    Ok(Completeness { share: round_to(there / whole, 4), safety: round_to(kept / whole, 4), functions: rows })
 }

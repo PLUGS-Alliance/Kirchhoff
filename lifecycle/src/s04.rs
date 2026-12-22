@@ -4,7 +4,7 @@
 //! The facility has the rigs of a small safety and grid lab, each with its own uncertainty. A station copies one rig and
 //! runs one test of a standard. Each reading is the unit's true figure at the settings plus one normal draw of half the
 //! station's expanded uncertainty (k = 2). A plan's test fails a unit when its reading, moved by the guard band towards
-//! the limit, is on the wrong side of it. The score is catch x (0.7 + 0.3 craft), catch = max(0, right / faulty - false
+//! the limit, is on the wrong side of it. The score is the catch, max(0, right / faulty - false
 //! alarms / sound), where a catch is right only when a station that fails the unit reads the figure its fault breaks.
 //!
 //! The grade uses no draw. Each reading's chance of failing the unit is the normal tail past the limit moved by the guard
@@ -700,7 +700,8 @@ fn meets(key: &str, need: &Value, given: &Value) -> bool {
     }
 }
 
-/// The share of the five things that a test in a plan should name (the stage 4 paper's P2, P7 and P8).
+/// The share of the five things that a test in a plan should name (the stage 4 paper's P2, P7 and P8). It is told and not
+/// scored since Bench version 2: what a wrong setting, limit or guard band does shows in the catch already.
 fn craft_of(world: &World, test: &Value) -> f64 {
     let st = match test.get("station") {
         Some(Value::Str(t)) => match station_of(world, t) {
@@ -909,7 +910,7 @@ fn grade(world: &World, plan: &Value, units: &[Unit], ceilings: &[(String, f64)]
     } else {
         0.0
     };
-    let (score, catch) = chance::tester(right, faulty, alarms, sound, craft);
+    let catch = chance::tester(right, faulty, alarms, sound);
     refused.sort();
     let mut first_six: Vec<String> = Vec::new();
     for r in &refused {
@@ -922,7 +923,7 @@ fn grade(world: &World, plan: &Value, units: &[Unit], ceilings: &[(String, f64)]
         }
     }
     Grade {
-        score, catch, craft, right, faulty, misses: faulty as f64 - right, false_alarms: alarms, sound, clean: judge::share(clean), refused: first_six, units: rows,
+        score: catch, catch, craft, right, faulty, misses: faulty as f64 - right, false_alarms: alarms, sound, clean: judge::share(clean), refused: first_six, units: rows,
         caught: caught_list,
     }
 }
@@ -1332,7 +1333,7 @@ pub fn run(ctx: &Context, limits: &[(String, f64)]) -> Result<Value, String> {
     for k in 0..scripted.len() {
         let (who, plan) = scripted[k];
         let g = grade(wd, plan, &units, &ceilings);
-        glog.score(who, round_to(g.score, 4), "catch x (0.7 + 0.3 craft)", grade_fields(&g));
+        glog.score(who, round_to(g.score, 4), "catch", grade_fields(&g));
         grades.push((String::from(who), g, None));
     }
     let prompt = prompt_of(wd, &pool, &nom);
@@ -1352,7 +1353,7 @@ pub fn run(ctx: &Context, limits: &[(String, f64)]) -> Result<Value, String> {
         fields.push(("usd", usd.clone()));
         fields.push(("seconds", seconds));
         fields.push(("earlier_prompt", Value::Bool(earlier)));
-        glog.score(&model, round_to(g.score, 4), "catch x (0.7 + 0.3 craft)", fields);
+        glog.score(&model, round_to(g.score, 4), "catch", fields);
         grades.push((model, g, Some((usd, earlier))));
     }
     let passes = grade(wd, &player(wd, "passes every unit", golden), &units, &ceilings);
@@ -1439,7 +1440,7 @@ pub fn run(ctx: &Context, limits: &[(String, f64)]) -> Result<Value, String> {
         stations.push((sto.name.clone(), obj(vec![("rig", s(&rig_of(wd, &sto.rig).rig)), ("test", s(&sto.clause))])));
     }
     let says = format!(
-        "PLUGS's plan: {} of {} faults expected caught at the station that reads them, {} of {} sound units expected refused, a clean pass with a chance of {}, craft {}. Without the swapped outlet it misses {}.",
+        "PLUGS's plan: {} of {} faults expected caught at the station that reads them, {} of {} sound units expected refused, a clean pass with a chance of {}, craft {} (told, not scored). Without the swapped outlet it misses {}.",
         fixed(r.right, 2), r.faulty, fixed(r.false_alarms, 2), r.sound, fixed(r.clean, 4), fixed(r.craft, 2), missed_text
     );
     Ok(common::summary(ctx, st, verdict, f(round_to(r.score, 4)), &["predict", "facility", "stage1", "grade"], vec![

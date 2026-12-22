@@ -247,14 +247,35 @@ pub fn told_back(result: &Value) -> Result<String, Fault> {
         return Ok(format!("Your design could not be built:\n{}", lines.join("\n")));
     }
     let mut rows: Vec<String> = Vec::new();
-    rows.push(format!(
-        "Score {}, completeness {}, index {}.",
-        str_of(field(result, "score")?),
-        formatted(field(result, "completeness")?, '%')?,
-        str_of(field(result, "index")?)
-    ));
+    // Since version 2 of the Bench the list of functions is information, but for its safety rows (outcomes/VERSION-2.md).
+    let version_1 = get(result, "safety")?.is_none();
+    if version_1 {
+        rows.push(format!(
+            "Score {}, completeness {}, index {}.",
+            str_of(field(result, "score")?),
+            formatted(field(result, "completeness")?, '%')?,
+            str_of(field(result, "index")?)
+        ));
+    } else {
+        rows.push(format!(
+            "Score {}, index {}. The safety rules of the list leave {} of the index.",
+            str_of(field(result, "score")?),
+            str_of(field(result, "index")?),
+            formatted(field(result, "safety")?, '%')?
+        ));
+    }
     for row in iterate(field(result, "missing")?)? {
-        let must = if field(&row, "must")?.truthy() { "it fails the design" } else { "it lowers the score" };
+        let counts = match get(&row, "in_score")? {
+            Some(said) => said.truthy(),
+            None => version_1,
+        };
+        let must = if field(&row, "must")?.truthy() {
+            "it fails the design"
+        } else if counts {
+            "it lowers the score"
+        } else {
+            "told only, not scored: the stations measure what it is for"
+        };
         rows.push(format!(
             "- Missing ({}): {}. {}. {}",
             must,
@@ -407,6 +428,11 @@ pub fn round_row(k: usize, model: &str, answer: &Value, prompt: &str, hand_in: &
             None => Value::Null,
         };
         pyjson::put(&mut row, name, value);
+    }
+    for name in ["bench_version", "safety"] {
+        if let Some(value) = get(result, name)? {
+            pyjson::put(&mut row, name, value.clone());
+        }
     }
     Ok(Value::Object(row))
 }

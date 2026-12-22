@@ -199,7 +199,11 @@ pub fn design(card: &Card, weights: &Value, path: &str, kept: &Value, base: &Val
     };
     let mut missing = Vec::new();
     for row in items(at(kept, "missing")?)? {
-        missing.push(object(vec![("function", at(row, "function")?.clone()), ("must", at(row, "must")?.clone()), ("why", at(row, "why")?.clone())]));
+        let mut one = vec![("function", at(row, "function")?.clone()), ("must", at(row, "must")?.clone()), ("why", at(row, "why")?.clone())];
+        if let Some(counts) = row.get("in_score") {
+            one.push(("in_score", counts.clone()));
+        }
+        missing.push(object(one));
     }
     let design = at(kept, "design")?;
     let parts = match design.get("parts") {
@@ -210,7 +214,7 @@ pub fn design(card: &Card, weights: &Value, path: &str, kept: &Value, base: &Val
         Some(found) if found.truthy() => got(found, "id"),
         _ => Value::Null,
     };
-    Ok(object(vec![
+    let mut said = vec![
         ("id", text_value(id)),
         ("name", name),
         ("round", got(kept, "round")),
@@ -228,7 +232,21 @@ pub fn design(card: &Card, weights: &Value, path: &str, kept: &Value, base: &Val
         ("class_spec", got(kept, "class_spec")),
         ("specification", got(kept, "specification")),
         ("stamp", stamp),
-    ]))
+    ];
+    for since_2 in ["bench_version", "safety"] {
+        if let Some(value) = kept.get(since_2) {
+            said.push((since_2, value.clone()));
+        }
+    }
+    Ok(object(said))
+}
+
+/// The version of the Bench that scored a design: 1 where the score doesn't say, for version 1 didn't.
+fn version_of(design: &Value) -> Result<f64, Refused> {
+    match design.get("bench_version") {
+        Some(said) => float(said),
+        None => Ok(1.0),
+    }
 }
 
 /// The designs sorted as Python sorts them: by score and progress, highest first, then by name; a tie keeps the
@@ -263,12 +281,18 @@ pub fn steady(card: &Card, designs: &[Value]) -> Result<Value, Refused> {
     let mut dice = Xoshiro::salted(seed, &text(at(plan, "salt")?)?);
     let mut ranked = Vec::new();
     for d in designs {
+        if version_of(d)? != version_of(&designs[0])? {
+            return Err(Refused(format!("{} was scored under another version of the Bench: scores of two versions are not compared", text(at(d, "id")?)?)));
+        }
         if at(d, "ranked")?.truthy() {
             let mut ratios = Vec::new();
             for m in items(at(d, "merits")?)? {
                 ratios.push(float(at(m, "ratio")?)?.ln_nearest());
             }
-            ranked.push((text(at(d, "id")?)?, float(at(d, "completeness")?)?, ratios));
+            ranked.push((text(at(d, "id")?)?, float(match d.get("safety") {
+                Some(since_2) => since_2,
+                None => at(d, "completeness")?,
+            })?, ratios));
         }
     }
     let mut first = vec![0usize; ranked.len()];

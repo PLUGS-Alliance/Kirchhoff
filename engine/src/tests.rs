@@ -15,6 +15,7 @@ const CLASS: &str = r#"{"hard": [{"id": "H5"}], "merit": [{"id": "M4"}]}"#;
 const COMMON: &str = r#"{"hard": [{"id": "C5"}]}"#;
 
 const ENGINE: &str = r#"{
+ "version": {"bench": 2},
  "design": {"device_has": ["types", "nets"]},
  "adapters": {"twin": {"program": "twin", "answer": "findings-{base}.json", "base_ends_at": "-", "keep_said": 12}},
  "score": {}, "bill": {},

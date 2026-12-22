@@ -11,7 +11,7 @@ One engine: `grade(design, specification, profile) -> stamped result`. It took t
 
 `score` is `bench/score.py`'s command line: a hand-in's grade under the default profile, with `OUT/score.json` holding
 the keys that score.py wrote, and no `grade.json`. It prints what score.py printed, its last line included (the
-score, completeness, index, progress, figures and seconds). `//ask` runs it for each answer.
+score, index, completeness, progress, figures and seconds), with the version of the Bench before them. `//ask` runs it for each answer.
     bazel test //engine:test
 
 A design is a hand-in (a few parts and the control numbers) or a whole device file (it has `types` and `nets`). A

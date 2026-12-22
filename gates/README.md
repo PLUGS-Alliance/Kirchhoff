@@ -78,7 +78,7 @@ hasn't, by name. So a plug is no longer asked for a transformer, and a class tha
 - **The command line took every design for one of the pinned class.** It looked for the design in the second argument, and the
   design is the first. So a plug was judged by the inverter's files. It takes the design's own class now.
 
-The kept answers of all 8 devices (`gates/golden`) are the same. The grade of a whole plug doesn't run the gates yet: the engine
+The kept answers of all 8 devices (`gates/golden`) are the same. (Bench version 2 made them again on 22 December 2026. In `small` only the findings on the relays' coils changed, and every verdict stayed. In `complete` the figures are the same, and `in_score` and `safety` are new.) The grade of a whole plug doesn't run the gates yet: the engine
 runs them for hand-ins alone, so a plug's functions are looked at by the command only.
 
 ## The mathematics, and where it comes from
@@ -86,11 +86,16 @@ runs them for hand-ins alone, so a plug's functions are looked at by the command
 ### The score
 
 ```
-score = completeness × index        if every gate holds
-score = 0                           otherwise
+score = safety × index        if every gate holds
+score = 0                     otherwise
 index = Π_k r_k^{w_k} = exp(Σ_k w_k · ln r_k)
 r_k   = clamp((x_k / x_k^ref)^{d_k}, 1/3, 3)
 ```
+
+`safety` is 1 less the weight share of the missing rows of `bench/functions.json` that say `in_score`. Since version 2 of
+the Bench that is one row, the parts across the line ahead of the fuse, so it is 1 or 0.9483. Version 1 had
+`completeness` in its place, the share of every row, a choke and a clamp included
+([`outcomes/VERSION-2.md`](../outcomes/VERSION-2.md)). Completeness is still worked out and told.
 
 `x_k` is a figure of merit (loss, margin, heat, price, mass), `x_k^ref` the reference design's, `d_k = +1` where more is better
 and `−1` where less is, and `w_k` the weights in `bench/weights.json` (0.35, 0.20, 0.15, 0.15, 0.15; they sum to 1).
@@ -112,8 +117,8 @@ The clamp to [1/3, 3] bounds each factor, so no one figure can move the index by
 What follows from the formula, over the reals:
 
 - **A failed gate scores 0.** By definition.
-- **The reference scores 1.** Every ratio is 1, so every logarithm is 0, the index is `exp 0 = 1`, and a complete reference has
-  completeness 1.
+- **The reference scores 1.** Every ratio is 1, so every logarithm is 0, the index is `exp 0 = 1`, and a reference with nothing
+  across the line ahead of the fuse has safety 1.
 - **The score never falls when one figure improves.** `x ↦ (x/x^ref)^{d}` rises with the figure in its better direction, the
   clamp does not reverse order, `ln` rises, a non-negative weight keeps order, and `exp` rises.
 
@@ -148,7 +153,7 @@ broken rule).
 | 1 | Each ground pin of a chip reaches a return, or its driver's switched node, through resistors of at most 1 ohm. | A ground that floats gives the chip no reference; its readings and outputs are meaningless. |
 | 2 | Each supply pin reaches a regulator's output, the panel, or a diode from one, through at most 100 ohm or a fuse. | An unfed pin leaves the chip off or half on. |
 | 3 | A high-side driver's bootstrap capacitor loses at most 1.5 V in a half-cycle of the mains (the gate charge and 1.5 mA). | The upper driver lives from that capacitor while its switch is on; if it sags, the switch leaves full enhancement and heats. |
-| 4 | Each relay coil has a diode across it, pointing from the transistor's end. | When the transistor lets go, the coil's current needs a path; without one the voltage spike breaks the transistor. |
+| 4 | The most that a coil's transistor sees when it lets the coil go is under what its drain stands. | When the transistor lets go, the coil's energy needs a way out. A diode, a varistor or TVS, a resistor, or a resistor and a capacitor all give one, and the rule works out the voltage of each: the supply, plus the drop or the clamp, or `I R + I √(L / C)`. With none, the energy goes into the stray capacitance, which is thousands of volts. Until version 2 the rule asked for a diode. |
 | 5, 6 | The current amplifier and each divider keep the ADC's input inside its range at the most that can come, use at least 25 % of the range, rest near mid-scale, and the filter delays the reading by at most 1 degree of 60 Hz. | Clipping loses the reading; a small swing loses resolution to quantisation; a delay shifts the phase the program sees. |
 | 7 | The boot pin is held low and nothing pulls it up. | A floating boot pin may start the chip from its bootloader instead of the program. |
 | 8 | What leaks through the Y capacitors at 1.1 × the rated voltage stays under 0.5 mA. | That current flows through a person who touches the panel side. |
@@ -226,7 +231,7 @@ Checked on 20 December 2026, with the script outside the repository:
 
 | Where | What | Proved |
 |---|---|---|
-| `specs/Score.antt` | Over the reals: a failed gate scores 0; otherwise the score is completeness × exp(Σ w ln r); the reference scores 1 for any weights; the score never falls when one or more figures improve, with non-negative weights and completeness. | Yes, in AnTT against the `reals` library (`exp_mono`, `exp_reflects`, `exp-log`, `log-exp`, `mul_mono`, `add_mono`). |
+| `specs/Score.antt` | Over the reals: a failed gate scores 0; otherwise the score is c × exp(Σ w ln r), where c is what the safety rows leave; the reference scores 1 for any weights; the score never falls when one or more figures improve, with non-negative weights and c. | Yes, in AnTT against the `reals` library (`exp_mono`, `exp_reflects`, `exp-log`, `log-exp`, `mul_mono`, `add_mono`). |
 | `src/gate.rt` | `decide(passed, value)` returns `value` when every gate held and positive zero when one failed, on binary64. | Yes (`proofs/Lib.antt`). |
 | `src/*.rs` | Rattle's Rust dialect: the build proves each function safe (no out-of-bounds index, no overflow) but states nothing about what it returns. | Safety only. |
 

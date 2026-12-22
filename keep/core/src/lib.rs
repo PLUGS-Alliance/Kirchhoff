@@ -22,6 +22,10 @@ fn fault<T>(kind: &str, message: String) -> Result<T, Fault> {
 pub const KEPT: [&str; 11] =
     ["built", "score", "ranked", "completeness", "index", "progress", "missing", "figures", "ratios", "least_margin", "faults"];
 
+/// The fields that a score has since version 2 of the Bench: its version, and what the safety rows of the list of functions
+/// leave of the score. A score of version 1 has neither, and is kept as it was.
+pub const SINCE_2: [&str; 2] = ["bench_version", "safety"];
+
 fn field<'a>(value: &'a Value, name: &str) -> Result<&'a Value, Fault> {
     match value {
         Value::Object(_) => match value.get(name) {
@@ -128,6 +132,11 @@ pub fn keep(hand_in: &Value, score: &Value, more: Vec<(String, Value)>) -> Resul
         pyjson::put(&mut kept, &name, value);
     }
     for name in KEPT {
+        if let Some(value) = score.get(name) {
+            pyjson::put(&mut kept, name, value.clone());
+        }
+    }
+    for name in SINCE_2 {
         if let Some(value) = score.get(name) {
             pyjson::put(&mut kept, name, value.clone());
         }

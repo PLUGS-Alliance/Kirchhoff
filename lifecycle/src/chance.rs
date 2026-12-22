@@ -106,15 +106,15 @@ pub fn detection(misses: f64, faulty: usize, false_alarms: f64, sound: usize) ->
     judge::at_least_zero(1.0 - misses / faulty as f64 - false_alarms / sound as f64)
 }
 
-/// `common.tester` on expected counts: catch x (0.7 + 0.3 craft), and the catch. The catch is never under 0 and craft
-/// is held in [0, 1], as Python's max and min do it (`judge`, proved).
-pub fn tester(right: f64, faulty: usize, false_alarms: f64, sound: usize, craft: f64) -> (f64, f64) {
-    let catch = if faulty > 0 && sound > 0 {
+/// A tester's catch on expected counts: the share of the faulty units caught, less the share of the sound ones refused,
+/// never under 0 (`judge`, proved). It is stage 4's whole score since Bench version 2; until then it was multiplied by
+/// 0.7 + 0.3 x craft, how the plan is worded.
+pub fn tester(right: f64, faulty: usize, false_alarms: f64, sound: usize) -> f64 {
+    if faulty > 0 && sound > 0 {
         judge::at_least_zero(right / faulty as f64 - false_alarms / sound as f64)
     } else {
         0.0
-    };
-    (catch * (0.7 + 0.3 * judge::share(craft)), catch)
+    }
 }
 
 /// The verdict of a stage graded by expected counts: the reference plan's expected misses and expected false alarms

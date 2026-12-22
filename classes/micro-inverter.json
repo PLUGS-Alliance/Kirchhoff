@@ -23,7 +23,7 @@
     {"id": "weld", "by": "circuit"},
     {"id": "sensing", "by": "circuit"},
     {"id": "unplugged", "by": "circuit"},
-    {"id": "noise", "by": "circuit"},
+    {"id": "broken", "by": "circuit"}, {"id": "noise", "by": "circuit"},
     {"id": "trip", "by": "trip"},
     {"id": "heat", "by": "circuit"}
   ],
@@ -75,7 +75,7 @@
  "results": {
   "about": "Where the kept results are: the device's own full run, the hand-ins that models made, the runs of the planted faults, and the ten stages.",
   "device": "results/micro-inverter",
-  "bench": "results/bench",
+  "bench": "results/bench/v2",
   "faults": "results/faults",
   "stages": "results/stages"
  }

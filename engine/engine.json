@@ -1,5 +1,6 @@
 {
  "about": "The grading engine's own facts (engine/README.md). The engine's code holds methods: compose, run, collect, score, stamp. This file holds what is the same for every class: how each adapter runs, the score's arithmetic, the graders' files that the stamp hashes, and which graders are proved. What belongs to one class of device, its stations, its fact files, its weights and its pool, is in the class's file, classes/CLASS.json. Every grade names this file by its sha256 in the stamp's inputs.",
+ "version": {"about": "The Bench's version: which rules a score was made by. It is written in every new score and stamp, and scores of two versions are never set beside each other. 1 is every score with no version in it, until 22 December 2026. 2 is what outcomes/VERSION-2.md says.", "bench": 2},
  "design": {
   "about": "A design file that has both of these is a whole device file; anything else is a hand-in, as the engine tells them apart (bench/grade.py's kind() did the same, until 21 December 2026).",
   "device_has": ["types", "nets"]
@@ -12,14 +13,14 @@
   "family": {"catalogue_key": "parts", "reference_key": "reference"}
  },
  "score": {
-  "about": "The score of a hand-in: completeness x the weighted geometric mean of five figures, each against the reference's and held in [least_ratio, most_ratio]. The weights are PLUGS's (a placeholder today), in the file that the class file names; `better` says which way each figure is better, for this score and for the class specification's index against the best so far. The least margin leaves out the stations and the findings named here. Each of these is written here once: the engine, bench/score.py, gates/'s command line, bench/classspec.py, bench/scorecard.py and classspec/ read them here.",
+  "about": "The score of a hand-in: the weighted geometric mean of five figures (times 1, less the share of a safety rule that is broken and that only the list of functions judges: the rows marked in_score in the class's functions file), each against the reference's and held in [least_ratio, most_ratio]. The weights are PLUGS's (a placeholder today), in the file that the class file names; `better` says which way each figure is better, for this score and for the class specification's index against the best so far. The least margin leaves out the stations and the findings named here; `broken` is among them because it asks about a design with a failed part, and the margin is that of a sound one. Each of these is written here once: the engine, bench/score.py, gates/'s command line, bench/classspec.py, bench/scorecard.py and classspec/ read them here.",
   "weights_key": "index",
   "better": {"loss": "less", "margin": "more", "heat": "more", "price": "less", "mass": "less"},
   "least_ratio": 0.3333333333333333,
   "most_ratio": 3.0,
   "floor": 0.01,
   "hot_air": "hot_air",
-  "margin": {"leave_out_stations": ["heat", "stage", "ratings"], "leave_out_words": ["false", "healthy"], "decibels": "dB"},
+  "margin": {"leave_out_stations": ["heat", "stage", "ratings", "broken"], "leave_out_words": ["false", "healthy"], "decibels": "dB"},
   "digits": {"score": 4, "progress": 4, "index": 4, "figures": 5, "ratios": 4, "seconds": 1}
  },
  "bill": {

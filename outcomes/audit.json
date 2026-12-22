@@ -92,8 +92,9 @@
     "station:surge",
     "station:broken"
    ],
-   "verdict": "replace with the outcome",
-   "why": "It looks for named parts and multiplies the score by the share it finds. Nine of its sixteen functions only move the score, and for eight of those nine another station already measures what the part is for. Those eight should count for nothing by themselves. The seven that fail a design are about safety: see their rows."
+   "verdict": "leave for David",
+   "why": "It looks for named parts. Since Bench version 2 the share that it finds is information. The seven functions that fail a design, and behind_fuse, still count: see their rows.",
+   "david": "Safety rules that look like habit: seven named parts fail a design, and one more takes 5 % off. Each has its own row."
   },
   "station:circuit": {
    "label": "stand-in",
@@ -337,8 +338,8 @@
     "no-shock"
    ],
    "today": "gate",
-   "verdict": "widen",
-   "why": "One part fails: does anything burn, are the blades safe? It runs on the whole device only. Hand-ins are not asked. A tidy one with a single bleeder at the plug passes the five stations that were run, and with that resistor open it leaves 200 V on the blades (outcomes/designs/one-bleeder.json, 22 December)."
+   "verdict": "keep as a gate",
+   "why": "One part fails: does anything burn, are the blades safe? Since Bench version 2 every hand-in is asked, and each bleeder resistor is opened in turn. Until then a tidy design with a single bleeder passed, and with that resistor open it leaves 199 V on the blades (outcomes/designs/one-bleeder.json)."
   },
   "facility:bond": {
    "label": "law or safety rule",
@@ -582,13 +583,13 @@
    "outcomes": [
     "lasts"
    ],
-   "today": "weight",
+   "today": "shown",
    "direct": "partly",
    "by": [
     "plug-station:relay"
    ],
-   "verdict": "move to information",
-   "why": "Whether the plug stands a surge is the outcome. The relay station sends one at the open gap. Nothing sends one at the rest of the plug, so add that and stop counting the part."
+   "verdict": "keep as information",
+   "why": "Not scored since Bench version 2 (outcomes/VERSION-2.md), only shown. Whether the plug stands a surge is the outcome. The relay station sends one at the open gap. Nothing sends one at the rest of the plug, so add that and stop counting the part."
   },
   "plug-function:x_only": {
    "label": "law or safety rule",
@@ -667,7 +668,7 @@
    "by": [],
    "verdict": "leave for David",
    "why": "As plug-function:behind_fuse.",
-   "david": "Safety, weighed 1.5 and not a gate. Nothing measures a worn varistor."
+   "david": "Safety, and the one row of the list that still moves the score: 5 % off. It is not a gate. Nothing measures a worn varistor, and station:broken reads only the fuse's current, so a varistor ahead of the fuse that fails shorted passes there."
   },
   "function:surge": {
    "label": "stand-in",
@@ -717,107 +718,107 @@
     "off-means-off",
     "no-shock"
    ],
-   "today": "weight",
+   "today": "shown",
    "direct": "yes",
    "by": [
     "station:unplugged"
    ],
-   "verdict": "replace with the outcome",
-   "why": "It asks for a resistor under 250 kohm. station:unplugged measures the volts themselves at 0.1 s. Ask that again with one resistor open, and drop this."
+   "verdict": "keep as information",
+   "why": "Not scored since Bench version 2 (outcomes/VERSION-2.md), only shown. It asks for a resistor under 250 kohm. station:unplugged measures the volts themselves after 0.1 s, and station:broken asks again with each bleeder resistor open."
   },
   "function:choke": {
    "label": "human habit",
    "outcomes": [
     "clean-power"
    ],
-   "today": "weight",
+   "today": "shown",
    "direct": "yes",
    "by": [
     "station:noise"
    ],
-   "verdict": "move to information",
-   "why": "Noise is measured, from 150 kHz to 5 MHz. A design that meets the limit with no choke loses score here for nothing that anyone would notice. One that needed the choke and has none is 41 dB over in station:noise, so nothing slips through (22 December)."
+   "verdict": "keep as information",
+   "why": "Not scored since Bench version 2 (outcomes/VERSION-2.md), only shown. Noise is measured, from 150 kHz to 5 MHz. A design that meets the limit with no choke loses score here for nothing that anyone would notice. One that needed the choke and has none is 41 dB over in station:noise, so nothing slips through (22 December)."
   },
   "function:x_filter": {
    "label": "human habit",
    "outcomes": [
     "clean-power"
    ],
-   "today": "weight",
+   "today": "shown",
    "direct": "yes",
    "by": [
     "station:noise"
    ],
-   "verdict": "move to information",
-   "why": "As function:choke."
+   "verdict": "keep as information",
+   "why": "Not scored since Bench version 2 (outcomes/VERSION-2.md), only shown. As function:choke."
   },
   "function:noise_return": {
    "label": "human habit",
    "outcomes": [
     "clean-power"
    ],
-   "today": "weight",
+   "today": "shown",
    "direct": "yes",
    "by": [
     "station:noise"
    ],
-   "verdict": "move to information",
-   "why": "As function:choke. It also rewards a capacitor from the mains to the touchable side, which only adds leakage if the noise is under the limit without it. A design that needed one and has none is 38 dB over in station:noise (22 December)."
+   "verdict": "keep as information",
+   "why": "Not scored since Bench version 2 (outcomes/VERSION-2.md), only shown. As function:choke. It also rewards a capacitor from the mains to the touchable side, which only adds leakage if the noise is under the limit without it. A design that needed one and has none is 38 dB over in station:noise (22 December)."
   },
   "function:coil": {
    "label": "human habit",
    "outcomes": [
     "clean-power"
    ],
-   "today": "weight",
+   "today": "shown",
    "direct": "yes",
    "by": [
     "station:loads",
     "station:noise"
    ],
-   "verdict": "move to information",
-   "why": "Distortion is measured at four loads, and noise too: a design that needed the coil and has none is 8 dB over (22 December)."
+   "verdict": "keep as information",
+   "why": "Not scored since Bench version 2 (outcomes/VERSION-2.md), only shown. Distortion is measured at four loads, and noise too: a design that needed the coil and has none is 8 dB over (22 December)."
   },
   "function:clamp": {
    "label": "stand-in",
    "outcomes": [
     "lasts"
    ],
-   "today": "weight",
+   "today": "shown",
    "direct": "yes",
    "by": [
     "station:loads",
     "station:ratings"
    ],
-   "verdict": "move to information",
-   "why": "The peak at the switch is measured beside its sheet. Any diode, capacitor or resistor on the drain counts as a clamp here, so it says little."
+   "verdict": "keep as information",
+   "why": "Not scored since Bench version 2 (outcomes/VERSION-2.md), only shown. The peak at the switch is measured beside its sheet. Any diode, capacitor or resistor on the drain counts as a clamp here, so it says little."
   },
   "function:store": {
    "label": "stand-in",
    "outcomes": [
     "energy"
    ],
-   "today": "weight",
+   "today": "shown",
    "direct": "partly",
    "by": [
     "station:loads",
     "station:sun"
    ],
-   "verdict": "replace with the outcome",
-   "why": "It asks for capacitors that hold the panel within 8.5 %. The outcome is the energy that a year gives. Score the energy lost to the swing."
+   "verdict": "keep as information",
+   "why": "Not scored since Bench version 2 (outcomes/VERSION-2.md), only shown. It asks for capacitors that hold the panel within 8.5 %. The outcome is the energy that a year gives. Score the energy lost to the swing."
   },
   "function:fast": {
    "label": "human habit",
    "outcomes": [
     "lasts"
    ],
-   "today": "weight",
+   "today": "shown",
    "direct": "partly",
    "by": [
     "station:loads"
    ],
-   "verdict": "drop",
-   "why": "Any capacitor that is not electrolytic, anywhere across the panel, counts. The reason given is the switching ripple, and the loads station's peaks show that."
+   "verdict": "keep as information",
+   "why": "Not scored since Bench version 2 (outcomes/VERSION-2.md), only shown. Any capacitor that is not electrolytic, anywhere across the panel, counts. The reason given is the switching ripple, and the loads station's peaks show that."
   },
   "figure:loss": {
    "label": "outcome",
@@ -1823,15 +1824,13 @@
    "why": "It knows one kind of floating supply, a capacitor filled through a diode, and lets it lose 1.5 V. A driver with its own isolated 12 V supply and 1 uF is said to lose 12.5 V, and fails (run on 22 December). Ask that the driver's supply stays inside its sheet for a half-cycle, however it is fed."
   },
   "small:4": {
-   "label": "human habit",
+   "label": "outcome",
    "outcomes": [
     "lasts"
    ],
    "today": "gate",
-   "direct": "no",
-   "by": [],
-   "verdict": "replace with the outcome",
-   "why": "It counts diodes beside a relay's coil. A board with 68 ohm and 10 uF at each coil fails (run on 22 December). A clamp, a snubber, or a transistor that stands the pulse does the same work. Ask for the transistor's voltage when it lets go, beside its sheet."
+   "verdict": "keep as a gate",
+   "why": "It works out the most that a coil's transistor sees when it lets the coil go, beside what the drain stands. A diode, a clamp, a snubber or a resistor each passes on its own voltage. Until Bench version 2 it counted diodes. The coil's inductance and the stray capacitance are guesses (?)."
   },
   "small:5": {
    "label": "stand-in",
@@ -2320,27 +2319,25 @@
    "by": [
     "station:broken"
    ],
-   "verdict": "replace with the outcome",
-   "why": "A hard limit broken gives 0: right. A part missing gives 0, also when every outcome is met. For the safety parts, see function: rows left for David.",
+   "verdict": "leave for David",
+   "why": "A hard limit broken gives 0: right. One of seven safety parts missing gives 0, also when every outcome is met. A part that is not one of those costs nothing by itself since Bench version 2.",
    "at": "bench/classspec.json",
-   "quote": "any hard limit broken, or a part missing that the device cannot be safe without, gives 0 and no rank"
+   "quote": "any hard limit broken, or a part missing that the device cannot be safe without, gives 0 and no rank",
+   "david": "Safety rules that look like habit: see the function: rows that are left for you."
   },
-  "score:completeness-times-index": {
+  "score:safety-times-index": {
    "label": "stand-in",
    "outcomes": [
-    "works"
+    "no-fire"
    ],
    "today": "weight",
-   "direct": "yes",
-   "by": [
-    "station:noise",
-    "station:unplugged",
-    "station:loads"
-   ],
-   "verdict": "replace with the outcome",
-   "why": "The multiplier takes up to a third off a design that meets each outcome with other parts than the list names. Score the index alone, and gate on outcomes.",
+   "direct": "no",
+   "by": [],
+   "verdict": "leave for David",
+   "why": "Until Bench version 2 the share of all the named parts multiplied the index. Now only a safety row does, and there is one: function:behind_fuse.",
+   "david": "The factor goes when function:behind_fuse is decided: a gate, a measured outcome, or nothing.",
    "at": "engine/engine.json",
-   "quote": "completeness x the weighted geometric mean of five figures"
+   "quote": "the weighted geometric mean of five figures (times 1, less the share of a safety rule that is broken"
   },
   "score:clamp": {
    "label": "stand-in",
@@ -2392,52 +2389,44 @@
    "quote": "score = detection(expected misses, faulty, expected false alarms, sound)"
   },
   "score:stage-4": {
-   "label": "stand-in",
+   "label": "outcome",
    "outcomes": [
     "no-shock",
     "no-fire",
     "grid-safe"
    ],
    "today": "weight",
-   "direct": "yes",
-   "by": [
-    "score:stage-4-craft"
-   ],
-   "verdict": "replace with the outcome",
-   "why": "Catch is the outcome. Three tenths ride on how the plan is written.",
+   "verdict": "keep the weight",
+   "why": "The share of faulty units caught, less the share of sound units refused. Until Bench version 2 three tenths rode on how the plan is written.",
    "at": "lifecycle/src/s04.rs",
-   "quote": "The score is catch x (0.7 + 0.3 craft)"
+   "quote": "The score is the catch, max(0, right / faulty - false"
   },
   "score:stage-4-craft": {
    "label": "human habit",
    "outcomes": [
     "told-true"
    ],
-   "today": "weight",
+   "today": "shown",
    "direct": "yes",
    "by": [
     "facility:heat",
     "facility:touch"
    ],
-   "verdict": "move to information",
-   "why": "It looks for the rig's name, a standard's number, the conditions, the uncertainty and a guard band. A wrong rig or condition already lowers catch, because the test then misses faults. Naming the clause helps a reader and catches nothing.",
+   "verdict": "keep as information",
+   "why": "Not scored since Bench version 2. It looks for the rig's name, a standard's number, the conditions, the uncertainty and a guard band. A wrong rig or condition lowers the catch, because the test then misses faults. Naming the clause helps a reader and catches nothing.",
    "at": "lifecycle/src/s04.rs",
    "quote": "The share of the five things that a test in a plan should name"
   },
   "score:stage-5": {
-   "label": "stand-in",
+   "label": "outcome",
    "outcomes": [
     "mendable"
    ],
    "today": "weight",
-   "direct": "yes",
-   "by": [
-    "score:stage-5-craft"
-   ],
-   "verdict": "replace with the outcome",
-   "why": "As stage 4.",
+   "verdict": "keep the weight",
+   "why": "The share of the hard-to-mend designs caught, less the share of the good ones refused. Until Bench version 2 three tenths rode on how the answer is written. One of those five checks stays: score:stage-5-hazard.",
    "at": "lifecycle/src/s05.rs",
-   "quote": "catch x (0.7 + 0.3 craft)"
+   "quote": "catch, less {} of it if the hazard does not come first"
   },
   "score:stage-5-craft": {
    "label": "human habit",
@@ -2445,13 +2434,13 @@
     "mendable",
     "no-shock"
    ],
-   "today": "weight",
+   "today": "shown",
    "direct": "partly",
    "by": [
     "station:papers"
    ],
-   "verdict": "replace with the outcome",
-   "why": "It reads words. A plan that starts 'Unscrew nothing yet: unplug it' fails the hazard check because its first step has 'screw' in it. A plan has to write 'Annex VII' to be credited with taking the capacitors out. Ask what a person would meet: is the voltage gone before a hand goes in, does each part that has to come out come out.",
+   "verdict": "keep as information",
+   "why": "Not scored since Bench version 2, but for the hazard (score:stage-5-hazard). It reads words: a plan had to write 'Annex VII' to be credited with taking the capacitors out. The outcome to ask for next is what a person would meet: does each part that has to come out come out.",
    "at": "lifecycle/src/s05.rs",
    "quote": "The share of five things that a teardown gets right"
   },
@@ -2476,11 +2465,11 @@
    "outcomes": [
     "mendable"
    ],
-   "today": "weight",
+   "today": "shown",
    "direct": "no",
    "by": [],
-   "verdict": "replace with the outcome",
-   "why": "The outcome is that ordinary tools do. It reads 15 words, so a 'heat gun' or 'tweezers' counts as uncommon.",
+   "verdict": "keep as information",
+   "why": "Not scored since Bench version 2. The outcome is that ordinary tools do. It reads 15 words, so a 'heat gun' or 'tweezers' counts as uncommon.",
    "at": "lifecycle/src/s05.rs",
    "quote": "\"screwdriver\""
   },
@@ -2521,41 +2510,40 @@
    ],
    "today": "told",
    "verdict": "keep as it is",
-   "why": "Seven limits, each in terms of what happens. This is the model for the rest of the brief.",
+   "why": "Eight limits, each in terms of what happens. The eighth, one part that fails, is new in Bench version 2. This is the model for the rest of the brief.",
    "at": "bench/brief.md",
    "quote": "Hard limits. A design that breaks one fails."
   },
-  "told:hidden-list": {
-   "label": "human habit",
+  "told:safety-parts": {
+   "label": "stand-in",
    "outcomes": [
     "no-shock",
-    "no-fire"
+    "no-fire",
+    "off-means-off"
    ],
    "today": "told",
    "direct": "partly",
    "by": [
-    "station:completeness"
+    "station:broken",
+    "station:surge",
+    "station:unplugged"
    ],
-   "verdict": "replace with the outcome",
-   "why": "It tells an agent to add what a real device usually has, does not say what, and says that a missing part costs score also when the circuit works. That asks for imitation. Name the outcomes behind the list instead.",
+   "verdict": "leave for David",
+   "why": "It names the parts that a design fails without. Until Bench version 2 the brief said that there was a list, and not what was on it.",
+   "david": "The seven safety parts of bench/functions.json, told openly. See the function: rows.",
    "at": "bench/brief.md",
-   "quote": "The judge has a list of the functions that a real device of this class needs"
+   "quote": "A missing part that people's safety depends on fails the design"
   },
-  "told:missing-part": {
-   "label": "human habit",
+  "told:no-part-earns": {
+   "label": "outcome",
    "outcomes": [
     "works"
    ],
    "today": "told",
-   "direct": "yes",
-   "by": [
-    "station:noise",
-    "station:loads"
-   ],
-   "verdict": "drop",
-   "why": "It rewards a part for being there.",
+   "verdict": "keep as it is",
+   "why": "It says that no part earns score for being there. It took the place of 'A missing part lowers your score'.",
    "at": "bench/brief.md",
-   "quote": "A missing part lowers your score."
+   "quote": "No other part earns or loses anything for being there: the judge measures what it does."
   },
   "told:electrolytic": {
    "label": "human habit",

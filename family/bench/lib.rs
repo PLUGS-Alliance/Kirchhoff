@@ -319,6 +319,26 @@ fn the_control_board_holds() {
     }
 }
 
+/// The coil's rule judges the transistor's voltage and not a part (Bench version 2): 50 V, for this one.
+#[test]
+fn a_relays_coil_may_be_let_go_in_more_than_one_way() {
+    let device = device();
+    let without = "{\"op\": \"remove\", \"part\": \"D9\"}";
+    let part = |name: &str, kind: &str, value: &str, a: &str, b: &str| {
+        format!("{{\"op\": \"add\", \"part\": \"{}\", \"type\": \"{}\", \"value\": \"{}\", \"pins\": {{\"1\": \"{}\", \"2\": \"{}\"}}}}", name, kind, value, a, b)
+    };
+    let resistor = part("R90", "chip-0603", "68 ohm", "M12", "SN0");
+    // A resistor and a capacitor: 27 V.
+    let snubber = format!("[{}, {}, {}]", without, resistor, part("C90", "mlcc-25V", "10 uF", "SN0", "KD1"));
+    let got = board_rules(&applied(&device, &snubber));
+    assert!(got.passes(), "{}", got.says);
+    // The same with too small a capacitor: 136 V. And a diode the wrong way round takes nothing.
+    let small_one = format!("[{}, {}, {}]", without, resistor, part("C90", "mlcc-25V", "100 nF", "SN0", "KD1"));
+    assert!(!board_rules(&applied(&device, &small_one)).passes());
+    let backwards = "[{\"op\": \"pin\", \"part\": \"D9\", \"pin\": \"A\", \"net\": \"M12\"}, {\"op\": \"pin\", \"part\": \"D9\", \"pin\": \"K\", \"net\": \"KD1\"}]";
+    assert!(!board_rules(&applied(&device, backwards)).passes());
+}
+
 #[test]
 fn two_switches_may_share_a_place() {
     // A model put two switches beside each other at each place of the bridge, to keep them cool, and the harness

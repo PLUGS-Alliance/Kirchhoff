@@ -1,13 +1,14 @@
-//! The score of a hand-in, as `bench/score.py` gives it, and the class specification's index against the best so far, as
-//! `bench/classspec.py` gives it.
+//! The score of a hand-in, and the class specification's index against the best so far, as `bench/classspec.py` gave it.
 //!
-//!     score = completeness × index        if every gate holds, else 0
+//!     score = safety × index               if every gate holds, else 0
 //!     index = exp(Σ w_k · ln r_k),         r_k = clamp((figure_k / reference_k)^d_k, 1/3, 3)
 //!
 //! with the weights `w_k` from `bench/weights.json` (they sum to 1) and `d_k` = +1 where more is better and −1 where less is.
 //! Which way each figure is better, the clamp and what the least margin leaves out are facts of the score, written once in
 //! `engine/engine.json` (`score`), and the bounds against the best so far in `bench/classspec.json` (`against_best`). The
 //! caller reads them and gives them here, as `Held`.
+//! `safety` is 1, less the share of a safety rule that is broken and that only the list of functions judges
+//! (`complete.rs`). Until Bench version 2 the whole list stood in its place, as completeness.
 //! The index is the weighted geometric mean of the ratios. `README.md` says where this aggregate comes from, and
 //! `specs/Score.antt` states and proves its properties over the real numbers, and `src/gate.rt` proves the decision.
 
@@ -117,10 +118,10 @@ pub fn mean(ratios: &[(String, f64)], weights: &[(String, f64)]) -> f64 {
     total.exp()
 }
 
-/// The score: completeness × index, rounded to the places the Bench keeps it to (`engine/engine.json`'s
+/// The score: safety × index, rounded to the places the Bench keeps it to (`engine/engine.json`'s
 /// `score.digits.score`), if the gate holds; else 0.
-pub fn score(passed: bool, completeness: f64, index: f64, places: u32) -> f64 {
-    crate::gate::decide(passed, round_to(completeness * index, places))
+pub fn score(passed: bool, safety: f64, index: f64, places: u32) -> f64 {
+    crate::gate::decide(passed, round_to(safety * index, places))
 }
 
 /// A kept score's gate: no station failed, no function that the device must have is missing, and every figure was there.

@@ -317,7 +317,7 @@
           h("p", { class: "small", text: pool ? "On the newest set of planted faults the stations caught " + (pool.faulty - pool.missed) + " of " + pool.faulty + " and refused " + pool.refused + " of " + pool.sound + " sound changes: a catch score of " + fmt(trust.catch, 3) + ". Every pass on this page is only as good as that." : "No planted faults were read." })),
         sc.design ? h("div", { class: "card" }, h("h3", { text: "The design's own figures" }),
           h("dl", { class: "kv" }, Object.keys(sc.design.figures || {}).map((k) => [h("dt", { text: k }), h("dd", { text: fmt(sc.design.figures[k], 4) })]),
-            h("dt", { text: "score" }), h("dd", { text: fmt(sc.design.score, 3) + " (completeness " + fmt(sc.design.completeness, 2) + ", index " + fmt(sc.design.index, 3) + ")" }))) : null)];
+            h("dt", { text: "score" }), h("dd", { text: fmt(sc.design.score, 3) + (sc.design.safety == null ? " (completeness " + fmt(sc.design.completeness, 2) : " (Bench version " + sc.design.bench_version + ", safety " + fmt(sc.design.safety, 2)) + ", index " + fmt(sc.design.index, 3) + ")" }))) : null)];
   });
   DETAIL.stage = function (k) {
     const st = (B.score.stages || []).find((x) => x.stage === k); if (!st) return h("p", { text: "No stage" });

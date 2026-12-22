@@ -20,12 +20,14 @@ The engine (`engine/`, [ENGINE.md](../ENGINE.md)) took the place of `score.py`,
 ## How a design is scored
 
 1. **Can it be built?** Names, pins, amounts, one circuit per phase, nothing that joins the panel's side to the mains' side.
-2. **Is it complete?** `functions.json` has the functions that a device of this class needs, and `gates/` reads it. It looks for a part for each one, in the right place, with a fit rating. Some of them are musts: without a fuse or the relays, the score is 0, also when the simulation runs well.
+2. **Is it complete?** `functions.json` has the functions that a device of this class needs, and `gates/` reads it. It looks for a part for each one, in the right place, with a fit rating. Some of them are musts: without a fuse or the relays, the score is 0, also when the simulation runs well. The others are information since version 2: the stations measure what each part is for. One safety row still counts: a part across the line ahead of the fuse takes 5 % off.
 3. **Hard limits.** Each station is a gate. One failed station makes the score 0.
 4. **Figures of merit.** Energy lost (35 %), the least margin on a hard limit (20 %, and for noise the share of the voltage), the headroom under the greatest temperature (15 %), price (15 %), mass (15 %). Each one is a ratio to the reference, held between 1/3 and 3. The index is their weighted geometric mean.
-5. **Score** = completeness x index. The weights are a placeholder, and PLUGS has to set them.
+5. **Score** = safety x index, where safety is what that one row leaves: 1, or 0.95. The weights are a placeholder, and PLUGS has to set them.
 
-`progress` says how much of the list a failed design does meet. It is a diagnostic and not a score.
+This is **version 2** of the scoring, since 22 December 2026. [`outcomes/VERSION-2.md`](../outcomes/VERSION-2.md) says what changed and why. Each score carries its `bench_version`. A score of version 1 stays as it is and is never set beside one of version 2.
+
+`progress` is the share of the stations that a design passes. It is a diagnostic and not a score.
 
 ## The scorecard
 
@@ -55,17 +57,17 @@ The weights are a placeholder. Over 20,000 other sets of weights, drawn at rando
 | sensing | does the chip read the mains while the relays are open? | ngspice |
 | unplugged | the voltage between the blades 0.1 s after the plug is out, also with one relay welded | ngspice |
 | noise | 150 kHz to 5 MHz beside the limits for homes | ngspice and a Fourier transform |
+| broken | each power part fails shorted: does the fuse melt, within what it can break, before the tracks do? Each resistor of the bleeder fails open: are the blades still under 34 V after 0.1 s? | ngspice, and the fuse's and the copper's I2t |
 | trip | 5,104 islands, bad mains and healthy events | the twin's own rig, with the real control code |
 | heat | each part at 50 degC and full load | an estimate, set by the twin's heat station on one board |
 
-Two more stations judge a whole device file. The brief doesn't name them, so no hand-in is judged by them.
+One more station judges a whole device file. The brief doesn't name it, so no hand-in is judged by it. (`broken` was the other one until version 2.)
 
 | Station | What it asks | How |
 |---|---|---|
-| broken | each power part fails shorted: does the fuse melt, within what it can break, before the tracks do? Each resistor of the bleeder fails open: are the blades still safe? | ngspice, and the fuse's and the copper's I2t |
-| small | the control board: does each order of the program come to its switch, and each reading from what it stands for? Does each ground lead home, does each supply have a source with enough voltage, does each coil have its diode, does each divider stay inside the chip's range? | by rules |
+| small | the control board: does each order of the program come to its switch, and each reading from what it stands for? Does each ground lead home, does each supply have a source with enough voltage, does each transistor stand what it sees when it lets a coil go, does each divider stay inside the chip's range? | by rules |
 
-## What it said on 20 December 2026
+## What it said on 20 December 2026, under version 1
 
 Four models answered the brief, and each could try again twice. The designs and every verdict are in [`results/bench`](../results/bench).
 
@@ -89,7 +91,8 @@ Sonnet had 1.31 until the margin under the noise limit counted. Opus gains most 
 - The hand-in is the power circuit. The control board, the program and the layout are given. A resistor in series with a gate is on that board already, so one in a hand-in is left out, and the score's file says so.
 - The loss is that of the power circuit and the filter. The relays' coils (0.8 W for two) and the control board (about 1.7 W) are left out. They are the same for every hand-in with two relays of 400 mW.
 - Heat is an estimate, for a hand-in has no board. Noise ends at 5 MHz, for the layout decides above that.
-- A bleeder with one resistor open isn't asked for in the brief. One design that passes every gate leaves 188 V on the blades then, and the reference 8 V.
+- A part across the line ahead of the fuse, such as the surge absorber, can fail shorted with nothing to stop the current but the home's breaker. The Bench takes 5 % off and doesn't measure it. PLUGS has still to decide that rule.
+- The 34 V after 100 ms is the Specification's limit for a sound device. The Bench holds it with one part open too. Nobody has read yet whether a standard allows more after a fault.
 - There is no model of avalanche. A voltage past a rating means "past its rating", and not "destroyed".
 - The designs of 20 December 2026 were made from a brief that didn't say that a relay also has to close at the mains' peak. One model's second design failed on that alone. The brief says it now.
 - The box and its blocks are given too. The heat estimate was set on a box that silicone filled, and since 20 December 2026 the inverter's own box is one that opens and runs cooler. Every hand-in was judged the same way.

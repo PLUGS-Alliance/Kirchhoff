@@ -7,7 +7,7 @@
 //!     gates check gates/golden [--kinds FILE] [--limits gates/tests/limits.json]
 //!
 //! `check` runs `complete` and `small` on each device that the golden folder's `list.json` names, and compares the answers
-//! with the ones kept beside it (which the Python Bench gave): the same keys in the same order, the same text, and numbers
+//! with the ones kept beside it (which the Python Bench gave, but for what Bench version 2 changed): the same keys in the same order, the same text, and numbers
 //! within 1e-12 of each other, relatively. It prints what differs and exits 1 if anything does.
 //!
 //! A file that no flag names is the one that the class file names, for the class of the device given first (or the pinned
@@ -218,9 +218,11 @@ fn scored(c: &Call) -> Result<Json, String> {
     let figures = score::figures_of(&result)?;
     let base = score::figures_of(&reference)?;
     let gate = score::Gate::of_result(&result);
-    let completeness = match result.get("completeness") {
-        Some(v) => gates::data::number(v)?,
-        None => 1.0,
+    // A score of Bench version 1 has no `safety`, and is not scored again here under another version's rule.
+    let safety = match (result.get("safety"), result.get("completeness")) {
+        (Some(v), _) => gates::data::number(v)?,
+        (None, None) => 1.0,
+        (None, Some(_)) => return Err(String::from("the result has a completeness and no safety, so it was scored under Bench version 1: score its design again")),
     };
     let mut fields = Vec::new();
     match score::against(&figures, &base, &weights, &held)? {
@@ -235,7 +237,7 @@ fn scored(c: &Call) -> Result<Json, String> {
             fields.push((String::from("ratios_kept"), output::pairs(&rounded)));
             fields.push((String::from("index"), num(index)));
             fields.push((String::from("index_kept"), num(round_to(index, places(&facts, &["digits", "index"], file)?))));
-            fields.push((String::from("score"), num(score::score(passed, completeness, index, places(&facts, &["digits", "score"], file)?))));
+            fields.push((String::from("score"), num(score::score(passed, safety, index, places(&facts, &["digits", "score"], file)?))));
         }
         None => {
             fields.push((String::from("ranked"), Json::Bool(false)));

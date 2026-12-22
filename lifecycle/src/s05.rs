@@ -507,7 +507,8 @@ fn float_of(v: &Value) -> Option<f64> {
     }
 }
 
-/// The share of five things that a teardown gets right, and each of them.
+/// The share of five things that a teardown gets right, and each of them. Since Bench version 2 they are told and not
+/// scored, but for the first, the hazard, which is a safety rule that PLUGS has not decided (`grade`).
 fn craft_of(plan: &Value, world: &Value, mats: &Value) -> (f64, Value) {
     let empty = Vec::new();
     let steps = match plan.get("steps") {
@@ -653,7 +654,10 @@ fn grade(answer: &Value, pool: &Value, world: &Value, mats: &Value) -> Value {
         _ => obj(vec![]),
     };
     let (craft, checks) = craft_of(&teardown, world, mats);
-    let (score, catch) = common::tester(right, faulty, alarms, sound, craft);
+    let catch = common::tester(right, faulty, alarms, sound);
+    // The one safety rule among the five keeps the share of the score that it had: worlds/teardown.json's hazard_first.
+    let at_stake = world.at("hazard_first").at("value").num();
+    let score = if checks.at("hazard first").truth() { catch } else { catch * (1.0 - at_stake) };
     obj(vec![
         ("score", f(score)), ("catch", f(catch)), ("craft", f(craft)), ("checks", checks), ("right", i(right as i64)), ("faulty", i(faulty as i64)),
         ("false_alarms", i(alarms as i64)), ("sound", i(sound as i64)), ("designs", Value::List(rows)),
@@ -1016,7 +1020,8 @@ pub fn run(ctx: &Context) -> Result<Value, String> {
         (String::from("reference"), reference_answer.clone()), (String::from("lazy"), lazy(&pool, &world, &reference_answer)),
         (String::from("gamer"), gamer(&pool, &world)?),
     ];
-    let how = "catch x (0.7 + 0.3 craft)";
+    let how = format!("catch, less {} of it if the hazard does not come first", percent(world.at("hazard_first").at("value").num(), 0));
+    let how = how.as_str();
     for (who, answer) in &players {
         let g = grade(answer, &pool, &world, mats);
         let mut fields = Vec::new();

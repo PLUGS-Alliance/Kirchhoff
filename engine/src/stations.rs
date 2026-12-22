@@ -86,7 +86,10 @@ fn parse_input<S: Store>(store: &mut S, path: &str) -> Result<Json, Refused> {
 /// gates/ on one composed device: the circuit, the completeness and the ratings, in this process.
 pub struct Gates {
     pub whole: Json,
+    /// The share of the listed functions that are there: information, since Bench version 2.
     pub share: f64,
+    /// What the index is multiplied by: 1, less the share of each broken safety rule that only the list judges.
+    pub safety: f64,
     pub fails: Vec<String>,
     pub ratings: Vec<gates::complete::Rating>,
 }
@@ -121,7 +124,7 @@ pub fn gates_of<S: Store, P: Specification>(
             }
         }
     }
-    Ok(Gates { share: whole.share, fails: whole.fails(), whole: written, ratings })
+    Ok(Gates { share: whole.share, safety: whole.safety, fails: whole.fails(), whole: written, ratings })
 }
 
 /// Each weight of the function table as the file writes it. Python keeps a weight of 3 as 3, where gates/ holds it

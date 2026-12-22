@@ -34,7 +34,7 @@ Lines are Python lines on `whole-bench` tonight.
 | Piece | Lines | What it does | Goes to | What a proof gives |
 | --- | --- | --- | --- | --- |
 | `bench/spec.py` | 290 | loads the pinned class and the limits file, composes a design with a profile | **Rattle, proved**: a `spec` crate that the twin reads | every limit comes from the pinned file; a missing key is refused; amounts are exact |
-| `bench/score.py` (the formula) | ~120 of 288 | completeness × the weighted geometric mean of five figures | **Rattle, proved** | the score is the formula; a gate fails to 0; it rises with each figure |
+| `bench/score.py` (the formula) | ~120 of 288 | completeness (since version 2 of the Bench, what the safety rows leave) × the weighted geometric mean of five figures | **Rattle, proved** | the score is the formula; a gate fails to 0; it rises with each figure |
 | `bench/complete.py` | 142 | the gates: what a working device must have | **Rattle, proved**, beside `circuit/` | each gate is a written property of the circuit's graph |
 | `bench/small.py` | 448 | the control board's rules: pins, supplies, senses | **Rattle, proved** | the board's rules hold for any hand-in |
 | `bench/family.py` + `family.json` | 441 | builds a hand-in into a device file | **Rattle, proved** | the builder adds only the given board |

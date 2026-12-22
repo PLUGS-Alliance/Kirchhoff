@@ -426,7 +426,7 @@ pub fn run(ctx: &Context) -> Result<Value, String> {
         let name = stem(&path);
         log.write("score", &name, vec![
             ("case", Value::Null), ("value", kept.at("score").clone()),
-            ("how", s("completeness x the weighted geometric mean of each figure against PLUGS's reference; 0 if a gate fails")),
+            ("how", s("what the safety rows of the list leave x the weighted geometric mean of each figure against PLUGS's reference; 0 if a gate fails")),
             ("ranked", kept.at("ranked").clone()), ("index_reference", got(&kept, "index")), ("index_best", got(&spec, "index_best")),
             ("builds_that_pass", got(&core, "builds_that_pass")), ("model", got(&kept, "model")), ("round", got(&kept, "round")),
         ]);

@@ -30,6 +30,8 @@ pub struct Grader {
 
 pub struct Config {
     pub raw: Json,
+    /// The Bench's version, `version.bench`: which rules a score was made by.
+    pub version: i64,
     /// The class of the design that is graded, whose file names every other file of the class.
     pub class: Class,
     pub device_has: Vec<String>,
@@ -146,6 +148,10 @@ impl Config {
             }
         }
         let digits = need_number(&raw, &["stamp", "digits"])?;
+        let version = need_number(&raw, &["version", "bench"])?;
+        if !(version >= 1.0 && version <= 1000000.0) {
+            return refused(format!("{}: version.bench is no version number", FILE));
+        }
         Ok(Config {
             device_has: texts(need(&raw, &["design", "device_has"]).ok()),
             device_by: class.need("stations.device.by").map_err(Refused)?,
@@ -160,6 +166,7 @@ impl Config {
             tests: need_text(&raw, &["stamp", "tests"])?,
             digits: if digits >= 1.0 && digits <= 64.0 { digits as usize } else { 12 },
             proved,
+            version: version as i64,
             raw,
             class,
         })
