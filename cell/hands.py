@@ -228,19 +228,69 @@ def goals(side):
     if not steps:
         legs = [(s, p) for s, p in build.legs() if SIDE_OF[s] == side and s in WORK]
         return legs + [(site if site in WORK else legs[0][0], wait)]
-    out, away = [], False
+    out, away, last = [], False, None
     for x in steps:
-        for g in x["path"]:
-            t, p = "drv" if g[0] == "grip" else g[0], NEST + np.array(g[1:4]) * MM
+        until = None                                # the ideal hand has one place for each tool to begin from, over the lid's
+        for g in x["path"]:                         # tray. This robot comes from where it is, so its way begins at the first
+            t, p = "drv" if g[0] == "grip" else g[0], NEST + np.array(g[1:4]) * MM           # place that the job names
+            if t != last:
+                last = t
+                until = next((NEST + np.array(m[1:4]) * MM for m in x["goes"] if ("drv" if m[0] == "grip" else m[0]) == t), None)
+            if until is not None:
+                if np.linalg.norm(p - until) > 0.002:
+                    continue
+                until = None
             if SIDE_OF[t] != side or t not in WORK:
                 away = True
                 continue
             if away and out:
-                out.append((out[-1][0], wait))
+                out.append((out[-1][0], None))      # it waits here
             away = False
-            if not out or out[-1][0] != t or np.linalg.norm(p - out[-1][1]) > 0.002:
+            if not out or out[-1][0] != t or out[-1][1] is None or np.linalg.norm(p - out[-1][1]) > 0.002:
                 out.append((t, p))
-    return out + [(out[-1][0], wait)]
+    todo, run_ = [], []
+    for t, p in out + [(out[-1][0], None)]:
+        if p is not None:
+            run_.append((t, p))
+            continue
+        todo += [(u, on_this_bench(u, q)) for u, q in corners_of(run_)] + [(t, wait)]
+        run_ = []
+    return todo
+
+
+def on_this_bench(tool, p):
+    """A place over a tray or the screw stand, on the bench of this robot. The path is that of the ideal hand on the bench
+    of one arm; for a robot with two hands the trays and the stand are elsewhere (`run.BENCH`), and the box is not."""
+    if -0.05 < p[0] - NEST[0] < LONG + 0.05 and -0.05 < p[1] - NEST[1] < WIDE + 0.05:
+        return p
+    was = lambda group, name: np.array(group["layout"][name].get("value") or group["layout"][name]["values"])
+    if tool == "cup2":
+        y, z = was(build.FACTS, "board_tray")
+        return p + BOARD_AT - np.array([NEST[0] + LONG / 2, y, z])
+    if tool == "vac":
+        return p + TRAY - was(run.CELL, "lid_tray")
+    return p + run.STAND - was(run.CELL, "screw_stand")
+
+
+def corners_of(places, off=0.002):
+    """The places where the way turns: a straight line from one to the next with the same tool stays within `off` m of all
+    the places between them. The path in the file has many more, because it also says when the hand is where."""
+    P = np.array([p for _, p in places])
+    keep = {0, len(places) - 1} | {k for i in range(1, len(places)) if places[i][0] != places[i - 1][0] for k in (i - 1, i)}
+    ends = sorted(keep)
+    todo = list(zip(ends, ends[1:]))
+    while todo:
+        i, j = todo.pop()
+        if j - i < 2:
+            continue
+        way, mid = P[j] - P[i], P[i + 1:j] - P[i]
+        s = np.clip(mid @ way / max(way @ way, 1e-12), 0, 1)
+        far = np.linalg.norm(mid - s[:, None] * way, axis=1)
+        k = int(far.argmax())
+        if far[k] > off:
+            keep.add(i + 1 + k)
+            todo += [(i, i + 1 + k), (i + 1 + k, j)]
+    return [places[k] for k in sorted(keep)]
 
 
 def corners(side):
