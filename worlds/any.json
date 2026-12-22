@@ -40,6 +40,7 @@
   "terminal_screw": {"values": [2.1, 1.75, 2.0, 0.5], "unit": "mm: the radius of the well over the screw, the blade's radius, the well's depth, its chamfer", "mark": "?", "source": "an M3 screw and a blade 3.5 mm wide"},
   "terminal_torque": {"value": 0.5, "unit": "N m", "mark": "K", "source": "Phoenix Contact 1757190: 0.5 to 0.6 N m, data sheet read 2026-12-22"},
   "pull": {"value": 50.0, "unit": "N, the pull that tests a clamped lead", "mark": "E", "source": "IEC 60999-1 table 3 for 2.5 mm2, from memory and not read; Phoenix Contact's page on terminal tests gives 10 N at 0.2 mm2 and 60 N at 4 mm2"},
+  "out_wait": {"value": 2.0, "unit": "s that the cell looks for the lead to be out of its opening before it goes on", "mark": "?", "source": "a choice; RB-Y1's softer wrist needs about 0.7 s, and the others need none"},
   "crank": {"value": 75.0, "unit": "mm, how far a tool's tip is set to the side of the palm that holds it, so that two palms have room", "mark": "?", "source": "a choice: the two tips are 12 mm apart, and a palm is 80 to 100 mm wide"},
   "tool_mass": {"value": 0.5, "unit": "kg", "mark": "?", "source": "a small driver or a pair of pliers"},
   "lid_stud": {"values": [299.0, 27.0, 72.5, 8.0], "unit": "mm: the lid's underside, the stud's place across and up, and its length, with the lid stood on its right edge 0.5 mm over the rim", "mark": "E", "source": "the drawing: the stud is 23 mm from the lid's right edge"},

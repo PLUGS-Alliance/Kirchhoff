@@ -383,7 +383,12 @@ class Two:
             self.twist[2] = 0.0
         self.go(WORKS, box(t.screw + [0, 0, 40]), 0.08)
         self.go(HOLDS, box(t.back), 0.03)
-        out["out_mm"] = round(-deep(), 2)
+        # a soft hand comes short while the lead drags in its opening: it looks for up to 2 s whether the lead is out
+        late = 0
+        while -deep() < 1.0 and late * ROUNDS * DT < fact("out_wait"):
+            self.tick()
+            late += 1
+        out["out_mm"], out["out_late_s"] = round(-deep(), 2), round(late * ROUNDS * DT, 2)
         return out
 
     def do_stud(self):
