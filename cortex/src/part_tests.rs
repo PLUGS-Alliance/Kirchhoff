@@ -8,6 +8,7 @@ use crate::clocks::{ClockFacts, Crystal};
 use crate::converter::{ConverterFacts, Input};
 use crate::facts::{Facts, PartFacts, PartKind, Region};
 use crate::flash::FlashFacts;
+use crate::flaws::PartFlaw;
 use crate::nvic::{self, Settings};
 use crate::pins::PortFacts;
 use crate::timer::TimerFacts;
@@ -449,7 +450,7 @@ fn a_timer_starts_the_injected_sequence_which_breaks_in() {
     switch_on(&mut chip);
     volts(&mut chip, A1, 1.0);
     volts(&mut chip, A2, 3.0);
-    // The regular one: channel 1, 640.5 + 12.5 clocks. The injected one: channels 2, 1, each 2.5 + 12.5.
+    // The regular one: channel 1, 640.5 + 12.5 clocks. The injected one: channel 2 twice, each 2.5 + 12.5.
     set(&mut chip, CONVERTERS + 0x14, 7 << 3);
     set(&mut chip, CONVERTERS + 0x30, 1 << 6);
     set(&mut chip, CONVERTERS + 0x4C, 1 | 14 << 2 | 1 << 7 | 2 << 9 | 2 << 15);
@@ -473,6 +474,33 @@ fn a_timer_starts_the_injected_sequence_which_breaks_in() {
     until(&mut chip, update + 3 + 30 + 655);
     assert_eq!(get(&mut chip, CONVERTERS) & 4, 4);
     assert_eq!(get(&mut chip, CONVERTERS + 0x40), 1000);
+}
+
+/// Channels 1, 2, 1, 2 in the injected sequence, and other voltages after the second. Then the four results.
+fn four_injected(chip: &mut Chip) -> [u32; 4] {
+    switch_on(chip);
+    volts(chip, A1, 1.0);
+    volts(chip, A2, 2.0);
+    set(chip, CONVERTERS + 0x0C, 1 << 31);
+    set(chip, CONVERTERS + 0x4C, 3 | 1 << 9 | 2 << 15 | 1 << 21 | 2 << 27);
+    set(chip, CONVERTERS + 8, 1 << 28 | 1 | 1 << 3);
+    let start = chip.time;
+    until(chip, start + 3 + 15 + 5);
+    volts(chip, A1, 3.0);
+    volts(chip, A2, 4.0);
+    until(chip, start + 3 + 4 * 15 + 1);
+    assert_eq!(get(chip, CONVERTERS) & 0x40, 0x40);
+    [0x80, 0x84, 0x88, 0x8C].map(|offset| get(chip, CONVERTERS + offset))
+}
+
+#[test]
+fn each_injected_result_has_its_own_place() {
+    // Sections 21.7.16 and 21.7.18: the place in the sequence is the number of the register. Renode can't check this,
+    // because its injected results are always 0, so this test has to see the planted fault.
+    assert_eq!(four_injected(&mut chip()), [1000, 2000, 3000, 4000]);
+    let mut bent = chip();
+    bent.spoil_parts(&[PartFlaw::TurnsRound]);
+    assert_eq!(four_injected(&mut bent), [4000, 3000, 2000, 1000]);
 }
 
 #[test]

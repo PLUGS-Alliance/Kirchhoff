@@ -37,6 +37,7 @@
     },
     "parts": {
       "about": "Scenes for the parts around the processor, drawn from the seed, for a chip whose file has them: timers that go round, stop, get a new end, start from a count, compare, and drive a pin; ports whose registers and pins are set and read, some of them fixed by a key first; and the converters' regular and injected sequences from fixed voltages. A program carries out a table of stores, loads and waits, and writes down registers, and clocks since a mark. No interrupt is taken: the program looks at the pending bits. What Renode can't answer is named in cortexcheck/core/src/parts.rs, and the tests of the crate cortex hold it. Renode has no model of the clocks, the supply, the flash's controller and the amplifier of this family.",
+      "after_the_first_run": "The first run had 435 of 804 scenes apart, and the limits have not been changed since. The drawing was changed in three ways, because of what Renode's source shows: the voltages are whole millivolts, since it drops the rest; each port's settings are written once before the scenes, since it ignores a first 0 for a field that isn't 0 after a reset; and the count is set to 0 once more before a compare, since a channel there keeps a count of its own from an earlier scene. One departure was added, injected-results-are-zero. With it Renode can't see whether injected results are in the right order, so that planted fault went to a test of the crate cortex. And our own model dropped its planted flaws when the power came, so that no departure could explain anything.",
       "chips": ["stm32g431kb"],
       "timer_scenes": [400, "K", "check"],
       "port_scenes": [200, "K", "check"],
@@ -182,7 +183,9 @@
   ],
   "part_departures": [
     {"id": "period-one-count-short", "flaw": "ShortPeriod", "why": "ST's manual RM0440 lets a timer count from 0 to its end register, so a period is one count more than the register says. Renode's STM32_Timer goes round after as many counts as the register says. Read in its source before the first run. It shows where a count is longer than the limit."},
-    {"id": "no-weak-resistors", "flaw": "NoPulls", "why": "Renode's STM32_GPIOPort keeps the setting of a pin's weak resistors, but no level follows from it: an input with nothing on it always reads low. On the chip a resistor to the supply makes it read high. Read in its source before the first run."}
+    {"id": "no-weak-resistors", "flaw": "NoPulls", "why": "Renode's STM32_GPIOPort keeps the setting of a pin's weak resistors, but no level follows from it: an input with nothing on it always reads low. On the chip a resistor to the supply makes it read high. Read in its source before the first run."},
+    {"id": "injected-results-are-zero", "flaw": "NoInjectedResults", "why": "Renode's converters cut an injected result to the width of its register, 32 bits, with a shift by 32, which does nothing in C#. So every result above 0 becomes 0 (ClampSample in STM32_ADC_Common.cs). Found after the first run. The flags, the order in which they come and the end of the sequence are still compared; the values are held by the tests of the crate cortex."},
+    {"id": "match-before-its-time", "flaw": "none", "why": "Now and then the second match of a compare in Renode comes before its own timer could have reached it: in 1 of 31 scenes with the first seed, 36 clocks before, of 244 for a count. The others came 2 to 10 clocks after. Renode keeps the part of a count when a channel's count is set (ClockEntry.With), which would do this; we haven't followed one case through. No bent model shows it. The rule is arithmetic on Renode's own word: a second match can't come before the end and the value together, in counts, even with its short period. Only that word is left out, and the scene's others are still compared. Found after the second run."}
   ],
   "llvm_departures": [
     {
@@ -323,7 +326,6 @@
     {"id": "timer-matches-late", "check": "parts", "change": "parts", "to": "LateMatch"},
     {"id": "timer-takes-at-once", "check": "parts", "change": "parts", "to": "TakesAtOnce"},
     {"id": "converter-stays-at-first", "check": "parts", "change": "parts", "to": "StaysAtFirst"},
-    {"id": "converter-turns-results-round", "check": "parts", "change": "parts", "to": "TurnsRound"},
     {"id": "converter-shows-no-end", "check": "parts", "change": "parts", "to": "NoEnd"},
     {"id": "converter-too-high", "check": "parts", "change": "parts", "to": "TooHigh"},
     {"id": "port-clearing-wins", "check": "parts", "change": "parts", "to": "ClearingWins"},

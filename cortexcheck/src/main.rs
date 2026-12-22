@@ -253,12 +253,6 @@ fn part_scenes(s: &Setting) -> Result<Vec<Program>, String> {
     Ok(made)
 }
 
-/// What stands at the pins while a program runs, in millionths of a volt.
-fn volts(s: &Setting) -> Vec<(Pin, u32)> {
-    let share = parts::volts(&s.facts, s.station.parts_seed);
-    share.into_iter().map(|(pin, share)| (pin, (share as f64 * s.station.reference).round() as u32)).collect()
-}
-
 /// The chip's watchdog, its clock, and whether it is ST's kind.
 fn watchdog(facts: &Facts) -> Result<(&PartFacts, Slow, bool), String> {
     for part in facts.parts.iter() {
@@ -309,6 +303,9 @@ fn part_flaw(name: &str) -> Result<PartFlaw, String> {
     }
 }
 
+/// The departure that no bent model shows: a time that the referee's own timer couldn't have reached.
+const TOO_EARLY: &str = "none";
+
 /// How our model is bent to do as the referee does.
 #[derive(Clone, Default)]
 struct Bent {
@@ -337,6 +334,8 @@ fn followers(s: &Setting, facts: &Facts, program: &Program, plant: Plant) -> Res
         let mut one = Bent::default();
         if s.check == "protection" {
             one.unit.push(flaw(&departure.flaw)?);
+        } else if departure.flaw == TOO_EARLY {
+            continue;
         } else {
             one.parts.push(part_flaw(&departure.flaw)?);
         }
@@ -372,7 +371,7 @@ fn run_ours(s: &Setting, facts: &Facts, program: &Program, plant: Plant, also: &
     }
     chip.power_up();
     if program.fed {
-        for (pin, micro) in volts(s) {
+        for (pin, micro) in parts::volts(&s.station, &s.facts) {
             chip.drive(pin, Source { volts: micro as f64 / 1e6, ohms: 0.0, farads: 0.0 });
         }
     }
@@ -395,7 +394,7 @@ fn referee(s: &Setting, programs: &[Program], path: &str) -> Result<(), String> 
     let platform = format!("{}/chip.repl", s.out);
     let mut described = renode::platform(&s.facts);
     if s.check == "parts" {
-        described.push_str(&renode::parts(&s.facts, &volts(s), s.station.reference));
+        described.push_str(&renode::parts(&s.facts, &parts::volts(&s.station, &s.facts), s.station.reference));
     }
     write(&platform, described.as_bytes())?;
     let mut jobs = Vec::new();
@@ -500,10 +499,15 @@ fn compare(
             let mut at = 0;
             for (k, scene) in program.scenes.iter().enumerate() {
                 let next = at + scene.logs.len();
-                let words = parts::apart(&s.station, scene, &one[at..next], &other[at..next]);
+                let words = parts::apart(&s.station, scene, &one[at..next], &other[at..next], false);
                 if !words.is_empty() {
-                    let same = |ram: &Vec<u32>| parts::apart(&s.station, scene, &ram[at..next], &other[at..next]).is_empty();
-                    let known = follow.iter().find(|(_, ram)| same(ram)).map(|(name, _)| (*name).clone());
+                    let same = |ram: &Vec<u32>, possible: bool| {
+                        parts::apart(&s.station, scene, &ram[at..next], &other[at..next], possible).is_empty()
+                    };
+                    let mut known = follow.iter().find(|(_, ram)| same(ram, false)).map(|(name, _)| (*name).clone());
+                    if known.is_none() && (same(one, true) || follow.iter().any(|(_, ram)| same(ram, true))) {
+                        known = s.station.bent.iter().find(|one| one.flaw == TOO_EARLY).map(|one| one.id.clone());
+                    }
                     apart.push(Apart { at: k as u32, kind: scene.kind.clone(), what: scene.what.clone(), words, known });
                 }
                 at = next;
@@ -649,7 +653,7 @@ fn check(args: &[String], path: Option<&String>) -> Result<bool, String> {
     let unknown = apart.iter().filter(|one| one.known.is_none()).count() as u32;
     let passed = unknown <= s.station.words_apart && thin.is_empty() && compared > 0;
     println!(
-        "{}: {} on {}: {} compared, {} equal, {} differ only where Renode leaves Arm's manual, {} apart{}",
+        "{}: {} on {}: {} compared, {} equal, {} differ only where Renode leaves the maker's manual, {} apart{}",
         if passed { "PASS" } else { "FAIL" },
         s.check,
         s.facts.id,

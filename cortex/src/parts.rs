@@ -56,6 +56,15 @@ impl Chip {
     /// The parts after a reset. A few keep something of what was before.
     pub(crate) fn restart_parts(&mut self, cause: Cause) {
         let mut parts = fresh(&self.facts, &self.board);
+        // What a check bent stays bent.
+        for (new, old) in parts.iter_mut().zip(self.parts.iter()) {
+            match (new, old) {
+                (Part::Timer(new), Part::Timer(old)) => new.flaws = old.flaws,
+                (Part::Converters(new), Part::Converters(old)) => new.flaws = old.flaws,
+                (Part::Port(new), Part::Port(old)) => new.flaws = old.flaws,
+                _ => {}
+            }
+        }
         if cause != Cause::Power {
             let after = if cause == Cause::Program { After::Program } else { After::Watchdog };
             for (new, old) in parts.iter_mut().zip(self.parts.iter()) {
@@ -63,9 +72,6 @@ impl Chip {
                     (Part::Clocks(new), Part::Clocks(old)) => *new = old.restarted(after),
                     (Part::Supply(new), Part::Supply(old)) => *new = old.restarted(),
                     (Part::Flash(new), Part::Flash(old)) => *new = old.restarted(),
-                    (Part::Timer(new), Part::Timer(old)) => new.flaws = old.flaws,
-                    (Part::Converters(new), Part::Converters(old)) => new.flaws = old.flaws,
-                    (Part::Port(new), Part::Port(old)) => new.flaws = old.flaws,
                     _ => {}
                 }
             }

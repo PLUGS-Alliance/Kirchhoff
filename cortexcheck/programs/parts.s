@@ -34,10 +34,11 @@ reset:
     str r0, [r6]
     ldr r5, [r6, #8]
 
-@ A job is four words: which, where, and two values.
+@ A job is four words: which, where, and two values. Job 0 is the last.
 next:
     str r7, [r8]
     ldmia r11!, {r0, r1, r2, r3}
+    cbz r0, finished
     cmp r0, #1
     beq store
     cmp r0, #2
@@ -50,7 +51,9 @@ next:
     beq delay
     cmp r0, #7
     bls wait
+    b stuck
 
+finished:
     put r0, 0x600DF00D
     str r0, [r8, #12]
     b .

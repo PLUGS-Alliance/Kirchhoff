@@ -17,8 +17,8 @@ use cortex::facts::{Facts, PartFacts, PartKind};
 pub enum Kind {
     /// A register's bits.
     Bits,
-    /// Clocks since the mark.
-    Clocks,
+    /// Clocks since the mark. It can't be before so many, even in a timer whose period is one count short.
+    Clocks(u32),
     /// A timer's count, which takes so many clocks.
     Count(u32),
     /// A converter's code.
@@ -107,8 +107,12 @@ impl Rows {
 
     /// Waits until the bits have this value, and writes down when that was.
     fn time(&mut self, name: &'static str, at: u32, mask: u32, value: u32) {
+        self.time_from(name, at, mask, value, 0);
+    }
+
+    fn time_from(&mut self, name: &'static str, at: u32, mask: u32, value: u32, floor: u32) {
         self.row(TIME, at, mask, value);
-        self.log(name, Kind::Clocks);
+        self.log(name, Kind::Clocks(floor));
     }
 
     fn meet(&mut self, at: u32, mask: u32, value: u32) {
@@ -129,23 +133,24 @@ impl Rows {
     }
 }
 
-/// The voltage at each pin that a converter can look at, in millionths of the reference. The seed fixes them, and
-/// both simulators get the same.
-pub fn volts(facts: &Facts, seed: u64) -> Vec<(Pin, u32)> {
-    let mut random = Random::new(seed ^ 0x0056_4F4C_5453);
+/// The voltage at each pin that a converter can look at, in millionths of a volt, up to the reference. The seed fixes
+/// them, and both simulators get the same.
+pub fn volts(s: &Station, facts: &Facts) -> Vec<(Pin, u32)> {
+    let mut random = Random::new(s.parts_seed ^ 0x0056_4F4C_5453);
+    let top = (s.reference * 1000.0) as u32;
     let mut out: Vec<(Pin, u32)> = Vec::new();
     for part in facts.parts.iter() {
         let PartKind::Converters(converters) = &part.kind else { continue };
         for input in converters.inputs.iter().flatten() {
             if let Input::Pin(pin) = input.1 {
                 if !out.iter().any(|one| one.0 == pin) {
-                    // Now and then at the two ends.
-                    let share = match random.under(12) {
+                    // Now and then at the two ends. Whole thousandths of a volt, because Renode drops what is less.
+                    let volts = match random.under(12) {
                         0 => 0,
-                        1 => 1_000_000,
-                        _ => random.under(1_000_001),
+                        1 => top,
+                        _ => random.under(top + 1),
                     };
-                    out.push((pin, share));
+                    out.push((pin, 1000 * volts));
                 }
             }
         }
@@ -209,6 +214,13 @@ fn open_gates(rows: &mut Rows, facts: &Facts) {
     }
     for (offset, bits) in gates {
         rows.store(clocks.base + offset, bits);
+    }
+    // Renode's fields of a port start at 0 whatever the platform's file says, and it only acts when a field changes.
+    // So the first 0 for a field that isn't 0 after a reset would do nothing. One other value first mends that.
+    for k in ports(facts) {
+        for (offset, value) in [(0, u32::MAX), (0x08, u32::MAX), (0x0C, 0x5555_5555)] {
+            rows.store(facts.parts[k].base + offset, value);
+        }
     }
 }
 
@@ -345,6 +357,8 @@ fn timer(rows: &mut Rows, random: &mut Random, facts: &Facts) {
             let value = 1 + random.under(end - 1);
             rows.scene("timer compares", format!("{}, channel {} at {}", what, channel + 1, value));
             rows.store(base + COMPARE + 4 * channel, value);
+            // It is 0 already. But a channel in Renode has a count of its own, which may be left from an earlier scene.
+            rows.store(base + COUNT, 0);
             rows.store(base + INTERRUPTS, 2 << channel);
             rows.waits("interrupt before", compares);
             rows.mark();
@@ -353,7 +367,7 @@ fn timer(rows: &mut Rows, random: &mut Random, facts: &Facts) {
             rows.waits("interrupt after", compares);
             rows.store(updated, !(2 << channel));
             rows.load("flag after it was cleared", Kind::Bits, updated, 2 << channel);
-            rows.time("second match", updated, 2 << channel, 2 << channel);
+            rows.time_from("second match", updated, 2 << channel, 2 << channel, (end + value) * count);
             rows.load("compare value", Kind::Bits, base + COMPARE + 4 * channel, u32::MAX);
             rows.clocks += 2 * period;
         }
@@ -387,6 +401,7 @@ fn drive(rows: &mut Rows, random: &mut Random, facts: &Facts, which: usize, what
     rows.store(port, !(1 << (2 * number)));
     rows.store(base + MODES + 4 * (channel / 2), (if falls { 6 } else { 7 } << 4 | 1 << 3) << (8 * (channel % 2)));
     rows.store(base + COMPARE + 4 * channel, value);
+    rows.store(base + COUNT, 0);
     rows.store(base + EVENTS, 1);
     rows.store(base + OUTPUTS, 1 << (4 * channel));
     if advanced {
@@ -600,17 +615,21 @@ fn converter(rows: &mut Rows, random: &mut Random, facts: &Facts) {
 fn agree(kind: Kind, one: u32, two: u32, clocks: u32, codes: u32) -> bool {
     match kind {
         Kind::Bits => one == two,
-        Kind::Clocks => one.abs_diff(two) <= clocks,
+        Kind::Clocks(_) => one.abs_diff(two) <= clocks,
         Kind::Count(clocks_each) => one.abs_diff(two) <= clocks / clocks_each + 1,
         Kind::Code => one.abs_diff(two) <= codes,
     }
 }
 
-/// The words of a scene that say something else: which, the first, the second.
-pub fn apart(s: &Station, scene: &Scene, one: &[u32], two: &[u32]) -> Vec<(&'static str, u32, u32)> {
+/// The words of a scene that say something else: which, ours, the referee's. If `possible`, a time of the referee's
+/// that its own timer couldn't have reached is left out.
+pub fn apart(s: &Station, scene: &Scene, one: &[u32], two: &[u32], possible: bool) -> Vec<(&'static str, u32, u32)> {
     let mut out = Vec::new();
     for (k, &(name, kind)) in scene.logs.iter().enumerate() {
         let (a, b) = (one.get(k).copied().unwrap_or(0), two.get(k).copied().unwrap_or(1));
+        if possible && matches!(kind, Kind::Clocks(floor) if b < floor) {
+            continue;
+        }
         if !agree(kind, a, b, s.part_clocks_apart, s.codes_apart) {
             out.push((name, a, b));
         }

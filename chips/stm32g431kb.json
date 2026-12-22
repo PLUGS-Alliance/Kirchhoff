@@ -106,7 +106,7 @@
     },
     {
       "id": "iwdg", "kind": "st-independent-watchdog",
-      "at": ["0x40003000", "K", "header"], "size": ["1 KiB", "K", "header"], "interrupt": [null, "E", "memory"],
+      "at": ["0x40003000", "K", "header"], "size": ["1 KiB", "K", "header"], "interrupt": [null, "K", "manual"],
       "clock": ["32 kHz", "K", "manual"], "window": [true, "K", "header"]
     }
   ],
@@ -114,11 +114,11 @@
   "sources": {
     "header": "ST's CMSIS header stm32g431xx.h, which the firmware's session read on 2026-12-20",
     "platform": "renode/g431kb.repl and firmware/link.ld in this repository, which name the header",
-    "manual": "ST's reference manual RM0440, revision 9, March 2025, read on 2026-12-21: section 2.2, 2.4 and 5.3 for the memories, 5.3.3 and 5.7 for the flash, 6 for the supply, 7 for the clocks and the gates, 9 for the ports, 11.3 for the converters' inputs, 14.1 and 14.2 for the interrupts and the tick, 21 for the converters and their triggers, 25 for the amplifier, 28 to 32 for the timers, 35 for the watchdog. It is not in this repository",
+    "manual": "ST's reference manual RM0440, revision 9, March 2025, read on 2026-12-21: section 2.2, 2.4 and 5.3 for the memories, 5.3.3 and 5.7 for the flash, 6 for the supply, 7 for the clocks and the gates, 9 for the ports, 11.3 for the converters' inputs, 14.1 to 14.3 for the interrupts and the tick, 21 for the converters and their triggers, 25 for the amplifier, 28 to 32 for the timers, 35 for the watchdog. It is not in this repository",
     "manual-options": "The same manual, section 5.4.1, gives the first word as sold. The areas that are shut to writing are empty as sold, and these words say so. The last, for the boot lock, is off as sold",
     "sheet": "STMicroelectronics, DS12589 Rev 6, the chip's data sheet, by way of devices/micro-inverter.json, which names its tables",
     "memory-of-st": "from memory of the same data sheet, which wasn't read for this file",
-    "memory": "from memory of Arm's manual for the Cortex-M4 itself, which hasn't been read",
+    "memory": "from memory of Arm's manual for the Cortex-M4 itself, which hasn't been read. The architecture's manual, DDI 0403E.e, was read on 2026-12-21, and doesn't give one processor's own figures",
     "scope": "the part has an interrupt, and the model hasn't"
   }
 }

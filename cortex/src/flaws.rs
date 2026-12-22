@@ -19,6 +19,8 @@ pub enum PartFlaw {
     NoEnd,
     /// A converter's codes are four steps too high.
     TooHigh,
+    /// A converter's injected results are always 0.
+    NoInjectedResults,
     /// A port's pins have no weak resistors.
     NoPulls,
     /// Clearing a pin wins over setting it.
@@ -27,10 +29,10 @@ pub enum PartFlaw {
     ForgetsTheKey,
 }
 
-pub const PART_FLAWS: [PartFlaw; 11] = [
+pub const PART_FLAWS: [PartFlaw; 12] = [
     PartFlaw::ShortPeriod, PartFlaw::DividesByLess, PartFlaw::LateMatch, PartFlaw::TakesAtOnce, PartFlaw::StaysAtFirst,
-    PartFlaw::TurnsRound, PartFlaw::NoEnd, PartFlaw::TooHigh, PartFlaw::NoPulls, PartFlaw::ClearingWins,
-    PartFlaw::ForgetsTheKey,
+    PartFlaw::TurnsRound, PartFlaw::NoEnd, PartFlaw::TooHigh, PartFlaw::NoInjectedResults, PartFlaw::NoPulls,
+    PartFlaw::ClearingWins, PartFlaw::ForgetsTheKey,
 ];
 
 /// A set of them, one bit for each.

@@ -22,7 +22,7 @@ Three words, used strictly:
 | Firmware: control code | Rattle, turned into chip code by Rust's compiler | `main` | Trip guard proved, the rest checked |
 | Firmware: kernel and drivers | Rust | `main` | Neither: tested |
 | Chip | Rattle, one STM32G431 written into the code | `main` | Checked, Renode as referee |
-| Processor from a chip file | Rattle ([`cortex/`](cortex/README.md)) | `cortex-core`, not merged | Checked, Renode as referee. The device doesn't run on it yet |
+| Processor and the G431's parts, from a chip file | Rattle ([`cortex/`](cortex/README.md)) | `cortex-core`, not merged | Checked. Renode is the referee for the processor, timers, ports and converters, and nothing outside is for the clocks, supply, flash and amplifier. The device's own program runs on it, its bench doesn't yet |
 | Whole device | Rattle | `main`. The Hydro-Québec trip work is on `hq-jump`, not merged | Checked |
 | Box and product files | Rattle and JavaScript | `main`. The mains cord is on `product-cord`, not merged | Checked, apart from the JavaScript |
 | Bench and stages 1 to 5 | Rattle, and 20 Python files (3,057 lines). 16 of them are gone on `whole-bench`, not merged | `main` | Gates and score formula proved, most of the rest checked. About 45 programs that start others have proofs off |
@@ -37,14 +37,14 @@ Three words, used strictly:
 
 ## Against the plans
 
-- **STACK.md:** 2 of 15 slices are done, the house's heat and its weather. Slice 13, Renode on our chip, is part done: it runs, but ST's manual is still unread.
+- **STACK.md:** 2 of 15 slices are done, the house's heat and its weather. Slice 13, Renode on our chip, is part done: it runs, and ST's manual was read on 21 December for the parts that the device uses.
 - **PROOF.md:** its largest gap is as it was. Rattle can't make code for the chip, and there is no formal model of the processor.
-- **DATA-MODEL.md:** shared facts now have one home each. Still to do: split the device file, give each station a file, and check graders for hard-coded names. The chip is code, where the plan wants a file. What is hard-coded to the micro-inverter is the subject of the branch `class-profiles-audit`, and not of this note.
+- **DATA-MODEL.md:** shared facts now have one home each. Still to do: split the device file, give each station a file, and check graders for hard-coded names. On `main` the chip is code, where the plan wants a file. On `cortex-core` it is a file. What is hard-coded to the micro-inverter is the subject of the branch `class-profiles-audit`, and not of this note.
 
 ## What is left, in order
 
-1. **A general processor.** Done as far as Renode can referee it, on `cortex-core`: the core, the interrupt controller and the watchdog, on three chip files.
-2. **The chip's other parts as kinds.** Clocks, timers, converters, pins and flash, so that the G431 becomes a file. Then the device runs on it and `chip/` goes. This needs ST's reference manual, RM0440.
+1. **A general processor.** Done as far as Renode can referee it, on `cortex-core`: the core, the interrupt controller, the protection unit and the watchdog, on three chip files.
+2. **The chip's other parts as kinds.** The parts are written, on `cortex-core`: clocks, supply, flash, ports, timers, converters and amplifier, so the G431 is a file. Left: join the device's bench to it, run every station on both chips side by side, and then `chip/` goes. The first run already found something: the device's program switches a converter on too soon after its calibration.
 3. **Merge what waits:** `whole-bench` (16 Python files gone), `whole-stack` (the house), `hq-jump` and `product-cord`. A trial merge of each into `main` showed clashing lines only for `whole-stack`, and `consolidate-dec21` has that one settled. None was built after the trial.
 4. **The device file split** as DATA-MODEL.md sorts it, and each station in a file. A second class of device needs this.
 5. **A sparse matrix solver.** The feeder and the circuit both need it.

@@ -353,7 +353,7 @@ impl Converters {
         let done = run.place == last;
         if injected {
             let slot = if flaws.has(PartFlaw::TurnsRound) { last - run.place } else { run.place };
-            unit.results[slot as usize & 3] = value;
+            unit.results[slot as usize & 3] = if flaws.has(PartFlaw::NoInjectedResults) { 0 } else { value };
             unit.flags |= INJECTED_DONE;
         } else {
             let full = unit.flags & ONE_DONE != 0;
