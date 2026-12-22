@@ -18,3 +18,14 @@ The house in places/houses/energuide-calgary-1979-two-storey.json is taken from 
 Rating System open data (open.canada.ca/data/en/dataset/0a7619fd-2ffe-44b5-9027-3dfcec0866fd).
 Contains information licensed under the Open Government Licence – Canada.
 https://open.canada.ca/en/open-government-licence-canada
+
+The robots that the assembly cell tries take their joints' places, ranges, torques and masses from open models in
+MuJoCo Menagerie (https://github.com/google-deepmind/mujoco_menagerie). The figures were read into our own files; no
+model file or mesh is here. Each robot's file names its model, and what we changed or guessed.
+Unitree G1 (worlds/robots/g1.json): BSD-3-Clause, Copyright (c) 2016-2023 HangZhou YuShu TECHNOLOGY CO.,LTD.
+("Unitree Robotics"). Its licence, with its conditions and disclaimer, is in worlds/robots/UNITREE-G1-LICENSE.
+PAL Robotics TALOS, Apptronik Apollo and Rainbow Robotics RB-Y1 (worlds/robots/): Apache-2.0. Copyright 2024 Apptronik
+for Apollo's; Copyright 2024 Rainbow Robotics for RB-Y1's.
+Franka FR3 and RobotStudio SO-101 (worlds/robots.json): Apache-2.0. I2RT YAM (worlds/robots.json): MIT, Copyright (c)
+2025 i2rt robotics.
+None of these makers took part in this work or endorses it.
