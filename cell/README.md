@@ -109,6 +109,11 @@ The question of round three: given control of a hand's place in space, with this
 - **The judge passed a ring that went by its stud.** It read only how far along the stud the ring was. With the lid 3 degrees askew the ring went past 14 mm beside it, and 15 such tries passed. Now the stud's end has to stand inside the hole where they meet, and a lead inside its opening. No figure for an error in place changed. The fault is planted in the tests.
 - **A tilt was put on in one tick, and threw the board 3 m.** It now comes on over the move, as the error in place does. The first tilt runs were thrown away.
 - **The peak torque said 100 % at once.** The first instant of each run, before the arm carries its own weight, counted as a peak. The judge now reads the load smoothed over 0.1 s, and the raw peak stays in the file.
+- **RB-Y1 did every step while it was off its plan.** On its way with the lid its left shoulder came to its end stop, and the hand swung up to 54 mm wide in the air. Three things were wrong. The search for a place to stand left out that move. It stepped along the way more coarsely than a run, so the elbow drifted another way. And the judge did not look. Now the search takes the job's own path, on this robot's bench, and rehearses it tick by tick in the job's own time. The judge fails a run whose hand was more than 1 mm off its plan. From the posture that failed, the rehearsal stops at the same move.
+- **RB-Y1's wrist fluttered between its torque limits.** Its open model gives every joint 4,000 N m/rad, the 8 N m wrist too. It now takes the rule's gains, as TALOS and Apollo do, and all its runs were made again.
+- **A lead that was still sliding out was read as stuck.** The cell now looks for up to 2 s.
+- **The wrist's torque passed when nothing had been worked out to hold it against.** It is "not known" then. The fault is planted in the tests.
+- **The job file began each step with the tool before it going away**, under the new tool's name, and named the wrong bench. A path now starts at the first place of the step's own tool.
 
 ```bash
 bazel-bin/cell/cell any .

@@ -216,10 +216,15 @@ def room(where, d, m, side, n):
     return float(min((low - r).min(), (chest(where)(p[far:]) - r[far:]).min()))
 
 
-@functools.lru_cache(None)
 def goals(side):
-    """The places that this hand goes to, as (site, place), in the order of the job, with its waits while the other hand
-    works. They come from the run with no error (`needs`), because an arm of seven joints can hold its elbow in many ways,
+    """The places that this hand goes to, as (site, place), in the order of the job."""
+    return [(t, p) for t, p, _ in timed(side)]
+
+
+@functools.lru_cache(None)
+def timed(side):
+    """The places that this hand goes to, as (site, place, seconds from the place before), in the order of the job, with its
+    waits while the other hand works. Seconds of 0: at the speed of a free move. They come from the run with no error (`needs`), because an arm of seven joints can hold its elbow in many ways,
     and which one it has at a place depends on the way that it came. Without that file, the plan's places in any order."""
     site, wait = park(side)
     path = os.path.join(ROOT, "results/cell/any", f"needs-raw-{REV}-perfect.json")
@@ -227,8 +232,8 @@ def goals(side):
     steps = [x for x in row["build"] + row["teardown"] if x.get("path")]
     if not steps:
         legs = [(s, p) for s, p in build.legs() if SIDE_OF[s] == side and s in WORK]
-        return legs + [(site if site in WORK else legs[0][0], wait)]
-    out, away, last = [], False, None
+        return [(t, p, 0.0) for t, p in legs + [(site if site in WORK else legs[0][0], wait)]]
+    out, away, last, began = [], False, None, 0.0
     for x in steps:
         until = None                                # the ideal hand has one place for each tool to begin from, over the lid's
         for g in x["path"]:                         # tray. This robot comes from where it is, so its way begins at the first
@@ -244,17 +249,22 @@ def goals(side):
                 away = True
                 continue
             if away and out:
-                out.append((out[-1][0], None))      # it waits here
+                out.append((out[-1][0], None, 0.0))  # it waits here
             away = False
-            if not out or out[-1][0] != t or out[-1][1] is None or np.linalg.norm(p - out[-1][1]) > 0.002:
-                out.append((t, p))
-    todo, run_ = [], []
-    for t, p in out + [(out[-1][0], None)]:
+            out.append((t, p, began + g[4]))
+        began += x["seconds"]
+    todo, part = [], []
+    for t, p, when in out + [(out[-1][0], None, 0.0)]:
         if p is not None:
-            run_.append((t, p))
+            part.append((t, p, when))
             continue
-        todo += [(u, on_this_bench(u, q)) for u, q in corners_of(run_)] + [(t, wait)]
-        run_ = []
+        before = None
+        for k in corners_of(part):
+            u, q, then = part[k]
+            todo.append((u, on_this_bench(u, q), then - before[1] if before and before[0] == u else 0.0))
+            before = (u, then)
+        todo.append((t, wait, 0.0))
+        part = []
     return todo
 
 
@@ -273,9 +283,9 @@ def on_this_bench(tool, p):
 
 
 def corners_of(places, off=0.002):
-    """The places where the way turns: a straight line from one to the next with the same tool stays within `off` m of all
+    """Which places are where the way turns: a straight line from one to the next with the same tool stays within `off` m of all
     the places between them. The path in the file has many more, because it also says when the hand is where."""
-    P = np.array([p for _, p in places])
+    P = np.array([x[1] for x in places])
     keep = {0, len(places) - 1} | {k for i in range(1, len(places)) if places[i][0] != places[i - 1][0] for k in (i - 1, i)}
     ends = sorted(keep)
     todo = list(zip(ends, ends[1:]))
@@ -290,7 +300,7 @@ def corners_of(places, off=0.002):
         if far[k] > off:
             keep.add(i + 1 + k)
             todo += [(i, i + 1 + k), (i + 1 + k, j)]
-    return [places[k] for k in sorted(keep)]
+    return sorted(keep)
 
 
 def corners(side):
@@ -520,12 +530,14 @@ def whole(where):
             q = try_reach(r, todo[-1][0], todo[-1][1], r.rest if k == 0 else 0.5 * (r.lo + r.hi) + np.random.default_rng(k).normal(0, 0.8, r.n).clip(-1.5, 1.5), 6, np.random.default_rng(3 + k))
             if q is None:
                 continue
-            r.rest, spare = 0.5 * (r.lo + r.hi), [9.0]
+            r.rest, spare = q, [9.0]                 # a run keeps the elbow near where it began, and so does this
 
             def see(r_):
                 spare[0] = min(spare[0], room(where, r_.d, m, s, r_.n))
                 return 9.0
             done, joint, _ = build.follow(r, 0.0, q, todo[-1:] + todo, see)
+            if done > len(todo) and joint > 0.02 and spare[0] > 0:
+                done, joint = rehearse(r, q, timed(s), see)
             got = (done, min(joint, 3 * spare[0]), joint, spare[0], q)
             if best is None or got[:2] > best[:2]:
                 best = got
@@ -537,6 +549,37 @@ def whole(where):
         said[s], worst = [max(0, best[0] - 1), len(todo)], min(worst, best[1])
         where["hands"][s].update({"start": [float(a) for a in best[4]], "joint_room_rad": round(best[2], 3), "clear_mm": round(best[3] * 1000, 1)})
     return said, worst
+
+
+def rehearse(r, q, todo, see):
+    """The whole way of one hand as a run makes it, tick by tick and in the job's own time, with no physics: how many of its
+    moves it follows, plus one for the start, and the least room to a joint's end stop. A coarser look had passed a place
+    from which the shoulder came to its stop in the run."""
+    site, at, least, count = todo[0][0], todo[-1][1], 9.0, 0          # a run begins with the first tool in the hand
+    q, far, lean = r.solve(site, at, 0.0, q, 200, 0.002)
+    tick = run.ROUNDS * run.DT
+    for done, (to, p, seconds) in enumerate(todo):
+        if to != site:                              # up, and another tool
+            ways = [(site, np.array([at[0], at[1], max(SAFE, at[2])]), 0.0), (to, p, 0.0)]
+        else:
+            ways = [(to, p, seconds)]
+        for t, w, sec in ways:
+            if t != site:
+                r.d.qpos[r.adr] = q
+                mujoco.mj_kinematics(r.m, r.d)
+                site, at = t, r.d.site_xpos[r.m.site(t).id].copy()
+                q, far, lean = r.solve(site, at, 0.0, q, 60, 0.002)      # the wrist turns to the new tool, slowly in a run
+            for goal in ([w] if sec else build.over(at, w)):
+                n = max(1, int((sec or np.linalg.norm(goal - at) / 0.6) / tick))
+                for k in range(n):
+                    q, far, lean = r.solve(site, at + (goal - at) * (k + 1) / n, 0.0, q, 2, 0.002)
+                    least, count = min(least, float(np.min(np.minimum(q - r.lo, r.hi - q)))), count + 1
+                    if far > 2e-4 or lean > 2e-3:
+                        return done, least
+                    if count % 10 == 0:
+                        see(r)
+                at = goal
+    return len(todo) + 1, least
 
 
 BOTH = None                                      # cell/pair.py: the room between two arms that work at once
