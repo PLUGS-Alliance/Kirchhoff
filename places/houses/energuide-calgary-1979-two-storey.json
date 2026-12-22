@@ -1,0 +1,29 @@
+{
+  "about": "A real house: a detached two-storey house in Calgary, built in 1979, as NRCan's EnerGuide record of its evaluation before a retrofit gives it. Floor area, volume, storeys, the RSI of its ceiling, walls and foundation, its doors and its furnace are the record's. The record has no window area, no window U-value and no natural air change, so the window's RSI and the air change are worked out from the record's own heat losses through windows and doors and by air leakage, each over CWEC's degree-time below 21 degC (518,158,440 K s): 64.1 W/K and 81.1 W/K. The window area is GridLAB-D's default share of the walls. GridLAB-D's house is a box, so its roof and walls come out larger than the record's: this house loses 279.7 W/K in GridLAB-D's geometry, and the record's losses come to 256.9 W/K. The basement is the floor, at the foundation walls' RSI, which lose 39.8 W/K here and 39.8 W/K in the record. The record also gives 7.67 air changes at 50 Pa; the rule of thumb of dividing that by 20 would give 0.38 an hour, and HOT2000's critical natural air change is 0.41.",
+  "sources": {
+    "energuide": "NRCan, EnerGuide Rating System open data, 2026.csv (174,586,231 bytes, sha256 6b7765428ccd4855e92c8807e0187e3b541be34bd576734108c7aa7b659f30ba), open.canada.ca/data/en/dataset/0a7619fd-2ffe-44b5-9027-3dfcec0866fd, downloaded 21 December 2026 with no account; the row with EVALUATIONSID 5663784 and EVALTYPE D, entered 2026-02-01, HOT2000 ruleset EnerGuide Rating System 2020 NBC. Contains information licensed under the Open Government Licence - Canada",
+    "derived": "worked out by us, 21 December 2026, from the energuide row and conditions/weather/calgary-cwec-2023.json, as `about` says",
+    "guess": "our guess, 21 December 2026"
+  },
+  "kind": "house",
+  "like": "places/houses/gridlabd-default.json",
+  "envelope": {
+    "floor_area": ["168.9 m2", "K", "energuide: HEATEDFLOORAREA"],
+    "storeys": ["2", "K", "energuide: STOREYS, Two storeys"],
+    "ceiling_height": ["2.5209 m", "E", "derived: HSEVOL 425.7721 m3 over HEATEDFLOORAREA"],
+    "doors": ["3", "K", "energuide: NUMDOORS"],
+    "roof": ["3.41 m2 K/W", "K", "energuide: CEILINS"],
+    "wall": ["2.22 m2 K/W", "K", "energuide: MAINWALLINS"],
+    "floor": ["2.12 m2 K/W", "E", "energuide: FNDWALLINS, the basement's walls, standing for GridLAB-D's floor"],
+    "window": ["0.490 m2 K/W", "E", "derived: EGHHLWINDOOR 33,190.7 MJ over the degree-time is 64.1 W/K; less the three doors' 6.2 W/K, over the window area of 28.37 m2"],
+    "air_changes": ["0.579 /h", "E", "derived: EGHHLAIR 41,997.3 MJ over the degree-time is 81.1 W/K, over the volume times the air's heat capacity"]
+  },
+  "heating": {
+    "kind": "gas",
+    "capacity": ["25321.1 W", "E", "energuide: TYPE1CAPACITY, the furnace's capacity as HOT2000 sized it (HEATSYSSIZEOP 1), taken as its heat out; a furnace with a continuous pilot, 80 % steady-state efficiency"]
+  },
+  "thermostat": {
+    "heat_setpoint": ["21 degC", "?", "guess"]
+  },
+  "appliances": ["catalogue/parts/fridge-150W.json", "catalogue/parts/plug-loads-400W.json", "catalogue/parts/lights-200W.json"]
+}

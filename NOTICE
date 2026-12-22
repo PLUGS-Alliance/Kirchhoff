@@ -1,2 +1,20 @@
 Kirchhoff
 Copyright 2026 PLUGS Alliance Canada
+
+The home crate (home/) ports the house of GridLAB-D's residential module (residential/house_e.cpp, version 5.3.0):
+its equivalent thermal parameters, their defaults, and its thermostat's timing. The equations were written again in
+Rattle; no code was copied.
+GridLAB-D Version 5.3
+Copyright (C) 2004-2024 Battelle Memorial Institute
+All Rights Reserved
+GridLAB-D's licence, with its conditions and disclaimers, is in home/GRIDLABD-LICENSE.
+
+Calgary's weather (conditions/weather/epw/CAN_AB_CALGARY-INTL-A_3031092_CWEC.epw) is the Canadian Weather Year for
+Energy Calculation (CWEC) 2023, from Environment and Climate Change Canada and Natural Resources Canada.
+Contains information licensed under the Open Government Licence – Canada.
+https://open.canada.ca/en/open-government-licence-canada
+
+The house in places/houses/energuide-calgary-1979-two-storey.json is taken from Natural Resources Canada's EnerGuide
+Rating System open data (open.canada.ca/data/en/dataset/0a7619fd-2ffe-44b5-9027-3dfcec0866fd).
+Contains information licensed under the Open Government Licence – Canada.
+https://open.canada.ca/en/open-government-licence-canada

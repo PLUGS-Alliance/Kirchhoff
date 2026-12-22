@@ -1,0 +1,136 @@
+{
+ "about": "Electricity made, and sent between provinces, in 2025: what the films' province and country shots draw. Published figures and not a Kirchhoff run. In MWh. Statistics Canada gives each province's own deliveries and receipts and not who sent to whom, so the films draw no flow from one province to another. A row that the table leaves empty is left out here.",
+ "source": {
+  "by": "Statistics Canada",
+  "table": "25-10-0021-01",
+  "title": "Electric power, electric utilities and industry, annual supply and disposition",
+  "year": 2025,
+  "state": "preliminary",
+  "released": "2026-10-16",
+  "read": "2026-12-21, from its data service: https://www150.statcan.gc.ca/t1/wds/rest/getDataFromCubePidCoordAndLatestNPeriods",
+  "rows": {
+   "generated": "Total generation of electricity",
+   "to_provinces": "Total interprovincial deliveries of electricity",
+   "from_provinces": "Total interprovincial receipts of electricity",
+   "to_us": "Total exports of electricity to the United States",
+   "from_us": "Total imports of electricity from the United States"
+  }
+ },
+ "canada": {
+  "generated": 639456390,
+  "to_us": 31886272,
+  "from_us": 25493743
+ },
+ "sums": {
+  "about": "added up here from the provinces: the table has no such row for Canada",
+  "to_provinces": 47488538,
+  "from_provinces": 47488538
+ },
+ "provinces": [
+  {
+   "name": "Newfoundland and Labrador",
+   "short": "NL",
+   "generated": 37072149,
+   "to_us": 920992,
+   "from_provinces": 22429,
+   "from_us": 463,
+   "to_provinces": 24661804
+  },
+  {
+   "name": "Prince Edward Island",
+   "short": "PE",
+   "generated": 737581,
+   "from_provinces": 1367062,
+   "to_provinces": 311360
+  },
+  {
+   "name": "Nova Scotia",
+   "short": "NS",
+   "generated": 9691888,
+   "to_us": 0,
+   "from_provinces": 2213151,
+   "from_us": 153189,
+   "to_provinces": 0
+  },
+  {
+   "name": "New Brunswick",
+   "short": "NB",
+   "generated": 12943073,
+   "to_us": 2130206,
+   "from_provinces": 5178343,
+   "from_us": 278254,
+   "to_provinces": 1633792
+  },
+  {
+   "name": "Quebec",
+   "short": "QC",
+   "generated": 195087427,
+   "to_us": 4192156,
+   "from_provinces": 32380624,
+   "from_us": 7500990,
+   "to_provinces": 6440992
+  },
+  {
+   "name": "Ontario",
+   "short": "ON",
+   "generated": 173140871,
+   "to_us": 12251166,
+   "from_provinces": 1664644,
+   "from_us": 2087480,
+   "to_provinces": 9749203
+  },
+  {
+   "name": "Manitoba",
+   "short": "MB",
+   "generated": 26562603,
+   "to_us": 3447000,
+   "from_provinces": 86711,
+   "from_us": 4931805,
+   "to_provinces": 1909772
+  },
+  {
+   "name": "Saskatchewan",
+   "short": "SK",
+   "generated": 25166798,
+   "to_us": 1344777,
+   "from_provinces": 1815215,
+   "from_us": 59634,
+   "to_provinces": 130844
+  },
+  {
+   "name": "Alberta",
+   "short": "AB",
+   "generated": 91706124,
+   "to_us": 982949,
+   "from_provinces": 380091,
+   "from_us": 328422,
+   "to_provinces": 2396104
+  },
+  {
+   "name": "British Columbia",
+   "short": "BC",
+   "generated": 65516412,
+   "to_us": 6617026,
+   "from_provinces": 2380268,
+   "from_us": 10153506,
+   "to_provinces": 254667
+  },
+  {
+   "name": "Yukon",
+   "short": "YT",
+   "generated": 549835
+  },
+  {
+   "name": "Northwest Territories",
+   "short": "NT",
+   "generated": 691403,
+   "from_provinces": 0,
+   "to_provinces": 0
+  },
+  {
+   "name": "Nunavut",
+   "short": "NU",
+   "generated": 590226
+  }
+ ]
+}

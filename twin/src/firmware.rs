@@ -2,6 +2,7 @@
 
 use crate::findings::{most, note};
 use crate::plan::{self, Plan};
+use crate::rig::{self, Begins, Event, PinRow, AS_DESIGNED, PIN_NETS};
 use crate::profile;
 use crate::soc::{self, Booted, Joined, Pins, Start};
 use crate::trip::save;
@@ -687,3 +688,128 @@ pub fn station(device: &Device, out: &str, firmware: &str) -> Result<bool, Strin
 
 /// The kernel's tasks, the one that only sleeps among them.
 const TASKS: u32 = 4;
+
+// What the film shows (film/README.md). Three runs of the real program on the chip's model, each with a row for each change
+// of what the chip drives. They judge nothing that the stations judge; they refuse to write a run in which the chip did
+// something that the firmware station would refuse.
+
+/// The rows of a pin log as a file: the time in seconds, then 0 or 1 for each net.
+fn pin_text(rows: &Vec<PinRow>) -> String {
+    let mut text = format!("seconds,{}\n", PIN_NETS.join(","));
+    for row in rows {
+        text.push_str(&round(row.time, 6));
+        for k in 0..PIN_NETS.len() {
+            text.push_str(if row.bits >> k & 1 == 1 { ",1" } else { ",0" });
+        }
+        text.push('\n');
+    }
+    text
+}
+
+fn sound(faults: Vec<String>) -> Result<bool, String> {
+    if faults.is_empty() { Ok(true) } else { Err(format!("this run is not one to show: {}", faults.join("; "))) }
+}
+
+/// From the moment when power comes on: the start, then the five minutes of good mains, and a little after. No circuit is
+/// around the chip, only good mains at its pins.
+pub fn film_wait(device: &Device, out: &str, firmware: &str) -> Result<bool, String> {
+    let plan = plan::read(device)?;
+    let set = plan::settings(device, &plan)?;
+    let booted = soc::load(device, &plan, firmware)?;
+    let before = booted.chip.seconds();
+    let mut quiet = Quiet::new(&plan, &set, &booted, 11);
+    let (mut rows, mut driven): (Vec<PinRow>, u32) = (Vec::new(), u32::MAX);
+    let mut ran = None;
+    while quiet.time < plan.rules.wait * 1.03 {
+        quiet.step(&plan);
+        let bits = rig::pin_bits(&quiet.joined.chip.out());
+        if bits != driven {
+            driven = bits;
+            rows.push(PinRow { time: before + quiet.time, bits });
+        }
+        if ran.is_none() && quiet.joined.chip.out().run {
+            ran = Some(before + quiet.time);
+        }
+        if let Some(at) = ran {
+            if before + quiet.time > at + 0.1 {
+                break;
+            }
+        }
+    }
+    let mut faults = Vec::new();
+    quiet.joined.seen.judge(&booted, &mut faults);
+    match ran {
+        Some(at) => println!("power on at 0 s, the drivers run at {} s, {} changes of the pins, {} ticks", round(at, 3), rows.len(), quiet.joined.seen.ticks),
+        None => faults.push(String::from("the drivers never ran")),
+    }
+    save(out, "wait-pins.csv", &pin_text(&rows))?;
+    sound(faults)
+}
+
+/// The end of the wait, the relays' trials, the relays closing, and the whole slow rise to full power, with the power stage,
+/// the mains and a house's load around the chip. The program is set to the end of its wait, as the relay station sets it.
+pub fn film_start(device: &Device, out: &str, firmware: &str) -> Result<bool, String> {
+    let ramp = device.si("control.ramp", Quantity::Time)?;
+    let done = filmed(device, firmware, ramp + 12.0, false, |case| case.begins = Begins::Waiting)?;
+    // Five minutes of the bridge's switches would be 36,000 rows of the same beat, which the runs of `film_wave` show. Here
+    // the four are left out, and a row stays only where the lamp, the drivers' leave or a relay changed.
+    let beat = 0b1111_0000;
+    let mut rows: Vec<PinRow> = Vec::new();
+    for row in &done.pins {
+        let bits = row.bits & !beat;
+        if rows.last().map_or(true, |last| last.bits != bits) {
+            rows.push(PinRow { time: row.time, bits });
+        }
+    }
+    save(out, "start-pins.csv", &pin_text(&rows))?;
+    let mut text = String::from("seconds,watts\n");
+    for (k, watts) in done.powers.iter().enumerate() {
+        text.push_str(&format!("{},{}\n", round((k + 1) as f64 * 0.1, 1), round(*watts, 2)));
+    }
+    save(out, "start-power.csv", &text)?;
+    let mut text = String::from("seconds,contact,volts between the lines\n");
+    for (at, which, volts) in &done.closings {
+        text.push_str(&format!("{},{},{}\n", round(*at, 6), if *which == 0 { "line" } else { "neutral" }, round(*volts, 2)));
+    }
+    save(out, "start-contacts.csv", &text)?;
+    Ok(true)
+}
+
+/// The first second and a half of the same start, and six cycles at full power, each with the waves at the outlet.
+pub fn film_wave(device: &Device, out: &str, firmware: &str) -> Result<bool, String> {
+    for (name, ends) in [("first", 1.5), ("full", 0.25)] {
+        let first = name == "first";
+        let done = filmed(device, firmware, ends, true, |case| if first { case.begins = Begins::Waiting })?;
+        save(out, &format!("{}-pins.csv", name), &pin_text(&done.pins))?;
+        let mut text = String::from("seconds,volts,amperes,link volts\n");
+        for row in &done.trace {
+            text.push_str(&format!("{},{},{},{}\n", round(row[0], 6), round(row[1], 2), round(row[2], 3), round(row[5], 2)));
+        }
+        save(out, &format!("{}-wave.csv", name), &text)?;
+    }
+    Ok(true)
+}
+
+fn filmed<F: Fn(&mut rig::Case)>(device: &Device, firmware: &str, ends: f64, trace: bool, change: F) -> Result<rig::Outcome, String> {
+    if firmware.is_empty() {
+        return Err(String::from("this run needs the program's folder: without the chip there are no pins"));
+    }
+    let plan = plan::read_with(device, firmware)?;
+    let set = plan::settings(device, &plan)?;
+    let mut case = rig::plain(&plan, Event::None, ends, 11, AS_DESIGNED);
+    change(&mut case);
+    let done = rig::run_logged(&plan, &set, &case, trace, 5, true);
+    let mut faults = Vec::new();
+    if let Some(booted) = &plan.chip {
+        done.chip.judge(booted, &mut faults);
+    }
+    if done.tripped.is_some() {
+        faults.push(String::from("the program let go"));
+    }
+    println!("{} s: {} changes of the pins, {} ticks, the drivers first ran at {} s", round(ends, 2), done.pins.len(), done.chip.ticks, match done.began {
+        Some(at) => round(at, 4),
+        None => String::from("no"),
+    });
+    sound(faults)?;
+    Ok(done)
+}

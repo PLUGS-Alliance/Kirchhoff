@@ -1,0 +1,17 @@
+load("@rattle//bazel:rules.bzl", "rattle_binary")
+
+# It starts Rust's assembler and Renode through //run, which calls the C library, so no proof covers it.
+# All that it decides with is in //cortexcheck/core.
+rattle_binary(
+    name = "cortexcheck",
+    cc_deps = [],
+    o3 = True,
+    proved = False,
+    deps = [
+        "//cortex",
+        "//cortexcheck/core:cortexcheck_core",
+        "//json",
+        "//run",
+        "@rattle//library/std",
+    ],
+)

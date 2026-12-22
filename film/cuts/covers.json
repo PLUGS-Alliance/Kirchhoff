@@ -1,0 +1,12 @@
+{
+ "about": "The cover stills of the two films, one frame each: at 2 and at 8 seconds. The keys are kirchhoff.json's.",
+ "title": "Cover stills",
+ "most_seconds": 60,
+ "clips": [
+  {"id": "kirchhoff", "seconds": 4, "shot": {"level": "board", "from": 10.98, "to": 10.99}, "middle": true, "raise": 0.16, "lines": [0, 4],
+   "camera": [{"at": 0, "on": "board", "turn": -20, "up": 42, "far": 2.6}, {"at": 1, "on": "board", "turn": -10, "up": 42, "far": 2.6}],
+   "say": [{"at": 0, "size": 104, "big": "From one chip to a street, before anyone builds it"}]},
+  {"id": "plugs", "seconds": 8, "shot": {"level": "feeder", "from": 1, "to": 6},
+   "say": [{"at": 0, "size": 104, "big": "Energy that homes control"}]}
+ ]
+}

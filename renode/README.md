@@ -15,6 +15,8 @@ sh renode/check.sh RENODE FIRMWARE_FOLDER [SECONDS]
 - **The program** now clears the count before it starts the timer, as Arm's manual asks. It also clears the lowest bit of each task's first address before it puts it in the task's frame. A return from an exception to an odd address is left open by the manual, and neither emulator checks it.
 - **Our model** now takes the largest count until the program writes one, and puts "the kernel's timer starts with its count never cleared" on its list of misuse. A return from an exception to an odd address goes on that list too. Each has a planted fault in `tests/firmware-faults.json`, which [`firmware_planted/`](../firmware_planted/README.md) plants, and both are caught.
 
+On 21 December 2026 the script expected HOLD 4 and failed a sound program: since the settings profiles came, a chip that isn't locked also has none, so HOLD is 4 + 8 = 12. The script now asks for 12.
+
 With the fixed program, over 2 simulated seconds on Renode:
 
 | | Renode | `chip/` |

@@ -167,8 +167,8 @@ bazel-bin/twin/twin devices/micro-inverter.json:hydro-quebec trip-quick out/hydr
 The exit code is 0 for a pass, 1 for a fail, and 2 if the station couldn't work. To plant faults in the stations:
 
 ```bash
-bazel build --disk_cache=$HOME/.cache/kirchhoff-disk-cache //spoil //firmware_planted
+bazel build --disk_cache=$HOME/.cache/kirchhoff-disk-cache //spoil //firmware_planted //cortexcheck
 bazel-bin/spoil/spoil bazel-bin/twin/twin schematic
 ```
 
-The same program takes `board`, `circuit` and `devices`. `bazel-bin/firmware_planted/firmware_planted bazel-bin/twin/twin OUT` plants faults in the program, and takes about an hour. `bazel-bin/planted/control OUT` plants them in the control code, and builds a twin for each. The stations `trip-planted`, `factory-planted` and `heat-planted` plant their own.
+The same program takes `board`, `circuit` and `devices`. `bazel-bin/firmware_planted/firmware_planted bazel-bin/twin/twin bazel-bin/cortexcheck/cortexcheck OUT` plants faults in the program, and takes about an hour. `bazel-bin/planted/control OUT` plants them in the control code, and builds a twin for each. The stations `trip-planted`, `factory-planted` and `heat-planted` plant their own.

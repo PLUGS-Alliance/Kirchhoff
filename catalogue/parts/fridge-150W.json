@@ -1,0 +1,10 @@
+{
+  "about": "A refrigerator, as one steady load: its compressor's cycles are not modelled. All of its power ends as heat in the house.",
+  "sources": {
+    "guess": "our guess for the home check, 20 December 2026, not a measured appliance"
+  },
+  "kind": "appliance",
+  "name": "fridge",
+  "power": ["150 W", "?", "guess"],
+  "heat_fraction": ["100 %", "?", "guess"]
+}

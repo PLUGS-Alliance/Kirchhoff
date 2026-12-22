@@ -1,0 +1,344 @@
+{
+ "load_before": [
+  84.806640625,
+  62.1044921875,
+  48.216796875
+ ],
+ "load_after": [
+  110.18115234375,
+  86.81298828125,
+  62.1865234375
+ ],
+ "rows": [
+  {
+   "run": "one thread",
+   "ms": 3758,
+   "all_ms": [
+    3758,
+    4040
+   ],
+   "cpu_s": 2.06,
+   "home_seconds": 47923200,
+   "ns_a_home_second": 78.417,
+   "cpu_ns_a_home_second": 43.054,
+   "said": "one threads 1 seconds 46800 ms 3758 digest e789209b792a7e06 peak 3490460 trough -1928553 low 1054698 high 1091800 trips 904"
+  },
+  {
+   "run": "one thread, matrix",
+   "ms": 881,
+   "all_ms": [
+    1168,
+    881
+   ],
+   "cpu_s": 0.49,
+   "home_seconds": 7372800,
+   "ns_a_home_second": 119.493,
+   "cpu_ns_a_home_second": 66.1,
+   "said": "matrix threads 1 seconds 7200 ms 1168 digest 6f018542b4604e56 peak 2565854 trough 1286947 low 1058977 high 1077414 trips 0"
+  },
+  {
+   "run": "in step, 2 threads",
+   "ms": 444,
+   "all_ms": [
+    466,
+    444
+   ],
+   "cpu_s": 0.1,
+   "home_seconds": 1843200,
+   "ns_a_home_second": 240.885,
+   "cpu_ns_a_home_second": 54.558,
+   "said": "step threads 2 seconds 1800 ms 466 digest 0577eeb7b36a7f41 meetings 1800"
+  },
+  {
+   "run": "in step, 4 threads",
+   "ms": 321,
+   "all_ms": [
+    321,
+    406
+   ],
+   "cpu_s": 0.12,
+   "home_seconds": 1843200,
+   "ns_a_home_second": 174.154,
+   "cpu_ns_a_home_second": 62.542,
+   "said": "step threads 4 seconds 1800 ms 321 digest 0577eeb7b36a7f41 meetings 1800"
+  },
+  {
+   "run": "in step, 8 threads",
+   "ms": 606,
+   "all_ms": [
+    651,
+    606
+   ],
+   "cpu_s": 0.15,
+   "home_seconds": 1843200,
+   "ns_a_home_second": 328.776,
+   "cpu_ns_a_home_second": 80.824,
+   "said": "step threads 8 seconds 1800 ms 651 digest 0577eeb7b36a7f41 meetings 1800"
+  },
+  {
+   "run": "in step, 16 threads",
+   "ms": 1176,
+   "all_ms": [
+    1288,
+    1176
+   ],
+   "cpu_s": 0.21,
+   "home_seconds": 1843200,
+   "ns_a_home_second": 638.021,
+   "cpu_ns_a_home_second": 115.364,
+   "said": "step threads 16 seconds 1800 ms 1288 digest 0577eeb7b36a7f41 meetings 1800"
+  },
+  {
+   "run": "one thread, to 06:30",
+   "ms": 1104,
+   "all_ms": [
+    1104,
+    1429
+   ],
+   "cpu_s": 0.96,
+   "home_seconds": 23961600,
+   "ns_a_home_second": 46.074,
+   "cpu_ns_a_home_second": 40.001,
+   "said": "one threads 1 seconds 23400 ms 1104 digest 752d0d629e26ce0c peak 3490460 trough 1286947 low 1054698 high 1077414 trips 0"
+  },
+  {
+   "run": "one: windows 600 s, 1 threads",
+   "ms": 7480,
+   "all_ms": [
+    7480
+   ],
+   "cpu_s": 5.03,
+   "home_seconds": 23961600,
+   "ns_a_home_second": 312.166,
+   "cpu_ns_a_home_second": 209.776,
+   "said": "window threads 1 seconds 23400 ms 7480 digest 752d0d629e26ce0c windows 39 rounds 164 most 7 runs 2619 bytes 37713600"
+  },
+  {
+   "run": "one: windows 60 s, 8 threads",
+   "ms": 5738,
+   "all_ms": [
+    5738
+   ],
+   "cpu_s": 4.83,
+   "home_seconds": 23961600,
+   "ns_a_home_second": 239.466,
+   "cpu_ns_a_home_second": 201.681,
+   "said": "window threads 8 seconds 23400 ms 5738 digest 752d0d629e26ce0c windows 390 rounds 1345 most 7 runs 21436 bytes 30867840"
+  },
+  {
+   "run": "one: windows 600 s, 8 threads",
+   "ms": 2869,
+   "all_ms": [
+    2869
+   ],
+   "cpu_s": 5.02,
+   "home_seconds": 23961600,
+   "ns_a_home_second": 119.733,
+   "cpu_ns_a_home_second": 209.568,
+   "said": "window threads 8 seconds 23400 ms 2869 digest 752d0d629e26ce0c windows 39 rounds 164 most 7 runs 2619 bytes 37713600"
+  },
+  {
+   "run": "one: windows 3600 s, 8 threads",
+   "ms": 2979,
+   "all_ms": [
+    2979
+   ],
+   "cpu_s": 5.84,
+   "home_seconds": 23961600,
+   "ns_a_home_second": 124.324,
+   "cpu_ns_a_home_second": 243.841,
+   "said": "window threads 8 seconds 23400 ms 2979 digest 752d0d629e26ce0c windows 7 rounds 34 most 7 runs 541 bytes 43977600"
+  },
+  {
+   "run": "one-long: windows 600 s, 1 threads",
+   "ms": 21445,
+   "all_ms": [
+    21445
+   ],
+   "cpu_s": 13.52,
+   "home_seconds": 23961600,
+   "ns_a_home_second": 894.974,
+   "cpu_ns_a_home_second": 564.192,
+   "said": "window threads 1 seconds 23400 ms 21445 digest 0b1f9403dcc6a076 windows 39 rounds 434 most 18 runs 6924 bytes 99705600"
+  },
+  {
+   "run": "one-long: windows 60 s, 8 threads",
+   "ms": 23566,
+   "all_ms": [
+    23566
+   ],
+   "cpu_s": 13.3,
+   "home_seconds": 23961600,
+   "ns_a_home_second": 983.49,
+   "cpu_ns_a_home_second": 554.848,
+   "said": "window threads 8 seconds 23400 ms 23566 digest 0b1f9403dcc6a076 windows 390 rounds 3173 most 13 runs 50573 bytes 72825120"
+  },
+  {
+   "run": "one-long: windows 600 s, 8 threads",
+   "ms": 14773,
+   "all_ms": [
+    14773
+   ],
+   "cpu_s": 14.09,
+   "home_seconds": 23961600,
+   "ns_a_home_second": 616.528,
+   "cpu_ns_a_home_second": 588.226,
+   "said": "window threads 8 seconds 23400 ms 14773 digest 0b1f9403dcc6a076 windows 39 rounds 434 most 18 runs 6924 bytes 99705600"
+  },
+  {
+   "run": "one-long: windows 3600 s, 8 threads",
+   "ms": 19054,
+   "all_ms": [
+    19054
+   ],
+   "cpu_s": 16.84,
+   "home_seconds": 23961600,
+   "ns_a_home_second": 795.189,
+   "cpu_ns_a_home_second": 702.756,
+   "said": "window threads 8 seconds 23400 ms 19054 digest 0b1f9403dcc6a076 windows 7 rounds 100 most 20 runs 1596 bytes 125496000"
+  },
+  {
+   "run": "16 feeders, 1 threads",
+   "ms": 14888,
+   "all_ms": [
+    14888,
+    25783
+   ],
+   "cpu_s": 5.19,
+   "home_seconds": 117964800,
+   "ns_a_home_second": 126.207,
+   "cpu_ns_a_home_second": 43.985,
+   "said": "many threads 1 seconds 7200 ms 14888 digest 1eb23bc4d186aec9 feeders 16"
+  },
+  {
+   "run": "16 feeders, 4 threads",
+   "ms": 4686,
+   "all_ms": [
+    9455,
+    4686
+   ],
+   "cpu_s": 4.76,
+   "home_seconds": 117964800,
+   "ns_a_home_second": 39.724,
+   "cpu_ns_a_home_second": 40.326,
+   "said": "many threads 4 seconds 7200 ms 9455 digest 1eb23bc4d186aec9 feeders 16"
+  },
+  {
+   "run": "16 feeders, 8 threads",
+   "ms": 15304,
+   "all_ms": [
+    15304,
+    16227
+   ],
+   "cpu_s": 16.14,
+   "home_seconds": 383385600,
+   "ns_a_home_second": 39.918,
+   "cpu_ns_a_home_second": 42.09,
+   "said": "many threads 8 seconds 23400 ms 15304 digest 4ae5ac0d2a9ac41d feeders 16"
+  },
+  {
+   "run": "16 feeders, 16 threads",
+   "ms": 9775,
+   "all_ms": [
+    11501,
+    9775
+   ],
+   "cpu_s": 16.8,
+   "home_seconds": 383385600,
+   "ns_a_home_second": 25.497,
+   "cpu_ns_a_home_second": 43.81,
+   "said": "many threads 16 seconds 23400 ms 11501 digest 4ae5ac0d2a9ac41d feeders 16"
+  },
+  {
+   "run": "GPU, 1 feeders",
+   "ms": 407,
+   "all_ms": [
+    407,
+    1179
+   ],
+   "cpu_s": 0.46,
+   "home_seconds": 47923200,
+   "ns_a_home_second": 8.493,
+   "cpu_ns_a_home_second": 9.546,
+   "said": "gpu tree seconds 46800 ms 407 digest 9e9e707af5364279 feeders 1"
+  },
+  {
+   "run": "GPU, 16 feeders",
+   "ms": 750,
+   "all_ms": [
+    750,
+    1050
+   ],
+   "cpu_s": 0.47,
+   "home_seconds": 766771200,
+   "ns_a_home_second": 0.978,
+   "cpu_ns_a_home_second": 0.611,
+   "said": "gpu tree seconds 46800 ms 750 digest da52d4b74637f422 feeders 16"
+  },
+  {
+   "run": "GPU, 32 feeders",
+   "ms": 1981,
+   "all_ms": [
+    2011,
+    1981
+   ],
+   "cpu_s": 0.49,
+   "home_seconds": 1533542400,
+   "ns_a_home_second": 1.292,
+   "cpu_ns_a_home_second": 0.319,
+   "said": "gpu tree seconds 46800 ms 2011 digest 870b60fb5a1a5086 feeders 32"
+  },
+  {
+   "run": "GPU, 64 feeders",
+   "ms": 1169,
+   "all_ms": [
+    2315,
+    1169
+   ],
+   "cpu_s": 0.52,
+   "home_seconds": 3067084800,
+   "ns_a_home_second": 0.381,
+   "cpu_ns_a_home_second": 0.169,
+   "said": "gpu tree seconds 46800 ms 2315 digest 3f364584c2f478a1 feeders 64"
+  },
+  {
+   "run": "GPU, 64 feeders, matrix",
+   "ms": 2670,
+   "all_ms": [
+    2670,
+    2760
+   ],
+   "cpu_s": 0.69,
+   "home_seconds": 3067084800,
+   "ns_a_home_second": 0.871,
+   "cpu_ns_a_home_second": 0.224,
+   "said": "gpu matrix seconds 46800 ms 2670 digest 3f364584c2f478a1 feeders 64"
+  },
+  {
+   "run": "WebAssembly, one thread",
+   "ms": 3323,
+   "all_ms": [
+    19701,
+    3323
+   ],
+   "cpu_s": 2.31,
+   "home_seconds": 47923200,
+   "ns_a_home_second": 69.34,
+   "cpu_ns_a_home_second": 48.157,
+   "said": "wasm threads 1 seconds 46800 ms 19701 feeders 1"
+  },
+  {
+   "run": "WebAssembly, 16 feeders on 16 threads",
+   "ms": 20899,
+   "all_ms": [
+    21039,
+    20899
+   ],
+   "cpu_s": 36.25,
+   "home_seconds": 766771200,
+   "ns_a_home_second": 27.256,
+   "cpu_ns_a_home_second": 47.271,
+   "said": "wasm threads 16 seconds 46800 ms 21039 feeders 16"
+  }
+ ]
+}

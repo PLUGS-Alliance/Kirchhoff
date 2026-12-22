@@ -1,0 +1,112 @@
+{
+  "about": "Numbers that the home crate and homecheck may write in their code although the same number is a figure of a data file, each with the reason it belongs to the method and not to a house or a test. A number goes on this list only with a reason that would hold for any house and any test.",
+  "small_whole_numbers": {
+    "up_to": 10,
+    "why": "whole numbers up to 10 count and index things in any code: the third part of a date, the arguments of a command, the 2 in a quadratic's root. A limit or a figure that is a small whole number is not caught by this check."
+  },
+  "allowed": [
+    {
+      "value": 3600,
+      "in": ["homecheck/src/year.rs"],
+      "why": "seconds in an hour: the film's year is a row for each hour (homecheck/src/year.rs)"
+    },
+    {
+      "value": 0.5,
+      "in": ["homecheck/src/year.rs"],
+      "why": "the middle of an hour, where the sun's place is worked out for the film's year"
+    },
+    {
+      "value": 0.5,
+      "in": ["home/src/etp.rs", "home/src/run.rs"],
+      "why": "the midpoint of a bisection (home/src/etp.rs), and half a deadband"
+    },
+    {
+      "value": 0.01,
+      "in": ["homecheck/src/figure.rs"],
+      "why": "a per cent, and a centimetre, in the unit table (homecheck/src/figure.rs)"
+    },
+    {
+      "value": 0.001,
+      "in": ["homecheck/src/figure.rs"],
+      "why": "a millimetre in the unit table"
+    },
+    {
+      "value": 0.001,
+      "in": ["homecheck/src/figure.rs"],
+      "why": "a millisecond in the unit table"
+    },
+    {
+      "value": 1e-06,
+      "in": ["homecheck/src/figure.rs"],
+      "why": "a microsecond in the unit table"
+    },
+    {
+      "value": 60,
+      "in": ["homecheck/src/figure.rs", "homecheck/src/case.rs"],
+      "why": "seconds in a minute and minutes in an hour, in the unit table and the calendar (homecheck/src/case.rs)"
+    },
+    {
+      "value": 3600,
+      "in": ["home/src/gld.rs", "homecheck/src/case.rs"],
+      "why": "seconds in an hour, in GridLAB-D's units (home/src/gld.rs) and the calendar"
+    },
+    {
+      "value": 86400,
+      "in": ["homecheck/src/case.rs"],
+      "why": "seconds in a day, in the calendar"
+    },
+    {
+      "value": 100,
+      "in": ["homecheck/src/case.rs"],
+      "why": "the Gregorian calendar's century rule, in Howard Hinnant's day count (homecheck/src/case.rs)"
+    },
+    {
+      "value": 400,
+      "in": ["homecheck/src/case.rs"],
+      "why": "the Gregorian calendar's 400-year era, in Howard Hinnant's day count"
+    },
+    {
+      "value": 19,
+      "in": ["homecheck/src/case.rs"],
+      "why": "the length of GridLAB-D's clock text, YYYY-MM-DD hh:mm:ss (homecheck/src/case.rs)"
+    },
+    {
+      "value": 200,
+      "in": ["home/src/etp.rs"],
+      "why": "the most turns a search for a crossing takes before it gives up (home/src/etp.rs), a guard on the loop"
+    },
+    {
+      "value": 24,
+      "in": ["homecheck/src/epw.rs", "homecheck/src/case.rs", "homecheck/src/figure.rs"],
+      "why": "hours in a day, in the calendar and the EPW reader"
+    },
+    {
+      "value": 28,
+      "in": ["homecheck/src/epw.rs"],
+      "why": "days in February of a year that is not a leap year"
+    },
+    {
+      "value": 30,
+      "in": ["homecheck/src/epw.rs"],
+      "why": "days in April, June, September and November"
+    },
+    {
+      "value": 31,
+      "in": ["homecheck/src/epw.rs"],
+      "why": "days in the other months"
+    },
+    {
+      "value": 365,
+      "in": ["homecheck/src/case.rs"],
+      "why": "days in a year that is not a leap year, in Howard Hinnant's day count"
+    },
+    {"value": 365, "in": ["home/src/sun.rs"], "why": "days in a year, in Cooper's declination and the equation of time's Fourier fit (home/src/sun.rs), as GridLAB-D's climate writes them"},
+    {"value": 60, "in": ["home/src/sun.rs"], "why": "minutes in an hour, turning the equation of time from minutes to hours"},
+    {"value": 30, "in": ["home/src/sun.rs"], "why": "the days of April, June, September and November, in the calendar of a year of 365 days"},
+    {"value": 3600, "in": ["home/src/sun.rs"], "why": "seconds in an hour, turning a sky's clock to hours"},
+    {"value": 20, "in": ["homecheck/src/epw.rs"], "why": "the place of the wind's direction in an EPW line, counted from 0 (EnergyPlus's weather format)"},
+    {"value": 21, "in": ["homecheck/src/epw.rs"], "why": "the place of the wind's speed in an EPW line, counted from 0"},
+    {"value": 22, "in": ["homecheck/src/epw.rs"], "why": "the place of the total sky cover in an EPW line, counted from 0"},
+    {"value": 100, "in": ["homecheck/src/tmy3.rs"], "why": "pascals in a millibar, from EPW's pressure to TMY3's"}
+  ]
+}

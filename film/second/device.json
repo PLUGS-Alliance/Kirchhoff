@@ -1,0 +1,271 @@
+{
+ "name": "plug-in-meter-made",
+ "about": "A made device of another class, a plug-in meter that can switch its outlet. It exists only to show that the viewer loads a device it has not seen. No figure in it is from a real part.",
+ "rating": {
+  "power": "1500 W"
+ },
+ "types": {
+  "controller": {
+   "part": "MADE-MCU-16",
+   "maker": "Made up",
+   "source": "made for this test",
+   "mark": "?",
+   "land": "SOIC-16",
+   "pins": [
+    {
+     "pin": "1",
+     "name": "VDD",
+     "role": "power_in"
+    },
+    {
+     "pin": "2",
+     "name": "VSS",
+     "role": "passive"
+    },
+    {
+     "pin": "3",
+     "name": "P0",
+     "role": "output"
+    },
+    {
+     "pin": "4",
+     "name": "P1",
+     "role": "output"
+    },
+    {
+     "pin": "5",
+     "name": "P2",
+     "role": "input"
+    },
+    {
+     "pin": "6",
+     "name": "P3",
+     "role": "input"
+    }
+   ]
+  },
+  "meter": {
+   "part": "MADE-METER-8",
+   "maker": "Made up",
+   "source": "made for this test",
+   "mark": "?",
+   "land": "SOIC-8",
+   "pins": [
+    {
+     "pin": "1",
+     "name": "OUT",
+     "role": "output"
+    },
+    {
+     "pin": "2",
+     "name": "IN",
+     "role": "input"
+    }
+   ]
+  },
+  "led": {
+   "part": "MADE-LED",
+   "maker": "Made up",
+   "source": "made for this test",
+   "mark": "?",
+   "land": "0603",
+   "pins": [
+    {
+     "pin": "1",
+     "name": "K",
+     "role": "passive"
+    },
+    {
+     "pin": "2",
+     "name": "A",
+     "role": "passive"
+    }
+   ]
+  },
+  "relay": {
+   "part": "MADE-RELAY",
+   "maker": "Made up",
+   "source": "made for this test",
+   "mark": "?",
+   "land": "relay-1a",
+   "pins": []
+  },
+  "fet-small": {
+   "part": "MADE-FET",
+   "maker": "Made up",
+   "source": "made for this test",
+   "mark": "?",
+   "land": "SOT-23",
+   "pins": []
+  },
+  "resistor": {
+   "part": "MADE-R",
+   "maker": "Made up",
+   "source": "made for this test",
+   "mark": "?",
+   "land": "0603",
+   "pins": []
+  },
+  "supply": {
+   "part": "MADE-3V3",
+   "maker": "Made up",
+   "source": "made for this test",
+   "mark": "?",
+   "land": "module",
+   "pins": []
+  },
+  "terminal": {
+   "part": "MADE-T2",
+   "maker": "Made up",
+   "source": "made for this test",
+   "mark": "?",
+   "land": "terminal-2",
+   "pins": []
+  }
+ },
+ "nets": [
+  {
+   "name": "L",
+   "kind": "low"
+  },
+  {
+   "name": "N",
+   "kind": "low"
+  },
+  {
+   "name": "LS",
+   "kind": "low"
+  },
+  {
+   "name": "LOUT",
+   "kind": "low"
+  },
+  {
+   "name": "V33",
+   "kind": "low"
+  },
+  {
+   "name": "GND",
+   "kind": "low"
+  },
+  {
+   "name": "LED",
+   "kind": "low"
+  },
+  {
+   "name": "LEDA",
+   "kind": "low"
+  },
+  {
+   "name": "RL1",
+   "kind": "low"
+  },
+  {
+   "name": "KD",
+   "kind": "low"
+  },
+  {
+   "name": "PULSE",
+   "kind": "low"
+  }
+ ],
+ "parts": {
+  "J1": {
+   "type": "terminal",
+   "value": "mains",
+   "pins": {
+    "1": "L",
+    "2": "N"
+   }
+  },
+  "J2": {
+   "type": "terminal",
+   "value": "outlet",
+   "pins": {
+    "1": "LOUT",
+    "2": "N"
+   }
+  },
+  "K1": {
+   "type": "relay",
+   "value": "16 A",
+   "pins": {
+    "A1": "V33",
+    "A2": "KD",
+    "COM": "LS",
+    "NO": "LOUT"
+   }
+  },
+  "R1": {
+   "type": "resistor",
+   "value": "1 mohm",
+   "pins": {
+    "1": "L",
+    "2": "LS"
+   }
+  },
+  "U3": {
+   "type": "supply",
+   "value": "3.3 V",
+   "pins": {
+    "L": "L",
+    "N": "N",
+    "GND": "GND",
+    "OUT": "V33"
+   }
+  },
+  "U2": {
+   "type": "meter",
+   "value": "",
+   "pins": {
+    "OUT": "PULSE",
+    "IN": "LS"
+   }
+  },
+  "U1": {
+   "type": "controller",
+   "value": "",
+   "pins": {
+    "VDD": "V33",
+    "VSS": "GND",
+    "P0": "LED",
+    "P1": "RL1",
+    "P2": "PULSE",
+    "P3": null
+   }
+  },
+  "Q1": {
+   "type": "fet-small",
+   "value": "",
+   "pins": {
+    "G": "RL1",
+    "S": "GND",
+    "D": "KD"
+   }
+  },
+  "R2": {
+   "type": "resistor",
+   "value": "330 ohm",
+   "pins": {
+    "1": "LED",
+    "2": "LEDA"
+   }
+  },
+  "D1": {
+   "type": "led",
+   "value": "green",
+   "pins": {
+    "K": "GND",
+    "A": "LEDA"
+   }
+  },
+  "R3": {
+   "type": "resistor",
+   "value": "10 kohm",
+   "pins": {
+    "1": "RL1",
+    "2": "GND"
+   }
+  }
+ }
+}

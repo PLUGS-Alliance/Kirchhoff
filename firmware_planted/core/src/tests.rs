@@ -1,6 +1,6 @@
 //! The core against tests/firmware.py's own answers, made by Python 3.11.3 on the same values.
 
-use crate::{build_refused, record, station_refused, summary, unescaped, Case};
+use crate::{both, build_refused, record, station_refused, summary, unescaped, Case};
 
 fn case(name: &str, faulty: bool) -> Case {
     Case { name: String::from(name), faulty, edits: Vec::new(), level: None, device: None, board: None }
@@ -25,6 +25,15 @@ fn a_station_s_words_are_read_as_python_reads_them() {
     assert!(station_refused("trip-quick", "nothing here\ntwin: cannot read\n").as_str() == "trip-quick: twin: cannot read");
     assert!(station_refused("firmware", " twin: not at the start\n").as_str() == "firmware: it stopped");
     assert!(station_refused("firmware", "a fault: fault: twice\r\nb").as_str() == "firmware: a twice");
+}
+
+#[test]
+fn either_check_can_refuse_a_program() {
+    let (one, other) = (Some(String::from("firmware: a")), Some(String::from("cortex: b")));
+    assert!(both(None, None).is_none());
+    assert!(both(one.clone(), None).as_deref() == Some("firmware: a"));
+    assert!(both(None, other.clone()).as_deref() == Some("cortex: b"));
+    assert!(both(one, other).as_deref() == Some("firmware: a; cortex: b"));
 }
 
 #[test]

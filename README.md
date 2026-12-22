@@ -2,6 +2,8 @@
 
 Kirchhoff is a circuit board designer with no editor. An agent draws the schematic and the copper through an MCP server, and a person looks at the picture. The server takes an edit only if the checks accept it, and it writes KiCad files only for a board that passes every check. The checks are in [Rattle](https://github.com/anthropics/rattle), a research-preview language that proves code against a written specification.
 
+It is made in the open by [PLUGS Alliance Canada](https://plugsalliance.ca), a not-for-profit that works on home energy devices that are safe for the home, the street and the grid. Whoever sets the test shouldn't be selling to the AI labs or to the device makers, so PLUGS sells neither AI models nor devices.
+
 **Don't order a board from this.** It is a research tool and a first slice. The distances are targets for a test (`rules.json`), not a standard's figures. No qualified person has reviewed the rules or the example.
 
 The same checks now carry a whole device: one file says everything about a micro-inverter, and a row of stations reads it, from the schematic and the firmware to the heat in its box. Read [`twin/README.md`](twin/README.md).
@@ -20,7 +22,7 @@ Everything below is the twin's own calculation. Nothing has been measured on a r
 
 **What the first Bench run showed (20 December).** Four models answered, each with two retries. No first answer passed. The models were near complete on every answer (95 to 100 % of the brief) but broke hard physical limits: a relay closing at the mains peak, a surge past the parts' rating, noise over the limit, voltage left on the plug's blades. After two retries, two of four passed every gate. Each model had one run, and the harness was mended while they answered, so read the order with care.
 
-**The reference does not pass yet.** In the reference run of 21 December, PLUGS's own design fails one gate, the Hydro-Québec island trip, so it scores 0.50 of 1. The Bench is meant to be hard.
+**The reference passes since the evening of 21 December.** In the reference run earlier that day, PLUGS's own design failed one gate, the trip test under Hydro-Québec's settings, and scored 0.4993 of 1. It stayed on for too long in 2 of 214 runs on bad mains, and cut off in 4 of 516 runs on healthy mains. Its longest island was within the limit, at 1.58 s of 2 s. Its page is kept as that run found it. The control code was then mended (gap 28 in [`GAPS.md`](GAPS.md)), and the last full run passes 41 of 41 station runs, so the same sum gives 0.9993. The test of that gate changed the same day too, but the change is not why it passes: the mended program passes the old form as well, with the same 2 of 516 healthy runs cut off, 0.39 % of the 0.5 % allowed. Those two take an instant step of the frequency, which is still open. So is one more test, outside the 41: a jump of the mains on the chip's model under Hydro-Québec, where 2 of 216 healthy steps are cut off, 0.93 %. All of it is a simulation: nothing has been built or measured.
 
 ## What is here
 
@@ -33,15 +35,20 @@ Everything below is the twin's own calculation. Nothing has been measured on a r
 | `firmware/` | The program for the inverter's chip: the proved control code, with drivers, a small kernel and a watchdog round it. Don't run it on mains | Tested on `chip/` |
 | `chip/` | A model of that chip, an STM32G431, which runs the program's bytes | Tested |
 | `renode/` | The same program on Renode, a chip emulator that we didn't write | A check that the program starts |
+| `cortex/`, `chips/` | A Cortex-M4 with its interrupt controller and watchdogs, built from a chip's file. The device doesn't run on it yet | Tested against Renode by `cortexcheck/` on three chips |
 | `server/` | The MCP server | Tested |
 | `drawing/` | The tools, the translation to what the proved crates check, the KiCad and SVG output | Tested |
 | `device/`, `json/` | The reader of a device file | Tested |
 | `layout/` | The search for places and for ways of the copper. The proved crate judges what it finds | Tested |
 | `twin/` | The stations | Tested |
 | `classes/` | One file for each class of device: its stations, facts, worlds, pools and results. Every program finds them there | Checked |
+| `home/`, `homecheck/` | A house with devices in it: GridLAB-D's house, written again in Rattle, and the judge that runs GridLAB-D beside it. [`STACK.md`](STACK.md) maps the rest of the chain, from the circuit to the country | Tested against GridLAB-D 5.3.0. Proved memory-safe only, as the twin is |
+| `homelaw/` | The house's mathematics: the closed form solves its two equations over the real numbers, and its heat ledger holds over any interval. [`home/MATH.md`](home/MATH.md) | Proved, with no axiom |
 | `devices/` | The micro-inverter, with a source for each figure | |
 | `papers/`, `requirements/`, `materials/` | The facts of the device's box, label, declaration and repair guide; what the class asks of it; what it is made of. `papers_build/` and `checks/` read them | Tested, or a check that they are in step |
 | `results/` | What the stations gave for it: the verdicts, the board and the factory files. Don't order it | |
+| `film/` | One viewer from a part to a feeder of 1,024 homes, played from saved runs, and the film drawn from it | Tested. The writer of its scene is proved memory-safe only |
+| `scale/` | A trial of how to cut a feeder's run, and the made feeder that `film/` uses | Tested |
 | `runview/`, `runs/<id>/` | One run's result: its request, its traces, and one page from the score down to each part, net, test, trace and gram | Proved in Rattle: the composite, the bundle and the page's guard. The page's own code is JavaScript |
 | `example/` | A switched 120 V, 15 A outlet, drawn as an agent would | Tested |
 | `tests/` | What the server has to refuse and has to accept, whether KiCad agrees, and whether Rattle refuses planted bugs | Tests |
@@ -168,6 +175,10 @@ The same lines, seen dark in sunlight, led him to his law of thermal radiation. 
 One idea runs through all of it. Things balance. What flows in flows out, and what a body takes in it gives back. Kirchhoff wasn't only a circuit man. He was a bookkeeper of energy, and this project tries to work in that spirit: add up what comes in and what goes out, and don't accept a design until the books balance.
 
 Sources: [MacTutor biography](https://mathshistory.st-andrews.ac.uk/Biographies/Kirchhoff/), [Gustav Kirchhoff on Wikipedia](https://en.wikipedia.org/wiki/Gustav_Kirchhoff), [German Patent and Trade Mark Office](https://www.dpma.de/english/our_office/publications/milestones/greatinventors/gustavrobertkirchhoff/index.html). MacTutor dates the term "black body" to 1862. It is in his paper of 1860, and Newton had used the plain words in 1704.
+
+## Questions, faults and changes
+
+Open an [issue](https://github.com/PLUGS-Alliance/Kirchhoff/issues). The most useful one names a design that passes and shouldn't, a design that is refused and shouldn't be, or a figure whose source is wrong. Start with [`GAPS.md`](GAPS.md): it lists what we know is missing. Some files cite `PLUGS-Alliance/plugs`, where PLUGS keeps its records. That repository is private. What a check needs from it is copied into [`requirements/`](requirements/), with a hash of the file that it came from.
 
 ## Licence
 

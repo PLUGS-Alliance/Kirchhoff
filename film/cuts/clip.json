@@ -1,0 +1,23 @@
+{
+ "about": "A tall clip for a phone's feed, 1080 by 1350: 33 seconds of the Kirchhoff film. The keys are kirchhoff.json's.",
+ "title": "Kirchhoff, in half a minute",
+ "size": [1080, 1350],
+ "most_seconds": 60,
+ "ladder": ["Chip", "Outlet", "Street"],
+ "clips": [
+  {"id": "lamp", "seconds": 5, "rise": 1.2, "shot": {"level": "firmware", "from": 0.4, "to": 5.4}, "middle": true, "raise": 0.12,
+   "camera": [{"at": 0, "on": "lamp", "turn": -20, "up": 38, "far": 10}, {"at": 1, "on": "lamp", "turn": -4, "up": 46, "far": 22}],
+   "say": [{"at": 0.6, "big": "Can you test a device before anyone builds it?"}]},
+  {"id": "twin", "seconds": 6, "shot": {"level": "board", "from": 10.98, "to": 10.99}, "middle": true, "raise": 0.14, "lines": [1.4, 4.4],
+   "camera": [{"at": 0, "on": "board", "turn": -30, "up": 44, "far": 2.7}, {"at": 1, "on": "board", "turn": 10, "up": 48, "far": 2.5}],
+   "say": [{"at": 0.3, "big": "Kirchhoff builds its digital twin, and runs it."}]},
+  {"id": "firmware", "seconds": 6, "ladder": "Chip", "card": true, "raise": -0.26, "shot": {"level": "firmware", "from": 12.2, "to": 19.4},
+   "say": [{"at": 0.3, "big": "An AI model wrote this program."}], "note": "Pins from a saved run on a model of the chip."},
+  {"id": "wall", "seconds": 5.5, "ladder": "Outlet", "card": true, "shot": {"level": "wall", "from": 8, "to": 14.9},
+   "say": [{"at": 0.3, "big": "It feeds a home from a wall outlet."}], "note": "Lamp and power from a saved run."},
+  {"id": "feeder", "seconds": 7, "ladder": "Street", "card": true, "shot": {"level": "feeder", "from": 2, "to": 13.9},
+   "say": [{"at": 0.3, "big": "Then 1,024 homes plug one in."}], "note": "Made homes on a made day: an example."},
+  {"id": "end", "seconds": 5, "draw": "end", "high": 200, "words": "middle", "fall": 0.7,
+   "say": [{"at": 0.8, "y": 0.52, "size": 56, "big": "All simulated. Nothing is built yet.", "more": "Kirchhoff is open."}]}
+ ]
+}

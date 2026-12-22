@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>From one part to the feeder</title>
+<!--
+  One viewer from a single part to the whole feeder. It reads scene.json, which `film scene` writes from a device's own
+  files, the 3D pictures that the product designer writes, and the saved runs in runs/. It knows no device.
+  #level=firmware opens one level alone and repeats it. #t=31.5 opens at a second. #film=1 is for film/render.mjs.
+  Colours, type, spacing and radii are PLUGS's tokens, in the night theme, which is for the web only.
+-->
+<style>
+@font-face { font-family: "Atkinson Hyperlegible Next"; src: url("vendor/fonts/AtkinsonHyperlegibleNext.ttf") format("truetype"); font-weight: 200 800; }
+:root { --surface-100: #1e1814; --surface-200: #29211b; --ink: #f1e9de; --ink-muted: #b5a899; --link: #f5a56b; --brand: #f2603f; --button: #c8351b; --white: #ffffff;
+  --glow: #f5a56b; --glow-soft: #3c2c20; --line: #3d3229; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--surface-100); color: var(--ink); font: 16px/1.4 "Atkinson Hyperlegible Next", system-ui, sans-serif; }
+canvas { position: fixed; inset: 0; display: block; width: 100%; height: 100%; }
+#stage canvas { touch-action: none; }
+#words { pointer-events: none; }
+#busy { position: fixed; inset: 0; display: grid; place-items: center; color: var(--ink-muted); }
+#bar { position: fixed; left: 0; right: 0; bottom: 0; padding: 8px 12px; padding-bottom: max(12px, env(safe-area-inset-bottom)); display: grid; gap: 8px; background: var(--surface-100); }
+.row { display: flex; gap: 8px; align-items: center; }
+#levels { overflow-x: auto; scrollbar-width: none; }
+button { font: inherit; font-size: 15px; min-height: 40px; padding: 4px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface-200); color: var(--ink); cursor: pointer; white-space: nowrap; }
+button[aria-pressed="true"] { background: var(--button); border-color: var(--button); color: var(--white); }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+input[type=range] { flex: 1; min-width: 0; accent-color: var(--link); height: 32px; }
+#play { min-width: 76px; }
+#card { position: fixed; left: 12px; right: 12px; top: 64px; max-width: 440px; max-height: 60vh; overflow: auto; background: var(--surface-200); border: 1px solid var(--line); border-radius: 16px; padding: 16px; display: none; }
+#card h2 { margin: 0 0 4px; font-size: 20px; } #card p { margin: 8px 0 0; } #card .muted { color: var(--ink-muted); } #card b { color: var(--link); }
+#card .close { float: right; }
+body.film #bar, body.film #card { display: none !important; }
+</style>
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.min.js","three/addons/":"./vendor/three/addons/","meshopt":"./vendor/meshopt/meshopt_decoder.module.js"}}</script>
+</head>
+<body>
+<div id="stage"></div>
+<canvas id="words" aria-hidden="true"></canvas>
+<div id="busy" role="status">Loading…</div>
+<p id="spoken" aria-live="polite" style="position:fixed;left:-9999px"></p>
+<div id="card" role="dialog" aria-label="The part"></div>
+<div id="bar">
+  <div class="row"><button id="play" type="button">Pause</button><input id="scrub" type="range" min="0" max="1" step="0.0005" value="0" aria-label="Where in the film"></div>
+  <div class="row" id="levels"></div>
+</div>
+<script type="module" src="main.js"></script>
+</body>
+</html>

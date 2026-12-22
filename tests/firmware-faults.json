@@ -1,5 +1,5 @@
 {
- "about": "The faults that //firmware_planted plants in the firmware, one at a time, and the sound changes that have to pass. Each is a change to the program's source (a file of firmware/src, or 'settings' for settings.rs, which the build writes), to how it is built (its level), to the device file it is built for, or to the board that the stations run it on. 'faulty' says which. The firmware station runs first, and the quick trip only if the firmware station finds nothing. Read by //firmware_planted (and by tests/firmware.py, its Python twin, until 21 December 2026).",
+ "about": "The faults that //firmware_planted plants in the firmware, one at a time, and the sound changes that have to pass. Each is a change to the program's source (a file of firmware/src, or 'settings' for settings.rs, which the build writes), to how it is built (its level), to the device file it is built for, or to the board that the stations run it on. 'faulty' says which. Each program is started on the crate cortex, as the station that `start` names, and runs in the firmware station. The quick trip runs only if neither finds anything. Read by //firmware_planted (and by tests/firmware.py, its Python twin, until 21 December 2026).",
  "sources": [
   "tests/firmware.py"
  ],
@@ -8,6 +8,7 @@
  "source": "firmware/src",
  "settings": "settings",
  "level": "2",
+ "start": "stations/firmware-on-cortex.json",
  "stations": [
   "firmware",
   "trip-quick"
@@ -100,6 +101,17 @@
      "main.rs",
      "        control.set(1 << 28 | 1 << 31);\n        while control.get() >> 31 == 1 {}\n",
      ""
+    ]
+   ]
+  },
+  {
+   "name": "a wait that the compiler may shorten, before a converter is turned on",
+   "faulty": true,
+   "edits": [
+    [
+     "main.rs",
+     "    unsafe { asm!(\"2:\", \"subs {0}, {0}, #1\", \"bne 2b\", inout(reg) cycles / 3 + 1 => _, options(nomem, nostack)) };",
+     "    for _ in 0..cycles / 4 + 1 {\n        unsafe { asm!(\"nop\") };\n    }"
     ]
    ]
   },

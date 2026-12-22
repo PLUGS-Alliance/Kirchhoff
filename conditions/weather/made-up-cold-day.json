@@ -1,0 +1,15 @@
+{
+  "about": "A made-up cold January day in Calgary, for the home check: the outdoors follows -8 + 5 cos(2 pi (h - 15) / 24) degC, coldest at 03:00 and warmest at 15:00. It is not a real record. CWEC's real years replace it in slice 2 of STACK.md.",
+  "sources": {
+    "made-up": "made up for the check, 20 December 2026: -8 + 5 cos(2 pi (h - 15) / 24) degC, rounded to 0.001 degC"
+  },
+  "kind": "weather",
+  "first_hour": "2027-01-15 00:00",
+  "every": ["3600 s", "K", "made-up"],
+  "outdoor_temperature": {
+    "unit": "degC",
+    "mark": "?",
+    "source": "made-up",
+    "values": [-11.536, -12.33, -12.83, -13.0, -12.83, -12.33, -11.536, -10.5, -9.294, -8.0, -6.706, -5.5, -4.464, -3.67, -3.17, -3.0, -3.17, -3.67, -4.464, -5.5, -6.706, -8.0, -9.294, -10.5, -11.536]
+  }
+}

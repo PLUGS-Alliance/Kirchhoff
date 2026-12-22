@@ -54,8 +54,9 @@ if cfsr or hfsr:
 # The first tick comes a few milliseconds after the start, so up to 100 may be missing.
 if not 20000 * seconds - 100 <= ticks <= 20000 * seconds:
     wrong.append(f'{ticks} control ticks in {seconds:g} s, and not {20000 * seconds:.0f}')
-if hold != 4:
-    wrong.append(f'HOLD is {hold}, and not 4 for a chip that is not locked')
+# 4 because the chip isn't locked, and 8 because such a chip has no settings profile.
+if hold != 12:
+    wrong.append(f'HOLD is {hold}, and not 12 for a chip that is not locked and has no settings profile')
 print(f"{'FAIL' if wrong else 'PASS'}: {ticks} control ticks in {seconds:g} s, {resets} restarts, lamp rises {lamp.group(1) if lamp else '?'}, HOLD {hold}, CFSR {cfsr}, HFSR {hfsr}")
 for line in wrong:
     print('  fault:', line)

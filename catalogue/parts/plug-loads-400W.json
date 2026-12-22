@@ -1,0 +1,10 @@
+{
+  "about": "What is plugged in around a house, as one steady load: a television, computers, chargers. A little of it leaves the house, as light through windows and as warm water down a drain.",
+  "sources": {
+    "guess": "our guess for the home check, 20 December 2026, not a measured appliance"
+  },
+  "kind": "appliance",
+  "name": "plugs",
+  "power": ["400 W", "?", "guess"],
+  "heat_fraction": ["90 %", "?", "guess"]
+}

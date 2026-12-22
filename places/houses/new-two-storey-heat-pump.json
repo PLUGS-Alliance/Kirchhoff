@@ -1,0 +1,29 @@
+{
+  "about": "The new two-storey Calgary house, with a heat pump that heats and an air conditioner that cools in place of its gas furnace: a three-ton machine, 36,000 Btu/h each way, by GridLAB-D's default curves, with no backup heat, and a half-horsepower fan. No real house or machine was measured.",
+  "sources": {
+    "guess": "our guess at a Calgary house with a heat pump, 21 December 2026, not a measured house or machine",
+    "gld-house": "GridLAB-D 5.3.0, residential/house_e.cpp, commit 1b2e463"
+  },
+  "kind": "house",
+  "like": "places/houses/new-two-storey.json",
+  "heating": {
+    "kind": "heat_pump",
+    "capacity": ["36000 BtuGLD/h", "?", "guess: a three-ton heat pump"],
+    "cop": ["2.5", "K", "gld-house:1722, GridLAB-D's default heating COP"],
+    "curves": "catalogue/parts/hvac-curves-gridlabd-default.json"
+  },
+  "cooling": {
+    "kind": "electric",
+    "capacity": ["36000 BtuGLD/h", "?", "guess: the same machine, reversed"],
+    "cop": ["3.5", "K", "gld-house:1724, GridLAB-D's default cooling COP"],
+    "latent_share": ["0.3", "K", "gld-house:1810, GridLAB-D's default latent_load_fraction"],
+    "curves": "catalogue/parts/hvac-curves-gridlabd-default.json"
+  },
+  "fan": {
+    "power": ["423.7 W", "?", "guess: a half-horsepower blower, 745.7 W per horsepower at 88 %, as gld-house:1876 sizes one"]
+  },
+  "thermostat": {
+    "heat_setpoint": ["21 degC", "?", "guess"],
+    "cool_setpoint": ["24 degC", "?", "guess"]
+  }
+}

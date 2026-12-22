@@ -4,17 +4,18 @@ tests/firmware.py in Rattle: plants faults in the firmware, one at a time, and l
 tests/firmware.py was retired on 21 December 2026, once this had matched it with the real stations (below); its last
 version is in git's history.
 
-    bazel-bin/firmware_planted/firmware_planted TWIN OUT [PART OF A NAME]
+    bazel-bin/firmware_planted/firmware_planted TWIN CORTEXCHECK OUT [PART OF A NAME]
 
 Each case changes the program's source, how it is built, the device it is built for, or the board the stations run it
-on. The changed program is built for the chip in this program (//firmware_build) and runs on the chip's model: the
-firmware station first, then the quick trip if the firmware station finds nothing. Ten builds and first stations run
+on. The changed program is built for the chip in this program (//firmware_build) and runs on two models of the chip:
+for two seconds on the crate cortex (//cortexcheck), and in the firmware station on `chip/`. Then the quick trip runs if
+neither found anything. Ten builds and first stations run
 at once, and two trips, as the Python's two thread pools. It prints a line for each case, in order, writes
 OUT/firmware-planted.json and prints the score. The twin is started through //run.
 
 ## Where the facts are
 
-tests/firmware-faults.json holds the 41 faults and 12 sound changes (name, faulty, edits, level, device, board), the
+tests/firmware-faults.json holds the 42 faults and 12 sound changes (name, faulty, edits, level, device, board), the
 design and where it is composed, the source folder, the name that marks a settings edit, the default level, the two
 stations in order and how many of each run at once. tests/firmware.py read them too; its cases were equal to its old
 literals (checked in Python before they were deleted).
@@ -26,6 +27,11 @@ names its key, a new line, six spaces and its value: `"watchdog": [\n      "32 s
 
 ## Tactical calls
 
+- **Every program starts on the crate cortex too** (21 December 2026). `chip/` counts each instruction at its slowest, so
+  it can't see a wait that is too short: it passed a program that switched a converter on 7 clocks after its
+  calibration, where ST asks 16. The crate cortex gives each instruction the clocks that Arm gives and refuses it. The
+  start takes two seconds beside the firmware station's two minutes. The firmware station still runs when the start
+  fails, so that what it catches by itself stays known. A case that both refuse says both.
 - **The build runs in this program**, so a refused build's reason comes from the build's message, as build.py would
   write it to standard error.
 - **The counts are //spoil/core's tally**, whose counts are proved there; one proved tally serves both ports.

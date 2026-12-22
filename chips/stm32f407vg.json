@@ -1,0 +1,37 @@
+{
+  "about": "The microcontroller STM32F407VG, as much of it as the crate cortex needs. No device here uses it. It is here because Renode ships its own platform for this family, so the referee's chip is somebody else's work from end to end. Each figure is a value, a mark (K known, E estimated, ? a guess) and a source from the list below.",
+  "id": "stm32f407vg",
+  "maker": "STMicroelectronics",
+  "processor": {
+    "kind": "cortex-m4",
+    "cpuid": ["0x410FC241", "E", "memory"],
+    "interrupts": [82, "E", "memory"],
+    "priority_bits": ["4 bits", "K", "platform"],
+    "mpu_regions": [8, "E", "memory"],
+    "floating_point": [true, "E", "memory"],
+    "bit_band": [true, "E", "memory"],
+    "clock_after_reset": ["16 MHz", "E", "memory"],
+    "tick_calibration": ["0x493E", "?", "memory"],
+    "tick_reference_divider": [8, "E", "memory"]
+  },
+  "memories": [
+    {"id": "flash", "kind": "flash", "at": [["0x08000000", "0x00000000"], "E", "memory"], "size": ["1 MiB", "E", "memory"]},
+    {"id": "sram", "kind": "ram", "at": [["0x20000000"], "K", "platform"], "size": ["128 KiB", "E", "memory"]},
+    {"id": "ccm", "kind": "ram", "at": [["0x10000000"], "E", "memory"], "size": ["64 KiB", "E", "memory"]}
+  ],
+  "parts": [
+    {
+      "id": "iwdg",
+      "kind": "st-independent-watchdog",
+      "at": ["0x40003000", "K", "platform"],
+      "size": ["1 KiB", "E", "memory"],
+      "clock": ["32 kHz", "K", "platform"],
+      "window": [false, "K", "platform"],
+      "interrupt": [null, "E", "memory"]
+    }
+  ],
+  "sources": {
+    "platform": "Renode 1.17.1, platforms/cpus/stm32f4.repl, which covers the family with its largest memories",
+    "memory": "from memory of ST's RM0090 and the chip's data sheet, neither of which is in this repository. To be read"
+  }
+}

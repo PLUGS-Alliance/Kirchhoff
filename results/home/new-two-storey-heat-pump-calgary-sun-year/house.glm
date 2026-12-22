@@ -1,0 +1,80 @@
+// new-two-storey-heat-pump-calgary-sun-year -- written by homecheck from the case file. Don't edit it.
+#set double_format=%+.17lg
+clock {
+  timezone MST7;
+  starttime '2027-01-01 00:00:00';
+  stoptime '2028-01-01 00:00:00';
+}
+module climate;
+module residential { implicit_enduses NONE; }
+module tape;
+object climate {
+  name weather;
+  tmyfile weather.tmy3;
+  interpolate NONE;
+}
+object house {
+  name house;
+  floor_area 2002.0873375080082;
+  number_of_stories 2.0;
+  ceiling_height 8.497375328083988;
+  aspect_ratio 1.5;
+  window_wall_ratio 0.15;
+  number_of_doors 2.0;
+  interior_exterior_wall_ratio 1.5;
+  exterior_wall_fraction 1.0;
+  exterior_ceiling_fraction 1.0;
+  exterior_floor_fraction 1.0;
+  Rroof 49.970791618019334;
+  Rwall 23.84969599950923;
+  Rfloor 19.87474666625769;
+  Rwindows 3.520669409451362;
+  Rdoors 5.678499047502197;
+  airchange_per_hour 0.15;
+  total_thermal_mass_per_floor_area 3.0;
+  interior_surface_heat_transfer_coeff 1.46;
+  window_exterior_transmission_coefficient 0.6;
+  mass_internal_gain_fraction 0.5;
+  mass_solar_gain_fraction 0.5;
+  window_shading 0.67;
+  include_solar_quadrant N|E|S|W;
+  heating_system_type HEAT_PUMP;
+  design_heating_capacity 36000.0;
+  heating_COP 2.5;
+  cooling_system_type ELECTRIC;
+  design_cooling_capacity 36000.0;
+  cooling_COP 3.5;
+  use_latent_heat TRUE;
+  latent_load_fraction 0.3;
+  auxiliary_system_type NONE;
+  fan_type ONE_SPEED;
+  fan_design_power 423.7;
+  thermostat_control FULL;
+  heating_setpoint 69.8;
+  cooling_setpoint 75.19999999999999;
+  thermostat_deadband 2.0;
+  thermostat_cycle_time 120;
+  air_temperature 69.8;
+  mass_temperature 69.8;
+  object ZIPload { name fridge; base_power 0.15; heatgain_fraction 1.0; power_fraction 1.0; impedance_fraction 0.0; current_fraction 0.0; power_pf 1.0; };
+  object ZIPload { name plugs; base_power 0.4; heatgain_fraction 0.9; power_fraction 1.0; impedance_fraction 0.0; current_fraction 0.0; power_pf 1.0; };
+  object ZIPload { name lights; base_power 0.2; heatgain_fraction 1.0; power_fraction 1.0; impedance_fraction 0.0; current_fraction 0.0; power_pf 1.0; };
+}
+object recorder {
+  parent house;
+  property air_temperature,mass_temperature,outdoor_temperature,UA,air_heat_capacity,mass_heat_capacity,mass_heat_coeff,heat_cool_gain,internal_gain,system_mode,solar_gain;
+  interval 60;
+  file gridlabd.csv;
+}
+object recorder {
+  parent house;
+  property system_mode;
+  interval -1;
+  file modes.csv;
+}
+object recorder {
+  parent house;
+  property heat_cool_gain,hvac_load;
+  interval -1;
+  file gains.csv;
+}
