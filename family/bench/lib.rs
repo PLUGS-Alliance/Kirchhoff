@@ -356,6 +356,28 @@ fn two_switches_may_share_a_place() {
     };
     let (one, two) = (figure(&built(&hand_in)), figure(&built(&twice)));
     assert!((one / two - 2.0).abs() < 0.01, "{} {}", one, two);
+    // The circuit stations draw it too: on 22 December 2026 they counted its eight switches, and refused it as a bridge of
+    // another shape. A bridge with a place missing is still refused.
+    assert!(drawn(&built(&twice)).is_ok());
+    let mut three = built(&hand_in);
+    let one_of_them = fields(at(&three, &["parts"])).into_iter().find(|(_, part)| text(at(part, &["type"])).starts_with("fet-high")).map(|(name, _)| name);
+    match one_of_them {
+        Some(name) => set(&mut three, &["parts", name.as_str(), "type"], Json::Text(String::from("diode-clamp"))),
+        None => panic!("the reference has no switch in its bridge"),
+    }
+    assert!(drawn(&three).is_err());
+}
+
+/// The circuit stations' deck of a device, or why they refuse it.
+fn drawn(device: &Json) -> Result<(), String> {
+    let facts = circuit_stations::facts::Facts::new(
+        parsed(include_str!("given/circuit.json")),
+        parsed(include_str!("given/family.json")),
+        &parsed(include_str!("given/kinds.json")),
+        parsed(include_str!("given/board.json")),
+    )?;
+    let design = Design::new(device, &facts)?;
+    write(&design, &facts, &Run::new(&facts, 1.0 / 120.0)?, "a run").map(|_| ())
 }
 
 #[test]

@@ -262,8 +262,18 @@ struct Stage {
 
 fn stage_figures(design: &Design) -> Result<Stage, String> {
     let switches = design.of(&["fet-low"]);
-    // The decks draw a transformer for each switch at the panel and a bridge of four switches. Other counts are another shape.
-    let (coils, bridge) = (design.of(&["transformer"]).len(), design.of(&["fet-high"]).len());
+    // The decks draw a transformer for each switch at the panel and a bridge of four places. Other counts are another shape.
+    // Switches beside each other share a place: they join the same two nets.
+    let coils = design.of(&["transformer"]).len();
+    let mut places: Vec<Nets> = Vec::new();
+    for name in design.of(&["fet-high"]) {
+        let (drain, source) = design.c.kinds.end_pins("fet-high")?;
+        let place = Nets::pair(&design.pin(name.as_str(), drain.as_str())?, &design.pin(name.as_str(), source.as_str())?);
+        if !places.iter().any(|p| p.same(&place)) {
+            places.push(place);
+        }
+    }
+    let bridge = places.len();
     if switches.len() > 2 || coils != switches.len() || bridge != 4 {
         return Err(format!(
             "the rig {} has one or two switches at the panel, a transformer for each and a bridge of four, and the design has {}, {} and {}",
