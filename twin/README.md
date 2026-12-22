@@ -180,7 +180,7 @@ A test station takes one of the device file's settings profiles after a colon. W
 bazel-bin/twin/twin devices/micro-inverter.json:hydro-quebec trip-quick out/hydro-quebec
 ```
 
-With `KIRCHHOFF_KEPT` set to a folder, a station whose figures and files are all as they were gives the answer that it gave before, at once. `kept:trip,relay` runs nothing and says which answers still hold, and what changed for the others. `trip-bits-few` checks that the chip's short ways change nothing. `bazel build //twin:twin.trial` builds without the proofs, for trials. See [`SPEED.md`](../SPEED.md).
+With `KIRCHHOFF_KEPT` set to a folder, a station whose figures and files are all as they were gives the answer that it gave before, at once. `kept:trip,relay` runs nothing and says which answers still hold, and what changed for the others. `trip-bits-few` checks that the chip's short ways change nothing. With `KIRCHHOFF_PROGRESS` set to a file, the twin writes there how many of its runs are done, how many were outside their limit, and the first of those in words. It's one line of JSON, new every 2 seconds, and changes neither the answer nor what is printed. A run outside its limit is not yet the verdict. `bazel build //twin:twin.trial` builds without the proofs, for trials. See [`SPEED.md`](../SPEED.md).
 
 The exit code is 0 for a pass, 1 for a fail, and 2 if the station couldn't work. To plant faults in the stations:
 

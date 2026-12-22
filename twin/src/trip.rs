@@ -241,6 +241,7 @@ pub fn planted(device: &Device, out: &str) -> Result<bool, String> {
     let set = plan::settings(device, &plan::read(device)?)?;
     let (mut faulty, mut missed, mut sound, mut alarms) = (0, 0, 0, 0);
     let mut rows = String::new();
+    crate::progress::judged(false);
     for (name, wrong, other, clock) in plants(&set) {
         let mut plan = plan::read(device)?;
         plan.tolerance.clock = clock;

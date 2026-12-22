@@ -25,6 +25,7 @@ mod more;
 mod plan;
 mod profile;
 mod program;
+mod progress;
 mod relay;
 mod rig;
 mod rigs;
@@ -134,6 +135,7 @@ fn main() {
             std::process::exit(2);
         }
     };
+    progress::begin(&args[2]);
     let result = match Device::parse(&text) {
         Ok(device) => match device.check() {
             Ok(_) => match profile::named(&device, &profile) {
@@ -144,6 +146,7 @@ fn main() {
         },
         Err(fault) => Err(fault),
     };
+    progress::end();
     match result {
         Ok(true) => {}
         Ok(false) => std::process::exit(1),

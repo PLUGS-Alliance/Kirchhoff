@@ -2,9 +2,11 @@
 //! it misses. A search looks for the worst island; nobody picks it.
 
 use crate::plan::Plan;
+use crate::progress;
 use crate::rig::{any_build, lived, plain, run, starts, Case, Dice, Event, Machine, Outcome, AS_DESIGNED};
 use crate::soc::{Seen, UNSEEN};
 use control::Settings;
+use device::amount::round;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
 use std::thread;
@@ -105,12 +107,27 @@ fn tried(plan: &Plan, set: &Settings, trial: Trial) -> Found {
     }
 }
 
+/// What was outside its limit in a trial, in words, for whoever waits.
+fn outside(found: &Found) -> Option<String> {
+    if !found.wrong() {
+        return None;
+    }
+    let what = match (found.early, found.trial.want, found.took) {
+        (true, _, _) => String::from("cut off before anything happened"),
+        (_, Want::Within(most), Some(took)) => format!("{} ms, and the rule allows {}", round(took * 1000.0, 1), round(most * 1000.0, 1)),
+        (_, Want::Within(_), None) => String::from("never let go"),
+        (_, Want::Stay, _) => String::from("cut off on healthy mains"),
+    };
+    Some(format!("{}: {}", GROUPS[found.trial.group], what))
+}
+
 /// Runs every trial, several at a time. The order stays.
 ///
 /// Each thread takes the next trial when it is done with one. No run knows of another, so who runs it makes no difference to it. Dealt
 /// out beforehand, the threads that had the long runs or a slow core kept the others waiting.
 pub fn run_all(plan: &Arc<Plan>, set: &Settings, trials: &Vec<Trial>) -> Vec<Found> {
     let all = Arc::new(trials.clone());
+    progress::list(if plan.chip.is_some() { "on the chip" } else { "the code as compiled" }, all.len());
     let next = Arc::new(AtomicUsize::new(0));
     let mut handles = Vec::new();
     for _ in 0..threads() {
@@ -122,7 +139,9 @@ pub fn run_all(plan: &Arc<Plan>, set: &Settings, trials: &Vec<Trial>) -> Vec<Fou
                 if k >= all.len() {
                     return found;
                 }
-                found.push((k, tried(&plan, &set, all[k])));
+                let one = tried(&plan, &set, all[k]);
+                progress::ran(outside(&one));
+                found.push((k, one));
             }
         }));
     }
@@ -153,6 +172,7 @@ pub fn in_order<T>(handles: Vec<thread::JoinHandle<Vec<(usize, T)>>>) -> Vec<T> 
 /// Runs every case, several at a time, and gives all that came of each.
 pub fn each(plan: &Arc<Plan>, set: &Settings, cases: &Vec<Case>) -> Vec<Outcome> {
     let all = Arc::new(cases.clone());
+    progress::list(if plan.chip.is_some() { "on the chip" } else { "the code as compiled" }, all.len());
     let next = Arc::new(AtomicUsize::new(0));
     let mut handles = Vec::new();
     for _ in 0..threads() {
@@ -164,7 +184,9 @@ pub fn each(plan: &Arc<Plan>, set: &Settings, cases: &Vec<Case>) -> Vec<Outcome>
                 if k >= all.len() {
                     return found;
                 }
-                found.push((k, run(&plan, &set, &all[k], false)));
+                let one = run(&plan, &set, &all[k], false);
+                progress::ran(None);
+                found.push((k, one));
             }
         }));
     }
@@ -180,6 +202,7 @@ where
     E: Fn(&T) -> bool + Send + Sync + 'static,
 {
     let work = Arc::new((run, ends));
+    progress::list("trials", count);
     let next = Arc::new(AtomicUsize::new(0));
     let last = Arc::new(AtomicUsize::new(count));
     let mut handles = Vec::new();
@@ -194,6 +217,7 @@ where
                     return found;
                 }
                 let one = work.0(k);
+                progress::ran(None);
                 if work.1(&one) {
                     last.fetch_min(k + 1, Ordering::SeqCst);
                 }
@@ -612,6 +636,7 @@ fn is_island(trial: &Trial) -> bool {
 /// comes back with its own noise and with three others.
 pub fn scout(plan: &Arc<Plan>, set: &Settings, size: usize, seeds: u64) -> Vec<Trial> {
     let mut worst = Vec::new();
+    progress::judged(false);
     for seed in 1..seeds + 1 {
         // As in `everything`, but only islands count here. All the dice of the first runs fall before any of them starts, so the climb gets
         // the same ones without the runs on bad and on healthy mains.
@@ -632,6 +657,7 @@ pub fn scout(plan: &Arc<Plan>, set: &Settings, size: usize, seeds: u64) -> Vec<T
             }
         }
     }
+    progress::judged(true);
     worst
 }
 

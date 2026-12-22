@@ -875,6 +875,7 @@ fn beside(device: &Device, design: &Design, sets: Vec<(Set, Spoiled)>) -> Vec<Re
         Err(_) => 4,
     };
     let count = sets.len();
+    crate::progress::list("boxes", count);
     let all = Arc::new(sets);
     let next = Arc::new(AtomicUsize::new(0));
     let mut handles = Vec::new();
@@ -887,7 +888,9 @@ fn beside(device: &Device, design: &Design, sets: Vec<(Set, Spoiled)>) -> Vec<Re
                 if k >= all.len() {
                     return found;
                 }
-                found.push((k, run(&device, &design, &all[k].0, all[k].1)));
+                let one = run(&device, &design, &all[k].0, all[k].1);
+                crate::progress::ran(None);
+                found.push((k, one));
             }
         }));
     }
