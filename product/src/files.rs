@@ -68,7 +68,7 @@ impl Files {
         }
         // The parts off the board that the product file names.
         let mut more = Vec::new();
-        collect(&product.root, &mut more);
+        collect(product.root(), &mut more);
         for name in more {
             if !names.iter().any(|old| old.as_str() == name.as_str()) {
                 names.push(name);

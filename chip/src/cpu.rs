@@ -4,6 +4,8 @@
 //! new line of eight bytes from the flash waits its full time, as if the chip's cache and its fetching ahead did nothing.
 //! So the chip here is never faster than the real one should be.
 
+use std::sync::atomic::Ordering;
+use crate::ahead::Debt;
 use crate::decode::{decode, Kind, Op, AFTER, BEFORE, INDEXED, NONE};
 use crate::{Chip, FLASH, RAM};
 
@@ -23,6 +25,10 @@ const PC: usize = 15;
 impl Chip {
     /// What the reset does: every part back to its first state, and the program from its start. RAM keeps what it holds.
     pub(crate) fn reset(&mut self, cause: u32) {
+        if self.ahead.on {
+            // The converters forget their sums at once, and those that wait to be worked out belong to what was before.
+            self.ahead.lost_way = true;
+        }
         self.resets += 1;
         let inner = self.facts.inner;
         self.reset_parts(cause);
@@ -61,6 +67,17 @@ impl Chip {
                 self.shuts += 1;
             }
         }
+        // A wall round all that is shut in RAM: outside of it a write needs no closer look.
+        let (mut low, mut high) = (u32::MAX, 0);
+        for k in 0..self.shuts {
+            let (first, long) = self.shut[k & 7];
+            let last = first.saturating_add(long - 1);
+            if last >= RAM && first < RAM + self.ram.len() as u32 {
+                low = if first < low { first } else { low };
+                high = if last > high { last } else { high };
+            }
+        }
+        self.wall = if low > high { (0, 0) } else { (low, (high - low).saturating_add(1)) };
     }
 
     /// The number of the exception that runs now, or 0.
@@ -133,12 +150,13 @@ impl Chip {
     /// Runs until the time that was set.
     pub(crate) fn go(&mut self) {
         while self.cycle < self.until && !self.lost {
-            if self.cycle >= self.soon {
+            if self.cycle >= self.stop {
                 self.events();
                 if self.stopped {
                     return;
                 }
             }
+            self.began = self.cycle;
             if self.core.look {
                 self.core.look = false;
                 if let Some((number, order)) = self.next() {
@@ -151,17 +169,30 @@ impl Chip {
                             _ => self.core.waiting &= !(1 << (number - 16)),
                         }
                         self.enter(number);
-                        self.core.look = true;
+                        self.look();
                         continue;
                     }
                 }
             }
             if self.sleeping || self.stuck {
-                self.cycle = if self.soon < self.until { self.soon } else { self.until };
+                self.catch_up();
+                self.doze(if self.others < self.until { self.others } else { self.until });
                 continue;
             }
-            self.step();
+            // From here on there is nothing but instructions, until the limit.
+            self.limit = if self.stop < self.until { self.stop } else { self.until };
+            self.steps();
+            if self.ahead.on {
+                if self.ahead.asked.is_some() {
+                    // Something else than a plain load asked for a converter's number.
+                    self.ahead.lost_way = true;
+                }
+                if self.ahead.debt.is_some() || self.ahead.lost_way {
+                    return;
+                }
+            }
         }
+        self.catch_up();
     }
 
     /// Puts the work in hand aside, and starts an exception's handler.
@@ -188,7 +219,7 @@ impl Chip {
         if number == CONTROL {
             self.last.entered = self.cycle;
         }
-        self.cycle += 12;
+        self.spend(12);
         let at = self.core.vectors;
         let handler = self.peek(if at == 0 { FLASH } else { at } + 4 * number);
         self.r[PC] = handler & !1;
@@ -231,9 +262,9 @@ impl Chip {
         self.r[PC] = frame[6] & !1;
         self.flags(frame[7]);
         self.r[SP] = sp + 32 + (frame[7] >> 9 & 1) * 4;
-        self.cycle += 12;
+        self.spend(12);
         self.line = 0;
-        self.core.look = true;
+        self.look();
     }
 
     fn flags(&mut self, word: u32) {
@@ -244,7 +275,7 @@ impl Chip {
     }
 
     /// Remembers how far each of the two stacks went down.
-    fn low(&mut self) {
+    pub(crate) fn low(&mut self) {
         let k = self.on_process as usize;
         if self.r[SP] < self.lowest[k] {
             self.lowest[k] = self.r[SP];
@@ -257,11 +288,14 @@ impl Chip {
     }
 
     /// The program did what the processor can't. The real chip turns to its crash handler, and so does this one.
+    #[cold]
+    #[inline(never)]
     fn crash(&mut self, why: String) {
         self.note(format!("the program crashed at {:#010x}: {}", self.r[PC], why));
         if self.order_now() <= -1 {
             // A crash inside the crash handler: the processor stands still, and only the watchdog helps.
             self.stuck = true;
+            self.limit = 0;
             return;
         }
         self.enter(CRASH);
@@ -279,21 +313,23 @@ impl Chip {
     }
 
     /// Reads memory or a part's register.
+    #[inline]
     fn get(&mut self, at: u32, size: u32) -> u32 {
         let place = at.wrapping_sub(RAM) as usize;
-        if place < self.ram.len() && place + size as usize <= self.ram.len() {
-            let mut word = self.ram[place] as u32;
-            if size > 1 {
-                word |= (self.ram[place + 1] as u32) << 8;
-            }
-            if size > 2 {
-                word |= (self.ram[place + 2] as u32) << 16 | (self.ram[place + 3] as u32) << 24;
-            }
-            return word;
+        match size {
+            4 => if let Some(bytes) = self.ram.get(place..place + 4) { return u32::from_le_bytes([bytes[0], bytes[1], bytes[2], bytes[3]]); },
+            2 => if let Some(bytes) = self.ram.get(place..place + 2) { return u16::from_le_bytes([bytes[0], bytes[1]]) as u32; },
+            _ => if let Some(byte) = self.ram.get(place) { return *byte as u32; },
         }
+        self.get_far(at, size)
+    }
+
+    /// The same, for what isn't in RAM.
+    #[inline(never)]
+    fn get_far(&mut self, at: u32, size: u32) -> u32 {
         let place = at.wrapping_sub(FLASH) as usize;
         if place < self.flash.len() && place + size as usize <= self.flash.len() {
-            self.cycle += (self.clocks.waits()) as u64;
+            self.spend(self.clocks.waits() as u64);
             let mut word = self.flash[place] as u32;
             if size > 1 {
                 word |= (self.flash[place + 1] as u32) << 8;
@@ -304,7 +340,7 @@ impl Chip {
             return word;
         }
         if Chip::in_once(at, size) {
-            self.cycle += (self.clocks.waits()) as u64;
+            self.spend(self.clocks.waits() as u64);
             let mut word = 0;
             for k in 0..size {
                 word |= (self.byte(at + k) as u32) << (8 * k);
@@ -312,7 +348,7 @@ impl Chip {
             return word;
         }
         if at >= 0x4000_0000 && size == 4 && at & 3 == 0 {
-            self.cycle += 3;
+            self.spend(3);
             if self.cycle >= self.soon {
                 self.events();
             }
@@ -324,6 +360,8 @@ impl Chip {
         0
     }
 
+    /// Writes memory or a part's register.
+    #[inline]
     pub(crate) fn put(&mut self, at: u32, size: u32, value: u32) {
         for k in 0..self.shuts {
             let (first, long) = self.shut[k & 7];
@@ -333,35 +371,40 @@ impl Chip {
             }
         }
         let place = at.wrapping_sub(RAM) as usize;
-        if place < self.ram.len() && place + size as usize <= self.ram.len() {
-            self.ram[place] = value as u8;
-            if size > 1 {
-                self.ram[place + 1] = (value >> 8) as u8;
-            }
-            if size > 2 {
-                self.ram[place + 2] = (value >> 16) as u8;
-                self.ram[place + 3] = (value >> 24) as u8;
-            }
-            return;
+        match size {
+            4 => if let Some(bytes) = self.ram.get_mut(place..place + 4) { bytes.copy_from_slice(&value.to_le_bytes()); return; },
+            2 => if let Some(bytes) = self.ram.get_mut(place..place + 2) { bytes.copy_from_slice(&(value as u16).to_le_bytes()); return; },
+            _ => if let Some(byte) = self.ram.get_mut(place) { *byte = value as u8; return; },
         }
+        self.put_far(at, size, value);
+    }
+
+    /// The same, for what isn't in RAM.
+    #[inline(never)]
+    fn put_far(&mut self, at: u32, size: u32, value: u32) {
         let flash = at.wrapping_sub(FLASH) as usize;
         if size == 4 && (Chip::in_once(at, 4) || flash < self.flash.len()) && self.program_word(at, value) {
-            self.cycle += 3;
+            self.spend(3);
             return;
         }
         if at >= 0x4000_0000 && size == 4 && at & 3 == 0 {
-            self.cycle += 3;
+            self.spend(3);
             if self.cycle >= self.soon {
                 self.events();
             }
-            if self.tell(at, value) {
+            let told = self.tell(at, value);
+            if Chip::moves_taps(at) {
+                self.untap();
+            }
+            if told {
                 return;
             }
         }
         self.crash(format!("it wrote {} bytes at {:#010x}, where there is nothing", size, at));
     }
 
-    fn passes(&self, cond: u8) -> bool {
+    #[inline]
+    pub(crate) fn passes(&self, cond: u8) -> bool {
         let yes = match cond >> 1 {
             0 => self.zero,
             1 => self.carry,
@@ -376,7 +419,9 @@ impl Chip {
     }
 
     /// Reads an instruction the first time that it's met.
-    fn learn(&mut self, slot: usize, at: u32) -> Op {
+    #[cold]
+    #[inline(never)]
+    pub(crate) fn learn(&mut self, slot: usize, at: u32) -> Op {
         let half = |k: usize| self.flash[2 * k] as u32 | (self.flash[2 * k + 1] as u32) << 8;
         let next = if slot + 1 < self.ops.len() { half(slot + 1) } else { 0 };
         let op = decode(half(slot), next, at);
@@ -410,7 +455,8 @@ impl Chip {
         turn(value, op.shift, op.by as u32, self.carry)
     }
 
-    fn sum(&mut self, a: u32, b: u32, carry: bool, flags: bool) -> u32 {
+    #[inline]
+    pub(crate) fn sum(&mut self, a: u32, b: u32, carry: bool, flags: bool) -> u32 {
         let wide = a as u64 + b as u64 + carry as u64;
         let word = wide as u32;
         if flags {
@@ -446,7 +492,7 @@ impl Chip {
             return;
         }
         self.r[PC] = to & !1;
-        self.cycle += 3;
+        self.spend(3);
         self.line = 0;
     }
 
@@ -455,26 +501,59 @@ impl Chip {
         if op.by == 1 { op.imm >> 31 == 1 } else { self.carry }
     }
 
-    fn step(&mut self) {
+    /// Lets so many cycles go by. Their count takes thousands of years to run over.
+    #[inline]
+    fn spend(&mut self, cycles: u64) {
+        self.cycle = self.cycle.wrapping_add(cycles);
+    }
+
+    /// Takes instructions until the limit.
+    fn steps(&mut self) {
+        while self.cycle < self.limit {
+            let left = self.native && self.fly();
+            if self.cycle < self.limit && !left && self.dash() {
+                continue;
+            }
+            if self.cycle < self.limit {
+                self.began = self.cycle;
+                if self.taken.is_some() {
+                    self.count((self.r[PC].wrapping_sub(FLASH) >> 1) as usize);
+                }
+                self.one();
+            }
+        }
+    }
+
+    #[cold]
+    pub(crate) fn count(&self, place: usize) {
+        if let Some(taken) = &self.taken {
+            if let Some(count) = taken.get(place) {
+                count.fetch_add(1, Ordering::Relaxed);
+            }
+        }
+    }
+
+    /// Takes one instruction, whatever it is.
+    fn one(&mut self) {
         let at = self.r[PC];
-        let place = at.wrapping_sub(FLASH);
-        let slot = (place >> 1) as usize;
+        let slot = (at.wrapping_sub(FLASH) >> 1) as usize;
         if slot >= self.ops.len() {
             self.crash(String::from("it ran off the end of the program"));
             return;
         }
-        if at >> 3 != self.line {
-            self.line = at >> 3;
-            self.cycle += self.clocks.waits() as u64;
+        let line = at >> 3;
+        if line != self.line {
+            self.line = line;
+            self.spend(self.clocks.waits() as u64);
         }
         let mut op = self.ops[slot];
         if op.kind == Kind::Fresh {
             op = self.learn(slot, at);
         }
-        let next = at + op.size as u32;
+        let next = at.wrapping_add(op.size as u32);
         self.r[PC] = next;
-        self.cycle += 1;
-        self.instructions += 1;
+        self.spend(1);
+        self.instructions = self.instructions.wrapping_add(1);
         if op.cond != 14 && !self.passes(op.cond) {
             return;
         }
@@ -600,12 +679,12 @@ impl Chip {
                 self.set(op.d, word);
             }
             Kind::Mla => {
-                self.cycle += 1;
+                self.spend(1);
                 let word = self.r[n].wrapping_mul(self.r[op.m as usize]).wrapping_add(self.r[op.a as usize]);
                 self.set(op.d, word);
             }
             Kind::Mls => {
-                self.cycle += 1;
+                self.spend(1);
                 let word = self.r[op.a as usize].wrapping_sub(self.r[n].wrapping_mul(self.r[op.m as usize]));
                 self.set(op.d, word);
             }
@@ -630,13 +709,13 @@ impl Chip {
                 self.r[high] = (wide >> 32) as u32;
             }
             Kind::Udiv => {
-                self.cycle += 11;
+                self.spend(11);
                 let by = self.r[op.m as usize];
                 let word = if by == 0 { 0 } else { self.r[n] / by };
                 self.set(op.d, word);
             }
             Kind::Sdiv => {
-                self.cycle += 11;
+                self.spend(11);
                 let by = self.r[op.m as usize] as i32;
                 let word = if by == 0 { 0 } else { (self.r[n] as i32).wrapping_div(by) as u32 };
                 self.set(op.d, word);
@@ -725,7 +804,7 @@ impl Chip {
             }
             Kind::Ldr | Kind::Ldrb | Kind::Ldrh | Kind::Ldrsb | Kind::Ldrsh => {
                 let from = self.address(&op, at);
-                self.cycle += 1;
+                self.spend(1);
                 let word = match op.kind {
                     Kind::Ldr => self.get(from, 4),
                     Kind::Ldrb => self.get(from, 1),
@@ -734,16 +813,25 @@ impl Chip {
                     _ => self.get(from, 2) as u16 as i16 as i32 as u32,
                 };
                 self.set(op.d, word);
+                if let Some(debt) = self.ahead.asked.take() {
+                    // The number goes into the register as soon as it is known, before anything else happens.
+                    if op.kind == Kind::Ldr && op.d < 15 {
+                        self.ahead.debt = Some(Debt { to: op.d, ..debt });
+                    } else {
+                        self.ahead.lost_way = true;
+                    }
+                    self.limit = 0;
+                }
             }
             Kind::Str | Kind::Strb | Kind::Strh => {
                 let value = self.r[op.d as usize & 15];
                 let to = self.address(&op, at);
-                self.cycle += 1;
+                self.spend(1);
                 self.put(to, match op.kind { Kind::Str => 4, Kind::Strb => 1, _ => 2 }, value);
             }
             Kind::Ldrd => {
                 let from = self.address(&op, at);
-                self.cycle += 2;
+                self.spend(2);
                 let one = self.get(from, 4);
                 let two = self.get(from.wrapping_add(4), 4);
                 self.set(op.d, one);
@@ -752,13 +840,13 @@ impl Chip {
             Kind::Strd => {
                 let (one, two) = (self.r[op.d as usize & 15], self.r[op.a as usize & 15]);
                 let to = self.address(&op, at);
-                self.cycle += 2;
+                self.spend(2);
                 self.put(to, 4, one);
                 self.put(to.wrapping_add(4), 4, two);
             }
             Kind::Ldm => {
                 let size = imm.count_ones() * 4;
-                self.cycle += size as u64 / 4;
+                self.spend(size as u64 / 4);
                 let start = self.r[n];
                 let mut from = if op.by == 1 { start.wrapping_sub(size) } else { start };
                 let end = if op.by == 1 { from } else { start.wrapping_add(size) };
@@ -766,15 +854,16 @@ impl Chip {
                     self.r[n] = end;
                 }
                 let mut to = None;
-                for k in 0..16 {
-                    if imm >> k & 1 == 1 {
-                        let word = self.get(from, 4);
-                        from = from.wrapping_add(4);
-                        if k == 15 {
-                            to = Some(word);
-                        } else {
-                            self.r[k] = word;
-                        }
+                let mut left = imm & 0xFFFF;
+                while left != 0 {
+                    let k = left.trailing_zeros() as usize & 15;
+                    left &= left - 1;
+                    let word = self.get(from, 4);
+                    from = from.wrapping_add(4);
+                    if k == 15 {
+                        to = Some(word);
+                    } else {
+                        self.r[k] = word;
                     }
                 }
                 if let Some(word) = to {
@@ -783,16 +872,17 @@ impl Chip {
             }
             Kind::Stm => {
                 let size = imm.count_ones() * 4;
-                self.cycle += size as u64 / 4;
+                self.spend(size as u64 / 4);
                 let start = self.r[n];
                 let mut to = if op.by == 1 { start.wrapping_sub(size) } else { start };
                 let end = if op.by == 1 { to } else { start.wrapping_add(size) };
-                for k in 0..16 {
-                    if imm >> k & 1 == 1 {
-                        let word = self.r[k];
-                        self.put(to, 4, word);
-                        to = to.wrapping_add(4);
-                    }
+                let mut left = imm & 0xFFFF;
+                while left != 0 {
+                    let k = left.trailing_zeros() as usize & 15;
+                    left &= left - 1;
+                    let word = self.r[k];
+                    self.put(to, 4, word);
+                    to = to.wrapping_add(4);
                 }
                 if op.flags {
                     self.r[n] = end;
@@ -802,24 +892,24 @@ impl Chip {
                 }
             }
             Kind::Ldrex => {
-                self.cycle += 1;
+                self.spend(1);
                 let word = self.get(self.r[n].wrapping_add(imm), op.by as u32);
                 self.set(op.d, word);
             }
             Kind::Strex => {
-                self.cycle += 1;
+                self.spend(1);
                 self.put(self.r[n].wrapping_add(imm), op.by as u32, self.r[op.d as usize & 15]);
                 self.set(op.a, 0);
             }
             Kind::B => {
                 self.r[PC] = imm;
-                self.cycle += 3;
+                self.spend(3);
                 self.line = 0;
             }
             Kind::Bl => {
                 self.r[LR] = next | 1;
                 self.r[PC] = imm;
-                self.cycle += 3;
+                self.spend(3);
                 self.line = 0;
             }
             Kind::Blx => {
@@ -831,30 +921,31 @@ impl Chip {
             Kind::Cbz | Kind::Cbnz => {
                 if (self.r[n] == 0) == (op.kind == Kind::Cbz) {
                     self.r[PC] = imm;
-                    self.cycle += 3;
+                    self.spend(3);
                     self.line = 0;
                 }
             }
             Kind::Tbb | Kind::Tbh => {
-                self.cycle += 2;
+                self.spend(2);
                 let base = if n == 15 { at + 4 } else { self.r[n] };
                 let step = self.r[op.m as usize];
                 let far = if op.kind == Kind::Tbb { self.get(base.wrapping_add(step), 1) } else { self.get(base.wrapping_add(2 * step), 2) };
                 self.r[PC] = (at + 4).wrapping_add(2 * far);
-                self.cycle += 3;
+                self.spend(3);
                 self.line = 0;
             }
             Kind::It | Kind::Nop => {}
             Kind::Wfi => {
                 if self.next().is_none() {
                     self.sleeping = true;
+                    self.limit = 0;
                 }
             }
             Kind::Cps => {
                 if op.by & 2 != 0 {
                     self.masked = imm == 1;
                 }
-                self.core.look = true;
+                self.look();
             }
             Kind::Mrs => {
                 let word = match imm {
@@ -870,7 +961,7 @@ impl Chip {
                         0
                     }
                 };
-                self.cycle += 1;
+                self.spend(1);
                 self.set(op.d, word);
             }
             Kind::Msr => {
@@ -895,8 +986,8 @@ impl Chip {
                     }
                     _ => self.lose(format!("the program writes the special register {}, which this model doesn't know", imm)),
                 }
-                self.cycle += 1;
-                self.core.look = true;
+                self.spend(1);
+                self.look();
             }
             Kind::Svc => self.enter(CALL),
             Kind::Trap => {

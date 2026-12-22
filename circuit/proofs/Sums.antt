@@ -1,0 +1,65 @@
+-- Why one pass over the resistors gives each net's sums: a resistor adds to the sums at its two ends, and to no others.
+
+from Prim.Native.Nat use suc, zero, ℕ, ◌*◌, ◌+◌, ◌-◌, ◌<◌, ◌≤◌
+from Rattle.circuit.crate.proofs.Flow use add_flow, skip_flow
+from Rattle.circuit.specs use Adds, At, IsSoFar, far, high_at, least_of, low_at, most_each, most_of
+from Rattle.circuit.types use volts-Level, volts-Resistor, volts-Sums
+from native.List use length
+from std.List use List, [], ◌++◌, ◌∷◌
+from std.Logic use ◌≢◌
+from std.Option use none, some
+from std.Path use ap, refl, sym, ◌∙◌, ◌≡◌
+
+pub pushed_length : {A : Type 0} (list : List A) (x : A) → length (list ++ [ x ]) ≡ length list + 1
+pushed_length [] x = omega
+pushed_length (y ∷ list) x = omega (pushed_length list x)
+
+-- ## Which nets a resistor touches
+
+pub far_first : (r : volts-Resistor) → far r r.a ≡ some r.b
+far_first r = grind
+
+pub far_second : (r : volts-Resistor) → r.a ≢ r.b → far r r.b ≡ some r.a
+far_second r differ = grind (differ)
+
+pub far_neither : (r : volts-Resistor) (net : ℕ) → net ≢ r.a → net ≢ r.b → far r net ≡ none
+far_neither r net not_a not_b = grind (not_a, not_b)
+
+-- ## What it does to their sums
+
+pub grown : (old w w' x x' new : ℕ) → new ≡ old + w * x → w ≡ w' → x ≡ x' → new ≡ old + w' * x'
+grown old w w' x x' new is same_w same_x = is ∙ ap (λ z. old + z * x) same_w ∙ ap (λ z. old + w' * z) same_x
+
+pub at_end : (levels : List volts-Level) (rs : List volts-Resistor) (k next net other : ℕ) (r : volts-Resistor)
+    (old new : volts-Sums)
+    → At rs k r → next ≡ k + 1 → far r net ≡ some other → IsSoFar levels rs k net old → Adds levels r net other old new
+    → IsSoFar levels rs next net new
+at_end levels rs k next net other r old new at step there before adds =
+    let high = high_at levels in
+    let low = low_at levels in
+    record {
+      small = adds.grows k next step before.small;
+      high_in = add_flow most_of (λ o. high o - high net) net k next rs r other old.high_in new.high_in (most_of r)
+          (high other - high net) _ at there step refl refl adds.high_in before.high_in;
+      high_out = add_flow least_of (λ o. high net - high o) net k next rs r other old.high_out new.high_out (least_of r)
+          (high net - high other) _ at there step refl refl adds.high_out before.high_out;
+      low_in = add_flow least_of (λ o. low o - low net) net k next rs r other old.low_in new.low_in (least_of r)
+          (low other - low net) _ at there step refl refl adds.low_in before.low_in;
+      low_out = add_flow most_of (λ o. low net - low o) net k next rs r other old.low_out new.low_out (most_of r)
+          (low net - low other) _ at there step refl refl adds.low_out before.low_out;
+    }
+
+pub elsewhere : (levels : List volts-Level) (rs : List volts-Resistor) (k next net : ℕ) (r : volts-Resistor) (s : volts-Sums)
+    → At rs k r → next ≡ k + 1 → far r net ≡ none → IsSoFar levels rs k net s → IsSoFar levels rs next net s
+elsewhere levels rs k next net r s at step there before =
+    let high = high_at levels in
+    let low = low_at levels in
+    let (hi, ho, li, lo) = before.small in
+    record {
+      small = (omega only (hi, step), omega only (ho, step), omega only (li, step), omega only (lo, step));
+      high_in = skip_flow most_of (λ o. high o - high net) net k next rs r s.high_in s.high_in _ at there step refl before.high_in;
+      high_out = skip_flow least_of (λ o. high net - high o) net k next rs r s.high_out s.high_out _ at there step refl
+          before.high_out;
+      low_in = skip_flow least_of (λ o. low o - low net) net k next rs r s.low_in s.low_in _ at there step refl before.low_in;
+      low_out = skip_flow most_of (λ o. low net - low o) net k next rs r s.low_out s.low_out _ at there step refl before.low_out;
+    }

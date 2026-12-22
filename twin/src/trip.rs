@@ -8,13 +8,17 @@ use crate::findings::{most, note};
 use device::amount::round;
 use device::Device;
 use json::Json;
+use std::sync::atomic::Ordering;
 use std::sync::Arc;
 
 pub fn save(out: &str, name: &str, text: &str) -> Result<(), String> {
     let _ = std::fs::create_dir_all(out);
     let path = format!("{}/{}", out, name);
     match std::fs::write(&path, text) {
-        Ok(_) => Ok(()),
+        Ok(_) => {
+            crate::kept::wrote(&path, text);
+            Ok(())
+        }
         Err(_) => Err(format!("couldn't write {}", path)),
     }
 }
@@ -59,7 +63,7 @@ fn written(one: &Found) -> String {
 
 /// The islands of an earlier search, if its file lies in the folder as `known-islands.json`.
 fn known(out: &str, limit: f64) -> Result<Vec<Trial>, String> {
-    let text = match std::fs::read_to_string(&format!("{}/known-islands.json", out)) {
+    let text = match crate::kept::read_to_string(&format!("{}/known-islands.json", out)) {
         Ok(text) => text,
         Err(_) => return Ok(Vec::new()),
     };
@@ -104,14 +108,14 @@ pub fn deep(device: &Device, out: &str, name: &str, kind: Kind, seeds: u64, draw
     }
     all.sort_by(|a: &Found, b: &Found| b.took.unwrap_or(9.0).total_cmp(&a.took.unwrap_or(9.0)));
     let longest = all[0].took.unwrap_or(9.0) * 1000.0;
-    println!("{}: the longest of {} islands lived {} ms, {} of them over the {} ms that the rule allows.", if missed == 0 { "PASS" } else { "FAIL" },
+    say!("{}: the longest of {} islands lived {} ms, {} of them over the {} ms that the rule allows.", if missed == 0 { "PASS" } else { "FAIL" },
         all.len(), round(longest, 1), missed, round(limit * 1000.0, 0));
     let mut text = format!("{{\n  \"pass\": {},\n  \"limit_ms\": {},\n  \"longest_ms\": {},\n  \"seeds\": {},\n", missed == 0, round(limit * 1000.0, 0), round(longest, 1), seeds);
     for (name, found) in [("drawn", &drawn), ("climbed", &climbed)] {
         let mut row = Vec::new();
         for mark in MARKS {
             row.push(format!("\"over_{}\": {}", round(mark, 0), over(found, mark)));
-            println!("  {:8} over {:4} ms: {:6} of {:7}, {:8} in 100,000", name, round(mark, 0), over(found, mark), found.len(), round(over(found, mark) as f64 * 1.0e5 / found.len() as f64, 1));
+            say!("  {:8} over {:4} ms: {:6} of {:7}, {:8} in 100,000", name, round(mark, 0), over(found, mark), found.len(), round(over(found, mark) as f64 * 1.0e5 / found.len() as f64, 1));
         }
         let each = found.len() / seeds as usize;
         let mut tops = Vec::new();
@@ -125,7 +129,7 @@ pub fn deep(device: &Device, out: &str, name: &str, kind: Kind, seeds: u64, draw
             }
             tops.push(round(top, 1));
         }
-        println!("  {:8} the longest of each part of {}: {}", name, each, tops.join(", "));
+        say!("  {:8} the longest of each part of {}: {}", name, each, tops.join(", "));
         text.push_str(&format!("  \"{}\": {{\"runs\": {}, {}, \"longest_of_each_part_ms\": [{}]}},\n", name, found.len(), row.join(", "), tops.join(", ")));
     }
     text.push_str("  \"over_100_ms\": ");
@@ -163,18 +167,18 @@ pub fn station(device: &Device, out: &str, size: usize, firmware: &str) -> Resul
     all.push(most(&["device"], "healthy mains that cut the inverter off", 100.0 * v.alarms as f64 / v.healthy as f64, plan.rules.nuisance * 100.0, "%"));
     all.push(most(&["net:LF"], "distortion of the current at full load", v.distortion * 100.0, plan.rules.distortion * 100.0, "%"));
     note(out, "trip", pass, &format!("the longest of {} islands lived {} ms", v.islands, round(v.longest * 1000.0, 1)), &all)?;
-    println!(
+    say!(
         "{}: the longest of {} islands lived {} ms, and the rule allows {} ms.",
         if pass { "PASS" } else { "FAIL" }, v.islands, round(v.longest * 1000.0, 1), round(limit, 0)
     );
-    println!("  missed islands {} of {}, missed bad mains {} of {}, false alarms {} of {}, distortion {} %",
+    say!("  missed islands {} of {}, missed bad mains {} of {}, false alarms {} of {}, distortion {} %",
         v.island_misses, v.islands, v.bad_misses, v.bad, v.alarms, v.healthy, round(v.distortion * 100.0, 2));
     if v.chip.ticks > 0 {
-        println!("  the chip ran {} ticks, {} of them unlike the code beside it, {} late, the longest {} us",
+        say!("  the chip ran {} ticks, {} of them unlike the code beside it, {} late, the longest {} us",
             v.chip.ticks, v.chip.odd, v.chip.late, round(v.chip.longest * 1.0e6, 2));
     }
     for fault in &v.faults {
-        println!("  fault: {}", fault);
+        say!("  fault: {}", fault);
     }
     let mut text = String::from("{\n");
     if v.chip.ticks > 0 {
@@ -185,7 +189,7 @@ pub fn station(device: &Device, out: &str, size: usize, firmware: &str) -> Resul
     text.push_str(&format!("  \"distortion_percent\": {},\n  \"groups\": [\n", round(v.distortion * 100.0, 2)));
     for group in 0..GROUPS.len() {
         let t = tally(&found, group);
-        println!("  {:40} {:6} runs, {:4} wrong, longest {:7} ms, mean {:7} ms", GROUPS[group], t.runs, t.wrong, round(t.longest * 1000.0, 1), round(t.mean * 1000.0, 1));
+        say!("  {:40} {:6} runs, {:4} wrong, longest {:7} ms, mean {:7} ms", GROUPS[group], t.runs, t.wrong, round(t.longest * 1000.0, 1), round(t.mean * 1000.0, 1));
         text.push_str(&format!(
             "    {{\"name\": \"{}\", \"runs\": {}, \"wrong\": {}, \"longest_ms\": {}, \"mean_ms\": {}}}{}\n",
             GROUPS[group], t.runs, t.wrong, round(t.longest * 1000.0, 1), round(t.mean * 1000.0, 1), if group + 1 < GROUPS.len() { "," } else { "" }
@@ -237,6 +241,7 @@ pub fn planted(device: &Device, out: &str) -> Result<bool, String> {
     let set = plan::settings(device, &plan::read(device)?)?;
     let (mut faulty, mut missed, mut sound, mut alarms) = (0, 0, 0, 0);
     let mut rows = String::new();
+    crate::progress::judged(false);
     for (name, wrong, other, clock) in plants(&set) {
         let mut plan = plan::read(device)?;
         plan.tolerance.clock = clock;
@@ -250,10 +255,10 @@ pub fn planted(device: &Device, out: &str) -> Result<bool, String> {
             sound += 1;
             if refused { alarms += 1; }
         }
-        println!("{} {:48} {}", if refused == wrong { "right" } else { "WRONG" }, name, if refused { v.faults.join("; ") } else { String::from("passed") });
+        say!("{} {:48} {}", if refused == wrong { "right" } else { "WRONG" }, name, if refused { v.faults.join("; ") } else { String::from("passed") });
         rows.push_str(&format!("    {{\"name\": \"{}\", \"faulty\": {}, \"refused\": {}, \"longest_ms\": {}, \"why\": \"{}\"}},\n", name, wrong, refused, round(v.longest * 1000.0, 1), v.faults.join("; ")));
     }
-    println!("missed {} of {} planted faults, refused {} of {} sound controls", missed, faulty, alarms, sound);
+    say!("missed {} of {} planted faults, refused {} of {} sound controls", missed, faulty, alarms, sound);
     rows.pop();
     rows.pop();
     save(out, "trip-planted.json", &format!("{{\n  \"faulty\": {}, \"missed\": {}, \"sound\": {}, \"false_alarms\": {},\n  \"cases\": [\n{}\n  ]\n}}\n", faulty, missed, sound, alarms, rows))?;
@@ -355,9 +360,9 @@ pub fn healthy(device: &Device, out: &str, size: usize, firmware: &str) -> Resul
             count
         };
         let rms = (squares / n).sqrt();
-        println!("{}: {} healthy runs, {} cut off ({} steady, {} slides, {} angle jumps, {} notches and ringing, {} sags, {} held as long as the tables ask)",
+        say!("{}: {} healthy runs, {} cut off ({} steady, {} slides, {} angle jumps, {} notches and ringing, {} sags, {} held as long as the tables ask)",
             paths[p].0, outs.len(), wrong[0] + wrong[1] + wrong[2] + wrong[3] + wrong[4] + wrong[5], wrong[0], wrong[1], wrong[2], wrong[3], wrong[4], wrong[5]);
-        println!("  change of the cycle from one crossing to the next, before any event: {} crossings, rms {} ns, 99 % under {} ns, 99.9 % under {} ns, most {} ns, {} over 8 us, {} over 16 us",
+        say!("  change of the cycle from one crossing to the next, before any event: {} crossings, rms {} ns, 99 % under {} ns, 99.9 % under {} ns, most {} ns, {} over 8 us, {} over 16 us",
             steps.len(), round(rms, 0), round(at(0.99), 0), round(at(0.999), 0), round(at(1.0), 0), over(8000.0), over(16000.0));
         text.push_str(&format!("    {{\"path\": \"{}\", \"runs\": {}, \"cut_off\": [{}, {}, {}, {}, {}, {}], \"crossings\": {}, \"rms_ns\": {}, \"p99_ns\": {}, \"p999_ns\": {}, \"most_ns\": {}, \"over_8_us\": {}, \"over_16_us\": {}}}{}\n",
             paths[p].0, outs.len(), wrong[0], wrong[1], wrong[2], wrong[3], wrong[4], wrong[5], steps.len(), round(rms, 0), round(at(0.99), 0), round(at(0.999), 0),
@@ -404,7 +409,7 @@ pub fn healthy_traced(device: &Device, out: &str, size: usize, firmware: &str) -
         }
     }
     let mut which = Vec::new();
-    if let Ok(text) = std::fs::read_to_string(&format!("{}/trace-runs.txt", out)) {
+    if let Ok(text) = crate::kept::read_to_string(&format!("{}/trace-runs.txt", out)) {
         for word in text.split_whitespace() {
             if let Ok(k) = word.parse::<usize>() {
                 if k < cases.len() {
@@ -434,7 +439,7 @@ pub fn healthy_traced(device: &Device, out: &str, size: usize, firmware: &str) -
                 rows.push_str(&format!("{},{},{},{},{},{}\n", round(row[0], 7), row[1], row[2], row[3], row[4], row[5]));
             }
             save(out, &format!("watch-{}-{}.csv", k, name), &rows)?;
-            println!("run {} on the {}: {} ticks, cut off {}", k, name, done.reads.len(),
+            say!("run {} on the {}: {} ticks, cut off {}", k, name, done.reads.len(),
                 match done.tripped { Some(at) => format!("at {} s", round(at, 4)), None => String::from("never") });
         }
     }
@@ -446,7 +451,7 @@ pub fn healthy_traced(device: &Device, out: &str, size: usize, firmware: &str) -
 pub fn island_traced(device: &Device, out: &str, firmware: &str) -> Result<bool, String> {
     let code = Arc::new(plan::read(device)?);
     let set = plan::settings(device, &code)?;
-    let text = match std::fs::read_to_string(&format!("{}/trace-island.json", out)) {
+    let text = match crate::kept::read_to_string(&format!("{}/trace-island.json", out)) {
         Ok(text) => text,
         Err(_) => return Err(format!("there is no {}/trace-island.json", out)),
     };
@@ -468,10 +473,173 @@ pub fn island_traced(device: &Device, out: &str, firmware: &str) -> Result<bool,
             rows.push_str(&format!("{},{},{},{},{}\n", round((row[0] - opens) * 1000.0, 3), round(row[1], 2), round(row[2], 3), round(row[3], 4), round(row[8], 3)));
         }
         save(out, &format!("island-trace-{}.csv", name), &rows)?;
-        println!("on the {}: the island lived {}", name, match lived(&case, &done) {
+        say!("on the {}: the island lived {}", name, match lived(&case, &done) {
             Some(took) => format!("{} ms", round(took * 1000.0, 1)),
             None => String::from("to the end"),
         });
     }
     Ok(true)
+}
+
+/// Folds the bits of what a run gave into one number, so that two builds of the twin can be held against each other.
+struct Digest {
+    sum: u64,
+}
+
+impl Digest {
+    fn word(&mut self, word: u64) {
+        self.sum = (self.sum ^ word).wrapping_mul(0x9E3779B97F4A7C15).rotate_left(29);
+    }
+
+    fn real(&mut self, value: f64) {
+        self.word(value.to_bits());
+    }
+
+    fn time(&mut self, value: Option<f64>) {
+        match value {
+            Some(at) => self.real(at),
+            None => self.word(0x4E4F4E45),
+        }
+    }
+
+    fn reals(&mut self, values: &[f64]) {
+        self.word(values.len() as u64);
+        for value in values {
+            self.real(*value);
+        }
+    }
+}
+
+/// The digest of all that came of a run: every figure of the outcome, to its last bit, and what the chip did.
+pub fn digest(o: &rig::Outcome) -> u64 {
+    let mut d = Digest { sum: 0xCBF29CE484222325 };
+    for at in [o.tripped, o.began, o.opened, o.first_high, o.first_swell] {
+        d.time(at);
+    }
+    for (time, which, volts) in &o.closings {
+        d.real(*time);
+        d.word(*which as u64);
+        d.real(*volts);
+    }
+    d.word(match o.flaw {
+        control::Flaw::Nothing => 0,
+        control::Flaw::LineWelded => 1,
+        control::Flaw::NeutralWelded => 2,
+        control::Flaw::BothWelded => 3,
+        control::Flaw::StaysOpen => 4,
+    });
+    d.reals(&[o.last_power, o.link_alone, o.distortion, o.sent, o.power_factor, o.amps, o.direct, o.peak, o.link_peak, o.last_volts,
+        o.last_high, o.swell, o.taken, o.possible, o.panel_low]);
+    d.reals(&o.high_for);
+    d.reals(&o.powers);
+    d.word(o.watched.len() as u64);
+    for row in &o.watched {
+        d.reals(row);
+    }
+    let c = &o.chip;
+    for word in [c.ticks, c.odd, c.late, c.longest.to_bits(), c.notes as u64, c.resets as u64, c.lost as u64, c.deepest as u64] {
+        d.word(word);
+    }
+    d.word(o.notes.len() as u64);
+    for note in &o.notes {
+        for byte in note.as_bytes() {
+            d.word(*byte as u64);
+        }
+    }
+    d.sum
+}
+
+/// Writes the firmware's image out as functions for the chip's model: `native.rs`, which belongs into `chip/src`. See `chip/src/spell.rs`.
+pub fn spell(device: &Device, out: &str, firmware: &str) -> Result<bool, String> {
+    let mut plan = plan::read_with(device, firmware)?;
+    let Some(booted) = &mut plan.chip else {
+        return Err(String::from("there is no firmware to spell out: name its folder"));
+    };
+    // Some runs show which loads and stores go to a part's register and not to memory.
+    let taken = booted.chip.counts();
+    let mut chip = booted.chip.clone();
+    let plan = Arc::new(plan);
+    let set = plan::settings(device, &plan)?;
+    let mut dice = Dice::new(1);
+    let trials = drawn(&plan, &set, 1000, &mut dice);
+    let mut cases = Vec::new();
+    for k in 0..96 {
+        cases.push(trials[(2 * k + 1) * trials.len() / 192].case);
+    }
+    each(&plan, &set, &cases);
+    let counts: Vec<u32> = taken.iter().map(|count| count.load(Ordering::Relaxed)).collect();
+    let text = chip.spell(&counts);
+    say!("{} functions", text.matches("\nfn at_").count());
+    save(out, "native.rs", &text)?;
+    Ok(true)
+}
+
+/// So many of the trip station's own runs, spread evenly over its kinds, each with the digest of all that came of it. It judges
+/// the device not at all. Two builds of the twin give the same answers on these runs if `trip-bits.txt` is the same in both. With the
+/// program's folder it also holds the chip's short ways against the long one, step by step, and fails if they part.
+pub fn bits(device: &Device, out: &str, size: usize, runs: usize, both: bool, firmware: &str) -> Result<bool, String> {
+    let mut plan = plan::read_with(device, firmware)?;
+    if let Some(booted) = &mut plan.chip {
+        // Not where only the time counts.
+        booted.chip.probe = if both { Some(1) } else { None };
+    }
+    if let Some(booted) = &plan.chip {
+        let (hold, all) = booted.chip.pieces();
+        say!("{} of the {} functions that the program was spelled out as hold for this image", hold, all);
+    }
+    let plan = Arc::new(plan);
+    let set = plan::settings(device, &plan)?;
+    let mut dice = Dice::new(1);
+    let trials = drawn(&plan, &set, size, &mut dice);
+    let mut cases = Vec::new();
+    let mut groups = Vec::new();
+    for k in 0..runs {
+        let trial = &trials[(2 * k + 1) * trials.len() / (2 * runs)];
+        cases.push(trial.case);
+        groups.push(trial.group);
+    }
+    let outs = each(&plan, &set, &cases);
+    let mut apart = 0;
+    if both && plan.chip.is_some() {
+        // Without the probe the chip goes past the ends of the rig's steps, as it does in every run that counts.
+        let bare = each(&Arc::new(plan::read_with(device, firmware)?), &set, &cases);
+        for k in 0..runs {
+            if digest(&outs[k]) != digest(&bare[k]) {
+                apart += 1;
+                say!("run {} comes out otherwise without the probe", k);
+            }
+        }
+    }
+    // The same runs again with a chip that takes no short way. Each has to come out the same to the last bit.
+    if both && plan.chip.is_some() {
+        let mut slow = plan::read_with(device, firmware)?;
+        if let Some(booted) = &mut slow.chip {
+            booted.chip.probe = Some(1);
+            booted.chip.careful = true;
+        }
+        let again = each(&Arc::new(slow), &set, &cases);
+        for k in 0..runs {
+            if digest(&outs[k]) != digest(&again[k]) || outs[k].chip.mark != again[k].chip.mark {
+                apart += 1;
+                say!("run {} comes out otherwise on a chip that takes no short way", k);
+            }
+        }
+    }
+    let mut text = String::new();
+    let (mut all, mut states) = (Digest { sum: 0 }, Digest { sum: 0 });
+    let (mut ticks, mut steps) = (0, 0);
+    for k in 0..runs {
+        let one = digest(&outs[k]);
+        steps += outs[k].chip.steps;
+        all.word(one);
+        states.word(outs[k].chip.mark);
+        ticks += outs[k].chip.ticks;
+        text.push_str(&format!("{} {} {:016x} {:016x} {} {}\n", k, groups[k], one, outs[k].chip.mark, outs[k].chip.ticks, match outs[k].tripped { Some(at) => format!("{}", at), None => String::from("-") }));
+    }
+    say!("{} runs, {} ticks and {} instructions on the chip, digest {:016x}, chip's states {:016x}", runs, ticks, steps, all.sum, states.sum);
+    save(out, "trip-bits.txt", &text)?;
+    if both && plan.chip.is_some() {
+        say!("{}: {} of {} runs come out otherwise on a chip that takes no short way", if apart == 0 { "PASS" } else { "FAIL" }, apart, runs);
+    }
+    Ok(apart == 0)
 }

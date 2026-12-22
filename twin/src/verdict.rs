@@ -2,9 +2,12 @@
 //! it misses. A search looks for the worst island; nobody picks it.
 
 use crate::plan::Plan;
+use crate::progress;
 use crate::rig::{any_build, lived, plain, run, starts, Case, Dice, Event, Machine, Outcome, AS_DESIGNED};
 use crate::soc::{Seen, UNSEEN};
 use control::Settings;
+use device::amount::round;
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
 use std::thread;
 
@@ -68,101 +71,162 @@ impl Found {
     }
 }
 
-const THREADS: usize = 16;
+/// As many at once as the machine has threads.
+fn threads() -> usize {
+    match thread::available_parallelism() {
+        Ok(count) => count.get(),
+        Err(_) => 16,
+    }
+}
 
 fn event_time(case: &Case) -> f64 {
     starts(case.event, 0.0)
 }
 
-/// Runs every trial, several at a time. The order stays.
-pub fn run_all(plan: &Arc<Plan>, set: &Settings, trials: &Vec<Trial>) -> Vec<Found> {
-    let mut handles = Vec::new();
-    let mut k = 0;
-    while k < THREADS {
-        let plan = plan.clone();
-        let set = *set;
-        let mut mine = Vec::new();
-        let mut i = k;
-        while i < trials.len() {
-            mine.push(trials[i]);
-            i += THREADS;
-        }
-        handles.push(thread::spawn(move || {
-            let mut found = Vec::new();
-            for trial in mine {
-                let out = run(&plan, &set, &trial.case, false);
-                let took = match trial.case.event {
-                    Event::Opens(_) => lived(&trial.case, &out),
-                    _ => match out.tripped {
-                        Some(at) => {
-                            let start = event_time(&trial.case);
-                            let last = if out.last_power > at { out.last_power } else { at };
-                            Some(if last > start { last - start } else { 0.0 })
-                        }
-                        None => None,
-                    },
-                };
-                let early = match (out.tripped, trial.case.event) {
-                    (Some(_), Event::None) => true,
-                    (Some(at), _) => at < event_time(&trial.case),
-                    (None, _) => false,
-                };
-                found.push(Found {
-                    trial, took, early, distortion: out.distortion, peak: out.peak, link_peak: out.link_peak, sent: out.sent,
-                    chip: out.chip,
-                });
+/// What one trial came to.
+fn tried(plan: &Plan, set: &Settings, trial: Trial) -> Found {
+    let out = run(plan, set, &trial.case, false);
+    let took = match trial.case.event {
+        Event::Opens(_) => lived(&trial.case, &out),
+        _ => match out.tripped {
+            Some(at) => {
+                let start = event_time(&trial.case);
+                let last = if out.last_power > at { out.last_power } else { at };
+                Some(if last > start { last - start } else { 0.0 })
             }
-            found
-        }));
-        k += 1;
+            None => None,
+        },
+    };
+    let early = match (out.tripped, trial.case.event) {
+        (Some(_), Event::None) => true,
+        (Some(at), _) => at < event_time(&trial.case),
+        (None, _) => false,
+    };
+    Found {
+        trial, took, early, distortion: out.distortion, peak: out.peak, link_peak: out.link_peak, sent: out.sent, chip: out.chip,
     }
-    let mut parts = Vec::new();
-    for handle in handles {
-        match handle.join() {
-            Ok(part) => parts.push(part),
-            Err(never) => match never {},
-        }
-    }
-    let mut all = Vec::new();
-    let mut i = 0;
-    while i < trials.len() {
-        all.push(parts[i % THREADS][i / THREADS]);
-        i += 1;
-    }
-    all
 }
 
-/// Runs each of the cases, and gives all that came of it.
-pub fn each(plan: &Arc<Plan>, set: &Settings, cases: &Vec<Case>) -> Vec<Outcome> {
+/// What was outside its limit in a trial, in words, for whoever waits.
+fn outside(found: &Found) -> Option<String> {
+    if !found.wrong() {
+        return None;
+    }
+    let what = match (found.early, found.trial.want, found.took) {
+        (true, _, _) => String::from("cut off before anything happened"),
+        (_, Want::Within(most), Some(took)) => format!("{} ms, and the rule allows {}", round(took * 1000.0, 1), round(most * 1000.0, 1)),
+        (_, Want::Within(_), None) => String::from("never let go"),
+        (_, Want::Stay, _) => String::from("cut off on healthy mains"),
+    };
+    Some(format!("{}: {}", GROUPS[found.trial.group], what))
+}
+
+/// Runs every trial, several at a time. The order stays.
+///
+/// Each thread takes the next trial when it is done with one. No run knows of another, so who runs it makes no difference to it. Dealt
+/// out beforehand, the threads that had the long runs or a slow core kept the others waiting.
+pub fn run_all(plan: &Arc<Plan>, set: &Settings, trials: &Vec<Trial>) -> Vec<Found> {
+    let all = Arc::new(trials.clone());
+    progress::list(if plan.chip.is_some() { "on the chip" } else { "the code as compiled" }, all.len());
+    let next = Arc::new(AtomicUsize::new(0));
     let mut handles = Vec::new();
-    for k in 0..THREADS {
-        let plan = plan.clone();
-        let set = *set;
-        let mut mine = Vec::new();
-        let mut i = k;
-        while i < cases.len() {
-            mine.push(cases[i]);
-            i += THREADS;
-        }
+    for _ in 0..threads() {
+        let (plan, all, next, set) = (plan.clone(), all.clone(), next.clone(), *set);
         handles.push(thread::spawn(move || {
             let mut found = Vec::new();
-            for case in mine {
-                found.push(run(&plan, &set, &case, false));
+            loop {
+                let k = next.fetch_add(1, Ordering::SeqCst);
+                if k >= all.len() {
+                    return found;
+                }
+                let one = tried(&plan, &set, all[k]);
+                progress::ran(outside(&one));
+                found.push((k, one));
             }
-            found
         }));
     }
-    let mut parts = Vec::new();
+    in_order(handles)
+}
+
+/// Each thread's results, put back in the order of what was asked.
+pub fn in_order<T>(handles: Vec<thread::JoinHandle<Vec<(usize, T)>>>) -> Vec<T> {
+    let mut all = Vec::new();
     for handle in handles {
         match handle.join() {
-            Ok(part) => parts.push(part),
+            Ok(part) => {
+                for one in part {
+                    all.push(one);
+                }
+            }
             Err(never) => match never {},
         }
     }
-    let mut all = Vec::new();
-    for i in 0..cases.len() {
-        all.push(parts[i % THREADS][i / THREADS].clone());
+    all.sort_by(|a, b| a.0.cmp(&b.0));
+    let mut sorted = Vec::new();
+    for (_, one) in all {
+        sorted.push(one);
     }
+    sorted
+}
+
+/// Runs every case, several at a time, and gives all that came of each.
+pub fn each(plan: &Arc<Plan>, set: &Settings, cases: &Vec<Case>) -> Vec<Outcome> {
+    let all = Arc::new(cases.clone());
+    progress::list(if plan.chip.is_some() { "on the chip" } else { "the code as compiled" }, all.len());
+    let next = Arc::new(AtomicUsize::new(0));
+    let mut handles = Vec::new();
+    for _ in 0..threads() {
+        let (plan, all, next, set) = (plan.clone(), all.clone(), next.clone(), *set);
+        handles.push(thread::spawn(move || {
+            let mut found = Vec::new();
+            loop {
+                let k = next.fetch_add(1, Ordering::SeqCst);
+                if k >= all.len() {
+                    return found;
+                }
+                let one = run(&plan, &set, &all[k], false);
+                progress::ran(None);
+                found.push((k, one));
+            }
+        }));
+    }
+    in_order(handles)
+}
+
+/// Runs a list of trials by their numbers, several at a time, and gives what came of each, in order. A trial whose result `ends` the list
+/// lets nobody start one after it. The answers stop there.
+pub fn numbered<T, F, E>(count: usize, ends: E, run: F) -> Vec<T>
+where
+    T: Send + 'static,
+    F: Fn(usize) -> T + Send + Sync + 'static,
+    E: Fn(&T) -> bool + Send + Sync + 'static,
+{
+    let work = Arc::new((run, ends));
+    progress::list("trials", count);
+    let next = Arc::new(AtomicUsize::new(0));
+    let last = Arc::new(AtomicUsize::new(count));
+    let mut handles = Vec::new();
+    for _ in 0..threads().min(count) {
+        let (work, next, last) = (work.clone(), next.clone(), last.clone());
+        handles.push(thread::spawn(move || {
+            let mut found = Vec::new();
+            loop {
+                let k = next.fetch_add(1, Ordering::SeqCst);
+                // Each trial before the first that ends the list is still run, since `last` only ever names one that was.
+                if k >= last.load(Ordering::SeqCst) {
+                    return found;
+                }
+                let one = work.0(k);
+                progress::ran(None);
+                if work.1(&one) {
+                    last.fetch_min(k + 1, Ordering::SeqCst);
+                }
+                found.push((k, one));
+            }
+        }));
+    }
+    let mut all = in_order(handles);
+    all.truncate(last.load(Ordering::SeqCst));
     all
 }
 
@@ -563,17 +627,25 @@ pub fn everything(plan: &Arc<Plan>, set: &Settings, size: usize, seed: u64) -> V
     everything_and(plan, set, size, seed, &Vec::new())
 }
 
+/// Whether a trial belongs to a group of islands: the standard test, the ones drawn by chance, or the ones of a climb.
+fn is_island(trial: &Trial) -> bool {
+    trial.group < 2 || trial.group == 10
+}
+
 /// The worst islands of searches with the code compiled for this computer, which is many times faster than the chip. Each
 /// comes back with its own noise and with three others.
 pub fn scout(plan: &Arc<Plan>, set: &Settings, size: usize, seeds: u64) -> Vec<Trial> {
     let mut worst = Vec::new();
+    progress::judged(false);
     for seed in 1..seeds + 1 {
-        let mut islands = Vec::new();
-        for one in everything(plan, set, size, seed) {
-            if one.trial.group < 2 || one.trial.group == 10 {
-                islands.push(one);
-            }
-        }
+        // As in `everything`, but only islands count here. All the dice of the first runs fall before any of them starts, so the climb gets
+        // the same ones without the runs on bad and on healthy mains.
+        let mut dice = Dice::new(seed);
+        let mut trials = drawn(plan, set, size, &mut dice);
+        trials.retain(is_island);
+        let mut islands = run_all(plan, set, &trials);
+        let mut more = climb(plan, set, &islands, 8, &mut dice);
+        islands.append(&mut more);
         islands.sort_by(|a: &Found, b: &Found| b.took.unwrap_or(9.0).total_cmp(&a.took.unwrap_or(9.0)));
         islands.truncate(50);
         for one in &islands {
@@ -585,6 +657,7 @@ pub fn scout(plan: &Arc<Plan>, set: &Settings, size: usize, seeds: u64) -> Vec<T
             }
         }
     }
+    progress::judged(true);
     worst
 }
 
@@ -612,7 +685,7 @@ pub fn everything_and(plan: &Arc<Plan>, set: &Settings, size: usize, seed: u64, 
     let mut found = run_all(plan, set, &trials);
     let mut islands = Vec::new();
     for one in &found {
-        if one.trial.group < 2 || one.trial.group == 10 {
+        if is_island(&one.trial) {
             islands.push(*one);
         }
     }

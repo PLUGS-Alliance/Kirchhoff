@@ -5,6 +5,8 @@ exports_files(["README.md"])
 
 rattle_binary(
     name = "twin",
+    # The book of what a station read (src/kept.rs) is a static with a lock.
+    const_eval = True,
     o3 = True,
     deps = [
         "//board",
@@ -15,6 +17,30 @@ rattle_binary(
         "//drawing",
         "//json",
         "//layout",
+        "//sha256",
+        "//units",
+        "@rattle//library/std",
+    ],
+)
+
+# The same program without the check of its proofs, for trials while the code changes: a build takes a minute and not ten. No run that
+# counts uses it.
+rattle_binary(
+    name = "twin.trial",
+    tags = ["manual"],
+    root = "src/main.rs",
+    o3 = True,
+    proved = False,
+    deps = [
+        "//board",
+        "//chip",
+        "//circuit",
+        "//control",
+        "//device",
+        "//drawing",
+        "//json",
+        "//layout",
+        "//sha256",
         "//units",
         "@rattle//library/std",
     ],

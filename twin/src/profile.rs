@@ -46,7 +46,7 @@ pub fn named(device: &Device, name: &str) -> Result<Device, String> {
         return Err(format!("the device file has no profile {}; it has {}", name, all.join(", ")));
     }
     let changes = device.at(&format!("profiles.{}", name))?.clone();
-    let mut root = device.root.clone();
+    let mut root = device.root().clone();
     if let (Json::Object(fields), Json::Object(sections)) = (&mut root, &changes) {
         for (section, inner) in sections {
             if let Json::Object(figures) = inner {

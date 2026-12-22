@@ -9,13 +9,17 @@ pub mod amount;
 
 use crate::amount::{name, read, si, ALL};
 use json::Json;
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
+use std::collections::HashSet;
 use units::Quantity;
 
 pub struct Device {
-    pub root: Json,
+    root: Json,
     /// The paths of the figures that a station has asked for.
     read: RefCell<Vec<String>>,
+    /// Every path that a station has asked for, whether anything stood there or not, and whether it looked at the file as a whole.
+    asked: RefCell<HashSet<String>>,
+    whole: Cell<bool>,
 }
 
 /// Whether this is how a figure is written.
@@ -35,7 +39,8 @@ fn figure(value: &Json) -> Option<(&str, &str, &str)> {
 impl Device {
     /// The same file once more, with nothing read from it yet.
     pub fn copy(&self) -> Device {
-        Device { root: self.root.clone(), read: RefCell::new(Vec::new()) }
+        self.whole.set(true);
+        Device::new(self.root.clone())
     }
 
     pub fn parse(text: &str) -> Result<Device, String> {
@@ -43,19 +48,58 @@ impl Device {
             Ok(root) => root,
             Err(fault) => return Err(format!("the device file isn't JSON: {}", fault)),
         };
-        Ok(Device { root, read: RefCell::new(Vec::new()) })
+        Ok(Device::new(root))
+    }
+
+    fn new(root: Json) -> Device {
+        Device { root, read: RefCell::new(Vec::new()), asked: RefCell::new(HashSet::new()), whole: Cell::new(false) }
+    }
+
+    /// The whole file.
+    pub fn root(&self) -> &Json {
+        self.whole.set(true);
+        &self.root
+    }
+
+    /// Every path that was asked for, in order, or `None` if somebody looked at the file as a whole.
+    pub fn asked(&self) -> Option<Vec<String>> {
+        if self.whole.get() {
+            return None;
+        }
+        let mut paths = Vec::new();
+        for path in self.asked.borrow().iter() {
+            paths.push(path.clone());
+        }
+        paths.sort();
+        Some(paths)
+    }
+
+    /// Forgets what was asked for until now.
+    pub fn forget(&self) {
+        self.whole.set(false);
+        self.asked.borrow_mut().clear();
+    }
+
+    /// What stands at a path, without noting that anybody asked. The empty path is the whole file.
+    pub fn peek(&self, path: &str) -> Option<&Json> {
+        let mut here = &self.root;
+        if path.len() > 0 {
+            for key in path.split('.') {
+                here = here.get(key)?;
+            }
+        }
+        Some(here)
     }
 
     /// What stands at a path such as `control.trip.over_frequency`.
     pub fn at(&self, path: &str) -> Result<&Json, String> {
-        let mut here = &self.root;
-        for key in path.split('.') {
-            here = match here.get(key) {
-                Some(next) => next,
-                None => return Err(format!("the device file has no {}", path)),
-            };
+        if !self.asked.borrow().contains(path) {
+            self.asked.borrow_mut().insert(String::from(path));
         }
-        Ok(here)
+        match self.peek(path) {
+            Some(value) => Ok(value),
+            None => Err(format!("the device file has no {}", path)),
+        }
     }
 
     pub fn has(&self, path: &str) -> bool {
@@ -121,6 +165,7 @@ impl Device {
 
     /// Every figure in the file, by its path.
     pub fn figures(&self) -> Vec<(String, &str, &str, &str)> {
+        self.whole.set(true);
         let mut found = Vec::new();
         walk(&self.root, String::new(), &mut found);
         found

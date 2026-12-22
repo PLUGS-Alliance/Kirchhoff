@@ -4,6 +4,8 @@
 //! stage is averaged over each period of its switches, and everything after it is solved every two microseconds.
 //! None of this is proved. The circuit check has ngspice solve the worst runs again, as a second opinion.
 
+use std::simd::prelude::*;
+use std::simd::StdFloat;
 use crate::plan::{DrivePlan, MotorPlan, Plan, Surge};
 use crate::soc::{Joined, Pins, Seen, Start, UNSEEN};
 use control::{Command, Controller, Flaw, Reading, Settings, Step};
@@ -356,7 +358,29 @@ struct Mains {
 }
 
 impl Mains {
-    fn volts(&mut self, case: &Case, time: f64, h: f64) -> f64 {
+    /// Its voltage in each of the next steps, which begin at these times. With nothing `joined` to it, nobody reads that, and it says 0. Its
+    /// angle goes on all the same.
+    fn volts(&mut self, case: &Case, times: &[f64], h: f64, joined: bool, out: &mut [f64]) {
+        for (times, out) in times.chunks(8).zip(out.chunks_mut(8)) {
+            let (mut turns, mut sizes, mut mores) = ([0.0; 8], [0.0; 8], [0.0; 8]);
+            for k in 0..times.len() {
+                (turns[k], sizes[k], mores[k]) = self.turn(case, times[k], h);
+            }
+            if !joined {
+                out.fill(0.0);
+                continue;
+            }
+            let turns = Simd::<f64, 8>::from_array(turns);
+            let zero = Simd::<f64, 8>::splat(0.0);
+            let fifth = if case.fifth == 0.0 { zero } else { Simd::splat(case.fifth) * (Simd::splat(5.0) * turns).sin() };
+            let seventh = if case.seventh == 0.0 { zero } else { Simd::splat(case.seventh) * (Simd::splat(7.0) * turns).sin() };
+            let all = (Simd::from_array(sizes) * Simd::splat(case.volts) * Simd::splat(1.4142135623730951) * (turns.sin() + fifth + seventh) + Simd::from_array(mores)).to_array();
+            out.copy_from_slice(&all[..out.len()]);
+        }
+    }
+
+    /// Where in its turn it is at a time, how large it is and what comes on top. Its angle goes on by a step.
+    fn turn(&mut self, case: &Case, time: f64, h: f64) -> (f64, f64, f64) {
         let (mut size, mut jump, mut more) = (1.0, 0.0, 0.0);
         match case.event {
             Event::Sags(start, long, part) => {
@@ -393,9 +417,7 @@ impl Mains {
             _ => {}
         }
         self.angle += self.hertz * h;
-        let turn = 2.0 * PI * (self.angle + jump);
-        size * case.volts * 1.4142135623730951
-            * (turn.sin() + case.fifth * (5.0 * turn).sin() + case.seventh * (7.0 * turn).sin()) + more
+        (2.0 * PI * (self.angle + jump), size, more)
     }
 }
 
@@ -455,6 +477,12 @@ struct Unit {
     given: f64,
     filter: f64,
     filter_ohms: f64,
+    /// What stays the same from step to step: the step over its filter, its link's and its output's capacitors, and where its pins at the mains
+    /// rest.
+    per_filter: f64,
+    per_link: f64,
+    per_out: f64,
+    rests: [f64; 2],
     tripped: Option<f64>,
     last_power: f64,
     began: Option<f64>,
@@ -494,6 +522,8 @@ impl Unit {
             panel: plan.panel_volts, shown: 0.0, given: 0.0, into: 0.0, sensed: 0.0, sensed_for: 0,
             out_farads: plan.out_farads * build.capacitor, link_farads: plan.link_farads * build.capacitor,
             filter: plan.filter_henries * build.filter_coil, filter_ohms: plan.filter_ohms,
+            per_filter: 0.0, per_link: 0.0, per_out: 0.0,
+            rests: [plan.line_rest * (1.0 + build.line_rest), plan.line_rest * (1.0 + build.neutral_rest)],
             tripped: None, last_power: 0.0, began: None, opened: None, closings: Vec::new(), keep: false, reads: Vec::new(),
         }
     }
@@ -527,8 +557,8 @@ impl Unit {
         let (line, neutral) = self.above_ground(plan, volts);
         let build = &self.build;
         (
-            line * build.line_gain / plan.line_step + plan.line_rest * (1.0 + build.line_rest) + build.offset,
-            neutral * build.neutral_gain / plan.line_step + plan.line_rest * (1.0 + build.neutral_rest),
+            line * build.line_gain / plan.line_step + self.rests[0] + build.offset,
+            neutral * build.neutral_gain / plan.line_step + self.rests[1],
         )
     }
 
@@ -557,7 +587,11 @@ impl Unit {
             own: (5.0e8 / case.hertz / self.build.clock) as u32,
         };
         match &mut self.chip {
-            Some(joined) => joined.begin(&start),
+            Some(joined) => {
+                joined.begin(&start);
+                // From here on the rig sets nothing in the program any more.
+                joined.hold(false);
+            }
             None => start.give(&mut self.controller),
         }
     }
@@ -661,7 +695,7 @@ impl Unit {
     }
 
     /// One short step of the bridge and the filter against this voltage. Gives what flows through the bridge's shunt.
-    fn step(&mut self, plan: &Plan, h: f64, volts: f64) -> f64 {
+    fn step(&mut self, plan: &Plan, volts: f64) -> f64 {
         let side = if self.command.positive { 1.0 } else { -1.0 };
         let on = self.command.bridge;
         // The bridge: its switches join the link to the filter either way round. With them off, its diodes let current only
@@ -680,16 +714,16 @@ impl Unit {
             volts
         };
         let was = self.amps;
-        self.amps += h / self.filter * (applied - self.filter_ohms * self.amps - volts);
+        self.amps += self.per_filter * (applied - self.filter_ohms * self.amps - volts);
         if !on && was * self.amps < 0.0 {
             self.amps = 0.0;
         }
         let drawn = if on { side * self.amps } else if self.amps < 0.0 { self.amps } else { -self.amps };
-        self.link += h / self.link_farads * (self.into - drawn);
+        self.link += self.per_link * (self.into - drawn);
         if self.link < -0.7 {
             self.link = -0.7;
         }
-        self.link = held(&plan.link_surge, self.link, h / self.link_farads);
+        self.link = held(&plan.link_surge, self.link, self.per_link);
         self.sensed += drawn;
         self.sensed_for += 1;
         drawn
@@ -707,14 +741,14 @@ impl Unit {
             joined.run(h / self.build.clock, &Pins { line, neutral, current, panel, link });
             now = begins && joined.fresh;
             if self.keep && joined.fresh {
-                let read = joined.chip.last.read;
+                let read = joined.last().read;
                 self.reads.push([time, read[0] as f64, read[1] as f64, if self.command.bridge { 1.0 } else { 0.0 }]);
             }
         }
         if now {
             self.begin(plan, case, power, sun);
         }
-        if let Some(joined) = &self.chip {
+        if let Some(joined) = &mut self.chip {
             let order = joined.command(plan.top);
             self.command = Command { duty: self.command.duty, ..order };
         }
@@ -762,7 +796,7 @@ fn held(surge: &Option<Surge>, volts: f64, share: f64) -> f64 {
     if size < 0.7 * surge.knee {
         return volts;
     }
-    let steep = (surge.amps / 0.001).ln() / (surge.clamp / surge.knee).ln();
+    let steep = surge.steep;
     // v + share * i(v) = size. The curve bends one way only, so Newton's steps from above never overshoot.
     let mut v = size;
     for _ in 0..40 {
@@ -1026,6 +1060,22 @@ pub fn run_with(plan: &Plan, set: &Settings, case: &Case, trace: bool, steps: us
 
 /// The same, and with `pins` it notes each change of what the chip drives.
 pub fn run_logged(plan: &Plan, set: &Settings, case: &Case, trace: bool, steps: usize, pins: bool) -> Outcome {
+    let careful = match &plan.chip {
+        Some(booted) => booted.chip.careful,
+        None => false,
+    };
+    // The chip runs ahead of the circuit, and that is a matter of speed alone. What it can't follow so is taken again step by step.
+    match run_so(plan, set, case, trace, steps, pins, !careful) {
+        Some(outcome) => outcome,
+        None => match run_so(plan, set, case, trace, steps, pins, false) {
+            Some(outcome) => outcome,
+            None => unreachable!(),
+        },
+    }
+}
+
+/// One run, with the chip ahead of the circuit or step by step with it. Nothing if the chip lost its way ahead.
+fn run_so(plan: &Plan, set: &Settings, case: &Case, trace: bool, steps: usize, pins: bool, ahead: bool) -> Option<Outcome> {
     let period = plan.period();
     let h = period / steps as f64;
     // With a tracker, the light sets the power, and the program finds it. Without one, the program is told.
@@ -1048,6 +1098,17 @@ pub fn run_logged(plan: &Plan, set: &Settings, case: &Case, trace: bool, steps: 
         add(build, power, case.seed.wrapping_add(77));
     }
     units[0].0.keep = trace;
+    for (unit, _, _) in &mut units {
+        (unit.per_filter, unit.per_link, unit.per_out) = (h / unit.filter, h / unit.link_farads, h / unit.out_farads);
+    }
+    if ahead {
+        for (unit, _, _) in &mut units {
+            let long = h / unit.build.clock;
+            if let Some(joined) = &mut unit.chip {
+                joined.go_ahead(long);
+            }
+        }
+    }
 
     let mut mains = Mains { angle: case.phase, hertz: case.hertz };
     let mut house = House::new(plan, case);
@@ -1079,6 +1140,12 @@ pub fn run_logged(plan: &Plan, set: &Settings, case: &Case, trace: bool, steps: 
     let mut kept = 0usize;
     // The last cycle of the outlet's voltage, against a sine and a cosine of the rated frequency.
     let cycle = (1.0 / (plan.hertz * period) + 0.5) as usize;
+    // The same turns come by in each cycle.
+    let mut circle = vec![(0.0f64, 0.0f64); cycle];
+    for (k, point) in circle.iter_mut().enumerate() {
+        let turn = 2.0 * PI * k as f64 / cycle as f64;
+        *point = (turn.cos(), turn.sin());
+    }
     let (mut ring, mut place, mut along, mut across, mut swells) = (vec![(0.0f64, 0.0f64); cycle], 0usize, 0.0f64, 0.0f64, 0.0f64);
     let feeding = match case.begins {
         Begins::Feeding => true,
@@ -1086,13 +1153,16 @@ pub fn run_logged(plan: &Plan, set: &Settings, case: &Case, trace: bool, steps: 
     };
     // The house's voltage when the last period of the switches began.
     let mut was = house.volts;
+    let (per_mains, mains_ohms) = (h / (plan.mains_henries * case.weak), plan.mains_ohms * case.weak);
+    // For each step of a period: when it begins, the mains' voltage, and a cosine and a sine of the case's frequency.
+    let (mut times, mut sources, mut waves) = (vec![0.0f64; steps], vec![0.0f64; steps], vec![(0.0f64, 0.0f64); steps]);
     while time < case.ends {
         let mut node = house.farads;
         let before = was;
         was = house.volts;
         for (unit, power, full) in &mut units {
             let sun = light(case, *full, time);
-            if let Some(joined) = &unit.chip {
+            if let Some(joined) = &mut unit.chip {
                 unit.command = joined.command(plan.top);
             } else if time >= unit.next_tick {
                 // The chip's timer reads the pins between two of the rig's steps, and not at the next of them.
@@ -1161,20 +1231,41 @@ pub fn run_logged(plan: &Plan, set: &Settings, case: &Case, trace: bool, steps: 
                 node += unit.out_farads;
             }
         }
-        for _ in 0..steps {
-            let source = mains.volts(case, time, h);
+        let mut then = time;
+        for at in &mut times {
+            *at = then;
+            then += h;
+        }
+        mains.volts(case, &times, h, closed, &mut sources);
+        if time < until && then >= window {
+            for (times, waves) in times.chunks(8).zip(waves.chunks_mut(8)) {
+                let mut angles = [0.0; 8];
+                for k in 0..times.len() {
+                    angles[k] = 2.0 * PI * case.hertz * times[k];
+                }
+                let angles = Simd::<f64, 8>::from_array(angles);
+                let (cos, sin) = (angles.cos().to_array(), angles.sin().to_array());
+                for k in 0..times.len() {
+                    waves[k] = (cos[k], sin[k]);
+                }
+            }
+        }
+        let (per_node, damped) = (h / node, 1.0 + h / (node * house.ohms));
+        let (per_coil, per_full) = (h / house.henries, h / (house.henries * LEFT));
+        for k in 0..steps {
+            let source = sources[k];
             let volts = house.volts;
             let mut sent = 0.0;
             for (unit, power, full) in &mut units {
                 let joined = unit.joined();
-                let drawn = unit.step(plan, h, if joined { volts } else { unit.volts });
+                let drawn = unit.step(plan, if joined { volts } else { unit.volts });
                 if joined {
                     sent += unit.amps;
                     if unit.amps * volts > 0.5 {
                         unit.last_power = time;
                     }
                 } else {
-                    unit.volts += h / unit.out_farads * (unit.amps - unit.volts / plan.bleed_ohms);
+                    unit.volts += unit.per_out * (unit.amps - unit.volts / plan.bleed_ohms);
                 }
                 if unit.chip.is_some() {
                     unit.chip_step(plan, case, *power, light(case, *full, time), h, time, volts, drawn);
@@ -1182,7 +1273,7 @@ pub fn run_logged(plan: &Plan, set: &Settings, case: &Case, trace: bool, steps: 
             }
             if pins {
                 if let Some(joined) = &units[0].0.chip {
-                    let bits = pin_bits(&joined.chip.out());
+                    let bits = pin_bits(&joined.out());
                     if bits != driven {
                         driven = bits;
                         result.pins.push(PinRow { time, bits });
@@ -1190,7 +1281,7 @@ pub fn run_logged(plan: &Plan, set: &Settings, case: &Case, trace: bool, steps: 
                 }
             }
             let full = house.coil > house.full || house.coil < -house.full;
-            house.coil += h / (if full { house.henries * LEFT } else { house.henries }) * volts;
+            house.coil += (if full { per_full } else { per_coil }) * volts;
             let mut takes = house.coil;
             if let Some(motor) = &mut house.motor {
                 takes += motor.step(h, volts);
@@ -1199,9 +1290,9 @@ pub fn run_logged(plan: &Plan, set: &Settings, case: &Case, trace: bool, steps: 
                 takes += drive.step(h, volts);
             }
             if closed {
-                grid += h / (plan.mains_henries * case.weak) * (source - plan.mains_ohms * case.weak * grid - volts);
+                grid += per_mains * (source - mains_ohms * grid - volts);
             }
-            house.volts = held(&plan.surge, (volts + h / node * (sent + grid - takes)) / (1.0 + h / (node * house.ohms)), h / node);
+            house.volts = held(&plan.surge, (volts + per_node * (sent + grid - takes)) / damped, per_node);
 
             let volts = house.volts;
             sums += sent * volts * h;
@@ -1211,9 +1302,8 @@ pub fn run_logged(plan: &Plan, set: &Settings, case: &Case, trace: bool, steps: 
                 tenth += 0.1;
             }
             if time >= window && time < until {
-                let angle = 2.0 * PI * case.hertz * time;
-                c1 += sent * angle.cos();
-                s1 += sent * angle.sin();
+                c1 += sent * waves[k].0;
+                s1 += sent * waves[k].1;
                 squares += sent * sent;
                 volt_squares += volts * volts;
                 work += sent * volts;
@@ -1250,8 +1340,7 @@ pub fn run_logged(plan: &Plan, set: &Settings, case: &Case, trace: bool, steps: 
             }
             time += h;
         }
-        let turn = 2.0 * PI * place as f64 / cycle as f64;
-        let now = (house.volts * turn.cos(), house.volts * turn.sin());
+        let now = (house.volts * circle[place].0, house.volts * circle[place].1);
         along += now.0 - ring[place].0;
         across += now.1 - ring[place].1;
         ring[place] = now;
@@ -1283,6 +1372,11 @@ pub fn run_logged(plan: &Plan, set: &Settings, case: &Case, trace: bool, steps: 
         }
         let mut over = !trace;
         for (unit, _, _) in &units {
+            if let Some(joined) = &unit.chip {
+                if joined.lost_way() {
+                    return None;
+                }
+            }
             match unit.tripped {
                 Some(at) => over = over && time > at + case.after,
                 None => over = false,
@@ -1314,10 +1408,11 @@ pub fn run_logged(plan: &Plan, set: &Settings, case: &Case, trace: bool, steps: 
             };
             result.closings = unit.closings;
         }
-        if let Some(joined) = unit.chip {
+        if let Some(mut joined) = unit.chip {
+            joined.end();
             result.chip.add(&joined.seen);
-            for note in &joined.chip.notes {
-                result.notes.push(note.clone());
+            for note in joined.notes() {
+                result.notes.push(note);
             }
         }
         first = false;
@@ -1338,7 +1433,7 @@ pub fn run_logged(plan: &Plan, set: &Settings, case: &Case, trace: bool, steps: 
         result.taken /= periods as f64;
         result.possible /= periods as f64;
     }
-    result
+    Some(result)
 }
 
 /// How long the island lived after the switch opened, in seconds, or `None` if the inverter still ran at the end.

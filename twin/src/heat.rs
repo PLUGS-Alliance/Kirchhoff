@@ -6,6 +6,7 @@
 //! current in resistors, so the proved crate `circuit` checks the temperatures against that law, node by node, and holds
 //! them against what each part can take.
 
+use crate::coarse::Coarse;
 use crate::factory::replay;
 use crate::findings::{most, note, Finding};
 use crate::rigs::{of, wants, Rig};
@@ -15,6 +16,9 @@ use device::amount::round;
 use device::Device;
 use drawing::design::{placed, turn, Design, Shape};
 use json::Json;
+use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::Arc;
+use std::thread;
 use units::Quantity;
 
 /// What the station takes from the device file, in SI units.
@@ -117,7 +121,7 @@ fn read_with(device: &Device, out: &str, list: &str) -> Result<Set, String> {
     let share = |name: &str| device.si(&format!("box.{}", name), Quantity::Share);
     let mut losses = Vec::new();
     let path = format!("{}/{}", out, list);
-    let text = match std::fs::read_to_string(&path) {
+    let text = match crate::kept::read_to_string(&path) {
         Ok(text) => text,
         Err(_) => return Err(format!("there is no {}: run the station {} first", path, if of(device)? == Rig::SwitchedLoad { "load" } else { "circuit" })),
     };
@@ -206,86 +210,127 @@ impl Network {
         }
     }
 
-    /// The temperatures above the air, by conjugate gradients. `air` is the one point that is held.
+    /// The joints again, point by point: where each point's own begin, and for each the other end and its conductance. A point's joints
+    /// stand in the order of the list. Rounding makes a sum depend on its order, so this gives the same bits as going down the list.
+    fn rows(&self, opens: &Vec<f64>) -> Rows {
+        let n = self.feeds.len();
+        let mut first = vec![0usize; n + 1];
+        for (a, b, _) in &self.joints {
+            first[*a + 1] += 1;
+            first[*b + 1] += 1;
+        }
+        let mut k = 0;
+        while k < n {
+            first[k + 1] += first[k];
+            k += 1;
+        }
+        let mut next = first.clone();
+        let mut ends = vec![(0u32, 0.0f64); 2 * self.joints.len()];
+        for ((a, b, _), open) in self.joints.iter().zip(opens.iter()) {
+            ends[next[*a]] = (*b as u32, *open);
+            next[*a] += 1;
+            ends[next[*b]] = (*a as u32, *open);
+            next[*b] += 1;
+        }
+        Rows { first, ends }
+    }
+
+    /// The temperatures above the air, by conjugate gradients. `air` is the one point that is held. Smaller copies of the network say where
+    /// each step goes: see `coarse`.
+    ///
+    /// It ends when no point is out of balance by more than a ten thousand millionth of a kelvin's worth of its own conductance.
     fn solve(&self, feeds: &Vec<f64>, air: usize, start: &Vec<f64>) -> Vec<f64> {
         let n = self.feeds.len();
         let mut own = vec![0.0f64; n];
+        let mut opens = Vec::new();
         for (a, b, r) in &self.joints {
             let g = 1000.0 / *r as f64;
             own[*a] += g;
             own[*b] += g;
+            opens.push(g);
         }
-        let apply = |x: &Vec<f64>| -> Vec<f64> {
-            let mut y = vec![0.0f64; n];
-            for (a, b, r) in &self.joints {
-                let flow = 1000.0 / *r as f64 * (x[*a] - x[*b]);
-                y[*a] += flow;
-                y[*b] -= flow;
+        let rows = self.rows(&opens);
+        let (mut first, mut ends, mut ground) = (vec![0usize; n + 1], Vec::with_capacity(rows.ends.len()), vec![0.0f64; n]);
+        for k in 0..n {
+            for (other, open) in &rows.ends[rows.first[k]..rows.first[k + 1]] {
+                if k == air {
+                    continue;
+                }
+                if *other as usize == air {
+                    ground[k] += *open;
+                } else {
+                    ends.push((*other, *open));
+                }
             }
-            y[air] = x[air];
-            y
-        };
+            first[k + 1] = ends.len();
+        }
+        let mut coarse = Coarse::new(first, ends, ground);
         let mut x = start.clone();
         x[air] = 0.0;
-        let y = apply(&x);
-        let mut left = vec![0.0f64; n];
-        let mut k = 0;
-        while k < n {
-            left[k] = if k == air { 0.0 } else { feeds[k] - y[k] };
+        let (mut q, mut left, mut z, mut p) = (vec![0.0f64; n], vec![0.0f64; n], vec![0.0f64; n], vec![0.0f64; n]);
+        rows.flows(&x, air, &mut q);
+        // The worst that any point is out of balance, against its own conductance.
+        let mut worst = 0.0f64;
+        for k in 0..n {
+            left[k] = if k == air { 0.0 } else { feeds[k] - q[k] };
             own[k] = if k == air || own[k] == 0.0 { 1.0 } else { own[k] };
-            k += 1;
+            let off = (left[k] / own[k]).abs();
+            worst = if off > worst { off } else { worst };
         }
-        let mut z = vec![0.0f64; n];
-        k = 0;
-        while k < n {
-            z[k] = left[k] / own[k];
-            k += 1;
-        }
-        let mut p = z.clone();
-        let dot = |a: &Vec<f64>, b: &Vec<f64>| {
-            let (mut sum, mut k) = (0.0, 0);
-            while k < n {
-                sum += a[k] * b[k];
-                k += 1;
-            }
-            sum
-        };
-        let mut rho = dot(&left, &z);
+        let mut before = 0.0f64;
         let mut turns = 0;
-        while turns < 20000 {
-            // The worst that any point is out of balance, against its own conductance.
-            let mut worst = 0.0f64;
-            k = 0;
-            while k < n {
-                let off = (left[k] / own[k]).abs();
+        while turns < 2000 && !(worst < 1.0e-10) {
+            coarse.guess(&left, &mut z);
+            z[air] = 0.0;
+            let mut rho = 0.0;
+            for (left, z) in left.iter().zip(z.iter()) {
+                rho += *left * *z;
+            }
+            let carry = if turns == 0 { 0.0 } else { rho / before };
+            before = rho;
+            for (p, z) in p.iter_mut().zip(z.iter()) {
+                *p = *z + carry * *p;
+            }
+            let step = rho / rows.flows(&p, air, &mut q);
+            worst = 0.0;
+            for ((((x, left), p), q), own) in x.iter_mut().zip(left.iter_mut()).zip(p.iter()).zip(q.iter()).zip(own.iter()) {
+                *x += step * *p;
+                *left -= step * *q;
+                let off = (*left / *own).abs();
                 worst = if off > worst { off } else { worst };
-                k += 1;
-            }
-            if worst < 1.0e-10 {
-                break;
-            }
-            let mut q = apply(&p);
-            q[air] = 0.0;
-            let step = rho / dot(&p, &q);
-            k = 0;
-            while k < n {
-                x[k] += step * p[k];
-                left[k] -= step * q[k];
-                z[k] = left[k] / own[k];
-                k += 1;
-            }
-            x[air] = 0.0;
-            let next = dot(&left, &z);
-            let carry = next / rho;
-            rho = next;
-            k = 0;
-            while k < n {
-                p[k] = if k == air { 0.0 } else { z[k] + carry * p[k] };
-                k += 1;
             }
             turns += 1;
         }
         x
+    }
+}
+
+/// A network's joints, point by point: see `Network::rows`.
+struct Rows {
+    first: Vec<usize>,
+    ends: Vec<(u32, f64)>,
+}
+
+impl Rows {
+    /// What flows out of each point at these temperatures, into `out`, with nothing at `air`. Gives the sum of each flow times its
+    /// point's temperature.
+    fn flows(&self, x: &Vec<f64>, air: usize, out: &mut Vec<f64>) -> f64 {
+        let mut sum = 0.0;
+        let mut from = 0;
+        let mut k = 0;
+        for ((to, here), out) in self.first.iter().skip(1).zip(x.iter()).zip(out.iter_mut()) {
+            let mut flow = 0.0;
+            if k != air {
+                for (other, open) in &self.ends[from..*to] {
+                    flow += *open * (*here - x[*other as usize]);
+                }
+            }
+            *out = flow;
+            sum += *here * flow;
+            from = *to;
+            k += 1;
+        }
+        sum
     }
 }
 
@@ -822,6 +867,36 @@ pub fn run(device: &Device, design: &Design, set: &Set, spoiled: Spoiled) -> Res
     Ok(found)
 }
 
+/// Several boxes at once, each worked out by a thread of its own, in the order asked. None knows of another, so each comes out as it
+/// does alone.
+fn beside(device: &Device, design: &Design, sets: Vec<(Set, Spoiled)>) -> Vec<Result<Found, String>> {
+    let cores = match thread::available_parallelism() {
+        Ok(count) => count.get(),
+        Err(_) => 4,
+    };
+    let count = sets.len();
+    crate::progress::list("boxes", count);
+    let all = Arc::new(sets);
+    let next = Arc::new(AtomicUsize::new(0));
+    let mut handles = Vec::new();
+    while handles.len() < cores && handles.len() < count {
+        let (all, next, device, design) = (all.clone(), next.clone(), device.copy(), design.clone());
+        handles.push(thread::spawn(move || {
+            let mut found = Vec::new();
+            loop {
+                let k = next.fetch_add(1, Ordering::SeqCst);
+                if k >= all.len() {
+                    return found;
+                }
+                let one = run(&device, &design, &all[k].0, all[k].1);
+                crate::progress::ran(None);
+                found.push((k, one));
+            }
+        }));
+    }
+    crate::verdict::in_order(handles)
+}
+
 /// The front of the board by its temperature, in the house's colours: white at the air's and ember at the warmest.
 fn picture(design: &Design, set: &Set, found: &Found) -> String {
     let (w, h) = (design.width / 1_000_000, design.height / 1_000_000);
@@ -858,51 +933,59 @@ fn picture(design: &Design, set: &Set, found: &Found) -> String {
 /// A device with no power stage has no clamp. The station `load` says what its parts lose, and that is judged once.
 pub fn station(device: &Device, out: &str) -> Result<bool, String> {
     if of(device)? == Rig::SwitchedLoad {
-        let (holds, all) = judged(device, out, "its rated current", "losses.json", "heat")?;
+        let (holds, all) = judged(device, out, vec![("its rated current", "losses.json", "heat")])?.remove(0);
         // A grade reads this file. Without it a plug that is too hot would read as one that nobody tried.
         let over = all.iter().filter(|one| !one.holds()).count();
         note(out, "heat", holds, &format!("{} of {} parts are over their ceiling at the rated current", over, all.len()), &all)?;
-        println!("heat: {}", if holds { "PASS. The proved check takes every temperature, and each part is below its ceiling" } else { "FAIL" });
+        say!("heat: {}", if holds { "PASS. The proved check takes every temperature, and each part is below its ceiling" } else { "FAIL" });
         return Ok(holds);
     }
-    let slow = once(device, out, "slow clamp diodes", "losses.json", "heat")?;
-    let quick = once(device, out, "quick clamp diodes", "losses-clamp.json", "heat-clamp")?;
-    println!("heat: {}", if slow && quick { "PASS. The proved check takes every temperature, and each part is below its ceiling" } else { "FAIL" });
-    Ok(slow && quick)
+    let both = judged(device, out, vec![("slow clamp diodes", "losses.json", "heat"), ("quick clamp diodes", "losses-clamp.json", "heat-clamp")])?;
+    let holds = both.iter().all(|one| one.0);
+    say!("heat: {}", if holds { "PASS. The proved check takes every temperature, and each part is below its ceiling" } else { "FAIL" });
+    Ok(holds)
 }
 
-fn once(device: &Device, out: &str, title: &str, list: &str, name: &str) -> Result<bool, String> {
-    Ok(judged(device, out, title, list, name)?.0)
-}
-
-/// Whether the proved check takes every temperature, and what each part comes to against its ceiling.
-fn judged(device: &Device, out: &str, title: &str, list: &str, name: &str) -> Result<(bool, Vec<Finding>), String> {
+/// For each list of losses, whether the proved check takes every temperature, and what each part comes to against its ceiling. Each
+/// is asked for by its title, its file and the name that its answer is kept under.
+fn judged(device: &Device, out: &str, asked: Vec<(&str, &str, &str)>) -> Result<Vec<(bool, Vec<Finding>)>, String> {
     let drawn = replay(out)?;
     let design = drawn.design()?;
-    let set = read_with(device, out, list)?;
-    println!("  with {}:", title);
-    let found = run(device, design, &set, Spoiled::No)?;
-    println!("  {} points and {} joints: {} W go in and {} W come out, with the air at {} degC", found.nodes, found.joints, round(found.lost, 2), round(found.out, 2), round(set.air - ZERO, 0));
-    println!("  the box's floor is at {} degC, its lid at {}, and the board at {} at most", round(found.floor - ZERO, 1), round(found.lid - ZERO, 1), round(found.board - ZERO, 1));
+    let mut sets = Vec::new();
+    for (_, list, _) in &asked {
+        sets.push((read_with(device, out, list)?, Spoiled::No));
+    }
+    let answers = beside(device, design, sets.clone());
+    let mut all = Vec::new();
+    for (((title, _, name), (set, _)), found) in asked.into_iter().zip(sets).zip(answers) {
+        say!("  with {}:", title);
+        all.push(tell(out, design, &set, found?, name)?);
+    }
+    Ok(all)
+}
+
+fn tell(out: &str, design: &Design, set: &Set, found: Found, name: &str) -> Result<(bool, Vec<Finding>), String> {
+    say!("  {} points and {} joints: {} W go in and {} W come out, with the air at {} degC", found.nodes, found.joints, round(found.lost, 2), round(found.out, 2), round(set.air - ZERO, 0));
+    say!("  the box's floor is at {} degC, its lid at {}, and the board at {} at most", round(found.floor - ZERO, 1), round(found.lid - ZERO, 1), round(found.board - ZERO, 1));
     let mut text = String::from("{\n");
     let mut all = Vec::new();
     for (name, watts, hot, ceiling) in &found.parts {
         all.push(most(&[&format!("part:{}", name)], "temperature inside", *hot - ZERO, *ceiling - ZERO, "degC"));
-        println!("  {:4} {:>6} W  {:>6} degC inside, and {} at most", name, round(*watts, 2), round(*hot - ZERO, 1), round(*ceiling - ZERO, 0));
+        say!("  {:4} {:>6} W  {:>6} degC inside, and {} at most", name, round(*watts, 2), round(*hot - ZERO, 1), round(*ceiling - ZERO, 0));
         text.push_str(&format!("  \"{}\": {{\"watts\": {}, \"celsius\": {}, \"ceiling\": {}}},\n", name, round(*watts, 4), round(*hot - ZERO, 2), round(*ceiling - ZERO, 0)));
     }
     let balanced = (found.out - found.lost).abs() < 0.001 * found.lost;
     text.push_str(&format!("  \"air\": {}, \"floor\": {}, \"lid\": {}, \"board\": {}, \"in\": {}, \"out\": {}\n}}\n", round(set.air - ZERO, 2), round(found.floor - ZERO, 2), round(found.lid - ZERO, 2), round(found.board - ZERO, 2), round(found.lost, 3), round(found.out, 3)));
     save(out, &format!("{}.json", name), &text)?;
-    save(out, &format!("{}.svg", name), &picture(design, &set, &found))?;
+    save(out, &format!("{}.svg", name), &picture(design, set, &found))?;
     match &found.verdict {
         Ok(_) if balanced => Ok((true, all)),
         Ok(_) => {
-            println!("  FAILS: what goes in doesn't come out");
+            say!("  FAILS: what goes in doesn't come out");
             Ok((false, all))
         }
         Err(fault) => {
-            println!("  FAILS: {}", fault);
+            say!("  FAILS: {}", fault);
             Ok((false, all))
         }
     }
@@ -936,7 +1019,7 @@ pub fn deck(device: &Device, out: &str) -> Result<bool, String> {
     }
     text.push_str("\n.tran 1 200\n.end\n");
     save(&format!("{}/heat", out), "heat.cir", &text)?;
-    println!("heat-deck: {} joints", found.net.joints.len());
+    say!("heat-deck: {} joints", found.net.joints.len());
     Ok(true)
 }
 
@@ -958,7 +1041,7 @@ pub fn answer(device: &Device, out: &str) -> Result<bool, String> {
         k += 1;
     }
     let holds = worst < 0.01;
-    println!("heat-answer: {}. {} parts are within {} K of ngspice, the farthest {}", if holds { "PASS" } else { "FAIL" }, found.insides.len(), round(worst, 4), at);
+    say!("heat-answer: {}. {} parts are within {} K of ngspice, the farthest {}", if holds { "PASS" } else { "FAIL" }, found.insides.len(), round(worst, 4), at);
     Ok(holds)
 }
 
@@ -999,8 +1082,13 @@ pub fn planted(device: &Device, out: &str) -> Result<bool, String> {
         ("walls twice as thick", false, Set { wall: set.wall * 2.0, ..same() }, Spoiled::No),
     ];
     let (mut faulty, mut missed, mut sound, mut alarms) = (0, 0, 0, 0);
-    for (name, bad, set, spoiled) in cases {
-        let refused = match run(device, design, &set, spoiled) {
+    let mut work = Vec::new();
+    for (_, _, set, spoiled) in &cases {
+        work.push((set.clone(), *spoiled));
+    }
+    let answers = beside(device, design, work);
+    for ((name, bad, _, _), found) in cases.into_iter().zip(answers) {
+        let refused = match found {
             Ok(found) => found.verdict.err(),
             Err(fault) => Some(fault),
         };
@@ -1011,9 +1099,9 @@ pub fn planted(device: &Device, out: &str) -> Result<bool, String> {
             sound += 1;
             alarms += if refused.is_some() { 1 } else { 0 };
         }
-        println!("  {} {}: {}", if refused.is_some() == bad { "right" } else { "WRONG" }, name, refused.unwrap_or(String::from("passed")));
+        say!("  {} {}: {}", if refused.is_some() == bad { "right" } else { "WRONG" }, name, refused.unwrap_or(String::from("passed")));
     }
     let score = 1.0 - missed as f64 / faulty as f64 - alarms as f64 / sound as f64;
-    println!("heat-planted: missed {} of {}, refused {} of {} sound ones, score {:.3}", missed, faulty, alarms, sound, if score > 0.0 { score } else { 0.0 });
+    say!("heat-planted: missed {} of {}, refused {} of {} sound ones, score {:.3}", missed, faulty, alarms, sound, if score > 0.0 { score } else { 0.0 });
     Ok(missed == 0)
 }

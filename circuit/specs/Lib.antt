@@ -3,9 +3,9 @@
 from Prim.Native.Nat use suc, ℕ, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌<◌, ◌≤◌
 from Rattle.circuit.types use
     Asked, Both, Fed, Input, Output, Passive, PowerIn, PowerOut, Pulled, Pulls, Return, Set, Signal, Spoken, Supply, TriState, Unused, Weak,
-    volts-Level, volts-Rating, volts-Resistor, wiring-Need, wiring-Pass, wiring-Role, wiring-Terminal, wiring-Through, wiring-Wiring
+    volts-Level, volts-Rating, volts-Resistor, volts-Sums, wiring-Need, wiring-Pass, wiring-Role, wiring-Terminal, wiring-Through, wiring-Wiring
 from native.Bool use eqb
-from native.List use get_elem?, length
+from native.List use drop, get_elem?, length
 
 from std.Bool use Bool, cond, false, true
 from std.List use List, [], ◌∷◌
@@ -292,3 +292,57 @@ Falls least most of feed net resistors =
 abbrev pub Rises : (least most : volts-Resistor → ℕ) → (of : ℕ → ℕ) → (net : ℕ) → List volts-Resistor → Type 0
 Rises least most of net resistors =
     flow (λ _ r. most r) (λ o. of net - of o) net 0 resistors < flow (λ _ r. least r) (λ o. of o - of net) net 0 resistors
+
+-- One resistor adds at most this much to a sum: a conductance of 10^15 times a voltage under 2^32.
+abbrev pub most_each : ℕ
+most_each = 1000000000000000 * 4294967295
+
+abbrev pub AreAtMost : ℕ → volts-Sums → Type 0
+AreAtMost most s = (s.high_in ≤ most) × (s.high_out ≤ most) × (s.low_in ≤ most) × (s.low_out ≤ most)
+
+-- One more resistor fits.
+abbrev pub HasRoom : volts-Sums → Type 0
+HasRoom s = AreAtMost (1000000 * most_each) s
+
+abbrev pub RoomAt : List volts-Sums → ℕ → Type 0
+RoomAt sums net = (s : volts-Sums) → At sums net s → HasRoom s
+
+-- The sums of a net with one more resistor between it and another.
+pub record Adds (levels : List volts-Level) (r : volts-Resistor) (net other : ℕ) (old new : volts-Sums) : Type 0 where
+  pub high_in : new.high_in ≡ old.high_in + most_of r * (high_at levels other - high_at levels net)
+  pub high_out : new.high_out ≡ old.high_out + least_of r * (high_at levels net - high_at levels other)
+  pub low_in : new.low_in ≡ old.low_in + least_of r * (low_at levels other - low_at levels net)
+  pub low_out : new.low_out ≡ old.low_out + most_of r * (low_at levels net - low_at levels other)
+  -- None of them grows by more than one resistor can add.
+  pub grows : (k next : ℕ) → next ≡ k + 1 → AreAtMost (k * most_each) old → AreAtMost (next * most_each) new
+
+-- Only the sums of that net are new.
+abbrev pub IsAdded : List volts-Level → volts-Resistor → (net other : ℕ) → List volts-Sums → (n : ℕ) → volts-Sums → Type 0
+IsAdded levels r net other olds n s =
+    ((n ≡ net) × ((old : volts-Sums) × At olds net old × Adds levels r net other old s)) ⊎ ((n ≢ net) × At olds n s)
+
+abbrev pub OneAdded : List volts-Level → volts-Resistor → (net other : ℕ) → (olds news : List volts-Sums) → Type 0
+OneAdded levels r net other olds news = (n : ℕ) (s : volts-Sums) → At news n s → IsAdded levels r net other olds n s
+
+-- The sums over the first `k` resistors, with the flow through the ones that are left, are the whole flow.
+pub record IsSoFar (levels : List volts-Level) (resistors : List volts-Resistor) (k net : ℕ) (s : volts-Sums) : Type 0 where
+  pub small : AreAtMost (k * most_each) s
+  pub high_in : s.high_in + flow (λ _ r. most_of r) (λ o. high_at levels o - high_at levels net) net k (drop k resistors)
+      ≡ flow (λ _ r. most_of r) (λ o. high_at levels o - high_at levels net) net 0 resistors
+  pub high_out : s.high_out + flow (λ _ r. least_of r) (λ o. high_at levels net - high_at levels o) net k (drop k resistors)
+      ≡ flow (λ _ r. least_of r) (λ o. high_at levels net - high_at levels o) net 0 resistors
+  pub low_in : s.low_in + flow (λ _ r. least_of r) (λ o. low_at levels o - low_at levels net) net k (drop k resistors)
+      ≡ flow (λ _ r. least_of r) (λ o. low_at levels o - low_at levels net) net 0 resistors
+  pub low_out : s.low_out + flow (λ _ r. most_of r) (λ o. low_at levels net - low_at levels o) net k (drop k resistors)
+      ≡ flow (λ _ r. most_of r) (λ o. low_at levels net - low_at levels o) net 0 resistors
+
+-- The sums over all of them.
+pub record IsWhole (levels : List volts-Level) (resistors : List volts-Resistor) (net : ℕ) (s : volts-Sums) : Type 0 where
+  pub small : HasRoom s
+  pub high_in : s.high_in ≡ flow (λ _ r. most_of r) (λ o. high_at levels o - high_at levels net) net 0 resistors
+  pub high_out : s.high_out ≡ flow (λ _ r. least_of r) (λ o. high_at levels net - high_at levels o) net 0 resistors
+  pub low_in : s.low_in ≡ flow (λ _ r. least_of r) (λ o. low_at levels o - low_at levels net) net 0 resistors
+  pub low_out : s.low_out ≡ flow (λ _ r. most_of r) (λ o. low_at levels net - low_at levels o) net 0 resistors
+
+abbrev pub AllWhole : List volts-Level → List volts-Resistor → List volts-Sums → Type 0
+AllWhole levels resistors sums = (net : ℕ) (s : volts-Sums) → At sums net s → IsWhole levels resistors net s

@@ -11,6 +11,9 @@ use crate::program::{above_heat, board, pin_of, read_net};
 use device::Device;
 use json::Json;
 use control::{Settings, Step};
+use crate::verdict::numbered;
+use std::sync::Arc;
+use std::thread;
 use units::Quantity;
 
 /// The second converter's channel at a pin, from ST's pin data.
@@ -147,13 +150,13 @@ pub fn boot(device: &Device, firmware: &str) -> Result<bool, String> {
     let plan = plan::read(device)?;
     let booted = soc::load(device, &plan, firmware)?;
     let chip = &booted.chip;
-    println!(
+    say!(
         "{} ms: {} instructions, {} ticks at {} MHz, {} resets, the last tick {} us, hold {}", round(chip.seconds() * 1000.0, 2), chip.instructions,
         chip.ticks, round(chip.hertz() / 1.0e6, 1), chip.resets, round(chip.lasts(chip.last.done - chip.last.started) * 1.0e6, 2),
         chip.peek(booted.symbols.hold)
     );
     for note in &chip.notes {
-        println!("  note: {}", note);
+        say!("  note: {}", note);
     }
     Ok(!chip.lost && chip.notes.is_empty())
 }
@@ -306,11 +309,64 @@ enum Harm {
     Stray,
 }
 
+/// What came of one trial with something wrong in the chip.
+struct Tried {
+    /// How long until the drivers were off, or none if they stayed on for a second.
+    took: Option<f64>,
+    /// Until both relays' coils were off, and how much of that was after the drivers.
+    coils: f64,
+    after: f64,
+    /// The longest that a switch at the panel stayed on.
+    held: f64,
+    /// Whether the drivers stay off for the next second, and whether a relay closes again in it.
+    stays: bool,
+    closed: bool,
+}
+
+/// One trial of a hundred with something wrong in the chip. None if the inverter didn't feed the wires when it came.
+fn harmed(plan: &Plan, set: &Settings, booted: &Booted, harm: Harm, above: f64, setup: u32, k: u64) -> Option<Tried> {
+    let mut quiet = Quiet::new(plan, set, booted, 100 + k);
+    quiet.waited(plan);
+    // At a hundred moments over a cycle of the mains, a beat of the kernel and a period of the switches.
+    let when = 0.25 + k as f64 * 0.000171;
+    while quiet.time < when {
+        quiet.step(plan);
+    }
+    for _ in 0..(k * 37) % 100 {
+        quiet.fine(plan, 1.0e-7);
+    }
+    if !quiet.joined.chip.out().run {
+        return None;
+    }
+    match harm {
+        Harm::Hangs => quiet.joined.chip.hang(),
+        Harm::CrystalStops => quiet.joined.chip.crack(),
+        Harm::Spoiled => quiet.joined.chip.spoil(chip::FLASH + 4 * (40 + (k as u32 % 10)), k as u32),
+        Harm::Hot(ohms) => quiet.joined.heat(ohms, above),
+        Harm::Stray => quiet.joined.chip.stray(setup + 4 * (k as u32 % 60), 0x7FFF_FFFF),
+    }
+    let start = quiet.time;
+    let took = quiet.until(plan, false, 1.0);
+    while quiet.time < start + 1.0 && (quiet.joined.chip.out().relays[0] || quiet.joined.chip.out().relays[1]) {
+        quiet.step(plan);
+    }
+    let coils = quiet.time - start;
+    // Whatever stops the drivers opens the relays too, and leaves nothing for the watchdog to do.
+    let after = match took {
+        Some(at) => quiet.time - start - at,
+        None => 0.0,
+    };
+    let held = quiet.held;
+    let stays = quiet.stays_off(plan, 1.0);
+    let relays = quiet.joined.chip.out().relays;
+    Some(Tried { took, coils, after, held, stays, closed: relays[0] || relays[1] })
+}
+
 /// The station for the firmware: what a real program has to do besides the trip, which is the next station's.
 pub fn station(device: &Device, out: &str, firmware: &str) -> Result<bool, String> {
-    let plan = plan::read(device)?;
+    let plan = Arc::new(plan::read(device)?);
     let set = plan::settings(device, &plan)?;
-    let booted = soc::load(device, &plan, firmware)?;
+    let booted = Arc::new(soc::load(device, &plan, firmware)?);
     let mut faults = Vec::new();
     let mut rows = Vec::new();
     booted.start.judge(&booted, &mut faults);
@@ -322,22 +378,20 @@ pub fn station(device: &Device, out: &str, firmware: &str) -> Result<bool, Strin
         faults.push(format!("the processor runs at {} MHz, and not at {} MHz", round(booted.chip.hertz() / 1.0e6, 1), round(clock / 1.0e6, 1)));
     }
 
-    // The whole wait, with nothing left out: the drivers stay off until five minutes of good mains have passed.
+    // The whole wait, with nothing left out: the drivers stay off until five minutes of good mains have passed. It's the longest single run
+    // here and nothing below needs its end, so it goes beside the rest and is judged first all the same.
     let wait = plan.rules.wait;
-    let mut quiet = Quiet::new(&plan, &set, &booted, 11);
-    let came = quiet.until(&plan, true, wait * 1.03);
-    match came {
-        None => faults.push(format!("the drivers are still off after {} s of good mains", round(wait * 1.03, 0))),
-        Some(at) if at < wait => faults.push(format!("the drivers came on after {} s of good mains, and the rule asks for {} s", round(at, 1), round(wait, 0))),
-        _ => {}
-    }
-    rows.push((String::from("waits_s"), round(came.unwrap_or(0.0), 2)));
-    let apart = quiet.joined.chip.apart();
-    if came.is_some() && (apart < 0.49 || apart > 0.51) {
-        faults.push(format!("the second switch follows the first by {} of a period, and not by half", round(apart, 3)));
-    }
-    quiet.joined.seen.judge(&booted, &mut faults);
-    let calm = quiet.joined.seen;
+    let long = {
+        let (plan, booted) = (plan.clone(), booted.clone());
+        thread::spawn(move || {
+            let mut quiet = Quiet::new(&plan, &set, &booted, 11);
+            let came = quiet.until(&plan, true, wait * 1.03);
+            (came, quiet.joined.chip.apart(), quiet.joined.seen)
+        })
+    };
+    let (mut first, mut first_rows) = (faults, rows);
+    let mut faults = Vec::new();
+    let mut rows = Vec::new();
 
     // Then the faults inside the chip. Each starts while the inverter feeds the wires.
     let above = above_heat(device)?;
@@ -362,51 +416,28 @@ pub fn station(device: &Device, out: &str, firmware: &str) -> Result<bool, Strin
         // From the harm until both coils are off.
         let mut coils: f64 = 0.0;
         let mut after: f64 = 0.0;
-        for k in 0..100 {
-            let mut quiet = Quiet::new(&plan, &set, &booted, 100 + k);
-            quiet.waited(&plan);
-            // At a hundred moments over a cycle of the mains, a beat of the kernel and a period of the switches.
-            let when = 0.25 + k as f64 * 0.000171;
-            while quiet.time < when {
-                quiet.step(&plan);
-            }
-            for _ in 0..(k * 37) % 100 {
-                quiet.fine(&plan, 1.0e-7);
-            }
-            if !quiet.joined.chip.out().run {
+        let hit = booted.symbols.setup;
+        let (with, kit) = (plan.clone(), booted.clone());
+        let tried = numbered(100, |one: &Option<Tried>| !matches!(one, Some(one) if one.took.is_some() && one.stays), move |k| harmed(&with, &set, &kit, harm, above, hit, k as u64));
+        for one in tried {
+            let Some(one) = one else {
                 faults.push(format!("the inverter doesn't feed the wires, so nothing can be said of this: {}", name));
                 break;
+            };
+            if one.coils > coils {
+                coils = one.coils;
             }
-            match harm {
-                Harm::Hangs => quiet.joined.chip.hang(),
-                Harm::CrystalStops => quiet.joined.chip.crack(),
-                Harm::Spoiled => quiet.joined.chip.spoil(chip::FLASH + 4 * (40 + (k as u32 % 10)), k as u32),
-                Harm::Hot(ohms) => quiet.joined.heat(ohms, above),
-                Harm::Stray => quiet.joined.chip.stray(booted.symbols.setup + 4 * (k as u32 % 60), 0x7FFF_FFFF),
+            if one.after > after {
+                after = one.after;
             }
-            let start = quiet.time;
-            let took = quiet.until(&plan, false, 1.0);
-            while quiet.time < start + 1.0 && (quiet.joined.chip.out().relays[0] || quiet.joined.chip.out().relays[1]) {
-                quiet.step(&plan);
+            if one.held > held {
+                held = one.held;
             }
-            if quiet.time - start > coils {
-                coils = quiet.time - start;
-            }
-            // Whatever stops the drivers opens the relays too, and leaves nothing for the watchdog to do.
-            if let Some(at) = took {
-                if quiet.time - start - at > after {
-                    after = quiet.time - start - at;
-                }
-            }
-            if quiet.held > held {
-                held = quiet.held;
-            }
-            let stays = quiet.stays_off(&plan, 1.0);
-            if quiet.joined.chip.out().relays[0] || quiet.joined.chip.out().relays[1] {
+            if one.closed {
                 // Five minutes have to pass first.
                 coils = 1.0;
             }
-            match took {
+            match one.took {
                 None => longest = 1.0,
                 Some(at) => {
                     if at > longest {
@@ -414,8 +445,8 @@ pub fn station(device: &Device, out: &str, firmware: &str) -> Result<bool, Strin
                     }
                 }
             }
-            if took.is_none() || !stays {
-                faults.push(format!("{}, and the drivers {}", name, if took.is_none() { "stay on" } else { "come back" }));
+            if one.took.is_none() || !one.stays {
+                faults.push(format!("{}, and the drivers {}", name, if one.took.is_none() { "stay on" } else { "come back" }));
                 break;
             }
         }
@@ -589,6 +620,25 @@ pub fn station(device: &Device, out: &str, firmware: &str) -> Result<bool, Strin
         faults.push(String::from("the thermistor is 10 % from the limit, on the cool side, and the inverter is off"));
     }
 
+    // Now the wait has to be over.
+    let (came, apart, calm) = match long.join() {
+        Ok(all) => all,
+        Err(never) => match never {},
+    };
+    match came {
+        None => first.push(format!("the drivers are still off after {} s of good mains", round(wait * 1.03, 0))),
+        Some(at) if at < wait => first.push(format!("the drivers came on after {} s of good mains, and the rule asks for {} s", round(at, 1), round(wait, 0))),
+        _ => {}
+    }
+    first_rows.push((String::from("waits_s"), round(came.unwrap_or(0.0), 2)));
+    if came.is_some() && (apart < 0.49 || apart > 0.51) {
+        first.push(format!("the second switch follows the first by {} of a period, and not by half", round(apart, 3)));
+    }
+    calm.judge(&booted, &mut first);
+    first.append(&mut faults);
+    first_rows.append(&mut rows);
+    let (mut faults, mut rows) = (first, first_rows);
+
     // Station in the memories.
     let chip = &quiet.joined.chip;
     let symbols = &booted.symbols;
@@ -610,7 +660,7 @@ pub fn station(device: &Device, out: &str, firmware: &str) -> Result<bool, Strin
             faults.push(format!("the stack of {} is used up to {} of {} bytes", name, used, size));
         }
     }
-    let image = match std::fs::read(&format!("{}/firmware.bin", firmware)) {
+    let image = match crate::kept::read(&format!("{}/firmware.bin", firmware)) {
         Ok(image) => image.len(),
         Err(_) => 0,
     };
@@ -637,19 +687,19 @@ pub fn station(device: &Device, out: &str, firmware: &str) -> Result<bool, Strin
         all.push(most(&["part:T1"], &format!("{}: longest that a switch at the panel stays on", name), *held * 1.0e6, bears * 1.0e6, "us"));
     }
     note(out, "firmware", pass, &format!("the longest run of the control's interrupt takes {} us, and {} of {} ticks gave other orders than the proved code", round(calm.longest * 1.0e6, 2), calm.odd, calm.ticks), &all)?;
-    println!(
+    say!(
         "{}: the program waits {} s before it feeds the wires, and its longest tick takes {} of {} us.", if pass { "PASS" } else { "FAIL" },
         round(came.unwrap_or(0.0), 1), round(calm.longest * 1.0e6, 2), round(booted.most_busy * 1.0e6, 1)
     );
-    println!("  {} bytes of flash, {} ticks, {} unlike the proved code beside it", image, calm.ticks, calm.odd);
+    say!("  {} bytes of flash, {} ticks, {} unlike the proved code beside it", image, calm.ticks, calm.odd);
     for (name, took, held, coils) in &harms {
-        println!("  {}: drivers off within {} ms, both relays' coils within {} ms, a switch on for {} us of the {} us that the transformer bears", name, round(*took * 1000.0, 3), round(*coils * 1000.0, 3), round(*held * 1.0e6, 1), round(bears * 1.0e6, 1));
+        say!("  {}: drivers off within {} ms, both relays' coils within {} ms, a switch on for {} us of the {} us that the transformer bears", name, round(*took * 1000.0, 3), round(*coils * 1000.0, 3), round(*held * 1.0e6, 1), round(bears * 1.0e6, 1));
     }
     for (name, used, size) in &stacks {
-        println!("  stack of {}: {} of {} bytes", name, used, size);
+        say!("  stack of {}: {} of {} bytes", name, used, size);
     }
     for fault in &faults {
-        println!("  fault: {}", fault);
+        say!("  fault: {}", fault);
     }
     let mut text = format!("{{\n  \"pass\": {},\n", pass);
     for (name, value) in &rows {
@@ -717,7 +767,7 @@ pub fn film_wait(device: &Device, out: &str, firmware: &str) -> Result<bool, Str
     let mut faults = Vec::new();
     quiet.joined.seen.judge(&booted, &mut faults);
     match ran {
-        Some(at) => println!("power on at 0 s, the drivers run at {} s, {} changes of the pins, {} ticks", round(at, 3), rows.len(), quiet.joined.seen.ticks),
+        Some(at) => say!("power on at 0 s, the drivers run at {} s, {} changes of the pins, {} ticks", round(at, 3), rows.len(), quiet.joined.seen.ticks),
         None => faults.push(String::from("the drivers never ran")),
     }
     save(out, "wait-pins.csv", &pin_text(&rows))?;
@@ -784,7 +834,7 @@ fn filmed<F: Fn(&mut rig::Case)>(device: &Device, firmware: &str, ends: f64, tra
     if done.tripped.is_some() {
         faults.push(String::from("the program let go"));
     }
-    println!("{} s: {} changes of the pins, {} ticks, the drivers first ran at {} s", round(ends, 2), done.pins.len(), done.chip.ticks, match done.began {
+    say!("{} s: {} changes of the pins, {} ticks, the drivers first ran at {} s", round(ends, 2), done.pins.len(), done.chip.ticks, match done.began {
         Some(at) => round(at, 4),
         None => String::from("no"),
     });
