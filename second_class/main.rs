@@ -2,7 +2,8 @@
 //! not the micro-inverter, step by step, and says what stops it.
 //!
 //!     bazel build //spec:spec //twin:twin //engine:grade //viewer_build:viewer_build_cli \
-//!         //papers_build:papers_build_cli //product:product //place:stages
+//!         //papers_build:papers_build_cli //product:product //place:stages //gates/cli:gates_cli \
+//!         //circuit_stations/cli:stations
 //!     bazel run //second_class -- [--show]
 //!
 //! The class is PLUGS's smart-plug draft (tests/second-class/pin.json), with three stand-in limits (limits.json), no

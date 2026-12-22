@@ -8,6 +8,8 @@
  },
  "files": {
   "kinds": "bench/kinds.json",
+  "functions": "bench/smart-plug/functions.json",
+  "roles": "bench/smart-plug/roles.json",
   "weights": "bench/weights.json"
  }
 }

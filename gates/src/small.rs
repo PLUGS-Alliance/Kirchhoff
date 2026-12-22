@@ -346,6 +346,8 @@ impl Mains {
 
 /// The control board's rules, with `limits` the Specification port under the run's profile.
 pub fn small<L: Limits>(c: &Circuit, facts: &BoardFacts, limits: &L) -> Result<Station, String> {
+    // These rules look at the whole control board, so they ask for every name that a class can give.
+    c.roles.whole()?;
     let mains = Mains::read(limits)?;
     let mut listed = Vec::new();
     for p in &c.parts {

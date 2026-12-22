@@ -57,6 +57,30 @@ A copy of every device and of those files with every net and designator renamed 
 type's name (`contains("fuse")`), as `small.py` did. The Python held all these in code too, until it was retired. "Not done yet" says how to move
 them.
 
+## A class is asked for its own functions (22 December 2026)
+
+`complete` runs the checks that the class's functions file lists, and no others. `bench/functions.json` lists the
+micro-inverter's 16, `bench/smart-plug/functions.json` a plug's 6. The code has 17, and refuses a file that asks for one it
+hasn't, by name. So a plug is no longer asked for a transformer, and a class that needs a new check needs new code.
+
+- **A name that a check needs, and the class's files don't give, is refused by that check**: "the class's file of roles has no
+  roles.drive_pins, and the check two_contacts asks for it". A class with no builder of hand-ins gives its names in
+  `files.roles`. The control board's rules (`small`) still ask for all of them.
+- **`contact` says its `sides`.** An inverter opens the line and the neutral, a plug the line. What an open contact has to keep
+  off the mains is `roles.beyond`: the link for an inverter, the outlet for a plug.
+- **`weld_told` is new**: is any part joined to the nets beyond the relay? Without one nothing can tell that the contact has
+  welded. The micro-inverter's file doesn't list it, for its relays are tried through the link (`circuit_stations/`, `weld`).
+- **No figure of the reference's parts is in the code.** It took 4 A for a fuse that didn't say, 16 A for a relay, 150 V for a
+  varistor. These stand in `bench/family.json`, `reference_types.figures`, and only that class gets them. A plug's part that
+  doesn't give its figure is refused.
+- **A class with no low line in its circuit facts carries `rating.current`**, and its power comes and goes at twice
+  `rating.frequency`.
+- **The command line took every design for one of the pinned class.** It looked for the design in the second argument, and the
+  design is the first. So a plug was judged by the inverter's files. It takes the design's own class now.
+
+The kept answers of all 8 devices (`gates/golden`) are the same. The grade of a whole plug doesn't run the gates yet: the engine
+runs them for hand-ins alone, so a plug's functions are looked at by the command only.
+
 ## The mathematics, and where it comes from
 
 ### The score

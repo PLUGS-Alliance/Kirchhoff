@@ -12,7 +12,11 @@
    {"step": "twin: relay", "run": ["{bin}/twin/twin", "{composed}", "relay", "{out}"], "loads": false, "says": "FAILS parts that are joined to the outlet's live pin"},
    {"step": "twin: factory", "run": ["{bin}/twin/twin", "{composed}", "factory", "{out}"], "loads": true, "says": ""},
    {"step": "twin: heat", "run": ["{bin}/twin/twin", "{composed}", "heat", "{out}"], "loads": false, "says": "FAILS: F1 gets to 115.5 degC inside, over its 100"},
-   {"step": "twin: the inverter's stations", "run": ["{bin}/twin/twin", "{composed}", "trip-quick", "{out}"], "loads": false, "says": "this station runs on the rig flyback-bridge, and smart-plug-test is for the rig switched-load"}
+   {"step": "twin: the inverter's stations", "run": ["{bin}/twin/twin", "{composed}", "trip-quick", "{out}"], "loads": false, "says": "this station runs on the rig flyback-bridge, and smart-plug-test is for the rig switched-load"},
+   {"step": "gates: what a plug has", "run": ["{bin}/gates/cli/gates_cli", "complete", "{composed}", "--limits", "tests/second-class/gates.json"], "loads": true, "says": "\"fails\":[\"a part that sees the outlet's own voltage\"]"},
+   {"step": "gates: the inverter's functions", "run": ["{bin}/gates/cli/gates_cli", "complete", "{composed}", "--limits", "tests/second-class/gates.json", "--functions", "bench/functions.json"], "loads": false, "says": "the class's file of roles has no roles.drive_pins, and the check two_contacts asks for it"},
+   {"step": "gates: the control board", "run": ["{bin}/gates/cli/gates_cli", "small", "{composed}", "--limits", "tests/second-class/gates.json"], "loads": false, "says": "the smart-plug class has no files.board (classes/smart-plug.json)"},
+   {"step": "circuit stations", "run": ["{bin}/circuit_stations/cli/stations", "{composed}", "{out}/circuit"], "loads": false, "says": "the smart-plug class has no files.circuit (classes/smart-plug.json)"}
   ],
   [{"step": "grade", "run": ["{bin}/engine/grade", "{design}", "{out}/grade", "--twin", "{bin}/twin/twin"], "loads": true, "says": "\"failed\": [\"relay\", \"heat\"]"}],
   [{"step": "board viewer", "run": ["{bin}/viewer_build/viewer_build_cli", "{design}", "{out}/none", "{out}/page.html"], "loads": true, "says": ""}],

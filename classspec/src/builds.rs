@@ -127,7 +127,7 @@ pub fn share<B: Builder, L: Limits>(builder: &mut B, kinds: &Kinds, roles: &Role
         let (on, off) = drained(&trial, low_line(class)?).map_err(Refused)?;
         let mut ok = on + off <= fill_and_empty && on <= on_most;
         if ok {
-            for rating in gates::complete::ratings(&circuit, limits, low_line(class)?).map_err(Refused)? {
+            for rating in gates::complete::ratings(&circuit, limits, Some(low_line(class)?)).map_err(Refused)? {
                 if !(rating.seen <= rating.most) {
                     ok = false;
                 }

@@ -88,7 +88,9 @@ fn call(args: &[String]) -> Result<Call, String> {
             at += 1;
         }
     }
-    let given = classes::open(".", plain.get(1).map(|path| path.as_str()));
+    // The class is the first design's. `check` is given a folder, whose devices are the pinned class's.
+    let design = plain.first().map(|path| path.as_str()).filter(|path| path.ends_with(".json"));
+    let given = classes::open(".", design);
     for (path, name) in [
         (&mut kinds, "kinds"),
         (&mut weights, "weights"),
@@ -101,6 +103,10 @@ fn call(args: &[String]) -> Result<Call, String> {
         if path.is_empty() {
             // A file that is missing matters only to a command that reads it: reading it then says why.
             *path = match &given {
+                // Its absence is known, and is no fault: `facts` gives null for it.
+                Ok(class) if name == "circuit" && !class.has("files.circuit") => String::new(),
+                // The names stand in the file of the builder of hand-ins, or alone, for a class that has no builder.
+                Ok(class) if name == "family" && class.has("files.roles") => class.need("files.roles")?,
                 Ok(class) => match class.need(&format!("files.{}", name)) {
                     Ok(found) => found,
                     Err(why) => format!("the {} file: {}", name, why),
@@ -113,8 +119,17 @@ fn call(args: &[String]) -> Result<Call, String> {
 }
 
 /// The low line, as a share of the rated voltage: the circuit facts' `stations.stage.low_mains`.
-fn low_line(c: &Call) -> Result<f64, String> {
-    number_at(&read(c.circuit_facts.as_str())?, &["stations", "stage", "low_mains"], c.circuit_facts.as_str())
+/// None for a class with no circuit facts, whose device carries its rated current.
+fn low_line(c: &Call) -> Result<Option<f64>, String> {
+    match facts(c)? {
+        Json::Null => Ok(None),
+        facts => Ok(Some(number_at(&facts, &["stations", "stage", "low_mains"], c.circuit_facts.as_str())?)),
+    }
+}
+
+/// The class's circuit facts, or null for a class whose file names none.
+fn facts(c: &Call) -> Result<Json, String> {
+    if c.circuit_facts.is_empty() { Ok(Json::Null) } else { read(c.circuit_facts.as_str()) }
 }
 
 /// engine/engine.json's `score` block.
@@ -155,7 +170,7 @@ fn texts_at(value: &Json, keys: &[&str], file: &str) -> Result<Vec<String>, Stri
 fn circuit(path: &str, c: &Call) -> Result<Circuit, String> {
     let device = read(path)?;
     let kinds = Kinds::from_json(&read(c.kinds.as_str())?)?;
-    let roles = Roles::from_json(&read(c.family.as_str())?, &read(c.circuit_facts.as_str())?)?;
+    let roles = Roles::from_json(&read(c.family.as_str())?, &facts(c)?)?;
     Circuit::new(&device, &kinds, &roles)
 }
 

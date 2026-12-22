@@ -158,7 +158,7 @@ fn whole(device: &Json) -> (f64, Vec<String>) {
         Ok(x) => x,
         Err(fault) => panic!("{}", fault),
     };
-    match completeness(&circuit(device), &limits, &table, low_line) {
+    match completeness(&circuit(device), &limits, &table, Some(low_line)) {
         Ok(found) => (found.share, found.fails()),
         Err(fault) => panic!("{}", fault),
     }

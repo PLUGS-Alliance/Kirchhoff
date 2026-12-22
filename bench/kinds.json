@@ -3,6 +3,7 @@
   "types": {
     "panel-terminal": "panel",
     "mains-terminal": "mains",
+    "outlet-terminal": "outlet",
     "bulk": "cap",
     "mlcc-100V": "cap",
     "mlcc-250V": "cap",

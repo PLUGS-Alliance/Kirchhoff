@@ -423,6 +423,11 @@
      "1000 V",
      "E",
      "te-rt, across the open contact, rms, for a relay of the same size"
+    ],
+    "contact_volts": [
+     "250 V",
+     "E",
+     "typical, a power relay for mains"
     ]
    },
    "sides": [
@@ -494,6 +499,16 @@
      "60 J",
      "K",
      "littelfuse-mov, p. 2, one pulse of 2 ms"
+    ],
+    "most_volts": [
+     "150 V",
+     "E",
+     "littelfuse-mov, the mains voltage in its name"
+    ],
+    "most_surge": [
+     "6 kA",
+     "E",
+     "typical, a 14 mm disc, one pulse of 8/20 us"
     ]
    }
   },

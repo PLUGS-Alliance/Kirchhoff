@@ -1,0 +1,17 @@
+{
+ "about": "Which net, pin and type of a smart plug plays which part, for the gates (gates/src/roles.rs). It has the names that a plug's own checks ask for (bench/smart-plug/functions.json). It has no panel, link or bridge, so a check that asks for one is refused by that name. It gives no figure for a kind of part either: a type that lacks one is refused.",
+ "roles": {
+  "line": "L",
+  "neutral": "N",
+  "path": [
+   "fuse",
+   "relay"
+  ],
+  "beyond": {
+   "nets": [
+    "OUT"
+   ],
+   "called": "the outlet"
+  }
+ }
+}

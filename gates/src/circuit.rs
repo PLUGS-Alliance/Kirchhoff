@@ -559,6 +559,20 @@ impl Circuit {
         }
     }
 
+    /// A figure that a part's type may leave out: its own, or the one that the class's file of roles gives for the kind
+    /// (`reference_types.figures`). A part with neither is refused, for a number of another device would judge it wrongly.
+    pub fn figure_of(&self, part: &Part, name: &str) -> Result<f64, String> {
+        if let Some(value) = self.find_figure(part, name)? {
+            return Ok(value);
+        }
+        for (kind, figure, value) in &self.roles.figures {
+            if *kind == part.kind && figure.as_str() == name {
+                return Ok(*value);
+            }
+        }
+        Err(format!("{} ({}) has no figure {}, and the class's file of roles has no reference_types.figures.{}.{}", part.name, part.type_name, name, part.kind, name))
+    }
+
     pub fn figure_or(&self, part: &Part, name: &str, otherwise: f64) -> Result<f64, String> {
         match self.find_figure(part, name)? {
             Some(value) => Ok(value),
@@ -576,7 +590,13 @@ impl Circuit {
             }
         }
         let r = &self.roles;
-        let mut found = Nets::of(&[r.panel.as_str(), r.panel_return.as_str(), r.line.as_str(), r.neutral.as_str()]);
+        // A class with no panel names none, and then the current starts at the mains alone.
+        let mut found = Nets::new();
+        for name in [&r.panel, &r.panel_return, &r.line, &r.neutral] {
+            if !name.is_empty() {
+                found.add(&net(name.as_str()));
+            }
+        }
         let mut grown = true;
         while grown {
             grown = false;

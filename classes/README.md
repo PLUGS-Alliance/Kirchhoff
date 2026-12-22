@@ -13,7 +13,7 @@ class, and none falls back on another class's file.
 | `device` | The class's own device: what a program takes when it is given none. |
 | `rig` | What the twin models round a device of the class: `flyback-bridge` (a panel, two flyback stages, a link, a bridge, a filter and a relay in each line) or `switched-load` (the mains, a fuse, a relay and an outlet, with no power stage). |
 | `stations` | `list`, the file that says what each station is; `device`, the stations of a whole device; `hand-in`, those of a hand-in. |
-| `files` | One path for each kind of fact. |
+| `files` | One path for each kind of fact. `family` is for a class with a builder of hand-ins, and holds the names of its nets and pins too. A class with no builder gives those names in `roles`. |
 | `worlds`, `places` | The facts of stages 1 to 5 and of stages 6 to 10, by the stage's name. |
 | `pools` | The labelled cases of stages 2 to 10, by the stage's name. |
 | `pool` | The folders whose files the stamp counts as the pool. |
@@ -56,5 +56,7 @@ The class's limits, pin and requirement rows are not in the file. The Specificat
 9. **The twin refuses a rig that it hasn't, by its name, and a device that names none.** There is no default, for the
    default would be the inverter's. The key is new and optional here, so a class file without it still reads; the stations
    that need a rig say what is missing.
-10. **A smart plug has its own list of stations** (`bench/smart-plug/stations.json`). The words of a station name its
+10. **`files.roles` is apart from `files.family`.** The engine takes a `family` to mean that the class has hand-ins to
+   build. A plug has none, and the gates still have to know which net is its outlet.
+11. **A smart plug has its own list of stations** (`bench/smart-plug/stations.json`). The words of a station name its
    laboratory rig, and the micro-inverter's say 50 °C and two contacts.

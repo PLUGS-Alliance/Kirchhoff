@@ -108,10 +108,8 @@ pub fn gates_of<S: Store, P: Specification>(
     let roles = roles_of(store, config, &facts)?;
     let circuit = gates::circuit::Circuit::new(device, &kinds, &roles).map_err(Refused)?;
     let limits = AtProfile { spec, profile: String::from(profile) };
-    let low_line = match crate::config::need(&facts, &["stations", "stage", "low_mains"]).ok().and_then(number) {
-        Some(x) => x,
-        None => return refused(String::from("the class's circuit facts have no number at stations.stage.low_mains")),
-    };
+    // A class that feeds nothing has no low line, and its device's rated current is what its parts carry.
+    let low_line = crate::config::need(&facts, &["stations", "stage", "low_mains"]).ok().and_then(number);
     let whole = gates::complete::completeness(&circuit, &limits, &table, low_line).map_err(Refused)?;
     let ratings = gates::complete::ratings(&circuit, &limits, low_line).map_err(Refused)?;
     let mut written = gates::output::completeness(&whole, &ratings);

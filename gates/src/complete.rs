@@ -2,6 +2,9 @@
 //! is there, in the right place, and rated for it. A missing function marked `must` fails the design; the others lower its
 //! share.
 //!
+//! `bench/functions.json`, or another class's own file, says which functions are asked for. The code runs those and no others,
+//! and refuses one that it doesn't have.
+//!
 //! Each function is a property of the circuit's graph: a set of nets that a kind of part reaches, a part whose ends lie in
 //! such a set, a part between two of them. `README.md` says which.
 
@@ -63,8 +66,15 @@ fn part<'a>(c: &'a Circuit, name: &str) -> &'a Part {
 }
 
 /// The greatest steady current: the rated power at the low line, a share of the rated voltage
-/// (bench/circuit.json's `stations.stage.low_mains`, which the caller reads).
-pub fn mains_current(c: &Circuit, low_line: f64) -> Result<f64, String> {
+/// (bench/circuit.json's `stations.stage.low_mains`, which the caller reads). A class with no low line in its facts feeds
+/// nothing at a fixed power, and then it is the rated current.
+pub fn mains_current(c: &Circuit, low_line: Option<f64>) -> Result<f64, String> {
+    let Some(low_line) = low_line else {
+        return match path(&c.device, &["rating", "current"]) {
+            Ok(current) => si(current),
+            Err(_) => Err(String::from("the class's circuit facts have no stations.stage.low_mains, and the device has no rating.current")),
+        };
+    };
     Ok(si(path(&c.device, &["rating", "power"])?)? / (si(path(&c.device, &["rating", "voltage"])?)? * low_line))
 }
 
@@ -134,11 +144,48 @@ fn first_figure(c: &Circuit, p: &Part, first: &str, second: &str) -> Result<f64,
     c.figure_or(p, second, 0.0)
 }
 
+/// How often in a second the power to the mains comes and goes: twice for each cycle.
+fn pulses(c: &Circuit) -> Result<f64, String> {
+    Ok(2.0 * si(path(&c.device, &["rating", "frequency"])?)?)
+}
+
+/// What a relay's contact carries: its own figure, the class's for its kind, or the most that its type states.
+fn contact_amps(c: &Circuit, p: &Part) -> Result<f64, String> {
+    match c.figure_of(p, "contact_amps") {
+        Ok(amps) => Ok(amps),
+        Err(_) => c.figure(p, "most_amps"),
+    }
+}
+
 /// What each function is called, whether a design fails without it, its weight, and the requirement behind it:
 /// `bench/functions.json`, which `bench/complete.py` reads too.
 pub struct Functions {
     rows: Vec<(String, String, bool, f64, String)>,
+    /// The sides that need a contact of their own, from the function `contact`: `line`, `neutral` or both.
+    sides: Vec<String>,
 }
+
+/// Every check that the code has, with the names that it asks the class's files for besides the line, the neutral and the
+/// path.
+const CHECKS: [(&str, &[&str]); 17] = [
+    ("contact", &["roles.beyond.nets", "roles.beyond.called"]),
+    ("two_contacts", &["roles.drive_pins", "pins.relay", "reference_types.relay_coil"]),
+    ("fuse", &[]),
+    ("behind_fuse", &[]),
+    ("surge", &[]),
+    ("insulation", &[]),
+    ("y_only", &["roles.panel", "roles.panel_return", "roles.link", "roles.link_return", "roles.bridge_return"]),
+    ("x_only", &[]),
+    ("drain", &["roles.link_return", "roles.bridge_return"]),
+    ("choke", &[]),
+    ("x_filter", &[]),
+    ("noise_return", &["roles.panel", "roles.panel_return"]),
+    ("coil", &[]),
+    ("clamp", &[]),
+    ("store", &["roles.panel", "roles.panel_return"]),
+    ("fast", &["roles.panel", "roles.panel_return"]),
+    ("weld_told", &["roles.beyond.nets"]),
+];
 
 impl Functions {
     pub fn from_json(file: &json::Json) -> Result<Functions, String> {
@@ -147,7 +194,27 @@ impl Functions {
             None => return Err(String::from("functions.json has no functions")),
         };
         let mut rows = Vec::new();
+        let mut sides = vec![String::from("line"), String::from("neutral")];
         for (key, row) in crate::data::fields(table) {
+            if !CHECKS.iter().any(|(name, _)| *name == key.as_str()) {
+                let mut names = Vec::new();
+                for (name, _) in CHECKS {
+                    names.push(name);
+                }
+                return Err(format!("the gates have no check '{}'. They have {}", key, names.join(", ")));
+            }
+            if let (true, Some(given)) = (key.as_str() == "contact", row.get("sides")) {
+                sides.clear();
+                for side in crate::data::items(given) {
+                    match crate::data::text(&side) {
+                        Some(side) if side == "line" || side == "neutral" => sides.push(String::from(side)),
+                        _ => return Err(String::from("the function 'contact' has a side that is neither line nor neutral")),
+                    }
+                }
+                if sides.is_empty() {
+                    return Err(String::from("the function 'contact' names no side"));
+                }
+            }
             let function = match crate::data::text_at(&row, "function") {
                 Some(t) => String::from(t),
                 None => return Err(format!("the function '{}' has no name", key)),
@@ -163,7 +230,15 @@ impl Functions {
             };
             rows.push((key, function, must, weight, why));
         }
-        Ok(Functions { rows })
+        if rows.is_empty() {
+            return Err(String::from("functions.json asks for no function, so there is nothing to be whole"));
+        }
+        Ok(Functions { rows, sides })
+    }
+
+    /// Whether the class asks for a check.
+    fn asks(&self, key: &str) -> bool {
+        self.rows.iter().any(|(name, _, _, _, _)| name.as_str() == key)
     }
 }
 
@@ -192,10 +267,16 @@ fn across(p: &Part, to_l: &Nets, to_n: &Nets) -> Result<bool, String> {
     Ok(ends.common(to_l) == 1 && ends.common(to_n) == 1)
 }
 
-pub fn functions<L: Limits>(c: &Circuit, limits: &L, table: &Functions, low_line: f64) -> Result<Vec<Row>, String> {
+pub fn functions<L: Limits>(c: &Circuit, limits: &L, table: &Functions, low_line: Option<f64>) -> Result<Vec<Row>, String> {
     let mut rows = Rows { table, all: Vec::new() };
-    let amps = mains_current(c, low_line)?;
     let r = &c.roles;
+    r.needs("of every class", &["roles.line", "roles.neutral", "roles.path"])?;
+    for (key, asks) in CHECKS {
+        if table.asks(key) {
+            r.needs(key, asks)?;
+        }
+    }
+    let amps = mains_current(c, low_line)?;
     let (line, neutral) = (r.line.as_str(), r.neutral.as_str());
     let way = r.path_kinds();
     let to_l = c.leading_to(&way, line);
@@ -205,6 +286,9 @@ pub fn functions<L: Limits>(c: &Circuit, limits: &L, table: &Functions, low_line
     // A contact that opens each line, each behind an output of its own.
     let relays = c.of(&["relay"]);
     for (side, start, others) in [("line", line, &to_l), ("neutral", neutral, &to_n)] {
+        if !table.asks("contact") || !table.sides.iter().any(|named| named.as_str() == side) {
+            continue;
+        }
         let mut there = Vec::new();
         for name in &relays {
             if part(c, name).end_set()?.within(others) {
@@ -215,8 +299,8 @@ pub fn functions<L: Limits>(c: &Circuit, limits: &L, table: &Functions, low_line
         let mut wrong = String::new();
         if there.is_empty() {
             wrong = format!("no relay stands in the {}", side);
-        } else if left.has_name(r.link.as_str()) || left.has_name(r.link_return.as_str()) {
-            wrong = format!("with {} open, the {} still reaches the bridge", there.join(" and "), side);
+        } else if r.beyond.iter().any(|far| left.has_name(far.as_str())) {
+            wrong = format!("with {} open, the {} still reaches {}", there.join(" and "), side, r.beyond_called);
         } else {
             let mut weak = Vec::new();
             for name in &there {
@@ -226,7 +310,7 @@ pub fn functions<L: Limits>(c: &Circuit, limits: &L, table: &Functions, low_line
             }
             let mut near = Vec::new();
             for name in &there {
-                if c.figure_or(part(c, name), "contact_volts", 250.0)? < limits.limit("most_line_voltage")? {
+                if c.figure_of(part(c, name), "contact_volts")? < limits.limit("most_line_voltage")? {
                     near.push(name.clone());
                 }
             }
@@ -238,6 +322,7 @@ pub fn functions<L: Limits>(c: &Circuit, limits: &L, table: &Functions, low_line
         }
         rows.add("contact", wrong, there, side, "")?;
     }
+    if table.asks("two_contacts") {
     let mut coils = Nets::new();
     for name in &relays {
         let p = part(c, name);
@@ -252,6 +337,7 @@ pub fn functions<L: Limits>(c: &Circuit, limits: &L, table: &Functions, low_line
         String::from("there is no relay")
     };
     rows.add("two_contacts", wrong, relays.clone(), "", "")?;
+    }
 
     let mut fuses = Vec::new();
     for name in c.of(&["fuse"]) {
@@ -266,11 +352,12 @@ pub fn functions<L: Limits>(c: &Circuit, limits: &L, table: &Functions, low_line
             first.push(name.clone());
         }
     }
+    if table.asks("fuse") {
     let mut wrong = String::from("nothing melts when the inverter shorts the line");
     if !first.is_empty() {
         let p = part(c, &first[0]);
-        let rated = c.figure_or(p, "rated", 4.0)?;
-        let breaks = c.figure_or(p, "breaking", 1500.0)?;
+        let rated = c.figure_of(p, "rated")?;
+        let breaks = c.figure_of(p, "breaking")?;
         wrong = if rated < limits.limit("current_headroom")? * amps {
             format!("{} is rated at {} A, and the current is {} A", first[0], general(rated), fixed(amps, 2))
         } else if breaks < limits.limit("fault_current")? {
@@ -280,6 +367,8 @@ pub fn functions<L: Limits>(c: &Circuit, limits: &L, table: &Functions, low_line
         };
     }
     rows.add("fuse", wrong, first.clone(), "", "")?;
+    }
+    if table.asks("behind_fuse") {
     let mut before = Vec::new();
     for p in &c.parts {
         if !first.contains(&p.name) && p.kind.as_str() != "mains" && p.kind.as_str() != "res" && p.touches(&net(line)) {
@@ -294,7 +383,9 @@ pub fn functions<L: Limits>(c: &Circuit, limits: &L, table: &Functions, low_line
         String::from("there is no fuse")
     };
     rows.add("behind_fuse", wrong, before, "", "")?;
+    }
 
+    if table.asks("surge") {
     let mut mov = Vec::new();
     for name in c.of(&["varistor"]) {
         if across(part(c, &name), &to_l, &to_n)? {
@@ -312,7 +403,7 @@ pub fn functions<L: Limits>(c: &Circuit, limits: &L, table: &Functions, low_line
     let mut good = Vec::new();
     for name in &outside {
         let p = part(c, name);
-        if c.figure_or(p, "most_volts", 150.0)? >= limits.limit("most_line_voltage")? && c.figure_or(p, "most_surge", 6000.0)? >= limits.limit("outside_surge")? {
+        if c.figure_of(p, "most_volts")? >= limits.limit("most_line_voltage")? && c.figure_of(p, "most_surge")? >= limits.limit("outside_surge")? {
             good.push(name.clone());
         }
     }
@@ -326,10 +417,14 @@ pub fn functions<L: Limits>(c: &Circuit, limits: &L, table: &Functions, low_line
         format!("{} is rated for too little voltage or surge", outside[0])
     };
     rows.add("surge", wrong, mov.clone(), "", "")?;
+    }
 
+    if table.asks("insulation") {
     let isolated = c.of(&["transformer"]);
     let wrong = if isolated.is_empty() { String::from("no transformer stands between") } else { String::new() };
     rows.add("insulation", wrong, isolated, "", "")?;
+    }
+    if table.asks("y_only") {
     let panel = c.panel_side();
     let bridge = mains.union(&Nets::of(&[r.link.as_str(), r.link_return.as_str(), r.bridge_return.as_str()]));
     let mut bad_y = Vec::new();
@@ -349,6 +444,7 @@ pub fn functions<L: Limits>(c: &Circuit, limits: &L, table: &Functions, low_line
     }
     let wrong = if bad_y.is_empty() { String::new() } else { format!("{} is none", bad_y[0]) };
     rows.add("y_only", wrong, y_all, "", "")?;
+    }
 
     let mut x_caps = Vec::new();
     for name in c.of(&["cap"]) {
@@ -356,6 +452,7 @@ pub fn functions<L: Limits>(c: &Circuit, limits: &L, table: &Functions, low_line
             x_caps.push(name);
         }
     }
+    if table.asks("x_only") {
     let mut plain = Vec::new();
     for name in &x_caps {
         if !is_own(c, part(c, name), "film-x2")? {
@@ -364,6 +461,8 @@ pub fn functions<L: Limits>(c: &Circuit, limits: &L, table: &Functions, low_line
     }
     let wrong = if plain.is_empty() { String::new() } else { format!("{} is none", plain[0]) };
     rows.add("x_only", wrong, x_caps.clone(), "", "")?;
+    }
+    if table.asks("drain") {
     let mut filter = 0.0;
     for name in &x_caps {
         filter = filter + farads(c, part(c, name))?;
@@ -380,21 +479,27 @@ pub fn functions<L: Limits>(c: &Circuit, limits: &L, table: &Functions, low_line
     }
     let wrong = if !drains.is_empty() || filter < 100e-9 { String::new() } else { String::from("nothing empties its capacitors but the sensing") };
     rows.add("drain", wrong, drains, "", "")?;
+    }
 
+    if table.asks("choke") {
     let mut chokes = Vec::new();
     for name in c.of(&["choke"]) {
         let p = part(c, &name);
         let windings = c.kinds.join_pins(p.kind.as_str())?;
         let winding = Nets::pair(&p.pin_strict(windings[0].0.as_str())?, &p.pin_strict(windings[0].1.as_str())?);
-        if winding.within(&mains) && c.figure_or(p, "most_mean", 4.0)? >= amps {
+        if winding.within(&mains) && c.figure_of(p, "most_mean")? >= amps {
             chokes.push(name.clone());
         }
     }
     let wrong = if chokes.is_empty() { String::from("there is none, or it carries too little") } else { String::new() };
     rows.add("choke", wrong, chokes, "", "")?;
+    }
     let panel_nets = Nets::of(&[r.panel.as_str(), r.panel_return.as_str()]);
+    if table.asks("x_filter") {
     let wrong = if x_caps.is_empty() { String::from("there is none") } else { String::new() };
     rows.add("x_filter", wrong, x_caps.clone(), "", "")?;
+    }
+    if table.asks("noise_return") {
     let mut y_caps = Vec::new();
     for p in &c.parts {
         if is_own(c, p, "cap-y")? && p.end_set()?.common(&panel_nets) > 0 {
@@ -403,10 +508,14 @@ pub fn functions<L: Limits>(c: &Circuit, limits: &L, table: &Functions, low_line
     }
     let wrong = if y_caps.is_empty() { String::from("no capacitor of class Y joins the two sides") } else { String::new() };
     rows.add("noise_return", wrong, y_caps, "", "")?;
+    }
+    if table.asks("coil") {
     let coil_list = c.of(&["coil"]);
     let wrong = if coil_list.is_empty() { String::from("there is none") } else { String::new() };
     rows.add("coil", wrong, coil_list, "", "")?;
+    }
 
+    if table.asks("clamp") {
     for name in c.of(&["fet-low"]) {
         let p = part(c, &name);
         let drain = p.pin_strict(c.kinds.end_pins(p.kind.as_str())?.0.as_str())?;
@@ -419,12 +528,14 @@ pub fn functions<L: Limits>(c: &Circuit, limits: &L, table: &Functions, low_line
         let wrong = if clamps.is_empty() { format!("nothing takes what the leakage holds at {}", name) } else { String::new() };
         rows.add("clamp", wrong, clamps, "", name.as_str())?;
     }
+    }
     let mut bulk = Vec::new();
     for name in c.of(&["cap"]) {
         if part(c, &name).end_set()?.same(&panel_nets) {
             bulk.push(name);
         }
     }
+    if table.asks("store") {
     let mut store = 0.0;
     for name in &bulk {
         store = store + farads(c, part(c, name))?;
@@ -432,13 +543,15 @@ pub fn functions<L: Limits>(c: &Circuit, limits: &L, table: &Functions, low_line
     let volts = si(path(&c.device, &["panel", "best_voltage"])?)?;
     let watts = si(path(&c.device, &["rating", "power"])?)? / 0.93;
     let held = if 1e-9 > store { 1e-9 } else { store };
-    let swing = watts / (2.0 * PI * 120.0 * held * volts);
+    let swing = watts / (2.0 * PI * pulses(c)? * held * volts);
     let wrong = if swing < limits.limit("panel_swing")? * volts {
         String::new()
     } else {
         format!("the panel swings by {} V, and more than {} costs 2 % of its energy", fixed(swing, 1), share(limits.limit("panel_swing")?, 1))
     };
     rows.add("store", wrong, bulk.clone(), "", "")?;
+    }
+    if table.asks("fast") {
     let mut fast = Vec::new();
     for name in &bulk {
         if !is_own(c, part(c, name), "bulk")? {
@@ -447,11 +560,23 @@ pub fn functions<L: Limits>(c: &Circuit, limits: &L, table: &Functions, low_line
     }
     let wrong = if fast.is_empty() { String::from("there is none") } else { String::new() };
     rows.add("fast", wrong, fast, "", "")?;
+    }
+    // A welded contact leaves the load live, and only a part that is joined to the load's own net can tell.
+    if table.asks("weld_told") {
+        let mut tells = Vec::new();
+        for p in &c.parts {
+            if p.kind.as_str() != "relay" && p.kind.as_str() != "outlet" && r.beyond.iter().any(|far| p.touches(&net(far.as_str()))) {
+                tells.push(p.name.clone());
+            }
+        }
+        let wrong = if tells.is_empty() { format!("no part is joined to {}", r.beyond.join(" or ")) } else { String::new() };
+        rows.add("weld_told", wrong, tells, "", "")?;
+    }
     Ok(rows.all)
 }
 
 /// The steady ratings that no deck looks at: (part, what, seen, most, unit).
-pub fn ratings<L: Limits>(c: &Circuit, limits: &L, low_line: f64) -> Result<Vec<Rating>, String> {
+pub fn ratings<L: Limits>(c: &Circuit, limits: &L, low_line: Option<f64>) -> Result<Vec<Rating>, String> {
     let mut rows = Vec::new();
     let amps = mains_current(c, low_line)?;
     let way = c.roles.path_kinds();
@@ -462,17 +587,20 @@ pub fn ratings<L: Limits>(c: &Circuit, limits: &L, low_line: f64) -> Result<Vec<
         let kind = p.kind.as_str();
         let ends = if ["coil", "relay", "fuse", "varistor", "cap", "tvs"].contains(&kind) { p.end_set()? } else { Nets::new() };
         if ["coil", "relay", "fuse"].contains(&kind) && !c.kinds.leaves_out(kind, p.type_name.as_str()) && ends.within(&mains) {
-            let coil = c.figure_or(p, "most_mean", 3.8)?;
-            let relay = c.figure_or(p, "contact_amps", 16.0)?;
-            let fuse = c.figure_or(p, "rated", 4.0)? * 0.8;
-            let most = if kind == "coil" { coil } else if kind == "relay" { relay } else { fuse };
+            let most = if kind == "coil" {
+                c.figure_of(p, "most_mean")?
+            } else if kind == "relay" {
+                contact_amps(c, p)?
+            } else {
+                c.figure_of(p, "rated")? * 0.8
+            };
             rows.push(Rating { part: p.name.clone(), what: String::from("steady current"), seen: amps, most, unit: String::from("A") });
         }
         if kind == "choke" {
-            rows.push(Rating { part: p.name.clone(), what: String::from("steady current"), seen: amps, most: c.figure_or(p, "most_mean", 4.0)?, unit: String::from("A") });
+            rows.push(Rating { part: p.name.clone(), what: String::from("steady current"), seen: amps, most: c.figure_of(p, "most_mean")?, unit: String::from("A") });
         }
         if kind == "varistor" && ends.common(&to_l) == 1 && ends.common(&to_n) == 1 {
-            rows.push(Rating { part: p.name.clone(), what: String::from("steady voltage"), seen: limits.limit("most_line_voltage")?, most: c.figure_or(p, "most_volts", 150.0)?, unit: String::from("V") });
+            rows.push(Rating { part: p.name.clone(), what: String::from("steady voltage"), seen: limits.limit("most_line_voltage")?, most: c.figure_of(p, "most_volts")?, unit: String::from("V") });
         }
     }
     let mut cans = Vec::new();
@@ -487,14 +615,14 @@ pub fn ratings<L: Limits>(c: &Circuit, limits: &L, low_line: f64) -> Result<Vec<
         let volts = si(path(&c.device, &["panel", "best_voltage"])?)?;
         for name in &cans {
             let seen = watts / volts / 2.0f64.sqrt() / (cans.len() as f64);
-            rows.push(Rating { part: name.clone(), what: String::from("ripple current at 120 Hz"), seen, most: c.figure_or(part(c, name), "most_ripple", 2.72)?, unit: String::from("A") });
+            rows.push(Rating { part: name.clone(), what: format!("ripple current at {} Hz", general(pulses(c)?)), seen, most: c.figure_of(part(c, name), "most_ripple")?, unit: String::from("A") });
         }
     }
     Ok(rows)
 }
 
 /// The share of the functions that are there, by weight, and the ones without which the design fails.
-pub fn completeness<L: Limits>(c: &Circuit, limits: &L, table: &Functions, low_line: f64) -> Result<Completeness, String> {
+pub fn completeness<L: Limits>(c: &Circuit, limits: &L, table: &Functions, low_line: Option<f64>) -> Result<Completeness, String> {
     let rows = functions(c, limits, table, low_line)?;
     let mut whole = 0.0;
     let mut there = 0.0;
