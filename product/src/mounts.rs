@@ -59,7 +59,12 @@ pub fn find(files: &Files) -> Result<Found, String> {
     let step = mm(product, "mounts.step")?;
     let want = count(product, "mounts.count")? as usize;
     let screw = files.part(product.text("mounts.screw")?)?;
-    let head = mm(screw, "body.head")? / 2.0;
+    // What stands on the board round each hole: the screw's head, or the pillar under the lid that presses there.
+    let mut head = mm(screw, "body.head")? / 2.0;
+    if product.has("mounts.pillar") {
+        let wide = mm(files.part(product.text("mounts.pillar")?)?, "body.outside")? / 2.0;
+        head = if wide > head { wide } else { head };
+    }
     let mut copper: Vec<Copper> = Vec::new();
     let mut k = 0;
     while k < design.parts.len() {

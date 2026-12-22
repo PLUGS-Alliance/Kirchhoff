@@ -11,7 +11,9 @@
   "interference": ["0 mm", "K", "ours: two solids may not share any room"],
   "mounts_least": ["4 pieces", "E", "ours: the fewest screws that hold a board this size down on its pads"],
   "floor_under": ["1 mm", "E", "ours, 21 December 2026: the least floor left under a blind tapped hole, so that the drill's point cannot break through and the box stays sealed"],
-  "stop_land": ["0.5 mm", "E", "ours, 21 December 2026: the least hard stop left between a rim nut's hole and the stop's inside edge, so the hole does not break into the gasket's groove of air"]
+  "stop_land": ["0.5 mm", "E", "ours, 21 December 2026: the least hard stop left between a rim nut's hole and the stop's inside edge, so the hole does not break into the gasket's groove of air"],
+  "pillar_press": ["0.05 mm", "E", "ours, 22 December 2026: the least squeeze on a pillar under the lid, so that the board cannot rattle"],
+  "pillar_room": ["0.3 mm", "E", "ours, 22 December 2026: the least room round a board pin inside its pillar, more than the lid can be off when it is home"]
  },
  "insulation": {
   "through": ["400 um", "E", "iec-62368, a sheet that has to be the insulation by itself"]

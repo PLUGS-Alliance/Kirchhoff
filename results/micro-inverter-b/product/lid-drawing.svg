@@ -1,0 +1,543 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="420mm" height="297mm" viewBox="0 0 420 297">
+<style>
+@font-face { font-family: "Atkinson Hyperlegible Next"; src: url("fonts/AtkinsonHyperlegibleNext.ttf") format("truetype"); font-weight: 200 800; }
+text { font-family: "Atkinson Hyperlegible Next", sans-serif; }
+.frame { fill: none; stroke: #211b18; stroke-width: 0.5; }
+.edge { fill: none; stroke: #211b18; stroke-width: 0.35; stroke-linecap: round; }
+.hidden { fill: none; stroke: #675d55; stroke-width: 0.18; stroke-dasharray: 1.2 0.8; }
+.thin { stroke: #211b18; stroke-width: 0.13; }
+.dim { stroke: #211b18; stroke-width: 0.18; marker-start: url(#arrow); marker-end: url(#arrow); }
+.cutline { stroke: #211b18; stroke-width: 0.25; stroke-dasharray: 4 1 1 1; }
+.cut { fill: url(#hatch); fill-rule: evenodd; stroke: #211b18; stroke-width: 0.35; }
+</style>
+<defs>
+<pattern id="hatch" width="1.4" height="1.4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="1.4" stroke="#211b18" stroke-width="0.15"/></pattern>
+<marker id="arrow" viewBox="0 0 6 6" refX="3" refY="3" markerWidth="6" markerHeight="6" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M 0 0 L 6 3 L 0 6 z" fill="#211b18" transform="scale(0.5) translate(3 3)"/></marker>
+</defs>
+<rect width="420" height="297" fill="#ffffff"/>
+<rect x="8.000" y="8.000" width="404.000" height="281.000" class="frame"/>
+<text x="40.000" y="22.000" font-size="4.20" text-anchor="start" font-weight="700" fill="#211b18">Box lid: plan, seen from above</text>
+<text x="40.000" y="27.500" font-size="2.60" text-anchor="start" font-weight="400" fill="#675d55">Scale 1:2. Hidden edges dashed. Datum A: X = 0, datum B: Y = 0, datum C: Z = 0, as the STEP model has them.</text>
+<path d="M 50.000 126.000 L 198.000 126.000" class="edge"/>
+<path d="M 198.000 126.000 A 10.000 10.000 0 0 0 208.000 116.000" class="edge"/>
+<path d="M 208.000 116.000 L 208.000 50.000" class="edge"/>
+<path d="M 208.000 50.000 A 10.000 10.000 0 0 0 198.000 40.000" class="edge"/>
+<path d="M 198.000 40.000 L 50.000 40.000" class="edge"/>
+<path d="M 50.000 40.000 A 10.000 10.000 0 0 0 40.000 50.000" class="edge"/>
+<path d="M 40.000 50.000 L 40.000 116.000" class="edge"/>
+<path d="M 40.000 116.000 A 10.000 10.000 0 0 0 50.000 126.000" class="edge"/>
+<path d="M 62.625 43.500 A 1.125 1.125 0 0 0 60.375 43.500" class="edge"/>
+<path d="M 60.375 43.500 A 1.125 1.125 0 0 0 62.625 43.500" class="edge"/>
+<path d="M 125.375 43.500 A 1.125 1.125 0 0 0 123.125 43.500" class="edge"/>
+<path d="M 123.125 43.500 A 1.125 1.125 0 0 0 125.375 43.500" class="edge"/>
+<path d="M 188.125 43.500 A 1.125 1.125 0 0 0 185.875 43.500" class="edge"/>
+<path d="M 185.875 43.500 A 1.125 1.125 0 0 0 188.125 43.500" class="edge"/>
+<path d="M 62.625 122.500 A 1.125 1.125 0 0 0 60.375 122.500" class="edge"/>
+<path d="M 60.375 122.500 A 1.125 1.125 0 0 0 62.625 122.500" class="edge"/>
+<path d="M 125.375 122.500 A 1.125 1.125 0 0 0 123.125 122.500" class="edge"/>
+<path d="M 123.125 122.500 A 1.125 1.125 0 0 0 125.375 122.500" class="edge"/>
+<path d="M 188.125 122.500 A 1.125 1.125 0 0 0 185.875 122.500" class="edge"/>
+<path d="M 185.875 122.500 A 1.125 1.125 0 0 0 188.125 122.500" class="edge"/>
+<path d="M 44.625 83.000 A 1.125 1.125 0 0 0 42.375 83.000" class="edge"/>
+<path d="M 42.375 83.000 A 1.125 1.125 0 0 0 44.625 83.000" class="edge"/>
+<path d="M 205.625 83.000 A 1.125 1.125 0 0 0 203.375 83.000" class="edge"/>
+<path d="M 203.375 83.000 A 1.125 1.125 0 0 0 205.625 83.000" class="edge"/>
+<path d="M 72.000 52.500 A 1.500 1.500 0 0 0 69.000 52.500" class="hidden"/>
+<path d="M 69.000 52.500 A 1.500 1.500 0 0 0 72.000 52.500" class="hidden"/>
+<path d="M 185.500 52.500 A 1.500 1.500 0 0 0 182.500 52.500" class="hidden"/>
+<path d="M 182.500 52.500 A 1.500 1.500 0 0 0 185.500 52.500" class="hidden"/>
+<path d="M 72.000 113.500 A 1.500 1.500 0 0 0 69.000 113.500" class="hidden"/>
+<path d="M 69.000 113.500 A 1.500 1.500 0 0 0 72.000 113.500" class="hidden"/>
+<path d="M 185.500 113.500 A 1.500 1.500 0 0 0 182.500 113.500" class="hidden"/>
+<path d="M 182.500 113.500 A 1.500 1.500 0 0 0 185.500 113.500" class="hidden"/>
+<path d="M 128.750 52.500 A 1.500 1.500 0 0 0 125.750 52.500" class="hidden"/>
+<path d="M 125.750 52.500 A 1.500 1.500 0 0 0 128.750 52.500" class="hidden"/>
+<path d="M 143.250 113.500 A 1.500 1.500 0 0 0 140.250 113.500" class="hidden"/>
+<path d="M 140.250 113.500 A 1.500 1.500 0 0 0 143.250 113.500" class="hidden"/>
+<path d="M 147.350 65.750 A 2.000 2.000 0 0 0 143.350 65.750" class="edge"/>
+<path d="M 143.350 65.750 A 2.000 2.000 0 0 0 147.350 65.750" class="edge"/>
+<path d="M 148.850 65.750 A 3.500 3.500 0 0 0 141.850 65.750" class="hidden"/>
+<path d="M 141.850 65.750 A 3.500 3.500 0 0 0 148.850 65.750" class="hidden"/>
+<path d="M 146.475 65.750 A 1.125 1.125 0 0 0 144.225 65.750" class="edge"/>
+<path d="M 144.225 65.750 A 1.125 1.125 0 0 0 146.475 65.750" class="edge"/>
+<path d="M 126.300 106.900 L 129.700 106.900" class="hidden"/>
+<path d="M 129.700 106.900 L 129.700 101.700" class="hidden"/>
+<path d="M 129.700 101.700 L 126.300 101.700" class="hidden"/>
+<path d="M 126.300 101.700 L 126.300 106.900" class="hidden"/>
+<path d="M 126.550 91.600 L 129.950 91.600" class="hidden"/>
+<path d="M 129.950 91.600 L 129.950 86.400" class="hidden"/>
+<path d="M 129.950 86.400 L 126.550 86.400" class="hidden"/>
+<path d="M 126.550 86.400 L 126.550 91.600" class="hidden"/>
+<path d="M 92.500 82.600 L 99.200 82.600" class="hidden"/>
+<path d="M 99.200 82.600 L 100.900 82.600" class="hidden"/>
+<path d="M 100.900 82.600 L 100.900 80.000" class="hidden"/>
+<path d="M 100.900 80.000 L 99.200 80.000" class="hidden"/>
+<path d="M 99.200 80.000 L 92.500 80.000" class="hidden"/>
+<path d="M 92.500 80.000 L 92.500 82.600" class="hidden"/>
+<path d="M 99.400 97.200 L 102.000 97.200" class="hidden"/>
+<path d="M 102.000 97.200 L 102.000 88.800" class="hidden"/>
+<path d="M 102.000 88.800 L 101.500 88.800" class="hidden"/>
+<path d="M 101.500 88.800 L 99.400 88.800" class="hidden"/>
+<path d="M 99.400 88.800 L 99.400 95.000" class="hidden"/>
+<path d="M 99.400 95.000 L 99.400 97.200" class="hidden"/>
+<path d="M 99.200 82.600 L 100.900 82.600" class="hidden"/>
+<path d="M 100.900 82.600 L 100.900 80.000" class="hidden"/>
+<path d="M 100.900 80.000 L 99.200 80.000" class="hidden"/>
+<path d="M 99.200 80.000 L 99.200 82.600" class="hidden"/>
+<path d="M 99.400 95.000 L 101.500 95.000" class="hidden"/>
+<path d="M 101.500 95.000 L 101.500 88.800" class="hidden"/>
+<path d="M 101.500 88.800 L 99.400 88.800" class="hidden"/>
+<path d="M 99.400 88.800 L 99.400 95.000" class="hidden"/>
+<path d="M 108.400 107.700 L 125.900 107.700" class="hidden"/>
+<path d="M 125.900 107.700 L 125.900 91.200" class="hidden"/>
+<path d="M 125.900 91.200 L 108.400 91.200" class="hidden"/>
+<path d="M 108.400 91.200 L 108.400 107.700" class="hidden"/>
+<path d="M 108.650 90.800 L 126.150 90.800" class="hidden"/>
+<path d="M 126.150 90.800 L 126.150 74.300" class="hidden"/>
+<path d="M 126.150 74.300 L 108.650 74.300" class="hidden"/>
+<path d="M 108.650 74.300 L 108.650 90.800" class="hidden"/>
+<path d="M 151.275 93.075 L 160.525 93.075" class="hidden"/>
+<path d="M 160.525 93.075 L 160.525 79.325" class="hidden"/>
+<path d="M 160.525 79.325 L 151.275 79.325" class="hidden"/>
+<path d="M 151.275 79.325 L 151.275 93.075" class="hidden"/>
+<path d="M 161.775 93.075 L 171.025 93.075" class="hidden"/>
+<path d="M 171.025 93.075 L 171.025 79.325" class="hidden"/>
+<path d="M 171.025 79.325 L 161.775 79.325" class="hidden"/>
+<path d="M 161.775 79.325 L 161.775 93.075" class="hidden"/>
+<path d="M 68.700 79.750 L 77.700 79.750" class="hidden"/>
+<path d="M 77.700 79.750 L 77.700 70.750" class="hidden"/>
+<path d="M 77.700 70.750 L 68.700 70.750" class="hidden"/>
+<path d="M 68.700 70.750 L 68.700 79.750" class="hidden"/>
+<path d="M 71.300 104.550 L 80.300 104.550" class="hidden"/>
+<path d="M 80.300 104.550 L 80.300 95.550" class="hidden"/>
+<path d="M 80.300 95.550 L 71.300 95.550" class="hidden"/>
+<path d="M 71.300 95.550 L 71.300 104.550" class="hidden"/>
+<path d="M 87.200 92.500 L 96.200 92.500" class="hidden"/>
+<path d="M 96.200 92.500 L 96.200 83.500" class="hidden"/>
+<path d="M 96.200 83.500 L 87.200 83.500" class="hidden"/>
+<path d="M 87.200 83.500 L 87.200 92.500" class="hidden"/>
+<path d="M 89.500 107.000 L 98.500 107.000" class="hidden"/>
+<path d="M 98.500 107.000 L 98.500 98.000" class="hidden"/>
+<path d="M 98.500 98.000 L 89.500 98.000" class="hidden"/>
+<path d="M 89.500 98.000 L 89.500 107.000" class="hidden"/>
+<text x="61.500" y="46.400" font-size="2.20" text-anchor="middle" font-weight="700" fill="#c8351b">S1</text>
+<text x="124.250" y="46.400" font-size="2.20" text-anchor="middle" font-weight="700" fill="#c8351b">S2</text>
+<text x="187.000" y="46.400" font-size="2.20" text-anchor="middle" font-weight="700" fill="#c8351b">S3</text>
+<text x="61.500" y="125.400" font-size="2.20" text-anchor="middle" font-weight="700" fill="#c8351b">S4</text>
+<text x="124.250" y="125.400" font-size="2.20" text-anchor="middle" font-weight="700" fill="#c8351b">S5</text>
+<text x="187.000" y="125.400" font-size="2.20" text-anchor="middle" font-weight="700" fill="#c8351b">S6</text>
+<text x="43.500" y="85.900" font-size="2.20" text-anchor="middle" font-weight="700" fill="#c8351b">S7</text>
+<text x="204.500" y="85.900" font-size="2.20" text-anchor="middle" font-weight="700" fill="#c8351b">S8</text>
+<text x="70.500" y="55.400" font-size="2.20" text-anchor="middle" font-weight="700" fill="#c8351b">Q1</text>
+<text x="184.000" y="55.400" font-size="2.20" text-anchor="middle" font-weight="700" fill="#c8351b">Q2</text>
+<text x="70.500" y="116.400" font-size="2.20" text-anchor="middle" font-weight="700" fill="#c8351b">Q3</text>
+<text x="184.000" y="116.400" font-size="2.20" text-anchor="middle" font-weight="700" fill="#c8351b">Q4</text>
+<text x="127.250" y="55.400" font-size="2.20" text-anchor="middle" font-weight="700" fill="#c8351b">Q5</text>
+<text x="141.750" y="116.400" font-size="2.20" text-anchor="middle" font-weight="700" fill="#c8351b">Q6</text>
+<text x="145.350" y="63.650" font-size="2.20" text-anchor="middle" font-weight="700" fill="#c8351b">L1</text>
+<text x="128.000" y="105.200" font-size="2.20" text-anchor="middle" font-weight="700" fill="#c8351b">P1</text>
+<text x="128.250" y="89.900" font-size="2.20" text-anchor="middle" font-weight="700" fill="#c8351b">P2</text>
+<text x="96.700" y="82.200" font-size="2.20" text-anchor="middle" font-weight="700" fill="#c8351b">P3</text>
+<text x="100.700" y="93.900" font-size="2.20" text-anchor="middle" font-weight="700" fill="#c8351b">P4</text>
+<text x="100.050" y="82.200" font-size="2.20" text-anchor="middle" font-weight="700" fill="#c8351b">P5</text>
+<text x="100.450" y="92.800" font-size="2.20" text-anchor="middle" font-weight="700" fill="#c8351b">P6</text>
+<text x="117.150" y="100.350" font-size="2.20" text-anchor="middle" font-weight="700" fill="#c8351b">P7</text>
+<text x="117.400" y="83.450" font-size="2.20" text-anchor="middle" font-weight="700" fill="#c8351b">P8</text>
+<text x="155.900" y="87.100" font-size="2.20" text-anchor="middle" font-weight="700" fill="#c8351b">P9</text>
+<text x="166.400" y="87.100" font-size="2.20" text-anchor="middle" font-weight="700" fill="#c8351b">P10</text>
+<text x="73.200" y="76.150" font-size="2.20" text-anchor="middle" font-weight="700" fill="#c8351b">P11</text>
+<text x="75.800" y="100.950" font-size="2.20" text-anchor="middle" font-weight="700" fill="#c8351b">P12</text>
+<text x="91.700" y="88.900" font-size="2.20" text-anchor="middle" font-weight="700" fill="#c8351b">P13</text>
+<text x="94.000" y="103.400" font-size="2.20" text-anchor="middle" font-weight="700" fill="#c8351b">P14</text>
+<line x1="40.000" y1="33.000" x2="208.000" y2="33.000" class="dim"/>
+<line x1="40.000" y1="31.000" x2="40.000" y2="39.000" class="thin"/>
+<line x1="208.000" y1="31.000" x2="208.000" y2="39.000" class="thin"/>
+<text x="136.000" y="32.000" font-size="2.60" text-anchor="middle" font-weight="400" fill="#211b18">336</text>
+<line x1="31.000" y1="126.000" x2="31.000" y2="40.000" class="dim"/>
+<line x1="29.000" y1="126.000" x2="39.000" y2="126.000" class="thin"/>
+<line x1="29.000" y1="40.000" x2="39.000" y2="40.000" class="thin"/>
+<text x="30.000" y="95.000" font-size="2.60" text-anchor="end" font-weight="400" fill="#211b18">172</text>
+<text x="38.500" y="71.000" font-size="3.00" text-anchor="end" font-weight="700" fill="#211b18">A</text>
+<text x="112.000" y="130.500" font-size="3.00" text-anchor="middle" font-weight="700" fill="#211b18">B</text>
+<path d="M 40.000 149.500 L 141.850 149.500 L 141.850 150.750 L 144.225 150.750 L 144.225 149.750 L 143.350 149.750 L 143.350 148.000 L 40.000 148.000 L 40.000 149.500 Z M 146.475 150.750 L 148.850 150.750 L 148.850 149.500 L 208.000 149.500 L 208.000 148.000 L 147.350 148.000 L 147.350 149.750 L 146.475 149.750 L 146.475 150.750 Z " class="cut"/>
+<text x="40.000" y="144.000" font-size="3.20" text-anchor="start" font-weight="700" fill="#211b18">Section A-A</text>
+<text x="62.000" y="144.000" font-size="2.40" text-anchor="start" font-weight="400" fill="#675d55">cut along X at Y = 120.5, seen from the front; the cut face only; scale 1:2</text>
+<line x1="37.000" y1="148.000" x2="40.000" y2="148.000" class="thin"/>
+<line x1="37.000" y1="148.000" x2="35.000" y2="148.000" class="thin"/>
+<text x="34.500" y="148.770" font-size="2.20" text-anchor="end" font-weight="400" fill="#211b18">Z 52</text>
+<line x1="37.000" y1="149.500" x2="40.000" y2="149.500" class="thin"/>
+<line x1="37.000" y1="149.500" x2="35.000" y2="150.530" class="thin"/>
+<text x="34.500" y="151.300" font-size="2.20" text-anchor="end" font-weight="400" fill="#211b18">Z 49</text>
+<line x1="37.000" y1="149.750" x2="40.000" y2="149.750" class="thin"/>
+<line x1="37.000" y1="149.750" x2="35.000" y2="153.060" class="thin"/>
+<text x="34.500" y="153.830" font-size="2.20" text-anchor="end" font-weight="400" fill="#211b18">Z 48.5</text>
+<line x1="37.000" y1="150.750" x2="40.000" y2="150.750" class="thin"/>
+<line x1="37.000" y1="150.750" x2="35.000" y2="155.590" class="thin"/>
+<text x="34.500" y="156.360" font-size="2.20" text-anchor="end" font-weight="400" fill="#211b18">Z 46.5</text>
+<line x1="38.000" y1="65.750" x2="210.000" y2="65.750" class="cutline"/>
+<text x="37.000" y="66.750" font-size="3.00" text-anchor="end" font-weight="700" fill="#211b18">A-A</text>
+<text x="211.000" y="66.750" font-size="3.00" text-anchor="start" font-weight="700" fill="#211b18">A-A</text>
+<path d="M 40.000 194.305 L 71.000 194.305 L 71.000 198.805 L 68.800 198.805 L 68.800 212.205 L 77.200 212.205 L 77.200 194.305 L 83.400 194.305 L 83.400 212.205 L 86.000 212.205 L 86.000 194.305 L 126.000 194.305 L 126.000 192.805 L 40.000 192.805 L 40.000 194.305 Z " class="cut"/>
+<text x="40.000" y="188.805" font-size="3.20" text-anchor="start" font-weight="700" fill="#211b18">Section B-B</text>
+<text x="62.000" y="188.805" font-size="2.40" text-anchor="start" font-weight="400" fill="#675d55">cut along Y at X = 120.1, seen from the right; the cut face only; scale 1:2</text>
+<line x1="37.000" y1="192.805" x2="40.000" y2="192.805" class="thin"/>
+<line x1="37.000" y1="192.805" x2="35.000" y2="192.805" class="thin"/>
+<text x="34.500" y="193.575" font-size="2.20" text-anchor="end" font-weight="400" fill="#211b18">Z 52</text>
+<line x1="37.000" y1="194.305" x2="40.000" y2="194.305" class="thin"/>
+<line x1="37.000" y1="194.305" x2="35.000" y2="195.335" class="thin"/>
+<text x="34.500" y="196.105" font-size="2.20" text-anchor="end" font-weight="400" fill="#211b18">Z 49</text>
+<line x1="37.000" y1="198.805" x2="40.000" y2="198.805" class="thin"/>
+<line x1="37.000" y1="198.805" x2="35.000" y2="198.805" class="thin"/>
+<text x="34.500" y="199.575" font-size="2.20" text-anchor="end" font-weight="400" fill="#211b18">Z 40</text>
+<line x1="37.000" y1="212.205" x2="40.000" y2="212.205" class="thin"/>
+<line x1="37.000" y1="212.205" x2="35.000" y2="212.205" class="thin"/>
+<text x="34.500" y="212.975" font-size="2.20" text-anchor="end" font-weight="400" fill="#211b18">Z 13.2</text>
+<line x1="100.050" y1="128.000" x2="100.050" y2="38.000" class="cutline"/>
+<text x="100.050" y="132.000" font-size="3.00" text-anchor="middle" font-weight="700" fill="#211b18">B-B</text>
+<text x="100.050" y="36.500" font-size="3.00" text-anchor="middle" font-weight="700" fill="#211b18">B-B</text>
+<path d="M 156.000 204.805 L 168.000 204.805 L 168.000 212.305 L 182.250 212.305 L 182.250 206.305 L 177.000 206.305 L 177.000 195.805 L 156.000 195.805 L 156.000 204.805 Z M 195.750 212.305 L 210.000 212.305 L 210.000 204.805 L 222.000 204.805 L 222.000 195.805 L 201.000 195.805 L 201.000 206.305 L 195.750 206.305 L 195.750 212.305 Z " class="cut"/>
+<text x="156.000" y="188.805" font-size="3.20" text-anchor="start" font-weight="700" fill="#211b18">Detail C</text>
+<text x="174.000" y="186.405" font-size="2.40" text-anchor="start" font-weight="400" fill="#675d55">the light pipe's bore, web and cup</text>
+<text x="174.000" y="189.605" font-size="2.40" text-anchor="start" font-weight="400" fill="#675d55">cut along X at Y = 120.5; scale 3:1</text>
+<line x1="153.000" y1="195.805" x2="156.000" y2="195.805" class="thin"/>
+<line x1="153.000" y1="195.805" x2="151.000" y2="195.805" class="thin"/>
+<text x="150.500" y="196.645" font-size="2.40" text-anchor="end" font-weight="400" fill="#211b18">Z 52</text>
+<line x1="153.000" y1="204.805" x2="156.000" y2="204.805" class="thin"/>
+<line x1="153.000" y1="204.805" x2="151.000" y2="204.805" class="thin"/>
+<text x="150.500" y="205.645" font-size="2.40" text-anchor="end" font-weight="400" fill="#211b18">Z 49</text>
+<line x1="153.000" y1="206.305" x2="156.000" y2="206.305" class="thin"/>
+<line x1="153.000" y1="206.305" x2="151.000" y2="207.565" class="thin"/>
+<text x="150.500" y="208.405" font-size="2.40" text-anchor="end" font-weight="400" fill="#211b18">Z 48.5</text>
+<line x1="153.000" y1="212.305" x2="156.000" y2="212.305" class="thin"/>
+<line x1="153.000" y1="212.305" x2="151.000" y2="212.305" class="thin"/>
+<text x="150.500" y="213.145" font-size="2.40" text-anchor="end" font-weight="400" fill="#211b18">Z 46.5</text>
+<line x1="168.000" y1="217.805" x2="168.000" y2="219.805" class="thin"/>
+<line x1="168.000" y1="219.805" x2="168.000" y2="221.805" class="thin"/>
+<text x="168.000" y="224.305" font-size="2.20" text-anchor="middle" font-weight="400" fill="#211b18">X 203.7</text>
+<line x1="177.000" y1="217.805" x2="177.000" y2="219.805" class="thin"/>
+<line x1="177.000" y1="219.805" x2="179.000" y2="221.805" class="thin"/>
+<text x="179.000" y="224.305" font-size="2.20" text-anchor="middle" font-weight="400" fill="#211b18">X 206.7</text>
+<line x1="182.250" y1="217.805" x2="182.250" y2="219.805" class="thin"/>
+<line x1="182.250" y1="219.805" x2="190.000" y2="221.805" class="thin"/>
+<text x="190.000" y="224.305" font-size="2.20" text-anchor="middle" font-weight="400" fill="#211b18">X 208.45</text>
+<line x1="195.750" y1="217.805" x2="195.750" y2="219.805" class="thin"/>
+<line x1="195.750" y1="219.805" x2="201.000" y2="221.805" class="thin"/>
+<text x="201.000" y="224.305" font-size="2.20" text-anchor="middle" font-weight="400" fill="#211b18">X 212.95</text>
+<line x1="201.000" y1="217.805" x2="201.000" y2="219.805" class="thin"/>
+<line x1="201.000" y1="219.805" x2="212.000" y2="221.805" class="thin"/>
+<text x="212.000" y="224.305" font-size="2.20" text-anchor="middle" font-weight="400" fill="#211b18">X 214.7</text>
+<line x1="210.000" y1="217.805" x2="210.000" y2="219.805" class="thin"/>
+<line x1="210.000" y1="219.805" x2="223.000" y2="221.805" class="thin"/>
+<text x="223.000" y="224.305" font-size="2.20" text-anchor="middle" font-weight="400" fill="#211b18">X 217.7</text>
+<text x="236.000" y="20.000" font-size="2.76" text-anchor="start" font-weight="700" fill="#211b18">Holes and bosses</text>
+<text x="236.800" y="24.002" font-size="2.30" text-anchor="start" font-weight="700" fill="#211b18">ID</text>
+<text x="244.800" y="24.002" font-size="2.30" text-anchor="start" font-weight="700" fill="#211b18">What</text>
+<text x="288.800" y="24.002" font-size="2.30" text-anchor="start" font-weight="700" fill="#211b18">X</text>
+<text x="301.800" y="24.002" font-size="2.30" text-anchor="start" font-weight="700" fill="#211b18">Y</text>
+<text x="314.800" y="24.002" font-size="2.30" text-anchor="start" font-weight="700" fill="#211b18">Z from</text>
+<text x="327.800" y="24.002" font-size="2.30" text-anchor="start" font-weight="700" fill="#211b18">Z to</text>
+<text x="339.800" y="24.002" font-size="2.30" text-anchor="start" font-weight="700" fill="#211b18">Dia.</text>
+<text x="350.800" y="24.002" font-size="2.30" text-anchor="start" font-weight="700" fill="#211b18">Note</text>
+<line x1="236.000" y1="25.169" x2="407.000" y2="25.169" class="thin"/>
+<text x="236.800" y="27.337" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">S1</text>
+<text x="244.800" y="27.337" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">hole for a lid screw</text>
+<text x="288.800" y="27.337" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">43</text>
+<text x="301.800" y="27.337" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">165</text>
+<text x="314.800" y="27.337" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">49</text>
+<text x="327.800" y="27.337" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">52</text>
+<text x="339.800" y="27.337" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">4.5</text>
+<text x="350.800" y="27.337" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">ISO 273 medium, M4</text>
+<text x="236.800" y="30.672" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">S2</text>
+<text x="244.800" y="30.672" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">hole for a lid screw</text>
+<text x="288.800" y="30.672" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">168.5</text>
+<text x="301.800" y="30.672" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">165</text>
+<text x="314.800" y="30.672" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">49</text>
+<text x="327.800" y="30.672" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">52</text>
+<text x="339.800" y="30.672" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">4.5</text>
+<text x="350.800" y="30.672" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">ISO 273 medium, M4</text>
+<text x="236.800" y="34.007" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">S3</text>
+<text x="244.800" y="34.007" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">hole for a lid screw</text>
+<text x="288.800" y="34.007" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">294</text>
+<text x="301.800" y="34.007" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">165</text>
+<text x="314.800" y="34.007" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">49</text>
+<text x="327.800" y="34.007" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">52</text>
+<text x="339.800" y="34.007" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">4.5</text>
+<text x="350.800" y="34.007" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">ISO 273 medium, M4</text>
+<text x="236.800" y="37.342" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">S4</text>
+<text x="244.800" y="37.342" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">hole for a lid screw</text>
+<text x="288.800" y="37.342" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">43</text>
+<text x="301.800" y="37.342" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">7</text>
+<text x="314.800" y="37.342" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">49</text>
+<text x="327.800" y="37.342" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">52</text>
+<text x="339.800" y="37.342" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">4.5</text>
+<text x="350.800" y="37.342" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">ISO 273 medium, M4</text>
+<text x="236.800" y="40.677" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">S5</text>
+<text x="244.800" y="40.677" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">hole for a lid screw</text>
+<text x="288.800" y="40.677" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">168.5</text>
+<text x="301.800" y="40.677" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">7</text>
+<text x="314.800" y="40.677" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">49</text>
+<text x="327.800" y="40.677" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">52</text>
+<text x="339.800" y="40.677" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">4.5</text>
+<text x="350.800" y="40.677" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">ISO 273 medium, M4</text>
+<text x="236.800" y="44.012" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">S6</text>
+<text x="244.800" y="44.012" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">hole for a lid screw</text>
+<text x="288.800" y="44.012" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">294</text>
+<text x="301.800" y="44.012" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">7</text>
+<text x="314.800" y="44.012" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">49</text>
+<text x="327.800" y="44.012" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">52</text>
+<text x="339.800" y="44.012" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">4.5</text>
+<text x="350.800" y="44.012" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">ISO 273 medium, M4</text>
+<text x="236.800" y="47.347" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">S7</text>
+<text x="244.800" y="47.347" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">hole for a lid screw</text>
+<text x="288.800" y="47.347" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">7</text>
+<text x="301.800" y="47.347" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">86</text>
+<text x="314.800" y="47.347" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">49</text>
+<text x="327.800" y="47.347" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">52</text>
+<text x="339.800" y="47.347" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">4.5</text>
+<text x="350.800" y="47.347" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">ISO 273 medium, M4</text>
+<text x="236.800" y="50.682" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">S8</text>
+<text x="244.800" y="50.682" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">hole for a lid screw</text>
+<text x="288.800" y="50.682" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">329</text>
+<text x="301.800" y="50.682" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">86</text>
+<text x="314.800" y="50.682" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">49</text>
+<text x="327.800" y="50.682" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">52</text>
+<text x="339.800" y="50.682" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">4.5</text>
+<text x="350.800" y="50.682" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">ISO 273 medium, M4</text>
+<text x="236.800" y="54.017" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">Q1</text>
+<text x="244.800" y="54.017" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">blind bore for a pillar, from below</text>
+<text x="288.800" y="54.017" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">61</text>
+<text x="301.800" y="54.017" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">147</text>
+<text x="314.800" y="54.017" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">49</text>
+<text x="327.800" y="54.017" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">50.9</text>
+<text x="339.800" y="54.017" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">6</text>
+<text x="350.800" y="54.017" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">H9, flat bottom</text>
+<text x="236.800" y="57.352" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">Q2</text>
+<text x="244.800" y="57.352" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">blind bore for a pillar, from below</text>
+<text x="288.800" y="57.352" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">288</text>
+<text x="301.800" y="57.352" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">147</text>
+<text x="314.800" y="57.352" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">49</text>
+<text x="327.800" y="57.352" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">50.9</text>
+<text x="339.800" y="57.352" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">6</text>
+<text x="350.800" y="57.352" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">H9, flat bottom</text>
+<text x="236.800" y="60.687" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">Q3</text>
+<text x="244.800" y="60.687" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">blind bore for a pillar, from below</text>
+<text x="288.800" y="60.687" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">61</text>
+<text x="301.800" y="60.687" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">25</text>
+<text x="314.800" y="60.687" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">49</text>
+<text x="327.800" y="60.687" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">50.9</text>
+<text x="339.800" y="60.687" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">6</text>
+<text x="350.800" y="60.687" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">H9, flat bottom</text>
+<text x="236.800" y="64.022" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">Q4</text>
+<text x="244.800" y="64.022" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">blind bore for a pillar, from below</text>
+<text x="288.800" y="64.022" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">288</text>
+<text x="301.800" y="64.022" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">25</text>
+<text x="314.800" y="64.022" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">49</text>
+<text x="327.800" y="64.022" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">50.9</text>
+<text x="339.800" y="64.022" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">6</text>
+<text x="350.800" y="64.022" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">H9, flat bottom</text>
+<text x="236.800" y="67.357" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">Q5</text>
+<text x="244.800" y="67.357" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">blind bore for a pillar, from below</text>
+<text x="288.800" y="67.357" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">174.5</text>
+<text x="301.800" y="67.357" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">147</text>
+<text x="314.800" y="67.357" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">49</text>
+<text x="327.800" y="67.357" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">50.9</text>
+<text x="339.800" y="67.357" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">6</text>
+<text x="350.800" y="67.357" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">H9, flat bottom</text>
+<text x="236.800" y="70.692" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">Q6</text>
+<text x="244.800" y="70.692" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">blind bore for a pillar, from below</text>
+<text x="288.800" y="70.692" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">203.5</text>
+<text x="301.800" y="70.692" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">25</text>
+<text x="314.800" y="70.692" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">49</text>
+<text x="327.800" y="70.692" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">50.9</text>
+<text x="339.800" y="70.692" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">6</text>
+<text x="350.800" y="70.692" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">H9, flat bottom</text>
+<text x="236.800" y="74.027" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">L1</text>
+<text x="244.800" y="74.027" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">bore for the light pipe's head</text>
+<text x="288.800" y="74.027" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">210.7</text>
+<text x="301.800" y="74.027" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">120.5</text>
+<text x="314.800" y="74.027" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">48.5</text>
+<text x="327.800" y="74.027" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">52</text>
+<text x="339.800" y="74.027" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">8</text>
+<text x="350.800" y="74.027" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">flat bottom</text>
+<text x="236.800" y="77.362" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">L2</text>
+<text x="244.800" y="77.362" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">cup under the lid, round the web</text>
+<text x="288.800" y="77.362" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">210.7</text>
+<text x="301.800" y="77.362" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">120.5</text>
+<text x="314.800" y="77.362" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">46.5</text>
+<text x="327.800" y="77.362" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">49</text>
+<text x="339.800" y="77.362" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">14</text>
+<text x="350.800" y="77.362" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">a boss on the underside</text>
+<text x="236.800" y="80.697" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">L3</text>
+<text x="244.800" y="80.697" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">light pipe's hole, through the web</text>
+<text x="288.800" y="80.697" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">210.7</text>
+<text x="301.800" y="80.697" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">120.5</text>
+<text x="314.800" y="80.697" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">46.5</text>
+<text x="327.800" y="80.697" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">48.5</text>
+<text x="339.800" y="80.697" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">4.5</text>
+<text x="350.800" y="80.697" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">as Bivar PLTR5 asks</text>
+<text x="236.000" y="88.698" font-size="2.76" text-anchor="start" font-weight="700" fill="#211b18">Pedestals under the lid</text>
+<text x="236.800" y="92.700" font-size="2.30" text-anchor="start" font-weight="700" fill="#211b18">ID</text>
+<text x="244.800" y="92.700" font-size="2.30" text-anchor="start" font-weight="700" fill="#211b18">X from</text>
+<text x="264.800" y="92.700" font-size="2.30" text-anchor="start" font-weight="700" fill="#211b18">Y from</text>
+<text x="284.800" y="92.700" font-size="2.30" text-anchor="start" font-weight="700" fill="#211b18">X to</text>
+<text x="304.800" y="92.700" font-size="2.30" text-anchor="start" font-weight="700" fill="#211b18">Y to</text>
+<text x="324.800" y="92.700" font-size="2.30" text-anchor="start" font-weight="700" fill="#211b18">Face Z</text>
+<text x="339.800" y="92.700" font-size="2.30" text-anchor="start" font-weight="700" fill="#211b18">Note</text>
+<line x1="236.000" y1="93.867" x2="407.000" y2="93.867" class="thin"/>
+<text x="236.800" y="96.035" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">P1</text>
+<text x="244.800" y="96.035" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">172.6</text>
+<text x="264.800" y="96.035" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">38.2</text>
+<text x="284.800" y="96.035" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">179.4</text>
+<text x="304.800" y="96.035" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">48.6</text>
+<text x="324.800" y="96.035" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">10.39</text>
+<text x="339.800" y="96.035" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">face at Z 10.39</text>
+<text x="236.800" y="99.370" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">P2</text>
+<text x="244.800" y="99.370" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">173.1</text>
+<text x="264.800" y="99.370" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">68.8</text>
+<text x="284.800" y="99.370" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">179.9</text>
+<text x="304.800" y="99.370" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">79.2</text>
+<text x="324.800" y="99.370" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">10.39</text>
+<text x="339.800" y="99.370" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">face at Z 10.39</text>
+<text x="236.800" y="102.705" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">P3</text>
+<text x="244.800" y="102.705" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">105</text>
+<text x="264.800" y="102.705" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">86.8</text>
+<text x="284.800" y="102.705" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">121.8</text>
+<text x="304.800" y="102.705" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">92</text>
+<text x="324.800" y="102.705" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">13.2</text>
+<text x="339.800" y="102.705" font-size="2.30" text-anchor="start" font-weight="400" fill="#c8351b">foot, Z 13.2 to 40: undercut, see note 5</text>
+<text x="236.800" y="106.040" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">P4</text>
+<text x="244.800" y="106.040" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">118.8</text>
+<text x="264.800" y="106.040" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">57.6</text>
+<text x="284.800" y="106.040" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">124</text>
+<text x="304.800" y="106.040" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">74.4</text>
+<text x="324.800" y="106.040" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">13.2</text>
+<text x="339.800" y="106.040" font-size="2.30" text-anchor="start" font-weight="400" fill="#c8351b">foot, Z 13.2 to 40: undercut, see note 5</text>
+<text x="236.800" y="109.375" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">P5</text>
+<text x="244.800" y="109.375" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">118.4</text>
+<text x="264.800" y="109.375" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">86.8</text>
+<text x="284.800" y="109.375" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">121.8</text>
+<text x="304.800" y="109.375" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">92</text>
+<text x="324.800" y="109.375" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">40</text>
+<text x="339.800" y="109.375" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">face at Z 40</text>
+<text x="236.800" y="112.710" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">P6</text>
+<text x="244.800" y="112.710" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">118.8</text>
+<text x="264.800" y="112.710" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">62</text>
+<text x="284.800" y="112.710" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">123</text>
+<text x="304.800" y="112.710" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">74.4</text>
+<text x="324.800" y="112.710" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">40</text>
+<text x="339.800" y="112.710" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">face at Z 40</text>
+<text x="236.800" y="116.045" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">P7</text>
+<text x="244.800" y="116.045" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">136.8</text>
+<text x="264.800" y="116.045" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">36.6</text>
+<text x="284.800" y="116.045" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">171.8</text>
+<text x="304.800" y="116.045" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">69.6</text>
+<text x="324.800" y="116.045" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">40.8</text>
+<text x="339.800" y="116.045" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">face at Z 40.8</text>
+<text x="236.800" y="119.380" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">P8</text>
+<text x="244.800" y="119.380" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">137.3</text>
+<text x="264.800" y="119.380" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">70.4</text>
+<text x="284.800" y="119.380" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">172.3</text>
+<text x="304.800" y="119.380" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">103.4</text>
+<text x="324.800" y="119.380" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">40.8</text>
+<text x="339.800" y="119.380" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">face at Z 40.8</text>
+<text x="236.800" y="122.715" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">P9</text>
+<text x="244.800" y="122.715" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">222.55</text>
+<text x="264.800" y="122.715" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">65.85</text>
+<text x="284.800" y="122.715" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">241.05</text>
+<text x="304.800" y="122.715" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">93.35</text>
+<text x="324.800" y="122.715" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">41</text>
+<text x="339.800" y="122.715" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">face at Z 41</text>
+<text x="236.800" y="126.050" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">P10</text>
+<text x="244.800" y="126.050" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">243.55</text>
+<text x="264.800" y="126.050" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">65.85</text>
+<text x="284.800" y="126.050" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">262.05</text>
+<text x="304.800" y="126.050" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">93.35</text>
+<text x="324.800" y="126.050" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">41</text>
+<text x="339.800" y="126.050" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">face at Z 41</text>
+<text x="236.800" y="129.385" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">P11</text>
+<text x="244.800" y="129.385" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">57.4</text>
+<text x="264.800" y="129.385" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">92.5</text>
+<text x="284.800" y="129.385" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">75.4</text>
+<text x="304.800" y="129.385" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">110.5</text>
+<text x="324.800" y="129.385" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">48</text>
+<text x="339.800" y="129.385" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">face at Z 48</text>
+<text x="236.800" y="132.720" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">P12</text>
+<text x="244.800" y="132.720" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">62.6</text>
+<text x="264.800" y="132.720" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">42.9</text>
+<text x="284.800" y="132.720" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">80.6</text>
+<text x="304.800" y="132.720" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">60.9</text>
+<text x="324.800" y="132.720" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">48</text>
+<text x="339.800" y="132.720" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">face at Z 48</text>
+<text x="236.800" y="136.055" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">P13</text>
+<text x="244.800" y="136.055" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">94.4</text>
+<text x="264.800" y="136.055" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">67</text>
+<text x="284.800" y="136.055" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">112.4</text>
+<text x="304.800" y="136.055" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">85</text>
+<text x="324.800" y="136.055" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">48</text>
+<text x="339.800" y="136.055" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">face at Z 48</text>
+<text x="236.800" y="139.390" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">P14</text>
+<text x="244.800" y="139.390" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">99</text>
+<text x="264.800" y="139.390" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">38</text>
+<text x="284.800" y="139.390" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">117</text>
+<text x="304.800" y="139.390" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">56</text>
+<text x="324.800" y="139.390" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">48</text>
+<text x="339.800" y="139.390" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">face at Z 48</text>
+<text x="236.000" y="147.391" font-size="3.20" text-anchor="start" font-weight="700" fill="#211b18">Notes</text>
+<text x="236.000" y="151.991" font-size="2.40" text-anchor="start" font-weight="700" fill="#211b18">1.</text>
+<text x="241.000" y="151.991" font-size="2.40" text-anchor="start" font-weight="400" fill="#211b18">The STEP model lid.step governs: ISO 10303-21 under AP214, in millimetres, with true planes and cylinders. It is drawn</text>
+<text x="241.000" y="155.241" font-size="2.40" text-anchor="start" font-weight="400" fill="#211b18">where the lid sits on the base, so its datums are the base's: A, B and C.</text>
+<text x="236.000" y="158.491" font-size="2.40" text-anchor="start" font-weight="700" fill="#211b18">2.</text>
+<text x="241.000" y="158.491" font-size="2.40" text-anchor="start" font-weight="400" fill="#211b18">Machine from one piece of 6061-T6 aluminium plate. General tolerances ISO 2768-mK unless stated. Break sharp edges 0.2</text>
+<text x="241.000" y="161.741" font-size="2.40" text-anchor="start" font-weight="400" fill="#211b18">to 0.5 mm.</text>
+<text x="236.000" y="164.991" font-size="2.40" text-anchor="start" font-weight="700" fill="#211b18">3.</text>
+<text x="241.000" y="164.991" font-size="2.40" text-anchor="start" font-weight="400" fill="#211b18">The underside, Z 49, comes down on the base's hard stop: flat to 0.1 mm where it lies on the stop.</text>
+<text x="236.000" y="168.241" font-size="2.40" text-anchor="start" font-weight="700" fill="#211b18">4.</text>
+<text x="241.000" y="168.241" font-size="2.40" text-anchor="start" font-weight="400" fill="#211b18">The pedestals P1 to P14 press on the parts below through 1 mm gap pads: hold each face's Z to +/-0.05 mm, flat to 0.05</text>
+<text x="241.000" y="171.491" font-size="2.40" text-anchor="start" font-weight="400" fill="#211b18">mm.</text>
+<text x="236.000" y="174.741" font-size="2.40" text-anchor="start" font-weight="700" fill="#211b18">5.</text>
+<text x="241.000" y="174.741" font-size="2.40" text-anchor="start" font-weight="400" fill="#211b18">Where a pedestal passes a bare capacitor can, it is cut back to keep the board's distance to earth, and its foot below</text>
+<text x="241.000" y="177.991" font-size="2.40" text-anchor="start" font-weight="400" fill="#211b18">is wider than its neck: an undercut seen from the lid's underside. Cut it with a T-slot or side cutter, or make the foot</text>
+<text x="241.000" y="181.241" font-size="2.40" text-anchor="start" font-weight="400" fill="#211b18">a separate block screwed and bonded to the neck: say which in the quote.</text>
+<text x="236.000" y="184.491" font-size="2.40" text-anchor="start" font-weight="700" fill="#211b18">6.</text>
+<text x="241.000" y="184.491" font-size="2.40" text-anchor="start" font-weight="400" fill="#211b18">Holes S1 to S8 clear the M4 lid screws. Bores Q1 to Q6 are blind, from below: a nylon pillar is pressed into each after</text>
+<text x="241.000" y="187.741" font-size="2.40" text-anchor="start" font-weight="400" fill="#211b18">anodising. Do not drill through.</text>
+<text x="236.000" y="190.991" font-size="2.40" text-anchor="start" font-weight="700" fill="#211b18">7.</text>
+<text x="241.000" y="190.991" font-size="2.40" text-anchor="start" font-weight="400" fill="#c8351b">The light pipe, a Bivar PLTR5-40MM, stands in the bore L1 and clamps the 2 mm web through the hole L3; the cup L2, a</text>
+<text x="241.000" y="194.241" font-size="2.40" text-anchor="start" font-weight="400" fill="#c8351b">boss under the lid, makes the web. Its 40 mm is taken from under its head, as Bivar's drawing shows: confirm on the</text>
+<text x="241.000" y="197.491" font-size="2.40" text-anchor="start" font-weight="400" fill="#c8351b">first lid.</text>
+<text x="236.000" y="200.741" font-size="2.40" text-anchor="start" font-weight="700" fill="#211b18">8.</text>
+<text x="241.000" y="200.741" font-size="2.40" text-anchor="start" font-weight="400" fill="#211b18">Anodise to MIL-A-8625 Type II Class 2, black, after machining. Mask a 12 mm spot on the lid's outer face round each hole</text>
+<text x="241.000" y="203.991" font-size="2.40" text-anchor="start" font-weight="400" fill="#211b18">S, where the screw's toothed washer bonds the lid to the base through the screw and its nut.</text>
+<rect x="236.000" y="241.000" width="176.000" height="48.000" class="frame"/>
+<text x="239.000" y="249.000" font-size="5.00" text-anchor="start" font-weight="700" fill="#211b18">Box lid</text>
+<text x="409.000" y="249.000" font-size="2.60" text-anchor="end" font-weight="400" fill="#675d55">Sheet 2 of 2</text>
+<text x="239.000" y="255.000" font-size="2.10" text-anchor="start" font-weight="700" fill="#675d55">Product</text>
+<text x="261.000" y="255.000" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">micro-inverter-b</text>
+<text x="327.000" y="255.000" font-size="2.10" text-anchor="start" font-weight="700" fill="#675d55">Part</text>
+<text x="349.000" y="255.000" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">Box lid</text>
+<text x="239.000" y="259.600" font-size="2.10" text-anchor="start" font-weight="700" fill="#675d55">Material</text>
+<text x="261.000" y="259.600" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">6061-T6 aluminium plate</text>
+<text x="327.000" y="259.600" font-size="2.10" text-anchor="start" font-weight="700" fill="#675d55">Finish</text>
+<text x="349.000" y="259.600" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">anodised black, MIL-A-8625 II/2</text>
+<text x="239.000" y="264.200" font-size="2.10" text-anchor="start" font-weight="700" fill="#675d55">Units</text>
+<text x="261.000" y="264.200" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">millimetres</text>
+<text x="327.000" y="264.200" font-size="2.10" text-anchor="start" font-weight="700" fill="#675d55">Tolerances</text>
+<text x="349.000" y="264.200" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">ISO 2768-mK unless stated</text>
+<text x="239.000" y="268.800" font-size="2.10" text-anchor="start" font-weight="700" fill="#675d55">Projection</text>
+<text x="261.000" y="268.800" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">third angle</text>
+<text x="327.000" y="268.800" font-size="2.10" text-anchor="start" font-weight="700" fill="#675d55">Scale</text>
+<text x="349.000" y="268.800" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">1:2 on A3</text>
+<text x="239.000" y="273.400" font-size="2.10" text-anchor="start" font-weight="700" fill="#675d55">Model</text>
+<text x="261.000" y="273.400" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">lid.step</text>
+<text x="327.000" y="273.400" font-size="2.10" text-anchor="start" font-weight="700" fill="#675d55">Revision</text>
+<text x="349.000" y="273.400" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">0, for a pilot quote</text>
+<text x="239.000" y="278.000" font-size="2.10" text-anchor="start" font-weight="700" fill="#675d55">Date</text>
+<text x="261.000" y="278.000" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">21 December 2026</text>
+<text x="327.000" y="278.000" font-size="2.10" text-anchor="start" font-weight="700" fill="#675d55">Status</text>
+<text x="349.000" y="278.000" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">not released</text>
+<text x="239.000" y="282.600" font-size="2.10" text-anchor="start" font-weight="700" fill="#675d55">Drawn by</text>
+<text x="261.000" y="282.600" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">Kirchhoff product designer</text>
+<text x="327.000" y="282.600" font-size="2.10" text-anchor="start" font-weight="700" fill="#675d55">Sheet</text>
+<text x="349.000" y="282.600" font-size="2.30" text-anchor="start" font-weight="400" fill="#211b18">2 of 2</text>
+</svg>

@@ -275,7 +275,7 @@ pub fn deck(device: &Device, plan: &Plan, drive: &Drive, title: &str) -> Result<
         let place = format!("types.{}.kind", typed);
         let kind = if device.has(&place) { device.text(&place)? } else { typed };
         let stage = match kind {
-            "bulk" | "mlcc-100V" | "flyback" | "flyback-sense" | "fet-200" | "resistor-3W" | "mlcc-250V" | "panel-terminal" | "cap-y" => true,
+            "bulk" | "mlcc-100V" | "flyback" | "flyback-sense" | "fet-200" | "resistor-3W" | "mlcc-250V" | "panel-terminal" | "panel-header" | "cap-y" => true,
             "diode-fast" | "diode-clamp" | "diode-sic" => true,
             _ => false,
         };
@@ -283,7 +283,7 @@ pub fn deck(device: &Device, plan: &Plan, drive: &Drive, title: &str) -> Result<
             continue;
         }
         match kind {
-            "panel-terminal" => {
+            "panel-terminal" | "panel-header" => {
                 deck.line(format!(
                     "B{} {} {} I={}*(1-exp((v({})-v({})-{})/{}))", name, on("PV-"), on("PV+"), plan.panel_amps * drive.sun,
                     on("PV+"), on("PV-"), plan.panel_open, plan.panel_bend
@@ -380,7 +380,7 @@ pub fn deck(device: &Device, plan: &Plan, drive: &Drive, title: &str) -> Result<
             "fuse" => {
                 deck.ohms(name, name, on("2"), on("1"), figures.of(kind, "series", Quantity::Resistance)?);
             }
-            "mains-terminal" => {
+            "mains-terminal" | "mains-header" => {
                 let peak = drive.volts * 1.4142135623730951;
                 let sine = |part: f64, times: f64| format!("{}*sin({}*time+{})", peak * part, 2.0 * PI * drive.hertz * times, 2.0 * PI * drive.angle * times);
                 deck.line(format!("Bmains mains {} V={}+{}+{}", on("N"), sine(1.0, 1.0), sine(drive.fifth, 5.0), sine(drive.seventh, 7.0)));

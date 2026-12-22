@@ -1,12 +1,13 @@
 //! `cell kit ROOT RESULTS OUT` checks the kit as it arrives, and what the drawing says about putting it together.
 //! `cell arms ROOT RESULTS OUT` compares the robot arms.
 //! `cell judge ROOT OUT FILE...` judges the trials that run.py wrote.
+//! `cell build ROOT OUT FILE...` judges the whole builds and teardowns that build.py wrote, step by step.
 //! `cell ask ROOT LOG SEED TOOL ARGS` makes one call of the ordering interface, on a log.
 //! `cell buy ROOT OUT UNITS` prices each revision's kit, and meets the simulated troubles 1,000 times over.
 //! `cell teardown ROOT OUT` compares sending a used device whole with opening it first.
 //! `cell market ROOT LOG SEED` serves the ordering interface over standard input and output.
 
-use cell_core::{arms, finding_value, judge, kit, market, partner, rounded, serve, Finding};
+use cell_core::{arms, build, finding_value, judge, kit, market, partner, rounded, serve, Finding};
 use place::value::{i, obj, parse, s, Value};
 use std::io::{self, BufRead, Write};
 
@@ -111,6 +112,36 @@ fn judge_command(root: &str, out: &str, files: &[String]) -> Result<bool, String
             ("why", s(&c.reasons())), ("cause", s(&c.cause()))]));
     }
     save(out, "verdicts.json", &obj(vec![("trials", i(rows.len() as i64)), ("cells", Value::List(cells))]))?;
+    Ok(true)
+}
+
+fn build_command(root: &str, out: &str, files: &[String]) -> Result<bool, String> {
+    let l = build::limits(&facts(root, "cell")?, &facts(root, "build")?);
+    let mut rows = Vec::new();
+    for path in files {
+        let file = parse(&read(path)?)?;
+        for r in file.at("rows").list() {
+            rows.push(r.clone());
+        }
+    }
+    let mut thrown = 0;
+    for r in &rows {
+        if !build::sound(r, &l) {
+            thrown += 1;
+            println!("thrown out: {} {} {} {} mm seed {}: {}", r.at("rev").text(), r.at("arm").text(), r.at("sense").text(), place::value::fixed(r.at("mm").num(), 1), r.at("seed").int(),
+                if r.has("broke") { r.at("broke").text() } else { "two solids sank into each other" });
+        }
+    }
+    let table = build::table(&rows, &l);
+    let mut cells = Vec::new();
+    for c in &table {
+        println!("{}", c.line());
+        if c.done < c.tried {
+            println!("         cause: {}", c.cause());
+        }
+        cells.push(c.value());
+    }
+    save(out, "build-verdicts.json", &obj(vec![("trials", i(rows.len() as i64)), ("thrown_out", i(thrown)), ("steps", Value::List(cells))]))?;
     Ok(true)
 }
 
@@ -246,6 +277,8 @@ fn main() {
         arms_command(&a[2], &a[3], &a[4])
     } else if a.len() >= 5 && a[1] == "judge" {
         judge_command(&a[2], &a[3], &a[4..])
+    } else if a.len() >= 5 && a[1] == "build" {
+        build_command(&a[2], &a[3], &a[4..])
     } else if a.len() == 7 && a[1] == "ask" {
         ask_command(&a[2], &a[3], &a[4], &a[5], &a[6])
     } else if a.len() == 4 && a[1] == "teardown" {
@@ -255,7 +288,7 @@ fn main() {
     } else if a.len() == 5 && a[1] == "market" {
         market_command(&a[2], &a[3], &a[4])
     } else {
-        Err(String::from("usage: cell kit ROOT RESULTS OUT | arms ROOT RESULTS OUT | judge ROOT OUT FILE... | ask ROOT LOG SEED TOOL ARGS | buy ROOT OUT UNITS | teardown ROOT OUT | market ROOT LOG SEED"))
+        Err(String::from("usage: cell kit ROOT RESULTS OUT | arms ROOT RESULTS OUT | judge ROOT OUT FILE... | build ROOT OUT FILE... | ask ROOT LOG SEED TOOL ARGS | buy ROOT OUT UNITS | teardown ROOT OUT | market ROOT LOG SEED"))
     };
     match done {
         Ok(true) => std::process::exit(0),

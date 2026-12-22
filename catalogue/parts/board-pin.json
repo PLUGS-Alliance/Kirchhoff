@@ -1,0 +1,50 @@
+{
+ "type": "board-pin",
+ "kind": "hardware",
+ "about": "A part of the product that is not on the board: a nylon pin screwed into each boss, that guides the board down to its place.",
+ "maker": "any",
+ "orders": {
+  "*": {
+   "maker": "any",
+   "number": "turned to the drawing in PA66: M3 x 3.5 below, a 2.9 mm shank and a cone above",
+   "mark": "?",
+   "source": "design, 22 December 2026",
+   "read": "2026-12-22",
+   "description": "a nylon pin screwed into each boss, that guides the board down to its place.",
+   "note": "Not an off-the-shelf part. The box shop screws it in with a slot in its foot; it stays in the base at teardown and is nylon through and through."
+  }
+ },
+ "sources": {},
+ "body": {
+  "head": [
+   "2.9 mm",
+   "E",
+   "design, 22 December 2026: the shank, 0.15 mm a side inside the board's 3.2 mm hole"
+  ],
+  "head_tall": [
+   "5 mm",
+   "E",
+   "design, 22 December 2026: 1 mm of shank above the board, then a cone 4 mm tall down to 0.6 mm across, so that a hole up to 1.3 mm off still finds it"
+  ],
+  "long": [
+   "4.5 mm",
+   "E",
+   "design, 22 December 2026: the board's 1 mm, and 3.5 mm of thread in a boss that has 4 mm"
+  ],
+  "washer": [
+   "0 mm",
+   "K",
+   "design, 22 December 2026: none"
+  ],
+  "tip": [
+   "0.6 mm",
+   "E",
+   "design, 22 December 2026"
+  ],
+  "cone": [
+   "4 mm",
+   "E",
+   "design, 22 December 2026"
+  ]
+ }
+}

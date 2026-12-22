@@ -34,7 +34,7 @@ def load(path):
 
 CELL = load("worlds/cell.json")
 ROBOTS = load("worlds/robots.json")
-SOLIDS = load("results/micro-inverter/product/cell-solids.json")
+SOLIDS = load(os.environ.get("CELL_SOLIDS", "results/micro-inverter/product/cell-solids.json"))
 
 
 def fact(group, name):
@@ -43,7 +43,8 @@ def fact(group, name):
 
 
 MM = 1e-3
-DT = fact("contact", "step")
+DT = float(os.environ.get("CELL_DT", 0)) or fact("contact", "step")
+ROUNDS = round(0.004 / DT)            # steps of the world in one tick of the plan, 4 ms
 NEST = np.array(fact("layout", "nest"))
 TRAY = np.array(fact("layout", "lid_tray"))
 STAND = np.array(fact("layout", "screw_stand"))
@@ -63,6 +64,34 @@ MIDDLE = np.array([LONG / 2, WIDE / 2, 0.0])
 ORDER = [1, 4, 6, 7, 0, 5, 2, 3]      # across the lid, so that it comes down level
 PIPE = fact("contact", "lid_kg_m3")
 SCREW = {k: CELL["screw"][k]["value"] for k in CELL["screw"]}
+NOSE = 0.12                            # how far the screwdriver's nose stands out from the arm's flange, m
+
+
+def posts():
+    """The nest's eight posts: midway between the screws along each long side, and either side of the screw at each end, far
+    enough from it for the screwdriver's can. In the first round the end posts stood 11 mm and 39 mm from that screw's line,
+    and the can went 1 to 7 mm into the nearer one; cell/clash.py found it."""
+    row = sorted(x for x, y, _ in HOLES if y < WIDE / 2 and 0.02 < x < LONG - 0.02)
+    mid = [(a + b) / 2 for a, b in zip(row, row[1:])]
+    end = [y for x, y, _ in HOLES if x < 0.02][0]
+    off = fact("locating", "nest_end")
+    return ([(x, 0, -90) for x in mid] + [(x, WIDE, 90) for x in mid]
+            + [(0, end + s * off, 180) for s in (-1, 1)] + [(LONG, end + s * off, 0) for s in (-1, 1)])
+
+
+class Fastener:
+    """One kind of screw, with where it goes and how it is driven."""
+
+    def __init__(self, name, holes, nuts, size, stand, top, push, torque, factor, wide, speed):
+        self.name, self.holes, self.nuts, self.size, self.stand, self.top = name, holes, nuts, size, stand, top
+        self.push, self.torque, self.factor, self.wide, self.speed = push, torque, factor, wide, speed
+
+    def at(self, i):
+        """Where the underside of its head waits in the stand."""
+        return self.stand + np.array([0.015 * i, 0, self.size["long"] + 0.01])
+
+
+LID_SCREWS = Fastener("screw", HOLES, NUTS, SCREW, STAND, LID_TOP, fact("driver", "push"), fact("driver", "torque"), fact("driver", "nut_factor"), 0.004, fact("driver", "speed"))
 
 
 # ---------------------------------------------------------------- the scene
@@ -106,6 +135,9 @@ def touch(kind, moving):
 SEEN = 'contype="0" conaffinity="0"'
 
 
+TOOLS = ""                             # more tools on the flange, for cell/build.py
+
+
 def arm_xml(arm, base, yaw=0.0):
     chain = ROBOTS["chains"][arm]
     out, acts = [], []
@@ -127,7 +159,7 @@ def arm_xml(arm, base, yaw=0.0):
     t = chain["tool"]
     cups = "".join(f'<geom type="cylinder" fromto="{c[0]} {-c[1]} 0.06 {c[0]} {-c[1]} 0.075" size="0.018" {SEEN} material="rubber" mass="0"/>'
                    for c in fact("vacuum", "cups"))
-    nose = (f'<body name="nose" pos="0 0 0.12" gravcomp="1"><inertial pos="0 0 0" mass="0.06" diaginertia="1e-5 1e-5 1e-5"/>'
+    nose = (f'<body name="nose" pos="0 0 {NOSE}" gravcomp="1"><inertial pos="0 0 0" mass="0.06" diaginertia="1e-5 1e-5 1e-5"/>'
             f'<joint name="nx" type="slide" axis="1 0 0" stiffness="{fact("driver", "nose_stiff")[0]}" damping="12"/>'
             f'<joint name="ny" type="slide" axis="0 1 0" stiffness="{fact("driver", "nose_stiff")[0]}" damping="12"/>'
             f'<joint name="nz" type="slide" axis="0 0 1" stiffness="{fact("driver", "nose_stiff")[1]}" damping="12"/>'
@@ -143,8 +175,8 @@ def arm_xml(arm, base, yaw=0.0):
         f'<geom name="vac_post" type="cylinder" fromto="0 0 0 0 0 0.05" size="0.02" {SEEN} material="tool" mass="0"/>{cups}'
         f'<site name="vac" pos="0 0 0.075" size="0.001"/></body>'
         f'<body name="drv" gravcomp="1"><inertial pos="0 0 0.05" mass="{fact("driver", "tool_mass")}" diaginertia="0.002 0.002 0.001"/>'
-        f'<geom name="drv_can" type="cylinder" fromto="0 0 0 0 0 0.08" size="0.022" {SEEN} material="tool" mass="0"/>'
-        f'<site name="drv" pos="0 0 0.12" size="0.001"/>{nose}</body></body>')
+        f'<geom name="drv_can" type="cylinder" fromto="0 0 0 0 0 {NOSE - 0.04}" size="0.022" {SEEN} material="tool" mass="0"/>'
+        f'<site name="drv" pos="0 0 {NOSE}" size="0.001"/>{nose}</body>{TOOLS}</body>')
     return (f'<body name="stand" pos="{nums(base)}"><geom type="cylinder" fromto="0 0 -0.03 0 0 0.02" size="0.07" {SEEN} material="arm"/>'
             + "\n".join(out) + "</body>" * len(links) + "</body>", "\n".join(acts))
 
@@ -153,9 +185,11 @@ def lid_mass():
     return SOLIDS["lid"]["mm3"] * 1e-9 * PIPE
 
 
-def scene(arm, base, way, shift, turn, fault=None, yaw=0.0):
+def scene(arm, base, way, shift, turn, fault=None, yaw=0.0, more=None):
     """The whole scene. `shift` (m) and `turn` (rad) are where the base really stands, which the plan does not know.
-    `yaw` is how the vacuum head is bolted to the flange, so that its long side lies along the lid."""
+    `yaw` is how the vacuum head is bolted to the flange, so that its long side lies along the lid. `more` is what
+    cell/build.py adds: a board that moves, wires, plugs and what holds them."""
+    more = more or {}
     lid = lambda p, z: ([p["x"][0] * MM - LONG / 2, p["x"][1] * MM - LONG / 2],
                         [p["y"][0] * MM - WIDE / 2, p["y"][1] * MM - WIDE / 2],
                         [p["z"][0] * MM - LID_TOP, p["z"][1] * MM - LID_TOP])
@@ -192,15 +226,16 @@ def scene(arm, base, way, shift, turn, fault=None, yaw=0.0):
         B.append(f'<geom type="cylinder" pos="{x} {y} {LID_IN + 0.0001}" size="{r} 0.0001" rgba="0.1 0.1 0.1 1" {SEEN}/>')
     bx, by, bz = SOLIDS["board"]["at"]
     ex, ey, ez = SOLIDS["board"]["size"]
-    B.append(box("board", [bx * MM, (bx + ex) * MM], [by * MM, (by + ey) * MM], [bz * MM, (bz + ez) * MM], 'material="board" ' + SEEN))
-    for p in SOLIDS["parts"]:
+    if not more:
+        B.append(box("board", [bx * MM, (bx + ex) * MM], [by * MM, (by + ey) * MM], [bz * MM, (bz + ez) * MM], 'material="board" ' + SEEN))
+    for p in [] if more else SOLIDS["parts"]:
         if p["z"][1] - p["z"][0] > 1.0:
             B.append(box("part_" + p["part"], *[[a * MM for a in p[k]] for k in "xyz"], f'{touch(4, False)} material="part"'))
     if way == "nest":
         gap, (lead, up, tall) = fact("locating", "nest_gap"), fact("locating", "nest_lead")
         slope, slant = math.degrees(math.atan2(lead, up)), math.hypot(lead, up)
         face = f'{touch(8, False)} material="post"'
-        for u, v, a in ((0.1, 0, -90), (0.21, 0, -90), (0.1, WIDE, 90), (0.21, WIDE, 90), (0, 0.075, 180), (0, 0.125, 180), (LONG, 0.075, 0), (LONG, 0.125, 0)):
+        for u, v, a in posts():
             B.append(f'<body pos="{u} {v} {LID_TOP}" euler="0 0 {a}">'
                      f'<geom type="box" pos="{gap + 0.004} 0 {(tall - 0.02) / 2}" size="0.004 0.008 {(tall + 0.02) / 2}" {face}/>'
                      f'<body pos="{gap} 0 {tall}" euler="0 {slope:.5g} 0"><geom type="box" pos="0.004 0 {slant / 2:.6g}" size="0.004 0.008 {slant / 2:.6g}" {face}/></body></body>')
@@ -213,6 +248,8 @@ def scene(arm, base, way, shift, turn, fault=None, yaw=0.0):
         a = math.degrees(math.atan2(qy - py, qx - px))
         L.append(f'<body pos="{qx - LONG / 2} {qy - WIDE / 2} {-PLATE / 2}" euler="0 0 {a:.6g}">'
                  + "".join(f'<geom type="box" pos="0 {s * (r + gap + 0.001)} 0" size="0.004 0.001 {PLATE / 2}" {touch(16, True)} group="3" mass="0"/>' for s in (-1, 1)) + "</body>")
+    L += more.get("lid", [])
+    B += more.get("base", [])
     S = []        # the screws, about the underside of the head
     k = 1.25 if fault == "fat screw" else 1.0
     for i in range(8):
@@ -236,7 +273,7 @@ def scene(arm, base, way, shift, turn, fault=None, yaw=0.0):
 <default><geom solref="{2 * DT} 1" solimp="0.99 0.999 0.0001" friction="{fact("contact", "friction")} 0.005 0.0001" condim="3"/>
 <equality solref="{2 * DT} 1" solimp="0.99 0.999 0.0001"/></default>
 <asset>
-<mesh name="shank" vertex="{turned(prof)}"/><mesh name="pin" vertex="{turned(pin)}"/>
+<mesh name="shank" vertex="{turned(prof)}"/><mesh name="pin" vertex="{turned(pin)}"/>{chr(10).join(more.get("asset", []))}
 <material name="lid" rgba="0.36 0.40 0.45 1"/><material name="base" rgba="0.24 0.27 0.31 1"/><material name="board" rgba="0.10 0.42 0.28 1"/>
 <material name="part" rgba="0.72 0.72 0.70 1"/><material name="steel" rgba="0.85 0.86 0.88 1" specular="0.8"/><material name="post" rgba="0.93 0.62 0.12 1"/>
 <material name="arm" rgba="0.80 0.83 0.86 1"/><material name="tool" rgba="0.30 0.45 0.62 1"/><material name="rubber" rgba="0.12 0.12 0.13 1"/>
@@ -248,10 +285,11 @@ def scene(arm, base, way, shift, turn, fault=None, yaw=0.0):
 <body name="lid" pos="{nums(TRAY + MIDDLE + [0, 0, LID_TOP])}"><freejoint name="lid"/><inertial pos="0 0 -0.004" mass="{m}" diaginertia="{ix} {iy} {iz}"/>{chr(10).join(L)}</body>
 <geom type="box" pos="{nums(STAND + [0.0525, 0, 0.004])}" size="0.065 0.012 0.004" material="post" {SEEN}/>
 {chr(10).join(S)}
+{chr(10).join(more.get("world", []))}
 {robot}
 </worldbody>
 <equality>{"".join(f'<weld name="hold{i}" body1="screw{i}" body2="world"/><weld name="grip{i}" body1="screw{i}" body2="nose" active="false"/>' for i in range(8))}
-<weld name="tray" body1="lid" body2="world"/></equality>
+<weld name="tray" body1="lid" body2="world"/>{chr(10).join(more.get("equality", []))}</equality>{more.get("tendon", "")}
 <actuator>{acts}</actuator></mujoco>"""
 
 
@@ -276,11 +314,12 @@ class Reach:
         self.hi = np.array([l["range"][1] for l in ROBOTS["chains"][arm]["links"]])
         self.rest = np.array(ROBOTS["chains"][arm]["start"], float)
         self.jp, self.jr = np.zeros((3, m.nv)), np.zeros((3, m.nv))
+        self.tip = np.eye(3)            # how far the tool is tipped out of the vertical
 
     def solve(self, site, pos, yaw, q, rounds=3, pull=0.0):
         """From q towards the pose: the new angles, and the distance (m) and angle (rad) that are left."""
         sid = self.m.site(site).id
-        want = rotz(yaw) @ DOWN
+        want = self.tip @ rotz(yaw) @ DOWN
         q = q.copy()
         for _ in range(rounds):
             self.d.qpos[self.adr] = q
@@ -429,10 +468,14 @@ def write(path, what):
 # ---------------------------------------------------------------- one trial
 
 class Trial:
+    @staticmethod
+    def made(arm, foot, way, shift, turn, fault, yaw):
+        return mujoco.MjModel.from_xml_string(scene(arm, foot, way, shift, turn, fault, yaw))
+
     def __init__(self, arm, place, way, shift, turn, seed, fault=None, film=None):
         self.arm, self.way, self.fault, self.film = arm, way, fault, film
         self.shift, self.turn = np.array([shift[0], shift[1], 0.0]), turn
-        self.m = m = mujoco.MjModel.from_xml_string(scene(arm, place["foot"], way, shift, turn, fault, place["tool_turn"]))
+        self.m = m = self.made(arm, place["foot"], way, shift, turn, fault, place["tool_turn"])
         self.d = d = mujoco.MjData(m)
         self.r = Reach(m, arm)
         self.yaw = {"vac": 0.0, "drv": place["tool_turn"]}
@@ -496,6 +539,10 @@ class Trial:
         mujoco.mj_forward(m, d)
 
     # -- small tools
+    def at_base(self, p):
+        """Where the plan believes a place in the shop's frame to be. cell/build.py lets the robot find this by touch."""
+        return NEST + p
+
     def tool_is(self, which):
         """The change of tool is declared: the other head's weight and picture go away."""
         for name, body in (("vac", self.vac), ("drv", self.drv)):
@@ -601,9 +648,9 @@ class Trial:
     def servo(self, hold):
         """The joints' targets, with the slow correction that a maker's controller has, so that friction leaves no error."""
         kp, kv = self.m.actuator_gainprm[:self.n, 0], -self.m.actuator_biasprm[:self.n, 2]
-        ahead = (self.q - self.before) / (8 * DT) * kv / kp
+        ahead = (self.q - self.before) / (ROUNDS * DT) * kv / kp
         self.before = self.q.copy()
-        self.slow = np.clip(self.slow + 4.0 * (self.q - self.d.qpos[self.r.adr]) * 8 * DT, -0.02, 0.02)
+        self.slow = np.clip(self.slow + 4.0 * (self.q - self.d.qpos[self.r.adr]) * ROUNDS * DT, -0.02, 0.02)
         self.d.ctrl[:] = self.q + self.slow + ahead + hold / kp
 
     # -- time
@@ -620,7 +667,7 @@ class Trial:
                 mujoco.mj_jacSite(m, self.r.d, self.r.jp, self.r.jr, m.site("vac").id)
                 hold = self.r.jp[2, self.r.dof] * lid_mass() * 9.81
             self.servo(hold)
-            for _ in range(8):
+            for _ in range(ROUNDS):
                 mujoco.mj_step1(m, d)     # the forces below need where things are now, not a step ago
                 self.forces()
                 mujoco.mj_step2(m, d)
@@ -649,7 +696,7 @@ class Trial:
             self.at = self.r_now(site)
         start, p = self.at.copy(), np.array(p, float)
         far = np.linalg.norm(p - start)
-        ticks = max(1, int(1.5 * far / speed / (8 * DT)))
+        ticks = max(1, int(1.5 * far / speed / (ROUNDS * DT)))
         for k in range(ticks):
             u = (k + 1) / ticks
             self.at = start + (p - start) * (u * u * (3 - 2 * u))
@@ -661,7 +708,7 @@ class Trial:
         return self.r.d.site_xpos[self.m.site(site).id].copy()
 
     def wait(self, seconds):
-        self.step(max(1, int(seconds / (8 * DT))))
+        self.step(max(1, int(seconds / (ROUNDS * DT))))
 
     def settle(self, near=0.0001, most=2.0):
         """Waits until the arm's own joints say that the tool stands where the plan put it, as a maker's controller does."""
@@ -682,14 +729,14 @@ class Trial:
         self.d.eq_active[self.m.equality("tray").id] = 0
         self.wait(0.2)
         self.go("vac", TRAY + MIDDLE + top + [0, 0, CLEAR], 0.2)
-        self.go("vac", NEST + MIDDLE + top + [0, 0, CLEAR], 0.3)
+        self.go("vac", self.at_base(MIDDLE + top + [0, 0, CLEAR]), 0.3)
         if self.cups is None:
             return "dropped"
         self.wait(0.3)
-        lag = self.d.site_xpos[self.m.site("vac").id] - (NEST + MIDDLE + top + [0, 0, CLEAR])
+        lag = self.d.site_xpos[self.m.site("vac").id] - self.at_base(MIDDLE + top + [0, 0, CLEAR])
         self.log.append(("the tool's own error above the base, mm", [round(float(a) / MM, 3) for a in lag]))
         weight = lid_mass() * 9.81
-        tick = 8 * DT
+        tick = ROUNDS * DT
         full = NEST[2] + LID_TOP + fact("foam", "free") - (LID_IN - RIM)      # the lid just touches the free gasket
         while self.at[2] > NEST[2] + LID_TOP - 0.003:
             slow = 0.05 if self.at[2] > full + 0.045 else (0.03 if self.at[2] > full + 0.002 else 0.008)
@@ -716,11 +763,12 @@ class Trial:
         return "placed"
 
     # -- the screws
-    def turn_screw(self, i):
+    def turn_screw(self, i, kind=LID_SCREWS):
         m, d = self.m, self.d
-        body, hold, grip = m.body(f"screw{i}").id, m.equality(f"hold{i}").id, m.equality(f"grip{i}").id
+        size, tag = kind.size, "" if kind.name == "screw" else kind.name
+        body, hold, grip = m.body(f"{kind.name}{i}").id, m.equality(f"{tag}hold{i}").id, m.equality(f"{tag}grip{i}").id
         say = {"screw": i + 1, "started": False, "turns": 0.0, "torque_nm": 0.0, "clamp_n": 0.0, "why": "", "leans_deg": 0.0, "press_n": 0.0}
-        s = STAND + np.array([0.015 * i, 0, SCREW["long"] + 0.01 + SCREW["head_h"]])
+        s = kind.at(i) + [0, 0, size["head_h"]]
         self.go("drv", s + [0, 0, 0.04], 0.6)
         self.go("drv", s, 0.15)
         self.settle()                   # a screw that is gripped while the arm still moves sits off the nose's axis
@@ -734,17 +782,17 @@ class Trial:
         m.eq_data[grip, 3:6] = 0
         m.eq_data[grip, 6:10] = rel
         d.eq_active[grip], d.eq_active[hold] = 1, 0
-        x, y, _ = HOLES[i]
-        home = NEST + np.array([x, y, LID_TOP + SCREW["head_h"]])
+        x, y, _ = kind.holes[i]
+        home = self.at_base(np.array([x, y, kind.top + size["head_h"]]))
         self.go("drv", s + [0, 0, 0.04], 0.2)
         self.go("drv", home + [0, 0, 0.04], 0.6)
-        self.go("drv", home + [0, 0, SCREW["long"] + 0.003], 0.15)
+        self.go("drv", home + [0, 0, size["long"] + 0.003], 0.15)
         self.settle()
-        tick = 8 * DT
-        push, along = fact("driver", "push"), fact("driver", "nose_stiff")[1]
-        nx, ny, _ = NUTS[i]
+        tick = ROUNDS * DT
+        push, along = kind.push, fact("driver", "nose_stiff")[1]
+        nx, ny, _ = kind.nuts[i]
         zslide = m.joint("nz").qposadr[0]
-        tip_local = np.array([0, 0, -SCREW["long"]])
+        tip_local = np.array([0, 0, -size["long"]])
         t0, search, target = d.time, 0.0, self.at.copy()
         base = m.body("base").id
         while True:
@@ -752,9 +800,9 @@ class Trial:
             say["press_n"] = round(max(say["press_n"], press), 1)
             tip = self.in_base(d.xpos[body] + d.xmat[body].reshape(3, 3) @ tip_local)
             lean = math.degrees(math.acos(min(1.0, d.xmat[body].reshape(3, 3)[2, 2])))
-            if tip[2] <= SCREW["nut_top"] + 1e-5 and math.hypot(tip[0] - nx, tip[1] - ny) < SCREW["nut_mouth_r"] - SCREW["tip_r"]:
+            if tip[2] <= size["nut_top"] + 1e-5 and math.hypot(tip[0] - nx, tip[1] - ny) < size["nut_mouth_r"] - size["tip_r"]:
                 say["leans_deg"] = round(lean, 3)
-                if lean > SCREW["start_tilt"]:
+                if lean > size["start_tilt"]:
                     say["why"] = "leans too far to start"
                     break
                 say["started"] = True
@@ -768,53 +816,53 @@ class Trial:
             self.at[2] = target[2]
             self.step()
             if d.time - t0 > 5.0:
-                say["why"] = "stands on the lid" if tip[2] > LID_IN + 0.0005 else "stands on the nut or the rim"
+                say["why"] = "stands on the lid" if tip[2] > kind.top - PLATE + 0.0005 else "stands on the nut or the rim"
                 say["tip_mm"] = [round(float(v) / MM, 3) for v in (tip[0] - nx, tip[1] - ny, tip[2])]
                 break
         if say["started"]:
-            self.drive(i, say, body, hold)
+            self.drive(i, say, body, hold, kind)
         if say["why"]:
             # the plan gives the screw up: it goes back up with the nose, and is set aside
             self.go("drv", self.at + [0, 0, 0.04], 0.15)
-            self.pin_to_world(hold, body, STAND + [0.015 * i, -0.05, 0.02], [1, 0, 0, 0])
+            self.pin_to_world(hold, body, kind.stand + [0.015 * i, -0.05, 0.02], [1, 0, 0, 0])
             d.eq_active[grip], d.eq_active[hold] = 0, 1
-            adr = m.joint(f"s{i}").qposadr[0]
-            d.qpos[adr:adr + 7] = np.concatenate([STAND + [0.015 * i, -0.05, 0.02], [1, 0, 0, 0]])
+            adr = m.joint(f"{tag}s{i}").qposadr[0]
+            d.qpos[adr:adr + 7] = np.concatenate([kind.stand + [0.015 * i, -0.05, 0.02], [1, 0, 0, 0]])
             mujoco.mj_forward(m, d)
         else:
             d.eq_active[grip] = 0
-            m.geom_contype[m.geom(f"shank{i}").id] = 0      # tight now: its head holds the lid, and its shank is left out to save time
+            m.geom_contype[m.geom(f"{tag}shank{i}").id] = 0      # tight now: its head holds the lid, and its shank is left out to save time
             self.go("drv", self.at + [0, 0, 0.04], 0.15)
         return say
 
-    def drive(self, i, say, body, hold):
+    def drive(self, i, say, body, hold, kind=LID_SCREWS):
         """In the thread: the screw goes 0.7 mm down the nut's axis a turn, and the force that this takes sets the torque."""
         m, d = self.m, self.d
         base = m.body("base").id
         R0, p0 = d.xmat[base].reshape(3, 3).copy(), d.xpos[base].copy()
         start = d.xpos[body].copy()
-        nut = NUTS[i]
+        nut, size = kind.nuts[i], kind.size
         axis = p0 + R0 @ np.array([nut[0], nut[1], 0])
-        catch = self.rng.uniform(0, SCREW["first_turn"])
-        turns, tick = 0.0, 8 * DT
+        catch = self.rng.uniform(0, size["first_turn"])
+        turns, tick = 0.0, ROUNDS * DT
         self.pin_to_world(hold, body, start, d.xquat[body])
         q0 = d.xquat[body].copy()
         d.eq_active[hold] = 1
         lead = self.at[2] - start[2]
-        limit, K = fact("driver", "torque"), fact("driver", "nut_factor")
-        speed = fact("driver", "speed")
+        limit, K = kind.torque, kind.factor
+        speed = kind.speed
         F = 0.0
         while turns < 12:
             self.q, _, _ = self.r.solve("drv", self.at, self.yaw["drv"], self.q, 2, 0.002)
             self.servo(0.0)
             done = False
-            for _ in range(8):
+            for _ in range(ROUNDS):
                 turns += speed * DT
                 in_thread = max(0.0, turns - catch)
                 u = min(1.0, in_thread)           # over its first turn the thread draws the screw onto the nut's axis
                 p = start.copy()
                 p[:2] += (axis[:2] - start[:2]) * u
-                p[2] -= SCREW["pitch"] * in_thread
+                p[2] -= size["pitch"] * in_thread
                 quat = q0 * (1 - u) + np.array([1.0, 0, 0, 0]) * u * np.sign(q0[0])
                 self.pin_to_world(hold, body, p, quat / np.linalg.norm(quat))
                 mujoco.mj_step1(m, d)     # the forces below need where things are now, not a step ago
@@ -822,11 +870,11 @@ class Trial:
                 mujoco.mj_step2(m, d)
                 rows = np.where((d.efc_type[:d.nefc] == mujoco.mjtConstraint.mjCNSTR_EQUALITY) & (d.efc_id[:d.nefc] == hold))[0]
                 F = abs(float(d.efc_force[rows[2]])) if len(rows) >= 3 else 0.0
-                say["torque_nm"] = K * 0.004 * F
+                say["torque_nm"] = K * kind.wide * F
                 if say["torque_nm"] >= limit:
                     done = True
                     break
-            self.at[2] = d.xpos[body][2] + min(lead, SCREW["head_h"] + 0.001)
+            self.at[2] = d.xpos[body][2] + min(lead, size["head_h"] + 0.001)
             self.look()
             if self.film is not None and d.time >= self.next_frame:
                 self.frames.append((d.time, d.qpos.copy(), self.tool))
@@ -835,7 +883,7 @@ class Trial:
                 break
         say["turns"] = round(turns - catch, 3)
         say["torque_nm"] = round(min(say["torque_nm"], limit) if done else say["torque_nm"], 3)
-        say["clamp_n"] = round(say["torque_nm"] / (K * 0.004), 0)
+        say["clamp_n"] = round(say["torque_nm"] / (K * kind.wide), 0)
         if not done:
             say["why"] = "turned without getting tight"
 

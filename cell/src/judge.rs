@@ -42,30 +42,15 @@ pub fn fault(row: &Value, bars: &Bars) -> Option<String> {
         return Some(String::from("the lid was dropped"));
     }
     if lid == "stopped high" {
-        return Some(String::from("the lid stopped high: a pedestal stands on a part"));
+        return Some(String::from("the lid stopped high: it stands on a part or on the posts"));
     }
     if lid != "placed" {
         return Some(format!("the lid: {}", lid));
     }
     let full = row.at("asked").text() == "full";
     if full {
-        if row.at("screws").list().len() != bars.screws {
-            return Some(format!("{} of {} screws were tried", row.at("screws").list().len(), bars.screws));
-        }
-        for s in row.at("screws").list() {
-            if !s.at("started").truth() {
-                return Some(String::from("a screw did not find its thread"));
-            }
-            let (torque, turns) = (s.at("torque_nm").num(), s.at("turns").num());
-            if s.at("why").text().len() > 0 || torque < bars.torque[0] || torque > bars.torque[1] {
-                return Some(String::from("a screw did not get tight"));
-            }
-            if turns < bars.turns[0] || turns > bars.turns[1] {
-                return Some(String::from("a screw got tight at the wrong depth"));
-            }
-            if s.at("head_off_lid_mm").num().abs() > bars.head {
-                return Some(String::from("a screw's head stands off the lid"));
-            }
+        if let Some(why) = screws(row.at("screws"), "head_off_lid_mm", bars) {
+            return Some(why);
         }
     }
     let mut off = 0.0;
@@ -86,6 +71,29 @@ pub fn fault(row: &Value, bars: &Bars) -> Option<String> {
     }
     if full && up > bars.closed {
         return Some(String::from("the lid is not down on its stop"));
+    }
+    None
+}
+
+/// Why the lid's screws are not all home, or None if they are.
+pub fn screws(list: &Value, off: &str, bars: &Bars) -> Option<String> {
+    if list.list().len() != bars.screws {
+        return Some(format!("{} of {} screws were tried", list.list().len(), bars.screws));
+    }
+    for s in list.list() {
+        if !s.at("started").truth() {
+            return Some(String::from("a screw did not find its thread"));
+        }
+        let (torque, turns) = (s.at("torque_nm").num(), s.at("turns").num());
+        if s.at("why").text().len() > 0 || torque < bars.torque[0] || torque > bars.torque[1] {
+            return Some(String::from("a screw did not get tight"));
+        }
+        if turns < bars.turns[0] || turns > bars.turns[1] {
+            return Some(String::from("a screw got tight at the wrong depth"));
+        }
+        if s.at(off).num().abs() > bars.head {
+            return Some(String::from("a screw's head stands off the lid"));
+        }
     }
     None
 }

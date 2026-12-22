@@ -136,7 +136,11 @@ pub fn base(files: &Files, scene: &Scene) -> Result<Body, String> {
     let boss = mm(product, "mounts.boss")?;
     let tap = mm(product, "mounts.tap")?;
     let drill = mm(product, "mounts.drill")?;
-    for (x, z) in &scene.holes {
+    let mut bosses = scene.holes.clone();
+    for park in &scene.parks {
+        bosses.push((park.1, park.2));
+    }
+    for (x, z) in &bosses {
         prisms.push(prism("a boss", circle(s.at(*x, *z), boss / 2.0), s.up(0.0), s.up(f.below)));
         prisms.push(prism("a boss's tapped hole", circle(s.at(*x, *z), tap / 2.0), s.up(f.below - drill), s.up(f.below)));
     }
@@ -185,6 +189,14 @@ pub fn lid(files: &Files, scene: &Scene) -> Result<Body, String> {
         let stud = files.part(product.text("box.lid_stud.part")?)?;
         let (x, z) = end_of(scene, product.text("box.lid_stud.under")?)?;
         prisms.push(prism("the lid stud's hole", circle(s.at(x, z), mm(stud, "body.hole")? / 2.0), z0, z1));
+    }
+    // The blind bores under the lid that its pillars are pressed into, one over each hole of the board.
+    if product.has("mounts.pillar") {
+        let pillar = files.part(product.text("mounts.pillar")?)?;
+        let (wide, deep) = (mm(pillar, "body.outside")?, mm(product, "mounts.pillar_bore")?);
+        for (x, z) in &scene.holes {
+            prisms.push(prism("a pillar's blind bore", circle(s.at(*x, *z), wide / 2.0), z0, z0 + deep));
+        }
     }
     // The light pipe's bore, and the cup under it with the web the pipe clamps.
     for one in &product.list("through")?.clone() {
@@ -420,7 +432,11 @@ pub fn sheets(files: &Files, scene: &Scene, base: &Body, lid: &Body) -> Result<(
         format!("Holes N1 to N{} take PEM CLS-M4-1 self-clinching nuts, pressed in from below after anodising, flush on the gasket side. The hole and its 6.9 mm edge distance are from a search snippet of PEM's page: confirm with PEM's CLS bulletin before cutting.", n),
         format!("The earth stud's hole takes a PEM FHS-M4-12 stud, pressed in from outside after anodising, threads inside: 4.0 +0.08/0 mm, at least {} mm from any edge.", num(mm(stud, "body.edge")?)),
         String::from("The MC4 holes are 12.5 mm as guessed from the maker's photos: confirm with Staubli's drawings of PV-ADBP4 and PV-ADSP4 before cutting. The cord grip's hole takes a Lapp SKINTOP ST-M 20x1.5 with its lock nut."),
-        String::from("Anodise to MIL-A-8625 Type II Class 2, black, after machining. Mask a 12 mm spot inside round the earth stud's hole, where its star washer bonds to the box."),
+        if files.product.has("box.lid_stud.part") {
+            String::from("Anodise to MIL-A-8625 Type II Class 2, black, after machining. Mask a 12 mm spot inside round the earth stud's hole, where its star washer bonds to the box.")
+        } else {
+            String::from("Anodise to MIL-A-8625 Type II Class 2, black, after machining. Mask a 12 mm spot inside round the earth stud's hole, where its star washer bonds to the box, and the holes N, whose nuts carry the lid's earth.")
+        },
     ];
     // The rim at the left wall, where the gasket seat and the hard stop are: cut a quarter of the way along the wall,
     // clear of the rim nut at its middle.
@@ -447,6 +463,7 @@ pub fn sheets(files: &Files, scene: &Scene, base: &Body, lid: &Body) -> Result<(
     let mut holes = Vec::new();
     let mut labels = Vec::new();
     let mut n = 0;
+    let mut q = 0;
     let mut pipe: Option<(f64, f64)> = None;
     for pr in &lid.prisms {
         let (x0, y0, x1, y1) = centre(&pr.segs);
@@ -460,6 +477,11 @@ pub fn sheets(files: &Files, scene: &Scene, base: &Body, lid: &Body) -> Result<(
         } else if name == "the lid stud's hole" {
             holes.push(row(vec![String::from("T1"), String::from("hole for the lid's stud"), num(cx), num(cy), num(pr.z0), num(pr.z1), num(d), String::from("+0.08/0, PEM FHS-M4-8")], false));
             labels.push((String::from("T1"), cx, cy - 4.0));
+        } else if name == "a pillar's blind bore" {
+            q += 1;
+            let id = format!("Q{}", q);
+            holes.push(row(vec![id.clone(), String::from("blind bore for a pillar, from below"), num(cx), num(cy), num(pr.z0), num(pr.z1), num(d), String::from("H9, flat bottom")], false));
+            labels.push((id, cx, cy - 4.0));
         } else if name == "the light pipe's bore" {
             holes.push(row(vec![String::from("L1"), String::from("bore for the light pipe's head"), num(cx), num(cy), num(pr.z0), num(pr.z1), num(d), String::from("flat bottom")], false));
             labels.push((String::from("L1"), cx, cy + 6.0));
@@ -535,9 +557,17 @@ pub fn sheets(files: &Files, scene: &Scene, base: &Body, lid: &Body) -> Result<(
         format!("The underside, Z {}, comes down on the base's hard stop: flat to 0.1 mm where it lies on the stop.", num(top)),
         format!("The pedestals P1 to P{} press on the parts below through 1 mm gap pads: hold each face's Z to +/-0.05 mm, flat to 0.05 mm.", k),
         String::from("Where a pedestal passes a bare capacitor can, it is cut back to keep the board's distance to earth, and its foot below is wider than its neck: an undercut seen from the lid's underside. Cut it with a T-slot or side cutter, or make the foot a separate block screwed and bonded to the neck: say which in the quote."),
-        format!("Holes S1 to S{} clear the M4 lid screws. T1 takes a PEM FHS-M4-8 stud, pressed in from above after anodising, threads down.", n),
+        if files.product.has("box.lid_stud.part") {
+            format!("Holes S1 to S{} clear the M4 lid screws. T1 takes a PEM FHS-M4-8 stud, pressed in from above after anodising, threads down.", n)
+        } else {
+            format!("Holes S1 to S{} clear the M4 lid screws. Bores Q1 to Q{} are blind, from below: a nylon pillar is pressed into each after anodising. Do not drill through.", n, q)
+        },
         String::from("The light pipe, a Bivar PLTR5-40MM, stands in the bore L1 and clamps the 2 mm web through the hole L3; the cup L2, a boss under the lid, makes the web. Its 40 mm is taken from under its head, as Bivar's drawing shows: confirm on the first lid."),
-        String::from("Anodise to MIL-A-8625 Type II Class 2, black, after machining. Mask a 12 mm spot under the lid round T1, where the bond wire's ring and star washer bond to the lid."),
+        if files.product.has("box.lid_stud.part") {
+            String::from("Anodise to MIL-A-8625 Type II Class 2, black, after machining. Mask a 12 mm spot under the lid round T1, where the bond wire's ring and star washer bond to the lid.")
+        } else {
+            String::from("Anodise to MIL-A-8625 Type II Class 2, black, after machining. Mask a 12 mm spot on the lid's outer face round each hole S, where the screw's toothed washer bonds the lid to the base through the screw and its nut.")
+        },
     ];
     let lid_sheet = Sheet {
         title: String::from("Box lid"),
@@ -592,9 +622,15 @@ pub fn features(files: &Files, scene: &Scene, base: &Body, lid: &Body, volumes: 
         let (a, b) = s.at(*x, *z);
         holes.push(format!("[{}, {}]", n(a), n(b)));
     }
+    let mut parks = Vec::new();
+    for (name, x, z, up) in &scene.parks {
+        let (a, b) = s.at(*x, *z);
+        parks.push(format!("{{\"for\": \"{}\", \"at\": [{}, {}], \"up\": {}}}", name, n(a), n(b), n(s.up(*up))));
+    }
+    let parks = if parks.len() > 0 { format!(" \"parks\": [{}],\n", parks.join(", ")) } else { String::new() };
     let (bx, by) = s.at(0.0, scene.height);
-    Ok(format!("{{\n \"about\": \"The product's solids for the robot cell, in millimetres in the shop's frame: X along the board, Y up the page, Z up from the base's underside. Written by product/src/enclosure.rs.\",\n \"board\": {{\"at\": [{}, {}, {}], \"size\": [{}, {}, {}]}},\n \"board_screws\": [{}],\n \"rim\": {}, \"lid_in\": {}, \"gasket_out\": {}, \"stop_from\": {}, \"wall\": {}, \"flange\": {},\n \"base\": {},\n \"lid\": {},\n \"parts\": [\n{}\n ],\n \"ends\": [\n{}\n ]\n}}\n",
-        n(bx), n(by), n(s.up(scene.below)), n(scene.width), n(scene.height), n(scene.top - scene.below), holes.join(", "),
+    Ok(format!("{{\n \"about\": \"The product's solids for the robot cell, in millimetres in the shop's frame: X along the board, Y up the page, Z up from the base's underside. Written by product/src/enclosure.rs.\",\n \"board\": {{\"at\": [{}, {}, {}], \"size\": [{}, {}, {}]}},\n \"board_screws\": [{}],\n{} \"rim\": {}, \"lid_in\": {}, \"gasket_out\": {}, \"stop_from\": {}, \"wall\": {}, \"flange\": {},\n \"base\": {},\n \"lid\": {},\n \"parts\": [\n{}\n ],\n \"ends\": [\n{}\n ]\n}}\n",
+        n(bx), n(by), n(s.up(scene.below)), n(scene.width), n(scene.height), n(scene.top - scene.below), holes.join(", "), parks,
         n(s.up(f.rim)), n(s.up(f.lid_in)), n(f.gasket_out), n(f.stop_from), n(f.wall), n(f.flange),
         body(base, volumes.0), body(lid, volumes.1), parts.join(",\n"), ends.join(",\n")))
 }

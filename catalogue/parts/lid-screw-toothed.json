@@ -1,0 +1,51 @@
+{
+ "type": "lid-screw-toothed",
+ "kind": "hardware",
+ "about": "A part of the product that is not on the board: a lid screw with its own toothed washer, held on its shank, that bonds the lid to the base.",
+ "maker": "any",
+ "orders": {
+  "*": {
+   "maker": "any",
+   "number": "ISO 4762 M4 x 10 A2-70 with a captive toothed washer (SEMS)",
+   "mark": "?",
+   "source": "design, 22 December 2026",
+   "read": "2026-12-22",
+   "description": "M4 x 0.7 x 10 mm socket head screw with an external-tooth washer that cannot come off",
+   "note": "One part number for all eight, so that no washer is handled or forgotten. The washer takes 0.8 mm of the thread's 4 mm in the nut. No maker's number was looked up."
+  }
+ },
+ "sources": {},
+ "body": {
+  "head": [
+   "8 mm",
+   "E",
+   "design, 22 December 2026: the washer's outside"
+  ],
+  "head_tall": [
+   "4.8 mm",
+   "E",
+   "design, 22 December 2026: the head's 4 mm and a washer 0.8 mm thick"
+  ],
+  "long": [
+   "10 mm",
+   "K",
+   "design"
+  ],
+  "clearance": [
+   "4.5 mm",
+   "K",
+   "ISO 273, the medium clearance hole for M4"
+  ]
+ },
+ "figures": {
+  "key": "3 mm",
+  "thread": "M4 x 0.7",
+  "length": "10 mm"
+ },
+ "dimensions_read": {
+  "head_diameter": "7 mm",
+  "head_height": "4 mm",
+  "key": "3 mm"
+ },
+ "listing": "n/a"
+}

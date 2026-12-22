@@ -1,8 +1,10 @@
 //! The assembly cell's decisions: the kit as it arrives (`kit`), the ordering interface and its simulated sellers
-//! (`market`, `serve`), the comparison of robot arms (`arms`), the ways to hand a used device to a recovery partner (`partner`) and the judge of the cell's trials (`judge`). Every figure
-//! is in `worlds/kit.json`, `vendors.json`, `robots.json`, `partner.json` and `cell.json`.
+//! (`market`, `serve`), the comparison of robot arms (`arms`), the ways to hand a used device to a recovery partner (`partner`),
+//! the judge of the first round's trials (`judge`) and of the second round's whole build and teardown (`build`). Every
+//! figure is in `worlds/kit.json`, `vendors.json`, `robots.json`, `partner.json`, `cell.json` and `build.json`.
 
 pub mod arms;
+pub mod build;
 pub mod judge;
 pub mod kit;
 pub mod market;
