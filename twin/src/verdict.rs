@@ -171,6 +171,41 @@ pub fn each(plan: &Arc<Plan>, set: &Settings, cases: &Vec<Case>) -> Vec<Outcome>
     in_order(handles)
 }
 
+/// Runs a list of trials by their numbers, several at a time, and gives what came of each, in order. A trial whose result `ends` the list
+/// lets nobody start one after it. The answers stop there.
+pub fn numbered<T, F, E>(count: usize, ends: E, run: F) -> Vec<T>
+where
+    T: Send + 'static,
+    F: Fn(usize) -> T + Send + Sync + 'static,
+    E: Fn(&T) -> bool + Send + Sync + 'static,
+{
+    let work = Arc::new((run, ends));
+    let next = Arc::new(AtomicUsize::new(0));
+    let last = Arc::new(AtomicUsize::new(count));
+    let mut handles = Vec::new();
+    for _ in 0..threads().min(count) {
+        let (work, next, last) = (work.clone(), next.clone(), last.clone());
+        handles.push(thread::spawn(move || {
+            let mut found = Vec::new();
+            loop {
+                let k = next.fetch_add(1, Ordering::SeqCst);
+                // Each trial before the first that ends the list is still run, since `last` only ever names one that was.
+                if k >= last.load(Ordering::SeqCst) {
+                    return found;
+                }
+                let one = work.0(k);
+                if work.1(&one) {
+                    last.fetch_min(k + 1, Ordering::SeqCst);
+                }
+                found.push((k, one));
+            }
+        }));
+    }
+    let mut all = in_order(handles);
+    all.truncate(last.load(Ordering::SeqCst));
+    all
+}
+
 /// When the runs' events start. The run before that lets the current settle.
 const START: f64 = 0.5;
 
