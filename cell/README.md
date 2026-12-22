@@ -99,7 +99,21 @@ The question of round three: given control of a hand's place in space, with this
 - **A place to stand is looked for first** (`stand`): both hands must follow the whole plan with room at every joint, clear of the bench, the chest and each other.
 - **The body is still.** Waist, legs and wheels are locked where the file says.
 
-@@ROUND3@@
+**What round three found** (22 December 2026). Each count is whole runs, build and teardown, of runs tried, with the box 1 mm out of place. The tables of every step are in `results/cell/any/verdicts.json`.
+
+| Robot | Error left in its hand | Whole job |
+| --- | --- | --- |
+| `perfect` | 0.2 mm; 0.5 mm | 2 of 2; 1 of 2, where a screw missed its thread |
+| `talos` | 0; 0.2 mm | 1 of 1; 1 of 1 |
+| `apollo` | 0; 0.2 mm | 1 of 1; 1 of 1 |
+| `rby1` | 0; 0.05; 0.2 mm | 1 of 1 each |
+| `ur5e` | 0.2 mm | 1 of 1 |
+| `g1` | | no place to stand found from which it reaches everything, in about 650 looks; board and lid done from a place of their own |
+
+- **Every step of revision B holds with the hand 0.3 mm off.** Finding the box fails first, at 0.5 mm, against a limit that is a choice. The board and the lid's screws fail at 1 mm. The plugs, the lid and most of the teardown hold at 2 mm, the most tried.
+- **Tilt:** placing the lid holds at 0.5 degrees and fails at 1. A hand as soft as 2,000 N/m does every step.
+- **Revision A with two hands:** the ring and the nut hold at 0.3 mm, the lead at 0.75 mm, 6 tries each. The held lid may tilt by only 0.05 to 0.1 degrees, because it is held 280 mm from its stud.
+- **Few runs.** They show where a step stops, not how often it fails.
 
 **Faults of round three, found and mended:**
 
@@ -109,7 +123,7 @@ The question of round three: given control of a hand's place in space, with this
 - **The judge passed a ring that went by its stud.** It read only how far along the stud the ring was. With the lid 3 degrees askew the ring went past 14 mm beside it, and 15 such tries passed. Now the stud's end has to stand inside the hole where they meet, and a lead inside its opening. No figure for an error in place changed. The fault is planted in the tests.
 - **A tilt was put on in one tick, and threw the board 3 m.** It now comes on over the move, as the error in place does. The first tilt runs were thrown away.
 - **The peak torque said 100 % at once.** The first instant of each run, before the arm carries its own weight, counted as a peak. The judge now reads the load smoothed over 0.1 s, and the raw peak stays in the file.
-- **RB-Y1 did every step while it was off its plan.** On its way with the lid its left shoulder came to its end stop, and the hand swung up to 54 mm wide in the air. Three things were wrong. The search for a place to stand left out that move. It stepped along the way more coarsely than a run, so the elbow drifted another way. And the judge did not look. Now the search takes the job's own path, on this robot's bench, and rehearses it tick by tick in the job's own time. The judge fails a run whose hand was more than 1 mm off its plan. From the posture that failed, the rehearsal stops at the same move.
+- **RB-Y1 did every step while it was off its plan.** First its right shoulder came to its end stop on the way to the board's tray, and the hand swung 54 mm wide in the air. In the next run its left shoulder did so with the lid, and the hand was 2 mm off. Three things were wrong. The search for a place to stand left out the first of these moves. It stepped along the way more coarsely than a run, so the elbow drifted another way. And the judge did not look. Now the search takes the job's own path, on this robot's bench, and rehearses it tick by tick in the job's own time. The judge fails a run whose hand was more than 1 mm off its plan. From the posture that failed, the rehearsal stops at the same move.
 - **RB-Y1's wrist fluttered between its torque limits.** Its open model gives every joint 4,000 N m/rad, the 8 N m wrist too. It now takes the rule's gains, as TALOS and Apollo do, and all its runs were made again.
 - **A lead that was still sliding out was read as stuck.** The cell now looks for up to 2 s.
 - **The wrist's torque passed when nothing had been worked out to hold it against.** It is "not known" then. The fault is planted in the tests.

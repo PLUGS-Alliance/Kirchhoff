@@ -1093,7 +1093,9 @@ def draw(keep, to, every=None, look="front", size=(1280, 960)):
     with mujoco.Renderer(m, size[1], size[0]) as r:
         r.scene.flags[mujoco.mjtRndFlag.mjRND_SHADOW] = 1
         for name, t in times:
-            _, q, held = min(frames, key=lambda f: abs(f[0] - t))
+            near = min(range(len(frames)), key=lambda k: abs(frames[k][0] - t))
+            q = frames[near][1]                          # some frames, as a screw turns, name only the working hand's tool
+            held = next(frames[k][2] for k in range(near, -1, -1) if isinstance(frames[k][2], dict))
             d.qpos[:] = q
             mujoco.mj_forward(m, d)
             on = {b for tool in held.values() for b in tools[tool]} | ({"nose"} if set(held.values()) & {"drv", "grip"} else set())
