@@ -548,7 +548,8 @@ pub fn digest(o: &rig::Outcome) -> u64 {
 }
 
 /// So many of the trip station's own runs, spread evenly over its kinds, each with the digest of all that came of it. It judges
-/// nothing. Two builds of the twin give the same answers on these runs if `trip-bits.txt` is the same in both.
+/// the device not at all. Two builds of the twin give the same answers on these runs if `trip-bits.txt` is the same in both. With the
+/// program's folder it also holds the chip's short ways against the long one, step by step, and fails if they part.
 pub fn bits(device: &Device, out: &str, size: usize, runs: usize, firmware: &str) -> Result<bool, String> {
     let mut plan = plan::read_with(device, firmware)?;
     if let Some(booted) = &mut plan.chip {
@@ -566,6 +567,22 @@ pub fn bits(device: &Device, out: &str, size: usize, runs: usize, firmware: &str
         groups.push(trial.group);
     }
     let outs = each(&plan, &set, &cases);
+    // The same runs again with a chip that takes no short way. Each has to come out the same to the last bit.
+    let mut apart = 0;
+    if plan.chip.is_some() {
+        let mut slow = plan::read_with(device, firmware)?;
+        if let Some(booted) = &mut slow.chip {
+            booted.chip.probe = Some(1);
+            booted.chip.careful = true;
+        }
+        let again = each(&Arc::new(slow), &set, &cases);
+        for k in 0..runs {
+            if digest(&outs[k]) != digest(&again[k]) || outs[k].chip.mark != again[k].chip.mark {
+                apart += 1;
+                say!("run {} comes out otherwise on a chip that takes no short way", k);
+            }
+        }
+    }
     let mut text = String::new();
     let (mut all, mut states) = (Digest { sum: 0 }, Digest { sum: 0 });
     let (mut ticks, mut steps) = (0, 0);
@@ -579,5 +596,8 @@ pub fn bits(device: &Device, out: &str, size: usize, runs: usize, firmware: &str
     }
     say!("{} runs, {} ticks and {} instructions on the chip, digest {:016x}, chip's states {:016x}", runs, ticks, steps, all.sum, states.sum);
     save(out, "trip-bits.txt", &text)?;
-    Ok(true)
+    if plan.chip.is_some() {
+        say!("{}: {} of {} runs come out otherwise on a chip that takes no short way", if apart == 0 { "PASS" } else { "FAIL" }, apart, runs);
+    }
+    Ok(apart == 0)
 }

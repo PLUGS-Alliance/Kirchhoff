@@ -185,6 +185,9 @@ pub struct Chip {
     /// With a number here, all of the chip's state goes into it after each step of the rig, so two versions of this model can be held
     /// against each other cycle by cycle.
     pub probe: Option<u64>,
+    /// Takes no short way: each instruction by `one`, each conversion at its own cycle, and nothing worked out before is used again. The
+    /// answers have to be the same, only later. The station `trip-bits` holds the two against each other.
+    pub careful: bool,
     pub ticks: u64,
     pub last: Tick,
     /// Starts of the converter that came before the last tick was done.
@@ -271,6 +274,7 @@ impl Chip {
             resets: 0,
             instructions: 0,
             probe: None,
+            careful: false,
             ticks: 0,
             last: Tick { started: 0, entered: 0, done: 0, read: [0; 5], out: NOTHING, next: [0; 2] },
             late: 0,
@@ -390,7 +394,7 @@ impl Chip {
         let gap = to - node.at;
         let row = ((pin & 7) * 2 + (more > 0.0) as usize) * FADES + (gap.wrapping_mul(0x9E37_79B9_7F4A_7C15) >> 56) as usize;
         let mut kept = self.fades[row];
-        if kept.0 != gap {
+        if kept.0 != gap || self.careful {
             let slow = node.ohms * (node.farads + more);
             // A pin with nothing to slow it is where its source is, which no part of the way says exactly.
             kept = (gap, if slow > 0.0 { 1.0 - (-(gap as f64 / FIVE) / slow).exp() } else { -1.0 });
@@ -413,7 +417,7 @@ impl Chip {
             self.aim();
             self.go();
         }
-        if self.stale {
+        if self.stale || self.careful {
             self.shown = self.levels();
             self.stale = false;
             self.turns += 1;

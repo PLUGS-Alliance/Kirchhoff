@@ -260,7 +260,7 @@ impl Chip {
         self.soon = if first < self.others { first } else { self.others };
         self.waits_for = if one == NEVER && two != NEVER { 1 } else { 0 };
         let k = self.waits_for;
-        self.lazy = (one == NEVER) != (two == NEVER) && !self.adc[k].injected && self.tap(k).clean;
+        self.lazy = !self.careful && (one == NEVER) != (two == NEVER) && !self.adc[k].injected && self.tap(k).clean;
         self.stop = if self.lazy { self.others } else { self.soon };
         if self.stop < self.limit {
             self.limit = self.stop;
@@ -311,7 +311,7 @@ impl Chip {
         let adc = &self.adc[k];
         let place = if adc.injected { adc.item as usize & 3 } else { 4 };
         let tap = self.taps[k][place];
-        if tap.known { tap } else { self.find_tap(k, place) }
+        if tap.known && !self.careful { tap } else { self.find_tap(k, place) }
     }
 
     /// Whether a register has a say in where a converter's channel comes from: its order, its times, its clock, the amplifier, or

@@ -5,6 +5,8 @@ exports_files(["README.md"])
 
 rattle_binary(
     name = "twin",
+    # The book of what a station read (src/kept.rs) is a static with a lock.
+    const_eval = True,
     o3 = True,
     deps = [
         "//board",
@@ -21,30 +23,11 @@ rattle_binary(
     ],
 )
 
-# Trials of build settings (sim-speed). Not used by any run.
+# The same program without the check of its proofs, for trials while the code changes: a build takes a minute and not ten. No run that
+# counts uses it.
 rattle_binary(
-    name = "twin.whole",
-    root = "src/main.rs",
-    o3 = True,
-    whole_program = True,
-    proved = False,
-    deps = [
-        "//board",
-        "//chip",
-        "//circuit",
-        "//control",
-        "//device",
-        "//drawing",
-        "//json",
-        "//layout",
-        "//sha256",
-        "//units",
-        "@rattle//library/std",
-    ],
-)
-
-rattle_binary(
-    name = "twin.quickbuild",
+    name = "twin.trial",
+    tags = ["manual"],
     root = "src/main.rs",
     o3 = True,
     proved = False,
