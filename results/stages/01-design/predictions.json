@@ -27,12 +27,12 @@
   {
    "limit": 17,
    "mark": "E",
-   "p5": 5.756757327625132,
-   "p50": 7.690675788047836,
-   "p95": 9.674513250420967,
+   "p5": 6.866619999609058,
+   "p50": 9.173384454352881,
+   "p95": 11.539691946547398,
    "source": "E: between draws of the jump station, the time moved by about this share",
    "station": "jump",
-   "twin": 7.687,
+   "twin": 9.169,
    "unit": "ms",
    "what": "time from a jump to 137 % until the power ends"
   },
@@ -51,12 +51,12 @@
   {
    "limit": 160,
    "mark": "E",
-   "p5": 50.33625560166697,
-   "p50": 76.12646328426851,
-   "p95": 100.53216687046924,
+   "p5": 51.92982510845293,
+   "p50": 78.53651164998871,
+   "p95": 103.71486279532449,
    "source": "E: the longest island was 102, 121 or 148 ms by the seed of the search in an earlier run, about +-20 %",
    "station": "trip",
-   "twin": 75.967,
+   "twin": 78.372,
    "unit": "ms",
    "what": "longest island"
   },
@@ -75,12 +75,12 @@
   {
    "limit": 110.0,
    "mark": "E",
-   "p5": 1.5222229720484592,
-   "p50": 9.659727310869814,
-   "p95": 17.880858216275577,
+   "p5": -4.07777702795154,
+   "p50": 4.059727310869813,
+   "p95": 12.280858216275576,
    "source": "E: the films of air come from textbook formulas",
    "station": "heat",
-   "twin": 9.5,
+   "twin": 3.9,
    "unit": "degC",
    "what": "headroom under the hottest part's limit at 50 degC"
   },
@@ -97,8 +97,8 @@
  ],
  "stage": 1,
  "stamp": {
-  "bench": "163 files of graders@d9f55611731b",
-  "id": "907f034eef3b",
+  "bench": "163 files of graders@d1b87d98727a",
+  "id": "3b91a1402051",
   "inputs": {
    "bench/weights.json": "a7b1d300776e530db00a47b30460f4122faaf63e0ebfafaea2531ddc5074b381",
    "clock/BUILD.bazel": "d581be2686485115a854acefcf3216be10ecd87c7146a081c2e17909f4b2764b",
@@ -111,12 +111,12 @@
    "lifecycle/judge/BUILD.bazel": "64e6d455b0255afce0c965d9e2dbb09bb2ebb6a0f87040ceab77cb9e80b7d8e8",
    "place/BUILD.bazel": "469e463c84956ce1f69149fce269b01ec297df5f8663070b76e393b4fb7784b6",
    "pyjson/BUILD.bazel": "e48f89eb620ef420d8b09969b2d991a3f1d9968785d25ab6b2d458ebb95af711",
-   "requirements/limits/micro-inverter.json": "ef3bd5a77b689eef871d2e72ad0f4ea68a2f0fac456d87b3c5f3d0613279f6cd",
+   "requirements/limits/micro-inverter.json": "f4b09d822cd38909813bc6ee3e84b129681dae22f918fd9cfb3b234aeaa0a55f",
    "requirements/micro-inverter.json": "a0cc094082908a28fcfb03b284e0ad13201c7db788a8b9d4daa0c03128031e58",
    "requirements/specification.json": "7b1da46476db134e6701d016bb22f56bb8c4cd7a50576df2bac43a1563a54a09",
    "spec/core/BUILD.bazel": "dcdf80b2989baad8afbfc5b9612fe3ba0072e98a8feddd417674224fb56481d0"
   },
-  "limits": "requirements/limits/micro-inverter.json@ef3bd5a77b68",
+  "limits": "requirements/limits/micro-inverter.json@f4b09d822cd3",
   "pool": "26 files@d3c4df0bb354",
   "profile": "bc-hydro",
   "proved": {

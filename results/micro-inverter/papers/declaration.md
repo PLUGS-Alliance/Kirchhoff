@@ -7,7 +7,7 @@
 | Model | micro-inverter-250 |
 | Into the house | 250 W at 120 V and 60 Hz. Never more than 3 A, also with a program that has forgotten its limits |
 | From the panel | One panel: 38.6 V open, 9.2 A short |
-| Program | SHA-256 `51f7b850389093428a3707a73f9edb60f6a1f949eeed74a01b4fa515d6d66f8e`, 12904 bytes |
+| Program | SHA-256 `fd97d08c72a6895709bbeaca1e59b73b43b793a1b25704650f70871556e0c695`, 13192 bytes |
 | Settings | BC Hydro's, and no others. They are built into the program and locked in the factory. A unit for another province holds another program, with another hash |
 | Serial number, date, maker | ______________ |
 

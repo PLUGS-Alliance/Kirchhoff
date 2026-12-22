@@ -48,8 +48,8 @@
  ],
  "stage": 2,
  "stamp": {
-  "bench": "163 files of graders@d9f55611731b",
-  "id": "907f034eef3b",
+  "bench": "163 files of graders@d1b87d98727a",
+  "id": "3b91a1402051",
   "inputs": {
    "bench/weights.json": "a7b1d300776e530db00a47b30460f4122faaf63e0ebfafaea2531ddc5074b381",
    "clock/BUILD.bazel": "d581be2686485115a854acefcf3216be10ecd87c7146a081c2e17909f4b2764b",
@@ -62,12 +62,12 @@
    "lifecycle/judge/BUILD.bazel": "64e6d455b0255afce0c965d9e2dbb09bb2ebb6a0f87040ceab77cb9e80b7d8e8",
    "place/BUILD.bazel": "469e463c84956ce1f69149fce269b01ec297df5f8663070b76e393b4fb7784b6",
    "pyjson/BUILD.bazel": "e48f89eb620ef420d8b09969b2d991a3f1d9968785d25ab6b2d458ebb95af711",
-   "requirements/limits/micro-inverter.json": "ef3bd5a77b689eef871d2e72ad0f4ea68a2f0fac456d87b3c5f3d0613279f6cd",
+   "requirements/limits/micro-inverter.json": "f4b09d822cd38909813bc6ee3e84b129681dae22f918fd9cfb3b234aeaa0a55f",
    "requirements/micro-inverter.json": "a0cc094082908a28fcfb03b284e0ad13201c7db788a8b9d4daa0c03128031e58",
    "requirements/specification.json": "7b1da46476db134e6701d016bb22f56bb8c4cd7a50576df2bac43a1563a54a09",
    "spec/core/BUILD.bazel": "dcdf80b2989baad8afbfc5b9612fe3ba0072e98a8feddd417674224fb56481d0"
   },
-  "limits": "requirements/limits/micro-inverter.json@ef3bd5a77b68",
+  "limits": "requirements/limits/micro-inverter.json@f4b09d822cd3",
   "pool": "26 files@d3c4df0bb354",
   "profile": "bc-hydro",
   "proved": {
