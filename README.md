@@ -20,7 +20,7 @@ Everything below is the twin's own calculation. Nothing has been measured on a r
 
 **What the first Bench run showed (20 December).** Four models answered, each with two retries. No first answer passed. The models were near complete on every answer (95 to 100 % of the brief) but broke hard physical limits: a relay closing at the mains peak, a surge past the parts' rating, noise over the limit, voltage left on the plug's blades. After two retries, two of four passed every gate. Each model had one run, and the harness was mended while they answered, so read the order with care.
 
-**The reference does not pass yet.** In the reference run of 21 December, PLUGS's own design fails one gate, the Hydro-Québec island trip, so it scores 0.50 of 1. The Bench is meant to be hard.
+**The reference passes since the evening of 21 December.** In the reference run earlier that day, PLUGS's own design failed one gate, the Hydro-Québec island trip, and scored 0.4993 of 1. Its page is kept as that run found it. The control code was then mended (gap 28 in [`GAPS.md`](GAPS.md)), and the last full run passes 41 of 41 station runs, so the same sum gives 0.9993. The test of that gate changed the same day too, but the change is not why it passes: the mended program passes the old form as well, with the same 2 of 516 healthy runs cut off, 0.39 % of the 0.5 % allowed. Those two take an instant step of the frequency, which is still open. So is one more test, outside the 41: a jump of the mains on the chip's model under Hydro-Québec, where 2 of 216 healthy steps are cut off, 0.93 %. All of it is a simulation: nothing has been built or measured.
 
 ## What is here
 
@@ -97,7 +97,7 @@ A miss is a bad board that passes. A false alarm is a good board that is refused
 | `score_shapes`: random pairs near their limit | 1,000 | 1,000 | 0 | 1 | 0.999 |
 | `score_boards`: the example turned, mirrored and moved, and with one fault put in | 36 | 52 | 0 | 4 | 0.889 |
 | `score_nudged`: the example with mains plates nudged at random | 300 | 300 | 0 | 0 | 1.000 |
-| `planted.py`: harmless changes to the proved code, and bugs in it | 13 | 31 | 0 | 2 | 0.846 |
+| `//planted:proofs`: harmless changes to the proved code, and bugs in it | 13 | 31 | 0 | 2 | 0.846 |
 | `kicad.py`: tracks on either side of where the server draws the line, judged by KiCad | 17 | 13 | 0 | 2 | 0.882 |
 
 The four `score_` sets are tests in `//server_tests:tries_test`. Their labels don't come from the server. They were worked out apart from it, from the distances, widths and joints, and are recorded with each board, and `server_tests/src/label.rs` works each one out again. A good board that is turned stays good. They do rest on our reading of the rules. The version that refuses every board scores 0 there. No such score covers the wiring and voltage checks yet: the refusals' tries have one good schematic, and the score sets have a few faults of that kind.
@@ -136,7 +136,7 @@ bazel test --disk_cache=$HOME/.cache/kirchhoff-disk-cache //server_tests:tries_t
 This tries what an agent might get wrong, each refused by name, and scores the checks on the four sets above: in process, on the server's own session, and through the built server over its pipe. `server_tests/README.md` says what each checks.
 
 ```bash
-bazel build //board:board.dev //circuit:circuit.dev && python3 tests/planted.py
+bazel build --disk_cache=$HOME/.cache/kirchhoff-disk-cache //board:board.dev //circuit:circuit.dev //planted:proofs && bazel-bin/planted/proofs
 ```
 
 ```bash

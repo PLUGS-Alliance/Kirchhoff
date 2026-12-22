@@ -2,7 +2,7 @@
 //!
 //! `twin DEVICE.json STATION [OUT [FIRMWARE]]` runs one station, writes what it found to the folder `OUT`, and prints it in
 //! short. The answer is in the exit code: 0 for a pass, 1 for a fail, 2 if the station couldn't work. `FIRMWARE` is a folder
-//! that `firmware/build.py` made. With it, the chip with that program gives the orders in the rig. Without it, the control
+//! that `//firmware_build:build` made. With it, the chip with that program gives the orders in the rig. Without it, the control
 //! code does, as Rattle compiles it for this computer.
 //!
 //! `DEVICE.json:PROFILE` reads the file under one of its settings profiles, such as `devices/micro-inverter.json:hydro-quebec`.
@@ -86,6 +86,7 @@ fn station(device: &Device, name: &str, out: &str, firmware: &str) -> Result<boo
         "trip-healthy" => trip::healthy(device, out, 10000, firmware),
         "trip-healthy-quick" => trip::healthy(device, out, 1000, firmware),
         "trip-healthy-trace" => trip::healthy_traced(device, out, 10000, firmware),
+        "trip-healthy-trace-quick" => trip::healthy_traced(device, out, 1000, firmware),
         "trip-island-trace" => trip::island_traced(device, out, firmware),
         _ => Err(format!("there is no station {}", name)),
     }

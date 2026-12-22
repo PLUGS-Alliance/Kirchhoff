@@ -1,7 +1,8 @@
 # spec: the specification port, in Rattle
 
 What a design is graded against, kept apart from the design and from the grader. This is the Rattle port of
-`bench/spec.py`, and it prints what that prints. See `ENGINE.md` for the three inputs that meet when a design is graded,
+`bench/spec.py`, and it prints what that printed. `bench/spec.py` was retired on 21 December 2026, with the full run's
+Python that imported it (`BENCH-IN-RATTLE.md`); its last version is in git's history. See `ENGINE.md` for the three inputs that meet when a design is graded,
 and `DATA-MODEL.md` (on `whole-bench`) for the ports and adapters.
 
 ```
@@ -35,7 +36,7 @@ commit is refused. Without PLUGS's repository, `check` refuses and the other com
 `not checked: no copy of PLUGS's repository` into what it writes.
 
 **The limits file.** Where it is, `requirements/limits/CLASS.json` from the repository's root, is the port's to say:
-`bench/spec.py`'s `limits_path(cls)` and `spec_pinned::limits_path(class)`. The stamps of the stages and the engine's disk
+`spec_pinned::limits_path(class)` (and `bench/spec.py`'s `limits_path(cls)`, until 21 December 2026). The stamps of the stages and the engine's disk
 adapter ask there; none builds the path itself. It must say, under `of`, that it was read from a file the pin names,
 with the pin's sha256 for it. Otherwise it is refused.
 
@@ -136,8 +137,7 @@ tested in `src/tests.rs` and side by side with the Python.
 2. **An amount's value as exact arithmetic.** It is a double today, as in Python. The `units` crate holds amounts as
    whole steps; a limit could be read there, exactly, with the double kept only for the comparison with Python.
 3. **SHA-256 against FIPS 180-4 as a proof** (see `sha256/README.md`).
-4. **The callers.** The grading group's Python went on 21 December 2026, and the engine, `classspec/` and `place/`
-   read this port. `bench/spec.py` stays only for the full run's Python, which imports it (`bench/stations.py`,
-   `bench/judge.py`, `firmware/build.py`, `tests/carry.py`, `tests/firmware.py`, `tests/stations.py` and
-   `tests/control.py`); it goes with them.
+4. **The callers.** Done on 21 December 2026: the grading group's Python and the full run's went that day, and with
+   them `bench/spec.py`. The engine, `classspec/`, `place/`, //fullrun, //firmware_build, //spoil and //planted read
+   this port.
 5. **The adapter's proof.** It starts `git` through `//run`, which no proof covers (see `run/README.md`).

@@ -1,0 +1,11 @@
+{
+  "station": "trip-hydro-quebec",
+  "verdict": "fail",
+  "says": "the longest of 5304 islands lived 1586.7 ms",
+  "findings": [
+    {"on": ["net:LG"], "what": "longest island", "value": 1586.73, "limit": 2000, "unit": "ms", "sense": "at most", "holds": true},
+    {"on": ["net:LG"], "what": "runs on bad mains that went on for too long", "value": 0, "limit": 0, "unit": "%", "sense": "at most", "holds": true},
+    {"on": ["device"], "what": "healthy mains that cut the inverter off", "value": 0.775, "limit": 0.5, "unit": "%", "sense": "at most", "holds": false},
+    {"on": ["net:LF"], "what": "distortion of the current at full load", "value": 3.966, "limit": 5, "unit": "%", "sense": "at most", "holds": true}
+  ]
+}

@@ -1,5 +1,5 @@
 {
-  "about": "Facts that the control board's rules (bench/small.py, gates/src/small.rs and trace.rs) take for granted, where no sheet in the device file says them.",
+  "about": "Facts that the control board's rules (gates/src/small.rs and trace.rs; bench/small.py until 21 December 2026) take for granted, where no sheet in the device file says them.",
   "gate_charge": {"about": "C: what a gate takes at 12 V. A fet-low of 200 V, a fet-high of 600 V.", "fet-low": 65e-9, "fet-high": 25e-9, "fet-small": 2e-9},
   "ties": {"about": "ohm: a resistor of this or less joins two grounds", "value": 1.0},
   "people": {"about": "A: what may leak to somebody's hand, for equipment with a plug", "value": 0.5e-3},

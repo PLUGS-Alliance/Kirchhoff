@@ -1,9 +1,10 @@
 # fullrun
 
 The whole run of the twin in Rattle: tests/carry.py, tests/keep.py and tests/spice.py. The twin, rustc and Docker are
-started through //run. Nothing here re-implements the twin.
+started through //run. Nothing here re-implements the twin. The three Python scripts were retired on 21 December 2026,
+once these had matched them on a full run (below, and `BENCH-IN-RATTLE.md`); their last version is in git's history.
 
-| Target | Python | What it does |
+| Target | Python, until 21 December 2026 | What it does |
 |---|---|---|
 | `//fullrun:carry` | tests/carry.py | `carry TWIN OUT [--quick]`: the micro-inverter through every station, in order, ending in the verdict on the trip |
 | `//fullrun:keep` | tests/keep.py | `keep CARRIED STATIONS RESULTS`: the run put into the results the repository keeps |
@@ -33,8 +34,10 @@ Code holds methods; files hold facts. Each fact these scripts held as a literal 
 
 - **tests/run.json holds carry's plan, and carry.py does not read its steps.** Making carry.py interpret the plan would
   rewrite it, and it is the reference the port is checked against. So the steps have two copies until the Python goes;
-  then the file is the only one. keep.py and spice.py do read the file: their change was a swap of constants. carry.py
-  reads the verdict's block (21 December 2026, the second pass): a swap of constants in its last print.
+  then the file is the only one. keep.py and spice.py did read the file: their change was a swap of constants. carry.py
+  read the verdict's block (21 December 2026, the second pass): a swap of constants in its last print. The Python went
+  on 21 December 2026, so tests/run.json is now the one copy of the plan; `golden/run.json` is the copy that the golden
+  test holds to carry.py's commands, as it was that day.
 - **Stations named by each step.** `trip-deep-short` serves `trip`, `trip-deep-motor-short` serves `house` (it is a
   motor's short in the harder house), `heat-deck` and `heat-answer` serve `heat`, `circuit-decks` serves `circuit`. A
   step whose station is not in bench/stations.json stops the run before it starts.
@@ -91,7 +94,13 @@ processes run at once.
 | keep on a folder whose station did not finish | refuses before it writes; keep.py writes two files, then stops on `KeyError` |
 | spice on two decks | the same Docker commands, the same lines but seconds, the same answers but the date |
 
+Again on 21 December 2026, before the Python went, on that day's full run (a6bcdcf, made by `carry`; 40 of 41 stations
+passed, and Hydro-Québec's quick trip failed): keep.py and `keep` on its folder, with the circuit stations' folder of
+each language, wrote the same 20 files byte for byte (the factory folder's among them), printed the same line and ended with 0, with nothing on stderr. spice.py
+and `spice`, each on a copy of the run's 6 decks, printed the same lines but the seconds, and wrote the same answers
+but ngspice's `Date:` line (12.6 GB of them). carry itself was not run in Python that day: its plan is held to carry.py's
+commands by the golden test.
+
 ## Not done yet
 
-- carry.py does not read the steps of tests/run.json (see above).
 - No `bazel test` runs the adapters themselves; their check against the Python is by hand.

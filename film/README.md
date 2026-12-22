@@ -53,7 +53,7 @@ A device with no 3D picture still loads: its parts are drawn as blocks from thei
 ## What it rests on
 
 - `scale/` is copied from the branch `simulation-at-scale`, commit 815df6d, with one name changed: the heat pump's `wait` is `rest`, so that `//once` does not take it for the mains' wait.
-- The program's image was built from this branch: 13,176 bytes. `results/micro-inverter/release.json` records 12,904 bytes and other hashes for four source files, so that record is older than the sources.
+- The film's runs were made at f5eccb9, with that commit's program of 13,176 bytes. The control code was mended after it (gap 28), and the program is now 13,192 bytes, as `results/micro-inverter/release.json` records. The film has not been recorded again with it.
 - `runs/start-pins.csv` leaves out the bridge's four switches, whose beat over five minutes would be 36,000 rows. `runs/full-pins.csv` has them for a quarter of a second.
-- The device in the film does not pass every gate yet: it fails the Hydro-Québec island trip (see the root `README.md`).
+- The device in the film, with its program of f5eccb9, fails one gate, the Hydro-Québec island trip, and the film's last words say so. With the mended program it passes (see the root `README.md`), so those words hold for the film's program and not for today's.
 - On the street, the made solar, the batteries and the made inverter's voltage response of `scale/` are taken out. Only the device's own power and its own high-voltage trip are left. It did not trip.

@@ -100,7 +100,7 @@ Each port is merged into `whole-bench` only once it gives the Python's results o
 | `deck.py`, `judge.py`, `stations.py`, `solve.py` | `circuit_stations/`, `fft/`, `solver/` | merged (cc79416) | every finding on the reference, the device and nine hand-ins, judged from the same ngspice answers; rechecked on two | the FFT's indices stay in bounds; a station passes exactly when all its findings hold |
 | `classspec.py`, `scorecard.py`, `stations_table.py` | `classspec/` | merged (9725c49) | every kept design and the profiles' kept results, byte for byte with the stamp swapped | a held ratio lies in its bounds for any binary64; over the reals, a failed gate gives 0, a design best on every figure scores 1, the index never falls as a figure improves |
 | the rename of *room* to station | all | merged (9e92dc7) | 24 of 24 Bazel test targets; stages equal | every proof still proves |
-| `tests/carry.py`, `stations.py`, `keep.py`, `firmware.py`, `control.py`, `planted.py`, `spice.py`, `bench/compare.py`, `firmware/build.py` | `fullrun/`, `firmware_build/`, `firmware_planted/`, `planted/`, `spoil/`, `compare/`, `pypath/` | merged (3b3fb9f) | a quick run starts the same 44 twin, 3 rustc and 6 Docker calls and writes the same files, dates and seconds aside; keep on the full run of 49ec1ff gives the same files and lines (rechecked); the guard's two specification faults refused by proof in both | each profile's step runs exactly once; the run passes exactly when every code is 0; keep names exactly the failing stations |
+| `tests/carry.py`, `stations.py`, `keep.py`, `firmware.py`, `control.py`, `planted.py`, `spice.py`, `bench/compare.py`, `firmware/build.py` | `fullrun/`, `firmware_build/`, `firmware_planted/`, `planted/`, `spoil/`, `compare/`, `pypath/` | merged (3b3fb9f); `firmware/release.py` ported on branch `retire-fullrun`, where the Python was retired on 21 December | a quick run starts the same 44 twin, 3 rustc and 6 Docker calls and writes the same files, dates and seconds aside; keep on the full run of 49ec1ff gives the same files and lines (rechecked); the guard's two specification faults refused by proof in both | each profile's step runs exactly once; the run passes exactly when every code is 0; keep names exactly the failing stations |
 | `materials/`, `bench/faults/`, `bench/test.py` | `checks/`, `faults/`, and `#[test]`s beside the crates they test | merged (b42dfa9) | the faults' 156 devices and refusals, prompts and kept files; the materials check on 152 devices; 13 of `bench/test.py`'s 14 tests and all 8 of `materials/test.py`'s, each shown to fail with its Python twin | each planted edit changes exactly what its row says; the check's word and list tests |
 | `tests/refusals.py`, `tests/score.py` | `server_tests/`: in process on the server's own session, and the built server over its MCP pipe | merged; the server's session and the refused calls on branch `server-session`; the Python retired on 21 December (branch `retire-server-tests`) | 165 refusal checks, refusals.py's 55 servers' requests and answers and 2,878 boards equal to the Python, again on the day it went; each recorded label worked out again; each of 19 planted faults fails both | a refused call leaves the server's own session unchanged and a call adds at most one line to its log; the score is score.py's formula and never above 1 |
 | `tests/kicad.py`, `kicad_read.py`, `client.py` | stay Python | KiCad reads the released board only through its own Python module, `pcbnew`; a reader of our own would defeat the check. `client.py` is how `kicad.py` speaks to the server | | |
@@ -135,8 +135,8 @@ The stamp: the Rattle stamp adds the profile, the inputs and whether the grader 
 | --- | --- | --- | --- |
 | Viewer, papers, materials | `viewer/*.py`, `papers/build.py`, `materials/*.py` | `viewer_build/`, `papers_build/`, `checks/` | nothing: retired on 21 December, below |
 | Stages | `stages/*.py` | `place/`, `lifecycle/`, `worlds/`, `draw/` | nothing: retired on 21 December, below. The four files kept for the grading group's Python went with it |
-| Full run | `tests/carry.py`, `stations.py`, `keep.py`, `firmware.py`, `planted.py`, `spice*.py`, `bench/compare.py`, `bench/stations.py`, `deck.py`, `solve.py`, `judge.py`, `firmware/*.py` | `fullrun/`, `circuit_stations/`, `firmware_build/`, `firmware_planted/`, `compare/`, `spoil/` | the guard's band fix (`tests/control.py`) |
-| Grading and tools | `bench/score.py`, `grade.py`, `ask.py`, `mcp.py`, `keep.py`, `spec.py`, `classspec.py`, `scorecard.py`, `stations_table.py`, `complete.py`, `small.py`, `family.py`, `faults/faults.py`, `review/check.py`, `runs/log.py` | `engine/`, `spec/`, `classspec/`, `gates/`, `family/`, `faults/`, `ask/`, `keep/`, `loopcheck/`, `runlog/` | nothing: retired on 21 December, below. `spec.py` and `small.py` stay for the full run's Python and go with it |
+| Full run | `tests/carry.py`, `stations.py`, `keep.py`, `firmware.py`, `planted.py`, `control.py`, `spice.py`, `bench/compare.py`, `stations.py`, `deck.py`, `solve.py`, `judge.py`, `small.py`, `spec.py`, `firmware/build.py`, `release.py` | `fullrun/`, `circuit_stations/`, `gates/`, `spec/`, `firmware_build/`, `firmware_planted/`, `planted/`, `compare/`, `spoil/` | nothing: retired on 21 December, below. `tests/spice_inside.py` stays (below) |
+| Grading and tools | `bench/score.py`, `grade.py`, `ask.py`, `mcp.py`, `keep.py`, `spec.py`, `classspec.py`, `scorecard.py`, `stations_table.py`, `complete.py`, `small.py`, `family.py`, `faults/faults.py`, `review/check.py`, `runs/log.py` | `engine/`, `spec/`, `classspec/`, `gates/`, `family/`, `faults/`, `ask/`, `keep/`, `loopcheck/`, `runlog/` | nothing: retired on 21 December, below. `spec.py` and `small.py` stayed for the full run's Python and went with it |
 | The Bench's tests | `bench/test.py` | `#[test]`s, and live tests over the tree for facts written once (`//once:live_test`) and the kept scorecard (`//classspec:scorecard_live_test`) | nothing: retired on 21 December, below |
 | The server's tests | `tests/refusals.py`, `score.py`, `server_tests/write_tries.py`: **retired 21 December**. `tests/client.py` stays (below) | `server_tests/` | done. On that day's tree: 165 refusal checks with the same names and order, and every request byte for byte; each of the 2,878 boards with the same verdict, and the score 0.889; every file `write_tries.py` writes the same bytes as recorded. 25 planted faults, each failing a Rattle test. score.py's draws stay as recorded data, see `server_tests/README.md` |
 | Goldens and trials | `spoil/make_goldens.py`, `spoil/check/`, `control/trials/seven.py`, `example/switched_load.py`: **retired 21 December** | the goldens they made, kept as data; `//control/trials:seven`; `//example:switched_load` | nothing: retired on 21 December, below |
@@ -145,7 +145,7 @@ What stays in Python, and why:
 
 - `tests/kicad.py` and `tests/kicad_read.py`: KiCad's files are read only through KiCad's own Python module, `pcbnew`. Rattle can't load it.
 - `tests/client.py`: the MCP client that `tests/kicad.py` speaks to the server through. Nothing else uses it: the example went to Rattle on 21 December.
-- `bench/spec.py` and `bench/small.py`: the full run's Python imports them (`bench/stations.py`, `judge.py`, `firmware/build.py`, `tests/carry.py`, `tests/firmware.py`, `tests/stations.py`, `tests/control.py`). They go with it. Their twins, `//spec` and `gates/`'s `small`, are what every Rattle reader uses.
+- `tests/spice_inside.py`: it runs inside KiCad's image, where //solver:docker starts it, and loads ngspice's shared library (`libngspice.so.0`) through Python's `ctypes`. The image has no `ngspice` program and no Rattle; the image's own Python is what can drive the library. engine/engine.json's `adapters.solver` names it.
 
 ### Viewer, papers and materials: retired on 21 December
 
@@ -458,6 +458,8 @@ Left as they are, in files that other work owns or that are records:
 - `bench/small.py`: the control board's rules in Python. `bench/stations.py` imports it for the `small` station; it
   goes with the full run's Python. `gates/`'s `small` is its twin.
 
+Both went later the same day, with the full run's Python ("Full run: retired on 21 December", below).
+
 #### The kept results, made again with the Rattle twins
 
 On the final tree (8fb659f), each kept result was made again by its twin:
@@ -510,7 +512,8 @@ hashes, because the notes in `bench/faults/*.json` and `bench/weights.json` now 
   went: the hash no longer has to equal the Python's.
 - **The faults' `run` went without a twin.** It had not worked since `bench/stations.py` lost `SHARES` (29273fd), so
   nothing that worked was lost. `//faults:cli run` says it is not ported; a `run` over `//engine:grade` is the next step.
-- **`bench/spec.py` and `bench/small.py` stay** while the full run's Python imports them (above).
+- **`bench/spec.py` and `bench/small.py` stay** while the full run's Python imports them (above). They went with it,
+  later the same day.
 
 ### Goldens and trials: retired on 21 December
 
@@ -585,3 +588,144 @@ When branch `hq-band` merges: it gives each band of the guard its own count, so 
 design. Name the new fields there, and make its `allowed` the specification's again. The trial then counts the guard
 of 21 December, whose states are the product of five counts, so its table will not be the one in `control/README.md`,
 which `hq-band` says is the guard of 20 December. That paragraph of the README is changed on both branches. Done on `hq-band` after it merged `whole-bench`: `key` names the five counts, `allowed` gives `far`, and the trial asks `EachTrips` as restated and `Stays` too. At far 3, near 6, above 4, aside 8, sag 2 and wait 5 the machine has 169 states and 198,744 copies; `control/README.md` gives the table.
+
+### Full run: retired on 21 December
+
+Sixteen files went: `tests/carry.py`, `keep.py`, `spice.py`, `stations.py`, `firmware.py`, `planted.py` and
+`control.py`; `bench/compare.py`, `stations.py`, `deck.py`, `judge.py`, `solve.py`, `small.py` and `spec.py`; and
+`firmware/build.py` and `release.py`. `bench/` and `firmware/` hold no Python now. One file of the group stays, `tests/spice_inside.py`
+(below).
+
+The full run: `bazel-bin/fullrun/carry bazel-bin/twin/twin out/full` on a6bcdcf, the tree merged with whole-bench at
+4d30b5e (gap 28's guard, today's device, the firmware at 13,176 bytes). It took 59 minutes, with the machine's load
+between 30 and 120 from other runs, and 40 of 41 stations passed. Hydro-Québec's full trip failed: the longest of 5,304
+islands lived 1,586.7 ms, where 2,000 are allowed, but 4 of 516 runs on healthy mains were cut off (2 in "notches and
+ringing", 2 in "as long as the profile's tables ask"), as whole-bench's run log says at 09e9ae9; branch `hq-jump` works on it. Two runs before it,
+on 94bc019 and on b531751, went stale when whole-bench moved, and were deleted; their logs stayed in `out/`.
+
+Every later step was then run twice on that run's output, once in Python and once in Rattle, one after the other.
+The Python ran under CPython 3.11.3 with numpy 2.4.1, the Rattle as Bazel built it on the same tree.
+
+| Python | Its twin | Shown equal on |
+| --- | --- | --- |
+| `tests/carry.py` | `//fullrun:carry` | the run itself was made once, by `carry`. Its plan is held to carry.py's commands, for the quick and the full run, by `//fullrun/core`'s golden tests, which pass on this tree. `fullrun/core/src/golden/run.json` now differs from `tests/run.json` only in `about` |
+| `bench/stations.py`, `deck.py`, `judge.py`, `solve.py`, `small.py` | `//circuit_stations/cli:stations` (`small` from `gates/`) | the device file of the run: `stations --cache` solved its 64 decks in Docker; then the Python judged the same device with a stand-in `docker` that answered from that cache by the deck's sha256, and all 64 of its decks were there, so the decks were the same bytes. The 9 lines printed the same but the Python's seconds at each line's end; `stations.json` equal as parsed JSON, keys in order, with each station's `seconds` masked (the Rattle writes one line, the Python an indent of 1); both exit 0, nothing on stderr but the Rattle's line of decks not yet cached |
+| `tests/keep.py` | `//fullrun:keep` | the run's folder, with each language's stations folder: the same 20 files byte for byte, the same line (44 stations with figures, 621 figures, failing trip-hydro-quebec), exit 0, nothing on stderr. Across the two stations folders only `findings.json`'s `seconds` differ |
+| `tests/spice.py` | `//fullrun:spice` | a copy of the run's 6 decks each (5 of the circuit check, the heat's): the same lines but the seconds; the same answers but ngspice's `Date:` line, 12.6 GB of them, compared byte for byte after the header |
+| `bench/compare.py` | `//compare:compare` | the run's circuit folder, each solving with Docker: `compare.cir` byte for byte; `compare.raw` the same but `Date:` (1,058,996,224 bytes after the header); the 12 lines the same; `compare.json` the same but `seconds`. Then each given the same `compare.raw`: the lines the same, and `compare.json` byte for byte |
+| `tests/stations.py` | `//spoil:spoil` | each of the four groups, on its own copy of the run's folder (without ngspice's answers, but the circuit group's), with the real twin and Docker: the same lines (21, 19, 13 and 11) but the copy's folder in one line of the circuit group's, the same exit (1 for the schematic group, which misses the output diode the wrong way round in both; 0 for the others), nothing on stderr, and the copies left the same, file for file. The three noise cases draw other values, by design (`spoil/README.md`), and get the same verdicts |
+| `tests/firmware.py` | `//firmware_planted` | four filters, one after another, with the real twin and rustc: `crystal` (3 cases, then a case whose text is no longer in the board stops both), `half a second` (a case no longer in the device stops both), `wait cut` (refused by the build in both) and `built at level 1` (a sound build through the firmware station and the quick trip, passed in both). The same lines, standard error and exit status, and the same files byte for byte: 28, 3, 15 and 26 |
+| `tests/planted.py` | `//planted:proofs` | every case, with the real proof trials of `//board:board.dev` and `//circuit:circuit.dev`: the same 61 lines byte for byte (31 bugs, 13 harmless changes, 4 checkers too strict; 0 missed, 2 false alarms, score 0.846), nothing on stderr, exit 0 |
+| `tests/control.py` | `//planted:control` | on a clean clone of a6bcdcf, with the real bazel, proofs, twin and stations: the code as it is, and two faults, one new with `control.mean` ("the mean of a block taken as a half-cycle", refused by `relay-quick`) and one that changes the specification too ("a far reading allowed as many as one under low", refused by the proof and by `relay-quick`). The same 4 lines byte for byte, nothing on stderr, exit 0; `control-planted.json`, `device.json`, the code as it is and the stations' findings byte for byte; the copies of the repository file for file, but Bazel's own links |
+| `firmware/build.py` | `//firmware_build:build` | a build of today's firmware, each into the same folder in turn: the same 14 files byte for byte (`firmware.bin` of 13,176 bytes, `symbols.json`, `release.json`, the composed device and the sources), the same line, exit 0. Before the merges, on 94bc019, also an error path and a build at level s |
+| `firmware/release.py` | `//firmware_build:release` (new) | both against the run's own record, each building twice with a library of its own, built afresh: the same line, `PASS` with the record's sha256 (54710bb0…), nothing on stderr, exit 0. On 94bc019, against the kept record: the same `PASS` line; and `-h`, no arguments and a missing record alike. The verdict's `FAIL` lines are tested on release.py's own answers (below) |
+| `bench/spec.py` | `//spec:spec` | on a6bcdcf, byte for byte, output and error and exit status: `check`, `profiles`, `limits` for each of the four profiles and with none, `limits` of an unknown profile (1), `compose` with no paths (1), and `compose` of the device for each profile and none (the same line with the folder's name masked, the same file). Writing over a folder ends with 1 in both; the Python with a traceback, the Rattle with a line. Its help text differs, as `spec/README.md` says |
+
+The masks, and no others: the seconds a step took (in printed lines and in `seconds`), ngspice's `Date:` line,
+the scratch folder's name in a printed line, and the indent of `stations.json`.
+
+#### The check ported
+
+Only `firmware/release.py` had a check that no Rattle program made: the verdict on two builds and the record (`PASS`,
+or `FAIL` with the sources that differ). It is `firmware_build::release::verdict`, tested by
+`a_release_is_judged_as_release_py_judges_it` on release.py's own answers to 8 cases. The other Python checks already
+had their twins' words: carry's verdict, keep's refusal of a path, the build's refusals, spoil's unknown edits,
+firmware_planted's and planted's tallies. Faults planted in a scratch clone, `bazel test //firmware_build/core:all`:
+
+- the check that two builds on this computer agree, taken out: the test failed (two builds that differ got `PASS`);
+- `sources_that_differ` made to find no difference: the test failed (it named `main.rs` alone, where release.py names
+  `main.rs`, `old.rs` and `wave.rs`).
+
+Each passed again when the fault was taken out.
+
+#### The callers switched
+
+- `README.md`: the row of planted proof faults and its command run `//planted:proofs`.
+- `bench/README.md`: the circuit stations alone are `bazel-bin/circuit_stations/cli/stations`; the table of files names
+  `circuit.json` and `compare.json` where it named the `.py` files. No Python is left in `bench/`.
+- `twin/README.md`: the full run is `//fullrun:carry`, the spoiled cases `//spoil`, the firmware's faults
+  `//firmware_planted` and the control's `bazel-bin/planted/control`.
+- `firmware/README.md`, `renode/README.md`, `renode/check.sh`, gap 23 in `GAPS.md` and the `how` of
+  `requirements/micro-inverter.json`: `//firmware_build:build` and `:release`.
+- `control/README.md`: the paragraph of planted faults names `//planted:control` and its command.
+- `ENGINE.md`, `DATA-MODEL.md`, `GAPS.md`, `faults/README.md`, `family/README.md`, `gates/README.md` and
+  `spec/README.md`: the Specification is `spec/`; the limits file's home is `//spec/pinned` alone; the recipe of
+  `gates/tests/limits.json` says it stands as data, checked against `bazel-bin/spec/spec limits` (its 54 limits, value
+  for value), and so does the file's own `about`; the gates' table of files lists the Rattle readers.
+- The READMEs of the twins (`fullrun/`, `circuit_stations/`, `compare/`, `solver/`, `spoil/`, `firmware_build/`,
+  `firmware_planted/`, `planted/`, `spec/`, `gates/`): the Python is retired, and what the twin was shown equal on.
+- The `about` of `tests/run.json`, `spoiled.json`, `firmware-faults.json`, `proof-faults.json` and
+  `control-faults.json`, of `bench/circuit.json`, `compare.json` and `board.json`, of `firmware/build.json` and of
+  `family/pins.json`: the Rattle reads the file, and the Python did until 21 December.
+- `engine/engine.json`: the graders lose `bench/*.py`, which matches no file now.
+- `once/once.json`: the homes of "where the limits file is" lose `bench/spec.py`.
+- `twin/src/main.rs` and `soc.rs`: the program's folder is what `//firmware_build:build` makes, in two comments and in
+  the twin's message when the folder can't be read.
+
+No BUILD file or test ran the Python.
+
+#### What stays in Python, of this group
+
+- `tests/spice_inside.py`: the half of //solver:docker that runs inside KiCad's image. It loads ngspice's library,
+  `libngspice.so.0`, through Python's `ctypes`, since the image has no `ngspice` program; the image's own Python is
+  what is there to load it. A Rattle program in its place would have to be built for the image's C library and load
+  ngspice's at run time; none exists, so there is no twin to match. `engine/engine.json`'s `adapters.solver` names it.
+
+#### Left as they are
+
+- Comments in the Rattle code and BUILD files that say which Python a file was ported from, and the `sources` of the
+  JSON files: that is where they came from.
+- The goldens that hold the Python's own outputs (`fullrun/core/src/golden/`, `planted/core/src/golden/`,
+  `spoil/core/src/golden.rs`, the frozen copies of `circuit.json`): data, as the earlier groups left theirs.
+- The `about` of `devices/micro-inverter.json`, which names `bench/spec.py`: the device file is every station's input
+  and the firmware's, so a change would come after the run that the comparisons rest on.
+- The first comment of `firmware/src/main.rs`, which says `build.py` takes the control code from the crate: the file
+  is a source of the image, and `release.json` holds each source's hash, so changing it changes the record.
+- The program names in the usage lines of `//firmware_build:build` and `:release` when no name is given (`build.py`,
+  `release.py`), as argparse printed them.
+- Dated records: the notes in `DATA-MODEL.md`, the runs that `control/README.md` records, the renames in `STATIONS.md`,
+  each README's paragraphs of what was checked on which day, `results/` and `runs/`.
+
+#### The calls made, and why
+
+- **The run that counts is the one on a6bcdcf.** Two runs before it, on 94bc019 and on b531751, went stale as
+  whole-bench moved (today's device, then gap 28's guard). Their folders were deleted, 12 GB each; their logs are in
+  `out/`. Hydro-Québec's failure was left as it is, as asked: both languages were compared on it.
+- **Every step ran one after the other, each language after the other**, from scripts in the session's scratchpad, not
+  in the repository, writing there or in `out/`, never in `results/` or `runs/`.
+- **The circuit stations were compared through a cache and a stand-in `docker`.** The Rattle solved each deck and kept
+  the answer by the deck's sha256; the Python's stand-in answered from that cache, and logged each deck. A deck of the
+  Python's that differed by one byte would have missed the cache; none did. So the decks were compared byte for byte,
+  and the judging on the same answers, with ngspice run once instead of twice.
+- **ngspice's answers were compared past their header, with `Date:` masked.** The date is ngspice's clock. The numbers
+  after the header were compared byte for byte, 12.6 GB for spice and 1.06 GB for compare.
+- **spoil's copies leave out ngspice's answers**, but the circuit group's, which spoils them in place: eight copies of
+  12 GB would not fit.
+- **control was compared on a clean clone of the same commit.** Both programs copy the repository they run in, and the
+  worktree's `out/` held the 12 GB run. It ran on the code as it is and two of the 45 faults, since each case builds a
+  twin in its own copy and runs the stations: one new with `control.mean`, and one that changes the specification
+  too, so that both ways of refusing (a proof, a station) were taken.
+- **firmware_planted on four filters**, not all 53 cases: each case builds the image and runs the firmware station and
+  the trip, minutes to an hour each. The four take a fault caught by the station (`crystal`), a case that no longer
+  fits (`half a second`), a fault refused by the build (`wait cut`) and a sound build at another level that runs both
+  stations (`built at level 1`).
+- **release was held to the full run's own record**, `out/full/firmware/release.json`, not to the kept
+  `results/micro-inverter/release.json`: the kept record is of the firmware before gap 28's merge, and the kept results
+  are remade after the merge.
+- **release builds in its own process**, through the same `build` as the command line, where release.py started
+  `python3 firmware/build.py` twice. A build that fails ends `release` with the build's own message and 1, where
+  release.py ended with a traceback of `CalledProcessError`. The verdict's lines are release.py's.
+- **The record's default is data**: `firmware/build.json`'s `release.record`, where release.py held the path in code.
+- **release takes its temporary folder from //planted**, which already made one as Python's `tempfile` does, rather
+  than a third copy of that code.
+- **The chip's Rust library was copied** into this worktree's `out/rust-for-the-chip` from whole-bench's (built for the
+  run of 49ec1ff), so the run didn't build it again. Both languages' builds read the same cache; release builds two of
+  its own, afresh, in both.
+- **`bench/*.py` leaves the graders' list**, as `stages/*.py` did: no file matches it.
+- **The kept results were not made again.** The stamp hashes the graders: they lost bench's seven `.py` files, and
+  `bench/board.json`, `bench/circuit.json`, `engine/engine.json` and `twin/src` changed. So the kept stamps are older
+  than what they are made from, and `//classspec:scorecard_live_test` says so. The kept results are remade once this
+  branch is merged.
+- **`tests/spice_inside.py` stays** (above). It is not a twin of anything: it is the solver's half inside the image.
+- **The copy of the plan in `fullrun/core/src/golden/run.json` stays.** It is the plan the golden test holds to
+  carry.py's commands, as they were the day carry.py went; it differs from `tests/run.json` only in `about`.

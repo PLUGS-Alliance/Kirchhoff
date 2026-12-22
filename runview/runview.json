@@ -1,14 +1,65 @@
 {
   "about": "The facts of runview's method: which stage the design's own score stands for in the integrated score (stage 1, Design: its S is the design's score against the reference, held at most 1; the stage's own number in stages.json is the twin's catch rate on planted faults, shown beside the score and never added, as the scoring explainer of 21 December 2026 says), the window of a trace in its first column's unit (milliseconds after the switch opened) and the most rows kept of it, how many of the device's stuffs the page lists, and the page's own files. Which files a run reads is the run's request, not this file.",
-  "sources": ["plugs, branch bench-scoring-explainer: research/2026-12-21-bench-scoring-explainer.md, 'A worked example'", "twin/src/trip.rs: island_traced"],
+  "sources": [
+    "plugs, branch bench-scoring-explainer: research/2026-12-21-bench-scoring-explainer.md, 'A worked example'",
+    "twin/src/trip.rs: island_traced"
+  ],
   "design_stage": 1,
   "design_score_key": "score",
-  "trace": {"from": -60, "to": 180, "most": 1200},
+  "trace": {
+    "from": -60,
+    "to": 180,
+    "most": 1200
+  },
   "top_stuffs": 14,
   "page": {
     "template": "runview/page/page.html",
     "style": "runview/page/style.css",
     "code": "runview/page/app.js",
     "font": "viewer/font.woff2"
+  },
+  "run": {
+    "about": "What `runview_cli run` starts and where it writes, all under the run's folder. carry runs the twin through every station and profile into `carried`; the circuit stations run in ngspice on the request's device into `stations_out`; keep puts the two into `kept`, as results/micro-inverter/ holds the Bench's own; the island station runs on each profile's worst island into `traces/<profile>`; each step's words go to `logs`. `made` names the file keep writes for each role of the request's `files`; roles it does not name (the stages, the scorecard, the materials, the teardown, the design's score) are read from where the request says, not run again.",
+    "build": {
+      "targets": [
+        "//twin",
+        "//fullrun:carry",
+        "//circuit_stations/cli:stations",
+        "//fullrun:keep"
+      ],
+      "flags": [
+        "--disk_cache={HOME}/.cache/kirchhoff-disk-cache",
+        "--jobs=4",
+        "--local_resources=cpu=4"
+      ]
+    },
+    "twin": "bazel-bin/twin/twin",
+    "carry": "bazel-bin/fullrun/carry",
+    "keep": "bazel-bin/fullrun/keep",
+    "stations": "bazel-bin/circuit_stations/cli/stations",
+    "stations_args": [
+      "--workers",
+      "4"
+    ],
+    "carried": "carried",
+    "stations_out": "stations",
+    "kept": "results",
+    "logs": "logs",
+    "traces": "traces",
+    "device": "micro-inverter.json",
+    "firmware": "firmware",
+    "island_station": "trip-island-trace",
+    "island_in": "trace-island.json",
+    "island_out": "worst-island.json",
+    "made": {
+      "findings": "findings.json",
+      "verdicts": "verdicts.txt",
+      "firmware": "firmware.json",
+      "release": "release.json",
+      "trip": "trip.json",
+      "worst_island": "worst-island.json",
+      "circuit": "circuit.json",
+      "board": "board.jsonl"
+    }
   }
 }

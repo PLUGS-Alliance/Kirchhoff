@@ -1,0 +1,23 @@
+G04 Made by Kirchhoff, https://github.com/PLUGS-Alliance/Kirchhoff*
+%TF.GenerationSoftware,PLUGS Alliance,Kirchhoff,1*%
+%TF.FileFunction,Profile,NP*%
+%TF.FilePolarity,Positive*%
+%FSLAX46Y46*%
+%MOMM*%
+%LPD*%
+%ADD10C,0.1*%
+%TD.N*%
+D10*
+X0Y0D02*
+G01*
+X235000000Y0D01*
+X235000000Y0D02*
+G01*
+X235000000Y130000000D01*
+X0Y130000000D02*
+G01*
+X235000000Y130000000D01*
+X0Y0D02*
+G01*
+X0Y130000000D01*
+M02*

@@ -2,8 +2,8 @@
 //!
 //! once/once.json names each fact that was written in more than one place, its home, and the patterns that found a
 //! copy before. This reads every file that git tracks in the repository, as text, and fails when a home no longer
-//! holds its fact or when any other file has a copy. Results, fixtures, tests, prose and pictures are not read, nor
-//! once/once.json itself: they may quote a fact.
+//! holds its fact or when any other file has a copy. Results, a run's folder, fixtures, tests, prose and pictures are
+//! not read, nor once/once.json itself: they may quote a fact.
 //!
 //! Run it in Kirchhoff's repository: `bazel run //once`, or with `KIRCHHOFF_ROOT` set. //once:live_test runs it under
 //! `bazel test` on the working tree. It prints one line and exits 0 when each fact is written once; it writes each
@@ -15,6 +15,8 @@ use pyjson::Value;
 const TABLE: &str = "once/once.json";
 /// Folders whose files may quote a fact: what was found, and fixtures.
 const QUOTED: [&str; 2] = ["results/", "fixtures/"];
+/// The folder of the runs. A file in a run's own folder, `runs/<run>/...`, is what that run found, as `results/` is.
+const RUNS: &str = "runs/";
 /// Parts of a path that make it a test's fixture.
 const FIXTURE: [&str; 3] = ["/given/", "/golden/", "/tests/"];
 /// Endings of files that are tests, prose or pictures.
@@ -93,6 +95,9 @@ fn looked_at(file: &str) -> bool {
         if file.starts_with(start) {
             return false;
         }
+    }
+    if file.starts_with(RUNS) && file[RUNS.len()..].contains('/') {
+        return false;
     }
     let rooted = format!("/{}", file);
     for part in FIXTURE {

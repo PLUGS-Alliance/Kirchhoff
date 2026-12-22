@@ -1,0 +1,5 @@
+# A run's raw folders stay out of git: the twin's (carried/, about 12 GB for a full run) and the circuit stations'
+# decks and answers (stations/). What the page reads is kept: results/, traces/, logs/, made.json, result.json and
+# result.html. A later `runview_cli run` on the same tree starts after the steps whose folders are still here.
+*/carried/
+*/stations/

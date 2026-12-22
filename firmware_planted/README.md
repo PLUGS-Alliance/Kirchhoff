@@ -1,6 +1,8 @@
 # firmware_planted
 
 tests/firmware.py in Rattle: plants faults in the firmware, one at a time, and looks whether the stations refuse them.
+tests/firmware.py was retired on 21 December 2026, once this had matched it with the real stations (below); its last
+version is in git's history.
 
     bazel-bin/firmware_planted/firmware_planted TWIN OUT [PART OF A NAME]
 
@@ -14,7 +16,7 @@ OUT/firmware-planted.json and prints the score. The twin is started through //ru
 
 tests/firmware-faults.json holds the 41 faults and 12 sound changes (name, faulty, edits, level, device, board), the
 design and where it is composed, the source folder, the name that marks a settings edit, the default level, the two
-stations in order and how many of each run at once. tests/firmware.py reads them; its cases are equal to its old
+stations in order and how many of each run at once. tests/firmware.py read them too; its cases were equal to its old
 literals (checked in Python before they were deleted).
 
 ## Tactical calls
@@ -39,8 +41,15 @@ literals (checked in Python before they were deleted).
   firmware-planted.json and the same commands. A build at level s holds its source's path, so the two are equal byte
   for byte when they build in the same folder, as they did.
 
+- Checked against the Python with the real twin and stations, on 21 December 2026, on the tree of that day's full run
+  (a6bcdcf), one filter after another: `crystal`, `half a second`, `wait cut` and `built at level 1`. The same lines,
+  the same standard error and exit status, and the same files, byte for byte (28, 3, 15 and 26 files). The sound build at
+  level 1 went through the firmware station and the quick trip in both, and passed.
+
 ## Not done yet
 
-- Not run against the real stations (each takes minutes to an hour on this machine).
-- The case "a watchdog of half a second" no longer fits the composed device's text (`"watchdog": ["32 steps"` is not
-  there), and stops tests/firmware.py and this port alike. That is a fault of the case, not of the port.
+- Three cases no longer fit today's device, and stop the program at their turn, as they stopped tests/firmware.py:
+  "a watchdog of half a second" (`"watchdog": ["32 steps"` is not in the composed device), "a crystal of 8.4 MHz in
+  the place of 8 MHz" (`"crystal": ["8 MHz"` is not in the board), and "the control's wait cut to a minute", whose
+  text in `settings.rs`, `wait: 36660,`, is not there, so the build refuses it and it counts as caught without a
+  station. That is a fault of the cases, not of the port.

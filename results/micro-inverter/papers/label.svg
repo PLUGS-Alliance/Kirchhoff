@@ -4,7 +4,7 @@
 <text x="5" y="16">Out: 120 V ~ 60 Hz, 250 W, 3 A at most, power factor 1</text>
 <text x="5" y="23">In: one solar panel, 38.6 V open, 9.2 A short</text>
 <text x="5" y="30">Settings: BC Hydro DGTIR-100, locked. Off in 160 ms without the grid</text>
-<text x="5" y="37">Program 51f7b85038909342</text>
+<text x="5" y="37">Program fd97d08c72a68957</text>
 <text x="5" y="44">Serial ______________   Made ______________</text>
 <text x="5" y="51">Security fixes until ______________</text>
 <text x="5" y="58">Not certified. Not tested by any laboratory.</text>

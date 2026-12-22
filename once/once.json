@@ -60,7 +60,6 @@
   {
    "fact": "where the limits file is",
    "homes": [
-    "bench/spec.py",
     "spec/pinned/src/lib.rs"
    ],
    "patterns": [
