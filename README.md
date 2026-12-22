@@ -41,6 +41,7 @@ Everything below is the twin's own calculation. Nothing has been measured on a r
 | `device/`, `json/` | The reader of a device file | Tested |
 | `layout/` | The search for places and for ways of the copper. The proved crate judges what it finds | Tested |
 | `twin/` | The stations | Tested |
+| [`SPEED.md`](SPEED.md) | How long each station takes, what made the trip faster, and how to keep answers and choose what to run | Measured |
 | `classes/` | One file for each class of device: its stations, facts, worlds, pools and results. Every program finds them there | Checked |
 | `home/`, `homecheck/` | A house with devices in it: GridLAB-D's house, written again in Rattle, and the judge that runs GridLAB-D beside it. [`STACK.md`](STACK.md) maps the rest of the chain, from the circuit to the country | Tested against GridLAB-D 5.3.0. Proved memory-safe only, as the twin is |
 | `homelaw/` | The house's mathematics: the closed form solves its two equations over the real numbers, and its heat ledger holds over any interval. [`home/MATH.md`](home/MATH.md) | Proved, with no axiom |
