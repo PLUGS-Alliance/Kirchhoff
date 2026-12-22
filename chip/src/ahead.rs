@@ -204,6 +204,13 @@ impl Chip {
         }
         let when = self.now();
         self.ahead.deeds.push(Deed { when, gain: 0.0, work: Work::Drive, adc: 0, pin: 0, item: 0 });
+        if self.ticks != self.ahead.told {
+            // The rig looks at a tick when its own step ends. If the next tick has begun by then, right behind this one, the rig finds the
+            // first of that one's readings here.
+            if let Some(tick) = self.ahead.done.last_mut() {
+                *tick = self.last;
+            }
+        }
         let fresh = self.ticks != self.ahead.told && self.ahead.hold;
         self.ahead.told = self.ticks;
         let stop = Stop { eyed, ..self.standing() };
