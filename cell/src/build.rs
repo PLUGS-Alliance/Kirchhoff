@@ -12,6 +12,7 @@ pub struct Limits {
     pub plug: f64,
     pub bend: f64,
     pub sink: f64,
+    pub pads: f64,
     pub bars: Bars,
 }
 
@@ -23,6 +24,7 @@ pub fn limits(cell: &Value, build: &Value) -> Limits {
         plug: figure(build, "judge", "plug"),
         bend: figure(build, "judge", "wire_bend"),
         sink: figure(build, "judge", "sink"),
+        pads: figure(build, "judge", "pads"),
         bars: judge::bars(cell),
     }
 }
@@ -95,7 +97,8 @@ pub fn step(x: &Value, l: &Limits) -> Said {
     if name == "board screws in" {
         for q in x.at("screws").list() {
             if q.at("why").text().len() > 0 {
-                return failed(q.at("why").text(), false);
+                // run.py speaks of the lid's screws; these stand on the board and in its bosses
+                return failed(&q.at("why").text().replace("the lid", "the board").replace("the nut or the rim", "the boss"), false);
             }
             if q.at("head_off_mm").num().abs() > l.bars.head {
                 return failed("a screw's head stands off the board", true);
@@ -323,6 +326,68 @@ impl Tally {
     }
 }
 
+// ---- the heat pads
+
+pub const PADS_MISS: &str = "the heat pads touch nothing";
+
+/// Do the heat pads touch, in the boxes that the robot closed? No step of the robot makes or breaks this: it comes from the
+/// thickness of the pad and of the gap, which each trial draws. But a closed box looks done either way.
+pub struct Pads {
+    pub rev: String,
+    pub closed: i64,
+    pub below: i64,
+    pub lid: i64,
+    pub both: i64,
+    pub push: Vec<f64>,
+}
+
+pub fn pads(rows: &Vec<Value>, l: &Limits) -> Vec<Pads> {
+    let mut out: Vec<Pads> = Vec::new();
+    for r in rows {
+        if !sound(r, l) {
+            continue;
+        }
+        for x in r.at("build").list() {
+            if x.at("step").text() != "lid screws in" || step(x, l).did != Did::Done || !x.has("pads_touch") {
+                continue;
+            }
+            let rev = r.at("rev").text();
+            let mut at = out.len();
+            let mut k = 0;
+            while k < out.len() {
+                if out[k].rev.as_str() == rev {
+                    at = k;
+                }
+                k += 1;
+            }
+            if at == out.len() {
+                out.push(Pads { rev: String::from(rev), closed: 0, below: 0, lid: 0, both: 0, push: Vec::new() });
+            }
+            let feet = x.at("lid_pads").nums();
+            let below = x.at("pads_touch").num() >= l.pads;
+            let lid = feet[1] > 0.0 && feet[0] >= feet[1];
+            out[at].closed += 1;
+            out[at].below += below as i64;
+            out[at].lid += lid as i64;
+            out[at].both += (below && lid) as i64;
+            out[at].push.push(x.at("pad_push_n").num());
+        }
+    }
+    out
+}
+
+impl Pads {
+    pub fn line(&self) -> String {
+        format!("{}  heat pads in {} closed boxes: under the board they touch in {}, under the lid in {}, both in {}; push on the board {} to {} N", self.rev, self.closed, self.below, self.lid, self.both,
+            fixed(share(&self.push, 0.0), 0), fixed(share(&self.push, 1.0), 0))
+    }
+
+    pub fn value(&self) -> Value {
+        obj(vec![("revision", s(&self.rev)), ("closed", i(self.closed)), ("touch_below", i(self.below)), ("touch_lid", i(self.lid)), ("touch_both", i(self.both)),
+            ("push_n", Value::List(vec![rounded(share(&self.push, 0.0), 1), rounded(share(&self.push, 0.5), 1), rounded(share(&self.push, 1.0), 1)]))])
+    }
+}
+
 // ---- what the whole-life test reads (handover/from-cell.json)
 
 /// The hand-over's name for a step, or "" for one that it does not ask about.
@@ -354,9 +419,33 @@ struct Row {
     seconds: Vec<f64>,
 }
 
+/// Round one's lids that were placed with no guide or with pins in the rim (results/cell/verdicts.json). They have the quiet
+/// fault that the posts prevent, which a tester has to catch.
+pub fn unguided(first: &Value, seen: &Value) -> Vec<Value> {
+    let quiet = "the gasket lies on the hard stop";
+    let mut out = Vec::new();
+    for c in first.at("cells").list() {
+        let way = c.at("way").text();
+        if c.at("asked").text() != "lid" || way == "nest" {
+            continue;
+        }
+        let mut hidden = Vec::new();
+        for part in c.at("why").text().split("; ") {
+            if let Some(rest) = part.strip_prefix(quiet) {
+                let n: i64 = rest.trim().trim_start_matches('(').trim_end_matches(')').parse().unwrap_or(0);
+                hidden.push(obj(vec![("fault", s(quiet)), ("count", i(n)), ("seen_by", s(if seen.has(quiet) { seen.at(quiet).text() } else { "" }))]));
+            }
+        }
+        out.push(obj(vec![("step", s("lid-on")), ("closure", s("8-screws")), ("revision", s("A")), ("arm", s(c.at("arm").text())), ("error_mm", rounded(c.at("mm").num(), 2)),
+            ("guide", s(if way == "pins" { "pins" } else { "none" })), ("finds_the_box", s("blind")), ("tried", i(c.at("tried").int())), ("done", i(c.at("passed").int())), ("not_attempted", i(0)),
+            ("looks_done_but_is_not", Value::List(hidden)), ("damage", Value::List(Vec::new())), ("about", s("the first round, 21 December 2026: the lid only")), ("mark", s("E"))]));
+    }
+    out
+}
+
 /// One row for each step, revision, arm, sense and error. Steps that the hand-over has one name for, such as the two
 /// plugs, count as one: done when each of them is, tried when any of them was.
-pub fn handover(rows: &Vec<Value>, l: &Limits, facts: &Value) -> Value {
+pub fn handover(rows: &Vec<Value>, l: &Limits, facts: &Value, first: &Value) -> Value {
     let mut out: Vec<Row> = Vec::new();
     for r in rows {
         if !sound(r, l) {
@@ -444,6 +533,13 @@ pub fn handover(rows: &Vec<Value>, l: &Limits, facts: &Value) -> Value {
             ("tried", i(o.tried)), ("done", i(o.done)), ("not_attempted", i(o.left)), ("looks_done_but_is_not", Value::List(hidden)),
             ("seconds", obj(vec![("median", rounded(share(&o.seconds, 0.5), 1)), ("p10", rounded(share(&o.seconds, 0.1), 1)), ("p90", rounded(share(&o.seconds, 0.9), 1))])),
             ("damage", pairs(&o.damage, "what")), ("mark", s("E"))]));
+    }
+    steps.extend(unguided(first, seen));
+    for p in pads(rows, l) {
+        let miss = p.closed - p.both;
+        let hidden = if miss > 0 { vec![obj(vec![("fault", s(PADS_MISS)), ("count", i(miss)), ("seen_by", s(if seen.has(PADS_MISS) { seen.at(PADS_MISS).text() } else { "" }))])] } else { Vec::new() };
+        steps.push(obj(vec![("step", s("heat-pads-touch")), ("closure", s("8-screws")), ("revision", s(&p.rev)), ("tried", i(p.closed)), ("done", i(p.both)), ("not_attempted", i(0)),
+            ("looks_done_but_is_not", Value::List(hidden)), ("damage", Value::List(Vec::new())), ("about", s("No step of the robot: each trial draws how far the gaps are off. The board does not bend here")), ("mark", s("E"))]));
     }
     for (rev, about) in facts.at("earth").at("values").fields() {
         steps.push(obj(vec![("step", s("earth-bond-made")), ("closure", s("8-screws")), ("revision", s(rev)), ("tried", i(0)), ("done", i(0)), ("not_attempted", i(0)), ("looks_done_but_is_not", Value::List(Vec::new())),

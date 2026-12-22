@@ -370,6 +370,27 @@ def sorted_by_touch(xml):
 
 # ---------------------------------------------------------------- the trial
 
+def pad_patches(cell=0.012):
+    """The pads under the board as patches: the middle of each, from the board's middle, and its area. The blocks' pieces
+    are cut on a half millimetre and put together in squares of 12 mm. Until 22 December 2026 this took the block's box,
+    264 cm2, for its area, which is 85 cm2."""
+    fine = 0.5
+    pieces = np.array(SOLIDS["block_pieces"])
+    x0, y0 = pieces[:, 0].min(), pieces[:, 2].min()
+    wide, high = int(round((pieces[:, 1].max() - x0) / fine)), int(round((pieces[:, 3].max() - y0) / fine))
+    on = np.zeros((wide, high), bool)
+    for a, b, c, d in pieces:
+        on[int(round((a - x0) / fine)):int(round((b - x0) / fine)), int(round((c - y0) / fine)):int(round((d - y0) / fine))] = True
+    i, j = np.nonzero(on)
+    x, y = (x0 + (i + 0.5) * fine) * MM, (y0 + (j + 0.5) * fine) * MM
+    box = np.stack([(x - x.min()) // cell, (y - y.min()) // cell]).astype(int)
+    _, which = np.unique(box, axis=1, return_inverse=True)
+    which = which.ravel()
+    n = np.bincount(which)
+    middle = np.column_stack([np.bincount(which, x) / n, np.bincount(which, y) / n, np.full(len(n), AT[2])]) - MID
+    return middle, n * (fine * MM) ** 2
+
+
 class Springs:
     """Stiff springs between the board, the lid and the box, worked out for the end of the step, so that they cannot run away.
 
@@ -437,13 +458,8 @@ class Build(run.Trial):
         off = c.reshape(-1, 3) - GRIP
         self.cup_tool = off * [1, -1, 1] + [0, 0, run.NOSE]
         # the pads under the board: a grid of points over the blocks, each with its share of their area
-        blocks = [p for p in SOLIDS["base"]["prisms"] if p["what"] == "a block"]
-        big = max(blocks, key=lambda p: (p["x"][1] - p["x"][0]) * (p["y"][1] - p["y"][0]))
-        self.pad_area = (big["x"][1] - big["x"][0]) * (big["y"][1] - big["y"][0]) * MM ** 2
-        gx = np.linspace(*[a * MM for a in big["x"]], 9)[1::2]
-        gy = np.linspace(*[a * MM for a in big["y"]], 7)[1::2]
-        self.pad = np.array([[x, y, AT[2]] for x in gx for y in gy]) - MID
-        self.pad_top = big["z"][1] * MM
+        self.pad, self.pad_area = pad_patches()
+        self.pad_top = next(p["z"][1] for p in SOLIDS["base"]["prisms"] if p["what"] == "a block") * MM
         self.pad_off = self.rng.uniform(-1, 1) * fact("pad", "off")
         self.lid_gap = self.rng.uniform(-1, 1) * fact("pad", "off")
         self.pad_stuck = np.full((len(self.pad), 2), np.nan)
@@ -466,6 +482,7 @@ class Build(run.Trial):
         self.on_lid, self.on_board, self.from_lid, self.cup_was = np.zeros(6), np.zeros(6), np.zeros((2, 6)), False
         self.cup = m.body("cup2").id
         self.pad_push = 0.0                          # the pads' total push on the board, N
+        self.pad_touch, self.lid_pads = 0.0, [0, 0]  # the share of the pads' area that touches the board; the lid's pads that touch their parts
         self.contacts = {n: ["", 0.0] for n in HEADERS}      # how each header's contacts hold its plug, and with what force, N, out being more than 0
         self.line = {n: m.tendon(f"grip{n}").id for n in HEADERS}
         self.plug_id = {n: m.body(f"plug{n}").id for n in HEADERS}
@@ -652,14 +669,14 @@ class Build(run.Trial):
         when it is squeezed, sticks, and lets go when it is peeled. Gives (what the board feels from below, (what it feels
         from the lid, what the lid feels))."""
         d = self.d
-        self.pad_push = 0.0
+        self.pad_push, self.pad_touch, self.lid_pads = 0.0, 0.0, [0, 0]
         t, sets, on_board, on_lid = PAD_THICK, [], np.zeros(6), np.zeros((2, 6))
         Rb, pb = d.xmat[self.base].reshape(3, 3), d.xpos[self.base]
         under = abs(self.in_base(d.xpos[self.board])[2] - AT[2]) < 0.004
         near = d.xpos[self.lid][2] - d.xpos[self.board][2] - (LID_TOP - AT[2])
         over = abs(near) < 0.003 and np.abs(self.in_base(d.xpos[self.lid])[:2] - MIDDLE[:2]).max() < 0.01
         if under:
-            a = self.pad_area / len(self.pad)
+            a = self.pad_area
             spot, arm, _ = self.moving(self.board, self.pad)
             s = (spot - pb) @ Rb
             gap = s[:, 2] - self.pad_top - self.pad_off          # how much room the pad has
@@ -669,8 +686,9 @@ class Build(run.Trial):
             fresh = touching & ~stuck
             self.pad_stuck[fresh] = s[fresh, :2]
             on = ~np.isnan(self.pad_stuck[:, 0])
-            K = np.array([PAD_SHEAR, PAD_SHEAR, PAD_STIFF]) * a / t
-            D = 2 * PAD_LOSS * np.sqrt(K * len(self.pad) * BOARD_MASS) / len(self.pad)
+            K = np.array([PAD_SHEAR, PAD_SHEAR, PAD_STIFF]) * a[:, None] / t
+            D = 2 * PAD_LOSS * np.sqrt(K.sum(0) * BOARD_MASS) * (a / a.sum())[:, None]
+            self.pad_touch = float(a[touching].sum() / a.sum())
             x = np.column_stack([np.where(on[:, None], s[:, :2] - self.pad_stuck, 0.0), np.where(on, gap - t, 0.0)])
             sets.append((self.board, arm, None, None, x @ Rb.T, K * on[:, None], D * on[:, None]))
         else:
@@ -679,6 +697,7 @@ class Build(run.Trial):
             pl, al, _ = self.moving(self.lid, self.foot_lid)
             pq, aq, _ = self.moving(self.board, self.foot_board)
             wide = pl[:, 2] - pq[:, 2] - self.lid_gap - t
+            self.lid_pads = [int((wide < 0).sum()), len(wide)]
             self.foot_stuck |= wide < 0
             self.foot_stuck &= wide < 0.0004
             K = np.zeros((len(wide), 3))
@@ -698,7 +717,7 @@ class Build(run.Trial):
             slips = on & (size > cap)
             if slips.any():
                 f[slips, :2] *= (cap[slips] / size[slips])[:, None]
-                self.pad_stuck[slips] = (s[:, :2] + f[:, :2] / (PAD_SHEAR * a / t))[slips]
+                self.pad_stuck[slips] = (s[:, :2] + f[:, :2] / (PAD_SHEAR * a / t)[:, None])[slips]
             self.pad_push = float(f[:, 2].sum())
             f = f @ Rb.T
             on_board = np.concatenate([f.sum(0), self.moment(arm, f)])
@@ -878,7 +897,7 @@ class Build(run.Trial):
         self.r.tip = np.eye(3)
         self.wait(0.2)
         off = self.board_off()
-        self.note("board in", "", stopped if stopped == "dropped" else "", t0, corners_mm=off, cup_peak_n=round(self.cup_peak, 1), pad_push_n=round(self.pad_push, 1), pad_off_mm=round(self.pad_off / MM, 3))
+        self.note("board in", "", stopped if stopped == "dropped" else "", t0, corners_mm=off, cup_peak_n=round(self.cup_peak, 1), pad_push_n=round(self.pad_push, 1), pad_off_mm=[round(self.pad_off / MM, 3), round(self.lid_gap / MM, 3)])
         return stopped != "dropped" and all(c < 0.4 for _, _, c in off)      # it feels how low the board is, and not how far off it lies
 
     def ease(self, want, give, weight, most):
@@ -1032,7 +1051,7 @@ class Build(run.Trial):
             s["head_off_mm"] = round(float(self.d.xpos[b][2] - under[2]) / MM, 3) if not s["why"] else None
         self.turned[kind.name] = {s["screw"] - 1: s["turns"] for s in rows if not s["why"]}
         more = {"corners_mm": self.state()["corners_mm"]} if kind.name == "screw" else {"board_mm": self.board_off()}
-        self.note(name, "", "; ".join(sorted({s["why"] for s in rows if s["why"]})), t0, screws=sorted(rows, key=lambda s: s["screw"]), pad_push_n=round(self.pad_push, 1), **more)
+        self.note(name, "", "; ".join(sorted({s["why"] for s in rows if s["why"]})), t0, screws=sorted(rows, key=lambda s: s["screw"]), pad_push_n=round(self.pad_push, 1), pads_touch=round(self.pad_touch, 3), lid_pads=self.lid_pads, **more)
         return not any(s["why"] for s in rows)
 
     # -- the teardown

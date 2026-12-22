@@ -73,6 +73,7 @@ def nearest(trial, frames):
 
 # what each tool may touch in its work
 MEANT = {("lid cups", "lid"), ("bit", "lid"), ("bit", "screw stand"), ("board cups", "transformer"), ("board cups", "part L4"), ("arm link0", "bench"), ("arm link1", "bench")}
+CHANGE = 1.0                      # s after a change of tool. The change is declared, in the air: a longer tool may appear inside the work until the arm is up
 NEAR = 0.01                       # m: what comes no nearer than this is left out
 IN_USE = {"vac": ("lid cups",), "drv": ("can", "bit"), "grip": ("can", "finger"), "cup2": ("board cups", "bar of the board cups")}
 
@@ -121,8 +122,13 @@ def whole(keep, to):
     use = {tool: np.array([g in board and tool == "cup2" or g in movers and (movers[g].startswith("arm") or movers[g] in IN_USE[tool]) for g in A]) for tool in IN_USE}
     may = np.array([[(name_a[a], name_b[b]) not in MEANT and (a not in board or name_b[b] == "post") for b in B] for a in A])
     flat = m.geom_rbound[B] == 0                          # the bench is a plane, with no radius
+    last, since = None, -9.0
     for t, qpos, tool in zip(k["when"], k["q"], k["tool"]):
         step = steps[max(0, int(np.searchsorted(ends, t, "right")) - 1)]["step"]
+        if str(tool) != last:
+            last, since = str(tool), t
+        if t - since < CHANGE:
+            step = "change of tool"
         d.qpos[:] = qpos
         mujoco.mj_kinematics(m, d)
         gap = np.linalg.norm(d.geom_xpos[A][:, None] - d.geom_xpos[B][None], axis=2) - m.geom_rbound[A][:, None] - m.geom_rbound[B][None]

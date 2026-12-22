@@ -68,7 +68,8 @@
   "board": {"values": [0.4, 0.4], "unit": "mm: the most a corner may be off across and up", "mark": "?", "source": "across: the hole's play round a pin or a screw and a margin; up: the pads' play before the lid presses"},
   "plug": {"value": 0.5, "unit": "mm, the most a plug may stand out of its header", "mark": "?", "source": "a guess, no drawing was read"},
   "wire_bend": {"value": 6.0, "unit": "mm, the least bend a wire may be held in", "mark": "?", "source": "two of its diameters; the product file's own rule for a laid wire is three, 9.3 mm"},
-  "sink": {"value": 0.5, "unit": "mm, the most that two solids may sink into each other before a run is thrown away", "mark": "?", "source": "a choice of this file"}
+  "sink": {"value": 0.5, "unit": "mm, the most that two solids may sink into each other before a run is thrown away", "mark": "?", "source": "a choice of this file"},
+  "pads": {"value": 0.9, "unit": "share of the pads' area under the board that has to touch it", "mark": "?", "source": "a choice of this file; the heat station takes it that all of it does"}
  },
  "left": {
   "A": {
@@ -94,6 +95,7 @@
    "a screw got tight at the wrong depth": "the driver's count of turns",
    "a screw's head stands off the lid": "the driver's count of turns, or a camera",
    "the gasket lies on the hard stop": "a leak test",
+   "the heat pads touch nothing": "the temperature of the box over D1, or of D1, after half an hour at full power. No force that the robot feels tells it",
    "the lid is not down on its stop": "the lid's height at its corners, and a leak test"},
   "unit": "a check that would see a step that looks done and is not", "mark": "?", "source": "a choice of this file; none was tried"},
  "earth": {"values": {

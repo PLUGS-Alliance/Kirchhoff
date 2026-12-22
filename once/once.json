@@ -80,7 +80,8 @@
   {
    "fact": "the start charge of a drive in the house",
    "homes": [
-    "devices/micro-inverter.json"
+    "devices/micro-inverter.json",
+    "devices/micro-inverter-b.json"
    ],
    "patterns": [
     "['\"]drive_start['\"]",
@@ -124,10 +125,11 @@
   {
    "fact": "the mains' frequency, in the control board's rules",
    "homes": [
-    "devices/micro-inverter.json"
+    "devices/micro-inverter.json",
+    "devices/micro-inverter-b.json"
    ],
    "patterns": [
-    "['\"]frequency['\"]:\\s*\\[['\"]60 Hz",
+    "['\"]frequency['\"]:\\s*\\[\\s*['\"]60 Hz",
     "(math\\.pi|PI) \\* 60(\\.0)? \\* (late|si\\()",
     "1\\.5e-3 / 120\\b"
    ]

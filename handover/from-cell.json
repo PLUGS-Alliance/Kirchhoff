@@ -1,0 +1,4742 @@
+{
+ "about": "What the robot cell's second round found in simulation, for the whole-life test. A row for each step, revision, arm, way of finding the box and error. Counts are of simulated trials, so E at best; nothing was built. Revision A's leads and bond wire are not in the trials: a person does them.",
+ "revisions": {
+  "A": "the reference device as first drawn: screw terminals on the board, six nylon screws under the board's edge, a bond wire to the lid",
+  "B": "drawn so that a robot can build it: two plugs pushed straight down, six pins and six pillars in place of the board's screws, no wire to the lid, and room to lower the board straight in. The leads come with their plugs on from a harness shop"
+ },
+ "steps": [
+  {
+   "step": "board-in",
+   "closure": "8-screws",
+   "revision": "A",
+   "arm": "ur5e",
+   "error_mm": 0.0,
+   "guide": "posts",
+   "finds_the_box": "blind",
+   "tried": 1,
+   "done": 1,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 11.4,
+    "p10": 11.4,
+    "p90": 11.4
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "lid-on",
+   "closure": "8-screws",
+   "revision": "A",
+   "arm": "ur5e",
+   "error_mm": 0.0,
+   "guide": "posts",
+   "finds_the_box": "blind",
+   "tried": 1,
+   "done": 1,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 8.3,
+    "p10": 8.3,
+    "p90": 8.3
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "screws-in",
+   "closure": "8-screws",
+   "revision": "A",
+   "arm": "ur5e",
+   "error_mm": 0.0,
+   "guide": "posts",
+   "finds_the_box": "blind",
+   "tried": 1,
+   "done": 1,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 51.0,
+    "p10": 51.0,
+    "p90": 51.0
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "screws-out",
+   "closure": "8-screws",
+   "revision": "A",
+   "arm": "ur5e",
+   "error_mm": 0.0,
+   "guide": "posts",
+   "finds_the_box": "blind",
+   "tried": 1,
+   "done": 1,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 41.9,
+    "p10": 41.9,
+    "p90": 41.9
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "lid-off",
+   "closure": "8-screws",
+   "revision": "A",
+   "arm": "ur5e",
+   "error_mm": 0.0,
+   "guide": "posts",
+   "finds_the_box": "blind",
+   "tried": 1,
+   "done": 0,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 10.2,
+    "p10": 10.2,
+    "p90": 10.2
+   },
+   "damage": [
+    {
+     "what": "the lid's bond wire is cut",
+     "count": 1
+    }
+   ],
+   "mark": "E"
+  },
+  {
+   "step": "board-out",
+   "closure": "8-screws",
+   "revision": "A",
+   "arm": "ur5e",
+   "error_mm": 0.0,
+   "guide": "posts",
+   "finds_the_box": "blind",
+   "tried": 1,
+   "done": 1,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 11.6,
+    "p10": 11.6,
+    "p90": 11.6
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "board-in",
+   "closure": "8-screws",
+   "revision": "A",
+   "arm": "ur5e",
+   "error_mm": 0.5,
+   "guide": "posts",
+   "finds_the_box": "blind",
+   "tried": 2,
+   "done": 0,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 11.4,
+    "p10": 11.4,
+    "p90": 11.4
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "lid-on",
+   "closure": "8-screws",
+   "revision": "A",
+   "arm": "ur5e",
+   "error_mm": 0.5,
+   "guide": "posts",
+   "finds_the_box": "blind",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 8.3,
+    "p10": 8.3,
+    "p90": 8.3
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "screws-in",
+   "closure": "8-screws",
+   "revision": "A",
+   "arm": "ur5e",
+   "error_mm": 0.5,
+   "guide": "posts",
+   "finds_the_box": "blind",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 50.9,
+    "p10": 50.9,
+    "p90": 50.9
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "screws-out",
+   "closure": "8-screws",
+   "revision": "A",
+   "arm": "ur5e",
+   "error_mm": 0.5,
+   "guide": "posts",
+   "finds_the_box": "blind",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 47.6,
+    "p10": 47.0,
+    "p90": 47.6
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "lid-off",
+   "closure": "8-screws",
+   "revision": "A",
+   "arm": "ur5e",
+   "error_mm": 0.5,
+   "guide": "posts",
+   "finds_the_box": "blind",
+   "tried": 2,
+   "done": 0,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 10.2,
+    "p10": 10.2,
+    "p90": 10.2
+   },
+   "damage": [
+    {
+     "what": "the lid's bond wire is cut",
+     "count": 2
+    }
+   ],
+   "mark": "E"
+  },
+  {
+   "step": "board-out",
+   "closure": "8-screws",
+   "revision": "A",
+   "arm": "ur5e",
+   "error_mm": 0.5,
+   "guide": "posts",
+   "finds_the_box": "blind",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 11.6,
+    "p10": 11.6,
+    "p90": 11.6
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "board-in",
+   "closure": "8-screws",
+   "revision": "A",
+   "arm": "ur5e",
+   "error_mm": 1.0,
+   "guide": "posts",
+   "finds_the_box": "blind",
+   "tried": 2,
+   "done": 0,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 11.4,
+    "p10": 11.4,
+    "p90": 11.4
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "lid-on",
+   "closure": "8-screws",
+   "revision": "A",
+   "arm": "ur5e",
+   "error_mm": 1.0,
+   "guide": "posts",
+   "finds_the_box": "blind",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 2,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "screws-in",
+   "closure": "8-screws",
+   "revision": "A",
+   "arm": "ur5e",
+   "error_mm": 1.0,
+   "guide": "posts",
+   "finds_the_box": "blind",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 2,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "board-in",
+   "closure": "8-screws",
+   "revision": "A",
+   "arm": "ur5e",
+   "error_mm": 2.0,
+   "guide": "posts",
+   "finds_the_box": "blind",
+   "tried": 2,
+   "done": 0,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 11.4,
+    "p10": 11.4,
+    "p90": 11.4
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "lid-on",
+   "closure": "8-screws",
+   "revision": "A",
+   "arm": "ur5e",
+   "error_mm": 2.0,
+   "guide": "posts",
+   "finds_the_box": "blind",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 2,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "screws-in",
+   "closure": "8-screws",
+   "revision": "A",
+   "arm": "ur5e",
+   "error_mm": 2.0,
+   "guide": "posts",
+   "finds_the_box": "blind",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 2,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "board-in",
+   "closure": "8-screws",
+   "revision": "A",
+   "arm": "ur5e",
+   "error_mm": 0.5,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 10.8,
+    "p10": 10.8,
+    "p90": 10.8
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "lid-on",
+   "closure": "8-screws",
+   "revision": "A",
+   "arm": "ur5e",
+   "error_mm": 0.5,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 8.3,
+    "p10": 8.3,
+    "p90": 8.3
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "screws-in",
+   "closure": "8-screws",
+   "revision": "A",
+   "arm": "ur5e",
+   "error_mm": 0.5,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 50.9,
+    "p10": 50.9,
+    "p90": 51.0
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "screws-out",
+   "closure": "8-screws",
+   "revision": "A",
+   "arm": "ur5e",
+   "error_mm": 0.5,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 42.1,
+    "p10": 42.1,
+    "p90": 42.1
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "lid-off",
+   "closure": "8-screws",
+   "revision": "A",
+   "arm": "ur5e",
+   "error_mm": 0.5,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 3,
+   "done": 0,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 10.2,
+    "p10": 10.2,
+    "p90": 10.2
+   },
+   "damage": [
+    {
+     "what": "the lid's bond wire is cut",
+     "count": 3
+    }
+   ],
+   "mark": "E"
+  },
+  {
+   "step": "board-out",
+   "closure": "8-screws",
+   "revision": "A",
+   "arm": "ur5e",
+   "error_mm": 0.5,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 11.6,
+    "p10": 11.6,
+    "p90": 11.6
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "board-in",
+   "closure": "8-screws",
+   "revision": "A",
+   "arm": "ur5e",
+   "error_mm": 1.0,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 10.8,
+    "p10": 10.8,
+    "p90": 10.8
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "lid-on",
+   "closure": "8-screws",
+   "revision": "A",
+   "arm": "ur5e",
+   "error_mm": 1.0,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 8.3,
+    "p10": 8.3,
+    "p90": 8.3
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "screws-in",
+   "closure": "8-screws",
+   "revision": "A",
+   "arm": "ur5e",
+   "error_mm": 1.0,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 50.9,
+    "p10": 50.9,
+    "p90": 51.0
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "screws-out",
+   "closure": "8-screws",
+   "revision": "A",
+   "arm": "ur5e",
+   "error_mm": 1.0,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 42.1,
+    "p10": 42.1,
+    "p90": 42.1
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "lid-off",
+   "closure": "8-screws",
+   "revision": "A",
+   "arm": "ur5e",
+   "error_mm": 1.0,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 3,
+   "done": 0,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 10.2,
+    "p10": 10.2,
+    "p90": 10.2
+   },
+   "damage": [
+    {
+     "what": "the lid's bond wire is cut",
+     "count": 3
+    }
+   ],
+   "mark": "E"
+  },
+  {
+   "step": "board-out",
+   "closure": "8-screws",
+   "revision": "A",
+   "arm": "ur5e",
+   "error_mm": 1.0,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 11.6,
+    "p10": 11.6,
+    "p90": 11.6
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "board-in",
+   "closure": "8-screws",
+   "revision": "A",
+   "arm": "ur5e",
+   "error_mm": 2.0,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 10.8,
+    "p10": 10.8,
+    "p90": 10.8
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "lid-on",
+   "closure": "8-screws",
+   "revision": "A",
+   "arm": "ur5e",
+   "error_mm": 2.0,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 8.3,
+    "p10": 8.3,
+    "p90": 8.3
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "screws-in",
+   "closure": "8-screws",
+   "revision": "A",
+   "arm": "ur5e",
+   "error_mm": 2.0,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 50.9,
+    "p10": 50.9,
+    "p90": 51.0
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "screws-out",
+   "closure": "8-screws",
+   "revision": "A",
+   "arm": "ur5e",
+   "error_mm": 2.0,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 42.2,
+    "p10": 42.1,
+    "p90": 42.2
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "lid-off",
+   "closure": "8-screws",
+   "revision": "A",
+   "arm": "ur5e",
+   "error_mm": 2.0,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 3,
+   "done": 0,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 10.2,
+    "p10": 10.2,
+    "p90": 10.2
+   },
+   "damage": [
+    {
+     "what": "the lid's bond wire is cut",
+     "count": 3
+    }
+   ],
+   "mark": "E"
+  },
+  {
+   "step": "board-out",
+   "closure": "8-screws",
+   "revision": "A",
+   "arm": "ur5e",
+   "error_mm": 2.0,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 11.6,
+    "p10": 11.6,
+    "p90": 11.6
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "board-in",
+   "closure": "8-screws",
+   "revision": "A",
+   "arm": "ur5e",
+   "error_mm": 3.0,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 10.8,
+    "p10": 10.8,
+    "p90": 10.8
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "lid-on",
+   "closure": "8-screws",
+   "revision": "A",
+   "arm": "ur5e",
+   "error_mm": 3.0,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 8.3,
+    "p10": 8.3,
+    "p90": 8.3
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "screws-in",
+   "closure": "8-screws",
+   "revision": "A",
+   "arm": "ur5e",
+   "error_mm": 3.0,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 50.9,
+    "p10": 50.9,
+    "p90": 51.0
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "screws-out",
+   "closure": "8-screws",
+   "revision": "A",
+   "arm": "ur5e",
+   "error_mm": 3.0,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 42.1,
+    "p10": 42.1,
+    "p90": 42.2
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "lid-off",
+   "closure": "8-screws",
+   "revision": "A",
+   "arm": "ur5e",
+   "error_mm": 3.0,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 3,
+   "done": 0,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 10.2,
+    "p10": 10.1,
+    "p90": 10.2
+   },
+   "damage": [
+    {
+     "what": "the lid's bond wire is cut",
+     "count": 3
+    }
+   ],
+   "mark": "E"
+  },
+  {
+   "step": "board-out",
+   "closure": "8-screws",
+   "revision": "A",
+   "arm": "ur5e",
+   "error_mm": 3.0,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 11.6,
+    "p10": 11.6,
+    "p90": 11.6
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "board-in",
+   "closure": "8-screws",
+   "revision": "A",
+   "arm": "ur5e",
+   "error_mm": 5.0,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 10.8,
+    "p10": 10.8,
+    "p90": 10.8
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "lid-on",
+   "closure": "8-screws",
+   "revision": "A",
+   "arm": "ur5e",
+   "error_mm": 5.0,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 8.3,
+    "p10": 8.3,
+    "p90": 8.3
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "screws-in",
+   "closure": "8-screws",
+   "revision": "A",
+   "arm": "ur5e",
+   "error_mm": 5.0,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 51.0,
+    "p10": 50.9,
+    "p90": 51.1
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "screws-out",
+   "closure": "8-screws",
+   "revision": "A",
+   "arm": "ur5e",
+   "error_mm": 5.0,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 42.2,
+    "p10": 42.0,
+    "p90": 42.2
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "lid-off",
+   "closure": "8-screws",
+   "revision": "A",
+   "arm": "ur5e",
+   "error_mm": 5.0,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 3,
+   "done": 0,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 10.2,
+    "p10": 10.1,
+    "p90": 10.2
+   },
+   "damage": [
+    {
+     "what": "the lid's bond wire is cut",
+     "count": 3
+    }
+   ],
+   "mark": "E"
+  },
+  {
+   "step": "board-out",
+   "closure": "8-screws",
+   "revision": "A",
+   "arm": "ur5e",
+   "error_mm": 5.0,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 11.6,
+    "p10": 11.6,
+    "p90": 11.6
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "board-in",
+   "closure": "8-screws",
+   "revision": "A",
+   "arm": "fr3",
+   "error_mm": 0.5,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 9.5,
+    "p10": 9.5,
+    "p90": 9.5
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "lid-on",
+   "closure": "8-screws",
+   "revision": "A",
+   "arm": "fr3",
+   "error_mm": 0.5,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 8.3,
+    "p10": 8.3,
+    "p90": 8.3
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "screws-in",
+   "closure": "8-screws",
+   "revision": "A",
+   "arm": "fr3",
+   "error_mm": 0.5,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 54.5,
+    "p10": 54.5,
+    "p90": 54.5
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "screws-out",
+   "closure": "8-screws",
+   "revision": "A",
+   "arm": "fr3",
+   "error_mm": 0.5,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 44.0,
+    "p10": 44.0,
+    "p90": 44.0
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "lid-off",
+   "closure": "8-screws",
+   "revision": "A",
+   "arm": "fr3",
+   "error_mm": 0.5,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 2,
+   "done": 0,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 11.1,
+    "p10": 11.0,
+    "p90": 11.1
+   },
+   "damage": [
+    {
+     "what": "the lid's bond wire is cut",
+     "count": 2
+    }
+   ],
+   "mark": "E"
+  },
+  {
+   "step": "board-out",
+   "closure": "8-screws",
+   "revision": "A",
+   "arm": "fr3",
+   "error_mm": 0.5,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 10.2,
+    "p10": 10.2,
+    "p90": 10.2
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "board-in",
+   "closure": "8-screws",
+   "revision": "A",
+   "arm": "fr3",
+   "error_mm": 1.0,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 9.5,
+    "p10": 9.5,
+    "p90": 9.5
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "lid-on",
+   "closure": "8-screws",
+   "revision": "A",
+   "arm": "fr3",
+   "error_mm": 1.0,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 8.3,
+    "p10": 8.3,
+    "p90": 8.3
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "screws-in",
+   "closure": "8-screws",
+   "revision": "A",
+   "arm": "fr3",
+   "error_mm": 1.0,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 54.5,
+    "p10": 54.5,
+    "p90": 54.5
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "screws-out",
+   "closure": "8-screws",
+   "revision": "A",
+   "arm": "fr3",
+   "error_mm": 1.0,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 44.0,
+    "p10": 44.0,
+    "p90": 44.0
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "lid-off",
+   "closure": "8-screws",
+   "revision": "A",
+   "arm": "fr3",
+   "error_mm": 1.0,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 2,
+   "done": 0,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 11.1,
+    "p10": 11.1,
+    "p90": 11.1
+   },
+   "damage": [
+    {
+     "what": "the lid's bond wire is cut",
+     "count": 2
+    }
+   ],
+   "mark": "E"
+  },
+  {
+   "step": "board-out",
+   "closure": "8-screws",
+   "revision": "A",
+   "arm": "fr3",
+   "error_mm": 1.0,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 10.2,
+    "p10": 10.2,
+    "p90": 10.2
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "board-in",
+   "closure": "8-screws",
+   "revision": "A",
+   "arm": "fr3",
+   "error_mm": 2.0,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 9.5,
+    "p10": 9.5,
+    "p90": 9.5
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "lid-on",
+   "closure": "8-screws",
+   "revision": "A",
+   "arm": "fr3",
+   "error_mm": 2.0,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 8.3,
+    "p10": 8.3,
+    "p90": 8.3
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "screws-in",
+   "closure": "8-screws",
+   "revision": "A",
+   "arm": "fr3",
+   "error_mm": 2.0,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 54.5,
+    "p10": 54.5,
+    "p90": 54.5
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "screws-out",
+   "closure": "8-screws",
+   "revision": "A",
+   "arm": "fr3",
+   "error_mm": 2.0,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 44.0,
+    "p10": 44.0,
+    "p90": 44.0
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "lid-off",
+   "closure": "8-screws",
+   "revision": "A",
+   "arm": "fr3",
+   "error_mm": 2.0,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 2,
+   "done": 0,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 11.1,
+    "p10": 11.1,
+    "p90": 11.1
+   },
+   "damage": [
+    {
+     "what": "the lid's bond wire is cut",
+     "count": 2
+    }
+   ],
+   "mark": "E"
+  },
+  {
+   "step": "board-out",
+   "closure": "8-screws",
+   "revision": "A",
+   "arm": "fr3",
+   "error_mm": 2.0,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 10.2,
+    "p10": 10.2,
+    "p90": 10.2
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "board-in",
+   "closure": "8-screws",
+   "revision": "A",
+   "arm": "yam",
+   "error_mm": 0.5,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 2,
+   "done": 0,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 11.4,
+    "p10": 11.4,
+    "p90": 11.4
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "lid-on",
+   "closure": "8-screws",
+   "revision": "A",
+   "arm": "yam",
+   "error_mm": 0.5,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 8.4,
+    "p10": 8.4,
+    "p90": 8.4
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "screws-in",
+   "closure": "8-screws",
+   "revision": "A",
+   "arm": "yam",
+   "error_mm": 0.5,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 57.8,
+    "p10": 57.6,
+    "p90": 57.8
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "screws-out",
+   "closure": "8-screws",
+   "revision": "A",
+   "arm": "yam",
+   "error_mm": 0.5,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 45.5,
+    "p10": 45.5,
+    "p90": 45.5
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "lid-off",
+   "closure": "8-screws",
+   "revision": "A",
+   "arm": "yam",
+   "error_mm": 0.5,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 2,
+   "done": 0,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 11.4,
+    "p10": 11.4,
+    "p90": 11.4
+   },
+   "damage": [
+    {
+     "what": "the lid's bond wire is cut",
+     "count": 2
+    }
+   ],
+   "mark": "E"
+  },
+  {
+   "step": "board-out",
+   "closure": "8-screws",
+   "revision": "A",
+   "arm": "yam",
+   "error_mm": 0.5,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 12.1,
+    "p10": 12.1,
+    "p90": 12.1
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "board-in",
+   "closure": "8-screws",
+   "revision": "A",
+   "arm": "yam",
+   "error_mm": 1.0,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 2,
+   "done": 0,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 11.4,
+    "p10": 11.4,
+    "p90": 11.4
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "lid-on",
+   "closure": "8-screws",
+   "revision": "A",
+   "arm": "yam",
+   "error_mm": 1.0,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 8.4,
+    "p10": 8.4,
+    "p90": 8.4
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "screws-in",
+   "closure": "8-screws",
+   "revision": "A",
+   "arm": "yam",
+   "error_mm": 1.0,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 57.8,
+    "p10": 57.7,
+    "p90": 57.8
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "screws-out",
+   "closure": "8-screws",
+   "revision": "A",
+   "arm": "yam",
+   "error_mm": 1.0,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 45.5,
+    "p10": 45.5,
+    "p90": 45.5
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "lid-off",
+   "closure": "8-screws",
+   "revision": "A",
+   "arm": "yam",
+   "error_mm": 1.0,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 2,
+   "done": 0,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 11.4,
+    "p10": 11.4,
+    "p90": 11.4
+   },
+   "damage": [
+    {
+     "what": "the lid's bond wire is cut",
+     "count": 2
+    }
+   ],
+   "mark": "E"
+  },
+  {
+   "step": "board-out",
+   "closure": "8-screws",
+   "revision": "A",
+   "arm": "yam",
+   "error_mm": 1.0,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 12.1,
+    "p10": 12.1,
+    "p90": 12.1
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "board-in",
+   "closure": "8-screws",
+   "revision": "A",
+   "arm": "yam",
+   "error_mm": 2.0,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 2,
+   "done": 0,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 11.4,
+    "p10": 11.4,
+    "p90": 11.4
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "lid-on",
+   "closure": "8-screws",
+   "revision": "A",
+   "arm": "yam",
+   "error_mm": 2.0,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 8.4,
+    "p10": 8.4,
+    "p90": 8.4
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "screws-in",
+   "closure": "8-screws",
+   "revision": "A",
+   "arm": "yam",
+   "error_mm": 2.0,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 57.8,
+    "p10": 57.7,
+    "p90": 57.8
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "screws-out",
+   "closure": "8-screws",
+   "revision": "A",
+   "arm": "yam",
+   "error_mm": 2.0,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 45.5,
+    "p10": 45.4,
+    "p90": 45.5
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "lid-off",
+   "closure": "8-screws",
+   "revision": "A",
+   "arm": "yam",
+   "error_mm": 2.0,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 2,
+   "done": 0,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 11.4,
+    "p10": 11.4,
+    "p90": 11.4
+   },
+   "damage": [
+    {
+     "what": "the lid's bond wire is cut",
+     "count": 2
+    }
+   ],
+   "mark": "E"
+  },
+  {
+   "step": "board-out",
+   "closure": "8-screws",
+   "revision": "A",
+   "arm": "yam",
+   "error_mm": 2.0,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 12.1,
+    "p10": 12.1,
+    "p90": 12.1
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "board-in",
+   "closure": "8-screws",
+   "revision": "B",
+   "arm": "ur5e",
+   "error_mm": 0.0,
+   "guide": "posts",
+   "finds_the_box": "blind",
+   "tried": 1,
+   "done": 1,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 10.6,
+    "p10": 10.6,
+    "p90": 10.6
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "leads-plugged",
+   "closure": "8-screws",
+   "revision": "B",
+   "arm": "ur5e",
+   "error_mm": 0.0,
+   "guide": "posts",
+   "finds_the_box": "blind",
+   "tried": 1,
+   "done": 1,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 10.8,
+    "p10": 10.8,
+    "p90": 10.8
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "lid-on",
+   "closure": "8-screws",
+   "revision": "B",
+   "arm": "ur5e",
+   "error_mm": 0.0,
+   "guide": "posts",
+   "finds_the_box": "blind",
+   "tried": 1,
+   "done": 1,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 8.1,
+    "p10": 8.1,
+    "p90": 8.1
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "screws-in",
+   "closure": "8-screws",
+   "revision": "B",
+   "arm": "ur5e",
+   "error_mm": 0.0,
+   "guide": "posts",
+   "finds_the_box": "blind",
+   "tried": 1,
+   "done": 1,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 51.2,
+    "p10": 51.2,
+    "p90": 51.2
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "screws-out",
+   "closure": "8-screws",
+   "revision": "B",
+   "arm": "ur5e",
+   "error_mm": 0.0,
+   "guide": "posts",
+   "finds_the_box": "blind",
+   "tried": 1,
+   "done": 1,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 42.2,
+    "p10": 42.2,
+    "p90": 42.2
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "lid-off",
+   "closure": "8-screws",
+   "revision": "B",
+   "arm": "ur5e",
+   "error_mm": 0.0,
+   "guide": "posts",
+   "finds_the_box": "blind",
+   "tried": 1,
+   "done": 1,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 7.4,
+    "p10": 7.4,
+    "p90": 7.4
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "leads-unplugged",
+   "closure": "8-screws",
+   "revision": "B",
+   "arm": "ur5e",
+   "error_mm": 0.0,
+   "guide": "posts",
+   "finds_the_box": "blind",
+   "tried": 1,
+   "done": 1,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 8.6,
+    "p10": 8.6,
+    "p90": 8.6
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "board-out",
+   "closure": "8-screws",
+   "revision": "B",
+   "arm": "ur5e",
+   "error_mm": 0.0,
+   "guide": "posts",
+   "finds_the_box": "blind",
+   "tried": 1,
+   "done": 1,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 8.9,
+    "p10": 8.9,
+    "p90": 8.9
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "board-in",
+   "closure": "8-screws",
+   "revision": "B",
+   "arm": "ur5e",
+   "error_mm": 0.5,
+   "guide": "posts",
+   "finds_the_box": "blind",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 10.6,
+    "p10": 10.6,
+    "p90": 10.6
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "leads-plugged",
+   "closure": "8-screws",
+   "revision": "B",
+   "arm": "ur5e",
+   "error_mm": 0.5,
+   "guide": "posts",
+   "finds_the_box": "blind",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 10.8,
+    "p10": 10.8,
+    "p90": 10.8
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "lid-on",
+   "closure": "8-screws",
+   "revision": "B",
+   "arm": "ur5e",
+   "error_mm": 0.5,
+   "guide": "posts",
+   "finds_the_box": "blind",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 8.1,
+    "p10": 8.1,
+    "p90": 8.1
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "screws-in",
+   "closure": "8-screws",
+   "revision": "B",
+   "arm": "ur5e",
+   "error_mm": 0.5,
+   "guide": "posts",
+   "finds_the_box": "blind",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 51.2,
+    "p10": 51.1,
+    "p90": 51.2
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "screws-out",
+   "closure": "8-screws",
+   "revision": "B",
+   "arm": "ur5e",
+   "error_mm": 0.5,
+   "guide": "posts",
+   "finds_the_box": "blind",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 47.8,
+    "p10": 47.2,
+    "p90": 47.8
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "lid-off",
+   "closure": "8-screws",
+   "revision": "B",
+   "arm": "ur5e",
+   "error_mm": 0.5,
+   "guide": "posts",
+   "finds_the_box": "blind",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 7.4,
+    "p10": 7.4,
+    "p90": 7.4
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "leads-unplugged",
+   "closure": "8-screws",
+   "revision": "B",
+   "arm": "ur5e",
+   "error_mm": 0.5,
+   "guide": "posts",
+   "finds_the_box": "blind",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 8.6,
+    "p10": 8.6,
+    "p90": 8.6
+   },
+   "damage": [
+    {
+     "what": "the pull lifted the board",
+     "count": 2
+    }
+   ],
+   "mark": "E"
+  },
+  {
+   "step": "board-out",
+   "closure": "8-screws",
+   "revision": "B",
+   "arm": "ur5e",
+   "error_mm": 0.5,
+   "guide": "posts",
+   "finds_the_box": "blind",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 8.9,
+    "p10": 8.9,
+    "p90": 8.9
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "board-in",
+   "closure": "8-screws",
+   "revision": "B",
+   "arm": "ur5e",
+   "error_mm": 1.0,
+   "guide": "posts",
+   "finds_the_box": "blind",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 10.6,
+    "p10": 10.6,
+    "p90": 10.6
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "leads-plugged",
+   "closure": "8-screws",
+   "revision": "B",
+   "arm": "ur5e",
+   "error_mm": 1.0,
+   "guide": "posts",
+   "finds_the_box": "blind",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 10.8,
+    "p10": 10.8,
+    "p90": 10.8
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "lid-on",
+   "closure": "8-screws",
+   "revision": "B",
+   "arm": "ur5e",
+   "error_mm": 1.0,
+   "guide": "posts",
+   "finds_the_box": "blind",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 8.1,
+    "p10": 8.1,
+    "p90": 8.1
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "screws-in",
+   "closure": "8-screws",
+   "revision": "B",
+   "arm": "ur5e",
+   "error_mm": 1.0,
+   "guide": "posts",
+   "finds_the_box": "blind",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 72.8,
+    "p10": 69.3,
+    "p90": 72.8
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "screws-out",
+   "closure": "8-screws",
+   "revision": "B",
+   "arm": "ur5e",
+   "error_mm": 1.0,
+   "guide": "posts",
+   "finds_the_box": "blind",
+   "tried": 2,
+   "done": 1,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 68.9,
+    "p10": 67.8,
+    "p90": 68.9
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "lid-off",
+   "closure": "8-screws",
+   "revision": "B",
+   "arm": "ur5e",
+   "error_mm": 1.0,
+   "guide": "posts",
+   "finds_the_box": "blind",
+   "tried": 1,
+   "done": 1,
+   "not_attempted": 1,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 7.4,
+    "p10": 7.4,
+    "p90": 7.4
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "leads-unplugged",
+   "closure": "8-screws",
+   "revision": "B",
+   "arm": "ur5e",
+   "error_mm": 1.0,
+   "guide": "posts",
+   "finds_the_box": "blind",
+   "tried": 1,
+   "done": 1,
+   "not_attempted": 1,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 8.6,
+    "p10": 8.6,
+    "p90": 8.6
+   },
+   "damage": [
+    {
+     "what": "the pull lifted the board",
+     "count": 1
+    }
+   ],
+   "mark": "E"
+  },
+  {
+   "step": "board-out",
+   "closure": "8-screws",
+   "revision": "B",
+   "arm": "ur5e",
+   "error_mm": 1.0,
+   "guide": "posts",
+   "finds_the_box": "blind",
+   "tried": 1,
+   "done": 1,
+   "not_attempted": 1,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 8.9,
+    "p10": 8.9,
+    "p90": 8.9
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "board-in",
+   "closure": "8-screws",
+   "revision": "B",
+   "arm": "ur5e",
+   "error_mm": 2.0,
+   "guide": "posts",
+   "finds_the_box": "blind",
+   "tried": 2,
+   "done": 0,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 10.2,
+    "p10": 10.2,
+    "p90": 10.2
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "leads-plugged",
+   "closure": "8-screws",
+   "revision": "B",
+   "arm": "ur5e",
+   "error_mm": 2.0,
+   "guide": "posts",
+   "finds_the_box": "blind",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 2,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "lid-on",
+   "closure": "8-screws",
+   "revision": "B",
+   "arm": "ur5e",
+   "error_mm": 2.0,
+   "guide": "posts",
+   "finds_the_box": "blind",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 2,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "screws-in",
+   "closure": "8-screws",
+   "revision": "B",
+   "arm": "ur5e",
+   "error_mm": 2.0,
+   "guide": "posts",
+   "finds_the_box": "blind",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 2,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "board-in",
+   "closure": "8-screws",
+   "revision": "B",
+   "arm": "ur5e",
+   "error_mm": 0.5,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 10.1,
+    "p10": 10.1,
+    "p90": 10.1
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "leads-plugged",
+   "closure": "8-screws",
+   "revision": "B",
+   "arm": "ur5e",
+   "error_mm": 0.5,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 10.8,
+    "p10": 10.8,
+    "p90": 10.8
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "lid-on",
+   "closure": "8-screws",
+   "revision": "B",
+   "arm": "ur5e",
+   "error_mm": 0.5,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 8.1,
+    "p10": 8.1,
+    "p90": 8.1
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "screws-in",
+   "closure": "8-screws",
+   "revision": "B",
+   "arm": "ur5e",
+   "error_mm": 0.5,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 51.2,
+    "p10": 51.1,
+    "p90": 51.2
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "screws-out",
+   "closure": "8-screws",
+   "revision": "B",
+   "arm": "ur5e",
+   "error_mm": 0.5,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 42.4,
+    "p10": 42.4,
+    "p90": 42.4
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "lid-off",
+   "closure": "8-screws",
+   "revision": "B",
+   "arm": "ur5e",
+   "error_mm": 0.5,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 7.4,
+    "p10": 7.4,
+    "p90": 7.4
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "leads-unplugged",
+   "closure": "8-screws",
+   "revision": "B",
+   "arm": "ur5e",
+   "error_mm": 0.5,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 8.6,
+    "p10": 8.6,
+    "p90": 8.6
+   },
+   "damage": [
+    {
+     "what": "the pull lifted the board",
+     "count": 1
+    }
+   ],
+   "mark": "E"
+  },
+  {
+   "step": "board-out",
+   "closure": "8-screws",
+   "revision": "B",
+   "arm": "ur5e",
+   "error_mm": 0.5,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 8.9,
+    "p10": 8.9,
+    "p90": 8.9
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "board-in",
+   "closure": "8-screws",
+   "revision": "B",
+   "arm": "ur5e",
+   "error_mm": 1.0,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 10.1,
+    "p10": 10.1,
+    "p90": 10.1
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "leads-plugged",
+   "closure": "8-screws",
+   "revision": "B",
+   "arm": "ur5e",
+   "error_mm": 1.0,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 10.8,
+    "p10": 10.8,
+    "p90": 10.8
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "lid-on",
+   "closure": "8-screws",
+   "revision": "B",
+   "arm": "ur5e",
+   "error_mm": 1.0,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 8.1,
+    "p10": 8.1,
+    "p90": 8.1
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "screws-in",
+   "closure": "8-screws",
+   "revision": "B",
+   "arm": "ur5e",
+   "error_mm": 1.0,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 51.2,
+    "p10": 51.1,
+    "p90": 51.2
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "screws-out",
+   "closure": "8-screws",
+   "revision": "B",
+   "arm": "ur5e",
+   "error_mm": 1.0,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 42.5,
+    "p10": 42.4,
+    "p90": 42.5
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "lid-off",
+   "closure": "8-screws",
+   "revision": "B",
+   "arm": "ur5e",
+   "error_mm": 1.0,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 7.4,
+    "p10": 7.4,
+    "p90": 7.4
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "leads-unplugged",
+   "closure": "8-screws",
+   "revision": "B",
+   "arm": "ur5e",
+   "error_mm": 1.0,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 8.6,
+    "p10": 8.6,
+    "p90": 8.6
+   },
+   "damage": [
+    {
+     "what": "the pull lifted the board",
+     "count": 2
+    }
+   ],
+   "mark": "E"
+  },
+  {
+   "step": "board-out",
+   "closure": "8-screws",
+   "revision": "B",
+   "arm": "ur5e",
+   "error_mm": 1.0,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 8.9,
+    "p10": 8.9,
+    "p90": 8.9
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "board-in",
+   "closure": "8-screws",
+   "revision": "B",
+   "arm": "ur5e",
+   "error_mm": 2.0,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 10.1,
+    "p10": 10.1,
+    "p90": 10.1
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "leads-plugged",
+   "closure": "8-screws",
+   "revision": "B",
+   "arm": "ur5e",
+   "error_mm": 2.0,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 10.8,
+    "p10": 10.8,
+    "p90": 10.8
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "lid-on",
+   "closure": "8-screws",
+   "revision": "B",
+   "arm": "ur5e",
+   "error_mm": 2.0,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 8.1,
+    "p10": 8.1,
+    "p90": 8.1
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "screws-in",
+   "closure": "8-screws",
+   "revision": "B",
+   "arm": "ur5e",
+   "error_mm": 2.0,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 51.2,
+    "p10": 51.2,
+    "p90": 51.2
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "screws-out",
+   "closure": "8-screws",
+   "revision": "B",
+   "arm": "ur5e",
+   "error_mm": 2.0,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 42.5,
+    "p10": 42.4,
+    "p90": 42.5
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "lid-off",
+   "closure": "8-screws",
+   "revision": "B",
+   "arm": "ur5e",
+   "error_mm": 2.0,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 7.4,
+    "p10": 7.3,
+    "p90": 7.4
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "leads-unplugged",
+   "closure": "8-screws",
+   "revision": "B",
+   "arm": "ur5e",
+   "error_mm": 2.0,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 8.6,
+    "p10": 8.6,
+    "p90": 8.6
+   },
+   "damage": [
+    {
+     "what": "the pull lifted the board",
+     "count": 1
+    }
+   ],
+   "mark": "E"
+  },
+  {
+   "step": "board-out",
+   "closure": "8-screws",
+   "revision": "B",
+   "arm": "ur5e",
+   "error_mm": 2.0,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 8.9,
+    "p10": 8.9,
+    "p90": 8.9
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "board-in",
+   "closure": "8-screws",
+   "revision": "B",
+   "arm": "ur5e",
+   "error_mm": 3.0,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 10.1,
+    "p10": 10.1,
+    "p90": 10.1
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "leads-plugged",
+   "closure": "8-screws",
+   "revision": "B",
+   "arm": "ur5e",
+   "error_mm": 3.0,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 10.8,
+    "p10": 10.8,
+    "p90": 10.8
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "lid-on",
+   "closure": "8-screws",
+   "revision": "B",
+   "arm": "ur5e",
+   "error_mm": 3.0,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 8.1,
+    "p10": 8.1,
+    "p90": 8.1
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "screws-in",
+   "closure": "8-screws",
+   "revision": "B",
+   "arm": "ur5e",
+   "error_mm": 3.0,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 51.2,
+    "p10": 51.2,
+    "p90": 51.2
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "screws-out",
+   "closure": "8-screws",
+   "revision": "B",
+   "arm": "ur5e",
+   "error_mm": 3.0,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 42.5,
+    "p10": 42.4,
+    "p90": 42.5
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "lid-off",
+   "closure": "8-screws",
+   "revision": "B",
+   "arm": "ur5e",
+   "error_mm": 3.0,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 7.4,
+    "p10": 7.3,
+    "p90": 7.4
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "leads-unplugged",
+   "closure": "8-screws",
+   "revision": "B",
+   "arm": "ur5e",
+   "error_mm": 3.0,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 8.6,
+    "p10": 8.6,
+    "p90": 8.6
+   },
+   "damage": [
+    {
+     "what": "the pull lifted the board",
+     "count": 1
+    }
+   ],
+   "mark": "E"
+  },
+  {
+   "step": "board-out",
+   "closure": "8-screws",
+   "revision": "B",
+   "arm": "ur5e",
+   "error_mm": 3.0,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 8.9,
+    "p10": 8.9,
+    "p90": 8.9
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "board-in",
+   "closure": "8-screws",
+   "revision": "B",
+   "arm": "ur5e",
+   "error_mm": 5.0,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 10.1,
+    "p10": 10.1,
+    "p90": 10.1
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "leads-plugged",
+   "closure": "8-screws",
+   "revision": "B",
+   "arm": "ur5e",
+   "error_mm": 5.0,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 10.8,
+    "p10": 10.8,
+    "p90": 10.8
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "lid-on",
+   "closure": "8-screws",
+   "revision": "B",
+   "arm": "ur5e",
+   "error_mm": 5.0,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 8.1,
+    "p10": 8.0,
+    "p90": 8.1
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "screws-in",
+   "closure": "8-screws",
+   "revision": "B",
+   "arm": "ur5e",
+   "error_mm": 5.0,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 51.2,
+    "p10": 51.2,
+    "p90": 51.2
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "screws-out",
+   "closure": "8-screws",
+   "revision": "B",
+   "arm": "ur5e",
+   "error_mm": 5.0,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 42.5,
+    "p10": 42.3,
+    "p90": 42.5
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "lid-off",
+   "closure": "8-screws",
+   "revision": "B",
+   "arm": "ur5e",
+   "error_mm": 5.0,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 7.4,
+    "p10": 7.3,
+    "p90": 7.4
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "leads-unplugged",
+   "closure": "8-screws",
+   "revision": "B",
+   "arm": "ur5e",
+   "error_mm": 5.0,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 8.6,
+    "p10": 8.6,
+    "p90": 8.6
+   },
+   "damage": [
+    {
+     "what": "the pull lifted the board",
+     "count": 1
+    }
+   ],
+   "mark": "E"
+  },
+  {
+   "step": "board-out",
+   "closure": "8-screws",
+   "revision": "B",
+   "arm": "ur5e",
+   "error_mm": 5.0,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 3,
+   "done": 3,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 8.9,
+    "p10": 8.9,
+    "p90": 8.9
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "board-in",
+   "closure": "8-screws",
+   "revision": "B",
+   "arm": "fr3",
+   "error_mm": 0.5,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 8.8,
+    "p10": 8.8,
+    "p90": 8.8
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "leads-plugged",
+   "closure": "8-screws",
+   "revision": "B",
+   "arm": "fr3",
+   "error_mm": 0.5,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 9.9,
+    "p10": 9.8,
+    "p90": 9.9
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "lid-on",
+   "closure": "8-screws",
+   "revision": "B",
+   "arm": "fr3",
+   "error_mm": 0.5,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 8.1,
+    "p10": 8.1,
+    "p90": 8.1
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "screws-in",
+   "closure": "8-screws",
+   "revision": "B",
+   "arm": "fr3",
+   "error_mm": 0.5,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 54.8,
+    "p10": 54.8,
+    "p90": 54.8
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "screws-out",
+   "closure": "8-screws",
+   "revision": "B",
+   "arm": "fr3",
+   "error_mm": 0.5,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 44.3,
+    "p10": 44.3,
+    "p90": 44.3
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "lid-off",
+   "closure": "8-screws",
+   "revision": "B",
+   "arm": "fr3",
+   "error_mm": 0.5,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 7.5,
+    "p10": 7.5,
+    "p90": 7.5
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "leads-unplugged",
+   "closure": "8-screws",
+   "revision": "B",
+   "arm": "fr3",
+   "error_mm": 0.5,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 9.9,
+    "p10": 9.9,
+    "p90": 9.9
+   },
+   "damage": [
+    {
+     "what": "the pull lifted the board",
+     "count": 2
+    }
+   ],
+   "mark": "E"
+  },
+  {
+   "step": "board-out",
+   "closure": "8-screws",
+   "revision": "B",
+   "arm": "fr3",
+   "error_mm": 0.5,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 7.5,
+    "p10": 7.5,
+    "p90": 7.5
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "board-in",
+   "closure": "8-screws",
+   "revision": "B",
+   "arm": "fr3",
+   "error_mm": 1.0,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 8.8,
+    "p10": 8.8,
+    "p90": 8.8
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "leads-plugged",
+   "closure": "8-screws",
+   "revision": "B",
+   "arm": "fr3",
+   "error_mm": 1.0,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 9.9,
+    "p10": 9.8,
+    "p90": 9.9
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "lid-on",
+   "closure": "8-screws",
+   "revision": "B",
+   "arm": "fr3",
+   "error_mm": 1.0,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 8.1,
+    "p10": 8.1,
+    "p90": 8.1
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "screws-in",
+   "closure": "8-screws",
+   "revision": "B",
+   "arm": "fr3",
+   "error_mm": 1.0,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 54.9,
+    "p10": 54.8,
+    "p90": 54.9
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "screws-out",
+   "closure": "8-screws",
+   "revision": "B",
+   "arm": "fr3",
+   "error_mm": 1.0,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 44.3,
+    "p10": 44.3,
+    "p90": 44.3
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "lid-off",
+   "closure": "8-screws",
+   "revision": "B",
+   "arm": "fr3",
+   "error_mm": 1.0,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 7.5,
+    "p10": 7.5,
+    "p90": 7.5
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "leads-unplugged",
+   "closure": "8-screws",
+   "revision": "B",
+   "arm": "fr3",
+   "error_mm": 1.0,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 9.9,
+    "p10": 9.9,
+    "p90": 9.9
+   },
+   "damage": [
+    {
+     "what": "the pull lifted the board",
+     "count": 2
+    }
+   ],
+   "mark": "E"
+  },
+  {
+   "step": "board-out",
+   "closure": "8-screws",
+   "revision": "B",
+   "arm": "fr3",
+   "error_mm": 1.0,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 7.5,
+    "p10": 7.5,
+    "p90": 7.5
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "board-in",
+   "closure": "8-screws",
+   "revision": "B",
+   "arm": "fr3",
+   "error_mm": 2.0,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 8.8,
+    "p10": 8.8,
+    "p90": 8.8
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "leads-plugged",
+   "closure": "8-screws",
+   "revision": "B",
+   "arm": "fr3",
+   "error_mm": 2.0,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 9.9,
+    "p10": 9.9,
+    "p90": 9.9
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "lid-on",
+   "closure": "8-screws",
+   "revision": "B",
+   "arm": "fr3",
+   "error_mm": 2.0,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 8.1,
+    "p10": 8.1,
+    "p90": 8.1
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "screws-in",
+   "closure": "8-screws",
+   "revision": "B",
+   "arm": "fr3",
+   "error_mm": 2.0,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 54.8,
+    "p10": 54.8,
+    "p90": 54.8
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "screws-out",
+   "closure": "8-screws",
+   "revision": "B",
+   "arm": "fr3",
+   "error_mm": 2.0,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 44.3,
+    "p10": 44.2,
+    "p90": 44.3
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "lid-off",
+   "closure": "8-screws",
+   "revision": "B",
+   "arm": "fr3",
+   "error_mm": 2.0,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 7.5,
+    "p10": 7.5,
+    "p90": 7.5
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "leads-unplugged",
+   "closure": "8-screws",
+   "revision": "B",
+   "arm": "fr3",
+   "error_mm": 2.0,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 9.9,
+    "p10": 9.9,
+    "p90": 9.9
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "board-out",
+   "closure": "8-screws",
+   "revision": "B",
+   "arm": "fr3",
+   "error_mm": 2.0,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 7.5,
+    "p10": 7.5,
+    "p90": 7.5
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "board-in",
+   "closure": "8-screws",
+   "revision": "B",
+   "arm": "yam",
+   "error_mm": 0.5,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 10.7,
+    "p10": 10.7,
+    "p90": 10.7
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "leads-plugged",
+   "closure": "8-screws",
+   "revision": "B",
+   "arm": "yam",
+   "error_mm": 0.5,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 14.0,
+    "p10": 13.9,
+    "p90": 14.0
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "lid-on",
+   "closure": "8-screws",
+   "revision": "B",
+   "arm": "yam",
+   "error_mm": 0.5,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 8.2,
+    "p10": 8.2,
+    "p90": 8.2
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "screws-in",
+   "closure": "8-screws",
+   "revision": "B",
+   "arm": "yam",
+   "error_mm": 0.5,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 58.5,
+    "p10": 58.3,
+    "p90": 58.5
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "screws-out",
+   "closure": "8-screws",
+   "revision": "B",
+   "arm": "yam",
+   "error_mm": 0.5,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 45.9,
+    "p10": 45.9,
+    "p90": 45.9
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "lid-off",
+   "closure": "8-screws",
+   "revision": "B",
+   "arm": "yam",
+   "error_mm": 0.5,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 7.9,
+    "p10": 7.9,
+    "p90": 7.9
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "leads-unplugged",
+   "closure": "8-screws",
+   "revision": "B",
+   "arm": "yam",
+   "error_mm": 0.5,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 10.4,
+    "p10": 10.4,
+    "p90": 10.4
+   },
+   "damage": [
+    {
+     "what": "the pull lifted the board",
+     "count": 2
+    }
+   ],
+   "mark": "E"
+  },
+  {
+   "step": "board-out",
+   "closure": "8-screws",
+   "revision": "B",
+   "arm": "yam",
+   "error_mm": 0.5,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 9.5,
+    "p10": 9.5,
+    "p90": 9.5
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "board-in",
+   "closure": "8-screws",
+   "revision": "B",
+   "arm": "yam",
+   "error_mm": 1.0,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 10.7,
+    "p10": 10.7,
+    "p90": 10.7
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "leads-plugged",
+   "closure": "8-screws",
+   "revision": "B",
+   "arm": "yam",
+   "error_mm": 1.0,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 14.0,
+    "p10": 13.9,
+    "p90": 14.0
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "lid-on",
+   "closure": "8-screws",
+   "revision": "B",
+   "arm": "yam",
+   "error_mm": 1.0,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 8.2,
+    "p10": 8.2,
+    "p90": 8.2
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "screws-in",
+   "closure": "8-screws",
+   "revision": "B",
+   "arm": "yam",
+   "error_mm": 1.0,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 58.4,
+    "p10": 58.3,
+    "p90": 58.4
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "screws-out",
+   "closure": "8-screws",
+   "revision": "B",
+   "arm": "yam",
+   "error_mm": 1.0,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 45.9,
+    "p10": 45.9,
+    "p90": 45.9
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "lid-off",
+   "closure": "8-screws",
+   "revision": "B",
+   "arm": "yam",
+   "error_mm": 1.0,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 7.9,
+    "p10": 7.9,
+    "p90": 7.9
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "leads-unplugged",
+   "closure": "8-screws",
+   "revision": "B",
+   "arm": "yam",
+   "error_mm": 1.0,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 10.4,
+    "p10": 10.4,
+    "p90": 10.4
+   },
+   "damage": [
+    {
+     "what": "the pull lifted the board",
+     "count": 3
+    }
+   ],
+   "mark": "E"
+  },
+  {
+   "step": "board-out",
+   "closure": "8-screws",
+   "revision": "B",
+   "arm": "yam",
+   "error_mm": 1.0,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 9.5,
+    "p10": 9.5,
+    "p90": 9.5
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "board-in",
+   "closure": "8-screws",
+   "revision": "B",
+   "arm": "yam",
+   "error_mm": 2.0,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 10.7,
+    "p10": 10.7,
+    "p90": 10.7
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "leads-plugged",
+   "closure": "8-screws",
+   "revision": "B",
+   "arm": "yam",
+   "error_mm": 2.0,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 13.9,
+    "p10": 13.9,
+    "p90": 13.9
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "lid-on",
+   "closure": "8-screws",
+   "revision": "B",
+   "arm": "yam",
+   "error_mm": 2.0,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 8.2,
+    "p10": 8.2,
+    "p90": 8.2
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "screws-in",
+   "closure": "8-screws",
+   "revision": "B",
+   "arm": "yam",
+   "error_mm": 2.0,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 58.4,
+    "p10": 58.3,
+    "p90": 58.4
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "screws-out",
+   "closure": "8-screws",
+   "revision": "B",
+   "arm": "yam",
+   "error_mm": 2.0,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 45.9,
+    "p10": 45.8,
+    "p90": 45.9
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "lid-off",
+   "closure": "8-screws",
+   "revision": "B",
+   "arm": "yam",
+   "error_mm": 2.0,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 7.9,
+    "p10": 7.9,
+    "p90": 7.9
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "leads-unplugged",
+   "closure": "8-screws",
+   "revision": "B",
+   "arm": "yam",
+   "error_mm": 2.0,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 10.4,
+    "p10": 10.3,
+    "p90": 10.4
+   },
+   "damage": [
+    {
+     "what": "the pull lifted the board",
+     "count": 2
+    }
+   ],
+   "mark": "E"
+  },
+  {
+   "step": "board-out",
+   "closure": "8-screws",
+   "revision": "B",
+   "arm": "yam",
+   "error_mm": 2.0,
+   "guide": "posts",
+   "finds_the_box": "touch",
+   "tried": 2,
+   "done": 2,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "seconds": {
+    "median": 9.5,
+    "p10": 9.5,
+    "p90": 9.5
+   },
+   "damage": [],
+   "mark": "E"
+  },
+  {
+   "step": "lid-on",
+   "closure": "8-screws",
+   "revision": "A",
+   "arm": "fr3",
+   "error_mm": 0.0,
+   "guide": "none",
+   "finds_the_box": "blind",
+   "tried": 1,
+   "done": 1,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "about": "the first round, 21 December 2026: the lid only",
+   "mark": "E"
+  },
+  {
+   "step": "lid-on",
+   "closure": "8-screws",
+   "revision": "A",
+   "arm": "fr3",
+   "error_mm": 0.5,
+   "guide": "none",
+   "finds_the_box": "blind",
+   "tried": 6,
+   "done": 3,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [
+    {
+     "fault": "the gasket lies on the hard stop",
+     "count": 3,
+     "seen_by": "a leak test"
+    }
+   ],
+   "damage": [],
+   "about": "the first round, 21 December 2026: the lid only",
+   "mark": "E"
+  },
+  {
+   "step": "lid-on",
+   "closure": "8-screws",
+   "revision": "A",
+   "arm": "fr3",
+   "error_mm": 1.0,
+   "guide": "none",
+   "finds_the_box": "blind",
+   "tried": 6,
+   "done": 0,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [
+    {
+     "fault": "the gasket lies on the hard stop",
+     "count": 3,
+     "seen_by": "a leak test"
+    }
+   ],
+   "damage": [],
+   "about": "the first round, 21 December 2026: the lid only",
+   "mark": "E"
+  },
+  {
+   "step": "lid-on",
+   "closure": "8-screws",
+   "revision": "A",
+   "arm": "fr3",
+   "error_mm": 2.0,
+   "guide": "none",
+   "finds_the_box": "blind",
+   "tried": 6,
+   "done": 0,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "about": "the first round, 21 December 2026: the lid only",
+   "mark": "E"
+  },
+  {
+   "step": "lid-on",
+   "closure": "8-screws",
+   "revision": "A",
+   "arm": "fr3",
+   "error_mm": 0.0,
+   "guide": "pins",
+   "finds_the_box": "blind",
+   "tried": 1,
+   "done": 1,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "about": "the first round, 21 December 2026: the lid only",
+   "mark": "E"
+  },
+  {
+   "step": "lid-on",
+   "closure": "8-screws",
+   "revision": "A",
+   "arm": "fr3",
+   "error_mm": 0.5,
+   "guide": "pins",
+   "finds_the_box": "blind",
+   "tried": 6,
+   "done": 6,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "about": "the first round, 21 December 2026: the lid only",
+   "mark": "E"
+  },
+  {
+   "step": "lid-on",
+   "closure": "8-screws",
+   "revision": "A",
+   "arm": "fr3",
+   "error_mm": 1.0,
+   "guide": "pins",
+   "finds_the_box": "blind",
+   "tried": 6,
+   "done": 3,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "about": "the first round, 21 December 2026: the lid only",
+   "mark": "E"
+  },
+  {
+   "step": "lid-on",
+   "closure": "8-screws",
+   "revision": "A",
+   "arm": "fr3",
+   "error_mm": 2.0,
+   "guide": "pins",
+   "finds_the_box": "blind",
+   "tried": 6,
+   "done": 0,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "about": "the first round, 21 December 2026: the lid only",
+   "mark": "E"
+  },
+  {
+   "step": "lid-on",
+   "closure": "8-screws",
+   "revision": "A",
+   "arm": "yam",
+   "error_mm": 0.0,
+   "guide": "none",
+   "finds_the_box": "blind",
+   "tried": 1,
+   "done": 1,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "about": "the first round, 21 December 2026: the lid only",
+   "mark": "E"
+  },
+  {
+   "step": "lid-on",
+   "closure": "8-screws",
+   "revision": "A",
+   "arm": "yam",
+   "error_mm": 0.5,
+   "guide": "none",
+   "finds_the_box": "blind",
+   "tried": 6,
+   "done": 1,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [
+    {
+     "fault": "the gasket lies on the hard stop",
+     "count": 5,
+     "seen_by": "a leak test"
+    }
+   ],
+   "damage": [],
+   "about": "the first round, 21 December 2026: the lid only",
+   "mark": "E"
+  },
+  {
+   "step": "lid-on",
+   "closure": "8-screws",
+   "revision": "A",
+   "arm": "yam",
+   "error_mm": 1.0,
+   "guide": "none",
+   "finds_the_box": "blind",
+   "tried": 6,
+   "done": 0,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [
+    {
+     "fault": "the gasket lies on the hard stop",
+     "count": 4,
+     "seen_by": "a leak test"
+    }
+   ],
+   "damage": [],
+   "about": "the first round, 21 December 2026: the lid only",
+   "mark": "E"
+  },
+  {
+   "step": "lid-on",
+   "closure": "8-screws",
+   "revision": "A",
+   "arm": "yam",
+   "error_mm": 2.0,
+   "guide": "none",
+   "finds_the_box": "blind",
+   "tried": 6,
+   "done": 0,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "about": "the first round, 21 December 2026: the lid only",
+   "mark": "E"
+  },
+  {
+   "step": "lid-on",
+   "closure": "8-screws",
+   "revision": "A",
+   "arm": "yam",
+   "error_mm": 0.0,
+   "guide": "pins",
+   "finds_the_box": "blind",
+   "tried": 1,
+   "done": 1,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "about": "the first round, 21 December 2026: the lid only",
+   "mark": "E"
+  },
+  {
+   "step": "lid-on",
+   "closure": "8-screws",
+   "revision": "A",
+   "arm": "yam",
+   "error_mm": 0.5,
+   "guide": "pins",
+   "finds_the_box": "blind",
+   "tried": 6,
+   "done": 6,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "about": "the first round, 21 December 2026: the lid only",
+   "mark": "E"
+  },
+  {
+   "step": "lid-on",
+   "closure": "8-screws",
+   "revision": "A",
+   "arm": "yam",
+   "error_mm": 1.0,
+   "guide": "pins",
+   "finds_the_box": "blind",
+   "tried": 6,
+   "done": 4,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "about": "the first round, 21 December 2026: the lid only",
+   "mark": "E"
+  },
+  {
+   "step": "lid-on",
+   "closure": "8-screws",
+   "revision": "A",
+   "arm": "yam",
+   "error_mm": 2.0,
+   "guide": "pins",
+   "finds_the_box": "blind",
+   "tried": 6,
+   "done": 0,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "about": "the first round, 21 December 2026: the lid only",
+   "mark": "E"
+  },
+  {
+   "step": "lid-on",
+   "closure": "8-screws",
+   "revision": "A",
+   "arm": "so101",
+   "error_mm": 0.0,
+   "guide": "none",
+   "finds_the_box": "blind",
+   "tried": 1,
+   "done": 0,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "about": "the first round, 21 December 2026: the lid only",
+   "mark": "E"
+  },
+  {
+   "step": "lid-on",
+   "closure": "8-screws",
+   "revision": "A",
+   "arm": "ur5e",
+   "error_mm": 0.0,
+   "guide": "none",
+   "finds_the_box": "blind",
+   "tried": 1,
+   "done": 1,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "about": "the first round, 21 December 2026: the lid only",
+   "mark": "E"
+  },
+  {
+   "step": "lid-on",
+   "closure": "8-screws",
+   "revision": "A",
+   "arm": "ur5e",
+   "error_mm": 0.25,
+   "guide": "none",
+   "finds_the_box": "blind",
+   "tried": 12,
+   "done": 12,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "about": "the first round, 21 December 2026: the lid only",
+   "mark": "E"
+  },
+  {
+   "step": "lid-on",
+   "closure": "8-screws",
+   "revision": "A",
+   "arm": "ur5e",
+   "error_mm": 0.5,
+   "guide": "none",
+   "finds_the_box": "blind",
+   "tried": 12,
+   "done": 5,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [
+    {
+     "fault": "the gasket lies on the hard stop",
+     "count": 7,
+     "seen_by": "a leak test"
+    }
+   ],
+   "damage": [],
+   "about": "the first round, 21 December 2026: the lid only",
+   "mark": "E"
+  },
+  {
+   "step": "lid-on",
+   "closure": "8-screws",
+   "revision": "A",
+   "arm": "ur5e",
+   "error_mm": 0.75,
+   "guide": "none",
+   "finds_the_box": "blind",
+   "tried": 12,
+   "done": 0,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [
+    {
+     "fault": "the gasket lies on the hard stop",
+     "count": 12,
+     "seen_by": "a leak test"
+    }
+   ],
+   "damage": [],
+   "about": "the first round, 21 December 2026: the lid only",
+   "mark": "E"
+  },
+  {
+   "step": "lid-on",
+   "closure": "8-screws",
+   "revision": "A",
+   "arm": "ur5e",
+   "error_mm": 1.0,
+   "guide": "none",
+   "finds_the_box": "blind",
+   "tried": 12,
+   "done": 0,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [
+    {
+     "fault": "the gasket lies on the hard stop",
+     "count": 7,
+     "seen_by": "a leak test"
+    }
+   ],
+   "damage": [],
+   "about": "the first round, 21 December 2026: the lid only",
+   "mark": "E"
+  },
+  {
+   "step": "lid-on",
+   "closure": "8-screws",
+   "revision": "A",
+   "arm": "ur5e",
+   "error_mm": 1.5,
+   "guide": "none",
+   "finds_the_box": "blind",
+   "tried": 12,
+   "done": 0,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [
+    {
+     "fault": "the gasket lies on the hard stop",
+     "count": 6,
+     "seen_by": "a leak test"
+    }
+   ],
+   "damage": [],
+   "about": "the first round, 21 December 2026: the lid only",
+   "mark": "E"
+  },
+  {
+   "step": "lid-on",
+   "closure": "8-screws",
+   "revision": "A",
+   "arm": "ur5e",
+   "error_mm": 2.0,
+   "guide": "none",
+   "finds_the_box": "blind",
+   "tried": 12,
+   "done": 0,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [
+    {
+     "fault": "the gasket lies on the hard stop",
+     "count": 1,
+     "seen_by": "a leak test"
+    }
+   ],
+   "damage": [],
+   "about": "the first round, 21 December 2026: the lid only",
+   "mark": "E"
+  },
+  {
+   "step": "lid-on",
+   "closure": "8-screws",
+   "revision": "A",
+   "arm": "ur5e",
+   "error_mm": 0.0,
+   "guide": "pins",
+   "finds_the_box": "blind",
+   "tried": 1,
+   "done": 1,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "about": "the first round, 21 December 2026: the lid only",
+   "mark": "E"
+  },
+  {
+   "step": "lid-on",
+   "closure": "8-screws",
+   "revision": "A",
+   "arm": "ur5e",
+   "error_mm": 0.25,
+   "guide": "pins",
+   "finds_the_box": "blind",
+   "tried": 12,
+   "done": 12,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "about": "the first round, 21 December 2026: the lid only",
+   "mark": "E"
+  },
+  {
+   "step": "lid-on",
+   "closure": "8-screws",
+   "revision": "A",
+   "arm": "ur5e",
+   "error_mm": 0.5,
+   "guide": "pins",
+   "finds_the_box": "blind",
+   "tried": 12,
+   "done": 12,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "about": "the first round, 21 December 2026: the lid only",
+   "mark": "E"
+  },
+  {
+   "step": "lid-on",
+   "closure": "8-screws",
+   "revision": "A",
+   "arm": "ur5e",
+   "error_mm": 0.75,
+   "guide": "pins",
+   "finds_the_box": "blind",
+   "tried": 12,
+   "done": 12,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "about": "the first round, 21 December 2026: the lid only",
+   "mark": "E"
+  },
+  {
+   "step": "lid-on",
+   "closure": "8-screws",
+   "revision": "A",
+   "arm": "ur5e",
+   "error_mm": 1.0,
+   "guide": "pins",
+   "finds_the_box": "blind",
+   "tried": 12,
+   "done": 7,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "about": "the first round, 21 December 2026: the lid only",
+   "mark": "E"
+  },
+  {
+   "step": "lid-on",
+   "closure": "8-screws",
+   "revision": "A",
+   "arm": "ur5e",
+   "error_mm": 1.5,
+   "guide": "pins",
+   "finds_the_box": "blind",
+   "tried": 12,
+   "done": 4,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "about": "the first round, 21 December 2026: the lid only",
+   "mark": "E"
+  },
+  {
+   "step": "lid-on",
+   "closure": "8-screws",
+   "revision": "A",
+   "arm": "ur5e",
+   "error_mm": 2.0,
+   "guide": "pins",
+   "finds_the_box": "blind",
+   "tried": 12,
+   "done": 0,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "damage": [],
+   "about": "the first round, 21 December 2026: the lid only",
+   "mark": "E"
+  },
+  {
+   "step": "heat-pads-touch",
+   "closure": "8-screws",
+   "revision": "A",
+   "tried": 30,
+   "done": 12,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [
+    {
+     "fault": "the heat pads touch nothing",
+     "count": 18,
+     "seen_by": "the temperature of the box over D1, or of D1, after half an hour at full power. No force that the robot feels tells it"
+    }
+   ],
+   "damage": [],
+   "about": "No step of the robot: each trial draws how far the gaps are off. The board does not bend here",
+   "mark": "E"
+  },
+  {
+   "step": "heat-pads-touch",
+   "closure": "8-screws",
+   "revision": "B",
+   "tried": 32,
+   "done": 13,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [
+    {
+     "fault": "the heat pads touch nothing",
+     "count": 19,
+     "seen_by": "the temperature of the box over D1, or of D1, after half an hour at full power. No force that the robot feels tells it"
+    }
+   ],
+   "damage": [],
+   "about": "No step of the robot: each trial draws how far the gaps are off. The board does not bend here",
+   "mark": "E"
+  },
+  {
+   "step": "earth-bond-made",
+   "closure": "8-screws",
+   "revision": "A",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "about": "Not attempted. The lid's bond wire is bolted to a stud inside the box before the lid goes down: one hand holds the lid, 38 to 42 mm away, while the other turns the nut",
+   "mark": "?"
+  },
+  {
+   "step": "earth-bond-made",
+   "closure": "8-screws",
+   "revision": "B",
+   "tried": 0,
+   "done": 0,
+   "not_attempted": 0,
+   "looks_done_but_is_not": [],
+   "about": "Not simulated. The lid has no wire. Each of its eight screws carries a captive toothed washer on a masked bare spot. A screw driven home is all that the simulation shows; the metal contact needs the bond test: at most 0.1 ohm at 10 A",
+   "mark": "?"
+  }
+ ]
+}

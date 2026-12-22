@@ -1,4 +1,5 @@
 //! `cell kit ROOT RESULTS OUT` checks the kit as it arrives, and what the drawing says about putting it together.
+//! `cell apart [ROOT]` checks that revision B's device file differs from A's only where the kit's facts say so.
 //! `cell arms ROOT RESULTS OUT` compares the robot arms.
 //! `cell judge ROOT OUT FILE...` judges the trials that run.py wrote.
 //! `cell build ROOT OUT FILE...` judges the whole builds and teardowns that build.py wrote, step by step.
@@ -68,6 +69,13 @@ fn kit_command(root: &str, results: &str, out: &str) -> Result<bool, String> {
     fields.push(("drawing", Value::List(rows)));
     save(out, "kit.json", &obj(fields))?;
     Ok(good)
+}
+
+fn apart_command(root: &str) -> Result<bool, String> {
+    let k = facts(root, "kit")?;
+    let a = parse(&read(&format!("{}/{}", root, k.at("devices").at("first").text()))?)?;
+    let b = parse(&read(&format!("{}/{}", root, k.at("devices").at("second").text()))?)?;
+    Ok(say("revision B's device file beside A's", &kit::same_circuit(&k, &a, &b)))
 }
 
 fn arms_command(root: &str, results: &str, out: &str) -> Result<bool, String> {
@@ -141,8 +149,14 @@ fn build_command(root: &str, out: &str, files: &[String]) -> Result<bool, String
         }
         cells.push(c.value());
     }
-    save(out, "from-cell.json", &build::handover(&rows, &l, &facts(root, "build")?))?;
-    save(out, "build-verdicts.json", &obj(vec![("trials", i(rows.len() as i64)), ("thrown_out", i(thrown)), ("steps", Value::List(cells))]))?;
+    let first = parse(&read(&format!("{}/results/cell/verdicts.json", root))?)?;
+    save(out, "from-cell.json", &build::handover(&rows, &l, &facts(root, "build")?, &first))?;
+    let mut pads = Vec::new();
+    for p in &build::pads(&rows, &l) {
+        println!("{}", p.line());
+        pads.push(p.value());
+    }
+    save(out, "build-verdicts.json", &obj(vec![("trials", i(rows.len() as i64)), ("thrown_out", i(thrown)), ("steps", Value::List(cells)), ("heat_pads", Value::List(pads))]))?;
     Ok(true)
 }
 
@@ -274,6 +288,8 @@ fn main() {
     let a: Vec<String> = std::env::args().collect();
     let done = if a.len() == 5 && a[1] == "kit" {
         kit_command(&a[2], &a[3], &a[4])
+    } else if a.len() == 3 && a[1] == "apart" {
+        apart_command(&a[2])
     } else if a.len() == 5 && a[1] == "arms" {
         arms_command(&a[2], &a[3], &a[4])
     } else if a.len() >= 5 && a[1] == "judge" {
@@ -289,7 +305,7 @@ fn main() {
     } else if a.len() == 5 && a[1] == "market" {
         market_command(&a[2], &a[3], &a[4])
     } else {
-        Err(String::from("usage: cell kit ROOT RESULTS OUT | arms ROOT RESULTS OUT | judge ROOT OUT FILE... | build ROOT OUT FILE... | ask ROOT LOG SEED TOOL ARGS | buy ROOT OUT UNITS | teardown ROOT OUT | market ROOT LOG SEED"))
+        Err(String::from("usage: cell kit ROOT RESULTS OUT | apart ROOT | arms ROOT RESULTS OUT | judge ROOT OUT FILE... | build ROOT OUT FILE... | ask ROOT LOG SEED TOOL ARGS | buy ROOT OUT UNITS | teardown ROOT OUT | market ROOT LOG SEED"))
     };
     match done {
         Ok(true) => std::process::exit(0),

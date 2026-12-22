@@ -628,9 +628,15 @@ pub fn features(files: &Files, scene: &Scene, base: &Body, lid: &Body, volumes: 
         parks.push(format!("{{\"for\": \"{}\", \"at\": [{}, {}], \"up\": {}}}", name, n(a), n(b), n(s.up(*up))));
     }
     let parks = if parks.len() > 0 { format!(" \"parks\": [{}],\n", parks.join(", ")) } else { String::new() };
+    // The blocks' outlines are loops with holes in them, so a prism's box says nothing of their area. These are the pieces.
+    let mut pieces = Vec::new();
+    for c in &scene.blocks {
+        let (x0, y0, x1, y1) = s.rect(c.lo.x, c.lo.z, c.hi.x, c.hi.z);
+        pieces.push(format!("[{}, {}, {}, {}]", n(x0), n(x1), n(y0), n(y1)));
+    }
     let (bx, by) = s.at(0.0, scene.height);
-    Ok(format!("{{\n \"about\": \"The product's solids for the robot cell, in millimetres in the shop's frame: X along the board, Y up the page, Z up from the base's underside. Written by product/src/enclosure.rs.\",\n \"board\": {{\"at\": [{}, {}, {}], \"size\": [{}, {}, {}]}},\n \"board_screws\": [{}],\n{} \"rim\": {}, \"lid_in\": {}, \"gasket_out\": {}, \"stop_from\": {}, \"wall\": {}, \"flange\": {},\n \"base\": {},\n \"lid\": {},\n \"parts\": [\n{}\n ],\n \"ends\": [\n{}\n ]\n}}\n",
-        n(bx), n(by), n(s.up(scene.below)), n(scene.width), n(scene.height), n(scene.top - scene.below), holes.join(", "), parks,
+    Ok(format!("{{\n \"about\": \"The product's solids for the robot cell, in millimetres in the shop's frame: X along the board, Y up the page, Z up from the base's underside. Written by product/src/enclosure.rs.\",\n \"board\": {{\"at\": [{}, {}, {}], \"size\": [{}, {}, {}]}},\n \"board_screws\": [{}],\n \"block_pieces\": [{}],\n{} \"rim\": {}, \"lid_in\": {}, \"gasket_out\": {}, \"stop_from\": {}, \"wall\": {}, \"flange\": {},\n \"base\": {},\n \"lid\": {},\n \"parts\": [\n{}\n ],\n \"ends\": [\n{}\n ]\n}}\n",
+        n(bx), n(by), n(s.up(scene.below)), n(scene.width), n(scene.height), n(scene.top - scene.below), holes.join(", "), pieces.join(", "), parks,
         n(s.up(f.rim)), n(s.up(f.lid_in)), n(f.gasket_out), n(f.stop_from), n(f.wall), n(f.flange),
         body(base, volumes.0), body(lid, volumes.1), parts.join(",\n"), ends.join(",\n")))
 }

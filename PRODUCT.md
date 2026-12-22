@@ -233,13 +233,13 @@ Everything that decides is in Rattle: the matching of the models, the solids, th
 
 ## Revision B, for a robot
 
-David, 22 December 2026, said yes to a revision that a robot can build, drawn beside the first. Revision A (`products/micro-inverter.json`) stays as it is. Revision B is `products/micro-inverter-b.json` and `devices/micro-inverter-b.json`. The circuit is the same but for the two terminals. No device class is settled by either.
+David, 22 December 2026, said yes to a revision that a robot can build, drawn beside the first. Revision A (`products/micro-inverter.json`) stays as it is. Revision B is `products/micro-inverter-b.json` and `devices/micro-inverter-b.json`. The circuit is the same but for the two terminals. No device class is settled by either. `cell apart` checks that the two device files differ in 15 named places and nowhere else, and that the two changed parts sit on the same nets by the same pins.
 
 | | Revision A | Revision B | Why |
 | --- | --- | --- | --- |
 | Leads to the board | four bare ends under screw terminals | two pluggable connectors (Phoenix MSTBVA and GMSTBVA), pushed straight down | a wire end that has to go into a hole from the side, and a screw that has to turn while it is held, take two hands. A plug is one push of about 16 N |
 | Space at the left wall | 6 mm from the board | 40 mm | A's panel connectors reach 19 mm over the board, so the board has to go in tilted and slide under them. B's board goes straight down |
-| What holds the board | six nylon M3 screws | six nylon pins that it drops over, and six nylon tubes under the lid that hold it down | no screw to drive inside the box. Snap posts were drawn and dropped: the gap pads push back with up to 540 N, which is more than a snap holds |
+| What holds the board | six nylon M3 screws | six nylon pins that it drops over, and six nylon tubes under the lid that hold it down | no screw to drive inside the box. Snap posts were drawn and dropped: the gap pads push back all the time, with up to 175 N by the sum of their area, stiffness and tolerance (E), and a nylon snap creeps under a steady push. The tubes hold the board for as long as the lid is on |
 | The lid's earth | a stud, two rings and an 18 mm wire that joins the lid to the box | a toothed washer on each lid screw, through a bare spot on the lid | the wire has to be bolted with the lid half open, and at teardown it holds the lid. **Not proven:** a lab has to measure 0.1 ohm or less at 10 A, new and after corrosion |
 | Lid screws | eight, M4 | eight, M4, with the washer captive | four would do for a stiff lid, but by hand calculation the lid bows 1.2 mm between them and the gasket opens. Eight leave about 0.1 mm |
 | Where a plug waits | - | a nylon clip beside each header | the robot has to find the plug where it was left, and at teardown it needs a place for it |
@@ -257,6 +257,10 @@ What the checks say of revision B on 22 December 2026:
 | KiCad's stock models against the datasheets | 14 of 29 differ by over 10 % | 15 of 30; the new ones are the two headers, which are drawn with their plugs in |
 | Pieces that the cell handles, and kinds of step | 38 and 7, three of them two-handed | 8 and 4, none two-handed, all from above |
 | Mass | 1,730 g | about 1,860 g: 1,739 g by the materials station, which takes the box from the device file and does not see that it is longer, and 121 g for that by the solids |
+| Circuit, by ngspice | passes | passes: the longest island 49.9 of 160 ms, distortion 4.46 of 5 % |
+| Heat, 50 °C air | passes, D1 at 139.3 of 150 °C | the same to a tenth of a degree. The station does not see the longer box, which can only run cooler. **Both only with pads that touch: open gap 33** |
+| Program, relays, voltage jumps, sun, houses, current | pass | pass, in the tenth-size runs but for the program, which ran whole |
+| Trip after the grid is lost, the full run | passes: 78.4 ms at most in 15,232 islands, of 160 | the same figures |
 
 What it costs: the box is 34 mm longer inside at the left and needs about 121 g more aluminium before machining. The simulated quotes of `cell/` come to US$387 a unit against US$370, for 100 units; every price there is invented.
 

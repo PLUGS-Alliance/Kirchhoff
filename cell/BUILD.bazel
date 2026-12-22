@@ -1,3 +1,4 @@
+load("//:live.bzl", "live_test")
 load("@rattle//bazel:rules.bzl", "rattle_binary", "rattle_library", "rattle_test")
 
 # The assembly cell: what arrives, the simulated sellers it is ordered from, which robot arms can do the work, and the
@@ -34,4 +35,15 @@ rattle_test(
     name = "cell_test",
     size = "small",
     crate = ":cell_core",
+)
+
+# Revision B's device file differs from A's only where worlds/kit.json says so.
+live_test(
+    name = "live_test",
+    args = [
+        "apart",
+        ".",
+    ],
+    driver = ":cell",
+    tree = True,
 )

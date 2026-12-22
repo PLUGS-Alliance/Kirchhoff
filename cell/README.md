@@ -2,7 +2,7 @@
 
 What arrives, who it is ordered from, which robot arms could put it together, what happened when one tried in simulation, and how a used device goes to a recovery partner. The device is the micro-inverter that the product designer drew. It is a test case: no device class is settled by it.
 
-It exists in two revisions: A as first drawn, and B drawn again for a robot (`products/micro-inverter-b.json`), which stands beside A and does not replace it.
+It exists in two revisions: A as first drawn, and B drawn again for a robot (`products/micro-inverter-b.json`), which stands beside A and does not replace it. `cell apart .` checks that B's device file differs from A's only where `worlds/kit.json` says so; `//cell:live_test` runs it.
 
 Facts are in `worlds/`: `kit.json`, `vendors.json`, `robots.json`, `cell.json`, `build.json`, `partner.json`. Each figure has its mark: K read from a source, E worked out or read second-hand, ? a guess.
 
@@ -49,9 +49,29 @@ The last two only touch the screws. The lid's trials do not use them, and a samp
 
 **Two ways of working.** *Blind*: the arm goes where the drawing says. *Touch*: it first touches the box's rim at three points and moves its plan by what it felt, with 0.05 mm of noise.
 
-**Declared, and so not tested.** The change of tool. That the screws, plugs and lid wait where the plan expects them. That a screw's first turn catches its nut. In the teardown: that the bit turns the screw and that the nose's vacuum lifts it out. No screw is seized, no pad has aged, and no plug has been in for ten years. The sprung foot that holds the header down while a plug is pulled is a force with no shape.
+**Declared, and so not tested.** The change of tool: the new tool is simply there, and `clash.py` books its first second on a line of its own. That the screws, plugs and lid wait where the plan expects them. That a screw's first turn catches its nut. In the teardown: that the bit turns the screw and that the nose's vacuum lifts it out. No screw is seized, no pad has aged, and no plug has been in for ten years. The sprung foot that holds the header down while a plug is pulled is a force with no shape.
+
+**The pads' gap.** Each trial draws its own gap by its seed, 0.1 mm either way around the 1.000 mm of the drawing. The pad is 1.016 mm. So in some trials the pads touch nothing, every step still passes, and the row says so (`pads_touch`). The judge counts the share from the tolerance itself, 42 of 100, and not from the few gaps that the seeds drew. It is gap 33 in `GAPS.md`.
 
 **The arm's path.** The bare tools and the arm's links have no contact in the physics. `clash.py film` measures afterwards how near they came to the posts, the box, the lid and the parts, for a whole filmed trial.
+
+## What round two found
+
+68 runs, none thrown out, the deepest contact 0.34 mm. Each count is runs that worked, of runs tried.
+
+| Way of working | Revision A | Revision B |
+| --- | --- | --- |
+| UR5e, touch, 0.5 to 5 mm out | each step that it tries 15 of 15, but the lid comes off 0 of 15 until a person cuts its wire | every step 15 of 15 |
+| FR3, touch, 0.5 to 2 mm | the same, 6 of 6 and 0 of 6 | every step 6 of 6 |
+| YAM, touch, 0.5 to 2 mm | the board lands 0.7 mm off its place, 6 of 6; the limit is 0.4 | every step 6 of 6 |
+| UR5e, blind, 0 mm | the same as with touch, 1 run | every step, 1 run |
+| UR5e, blind, 0.5 mm | the board lands 0.6 mm off, 2 of 2 | every step 2 of 2 |
+| UR5e, blind, 1 mm | stops at the board screws, 2 of 2 | the build 2 of 2; at teardown the bit misses a socket in 1 of 2 |
+| UR5e, blind, 2 mm | stops at the board screws, 2 of 2 | stops at the board, 2 of 2 |
+
+- **The judge is awake:** six runs with a planted fault (no vacuum and a fat screw on both, a weak push and no foot on B) each fail at the step that the fault touches.
+- **The figures hold when the sums change:** half the time step (five runs) and wire four times as stiff (two runs) give the same steps. With stiff wire plug J1 stands 0.25 mm out and not 0.01.
+- **Few runs.** Two or three seeds for each case show where a step stops. They do not give a rate of failure.
 
 ## Faults of round two, found and mended
 
@@ -62,7 +82,9 @@ Every trial that one of these touched was thrown away and run again.
 - **A plug sprang back 1.2 mm when the gripper let go.** Its grip was a formula outside the solver, one step late. It is now in the solver.
 - **The screwdriver went through the posts on its way between places**, by up to 12 mm, and the carried board by 17 mm. Nothing in the physics stopped it. The tools now go over the posts, and each arm's standing place was looked for again on that path. The first round has the same fault on FR3 and YAM (7.0 and 3.5 mm); on UR5e the bit passed 1.6 mm clear.
 - **The arm was asked for what it cannot do.** A 10 cm lift at 0.6 m/s wants 10 m/s2, and at a change of tool the wrist had to turn a quarter turn in 12 ms. Every joint stood at its torque limit. Now a tool speeds up by at most 2.5 m/s2 and the wrist turns at 1.5 rad/s; the fastest joint then moves at 1.6 rad/s on UR5e, 1.9 on FR3 and 2.6 on YAM. Round one still has the hard starts.
-- **The foot gave way when the plug rubbed.** It took only the contacts' own force. With the gripper a little off, the nose rubbed in the header and the pull lifted the board 18 mm. The foot is now a spring that pushes with 30 N. A plug that is gripped 0.2 mm and 0.2 degrees off comes out, and the board rises 0.3 mm at most. With no foot it stays in and the board lifts 17 mm.
+- **The foot gave way when the plug rubbed.** It took only the contacts' own force. With the gripper a little off, the nose rubbed in the header and the pull lifted the board 18 mm. The foot is now a spring that pushes with 30 N. A plug that is gripped 0.2 mm and 0.2 degrees off comes out, and the board rises 0.3 mm at most; over all of round two's runs, 1.4 mm. With no foot it stays in and the board lifts 17 mm.
+- **The pads' area was three times too large.** `build.py` took the box around each heat block, 264 cm2 in all. The pads' real shape, from the drawing's own solids, is 85 cm2 in 138 patches. Every force from the pads was about three times too high. The drawing now hands over its blocks (`block_pieces` in `cell-solids.json`), and every trial, film, planted fault and sensitivity of round two ran again.
+- **With those forces, the first screw's release threw the board** 0.67 mm into a boss in one trial, because the pads' push follows the solver one step late. The judge threw that trial out. With the real area the same trial goes no deeper than 0.15 mm.
 - **The end posts stood where the screwdriver works.** This is a fault of round one's nest. They moved to 46 mm from the end screws, and round one's trials with the nest were run again.
 
 ## Run it

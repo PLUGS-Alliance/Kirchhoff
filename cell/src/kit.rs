@@ -258,3 +258,75 @@ pub fn order_lines(kit: &Value, vendors: &Value, rev: &str, units: i64) -> Value
     }
     obj(vec![("lines", Value::List(out))])
 }
+
+fn inside(x: &Value) -> Vec<(String, Value)> {
+    match x {
+        Value::Obj(fields) => fields.clone(),
+        _ => Vec::new(),
+    }
+}
+
+/// Where two device files differ: the key, or the key and the one under it.
+pub fn differences(a: &Value, b: &Value) -> Vec<String> {
+    let mut out: Vec<String> = Vec::new();
+    for (left, right) in [(a, b), (b, a)] {
+        for (key, x) in left.fields() {
+            let nothing = Value::Null;
+            let y = right.get(key).unwrap_or(&nothing);
+            if x.equals(y) {
+                continue;
+            }
+            let whole = inside(x).len() == 0 || inside(y).len() == 0;
+            let mut places = Vec::new();
+            if whole {
+                places.push(key.clone());
+            }
+            for (under, z) in &inside(x) {
+                if !whole && !z.equals(y.get(under).unwrap_or(&nothing)) {
+                    places.push(format!("{} {}", key, under));
+                }
+            }
+            for p in places {
+                if !out.contains(&p) {
+                    out.push(p);
+                }
+            }
+        }
+    }
+    out
+}
+
+/// Revision B is the same circuit as A: the files differ only where the kit's facts say so, and the parts that changed
+/// sit on the same nets by the same pins.
+pub fn same_circuit(kit: &Value, a: &Value, b: &Value) -> Vec<Finding> {
+    let facts = kit.at("devices");
+    let mut may = Vec::new();
+    for x in facts.at("apart").list() {
+        may.push(String::from(x.text()));
+    }
+    let found = differences(a, b);
+    let mut wrong = Vec::new();
+    for x in &found {
+        if !may.contains(x) {
+            wrong.push(x.clone());
+        }
+    }
+    let mut idle = Vec::new();
+    for x in &may {
+        if !found.contains(x) {
+            idle.push(x.clone());
+        }
+    }
+    let mut moved = Vec::new();
+    for x in facts.at("same_nets").list() {
+        let (p, q) = (a.at("parts").at(x.text()).at("pins"), b.at("parts").at(x.text()).at("pins"));
+        if inside(p).len() == 0 || !p.equals(q) {
+            moved.push(String::from(x.text()));
+        }
+    }
+    vec![
+        finding("places where the two device files differ and may not", wrong.join(", "), String::from("none"), wrong.len() == 0),
+        finding("places named as different that are the same", idle.join(", "), String::from("none"), idle.len() == 0),
+        finding("changed parts that sit on other nets or by other pins", moved.join(", "), String::from("none"), moved.len() == 0),
+    ]
+}

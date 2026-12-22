@@ -2,6 +2,14 @@
  "id": "kit",
  "about": "What arrives at the assembly cell for one reference device, in which state, on what, and with which record. Revision A is the device as drawn on 21 December 2026, bought the way David first assumed. Revision B is the same device drawn again for a robot, on 22 December 2026. No device class is settled by this file.",
  "how": "Each line says its state on arrival, who brought it to that state, how it is packed, whether its place and way up are known, what record comes with it, and what the cell checks. 'covers' names the rows of the product's bill (results/micro-inverter/product/mechanical.csv) that the line holds. mark: K read from a source, E worked out or read second-hand, ? a guess. assumption: true where nobody has agreed it with a seller. The Rattle crate cell/ reads this file.",
+ "devices": {
+  "about": "Revision B's device file is a whole file of its own, so that every station reads it as it reads A's. It may differ from A's in the places named here and nowhere else: `cell apart` checks it. A place is a key of the file and the key under it.",
+  "first": "devices/micro-inverter.json",
+  "second": "devices/micro-inverter-b.json",
+  "apart": ["name", "about", "board like", "sources kicad-mstbva", "sources kicad-gmstbva", "lands MKDSN-2", "lands block-7mm62", "lands MSTBVA-2", "lands GMSTBVA-2",
+   "types panel-terminal", "types mains-terminal", "types panel-header", "types mains-header", "parts J1", "parts J2"],
+  "same_nets": ["J1", "J2"]
+ },
  "assumptions_from": "David's Doc of 21 December 2026, section 2: board built and tested by the board house; enclosure and lid machined with holes tapped; gasket already seated in the lid; fasteners loose in a tray, one type if possible; cord and plug bought as one certified piece.",
  "bill_extra": ["label"],
  "lines": [

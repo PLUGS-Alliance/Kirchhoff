@@ -128,7 +128,8 @@ def frames(keep, folder, phase):
     for n, t in enumerate(when):
         for s in got:
             if s["from_s"] <= t < s["from_s"] + s["seconds"] + 0.05:
-                v = said[s["step"]]
+                # finding the box is a help and no step of the build, so the judge does not count it
+                v = {"done": s["did"] == "done", "why": s["why"]} if s["step"] == "find the base" else said[s["step"]]
                 out.append((n, t, s, "done" if v["done"] else "failed", v.get("why", "")))
                 break
     return row, got, out

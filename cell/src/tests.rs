@@ -243,7 +243,7 @@ fn opening_first_trades_hands_for_freight() {
 
 fn build_limits() -> build::Limits {
     let cell = json(r#"{"judge": {"gasket": {"value": 0.5}, "closed": {"value": 0.05}, "head": {"value": 0.1}, "torque": {"values": [1.0, 1.4]}, "turns": {"values": [5.0, 7.5]}}}"#);
-    let build = json(r#"{"judge": {"board": {"values": [0.4, 0.4]}, "plug": {"value": 0.5}, "wire_bend": {"value": 6.0}, "sink": {"value": 0.5}}}"#);
+    let build = json(r#"{"judge": {"board": {"values": [0.4, 0.4]}, "plug": {"value": 0.5}, "wire_bend": {"value": 6.0}, "sink": {"value": 0.5}, "pads": {"value": 0.9}}}"#);
     build::limits(&cell, &build)
 }
 
@@ -327,11 +327,40 @@ fn the_hand_over_counts_two_plugs_as_one_step() {
       "build": [{"step": "plug J1", "did": "", "why": "", "seconds": 4.0, "out_mm": 0.1, "across_mm": [0.1, 0.0], "bend_mm": 8.0},
                 {"step": "plug J2", "did": "", "why": "", "seconds": 5.0, "out_mm": 3.1, "across_mm": [0.1, 0.0], "bend_mm": 8.0},
                 {"step": "lid on", "did": "not attempted", "why": "it needs the step before it: plug J2", "seconds": 0.0}]}"#);
-    let out = build::handover(&vec![r], &build_limits(), &facts);
+    let out = build::handover(&vec![r], &build_limits(), &facts, &json(r#"{"cells": [
+      {"arm": "ur5e", "asked": "lid", "way": "none", "mm": 1.0, "tried": 12, "passed": 0, "why": "the lid stopped high: a pedestal stands on a part (5); the gasket lies on the hard stop (7)"},
+      {"arm": "ur5e", "asked": "lid", "way": "nest", "mm": 1.0, "tried": 12, "passed": 12, "why": ""}]}"#));
     let steps = out.at("steps").list();
-    assert!(steps.len() == 3 && steps[0].at("step").text() == "leads-plugged");
+    let quiet = steps[2].at("looks_done_but_is_not").list();
+    assert!(steps[2].at("guide").text() == "none" && steps[2].at("tried").int() == 12 && quiet.len() == 1 && quiet[0].at("count").int() == 7);
+    assert!(steps.len() == 4 && steps[0].at("step").text() == "leads-plugged");
     assert!(steps[0].at("tried").int() == 1 && steps[0].at("done").int() == 0 && steps[0].at("seconds").at("median").num() == 9.0);
     assert!(steps[0].at("looks_done_but_is_not").list()[0].at("seen_by").text() == "its height");
     assert!(steps[1].at("tried").int() == 0 && steps[1].at("not_attempted").int() == 1);
-    assert!(steps[2].at("step").text() == "earth-bond-made" && steps[2].at("tried").int() == 0);
+    assert!(steps[3].at("step").text() == "earth-bond-made" && steps[3].at("tried").int() == 0);
+}
+
+#[test]
+fn a_closed_box_whose_pads_touch_nothing_is_counted() {
+    let closed = |touch: &str, lid: &str| -> String {
+        let step = lid_screws(5.8, 0.0);
+        let step = step.strip_suffix("}").unwrap_or("");
+        format!(r#"{{"rev": "B", "arm": "ur5e", "sense": "touch", "mm": 1.0, "seed": 0, "deepest_mm": 0.1, "teardown": [], "build": [{}, "pad_push_n": 80.0, "pads_touch": {}, "lid_pads": {}}}]}}"#, step, touch, lid)
+    };
+    let rows = vec![json(&closed("1.0", "[12, 12]")), json(&closed("0.0", "[12, 12]")), json(&closed("1.0", "[3, 12]"))];
+    let got = build::pads(&rows, &build_limits());
+    assert!(got.len() == 1 && got[0].closed == 3 && got[0].below == 2 && got[0].lid == 2 && got[0].both == 1);
+}
+
+#[test]
+fn a_second_device_file_that_drifts_is_found() {
+    let k = json(r#"{"devices": {"apart": ["name", "parts J1"], "same_nets": ["J1"]}}"#);
+    let a = json(r#"{"name": "a", "parts": {"J1": {"type": "block", "pins": {"1": "PV"}}, "R1": {"value": "1 ohm"}}, "house": {"volts": "120 V"}}"#);
+    let good = json(r#"{"name": "b", "parts": {"J1": {"type": "header", "pins": {"1": "PV"}}, "R1": {"value": "1 ohm"}}, "house": {"volts": "120 V"}}"#);
+    let bad = json(r#"{"name": "b", "parts": {"J1": {"type": "header", "pins": {"1": "GND"}}, "R1": {"value": "2 ohm"}}}"#);
+    for x in kit::same_circuit(&k, &a, &good) {
+        assert!(x.holds);
+    }
+    let got = kit::same_circuit(&k, &a, &bad);
+    assert!(!got[0].holds && got[0].found == "parts R1, house" && got[1].holds && !got[2].holds);
 }
