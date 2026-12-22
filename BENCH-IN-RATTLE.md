@@ -769,4 +769,9 @@ KiCad's `pcbnew` (`tests/kicad.py`, `tests/kicad_read.py`), the MCP client that 
   The case that no longer fitted in the comparison above (`half a second`) plants again: it and eight others were
   written for the device file before it was composed, and now hold the composed device's form (`tests/firmware-faults.json`).
 - **Every check passes**: `bazel test //...`, the review gates (`//loopcheck`) and the class test (`//second_class`).
+- **Three more Python files stand on Kirchhoff's main**, from work merged there beside this branch on 21 December:
+  `home/run.py` (101 lines, the home station's runs through GridLAB-D), `scale/run.py` (160, the feeder's builds,
+  checks and times on each machine) and `film/cuts/words.py` (57, a film's captions). Each says it is in Python because
+  Rattle can't start a process; `//run` does that now. They come into this branch when it and main merge, and are not
+  ported yet.
 
