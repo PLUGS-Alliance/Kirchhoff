@@ -1,0 +1,128 @@
+{
+  "id": "2026-12-21-rerun",
+  "about": "The second run: the same request as runs/2026-12-21-reference, run again by `runview_cli run` on Kirchhoff branch one-run after whole-bench was merged in, with hq-band's guard for Hydro-Québec. The twin is run through every station; the stages, the scorecard, the materials and the teardown are read as the repository keeps them.",
+  "asked_by": {
+    "kind": "person",
+    "who": "David",
+    "words": "How do we create like the single result viewer, you know? Like, where we tie this into like an overall run.",
+    "when": "2026-12-21"
+  },
+  "asked": "The whole micro-inverter, every station and stage, on one page",
+  "class": "micro-inverter",
+  "design": {
+    "from": "file",
+    "path": "devices/micro-inverter.json"
+  },
+  "profiles": [
+    "bc-hydro",
+    "fortisalberta",
+    "hydro-one",
+    "hydro-quebec"
+  ],
+  "stations": "all",
+  "stages": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+  ],
+  "seed": 7,
+  "weights": "runview/weights/2026-12-21.json",
+  "weights_for": "solar-kit",
+  "made": "2026-12-21",
+  "note": "The twin's stations, the circuit stations, the firmware and the island traces are made by this run (see made.json). The stages, the scorecard, the materials, the teardown and the design's score are read from the repository, not run again: stage 1 reads the twin's results that the repository keeps, so running it here would mix two runs. BC Hydro's traces take runview.json's window, -60 to 180 ms; Hydro-Québec's worst island lives about 1.6 s, so its traces take -60 to 1,700 ms, as in the first run. Nothing is measured on a real unit.",
+  "files": {
+    "device": "devices/micro-inverter.json",
+    "stations": "bench/stations.json",
+    "sheets": "viewer/sheets/micro-inverter.json",
+    "findings": "results/micro-inverter/findings.json",
+    "verdicts": "results/micro-inverter/verdicts.txt",
+    "scorecard": "results/micro-inverter/scorecard.json",
+    "materials": "results/micro-inverter/materials.json",
+    "firmware": "results/micro-inverter/firmware.json",
+    "release": "results/micro-inverter/release.json",
+    "trip": "results/micro-inverter/trip.json",
+    "worst_island": "results/micro-inverter/worst-island.json",
+    "circuit": "results/micro-inverter/circuit.json",
+    "board": "results/micro-inverter/board.jsonl",
+    "stages": "results/stages/stages.json",
+    "teardown": "results/stages/05-teardown/summary.json",
+    "design_score": "results/bench/reference.json"
+  },
+  "rerun_traces": [
+    {
+      "profile": "bc-hydro",
+      "island": "worst-island.json",
+      "about": "the worst island of the full trip, which carry leaves in its own folder"
+    },
+    {
+      "profile": "hydro-quebec",
+      "find": "trip-quick",
+      "about": "Hydro-Québec's trip run again (trip-quick, the same seed as carry's), because the deep trip stations write their own worst island over the trip's in the profile's folder"
+    }
+  ],
+  "traces": [
+    {
+      "name": "the worst island, on the proved control code",
+      "on": [
+        "net:LG",
+        "part:K1",
+        "part:K2",
+        "part:U6"
+      ],
+      "profile": "bc-hydro",
+      "side": "code",
+      "made_by": "runview_cli run: the twin's trip-island-trace station on this profile's worst island, as made.json names"
+    },
+    {
+      "name": "the worst island, on the chip running the firmware's bytes",
+      "on": [
+        "net:LG",
+        "part:K1",
+        "part:K2",
+        "part:U6"
+      ],
+      "profile": "bc-hydro",
+      "side": "chip",
+      "made_by": "runview_cli run: the twin's trip-island-trace station on this profile's worst island, as made.json names"
+    },
+    {
+      "name": "the Hydro-Québec gate's worst island, on the proved control code",
+      "on": [
+        "net:LG",
+        "part:K1",
+        "part:K2",
+        "part:U6"
+      ],
+      "profile": "hydro-quebec",
+      "side": "code",
+      "made_by": "runview_cli run: the twin's trip-island-trace station on this profile's worst island, as made.json names",
+      "window": [
+        -60,
+        1700
+      ]
+    },
+    {
+      "name": "the Hydro-Québec gate's worst island, on the chip running the firmware's bytes",
+      "on": [
+        "net:LG",
+        "part:K1",
+        "part:K2",
+        "part:U6"
+      ],
+      "profile": "hydro-quebec",
+      "side": "chip",
+      "made_by": "runview_cli run: the twin's trip-island-trace station on this profile's worst island, as made.json names",
+      "window": [
+        -60,
+        1700
+      ]
+    }
+  ]
+}

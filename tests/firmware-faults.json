@@ -1,5 +1,5 @@
 {
- "about": "The faults that tests/firmware.py plants in the firmware, one at a time, and the sound changes that have to pass. Each is a change to the program's source (a file of firmware/src, or 'settings' for settings.rs, which the build writes), to how it is built (its level), to the device file it is built for, or to the board that the stations run it on. 'faulty' says which. The firmware station runs first, and the quick trip only if the firmware station finds nothing. Read by tests/firmware.py and by its Rattle port, //firmware_planted.",
+ "about": "The faults that //firmware_planted plants in the firmware, one at a time, and the sound changes that have to pass. Each is a change to the program's source (a file of firmware/src, or 'settings' for settings.rs, which the build writes), to how it is built (its level), to the device file it is built for, or to the board that the stations run it on. 'faulty' says which. The firmware station runs first, and the quick trip only if the firmware station finds nothing. Read by //firmware_planted (and by tests/firmware.py, its Python twin, until 21 December 2026).",
  "sources": [
   "tests/firmware.py"
  ],
