@@ -37,7 +37,12 @@ ROBOTS = load("worlds/robots.json")
 SOLIDS = load(os.environ.get("CELL_SOLIDS", "results/micro-inverter/product/cell-solids.json"))
 
 
+BENCH = json.loads(os.environ.get("CELL_BENCH") or "{}")      # where another robot's bench has things (cell/hands.py)
+
+
 def fact(group, name):
+    if group == "layout" and name in BENCH:
+        return BENCH[name]
     row = CELL[group][name]
     return row["value"] if "value" in row else row["values"]
 
@@ -138,6 +143,28 @@ SEEN = 'contype="0" conaffinity="0"'
 TOOLS = ""                             # more tools on the flange, for cell/build.py
 
 
+def heads(yaw, turn=None):
+    """The lid's vacuum head and the screwdriver with its sprung nose, as they hang from a flange."""
+    cups = "".join(f'<geom type="cylinder" fromto="{c[0]} {-c[1]} 0.06 {c[0]} {-c[1]} 0.075" size="0.018" {SEEN} material="rubber" mass="0"/>'
+                   for c in fact("vacuum", "cups"))
+    nose = (f'<body name="nose" pos="0 0 {NOSE}" gravcomp="1"><inertial pos="0 0 0" mass="0.06" diaginertia="1e-5 1e-5 1e-5"/>'
+            f'<joint name="nx" type="slide" axis="1 0 0" stiffness="{fact("driver", "nose_stiff")[0]}" damping="12"/>'
+            f'<joint name="ny" type="slide" axis="0 1 0" stiffness="{fact("driver", "nose_stiff")[0]}" damping="12"/>'
+            f'<joint name="nz" type="slide" axis="0 0 1" stiffness="{fact("driver", "nose_stiff")[1]}" damping="12"/>'
+            f'<joint name="nrx" axis="1 0 0" stiffness="{fact("driver", "nose_turn")}" damping="0.006"/>'
+            f'<joint name="nry" axis="0 1 0" stiffness="{fact("driver", "nose_turn")}" damping="0.006"/>'
+            f'<geom name="bit" type="cylinder" fromto="0 0 -0.05 0 0 0" size="0.004" {SEEN} material="tool" mass="0"/>'
+            f'<site name="nose" pos="0 0 0" size="0.001"/></body>')
+    vac = (f'<body name="vac" euler="0 0 {math.degrees(yaw):.8g}" gravcomp="1"><inertial pos="0 0 0.05" mass="{fact("vacuum", "tool_mass")}" diaginertia="0.002 0.004 0.005"/>'
+           f'<geom name="vac_plate" type="box" pos="0 0 0.055" size="0.12 0.065 0.005" {SEEN} material="tool" mass="0"/>'
+           f'<geom name="vac_post" type="cylinder" fromto="0 0 0 0 0 0.05" size="0.02" {SEEN} material="tool" mass="0"/>{cups}'
+           f'<site name="vac" pos="0 0 0.075" size="0.001"/></body>')
+    drv = (f'<body name="drv" {"" if turn is None else f"""euler="0 0 {math.degrees(turn):.8g}" """}gravcomp="1"><inertial pos="0 0 0.05" mass="{fact("driver", "tool_mass")}" diaginertia="0.002 0.002 0.001"/>'
+           f'<geom name="drv_can" type="cylinder" fromto="0 0 0 0 0 {NOSE - 0.04}" size="0.022" {SEEN} material="tool" mass="0"/>'
+           f'<site name="drv" pos="0 0 {NOSE}" size="0.001"/>{nose}</body>')
+    return vac, drv
+
+
 def arm_xml(arm, base, yaw=0.0):
     chain = ROBOTS["chains"][arm]
     out, acts = [], []
@@ -157,26 +184,10 @@ def arm_xml(arm, base, yaw=0.0):
             f'frictionloss="{l["friction"]}" actuatorgravcomp="true" actuatorfrcrange="{-l["torque"]} {l["torque"]}"/>{shape}')
         acts.append(f'<position name="a{i}" joint="j{i}" kp="{l["kp"]}" kv="{l["kv"]}" forcerange="{-l["torque"]} {l["torque"]}"/>')
     t = chain["tool"]
-    cups = "".join(f'<geom type="cylinder" fromto="{c[0]} {-c[1]} 0.06 {c[0]} {-c[1]} 0.075" size="0.018" {SEEN} material="rubber" mass="0"/>'
-                   for c in fact("vacuum", "cups"))
-    nose = (f'<body name="nose" pos="0 0 {NOSE}" gravcomp="1"><inertial pos="0 0 0" mass="0.06" diaginertia="1e-5 1e-5 1e-5"/>'
-            f'<joint name="nx" type="slide" axis="1 0 0" stiffness="{fact("driver", "nose_stiff")[0]}" damping="12"/>'
-            f'<joint name="ny" type="slide" axis="0 1 0" stiffness="{fact("driver", "nose_stiff")[0]}" damping="12"/>'
-            f'<joint name="nz" type="slide" axis="0 0 1" stiffness="{fact("driver", "nose_stiff")[1]}" damping="12"/>'
-            f'<joint name="nrx" axis="1 0 0" stiffness="{fact("driver", "nose_turn")}" damping="0.006"/>'
-            f'<joint name="nry" axis="0 1 0" stiffness="{fact("driver", "nose_turn")}" damping="0.006"/>'
-            f'<geom name="bit" type="cylinder" fromto="0 0 -0.05 0 0 0" size="0.004" {SEEN} material="tool" mass="0"/>'
-            f'<site name="nose" pos="0 0 0" size="0.001"/></body>')
+    vac, drv = heads(yaw)
     out.append(
         f'<body name="flange" pos="{nums(t["pos"])}" quat="{nums(t["quat"])}" gravcomp="1">'
-        f'<inertial pos="0 0 0.03" mass="1e-4" diaginertia="1e-7 1e-7 1e-7"/><site name="flange" size="0.001"/>'
-        f'<body name="vac" euler="0 0 {math.degrees(yaw):.8g}" gravcomp="1"><inertial pos="0 0 0.05" mass="{fact("vacuum", "tool_mass")}" diaginertia="0.002 0.004 0.005"/>'
-        f'<geom name="vac_plate" type="box" pos="0 0 0.055" size="0.12 0.065 0.005" {SEEN} material="tool" mass="0"/>'
-        f'<geom name="vac_post" type="cylinder" fromto="0 0 0 0 0 0.05" size="0.02" {SEEN} material="tool" mass="0"/>{cups}'
-        f'<site name="vac" pos="0 0 0.075" size="0.001"/></body>'
-        f'<body name="drv" gravcomp="1"><inertial pos="0 0 0.05" mass="{fact("driver", "tool_mass")}" diaginertia="0.002 0.002 0.001"/>'
-        f'<geom name="drv_can" type="cylinder" fromto="0 0 0 0 0 {NOSE - 0.04}" size="0.022" {SEEN} material="tool" mass="0"/>'
-        f'<site name="drv" pos="0 0 {NOSE}" size="0.001"/>{nose}</body>{TOOLS}</body>')
+        f'<inertial pos="0 0 0.03" mass="1e-4" diaginertia="1e-7 1e-7 1e-7"/><site name="flange" size="0.001"/>{vac}{drv}{TOOLS}</body>')
     return (f'<body name="stand" pos="{nums(base)}"><geom type="cylinder" fromto="0 0 -0.03 0 0 0.02" size="0.07" {SEEN} material="arm"/>'
             + "\n".join(out) + "</body>" * len(links) + "</body>", "\n".join(acts))
 
@@ -307,19 +318,24 @@ class Reach:
 
     def __init__(self, m, arm):
         self.m, self.d = m, mujoco.MjData(m)
-        self.n = len(ROBOTS["chains"][arm]["links"])
-        self.adr = [m.joint(f"j{i}").qposadr[0] for i in range(self.n)]
-        self.dof = [m.joint(f"j{i}").dofadr[0] for i in range(self.n)]
-        self.lo = np.array([l["range"][0] for l in ROBOTS["chains"][arm]["links"]])
-        self.hi = np.array([l["range"][1] for l in ROBOTS["chains"][arm]["links"]])
-        self.rest = np.array(ROBOTS["chains"][arm]["start"], float)
+        chain = ROBOTS["chains"][arm] if isinstance(arm, str) else arm      # a hand of cell/hands.py brings its own chain
+        self.n = len(chain["links"])
+        self.joints = [f"{chain.get('side', '')}j{i}" for i in range(self.n)]
+        self.adr = [m.joint(j).qposadr[0] for j in self.joints]
+        self.dof = [m.joint(j).dofadr[0] for j in self.joints]
+        self.lo = np.array([l["range"][0] for l in chain["links"]])
+        self.hi = np.array([l["range"][1] for l in chain["links"]])
+        self.rest = np.array(chain["start"], float)
         self.jp, self.jr = np.zeros((3, m.nv)), np.zeros((3, m.nv))
         self.tip = np.eye(3)            # how far the tool is tipped out of the vertical
+        self.lean = None                # how far the robot itself holds it askew, which the plan does not know
 
     def solve(self, site, pos, yaw, q, rounds=3, pull=0.0):
         """From q towards the pose: the new angles, and the distance (m) and angle (rad) that are left."""
         sid = self.m.site(site).id
         want = self.tip @ rotz(yaw) @ DOWN
+        if self.lean is not None:
+            want = self.lean @ want
         q = q.copy()
         for _ in range(rounds):
             self.d.qpos[self.adr] = q
@@ -477,9 +493,11 @@ class Trial:
         self.shift, self.turn = np.array([shift[0], shift[1], 0.0]), turn
         self.m = m = self.made(arm, place["foot"], way, shift, turn, fault, place["tool_turn"])
         self.d = d = mujoco.MjData(m)
-        self.r = Reach(m, arm)
+        self.astray = np.zeros(3)         # how far the robot really stands from where it believes to stand (cell/hands.py)
+        self.r = self.arm_of(m, arm)
+        self.act = list(range(self.r.n))
         self.yaw = {"vac": 0.0, "drv": place["tool_turn"]}
-        self.slow = np.zeros(len(ROBOTS["chains"][arm]["links"]))
+        self.slow = np.zeros(self.r.n)
         self.lost = 0.0                 # the furthest that the arm's own joints left it from its plan, m
         self.rng = np.random.default_rng(seed)
         self.n = self.r.n
@@ -522,7 +540,20 @@ class Trial:
         self.cup_on_tool = m.body("vac").pos + self.cup_at * [1, -1, 1] + [0, 0, 0.075]
         self.hanging = np.array([m.geom(g).name.startswith("pedestal") for g in range(m.ngeom)])
         self.curve = np.array(fact("foam", "pressure"))
-        self.limit = m.jnt_actfrcrange[[m.joint(f"j{i}").id for i in range(self.n)], 1]
+        self.limit = m.jnt_actfrcrange[[m.joint(j).id for j in self.r.joints], 1]
+        self.stand(place)
+        for i in range(8):
+            self.pin_to_world(m.equality(f"hold{i}").id, m.body(f"screw{i}").id, m.body(f"screw{i}").pos, [1, 0, 0, 0])
+        self.pin_to_world(m.equality("tray").id, self.lid, m.body("lid").pos, [1, 0, 0, 0])
+        mujoco.mj_forward(m, d)
+
+    @staticmethod
+    def arm_of(m, arm):
+        return Reach(m, arm)
+
+    def stand(self, place):
+        """The arm where the plan starts: with the lid's cups over the lid's tray."""
+        d = self.d
         self.tool_is("vac")
         self.q = np.array(place["start"])     # the posture that the reach check followed the whole plan from
         site, p = "vac", TRAY + MIDDLE + [0, 0, LID_TOP + 0.05]
@@ -532,11 +563,7 @@ class Trial:
         self.at, self.site = p.copy(), site
         self.before = self.q.copy()
         d.qpos[self.r.adr] = self.q
-        d.ctrl[:] = self.q
-        for i in range(8):
-            self.pin_to_world(m.equality(f"hold{i}").id, m.body(f"screw{i}").id, m.body(f"screw{i}").pos, [1, 0, 0, 0])
-        self.pin_to_world(m.equality("tray").id, self.lid, m.body("lid").pos, [1, 0, 0, 0])
-        mujoco.mj_forward(m, d)
+        d.ctrl[self.act] = self.q
 
     # -- small tools
     def at_base(self, p):
@@ -647,24 +674,24 @@ class Trial:
 
     def servo(self, hold):
         """The joints' targets, with the slow correction that a maker's controller has, so that friction leaves no error."""
-        kp, kv = self.m.actuator_gainprm[:self.n, 0], -self.m.actuator_biasprm[:self.n, 2]
+        kp, kv = self.m.actuator_gainprm[self.act, 0], -self.m.actuator_biasprm[self.act, 2]
         ahead = (self.q - self.before) / (ROUNDS * DT) * kv / kp
         self.before = self.q.copy()
         self.slow = np.clip(self.slow + 4.0 * (self.q - self.d.qpos[self.r.adr]) * ROUNDS * DT, -0.02, 0.02)
-        self.d.ctrl[:] = self.q + self.slow + ahead + hold / kp
+        self.d.ctrl[self.act] = self.q + self.slow + ahead + hold / kp
 
     # -- time
     def step(self, rounds=1):
         """One tick of the plan (4 ms): new joint targets, then eight steps of the world."""
         m, d = self.m, self.d
         for _ in range(rounds):
-            self.q, self.far, self.lean = self.r.solve(self.site, self.at, self.yaw[self.site], self.q, 2, 0.002)
+            self.q, self.far, self.lean = self.r.solve(self.site, self.at + self.astray, self.yaw[self.site], self.q, 2, 0.002)
             self.lost = max(self.lost, self.far)
             hold = np.zeros(self.n)
             if self.cups is not None:      # the plan knows the lid's weight
                 self.r.d.qpos[self.r.adr] = self.q
-                mujoco.mj_comPos(m, self.r.d)
-                mujoco.mj_jacSite(m, self.r.d, self.r.jp, self.r.jr, m.site("vac").id)
+                mujoco.mj_comPos(self.r.m, self.r.d)
+                mujoco.mj_jacSite(self.r.m, self.r.d, self.r.jp, self.r.jr, self.r.m.site("vac").id)
                 hold = self.r.jp[2, self.r.dof] * lid_mass() * 9.81
             self.servo(hold)
             for _ in range(ROUNDS):
@@ -680,6 +707,15 @@ class Trial:
 
     def after(self):
         """For build.py, which reads here what the solver found for a step."""
+
+    def set_out(self, way):
+        """For cell/hands.py: a straight move begins. A robot with an error of its own draws a new one on its way."""
+
+    def on_the_way(self, u):
+        """For cell/hands.py: the share of the move that is done."""
+
+    def twist(self, torque):
+        """For cell/hands.py: the torque on a screw, N m, which the hand that holds the driver has to take."""
 
     def look(self):
         """What touches what: the deepest that two solids sink into each other, and a pedestal's push on a part."""
@@ -701,15 +737,17 @@ class Trial:
         start, p = self.at.copy(), np.array(p, float)
         far = np.linalg.norm(p - start)
         ticks = max(1, int(1.5 * far / speed / (ROUNDS * DT)))
+        self.set_out(p - start)
         for k in range(ticks):
             u = (k + 1) / ticks
             self.at = start + (p - start) * (u * u * (3 - 2 * u))
+            self.on_the_way(u * u * (3 - 2 * u))
             self.step()
 
     def r_now(self, site):
         self.r.d.qpos[self.r.adr] = self.q
-        mujoco.mj_kinematics(self.m, self.r.d)
-        return self.r.d.site_xpos[self.m.site(site).id].copy()
+        mujoco.mj_kinematics(self.r.m, self.r.d)
+        return self.r.d.site_xpos[self.r.m.site(site).id] - self.astray
 
     def wait(self, seconds):
         self.step(max(1, int(seconds / (ROUNDS * DT))))
@@ -720,7 +758,7 @@ class Trial:
         still = 0
         while still < 5 and self.d.time < end:
             self.step()
-            still = still + 1 if np.linalg.norm(self.d.site_xpos[sid] - self.at) < near else 0
+            still = still + 1 if np.linalg.norm(self.d.site_xpos[sid] - self.astray - self.at) < near else 0
 
     # -- the lid
     def place_lid(self):
@@ -737,7 +775,7 @@ class Trial:
         if self.cups is None:
             return "dropped"
         self.wait(0.3)
-        lag = self.d.site_xpos[self.m.site("vac").id] - self.at_base(MIDDLE + top + [0, 0, CLEAR])
+        lag = self.d.site_xpos[self.m.site("vac").id] - self.astray - self.at_base(MIDDLE + top + [0, 0, CLEAR])
         self.log.append(("the tool's own error above the base, mm", [round(float(a) / MM, 3) for a in lag]))
         weight = lid_mass() * 9.81
         tick = ROUNDS * DT
@@ -857,7 +895,7 @@ class Trial:
         speed = kind.speed
         F = 0.0
         while turns < 12:
-            self.q, _, _ = self.r.solve("drv", self.at, self.yaw["drv"], self.q, 2, 0.002)
+            self.q, _, _ = self.r.solve("drv", self.at + self.astray, self.yaw["drv"], self.q, 2, 0.002)
             self.servo(0.0)
             done = False
             for _ in range(ROUNDS):
@@ -876,6 +914,7 @@ class Trial:
                 rows = np.where((d.efc_type[:d.nefc] == mujoco.mjtConstraint.mjCNSTR_EQUALITY) & (d.efc_id[:d.nefc] == hold))[0]
                 F = abs(float(d.efc_force[rows[2]])) if len(rows) >= 3 else 0.0
                 say["torque_nm"] = K * kind.wide * F
+                self.twist(say["torque_nm"])
                 if say["torque_nm"] >= limit:
                     done = True
                     break
@@ -886,6 +925,7 @@ class Trial:
                 self.next_frame += self.film
             if done:
                 break
+        self.twist(0.0)
         say["turns"] = round(turns - catch, 3)
         say["torque_nm"] = round(min(say["torque_nm"], limit) if done else say["torque_nm"], 3)
         say["clamp_n"] = round(say["torque_nm"] / (K * kind.wide), 0)

@@ -1,0 +1,52 @@
+{
+ "id": "any",
+ "about": "What cell/hands.py adds to worlds/cell.json and worlds/build.json, to put any robot with one or two hands at the bench. A robot's own figures are in worlds/robots.",
+ "how": "Each figure has its unit, its mark (K read from a source, E worked out or read second-hand, ? a guess) and its source.",
+ "robots": {"values": ["perfect", "ur5e", "rby1", "talos", "apollo", "g1"], "unit": "the files in worlds/robots that `cell any` judges; a new robot's name goes here", "mark": "K", "source": "this repository"},
+ "judge": {
+  "slip": {"value": 1.0, "unit": "mm that a clamped lead may give in the pull test", "mark": "?", "source": "a choice"},
+  "lid_kg": {"value": 0.6, "unit": "kg", "mark": "E", "source": "cell/run.py, lid_mass(), rounded up"}
+ },
+ "bench": {
+  "gap": {"value": 0.04, "unit": "m between the box and the tray on each side of it, on the bench of a robot that faces the box's long side", "mark": "?", "source": "room for the nest's posts, which stand 18 mm out"},
+  "stand": {"value": 0.075, "unit": "m, how far in front of the box the screw stand is", "mark": "?", "source": "in reach of the right hand, and clear of the posts"},
+  "edge": {"value": 0.14, "unit": "m, how far in front of the box the bench ends; a robot's body and elbows may hang in front of it", "mark": "?", "source": "a choice"}
+ },
+ "hand": {
+  "gain": {"value": 20.0, "unit": "N m/rad for each N m that a joint can give, for a robot whose model has no position gains", "mark": "E", "source": "the UR5e's model has 13 to 18 and the G1's elbow 20; a maker's own position controller is as stiff or stiffer"},
+  "accept": {"value": 0.05, "unit": "rad, the least room to a joint's end stop", "mark": "?", "source": "a choice"}
+ },
+ "error": {
+  "steps": {"values": [0.0, 0.1, 0.2, 0.3, 0.5, 0.75, 1.0, 1.5, 2.0, 3.0], "unit": "mm: at each new place the hand is this far from where the robot believes it is, sideways in a drawn direction, and up to as far up or down", "mark": "?", "source": "from a good arm's repeatability (0.03 to 0.1 mm) to a guess of a humanoid's error with no camera"},
+  "fresh": {"value": 0.03, "unit": "m, how far sideways a move goes before the error is drawn anew", "mark": "?", "source": "the robot's error differs from place to place, and hardly changes on a straight way down"},
+  "lean": {"values": [0.0, 0.25, 0.5, 1.0, 2.0, 3.0], "unit": "degrees that the tool is askew, about a drawn level axis", "mark": "?", "source": "a choice of range"},
+  "soft": {"values": [50000, 20000, 10000, 5000, 2000, 1000], "unit": "N/m, how stiff the hand is held in space", "mark": "?", "source": "a choice of range; a UR5e in its model is near 10,000 to 30,000"}
+ },
+ "not_worked_out": {
+  "lid screws out": "The torque that breaks a screw loose. The trial finds the socket and draws the screw out, and the turning itself is declared. Plan for more than the 1.2 N m that the screw was tightened with",
+  "board out": "The force that parts a gap pad which has stuck for years. The trial uses a fresh pad's tack",
+  "lid off": "The force that parts a gasket which has stuck for years"
+ },
+ "pair": {
+  "terminal": {"values": [257.5, 91.99, 12.0, 252.6, 20.8], "unit": "mm in the drawing: J2's face, the middle of its first opening across and up, its screw's middle, and its top", "mark": "E", "source": "results/micro-inverter/product/cell-solids.json for the block; the opening's height and the screw's place in it are guesses"},
+  "opening": {"values": [1.5, 0.5], "unit": "mm, half the opening's side, and its chamfer", "mark": "?", "source": "Phoenix Contact 1757190 takes a gauge of 2.8 by 2.0 mm or 2.4 mm round (its data sheet, read 2026-12-22); 3.0 mm square is a guess for J2"},
+  "ferrule": {"values": [1.2, 8.0, 14.0], "unit": "mm: its radius, its length, and from the fingers' middle to its end", "mark": "?", "source": "a 14 AWG ferrule crimped to 2.4 mm; the fingers hold the jacket right behind it"},
+  "strip": {"value": 7.0, "unit": "mm that go into the terminal", "mark": "K", "source": "Phoenix Contact 1757190, data sheet, read 2026-12-22"},
+  "insulation": {"value": 1.6, "unit": "mm, the radius of the lead's jacket", "mark": "E", "source": "14 AWG, 3.1 mm across in the product file"},
+  "finger": {"value": 1.5, "unit": "mm, how thick each finger is beside the lead; the next lead's jacket is 4.4 mm from this one's", "mark": "?", "source": "a choice"},
+  "lead_turn": {"value": 0.19, "unit": "N m/rad, how the lead gives between the fingers and its ferrule", "mark": "E", "source": "worlds/build.json, wire.bend, 0.0015 N m2 over 8 mm"},
+  "grip": {"value": 0.3, "unit": "friction of a ferrule in its clamp", "mark": "?", "source": "tinned copper on steel"},
+  "terminal_screw": {"values": [2.1, 1.75, 2.0, 0.5], "unit": "mm: the radius of the well over the screw, the blade's radius, the well's depth, its chamfer", "mark": "?", "source": "an M3 screw and a blade 3.5 mm wide"},
+  "terminal_torque": {"value": 0.5, "unit": "N m", "mark": "K", "source": "Phoenix Contact 1757190: 0.5 to 0.6 N m, data sheet read 2026-12-22"},
+  "pull": {"value": 50.0, "unit": "N, the pull that tests a clamped lead", "mark": "E", "source": "IEC 60999-1 table 3 for 2.5 mm2, from memory and not read; Phoenix Contact's page on terminal tests gives 10 N at 0.2 mm2 and 60 N at 4 mm2"},
+  "crank": {"value": 75.0, "unit": "mm, how far a tool's tip is set to the side of the palm that holds it, so that two palms have room", "mark": "?", "source": "a choice: the two tips are 12 mm apart, and a palm is 80 to 100 mm wide"},
+  "tool_mass": {"value": 0.5, "unit": "kg", "mark": "?", "source": "a small driver or a pair of pliers"},
+  "lid_stud": {"values": [299.0, 27.0, 72.5, 8.0], "unit": "mm: the lid's underside, the stud's place across and up, and its length, with the lid stood on its right edge 0.5 mm over the rim", "mark": "E", "source": "the drawing: the stud is 23 mm from the lid's right edge"},
+  "lid_hold": {"values": [300.5, 86.0, 351.5], "unit": "mm, the middle of the lid's upper edge, where the left hand holds it", "mark": "E", "source": "the drawing: the lid is 302 mm long"},
+  "lid_mass": {"value": 0.55, "unit": "kg", "mark": "E", "source": "302 by 172 by 3 mm of aluminium with its pedestals"},
+  "ring": {"values": [2.15, 1.85, 1.0, 0.4], "unit": "mm: the radius of the ring's hole, how wide its rim is, how thick it is, and the chamfer, which is the stud's own", "mark": "?", "source": "a ring for M4 of 4.3 mm; not read"},
+  "nut": {"values": [2.1, 1.4, 3.2, 0.35], "unit": "mm: the bore, the rim, the thickness and the mouth of an M4 nut; the bore is 0.1 mm wider than the stud, so the thread itself is not modelled", "mark": "?", "source": "worlds/cell.json gives a nut's mouth 0.35 mm"},
+  "socket": {"values": [3.6, 1.5, 4.0, 1.0], "unit": "mm: a socket that takes a nut of 7 mm across, as the ring", "mark": "?", "source": "a choice"},
+  "nut_torque": {"value": 1.2, "unit": "N m", "mark": "?", "source": "as the lid's screws, worlds/cell.json"}
+ }
+}

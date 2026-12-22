@@ -4,7 +4,7 @@ What arrives, who it is ordered from, which robot arms could put it together, wh
 
 It exists in two revisions: A as first drawn, and B drawn again for a robot (`products/micro-inverter-b.json`), which stands beside A and does not replace it. `cell apart .` checks that B's device file differs from A's only where `worlds/kit.json` says so; `//cell:live_test` runs it.
 
-Facts are in `worlds/`: `kit.json`, `vendors.json`, `robots.json`, `cell.json`, `build.json`, `partner.json`. Each figure has its mark: K read from a source, E worked out or read second-hand, ? a guess.
+Facts are in `worlds/`: `kit.json`, `vendors.json`, `robots.json`, `cell.json`, `build.json`, `any.json`, `partner.json`. Each robot of round three has a file of its own in [`worlds/robots/`](../worlds/robots/README.md). Each figure has its mark: K read from a source, E worked out or read second-hand, ? a guess.
 
 ## Two halves
 
@@ -13,6 +13,7 @@ Facts are in `worlds/`: `kit.json`, `vendors.json`, `robots.json`, `cell.json`, 
 | `src/` | Rattle | Every decision: the kit's accounts, the simulated market, the comparison of arms, the judge of the trials, the ways to a partner |
 | `run.py`, `board.py`, `show.py` | Python with MuJoCo 4.2.0 (Apache-2.0) | Round one: the lid and its screws, the search of the shapes, the pictures. They write raw end states and judge nothing |
 | `build.py`, `film.py`, `clash.py` | the same | Round two: the whole build and the teardown of either revision, its films, and how near the arm comes to what stands around it |
+| `robot.py`, `hands.py`, `pair.py` | the same | Round three: a robot read from a file, the whole job by one or two hands of any such robot, and revision A's steps that take two hands at once |
 
 **Why Python here.** The rule is Rattle everywhere unless there is a critical reason. Contact between solids needs a physics engine, and none is written in Rattle. MuJoCo's own interface is Python. So Python runs the engine, and the Rattle judge reads the file that it writes. `scale/run.py` is the earlier case of the same exception.
 
@@ -86,6 +87,32 @@ Every trial that one of these touched was thrown away and run again.
 - **The pads' area was three times too large.** `build.py` took the box around each heat block, 264 cm2 in all. The pads' real shape, from the drawing's own solids, is 85 cm2 in 138 patches. Every force from the pads was about three times too high. The drawing now hands over its blocks (`block_pieces` in `cell-solids.json`), and every trial, film, planted fault and sensitivity of round two ran again.
 - **With those forces, the first screw's release threw the board** 0.67 mm into a boss in one trial, because the pads' push follows the solver one step late. The judge threw that trial out. With the real area the same trial goes no deeper than 0.15 mm.
 - **The end posts stood where the screwdriver works.** This is a fault of round one's nest. They moved to 46 mm from the end screws, and round one's trials with the nest were run again.
+
+## Round three: any robot
+
+The question of round three: given control of a hand's place in space, with this much force, torque, freedom and precision, can the device be built and taken apart? No code names a robot. A robot is a file, and [`worlds/robots/README.md`](../worlds/robots/README.md) says how to add one.
+
+- **`perfect` is not a robot.** It is a hand that goes where it is told: three slides and three hinges. What it feels at the wrist is what the job asks of any robot (`needs`), and what it does with a drawn error is how much error each step stands (`sweep`).
+- **The error is the robot's own.** It is drawn anew each time the hand moves more than 30 mm sideways: up to the size named, in any direction, and as much up or down. On a short way straight down it stays the same. `mm` is this error, `lean` a tool held out of plumb in degrees, `soft` the hand's stiffness in N/m.
+- **In a sweep each step starts from a good state**, so one step's fault does not hide the next one's. Three of the eight lid screws are driven in each sweep run. In a whole run (`run`) everything that a step leaves behind stays, and all eight are driven.
+- **Two hands.** The bench is laid out for a robot that faces the box's long side: board tray on its right, lid tray on its left. For revision B the hands take turns. For revision A's lead, ring and nut (`pair.py`) the right hand holds while the left works.
+- **A place to stand is looked for first** (`stand`): both hands must follow the whole plan with room at every joint, clear of the bench, the chest and each other.
+- **The body is still.** Waist, legs and wheels are locked where the file says.
+
+@@ROUND3@@
+
+**Faults of round three, found and mended:**
+
+- **A copied state did not wake its bodies**, and a step begun from it crashed. All of them are woken now.
+- **The two forearms went through each other by 28 mm** in the first layout of the two-handed steps. The hands changed jobs, and the search for a place now measures arm against arm.
+- **A ring caught on the flat edge of its stud.** Two flat edges met in the engine as no real chamfer does. The stud's chamfer is now a cone.
+- **The peak torque said 100 % at once.** The first instant of each run, before the arm carries its own weight, counted as a peak. The judge now reads the load smoothed over 0.1 s, and the raw peak stays in the file.
+
+```bash
+bazel-bin/cell/cell any .
+```
+
+`hands.py` and `pair.py` list their commands at the top of each file.
 
 ## Run it
 

@@ -32,6 +32,8 @@ FACTS = run.load("worlds/build.json")
 
 
 def fact(group, name):
+    if group == "layout" and name in run.BENCH:
+        return run.BENCH[name]
     row = FACTS[group][name]
     return row["value"] if "value" in row else row["values"]
 
@@ -43,7 +45,7 @@ TICK = run.ROUNDS * DT
 PARTS = {p["part"]: p for p in SOLIDS["parts"]}
 AT, SIZE = np.array(SOLIDS["board"]["at"]) * MM, np.array(SOLIDS["board"]["size"]) * MM
 MID = np.array([AT[0] + SIZE[0] / 2, AT[1] + SIZE[1] / 2, AT[2]])          # the board's own origin, in the shop's frame
-BOARD_AT = np.array([NEST[0] + LONG / 2, fact("layout", "board_tray")[0], fact("layout", "board_tray")[1]])
+BOARD_AT = np.array([run.BENCH.get("board_x", NEST[0] + LONG / 2), fact("layout", "board_tray")[0], fact("layout", "board_tray")[1]])
 SITES = [np.array(h) * MM for h in SOLIDS["board_screws"]]
 WALL = SOLIDS["wall"] * MM
 IN = [[SOLIDS["base"]["prisms"][1][k][0] * MM, SOLIDS["base"]["prisms"][1][k][1] * MM] for k in ("x", "y")]
@@ -325,7 +327,7 @@ if not PARKS:
     BOARD_SCREWS = run.Fastener("nyl", [(*h, 0.0016) for h in SITES], [(*h, 0.0) for h in SITES],
                                 {"shank_r": 0.00148, "tip_r": 0.0011, "tip_h": 0.0004, "long": 0.0045, "head_r": 0.003, "head_h": 0.0024, "pitch": 0.0005,
                                  "nut_top": float(AT[2]), "nut_mouth_r": 0.00165, "start_tilt": 3.0, "first_turn": 0.25},
-                                np.array([0.18, -0.24, 0.02]), float(AT[2] + SIZE[2]), 6.0, 0.15, 0.3, 0.003, 5.0)
+                                np.array(run.BENCH.get("board_stand", [0.18, -0.24, 0.02])), float(AT[2] + SIZE[2]), 6.0, 0.15, 0.3, 0.003, 5.0)
 
 
 # the figures that the forces use at every step
@@ -493,20 +495,24 @@ class Build(run.Trial):
                 self.pin_to_world(m.equality(f"nylhold{i}").id, m.body(f"nyl{i}").id, m.body(f"nyl{i}").pos, [1, 0, 0, 0])
         self.probe = m.geom("probe").id
         m.geom_contype[self.probe] = 0
-        self.tool_is("drv")
-        self.site = "drv"
-        # it starts with the screwdriver over the lid's tray, above the posts; run.py starts lower, with the lid's cups
-        self.q, far, lean = self.r.solve("drv", TRAY + MIDDLE + [0, 0, SAFE + 0.03], self.yaw["drv"], self.q, 200, 0.002)
-        if far > 2e-4 or lean > 2e-3:
-            raise RuntimeError(f"the arm does not start where the plan does: {far / MM:.1f} mm away")
-        self.at, self.before = self.r_now("drv"), self.q.copy()
-        d.qpos[self.r.adr], d.ctrl[:] = self.q, self.q
+        self.begin(place)
         self.ready = True
         mujoco.mj_forward(m, d)
 
     @staticmethod
     def made(arm, foot, way, shift, turn, fault, yaw):
         return model(arm, foot, shift, turn, fault, yaw)
+
+    def begin(self, place):
+        """It starts with the screwdriver over the lid's tray, above the posts; run.py starts lower, with the lid's cups."""
+        d = self.d
+        self.tool_is("drv")
+        self.site = "drv"
+        self.q, far, lean = self.r.solve("drv", TRAY + MIDDLE + [0, 0, SAFE + 0.03], self.yaw["drv"], self.q, 200, 0.002)
+        if far > 2e-4 or lean > 2e-3:
+            raise RuntimeError(f"the arm does not start where the plan does: {far / MM:.1f} mm away")
+        self.at, self.before = self.r_now("drv"), self.q.copy()
+        d.qpos[self.r.adr], d.ctrl[self.act] = self.q, self.q
 
     # -- small tools
     def tool_is(self, which):
@@ -558,8 +564,8 @@ class Build(run.Trial):
         """The wrist turns the tool at a set rate; the plan alone would have it there in a few ticks."""
         site, want = self.site, self.yaw[self.site]
         self.r.d.qpos[self.r.adr] = self.q
-        mujoco.mj_kinematics(self.m, self.r.d)
-        R = self.r.d.site_xmat[self.m.site(site).id].reshape(3, 3) @ run.DOWN.T
+        mujoco.mj_kinematics(self.r.m, self.r.d)
+        R = self.r.d.site_xmat[self.r.m.site(site).id].reshape(3, 3) @ run.DOWN.T
         now = math.atan2(R[1, 0], R[0, 0])
         turn = (want - now + math.pi) % (2 * math.pi) - math.pi
         ticks = int(1.5 * abs(turn) / fact("arm", "turn") / TICK)
@@ -819,7 +825,7 @@ class Build(run.Trial):
                 if far > 0.014:
                     self.m.geom_contype[self.probe] = 0
                     return False
-            here = self.d.site_xpos[self.m.site("drv").id].copy()      # what the arm's own joints say
+            here = self.d.site_xpos[self.m.site("drv").id] - self.astray      # what the arm's own joints say
             read.append(float((here - NEST) @ way) + r - trip + self.rng.normal(0, fact("touch", "noise")) * MM)
             self.go("drv", start, 0.05)
             self.wait(0.05)
@@ -1097,7 +1103,7 @@ class Build(run.Trial):
                 self.step()
             self.go("drv", self.at + [0, 0, 0.0], 0.3)
             # the nose's vacuum lifts it out and sets it back in the stand
-            lift = d.xpos[body] - d.site_xpos[m.site("drv").id]
+            lift = d.xpos[body] - d.site_xpos[m.site("drv").id] + self.astray
             for p in (top + [0, 0, 0.05], kind.at(i) + [0, 0, kind.size["head_h"] + 0.04], kind.at(i) + [0, 0, kind.size["head_h"]]):
                 for q in over(self.at, p):
                     begin = self.at.copy()
@@ -1385,9 +1391,10 @@ def over(at, p):
     return legs + ([p] if p[2] >= enough else [np.array([p[0], p[1], high]), p])
 
 
-def follow(r, yaw, q, todo):
-    """How many legs the arm follows in small straight steps, the joint room left on the way, and its lowest joint."""
-    joints = [r.m.jnt_bodyid[r.m.joint(f"j{i}").id] for i in range(2, r.n)]
+def follow(r, yaw, q, todo, height=None):
+    """How many legs the arm follows in small straight steps, the joint room left on the way, and its lowest joint. Another
+    robot has its own way to say how low it hangs (`height`)."""
+    joints = [r.m.jnt_bodyid[r.m.joint(j).id] for j in r.joints[2:]]
     site, at, room, low = todo[0][0], todo[0][1], 9.0, 9.0
     for done, (to, p) in enumerate(todo):
         ways = []
@@ -1404,7 +1411,7 @@ def follow(r, yaw, q, todo):
                 for k in range(n):
                     q, far, lean = r.solve(site, at + (goal - at) * (k + 1) / n, yaw if site == "drv" else 0.0, q, 3, 0.002)
                     room = min(room, float(np.min(np.minimum(q - r.lo, r.hi - q))))
-                    low = min(low, float(min(r.d.xpos[b][2] for b in joints)))
+                    low = min(low, height(r) if height else float(min(r.d.xpos[b][2] for b in joints)))
                 if far > 2e-4 or lean > 2e-3 or low < 0.06:
                     return done, room, low
                 at = goal

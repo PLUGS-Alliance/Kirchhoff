@@ -3,12 +3,13 @@
 //! `cell arms ROOT RESULTS OUT` compares the robot arms.
 //! `cell judge ROOT OUT FILE...` judges the trials that run.py wrote.
 //! `cell build ROOT OUT FILE...` judges the whole builds and teardowns that build.py wrote, step by step.
+//! `cell any ROOT` says what each step asks of any robot, how much error it stands, and what each robot in worlds/robots did.
 //! `cell ask ROOT LOG SEED TOOL ARGS` makes one call of the ordering interface, on a log.
 //! `cell buy ROOT OUT UNITS` prices each revision's kit, and meets the simulated troubles 1,000 times over.
 //! `cell teardown ROOT OUT` compares sending a used device whole with opening it first.
 //! `cell market ROOT LOG SEED` serves the ordering interface over standard input and output.
 
-use cell_core::{arms, build, finding_value, judge, kit, market, partner, rounded, serve, Finding};
+use cell_core::{any, arms, build, figure, finding_value, judge, kit, market, partner, rounded, serve, Finding};
 use place::value::{i, obj, parse, s, Value};
 use std::io::{self, BufRead, Write};
 
@@ -160,6 +161,138 @@ fn build_command(root: &str, out: &str, files: &[String]) -> Result<bool, String
     Ok(true)
 }
 
+/// The rows of a raw file, or of the lines that a run still going has written. A row tried again counts once, as it came last.
+fn raw(path: &str, keys: &[&str]) -> Vec<Value> {
+    let mut rows: Vec<Value> = Vec::new();
+    let mut ids: Vec<String> = Vec::new();
+    if let Ok(text) = std::fs::read_to_string(path) {
+        for line in text.lines() {
+            if let Ok(v) = parse(line) {
+                let mut id = String::new();
+                for k in keys {
+                    id.push_str(&v.at(k).dumps_compact());
+                    id.push('|');
+                }
+                let mut at = ids.len();
+                for (n, old) in ids.iter().enumerate() {
+                    if *old == id {
+                        at = n;
+                    }
+                }
+                if at == ids.len() {
+                    ids.push(id);
+                    rows.push(v);
+                } else {
+                    rows[at] = v;
+                }
+            }
+        }
+    }
+    rows
+}
+
+fn any_command(root: &str) -> Result<bool, String> {
+    let world = facts(root, "any")?;
+    let l = build::limits(&facts(root, "cell")?, &facts(root, "build")?);
+    let bars = any::pair_bars(&world);
+    let dir = format!("{}/results/cell/any", root);
+    let needs = any::needs(&parse(&read(&format!("{}/needs-raw-B-perfect.json", dir))?)?);
+    println!("what each step asks of a hand (revision B)");
+    let mut asked = Vec::new();
+    for n in &needs {
+        println!("  {}", n.line());
+        asked.push(n.value());
+    }
+    println!("how much error each step stands");
+    let mut all = Vec::new();
+    let mut each = Vec::new();
+    for what in ["mm", "lean", "soft"] {
+        let rows = raw(&format!("{}/sweep-{}-B-perfect.jsonl", dir, what), &["step", "size", "seed"]);
+        for x in any::stands(&rows, &|r: &Value| any::alone(r, &l), "step") {
+            println!("  {}", x.line());
+            each.push(x.value());
+            all.push(x);
+        }
+    }
+    println!("the same for the steps of revision A that take two hands at once");
+    let rows = raw(&format!("{}/pair-perfect.jsonl", dir), &["task", "what", "size", "seed"]);
+    let mut two = Vec::new();
+    let pair_stands = any::stands(&rows, &|r: &Value| any::pair(r, &bars), "task");
+    for x in &pair_stands {
+        println!("  {}", x.line());
+        two.push(x.value());
+    }
+    let places = parse(&read(&format!("{}/pair-places.json", dir))?)?;
+    save(&dir, "job.json", &any::job(&needs, &all, &places, &pair_stands, facts(root, "build")?.at("left").at("B"), world.at("not_worked_out")))?;
+    let mut robots = Vec::new();
+    for id in world.at("robots").at("values").list() {
+        let id = id.text();
+        let robot = parse(&read(&format!("{}/worlds/robots/{}.json", root, id))?)?;
+        println!("{}", robot.at("name").text());
+        let mut fields = vec![("id", s(id)), ("name", s(robot.at("name").text()))];
+        let mut sums = Vec::new();
+        let sayings = if robot.at("kind").text() == "no robot" { Vec::new() } else { any::paper(&robot, &needs, &all, figure(&world, "judge", "lid_kg")) };
+        for (what, did, why) in sayings {
+            println!("  {:<12} {:<9} {}", what, any::word(did), why);
+            sums.push(obj(vec![("asked", s(&what)), ("verdict", s(any::word(did))), ("why", s(&why))]));
+        }
+        fields.push(("on_paper", Value::List(sums)));
+        if let Ok(text) = std::fs::read_to_string(format!("{}/stand-B-{}.json", dir, id)) {
+            let place = parse(&text)?;
+            if place.has("followed") {
+                let (good, why) = any::stance(&place);
+                println!("  {:<12} {:<9} {}; least room {} rad", "reach", if good { "holds" } else { "fails" }, why, place::value::fixed(place.at("least_room").num(), 2));
+                fields.push(("one_place", obj(vec![("reaches_all", Value::Bool(good)), ("why", s(&why)), ("least_room_rad", place.at("least_room").clone())])));
+            }
+        }
+        let mut parts = Vec::new();
+        for (part, what) in [("vac+cup2", "the board and the lid"), ("drv", "the plugs and the screws")] {
+            if let Ok(text) = std::fs::read_to_string(format!("{}/stand-B-{}-{}.json", dir, id, part)) {
+                let (good, why) = any::stance(&parse(&text)?);
+                println!("  from a place for {} only: {}, {}", what, if good { "holds" } else { "fails" }, why);
+                parts.push(obj(vec![("for", s(what)), ("reaches_all", Value::Bool(good)), ("why", s(&why))]));
+            }
+        }
+        fields.push(("places_for_some", Value::List(parts)));
+        let mut few = Vec::new();
+        for (step, did, why) in any::some(&raw(&format!("{}/some-B-{}.jsonl", dir, id), &["tools", "err_mm", "seed"]), &l) {
+            println!("    {:<16} {} {}", step, any::word(did), why);
+            few.push(obj(vec![("step", s(&step)), ("verdict", s(any::word(did))), ("why", s(&why))]));
+        }
+        fields.push(("some_steps", Value::List(few)));
+        let runs = raw(&format!("{}/run-B-{}.jsonl", dir, id), &["mm", "err_mm", "seed"]);
+        let cells = any::whole(&runs, &l);
+        for c in &cells {
+            println!("  box off {} mm, its own error {} mm: the whole job {} of {}", place::value::fixed(c.at("box_off_mm").num(), 1), place::value::fixed(c.at("robot_error_mm").num(), 2), c.at("whole_job_done").int(), c.at("runs").int());
+            for x in c.at("steps").list() {
+                let mut why = String::new();
+                for w in x.at("why").list() {
+                    why.push_str("; ");
+                    why.push_str(w.text());
+                }
+                let share = match x.at("steady_torque_share") {
+                    Value::Null => String::from("joint torque not recorded"),
+                    v => format!("{} % of a joint's torque", place::value::fixed(v.num() * 100.0, 0)),
+                };
+                println!("    {:<16} {} of {}, {}{}", x.at("step").text(), x.at("done").int(), x.at("tried").int(), share, why);
+            }
+        }
+        fields.push(("whole_job", Value::List(cells)));
+        let pairs = raw(&format!("{}/pair-{}.jsonl", dir, id), &["task", "what", "size", "seed"]);
+        let mut held = Vec::new();
+        if id != "perfect" {
+            for x in any::stands(&pairs, &|r: &Value| any::pair(r, &bars), "task") {
+                println!("  two hands: {}", x.line());
+                held.push(x.value());
+            }
+        }
+        fields.push(("two_hands", Value::List(held)));
+        robots.push(obj(fields));
+    }
+    save(&dir, "verdicts.json", &obj(vec![("steps_ask", Value::List(asked)), ("steps_stand", Value::List(each)), ("two_hand_steps_stand", Value::List(two)), ("robots", Value::List(robots))]))?;
+    Ok(true)
+}
+
 fn append(path: &str, line: &str) -> Result<(), String> {
     let mut file = match std::fs::OpenOptions::new().create(true).append(true).open(path) {
         Ok(f) => f,
@@ -296,6 +429,8 @@ fn main() {
         judge_command(&a[2], &a[3], &a[4..])
     } else if a.len() >= 5 && a[1] == "build" {
         build_command(&a[2], &a[3], &a[4..])
+    } else if a.len() == 3 && a[1] == "any" {
+        any_command(&a[2])
     } else if a.len() == 7 && a[1] == "ask" {
         ask_command(&a[2], &a[3], &a[4], &a[5], &a[6])
     } else if a.len() == 4 && a[1] == "teardown" {

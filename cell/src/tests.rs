@@ -1,3 +1,4 @@
+use crate::any;
 use crate::build;
 use crate::judge;
 use crate::kit;
@@ -363,4 +364,141 @@ fn a_second_device_file_that_drifts_is_found() {
     }
     let got = kit::same_circuit(&k, &a, &bad);
     assert!(!got[0].holds && got[0].found == "parts R1, house" && got[1].holds && !got[2].holds);
+}
+
+// ---------------------------------------------------------------- any robot
+
+fn lid_on(off: f64) -> Value {
+    json(&format!(r#"{{"step": "lid on", "what": "mm", "size": 1.0, "seed": 0, "went_on": true, "note": {{"step": "lid on", "did": "", "why": "", "wire_over_rim": false, "corners_mm": [[{off}, 0.0, 0.6], [0.0, 0.1, 0.6]]}}}}"#))
+}
+
+#[test]
+fn a_lid_that_is_off_its_place_does_not_pass_by_itself() {
+    let l = build_limits();
+    assert!(any::alone(&lid_on(0.2), &l).is_none());
+    assert!(any::alone(&lid_on(-0.7), &l).is_some());
+}
+
+#[test]
+fn a_plug_that_is_half_in_does_not_pass_by_itself() {
+    let l = build_limits();
+    let row = |out: f64| json(&format!(r#"{{"step": "plug J1", "what": "mm", "size": 1.0, "seed": 0, "went_on": true, "note": {{"step": "plug J1", "did": "", "why": "", "out_mm": {out}, "across_mm": [0.1, 0.1], "bend_mm": 6.3}}}}"#));
+    assert!(any::alone(&row(0.2), &l).is_none());
+    assert!(any::alone(&row(3.0), &l).is_some());
+    assert!(any::alone(&json(r#"{"step": "plug J1", "broke": "x"}"#), &l).is_some());
+}
+
+#[test]
+fn a_step_holds_only_up_to_its_first_failure() {
+    let mut rows = Vec::new();
+    for (size, off) in [(0.2, 0.0), (0.5, 0.0), (1.0, 0.9), (2.0, 0.0)] {
+        let mut r = lid_on(off);
+        r.set("size", place::value::f(size));
+        rows.push(r);
+    }
+    let l = build_limits();
+    let said = any::stands(&rows, &|r: &Value| any::alone(r, &l), "step");
+    assert!(said.len() == 1);
+    assert!(said[0].holds_to() == Some(0.5));
+    assert!(said[0].fails_at() == Some(1.0));
+}
+
+#[test]
+fn a_softness_goes_from_stiff_to_soft() {
+    let mut rows = Vec::new();
+    for (size, off) in [(2000.0, 0.9), (50000.0, 0.0), (10000.0, 0.1)] {
+        let mut r = lid_on(off);
+        r.set("size", place::value::f(size));
+        r.set("what", place::value::s("soft"));
+        rows.push(r);
+    }
+    let l = build_limits();
+    let said = any::stands(&rows, &|r: &Value| any::alone(r, &l), "step");
+    assert!(said[0].holds_to() == Some(10000.0));
+}
+
+#[test]
+fn the_steps_with_two_hands_fail_for_the_reason_that_was_planted() {
+    let p = any::PairBars { strip: 7.0, pull: 50.0, well: 2.0, slip: 1.0 };
+    let row = |lead: f64, bit: f64, slip: f64, pull: f64| json(&format!(r#"{{"task": "lead", "lead_in_mm": {lead}, "bit_in_mm": {bit}, "held_in_mm": {lead}, "slip_mm": {slip}, "pull_n": {pull}, "out_mm": 2.0}}"#));
+    let why = |r: Value| any::pair(&r, &p).unwrap_or(String::from("none"));
+    assert!(why(row(7.0, 2.0, 0.02, 50.1)) == "none");
+    // a hand softer than the pull that was asked for moves instead: the lead held, and that passes
+    assert!(why(row(7.0, 2.0, 0.08, 44.0)) == "none");
+    assert!(why(row(3.0, 2.0, 0.0, 50.1)).contains("does not go into"));
+    assert!(why(row(7.0, 0.5, 0.0, 50.1)).contains("does not find the terminal"));
+    assert!(why(row(7.0, 2.0, 6.0, 3.0)).contains("pulls out"));
+    assert!(why(json(r#"{"task": "ring", "on_mm": 0.4, "asked_mm": 4.0}"#)).contains("ring"));
+    assert!(why(json(r#"{"task": "nut", "on_mm": 2.4, "asked_mm": 2.5}"#)) == "none");
+}
+
+#[test]
+fn a_figure_that_nobody_has_read_never_counts_as_a_pass() {
+    let robot = |joints: usize, repeat: &str| {
+        let mut links = String::new();
+        for k in 0..joints {
+            links.push_str(if k > 0 { ", " } else { "" });
+            links.push_str(r#"{"pos": [0.0, 0.0, 0.1], "torque": 10.0}"#);
+        }
+        json(&format!(r#"{{"hands": {{"right": {{"links": [{links}]}}}}, "figures": {{"repeatability_mm": {{"value": {repeat}}}}}}}"#))
+    };
+    let l = build_limits();
+    let mut row = lid_on(0.0);
+    row.set("size", place::value::f(0.5));
+    let stands = any::stands(&vec![row], &|r: &Value| any::alone(r, &l), "step");
+    let verdict = |r: &Value, what: &str| {
+        for (name, did, _) in any::paper(r, &Vec::new(), &stands, 0.6) {
+            if name == what {
+                return any::word(did);
+            }
+        }
+        "none"
+    };
+    assert!(verdict(&robot(7, "null"), "precision") == "not known");
+    assert!(verdict(&robot(7, "0.05"), "precision") == "holds");
+    assert!(verdict(&robot(7, "0.8"), "precision") == "fails");
+    assert!(verdict(&robot(7, "null"), "load") == "not known");
+    assert!(verdict(&robot(5, "0.05"), "freedom") == "fails");
+    assert!(verdict(&robot(6, "0.05"), "freedom") == "holds");
+}
+
+#[test]
+fn the_whole_job_counts_only_when_nothing_failed_and_the_board_is_out_again() {
+    let l = build_limits();
+    let run = |over: bool, last: &str| -> Value {
+        let left = r#"{"step": "connectors, cord and earth into the box", "did": "not attempted", "why": "a bench does it"}"#;
+        json(&format!(r#"{{"robot": "x", "mm": 1.0, "err_mm": 0.0, "seed": 0, "deepest_mm": 0.1, "build": [{}, {{"step": "lid on", "did": "", "why": "", "wire_over_rim": {}, "corners_mm": [[0.0, 0.1, 0.6]]}}], "teardown": [{}]}}"#, left, over, last))
+    };
+    let out = r#"{"step": "board out", "did": "done", "why": "", "steady_share": 0.4}"#;
+    let count = |r: Value| any::whole(&vec![r], &l)[0].at("whole_job_done").int();
+    assert!(count(run(false, out)) == 1);
+    assert!(count(run(true, out)) == 0);                // a step failed on the way
+    assert!(count(run(false, "")) == 0);                  // it stopped before the end
+    let mut broke = run(false, out);
+    broke.set("deepest_mm", place::value::f(5.0));       // solids sank into each other: thrown out
+    assert!(count(broke) == 0);
+    let steps = any::whole(&vec![run(false, out)], &l);
+    assert!(steps[0].at("steps").list().len() == 2);
+}
+
+#[test]
+fn the_job_file_names_each_place_and_the_error_that_the_step_stood() {
+    let run = json(r#"{"build": [{"step": "bench", "did": "not attempted"}, {"step": "lid on", "seconds": 8.0, "felt": {"along_n": 21.0, "across_n": 3.0, "twist_nm": 0.0, "bend_nm": 0.1}, "path": [["vac", 1.0, 2.0, 50.0, 0.0, 0, 0.0, 0.0], ["vac", 1.0, 2.0, 5.0, 1.5, 1, 21.0, 0.0]]}], "teardown": []}"#);
+    let mut rows = Vec::new();
+    for (size, off) in [(0.5, 0.0), (1.0, 0.9)] {
+        let mut r = lid_on(off);
+        r.set("size", place::value::f(size));
+        rows.push(r);
+    }
+    let l = build_limits();
+    let stands = any::stands(&rows, &|r: &Value| any::alone(r, &l), "step");
+    let pairs = json(r#"{"tasks": [{"step": "lead", "hands_at_once": 2}]}"#);
+    let job = any::job(&any::needs(&run), &stands, &pairs, &Vec::new(), &json(r#"{"solder": "not modelled"}"#), &json(r#"{"lid on": "a stuck gasket"}"#));
+    let steps = job.at("revision_b").list();
+    assert!(steps.len() == 1 && steps[0].at("step").text() == "lid on" && steps[0].at("tool").text() == "suction cups for the lid");
+    assert!(steps[0].at("path").list().len() == 2 && steps[0].at("path").list()[1].list()[4].int() == 1);
+    assert!(steps[0].at("not_worked_out").text() == "a stuck gasket");
+    let stood = steps[0].at("error_it_stands").at("place_mm");
+    assert!(stood.at("holds_to").num() == 0.5 && stood.at("first_fails_at").num() == 1.0 && stood.at("runs").int() == 2);
+    assert!(job.at("revision_a_two_hands").list().len() == 1 && job.at("not_tried").list()[0].at("step").text() == "solder");
 }
