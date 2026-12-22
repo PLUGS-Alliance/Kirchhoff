@@ -603,17 +603,24 @@ pub fn everything(plan: &Arc<Plan>, set: &Settings, size: usize, seed: u64) -> V
     everything_and(plan, set, size, seed, &Vec::new())
 }
 
+/// Whether a trial belongs to a group of islands: the standard test, the ones drawn by chance, or the ones of a climb.
+fn is_island(trial: &Trial) -> bool {
+    trial.group < 2 || trial.group == 10
+}
+
 /// The worst islands of searches with the code compiled for this computer, which is many times faster than the chip. Each
 /// comes back with its own noise and with three others.
 pub fn scout(plan: &Arc<Plan>, set: &Settings, size: usize, seeds: u64) -> Vec<Trial> {
     let mut worst = Vec::new();
     for seed in 1..seeds + 1 {
-        let mut islands = Vec::new();
-        for one in everything(plan, set, size, seed) {
-            if one.trial.group < 2 || one.trial.group == 10 {
-                islands.push(one);
-            }
-        }
+        // As in `everything`, but only islands count here. All the dice of the first runs fall before any of them starts, so the climb gets
+        // the same ones without the runs on bad and on healthy mains.
+        let mut dice = Dice::new(seed);
+        let mut trials = drawn(plan, set, size, &mut dice);
+        trials.retain(is_island);
+        let mut islands = run_all(plan, set, &trials);
+        let mut more = climb(plan, set, &islands, 8, &mut dice);
+        islands.append(&mut more);
         islands.sort_by(|a: &Found, b: &Found| b.took.unwrap_or(9.0).total_cmp(&a.took.unwrap_or(9.0)));
         islands.truncate(50);
         for one in &islands {
@@ -652,7 +659,7 @@ pub fn everything_and(plan: &Arc<Plan>, set: &Settings, size: usize, seed: u64, 
     let mut found = run_all(plan, set, &trials);
     let mut islands = Vec::new();
     for one in &found {
-        if one.trial.group < 2 || one.trial.group == 10 {
+        if is_island(&one.trial) {
             islands.push(*one);
         }
     }
