@@ -2,14 +2,17 @@
 
 What arrives, who it is ordered from, which robot arms could put it together, what happened when one tried in simulation, and how a used device goes to a recovery partner. The device is the micro-inverter that the product designer drew. It is a test case: no device class is settled by it.
 
-Facts are in `worlds/`: `kit.json`, `vendors.json`, `robots.json`, `cell.json`, `partner.json`. Each figure has its mark: K read from a source, E worked out or read second-hand, ? a guess.
+It exists in two revisions: A as first drawn, and B drawn again for a robot (`products/micro-inverter-b.json`), which stands beside A and does not replace it.
+
+Facts are in `worlds/`: `kit.json`, `vendors.json`, `robots.json`, `cell.json`, `build.json`, `partner.json`. Each figure has its mark: K read from a source, E worked out or read second-hand, ? a guess.
 
 ## Two halves
 
 | | Language | What it does |
 | --- | --- | --- |
 | `src/` | Rattle | Every decision: the kit's accounts, the simulated market, the comparison of arms, the judge of the trials, the ways to a partner |
-| `run.py`, `board.py`, `show.py` | Python with MuJoCo 4.2.0 (Apache-2.0) | The physics, the search of the shapes and the pictures. They write raw end states and judge nothing |
+| `run.py`, `board.py`, `show.py` | Python with MuJoCo 4.2.0 (Apache-2.0) | Round one: the lid and its screws, the search of the shapes, the pictures. They write raw end states and judge nothing |
+| `build.py`, `film.py`, `clash.py` | the same | Round two: the whole build and the teardown of either revision, its films, and how near the arm comes to what stands around it |
 
 **Why Python here.** The rule is Rattle everywhere unless there is a critical reason. Contact between solids needs a physics engine, and none is written in Rattle. MuJoCo's own interface is Python. So Python runs the engine, and the Rattle judge reads the file that it writes. `scale/run.py` is the earlier case of the same exception.
 
@@ -32,6 +35,36 @@ A failed trial is first checked for a fault of this cell, before the arm or the 
 
 The last two only touch the screws. The lid's trials do not use them, and a sample that was run again gave the same end states.
 
+## Round two: the whole build and the teardown
+
+`build.py` does each step in order with one arm, and starts the teardown from the state in which the build ended. A step that needs a failed one is not attempted, and says which one stopped it.
+
+| | Revision A | Revision B |
+| --- | --- | --- |
+| Build | find the box, board, six nylon screws, lid, eight screws | find the box, board, two plugs, lid, eight screws |
+| Not attempted, and why | connectors, cord, earth, four leads into screw terminals, the lid's bond wire: each takes two hands or a view inside a wall | connectors, cord and earth: a harness shop does them on a bench. That moves the two-handed work, and does not remove it |
+| Teardown | screws, lid (its bond wire holds it), a person cuts the wire, lid, board screws, board | screws, lid, two plugs, board |
+
+**New in the physics.** Contact: the board on its bosses or pins, the plugs' noses in their headers, the leads as chains of short stiff links, the lid's pillars on the pins. Formula: the gap pads (they push back when squeezed, stick, and let go when peeled), the cups on the transformers, the foam's own damping. In the solver: a plug's contacts hold it until 16 N push it in or 12 N pull it out.
+
+**Two ways of working.** *Blind*: the arm goes where the drawing says. *Touch*: it first touches the box's rim at three points and moves its plan by what it felt, with 0.05 mm of noise.
+
+**Declared, and so not tested.** The change of tool. That the screws, plugs and lid wait where the plan expects them. That a screw's first turn catches its nut. In the teardown: that the bit turns the screw and that the nose's vacuum lifts it out. No screw is seized, no pad has aged, and no plug has been in for ten years. The sprung foot that holds the header down while a plug is pulled is a force with no shape.
+
+**The arm's path.** The bare tools and the arm's links have no contact in the physics. `clash.py film` measures afterwards how near they came to the posts, the box, the lid and the parts, for a whole filmed trial.
+
+## Faults of round two, found and mended
+
+Every trial that one of these touched was thrown away and run again.
+
+- **The pads were ten times too soft, and the board walked on them.** The formula left out what else pushed on the board. The pads are now solved together, for the board and the lid as whole bodies.
+- **Screws stayed in their holes after they were "out".** A body at rest is left out of the sums to save time, and MuJoCo does not wake it when its hold is moved. The board was then thrown down when the cups touched it. Each change of a hold now wakes its body, and a screw counts as out only if it stands in the stand.
+- **A plug sprang back 1.2 mm when the gripper let go.** Its grip was a formula outside the solver, one step late. It is now in the solver.
+- **The screwdriver went through the posts on its way between places**, by up to 12 mm, and the carried board by 17 mm. Nothing in the physics stopped it. The tools now go over the posts, and each arm's standing place was looked for again on that path. The first round has the same fault on FR3 and YAM (7.0 and 3.5 mm); on UR5e the bit passed 1.6 mm clear.
+- **The arm was asked for what it cannot do.** A 10 cm lift at 0.6 m/s wants 10 m/s2, and at a change of tool the wrist had to turn a quarter turn in 12 ms. Every joint stood at its torque limit. Now a tool speeds up by at most 2.5 m/s2 and the wrist turns at 1.5 rad/s; the fastest joint then moves at 1.6 rad/s on UR5e, 1.9 on FR3 and 2.6 on YAM. Round one still has the hard starts.
+- **The foot gave way when the plug rubbed.** It took only the contacts' own force. With the gripper a little off, the nose rubbed in the header and the pull lifted the board 18 mm. The foot is now a spring that pushes with 30 N. A plug that is gripped 0.2 mm and 0.2 degrees off comes out, and the board rises 0.3 mm at most. With no foot it stays in and the board lifts 17 mm.
+- **The end posts stood where the screwdriver works.** This is a fault of round one's nest. They moved to 46 mm from the end screws, and round one's trials with the nest were run again.
+
 ## Run it
 
 ```bash
@@ -48,7 +81,11 @@ bazel-bin/cell/cell ask . /tmp/market.jsonl 7 catalogue '{"item": "lid"}'
 
 `cell` with no arguments lists its commands. `cell market . LOG SEED` serves the ordering interface as MCP tools over standard input and output. Nothing in it reaches a real seller.
 
-The trials need a Python that has MuJoCo. `run.py reach ARM OUT` comes first, then `run.py trials OUT ARMS WAYS MMS N lid|full JOBS`, then `cell judge . OUT FILE...`. A lid trial takes about 2 to 5 seconds of one core and a full one about 90.
+```bash
+bazel-bin/cell/cell build . results/cell/build results/cell/build/build-*.json
+```
+
+The trials need a Python that has MuJoCo; on pop-os it is `~/projects/stack-tools/mujoco/bin/python`. Round two: `build.py REV place OUT ARM` finds where the arm stands, `build.py REV run OUT ARM blind|touch MMS N JOBS` runs the trials, `build.py REV canary OUT` runs the planted faults, then `cell build . OUT FILE...` judges them. Set `CELL_DT=0.001` for the 1 ms step that the main sets use. A whole build and teardown takes about four minutes of one core. Round one: `run.py reach ARM OUT` comes first, then `run.py trials OUT ARMS WAYS MMS N lid|full JOBS`, then `cell judge . OUT FILE...`. A lid trial takes about 2 to 5 seconds of one core and a full one about 90.
 
 ## How the judge finds a cause
 

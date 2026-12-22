@@ -1,0 +1,231 @@
+{
+ "about": "Raw nearest approaches from cell/clash.py. Nothing here is judged.",
+ "rows": [
+  {
+   "arm": "fr3",
+   "way": "nest",
+   "mm": 0.5,
+   "seed": 3,
+   "frames": 521,
+   "pairs": [
+    {
+     "a": "screwdriver",
+     "b": "post",
+     "nearest_mm": -6.97,
+     "at_s": 8.5,
+     "geom": "bit"
+    },
+    {
+     "a": "vacuum head",
+     "b": "base",
+     "nearest_mm": 4.29,
+     "at_s": 5.9,
+     "geom": ""
+    },
+    {
+     "a": "screwdriver",
+     "b": "base",
+     "nearest_mm": 7.0,
+     "at_s": 39.9,
+     "geom": "bit"
+    },
+    {
+     "a": "vacuum head",
+     "b": "post",
+     "nearest_mm": 20.8,
+     "at_s": 6.0,
+     "geom": "vac_plate"
+    },
+    {
+     "a": "arm link6",
+     "b": "lid",
+     "nearest_mm": 42.27,
+     "at_s": 0.5,
+     "geom": ""
+    },
+    {
+     "a": "arm link6",
+     "b": "post",
+     "nearest_mm": 57.03,
+     "at_s": 22.9,
+     "geom": ""
+    },
+    {
+     "a": "arm link6",
+     "b": "base",
+     "nearest_mm": 72.88,
+     "at_s": 5.9,
+     "geom": ""
+    },
+    {
+     "a": "screwdriver",
+     "b": "bench",
+     "nearest_mm": 72.93,
+     "at_s": 18.7,
+     "geom": "bit"
+    },
+    {
+     "a": "vacuum head",
+     "b": "bench",
+     "nearest_mm": 81.17,
+     "at_s": 0.5,
+     "geom": ""
+    },
+    {
+     "a": "arm link3",
+     "b": "post",
+     "nearest_mm": 97.85,
+     "at_s": 5.9,
+     "geom": ""
+    },
+    {
+     "a": "arm link4",
+     "b": "post",
+     "nearest_mm": 100.85,
+     "at_s": 5.9,
+     "geom": ""
+    },
+    {
+     "a": "arm link6",
+     "b": "screw stand",
+     "nearest_mm": 102.96,
+     "at_s": 18.7,
+     "geom": ""
+    },
+    {
+     "a": "arm link5",
+     "b": "post",
+     "nearest_mm": 103.85,
+     "at_s": 5.9,
+     "geom": ""
+    },
+    {
+     "a": "arm link6",
+     "b": "bench",
+     "nearest_mm": 124.27,
+     "at_s": 0.5,
+     "geom": ""
+    },
+    {
+     "a": "arm link3",
+     "b": "lid",
+     "nearest_mm": 140.3,
+     "at_s": 0.5,
+     "geom": ""
+    },
+    {
+     "a": "vacuum head",
+     "b": "screw stand",
+     "nearest_mm": 141.77,
+     "at_s": 5.8,
+     "geom": ""
+    },
+    {
+     "a": "arm link4",
+     "b": "lid",
+     "nearest_mm": 143.3,
+     "at_s": 0.5,
+     "geom": ""
+    },
+    {
+     "a": "arm link3",
+     "b": "base",
+     "nearest_mm": 144.27,
+     "at_s": 5.9,
+     "geom": ""
+    },
+    {
+     "a": "arm link5",
+     "b": "lid",
+     "nearest_mm": 146.27,
+     "at_s": 0.5,
+     "geom": ""
+    },
+    {
+     "a": "arm link4",
+     "b": "base",
+     "nearest_mm": 147.27,
+     "at_s": 5.9,
+     "geom": ""
+    },
+    {
+     "a": "arm link5",
+     "b": "base",
+     "nearest_mm": 150.27,
+     "at_s": 5.9,
+     "geom": ""
+    },
+    {
+     "a": "arm link2",
+     "b": "bench",
+     "nearest_mm": 200.0,
+     "at_s": 0.0,
+     "geom": ""
+    },
+    {
+     "a": "arm link3",
+     "b": "bench",
+     "nearest_mm": 200.0,
+     "at_s": 0.0,
+     "geom": ""
+    },
+    {
+     "a": "arm link4",
+     "b": "bench",
+     "nearest_mm": 200.0,
+     "at_s": 0.0,
+     "geom": ""
+    },
+    {
+     "a": "arm link5",
+     "b": "bench",
+     "nearest_mm": 200.0,
+     "at_s": 0.0,
+     "geom": ""
+    },
+    {
+     "a": "arm link1",
+     "b": "lid",
+     "nearest_mm": 200.0,
+     "at_s": 0.3,
+     "geom": ""
+    },
+    {
+     "a": "arm link1",
+     "b": "base",
+     "nearest_mm": 200.0,
+     "at_s": 4.1,
+     "geom": ""
+    },
+    {
+     "a": "arm link5",
+     "b": "screw stand",
+     "nearest_mm": 200.0,
+     "at_s": 5.0,
+     "geom": ""
+    },
+    {
+     "a": "arm link1",
+     "b": "post",
+     "nearest_mm": 200.0,
+     "at_s": 5.6,
+     "geom": ""
+    },
+    {
+     "a": "arm link3",
+     "b": "screw stand",
+     "nearest_mm": 200.0,
+     "at_s": 6.9,
+     "geom": ""
+    },
+    {
+     "a": "arm link4",
+     "b": "screw stand",
+     "nearest_mm": 200.0,
+     "at_s": 7.1,
+     "geom": ""
+    }
+   ]
+  }
+ ]
+}

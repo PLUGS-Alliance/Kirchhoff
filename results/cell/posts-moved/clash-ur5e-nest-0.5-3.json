@@ -1,0 +1,252 @@
+{
+ "about": "Raw nearest approaches from cell/clash.py. Nothing here is judged.",
+ "rows": [
+  {
+   "arm": "ur5e",
+   "way": "nest",
+   "mm": 0.5,
+   "seed": 3,
+   "frames": 461,
+   "pairs": [
+    {
+     "a": "screwdriver",
+     "b": "post",
+     "nearest_mm": 1.63,
+     "at_s": 8.2,
+     "geom": "bit"
+    },
+    {
+     "a": "vacuum head",
+     "b": "base",
+     "nearest_mm": 4.4,
+     "at_s": 5.8,
+     "geom": ""
+    },
+    {
+     "a": "screwdriver",
+     "b": "base",
+     "nearest_mm": 6.92,
+     "at_s": 40.6,
+     "geom": "bit"
+    },
+    {
+     "a": "vacuum head",
+     "b": "post",
+     "nearest_mm": 20.96,
+     "at_s": 5.9,
+     "geom": "vac_plate"
+    },
+    {
+     "a": "arm link5",
+     "b": "lid",
+     "nearest_mm": 39.72,
+     "at_s": 0.5,
+     "geom": ""
+    },
+    {
+     "a": "arm link5",
+     "b": "post",
+     "nearest_mm": 53.91,
+     "at_s": 25.4,
+     "geom": ""
+    },
+    {
+     "a": "arm link5",
+     "b": "base",
+     "nearest_mm": 70.01,
+     "at_s": 5.8,
+     "geom": ""
+    },
+    {
+     "a": "screwdriver",
+     "b": "bench",
+     "nearest_mm": 73.61,
+     "at_s": 21.9,
+     "geom": "bit"
+    },
+    {
+     "a": "vacuum head",
+     "b": "bench",
+     "nearest_mm": 81.69,
+     "at_s": 0.5,
+     "geom": ""
+    },
+    {
+     "a": "arm link2",
+     "b": "post",
+     "nearest_mm": 88.08,
+     "at_s": 0.5,
+     "geom": ""
+    },
+    {
+     "a": "arm link3",
+     "b": "post",
+     "nearest_mm": 91.08,
+     "at_s": 0.5,
+     "geom": ""
+    },
+    {
+     "a": "arm link5",
+     "b": "screw stand",
+     "nearest_mm": 100.63,
+     "at_s": 21.9,
+     "geom": ""
+    },
+    {
+     "a": "arm link4",
+     "b": "post",
+     "nearest_mm": 104.1,
+     "at_s": 5.8,
+     "geom": ""
+    },
+    {
+     "a": "arm link5",
+     "b": "bench",
+     "nearest_mm": 121.72,
+     "at_s": 0.5,
+     "geom": ""
+    },
+    {
+     "a": "arm link2",
+     "b": "lid",
+     "nearest_mm": 130.34,
+     "at_s": 5.8,
+     "geom": ""
+    },
+    {
+     "a": "arm link3",
+     "b": "lid",
+     "nearest_mm": 133.34,
+     "at_s": 5.8,
+     "geom": ""
+    },
+    {
+     "a": "arm link2",
+     "b": "base",
+     "nearest_mm": 133.45,
+     "at_s": 0.5,
+     "geom": ""
+    },
+    {
+     "a": "arm link4",
+     "b": "lid",
+     "nearest_mm": 136.32,
+     "at_s": 0.5,
+     "geom": ""
+    },
+    {
+     "a": "arm link3",
+     "b": "base",
+     "nearest_mm": 136.45,
+     "at_s": 0.5,
+     "geom": ""
+    },
+    {
+     "a": "vacuum head",
+     "b": "screw stand",
+     "nearest_mm": 141.86,
+     "at_s": 5.8,
+     "geom": ""
+    },
+    {
+     "a": "arm link4",
+     "b": "base",
+     "nearest_mm": 143.01,
+     "at_s": 5.8,
+     "geom": ""
+    },
+    {
+     "a": "arm link3",
+     "b": "screw stand",
+     "nearest_mm": 194.5,
+     "at_s": 21.9,
+     "geom": ""
+    },
+    {
+     "a": "arm link2",
+     "b": "screw stand",
+     "nearest_mm": 194.74,
+     "at_s": 5.8,
+     "geom": ""
+    },
+    {
+     "a": "arm link4",
+     "b": "screw stand",
+     "nearest_mm": 197.23,
+     "at_s": 21.9,
+     "geom": ""
+    },
+    {
+     "a": "arm link0",
+     "b": "base",
+     "nearest_mm": 200.0,
+     "at_s": 0.0,
+     "geom": ""
+    },
+    {
+     "a": "arm link0",
+     "b": "post",
+     "nearest_mm": 200.0,
+     "at_s": 0.0,
+     "geom": ""
+    },
+    {
+     "a": "arm link0",
+     "b": "lid",
+     "nearest_mm": 200.0,
+     "at_s": 0.0,
+     "geom": ""
+    },
+    {
+     "a": "arm link1",
+     "b": "base",
+     "nearest_mm": 200.0,
+     "at_s": 0.0,
+     "geom": ""
+    },
+    {
+     "a": "arm link1",
+     "b": "post",
+     "nearest_mm": 200.0,
+     "at_s": 0.0,
+     "geom": ""
+    },
+    {
+     "a": "arm link1",
+     "b": "lid",
+     "nearest_mm": 200.0,
+     "at_s": 0.0,
+     "geom": ""
+    },
+    {
+     "a": "arm link2",
+     "b": "bench",
+     "nearest_mm": 200.0,
+     "at_s": 0.0,
+     "geom": ""
+    },
+    {
+     "a": "arm link3",
+     "b": "bench",
+     "nearest_mm": 200.0,
+     "at_s": 0.0,
+     "geom": ""
+    },
+    {
+     "a": "arm link4",
+     "b": "bench",
+     "nearest_mm": 200.0,
+     "at_s": 0.0,
+     "geom": ""
+    },
+    {
+     "a": "arm link1",
+     "b": "screw stand",
+     "nearest_mm": 200.0,
+     "at_s": 21.9,
+     "geom": ""
+    }
+   ]
+  }
+ ]
+}

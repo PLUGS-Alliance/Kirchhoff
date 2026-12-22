@@ -10,6 +10,10 @@ The bench is drawn 30 mm lower than the physics has it, and the posts get legs, 
 """
 import json, os, subprocess, sys
 
+SHORT = {"connectors, cord and earth into the box": "Connectors, cord and earth into the box (a bench does it)",
+         "leads into the board's terminals": "Four leads into screw terminals (two hands)", "bond wire onto the lid": "Earth wire onto the lid (two hands)",
+         "bond wire off the lid": "Undoing the lid's earth wire (two hands; a person cuts it)", "leads out of the board's terminals": "Leads out of the terminals (two hands)",
+         "pads and transformers off the board": "Heat pads and transformers off the board", "connectors, cord and earth out of the box": "Connectors, cord and earth out of the box"}
 WORDS = {                                     # the caption of each step, short enough for a phone
     "find the base": "The robot touches the rim to find the box", "board in": "Board goes in", "plug J1": "Panel plug goes in", "plug J2": "Mains plug goes in",
     "board screws in": "Six board screws", "lid on": "Lid goes on", "lid screws in": "Eight lid screws",
@@ -83,6 +87,11 @@ def steps(keep, phase):
     return row, [s for s in row[phase] if s["did"] != "not attempted"]
 
 
+def left(row, phase):
+    """The steps of this part that the robot did not try, in short words."""
+    return [SHORT.get(s["step"], s["step"]) for s in row[phase] if s["did"] == "not attempted"]
+
+
 def caption(im, font, title, word, tint, foot):
     from PIL import Image, ImageDraw, ImageFont
     page = Image.new("RGB", (1080, 1350), "white")
@@ -131,7 +140,7 @@ def foot(row, t, t0):
 
 
 def join(keep, folder, to, phase, ffmpeg, font):
-    from PIL import Image
+    from PIL import Image, ImageDraw, ImageFont
     row, got, all_ = frames(keep, folder, phase)
     t0 = got[0]["from_s"]
     p = subprocess.Popen([ffmpeg, "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", "1080x1350", "-r", "25", "-i", "-", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "26", "-preset", "medium", "-movflags", "+faststart", to], stdin=subprocess.PIPE)
@@ -143,6 +152,15 @@ def join(keep, folder, to, phase, ffmpeg, font):
         p.stdin.write(page.tobytes())
     for _ in range(38):
         p.stdin.write(page.tobytes())
+    if left(row, phase):                    # the last picture says what was not tried
+        f = lambda size: ImageFont.truetype(font, size)
+        page = Image.new("RGB", (1080, 1350), "white")
+        d = ImageDraw.Draw(page)
+        d.text((60, 120), "Not tried by the robot", font=f(64), fill=(20, 24, 28))
+        for k, name in enumerate(left(row, phase)):
+            d.text((60, 260 + 70 * k), name, font=f(40), fill=(70, 76, 82))
+        for _ in range(75):
+            p.stdin.write(page.tobytes())
     p.stdin.close()
     p.wait()
     print(to, len(all_), "frames")
@@ -160,7 +178,9 @@ def sheet(keep, folder, to, phase, font, at=None):
         pick.append(min(mine, key=lambda a: abs(a[1] - want)))
     w, h, top = 700, 700, 150
     rows = (len(pick) + 1) // 2
-    page = Image.new("RGB", (2 * w + 60, 130 + rows * (h + top) + 20), "white")
+    skipped = left(row, phase)
+    foot_h = 80 + 54 * len(skipped) if skipped else 0
+    page = Image.new("RGB", (2 * w + 60, 130 + rows * (h + top) + 20 + foot_h), "white")
     p = ImageDraw.Draw(page)
     f = lambda size: ImageFont.truetype(font, size)
     p.text((30, 30), f"Revision {row['rev']}, {'the build' if phase == 'build' else 'the teardown'}", font=f(64), fill=(20, 24, 28))
@@ -172,6 +192,11 @@ def sheet(keep, folder, to, phase, font, at=None):
         p.text((x + 10, y + 6), title, font=f(size), fill=(20, 24, 28))
         p.text((x + 10, y + 58), f"{STATE[state][0]}, {s['seconds']:.0f} s", font=f(34), fill=STATE[state][1])
         page.paste(Image.open(os.path.join(folder, f"{n:05d}.png")).resize((w, h), Image.LANCZOS), (x, y + 110))
+    y = 130 + rows * (h + top) + 10
+    if skipped:
+        p.text((30, y), "Not tried by the robot", font=f(40), fill=(20, 24, 28))
+        for k, name in enumerate(skipped):
+            p.text((30, y + 58 + 54 * k), name, font=f(34), fill=(70, 76, 82))
     page.save(to, optimize=True)
     print(to, page.size)
 

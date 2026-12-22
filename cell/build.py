@@ -265,6 +265,7 @@ def more():
             m["base"].append(f'<geom type="mesh" mesh="boardpin" pos="{h[0]} {h[1]} {AT[2]}" contype="0" conaffinity="1152" material="nylon"/>')
             c = h - MIDDLE[:2]
             m["lid"].append(ring(c, 0.0019, 0.003, [AT[2] + SIZE[2] - LID_TOP, LID_IN - LID_TOP], 'contype="1024" conaffinity="512" material="nylon" mass="0"', 8))
+        slides = []
         for name in HEADERS:
             row, half = header(name)
             row = row - MID
@@ -276,11 +277,15 @@ def more():
             for x, y in (([a, a + wall], [row[1] - half, row[1] + half]), ([b - wall, b], [row[1] - half, row[1] + half]),
                          ([a + wall, b - wall], [row[1] - half, row[1] - half + wall]), ([a + wall, b - wall], [row[1] + half - wall, row[1] + half])):
                 B.append(box(None, x, y, z, skin))
+            # the contacts' grip, in the solver itself: a line from far under the header to the plug, held fast or let slide
+            B.append(f'<site name="under{name}" pos="{row[0]} {row[1]} {row[2] + floor - 0.08}" size="0.0005" rgba="0 0 0 0"/>')
+            slides.append(f'<spatial name="grip{name}" width="0.0001" rgba="0 0 0 0" limited="true" range="0 3" solreflimit="0.002 1" solimplimit="0.99 0.9999 0.00001" solreffriction="0.002 1" solimpfriction="0.99 0.9999 0.00001"><site site="under{name}"/><site site="plug{name}"/></spatial>')
             nose = plug_shape(name)[0]
             m["asset"].append(f'<mesh name="nose{name}" vertex="{" ".join(nums(v) for v in nose)}"/>')
             p = PARKS[name]
             m["base"].append(f'<geom type="cylinder" fromto="{p[0]} {p[1]} 0.003 {p[0]} {p[1]} {p[2] - 0.0005}" size="0.0035" {run.SEEN} material="nylon"/>')
             m["equality"] += [f'<weld name="park{name}" body1="plug{name}" body2="base" solref="0.004 1"/>', f'<weld name="take{name}" body1="plug{name}" body2="nose" active="false" solref="0.004 1"/>']
+        m["tendon"] = "<tendon>" + "".join(slides) + "</tendon>"
         w, ties, _ = wires()
         m["base"] += w
         m["equality"] += ties
@@ -330,7 +335,8 @@ SEAT = {n: header(n)[0] - MID + [0, 0, fact("plug", "shroud")[1]] for n in HEADE
 DEEP = {n: plug_shape(n)[2] for n in HEADERS}
 FOAM_DAMP = fact("pad", "foam_damp")
 NEAR = {"lid": 2e-6, "feet": 5e-7, "pads": 1e-7}      # m: the gasket gives about 40 N/mm, the lid's pads 900, the board's 4,700
-BITE, PLUG_PUSH, PLUG_PULL, GRIP_K, PLUG_MASS = (fact("plug", k) for k in ("bite", "push", "pull", "give", "mass"))
+BITE, PLUG_PUSH, PLUG_PULL = (fact("plug", k) for k in ("bite", "push", "pull"))
+FOOT = fact("plug", "foot")
 
 
 def model(arm, foot, shift, turn, fault=None, yaw=0.0):
@@ -460,8 +466,8 @@ class Build(run.Trial):
         self.on_lid, self.on_board, self.from_lid, self.cup_was = np.zeros(6), np.zeros(6), np.zeros((2, 6)), False
         self.cup = m.body("cup2").id
         self.pad_push = 0.0                          # the pads' total push on the board, N
-        self.plug_was = {}
-        self.contacts = {n: None for n in HEADERS}   # each plug's anchor in its header's contacts
+        self.contacts = {n: ["", 0.0] for n in HEADERS}      # how each header's contacts hold its plug, and with what force, N, out being more than 0
+        self.line = {n: m.tendon(f"grip{n}").id for n in HEADERS}
         self.plug_id = {n: m.body(f"plug{n}").id for n in HEADERS}
         self.foot_on = None                          # the header that the gripper's foot presses on
         self.tie_now("btray", self.board, m.body("board").pos, [1, 0, 0, 0])
@@ -472,7 +478,12 @@ class Build(run.Trial):
         m.geom_contype[self.probe] = 0
         self.tool_is("drv")
         self.site = "drv"
-        self.at = self.r_now("drv")
+        # it starts with the screwdriver over the lid's tray, above the posts; run.py starts lower, with the lid's cups
+        self.q, far, lean = self.r.solve("drv", TRAY + MIDDLE + [0, 0, SAFE + 0.03], self.yaw["drv"], self.q, 200, 0.002)
+        if far > 2e-4 or lean > 2e-3:
+            raise RuntimeError(f"the arm does not start where the plan does: {far / MM:.1f} mm away")
+        self.at, self.before = self.r_now("drv"), self.q.copy()
+        d.qpos[self.r.adr], d.ctrl[:] = self.q, self.q
         self.ready = True
         mujoco.mj_forward(m, d)
 
@@ -512,11 +523,43 @@ class Build(run.Trial):
         self.site = {"vac": "vac", "drv": "drv", "grip": "drv", "cup2": "cup2"}[which]
         self.yaw["cup2"] = 0.0
 
+    def go(self, site, p, speed):
+        """As in run.py, but over the nest's posts, never between them, when it goes to another place."""
+        if site != self.site:
+            self.site = site
+            self.at = self.r_now(site)
+            self.swing()
+        for q in over(self.at, np.array(p, float)):
+            super().go(site, q, self.pace(np.linalg.norm(q - self.at), speed))
+
+    @staticmethod
+    def pace(far, speed):
+        """The speed asked for, or less where the way is too short to reach it without speeding up too hard."""
+        return min(speed, math.sqrt(fact("arm", "accel") * max(far, 1e-6) / (6 / 2.25)))
+
+    def swing(self):
+        """The wrist turns the tool at a set rate; the plan alone would have it there in a few ticks."""
+        site, want = self.site, self.yaw[self.site]
+        self.r.d.qpos[self.r.adr] = self.q
+        mujoco.mj_kinematics(self.m, self.r.d)
+        R = self.r.d.site_xmat[self.m.site(site).id].reshape(3, 3) @ run.DOWN.T
+        now = math.atan2(R[1, 0], R[0, 0])
+        turn = (want - now + math.pi) % (2 * math.pi) - math.pi
+        ticks = int(1.5 * abs(turn) / fact("arm", "turn") / TICK)
+        for k in range(ticks):
+            u = (k + 1) / ticks
+            self.yaw[site] = now + turn * u * u * (3 - 2 * u)
+            self.step()
+        self.yaw[site] = want
+
     def take(self, which):
         """Up out of the way, the tool changed, and on from there."""
         if self.ready:
+            if self.at[2] < SAFE - 0.001:
+                self.go(self.site, [*self.at[:2], SAFE], 0.6)
             self.tool_is(which)
             self.at = self.r_now(self.site)
+            self.swing()
 
     def at_base(self, p):
         s, a = self.est
@@ -598,9 +641,10 @@ class Build(run.Trial):
             d.xfrc_applied[self.cup] = 0
         self.cup_was = self.cup_board is not None
         for n in HEADERS:
-            if not self.still(n, d.xpos[self.plug_id[n]], board):
-                self.in_header[n] = self.contact(n)
+            self.in_header[n] = self.contact(n)
             total = total + self.in_header[n]
+        if HEADERS:
+            total = total + self.foot()
         d.xfrc_applied[self.board] = total
 
     def pads(self):
@@ -683,36 +727,52 @@ class Build(run.Trial):
         return np.concatenate([pull.sum(0), self.moment(al, pull)])
 
     def contact(self, n):
-        """The contacts inside one header: a set force either way. Gives what the board feels."""
-        d, b = self.d, self.plug_id[n]
+        """The contacts inside one header. They hold the plug fast until the load on them passes a set force, and then let it
+        slide with that force. The solver finds the force, so that it answers in the same step when the gripper lets go: a
+        formula outside it threw the plug back 1.2 mm in that one step. Gives what the board feels beside the solver's."""
+        d, m, b = self.d, self.m, self.plug_id[n]
         R = d.xmat[self.board].reshape(3, 3)
         up = d.xpos[b] - d.xpos[self.board] - R @ SEAT[n]
-        out = float(up @ R[:, 2])
-        if out >= DEEP[n] - BITE or math.hypot(up[0], up[1]) >= 0.002:
-            self.contacts[n] = None
-            d.xfrc_applied[b] = 0
+        line, (how, f) = self.line[n], self.contacts[n]
+        if float(up @ R[:, 2]) >= DEEP[n] - BITE or math.hypot(up[0], up[1]) >= 0.002:
+            if how:
+                m.tendon_frictionloss[line], m.tendon_range[line], self.contacts[n] = 0.0, [0, 3], ["", 0.0]
             return np.zeros(6)
-        if self.contacts[n] is None:
-            self.contacts[n] = out
-        # What a contact gives before it slips is a few hundredths of a millimetre. A softer spring here threw the plug back
-        # 0.4 mm when the gripper let go. Solved for the end of the step, as in Springs
-        m = self.m
-        fast = [d.cvel[k, 3:] + np.cross(d.cvel[k, :3], d.xpos[b] - d.subtree_com[m.body_rootid[k]]) for k in (b, self.board)]
-        speed = float((fast[0] - fast[1]) @ R[:, 2])
-        was, gave, when = self.plug_was.get(n, (speed, 0.0, -1.0))
-        other = ((speed - was) / DT if d.time - when < 1.5 * DT else 0.0) - gave / PLUG_MASS
-        G = 20.0 + GRIP_K * DT
-        f, most, least = -(GRIP_K * (out - self.contacts[n]) + G * (speed + DT * other)) / (1 + DT * G / PLUG_MASS), PLUG_PUSH, -PLUG_PULL
-        if f > most:
-            f, self.contacts[n] = most, out + most / GRIP_K
-        elif f < least:
-            f, self.contacts[n] = least, out + least / GRIP_K
-        self.plug_was[n] = (speed, f, d.time)
-        axis = R[:, 2] * f
-        d.xfrc_applied[b, :3] = axis
-        if self.foot_on == n and f < 0:                      # the gripper's foot gives the header what the pull takes
+        speed = float(d.ten_velocity[line])
+        most = PLUG_PUSH if speed <= 0 else PLUG_PULL
+        if how == "held" and (f > PLUG_PUSH or f < -PLUG_PULL):
+            how = "slides"
+            m.tendon_range[line], m.tendon_frictionloss[line] = [0, 3], PLUG_PUSH if f > 0 else PLUG_PULL
+        elif how == "slides" and abs(speed) < 0.0005 and abs(f) < 0.98 * m.tendon_frictionloss[line]:
+            how = "held"
+            m.tendon_range[line], m.tendon_frictionloss[line] = [d.ten_length[line] - 1e-7, d.ten_length[line] + 1e-7], 0.0
+        elif how != "held":
+            how, m.tendon_frictionloss[line] = "slides", most
+        self.contacts[n][0] = how
+        return np.zeros(6)
+
+    def foot(self):
+        """The sprung foot between the gripper's fingers: it pushes the header down with a set force while the plug is
+        pulled, and the arm feels that push. Gives what the board feels."""
+        d, n = self.d, self.foot_on
+        arm = self.drv
+        d.xfrc_applied[arm] = 0
+        if n is None:
             return np.zeros(6)
-        return -np.concatenate([axis, np.cross(d.xpos[b] - d.xipos[self.board], axis)])
+        push = d.xmat[self.board].reshape(3, 3)[:, 2] * -FOOT
+        at = d.xpos[self.board] + d.xmat[self.board].reshape(3, 3) @ SEAT[n]
+        d.xfrc_applied[arm] = np.concatenate([-push, np.cross(at - d.xipos[arm], -push)])
+        return np.concatenate([push, np.cross(at - d.xipos[self.board], push)])
+
+    def after(self):
+        d = self.d
+        for n, (how, _) in self.contacts.items():
+            if how:
+                line = self.line[n]
+                kind = mujoco.mjtConstraint.mjCNSTR_LIMIT_TENDON if how == "held" else mujoco.mjtConstraint.mjCNSTR_FRICTION_TENDON
+                at = np.nonzero((d.efc_type == int(kind)) & (d.efc_id == line))[0]
+                f = float(d.efc_force[at].sum()) if len(at) else 0.0
+                self.contacts[n][1] = -f if how == "held" and d.ten_length[line] > self.m.tendon_range[line].mean() else f      # a limit pushes one way
 
     # -- finding the base
     def touch_off(self):
@@ -742,7 +802,7 @@ class Build(run.Trial):
                     return False
             here = self.d.site_xpos[self.m.site("drv").id].copy()      # what the arm's own joints say
             read.append(float((here - NEST) @ way) + r - trip + self.rng.normal(0, fact("touch", "noise")) * MM)
-            self.at = start.copy()
+            self.go("drv", start, 0.05)
             self.wait(0.05)
             self.go("drv", start + [0, 0, 0.09], 0.3)
         self.m.geom_contype[self.probe] = 0
@@ -908,6 +968,8 @@ class Build(run.Trial):
                     self.at[2] = target[2]
                     self.step()
                     continue
+                target[2] += 0.95 * press / along                # it stops pushing before it lets go
+                self.go("drv", target, 0.05)
                 break
             target[2] -= (0.012 if out > tall / MM - 1.5 else 0.02) * TICK
             self.at[2] = target[2]
@@ -1018,13 +1080,14 @@ class Build(run.Trial):
             # the nose's vacuum lifts it out and sets it back in the stand
             lift = d.xpos[body] - d.site_xpos[m.site("drv").id]
             for p in (top + [0, 0, 0.05], kind.at(i) + [0, 0, kind.size["head_h"] + 0.04], kind.at(i) + [0, 0, kind.size["head_h"]]):
-                begin = self.at.copy()
-                ticks = max(1, int(1.5 * np.linalg.norm(p - begin) / 0.6 / TICK))
-                for k in range(ticks):
-                    u = (k + 1) / ticks
-                    self.at = begin + (p - begin) * (u * u * (3 - 2 * u))
-                    self.pin_to_world(hold, body, self.at + lift, [1, 0, 0, 0])
-                    self.step()
+                for q in over(self.at, p):
+                    begin = self.at.copy()
+                    ticks = max(1, int(1.5 * np.linalg.norm(q - begin) / self.pace(np.linalg.norm(q - begin), 0.6) / TICK))
+                    for k in range(ticks):
+                        u = (k + 1) / ticks
+                        self.at = begin + (q - begin) * (u * u * (3 - 2 * u))
+                        self.pin_to_world(hold, body, self.at + lift, [1, 0, 0, 0])
+                        self.step()
             self.pin_to_world(hold, body, kind.at(i), [1, 0, 0, 0])
             self.go("drv", self.at + [0, 0, 0.04], 0.3)
             say["from_stand_mm"] = round(float(np.linalg.norm(d.xpos[body] - kind.at(i))) / MM, 2)      # where it is, and not where it was sent
@@ -1144,7 +1207,7 @@ class Build(run.Trial):
             self.step()
             why = "a cup let go" if self.cup_board is None else ""
         if not why and PARKS:
-            self.go("cup2", began + [0, 0, 0.09], 0.12)
+            self.go("cup2", began + [0, 0, CLEAR], 0.12)
         elif not why:
             last = [0.0, 0.003, 0.0]
             for y, z, tilt in [[a * MM, b * MM, c] for a, b, c in rows if b > 3.0]:
@@ -1163,6 +1226,18 @@ class Build(run.Trial):
             self.go("cup2", self.at + [0, 0, 0.06], 0.2)
             self.note("board out", "failed", why or "a cup let go", t0, cup_peak_n=round(self.cup_peak, 1))
             return False
+        else:                                       # up over the posts before it goes across
+            self.go("cup2", [*self.at[:2], self.at[2] + max(0.0, NEST[2] + AT[2] + CLEAR - self.d.xpos[self.board][2])], 0.2)
+            if not PARKS:                           # and level again, up there
+                y, z, tilt = last
+                hang = self.at - self.at_base(MID + self.r.tip @ home)
+                n = int(abs(math.radians(tilt)) * 1.5 / 0.5 / TICK) + 1
+                for k in range(1, n + 1):
+                    u = k / n
+                    c, s_ = (f(math.radians(tilt * (1 - u * u * (3 - 2 * u)))) for f in (math.cos, math.sin))
+                    self.r.tip = np.array([[1, 0, 0], [0, c, -s_], [0, s_, c]])
+                    self.at = self.at_base(MID + self.r.tip @ home) + hang
+                    self.step()
         high = self.in_base(self.d.xpos[self.board])[2] / MM
         self.r.tip = np.eye(3)
         self.yaw["cup2"] = 0.0
@@ -1278,23 +1353,42 @@ def legs():
     return out
 
 
+SAFE = fact("layout", "safe")
+
+
+def over(at, p):
+    """The straight moves from one place to another: up, across above the posts, and down."""
+    enough = SAFE - 0.001
+    if np.hypot(*(p - at)[:2]) < 0.03 or min(at[2], p[2]) >= enough:
+        return [p]
+    legs = [] if at[2] >= enough else [np.array([at[0], at[1], SAFE])]
+    high = max(at[2], SAFE)
+    return legs + ([p] if p[2] >= enough else [np.array([p[0], p[1], high]), p])
+
+
 def follow(r, yaw, q, todo):
     """How many legs the arm follows in small straight steps, the joint room left on the way, and its lowest joint."""
     joints = [r.m.jnt_bodyid[r.m.joint(f"j{i}").id] for i in range(2, r.n)]
     site, at, room, low = todo[0][0], todo[0][1], 9.0, 9.0
     for done, (to, p) in enumerate(todo):
-        if to != site:
-            r.d.qpos[r.adr] = q
-            mujoco.mj_kinematics(r.m, r.d)
-            site, at = to, r.d.site_xpos[r.m.site(to).id].copy()
-        n = max(1, int(np.linalg.norm(p - at) / 0.006))
-        for k in range(n):
-            q, far, lean = r.solve(site, at + (p - at) * (k + 1) / n, yaw if site == "drv" else 0.0, q, 3, 0.002)
-            room = min(room, float(np.min(np.minimum(q - r.lo, r.hi - q))))
-            low = min(low, float(min(r.d.xpos[b][2] for b in joints)))
-        if far > 2e-4 or lean > 2e-3 or low < 0.06:
-            return done, room, low
-        at = p
+        ways = []
+        if to != site and at[2] < SAFE - 0.001:                    # up before the tool is changed
+            ways.append((site, np.array([at[0], at[1], SAFE])))
+        ways.append((to, p))
+        for t, w in ways:
+            if t != site:
+                r.d.qpos[r.adr] = q
+                mujoco.mj_kinematics(r.m, r.d)
+                site, at = t, r.d.site_xpos[r.m.site(t).id].copy()
+            for goal in over(at, w):
+                n = max(1, int(np.linalg.norm(goal - at) / 0.006))
+                for k in range(n):
+                    q, far, lean = r.solve(site, at + (goal - at) * (k + 1) / n, yaw if site == "drv" else 0.0, q, 3, 0.002)
+                    room = min(room, float(np.min(np.minimum(q - r.lo, r.hi - q))))
+                    low = min(low, float(min(r.d.xpos[b][2] for b in joints)))
+                if far > 2e-4 or lean > 2e-3 or low < 0.06:
+                    return done, room, low
+                at = goal
     return len(todo), room, low
 
 

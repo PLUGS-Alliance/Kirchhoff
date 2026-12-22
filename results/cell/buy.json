@@ -134,29 +134,20 @@
       "line": "US$56.00",
       "seller": "Distributor North",
       "arrives_day": 4
-     },
-     {
-      "item": "board-screw",
-      "state": "loose",
-      "count": 600,
-      "each": "US$0.11",
-      "line": "US$66.00",
-      "seller": "Distributor North",
-      "arrives_day": 4
      }
     ],
     "shipping": "US$170.00",
-    "total": "US$38,814.00",
-    "total_cents": 3881400,
+    "total": "US$38,748.00",
+    "total_cents": 3874800,
     "complete_day": 32,
     "valid_until_day": 7
    },
-   "cents_a_unit": 38814,
+   "cents_a_unit": 38748,
    "draws": 1000,
    "half_by_day": 32,
    "nine_in_ten_by_day": 41,
    "late": 352,
-   "something_wrong": 410
+   "something_wrong": 346
   }
  ]
 }

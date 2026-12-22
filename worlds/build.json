@@ -4,9 +4,14 @@
  "how": "Each figure has its unit, its mark (K read from a source, E worked out or read second-hand, ? a guess) and its source.",
  "layout": {
   "foot": {"values": [0.0, 0.05, 0.0], "unit": "m, where an arm stands", "mark": "E", "source": "as the first round; cell/build.py place looks round it"},
+  "safe": {"value": 0.125, "unit": "m above the bench, the lowest that a bare tool or a tool with a screw goes sideways or is changed", "mark": "E", "source": "22 December 2026: the posts end 96 mm up, and a screw hangs 14 mm under the driver. The first plan went across at 82 to 100 mm, and cell/clash.py found the screwdriver up to 12 mm inside a post"},
   "board_tray": {"values": [-0.345, 0.02], "unit": "m: the board's middle across the bench in the robot's frame, and the height of its underside; along the bench it lies in line with the base", "mark": "?", "source": "a choice of this file"},
-  "nose": {"value": 0.16, "unit": "m, how far the tool on the spring stands out from the flange", "mark": "?", "source": "a choice of this file: 40 mm longer than the first round's, so that the can stays above the rim when a tool works inside the box"},
+  "nose": {"value": 0.17, "unit": "m, how far the tool on the spring stands out from the flange", "mark": "?", "source": "a choice of this file: 50 mm longer than the first round's, so that the can stays above the rim when a tool works inside the box: 40 mm left 0.1 mm of room"},
   "clear": {"value": 0.095, "unit": "m, how high a part travels above its place", "mark": "?", "source": "as worlds/cell.json"}
+ },
+ "arm": {
+  "accel": {"value": 2.5, "unit": "m/s2, the most that a tool is sped up or slowed down", "mark": "?", "source": "a choice of this file, 22 December 2026: without a limit a 10 cm lift at 0.6 m/s asked for 10 m/s2, and every joint stood at its torque limit"},
+  "turn": {"value": 1.5, "unit": "rad/s, how fast the wrist turns a tool after a change", "mark": "?", "source": "a choice of this file, about half of the 3.1 rad/s that a UR5e's wrist can do"}
  },
  "touch": {
   "about": "The robot touches the rim's edge at three points and works out where the base stands and how it is turned.",
@@ -40,14 +45,13 @@
   "bite": {"value": 0.003, "unit": "m the nose goes in before the contacts touch", "mark": "?", "source": "a guess"},
   "push": {"value": 16.0, "unit": "N, two poles", "mark": "E", "source": "about 8 N a pole, a search result that quotes Phoenix's page for 1792249"},
   "pull": {"value": 12.0, "unit": "N, two poles", "mark": "E", "source": "about 6 N a pole, a search result that quotes Phoenix's page for 1835096, a sister plug"},
-  "give": {"value": 400000.0, "unit": "N/m, how stiffly the contacts hold a plug before they slip: 0.04 mm at 16 N", "mark": "?", "source": "a guess: a bent spring contact holds its pin by friction, and gives a few hundredths of a millimetre first"},
   "press": {"value": 45.0, "unit": "N, the most that the gripper pushes with", "mark": "?", "source": "a choice of this file, near three times the push"},
   "mass": {"value": 0.05, "unit": "kg", "mark": "?", "source": "what moves with the plug in the model: the plug (about 8 g) and the gripper's fingers"},
   "open": {"value": 0.004, "unit": "m, how far each finger stands off the plug before it closes", "mark": "?", "source": "a choice of this file"},
   "finger": {"values": [0.004, 0.010, 0.009, 0.05], "unit": "m: a finger's thickness, its width, how far it reaches down the plug, and its length under the gripper's body", "mark": "?", "source": "a choice of this file"},
   "stiff": {"values": [20000.0, 8000.0], "unit": "N/m, the gripper on its flange, sideways and along", "mark": "?", "source": "a guess: a gripper on a thin rubber mount, stiffer sideways than the screwdriver's floating spindle"},
   "stiff_turn": {"value": 40.0, "unit": "N m/rad, the gripper on its flange", "mark": "?", "source": "a guess"},
-  "foot": {"value": true, "unit": "whether a foot between the fingers holds the header down while the plug comes out", "mark": "?", "source": "a choice of this file. Without it the pull lifts the board, which nothing holds once the lid is off"}
+  "foot": {"value": 30.0, "unit": "N, a sprung foot between the fingers that holds the header down while the plug comes out", "mark": "?", "source": "a choice of this file: more than twice the pull. Without it the pull lifts the board, which nothing holds once the lid is off"}
  },
  "wire": {
   "bend": {"value": 0.0015, "unit": "N m2, a 14 AWG wire's stiffness in a large bend", "mark": "E", "source": "41 strands of 30 AWG copper: 0.0010 if every strand slips, 0.041 if they were one solid piece. From its park to its header a plug moves 13 mm, which bends the strands past their yield (about 0.011 N m for all 41, annealed at 100 MPa), so the low end holds, with a half more for the jacket and for friction. The stiff case is run too"},

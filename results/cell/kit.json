@@ -60,12 +60,12 @@
     "holds": true
    }
   ],
-  "lines": 5,
-  "loose_pieces": 20,
-  "steps": 5,
+  "lines": 4,
+  "loose_pieces": 8,
+  "steps": 4,
   "from_above": 4,
   "two_hands": 0,
-  "most_dof": 6
+  "most_dof": 4
  },
  "drawing": [
   {

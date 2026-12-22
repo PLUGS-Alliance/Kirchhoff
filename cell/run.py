@@ -671,11 +671,15 @@ class Trial:
                 mujoco.mj_step1(m, d)     # the forces below need where things are now, not a step ago
                 self.forces()
                 mujoco.mj_step2(m, d)
+                self.after()
             self.peak = np.maximum(self.peak, np.abs(d.qfrc_actuator[self.r.dof]) / self.limit)
             self.look()
             if self.film is not None and d.time >= self.next_frame:
                 self.frames.append((d.time, d.qpos.copy(), self.tool))
                 self.next_frame += self.film
+
+    def after(self):
+        """For build.py, which reads here what the solver found for a step."""
 
     def look(self):
         """What touches what: the deepest that two solids sink into each other, and a pedestal's push on a part."""
@@ -868,6 +872,7 @@ class Trial:
                 mujoco.mj_step1(m, d)     # the forces below need where things are now, not a step ago
                 self.forces()
                 mujoco.mj_step2(m, d)
+                self.after()
                 rows = np.where((d.efc_type[:d.nefc] == mujoco.mjtConstraint.mjCNSTR_EQUALITY) & (d.efc_id[:d.nefc] == hold))[0]
                 F = abs(float(d.efc_force[rows[2]])) if len(rows) >= 3 else 0.0
                 say["torque_nm"] = K * kind.wide * F

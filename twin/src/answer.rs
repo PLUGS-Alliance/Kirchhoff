@@ -510,7 +510,7 @@ fn losses(device: &Device, plan: &Plan, answer: &Answer, judged: &Judged) -> Res
     let mut extra_at_fets = Vec::new();
     for (name, part) in device.fields("parts")? {
         let kind = must(part, "type", name)?;
-        if kind == "panel-terminal" || kind == "mains-terminal" {
+        if kind == "panel-terminal" || kind == "mains-terminal" || kind == "panel-header" || kind == "mains-header" {
             continue;
         }
         let mut watts = judged.lost(name) / seconds;
