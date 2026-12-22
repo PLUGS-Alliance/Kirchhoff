@@ -12,3 +12,6 @@ cp results/micro-inverter/product/board-view.glb results/micro-inverter/product/
 cp film/runs/*.csv "$OUT/runs/"
 "$FILM" scene film/film.json devices/micro-inverter.json results/micro-inverter/board.jsonl results/micro-inverter/product/labels.json \
   viewer/sheets/micro-inverter.json places/houses/new-two-storey.json film/runs/street-day.json "$OUT"
+# What the cuts add (film/cuts): their words, the published figures, the name, and the program's own bytes.
+mkdir -p "$OUT/cuts"; cp film/cuts/*.json film/cuts/mark.svg "$OUT/cuts/"
+cp "${IMAGE:-out/firmware}/firmware.bin" "$OUT/cuts/program.bin"

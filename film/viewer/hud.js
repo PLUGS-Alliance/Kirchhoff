@@ -14,21 +14,12 @@ export class Hud {
   /** `w` by `h` in the canvas's own pixels, `foot` how much of the bottom the page's own buttons take. */
   draw(x, w, h, foot = 0) {
     const { film } = this, { t, level, f } = film.now;
-    const tall = h > w;
-    const k = tall ? w / 1080 : Math.min(w / 1920, h / 1080);
-    this.x = x; this.k = k; this.tall = tall; this.w = w; this.h = h;
-    this.c = { ink: token('ink'), muted: token('ink-muted'), glow: token('glow'), link: token('link'), line: token('line'), house: token('brand'), card: token('surface-200'), ground: token('surface-100') };
+    this.setup(x, w, h);
+    const { k, tall } = this;
     x.clearRect(0, 0, w, h);
     const left = level.to - t;
     const shown = smooth(0.15, 0.7, f) * (level === film.levels[film.levels.length - 1] ? 1 : smooth(0, 0.35, left));
-    // A shade under the words, so that they read at 4.5 to 1 or better on any picture.
-    const deep = (tall ? 640 : 400) * k + foot;
-    const g = x.createLinearGradient(0, h - deep, 0, h);
-    g.addColorStop(0, 'rgba(30,24,20,0)'); g.addColorStop(0.45, 'rgba(30,24,20,.78)'); g.addColorStop(1, 'rgba(30,24,20,.96)');
-    x.fillStyle = g; x.fillRect(0, h - deep, w, deep);
-    const top = x.createLinearGradient(0, 0, 0, 250 * k);
-    top.addColorStop(0, 'rgba(30,24,20,.92)'); top.addColorStop(0.62, 'rgba(30,24,20,.8)'); top.addColorStop(1, 'rgba(30,24,20,0)');
-    x.fillStyle = top; x.fillRect(0, 0, w, 250 * k);
+    this.shade(1, foot);
     this.steps(level);
     x.globalAlpha = shown;
     const m = 64 * k, wide = tall ? w - 2 * m : Math.min(w - 2 * m, 1700 * k);
@@ -41,6 +32,25 @@ export class Hud {
     const draw = this[level.id];
     if (draw) draw.call(this, level, f);
     x.globalAlpha = 1;
+  }
+
+  setup(x, w, h) {
+    const tall = h > w;
+    Object.assign(this, { x, w, h, tall, k: tall ? w / 1080 : Math.min(w / 1920, h / 1080) });
+    this.c = { ink: token('ink'), muted: token('ink-muted'), glow: token('glow'), link: token('link'), line: token('line'), house: token('brand'), card: token('surface-200'), ground: token('surface-100') };
+  }
+
+  /** A shade under the words, so that they read at 4.5 to 1 or better on any picture. */
+  shade(top, foot = 0) {
+    const { x, w, h, k, tall } = this;
+    const deep = (tall ? 640 : 400) * k + foot;
+    const g = x.createLinearGradient(0, h - deep, 0, h);
+    g.addColorStop(0, 'rgba(30,24,20,0)'); g.addColorStop(0.45, 'rgba(30,24,20,.78)'); g.addColorStop(1, 'rgba(30,24,20,.96)');
+    x.fillStyle = g; x.fillRect(0, h - deep, w, deep);
+    if (!top) return;
+    const t = x.createLinearGradient(0, 0, 0, 250 * k);
+    t.addColorStop(0, 'rgba(30,24,20,.92)'); t.addColorStop(0.62, 'rgba(30,24,20,.8)'); t.addColorStop(1, 'rgba(30,24,20,0)');
+    x.fillStyle = t; x.fillRect(0, 0, w, 250 * k);
   }
 
   font(size, weight) { this.x.font = `${weight} ${size * this.k}px "Atkinson Hyperlegible Next", system-ui, sans-serif`; }
@@ -103,7 +113,7 @@ export class Hud {
     });
   }
 
-  speed(rate) { return rate > 0.93 && rate < 1.08 ? 'real time' : rate > 1 ? `${whole(rate)} times as fast` : `slowed ${whole(1 / rate)} times`; }
+  speed(rate) { const n = v => (v < 9.95 ? String(Math.round(v * 10) / 10) : whole(v)); return rate > 0.93 && rate < 1.08 ? 'real time' : rate > 1 ? `${n(rate)} times as fast` : `slowed ${n(1 / rate)} times`; }
   clock(play) {
     if (play.since === null) return 'at full power';
     const s = Math.max(0, play.since + play.second);

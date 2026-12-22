@@ -1,5 +1,5 @@
 // Draws the film: node film/render.mjs [--out FILE.mp4] [--samples 32] [--fps 30] [--size 1920x1080] [--pages 2]
-//                                      [--from 0] [--to 88] [--stills 3,12.5,31] [--viewer out/film] [--bare]
+//                                      [--from 0] [--to 88] [--stills 3,12.5,31] [--viewer out/film] [--bare] [--cut NAME]
 // It serves the viewer to a headless browser under a made-up host, so no port is opened, and each frame comes back as a
 // picture that goes straight into ffmpeg. With --stills it writes a JPEG for each of those seconds instead.
 import { writeFileSync, mkdirSync } from 'node:fs';
@@ -18,12 +18,12 @@ async function open() {
   page.on('console', m => { if (['error', 'warning'].includes(m.type())) console.error('page:', m.text().slice(0, 600)); });
   page.on('pageerror', e => { console.error('page error:', e.message); });
   await serve(page, folder, { posted: (at, bytes) => { got.get(at)(bytes); got.delete(at); } });
-  await page.goto(`http://film.test/index.html#film=1&w=${w}&h=${h}`);
+  await page.goto(`http://film.test/index.html#film=1&w=${w}&h=${h}${ask.cut ? `&cut=${ask.cut}` : ''}`);
   await page.waitForFunction(() => window.ready === true, null, { timeout: 60000 });
   return page;
 }
 const pages = await Promise.all(Array.from({ length: ask.stills ? 1 : count }, open));
-const seconds = await pages[0].evaluate(() => window.film.seconds);
+const seconds = await pages[0].evaluate(() => (window.cut || window.film).seconds);
 const shot = async (page, t, n) => {
   const name = `/frame-${n}`, picture = new Promise(ok => got.set(name, ok));
   await page.evaluate(([t, s, o, to, bare]) => window.frame(t, s, o, to, bare), [t, samples, 0.5 / fps, name, ask.bare === '1']);

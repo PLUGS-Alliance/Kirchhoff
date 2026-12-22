@@ -388,7 +388,7 @@
      "far": 1.75
     }
    ],
-   "last": "All that moves is a saved simulation run, or is drawn. An AI model wrote the code. Nothing has been built yet, and the device still fails one gate of its own tests.",
+   "last": "All that moves is a saved simulation run, or is drawn. An AI model wrote the code. Nothing has been built yet. The design passes 41 of 41 test runs, and one extra test still fails.",
    "source": "film/runs/street-day.json"
   }
  ]

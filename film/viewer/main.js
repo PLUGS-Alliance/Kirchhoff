@@ -7,6 +7,7 @@ import { Film } from './film.js';
 import { Hud } from './hud.js';
 import { Renderer } from './render.js';
 import { about } from './part.js';
+import { Cut, loadCut } from './cut.js';
 
 const ask = Object.fromEntries(new URLSearchParams(location.hash.slice(1)));
 const making = ask.film === '1';
@@ -45,6 +46,14 @@ if (making) {
     const blob = await new Promise(ok => both.toBlob(ok, 'image/jpeg', 0.95));
     await fetch(to, { method: 'POST', body: blob });
   };
+  if (ask.cut) {
+    const cut = window.cut = new Cut(await loadCut(ask.cut), film, hud, view);
+    window.frame = async (t, samples, open, to) => {
+      cut.draw(x, t, samples, open, w0, h0, over);
+      const blob = await new Promise(ok => both.toBlob(ok, 'image/jpeg', 0.95));
+      await fetch(to, { method: 'POST', body: blob });
+    };
+  }
   window.ready = true;
 } else {
   const controls = new OrbitControls(view.camera, view.gl.domElement);

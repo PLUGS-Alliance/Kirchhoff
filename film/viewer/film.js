@@ -13,6 +13,7 @@ export class Film {
     let at = 0;
     this.levels = this.scene.levels.map(l => { const from = at; at += +l.seconds; return { ...l, from, to: at }; });
     this.seconds = at;
+    this.speed = 1; // how fast a cut (cut.js) runs through this timeline
     this.of = Object.fromEntries(this.levels.map(l => [l.id, l]));
     this.anchors();
     this.keys = this.levels.flatMap(l => l.camera.map(c => {
@@ -71,11 +72,11 @@ export class Film {
     if (!p || f < p.from) return null;
     const run = this.runs[p.run];
     if (!run) return null;
-    const rate = (p.ends - p.begins) / (p.to - p.from);
+    const slope = (p.ends - p.begins) / (p.to - p.from), rate = slope * this.speed;
     // The runs meet where the drivers first run: from that, how long the power has been on.
     this.starts ||= Object.fromEntries(['wait', 'first', 'start'].map(n => { const r = this.runs[n]; return [n, r ? r.time[r.level.RUN.indexOf(1)] : 0]; }));
     const since = p.run in this.starts && this.starts.wait ? this.starts.wait - this.starts[p.run] : null;
-    return { since, ...p, pins: run, second: Math.min(p.ends, p.begins + (f - p.from) * rate), rate };
+    return { since, ...p, pins: run, second: Math.min(p.ends, p.begins + (f - p.from) * slope), rate };
   }
 
   /** Sets the whole world for the time and gives the view: camera, lights, mist. `width` over `height` is `aspect`. */

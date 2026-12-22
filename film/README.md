@@ -30,7 +30,22 @@ The file that a level is played from stands at the top left. The clock at the to
 
 ## Who made what
 
-The film is cut for the AI labs first (David, 21 December 2026), so the firmware has the longest shot. It says that an AI model wrote the program, as the licence note in the root `README.md` does. A search placed the parts and the copper, and the proved crate `board/` accepted them. The film says that the device still fails one gate.
+The firmware has the longest shot. The film says that an AI model wrote the program, as the licence note in the root `README.md` does. A search placed the parts and the copper, and the proved crate `board/` accepted them. The film says what still fails.
+
+## The cuts
+
+`cuts/` holds two films and a clip made from the same shots, each in one JSON file: which seconds of which level, how fast, and the words with their times. `viewer/cut.js` draws them.
+
+```bash
+film/cuts/make.sh kirchhoff    # Kirchhoff in 2:16, for YouTube and X
+film/cuts/make.sh plugs        # PLUGS in 0:44
+film/cuts/make.sh clip         # 0:35, tall, for a phone's feed
+film/cuts/make.sh covers       # the two cover stills
+```
+
+Add `rough` for a quick one. Each writes the film, a smaller one for a page, the captions as `.srt` and a voice script. `cuts/words.py` stops the work if a film is too long for X, if a caption leaves too fast to be read (over 17 characters a second), or if a figure in it isn't what `cuts/canada.json` gives.
+
+The province and country shots are **published figures and not a Kirchhoff run**: Statistics Canada, table 25-10-0021-01, 2025, preliminary. A circle's area is the electricity made, and the circle inside it what was sent to other provinces. The table gives no pairs, so no flow is drawn from one province to another. The lines join neighbours that trade power, and their length and place are drawn. The device's drawing, the bytes that scroll by and the loop are drawn too. The bytes are the program's own.
 
 ## The scene
 
@@ -53,7 +68,7 @@ A device with no 3D picture still loads: its parts are drawn as blocks from thei
 ## What it rests on
 
 - `scale/` is copied from the branch `simulation-at-scale`, commit 815df6d, with one name changed: the heat pump's `wait` is `rest`, so that `//once` does not take it for the mains' wait.
-- The film's runs were made at f5eccb9, with that commit's program of 13,176 bytes. The control code was mended after it (gap 28), and the program is now 13,192 bytes, as `results/micro-inverter/release.json` records. The film has not been recorded again with it.
+- The film's runs were made on 21 December 2026 with the mended program of 13,192 bytes, the one that `results/micro-inverter/release.json` records. The first film of 89 seconds was drawn from runs of the program before it, 13,176 bytes, which failed one gate.
 - `runs/start-pins.csv` leaves out the bridge's four switches, whose beat over five minutes would be 36,000 rows. `runs/full-pins.csv` has them for a quarter of a second.
-- The device in the film, with its program of f5eccb9, fails one gate, the Hydro-Québec island trip, and the film's last words say so. With the mended program it passes (see the root `README.md`), so those words hold for the film's program and not for today's.
+- The last words say that the design passes 41 of 41 test runs and that one extra test still fails. The 41 are the last full run's. The extra one is `jump-quick` on the chip's model under Hydro-Québec, 2 of 216 healthy steps cut off (see the root `README.md`).
 - On the street, the made solar, the batteries and the made inverter's voltage response of `scale/` are taken out. Only the device's own power and its own high-voltage trip are left. It did not trip.

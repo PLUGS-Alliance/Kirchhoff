@@ -77,6 +77,29 @@ const street = JSON.parse(readFileSync(join(first, 'street.json')));
 const joined = street.joins.filter(t => t <= read.clock * 3600).length;
 say(joined === read.joined && street.joining.load[Math.floor(read.clock * 60)] === read.load, `at ${read.clock.toFixed(2)} h the street has ${joined} homes joined and ${Math.round(read.load / 1000)} kW on its wire, as the run says`);
 
+// 5. in each cut the lamp follows the saved pins too, at the cut's own speed.
+for (const name of ['kirchhoff', 'plugs', 'clip']) {
+  await a.page.goto('about:blank');
+  await a.page.goto(`http://film.test/index.html#film=1&w=960&h=540&cut=${name}`);
+  await a.page.waitForFunction(() => window.ready === true, null, { timeout: 60000 });
+  const seen = await a.page.evaluate(() => {
+    const out = [];
+    for (const c of cut.clips) if (c.shot && ['firmware', 'wall'].includes(c.shot.level)) for (let k = 0; k < 60; k++) {
+      cut.world(c, c.seconds * (k + 0.5) / 60, 16 / 9);
+      const p = film.now.play;
+      if (p) out.push({ run: p.run, second: p.second, rate: p.rate, lamp: film.device.lampNow, late: c.shot.level === 'firmware' ? film.device.lines.find(x => x.lamp).lampAt / 0.11 : 0 });
+    }
+    return out;
+  });
+  let far = 0;
+  for (const r of seen) {
+    const b = r.second - r.late * r.rate, a = b - r.rate / 30;
+    far = Math.max(far, Math.abs((high(logs[r.run], 'LED', b) - high(logs[r.run], 'LED', a)) / (b - a) - r.lamp));
+  }
+  say(seen.length > 50 && far < 1e-6, `${name}: the lamp follows the saved pin at ${seen.length} moments (worst difference ${far.toExponential(1)})`);
+}
+say(a.errors.length === 0, `the cuts load with no error ${a.errors.join(' | ')}`);
+
 await browser.close();
 console.log(bad ? `${bad} failed` : 'all passed');
 process.exit(bad ? 1 : 0);

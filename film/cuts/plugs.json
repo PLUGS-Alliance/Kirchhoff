@@ -1,0 +1,15 @@
+{
+ "about": "PLUGS in 45 seconds: the mission first, over a few of the same shots. The keys are kirchhoff.json's.",
+ "title": "PLUGS Canada: energy that homes control",
+ "most_seconds": 60,
+ "clips": [
+  {"id": "home", "seconds": 11.5, "rise": 1.6, "shot": {"level": "home", "from": 0.9, "to": 5.1},
+   "say": [{"at": 1.2, "to": 11, "big": "Homes should control how they use, generate and store energy."}], "note": "A made house in Calgary, on one day in October."},
+  {"id": "outlet", "seconds": 11.5, "shot": {"level": "wall", "from": 0.8, "to": 14.9},
+   "say": [{"at": 0.5, "to": 5.6, "big": "A small device on a wall outlet can do part of it."}, {"at": 5.8, "big": "It has to be safe for the home, the street and the grid."}], "note": "Simulated. The room is drawn."},
+  {"id": "street", "seconds": 11, "shot": {"level": "feeder", "from": 0.5, "to": 13.9},
+   "say": [{"at": 0.5, "to": 5.3, "big": "So we test the idea on a whole street, in simulation."}, {"at": 5.5, "big": "We build the open models, and an open specification."}], "note": "1,024 made homes on a made day: an example, not a finding."},
+  {"id": "end", "seconds": 10, "draw": "end", "high": 280, "words": "middle", "fall": 0.9,
+   "say": [{"at": 1.5, "y": 0.58, "size": 56, "big": "A Canadian not-for-profit, building in the open.", "more": "plugsalliance.ca"}]}
+ ]
+}

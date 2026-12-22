@@ -3,7 +3,7 @@ import { createRequire } from 'node:module';
 import { existsSync, readFileSync } from 'node:fs';
 import { join, extname } from 'node:path';
 
-const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.glb': 'model/gltf-binary', '.ttf': 'font/ttf', '.csv': 'text/csv' };
+const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.glb': 'model/gltf-binary', '.ttf': 'font/ttf', '.csv': 'text/csv', '.svg': 'image/svg+xml' };
 const need = createRequire(import.meta.url);
 
 /** Playwright, from PLAYWRIGHT if that names its folder. */
