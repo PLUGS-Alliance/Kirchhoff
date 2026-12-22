@@ -145,7 +145,25 @@ faults missed are the two of the kept run. Of the three sound changes refused, o
 | the two timers start in the other order | no | `main.rs` | passed |
 | the heat looked at by ten readings | no | `main.rs` | passed |
 
+## The 54 cases with our own chip core beside the old model, 22 December 2026
+
+The planted run now starts each changed program on the crate `cortex` too, for 2 s, and has a 54th case: a wait that the
+compiler may shorten, before a converter is turned on. All 54 ran in one go on `converter-wait`, with the wait that can't
+be shortened in the program. **48 of 54 are right.** It missed 2 of 42 planted faults and refused 4 of 12 sound changes:
+score 0.619.
+
+- **The new case is caught, and only by the new core**: "a store of 0x10000001 to 0x50000108", the converter turned on
+  before ST's wait is over. The older model passes it, for it counts each instruction at its slowest.
+- **The two faults missed are the same two** (GAPS 31), and the new core misses them too.
+- **Three of the sound changes refused are the same three** (GAPS 14): 38.3, 37.2 and 36.4 us against the 35 allowed.
+- **The fourth is new, and is the station's own false alarm**: "a crystal that starts in 5 ms" gives 39,881 control ticks
+  in 2 s. `stations/firmware-on-cortex.json` allows 100 ticks fewer than 40,000 for the start, which is 5 ms, and here the
+  crystal alone takes that. The program is sound. The limit was written before the first run and stays as it is. The
+  count should begin at the first tick and not at the reset, which is another measure and needs its own planted case.
+
 ## Not done yet
+
+- **The new core's tick count begins at the reset**, so it refuses a sound program whose crystal starts slowly (above).
 
 - **Two faults get past both stations** (GAPS 31), as in the kept run. "no time for the converter to sample": with
   the shortest sampling time, 2.5 of the converter's cycles, the firmware station passes (its longest tick 22.64 us)

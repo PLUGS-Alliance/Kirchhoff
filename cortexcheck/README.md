@@ -51,4 +51,4 @@ The checks are `encodings`, `instructions`, `exceptions`, `protection`, `watchdo
 
 `bazel test //cortex:cortex_test` runs the 47 tests of the processor and its parts.
 
-`cortexcheck firmware stations/firmware-on-cortex.json FOLDER` is another thing: it runs a device's own program on the model, with no referee. [`cortex/README.md`](../cortex/README.md) has the result.
+`cortexcheck firmware stations/firmware-on-cortex.json FOLDER [DEVICE]` is another thing: it runs a device's own program on the model, with no referee. [`cortex/README.md`](../cortex/README.md) has the result.
