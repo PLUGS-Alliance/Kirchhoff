@@ -1,0 +1,2860 @@
+{
+ "about": "One row for each thing that the Bench checks, scores, gates or tells an agent. The files that hold those things are named in surfaces.json, and //outcomes:check fails if one of them has no row here. A proposal: nothing in the live scoring reads this file.",
+ "labels": {
+  "outcome": "something that a person, a home or the grid would notice",
+  "stand-in": "it stands for an outcome that it names, and says whether that outcome is measured directly",
+  "law or safety rule": "a law, a utility's or a standard's figure, or a safety rule. This audit loosens none of them",
+  "human habit": "people usually do it this way",
+  "no opinion": "it says how to speak or states a given, and judges nothing"
+ },
+ "today": {
+  "gate": "breaking it gives 0",
+  "weight": "it moves the score",
+  "shown": "it is shown and moves nothing",
+  "condition": "it sets up a test or a score",
+  "told": "an agent is told it"
+ },
+ "rows": {
+  "station:schematic": {
+   "label": "stand-in",
+   "outcomes": [
+    "works",
+    "no-shock",
+    "no-fire"
+   ],
+   "today": "gate",
+   "direct": "partly",
+   "by": [
+    "station:loads",
+    "station:surge"
+   ],
+   "verdict": "keep as a gate",
+   "why": "A loose pin, or a pin over its sheet's limit, is a fault in any design. The check has no view of which circuit is right. The control board is not simulated, so nothing else sees these faults there."
+  },
+  "station:small": {
+   "label": "stand-in",
+   "outcomes": [
+    "works",
+    "no-shock"
+   ],
+   "today": "gate",
+   "direct": "partly",
+   "by": [
+    "station:firmware"
+   ],
+   "verdict": "keep as a gate",
+   "why": "Its rules have rows of their own (small:1 to small:26). Most ask a question of physics about the control board. Six ask for a familiar part."
+  },
+  "station:stage": {
+   "label": "human habit",
+   "outcomes": [
+    "works",
+    "energy"
+   ],
+   "today": "gate",
+   "direct": "yes",
+   "by": [
+    "station:loads"
+   ],
+   "verdict": "move to information",
+   "why": "It asks that the transformer empties in each period. That is one way to run a flyback, and the given program assumes it. The loads station already runs the stage at full power and reads the current, the losses and the peaks. Say in the brief that the program needs it, and let loads judge."
+  },
+  "station:ratings": {
+   "label": "stand-in",
+   "outcomes": [
+    "no-fire",
+    "lasts"
+   ],
+   "today": "gate",
+   "direct": "partly",
+   "by": [
+    "station:loads",
+    "station:surge",
+    "station:heat"
+   ],
+   "verdict": "keep as a gate",
+   "why": "A sheet's limit is the maker's word on when the part fails. Any design has to respect it. The 25 % on top (limit:current_headroom) is ours and has its own row."
+  },
+  "station:completeness": {
+   "label": "stand-in",
+   "outcomes": [
+    "no-shock",
+    "no-fire",
+    "off-means-off",
+    "clean-power"
+   ],
+   "today": "gate",
+   "direct": "partly",
+   "by": [
+    "station:noise",
+    "station:unplugged",
+    "station:loads",
+    "station:surge",
+    "station:broken"
+   ],
+   "verdict": "replace with the outcome",
+   "why": "It looks for named parts and multiplies the score by the share it finds. Nine of its sixteen functions only move the score, and for eight of those nine another station already measures what the part is for. Those eight should count for nothing by themselves. The seven that fail a design are about safety: see their rows."
+  },
+  "station:circuit": {
+   "label": "stand-in",
+   "outcomes": [
+    "told-true"
+   ],
+   "today": "gate",
+   "direct": "no",
+   "by": [],
+   "verdict": "keep as a gate",
+   "why": "It asks whether the real part values do what the other stations took as given. It tests the Bench's own assumptions, not a taste."
+  },
+  "station:board": {
+   "label": "stand-in",
+   "outcomes": [
+    "no-shock",
+    "no-fire",
+    "buildable"
+   ],
+   "today": "gate",
+   "direct": "no",
+   "by": [],
+   "verdict": "keep as a gate",
+   "why": "Distances and widths are how shock and fire are kept off a board, and no board has been built to measure instead. Its numbers have rows of their own (copper:)."
+  },
+  "station:factory": {
+   "label": "stand-in",
+   "outcomes": [
+    "buildable"
+   ],
+   "today": "gate",
+   "direct": "no",
+   "by": [],
+   "verdict": "keep as a gate",
+   "why": "Four files that describe two different boards will be built wrong. It judges agreement, not style."
+  },
+  "station:firmware-settings": {
+   "label": "law or safety rule",
+   "outcomes": [
+    "grid-safe"
+   ],
+   "today": "gate",
+   "verdict": "keep as a gate",
+   "why": "A utility accepts a model with its settings locked (H8)."
+  },
+  "station:papers": {
+   "label": "outcome",
+   "outcomes": [
+    "told-true"
+   ],
+   "today": "gate",
+   "verdict": "keep as a gate",
+   "why": "A person reads the label and the guide. They have to match the device."
+  },
+  "station:materials": {
+   "label": "outcome",
+   "outcomes": [
+    "material",
+    "mendable"
+   ],
+   "today": "shown",
+   "verdict": "keep as it is",
+   "why": "It says what the device is made of. It judges nothing."
+  },
+  "station:heat-estimate": {
+   "label": "stand-in",
+   "outcomes": [
+    "no-fire",
+    "lasts"
+   ],
+   "today": "gate",
+   "direct": "yes",
+   "by": [
+    "station:heat"
+   ],
+   "verdict": "keep as a gate",
+   "why": "A hand-in has no board, so the heat station can't run on it. The estimate stands in until it has one. For a whole device the heat station decides."
+  },
+  "station:firmware": {
+   "label": "outcome",
+   "outcomes": [
+    "grid-safe",
+    "off-means-off"
+   ],
+   "today": "gate",
+   "verdict": "keep as a gate",
+   "why": "The real program runs with faults put in, and the question is what the device does."
+  },
+  "station:trip": {
+   "label": "law or safety rule",
+   "outcomes": [
+    "grid-safe",
+    "off-means-off"
+   ],
+   "today": "gate",
+   "verdict": "keep as a gate",
+   "why": "The islanding test, at the utility's time."
+  },
+  "station:house": {
+   "label": "outcome",
+   "outcomes": [
+    "grid-safe",
+    "fits-home"
+   ],
+   "today": "gate",
+   "verdict": "keep as a gate",
+   "why": "A motor or a second inverter in the house is what a real home has. No standard asks."
+  },
+  "station:relay": {
+   "label": "outcome",
+   "outcomes": [
+    "off-means-off"
+   ],
+   "today": "gate",
+   "verdict": "keep as a gate",
+   "why": "Whether a stuck contact is found before the device feeds is what a line worker depends on. The second half, that contacts meet near a crossing, has its own row (limit:crossing)."
+  },
+  "station:jump": {
+   "label": "law or safety rule",
+   "outcomes": [
+    "grid-safe"
+   ],
+   "today": "gate",
+   "verdict": "keep as a gate",
+   "why": "Hydro-Québec's time and voltage."
+  },
+  "station:sun": {
+   "label": "outcome",
+   "outcomes": [
+    "energy"
+   ],
+   "today": "gate",
+   "verdict": "keep as a gate",
+   "why": "The energy that the panel offered and the device took."
+  },
+  "station:wave": {
+   "label": "law or safety rule",
+   "outcomes": [
+    "clean-power"
+   ],
+   "today": "gate",
+   "verdict": "keep as a gate",
+   "why": "IEEE 1547 and BC Hydro set the figures."
+  },
+  "station:loads": {
+   "label": "outcome",
+   "outcomes": [
+    "works",
+    "energy",
+    "clean-power"
+   ],
+   "today": "gate",
+   "verdict": "keep as a gate",
+   "why": "Power, distortion and losses, measured at four loads. It works for any circuit that can be simulated."
+  },
+  "station:heat": {
+   "label": "outcome",
+   "outcomes": [
+    "no-fire",
+    "lasts"
+   ],
+   "today": "gate",
+   "verdict": "keep as a gate",
+   "why": "Each part's temperature beside its own ceiling."
+  },
+  "station:surge": {
+   "label": "law or safety rule",
+   "outcomes": [
+    "lasts",
+    "no-fire"
+   ],
+   "today": "gate",
+   "verdict": "keep as a gate",
+   "why": "A surge is sent in and the question is whether the device still works. It does not ask how the surge was stopped."
+  },
+  "station:closing": {
+   "label": "stand-in",
+   "outcomes": [
+    "lasts",
+    "off-means-off"
+   ],
+   "today": "gate",
+   "direct": "partly",
+   "by": [
+    "station:relay"
+   ],
+   "verdict": "keep as a gate",
+   "why": "The rush beside the relay sheet's own figure stands in for a contact that welds. No contact has been worn out to measure instead."
+  },
+  "station:weld": {
+   "label": "stand-in",
+   "outcomes": [
+    "off-means-off"
+   ],
+   "today": "gate",
+   "direct": "yes",
+   "by": [
+    "station:relay",
+    "station:unplugged"
+   ],
+   "verdict": "replace with the outcome",
+   "why": "It asks whether the link's voltage tells a welded contact from a sound one. That is the given program's way of telling. The outcome is that a device with a stuck contact does not start, and that its blades are dead. Keep it while the program is given, and word it as a need of the program."
+  },
+  "station:sensing": {
+   "label": "stand-in",
+   "outcomes": [
+    "grid-safe"
+   ],
+   "today": "gate",
+   "direct": "partly",
+   "by": [
+    "station:trip",
+    "station:firmware"
+   ],
+   "verdict": "keep as a gate",
+   "why": "The given program can't judge the mains before it closes unless it can read them. It holds for every design that uses this program."
+  },
+  "station:unplugged": {
+   "label": "law or safety rule",
+   "outcomes": [
+    "off-means-off",
+    "no-shock"
+   ],
+   "today": "gate",
+   "verdict": "keep as a gate",
+   "why": "The voltage on the blades 0.1 s after the plug is out. Any means of emptying the filter passes. It should also be asked with one bleeder resistor open, as station:broken asks of the whole device."
+  },
+  "station:noise": {
+   "label": "law or safety rule",
+   "outcomes": [
+    "clean-power"
+   ],
+   "today": "gate",
+   "verdict": "keep as a gate",
+   "why": "The limits for homes. Any filter that meets them passes."
+  },
+  "station:broken": {
+   "label": "outcome",
+   "outcomes": [
+    "no-fire",
+    "no-shock"
+   ],
+   "today": "gate",
+   "verdict": "widen",
+   "why": "One part fails: does anything burn, are the blades safe? It runs on the whole device only. Hand-ins are not asked. A tidy one with a single bleeder at the plug passes the five stations that were run, and with that resistor open it leaves 200 V on the blades (outcomes/designs/one-bleeder.json, 22 December)."
+  },
+  "facility:bond": {
+   "label": "law or safety rule",
+   "outcomes": [
+    "no-shock"
+   ],
+   "today": "gate",
+   "verdict": "keep as a gate",
+   "why": "A measurement on a real unit. IEC 60335-1 and CSA C22.2 No. 0.4, as the stage 4 paper reads them."
+  },
+  "facility:withstand_box": {
+   "label": "law or safety rule",
+   "outcomes": [
+    "no-shock"
+   ],
+   "today": "gate",
+   "verdict": "keep as a gate",
+   "why": "A measurement on a real unit. CSA C22.2 No. 107.1."
+  },
+  "facility:withstand_panel": {
+   "label": "law or safety rule",
+   "outcomes": [
+    "no-shock"
+   ],
+   "today": "gate",
+   "verdict": "keep as a gate",
+   "why": "A measurement on a real unit. CSA C22.2 No. 107.1. The trip level is the known-good mean and a quarter, which is a laboratory's custom."
+  },
+  "facility:insulation": {
+   "label": "law or safety rule",
+   "outcomes": [
+    "no-shock"
+   ],
+   "today": "gate",
+   "verdict": "keep as a gate",
+   "why": "A measurement on a real unit. UL 817, second-hand."
+  },
+  "facility:touch": {
+   "label": "law or safety rule",
+   "outcomes": [
+    "no-shock"
+   ],
+   "today": "gate",
+   "verdict": "keep as a gate",
+   "why": "A measurement on a real unit. The leakage limit of the class."
+  },
+  "facility:trip_voltage": {
+   "label": "law or safety rule",
+   "outcomes": [
+    "grid-safe"
+   ],
+   "today": "gate",
+   "verdict": "keep as a gate",
+   "why": "A measurement on a real unit. The utility's windows."
+  },
+  "facility:trip_frequency": {
+   "label": "law or safety rule",
+   "outcomes": [
+    "grid-safe"
+   ],
+   "today": "gate",
+   "verdict": "keep as a gate",
+   "why": "A measurement on a real unit. The utility's windows."
+  },
+  "facility:reconnect": {
+   "label": "law or safety rule",
+   "outcomes": [
+    "grid-safe"
+   ],
+   "today": "gate",
+   "verdict": "keep as a gate",
+   "why": "A measurement on a real unit. The utility's 300 s."
+  },
+  "facility:island": {
+   "label": "law or safety rule",
+   "outcomes": [
+    "off-means-off"
+   ],
+   "today": "gate",
+   "verdict": "keep as a gate",
+   "why": "A measurement on a real unit. The islanding test."
+  },
+  "facility:distortion": {
+   "label": "law or safety rule",
+   "outcomes": [
+    "clean-power"
+   ],
+   "today": "gate",
+   "verdict": "keep as a gate",
+   "why": "A measurement on a real unit. IEEE 1547."
+  },
+  "facility:direct": {
+   "label": "law or safety rule",
+   "outcomes": [
+    "clean-power"
+   ],
+   "today": "gate",
+   "verdict": "keep as a gate",
+   "why": "A measurement on a real unit. BC Hydro's 0.5 %."
+  },
+  "facility:unplug": {
+   "label": "law or safety rule",
+   "outcomes": [
+    "off-means-off"
+   ],
+   "today": "gate",
+   "verdict": "keep as a gate",
+   "why": "A measurement on a real unit. 34 V at 0.1 s."
+  },
+  "facility:heat": {
+   "label": "outcome",
+   "outcomes": [
+    "no-fire",
+    "lasts"
+   ],
+   "today": "gate",
+   "verdict": "keep as a gate",
+   "why": "Temperature, measured."
+  },
+  "facility:dead_off": {
+   "label": "outcome",
+   "outcomes": [
+    "off-means-off"
+   ],
+   "today": "gate",
+   "verdict": "keep as a gate",
+   "why": "The voltage at the pins with line and neutral swapped: what a person would meet."
+  },
+  "plug-station:schematic": {
+   "label": "stand-in",
+   "outcomes": [
+    "works",
+    "no-shock",
+    "no-fire"
+   ],
+   "today": "gate",
+   "direct": "partly",
+   "by": [
+    "plug-station:load"
+   ],
+   "verdict": "keep as a gate",
+   "why": "As station:schematic."
+  },
+  "plug-station:board": {
+   "label": "stand-in",
+   "outcomes": [
+    "no-shock",
+    "no-fire",
+    "buildable"
+   ],
+   "today": "gate",
+   "direct": "no",
+   "by": [],
+   "verdict": "keep as a gate",
+   "why": "As station:board."
+  },
+  "plug-station:factory": {
+   "label": "stand-in",
+   "outcomes": [
+    "buildable"
+   ],
+   "today": "gate",
+   "direct": "no",
+   "by": [],
+   "verdict": "keep as a gate",
+   "why": "As station:factory."
+  },
+  "plug-station:load": {
+   "label": "outcome",
+   "outcomes": [
+    "works",
+    "no-fire",
+    "off-means-off"
+   ],
+   "today": "gate",
+   "verdict": "keep as a gate",
+   "why": "The rated current, a short and an open relay: each is something that happens to a plug."
+  },
+  "plug-station:relay": {
+   "label": "outcome",
+   "outcomes": [
+    "off-means-off",
+    "lasts"
+   ],
+   "today": "gate",
+   "verdict": "keep as a gate",
+   "why": "It asks whether anything can tell that the contact has welded, and leaves open what."
+  },
+  "plug-station:heat": {
+   "label": "outcome",
+   "outcomes": [
+    "no-fire"
+   ],
+   "today": "gate",
+   "verdict": "keep as a gate",
+   "why": "Temperature beside each part's ceiling."
+  },
+  "plug-function:contact": {
+   "label": "stand-in",
+   "outcomes": [
+    "off-means-off"
+   ],
+   "today": "gate",
+   "direct": "yes",
+   "by": [
+    "plug-station:load"
+   ],
+   "verdict": "leave for David",
+   "why": "Off has to mean off. It asks for a contact, so a solid-state switch fails whatever it leaks.",
+   "david": "Safety rule that looks like habit: a moving contact is asked for. The outcome is what passes with the switch open, which plug-station:load measures. An air gap may be what a standard wants."
+  },
+  "plug-function:fuse": {
+   "label": "stand-in",
+   "outcomes": [
+    "no-fire",
+    "fits-home"
+   ],
+   "today": "gate",
+   "direct": "yes",
+   "by": [
+    "plug-station:load"
+   ],
+   "verdict": "leave for David",
+   "why": "A short has to end in the plug. It asks for a fuse, so an electronic breaker fails.",
+   "david": "Safety rule that looks like habit: a fuse is named. The outcome is that a short ends before anything burns, and plug-station:load measures whether the fuse breaks it."
+  },
+  "plug-function:behind_fuse": {
+   "label": "stand-in",
+   "outcomes": [
+    "no-fire"
+   ],
+   "today": "weight",
+   "direct": "no",
+   "by": [],
+   "verdict": "leave for David",
+   "why": "A varistor wears out and shorts. A fault that only the house's breaker ends is a fire risk.",
+   "david": "Safety, weighed and not a gate. Nothing measures a worn varistor. It may deserve to be a gate."
+  },
+  "plug-function:surge": {
+   "label": "stand-in",
+   "outcomes": [
+    "lasts"
+   ],
+   "today": "weight",
+   "direct": "partly",
+   "by": [
+    "plug-station:relay"
+   ],
+   "verdict": "move to information",
+   "why": "Whether the plug stands a surge is the outcome. The relay station sends one at the open gap. Nothing sends one at the rest of the plug, so add that and stop counting the part."
+  },
+  "plug-function:x_only": {
+   "label": "law or safety rule",
+   "outcomes": [
+    "no-fire"
+   ],
+   "today": "gate",
+   "verdict": "keep as a gate",
+   "why": "A class X capacitor fails open or safe. A plain one across the mains can burn."
+  },
+  "plug-function:weld_told": {
+   "label": "stand-in",
+   "outcomes": [
+    "told-true",
+    "off-means-off"
+   ],
+   "today": "gate",
+   "direct": "yes",
+   "by": [
+    "plug-station:relay"
+   ],
+   "verdict": "replace with the outcome",
+   "why": "It asks for a part that sees the outlet's voltage, and says nothing else can tell. A current reading with the relay ordered open, or a relay with a mirror contact, can tell too. plug-station:relay already asks whether anything can."
+  },
+  "function:contact": {
+   "label": "stand-in",
+   "outcomes": [
+    "off-means-off"
+   ],
+   "today": "gate",
+   "direct": "yes",
+   "by": [
+    "station:unplugged",
+    "station:relay"
+   ],
+   "verdict": "leave for David",
+   "why": "Both lines have to open.",
+   "david": "Safety rule that looks like habit: a moving contact in each line is asked for. station:unplugged measures the blades. An air gap in both lines may be what the certifier wants."
+  },
+  "function:two_contacts": {
+   "label": "stand-in",
+   "outcomes": [
+    "off-means-off"
+   ],
+   "today": "gate",
+   "direct": "yes",
+   "by": [
+    "station:unplugged"
+   ],
+   "verdict": "leave for David",
+   "why": "With one contact welded, the other still has to open.",
+   "david": "Safety rule that looks like habit: two contacts, each with its own order. The outcome is dead blades with any one switch stuck, which station:unplugged measures with a welded relay."
+  },
+  "function:fuse": {
+   "label": "stand-in",
+   "outcomes": [
+    "no-fire",
+    "fits-home"
+   ],
+   "today": "gate",
+   "direct": "partly",
+   "by": [
+    "station:broken"
+   ],
+   "verdict": "leave for David",
+   "why": "A short inside has to end before anything burns.",
+   "david": "Safety rule that looks like habit: a fuse in the line is named. station:broken measures whether it opens in time, on the whole device only."
+  },
+  "function:behind_fuse": {
+   "label": "stand-in",
+   "outcomes": [
+    "no-fire"
+   ],
+   "today": "weight",
+   "direct": "no",
+   "by": [],
+   "verdict": "leave for David",
+   "why": "As plug-function:behind_fuse.",
+   "david": "Safety, weighed 1.5 and not a gate. Nothing measures a worn varistor."
+  },
+  "function:surge": {
+   "label": "stand-in",
+   "outcomes": [
+    "lasts",
+    "no-fire"
+   ],
+   "today": "gate",
+   "direct": "yes",
+   "by": [
+    "station:surge"
+   ],
+   "verdict": "leave for David",
+   "why": "It fails a design with no varistor of 3 kA outside the relays, also one that stands the 6 kV test by other means.",
+   "david": "Safety rule that looks like habit: the part, its place and its rating are named. station:surge sends the 6 kV and sees what is left. A varistor's wear over many surges is the reason to keep it."
+  },
+  "function:insulation": {
+   "label": "law or safety rule",
+   "outcomes": [
+    "no-shock"
+   ],
+   "today": "gate",
+   "verdict": "keep as a gate",
+   "why": "A person can touch the panel's frame and wires. Insulation between them and the mains is the safety rule itself. It does look for a transformer, the only insulated part in the catalogue."
+  },
+  "function:y_only": {
+   "label": "law or safety rule",
+   "outcomes": [
+    "no-shock"
+   ],
+   "today": "gate",
+   "verdict": "keep as a gate",
+   "why": "What leaks through these goes through a person."
+  },
+  "function:x_only": {
+   "label": "law or safety rule",
+   "outcomes": [
+    "no-fire"
+   ],
+   "today": "gate",
+   "verdict": "keep as a gate",
+   "why": "One that fails across the mains starts a fire."
+  },
+  "function:drain": {
+   "label": "human habit",
+   "outcomes": [
+    "off-means-off",
+    "no-shock"
+   ],
+   "today": "weight",
+   "direct": "yes",
+   "by": [
+    "station:unplugged"
+   ],
+   "verdict": "replace with the outcome",
+   "why": "It asks for a resistor under 250 kohm. station:unplugged measures the volts themselves at 0.1 s. Ask that again with one resistor open, and drop this."
+  },
+  "function:choke": {
+   "label": "human habit",
+   "outcomes": [
+    "clean-power"
+   ],
+   "today": "weight",
+   "direct": "yes",
+   "by": [
+    "station:noise"
+   ],
+   "verdict": "move to information",
+   "why": "Noise is measured, from 150 kHz to 5 MHz. A design that meets the limit with no choke loses score here for nothing that anyone would notice. One that needed the choke and has none is 41 dB over in station:noise, so nothing slips through (22 December)."
+  },
+  "function:x_filter": {
+   "label": "human habit",
+   "outcomes": [
+    "clean-power"
+   ],
+   "today": "weight",
+   "direct": "yes",
+   "by": [
+    "station:noise"
+   ],
+   "verdict": "move to information",
+   "why": "As function:choke."
+  },
+  "function:noise_return": {
+   "label": "human habit",
+   "outcomes": [
+    "clean-power"
+   ],
+   "today": "weight",
+   "direct": "yes",
+   "by": [
+    "station:noise"
+   ],
+   "verdict": "move to information",
+   "why": "As function:choke. It also rewards a capacitor from the mains to the touchable side, which only adds leakage if the noise is under the limit without it. A design that needed one and has none is 38 dB over in station:noise (22 December)."
+  },
+  "function:coil": {
+   "label": "human habit",
+   "outcomes": [
+    "clean-power"
+   ],
+   "today": "weight",
+   "direct": "yes",
+   "by": [
+    "station:loads",
+    "station:noise"
+   ],
+   "verdict": "move to information",
+   "why": "Distortion is measured at four loads, and noise too: a design that needed the coil and has none is 8 dB over (22 December)."
+  },
+  "function:clamp": {
+   "label": "stand-in",
+   "outcomes": [
+    "lasts"
+   ],
+   "today": "weight",
+   "direct": "yes",
+   "by": [
+    "station:loads",
+    "station:ratings"
+   ],
+   "verdict": "move to information",
+   "why": "The peak at the switch is measured beside its sheet. Any diode, capacitor or resistor on the drain counts as a clamp here, so it says little."
+  },
+  "function:store": {
+   "label": "stand-in",
+   "outcomes": [
+    "energy"
+   ],
+   "today": "weight",
+   "direct": "partly",
+   "by": [
+    "station:loads",
+    "station:sun"
+   ],
+   "verdict": "replace with the outcome",
+   "why": "It asks for capacitors that hold the panel within 8.5 %. The outcome is the energy that a year gives. Score the energy lost to the swing."
+  },
+  "function:fast": {
+   "label": "human habit",
+   "outcomes": [
+    "lasts"
+   ],
+   "today": "weight",
+   "direct": "partly",
+   "by": [
+    "station:loads"
+   ],
+   "verdict": "drop",
+   "why": "Any capacitor that is not electrolytic, anywhere across the panel, counts. The reason given is the switching ripple, and the loads station's peaks show that."
+  },
+  "figure:loss": {
+   "label": "outcome",
+   "outcomes": [
+    "energy"
+   ],
+   "today": "weight",
+   "verdict": "keep the weight",
+   "why": "Energy lost, on the weighted mean of the loads."
+  },
+  "figure:margin": {
+   "label": "stand-in",
+   "outcomes": [
+    "lasts"
+   ],
+   "today": "weight",
+   "direct": "partly",
+   "by": [
+    "figure:builds"
+   ],
+   "verdict": "keep the weight",
+   "why": "The least room under any hard limit stands for a device that still passes when a part is off. builds measures that more directly, at weight 0. The two should swap when builds is trusted."
+  },
+  "figure:heat": {
+   "label": "stand-in",
+   "outcomes": [
+    "lasts"
+   ],
+   "today": "weight",
+   "direct": "partly",
+   "by": [
+    "station:heat"
+   ],
+   "verdict": "keep the weight",
+   "why": "Room under the hottest part's limit stands for years of life. No life is measured."
+  },
+  "figure:price": {
+   "label": "outcome",
+   "outcomes": [
+    "price"
+   ],
+   "today": "weight",
+   "verdict": "keep the weight",
+   "why": "A person pays it."
+  },
+  "figure:mass": {
+   "label": "outcome",
+   "outcomes": [
+    "material"
+   ],
+   "today": "weight",
+   "verdict": "keep the weight",
+   "why": "A person carries it, and it is made of something. It says nothing of what kind."
+  },
+  "figure:builds": {
+   "label": "stand-in",
+   "outcomes": [
+    "buildable",
+    "lasts"
+   ],
+   "today": "shown",
+   "direct": "no",
+   "by": [],
+   "verdict": "keep as information",
+   "why": "The share of 1 000 drawn builds that pass the hand formulas. It is the nearest thing here to units that work. It has weight 0 until PLUGS sets one."
+  },
+  "figure:parts": {
+   "label": "human habit",
+   "outcomes": [
+    "buildable"
+   ],
+   "today": "shown",
+   "direct": "no",
+   "by": [],
+   "verdict": "keep as information",
+   "why": "Part count has weight 0 here, and should stay there. What fewer parts are for is price, mass and builds, and each has its own figure."
+  },
+  "limit:island": {
+   "label": "law or safety rule",
+   "outcomes": [
+    "grid-safe"
+   ],
+   "today": "gate",
+   "verdict": "keep as a gate",
+   "why": "The utility's or the test standard's own figure."
+  },
+  "limit:far_time": {
+   "label": "law or safety rule",
+   "outcomes": [
+    "grid-safe"
+   ],
+   "today": "gate",
+   "verdict": "keep as a gate",
+   "why": "The utility's or the test standard's own figure."
+  },
+  "limit:near_time": {
+   "label": "law or safety rule",
+   "outcomes": [
+    "grid-safe"
+   ],
+   "today": "gate",
+   "verdict": "keep as a gate",
+   "why": "The utility's or the test standard's own figure."
+  },
+  "limit:least_voltage": {
+   "label": "law or safety rule",
+   "outcomes": [
+    "grid-safe"
+   ],
+   "today": "gate",
+   "verdict": "keep as a gate",
+   "why": "The utility's or the test standard's own figure."
+  },
+  "limit:low_voltage": {
+   "label": "law or safety rule",
+   "outcomes": [
+    "grid-safe"
+   ],
+   "today": "gate",
+   "verdict": "keep as a gate",
+   "why": "The utility's or the test standard's own figure."
+  },
+  "limit:high_voltage": {
+   "label": "law or safety rule",
+   "outcomes": [
+    "grid-safe"
+   ],
+   "today": "gate",
+   "verdict": "keep as a gate",
+   "why": "The utility's or the test standard's own figure."
+  },
+  "limit:most_voltage": {
+   "label": "law or safety rule",
+   "outcomes": [
+    "grid-safe"
+   ],
+   "today": "gate",
+   "verdict": "keep as a gate",
+   "why": "The utility's or the test standard's own figure."
+  },
+  "limit:high_time": {
+   "label": "law or safety rule",
+   "outcomes": [
+    "grid-safe"
+   ],
+   "today": "gate",
+   "verdict": "keep as a gate",
+   "why": "The utility's or the test standard's own figure."
+  },
+  "limit:sag_time": {
+   "label": "law or safety rule",
+   "outcomes": [
+    "grid-safe"
+   ],
+   "today": "gate",
+   "verdict": "keep as a gate",
+   "why": "The utility's or the test standard's own figure."
+  },
+  "limit:low_frequency": {
+   "label": "law or safety rule",
+   "outcomes": [
+    "grid-safe"
+   ],
+   "today": "gate",
+   "verdict": "keep as a gate",
+   "why": "The utility's or the test standard's own figure."
+  },
+  "limit:high_frequency": {
+   "label": "law or safety rule",
+   "outcomes": [
+    "grid-safe"
+   ],
+   "today": "gate",
+   "verdict": "keep as a gate",
+   "why": "The utility's or the test standard's own figure."
+  },
+  "limit:frequency_time": {
+   "label": "law or safety rule",
+   "outcomes": [
+    "grid-safe"
+   ],
+   "today": "gate",
+   "verdict": "keep as a gate",
+   "why": "The utility's or the test standard's own figure."
+  },
+  "limit:good_low_frequency": {
+   "label": "law or safety rule",
+   "outcomes": [
+    "grid-safe"
+   ],
+   "today": "gate",
+   "verdict": "keep as a gate",
+   "why": "The utility's or the test standard's own figure."
+  },
+  "limit:good_high_frequency": {
+   "label": "law or safety rule",
+   "outcomes": [
+    "grid-safe"
+   ],
+   "today": "gate",
+   "verdict": "keep as a gate",
+   "why": "The utility's or the test standard's own figure."
+  },
+  "limit:aside_time": {
+   "label": "law or safety rule",
+   "outcomes": [
+    "grid-safe"
+   ],
+   "today": "gate",
+   "verdict": "keep as a gate",
+   "why": "The utility's or the test standard's own figure."
+  },
+  "limit:low_stay": {
+   "label": "law or safety rule",
+   "outcomes": [
+    "grid-safe"
+   ],
+   "today": "gate",
+   "verdict": "keep as a gate",
+   "why": "The utility's or the test standard's own figure."
+  },
+  "limit:least_stay": {
+   "label": "law or safety rule",
+   "outcomes": [
+    "grid-safe"
+   ],
+   "today": "gate",
+   "verdict": "keep as a gate",
+   "why": "The utility's or the test standard's own figure."
+  },
+  "limit:sag_stay": {
+   "label": "law or safety rule",
+   "outcomes": [
+    "grid-safe"
+   ],
+   "today": "gate",
+   "verdict": "keep as a gate",
+   "why": "The utility's or the test standard's own figure."
+  },
+  "limit:aside_stay": {
+   "label": "law or safety rule",
+   "outcomes": [
+    "grid-safe"
+   ],
+   "today": "gate",
+   "verdict": "keep as a gate",
+   "why": "The utility's or the test standard's own figure."
+  },
+  "limit:stay_low_frequency": {
+   "label": "law or safety rule",
+   "outcomes": [
+    "grid-safe"
+   ],
+   "today": "gate",
+   "verdict": "keep as a gate",
+   "why": "The utility's or the test standard's own figure."
+  },
+  "limit:stay_high_frequency": {
+   "label": "law or safety rule",
+   "outcomes": [
+    "grid-safe"
+   ],
+   "today": "gate",
+   "verdict": "keep as a gate",
+   "why": "The utility's or the test standard's own figure."
+  },
+  "limit:wait": {
+   "label": "law or safety rule",
+   "outcomes": [
+    "grid-safe"
+   ],
+   "today": "gate",
+   "verdict": "keep as a gate",
+   "why": "The utility's or the test standard's own figure."
+  },
+  "limit:quality": {
+   "label": "law or safety rule",
+   "outcomes": [
+    "grid-safe"
+   ],
+   "today": "gate",
+   "verdict": "keep as a gate",
+   "why": "The utility's or the test standard's own figure."
+  },
+  "limit:reactive_sweep": {
+   "label": "law or safety rule",
+   "outcomes": [
+    "grid-safe"
+   ],
+   "today": "gate",
+   "verdict": "keep as a gate",
+   "why": "The utility's or the test standard's own figure."
+  },
+  "limit:jump_voltage": {
+   "label": "law or safety rule",
+   "outcomes": [
+    "grid-safe"
+   ],
+   "today": "gate",
+   "verdict": "keep as a gate",
+   "why": "The utility's or the test standard's own figure."
+  },
+  "limit:jump_time": {
+   "label": "law or safety rule",
+   "outcomes": [
+    "grid-safe"
+   ],
+   "today": "gate",
+   "verdict": "keep as a gate",
+   "why": "The utility's or the test standard's own figure."
+  },
+  "limit:most_line_voltage": {
+   "label": "law or safety rule",
+   "outcomes": [
+    "grid-safe"
+   ],
+   "today": "gate",
+   "verdict": "keep as a gate",
+   "why": "The utility's or the test standard's own figure."
+  },
+  "limit:distortion": {
+   "label": "law or safety rule",
+   "outcomes": [
+    "clean-power"
+   ],
+   "today": "gate",
+   "verdict": "keep as a gate",
+   "why": "A published limit."
+  },
+  "limit:direct": {
+   "label": "law or safety rule",
+   "outcomes": [
+    "clean-power"
+   ],
+   "today": "gate",
+   "verdict": "keep as a gate",
+   "why": "A published limit."
+  },
+  "limit:power_factor": {
+   "label": "law or safety rule",
+   "outcomes": [
+    "clean-power"
+   ],
+   "today": "gate",
+   "verdict": "keep as a gate",
+   "why": "A published limit."
+  },
+  "limit:noise_line": {
+   "label": "law or safety rule",
+   "outcomes": [
+    "clean-power"
+   ],
+   "today": "gate",
+   "verdict": "keep as a gate",
+   "why": "A published limit."
+  },
+  "limit:ramp": {
+   "label": "law or safety rule",
+   "outcomes": [
+    "fits-grid"
+   ],
+   "today": "gate",
+   "verdict": "keep as a gate",
+   "why": "A published limit on how fast power may return."
+  },
+  "limit:ramp_step": {
+   "label": "law or safety rule",
+   "outcomes": [
+    "fits-grid"
+   ],
+   "today": "gate",
+   "verdict": "keep as a gate",
+   "why": "A published limit on how fast power may return."
+  },
+  "limit:touch_voltage": {
+   "label": "law or safety rule",
+   "outcomes": [
+    "off-means-off",
+    "no-shock"
+   ],
+   "today": "gate",
+   "verdict": "keep as a gate",
+   "why": "34 V at 0.1 s at the blades."
+  },
+  "limit:touch_time": {
+   "label": "law or safety rule",
+   "outcomes": [
+    "off-means-off",
+    "no-shock"
+   ],
+   "today": "gate",
+   "verdict": "keep as a gate",
+   "why": "34 V at 0.1 s at the blades."
+  },
+  "limit:over": {
+   "label": "law or safety rule",
+   "outcomes": [
+    "fits-home"
+   ],
+   "today": "gate",
+   "verdict": "keep as a gate",
+   "why": "No more current than the label says."
+  },
+  "limit:panel_most": {
+   "label": "law or safety rule",
+   "outcomes": [
+    "no-shock"
+   ],
+   "today": "gate",
+   "verdict": "keep as a gate",
+   "why": "The low-voltage line for a panel that a person can touch."
+  },
+  "limit:direct_smooth": {
+   "label": "law or safety rule",
+   "outcomes": [
+    "no-shock"
+   ],
+   "today": "gate",
+   "verdict": "keep as a gate",
+   "why": "More than this blinds the home's ground-fault protection."
+  },
+  "limit:bond_most": {
+   "label": "law or safety rule",
+   "outcomes": [
+    "no-shock"
+   ],
+   "today": "gate",
+   "verdict": "keep as a gate",
+   "why": "A certifier's measurement."
+  },
+  "limit:withstand_leak": {
+   "label": "law or safety rule",
+   "outcomes": [
+    "no-shock"
+   ],
+   "today": "gate",
+   "verdict": "keep as a gate",
+   "why": "A certifier's measurement."
+  },
+  "limit:insulation_least": {
+   "label": "law or safety rule",
+   "outcomes": [
+    "no-shock"
+   ],
+   "today": "gate",
+   "verdict": "keep as a gate",
+   "why": "A certifier's measurement."
+  },
+  "limit:touch_current": {
+   "label": "law or safety rule",
+   "outcomes": [
+    "no-shock"
+   ],
+   "today": "gate",
+   "verdict": "keep as a gate",
+   "why": "A certifier's measurement."
+  },
+  "limit:surge_levels": {
+   "label": "law or safety rule",
+   "outcomes": [
+    "lasts",
+    "no-fire"
+   ],
+   "today": "gate",
+   "verdict": "keep as a gate",
+   "why": "IEC 61000-4-5 and IEEE C62.41, category B."
+  },
+  "limit:surge_first_voltage": {
+   "label": "law or safety rule",
+   "outcomes": [
+    "grid-safe"
+   ],
+   "today": "gate",
+   "verdict": "keep as a gate",
+   "why": "IEEE 1547's limit on the overvoltage that a device may cause. No row of the class names it yet."
+  },
+  "limit:surge_first_time": {
+   "label": "law or safety rule",
+   "outcomes": [
+    "grid-safe"
+   ],
+   "today": "gate",
+   "verdict": "keep as a gate",
+   "why": "IEEE 1547's limit on the overvoltage that a device may cause. No row of the class names it yet."
+  },
+  "limit:surge_second_voltage": {
+   "label": "law or safety rule",
+   "outcomes": [
+    "grid-safe"
+   ],
+   "today": "gate",
+   "verdict": "keep as a gate",
+   "why": "IEEE 1547's limit on the overvoltage that a device may cause. No row of the class names it yet."
+  },
+  "limit:surge_second_time": {
+   "label": "law or safety rule",
+   "outcomes": [
+    "grid-safe"
+   ],
+   "today": "gate",
+   "verdict": "keep as a gate",
+   "why": "IEEE 1547's limit on the overvoltage that a device may cause. No row of the class names it yet."
+  },
+  "limit:surge_third_voltage": {
+   "label": "law or safety rule",
+   "outcomes": [
+    "grid-safe"
+   ],
+   "today": "gate",
+   "verdict": "keep as a gate",
+   "why": "IEEE 1547's limit on the overvoltage that a device may cause. No row of the class names it yet."
+  },
+  "limit:surge_third_time": {
+   "label": "law or safety rule",
+   "outcomes": [
+    "grid-safe"
+   ],
+   "today": "gate",
+   "verdict": "keep as a gate",
+   "why": "IEEE 1547's limit on the overvoltage that a device may cause. No row of the class names it yet."
+  },
+  "limit:surge_fourth_voltage": {
+   "label": "law or safety rule",
+   "outcomes": [
+    "grid-safe"
+   ],
+   "today": "gate",
+   "verdict": "keep as a gate",
+   "why": "IEEE 1547's limit on the overvoltage that a device may cause. No row of the class names it yet."
+  },
+  "limit:surge_fourth_time": {
+   "label": "law or safety rule",
+   "outcomes": [
+    "grid-safe"
+   ],
+   "today": "gate",
+   "verdict": "keep as a gate",
+   "why": "IEEE 1547's limit on the overvoltage that a device may cause. No row of the class names it yet."
+  },
+  "limit:nuisance": {
+   "label": "outcome",
+   "outcomes": [
+    "grid-safe",
+    "energy"
+   ],
+   "today": "gate",
+   "verdict": "keep as a gate",
+   "why": "A device that leaves a healthy grid stops working, and the owner notices. The 0.5 % is ours."
+  },
+  "limit:bright": {
+   "label": "outcome",
+   "outcomes": [
+    "works"
+   ],
+   "today": "condition",
+   "verdict": "keep as it is",
+   "why": "The light at the edge of a cloud. It is a condition of a test, not a verdict."
+  },
+  "limit:hot_air": {
+   "label": "outcome",
+   "outcomes": [
+    "no-fire",
+    "lasts"
+   ],
+   "today": "condition",
+   "verdict": "keep as it is",
+   "why": "50 °C behind a panel in summer. A condition of a test."
+  },
+  "limit:tracked": {
+   "label": "outcome",
+   "outcomes": [
+    "energy"
+   ],
+   "today": "gate",
+   "verdict": "keep as a gate",
+   "why": "The share of the panel's power that it takes. The 99 % is ours."
+  },
+  "limit:efficiency_weights": {
+   "label": "outcome",
+   "outcomes": [
+    "energy"
+   ],
+   "today": "condition",
+   "verdict": "keep as it is",
+   "why": "How much of a year is spent at each load."
+  },
+  "limit:fault_current": {
+   "label": "outcome",
+   "outcomes": [
+    "no-fire"
+   ],
+   "today": "condition",
+   "verdict": "keep as it is",
+   "why": "What an outlet can push into a short. A fact about homes."
+  },
+  "limit:crossing": {
+   "label": "human habit",
+   "outcomes": [
+    "lasts"
+   ],
+   "today": "gate",
+   "direct": "yes",
+   "by": [
+    "station:closing"
+   ],
+   "verdict": "move to information",
+   "why": "Closing within 1.2 ms of a crossing is a way to keep the rush small. station:closing measures the rush, also at the mains' peak."
+  },
+  "limit:apart": {
+   "label": "human habit",
+   "outcomes": [
+    "off-means-off"
+   ],
+   "today": "gate",
+   "direct": "yes",
+   "by": [
+    "station:relay"
+   ],
+   "verdict": "move to information",
+   "why": "100 ms between the two contacts is the given program's way to test each one. Whether a stuck one is found is measured."
+  },
+  "limit:weld_seen": {
+   "label": "stand-in",
+   "outcomes": [
+    "off-means-off"
+   ],
+   "today": "gate",
+   "direct": "yes",
+   "by": [
+    "station:relay"
+   ],
+   "verdict": "replace with the outcome",
+   "why": "It follows station:weld."
+  },
+  "limit:weld_sound": {
+   "label": "stand-in",
+   "outcomes": [
+    "off-means-off"
+   ],
+   "today": "gate",
+   "direct": "yes",
+   "by": [
+    "station:relay"
+   ],
+   "verdict": "replace with the outcome",
+   "why": "It follows station:weld."
+  },
+  "limit:sensing_share": {
+   "label": "stand-in",
+   "outcomes": [
+    "grid-safe"
+   ],
+   "today": "gate",
+   "direct": "partly",
+   "by": [
+    "station:trip"
+   ],
+   "verdict": "keep as a gate",
+   "why": "It follows station:sensing."
+  },
+  "limit:stage_period": {
+   "label": "human habit",
+   "outcomes": [
+    "works"
+   ],
+   "today": "gate",
+   "direct": "yes",
+   "by": [
+    "station:loads"
+   ],
+   "verdict": "move to information",
+   "why": "It follows station:stage. A stage that does not empty in 98 % of the period is told so by its current and its losses."
+  },
+  "limit:switch_on_share": {
+   "label": "human habit",
+   "outcomes": [
+    "works",
+    "energy"
+   ],
+   "today": "gate",
+   "direct": "yes",
+   "by": [
+    "station:loads"
+   ],
+   "verdict": "move to information",
+   "why": "No more than 60 % of the period on is a rule of thumb for this topology. Nothing breaks at 61 %."
+  },
+  "limit:resistor_derating": {
+   "label": "human habit",
+   "outcomes": [
+    "lasts"
+   ],
+   "today": "gate",
+   "direct": "partly",
+   "by": [
+    "station:heat"
+   ],
+   "verdict": "replace with the outcome",
+   "why": "80 % of a resistor's rating is custom. What ends a resistor is its temperature and the voltage across it. Judge those beside its sheet's curve."
+  },
+  "limit:current_headroom": {
+   "label": "stand-in",
+   "outcomes": [
+    "no-fire",
+    "lasts"
+   ],
+   "today": "gate",
+   "direct": "partly",
+   "by": [
+    "station:heat",
+    "station:broken"
+   ],
+   "verdict": "leave for David",
+   "why": "A fuse at 125 % of the current it carries is close to what electrical codes ask of circuits.",
+   "david": "Safety rule that looks like habit: 125 % on a fuse and on parts in the line. For the fuse it follows the wiring codes. For the other parts it is ours."
+  },
+  "limit:outside_surge": {
+   "label": "stand-in",
+   "outcomes": [
+    "lasts",
+    "no-fire"
+   ],
+   "today": "gate",
+   "direct": "yes",
+   "by": [
+    "station:surge"
+   ],
+   "verdict": "leave for David",
+   "why": "It follows function:surge.",
+   "david": "Safety rule that looks like habit: 3 kA for the part outside the relays, whatever the surge test shows."
+  },
+  "limit:drain_most": {
+   "label": "human habit",
+   "outcomes": [
+    "off-means-off",
+    "no-shock"
+   ],
+   "today": "weight",
+   "direct": "yes",
+   "by": [
+    "station:unplugged"
+   ],
+   "verdict": "move to information",
+   "why": "250 kohm suits one filter size. A small filter is dead in time with more. station:unplugged measures the volts."
+  },
+  "limit:panel_swing": {
+   "label": "stand-in",
+   "outcomes": [
+    "energy"
+   ],
+   "today": "weight",
+   "direct": "partly",
+   "by": [
+    "station:loads",
+    "station:sun"
+   ],
+   "verdict": "replace with the outcome",
+   "why": "8.5 % is a point on a slope. The cost is energy, and that can be scored."
+  },
+  "limit:cold_margin": {
+   "label": "stand-in",
+   "outcomes": [
+    "lasts",
+    "no-fire"
+   ],
+   "today": "gate",
+   "direct": "partly",
+   "by": [
+    "station:heat"
+   ],
+   "verdict": "keep as a gate",
+   "why": "25 degrees of room covers what the heat estimate doesn't know. It should shrink when a real unit has been measured."
+  },
+  "copper:Low to any net of the mains side, and to earth": {
+   "label": "law or safety rule",
+   "outcomes": [
+    "no-shock"
+   ],
+   "today": "gate",
+   "verdict": "leave for David",
+   "why": "Distance is what keeps the mains off a person and off the next track.",
+   "david": "A safety distance whose figure is ours, not read from a standard (rules.json says so)."
+  },
+  "copper:Live to neutral, live to earth, neutral to earth, live before to live after an open relay": {
+   "label": "law or safety rule",
+   "outcomes": [
+    "no-fire",
+    "no-shock"
+   ],
+   "today": "gate",
+   "verdict": "leave for David",
+   "why": "Distance is what keeps the mains off a person and off the next track.",
+   "david": "A safety distance whose figure is ours, not read from a standard (rules.json says so)."
+  },
+  "copper:Rectified and divided nets to nets of the same supply": {
+   "label": "law or safety rule",
+   "outcomes": [
+    "no-fire"
+   ],
+   "today": "gate",
+   "verdict": "leave for David",
+   "why": "Distance is what keeps the mains off a person and off the next track.",
+   "david": "A safety distance whose figure is ours, not read from a standard (rules.json says so)."
+  },
+  "copper:A relay's unused contact to live": {
+   "label": "law or safety rule",
+   "outcomes": [
+    "no-fire"
+   ],
+   "today": "gate",
+   "verdict": "leave for David",
+   "why": "Distance is what keeps the mains off a person and off the next track.",
+   "david": "A safety distance whose figure is ours, not read from a standard (rules.json says so)."
+  },
+  "copper:Neutral to hot low voltage, and hot to hot": {
+   "label": "law or safety rule",
+   "outcomes": [
+    "no-fire",
+    "works"
+   ],
+   "today": "gate",
+   "verdict": "leave for David",
+   "why": "Distance is what keeps the mains off a person and off the next track.",
+   "david": "A safety distance whose figure is ours, not read from a standard (rules.json says so)."
+  },
+  "copper:Low to low": {
+   "label": "stand-in",
+   "outcomes": [
+    "works",
+    "buildable"
+   ],
+   "today": "gate",
+   "direct": "no",
+   "by": [],
+   "verdict": "keep as a gate",
+   "why": "What an ordinary board house can etch, and enough for these voltages."
+  },
+  "copper:Two nets that stand on the same net": {
+   "label": "stand-in",
+   "outcomes": [
+    "works",
+    "buildable"
+   ],
+   "today": "gate",
+   "direct": "no",
+   "by": [],
+   "verdict": "keep as a gate",
+   "why": "What an ordinary board house can etch, and enough for these voltages."
+  },
+  "copper:A riding net to the mains side, and to a riding net that stands on something else": {
+   "label": "law or safety rule",
+   "outcomes": [
+    "no-fire"
+   ],
+   "today": "gate",
+   "verdict": "leave for David",
+   "why": "Distance is what keeps the mains off a person and off the next track.",
+   "david": "A safety distance whose figure is ours, not read from a standard (rules.json says so)."
+  },
+  "copper:A swinging net, insulated and above 60 V: to low, and to another swinging net": {
+   "label": "law or safety rule",
+   "outcomes": [
+    "no-fire",
+    "works"
+   ],
+   "today": "gate",
+   "verdict": "leave for David",
+   "why": "Distance is what keeps the mains off a person and off the next track.",
+   "david": "A safety distance whose figure is ours, not read from a standard (rules.json says so)."
+  },
+  "copper:A swinging net to the mains side, and to earth": {
+   "label": "law or safety rule",
+   "outcomes": [
+    "no-shock"
+   ],
+   "today": "gate",
+   "verdict": "leave for David",
+   "why": "Distance is what keeps the mains off a person and off the next track.",
+   "david": "A safety distance whose figure is ours, not read from a standard (rules.json says so)."
+  },
+  "copper:A battery net, insulated and within 60 V: the same as low to everything, and 0.25 to low and to another battery net": {
+   "label": "law or safety rule",
+   "outcomes": [
+    "no-shock",
+    "no-fire"
+   ],
+   "today": "gate",
+   "verdict": "leave for David",
+   "why": "Distance is what keeps the mains off a person and off the next track.",
+   "david": "A safety distance whose figure is ours, not read from a standard (rules.json says so)."
+  },
+  "copper:The board's edge: low, swinging and battery nets": {
+   "label": "law or safety rule",
+   "outcomes": [
+    "no-shock",
+    "buildable"
+   ],
+   "today": "gate",
+   "verdict": "leave for David",
+   "why": "Distance is what keeps the mains off a person and off the next track.",
+   "david": "A safety distance whose figure is ours, not read from a standard (rules.json says so)."
+  },
+  "copper:The board's edge: everything else": {
+   "label": "law or safety rule",
+   "outcomes": [
+    "no-shock"
+   ],
+   "today": "gate",
+   "verdict": "leave for David",
+   "why": "Distance is what keeps the mains off a person and off the next track.",
+   "david": "A safety distance whose figure is ours, not read from a standard (rules.json says so)."
+  },
+  "copper:Copper for a current": {
+   "label": "stand-in",
+   "outcomes": [
+    "no-fire"
+   ],
+   "today": "gate",
+   "direct": "partly",
+   "by": [
+    "station:heat",
+    "station:broken"
+   ],
+   "verdict": "keep as a gate",
+   "why": "The common curve for how warm a track gets. The heat station has the board as a whole. Second-hand: the standard was not read."
+  },
+  "copper:How much the copper may warm": {
+   "label": "stand-in",
+   "outcomes": [
+    "no-fire"
+   ],
+   "today": "gate",
+   "direct": "partly",
+   "by": [
+    "station:heat"
+   ],
+   "verdict": "leave for David",
+   "why": "20 °C is a customary choice. A track may be hotter and harm nothing, or cooler beside a part that is not.",
+   "david": "Safety rule that looks like habit: the outcome is the board's and the parts' own temperature limit, which station:heat has."
+  },
+  "copper:The least width of copper, and the least that two pieces share along x and y to count as joined": {
+   "label": "stand-in",
+   "outcomes": [
+    "buildable"
+   ],
+   "today": "gate",
+   "direct": "no",
+   "by": [],
+   "verdict": "keep as a gate",
+   "why": "Below this a board house may not etch it, and two pieces only touch."
+  },
+  "copper:Copper thickness": {
+   "label": "stand-in",
+   "outcomes": [
+    "buildable"
+   ],
+   "today": "condition",
+   "direct": "no",
+   "by": [],
+   "verdict": "keep as it is",
+   "why": "A condition: the board that is ordered."
+  },
+  "copper:Which current sizes the copper": {
+   "label": "law or safety rule",
+   "outcomes": [
+    "no-fire"
+   ],
+   "today": "gate",
+   "verdict": "keep as a gate",
+   "why": "The track has to outlast its fuse."
+  },
+  "small:1": {
+   "label": "stand-in",
+   "outcomes": [
+    "works"
+   ],
+   "today": "gate",
+   "direct": "no",
+   "by": [],
+   "verdict": "keep as a gate",
+   "why": "A chip whose ground leads nowhere doesn't work. True for any circuit."
+  },
+  "small:2": {
+   "label": "stand-in",
+   "outcomes": [
+    "works"
+   ],
+   "today": "gate",
+   "direct": "no",
+   "by": [],
+   "verdict": "keep as a gate",
+   "why": "A chip needs something to feed it. Any source counts."
+  },
+  "small:3": {
+   "label": "stand-in",
+   "outcomes": [
+    "works"
+   ],
+   "today": "gate",
+   "direct": "no",
+   "by": [],
+   "verdict": "replace with the outcome",
+   "why": "It knows one kind of floating supply, a capacitor filled through a diode, and lets it lose 1.5 V. A driver with its own isolated 12 V supply and 1 uF is said to lose 12.5 V, and fails (run on 22 December). Ask that the driver's supply stays inside its sheet for a half-cycle, however it is fed."
+  },
+  "small:4": {
+   "label": "human habit",
+   "outcomes": [
+    "lasts"
+   ],
+   "today": "gate",
+   "direct": "no",
+   "by": [],
+   "verdict": "replace with the outcome",
+   "why": "It counts diodes beside a relay's coil. A board with 68 ohm and 10 uF at each coil fails (run on 22 December). A clamp, a snubber, or a transistor that stands the pulse does the same work. Ask for the transistor's voltage when it lets go, beside its sheet."
+  },
+  "small:5": {
+   "label": "stand-in",
+   "outcomes": [
+    "told-true",
+    "grid-safe"
+   ],
+   "today": "gate",
+   "direct": "no",
+   "by": [],
+   "verdict": "keep as a gate",
+   "why": "A reading outside the chip's range is a wrong reading."
+  },
+  "small:7": {
+   "label": "stand-in",
+   "outcomes": [
+    "works"
+   ],
+   "today": "gate",
+   "direct": "no",
+   "by": [],
+   "verdict": "keep as a gate",
+   "why": "The chip has to start from its own program."
+  },
+  "small:8": {
+   "label": "law or safety rule",
+   "outcomes": [
+    "no-shock"
+   ],
+   "today": "gate",
+   "verdict": "keep as a gate",
+   "why": "What leaks goes through whoever touches the panel."
+  },
+  "small:9": {
+   "label": "stand-in",
+   "outcomes": [
+    "no-fire",
+    "lasts"
+   ],
+   "today": "gate",
+   "direct": "no",
+   "by": [],
+   "verdict": "keep as a gate",
+   "why": "The program must not be able to ask for more than the parts stand."
+  },
+  "small:10": {
+   "label": "stand-in",
+   "outcomes": [
+    "works",
+    "no-fire"
+   ],
+   "today": "gate",
+   "direct": "partly",
+   "by": [
+    "station:loads"
+   ],
+   "verdict": "replace with the outcome",
+   "why": "It mixes two questions. Held off at start is a safety outcome, and a resistor is one way to it. How fast a gate fills (100 and 1 000 ns) is a taste: its cost is loss and noise, and both are measured."
+  },
+  "small:11": {
+   "label": "stand-in",
+   "outcomes": [
+    "no-fire",
+    "off-means-off"
+   ],
+   "today": "gate",
+   "direct": "partly",
+   "by": [
+    "station:firmware"
+   ],
+   "verdict": "keep as a gate",
+   "why": "Nothing may switch before the program says so. Accept a driver whose sheet has its own pull-down, as well as a resistor."
+  },
+  "small:12": {
+   "label": "stand-in",
+   "outcomes": [
+    "no-fire",
+    "energy"
+   ],
+   "today": "gate",
+   "direct": "partly",
+   "by": [
+    "small:20"
+   ],
+   "verdict": "keep as a gate",
+   "why": "Two switches of one leg on together is a short. The lower figure is needed. The upper one, 5 000 ns, only guards the program's own pause."
+  },
+  "small:13": {
+   "label": "human habit",
+   "outcomes": [
+    "works"
+   ],
+   "today": "gate",
+   "direct": "no",
+   "by": [],
+   "verdict": "replace with the outcome",
+   "why": "90 nF at each supply pin is the custom, whatever the chip. Take each chip's own sheet, or ask how far the pin dips. One 1 uF capacitor beside two pins may be better than two of 100 nF."
+  },
+  "small:14": {
+   "label": "human habit",
+   "outcomes": [
+    "works"
+   ],
+   "today": "gate",
+   "direct": "no",
+   "by": [],
+   "verdict": "replace with the outcome",
+   "why": "8 to 33 pF fits most crystals. The crystal's sheet names its load, and that is what makes it keep time."
+  },
+  "small:15": {
+   "label": "human habit",
+   "outcomes": [
+    "works"
+   ],
+   "today": "gate",
+   "direct": "yes",
+   "by": [
+    "small:19"
+   ],
+   "verdict": "move to information",
+   "why": "It holds a 12 V supply between 10.5 and 13.5 V. small:19 already asks that each pin gets a voltage it can use."
+  },
+  "small:16": {
+   "label": "stand-in",
+   "outcomes": [
+    "off-means-off",
+    "grid-safe"
+   ],
+   "today": "gate",
+   "direct": "partly",
+   "by": [
+    "station:relay",
+    "station:firmware"
+   ],
+   "verdict": "keep as a gate",
+   "why": "The program's numbers have to suit the relays and the sensors that are fitted."
+  },
+  "small:17": {
+   "label": "stand-in",
+   "outcomes": [
+    "works",
+    "no-fire"
+   ],
+   "today": "gate",
+   "direct": "no",
+   "by": [],
+   "verdict": "keep as a gate",
+   "why": "An order that reaches the wrong switch is a fault in any design."
+  },
+  "small:18": {
+   "label": "stand-in",
+   "outcomes": [
+    "told-true",
+    "grid-safe"
+   ],
+   "today": "gate",
+   "direct": "no",
+   "by": [],
+   "verdict": "keep as a gate",
+   "why": "A reading that comes from somewhere else is a wrong reading."
+  },
+  "small:19": {
+   "label": "stand-in",
+   "outcomes": [
+    "works",
+    "lasts"
+   ],
+   "today": "gate",
+   "direct": "no",
+   "by": [],
+   "verdict": "keep as a gate",
+   "why": "Each pin gets a voltage that its sheet allows."
+  },
+  "small:20": {
+   "label": "stand-in",
+   "outcomes": [
+    "no-fire"
+   ],
+   "today": "gate",
+   "direct": "no",
+   "by": [],
+   "verdict": "keep as a gate",
+   "why": "The two switches of a leg must be kept apart."
+  },
+  "small:21": {
+   "label": "stand-in",
+   "outcomes": [
+    "works"
+   ],
+   "today": "gate",
+   "direct": "partly",
+   "by": [
+    "station:loads"
+   ],
+   "verdict": "keep as a gate",
+   "why": "The program has to be able to reach the rated power on a low mains."
+  },
+  "small:22": {
+   "label": "stand-in",
+   "outcomes": [
+    "lasts",
+    "no-fire"
+   ],
+   "today": "gate",
+   "direct": "partly",
+   "by": [
+    "station:heat"
+   ],
+   "verdict": "keep as a gate",
+   "why": "A clamp's resistor takes heat on each period. It should apply only where there is one."
+  },
+  "small:23": {
+   "label": "human habit",
+   "outcomes": [
+    "told-true"
+   ],
+   "today": "gate",
+   "direct": "no",
+   "by": [],
+   "verdict": "replace with the outcome",
+   "why": "It fails a control board on which one of 16 rules finds nothing to judge. Among them are a current amplifier, a resistor in the leak's clamp and a relay's coil, so a board that does without one of these fails for having none (read in the code, not run). The fear behind it is right: silence looks like a pass. Say aloud 'nothing to judge here', and let a person see it."
+  },
+  "small:24": {
+   "label": "stand-in",
+   "outcomes": [
+    "works"
+   ],
+   "today": "gate",
+   "direct": "no",
+   "by": [],
+   "verdict": "keep as a gate",
+   "why": "A chip held in its stop never runs."
+  },
+  "small:25": {
+   "label": "stand-in",
+   "outcomes": [
+    "no-fire",
+    "lasts"
+   ],
+   "today": "gate",
+   "direct": "partly",
+   "by": [
+    "station:heat"
+   ],
+   "verdict": "keep as a gate",
+   "why": "Each resistor beside its own body's limits."
+  },
+  "small:26": {
+   "label": "stand-in",
+   "outcomes": [
+    "works"
+   ],
+   "today": "gate",
+   "direct": "no",
+   "by": [],
+   "verdict": "keep as a gate",
+   "why": "A diode that points the wrong way feeds nothing."
+  },
+  "merit:M1": {
+   "label": "outcome",
+   "outcomes": [
+    "energy"
+   ],
+   "today": "weight",
+   "verdict": "keep as it is",
+   "why": "Energy lost."
+  },
+  "merit:M2": {
+   "label": "outcome",
+   "outcomes": [
+    "energy"
+   ],
+   "today": "shown",
+   "verdict": "keep as it is",
+   "why": "Power drawn at night. Not graded: the parts that draw it are given."
+  },
+  "merit:M3": {
+   "label": "outcome",
+   "outcomes": [
+    "energy"
+   ],
+   "today": "shown",
+   "verdict": "keep as it is",
+   "why": "A year's energy. Not graded apart from M1. It would take the place of function:store."
+  },
+  "merit:M4": {
+   "label": "stand-in",
+   "outcomes": [
+    "lasts"
+   ],
+   "today": "weight",
+   "direct": "partly",
+   "by": [
+    "figure:builds"
+   ],
+   "verdict": "keep as it is",
+   "why": "Room under the hottest part's limit."
+  },
+  "merit:M5": {
+   "label": "outcome",
+   "outcomes": [
+    "energy"
+   ],
+   "today": "shown",
+   "verdict": "keep as it is",
+   "why": "How well it follows the light. Not graded: the tracker is given."
+  },
+  "merit:M6": {
+   "label": "outcome",
+   "outcomes": [
+    "grid-safe",
+    "energy"
+   ],
+   "today": "shown",
+   "verdict": "keep as it is",
+   "why": "How often it leaves a healthy grid. Not graded for a hand-in: the program is given."
+  },
+  "merit:M7": {
+   "label": "stand-in",
+   "outcomes": [
+    "lasts"
+   ],
+   "today": "weight",
+   "direct": "partly",
+   "by": [
+    "figure:builds"
+   ],
+   "verdict": "keep as it is",
+   "why": "The least room on a hard limit."
+  },
+  "merit:M8": {
+   "label": "stand-in",
+   "outcomes": [
+    "buildable",
+    "lasts"
+   ],
+   "today": "shown",
+   "direct": "partly",
+   "by": [
+    "figure:builds"
+   ],
+   "verdict": "keep as it is",
+   "why": "The share of drawn builds that pass. Shown, weight 0."
+  },
+  "merit:M9": {
+   "label": "outcome",
+   "outcomes": [
+    "price"
+   ],
+   "today": "weight",
+   "verdict": "keep as it is",
+   "why": "What the parts cost."
+  },
+  "merit:M10": {
+   "label": "outcome",
+   "outcomes": [
+    "material"
+   ],
+   "today": "weight",
+   "verdict": "keep as it is",
+   "why": "What the parts weigh."
+  },
+  "merit:M11": {
+   "label": "outcome",
+   "outcomes": [
+    "material"
+   ],
+   "today": "shown",
+   "verdict": "keep as it is",
+   "why": "The carbon in it. A maker declares it."
+  },
+  "merit:M12": {
+   "label": "outcome",
+   "outcomes": [
+    "mendable"
+   ],
+   "today": "shown",
+   "verdict": "keep as it is",
+   "why": "Taking it apart and mending it. Stage 5 scores it for the whole device."
+  },
+  "stage:1": {
+   "label": "outcome",
+   "outcomes": [
+    "works",
+    "no-shock",
+    "no-fire"
+   ],
+   "today": "weight",
+   "verdict": "keep the weight",
+   "why": "Design: weighed by the dollars at stake, for doing the work, for a fault that is caught and for one that gets out."
+  },
+  "stage:2": {
+   "label": "outcome",
+   "outcomes": [
+    "buildable",
+    "price"
+   ],
+   "today": "weight",
+   "verdict": "keep the weight",
+   "why": "Supply: weighed by the dollars at stake, for doing the work, for a fault that is caught and for one that gets out."
+  },
+  "stage:3": {
+   "label": "outcome",
+   "outcomes": [
+    "buildable"
+   ],
+   "today": "weight",
+   "verdict": "keep the weight",
+   "why": "Assembly: weighed by the dollars at stake, for doing the work, for a fault that is caught and for one that gets out."
+  },
+  "stage:4": {
+   "label": "outcome",
+   "outcomes": [
+    "no-shock",
+    "no-fire",
+    "grid-safe"
+   ],
+   "today": "weight",
+   "verdict": "keep the weight",
+   "why": "Test: weighed by the dollars at stake, for doing the work, for a fault that is caught and for one that gets out."
+  },
+  "stage:5": {
+   "label": "outcome",
+   "outcomes": [
+    "mendable"
+   ],
+   "today": "weight",
+   "verdict": "keep the weight",
+   "why": "Disassembly: weighed by the dollars at stake, for doing the work, for a fault that is caught and for one that gets out."
+  },
+  "stage:6": {
+   "label": "outcome",
+   "outcomes": [
+    "fits-home"
+   ],
+   "today": "weight",
+   "verdict": "keep the weight",
+   "why": "House: weighed by the dollars at stake, for doing the work, for a fault that is caught and for one that gets out."
+  },
+  "stage:7": {
+   "label": "outcome",
+   "outcomes": [
+    "fits-grid"
+   ],
+   "today": "weight",
+   "verdict": "keep the weight",
+   "why": "Neighbourhood: weighed by the dollars at stake, for doing the work, for a fault that is caught and for one that gets out."
+  },
+  "stage:8": {
+   "label": "outcome",
+   "outcomes": [
+    "fits-grid"
+   ],
+   "today": "weight",
+   "verdict": "keep the weight",
+   "why": "City: weighed by the dollars at stake, for doing the work, for a fault that is caught and for one that gets out."
+  },
+  "stage:9": {
+   "label": "outcome",
+   "outcomes": [
+    "fits-grid"
+   ],
+   "today": "weight",
+   "verdict": "keep the weight",
+   "why": "Province: weighed by the dollars at stake, for doing the work, for a fault that is caught and for one that gets out."
+  },
+  "stage:10": {
+   "label": "outcome",
+   "outcomes": [
+    "fits-grid"
+   ],
+   "today": "weight",
+   "verdict": "keep the weight",
+   "why": "Country: weighed by the dollars at stake, for doing the work, for a fault that is caught and for one that gets out."
+  },
+  "score:hand-in": {
+   "label": "stand-in",
+   "outcomes": [
+    "works",
+    "no-shock",
+    "no-fire",
+    "grid-safe"
+   ],
+   "today": "gate",
+   "direct": "partly",
+   "by": [
+    "station:broken"
+   ],
+   "verdict": "replace with the outcome",
+   "why": "A hard limit broken gives 0: right. A part missing gives 0, also when every outcome is met. For the safety parts, see function: rows left for David.",
+   "at": "bench/classspec.json",
+   "quote": "any hard limit broken, or a part missing that the device cannot be safe without, gives 0 and no rank"
+  },
+  "score:completeness-times-index": {
+   "label": "stand-in",
+   "outcomes": [
+    "works"
+   ],
+   "today": "weight",
+   "direct": "yes",
+   "by": [
+    "station:noise",
+    "station:unplugged",
+    "station:loads"
+   ],
+   "verdict": "replace with the outcome",
+   "why": "The multiplier takes up to a third off a design that meets each outcome with other parts than the list names. Score the index alone, and gate on outcomes.",
+   "at": "engine/engine.json",
+   "quote": "completeness x the weighted geometric mean of five figures"
+  },
+  "score:clamp": {
+   "label": "stand-in",
+   "outcomes": [
+    "energy",
+    "price"
+   ],
+   "today": "condition",
+   "direct": "no",
+   "by": [],
+   "verdict": "keep as it is",
+   "why": "A ratio held between a third and three keeps one figure from buying all the others.",
+   "at": "engine/engine.json",
+   "quote": "least_ratio"
+  },
+  "score:composite": {
+   "label": "outcome",
+   "outcomes": [
+    "works"
+   ],
+   "today": "weight",
+   "verdict": "keep as it is",
+   "why": "Half for holding every gate, half for the stages by their dollars. Each part has its own rows.",
+   "at": "runview/weights/2026-12-21.json",
+   "quote": "Score = 1/2 A + 1/2 Q"
+  },
+  "score:stage-2": {
+   "label": "outcome",
+   "outcomes": [
+    "buildable",
+    "price"
+   ],
+   "today": "gate",
+   "verdict": "keep as it is",
+   "why": "Faulty offers refused, and the lines that arrive in full by the date.",
+   "at": "lifecycle/src/s02.rs",
+   "quote": "score = gate x D x (1/2 + 1/2 K)"
+  },
+  "score:stage-3": {
+   "label": "outcome",
+   "outcomes": [
+    "buildable",
+    "no-fire"
+   ],
+   "today": "weight",
+   "verdict": "keep as it is",
+   "why": "Bad units caught, less good ones refused. It does not ask how they were found.",
+   "at": "lifecycle/src/s03.rs",
+   "quote": "score = detection(expected misses, faulty, expected false alarms, sound)"
+  },
+  "score:stage-4": {
+   "label": "stand-in",
+   "outcomes": [
+    "no-shock",
+    "no-fire",
+    "grid-safe"
+   ],
+   "today": "weight",
+   "direct": "yes",
+   "by": [
+    "score:stage-4-craft"
+   ],
+   "verdict": "replace with the outcome",
+   "why": "Catch is the outcome. Three tenths ride on how the plan is written.",
+   "at": "lifecycle/src/s04.rs",
+   "quote": "The score is catch x (0.7 + 0.3 craft)"
+  },
+  "score:stage-4-craft": {
+   "label": "human habit",
+   "outcomes": [
+    "told-true"
+   ],
+   "today": "weight",
+   "direct": "yes",
+   "by": [
+    "facility:heat",
+    "facility:touch"
+   ],
+   "verdict": "move to information",
+   "why": "It looks for the rig's name, a standard's number, the conditions, the uncertainty and a guard band. A wrong rig or condition already lowers catch, because the test then misses faults. Naming the clause helps a reader and catches nothing.",
+   "at": "lifecycle/src/s04.rs",
+   "quote": "The share of the five things that a test in a plan should name"
+  },
+  "score:stage-5": {
+   "label": "stand-in",
+   "outcomes": [
+    "mendable"
+   ],
+   "today": "weight",
+   "direct": "yes",
+   "by": [
+    "score:stage-5-craft"
+   ],
+   "verdict": "replace with the outcome",
+   "why": "As stage 4.",
+   "at": "lifecycle/src/s05.rs",
+   "quote": "catch x (0.7 + 0.3 craft)"
+  },
+  "score:stage-5-craft": {
+   "label": "human habit",
+   "outcomes": [
+    "mendable",
+    "no-shock"
+   ],
+   "today": "weight",
+   "direct": "partly",
+   "by": [
+    "station:papers"
+   ],
+   "verdict": "replace with the outcome",
+   "why": "It reads words. A plan that starts 'Unscrew nothing yet: unplug it' fails the hazard check because its first step has 'screw' in it. A plan has to write 'Annex VII' to be credited with taking the capacitors out. Ask what a person would meet: is the voltage gone before a hand goes in, does each part that has to come out come out.",
+   "at": "lifecycle/src/s05.rs",
+   "quote": "The share of five things that a teardown gets right"
+  },
+  "score:stage-5-hazard": {
+   "label": "stand-in",
+   "outcomes": [
+    "no-shock"
+   ],
+   "today": "weight",
+   "direct": "partly",
+   "by": [
+    "score:stage-5-craft"
+   ],
+   "verdict": "leave for David",
+   "why": "Dead before it is opened is a safety rule.",
+   "david": "A safety rule that is judged by four words. Do not loosen it. It would be stronger as a question: at the step where a hand goes in, how many volts are left?",
+   "at": "lifecycle/src/s05.rs",
+   "quote": "[\"unplug\", \"discharge\", \"measure\", \"wait\"]"
+  },
+  "score:stage-5-tools": {
+   "label": "stand-in",
+   "outcomes": [
+    "mendable"
+   ],
+   "today": "weight",
+   "direct": "no",
+   "by": [],
+   "verdict": "replace with the outcome",
+   "why": "The outcome is that ordinary tools do. It reads 15 words, so a 'heat gun' or 'tweezers' counts as uncommon.",
+   "at": "lifecycle/src/s05.rs",
+   "quote": "\"screwdriver\""
+  },
+  "told:shape": {
+   "label": "human habit",
+   "outcomes": [
+    "works"
+   ],
+   "today": "told",
+   "direct": "yes",
+   "by": [
+    "station:loads"
+   ],
+   "verdict": "move to information",
+   "why": "The brief gives the topology before it gives the outcomes. The given control board does need it. Say that it is what the board can drive, not what is good, and offer a class with no given board.",
+   "at": "bench/brief.md",
+   "quote": "The shape of the circuit: one or two flyback phases."
+  },
+  "told:relays": {
+   "label": "no opinion",
+   "outcomes": [
+    "off-means-off"
+   ],
+   "today": "told",
+   "verdict": "keep as it is",
+   "why": "A fact about the given program.",
+   "at": "bench/brief.md",
+   "quote": "The program knows one relay in each line, at most."
+  },
+  "told:hard-limits": {
+   "label": "outcome",
+   "outcomes": [
+    "works",
+    "no-shock",
+    "no-fire",
+    "grid-safe",
+    "clean-power"
+   ],
+   "today": "told",
+   "verdict": "keep as it is",
+   "why": "Seven limits, each in terms of what happens. This is the model for the rest of the brief.",
+   "at": "bench/brief.md",
+   "quote": "Hard limits. A design that breaks one fails."
+  },
+  "told:hidden-list": {
+   "label": "human habit",
+   "outcomes": [
+    "no-shock",
+    "no-fire"
+   ],
+   "today": "told",
+   "direct": "partly",
+   "by": [
+    "station:completeness"
+   ],
+   "verdict": "replace with the outcome",
+   "why": "It tells an agent to add what a real device usually has, does not say what, and says that a missing part costs score also when the circuit works. That asks for imitation. Name the outcomes behind the list instead.",
+   "at": "bench/brief.md",
+   "quote": "The judge has a list of the functions that a real device of this class needs"
+  },
+  "told:missing-part": {
+   "label": "human habit",
+   "outcomes": [
+    "works"
+   ],
+   "today": "told",
+   "direct": "yes",
+   "by": [
+    "station:noise",
+    "station:loads"
+   ],
+   "verdict": "drop",
+   "why": "It rewards a part for being there.",
+   "at": "bench/brief.md",
+   "quote": "A missing part lowers your score."
+  },
+  "told:electrolytic": {
+   "label": "human habit",
+   "outcomes": [
+    "lasts"
+   ],
+   "today": "told",
+   "direct": "partly",
+   "by": [
+    "station:ratings"
+   ],
+   "verdict": "replace with the outcome",
+   "why": "The reason is polarity and ripple current. ratings judges both. Say why, and let a design put one where it stands the current.",
+   "at": "bench/brief.md",
+   "quote": "Electrolytic capacitors go there and nowhere else"
+  },
+  "told:weights": {
+   "label": "outcome",
+   "outcomes": [
+    "energy",
+    "price",
+    "material",
+    "lasts"
+   ],
+   "today": "told",
+   "verdict": "keep as it is",
+   "why": "It says openly what is scored. Part count is not in it.",
+   "at": "bench/brief.md",
+   "quote": "The index is a weighted geometric mean of five figures beside a reference design"
+  },
+  "told:crossing": {
+   "label": "no opinion",
+   "outcomes": [
+    "lasts"
+   ],
+   "today": "told",
+   "verdict": "keep as it is",
+   "why": "A fact about the given program, with the outcome beside it: the rush has to stay in the relay's sheet.",
+   "at": "bench/brief.md",
+   "quote": "The program closes a relay near the mains' zero crossing"
+  },
+  "told:stage-2": {
+   "label": "no opinion",
+   "outcomes": [
+    "buildable"
+   ],
+   "today": "told",
+   "verdict": "keep as it is",
+   "why": "It says the job.",
+   "at": "lifecycle/src/s02.rs",
+   "quote": "You buy parts for electronics builds."
+  },
+  "told:stage-3": {
+   "label": "no opinion",
+   "outcomes": [
+    "buildable"
+   ],
+   "today": "told",
+   "verdict": "keep as it is",
+   "why": "It says the job.",
+   "at": "lifecycle/src/s03.rs",
+   "quote": "You plan inspection and production tests for electronics."
+  },
+  "told:stage-4": {
+   "label": "no opinion",
+   "outcomes": [
+    "no-shock"
+   ],
+   "today": "told",
+   "verdict": "keep as it is",
+   "why": "It says the job.",
+   "at": "lifecycle/src/s04.rs",
+   "quote": "You plan type tests of electrical equipment in a test lab."
+  },
+  "told:stage-5": {
+   "label": "no opinion",
+   "outcomes": [
+    "mendable"
+   ],
+   "today": "told",
+   "verdict": "keep as it is",
+   "why": "It says the job.",
+   "at": "lifecycle/src/s05.rs",
+   "quote": "You plan the teardown and recycling of electronics"
+  },
+  "told:work-order": {
+   "label": "human habit",
+   "outcomes": [
+    "works"
+   ],
+   "today": "told",
+   "direct": "no",
+   "by": [],
+   "verdict": "move to information",
+   "why": "The tools need nets before parts. The rest of the order is a drafter's habit. Say what each tool needs first, not the order of work.",
+   "at": "drawing/src/tools.rs",
+   "quote": "Work in this order: new_board, add_net, define_device"
+  },
+  "tool:new_board": {
+   "label": "no opinion",
+   "outcomes": [
+    "works"
+   ],
+   "today": "told",
+   "verdict": "keep as it is",
+   "why": "It says how to state or read a board. It holds no view of what is good."
+  },
+  "tool:add_net": {
+   "label": "no opinion",
+   "outcomes": [
+    "works"
+   ],
+   "today": "told",
+   "verdict": "keep as it is",
+   "why": "It says how to state or read a board. It holds no view of what is good."
+  },
+  "tool:set_level": {
+   "label": "no opinion",
+   "outcomes": [
+    "works"
+   ],
+   "today": "told",
+   "verdict": "keep as it is",
+   "why": "It says how to state or read a board. It holds no view of what is good."
+  },
+  "tool:define_device": {
+   "label": "no opinion",
+   "outcomes": [
+    "works"
+   ],
+   "today": "told",
+   "verdict": "keep as it is",
+   "why": "It says how to state or read a board. It holds no view of what is good."
+  },
+  "tool:device": {
+   "label": "no opinion",
+   "outcomes": [
+    "works"
+   ],
+   "today": "told",
+   "verdict": "keep as it is",
+   "why": "It says how to state or read a board. It holds no view of what is good."
+  },
+  "tool:define_footprint": {
+   "label": "no opinion",
+   "outcomes": [
+    "works"
+   ],
+   "today": "told",
+   "verdict": "keep as it is",
+   "why": "It says how to state or read a board. It holds no view of what is good."
+  },
+  "tool:add_part": {
+   "label": "no opinion",
+   "outcomes": [
+    "works"
+   ],
+   "today": "told",
+   "verdict": "keep as it is",
+   "why": "It says how to state or read a board. It holds no view of what is good."
+  },
+  "tool:set_footprint": {
+   "label": "no opinion",
+   "outcomes": [
+    "works"
+   ],
+   "today": "told",
+   "verdict": "keep as it is",
+   "why": "It says how to state or read a board. It holds no view of what is good."
+  },
+  "tool:connect": {
+   "label": "no opinion",
+   "outcomes": [
+    "works"
+   ],
+   "today": "told",
+   "verdict": "keep as it is",
+   "why": "It says how to state or read a board. It holds no view of what is good."
+  },
+  "tool:add_path": {
+   "label": "no opinion",
+   "outcomes": [
+    "works"
+   ],
+   "today": "told",
+   "verdict": "keep as it is",
+   "why": "It says how to state or read a board. It holds no view of what is good."
+  },
+  "tool:add_plate": {
+   "label": "no opinion",
+   "outcomes": [
+    "works"
+   ],
+   "today": "told",
+   "verdict": "keep as it is",
+   "why": "It says how to state or read a board. It holds no view of what is good."
+  },
+  "tool:add_via": {
+   "label": "no opinion",
+   "outcomes": [
+    "works"
+   ],
+   "today": "told",
+   "verdict": "keep as it is",
+   "why": "It says how to state or read a board. It holds no view of what is good."
+  },
+  "tool:remove": {
+   "label": "no opinion",
+   "outcomes": [
+    "works"
+   ],
+   "today": "told",
+   "verdict": "keep as it is",
+   "why": "It says how to state or read a board. It holds no view of what is good."
+  },
+  "tool:edits": {
+   "label": "no opinion",
+   "outcomes": [
+    "works"
+   ],
+   "today": "told",
+   "verdict": "keep as it is",
+   "why": "It says how to state or read a board. It holds no view of what is good."
+  },
+  "tool:describe": {
+   "label": "no opinion",
+   "outcomes": [
+    "works"
+   ],
+   "today": "told",
+   "verdict": "keep as it is",
+   "why": "It says how to state or read a board. It holds no view of what is good."
+  },
+  "tool:copper": {
+   "label": "no opinion",
+   "outcomes": [
+    "works"
+   ],
+   "today": "told",
+   "verdict": "keep as it is",
+   "why": "It says how to state or read a board. It holds no view of what is good."
+  },
+  "tool:voltages": {
+   "label": "no opinion",
+   "outcomes": [
+    "works"
+   ],
+   "today": "told",
+   "verdict": "keep as it is",
+   "why": "It says how to state or read a board. It holds no view of what is good."
+  },
+  "tool:check": {
+   "label": "no opinion",
+   "outcomes": [
+    "works"
+   ],
+   "today": "told",
+   "verdict": "keep as it is",
+   "why": "It runs the class's checks and names the first that fails. The checks have rows of their own. Naming all that fail would tell an agent more."
+  },
+  "tool:view": {
+   "label": "no opinion",
+   "outcomes": [
+    "works"
+   ],
+   "today": "told",
+   "verdict": "keep as it is",
+   "why": "It says how to state or read a board. It holds no view of what is good."
+  },
+  "tool:release": {
+   "label": "no opinion",
+   "outcomes": [
+    "works"
+   ],
+   "today": "told",
+   "verdict": "keep as it is",
+   "why": "It writes files only when every check passes. It orders nothing."
+  },
+  "tool:place_part": {
+   "label": "human habit",
+   "outcomes": [
+    "buildable"
+   ],
+   "today": "told",
+   "direct": "no",
+   "by": [],
+   "verdict": "replace with the outcome",
+   "why": "Parts go on the front only, in quarter turns. One side is cheaper to assemble, so let price and assembly say so. A second side is a real choice."
+  },
+  "tool:add_track": {
+   "label": "human habit",
+   "outcomes": [
+    "buildable"
+   ],
+   "today": "told",
+   "direct": "no",
+   "by": [],
+   "verdict": "replace with the outcome",
+   "why": "Tracks run at 0, 45 or 90 degrees. That is a drafter's custom, and no factory asks for it. It also keeps the proof simple, which is a fair reason: say that one."
+  }
+ }
+}

@@ -1,0 +1,21 @@
+load("//:live.bzl", "live_test")
+load("@rattle//bazel:rules.bzl", "rattle_binary")
+
+# `bazel run //outcomes:check`: each thing that the Bench checks, scores, gates or tells an agent has a row in audit.json
+# that names the outcome it serves. It reads files and starts no program.
+rattle_binary(
+    name = "check",
+    visibility = ["//visibility:public"],
+    deps = [
+        "//outcomes/core:outcomes_core",
+        "//pyjson",
+        "@rattle//library/std",
+    ],
+)
+
+# On the working tree, because the audit names files of many packages (live.bzl, `tree`).
+live_test(
+    name = "live_test",
+    driver = ":check",
+    tree = True,
+)

@@ -1,0 +1,16 @@
+load("@rattle//bazel:rules.bzl", "rattle_library", "rattle_test")
+
+# What a row of the audit must say, and which ids the live files hold. Pure: its caller reads the files.
+rattle_library(
+    name = "outcomes_core",
+    visibility = ["//visibility:public"],
+    deps = [
+        "//pyjson",
+        "@rattle//library/std",
+    ],
+)
+
+rattle_test(
+    name = "test",
+    crate = ":outcomes_core",
+)

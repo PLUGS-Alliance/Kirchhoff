@@ -1,0 +1,391 @@
+{
+ "name": "six-high-bleeders",
+ "sense": {
+  "line": "LF",
+  "neutral": "N"
+ },
+ "control": {
+  "switching": "65 kHz"
+ },
+ "parts": {
+  "C1": {
+   "type": "bulk-upw1j222",
+   "pins": {
+    "+": "PV",
+    "-": "PGND"
+   }
+  },
+  "C2": {
+   "type": "bulk-upw1j222",
+   "pins": {
+    "+": "PV",
+    "-": "PGND"
+   }
+  },
+  "C3": {
+   "type": "bulk-upw1j222",
+   "pins": {
+    "+": "PV",
+    "-": "PGND"
+   }
+  },
+  "C4": {
+   "type": "bulk-upw1j222",
+   "pins": {
+    "+": "PV",
+    "-": "PGND"
+   }
+  },
+  "C5": {
+   "type": "ceramic",
+   "value": "22 uF",
+   "volts": "100 V",
+   "pins": {
+    "1": "PV",
+    "2": "PGND"
+   }
+  },
+  "C6": {
+   "type": "ceramic",
+   "value": "22 uF",
+   "volts": "100 V",
+   "pins": {
+    "1": "PV",
+    "2": "PGND"
+   }
+  },
+  "C7": {
+   "type": "ceramic",
+   "value": "22 uF",
+   "volts": "100 V",
+   "pins": {
+    "1": "PV",
+    "2": "PGND"
+   }
+  },
+  "C8": {
+   "type": "ceramic",
+   "value": "22 uF",
+   "volts": "100 V",
+   "pins": {
+    "1": "PV",
+    "2": "PGND"
+   }
+  },
+  "T1": {
+   "type": "core-pq35-35-n97",
+   "primary": "5",
+   "secondary": "30",
+   "magnetising": "4.6 uH",
+   "pins": {
+    "PV": "PV",
+    "SW": "SW1",
+    "SA": "SEC1",
+    "SR": "HRET"
+   }
+  },
+  "T2": {
+   "type": "core-pq35-35-n97",
+   "primary": "5",
+   "secondary": "30",
+   "magnetising": "4.6 uH",
+   "pins": {
+    "PV": "PV",
+    "SW": "SW2",
+    "SA": "SEC2",
+    "SR": "HRET"
+   }
+  },
+  "Q1": {
+   "type": "fet-low-200V-10m7",
+   "pins": {
+    "G": "PHASE1",
+    "D": "SW1",
+    "S": "PGND"
+   }
+  },
+  "Q2": {
+   "type": "fet-low-200V-10m7",
+   "pins": {
+    "G": "PHASE2",
+    "D": "SW2",
+    "S": "PGND"
+   }
+  },
+  "D1": {
+   "type": "ufast-600V-2A-STTH2R06U",
+   "pins": {
+    "A": "SW1",
+    "K": "CLP1"
+   }
+  },
+  "D2": {
+   "type": "ufast-600V-2A-STTH2R06U",
+   "pins": {
+    "A": "SW1",
+    "K": "CLP1"
+   }
+  },
+  "C9": {
+   "type": "ceramic",
+   "value": "0.47 uF",
+   "volts": "250 V",
+   "pins": {
+    "1": "CLP1",
+    "2": "PV"
+   }
+  },
+  "R1": {
+   "type": "res",
+   "ohms": "4.7 kohm",
+   "watts": "3 W",
+   "pins": {
+    "1": "CLP1",
+    "2": "PV"
+   }
+  },
+  "D3": {
+   "type": "ufast-600V-2A-STTH2R06U",
+   "pins": {
+    "A": "SW2",
+    "K": "CLP2"
+   }
+  },
+  "D4": {
+   "type": "ufast-600V-2A-STTH2R06U",
+   "pins": {
+    "A": "SW2",
+    "K": "CLP2"
+   }
+  },
+  "C10": {
+   "type": "ceramic",
+   "value": "0.47 uF",
+   "volts": "250 V",
+   "pins": {
+    "1": "CLP2",
+    "2": "PV"
+   }
+  },
+  "R2": {
+   "type": "res",
+   "ohms": "4.7 kohm",
+   "watts": "3 W",
+   "pins": {
+    "1": "CLP2",
+    "2": "PV"
+   }
+  },
+  "D5": {
+   "type": "sic-1200V-2A-STPSC2H12B",
+   "pins": {
+    "A": "SEC1",
+    "K": "LINK"
+   }
+  },
+  "D6": {
+   "type": "sic-1200V-2A-STPSC2H12B",
+   "pins": {
+    "A": "SEC2",
+    "K": "LINK"
+   }
+  },
+  "C11": {
+   "type": "x2-1uF-22.5mm",
+   "pins": {
+    "1": "LINK",
+    "2": "HRET"
+   }
+  },
+  "C12": {
+   "type": "x2-470nF-15mm",
+   "pins": {
+    "1": "LINK",
+    "2": "HRET"
+   }
+  },
+  "RV2": {
+   "type": "v07e150p",
+   "pins": {
+    "1": "LINK",
+    "2": "HRET"
+   }
+  },
+  "C13": {
+   "type": "y1-4n7-Y5U",
+   "pins": {
+    "1": "PGND",
+    "2": "HRET"
+   }
+  },
+  "C14": {
+   "type": "y1-4n7-Y5U",
+   "pins": {
+    "1": "PGND",
+    "2": "HRET"
+   }
+  },
+  "Q3": {
+   "type": "fet-high-600V-180m",
+   "pins": {
+    "G": "AH",
+    "D": "LINK",
+    "S": "BRA"
+   }
+  },
+  "Q4": {
+   "type": "fet-high-600V-180m",
+   "pins": {
+    "G": "AL",
+    "D": "BRA",
+    "S": "BRET"
+   }
+  },
+  "Q5": {
+   "type": "fet-high-600V-180m",
+   "pins": {
+    "G": "BH",
+    "D": "LINK",
+    "S": "BRB"
+   }
+  },
+  "Q6": {
+   "type": "fet-high-600V-180m",
+   "pins": {
+    "G": "BL",
+    "D": "BRB",
+    "S": "BRET"
+   }
+  },
+  "R3": {
+   "type": "shunt",
+   "ohms": "10 mohm",
+   "pins": {
+    "1": "BRET",
+    "2": "HRET"
+   }
+  },
+  "L1": {
+   "type": "coil-bourns-33u-11A",
+   "pins": {
+    "1": "BRA",
+    "2": "LA"
+   }
+  },
+  "L2": {
+   "type": "coil-bourns-33u-11A",
+   "pins": {
+    "1": "BRB",
+    "2": "NB"
+   }
+  },
+  "C15": {
+   "type": "x2-470nF-15mm",
+   "pins": {
+    "1": "LA",
+    "2": "NB"
+   }
+  },
+  "L3": {
+   "type": "choke-tdk-3m3-4A",
+   "pins": {
+    "A1": "LA",
+    "A2": "LC",
+    "B1": "NB",
+    "B2": "NC"
+   }
+  },
+  "C16": {
+   "type": "x2-470nF-15mm",
+   "pins": {
+    "1": "LC",
+    "2": "NC"
+   }
+  },
+  "K1": {
+   "type": "relay-105C-gap3-finder",
+   "pins": {
+    "COIL": "RELAY1",
+    "C1": "LC",
+    "C2": "LF"
+   }
+  },
+  "K2": {
+   "type": "relay-105C-gap3-finder",
+   "pins": {
+    "COIL": "RELAY2",
+    "C1": "NC",
+    "C2": "N"
+   }
+  },
+  "RV1": {
+   "type": "v14e150p",
+   "pins": {
+    "1": "LF",
+    "2": "N"
+   }
+  },
+  "F1": {
+   "type": "fuse-6A3-ceramic-021506.3",
+   "pins": {
+    "1": "L",
+    "2": "LF"
+   }
+  },
+  "R10": {
+   "type": "res",
+   "ohms": "270 kohm",
+   "watts": "0.5 W",
+   "pins": {
+    "1": "LA",
+    "2": "NB"
+   }
+  },
+  "R11": {
+   "type": "res",
+   "ohms": "270 kohm",
+   "watts": "0.5 W",
+   "pins": {
+    "1": "LC",
+    "2": "NC"
+   }
+  },
+  "R12": {
+   "type": "res",
+   "ohms": "270 kohm",
+   "watts": "0.5 W",
+   "pins": {
+    "1": "LA",
+    "2": "NB"
+   }
+  },
+  "R13": {
+   "type": "res",
+   "ohms": "270 kohm",
+   "watts": "0.5 W",
+   "pins": {
+    "1": "LC",
+    "2": "NC"
+   }
+  },
+  "R14": {
+   "type": "res",
+   "ohms": "270 kohm",
+   "watts": "0.5 W",
+   "pins": {
+    "1": "LA",
+    "2": "NB"
+   }
+  },
+  "R15": {
+   "type": "res",
+   "ohms": "270 kohm",
+   "watts": "0.5 W",
+   "pins": {
+    "1": "LC",
+    "2": "NC"
+   }
+  }
+ },
+ "why": "Unusual: six resistors of 270 kohm in parallel empty the filter, in place of two of 56 kohm. With one open the other five still do."
+}

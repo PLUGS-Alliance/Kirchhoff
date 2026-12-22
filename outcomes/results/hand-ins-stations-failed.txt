@@ -1,0 +1,17 @@
+failed by all
+10 items, 7 above 0, 0 without it; 1 groups, 1 of them with outcomes that differ
+share: how often the worse of two items has the greater measure. 0.5 is chance
+                          every pair                                   pairs within 10 % in parts                
+measure            items   share    95 % range       p  pairs  p all    share    95 % range       p  pairs  p all
+parts                 10   0.083       too few  0.0010     36  0.010    0.273       too few  0.0790     11  0.711
+nets                  10   0.181       too few  0.0290     36  0.174    0.227       too few  0.1604     11  1.000
+pins                  10   0.056       too few  0.0010     36  0.010    0.182       too few  0.0160     11  0.160
+pins_per_net          10   0.264       too few  0.1224     36  0.612    0.682       too few  0.3398     11  1.000
+widest_net            10   0.306       too few  0.1519     36  0.612    0.500       too few  1.0000     11  1.000
+kinds                 10   0.181       too few  0.0160     36  0.112    0.409       too few  0.5482     11  1.000
+loops                 10   0.097       too few  0.0030     36  0.024    0.318       too few  0.2244     11  1.000
+flat                  10   0.597       too few  0.4963     36  1.000    0.591       too few  0.4523     11  1.000
+jumps                 10   0.403       too few  0.4963     36  1.000    0.409       too few  0.4523     11  1.000
+cut                   10   0.486       too few  0.9720     36  1.000    0.364       too few  0.4158     11  1.000
+p all: p after Holm's correction for the 10 measures tried. 2000 draws, seed 1
+
