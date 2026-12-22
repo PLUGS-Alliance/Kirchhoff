@@ -152,7 +152,7 @@ pub fn case(facts: &Json, seed: u64, feeders: usize, longer: f64) -> Result<Case
         c[at] = near(e[k] * scale * UNIT);
     }
     c[BAND] = near(f.get("home", "band", "K") * DEGREE);
-    c[HP_WAIT] = near(f.get("heat_pump", "wait", "s"));
+    c[HP_WAIT] = near(f.get("heat_pump", "rest", "s"));
     let thermal = f.get("tank", "litres", "L") * 4186.0;
     c[TANK_LOSS] = near(f.get("tank", "loss", "W/K") / thermal * UNIT);
     c[TANK_GAIN] = near(DEGREE / thermal * UNIT);

@@ -42,7 +42,7 @@
     "draw_cold": ["3000 W", "?", "made"],
     "draw_mild": ["2600 W", "?", "made"],
     "vars": ["0.25", "?", "made"],
-    "wait": ["300 s", "?", "made: the shortest time on or off"],
+    "rest": ["300 s", "?", "made: the shortest time on or off"],
     "size_spread": ["0.3", "?", "made"]
   },
   "tank": {
