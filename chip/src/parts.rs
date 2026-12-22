@@ -11,15 +11,15 @@ const NEVER: u64 = u64::MAX;
 /// What drives a pin that reads: a voltage behind a resistance, with a capacitor at the pin. `volts` is what the pin holds at `at`
 /// femtoseconds.
 #[derive(Clone, Copy)]
-pub struct Node {
-    pub volts: f64,
-    pub source: f64,
-    pub ohms: f64,
-    pub farads: f64,
-    pub at: u64,
+pub struct Nodes {
+    pub volts: [f64; 8],
+    pub source: [f64; 8],
+    pub ohms: [f64; 8],
+    pub farads: [f64; 8],
+    pub at: [u64; 8],
 }
 
-pub const QUIET: Node = Node { volts: 0.0, source: 0.0, ohms: 0.0, farads: 0.0, at: 0 };
+pub const QUIET: Nodes = Nodes { volts: [0.0; 8], source: [0.0; 8], ohms: [0.0; 8], farads: [0.0; 8], at: [0; 8] };
 
 #[derive(Clone, Copy)]
 pub struct Clocks {
@@ -303,6 +303,7 @@ impl Chip {
     }
 
     /// Goes on asleep up to a count of cycles, with nothing but conversions on the way. One that calls the program ends it.
+    #[inline(never)]
     pub(crate) fn doze(&mut self, upto: u64) {
         while !self.core.look {
             let (one, two) = (self.adc[0].next, self.adc[1].next);
@@ -601,8 +602,7 @@ impl Chip {
                 let when = self.at_cycle(at);
                 self.follow(pin, when, 0.0);
                 let hold = self.facts.hold;
-                let node = &mut self.nodes[pin];
-                node.volts = (node.volts * node.farads + self.adc[k].held * hold) / (node.farads + hold);
+                self.meets(pin, k, hold);
             }
             let code = if channel < 10 { self.adc[k].sample[0] >> (3 * channel) & 7 } else { self.adc[k].sample[1] >> (3 * (channel - 10)) & 7 };
             self.adc[k].stage = 1;
@@ -615,7 +615,7 @@ impl Chip {
                     // The capacitor has stood on the pin since the sampling began, and both follow what drives the pin.
                     let (when, hold) = (self.at_cycle(at), self.facts.hold);
                     self.follow(pin, when, hold);
-                    self.nodes[pin].volts
+                    self.nodes.volts[pin & 7]
                 }
                 None => if k == 0 && channel == 13 { self.amplified(at) } else {
                     self.note(format!("converter {} reads channel {}, which has no pin here", k + 1, channel));
@@ -692,7 +692,7 @@ impl Chip {
         };
         let when = self.at_cycle(at);
         self.follow(1, when, 0.0);
-        self.nodes[1].volts * gain
+        self.nodes.volts[1] * gain
     }
 
     /// Near 0, mostly within 1 and never past 3.

@@ -638,7 +638,7 @@ impl Chip {
                         _ => None,
                     };
                     if let Some(test) = test {
-                        let out = leaves(&page, &far, &began, nth, 0, &format!("{}", q.imm));
+                        let out = leaves(&page, &far, &began, nth, 0, &format!("@{}@", q.imm));
                         page.line(&format!("if {} {{ {} }}", test, out));
                         left.push(q.imm as usize);
                     } else {
@@ -648,7 +648,7 @@ impl Chip {
                         let to = match spell_one(&mut page, q, &when, &spot, &before, next) {
                             Then::To(to) => {
                                 left.push(to as usize);
-                                format!("{}", to)
+                                format!("@{}@", to)
                             }
                             Then::Away(to) => to,
                             Then::On => String::from("0"),
@@ -676,7 +676,7 @@ impl Chip {
                 continue;
             }
             if end.is_empty() {
-                let next = if leaves_there { format!("{} | LEFT", spot.slot) } else { format!("{}", spot.slot) };
+                let next = if leaves_there { format!("{} | LEFT", spot.slot) } else { format!("@{}@", spot.slot) };
                 end = leaves(&page, &spot.at(spot.begins), &before.at(before.begins), spot.nth, line, &next);
                 left.push(spot.slot);
             }
@@ -698,14 +698,20 @@ impl Chip {
             pages.push_str("    ");
             pages.push_str(end.strip_prefix("return ").unwrap_or(&end).trim_end_matches(';'));
             pages.push_str("\n}\n");
-            rows.push_str(&format!("    Piece {{ run: at_{:x}, last: {}, line: {}, push_at: {}, begins: &{:?} }},\n",
-                FLASH as usize + 2 * start, last, (FLASH >> 3) + (start as u32 >> 2), if page.pushes == 1 { page.push_at } else { 99 }, offsets));
+            rows.push_str(&format!("    Piece {{ run: at_{:x}, begins: &{:?}, last: {}, line: {}, slot: {}, push_at: {} }},\n",
+                FLASH as usize + 2 * start, offsets, last, (FLASH >> 3) + (start as u32 >> 2), start, if page.pushes == 1 { page.push_at } else { 99 }));
         }
-        let mut text = String::from("//! Made by the station `spell` from the firmware's image: see `spell.rs`. Don't edit it.\n\nuse crate::piece::{Piece, LEFT};\nuse crate::Chip;\n\n");
+        let mut text = String::from("//! Made by the station `spell` from the firmware's image: see `spell.rs`. Don't edit it.\n\nuse crate::piece::{Piece, KNOWN, LEFT};\nuse crate::Chip;\n\n");
         text.push_str(&format!("pub(crate) const IMAGE: u64 = {:#x};\npub(crate) const WAITS: u64 = {};\n\n", self.image(), waits));
         text.push_str(&format!("/// Where an instruction sets conditions for the next ones.\npub(crate) static SETS: [u16; {}] = {:?};\n\n", sets.len(), sets));
         text.push_str(&format!("pub(crate) static HEADS: [u16; {}] = {:?};\n\npub(crate) static PIECES: [Piece; {}] = [\n{}];\n", slots, heads, count, rows));
-        text.push_str(&pages);
+        // Between two of these signs stands a place that the program goes on at. If a piece begins there, its number saves looking for it.
+        for (k, part) in pages.split('@').enumerate() {
+            match part.parse::<usize>() {
+                Ok(slot) if k % 2 == 1 => text.push_str(&if slot < slots && heads[slot] != 0 { format!("{} | KNOWN", heads[slot] - 1) } else { format!("{}", slot) }),
+                _ => text.push_str(part),
+            }
+        }
         text
     }
 }

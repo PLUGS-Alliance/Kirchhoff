@@ -9,17 +9,22 @@ pub(crate) const LEFT: u32 = 1 << 31;
 /// No step of the rig ends inside a piece unless there is space for this many more stops.
 const SPARE: usize = 60;
 
+/// The next piece is known, and the rest of the number says which it is. Without this, it is a place in the program.
+pub(crate) const KNOWN: u32 = 1 << 30;
+
 /// One piece of the program.
 pub(crate) struct Piece {
     pub run: fn(&mut Chip) -> u32,
-    /// When its last instruction begins at the latest, counted from the first one's wait for the flash.
-    pub last: u64,
-    /// The line of the flash that it begins in.
-    pub line: u32,
-    /// Which of its instructions lets the stack grow. There is at most one.
-    pub push_at: u32,
     /// When each of its instructions begins. Only its end may depend on what happens in it.
     pub begins: &'static [u16],
+    /// When its last instruction begins, counted from the first one's wait for the flash.
+    pub last: u32,
+    /// The line of the flash that it begins in.
+    pub line: u32,
+    /// Where it begins, in half words.
+    pub slot: u32,
+    /// Which of its instructions lets the stack grow. There is at most one.
+    pub push_at: u32,
 }
 
 impl Chip {
@@ -47,56 +52,55 @@ impl Chip {
     /// Takes pieces one after the other, as long as each ends before the limit, or only a step of the rig ends inside it.
     ///
     /// It says whether `one` has to take what comes next.
+    #[inline(never)]
     pub(crate) fn fly(&mut self) -> bool {
         if self.clocks.waits() as u64 != WAITS {
             return false;
         }
-        let mut left = false;
-        let mut slot = self.r[PC].wrapping_sub(FLASH) >> 1;
-        while self.cycle < self.limit {
-            let Some(piece) = Chip::piece(slot) else {
+        let mut next = self.r[PC].wrapping_sub(FLASH) >> 1;
+        while self.cycle < self.limit && next & LEFT == 0 {
+            let which = if next & KNOWN != 0 { (next & !KNOWN) as usize } else { Chip::piece_at(next) };
+            let Some(piece) = PIECES.get(which) else {
                 break;
             };
             let start = if self.line == piece.line { self.cycle } else { self.cycle + WAITS };
-            if start + piece.last >= self.limit {
-                if start + piece.last >= self.stop || !self.may_pass() {
-                    break;
-                }
-                let next = self.pass_through(piece, start);
-                slot = next & !LEFT;
-                left = next & LEFT != 0;
-                if left {
-                    break;
-                }
-                continue;
-            }
-            self.from = self.cycle;
-            self.opened = start;
-            let next = (piece.run)(self);
-            slot = next & !LEFT;
-            left = next & LEFT != 0;
-            if left {
+            let last = start + piece.last as u64;
+            if last < self.limit {
+                self.from = self.cycle;
+                self.opened = start;
+                next = (piece.run)(self);
+            } else if last < self.stop && self.may_pass() {
+                next = self.pass_through(piece, start);
+            } else {
                 break;
             }
         }
+        let slot = if next & KNOWN == 0 {
+            next & !LEFT
+        } else if let Some(piece) = PIECES.get((next & !KNOWN) as usize) {
+            piece.slot
+        } else {
+            0
+        };
         self.r[PC] = FLASH.wrapping_add(slot << 1);
-        left
+        next & LEFT != 0
     }
 
+    /// Which piece begins at a place, or a number that is too large if none does.
     #[inline]
-    fn piece(slot: u32) -> Option<&'static Piece> {
+    fn piece_at(slot: u32) -> usize {
         match HEADS.get(slot as usize) {
-            Some(head) => PIECES.get((*head as usize).wrapping_sub(1)),
-            None => None,
+            Some(head) => (*head as usize).wrapping_sub(1),
+            None => usize::MAX,
         }
     }
 
     /// Whether a piece begins there that ends before the limit, so that `dash` can hand over to `fly`.
     #[inline]
     pub(crate) fn can_fly(&self, slot: usize, cycle: u64, limit: u64) -> bool {
-        self.native && self.clocks.waits() as u64 == WAITS && match Chip::piece(slot as u32) {
+        self.native && self.clocks.waits() as u64 == WAITS && match PIECES.get(Chip::piece_at(slot as u32)) {
             Some(piece) => {
-                let last = cycle + WAITS + piece.last;
+                let last = cycle + WAITS + piece.last as u64;
                 last < limit || last < self.stop && self.may_pass()
             }
             None => false,
@@ -109,6 +113,7 @@ impl Chip {
     }
 
     /// Runs a piece in which a step of the rig ends, and leaves the stop as it would have been there.
+    #[inline(never)]
     fn pass_through(&mut self, piece: &Piece, start: u64) -> u32 {
         let (from, first, deepest) = (self.cycle, self.instructions, self.lowest[0]);
         // No piece stores anything there.

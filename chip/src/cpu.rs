@@ -511,8 +511,8 @@ impl Chip {
     fn steps(&mut self) {
         while self.cycle < self.limit {
             let left = self.native && self.fly();
-            if self.cycle < self.limit && !left {
-                self.dash();
+            if self.cycle < self.limit && !left && self.dash() {
+                continue;
             }
             if self.cycle < self.limit {
                 self.began = self.cycle;

@@ -17,11 +17,12 @@ mod quick;
 mod spell;
 mod store;
 
+use std::simd::prelude::*;
 use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::Arc;
 use crate::ahead::Ahead;
 use crate::decode::{Op, FRESH};
-use crate::parts::{Adc, Clocks, Core, Node, Pads, Tap, Timer, Watchdog, FIVE};
+use crate::parts::{Adc, Clocks, Core, Nodes, Pads, Tap, Timer, Watchdog, FIVE};
 use crate::quick::Ready;
 use crate::store::{Programmer, ONCE_SIZE, PROGRAMMER};
 
@@ -169,9 +170,11 @@ pub struct Chip {
     common: u32,
     amp: u32,
     dog: Watchdog,
-    nodes: [Node; 8],
+    nodes: Nodes,
     /// How far a pin comes to what drives it in a time, for the times that came up last: see `follow`.
     fades: Vec<(u64, f64)>,
+    /// The same for all pins at once, with nothing on them.
+    rows: Vec<(u64, [f64; 8])>,
     dice: u64,
     /// What the pins drove when they were last worked out, whether something has changed since, and how often it did.
     shown: Out,
@@ -235,9 +238,10 @@ impl Chip {
             flash.push(0xFF);
         }
         let slots = flash.len() / 2;
-        let mut nodes = [parts::QUIET; 8];
+        let mut nodes = parts::QUIET;
         for k in 0..8 {
-            nodes[k] = Node { volts: 0.0, source: 0.0, ohms: sources[k].0, farads: sources[k].1, at: 0 };
+            nodes.ohms[k] = sources[k].0;
+            nodes.farads[k] = sources[k].1;
         }
         let mut chip = Chip {
             facts,
@@ -289,6 +293,7 @@ impl Chip {
             dog: parts::DOG,
             nodes,
             fades: vec![(0, 0.0); 16 * FADES],
+            rows: vec![(0, [0.0; 8]); FADES],
             dice: 1,
             shown: NOTHING,
             stale: true,
@@ -390,16 +395,14 @@ impl Chip {
     pub fn drive(&mut self, pin: usize, volts: f64) {
         let now = self.now();
         self.follow(pin, now, 0.0);
-        self.nodes[pin].source = volts;
+        self.nodes.source[pin & 7] = volts;
     }
 
     /// Lets every pin that reads settle at what drives it.
     pub fn settle(&mut self) {
         let now = self.now();
-        for node in &mut self.nodes {
-            node.volts = node.source;
-            node.at = now;
-        }
+        self.nodes.volts = self.nodes.source;
+        self.nodes.at = [now; 8];
     }
 
     /// The femtoseconds since power came on at a count of cycles, at the clock of now.
@@ -414,25 +417,66 @@ impl Chip {
     /// How far it comes in a time depends on nothing but the time, the pin and whether the converter's capacitor is on it. The same few
     /// times come up over and over, so each is kept with the answer it gave.
     pub(crate) fn follow(&mut self, pin: usize, to: u64, more: f64) {
-        let node = &mut self.nodes[pin & 7];
-        if to <= node.at {
+        let pin = pin & 7;
+        if to <= self.nodes.at[pin] {
             return;
         }
-        let gap = to - node.at;
-        let row = ((pin & 7) * 2 + (more > 0.0) as usize) * FADES + (gap.wrapping_mul(0x9E37_79B9_7F4A_7C15) >> 56) as usize;
+        let gap = to - self.nodes.at[pin];
+        let row = (pin * 2 + (more > 0.0) as usize) * FADES + (gap.wrapping_mul(0x9E37_79B9_7F4A_7C15) >> 56) as usize;
         let mut kept = self.fades[row];
         if kept.0 != gap || self.careful {
-            let slow = node.ohms * (node.farads + more);
-            // A pin with nothing to slow it is where its source is, which no part of the way says exactly.
-            kept = (gap, if slow > 0.0 { 1.0 - (-(gap as f64 / FIVE) / slow).exp() } else { -1.0 });
+            kept = (gap, self.fade(pin, gap, more));
             self.fades[row] = kept;
         }
-        if kept.1 >= 0.0 {
-            node.volts += (node.source - node.volts) * kept.1;
-        } else {
-            node.volts = node.source;
+        let (volts, source) = (self.nodes.volts[pin], self.nodes.source[pin]);
+        self.nodes.volts[pin] = if kept.1 >= 0.0 { volts + (source - volts) * kept.1 } else { source };
+        self.nodes.at[pin] = to;
+    }
+
+    /// The part of the way to its source that a pin goes in a time. Less than 0 for a pin with nothing to slow it: it is where its source is,
+    /// which no part of the way says exactly.
+    #[cold]
+    #[inline(never)]
+    fn fade(&self, pin: usize, gap: u64, more: f64) -> f64 {
+        let slow = self.nodes.ohms[pin] * (self.nodes.farads[pin] + more);
+        if slow > 0.0 { 1.0 - (-(gap as f64 / FIVE) / slow).exp() } else { -1.0 }
+    }
+
+    /// Lets all the pins that the rig drives follow their sources up to a time. Most of them stand where the rig last drove them, so all of
+    /// those go the same time, side by side.
+    pub(crate) fn follow_all(&mut self, to: u64) {
+        let lanes = if self.careful { 0 } else { self.ahead.lanes };
+        let at = Simd::<u64, 8>::from_array(self.nodes.at);
+        let level = at.simd_eq(Simd::splat(self.ahead.driven)).to_bitmask() & lanes;
+        for pin in self.ahead.pins {
+            if level >> (pin & 7) & 1 == 0 {
+                self.follow(pin, to, 0.0);
+            }
         }
-        node.at = to;
+        if level != 0 && to > self.ahead.driven {
+            let gap = to - self.ahead.driven;
+            let row = (gap.wrapping_mul(0x9E37_79B9_7F4A_7C15) >> 56) as usize;
+            if self.rows[row].0 != gap {
+                let mut all = [0.0; 8];
+                for pin in 0..8 {
+                    all[pin] = self.fade(pin, gap, 0.0);
+                }
+                self.rows[row] = (gap, all);
+            }
+            let share = Simd::<f64, 8>::from_array(self.rows[row].1);
+            let (volts, source) = (Simd::<f64, 8>::from_array(self.nodes.volts), Simd::<f64, 8>::from_array(self.nodes.source));
+            let goes = Mask::<i64, 8>::from_bitmask(level);
+            self.nodes.volts = goes.select(volts + (source - volts) * share, volts).to_array();
+            self.nodes.at = goes.select(Simd::splat(to), Simd::<u64, 8>::from_array(self.nodes.at)).to_array();
+        }
+        self.ahead.driven = to;
+    }
+
+    /// A converter's capacitor meets a pin, and shares what it still holds from the last channel.
+    #[inline]
+    pub(crate) fn meets(&mut self, pin: usize, k: usize, hold: f64) {
+        let pin = pin & 7;
+        self.nodes.volts[pin] = (self.nodes.volts[pin] * self.nodes.farads[pin] + self.adc[k].held * hold) / (self.nodes.farads[pin] + hold);
     }
 
     /// Runs on for so many seconds.
@@ -466,9 +510,9 @@ impl Chip {
         for word in &words[2..20] {
             add(*word);
         }
-        for node in &self.nodes {
-            add(node.volts.to_bits());
-            add(node.at);
+        for k in 0..8 {
+            add(self.nodes.volts[k].to_bits());
+            add(self.nodes.at[k]);
         }
         sum
     }

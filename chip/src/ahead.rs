@@ -92,6 +92,9 @@ pub struct Ahead {
     pub(crate) asked: Option<Debt>,
     /// What the probe wants to know of the processor at each stop.
     pub(crate) words: Vec<[u64; 20]>,
+    /// When the pins were last driven, and which they are, by their bits. None if one of them has nothing to slow it.
+    pub(crate) driven: u64,
+    pub(crate) lanes: u64,
     /// The femtoseconds in a step, and how many ticks were done at the last stop.
     stride: u64,
     pub(crate) told: u64,
@@ -101,7 +104,7 @@ impl Ahead {
     pub(crate) fn new() -> Ahead {
         Ahead {
             on: false, lost_way: false, hold: true, stops: Vec::new(), done: Vec::new(), wires: Vec::new(), pins: [0; 6], eye: 0, deeds: Vec::new(),
-            debt: None, asked: None, words: Vec::new(), stride: 0, told: 0,
+            debt: None, asked: None, words: Vec::new(), driven: 0, lanes: 0, stride: 0, told: 0,
         }
     }
 }
@@ -113,6 +116,15 @@ impl Chip {
         self.ahead.stride = stride;
         self.ahead.pins = pins;
         self.ahead.told = self.ticks;
+        self.ahead.lanes = 0;
+        for pin in pins {
+            self.ahead.lanes |= 1 << (pin & 7);
+        }
+        for pin in pins {
+            if self.nodes.ohms[pin & 7] * self.nodes.farads[pin & 7] <= 0.0 {
+                self.ahead.lanes = 0;
+            }
+        }
         self.ahead.done.clear();
         self.ahead.stops.clear();
         self.ahead.wires.clear();
@@ -225,10 +237,9 @@ impl Chip {
                 let Some(volts) = brought.next() else {
                     break;
                 };
+                self.follow_all(deed.when);
                 for k in 0..6 {
-                    let pin = self.ahead.pins[k] & 7;
-                    self.follow(pin, deed.when, 0.0);
-                    self.nodes[pin].source = volts[k];
+                    self.nodes.source[self.ahead.pins[k] & 7] = volts[k];
                 }
             } else {
                 self.work(deed);
@@ -268,17 +279,16 @@ impl Chip {
             Work::Meet => {
                 self.follow(deed.pin as usize, deed.when, 0.0);
                 let hold = self.facts.hold;
-                let node = &mut self.nodes[deed.pin as usize & 7];
-                node.volts = (node.volts * node.farads + self.adc[k].held * hold) / (node.farads + hold);
+                self.meets(deed.pin as usize, k, hold);
             }
             Work::Sample => {
                 self.follow(deed.pin as usize, deed.when, self.facts.hold);
-                let volts = self.nodes[deed.pin as usize & 7].volts;
+                let volts = self.nodes.volts[deed.pin as usize & 7];
                 self.sampled(k, volts, deed.item == 1);
             }
             Work::Amplified => {
                 self.follow(deed.pin as usize, deed.when, 0.0);
-                let volts = self.nodes[deed.pin as usize & 7].volts * deed.gain;
+                let volts = self.nodes.volts[deed.pin as usize & 7] * deed.gain;
                 self.sampled(k, volts, deed.item == 1);
             }
             Work::Keep => self.adc[k].results[deed.item as usize & 3] = self.adc[k].sum,

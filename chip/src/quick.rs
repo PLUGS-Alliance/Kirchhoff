@@ -351,15 +351,17 @@ impl Chip {
     }
 
     /// Takes stretches of plain instructions until the limit, and may stop inside one there. It stops in front of an instruction that isn't
-    /// plain.
-    pub(crate) fn dash(&mut self) {
+    /// plain, or where `fly` can go on, and says whether that is so.
+    #[inline(never)]
+    pub(crate) fn dash(&mut self) -> bool {
         if self.careful {
-            return;
+            return false;
         }
         let mut made = match self.ready.take() {
             Some(made) => made,
-            None => return,
+            None => return false,
         };
+        let mut flies = false;
         let (limit, waits) = (self.limit, self.clocks.waits() as u64);
         if made.waits as u64 != waits {
             made.clear(waits as u32);
@@ -703,6 +705,7 @@ impl Chip {
                 line = NO_LINE;
             }
             if self.can_fly(slot, cycle, limit) {
+                flies = true;
                 break;
             }
         }
@@ -712,6 +715,7 @@ impl Chip {
         self.cycle = cycle;
         self.began = began;
         self.instructions = self.instructions.wrapping_add(count);
+        flies
     }
 
     /// Whether the wall round the shut blocks lies wholly outside of a run of bytes.
