@@ -61,7 +61,7 @@ struct Rows {
 }
 
 /// The most that one scene adds to a table, in bytes, and to a log, in words.
-const LONGEST: (usize, usize) = (16 * 80, 48);
+const LONGEST: (usize, usize) = (1280, 48);
 
 impl Rows {
     /// Whether three more scenes have room.
