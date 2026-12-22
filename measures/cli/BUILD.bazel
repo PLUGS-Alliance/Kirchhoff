@@ -1,0 +1,13 @@
+load("@rattle//bazel:rules.bzl", "rattle_binary")
+
+# `measures nets|board|code|predict|words`: reads the files and prints what the `measures` crate finds.
+rattle_binary(
+    name = "measures_cli",
+    o3 = True,
+    visibility = ["//visibility:public"],
+    deps = [
+        "//measures",
+        "//pyjson",
+        "@rattle//library/std",
+    ],
+)

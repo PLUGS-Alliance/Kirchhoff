@@ -1,0 +1,29 @@
+load("//:live.bzl", "live_test")
+load("@rattle//bazel:rules.bzl", "rattle_library", "rattle_test")
+
+# Neutral measures of a net list, a routed board and a program, for information. Pure: it reads no file. The program is
+# in cli/, and the words are in measures.json.
+rattle_library(
+    name = "measures",
+    visibility = ["//visibility:public"],
+    deps = [
+        "//drawing",
+        "//json",
+        "//layout",
+        "//pyjson",
+        "@rattle//library/std",
+    ],
+)
+
+rattle_test(
+    name = "measures_test",
+    crate = ":measures",
+)
+
+# Every measure has its words and every word its measure (measures/cli, `words`).
+live_test(
+    name = "words_test",
+    args = ["words"],
+    data = ["measures.json"],
+    driver = "//measures/cli:measures_cli",
+)

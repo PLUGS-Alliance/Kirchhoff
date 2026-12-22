@@ -1,0 +1,442 @@
+{
+ "about": "Neutral measures of a net list, a routed board and a program. An agent may ask for them. None is scored, none is a limit, and less is not better: a design is judged on what a person, a home or the grid would notice. The words here are the ones that `measures` prints. `measures words` checks that every measure has an entry.",
+ "scored": false,
+ "sources": {
+  "holden-2019": {
+   "title": "Happy Holden, Calculating your PCB complexity and first pass yields, Altium, 5 November 2019",
+   "url": "https://resources.altium.com/p/calculating-your-pcb-complexity-first-pass-yields",
+   "read": "The page's text. Its three equations are pictures and were not read, so its index is not computed here.",
+   "says": "There is no standard for a board's complexity index: a maker picks the form that fits its own yields best. It is about bare boards passing electrical test, not about assembly."
+  },
+  "holden-fcc-2019": {
+   "title": "Happy Holden, Calculating your fabrication capability coefficients, Altium, 2 December 2019",
+   "url": "https://resources.altium.com/p/calculating-your-fabrication-capability-coefficients",
+   "read": "The page's text. Its tables are pictures and were not read.",
+   "says": "The coefficients are fitted to 10 to 15 boards that one shop runs, with 10 runs or more of each. Without such yields the index predicts nothing."
+  },
+  "bazeghi-2007": {
+   "title": "Bazeghi, Mesa-Martinez, Greskamp, Torrellas, Renau, Estimating design time for system circuits, VLSI-SoC 2007",
+   "url": "http://masc.soe.ucsc.edu/docs/vlsisoc07.pdf",
+   "read": "The abstract, the method's error measure, Table 4 and the evaluation, from the PDF's text.",
+   "says": "12 boards from two companies, 12 to 400 hours of layout each. The error of a forecast of the hours from one count (sigma of its logarithm): pins 0.45, parts 0.53, parts for each area 0.60, pins for each area 0.64, area under parts 0.75. Pins and parts together did no better than pins. A blend of small parts and densities, chosen on the same 12 boards, reached 0.33."
+  },
+  "rent-lanzerotti-2005": {
+   "title": "Lanzerotti, Fiorenza, Rand, Microminiature packaging and integrated circuitry: the work of E. F. Rent, IBM J. Res. & Dev. 49 (4/5), 2005",
+   "url": "https://ibm1401.computerhistory.org/Pics2/RentsRule1401-Lanzerotti-IBM2005.pdf",
+   "read": "Table 1 and the pages around it, from the PDF's text. Not the whole paper.",
+   "says": "Rent's rule: the pins that leave a block grow as a power of the gates in it. Exponents from 0.12 to 0.99 were found, 0.25 for boards and systems. It was made from computers' cards and frames and is used to forecast wire length on chips."
+  },
+  "rent-wikipedia": {
+   "title": "Rent's rule, Wikipedia, version of 12 March 2026",
+   "url": "https://en.wikipedia.org/wiki/Rent%27s_rule",
+   "read": "The page, by a web reader that reported on it.",
+   "says": "The rule bends for blocks of few parts (Stroobandt, 1999) and for the largest blocks. Halving again and again and counting what is cut is the usual way to find the exponent."
+  },
+  "crossing-wikipedia": {
+   "title": "Crossing number inequality, Wikipedia, version of 25 August 2026",
+   "url": "https://en.wikipedia.org/wiki/Crossing_number_inequality",
+   "read": "The page, by a web reader that reported on it.",
+   "says": "From Euler's formula, a graph of n points (3 or more) and e joins has at least e - 3n + 6 crossings."
+  },
+  "hopkins-hatton-2019": {
+   "title": "Hopkins, Hatton, Defect patterns and software metric correlations in a mature ubiquitous system, arXiv 1912.04014, 2019",
+   "url": "https://arxiv.org/pdf/1912.04014",
+   "read": "The abstract, the data's description, Tables 1 and 2, section 2.4 and the conclusions, from the PDF's text.",
+   "says": "30 years of defects in a numerical library in Fortran, 2181 routines. No one count explains more than about a quarter of the spread in defects: variables 0.253, executable lines 0.200, decisions 0.195 (adjusted R squared). They call each effectively useless as a predictor. Decisions and executable lines are almost interchangeable there (0.925)."
+  },
+  "landman-2015": {
+   "title": "Landman, Serebrenik, Bouwers, Vinju, Empirical analysis of the relationship between CC and SLOC in a large corpus of Java methods and C functions, J. Softw. Evol. and Proc.",
+   "url": "https://homepages.cwi.nl/~jurgenv/papers/JSEP-2015.pdf",
+   "read": "The summary, section 4.3, section 5.5 and the threats, from the PDF's text. Not the whole paper.",
+   "says": "17.6 million Java methods and 6.3 million C functions. Lines explain 0.40 and 0.44 of the spread in decisions (R squared), so for a longer function the count of decisions isn't only its length again. Sums over files make the two look more alike."
+  },
+  "chen-2019": {
+   "title": "Chen, An empirical investigation of correlation between code complexity and bugs, arXiv 1912.01142, 2019",
+   "url": "https://arxiv.org/pdf/1912.01142",
+   "read": "The whole paper, from the PDF's text.",
+   "says": "395 fixed bugs in six Java projects: Kendall's correlation of decisions with bugs is 0.064. On 35 larger bugs it is 0.080. It doesn't compare with lines of code."
+  },
+  "holzmann-p10": {
+   "title": "Holzmann, The Power of Ten: rules for developing safety critical code, NASA/JPL",
+   "url": "https://spinroot.com/gerard/pdf/P10.pdf",
+   "read": "The introduction and rules 1 to 6, from the PDF's text.",
+   "says": "Functions of about 60 lines at most, loops with a bound, no recursion. The reasons given are that people and tools can check such code more easily. No defect counts are given for them."
+  },
+  "own": {
+   "title": "Defined here",
+   "url": "measures/src",
+   "read": "The code is the definition. No outside source was looked for or used.",
+   "says": "A plain count."
+  }
+ },
+ "measures": [
+  {
+   "name": "parts",
+   "on": "nets",
+   "unit": "parts",
+   "means": "How many parts the list has. This is the plain size that every other measure is held against.",
+   "sources": [
+    "bazeghi-2007"
+   ],
+   "known_to_predict": "Hours of board layout, roughly: on 12 boards a forecast from the count alone was mostly within 0.41 to 2.39 times (90 %).",
+   "not_known_to_predict": "Whether the circuit works, is safe, or can be built. More parts can be the safer design: a second relay or a bleeder adds to the count."
+  },
+  {
+   "name": "nets",
+   "on": "nets",
+   "unit": "nets",
+   "means": "How many nets have at least one pin on them.",
+   "sources": [
+    "own"
+   ],
+   "known_to_predict": "Nothing that we have a source for.",
+   "not_known_to_predict": "Whether the circuit works, is safe, or can be built."
+  },
+  {
+   "name": "pins",
+   "on": "nets",
+   "unit": "pins",
+   "means": "How many pins are on a net. A pin left open isn't counted.",
+   "sources": [
+    "bazeghi-2007"
+   ],
+   "known_to_predict": "Hours of board layout, a little better than parts do: on 12 boards mostly within 0.47 to 2.09 times (90 %).",
+   "not_known_to_predict": "Whether the circuit works, is safe, or can be built."
+  },
+  {
+   "name": "pins_per_net",
+   "on": "nets",
+   "unit": "pins on a net",
+   "means": "Pins over nets.",
+   "sources": [
+    "own"
+   ],
+   "known_to_predict": "Nothing that we have a source for.",
+   "not_known_to_predict": "Whether the circuit works, is safe, or can be built."
+  },
+  {
+   "name": "widest_net",
+   "on": "nets",
+   "unit": "pins",
+   "means": "The pins on the net that has the most of them, often a ground.",
+   "sources": [
+    "own"
+   ],
+   "known_to_predict": "Nothing that we have a source for.",
+   "not_known_to_predict": "Whether the circuit works, is safe, or can be built. A ground that joins many pins is normal."
+  },
+  {
+   "name": "kinds",
+   "on": "nets",
+   "unit": "kinds of part",
+   "means": "How many different parts there are, told apart by type and value.",
+   "sources": [
+    "own"
+   ],
+   "known_to_predict": "Nothing that we have a source for. By its definition it is close to the number of lines to buy and reels to load.",
+   "not_known_to_predict": "Whether the circuit works, is safe, or can be built."
+  },
+  {
+   "name": "loops",
+   "on": "nets",
+   "unit": "loops",
+   "means": "How many loops the part-net graph has that don't follow from each other: joins less parts less nets, plus the pieces it falls into. A part joined twice to one net counts once.",
+   "sources": [
+    "own"
+   ],
+   "known_to_predict": "Nothing that we have a source for. It grows with size, so read it beside `parts`.",
+   "not_known_to_predict": "Whether the circuit works, is safe, or can be built."
+  },
+  {
+   "name": "flat",
+   "on": "nets",
+   "unit": "1 yes, 0 no",
+   "means": "Whether the part-net graph can be drawn with no two joins crossing, if the pins of a part could stand in any order. Tested, not estimated.",
+   "sources": [
+    "crossing-wikipedia"
+   ],
+   "known_to_predict": "Nothing that we have a source for on boards. If it is 1, only the order of the pins, the spacing rules and the places can force a way over another.",
+   "not_known_to_predict": "Whether a board routes on one side. Real parts have their pins in a fixed order, and a two-pin part can stand over a track, which this doesn't use."
+  },
+  {
+   "name": "jumps",
+   "on": "nets",
+   "unit": "joins",
+   "means": "The fewest joins that would have to go for the rest of the part-net graph to lie flat, as a range. The value is the upper end, from the best of several orders of joining. The lower end is the greater of two bounds from Euler's formula: at least 4 sides to a face between two sorts of point, and at least 3 once the points with two joins are taken out.",
+   "sources": [
+    "crossing-wikipedia"
+   ],
+   "known_to_predict": "Nothing that we have a source for on boards.",
+   "not_known_to_predict": "How many vias or layers a board needs. It isn't a count of crossings: one join that must go can cross many."
+  },
+  {
+   "name": "cut",
+   "on": "nets",
+   "unit": "nets",
+   "means": "The fewest nets found that run between two halves of the parts, when the halves differ by at most one part. A search, so the true least may be lower.",
+   "sources": [
+    "rent-wikipedia"
+   ],
+   "known_to_predict": "On chips, what is cut at each halving goes with wire length. On boards, nothing that we have a source for.",
+   "not_known_to_predict": "Whether the circuit works, is safe, or can be built. A board isn't laid out in two equal halves."
+  },
+  {
+   "name": "rent",
+   "on": "nets",
+   "unit": "exponent",
+   "means": "How fast the nets that leave a block grow with the parts in it (Rent's rule): the slope of one logarithm against the other over the blocks that repeated halving makes.",
+   "sources": [
+    "rent-lanzerotti-2005",
+    "rent-wikipedia"
+   ],
+   "known_to_predict": "Wire length on chips of thousands of gates or more.",
+   "not_known_to_predict": "Anything about a board of some tens of parts. The rule is known to bend for small blocks, and all of ours are small. Under 100 parts the answer is `not known`: at 35 to 45 parts nine of our designs gave exponents from -0.30 to 0.19, six of them below the least that the source lists, 0.12."
+  },
+  {
+   "name": "tracks",
+   "on": "board",
+   "unit": "tracks",
+   "means": "How many straight pieces of track there are.",
+   "sources": [
+    "own"
+   ],
+   "known_to_predict": "Nothing that we have a source for.",
+   "not_known_to_predict": "Whether the board works or can be made. One line drawn in two pieces counts twice."
+  },
+  {
+   "name": "track_mm",
+   "on": "board",
+   "unit": "mm",
+   "means": "The length of all tracks together. Plates are not counted.",
+   "sources": [
+    "own"
+   ],
+   "known_to_predict": "Nothing that we have a source for. Loss, voltage drop and noise depend on which track is long, not on the sum.",
+   "not_known_to_predict": "Whether the board works or can be made."
+  },
+  {
+   "name": "track_over_tree",
+   "on": "board",
+   "unit": "ratio",
+   "means": "The length of track over the length of the shortest tree of straight lines from pad to pad, over the nets that tracks alone join. Nets with a plate are left out. A track may branch between pads, so it can fall a little under 1.",
+   "sources": [
+    "own"
+   ],
+   "known_to_predict": "Nothing that we have a source for.",
+   "not_known_to_predict": "Whether a detour is bad. Spacing for safety and quiet returns both cost length."
+  },
+  {
+   "name": "bends",
+   "on": "board",
+   "unit": "bends",
+   "means": "How many places two tracks of a net meet at an angle, and no third.",
+   "sources": [
+    "own"
+   ],
+   "known_to_predict": "Nothing that we have a source for.",
+   "not_known_to_predict": "Whether the board works or can be made."
+  },
+  {
+   "name": "vias",
+   "on": "board",
+   "unit": "vias",
+   "means": "How many vias join the two sides.",
+   "sources": [
+    "own"
+   ],
+   "known_to_predict": "Nothing that we have a source for by itself. Holes are a term of the complexity indexes that board makers fit to their own yields.",
+   "not_known_to_predict": "Yield, without one factory's own figures."
+  },
+  {
+   "name": "holes",
+   "on": "board",
+   "unit": "holes",
+   "means": "Every drilled hole: vias, and pads with a drill, of the parts that stand on the board. Mounting holes aren't in the log.",
+   "sources": [
+    "holden-2019",
+    "holden-fcc-2019"
+   ],
+   "known_to_predict": "The yield of bare boards at electrical test, but only as part of an index that one factory has fitted to 10 boards or more of its own. We have no such figures.",
+   "not_known_to_predict": "Assembly faults. Any yield at a factory that we have no figures from."
+  },
+  {
+   "name": "drills",
+   "on": "board",
+   "unit": "sizes",
+   "means": "How many different sizes of drill there are.",
+   "sources": [
+    "own"
+   ],
+   "known_to_predict": "Nothing that we have a source for.",
+   "not_known_to_predict": "Yield or price, without one factory's own figures."
+  },
+  {
+   "name": "copper_sides",
+   "on": "board",
+   "unit": "sides",
+   "means": "2 if any track or plate is on the back, else 1.",
+   "sources": [
+    "holden-2019"
+   ],
+   "known_to_predict": "As `holes`: sides or layers are a term of the fitted indexes.",
+   "not_known_to_predict": "As `holes`."
+  },
+  {
+   "name": "part_share",
+   "on": "board",
+   "unit": "share of the board",
+   "means": "The area of the parts' outlines over the board's area. A part with no outline counts by the box around its pads.",
+   "sources": [
+    "bazeghi-2007"
+   ],
+   "known_to_predict": "Hours of board layout, poorly: on 12 boards the error of a forecast was 0.75 from the area under the parts and 0.60 from parts for each area, against 0.45 from pins. The share itself wasn't tried.",
+   "not_known_to_predict": "Whether the parts run cool or can be placed by a machine."
+  },
+  {
+   "name": "pads_per_cm2",
+   "on": "board",
+   "unit": "pads for each cm2",
+   "means": "The pads of the parts that stand on the board, over its area.",
+   "sources": [
+    "bazeghi-2007"
+   ],
+   "known_to_predict": "Hours of board layout, poorly on its own: its error on 12 boards was 0.64, against 0.45 for pins.",
+   "not_known_to_predict": "Assembly faults, or whether the board works."
+  },
+  {
+   "name": "joined_pads",
+   "on": "board",
+   "unit": "pads",
+   "means": "The pads that are on a net. A pin with two pads counts twice.",
+   "sources": [
+    "bazeghi-2007"
+   ],
+   "known_to_predict": "As `pins`.",
+   "not_known_to_predict": "As `pins`."
+  },
+  {
+   "name": "narrowest_mm",
+   "on": "board",
+   "unit": "mm",
+   "means": "The width of the narrowest track.",
+   "sources": [
+    "holden-2019"
+   ],
+   "known_to_predict": "As `holes`: the narrowest track is a term of the fitted indexes. A maker also states the least that it makes.",
+   "not_known_to_predict": "Whether a track carries its current. The board's own check does that."
+  },
+  {
+   "name": "lines",
+   "on": "code",
+   "unit": "lines",
+   "means": "Lines with something on them that isn't a comment. Left out: items under `#[cfg(test)]`, the contracts of a proved file and `macro_rules!`. This is the plain size that every other measure of code is held against.",
+   "sources": [
+    "hopkins-hatton-2019",
+    "landman-2015"
+   ],
+   "known_to_predict": "Defects, weakly: over 30 years of one library executable lines explained 0.200 of their spread.",
+   "not_known_to_predict": "Which function has the fault. 80 % of that library's routines never had one."
+  },
+  {
+   "name": "functions",
+   "on": "code",
+   "unit": "functions",
+   "means": "Functions with a body. In C, those at the outermost level.",
+   "sources": [
+    "own"
+   ],
+   "known_to_predict": "Nothing that we have a source for.",
+   "not_known_to_predict": "Faults."
+  },
+  {
+   "name": "longest_function",
+   "on": "code",
+   "unit": "lines",
+   "means": "The lines of the longest function, from its heading to its last brace.",
+   "sources": [
+    "holzmann-p10"
+   ],
+   "known_to_predict": "Nothing that we have a source for. NASA/JPL's rule of about 60 lines is a judgement about what a reader can check, with no defect counts.",
+   "not_known_to_predict": "Faults."
+  },
+  {
+   "name": "branches",
+   "on": "code",
+   "unit": "decisions",
+   "means": "Decisions: each `if`, `while` and `for`, each `&&` and `||` between conditions, each `?`, each arm of a `match` past the first, each guard on an arm, each `let ... else`; in C each `case`. An endless `loop` isn't one. This is McCabe's number less one for each function, plus Rust's `?`.",
+   "sources": [
+    "hopkins-hatton-2019",
+    "landman-2015",
+    "chen-2019"
+   ],
+   "known_to_predict": "Defects, weakly, and no better than lines do: 0.195 of their spread against 0.200 in one library over 30 years. In six Java projects Kendall's correlation with bugs was 0.064.",
+   "not_known_to_predict": "Faults, beyond what the length says. The two sources differ on whether it is only length again: almost so in one library, not for longer functions in 24 million."
+  },
+  {
+   "name": "nesting",
+   "on": "code",
+   "unit": "levels",
+   "means": "The deepest nesting of `if`, `else`, `match` and loops in each other. In C, only those with braces.",
+   "sources": [
+    "hopkins-hatton-2019"
+   ],
+   "known_to_predict": "Defects, very weakly: the deepest nesting explained 0.080 of their spread in one library over 30 years, against 0.200 for lines.",
+   "not_known_to_predict": "Faults."
+  },
+  {
+   "name": "states",
+   "on": "code",
+   "unit": "states",
+   "means": "The variants of every `enum`: the states that the program gives a name.",
+   "sources": [
+    "own"
+   ],
+   "known_to_predict": "Nothing that we have a source for.",
+   "not_known_to_predict": "How many states the program can be in. Numbers and flags hold states too, and nothing here sees them."
+  },
+  {
+   "name": "statics",
+   "on": "code",
+   "unit": "values",
+   "means": "The values that live as long as the program does (`static`).",
+   "sources": [
+    "hopkins-hatton-2019"
+   ],
+   "known_to_predict": "Defects, weakly: shared variables explained 0.125 of their spread in one library over 30 years, against 0.200 for lines.",
+   "not_known_to_predict": "Faults. In firmware, what an interrupt shares with a task has to be static."
+  },
+  {
+   "name": "program_bytes",
+   "on": "code",
+   "unit": "bytes",
+   "means": "The size of the built program, from a run of the firmware's bench.",
+   "sources": [
+    "own"
+   ],
+   "known_to_predict": "Whether it fits the chip's flash.",
+   "not_known_to_predict": "Faults."
+  },
+  {
+   "name": "longest_step_us",
+   "on": "code",
+   "unit": "us",
+   "means": "The longest control step seen when the chip's model ran the built program, each instruction taking the most that Arm's manual gives.",
+   "sources": [
+    "own"
+   ],
+   "known_to_predict": "Whether a step ends before the next is due, as far as the run went.",
+   "not_known_to_predict": "The worst case. Nothing here proves a bound, so a longer step may exist."
+  },
+  {
+   "name": "stack_used",
+   "on": "code",
+   "unit": "share of the stack",
+   "means": "How deep the fullest stack went in that run, over its size.",
+   "sources": [
+    "own"
+   ],
+   "known_to_predict": "Whether a stack runs over, as far as the run went.",
+   "not_known_to_predict": "The worst case. Nothing here proves a bound."
+  }
+ ]
+}
