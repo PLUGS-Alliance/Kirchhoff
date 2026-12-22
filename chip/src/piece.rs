@@ -1,7 +1,9 @@
 //! Runs the program by the pieces of it that `spell` wrote out as functions, for as long as there is nothing but plain instructions.
 
-use crate::native::{HEADS, IMAGE, PIECES, SETS, WAITS};
+use crate::decode::{Kind, FRESH};
+use crate::native::{HEADS, PIECES, WAITS};
 use crate::{Chip, FLASH, RAM};
+use std::sync::Arc;
 
 const PC: usize = 15;
 /// On top of the place where a piece ended: what comes next there is for `one`.
@@ -25,28 +27,75 @@ pub(crate) struct Piece {
     pub slot: u32,
     /// Which of its instructions lets the stack grow. There is at most one.
     pub push_at: u32,
+    /// A number for the instructions that it was made from.
+    pub sum: u64,
 }
 
 impl Chip {
-    /// A number for what the flash holds.
-    pub(crate) fn image(&self) -> u64 {
-        let mut sum = self.flash.len() as u64;
-        for byte in &self.flash {
-            sum = (sum ^ *byte as u64).wrapping_mul(0x100_0000_01B3).rotate_left(23);
+    /// A number for all that a piece is made from: so many instructions from a place on, as `spell` reads them.
+    pub(crate) fn sum_of(&mut self, start: usize, count: usize) -> u64 {
+        let mut sum = start as u64;
+        let mut add = |part: u64| sum = (sum ^ part).wrapping_mul(0x100_0000_01B3).rotate_left(23);
+        let mut slot = start;
+        for _ in 0..count {
+            let (list, next) = self.plain(slot);
+            add(list.len() as u64);
+            for q in &list {
+                add(q.imm as u64 | (q.what as u64) << 32 | (q.cost as u64) << 40);
+                add(q.d as u64 | (q.n as u64) << 8 | (q.m as u64) << 16 | (q.a as u64) << 24 | (q.by as u64) << 32);
+            }
+            let Some(next) = next else {
+                return 0;
+            };
+            add(next as u64);
+            slot = next as usize;
         }
         sum
     }
 
-    /// Whether the pieces were made from this image. Asked once, when a chip is made.
-    pub(crate) fn spelled(&mut self) -> bool {
-        let same = HEADS.len() == self.ops.len() && self.image() == IMAGE;
-        if same {
-            // A piece goes past an instruction that sets conditions for the next ones, and `one` may have to take one of those.
-            for slot in &SETS {
-                self.learn(*slot as usize, FLASH + 2 * *slot as u32);
+    /// Which of the pieces hold for this image: those whose instructions stand where they stood in the image that they were made from. Asked
+    /// once, when a chip is made. So a program with a change keeps the pieces that the change left alone.
+    pub(crate) fn spelled(&mut self) -> Arc<Vec<bool>> {
+        let mut sound = Vec::with_capacity(PIECES.len());
+        let mut sets = Vec::new();
+        for piece in &PIECES {
+            let (start, count) = (piece.slot as usize, piece.begins.len());
+            // A place that an instruction for conditions was read at tells the ones after it. What another piece read there must not count.
+            for op in self.ops.iter_mut().skip(start).take(2 * count + 8) {
+                *op = FRESH;
             }
+            let same = self.sum_of(start, count) == piece.sum;
+            if same {
+                for slot in start..self.ops.len().min(start + 2 * count) {
+                    if self.ops[slot].kind == Kind::It {
+                        sets.push(slot);
+                    }
+                }
+            }
+            sound.push(same);
         }
-        same
+        for op in &mut self.ops {
+            *op = FRESH;
+        }
+        // A piece goes past an instruction that sets conditions for the next ones, and `one` may have to take one of those.
+        for slot in sets {
+            self.learn(slot, FLASH + 2 * slot as u32);
+        }
+        Arc::new(sound)
+    }
+
+    /// How many of the pieces hold for this image, and how many there are.
+    pub fn pieces(&self) -> (usize, usize) {
+        (self.sound.iter().filter(|holds| **holds).count(), self.sound.len())
+    }
+
+    /// Whether a piece holds for this image.
+    #[inline]
+    fn holds(&self, which: usize) -> bool {
+        match self.sound.get(which) {
+            Some(holds) => *holds,
+            None => false,
+        }
     }
 
     /// Takes pieces one after the other, as long as each ends before the limit, or only a step of the rig ends inside it.
@@ -60,7 +109,7 @@ impl Chip {
         let mut next = self.r[PC].wrapping_sub(FLASH) >> 1;
         while self.cycle < self.limit && next & LEFT == 0 {
             let which = if next & KNOWN != 0 { (next & !KNOWN) as usize } else { Chip::piece_at(next) };
-            let Some(piece) = PIECES.get(which) else {
+            let Some(piece) = PIECES.get(which).filter(|_| self.holds(which)) else {
                 break;
             };
             let start = if self.line == piece.line { self.cycle } else { self.cycle + WAITS };
@@ -98,7 +147,8 @@ impl Chip {
     /// Whether a piece begins there that ends before the limit, so that `dash` can hand over to `fly`.
     #[inline]
     pub(crate) fn can_fly(&self, slot: usize, cycle: u64, limit: u64) -> bool {
-        self.native && self.clocks.waits() as u64 == WAITS && match PIECES.get(Chip::piece_at(slot as u32)) {
+        let which = Chip::piece_at(slot as u32);
+        self.native && self.clocks.waits() as u64 == WAITS && self.holds(which) && match PIECES.get(which) {
             Some(piece) => {
                 let last = cycle + WAITS + piece.last as u64;
                 last < limit || last < self.stop && self.may_pass()

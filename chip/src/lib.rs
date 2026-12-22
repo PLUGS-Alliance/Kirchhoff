@@ -142,6 +142,7 @@ pub struct Chip {
     /// Whether the program was spelled out as functions of this crate, and where the one that runs began, before and after its first wait for
     /// the flash.
     native: bool,
+    sound: Arc<Vec<bool>>,
     from: u64,
     opened: u64,
     /// How often `one` had to take each instruction, and then how often a stretch was made ready there, over all the chips that come of this
@@ -272,6 +273,7 @@ impl Chip {
             waits_for: 0,
             began: 0,
             native: false,
+            sound: Arc::new(Vec::new()),
             from: 0,
             opened: 0,
             taken: None,
@@ -314,7 +316,8 @@ impl Chip {
             stopped: false,
             lowest: [0xFFFF_FFFF; 2],
         };
-        chip.native = chip.spelled();
+        chip.sound = chip.spelled();
+        chip.native = chip.sound.contains(&true);
         chip.start();
         Ok(chip)
     }

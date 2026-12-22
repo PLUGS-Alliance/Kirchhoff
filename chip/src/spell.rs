@@ -4,10 +4,9 @@
 //! written. Both do the same to the chip. The functions are made from the very list that `dash` goes through, so a stretch ends and an
 //! instruction is left to `one` at the same places.
 //!
-//! What is spelled out holds for one image alone, and the chip compares: with any other image, or with one that something wrote to, it
-//! goes back to `dash`.
+//! Each function carries a number for the instructions that it was made from, and the chip compares: what stands elsewhere or reads otherwise
+//! in another image goes by `dash`, and so does all of an image that something wrote to.
 
-use crate::decode::Kind;
 use crate::quick::{Quick, What, SINK};
 use crate::{Chip, FLASH};
 
@@ -554,7 +553,6 @@ impl Chip {
         let mut rows = String::new();
         let mut heads = vec![0u32; slots];
         let mut count = 0;
-        let mut sets = Vec::new();
         // What no piece reaches, a jump by a table or an exception does. Its first instruction is then the first one that is left over.
         let mut covered = vec![false; slots];
         let mut over = 0;
@@ -588,9 +586,6 @@ impl Chip {
             loop {
                 let slot = spot.slot;
                 let (list, next) = self.plain(slot);
-                if slot < slots && self.ops[slot].kind == Kind::It && !sets.contains(&slot) {
-                    sets.push(slot);
-                }
                 let Some(next) = next else {
                     break;
                 };
@@ -683,6 +678,7 @@ impl Chip {
             count += 1;
             heads[start] = count;
             let last = offsets[offsets.len() - 1];
+            let sum = self.sum_of(start, offsets.len());
             pages.push_str(&format!("\nfn at_{:x}(c: &mut Chip) -> u32 {{\n", FLASH as usize + 2 * start));
             for k in 0..15 {
                 if page.read[k] {
@@ -698,12 +694,11 @@ impl Chip {
             pages.push_str("    ");
             pages.push_str(end.strip_prefix("return ").unwrap_or(&end).trim_end_matches(';'));
             pages.push_str("\n}\n");
-            rows.push_str(&format!("    Piece {{ run: at_{:x}, begins: &{:?}, last: {}, line: {}, slot: {}, push_at: {} }},\n",
-                FLASH as usize + 2 * start, offsets, last, (FLASH >> 3) + (start as u32 >> 2), start, if page.pushes == 1 { page.push_at } else { 99 }));
+            rows.push_str(&format!("    Piece {{ run: at_{:x}, begins: &{:?}, last: {}, line: {}, slot: {}, push_at: {}, sum: {:#x} }},\n",
+                FLASH as usize + 2 * start, offsets, last, (FLASH >> 3) + (start as u32 >> 2), start, if page.pushes == 1 { page.push_at } else { 99 }, sum));
         }
         let mut text = String::from("//! Made by the station `spell` from the firmware's image: see `spell.rs`. Don't edit it.\n\nuse crate::piece::{Piece, KNOWN, LEFT};\nuse crate::Chip;\n\n");
-        text.push_str(&format!("pub(crate) const IMAGE: u64 = {:#x};\npub(crate) const WAITS: u64 = {};\n\n", self.image(), waits));
-        text.push_str(&format!("/// Where an instruction sets conditions for the next ones.\npub(crate) static SETS: [u16; {}] = {:?};\n\n", sets.len(), sets));
+        text.push_str(&format!("pub(crate) const WAITS: u64 = {};\n\n", waits));
         text.push_str(&format!("pub(crate) static HEADS: [u16; {}] = {:?};\n\npub(crate) static PIECES: [Piece; {}] = [\n{}];\n", slots, heads, count, rows));
         // Between two of these signs stands a place that the program goes on at. If a piece begins there, its number saves looking for it.
         for (k, part) in pages.split('@').enumerate() {

@@ -582,6 +582,10 @@ pub fn bits(device: &Device, out: &str, size: usize, runs: usize, both: bool, fi
         // Not where only the time counts.
         booted.chip.probe = if both { Some(1) } else { None };
     }
+    if let Some(booted) = &plan.chip {
+        let (hold, all) = booted.chip.pieces();
+        say!("{} of the {} functions that the program was spelled out as hold for this image", hold, all);
+    }
     let plan = Arc::new(plan);
     let set = plan::settings(device, &plan)?;
     let mut dice = Dice::new(1);
