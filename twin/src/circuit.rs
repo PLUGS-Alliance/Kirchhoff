@@ -516,7 +516,7 @@ fn later(value: &Json, key: &str) -> Result<f64, String> {
 /// The island that lived longest in the trip station, as that station wrote it down.
 fn worst(out: &str) -> Result<(Case, f64), String> {
     let path = format!("{}/worst-island.json", out);
-    let text = match std::fs::read_to_string(&path) {
+    let text = match crate::kept::read_to_string(&path) {
         Ok(text) => text,
         Err(_) => return Err(format!("there is no {}: the station trip writes it, so run that first", path)),
     };
@@ -620,7 +620,7 @@ pub fn write(device: &Device, out: &str, short: bool, firmware: &str) -> Result<
             }
             save(out, &format!("{}-rig.txt", run.name), &rows)?;
         }
-        println!("{}: {} branches, parts {}", run.name, run.deck.branches.len(), run.deck.parts.join(" "));
+        say!("{}: {} branches, parts {}", run.name, run.deck.branches.len(), run.deck.parts.join(" "));
     }
     Ok(true)
 }

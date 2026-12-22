@@ -8,6 +8,9 @@
 //! `DEVICE.json:PROFILE` reads the file under one of its settings profiles, such as `devices/micro-inverter.json:hydro-quebec`.
 //! The station's findings then carry the profile's name, as `trip-hydro-quebec`, the first profile's too if it is named. See `profile.rs`.
 
+#[macro_use]
+mod kept;
+
 mod answer;
 mod build;
 mod circuit;
@@ -94,6 +97,8 @@ fn station(device: &Device, name: &str, out: &str, firmware: &str) -> Result<boo
         "trip-healthy-trace" => trip::healthy_traced(device, out, 10000, firmware),
         "trip-healthy-trace-quick" => trip::healthy_traced(device, out, 1000, firmware),
         "trip-island-trace" => trip::island_traced(device, out, firmware),
+        "trip-bits" => trip::bits(device, out, 1000, 192, firmware),
+        "trip-bits-few" => trip::bits(device, out, 1000, 16, firmware),
         _ => Err(format!("there is no station {}", name)),
     }
 }
@@ -129,7 +134,7 @@ fn main() {
     let result = match Device::parse(&text) {
         Ok(device) => match device.check() {
             Ok(_) => match profile::named(&device, &profile) {
-                Ok(device) => station(&device, &args[2], &out, &firmware),
+                Ok(device) => kept::through(&device, &args[2], &out, &firmware, station),
                 Err(fault) => Err(fault),
             },
             Err(faults) => Err(faults.join("\n")),

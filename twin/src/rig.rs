@@ -356,7 +356,8 @@ struct Mains {
 }
 
 impl Mains {
-    fn volts(&mut self, case: &Case, time: f64, h: f64) -> f64 {
+    /// With nothing `joined` to it, nobody reads its voltage, and it says 0. Its angle goes on all the same.
+    fn volts(&mut self, case: &Case, time: f64, h: f64, joined: bool) -> f64 {
         let (mut size, mut jump, mut more) = (1.0, 0.0, 0.0);
         match case.event {
             Event::Sags(start, long, part) => {
@@ -393,9 +394,13 @@ impl Mains {
             _ => {}
         }
         self.angle += self.hertz * h;
+        if !joined {
+            return 0.0;
+        }
         let turn = 2.0 * PI * (self.angle + jump);
-        size * case.volts * 1.4142135623730951
-            * (turn.sin() + case.fifth * (5.0 * turn).sin() + case.seventh * (7.0 * turn).sin()) + more
+        let fifth = if case.fifth == 0.0 { 0.0 } else { case.fifth * (5.0 * turn).sin() };
+        let seventh = if case.seventh == 0.0 { 0.0 } else { case.seventh * (7.0 * turn).sin() };
+        size * case.volts * 1.4142135623730951 * (turn.sin() + fifth + seventh) + more
     }
 }
 
@@ -714,7 +719,7 @@ impl Unit {
         if now {
             self.begin(plan, case, power, sun);
         }
-        if let Some(joined) = &self.chip {
+        if let Some(joined) = &mut self.chip {
             let order = joined.command(plan.top);
             self.command = Command { duty: self.command.duty, ..order };
         }
@@ -762,7 +767,7 @@ fn held(surge: &Option<Surge>, volts: f64, share: f64) -> f64 {
     if size < 0.7 * surge.knee {
         return volts;
     }
-    let steep = (surge.amps / 0.001).ln() / (surge.clamp / surge.knee).ln();
+    let steep = surge.steep;
     // v + share * i(v) = size. The curve bends one way only, so Newton's steps from above never overshoot.
     let mut v = size;
     for _ in 0..40 {
@@ -1092,7 +1097,7 @@ pub fn run_logged(plan: &Plan, set: &Settings, case: &Case, trace: bool, steps: 
         was = house.volts;
         for (unit, power, full) in &mut units {
             let sun = light(case, *full, time);
-            if let Some(joined) = &unit.chip {
+            if let Some(joined) = &mut unit.chip {
                 unit.command = joined.command(plan.top);
             } else if time >= unit.next_tick {
                 // The chip's timer reads the pins between two of the rig's steps, and not at the next of them.
@@ -1162,7 +1167,7 @@ pub fn run_logged(plan: &Plan, set: &Settings, case: &Case, trace: bool, steps: 
             }
         }
         for _ in 0..steps {
-            let source = mains.volts(case, time, h);
+            let source = mains.volts(case, time, h, closed);
             let volts = house.volts;
             let mut sent = 0.0;
             for (unit, power, full) in &mut units {

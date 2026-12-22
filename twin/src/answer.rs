@@ -21,7 +21,7 @@ pub struct Answer {
 
 impl Answer {
     pub fn open(path: &str) -> Result<Answer, String> {
-        let bytes = match std::fs::read(path) {
+        let bytes = match crate::kept::read(path) {
             Ok(bytes) => bytes,
             Err(_) => return Err(format!("there is no {}", path)),
         };
@@ -710,7 +710,7 @@ pub fn station(device: &Device, out: &str, short: bool, firmware: &str) -> Resul
     for (name, findings, rows) in &all {
         for finding in findings {
             pass = pass && finding.holds;
-            println!("  {:6} {} {}: {}", name, if finding.holds { "holds" } else { "FAILS" }, finding.name, finding.says);
+            say!("  {:6} {} {}: {}", name, if finding.holds { "holds" } else { "FAILS" }, finding.name, finding.says);
             text.push_str(&format!("    {{\"run\": \"{}\", \"moments\": {}, \"name\": \"{}\", \"holds\": {}, \"says\": \"{}\"}},\n", name, rows, finding.name, finding.holds, finding.says));
         }
     }
@@ -732,6 +732,6 @@ pub fn station(device: &Device, out: &str, short: bool, firmware: &str) -> Resul
     text.pop();
     text.push_str("\n  ]\n}\n");
     save(out, "circuit.json", &text)?;
-    println!("circuit: {}", if pass { "PASS" } else { "FAIL" });
+    say!("circuit: {}", if pass { "PASS" } else { "FAIL" });
     Ok(pass)
 }

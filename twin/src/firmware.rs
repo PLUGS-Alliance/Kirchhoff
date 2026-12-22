@@ -147,13 +147,13 @@ pub fn boot(device: &Device, firmware: &str) -> Result<bool, String> {
     let plan = plan::read(device)?;
     let booted = soc::load(device, &plan, firmware)?;
     let chip = &booted.chip;
-    println!(
+    say!(
         "{} ms: {} instructions, {} ticks at {} MHz, {} resets, the last tick {} us, hold {}", round(chip.seconds() * 1000.0, 2), chip.instructions,
         chip.ticks, round(chip.hertz() / 1.0e6, 1), chip.resets, round(chip.lasts(chip.last.done - chip.last.started) * 1.0e6, 2),
         chip.peek(booted.symbols.hold)
     );
     for note in &chip.notes {
-        println!("  note: {}", note);
+        say!("  note: {}", note);
     }
     Ok(!chip.lost && chip.notes.is_empty())
 }
@@ -610,7 +610,7 @@ pub fn station(device: &Device, out: &str, firmware: &str) -> Result<bool, Strin
             faults.push(format!("the stack of {} is used up to {} of {} bytes", name, used, size));
         }
     }
-    let image = match std::fs::read(&format!("{}/firmware.bin", firmware)) {
+    let image = match crate::kept::read(&format!("{}/firmware.bin", firmware)) {
         Ok(image) => image.len(),
         Err(_) => 0,
     };
@@ -637,19 +637,19 @@ pub fn station(device: &Device, out: &str, firmware: &str) -> Result<bool, Strin
         all.push(most(&["part:T1"], &format!("{}: longest that a switch at the panel stays on", name), *held * 1.0e6, bears * 1.0e6, "us"));
     }
     note(out, "firmware", pass, &format!("the longest run of the control's interrupt takes {} us, and {} of {} ticks gave other orders than the proved code", round(calm.longest * 1.0e6, 2), calm.odd, calm.ticks), &all)?;
-    println!(
+    say!(
         "{}: the program waits {} s before it feeds the wires, and its longest tick takes {} of {} us.", if pass { "PASS" } else { "FAIL" },
         round(came.unwrap_or(0.0), 1), round(calm.longest * 1.0e6, 2), round(booted.most_busy * 1.0e6, 1)
     );
-    println!("  {} bytes of flash, {} ticks, {} unlike the proved code beside it", image, calm.ticks, calm.odd);
+    say!("  {} bytes of flash, {} ticks, {} unlike the proved code beside it", image, calm.ticks, calm.odd);
     for (name, took, held, coils) in &harms {
-        println!("  {}: drivers off within {} ms, both relays' coils within {} ms, a switch on for {} us of the {} us that the transformer bears", name, round(*took * 1000.0, 3), round(*coils * 1000.0, 3), round(*held * 1.0e6, 1), round(bears * 1.0e6, 1));
+        say!("  {}: drivers off within {} ms, both relays' coils within {} ms, a switch on for {} us of the {} us that the transformer bears", name, round(*took * 1000.0, 3), round(*coils * 1000.0, 3), round(*held * 1.0e6, 1), round(bears * 1.0e6, 1));
     }
     for (name, used, size) in &stacks {
-        println!("  stack of {}: {} of {} bytes", name, used, size);
+        say!("  stack of {}: {} of {} bytes", name, used, size);
     }
     for fault in &faults {
-        println!("  fault: {}", fault);
+        say!("  fault: {}", fault);
     }
     let mut text = format!("{{\n  \"pass\": {},\n", pass);
     for (name, value) in &rows {
@@ -717,7 +717,7 @@ pub fn film_wait(device: &Device, out: &str, firmware: &str) -> Result<bool, Str
     let mut faults = Vec::new();
     quiet.joined.seen.judge(&booted, &mut faults);
     match ran {
-        Some(at) => println!("power on at 0 s, the drivers run at {} s, {} changes of the pins, {} ticks", round(at, 3), rows.len(), quiet.joined.seen.ticks),
+        Some(at) => say!("power on at 0 s, the drivers run at {} s, {} changes of the pins, {} ticks", round(at, 3), rows.len(), quiet.joined.seen.ticks),
         None => faults.push(String::from("the drivers never ran")),
     }
     save(out, "wait-pins.csv", &pin_text(&rows))?;
@@ -784,7 +784,7 @@ fn filmed<F: Fn(&mut rig::Case)>(device: &Device, firmware: &str, ends: f64, tra
     if done.tripped.is_some() {
         faults.push(String::from("the program let go"));
     }
-    println!("{} s: {} changes of the pins, {} ticks, the drivers first ran at {} s", round(ends, 2), done.pins.len(), done.chip.ticks, match done.began {
+    say!("{} s: {} changes of the pins, {} ticks, the drivers first ran at {} s", round(ends, 2), done.pins.len(), done.chip.ticks, match done.began {
         Some(at) => round(at, 4),
         None => String::from("no"),
     });

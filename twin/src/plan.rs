@@ -88,6 +88,8 @@ pub struct Surge {
     pub clamp: f64,
     pub amps: f64,
     pub farads: f64,
+    /// How steeply its current goes up with the voltage: the exponent of the curve through 1 mA at the knee and `amps` at the clamp.
+    pub steep: f64,
 }
 
 pub struct Rules {
@@ -415,11 +417,15 @@ fn surge(device: &Device, outlet: bool) -> Result<Option<Surge>, String> {
         if here && device.has(&at("knee")) && device.has(&at("clamp_amps")) {
             // A catalogue can give the least, the nominal and the greatest.
             let knee = if device.has(&at("knee.nominal")) { at("knee.nominal") } else { at("knee") };
+            let knee = device.si(&knee, Quantity::Voltage)?;
+            let clamp = device.si(&at("clamp"), Quantity::Voltage)?;
+            let amps = device.si(&at("clamp_amps"), Quantity::Current)?;
             return Ok(Some(Surge {
-                knee: device.si(&knee, Quantity::Voltage)?,
-                clamp: device.si(&at("clamp"), Quantity::Voltage)?,
-                amps: device.si(&at("clamp_amps"), Quantity::Current)?,
+                knee,
+                clamp,
+                amps,
                 farads: if device.has(&at("farads")) { device.si(&at("farads"), Quantity::Capacitance)? } else { 0.0 },
+                steep: (amps / 0.001).ln() / (clamp / knee).ln(),
             }));
         }
     }

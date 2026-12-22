@@ -27,15 +27,21 @@ pub struct Seen {
     pub lost: bool,
     /// The lowest address that the handlers' stack reached.
     pub deepest: u32,
+    /// The instructions that the chip took, from its start on.
+    pub steps: u64,
+    /// All of the chip's states on the way, if the run was asked for them.
+    pub mark: u64,
 }
 
 pub const UNSEEN: Seen =
-    Seen { ticks: 0, odd: 0, late: 0, longest: 0.0, notes: 0, resets: 0, lost: false, deepest: 0xFFFF_FFFF };
+    Seen { steps: 0, mark: 0, ticks: 0, odd: 0, late: 0, longest: 0.0, notes: 0, resets: 0, lost: false, deepest: 0xFFFF_FFFF };
 
 impl Seen {
     /// Puts another run's numbers to these.
     pub fn add(&mut self, other: &Seen) {
         self.ticks += other.ticks;
+        self.steps += other.steps;
+        self.mark = self.mark.rotate_left(7) ^ other.mark;
         self.odd += other.odd;
         self.late += other.late;
         self.notes += other.notes;
@@ -168,6 +174,8 @@ pub struct Joined {
     pub fresh: bool,
     /// Set if the chip did something on purpose that the code beside it knows nothing of.
     pub apart: bool,
+    /// The last order that `command` worked out, for which state of the pins, and with which count for a whole period.
+    known: Option<(u64, u32, Command)>,
 }
 
 /// What the twin knows of the chip, from the device file.
@@ -224,12 +232,12 @@ pub fn load(device: &Device, plan: &Plan, folder: &str) -> Result<Booted, String
 /// The same, with any link at the header, or none.
 pub fn load_with(device: &Device, plan: &Plan, folder: &str, held: [Option<bool>; 2]) -> Result<Booted, String> {
     let path = format!("{}/firmware.bin", folder);
-    let image = match std::fs::read(&path) {
+    let image = match crate::kept::read(&path) {
         Ok(image) => image,
         Err(_) => return Err(format!("couldn't read {}. //firmware_build:build makes it", path)),
     };
     let path = format!("{}/symbols.json", folder);
-    let text = match std::fs::read_to_string(&path) {
+    let text = match crate::kept::read_to_string(&path) {
         Ok(text) => text,
         Err(_) => return Err(format!("couldn't read {}", path)),
     };
@@ -284,7 +292,7 @@ impl Joined {
         let ticks = chip.ticks;
         let mut joined = Joined {
             chip, beside: booted.beside, set: *set, symbols: booted.symbols, reads: booted.reads, warm: booted.warm, step: booted.step, ticks,
-            seen: UNSEEN, fresh: false, apart: false,
+            seen: UNSEEN, fresh: false, apart: false, known: None,
         };
         // The sun gives a part of the rated power. The firmware has no tracker yet, so the twin sets it. Before the program
         // has started, there is nothing to set.
@@ -318,6 +326,8 @@ impl Joined {
         self.seen.late = self.chip.late;
         self.seen.resets = self.chip.resets;
         self.seen.deepest = self.chip.deepest();
+        self.seen.steps = self.chip.instructions;
+        self.seen.mark = self.chip.probe.unwrap_or(0);
     }
 
     fn compare(&mut self, tick: &Tick) {
@@ -345,7 +355,22 @@ impl Joined {
     }
 
     /// What the pins order now, in the words of the control code. The two switches at the panel count together.
-    pub fn command(&self, top: u32) -> Command {
+    pub fn command(&mut self, top: u32) -> Command {
+        let turned = self.chip.turned();
+        if let (Some(now), Some((then, with, order))) = (turned, self.known) {
+            if now == then && with == top {
+                return order;
+            }
+        }
+        let order = self.ordered(top);
+        self.known = match turned {
+            Some(now) => Some((now, top, order)),
+            None => None,
+        };
+        order
+    }
+
+    fn ordered(&self, top: u32) -> Command {
         let out = self.chip.out();
         let (ahead, back) = (out.legs[0] && out.legs[3], out.legs[1] && out.legs[2]);
         Command {

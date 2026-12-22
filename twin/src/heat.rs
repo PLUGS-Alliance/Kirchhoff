@@ -117,7 +117,7 @@ fn read_with(device: &Device, out: &str, list: &str) -> Result<Set, String> {
     let share = |name: &str| device.si(&format!("box.{}", name), Quantity::Share);
     let mut losses = Vec::new();
     let path = format!("{}/{}", out, list);
-    let text = match std::fs::read_to_string(&path) {
+    let text = match crate::kept::read_to_string(&path) {
         Ok(text) => text,
         Err(_) => return Err(format!("there is no {}: run the station {} first", path, if of(device)? == Rig::SwitchedLoad { "load" } else { "circuit" })),
     };
@@ -862,12 +862,12 @@ pub fn station(device: &Device, out: &str) -> Result<bool, String> {
         // A grade reads this file. Without it a plug that is too hot would read as one that nobody tried.
         let over = all.iter().filter(|one| !one.holds()).count();
         note(out, "heat", holds, &format!("{} of {} parts are over their ceiling at the rated current", over, all.len()), &all)?;
-        println!("heat: {}", if holds { "PASS. The proved check takes every temperature, and each part is below its ceiling" } else { "FAIL" });
+        say!("heat: {}", if holds { "PASS. The proved check takes every temperature, and each part is below its ceiling" } else { "FAIL" });
         return Ok(holds);
     }
     let slow = once(device, out, "slow clamp diodes", "losses.json", "heat")?;
     let quick = once(device, out, "quick clamp diodes", "losses-clamp.json", "heat-clamp")?;
-    println!("heat: {}", if slow && quick { "PASS. The proved check takes every temperature, and each part is below its ceiling" } else { "FAIL" });
+    say!("heat: {}", if slow && quick { "PASS. The proved check takes every temperature, and each part is below its ceiling" } else { "FAIL" });
     Ok(slow && quick)
 }
 
@@ -880,15 +880,15 @@ fn judged(device: &Device, out: &str, title: &str, list: &str, name: &str) -> Re
     let drawn = replay(out)?;
     let design = drawn.design()?;
     let set = read_with(device, out, list)?;
-    println!("  with {}:", title);
+    say!("  with {}:", title);
     let found = run(device, design, &set, Spoiled::No)?;
-    println!("  {} points and {} joints: {} W go in and {} W come out, with the air at {} degC", found.nodes, found.joints, round(found.lost, 2), round(found.out, 2), round(set.air - ZERO, 0));
-    println!("  the box's floor is at {} degC, its lid at {}, and the board at {} at most", round(found.floor - ZERO, 1), round(found.lid - ZERO, 1), round(found.board - ZERO, 1));
+    say!("  {} points and {} joints: {} W go in and {} W come out, with the air at {} degC", found.nodes, found.joints, round(found.lost, 2), round(found.out, 2), round(set.air - ZERO, 0));
+    say!("  the box's floor is at {} degC, its lid at {}, and the board at {} at most", round(found.floor - ZERO, 1), round(found.lid - ZERO, 1), round(found.board - ZERO, 1));
     let mut text = String::from("{\n");
     let mut all = Vec::new();
     for (name, watts, hot, ceiling) in &found.parts {
         all.push(most(&[&format!("part:{}", name)], "temperature inside", *hot - ZERO, *ceiling - ZERO, "degC"));
-        println!("  {:4} {:>6} W  {:>6} degC inside, and {} at most", name, round(*watts, 2), round(*hot - ZERO, 1), round(*ceiling - ZERO, 0));
+        say!("  {:4} {:>6} W  {:>6} degC inside, and {} at most", name, round(*watts, 2), round(*hot - ZERO, 1), round(*ceiling - ZERO, 0));
         text.push_str(&format!("  \"{}\": {{\"watts\": {}, \"celsius\": {}, \"ceiling\": {}}},\n", name, round(*watts, 4), round(*hot - ZERO, 2), round(*ceiling - ZERO, 0)));
     }
     let balanced = (found.out - found.lost).abs() < 0.001 * found.lost;
@@ -898,11 +898,11 @@ fn judged(device: &Device, out: &str, title: &str, list: &str, name: &str) -> Re
     match &found.verdict {
         Ok(_) if balanced => Ok((true, all)),
         Ok(_) => {
-            println!("  FAILS: what goes in doesn't come out");
+            say!("  FAILS: what goes in doesn't come out");
             Ok((false, all))
         }
         Err(fault) => {
-            println!("  FAILS: {}", fault);
+            say!("  FAILS: {}", fault);
             Ok((false, all))
         }
     }
@@ -936,7 +936,7 @@ pub fn deck(device: &Device, out: &str) -> Result<bool, String> {
     }
     text.push_str("\n.tran 1 200\n.end\n");
     save(&format!("{}/heat", out), "heat.cir", &text)?;
-    println!("heat-deck: {} joints", found.net.joints.len());
+    say!("heat-deck: {} joints", found.net.joints.len());
     Ok(true)
 }
 
@@ -958,7 +958,7 @@ pub fn answer(device: &Device, out: &str) -> Result<bool, String> {
         k += 1;
     }
     let holds = worst < 0.01;
-    println!("heat-answer: {}. {} parts are within {} K of ngspice, the farthest {}", if holds { "PASS" } else { "FAIL" }, found.insides.len(), round(worst, 4), at);
+    say!("heat-answer: {}. {} parts are within {} K of ngspice, the farthest {}", if holds { "PASS" } else { "FAIL" }, found.insides.len(), round(worst, 4), at);
     Ok(holds)
 }
 
@@ -1011,9 +1011,9 @@ pub fn planted(device: &Device, out: &str) -> Result<bool, String> {
             sound += 1;
             alarms += if refused.is_some() { 1 } else { 0 };
         }
-        println!("  {} {}: {}", if refused.is_some() == bad { "right" } else { "WRONG" }, name, refused.unwrap_or(String::from("passed")));
+        say!("  {} {}: {}", if refused.is_some() == bad { "right" } else { "WRONG" }, name, refused.unwrap_or(String::from("passed")));
     }
     let score = 1.0 - missed as f64 / faulty as f64 - alarms as f64 / sound as f64;
-    println!("heat-planted: missed {} of {}, refused {} of {} sound ones, score {:.3}", missed, faulty, alarms, sound, if score > 0.0 { score } else { 0.0 });
+    say!("heat-planted: missed {} of {}, refused {} of {} sound ones, score {:.3}", missed, faulty, alarms, sound, if score > 0.0 { score } else { 0.0 });
     Ok(missed == 0)
 }

@@ -15,6 +15,49 @@ rattle_binary(
         "//drawing",
         "//json",
         "//layout",
+        "//sha256",
+        "//units",
+        "@rattle//library/std",
+    ],
+)
+
+# Trials of build settings (sim-speed). Not used by any run.
+rattle_binary(
+    name = "twin.whole",
+    root = "src/main.rs",
+    o3 = True,
+    whole_program = True,
+    proved = False,
+    deps = [
+        "//board",
+        "//chip",
+        "//circuit",
+        "//control",
+        "//device",
+        "//drawing",
+        "//json",
+        "//layout",
+        "//sha256",
+        "//units",
+        "@rattle//library/std",
+    ],
+)
+
+rattle_binary(
+    name = "twin.quickbuild",
+    root = "src/main.rs",
+    o3 = True,
+    proved = False,
+    deps = [
+        "//board",
+        "//chip",
+        "//circuit",
+        "//control",
+        "//device",
+        "//drawing",
+        "//json",
+        "//layout",
+        "//sha256",
         "//units",
         "@rattle//library/std",
     ],

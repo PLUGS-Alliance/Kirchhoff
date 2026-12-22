@@ -273,14 +273,14 @@ pub fn station(device: &Device, out: &str) -> Result<bool, String> {
     let design = drawn.design()?;
     match api::try_schematic(design) {
         Ok(sound) => {
-            println!(
+            say!(
                 "schematic: PASS. {} parts, {} nets, {} pins' voltages checked against their limits",
                 design.parts.len(), design.nets.len(), sound.voltages.checked
             );
             Ok(true)
         }
         Err(fault) => {
-            println!("schematic: FAIL. {}", fault);
+            say!("schematic: FAIL. {}", fault);
             Ok(false)
         }
     }

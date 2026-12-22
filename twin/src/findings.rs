@@ -58,9 +58,9 @@ pub fn report(out: &str, station: &str, says: &str, all: &Vec<Finding>, figures:
         rows.push(one.written());
     }
     write(out, station, if pass { "pass" } else { "fail" }, says, &rows, figures)?;
-    println!("{}: {}", if pass { "PASS" } else { "FAIL" }, says);
+    say!("{}: {}", if pass { "PASS" } else { "FAIL" }, says);
     for one in all {
-        println!("  {} {}: {} {} ({} {}) on {}", if one.holds() { "holds" } else { "FAILS" }, one.what, round(one.value, 2), one.unit,
+        say!("  {} {}: {} {} ({} {}) on {}", if one.holds() { "holds" } else { "FAILS" }, one.what, round(one.value, 2), one.unit,
             if one.most { "at most" } else { "at least" }, round(one.limit, 2), one.on.join(" "));
     }
     Ok(pass)
@@ -77,7 +77,7 @@ pub fn note(out: &str, station: &str, pass: bool, says: &str, all: &Vec<Finding>
 
 /// For a design that has nothing which the station looks at.
 pub fn not_run(out: &str, station: &str, why: &str) -> Result<bool, String> {
-    println!("not run: {}", why);
+    say!("not run: {}", why);
     write(out, station, "not run", why, &Vec::new(), "")?;
     Ok(true)
 }

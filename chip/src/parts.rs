@@ -184,6 +184,21 @@ pub const ADC: Adc = Adc {
     next: NEVER, started: 0, aside: false,
 };
 
+/// Where a converter's channel comes from: a pin or the amplifier, with its gain, and for how many cycles it samples and converts.
+#[derive(Clone, Copy)]
+pub struct Tap {
+    known: bool,
+    /// Whether nothing is amiss with it, so that there is nothing to note.
+    clean: bool,
+    amplifies: bool,
+    pin: usize,
+    gain: f64,
+    wait: u64,
+    last: u64,
+}
+
+pub const UNTAPPED: Tap = Tap { known: false, clean: false, amplifies: false, pin: 0, gain: 0.0, wait: 0, last: 0 };
+
 /// Twice the cycles that each code of the sampling time stands for.
 const SAMPLING: [u64; 8] = [5, 13, 25, 49, 95, 185, 495, 1281];
 
@@ -211,31 +226,154 @@ impl Chip {
         self.two = TIMER;
         self.six = TIMER;
         self.adc = [ADC, ADC];
+        self.taps = [[UNTAPPED; 5]; 2];
         self.common = 0;
         self.amp = 0;
         self.dog = DOG;
         self.programmer = crate::store::PROGRAMMER;
         self.stopped = false;
         self.stuck = false;
+        self.stale = true;
     }
 
     /// When the next thing happens that isn't an instruction.
     pub(crate) fn plan(&mut self) {
         let mut soon = NEVER;
         for at in [
-            self.clocks.crystal_at, self.clocks.loop_at, self.core.beat_next, self.one.next, self.two.next, self.six.next,
-            self.adc[0].next, self.adc[1].next, self.dog.bites,
+            self.clocks.crystal_at, self.clocks.loop_at, self.core.beat_next, self.one.next, self.two.next, self.six.next, self.dog.bites,
         ] {
             if at < soon {
                 soon = at;
             }
         }
-        self.soon = soon;
+        self.others = soon;
+        self.plan_converters();
+    }
+
+    /// The same, where only the converters have moved on.
+    ///
+    /// A converter that takes the slow kind of conversion on its own, with nothing amiss, touches nothing that the program sees before
+    /// it reads one of the converter's registers. So the program needn't stop for it: see `catch_up`.
+    fn plan_converters(&mut self) {
+        let (one, two) = (self.adc[0].next, self.adc[1].next);
+        let first = if one < two { one } else { two };
+        self.soon = if first < self.others { first } else { self.others };
+        self.waits_for = if one == NEVER && two != NEVER { 1 } else { 0 };
+        let k = self.waits_for;
+        self.lazy = (one == NEVER) != (two == NEVER) && !self.adc[k].injected && self.tap(k).clean;
+        self.stop = if self.lazy { self.others } else { self.soon };
+        if self.stop < self.limit {
+            self.limit = self.stop;
+        }
+    }
+
+    /// Takes the conversions that were let wait up to a count of cycles.
+    ///
+    /// The noise comes from one row of numbers, so the order counts: each conversion has to come where it would have come if the program
+    /// had stopped for it. It would have stopped before the first instruction that begins at its time or later. `began` is when the last
+    /// one began, so what is due by then comes first, and what came due since comes with whatever else is due now.
+    pub(crate) fn catch_up(&mut self) {
+        if self.lazy && self.adc[self.waits_for].next <= self.began {
+            let k = self.waits_for;
+            let upto = self.began;
+            while self.adc[k].next <= upto {
+                self.convert(k);
+            }
+            self.plan_converters();
+        }
+    }
+
+    /// Goes on asleep up to a count of cycles, with nothing but conversions on the way. One that calls the program ends it.
+    pub(crate) fn doze(&mut self, upto: u64) {
+        while !self.core.look {
+            let (one, two) = (self.adc[0].next, self.adc[1].next);
+            let now = if one < two { one } else { two };
+            if now >= upto {
+                self.cycle = upto;
+                self.began = upto.wrapping_sub(1);
+                break;
+            }
+            self.cycle = now;
+            self.began = now;
+            if one <= now {
+                self.convert(0);
+            }
+            if two <= now {
+                self.convert(1);
+            }
+        }
+        self.plan_converters();
+    }
+
+    /// Where a converter's present channel comes from, worked out once for each of its places.
+    #[inline]
+    fn tap(&mut self, k: usize) -> Tap {
+        let adc = &self.adc[k];
+        let place = if adc.injected { adc.item as usize & 3 } else { 4 };
+        let tap = self.taps[k][place];
+        if tap.known { tap } else { self.find_tap(k, place) }
+    }
+
+    /// Whether a register has a say in where a converter's channel comes from: its order, its times, its clock, the amplifier, or
+    /// what port A's pins are set to.
+    pub(crate) fn moves_taps(at: u32) -> bool {
+        match at >> 8 {
+            0x500000 | 0x500001 => at & 255 >= 0x0C && at & 255 < 0x80,
+            0x500003 | 0x400103 => true,
+            _ => at == 0x4800_0000,
+        }
+    }
+
+    /// Forgets where the channels come from, after such a register was told something.
+    pub(crate) fn untap(&mut self) {
+        self.taps = [[UNTAPPED; 5]; 2];
+        self.plan_converters();
+    }
+
+    #[cold]
+    #[inline(never)]
+    fn find_tap(&mut self, k: usize, place: usize) -> Tap {
+        let channel = self.channel(k);
+        let code = if channel < 10 { self.adc[k].sample[0] >> (3 * channel) & 7 } else { self.adc[k].sample[1] >> (3 * (channel - 10)) & 7 };
+        let set = self.amp;
+        let amplifies = k == 0 && channel == 13;
+        let gain = match set >> 14 & 31 {
+            0 => 2.0,
+            1 => 4.0,
+            2 => 8.0,
+            3 => 16.0,
+            4 => 32.0,
+            5 => 64.0,
+            _ => 1.0,
+        };
+        let (pin, clean) = match self.behind(k, channel) {
+            Some(pin) => (pin, self.pads.mode[0] >> (2 * pin) & 3 == 3),
+            None => (1, amplifies && !(set & 1 == 0 || set >> 8 & 1 == 0 || set >> 5 & 3 != 2 || set >> 2 & 3 != 0 || set & 2 != 0)),
+        };
+        let tap = Tap { known: true, clean, amplifies, pin, gain, wait: SAMPLING[code as usize] * self.divider() / 2, last: 25 * self.divider() / 2 };
+        self.taps[k][place] = tap;
+        tap
+    }
+
+    /// Something may have to interrupt.
+    pub(crate) fn look(&mut self) {
+        self.core.look = true;
+        self.limit = 0;
     }
 
     /// Does what is due by now.
     pub(crate) fn events(&mut self) {
+        self.catch_up();
         let now = self.cycle;
+        if self.others > now {
+            for k in 0..2 {
+                while self.adc[k].next <= now {
+                    self.convert(k);
+                }
+            }
+            self.plan_converters();
+            return;
+        }
         if self.dog.bites <= now {
             self.reset(0x2000_0000);
             return;
@@ -253,16 +391,22 @@ impl Chip {
             self.core.beat_control |= 1 << 16;
             if self.core.beat_control & 2 != 0 {
                 self.core.beat = true;
-                self.core.look = true;
+                self.look();
             }
         }
         if self.one.next <= now {
             self.one.next += self.one.length();
-            self.one.used = self.one.wanted;
+            if self.one.used != self.one.wanted {
+                self.one.used = self.one.wanted;
+                self.stale = true;
+            }
         }
         if self.two.next <= now {
             self.two.next += self.two.length();
-            self.two.used = self.two.wanted;
+            if self.two.used != self.two.wanted {
+                self.two.used = self.two.wanted;
+                self.stale = true;
+            }
         }
         if self.six.next <= now {
             let at = self.six.next;
@@ -362,6 +506,52 @@ impl Chip {
 
     /// Takes a converter one step on: it starts to sample, it has sampled, or it has converted.
     fn convert(&mut self, k: usize) {
+        if self.adc[k].stage == 2 {
+            self.finish(k);
+            return;
+        }
+        let tap = self.tap(k);
+        if !tap.clean {
+            self.convert_amiss(k);
+            return;
+        }
+        let at = self.adc[k].next;
+        let when = self.at_cycle(at);
+        if self.adc[k].stage == 0 {
+            if !tap.amplifies {
+                // The capacitor meets the pin, and shares what it still holds from the last channel.
+                self.follow(tap.pin, when, 0.0);
+                let hold = self.facts.hold;
+                let node = &mut self.nodes[tap.pin & 7];
+                node.volts = (node.volts * node.farads + self.adc[k].held * hold) / (node.farads + hold);
+            }
+            self.adc[k].stage = 1;
+            self.adc[k].next = at + tap.wait;
+            return;
+        }
+        // The capacitor has stood on the pin since the sampling began, and both follow what drives the pin. The amplifier keeps it away.
+        self.follow(tap.pin, when, if tap.amplifies { 0.0 } else { self.facts.hold });
+        let volts = self.nodes[tap.pin & 7].volts;
+        self.sampled(k, if tap.amplifies { volts * tap.gain } else { volts }, at + tap.last);
+    }
+
+    /// The converter has sampled so many volts, and says its number at a count of cycles.
+    #[inline]
+    fn sampled(&mut self, k: usize, volts: f64, next: u64) {
+        let top = self.facts.reference;
+        let volts = if volts < 0.0 { 0.0 } else if volts > top { top } else { volts };
+        let exact = volts / top * 4096.0 + self.facts.noise * self.bell() + 0.5;
+        let code = if exact < 0.0 { 0 } else if exact > 4095.0 { 4095 } else { exact as u32 };
+        let adc = &mut self.adc[k];
+        adc.held = volts;
+        adc.sum += code;
+        adc.stage = 2;
+        adc.next = next;
+    }
+
+    /// The same in full, with all that can be amiss.
+    #[inline(never)]
+    fn convert_amiss(&mut self, k: usize) {
         let channel = self.channel(k);
         let divide = self.divider();
         let at = self.adc[k].next;
@@ -395,16 +585,13 @@ impl Chip {
                     0.0
                 },
             };
-            let top = self.facts.reference;
-            let volts = if volts < 0.0 { 0.0 } else if volts > top { top } else { volts };
-            self.adc[k].held = volts;
-            let exact = volts / top * 4096.0 + self.facts.noise * self.bell() + 0.5;
-            let code = if exact < 0.0 { 0 } else if exact > 4095.0 { 4095 } else { exact as u32 };
-            self.adc[k].sum += code;
-            self.adc[k].stage = 2;
-            self.adc[k].next = at + 25 * divide / 2;
-            return;
+            self.sampled(k, volts, at + 25 * divide / 2);
         }
+    }
+
+    /// The converter has converted: it goes on with the next, or it is done.
+    fn finish(&mut self, k: usize) {
+        let at = self.adc[k].next;
         let adc = &mut self.adc[k];
         adc.left -= 1;
         adc.stage = 0;
@@ -427,7 +614,7 @@ impl Chip {
             adc.aside = false;
             if allowed {
                 self.core.waiting |= 1 << 18;
-                self.core.look = true;
+                self.look();
             }
             if aside {
                 self.begin(k, at);
@@ -465,14 +652,16 @@ impl Chip {
 
     /// Near 0, mostly within 1 and never past 3.
     fn bell(&mut self) -> f64 {
-        let mut sum = 0.0;
+        // Whole numbers under 2^25 in all, so it makes no difference that they are added before they become a fraction.
+        let mut sum = 0u64;
         for _ in 0..3 {
             self.dice ^= self.dice << 13;
             self.dice ^= self.dice >> 7;
             self.dice ^= self.dice << 17;
             let word = self.dice.wrapping_mul(0x2545F4914F6CDD1D);
-            sum += (word >> 43) as f64 + (word >> 22 & 0x1F_FFFF) as f64 + (word >> 1 & 0x1F_FFFF) as f64;
+            sum = sum.wrapping_add((word >> 43).wrapping_add(word >> 22 & 0x1F_FFFF).wrapping_add(word >> 1 & 0x1F_FFFF));
         }
+        let sum = sum as u32 as f64;
         (sum / 2097152.0 - 4.5) / 1.5 * 1.7320508075688772
     }
 
@@ -571,7 +760,7 @@ impl Chip {
             self.clocks.config = self.clocks.config & !15 | 1 | 1 << 2;
             self.clocks.failed = true;
             self.core.failing = true;
-            self.core.look = true;
+            self.look();
             self.clock(self.facts.inner);
         } else {
             self.stopped = true;
@@ -766,6 +955,7 @@ impl Chip {
                     0x28 => self.pads.level[k] &= !value,
                     _ => return false,
                 }
+                self.stale = true;
                 self.watch_legs();
             }
             0x500000 | 0x500001 => return self.tell_adc((at >> 8 & 1) as usize, low, value),
@@ -851,7 +1041,7 @@ impl Chip {
                     4 => self.core.waiting |= bits,
                     _ => self.core.waiting &= !bits,
                 }
-                self.core.look = true;
+                self.look();
             }
             0xE000E4 => {
                 for k in 0..4 {
@@ -859,7 +1049,7 @@ impl Chip {
                         self.core.order[low as usize + k] = (value >> (8 * k) & 0xF0) as u8;
                     }
                 }
-                self.core.look = true;
+                self.look();
             }
             0xE000ED => {
                 match low {
@@ -873,7 +1063,7 @@ impl Chip {
                         if value >> 26 & 1 == 1 {
                             self.core.beat = true;
                         }
-                        self.core.look = true;
+                        self.look();
                     }
                     0x08 => self.core.vectors = value & !127,
                     0x0C => {
@@ -884,7 +1074,7 @@ impl Chip {
                     0x20 => {
                         self.core.switch_order = (value >> 16 & 0xF0) as u8;
                         self.core.beat_order = (value >> 24 & 0xF0) as u8;
-                        self.core.look = true;
+                        self.look();
                     }
                     0x10 | 0x14 | 0x1C | 0x24 | 0x28 | 0x2C | 0x88 => {}
                     0x94 => {
@@ -1071,6 +1261,7 @@ impl Chip {
 
     fn tell_timer(&mut self, which: u32, low: u32, value: u32) -> bool {
         let cycle = self.cycle;
+        self.stale = true;
         let timer = match which {
             0x40012C => &mut self.one,
             0x400000 => &mut self.two,

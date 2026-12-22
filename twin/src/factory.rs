@@ -28,7 +28,7 @@ pub struct Bit {
 /// The board as its edits made it, from the board check's log.
 pub fn replay(out: &str) -> Result<Drawn, String> {
     let path = format!("{}/board.jsonl", out);
-    let text = match std::fs::read_to_string(&path) {
+    let text = match crate::kept::read_to_string(&path) {
         Ok(text) => text,
         Err(_) => return Err(format!("there is no {}: run the board check first", path)),
     };
@@ -506,7 +506,7 @@ fn dashes(out: &mut Vec<Bit>, x0: i64, y0: i64, x1: i64, y1: i64, open: &Vec<Bit
 /// What is on disk, against the board and against what a board maker can make. It says what it measured.
 pub fn check(device: &Device, design: &Design, folder: &str) -> Result<Vec<String>, String> {
     let read = |name: &str| -> Result<String, String> {
-        match std::fs::read_to_string(&format!("{}/{}", folder, name)) {
+        match crate::kept::read_to_string(&format!("{}/{}", folder, name)) {
             Ok(text) => Ok(text),
             Err(_) => Err(format!("there is no {}", name)),
         }
@@ -638,7 +638,7 @@ pub fn station(device: &Device, out: &str) -> Result<bool, String> {
     let drawn = replay(out)?;
     let design = drawn.design()?;
     if let Some(fault) = judge(design) {
-        println!("factory: FAIL. The board isn't released: {}", fault);
+        say!("factory: FAIL. The board isn't released: {}", fault);
         return Ok(false);
     }
     let folder = format!("{}/factory", out);
@@ -646,13 +646,13 @@ pub fn station(device: &Device, out: &str) -> Result<bool, String> {
     match check(device, design, &folder) {
         Ok(said) => {
             for line in said {
-                println!("  {}", line);
+                say!("  {}", line);
             }
-            println!("factory: PASS. The files are in {}", folder);
+            say!("factory: PASS. The files are in {}", folder);
             Ok(true)
         }
         Err(fault) => {
-            println!("factory: FAIL. {}", fault);
+            say!("factory: FAIL. {}", fault);
             Ok(false)
         }
     }
@@ -801,15 +801,15 @@ pub fn planted(device: &Device, out: &str) -> Result<bool, String> {
             sound += 1;
             alarms += if refused { 1 } else { 0 };
         }
-        println!("  {} {}: {}", if refused == *bad { "right" } else { "WRONG" }, name, match verdict { Ok(_) => String::from("passed"), Err(fault) => fault });
+        say!("  {} {}: {}", if refused == *bad { "right" } else { "WRONG" }, name, match verdict { Ok(_) => String::from("passed"), Err(fault) => fault });
     }
     let score = 1.0 - missed as f64 / faulty as f64 - alarms as f64 / sound as f64;
-    println!("factory-planted: missed {} of {}, refused {} of {} sound ones, score {:.3}", missed, faulty, alarms, sound, if score > 0.0 { score } else { 0.0 });
+    say!("factory-planted: missed {} of {}, refused {} of {} sound ones, score {:.3}", missed, faulty, alarms, sound, if score > 0.0 { score } else { 0.0 });
     Ok(missed == 0)
 }
 
 fn text_of(folder: &str, name: &str) -> Result<String, String> {
-    match std::fs::read_to_string(&format!("{}/{}", folder, name)) {
+    match crate::kept::read_to_string(&format!("{}/{}", folder, name)) {
         Ok(text) => Ok(text),
         Err(_) => Err(format!("there is no {}", name)),
     }

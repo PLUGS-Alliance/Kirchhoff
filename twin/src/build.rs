@@ -286,7 +286,7 @@ pub fn search(device: &Device, seeds: &Vec<u64>, moves: usize, tries: usize, tur
         }
         n += 1;
     }
-    println!("  nets whose current sets their width, in mm:{}", wide);
+    say!("  nets whose current sets their width, in mm:{}", wide);
     // Each worker takes the next seed, until enough boards have all their joints.
     let cores = match thread::available_parallelism() {
         Ok(count) => count.get(),
@@ -314,7 +314,7 @@ pub fn search(device: &Device, seeds: &Vec<u64>, moves: usize, tries: usize, tur
                         }
                         found.push((routed.left(), pieces(&routed), mine[k], drawn, routed));
                     }
-                    Err(fault) => println!("  seed {}: {}", mine[k], fault),
+                    Err(fault) => say!("  seed {}: {}", mine[k], fault),
                 }
             }
         }));
@@ -340,7 +340,7 @@ pub fn search(device: &Device, seeds: &Vec<u64>, moves: usize, tries: usize, tur
         lay(&mut drawn, &routed)?;
         let fault = judge(drawn.design()?);
         {
-            println!("  seed {}: {}", seed, match &fault { Some(fault) => fault.as_str(), None => "released" });
+            say!("  seed {}: {}", seed, match &fault { Some(fault) => fault.as_str(), None => "released" });
         }
         if fault.is_none() {
             return Ok((drawn, None));
@@ -519,11 +519,11 @@ pub fn judged(out: &str) -> Result<bool, String> {
     let drawn = crate::factory::replay(out)?;
     match judge(drawn.design()?) {
         None => {
-            println!("board-judge: PASS");
+            say!("board-judge: PASS");
             Ok(true)
         }
         Some(fault) => {
-            println!("board-judge: FAIL. {}", fault);
+            say!("board-judge: FAIL. {}", fault);
             Ok(false)
         }
     }
@@ -539,7 +539,7 @@ pub fn kicad(out: &str) -> Result<bool, String> {
     super::trip::save(&folder, "board.kicad_pcb", &drawing::kicad::board(design, &released, &sound))?;
     super::trip::save(&folder, "board.kicad_dru", &drawing::kicad::rules(design))?;
     super::trip::save(&folder, "board.kicad_pro", &drawing::kicad::project(design))?;
-    println!("kicad: written to {}", folder);
+    say!("kicad: written to {}", folder);
     Ok(true)
 }
 
@@ -551,16 +551,16 @@ pub fn cooled(device: &Device, out: &str) -> Result<bool, String> {
 
 fn finish(device: &Device, out: &str, drawn: &mut Drawn) -> Result<bool, String> {
     let (holes, plates) = cool(device, drawn)?;
-    println!("  for the heat: {} plated holes under tabs, and {} plates of copper round them", holes, plates);
+    say!("  for the heat: {} plated holes under tabs, and {} plates of copper round them", holes, plates);
     super::trip::save(out, "board.jsonl", &drawn.log)?;
     super::trip::save(out, "board.svg", &drawing::view::draw(drawn.design()?, ""))?;
     match judge(drawn.design()?) {
         None => {
-            println!("board: PASS. Every distance, joint and width holds");
+            say!("board: PASS. Every distance, joint and width holds");
             Ok(true)
         }
         Some(fault) => {
-            println!("board: FAIL. {}", fault);
+            say!("board: FAIL. {}", fault);
             Ok(false)
         }
     }
@@ -622,7 +622,7 @@ pub fn station(device: &Device, out: &str, seeds: &Vec<u64>, tries: usize, turns
     super::trip::save(out, "board-routed.jsonl", &drawn.log)?;
     if let Some(fault) = fault {
         super::trip::save(out, "board.svg", &drawing::view::draw(drawn.design()?, ""))?;
-        println!("board: FAIL. {}", fault);
+        say!("board: FAIL. {}", fault);
         return Ok(false);
     }
     finish(device, out, &mut drawn)

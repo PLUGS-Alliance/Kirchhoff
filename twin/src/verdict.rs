@@ -5,6 +5,7 @@ use crate::plan::Plan;
 use crate::rig::{any_build, lived, plain, run, starts, Case, Dice, Event, Machine, Outcome, AS_DESIGNED};
 use crate::soc::{Seen, UNSEEN};
 use control::Settings;
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
 use std::thread;
 
@@ -74,96 +75,94 @@ fn event_time(case: &Case) -> f64 {
     starts(case.event, 0.0)
 }
 
-/// Runs every trial, several at a time. The order stays.
-pub fn run_all(plan: &Arc<Plan>, set: &Settings, trials: &Vec<Trial>) -> Vec<Found> {
-    let mut handles = Vec::new();
-    let mut k = 0;
-    while k < THREADS {
-        let plan = plan.clone();
-        let set = *set;
-        let mut mine = Vec::new();
-        let mut i = k;
-        while i < trials.len() {
-            mine.push(trials[i]);
-            i += THREADS;
-        }
-        handles.push(thread::spawn(move || {
-            let mut found = Vec::new();
-            for trial in mine {
-                let out = run(&plan, &set, &trial.case, false);
-                let took = match trial.case.event {
-                    Event::Opens(_) => lived(&trial.case, &out),
-                    _ => match out.tripped {
-                        Some(at) => {
-                            let start = event_time(&trial.case);
-                            let last = if out.last_power > at { out.last_power } else { at };
-                            Some(if last > start { last - start } else { 0.0 })
-                        }
-                        None => None,
-                    },
-                };
-                let early = match (out.tripped, trial.case.event) {
-                    (Some(_), Event::None) => true,
-                    (Some(at), _) => at < event_time(&trial.case),
-                    (None, _) => false,
-                };
-                found.push(Found {
-                    trial, took, early, distortion: out.distortion, peak: out.peak, link_peak: out.link_peak, sent: out.sent,
-                    chip: out.chip,
-                });
+/// What one trial came to.
+fn tried(plan: &Plan, set: &Settings, trial: Trial) -> Found {
+    let out = run(plan, set, &trial.case, false);
+    let took = match trial.case.event {
+        Event::Opens(_) => lived(&trial.case, &out),
+        _ => match out.tripped {
+            Some(at) => {
+                let start = event_time(&trial.case);
+                let last = if out.last_power > at { out.last_power } else { at };
+                Some(if last > start { last - start } else { 0.0 })
             }
-            found
-        }));
-        k += 1;
+            None => None,
+        },
+    };
+    let early = match (out.tripped, trial.case.event) {
+        (Some(_), Event::None) => true,
+        (Some(at), _) => at < event_time(&trial.case),
+        (None, _) => false,
+    };
+    Found {
+        trial, took, early, distortion: out.distortion, peak: out.peak, link_peak: out.link_peak, sent: out.sent, chip: out.chip,
     }
-    let mut parts = Vec::new();
-    for handle in handles {
-        match handle.join() {
-            Ok(part) => parts.push(part),
-            Err(never) => match never {},
-        }
-    }
-    let mut all = Vec::new();
-    let mut i = 0;
-    while i < trials.len() {
-        all.push(parts[i % THREADS][i / THREADS]);
-        i += 1;
-    }
-    all
 }
 
-/// Runs each of the cases, and gives all that came of it.
-pub fn each(plan: &Arc<Plan>, set: &Settings, cases: &Vec<Case>) -> Vec<Outcome> {
+/// Runs every trial, several at a time. The order stays.
+///
+/// Each thread takes the next trial when it is done with one. No run knows of another, so who runs it makes no difference to it. Dealt
+/// out beforehand, the threads that had the long runs or a slow core kept the others waiting.
+pub fn run_all(plan: &Arc<Plan>, set: &Settings, trials: &Vec<Trial>) -> Vec<Found> {
+    let all = Arc::new(trials.clone());
+    let next = Arc::new(AtomicUsize::new(0));
     let mut handles = Vec::new();
-    for k in 0..THREADS {
-        let plan = plan.clone();
-        let set = *set;
-        let mut mine = Vec::new();
-        let mut i = k;
-        while i < cases.len() {
-            mine.push(cases[i]);
-            i += THREADS;
-        }
+    for _ in 0..THREADS {
+        let (plan, all, next, set) = (plan.clone(), all.clone(), next.clone(), *set);
         handles.push(thread::spawn(move || {
             let mut found = Vec::new();
-            for case in mine {
-                found.push(run(&plan, &set, &case, false));
+            loop {
+                let k = next.fetch_add(1, Ordering::SeqCst);
+                if k >= all.len() {
+                    return found;
+                }
+                found.push((k, tried(&plan, &set, all[k])));
             }
-            found
         }));
     }
-    let mut parts = Vec::new();
+    in_order(handles)
+}
+
+/// Each thread's results, put back in the order of what was asked.
+fn in_order<T>(handles: Vec<thread::JoinHandle<Vec<(usize, T)>>>) -> Vec<T> {
+    let mut all = Vec::new();
     for handle in handles {
         match handle.join() {
-            Ok(part) => parts.push(part),
+            Ok(part) => {
+                for one in part {
+                    all.push(one);
+                }
+            }
             Err(never) => match never {},
         }
     }
-    let mut all = Vec::new();
-    for i in 0..cases.len() {
-        all.push(parts[i % THREADS][i / THREADS].clone());
+    all.sort_by(|a, b| a.0.cmp(&b.0));
+    let mut sorted = Vec::new();
+    for (_, one) in all {
+        sorted.push(one);
     }
-    all
+    sorted
+}
+
+/// Runs every case, several at a time, and gives all that came of each.
+pub fn each(plan: &Arc<Plan>, set: &Settings, cases: &Vec<Case>) -> Vec<Outcome> {
+    let all = Arc::new(cases.clone());
+    let next = Arc::new(AtomicUsize::new(0));
+    let mut handles = Vec::new();
+    for _ in 0..THREADS {
+        let (plan, all, next, set) = (plan.clone(), all.clone(), next.clone(), *set);
+        handles.push(thread::spawn(move || {
+            let mut found = Vec::new();
+            loop {
+                let k = next.fetch_add(1, Ordering::SeqCst);
+                if k >= all.len() {
+                    return found;
+                }
+                found.push((k, run(&plan, &set, &all[k], false)));
+            }
+        }));
+    }
+    in_order(handles)
 }
 
 /// When the runs' events start. The run before that lets the current settle.
