@@ -243,7 +243,7 @@ Added on 21 December 2026, on the branch `class-profiles-audit`. Before it, the 
 - **Who asks.** Every caller of `spec_pinned::load` gives it the class of the design it works on (`load_for`), and every program finds the class's files through `//classes`: the engine, the ten stages, the class specification and the scorecard, the circuit stations, the family builder, the papers, the faults, `ask`, `compare`, the full run and the firmware tools. `bench/spec.py` was retired the same day.
 - **A program with no design takes the pinned class**, and that class's own device: `stages`, `ask`, `faults`, the stations table and the live checks.
 
-`python3 tests/second-class/run.py` loads PLUGS's smart-plug draft, with stand-in limits and a six-part test board, and says which steps work. What still stops a second class is in PLUGS's `research/2026-12-21-hard-coding-audit.md`.
+`bazel run //second_class` (after building the programs its first lines name, in second_class/main.rs) loads PLUGS's smart-plug draft, with stand-in limits and a six-part test board, and says which steps work. What still stops a second class is in PLUGS's `research/2026-12-21-hard-coding-audit.md`.
 
 ## Not done yet
 

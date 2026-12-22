@@ -1,0 +1,22 @@
+load("@rattle//bazel:rules.bzl", "rattle_binary")
+
+# tests/second-class/run.py, which this took the place of on 21 December 2026: a class that is not the micro-inverter,
+# loaded step by step over a folder of links. It makes links and folders and starts programs through //planted's
+# adapters and //run, which call C, so it is not proved.
+rattle_binary(
+    name = "second_class",
+    srcs = ["main.rs"],
+    cc_deps = [],
+    proofs = [],
+    proved = False,
+    root = "main.rs",
+    specs = [],
+    visibility = ["//visibility:public"],
+    deps = [
+        "//classes",
+        "//planted",
+        "//pyjson",
+        "//pypath",
+        "@rattle//library/std",
+    ],
+)

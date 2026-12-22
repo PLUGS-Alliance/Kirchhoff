@@ -140,6 +140,7 @@ The stamp: the Rattle stamp adds the profile, the inputs and whether the grader 
 | The Bench's tests | `bench/test.py` | `#[test]`s, and live tests over the tree for facts written once (`//once:live_test`) and the kept scorecard (`//classspec:scorecard_live_test`) | nothing: retired on 21 December, below |
 | The server's tests | `tests/refusals.py`, `score.py`, `server_tests/write_tries.py`: **retired 21 December**. `tests/client.py` stays (below) | `server_tests/` | done. On that day's tree: 165 refusal checks with the same names and order, and every request byte for byte; each of the 2,878 boards with the same verdict, and the score 0.889; every file `write_tries.py` writes the same bytes as recorded. 25 planted faults, each failing a Rattle test. score.py's draws stay as recorded data, see `server_tests/README.md` |
 | Goldens and trials | `spoil/make_goldens.py`, `spoil/check/`, `control/trials/seven.py`, `example/switched_load.py`: **retired 21 December** | the goldens they made, kept as data; `//control/trials:seven`; `//example:switched_load` | nothing: retired on 21 December, below |
+| The class test | `tests/second-class/run.py`, added on 21 December with the class files: **retired 21 December** | `second_class/` | nothing: retired on 21 December, below |
 
 What stays in Python, and why:
 
@@ -729,3 +730,43 @@ No BUILD file or test ran the Python.
 - **`tests/spice_inside.py` stays** (above). It is not a twin of anything: it is the solver's half inside the image.
 - **The copy of the plan in `fullrun/core/src/golden/run.json` stays.** It is the plan the golden test holds to
   carry.py's commands, as they were the day carry.py went; it differs from `tests/run.json` only in `about`.
+
+### The class test: retired on 21 December
+
+`tests/second-class/run.py` came with the class files (`classes/`), merged into whole-bench at 20:21 on 21 December,
+after the rest of the Bench had left Python. It loads PLUGS's smart-plug draft over a folder of links to the repository
+and says, step by step, what stops a class that is not the micro-inverter. Its twin is `//second_class`
+(`second_class/main.rs`), which makes the links, folders and temporary folder through `//planted`'s adapters and starts
+each program through `//run`.
+
+It was shown equal on the tree of edaa3df: both ran all 15 steps with `--show`, and the 71 lines each printed are the
+same once the temporary folder's name is masked. Both ended 0, "each step did what tests/second-class/steps.json says".
+Then the Python went, and `DATA-MODEL.md`, `pin.json` and `steps.json` name `//second_class`.
+
+Two things differ, and neither shows in a run that passes:
+
+- **Each program starts through `env`**, which sets `KIRCHHOFF_ROOT` (and `PLUGS_REPOSITORY`, if it is not set), since
+  `//run` passes this program's settings on as they are. A program that isn't there ends its step with `env`'s 127
+  and shows as a step that stops, where the Python stopped with a traceback.
+- **The lines of a step's words are split at line ends alone**, where Python's `splitlines` splits at a few more
+  characters too, such as a form feed. No program here prints one.
+
+## Where the retirement ends, 21 December
+
+Every Bench caller runs the Rattle twin. What stays in Python is the four files named above, each for a reason:
+KiCad's `pcbnew` (`tests/kicad.py`, `tests/kicad_read.py`), the MCP client that `tests/kicad.py` uses
+(`tests/client.py`), and the solver's half inside KiCad's image (`tests/spice_inside.py`).
+
+- **The full run on the final Bench** (af45f0b, with Hydro-Québec's trip fixed): `//fullrun:carry`, 41 of 41 stations
+  pass in 63 minutes. The 0.16 s trip passes: the longest of 15,232 islands lived 78.4 ms, and 160 ms is allowed. The
+  circuit stations all pass. `//keep` kept 44 stations with 621 figures, none failing. The stages, the class
+  specification, the papers and the scorecard were made again from it.
+- **The class files came after** (edaa3df). They changed how every program finds its class, and no figure of the
+  micro-inverter: the class work made the kept results again and only hashes, stamps and the class line moved.
+- **The planted firmware faults ran once more, all 53 in one run**, after the firmware-faults merge (4974a14): missed
+  2 of 41, refused 3 of 12 sound changes, score 0.701. It is the kept `results/micro-inverter/firmware-planted.json`.
+  The class files changed how `//firmware_planted` finds the class, and nothing it plants or reads.
+  The case that no longer fitted in the comparison above (`half a second`) plants again: it and eight others were
+  written for the device file before it was composed, and now hold the composed device's form (`tests/firmware-faults.json`).
+- **Every check passes**: `bazel test //...`, the review gates (`//loopcheck`) and the class test (`//second_class`).
+
