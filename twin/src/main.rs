@@ -16,16 +16,19 @@ mod factory;
 mod findings;
 mod firmware;
 mod heat;
+mod load;
 mod more;
 mod plan;
 mod profile;
 mod relay;
 mod rig;
+mod rigs;
 mod soc;
 mod trip;
 mod verdict;
 
 use device::Device;
+use crate::rigs::Rig;
 use crate::verdict::Kind;
 
 fn station(device: &Device, name: &str, out: &str, firmware: &str) -> Result<bool, String> {
@@ -52,6 +55,8 @@ fn station(device: &Device, name: &str, out: &str, firmware: &str) -> Result<boo
         "film-wait" => firmware::film_wait(device, out, firmware),
         "film-start" => firmware::film_start(device, out, firmware),
         "film-wave" => firmware::film_wave(device, out, firmware),
+        "load" => load::load(device, out),
+        "relay" | "relay-quick" if rigs::of(device)? == Rig::SwitchedLoad => load::relay(device, out),
         "relay" => asked(relay::station(device, out, 400, firmware), out, "relay"),
         "relay-quick" => asked(relay::station(device, out, 80, firmware), out, "relay"),
         "trip" => trip::station(device, out, 10000, firmware),

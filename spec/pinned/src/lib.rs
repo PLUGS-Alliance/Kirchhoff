@@ -182,7 +182,15 @@ pub fn load(root: &str, class: Option<&str>, strict: bool) -> Result<Spec, Refus
             (files, checked)
         }
     };
-    Spec::new(pin, &limits_bytes, &named, files, checked)
+    let mut spec = Spec::new(pin, &limits_bytes, &named, files, checked)?;
+    // The rig that the class's devices are tested on. A class with no file yet names none, and a station that needs one
+    // refuses the device.
+    if let Ok(class) = classes::Class::read(root, &pinned_class) {
+        if let Some(Json::Text(rig)) = class.get("rig") {
+            spec.rig = Some(rig.clone());
+        }
+    }
+    Ok(spec)
 }
 
 /// One file as it was at a commit, by `git show COMMIT:PATH`.

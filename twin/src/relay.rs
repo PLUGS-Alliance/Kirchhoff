@@ -1,7 +1,7 @@
 //! The station for the relays at the mains: that a sound inverter starts, that a welded or a dead contact is caught before the
 //! power stage runs, how near to a crossing of the mains the contacts meet, and how soon after a trip they are open.
 
-use crate::findings::{least, most, not_run, report, Finding};
+use crate::findings::{least, most, report, Finding};
 use crate::plan::{self, Plan};
 use crate::rig::{any_build, plain, run, Begins, Case, Contact, Dice, Event, Outcome};
 use crate::trip::save;
@@ -49,8 +49,13 @@ pub fn station(device: &Device, out: &str, size: usize, firmware: &str) -> Resul
     let plan = Arc::new(plan::read_with(device, firmware)?);
     let (first, second) = match (&plan.relays[0], &plan.relays[1]) {
         (Some(first), Some(second)) => (first, second),
-        (None, None) => return not_run(out, "relay", "the design has no relay in both lines, so nothing parts it from the mains"),
-        _ => return not_run(out, "relay", "the design has a relay in one line only, and this station's rig looks at one in each"),
+        // It feeds the mains, so with fewer than two relays there is a line that nothing opens. That is a fail, and not a
+        // station with nothing to do.
+        (one, other) => {
+            let found = [one, other].iter().filter(|relay| relay.is_some()).count();
+            let says = format!("a relay opens {} of its 2 lines, so the other {} joined to the mains", found, if found == 1 { "stays" } else { "2 stay" });
+            return report(out, "relay", &says, &vec![least(&["device"], "lines that a relay parts from the mains", found as f64, 2.0, "")], "");
+        }
     };
     let set = plan::settings(device, &plan)?;
     let (line, neutral) = (format!("part:{}", first.part), format!("part:{}", second.part));

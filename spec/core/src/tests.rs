@@ -96,6 +96,21 @@ fn a_design_with_its_own_rules_is_refused() {
 }
 
 #[test]
+fn compose_writes_the_classs_rig_into_a_design_that_names_none() {
+    let mut spec = toy();
+    let bare = json::parse(r#"{"name": "d"}"#).unwrap();
+    assert!(spec.compose(&bare, None).unwrap().get("rig").is_none());
+    spec.rig = Some(String::from("switched-load"));
+    let rig = |design: &Json| match spec.compose(design, None).unwrap().get("rig") {
+        Some(Json::Text(rig)) => rig.clone(),
+        _ => String::new(),
+    };
+    assert!(rig(&bare) == "switched-load");
+    // A design whose power path isn't its class's names its own.
+    assert!(rig(&json::parse(r#"{"name": "d", "rig": "flyback-bridge"}"#).unwrap()) == "flyback-bridge");
+}
+
+#[test]
 fn compose_adds_the_rules_and_each_carried_profiles_rules() {
     let spec = toy();
     let design = json::parse(

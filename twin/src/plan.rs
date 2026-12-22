@@ -2,6 +2,7 @@
 //! control code gets its whole numbers.
 
 use crate::soc::{self, Booted};
+use crate::rigs::{wants, Rig};
 use control::{Bounds, Contacts, Hunt, Limits, Settings};
 use device::amount::{read as read_amount, si};
 use device::Device;
@@ -323,7 +324,7 @@ fn relays(device: &Device) -> Result<[Option<Relay>; 2], String> {
 }
 
 /// The nets at the two pins of the mains' terminal.
-fn mains_pins(device: &Device) -> Result<Option<(String, String)>, String> {
+pub fn mains_pins(device: &Device) -> Result<Option<(String, String)>, String> {
     for (_, part) in device.fields("parts")? {
         if let (Some(Json::Text(kind)), Some(pins)) = (part.get("type"), part.get("pins")) {
             if let ("mains-terminal", Some(Json::Text(line)), Some(Json::Text(neutral))) = (kind.as_str(), pins.get("L"), pins.get("N")) {
@@ -346,7 +347,7 @@ fn ends(part: &Json) -> Option<(String, String)> {
 }
 
 /// The resistance of a chain of resistors from one net to another, through nets that the device file calls divided.
-fn chain(device: &Device, from: &str, to: &str) -> Result<Option<f64>, String> {
+pub fn chain(device: &Device, from: &str, to: &str) -> Result<Option<f64>, String> {
     let mut between: Vec<String> = Vec::new();
     for net in device.list("nets")? {
         if let (Some(Json::Text(name)), Some(Json::Text(kind))) = (net.get("name"), net.get("kind")) {
@@ -483,6 +484,7 @@ fn bleed(device: &Device, relays: &[Option<Relay>; 2]) -> Result<f64, String> {
 }
 
 pub fn read(device: &Device) -> Result<Plan, String> {
+    wants(device, Rig::FlybackBridge)?;
     let contacts = relays(device)?;
     let share = |path: &str| device.si(path, Quantity::Share);
     let volts = |path: &str| device.si(path, Quantity::Voltage);

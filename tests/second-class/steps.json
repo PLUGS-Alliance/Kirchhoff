@@ -8,11 +8,13 @@
    {"step": "compose", "run": ["{bin}/spec/spec", "compose", "{design}", "{composed}"], "loads": true, "says": ""},
    {"step": "twin: schematic", "run": ["{bin}/twin/twin", "{composed}", "schematic", "{out}"], "loads": true, "says": "PASS"},
    {"step": "twin: board", "run": ["{bin}/twin/twin", "{composed}", "board", "{out}"], "loads": true, "says": "released"},
+   {"step": "twin: load", "run": ["{bin}/twin/twin", "{composed}", "load", "{out}"], "loads": true, "says": "PASS: 6 A to J2 through 2 parts"},
+   {"step": "twin: relay", "run": ["{bin}/twin/twin", "{composed}", "relay", "{out}"], "loads": false, "says": "FAILS parts that are joined to the outlet's live pin"},
    {"step": "twin: factory", "run": ["{bin}/twin/twin", "{composed}", "factory", "{out}"], "loads": true, "says": ""},
-   {"step": "twin: heat", "run": ["{bin}/twin/twin", "{composed}", "heat", "{out}"], "loads": false, "says": ""},
-   {"step": "twin: the inverter's stations", "run": ["{bin}/twin/twin", "{composed}", "trip-quick", "{out}"], "loads": false, "says": "sense.reference"}
+   {"step": "twin: heat", "run": ["{bin}/twin/twin", "{composed}", "heat", "{out}"], "loads": false, "says": "FAILS: F1 gets to 115.5 degC inside, over its 100"},
+   {"step": "twin: the inverter's stations", "run": ["{bin}/twin/twin", "{composed}", "trip-quick", "{out}"], "loads": false, "says": "this station runs on the rig flyback-bridge, and smart-plug-test is for the rig switched-load"}
   ],
-  [{"step": "grade", "run": ["{bin}/engine/grade", "{design}", "{out}/grade", "--twin", "{bin}/twin/twin"], "loads": true, "says": "smart-plug class rev 0"}],
+  [{"step": "grade", "run": ["{bin}/engine/grade", "{design}", "{out}/grade", "--twin", "{bin}/twin/twin"], "loads": true, "says": "\"failed\": [\"relay\", \"heat\"]"}],
   [{"step": "board viewer", "run": ["{bin}/viewer_build/viewer_build_cli", "{design}", "{out}/none", "{out}/page.html"], "loads": true, "says": ""}],
   [{"step": "papers", "run": ["{bin}/papers_build/papers_build_cli", "{design}", "{out}"], "loads": false, "says": "the smart-plug class has no files.papers (classes/smart-plug.json)"}],
   [{"step": "ten stages", "run": ["{bin}/place/stages", "--root", "{root}", "--device", "{design}", "--results", "{out}", "--out", "{out}/stages"], "loads": true, "says": "the smart-plug class has no worlds.design (classes/smart-plug.json)"}],

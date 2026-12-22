@@ -719,5 +719,170 @@
    "E",
    "typical, between two plated holes"
   ]
+ },
+ "mains": {
+  "resistance": [
+   "300 mohm",
+   "E",
+   "typical, a branch circuit and its transformer"
+  ],
+  "inductance": [
+   "200 uH",
+   "E",
+   "typical, a branch circuit and its transformer"
+  ]
+ },
+ "load": {
+  "outlet": "J2",
+  "rush_ohms": [
+   "8 ohm",
+   "?",
+   "typical, the part that holds back the first moment in a small power supply, and its wires"
+  ]
+ },
+ "box": {
+  "cell": [
+   "1.25 mm",
+   "K",
+   "design, the side of one cell of the grid"
+  ],
+  "side": [
+   "4 mm",
+   "K",
+   "design"
+  ],
+  "below": [
+   "4 mm",
+   "K",
+   "design"
+  ],
+  "above": [
+   "3 mm",
+   "K",
+   "design"
+  ],
+  "under": [
+   "200 um",
+   "?",
+   "typical, between the board and a part that stands on it"
+  ],
+  "wall": [
+   "2 mm",
+   "K",
+   "design"
+  ],
+  "board": [
+   "1.6 mm",
+   "K",
+   "design, a common board"
+  ],
+  "copper": [
+   "70 um",
+   "K",
+   "design"
+  ],
+  "plating": [
+   "25 um",
+   "E",
+   "typical, the copper in a plated hole"
+  ],
+  "metal": [
+   "0.2 W/(m K)",
+   "E",
+   "typical, a plastic case"
+  ],
+  "emissivity": [
+   "90 %",
+   "E",
+   "typical, plastic"
+  ],
+  "potting": [
+   "0.028 W/(m K)",
+   "K",
+   "typical, still air"
+  ],
+  "glass_along": [
+   "0.8 W/(m K)",
+   "?",
+   "typical, FR-4 along its glass"
+  ],
+  "glass_through": [
+   "0.3 W/(m K)",
+   "?",
+   "typical, FR-4 through its glass"
+  ],
+  "copper_conducts": [
+   "390 W/(m K)",
+   "K",
+   "typical"
+  ],
+  "solder": [
+   "50 W/(m K)",
+   "E",
+   "typical"
+  ],
+  "solder_thick": [
+   "100 um",
+   "E",
+   "typical"
+  ],
+  "lead_thick": [
+   "200 um",
+   "E",
+   "typical"
+  ],
+  "lead_long": [
+   "1.5 mm",
+   "E",
+   "typical"
+  ],
+  "pin_long": [
+   "5 mm",
+   "E",
+   "typical"
+  ],
+  "lid": "open",
+  "air": [
+   "40 degC",
+   "?",
+   "typical, a warm room"
+  ],
+  "more": [
+   "10 %",
+   "?",
+   "design, on top of what the station load finds"
+  ],
+  "warm": [
+   "100 degC",
+   "?",
+   "design, what the resistances hold for"
+  ],
+  "slope": [
+   "4000 ppm",
+   "E",
+   "typical, what copper gains in resistance for each kelvin above that"
+  ],
+  "board_most": [
+   "130 degC",
+   "E",
+   "typical, the glass point of common FR-4"
+  ],
+  "losses": {
+   "K1": [
+    "400 mW",
+    "K",
+    "omron-relay, p. 2, its coil"
+   ],
+   "RV1": [
+    "5 mW",
+    "E",
+    "typical, its leakage at the peak of the mains"
+   ]
+  },
+  "inside_emissivity": [
+   "90 %",
+   "E",
+   "typical, a board under its varnish, and plastic"
+  ]
  }
 }

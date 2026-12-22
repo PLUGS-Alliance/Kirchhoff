@@ -240,6 +240,9 @@ pub struct Spec {
     pub order: Vec<String>,
     /// The profile used when none is named.
     pub default: String,
+    /// The rig that the class file names (classes/CLASS.json, `rig`), once an adapter has read it. `compose` writes it into
+    /// a design that names none, so that a station knows what to model round the device.
+    pub rig: Option<String>,
 }
 
 impl Spec {
@@ -284,6 +287,7 @@ impl Spec {
             class,
             order,
             default,
+            rig: None,
         })
     }
 
@@ -431,6 +435,11 @@ impl Spec {
             ));
         }
         out.push((String::from("rules"), Json::Object(self.rules(Some(&name))?)));
+        if let Some(rig) = &self.rig {
+            if !has(&out, "rig") {
+                out.push((String::from("rig"), Json::Text(rig.clone())));
+            }
+        }
 
         let profiles = self.profiles_fields();
         for field in out.iter_mut() {

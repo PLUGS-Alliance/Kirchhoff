@@ -2,6 +2,7 @@
  "about": "What belongs to the micro-inverter class: every program that grades, tests or shows a device takes the class that its device file names and finds its files here (classes/README.md). A path is from the repository's root. The class's limits and pin are found by its name: requirements/limits/CLASS.json and requirements/specification.json.",
  "class": "micro-inverter",
  "device": "devices/micro-inverter.json",
+ "rig": "flyback-bridge",
  "stations": {
   "about": "The stations a design goes through, in order, and the adapter behind each (engine/src/stations.rs). `twin` starts the twin's program on the composed device file; `circuit` runs circuit_stations/ in the engine's own process; `trip` rewrites a hand-in for the twin's quick trip station; `gates` runs gates/. `device` is for a whole device file and `hand-in` for one that names parts and the control numbers alone. A command line or an MCP call may name other stations of the device's adapter.",
   "list": "bench/stations.json",

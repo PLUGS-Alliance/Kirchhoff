@@ -11,6 +11,7 @@ class, and none falls back on another class's file.
 | Key | What it holds |
 |---|---|
 | `device` | The class's own device: what a program takes when it is given none. |
+| `rig` | What the twin models round a device of the class: `flyback-bridge` (a panel, two flyback stages, a link, a bridge, a filter and a relay in each line) or `switched-load` (the mains, a fuse, a relay and an outlet, with no power stage). |
 | `stations` | `list`, the file that says what each station is; `device`, the stations of a whole device; `hand-in`, those of a hand-in. |
 | `files` | One path for each kind of fact. |
 | `worlds`, `places` | The facts of stages 1 to 5 and of stages 6 to 10, by the stage's name. |
@@ -30,7 +31,8 @@ The class's limits, pin and requirement rows are not in the file. The Specificat
 1. Pin its specification and write its limits and rows (DATA-MODEL.md, "Choosing the class").
 2. Write `classes/CLASS.json` with the keys that the class has. Leave out what it has not.
 3. Put `"class": "CLASS"` in each device file of the class.
-4. Put the class's own worlds, places and pools in a folder of the class, such as `worlds/CLASS/`, and name them here.
+4. Put the class's own worlds, places, pools and list of stations in a folder of the class, such as `worlds/CLASS/` or
+   `bench/CLASS/`, and name them here.
 5. Run `bazel run //once`: a fact that each class has of its own may stand in each class's file, and nowhere else.
 
 ## Tactical calls, and why
@@ -49,3 +51,10 @@ The class's limits, pin and requirement rows are not in the file. The Specificat
    second inverter would be judged on the first one's figures.
 7. **The reader is checked, and reads the disk itself.** The engine reads the same file through its Store port, so that
    the stamp names it by hash.
+8. **The composer writes the rig into the device file** (`Spec::compose`), as it writes the limits, for the twin reads one
+   file and no other. A design whose power path isn't its class's names its own `rig`, and the composer leaves that alone.
+9. **The twin refuses a rig that it hasn't, by its name, and a device that names none.** There is no default, for the
+   default would be the inverter's. The key is new and optional here, so a class file without it still reads; the stations
+   that need a rig say what is missing.
+10. **A smart plug has its own list of stations** (`bench/smart-plug/stations.json`). The words of a station name its
+   laboratory rig, and the micro-inverter's say 50 °C and two contacts.

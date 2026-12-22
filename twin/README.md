@@ -25,6 +25,22 @@ The last question is one rule. If the mains go away, the inverter has to stop. B
 
 The control code in `control/` is whole numbers alone, and the chip runs it 20,000 times a second. [`firmware/`](../firmware/README.md) puts it into a real program for an STM32G431, and [`chip/`](../chip/README.md) is our model of that chip. At each tick Rattle's own build of the control code runs beside the chip on the same readings, and one different order is a fail. Its trip guard is proved: after so many far readings in a row it has tripped, whatever came before, and while the readings are good it doesn't trip. A run of readings that aren't good, pauses too, trips it once the run outlasts what each class allows, each band keeps its own count and doesn't trip before it is full, nothing but good readings starts it again, and a pause ends when no crossing comes while the blades hold a voltage that may not be touched. [`control/`](../control/README.md) lists the promises.
 
+## A device with no power stage
+
+The class file names the rig (`classes/CLASS.json`, `rig`), and the composer writes it into the device file. The stations above are for `flyback-bridge`. A smart plug is a `switched-load`: a fuse, a relay and an outlet. It takes `schematic`, `board` and `factory` as they are, and three more. Every other station that models a power stage refuses it by name, and `load` refuses the inverter.
+
+| Station | What it asks of a switched load |
+|---|---|
+| `load` | At the rated current, does each part on the way bear it, can the fuse break a short at the outlet, and what passes with the relay open? It finds the way from the plug to the outlet in the design's own paths. It writes what each part loses |
+| `relay` | Does a relay open the live line? Does its contact bear the first moment, closed on the crest into an empty capacitor, and its open gap a surge? Is any part joined to the outlet's live pin, without which nothing can tell that the contact has welded? |
+| `heat` | The same solver and the same proved check as for the inverter, with the losses from `load`. A box needs no metal blocks. `box.inside_emissivity` lets the board radiate to the case. It is counted at the temperature of the air outside, which is too little and never too much. The inverter's file has no such figure, and its answers haven't changed |
+
+The device file gives `rating`, `mains.resistance`, `load.outlet` (which part is the outlet), `load.rush_ohms` and `box`. A part's type gives its contact, its fuse and their limits. [`tests/second-class/device.json`](../tests/second-class/device.json) is the test subject, with six parts. It fails `relay`, for nothing on its board looks at the outlet, and it fails `heat`, for its fuse gets to 115 °C inside and bears 100. Both are true of that board, which was drawn to try the programs and not to be built.
+
+What these don't say: the tracks' own heat, the heat that the blades and the outlet carry away, what a motor or a lamp draws as it starts, how often the contact can switch, how well the plug measures, and anything about its program.
+
+An inverter with a relay in one line or in none now fails `relay`. Before, the station said "not run" and ended well.
+
 ## Units
 
 `units/` is the shared list: 27 quantities, each counted in whole steps, from nanometres and microvolts to picohenries, femtofarads and microkelvins. The list knows what each quantity is made of, so volts times amperes can only land in watts. The proofs say on which side a product was rounded. Each figure in a device file is three texts: the amount with its unit, a mark (K known, E estimated, ? a guess) and where it came from.

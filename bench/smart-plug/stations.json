@@ -1,0 +1,11 @@
+{
+  "about": "What judges a smart plug (classes/smart-plug.json, `stations.list`), in the words of bench/stations.json, which has the micro-inverter's. A plug has no power stage, so its rigs are others. Nothing here runs a plug's program, and no limit here is from a standard's own text.",
+  "stations": [
+    {"id": "schematic", "kind": "design check", "of": "the schematic", "asks": "Is every pin wired, insulated, and inside its voltage limits?", "by": "the proved circuit crate"},
+    {"id": "board", "kind": "design check", "of": "the layout", "asks": "Can it be placed and routed with every distance, width and joint?", "by": "the proved board crate"},
+    {"id": "factory", "kind": "design check", "of": "the Gerber, drill, parts and placement files", "asks": "Do the factory files say the same board?", "by": "reading them back"},
+    {"id": "load", "kind": "test station", "rig": "a mains supply, a load that takes the rated current, a power analyser, and a short at the outlet through the branch's own resistance", "test": "ours. No standard was read for it", "read": "not read", "asks": "Does each part between the plug and the outlet bear the rated current, does the fuse break a short, and how much passes with the relay open?"},
+    {"id": "relay", "kind": "test station", "rig": "a mains supply that closes the contact on the crest into an empty capacitor, and a voltmeter on the outlet", "test": "ours. No standard was read for it", "read": "not read", "asks": "Does the contact bear the first moment and the open gap a surge, and can anything tell that it has welded?"},
+    {"id": "heat", "kind": "test station", "rig": "thermocouples on the parts, at the rated current for hours, in still air at the device file's temperature", "test": "ours. No standard was read for it", "read": "not read", "asks": "Is each part below its ceiling?"}
+  ]
+}

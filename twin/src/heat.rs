@@ -7,6 +7,8 @@
 //! them against what each part can take.
 
 use crate::factory::replay;
+use crate::findings::{most, note, Finding};
+use crate::rigs::{of, wants, Rig};
 use crate::trip::save;
 use circuit::{in_range, Level, Rating, Resistor, Strain};
 use device::amount::round;
@@ -29,6 +31,9 @@ pub struct Set {
     plating: f64,
     metal: f64,
     emissivity: f64,
+    /// What a square metre inside the box radiates to the wall across from it for each kelvin, in W/(m² K). It is taken at
+    /// the temperature of the air outside, which is the least that anything here has, so it is never too much.
+    glow: f64,
     potting: f64,
     glass_along: f64,
     glass_through: f64,
@@ -114,7 +119,7 @@ fn read_with(device: &Device, out: &str, list: &str) -> Result<Set, String> {
     let path = format!("{}/{}", out, list);
     let text = match std::fs::read_to_string(&path) {
         Ok(text) => text,
-        Err(_) => return Err(format!("there is no {}: run the circuit check first", path)),
+        Err(_) => return Err(format!("there is no {}: run the station {} first", path, if of(device)? == Rig::SwitchedLoad { "load" } else { "circuit" })),
     };
     let found = json::parse(&text)?;
     let Json::Object(fields) = &found else {
@@ -138,10 +143,22 @@ fn read_with(device: &Device, out: &str, list: &str) -> Result<Set, String> {
     }
     // `parts` are those whose copper the board check grows over a block. `floor` has more blocks, under parts whose copper
     // stays as it is, and `lid` has the parts that the lid comes down to.
+    // A box with no blocks has none of them, and then their figures are of nothing.
     let (mut blocks, mut lid_blocks) = (Vec::new(), Vec::new());
+    let stands = device.has("box.blocks");
+    // Between two faces of one emissivity e that look at each other, e / (2 - e) of what a black pair would pass goes over.
+    // A box that gives no figure for its inside radiates nothing there: its parts then come out too warm, and not too cool. A box that
+    // is filled gives none, since nothing shines through what fills it.
+    let glow = if device.has("box.inside_emissivity") {
+        let e = share("inside_emissivity")?;
+        4.0 * 5.670374e-8 * hot("air")?.powi(3) * e / (2.0 - e)
+    } else {
+        0.0
+    };
+    let block = |name: &str| if stands { long(&format!("blocks.{}", name)) } else { Ok(0.0) };
     for list in ["parts", "floor", "lid"] {
         let path = format!("box.blocks.{}", list);
-        if list != "parts" && !device.has(&path) {
+        if (list != "parts" || !stands) && !device.has(&path) {
             continue;
         }
         for name in device.list(&path)? {
@@ -156,9 +173,9 @@ fn read_with(device: &Device, out: &str, list: &str) -> Result<Set, String> {
         }
     }
     Ok(Set {
-        blocks, lid_blocks, gap: long("blocks.gap")?, pad: conducts("blocks.conducts")?, around: long("blocks.around")?, clear: long("blocks.clear")?,
+        blocks, lid_blocks, gap: block("gap")?, pad: if stands { conducts("blocks.conducts")? } else { 0.0 }, around: block("around")?, clear: block("clear")?,
         cell: long("cell")?, side: long("side")?, below: long("below")?, above: long("above")?, under: long("under")?, wall: long("wall")?,
-        board: long("board")?, copper: long("copper")?, plating: long("plating")?, metal: conducts("metal")?, emissivity: share("emissivity")?,
+        board: long("board")?, copper: long("copper")?, plating: long("plating")?, metal: conducts("metal")?, emissivity: share("emissivity")?, glow,
         potting: conducts("potting")?, glass_along: conducts("glass_along")?, glass_through: conducts("glass_through")?,
         copper_conducts: conducts("copper_conducts")?, solder: conducts("solder")?, solder_thick: long("solder_thick")?,
         lead_thick: long("lead_thick")?, lead_long: long("lead_long")?, pin_long: long("pin_long")?, air: hot("air")?,
@@ -486,7 +503,7 @@ pub fn run(device: &Device, design: &Design, set: &Set, spoiled: Spoiled) -> Res
             }
             net.join(at(0, i, j), at(1, i, j), set.glass_through * area / set.board);
             let near = blocked[j * nx + i];
-            net.join(at(1, i, j), at(2, i, j), if near { set.pad * area / set.gap } else { set.potting * area / set.below });
+            net.join(at(1, i, j), at(2, i, j), if near { set.pad * area / set.gap } else { set.potting * area / set.below + set.glow * area });
             i += 1;
         }
         j += 1;
@@ -555,7 +572,7 @@ pub fn run(device: &Device, design: &Design, set: &Set, spoiled: Spoiled) -> Res
                 }
                 if over > 0.0 {
                     covered[j * nx + i] += over;
-                    let open = if set.lid_blocks.contains(&part.name) { set.pad / set.gap } else { set.potting / (lid_at - part.tall) };
+                    let open = if set.lid_blocks.contains(&part.name) { set.pad / set.gap } else { set.potting / (lid_at - part.tall) + set.glow };
                     net.join(face, at(3, i, j), open * over);
                 }
                 i += 1;
@@ -579,7 +596,7 @@ pub fn run(device: &Device, design: &Design, set: &Set, spoiled: Spoiled) -> Res
         while i < nx {
             let free = area - covered[j * nx + i];
             if free > 0.0 {
-                net.join(at(0, i, j), at(3, i, j), set.potting * free / lid_at);
+                net.join(at(0, i, j), at(3, i, j), set.potting * free / lid_at + set.glow * free);
             }
             i += 1;
         }
@@ -837,7 +854,17 @@ fn picture(design: &Design, set: &Set, found: &Found) -> String {
 
 /// The station judges the heat twice. If the clamp's diodes turn off slowly, they take much of what the transformers leak. If
 /// they are quick, the clamp's resistors take it. Any speed between the two loses less.
+///
+/// A device with no power stage has no clamp. The station `load` says what its parts lose, and that is judged once.
 pub fn station(device: &Device, out: &str) -> Result<bool, String> {
+    if of(device)? == Rig::SwitchedLoad {
+        let (holds, all) = judged(device, out, "its rated current", "losses.json", "heat")?;
+        // A grade reads this file. Without it a plug that is too hot would read as one that nobody tried.
+        let over = all.iter().filter(|one| !one.holds()).count();
+        note(out, "heat", holds, &format!("{} of {} parts are over their ceiling at the rated current", over, all.len()), &all)?;
+        println!("heat: {}", if holds { "PASS. The proved check takes every temperature, and each part is below its ceiling" } else { "FAIL" });
+        return Ok(holds);
+    }
     let slow = once(device, out, "slow clamp diodes", "losses.json", "heat")?;
     let quick = once(device, out, "quick clamp diodes", "losses-clamp.json", "heat-clamp")?;
     println!("heat: {}", if slow && quick { "PASS. The proved check takes every temperature, and each part is below its ceiling" } else { "FAIL" });
@@ -845,6 +872,11 @@ pub fn station(device: &Device, out: &str) -> Result<bool, String> {
 }
 
 fn once(device: &Device, out: &str, title: &str, list: &str, name: &str) -> Result<bool, String> {
+    Ok(judged(device, out, title, list, name)?.0)
+}
+
+/// Whether the proved check takes every temperature, and what each part comes to against its ceiling.
+fn judged(device: &Device, out: &str, title: &str, list: &str, name: &str) -> Result<(bool, Vec<Finding>), String> {
     let drawn = replay(out)?;
     let design = drawn.design()?;
     let set = read_with(device, out, list)?;
@@ -853,7 +885,9 @@ fn once(device: &Device, out: &str, title: &str, list: &str, name: &str) -> Resu
     println!("  {} points and {} joints: {} W go in and {} W come out, with the air at {} degC", found.nodes, found.joints, round(found.lost, 2), round(found.out, 2), round(set.air - ZERO, 0));
     println!("  the box's floor is at {} degC, its lid at {}, and the board at {} at most", round(found.floor - ZERO, 1), round(found.lid - ZERO, 1), round(found.board - ZERO, 1));
     let mut text = String::from("{\n");
+    let mut all = Vec::new();
     for (name, watts, hot, ceiling) in &found.parts {
+        all.push(most(&[&format!("part:{}", name)], "temperature inside", *hot - ZERO, *ceiling - ZERO, "degC"));
         println!("  {:4} {:>6} W  {:>6} degC inside, and {} at most", name, round(*watts, 2), round(*hot - ZERO, 1), round(*ceiling - ZERO, 0));
         text.push_str(&format!("  \"{}\": {{\"watts\": {}, \"celsius\": {}, \"ceiling\": {}}},\n", name, round(*watts, 4), round(*hot - ZERO, 2), round(*ceiling - ZERO, 0)));
     }
@@ -862,14 +896,14 @@ fn once(device: &Device, out: &str, title: &str, list: &str, name: &str) -> Resu
     save(out, &format!("{}.json", name), &text)?;
     save(out, &format!("{}.svg", name), &picture(design, &set, &found))?;
     match &found.verdict {
-        Ok(_) if balanced => Ok(true),
+        Ok(_) if balanced => Ok((true, all)),
         Ok(_) => {
             println!("  FAILS: what goes in doesn't come out");
-            Ok(false)
+            Ok((false, all))
         }
         Err(fault) => {
             println!("  FAILS: {}", fault);
-            Ok(false)
+            Ok((false, all))
         }
     }
 }
@@ -930,6 +964,8 @@ pub fn answer(device: &Device, out: &str) -> Result<bool, String> {
 
 /// Spoils the box, the figures and the temperatures one at a time, and looks whether the station notices.
 pub fn planted(device: &Device, out: &str) -> Result<bool, String> {
+    // The faults name parts of the micro-inverter. On another device they would change nothing, and count as missed.
+    wants(device, Rig::FlybackBridge)?;
     let drawn = replay(out)?;
     let design = drawn.design()?;
     // On the design's own grid. With cells twice as large the parts come out cooler, and a lid against a hot panel passed.
