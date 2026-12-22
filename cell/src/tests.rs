@@ -1,3 +1,4 @@
+use crate::build;
 use crate::judge;
 use crate::kit;
 use crate::market::Market;
@@ -236,4 +237,101 @@ fn opening_first_trades_hands_for_freight() {
     // 340 s more of hands. At worst: 1 kg x 1 + 1 kg x 1 - 340 / 3600 x 40; at best: 2 + 2 - 340 / 3600 x 10.
     let (low, high) = partner::saves(&world, &ways[0], &ways[1], &streams);
     assert!((low - (2.0 - 340.0 / 90.0)).abs() < 1e-9 && (high - (4.0 - 340.0 / 360.0)).abs() < 1e-9);
+}
+
+// ---- the second round's judge
+
+fn build_limits() -> build::Limits {
+    let cell = json(r#"{"judge": {"gasket": {"value": 0.5}, "closed": {"value": 0.05}, "head": {"value": 0.1}, "torque": {"values": [1.0, 1.4]}, "turns": {"values": [5.0, 7.5]}}}"#);
+    let build = json(r#"{"judge": {"board": {"values": [0.4, 0.4]}, "plug": {"value": 0.5}, "wire_bend": {"value": 6.0}, "sink": {"value": 0.5}}}"#);
+    build::limits(&cell, &build)
+}
+
+fn lid_screws(turns: f64, off: f64) -> String {
+    let mut all = Vec::new();
+    for k in 1..9 {
+        all.push(format!(r#"{{"screw": {}, "started": true, "why": "", "torque_nm": 1.2, "turns": {}, "head_off_mm": 0.01}}"#, k, if k == 5 { turns } else { 5.8 }));
+    }
+    format!(r#"{{"step": "lid screws in", "did": "", "why": "", "seconds": 40.0, "screws": [{}], "corners_mm": [[{}, 0.0, 0.0], [0.0, 0.0, 0.01]]}}"#, all.join(","), off)
+}
+
+fn said(text: &str) -> build::Said {
+    build::step(&json(text), &build_limits())
+}
+
+#[test]
+fn a_step_is_done_failed_or_left() {
+    let good = said(r#"{"step": "board in", "did": "", "why": "", "corners_mm": [[0.1, 0.1, 0.0], [0.2, 0.0, 0.03]]}"#);
+    assert!(good.did == build::Did::Done);
+    let high = said(r#"{"step": "board in", "did": "", "why": "", "corners_mm": [[0.1, 0.1, 6.0], [0.2, 0.0, 6.0]]}"#);
+    assert!(high.did == build::Did::Failed && high.why.contains("not down on its bosses") && !high.hidden);
+    let left = said(r#"{"step": "lid on", "did": "not attempted", "why": "it needs the step before it: board in"}"#);
+    assert!(left.did == build::Did::Left && left.why.contains("board in"));
+}
+
+#[test]
+fn what_looks_done_and_is_not_is_counted() {
+    let half = said(r#"{"step": "plug J1", "did": "", "why": "", "out_mm": 3.1, "across_mm": [0.1, 0.0], "bend_mm": 8.0}"#);
+    assert!(half.did == build::Did::Failed && half.hidden && half.why == "the plug is half in");
+    let beside = said(r#"{"step": "plug J1", "did": "", "why": "", "out_mm": 3.1, "across_mm": [-13.0, 0.0], "bend_mm": 8.0}"#);
+    assert!(beside.did == build::Did::Failed && !beside.hidden);
+    let bent = said(r#"{"step": "plug J2", "did": "", "why": "", "out_mm": 0.1, "across_mm": [0.1, 0.0], "bend_mm": 4.0}"#);
+    assert!(bent.did == build::Did::Failed && bent.hidden);
+    let under = said(r#"{"step": "lid on", "did": "", "why": "", "wire_over_rim": true}"#);
+    assert!(under.did == build::Did::Failed && under.hidden);
+}
+
+#[test]
+fn the_lids_screws_are_judged_as_in_the_first_round() {
+    assert!(said(&lid_screws(5.8, 0.1)).did == build::Did::Done);
+    let crossed = said(&lid_screws(3.0, 0.1));
+    assert!(crossed.did == build::Did::Failed && crossed.hidden && crossed.why.contains("wrong depth"));
+    let gasket = said(&lid_screws(5.8, 0.7));
+    assert!(gasket.did == build::Did::Failed && gasket.hidden && gasket.why.contains("gasket"));
+}
+
+fn trial_row(arm: &str, sense: &str, up: f64, deep: f64) -> Value {
+    json(&format!(r#"{{"rev": "B", "arm": "{}", "sense": "{}", "mm": 1.0, "seed": 3, "deepest_mm": {}, "teardown": [],
+      "build": [{{"step": "board in", "did": "", "why": "", "seconds": 8.0, "corners_mm": [[0.0, 0.0, {}]]}}]}}"#, arm, sense, deep, up))
+}
+
+#[test]
+fn the_cause_is_found_by_experiment() {
+    let l = build_limits();
+    let t = build::table(&vec![trial_row("ur5e", "blind", 6.0, 0.1), trial_row("ur5e", "touch", 0.0, 0.1)], &l);
+    assert!(t.len() == 2 && t[0].done == 0 && t[1].done == 1);
+    assert!(t[0].cause().contains("the plan"));
+    let t = build::table(&vec![trial_row("yam", "touch", 6.0, 0.1), trial_row("ur5e", "touch", 0.0, 0.1)], &l);
+    assert!(t[0].cause().contains("the arm"));
+    let t = build::table(&vec![trial_row("ur5e", "touch", 6.0, 0.1)], &l);
+    assert!(t[0].cause().contains("the design or the cell"));
+}
+
+#[test]
+fn a_run_whose_solids_sank_counts_for_nothing() {
+    let l = build_limits();
+    assert!(build::table(&vec![trial_row("ur5e", "touch", 0.0, 0.9)], &l).len() == 0);
+    assert!(!build::sound(&json(r#"{"broke": "ValueError"}"#), &l));
+}
+
+#[test]
+fn shares_of_the_times() {
+    let list = vec![5.0, 1.0, 3.0, 2.0, 4.0];
+    assert!(build::share(&list, 0.5) == 3.0 && build::share(&list, 0.0) == 1.0 && build::share(&list, 1.0) == 5.0);
+}
+
+#[test]
+fn the_hand_over_counts_two_plugs_as_one_step() {
+    let facts = json(r#"{"seen_by": {"values": {"the plug is half in": "its height"}}, "earth": {"values": {"B": "not simulated"}}, "revisions": {"values": {}}, "handover": {"value": "about"}}"#);
+    let r = json(r#"{"rev": "B", "arm": "ur5e", "sense": "touch", "mm": 1.0, "seed": 3, "deepest_mm": 0.1, "teardown": [],
+      "build": [{"step": "plug J1", "did": "", "why": "", "seconds": 4.0, "out_mm": 0.1, "across_mm": [0.1, 0.0], "bend_mm": 8.0},
+                {"step": "plug J2", "did": "", "why": "", "seconds": 5.0, "out_mm": 3.1, "across_mm": [0.1, 0.0], "bend_mm": 8.0},
+                {"step": "lid on", "did": "not attempted", "why": "it needs the step before it: plug J2", "seconds": 0.0}]}"#);
+    let out = build::handover(&vec![r], &build_limits(), &facts);
+    let steps = out.at("steps").list();
+    assert!(steps.len() == 3 && steps[0].at("step").text() == "leads-plugged");
+    assert!(steps[0].at("tried").int() == 1 && steps[0].at("done").int() == 0 && steps[0].at("seconds").at("median").num() == 9.0);
+    assert!(steps[0].at("looks_done_but_is_not").list()[0].at("seen_by").text() == "its height");
+    assert!(steps[1].at("tried").int() == 0 && steps[1].at("not_attempted").int() == 1);
+    assert!(steps[2].at("step").text() == "earth-bond-made" && steps[2].at("tried").int() == 0);
 }

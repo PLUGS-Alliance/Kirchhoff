@@ -43,11 +43,11 @@ fn say(title: &str, all: &Vec<Finding>) -> bool {
 
 fn kit_command(root: &str, results: &str, out: &str) -> Result<bool, String> {
     let (k, v, c) = (facts(root, "kit")?, facts(root, "vendors")?, facts(root, "cell")?);
-    let csv = read(&format!("{}/product/mechanical.csv", results))?;
     let solids = parse(&read(&format!("{}/product/cell-solids.json", results))?)?;
     let mut good = true;
     let mut fields = Vec::new();
     for rev in ["A", "B"] {
+        let csv = read(&format!("{}{}/product/mechanical.csv", results, if rev == "B" { "-b" } else { "" }))?;       // revision B's own bill
         let all = kit::accounts(&k, &v, &csv, rev);
         good = say(&format!("revision {}, its accounts", rev), &all) && good;
         let l = kit::load(&k, rev);
@@ -141,6 +141,7 @@ fn build_command(root: &str, out: &str, files: &[String]) -> Result<bool, String
         }
         cells.push(c.value());
     }
+    save(out, "from-cell.json", &build::handover(&rows, &l, &facts(root, "build")?))?;
     save(out, "build-verdicts.json", &obj(vec![("trials", i(rows.len() as i64)), ("thrown_out", i(thrown)), ("steps", Value::List(cells))]))?;
     Ok(true)
 }

@@ -28,6 +28,7 @@
   "stiff": {"value": 180000.0, "unit": "Pa", "mark": "K", "source": "Bergquist TGP 3000, Young's modulus 26 psi (ASTM D575), 2018 data sheet at Mouser"},
   "shear": {"value": 60000.0, "unit": "Pa", "mark": "E", "source": "a third of its stiffness"},
   "thick": {"value": 0.001016, "unit": "m", "mark": "K", "source": "catalogue/parts/gap-pad.json"},
+  "loss": {"value": 0.1, "unit": "share of the damping at which it would not swing at all", "mark": "?", "source": "a guess: a soft silicone loses a tenth to a third of what is put in at each swing"},
   "foam_damp": {"value": 150.0, "unit": "N s/m, sideways, the lid's gasket", "mark": "?", "source": "a guess, about a third of what would stop the lid without a swing. worlds/cell.json gives the foam almost none, and the lid shivers by 16 micrometres without it"},
   "tack": {"value": 500.0, "unit": "Pa", "mark": "?", "source": "a guess: the data sheet says that the pad is tacky on both sides and gives no figure. cell/build.py also looks for the most that each way of lifting can take"},
   "off": {"value": 0.0001, "unit": "m, how far a gap may be from its drawn 1 mm, either way, drawn evenly", "mark": "E", "source": "the drawings hold each face to 0.05 mm, and a board bows"}
@@ -39,6 +40,7 @@
   "bite": {"value": 0.003, "unit": "m the nose goes in before the contacts touch", "mark": "?", "source": "a guess"},
   "push": {"value": 16.0, "unit": "N, two poles", "mark": "E", "source": "about 8 N a pole, a search result that quotes Phoenix's page for 1792249"},
   "pull": {"value": 12.0, "unit": "N, two poles", "mark": "E", "source": "about 6 N a pole, a search result that quotes Phoenix's page for 1835096, a sister plug"},
+  "give": {"value": 400000.0, "unit": "N/m, how stiffly the contacts hold a plug before they slip: 0.04 mm at 16 N", "mark": "?", "source": "a guess: a bent spring contact holds its pin by friction, and gives a few hundredths of a millimetre first"},
   "press": {"value": 45.0, "unit": "N, the most that the gripper pushes with", "mark": "?", "source": "a choice of this file, near three times the push"},
   "mass": {"value": 0.05, "unit": "kg", "mark": "?", "source": "what moves with the plug in the model: the plug (about 8 g) and the gripper's fingers"},
   "open": {"value": 0.004, "unit": "m, how far each finger stands off the plug before it closes", "mark": "?", "source": "a choice of this file"},
@@ -63,5 +65,40 @@
   "plug": {"value": 0.5, "unit": "mm, the most a plug may stand out of its header", "mark": "?", "source": "a guess, no drawing was read"},
   "wire_bend": {"value": 6.0, "unit": "mm, the least bend a wire may be held in", "mark": "?", "source": "two of its diameters; the product file's own rule for a laid wire is three, 9.3 mm"},
   "sink": {"value": 0.5, "unit": "mm, the most that two solids may sink into each other before a run is thrown away", "mark": "?", "source": "a choice of this file"}
- }
+ },
+ "left": {
+  "A": {
+   "connectors, cord and earth into the box": "A bench does it before the cell: two hands turn a nut inside a wall while they hold the part outside",
+   "leads into the board's terminals": "Two hands: one holds a stranded lead in its terminal while the other turns the screw. The lead to PV- also has to bend round the capacitor C3, which stands 8.5 mm from an opening that needs 23.3 mm",
+   "bond wire onto the lid": "Two hands: one holds the lid 38 to 42 mm above the box while the other turns a nut on a stud under it. The simulation puts the lid on without its wire",
+   "bond wire off the lid": "Its nut is under a lid that opens 42 mm, and the lid has to be held meanwhile: two hands. A person cuts the wire and the work goes on",
+   "leads out of the board's terminals": "Two hands, as when they went in. The simulation lifts the board without its leads",
+   "pads and transformers off the board": "Not modelled: pulling a pad off by its edge, and heating 13 joints until the solder melts",
+   "connectors, cord and earth out of the box": "Not modelled: the nuts are inside the box's wall, as at the bench"
+  },
+  "B": {
+   "connectors, cord and earth into the box": "A bench does it before the cell: two hands turn a nut inside a wall while they hold the part outside. In revision B the leads arrive with their plugs on",
+   "pads and transformers off the board": "Not modelled: pulling a pad off by its edge, and heating 13 joints until the solder melts",
+   "connectors, cord and earth out of the box": "Not modelled: the nuts are inside the box's wall, as at the bench"
+  }
+ },
+ "seen_by": {"values": {
+   "the plug is half in": "the plug's height, by a camera or by the gripper's own height at the end of its push. Continuity does not see it once the contacts touch",
+   "a lead is bent tighter than it may be": "",
+   "a screw's head stands off the board": "the driver's count of turns",
+   "a lead lies over the rim, under the lid": "the lid's height at its corners before the screws, and a leak test",
+   "a screw got tight at the wrong depth": "the driver's count of turns",
+   "a screw's head stands off the lid": "the driver's count of turns, or a camera",
+   "the gasket lies on the hard stop": "a leak test",
+   "the lid is not down on its stop": "the lid's height at its corners, and a leak test"},
+  "unit": "a check that would see a step that looks done and is not", "mark": "?", "source": "a choice of this file; none was tried"},
+ "earth": {"values": {
+   "A": "Not attempted. The lid's bond wire is bolted to a stud inside the box before the lid goes down: one hand holds the lid, 38 to 42 mm away, while the other turns the nut",
+   "B": "Not simulated. The lid has no wire. Each of its eight screws carries a captive toothed washer on a masked bare spot. A screw driven home is all that the simulation shows; the metal contact needs the bond test: at most 0.1 ohm at 10 A"},
+  "unit": "how the lid is earthed", "mark": "?", "source": "products/micro-inverter.json and products/micro-inverter-b.json"},
+ "revisions": {"values": {
+   "A": "the reference device as first drawn: screw terminals on the board, six nylon screws under the board's edge, a bond wire to the lid",
+   "B": "drawn so that a robot can build it: two plugs pushed straight down, six pins and six pillars in place of the board's screws, no wire to the lid, and room to lower the board straight in. The leads come with their plugs on from a harness shop"},
+  "unit": "what was built", "mark": "E", "source": "devices/ and products/"},
+ "handover": {"value": "What the robot cell's second round found in simulation, for the whole-life test. A row for each step, revision, arm, way of finding the box and error. Counts are of simulated trials, so E at best; nothing was built. Revision A's leads and bond wire are not in the trials: a person does them.", "unit": "the about line of handover/from-cell.json", "mark": "E", "source": "cell/build.py and cell/src/build.rs"}
 }

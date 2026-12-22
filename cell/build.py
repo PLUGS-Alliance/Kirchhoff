@@ -16,8 +16,9 @@ It stands on cell/run.py, which holds the arm, the lid, the gasket, the screws a
   build.py REV run OUT ARM[,ARM] blind[,touch] MM[,MM] N [JOBS]     the build and then the teardown
   build.py REV canary OUT                                 faults that must be seen
 """
-import json, math, os, sys, time
+import json, math, os, pickle, sys, time
 from multiprocessing import Pool
+from xml.etree import ElementTree
 
 HERE = {"A": "results/micro-inverter/product", "B": "results/micro-inverter-b/product"}
 REV = os.environ.get("CELL_REV") or (sys.argv[1] if len(sys.argv) > 1 and sys.argv[1] in HERE else "B")
@@ -319,17 +320,17 @@ if not PARKS:
     BOARD_SCREWS = run.Fastener("nyl", [(*h, 0.0016) for h in SITES], [(*h, 0.0) for h in SITES],
                                 {"shank_r": 0.00148, "tip_r": 0.0011, "tip_h": 0.0004, "long": 0.0045, "head_r": 0.003, "head_h": 0.0024, "pitch": 0.0005,
                                  "nut_top": float(AT[2]), "nut_mouth_r": 0.00165, "start_tilt": 3.0, "first_turn": 0.25},
-                                STAND + np.array([0, -0.03, 0]) if False else np.array([0.18, -0.24, 0.02]), float(AT[2] + SIZE[2]), 6.0, 0.15, 0.3, 0.003, 5.0)
+                                np.array([0.18, -0.24, 0.02]), float(AT[2] + SIZE[2]), 6.0, 0.15, 0.3, 0.003, 5.0)
 
 
 # the figures that the forces use at every step
-PAD_THICK, PAD_STIFF, PAD_SHEAR, BOARD_MASS = fact("pad", "thick"), fact("pad", "stiff"), fact("pad", "shear"), fact("board", "mass")
+PAD_THICK, PAD_STIFF, PAD_SHEAR, PAD_LOSS, BOARD_MASS = fact("pad", "thick"), fact("pad", "stiff"), fact("pad", "shear"), fact("pad", "loss"), fact("board", "mass")
 CUP_K, CUP_C, CUP_HOLD = np.array([5000.0, 5000.0, 10000.0]) / 4, np.array([5.0, 5.0, 10.0]), np.array(fact("board", "cup_hold"))
 SEAT = {n: header(n)[0] - MID + [0, 0, fact("plug", "shroud")[1]] for n in HEADERS}
 DEEP = {n: plug_shape(n)[2] for n in HEADERS}
 FOAM_DAMP = fact("pad", "foam_damp")
 NEAR = {"lid": 2e-6, "feet": 5e-7, "pads": 1e-7}      # m: the gasket gives about 40 N/mm, the lid's pads 900, the board's 4,700
-BITE, PLUG_PUSH, PLUG_PULL = (fact("plug", k) for k in ("bite", "push", "pull"))
+BITE, PLUG_PUSH, PLUG_PULL, GRIP_K, PLUG_MASS = (fact("plug", k) for k in ("bite", "push", "pull", "give", "mass"))
 
 
 def model(arm, foot, shift, turn, fault=None, yaw=0.0):
@@ -337,14 +338,76 @@ def model(arm, foot, shift, turn, fault=None, yaw=0.0):
     run.TOOLS = text
     xml = run.scene(arm, foot, "nest", shift, turn, fault, yaw, more())
     xml = xml.replace('<site name="nose" pos="0 0 0" size="0.001"/>', f'{fingers}<geom name="probe" type="sphere" size="0.002" contype="2048" conaffinity="0" group="3" mass="0"/><site name="nose" pos="0 0 0" size="0.001"/>')
-    return mujoco.MjModel.from_xml_string(xml)
+    m = mujoco.MjModel.from_xml_string(sorted_by_touch(xml))
+    m.opt.enableflags |= int(mujoco.mjtEnableBit.mjENBL_SLEEP)      # a body that lies still and that nothing pushes is left out
+    return m
+
+
+def sorted_by_touch(xml):
+    """The same scene, with the shapes of the lid, the base and the board put into fixed child bodies by what they can touch.
+    MuJoCo rules out a pair of bodies whole before it looks at their shapes, so this saves time and changes no contact."""
+    root = ElementTree.fromstring(xml)
+    for body in list(root.iter("body")):
+        if body.get("name") not in ("lid", "base", "board"):
+            continue
+        kinds = {}
+        for g in [g for g in body if g.tag == "geom" and g.get("contype") is not None]:
+            kinds.setdefault((g.get("contype"), g.get("conaffinity")), []).append(g)
+        for k, (kind, geoms) in enumerate(sorted(kinds.items())):
+            child = ElementTree.SubElement(body, "body", {"name": f"{body.get('name')}_kind{k}"})
+            ElementTree.SubElement(child, "inertial", {"pos": "0 0 0", "mass": "1e-9", "diaginertia": "1e-12 1e-12 1e-12"})
+            for g in geoms:
+                body.remove(g)
+                child.append(g)
+    return ElementTree.tostring(root, encoding="unicode")
 
 
 # ---------------------------------------------------------------- the trial
 
-def held(x, v, K, D, m):
-    """A stiff spring's force, worked out for the end of the step, so that it cannot run away."""
-    return -(K * x + (D + K * DT) * v) / (1 + DT * (D + K * DT) / m)
+class Springs:
+    """Stiff springs between the board, the lid and the box, worked out for the end of the step, so that they cannot run away.
+
+    A pad's spring moves half a kilogram 500 times a second, and an edge of the board faster still, so a force worked out
+    at the start of a step overshoots. Here the speeds at the end of the step are solved for first, for each body as a whole
+    (its slide and its turn), with everything else that pushes on it taken as it was a step ago. At rest that gives the
+    spring's own force exactly. A form that left the other pushes out was ten times too soft at rest, and one that took
+    each patch by itself let the board buzz and walk."""
+
+    def __init__(self, trial, bodies):
+        self.t, self.ids = trial, bodies
+        self.was, self.gave, self.when = None, np.zeros(6 * len(bodies)), -1.0
+
+    def solve(self, sets):
+        """Each set: (body, arms, body or None, arms, displacement, stiffness, damping), arms from the mass centres, all in
+        the world's axes. Gives the force on the first body at each patch, and the way to say what was really used."""
+        d, m, n = self.t.d, self.t.m, len(self.ids)
+        M, now = np.zeros((6 * n, 6 * n)), np.zeros(6 * n)
+        for k, b in enumerate(self.ids):
+            mujoco.mj_objectVelocity(m, d, mujoco.mjtObj.mjOBJ_BODY, b, self.t.v6, 0)
+            now[6 * k:6 * k + 3], now[6 * k + 3:6 * k + 6] = self.t.v6[3:], self.t.v6[:3]
+            R = d.ximat[b].reshape(3, 3)
+            M[6 * k:6 * k + 3, 6 * k:6 * k + 3] = np.eye(3) * m.body_mass[b]
+            M[6 * k + 3:6 * k + 6, 6 * k + 3:6 * k + 6] = (R * m.body_inertia[b]) @ R.T
+        close = self.was is not None and d.time - self.when < 1.5 * DT
+        other = (M @ (now - self.was) / DT if close else 0.0) - self.gave       # what else pushed, a step ago
+        A, rhs, all_ = M.copy(), M @ now + DT * other, []
+        for one, r1, two, r2, x, K, D in sets:
+            J = np.zeros((len(x), 3, 6 * n))
+            for b, r, sign in ((one, r1, 1.0), (two, r2, -1.0)):
+                if b is None:
+                    continue
+                k = 6 * self.ids.index(b)
+                J[:, [0, 1, 2], [k, k + 1, k + 2]] = sign
+                J[:, 0, k + 4], J[:, 0, k + 5] = sign * r[:, 2], -sign * r[:, 1]
+                J[:, 1, k + 3], J[:, 1, k + 5] = -sign * r[:, 2], sign * r[:, 0]
+                J[:, 2, k + 3], J[:, 2, k + 4] = sign * r[:, 1], -sign * r[:, 0]
+            G = D + DT * K
+            A += DT * np.einsum("pia,pi,pib->ab", J, G, J)
+            rhs -= DT * np.einsum("pia,pi->a", J, K * x)
+            all_.append((J, G, K * x))
+        then = np.linalg.solve(A, rhs)
+        self.was, self.when = now, d.time
+        return [-(kx + G * (J @ then)) for J, G, kx in all_]
 
 
 class Stop(Exception):
@@ -376,8 +439,10 @@ class Build(run.Trial):
         self.pad = np.array([[x, y, AT[2]] for x in gx for y in gy]) - MID
         self.pad_top = big["z"][1] * MM
         self.pad_off = self.rng.uniform(-1, 1) * fact("pad", "off")
-        self.lid_off = self.rng.uniform(-1, 1) * fact("pad", "off")
+        self.lid_gap = self.rng.uniform(-1, 1) * fact("pad", "off")
         self.pad_stuck = np.full((len(self.pad), 2), np.nan)
+        self.held_as, self.turned = None, {}
+        self.springs = Springs(self, [self.board, self.lid])
         # the pads between the lid's pedestals and the parts
         feet = []
         for p in run.PEDESTALS:
@@ -395,6 +460,7 @@ class Build(run.Trial):
         self.on_lid, self.on_board, self.from_lid, self.cup_was = np.zeros(6), np.zeros(6), np.zeros((2, 6)), False
         self.cup = m.body("cup2").id
         self.pad_push = 0.0                          # the pads' total push on the board, N
+        self.plug_was = {}
         self.contacts = {n: None for n in HEADERS}   # each plug's anchor in its header's contacts
         self.plug_id = {n: m.body(f"plug{n}").id for n in HEADERS}
         self.foot_on = None                          # the header that the gripper's foot presses on
@@ -484,6 +550,28 @@ class Build(run.Trial):
         self.last[what] = now
         return False
 
+    def step(self, rounds=1):
+        for _ in range(rounds):
+            self.rouse()
+            super().step()
+
+    def rouse(self):
+        """Wakes each body whose hold on the world was changed since the last step. MuJoCo leaves a sleeping body where it
+        is when its hold moves, and lets it snap across when something touches it: the board screws stayed in their holes
+        after they were out, and threw the board down when the cups came."""
+        m, d = self.m, self.d
+        now = np.column_stack([m.eq_data, d.eq_active])
+        if self.held_as is None or not np.array_equal(now, self.held_as):
+            rows = range(m.neq) if self.held_as is None else np.nonzero((now != self.held_as).any(1))[0]
+            for e in rows:
+                if m.eq_objtype[e] != mujoco.mjtObj.mjOBJ_BODY:
+                    continue
+                for b in (m.eq_obj1id[e], m.eq_obj2id[e]):
+                    tree = m.body_treeid[b]
+                    if tree >= 0 and d.tree_asleep[tree] >= 0:
+                        d.qvel[m.tree_dofadr[tree]] = 1e-9            # a speed that is not zero wakes it, and all that fell asleep with it
+            self.held_as = now
+
     def forces(self):
         d = self.d
         if not self.ready:
@@ -500,10 +588,8 @@ class Build(run.Trial):
             self.last.pop("lid", None) if self.cups is not None else None
         else:
             self.push[:] = 0
-        if not self.still("pads", board, base):
-            self.on_board = self.pads_under()
-        if not self.still("feet", lid, board):
-            self.from_lid = self.pads_over()
+        if not self.still("pads", board, base) or not self.still("feet", lid, board):
+            self.on_board, self.from_lid = self.pads()
         d.xfrc_applied[self.lid] = self.on_lid + self.from_lid[1]
         total = self.on_board + self.from_lid[0]
         if self.cup_board is not None:
@@ -517,59 +603,67 @@ class Build(run.Trial):
             total = total + self.in_header[n]
         d.xfrc_applied[self.board] = total
 
-    def pads_under(self):
-        """The gap pads under the board: each patch pushes when it is squeezed, sticks, and lets go when it is peeled."""
+    def pads(self):
+        """The gap pads: under the board on the box's blocks, and on the lid's pedestals over the parts. Each patch pushes
+        when it is squeezed, sticks, and lets go when it is peeled. Gives (what the board feels from below, (what it feels
+        from the lid, what the lid feels))."""
         d = self.d
         self.pad_push = 0.0
-        if abs(self.in_base(d.xpos[self.board])[2] - AT[2]) >= 0.004:
-            self.pad_stuck[:] = np.nan
-            return np.zeros(6)
+        t, sets, on_board, on_lid = PAD_THICK, [], np.zeros(6), np.zeros((2, 6))
         Rb, pb = d.xmat[self.base].reshape(3, 3), d.xpos[self.base]
-        spot, arm, v = self.moving(self.board, self.pad)
-        s = (spot - pb) @ Rb
-        t, a = PAD_THICK, self.pad_area / len(self.pad)
-        K, mass = PAD_STIFF * a / t, BOARD_MASS / len(self.pad)
-        gap = s[:, 2] - self.pad_top - self.pad_off          # how much room the pad has
-        touching = gap < t
-        stuck = ~np.isnan(self.pad_stuck[:, 0])
-        N = held(gap - t, v[:, 2], K, 20.0, mass)
-        N = np.where(touching | stuck, np.maximum(N, -self.tack * a), 0.0)
-        gone = stuck & (gap - t > 0.0004)                    # peeled off
-        self.pad_stuck[gone] = np.nan
-        N[gone] = 0.0
-        fresh = touching & ~stuck
-        self.pad_stuck[fresh] = s[fresh, :2]
-        on = ~np.isnan(self.pad_stuck[:, 0])
-        Ks = PAD_SHEAR * a / t
-        slide = np.where(on[:, None], s[:, :2] - self.pad_stuck, 0.0)
-        shear = np.where(on[:, None], held(slide, v[:, :2], Ks, 5.0, mass), 0.0)
-        size, cap = np.hypot(shear[:, 0], shear[:, 1]), self.tack * a + 0.5 * np.maximum(N, 0)
-        over = on & (size > cap)
-        if over.any():
-            shear[over] *= (cap[over] / size[over])[:, None]
-            self.pad_stuck[over] = (s[:, :2] + shear / Ks)[over]
-        f = np.column_stack([shear, N]) @ Rb.T
-        self.pad_push = float(N.sum())
-        return np.concatenate([f.sum(0), self.moment(arm, f)])
-
-    def pads_over(self):
-        """The gap pads between the lid's pedestals and the parts: what they do to the board, and to the lid."""
-        d = self.d
+        under = abs(self.in_base(d.xpos[self.board])[2] - AT[2]) < 0.004
         near = d.xpos[self.lid][2] - d.xpos[self.board][2] - (LID_TOP - AT[2])
-        if abs(near) >= 0.003 or np.abs(self.in_base(d.xpos[self.lid])[:2] - MIDDLE[:2]).max() >= 0.01:
+        over = abs(near) < 0.003 and np.abs(self.in_base(d.xpos[self.lid])[:2] - MIDDLE[:2]).max() < 0.01
+        if under:
+            a = self.pad_area / len(self.pad)
+            spot, arm, _ = self.moving(self.board, self.pad)
+            s = (spot - pb) @ Rb
+            gap = s[:, 2] - self.pad_top - self.pad_off          # how much room the pad has
+            touching, stuck = gap < t, ~np.isnan(self.pad_stuck[:, 0])
+            gone = stuck & (gap - t > 0.0004)                    # peeled off
+            self.pad_stuck[gone] = np.nan
+            fresh = touching & ~stuck
+            self.pad_stuck[fresh] = s[fresh, :2]
+            on = ~np.isnan(self.pad_stuck[:, 0])
+            K = np.array([PAD_SHEAR, PAD_SHEAR, PAD_STIFF]) * a / t
+            D = 2 * PAD_LOSS * np.sqrt(K * len(self.pad) * BOARD_MASS) / len(self.pad)
+            x = np.column_stack([np.where(on[:, None], s[:, :2] - self.pad_stuck, 0.0), np.where(on, gap - t, 0.0)])
+            sets.append((self.board, arm, None, None, x @ Rb.T, K * on[:, None], D * on[:, None]))
+        else:
+            self.pad_stuck[:] = np.nan
+        if over:
+            pl, al, _ = self.moving(self.lid, self.foot_lid)
+            pq, aq, _ = self.moving(self.board, self.foot_board)
+            wide = pl[:, 2] - pq[:, 2] - self.lid_gap - t
+            self.foot_stuck |= wide < 0
+            self.foot_stuck &= wide < 0.0004
+            K = np.zeros((len(wide), 3))
+            K[:, 2] = PAD_STIFF * self.foot_area / t * self.foot_stuck
+            D = 2 * PAD_LOSS * np.sqrt(K * K[:, 2].sum() * 0.25) / math.sqrt(len(wide))
+            sets.append((self.lid, al, self.board, aq, np.column_stack([np.zeros((len(wide), 2)), wide]), K, D))
+        else:
             self.foot_stuck[:] = False
-            return np.zeros((2, 6))
-        pl, al, vl = self.moving(self.lid, self.foot_lid)
-        pq, aq, vq = self.moving(self.board, self.foot_board)
-        t = PAD_THICK
-        gap = pl[:, 2] - pq[:, 2] - self.lid_off
-        N = held(gap - t, vl[:, 2] - vq[:, 2], PAD_STIFF * self.foot_area / t, 10.0, 0.02)
-        self.foot_stuck |= gap < t
-        N = np.where(self.foot_stuck, np.maximum(N, -self.tack * self.foot_area), 0.0)
-        self.foot_stuck &= gap - t < 0.0004
-        N[~self.foot_stuck] = 0.0
-        f = np.column_stack([np.zeros((len(N), 2)), N])
-        return np.array([np.concatenate([-f.sum(0), -self.moment(aq, f)]), np.concatenate([f.sum(0), self.moment(al, f)])])
+        if not sets:
+            self.springs.gave[:] = 0
+            return on_board, on_lid
+        got = self.springs.solve(sets)
+        if under:
+            f = got[0] @ Rb
+            f[:, 2] = np.where(on, np.maximum(f[:, 2], -self.tack * a), 0.0)
+            size, cap = np.hypot(f[:, 0], f[:, 1]), self.tack * a + 0.5 * np.maximum(f[:, 2], 0)
+            slips = on & (size > cap)
+            if slips.any():
+                f[slips, :2] *= (cap[slips] / size[slips])[:, None]
+                self.pad_stuck[slips] = (s[:, :2] + f[:, :2] / (PAD_SHEAR * a / t))[slips]
+            self.pad_push = float(f[:, 2].sum())
+            f = f @ Rb.T
+            on_board = np.concatenate([f.sum(0), self.moment(arm, f)])
+        if over:
+            f = got[-1]
+            f[:, 2] = np.where(self.foot_stuck, np.maximum(f[:, 2], -self.tack * self.foot_area), 0.0)
+            on_lid = np.array([np.concatenate([-f.sum(0), -self.moment(aq, f)]), np.concatenate([f.sum(0), self.moment(al, f)])])
+        self.springs.gave[:6], self.springs.gave[6:] = on_board + on_lid[0], on_lid[1]
+        return on_board, on_lid
 
     def cups_on_board(self):
         """The cups on the board's tall parts."""
@@ -600,11 +694,20 @@ class Build(run.Trial):
             return np.zeros(6)
         if self.contacts[n] is None:
             self.contacts[n] = out
-        f, most, least = -4e4 * (out - self.contacts[n]), PLUG_PUSH, -PLUG_PULL
+        # What a contact gives before it slips is a few hundredths of a millimetre. A softer spring here threw the plug back
+        # 0.4 mm when the gripper let go. Solved for the end of the step, as in Springs
+        m = self.m
+        fast = [d.cvel[k, 3:] + np.cross(d.cvel[k, :3], d.xpos[b] - d.subtree_com[m.body_rootid[k]]) for k in (b, self.board)]
+        speed = float((fast[0] - fast[1]) @ R[:, 2])
+        was, gave, when = self.plug_was.get(n, (speed, 0.0, -1.0))
+        other = ((speed - was) / DT if d.time - when < 1.5 * DT else 0.0) - gave / PLUG_MASS
+        G = 20.0 + GRIP_K * DT
+        f, most, least = -(GRIP_K * (out - self.contacts[n]) + G * (speed + DT * other)) / (1 + DT * G / PLUG_MASS), PLUG_PUSH, -PLUG_PULL
         if f > most:
-            f, self.contacts[n] = most, out + most / 4e4
+            f, self.contacts[n] = most, out + most / GRIP_K
         elif f < least:
-            f, self.contacts[n] = least, out + least / 4e4
+            f, self.contacts[n] = least, out + least / GRIP_K
+        self.plug_was[n] = (speed, f, d.time)
         axis = R[:, 2] * f
         d.xfrc_applied[b, :3] = axis
         if self.foot_on == n and f < 0:                      # the gripper's foot gives the header what the pull takes
@@ -648,13 +751,13 @@ class Build(run.Trial):
         half = np.array([LONG / 2, WIDE / 2])
         sy = read[0] - half[1] + half[1] / math.cos(a) - math.tan(a) * (ex - half[0])
         sx = read[2] - half[0] + half[0] / math.cos(a) + math.tan(a) * (uy - half[1])
-        c = np.array([sx - sy * -math.tan(a) if False else sx, sy])
+        c = np.array([sx, sy])
         self.est = (c, a)
         self.note("find the base", "done", "", t0, touches_mm=[round(v / MM, 3) for v in read], thinks={"shift_mm": [round(float(v) / MM, 3) for v in c], "turn_deg": round(math.degrees(a), 4)})
         return True
 
     def note(self, step, did, why, t0, **more):
-        self.steps.append({"step": step, "did": did, "why": why, "seconds": round(self.d.time - t0, 1), **more})
+        self.steps.append({"step": step, "did": did, "why": why, "from_s": round(t0, 2), "seconds": round(self.d.time - t0, 1), **more})
 
     # -- the board
     def board_in(self):
@@ -711,13 +814,12 @@ class Build(run.Trial):
         if self.cup_board is not None:
             self.cup_board = None
         self.wait(0.2)
-        self.r.tip = self.r.tip if stopped == "dropped" else self.r.tip
         self.go("cup2", self.at + [0, 0, 0.08], 0.2)
         self.r.tip = np.eye(3)
         self.wait(0.2)
         off = self.board_off()
         self.note("board in", "", stopped if stopped == "dropped" else "", t0, corners_mm=off, cup_peak_n=round(self.cup_peak, 1), pad_push_n=round(self.pad_push, 1), pad_off_mm=round(self.pad_off / MM, 3))
-        return all(math.hypot(a, b) < 0.4 and c < 0.4 for a, b, c in off)
+        return stopped != "dropped" and all(c < 0.4 for _, _, c in off)      # it feels how low the board is, and not how far off it lies
 
     def ease(self, want, give, weight, most):
         """One tick towards a pose, giving way sideways to what the cups feel, and stopping when something carries the board."""
@@ -749,14 +851,13 @@ class Build(run.Trial):
         eq = m.equality(f"take{n}").id
         R = d.xmat[self.nose].reshape(3, 3)
         centred = d.xpos[b] + d.xmat[b].reshape(3, 3) @ np.array([0, off[1], 0])
-        m.eq_data[eq, 0:3] = R.T @ (centred - d.xpos[self.nose])
         m.eq_data[eq, 3:6] = 0
         rel, inv = np.zeros(4), np.zeros(4)
         mujoco.mju_negQuat(inv, d.xquat[b])
         mujoco.mju_mulQuat(rel, inv, d.xquat[self.nose])
         m.eq_data[eq, 6:10] = rel
         # weld: the data say where body1 stands in body2's frame, so the plug is body1 and the nose body2
-        m.eq_data[eq, 0:3] = d.xmat[self.nose].reshape(3, 3).T @ (centred - d.xpos[self.nose])
+        m.eq_data[eq, 0:3] = R.T @ (centred - d.xpos[self.nose])
         d.eq_active[eq] = 1
         return None
 
@@ -798,7 +899,7 @@ class Build(run.Trial):
             press = -d.qpos[jz] * along
             peak = max(peak, press)
             out = self.plug_out(n)[2]
-            if press > fact("plug", "press"):
+            if press > (fact("plug", "press") if self.fault != "weak push" else 12.0):
                 if out > tall / MM - 1.5 and look < 4.0:      # it stands on the shroud's edge: look round in a growing square
                     look += TICK
                     a, r = 2 * math.pi * 1.2 * look, min(0.0005 * look, 0.0016)
@@ -867,7 +968,7 @@ class Build(run.Trial):
             x, y, _ = kind.holes[s["screw"] - 1]
             under = self.lid_points(np.array([[x - LONG / 2, y - WIDE / 2, 0.0]]))[0] if not tag else self.d.xpos[self.board] + self.d.xmat[self.board].reshape(3, 3) @ (np.array([x, y, kind.top]) - MID)
             s["head_off_mm"] = round(float(self.d.xpos[b][2] - under[2]) / MM, 3) if not s["why"] else None
-        self.turned = {s["screw"] - 1: s["turns"] for s in rows if not s["why"]}
+        self.turned[kind.name] = {s["screw"] - 1: s["turns"] for s in rows if not s["why"]}
         more = {"corners_mm": self.state()["corners_mm"]} if kind.name == "screw" else {"board_mm": self.board_off()}
         self.note(name, "", "; ".join(sorted({s["why"] for s in rows if s["why"]})), t0, screws=sorted(rows, key=lambda s: s["screw"]), pad_push_n=round(self.pad_push, 1), **more)
         return not any(s["why"] for s in rows)
@@ -905,7 +1006,7 @@ class Build(run.Trial):
                 rows.append(say)
                 continue
             start, q0 = d.xpos[body].copy(), d.xquat[body].copy()
-            turns = self.turned.get(i, 5.7) + 0.3
+            turns = self.turned[kind.name][i] + 0.3
             lead = self.at[2] - start[2]
             n = int(turns / kind.speed / TICK)
             for k in range(n):
@@ -926,11 +1027,14 @@ class Build(run.Trial):
                     self.step()
             self.pin_to_world(hold, body, kind.at(i), [1, 0, 0, 0])
             self.go("drv", self.at + [0, 0, 0.04], 0.3)
+            say["from_stand_mm"] = round(float(np.linalg.norm(d.xpos[body] - kind.at(i))) / MM, 2)      # where it is, and not where it was sent
+            if say["from_stand_mm"] > 1.0:
+                say["why"] = "the screw did not reach the stand"
             rows.append(say)
         self.note(name, "", "; ".join(sorted({s["why"] for s in rows if s["why"]})), t0, screws=sorted(rows, key=lambda s: s["screw"]))
         return not any(s["why"] for s in rows)
 
-    def lid_off(self, cut=False):
+    def lid_off(self, name="lid off"):
         """The cups take the lid by its top and lift it. The lid's own pads, and in revision A its bond wire, hold it back."""
         t0 = self.d.time
         m, d = self.m, self.d
@@ -964,7 +1068,7 @@ class Build(run.Trial):
         up = (d.xpos[self.lid][2] - lid0) / MM
         off = self.board_off()
         if why:
-            self.note("lid off", "failed", why, t0, peak_pull_n=round(peak, 1), rose_mm=round(float(up), 1), board_mm=off)
+            self.note(name, "failed", why, t0, peak_pull_n=round(peak, 1), rose_mm=round(float(up), 1), board_mm=off)
             if self.cups is not None:
                 self.go("vac", began + [0, 0, 0.001], 0.05)
                 self.cups = None
@@ -977,7 +1081,7 @@ class Build(run.Trial):
         self.tie_now("tray", self.lid, d.xpos[self.lid].copy(), d.xquat[self.lid].copy())
         d.eq_active[m.equality("tray").id] = 1
         self.go("vac", self.at + [0, 0, 0.06], 0.3)
-        self.note("lid off", "", "", t0, peak_pull_n=round(peak, 1), rose_mm=round(float(up), 1), board_mm=off)
+        self.note(name, "", "", t0, peak_pull_n=round(peak, 1), rose_mm=round(float(up), 1), board_mm=off)
         return True
 
     def unplug(self, n, foot):
@@ -1072,56 +1176,78 @@ class Build(run.Trial):
         return True
 
     # -- the whole of it
-    def unit(self, tack=None):
-        """The build, and then the teardown. A step that stops the rest leaves those after it out, and says so."""
-        t = time.time()
+    def go_on(self, name, act):
+        """One step, if the one before it went well. A step that is left out says what stopped the work."""
+        if self.stuck:
+            self.steps.append({"step": name, "did": "not attempted", "why": f"it needs the step before it: {self.stuck}", "seconds": 0.0})
+            return False
+        good = act()
+        if not good:
+            self.stuck = name
+        if os.environ.get("CELL_SNAP"):                  # the state after each step, to look at one step again without the rest
+            with open(f"{os.environ['CELL_SNAP']}-{len(self.log)}-{name.replace(' ', '-').replace(',', '')}.pkl", "wb") as f:
+                pickle.dump(self, f)
+        return good
+
+    def leave(self, *names):
+        """Steps of this revision that the robot does not try, and why (worlds/build.json, left)."""
+        for n in names:
+            self.steps.append({"step": n, "did": "not attempted", "why": FACTS["left"][REV][n], "seconds": 0.0})
+
+    def build(self):
         self.yaw_drv = self.yaw["drv"]
-        ok = self.touch_off() if self.sense == "touch" else True
-        left = []
-        def go(name, act):
-            nonlocal ok
-            if not ok:
-                self.steps.append({"step": name, "did": "not attempted", "why": f"it needs the step before it: {self.stuck}", "seconds": 0.0})
-                return False
-            good = act()
-            if not good:
-                ok, self.stuck = False, name
-            return good
-        self.stuck = "find the base"
-        go("board in", self.board_in)
+        self.stuck = ""
+        self.leave("connectors, cord and earth into the box")
+        if self.sense == "touch" and not self.touch_off():
+            self.stuck = "find the base"
+        self.go_on("board in", self.board_in)
         if PARKS:
             for n in HEADERS:
-                go(f"plug {n}", lambda n=n: self.plug_in(n))
+                self.go_on(f"plug {n}", lambda n=n: self.plug_in(n))
         else:
-            go("board screws in", lambda: self.screws_in(BOARD_SCREWS, [4, 5, 0, 3, 1, 2], "board screws in"))
-        go("lid on", self.lid_on)
-        go("lid screws in", lambda: self.screws_in(run.LID_SCREWS, ORDER, "lid screws in"))
-        built, self.steps = self.steps, []
-        end = {"lid_mm": self.state()["corners_mm"], "board_mm": self.board_off(), "plugs_mm": {n: self.plug_out(n) for n in HEADERS}, "s": round(self.d.time, 1)}
-        t1 = self.d.time
-        if ok:
-            if self.sense == "touch":
-                self.touch_off()
-            if tack is not None:
-                self.tack = tack
-            if not PARKS:                           # the bond wire that somebody bolted on before the lid went down
-                self.m.tendon_range[0, 1] = fact("release", "tether") + (LID_IN - ENDS["earth"][2])
-            go("lid screws out", lambda: self.screws_out(run.LID_SCREWS, ORDER[::-1], "lid screws out"))
-            if not PARKS and ok:
-                if not self.lid_off():
-                    self.steps.append({"step": "bond wire cut", "did": "not attempted", "why": "a nut under a lid that opens 42 mm, or a cutter: a second tool while the first holds the lid", "seconds": 0.0})
-                    self.m.tendon_range[0, 1] = 3.0
-                    self.cut = True
-                    self.d.time += 0
-                go("lid off, wire cut by hand", lambda: self.lid_off(True))
-                go("board screws out", lambda: self.screws_out(BOARD_SCREWS, range(6), "board screws out"))
-            else:
-                go("lid off", self.lid_off)
-                for n in HEADERS:
-                    go(f"unplug {n}", lambda n=n: self.unplug(n, fact("plug", "foot") and self.fault != "no foot"))
-            go("board out", self.board_out)
+            self.go_on("board screws in", lambda: self.screws_in(BOARD_SCREWS, [4, 5, 0, 3, 1, 2], "board screws in"))
+            self.leave("leads into the board's terminals", "bond wire onto the lid")
+        self.go_on("lid on", self.lid_on)
+        self.go_on("lid screws in", lambda: self.screws_in(run.LID_SCREWS, ORDER, "lid screws in"))
+        self.built = {"lid_mm": self.state()["corners_mm"], "board_mm": self.board_off(), "plugs_mm": {n: self.plug_out(n) for n in HEADERS}, "s": round(self.d.time, 1)}
+        self.built_steps, self.steps = self.steps, []
+
+    def takedown(self, tack=None):
+        """Only a unit that was built can be taken apart."""
+        self.t1 = self.d.time
+        if self.stuck:
+            return
+        if self.sense == "touch":
+            self.touch_off()
+        if tack is not None:
+            self.tack = tack
+        if not PARKS:                               # the bond wire that somebody bolted on before the lid went down
+            self.m.tendon_range[0, 1] = fact("release", "tether") + (LID_IN - ENDS["earth"][2])
+        self.go_on("lid screws out", lambda: self.screws_out(run.LID_SCREWS, ORDER[::-1], "lid screws out"))
+        if PARKS:
+            self.go_on("lid off", self.lid_off)
+            for n in HEADERS:
+                self.go_on(f"unplug {n}", lambda n=n: self.unplug(n, fact("plug", "foot") and self.fault != "no foot"))
+        else:
+            if not self.stuck and not self.lid_off():      # as drawn, the wire holds the lid. A person cuts it, and the work goes on
+                self.m.tendon_range[0, 1] = 3.0
+                self.leave("bond wire off the lid")
+            self.go_on("lid off, wire cut by hand", lambda: self.lid_off("lid off, wire cut by hand"))
+            self.leave("leads out of the board's terminals")
+            self.go_on("board screws out", lambda: self.screws_out(BOARD_SCREWS, range(6), "board screws out"))
+        self.go_on("board out", self.board_out)
+        self.leave("pads and transformers off the board", "connectors, cord and earth out of the box")
+
+    def unit(self, tack=None):
+        """The build, and then the teardown."""
+        t = time.time()
+        self.build()
+        self.takedown(tack)
+        return self.report(t)
+
+    def report(self, t):
         return {"rev": REV, "arm": self.arm, "sense": self.sense, "fault": self.fault, "shift_mm": [round(float(a) / MM, 4) for a in self.shift[:2]], "turn_deg": round(math.degrees(self.turn), 4),
-                "build": built, "built": end, "teardown": self.steps, "teardown_s": round(self.d.time - t1, 1), "tack_pa": self.tack,
+                "build": self.built_steps, "built": self.built, "teardown": self.steps, "teardown_s": round(self.d.time - self.t1, 1), "tack_pa": self.tack,
                 "peak_torque_share": [round(float(a), 3) for a in self.peak], "off_plan_mm": round(self.lost / MM, 3), "deepest_mm": round(self.deep / MM, 3), "log": self.log, "wall_s": round(time.time() - t, 1)}
 
     def turn_screw(self, i, kind=run.LID_SCREWS):
@@ -1172,33 +1298,47 @@ def follow(r, yaw, q, todo):
     return len(todo), room, low
 
 
-def place(out, arm):
-    """Looks for a foot, a turn of the tool and a posture from which the arm follows every leg."""
-    rng = np.random.default_rng(7)
-    todo, best, t0 = legs(), None, time.time()
-    feet = [(x, y, z) for z in ((0.0,) if arm in ("ur5e", "fr3") else (0.1, 0.2)) for x in (0.0, -0.1, 0.1, 0.16) for y in (0.0, 0.05, -0.08)]
-    for foot in feet:
-        m = model(arm, foot, (0, 0), 0.0)
-        r = run.Reach(m, arm)
-        for yaw in (0.0, math.pi / 2, -math.pi / 2, math.pi):
-            for k in range(4):
-                start = r.rest if k == 0 else np.clip(r.rest + rng.normal(0, 0.5, r.n), r.lo, r.hi)
-                q, far, lean = r.solve(todo[0][0], todo[0][1], 0.0, start, 80, 0.02)
-                if far > 2e-4 or lean > 2e-3:
-                    continue
-                # where the trial itself starts from: the lid's head over the lid's tray, as run.py has it
-                done, room, low = follow(r, yaw, q, todo)
-                if best is None or (done, room) > (best["legs_followed"], best["room_on_the_way_rad"]):
-                    s, far2, lean2 = r.solve("vac", TRAY + MIDDLE + [0, 0, LID_TOP + 0.05], 0.0, q, 120, 0.002)
-                    if far2 < 2e-4 and lean2 < 2e-3:
-                        best = {"arm": arm, "rev": REV, "foot": list(foot), "tool_turn": yaw, "legs": len(todo), "legs_followed": done, "room_on_the_way_rad": round(room, 3), "lowest_joint_m": round(low, 3), "start": [float(a) for a in s]}
-            if time.time() - t0 > 50 or (best and best["legs_followed"] == len(todo) and best["room_on_the_way_rad"] > 0.3):
-                break
-        else:
+def look(job):
+    """One place for the foot and one turn of the tool: the best posture found there."""
+    arm, foot, yaw, first, tries = job
+    rng, todo, best = np.random.default_rng(7), legs(), None
+    r = run.Reach(model(arm, foot, (0, 0), 0.0, None, yaw), arm)          # the heads are mounted with the same turn
+    for k in range(tries):
+        start = np.array(first) if k == 0 and first else r.rest if k < 2 else np.clip(r.rest + rng.normal(0, 0.6, r.n), r.lo, r.hi)
+        q, far, lean = r.solve(todo[0][0], todo[0][1], 0.0, start, 80, 0.02)
+        if far > 2e-4 or lean > 2e-3:
             continue
-        break
-    write(os.path.join(out, f"place-{REV}-{arm}.json"), best)
-    print(json.dumps({k: best[k] for k in best if k != "start"}), flush=True)
+        done, room, low = follow(r, yaw, q, todo)
+        if best is None or (done, room) > (best["legs_followed"], best["room_on_the_way_rad"]):
+            # where the trial itself starts from: the lid's head over the lid's tray, as run.py has it
+            s, far2, lean2 = r.solve("vac", TRAY + MIDDLE + [0, 0, LID_TOP + 0.05], 0.0, q, 120, 0.002)
+            if far2 < 2e-4 and lean2 < 2e-3:
+                best = {"arm": arm, "rev": REV, "foot": list(foot), "tool_turn": yaw, "legs": len(todo), "legs_followed": done, "room_on_the_way_rad": round(room, 3), "lowest_joint_m": round(low, 3), "start": [float(a) for a in s]}
+        if best and best["legs_followed"] == len(todo) and best["room_on_the_way_rad"] > 0.1:
+            break
+    return best
+
+
+def place(out, arm, jobs=4, tries=5):
+    """Looks for a foot, a turn of the tool and a posture from which the arm follows every leg. It looks first where the
+    first round's arm stood."""
+    old = run.load(f"results/cell/reach-{arm}.json")
+    ups = (0.0,) if arm in ("ur5e", "fr3") else (0.2, 0.1, 0.0)
+    feet = [tuple(old["foot"])] + [(x, y, z) for z in ups for x in ((0.0, 0.08, 0.16, -0.1) if arm in ("ur5e", "fr3") else (0.16, 0.22, 0.08)) for y in (0.0, 0.05, -0.08)]
+    turns = [old["tool_turn"]] + [a for a in (0.0, math.pi / 2, -math.pi / 2, math.pi) if abs(a - old["tool_turn"]) > 0.01]
+    todo = [(arm, f, a, old["start"], tries) for f in dict.fromkeys(feet) for a in turns]
+    best, looked = None, 0
+    with Pool(jobs) as pool:
+        for got in pool.imap(look, todo, chunksize=1):
+            looked += 1
+            if got and (best is None or (got["legs_followed"], got["room_on_the_way_rad"]) > (best["legs_followed"], best["room_on_the_way_rad"])):
+                best = got
+                write(os.path.join(out, f"place-{REV}-{arm}.json"), best)
+                print(looked, "of", len(todo), json.dumps({k: best[k] for k in best if k != "start"}), flush=True)
+            if best and best["legs_followed"] == best["legs"] and best["room_on_the_way_rad"] > 0.1:
+                pool.terminate()
+                break
+    print("looked at", looked, "of", len(todo), "places", flush=True)
 
 
 # ---------------------------------------------------------------- many trials
@@ -1218,7 +1358,7 @@ def one(job):
         row = t.unit(tack)
     except Exception as e:
         import traceback
-        row = {"rev": REV, "arm": arm, "sense": sense, "broke": f"{type(e).__name__}: {e}", "at": traceback.format_exc()[-600:]}
+        row = {"rev": REV, "arm": arm, "sense": sense, "fault": fault, "broke": f"{type(e).__name__}: {e}", "at": traceback.format_exc()[-600:]}
         t = None
     row.update({"mm": mm, "seed": seed})
     return (row, t) if film else row
@@ -1231,13 +1371,21 @@ def short(row):
     return f"{row['rev']} {row['arm']} {row['sense']} {row['mm']} mm seed {row['seed']} [{row['wall_s']} s]\n  build    {f(row['build'])}\n  teardown {f(row['teardown'])}"
 
 
-def many(out, arms, senses, mms, n, jobs, tag=""):
-    todo = [(out, a, s, mm, k, None, None, None) for a in arms for s in senses for mm in mms for k in range(n if mm > 0 or s == "touch" else 1)]
-    t = time.time()
-    with Pool(jobs) as pool:
-        rows = pool.map(one, todo, chunksize=1)
+FAULTS = {"no vacuum": "the cups have no vacuum", "weak push": "the gripper pushes with 12 N, less than the contacts need",
+          "fat screw": "the lid's screws are a quarter too thick", "no foot": "nothing holds the header down while the plug is pulled"}
+
+
+def many(out, arms, senses, mms, n, jobs, tag="", faults=(None,)):
+    todo = [(out, a, s, mm, k, f, None, None) for f in faults for a in arms for s in senses for mm in mms for k in range(n if mm > 0 or s == "touch" else 1)]
+    t, rows = time.time(), []
     name = f"build-{REV}-{'+'.join(arms)}-{'+'.join(senses)}{tag}.json"
-    write(os.path.join(out, name), {"about": "Raw end states from cell/build.py. Nothing here is judged.", "mujoco": mujoco.__version__, "rows": rows})
+    with Pool(jobs) as pool, open(os.path.join(out, name + "l"), "w") as f:      # each row as it comes, in case the run is stopped
+        for row in pool.imap_unordered(one, todo, chunksize=1):
+            rows.append(row)
+            f.write(json.dumps(row) + "\n")
+            f.flush()
+    rows.sort(key=lambda r: (r["arm"], r["sense"], r["mm"], r["seed"], r.get("fault") or ""))
+    write(os.path.join(out, name), {"about": "Raw end states from cell/build.py. Nothing here is judged.", "mujoco": mujoco.__version__, "time_step_s": DT, "rows": rows})
     print(name, len(rows), "trials", round(time.time() - t, 1), "s", flush=True)
 
 
@@ -1247,6 +1395,8 @@ if __name__ == "__main__":
         place(a[0], a[1])
     elif what == "run":
         many(a[0], a[1].split(","), a[2].split(","), [float(x) for x in a[3].split(",")], int(a[4]), int(a[5]) if len(a) > 5 else 4)
+    elif what == "canary":                       # with no error in place, so that only the fault can stop it
+        many(a[0], ["ur5e"], ["blind"], [0.0], 1, 4, "-faults", [f for f in FAULTS if PARKS or f != "no foot" and f != "weak push"])
     elif what == "try":
         row = one((a[0], a[1], a[2], float(a[3]), int(a[4]), a[5] if len(a) > 5 and a[5] else None, None, None))
         print(short(row))

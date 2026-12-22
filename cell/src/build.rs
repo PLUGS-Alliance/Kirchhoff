@@ -322,3 +322,132 @@ impl Tally {
             ("seconds", obj(vec![("median", rounded(share(&self.seconds, 0.5), 1)), ("p10", rounded(share(&self.seconds, 0.1), 1)), ("p90", rounded(share(&self.seconds, 0.9), 1))]))])
     }
 }
+
+// ---- what the whole-life test reads (handover/from-cell.json)
+
+/// The hand-over's name for a step, or "" for one that it does not ask about.
+fn handed(step: &str) -> &'static str {
+    match step {
+        "board in" => "board-in",
+        "plug J1" | "plug J2" => "leads-plugged",
+        "lid on" => "lid-on",
+        "lid screws in" => "screws-in",
+        "lid screws out" => "screws-out",
+        "lid off" | "lid off, wire cut by hand" => "lid-off",
+        "unplug J1" | "unplug J2" => "leads-unplugged",
+        "board out" => "board-out",
+        _ => "",
+    }
+}
+
+struct Row {
+    step: &'static str,
+    rev: String,
+    arm: String,
+    sense: String,
+    mm: f64,
+    tried: i64,
+    done: i64,
+    left: i64,
+    hidden: Vec<(String, i64)>,
+    damage: Vec<(String, i64)>,
+    seconds: Vec<f64>,
+}
+
+/// One row for each step, revision, arm, sense and error. Steps that the hand-over has one name for, such as the two
+/// plugs, count as one: done when each of them is, tried when any of them was.
+pub fn handover(rows: &Vec<Value>, l: &Limits, facts: &Value) -> Value {
+    let mut out: Vec<Row> = Vec::new();
+    for r in rows {
+        if !sound(r, l) {
+            continue;
+        }
+        let mut one: Vec<Row> = Vec::new();
+        for phase in ["build", "teardown"] {
+            for x in r.at(phase).list() {
+                let name = handed(x.at("step").text());
+                if name.len() == 0 {
+                    continue;
+                }
+                let mut at = one.len();
+                let mut k = 0;
+                while k < one.len() {
+                    if one[k].step == name {
+                        at = k;
+                    }
+                    k += 1;
+                }
+                if at == one.len() {
+                    one.push(Row { step: name, rev: String::from(r.at("rev").text()), arm: String::from(r.at("arm").text()), sense: String::from(r.at("sense").text()), mm: r.at("mm").num(),
+                        tried: 0, done: 1, left: 1, hidden: Vec::new(), damage: Vec::new(), seconds: vec![0.0] });
+                }
+                let said = step(x, l);
+                if said.did != Did::Left {
+                    one[at].tried = 1;
+                    one[at].left = 0;
+                    one[at].seconds[0] += x.at("seconds").num();
+                }
+                // Revision A's lid is off only once a person has cut the bond wire: the robot's own try counts, not the second
+                if said.did != Did::Done {
+                    one[at].done = 0;
+                }
+                if said.hidden {
+                    count(&mut one[at].hidden, &said.why);
+                }
+                if said.damage.len() > 0 {
+                    count(&mut one[at].damage, &said.damage);
+                }
+                if x.at("step").text() == "lid off, wire cut by hand" && said.did == Did::Done {
+                    count(&mut one[at].damage, "the lid's bond wire is cut");
+                }
+            }
+        }
+        for o in one {
+            let mut at = out.len();
+            let mut k = 0;
+            while k < out.len() {
+                let q = &out[k];
+                if q.step == o.step && q.rev == o.rev && q.arm == o.arm && q.sense == o.sense && q.mm == o.mm {
+                    at = k;
+                }
+                k += 1;
+            }
+            if at == out.len() {
+                out.push(Row { step: o.step, rev: o.rev.clone(), arm: o.arm.clone(), sense: o.sense.clone(), mm: o.mm, tried: 0, done: 0, left: 0, hidden: Vec::new(), damage: Vec::new(), seconds: Vec::new() });
+            }
+            out[at].tried += o.tried;
+            out[at].done += if o.tried == 1 { o.done } else { 0 };
+            out[at].left += o.left;
+            for (w, n) in &o.hidden {
+                for _ in 0..*n {
+                    count(&mut out[at].hidden, w);
+                }
+            }
+            for (w, n) in &o.damage {
+                for _ in 0..*n {
+                    count(&mut out[at].damage, w);
+                }
+            }
+            if o.tried == 1 {
+                out[at].seconds.push(o.seconds[0]);
+            }
+        }
+    }
+    let seen = facts.at("seen_by").at("values");
+    let mut steps = Vec::new();
+    for o in &out {
+        let mut hidden = Vec::new();
+        for (w, n) in &o.hidden {
+            hidden.push(obj(vec![("fault", s(w)), ("count", i(*n)), ("seen_by", s(if seen.has(w) { seen.at(w).text() } else { "" }))]));
+        }
+        steps.push(obj(vec![("step", s(o.step)), ("closure", s("8-screws")), ("revision", s(&o.rev)), ("arm", s(&o.arm)), ("error_mm", rounded(o.mm, 2)), ("guide", s("posts")), ("finds_the_box", s(&o.sense)),
+            ("tried", i(o.tried)), ("done", i(o.done)), ("not_attempted", i(o.left)), ("looks_done_but_is_not", Value::List(hidden)),
+            ("seconds", obj(vec![("median", rounded(share(&o.seconds, 0.5), 1)), ("p10", rounded(share(&o.seconds, 0.1), 1)), ("p90", rounded(share(&o.seconds, 0.9), 1))])),
+            ("damage", pairs(&o.damage, "what")), ("mark", s("E"))]));
+    }
+    for (rev, about) in facts.at("earth").at("values").fields() {
+        steps.push(obj(vec![("step", s("earth-bond-made")), ("closure", s("8-screws")), ("revision", s(rev)), ("tried", i(0)), ("done", i(0)), ("not_attempted", i(0)), ("looks_done_but_is_not", Value::List(Vec::new())),
+            ("about", s(about.text())), ("mark", s("?"))]));
+    }
+    obj(vec![("about", s(facts.at("handover").at("value").text())), ("revisions", facts.at("revisions").at("values").clone()), ("steps", Value::List(steps))])
+}
