@@ -13,6 +13,8 @@ use crate::{Chip, FLASH};
 
 /// The most instructions in one function.
 const MOST: usize = 48;
+/// So often `one` had to take a load or a store in the runs that `spell` looks at before a piece no longer tries it.
+const OFTEN: u32 = 200;
 /// What a jump that is taken costs on top.
 const JUMPS_CYCLES: u64 = 3;
 
@@ -511,20 +513,68 @@ fn spell_one(page: &mut Page, q: &Quick, when: &Option<String>, spot: &Spot, bef
 }
 
 impl Chip {
-    /// The whole program, spelled out: the source of `native.rs`, for the flash's waits of now. It begins wherever this chip has been so
-    /// far, and goes on to wherever the program can get to from there.
-    pub fn spell(&mut self) -> String {
+    /// The program, spelled out: the source of `native.rs`, for the flash's waits of now.
+    ///
+    /// `taken` says how often `one` had to take each instruction in some runs, and then how often a stretch was made ready there. A load or a
+    /// store that is plain in itself, but goes to a part's register, ends its piece, so that a piece begins right after it. Only what those
+    /// runs came by is spelled out. Behind a call that never returns there may be numbers, and read as instructions they would even
+    /// spoil the ones behind them.
+    pub fn spell(&mut self, taken: &[u32]) -> String {
         let slots = self.ops.len();
         let waits = self.clocks.waits() as u64;
         let mut known = vec![false; slots];
-        let mut left = self.been();
+        let mut left = Vec::new();
+        let mut real = vec![false; slots];
+        for start in 0..slots {
+            if taken[start] == 0 && taken[slots + start] == 0 {
+                continue;
+            }
+            if taken[start] > 0 {
+                left.push(start);
+            }
+            let mut slot = start;
+            loop {
+                let (list, next) = self.plain(slot);
+                real[slot] = true;
+                let (Some(q), Some(next)) = (list.last(), next) else {
+                    break;
+                };
+                let ends = match q.what {
+                    What::Jump | What::Call | What::Leave | What::Zero | What::NotZero => true,
+                    What::Pop => q.imm >> 15 & 1 == 1,
+                    _ => false,
+                };
+                slot = next as usize;
+                if ends || slot >= slots {
+                    break;
+                }
+            }
+        }
         let mut pages = String::new();
         let mut rows = String::new();
         let mut heads = vec![0u32; slots];
         let mut count = 0;
         let mut sets = Vec::new();
-        while let Some(start) = left.pop() {
-            if start >= slots || known[start] {
+        // What no piece reaches, a jump by a table or an exception does. Its first instruction is then the first one that is left over.
+        let mut covered = vec![false; slots];
+        let mut over = 0;
+        loop {
+            let start = match left.pop() {
+                Some(start) => start,
+                None => {
+                    while over < slots && (covered[over] || !real[over]) {
+                        over += 1;
+                    }
+                    if over == slots {
+                        break;
+                    }
+                    over
+                }
+            };
+            if start < slots {
+                covered[start] = true;
+            }
+            if start >= slots || known[start] || !real[start] {
                 continue;
             }
             known[start] = true;
@@ -534,6 +584,7 @@ impl Chip {
             let mut spot = Spot { begins: 0, nth: 0, slot: start, line, less: None };
             let mut before = Spot { begins: 0, nth: 0, slot: start, line, less: None };
             let mut end = String::new();
+            let mut leaves_there = false;
             loop {
                 let slot = spot.slot;
                 let (list, next) = self.plain(slot);
@@ -543,9 +594,10 @@ impl Chip {
                 let Some(next) = next else {
                     break;
                 };
-                let Some(q) = list.last() else {
-                    // Not plain: `one` takes it, and what comes after it begins anew.
+                let Some(q) = list.last().filter(|_| taken[slot] < OFTEN) else {
+                    // Not plain, or it seldom goes to RAM: `one` takes it, and what comes after it begins anew.
                     left.push(next as usize);
+                    leaves_there = true;
                     break;
                 };
                 let when = if list.len() == 2 { Some(list[0].by) } else { None };
@@ -572,6 +624,7 @@ impl Chip {
                 };
                 let wait = if slot as u32 >> 2 != line { waits } else { 0 };
                 offsets.push(spot.begins);
+                covered[slot] = true;
                 line = slot as u32 >> 2;
                 let after = spot.begins + wait + q.cost as u64;
                 let nth = spot.nth + 1;
@@ -623,7 +676,8 @@ impl Chip {
                 continue;
             }
             if end.is_empty() {
-                end = leaves(&page, &spot.at(spot.begins), &before.at(before.begins), spot.nth, line, &format!("{}", spot.slot));
+                let next = if leaves_there { format!("{} | LEFT", spot.slot) } else { format!("{}", spot.slot) };
+                end = leaves(&page, &spot.at(spot.begins), &before.at(before.begins), spot.nth, line, &next);
                 left.push(spot.slot);
             }
             count += 1;

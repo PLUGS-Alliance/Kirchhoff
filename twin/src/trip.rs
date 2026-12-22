@@ -8,6 +8,7 @@ use crate::findings::{most, note};
 use device::amount::round;
 use device::Device;
 use json::Json;
+use std::sync::atomic::Ordering;
 use std::sync::Arc;
 
 pub fn save(out: &str, name: &str, text: &str) -> Result<(), String> {
@@ -553,7 +554,20 @@ pub fn spell(device: &Device, out: &str, firmware: &str) -> Result<bool, String>
     let Some(booted) = &mut plan.chip else {
         return Err(String::from("there is no firmware to spell out: name its folder"));
     };
-    let text = booted.chip.spell();
+    // Some runs show which loads and stores go to a part's register and not to memory.
+    let taken = booted.chip.counts();
+    let mut chip = booted.chip.clone();
+    let plan = Arc::new(plan);
+    let set = plan::settings(device, &plan)?;
+    let mut dice = Dice::new(1);
+    let trials = drawn(&plan, &set, 1000, &mut dice);
+    let mut cases = Vec::new();
+    for k in 0..96 {
+        cases.push(trials[(2 * k + 1) * trials.len() / 192].case);
+    }
+    each(&plan, &set, &cases);
+    let counts: Vec<u32> = taken.iter().map(|count| count.load(Ordering::Relaxed)).collect();
+    let text = chip.spell(&counts);
     say!("{} functions", text.matches("\nfn at_").count());
     save(out, "native.rs", &text)?;
     Ok(true)

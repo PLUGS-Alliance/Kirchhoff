@@ -95,7 +95,10 @@ impl Chip {
     #[inline]
     pub(crate) fn can_fly(&self, slot: usize, cycle: u64, limit: u64) -> bool {
         self.native && self.clocks.waits() as u64 == WAITS && match Chip::piece(slot as u32) {
-            Some(piece) => cycle + WAITS + piece.last < limit,
+            Some(piece) => {
+                let last = cycle + WAITS + piece.last;
+                last < limit || last < self.stop && self.may_pass()
+            }
             None => false,
         }
     }

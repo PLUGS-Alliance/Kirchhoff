@@ -17,6 +17,8 @@ mod quick;
 mod spell;
 mod store;
 
+use std::sync::atomic::{AtomicU32, Ordering};
+use std::sync::Arc;
 use crate::ahead::Ahead;
 use crate::decode::{Op, FRESH};
 use crate::parts::{Adc, Clocks, Core, Node, Pads, Tap, Timer, Watchdog, FIVE};
@@ -141,6 +143,9 @@ pub struct Chip {
     native: bool,
     from: u64,
     opened: u64,
+    /// How often `one` had to take each instruction, and then how often a stretch was made ready there, over all the chips that come of this
+    /// one. Only `spell` wants to know.
+    taken: Option<Arc<Vec<AtomicU32>>>,
     /// When a period of the first two timers ends that changes nothing.
     quiet: u64,
     /// Up to this cycle there is nothing but instructions. 0 as soon as something else has to be looked at.
@@ -265,6 +270,7 @@ impl Chip {
             native: false,
             from: 0,
             opened: 0,
+            taken: None,
             quiet: u64::MAX,
             long: (FIVE / facts.inner) as u64,
             since: 0,
@@ -488,6 +494,20 @@ impl Chip {
     /// A number that stands still for as long as the pins drive the same, or nothing if that isn't known now.
     pub fn turned(&self) -> Option<u64> {
         if self.stale { None } else { Some(self.turns) }
+    }
+
+    /// Has this chip and all that come of it count what `spell` wants to know. They do without what is spelled out already.
+    pub fn counts(&mut self) -> Arc<Vec<AtomicU32>> {
+        let taken: Arc<Vec<AtomicU32>> = Arc::new((0..2 * self.ops.len()).map(|_| AtomicU32::new(0)).collect());
+        self.taken = Some(taken.clone());
+        self.native = false;
+        for op in &mut self.ops {
+            *op = FRESH;
+        }
+        if let Some(ready) = &mut self.ready {
+            ready.clear(0);
+        }
+        taken
     }
 
     /// The processor stops taking instructions from here on, and everything else goes on: a crash as bad as it gets.

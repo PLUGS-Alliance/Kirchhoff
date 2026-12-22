@@ -250,6 +250,7 @@ impl Chip {
     fn prepare(&mut self, start: usize, ready_made: &mut Ready) -> u32 {
         let slots = self.ops.len();
         let waits = ready_made.waits;
+        self.count(slots + start);
         let first = ready_made.list.len();
         let (mut slot, mut count, mut cycles, mut last, mut line) = (start, 0u32, 0u32, 0u32, start >> 2);
         while (count as usize) < MOST && slot < slots {
@@ -317,19 +318,6 @@ impl Chip {
             list.push(made);
         }
         (list, Some(next))
-    }
-
-    /// Everywhere that a stretch has begun so far.
-    pub(crate) fn been(&self) -> Vec<usize> {
-        let mut all = Vec::new();
-        if let Some(ready) = &self.ready {
-            for (slot, head) in ready.heads.iter().enumerate() {
-                if *head != UNKNOWN {
-                    all.push(slot);
-                }
-            }
-        }
-        all
     }
 
     #[inline]

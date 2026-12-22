@@ -4,6 +4,7 @@
 //! new line of eight bytes from the flash waits its full time, as if the chip's cache and its fetching ahead did nothing.
 //! So the chip here is never faster than the real one should be.
 
+use std::sync::atomic::Ordering;
 use crate::ahead::Debt;
 use crate::decode::{decode, Kind, Op, AFTER, BEFORE, INDEXED, NONE};
 use crate::{Chip, FLASH, RAM};
@@ -515,7 +516,19 @@ impl Chip {
             }
             if self.cycle < self.limit {
                 self.began = self.cycle;
+                if self.taken.is_some() {
+                    self.count((self.r[PC].wrapping_sub(FLASH) >> 1) as usize);
+                }
                 self.one();
+            }
+        }
+    }
+
+    #[cold]
+    pub(crate) fn count(&self, place: usize) {
+        if let Some(taken) = &self.taken {
+            if let Some(count) = taken.get(place) {
+                count.fetch_add(1, Ordering::Relaxed);
             }
         }
     }

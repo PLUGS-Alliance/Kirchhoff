@@ -130,18 +130,22 @@ impl Chip {
         self.ahead.done.drain(..seen);
         self.ahead.stops.clear();
         self.work_off(true);
-        if let Some(debt) = self.ahead.debt.take() {
-            let adc = &self.adc[debt.adc as usize & 1];
-            let value = if debt.item < 4 { adc.results[debt.item as usize & 3] } else { adc.result };
-            self.r[debt.to as usize & 15] = value;
-            self.saw(debt.adc as usize, debt.item as usize, value);
-        } else {
+        if !self.pay() {
             self.next_step();
         }
         loop {
             self.go();
-            if self.ahead.debt.is_some() || self.ahead.lost_way {
+            if self.ahead.lost_way {
                 return;
+            }
+            if self.ahead.debt.is_some() {
+                if !self.ahead.stops.is_empty() {
+                    return;
+                }
+                // No step has ended since the rig last brought its voltages, so the converter saw nothing but those.
+                self.work_off(true);
+                self.pay();
+                continue;
             }
             if self.stopped {
                 self.ahead.lost_way = true;
@@ -152,6 +156,18 @@ impl Chip {
             }
             self.next_step();
         }
+    }
+
+    /// Gives the program the converter's number that it waits for, if it does.
+    fn pay(&mut self) -> bool {
+        let Some(debt) = self.ahead.debt.take() else {
+            return false;
+        };
+        let adc = &self.adc[debt.adc as usize & 1];
+        let value = if debt.item < 4 { adc.results[debt.item as usize & 3] } else { adc.result };
+        self.r[debt.to as usize & 15] = value;
+        self.saw(debt.adc as usize, debt.item as usize, value);
+        true
     }
 
     pub(crate) fn next_step(&mut self) {
