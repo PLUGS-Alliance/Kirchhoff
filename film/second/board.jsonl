@@ -1,0 +1,61 @@
+{"tool": "new_board", "args": {"name": "plug-in-meter-made", "width": 80, "height": 48}}
+{"tool": "add_net", "args": {"name": "L", "kind": "low"}}
+{"tool": "add_net", "args": {"name": "N", "kind": "low"}}
+{"tool": "add_net", "args": {"name": "LS", "kind": "low"}}
+{"tool": "add_net", "args": {"name": "LOUT", "kind": "low"}}
+{"tool": "add_net", "args": {"name": "V33", "kind": "low"}}
+{"tool": "add_net", "args": {"name": "GND", "kind": "low"}}
+{"tool": "add_net", "args": {"name": "LED", "kind": "low"}}
+{"tool": "add_net", "args": {"name": "LEDA", "kind": "low"}}
+{"tool": "add_net", "args": {"name": "RL1", "kind": "low"}}
+{"tool": "add_net", "args": {"name": "KD", "kind": "low"}}
+{"tool": "add_net", "args": {"name": "PULSE", "kind": "low"}}
+{"tool": "define_footprint", "args": {"name": "0603", "body": {"x0": -0.8, "y0": -0.4, "x1": 0.8, "y1": 0.4}, "pads": [{"pin": "1", "x": -0.8, "y": 0, "w": 0.8, "h": 0.8}, {"pin": "2", "x": 0.8, "y": 0, "w": 0.8, "h": 0.8}]}}
+{"tool": "define_footprint", "args": {"name": "shunt-2512", "body": {"x0": -3.2, "y0": -1.6, "x1": 3.2, "y1": 1.6}, "pads": [{"pin": "1", "x": -2.9, "y": 0, "w": 1.6, "h": 3.2}, {"pin": "2", "x": 2.9, "y": 0, "w": 1.6, "h": 3.2}]}}
+{"tool": "define_footprint", "args": {"name": "SOIC-8", "body": {"x0": -1.95, "y0": -2.45, "x1": 1.95, "y1": 2.45}, "pads": [{"pin": "1", "x": -2.7, "y": -1.905, "w": 1.5, "h": 0.6}, {"pin": "2", "x": -2.7, "y": -0.635, "w": 1.5, "h": 0.6}, {"pin": "3", "x": -2.7, "y": 0.635, "w": 1.5, "h": 0.6}, {"pin": "4", "x": -2.7, "y": 1.905, "w": 1.5, "h": 0.6}, {"pin": "5", "x": 2.7, "y": 1.905, "w": 1.5, "h": 0.6}, {"pin": "6", "x": 2.7, "y": 0.635, "w": 1.5, "h": 0.6}, {"pin": "7", "x": 2.7, "y": -0.635, "w": 1.5, "h": 0.6}, {"pin": "8", "x": 2.7, "y": -1.905, "w": 1.5, "h": 0.6}]}}
+{"tool": "define_footprint", "args": {"name": "SOIC-16", "body": {"x0": -1.95, "y0": -4.95, "x1": 1.95, "y1": 4.95}, "pads": [{"pin": "1", "x": -2.7, "y": -4.445, "w": 1.5, "h": 0.6}, {"pin": "2", "x": -2.7, "y": -3.1750000000000003, "w": 1.5, "h": 0.6}, {"pin": "3", "x": -2.7, "y": -1.9050000000000002, "w": 1.5, "h": 0.6}, {"pin": "4", "x": -2.7, "y": -0.6350000000000002, "w": 1.5, "h": 0.6}, {"pin": "5", "x": -2.7, "y": 0.6349999999999998, "w": 1.5, "h": 0.6}, {"pin": "6", "x": -2.7, "y": 1.9049999999999994, "w": 1.5, "h": 0.6}, {"pin": "7", "x": -2.7, "y": 3.175, "w": 1.5, "h": 0.6}, {"pin": "8", "x": -2.7, "y": 4.445, "w": 1.5, "h": 0.6}, {"pin": "9", "x": 2.7, "y": 4.445, "w": 1.5, "h": 0.6}, {"pin": "10", "x": 2.7, "y": 3.1750000000000003, "w": 1.5, "h": 0.6}, {"pin": "11", "x": 2.7, "y": 1.9050000000000002, "w": 1.5, "h": 0.6}, {"pin": "12", "x": 2.7, "y": 0.6350000000000002, "w": 1.5, "h": 0.6}, {"pin": "13", "x": 2.7, "y": -0.6349999999999998, "w": 1.5, "h": 0.6}, {"pin": "14", "x": 2.7, "y": -1.9049999999999994, "w": 1.5, "h": 0.6}, {"pin": "15", "x": 2.7, "y": -3.175, "w": 1.5, "h": 0.6}, {"pin": "16", "x": 2.7, "y": -4.445, "w": 1.5, "h": 0.6}]}}
+{"tool": "define_footprint", "args": {"name": "SOT-23", "body": {"x0": -0.65, "y0": -1.45, "x1": 0.65, "y1": 1.45}, "pads": [{"pin": "1", "x": -1, "y": -0.95, "w": 0.9, "h": 0.8}, {"pin": "2", "x": -1, "y": 0.95, "w": 0.9, "h": 0.8}, {"pin": "3", "x": 1, "y": 0, "w": 0.9, "h": 0.8}]}}
+{"tool": "define_footprint", "args": {"name": "relay-1a", "body": {"x0": -9.2, "y0": -7.6, "x1": 9.2, "y1": 7.6}, "pads": [{"pin": "1", "x": -7, "y": -6, "w": 2, "h": 2}, {"pin": "2", "x": -7, "y": 6, "w": 2, "h": 2}, {"pin": "3", "x": 7, "y": -6, "w": 3, "h": 2.6}, {"pin": "4", "x": 7, "y": 6, "w": 3, "h": 2.6}]}}
+{"tool": "define_footprint", "args": {"name": "module", "body": {"x0": -10, "y0": -7, "x1": 10, "y1": 7}, "pads": [{"pin": "1", "x": -8, "y": -5, "w": 2, "h": 2}, {"pin": "2", "x": -8, "y": 5, "w": 2, "h": 2}, {"pin": "3", "x": 8, "y": -5, "w": 2, "h": 2}, {"pin": "4", "x": 8, "y": 5, "w": 2, "h": 2}]}}
+{"tool": "define_footprint", "args": {"name": "terminal-2", "body": {"x0": -5, "y0": -5, "x1": 5, "y1": 5}, "pads": [{"pin": "1", "x": 0, "y": -2.5, "w": 2.6, "h": 2.6}, {"pin": "2", "x": 0, "y": 2.5, "w": 2.6, "h": 2.6}]}}
+{"tool": "add_part", "args": {"name": "J1", "device": "terminal", "footprint": "terminal-2", "value": "mains", "pins": {"1": "L", "2": "N"}}}
+{"tool": "add_part", "args": {"name": "J2", "device": "terminal", "footprint": "terminal-2", "value": "outlet", "pins": {"1": "LOUT", "2": "N"}}}
+{"tool": "add_part", "args": {"name": "K1", "device": "relay", "footprint": "relay-1a", "value": "16 A", "pins": {"A1": "V33", "A2": "KD", "COM": "LS", "NO": "LOUT"}}}
+{"tool": "add_part", "args": {"name": "R1", "device": "resistor", "footprint": "shunt-2512", "value": "1 mohm", "pins": {"1": "L", "2": "LS"}}}
+{"tool": "add_part", "args": {"name": "U3", "device": "supply", "footprint": "module", "value": "3.3 V", "pins": {"L": "L", "N": "N", "GND": "GND", "OUT": "V33"}}}
+{"tool": "add_part", "args": {"name": "U2", "device": "meter", "footprint": "SOIC-8", "value": "", "pins": {"OUT": "PULSE", "IN": "LS"}}}
+{"tool": "add_part", "args": {"name": "U1", "device": "controller", "footprint": "SOIC-16", "value": "", "pins": {"VDD": "V33", "VSS": "GND", "P0": "LED", "P1": "RL1", "P2": "PULSE", "P3": null}}}
+{"tool": "add_part", "args": {"name": "Q1", "device": "fet-small", "footprint": "SOT-23", "value": "", "pins": {"G": "RL1", "S": "GND", "D": "KD"}}}
+{"tool": "add_part", "args": {"name": "R2", "device": "resistor", "footprint": "0603", "value": "330 ohm", "pins": {"1": "LED", "2": "LEDA"}}}
+{"tool": "add_part", "args": {"name": "D1", "device": "led", "footprint": "0603", "value": "green", "pins": {"K": "GND", "A": "LEDA"}}}
+{"tool": "add_part", "args": {"name": "R3", "device": "resistor", "footprint": "0603", "value": "10 kohm", "pins": {"1": "RL1", "2": "GND"}}}
+{"tool": "place_part", "args": {"part": "J1", "x": 7, "y": 12, "turn": 0}}
+{"tool": "place_part", "args": {"part": "J2", "x": 73, "y": 12, "turn": 0}}
+{"tool": "place_part", "args": {"part": "K1", "x": 52, "y": 14, "turn": 0}}
+{"tool": "place_part", "args": {"part": "R1", "x": 25, "y": 9, "turn": 0}}
+{"tool": "place_part", "args": {"part": "U3", "x": 18, "y": 36, "turn": 0}}
+{"tool": "place_part", "args": {"part": "U2", "x": 38, "y": 30, "turn": 0}}
+{"tool": "place_part", "args": {"part": "U1", "x": 53, "y": 38, "turn": 0}}
+{"tool": "place_part", "args": {"part": "Q1", "x": 66, "y": 31, "turn": 0}}
+{"tool": "place_part", "args": {"part": "R2", "x": 66, "y": 40, "turn": 0}}
+{"tool": "place_part", "args": {"part": "D1", "x": 72, "y": 40, "turn": 0}}
+{"tool": "place_part", "args": {"part": "R3", "x": 66, "y": 36, "turn": 0}}
+{"tool": "add_plate", "args": {"net": "L", "x0": 7, "y0": 7, "x1": 24, "y1": 11, "side": "front"}}
+{"tool": "add_plate", "args": {"net": "LS", "x0": 26.5, "y0": 7, "x1": 46, "y1": 11, "side": "front"}}
+{"tool": "add_plate", "args": {"net": "LOUT", "x0": 57, "y0": 7, "x1": 75, "y1": 11, "side": "front"}}
+{"tool": "add_track", "args": {"net": "LED", "x0": 50.3, "y0": 36.1, "x1": 47, "y1": 36.1, "width": 0.3, "side": "front"}}
+{"tool": "add_track", "args": {"net": "LED", "x0": 47, "y0": 36.1, "x1": 47, "y1": 45, "width": 0.3, "side": "front"}}
+{"tool": "add_track", "args": {"net": "LED", "x0": 47, "y0": 45, "x1": 63, "y1": 45, "width": 0.3, "side": "front"}}
+{"tool": "add_track", "args": {"net": "LED", "x0": 63, "y0": 45, "x1": 63, "y1": 40, "width": 0.3, "side": "front"}}
+{"tool": "add_track", "args": {"net": "LED", "x0": 63, "y0": 40, "x1": 65.2, "y1": 40, "width": 0.3, "side": "front"}}
+{"tool": "add_track", "args": {"net": "LEDA", "x0": 66.8, "y0": 40, "x1": 72.8, "y1": 40, "width": 0.3, "side": "front"}}
+{"tool": "add_track", "args": {"net": "RL1", "x0": 50.3, "y0": 37.4, "x1": 48, "y1": 37.4, "width": 0.3, "side": "front"}}
+{"tool": "add_track", "args": {"net": "RL1", "x0": 48, "y0": 37.4, "x1": 48, "y1": 28, "width": 0.3, "side": "front"}}
+{"tool": "add_track", "args": {"net": "RL1", "x0": 48, "y0": 28, "x1": 63, "y1": 28, "width": 0.3, "side": "front"}}
+{"tool": "add_track", "args": {"net": "RL1", "x0": 63, "y0": 28, "x1": 63, "y1": 30, "width": 0.3, "side": "front"}}
+{"tool": "add_track", "args": {"net": "RL1", "x0": 63, "y0": 30, "x1": 65, "y1": 30, "width": 0.3, "side": "front"}}
+{"tool": "add_track", "args": {"net": "KD", "x0": 67, "y0": 31, "x1": 70, "y1": 31, "width": 0.3, "side": "front"}}
+{"tool": "add_track", "args": {"net": "KD", "x0": 70, "y0": 31, "x1": 70, "y1": 24, "width": 0.3, "side": "front"}}
+{"tool": "add_track", "args": {"net": "KD", "x0": 70, "y0": 24, "x1": 45, "y1": 24, "width": 0.3, "side": "front"}}
+{"tool": "add_track", "args": {"net": "KD", "x0": 45, "y0": 24, "x1": 45, "y1": 20, "width": 0.3, "side": "front"}}
+{"tool": "add_via", "args": {"net": "GND", "x": 60, "y": 42, "size": 0.6, "drill": 0.3}}

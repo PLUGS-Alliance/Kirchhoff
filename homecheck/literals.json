@@ -6,6 +6,16 @@
   },
   "allowed": [
     {
+      "value": 3600,
+      "in": ["homecheck/src/year.rs"],
+      "why": "seconds in an hour: the film's year is a row for each hour (homecheck/src/year.rs)"
+    },
+    {
+      "value": 0.5,
+      "in": ["homecheck/src/year.rs"],
+      "why": "the middle of an hour, where the sun's place is worked out for the film's year"
+    },
+    {
       "value": 0.5,
       "in": ["home/src/etp.rs", "home/src/run.rs"],
       "why": "the midpoint of a bisection (home/src/etp.rs), and half a deadband"

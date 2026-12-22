@@ -311,6 +311,29 @@ pub struct Outcome {
     /// What the first inverter read at each tick, if a trace was asked for: the time, the two pins at the mains, and whether the
     /// bridge was on.
     pub reads: Vec<[f64; 4]>,
+    /// What the first inverter's chip drove, if a pin log was asked for: a row each time that one of the pins changed.
+    pub pins: Vec<PinRow>,
+}
+
+/// The levels that the chip drives from a moment on: the time, then the lamp, whether the drivers run, the line's and the
+/// neutral's relay, and the bridge's four switches, one bit each from the lowest.
+#[derive(Clone, Copy)]
+pub struct PinRow {
+    pub time: f64,
+    pub bits: u32,
+}
+
+/// The names of the bits of a [`PinRow`], the lowest first, by the net that each pin drives. RUN is 1 while DIS lets the drivers run.
+pub const PIN_NETS: [&str; 8] = ["LED", "RUN", "RL1", "RL2", "AH", "AL", "BH", "BL"];
+
+pub fn pin_bits(out: &chip::Out) -> u32 {
+    let mut bits = 0;
+    for (k, on) in [out.lamp, out.run, out.relays[0], out.relays[1], out.legs[0], out.legs[1], out.legs[2], out.legs[3]].iter().enumerate() {
+        if *on {
+            bits |= 1 << k;
+        }
+    }
+    bits
 }
 
 /// One period: when it starts, how long the switches are on, which way round the bridge is, and what the averaged stage
@@ -998,6 +1021,11 @@ pub fn run(plan: &Plan, set: &Settings, case: &Case, trace: bool) -> Outcome {
 }
 
 pub fn run_with(plan: &Plan, set: &Settings, case: &Case, trace: bool, steps: usize) -> Outcome {
+    run_logged(plan, set, case, trace, steps, false)
+}
+
+/// The same, and with `pins` it notes each change of what the chip drives.
+pub fn run_logged(plan: &Plan, set: &Settings, case: &Case, trace: bool, steps: usize, pins: bool) -> Outcome {
     let period = plan.period();
     let h = period / steps as f64;
     // With a tracker, the light sets the power, and the program finds it. Without one, the program is told.
@@ -1037,8 +1065,9 @@ pub fn run_with(plan: &Plan, set: &Settings, case: &Case, trace: bool, steps: us
         tripped: None, last_power: 0.0, began: None, opened: None, closings: Vec::new(), flaw: Flaw::Nothing, link_alone: 0.0,
         distortion: 0.0, sent: 0.0, power_factor: 0.0, amps: 0.0, direct: 0.0, peak: 0.0, link_peak: 0.0, last_volts: 0.0, first_high: None, last_high: 0.0, high_for: vec![0.0; plan.surges.len()], first_swell: None, swell: 0.0, taken: 0.0,
         possible: 0.0, panel_low: plan.panel_open, powers: Vec::new(), trace: Vec::new(), orders: Vec::new(), chip: UNSEEN, notes: Vec::new(),
-        watched: Vec::new(), reads: Vec::new(),
+        watched: Vec::new(), reads: Vec::new(), pins: Vec::new(),
     };
+    let mut driven = u32::MAX;
     let mut seen_watch = (0i32, 0i32, 0i32, 0u32, 0u32);
     // The current over the last whole cycles before the event, for its harmonics.
     let window = if let Event::Clouds(_, _, _, _) = case.event { opens } else { opens - case.cycles / case.hertz };
@@ -1149,6 +1178,15 @@ pub fn run_with(plan: &Plan, set: &Settings, case: &Case, trace: bool, steps: us
                 }
                 if unit.chip.is_some() {
                     unit.chip_step(plan, case, *power, light(case, *full, time), h, time, volts, drawn);
+                }
+            }
+            if pins {
+                if let Some(joined) = &units[0].0.chip {
+                    let bits = pin_bits(&joined.chip.out());
+                    if bits != driven {
+                        driven = bits;
+                        result.pins.push(PinRow { time, bits });
+                    }
                 }
             }
             let full = house.coil > house.full || house.coil < -house.full;

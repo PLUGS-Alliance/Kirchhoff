@@ -1,0 +1,89 @@
+{
+  "about": "The facts of the made feeder that times the ways to cut a run (scale/README.md). It is sized to make the code do all its kinds of work: a cold, bright day with heat pumps, tanks, batteries and inverters that trip. It is not a real feeder, and none of these homes is the reference house. Do not quote a figure of its energy or its voltage as a finding.",
+  "sources": {
+    "made": "our guess, 21 December 2026, chosen to exercise the code",
+    "house": "worked out by hand from places/houses/new-two-storey.json (itself a guess) by the method in home/src/house.rs, rounded, 21 December 2026",
+    "ohms": "worked out from usual overhead lines and a usual pole transformer, from memory: kW times ohms over volts squared",
+    "ieee1547": "the shape of IEEE 1547-2018's volt-var and volt-watt curves, category B, from memory and not checked against the standard",
+    "water": "4,186 J a litre for each kelvin"
+  },
+  "feeder": {
+    "laterals": ["16", "?", "made"],
+    "transformers_a_lateral": ["8", "?", "made"],
+    "homes_a_transformer": ["8", "?", "made"],
+    "nominal_volts": ["240 V", "K", "the service voltage in Canada"],
+    "source": ["1.03 pu", "?", "made"],
+    "backbone": [["0.00000013 pu/kW", "E", "ohms: 0.4 km a stretch at 0.2 ohm/km, three-phase 24.9 kV"], ["0.00000026 pu/kW", "E", "ohms: at 0.4 ohm/km"]],
+    "lateral": [["0.00000043 pu/kW", "E", "ohms: 0.15 km a stretch at 0.6 ohm/km, one phase at 14.4 kV"], ["0.00000036 pu/kW", "E", "ohms: at 0.5 ohm/km"]],
+    "last": [["0.0004000 pu/kW", "E", "ohms: a 50 kVA transformer of 1.2 % and service wires a little under that"], ["0.0005000 pu/kW", "E", "ohms: 2.5 % at 50 kVA"]]
+  },
+  "home": {
+    "ua": ["155 W/K", "E", "house"],
+    "air": ["1740000 J/K", "E", "house"],
+    "mass": ["10200000 J/K", "E", "house"],
+    "between": ["4700 W/K", "E", "house"],
+    "to_mass": ["0.5", "?", "made"],
+    "window": ["9 m2", "?", "made: window area times what reaches the inside"],
+    "set": ["21 degC", "?", "made"],
+    "set_spread": ["1.5 K", "?", "made"],
+    "band": ["0.5 K", "?", "made"],
+    "load_square_share": ["0.4", "?", "made"],
+    "load_vars": ["0.2", "?", "made: vars a watt"],
+    "kettle": ["1500 W", "?", "made"],
+    "kettle_chance": ["0.02", "?", "made: in any minute"],
+    "panel": ["12000 W", "?", "made: the limit the panel holds the home to"]
+  },
+  "heat_pump": {
+    "about": "its heat and its draw at two outdoor temperatures, and a straight line between and beyond",
+    "cold": ["-15 degC", "?", "made"],
+    "mild": ["8 degC", "?", "made"],
+    "heat_cold": ["6000 W", "?", "made"],
+    "heat_mild": ["10500 W", "?", "made"],
+    "draw_cold": ["3000 W", "?", "made"],
+    "draw_mild": ["2600 W", "?", "made"],
+    "vars": ["0.25", "?", "made"],
+    "rest": ["300 s", "?", "made: the shortest time on or off"],
+    "size_spread": ["0.3", "?", "made"]
+  },
+  "tank": {
+    "litres": ["190 L", "?", "made"],
+    "room": ["18 degC", "?", "made"],
+    "inlet": ["6 degC", "?", "made"],
+    "low": ["49 degC", "?", "made"],
+    "high": ["54 degC", "?", "made"],
+    "floor": ["43 degC", "?", "made: the least it falls to while it waits out the peak"],
+    "loss": ["1.5 W/K", "?", "made"],
+    "heat": ["1400 W", "?", "made"],
+    "draw": ["450 W", "?", "made"],
+    "tap": ["6 L/min", "?", "made"]
+  },
+  "solar": {
+    "share": ["0.5", "?", "made: of homes with panels"],
+    "most": ["9000 W", "?", "made: each home's array is between a third of this and all of it"],
+    "volt_watt": [["1.06 pu", "?", "ieee1547"], ["1.10 pu", "?", "ieee1547"]],
+    "volt_var": [["0.92 pu", "?", "ieee1547"], ["0.98 pu", "?", "ieee1547"], ["1.02 pu", "?", "ieee1547"], ["1.08 pu", "?", "ieee1547"]],
+    "vars": ["0.44", "?", "ieee1547"],
+    "lag": ["0.2 /s", "?", "made: the share of the way to its aim that an inverter moves in a second"],
+    "trip": ["1.040 pu", "?", "made: low, so that trips happen and the trial exercises them"],
+    "hold": ["2 s", "?", "made"],
+    "back": ["300 s", "?", "made"]
+  },
+  "batteries": {
+    "home_share": ["0.25", "?", "made"],
+    "home_energy": ["13500 Wh", "?", "made"],
+    "home_power": ["5000 W", "?", "made"],
+    "plug_share": ["0.5", "?", "made"],
+    "plug_energy": ["2000 Wh", "?", "made"],
+    "plug_power": ["1200 W", "?", "made"],
+    "kept": ["0.9", "?", "made: the share of a charge that is kept"]
+  },
+  "day": {
+    "about": "24 figures, one at each hour, with a straight line between them",
+    "sources": "made",
+    "outdoors_degC": [-9, -10, -11, -12, -12, -13, -13, -12, -10, -8, -6, -4, -3, -2, -2, -3, -4, -5, -6, -7, -7, -8, -8, -9],
+    "sun_W_m2": [0, 0, 0, 0, 0, 0, 0, 80, 250, 480, 700, 860, 940, 920, 800, 600, 340, 110, 0, 0, 0, 0, 0, 0],
+    "load_W": [280, 240, 230, 220, 230, 300, 520, 720, 620, 480, 440, 460, 500, 460, 440, 520, 800, 1150, 1250, 1100, 950, 780, 560, 380],
+    "tap_chance": [0.002, 0.001, 0.001, 0.001, 0.003, 0.02, 0.06, 0.07, 0.04, 0.03, 0.02, 0.02, 0.02, 0.02, 0.015, 0.02, 0.03, 0.04, 0.05, 0.05, 0.04, 0.03, 0.015, 0.005],
+    "peak_hours": [16, 17, 18, 19, 20]
+  }
+}

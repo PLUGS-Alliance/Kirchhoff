@@ -1,0 +1,395 @@
+{
+ "about": "What the film adds to the facts that the repository holds: the seven levels with their words, where the camera goes, how the device's panel is put up, and how homes on the made feeder plug one in. A word in braces is filled in from the device's files. film/README.md says what each run shows and what is simplified.",
+ "sources": {
+  "film": "chosen for the film, 21 December 2026: a choice and not a finding",
+  "house": "places/house.json, sun_table: a panel put up upright, facing south",
+  "typical": "a usual value, from memory: grass and worn snow on average over a year"
+ },
+ "panel": {
+  "tilt": [
+   "90 deg",
+   "?",
+   "house"
+  ],
+  "east_of_south": [
+   "0 deg",
+   "?",
+   "house"
+  ],
+  "ground": [
+   "0.2",
+   "?",
+   "typical: the share of the light on the ground that comes back up"
+  ]
+ },
+ "street": {
+  "seed": [
+   "18",
+   "K",
+   "film: the seed of the homes' own figures"
+  ],
+  "first": [
+   "9 h",
+   "K",
+   "film: the first home plugs in at this time of the made day"
+  ],
+  "last": [
+   "12 h",
+   "K",
+   "film: the last one"
+  ],
+  "sun": [
+   "1000 W/m2",
+   "K",
+   "film: the light at which a panel gives its best power, as its sheet states it"
+  ]
+ },
+ "hero": {
+  "about": "the part that the film starts on and the lamp that it follows, by their types in the device file",
+  "type": "controller",
+  "lamp": "led"
+ },
+ "pins": {
+  "about": "a column of the pin log that is not a net of its own: the net that carries it, and whether it is turned over",
+  "RUN": [
+   "DIS",
+   "turned"
+  ]
+ },
+ "sky": {
+  "about": "where the sun is drawn from: Calgary, whose clock keeps the time of 105 degrees west",
+  "latitude": 51.05,
+  "longitude": -114.07,
+  "meridian": -105
+ },
+ "levels": [
+  {
+   "id": "component",
+   "title": "Component",
+   "seconds": 7,
+   "says": "One part.",
+   "more": "{hero.maker} {hero.number}. It runs the program.",
+   "note": "Shape: KiCad's part library. The marking is drawn from the order number.",
+   "camera": [
+    {
+     "at": 0,
+     "on": "hero",
+     "turn": -38,
+     "up": 24,
+     "far": 3.6
+    },
+    {
+     "at": 0.5,
+     "on": "hero",
+     "turn": -8,
+     "up": 30,
+     "far": 2.9
+    },
+    {
+     "at": 1,
+     "on": "hero",
+     "turn": 20,
+     "up": 40,
+     "far": 4.2
+    }
+   ],
+   "source": "devices/micro-inverter.json"
+  },
+  {
+   "id": "board",
+   "title": "Board",
+   "seconds": 11,
+   "says": "It joins {count.parts} parts on one board.",
+   "more": "{count.nets} nets, {count.tracks} tracks, {count.vias} holes through the board.",
+   "note": "A program searched for each place and track, and a proved check accepted the board. Parts and copper go on in the order of its log. Their flight is drawn.",
+   "camera": [
+    {
+     "at": 0.25,
+     "on": "hero",
+     "turn": 26,
+     "up": 44,
+     "far": 11
+    },
+    {
+     "at": 0.7,
+     "on": "board",
+     "turn": 12,
+     "up": 52,
+     "far": 2.9
+    },
+    {
+     "at": 1,
+     "on": "board",
+     "turn": 2,
+     "up": 50,
+     "far": 2.5
+    }
+   ],
+   "source": "results/micro-inverter/board.jsonl"
+  },
+  {
+   "id": "firmware",
+   "title": "Firmware",
+   "seconds": 20,
+   "says": "An AI model wrote this program.",
+   "more": "The lamp flashes because the program set that pin at that moment.",
+   "note": "The pins are a saved run of the real program on a model of the chip. How fast a signal crosses the board is drawn.",
+   "camera": [
+    {
+     "at": 0.12,
+     "on": "lamp",
+     "turn": -14,
+     "up": 44,
+     "far": 20
+    },
+    {
+     "at": 0.28,
+     "on": "lamp",
+     "turn": -6,
+     "up": 46,
+     "far": 24
+    },
+    {
+     "at": 0.44,
+     "on": "signals",
+     "turn": 4,
+     "up": 54,
+     "far": 2.9
+    },
+    {
+     "at": 0.62,
+     "on": "signals",
+     "turn": 12,
+     "up": 52,
+     "far": 2.8
+    },
+    {
+     "at": 0.95,
+     "on": "signals",
+     "turn": 22,
+     "up": 46,
+     "far": 2.9
+    }
+   ],
+   "plays": [
+    {
+     "from": 0,
+     "to": 6,
+     "run": "wait",
+     "begins": 0,
+     "ends": 6,
+     "says": "Power comes on. The lamp blinks while the program waits.",
+     "source": "film/runs/wait-pins.csv"
+    },
+    {
+     "from": 6,
+     "to": 12,
+     "run": "first",
+     "begins": 0.235,
+     "ends": 0.479,
+     "says": "Five minutes later it tries each relay alone, then closes both.",
+     "source": "film/runs/first-pins.csv"
+    },
+    {
+     "from": 12,
+     "to": 20,
+     "run": "full",
+     "begins": 0.1335,
+     "ends": 0.1835,
+     "says": "At full power it turns the current over 120 times a second. The chip and the circuit are simulated.",
+     "source": "film/runs/full-pins.csv"
+    }
+   ]
+  },
+  {
+   "id": "enclosure",
+   "title": "Enclosure",
+   "seconds": 8,
+   "says": "The board goes into its box.",
+   "more": "Every shape comes from the box's own drawings.",
+   "note": "How it goes together is drawn. No box has been made.",
+   "camera": [
+    {
+     "at": 0.35,
+     "on": "box",
+     "turn": 30,
+     "up": 30,
+     "far": 3.1
+    },
+    {
+     "at": 0.8,
+     "on": "box",
+     "turn": 20,
+     "up": 28,
+     "far": 2.8
+    }
+   ],
+   "source": "results/micro-inverter/product"
+  },
+  {
+   "id": "wall",
+   "title": "Wall",
+   "seconds": 15,
+   "says": "It checks the mains for five minutes. Then it feeds.",
+   "more": "The lamp and the power are the saved run's.",
+   "note": "The mains are simulated. The wall, the cord and the panel are drawn.",
+   "camera": [
+    {
+     "at": 0.0,
+     "on": "box",
+     "turn": 4,
+     "up": 22,
+     "far": 3.6
+    },
+    {
+     "at": 0.12,
+     "on": "outlet",
+     "turn": -30,
+     "up": 12,
+     "far": 5.4
+    },
+    {
+     "at": 0.34,
+     "on": "outlet",
+     "turn": -18,
+     "up": 10,
+     "far": 4.6
+    },
+    {
+     "at": 0.45,
+     "on": "cord",
+     "turn": 4,
+     "up": 20,
+     "far": 3.3
+    },
+    {
+     "at": 0.74,
+     "on": "cord",
+     "turn": 8,
+     "up": 17,
+     "far": 4.0
+    },
+    {
+     "at": 1,
+     "on": "cord",
+     "turn": 18,
+     "up": 15,
+     "far": 4.4
+    }
+   ],
+   "plays": [
+    {
+     "from": 3,
+     "to": 5.6,
+     "run": "wait",
+     "begins": 0,
+     "ends": 2.6,
+     "says": "It watches the mains.",
+     "source": "film/runs/wait-pins.csv"
+    },
+    {
+     "from": 5.6,
+     "to": 8,
+     "run": "wait",
+     "begins": 2.6,
+     "ends": 305.2,
+     "says": "It watches the mains.",
+     "source": "film/runs/wait-pins.csv"
+    },
+    {
+     "from": 8,
+     "to": 9.6,
+     "run": "start",
+     "begins": 0,
+     "ends": 0.8,
+     "says": "The relays close.",
+     "source": "film/runs/start-power.csv"
+    },
+    {
+     "from": 9.6,
+     "to": 13.4,
+     "run": "start",
+     "begins": 0.8,
+     "ends": 302,
+     "says": "The power rises slowly.",
+     "source": "film/runs/start-power.csv"
+    },
+    {
+     "from": 13.4,
+     "to": 15,
+     "run": "start",
+     "begins": 302,
+     "ends": 303.6,
+     "says": "Full power. The lamp winks once for each tenth.",
+     "source": "film/runs/start-power.csv"
+    }
+   ]
+  },
+  {
+   "id": "home",
+   "title": "Home",
+   "seconds": 14,
+   "says": "One house, one year.",
+   "more": "Each bar is a day. Solar bars are drawn 10 times as tall.",
+   "note": "The house is our guess at a new one in Calgary, in a typical year's weather. No snow, dirt or shade falls on the panel.",
+   "camera": [
+    {
+     "at": 0.14,
+     "on": "house",
+     "turn": 38,
+     "up": 14,
+     "far": 4.2
+    },
+    {
+     "at": 0.4,
+     "on": "house",
+     "turn": 22,
+     "up": 24,
+     "far": 5.0
+    },
+    {
+     "at": 0.92,
+     "on": "house",
+     "turn": -30,
+     "up": 38,
+     "far": 5.8
+    }
+   ],
+   "daily": "The day on which the device sends the most, hour by hour.",
+   "source": "film/runs/home-year.csv"
+  },
+  {
+   "id": "feeder",
+   "title": "Feeder",
+   "seconds": 14,
+   "says": "{street.homes} homes plug one in, one after another.",
+   "more": "Each home sends its own power first to its own loads.",
+   "note": "Made homes on a made day: an example, not a finding. Drawn dark so that the lights show, with the streets close together.",
+   "camera": [
+    {
+     "at": 0.2,
+     "on": "block",
+     "turn": -34,
+     "up": 30,
+     "far": 2.1
+    },
+    {
+     "at": 0.66,
+     "on": "street",
+     "turn": -26,
+     "up": 30,
+     "far": 1.2
+    },
+    {
+     "at": 1,
+     "on": "street",
+     "turn": -14,
+     "up": 36,
+     "far": 1.75
+    }
+   ],
+   "last": "All that moves is a saved simulation run, or is drawn. An AI model wrote the code. Nothing has been built yet, and the device still fails one gate of its own tests.",
+   "source": "film/runs/street-day.json"
+  }
+ ]
+}

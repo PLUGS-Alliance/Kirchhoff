@@ -43,6 +43,8 @@ Everything below is the twin's own calculation. Nothing has been measured on a r
 | `devices/` | The micro-inverter, with a source for each figure | |
 | `papers/`, `requirements/`, `materials/` | The facts of the device's box, label, declaration and repair guide; what the class asks of it; what it is made of. `papers_build/` and `checks/` read them | Tested, or a check that they are in step |
 | `results/` | What the stations gave for it: the verdicts, the board and the factory files. Don't order it | |
+| `film/` | One viewer from a part to a feeder of 1,024 homes, played from saved runs, and the film drawn from it | Tested. The writer of its scene is proved memory-safe only |
+| `scale/` | A trial of how to cut a feeder's run, and the made feeder that `film/` uses | Tested |
 | `runview/`, `runs/<id>/` | One run's result: its request, its traces, and one page from the score down to each part, net, test, trace and gram | Proved in Rattle: the composite, the bundle and the page's guard. The page's own code is JavaScript |
 | `example/` | A switched 120 V, 15 A outlet, drawn as an agent would | Tested |
 | `tests/` | What the server has to refuse and has to accept, whether KiCad agrees, and whether Rattle refuses planted bugs | Tests |
