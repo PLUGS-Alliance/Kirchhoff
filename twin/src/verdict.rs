@@ -69,7 +69,13 @@ impl Found {
     }
 }
 
-const THREADS: usize = 16;
+/// As many at once as the machine has threads.
+fn threads() -> usize {
+    match thread::available_parallelism() {
+        Ok(count) => count.get(),
+        Err(_) => 16,
+    }
+}
 
 fn event_time(case: &Case) -> f64 {
     starts(case.event, 0.0)
@@ -107,7 +113,7 @@ pub fn run_all(plan: &Arc<Plan>, set: &Settings, trials: &Vec<Trial>) -> Vec<Fou
     let all = Arc::new(trials.clone());
     let next = Arc::new(AtomicUsize::new(0));
     let mut handles = Vec::new();
-    for _ in 0..THREADS {
+    for _ in 0..threads() {
         let (plan, all, next, set) = (plan.clone(), all.clone(), next.clone(), *set);
         handles.push(thread::spawn(move || {
             let mut found = Vec::new();
@@ -149,7 +155,7 @@ pub fn each(plan: &Arc<Plan>, set: &Settings, cases: &Vec<Case>) -> Vec<Outcome>
     let all = Arc::new(cases.clone());
     let next = Arc::new(AtomicUsize::new(0));
     let mut handles = Vec::new();
-    for _ in 0..THREADS {
+    for _ in 0..threads() {
         let (plan, all, next, set) = (plan.clone(), all.clone(), next.clone(), *set);
         handles.push(thread::spawn(move || {
             let mut found = Vec::new();

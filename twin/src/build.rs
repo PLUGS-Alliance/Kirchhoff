@@ -355,16 +355,40 @@ pub fn search(device: &Device, seeds: &Vec<u64>, moves: usize, tries: usize, tur
     }
 }
 
-/// Adds a piece of copper if the proved crate finds it far enough from everything else.
-fn fits(drawn: &mut Drawn, tool: &str, args: Json) -> bool {
-    let mut trial = drawn.design.clone();
-    if api::apply(&mut trial, tool, &args).is_err() {
-        return false;
+/// What is known of a board that copper is added to: whether the proved crate takes it as it is, and how many items it checks there. Copper
+/// comes last in its list, so a board with more of it is taken if this one is and what is new keeps its distances.
+struct Known {
+    taken: bool,
+    items: usize,
+}
+
+impl Known {
+    fn new(design: &Design) -> Known {
+        Known { taken: api::admitted(design).is_ok(), items: api::items(design).unwrap_or(0) }
     }
-    let Some(design) = &trial else {
-        return false;
-    };
-    api::admitted(design).is_ok() && drawn.edit(tool, args).is_ok()
+
+    /// Whether the board would be taken with one more edit that adds copper.
+    fn takes(&self, drawn: &Drawn, tool: &str, args: &Json) -> bool {
+        let mut trial = drawn.design.clone();
+        self.taken && api::apply(&mut trial, tool, args).is_ok() && match &trial {
+            Some(design) => api::takes_more(design, self.items),
+            None => false,
+        }
+    }
+
+    /// Adds a piece of copper, and looks at the board as it is then.
+    fn add(&mut self, drawn: &mut Drawn, tool: &str, args: Json) -> Result<(), String> {
+        let _ = drawn.edit(tool, args)?;
+        let design = drawn.design()?;
+        self.taken = self.taken && api::takes_more(design, self.items);
+        self.items = api::items(design).unwrap_or(0);
+        Ok(())
+    }
+}
+
+/// Adds a piece of copper if it is far enough from everything else.
+fn fits(known: &mut Known, drawn: &mut Drawn, tool: &str, args: Json) -> bool {
+    known.takes(drawn, tool, &args) && known.add(drawn, tool, args).is_ok()
 }
 
 /// Spreads the heat of the parts that stand on a block of the box: copper grows from each tab on both faces as far as it
@@ -411,6 +435,7 @@ pub fn cool(device: &Device, drawn: &mut Drawn) -> Result<(usize, usize), String
             }
         }
     }
+    let mut board = Known::new(drawn.design()?);
     let (mut holes, mut plates) = (0, 0);
     for (at, net) in tabs {
         let name = drawn.design()?.nets[net].name.clone();
@@ -421,18 +446,14 @@ pub fn cool(device: &Device, drawn: &mut Drawn) -> Result<(usize, usize), String
         let behind = object(vec![
             ("net", text(&name)), ("x0", place(x0)), ("y0", place(y0)), ("x1", place(x1)), ("y1", place(y1)), ("side", text("back")),
         ]);
-        let mut trial = drawn.design.clone();
-        let reaches = api::apply(&mut trial, "add_plate", &behind).is_ok() && match &trial {
-            Some(design) => api::admitted(design).is_ok(),
-            None => false,
-        };
+        let reaches = board.takes(drawn, "add_plate", &behind);
         if known.widths[net] == 0 && reaches {
             let (nx, ny) = ((at.w - 1_000_000) / pitch + 1, (at.h - 1_000_000) / pitch + 1);
             for j in 0..ny {
                 for i in 0..nx {
                     let (x, y) = (at.x + (2 * i - nx + 1) * pitch / 2, at.y + (2 * j - ny + 1) * pitch / 2);
                     let hole = object(vec![("net", text(&name)), ("x", place(x)), ("y", place(y)), ("size", place(VIA)), ("drill", place(DRILL))]);
-                    if fits(drawn, "add_via", hole) {
+                    if fits(&mut board, drawn, "add_via", hole) {
                         through += 1;
                     }
                 }
@@ -453,23 +474,16 @@ pub fn cool(device: &Device, drawn: &mut Drawn) -> Result<(usize, usize), String
                 ("net", text(&name)), ("x0", place(x0)), ("y0", place(y0)), ("x1", place(x1)), ("y1", place(y1)),
                 ("side", text(if back { "back" } else { "front" })),
             ]);
-            let free = |drawn: &Drawn, at: [i64; 4]| -> bool {
+            let free = |board: &Known, drawn: &Drawn, at: [i64; 4]| -> bool {
                 for area in &quiet {
                     if !back && at[0] < area.x1 && area.x0 < at[2] && at[1] < area.y1 && area.y0 < at[3] {
                         return false;
                     }
                 }
-                let mut trial = drawn.design.clone();
-                if api::apply(&mut trial, "add_plate", &plate(at[0], at[1], at[2], at[3])).is_err() {
-                    return false;
-                }
-                match &trial {
-                    Some(design) => api::admitted(design).is_ok(),
-                    None => false,
-                }
+                board.takes(drawn, "add_plate", &plate(at[0], at[1], at[2], at[3]))
             };
             let whole = [x0, y0, x1, y1];
-            if back && !free(drawn, whole) {
+            if back && !free(&board, drawn, whole) {
                 continue;
             }
             // From the whole tab first, and then from each half of it, so that the copper can go round a corner.
@@ -492,7 +506,7 @@ pub fn cool(device: &Device, drawn: &mut Drawn) -> Result<(usize, usize), String
                         if open[side] {
                             let mut next = area;
                             next[side] += if side < 2 { -step } else { step };
-                            open[side] = free(drawn, next);
+                            open[side] = free(&board, drawn, next);
                             if open[side] {
                                 area = next;
                             }
@@ -505,7 +519,7 @@ pub fn cool(device: &Device, drawn: &mut Drawn) -> Result<(usize, usize), String
                 }
                 if new {
                     laid.push(area);
-                    let _ = drawn.edit("add_plate", plate(area[0], area[1], area[2], area[3]))?;
+                    board.add(drawn, "add_plate", plate(area[0], area[1], area[2], area[3]))?;
                     plates += 1;
                 }
             }

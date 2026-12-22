@@ -39,6 +39,15 @@ space-check_spacing = record {
   loop-j-measure = λ now. now.i - now.j;
 }
 
+-- It promises nothing, so only the measures count.
+abbrev pub space-new_ones_fit : given.space-new_ones_fit-given
+space-new_ones_fit = record {
+  loop-i = λ now. now.from ≤ now.i;
+  loop-i-measure = λ now. length now.flat.items - now.i;
+  loop-j = λ now. now.from ≤ now.i;
+  loop-j-measure = λ now. now.i - now.j;
+}
+
 -- ## Current
 
 abbrev pub current-among : given.current-among-given

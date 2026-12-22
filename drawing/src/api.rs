@@ -8,7 +8,7 @@ use crate::design::{
 use json::Json;
 use crate::schematic::{check_batteries, check_voltages, check_wiring, Voltages};
 use crate::units::{amps as to_amps, amps, decimal, millimetres, ohms, volts};
-use board::{needs_fuse, admit, release, Draft, Kind, Released};
+use board::{needs_fuse, admit, new_ones_fit, release, Draft, Kind, Released};
 use circuit::{Role, Wired};
 
 /// What an edit's arguments are, with errors that name the field.
@@ -226,6 +226,22 @@ pub fn admitted(design: &Design) -> Result<Admitted, String> {
     match admit(flat) {
         Ok(draft) => Ok(Admitted { draft, names }),
         Err(fault) => Err(explain(fault, &names)),
+    }
+}
+
+/// How many pads and pieces of copper the proved crate would check on a board, if it can be put to it.
+pub fn items(design: &Design) -> Option<usize> {
+    match design.flat() {
+        Ok((flat, _)) => Some(flat.items.len()),
+        Err(_) => None,
+    }
+}
+
+/// Whether a board that `admitted` takes would still be taken with the copper that was added after its first so many items.
+pub fn takes_more(design: &Design, from: usize) -> bool {
+    match design.flat() {
+        Ok((flat, _)) => flat.items.len() <= MOST_ITEMS && new_ones_fit(&flat, from),
+        Err(_) => false,
     }
 }
 
