@@ -48,3 +48,7 @@ Neutral measures that an agent may ask for, and that are never scored, are in [`
 ## Requirements with no outcome
 
 An outcome names its rows in the specification (`requirements/micro-inverter.json`), and the check fails if a name isn't there. The other way round there is a gap: 17 of the ids there join to no outcome (security, links and radio, disclosure, and going on when the maker closes). Nothing in the Bench scores them today, so the audit has no row for them either.
+
+## The clause register
+
+A register of the Specification's clauses is being built on the branch `spec-clauses` (`clauses/register.json`). The two join in two ways. An outcome's H and C rows are clause ids there. And the register names the station that tests each clause, so a clause leads to a station, to that station's row here, and to its outcomes. Read on 22 December 2026, all 17 stations that it names have a row, once `trip` and `jump` under a utility's settings (`trip-bc-hydro` and seven more) are read as `trip` and `jump`.
