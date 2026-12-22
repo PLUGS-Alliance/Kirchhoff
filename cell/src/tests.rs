@@ -512,7 +512,7 @@ fn the_whole_job_counts_only_when_nothing_failed_and_the_board_is_out_again() {
 
 #[test]
 fn the_job_file_names_each_place_and_the_error_that_the_step_stood() {
-    let run = json(r#"{"build": [{"step": "bench", "did": "not attempted"}, {"step": "lid on", "seconds": 8.0, "felt": {"along_n": 21.0, "across_n": 3.0, "twist_nm": 0.0, "bend_nm": 0.1}, "path": [["vac", 1.0, 2.0, 50.0, 0.0, 0, 0.0, 0.0], ["vac", 1.0, 2.0, 5.0, 1.5, 1, 21.0, 0.0]]}], "teardown": []}"#);
+    let run = json(r#"{"build": [{"step": "bench", "did": "not attempted"}, {"step": "lid on", "seconds": 8.0, "felt": {"along_n": 21.0, "across_n": 3.0, "twist_nm": 0.0, "bend_nm": 0.1}, "goes": [["grip", 9.0, 9.0, 125.0, 0.6], ["vac", 1.0, 2.0, 50.0, 0.6], ["vac", 1.0, 2.0, 5.0, 0.1]], "path": [["grip", 9.0, 9.0, 90.0, 0.0, 0, 0.0, 0.0], ["grip", 9.0, 9.0, 125.0, 0.4, 0, 0.0, 0.0], ["vac", 300.0, 9.0, 155.0, 0.5, 0, 0.0, 0.0], ["vac", 1.0, 2.0, 50.0, 2.0, 0, 0.0, 0.0], ["vac", 1.0, 2.0, 5.0, 3.5, 1, 21.0, 0.0]]}], "teardown": []}"#);
     let mut rows = Vec::new();
     for (size, off) in [(0.5, 0.0), (1.0, 0.9)] {
         let mut r = lid_on(off);
@@ -526,6 +526,9 @@ fn the_job_file_names_each_place_and_the_error_that_the_step_stood() {
     let steps = job.at("revision_b").list();
     assert!(steps.len() == 1 && steps[0].at("step").text() == "lid on" && steps[0].at("tool").text() == "suction cups for the lid");
     assert!(steps[0].at("path").list().len() == 2 && steps[0].at("path").list()[1].list()[4].int() == 1);
+    // the tool before it went away, and the ideal hand came over from another place: neither is a part of this step
+    assert!(steps[0].at("path").list()[0].list()[0].num() == 1.0 && steps[0].at("path").list()[0].list()[3].num() == 0.0);
+    assert!(steps[0].at("path").list()[1].list()[3].num() == 1.5);
     assert!(steps[0].at("not_worked_out").text() == "a stuck gasket");
     let stood = steps[0].at("error_it_stands").at("place_mm");
     assert!(stood.at("holds_to").num() == 0.5 && stood.at("first_fails_at").num() == 1.0 && stood.at("runs").int() == 2);

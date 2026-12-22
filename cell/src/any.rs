@@ -274,11 +274,40 @@ pub fn needs(run: &Value) -> Vec<Need> {
             }
             let mut n = Need { step: String::from(x.at("step").text()), hand: String::from(if x.has("hand") { x.at("hand").text() } else { "right" }), places: 0,
                 low: vec![f64::MAX; 3], high: vec![f64::MIN; 3], push: on(x.at("felt"), "along_n"), side: on(x.at("felt"), "across_n"), twist: on(x.at("felt"), "twist_nm"), bend: on(x.at("felt"), "bend_nm"), seconds: on(x, "seconds"), tool: String::new(), moves: Vec::new() };
+            // The trial's path starts with the tool before this one going away, and with the one ideal hand's own way over.
+            // The step's path starts at the first place that the job names for the step's own tool, and so does its clock.
+            let mut own = String::new();
+            for g in x.at("path").list() {
+                own = String::from(g.list()[0].text());
+            }
+            let mut first: Vec<f64> = Vec::new();
+            if x.has("goes") {
+                for g in x.at("goes").list() {
+                    let g = g.list();
+                    if first.is_empty() && g[0].text() == own.as_str() {
+                        first = vec![g[1].num(), g[2].num(), g[3].num()];
+                    }
+                }
+            }
+            let (mut there, mut began) = (first.is_empty(), 0.0);
             for g in x.at("path").list() {
                 let g = g.list();
+                if g[0].text() != own.as_str() {
+                    continue;
+                }
+                if !there {
+                    let off = (0..3).map(|k| (g[k + 1].num() - first[k]).powi(2)).sum::<f64>().sqrt();
+                    if off > 2.0 {
+                        continue;
+                    }
+                    there = true;
+                    began = g[4].num();
+                }
                 n.places += 1;
                 n.tool = String::from(tool(g[0].text()));
-                n.moves.push(Value::List(g[1..].to_vec()));
+                let mut point = g[1..].to_vec();
+                point[3] = f(round_to(g[4].num() - began, 2));
+                n.moves.push(Value::List(point));
                 for k in 0..3 {
                     n.low[k] = n.low[k].min(g[k + 1].num());
                     n.high[k] = n.high[k].max(g[k + 1].num());
@@ -355,8 +384,8 @@ pub fn job(needs: &Vec<Need>, stands: &Vec<Stands>, pairs: &Value, two: &Vec<Sta
     }
     obj(vec![
         ("about", s("What the job asks of any robot. Worked out in simulation by a hand that goes where it is told; no robot is in these figures.")),
-        ("frame", s("mm from the box's outer corner as it stands on the bench: x along its long side, y along its short side, z up from the bench. A place is where the tool's tip goes. Every tool points straight down and turns with the box, unless a step says otherwise. The board's and the lid's trays and the screw stand are where worlds/any.json, bench, puts them; another layout changes those places and nothing else.")),
-        ("path", s("Each point of a path is [x mm, y mm, z mm, seconds from the step's start, 1 while the tool holds something, push along the tool in N, turn of the tool from the box in degrees]. A hand that goes from point to point at an even speed is never more than 0.3 mm from the trial's own path. Where the push rises, the hand goes down until the push says stop, so another robot should stop on the push and not on the place.")),
+        ("frame", s("mm from the box's outer corner as it stands on the bench: x along its long side, y along its short side, z up from the bench. A place is where the tool's tip goes. Every tool points straight down and turns with the box, unless a step says otherwise. The board's and the lid's trays and the screw stand are where the bench of one arm has them (worlds/cell.json and worlds/build.json, layout). A robot with two hands has the trays at its two sides (worlds/any.json, bench). Moving a tray or the stand moves its own places by as much, and nothing else.")),
+        ("path", s("Each point of a path is [x mm, y mm, z mm, seconds from the path's start, 1 while the tool holds something, push along the tool in N, turn of the tool from the box in degrees]. A hand that goes from point to point at an even speed is never more than 0.3 mm from the trial's own path. Where the push rises, the hand goes down until the push says stop, so another robot should stop on the push and not on the place. A path begins at the first place that the step's own tool goes to. The way there is the robot's own: at least 125 mm above the bench, which clears the posts around the box.")),
         ("freedom", s("6: three of place and three of turn, at each hand")),
         ("revision_b", Value::List(steps)),
         ("revision_a_two_hands", Value::List(both)),
