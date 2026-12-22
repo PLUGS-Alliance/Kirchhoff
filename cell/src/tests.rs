@@ -419,17 +419,23 @@ fn a_softness_goes_from_stiff_to_soft() {
 
 #[test]
 fn the_steps_with_two_hands_fail_for_the_reason_that_was_planted() {
-    let p = any::PairBars { strip: 7.0, pull: 50.0, well: 2.0, slip: 1.0 };
+    let p = any::PairBars { strip: 7.0, pull: 50.0, well: 2.0, slip: 1.0, opening: 2.0, ring: 2.15, nut: 2.1, socket: 3.6 };
     let row = |lead: f64, bit: f64, slip: f64, pull: f64| json(&format!(r#"{{"task": "lead", "lead_in_mm": {lead}, "bit_in_mm": {bit}, "held_in_mm": {lead}, "slip_mm": {slip}, "pull_n": {pull}, "out_mm": 2.0}}"#));
     let why = |r: Value| any::pair(&r, &p).unwrap_or(String::from("none"));
     assert!(why(row(7.0, 2.0, 0.02, 50.1)) == "none");
     // a hand softer than the pull that was asked for moves instead: the lead held, and that passes
     assert!(why(row(7.0, 2.0, 0.08, 44.0)) == "none");
     assert!(why(row(3.0, 2.0, 0.0, 50.1)).contains("does not go into"));
+    let mut beside = row(7.0, 2.0, 0.02, 50.1);
+    beside.set("lead_aside_mm", place::value::f(4.6));
+    assert!(why(beside).contains("does not go into"));
     assert!(why(row(7.0, 0.5, 0.0, 50.1)).contains("does not find the terminal"));
     assert!(why(row(7.0, 2.0, 6.0, 3.0)).contains("pulls out"));
-    assert!(why(json(r#"{"task": "ring", "on_mm": 0.4, "asked_mm": 4.0}"#)).contains("ring"));
-    assert!(why(json(r#"{"task": "nut", "on_mm": 2.4, "asked_mm": 2.5}"#)) == "none");
+    assert!(why(json(r#"{"task": "ring", "on_mm": 0.4, "asked_mm": 4.0, "meets_mm": [-7.0, 0.1, 0.1]}"#)).contains("ring"));
+    assert!(why(json(r#"{"task": "ring", "on_mm": 4.0, "asked_mm": 4.0, "meets_mm": [-7.0, 0.1, 0.1]}"#)) == "none");
+    // it went past the stud, 14 mm beside it, and so just as far along it: this passed once
+    assert!(why(json(r#"{"task": "ring", "on_mm": 7.8, "asked_mm": 4.0, "meets_mm": [-3.1, 13.9, -5.8]}"#)).contains("ring"));
+    assert!(why(json(r#"{"task": "nut", "on_mm": 2.4, "asked_mm": 2.5, "meets_mm": [-7.0, 0.1, 0.1]}"#)) == "none");
 }
 
 #[test]
@@ -470,14 +476,17 @@ fn the_whole_job_counts_only_when_nothing_failed_and_the_board_is_out_again() {
         json(&format!(r#"{{"robot": "x", "mm": 1.0, "err_mm": 0.0, "seed": 0, "deepest_mm": 0.1, "build": [{}, {{"step": "lid on", "did": "", "why": "", "wire_over_rim": {}, "corners_mm": [[0.0, 0.1, 0.6]]}}], "teardown": [{}]}}"#, left, over, last))
     };
     let out = r#"{"step": "board out", "did": "done", "why": "", "steady_share": 0.4}"#;
-    let count = |r: Value| any::whole(&vec![r], &l)[0].at("whole_job_done").int();
+    let count = |r: Value| any::whole(&vec![r], &l, 1.0)[0].at("whole_job_done").int();
     assert!(count(run(false, out)) == 1);
     assert!(count(run(true, out)) == 0);                // a step failed on the way
     assert!(count(run(false, "")) == 0);                  // it stopped before the end
     let mut broke = run(false, out);
     broke.set("deepest_mm", place::value::f(5.0));       // solids sank into each other: thrown out
     assert!(count(broke) == 0);
-    let steps = any::whole(&vec![run(false, out)], &l);
+    let mut swung = run(false, out);
+    swung.set("off_plan_mm", place::value::f(54.0));     // every step was done, and on the way a joint was at its end stop
+    assert!(count(swung) == 0);
+    let steps = any::whole(&vec![run(false, out)], &l, 1.0);
     assert!(steps[0].at("steps").list().len() == 2);
 }
 

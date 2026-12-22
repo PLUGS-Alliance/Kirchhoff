@@ -65,6 +65,10 @@ pub struct PairBars {
     pub pull: f64,
     pub well: f64,
     pub slip: f64,
+    pub opening: f64,
+    pub ring: f64,
+    pub nut: f64,
+    pub socket: f64,
 }
 
 pub fn pair_bars(any: &Value) -> PairBars {
@@ -73,6 +77,10 @@ pub fn pair_bars(any: &Value) -> PairBars {
         pull: figure(any, "pair", "pull"),
         well: any.at("pair").at("terminal_screw").at("values").nums()[2],
         slip: figure(any, "judge", "slip"),
+        opening: any.at("pair").at("opening").at("values").nums()[0] + any.at("pair").at("opening").at("values").nums()[1],
+        ring: any.at("pair").at("ring").at("values").nums()[0],
+        nut: any.at("pair").at("nut").at("values").nums()[0],
+        socket: any.at("pair").at("socket").at("values").nums()[0],
     }
 }
 
@@ -82,7 +90,7 @@ pub fn pair(row: &Value, p: &PairBars) -> Option<String> {
         return Some(if row.at("broke").text().contains("does not get to where it starts") { String::from("a hand does not reach its place") } else { String::from("the scene broke") });
     }
     if row.at("task").text() == "lead" {
-        if on(row, "lead_in_mm") < p.strip - 1.0 {
+        if on(row, "lead_in_mm") < p.strip - 1.0 || on(row, "lead_aside_mm") > p.opening {
             return Some(String::from("the lead does not go into its terminal"));
         }
         if on(row, "bit_in_mm") < p.well - 0.4 {
@@ -99,7 +107,20 @@ pub fn pair(row: &Value, p: &PairBars) -> Option<String> {
         }
         return None;
     }
-    if on(row, "on_mm") < row.at("asked_mm").num() - 1.0 {
+    // Far along the stud is not enough: a ring that passes beside it gets as far. Where they meet, the stud's end has to
+    // stand inside the hole.
+    let hole = match row.at("task").text() {
+        "ring" => p.ring,
+        "nut" => p.nut,
+        _ => p.socket,
+    };
+    let beside = if row.has("meets_mm") {
+        let m = row.at("meets_mm").nums();
+        (m[1] * m[1] + m[2] * m[2]).sqrt() > hole
+    } else {
+        true
+    };
+    if beside || on(row, "on_mm") < row.at("asked_mm").num() - 1.0 {
         return Some(String::from(match row.at("task").text() {
             "ring" => "the ring does not go over the stud",
             "nut" => "the nut does not start on the stud",
@@ -406,8 +427,8 @@ pub fn word(d: Did) -> &'static str {
 
 /// Every step of a robot's whole runs at one size of error: done of tried, what stopped it, the hardest joint's steady
 /// share of its torque, and the least room. The whole job is done when no step that was tried failed and the board is
-/// out of the box again at the end. Steps that no run tries (the bench's) do not count, and are not in the list.
-pub fn whole(rows: &Vec<Value>, l: &Limits) -> Vec<Value> {
+/// out of the box again at the end, and the robot never left its plan because a joint was at its end stop. Steps that no run tries (the bench's) do not count, and are not in the list.
+pub fn whole(rows: &Vec<Value>, l: &Limits, off_plan: f64) -> Vec<Value> {
     let mut keys: Vec<(String, f64, f64)> = Vec::new();
     for r in rows {
         let k = (String::from(r.at("robot").text()), r.at("mm").num(), r.at("err_mm").num());
@@ -417,7 +438,7 @@ pub fn whole(rows: &Vec<Value>, l: &Limits) -> Vec<Value> {
     }
     let mut out = Vec::new();
     for k in &keys {
-        let (mut tried, mut all, mut thrown) = (0, 0, 0);
+        let (mut tried, mut all, mut thrown, mut strays) = (0, 0, 0, 0);
         let mut steps: Vec<(String, i64, i64, Vec<String>, f64, f64)> = Vec::new();
         for r in rows {
             if r.at("robot").text() != k.0 || r.at("mm").num() != k.1 || r.at("err_mm").num() != k.2 {
@@ -429,6 +450,10 @@ pub fn whole(rows: &Vec<Value>, l: &Limits) -> Vec<Value> {
                 continue;
             }
             let (mut good, mut out_again) = (true, false);
+            if on(r, "off_plan_mm") > off_plan {
+                good = false;
+                strays += 1;
+            }
             for phase in ["build", "teardown"] {
                 for x in r.at(phase).list() {
                     let name = x.at("step").text();
@@ -478,7 +503,7 @@ pub fn whole(rows: &Vec<Value>, l: &Limits) -> Vec<Value> {
             }
             each.push(obj(vec![("step", s(&o.0)), ("tried", i(o.1)), ("done", i(o.2)), ("why", Value::List(whys)), ("steady_torque_share", if o.4 >= 0.0 { f(round_to(o.4, 2)) } else { Value::Null }), ("least_room_mm", if o.5 < 9.0e3 { f(round_to(o.5, 0)) } else { Value::Null })]));
         }
-        out.push(obj(vec![("robot", s(&k.0)), ("box_off_mm", f(k.1)), ("robot_error_mm", f(k.2)), ("runs", i(tried)), ("thrown_out", i(thrown)), ("whole_job_done", i(all)), ("steps", Value::List(each))]));
+        out.push(obj(vec![("robot", s(&k.0)), ("box_off_mm", f(k.1)), ("robot_error_mm", f(k.2)), ("runs", i(tried)), ("thrown_out", i(thrown)), ("whole_job_done", i(all)), ("left_its_plan", i(strays)), ("steps", Value::List(each))]));
     }
     out
 }

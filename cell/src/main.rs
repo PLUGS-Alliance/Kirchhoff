@@ -261,9 +261,12 @@ fn any_command(root: &str) -> Result<bool, String> {
         }
         fields.push(("some_steps", Value::List(few)));
         let runs = raw(&format!("{}/run-B-{}.jsonl", dir, id), &["mm", "err_mm", "seed"]);
-        let cells = any::whole(&runs, &l);
+        let cells = any::whole(&runs, &l, figure(&world, "judge", "off_plan"));
         for c in &cells {
             println!("  box off {} mm, its own error {} mm: the whole job {} of {}", place::value::fixed(c.at("box_off_mm").num(), 1), place::value::fixed(c.at("robot_error_mm").num(), 2), c.at("whole_job_done").int(), c.at("runs").int());
+            if c.at("left_its_plan").int() > 0 {
+                println!("    in {} of them a joint was at its end stop and the hand left its plan", c.at("left_its_plan").int());
+            }
             for x in c.at("steps").list() {
                 let mut why = String::new();
                 for w in x.at("why").list() {

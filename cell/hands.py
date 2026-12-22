@@ -24,7 +24,7 @@ where its palm would be. No finger closes on anything.
   MUJOCO_GL=egl hands.py ROBOT REV draw KEEP TO [EVERY]    pictures of those states: one for each step, or one each EVERY s
   hands.py ROBOT REV sweep OUT DIR WHAT N [JOBS] [STEP...] each step again from its copy with an error: mm, lean or soft
 """
-import json, math, os, pickle, sys, time
+import functools, json, math, os, pickle, sys, time
 
 ID, REV = sys.argv[1], sys.argv[2]
 os.environ["CELL_REV"] = REV
@@ -216,11 +216,30 @@ def room(where, d, m, side, n):
     return float(min((low - r).min(), (chest(where)(p[far:]) - r[far:]).min()))
 
 
+@functools.lru_cache(None)
 def goals(side):
-    """The places that decide it, hardest first, as (site, place)."""
-    legs = [(s, p) for s, p in build.legs() if SIDE_OF[s] == side and s in WORK]
-    site, p = park(side)
-    return legs + [(site if site in WORK else legs[0][0], p)]
+    """The places that this hand goes to, as (site, place), in the order of the job, with its waits while the other hand
+    works. They come from the run with no error (`needs`), because an arm of seven joints can hold its elbow in many ways,
+    and which one it has at a place depends on the way that it came. Without that file, the plan's places in any order."""
+    site, wait = park(side)
+    path = os.path.join(ROOT, "results/cell/any", f"needs-raw-{REV}-perfect.json")
+    steps = [x for x in [*(row := json.load(open(path)))["build"], *row["teardown"]] if x.get("path")] if os.path.exists(path) else []
+    if not steps:
+        legs = [(s, p) for s, p in build.legs() if SIDE_OF[s] == side and s in WORK]
+        return legs + [(site if site in WORK else legs[0][0], wait)]
+    out, away = [], False
+    for x in steps:
+        for g in x["path"]:
+            t, p = "drv" if g[0] == "grip" else g[0], NEST + np.array(g[1:4]) * MM
+            if SIDE_OF[t] != side or t not in WORK:
+                away = True
+                continue
+            if away and out:
+                out.append((out[-1][0], wait))
+            away = False
+            if not out or out[-1][0] != t or np.linalg.norm(p - out[-1][1]) > 0.002:
+                out.append((t, p))
+    return out + [(out[-1][0], wait)]
 
 
 def corners(side):
@@ -543,13 +562,14 @@ def damped(where):
 class Hands(build.Build):
     """cell/build.py's build and teardown by this robot. A hand that is not at work keeps still where it waits."""
 
-    KEPT = ("r", "q", "before", "slow", "at", "site", "n", "limit", "peak", "load", "most", "act", "astray", "goal", "left_from")
+    KEPT = ("r", "q", "before", "slow", "at", "site", "n", "limit", "peak", "load", "most", "act", "astray", "goal", "left_from", "tilt", "tilt_from", "tilt_goal")
 
     def __init__(self, where, sense, shift, turn, seed, err=0.0, lean=0.0, fault=None, film=None):
         self.where, self.err, self.askew = where, err * MM, math.radians(lean)
         self.draws = np.random.default_rng([seed, 77])
         self.works, self.hand, self.held, self.torque_on = None, {}, {}, 0.0
         self.goal, self.left_from = np.zeros(3), np.zeros(3)
+        self.tilt, self.tilt_from, self.tilt_goal = np.zeros(3), np.zeros(3), np.zeros(3)
         self.felt, self.sum, self.count = np.zeros(4), np.zeros(6 * len(SIDES)), 0
         self.near = {}
         self.moves, self.snaps, self.track, self.grips = [], None, [], {}
@@ -582,7 +602,8 @@ class Hands(build.Build):
             # the light model counts its joints as its own; the scene has them elsewhere
             r.there = [m.joint(j).qposadr[0] for j in r.joints], [m.joint(j).dofadr[0] for j in r.joints]
             self.hand[s] = {"r": r, "q": q, "before": q.copy(), "slow": np.zeros(r.n), "at": p.copy(), "site": site, "n": r.n, "limit": m.jnt_actfrcrange[[m.joint(j).id for j in r.joints], 1],
-                            "peak": np.zeros(r.n), "load": np.zeros(r.n), "most": np.zeros(r.n), "act": act, "astray": np.zeros(3), "goal": np.zeros(3), "left_from": np.zeros(3)}
+                            "peak": np.zeros(r.n), "load": np.zeros(r.n), "most": np.zeros(r.n), "act": act, "astray": np.zeros(3), "goal": np.zeros(3), "left_from": np.zeros(3),
+                            "tilt": np.zeros(3), "tilt_from": np.zeros(3), "tilt_goal": np.zeros(3)}
             d.qpos[r.there[0]], d.ctrl[act] = q, q
             self.held[s] = "vac" if s == "left" or not TWO else "drv"
         self.pick(self.works, keep=False)
@@ -648,14 +669,17 @@ class Hands(build.Build):
             self.goal = self.err * np.array([math.cos(a), math.sin(a), self.draws.uniform(-1, 1)])
             if self.askew:
                 b = self.draws.uniform(0, 2 * math.pi)
-                k = np.array([math.cos(b), math.sin(b), 0.0])
-                K = np.array([[0, -k[2], k[1]], [k[2], 0, -k[0]], [-k[1], k[0], 0]])
-                self.r.lean = np.eye(3) + math.sin(self.askew) * K + (1 - math.cos(self.askew)) * K @ K
+                self.tilt_from, self.tilt_goal = self.tilt.copy(), self.askew * np.array([math.cos(b), math.sin(b), 0.0])
         else:
             self.left_from = self.goal = self.astray.copy()
+            self.tilt_from = self.tilt_goal = self.tilt.copy()
 
     def on_the_way(self, u):
         self.astray = self.left_from + (self.goal - self.left_from) * u
+        if self.askew:                              # it comes on over the move: put on at once, it throws what the tool carries
+            self.tilt = self.tilt_from + (self.tilt_goal - self.tilt_from) * u
+            k = np.linalg.norm(self.tilt)
+            self.r.lean = turns(list(self.tilt / k), np.array([k]))[0] if k > 1e-9 else None
 
     def go(self, site, p, speed):
         self.moves.append([self.tool, *[round(float(a) / MM, 2) for a in np.array(p, float) - NEST], speed])
@@ -776,8 +800,8 @@ def _step(self, rounds=1):
             mujoco.mj_step2(m, d)
             self.after()
         self.peak = np.maximum(self.peak, np.abs(d.qfrc_actuator[self.r.there[1]]) / self.limit)
-        self.load = self.load + (np.abs(d.qfrc_actuator[self.r.there[1]]) / self.limit - self.load) * run.ROUNDS * run.DT / STEADY
-        self.most = np.maximum(self.most, self.load)
+        self.load = self.load + (d.qfrc_actuator[self.r.there[1]] / self.limit - self.load) * run.ROUNDS * run.DT / STEADY
+        self.most = np.maximum(self.most, np.abs(self.load))
         self.look()
         if self.film is not None and d.time >= self.next_frame:
             self.frames.append((d.time, d.qpos.copy(), dict(self.held)))
@@ -827,7 +851,7 @@ def one(job):
 
 def some(out, err, seed, steps):
     """Only these steps, with the box where the plan has it, for a robot that cannot do them all from one place."""
-    row = {"rev": REV, "robot": ID, "tools": list(WORK), "err_mm": err, "seed": seed, "steps": []}
+    row = {"rev": REV, "robot": ID, "tools": list(WORK), "err_mm": err, "seed": seed, "steps": [], "off_plan_mm": None}
     try:
         t = Hands(where_is(out), "blind", (0, 0), 0.0, seed, err)
         t.yaw_drv, t.stuck = 0.0, ""
@@ -835,7 +859,7 @@ def some(out, err, seed, steps):
             row["went_on"] = bool(ACTS[x](t))
             if not row["went_on"]:
                 break
-        row.update({"steps": t.steps, "deepest_mm": round(t.deep / MM, 3)})
+        row.update({"steps": t.steps, "deepest_mm": round(t.deep / MM, 3), "off_plan_mm": round(t.lost / MM, 3)})
     except Exception as e:
         row["broke"] = f"{type(e).__name__}: {e}"
     with open(os.path.join(out, f"some-{REV}-{ID}.jsonl"), "a") as f:
@@ -885,6 +909,8 @@ def again(job):
     mujoco.mj_forward(t.m, t.d)
     for h in (*t.hand.values(), t.__dict__):
         h.setdefault("load", np.zeros(t.n)), h.setdefault("most", np.zeros(t.n))
+        for k in ("tilt", "tilt_from", "tilt_goal"):
+            h.setdefault(k, np.zeros(3))
     t.steps, t.deep, t.log = [], 0.0, []
     t.draws, t.rng = np.random.default_rng([seed, 78]), np.random.default_rng([seed, 79])
     t.sense = "touch"

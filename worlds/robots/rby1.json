@@ -301,5 +301,7 @@
   }
  },
  "guesses": [],
- "thick": 0.045
+ "thick": 0.045,
+ "gains": "rule",
+ "gains_why": "The model gives every joint 4,000 N m/rad and 400 N m s/rad, its 8 and 10 N m wrist joints as well as its 70 N m shoulder. At the simulation's step of 1 ms the wrist's torque then flips between its two limits all the time. So the rule in worlds/any.json is used. Run with CELL_GAINS=model to see it."
 }

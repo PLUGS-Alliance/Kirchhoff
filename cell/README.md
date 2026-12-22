@@ -106,6 +106,8 @@ The question of round three: given control of a hand's place in space, with this
 - **A copied state did not wake its bodies**, and a step begun from it crashed. All of them are woken now.
 - **The two forearms went through each other by 28 mm** in the first layout of the two-handed steps. The hands changed jobs, and the search for a place now measures arm against arm.
 - **A ring caught on the flat edge of its stud.** Two flat edges met in the engine as no real chamfer does. The stud's chamfer is now a cone.
+- **The judge passed a ring that went by its stud.** It read only how far along the stud the ring was. With the lid 3 degrees askew the ring went past 14 mm beside it, and 15 such tries passed. Now the stud's end has to stand inside the hole where they meet, and a lead inside its opening. No figure for an error in place changed. The fault is planted in the tests.
+- **A tilt was put on in one tick, and threw the board 3 m.** It now comes on over the move, as the error in place does. The first tilt runs were thrown away.
 - **The peak torque said 100 % at once.** The first instant of each run, before the arm carries its own weight, counted as a peak. The judge now reads the load smoothed over 0.1 s, and the raw peak stays in the file.
 
 ```bash

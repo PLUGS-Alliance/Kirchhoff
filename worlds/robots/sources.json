@@ -57,6 +57,8 @@
   "name": "Rainbow Robotics RB-Y1", "kind": "humanoid",
   "about": "A humanoid upper body with two 7-joint arms on a six-joint torso and a wheeled base. 1.4 m tall.",
   "model": {"from": "MuJoCo Menagerie, rainbow_robotics_rby1/rby1a_1.2_no_gripper.xml", "commit": "a1fdbbd299fac0ac63c22b273f7eda270aed728b", "read": "2026-12-22", "licence": "Apache-2.0"},
+  "gains": "rule",
+  "gains_why": "The model gives every joint 4,000 N m/rad and 400 N m s/rad, its 8 and 10 N m wrist joints as well as its 70 N m shoulder. At the simulation's step of 1 ms the wrist's torque then flips between its two limits all the time. So the rule in worlds/any.json is used. Run with CELL_GAINS=model to see it.",
   "thick": 0.045,
   "hands": {
    "right": {"palm": {"forward": [0, 0, -1], "reach": 0.125, "mark": "E", "source": "where the gripper is bolted on in rby1m_1.3.xml, 0.125 m from the last joint"}},

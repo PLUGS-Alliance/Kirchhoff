@@ -266,9 +266,9 @@ class Two:
             f, t = d.sensordata[6 * k:6 * k + 3], d.sensordata[6 * k + 3:6 * k + 6]
             self.felt[s] = np.maximum(self.felt[s], [abs(f[2]), math.hypot(f[0], f[1]), abs(t[2]), math.hypot(t[0], t[1])])
             h = self.h[s]
-            share = np.abs(d.qfrc_actuator[h["dof"]]) / h["limit"]
-            h["peak"], h["load"] = np.maximum(h["peak"], share), h["load"] + (share - h["load"]) * ROUNDS * DT / H.STEADY
-            h["most"] = np.maximum(h["most"], h["load"])
+            share = d.qfrc_actuator[h["dof"]] / h["limit"]
+            h["peak"], h["load"] = np.maximum(h["peak"], np.abs(share)), h["load"] + (share - h["load"]) * ROUNDS * DT / H.STEADY
+            h["most"] = np.maximum(h["most"], np.abs(h["load"]))
         a, b = d.site("flange").xpos, d.site("flange_left").xpos
         self.gap = min(self.gap, float(np.linalg.norm(a - b)) / MM)
         self.count += 1

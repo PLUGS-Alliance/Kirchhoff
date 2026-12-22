@@ -4,6 +4,7 @@
  "how": "Each figure has its unit, its mark (K read from a source, E worked out or read second-hand, ? a guess) and its source.",
  "robots": {"values": ["perfect", "ur5e", "rby1", "talos", "apollo", "g1"], "unit": "the files in worlds/robots that `cell any` judges; a new robot's name goes here", "mark": "K", "source": "this repository"},
  "judge": {
+  "off_plan": {"value": 1.0, "unit": "mm that the hand may be from its plan because a joint is at its end stop; past it the job does not count as done", "mark": "?", "source": "a choice; the smallest error that stopped a step of revision B is 0.5 to 1 mm"},
   "slip": {"value": 1.0, "unit": "mm that a clamped lead may give in the pull test", "mark": "?", "source": "a choice"},
   "lid_kg": {"value": 0.6, "unit": "kg", "mark": "E", "source": "cell/run.py, lid_mass(), rounded up"}
  },
