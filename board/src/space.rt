@@ -129,25 +129,25 @@ fn check_spacing(flat: &Flat) -> Result<(), Fault>
 /// Whether the items from a place on keep their distances from the edge, from each other and from all that come before them. This is for
 /// trying a piece of copper on a board that is known already, and it promises nothing: `admit` judges a board.
 pub fn new_ones_fit(flat: &Flat, from: usize) -> bool {
-    let mut i = from;
-    while i < flat.items.len() {
-        let a = &flat.items[i];
-        if flat.nets.len() <= a.net || !inside(a, flat.width, flat.height, edge(flat.nets[a.net])) {
+    let mut n = from;
+    while n < flat.items.len() {
+        let new = &flat.items[n];
+        if flat.nets.len() <= new.net || !inside(new, flat.width, flat.height, edge(flat.nets[new.net])) {
             return false;
         }
-        let mut j = 0;
-        while j < i {
-            let b = &flat.items[j];
-            if flat.nets.len() <= b.net {
+        let mut k = 0;
+        while k < n {
+            let old = &flat.items[k];
+            if flat.nets.len() <= old.net {
                 return false;
             }
-            let near = together(flat, a.net, b.net);
-            if a.net != b.net && !apart(a, b, near, flat.nets[a.net], flat.nets[b.net]) {
+            let near = together(flat, new.net, old.net);
+            if new.net != old.net && !apart(new, old, near, flat.nets[new.net], flat.nets[old.net]) {
                 return false;
             }
-            j += 1;
+            k += 1;
         }
-        i += 1;
+        n += 1;
     }
     true
 }

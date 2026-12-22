@@ -42,10 +42,10 @@ space-check_spacing = record {
 -- It promises nothing, so only the measures count.
 abbrev pub space-new_ones_fit : given.space-new_ones_fit-given
 space-new_ones_fit = record {
-  loop-i = λ now. now.from ≤ now.i;
-  loop-i-measure = λ now. length now.flat.items - now.i;
-  loop-j = λ now. now.from ≤ now.i;
-  loop-j-measure = λ now. now.i - now.j;
+  loop-n = λ now. now.from ≤ now.n;
+  loop-n-measure = λ now. length now.flat.items - now.n;
+  loop-k = λ now. now.from ≤ now.n;
+  loop-k-measure = λ now. now.n - now.k;
 }
 
 -- ## Current

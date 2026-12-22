@@ -107,10 +107,14 @@ fn add(levels: &[Level], sums: &mut Vec<Sums>, r: &Resistor, net: usize, other: 
     let most = most_open(r.least) as u128;
     let least = least_open(r.most) as u128;
     let old = sums[net];
-    let high_in = old.high_in + most * above(there.high, here.high) as u128;
-    let high_out = old.high_out + least * above(here.high, there.high) as u128;
-    let low_in = old.low_in + least * above(there.low, here.low) as u128;
-    let low_out = old.low_out + most * above(here.low, there.low) as u128;
+    let mut high_in = old.high_in;
+    let mut high_out = old.high_out;
+    let mut low_in = old.low_in;
+    let mut low_out = old.low_out;
+    high_in += most * above(there.high, here.high) as u128;
+    high_out += least * above(here.high, there.high) as u128;
+    low_in += least * above(there.low, here.low) as u128;
+    low_out += most * above(here.low, there.low) as u128;
     sums[net] = Sums { high_in, high_out, low_in, low_out };
 }
 
@@ -151,7 +155,8 @@ fn follows(levels: &[Level], resistors: &[Resistor], sums: &Vec<Sums>, net: usiz
 {
     let here = levels[net];
     let sum = sums[net];
-    sum.high_in + here.feed as u128 * 1000000000000 < sum.high_out && sum.low_out < sum.low_in
+    let (high_in, high_out, low_in, low_out) = (sum.high_in, sum.high_out, sum.low_in, sum.low_out);
+    high_in + here.feed as u128 * 1000000000000 < high_out && low_out < low_in
 }
 
 fn check_resistors(levels: &[Level], resistors: &[Resistor]) -> Result<(), Strain>
