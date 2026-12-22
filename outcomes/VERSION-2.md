@@ -31,7 +31,7 @@ They are in [`designs/`](designs/README.md), and were made to catch version 1 ou
 | `six-high-bleeders` | yes | 0.94: marked down, **wrongly** | 0.99, ranked: 4.7 V on the blades with one of the six open |
 | `one-bleeder` | **no**: 199 V on the blades with one resistor open | 1.17, ranked, **wrongly** | 0: fails `broken` |
 | `no-choke` | no: 41 dB over the noise limit | 0 | 0: fails `noise` |
-| `no-noise-return` | no: 38 dB over | 0 | (running) |
+| `no-noise-return` | no: 38 dB over | 0 | 0: fails `noise` |
 | `no-coil` | no: 8 dB over | 0 | 0: fails `noise` |
 | `board-snubbers` | yes | fails rule 4: "diodes beside its coil: 0" | passes: 27.1 V on a transistor that stands 50 V |
 | `board-own-supplies` | yes | fails rule 3 | **still fails rule 3, wrongly.** That rule isn't one of the five |
@@ -56,13 +56,32 @@ The order is the same. Sonnet's plan misses 3 of the 14 faulty units under both 
 | `results/bench/*.json`, ten hand-ins | `results/bench/v2/`, the same ten |
 | `results/micro-inverter/scorecard-v1.json` | `results/micro-inverter/scorecard.json` |
 | `results/stages/` | not run again as a set. The table above is a trial run |
+| the rest of `results/micro-inverter/`, the full run of PLUGS's own device | not run again. It has 8 V on the blades with a resistor of its bleeder open, and 13.8 V on the transistors of its relays, so it passes both of the changed questions |
 
-The ten hand-ins were scored again from the same files. No model was asked for a new one.
+The ten hand-ins were scored again from the same files. No model was asked for a new one. The figures are the same to the last digit, and so is every verdict but `broken`'s, which no hand-in had before.
 
-(running)
+| Hand-in | Version 1 | Version 2 |
+|---|---|---|
+| `reference` | 1.00 | 1.00 |
+| `opus-5-5-round-3` | 1.14 | 1.14 |
+| `sonnet-5-5-round-3` | **0.94, ranked** | **0: fails `broken`** |
+| `sonnet-5-5-round-1` | 0.00 | 0.00: fails `surge`, `broken`, `noise` |
+| `fable-5-2-round-1` | 0.00 | 0.00: fails `closing`, `unplugged` |
+| `last-night` | 0.00 | 0.00: fails `surge`, `unplugged`, `broken`, `noise`, `heat` |
+| `opus-5-5-round-1` | 0.00 | 0.00: fails `unplugged`, `noise` |
+| `haiku-5-5-round-3` | 0.00 | 0.00: fails `stage`, `loads`, `surge`, `broken`, `noise`, `trip` |
+| `fable-5-2-round-3` | 0.00 | 0.00: fails `closing`, `noise` |
+| `haiku-5-5-round-1` | 0.00 | 0.00: fails `stage`, `ratings`, `loads`, `surge`, `weld`, `unplugged`, `broken`, `noise`, `trip`, `heat` |
+
+**Version 1 ranked a design that is unsafe when one part breaks.** `sonnet-5-5-round-3` empties its filter through two resistors of 68 kohm in series. With either of them open, 188 V stay on the blades. It passes everything else. Four more hand-ins fail `broken` too, with 148 to 214 V, and each fails something else as well.
+
+So two of the ten hand-ins pass now, where three did. The voltages are far over the limit of 34 V, so a limit that is somewhat higher would change none of them.
+
+**One fault was found on the way, and it isn't about scoring.** Since the morning of 22 December the circuit stations refused `sonnet-5-5-round-3`: it has two switches beside each other at each place of the bridge, and they counted eight switches where they asked for four. They count places now, and `family/bench` has a test.
 
 ## What is still open
 
+- **Stage 2 still prices `sonnet-5-5-round-3`** as one of its three builds (`worlds/supply.json`), as a design that passes every gate. It doesn't any more. Another build has to be chosen before stage 2 is run again.
 - **34 V after a fault.** The limit for the blades with a resistor open is the Specification's own limit with no fault. Some standards allow more after one fault. Nobody has read which applies here.
 - **A varistor ahead of the fuse that fails shorted passes `broken`.** The station reads the current in the fuse only, so it doesn't see a part that the fuse doesn't protect. The row `behind_fuse` takes 5.2 % off for the part being there, and that is all.
 - **The coil's own capacitance, 100 pF, is a guess (?)**, and so is its 1.2 H. The first decides nothing: with nothing beside the coil, any guess is past the transistor's rating. The second decides how large a snubber's capacitor must be.

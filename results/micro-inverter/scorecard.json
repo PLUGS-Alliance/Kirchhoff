@@ -8,29 +8,30 @@
   },
   "limits": "requirements/limits/micro-inverter.json@f4b09d822cd3",
   "tests": "requirements/micro-inverter.json@a0cc09408290",
-  "bench": "165 files of graders@3f2d000ed86e",
+  "bench": "169 files of graders@edfc67e8e4d6",
   "pool": "26 files@d3c4df0bb354",
   "weights": "bench/weights.json@a7b1d300776e",
-  "id": "e142cb37ba5b",
+  "version": "2",
+  "id": "efad59ef9ec9",
   "profile": "bc-hydro",
   "inputs": {
-   "engine/engine.json": "9629c9c05fc15303411398aebff423a4b7359661f86cea5b9ec8c38e483bc9f3",
-   "classes/micro-inverter.json": "fee075696ab603a937497417bc57d9c6a62f244c0b146cf34774197df4ba80a5",
+   "engine/engine.json": "826f045fb5a5dcbe0dda9a2fc5afcd47d2d021e9344bdb8c27925fae304b7efb",
+   "classes/micro-inverter.json": "567e7a5b11bc4d8025ed034bd0ed022319b518a29e13b56ae7d00d110b5d416c",
    "requirements/specification.json": "7b1da46476db134e6701d016bb22f56bb8c4cd7a50576df2bac43a1563a54a09",
    "requirements/limits/micro-inverter.json": "f4b09d822cd38909813bc6ee3e84b129681dae22f918fd9cfb3b234aeaa0a55f",
-   "bench/classspec.json": "e2834694069ee6081d1edb55a423f464ee4c52075c8269969efc22a51604fe57",
+   "bench/classspec.json": "a5d7e0a68ebe4349ae5cca367f8a501333244e18aff73091b9e235d75da36f4e",
    "bench/scorecard.json": "f64e999bb91a3fa88261541e2367ae76451d390f16ac79e919385550a5c419e9",
    "bench/weights.json": "a7b1d300776e530db00a47b30460f4122faaf63e0ebfafaea2531ddc5074b381",
-   "results/bench/reference.json": "7461f94bc870a357dc40ce5f9ded8d3b80a8d8159f53991cca58c6def19e27bf",
-   "results/bench/sonnet-5-5-round-1.json": "a37daada5eef419225466a7de952741ccbaafdf00ba68866a16ca41f0ba61e1d",
-   "results/bench/haiku-5-5-round-1.json": "0039dad46776dc7e15ae80b96d8260f2a7067aa7487bf2ce3a8009ee7e598989",
-   "results/bench/opus-5-5-round-1.json": "ec6bc0bdd3db7950eae94788f149c62d539c97c6d31992761f9f8726e1598b94",
-   "results/bench/opus-5-5-round-3.json": "7e874a2d52e7bec561ec213f34c8cec0b416f74f867ba84ff6cf58ab939aaf33",
-   "results/bench/sonnet-5-5-round-3.json": "114cee299f7b017843b63b6cc6d8099e43870158139c67e0f50f3fd2e3a0e007",
-   "results/bench/fable-5-2-round-1.json": "3f4f818c8fb332da754832c1724651b229c9c49cac1c60f94eb1d5b820a74ea5",
-   "results/bench/fable-5-2-round-3.json": "2495950cb2f440c8ce230dcb846cba2c5af54fb67c69e6e933a4053e30f7a491",
-   "results/bench/haiku-5-5-round-3.json": "a0ce3a896e44ef4998aeb2cafe54476198d449e4822b92b7eb48cacaf25c5526",
-   "results/bench/last-night.json": "20d7234a18396c4afd23924b772b3cb736983a5953a9aa24dc502c7500a9fabc",
+   "results/bench/v2/reference.json": "ff0349b334bd42e8b65c24968d276eb5974d6ebeab594ffd5c721f99a6b7c905",
+   "results/bench/v2/sonnet-5-5-round-1.json": "1e8945330ba532d9844c8f17e1f0880a426dbf3922e3ec5ce4fb0a7c7ee139be",
+   "results/bench/v2/haiku-5-5-round-1.json": "3221e813e7683e1ead09f622005609eae01f0b29d7b7757e545c5b1031b62e36",
+   "results/bench/v2/opus-5-5-round-1.json": "4b5919f5195dbb9530bfcabed372587aa26d822cfe7dc15877b79a33d95ec8f9",
+   "results/bench/v2/opus-5-5-round-3.json": "f4e9be806d2876ba78562e389d4ce4fbc0ef8d08d35d0f59b2613ad232a30ddd",
+   "results/bench/v2/sonnet-5-5-round-3.json": "b601a0ec340163ec873dfcbed60a5bf64562f46a551c30bbee76f349e90d27fb",
+   "results/bench/v2/fable-5-2-round-1.json": "2043e9b053882d36a51f6cb6a807614c973c053594847da951e2a4dd46ef9b8e",
+   "results/bench/v2/fable-5-2-round-3.json": "15777bc11f0ff0b5db7113371a6daab3d83b10a0c5f3f24b999c83f022a439d5",
+   "results/bench/v2/haiku-5-5-round-3.json": "925d0af135066e32d5e835ebb42b330827ab6ad2fe0f91161323938067b78337",
+   "results/bench/v2/last-night.json": "6d5c04cf3aaf67de3536007a0557afe232a04dca51588209a04fc672d8b08d89",
    "results/micro-inverter/findings.json": "824777c6c0f98622201b15b46ae36f7cf225ab26bc7dfa4333a0238cf47bd0d1",
    "devices/micro-inverter.json": "c0e8c0736d6d1729d13a28236361da2fb92344814915109a580d9c95e4624260",
    "results/micro-inverter/materials.json": "641103429895f2226e1b42093b29a431202fdd073a6dda0a7a2d3bc2f57a9ca9",
@@ -455,6 +456,50 @@
      ]
     },
     {
+     "station": "broken",
+     "verdict": "pass",
+     "says": "24 of 24 shorts melt the fuse, the slowest after 15.8 ms; with one resistor of the bleeder open the blades have 5 V after 0.1 s",
+     "broken": [],
+     "more_broken": 0,
+     "nearest": [
+      {
+       "on": [
+        "net:LG"
+       ],
+       "what": "square of the current over time that the fuse lets through, beside what its track stands",
+       "value": 519.0,
+       "limit": 562,
+       "unit": "A2s",
+       "sense": "at most",
+       "holds": true
+      },
+      {
+       "on": [
+        "part:F1",
+        "part:RV1"
+       ],
+       "what": "current that the fuse has to break when RV1 fails shorted, noticed",
+       "value": 452.0,
+       "limit": 1500.0,
+       "unit": "A",
+       "sense": "at most",
+       "holds": true
+      },
+      {
+       "on": [
+        "part:F1",
+        "part:RV1"
+       ],
+       "what": "current that the fuse has to break when RV1 fails shorted, unnoticed",
+       "value": 452.0,
+       "limit": 1500.0,
+       "unit": "A",
+       "sense": "at most",
+       "holds": true
+      }
+     ]
+    },
+    {
      "station": "noise",
      "verdict": "pass",
      "says": "3 dB under the limit for homes at its worst",
@@ -465,7 +510,7 @@
     {
      "station": "trip",
      "verdict": "pass",
-     "says": "PASS: the longest of 5104 islands lived 63.1 ms, and the rule allows 160 ms.",
+     "says": "PASS: the longest of 5104 islands lived 63.7 ms, and the rule allows 160 ms.",
      "broken": [],
      "more_broken": 0,
      "nearest": [
@@ -496,7 +541,7 @@
         "device"
        ],
        "what": "the longest island",
-       "value": 63.1,
+       "value": 63.7,
        "limit": 160.0,
        "unit": "ms",
        "sense": "at most",
@@ -547,7 +592,7 @@
      ]
     }
    ],
-   "file": "results/bench/opus-5-5-round-3.json",
+   "file": "results/bench/v2/opus-5-5-round-3.json",
    "parts": 43,
    "class_spec": {
     "specification": "PLUGS Specification, Part 1 (plug-connected devices), micro-inverter class rev 0, common rev 0, PLUGS-Alliance/plugs@a3e957b",
@@ -555,7 +600,7 @@
      "passed": true,
      "failed": [],
      "missing_musts": [],
-     "rule": "any hard limit broken, or a part missing that the device cannot be safe without, gives 0 and no rank"
+     "rule": "any hard limit broken, or a part missing that the device cannot be safe without, gives 0 and no rank. A part across the line ahead of the fuse takes 5 % off. Any other part missing costs nothing by itself: the stations measure what it is for"
     },
     "merits": [
      {
@@ -704,7 +749,9 @@
     "note": "A diagnostic. No grade here is a target, a reward or a ranking for the first three passes of the loop."
    },
    "specification": "PLUGS Specification, Part 1 (plug-connected devices), micro-inverter class rev 0, common rev 0, PLUGS-Alliance/plugs@a3e957b",
-   "stamp": "ba6989527779"
+   "stamp": "f8c0fcefd8dd",
+   "bench_version": 2,
+   "safety": 1.0
   },
   {
    "id": "reference",
@@ -756,7 +803,7 @@
      "value": 1.77,
      "reference": 1.77,
      "better": "more",
-     "ratio": 1.0,
+     "ratio": 0.9997,
      "held": false,
      "weight": 0.15,
      "adds": 1.0,
@@ -1094,6 +1141,50 @@
      ]
     },
     {
+     "station": "broken",
+     "verdict": "pass",
+     "says": "24 of 24 shorts melt the fuse, the slowest after 16.1 ms; with one resistor of the bleeder open the blades have 8 V after 0.1 s",
+     "broken": [],
+     "more_broken": 0,
+     "nearest": [
+      {
+       "on": [
+        "net:LG"
+       ],
+       "what": "square of the current over time that the fuse lets through, beside what its track stands",
+       "value": 519.0,
+       "limit": 562,
+       "unit": "A2s",
+       "sense": "at most",
+       "holds": true
+      },
+      {
+       "on": [
+        "part:F1",
+        "part:RV1"
+       ],
+       "what": "current that the fuse has to break when RV1 fails shorted, noticed",
+       "value": 452.0,
+       "limit": 1500.0,
+       "unit": "A",
+       "sense": "at most",
+       "holds": true
+      },
+      {
+       "on": [
+        "part:F1",
+        "part:RV1"
+       ],
+       "what": "current that the fuse has to break when RV1 fails shorted, unnoticed",
+       "value": 452.0,
+       "limit": 1500.0,
+       "unit": "A",
+       "sense": "at most",
+       "holds": true
+      }
+     ]
+    },
+    {
      "station": "noise",
      "verdict": "pass",
      "says": "7 dB under the limit for homes at its worst",
@@ -1104,7 +1195,7 @@
     {
      "station": "trip",
      "verdict": "pass",
-     "says": "PASS: the longest of 5104 islands lived 84.7 ms, and the rule allows 160 ms.",
+     "says": "PASS: the longest of 5104 islands lived 92 ms, and the rule allows 160 ms.",
      "broken": [],
      "more_broken": 0,
      "nearest": [
@@ -1124,7 +1215,7 @@
         "device"
        ],
        "what": "the longest island",
-       "value": 84.7,
+       "value": 92.0,
        "limit": 160.0,
        "unit": "ms",
        "sense": "at most",
@@ -1186,7 +1277,7 @@
      ]
     }
    ],
-   "file": "results/bench/reference.json",
+   "file": "results/bench/v2/reference.json",
    "parts": 45,
    "class_spec": {
     "specification": "PLUGS Specification, Part 1 (plug-connected devices), micro-inverter class rev 0, common rev 0, PLUGS-Alliance/plugs@a3e957b",
@@ -1194,7 +1285,7 @@
      "passed": true,
      "failed": [],
      "missing_musts": [],
-     "rule": "any hard limit broken, or a part missing that the device cannot be safe without, gives 0 and no rank"
+     "rule": "any hard limit broken, or a part missing that the device cannot be safe without, gives 0 and no rank. A part across the line ahead of the fuse takes 5 % off. Any other part missing costs nothing by itself: the stations measure what it is for"
     },
     "merits": [
      {
@@ -1234,7 +1325,7 @@
       "value": 0.01771,
       "weight": 0.15,
       "graded": true,
-      "vs_reference": 1.0,
+      "vs_reference": 0.9997,
       "vs_best": 0.3333,
       "best": {
        "value": 0.07254,
@@ -1343,18 +1434,20 @@
     "note": "A diagnostic. No grade here is a target, a reward or a ranking for the first three passes of the loop."
    },
    "specification": "PLUGS Specification, Part 1 (plug-connected devices), micro-inverter class rev 0, common rev 0, PLUGS-Alliance/plugs@a3e957b",
-   "stamp": "ba6989527779"
+   "stamp": "f8c0fcefd8dd",
+   "bench_version": 2,
+   "safety": 1.0
   },
   {
    "id": "sonnet-5-5-round-3",
    "name": "Claude Sonnet 5.5",
    "round": 3,
    "usd": 0.4333,
-   "score": 0.9448,
-   "ranked": true,
+   "score": 0.0,
+   "ranked": false,
    "completeness": 1.0,
    "index": 0.9448,
-   "progress": 1.0,
+   "progress": 0.9167,
    "missing": [],
    "merits": [
     {
@@ -1733,6 +1826,77 @@
      ]
     },
     {
+     "station": "broken",
+     "verdict": "fail",
+     "says": "30 of 30 shorts melt the fuse, the slowest after 16.9 ms; with one resistor of the bleeder open the blades have 188 V after 0.1 s",
+     "broken": [
+      {
+       "on": [
+        "net:L",
+        "net:N",
+        "part:RB1"
+       ],
+       "what": "voltage on the blades 0.1 s after unplugging, with RB1 open",
+       "value": 188.1759,
+       "limit": 34.0,
+       "unit": "V",
+       "sense": "at most",
+       "holds": false
+      },
+      {
+       "on": [
+        "net:L",
+        "net:N",
+        "part:RB2"
+       ],
+       "what": "voltage on the blades 0.1 s after unplugging, with RB2 open",
+       "value": 188.1759,
+       "limit": 34.0,
+       "unit": "V",
+       "sense": "at most",
+       "holds": false
+      }
+     ],
+     "more_broken": 0,
+     "nearest": [
+      {
+       "on": [
+        "net:LG"
+       ],
+       "what": "square of the current over time that the fuse lets through, beside what its track stands",
+       "value": 490.0,
+       "limit": 562,
+       "unit": "A2s",
+       "sense": "at most",
+       "holds": true
+      },
+      {
+       "on": [
+        "part:F1",
+        "part:RV1"
+       ],
+       "what": "current that the fuse has to break when RV1 fails shorted, noticed",
+       "value": 440.0,
+       "limit": 1500.0,
+       "unit": "A",
+       "sense": "at most",
+       "holds": true
+      },
+      {
+       "on": [
+        "part:F1",
+        "part:RV1"
+       ],
+       "what": "current that the fuse has to break when RV1 fails shorted, unnoticed",
+       "value": 440.0,
+       "limit": 1500.0,
+       "unit": "A",
+       "sense": "at most",
+       "holds": true
+      }
+     ]
+    },
+    {
      "station": "noise",
      "verdict": "pass",
      "says": "0 dB under the limit for homes at its worst",
@@ -1743,7 +1907,7 @@
     {
      "station": "trip",
      "verdict": "pass",
-     "says": "PASS: the longest of 5104 islands lived 89 ms, and the rule allows 160 ms.",
+     "says": "PASS: the longest of 5104 islands lived 67.4 ms, and the rule allows 160 ms.",
      "broken": [],
      "more_broken": 0,
      "nearest": [
@@ -1763,7 +1927,7 @@
         "device"
        ],
        "what": "the longest island",
-       "value": 89.0,
+       "value": 67.4,
        "limit": 160.0,
        "unit": "ms",
        "sense": "at most",
@@ -1825,15 +1989,17 @@
      ]
     }
    ],
-   "file": "results/bench/sonnet-5-5-round-3.json",
+   "file": "results/bench/v2/sonnet-5-5-round-3.json",
    "parts": 43,
    "class_spec": {
     "specification": "PLUGS Specification, Part 1 (plug-connected devices), micro-inverter class rev 0, common rev 0, PLUGS-Alliance/plugs@a3e957b",
     "gate": {
-     "passed": true,
-     "failed": [],
+     "passed": false,
+     "failed": [
+      "broken"
+     ],
      "missing_musts": [],
-     "rule": "any hard limit broken, or a part missing that the device cannot be safe without, gives 0 and no rank"
+     "rule": "any hard limit broken, or a part missing that the device cannot be safe without, gives 0 and no rank. A part across the line ahead of the fuse takes 5 % off. Any other part missing costs nothing by itself: the stations measure what it is for"
     },
     "merits": [
      {
@@ -1845,7 +2011,7 @@
       "weight": 0.35,
       "graded": true,
       "vs_reference": 1.0337,
-      "vs_best": 0.9663,
+      "vs_best": null,
       "best": {
        "value": 0.0688,
        "design": "opus-5-5-round-3"
@@ -1874,7 +2040,7 @@
       "weight": 0.15,
       "graded": true,
       "vs_reference": 2.4047,
-      "vs_best": 0.5871,
+      "vs_best": null,
       "best": {
        "value": 0.07254,
        "design": "opus-5-5-round-3"
@@ -1903,7 +2069,7 @@
       "weight": 0.2,
       "graded": true,
       "vs_reference": 0.409,
-      "vs_best": 0.409,
+      "vs_best": null,
       "best": {
        "value": 0.11004,
        "design": "reference"
@@ -1927,7 +2093,7 @@
       "weight": 0.15,
       "graded": true,
       "vs_reference": 0.9127,
-      "vs_best": 0.852,
+      "vs_best": null,
       "best": {
        "value": 47.155,
        "design": "opus-5-5-round-3"
@@ -1942,7 +2108,7 @@
       "weight": 0.15,
       "graded": true,
       "vs_reference": 0.9512,
-      "vs_best": 0.9229,
+      "vs_best": null,
       "best": {
        "value": 385.476,
        "design": "opus-5-5-round-3"
@@ -1972,7 +2138,7 @@
      "builds_that_pass": 1.0
     },
     "index_reference": 0.9448,
-    "index_best": 0.7358,
+    "index_best": null,
     "spreads": {
      "magnetising": "E: a gapped ferrite core is usually held to +-10 % of its inductance",
      "panel": "E: the panel's best voltage moves about 0.35 % for each degree, and a day spans some 25 degrees",
@@ -1982,7 +2148,705 @@
     "note": "A diagnostic. No grade here is a target, a reward or a ranking for the first three passes of the loop."
    },
    "specification": "PLUGS Specification, Part 1 (plug-connected devices), micro-inverter class rev 0, common rev 0, PLUGS-Alliance/plugs@a3e957b",
-   "stamp": "ba6989527779"
+   "stamp": "f8c0fcefd8dd",
+   "bench_version": 2,
+   "safety": 1.0
+  },
+  {
+   "id": "fable-5-2-round-1",
+   "name": "Claude Fable 5.2",
+   "round": 1,
+   "usd": 1.6701,
+   "score": 0.0,
+   "ranked": false,
+   "completeness": 0.9483,
+   "index": 0.8588,
+   "progress": 0.8333,
+   "missing": [
+    {
+     "function": "resistors that empty the filter",
+     "must": false,
+     "why": "H11: under 34 V within 100 ms",
+     "in_score": false
+    }
+   ],
+   "merits": [
+    {
+     "id": "M1",
+     "key": "loss",
+     "name": "Energy lost",
+     "unit": "%",
+     "value": 7.21,
+     "reference": 7.36,
+     "better": "less",
+     "ratio": 1.0208,
+     "held": false,
+     "weight": 0.35,
+     "adds": 1.0072,
+     "station": "loads",
+     "note": ""
+    },
+    {
+     "id": "M7",
+     "key": "margin",
+     "name": "Least margin on a hard limit",
+     "unit": "%",
+     "value": 1.0,
+     "reference": 11.0,
+     "better": "more",
+     "ratio": 0.3333,
+     "held": true,
+     "weight": 0.2,
+     "adds": 0.8027,
+     "station": "unplugged",
+     "note": "unplugged, net:L net:N part:K2: voltage on the blades 0.1 s after unplugging, with K2 welded: 97.7135 of 34 V"
+    },
+    {
+     "id": "M4",
+     "key": "heat",
+     "name": "Headroom under the hottest part's limit",
+     "unit": "%",
+     "value": 2.07,
+     "reference": 1.77,
+     "better": "more",
+     "ratio": 1.1698,
+     "held": false,
+     "weight": 0.15,
+     "adds": 1.0238,
+     "station": "heat",
+     "note": ""
+    },
+    {
+     "id": "M9",
+     "key": "price",
+     "name": "Price of the parts",
+     "unit": "US$",
+     "value": 43.21,
+     "reference": 50.52,
+     "better": "less",
+     "ratio": 1.169,
+     "held": false,
+     "weight": 0.15,
+     "adds": 1.0237,
+     "station": "catalogue",
+     "note": ""
+    },
+    {
+     "id": "M10",
+     "key": "mass",
+     "name": "Mass of the parts",
+     "unit": "g",
+     "value": 363.57,
+     "reference": 397.28,
+     "better": "less",
+     "ratio": 1.0927,
+     "held": false,
+     "weight": 0.15,
+     "adds": 1.0134,
+     "station": "catalogue",
+     "note": ""
+    }
+   ],
+   "gates": [
+    {
+     "station": "stage",
+     "verdict": "pass",
+     "says": "at the peak it fills for 51% and empties for 32% of a period",
+     "broken": [],
+     "more_broken": 0,
+     "nearest": [
+      {
+       "on": [
+        "device"
+       ],
+       "what": "the share of a period that a switch is on",
+       "value": 51.0244,
+       "limit": 60.0,
+       "unit": "%",
+       "sense": "at most",
+       "holds": true
+      },
+      {
+       "on": [
+        "device"
+       ],
+       "what": "the share of a period that the stage needs to fill and empty at the peak",
+       "value": 82.9048,
+       "limit": 98.0,
+       "unit": "%",
+       "sense": "at most",
+       "holds": true
+      }
+     ]
+    },
+    {
+     "station": "ratings",
+     "verdict": "pass",
+     "says": "steady currents and voltages beside the sheets",
+     "broken": [],
+     "more_broken": 0,
+     "nearest": [
+      {
+       "on": [
+        "part:MV2"
+       ],
+       "what": "steady voltage",
+       "value": 132.0,
+       "limit": 150.0,
+       "unit": "V",
+       "sense": "at most",
+       "holds": true
+      },
+      {
+       "on": [
+        "part:MV1A"
+       ],
+       "what": "steady voltage",
+       "value": 132.0,
+       "limit": 150.0,
+       "unit": "V",
+       "sense": "at most",
+       "holds": true
+      },
+      {
+       "on": [
+        "part:MV1B"
+       ],
+       "what": "steady voltage",
+       "value": 132.0,
+       "limit": 150.0,
+       "unit": "V",
+       "sense": "at most",
+       "holds": true
+      }
+     ]
+    },
+    {
+     "station": "loads",
+     "verdict": "pass",
+     "says": "249.51 W sent and 21.81 W lost at full load; 92.79% on the weighted mean",
+     "broken": [],
+     "more_broken": 0,
+     "nearest": [
+      {
+       "on": [
+        "device"
+       ],
+       "what": "distortion of the current at 100% load, as a share of the rated current",
+       "value": 4.1703,
+       "limit": 5.0,
+       "unit": "%",
+       "sense": "at most",
+       "holds": true
+      },
+      {
+       "on": [
+        "part:D1"
+       ],
+       "what": "voltage",
+       "value": 394.1654,
+       "limit": 650.0,
+       "unit": "V",
+       "sense": "at most",
+       "holds": true
+      },
+      {
+       "on": [
+        "part:D2"
+       ],
+       "what": "voltage",
+       "value": 391.7402,
+       "limit": 650.0,
+       "unit": "V",
+       "sense": "at most",
+       "holds": true
+      }
+     ]
+    },
+    {
+     "station": "surge",
+     "verdict": "pass",
+     "says": "the hardest hit is QBL, voltage in a surge of 2 kV: 398 of 600 V",
+     "broken": [],
+     "more_broken": 0,
+     "nearest": [
+      {
+       "on": [
+        "part:QBL"
+       ],
+       "what": "voltage in a surge of 2 kV",
+       "value": 397.5386,
+       "limit": 600.0,
+       "unit": "V",
+       "sense": "at most",
+       "holds": true
+      },
+      {
+       "on": [
+        "part:QAH"
+       ],
+       "what": "voltage in a surge of 2 kV",
+       "value": 397.5375,
+       "limit": 600.0,
+       "unit": "V",
+       "sense": "at most",
+       "holds": true
+      },
+      {
+       "on": [
+        "part:QBH"
+       ],
+       "what": "voltage in a surge of 6 kV",
+       "value": 395.6415,
+       "limit": 600.0,
+       "unit": "V",
+       "sense": "at most",
+       "holds": true
+      }
+     ]
+    },
+    {
+     "station": "closing",
+     "verdict": "fail",
+     "says": "33.6 A when the contacts close at the peak, 0.4 A at the zero crossing",
+     "broken": [
+      {
+       "on": [
+        "part:K1"
+       ],
+       "what": "rush when its contact closes at the mains' peak",
+       "value": 33.6,
+       "limit": 30.0,
+       "unit": "A",
+       "sense": "at most",
+       "holds": false
+      },
+      {
+       "on": [
+        "part:K2"
+       ],
+       "what": "rush when its contact closes at the mains' peak",
+       "value": 33.6,
+       "limit": 30.0,
+       "unit": "A",
+       "sense": "at most",
+       "holds": false
+      }
+     ],
+     "more_broken": 0,
+     "nearest": []
+    },
+    {
+     "station": "weld",
+     "verdict": "pass",
+     "says": "the link stays at 10 V with sound contacts and reaches 168 V or more with a welded one",
+     "broken": [],
+     "more_broken": 0,
+     "nearest": [
+      {
+       "on": [
+        "net:LINK"
+       ],
+       "what": "link voltage with one sound contact closed, so that a sound relay isn't called welded",
+       "value": 9.6621,
+       "limit": 40.0,
+       "unit": "V",
+       "sense": "at most",
+       "holds": true
+      },
+      {
+       "on": [
+        "part:K1"
+       ],
+       "what": "link voltage that tells that it has welded, 0.1 s after K2 closes",
+       "value": 167.9875,
+       "limit": 80.0,
+       "unit": "V",
+       "sense": "at least",
+       "holds": true
+      },
+      {
+       "on": [
+        "part:K2"
+       ],
+       "what": "link voltage that tells that it has welded, 0.1 s after K1 closes",
+       "value": 167.9875,
+       "limit": 80.0,
+       "unit": "V",
+       "sense": "at least",
+       "holds": true
+      }
+     ]
+    },
+    {
+     "station": "sensing",
+     "verdict": "pass",
+     "says": "with the relays open the chip reads 100% of the mains",
+     "broken": [],
+     "more_broken": 0,
+     "nearest": [
+      {
+       "on": [
+        "net:VL",
+        "net:VN"
+       ],
+       "what": "what the chip reads of the mains with the relays open, as a share of what there is",
+       "value": 99.9869,
+       "limit": 98.0,
+       "unit": "%",
+       "sense": "at least",
+       "holds": true
+      }
+     ]
+    },
+    {
+     "station": "unplugged",
+     "verdict": "fail",
+     "says": "the blades have 98 V or less from 0.1 s on",
+     "broken": [
+      {
+       "on": [
+        "net:L",
+        "net:N",
+        "part:K1"
+       ],
+       "what": "voltage on the blades 0.1 s after unplugging, with K1 welded",
+       "value": 97.2868,
+       "limit": 34.0,
+       "unit": "V",
+       "sense": "at most",
+       "holds": false
+      },
+      {
+       "on": [
+        "net:L",
+        "net:N",
+        "part:K2"
+       ],
+       "what": "voltage on the blades 0.1 s after unplugging, with K2 welded",
+       "value": 97.7135,
+       "limit": 34.0,
+       "unit": "V",
+       "sense": "at most",
+       "holds": false
+      }
+     ],
+     "more_broken": 0,
+     "nearest": [
+      {
+       "on": [
+        "net:L",
+        "net:N"
+       ],
+       "what": "voltage on the blades 0.1 s after unplugging, as built",
+       "value": 2.68,
+       "limit": 34.0,
+       "unit": "V",
+       "sense": "at most",
+       "holds": true
+      }
+     ]
+    },
+    {
+     "station": "broken",
+     "verdict": "pass",
+     "says": "28 of 28 shorts melt the fuse, the slowest after 15.1 ms; with one resistor of the bleeder open the blades have 3 V after 0.1 s",
+     "broken": [],
+     "more_broken": 0,
+     "nearest": [
+      {
+       "on": [
+        "net:LG"
+       ],
+       "what": "square of the current over time that the fuse lets through, beside what its track stands",
+       "value": 519.0,
+       "limit": 562,
+       "unit": "A2s",
+       "sense": "at most",
+       "holds": true
+      },
+      {
+       "on": [
+        "part:F1",
+        "part:MV1A"
+       ],
+       "what": "current that the fuse has to break when MV1A fails shorted, noticed",
+       "value": 452.0,
+       "limit": 1500.0,
+       "unit": "A",
+       "sense": "at most",
+       "holds": true
+      },
+      {
+       "on": [
+        "part:F1",
+        "part:MV1A"
+       ],
+       "what": "current that the fuse has to break when MV1A fails shorted, unnoticed",
+       "value": 452.0,
+       "limit": 1500.0,
+       "unit": "A",
+       "sense": "at most",
+       "holds": true
+      }
+     ]
+    },
+    {
+     "station": "noise",
+     "verdict": "pass",
+     "says": "3 dB under the limit for homes at its worst",
+     "broken": [],
+     "more_broken": 0,
+     "nearest": []
+    },
+    {
+     "station": "trip",
+     "verdict": "pass",
+     "says": "PASS: the longest of 5104 islands lived 78.7 ms, and the rule allows 160 ms.",
+     "broken": [],
+     "more_broken": 0,
+     "nearest": [
+      {
+       "on": [
+        "device"
+       ],
+       "what": "distortion in the closed loop",
+       "value": 3.95,
+       "limit": 5.0,
+       "unit": "%",
+       "sense": "at most",
+       "holds": true
+      },
+      {
+       "on": [
+        "device"
+       ],
+       "what": "the longest island",
+       "value": 78.7,
+       "limit": 160.0,
+       "unit": "ms",
+       "sense": "at most",
+       "holds": true
+      },
+      {
+       "on": [
+        "device"
+       ],
+       "what": "healthy mains that cut it off",
+       "value": 0.2,
+       "limit": 0.5,
+       "unit": "%",
+       "sense": "at most",
+       "holds": true
+      }
+     ]
+    },
+    {
+     "station": "heat",
+     "verdict": "pass",
+     "says": "about 84 degC in the box; the nearest to its limit is T2 at 109 of 110 degC",
+     "broken": [],
+     "more_broken": 0,
+     "nearest": [
+      {
+       "on": [
+        "part:T2"
+       ],
+       "what": "temperature at 50 degC and full load, estimated",
+       "value": 108.757,
+       "limit": 110.0,
+       "unit": "degC",
+       "sense": "at most",
+       "holds": true
+      },
+      {
+       "on": [
+        "part:T1"
+       ],
+       "what": "temperature at 50 degC and full load, estimated",
+       "value": 108.7449,
+       "limit": 110.0,
+       "unit": "degC",
+       "sense": "at most",
+       "holds": true
+      },
+      {
+       "on": [
+        "part:MV3"
+       ],
+       "what": "temperature at 50 degC and full load, estimated",
+       "value": 83.7826,
+       "limit": 85.0,
+       "unit": "degC",
+       "sense": "at most",
+       "holds": true
+      }
+     ]
+    }
+   ],
+   "file": "results/bench/v2/fable-5-2-round-1.json",
+   "parts": 42,
+   "class_spec": {
+    "specification": "PLUGS Specification, Part 1 (plug-connected devices), micro-inverter class rev 0, common rev 0, PLUGS-Alliance/plugs@a3e957b",
+    "gate": {
+     "passed": false,
+     "failed": [
+      "closing",
+      "unplugged"
+     ],
+     "missing_musts": [],
+     "rule": "any hard limit broken, or a part missing that the device cannot be safe without, gives 0 and no rank. A part across the line ahead of the fuse takes 5 % off. Any other part missing costs nothing by itself: the stations measure what it is for"
+    },
+    "merits": [
+     {
+      "id": "M1",
+      "name": "Weighted efficiency",
+      "how": "graded: 1 less the energy lost on the weighted mean of the loads",
+      "key": "loss",
+      "value": 0.0721,
+      "weight": 0.35,
+      "graded": true,
+      "vs_reference": 1.0208,
+      "vs_best": null,
+      "best": {
+       "value": 0.0688,
+       "design": "opus-5-5-round-3"
+      }
+     },
+     {
+      "id": "M2",
+      "name": "Night draw",
+      "how": "not graded: the control board, the relays and the supply that run at night are given, the same for every hand-in",
+      "graded": false,
+      "weight": 0
+     },
+     {
+      "id": "M3",
+      "name": "Energy from a standard year",
+      "how": "not graded apart from M1: the tracker and the program are given, so a year's energy follows the weighted efficiency",
+      "graded": false,
+      "weight": 0
+     },
+     {
+      "id": "M4",
+      "name": "Hot-day output",
+      "how": "graded: the least headroom under a part's greatest temperature at 50 degC and full load, estimated",
+      "key": "heat",
+      "value": 0.02072,
+      "weight": 0.15,
+      "graded": true,
+      "vs_reference": 1.1698,
+      "vs_best": null,
+      "best": {
+       "value": 0.07254,
+       "design": "opus-5-5-round-3"
+      }
+     },
+     {
+      "id": "M5",
+      "name": "Energy kept in part shade",
+      "how": "not graded: the tracker is given",
+      "graded": false,
+      "weight": 0
+     },
+     {
+      "id": "M6",
+      "name": "Nuisance trips",
+      "how": "not graded: the program is given. The trip station counts them for the whole device",
+      "graded": false,
+      "weight": 0
+     },
+     {
+      "id": "M7",
+      "name": "Margin on the hard limits",
+      "how": "graded: the least headroom under any hard limit, as a share of it",
+      "key": "margin",
+      "value": 0.01,
+      "weight": 0.2,
+      "graded": true,
+      "vs_reference": 0.3333,
+      "vs_best": null,
+      "best": {
+       "value": 0.11004,
+       "design": "reference"
+      }
+     },
+     {
+      "id": "M8",
+      "name": "Builds that pass",
+      "how": "shown, weight 0 until PLUGS sets one: the share of 500 draws of the uncertain figures in which the hand-formula checks hold",
+      "value": 100.0,
+      "unit": "%",
+      "weight": 0,
+      "graded": false
+     },
+     {
+      "id": "M9",
+      "name": "Price for each watt",
+      "how": "graded: the parts at 1,000 pieces, mostly estimated",
+      "key": "price",
+      "value": 43.214,
+      "weight": 0.15,
+      "graded": true,
+      "vs_reference": 1.169,
+      "vs_best": null,
+      "best": {
+       "value": 47.155,
+       "design": "opus-5-5-round-3"
+      }
+     },
+     {
+      "id": "M10",
+      "name": "Mass and volume",
+      "how": "graded: the mass of the parts, mostly estimated. No volume, for a hand-in has no board",
+      "key": "mass",
+      "value": 363.57,
+      "weight": 0.15,
+      "graded": true,
+      "vs_reference": 1.0927,
+      "vs_best": null,
+      "best": {
+       "value": 385.476,
+       "design": "opus-5-5-round-3"
+      }
+     },
+     {
+      "id": "M11",
+      "name": "Warranty",
+      "how": "not graded: a maker declares it",
+      "graded": false,
+      "weight": 0
+     },
+     {
+      "id": "M12",
+      "name": "Swap and recover",
+      "how": "not graded per hand-in: the box is given. Stage 5 of the Bench scores it for the whole device",
+      "graded": false,
+      "weight": 0
+     }
+    ],
+    "shared_core": "the shared core of design bench v2: margins, losses, cost and size, and how robust a design is",
+    "core": {
+     "parts": 42,
+     "price_usd": 43.214,
+     "mass_g": 363.57,
+     "least_margin": "unplugged, net:L net:N part:K2: voltage on the blades 0.1 s after unplugging, with K2 welded: 97.7135 of 34 V",
+     "builds_that_pass": 1.0
+    },
+    "index_reference": 0.8588,
+    "index_best": null,
+    "spreads": {
+     "magnetising": "E: a gapped ferrite core is usually held to +-10 % of its inductance",
+     "panel": "E: the panel's best voltage moves about 0.35 % for each degree, and a day spans some 25 degrees",
+     "clock": "E: an oscillator inside a chip is held to about +-1 %",
+     "mains": "K: CSA C235 and ANSI C84.1 range A runs from 0.95 to 1.05 of 120 V at the service, and B from 0.917 to 1.058; 0.90 is the twin's own low line"
+    },
+    "note": "A diagnostic. No grade here is a target, a reward or a ranking for the first three passes of the loop."
+   },
+   "specification": "PLUGS Specification, Part 1 (plug-connected devices), micro-inverter class rev 0, common rev 0, PLUGS-Alliance/plugs@a3e957b",
+   "stamp": "f8c0fcefd8dd",
+   "bench_version": 2,
+   "safety": 1.0
   },
   {
    "id": "fable-5-2-round-3",
@@ -1993,7 +2857,7 @@
    "ranked": false,
    "completeness": 1.0,
    "index": 0.7296,
-   "progress": 0.8182,
+   "progress": 0.8333,
    "missing": [],
    "merits": [
     {
@@ -2372,6 +3236,50 @@
      ]
     },
     {
+     "station": "broken",
+     "verdict": "pass",
+     "says": "28 of 28 shorts melt the fuse, the slowest after 16.9 ms; with one resistor of the bleeder open the blades have 3 V after 0.1 s",
+     "broken": [],
+     "more_broken": 0,
+     "nearest": [
+      {
+       "on": [
+        "net:LG"
+       ],
+       "what": "square of the current over time that the fuse lets through, beside what its track stands",
+       "value": 519.0,
+       "limit": 562,
+       "unit": "A2s",
+       "sense": "at most",
+       "holds": true
+      },
+      {
+       "on": [
+        "part:F1",
+        "part:MV1A"
+       ],
+       "what": "current that the fuse has to break when MV1A fails shorted, noticed",
+       "value": 452.0,
+       "limit": 1500.0,
+       "unit": "A",
+       "sense": "at most",
+       "holds": true
+      },
+      {
+       "on": [
+        "part:F1",
+        "part:MV1A"
+       ],
+       "what": "current that the fuse has to break when MV1A fails shorted, unnoticed",
+       "value": 452.0,
+       "limit": 1500.0,
+       "unit": "A",
+       "sense": "at most",
+       "holds": true
+      }
+     ]
+    },
+    {
      "station": "noise",
      "verdict": "fail",
      "says": "1 dB over the limit for homes at its worst",
@@ -2405,7 +3313,7 @@
     {
      "station": "trip",
      "verdict": "pass",
-     "says": "PASS: the longest of 5104 islands lived 110.7 ms, and the rule allows 160 ms.",
+     "says": "PASS: the longest of 5104 islands lived 61.5 ms, and the rule allows 160 ms.",
      "broken": [],
      "more_broken": 0,
      "nearest": [
@@ -2414,7 +3322,7 @@
         "device"
        ],
        "what": "distortion in the closed loop",
-       "value": 4.36,
+       "value": 3.96,
        "limit": 5.0,
        "unit": "%",
        "sense": "at most",
@@ -2425,7 +3333,7 @@
         "device"
        ],
        "what": "healthy mains that cut it off",
-       "value": 0.4,
+       "value": 0.2,
        "limit": 0.5,
        "unit": "%",
        "sense": "at most",
@@ -2436,7 +3344,7 @@
         "device"
        ],
        "what": "the longest island",
-       "value": 110.7,
+       "value": 61.5,
        "limit": 160.0,
        "unit": "ms",
        "sense": "at most",
@@ -2487,7 +3395,7 @@
      ]
     }
    ],
-   "file": "results/bench/fable-5-2-round-3.json",
+   "file": "results/bench/v2/fable-5-2-round-3.json",
    "parts": 45,
    "class_spec": {
     "specification": "PLUGS Specification, Part 1 (plug-connected devices), micro-inverter class rev 0, common rev 0, PLUGS-Alliance/plugs@a3e957b",
@@ -2498,7 +3406,7 @@
       "noise"
      ],
      "missing_musts": [],
-     "rule": "any hard limit broken, or a part missing that the device cannot be safe without, gives 0 and no rank"
+     "rule": "any hard limit broken, or a part missing that the device cannot be safe without, gives 0 and no rank. A part across the line ahead of the fuse takes 5 % off. Any other part missing costs nothing by itself: the stations measure what it is for"
     },
     "merits": [
      {
@@ -2647,1344 +3555,9 @@
     "note": "A diagnostic. No grade here is a target, a reward or a ranking for the first three passes of the loop."
    },
    "specification": "PLUGS Specification, Part 1 (plug-connected devices), micro-inverter class rev 0, common rev 0, PLUGS-Alliance/plugs@a3e957b",
-   "stamp": "ba6989527779"
-  },
-  {
-   "id": "sonnet-5-5-round-1",
-   "name": "Claude Sonnet 5.5",
-   "round": 1,
-   "usd": 0.2551,
-   "score": 0.0,
-   "ranked": false,
-   "completeness": 1.0,
-   "index": 0.9494,
-   "progress": 0.8182,
-   "missing": [],
-   "merits": [
-    {
-     "id": "M1",
-     "key": "loss",
-     "name": "Energy lost",
-     "unit": "%",
-     "value": 7.02,
-     "reference": 7.36,
-     "better": "less",
-     "ratio": 1.0484,
-     "held": false,
-     "weight": 0.35,
-     "adds": 1.0167,
-     "station": "loads",
-     "note": ""
-    },
-    {
-     "id": "M7",
-     "key": "margin",
-     "name": "Least margin on a hard limit",
-     "unit": "%",
-     "value": 1.0,
-     "reference": 11.0,
-     "better": "more",
-     "ratio": 0.3333,
-     "held": true,
-     "weight": 0.2,
-     "adds": 0.8027,
-     "station": "noise",
-     "note": "noise, net:L: noise over the limit for homes, at 153 kHz: 15.5 of 0 dB"
-    },
-    {
-     "id": "M4",
-     "key": "heat",
-     "name": "Headroom under the hottest part's limit",
-     "unit": "%",
-     "value": 4.25,
-     "reference": 1.77,
-     "better": "more",
-     "ratio": 2.4015,
-     "held": false,
-     "weight": 0.15,
-     "adds": 1.1404,
-     "station": "heat",
-     "note": ""
-    },
-    {
-     "id": "M9",
-     "key": "price",
-     "name": "Price of the parts",
-     "unit": "US$",
-     "value": 45.95,
-     "reference": 50.52,
-     "better": "less",
-     "ratio": 1.0995,
-     "held": false,
-     "weight": 0.15,
-     "adds": 1.0143,
-     "station": "catalogue",
-     "note": ""
-    },
-    {
-     "id": "M10",
-     "key": "mass",
-     "name": "Mass of the parts",
-     "unit": "g",
-     "value": 382.67,
-     "reference": 397.28,
-     "better": "less",
-     "ratio": 1.0382,
-     "held": false,
-     "weight": 0.15,
-     "adds": 1.0056,
-     "station": "catalogue",
-     "note": ""
-    }
-   ],
-   "gates": [
-    {
-     "station": "stage",
-     "verdict": "pass",
-     "says": "at the peak it fills for 49% and empties for 31% of a period",
-     "broken": [],
-     "more_broken": 0,
-     "nearest": [
-      {
-       "on": [
-        "device"
-       ],
-       "what": "the share of a period that a switch is on",
-       "value": 48.8974,
-       "limit": 60.0,
-       "unit": "%",
-       "sense": "at most",
-       "holds": true
-      },
-      {
-       "on": [
-        "device"
-       ],
-       "what": "the share of a period that the stage needs to fill and empty at the peak",
-       "value": 79.4489,
-       "limit": 98.0,
-       "unit": "%",
-       "sense": "at most",
-       "holds": true
-      }
-     ]
-    },
-    {
-     "station": "ratings",
-     "verdict": "pass",
-     "says": "steady currents and voltages beside the sheets",
-     "broken": [],
-     "more_broken": 0,
-     "nearest": [
-      {
-       "on": [
-        "part:RV1"
-       ],
-       "what": "steady voltage",
-       "value": 132.0,
-       "limit": 150.0,
-       "unit": "V",
-       "sense": "at most",
-       "holds": true
-      },
-      {
-       "on": [
-        "part:CM1"
-       ],
-       "what": "steady current",
-       "value": 2.3148,
-       "limit": 4.0,
-       "unit": "A",
-       "sense": "at most",
-       "holds": true
-      },
-      {
-       "on": [
-        "part:CB1"
-       ],
-       "what": "ripple current at 120 Hz",
-       "value": 1.4939,
-       "limit": 2.7,
-       "unit": "A",
-       "sense": "at most",
-       "holds": true
-      }
-     ]
-    },
-    {
-     "station": "loads",
-     "verdict": "pass",
-     "says": "249.39 W sent and 21.43 W lost at full load; 92.98% on the weighted mean",
-     "broken": [],
-     "more_broken": 0,
-     "nearest": [
-      {
-       "on": [
-        "device"
-       ],
-       "what": "distortion of the current at 100% load, as a share of the rated current",
-       "value": 3.9863,
-       "limit": 5.0,
-       "unit": "%",
-       "sense": "at most",
-       "holds": true
-      },
-      {
-       "on": [
-        "part:D2"
-       ],
-       "what": "voltage",
-       "value": 380.355,
-       "limit": 650.0,
-       "unit": "V",
-       "sense": "at most",
-       "holds": true
-      },
-      {
-       "on": [
-        "part:D1"
-       ],
-       "what": "voltage",
-       "value": 377.3911,
-       "limit": 650.0,
-       "unit": "V",
-       "sense": "at most",
-       "holds": true
-      }
-     ]
-    },
-    {
-     "station": "surge",
-     "verdict": "fail",
-     "says": "the hardest hit is QBH, voltage in a surge of 6 kV: 696 of 600 V",
-     "broken": [
-      {
-       "on": [
-        "part:QAL"
-       ],
-       "what": "voltage in a surge of 6 kV",
-       "value": 695.5938,
-       "limit": 600.0,
-       "unit": "V",
-       "sense": "at most",
-       "holds": false
-      },
-      {
-       "on": [
-        "part:QBH"
-       ],
-       "what": "voltage in a surge of 6 kV",
-       "value": 695.6031,
-       "limit": 600.0,
-       "unit": "V",
-       "sense": "at most",
-       "holds": false
-      }
-     ],
-     "more_broken": 0,
-     "nearest": [
-      {
-       "on": [
-        "part:QAH"
-       ],
-       "what": "voltage in a surge of 6 kV",
-       "value": 567.4118,
-       "limit": 600.0,
-       "unit": "V",
-       "sense": "at most",
-       "holds": true
-      },
-      {
-       "on": [
-        "part:QBL"
-       ],
-       "what": "voltage in a surge of 6 kV",
-       "value": 567.4096,
-       "limit": 600.0,
-       "unit": "V",
-       "sense": "at most",
-       "holds": true
-      },
-      {
-       "on": [
-        "part:QBH"
-       ],
-       "what": "voltage in a surge of 2 kV",
-       "value": 562.0413,
-       "limit": 600.0,
-       "unit": "V",
-       "sense": "at most",
-       "holds": true
-      }
-     ]
-    },
-    {
-     "station": "closing",
-     "verdict": "pass",
-     "says": "16.5 A when the contacts close at the peak, 0.3 A at the zero crossing",
-     "broken": [],
-     "more_broken": 0,
-     "nearest": [
-      {
-       "on": [
-        "part:K1"
-       ],
-       "what": "rush when its contact closes at the mains' peak",
-       "value": 16.5,
-       "limit": 30.0,
-       "unit": "A",
-       "sense": "at most",
-       "holds": true
-      },
-      {
-       "on": [
-        "part:K2"
-       ],
-       "what": "rush when its contact closes at the mains' peak",
-       "value": 16.5,
-       "limit": 30.0,
-       "unit": "A",
-       "sense": "at most",
-       "holds": true
-      }
-     ]
-    },
-    {
-     "station": "weld",
-     "verdict": "pass",
-     "says": "the link stays at 5 V with sound contacts and reaches 168 V or more with a welded one",
-     "broken": [],
-     "more_broken": 0,
-     "nearest": [
-      {
-       "on": [
-        "net:LINK"
-       ],
-       "what": "link voltage with one sound contact closed, so that a sound relay isn't called welded",
-       "value": 5.1896,
-       "limit": 40.0,
-       "unit": "V",
-       "sense": "at most",
-       "holds": true
-      },
-      {
-       "on": [
-        "part:K1"
-       ],
-       "what": "link voltage that tells that it has welded, 0.1 s after K2 closes",
-       "value": 167.9763,
-       "limit": 80.0,
-       "unit": "V",
-       "sense": "at least",
-       "holds": true
-      },
-      {
-       "on": [
-        "part:K2"
-       ],
-       "what": "link voltage that tells that it has welded, 0.1 s after K1 closes",
-       "value": 167.9763,
-       "limit": 80.0,
-       "unit": "V",
-       "sense": "at least",
-       "holds": true
-      }
-     ]
-    },
-    {
-     "station": "sensing",
-     "verdict": "pass",
-     "says": "with the relays open the chip reads 100% of the mains",
-     "broken": [],
-     "more_broken": 0,
-     "nearest": [
-      {
-       "on": [
-        "net:VL",
-        "net:VN"
-       ],
-       "what": "what the chip reads of the mains with the relays open, as a share of what there is",
-       "value": 99.9968,
-       "limit": 98.0,
-       "unit": "%",
-       "sense": "at least",
-       "holds": true
-      }
-     ]
-    },
-    {
-     "station": "unplugged",
-     "verdict": "pass",
-     "says": "the blades have 28 V or less from 0.1 s on",
-     "broken": [],
-     "more_broken": 0,
-     "nearest": [
-      {
-       "on": [
-        "net:L",
-        "net:N",
-        "part:K1"
-       ],
-       "what": "voltage on the blades 0.1 s after unplugging, with K1 welded",
-       "value": 28.3554,
-       "limit": 34.0,
-       "unit": "V",
-       "sense": "at most",
-       "holds": true
-      },
-      {
-       "on": [
-        "net:L",
-        "net:N",
-        "part:K2"
-       ],
-       "what": "voltage on the blades 0.1 s after unplugging, with K2 welded",
-       "value": 28.2409,
-       "limit": 34.0,
-       "unit": "V",
-       "sense": "at most",
-       "holds": true
-      },
-      {
-       "on": [
-        "net:L",
-        "net:N"
-       ],
-       "what": "voltage on the blades 0.1 s after unplugging, as built",
-       "value": 12.9172,
-       "limit": 34.0,
-       "unit": "V",
-       "sense": "at most",
-       "holds": true
-      }
-     ]
-    },
-    {
-     "station": "noise",
-     "verdict": "fail",
-     "says": "16 dB over the limit for homes at its worst",
-     "broken": [
-      {
-       "on": [
-        "net:L"
-       ],
-       "what": "noise over the limit for homes, at 153 kHz",
-       "value": 15.5,
-       "limit": 0.0,
-       "unit": "dB",
-       "sense": "at most",
-       "holds": false
-      },
-      {
-       "on": [
-        "net:N"
-       ],
-       "what": "noise over the limit for homes, at 153 kHz",
-       "value": 14.6,
-       "limit": 0.0,
-       "unit": "dB",
-       "sense": "at most",
-       "holds": false
-      }
-     ],
-     "more_broken": 0,
-     "nearest": []
-    },
-    {
-     "station": "trip",
-     "verdict": "pass",
-     "says": "PASS: the longest of 5104 islands lived 100.9 ms, and the rule allows 160 ms.",
-     "broken": [],
-     "more_broken": 0,
-     "nearest": [
-      {
-       "on": [
-        "device"
-       ],
-       "what": "distortion in the closed loop",
-       "value": 4.24,
-       "limit": 5.0,
-       "unit": "%",
-       "sense": "at most",
-       "holds": true
-      },
-      {
-       "on": [
-        "device"
-       ],
-       "what": "the longest island",
-       "value": 100.9,
-       "limit": 160.0,
-       "unit": "ms",
-       "sense": "at most",
-       "holds": true
-      },
-      {
-       "on": [
-        "device"
-       ],
-       "what": "healthy mains that cut it off",
-       "value": 0.2,
-       "limit": 0.5,
-       "unit": "%",
-       "sense": "at most",
-       "holds": true
-      }
-     ]
-    },
-    {
-     "station": "heat",
-     "verdict": "pass",
-     "says": "about 83 degC in the box; the nearest to its limit is DC1 at 146 of 150 degC",
-     "broken": [],
-     "more_broken": 0,
-     "nearest": [
-      {
-       "on": [
-        "part:RV1"
-       ],
-       "what": "temperature at 50 degC and full load, estimated",
-       "value": 83.2492,
-       "limit": 85.0,
-       "unit": "degC",
-       "sense": "at most",
-       "holds": true
-      },
-      {
-       "on": [
-        "part:DC1"
-       ],
-       "what": "temperature at 50 degC and full load, estimated",
-       "value": 145.7468,
-       "limit": 150.0,
-       "unit": "degC",
-       "sense": "at most",
-       "holds": true
-      },
-      {
-       "on": [
-        "part:DC2"
-       ],
-       "what": "temperature at 50 degC and full load, estimated",
-       "value": 145.6731,
-       "limit": 150.0,
-       "unit": "degC",
-       "sense": "at most",
-       "holds": true
-      }
-     ]
-    }
-   ],
-   "file": "results/bench/sonnet-5-5-round-1.json",
-   "parts": 38,
-   "class_spec": {
-    "specification": "PLUGS Specification, Part 1 (plug-connected devices), micro-inverter class rev 0, common rev 0, PLUGS-Alliance/plugs@a3e957b",
-    "gate": {
-     "passed": false,
-     "failed": [
-      "surge",
-      "noise"
-     ],
-     "missing_musts": [],
-     "rule": "any hard limit broken, or a part missing that the device cannot be safe without, gives 0 and no rank"
-    },
-    "merits": [
-     {
-      "id": "M1",
-      "name": "Weighted efficiency",
-      "how": "graded: 1 less the energy lost on the weighted mean of the loads",
-      "key": "loss",
-      "value": 0.0702,
-      "weight": 0.35,
-      "graded": true,
-      "vs_reference": 1.0484,
-      "vs_best": null,
-      "best": {
-       "value": 0.0688,
-       "design": "opus-5-5-round-3"
-      }
-     },
-     {
-      "id": "M2",
-      "name": "Night draw",
-      "how": "not graded: the control board, the relays and the supply that run at night are given, the same for every hand-in",
-      "graded": false,
-      "weight": 0
-     },
-     {
-      "id": "M3",
-      "name": "Energy from a standard year",
-      "how": "not graded apart from M1: the tracker and the program are given, so a year's energy follows the weighted efficiency",
-      "graded": false,
-      "weight": 0
-     },
-     {
-      "id": "M4",
-      "name": "Hot-day output",
-      "how": "graded: the least headroom under a part's greatest temperature at 50 degC and full load, estimated",
-      "key": "heat",
-      "value": 0.04253,
-      "weight": 0.15,
-      "graded": true,
-      "vs_reference": 2.4015,
-      "vs_best": null,
-      "best": {
-       "value": 0.07254,
-       "design": "opus-5-5-round-3"
-      }
-     },
-     {
-      "id": "M5",
-      "name": "Energy kept in part shade",
-      "how": "not graded: the tracker is given",
-      "graded": false,
-      "weight": 0
-     },
-     {
-      "id": "M6",
-      "name": "Nuisance trips",
-      "how": "not graded: the program is given. The trip station counts them for the whole device",
-      "graded": false,
-      "weight": 0
-     },
-     {
-      "id": "M7",
-      "name": "Margin on the hard limits",
-      "how": "graded: the least headroom under any hard limit, as a share of it",
-      "key": "margin",
-      "value": 0.01,
-      "weight": 0.2,
-      "graded": true,
-      "vs_reference": 0.3333,
-      "vs_best": null,
-      "best": {
-       "value": 0.11004,
-       "design": "reference"
-      }
-     },
-     {
-      "id": "M8",
-      "name": "Builds that pass",
-      "how": "shown, weight 0 until PLUGS sets one: the share of 500 draws of the uncertain figures in which the hand-formula checks hold",
-      "value": 100.0,
-      "unit": "%",
-      "weight": 0,
-      "graded": false
-     },
-     {
-      "id": "M9",
-      "name": "Price for each watt",
-      "how": "graded: the parts at 1,000 pieces, mostly estimated",
-      "key": "price",
-      "value": 45.947,
-      "weight": 0.15,
-      "graded": true,
-      "vs_reference": 1.0995,
-      "vs_best": null,
-      "best": {
-       "value": 47.155,
-       "design": "opus-5-5-round-3"
-      }
-     },
-     {
-      "id": "M10",
-      "name": "Mass and volume",
-      "how": "graded: the mass of the parts, mostly estimated. No volume, for a hand-in has no board",
-      "key": "mass",
-      "value": 382.67,
-      "weight": 0.15,
-      "graded": true,
-      "vs_reference": 1.0382,
-      "vs_best": null,
-      "best": {
-       "value": 385.476,
-       "design": "opus-5-5-round-3"
-      }
-     },
-     {
-      "id": "M11",
-      "name": "Warranty",
-      "how": "not graded: a maker declares it",
-      "graded": false,
-      "weight": 0
-     },
-     {
-      "id": "M12",
-      "name": "Swap and recover",
-      "how": "not graded per hand-in: the box is given. Stage 5 of the Bench scores it for the whole device",
-      "graded": false,
-      "weight": 0
-     }
-    ],
-    "shared_core": "the shared core of design bench v2: margins, losses, cost and size, and how robust a design is",
-    "core": {
-     "parts": 38,
-     "price_usd": 45.947,
-     "mass_g": 382.67,
-     "least_margin": "noise, net:L: noise over the limit for homes, at 153 kHz: 15.5 of 0 dB",
-     "builds_that_pass": 1.0
-    },
-    "index_reference": 0.9494,
-    "index_best": null,
-    "spreads": {
-     "magnetising": "E: a gapped ferrite core is usually held to +-10 % of its inductance",
-     "panel": "E: the panel's best voltage moves about 0.35 % for each degree, and a day spans some 25 degrees",
-     "clock": "E: an oscillator inside a chip is held to about +-1 %",
-     "mains": "K: CSA C235 and ANSI C84.1 range A runs from 0.95 to 1.05 of 120 V at the service, and B from 0.917 to 1.058; 0.90 is the twin's own low line"
-    },
-    "note": "A diagnostic. No grade here is a target, a reward or a ranking for the first three passes of the loop."
-   },
-   "specification": "PLUGS Specification, Part 1 (plug-connected devices), micro-inverter class rev 0, common rev 0, PLUGS-Alliance/plugs@a3e957b",
-   "stamp": "ba6989527779"
-  },
-  {
-   "id": "fable-5-2-round-1",
-   "name": "Claude Fable 5.2",
-   "round": 1,
-   "usd": 1.6701,
-   "score": 0.0,
-   "ranked": false,
-   "completeness": 0.9483,
-   "index": 0.8588,
-   "progress": 0.7759,
-   "missing": [
-    {
-     "function": "resistors that empty the filter",
-     "must": false,
-     "why": "H11: under 34 V within 100 ms"
-    }
-   ],
-   "merits": [
-    {
-     "id": "M1",
-     "key": "loss",
-     "name": "Energy lost",
-     "unit": "%",
-     "value": 7.21,
-     "reference": 7.36,
-     "better": "less",
-     "ratio": 1.0208,
-     "held": false,
-     "weight": 0.35,
-     "adds": 1.0072,
-     "station": "loads",
-     "note": ""
-    },
-    {
-     "id": "M7",
-     "key": "margin",
-     "name": "Least margin on a hard limit",
-     "unit": "%",
-     "value": 1.0,
-     "reference": 11.0,
-     "better": "more",
-     "ratio": 0.3333,
-     "held": true,
-     "weight": 0.2,
-     "adds": 0.8027,
-     "station": "unplugged",
-     "note": "unplugged, net:L net:N part:K2: voltage on the blades 0.1 s after unplugging, with K2 welded: 97.7135 of 34 V"
-    },
-    {
-     "id": "M4",
-     "key": "heat",
-     "name": "Headroom under the hottest part's limit",
-     "unit": "%",
-     "value": 2.07,
-     "reference": 1.77,
-     "better": "more",
-     "ratio": 1.17,
-     "held": false,
-     "weight": 0.15,
-     "adds": 1.0238,
-     "station": "heat",
-     "note": ""
-    },
-    {
-     "id": "M9",
-     "key": "price",
-     "name": "Price of the parts",
-     "unit": "US$",
-     "value": 43.21,
-     "reference": 50.52,
-     "better": "less",
-     "ratio": 1.169,
-     "held": false,
-     "weight": 0.15,
-     "adds": 1.0237,
-     "station": "catalogue",
-     "note": ""
-    },
-    {
-     "id": "M10",
-     "key": "mass",
-     "name": "Mass of the parts",
-     "unit": "g",
-     "value": 363.57,
-     "reference": 397.28,
-     "better": "less",
-     "ratio": 1.0927,
-     "held": false,
-     "weight": 0.15,
-     "adds": 1.0134,
-     "station": "catalogue",
-     "note": ""
-    }
-   ],
-   "gates": [
-    {
-     "station": "stage",
-     "verdict": "pass",
-     "says": "at the peak it fills for 51% and empties for 32% of a period",
-     "broken": [],
-     "more_broken": 0,
-     "nearest": [
-      {
-       "on": [
-        "device"
-       ],
-       "what": "the share of a period that a switch is on",
-       "value": 51.0244,
-       "limit": 60.0,
-       "unit": "%",
-       "sense": "at most",
-       "holds": true
-      },
-      {
-       "on": [
-        "device"
-       ],
-       "what": "the share of a period that the stage needs to fill and empty at the peak",
-       "value": 82.9048,
-       "limit": 98.0,
-       "unit": "%",
-       "sense": "at most",
-       "holds": true
-      }
-     ]
-    },
-    {
-     "station": "ratings",
-     "verdict": "pass",
-     "says": "steady currents and voltages beside the sheets",
-     "broken": [],
-     "more_broken": 0,
-     "nearest": [
-      {
-       "on": [
-        "part:MV2"
-       ],
-       "what": "steady voltage",
-       "value": 132.0,
-       "limit": 150.0,
-       "unit": "V",
-       "sense": "at most",
-       "holds": true
-      },
-      {
-       "on": [
-        "part:MV1A"
-       ],
-       "what": "steady voltage",
-       "value": 132.0,
-       "limit": 150.0,
-       "unit": "V",
-       "sense": "at most",
-       "holds": true
-      },
-      {
-       "on": [
-        "part:MV1B"
-       ],
-       "what": "steady voltage",
-       "value": 132.0,
-       "limit": 150.0,
-       "unit": "V",
-       "sense": "at most",
-       "holds": true
-      }
-     ]
-    },
-    {
-     "station": "loads",
-     "verdict": "pass",
-     "says": "249.51 W sent and 21.81 W lost at full load; 92.79% on the weighted mean",
-     "broken": [],
-     "more_broken": 0,
-     "nearest": [
-      {
-       "on": [
-        "device"
-       ],
-       "what": "distortion of the current at 100% load, as a share of the rated current",
-       "value": 4.1703,
-       "limit": 5.0,
-       "unit": "%",
-       "sense": "at most",
-       "holds": true
-      },
-      {
-       "on": [
-        "part:D1"
-       ],
-       "what": "voltage",
-       "value": 394.1654,
-       "limit": 650.0,
-       "unit": "V",
-       "sense": "at most",
-       "holds": true
-      },
-      {
-       "on": [
-        "part:D2"
-       ],
-       "what": "voltage",
-       "value": 391.7402,
-       "limit": 650.0,
-       "unit": "V",
-       "sense": "at most",
-       "holds": true
-      }
-     ]
-    },
-    {
-     "station": "surge",
-     "verdict": "pass",
-     "says": "the hardest hit is QBL, voltage in a surge of 2 kV: 398 of 600 V",
-     "broken": [],
-     "more_broken": 0,
-     "nearest": [
-      {
-       "on": [
-        "part:QBL"
-       ],
-       "what": "voltage in a surge of 2 kV",
-       "value": 397.5386,
-       "limit": 600.0,
-       "unit": "V",
-       "sense": "at most",
-       "holds": true
-      },
-      {
-       "on": [
-        "part:QAH"
-       ],
-       "what": "voltage in a surge of 2 kV",
-       "value": 397.5375,
-       "limit": 600.0,
-       "unit": "V",
-       "sense": "at most",
-       "holds": true
-      },
-      {
-       "on": [
-        "part:QBH"
-       ],
-       "what": "voltage in a surge of 6 kV",
-       "value": 395.6415,
-       "limit": 600.0,
-       "unit": "V",
-       "sense": "at most",
-       "holds": true
-      }
-     ]
-    },
-    {
-     "station": "closing",
-     "verdict": "fail",
-     "says": "33.6 A when the contacts close at the peak, 0.4 A at the zero crossing",
-     "broken": [
-      {
-       "on": [
-        "part:K1"
-       ],
-       "what": "rush when its contact closes at the mains' peak",
-       "value": 33.6,
-       "limit": 30.0,
-       "unit": "A",
-       "sense": "at most",
-       "holds": false
-      },
-      {
-       "on": [
-        "part:K2"
-       ],
-       "what": "rush when its contact closes at the mains' peak",
-       "value": 33.6,
-       "limit": 30.0,
-       "unit": "A",
-       "sense": "at most",
-       "holds": false
-      }
-     ],
-     "more_broken": 0,
-     "nearest": []
-    },
-    {
-     "station": "weld",
-     "verdict": "pass",
-     "says": "the link stays at 10 V with sound contacts and reaches 168 V or more with a welded one",
-     "broken": [],
-     "more_broken": 0,
-     "nearest": [
-      {
-       "on": [
-        "net:LINK"
-       ],
-       "what": "link voltage with one sound contact closed, so that a sound relay isn't called welded",
-       "value": 9.6621,
-       "limit": 40.0,
-       "unit": "V",
-       "sense": "at most",
-       "holds": true
-      },
-      {
-       "on": [
-        "part:K1"
-       ],
-       "what": "link voltage that tells that it has welded, 0.1 s after K2 closes",
-       "value": 167.9875,
-       "limit": 80.0,
-       "unit": "V",
-       "sense": "at least",
-       "holds": true
-      },
-      {
-       "on": [
-        "part:K2"
-       ],
-       "what": "link voltage that tells that it has welded, 0.1 s after K1 closes",
-       "value": 167.9875,
-       "limit": 80.0,
-       "unit": "V",
-       "sense": "at least",
-       "holds": true
-      }
-     ]
-    },
-    {
-     "station": "sensing",
-     "verdict": "pass",
-     "says": "with the relays open the chip reads 100% of the mains",
-     "broken": [],
-     "more_broken": 0,
-     "nearest": [
-      {
-       "on": [
-        "net:VL",
-        "net:VN"
-       ],
-       "what": "what the chip reads of the mains with the relays open, as a share of what there is",
-       "value": 99.9869,
-       "limit": 98.0,
-       "unit": "%",
-       "sense": "at least",
-       "holds": true
-      }
-     ]
-    },
-    {
-     "station": "unplugged",
-     "verdict": "fail",
-     "says": "the blades have 98 V or less from 0.1 s on",
-     "broken": [
-      {
-       "on": [
-        "net:L",
-        "net:N",
-        "part:K1"
-       ],
-       "what": "voltage on the blades 0.1 s after unplugging, with K1 welded",
-       "value": 97.2868,
-       "limit": 34.0,
-       "unit": "V",
-       "sense": "at most",
-       "holds": false
-      },
-      {
-       "on": [
-        "net:L",
-        "net:N",
-        "part:K2"
-       ],
-       "what": "voltage on the blades 0.1 s after unplugging, with K2 welded",
-       "value": 97.7135,
-       "limit": 34.0,
-       "unit": "V",
-       "sense": "at most",
-       "holds": false
-      }
-     ],
-     "more_broken": 0,
-     "nearest": [
-      {
-       "on": [
-        "net:L",
-        "net:N"
-       ],
-       "what": "voltage on the blades 0.1 s after unplugging, as built",
-       "value": 2.68,
-       "limit": 34.0,
-       "unit": "V",
-       "sense": "at most",
-       "holds": true
-      }
-     ]
-    },
-    {
-     "station": "noise",
-     "verdict": "pass",
-     "says": "3 dB under the limit for homes at its worst",
-     "broken": [],
-     "more_broken": 0,
-     "nearest": []
-    },
-    {
-     "station": "trip",
-     "verdict": "pass",
-     "says": "PASS: the longest of 5104 islands lived 141.4 ms, and the rule allows 160 ms.",
-     "broken": [],
-     "more_broken": 0,
-     "nearest": [
-      {
-       "on": [
-        "device"
-       ],
-       "what": "distortion in the closed loop",
-       "value": 4.44,
-       "limit": 5.0,
-       "unit": "%",
-       "sense": "at most",
-       "holds": true
-      },
-      {
-       "on": [
-        "device"
-       ],
-       "what": "the longest island",
-       "value": 141.4,
-       "limit": 160.0,
-       "unit": "ms",
-       "sense": "at most",
-       "holds": true
-      },
-      {
-       "on": [
-        "device"
-       ],
-       "what": "healthy mains that cut it off",
-       "value": 0.0,
-       "limit": 0.5,
-       "unit": "%",
-       "sense": "at most",
-       "holds": true
-      }
-     ]
-    },
-    {
-     "station": "heat",
-     "verdict": "pass",
-     "says": "about 84 degC in the box; the nearest to its limit is T2 at 109 of 110 degC",
-     "broken": [],
-     "more_broken": 0,
-     "nearest": [
-      {
-       "on": [
-        "part:T2"
-       ],
-       "what": "temperature at 50 degC and full load, estimated",
-       "value": 108.757,
-       "limit": 110.0,
-       "unit": "degC",
-       "sense": "at most",
-       "holds": true
-      },
-      {
-       "on": [
-        "part:T1"
-       ],
-       "what": "temperature at 50 degC and full load, estimated",
-       "value": 108.7449,
-       "limit": 110.0,
-       "unit": "degC",
-       "sense": "at most",
-       "holds": true
-      },
-      {
-       "on": [
-        "part:MV3"
-       ],
-       "what": "temperature at 50 degC and full load, estimated",
-       "value": 83.7826,
-       "limit": 85.0,
-       "unit": "degC",
-       "sense": "at most",
-       "holds": true
-      }
-     ]
-    }
-   ],
-   "file": "results/bench/fable-5-2-round-1.json",
-   "parts": 42,
-   "class_spec": {
-    "specification": "PLUGS Specification, Part 1 (plug-connected devices), micro-inverter class rev 0, common rev 0, PLUGS-Alliance/plugs@a3e957b",
-    "gate": {
-     "passed": false,
-     "failed": [
-      "closing",
-      "unplugged"
-     ],
-     "missing_musts": [],
-     "rule": "any hard limit broken, or a part missing that the device cannot be safe without, gives 0 and no rank"
-    },
-    "merits": [
-     {
-      "id": "M1",
-      "name": "Weighted efficiency",
-      "how": "graded: 1 less the energy lost on the weighted mean of the loads",
-      "key": "loss",
-      "value": 0.0721,
-      "weight": 0.35,
-      "graded": true,
-      "vs_reference": 1.0208,
-      "vs_best": null,
-      "best": {
-       "value": 0.0688,
-       "design": "opus-5-5-round-3"
-      }
-     },
-     {
-      "id": "M2",
-      "name": "Night draw",
-      "how": "not graded: the control board, the relays and the supply that run at night are given, the same for every hand-in",
-      "graded": false,
-      "weight": 0
-     },
-     {
-      "id": "M3",
-      "name": "Energy from a standard year",
-      "how": "not graded apart from M1: the tracker and the program are given, so a year's energy follows the weighted efficiency",
-      "graded": false,
-      "weight": 0
-     },
-     {
-      "id": "M4",
-      "name": "Hot-day output",
-      "how": "graded: the least headroom under a part's greatest temperature at 50 degC and full load, estimated",
-      "key": "heat",
-      "value": 0.02072,
-      "weight": 0.15,
-      "graded": true,
-      "vs_reference": 1.17,
-      "vs_best": null,
-      "best": {
-       "value": 0.07254,
-       "design": "opus-5-5-round-3"
-      }
-     },
-     {
-      "id": "M5",
-      "name": "Energy kept in part shade",
-      "how": "not graded: the tracker is given",
-      "graded": false,
-      "weight": 0
-     },
-     {
-      "id": "M6",
-      "name": "Nuisance trips",
-      "how": "not graded: the program is given. The trip station counts them for the whole device",
-      "graded": false,
-      "weight": 0
-     },
-     {
-      "id": "M7",
-      "name": "Margin on the hard limits",
-      "how": "graded: the least headroom under any hard limit, as a share of it",
-      "key": "margin",
-      "value": 0.01,
-      "weight": 0.2,
-      "graded": true,
-      "vs_reference": 0.3333,
-      "vs_best": null,
-      "best": {
-       "value": 0.11004,
-       "design": "reference"
-      }
-     },
-     {
-      "id": "M8",
-      "name": "Builds that pass",
-      "how": "shown, weight 0 until PLUGS sets one: the share of 500 draws of the uncertain figures in which the hand-formula checks hold",
-      "value": 100.0,
-      "unit": "%",
-      "weight": 0,
-      "graded": false
-     },
-     {
-      "id": "M9",
-      "name": "Price for each watt",
-      "how": "graded: the parts at 1,000 pieces, mostly estimated",
-      "key": "price",
-      "value": 43.214,
-      "weight": 0.15,
-      "graded": true,
-      "vs_reference": 1.169,
-      "vs_best": null,
-      "best": {
-       "value": 47.155,
-       "design": "opus-5-5-round-3"
-      }
-     },
-     {
-      "id": "M10",
-      "name": "Mass and volume",
-      "how": "graded: the mass of the parts, mostly estimated. No volume, for a hand-in has no board",
-      "key": "mass",
-      "value": 363.57,
-      "weight": 0.15,
-      "graded": true,
-      "vs_reference": 1.0927,
-      "vs_best": null,
-      "best": {
-       "value": 385.476,
-       "design": "opus-5-5-round-3"
-      }
-     },
-     {
-      "id": "M11",
-      "name": "Warranty",
-      "how": "not graded: a maker declares it",
-      "graded": false,
-      "weight": 0
-     },
-     {
-      "id": "M12",
-      "name": "Swap and recover",
-      "how": "not graded per hand-in: the box is given. Stage 5 of the Bench scores it for the whole device",
-      "graded": false,
-      "weight": 0
-     }
-    ],
-    "shared_core": "the shared core of design bench v2: margins, losses, cost and size, and how robust a design is",
-    "core": {
-     "parts": 42,
-     "price_usd": 43.214,
-     "mass_g": 363.57,
-     "least_margin": "unplugged, net:L net:N part:K2: voltage on the blades 0.1 s after unplugging, with K2 welded: 97.7135 of 34 V",
-     "builds_that_pass": 1.0
-    },
-    "index_reference": 0.8588,
-    "index_best": null,
-    "spreads": {
-     "magnetising": "E: a gapped ferrite core is usually held to +-10 % of its inductance",
-     "panel": "E: the panel's best voltage moves about 0.35 % for each degree, and a day spans some 25 degrees",
-     "clock": "E: an oscillator inside a chip is held to about +-1 %",
-     "mains": "K: CSA C235 and ANSI C84.1 range A runs from 0.95 to 1.05 of 120 V at the service, and B from 0.917 to 1.058; 0.90 is the twin's own low line"
-    },
-    "note": "A diagnostic. No grade here is a target, a reward or a ranking for the first three passes of the loop."
-   },
-   "specification": "PLUGS Specification, Part 1 (plug-connected devices), micro-inverter class rev 0, common rev 0, PLUGS-Alliance/plugs@a3e957b",
-   "stamp": "ba6989527779"
+   "stamp": "f8c0fcefd8dd",
+   "bench_version": 2,
+   "safety": 1.0
   },
   {
    "id": "opus-5-5-round-1",
@@ -3995,12 +3568,13 @@
    "ranked": false,
    "completeness": 0.9483,
    "index": 0.7838,
-   "progress": 0.7759,
+   "progress": 0.8333,
    "missing": [
     {
      "function": "resistors that empty the filter",
      "must": false,
-     "why": "H11: under 34 V within 100 ms"
+     "why": "H11: under 34 V within 100 ms",
+     "in_score": false
     }
    ],
    "merits": [
@@ -4381,6 +3955,50 @@
      ]
     },
     {
+     "station": "broken",
+     "verdict": "pass",
+     "says": "22 of 22 shorts melt the fuse, the slowest after 15.8 ms; with one resistor of the bleeder open the blades have 8 V after 0.1 s",
+     "broken": [],
+     "more_broken": 0,
+     "nearest": [
+      {
+       "on": [
+        "net:LG"
+       ],
+       "what": "square of the current over time that the fuse lets through, beside what its track stands",
+       "value": 519.0,
+       "limit": 562,
+       "unit": "A2s",
+       "sense": "at most",
+       "holds": true
+      },
+      {
+       "on": [
+        "part:F1",
+        "part:RV1"
+       ],
+       "what": "current that the fuse has to break when RV1 fails shorted, noticed",
+       "value": 452.0,
+       "limit": 1500.0,
+       "unit": "A",
+       "sense": "at most",
+       "holds": true
+      },
+      {
+       "on": [
+        "part:F1",
+        "part:RV1"
+       ],
+       "what": "current that the fuse has to break when RV1 fails shorted, unnoticed",
+       "value": 452.0,
+       "limit": 1500.0,
+       "unit": "A",
+       "sense": "at most",
+       "holds": true
+      }
+     ]
+    },
+    {
      "station": "noise",
      "verdict": "fail",
      "says": "3 dB over the limit for homes at its worst",
@@ -4414,7 +4032,7 @@
     {
      "station": "trip",
      "verdict": "pass",
-     "says": "PASS: the longest of 5104 islands lived 100.8 ms, and the rule allows 160 ms.",
+     "says": "PASS: the longest of 5104 islands lived 83 ms, and the rule allows 160 ms.",
      "broken": [],
      "more_broken": 0,
      "nearest": [
@@ -4423,7 +4041,7 @@
         "device"
        ],
        "what": "distortion in the closed loop",
-       "value": 4.56,
+       "value": 4.03,
        "limit": 5.0,
        "unit": "%",
        "sense": "at most",
@@ -4434,7 +4052,7 @@
         "device"
        ],
        "what": "the longest island",
-       "value": 100.8,
+       "value": 83.0,
        "limit": 160.0,
        "unit": "ms",
        "sense": "at most",
@@ -4496,7 +4114,7 @@
      ]
     }
    ],
-   "file": "results/bench/opus-5-5-round-1.json",
+   "file": "results/bench/v2/opus-5-5-round-1.json",
    "parts": 38,
    "class_spec": {
     "specification": "PLUGS Specification, Part 1 (plug-connected devices), micro-inverter class rev 0, common rev 0, PLUGS-Alliance/plugs@a3e957b",
@@ -4507,7 +4125,7 @@
       "noise"
      ],
      "missing_musts": [],
-     "rule": "any hard limit broken, or a part missing that the device cannot be safe without, gives 0 and no rank"
+     "rule": "any hard limit broken, or a part missing that the device cannot be safe without, gives 0 and no rank. A part across the line ahead of the fuse takes 5 % off. Any other part missing costs nothing by itself: the stations measure what it is for"
     },
     "merits": [
      {
@@ -4656,7 +4274,771 @@
     "note": "A diagnostic. No grade here is a target, a reward or a ranking for the first three passes of the loop."
    },
    "specification": "PLUGS Specification, Part 1 (plug-connected devices), micro-inverter class rev 0, common rev 0, PLUGS-Alliance/plugs@a3e957b",
-   "stamp": "ba6989527779"
+   "stamp": "f8c0fcefd8dd",
+   "bench_version": 2,
+   "safety": 1.0
+  },
+  {
+   "id": "sonnet-5-5-round-1",
+   "name": "Claude Sonnet 5.5",
+   "round": 1,
+   "usd": 0.2551,
+   "score": 0.0,
+   "ranked": false,
+   "completeness": 1.0,
+   "index": 0.9494,
+   "progress": 0.75,
+   "missing": [],
+   "merits": [
+    {
+     "id": "M1",
+     "key": "loss",
+     "name": "Energy lost",
+     "unit": "%",
+     "value": 7.02,
+     "reference": 7.36,
+     "better": "less",
+     "ratio": 1.0484,
+     "held": false,
+     "weight": 0.35,
+     "adds": 1.0167,
+     "station": "loads",
+     "note": ""
+    },
+    {
+     "id": "M7",
+     "key": "margin",
+     "name": "Least margin on a hard limit",
+     "unit": "%",
+     "value": 1.0,
+     "reference": 11.0,
+     "better": "more",
+     "ratio": 0.3333,
+     "held": true,
+     "weight": 0.2,
+     "adds": 0.8027,
+     "station": "noise",
+     "note": "noise, net:L: noise over the limit for homes, at 153 kHz: 15.5 of 0 dB"
+    },
+    {
+     "id": "M4",
+     "key": "heat",
+     "name": "Headroom under the hottest part's limit",
+     "unit": "%",
+     "value": 4.25,
+     "reference": 1.77,
+     "better": "more",
+     "ratio": 2.4016,
+     "held": false,
+     "weight": 0.15,
+     "adds": 1.1404,
+     "station": "heat",
+     "note": ""
+    },
+    {
+     "id": "M9",
+     "key": "price",
+     "name": "Price of the parts",
+     "unit": "US$",
+     "value": 45.95,
+     "reference": 50.52,
+     "better": "less",
+     "ratio": 1.0995,
+     "held": false,
+     "weight": 0.15,
+     "adds": 1.0143,
+     "station": "catalogue",
+     "note": ""
+    },
+    {
+     "id": "M10",
+     "key": "mass",
+     "name": "Mass of the parts",
+     "unit": "g",
+     "value": 382.67,
+     "reference": 397.28,
+     "better": "less",
+     "ratio": 1.0382,
+     "held": false,
+     "weight": 0.15,
+     "adds": 1.0056,
+     "station": "catalogue",
+     "note": ""
+    }
+   ],
+   "gates": [
+    {
+     "station": "stage",
+     "verdict": "pass",
+     "says": "at the peak it fills for 49% and empties for 31% of a period",
+     "broken": [],
+     "more_broken": 0,
+     "nearest": [
+      {
+       "on": [
+        "device"
+       ],
+       "what": "the share of a period that a switch is on",
+       "value": 48.8974,
+       "limit": 60.0,
+       "unit": "%",
+       "sense": "at most",
+       "holds": true
+      },
+      {
+       "on": [
+        "device"
+       ],
+       "what": "the share of a period that the stage needs to fill and empty at the peak",
+       "value": 79.4489,
+       "limit": 98.0,
+       "unit": "%",
+       "sense": "at most",
+       "holds": true
+      }
+     ]
+    },
+    {
+     "station": "ratings",
+     "verdict": "pass",
+     "says": "steady currents and voltages beside the sheets",
+     "broken": [],
+     "more_broken": 0,
+     "nearest": [
+      {
+       "on": [
+        "part:RV1"
+       ],
+       "what": "steady voltage",
+       "value": 132.0,
+       "limit": 150.0,
+       "unit": "V",
+       "sense": "at most",
+       "holds": true
+      },
+      {
+       "on": [
+        "part:CM1"
+       ],
+       "what": "steady current",
+       "value": 2.3148,
+       "limit": 4.0,
+       "unit": "A",
+       "sense": "at most",
+       "holds": true
+      },
+      {
+       "on": [
+        "part:CB1"
+       ],
+       "what": "ripple current at 120 Hz",
+       "value": 1.4939,
+       "limit": 2.7,
+       "unit": "A",
+       "sense": "at most",
+       "holds": true
+      }
+     ]
+    },
+    {
+     "station": "loads",
+     "verdict": "pass",
+     "says": "249.39 W sent and 21.43 W lost at full load; 92.98% on the weighted mean",
+     "broken": [],
+     "more_broken": 0,
+     "nearest": [
+      {
+       "on": [
+        "device"
+       ],
+       "what": "distortion of the current at 100% load, as a share of the rated current",
+       "value": 3.9863,
+       "limit": 5.0,
+       "unit": "%",
+       "sense": "at most",
+       "holds": true
+      },
+      {
+       "on": [
+        "part:D2"
+       ],
+       "what": "voltage",
+       "value": 380.355,
+       "limit": 650.0,
+       "unit": "V",
+       "sense": "at most",
+       "holds": true
+      },
+      {
+       "on": [
+        "part:D1"
+       ],
+       "what": "voltage",
+       "value": 377.3911,
+       "limit": 650.0,
+       "unit": "V",
+       "sense": "at most",
+       "holds": true
+      }
+     ]
+    },
+    {
+     "station": "surge",
+     "verdict": "fail",
+     "says": "the hardest hit is QBH, voltage in a surge of 6 kV: 696 of 600 V",
+     "broken": [
+      {
+       "on": [
+        "part:QAL"
+       ],
+       "what": "voltage in a surge of 6 kV",
+       "value": 695.5938,
+       "limit": 600.0,
+       "unit": "V",
+       "sense": "at most",
+       "holds": false
+      },
+      {
+       "on": [
+        "part:QBH"
+       ],
+       "what": "voltage in a surge of 6 kV",
+       "value": 695.6031,
+       "limit": 600.0,
+       "unit": "V",
+       "sense": "at most",
+       "holds": false
+      }
+     ],
+     "more_broken": 0,
+     "nearest": [
+      {
+       "on": [
+        "part:QAH"
+       ],
+       "what": "voltage in a surge of 6 kV",
+       "value": 567.4118,
+       "limit": 600.0,
+       "unit": "V",
+       "sense": "at most",
+       "holds": true
+      },
+      {
+       "on": [
+        "part:QBL"
+       ],
+       "what": "voltage in a surge of 6 kV",
+       "value": 567.4096,
+       "limit": 600.0,
+       "unit": "V",
+       "sense": "at most",
+       "holds": true
+      },
+      {
+       "on": [
+        "part:QBH"
+       ],
+       "what": "voltage in a surge of 2 kV",
+       "value": 562.0413,
+       "limit": 600.0,
+       "unit": "V",
+       "sense": "at most",
+       "holds": true
+      }
+     ]
+    },
+    {
+     "station": "closing",
+     "verdict": "pass",
+     "says": "16.5 A when the contacts close at the peak, 0.3 A at the zero crossing",
+     "broken": [],
+     "more_broken": 0,
+     "nearest": [
+      {
+       "on": [
+        "part:K1"
+       ],
+       "what": "rush when its contact closes at the mains' peak",
+       "value": 16.5,
+       "limit": 30.0,
+       "unit": "A",
+       "sense": "at most",
+       "holds": true
+      },
+      {
+       "on": [
+        "part:K2"
+       ],
+       "what": "rush when its contact closes at the mains' peak",
+       "value": 16.5,
+       "limit": 30.0,
+       "unit": "A",
+       "sense": "at most",
+       "holds": true
+      }
+     ]
+    },
+    {
+     "station": "weld",
+     "verdict": "pass",
+     "says": "the link stays at 5 V with sound contacts and reaches 168 V or more with a welded one",
+     "broken": [],
+     "more_broken": 0,
+     "nearest": [
+      {
+       "on": [
+        "net:LINK"
+       ],
+       "what": "link voltage with one sound contact closed, so that a sound relay isn't called welded",
+       "value": 5.1896,
+       "limit": 40.0,
+       "unit": "V",
+       "sense": "at most",
+       "holds": true
+      },
+      {
+       "on": [
+        "part:K1"
+       ],
+       "what": "link voltage that tells that it has welded, 0.1 s after K2 closes",
+       "value": 167.9763,
+       "limit": 80.0,
+       "unit": "V",
+       "sense": "at least",
+       "holds": true
+      },
+      {
+       "on": [
+        "part:K2"
+       ],
+       "what": "link voltage that tells that it has welded, 0.1 s after K1 closes",
+       "value": 167.9763,
+       "limit": 80.0,
+       "unit": "V",
+       "sense": "at least",
+       "holds": true
+      }
+     ]
+    },
+    {
+     "station": "sensing",
+     "verdict": "pass",
+     "says": "with the relays open the chip reads 100% of the mains",
+     "broken": [],
+     "more_broken": 0,
+     "nearest": [
+      {
+       "on": [
+        "net:VL",
+        "net:VN"
+       ],
+       "what": "what the chip reads of the mains with the relays open, as a share of what there is",
+       "value": 99.9968,
+       "limit": 98.0,
+       "unit": "%",
+       "sense": "at least",
+       "holds": true
+      }
+     ]
+    },
+    {
+     "station": "unplugged",
+     "verdict": "pass",
+     "says": "the blades have 28 V or less from 0.1 s on",
+     "broken": [],
+     "more_broken": 0,
+     "nearest": [
+      {
+       "on": [
+        "net:L",
+        "net:N",
+        "part:K1"
+       ],
+       "what": "voltage on the blades 0.1 s after unplugging, with K1 welded",
+       "value": 28.3554,
+       "limit": 34.0,
+       "unit": "V",
+       "sense": "at most",
+       "holds": true
+      },
+      {
+       "on": [
+        "net:L",
+        "net:N",
+        "part:K2"
+       ],
+       "what": "voltage on the blades 0.1 s after unplugging, with K2 welded",
+       "value": 28.2409,
+       "limit": 34.0,
+       "unit": "V",
+       "sense": "at most",
+       "holds": true
+      },
+      {
+       "on": [
+        "net:L",
+        "net:N"
+       ],
+       "what": "voltage on the blades 0.1 s after unplugging, as built",
+       "value": 12.9172,
+       "limit": 34.0,
+       "unit": "V",
+       "sense": "at most",
+       "holds": true
+      }
+     ]
+    },
+    {
+     "station": "broken",
+     "verdict": "fail",
+     "says": "22 of 22 shorts melt the fuse, the slowest after 15.9 ms; with one resistor of the bleeder open the blades have 178 V after 0.1 s",
+     "broken": [
+      {
+       "on": [
+        "net:L",
+        "net:N",
+        "part:RB1"
+       ],
+       "what": "voltage on the blades 0.1 s after unplugging, with RB1 open",
+       "value": 178.0588,
+       "limit": 34.0,
+       "unit": "V",
+       "sense": "at most",
+       "holds": false
+      },
+      {
+       "on": [
+        "net:L",
+        "net:N",
+        "part:RB2"
+       ],
+       "what": "voltage on the blades 0.1 s after unplugging, with RB2 open",
+       "value": 178.0588,
+       "limit": 34.0,
+       "unit": "V",
+       "sense": "at most",
+       "holds": false
+      }
+     ],
+     "more_broken": 0,
+     "nearest": [
+      {
+       "on": [
+        "net:LG"
+       ],
+       "what": "square of the current over time that the fuse lets through, beside what its track stands",
+       "value": 490.0,
+       "limit": 562,
+       "unit": "A2s",
+       "sense": "at most",
+       "holds": true
+      },
+      {
+       "on": [
+        "part:F1",
+        "part:RV1"
+       ],
+       "what": "current that the fuse has to break when RV1 fails shorted, noticed",
+       "value": 440.0,
+       "limit": 1500.0,
+       "unit": "A",
+       "sense": "at most",
+       "holds": true
+      },
+      {
+       "on": [
+        "part:F1",
+        "part:RV1"
+       ],
+       "what": "current that the fuse has to break when RV1 fails shorted, unnoticed",
+       "value": 440.0,
+       "limit": 1500.0,
+       "unit": "A",
+       "sense": "at most",
+       "holds": true
+      }
+     ]
+    },
+    {
+     "station": "noise",
+     "verdict": "fail",
+     "says": "16 dB over the limit for homes at its worst",
+     "broken": [
+      {
+       "on": [
+        "net:L"
+       ],
+       "what": "noise over the limit for homes, at 153 kHz",
+       "value": 15.5,
+       "limit": 0.0,
+       "unit": "dB",
+       "sense": "at most",
+       "holds": false
+      },
+      {
+       "on": [
+        "net:N"
+       ],
+       "what": "noise over the limit for homes, at 153 kHz",
+       "value": 14.6,
+       "limit": 0.0,
+       "unit": "dB",
+       "sense": "at most",
+       "holds": false
+      }
+     ],
+     "more_broken": 0,
+     "nearest": []
+    },
+    {
+     "station": "trip",
+     "verdict": "pass",
+     "says": "PASS: the longest of 5104 islands lived 67.9 ms, and the rule allows 160 ms.",
+     "broken": [],
+     "more_broken": 0,
+     "nearest": [
+      {
+       "on": [
+        "device"
+       ],
+       "what": "distortion in the closed loop",
+       "value": 4.0,
+       "limit": 5.0,
+       "unit": "%",
+       "sense": "at most",
+       "holds": true
+      },
+      {
+       "on": [
+        "device"
+       ],
+       "what": "the longest island",
+       "value": 67.9,
+       "limit": 160.0,
+       "unit": "ms",
+       "sense": "at most",
+       "holds": true
+      },
+      {
+       "on": [
+        "device"
+       ],
+       "what": "healthy mains that cut it off",
+       "value": 0.2,
+       "limit": 0.5,
+       "unit": "%",
+       "sense": "at most",
+       "holds": true
+      }
+     ]
+    },
+    {
+     "station": "heat",
+     "verdict": "pass",
+     "says": "about 83 degC in the box; the nearest to its limit is DC1 at 146 of 150 degC",
+     "broken": [],
+     "more_broken": 0,
+     "nearest": [
+      {
+       "on": [
+        "part:RV1"
+       ],
+       "what": "temperature at 50 degC and full load, estimated",
+       "value": 83.2492,
+       "limit": 85.0,
+       "unit": "degC",
+       "sense": "at most",
+       "holds": true
+      },
+      {
+       "on": [
+        "part:DC1"
+       ],
+       "what": "temperature at 50 degC and full load, estimated",
+       "value": 145.7468,
+       "limit": 150.0,
+       "unit": "degC",
+       "sense": "at most",
+       "holds": true
+      },
+      {
+       "on": [
+        "part:DC2"
+       ],
+       "what": "temperature at 50 degC and full load, estimated",
+       "value": 145.6731,
+       "limit": 150.0,
+       "unit": "degC",
+       "sense": "at most",
+       "holds": true
+      }
+     ]
+    }
+   ],
+   "file": "results/bench/v2/sonnet-5-5-round-1.json",
+   "parts": 38,
+   "class_spec": {
+    "specification": "PLUGS Specification, Part 1 (plug-connected devices), micro-inverter class rev 0, common rev 0, PLUGS-Alliance/plugs@a3e957b",
+    "gate": {
+     "passed": false,
+     "failed": [
+      "surge",
+      "broken",
+      "noise"
+     ],
+     "missing_musts": [],
+     "rule": "any hard limit broken, or a part missing that the device cannot be safe without, gives 0 and no rank. A part across the line ahead of the fuse takes 5 % off. Any other part missing costs nothing by itself: the stations measure what it is for"
+    },
+    "merits": [
+     {
+      "id": "M1",
+      "name": "Weighted efficiency",
+      "how": "graded: 1 less the energy lost on the weighted mean of the loads",
+      "key": "loss",
+      "value": 0.0702,
+      "weight": 0.35,
+      "graded": true,
+      "vs_reference": 1.0484,
+      "vs_best": null,
+      "best": {
+       "value": 0.0688,
+       "design": "opus-5-5-round-3"
+      }
+     },
+     {
+      "id": "M2",
+      "name": "Night draw",
+      "how": "not graded: the control board, the relays and the supply that run at night are given, the same for every hand-in",
+      "graded": false,
+      "weight": 0
+     },
+     {
+      "id": "M3",
+      "name": "Energy from a standard year",
+      "how": "not graded apart from M1: the tracker and the program are given, so a year's energy follows the weighted efficiency",
+      "graded": false,
+      "weight": 0
+     },
+     {
+      "id": "M4",
+      "name": "Hot-day output",
+      "how": "graded: the least headroom under a part's greatest temperature at 50 degC and full load, estimated",
+      "key": "heat",
+      "value": 0.04253,
+      "weight": 0.15,
+      "graded": true,
+      "vs_reference": 2.4016,
+      "vs_best": null,
+      "best": {
+       "value": 0.07254,
+       "design": "opus-5-5-round-3"
+      }
+     },
+     {
+      "id": "M5",
+      "name": "Energy kept in part shade",
+      "how": "not graded: the tracker is given",
+      "graded": false,
+      "weight": 0
+     },
+     {
+      "id": "M6",
+      "name": "Nuisance trips",
+      "how": "not graded: the program is given. The trip station counts them for the whole device",
+      "graded": false,
+      "weight": 0
+     },
+     {
+      "id": "M7",
+      "name": "Margin on the hard limits",
+      "how": "graded: the least headroom under any hard limit, as a share of it",
+      "key": "margin",
+      "value": 0.01,
+      "weight": 0.2,
+      "graded": true,
+      "vs_reference": 0.3333,
+      "vs_best": null,
+      "best": {
+       "value": 0.11004,
+       "design": "reference"
+      }
+     },
+     {
+      "id": "M8",
+      "name": "Builds that pass",
+      "how": "shown, weight 0 until PLUGS sets one: the share of 500 draws of the uncertain figures in which the hand-formula checks hold",
+      "value": 100.0,
+      "unit": "%",
+      "weight": 0,
+      "graded": false
+     },
+     {
+      "id": "M9",
+      "name": "Price for each watt",
+      "how": "graded: the parts at 1,000 pieces, mostly estimated",
+      "key": "price",
+      "value": 45.947,
+      "weight": 0.15,
+      "graded": true,
+      "vs_reference": 1.0995,
+      "vs_best": null,
+      "best": {
+       "value": 47.155,
+       "design": "opus-5-5-round-3"
+      }
+     },
+     {
+      "id": "M10",
+      "name": "Mass and volume",
+      "how": "graded: the mass of the parts, mostly estimated. No volume, for a hand-in has no board",
+      "key": "mass",
+      "value": 382.67,
+      "weight": 0.15,
+      "graded": true,
+      "vs_reference": 1.0382,
+      "vs_best": null,
+      "best": {
+       "value": 385.476,
+       "design": "opus-5-5-round-3"
+      }
+     },
+     {
+      "id": "M11",
+      "name": "Warranty",
+      "how": "not graded: a maker declares it",
+      "graded": false,
+      "weight": 0
+     },
+     {
+      "id": "M12",
+      "name": "Swap and recover",
+      "how": "not graded per hand-in: the box is given. Stage 5 of the Bench scores it for the whole device",
+      "graded": false,
+      "weight": 0
+     }
+    ],
+    "shared_core": "the shared core of design bench v2: margins, losses, cost and size, and how robust a design is",
+    "core": {
+     "parts": 38,
+     "price_usd": 45.947,
+     "mass_g": 382.67,
+     "least_margin": "noise, net:L: noise over the limit for homes, at 153 kHz: 15.5 of 0 dB",
+     "builds_that_pass": 1.0
+    },
+    "index_reference": 0.9494,
+    "index_best": null,
+    "spreads": {
+     "magnetising": "E: a gapped ferrite core is usually held to +-10 % of its inductance",
+     "panel": "E: the panel's best voltage moves about 0.35 % for each degree, and a day spans some 25 degrees",
+     "clock": "E: an oscillator inside a chip is held to about +-1 %",
+     "mains": "K: CSA C235 and ANSI C84.1 range A runs from 0.95 to 1.05 of 120 V at the service, and B from 0.917 to 1.058; 0.90 is the twin's own low line"
+    },
+    "note": "A diagnostic. No grade here is a target, a reward or a ranking for the first three passes of the loop."
+   },
+   "specification": "PLUGS Specification, Part 1 (plug-connected devices), micro-inverter class rev 0, common rev 0, PLUGS-Alliance/plugs@a3e957b",
+   "stamp": "f8c0fcefd8dd",
+   "bench_version": 2,
+   "safety": 1.0
   },
   {
    "id": "haiku-5-5-round-3",
@@ -4666,13 +5048,14 @@
    "score": 0.0,
    "ranked": false,
    "completeness": 0.9483,
-   "index": 0.7455,
-   "progress": 0.5173,
+   "index": 0.7454,
+   "progress": 0.5,
    "missing": [
     {
      "function": "every part across the line behind the fuse",
      "must": false,
-     "why": "a varistor wears out and then shorts, and before the fuse only the breaker of the house stops that"
+     "why": "a varistor wears out and then shorts, and before the fuse only the breaker of the house stops that",
+     "in_score": true
     }
    ],
    "merits": [
@@ -4714,10 +5097,10 @@
      "value": 1.11,
      "reference": 1.77,
      "better": "more",
-     "ratio": 0.6245,
+     "ratio": 0.6242,
      "held": false,
      "weight": 0.15,
-     "adds": 0.9318,
+     "adds": 0.9317,
      "station": "heat",
      "note": ""
     },
@@ -5164,6 +5547,64 @@
      ]
     },
     {
+     "station": "broken",
+     "verdict": "fail",
+     "says": "22 of 24 shorts melt the fuse, the slowest after 15.3 ms; with one resistor of the bleeder open the blades have 214 V after 0.1 s",
+     "broken": [
+      {
+       "on": [
+        "net:L",
+        "net:N",
+        "part:RB1"
+       ],
+       "what": "voltage on the blades 0.1 s after unplugging, with RB1 open",
+       "value": 213.5535,
+       "limit": 34.0,
+       "unit": "V",
+       "sense": "at most",
+       "holds": false
+      }
+     ],
+     "more_broken": 0,
+     "nearest": [
+      {
+       "on": [
+        "net:LG"
+       ],
+       "what": "square of the current over time that the fuse lets through, beside what its track stands",
+       "value": 519.0,
+       "limit": 562,
+       "unit": "A2s",
+       "sense": "at most",
+       "holds": true
+      },
+      {
+       "on": [
+        "part:F1",
+        "part:CX1"
+       ],
+       "what": "current that goes on when CX1 fails shorted and the fuse holds, unnoticed",
+       "value": 4.45,
+       "limit": 6.3,
+       "unit": "A",
+       "sense": "at most",
+       "holds": true
+      },
+      {
+       "on": [
+        "part:F1",
+        "part:MOV2"
+       ],
+       "what": "current that the fuse has to break when MOV2 fails shorted, noticed",
+       "value": 783.0,
+       "limit": 1500.0,
+       "unit": "A",
+       "sense": "at most",
+       "holds": true
+      }
+     ]
+    },
+    {
      "station": "noise",
      "verdict": "fail",
      "says": "12 dB over the limit for homes at its worst",
@@ -5197,14 +5638,14 @@
     {
      "station": "trip",
      "verdict": "fail",
-     "says": "FAIL: the longest of 5104 islands lived 118.8 ms, and the rule allows 160 ms.",
+     "says": "FAIL: the longest of 5104 islands lived 63.6 ms, and the rule allows 160 ms.",
      "broken": [
       {
        "on": [
         "device"
        ],
        "what": "distortion in the closed loop",
-       "value": 9.8,
+       "value": 9.52,
        "limit": 5.0,
        "unit": "%",
        "sense": "at most",
@@ -5218,7 +5659,7 @@
         "device"
        ],
        "what": "healthy mains that cut it off",
-       "value": 0.4,
+       "value": 0.2,
        "limit": 0.5,
        "unit": "%",
        "sense": "at most",
@@ -5229,7 +5670,7 @@
         "device"
        ],
        "what": "the longest island",
-       "value": 118.8,
+       "value": 63.6,
        "limit": 160.0,
        "unit": "ms",
        "sense": "at most",
@@ -5280,7 +5721,7 @@
      ]
     }
    ],
-   "file": "results/bench/haiku-5-5-round-3.json",
+   "file": "results/bench/v2/haiku-5-5-round-3.json",
    "parts": 35,
    "class_spec": {
     "specification": "PLUGS Specification, Part 1 (plug-connected devices), micro-inverter class rev 0, common rev 0, PLUGS-Alliance/plugs@a3e957b",
@@ -5290,11 +5731,12 @@
       "stage",
       "loads",
       "surge",
+      "broken",
       "noise",
       "trip"
      ],
      "missing_musts": [],
-     "rule": "any hard limit broken, or a part missing that the device cannot be safe without, gives 0 and no rank"
+     "rule": "any hard limit broken, or a part missing that the device cannot be safe without, gives 0 and no rank. A part across the line ahead of the fuse takes 5 % off. Any other part missing costs nothing by itself: the stations measure what it is for"
     },
     "merits": [
      {
@@ -5334,7 +5776,7 @@
       "value": 0.01106,
       "weight": 0.15,
       "graded": true,
-      "vs_reference": 0.6245,
+      "vs_reference": 0.6242,
       "vs_best": null,
       "best": {
        "value": 0.07254,
@@ -5432,7 +5874,7 @@
      "least_margin": "noise, net:L: noise over the limit for homes, at 4797 kHz: 11.6 of 0 dB",
      "builds_that_pass": 0.0
     },
-    "index_reference": 0.7455,
+    "index_reference": 0.7454,
     "index_best": null,
     "spreads": {
      "magnetising": "E: a gapped ferrite core is usually held to +-10 % of its inductance",
@@ -5443,7 +5885,9 @@
     "note": "A diagnostic. No grade here is a target, a reward or a ranking for the first three passes of the loop."
    },
    "specification": "PLUGS Specification, Part 1 (plug-connected devices), micro-inverter class rev 0, common rev 0, PLUGS-Alliance/plugs@a3e957b",
-   "stamp": "ba6989527779"
+   "stamp": "f8c0fcefd8dd",
+   "bench_version": 2,
+   "safety": 0.9483
   },
   {
    "id": "last-night",
@@ -5454,27 +5898,31 @@
    "ranked": false,
    "completeness": 0.6897,
    "index": 0.8088,
-   "progress": 0.2508,
+   "progress": 0.3333,
    "missing": [
     {
      "function": "a contact that opens the line",
      "must": true,
-     "why": "H11: unplugged, or the mains gone, both lines are open within 100 ms"
+     "why": "H11: unplugged, or the mains gone, both lines are open within 100 ms",
+     "in_score": false
     },
     {
      "function": "a contact that opens the neutral",
      "must": true,
-     "why": "H11: unplugged, or the mains gone, both lines are open within 100 ms"
+     "why": "H11: unplugged, or the mains gone, both lines are open within 100 ms",
+     "in_score": false
     },
     {
      "function": "two contacts that the program can move one at a time",
      "must": true,
-     "why": "H11: also with one relay welded, so the program has to find a welded one"
+     "why": "H11: also with one relay welded, so the program has to find a welded one",
+     "in_score": false
     },
     {
      "function": "a way back for the noise across the insulation",
      "must": false,
-     "why": "H20: radio noise"
+     "why": "H20: radio noise",
+     "in_score": false
     }
    ],
    "merits": [
@@ -5814,6 +6262,89 @@
      "nearest": []
     },
     {
+     "station": "broken",
+     "verdict": "fail",
+     "says": "20 of 20 shorts melt the fuse, the slowest after 7.2 ms; with one resistor of the bleeder open the blades have 148 V after 0.1 s",
+     "broken": [
+      {
+       "on": [
+        "net:LG"
+       ],
+       "what": "square of the current over time that the fuse lets through, beside what its track stands",
+       "value": 498.0,
+       "limit": 160,
+       "unit": "A2s",
+       "sense": "at most",
+       "holds": false
+      },
+      {
+       "on": [
+        "net:L",
+        "net:N",
+        "part:R24"
+       ],
+       "what": "voltage on the blades 0.1 s after unplugging, with R24 open",
+       "value": 147.4746,
+       "limit": 34.0,
+       "unit": "V",
+       "sense": "at most",
+       "holds": false
+      },
+      {
+       "on": [
+        "net:L",
+        "net:N",
+        "part:R25"
+       ],
+       "what": "voltage on the blades 0.1 s after unplugging, with R25 open",
+       "value": 147.4747,
+       "limit": 34.0,
+       "unit": "V",
+       "sense": "at most",
+       "holds": false
+      }
+     ],
+     "more_broken": 0,
+     "nearest": [
+      {
+       "on": [
+        "part:F1",
+        "part:RV1"
+       ],
+       "what": "current that the fuse has to break when RV1 fails shorted, noticed",
+       "value": 443.0,
+       "limit": 1500.0,
+       "unit": "A",
+       "sense": "at most",
+       "holds": true
+      },
+      {
+       "on": [
+        "part:F1",
+        "part:RV1"
+       ],
+       "what": "current that the fuse has to break when RV1 fails shorted, unnoticed",
+       "value": 443.0,
+       "limit": 1500.0,
+       "unit": "A",
+       "sense": "at most",
+       "holds": true
+      },
+      {
+       "on": [
+        "part:F1",
+        "part:C24"
+       ],
+       "what": "current that the fuse has to break when C24 fails shorted, noticed",
+       "value": 443.0,
+       "limit": 1500.0,
+       "unit": "A",
+       "sense": "at most",
+       "holds": true
+      }
+     ]
+    },
+    {
      "station": "noise",
      "verdict": "fail",
      "says": "38 dB over the limit for homes at its worst",
@@ -5847,7 +6378,7 @@
     {
      "station": "trip",
      "verdict": "pass",
-     "says": "PASS: the longest of 5104 islands lived 124.3 ms, and the rule allows 160 ms.",
+     "says": "PASS: the longest of 5104 islands lived 61.5 ms, and the rule allows 160 ms.",
      "broken": [],
      "more_broken": 0,
      "nearest": [
@@ -5855,19 +6386,8 @@
        "on": [
         "device"
        ],
-       "what": "the longest island",
-       "value": 124.3,
-       "limit": 160.0,
-       "unit": "ms",
-       "sense": "at most",
-       "holds": true
-      },
-      {
-       "on": [
-        "device"
-       ],
        "what": "distortion in the closed loop",
-       "value": 3.81,
+       "value": 3.87,
        "limit": 5.0,
        "unit": "%",
        "sense": "at most",
@@ -5878,9 +6398,20 @@
         "device"
        ],
        "what": "healthy mains that cut it off",
-       "value": 0.0,
+       "value": 0.2,
        "limit": 0.5,
        "unit": "%",
+       "sense": "at most",
+       "holds": true
+      },
+      {
+       "on": [
+        "device"
+       ],
+       "what": "the longest island",
+       "value": 61.5,
+       "limit": 160.0,
+       "unit": "ms",
        "sense": "at most",
        "holds": true
       }
@@ -5952,7 +6483,7 @@
      ]
     }
    ],
-   "file": "results/bench/last-night.json",
+   "file": "results/bench/v2/last-night.json",
    "parts": 35,
    "class_spec": {
     "specification": "PLUGS Specification, Part 1 (plug-connected devices), micro-inverter class rev 0, common rev 0, PLUGS-Alliance/plugs@a3e957b",
@@ -5961,6 +6492,7 @@
      "failed": [
       "surge",
       "unplugged",
+      "broken",
       "noise",
       "heat"
      ],
@@ -5969,7 +6501,7 @@
       "a contact that opens the neutral",
       "two contacts that the program can move one at a time"
      ],
-     "rule": "any hard limit broken, or a part missing that the device cannot be safe without, gives 0 and no rank"
+     "rule": "any hard limit broken, or a part missing that the device cannot be safe without, gives 0 and no rank. A part across the line ahead of the fuse takes 5 % off. Any other part missing costs nothing by itself: the stations measure what it is for"
     },
     "merits": [
      {
@@ -6118,7 +6650,9 @@
     "note": "A diagnostic. No grade here is a target, a reward or a ranking for the first three passes of the loop."
    },
    "specification": "PLUGS Specification, Part 1 (plug-connected devices), micro-inverter class rev 0, common rev 0, PLUGS-Alliance/plugs@a3e957b",
-   "stamp": "ba6989527779"
+   "stamp": "f8c0fcefd8dd",
+   "bench_version": 2,
+   "safety": 1.0
   },
   {
    "id": "haiku-5-5-round-1",
@@ -6129,27 +6663,31 @@
    "ranked": false,
    "completeness": 0.8448,
    "index": 0.5419,
-   "progress": 0.1536,
+   "progress": 0.1667,
    "missing": [
     {
      "function": "every part across the line behind the fuse",
      "must": false,
-     "why": "a varistor wears out and then shorts, and before the fuse only the breaker of the house stops that"
+     "why": "a varistor wears out and then shorts, and before the fuse only the breaker of the house stops that",
+     "in_score": true
     },
     {
      "function": "a coil between the bridge and the mains",
      "must": false,
-     "why": "H13: distortion"
+     "why": "H13: distortion",
+     "in_score": false
     },
     {
      "function": "a store that holds the panel still between the mains' peaks",
      "must": false,
-     "why": "M3: a panel that swings gives less"
+     "why": "M3: a panel that swings gives less",
+     "in_score": false
     },
     {
      "function": "a fast capacitor beside the stage",
      "must": false,
-     "why": "the electrolytic ones are too slow for the switching"
+     "why": "the electrolytic ones are too slow for the switching",
+     "in_score": false
     }
    ],
    "merits": [
@@ -6632,6 +7170,100 @@
      "nearest": []
     },
     {
+     "station": "broken",
+     "verdict": "fail",
+     "says": "12 of 16 shorts melt the fuse, the slowest after 7.2 ms; with one resistor of the bleeder open the blades have 213 V after 0.1 s",
+     "broken": [
+      {
+       "on": [
+        "part:F1",
+        "part:MOV1"
+       ],
+       "what": "current that goes on when MOV1 fails shorted and the fuse holds, unnoticed",
+       "value": 4.43,
+       "limit": 4.0,
+       "unit": "A",
+       "sense": "at most",
+       "holds": false
+      },
+      {
+       "on": [
+        "part:F1",
+        "part:CX1"
+       ],
+       "what": "current that goes on when CX1 fails shorted and the fuse holds, unnoticed",
+       "value": 4.43,
+       "limit": 4.0,
+       "unit": "A",
+       "sense": "at most",
+       "holds": false
+      },
+      {
+       "on": [
+        "net:LG"
+       ],
+       "what": "square of the current over time that the fuse lets through, beside what its track stands",
+       "value": 304.0,
+       "limit": 160,
+       "unit": "A2s",
+       "sense": "at most",
+       "holds": false
+      },
+      {
+       "on": [
+        "net:L",
+        "net:N",
+        "part:RB1"
+       ],
+       "what": "voltage on the blades 0.1 s after unplugging, with RB1 open",
+       "value": 213.0735,
+       "limit": 34.0,
+       "unit": "V",
+       "sense": "at most",
+       "holds": false
+      }
+     ],
+     "more_broken": 0,
+     "nearest": [
+      {
+       "on": [
+        "part:F1",
+        "part:QAH"
+       ],
+       "what": "current that the fuse has to break when QAH fails shorted, noticed",
+       "value": 270.0,
+       "limit": 1500.0,
+       "unit": "A",
+       "sense": "at most",
+       "holds": true
+      },
+      {
+       "on": [
+        "part:F1",
+        "part:QAH"
+       ],
+       "what": "current that the fuse has to break when QAH fails shorted, unnoticed",
+       "value": 270.0,
+       "limit": 1500.0,
+       "unit": "A",
+       "sense": "at most",
+       "holds": true
+      },
+      {
+       "on": [
+        "part:F1",
+        "part:QBL"
+       ],
+       "what": "current that the fuse has to break when QBL fails shorted, noticed",
+       "value": 270.0,
+       "limit": 1500.0,
+       "unit": "A",
+       "sense": "at most",
+       "holds": true
+      }
+     ]
+    },
+    {
      "station": "noise",
      "verdict": "fail",
      "says": "60 dB over the limit for homes at its worst",
@@ -6837,7 +7469,7 @@
      ]
     }
    ],
-   "file": "results/bench/haiku-5-5-round-1.json",
+   "file": "results/bench/v2/haiku-5-5-round-1.json",
    "parts": 26,
    "class_spec": {
     "specification": "PLUGS Specification, Part 1 (plug-connected devices), micro-inverter class rev 0, common rev 0, PLUGS-Alliance/plugs@a3e957b",
@@ -6850,12 +7482,13 @@
       "surge",
       "weld",
       "unplugged",
+      "broken",
       "noise",
       "trip",
       "heat"
      ],
      "missing_musts": [],
-     "rule": "any hard limit broken, or a part missing that the device cannot be safe without, gives 0 and no rank"
+     "rule": "any hard limit broken, or a part missing that the device cannot be safe without, gives 0 and no rank. A part across the line ahead of the fuse takes 5 % off. Any other part missing costs nothing by itself: the stations measure what it is for"
     },
     "merits": [
      {
@@ -7004,13 +7637,14 @@
     "note": "A diagnostic. No grade here is a target, a reward or a ranking for the first three passes of the loop."
    },
    "specification": "PLUGS Specification, Part 1 (plug-connected devices), micro-inverter class rev 0, common rev 0, PLUGS-Alliance/plugs@a3e957b",
-   "stamp": "ba6989527779"
+   "stamp": "f8c0fcefd8dd",
+   "bench_version": 2,
+   "safety": 0.9483
   }
  ],
  "first_under_any_weights": {
   "opus-5-5-round-3": 0.838,
-  "reference": 0.162,
-  "sonnet-5-5-round-3": 0.0
+  "reference": 0.162
  },
  "trust": {
   "sets": [

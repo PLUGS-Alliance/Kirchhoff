@@ -32,7 +32,7 @@
    "about": "Claude Opus 5.5, third answer, 1.14"
   }
  ],
- "builds_about": "The worst, the median and the best designs that pass every gate of stage 1; kept names the Bench's kept answer in results/bench/, and null is the device file itself.",
+ "builds_about": "The worst, the median and the best designs that passed every gate of stage 1 under Bench version 1; kept names the Bench's kept answer in the class's results.bench, and null is the device file itself. Since version 2 the worst of them, sonnet-5-5-round-3, fails `broken`: another build has to be chosen before this stage is run again.",
  "date": {
   "value": 30,
   "unit": "days",
