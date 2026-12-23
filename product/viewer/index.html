@@ -7,10 +7,12 @@
 <meta name="claude:search" content="A 3D viewer of a 250 W micro-inverter in its machined box: the board with every part, the wiring, the lid and the cooling blocks. Tilt it, lift the lid, see through the walls or cut them away, and tap a part to see its maker's order number and what the fit and insulation checks found on it. A product model, exploded view and part inspector.">
 <!--
   The product designer's viewer. It shows two files that the product designer writes, and judges nothing:
-  board-view.glb, KiCad's own 3D picture of the board with a model in each part, gathered into one mesh for each look,
-  packed small and squeezed by EXT_meshopt_compression for a phone, and product.glb, the box, its lid, the blocks, pads, wires and what comes through the
-  walls, from the product file. labels.json says what each part is and what to order; findings-*.json are what the
-  checks found. Colours, type, spacing and radii are PLUGS's tokens.
+  board-view.glb, the board with each part made from its maker's drawing, its solder and its marking, in one mesh for each
+  finish, packed small and squeezed by EXT_meshopt_compression for a phone, and product.glb, the box, its lid, the blocks, pads, wires and what comes through the
+  walls, from the product file. face-*.png are the board's two faces, from the layers that go to its maker. labels.json says what
+  each part is and what to order; shapes.json says what its shape was made from; findings-*.json are what the checks found.
+  With #board=kicad it shows KiCad's own picture of the board instead, to compare. With #photo=1 it lays the board over a
+  photograph of a built one (photo.js). Colours, type, spacing and radii are PLUGS's tokens.
   For a phone: the box is drawn first and the board after it; a frame is drawn only when something moves; the shadow
   is drawn again only when the box opens or closes; a phone too slow to turn it at full sharpness turns it a little
   softer, and sharpens it again when it stops. Where meshoptimizer's decoder can't run, the -plain files serve.
@@ -100,7 +102,7 @@ if (clean) document.body.classList.add('clean');
 const css = getComputedStyle(document.documentElement);
 const token = name => css.getPropertyValue(name).trim();
 // Only a picture for posting keeps what it drew, which costs a phone a copy of every frame.
-const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: clean });
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: clean, alpha: ask.photo === '1' });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.setSize(innerWidth, innerHeight);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -117,7 +119,7 @@ const scene = new THREE.Scene();
 scene.background = new THREE.Color(token('--surface-100'));
 const pmrem = new THREE.PMREMGenerator(renderer);
 scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-const camera = new THREE.PerspectiveCamera(28, innerWidth / innerHeight, 0.002, 20);
+const camera = new THREE.PerspectiveCamera(28, innerWidth / innerHeight, 0.02, 5);
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
 controls.dampingFactor = 0.08;
@@ -141,8 +143,8 @@ if (decoder) loader.setMeshoptDecoder(decoder);
 const file = name => (decoder ? `${name}.glb` : `${name}-plain.glb`);
 
 // The box first, and the board once the box is on screen: a phone shows the device while its inside comes.
-const [labels, fit, insulation, picture, product] = await Promise.all([
-  get('labels.json'), get('findings-fit.json'), get('findings-insulation.json'), get('findings-picture.json'),
+const [labels, land, fit, insulation, shapes, product] = await Promise.all([
+  get('labels.json'), get('findings-land.json'), get('findings-fit.json'), get('findings-insulation.json'), get('shapes.json'),
   glb(file('product')),
 ]);
 document.getElementById('busy').remove();
@@ -216,7 +218,7 @@ const order = ['iso', 'top', 'front', 'side', 'back'];
 let viewAt = order.indexOf(ask.view || 'iso');
 function look(name) {
   const v = views[name] || views.iso;
-  const fit = 1.3 * Math.max(1, (innerHeight / innerWidth) * 1.1);
+  const fit = 1.3 * Math.max(1, (innerHeight / innerWidth) * 1.3);
   // Opened, the lid rises: aim a little higher, so that it stays in the picture.
   const aim = centre.clone().add(new THREE.Vector3(0, (state?.open ?? 0) * 0.04, 0));
   camera.position.copy(aim).add(new THREE.Vector3(...v).multiplyScalar(fit * (1 + 0.25 * (state?.open ?? 0))));
@@ -267,7 +269,7 @@ apply();
 look(order[viewAt]);
 
 // What the checks found.
-const checks = [['fit', fit], ['insulation', insulation], ['picture', picture]].filter(r => r[1]);
+const checks = [['land', land], ['fit', fit], ['insulation', insulation]].filter(r => r[1]);
 const failing = checks.flatMap(([check, f]) => f.findings.filter(x => !x.holds).map(x => ({ ...x, check })));
 const tally = document.getElementById('tally');
 tally.textContent = checks.map(([check, f]) => `${check} ${f.findings.filter(x => x.holds).length}/${f.findings.length}`).join(' · ');
@@ -346,6 +348,14 @@ renderer.domElement.addEventListener('pointerup', e => {
   const name = partAt(hit);
   show(!name || name === 'board' ? 'the board' : name);
 });
+// What the shape on the screen was made from, in a sentence.
+function madeFrom(part) {
+  const s = shapes?.shapes[part.type] ?? shapes?.shapes[`${part.type} ${part.value}`];
+  if (!s) return 'Nothing is fitted here.';
+  if (s.from === 'drawing') return `Its shape is from the maker's drawing for ${s.number}: ${s.drawing}.`;
+  if (s.from === 'sister') return `Its shape is from the maker's drawing of a sister part: ${s.drawing}.`;
+  return 'Its shape is a stand-in: no drawing of this part has been read.';
+}
 function isShown(o) { for (let p = o; p; p = p.parent) if (!p.visible) return false; return true; }
 function show(name) {
   list.style.display = 'none';
@@ -358,7 +368,7 @@ function show(name) {
   if (part) {
     html += `<h2>${esc(designator)} <span class="muted">${esc(part.type)} ${esc(part.value)}</span></h2>
       <div class="order">${esc(part.maker)} ${esc(part.number)} <span class="mark" title="K known, E estimated, ? a guess">${esc(part.mark)}</span></div>
-      <div class="muted">${esc(part.about)}</div><div class="muted">Stands ${part.tall} mm above the board.</div>`;
+      <div class="muted">${esc(part.about)}</div><div class="muted">Stands ${part.tall} mm above the board. ${esc(madeFrom(part))}</div>`;
   } else if (thing) {
     html += `<h2>${esc(name)}</h2><div class="muted">${esc(thing.what)}</div>`;
   } else {
@@ -413,17 +423,91 @@ window.viewer = { renderer, scene, camera, controls };
 const subtitle = document.getElementById('subtitle');
 const said_before = subtitle.textContent;
 subtitle.textContent = 'the board is on its way…';
-const askBoard = () => glb(file('board-view')).catch(() => null).then(board => {
+// Every finish but the board's two faces goes into one mesh, so that all the parts take one draw call: each corner points
+// at its finish in a small table of colours, and in another of how rough and how metal each is.
+function gather(root) {
+  root.updateMatrixWorld(true);
+  const all = [];
+  root.traverse(o => { if (o.isMesh && !o.material.name.startsWith('board ')) all.push(o); });
+  const finishes = [...new Set(all.map(o => o.material))];
+  const count = (f) => all.reduce((n, o) => n + f(o), 0);
+  const corners = count(o => o.geometry.attributes.position.count);
+  const at = new Float32Array(corners * 3), to = new Float32Array(corners * 3), uv = new Float32Array(corners * 2);
+  const index = new Uint32Array(count(o => o.geometry.index.count));
+  const parts = [];
+  const v = new THREE.Vector3(), turn = new THREE.Matrix3();
+  let c = 0, i = 0;
+  for (const o of all) {
+    const { position, normal } = o.geometry.attributes, from = o.geometry.index, first = c;
+    turn.getNormalMatrix(o.matrixWorld);
+    const u = (finishes.indexOf(o.material) + 0.5) / finishes.length;
+    for (let k = 0; k < position.count; k++, c++) {
+      v.fromBufferAttribute(position, k).applyMatrix4(o.matrixWorld).toArray(at, c * 3);
+      v.fromBufferAttribute(normal, k).applyMatrix3(turn).normalize().toArray(to, c * 3);
+      uv[c * 2] = u; uv[c * 2 + 1] = 0.5;
+    }
+    for (const [name, start, n] of o.userData.parts ?? []) parts.push([name, start + i / 3, n]);
+    for (let k = 0; k < from.count; k++) index[i++] = first + from.getX(k);
+    o.removeFromParent();
+    o.geometry.dispose();
+  }
+  const table = f => {
+    const t = new THREE.DataTexture(new Float32Array(finishes.flatMap(f)), finishes.length, 1, THREE.RGBAFormat, THREE.FloatType);
+    t.needsUpdate = true;
+    return t;
+  };
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.BufferAttribute(at, 3));
+  geometry.setAttribute('normal', new THREE.BufferAttribute(to, 3));
+  geometry.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+  geometry.setIndex(new THREE.BufferAttribute(index, 1));
+  const surface = table(m => [0, Math.max(0.08, m.roughness * (1 - 0.5 * (m.userData.coat ?? 0))), m.metalness, 1]);
+  const mesh = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ map: table(m => [m.color.r, m.color.g, m.color.b, 1]), roughnessMap: surface, metalnessMap: surface, roughness: 1, metalness: 1, side: THREE.DoubleSide }));
+  mesh.name = 'parts';
+  mesh.userData.parts = parts;
+  root.add(mesh);
+}
+// The board's faces: a picture of the colour of each spot, and one of how rough and how metal it is.
+async function dress(root) {
+  // Decoded beside the page, not in it, and handed to the graphics chip one at a time, so that a turning view goes on.
+  const load = new THREE.ImageBitmapLoader();
+  load.setOptions({ colorSpaceConversion: 'none', premultiplyAlpha: 'none' });
+  const image = async url => { const t = new THREE.Texture(await load.loadAsync(url)); t.needsUpdate = true; return t; };
+  const frame = () => new Promise(go => requestAnimationFrame(go));
+  const faces = [];
+  root.traverse(o => { if (o.isMesh && o.material.name.startsWith('board ')) faces.push(o); });
+  await Promise.all(faces.map(async o => {
+    const side = o.material.name.slice(6);
+    const [colour, finish] = await Promise.all(['colour', 'finish'].map(w => image(`face-${side}-${w}.png`)));
+    colour.colorSpace = THREE.SRGBColorSpace;
+    for (const t of [colour, finish]) { t.flipY = false; t.anisotropy = 4; await frame(); renderer.initTexture(t); }
+    const { position } = o.geometry.attributes;
+    const uv = new Float32Array(position.count * 2), v = new THREE.Vector3();
+    o.updateWorldMatrix(true, false);
+    for (let k = 0; k < position.count; k++) {
+      v.fromBufferAttribute(position, k).applyMatrix4(o.matrixWorld);
+      uv[2 * k] = v.x / (box.width * mm); uv[2 * k + 1] = v.z / (box.height * mm);
+    }
+    o.geometry.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+    o.material = new THREE.MeshStandardMaterial({ map: colour, roughnessMap: finish, metalnessMap: finish, roughness: 1, metalness: 1 });
+  }));
+}
+const kicad = ask.board === 'kicad';
+const askBoard = () => glb(file(kicad ? 'board-kicad' : 'board-view')).then(async board => {
+  if (!kicad) { gather(board.scene); await dress(board.scene); }
+  return board;
+}).catch(e => { console.error(e); return null; }).then(board => {
   boardIn = true;
   subtitle.textContent = board ? said_before : 'the board did not load';
   if (board) {
-    // KiCad's board has its back face at height 0 and the board's own millimetres in x and depth.
+    // The board has its back face at height 0 and its own millimetres in x and depth.
     board.scene.position.y = box.below * mm;
     groups.board.add(board.scene);
     adopt(board.scene);
   }
   light(litNow);
   warm = 3;
+  if (board && ask.photo === '1') import('./photo.js').then(m => m.compare({ THREE, renderer, scene, camera, controls, groups, floor, box, holes: labels.holes, redraw: shade }));
   window.inside = true;
 });
 document.getElementById('title').textContent = 'Micro-inverter, 250 W';

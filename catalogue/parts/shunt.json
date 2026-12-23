@@ -36,7 +36,88 @@
    "0.635 mm",
    "K",
    "vishay-dale-wsl2512r0200fea, Datasheet p.1 table and part-number key (R0200 FEA); dimensions table"
-  ]
+  ],
+  "form": {
+   "family": "chip",
+   "basis": "drawing",
+   "look": "shunt",
+   "dims": {
+    "length": [
+     "6.35 mm",
+     "K",
+     "p. 2, Dimensions, row WSL2512, 0.007 to 0.5 ohm, L"
+    ],
+    "width": [
+     "3.18 mm",
+     "K",
+     "p. 2, Dimensions, row WSL2512, 0.007 to 0.5 ohm, W"
+    ],
+    "height": [
+     "0.635 mm",
+     "K",
+     "p. 2, Dimensions, row WSL2512, 0.007 to 0.5 ohm, H, over the terminals"
+    ],
+    "terminal": [
+     "0.762 mm",
+     "K",
+     "p. 2, Dimensions, row WSL2512, 0.007 to 0.5 ohm, T. T depends on the value; 20 mohm falls in the last row"
+    ],
+    "base_height": [
+     "0.15 mm",
+     "E",
+     "gap under the element: its underside is this far above the terminals' underside; scaled from the drawing against H. Its top is level with the terminals"
+    ],
+    "lid_length": [
+     "4.83 mm",
+     "E",
+     "the black coated element between the terminals, worked out: 6.35 - 2 x 0.762"
+    ],
+    "lid_width": [
+     "3.18 mm",
+     "E",
+     "the drawing shows the element as wide as the terminals"
+    ]
+   },
+   "finish": {
+    "body": "silicone, black",
+    "leads": "tin, matt"
+   },
+   "greatest": {
+    "grow_x": [
+     "0.127 mm",
+     "K",
+     "p. 2, Dimensions, row WSL2512, 0.007 to 0.5 ohm, L"
+    ],
+    "grow_z": [
+     "0.127 mm",
+     "K",
+     "p. 2, Dimensions, row WSL2512, 0.007 to 0.5 ohm, W"
+    ],
+    "height": [
+     "0.254 mm",
+     "K",
+     "p. 2, Dimensions, row WSL2512, 0.007 to 0.5 ohm, H, over the terminals"
+    ]
+   },
+   "marking": {
+    "lines": [],
+    "mark": "K",
+    "source": "p. 1 of the sheet: \"Per PCN-DR-00009-2022-REV-0, WSL marking will be removed effective March 1st, 2023\"; document 30327 (vishay-30327-pms-pmpmarking.pdf) p. 2 lists WSL2512 under \"Product without marking\". p. 3 of the sheet still says \"Silicone coating with ink print\", which is out of date"
+   },
+   "look_is": [
+    "black silicone coating, slightly rough, with faint cross ridges where the slots of the metal element show through; the underside is coated light grey on parts since 2023; leads: solid copper blocks, plated with bright-to-matt tin over nickel, full height of the part",
+    "K",
+    "p. 3, Welded construction; Vishay document 30327 p. 4, photos of an unmarked WSL, \"After\""
+   ],
+   "read": {
+    "number": "WSL2512R0200FEA",
+    "url": "https://www.vishay.com/docs/30100/wsl.pdf",
+    "revision": "Document 30100, revision 20-Nov-2026",
+    "drawing": "p. 2, Dimensions",
+    "on": "2026-12-22",
+    "shape": "made here from the figures; no maker 3D model was opened"
+   }
+  }
  },
  "sources": {
   "vishay-dale-wsl2512r0200fea": "https://www.vishay.com/docs/30100/wsl.pdf"

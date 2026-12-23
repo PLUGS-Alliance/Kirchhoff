@@ -50,7 +50,82 @@
    "20 mm",
    "K",
    "littelfuse-v14p150p, UltraMOV datasheet rev 04/07/17, ratings table and Product Dimensions table"
-  ]
+  ],
+  "form": {
+   "family": "disc",
+   "basis": "drawing",
+   "dims": {
+    "round": [
+     "17 mm",
+     "K",
+     "p. 8, Product Dimensions, 14 mm size, D max, its greatest, which is all that the sheet gives"
+    ],
+    "thick": [
+     "5.6 mm",
+     "K",
+     "p. 8, Product Dimensions, 14 mm size, E max for 130-320 V models, its greatest, which is all that the sheet gives"
+    ],
+    "pitch": [
+     "7.5 mm",
+     "K",
+     "p. 8, Product Dimensions, 14 mm size, e 6.5 to 8.5; 7.5 +/- 1 in the ordering notes"
+    ],
+    "lead_round": [
+     "0.81 mm",
+     "K",
+     "p. 8, Product Dimensions, 14 mm size, b; nom is the middle"
+    ],
+    "lead_offset": [
+     "2.5 mm",
+     "K",
+     "p. 8, Product Dimensions, 14 mm size, e1 for 130-320 V, between lead middles along the thickness; nom is the middle; zero only for the in-line option L3"
+    ],
+    "above": [
+     "20 mm",
+     "K",
+     "p. 8, Product Dimensions, 14 mm size, A max for 130-320 V: top of the disc to the end of the coating on the leads, its greatest, which is all that the sheet gives"
+    ],
+    "coat": [
+     "1.6 mm",
+     "E",
+     "scaled from the drawing on p. 8: the coating runs down each lead 0.09 of D below the disc; 3.0 is A max less D max"
+    ]
+   },
+   "finish": {
+    "body": "coat, red",
+    "leads": "tin, bright"
+   },
+   "greatest": {
+    "lead": [
+     "0.05 mm",
+     "K",
+     "p. 8, Product Dimensions, 14 mm size, b; nom is the middle"
+    ]
+   },
+   "marking": {
+    "lines": [
+     "P14P150"
+    ],
+    "finish": "ink, dark",
+    "tall": "2 mm",
+    "left_out": "the maker's mark and the date code",
+    "mark": "K",
+    "source": "p. 7, product marking for the phenolic option, shown for P20P230, with our branding P14P150 from the ratings table on p. 2; YYWW is the date code; 'LASER-branded' on p. 1. The Device Labeling row on p. 7 also names UL/CSA logos, which the phenolic drawing does not show."
+   },
+   "look_is": [
+    "bright red coating, glossy, smooth with rounded edges and a coated leg down each lead; leads: tinned copper-clad steel wire, bright",
+    "E",
+    "photo p. 1 of the series, and the same photo on Buerklin's page for V14P150P; neither says whether those parts have the epoxy or the phenolic coat. Lead material: p. 7 and the ordering notes (K)"
+   ],
+   "read": {
+    "number": "V14P150P",
+    "url": "https://www.farnell.com/datasheets/2363894.pdf",
+    "revision": "UltraMOV Varistor Series, revised 04/07/17 (Farnell's copy)",
+    "drawing": "Lead form options L1 and L3, p. 8",
+    "on": "2026-12-22",
+    "shape": "made here from the figures; no maker 3D model was opened"
+   }
+  }
  },
  "sources": {
   "littelfuse-v14p150p": "https://www.farnell.com/datasheets/2363894.pdf"

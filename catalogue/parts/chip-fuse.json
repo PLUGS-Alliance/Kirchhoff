@@ -38,7 +38,83 @@
    "0.6 mm",
    "E",
    "kicad-lands, the land's own height; no datasheet figure was read"
-  ]
+  ],
+  "form": {
+   "family": "chip",
+   "basis": "drawing",
+   "look": "fuse",
+   "dims": {
+    "length": [
+     "3.2 mm",
+     "K",
+     "p. 3, Dimensions, 3.200 +/-0.1778"
+    ],
+    "width": [
+     "1.63 mm",
+     "K",
+     "p. 3, Dimensions, 1.63 +0.10/-0.2"
+    ],
+    "height": [
+     "0.8179 mm",
+     "K",
+     "p. 3, Dimensions, 0.8179 +0.046/-0.076, over the terminals"
+    ],
+    "terminal": [
+     "0.52 mm",
+     "K",
+     "p. 3, Dimensions, 0.520 +/-0.200, side view; the terminal wraps all round, top and bottom alike"
+    ],
+    "terminal_top": [
+     "0.54 mm",
+     "E",
+     "scaled from the drawing: the inner edge bows out, about 0.50 at the sides and 0.54 at the middle"
+    ]
+   },
+   "finish": {
+    "body": "alumina",
+    "leads": "tin, matt",
+    "top": "alumina"
+   },
+   "greatest": {
+    "grow_x": [
+     "0.0889 mm",
+     "K",
+     "p. 3, Dimensions, 3.200 +/-0.1778"
+    ],
+    "grow_z": [
+     "0.05 mm",
+     "K",
+     "p. 3, Dimensions, 1.63 +0.10/-0.2"
+    ],
+    "height": [
+     "0.046 mm",
+     "K",
+     "p. 3, Dimensions, 0.8179 +0.046/-0.076, over the terminals"
+    ]
+   },
+   "marking": {
+    "lines": [
+     "H"
+    ],
+    "finish": "ink, olive",
+    "tall": "1 mm",
+    "mark": "K",
+    "source": "p. 3, Part Marking System, amp code 001. = H, and the second outline, drawn with an H. The green is E: p. 1 photo shows the 1.75 A letter L in green, and the sister 437A sheet (littelfuse-437A-farnell-3741320.pdf) shows an H in green"
+   },
+   "look_is": [
+    "white ceramic top and sides; the underside carries a coloured glass coat over the element, green on the low ratings, not seen once fitted; leads: silver-white tin over nickel and silver, wrapped round each end, inner edge gently bowed",
+    "K",
+    "p. 1 photo; p. 3 materials: advanced ceramic, Ag / Ni / Sn"
+   ],
+   "read": {
+    "number": "0437001.WR",
+    "url": "https://www.farnell.com/datasheets/2722487.pdf (Littelfuse's sheet, held by Farnell; littelfuse.com refused the download)",
+    "revision": "437 Series, revised 12/14/17",
+    "drawing": "p. 3, Dimensions",
+    "on": "2026-12-22",
+    "shape": "made here from the figures; no maker 3D model was opened"
+   }
+  }
  },
  "sources": {
   "littelfuse-0437001-wr": "https://www.littelfuse.com/products/fuses-overcurrent-protection/fuses/surface-mount-fuses/thin-film-chip-fuses/437/0437001",

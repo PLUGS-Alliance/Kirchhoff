@@ -40,7 +40,94 @@
    "1.2 mm",
    "K",
    "qst-txc-group-qt532g-8-000mahe-t, QT532G datasheet Rev 1.04, p.1 features and p.2 ordering information"
-  ]
+  ],
+  "form": {
+   "family": "chip",
+   "basis": "drawing",
+   "look": "crystal",
+   "dims": {
+    "length": [
+     "5 mm",
+     "K",
+     "p. 2, Dimensions, top view"
+    ],
+    "width": [
+     "3.2 mm",
+     "K",
+     "p. 2, Dimensions, top view"
+    ],
+    "height": [
+     "1.2 mm",
+     "K",
+     "p. 2, Dimensions, side view, whole"
+    ],
+    "terminal": [
+     "1.3 mm",
+     "E",
+     "worked out: (5.0 - 2.4) / 2; the 2.4 between the pads is K, bottom view"
+    ],
+    "terminal_wide": [
+     "2 mm",
+     "K",
+     "p. 2, Dimensions, bottom view"
+    ],
+    "base_height": [
+     "0.65 mm",
+     "E",
+     "side view, its share of the 1.2"
+    ],
+    "lid_length": [
+     "4.6 mm",
+     "E",
+     "top view, scaled from the drawing against 5.0 and 3.2"
+    ],
+    "lid_width": [
+     "2.8 mm",
+     "E",
+     "top view, scaled from the drawing against 5.0 and 3.2"
+    ]
+   },
+   "finish": {
+    "body": "ceramic, dark",
+    "leads": "gold",
+    "lid": "ceramic, dark"
+   },
+   "greatest": {
+    "grow_x": [
+     "0.075 mm",
+     "K",
+     "p. 2, Dimensions, top view"
+    ],
+    "grow_z": [
+     "0.075 mm",
+     "K",
+     "p. 2, Dimensions, top view"
+    ],
+    "height": [
+     "0.15 mm",
+     "K",
+     "p. 2, Dimensions, side view, whole"
+    ]
+   },
+   "marking": {
+    "lines": [],
+    "mark": "?",
+    "source": "the sheet has no marking section; such parts usually carry the frequency and a date code"
+   },
+   "look_is": [
+    "ceramic base with a flat ceramic lid sealed on by a thin line of glass; no metal lid. Colours are not given; parts sealed this way are usually near-black ceramic with a dark glass line; leads: metal pads on the underside that climb the end notches; the plating is not named (usually gold)",
+    "K",
+    "p. 1, \"Glass sealing, ceramic SMD package\"; that the lid is ceramic follows from the glass seal and is E"
+   ],
+   "read": {
+    "number": "QT532G-8.000MAHE-T",
+    "url": "https://www.farnell.com/datasheets/3959326.pdf",
+    "revision": "QT532G Rev. 1.04",
+    "drawing": "p. 2, Dimensions",
+    "on": "2026-12-22",
+    "shape": "made here from the figures; no maker 3D model was opened"
+   }
+  }
  },
  "sources": {
   "qst-txc-group-qt532g-8-000mahe-t": "https://www.farnell.com/datasheets/3959326.pdf"

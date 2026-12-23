@@ -5,7 +5,7 @@ import { readFileSync, existsSync, mkdirSync } from 'node:fs';
 import { join, extname } from 'node:path';
 const [folder, out] = process.argv.slice(2);
 mkdirSync(out, { recursive: true });
-const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.glb': 'model/gltf-binary', '.ttf': 'font/ttf' };
+const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.glb': 'model/gltf-binary', '.ttf': 'font/ttf', '.png': 'image/png' };
 const shots = [
   ['closed', 'view=iso&open=0'],
   ['open', 'view=iso&open=1'],

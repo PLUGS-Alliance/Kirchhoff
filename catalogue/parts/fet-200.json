@@ -39,7 +39,174 @@
    "4.3 mm",
    "K",
    "infineon-ipb107n20n3gatma1, Infineon part page (OPN IPB107N20N3GATMA1, status active); datasheet Rev 2.3 p.9 outline"
-  ]
+  ],
+  "form": {
+   "family": "tab",
+   "basis": "drawing",
+   "turns": "1",
+   "tab_pin": "2",
+   "dims": {
+    "body_long": [
+     "8.98 mm",
+     "K",
+     "p. 9, PG-TO263-3, D, plastic from the tab side to the lead side (nom = middle of min and max)"
+    ],
+    "body_wide": [
+     "10.055 mm",
+     "K",
+     "p. 9, PG-TO263-3, E (nom = middle of min and max)"
+    ],
+    "height": [
+     "4.435 mm",
+     "K",
+     "p. 9, PG-TO263-3, A (nom = middle of min and max)"
+    ],
+    "overall": [
+     "15.245 mm",
+     "K",
+     "p. 9, PG-TO263-3, H, tab edge to lead tips (nom = middle of min and max)"
+    ],
+    "pitch": [
+     "2.54 mm",
+     "K",
+     "p. 9, PG-TO263-3, e; the two leads are e1 5.08 apart"
+    ],
+    "lead_wide": [
+     "0.75 mm",
+     "K",
+     "p. 9, PG-TO263-3, b (nom = middle of min and max)"
+    ],
+    "lead_wide_top": [
+     "1.05 mm",
+     "K",
+     "p. 9, PG-TO263-3, b2 (nom = middle of min and max)"
+    ],
+    "lead_wide_top_long": [
+     "2.13 mm",
+     "E",
+     "p. 9, PG-TO263-3, length of the wide part from the body, scaled from the drawing"
+    ],
+    "tab_wide": [
+     "10.055 mm",
+     "E",
+     "p. 9, PG-TO263-3, no figure of its own: drawn as wide as the body, E"
+    ],
+    "lead_thick": [
+     "0.49 mm",
+     "K",
+     "p. 9, PG-TO263-3, c (nom = middle of min and max)"
+    ],
+    "tab_thick": [
+     "1.285 mm",
+     "K",
+     "p. 9, PG-TO263-3, c2 (nom = middle of min and max)"
+    ],
+    "foot": [
+     "2.645 mm",
+     "K",
+     "p. 9, PG-TO263-3, L (nom = middle of min and max)"
+    ],
+    "tab_out": [
+     "1.15 mm",
+     "K",
+     "p. 9, PG-TO263-3, L1 (nom = middle of min and max)"
+    ],
+    "pad_long": [
+     "7.5 mm",
+     "K",
+     "p. 9, PG-TO263-3, D1, from the tab's outer edge (nom = middle of min and max)"
+    ],
+    "pad_wide": [
+     "7.55 mm",
+     "K",
+     "p. 9, PG-TO263-3, E1 (nom = middle of min and max)"
+    ],
+    "stub_out": [
+     "1.39 mm",
+     "K",
+     "p. 9, PG-TO263-3, L2, the cut-off middle lead (nom = middle of min and max)"
+    ],
+    "stub_wide": [
+     "0.73 mm",
+     "E",
+     "p. 9, PG-TO263-3, the cut-off middle lead, scaled from the drawing"
+    ],
+    "lead_exit": [
+     "2.67 mm",
+     "E",
+     "p. 9, PG-TO263-3, middle of the lead above the tab face where it leaves the body, scaled from the drawing"
+    ],
+    "top_inset_side": [
+     "0.53 mm",
+     "E",
+     "p. 9, PG-TO263-3, top face in from each side, scaled from the drawing"
+    ],
+    "top_inset_tab": [
+     "0.5 mm",
+     "E",
+     "p. 9, PG-TO263-3, top face in from the tab side, scaled from the drawing"
+    ],
+    "top_inset_leads": [
+     "0.13 mm",
+     "E",
+     "p. 9, PG-TO263-3, top face in from the lead side, scaled from the drawing"
+    ],
+    "dimple_round": [
+     "1.5 mm",
+     "E",
+     "p. 1 photo: shallow round ejector mark on the top, scaled from the photo"
+    ],
+    "dimple_from_leads": [
+     "1.9 mm",
+     "E",
+     "p. 1 photo: its centre from the lead side, mid-width, scaled from the photo"
+    ]
+   },
+   "finish": {
+    "body": "epoxy",
+    "leads": "tin, matt"
+   },
+   "greatest": {
+    "grow_z": [
+     "0.1275 mm",
+     "K",
+     "p. 9, PG-TO263-3, E (nom = middle of min and max)"
+    ],
+    "grow_x": [
+     "0.235 mm",
+     "K",
+     "p. 9, PG-TO263-3, D, plastic from the tab side to the lead side (nom = middle of min and max)"
+    ],
+    "height": [
+     "0.135 mm",
+     "K",
+     "p. 9, PG-TO263-3, A (nom = middle of min and max)"
+    ]
+   },
+   "marking": {
+    "lines": [
+     "107N20N"
+    ],
+    "finish": "laser",
+    "tall": "1.2 mm",
+    "left_out": "the maker's logo and the date and lot codes",
+    "mark": "K",
+    "source": "p. 1, type and marking table"
+   },
+   "look_is": [
+    "black epoxy, matt; leads: matt tin",
+    "E",
+    "p. 1: \"Pb-free lead plating\"; colour from the photo on p. 1"
+   ],
+   "read": {
+    "number": "IPB107N20N3GATMA1",
+    "url": "https://www.infineon.com/dgdl/Infineon-IPP_I_110N20N3G_IPB107N20N3G-DS-v02_03-en.pdf?fileId=db3a3043243b5f170124968e7d1f18e7",
+    "revision": "Rev 2.3, 2011-07-14",
+    "drawing": "PG-TO263-3, Z8B00003324 rev 01, p. 9",
+    "on": "2026-12-22",
+    "shape": "made here from the figures; no maker 3D model was opened"
+   }
+  }
  },
  "sources": {
   "infineon-ipb107n20n3gatma1": "https://www.infineon.com/part/IPB107N20N3-G"

@@ -16,7 +16,7 @@ impl Prim {
         Prim { material, pos: Vec::new(), nor: Vec::new(), idx: Vec::new() }
     }
 
-    fn vertex(&mut self, at: P, n: P) -> u32 {
+    pub fn vertex(&mut self, at: P, n: P) -> u32 {
         let k = (self.pos.len() / 3) as u32;
         self.pos.push(at.x);
         self.pos.push(at.y);
@@ -33,7 +33,7 @@ impl Prim {
     }
 
     /// One triangle, turned to face `n`.
-    fn triangle(&mut self, a: u32, b: u32, c: u32, n: P) {
+    pub fn triangle(&mut self, a: u32, b: u32, c: u32, n: P) {
         let face = cross(sub(self.at(b), self.at(a)), sub(self.at(c), self.at(a)));
         self.idx.push(a);
         if dot(face, n) >= 0.0 {
@@ -46,7 +46,7 @@ impl Prim {
     }
 
     /// A flat face with four corners in order round it.
-    fn quad(&mut self, a: P, b: P, c: P, d: P, n: P) {
+    pub fn quad(&mut self, a: P, b: P, c: P, d: P, n: P) {
         let i = self.vertex(a, n);
         let j = self.vertex(b, n);
         let k = self.vertex(c, n);

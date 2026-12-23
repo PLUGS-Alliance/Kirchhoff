@@ -40,7 +40,169 @@
    "2.16 mm",
    "K",
    "infineon-ipd60r180p7atma1, Infineon part page (OPN IPD60R180P7ATMA1, active); datasheet Rev 2.5 p.12 outline PG-TO252-3-U02"
-  ]
+  ],
+  "form": {
+   "family": "tab",
+   "basis": "drawing",
+   "turns": "0",
+   "tab_pin": "2",
+   "dims": {
+    "body_long": [
+     "6.095 mm",
+     "K",
+     "p. 12, PG-TO252-3-U02, D (nom = middle of min and max)"
+    ],
+    "body_wide": [
+     "6.54 mm",
+     "K",
+     "p. 12, PG-TO252-3-U02, E (nom = middle of min and max)"
+    ],
+    "height": [
+     "2.285 mm",
+     "K",
+     "p. 12, PG-TO252-3-U02, A (nom = middle of min and max)"
+    ],
+    "overall": [
+     "9.94 mm",
+     "K",
+     "p. 12, PG-TO252-3-U02, H (nom = middle of min and max)"
+    ],
+    "pitch": [
+     "2.29 mm",
+     "K",
+     "p. 12, PG-TO252-3-U02, e; the outer leads are e1 4.57 apart"
+    ],
+    "lead_wide": [
+     "0.765 mm",
+     "K",
+     "p. 12, PG-TO252-3-U02, b (nom = middle of min and max)"
+    ],
+    "lead_wide_top": [
+     "0.9 mm",
+     "K",
+     "p. 12, PG-TO252-3-U02, b1, a short wider bulge, not the whole top part (nom = middle of min and max)"
+    ],
+    "bulge_from": [
+     "0.41 mm",
+     "E",
+     "p. 12, PG-TO252-3-U02, bulge starts this far from the body, scaled from the drawing"
+    ],
+    "bulge_to": [
+     "1.03 mm",
+     "E",
+     "p. 12, PG-TO252-3-U02, bulge ends this far from the body, scaled from the drawing"
+    ],
+    "tab_wide": [
+     "5.225 mm",
+     "K",
+     "p. 12, PG-TO252-3-U02, b2 (nom = middle of min and max)"
+    ],
+    "lead_thick": [
+     "0.535 mm",
+     "K",
+     "p. 12, PG-TO252-3-U02, c (nom = middle of min and max)"
+    ],
+    "tab_thick": [
+     "0.69 mm",
+     "K",
+     "p. 12, PG-TO252-3-U02, c1 (nom = middle of min and max)"
+    ],
+    "foot": [
+     "1.48 mm",
+     "K",
+     "p. 12, PG-TO252-3-U02, L (nom = middle of min and max)"
+    ],
+    "tab_out": [
+     "1.08 mm",
+     "K",
+     "p. 12, PG-TO252-3-U02, L1 (nom = middle of min and max)"
+    ],
+    "pad_long": [
+     "5.43 mm",
+     "K",
+     "p. 12, PG-TO252-3-U02, D1, from the tab's outer edge (nom = middle of min and max)"
+    ],
+    "pad_wide": [
+     "4.91 mm",
+     "K",
+     "p. 12, PG-TO252-3-U02, E1 (nom = middle of min and max)"
+    ],
+    "stub_out": [
+     "0.765 mm",
+     "K",
+     "p. 12, PG-TO252-3-U02, L2, the cut-off middle lead (nom = middle of min and max)"
+    ],
+    "stub_wide": [
+     "0.76 mm",
+     "E",
+     "p. 12, PG-TO252-3-U02, middle stub; it widens to 1.0 for its last 0.25, scaled from the drawing"
+    ],
+    "lead_exit": [
+     "1.17 mm",
+     "E",
+     "p. 12, PG-TO252-3-U02, middle of the lead above the tab face where it leaves the body, scaled from the drawing"
+    ],
+    "top_inset_side": [
+     "0.21 mm",
+     "E",
+     "p. 12, PG-TO252-3-U02, top face in from each side, scaled from the drawing"
+    ],
+    "top_inset_tab": [
+     "0.12 mm",
+     "E",
+     "p. 12, PG-TO252-3-U02, top face in from the tab side; the side view shows 0.17, scaled from the drawing"
+    ],
+    "top_inset_leads": [
+     "0.08 mm",
+     "E",
+     "p. 12, PG-TO252-3-U02, top face in from the lead side, scaled from the drawing"
+    ]
+   },
+   "finish": {
+    "body": "epoxy",
+    "leads": "tin, matt"
+   },
+   "greatest": {
+    "grow_x": [
+     "0.095 mm",
+     "K",
+     "p. 12, PG-TO252-3-U02, E (nom = middle of min and max)"
+    ],
+    "grow_z": [
+     "0.0625 mm",
+     "K",
+     "p. 12, PG-TO252-3-U02, D (nom = middle of min and max)"
+    ],
+    "height": [
+     "0.125 mm",
+     "K",
+     "p. 12, PG-TO252-3-U02, A (nom = middle of min and max)"
+    ]
+   },
+   "marking": {
+    "lines": [
+     "60R180P7"
+    ],
+    "finish": "laser",
+    "tall": "0.8 mm",
+    "left_out": "the maker's logo and the date and lot codes",
+    "mark": "K",
+    "source": "p. 1, type and marking table"
+   },
+   "look_is": [
+    "black epoxy, matt; leads: matt tin",
+    "E",
+    "colour from the photo on p. 1; finish not stated"
+   ],
+   "read": {
+    "number": "IPD60R180P7ATMA1",
+    "url": "https://www.infineon.com/assets/row/public/documents/24/49/infineon-ipd60r180p7-datasheet-cn.pdf",
+    "revision": "Rev 2.5, 2022-01-25 (Chinese edition; the table matches the English Rev 2.5 text already on this laptop)",
+    "drawing": "PG-TO252-3-U02 rev 01, 23.11.2021, p. 12",
+    "on": "2026-12-22",
+    "shape": "made here from the figures; no maker 3D model was opened"
+   }
+  }
  },
  "sources": {
   "infineon-ipd60r180p7atma1": "https://www.infineon.com/part/IPD60R180P7"

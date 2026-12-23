@@ -1,0 +1,20 @@
+load("@rattle//bazel:rules.bzl", "rattle_library", "rattle_test")
+
+# The shapes of real parts, made from the figures on their makers' drawings, and the check that a shape sits on its land.
+rattle_library(
+    name = "shape",
+    visibility = ["//visibility:public"],
+    deps = [
+        "//device",
+        "//json",
+        "//units",
+        "@rattle//library/std",
+    ],
+)
+
+# Faults planted in sound lands: a land drawn in a mirror, turned, short of a pad, with small pads, at another pitch.
+rattle_test(
+    name = "shape_test",
+    size = "small",
+    crate = ":shape",
+)

@@ -73,7 +73,95 @@
    "6.35 mm",
    "E",
    "littelfuse-215, page 4: a 5.7 mm end cap whose axis stands 3.5 mm above the board on its bent leads, as the shape draws it"
-  ]
+  ],
+  "form": {
+   "family": "axial",
+   "basis": "drawing",
+   "look": "fuse",
+   "dims": {
+    "body_long": [
+     "21.5 mm",
+     "K",
+     "p. 4, axial drawing for 0215001.XEP to 0215020.XEP, over the outer caps"
+    ],
+    "body_round": [
+     "4.3 mm",
+     "E",
+     "scaled from the cartridge drawing on p. 4: the ceramic tube is 0.82 of the 5.2 cap"
+    ],
+    "lead_round": [
+     "0.65 mm",
+     "K",
+     "p. 4, axial drawing for 0215001.XEP to 0215020.XEP, ratings up to 6.3 A"
+    ],
+    "cap_round": [
+     "5.5 mm",
+     "K",
+     "p. 4, axial drawing for 0215001.XEP to 0215020.XEP, outer (lead) cap, the greatest diameter"
+    ],
+    "cap_inner_round": [
+     "5.2 mm",
+     "E",
+     "p. 4, cap of the leadless cartridge, 5.2 +0.1/-0.2; the axial drawing shows the lead cap outside it"
+    ],
+    "cap_long": [
+     "5.85 mm",
+     "E",
+     "worked out: the cartridge's cap, 5.1 +/- 0.6 (p. 4), plus the 0.75 mm that the lead cap adds at each end; the axial drawing scales to 6.1"
+    ],
+    "cap_outer_long": [
+     "3.1 mm",
+     "E",
+     "scaled from the axial drawing on p. 4: length of the wider outer cap; the step down to the inner cap is here"
+    ],
+    "pitch_least": [
+     "24.15 mm",
+     "E",
+     "worked out from K figures: body_long + 2 x 1.0 + one lead diameter; 25.2 clears the longest fuse, so 25.4 is the first usual pitch that suits every one"
+    ],
+    "off_board": [
+     "1.5 mm",
+     "K",
+     "p. 3, PCB mounting: at least 1.5 mm recommended between the board and the fuse cap, its least, which is all that the sheet gives"
+    ]
+   },
+   "finish": {
+    "body": "ceramic, white",
+    "caps": "nickel",
+    "leads": "tin, bright"
+   },
+   "greatest": {
+    "grow_x": [
+     "0.5 mm",
+     "K",
+     "p. 4, axial drawing for 0215001.XEP to 0215020.XEP, over the outer caps"
+    ],
+    "lead": [
+     "0.05 mm",
+     "K",
+     "p. 4, axial drawing for 0215001.XEP to 0215020.XEP, ratings up to 6.3 A"
+    ]
+   },
+   "marking": {
+    "lines": [],
+    "left_out": "the words pressed into the caps, which the sheet does not give",
+    "mark": "E",
+    "source": "p. 2, Product Marking: 'Cap 1: Brand logo, current and voltage ratings; Cap 2: Agency approval markings' (K). The exact words are not given (E). 'moulded' here means pressed into the metal: the photo on p. 1 shows it on the inner caps, running round them; the white tube is plain."
+   },
+   "look_is": [
+    "white ceramic tube, matt, between two shiny nickel-plated brass caps; each end has a wider outer cap over the inner one, so a step shows; leads: tin-plated copper, bright",
+    "K",
+    "p. 2, Materials; photo p. 1"
+   ],
+   "read": {
+    "number": "021506.3MXEP",
+    "url": "https://www.farnell.com/datasheets/2290195.pdf",
+    "revision": "215 Series, revised 01/12/17 (Farnell's copy; Littelfuse's own site refused the download)",
+    "drawing": "Dimensions, p. 4; lead forming and mounting, p. 3",
+    "on": "2026-12-22",
+    "shape": "made here from the figures; no maker 3D model was opened"
+   }
+  }
  },
  "sources": {
   "littelfuse-215": "https://www.littelfuse.com/~/media/electronics/datasheets/fuses/littelfuse_fuse_215_datasheet.pdf.pdf"

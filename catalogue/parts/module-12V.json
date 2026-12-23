@@ -51,7 +51,244 @@
    "10.5 mm",
    "K",
    "traco-power-thm-3-4812wi, THM 3WI datasheet: dimensions and pinning; model page tracopower.com/model/thm-3-4812wi (Active)"
-  ]
+  ],
+  "form": {
+   "family": "solids",
+   "basis": "drawing",
+   "solids": [
+    {
+     "what": "case",
+     "form": "box",
+     "from": [
+      "-15.9 mm",
+      "-10.15 mm",
+      "0 mm"
+     ],
+     "to": [
+      "15.9 mm",
+      "10.15 mm",
+      "10.5 mm"
+     ],
+     "finish": "plastic, black",
+     "edge": "0.35 mm"
+    },
+    {
+     "what": "label, its dark blue half",
+     "form": "box",
+     "from": [
+      "-14.4 mm",
+      "0.3 mm",
+      "10.4 mm"
+     ],
+     "to": [
+      "14.4 mm",
+      "8.9 mm",
+      "10.55 mm"
+     ],
+     "finish": "label, dark blue",
+     "edge": "0.02 mm"
+    },
+    {
+     "what": "label, its magenta half",
+     "form": "box",
+     "from": [
+      "-14.4 mm",
+      "-8.9 mm",
+      "10.4 mm"
+     ],
+     "to": [
+      "14.4 mm",
+      "0.3 mm",
+      "10.55 mm"
+     ],
+     "finish": "label, magenta",
+     "edge": "0.02 mm"
+    },
+    {
+     "what": "white dot of pin 1",
+     "form": "cylinder",
+     "axis": "z",
+     "centre": [
+      "13.3 mm",
+      "-8 mm",
+      "10.55 mm"
+     ],
+     "diameter": "0.7 mm",
+     "length": "0.02 mm",
+     "finish": "ink, white",
+     "edge": "0 mm"
+    }
+   ],
+   "pins_at": [
+    {
+     "pin": "2",
+     "at": [
+      "11.36 mm",
+      "-7.62 mm"
+     ],
+     "round": "0.6 mm",
+     "from": "0.2 mm",
+     "finish": "tin, bright"
+    },
+    {
+     "pin": "22",
+     "at": [
+      "8.82 mm",
+      "7.62 mm"
+     ],
+     "round": "0.6 mm",
+     "from": "0.2 mm",
+     "finish": "tin, bright"
+    },
+    {
+     "pin": "23",
+     "at": [
+      "11.36 mm",
+      "7.62 mm"
+     ],
+     "round": "0.6 mm",
+     "from": "0.2 mm",
+     "finish": "tin, bright"
+    },
+    {
+     "pin": "16",
+     "at": [
+      "-6.42 mm",
+      "7.62 mm"
+     ],
+     "round": "0.6 mm",
+     "from": "0.2 mm",
+     "finish": "tin, bright"
+    },
+    {
+     "pin": "14",
+     "at": [
+      "-11.5 mm",
+      "7.62 mm"
+     ],
+     "round": "0.6 mm",
+     "from": "0.2 mm",
+     "finish": "tin, bright"
+    }
+   ],
+   "faces": [
+    {
+     "at": [
+      "0 mm",
+      "0.3 mm",
+      "10.55 mm"
+     ],
+     "looks": "up, about",
+     "wide": "29 mm",
+     "tall": "21 mm"
+    }
+   ],
+   "dims": {
+    "body_length": [
+     "31.8 mm",
+     "K",
+     "p. 5, 'Standard pinning'"
+    ],
+    "body_width": [
+     "20.3 mm",
+     "K",
+     "p. 5, 'Standard pinning'"
+    ],
+    "body_height": [
+     "10.5 mm",
+     "K",
+     "p. 5, 'Standard pinning'"
+    ],
+    "pin_length": [
+     "3.8 mm",
+     "K",
+     "p. 5, 'Standard pinning'"
+    ],
+    "pin_round": [
+     "0.6 mm",
+     "K",
+     "p. 5, 'Standard pinning'"
+    ],
+    "pin_step": [
+     "2.54 mm",
+     "K",
+     "p. 5, 'Standard pinning'"
+    ],
+    "rows_apart": [
+     "15.24 mm",
+     "K",
+     "p. 5, 'Standard pinning'"
+    ],
+    "first_place_from_end": [
+     "2 mm",
+     "K",
+     "p. 5, 'Standard pinning', place of pin 1/24"
+    ],
+    "row_from_side": [
+     "2.54 mm",
+     "K",
+     "p. 5, 'Standard pinning'"
+    ],
+    "standoff": [
+     "0 mm",
+     "K",
+     "no feet or gap drawn"
+    ],
+    "side_lean": [
+     "0.3 mm",
+     "?",
+     "by eye from the photo"
+    ]
+   },
+   "greatest": {
+    "height": [
+     "0.5 mm",
+     "K",
+     "p. 5, 'Standard pinning'"
+    ],
+    "grow_x": [
+     "0.25 mm",
+     "K",
+     "p. 5, 'Standard pinning'"
+    ],
+    "grow_z": [
+     "0.25 mm",
+     "K",
+     "p. 5, 'Standard pinning'"
+    ],
+    "lead": [
+     "0.1 mm",
+     "K",
+     "p. 5, 'Standard pinning'"
+    ]
+   },
+   "marking": {
+    "lines": [
+     "TRACO POWER",
+     "In: 18 - 75 VDC",
+     "Out: 12 VDC / 250 mA",
+     "THM 3-4812WI"
+    ],
+    "finish": "ink, white",
+    "tall": "2 mm",
+    "left_out": "the approval mark and the maker's coloured block",
+    "mark": "E",
+    "source": "photo p. 1 shows THM 3-2412WI with 'In: 9 - 36 VDC'; this model's figures from the table"
+   },
+   "look_is": [
+    "black plastic case, matt, UL 94 V-0, silicone potting; printed label on top; leads: matt tin over nickel on copper",
+    "K",
+    "p. 4 materials; label from the photo, p. 1"
+   ],
+   "read": {
+    "number": "THM 3-4812WI",
+    "url": "https://www.tracopower.com/sites/default/files/products/datasheets/thm3wi_datasheet.pdf",
+    "revision": "Rev. October 8, 2026",
+    "drawing": "p. 5, 'Outline Dimensions', standard pinning (bottom view)",
+    "on": "2026-12-22",
+    "shape": "made here from the figures; no maker 3D model was opened"
+   }
+  }
  },
  "sources": {
   "traco-power-thm-3-4812wi": "https://www.tracopower.com/sites/default/files/products/datasheets/thm3wi_datasheet.pdf"

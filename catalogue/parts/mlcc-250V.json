@@ -42,7 +42,73 @@
    "2 mm",
    "K",
    "tdk-c3225x7r2e104m200ae, TDK Product Center part page: status Production (NRND)"
-  ]
+  ],
+  "form": {
+   "family": "chip",
+   "basis": "drawing",
+   "look": "mlcc",
+   "dims": {
+    "length": [
+     "3.2 mm",
+     "K",
+     "p. 1, Length (L) 3.20 +0.50/-0.40"
+    ],
+    "width": [
+     "2.5 mm",
+     "K",
+     "p. 1, Width (W)"
+    ],
+    "height": [
+     "2 mm",
+     "K",
+     "p. 1, Thickness (T) 2.00 +0.30/-0.20"
+    ],
+    "terminal": [
+     "0.5 mm",
+     "E",
+     "least 0.20 is K: p. 1, Terminal Width (B) 0.20 min. The 0.5 is E: KEMET C1003 (20-Feb-2025) p. 3, EIA 1210: bandwidth 0.50 +/-0.25; a sister part, for a natural-looking band."
+    ]
+   },
+   "finish": {
+    "body": "ceramic, tan",
+    "leads": "tin, matt"
+   },
+   "greatest": {
+    "grow_x": [
+     "0.25 mm",
+     "K",
+     "p. 1, Length (L) 3.20 +0.50/-0.40"
+    ],
+    "grow_z": [
+     "0.15 mm",
+     "K",
+     "p. 1, Width (W)"
+    ],
+    "height": [
+     "0.3 mm",
+     "K",
+     "p. 1, Thickness (T) 2.00 +0.30/-0.20"
+    ]
+   },
+   "marking": {
+    "lines": [],
+    "mark": "E",
+    "source": "TDK's sheet and catalogue pages mention no marking and draw the part blank; Vishay's April 2018 notice names MLCCs among the parts that go unmarked. TDK does not say it in words."
+   },
+   "look_is": [
+    "plain ceramic block, matt brown-grey (TDK's own picture), edges slightly rounded; leads: matt tin caps over five faces at each end; this is TDK's soft-termination type (a resin layer under the plating), which looks the same from outside",
+    "E",
+    "colour from the example picture on the sheet; layers Sn, Ni, Cu in \"Product structure\", TDK mid-voltage catalogue p. 3"
+   ],
+   "read": {
+    "number": "C3225X7R2E104M200AE",
+    "url": "https://static.datasheets.com/doc/10170804-tdk-c3225x7r2e104m200ae-ds.pdf (TDK's sheet, held by a distributor site; product.tdk.com refused the download)",
+    "revision": "TDK sheet created 26 May 2020",
+    "drawing": "p. 1, Size table and outline",
+    "on": "2026-12-22",
+    "shape": "made here from the figures; no maker 3D model was opened"
+   }
+  }
  },
  "sources": {
   "tdk-c3225x7r2e104m200ae": "https://product.tdk.com/en/search/capacitor/ceramic/mlcc/info?part_no=C3225X7R2E104M200AE"

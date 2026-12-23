@@ -8,6 +8,7 @@ rattle_binary(
         "//device",
         "//drawing",
         "//json",
+        "//shape",
         "//units",
         "@rattle//library/std",
     ],

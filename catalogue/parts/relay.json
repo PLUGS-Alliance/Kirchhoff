@@ -37,7 +37,328 @@
    "15.7 mm",
    "K",
    "omron-g2rl-1a-e-cv-dc12, G2RL datasheet: ordering information and dimensions"
-  ]
+  ],
+  "form": {
+   "family": "solids",
+   "basis": "drawing",
+   "solids": [
+    {
+     "what": "case",
+     "form": "prism",
+     "axis": "y",
+     "points": [
+      [
+       "-14.8 mm",
+       "0.5 mm"
+      ],
+      [
+       "14 mm",
+       "0.5 mm"
+      ],
+      [
+       "14 mm",
+       "14.5 mm"
+      ],
+      [
+       "13 mm",
+       "15.5 mm"
+      ],
+      [
+       "-14.8 mm",
+       "15.5 mm"
+      ]
+     ],
+     "from": "-6.25 mm",
+     "to": "6.25 mm",
+     "finish": "plastic, black",
+     "edge": "0.35 mm"
+    },
+    {
+     "what": "foot, coil end",
+     "form": "box",
+     "from": [
+      "-9.1 mm",
+      "-4.5 mm",
+      "0 mm"
+     ],
+     "to": [
+      "-7.4 mm",
+      "4.5 mm",
+      "0.6 mm"
+     ],
+     "finish": "plastic, black",
+     "edge": "0.1 mm"
+    },
+    {
+     "what": "foot, contact end",
+     "form": "box",
+     "from": [
+      "8.4 mm",
+      "-4.5 mm",
+      "0 mm"
+     ],
+     "to": [
+      "10.1 mm",
+      "4.5 mm",
+      "0.6 mm"
+     ],
+     "finish": "plastic, black",
+     "edge": "0.1 mm"
+    },
+    {
+     "what": "vent recess in the top, drawn as a shade",
+     "form": "box",
+     "from": [
+      "-7.15 mm",
+      "-3.85 mm",
+      "15.4 mm"
+     ],
+     "to": [
+      "-3.6 mm",
+      "3.85 mm",
+      "15.512 mm"
+     ],
+     "finish": "hollow",
+     "edge": "0 mm"
+    },
+    {
+     "what": "vent nib",
+     "form": "cylinder",
+     "axis": "z",
+     "centre": [
+      "-5.4 mm",
+      "0 mm",
+      "15.45 mm"
+     ],
+     "diameter": "0.9 mm",
+     "length": "0.2 mm",
+     "finish": "plastic, black",
+     "edge": "0.05 mm"
+    }
+   ],
+   "pins_at": [
+    {
+     "pin": "A1",
+     "at": [
+      "-12.5 mm",
+      "3.75 mm"
+     ],
+     "wide": "0.5 mm",
+     "deep": "0.8 mm",
+     "through": "yes",
+     "from": "0.7 mm",
+     "finish": "tin, bright"
+    },
+    {
+     "pin": "A2",
+     "at": [
+      "-12.5 mm",
+      "-3.75 mm"
+     ],
+     "wide": "0.5 mm",
+     "deep": "0.8 mm",
+     "through": "yes",
+     "from": "0.7 mm",
+     "finish": "tin, bright"
+    },
+    {
+     "pin": "11",
+     "at": [
+      "7.5 mm",
+      "3.75 mm"
+     ],
+     "wide": "0.5 mm",
+     "deep": "0.8 mm",
+     "through": "yes",
+     "from": "0.7 mm",
+     "finish": "tin, bright"
+    },
+    {
+     "pin": "11",
+     "at": [
+      "7.5 mm",
+      "-3.75 mm"
+     ],
+     "wide": "0.5 mm",
+     "deep": "0.8 mm",
+     "through": "yes",
+     "from": "0.7 mm",
+     "finish": "tin, bright"
+    },
+    {
+     "pin": "14",
+     "at": [
+      "12.5 mm",
+      "3.75 mm"
+     ],
+     "wide": "0.5 mm",
+     "deep": "0.8 mm",
+     "through": "yes",
+     "from": "0.7 mm",
+     "finish": "tin, bright"
+    },
+    {
+     "pin": "14",
+     "at": [
+      "12.5 mm",
+      "-3.75 mm"
+     ],
+     "wide": "0.5 mm",
+     "deep": "0.8 mm",
+     "through": "yes",
+     "from": "0.7 mm",
+     "finish": "tin, bright"
+    }
+   ],
+   "faces": [
+    {
+     "at": [
+      "4.8 mm",
+      "0 mm",
+      "15.5 mm"
+     ],
+     "looks": "up",
+     "wide": "16.5 mm",
+     "tall": "14 mm"
+    }
+   ],
+   "dims": {
+    "body_length": [
+     "28.8 mm",
+     "K",
+     "en-g2rl.pdf p. 5, G2RL-1A-E-CV drawing"
+    ],
+    "body_width": [
+     "12.5 mm",
+     "K",
+     "en-g2rl.pdf p. 5, G2RL-1A-E-CV drawing"
+    ],
+    "body_height": [
+     "15.5 mm",
+     "K",
+     "en-g2rl.pdf p. 5, G2RL-1A-E-CV drawing, with the feet"
+    ],
+    "pin_length": [
+     "3.5 mm",
+     "K",
+     "en-g2rl.pdf p. 5, G2RL-1A-E-CV drawing, below the feet"
+    ],
+    "pin_thick_x": [
+     "0.5 mm",
+     "K",
+     "en-g2rl.pdf p. 5, G2RL-1A-E-CV drawing"
+    ],
+    "pin_wide_y": [
+     "0.8 mm",
+     "K",
+     "en-g2rl.pdf p. 5, G2RL-1A-E-CV drawing"
+    ],
+    "pin_rows_apart_y": [
+     "7.5 mm",
+     "K",
+     "en-g2rl.pdf p. 5, G2RL-1A-E-CV drawing"
+    ],
+    "coil_to_contact_x": [
+     "20 mm",
+     "K",
+     "en-g2rl.pdf p. 5, G2RL-1A-E-CV drawing"
+    ],
+    "contact_to_contact_x": [
+     "5 mm",
+     "K",
+     "en-g2rl.pdf p. 5, G2RL-1A-E-CV drawing"
+    ],
+    "coil_pins_from_end": [
+     "2.3 mm",
+     "K",
+     "en-g2rl.pdf p. 5, G2RL-1A-E-CV drawing, bracketed = average"
+    ],
+    "pin_row_from_side": [
+     "2.5 mm",
+     "K",
+     "en-g2rl.pdf p. 5, G2RL-1A-E-CV drawing, bracketed = average"
+    ],
+    "hole": [
+     "1.3 mm",
+     "K",
+     "en-g2rl.pdf p. 5, G2RL-1A-E-CV drawing, 'Six, 1.3-dia. holes'"
+    ],
+    "foot_height": [
+     "0.5 mm",
+     "E",
+     "scaled from the drawing, p. 5"
+    ],
+    "top_edge_slope": [
+     "1 mm",
+     "E",
+     "scaled from the drawing, p. 5"
+    ],
+    "vent_recess_x": [
+     "3.55 mm",
+     "E",
+     "scaled from the drawing, p. 5"
+    ],
+    "vent_recess_y": [
+     "7.7 mm",
+     "E",
+     "scaled from the drawing, p. 5"
+    ],
+    "vent_recess_from_coil_end": [
+     "7.65 mm",
+     "E",
+     "scaled from the drawing, p. 5"
+    ],
+    "vent_recess_depth": [
+     "0.6 mm",
+     "?",
+     "guessed from the photo"
+    ]
+   },
+   "greatest": {
+    "height": [
+     "0.2 mm",
+     "K",
+     "en-g2rl.pdf p. 5, G2RL-1A-E-CV drawing, with the feet"
+    ],
+    "grow_x": [
+     "0.1 mm",
+     "K",
+     "en-g2rl.pdf p. 5, G2RL-1A-E-CV drawing"
+    ],
+    "grow_z": [
+     "0.1 mm",
+     "K",
+     "en-g2rl.pdf p. 5, G2RL-1A-E-CV drawing"
+    ]
+   },
+   "marking": {
+    "lines": [
+     "OMRON",
+     "G2RL-1A-E-CV",
+     "12VDC",
+     "16A/250V~/AC1"
+    ],
+    "finish": "ink, light",
+    "tall": "1.6 mm",
+    "left_out": "the country, the date code and the approval marks",
+    "mark": "E",
+    "source": "photo p. 1 shows G2RL-1A-E; the line for -CV is assumed to follow the model number; p. 2 says the case shows the coil voltage as 12VDC, not DC12"
+   },
+   "look_is": [
+    "black plastic, satin; leads: bright tinned flat pins with rounded tips",
+    "E",
+    "photo, p. 1 (sister G2RL-1A-E)"
+   ],
+   "note": "The case and the pins are from the ordered part's drawing. The words on the case follow a photograph of a sister part.",
+   "read": {
+    "number": "G2RL-1A-E-CV DC12",
+    "url": "https://omronfs.omron.com/en_US/ecb/products/pdf/en-g2rl.pdf",
+    "revision": "Cat. No. J117-E1-17, file dated February 2021",
+    "drawing": "p. 5, 'G2RL-1A-E(-HA, -PW1), G2RL-1A4-E, G2RL-1A-E-CV(-HA), G2RL-1A-E-ASI'",
+    "on": "2026-12-22",
+    "shape": "made here from the figures; no maker 3D model was opened"
+   }
+  }
  },
  "sources": {
   "omron-g2rl-1a-e-cv-dc12": "https://omronfs.omron.com/en_US/ecb/products/pdf/en-g2rl.pdf"

@@ -64,7 +64,87 @@
    "40 mm",
    "K",
    "nichicon-upw1j222mhd, UPW catalog, 63 V table and dimension table"
-  ]
+  ],
+  "form": {
+   "family": "can",
+   "basis": "drawing",
+   "dims": {
+    "round": [
+     "18 mm",
+     "K",
+     "p. 5, case size 18 x 40; the can without its sleeve allowance"
+    ],
+    "length": [
+     "40 mm",
+     "K",
+     "p. 5, L 40; p. 1, L +/- 2.0 for L of 20 mm and more"
+    ],
+    "pitch": [
+     "7.5 mm",
+     "K",
+     "p. 1, Radial Lead Type drawing and its table, column D 18, P 7.5 +/- 0.5"
+    ],
+    "lead_round": [
+     "0.8 mm",
+     "K",
+     "p. 1, Radial Lead Type drawing and its table, column D 18"
+    ],
+    "top_opening": [
+     "12.5 mm",
+     "E",
+     "scaled from the drawing on p. 1: bare metal seen through the hole in the sleeve at the top, 0.68 of D + 0.5; the drawing is general, not of this size"
+    ]
+   },
+   "finish": {
+    "body": "sleeve, brown",
+    "leads": "tin, bright",
+    "print": "ink, white"
+   },
+   "greatest": {
+    "height": [
+     "2 mm",
+     "K",
+     "p. 5, L 40; p. 1, L +/- 2.0 for L of 20 mm and more"
+    ],
+    "grow_x": [
+     "0.25 mm",
+     "K",
+     "p. 1, drawing: D + 0.5 max over the PET sleeve"
+    ],
+    "grow_z": [
+     "0.25 mm",
+     "K",
+     "p. 1, drawing: D + 0.5 max over the PET sleeve"
+    ]
+   },
+   "marking": {
+    "lines": [
+     "2200µF63V",
+     "PW(M)"
+    ],
+    "finish": "ink, white",
+    "tall": "2.6 mm",
+    "faces": [
+     "0",
+     "1"
+    ],
+    "mark": "E",
+    "source": "p. 1: white print on dark brown is stated (K); the words follow the photo's pattern '1500µF16V' over 'PW(M)', repeated round the can on both sides of the stripe (E)"
+   },
+   "look_is": [
+    "PET sleeve, dark brown, shiny, shrunk over the top rim and the rolled groove near the board; bare aluminium disc at the top; leads: tinned wire, bright",
+    "K",
+    "p. 1, Marking row ('white color letter on dark brown sleeve'), drawing and photo; the shine and the lead finish are read from the photo"
+   ],
+   "read": {
+    "number": "UPW1J222MHD",
+    "url": "https://www.nichicon.co.jp/english/series_items/catalog_pdf/e-upw.pdf",
+    "revision": "CAT.8100N (file dated Sep 2024)",
+    "drawing": "Radial Lead Type, p. 1; case size 18 x 40 for UPW1J222MHD in the table on p. 5",
+    "on": "2026-12-22",
+    "shape": "made here from the figures; no maker 3D model was opened"
+   }
+  }
  },
  "sources": {
   "nichicon-upw1j222mhd": "https://www.nichicon.co.jp/english/series_items/catalog_pdf/e-upw.pdf"

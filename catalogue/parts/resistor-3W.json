@@ -42,7 +42,103 @@
    "5.2 mm",
    "E",
    "kicad-lands, the land's own height; no datasheet figure was read"
-  ]
+  ],
+  "form": {
+   "family": "axial",
+   "basis": "drawing",
+   "bands": [
+    "band, orange",
+    "band, white",
+    "band, red",
+    "band, gold"
+   ],
+   "dims": {
+    "body_long": [
+     "16.7 mm",
+     "K",
+     "p. 16, straight lead type, PR03, L1 max, its greatest, which is all that the sheet gives"
+    ],
+    "body_round": [
+     "5.2 mm",
+     "K",
+     "p. 16, straight lead type, PR03, D max, over the caps, its greatest, which is all that the sheet gives"
+    ],
+    "lead_round": [
+     "0.78 mm",
+     "K",
+     "p. 16, straight lead type, PR03, Cu 0.78 +/- 0.05; wire code 2 on p. 3 is Cu 0.78"
+    ],
+    "cap_round": [
+     "5.2 mm",
+     "K",
+     "p. 16, straight lead type, PR03, the drawing measures D over the caps, its greatest, which is all that the sheet gives"
+    ],
+    "cap_long": [
+     "2.7 mm",
+     "E",
+     "scaled from the double kink drawing on p. 16 (2.8) and the photo on p. 1 (2.6); the caps are under the lacquer, a soft bulge at each end"
+    ],
+    "middle_round": [
+     "4.9 mm",
+     "E",
+     "scaled from the photo on p. 1 and the shaded figure on p. 16 (4.8); the line drawing shows a deeper waist, 4.3"
+    ],
+    "pitch_least": [
+     "25.4 mm",
+     "K",
+     "p. 16, double kink table: 25.4 +/- 0.5 is the only pitch the maker lists for PR03 formed with Cu 0.78 leads; the sheet gives no least pitch for straight leads"
+    ],
+    "band_1": [
+     "6.8 mm",
+     "E",
+     "scaled from the photo on p. 1: middle of the orange band, from the body's middle towards one end; bands about 0.6 wide"
+    ],
+    "band_2": [
+     "4.6 mm",
+     "E",
+     "as band_1, white"
+    ],
+    "band_3": [
+     "1.75 mm",
+     "E",
+     "as band_1, red"
+    ],
+    "band_4": [
+     "-4.8 mm",
+     "E",
+     "as band_1, gold, on the other side of the middle"
+    ]
+   },
+   "finish": {
+    "body": "lacquer, red",
+    "leads": "tin, bright"
+   },
+   "greatest": {
+    "lead": [
+     "0.05 mm",
+     "K",
+     "p. 16, straight lead type, PR03, Cu 0.78 +/- 0.05; wire code 2 on p. 3 is Cu 0.78"
+    ]
+   },
+   "marking": {
+    "lines": [],
+    "mark": "K",
+    "source": "p. 17, Marking: four or five colour bands to IEC 60062 (K). 3.9 kohm +/-5 % is orange, white, red, gold; the double kink part in the photo on p. 1 carries exactly these bands."
+   },
+   "look_is": [
+    "red lacquer, brick red, matt, running a little way on to each lead; ends slightly fatter than the middle; leads: tin-plated copper, bright",
+    "K",
+    "p. 4, Description (red, non-flammable lacquer; copper wire with pure tin); photo p. 1"
+   ],
+   "read": {
+    "number": "PR03000203901JAC00",
+    "url": "https://www.vishay.com/docs/28729/pr010203.pdf",
+    "revision": "Document 28729, revision 08-Jul-2025",
+    "drawing": "Dimensions, straight and double kink types, p. 16",
+    "on": "2026-12-22",
+    "shape": "made here from the figures; no maker 3D model was opened"
+   }
+  }
  },
  "sources": {
   "vishay-pr03000203901jac00": "https://www.vishay.com/docs/28729/pr010203.pdf",

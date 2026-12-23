@@ -77,7 +77,332 @@
    "33 mm",
    "K",
    "w-rth-elektronik-744824433, Datasheet p.1: dimensions, recommended hole pattern, electrical properties"
-  ]
+  ],
+  "form": {
+   "family": "solids",
+   "basis": "stand-in",
+   "solids": [
+    {
+     "what": "plastic base",
+     "form": "box",
+     "from": [
+      "-13.75 mm",
+      "-9.25 mm",
+      "1 mm"
+     ],
+     "to": [
+      "13.75 mm",
+      "9.25 mm",
+      "5.5 mm"
+     ],
+     "finish": "plastic, black",
+     "edge": "0.4 mm"
+    },
+    {
+     "what": "foot of the base",
+     "form": "box",
+     "from": [
+      "9.5 mm",
+      "6.4 mm",
+      "0 mm"
+     ],
+     "to": [
+      "13.4 mm",
+      "8.9 mm",
+      "1.1 mm"
+     ],
+     "finish": "plastic, black",
+     "edge": "0.15 mm"
+    },
+    {
+     "what": "foot of the base",
+     "form": "box",
+     "from": [
+      "9.5 mm",
+      "-8.9 mm",
+      "0 mm"
+     ],
+     "to": [
+      "13.4 mm",
+      "-6.4 mm",
+      "1.1 mm"
+     ],
+     "finish": "plastic, black",
+     "edge": "0.15 mm"
+    },
+    {
+     "what": "foot of the base",
+     "form": "box",
+     "from": [
+      "-13.4 mm",
+      "6.4 mm",
+      "0 mm"
+     ],
+     "to": [
+      "-9.5 mm",
+      "8.9 mm",
+      "1.1 mm"
+     ],
+     "finish": "plastic, black",
+     "edge": "0.15 mm"
+    },
+    {
+     "what": "foot of the base",
+     "form": "box",
+     "from": [
+      "-13.4 mm",
+      "-8.9 mm",
+      "0 mm"
+     ],
+     "to": [
+      "-9.5 mm",
+      "-6.4 mm",
+      "1.1 mm"
+     ],
+     "finish": "plastic, black",
+     "edge": "0.15 mm"
+    },
+    {
+     "what": "resin that holds the ring",
+     "form": "box",
+     "from": [
+      "-9 mm",
+      "-7 mm",
+      "5.4 mm"
+     ],
+     "to": [
+      "9 mm",
+      "7 mm",
+      "8.6 mm"
+     ],
+     "finish": "resin, black",
+     "edge": "1 mm",
+     "corner": "3 mm"
+    },
+    {
+     "what": "ring core, coated",
+     "form": "ring",
+     "axis": "y",
+     "centre": [
+      "0 mm",
+      "0 mm",
+      "19.6 mm"
+     ],
+     "diameter": "25 mm",
+     "inside": "14 mm",
+     "length": "11.5 mm",
+     "edge": "1 mm",
+     "finish": "coat, dark red"
+    },
+    {
+     "what": "one winding, 16 turns over 150 degrees: the wire and the turns are guesses",
+     "form": "wound",
+     "axis": "y",
+     "centre": [
+      "0 mm",
+      "0 mm",
+      "19.6 mm"
+     ],
+     "diameter": "25 mm",
+     "inside": "14 mm",
+     "length": "11.5 mm",
+     "wire": "0.9 mm",
+     "turns": "16",
+     "start": "-75",
+     "span": "150",
+     "finish": "copper, enamelled"
+    },
+    {
+     "what": "one winding, 16 turns over 150 degrees: the wire and the turns are guesses",
+     "form": "wound",
+     "axis": "y",
+     "centre": [
+      "0 mm",
+      "0 mm",
+      "19.6 mm"
+     ],
+     "diameter": "25 mm",
+     "inside": "14 mm",
+     "length": "11.5 mm",
+     "wire": "0.9 mm",
+     "turns": "16",
+     "start": "105",
+     "span": "150",
+     "finish": "copper, enamelled"
+    },
+    {
+     "what": "strip that parts the windings",
+     "form": "box",
+     "from": [
+      "-0.6 mm",
+      "-5.75 mm",
+      "12.4 mm"
+     ],
+     "to": [
+      "0.6 mm",
+      "5.75 mm",
+      "26.8 mm"
+     ],
+     "finish": "coat, dark red",
+     "edge": "0.15 mm"
+    }
+   ],
+   "pins_at": [
+    {
+     "pin": "1",
+     "at": [
+      "-5 mm",
+      "6 mm"
+     ],
+     "round": "1 mm",
+     "from": "1.2 mm",
+     "finish": "tin, bright"
+    },
+    {
+     "pin": "2",
+     "at": [
+      "5 mm",
+      "6 mm"
+     ],
+     "round": "1 mm",
+     "from": "1.2 mm",
+     "finish": "tin, bright"
+    },
+    {
+     "pin": "3",
+     "at": [
+      "5 mm",
+      "-6 mm"
+     ],
+     "round": "1 mm",
+     "from": "1.2 mm",
+     "finish": "tin, bright"
+    },
+    {
+     "pin": "4",
+     "at": [
+      "-5 mm",
+      "-6 mm"
+     ],
+     "round": "1 mm",
+     "from": "1.2 mm",
+     "finish": "tin, bright"
+    }
+   ],
+   "dims": {
+    "length": [
+     "27.5 mm",
+     "E",
+     "alldatasheet copy of Würth's 2004 sheet for 744824433, read only as a search engine quoted it (the page refused me); catalogue file, read earlier from Würth's own sheet; I could not open that sheet, s, its greatest, which is all that the sheet gives"
+    ],
+    "width": [
+     "18.5 mm",
+     "E",
+     "alldatasheet copy of Würth's 2004 sheet for 744824433, read only as a search engine quoted it (the page refused me); catalogue file, read earlier from Würth's own sheet; I could not open that sheet, s, its greatest, which is all that the sheet gives"
+    ],
+    "height": [
+     "33 mm",
+     "E",
+     "catalogue file, read earlier from Würth's own sheet; I could not open that sheet, so not K here; the 2004 sheet has 33.0 greatest"
+    ],
+    "pin_grid_x": [
+     "10 mm",
+     "E",
+     "alldatasheet copy of Würth's 2004 sheet for 744824433, read only as a search engine quoted it (the page refused me); catalogue file, read earlier from Würth's own sheet; I could not open that sheet, s"
+    ],
+    "pin_grid_y": [
+     "12 mm",
+     "E",
+     "alldatasheet copy of Würth's 2004 sheet for 744824433, read only as a search engine quoted it (the page refused me); catalogue file, read earlier from Würth's own sheet; I could not open that sheet, s"
+    ],
+    "pin_round": [
+     "1 mm",
+     "E",
+     "alldatasheet copy of Würth's 2004 sheet for 744824433, read only as a search engine quoted it (the page refused me); catalogue file, read earlier from Würth's own sheet; I could not open that sheet, s"
+    ],
+    "hole": [
+     "1.3 mm",
+     "E",
+     "catalogue file, read earlier from Würth's own sheet; I could not open that sheet, so not K here"
+    ],
+    "pin_length": [
+     "5 mm",
+     "?",
+     "alldatasheet copy of Würth's 2004 sheet for 744824433, read only as a search engine quoted it (the page refused me): a letter F of 5.0 +/-0.5, taken to be the pin length"
+    ],
+    "ring_middle_z": [
+     "19.6 mm",
+     "?",
+     "worked out: top at 33.0, winding 26.9 round"
+    ],
+    "ring_outside": [
+     "25 mm",
+     "?",
+     "guess, see parts"
+    ],
+    "ring_inside": [
+     "14 mm",
+     "?",
+     "guess, by eye from the kit photo"
+    ],
+    "ring_width_y": [
+     "11.5 mm",
+     "?",
+     "guess, by eye from the kit photo"
+    ],
+    "wire_round": [
+     "0.9 mm",
+     "?",
+     "guess: 35 mohm greatest over about 0.8 m of wire needs at least 0.72 mm; 0.9 is usual for 4 A"
+    ]
+   },
+   "turns_each": [
+    "16 pieces",
+    "?",
+    "guess: from 3.3 mH against 1 mH for the kit's 744 824 101, which shows 8 to 9 turns a side"
+   ],
+   "greatest": {
+    "height": [
+     "0.5 mm",
+     "E",
+     "catalogue file, read earlier from Würth's own sheet; I could not open that sheet, so not K here; the 2004 sheet has 33.0 greatest"
+    ],
+    "grow_x": [
+     "0 mm",
+     "E",
+     "alldatasheet copy of Würth's 2004 sheet for 744824433, read only as a search engine quoted it (the page refused me); catalogue file, read earlier from Würth's own sheet; I could not open that sheet, s"
+    ],
+    "grow_z": [
+     "0 mm",
+     "E",
+     "alldatasheet copy of Würth's 2004 sheet for 744824433, read only as a search engine quoted it (the page refused me); catalogue file, read earlier from Würth's own sheet; I could not open that sheet, s"
+    ],
+    "lead": [
+     "0.1 mm",
+     "E",
+     "alldatasheet copy of Würth's 2004 sheet for 744824433, read only as a search engine quoted it (the page refused me); catalogue file, read earlier from Würth's own sheet; I could not open that sheet, s"
+    ]
+   },
+   "marking": {
+    "lines": [],
+    "mark": "?",
+    "source": "Würth design kits 744 824 and 744 825, photos"
+   },
+   "look_is": [
+    "dark red coated ring, two halves of single-layer bare-looking copper-orange enamelled wire with gaps between turns, black notched base, black shiny resin where ring meets base, dark red strip in the hole; leads: tinned round pins; wire ends tinned where they meet the pins",
+    "E",
+    "Würth design kits 744 824 and 744 825, photos: kit 744 824 p. 1 and 2 lists 744 824 433 under WE-CMB, with the dark red square for manganese-zinc; the photos show other values of the same size"
+   ],
+   "note": "A stand-in: no drawing of this part could be opened. Its outline and pins are quoted from the catalogue and an older sheet, its look from photographs of sister parts, and its ring, wire and turns are guesses.",
+   "read": {
+    "number": "744824433",
+    "url": "https://docs.rs-online.com/2f64/A700000007096837.pdf ; https://docs.rs-online.com/6f65/0900766b8136ff6a.pdf (Würth's own site refused, 403)",
+    "revision": "kit 744 824, version 1.0, April 2016",
+    "drawing": "none read: the part's own sheet could not be opened",
+    "on": "2026-12-22",
+    "shape": "made here from the figures; no maker 3D model was opened"
+   }
+  }
  },
  "sources": {
   "w-rth-elektronik-744824433": "https://www.we-online.com/components/products/datasheet/744824433.pdf"

@@ -15,6 +15,13 @@
   "pillar_press": ["0.05 mm", "E", "ours, 22 December 2026: the least squeeze on a pillar under the lid, so that the board cannot rattle"],
   "pillar_room": ["0.3 mm", "E", "ours, 22 December 2026: the least room round a board pin inside its pillar, more than the lid can be off when it is home"]
  },
+ "land": {
+  "foot_on": ["65 %", "E", "ours, 22 December 2026: the least share of a foot's metal that has to lie on its own pad. TDK's own land for its 1210 capacitor, at the widest gap that it allows, leaves 70 % of a terminal of the usual 0.5 mm on the pad, so a limit above that would fail a maker's own land"],
+  "toe": ["0.1 mm", "E", "ours, 22 December 2026: the least pad that has to show past the end of a foot, for solder to climb from"],
+  "room": ["0.09 mm", "E", "ours, 22 December 2026: the least room left round a lead at its greatest, on the diameter, after twice how far it is off the middle of its hole. The tightest that a maker asks for on this board: Phoenix draws a 1.3 mm hole for a pin of 0.9 by 0.8 mm, which is 1.204 mm across its corners"],
+  "body_over": ["0.5 mm", "E", "ours, 22 December 2026: how far a body at its greatest may stand out past the outline that the board's own checks use"],
+  "height_over": ["0.5 mm", "E", "ours, 22 December 2026: how far a part at its greatest may stand above the height that its land gives, half of the least room under the lid"]
+ },
  "insulation": {
   "through": ["400 um", "E", "iec-62368, a sheet that has to be the insulation by itself"]
  }

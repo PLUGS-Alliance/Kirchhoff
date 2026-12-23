@@ -15,7 +15,12 @@
    "8.5 mm",
    "E",
    "kicad-lands, the land's own height; no datasheet figure was read"
-  ]
+  ],
+  "form": {
+   "family": "none",
+   "fitted": "no",
+   "note": "Nothing is ordered for this place: it is four bare plated holes for the probe that loads the program. So the picture has four bare holes."
+  }
  },
  "sources": {
   "kicad-lands": "https://gitlab.com/kicad/libraries/kicad-footprints"

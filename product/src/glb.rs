@@ -64,6 +64,10 @@ pub fn write(things: &Vec<Thing>, materials: &Vec<Material>, squeeze: bool) -> V
     let mut out = crate::pack::Out::new(squeeze);
     let (mut meshes, mut nodes, mut children) = (Vec::new(), Vec::new(), Vec::new());
     for thing in things {
+        // A part on the board is drawn with the board, from its maker's drawing: see `view`.
+        if thing.name.ends_with("'s body") {
+            continue;
+        }
         // The thing's own box, in metres, over all its colours: its meshes are packed in steps across it.
         let (mut lo, mut hi) = ([f64::MAX; 3], [-f64::MAX; 3]);
         for prim in &thing.prims {

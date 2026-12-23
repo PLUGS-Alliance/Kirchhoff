@@ -55,7 +55,132 @@
    "15 mm",
    "E",
    "kicad-lands, the land's own height; no datasheet figure was read"
-  ]
+  ],
+  "form": {
+   "family": "disc",
+   "basis": "drawing",
+   "dims": {
+    "round": [
+     "9 mm",
+     "K",
+     "sheet page 4/19 (PDF p. 6), D max, its greatest, which is all that the sheet gives"
+    ],
+    "thick": [
+     "4 mm",
+     "K",
+     "sheet page 4/19 (PDF p. 6), T max; the drawing measures T over the two coated lead legs, not over the disc, its greatest, which is all that the sheet gives"
+    ],
+    "pitch": [
+     "10 mm",
+     "K",
+     "sheet page 4/19 (PDF p. 6), F 10.0 +/- 1.0"
+    ],
+    "lead_round": [
+     "0.6 mm",
+     "K",
+     "sheet page 4/19 (PDF p. 6), d 0.6 +/- 0.05"
+    ],
+    "lead_offset": [
+     "0 mm",
+     "K",
+     "sheet page 4/19 (PDF p. 6), side view: the crimp brings both leads to the middle plane of the disc"
+    ],
+    "above": [
+     "12 mm",
+     "E",
+     "sum of D max and the 3.0 max, for a part pushed down to the end of its crimp, its greatest, which is all that the sheet gives"
+    ],
+    "coat": [
+     "1.8 mm",
+     "E",
+     "scaled from the front view on sheet page 4/19 (PDF p. 6): the coating runs down each lead 'up to the end of crimp', about 0.6 of the 3.0 max below the disc"
+    ]
+   },
+   "finish": {
+    "body": "coat, blue",
+    "leads": "tin, bright"
+   },
+   "sizes": [
+    {
+     "for": "4.7 nF",
+     "number": "DE1E3RA472MA4BN01F",
+     "dims": {
+      "round": [
+       "12 mm",
+       "K",
+       "sheet page 4/19 (PDF p. 6), D max, its greatest, which is all that the sheet gives"
+      ],
+      "thick": [
+       "5 mm",
+       "K",
+       "sheet page 4/19 (PDF p. 6), T max; the drawing measures T over the two coated lead legs, not over the disc, its greatest, which is all that the sheet gives"
+      ],
+      "pitch": [
+       "10 mm",
+       "K",
+       "sheet page 4/19 (PDF p. 6), F 10.0 +/- 1.0"
+      ],
+      "lead_round": [
+       "0.6 mm",
+       "K",
+       "sheet page 4/19 (PDF p. 6), d 0.6 +/- 0.05"
+      ],
+      "lead_offset": [
+       "0 mm",
+       "K",
+       "sheet page 4/19 (PDF p. 6), side view: the crimp brings both leads to the middle plane of the disc"
+      ],
+      "above": [
+       "15 mm",
+       "E",
+       "sum of D max and the 3.0 max, for a part pushed down to the end of its crimp, its greatest, which is all that the sheet gives"
+      ],
+      "coat": [
+       "1.8 mm",
+       "E",
+       "scaled from the front view on sheet page 4/19 (PDF p. 6): the coating runs down each lead 'up to the end of crimp', about 0.6 of the 3.0 max below the disc"
+      ]
+     },
+     "lines": [
+      "RA 472M",
+      "X1 440~",
+      "Y1 250~"
+     ]
+    }
+   ],
+   "greatest": {
+    "lead": [
+     "0.05 mm",
+     "K",
+     "sheet page 4/19 (PDF p. 6), d 0.6 +/- 0.05"
+    ]
+   },
+   "marking": {
+    "lines": [
+     "RA 222M",
+     "X1 440~",
+     "Y1 250~"
+    ],
+    "finish": "ink, dark",
+    "tall": "1.2 mm",
+    "left_out": "the maker's mark and the date code",
+    "mark": "K",
+    "source": "sheet page 3/19 (PDF p. 5), Marking, with its own example 'RA 472M' (K). 2D is the example's year digit and month code (D = Dec/Jan); (M)15 stands for Murata's company mark with 15, made in Thailand. 'laser' is a guess: the sheet does not say; Murata's page photo shows small dark brown-green print in the middle of the blue face (that photo appears to be of a KX part)."
+   },
+   "look_is": [
+    "blue coating, light sky blue, satin, smooth with soft edges; a raised coated leg shows on each face; leads: bright tinned wire",
+    "E",
+    "photo on Murata's product page for this number, apparently of a KX sister part; the sheet names only 'CP wire' (page 2/19)"
+   ],
+   "read": {
+    "number": "DE1E3RA222MA4BN01F",
+    "url": "https://pim.murata.com/asset/pim4/ceramicCapacitorLead/DE1_RA_N01F_E_PDF_CERAMICCAPACITORLEAD?lastModifiedDatetime=20250909130218",
+    "revision": "DE1 type RA, N01F specification, file dated Apr 2025, 'Reference only'",
+    "drawing": "Vertical crimp long type (lead style A*), sheet page 4/19, PDF p. 6",
+    "on": "2026-12-22",
+    "shape": "made here from the figures; no maker 3D model was opened"
+   }
+  }
  },
  "sources": {
   "murata-de1e3ra222ma4bn01f": "https://pim.murata.com/en-global/pim/details/?partNum=DE1E3RA222MA4BN01F",

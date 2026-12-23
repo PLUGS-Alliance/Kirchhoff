@@ -42,7 +42,124 @@
    "2.65 mm",
    "K",
    "texas-instruments-ucc21520dwr, Package option addendum: UCC21520DWR Active; UCC21520DW Obsolete"
-  ]
+  ],
+  "form": {
+   "family": "gull",
+   "basis": "drawing",
+   "pins": "dual",
+   "count": "16",
+   "dims": {
+    "body_long": [
+     "10.3 mm",
+     "K",
+     "p. 50, DW0016B, 10.1 to 10.5 along the pin row (nom = middle of min and max)"
+    ],
+    "body_wide": [
+     "7.5 mm",
+     "K",
+     "p. 50, DW0016B, 7.4 to 7.6 (nom = middle of min and max)"
+    ],
+    "height": [
+     "2.6 mm",
+     "E",
+     "p. 50, DW0016B, side view against the 7.5 body, scaled from the drawing"
+    ],
+    "span": [
+     "10.3 mm",
+     "K",
+     "p. 50, DW0016B, 9.97 to 10.63 TYP (nom = middle of min and max)"
+    ],
+    "pitch": [
+     "1.27 mm",
+     "K",
+     "p. 50, DW0016B, 14X 1.27 basic"
+    ],
+    "lead_wide": [
+     "0.41 mm",
+     "K",
+     "p. 50, DW0016B, 16X 0.31 to 0.51 (nom = middle of min and max)"
+    ],
+    "lead_thick": [
+     "0.215 mm",
+     "K",
+     "p. 50, DW0016B, 0.10 to 0.33 TYP; drawn 0.25 (nom = middle of min and max)"
+    ],
+    "foot": [
+     "0.835 mm",
+     "K",
+     "p. 50, DW0016B, Detail A, 0.40 to 1.27 (nom = middle of min and max)"
+    ],
+    "standoff": [
+     "0.2 mm",
+     "K",
+     "p. 50, DW0016B, Detail A, 0.1 to 0.3 (nom = middle of min and max)"
+    ],
+    "lead_exit": [
+     "1.45 mm",
+     "E",
+     "p. 50, DW0016B, middle of the lead above the seat where it leaves the body, scaled from the drawing"
+    ],
+    "top_inset": [
+     "0.17 mm",
+     "E",
+     "p. 50, DW0016B, draft of the other three sides, parting line to top, about 10 degrees, scaled from the drawing"
+    ],
+    "bevel_wide": [
+     "0.6 mm",
+     "E",
+     "p. 50, DW0016B, bevel on the top long edge on the side of pins 1 to 8, inwards from the widest body line; about 45 degrees, scaled from the drawing"
+    ],
+    "bevel_tall": [
+     "0.51 mm",
+     "E",
+     "p. 50, DW0016B, same bevel, down from the top, scaled from the drawing"
+    ]
+   },
+   "finish": {
+    "body": "epoxy",
+    "leads": "nickel-palladium-gold"
+   },
+   "greatest": {
+    "grow_x": [
+     "0.05 mm",
+     "K",
+     "p. 50, DW0016B, 7.4 to 7.6 (nom = middle of min and max)"
+    ],
+    "grow_z": [
+     "0.1 mm",
+     "K",
+     "p. 50, DW0016B, 10.1 to 10.5 along the pin row (nom = middle of min and max)"
+    ],
+    "height": [
+     "0.05 mm",
+     "K",
+     "p. 50, DW0016B, 2.65 MAX"
+    ]
+   },
+   "marking": {
+    "lines": [
+     "UCC21520"
+    ],
+    "finish": "laser",
+    "tall": "1.2 mm",
+    "left_out": "the maker's logo and the lot codes",
+    "mark": "K",
+    "source": "p. 45, package option addendum, Part marking"
+   },
+   "look_is": [
+    "black epoxy, matt; leads: nickel-palladium-gold (NIPDAU), pale grey metal, not tin",
+    "K",
+    "p. 45 lead finish (K); body colour from the render on p. 50 (E)"
+   ],
+   "read": {
+    "number": "UCC21520DWR",
+    "url": "https://www.ti.com/lit/ds/symlink/ucc21520.pdf",
+    "revision": "SLUSCJ9F, rev Nov 2024",
+    "drawing": "DW0016B, 4221009/B 07/2016, p. 50",
+    "on": "2026-12-22",
+    "shape": "made here from the figures; no maker 3D model was opened"
+   }
+  }
  },
  "sources": {
   "texas-instruments-ucc21520dwr": "https://www.ti.com/lit/ds/symlink/ucc21520.pdf"

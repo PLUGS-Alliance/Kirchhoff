@@ -50,7 +50,347 @@
    "10 mm",
    "K",
    "w-rth-elektronik-7447709470, Datasheet p.1"
-  ]
+  ],
+  "form": {
+   "family": "solids",
+   "basis": "sister",
+   "solids": [
+    {
+     "what": "ferrite shield",
+     "form": "plate",
+     "from": [
+      "-6 mm",
+      "-6 mm",
+      "0.2 mm"
+     ],
+     "to": [
+      "6 mm",
+      "6 mm",
+      "9.25 mm"
+     ],
+     "corner": "2.25 mm",
+     "edge": "0.25 mm",
+     "centre": [
+      "0 mm",
+      "0 mm",
+      "0 mm"
+     ],
+     "inside": "10.6 mm",
+     "finish": "ferrite"
+    },
+    {
+     "what": "ferrite drum, its upper flange",
+     "form": "cylinder",
+     "axis": "z",
+     "centre": [
+      "0 mm",
+      "0 mm",
+      "8.7 mm"
+     ],
+     "diameter": "9.85 mm",
+     "length": "1.5 mm",
+     "finish": "ferrite",
+     "edge": "0.35 mm"
+    },
+    {
+     "what": "winding inside the drum",
+     "form": "cylinder",
+     "axis": "z",
+     "centre": [
+      "0 mm",
+      "0 mm",
+      "4.8 mm"
+     ],
+     "diameter": "9 mm",
+     "length": "6.3 mm",
+     "finish": "copper, enamelled",
+     "edge": "0.1 mm"
+    },
+    {
+     "what": "base plate",
+     "form": "box",
+     "from": [
+      "-4.8 mm",
+      "-4 mm",
+      "0.05 mm"
+     ],
+     "to": [
+      "4.8 mm",
+      "4 mm",
+      "0.6 mm"
+     ],
+     "finish": "plastic, black",
+     "edge": "0.05 mm"
+    },
+    {
+     "what": "pocket in the shield's corner, drawn as a shade",
+     "form": "cylinder",
+     "axis": "z",
+     "centre": [
+      "3.8 mm",
+      "3.8 mm",
+      "9.254 mm"
+     ],
+     "diameter": "2.3 mm",
+     "length": "0.012 mm",
+     "finish": "hollow",
+     "edge": "0 mm"
+    },
+    {
+     "what": "pocket in the shield's corner, drawn as a shade",
+     "form": "cylinder",
+     "axis": "z",
+     "centre": [
+      "3.8 mm",
+      "-3.8 mm",
+      "9.254 mm"
+     ],
+     "diameter": "2.3 mm",
+     "length": "0.012 mm",
+     "finish": "hollow",
+     "edge": "0 mm"
+    },
+    {
+     "what": "pocket in the shield's corner, drawn as a shade",
+     "form": "cylinder",
+     "axis": "z",
+     "centre": [
+      "-3.8 mm",
+      "3.8 mm",
+      "9.254 mm"
+     ],
+     "diameter": "2.3 mm",
+     "length": "0.012 mm",
+     "finish": "hollow",
+     "edge": "0 mm"
+    },
+    {
+     "what": "pocket in the shield's corner, drawn as a shade",
+     "form": "cylinder",
+     "axis": "z",
+     "centre": [
+      "-3.8 mm",
+      "-3.8 mm",
+      "9.254 mm"
+     ],
+     "diameter": "2.3 mm",
+     "length": "0.012 mm",
+     "finish": "hollow",
+     "edge": "0 mm"
+    },
+    {
+     "what": "terminal, underside",
+     "form": "box",
+     "from": [
+      "-2.5 mm",
+      "4 mm",
+      "0 mm"
+     ],
+     "to": [
+      "2.5 mm",
+      "6 mm",
+      "0.2 mm"
+     ],
+     "finish": "tin, matt",
+     "edge": "0.03 mm"
+    },
+    {
+     "what": "terminal, up the side",
+     "form": "box",
+     "from": [
+      "-2.5 mm",
+      "5.85 mm",
+      "0 mm"
+     ],
+     "to": [
+      "2.5 mm",
+      "6.05 mm",
+      "0.9 mm"
+     ],
+     "finish": "tin, matt",
+     "edge": "0.04 mm"
+    },
+    {
+     "what": "terminal, underside",
+     "form": "box",
+     "from": [
+      "-2.5 mm",
+      "-6 mm",
+      "0 mm"
+     ],
+     "to": [
+      "2.5 mm",
+      "-4 mm",
+      "0.2 mm"
+     ],
+     "finish": "tin, matt",
+     "edge": "0.03 mm"
+    },
+    {
+     "what": "terminal, up the side",
+     "form": "box",
+     "from": [
+      "-2.5 mm",
+      "-6.05 mm",
+      "0 mm"
+     ],
+     "to": [
+      "2.5 mm",
+      "-5.85 mm",
+      "0.9 mm"
+     ],
+     "finish": "tin, matt",
+     "edge": "0.04 mm"
+    }
+   ],
+   "pins_at": [
+    {
+     "pin": "1",
+     "at": [
+      "0 mm",
+      "5 mm"
+     ],
+     "wide": "5 mm",
+     "deep": "2 mm",
+     "rise": "0.9 mm"
+    },
+    {
+     "pin": "2",
+     "at": [
+      "0 mm",
+      "-5 mm"
+     ],
+     "wide": "5 mm",
+     "deep": "2 mm",
+     "rise": "0.9 mm"
+    }
+   ],
+   "faces": [
+    {
+     "at": [
+      "0 mm",
+      "1.2 mm",
+      "9.46 mm"
+     ],
+     "looks": "up",
+     "wide": "5.7 mm",
+     "tall": "1.9 mm"
+    }
+   ],
+   "dims": {
+    "length": [
+     "12 mm",
+     "E",
+     "Würth 7447709100 sheet (sister, same size 1210), rev 003.001, 2024-05-08, p. 1"
+    ],
+    "width": [
+     "12 mm",
+     "E",
+     "Würth 7447709100 sheet (sister, same size 1210), rev 003.001, 2024-05-08, p. 1"
+    ],
+    "height": [
+     "9.45 mm",
+     "E",
+     "Würth 7447709100 sheet (sister, same size 1210), rev 003.001, 2024-05-08, p. 1; drawn at about 9.45"
+    ],
+    "terminal_wide": [
+     "5 mm",
+     "E",
+     "Würth 7447709100 sheet (sister, same size 1210), rev 003.001, 2024-05-08, p. 1"
+    ],
+    "terminals_apart": [
+     "8 mm",
+     "E",
+     "Würth 7447709100 sheet (sister, same size 1210), rev 003.001, 2024-05-08, p. 1, inner edges"
+    ],
+    "terminal_long": [
+     "2 mm",
+     "E",
+     "worked out: (12.0 - 8.0)/2"
+    ],
+    "terminal_up_side": [
+     "0.9 mm",
+     "E",
+     "scaled from the drawing, the 7447709100 sheet"
+    ],
+    "corner_radius": [
+     "2.25 mm",
+     "E",
+     "scaled from the drawing, the 7447709100 sheet"
+    ],
+    "bore_round": [
+     "10.6 mm",
+     "E",
+     "scaled from the drawing, the 7447709100 sheet"
+    ],
+    "drum_round": [
+     "9.85 mm",
+     "E",
+     "scaled from the drawing, the 7447709100 sheet"
+    ],
+    "drum_face_round": [
+     "9.1 mm",
+     "E",
+     "scaled from the drawing, the 7447709100 sheet"
+    ],
+    "drum_proud": [
+     "0.2 mm",
+     "E",
+     "scaled from the drawing, the 7447709100 sheet"
+    ],
+    "pocket_round": [
+     "2.3 mm",
+     "E",
+     "scaled from the drawing, the 7447709100 sheet"
+    ],
+    "pocket_from_middle": [
+     "3.8 mm",
+     "E",
+     "scaled from the drawing, the 7447709100 sheet, in x and in y"
+    ]
+   },
+   "greatest": {
+    "height": [
+     "0.55 mm",
+     "E",
+     "Würth 7447709100 sheet (sister, same size 1210), rev 003.001, 2024-05-08, p. 1; drawn at about 9.45"
+    ],
+    "grow_x": [
+     "0.25 mm",
+     "E",
+     "Würth 7447709100 sheet (sister, same size 1210), rev 003.001, 2024-05-08, p. 1"
+    ],
+    "grow_z": [
+     "0.25 mm",
+     "E",
+     "Würth 7447709100 sheet (sister, same size 1210), rev 003.001, 2024-05-08, p. 1"
+    ]
+   },
+   "marking": {
+    "lines": [
+     "470"
+    ],
+    "finish": "ink, light",
+    "tall": "1.3 mm",
+    "left_out": "the maker's logo and the dot at the winding's start",
+    "mark": "E",
+    "source": "Würth 7447709100 sheet (sister, same size 1210), rev 003.001, 2024-05-08, p. 1, 'Product Marking': '100 (Inductance Code)' for 10 uH and 101 for 100 uH, so 470 for 47 uH"
+   },
+   "look_is": [
+    "dark grey ferrite shield and drum, matt, thin gap between them; leads: matt tin",
+    "E",
+    "drawing for the form; colours from general knowledge of the WE-PD series, no photo in the sheets"
+   ],
+   "note": "No sheet for the ordered 47 uH could be opened. The figures are from the maker's sheets for the 10 uH and 100 uH parts of the same size, which agree with each other.",
+   "read": {
+    "number": "7447709470",
+    "url": "https://docs.rs-online.com/4a9e/0900766b815f0d9a.pdf ; https://docs.rs-online.com/b76f/0900766b81528c31.pdf (Würth's own site refused, 403)",
+    "revision": "sisters: 003.001, 2024-05-08 (10 uH) and 3.7, 2015-05-18 (100 uH)",
+    "drawing": "'Dimensions', p. 1 of each; the two agree, and they bracket our 47 uH",
+    "on": "2026-12-22",
+    "shape": "made here from the figures; no maker 3D model was opened"
+   }
+  }
  },
  "sources": {
   "w-rth-elektronik-7447709470": "https://www.we-online.com/components/products/datasheet/7447709470.pdf"

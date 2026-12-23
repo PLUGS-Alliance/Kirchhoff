@@ -12,12 +12,16 @@ From the micro-inverter's device file, the board station's log and one new produ
 | --- | --- |
 | `board3d.kicad_pcb` | The released board for KiCad. The stack is 1.0 mm, as the design says, not KiCad's default 1.6 mm. 115 of the 131 parts carry KiCad's own 3D model, each turned and offset onto the land the board station drew. Six mounting holes are added. |
 | `board.glb` | KiCad's 3D picture of that board (10.6 MB, 13,330 meshes). It is made again by `make.sh` and is not committed. |
-| `board-view.glb` | The same picture, made small for a phone (1.19 MB): 17 meshes, one for each look, with which part each run of triangles belongs to. `board-view-plain.glb` (3.96 MB) is the same without meshopt's squeeze; it is not committed. |
-| `product.glb` | The rest of the device, as solids from the product file (0.29 MB; `product-plain.glb`, 0.60 MB, not committed). It holds the machined box and lid, the gasket, the lid's eight screws and the nuts in the rim, the blocks and gap pads that cool the board, and the liner. It also holds the bosses and nylon screws that hold the board down, and the lid's pedestals. It adds two MC4 inputs, a cord grip, an earth stud and a light pipe, and the 16 parts that KiCad has no model for, drawn from their datasheets. It ends with the six wires inside. |
+| `board-view.glb` | The board for the phone viewer (1.08 MB): each part in the shape its maker draws, with its marking and its solder, in one mesh for each finish, with which part each run of triangles belongs to. `board-view-plain.glb` (3.3 MB) is the same without meshopt's squeeze; it is not committed. |
+| `face-top-*.png`, `face-bottom-*.png` | The board's two faces for the viewer, 2,048 pixels long: the colour, and how rough and how metal each spot is. From the Gerber files and the drill file. |
+| `board-kicad.glb` | KiCad's picture of the board made small, to look at beside ours (`#board=kicad`). Not committed. |
+| `product.glb` | The rest of the device, as solids from the product file (0.24 MB; `product-plain.glb`, 0.55 MB, not committed). It holds the machined box and lid, the gasket, the lid's eight screws and the nuts in the rim, the blocks and gap pads that cool the board, and the liner. It also holds the bosses and nylon screws that hold the board down, and the lid's pedestals. It adds two MC4 inputs, a cord grip, an earth stud and a light pipe. It ends with the six wires inside. |
 | `bom.csv` | 55 lines covering all 131 parts. Each line gives the maker's order number with its mark: 57 orders known (K), 16 estimated (E) and 12 guessed (?) across the catalogue. The two transformers are listed as made to order, from their TDK core and former. |
 | `mechanical.csv` | 24 lines: the box, the screws, the sheets, what goes through the walls, each wire with its cut length, and the ferrules, lugs and label. |
 | `findings-fit.json` | Whether the device fits together. |
 | `findings-insulation.json` | How far every piece of bare metal stands from the earthed box. |
+| `findings-land.json` | Whether each part, as its maker draws it, sits on the land that the board has for it. See "The parts, and whether each sits on its land". |
+| `shapes.json` | What each part's shape was made from, and how it compares with KiCad's model. |
 | `findings-picture.json` | How KiCad's models compare with the datasheets. |
 | `labels.json` | What each part is and what to order, for the viewer. |
 | `viewer/` | The phone viewer: tilt, open, X-ray, cut away, tap a part to see its order number and what the checks found on it. `make.sh` copies it and its files here; it is not committed. |
@@ -63,7 +67,80 @@ The cause was KiCad's board file. It draws each face of each part as a mesh of i
 - The viewer draws a frame only when something moves, and draws the shadow again only when the box opens or closes. It asks for the board only after the box's first picture. A phone that draws slower than 40 frames a second while turning is drawn half a pixel softer, down to one pixel a point, and sharp again when it stops. Where meshoptimizer's decoder can't run, the viewer loads the -plain files.
 - Not done, because not needed: fewer triangles, levels of detail, and leaving out the faces that lie against the board (27,773 triangles, 0.5 MB).
 
+**22 December: the parts' own shapes, markings and solder.** The viewer changed from KiCad's models to ours. Old and new were measured in turn, three runs of three each, on the same shared laptop (load 38 to 74). `perf.mjs` had begun to turn the view before the board was in; it waits now, so both columns are new.
+
+| | KiCad's models | Our shapes |
+| --- | --- | --- |
+| Time to the first picture | 2.1 s | 1.0 s |
+| Frame, median | 16.7 ms in all three runs | 16.7, 16.7 and 33.3 ms |
+| Frame, slowest in twenty | 17, 50 and 33 ms | 17, 17 and 83 ms |
+| One frame drawn alone, median | 17, 24 and 20 ms | 13, 17 and 32 ms |
+| Draw calls a frame | 80 | 36 |
+| Triangles a frame | 246,782 | 205,874 |
+| Bytes, all | 2.59 MB | 2.90 MB |
+
+So 60 frames a second in two runs of three, and 30 in the third, which was the slowest for its first picture too (4.1 s): the machine was busy. All finishes go into one mesh with a table of looks, which is what halved the draw calls.
+
 Not measured: a real phone. The figures above are a laptop made to act as one. David's phone is the test that counts.
+
+## The parts, and whether each sits on its land
+
+David, 22 December 2026, on the parts' own shapes: "Let's do that. That's critical."
+
+Until then 115 of the 131 parts wore KiCad's stock models and 16 were boxes and cylinders. Now the crate `shape/` builds each part from `body.form` in its catalogue file: a family (chip, gull wing, tab, can, and so on) and the maker's dimensions, each `[amount, mark, source]` with the page and the letter of the drawing. No maker's 3D model was opened, and no KiCad model is in the picture.
+
+| What the shape was made from | Parts |
+| --- | --- |
+| The ordered part's own drawing | 125 |
+| A sister part's drawing in the same series (coils L1 and L2, terminal J2), and it says so | 3 |
+| A stand-in, because the maker's site refused the sheet (chokes L3 and L4), and it says so | 2 |
+| Nothing: J3 is four bare holes | 1 |
+
+`product check` then seats each part on the land that the board's log draws, and writes `findings-land.json`: each pin on its own pad, no pad or pin left over, how much of each foot lies on copper, how far the pad reaches past the toe, the room between a lead and its hole, the body against its outline, and the height against the height that the board counts on. The limits are in `requirements/limits/micro-inverter-product.json` under `land`, each marked E with its reason.
+
+It fails: 238 of 253 findings hold. **None of these is mended here.** The board and the device file are the designer's.
+
+| Part | What is wrong |
+| --- | --- |
+| Q1, Q2 (TO-263) | **The land is a mirror image: the gate's lead comes down on the source's pad, and the source's on the gate's.** Infineon's drawing and KiCad's own footprint agree with each other and not with ours. |
+| T1, T2 | **The transformers do not go in.** TDK's former has its pins at 3.7, 8.7 and 13.7 mm either side of the middle; our holes stand on a plain 5 mm grid, 1.2 mm off, and 6 pins meet bare board. |
+| F1 | Leads bent to 22.5 mm, where the drawing needs 24.15; the body stands 1.25 mm past its outline. |
+| R1, R2 | Leads bent to 20 mm, where the drawing needs 25.4. |
+| U1, U4, U5 | Pins 12 and 13 have no pad. |
+| R22 | The pad reaches 0.07 mm past the foot, of 0.1. |
+| C1 to C4, U3, F1 | 2, 0.56 and 0.65 mm taller than the land says, at the makers' greatest. |
+| J1, J2 | The body stands 0.56 and 0.6 mm past its outline, of 0.5. |
+
+**Does the check catch a fault?** `//shape:shape_test` plants eight in sound lands: a mirror, a quarter turn, a missing pad, small pads, a pitch 0.4 mm off, a pitch 4 mm off, a hole too tight for the thickest lead, a body past its outline. Each is caught. On copies of the real board's log, a mirrored TO-252 and a swapped SOT-23 each add one failure, and the TO-263 turned the right way round takes its failure away.
+
+**Beside KiCad's models.** `shapes.json` compares the two: KiCad has a model for 29 of the 38 kinds with a shape, and 25 of those are within 0.5 mm of ours in length, width and height. The others are the two class Y capacitors (3.9 and 1.3 mm), the panel terminal (3.0 mm) and the 3 W resistor (0.8 mm). KiCad's model judges nothing.
+
+## Pictures as real as a photograph
+
+```
+bazel-bin/product/product picture products/micro-inverter.json results/micro-inverter OUT
+```
+
+This writes a scene for a path tracer: the board's two faces as pictures of colour, roughness and slope, 8,192 pixels long, from the layers that go to the board's maker; the holes drilled through; each part, its marking in strokes, and 378 solder joints. `+box` after OUT adds the box, and `+lid` its lid. The scene is in the form that Backplane's renderer reads (`native/sexcrandr_wgpu`, MIT, © 2026 i2cjak). Rattle writes it, in place of their Python step. None of their code is in this repository, and nothing here needs it.
+
+**What makes the difference.** One thing at a time was left out (`picture ... OUT print`, and so on) and the picture was compared with the full one, at 1,000 by 640 pixels. The figure is the share of the picture that changes by more than 5 in CIE's L*a*b*, a difference that anyone sees. The same picture drawn again with other samples changes 0.1 % or less.
+
+| Left out | Close up | The whole board | Does the phone viewer have it? |
+| --- | --- | --- | --- |
+| Light: a studio, against KiCad's flat one | 53 % | 82 % | In part: a room's light and one shadow, no light thrown from part to part |
+| The parts' own shapes, against boxes | 38 % | 13 % | Yes, the same shapes |
+| Metal, lacquer and plastic finishes, against plain colour | 18 % | 9 % | Yes, one look for each finish |
+| Depth of field | 12 % | 1.4 % | No |
+| Rounded edges | 3.2 % | 0.6 % | Yes, with fewer steps |
+| Markings on the parts | 1.9 % | 0.7 % | Yes |
+| Solder joints | 1.3 % | 0.2 % | Yes, coarser |
+| The board's surface: weave and slope | 0.2 % | 0.0 % | Colour and shine, no slope |
+
+The share of the picture is not the same as what matters to an eye. Markings change 2 % of it, and a reader looks at them first.
+
+**What is not known.** The colours and finishes are ours to guess: `catalogue/finishes.json` marks each. No design file names the solder mask's colour or the pads' finish, so the green and the tin are marked ?. Makers' logos, approval marks and date codes are left out, and each part's file says so.
+
+**Beside a real one.** Open the viewer with `#photo=1`, choose a photograph, and mark four or more of the board's corners and mounting holes on it, leaving out any that are hidden. It works out where the camera stood and lays the model over the photograph, to wipe across or see through (`product/viewer/photo.js`). The photograph stays in the browser. No unit exists, so it was tried on a path-traced picture: six marks agreed within 1.0 pixel of 1,600.
 
 ## Where the facts live
 
@@ -191,7 +268,10 @@ Each was made here, on 20 or 21 December 2026, and is written in the product fil
 | The wires run in the 4 mm side gaps and above the tall parts. | That is the only free room. Their routes are in the product file, point by point. |
 | A bond wire runs from the lid to the earth stud. | The lid is earthed through a wire, not through its anodised screws. |
 | A light pipe goes over D8. | The status LED can be seen with the box closed. |
-| 16 parts are drawn from their datasheets as boxes and cylinders. | KiCad has no model for them, or its model is the wrong size. Each shape has its own source and mark. |
+| 16 parts are drawn from their datasheets as boxes and cylinders. | Until 22 December: KiCad has no model for them, or its model is the wrong size. Each shape has its own source and mark. |
+| 22 December: every part is drawn from its maker's dimensions, and the 16 boxes are gone. | A stock model shows that some part of that package fits. Only the ordered part's own drawing shows that this one does. |
+| 22 December: a part that does not sit on its land is a failure of the design, and is not mended by moving the part in the picture. | The picture has to show the board as it would be built. |
+| 22 December: makers' 3D models are not used. | Their licences seldom let a public repository hold them, and the drawing has the figures. |
 | The product's limits are in their own file. | The Bench's pinned limits file stays as it is. |
 | 21 December: the phone target is a Galaxy A55 class phone at 60 frames a second, at least 30, 100 draw calls, 1 MB of our own files before the first picture. | It is a mid-range Android phone sold now. Draw calls, not triangles, were what made the viewer slow. |
 | 21 December: blocks keep 6 mm from every pin, not each pin's own distance by its net. | One figure that the heat station already reads; the heat station passes with it. By net would keep more block under the mains parts, if heat ever needs it. |
@@ -273,11 +353,14 @@ What a robot did with both is in `results/cell/README.md`.
 3. **A shop's read of the box.** Send `base.step`, `lid.step` and `enclosure-drawing.pdf` for a pilot quote once the items in red are confirmed: PEM's CLS hole and edge, Stäubli's MC4 hole, the light pipe's length, and the shop's answer on the pedestal undercut.
 4. **Creepage.** Measure the path along surfaces (the board, the pads, the liner) as well as through air, with the pollution degree and material group from the class.
 5. **The heat station on the real geometry.** Use this file's pads, with their overhang and holes, and the lid's pedestals, rather than the heat station's own rectangles.
-6. **Real images.** Next, path-traced renders from the same glTF, with the maker's colours and anodised and silkscreen textures. After that, photographs of the first built unit beside the renders, as the check that the model is the device.
+6. **Real images.** Path-traced pictures from our own scene were made on 22 December 2026 ("Pictures as real as a photograph"). Next, a photograph of the first built unit, laid under the model with `#photo=1`.
 7. **Variants.** A second product file for another box or another country's cord. No code changes.
 
 ## Not done
 
+- Revision B's two pluggable connectors (Phoenix MSTBVA and GMSTBVA) have no shape: their data sheets were not read (`GAPS.md`, gap 32). Its land check says so and fails 15 of 243, 13 of them the faults of revision A. Its kept files are still KiCad's picture.
+- Chokes L3 and L4 are a stand-in, and coils L1, L2 and terminal J2 are drawn from sister parts: the makers' sites refused the sheets.
+- The path tracer runs on the laptop, not on a phone.
 - The drawing places features by tables and the model. It has no tolerance stack-up study and no geometric tolerances beyond flatness on the faces that press.
 - The STEP holds the box and lid only, not their hardware or the assembly.
 - Creepage is not measured, only clearance through air.

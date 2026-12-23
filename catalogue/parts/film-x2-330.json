@@ -43,7 +43,89 @@
    "14.5 mm",
    "K",
    "tdk-epcos-b32922d3334k000, B3292*C/D datasheet, 15 mm table (B32922D3334K***); product page: Production"
-  ]
+  ],
+  "form": {
+   "family": "box",
+   "basis": "drawing",
+   "dims": {
+    "length": [
+     "18 mm",
+     "K",
+     "p. 6, l, greatest size only, its greatest, which is all that the sheet gives"
+    ],
+    "width": [
+     "8.5 mm",
+     "K",
+     "p. 6, w, greatest size only, its greatest, which is all that the sheet gives"
+    ],
+    "height": [
+     "14.5 mm",
+     "K",
+     "p. 6, h, greatest size only; the drawing measures h from the board face of the ribs to the top, its greatest, which is all that the sheet gives"
+    ],
+    "pitch": [
+     "15 mm",
+     "K",
+     "p. 2, lead spacing e +/- 0.4"
+    ],
+    "lead_round": [
+     "0.8 mm",
+     "K",
+     "p. 2, d1 0.8 +/- 0.05"
+    ],
+    "rib_height": [
+     "0.75 mm",
+     "E",
+     "scaled from Drawing 1 on p. 2: the sealed underside sits this far above the board, the case stands on ribs; the drawing has nearly this part's proportions"
+    ],
+    "corner_round": [
+     "1 mm",
+     "E",
+     "scaled from Drawing 1: radius of all top edges and upper corners; the drawing has nearly this part's proportions"
+    ]
+   },
+   "finish": {
+    "body": "case, blue",
+    "leads": "tin, bright"
+   },
+   "greatest": {
+    "lead": [
+     "0.05 mm",
+     "K",
+     "p. 2, d1 0.8 +/- 0.05"
+    ]
+   },
+   "marking": {
+    "lines": [
+     "TDK",
+     "µ33 K 305V~",
+     "B32922 X2 MKP/SH",
+     "40/105/56/B"
+    ],
+    "finish": "print, faint",
+    "tall": "1.3 mm",
+    "faces": [
+     "1",
+     "2"
+    ],
+    "left_out": "the lot code and the approval marks",
+    "mark": "E",
+    "source": "p. 3, Marking Examples, C of 10 uF and less: the line order, words and approval marks (K). The example reads 1µ5 M; the coded form µ33 for 330 nF is a guess. N123123123 is the maker's stand-in for the lot number and XX for a code it does not explain (p. 2 lists a date code). 'laser' is a guess: the print is a faint tone on the blue case in the photos of the sister part; the sheet does not say how "
+   },
+   "look_is": [
+    "plastic case, mid blue, slightly satin; sealed below with epoxy of a darker blue, set in from the ribs; leads: tinned wire, bright",
+    "E",
+    "p. 2, Construction and Terminals: plastic case, epoxy resin sealing, lead-free tinned wire (K); the blue is from JLCPCB's photos of the sister B32924C3105K000 (E)"
+   ],
+   "read": {
+    "number": "B32922D3334K000",
+    "url": "https://www.tdk-electronics.tdk.com/inf/20/20/db/fc_2009/X2_B32921_928.pdf",
+    "revision": "B3292*C/D, June 2026",
+    "drawing": "Drawing 1 (KMK0826-Q-E), p. 2; size table p. 6, row 0.33 uF, B32922D3334K***",
+    "on": "2026-12-22",
+    "shape": "made here from the figures; no maker 3D model was opened"
+   }
+  }
  },
  "sources": {
   "tdk-epcos-b32922d3334k000": "https://www.tdk-electronics.tdk.com/inf/20/20/db/fc_2009/X2_B32921_928.pdf"

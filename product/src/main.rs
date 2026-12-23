@@ -8,6 +8,9 @@
 //! files for a browser that can't decode the squeezed ones. The answer is in the exit code:
 //! 0 for a pass, 1 for a fail, 2 if it couldn't work.
 //!
+//! `product shapes PRODUCT.json RESULTS` runs one of the checks by itself: whether each part's shape, made from its maker's
+//! drawing, sits on its land. `product view` writes the board for the phone viewer alone. `product picture PRODUCT.json RESULTS OUT` writes the board as a scene for a path tracer.
+//!
 //! `RESULTS` is the twin's folder for the device, which holds the board's log.
 
 mod bom;
@@ -16,19 +19,26 @@ mod checks;
 mod enclosure;
 mod files;
 mod findings;
-mod geom;
+mod gerber;
 mod glb;
+mod joint;
 mod kicad;
+mod land;
 mod lean;
-mod mesh;
 mod meshopt;
 mod mounts;
 mod pack;
+mod parts;
+mod photo;
+mod png;
+mod raster;
 mod scene;
 mod sheet;
+mod view;
 
 use drawing::api;
 use files::Files;
+use shape::{geom, mesh};
 
 fn draw(product: &str, results: &str) -> Result<bool, String> {
     let files = Files::open(product, results)?;
@@ -102,18 +112,21 @@ fn check(product: &str, results: &str) -> Result<bool, String> {
     let mut pass = true;
     let fit = checks::fit(&files, &scene, &models, found.sites.len(), &found.notes)?;
     pass = findings::report(&out, "fit", "whether the product fits together: the parts' models on their lands, their heights, the room under the lid, the wires' way into the terminals, and what holds the board", &fit)? && pass;
+    pass = on_land(&files, &out)? && pass;
     let air = checks::clearance(&files, &scene)?;
     pass = findings::report(&out, "insulation", "how far each piece of bare metal on the board stands from the earthed box, against the board's own proved distances", &air)? && pass;
+    // The board for the viewer, from the same shapes that the land check judges.
+    views(&files, results, &out, &found.sites)?;
     let path = format!("{}/board.glb", out);
     match std::fs::read(&path) {
         Ok(bytes) => {
             // KiCad's picture, light enough for a phone: one mesh for each look instead of one for each face.
             let lean = lean::board(&bytes, true)?;
             let plain = lean::board(&bytes, false)?;
-            findings::save_bytes(&out, "board-view.glb", &lean.bytes)?;
-            findings::save_bytes(&out, "board-view-plain.glb", &plain.bytes)?;
+            findings::save_bytes(&out, "board-kicad.glb", &lean.bytes)?;
+            findings::save_bytes(&out, "board-kicad-plain.glb", &plain.bytes)?;
             println!(
-                "view: {} meshes in place of {}, {} corners in place of {}, {} triangles, {} bytes ({} plain) in place of {}, a step of {} um",
+                "KiCad's picture: {} meshes in place of {}, {} corners in place of {}, {} triangles, {} bytes ({} plain) in place of {}, a step of {} um",
                 lean.now, lean.was, lean.corners_now, lean.corners_was, lean.triangles, lean.bytes.len(), plain.bytes.len(), bytes.len(), pack::fixed(lean.step * 1_000_000.0, 3)
             );
             let placed = glb::models(&bytes)?;
@@ -126,15 +139,77 @@ fn check(product: &str, results: &str) -> Result<bool, String> {
     Ok(pass)
 }
 
+/// The board as the phone viewer shows it: a squeezed file, a plain one, and the board's faces.
+fn views(files: &Files, results: &str, out: &str, screws: &Vec<(f64, f64)>) -> Result<(), String> {
+    let squeezed = view::write(files, results, screws, true)?;
+    let plain = view::write(files, results, screws, false)?;
+    findings::save_bytes(out, "board-view.glb", &squeezed.bytes)?;
+    findings::save_bytes(out, "board-view-plain.glb", &plain.bytes)?;
+    let faces = view::pictures(files, results, screws, out, 2048)?;
+    println!("view: {} meshes, {} corners, {} triangles, {} bytes ({} plain), and {} bytes of pictures of the board's faces", squeezed.meshes, squeezed.corners, squeezed.triangles, squeezed.bytes.len(), plain.bytes.len(), faces);
+    Ok(())
+}
+
+fn view_only(product: &str, results: &str) -> Result<bool, String> {
+    let files = Files::open(product, results)?;
+    let found = mounts::find(&files)?;
+    views(&files, results, &format!("{}/product", results), &found.sites)?;
+    Ok(true)
+}
+
+/// Whether each part's shape, made from its maker's drawing, sits on the board's land for it.
+fn on_land(files: &Files, out: &str) -> Result<bool, String> {
+    let (found, notes) = land::check(files, shape::family::Fine { per: 3, wire: 6, through: 2.2, edge: 1.0 })?;
+    let pass = findings::report(out, "land", "whether each part, made from its maker's drawing, sits on the board's land for it: each pin on its own pad, its metal on copper, its leads through their holes, and its body and height within what the board's other checks use", &found)?;
+    for note in &notes {
+        println!("  {}", note);
+    }
+    // KiCad's model of each part beside ours, where KiCad has drawn the board: a yardstick that judges nothing.
+    let placed = match std::fs::read(&format!("{}/board.glb", out)) {
+        Ok(bytes) => glb::models(&bytes)?,
+        Err(_) => Vec::new(),
+    };
+    let (table, said) = land::beside(files, &placed, &found)?;
+    findings::save(out, "shapes.json", &table)?;
+    println!("  {}", said);
+    Ok(pass)
+}
+
+fn shapes(product: &str, results: &str) -> Result<bool, String> {
+    let files = Files::open(product, results)?;
+    on_land(&files, &format!("{}/product", results))
+}
+
+/// The scene for a path tracer, the board's faces `wide` pixels long. `without` leaves things out, by name and with commas
+/// between, to see what each adds: print, solder, shapes, edges, texture, finishes. `+box` in it draws the whole device
+/// with its lid off, and `+lid` with its lid on.
+fn picture(product: &str, results: &str, out: &str, without: &str, wide: usize) -> Result<bool, String> {
+    let files = Files::open(product, results)?;
+    let found = mounts::find(&files)?;
+    let scene = scene::build(&files, &found.sites)?;
+    photo::write(&files, results, &scene, out, &parts::Without::of(without), wide)?;
+    Ok(true)
+}
+
 fn main() {
     let args: Vec<String> = std::env::args().collect();
     if args.len() < 4 {
-        eprintln!("product: product kicad|check PRODUCT.json RESULTS");
+        eprintln!("product: product kicad|check|shapes|view PRODUCT.json RESULTS, or product picture PRODUCT.json RESULTS OUT [WITHOUT [PIXELS]]");
         std::process::exit(2);
     }
     let answer = match args[1].as_str() {
         "kicad" => draw(&args[2], &args[3]),
         "check" => check(&args[2], &args[3]),
+        "shapes" => shapes(&args[2], &args[3]),
+        "view" => view_only(&args[2], &args[3]),
+        "picture" if args.len() > 4 => {
+            let wide = if args.len() > 6 { args[6].parse::<usize>().unwrap_or(0) } else { 8192 };
+            if wide < 256 || wide > 16384 {
+                Err(String::from("the board's faces are drawn from 256 to 16384 pixels wide"))
+            } else {
+                picture(&args[2], &args[3], &args[4], if args.len() > 5 { &args[5] } else { "" }, wide)
+            }
+        }
         other => Err(format!("there is no command {}", other)),
     };
     match answer {

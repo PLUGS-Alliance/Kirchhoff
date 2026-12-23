@@ -147,29 +147,29 @@ fn look_of(material: &Json) -> String {
 }
 
 /// Gathers a run of pieces of one look into a mesh, and writes it.
-struct Run {
-    pos: Vec<f64>,
-    nor: Vec<f64>,
-    idx: Vec<u32>,
+pub struct Run {
+    pub pos: Vec<f64>,
+    pub nor: Vec<f64>,
+    pub idx: Vec<u32>,
     /// The owner of each triangle.
-    owners: Vec<usize>,
+    pub owners: Vec<usize>,
 }
 
 impl Run {
-    fn new() -> Run {
+    pub fn new() -> Run {
         Run { pos: Vec::new(), nor: Vec::new(), idx: Vec::new(), owners: Vec::new() }
     }
 }
 
-struct Sink {
-    out: crate::pack::Out,
-    nodes: Vec<String>,
-    meshes: Vec<String>,
-    corners: usize,
-    triangles: usize,
+pub struct Sink {
+    pub out: crate::pack::Out,
+    pub nodes: Vec<String>,
+    pub meshes: Vec<String>,
+    pub corners: usize,
+    pub triangles: usize,
 }
 
-fn flush(sink: &mut Sink, run: &Run, look: usize, frame: &crate::pack::Frame, owners: &Vec<String>) {
+pub fn flush(sink: &mut Sink, run: &Run, look: usize, frame: &crate::pack::Frame, owners: &Vec<String>) {
     if run.idx.len() == 0 {
         return;
     }

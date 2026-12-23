@@ -72,7 +72,79 @@
    "0.55 mm",
    "K",
    "vishay-crcw1206499kfkea, p.2 table; p.3 key"
-  ]
+  ],
+  "form": {
+   "family": "chip",
+   "basis": "drawing",
+   "look": "resistor",
+   "dims": {
+    "length": [
+     "3.2 mm",
+     "K",
+     "p. 11, Dimensions and mass, row D25/CRCW1206, L 3.2 +0.10/-0.20"
+    ],
+    "width": [
+     "1.6 mm",
+     "K",
+     "p. 11, Dimensions and mass, row D25/CRCW1206, W"
+    ],
+    "height": [
+     "0.55 mm",
+     "K",
+     "p. 11, Dimensions and mass, row D25/CRCW1206, H"
+    ],
+    "terminal": [
+     "0.45 mm",
+     "K",
+     "p. 11, Dimensions and mass, row D25/CRCW1206, T1, on the underside"
+    ],
+    "terminal_top": [
+     "0.4 mm",
+     "K",
+     "p. 11, Dimensions and mass, row D25/CRCW1206, T2, on the top"
+    ]
+   },
+   "finish": {
+    "body": "alumina",
+    "leads": "tin, matt",
+    "top": "glaze"
+   },
+   "greatest": {
+    "grow_x": [
+     "0.05 mm",
+     "K",
+     "p. 11, Dimensions and mass, row D25/CRCW1206, L 3.2 +0.10/-0.20"
+    ],
+    "grow_z": [
+     "0.075 mm",
+     "K",
+     "p. 11, Dimensions and mass, row D25/CRCW1206, W"
+    ],
+    "height": [
+     "0.05 mm",
+     "K",
+     "p. 11, Dimensions and mass, row D25/CRCW1206, H"
+    ]
+   },
+   "marking": {
+    "lines": [],
+    "mark": "K",
+    "source": "Vishay notice \"Vishay Discontinues Standard R-Chip Marking\", April 2018 (vishay-fastfacts-marking-discontinuation.pdf): CRCW0603 to CRCW2512, 1 % at 100 and at 200 ppm/K, 5 %, and 0 ohm, lose their marking and keep their part numbers. All three 1206 numbers are in it, the 0 ohm link too. The current sheet 20035 (April 2026) says nothing about marking and its picture on p. 1 shows a blank black top"
+   },
+   "look_is": [
+    "white alumina ceramic, bare on the two long sides and on the underside between the terminals; one black coating on the top only, a slab that runs between the two top terminals and almost to both long edges, standing about level with the terminals (p. 11 drawing, p. 1 picture); leads: pure matt tin over nickel, wrapped round each end: top strip, end face, bottom strip",
+    "K",
+    "p. 4 \"a cermet film layer and a glass-over ... ceramic substrate\", \"pure matte tin on nickel plating\"; colour black from the picture on p. 1"
+   ],
+   "read": {
+    "number": "CRCW1206499KFKEA, CRCW12069K10FKEA, CRCW12060000Z0EA",
+    "url": "https://www.vishay.com/docs/20035/dcrcwe3.pdf",
+    "revision": "Document 20035, revision 14-Apr-2026",
+    "drawing": "Dimensions, p. 11",
+    "on": "2026-12-22",
+    "shape": "made here from the figures; no maker 3D model was opened"
+   }
+  }
  },
  "sources": {
   "vishay-crcw1206499kfkea": "https://www.vishay.com/docs/20035/dcrcwe3.pdf",

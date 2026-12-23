@@ -29,3 +29,10 @@ for Apollo's; Copyright 2024 Rainbow Robotics for RB-Y1's.
 Franka FR3 and RobotStudio SO-101 (worlds/robots.json): Apache-2.0. I2RT YAM (worlds/robots.json): MIT, Copyright (c)
 2025 i2rt robotics.
 None of these makers took part in this work or endorses it.
+
+The parts' shapes (shape/, and body.form in catalogue/parts/) are built from dimensions in the makers' published
+datasheets, each with its source. No maker's 3D model, drawing or logo is here. A part's marking is its number as its
+maker prints it, to tell what the part is; the names are their owners' trademarks.
+product/src/photo.rs writes scene files in the form that Backplane's renderer reads (native/sexcrandr_wgpu, MIT,
+Copyright (c) 2026 i2cjak, https://github.com/BackplaneWorks/Backplane). No code of theirs is here.
+None of these makers took part in this work or endorses it.

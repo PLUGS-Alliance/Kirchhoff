@@ -41,7 +41,126 @@
    "2.5 mm",
    "K",
    "onsemi-es1j, p.1 ordering information (ES1J, 7500 tape and reel; status Active); case 403AE drawing p.3"
-  ]
+  ],
+  "form": {
+   "family": "folded",
+   "basis": "drawing",
+   "dims": {
+    "body_long": [
+     "4.375 mm",
+     "K",
+     "p. 3, case 403AE, top view (nom = middle of min and max)"
+    ],
+    "body_wide": [
+     "2.725 mm",
+     "K",
+     "p. 3, case 403AE, top view (nom = middle of min and max)"
+    ],
+    "height": [
+     "2.23 mm",
+     "E",
+     "p. 3, case 403AE, side view against the 5.20 overall; body and standoff middles add to 2.18, scaled from the drawing"
+    ],
+    "overall": [
+     "5.2 mm",
+     "K",
+     "p. 3, case 403AE, top view (nom = middle of min and max)"
+    ],
+    "lead_wide": [
+     "1.425 mm",
+     "K",
+     "p. 3, case 403AE, top view (nom = middle of min and max)"
+    ],
+    "lead_thick": [
+     "0.28 mm",
+     "K",
+     "p. 3, case 403AE, Detail A (nom = middle of min and max)"
+    ],
+    "foot": [
+     "1.135 mm",
+     "K",
+     "p. 3, case 403AE, Detail A (nom = middle of min and max)"
+    ],
+    "standoff": [
+     "0.1265 mm",
+     "K",
+     "p. 3, case 403AE, side view, middle foot above the seat (nom = middle of min and max)"
+    ],
+    "lead_exit": [
+     "1.33 mm",
+     "E",
+     "p. 3, case 403AE, middle of the lead above the seat where it leaves the body, scaled from the drawing"
+    ],
+    "bump_long": [
+     "2 mm",
+     "K",
+     "p. 3, case 403AE, side view, the middle foot under the body (nom = middle of min and max)"
+    ],
+    "bump_tall": [
+     "0.175 mm",
+     "K",
+     "p. 3, case 403AE, side view, the same foot below the rest of the underside (nom = middle of min and max)"
+    ],
+    "top_inset": [
+     "0.13 mm",
+     "E",
+     "p. 3, case 403AE, draft of the sides, parting line to top; Detail A allows 0 to 8 degrees, scaled from the drawing"
+    ],
+    "band_wide": [
+     "0.3 mm",
+     "E",
+     "p. 1 picture, cathode band, scaled from the picture"
+    ],
+    "band_from_end": [
+     "0.2 mm",
+     "E",
+     "p. 1 picture, gap between the cathode end of the top face and the band, scaled from the picture"
+    ]
+   },
+   "finish": {
+    "body": "epoxy",
+    "leads": "tin, matt"
+   },
+   "greatest": {
+    "grow_x": [
+     "0.1875 mm",
+     "K",
+     "p. 3, case 403AE, top view (nom = middle of min and max)"
+    ],
+    "grow_z": [
+     "0.1125 mm",
+     "K",
+     "p. 3, case 403AE, top view (nom = middle of min and max)"
+    ],
+    "height": [
+     "0.27 mm",
+     "K",
+     "p. 3, case 403AE, 2.50 MAX"
+    ]
+   },
+   "marking": {
+    "lines": [
+     "ES1J"
+    ],
+    "finish": "laser",
+    "tall": "0.8 mm",
+    "mark": "?",
+    "source": "no marking section in ES1J/D Rev 3"
+   },
+   "look_is": [
+    "black epoxy, matt (the picture on p. 1 is grey); leads: matt tin",
+    "E",
+    "p. 1 picture; finish only called Pb-free"
+   ],
+   "read": {
+    "number": "ES1J",
+    "url": "https://www.onsemi.com/pdf/datasheet/es1j-d.pdf",
+    "revision": "ES1J/D Rev 3, August 2024",
+    "drawing": "SMA, case 403AE issue O, 98AON13440G, 31 Aug 2016, p. 3",
+    "on": "2026-12-22",
+    "shape": "made here from the figures; no maker 3D model was opened"
+   }
+  }
  },
  "sources": {
   "onsemi-es1j": "https://www.onsemi.com/pdf/datasheet/es1j-d.pdf"

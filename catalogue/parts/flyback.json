@@ -122,7 +122,1709 @@
    "32.8 mm",
    "K",
    "tdk-pq-n97, page 3"
-  ]
+  ],
+  "form": {
+   "family": "solids",
+   "basis": "drawing",
+   "solids": [
+    {
+     "what": "upper core half, its back plate, with the waist where the former's collar stands",
+     "form": "prism",
+     "axis": "z",
+     "points": [
+      [
+       "3.4 mm",
+       "5.9 mm"
+      ],
+      [
+       "4.9 mm",
+       "9 mm"
+      ],
+      [
+       "9.5 mm",
+       "9.8 mm"
+      ],
+      [
+       "9.5 mm",
+       "11 mm"
+      ],
+      [
+       "15.98 mm",
+       "11 mm"
+      ],
+      [
+       "15.98 mm",
+       "-11 mm"
+      ],
+      [
+       "9.5 mm",
+       "-11 mm"
+      ],
+      [
+       "9.5 mm",
+       "-9.8 mm"
+      ],
+      [
+       "4.9 mm",
+       "-9 mm"
+      ],
+      [
+       "3.4 mm",
+       "-5.9 mm"
+      ],
+      [
+       "1.75 mm",
+       "-6.5 mm"
+      ],
+      [
+       "0 mm",
+       "-6.725 mm"
+      ],
+      [
+       "-1.75 mm",
+       "-6.5 mm"
+      ],
+      [
+       "-3.4 mm",
+       "-5.9 mm"
+      ],
+      [
+       "-4.9 mm",
+       "-9 mm"
+      ],
+      [
+       "-9.5 mm",
+       "-9.8 mm"
+      ],
+      [
+       "-9.5 mm",
+       "-11 mm"
+      ],
+      [
+       "-15.98 mm",
+       "-11 mm"
+      ],
+      [
+       "-15.98 mm",
+       "11 mm"
+      ],
+      [
+       "-9.5 mm",
+       "11 mm"
+      ],
+      [
+       "-9.5 mm",
+       "9.8 mm"
+      ],
+      [
+       "-4.9 mm",
+       "9 mm"
+      ],
+      [
+       "-3.4 mm",
+       "5.9 mm"
+      ],
+      [
+       "-1.75 mm",
+       "6.5 mm"
+      ],
+      [
+       "0 mm",
+       "6.725 mm"
+      ],
+      [
+       "1.75 mm",
+       "6.5 mm"
+      ]
+     ],
+     "from": "28.3 mm",
+     "to": "32.83 mm",
+     "finish": "ferrite",
+     "edge": "0.15 mm"
+    },
+    {
+     "what": "lower core half, its back plate",
+     "form": "prism",
+     "axis": "z",
+     "points": [
+      [
+       "3.4 mm",
+       "5.9 mm"
+      ],
+      [
+       "4.9 mm",
+       "9 mm"
+      ],
+      [
+       "9.5 mm",
+       "9.8 mm"
+      ],
+      [
+       "9.5 mm",
+       "11 mm"
+      ],
+      [
+       "15.98 mm",
+       "11 mm"
+      ],
+      [
+       "15.98 mm",
+       "-11 mm"
+      ],
+      [
+       "9.5 mm",
+       "-11 mm"
+      ],
+      [
+       "9.5 mm",
+       "-9.8 mm"
+      ],
+      [
+       "4.9 mm",
+       "-9 mm"
+      ],
+      [
+       "3.4 mm",
+       "-5.9 mm"
+      ],
+      [
+       "1.75 mm",
+       "-6.5 mm"
+      ],
+      [
+       "0 mm",
+       "-6.725 mm"
+      ],
+      [
+       "-1.75 mm",
+       "-6.5 mm"
+      ],
+      [
+       "-3.4 mm",
+       "-5.9 mm"
+      ],
+      [
+       "-4.9 mm",
+       "-9 mm"
+      ],
+      [
+       "-9.5 mm",
+       "-9.8 mm"
+      ],
+      [
+       "-9.5 mm",
+       "-11 mm"
+      ],
+      [
+       "-15.98 mm",
+       "-11 mm"
+      ],
+      [
+       "-15.98 mm",
+       "11 mm"
+      ],
+      [
+       "-9.5 mm",
+       "11 mm"
+      ],
+      [
+       "-9.5 mm",
+       "9.8 mm"
+      ],
+      [
+       "-4.9 mm",
+       "9 mm"
+      ],
+      [
+       "-3.4 mm",
+       "5.9 mm"
+      ],
+      [
+       "-1.75 mm",
+       "6.5 mm"
+      ],
+      [
+       "0 mm",
+       "6.725 mm"
+      ],
+      [
+       "1.75 mm",
+       "6.5 mm"
+      ]
+     ],
+     "from": "2.47 mm",
+     "to": "7 mm",
+     "finish": "ferrite",
+     "edge": "0.15 mm"
+    },
+    {
+     "what": "lower core half, its outer leg",
+     "form": "prism",
+     "axis": "z",
+     "points": [
+      [
+       "16 mm",
+       "-11 mm"
+      ],
+      [
+       "9.5 mm",
+       "-11 mm"
+      ],
+      [
+       "9.5 mm",
+       "-9.9 mm"
+      ],
+      [
+       "12 mm",
+       "-6.7 mm"
+      ],
+      [
+       "13.3 mm",
+       "-3.5 mm"
+      ],
+      [
+       "13.75 mm",
+       "0 mm"
+      ],
+      [
+       "13.3 mm",
+       "3.5 mm"
+      ],
+      [
+       "12 mm",
+       "6.7 mm"
+      ],
+      [
+       "9.5 mm",
+       "9.9 mm"
+      ],
+      [
+       "9.5 mm",
+       "11 mm"
+      ],
+      [
+       "16 mm",
+       "11 mm"
+      ]
+     ],
+     "from": "2.5 mm",
+     "to": "17.62 mm",
+     "finish": "ferrite",
+     "edge": "0.12 mm"
+    },
+    {
+     "what": "upper core half, its outer leg",
+     "form": "prism",
+     "axis": "z",
+     "points": [
+      [
+       "16 mm",
+       "-11 mm"
+      ],
+      [
+       "9.5 mm",
+       "-11 mm"
+      ],
+      [
+       "9.5 mm",
+       "-9.9 mm"
+      ],
+      [
+       "12 mm",
+       "-6.7 mm"
+      ],
+      [
+       "13.3 mm",
+       "-3.5 mm"
+      ],
+      [
+       "13.75 mm",
+       "0 mm"
+      ],
+      [
+       "13.3 mm",
+       "3.5 mm"
+      ],
+      [
+       "12 mm",
+       "6.7 mm"
+      ],
+      [
+       "9.5 mm",
+       "9.9 mm"
+      ],
+      [
+       "9.5 mm",
+       "11 mm"
+      ],
+      [
+       "16 mm",
+       "11 mm"
+      ]
+     ],
+     "from": "17.68 mm",
+     "to": "32.8 mm",
+     "finish": "ferrite",
+     "edge": "0.12 mm"
+    },
+    {
+     "what": "lower core half, its outer leg",
+     "form": "prism",
+     "axis": "z",
+     "points": [
+      [
+       "-16 mm",
+       "-11 mm"
+      ],
+      [
+       "-9.5 mm",
+       "-11 mm"
+      ],
+      [
+       "-9.5 mm",
+       "-9.9 mm"
+      ],
+      [
+       "-12 mm",
+       "-6.7 mm"
+      ],
+      [
+       "-13.3 mm",
+       "-3.5 mm"
+      ],
+      [
+       "-13.75 mm",
+       "0 mm"
+      ],
+      [
+       "-13.3 mm",
+       "3.5 mm"
+      ],
+      [
+       "-12 mm",
+       "6.7 mm"
+      ],
+      [
+       "-9.5 mm",
+       "9.9 mm"
+      ],
+      [
+       "-9.5 mm",
+       "11 mm"
+      ],
+      [
+       "-16 mm",
+       "11 mm"
+      ]
+     ],
+     "from": "2.5 mm",
+     "to": "17.62 mm",
+     "finish": "ferrite",
+     "edge": "0.12 mm"
+    },
+    {
+     "what": "upper core half, its outer leg",
+     "form": "prism",
+     "axis": "z",
+     "points": [
+      [
+       "-16 mm",
+       "-11 mm"
+      ],
+      [
+       "-9.5 mm",
+       "-11 mm"
+      ],
+      [
+       "-9.5 mm",
+       "-9.9 mm"
+      ],
+      [
+       "-12 mm",
+       "-6.7 mm"
+      ],
+      [
+       "-13.3 mm",
+       "-3.5 mm"
+      ],
+      [
+       "-13.75 mm",
+       "0 mm"
+      ],
+      [
+       "-13.3 mm",
+       "3.5 mm"
+      ],
+      [
+       "-12 mm",
+       "6.7 mm"
+      ],
+      [
+       "-9.5 mm",
+       "9.9 mm"
+      ],
+      [
+       "-9.5 mm",
+       "11 mm"
+      ],
+      [
+       "-16 mm",
+       "11 mm"
+      ]
+     ],
+     "from": "17.68 mm",
+     "to": "32.8 mm",
+     "finish": "ferrite",
+     "edge": "0.12 mm"
+    },
+    {
+     "what": "the winding under its outer tape: its size and colour are guesses, since no drawing of the wound part exists",
+     "form": "cylinder",
+     "axis": "z",
+     "centre": [
+      "0 mm",
+      "0 mm",
+      "17.65 mm"
+     ],
+     "diameter": "24 mm",
+     "length": "17.9 mm",
+     "finish": "tape, yellow",
+     "edge": "0.3 mm"
+    },
+    {
+     "what": "former, upper flange",
+     "form": "cylinder",
+     "axis": "z",
+     "centre": [
+      "0 mm",
+      "0 mm",
+      "27.45 mm"
+     ],
+     "diameter": "26.4 mm",
+     "length": "1.1 mm",
+     "finish": "bakelite",
+     "edge": "0.15 mm"
+    },
+    {
+     "what": "former, lower flange",
+     "form": "cylinder",
+     "axis": "z",
+     "centre": [
+      "0 mm",
+      "0 mm",
+      "7.85 mm"
+     ],
+     "diameter": "26.4 mm",
+     "length": "1.1 mm",
+     "finish": "bakelite",
+     "edge": "0.15 mm"
+    },
+    {
+     "what": "former, foot that stands on the board",
+     "form": "prism",
+     "axis": "z",
+     "points": [
+      [
+       "2.2 mm",
+       "8.3 mm"
+      ],
+      [
+       "3.1 mm",
+       "8.3 mm"
+      ],
+      [
+       "9.7 mm",
+       "11.5 mm"
+      ],
+      [
+       "16.5 mm",
+       "11.5 mm"
+      ],
+      [
+       "16.5 mm",
+       "12.6 mm"
+      ],
+      [
+       "2.2 mm",
+       "12.6 mm"
+      ]
+     ],
+     "from": "0 mm",
+     "to": "3 mm",
+     "finish": "bakelite",
+     "edge": "0.08 mm"
+    },
+    {
+     "what": "former, pin rail",
+     "form": "prism",
+     "axis": "z",
+     "points": [
+      [
+       "2.2 mm",
+       "8.3 mm"
+      ],
+      [
+       "3.1 mm",
+       "8.3 mm"
+      ],
+      [
+       "9.7 mm",
+       "11.5 mm"
+      ],
+      [
+       "16.5 mm",
+       "11.5 mm"
+      ],
+      [
+       "16.5 mm",
+       "14.7 mm"
+      ],
+      [
+       "2.2 mm",
+       "14.7 mm"
+      ]
+     ],
+     "from": "3 mm",
+     "to": "5.7 mm",
+     "finish": "bakelite",
+     "edge": "0.12 mm"
+    },
+    {
+     "what": "former, web between the rail and the flange",
+     "form": "prism",
+     "axis": "z",
+     "points": [
+      [
+       "2.2 mm",
+       "8.3 mm"
+      ],
+      [
+       "3.1 mm",
+       "8.3 mm"
+      ],
+      [
+       "9.7 mm",
+       "11.5 mm"
+      ],
+      [
+       "16.5 mm",
+       "11.5 mm"
+      ],
+      [
+       "16.5 mm",
+       "12.6 mm"
+      ],
+      [
+       "2.2 mm",
+       "12.6 mm"
+      ]
+     ],
+     "from": "5.65 mm",
+     "to": "7.35 mm",
+     "finish": "bakelite",
+     "edge": "0 mm"
+    },
+    {
+     "what": "former, collar in the waist of the core",
+     "form": "prism",
+     "axis": "z",
+     "points": [
+      [
+       "1.9 mm",
+       "8.3 mm"
+      ],
+      [
+       "3.5 mm",
+       "8.3 mm"
+      ],
+      [
+       "7.95 mm",
+       "10.5 mm"
+      ],
+      [
+       "7.95 mm",
+       "12.6 mm"
+      ],
+      [
+       "1.9 mm",
+       "12.6 mm"
+      ]
+     ],
+     "from": "28 mm",
+     "to": "32.8 mm",
+     "finish": "bakelite",
+     "edge": "0.15 mm"
+    },
+    {
+     "what": "former, lower flange, its wing over the pins",
+     "form": "box",
+     "from": [
+      "2.2 mm",
+      "11.45 mm",
+      "7.3 mm"
+     ],
+     "to": [
+      "16.5 mm",
+      "14.85 mm",
+      "8.4 mm"
+     ],
+     "finish": "bakelite",
+     "edge": "0.12 mm"
+    },
+    {
+     "what": "former, tooth of the pin rail",
+     "form": "box",
+     "from": [
+      "2.2 mm",
+      "14.6 mm",
+      "3 mm"
+     ],
+     "to": [
+      "5.2 mm",
+      "17.2 mm",
+      "5.7 mm"
+     ],
+     "finish": "bakelite",
+     "edge": "0.15 mm"
+    },
+    {
+     "what": "former, tooth of the pin rail",
+     "form": "box",
+     "from": [
+      "7 mm",
+      "14.6 mm",
+      "3 mm"
+     ],
+     "to": [
+      "10.25 mm",
+      "17.2 mm",
+      "5.7 mm"
+     ],
+     "finish": "bakelite",
+     "edge": "0.15 mm"
+    },
+    {
+     "what": "former, tooth of the pin rail",
+     "form": "box",
+     "from": [
+      "11.95 mm",
+      "14.6 mm",
+      "3 mm"
+     ],
+     "to": [
+      "16.5 mm",
+      "17.2 mm",
+      "5.7 mm"
+     ],
+     "finish": "bakelite",
+     "edge": "0.15 mm"
+    },
+    {
+     "what": "former, foot that stands on the board",
+     "form": "prism",
+     "axis": "z",
+     "points": [
+      [
+       "2.2 mm",
+       "-8.3 mm"
+      ],
+      [
+       "3.1 mm",
+       "-8.3 mm"
+      ],
+      [
+       "9.7 mm",
+       "-11.5 mm"
+      ],
+      [
+       "16.5 mm",
+       "-11.5 mm"
+      ],
+      [
+       "16.5 mm",
+       "-12.6 mm"
+      ],
+      [
+       "2.2 mm",
+       "-12.6 mm"
+      ]
+     ],
+     "from": "0 mm",
+     "to": "3 mm",
+     "finish": "bakelite",
+     "edge": "0.08 mm"
+    },
+    {
+     "what": "former, pin rail",
+     "form": "prism",
+     "axis": "z",
+     "points": [
+      [
+       "2.2 mm",
+       "-8.3 mm"
+      ],
+      [
+       "3.1 mm",
+       "-8.3 mm"
+      ],
+      [
+       "9.7 mm",
+       "-11.5 mm"
+      ],
+      [
+       "16.5 mm",
+       "-11.5 mm"
+      ],
+      [
+       "16.5 mm",
+       "-14.7 mm"
+      ],
+      [
+       "2.2 mm",
+       "-14.7 mm"
+      ]
+     ],
+     "from": "3 mm",
+     "to": "5.7 mm",
+     "finish": "bakelite",
+     "edge": "0.12 mm"
+    },
+    {
+     "what": "former, web between the rail and the flange",
+     "form": "prism",
+     "axis": "z",
+     "points": [
+      [
+       "2.2 mm",
+       "-8.3 mm"
+      ],
+      [
+       "3.1 mm",
+       "-8.3 mm"
+      ],
+      [
+       "9.7 mm",
+       "-11.5 mm"
+      ],
+      [
+       "16.5 mm",
+       "-11.5 mm"
+      ],
+      [
+       "16.5 mm",
+       "-12.6 mm"
+      ],
+      [
+       "2.2 mm",
+       "-12.6 mm"
+      ]
+     ],
+     "from": "5.65 mm",
+     "to": "7.35 mm",
+     "finish": "bakelite",
+     "edge": "0 mm"
+    },
+    {
+     "what": "former, collar in the waist of the core",
+     "form": "prism",
+     "axis": "z",
+     "points": [
+      [
+       "1.9 mm",
+       "-8.3 mm"
+      ],
+      [
+       "3.5 mm",
+       "-8.3 mm"
+      ],
+      [
+       "7.95 mm",
+       "-10.5 mm"
+      ],
+      [
+       "7.95 mm",
+       "-12.6 mm"
+      ],
+      [
+       "1.9 mm",
+       "-12.6 mm"
+      ]
+     ],
+     "from": "28 mm",
+     "to": "32.8 mm",
+     "finish": "bakelite",
+     "edge": "0.15 mm"
+    },
+    {
+     "what": "former, lower flange, its wing over the pins",
+     "form": "box",
+     "from": [
+      "2.2 mm",
+      "-14.85 mm",
+      "7.3 mm"
+     ],
+     "to": [
+      "16.5 mm",
+      "-11.45 mm",
+      "8.4 mm"
+     ],
+     "finish": "bakelite",
+     "edge": "0.12 mm"
+    },
+    {
+     "what": "former, tooth of the pin rail",
+     "form": "box",
+     "from": [
+      "2.2 mm",
+      "-17.2 mm",
+      "3 mm"
+     ],
+     "to": [
+      "5.2 mm",
+      "-14.6 mm",
+      "5.7 mm"
+     ],
+     "finish": "bakelite",
+     "edge": "0.15 mm"
+    },
+    {
+     "what": "former, tooth of the pin rail",
+     "form": "box",
+     "from": [
+      "7 mm",
+      "-17.2 mm",
+      "3 mm"
+     ],
+     "to": [
+      "10.25 mm",
+      "-14.6 mm",
+      "5.7 mm"
+     ],
+     "finish": "bakelite",
+     "edge": "0.15 mm"
+    },
+    {
+     "what": "former, end tooth of the rail, with the cut corner that marks pin 1",
+     "form": "prism",
+     "axis": "z",
+     "points": [
+      [
+       "11.95 mm",
+       "-14.65 mm"
+      ],
+      [
+       "16.5 mm",
+       "-14.65 mm"
+      ],
+      [
+       "16.5 mm",
+       "-15.5 mm"
+      ],
+      [
+       "14.8 mm",
+       "-17.2 mm"
+      ],
+      [
+       "11.95 mm",
+       "-17.2 mm"
+      ]
+     ],
+     "from": "3 mm",
+     "to": "5.7 mm",
+     "finish": "bakelite",
+     "edge": "0.12 mm"
+    },
+    {
+     "what": "former, foot that stands on the board",
+     "form": "prism",
+     "axis": "z",
+     "points": [
+      [
+       "-2.2 mm",
+       "8.3 mm"
+      ],
+      [
+       "-3.1 mm",
+       "8.3 mm"
+      ],
+      [
+       "-9.7 mm",
+       "11.5 mm"
+      ],
+      [
+       "-16.5 mm",
+       "11.5 mm"
+      ],
+      [
+       "-16.5 mm",
+       "12.6 mm"
+      ],
+      [
+       "-2.2 mm",
+       "12.6 mm"
+      ]
+     ],
+     "from": "0 mm",
+     "to": "3 mm",
+     "finish": "bakelite",
+     "edge": "0.08 mm"
+    },
+    {
+     "what": "former, pin rail",
+     "form": "prism",
+     "axis": "z",
+     "points": [
+      [
+       "-2.2 mm",
+       "8.3 mm"
+      ],
+      [
+       "-3.1 mm",
+       "8.3 mm"
+      ],
+      [
+       "-9.7 mm",
+       "11.5 mm"
+      ],
+      [
+       "-16.5 mm",
+       "11.5 mm"
+      ],
+      [
+       "-16.5 mm",
+       "14.7 mm"
+      ],
+      [
+       "-2.2 mm",
+       "14.7 mm"
+      ]
+     ],
+     "from": "3 mm",
+     "to": "5.7 mm",
+     "finish": "bakelite",
+     "edge": "0.12 mm"
+    },
+    {
+     "what": "former, web between the rail and the flange",
+     "form": "prism",
+     "axis": "z",
+     "points": [
+      [
+       "-2.2 mm",
+       "8.3 mm"
+      ],
+      [
+       "-3.1 mm",
+       "8.3 mm"
+      ],
+      [
+       "-9.7 mm",
+       "11.5 mm"
+      ],
+      [
+       "-16.5 mm",
+       "11.5 mm"
+      ],
+      [
+       "-16.5 mm",
+       "12.6 mm"
+      ],
+      [
+       "-2.2 mm",
+       "12.6 mm"
+      ]
+     ],
+     "from": "5.65 mm",
+     "to": "7.35 mm",
+     "finish": "bakelite",
+     "edge": "0 mm"
+    },
+    {
+     "what": "former, collar in the waist of the core",
+     "form": "prism",
+     "axis": "z",
+     "points": [
+      [
+       "-1.9 mm",
+       "8.3 mm"
+      ],
+      [
+       "-3.5 mm",
+       "8.3 mm"
+      ],
+      [
+       "-7.95 mm",
+       "10.5 mm"
+      ],
+      [
+       "-7.95 mm",
+       "12.6 mm"
+      ],
+      [
+       "-1.9 mm",
+       "12.6 mm"
+      ]
+     ],
+     "from": "28 mm",
+     "to": "32.8 mm",
+     "finish": "bakelite",
+     "edge": "0.15 mm"
+    },
+    {
+     "what": "former, lower flange, its wing over the pins",
+     "form": "box",
+     "from": [
+      "-16.5 mm",
+      "11.45 mm",
+      "7.3 mm"
+     ],
+     "to": [
+      "-2.2 mm",
+      "14.85 mm",
+      "8.4 mm"
+     ],
+     "finish": "bakelite",
+     "edge": "0.12 mm"
+    },
+    {
+     "what": "former, tooth of the pin rail",
+     "form": "box",
+     "from": [
+      "-5.2 mm",
+      "14.6 mm",
+      "3 mm"
+     ],
+     "to": [
+      "-2.2 mm",
+      "17.2 mm",
+      "5.7 mm"
+     ],
+     "finish": "bakelite",
+     "edge": "0.15 mm"
+    },
+    {
+     "what": "former, tooth of the pin rail",
+     "form": "box",
+     "from": [
+      "-10.25 mm",
+      "14.6 mm",
+      "3 mm"
+     ],
+     "to": [
+      "-7 mm",
+      "17.2 mm",
+      "5.7 mm"
+     ],
+     "finish": "bakelite",
+     "edge": "0.15 mm"
+    },
+    {
+     "what": "former, tooth of the pin rail",
+     "form": "box",
+     "from": [
+      "-16.5 mm",
+      "14.6 mm",
+      "3 mm"
+     ],
+     "to": [
+      "-11.95 mm",
+      "17.2 mm",
+      "5.7 mm"
+     ],
+     "finish": "bakelite",
+     "edge": "0.15 mm"
+    },
+    {
+     "what": "former, foot that stands on the board",
+     "form": "prism",
+     "axis": "z",
+     "points": [
+      [
+       "-2.2 mm",
+       "-8.3 mm"
+      ],
+      [
+       "-3.1 mm",
+       "-8.3 mm"
+      ],
+      [
+       "-9.7 mm",
+       "-11.5 mm"
+      ],
+      [
+       "-16.5 mm",
+       "-11.5 mm"
+      ],
+      [
+       "-16.5 mm",
+       "-12.6 mm"
+      ],
+      [
+       "-2.2 mm",
+       "-12.6 mm"
+      ]
+     ],
+     "from": "0 mm",
+     "to": "3 mm",
+     "finish": "bakelite",
+     "edge": "0.08 mm"
+    },
+    {
+     "what": "former, pin rail",
+     "form": "prism",
+     "axis": "z",
+     "points": [
+      [
+       "-2.2 mm",
+       "-8.3 mm"
+      ],
+      [
+       "-3.1 mm",
+       "-8.3 mm"
+      ],
+      [
+       "-9.7 mm",
+       "-11.5 mm"
+      ],
+      [
+       "-16.5 mm",
+       "-11.5 mm"
+      ],
+      [
+       "-16.5 mm",
+       "-14.7 mm"
+      ],
+      [
+       "-2.2 mm",
+       "-14.7 mm"
+      ]
+     ],
+     "from": "3 mm",
+     "to": "5.7 mm",
+     "finish": "bakelite",
+     "edge": "0.12 mm"
+    },
+    {
+     "what": "former, web between the rail and the flange",
+     "form": "prism",
+     "axis": "z",
+     "points": [
+      [
+       "-2.2 mm",
+       "-8.3 mm"
+      ],
+      [
+       "-3.1 mm",
+       "-8.3 mm"
+      ],
+      [
+       "-9.7 mm",
+       "-11.5 mm"
+      ],
+      [
+       "-16.5 mm",
+       "-11.5 mm"
+      ],
+      [
+       "-16.5 mm",
+       "-12.6 mm"
+      ],
+      [
+       "-2.2 mm",
+       "-12.6 mm"
+      ]
+     ],
+     "from": "5.65 mm",
+     "to": "7.35 mm",
+     "finish": "bakelite",
+     "edge": "0 mm"
+    },
+    {
+     "what": "former, collar in the waist of the core",
+     "form": "prism",
+     "axis": "z",
+     "points": [
+      [
+       "-1.9 mm",
+       "-8.3 mm"
+      ],
+      [
+       "-3.5 mm",
+       "-8.3 mm"
+      ],
+      [
+       "-7.95 mm",
+       "-10.5 mm"
+      ],
+      [
+       "-7.95 mm",
+       "-12.6 mm"
+      ],
+      [
+       "-1.9 mm",
+       "-12.6 mm"
+      ]
+     ],
+     "from": "28 mm",
+     "to": "32.8 mm",
+     "finish": "bakelite",
+     "edge": "0.15 mm"
+    },
+    {
+     "what": "former, lower flange, its wing over the pins",
+     "form": "box",
+     "from": [
+      "-16.5 mm",
+      "-14.85 mm",
+      "7.3 mm"
+     ],
+     "to": [
+      "-2.2 mm",
+      "-11.45 mm",
+      "8.4 mm"
+     ],
+     "finish": "bakelite",
+     "edge": "0.12 mm"
+    },
+    {
+     "what": "former, tooth of the pin rail",
+     "form": "box",
+     "from": [
+      "-5.2 mm",
+      "-17.2 mm",
+      "3 mm"
+     ],
+     "to": [
+      "-2.2 mm",
+      "-14.6 mm",
+      "5.7 mm"
+     ],
+     "finish": "bakelite",
+     "edge": "0.15 mm"
+    },
+    {
+     "what": "former, tooth of the pin rail",
+     "form": "box",
+     "from": [
+      "-10.25 mm",
+      "-17.2 mm",
+      "3 mm"
+     ],
+     "to": [
+      "-7 mm",
+      "-14.6 mm",
+      "5.7 mm"
+     ],
+     "finish": "bakelite",
+     "edge": "0.15 mm"
+    },
+    {
+     "what": "former, tooth of the pin rail",
+     "form": "box",
+     "from": [
+      "-16.5 mm",
+      "-17.2 mm",
+      "3 mm"
+     ],
+     "to": [
+      "-11.95 mm",
+      "-14.6 mm",
+      "5.7 mm"
+     ],
+     "finish": "bakelite",
+     "edge": "0.15 mm"
+    },
+    {
+     "what": "former, neck of the collar",
+     "form": "box",
+     "from": [
+      "-2.6 mm",
+      "6.9 mm",
+      "28 mm"
+     ],
+     "to": [
+      "2.6 mm",
+      "8.4 mm",
+      "32.8 mm"
+     ],
+     "finish": "bakelite",
+     "edge": "0.1 mm"
+    },
+    {
+     "what": "former, neck of the foot",
+     "form": "box",
+     "from": [
+      "-2.6 mm",
+      "6.9 mm",
+      "0 mm"
+     ],
+     "to": [
+      "2.6 mm",
+      "8.4 mm",
+      "8.4 mm"
+     ],
+     "finish": "bakelite",
+     "edge": "0.1 mm"
+    },
+    {
+     "what": "former, neck of the collar",
+     "form": "box",
+     "from": [
+      "-2.6 mm",
+      "-8.4 mm",
+      "28 mm"
+     ],
+     "to": [
+      "2.6 mm",
+      "-6.9 mm",
+      "32.8 mm"
+     ],
+     "finish": "bakelite",
+     "edge": "0.1 mm"
+    },
+    {
+     "what": "former, neck of the foot",
+     "form": "box",
+     "from": [
+      "-2.6 mm",
+      "-8.4 mm",
+      "0 mm"
+     ],
+     "to": [
+      "2.6 mm",
+      "-6.9 mm",
+      "8.4 mm"
+     ],
+     "finish": "bakelite",
+     "edge": "0.1 mm"
+    }
+   ],
+   "pins_at": [
+    {
+     "pin": "1",
+     "at": [
+      "-13.7 mm",
+      "-15 mm"
+     ],
+     "round": "0.8 mm",
+     "from": "3.2 mm",
+     "finish": "tin, bright"
+    },
+    {
+     "pin": "2",
+     "at": [
+      "-8.7 mm",
+      "-15 mm"
+     ],
+     "round": "0.8 mm",
+     "from": "3.2 mm",
+     "finish": "tin, bright"
+    },
+    {
+     "pin": "3",
+     "at": [
+      "-3.7 mm",
+      "-15 mm"
+     ],
+     "round": "0.8 mm",
+     "from": "3.2 mm",
+     "finish": "tin, bright"
+    },
+    {
+     "pin": "4",
+     "at": [
+      "3.7 mm",
+      "-15 mm"
+     ],
+     "round": "0.8 mm",
+     "from": "3.2 mm",
+     "finish": "tin, bright"
+    },
+    {
+     "pin": "5",
+     "at": [
+      "8.7 mm",
+      "-15 mm"
+     ],
+     "round": "0.8 mm",
+     "from": "3.2 mm",
+     "finish": "tin, bright"
+    },
+    {
+     "pin": "6",
+     "at": [
+      "13.7 mm",
+      "-15 mm"
+     ],
+     "round": "0.8 mm",
+     "from": "3.2 mm",
+     "finish": "tin, bright"
+    },
+    {
+     "pin": "7",
+     "at": [
+      "13.7 mm",
+      "15 mm"
+     ],
+     "round": "0.8 mm",
+     "from": "3.2 mm",
+     "finish": "tin, bright"
+    },
+    {
+     "pin": "8",
+     "at": [
+      "8.7 mm",
+      "15 mm"
+     ],
+     "round": "0.8 mm",
+     "from": "3.2 mm",
+     "finish": "tin, bright"
+    },
+    {
+     "pin": "9",
+     "at": [
+      "3.7 mm",
+      "15 mm"
+     ],
+     "round": "0.8 mm",
+     "from": "3.2 mm",
+     "finish": "tin, bright"
+    },
+    {
+     "pin": "10",
+     "at": [
+      "-3.7 mm",
+      "15 mm"
+     ],
+     "round": "0.8 mm",
+     "from": "3.2 mm",
+     "finish": "tin, bright"
+    },
+    {
+     "pin": "11",
+     "at": [
+      "-8.7 mm",
+      "15 mm"
+     ],
+     "round": "0.8 mm",
+     "from": "3.2 mm",
+     "finish": "tin, bright"
+    },
+    {
+     "pin": "12",
+     "at": [
+      "-13.7 mm",
+      "15 mm"
+     ],
+     "round": "0.8 mm",
+     "from": "3.2 mm",
+     "finish": "tin, bright"
+    }
+   ],
+   "dims": {
+    "core_length_x": [
+     "32 mm",
+     "K",
+     "p. 2, core drawing FPK0475-S"
+    ],
+    "core_width_y": [
+     "22 mm",
+     "K",
+     "p. 2, core drawing FPK0475-S"
+    ],
+    "core_height": [
+     "30.35 mm",
+     "K",
+     "p. 2, core drawing FPK0475-S, both halves"
+    ],
+    "core_window_height": [
+     "21.3 mm",
+     "K",
+     "p. 2, core drawing FPK0475-S"
+    ],
+    "core_window_round": [
+     "27.5 mm",
+     "K",
+     "p. 2, core drawing FPK0475-S, inner faces of the outer legs"
+    ],
+    "core_post_round": [
+     "13.45 mm",
+     "K",
+     "p. 2, core drawing FPK0475-S"
+    ],
+    "core_opening": [
+     "19.4 mm",
+     "K",
+     "p. 2, core drawing FPK0475-S, 19 +0.8; nom is the middle of min and max"
+    ],
+    "core_back_thick": [
+     "4.5 mm",
+     "E",
+     "worked out: (30.35 - 21.3)/2"
+    ],
+    "core_waist_y": [
+     "11.8 mm",
+     "E",
+     "scaled from the drawing, p. 2, core drawing FPK0475-S, back plate at the post, |x| about 3.4"
+    ],
+    "core_bottom_z": [
+     "2.5 mm",
+     "E",
+     "worked out: core centred on the former's clear height"
+    ],
+    "core_top_z": [
+     "32.8 mm",
+     "E",
+     "worked out the same way; level with the former's top"
+    ],
+    "core_joint_z": [
+     "17.65 mm",
+     "E",
+     "worked out: where the two halves meet"
+    ],
+    "former_length_x": [
+     "33 mm",
+     "K",
+     "p. 3, former drawing FPK0483-I-E"
+    ],
+    "former_width_y": [
+     "34.4 mm",
+     "K",
+     "p. 3, former drawing FPK0483-I-E"
+    ],
+    "former_height": [
+     "32.8 mm",
+     "K",
+     "p. 3, former drawing FPK0483-I-E, from the board to the top of the collar"
+    ],
+    "flange_top_z": [
+     "8.4 mm",
+     "K",
+     "p. 3, former drawing FPK0483-I-E, upper face of the lower flange"
+    ],
+    "winding_width": [
+     "18.5 mm",
+     "K",
+     "p. 3, former drawing FPK0483-I-E, between the flanges"
+    ],
+    "clear_height_for_core": [
+     "20.7 mm",
+     "K",
+     "p. 3, former drawing FPK0483-I-E"
+    ],
+    "upper_flange_thick": [
+     "1.1 mm",
+     "K",
+     "p. 3, former drawing FPK0483-I-E"
+    ],
+    "flange_round": [
+     "26.4 mm",
+     "K",
+     "p. 3, former drawing FPK0483-I-E"
+    ],
+    "flange_round_top_view": [
+     "26.5 mm",
+     "K",
+     "p. 3, former drawing FPK0483-I-E, view from above"
+    ],
+    "tube_outside": [
+     "15.9 mm",
+     "K",
+     "p. 3, former drawing FPK0483-I-E"
+    ],
+    "tube_inside": [
+     "14 mm",
+     "K",
+     "p. 3, former drawing FPK0483-I-E"
+    ],
+    "collar_over_y": [
+     "25.2 mm",
+     "K",
+     "p. 3, former drawing FPK0483-I-E, over the two collars; NOT the winding width"
+    ],
+    "rail_inner_gap_y": [
+     "22.9 mm",
+     "K",
+     "p. 3, former drawing FPK0483-I-E"
+    ],
+    "rail_underside_below_flange": [
+     "5.4 mm",
+     "K",
+     "p. 3, former drawing FPK0483-I-E, so the rail's underside is 3.0 above the board"
+    ],
+    "pin_pitch": [
+     "5 mm",
+     "K",
+     "p. 3, former drawing FPK0483-I-E, inside each group of three"
+    ],
+    "pin_middle_gap": [
+     "7.4 mm",
+     "K",
+     "p. 3, former drawing FPK0483-I-E, between pins 3 and 4 of a row"
+    ],
+    "pin_row_length": [
+     "27.4 mm",
+     "K",
+     "p. 3, former drawing FPK0483-I-E, first pin to last"
+    ],
+    "pin_rows_apart": [
+     "30 mm",
+     "K",
+     "p. 3, former drawing FPK0483-I-E"
+    ],
+    "pin_round": [
+     "0.8 mm",
+     "K",
+     "p. 3, former drawing FPK0483-I-E"
+    ],
+    "pin_below_board_face": [
+     "5 mm",
+     "K",
+     "p. 3, former drawing FPK0483-I-E"
+    ],
+    "winding_round": [
+     "24 mm",
+     "?",
+     "worked out from the part file's winding (wire and tape thicknesses); no drawing of the wound part exists"
+    ]
+   },
+   "greatest": {
+    "height": [
+     "0.3 mm",
+     "K",
+     "p. 3, former drawing FPK0483-I-E, from the board to the top of the collar"
+    ],
+    "grow_x": [
+     "0.1 mm",
+     "K",
+     "p. 3, former drawing FPK0483-I-E"
+    ],
+    "grow_z": [
+     "0.15 mm",
+     "K",
+     "p. 3, former drawing FPK0483-I-E"
+    ]
+   },
+   "marking": {
+    "lines": [],
+    "mark": "K",
+    "source": "p. 3 for pin 1; the rest not found"
+   },
+   "look_is": [
+    "core: dark grey ferrite, matt, with ground pole faces; former: black glass-filled thermosetting plastic (Sumikon PM 9820), semi-matt; leads: round tinned pins",
+    "E",
+    "former colour black, p. 3; the rest from general knowledge of ferrite and tape"
+   ],
+   "note": "The core and the former are from the maker's drawings. The part is wound to order and no drawing of the finished one exists, so the size and the tape of the winding are guesses.",
+   "read": {
+    "number": "B65879B0000R097 (core set, N97) with B65880E2012D001 (coil former); wound to order",
+    "url": "https://www.tdk-electronics.tdk.com/inf/80/db/fer/pq_32_30.pdf",
+    "revision": "TDK, October 2022",
+    "drawing": "core FPK0475-S, p. 2; former FPK0483-I-E, p. 3",
+    "on": "2026-12-22",
+    "shape": "made here from the figures; no maker 3D model was opened"
+   }
+  }
  },
  "sources": {
   "tdk-pq-n97": "https://www.tdk-electronics.tdk.com/inf/80/db/fer/pq_32_30.pdf",

@@ -38,7 +38,116 @@
    "1.9 mm",
    "K",
    "stmicroelectronics-stth2r06u, Table 10 ordering information; Table 8 SMB dimensions"
-  ]
+  ],
+  "form": {
+   "family": "folded",
+   "basis": "drawing",
+   "dims": {
+    "body_long": [
+     "4.325 mm",
+     "K",
+     "p. 7, Table 8, E1 (nom = middle of min and max)"
+    ],
+    "body_wide": [
+     "3.625 mm",
+     "K",
+     "p. 7, Table 8, D (nom = middle of min and max)"
+    ],
+    "height": [
+     "2.3 mm",
+     "E",
+     "p. 7, Table 8, A1 plus A2, worked out: whole height above the board"
+    ],
+    "overall": [
+     "5.35 mm",
+     "K",
+     "p. 7, Table 8, E (nom = middle of min and max)"
+    ],
+    "lead_wide": [
+     "2.075 mm",
+     "K",
+     "p. 7, Table 8, b (nom = middle of min and max)"
+    ],
+    "lead_thick": [
+     "0.275 mm",
+     "K",
+     "p. 7, Table 8, c (nom = middle of min and max)"
+    ],
+    "foot": [
+     "1.125 mm",
+     "K",
+     "p. 7, Table 8, L (nom = middle of min and max)"
+    ],
+    "standoff": [
+     "0.125 mm",
+     "K",
+     "p. 7, Table 8, A2 (nom = middle of min and max)"
+    ],
+    "lead_exit": [
+     "1.18 mm",
+     "E",
+     "p. 7, Table 8, middle of the lead above the seat where it leaves the body, scaled from the drawing"
+    ],
+    "bump_long": [
+     "2.14 mm",
+     "E",
+     "p. 7, Table 8, the middle foot under the body, along the length, full width, scaled from the drawing"
+    ],
+    "bump_tall": [
+     "0.31 mm",
+     "E",
+     "p. 7, Table 8, the same foot, below the rest of the underside, scaled from the drawing"
+    ],
+    "top_inset": [
+     "0.16 mm",
+     "E",
+     "p. 7, Table 8, draft of the sides, parting line to top, about 7 degrees, scaled from the drawing"
+    ]
+   },
+   "finish": {
+    "body": "epoxy",
+    "leads": "tin, matt"
+   },
+   "greatest": {
+    "grow_x": [
+     "0.1375 mm",
+     "K",
+     "p. 7, Table 8, E1 (nom = middle of min and max)"
+    ],
+    "grow_z": [
+     "0.1625 mm",
+     "K",
+     "p. 7, Table 8, D (nom = middle of min and max)"
+    ],
+    "height": [
+     "0.35 mm",
+     "E",
+     "p. 7, Table 8, A1 plus A2, worked out: whole height above the board"
+    ]
+   },
+   "marking": {
+    "lines": [
+     "R6U"
+    ],
+    "finish": "laser",
+    "tall": "1 mm",
+    "mark": "K",
+    "source": "p. 9, Table 10, Marking"
+   },
+   "look_is": [
+    "black epoxy, matt; leads: matt tin",
+    "E",
+    "drawing on p. 1 for the body; finish not stated"
+   ],
+   "read": {
+    "number": "STTH2R06U",
+    "url": "https://www.st.com/resource/en/datasheet/stth2r06.pdf",
+    "revision": "Doc ID 10757 Rev 4, December 2009",
+    "drawing": "SMB dimensions, Table 8, p. 7",
+    "on": "2026-12-22",
+    "shape": "made here from the figures; no maker 3D model was opened"
+   }
+  }
  },
  "sources": {
   "stmicroelectronics-stth2r06u": "https://www.st.com/resource/en/datasheet/stth2r06.pdf"

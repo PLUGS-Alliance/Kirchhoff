@@ -39,7 +39,121 @@
    "1.8 mm",
    "K",
    "microchip-mcp1703at-3302e-db, DS20005122B p.29 product identification (a...g examples); p.22 package drawing C04-032B"
-  ]
+  ],
+  "form": {
+   "family": "gull",
+   "basis": "drawing",
+   "pins": "tabbed",
+   "count": "3",
+   "tab_pin": "2",
+   "dims": {
+    "body_long": [
+     "6.5 mm",
+     "K",
+     "p. 22, C04-032B, D"
+    ],
+    "body_wide": [
+     "3.5 mm",
+     "K",
+     "p. 22, C04-032B, E1"
+    ],
+    "height": [
+     "1.7 mm",
+     "E",
+     "p. 22, C04-032B, side view against D 6.50, scaled from the drawing"
+    ],
+    "span": [
+     "7 mm",
+     "K",
+     "p. 22, C04-032B, E"
+    ],
+    "pitch": [
+     "2.3 mm",
+     "K",
+     "p. 22, C04-032B, e, 2.30 BSC; outer leads 4.60 BSC"
+    ],
+    "lead_wide": [
+     "0.76 mm",
+     "K",
+     "p. 22, C04-032B, b"
+    ],
+    "lead_thick": [
+     "0.3 mm",
+     "K",
+     "p. 22, C04-032B, c"
+    ],
+    "foot": [
+     "1.34 mm",
+     "E",
+     "p. 22, C04-032B, L as drawn, tip to the heel of the bend, scaled from the drawing"
+    ],
+    "standoff": [
+     "0.06 mm",
+     "K",
+     "p. 22, C04-032B, A1 (nom = middle of min and max)"
+    ],
+    "lead_exit": [
+     "0.6 mm",
+     "E",
+     "p. 22, C04-032B, middle of the lead above the seat where it leaves the body, scaled from the drawing"
+    ],
+    "top_inset": [
+     "0.26 mm",
+     "E",
+     "p. 22, C04-032B, draft of all four sides, parting line to top, about 12 degrees, scaled from the drawing"
+    ],
+    "tab_wide": [
+     "3 mm",
+     "K",
+     "p. 22, C04-032B, b2"
+    ]
+   },
+   "finish": {
+    "body": "epoxy",
+    "leads": "tin, matt"
+   },
+   "greatest": {
+    "grow_x": [
+     "0.1 mm",
+     "K",
+     "p. 22, C04-032B, E1"
+    ],
+    "grow_z": [
+     "0.1 mm",
+     "K",
+     "p. 22, C04-032B, D"
+    ],
+    "height": [
+     "0.1 mm",
+     "K",
+     "p. 22, C04-032B, A"
+    ]
+   },
+   "marking": {
+    "lines": [
+     "1703A",
+     "33E"
+    ],
+    "finish": "laser",
+    "tall": "0.75 mm",
+    "left_out": "the maker's logo, the date and the trace code",
+    "mark": "K",
+    "source": "p. 17, package marking, SOT-223"
+   },
+   "look_is": [
+    "black epoxy, matt; leads: matt tin",
+    "K",
+    "p. 17 legend, e3 = matte tin (K for the finish); body colour is the usual one (E)"
+   ],
+   "read": {
+    "number": "MCP1703AT-3302E/DB",
+    "url": "https://ww1.microchip.com/downloads/en/DeviceDoc/20005122B.pdf",
+    "revision": "DS20005122B, 2013",
+    "drawing": "C04-032B, 3-lead SOT-223 (DB), p. 22",
+    "on": "2026-12-22",
+    "shape": "made here from the figures; no maker 3D model was opened"
+   }
+  }
  },
  "sources": {
   "microchip-mcp1703at-3302e-db": "https://ww1.microchip.com/downloads/en/DeviceDoc/20005122B.pdf"

@@ -12,7 +12,7 @@ Have: written and checked. Draft: written, but not yet fit to send. Missing: not
 | Plated drill file | Have | `micro-inverter-250-PTH.drl` |
 | Unplated drill file for the six mounting holes | Missing | The holes exist only in the product's KiCad file (`board3d.kicad_pcb`). The board room has to take them in, so that the factory room drills them. |
 | Stack-up: 1.0 mm FR-4, 70 µm copper both sides | Have | `box.board` and `box.copper` in the device file. Put it in the fab note. The drawing crate's KiCad file still says 1.6 mm (see `PRODUCT.md`, "Not done"). |
-| Fab note: material, finish, mask colour, tolerances, IPC class | Missing | |
+| Fab note: material, finish, mask colour, tolerances, IPC class | Missing | No file names the mask's colour or the pads' finish. |
 
 ## The assembler
 
@@ -34,7 +34,8 @@ Bill lines to settle before an order:
 | C23, C24, C42 | The device file's B32922C3334K000 does not exist. The order uses B32922D3334K000, which is 0.5 mm wider and taller. |
 | C39, C40, C41 | The device file's Murata numbers are blank or not for new designs. The order uses DE1E3RA472 and DE1E3RA222, which differ in size. |
 | F1 | The device file names the 5 × 20 mm cartridge. The order uses the axial 021506.3MXEP, whose 21.5 mm body needs a land pitch of 25.4 mm, not 22.5 mm. |
-| J1 | Phoenix's page could not be read. The order number 1888687 (MKDSN 2,5/2-5,08) is E, and the height is not settled: distributors give 9.5 mm, the land has 18.5 mm. |
+| J1 | Phoenix's data sheet for 1888687 was read on 22 December 2026: it stands 15.0 mm above the board. The land's 18.5 mm counts the pin, and the 9.5 mm that distributors give is its depth. |
+| Q1, Q2, T1, T2, F1, R1, R2, U1, U4, U5 | **Do not order the board.** These parts do not sit on their lands (`PRODUCT.md`, "The parts, and whether each sits on its land"). |
 
 ## The winding house (T1, T2)
 

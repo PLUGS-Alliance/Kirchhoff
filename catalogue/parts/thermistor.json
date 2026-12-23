@@ -35,7 +35,73 @@
    "0.8 mm",
    "K",
    "murata-ncu18xh103f60rb, Murata product page: In Production; specifications"
-  ]
+  ],
+  "form": {
+   "family": "chip",
+   "basis": "drawing",
+   "look": "mlcc",
+   "dims": {
+    "length": [
+     "1.6 mm",
+     "K",
+     "p. 7, Dimensions, L"
+    ],
+    "width": [
+     "0.8 mm",
+     "K",
+     "p. 7, Dimensions, W"
+    ],
+    "height": [
+     "0.8 mm",
+     "K",
+     "p. 7, Dimensions, T"
+    ],
+    "terminal": [
+     "0.4 mm",
+     "K",
+     "p. 7, Dimensions, e 0.2 to 0.6; 0.4 is the middle of the two"
+    ]
+   },
+   "finish": {
+    "body": "ceramic, charcoal",
+    "leads": "tin, matt"
+   },
+   "greatest": {
+    "grow_x": [
+     "0.075 mm",
+     "K",
+     "p. 7, Dimensions, L"
+    ],
+    "grow_z": [
+     "0.075 mm",
+     "K",
+     "p. 7, Dimensions, W"
+    ],
+    "height": [
+     "0.15 mm",
+     "K",
+     "p. 7, Dimensions, T"
+    ]
+   },
+   "marking": {
+    "lines": [],
+    "mark": "K",
+    "source": "p. 7, section 4: \"No Marking\""
+   },
+   "look_is": [
+    "plain ceramic block, matt dark charcoal grey; leads: pale silver-grey matt tin caps (copper system, nickel, tin) over five faces at each end",
+    "E",
+    "photo and electrode note on p. 1 of the sister sheet NCU18XH103E60RB (farnell-3730570.pdf), the same part at 3 %"
+   ],
+   "read": {
+    "number": "NCU18XH103F60RB",
+    "url": "https://pim.murata.com/asset/pim4/ntcForTemperatureSensor/SPEC_NCU18_PDF_NTCFORTEMPERATURESENSOR",
+    "revision": "Murata JEWB01BR-4700I, NCU18 series",
+    "drawing": "p. 7, Dimensions",
+    "on": "2026-12-22",
+    "shape": "made here from the figures; no maker 3D model was opened"
+   }
+  }
  },
  "sources": {
   "murata-ncu18xh103f60rb": "https://pim.murata.com/en-global/pim/details/?partNum=NCU18XH103F60RB"

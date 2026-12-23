@@ -36,7 +36,99 @@
    "0.8 mm",
    "K",
    "lite-on-ltst-c190kgkt, Lite-On product table (LTST-C190KGKT row); datasheet DS22-2000-074 summary"
-  ]
+  ],
+  "form": {
+   "family": "chip",
+   "basis": "drawing",
+   "look": "led",
+   "dims": {
+    "length": [
+     "1.6 mm",
+     "K",
+     "p. 2 of the file (page 1/11), Package Dimensions, 1.60; general tolerance +/-0.1"
+    ],
+    "width": [
+     "0.8 mm",
+     "K",
+     "p. 2 of the file (page 1/11), Package Dimensions, 0.80; general tolerance +/-0.1"
+    ],
+    "height": [
+     "0.8 mm",
+     "K",
+     "p. 2 of the file (page 1/11), Package Dimensions, 0.80, whole; general tolerance +/-0.1"
+    ],
+    "terminal": [
+     "0.4 mm",
+     "K",
+     "p. 2 of the file (page 1/11), Package Dimensions, 0.40, each end of the underside; general tolerance +/-0.1"
+    ],
+    "terminal_top": [
+     "0.25 mm",
+     "E",
+     "worked out: (1.60 - 1.10) / 2, the metal left bare beside the lens, full width"
+    ],
+    "terminal_wide": [
+     "0.7 mm",
+     "K",
+     "p. 2 of the file (page 1/11), Package Dimensions, 0.70, underside; general tolerance +/-0.1"
+    ],
+    "base_height": [
+     "0.28 mm",
+     "K",
+     "p. 2 of the file (page 1/11), Package Dimensions, 0.28, the little circuit board; general tolerance +/-0.1"
+    ],
+    "lid_length": [
+     "1.1 mm",
+     "K",
+     "p. 2 of the file (page 1/11), Package Dimensions, 1.10, the lens where it meets the base; general tolerance +/-0.1"
+    ],
+    "lid_width": [
+     "0.8 mm",
+     "E",
+     "the end view draws the lens straight-sided and as wide as the base"
+    ]
+   },
+   "finish": {
+    "body": "laminate, white",
+    "leads": "gold",
+    "lid": "lens"
+   },
+   "greatest": {
+    "grow_x": [
+     "0.05 mm",
+     "K",
+     "p. 2 of the file (page 1/11), Package Dimensions, 1.60; general tolerance +/-0.1"
+    ],
+    "grow_z": [
+     "0.05 mm",
+     "K",
+     "p. 2 of the file (page 1/11), Package Dimensions, 0.80; general tolerance +/-0.1"
+    ],
+    "height": [
+     "0.1 mm",
+     "K",
+     "p. 2 of the file (page 1/11), Package Dimensions, 0.80, whole; general tolerance +/-0.1"
+    ]
+   },
+   "marking": {
+    "lines": [],
+    "mark": "K",
+    "source": "p. 2 of the file (page 1/11), Package Dimensions"
+   },
+   "look_is": [
+    "water-clear lens, nearly a box, on a thin circuit-board base; the small green-emitting chip shows through; leads: bare metal strips on top at both ends, the half-round notches, and the underside; the plating is not named",
+    "K",
+    "p. 2: Lens Color Water Clear, Source Color AlInGaP Green; \"molding body (lens)\", \"P.C board\". Base colour (usually white) and plating (usually gold) are ?"
+   ],
+   "read": {
+    "number": "LTST-C190KGKT",
+    "url": "https://optoelectronics.liteon.com/upload/download/DS22-2000-074/LTST-C190KGKT.PDF",
+    "revision": "DS22-2000-074, revision O, 09/04/2021",
+    "drawing": "p. 2 of the file (page 1/11), Package Dimensions",
+    "on": "2026-12-22",
+    "shape": "made here from the figures; no maker 3D model was opened"
+   }
+  }
  },
  "sources": {
   "lite-on-ltst-c190kgkt": "https://optoelectronics.liteon.com/en-global/Led/led-component/Detail/448"

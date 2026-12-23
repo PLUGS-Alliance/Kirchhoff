@@ -63,9 +63,9 @@ node product/drawing-pdf.mjs "$OUT" || exit 2
 node product/viewer/meshopt-check.mjs product/viewer/vendor/meshopt/meshopt_decoder.module.js "$OUT" || exit 2
 
 mkdir -p "$OUT/viewer"
-cp product/viewer/index.html "$OUT/viewer/"
+cp product/viewer/index.html product/viewer/photo.js "$OUT/viewer/"
 cp -r product/viewer/vendor "$OUT/viewer/"
-for f in board-view.glb board-view-plain.glb product.glb product-plain.glb labels.json findings-fit.json findings-insulation.json findings-picture.json; do
+for f in board-view.glb board-view-plain.glb face-top-colour.png face-top-finish.png face-bottom-colour.png face-bottom-finish.png board-kicad.glb board-kicad-plain.glb product.glb product-plain.glb labels.json shapes.json findings-land.json findings-fit.json findings-insulation.json findings-picture.json; do
   [ -f "$OUT/$f" ] && cp "$OUT/$f" "$OUT/viewer/"
 done
 echo "viewer: $OUT/viewer/index.html"

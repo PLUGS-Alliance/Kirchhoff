@@ -38,7 +38,152 @@
    "2.39 mm",
    "K",
    "wolfspeed-c4d02120e, Rev 14 Sept 2026, package dimensions and ordering table: the most of its 2.18 to 2.39 mm, which the lid's pedestal has to clear through its pad"
-  ]
+  ],
+  "form": {
+   "family": "tab",
+   "basis": "drawing",
+   "turns": "0",
+   "tab_pin": "1",
+   "pin_1": "1",
+   "pin_3": "2",
+   "stubbed": "no",
+   "dims": {
+    "body_long": [
+     "6.0575 mm",
+     "K",
+     "p. 5, TO 252-2L, D (nom = middle of min and max)"
+    ],
+    "body_wide": [
+     "6.54 mm",
+     "K",
+     "p. 5, TO 252-2L, E (nom = middle of min and max)"
+    ],
+    "height": [
+     "2.286 mm",
+     "K",
+     "p. 5, TO 252-2L, A (nom = middle of min and max)"
+    ],
+    "overall": [
+     "10.033 mm",
+     "K",
+     "p. 5, TO 252-2L, H (nom = middle of min and max)"
+    ],
+    "pitch": [
+     "4.572 mm",
+     "K",
+     "p. 5, TO 252-2L, e, between the two leads (nom = middle of min and max)"
+    ],
+    "lead_wide": [
+     "0.76 mm",
+     "K",
+     "p. 5, TO 252-2L, b (nom = middle of min and max)"
+    ],
+    "lead_wide_top": [
+     "0.889 mm",
+     "K",
+     "p. 5, TO 252-2L, b2, a short wider bulge (nom = middle of min and max)"
+    ],
+    "bulge_from": [
+     "0.73 mm",
+     "E",
+     "p. 5, TO 252-2L, bulge starts this far from the body, scaled from the drawing"
+    ],
+    "bulge_to": [
+     "1.25 mm",
+     "E",
+     "p. 5, TO 252-2L, bulge ends this far from the body, scaled from the drawing"
+    ],
+    "tab_wide": [
+     "5.302 mm",
+     "K",
+     "p. 5, TO 252-2L, b3 (nom = middle of min and max)"
+    ],
+    "lead_thick": [
+     "0.52 mm",
+     "K",
+     "p. 5, TO 252-2L, c (nom = middle of min and max)"
+    ],
+    "tab_thick": [
+     "0.6605 mm",
+     "K",
+     "p. 5, TO 252-2L, c2 (nom = middle of min and max)"
+    ],
+    "foot": [
+     "1.345 mm",
+     "K",
+     "p. 5, TO 252-2L, L (nom = middle of min and max)"
+    ],
+    "tab_out": [
+     "1.0795 mm",
+     "K",
+     "p. 5, TO 252-2L, L3 (nom = middle of min and max)"
+    ],
+    "pad_long": [
+     "5.21 mm",
+     "K",
+     "p. 5, TO 252-2L, D1, only a least figure, from the tab's outer edge, its least, which is all that the sheet gives"
+    ],
+    "pad_wide": [
+     "4.32 mm",
+     "K",
+     "p. 5, TO 252-2L, E1, only a least figure, its least, which is all that the sheet gives"
+    ],
+    "lead_exit": [
+     "1.35 mm",
+     "E",
+     "p. 5, TO 252-2L, middle of the lead above the seat where it leaves the body, scaled from the drawing"
+    ],
+    "parting_line": [
+     "1.07 mm",
+     "K",
+     "p. 5, TO 252-2L, A2, the lead's lower face and the parting line above the seat (nom = middle of min and max)"
+    ]
+   },
+   "finish": {
+    "body": "epoxy",
+    "leads": "tin, matt"
+   },
+   "greatest": {
+    "grow_x": [
+     "0.095 mm",
+     "K",
+     "p. 5, TO 252-2L, E (nom = middle of min and max)"
+    ],
+    "grow_z": [
+     "0.0953 mm",
+     "K",
+     "p. 5, TO 252-2L, D (nom = middle of min and max)"
+    ],
+    "height": [
+     "0.102 mm",
+     "K",
+     "p. 5, TO 252-2L, A (nom = middle of min and max)"
+    ]
+   },
+   "marking": {
+    "lines": [
+     "C4D02120"
+    ],
+    "finish": "laser",
+    "tall": "0.8 mm",
+    "left_out": "the maker's logo and the lot codes",
+    "mark": "K",
+    "source": "p. 6, marking table; p. 1"
+   },
+   "look_is": [
+    "black epoxy, matt; leads: matt tin, bare metal where cut",
+    "K",
+    "p. 5 note 1: all metal surfaces tin plated (matte), except area of cut (K); body from the photo on p. 1 (E)"
+   ],
+   "read": {
+    "number": "C4D02120E",
+    "url": "https://assets.wolfspeed.com/uploads/2023/10/Wolfspeed_C4D02120E_data_sheet.pdf",
+    "revision": "Rev. 14, September 2026",
+    "drawing": "TO 252-2L rev 1, 04/13/22, p. 5",
+    "on": "2026-12-22",
+    "shape": "made here from the figures; no maker 3D model was opened"
+   }
+  }
  },
  "sources": {
   "wolfspeed-c4d02120e": "https://assets.wolfspeed.com/uploads/2020/12/C4D02120E.pdf"

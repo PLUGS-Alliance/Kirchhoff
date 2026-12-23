@@ -10,3 +10,5 @@ viewer/
 occ/
 fonts/
 drawing.html
+# KiCad's own picture of the board, made small, to look at beside ours (#board=kicad in the viewer).
+board-kicad.glb

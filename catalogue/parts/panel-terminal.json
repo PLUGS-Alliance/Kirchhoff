@@ -37,7 +37,976 @@
    "9.5 mm",
    "?",
    "phoenix-contact-1888687, Phoenix page blocked (403); order number and ranges read from search results quoting the Phoenix datasheet and RS/Element14 listings"
-  ]
+  ],
+  "form": {
+   "family": "solids",
+   "basis": "drawing",
+   "solids": [
+    {
+     "what": "housing, between and beside the wire entries",
+     "form": "prism",
+     "axis": "x",
+     "points": [
+      [
+       "4.75 mm",
+       "0 mm"
+      ],
+      [
+       "4.75 mm",
+       "9 mm"
+      ],
+      [
+       "4.45 mm",
+       "9 mm"
+      ],
+      [
+       "2.95 mm",
+       "13.1 mm"
+      ],
+      [
+       "-2.95 mm",
+       "13.1 mm"
+      ],
+      [
+       "-3.05 mm",
+       "8.5 mm"
+      ],
+      [
+       "-4.35 mm",
+       "8.5 mm"
+      ],
+      [
+       "-4.5 mm",
+       "8 mm"
+      ],
+      [
+       "-4.75 mm",
+       "3.8 mm"
+      ],
+      [
+       "-4.75 mm",
+       "0 mm"
+      ]
+     ],
+     "from": "-5.08 mm",
+     "to": "-4.255 mm",
+     "finish": "polyamide, green",
+     "edge": "0 mm"
+    },
+    {
+     "what": "housing, through the mouth of a wire entry",
+     "form": "prism",
+     "axis": "x",
+     "points": [
+      [
+       "4.75 mm",
+       "0 mm"
+      ],
+      [
+       "4.75 mm",
+       "1.85 mm"
+      ],
+      [
+       "4.3 mm",
+       "1.85 mm"
+      ],
+      [
+       "4.3 mm",
+       "8.4 mm"
+      ],
+      [
+       "4.75 mm",
+       "8.4 mm"
+      ],
+      [
+       "4.75 mm",
+       "9 mm"
+      ],
+      [
+       "4.45 mm",
+       "9 mm"
+      ],
+      [
+       "2.95 mm",
+       "13.1 mm"
+      ],
+      [
+       "-2.95 mm",
+       "13.1 mm"
+      ],
+      [
+       "-3.05 mm",
+       "8.5 mm"
+      ],
+      [
+       "-4.35 mm",
+       "8.5 mm"
+      ],
+      [
+       "-4.5 mm",
+       "8 mm"
+      ],
+      [
+       "-4.75 mm",
+       "3.8 mm"
+      ],
+      [
+       "-4.75 mm",
+       "0 mm"
+      ]
+     ],
+     "from": "-4.255 mm",
+     "to": "-3.905 mm",
+     "finish": "polyamide, green",
+     "edge": "0 mm"
+    },
+    {
+     "what": "housing, through the throat of a wire entry",
+     "form": "prism",
+     "axis": "x",
+     "points": [
+      [
+       "4.75 mm",
+       "0 mm"
+      ],
+      [
+       "4.75 mm",
+       "1.85 mm"
+      ],
+      [
+       "4.3 mm",
+       "1.85 mm"
+      ],
+      [
+       "4.3 mm",
+       "2.8 mm"
+      ],
+      [
+       "3.1 mm",
+       "2.8 mm"
+      ],
+      [
+       "3.1 mm",
+       "5.9 mm"
+      ],
+      [
+       "4.3 mm",
+       "5.9 mm"
+      ],
+      [
+       "4.3 mm",
+       "8.4 mm"
+      ],
+      [
+       "4.75 mm",
+       "8.4 mm"
+      ],
+      [
+       "4.75 mm",
+       "9 mm"
+      ],
+      [
+       "4.45 mm",
+       "9 mm"
+      ],
+      [
+       "2.95 mm",
+       "13.1 mm"
+      ],
+      [
+       "-2.95 mm",
+       "13.1 mm"
+      ],
+      [
+       "-3.05 mm",
+       "8.5 mm"
+      ],
+      [
+       "-4.35 mm",
+       "8.5 mm"
+      ],
+      [
+       "-4.5 mm",
+       "8 mm"
+      ],
+      [
+       "-4.75 mm",
+       "3.8 mm"
+      ],
+      [
+       "-4.75 mm",
+       "0 mm"
+      ]
+     ],
+     "from": "-3.905 mm",
+     "to": "-1.175 mm",
+     "finish": "polyamide, green",
+     "edge": "0 mm"
+    },
+    {
+     "what": "housing, through the mouth of a wire entry",
+     "form": "prism",
+     "axis": "x",
+     "points": [
+      [
+       "4.75 mm",
+       "0 mm"
+      ],
+      [
+       "4.75 mm",
+       "1.85 mm"
+      ],
+      [
+       "4.3 mm",
+       "1.85 mm"
+      ],
+      [
+       "4.3 mm",
+       "8.4 mm"
+      ],
+      [
+       "4.75 mm",
+       "8.4 mm"
+      ],
+      [
+       "4.75 mm",
+       "9 mm"
+      ],
+      [
+       "4.45 mm",
+       "9 mm"
+      ],
+      [
+       "2.95 mm",
+       "13.1 mm"
+      ],
+      [
+       "-2.95 mm",
+       "13.1 mm"
+      ],
+      [
+       "-3.05 mm",
+       "8.5 mm"
+      ],
+      [
+       "-4.35 mm",
+       "8.5 mm"
+      ],
+      [
+       "-4.5 mm",
+       "8 mm"
+      ],
+      [
+       "-4.75 mm",
+       "3.8 mm"
+      ],
+      [
+       "-4.75 mm",
+       "0 mm"
+      ]
+     ],
+     "from": "-1.175 mm",
+     "to": "-0.825 mm",
+     "finish": "polyamide, green",
+     "edge": "0 mm"
+    },
+    {
+     "what": "housing, between and beside the wire entries",
+     "form": "prism",
+     "axis": "x",
+     "points": [
+      [
+       "4.75 mm",
+       "0 mm"
+      ],
+      [
+       "4.75 mm",
+       "9 mm"
+      ],
+      [
+       "4.45 mm",
+       "9 mm"
+      ],
+      [
+       "2.95 mm",
+       "13.1 mm"
+      ],
+      [
+       "-2.95 mm",
+       "13.1 mm"
+      ],
+      [
+       "-3.05 mm",
+       "8.5 mm"
+      ],
+      [
+       "-4.35 mm",
+       "8.5 mm"
+      ],
+      [
+       "-4.5 mm",
+       "8 mm"
+      ],
+      [
+       "-4.75 mm",
+       "3.8 mm"
+      ],
+      [
+       "-4.75 mm",
+       "0 mm"
+      ]
+     ],
+     "from": "-0.825 mm",
+     "to": "0.825 mm",
+     "finish": "polyamide, green",
+     "edge": "0 mm"
+    },
+    {
+     "what": "housing, through the mouth of a wire entry",
+     "form": "prism",
+     "axis": "x",
+     "points": [
+      [
+       "4.75 mm",
+       "0 mm"
+      ],
+      [
+       "4.75 mm",
+       "1.85 mm"
+      ],
+      [
+       "4.3 mm",
+       "1.85 mm"
+      ],
+      [
+       "4.3 mm",
+       "8.4 mm"
+      ],
+      [
+       "4.75 mm",
+       "8.4 mm"
+      ],
+      [
+       "4.75 mm",
+       "9 mm"
+      ],
+      [
+       "4.45 mm",
+       "9 mm"
+      ],
+      [
+       "2.95 mm",
+       "13.1 mm"
+      ],
+      [
+       "-2.95 mm",
+       "13.1 mm"
+      ],
+      [
+       "-3.05 mm",
+       "8.5 mm"
+      ],
+      [
+       "-4.35 mm",
+       "8.5 mm"
+      ],
+      [
+       "-4.5 mm",
+       "8 mm"
+      ],
+      [
+       "-4.75 mm",
+       "3.8 mm"
+      ],
+      [
+       "-4.75 mm",
+       "0 mm"
+      ]
+     ],
+     "from": "0.825 mm",
+     "to": "1.175 mm",
+     "finish": "polyamide, green",
+     "edge": "0 mm"
+    },
+    {
+     "what": "housing, through the throat of a wire entry",
+     "form": "prism",
+     "axis": "x",
+     "points": [
+      [
+       "4.75 mm",
+       "0 mm"
+      ],
+      [
+       "4.75 mm",
+       "1.85 mm"
+      ],
+      [
+       "4.3 mm",
+       "1.85 mm"
+      ],
+      [
+       "4.3 mm",
+       "2.8 mm"
+      ],
+      [
+       "3.1 mm",
+       "2.8 mm"
+      ],
+      [
+       "3.1 mm",
+       "5.9 mm"
+      ],
+      [
+       "4.3 mm",
+       "5.9 mm"
+      ],
+      [
+       "4.3 mm",
+       "8.4 mm"
+      ],
+      [
+       "4.75 mm",
+       "8.4 mm"
+      ],
+      [
+       "4.75 mm",
+       "9 mm"
+      ],
+      [
+       "4.45 mm",
+       "9 mm"
+      ],
+      [
+       "2.95 mm",
+       "13.1 mm"
+      ],
+      [
+       "-2.95 mm",
+       "13.1 mm"
+      ],
+      [
+       "-3.05 mm",
+       "8.5 mm"
+      ],
+      [
+       "-4.35 mm",
+       "8.5 mm"
+      ],
+      [
+       "-4.5 mm",
+       "8 mm"
+      ],
+      [
+       "-4.75 mm",
+       "3.8 mm"
+      ],
+      [
+       "-4.75 mm",
+       "0 mm"
+      ]
+     ],
+     "from": "1.175 mm",
+     "to": "3.905 mm",
+     "finish": "polyamide, green",
+     "edge": "0 mm"
+    },
+    {
+     "what": "housing, through the mouth of a wire entry",
+     "form": "prism",
+     "axis": "x",
+     "points": [
+      [
+       "4.75 mm",
+       "0 mm"
+      ],
+      [
+       "4.75 mm",
+       "1.85 mm"
+      ],
+      [
+       "4.3 mm",
+       "1.85 mm"
+      ],
+      [
+       "4.3 mm",
+       "8.4 mm"
+      ],
+      [
+       "4.75 mm",
+       "8.4 mm"
+      ],
+      [
+       "4.75 mm",
+       "9 mm"
+      ],
+      [
+       "4.45 mm",
+       "9 mm"
+      ],
+      [
+       "2.95 mm",
+       "13.1 mm"
+      ],
+      [
+       "-2.95 mm",
+       "13.1 mm"
+      ],
+      [
+       "-3.05 mm",
+       "8.5 mm"
+      ],
+      [
+       "-4.35 mm",
+       "8.5 mm"
+      ],
+      [
+       "-4.5 mm",
+       "8 mm"
+      ],
+      [
+       "-4.75 mm",
+       "3.8 mm"
+      ],
+      [
+       "-4.75 mm",
+       "0 mm"
+      ]
+     ],
+     "from": "3.905 mm",
+     "to": "4.255 mm",
+     "finish": "polyamide, green",
+     "edge": "0 mm"
+    },
+    {
+     "what": "housing, between and beside the wire entries",
+     "form": "prism",
+     "axis": "x",
+     "points": [
+      [
+       "4.75 mm",
+       "0 mm"
+      ],
+      [
+       "4.75 mm",
+       "9 mm"
+      ],
+      [
+       "4.45 mm",
+       "9 mm"
+      ],
+      [
+       "2.95 mm",
+       "13.1 mm"
+      ],
+      [
+       "-2.95 mm",
+       "13.1 mm"
+      ],
+      [
+       "-3.05 mm",
+       "8.5 mm"
+      ],
+      [
+       "-4.35 mm",
+       "8.5 mm"
+      ],
+      [
+       "-4.5 mm",
+       "8 mm"
+      ],
+      [
+       "-4.75 mm",
+       "3.8 mm"
+      ],
+      [
+       "-4.75 mm",
+       "0 mm"
+      ]
+     ],
+     "from": "4.255 mm",
+     "to": "5.08 mm",
+     "finish": "polyamide, green",
+     "edge": "0 mm"
+    },
+    {
+     "what": "top of the housing, round a screw",
+     "form": "plate",
+     "from": [
+      "-5.08 mm",
+      "-2.85 mm",
+      "13.1 mm"
+     ],
+     "to": [
+      "0 mm",
+      "2.95 mm",
+      "15 mm"
+     ],
+     "centre": [
+      "-2.54 mm",
+      "0.43 mm",
+      "0 mm"
+     ],
+     "inside": "4 mm",
+     "corner": "0.05 mm",
+     "edge": "0.05 mm",
+     "finish": "polyamide, green"
+    },
+    {
+     "what": "screw head",
+     "form": "cylinder",
+     "axis": "z",
+     "centre": [
+      "-2.54 mm",
+      "0.43 mm",
+      "12.6 mm"
+     ],
+     "diameter": "3.8 mm",
+     "length": "1.6 mm",
+     "finish": "steel, zinc",
+     "edge": "0.25 mm"
+    },
+    {
+     "what": "the screw's slot, drawn as a shade",
+     "form": "prism",
+     "axis": "z",
+     "points": [
+      [
+       "-4.402 mm",
+       "0.08 mm"
+      ],
+      [
+       "-0.678 mm",
+       "0.08 mm"
+      ],
+      [
+       "-0.678 mm",
+       "0.78 mm"
+      ],
+      [
+       "-4.402 mm",
+       "0.78 mm"
+      ]
+     ],
+     "from": "13.3 mm",
+     "to": "13.404 mm",
+     "finish": "hollow",
+     "edge": "0 mm"
+    },
+    {
+     "what": "clamp, seen in the throat",
+     "form": "box",
+     "from": [
+      "-3.905 mm",
+      "3.05 mm",
+      "2.8 mm"
+     ],
+     "to": [
+      "-1.175 mm",
+      "3.13 mm",
+      "5.9 mm"
+     ],
+     "finish": "tin, bright",
+     "edge": "0 mm"
+    },
+    {
+     "what": "opening of the clamp, drawn as a shade",
+     "form": "cylinder",
+     "axis": "y",
+     "centre": [
+      "-2.54 mm",
+      "3.13 mm",
+      "4.35 mm"
+     ],
+     "diameter": "2.3205 mm",
+     "length": "0.02 mm",
+     "finish": "hollow",
+     "edge": "0 mm"
+    },
+    {
+     "what": "top of the housing, round a screw",
+     "form": "plate",
+     "from": [
+      "0 mm",
+      "-2.85 mm",
+      "13.1 mm"
+     ],
+     "to": [
+      "5.08 mm",
+      "2.95 mm",
+      "15 mm"
+     ],
+     "centre": [
+      "2.54 mm",
+      "0.43 mm",
+      "0 mm"
+     ],
+     "inside": "4 mm",
+     "corner": "0.05 mm",
+     "edge": "0.05 mm",
+     "finish": "polyamide, green"
+    },
+    {
+     "what": "screw head",
+     "form": "cylinder",
+     "axis": "z",
+     "centre": [
+      "2.54 mm",
+      "0.43 mm",
+      "12.6 mm"
+     ],
+     "diameter": "3.8 mm",
+     "length": "1.6 mm",
+     "finish": "steel, zinc",
+     "edge": "0.25 mm"
+    },
+    {
+     "what": "the screw's slot, drawn as a shade",
+     "form": "prism",
+     "axis": "z",
+     "points": [
+      [
+       "0.678 mm",
+       "0.08 mm"
+      ],
+      [
+       "4.402 mm",
+       "0.08 mm"
+      ],
+      [
+       "4.402 mm",
+       "0.78 mm"
+      ],
+      [
+       "0.678 mm",
+       "0.78 mm"
+      ]
+     ],
+     "from": "13.3 mm",
+     "to": "13.404 mm",
+     "finish": "hollow",
+     "edge": "0 mm"
+    },
+    {
+     "what": "clamp, seen in the throat",
+     "form": "box",
+     "from": [
+      "1.175 mm",
+      "3.05 mm",
+      "2.8 mm"
+     ],
+     "to": [
+      "3.905 mm",
+      "3.13 mm",
+      "5.9 mm"
+     ],
+     "finish": "tin, bright",
+     "edge": "0 mm"
+    },
+    {
+     "what": "opening of the clamp, drawn as a shade",
+     "form": "cylinder",
+     "axis": "y",
+     "centre": [
+      "2.54 mm",
+      "3.13 mm",
+      "4.35 mm"
+     ],
+     "diameter": "2.3205 mm",
+     "length": "0.02 mm",
+     "finish": "hollow",
+     "edge": "0 mm"
+    },
+    {
+     "what": "rail for joining blocks",
+     "form": "box",
+     "from": [
+      "-5.64 mm",
+      "-4.5 mm",
+      "0 mm"
+     ],
+     "to": [
+      "-5.05 mm",
+      "4.5 mm",
+      "7 mm"
+     ],
+     "finish": "polyamide, green",
+     "edge": "0.15 mm"
+    },
+    {
+     "what": "rail for joining blocks",
+     "form": "box",
+     "from": [
+      "5.05 mm",
+      "-4.5 mm",
+      "0 mm"
+     ],
+     "to": [
+      "5.36 mm",
+      "4.5 mm",
+      "8.5 mm"
+     ],
+     "finish": "polyamide, green",
+     "edge": "0.1 mm"
+    }
+   ],
+   "pins_at": [
+    {
+     "pin": "1",
+     "at": [
+      "-2.54 mm",
+      "0 mm"
+     ],
+     "wide": "0.9 mm",
+     "deep": "0.8 mm",
+     "through": "yes",
+     "from": "0.3 mm",
+     "finish": "tin, bright"
+    },
+    {
+     "pin": "2",
+     "at": [
+      "2.54 mm",
+      "0 mm"
+     ],
+     "wide": "0.9 mm",
+     "deep": "0.8 mm",
+     "through": "yes",
+     "from": "0.3 mm",
+     "finish": "tin, bright"
+    }
+   ],
+   "dims": {
+    "width_along_row": [
+     "10.16 mm",
+     "K",
+     "rapid-52-3898.pdf, table of dimensions, p. 2 and 3, w"
+    ],
+    "depth": [
+     "9.5 mm",
+     "K",
+     "rapid-52-3898.pdf, table of dimensions, p. 2 and 3, l; and rapid-52-3898.pdf p. 5, 'Dimensional drawing'"
+    ],
+    "height_above_board": [
+     "15 mm",
+     "K",
+     "rapid-52-3898.pdf, table of dimensions, p. 2 and 3, 'Height (without solder pin)'; and rapid-52-3898.pdf p. 5, 'Dimensional drawing'"
+    ],
+    "height_with_pin": [
+     "18.5 mm",
+     "K",
+     "rapid-52-3898.pdf, table of dimensions, p. 2 and 3, h = 15 + 3.5"
+    ],
+    "pin_below_board": [
+     "3.5 mm",
+     "K",
+     "rapid-52-3898.pdf, table of dimensions, p. 2 and 3"
+    ],
+    "pin_wide_x": [
+     "0.9 mm",
+     "K",
+     "rapid-52-3898.pdf, table of dimensions, p. 2 and 3, 0.8 x 0.9; which way round from the drawing"
+    ],
+    "pin_thick_y": [
+     "0.8 mm",
+     "K",
+     "rapid-52-3898.pdf, table of dimensions, p. 2 and 3"
+    ],
+    "pitch": [
+     "5.08 mm",
+     "K",
+     "rapid-52-3898.pdf, table of dimensions, p. 2 and 3"
+    ],
+    "hole": [
+     "1.3 mm",
+     "K",
+     "rapid-52-3898.pdf, table of dimensions, p. 2 and 3"
+    ],
+    "pin_from_entry_face": [
+     "4.75 mm",
+     "K",
+     "rapid-52-3898.pdf p. 5, 'Dimensional drawing'"
+    ],
+    "end_to_pin": [
+     "2.54 mm",
+     "K",
+     "rapid-52-3898.pdf p. 5, 'Dimensional drawing'"
+    ],
+    "entry_middle_z": [
+     "4.3 mm",
+     "E",
+     "scaled from the drawing, p. 5, middle of the throat"
+    ],
+    "entry_throat_wide": [
+     "2.73 mm",
+     "E",
+     "scaled from the drawing, p. 5"
+    ],
+    "entry_throat_tall": [
+     "3.1 mm",
+     "E",
+     "scaled from the drawing, p. 5, z 2.8 to 5.9"
+    ],
+    "entry_mouth_wide": [
+     "3.43 mm",
+     "E",
+     "scaled from the drawing, p. 5"
+    ],
+    "entry_mouth_bottom_z": [
+     "1.85 mm",
+     "E",
+     "scaled from the drawing, p. 5"
+    ],
+    "entry_mouth_top_z": [
+     "8.4 mm",
+     "E",
+     "scaled from the drawing, p. 5"
+    ],
+    "screw_from_entry_face": [
+     "4.32 mm",
+     "E",
+     "scaled from the drawing, p. 5"
+    ],
+    "screw_head_round": [
+     "3.8 mm",
+     "E",
+     "scaled from the drawing, p. 5"
+    ],
+    "screw_head_top_z": [
+     "13.4 mm",
+     "E",
+     "scaled from the drawing, p. 5"
+    ],
+    "screw_slot_wide": [
+     "0.7 mm",
+     "E",
+     "scaled from the drawing, p. 5"
+    ],
+    "strip_length": [
+     "6.5 mm",
+     "K",
+     "rapid-52-3898.pdf, table of dimensions, p. 2 and 3"
+    ]
+   },
+   "marking": {
+    "lines": [],
+    "mark": "?",
+    "source": "photo p. 1"
+   },
+   "look_is": [
+    "Phoenix green polyamide, satin; leads: tin plated copper alloy (4 to 8 um); steel-coloured screws",
+    "K",
+    "tables p. 1 to 3 of the 2018 sheet; small photo p. 1"
+   ],
+   "read": {
+    "number": "MKDSN 2,5/ 2-5,08 (1888687)",
+    "url": "https://static.rapidonline.com/pdf/52-3898_v1.pdf (Phoenix's own site refused, 403)",
+    "revision": "Phoenix Contact's own sheet, made 22 November 2018, as Rapid hosts it",
+    "drawing": "'Dimensional drawing' and 'Drilling diagram', p. 5",
+    "on": "2026-12-22",
+    "shape": "made here from the figures; no maker 3D model was opened"
+   }
+  }
  },
  "sources": {
   "phoenix-contact-1888687": "https://www.phoenixcontact.com/us/products/1888687/pdf"

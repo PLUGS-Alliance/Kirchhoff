@@ -19,7 +19,7 @@ import { gzipSync } from 'node:zlib';
 
 const [folder, runsArg] = process.argv.slice(2);
 const runs = +(runsArg || 3);
-const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.glb': 'model/gltf-binary', '.ttf': 'font/ttf', '.woff2': 'font/woff2' };
+const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.glb': 'model/gltf-binary', '.ttf': 'font/ttf', '.woff2': 'font/woff2', '.png': 'image/png' };
 const phone = devices['Galaxy A55'];
 const gz = new Map();
 const gzSize = path => { if (!gz.has(path)) gz.set(path, gzipSync(readFileSync(path), { level: 9 }).length); return gz.get(path); };
@@ -60,8 +60,9 @@ for (let run = 0; run < runs; run++) {
   await page.goto('http://local.test/index.html');
   await page.waitForFunction(() => window.ready === true, null, { timeout: 600000, polling: 50 });
   const first = Date.now() - start;
-  // The board comes after the first picture in a viewer that loads it later; an older viewer has it already.
-  await page.waitForFunction(() => window.inside === true || window.inside === undefined, null, { timeout: 600000, polling: 50 });
+  // The board comes after the first picture in a viewer that loads it later, one that has window.viewer; an older viewer
+  // has it already.
+  await page.waitForFunction(() => window.inside === true || !window.viewer, null, { timeout: 600000, polling: 50 });
   const inside = Date.now() - start;
   // Open it up, so that every part is drawn, then drag a finger round for a while.
   await page.evaluate(() => { const o = document.getElementById('open'); o.value = 0.6; o.dispatchEvent(new Event('input')); });
