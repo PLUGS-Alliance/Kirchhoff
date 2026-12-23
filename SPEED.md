@@ -260,6 +260,8 @@ Two edits, tried on nine kept answers:
 
 **Build without the proofs while the code changes.** `bazel build //twin:twin.trial` took 51 s, where `//twin` took 7 to 10 minutes on the busy machine. No run that counts uses it.
 
+**On a shared machine, the full trip goes first.** On the laptop where this is made, the work of other Claude sessions runs at the lowest priority while a full trip runs, and goes back to normal when it ends. In its first minutes, at a load of 180, that took a trip from about 2 threads to about 6. So a time measured there during somebody else's trip says nothing. PLUGS's repository holds it, in `bench/testwatch/` (`README.md`, "A full trip goes first").
+
 Limits of the kept answers:
 
 - Another build of the twin shares no answer with this one, so a change to the twin's own code runs everything.
